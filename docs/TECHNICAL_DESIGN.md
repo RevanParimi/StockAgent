@@ -109,7 +109,7 @@ operational control.
 
 | Area | State in production | Evidence |
 |---|---|---|
-| Learning mode | `observe` since 2026-09-26, set by the Railway variable `RL_LEARNING_MODE`; the repository default is `adapt`. Weight versions stay unchanged across reviews, and every review records its proposal. Every envelope since the 2026-10-01 monthly forecast was issued in `observe`. | Verified 2026-10-01 ([activation record](planning/PI-2026-09/evidence/SA-039-activation-2026-09-26.md)) |
+| Learning mode | `observe` since 2026-09-26, set by the Railway variable `RL_LEARNING_MODE`; the repository's `config.yaml` says `observe` as well. Weight versions stay unchanged across reviews, and every review records its proposal. Every envelope since the 2026-10-01 monthly forecast was issued in `observe`. | Verified 2026-10-01 ([activation record](planning/PI-2026-09/evidence/SA-039-activation-2026-09-26.md)) |
 | Idle cash | Idle-cash deployment is on for the primary portfolio since the 15 Nov 2026 deploy, as the repository configures it (`portfolio.overrides.primary.deploy_idle_cash: true`; the global switch off). It acts in the pipeline after each weekday 16:30 review, first on Monday 16 Nov. Before it: 2 holdings, 15.6% invested, equity ₹9,82,408 at the 12 Nov point against ₹10,00,000 put in. The first run, Monday's review of the 13 Nov session (regime RISK_ON, target 80%), bought one stock, COFORGE for ₹64,896 at that session's close: 3 holdings, 22.3% invested, cash ₹7,63,937, equity ₹9,82,897. It stopped because only 1 idea qualified: 2 were offered, and the other was already held. The repository now configures the ₹1 crore book (section 6): 25 holdings to size a position by, 20 aimed for, 30 at most, 5 new positions a day, 60 managed tickers and 90 event-feed stocks; production runs them since the deploy of 19 Nov (05:25 IST), and the ₹90 L deposit was recorded on 19 Nov at 06:34 IST: ₹1,00,00,000 put in, cash ₹95,04,483, 7 holdings. | Deploy 15 Nov; read-only probes 15 Nov 21:10 and 17 Nov 06:38 IST ([PR-014 receipt](planning/PI-2026-09/evidence/PR-014-rollout.md)); deploy and deposit 19 Nov ([PR-036 receipt](planning/PI-2026-09/evidence/PR-036.md)) |
 | Exit rule | `evidence` from the deploy of 23 November 2026 at 04:07 IST, as the repository configures it (PR-015); the first review it decides is that day's 16:30 run: the evidence rule decides which holdings are sold because their case broke, and the price-path rule's verdict is still recorded beside it in `exit_shadow.jsonl`. Before it, `shadow` from PR-009's deploy on 30 Oct 2026: the price-path rule acted and both verdicts were recorded. The stops, the shock exit and the crisis exit are the same under both. | Deploy 23 Nov ([PR-015 rollout receipt](planning/PI-2026-09/evidence/PR-015-rollout.md)) |
 | Decision gate | `enforce` in production from the first deploy after 19 Nov 2026 12:41 IST (Railway variable `DECISION_GATE_MODE`, PR-042): an analysis whose prices, financials or peers did not arrive reads INSUFFICIENT DATA, so it makes no BUY and no shelf idea; exits and trims are never blocked. `record` stays the repository default. The 2026-10-01 decision had kept `record`, because 25 of 78 analyses (32%) would have abstained, most for reasons since fixed; on 19 Nov it was 4 of 653. | [Enforce decision](planning/PI-2026-09/evidence/SA-003-enforce-decision-2026-10-01.md), [PR-042](planning/PI-2026-09/evidence/PR-042.md) |
@@ -247,7 +247,7 @@ resolved at import, so editing a file does not imply live reconfiguration.
 | `scheduler.enabled: false` | Local startup default; production overrides are separate. |
 | `scheduler.feedback_cron: "30 16 * * mon-fri"` | Daily review default, interpreted in Asia/Kolkata. |
 | `rl.hard_bind_verdict_enabled: true` | Research category follows the composite; model `final_score` remains separate, and so does the model's own verdict (`model_verdict`), which every buy also needs to be a BUY (section 6). |
-| `rl.learning_mode: adapt` | Learning switch, env `RL_LEARNING_MODE`. `adapt` lets learned weights and lesson emphasis move decisions; `observe` contains them (section 5). Any other value fails closed to `observe`. Production sets `observe`. |
+| `rl.learning_mode: observe` | Learning switch, env `RL_LEARNING_MODE`. `adapt` lets learned weights and lesson emphasis move decisions; `observe` contains them (section 5). A missing or unrecognised value is `observe` too. Production's variable says `observe` as well; `adapt` is the owner's decision. |
 | `decision_gate.mode: record` | Essential-data gate switch, env `DECISION_GATE_MODE`. `record` computes and records the gate everywhere and changes nothing; `enforce` withholds verdicts, forecasts, learning and new-risk buys that rest on unverified data or an unresolved identity (sections 4–6). Any other value fails closed to `enforce`. |
 | `peers.count: 5`, `peers.minimum: 3` | Valuation peers: at most 5 same-industry peers, none with fewer than 3 (section 4). `peers.cache_days: 30` and `peers.max_lookups: 25` bound the Yahoo lookups behind them. |
 | `lenses.enabled: false` | Industry lenses: on the general path, word the four web searches from the stock's industry lens (`config/lenses`) and tell the analyst the industry (section 4). Off: today's queries everywhere. Switching it on is the owner's word after the bench. |
@@ -1335,9 +1335,10 @@ forecast uses 0.12; after the review the file still says 0.0 at v41, and the
 observation record shows what v42 would have been. Switching back to `adapt`
 resumes the stored weights unchanged.
 
-An unrecognised value fails closed to `observe` with a warning. The mode is
-shown in the review's start and completion log lines, on each envelope
-(`learning_mode`), and by `/ui/rl/weights/{ticker}` (with the live
+`config.yaml` says `observe`, as production does. A missing setting is
+`observe`, and an unrecognised value fails closed to `observe` with a
+warning. The mode is shown in the review's start and completion log lines,
+on each envelope (`learning_mode`), and by `/ui/rl/weights/{ticker}` (with the live
 `decision_weights`) and `/ui/rl/summary/{ticker}`. The paper lane never trains
 or writes weights, and the absurd-price-error guard skips the adapter; like
 every other decision path, the paper lane uses the sector defaults in
@@ -4847,7 +4848,7 @@ checkout:
 
 | Rule | What it does | Example |
 |---|---|---|
-| No `.env`, no shell settings | dotenv is off, and every variable the application reads is removed, so settings come from `config.yaml` and the code fallbacks. | A developer's `.env` says `RL_LEARNING_MODE=observe`; the suite still runs the shipped `adapt`. |
+| No `.env`, no shell settings | dotenv is off, and every variable the application reads is removed, so settings come from `config.yaml` and the code fallbacks. | A developer's `.env` says `RL_LEARNING_MODE=adapt`; the suite still runs the shipped `observe`. |
 | No outbound network | Non-loopback sockets, DNS and `curl_cffi` (yfinance's transport, which bypasses Python sockets) raise `OutboundNetworkBlocked`. A test that triggers one fails, even if the application swallowed the error. | An unmocked thesis review would call OpenRouter; the test fails, naming `thesis_reviewer.py` and `openrouter.ai:443`. |
 | An empty working directory | The application keeps runtime state under `data/` and `outputs/` relative to the working directory, as under `/app` on Railway. Each test runs in its own empty temporary directory, seeded only with the three tracked files the application reads by relative path. | A test that toggles a managed ticker changes its sandbox copy, not the checkout's `data/managed_tickers.json`. |
 | The checkout is off limits | An audit hook refuses any access to the checkout's `data/`, `logs/` and `outputs/`, and any write elsewhere in it. | A test reading local MARUTI predictions fails; the discovery test builds its own predictions tree. |

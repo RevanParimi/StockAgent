@@ -322,8 +322,8 @@ WEIGHT_MIN_OBSERVATIONS: int = cfg("rl.weight_min_observations", fallback=3)
 # SA-039 learning containment: "adapt" (learned weights and lesson emphasis act)
 # or "observe" (sector default weights, no weight writes, lessons recorded only).
 # Read at call time through core.intelligence.rl.learning_mode, which fails
-# closed to "observe" on any other value.
-RL_LEARNING_MODE: str = cfg("rl.learning_mode", env="RL_LEARNING_MODE", fallback="adapt")
+# closed to "observe" on any other value; a missing key is "observe" too.
+RL_LEARNING_MODE: str = cfg("rl.learning_mode", env="RL_LEARNING_MODE", fallback="observe")
 
 # SA-003 decision gate: "record" (compute and record which analyses, forecasts,
 # reviews and buys the essential-data gate would stop; change nothing) or

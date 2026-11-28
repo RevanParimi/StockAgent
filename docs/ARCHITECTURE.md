@@ -100,6 +100,7 @@ decisions. In `adapt` the review updates live weights and lesson emphasis. In
 written, the would-be update is recorded as a proposal, and lessons stop
 moving scores
 ([KT section 5](TECHNICAL_DESIGN.md#5-learning-forecast-review-and-memory)).
+`config.yaml` says `observe`.
 Learning persists feedback, weights, lessons and dated dossier knowledge. It has
 known label, timing and final-bound problems, which the planned work below
 addresses.

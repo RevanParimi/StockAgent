@@ -12,10 +12,15 @@ regression net and must pass unchanged).
 """
 from datetime import date
 
+import pytest
+
 from backend.shared.schemas.feedback import LearningLedger, Lesson
 from core.intelligence.rl.algorithms.lesson_emphasis import (
     apply_lesson_emphasis, matching_lessons,
 )
+
+# These test what lessons do in adapt mode; config.yaml says observe (CLEAN-003).
+pytestmark = pytest.mark.usefixtures("adapt_mode")
 
 
 def _ledger(**lesson_kwargs) -> LearningLedger:

@@ -11,9 +11,10 @@ observe Decisions aggregate with the sector's configured default weights
         but no longer move agent scores.
 
 The mode is read at call time from settings.RL_LEARNING_MODE (config
-rl.learning_mode, env RL_LEARNING_MODE). An unrecognised value fails closed to
-observe. Observe mode leaves the stored WeightMemory untouched, so switching
-back to adapt resumes exactly the stored weights.
+rl.learning_mode, env RL_LEARNING_MODE). config.yaml says observe; a missing
+setting or an unrecognised value is observe too. Observe mode leaves the stored
+WeightMemory untouched, so switching back to adapt resumes exactly the stored
+weights.
 """
 from __future__ import annotations
 
@@ -35,7 +36,7 @@ def learning_mode_state() -> tuple[str, str]:
     """Return (mode, reason). Reads settings at call time; never raises."""
     from core.config import settings
 
-    raw = getattr(settings, "RL_LEARNING_MODE", ADAPT)
+    raw = getattr(settings, "RL_LEARNING_MODE", OBSERVE)
     value = str(raw).strip().lower() if raw is not None else ""
     if value in _MODES:
         return value, f"rl.learning_mode={value}"

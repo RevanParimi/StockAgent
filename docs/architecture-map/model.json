@@ -1082,7 +1082,7 @@
     "core/config/settings/__init__.py",
     "core/intelligence/rl/workflows/sector_router.py"
    ],
-   "lines": 112,
+   "lines": 113,
    "owner": "M4.3",
    "path": "core/intelligence/rl/learning_mode.py"
   },
@@ -10633,7 +10633,7 @@
   ]
  },
  "stamp": {
-  "commit": "f9af8d1b4479073f27c825eb32236740bb2833ff",
+  "commit": "0a4caedaabdea42fbd8a57cfd8a65eb8bb6a8ef8",
   "uncommitted_code": true
  },
  "stores": [
@@ -11638,7 +11638,7 @@
    "key": "rl.hard_bind_verdict_enabled"
   },
   {
-   "default": "adapt",
+   "default": "observe",
    "default_source": "config.yaml",
    "env": "RL_LEARNING_MODE",
    "key": "rl.learning_mode"

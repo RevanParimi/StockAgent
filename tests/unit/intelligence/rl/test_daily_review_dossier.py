@@ -6,6 +6,9 @@ Covers Task 10 of docs/superpowers/plans/2026-06-11-ticker-dossier.md:
   apply_lesson_emphasis() to remaining forecasts' predicted_agent_scores.
 - run_daily_review() persists event_tags on the FeedbackEntry and writes
   a TickerDossier via DossierCurator (Step 8.5), without blocking Step 9.
+
+The emphasis tests ask for adapt mode (adapt_mode); config.yaml says observe
+(CLEAN-003), where lessons move no score. The full-review tests run as shipped.
 """
 import json
 from datetime import date
@@ -25,7 +28,7 @@ from core.intelligence.rl.stores.prediction_store import PredictionStore
 from core.intelligence.rl.workflows.daily_review import _revise_remaining_forecasts
 
 
-def test_tag_events_drives_step7_emphasis_contract():
+def test_tag_events_drives_step7_emphasis_contract(adapt_mode):
     # The same context string must produce tags that fire a tagged lesson.
     ctx = "RBI surprise hold pressured autos; FII outflow 2200Cr"
     tags = tag_events(ctx)
@@ -66,7 +69,7 @@ def _tagged_ledger(ticker: str) -> LearningLedger:
                            last_updated="2026-06-11", lessons=[lesson])
 
 
-def test_revise_remaining_forecasts_applies_lesson_emphasis(tmp_path):
+def test_revise_remaining_forecasts_applies_lesson_emphasis(tmp_path, adapt_mode):
     """Step-7: ticker_ledger + today_tags must boost/dampen remaining forecasts'
     predicted_agent_scores via apply_lesson_emphasis()."""
     store = PredictionStore("TESTX", sector="automobile", base_dir=tmp_path)
@@ -87,7 +90,7 @@ def test_revise_remaining_forecasts_applies_lesson_emphasis(tmp_path):
     assert remaining.predicted_agent_scores["sales_demand"] == pytest.approx(0.47)
 
 
-def test_revise_remaining_forecasts_no_tags_unchanged(tmp_path):
+def test_revise_remaining_forecasts_no_tags_unchanged(tmp_path, adapt_mode):
     """Without today_tags, predicted_agent_scores are left untouched (still
     only re-weighted by the existing composite blend, not claim emphasis)."""
     store = PredictionStore("TESTY", sector="automobile", base_dir=tmp_path)

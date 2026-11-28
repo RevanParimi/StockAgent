@@ -326,7 +326,10 @@ rl:
   #           proposal goes to {TICKER}_weight_observations.json instead); and
   #           lessons are still recorded but no longer move agent scores.
   # Any other value fails closed to observe and logs a warning.
-  learning_mode: adapt
+  # observe is this file's value (CLEAN-003), as it is production's (the
+  # Railway variable RL_LEARNING_MODE since 26 Sep 2026), so losing that
+  # variable changes nothing. adapt is a decision for the owner.
+  learning_mode: observe
   # -- Direction / early-exit ----------------------------------------------
   flat_threshold_pct: 0.3          # moves within +/-0.3% classified FLAT
   agent_rerun_threshold_pct: 0.5   # skip re-run when direction OK + error below; 0 disables

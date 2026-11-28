@@ -1,4 +1,4 @@
-# Current handoff - 2026-11-28 (CLEAN-003 steps 1 and 2 done; next FIX-036; push pending)
+# Current handoff - 2026-11-28 (FIX-036 in progress on story/FIX-036; push pending)
 
 ## Now
 
@@ -21,7 +21,8 @@
   research, the regime label and the dossier still read them. Removed today, a plain sale could
   become a buy. [PR-048](stories/PR-048.md) fixes that and waits for your choices. The card stays
   open; its step A (`observe` in config.yaml) is ready.
-- **Next `continue`:** [FIX-036](stories/FIX-036.md) (decision path, Opus): the last two Saturday
+- **In progress:** [FIX-036](stories/FIX-036.md) (decision path, Opus, autopilot 1128-1946-p5, on
+  `story/FIX-036`): the last two Saturday
   screens ranked without insider buying (B-69; the 28 Nov run read 0 of 341 new filings). Then
   CLEAN-003 step A. PR-044 waits for `PR-043-W2` (4 Dec), PR-019 for `PR-014-D1` (from 1 Dec).
   Left of your 28 Nov order: `PR-032-B1`, after `PR-043-W2` and the deploy with B-62.

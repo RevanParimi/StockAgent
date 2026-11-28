@@ -2,11 +2,13 @@
 
 **Edition:** 2026-11-28 · **Audience:** engineers and teammates learning the product
 
-**Code inspected:** `0e0cbc7c00155d23cdd6f1964ff108c14056035b`
+**Code inspected:** `55a634fd4991faa0e7a00200f9377d93bea617db`
 
-The revision moved on 28 Nov 2026 for PR-034's new scheduled job: section 9's
-job table and section 10's watchdog and production-watch text were checked
-against it. The rest of the document was last checked as a whole at
+The revision moved on 28 Nov 2026 for SA-036's job outcomes: section 9's job
+outcomes and daily-review outcomes, and the data table's job rows, were checked
+against it (earlier that day, at `0e0cbc7c00155d23cdd6f1964ff108c14056035b`,
+for PR-034's new scheduled job: section 9's job table and section 10's watchdog
+and production-watch text). The rest of the document was last checked as a whole at
 `73e0c293d692b6ae5f3c420954e79ac75e4c4242`, and later stories updated the
 sections they changed.
 

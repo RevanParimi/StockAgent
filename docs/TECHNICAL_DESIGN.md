@@ -2,12 +2,14 @@
 
 **Edition:** 2026-11-29 · **Audience:** engineers and teammates learning the product
 
-**Code inspected:** `1e232b81fe0913d83fb2d2d2bd46daaffbd2e15e`
+**Code inspected:** `4c5cfcaca4fdcb71f4a91074ba5b6be491bf7232`
 
-The revision moved on 29 Nov 2026 for SA-036's step D: section 9's job
-outcomes and daily-review outcomes (manual reruns, the pipeline's shortfall,
-a crashed run's kept detail), and the data table's job rows, were checked
-against it (on 28 Nov at `55a634fd4991faa0e7a00200f9377d93bea617db` for
+The revision moved on 29 Nov 2026 for SA-036's step C: section 10's nightly
+backup (a file left out and named, the drill's verdict, rotation that keeps
+the last archive that passed, the watchdog), section 9's backup outcome and
+the data table's backup row were checked against it (earlier that day at
+`1e232b81fe0913d83fb2d2d2bd46daaffbd2e15e` for step D: section 9's job
+outcomes and daily-review outcomes and the data table's job rows; on 28 Nov at `55a634fd4991faa0e7a00200f9377d93bea617db` for
 SA-036's job outcomes, and earlier that day at
 `0e0cbc7c00155d23cdd6f1964ff108c14056035b` for PR-034's new scheduled job:
 section 9's job table and section 10's watchdog and production-watch text). The rest of the document was last checked as a whole at

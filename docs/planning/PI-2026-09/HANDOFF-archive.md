@@ -14,6 +14,28 @@ this file, directly below the line that ends this note.
 
 ---
 
+## 28 Nov, midday (autopilot `1128-1154-p3`): PR-033 → ACCEPTED (light)
+
+- **Every old watch read once** ([receipt](evidence/PR-033.md), phase 3), on your word: one
+  probe and four follow-up reads, 11:55 to 12:03 IST. Of 45 stories 38 are verified; SA-044
+  and FIX-013 failed (B-67, B-68, low); FIX-009, FIX-019, FIX-028 wait on dated rows; PR-001
+  needs your eyes; SA-001 is closed. PR-045 and PR-046 got rows too.
+- Five lines the probe got wrong or could not read were explained before any outcome, among
+  them five 18 Nov buys shown at 32% of equity: 3.2% once the ₹90 L deposit is counted.
+- B-41's two lines were left out of the probe's run (read only after it); a check found nothing
+  written. No code changed.
+
+## 19 Nov, evening (autopilot): PR-033 phase 2, the November half
+
+- **Autopilot `1119-1629-p1`**, no production read. 15 November deploys shaped and in the same
+  probe (dry run: 2 passed); CLEAN-007 verified from `CLEAN-007-W1`; no November closure.
+
+## 19 Nov, afternoon (autopilot): PR-033 phase 1, the September-October half
+
+- **Autopilot `1119-1608-p2`**, no production read. 31 stories shaped; six stale labels corrected;
+  SA-003 and SA-005 verified; `PR-001-E1` needs your eyes; SA-001's closure proposed. After
+  phase 2, your word runs the one read-only probe (dry run passed).
+
 ## 28 Nov, morning (autopilot `1128-1020-p2`): FIX-035 → ACCEPTED (light)
 
 - **CI's browser job** ([receipt](evidence/FIX-035.md)), red on `40cc45b` and `2b5cc4c`; its log

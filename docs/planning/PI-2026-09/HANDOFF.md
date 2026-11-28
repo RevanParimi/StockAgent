@@ -1,32 +1,34 @@
-# Current handoff - 2026-11-28 (NEXT: PR-033's probe; FIX-035 for the red CI is unpushed)
+# Current handoff - 2026-11-28 (NEXT: PR-038's re-read; three commits unpushed)
 
 ## Now
 
-- **Deployed:** `2b5cc4c` (docs; code as `40cc45b`), pushed 06:08 IST Sat 28 Nov (`4ea51815`
-  SUCCESS, `/health` 200). **CI at `origin/main` `2b5cc4c`: red** (read 28 Nov about 10:30 IST;
-  browser job; last green `69e7c28`). The evidence exit rule decides since 23 Nov; PR-015,
-  PR-017, FIX-033 and PR-046 stay `pending_observation`.
-- **Accepted:** **FIX-035** ([receipt](evidence/FIX-035.md)): in CI's expected font (DejaVu)
-  the flat map's store names spill and its test fails; reproduced and fixed. Failed CI tests are
-  now public annotations. **CI is unseen until the push (`FIX-035-W1`).**
-- **Accepted:** **PR-041** ([receipt](evidence/PR-041.md)): **the screen's cut chooses** (30
-  sessions: lead +2.32 mean, +2.79 median, 12 of 14; prices corrected +2.80, +3.08, 12 of 14).
-- **New card [FIX-034](stories/FIX-034.md)** (decision path): NSE's daily file restates no split,
-  bonus or demerger, so the live screen reads each as a fall (KMEW read 66% down, really 68% up)
-  and a dive's stop widens; debt rows are read too. Held shares have their own sync.
-- **Blocked, your word given 28 Nov:** **PR-033** (its probe) and **PR-032** (its bench;
-  `lenses.enabled` ships off).
-- **Next `continue`, your order of 28 Nov** (0, the red CI, is FIX-035): 1 PR-033's probe and
-  close (SA-001 alone); 2 `PR-038-R1`; 3 `PR-032-C1`; 4 BACKLOG B-62; 5 `PR-032-B1` after `PR-043-W2`
-  (4 Dec). Then **FIX-034** (Opus; placed by the autopilot), **PR-008** (Opus) and the queue.
-  PR-044 waits for `PR-043-W2`, PR-034 for PR-033.
+- **Deployed:** `2b5cc4c` (docs; code as `40cc45b`, with PR-032), pushed 06:08 IST Sat 28 Nov
+  (`4ea51815` SUCCESS, `/health` 200). **CI at `origin/main` `2b5cc4c`: red** (read 28 Nov about 10:30 IST;
+  browser job; last green `69e7c28`). The evidence exit rule decides since 23 Nov.
+- **Accepted:** **PR-033** ([receipt](evidence/PR-033.md)). One production read on your word:
+  of 45 old watches **38 verified**, **2 failed** (SA-044, a crash on a one-row price history,
+  B-67; FIX-013, one empty analysis, B-68; both low, no buy lost), 3 waiting, 1 needs eyes,
+  SA-001 closed. The 18 Nov buys were within the 10% cap (3.2%). New B-69: 188 insider fetches
+  failed on 21 Nov. B-41's lines were missed; checked after: nothing written.
+- **Accepted:** **FIX-035** ([receipt](evidence/FIX-035.md)), the red CI's reproduced cause;
+  **CI is unseen until the push (`FIX-035-W1`)**. **PR-041** ([receipt](evidence/PR-041.md)):
+  the screen's cut chooses.
+- **Card [FIX-034](stories/FIX-034.md)** (decision path): NSE's daily file restates no split,
+  bonus or demerger, so the screen reads each as a fall and a dive's stop widens.
+- **Blocked:** **PR-032** (its bench; your word given 28 Nov; `lenses.enabled` off).
+- **Next `continue`, your order of 28 Nov** (items 0 and 1 are done): 2 `PR-038-R1` (not
+  Saturday 12:00-15:00 or a weekday 16:30-17:10 IST; if barred, take 3); 3 `PR-032-C1` (it can
+  run: PR-032 is deployed); 4 BACKLOG B-62; 5 `PR-032-B1` after `PR-043-W2` (4 Dec). Then
+  **FIX-034** (Opus; placed by the autopilot), **PR-008** (Opus) and the queue; PR-034 is ready,
+  PR-044 waits for `PR-043-W2`.
+- **B-69:** if the 28 Nov screen has `insider_buying` dark too, it becomes a card.
 - **Production reads:** your standing word of 28 Nov covers pending read-only checks within their
   card's times. Anything that spends, writes or switches still needs your word.
-- **Box:** full suite only via `scripts/ci/guarded_suite.py`; limit 8 GB. After a redeploy
-  check `~/devbox/boot.log` (the Chromium reinstall is unproven). In an autopilot phase, reading a
-  file outside the working folders can hold it on a permission prompt (28 Nov, 3 hours).
-- **Git:** `origin/main` = `2b5cc4c`. Unpushed: PR-041's commit and FIX-035's. The autopilot
-  pushes in a window once its guarded suite passes; then check the deploy, `/health` and CI.
+- **Box:** full suite only via `scripts/ci/guarded_suite.py`. After a redeploy check
+  `~/devbox/boot.log` (the Chromium reinstall is unproven). In an autopilot phase, a read outside the working folders can hold it on
+  a permission prompt.
+- **Git:** `origin/main` = `2b5cc4c`. Unpushed: PR-041's, FIX-035's and PR-033's commits. The
+  autopilot pushes in a window once its suite passes; then check the deploy, `/health` and CI.
 
 ## Waits for you
 
@@ -34,21 +36,20 @@
 - **PR-018, before its first look** (6 Dec at the earliest): its rule counts dives, not stocks,
   and looks never stop. Keep it, count one dive per stock a look, or also cap the looks
   (B-54, B-55); silence keeps it.
-- **[The map](../../architecture-map/index.html)'s walk-through** (guide 11-P), on a laptop and
-  a phone.
+- **On a phone:** guide 11-M (`PR-040-W1`), 11-N and 11-O.
+- **[The map](../../architecture-map/index.html)'s walk-through** (guide 11-P), also on a laptop.
 - **PR-007:** after its first review, read the reasons (guide 11-Q) and keep three examples; for
   earlier trades say "run the PR-007 backfill" (a dry run, then `--apply`).
-- **PR-037's catch-up run**, a weekday 09:30–14:00 IST: say "run the PR-037 catch-up" in a
-  session and allow it, or run the command in [its receipt](evidence/PR-037-implementation.md).
+- **PR-037's catch-up run**, a weekday 09:30–14:00 IST: say "run the PR-037 catch-up", or run
+  the command in [its receipt](evidence/PR-037-implementation.md).
 - **PR-005's backfill:** say "run the PR-005 backfill" (a dry run, then `--apply`).
-- **PR-040's walk-through** (`PR-040-W1`, guide 11-M).
 - **Lenses** go on only at your word after the bench (B-61).
 - **Optional:** remove the weekly off-site-copy watchdog line.
 
 ## Watched, and from when
 
-Each row, with its command, its pass rule and the conversation that runs it, is in STATE
-`pending_production_checks`.
+Each row's command, pass rule and runner are in STATE `pending_production_checks`. **Many rows
+past their date are still unread** (PR-033 did not run them).
 
 | From | Row | What |
 |---|---|---|
@@ -70,6 +71,10 @@ Each row, with its command, its pass rule and the conversation that runs it, is 
 | Fri 27 Nov | `PR-042-W1` | a week of enforce: what it stopped; no exit or trim stopped |
 | Fri 27 Nov | `PR-047-W1` | after the 16:30 review: no buy whose own model did not say BUY; Sat 28 Nov: `hygiene.model_verdicts`, `not_buy_model` |
 | first review after deploy | `PR-007-W1` | the stored words, the model's share and tokens |
+| Sat 26 Dec | `FIX-019-W1` | an LTIM or ZOMATO analysis is priced from its new code |
+| Wed 6 Jan 2027 | `FIX-028-W1` | a stock sold out leaves the managed list |
+| by 16 and 18 Jan 2027 | `PR-045-E1`, `PR-046-E1` | your eyes: guide 11-N and 11-O |
+| Sun 4 Apr 2027 | `FIX-009-W1` | an index-change notice reaches only the stock's accounts |
 | after the push | `FIX-035-W1` | `check_github_ci.py` exits 0 for the pushed commit |
 | now | `PR-032-C1` | lens coverage of general-path dives, target 80% |
 | after `C1` | `PR-032-B1` | the lens bench and its rule (B-62 first; best after `PR-043-W2`) |
@@ -100,17 +105,6 @@ Each row, with its command, its pass rule and the conversation that runs it, is 
   early fail. A 10% limit adds 5 of 43 BUY dives (about ₹16 L).
 - **For `PR-014-R1`:** these Sep-Nov ideas trailed the Nifty wherever the price stood
   (inside the band, 30 sessions: −13.0%) while it rose 12.7% from 9 Oct.
-
-## 19 Nov, afternoon (autopilot): PR-033 phase 1, the September-October half
-
-- **Autopilot `1119-1608-p2`**, no production read. 31 stories shaped; six stale labels corrected;
-  SA-003 and SA-005 verified; `PR-001-E1` needs your eyes; SA-001's closure proposed. After
-  phase 2, your word runs the one read-only probe (dry run passed).
-
-## 19 Nov, evening (autopilot): PR-033 phase 2, the November half
-
-- **Autopilot `1119-1629-p1`**, no production read. 15 November deploys shaped and in the same
-  probe (dry run: 2 passed); CLEAN-007 verified from `CLEAN-007-W1`; no November closure.
 
 # START HERE — standing rules
 

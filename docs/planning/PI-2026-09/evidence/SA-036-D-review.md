@@ -143,6 +143,13 @@ the memory guard (`scripts/ci/guarded_suite.py`), before that commit is pushed: 
 full suite on the exact commit (the owner's rule). Its result, and the push, are in the push
 record that follows (STATE history, HANDOFF).
 
+**Result** (filled in by that push record): on `70d991f`, `.stockai` Python 3.13.5, hermetic,
+02:38 to 02:58 IST on Sun 29 Nov: **PASS**. Main step 8,415 passed, 5 skipped, 1 xfailed,
+0 failed (389 s, peak anon 1,383 MB); browser step 61 passed (780 s, peak anon 1,955 MB); no
+process left behind. Anon 1,005 MB at the start, 944 MB between the steps, 941 MB after.
+Pushed `76d2fc1..70d991f` at 02:58 IST (the box check exit 0 just before); Railway `acaec13c`
+SUCCESS at 02:59; `/health` 200 at 02:59. GitHub CI: GREEN (run 46191780423, read 03:09 IST).
+
 ## Documents checked
 
 KT section 9 (job outcomes: a manual run's row, a failed run's kept detail, the file lock, the

@@ -1,10 +1,12 @@
-# Current handoff - 2026-11-29 (SA-036 step D accepted, merged as fdd0171; 37c72a0 deployed, CI green)
+# Current handoff - 2026-11-29 (SA-036 step D accepted and deployed with 70d991f; CI green)
 
 ## Now
 
-- **Deployed:** `37c72a0`, the autopilot's push at 00:52 IST Sun 29 Nov (39 commits after the
-  full suite): Railway `7c201dcf` SUCCESS, `/health` 200 at 01:46. **CI green** (run
-  46180814228): `FIX-035-W1` passed, FIX-035 verified. Live now: [FIX-034](evidence/FIX-034-review.md)
+- **Deployed:** `70d991f`, this phase's push at 02:58 IST Sun 29 Nov after the full suite on it
+  (PASS, 8,415 + 61 browser): Railway `acaec13c` SUCCESS, `/health` 200 at 02:59; **CI
+  green (run 46191780423, 03:09)**. It carries SA-036 step D (below). Before it, `76d2fc1` (Railway `80525a33`, CI green,
+  run 46189131016) and `37c72a0` (Railway `7c201dcf`, CI green, run 46180814228: `FIX-035-W1`
+  passed, FIX-035 verified). Live since 29 Nov: [FIX-034](evidence/FIX-034-review.md)
   (B-71, B-72), [PR-008](evidence/PR-008-review.md) ("Your stocks"; B-73 to B-76),
   [PR-034](evidence/PR-034.md) (B-77, B-78), [FIX-036](evidence/FIX-036-review.md) (B-79),
   [CLEAN-003 step A](evidence/CLEAN-003-A-review.md) and [SA-036 step A](evidence/SA-036-A-review.md).
@@ -32,7 +34,7 @@
   deploy); the 16:30 review's bookkeeping can no longer stop the portfolio pipeline. Watch
   `SA-036-W1` from Wed 2 Dec.
 - **[SA-036 step D](evidence/SA-036-D-review.md) accepted by its fresh review**, merged as
-  `fdd0171` (not yet pushed): a 16:30 run whose portfolio pipeline left holdings unadvised (no
+  `fdd0171`, deployed with `70d991f`: a 16:30 run whose portfolio pipeline left holdings unadvised (no
   close, or the advisor raised) or a user's autopilot or value point undone reads `partial` and
   names them; a review run by hand (the two routes, the self-heal) is recorded and merges into
   its session's record; a crashed run keeps the earlier detail. One low finding, **B-80** (a hand
@@ -49,8 +51,8 @@
 - **Box:** full suite only via `scripts/ci/guarded_suite.py`; after a redeploy check
   `~/devbox/boot.log` (the Chromium reinstall is unproven). A read outside the working folders
   can hold an autopilot phase on a prompt.
-- **Git:** `origin/main` = `76d2fc1` (CI: see the push record); `main` adds the merge `fdd0171`
-  and its records; the push in this window waits on the full suite on that exact commit.
+- **Git:** `origin/main` = `70d991f` (deployed, CI above); `main` is ahead by this push record
+  only (push pending: the next window).
 
 ## Waits for you
 

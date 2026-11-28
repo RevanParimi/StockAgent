@@ -42,11 +42,12 @@
 
 ## Waits for you
 
-- **[PR-048](stories/PR-048.md)'s five choices** (what replaces the price path; each has a
-  recommendation). Not urgent: nothing is switched off before 23 Dec.
-- **The analytics feed** (`/analytics`): remove it with the RL Monitor? No screen reads it, and
-  it answers without sign-in (SA-032). Say if Power BI or anything of yours reads it. Silence
-  keeps it.
+- **Deferred by the owner, 28 Nov 2026 ("let's decide later"):** do not ask again until the owner
+  raises them; carry them in this list without a push or a "Needs you" line.
+  - **[PR-048](stories/PR-048.md)'s five choices** (what replaces the price path; each has a
+    recommendation). Not urgent: nothing is switched off before 23 Dec.
+  - **The analytics feed** (`/analytics`): remove it with the RL Monitor? No screen reads it, and
+    it answers without sign-in (SA-032). Until decided it stays.
 
 - **PR-018, before its first look** (6 Dec at the earliest): its rule counts dives, not stocks,
   and looks never stop. Keep it, count one dive per stock a look, or also cap the looks

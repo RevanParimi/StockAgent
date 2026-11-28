@@ -1,0 +1,79 @@
+{
+  "story": "SA-036",
+  "step": "C",
+  "baseline": "625cd49",
+  "revision": "b09c8ae",
+  "hash_convention": "git blob bytes after .gitattributes normalization (CRLF->LF for text, binary unchanged); verify with scripts/docs/kt_manifest.py verify",
+  "files": [
+    {
+      "path": "CODEBASE.md",
+      "git_blob": "a9510a9eb0fd0a6a3e0666ddc4e3e46dc16c001e",
+      "sha256": "ca2eaf9910753a830b7df52b92be8c7ff207fe7dd4b77b5e793afd457dd78d96"
+    },
+    {
+      "path": "core/ops/watchdog/checks.py",
+      "git_blob": "3a5caaf86f287e8a8e53c88389e56b0e8c44e790",
+      "sha256": "7b510585358ac3de08693a41eb4766b17429f755d5183bc7b4c59d1275e86762"
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "git_blob": "275a350c8fcb3ac1c19a6acb49401be67176c908",
+      "sha256": "ed413e3594fc7affa40ba662f473a34876e1612f44e6d43fc442c5f11bfd21b0"
+    },
+    {
+      "path": "docs/TEAM_TESTING_GUIDE.md",
+      "git_blob": "53fda8f8cfdec5452fc14f87e15b7f73520233c0",
+      "sha256": "1106b7dc43f7a7ad4d217a75c5e32849967695e2850f57b4246a92f1934c02cf"
+    },
+    {
+      "path": "docs/TECHNICAL_DESIGN.md",
+      "git_blob": "dc26325a9e2be5466abc1781225f52b491736626",
+      "sha256": "e7d42a06778d8e55385dc631fc8a09a5afc8326db68c6a5ef91b3237449ca8a7"
+    },
+    {
+      "path": "docs/architecture-map/TREES.md",
+      "git_blob": "85a1241dd2448b8dde929f33b659291f8ed5db7c",
+      "sha256": "528259660fc45df123e34a5549f98d88571be07733d51c74b31837421d444fc1"
+    },
+    {
+      "path": "docs/architecture-map/model.json",
+      "git_blob": "26876fd967ee3a9fee57d9452500642e445a66dc",
+      "sha256": "62ac54ce8cd5c85679e2b696d809c271ec50bcddd9f2651c089cde566b5a71bd"
+    },
+    {
+      "path": "docs/planning/PI-2026-09/BACKLOG.md",
+      "git_blob": "08846e97bd703a64e508da224286cc40306f9b95",
+      "sha256": "629742ba241950ac3fa9402932197776d6507a0768bcd56df89014f4ce94a7b3"
+    },
+    {
+      "path": "services/data/backup.py",
+      "git_blob": "174d9de43319cd892214d981c70279e250328caf",
+      "sha256": "57fb8ff656862b76803c5bcf7820da7f5980fb12ec1691941465c23fc012f082"
+    },
+    {
+      "path": "services/data/restore.py",
+      "git_blob": "3a09fa9551301348bc625164ea7fd5da4db1b63c",
+      "sha256": "a801ab8e8119e8a1618605f2153730dd0c37238992983e8a38fae870752b9054"
+    },
+    {
+      "path": "services/scheduler/python/scheduler.py",
+      "git_blob": "e7d189cdf6e2a8e39213be3210194038bd1092b4",
+      "sha256": "5b2d54f5b6e37f5244abe6e80e9541cb449bbfca3f62a3b738cac27c34d1247c"
+    },
+    {
+      "path": "tests/unit/test_backup_partial_sa036.py",
+      "git_blob": "d7743924246ddf25f412988b706346a3d0458411",
+      "sha256": "c96dc264b055aef2d7afebb436ac6779c0e67119685f3e61bed25e5bdc8c63cb"
+    },
+    {
+      "path": "tests/unit/test_backup_recovery.py",
+      "git_blob": "2a09f06bfceff17cd2d3b39a70629e0a88a95eec",
+      "sha256": "6f043a2b23ba6b5a90640857bc4a0e443631240f52d6ac998da70bb52696d52c"
+    },
+    {
+      "path": "tests/unit/test_job_runs_sa036.py",
+      "git_blob": "a6712662e3bcd4d9a1e597c9c12b9cf844cebe44",
+      "sha256": "997871a4c1d31ab9e1dc228dca3fbb235d266d1ea765156096abc86c0d8012e8"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-# Current handoff - 2026-11-29 (SA-036 step D deployed, CI green; step C in progress on story/SA-036)
+# Current handoff - 2026-11-29 (SA-036 step D deployed, CI green; step C awaits its fresh review)
 
 ## Now
 
@@ -10,7 +10,6 @@
   (B-71, B-72), [PR-008](evidence/PR-008-review.md) ("Your stocks"; B-73 to B-76),
   [PR-034](evidence/PR-034.md) (B-77, B-78), [FIX-036](evidence/FIX-036-review.md) (B-79),
   [CLEAN-003 step A](evidence/CLEAN-003-A-review.md) and [SA-036 step A](evidence/SA-036-A-review.md).
-  PR-007 and PR-018 were live since `2b5cc4c` (28 Nov); their records said otherwise until now.
 - **PR-034:** every open watch is an entry under `watches:` in `config/milestones.yaml` (39).
   `watch_report` sends you **one report each Sunday 20:00 IST**, the first **tonight, 29 Nov**
   (`PR-034-W1`; it lists the 39 open watches). A violation
@@ -28,11 +27,9 @@
   buying again from NSE's `.in` archive host; `FIX-036-W1`, the first Saturday after the
   deploy; B-79. **[CLEAN-003 step A](evidence/CLEAN-003-A-review.md)** (merged `9d14c0a`):
   config.yaml says `rl.learning_mode: observe`; no watch.
-- **[SA-036 step A](evidence/SA-036-A-review.md) accepted by its fresh review**, merged as
-  `e5326e1`: every scheduled job records each run (a `telemetry.db` `job_runs` row and its
-  `/scheduler/status` entry: ok, partial, failed or skipped_by_gate, with counts and the
-  deploy); the 16:30 review's bookkeeping can no longer stop the portfolio pipeline. Watch
-  `SA-036-W1` from Wed 2 Dec.
+- **[SA-036 step A](evidence/SA-036-A-review.md)** (accepted, `e5326e1`): every scheduled job
+  records each run (`job_runs` in `telemetry.db`, `/scheduler/status`); the 16:30 review's
+  bookkeeping can no longer stop the portfolio pipeline. Watch `SA-036-W1` from Wed 2 Dec.
 - **[SA-036 step D](evidence/SA-036-D-review.md) accepted by its fresh review**, merged as
   `fdd0171`, deployed with `70d991f`: a 16:30 run whose portfolio pipeline left holdings unadvised (no
   close, or the advisor raised) or a user's autopilot or value point undone reads `partial` and
@@ -40,10 +37,14 @@
   its session's record; a crashed run keeps the earlier detail. One low finding, **B-80** (a hand
   review of today's session before 16:30 on the day after a holiday can cause one false partial
   alert). Watch **`SA-036-W2`** from Tue 1 Dec. SA-036 stays open for steps C and B.
-- **Next `continue`:** from Mon 30 Nov, first record tonight's Sunday watch report
-  (`PR-034-W1`, AGENTS.md step 1). Then SA-036 step C (the nightly backup survives one bad
-  SQLite file and keeps the newest archive that passed its drill), then B (1 Dec's forecast
-  outcome shows whether B is needed). PR-019 once `PR-014-D1` is read (from 1 Dec), PR-044
+- **[SA-036 step C](evidence/SA-036-C-implementation.md) built, `review_required`** on
+  `story/SA-036` (`b09c8ae`, suite PASS; not on `main`): a bad database no longer stops the
+  23:30 backup. It is left out and named; every other file is archived, drilled and (once a
+  bucket exists) sent off-site; the job reads `partial`, the watchdog names it daily. Rotation
+  keeps the last archive that passed. B-81 (on the branch); watch `SA-036-W3` with acceptance.
+- **Next `continue`:** the fresh-session review of SA-036 step C (Opus, `REVIEW.md`; decision
+  path in doubt); from Mon 30 Nov, first record tonight's Sunday watch report (`PR-034-W1`,
+  AGENTS.md step 1). Then step B (1 Dec's forecast outcome shows whether B is needed). PR-019 once `PR-014-D1` is read (from 1 Dec), PR-044
   after `PR-043-W2` (4 Dec). Left of your 28 Nov order: `PR-032-B1`, after `PR-043-W2` and the
   deploy with B-62.
 - **Production reads:** your standing word of 28 Nov covers read-only checks in their card's
@@ -51,9 +52,9 @@
 - **Box:** full suite only via `scripts/ci/guarded_suite.py`; after a redeploy check
   `~/devbox/boot.log` (the Chromium reinstall is unproven). A read outside the working folders
   can hold an autopilot phase on a prompt.
-- **Git:** the runner pushed the push record at 03:10: `origin/main` = `a873e04`, **CI green**
-  (run 46194390288, read 03:41). **SA-036 step C** is in progress on `story/SA-036` (autopilot
-  `1129-0339-p1`).
+- **Git:** `origin/main` = `a873e04` (the runner's push at 03:10), **CI green** (run
+  46194390288, read 03:41); `main` is ahead by records commits only (push pending: the
+  window); `story/SA-036` holds step C.
 
 ## Waits for you
 

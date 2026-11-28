@@ -63,6 +63,14 @@ class EodStore:
             return None
         return date.fromisoformat(files[-1].stem)
 
+    def earliest_day(self) -> date | None:
+        """The first stored session (FIX-034: NSE's corporate-action list is
+        read from it, so every stored session's ratios are known)."""
+        files = self._day_files()
+        if not files:
+            return None
+        return date.fromisoformat(files[0].stem)
+
     def load_day(self, day: date) -> pd.DataFrame | None:
         """That day's own file, or None when it is not on disk or cannot be
         read. Never an earlier day's file (`load_window` takes the newest on

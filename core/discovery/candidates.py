@@ -70,8 +70,15 @@ Example: HEROMOTOCO added on the home page is stored with no sector, but it
 is managed under "automobile", so it is bought as "automobile" and SA-050's
 sector cap counts it with MARUTI and M&M.
 
+FIX-034: a watchlist BUY's entry band and stop read the price view
+(core/discovery/price_view.py) as of the last close its analysis could read:
+splits and bonuses with an ex-date on or before that close are converted, a
+later one is not (the band stays in the rupees of the analysis, as a deep
+dive's does), and sessions before a change no ratio converts are left out.
+
 `buy_candidates` is pure given its readers: the pipeline passes the score
-history, the EOD window and the NSE listing; tests pass fakes.
+history, the EOD window, the NSE listing and NSE's corporate-action list;
+tests pass fakes.
 """
 from __future__ import annotations
 
@@ -86,6 +93,7 @@ from backend.shared.pipeline import decision_gate as dg
 from backend.shared.schemas.discovery import ShelfIdea
 from core.config import settings
 from core.discovery.deep_dive import entry_levels
+from core.discovery.price_view import read_view
 from core.discovery.sector_naming import configured_sectors, ticker_map_sector, unnamed_why
 from core.discovery.shelf import (
     BUY_VERDICTS, Sales, analysis_of_other, close_before_decision, close_before_dive,
@@ -171,7 +179,7 @@ def watchlist_window_days() -> int:
 
 def watchlist_idea(item, on: date, analysis_before: Callable[[str, datetime], dict | None],
                    window: pd.DataFrame | None, listing: dict | None,
-                   managed: dict[str, str] | None = None,
+                   managed: dict[str, str] | None = None, actions=None,
                    ) -> tuple[ShelfIdea | None, str]:
     """(the candidate built from one watchlist item, "") or (None, why not).
     `analysis_before(symbol, at)` answers the newest analysis run strictly
@@ -179,7 +187,9 @@ def watchlist_idea(item, on: date, analysis_before: Callable[[str, datetime], di
     close (FIX-029), and a record it returns from after that close is still
     refused. A later analysis counts from the next session's close, a BUY
     and a SELL alike. `managed` maps managed symbols to their sectors
-    (default: the managed file, read once every other check has passed)."""
+    (default: the managed file, read once every other check has passed).
+    `actions` is NSE's corporate-action list for the price view (FIX-034;
+    None: no split or bonus is converted, and the view says so in its log)."""
     symbol = item.symbol.strip().upper()
     if item.source in _NOT_QUALIFYING_SOURCES:
         return None, "sold onto the watchlist by the autopilot"
@@ -228,6 +238,13 @@ def watchlist_idea(item, on: date, analysis_before: Callable[[str, datetime], di
     sym_win = (window[(window["symbol"] == symbol)
                       & (pd.to_datetime(window["date"]).dt.date <= known)]
                if window is not None and not window.empty else pd.DataFrame())
+    if not sym_win.empty:
+        view = read_view(sym_win, actions, as_of=known.isoformat())
+        for mark in view.marks.get(symbol, ()):
+            logger.info("[candidates] watchlist %s prices: %s", symbol, mark.why)
+        if view.checks:
+            logger.info("[candidates] watchlist %s: %s", symbol, "; ".join(view.checks))
+        sym_win = view.current
     no_close = f"no close before the analysis of {analysed_at:%Y-%m-%d %H:%M} IST"
     if sym_win.empty:
         return None, no_close
@@ -258,7 +275,7 @@ def buy_candidates(portfolio, on: date, shelf_ideas: list, *,
                    window: pd.DataFrame | None = None,
                    listing: dict | None = None,
                    managed: dict[str, str] | None = None,
-                   sales: Sales | None = None) -> tuple[list, dict[str, str]]:
+                   sales: Sales | None = None, actions=None) -> tuple[list, dict[str, str]]:
     """(the ideas this portfolio may buy on `on`, {excluded symbol: why}).
 
     `on` is the review session, whose close the trades are booked at: an
@@ -349,11 +366,15 @@ def buy_candidates(portfolio, on: date, shelf_ideas: list, *,
     if listing is None:
         from services.data.fetchers.bhavcopy import load_listing
         listing = load_listing()
+    if actions is None:
+        from services.data.fetchers.corporate_action_list import load_action_list
+        actions = load_action_list()
     if managed is None:
         managed = _managed_sectors()
     for item in items:
         try:
-            idea, why = watchlist_idea(item, on, analysis_before, window, listing, managed)
+            idea, why = watchlist_idea(item, on, analysis_before, window, listing, managed,
+                                       actions=actions)
         except Exception as exc:
             logger.warning("[candidates] watchlist %s not read (non-fatal): %s",
                            item.symbol, exc)

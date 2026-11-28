@@ -184,7 +184,8 @@ def test_fallers_and_the_population(tmp_path):
 def test_a_bonus_is_not_read_as_a_fall():
     """Independent of the code: 1 share at 200 becomes 2 shares at 110. This
     holds only where the row carries the adjusted previous close; NSE's
-    delivery file does not restate it (the limits say so, FIX-034)."""
+    delivery file does not restate it, and the price view converts it
+    (FIX-034)."""
     rows = pd.DataFrame(_bonus_rows())
     chained, raw = mr.chained_return(rows, START.isoformat(), END.isoformat())
     assert chained == pytest.approx(2 * 110.0 / 200.0 - 1)
@@ -248,7 +249,8 @@ def test_output_states_its_limits(tmp_path, capsys):
     assert "hindsight" in text
     assert "was not known to rise on the day it was lost" in text
     assert "one market period" in text
-    assert "does not restate it on a split, bonus or demerger ex-date, so one reads as a fall" in text
+    assert "splits and bonuses converted by NSE's ratios" in text
+    assert "Without NSE's list (a note says so) a split reads as a fall" in text
     assert "THE RISERS" in text and "THE FALLERS" in text and "TOTALS BY PLACE" in text
 
 

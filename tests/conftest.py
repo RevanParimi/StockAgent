@@ -181,6 +181,21 @@ class SurveillanceAllClear(dict):
 
 
 @pytest.fixture(autouse=True)
+def _no_corporate_action_list(monkeypatch, tmp_path):
+    """FIX-034: the price view reads NSE's corporate-action list from
+    data/discovery, and the weekly cycle and the daily bhavcopy job refresh it
+    from NSE. The suite reads its own empty folder and never asks NSE, unless a
+    test answers `_make_nse_client` or passes a list itself."""
+    from services.data.fetchers import corporate_action_list as _cal
+
+    def _no_network():
+        raise RuntimeError("no NSE client in the test suite")
+
+    monkeypatch.setattr(_cal, "_cache_path", lambda: tmp_path / "corporate_actions.json")
+    monkeypatch.setattr(_cal, "_make_nse_client", _no_network)
+
+
+@pytest.fixture(autouse=True)
 def _surveillance_all_clear(monkeypatch):
     """SA-049: every autopilot buy that opens a position (a SWITCH buy leg, an
     idle-cash buy) reads NSE's surveillance report, which is the NSE archive

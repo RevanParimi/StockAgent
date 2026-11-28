@@ -1,4 +1,4 @@
-# Current handoff - 2026-11-28 (CLEAN-003 step A built, review_required on story/CLEAN-003; push pending)
+# Current handoff - 2026-11-28 (CLEAN-003 step A accepted and merged; push pending)
 
 ## Now
 
@@ -7,8 +7,9 @@
 - **Accepted 28 Nov, not deployed:** FIX-035 (the red CI's cause; **CI unseen until the push,
   `FIX-035-W1`**), [FIX-034](evidence/FIX-034-review.md) (`53f3b77`; B-71, B-72),
   [PR-008](evidence/PR-008-review.md) (`1dcf716`: "Your stocks"; B-73 to B-76),
-  [PR-034](evidence/PR-034.md) (`0e0cbc7`; B-77, B-78) and [FIX-036](evidence/FIX-036-review.md)
-  (`92b50d6`; B-79). Also accepted that day: PR-033, PR-041.
+  [PR-034](evidence/PR-034.md) (`0e0cbc7`; B-77, B-78), [FIX-036](evidence/FIX-036-review.md)
+  (`92b50d6`; B-79) and [CLEAN-003 step A](evidence/CLEAN-003-A-review.md) (`9d14c0a`). Also
+  accepted that day: PR-033, PR-041.
 - **PR-034:** every open watch is an entry under `watches:` in `config/milestones.yaml` (39).
   Once deployed, `watch_report` sends you **one report each Sunday 20:00 IST** (first 29 Nov if
   tonight's push deploys: about "0 passed, 32 waiting, 6 need your eyes, 0 failed"). A violation
@@ -20,27 +21,30 @@
   and the learner take about 44% of model calls and 59% of tokens in 30 days (partly by the
   clock). **They cannot be switched off yet:** ADD, TRIM, two exits, SWITCH, the sell rule's
   research, the regime label and the dossier still read them. Removed today, a plain sale could
-  become a buy. [PR-048](stories/PR-048.md) fixes that and waits for your choices. The card stays
-  open for steps B to E.
+  become a buy. [PR-048](stories/PR-048.md) fixes that and waits for your choices. Step A is
+  done (below); the card stays open for steps B to E, none before 23 Dec.
 - **[FIX-036](evidence/FIX-036-review.md) accepted by its fresh review**, merged as `92b50d6`:
   NSE now lists every filing document on `nsearchives.nseindia.in` (its own certificate), which
   the fetcher refused without a word, so two Saturday screens ranked without insider buying. The
   host is allowed; each failure is counted by kind. From the deploy the event feed also reads
   held stocks' insider and ownership filings again. `FIX-036-W1`: the first Saturday run after
   the deploy. Two low edges of its texts: B-79.
-- **[CLEAN-003 step A](evidence/CLEAN-003-A-implementation.md) built, review_required** on
-  `story/CLEAN-003` (`4882728`): config.yaml says `rl.learning_mode: observe`, as production's
-  variable already does, so a lost variable no longer means `adapt`; nothing changes in
-  production. **Next `continue`: its fresh review (Opus).** PR-044 waits for `PR-043-W2`
-  (4 Dec), PR-019 for `PR-014-D1` (from 1 Dec). Left of your 28 Nov order: `PR-032-B1`, after `PR-043-W2` and the deploy with B-62.
+- **[CLEAN-003 step A](evidence/CLEAN-003-A-review.md) accepted by its fresh review**, merged
+  as `9d14c0a`: config.yaml says `rl.learning_mode: observe`, as production's variable already
+  does, so a lost variable, key or file no longer means `adapt`; nothing changes in production,
+  so no watch. No finding.
+- **Next `continue`:** the first ready planned card, [SA-036](stories/SA-036.md) (a durable
+  outcome for every critical job). PR-019 once `PR-014-D1` is read (from 1 Dec), PR-044 after
+  `PR-043-W2` (4 Dec). Left of your 28 Nov order: `PR-032-B1`, after `PR-043-W2` and the deploy
+  with B-62.
 - **Production reads:** your standing word of 28 Nov covers read-only checks in their card's
   times; spending, writing or switching still needs your word.
 - **Box:** full suite only via `scripts/ci/guarded_suite.py`; after a redeploy check
   `~/devbox/boot.log` (the Chromium reinstall is unproven). A read outside the working folders
   can hold an autopilot phase on a prompt.
-- **Git:** `origin/main` = `2b5cc4c`; `main` is ahead by 29 commits (CLEAN-003 step A's code
-  waits on its branch). The autopilot pushes in a window after its suite; then the deploy,
-  `/health`, CI (`FIX-035-W1`).
+- **Git:** `origin/main` = `2b5cc4c`; `main` is ahead by 32 commits (`story/CLEAN-003`
+  merged). The autopilot pushes in a window after its suite (next 00:10 IST Sun 29 Nov); then
+  the deploy, `/health`, CI (`FIX-035-W1`).
 
 ## Waits for you
 
@@ -94,14 +98,6 @@ their baseline note says capital changes on the deposit day.
   band (to 10%) trailed buying inside it: −8.1% against −6.1% vs the Nifty (24 and 26 dives);
   −4.6% against −2.8% without KMEW's unread split (FIX-034). By rule 8 the band stays, nothing
   is built; the 30-session test decides from Tue 22 Dec ([receipt](evidence/PR-038.md), phase 3).
-
-## 28 Nov, night (autopilot): CLEAN-003 step A built; observe is the file's value
-
-- **Autopilot `1128-2129-p1`**, from about 21:30 IST, Opus; no production read.
-- `4882728` on `story/CLEAN-003`: `rl.learning_mode: observe` in config.yaml, and the two code
-  fallbacks (a missing key or file) `observe` too; the variable still decides. Tests about
-  adapt-mode lessons now ask for `adapt`; the hermetic test's hostile value is `adapt`. Full
-  suite PASS. Production watch: none needed (proposed in the receipt).
 
 # START HERE — standing rules
 

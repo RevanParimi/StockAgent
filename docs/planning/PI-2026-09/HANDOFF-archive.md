@@ -14,6 +14,29 @@ this file, directly below the line that ends this note.
 
 ---
 
+## 28 Nov, night (autopilot): CLEAN-003 step A → ACCEPTED (fresh review); merged into `main`
+
+- **Autopilot `1128-2200-p2`**, a `continue` on the code-server from about 22:00 IST, outside the
+  push window. No production read.
+- **Input verified:** `story/CLEAN-003` = `4882728`; digest `e3bcd276…` and manifest `10b2af7c…`
+  = the implementation receipt. A lost variable (deleted, cleared, no key, no file) traced to
+  every consumer; a whole 16:30 review with nothing set leaves the weight file byte-identical.
+  The new tests fail on the old code; seven mutants of the `adapt` path: no learning test lost
+  its power; reviewer cases RV1–RV7 (7 passed); guards clean.
+- **Findings:** none. Three observations, none needing a change: an empty variable reads the
+  file; no test catches lesson claims in `adapt` (step B removes them); the chat's learning tool
+  shows stored weights as if live (step C removes it).
+- **Merged** as `9d14c0a`, diff byte-identical to `4882728`'s. No watch: production does not
+  change. CLEAN-003 stays open for steps B to E. [Review receipt](evidence/CLEAN-003-A-review.md).
+
+## 28 Nov, night (autopilot): CLEAN-003 step A built; observe is the file's value
+
+- **Autopilot `1128-2129-p1`**, from about 21:30 IST, Opus; no production read.
+- `4882728` on `story/CLEAN-003`: `rl.learning_mode: observe` in config.yaml, and the two code
+  fallbacks (a missing key or file) `observe` too; the variable still decides. Tests about
+  adapt-mode lessons now ask for `adapt`; the hermetic test's hostile value is `adapt`. Full
+  suite PASS. Production watch: none needed (proposed in the receipt).
+
 ## 28 Nov, night (autopilot): FIX-036 → ACCEPTED (fresh review); merged into `main`
 
 - **Autopilot `1128-2048-p6`**, a `continue` on the code-server from about 20:48 IST, outside the

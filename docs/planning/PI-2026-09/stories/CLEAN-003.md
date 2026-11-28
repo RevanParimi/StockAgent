@@ -178,7 +178,9 @@ input. Item 3 is not switched off before PR-048 is live.
 ## Step 3 — remove what the owner approved
 
 - **First, with no behaviour change in production:** set `rl.learning_mode: observe` in
-  `config.yaml`. Tests that assume `adapt` set it themselves.
+  `config.yaml`. Tests that assume `adapt` set it themselves. **Done 28 Nov 2026** (step A,
+  merged as `9d14c0a`: [implementation](../evidence/CLEAN-003-A-implementation.md),
+  [review](../evidence/CLEAN-003-A-review.md)).
 - **Switch off first** (a setting), delete later. One commit per item.
 - Delete only after 4 weeks switched off with nothing missed.
 - Proof of non-use in the receipt, as CLEAN-001 did: every import, string reference, job, route,

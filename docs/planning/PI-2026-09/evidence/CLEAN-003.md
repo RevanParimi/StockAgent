@@ -146,7 +146,9 @@ operator extras were settled in PR-040.
 
 ## 7. Step 2: the plan, in order
 
-Step A was built on 28 Nov 2026: [CLEAN-003-A-implementation.md](CLEAN-003-A-implementation.md).
+Step A was built on 28 Nov 2026: [CLEAN-003-A-implementation.md](CLEAN-003-A-implementation.md);
+accepted by its fresh review the same night and merged as `9d14c0a`:
+[CLEAN-003-A-review.md](CLEAN-003-A-review.md).
 
 Each part is switched off by a setting first and deleted after 4 weeks with nothing missed. One
 commit each. Earliest for steps B to E: **23 Dec 2026** (a month of the evidence rule).

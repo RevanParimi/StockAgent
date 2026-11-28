@@ -2047,7 +2047,7 @@
   },
   {
    "imports": [],
-   "lines": 233,
+   "lines": 236,
    "owner": "shared",
    "path": "scripts/docs/check_kt_docs.py"
   },
@@ -2998,7 +2998,7 @@
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/pipeline/no_analysis.py"
    ],
-   "lines": 2019,
+   "lines": 2020,
    "owner": "M1.2",
    "path": "services/scheduler/python/scheduler.py"
   },
@@ -10692,8 +10692,8 @@
   ]
  },
  "stamp": {
-  "commit": "16476fa043d29417826641b38ca0b6dfe181dd6d",
-  "uncommitted_code": true
+  "commit": "79275ab503bbf6d8e4ac785fc4b119c40b033b0e",
+  "uncommitted_code": false
  },
  "stores": [
   {

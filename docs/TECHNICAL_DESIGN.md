@@ -4740,7 +4740,18 @@ three jobs on Linux with Python 3.11 and no secrets:
   `check_kt_docs.py` and the architecture map's guard
   (`tools/architecture_map/model/check.py`);
 - the browser suites in Chromium (`npm run test:frontend`): chat rendering, the
-  member screens, no invented figures and the architecture map's page.
+  member screens, no invented figures and the architecture map's page. It runs
+  one test file at a time, in four steps (the app's screens, the map's page and
+  logic, its code galaxy, its flat view), so a runner with more processors does
+  not run several browsers at once, and each step runs even when an earlier one
+  failed. In GitHub Actions each failed test is also written as an annotation
+  (`scripts/ci/gha_test_annotations.mjs`), which can be read without a token on a
+  public repository; the job's log needs repository admin.
+
+`python scripts/ci/check_github_ci.py` says what CI concluded for a commit, by
+default the one at `origin/main`: green, red with the failed jobs, steps and
+annotations, no verdict yet, or unreadable. Only green exits 0. Every push to
+`main` is checked with it (AGENTS.md).
 
 The architecture map's guard fails when `docs/architecture-map/model.json` or
 `TREES.md` differs from a fresh run of its generator, when the map names a

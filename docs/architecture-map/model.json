@@ -1955,6 +1955,12 @@
   },
   {
    "imports": [],
+   "lines": 139,
+   "owner": "shared",
+   "path": "scripts/ci/check_github_ci.py"
+  },
+  {
+   "imports": [],
    "lines": 48,
    "owner": "shared",
    "path": "scripts/ci/guard_forced_memory.py"
@@ -10381,6 +10387,7 @@
    "core/__init__.py",
    "core/schemas/__init__.py",
    "scripts/ci/check_broad_except.py",
+   "scripts/ci/check_github_ci.py",
    "scripts/ci/guard_forced_memory.py",
    "scripts/ci/guarded_suite.py",
    "scripts/docs/archive_done_tasks.py",
@@ -10395,7 +10402,7 @@
   ]
  },
  "stamp": {
-  "commit": "2b5cc4cb6f8aa0818c94858ec46495b0af0583d1",
+  "commit": "6bd2575fb94f6fab3e53ff99333e9d43a42b855d",
   "uncommitted_code": true
  },
  "stores": [

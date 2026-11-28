@@ -231,7 +231,9 @@ StockAgent-main/
 │   │                              #  grandfathered handlers are in broad_except_baseline.txt
 │   ├── ci/guarded_suite.py        # Runs the tests in two steps under a memory and time guard
 │   │                              #  (Linux): stops over 2,400 MB anon, ends what tests leave
-│   └── ci/guard_forced_memory.py  # The guard's proof: grows to 3.5 GB; skips without the guard
+│   ├── ci/guard_forced_memory.py  # The guard's proof: grows to 3.5 GB; skips without the guard
+│   ├── ci/check_github_ci.py      # What GitHub's CI says about a pushed commit (no token)
+│   └── ci/gha_test_annotations.mjs # CI's failed browser tests as GitHub annotations
 ├── tests/                         # Test suite (how to run: tests/TEST_DOCUMENTATION.md)
 │   ├── conftest.py                # Shared fixtures; imports hermetic.py before any app code
 │   ├── guard_plugin.py            # The guard's pytest plugin: running test, leftover processes

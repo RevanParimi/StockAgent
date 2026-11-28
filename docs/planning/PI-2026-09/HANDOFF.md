@@ -1,32 +1,32 @@
-# Current handoff - 2026-11-28 (NEXT: the red CI, then PR-033; PR-041 done, FIX-034 found)
+# Current handoff - 2026-11-28 (NEXT: PR-033's probe; FIX-035 for the red CI is unpushed)
 
 ## Now
 
 - **Deployed:** `2b5cc4c` (docs; code as `40cc45b`), pushed 06:08 IST Sat 28 Nov (`4ea51815`
-  SUCCESS, `/health` 200). **GitHub CI is red** on both (browser job; last green `69e7c28`).
-  The evidence exit rule decides since 23 Nov; PR-015, PR-017, FIX-033 and PR-046 stay
-  `pending_observation`.
+  SUCCESS, `/health` 200). **CI at `origin/main` `2b5cc4c`: red** (read 28 Nov about 10:30 IST;
+  browser job; last green `69e7c28`). The evidence exit rule decides since 23 Nov; PR-015,
+  PR-017, FIX-033 and PR-046 stay `pending_observation`.
+- **Accepted:** **FIX-035** ([receipt](evidence/FIX-035.md)): in CI's expected font (DejaVu)
+  the flat map's store names spill and its test fails; reproduced and fixed. Failed CI tests are
+  now public annotations. **CI is unseen until the push (`FIX-035-W1`).**
 - **Accepted:** **PR-041** ([receipt](evidence/PR-041.md)): **the screen's cut chooses** (30
   sessions: lead +2.32 mean, +2.79 median, 12 of 14; prices corrected +2.80, +3.08, 12 of 14).
-- **Found, new card [FIX-034](stories/FIX-034.md)** (decision path): NSE's daily file restates no
-  split, bonus or demerger, so the live screen reads each as a fall (KMEW: read 66% down over six
-  months, really 68% up) and a dive's stop widens; debt and similar rows are read too (M&MFIN
-  reads at 12% of its high, not 69%). Held shares have their own sync.
+- **New card [FIX-034](stories/FIX-034.md)** (decision path): NSE's daily file restates no split,
+  bonus or demerger, so the live screen reads each as a fall (KMEW read 66% down, really 68% up)
+  and a dive's stop widens; debt rows are read too. Held shares have their own sync.
 - **Blocked, your word given 28 Nov:** **PR-033** (its probe) and **PR-032** (its bench;
   `lenses.enabled` ships off).
-- **Next `continue`, your order of 28 Nov:** 0 the red CI (light); 1 PR-033's probe and close
-  (SA-001 alone); 2 `PR-038-R1`; 3 `PR-032-C1`; 4 BACKLOG B-62; 5 `PR-032-B1` after `PR-043-W2`
+- **Next `continue`, your order of 28 Nov** (0, the red CI, is FIX-035): 1 PR-033's probe and
+  close (SA-001 alone); 2 `PR-038-R1`; 3 `PR-032-C1`; 4 BACKLOG B-62; 5 `PR-032-B1` after `PR-043-W2`
   (4 Dec). Then **FIX-034** (Opus; placed by the autopilot), **PR-008** (Opus) and the queue.
   PR-044 waits for `PR-043-W2`, PR-034 for PR-033.
 - **Production reads:** your standing word of 28 Nov covers pending read-only checks within their
-  card's times (`FIX-017-W1`, `CLEAN-004-W1`, `FIX-033-W1`, `PR-015-W1`, `PR-042-W0` among them).
-  Anything that spends, writes or switches still needs your word.
+  card's times. Anything that spends, writes or switches still needs your word.
 - **Box:** full suite only via `scripts/ci/guarded_suite.py`; limit 8 GB. After a redeploy
   check `~/devbox/boot.log` (the Chromium reinstall is unproven). In an autopilot phase, reading a
   file outside the working folders can hold it on a permission prompt (28 Nov, 3 hours).
-- **Git:** `origin/main` = `2b5cc4c`. Unpushed: PR-041's commit (FIX-034, the report wording).
-  The autopilot pushes in a window once its guarded suite passes; then check the deploy,
-  `/health` and CI's browser job (B-46).
+- **Git:** `origin/main` = `2b5cc4c`. Unpushed: PR-041's commit and FIX-035's. The autopilot
+  pushes in a window once its guarded suite passes; then check the deploy, `/health` and CI.
 
 ## Waits for you
 
@@ -43,8 +43,7 @@
 - **PR-005's backfill:** say "run the PR-005 backfill" (a dry run, then `--apply`).
 - **PR-040's walk-through** (`PR-040-W1`, guide 11-M).
 - **Lenses** go on only at your word after the bench (B-61).
-- **Optional:** a GitHub token with Actions read on the code-server (CI logs); remove the weekly
-  off-site-copy watchdog line.
+- **Optional:** remove the weekly off-site-copy watchdog line.
 
 ## Watched, and from when
 
@@ -71,6 +70,7 @@ Each row, with its command, its pass rule and the conversation that runs it, is 
 | Fri 27 Nov | `PR-042-W1` | a week of enforce: what it stopped; no exit or trim stopped |
 | Fri 27 Nov | `PR-047-W1` | after the 16:30 review: no buy whose own model did not say BUY; Sat 28 Nov: `hygiene.model_verdicts`, `not_buy_model` |
 | first review after deploy | `PR-007-W1` | the stored words, the model's share and tokens |
+| after the push | `FIX-035-W1` | `check_github_ci.py` exits 0 for the pushed commit |
 | now | `PR-032-C1` | lens coverage of general-path dives, target 80% |
 | after `C1` | `PR-032-B1` | the lens bench and its rule (B-62 first; best after `PR-043-W2`) |
 | Tue 1 Dec | `PR-047-S1` | PR-047's measure (read-only); best 12-13 Dec |

@@ -14,6 +14,17 @@ this file, directly below the line that ends this note.
 
 ---
 
+## 28 Nov, morning (autopilot `1128-1020-p2`): FIX-035 → ACCEPTED (light)
+
+- **CI's browser job** ([receipt](evidence/FIX-035.md)), red on `40cc45b` and `2b5cc4c`; its log
+  needs admin. Reproduced: in DejaVu, CI's expected font, the flat map's store names run past
+  their cards, and the check MAP-005 added fails; this box's font hid it. Fixed: a line too wide
+  for its card is narrowed, by 10% at most. The first Opus check found this cause; the phase had
+  not.
+- The browser tests run one file at a time in four steps; each failed test is a public
+  annotation; `scripts/ci/check_github_ci.py` reads CI's verdict; AGENTS.md: check every push.
+- **Not seen:** CI on this code (`FIX-035-W1`, after the push). BACKLOG B-46 closed, B-66 new.
+
 ## 28 Nov, early (autopilot `1128-0121-p6`): MAP-006 → ACCEPTED (light)
 
 - **Map tests** ([receipt](evidence/MAP-006.md)): the viewer dropped a `/` pressed right after

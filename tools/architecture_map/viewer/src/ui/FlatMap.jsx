@@ -1,6 +1,6 @@
 // The flat map: the model as one drawing, for a browser without WebGL and for a narrow
 // window. Its places come from lib/flat.js; this only draws them.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { cardLabel } from '../lib/flat.js';
 import { formatHash } from '../lib/select.js';
 
@@ -9,17 +9,38 @@ const LARGEST = 1.4;
 const STEP = 1.2;
 const clamp = (v) => Math.min(3, Math.max(0.5, v));
 
+// A line is wrapped by its count of characters, and each system draws it in its own font:
+// Linux's usual DejaVu Sans is wide enough to push a store's name past its card. Such a line
+// is narrowed to its room, to this share of its width at least. One that would need more
+// is the wrap's fault (lib/flat.js) and is left to be seen.
+const NARROWEST = 0.9;
+function fitLines(text, room) {
+  for (const line of text.querySelectorAll('tspan')) {
+    line.removeAttribute('textLength');
+    line.removeAttribute('lengthAdjust');
+    const wide = line.getComputedTextLength();
+    if (wide > room && wide * NARROWEST <= room) {
+      line.setAttribute('textLength', room);
+      line.setAttribute('lengthAdjust', 'spacingAndGlyphs');
+    }
+  }
+}
+
 const plain = (event) => !(event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0);
 
 function Card({ model, card, state, address, onSelect }) {
   const external = card.kind === 'external';
+  const words = useRef(null);
+  // the words start 12 in from the left (an outside party's are centred): 2 stay clear after
+  const room = card.w - (external ? 8 : 14);
+  useLayoutEffect(() => fitLines(words.current, room));
   const text = (
     <>
       <rect className="flat-box" width={card.w} height={card.h} rx={external ? card.h / 2 : 6} />
       {external ? null : <rect className="flat-bar" width="5" height={card.h} rx="2"
         fill={card.colour} />}
       {/* one line of text for each line of the card, centred in it */}
-      <text x={external ? card.w / 2 : 12} textAnchor={external ? 'middle' : 'start'}
+      <text ref={words} x={external ? card.w / 2 : 12} textAnchor={external ? 'middle' : 'start'}
         dominantBaseline="central">
         {card.lines.map((line, i) => (
           <tspan key={`${card.id}-${line}`} x={external ? card.w / 2 : 12}

@@ -65,10 +65,15 @@ jobs:
       - name: The architecture map matches the code (MAP-001)
         run: python tools/architecture_map/model/check.py
 
+  # FIX-035: one test file at a time, in four steps. A red run says which group failed, each
+  # group runs even after another failed, and each failed test is an annotation, which
+  # scripts/ci/check_github_ci.py reads without a token (the log needs repository admin).
+  # Each step has its own limit, above its longest test's own, so a hang is a failed step
+  # and not a cancelled job.
   browser:
     name: Browser security suite (Chromium)
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -78,6 +83,23 @@ jobs:
           node-version: "24"
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - name: Chat Markdown sanitizer in a real browser (SA-001)
-        run: npm run test:frontend
+      - id: chromium
+        run: npx playwright install --with-deps chromium
+      # the runner's font decides how wide the pages' words are drawn
+      - name: The font a page's sans-serif is drawn in
+        run: echo "::notice title=CI font::$(fc-match sans-serif)"
+      - name: Chat Markdown sanitizer in a real browser (SA-001), logs and member screens
+        timeout-minutes: 10
+        run: npm run test:frontend:screens
+      - name: The architecture map's page and logic (MAP-002)
+        timeout-minutes: 15
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        run: npm run test:frontend:map
+      - name: The map's code galaxy (MAP-004)
+        timeout-minutes: 8
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        run: npm run test:frontend:galaxy
+      - name: The map's flat view (MAP-005)
+        timeout-minutes: 12
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        run: npm run test:frontend:flat

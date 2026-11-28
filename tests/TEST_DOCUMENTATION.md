@@ -159,6 +159,32 @@ read-only repository access and no secrets. It has three jobs:
 - `scripts/ci/check_broad_except.py` and `scripts/docs/check_kt_docs.py`;
 - the browser suites in Chromium (`npm run test:frontend`).
 
+`npm run test:frontend` is four scripts in `package.json`, run in turn:
+`test:frontend:screens` (the chat boundary, the Logs screen, real figures and the
+member screens), `:map` (the map's page and its logic), `:galaxy` and `:flat`.
+Each runs one test file at a time (`--test-concurrency=1`), and CI gives each its
+own step, which runs even when an earlier one failed. A new file in
+`tests/frontend/` goes into one of them; a test fails until it does.
+
+In GitHub Actions `scripts/ci/gha_test_annotations.mjs`, a second reporter beside
+the spec one, writes each failed test as an error annotation (GitHub keeps ten a
+step). It prints nothing elsewhere. A job's log needs repository admin, so
+`python scripts/ci/check_github_ci.py [--sha COMMIT]` reads the verdict and those
+annotations from GitHub's public API, with no token: exit 0 green, 1 red, 2 no
+verdict yet, 3 unreadable. It needs a public repository. Run it after every push
+(AGENTS.md). Its tests, and the reporter's, are in
+`tests/unit/ops/test_ci_checks_fix035.py`.
+
+**Fonts.** A runner draws a page's `sans-serif` in its own font, and a check that
+words fit their boxes can pass on one machine and fail on another. GitHub's Ubuntu
+runners use DejaVu Sans, which is wider than the build box's. To run a browser
+file as the runner draws it, without installing anything: unpack DejaVu
+(`apt-get download fonts-dejavu-core`, then `dpkg-deb -x`) into a folder, write a
+fontconfig file that adds that `<dir>`, includes `/etc/fonts/fonts.conf` and
+prepends `DejaVu Sans` to `sans-serif` and `system-ui`, and set
+`FONTCONFIG_FILE` to it. `fc-match sans-serif` shows what a browser will use. The
+browser job writes its own as the annotation "CI font".
+
 The broad-exception guard fails when new code catches every exception
 (`except:`, `Exception`, `BaseException`, `contextlib.suppress(Exception)`)
 and neither logs, re-raises nor uses the exception. The handlers that did so

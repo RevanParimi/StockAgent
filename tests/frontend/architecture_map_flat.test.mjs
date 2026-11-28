@@ -94,6 +94,50 @@ test('without WebGL the flat map holds the whole model and says why it is flat',
     clean();
   });
 
+test('a wider font narrows a store’s name to fit its card, and only by a little', SLOW,
+  async (t) => {
+    const { page, clean } = await flat(t);
+    // the shortest store name of one line: only that line is changed, and no font needs to
+    // narrow it at its own width
+    const id = await page.locator('.flat-card.store').evaluateAll((all) => all
+      .filter((el) => el.querySelectorAll('tspan').length === 1)
+      .sort((a, b) => a.textContent.length - b.textContent.length)[0].dataset.card);
+    const line = card(page, id).locator('tspan');
+    /** Draws the line wider, as another font would: to this share of the room from where it
+     *  starts to its card's edge. 0 gives it its own width back. Then a new choice draws
+     *  the cards again. */
+    const widen = async (share, key, view) => {
+      await card(page, id).evaluate((el, to) => {
+        const text = el.querySelector('text');
+        const words = text.querySelector('tspan');
+        text.style.letterSpacing = '';
+        words.removeAttribute('textLength');
+        if (!to) return;
+        const room = el.querySelector('.flat-box').getBBox().width - Number(words.getAttribute('x'));
+        const more = (room * to - words.getComputedTextLength()) / words.textContent.length;
+        text.style.letterSpacing = `${more}px`;
+      }, share);
+      await page.keyboard.press(key);
+      // once the view shows, the cards have been drawn again and their lines fitted
+      await page.locator(`.flat[data-view-shown="${view}"]`).waitFor();
+    };
+    const narrowed = () => line.evaluate((el) => el.hasAttribute('textLength'));
+    // a few percent past its card: narrowed, and then it fits
+    await widen(1.04, '2', 'top');
+    assert.equal(await narrowed(), true, id);
+    assert.ok(await line.evaluate((el) => el.getComputedTextLength()) < 112, id);
+    await wordsFit(page, 'a wider font');
+    // half as long again is the wrap's fault: it is left to be seen, not squeezed away
+    await widen(1.5, '1', 'front');
+    assert.equal(await narrowed(), false, id);
+    await assert.rejects(wordsFit(page, 'far too wide'), /far too wide/);
+    // its own width again: drawn as it is
+    await widen(0, '2', 'top');
+    assert.equal(await narrowed(), false, id);
+    await wordsFit(page, 'its own width');
+    clean();
+  });
+
 test('every part’s panel opens with its flowchart and no console error', { timeout: 600_000 },
   async (t) => {
     const { page, clean } = await flat(t, { hash: '#m=M1' });

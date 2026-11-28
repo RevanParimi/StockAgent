@@ -1,0 +1,169 @@
+{
+  "story": "SA-036",
+  "step": "A",
+  "baseline": "16476fa",
+  "revision": "927407f",
+  "hash_convention": "git blob bytes after .gitattributes normalization (CRLF->LF for text, binary unchanged); verify with scripts/docs/kt_manifest.py verify",
+  "files": [
+    {
+      "path": "CODEBASE.md",
+      "git_blob": "0e00828c7db763c01707ab0f2e9368a972acc431",
+      "sha256": "a89920cde57802c8c96f73eb4effb510b224577f45a01c5eacca104be54799e6"
+    },
+    {
+      "path": "core/delivery/brief.py",
+      "git_blob": "d5708f4e1d262b802c8a87f9feeeb19de01bf128",
+      "sha256": "45eecd50ee83b53e0ba16fb80218537522123b9299b0078e0526388306cb6c67"
+    },
+    {
+      "path": "core/delivery/weekly.py",
+      "git_blob": "c35d9d87adec837fdbd23a61670d325702c907a4",
+      "sha256": "80bccb548127ff4cfe3ceadcb1ada29a822aaf148fafb43dad467749f2f2fdf1"
+    },
+    {
+      "path": "core/intelligence/rl/workflows/generate_forecast.py",
+      "git_blob": "46d3853c7bf726d0ba41d3dcf8106c2546d3fddf",
+      "sha256": "6f4c8bb1f9ab0b3f0b8942b2bfe1e25169b6c79210287b35cea298e13a75de42"
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "git_blob": "bc18f96cc39208393926a4a7e2dfa888cdf3e50f",
+      "sha256": "bb6e0e79c02e66197dc1dbe655fcedb0b4d3c1bbd861397d4ce374c44b350a84"
+    },
+    {
+      "path": "docs/PRODUCT_MAP.md",
+      "git_blob": "4ab00281413c9085a858baeb1ea712dfb38c0864",
+      "sha256": "d12ff806c036847c60a9bbf6c7a9ca1792d1c57ac0549c2005da7159135771f1"
+    },
+    {
+      "path": "docs/RL_DESIGN.md",
+      "git_blob": "0b134ee8f9f686f3e3aa8875b7b57099df23f6f1",
+      "sha256": "fb7e335aae38dcbe870c8ef609006e044ed930a04774e640e534a5e993bc37de"
+    },
+    {
+      "path": "docs/TEAM_TESTING_GUIDE.md",
+      "git_blob": "2721eb697792f226868e6bc36eda5b7b5e1c1b5e",
+      "sha256": "2e406b962839c24dbd34ade7ab9638767e5aeace5990f717d380b7ff424342b0"
+    },
+    {
+      "path": "docs/TECHNICAL_DESIGN.md",
+      "git_blob": "59671c43c2086d51bbdb8984408a336befefbe33",
+      "sha256": "a56b0bacc1f1077524b6402406f34cc4b7c56d3be7d239771bde69f2a18214b4"
+    },
+    {
+      "path": "docs/architecture-map/TREES.md",
+      "git_blob": "e13f1c9cb50f3a60985fec55772d73f153dd228e",
+      "sha256": "5216fcf4888ed262d0049f9a333d04ca3124e2d9f45173faa3a321ecdad2f5a0"
+    },
+    {
+      "path": "docs/architecture-map/index.html",
+      "git_blob": "25eb5b1c39f881840e83695dc88fc02f5d73b3fc",
+      "sha256": "7a0cabf4555e4a5f72333917615b35ae9b6bdb64fb9887fd9b4ce23cbfe7de05"
+    },
+    {
+      "path": "docs/architecture-map/model.json",
+      "git_blob": "30d98a13d3b33b7b5bad87d35b0782d39b9234b3",
+      "sha256": "d92c271852d499e9e49a14a43589457dcc161b190e36edac0641cf2368d379da"
+    },
+    {
+      "path": "scripts/ci/broad_except_baseline.txt",
+      "git_blob": "17ced16b02616ff11bdc1782658e5706ffff02be",
+      "sha256": "3606be4b3cc80ec32db2f0614ac501501ba283aec9bb35f2b37d441e76f12f83"
+    },
+    {
+      "path": "scripts/docs/check_kt_docs.py",
+      "git_blob": "ff86af46116cd1bc8f1b25863dd29f73cce53fb8",
+      "sha256": "09d8f95e17d1538b3390ff8c1934c15d79f1111e0127a0068360b6904dc748fe"
+    },
+    {
+      "path": "services/api/routes/scheduler_api.py",
+      "git_blob": "8cbb2a6279a9c798061a544fbf97b8ad1daf1c4e",
+      "sha256": "3d8e66d0224ed4e3b73bf8646d49275f0e0e83233dc050e4ae7eb8a9df127ea9"
+    },
+    {
+      "path": "services/data/fetchers/ipo.py",
+      "git_blob": "a815bc7ca13fb4456ef5235f7dd934646904c3ba",
+      "sha256": "4bf107ff9f51af47b97454a8cb6206b78c4dc5d6754fa961708a676d1675f8cc"
+    },
+    {
+      "path": "services/data/stores/job_outcomes.py",
+      "git_blob": "42f66d415fba908b21c4647a090563f505161c96",
+      "sha256": "710df2cfe49d65a1a7fc970ec5c60cf069e71252bba06009bafe1cd6897b6372"
+    },
+    {
+      "path": "services/data/stores/log_store.py",
+      "git_blob": "c8e3e0cb463c3782d7ff8cc270f0b8518e6b1ed1",
+      "sha256": "c919fac565676c950e2520f2e38b479306a7ca930d49e9a6da0fc453ea7ebd69"
+    },
+    {
+      "path": "services/scheduler/python/job_runs.py",
+      "git_blob": "f7a5180057d69f7b4a33fb7564984c3aa213c18c",
+      "sha256": "7f6ca1a49894877494f6fa45f5de3cc0f801c36c22c24caedfe69c681f9fe0a4"
+    },
+    {
+      "path": "services/scheduler/python/scheduler.py",
+      "git_blob": "012cd34522e17e7903996ab16ecab74dfc706c13",
+      "sha256": "7024d83f9e7e9326e322df8f0d729385f9f6ba0590f31e99c53670ade6b1861c"
+    },
+    {
+      "path": "tests/hermetic.py",
+      "git_blob": "2331575f4271d173bc9f011539aafb1b6b6b9f28",
+      "sha256": "3a811bcf1423834c0592fb8acccf83c4a666cbc3354475224384476f7af771cc"
+    },
+    {
+      "path": "tests/unit/intelligence/rl/test_review_outcomes_feedback_sa004.py",
+      "git_blob": "327e11d6d175e2d25d62592f096eb1fbcf0181e9",
+      "sha256": "12ebc9e61dcedbb5244ab0e5c0ea61ce3d22bf980bba4bca8bf80e951b1c4fd7"
+    },
+    {
+      "path": "tests/unit/ipo/test_ipo_deep_dive.py",
+      "git_blob": "b1e49ee03e30785476622b6828aec5ae1e280e83",
+      "sha256": "31ea0c4db0bdb8c009ef1a23defdd6562a0d0c92cda29be0a4dcc2e0e075a59e"
+    },
+    {
+      "path": "tests/unit/test_brief_your_stocks_pr008.py",
+      "git_blob": "1d870d8f09a388ddbad1cbdbfe1baceb387b4223",
+      "sha256": "9bea10b8f435c612456b00345fb0ff9a203fe3794f41f71d95ede6aae4b9ef6a"
+    },
+    {
+      "path": "tests/unit/test_company_events_pr006.py",
+      "git_blob": "0944b9be2c5dc76336a543cd84b283b8ae1c3a32",
+      "sha256": "c5220187d7d69ae1af3a81fa451569b3a360f82e0fe9660f5096bd16037700a3"
+    },
+    {
+      "path": "tests/unit/test_daily_review_outcomes_sa004.py",
+      "git_blob": "bdf5672d857c900d5bd87f8c4c3909437f8abf7d",
+      "sha256": "2686f39e94859af611c9a93f13d5fdcfa53c6b742b8c582e279d7f6c86695783"
+    },
+    {
+      "path": "tests/unit/test_job_outcomes.py",
+      "git_blob": "4104f32d58bf5e086084a6834e0d242c56071e1f",
+      "sha256": "28b12cbae9948be374313f4bc2c8f9c8ad5052a222bd0c0c58286d869f7d0e5e"
+    },
+    {
+      "path": "tests/unit/test_job_runs_sa036.py",
+      "git_blob": "56f0a8ccc86c89745ceb74efce247a60cf0e5156",
+      "sha256": "0d5f1988181ca03a33599fa80674c75deadfab767b0eceb0fe094f35b985ca0a"
+    },
+    {
+      "path": "tests/unit/test_scheduler_news_telemetry.py",
+      "git_blob": "a1f5d056232066ae04f66abe1ba75467a2eb5530",
+      "sha256": "4156577810987807d77017b83d8858ecdf0e4a6abb7d65769786852d7c2a73c8"
+    },
+    {
+      "path": "tests/unit/test_weekly_scorecard_pr002.py",
+      "git_blob": "200d543433668df83bc1b5488b8eeb40cc01adb2",
+      "sha256": "92076dc020d5c58be5af57d1a32642f7b215c9494cf3d55c42c9efde6b34cb21"
+    },
+    {
+      "path": "tools/architecture_map/model/curated/modules/M01-platform.yaml",
+      "git_blob": "9cf55323ea0867e989afda13ee51eb231f152f52",
+      "sha256": "68eac1a3cec7317d781a79359e4bcd2215c674d20b48df3c43ae70ec02032b4e"
+    },
+    {
+      "path": "tools/architecture_map/model/jobs.py",
+      "git_blob": "a4cc2a741d5c9171c4ba88e9d08cabe78ba0880c",
+      "sha256": "1cc9ac181c4bdca561339e0aed195fbeb87984667603803869b7ae40fe5bb504"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-# Current handoff - 2026-11-28 (CLEAN-003 step A accepted and merged; push pending)
+# Current handoff - 2026-11-28 (SA-036 step A built, review_required on story/SA-036; push pending)
 
 ## Now
 
@@ -23,19 +23,15 @@
   research, the regime label and the dossier still read them. Removed today, a plain sale could
   become a buy. [PR-048](stories/PR-048.md) fixes that and waits for your choices. Step A is
   done (below); the card stays open for steps B to E, none before 23 Dec.
-- **[FIX-036](evidence/FIX-036-review.md) accepted by its fresh review**, merged as `92b50d6`:
-  NSE now lists every filing document on `nsearchives.nseindia.in` (its own certificate), which
-  the fetcher refused without a word, so two Saturday screens ranked without insider buying. The
-  host is allowed; each failure is counted by kind. From the deploy the event feed also reads
-  held stocks' insider and ownership filings again. `FIX-036-W1`: the first Saturday run after
-  the deploy. Two low edges of its texts: B-79.
-- **[CLEAN-003 step A](evidence/CLEAN-003-A-review.md) accepted by its fresh review**, merged
-  as `9d14c0a`: config.yaml says `rl.learning_mode: observe`, as production's variable already
-  does, so a lost variable, key or file no longer means `adapt`; nothing changes in production,
-  so no watch. No finding.
-- **In progress:** [SA-036](stories/SA-036.md) step A (one durable outcome contract on every
-  scheduled job) on `story/SA-036`, decision path (autopilot `1128-2242-p3`, from 22:45 IST);
-  the card is split into steps A to D (STATE). PR-019 once `PR-014-D1` is read (from 1 Dec), PR-044 after
+- **[FIX-036](evidence/FIX-036-review.md)** (merged `92b50d6`): the screen reads insider
+  buying again from NSE's `.in` archive host; `FIX-036-W1`, the first Saturday after the
+  deploy; B-79. **[CLEAN-003 step A](evidence/CLEAN-003-A-review.md)** (merged `9d14c0a`):
+  config.yaml says `rl.learning_mode: observe`; no watch.
+- **[SA-036 step A](evidence/SA-036-A-implementation.md) built, review_required** on
+  `story/SA-036` (`927407f`): every scheduled job now records each run (a `telemetry.db`
+  `job_runs` row and its `/scheduler/status` entry: ok, partial, failed or skipped_by_gate,
+  with counts and the deploy). The card is split into steps A to D (STATE). **Next `continue`:
+  its fresh review (Opus).** PR-019 once `PR-014-D1` is read (from 1 Dec), PR-044 after
   `PR-043-W2` (4 Dec). Left of your 28 Nov order: `PR-032-B1`, after `PR-043-W2` and the deploy
   with B-62.
 - **Production reads:** your standing word of 28 Nov covers read-only checks in their card's
@@ -43,9 +39,10 @@
 - **Box:** full suite only via `scripts/ci/guarded_suite.py`; after a redeploy check
   `~/devbox/boot.log` (the Chromium reinstall is unproven). A read outside the working folders
   can hold an autopilot phase on a prompt.
-- **Git:** `origin/main` = `2b5cc4c`; `main` is ahead by 32 commits (`story/CLEAN-003`
-  merged). The autopilot pushes in a window after its suite (next 00:10 IST Sun 29 Nov); then
-  the deploy, `/health`, CI (`FIX-035-W1`).
+- **Git:** `origin/main` = `2b5cc4c`; `main` is ahead by 34 commits (SA-036 step A's code
+  waits on its branch). The autopilot pushes in a window after its suite (next 00:10 IST
+  Sun 29 Nov; OPS-002 is done, so its hold is lifted); then the deploy, `/health`, CI
+  (`FIX-035-W1`).
 
 ## Waits for you
 
@@ -99,6 +96,16 @@ their baseline note says capital changes on the deposit day.
   band (to 10%) trailed buying inside it: −8.1% against −6.1% vs the Nifty (24 and 26 dives);
   −4.6% against −2.8% without KMEW's unread split (FIX-034). By rule 8 the band stays, nothing
   is built; the 30-session test decides from Tue 22 Dec ([receipt](evidence/PR-038.md), phase 3).
+
+## 28 Nov, night (autopilot): SA-036 step A built; one outcome per job run
+
+- **Autopilot `1128-2242-p3`**, from about 22:45 IST, Opus; no production read.
+- `927407f` on `story/SA-036`: the scheduler registers every job through one wrapper, so each
+  run writes a `job_runs` row and its last-run entry; a crash is recorded and still alerts.
+  The IPO refresh with 0 of 5 ladders reads `partial`; a switch or holiday `skipped_by_gate`;
+  the monthly forecast names its withheld tickers. The 16:30 review's bookkeeping can no
+  longer stop the portfolio pipeline (SA-004 review F1). Full suite PASS. Watch proposed:
+  `SA-036-W1`, after the deploy.
 
 # START HERE — standing rules
 

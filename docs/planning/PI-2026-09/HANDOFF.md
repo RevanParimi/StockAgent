@@ -28,8 +28,8 @@
   host is allowed; each failure is counted by kind. From the deploy the event feed also reads
   held stocks' insider and ownership filings again. `FIX-036-W1`: the first Saturday run after
   the deploy. Two low edges of its texts: B-79.
-- **Next `continue`:** [CLEAN-003](stories/CLEAN-003.md)'s step A (`rl.learning_mode: observe`
-  in config.yaml). PR-044 waits for `PR-043-W2` (4 Dec), PR-019 for `PR-014-D1` (from 1 Dec).
+- **In progress:** [CLEAN-003](stories/CLEAN-003.md)'s step A (`rl.learning_mode: observe`
+  in config.yaml) on `story/CLEAN-003`, decision path (autopilot `1128-2129-p1`, from 21:30 IST). PR-044 waits for `PR-043-W2` (4 Dec), PR-019 for `PR-014-D1` (from 1 Dec).
   Left of your 28 Nov order: `PR-032-B1`, after `PR-043-W2` and the deploy with B-62.
 - **Production reads:** your standing word of 28 Nov covers read-only checks in their card's
   times; spending, writing or switching still needs your word.

@@ -2731,6 +2731,13 @@
       "fields": {
         "sequencing_note": "After PR-033, ahead of FIX-015. Reuses the watchdog (config/milestones.yaml, core/ops/watchdog); adds one Sunday 20:00 IST owner-only report job and a CI guard. SA-041 carries a note to serve its report."
       }
+    },
+    {
+      "id": "FIX-036",
+      "moved": "2026-11-28",
+      "fields": {
+        "sequencing_note": "Next, before CLEAN-003's step 3."
+      }
     }
   ]
 }

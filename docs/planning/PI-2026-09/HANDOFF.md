@@ -1,4 +1,4 @@
-# Current handoff - 2026-11-28 (FIX-036 built, review_required on story/FIX-036; push pending)
+# Current handoff - 2026-11-28 (FIX-036 accepted and merged; push pending)
 
 ## Now
 
@@ -6,9 +6,10 @@
   SUCCESS, `/health` 200). **CI there: red** (read 10:30 IST, the browser job; last green `69e7c28`).
 - **Accepted 28 Nov, not deployed:** FIX-035 (the red CI's cause; **CI unseen until the push,
   `FIX-035-W1`**), [FIX-034](evidence/FIX-034-review.md) (`53f3b77`; B-71, B-72),
-  [PR-008](evidence/PR-008-review.md) (`1dcf716`: "Your stocks"; B-73 to B-76) and
-  [PR-034](evidence/PR-034.md) (`0e0cbc7`; B-77, B-78). Also accepted that day: PR-033, PR-041.
-- **PR-034:** every open watch is an entry under `watches:` in `config/milestones.yaml` (38).
+  [PR-008](evidence/PR-008-review.md) (`1dcf716`: "Your stocks"; B-73 to B-76),
+  [PR-034](evidence/PR-034.md) (`0e0cbc7`; B-77, B-78) and [FIX-036](evidence/FIX-036-review.md)
+  (`92b50d6`; B-79). Also accepted that day: PR-033, PR-041.
+- **PR-034:** every open watch is an entry under `watches:` in `config/milestones.yaml` (39).
   Once deployed, `watch_report` sends you **one report each Sunday 20:00 IST** (first 29 Nov if
   tonight's push deploys: about "0 passed, 32 waiting, 6 need your eyes, 0 failed"). A violation
   alerts at 06:30. **The week's first "continue" records the report (AGENTS.md step 1).** CI's
@@ -21,19 +22,22 @@
   research, the regime label and the dossier still read them. Removed today, a plain sale could
   become a buy. [PR-048](stories/PR-048.md) fixes that and waits for your choices. The card stays
   open; its step A (`observe` in config.yaml) is ready.
-- **[FIX-036](evidence/FIX-036-implementation.md) built, review_required** on `story/FIX-036`
-  (`407d8e5`): NSE now lists every filing document on `nsearchives.nseindia.in` (its own
-  certificate), which the fetcher refused without a word, so two Saturday screens ranked without
-  insider buying. The host is allowed; each failure is counted by kind. **Next `continue`: its
-  fresh review (Opus).** Then CLEAN-003 step A. PR-044 waits for `PR-043-W2` (4 Dec), PR-019
-  for `PR-014-D1` (from 1 Dec). Left of your 28 Nov order: `PR-032-B1`, after `PR-043-W2` and the deploy with B-62.
+- **[FIX-036](evidence/FIX-036-review.md) accepted by its fresh review**, merged as `92b50d6`:
+  NSE now lists every filing document on `nsearchives.nseindia.in` (its own certificate), which
+  the fetcher refused without a word, so two Saturday screens ranked without insider buying. The
+  host is allowed; each failure is counted by kind. From the deploy the event feed also reads
+  held stocks' insider and ownership filings again. `FIX-036-W1`: the first Saturday run after
+  the deploy. Two low edges of its texts: B-79.
+- **Next `continue`:** [CLEAN-003](stories/CLEAN-003.md)'s step A (`rl.learning_mode: observe`
+  in config.yaml). PR-044 waits for `PR-043-W2` (4 Dec), PR-019 for `PR-014-D1` (from 1 Dec).
+  Left of your 28 Nov order: `PR-032-B1`, after `PR-043-W2` and the deploy with B-62.
 - **Production reads:** your standing word of 28 Nov covers read-only checks in their card's
   times; spending, writing or switching still needs your word.
 - **Box:** full suite only via `scripts/ci/guarded_suite.py`; after a redeploy check
   `~/devbox/boot.log` (the Chromium reinstall is unproven). A read outside the working folders
   can hold an autopilot phase on a prompt.
-- **Git:** `origin/main` = `2b5cc4c`; `main` is ahead by 23 commits (FIX-036's code waits on
-  its branch). The autopilot pushes in a window after its suite; then the deploy, `/health`, CI
+- **Git:** `origin/main` = `2b5cc4c`; `main` is ahead by 26 commits (`story/FIX-036` merged).
+  The autopilot pushes in a window after its suite; then the deploy, `/health`, CI
   (`FIX-035-W1`).
 
 ## Waits for you
@@ -87,16 +91,6 @@ their baseline note says capital changes on the deposit day.
   band (to 10%) trailed buying inside it: −8.1% against −6.1% vs the Nifty (24 and 26 dives);
   −4.6% against −2.8% without KMEW's unread split (FIX-034). By rule 8 the band stays, nothing
   is built; the 30-session test decides from Tue 22 Dec ([receipt](evidence/PR-038.md), phase 3).
-
-## 28 Nov, evening (autopilot): FIX-036 built; the cause was NSE's new archive host
-
-- **Autopilot `1128-1946-p5`**, from about 19:47 IST, Opus. Read from NSE's public list (no
-  production read): 155 of 155 document addresses of 21-28 Nov on `nsearchives.nseindia.in`; the
-  same bytes on `.com`; the documents parse as before. By the code, the event feed's insider and
-  ownership documents were refused the same way.
-- `407d8e5` on `story/FIX-036`: the `.in` host allowed, any other refused; failures counted by
-  kind with the first texts, one warning, the reason names the counts. A partial read still
-  never ranks. `FIX-036-W1` is added with acceptance (the first Saturday run after the deploy).
 
 # START HERE — standing rules
 

@@ -14,6 +14,32 @@ this file, directly below the line that ends this note.
 
 ---
 
+## 28 Nov, night (autopilot): FIX-036 → ACCEPTED (fresh review); merged into `main`
+
+- **Autopilot `1128-2048-p6`**, a `continue` on the code-server from about 20:48 IST, outside the
+  push window. No production read, no NSE call.
+- **Input verified:** `story/FIX-036` = `407d8e5`; digest `49bb5066…` and manifest `908c622d…`
+  = the implementation receipt. One listed filing traced from NSE's list through the fetch gate,
+  the cache, the net and `run_screen` to the cut, and through the event feed. The new tests fail
+  on the old code; reviewer cases RV1–RV9 (19 passed); focused 137 passed; guards clean.
+- **Findings:** low only, to B-79: a refused address in another form of an allowed host (case,
+  port, user) reads as a foreign host; the run's warning counts only the documents asked.
+- **What the deploy changes beyond the screen:** the event feed reads held stocks' insider and
+  ownership documents again; its first runs may store a week of them, and a high negative one
+  counts for the evidence exit rule only inside its 5 sessions (`FIX-036-W1` names any).
+- **Merged** as `92b50d6`, code byte-identical to `407d8e5`. New check `FIX-036-W1`; B-69
+  closed. [Review receipt](evidence/FIX-036-review.md).
+
+## 28 Nov, evening (autopilot): FIX-036 built; the cause was NSE's new archive host
+
+- **Autopilot `1128-1946-p5`**, from about 19:47 IST, Opus. Read from NSE's public list (no
+  production read): 155 of 155 document addresses of 21-28 Nov on `nsearchives.nseindia.in`; the
+  same bytes on `.com`; the documents parse as before. By the code, the event feed's insider and
+  ownership documents were refused the same way.
+- `407d8e5` on `story/FIX-036`: the `.in` host allowed, any other refused; failures counted by
+  kind with the first texts, one warning, the reason names the counts. A partial read still
+  never ranks. `FIX-036-W1` is added with acceptance (the first Saturday run after the deploy).
+
 ## 28 Nov, evening (autopilot): PR-034 → ACCEPTED (light, with an Opus check of the diff)
 
 - **Autopilot `1128-1807-p3`**, a `continue` on the code-server from about 18:07 IST, outside the

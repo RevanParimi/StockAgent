@@ -589,3 +589,13 @@ watches:
     due: 2026-12-04
     deadline: 2026-12-18
     action: "STATE pending_production_checks, row PR-008-W1, has the command and the pass rule."
+
+  - id: FIX-036-W1
+    story: FIX-036
+    title: "The first Saturday run reads insider filings from NSE's new archive host"
+    check: manual_confirmation
+    needs: read
+    since: 2026-11-28
+    due: 2026-12-05
+    deadline: 2026-12-19
+    action: "STATE pending_production_checks, row FIX-036-W1, has the command and the pass rule."

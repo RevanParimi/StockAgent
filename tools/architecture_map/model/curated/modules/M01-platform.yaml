@@ -39,11 +39,14 @@ submodules:
       - services/scheduler/__init__.py
       - services/scheduler/python/__init__.py
       - services/scheduler/python/scheduler.py
+      - services/scheduler/python/job_runs.py
       - services/scheduler/run_schedule.py
       - core/intelligence/rl/nse_calendar.py
       - core/intelligence/rl/calendar_updater.py
       - services/data/stores/job_outcomes.py
     code: ["services/scheduler/python/scheduler.py::AutomobileScheduler",
+           "services/scheduler/python/job_runs.py::run_recorded",
+           "services/data/stores/job_outcomes.py::record_job_run",
            "core/intelligence/rl/nse_calendar.py::is_trading_day",
            "core/intelligence/rl/calendar_updater.py::update_calendar"]
     config: [scheduler.enabled, scheduler.feedback_cron, rl.scheduler_max_workers]
@@ -62,6 +65,15 @@ submodules:
             ipo.enabled ─► 2 IPO refreshes, IPO deep dive
             watchdog.enabled ─► ops_watchdog, watch_report
           every job: coalesce (missed runs fold into one), misfire grace 15 min to 6 h
+          every job is wrapped (SA-036) ─► each run records its outcome
+        Each run's outcome (one contract, 26 job ids)
+          the job returns ok | partial | failed | skipped_by_gate, expected and produced
+          | counts, a note
+            ?! it raises ─► recorded failed with its error class, then raised again
+          > one row in telemetry.db job_runs (when due, started, finished, deploy, commit)
+          > its entry in the last-run view ─► GET /scheduler/status "last_runs"
+          > after-run hooks: none yet (SA-042's witness, SA-034's checks)
+          a failed write or hook never breaks the job
           a job crashes ─► error listener ─► one critical alert to the owner
         > ?! scheduler.enabled off ─► start() returns: registered, but no job runs
         > ! else the jobs run at their times
@@ -76,8 +88,9 @@ submodules:
         > produced = completed + degraded
           produced = 0 ─► zero-output alert (owner)
           produced < required ─► partial-output alert naming each stock and reason
+          an earlier record of the same session it cannot merge ─► this run counted alone
         > run_post_review_pipeline(review_date) (M5.1); its failure never fails the reviews
-        > record the outcome ─► GET /scheduler/status "last_runs"
+        > return the outcome (every ticker disabled ─► skipped_by_gate)
   - id: M1.3
     name: Config and switches
     summary: config.yaml, then the settings the code reads

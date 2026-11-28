@@ -1221,10 +1221,11 @@ def test_the_job_runs_on_trading_days_and_records_its_outcome(monkeypatch, day, 
                                                             "events_stored": 2})
     monkeypatch.setattr(nse_calendar, "now_ist", lambda: datetime(day.year, day.month, day.day, 8, 15,
                                                                    tzinfo=IST))
-    AutomobileScheduler()._company_events_job("am")
+    from services.scheduler.python.job_runs import run_recorded
+    run_recorded("company_events_am", AutomobileScheduler()._company_events_job, "am")
     assert calls == ["am"] * runs
     outcome = job_outcomes.load_job_outcomes().get("company_events_am")
     if runs:
-        assert outcome["status"] == "ok" and outcome["events_stored"] == 2
-    else:
-        assert outcome is None
+        assert outcome["status"] == "ok" and outcome["detail"]["events_stored"] == 2
+    else:                       # SA-036: a holiday is recorded, as its gate
+        assert outcome["status"] == "skipped_by_gate"

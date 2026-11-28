@@ -1929,4 +1929,5 @@ def run_morning_brief(on: date | None = None) -> dict:
             built += 1
         except Exception as exc:
             logger.warning("[brief] build failed for %s (non-fatal): %s", user_id, exc)
-    return {"status": "completed", "users": built, "date": on.isoformat()}
+    return {"status": "completed", "users": built, "users_due": len(users),
+            "date": on.isoformat()}

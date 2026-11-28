@@ -537,7 +537,8 @@ def test_the_0850_job_end_to_end_for_two_users(tmp_path, events, monkeypatch):
     monkeypatch.setattr(br, "deliver", lambda title, text, **kw: sent.append(
         {"title": title, "text": text, **kw}))
 
-    assert br.run_morning_brief(MON) == {"status": "completed", "users": 2, "date": "2026-10-12"}
+    assert br.run_morning_brief(MON) == {"status": "completed", "users": 2, "users_due": 2,
+                                         "date": "2026-10-12"}
     by_user = {s["user_id"]: s for s in sent}
     assert set(by_user) == {"u1", "u2"}
     for uid, own, other in (("u1", "ALPHA", "GAMMA"), ("u2", "GAMMA", "ALPHA")):

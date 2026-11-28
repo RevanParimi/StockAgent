@@ -252,8 +252,11 @@ def job(monkeypatch):
         monkeypatch.setattr(sch, "get_active_tickers_with_sector",
                             lambda: [{"sym": s, "sector": "automobile"} for s in syms])
         monkeypatch.setattr(sch, "get_disabled_tickers", lambda: list(disabled))
-        sch.AutomobileScheduler()._daily_review_job()
-        return jo.load_job_outcomes()["daily_review"]
+        # SA-036: the registered job, through its outcome wrapper. SA-004's
+        # record is the entry's detail; the run's own fields are under _run.
+        sch.AutomobileScheduler()._scheduler.get_job("rl_daily_review").func()
+        entry = jo.load_job_outcomes()["rl_daily_review"]
+        return {**entry["detail"], "_run": entry}
 
     run.alerts = alerts
     run.calls = calls
@@ -384,6 +387,7 @@ def test_empty_universe(job):
     rec = job({}, entries=[], disabled=["OFF1", "OFF2"])
     assert (rec["required"], rec["attempted"], rec["produced"]) == (0, 0, 0)
     assert rec["status"] == "empty"
+    assert rec["_run"]["status"] == "skipped_by_gate"      # SA-036's word for it
     assert rec["excluded"] == ["OFF1", "OFF2"]
     assert job.calls == [] and job.alerts == []
 
@@ -441,9 +445,11 @@ def test_a_different_session_does_not_merge(job, monkeypatch):
 
 
 def test_a_legacy_record_of_the_same_session_does_not_merge(job):
+    import json
     import services.data.stores.job_outcomes as jo
-    jo.record_job_outcome("daily_review", review_date=REVIEW, produced=20, expected=20,
-                          pipeline_ok=True)
+    jo._OUTCOMES_PATH.parent.mkdir(parents=True, exist_ok=True)
+    jo._OUTCOMES_PATH.write_text(json.dumps({"daily_review": {
+        "review_date": REVIEW, "produced": 20, "expected": 20, "pipeline_ok": True}}))
     rec = job({"A": early("no_envelope")})
     assert (rec["runs"], rec["attempted"], rec["produced"]) == (1, 1, 0)
 
@@ -484,6 +490,6 @@ def test_a_timed_out_review_is_failed_and_a_finished_one_still_counts(job, monke
 def test_legacy_fields_are_kept(job):
     rec = job({"A": done})
     for key in ("review_date", "produced", "expected", "stragglers", "pipeline_ok",
-                "pipeline_error", "news_fetched", "news_blind", "news_macro_rescued",
-                "finished_at"):
+                "pipeline_error", "news_fetched", "news_blind", "news_macro_rescued"):
         assert key in rec
+    assert rec["_run"]["finished_at"]          # SA-036: the run's own field

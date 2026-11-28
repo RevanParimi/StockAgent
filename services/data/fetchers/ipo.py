@@ -191,7 +191,7 @@ def _carry_forward(rec: dict, previous: dict | None, *,
 
 
 def _enrich_open_issues(rows: list[dict], on: _date,
-                        previous: dict | None = None) -> None:
+                        previous: dict | None = None) -> dict:
     """Attach the bid ladder to issues whose window is OPEN, in place.
 
     Only open issues get a live fetch: an upcoming one has no bids yet and a
@@ -199,26 +199,32 @@ def _enrich_open_issues(rows: list[dict], on: _date,
     nothing. Closed issues instead inherit their last known ladder via
     _carry_forward. Bounded by IPO_MAX_LADDER_FETCHES because this runs inside
     a scheduler job.
+
+    Returns the ladders asked for and read (SA-036: the job's partial
+    outcome when an open issue's ladder could not be read).
     """
     from core.config import settings
     from core.ipo.calendar import issue_state
 
+    counts = {"enabled": True, "attempted": 0, "fetched": 0}
     if not getattr(settings, "IPO_BID_LADDER_ENABLED", True):
         for rec in rows:
             _carry_forward(rec, previous)
-        return
+        return {**counts, "enabled": False}
 
     budget = int(getattr(settings, "IPO_MAX_LADDER_FETCHES", 10))
     for rec in rows:
         if issue_state(rec, on) != "open" or budget <= 0:
             _carry_forward(rec, previous)
             continue
+        counts["attempted"] += 1
         ladder = fetch_bid_ladder(rec["symbol"], rec.get("issue_price"))
         if ladder is None:
             # Budget is spent only on a SUCCESSFUL fetch: a run of dead-endpoint
             # failures must not exhaust the cap with zero enrichment (§9b).
             _carry_forward(rec, previous)
             continue
+        counts["fetched"] += 1
         budget -= 1
         combined = ladder.get("combined") or {}
         rec["bid_ladder"] = ladder
@@ -235,6 +241,7 @@ def _enrich_open_issues(rows: list[dict], on: _date,
             rec["total_x"] = combined["total"]
             rec["total_x_nse_only"] = False
         _carry_forward(rec, previous, ladder_fetched=True)
+    return counts
 
 
 def _capture_signals(rows: list[dict], on: _date, store=None) -> int:
@@ -305,6 +312,7 @@ def refresh_ipo_cache(cache_path: str | None = None,
     current: list[dict] = []
     upcoming: list[dict] = []
     past: list[dict] = []
+    ladders = {"enabled": True, "attempted": 0, "fetched": 0}
     try:
         nse = _make_nse_client()
         try:
@@ -329,7 +337,7 @@ def refresh_ipo_cache(cache_path: str | None = None,
             for row in previous.get(bucket, []) or []:
                 if isinstance(row, dict) and row.get("symbol"):
                     prior_rows.setdefault(row["symbol"], row)
-        _enrich_open_issues(current + upcoming, on, previous=prior_rows)
+        ladders = _enrich_open_issues(current + upcoming, on, previous=prior_rows)
 
         signal_store = None
         skip_capture = False
@@ -380,4 +388,6 @@ def refresh_ipo_cache(cache_path: str | None = None,
         tmp.replace(path)
     except OSError as exc:
         logger.error("[ipo] cache write failed %s: %s", path, exc)
-    return result
+    # SA-036: the ladders asked for and read, for the job's outcome; the cache
+    # file keeps its shape.
+    return {**result, "ladders": ladders}

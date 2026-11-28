@@ -21,6 +21,9 @@ data_health : one row per run describing what that run actually received —
             per-section fetch outcomes, dimensions scored vs expected, and a
             derived ok/degraded/hollow verdict. Mirrors
             data/logs/data_health.jsonl. Write-only until B5's hollow-run gate.
+job_runs  : one row per scheduled job run (SA-036): when it was due, started
+            and finished, its status (ok / partial / failed / skipped_by_gate),
+            expected and produced counts, the error class and the deploy.
 app_logs  : one row per WARNING/ERROR log record from any module (attached
             via configure_logging() — the API server and every standalone
             script entry point). Carries run_id/ticker when the record was
@@ -201,6 +204,26 @@ CREATE TABLE IF NOT EXISTS cost_by_user_day (
     output_tokens INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS idx_cost_by_user_day ON cost_by_user_day (day);
+
+-- SA-036 — one row per scheduled job run: the history behind the last-run
+-- view in data/scheduler_job_outcomes.json. expected and produced are small
+-- JSON objects of counts ({"reviews": 16}); deploy_id and git_sha are
+-- Railway's, NULL off Railway.
+CREATE TABLE IF NOT EXISTS job_runs (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    job_id        TEXT NOT NULL,
+    scheduled_for TEXT,
+    started_at    TEXT NOT NULL,
+    finished_at   TEXT NOT NULL,
+    status        TEXT NOT NULL,
+    expected      TEXT,
+    produced      TEXT,
+    error_type    TEXT,
+    note          TEXT,
+    deploy_id     TEXT,
+    git_sha       TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_job_runs_job ON job_runs (job_id, started_at);
 """
 
 
@@ -523,6 +546,51 @@ def rollup_cost_by_user_day(day: str | None = None) -> dict:
     except Exception as exc:
         logger.warning("[log_store] cost rollup failed (non-fatal): %s", exc)
         return summary
+
+
+_JOB_RUN_COLUMNS = ("job_id", "scheduled_for", "started_at", "finished_at", "status",
+                    "expected", "produced", "error_type", "note", "deploy_id", "git_sha")
+
+
+def log_job_run(**row) -> bool:
+    """Persist one scheduled job run (SA-036). Never raises; False when the
+    row could not be written. `expected` and `produced` arrive pre-serialised
+    as JSON text, like the other stores' JSON columns."""
+    try:
+        conn = _get_conn()
+        if conn is None:
+            return False
+        values = tuple(row.get(column) for column in _JOB_RUN_COLUMNS)
+        with _lock:
+            conn.execute(
+                f"INSERT INTO job_runs ({', '.join(_JOB_RUN_COLUMNS)}) "
+                f"VALUES ({', '.join('?' for _ in _JOB_RUN_COLUMNS)})", values)
+            conn.commit()
+        return True
+    except Exception as exc:
+        logger.warning("[log_store] job_run write failed (non-fatal): %s", exc)
+        return False
+
+
+def job_run_rows(job_id: str | None = None, limit: int = 100) -> list[dict]:
+    """The newest job runs first, optionally for one job. [] when unavailable;
+    never raises."""
+    try:
+        conn = _get_conn()
+        if conn is None:
+            return []
+        sql = f"SELECT {', '.join(_JOB_RUN_COLUMNS)} FROM job_runs"
+        args: tuple = ()
+        if job_id is not None:
+            sql += " WHERE job_id = ?"
+            args = (job_id,)
+        sql += " ORDER BY id DESC LIMIT ?"
+        with _lock:
+            rows = conn.execute(sql, args + (int(limit),)).fetchall()
+        return [dict(zip(_JOB_RUN_COLUMNS, r)) for r in rows]
+    except Exception as exc:
+        logger.warning("[log_store] job_run read failed (non-fatal): %s", exc)
+        return []
 
 
 def log_app_record(

@@ -402,7 +402,7 @@
     "services/data/fetchers/macro.py",
     "src/backend/sectors/registry.py"
    ],
-   "lines": 1932,
+   "lines": 1933,
    "owner": "M9.1",
    "path": "core/delivery/brief.py"
   },
@@ -467,7 +467,7 @@
     "services/clients/llm_client.py",
     "services/data/stores/eod_store.py"
    ],
-   "lines": 384,
+   "lines": 385,
    "owner": "M9.2",
    "path": "core/delivery/weekly.py"
   },
@@ -1221,7 +1221,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/pipeline/no_analysis.py"
    ],
-   "lines": 893,
+   "lines": 896,
    "owner": "M4.1",
    "path": "core/intelligence/rl/workflows/generate_forecast.py"
   },
@@ -2047,7 +2047,7 @@
   },
   {
    "imports": [],
-   "lines": 233,
+   "lines": 236,
    "owner": "shared",
    "path": "scripts/docs/check_kt_docs.py"
   },
@@ -2392,9 +2392,10 @@
     "services/api/auth.py",
     "services/api/log_buffer.py",
     "services/data/stores/analysis_failures.py",
-    "services/data/stores/job_outcomes.py"
+    "services/data/stores/job_outcomes.py",
+    "services/scheduler/python/job_runs.py"
    ],
-   "lines": 493,
+   "lines": 501,
    "owner": "M10.1",
    "path": "services/api/routes/scheduler_api.py"
   },
@@ -2676,7 +2677,7 @@
     "services/data/fetchers/ipo_bids.py",
     "services/data/fetchers/nse_client.py"
    ],
-   "lines": 383,
+   "lines": 393,
    "owner": "M8.1",
    "path": "services/data/fetchers/ipo.py"
   },
@@ -2876,9 +2877,10 @@
   },
   {
    "imports": [
-    "core/utils/atomic_io.py"
+    "core/utils/atomic_io.py",
+    "services/data/stores/log_store.py"
    ],
-   "lines": 44,
+   "lines": 141,
    "owner": "M1.2",
    "path": "services/data/stores/job_outcomes.py"
   },
@@ -2886,7 +2888,7 @@
    "imports": [
     "core/config/settings/__init__.py"
    ],
-   "lines": 673,
+   "lines": 741,
    "owner": "M12.5",
    "path": "services/data/stores/log_store.py"
   },
@@ -2936,6 +2938,14 @@
   },
   {
    "imports": [
+    "services/data/stores/job_outcomes.py"
+   ],
+   "lines": 202,
+   "owner": "M1.2",
+   "path": "services/scheduler/python/job_runs.py"
+  },
+  {
+   "imports": [
     "core/audit/outcomes.py",
     "core/audit/report.py",
     "core/audit/store.py",
@@ -2978,15 +2988,17 @@
     "services/data/fetchers/bhavcopy.py",
     "services/data/fetchers/corporate_action_list.py",
     "services/data/fetchers/ipo.py",
+    "services/data/offsite.py",
     "services/data/stores/atlas_store.py",
     "services/data/stores/job_outcomes.py",
     "services/data/stores/log_store.py",
     "services/data/stores/score_store.py",
+    "services/scheduler/python/job_runs.py",
     "src/backend/shared/config/settings/__init__.py",
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/pipeline/no_analysis.py"
    ],
-   "lines": 1622,
+   "lines": 2020,
    "owner": "M1.2",
    "path": "services/scheduler/python/scheduler.py"
   },
@@ -4764,6 +4776,8 @@
     {
      "code": [
       "services/scheduler/python/scheduler.py::AutomobileScheduler",
+      "services/scheduler/python/job_runs.py::run_recorded",
+      "services/data/stores/job_outcomes.py::record_job_run",
       "core/intelligence/rl/nse_calendar.py::is_trading_day",
       "core/intelligence/rl/calendar_updater.py::update_calendar"
      ],
@@ -4776,6 +4790,7 @@
       "services/scheduler/__init__.py",
       "services/scheduler/python/__init__.py",
       "services/scheduler/python/scheduler.py",
+      "services/scheduler/python/job_runs.py",
       "services/scheduler/run_schedule.py",
       "core/intelligence/rl/nse_calendar.py",
       "core/intelligence/rl/calendar_updater.py",
@@ -4834,10 +4849,49 @@
           },
           {
            "children": [],
-           "text": "a job crashes ─► error listener ─► one critical alert to the owner"
+           "text": "every job is wrapped (SA-036) ─► each run records its outcome"
           }
          ],
          "text": "Registration (APScheduler, timezone Asia/Kolkata)"
+        },
+        {
+         "children": [
+          {
+           "children": [
+            {
+             "children": [],
+             "ends": true,
+             "kind": "decision",
+             "text": "it raises ─► recorded failed with its error class, then raised again"
+            }
+           ],
+           "text": "the job returns ok | partial | failed | skipped_by_gate, expected and produced\ncounts, a note"
+          },
+          {
+           "children": [],
+           "text": "one row in telemetry.db job_runs (when due, started, finished, deploy, commit)",
+           "then": true
+          },
+          {
+           "children": [],
+           "text": "its entry in the last-run view ─► GET /scheduler/status \"last_runs\"",
+           "then": true
+          },
+          {
+           "children": [],
+           "text": "after-run hooks: none yet (SA-042's witness, SA-034's checks)",
+           "then": true
+          },
+          {
+           "children": [],
+           "text": "a failed write or hook never breaks the job"
+          },
+          {
+           "children": [],
+           "text": "a job crashes ─► error listener ─► one critical alert to the owner"
+          }
+         ],
+         "text": "Each run's outcome (one contract, 26 job ids)"
         },
         {
          "children": [],
@@ -4895,6 +4949,10 @@
           {
            "children": [],
            "text": "produced < required ─► partial-output alert naming each stock and reason"
+          },
+          {
+           "children": [],
+           "text": "an earlier record of the same session it cannot merge ─► this run counted alone"
           }
          ],
          "text": "produced = completed + degraded",
@@ -4907,7 +4965,7 @@
         },
         {
          "children": [],
-         "text": "record the outcome ─► GET /scheduler/status \"last_runs\"",
+         "text": "return the outcome (every ticker disabled ─► skipped_by_gate)",
          "then": true
         }
        ],
@@ -4921,6 +4979,7 @@
       "services/data/stores/job_outcomes.py",
       "services/scheduler/__init__.py",
       "services/scheduler/python/__init__.py",
+      "services/scheduler/python/job_runs.py",
       "services/scheduler/python/scheduler.py",
       "services/scheduler/run_schedule.py"
      ],
@@ -10633,8 +10692,8 @@
   ]
  },
  "stamp": {
-  "commit": "0a4caedaabdea42fbd8a57cfd8a65eb8bb6a8ef8",
-  "uncommitted_code": true
+  "commit": "79275ab503bbf6d8e4ac785fc4b119c40b033b0e",
+  "uncommitted_code": false
  },
  "stores": [
   {

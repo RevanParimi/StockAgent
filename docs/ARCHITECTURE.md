@@ -160,7 +160,7 @@ by directory rename, never copying or rewriting bytes
 | `data/logs/` | Data-health and decision-gate rows, and run logs. |
 | SQLite stores | `users.db`, `chat_sessions.db`, `atlas.db`, `telemetry.db`, `scores.db`. |
 | `data/managed_tickers.json` | The scheduled tickers, their sectors and enabled flags. |
-| `data/scheduler_job_outcomes.json`, `data/watchdog_state.json` | Job outcomes, including per-ticker review outcomes, and milestone state. |
+| `data/scheduler_job_outcomes.json`, `data/watchdog_state.json` | Each scheduled job's last run (status, counts, times, its own detail, including per-ticker review outcomes; the history is `telemetry.db`'s `job_runs`), and milestone state. |
 | `data/backups/` | The last 7 archives with manifests, and the backup status. |
 
 ## Security posture

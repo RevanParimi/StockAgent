@@ -5,6 +5,11 @@ defaults of any setting they read, the handler method, and the config switches
 that gate the registration (the `if` tests around it). The two slot loops give
 `ipo_refresh_am/pm` and `company_events_am/pm`, one job per loop item.
 
+Since SA-036 the scheduler registers every job through its own `_add_job(...)`,
+which wraps the handler so each run records its outcome. Those calls are the
+registrations; the helper's body, one pass-through `add_job` of its own
+parameters, is not a job.
+
 The reader follows plain assignments, `for` loops over a written-out tuple and
 `int(...)`, `str(...).split(...)` and settings lookups. A gate is a plain check
 of a switch: `if flag:`. A shape it does not know (a negated or combined gate,
@@ -22,6 +27,8 @@ from tools.architecture_map.model import sources, switches
 
 SCHEDULER_FILE = "services/scheduler/python/scheduler.py"
 SETTINGS_NAMES = ("settings", "_macro_cfg")   # the scheduler's two names for settings
+REGISTER_CALLS = ("add_job", "_add_job")      # the scheduler's own, and its SA-036 wrapper
+WRAPPER = "_add_job"
 CRON_FIELDS = ("year", "month", "day", "week", "day_of_week", "hour", "minute", "second")
 # Some scheduler names end in the code of an old plan, "(M4)", "(BP4)" or "(P3, dark)",
 # which reads like one of the map's module ids.
@@ -199,7 +206,7 @@ def _bind(target: ast.AST, value: ast.AST, env: dict) -> None:
 def _add_job_calls(statement: ast.AST) -> list[ast.Call]:
     return [n for n in ast.walk(statement)
             if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
-            and n.func.attr == "add_job"]
+            and n.func.attr in REGISTER_CALLS]
 
 
 def _job(reader: _Reader, call: ast.Call, env: dict, gates: list[str]) -> dict:
@@ -232,6 +239,8 @@ def _job(reader: _Reader, call: ast.Call, env: dict, gates: list[str]) -> dict:
 def _walk(reader: _Reader, body: list[ast.stmt], env: dict, gates: list[str],
           jobs: list[dict]) -> None:
     for node in body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == WRAPPER:
+            continue                        # the wrapper's pass-through is not a job
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
             if _add_job_calls(node):        # only code that registers jobs is read
                 _walk(reader, node.body, {}, [], jobs)

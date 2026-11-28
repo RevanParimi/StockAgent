@@ -98,8 +98,10 @@ def scheduled(tmp_path, monkeypatch, no_network):  # noqa: F811
 
     def run(gate_mode: str = "record") -> dict:
         monkeypatch.setattr(dr.settings, "DECISION_GATE_MODE", gate_mode)
-        sch.AutomobileScheduler()._daily_review_job()
-        return jo.load_job_outcomes()["daily_review"]
+        # SA-036: the registered job, through its outcome wrapper; SA-004's
+        # record is the view entry's detail.
+        sch.AutomobileScheduler()._scheduler.get_job("rl_daily_review").func()
+        return jo.load_job_outcomes()["rl_daily_review"]["detail"]
 
     run.alerts = alerts
     run.no_network = no_network

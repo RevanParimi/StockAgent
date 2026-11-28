@@ -636,7 +636,8 @@ The harvest budget is 300 seconds per ticker, in aggregate; finished reviews
 stand and the portfolio pipeline still runs. A skip, a gate stop or a failure
 fires the partial-output alert, which names the ticker and the reason. A
 graded row with unknown provenance therefore reads `degraded` in `record`
-mode. The record in `data/scheduler_job_outcomes.json` keeps each ticker's
+mode. The review's record (the `detail` of `rl_daily_review` in
+`data/scheduler_job_outcomes.json`) keeps each ticker's
 outcome, reason and attempts; the KT's
 [daily-review outcomes](TECHNICAL_DESIGN.md#daily-review-outcomes) give the
 holiday merge rule and the limits.

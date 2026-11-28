@@ -474,10 +474,18 @@ async def scheduler_status(
 
     from services.data.stores.job_outcomes import load_job_outcomes
     from services.data.stores.analysis_failures import failed_count_today
+    from services.scheduler.python.job_runs import JOB_IDS
+
+    # SA-036: every job id, with its last run or null when none is recorded
+    # (a job switched off, or not due since the outcome contract shipped).
+    # Entries the view holds for other names follow.
+    view = load_job_outcomes()
+    last_runs = {job_id: view.get(job_id) for job_id in JOB_IDS}
+    last_runs.update({k: v for k, v in view.items() if k not in last_runs})
 
     return {
         "scheduler_key_configured": bool(os.getenv("SCHEDULER_KEY")),
-        "last_runs":                load_job_outcomes(),   # AUD-090d
+        "last_runs":                last_runs,   # AUD-090d, SA-036
         # CLEAN-005: analyses that scored nothing today (IST); each stock was
         # skipped by its caller. The slot the legacy-pool fallback count had.
         "analyses_failed_today":    failed_count_today(),

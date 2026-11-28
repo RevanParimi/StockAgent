@@ -648,7 +648,7 @@ def weekly_env(tmp_path, monkeypatch):
 def test_the_sunday_review_leads_with_the_scorecard(weekly_env):
     wk, store, sent = weekly_env
     assert wk.run_weekly_review(on=W10) == {"status": "completed", "users": 1,
-                                            "date": "2026-03-08"}
+                                            "users_due": 1, "date": "2026-03-08"}
     [body] = sent
     lines = body.splitlines()
     assert lines[0] == "Weekly review — 2026-03-08"

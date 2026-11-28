@@ -7,7 +7,7 @@ summary: watchdog, error backlog, ops alerts, backups, logs
 submodules:
   - id: M12.1
     name: Watchdog
-    summary: milestones and checks, 06:30
+    summary: milestones and checks 06:30, production watches Sunday
     files:
       - core/ops/__init__.py
       - core/ops/watchdog/*.py
@@ -23,6 +23,14 @@ submodules:
         | slower; a monthly one warns once a month)
         > ?! else window near ─► info once
         > ! else silent
+      Production watches (PR-034), one per deployed story still to be seen working
+        each counts occasions and violations since its deploy, or waits for a person
+        > ?! any violation ─► failed: critical at the next 06:30, then every 7 days
+        > ?! else data missing or unreadable ─► unknown, never a pass
+        > ?! else enough occasions ─► passed ! else waiting
+        Sunday 20:00 ─► one report to the owner, every open watch once (passed: once, then
+        | silent; past its deadline: extend with a reason, or close)
+        a CI guard fails a done story with no watch
         examples: backup restorable, audit ran, IPO cache fresh, screen guard sources
         | alive, error backlog needs triage, scorecard written
   - id: M12.2

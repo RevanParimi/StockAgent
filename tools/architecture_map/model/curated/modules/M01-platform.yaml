@@ -60,7 +60,7 @@ submodules:
             delivery.enabled ─► morning_brief, weekly_review
             audit.enabled ─► audit_nightly
             ipo.enabled ─► 2 IPO refreshes, IPO deep dive
-            watchdog.enabled ─► ops_watchdog
+            watchdog.enabled ─► ops_watchdog, watch_report
           every job: coalesce (missed runs fold into one), misfire grace 15 min to 6 h
           a job crashes ─► error listener ─► one critical alert to the owner
         > ?! scheduler.enabled off ─► start() returns: registered, but no job runs

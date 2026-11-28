@@ -1490,7 +1490,7 @@
     "services/data/stores/atlas_store.py",
     "services/data/stores/user_store.py"
    ],
-   "lines": 806,
+   "lines": 807,
    "owner": "M12.1",
    "path": "core/ops/watchdog/checks.py"
   },
@@ -1499,7 +1499,7 @@
     "core/ops/watchdog/checks.py",
     "core/ops/watchdog/registry.py"
    ],
-   "lines": 205,
+   "lines": 244,
    "owner": "M12.1",
    "path": "core/ops/watchdog/engine.py"
   },
@@ -1517,9 +1517,21 @@
   },
   {
    "imports": [],
-   "lines": 122,
+   "lines": 231,
    "owner": "M12.1",
    "path": "core/ops/watchdog/registry.py"
+  },
+  {
+   "imports": [
+    "core/delivery/alerts.py",
+    "core/ops/watchdog/checks.py",
+    "core/ops/watchdog/registry.py",
+    "core/ops/watchdog/watches.py",
+    "core/utils/atomic_io.py"
+   ],
+   "lines": 240,
+   "owner": "M12.1",
+   "path": "core/ops/watchdog/report.py"
   },
   {
    "imports": [
@@ -1529,12 +1541,25 @@
     "core/ops/watchdog/engine.py",
     "core/ops/watchdog/prep.py",
     "core/ops/watchdog/registry.py",
+    "core/ops/watchdog/watches.py",
     "core/utils/atomic_io.py",
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 194,
+   "lines": 229,
    "owner": "M12.1",
    "path": "core/ops/watchdog/runner.py"
+  },
+  {
+   "imports": [
+    "core/config/settings/__init__.py",
+    "core/ops/watchdog/checks.py",
+    "core/ops/watchdog/registry.py",
+    "core/portfolio/promotion.py",
+    "services/api/log_buffer.py"
+   ],
+   "lines": 397,
+   "owner": "M12.1",
+   "path": "core/ops/watchdog/watches.py"
   },
   {
    "imports": [],
@@ -1977,6 +2002,15 @@
    "lines": 139,
    "owner": "shared",
    "path": "scripts/ci/check_github_ci.py"
+  },
+  {
+   "imports": [
+    "core/ops/watchdog/registry.py",
+    "core/ops/watchdog/watches.py"
+   ],
+   "lines": 105,
+   "owner": "shared",
+   "path": "scripts/ci/check_watches.py"
   },
   {
    "imports": [],
@@ -2930,6 +2964,7 @@
     "core/intelligence/rl/workflows/preopen_check.py",
     "core/intelligence/rl/workflows/review_outcomes.py",
     "core/ipo/deep_dive.py",
+    "core/ops/watchdog/report.py",
     "core/ops/watchdog/runner.py",
     "core/pipeline/orchestrator.py",
     "core/portfolio/pipeline.py",
@@ -2951,7 +2986,7 @@
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/pipeline/no_analysis.py"
    ],
-   "lines": 1593,
+   "lines": 1622,
    "owner": "M1.2",
    "path": "services/scheduler/python/scheduler.py"
   },
@@ -4535,6 +4570,41 @@
   {
    "cron": {
     "day_of_week": "sun",
+    "hour": "20",
+    "minute": "0"
+   },
+   "does": "every open production watch ─► owner",
+   "flows": [
+    "M12>M1",
+    "M12>ext.owner"
+   ],
+   "gates": [
+    "watchdog.enabled"
+   ],
+   "handler": "_watch_report_job",
+   "id": "watch_report",
+   "lights": [
+    "M12.1",
+    "M1.2",
+    "ext.owner"
+   ],
+   "module": "M12.1",
+   "name": "Production watch report (PR-034)",
+   "schedule": {
+    "group": "weekly",
+    "sort": [
+     6,
+     20,
+     0
+    ],
+    "time": "20:00",
+    "when": "Sunday"
+   },
+   "timezone": "Asia/Kolkata"
+  },
+  {
+   "cron": {
+    "day_of_week": "sun",
     "hour": "18",
     "minute": "0"
    },
@@ -4753,7 +4823,7 @@
             },
             {
              "children": [],
-             "text": "watchdog.enabled ─► ops_watchdog"
+             "text": "watchdog.enabled ─► ops_watchdog, watch_report"
             }
            ],
            "text": "only when the flag is on"
@@ -9539,13 +9609,51 @@
          "kind": "end",
          "text": "else silent",
          "then": true
+        }
+       ],
+       "text": "06:30: config/milestones.yaml + named checks; the ladder is a pure function"
+      },
+      {
+       "children": [
+        {
+         "children": [],
+         "text": "each counts occasions and violations since its deploy, or waits for a person"
+        },
+        {
+         "children": [],
+         "ends": true,
+         "kind": "decision",
+         "text": "any violation ─► failed: critical at the next 06:30, then every 7 days",
+         "then": true
+        },
+        {
+         "children": [],
+         "ends": true,
+         "kind": "decision",
+         "text": "else data missing or unreadable ─► unknown, never a pass",
+         "then": true
+        },
+        {
+         "children": [],
+         "ends": true,
+         "kind": "decision",
+         "text": "else enough occasions ─► passed ! else waiting",
+         "then": true
+        },
+        {
+         "children": [],
+         "text": "Sunday 20:00 ─► one report to the owner, every open watch once (passed: once, then\nsilent; past its deadline: extend with a reason, or close)"
+        },
+        {
+         "children": [],
+         "text": "a CI guard fails a done story with no watch"
         },
         {
          "children": [],
          "text": "examples: backup restorable, audit ran, IPO cache fresh, screen guard sources\nalive, error backlog needs triage, scorecard written"
         }
        ],
-       "text": "06:30: config/milestones.yaml + named checks; the ladder is a pure function"
+       "text": "Production watches (PR-034), one per deployed story still to be seen working"
       }
      ],
      "name": "Watchdog",
@@ -9556,9 +9664,11 @@
       "core/ops/watchdog/engine.py",
       "core/ops/watchdog/prep.py",
       "core/ops/watchdog/registry.py",
-      "core/ops/watchdog/runner.py"
+      "core/ops/watchdog/report.py",
+      "core/ops/watchdog/runner.py",
+      "core/ops/watchdog/watches.py"
      ],
-     "summary": "milestones and checks, 06:30"
+     "summary": "milestones and checks 06:30, production watches Sunday"
     },
     {
      "code": [
@@ -10508,6 +10618,7 @@
    "core/schemas/__init__.py",
    "scripts/ci/check_broad_except.py",
    "scripts/ci/check_github_ci.py",
+   "scripts/ci/check_watches.py",
    "scripts/ci/guard_forced_memory.py",
    "scripts/ci/guarded_suite.py",
    "scripts/docs/archive_done_tasks.py",
@@ -10522,8 +10633,8 @@
   ]
  },
  "stamp": {
-  "commit": "48b27272dd89ba2f3895e86739a7146ab97d44b0",
-  "uncommitted_code": true
+  "commit": "0e0cbc7c00155d23cdd6f1964ff108c14056035b",
+  "uncommitted_code": false
  },
  "stores": [
   {

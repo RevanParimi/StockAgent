@@ -1,35 +1,40 @@
-# Current handoff - 2026-11-28 (PR-008 accepted and merged; eighteen commits unpushed)
+# Current handoff - 2026-11-28 (PR-034 accepted: a Sunday report on every open watch; push pending)
 
 ## Now
 
 - **Deployed:** `2b5cc4c` (code as `40cc45b`, with PR-032), 06:08 IST Sat 28 Nov (`4ea51815`
   SUCCESS, `/health` 200). **CI there: red** (read 10:30 IST, the browser job; last green `69e7c28`).
-- **Accepted 28 Nov:** PR-033 (SA-001 closed), FIX-035 (the red CI's cause; **CI unseen until
-  the push, `FIX-035-W1`**), PR-041, and [FIX-034](evidence/FIX-034-review.md) by its fresh review
-  (merged as `53f3b77`; `FIX-034-W1` after the first Saturday run after the deploy; BACKLOG B-71,
-  B-72), and [PR-008](evidence/PR-008-review.md) by its fresh review (merged as `1dcf716`: the
-  brief opens with "Your stocks"; `PR-008-W1` after the deploy; BACKLOG B-73 to B-76). None
-  deployed yet.
+- **Accepted 28 Nov, not deployed:** FIX-035 (the red CI's cause; **CI unseen until the push,
+  `FIX-035-W1`**), [FIX-034](evidence/FIX-034-review.md) (`53f3b77`; B-71, B-72),
+  [PR-008](evidence/PR-008-review.md) (`1dcf716`: "Your stocks"; B-73 to B-76) and
+  [PR-034](evidence/PR-034.md) (`0e0cbc7`; B-77, B-78). Also accepted that day: PR-033, PR-041.
+- **PR-034:** every open watch is an entry under `watches:` in `config/milestones.yaml` (38).
+  Once deployed, `watch_report` sends you **one report each Sunday 20:00 IST** (first 29 Nov if
+  tonight's push deploys: about "0 passed, 32 waiting, 6 need your eyes, 0 failed"). A violation
+  alerts at 06:30. **The week's first "continue" records the report (AGENTS.md step 1).** CI's
+  new guard fails a done story with no watch.
 - **Read 28 Nov:** `PR-032-C1` passed (92% of general-path dives have a lens); B-62 closed;
   PR-032 blocked on its bench (`lenses.enabled` off); `PR-038-R1` an early fail, the band stays.
-- **Next `continue`:** [PR-034](stories/PR-034.md), the first ready card of the queue (PR-044
-  after `PR-043-W2`). Left of your 28 Nov order: `PR-032-B1`, after `PR-043-W2` (4 Dec) and the
-  deploy carrying B-62.
+- **Next `continue`:** [CLEAN-003](stories/CLEAN-003.md) (its inventory is light; a removal that
+  a buy reads is decision-path). PR-044 waits for `PR-043-W2` (4 Dec), PR-019 for `PR-014-D1`
+  (from 1 Dec). Left of your 28 Nov order: `PR-032-B1`, after `PR-043-W2` and the deploy with B-62.
 - **B-69:** if the 28 Nov screen has `insider_buying` dark too, it becomes a card.
 - **Production reads:** your standing word of 28 Nov covers read-only checks in their card's
   times; spending, writing or switching still needs your word.
 - **Box:** full suite only via `scripts/ci/guarded_suite.py`; after a redeploy check
   `~/devbox/boot.log` (the Chromium reinstall is unproven). A read outside the working folders
   can hold an autopilot phase on a prompt.
-- **Git:** `origin/main` = `2b5cc4c`; 18 `main` commits unpushed (`story/PR-008` merged).
-  The autopilot pushes in a window after its suite; then the deploy, `/health`, CI (`FIX-035-W1`).
+- **Git:** `origin/main` = `2b5cc4c`; `main` is ahead by 20 commits. The autopilot pushes in a
+  window after its suite; then the deploy, `/health`, CI (`FIX-035-W1`).
 
 ## Waits for you
 
 - **PR-018, before its first look** (6 Dec at the earliest): its rule counts dives, not stocks,
   and looks never stop. Keep it, count one dive per stock a look, or also cap the looks
   (B-54, B-55); silence keeps it.
-- **On a phone:** guide 11-M (`PR-040-W1`), 11-N and 11-O.
+- **On a phone:** guide 11-M (`PR-040-W1`), 11-N, 11-O, 11-H to 11-J (`PR-001-E1`), and after
+  the deploy 12-M (`PR-034-W1`).
+- **Your re-run of FIX-032's probe** (`FIX-032-W1`).
 - **[The map](../../architecture-map/index.html)'s walk-through** (guide 11-P), also on a laptop.
 - **PR-007:** after its first review, read the reasons (guide 11-Q) and keep three examples; for
   earlier trades say "run the PR-007 backfill" (a dry run, then `--apply`).
@@ -41,50 +46,11 @@
 
 ## Watched, and from when
 
-Each row's command, pass rule and runner are in STATE `pending_production_checks`. **Many rows
-past their date are still unread.**
-
-| From | Row | What |
-|---|---|---|
-| Fri 20 Nov | `PR-042-W0` | the gate reads enforce: deploy and `/health` pass; the read is pending |
-| Fri 20 Nov | `PR-040-W1` | your walk-through (11-M) |
-| Fri 20 Nov | `FIX-017-W1` | after the 16:30 review: the sync's data-health lines and applied ratios |
-| Fri 20 Nov | `CLEAN-004-W1` | after the 16:30 review: no prompt job, no control call or log |
-| Sat 21 Nov | `CLEAN-005-W1` | the build without `langgraph`, `analyses_failed_today`; the 16:30 review's log |
-| Sun 22 Nov | `PR-013-W1` | after the weekly review: the scorecard's four new lines |
-| Sun 22 Nov | `PR-016-W1` | after the weekly review: `executable_prices.jsonl`, the line and `paper_prices` |
-| Sat 21 Nov | `PR-043-W1` | the first Saturday's shadow rows |
-| Sat 28 Nov | `PR-017-W1` | the first Saturday run and its audit: `dives.jsonl` seeded, the idea lanes graded; B-33 |
-| Mon 23 Nov | `FIX-033-W1` | after the 16:30 review: no buy on another company's analysis; Sat 28 Nov: `hygiene.analyses`, `other_company` |
-| Mon 23 Nov | `PR-015-W1` | after the 16:30 review: every shadow row `evidence`, one per holding; no SELL on `thesis_break` |
-| Tue 24 Nov | `FIX-032-W1` | your re-run of FIX-032's probe |
-| Wed 25 Nov‡ | `PR-005-W1` | the first cases written at purchase, and any price retried |
-| Thu 26 Nov | `PR-036-W5` | share invested and holdings, 5 sessions after the deposit |
-| Fri 27 Nov | `PR-042-W1` | a week of enforce: what it stopped; no exit or trim stopped |
-| Fri 27 Nov | `PR-047-W1` | after the 16:30 review: no buy whose own model did not say BUY; Sat 28 Nov: `hygiene.model_verdicts`, `not_buy_model` |
-| first review after deploy | `PR-007-W1` | the stored words, the model's share and tokens |
-| Sat 26 Dec | `FIX-019-W1` | an LTIM or ZOMATO analysis is priced from its new code |
-| Wed 6 Jan 2027 | `FIX-028-W1` | a stock sold out leaves the managed list |
-| by 16 and 18 Jan 2027 | `PR-045-E1`, `PR-046-E1` | your eyes: guide 11-N and 11-O |
-| Sun 4 Apr 2027 | `FIX-009-W1` | an index-change notice reaches only the stock's accounts |
-| after the push | `FIX-035-W1` | `check_github_ci.py` exits 0 for the pushed commit |
-| after the push | `PR-032-B1` | the lens bench and its rule (best after `PR-043-W2`) |
-| five briefs after the deploy | `PR-008-W1` | "Your stocks" against the events; no repeats; accounts apart; B-73 to B-75 |
-| first Saturday after the deploy | `FIX-034-W1` | `corporate_actions` fresh, `price_marks`; KMEW, MBAPL, KRISHANA read their rise |
-| Tue 1 Dec | `PR-047-S1` | PR-047's measure (read-only); best 12-13 Dec |
-| Tue 1 Dec | `PR-014-D1` | the door read: what the buy list offered and refused (and BACKLOG B-13) |
-| Tue 1 Dec | `FIX-015-W1` | every shock sale since the deploy, read with `PR-014-D1` |
-| Tue 1 Dec | `PR-037-W2` | the shelf, ideas offered a day and holdings after two Saturdays; BACKLOG B-14 |
-| Thu 3 Dec | `PR-036-W10` | share invested and holdings, 10 sessions after the deposit |
-| Fri 4 Dec | `PR-043-W2` | two engines beside Serper: which one PR-044 reads |
-| Sun 6 Dec† | `PR-018-W1` | the conviction check line, then each month's first Sunday |
-| by Thu 10 Dec | `PR-001-E1` | needs your eyes: member screens (guide 11-H, 11-I, 11-J) |
-| Mon 14 Dec | `PR-014-R1` | results at 4 weeks; which paused cards to promote |
-| Tue 22 Dec | `PR-038-R1` | PR-038's 30-session test, which decides (rule 7) |
-| Mon 11 Jan 2027 | `PR-014-R2` | results at 8 weeks; whether to promote CLEAN-006 |
-
-† If deployed by then; else 3 Jan. ‡ If that day's review opens a position; a later first buy moves it. `PR-014-D1`, `R1` and
-`R2` keep their dates; their baseline note says capital changes on the deposit day.
+Each open watch's command, pass rule and runner are in STATE `pending_production_checks`; its
+entry, `since` date and deadline are in `config/milestones.yaml`. **About 20 reads past their
+date are still unread**; the first report lists each as "ready to read since", and from 4 Dec
+one past its deadline asks you to extend or close. `PR-014-D1`, `R1` and `R2` keep their dates;
+their baseline note says capital changes on the deposit day.
 
 ## 18 Nov, morning (autopilot): PR-038's rule predeclared; its read waits for your word
 

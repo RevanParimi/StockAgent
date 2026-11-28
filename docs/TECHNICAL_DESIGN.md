@@ -1,8 +1,14 @@
 # StockAgent — Technical Design and Knowledge Transfer
 
-**Edition:** 2026-11-17 · **Audience:** engineers and teammates learning the product
+**Edition:** 2026-11-28 · **Audience:** engineers and teammates learning the product
 
-**Code inspected:** `73e0c293d692b6ae5f3c420954e79ac75e4c4242`
+**Code inspected:** `0e0cbc7c00155d23cdd6f1964ff108c14056035b`
+
+The revision moved on 28 Nov 2026 for PR-034's new scheduled job: section 9's
+job table and section 10's watchdog and production-watch text were checked
+against it. The rest of the document was last checked as a whole at
+`73e0c293d692b6ae5f3c420954e79ac75e4c4242`, and later stories updated the
+sections they changed.
 
 **PDF:** [StockAgent-Three-Loops.pdf](StockAgent-Three-Loops.pdf), generated from this Markdown.
 
@@ -3719,13 +3725,13 @@ established, and is not part of the September remediation scope.
 
 Source: [scheduler.py](../services/scheduler/python/scheduler.py).
 These are in-process APScheduler jobs, not separate OS cron jobs. There are
-**25 possible job IDs**, including three IPO jobs. Registration depends on gates
+**26 possible job IDs**, including three IPO jobs. Registration depends on gates
 and valid cron configuration; registration alone is not execution.
 All times are **Asia/Kolkata (IST)** defaults.
 
 | Job ID | Schedule | Work / condition |
 |---|---|---|
-| `ops_watchdog` | Daily 06:30 | Milestones/checks/configured prep; watchdog gate. |
+| `ops_watchdog` | Daily 06:30 | Milestones/checks/configured prep, and an alert for any production watch with a violation (section 10); watchdog gate. |
 | `macro_daily_news` | Mon–Fri 07:30 | Policy/RBI feed; macro-news gate. |
 | `ipo_refresh_am` | Daily 08:00 | Calendar/bids/snapshots; IPO gate. |
 | `company_events_am` | Mon–Fri 08:15 | Company-event feed (section 4): overnight filings, disclosures and news; events gate; skips NSE holidays. |
@@ -3747,6 +3753,7 @@ All times are **Asia/Kolkata (IST)** defaults.
 | `research_loop_weekly` | Saturday 11:00 | Open company questions; research-loop gate. |
 | `discovery_weekly` | Saturday 12:30 | Insider trades/screen/deep dives/shelf/paper; discovery gate. |
 | `weekly_review` | Sunday 18:00 | Results scorecard, portfolio summary, index watch; delivery gate. |
+| `watch_report` | Sunday 20:00 | One owner-only report on every open production watch, also written to `data/ops/watch_report.json` (section 10); watchdog gate. |
 | `scorecard_monthly` | Calendar first 02:00 | Previous-month scorecard/evidence; scorecard gate. |
 | `rl_monthly_forecast` | Calendar first 09:00 | Forecast envelopes. |
 | `rl_calendar_update` | December 31 23:00 | Holiday calendar refresh. |
@@ -3931,7 +3938,8 @@ deduplicated by user, date, kind and symbol in one sent-log, and listed in the
 Inbox. Who receives an alert depends on what it is about:
 
 - **Operator notices** concern the system's own health: watchdog milestones
-  and invariants, an LLM failure streak, a job that crashed or produced too
+  and invariants, the production watches (a violation, and the Sunday report),
+  an LLM failure streak, a job that crashed or produced too
   little, a verification-audit breach, ledger drift, a quarantined portfolio
   file, the universe budget governor and an Atlas ETL quarantine. Two of them
   name a user's id. They go to the owner alone: every `users.db` account whose
@@ -4348,6 +4356,52 @@ deadline it re-sends a critical "LAPSED" notice every 7 days. Each lapsed
 milestone is judged, then deleted with its evidence or decision recorded, or
 re-dated with a dated reason at the head of its action text. A registry edit
 reaches production only on deploy.
+
+#### Production watches (PR-034)
+
+A story is accepted on its tests and then watched in production. Each open
+watch is an entry under `watches:` in [milestones.yaml](../config/milestones.yaml)
+with the id of its row in STATE's `pending_production_checks`. An entry names
+its story, its `since` date (the deploy) and a `deadline`.
+
+- **Coded watches** ([watches.py](../core/ops/watchdog/watches.py)) count
+  **occasions** (the feature had a chance to act) and **violations** (it acted
+  wrongly) since `since`. Any violation is `failed`. If a file is missing or
+  cannot be read, or a record cannot be judged, the watch is `unknown`, never a
+  pass. Otherwise `needed` occasions pass and fewer wait. Three exist today: a
+  stock the autopilot sold out leaves the managed list (FIX-028), LTIM and
+  ZOMATO are priced from their new codes (FIX-019), and an index-change notice
+  reaches only accounts with a stake in the stock, or a shelf idea's notice
+  (FIX-009). Example: an autopilot sale on 2 Dec empties a holding. If ABC's
+  managed entry is still enabled while no account holds or watches it, FIX-028's
+  watch reads `1 left on the managed list (ABC), FAILED`.
+- **Manual watches** (`manual_confirmation`) are closed by a person. `needs:
+  eyes` is something the owner looks at on a screen (the action names the guide
+  case); `needs: read` is a read of production by a session, whose command and
+  pass rule are in the STATE row.
+- **Daily (06:30).** The watchdog speaks about a watch only for a violation: a
+  critical notice the first morning, then every 7 days while the entry stays. A
+  waiting, unreadable or manual watch sends nothing.
+- **Sunday (20:00).** [report.py](../core/ops/watchdog/report.py) sends the
+  owner one message: `Production watches: 21 passed, 14 waiting, 2 need your
+  eyes, 1 failed` (plus how many could not be read or are past their deadline),
+  then one line for each open watch, failures and overdue ones first because a
+  push shows only the first 1,500 characters. A passed watch is named in one
+  delivered report and then no more. A watch past its deadline asks for a
+  decision: extend it with a reason, or close it. The same content is written to
+  `data/ops/watch_report.json`. Both hold counts, dates and stock symbols only,
+  never an account id, an email address or a line from a data file.
+- **Recording.** The week's first "continue" records the report (AGENTS.md,
+  step 1): a pass becomes `verified` in STATE, a fail becomes a fix card or a
+  backlog entry, and the watch's entry and its row leave in the same commit.
+- **The guard.** [check_watches.py](../scripts/ci/check_watches.py), a step of
+  CI's guards job, fails when a `done` story has neither a watch nor a final
+  production status (`verified`, `not_applicable`, `passed`, `closed`, or
+  `failed` with its backlog entry named), or when STATE's open rows and the
+  watch list differ.
+
+The report reaches the owner only after a deploy carries its entries; the
+`registry_is_current` check warns when the deployed list is behind `main`.
 
 ### Operations backlog
 

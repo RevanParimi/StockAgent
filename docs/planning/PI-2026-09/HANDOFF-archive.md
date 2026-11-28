@@ -14,6 +14,21 @@ this file, directly below the line that ends this note.
 
 ---
 
+## 28 Nov, evening (autopilot): PR-034 → ACCEPTED (light, with an Opus check of the diff)
+
+- **Autopilot `1128-1807-p3`**, a `continue` on the code-server from about 18:07 IST, outside the
+  push window. No production read.
+- **Built:** `watches:` in `config/milestones.yaml` (38 entries: the 37 open rows and
+  `PR-034-W1`), the job `watch_report` (Sunday 20:00 IST, owner only,
+  `data/ops/watch_report.json`), counted watches for FIX-009, FIX-019 and FIX-028, a 06:30 alert
+  for a violation only, and CI's `check_watches.py`. AGENTS.md step 1 records the report weekly.
+- **Opus check** (Agent, xhigh): one false pass (the FIX-019 watch read the registry's code, not
+  the code priced), two should-fix items (a pass nobody recorded dropping out of sight; a bad
+  watch state silencing the watchdog) and five minor ones; the first three, a late-week repeat
+  of a new violation and the test gaps fixed, the rest to B-77 and B-78.
+- **Two commits** (code `0e0cbc7`, then these records): the KT guard needs a header revision that
+  already has the new job. [Receipt](evidence/PR-034.md).
+
 ## 28 Nov, evening (autopilot): PR-008 → ACCEPTED (fresh review); merged into `main`
 
 - **Autopilot `1128-1733-p2`**, a `continue` on the code-server from about 17:33 IST, outside the

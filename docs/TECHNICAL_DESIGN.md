@@ -1075,7 +1075,9 @@ a filing not stored yet, at most `events.max_documents_per_symbol` (10) per
 stock per run, newest first. A quarter's shareholding XBRL (about 0.6 MB) is
 read once; its FII, DII and mutual-fund figures are kept in
 `data/events/ownership/<SYMBOL>.json`. A document is fetched only from NSE's
-archive host. If its promoter figure differs from NSE's quarterly list by
+two archive hosts, `nsearchives.nseindia.com` and `nsearchives.nseindia.in`
+(where NSE's lists have put every document since November 2026); any other
+address is refused and nothing is asked for it. If its promoter figure differs from NSE's quarterly list by
 more than half a point, its other figures are not used. A failed endpoint or
 document gives no event and is named in the run's `disclosures_failed`; the
 next run asks again. When the shareholding list fails, the stock's insider
@@ -3365,7 +3367,12 @@ days to 23 Oct NSE listed 351 filings for 177 companies. Promoters who bought
 ₹4.2 crore score 4.2, directors who sold ₹1.1 crore score -1.1, and a company
 with no filing scores 0. A first run reads up to 600 documents, a few minutes
 of NSE calls; later runs read only the new filings, and the promoter shares
-again.
+again. A document that could not be fetched is counted by kind in the run's
+summary (`failures`: refused, too large, request failed), with the first two
+texts of each kind (`failure_examples`), which name the document's file and
+host and nothing else of its address. The run logs one warning with both, the
+weekly cycle's `insider_trades` line carries them, and the reason the signal
+is left out names the counts, e.g. "341 of 567 filings unread (341 refused)".
 
 **Promoter pledge.** For each of the 120 shortlisted stocks, NSE's pledge data
 gives the promoter shares pledged as a % of the promoter holding, at the

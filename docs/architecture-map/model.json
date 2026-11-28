@@ -493,7 +493,7 @@
     "services/data/fetchers/surveillance.py",
     "src/backend/shared/schemas/discovery.py"
    ],
-   "lines": 333,
+   "lines": 334,
    "owner": "M6.1",
    "path": "core/discovery/__init__.py"
   },
@@ -579,7 +579,7 @@
     "services/data/fetchers/nse_client.py",
     "services/data/fetchers/nse_disclosures.py"
    ],
-   "lines": 299,
+   "lines": 328,
    "owner": "M6.2",
    "path": "core/discovery/insider.py"
   },
@@ -2752,7 +2752,7 @@
    "imports": [
     "services/data/fetchers/nse_client.py"
    ],
-   "lines": 150,
+   "lines": 184,
    "owner": "M2.4",
    "path": "services/data/fetchers/nse_disclosures.py"
   },
@@ -10633,8 +10633,8 @@
   ]
  },
  "stamp": {
-  "commit": "0e0cbc7c00155d23cdd6f1964ff108c14056035b",
-  "uncommitted_code": false
+  "commit": "f9af8d1b4479073f27c825eb32236740bb2833ff",
+  "uncommitted_code": true
  },
  "stores": [
   {

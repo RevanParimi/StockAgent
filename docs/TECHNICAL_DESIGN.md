@@ -3312,9 +3312,11 @@ and the two reports below read one view of it instead:
 The stored files are never changed. On 27 Nov 2026 the view moved 5 of the 60
 candidates (MBAPL from rank 1,065 to 5, KRISHANA 1,088 to 10, ANANDRATHI,
 NUVAMA, TRENT in) and KMEW's dive stop from 22% to 16.6% under the close. The
-holding sync adjusts held shares separately (section 6), and the exit grading
-(section 6) and the executable prices (section 7) keep NSE's raw prices and
-convert each stock across its own actions with their fail-closed rules.
+holding sync adjusts held shares separately (section 6). The executable prices
+and the auditor's idea lanes (section 7) read NSE's raw prices a session at a
+time, equity series first, and put a later price into the entry's basis with
+the exit grading's fail-closed rules; the IPO tracker reads the EQ series as
+stored, since its score sets the close against the issue price.
 
 **Insider buying** (`core/discovery/insider.py`) is the rupees
 each company's promoter group and directors bought minus sold in the market

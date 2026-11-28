@@ -2,18 +2,16 @@
 
 ## Now
 
-- **Deployed:** `2b5cc4c` (code as `40cc45b`, with PR-032), 06:08 IST Sat 28 Nov (`4ea51815`
-  SUCCESS, `/health` 200). **CI there: red** (read 10:30 IST, the browser job; last green `69e7c28`).
-- **Accepted 28 Nov, not deployed:** FIX-035 (the red CI's cause; **CI unseen until the push,
-  `FIX-035-W1`**), [FIX-034](evidence/FIX-034-review.md) (`53f3b77`; B-71, B-72),
-  [PR-008](evidence/PR-008-review.md) (`1dcf716`: "Your stocks"; B-73 to B-76),
-  [PR-034](evidence/PR-034.md) (`0e0cbc7`; B-77, B-78), [FIX-036](evidence/FIX-036-review.md)
-  (`92b50d6`; B-79) and [CLEAN-003 step A](evidence/CLEAN-003-A-review.md) (`9d14c0a`). Also
-  accepted that day: PR-033, PR-041. **Accepted 29 Nov:** [SA-036 step
-  A](evidence/SA-036-A-review.md) (`e5326e1`).
+- **Deployed:** `37c72a0`, the autopilot's push at 00:52 IST Sun 29 Nov (39 commits after the
+  full suite): Railway `7c201dcf` SUCCESS, `/health` 200 at 01:46. **CI green** (run
+  46180814228): `FIX-035-W1` passed, FIX-035 verified. Live now: [FIX-034](evidence/FIX-034-review.md)
+  (B-71, B-72), [PR-008](evidence/PR-008-review.md) ("Your stocks"; B-73 to B-76),
+  [PR-034](evidence/PR-034.md) (B-77, B-78), [FIX-036](evidence/FIX-036-review.md) (B-79),
+  [CLEAN-003 step A](evidence/CLEAN-003-A-review.md) and [SA-036 step A](evidence/SA-036-A-review.md).
+  PR-007 and PR-018 were live since `2b5cc4c` (28 Nov); their records said otherwise until now.
 - **PR-034:** every open watch is an entry under `watches:` in `config/milestones.yaml` (39).
-  Once deployed, `watch_report` sends you **one report each Sunday 20:00 IST** (first 29 Nov if
-  tonight's push deploys: about "0 passed, 32 waiting, 6 need your eyes, 0 failed"). A violation
+  `watch_report` sends you **one report each Sunday 20:00 IST**, the first **tonight, 29 Nov**
+  (`PR-034-W1`; it lists the 39 open watches). A violation
   alerts at 06:30. **The week's first "continue" records the report (AGENTS.md step 1).** CI's
   new guard fails a done story with no watch.
 - **Read 28 Nov:** `PR-032-C1` passed (92% of general-path dives have a lens); B-62 closed;
@@ -42,9 +40,8 @@
 - **Box:** full suite only via `scripts/ci/guarded_suite.py`; after a redeploy check
   `~/devbox/boot.log` (the Chromium reinstall is unproven). A read outside the working folders
   can hold an autopilot phase on a prompt.
-- **Git:** the autopilot pushed 39 commits at 00:52 IST on 29 Nov: `origin/main` = `37c72a0`
-  (deploy, `/health` and CI, `FIX-035-W1`, are recorded by the phase after it). **SA-036 step D**
-  is in progress on `story/SA-036` (autopilot `1129-0052-p5`).
+- **Git:** `origin/main` = `37c72a0` (deploy and CI above). **SA-036 step D** is in progress
+  on `story/SA-036` (autopilot `1129-0052-p5`).
 
 ## Waits for you
 

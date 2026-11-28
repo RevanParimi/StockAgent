@@ -1,0 +1,189 @@
+{
+ "date": "2026-10-13",
+ "kind": "morning_brief",
+ "user_id": "u-ravi",
+ "headline": "TCS: TCS wins a ₹1,200 crore order from a European bank. Orders lift the book while the market stays cautious.",
+ "portfolio": {
+  "date": "2026-10-12",
+  "portfolio_value": 1250000.0,
+  "total_pnl_pct": 4.2,
+  "escalations": [
+   "OLDCO"
+  ],
+  "holdings_count": 6,
+  "all_below_cost": false
+ },
+ "your_stocks": {
+  "available": true,
+  "unavailable": "",
+  "since": "2026-10-12",
+  "holdings": 6,
+  "quiet": 4,
+  "more": 0,
+  "unread": [],
+  "feed": {
+   "started_at": "2026-10-13T08:15:00+05:30",
+   "status": "ok"
+  },
+  "counts": {
+   "events": 9,
+   "undated": 0,
+   "ahead": 0,
+   "stale": 3,
+   "routine": 2,
+   "repeats": 1,
+   "foreign": 0,
+   "merged": 1,
+   "shown": 3
+  },
+  "items": [
+   {
+    "symbol": "TCS",
+    "group": "holding",
+    "category": "order",
+    "direction": "positive",
+    "materiality": "high",
+    "source": "nse_announcement",
+    "what": "TCS wins a ₹1,200 crore order from a European bank.",
+    "published_at": "2026-10-12T19:05:00+05:30",
+    "date": "2026-10-12",
+    "related": 0,
+    "case": "Bears on the case: Deal wins keep the order book growing.",
+    "event_key": {
+     "ids": [
+      "tcs-1"
+     ],
+     "symbol": "TCS",
+     "category": "order",
+     "day": "2026-10-12"
+    },
+    "head": "TCS — Order · Mon 12 Oct"
+   },
+   {
+    "symbol": "INFY",
+    "group": "holding",
+    "category": "results",
+    "direction": "positive",
+    "materiality": "high",
+    "source": "nse_announcement",
+    "what": "INFY board approves Q2 results; profit up 8%.",
+    "published_at": "2026-10-12T16:40:00+05:30",
+    "date": "2026-10-12",
+    "related": 1,
+    "case": "",
+    "event_key": {
+     "ids": [
+      "infy-1",
+      "infy-2"
+     ],
+     "symbol": "INFY",
+     "category": "results",
+     "day": "2026-10-12"
+    },
+    "head": "INFY — Results · Mon 12 Oct (+1 related)"
+   },
+   {
+    "symbol": "HDFCBANK",
+    "group": "watchlist",
+    "category": "rating",
+    "direction": "positive",
+    "materiality": "medium",
+    "source": "news",
+    "what": "HDFCBANK gets a credit rating upgrade.",
+    "published_at": "2026-10-12",
+    "date": "2026-10-12",
+    "related": 0,
+    "case": "",
+    "event_key": {
+     "ids": [
+      "hdfc-1"
+     ],
+     "symbol": "HDFCBANK",
+     "category": "rating",
+     "day": "2026-10-12"
+    },
+    "head": "HDFCBANK (watchlist) — Rating · Mon 12 Oct"
+   }
+  ],
+  "notes": [
+   "No news on your other 4 holdings."
+  ],
+  "since_plain": "Mon 12 Oct"
+ },
+ "advisor_flags": [
+  {
+   "symbol": "OLDCO",
+   "verdict": "EXIT",
+   "reason": "stop breached",
+   "notes": [],
+   "switch_candidate": "",
+   "verdict_plain": "Consider exiting"
+  }
+ ],
+ "regime": {
+  "label": "RISK_OFF",
+  "calm_streak": 0,
+  "label_plain": "Cautious",
+  "gloss": "the system reads elevated risk right now and is trading defensively."
+ },
+ "before_the_open": [
+  {
+   "label": "S&P 500",
+   "ticker": "^GSPC",
+   "status": "ok",
+   "value": 5829.0,
+   "change_pct": 0.5,
+   "unit": "index",
+   "as_of": "2026-10-12"
+  }
+ ],
+ "overnight": [
+  {
+   "headline": "Crude oil jumps 5% as supply fears grow",
+   "severity": "HIGH",
+   "published_date": "2026-10-12",
+   "note": "Raises input costs for paint and tyre makers."
+  }
+ ],
+ "earnings_soon": [
+  {
+   "symbol": "SUZLON",
+   "date": "2026-10-15",
+   "watch": ""
+  }
+ ],
+ "discovery_adds": [
+  {
+   "event": "added",
+   "symbol": "ACMESOLAR",
+   "detail": "",
+   "verdict": "BUY",
+   "conviction": 0.65,
+   "reason": "One of the most efficient renewable operators."
+  }
+ ],
+ "ipo_watch": [
+  {
+   "symbol": "XTRANET",
+   "company": "Xtranet",
+   "status": "current",
+   "state": "open",
+   "issue_start": "2026-10-12",
+   "issue_end": "2026-10-15",
+   "total_x": 8.2,
+   "qib_x": 12.0,
+   "retail_x": 3.0
+  }
+ ],
+ "lockin_flags": [
+  {
+   "symbol": "LOCKCO",
+   "kind": "anchor 30-day",
+   "expiry": "2026-10-20"
+  }
+ ],
+ "before_the_open_lines": [
+  "S&P 500 5,829.00 (+0.50%), as of Mon 12 Oct"
+ ],
+ "before_the_open_unavailable": []
+}

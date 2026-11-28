@@ -490,10 +490,14 @@ def _full_brief():
 
 def test_render_full_brief_has_sections_and_glosses():
     t = br.render_brief_text(_full_brief())
-    for h in ("MORNING BRIEF · 27 Jul 2026", "SUMMARY", "YOUR PORTFOLIO",
-              "NEEDS ATTENTION", "MARKET CONDITIONS", "OVERNIGHT — HIGH-IMPACT NEWS",
-              "EARNINGS THIS WEEK", "IDEAS THE TOOL IS RESEARCHING", "IPO WATCH"):
+    # PR-008: results due sit under YOUR STOCKS; the macro items are MARKET NEWS.
+    heads = ("MORNING BRIEF · 27 Jul 2026", "SUMMARY", "YOUR PORTFOLIO", "YOUR STOCKS",
+             "Results due:", "NEEDS ATTENTION", "MARKET NEWS — HIGH-IMPACT",
+             "MARKET CONDITIONS", "IDEAS THE TOOL IS RESEARCHING", "IPO WATCH")
+    for h in heads:
         assert h in t
+    assert [t.index(h) for h in heads] == sorted(t.index(h) for h in heads)
+    assert "OVERNIGHT" not in t and "EARNINGS THIS WEEK" not in t
     assert "Cautious (RISK_OFF)" in t
     assert "down 5.9% since inception" in t
     assert "OLDCO  Consider exiting — stop breached" in t
@@ -508,7 +512,8 @@ def test_render_hides_empty_sections():
     b.update({"overnight": [], "earnings_soon": [], "discovery_adds": [],
               "ipo_watch": [], "advisor_flags": []})
     t = br.render_brief_text(b)
-    for absent in ("OVERNIGHT", "EARNINGS THIS WEEK", "IDEAS THE TOOL", "IPO WATCH", "NEEDS ATTENTION"):
+    for absent in ("MARKET NEWS", "YOUR STOCKS", "Results due", "IDEAS THE TOOL", "IPO WATCH",
+                   "NEEDS ATTENTION"):
         assert absent not in t
     assert "YOUR PORTFOLIO" in t and "Nothing needs your attention today." in t
 

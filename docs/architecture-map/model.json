@@ -386,11 +386,14 @@
     "core/delivery/channels.py",
     "core/discovery/ipo_tracker.py",
     "core/discovery/shelf.py",
+    "core/events/store.py",
     "core/intelligence/rl/nse_calendar.py",
     "core/intelligence/rl/stores/prediction_store.py",
     "core/ipo/calendar.py",
     "core/ipo/signals.py",
     "core/ipo/velocity.py",
+    "core/portfolio/cases.py",
+    "core/portfolio/plain_words.py",
     "core/portfolio/store.py",
     "services/background/macro_news_cache.py",
     "services/clients/llm_client.py",
@@ -399,7 +402,7 @@
     "services/data/fetchers/macro.py",
     "src/backend/sectors/registry.py"
    ],
-   "lines": 1427,
+   "lines": 1932,
    "owner": "M9.1",
    "path": "core/delivery/brief.py"
   },
@@ -3303,7 +3306,7 @@
    "imports": [
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 1215,
+   "lines": 1222,
    "owner": "M1.3",
    "path": "src/backend/shared/config/settings/base.py"
   },
@@ -3621,6 +3624,11 @@
    "from": "M7",
    "to": "M5",
    "what": "company events: exit evidence and case pillars"
+  },
+  {
+   "from": "M7",
+   "to": "M9",
+   "what": "company events: the brief's \"Your stocks\""
   },
   {
    "from": "M2",
@@ -8605,7 +8613,9 @@
       "core/delivery/brief.py::build_morning_brief"
      ],
      "config": [
-      "delivery.enabled"
+      "delivery.enabled",
+      "delivery.brief_max_company_items",
+      "delivery.brief_company_min_materiality"
      ],
      "files": [
       "core/delivery/brief.py"
@@ -8622,12 +8632,29 @@
         },
         {
          "children": [],
-         "text": "assembled by code: the regime in plain words, the overnight markets and news,\nholdings needing attention, results due, new shelf ideas, IPOs and lock-in\nexpiries",
+         "text": "\"Your stocks\" first, by code: the company events published since the last\nbrief for this account's holdings (most material first, then the larger\nholding), then its watchlist, then the shelf's ideas, at most 8 lines; one\nclause from the holding's own case; one line for the holdings with no news;\nthen its results due",
          "then": true
         },
         {
          "children": [],
-         "text": "one bulk model call: the headline and a note on each overnight item (fallback\ntext on failure)",
+         "ends": true,
+         "kind": "decision",
+         "text": "feed off, store unreadable or no feed run since the last brief ─► the\nsection says it is unavailable, never \"no news\""
+        },
+        {
+         "children": [],
+         "ends": true,
+         "kind": "decision",
+         "text": "an event shown in a recent brief (same id, or a news copy of a shown line)\n─► not shown again"
+        },
+        {
+         "children": [],
+         "text": "then by code: holdings needing attention, the overnight markets and news, the\nregime in plain words, new shelf ideas, IPOs and lock-in expiries",
+         "then": true
+        },
+        {
+         "children": [],
+         "text": "one narrate-tier model call: the summary and a note on each news item, checked\nfor banned words and figures no input has (fallback text on failure); the\nheadline opens with the top company item, written by code",
          "then": true
         },
         {
@@ -10495,8 +10522,8 @@
   ]
  },
  "stamp": {
-  "commit": "c6abe02c926e95e17b9d527183bd8fb962f960a5",
-  "uncommitted_code": false
+  "commit": "48b27272dd89ba2f3895e86739a7146ab97d44b0",
+  "uncommitted_code": true
  },
  "stores": [
   {
@@ -10651,6 +10678,7 @@
    "readers": [
     "M5.1",
     "M5.5",
+    "M9.1",
     "M10.1"
    ],
    "writers": [
@@ -10745,6 +10773,7 @@
    "readers": [
     "M5.1",
     "M5.5",
+    "M9.1",
     "M10.1"
    ],
    "writers": [
@@ -11179,6 +11208,18 @@
    "default_source": "config.yaml",
    "env": "DECISION_GATE_MODE",
    "key": "decision_gate.mode"
+  },
+  {
+   "default": "medium",
+   "default_source": "config.yaml",
+   "env": null,
+   "key": "delivery.brief_company_min_materiality"
+  },
+  {
+   "default": 8,
+   "default_source": "config.yaml",
+   "env": null,
+   "key": "delivery.brief_max_company_items"
   },
   {
    "default": false,

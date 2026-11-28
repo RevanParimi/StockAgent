@@ -7,6 +7,13 @@
  *
  * Plain-English verdict/regime strings arrive pre-translated from the server
  * (enrich_brief_for_api); never translate enums here.
+ *
+ * PR-008: the sections follow core.delivery.brief.SECTION_ORDER, as the text
+ * and HTML briefs do: the hero (headline, portfolio), "Your stocks" (open: the
+ * company news since the last brief, its notes, then results due), Needs
+ * attention, then the market (Before the open, Market news, Market
+ * conditions), then ideas, IPOs and lock-ins. Each "Your stocks" line's head
+ * and the notes are the server's sentences.
  */
 const { useState: useStateBV } = React;
 
@@ -113,6 +120,9 @@ function BriefView({ data, onNav }) {
   const marketLines = d.before_the_open_lines || [];
   const marketMissing = d.before_the_open_unavailable || [];
   const earnings = d.earnings_soon || [];
+  const ys = d.your_stocks || {};
+  const stockItems = ys.items || [];
+  const stockNotes = ys.notes || [];
   const ideas = d.discovery_adds || [];
   const ipos = d.ipo_watch || [];
   const lockin = d.lockin_flags || [];
@@ -154,6 +164,35 @@ function BriefView({ data, onNav }) {
         </div>
       </div>
 
+      {/* ── Your stocks (PR-008) — open: company news, notes, results due ── */}
+      {(stockItems.length > 0 || stockNotes.length > 0 || earnings.length > 0) && (
+        <div style={BV_CARD} data-section="your_stocks">
+          <div style={BV_LABEL}>
+            Your stocks{ys.since_plain ? ' · company news since ' + ys.since_plain : ''}
+          </div>
+          <div style={{ padding: '8px 14px 13px', fontSize: 12.5, color: 'var(--ink-2)' }}>
+            {stockItems.map((it, i) => (
+              <div key={i} style={BV_ROW}>
+                <b style={{ color: 'var(--ink-1)' }}>{it.head}</b>
+                {it.what ? <div style={{ marginTop: 3, lineHeight: 1.45 }}>{it.what}</div> : null}
+                {it.case ? <div style={BV_WHY}>{it.case}</div> : null}
+              </div>
+            ))}
+            {stockNotes.map((n, i) => (
+              <div key={'note' + i} style={{ ...BV_ROW, ...BV_WHY, marginTop: 0 }}>{n}</div>
+            ))}
+            {earnings.map((e, i) => (
+              <div key={'due' + i} style={BV_ROW}>
+                Results due · <b style={{ color: 'var(--ink-1)' }}>{e.symbol}</b> — {bvShortDate(e.date)}
+                <div style={BV_WHY}>You hold this — {e.watch
+                  ? 'watch: ' + e.watch
+                  : 'results & guidance are the next catalyst.'}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* ── Needs attention — open, accented ── */}
       {flags.length > 0 && (
         <div style={{ ...BV_CARD, borderLeft: '3px solid #f59e0b' }}>
@@ -178,7 +217,7 @@ function BriefView({ data, onNav }) {
       )}
 
       {overnight.length > 0 && (
-        <BVFold title="Overnight news" summary={overnight.length}>
+        <BVFold title="Market news" summary={overnight.length}>
           {overnight.map((o, i) => (
             <div key={i} style={BV_ROW}>
               {o.headline}
@@ -188,16 +227,13 @@ function BriefView({ data, onNav }) {
         </BVFold>
       )}
 
-      {earnings.length > 0 && (
-        <BVFold title="Earnings this week" summary={earnings.length}>
-          {earnings.map((e, i) => (
-            <div key={i} style={BV_ROW}>
-              <b style={{ color: 'var(--ink-1)' }}>{e.symbol}</b> — {bvShortDate(e.date)}
-              <div style={BV_WHY}>You hold this — {e.watch
-                ? 'watch: ' + e.watch
-                : 'results & guidance are the next catalyst.'}</div>
-            </div>
-          ))}
+      {regime && regime.label && (
+        <BVFold title="Market conditions" summary={regime.label_plain || regime.label}>
+          <div style={BV_ROW}>
+            {regime.label_plain || regime.label}
+            <span style={{ color: 'var(--ink-3)', fontSize: 11 }}> ({regime.label})</span>
+            {regime.gloss ? <div style={BV_WHY}>{regime.gloss}</div> : null}
+          </div>
         </BVFold>
       )}
 
@@ -218,16 +254,6 @@ function BriefView({ data, onNav }) {
               {a.reason ? <div style={BV_WHY}>{a.reason}</div> : null}
             </div>
           ))}
-        </BVFold>
-      )}
-
-      {regime && regime.label && (
-        <BVFold title="Market conditions" summary={regime.label_plain || regime.label}>
-          <div style={BV_ROW}>
-            {regime.label_plain || regime.label}
-            <span style={{ color: 'var(--ink-3)', fontSize: 11 }}> ({regime.label})</span>
-            {regime.gloss ? <div style={BV_WHY}>{regime.gloss}</div> : null}
-          </div>
         </BVFold>
       )}
 

@@ -12,15 +12,24 @@ submodules:
     summary: 08:50 on weekdays
     files: [core/delivery/brief.py]
     code: ["core/delivery/brief.py::build_morning_brief"]
-    config: [delivery.enabled]
+    config: [delivery.enabled, delivery.brief_max_company_items, delivery.brief_company_min_materiality]
     logic: |
       Morning brief (08:50, weekdays)
         ?! not a trading day ─► skipped
-        > assembled by code: the regime in plain words, the overnight markets and news,
-        | holdings needing attention, results due, new shelf ideas, IPOs and lock-in
-        | expiries
-        > one bulk model call: the headline and a note on each overnight item (fallback
-        | text on failure)
+        > "Your stocks" first, by code: the company events published since the last
+        | brief for this account's holdings (most material first, then the larger
+        | holding), then its watchlist, then the shelf's ideas, at most 8 lines; one
+        | clause from the holding's own case; one line for the holdings with no news;
+        | then its results due
+        ?! feed off, store unreadable or no feed run since the last brief ─► the
+        | section says it is unavailable, never "no news"
+        ?! an event shown in a recent brief (same id, or a news copy of a shown line)
+        | ─► not shown again
+        > then by code: holdings needing attention, the overnight markets and news, the
+        | regime in plain words, new shelf ideas, IPOs and lock-in expiries
+        > one narrate-tier model call: the summary and a note on each news item, checked
+        | for banned words and figures no input has (fallback text on failure); the
+        | headline opens with the top company item, written by code
         > sent by push and email; lock-in expiries also go to that account's alerts
         research tone: the model is told never to call it advice; the page says it is not
         | advice

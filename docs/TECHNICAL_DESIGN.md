@@ -925,8 +925,8 @@ events (section 6): it sells on them with `advisor.exit_rule: evidence`, the
 repository's setting, and with `shadow` only records what it would do. The
 investment case reads it to challenge a holding's pillars (section 6). The
 plain words of a sale by the case rule name the event that broke it (section
-6, "Plain explanations"). The brief's company lane is to read the feed
-(**Planned:** PR-008).
+6, "Plain explanations"). The morning brief's "Your stocks" reads it (section
+10).
 
 A run:
 
@@ -1127,8 +1127,8 @@ At 18:30 the same items are fetched again, and none is sent to the model.
   Filings are not affected: the 7-day window covers them.
 - An NSE row whose time stays in the future (a wrong timestamp) is never
   stored; every run counts it in `nse_rows_ahead`.
-- One story told by several outlets gives several events. **Planned:** the
-  brief groups them by company, category and day (PR-008).
+- One story told by several outlets gives several events. The brief shows them
+  as one line per company, category and day (section 10).
 - A relative age gives a day, not a time; "1 month ago" counts as 30 days.
 - NSE's field names were recorded from its live responses on 22 Oct 2026 (the
   disclosure feeds on 23 Oct). A renamed field gives undated or missing items,
@@ -3812,7 +3812,53 @@ and ownership recovery (SA-029).
 [Briefs](../core/delivery/brief.py), [weekly reviews](../core/delivery/weekly.py)
 and digests persist independently of transport.
 
-The brief's overnight section reads only the macro cache's HIGH items, fed by
+The brief opens with the account's own companies, then the market. The text,
+the HTML email and the Inbox show one order (`SECTION_ORDER`): the headline
+and the portfolio, **Your stocks**, holdings needing attention, Before the
+open, market news, market conditions, ideas, IPOs and lock-in expiries.
+
+**Your stocks** lists the company events of section 4 published since the
+previous brief (the same floor as market news, below) for the account's
+holdings, then its watchlist, then the shelf's active ideas. Holdings come
+first, by materiality and then by the holding's share of the book, and there
+are at most 8 lines (`delivery.brief_max_company_items`). A routine filing
+(`low`; `delivery.brief_company_min_materiality`) takes no line, nor does an
+event with no publication date or one dated after the brief. Events of one
+company, type and day share a line, led by the most material, a filing before
+news, and the line says how many related items it stands for. Each line gives
+the company, the type, the day and what happened. A holding's line adds one
+clause from its own investment case (section 6), written by code: "Against
+the case: <pillar>" when the case records the event as challenging that
+pillar, or the event is negative, of medium or high materiality and in a
+category the pillar watches (results test every pillar); "Bears on the case:
+<pillar>" for any other event in such a category. The holdings with nothing
+new share one line ("No news on your other 7 holdings."), lines over the cap
+are counted, and the holdings' results due within 3 days follow.
+
+An event shown in one of the account's last 5 briefs is not shown again: the
+same event, or a news article on the same company, type and day as a shown
+line (another outlet's copy). A filing is never hidden by another one, and a
+later stage worded alike ("proposes" a dividend, then "declares" it) is
+another event on another day, so it is shown. The brief JSON's `your_stocks`
+keeps each line's event ids, the counts of what was left out and why, and the
+feed run it read. When the feed is off, its store cannot be read, or no feed
+run started after the previous brief (a run that failed as a whole does not
+count), the section says it is unavailable and why, and never "no news". A
+stock whose events cannot be read is named, and a partial run is said.
+Holdings, watchlist and cases come from the account's own folder; events and
+shelf ideas are shared market facts, so one account's brief never names
+another account's stocks.
+
+The headline opens with the top company line, written by code. One call to
+`advisor.narrate_model` writes the rest (the theme and the portfolio's
+posture) and a note on each market news item, from the account's own facts
+and the market's. Its answer is checked as an explanation's company sentence
+is (section 6): no banned word or code, no "advice", at most 3 sentences, and
+every number, in digits or in words, one of the facts'. A summary that fails
+gives way to the fallback text, a note that fails is dropped, and the brief
+JSON's `narration` records the model and any rejection.
+
+The market news section reads only the macro cache's HIGH items, fed by
 four generic news searches. The macro reviewer rates company news MEDIUM, so a
 held company's news never appears there. An item is overnight news only if it
 was **published** on or after the previous brief's date. The publish date is
@@ -3861,8 +3907,7 @@ in the exchange's own zone:
 
 A failed, stale (over 4 days) or implausible figure is named "unavailable"
 and shows no number. GIFT Nifty is not shown: no reliable free source. The
-Inbox renders the server's sentences. **Planned:** a "your stocks" section
-from the company-event feed of section 4 (PR-008).
+Inbox renders the server's sentences.
 
 The weekly review opens with the week's results scorecard (section 7): red
 flags first, then closed trades, sales graded by the nightly auditor, exit

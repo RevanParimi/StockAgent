@@ -19,7 +19,9 @@
 // and the chat's "Ask why" question; drop the cached screens that lack them.
 // v13 (PR-007): the plain words of each trade, holding and review; drop the
 // cached screens that show the audit text alone.
-const VERSION = 'v13';
+// v14 (PR-008): the brief opens with "Your stocks" and follows the text and
+// HTML briefs' order; drop the cached brief view without it.
+const VERSION = 'v14';
 const SHELL_CACHE = `sa-shell-${VERSION}`;
 const RUNTIME_CACHE = `sa-runtime-${VERSION}`;
 

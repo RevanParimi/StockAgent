@@ -498,25 +498,34 @@ def _indent(text: str, width: int = 2) -> str:
                          initial_indent=pad, subsequent_indent=pad)
 
 
+# PR-008: the narration runs on advisor.narrate_model (PR-007's tier) and its
+# answer is checked as PR-007 checks a company sentence: no banned word, and
+# every number, in digits or in words, one of the facts' (`_check_narration`).
+# The facts are the user's own records and shared market facts only.
 _PROMPT = """You are the narration layer of a personal stock-research tool.
-Write a 2-4 sentence morning "headline": the market regime, the single overarching
-THEME of today's news, and the portfolio's posture. Do NOT enumerate or restate the
-individual overnight items (they are listed separately below as bullets). Research
-tone; NEVER the word "advice".
+Write a 1-3 sentence morning summary for one investor: the single overarching THEME
+of today's news and the portfolio's posture.{lead_rule} Do NOT enumerate or restate
+the individual items: they are listed separately. Research tone; never the word
+"advice". Use only the facts below, and copy any number exactly as they write it,
+or leave it out. Plain words only: no codes in capitals or with underscores, and
+never these words: envelope, ATR, market regime, agent, data gate, reversion prior,
+conviction streak.
 
-Portfolio: {portfolio}
-Escalations flagged yesterday: {escalations}
-Market regime: {regime}
-Overnight HIGH-severity items (numbered):
-{overnight}
-Earnings within 3 sessions: {earnings}
-New discovery-shelf ideas: {adds}
+FACTS
+{facts}
 
-Also produce "overnight_notes": one short line (<=12 words) per overnight item, in the
-SAME numbered order, each stating a DISTINCT, portfolio-relevant consequence for an
-Indian-equity investor. Do not repeat wording across notes. Empty list if none.
+Also produce "overnight_notes": one short line (at most twelve words) per MARKET
+NEWS item, in the SAME numbered order, each stating a DISTINCT, portfolio-relevant
+consequence for an Indian-equity investor. Do not repeat wording across notes. An
+empty list if there is no market news.
 
-Respond with JSON: {{"headline": "<2-4 sentences>", "overnight_notes": ["<line 1>", ...]}}"""
+Respond with JSON: {{"headline": "<the summary>", "overnight_notes": ["<line>", ...]}}"""
+
+_LEAD_RULE = (" The summary will open with the first of YOUR STOCKS, written for you:"
+              " do not repeat it; start with the theme.")
+_HEADLINE_MAX_SENTENCES = 3
+_HEADLINE_MAXLEN = 600
+_ADVICE = re.compile(r"(?i)\badvi[cs]e\b")
 
 
 # -- section collectors (each non-fatal, monkeypatchable) -------------------
@@ -634,6 +643,374 @@ def _market_lines(rows) -> tuple[list[str], list[str]]:
         except (KeyError, TypeError, ValueError):
             missing.append(str(r.get("label", "")))
     return lines, missing
+
+
+# -- PR-008: "Your stocks" — what happened to the user's own companies --------
+#
+# The company events (PR-006, data/events/<SYMBOL>.jsonl: market facts, no user
+# in them) published since the previous brief, for the stocks THIS user holds,
+# then watches, then the shelf's active ideas. Holdings and watchlist come from
+# the user's own portfolio and the case clause from the user's own cases
+# (FIX-005); shelf ideas and events are shared market facts. Nothing here is
+# read by any buy, sell, size or grade.
+
+_MATERIALITY_RANK = {"high": 0, "medium": 1, "low": 2}
+_GROUPS = ("holding", "watchlist", "shelf")
+_GROUP_PLAIN = {"holding": "", "watchlist": "watchlist", "shelf": "shelf idea"}
+_CATEGORY_PLAIN = {
+    "results": "Results", "guidance": "Outlook", "order": "Order", "rating": "Rating",
+    "management": "Management", "regulatory": "Regulator",
+    "corporate_action": "Corporate action", "deal": "Deal", "other": "Other",
+    "insider": "Insider trade", "pledge": "Pledge", "ownership": "Ownership",
+}
+_AGAINST = ("high", "medium")      # the materialities that challenge a pillar (PR-005)
+_WHAT_MAXLEN = 240
+_CLAIM_MAXLEN = 140
+
+
+def _event_store():
+    """Seam over EventStore() so tests point the feed's store at a tmp dir."""
+    from core.events.store import EventStore
+    return EventStore()
+
+
+def _case_store(store: PortfolioStore):
+    """The user's own investment cases (PR-005), in the same portfolio folder."""
+    from core.portfolio.cases import CaseStore
+    return CaseStore(store.user_id, base_dir=str(store._dir.parent))
+
+
+def _active_shelf_symbols() -> list[str]:
+    """The shelf's active ideas: shared market facts, the same for every user."""
+    from core.discovery.shelf import ShelfStore
+    return sorted({str(i.symbol).strip().upper() for i in ShelfStore().load().ideas
+                   if i.status == "active" and i.symbol})
+
+
+def _aware(stamp) -> datetime | None:
+    """An ISO date-time as an aware datetime (a naive one is read as IST)."""
+    from core.intelligence.rl.nse_calendar import IST
+    try:
+        at = datetime.fromisoformat(str(stamp or ""))
+    except ValueError:
+        return None
+    return at if at.tzinfo else at.replace(tzinfo=IST)
+
+
+def _event_time(event) -> datetime | None:
+    """When `event` was published; a date-only stamp counts as that day's
+    15:30 close (the decision clock's convention, FIX-031). Ordering only."""
+    from core.intelligence.rl.nse_calendar import session_close_at
+    stamp = str(event.published_at or "")
+    if len(stamp) == 10:
+        try:
+            return session_close_at(date.fromisoformat(stamp))
+        except ValueError:
+            return None
+    return _aware(stamp)
+
+
+def _holding_weights(portfolio, digest: dict | None) -> list[tuple[str, float]]:
+    """(symbol, share of the book) per held stock, largest first: the
+    holding's shares at the digest's close, else at its cost."""
+    closes = {str(r.get("symbol", "")).strip().upper(): r.get("close")
+              for r in ((digest or {}).get("holdings") or []) if isinstance(r, dict)}
+    value: dict[str, float] = {}
+    for h in (portfolio.holdings if portfolio is not None else []):
+        symbol = str(h.symbol or "").strip().upper()
+        if not symbol:
+            continue
+        close = closes.get(symbol)
+        price = close if isinstance(close, (int, float)) and close > 0 else h.adj_avg_price
+        value[symbol] = value.get(symbol, 0.0) + max(0.0, float(h.adj_qty) * float(price))
+    total = sum(value.values())
+    return sorted(((s, v / total if total > 0 else 0.0) for s, v in value.items()),
+                  key=lambda p: (-p[1], p[0]))
+
+
+def _feed_since(runs: list[dict], recent: list[dict], since: date) -> tuple[dict | None, str]:
+    """The newest company-event feed run that started after the previous brief
+    was built (and on or after `since`), as ({"started_at", "status"}, "").
+    Without one, (None, why): then "no news" cannot be told from "not
+    looked". A run that failed as a whole does not count; a partial one
+    does, and the section says so."""
+    from core.intelligence.rl.nse_calendar import IST
+    after = datetime.combine(since, datetime.min.time(), IST)
+    previous = _aware(recent[-1].get("generated_at")) if recent else None
+    if previous is not None and previous > after:
+        after = previous
+    best, failed = None, 0
+    for run in runs or []:
+        at = _aware(run.get("started_at")) if isinstance(run, dict) else None
+        if at is None or at < after:
+            continue
+        if run.get("status") not in ("ok", "partial"):
+            failed += 1
+        elif best is None or at > best[0]:
+            best = (at, run)
+    if best is not None:
+        return ({"started_at": str(best[1].get("started_at")),
+                 "status": str(best[1].get("status"))}, "")
+    if failed:
+        return None, "the company-event feed failed in every run since the last brief"
+    return None, "the company-event feed has not run since the last brief"
+
+
+def _shown_company(recent: list[dict]) -> tuple[set[str], set[tuple[str, str, str]]]:
+    """The event ids, and the (company, event type, publication day) of each
+    line, that the user's recent briefs showed under "Your stocks"."""
+    ids: set[str] = set()
+    triples: set[tuple[str, str, str]] = set()
+    for b in recent or []:
+        ys = b.get("your_stocks") if isinstance(b, dict) else None
+        for item in (ys.get("items") or []) if isinstance(ys, dict) else []:
+            key = item.get("event_key") if isinstance(item, dict) else None
+            if not isinstance(key, dict):
+                continue
+            ids |= {str(i) for i in key.get("ids") or []}
+            triples.add((str(key.get("symbol", "")), str(key.get("category", "")),
+                         str(key.get("day", ""))))
+    return ids, triples
+
+
+def _company_repeat(event, shown_ids: set[str], shown_triples: set) -> bool:
+    """Was `event` told in a recent brief? Keyed on the event's own identity,
+    never on its words (PR-003 review, R1): the same stored event always was;
+    a news article was when a line on the same company, event type and
+    publication day was shown (another outlet's copy of that story). A filing
+    is the company's own record and is never hidden by another one, and a
+    later stage worded alike ("proposes" a dividend on Monday, "declares" it
+    on Wednesday) has another id and another day, so it is shown."""
+    if event.id in shown_ids:
+        return True
+    return (event.source == "news"
+            and (event.symbol, event.category, event.published_day()) in shown_triples)
+
+
+def _case_for(cases, portfolio, symbol: str, user_id: str):
+    """The newest case of the user's latest-bought lot of `symbol`, or None."""
+    if cases is None or portfolio is None:
+        return None
+    best = None
+    for h in sorted((h for h in portfolio.holdings
+                     if str(h.symbol or "").strip().upper() == symbol),
+                    key=lambda h: str(h.buy_date)):
+        try:
+            case = cases.latest(symbol, str(h.buy_date)[:10])
+        except Exception as exc:
+            logger.debug("[brief] case unreadable for %s (non-fatal): %s", symbol, exc)
+            continue
+        if case is not None and case.user_id == user_id:      # FIX-005, belt and braces
+            best = case
+    return best
+
+
+def _case_clause(case, event) -> str:
+    """One clause on why `event` matters to the holding's case, in the case's
+    own words; code writes it, never a model. "Against the case: <pillar>"
+    when the case records this event as challenging the pillar, or the event
+    is negative, of medium or high materiality and in a category the pillar
+    watches (results test every pillar); "Bears on the case: <pillar>" for
+    any other event in such a category; "" otherwise or with no case."""
+    from core.portfolio.plain_words import banned_in
+    pillars = list(getattr(case, "pillars", None) or [])
+    if not pillars:
+        return ""
+    label, pillar = "", None
+    for p in pillars:
+        if any(ch.event_id == event.id for ch in p.challenges):
+            label, pillar = "Against the case", p
+            break
+    if pillar is None:
+        touched = [p for p in pillars
+                   if event.category == "results" or event.category in p.watch_categories]
+        if not touched:
+            return ""
+        pillar = touched[0]
+        against = event.direction == "negative" and event.materiality in _AGAINST
+        label = "Against the case" if against else "Bears on the case"
+    claim = _trim_words(pillar.claim, _CLAIM_MAXLEN)
+    if not claim or banned_in(claim):
+        return ""
+    return f"{label}: {claim}"
+
+
+def _your_stocks(store: PortfolioStore, on: date, recent: list[dict],
+                 digest: dict | None, portfolio) -> dict:
+    """PR-008: the company events published since the previous brief (the
+    PR-003 floor) that no recent brief showed, holdings first (by
+    materiality, then the holding's weight), then the watchlist, then the
+    shelf, at most DELIVERY_BRIEF_MAX_COMPANY_ITEMS lines. Events of one
+    company, type and day share one line ("related" counts the others).
+    Holdings with nothing new are counted ("quiet"). With the feed off,
+    its store unreadable or no feed run since the previous brief, the
+    section is unavailable and says why. Never raises."""
+    from core.events.store import valid_symbol
+    since = _overnight_since(on, recent)
+    counts = {"events": 0, "undated": 0, "ahead": 0, "stale": 0, "routine": 0,
+              "repeats": 0, "foreign": 0, "merged": 0, "shown": 0}
+    held = _holding_weights(portfolio, digest)
+    out = {"available": False, "unavailable": "", "since": since.isoformat(), "items": [],
+           "holdings": len(held), "quiet": 0, "more": 0, "unread": [], "feed": {},
+           "counts": counts}
+    if not settings.EVENTS_ENABLED:
+        out["unavailable"] = "the company-event feed is off"
+        return out
+    try:
+        events = _event_store()
+        feed, why = _feed_since(events.load_runs(limit=20), recent, since)
+    except Exception as exc:
+        logger.warning("[brief] company-event store unreadable (non-fatal): %s", exc)
+        out["unavailable"] = "the company-event store could not be read"
+        return out
+    if feed is None:
+        out["unavailable"] = why
+        return out
+    out["feed"] = feed
+
+    weight = dict(held)
+    groups: list[list[str]] = [[s for s, _ in held]]
+    seen = set(groups[0])
+    watch = sorted({str(w.symbol).strip().upper() for w in
+                    (portfolio.watchlist if portfolio is not None else []) if w.symbol} - seen)
+    groups.append(watch)
+    seen |= set(watch)
+    try:
+        groups.append([s for s in _active_shelf_symbols() if s not in seen])
+    except Exception as exc:
+        logger.warning("[brief] shelf unreadable, its ideas skipped (non-fatal): %s", exc)
+        groups.append([])
+
+    floor, today = since.isoformat(), on.isoformat()
+    min_rank = _MATERIALITY_RANK.get(str(settings.DELIVERY_BRIEF_COMPANY_MIN_MATERIALITY).lower(), 1)
+    shown_ids, shown_triples = _shown_company(recent)
+    lines: dict[tuple, list] = {}
+    for rank, symbols in enumerate(groups):
+        for symbol in symbols:
+            try:
+                if not valid_symbol(symbol):
+                    raise ValueError("not a stock symbol")
+                stored = events.load(symbol)
+            except Exception as exc:
+                logger.warning("[brief] %s: company events unreadable (non-fatal): %s",
+                               symbol[:30], exc)
+                out["unread"].append(symbol[:30])
+                continue
+            for e in stored:
+                counts["events"] += 1
+                day = e.published_day()
+                if e.symbol != symbol:
+                    counts["foreign"] += 1
+                elif day is None:
+                    counts["undated"] += 1
+                elif day > today:
+                    counts["ahead"] += 1
+                elif day < floor:
+                    counts["stale"] += 1
+                elif _MATERIALITY_RANK.get(e.materiality, 2) > min_rank:
+                    counts["routine"] += 1
+                elif _company_repeat(e, shown_ids, shown_triples):
+                    counts["repeats"] += 1
+                else:
+                    lines.setdefault((rank, symbol, e.category, day), []).append(e)
+
+    def _stamp(e) -> float:
+        at = _event_time(e)
+        return at.timestamp() if at is not None else 0.0
+
+    ranked = []
+    for (rank, symbol, _category, _day), evs in lines.items():
+        # The line's own event: the most material, a filing before news, the newest.
+        evs.sort(key=lambda e: (_MATERIALITY_RANK.get(e.materiality, 2), e.source == "news",
+                                -_stamp(e), e.id))
+        counts["merged"] += len(evs) - 1
+        ranked.append((rank, evs))
+    ranked.sort(key=lambda p: (p[0], _MATERIALITY_RANK.get(p[1][0].materiality, 2),
+                               -weight.get(p[1][0].symbol, 0.0), -_stamp(p[1][0]),
+                               p[1][0].symbol, p[1][0].id))
+
+    cap = max(0, settings.DELIVERY_BRIEF_MAX_COMPANY_ITEMS)
+    cases = None
+    if any(rank == 0 for rank, _ in ranked[:cap]):
+        try:
+            cases = _case_store(store)
+        except Exception as exc:
+            logger.warning("[brief] cases unreadable, no case clauses (non-fatal): %s", exc)
+    for rank, evs in ranked[:cap]:
+        lead = evs[0]
+        out["items"].append({
+            "symbol": lead.symbol, "group": _GROUPS[rank], "category": lead.category,
+            "direction": lead.direction, "materiality": lead.materiality,
+            "source": lead.source,
+            "what": _trim_words(lead.what or lead.title, _WHAT_MAXLEN),
+            "published_at": lead.published_at, "date": lead.published_day(),
+            "related": len(evs) - 1,
+            "case": (_case_clause(_case_for(cases, portfolio, lead.symbol, store.user_id), lead)
+                     if rank == 0 else ""),
+            "event_key": {"ids": sorted(e.id for e in evs), "symbol": lead.symbol,
+                          "category": lead.category, "day": lead.published_day()},
+        })
+    with_news = {evs[0].symbol for _, evs in ranked}
+    unread = set(out["unread"])
+    out["more"] = max(0, len(ranked) - cap)
+    out["quiet"] = sum(1 for s, _ in held if s not in with_news and s not in unread)
+    counts["shown"] = len(out["items"])
+    out["available"] = True
+    return out
+
+
+def _your_stocks_notes(ys) -> list[str]:
+    """The section's plain sentences after its lines, the same in every
+    renderer: unavailable and why; the quiet holdings; lines over the cap;
+    stocks not read; a partial feed run."""
+    if not isinstance(ys, dict):
+        return []
+    if ys.get("unavailable"):
+        return [f"Company news is unavailable today: {ys['unavailable']}."]
+    notes: list[str] = []
+    holdings, quiet = int(ys.get("holdings") or 0), int(ys.get("quiet") or 0)
+    if holdings and quiet:
+        if quiet == holdings:
+            notes.append(f"No news on your {quiet} holding{'s' if quiet != 1 else ''}.")
+        elif quiet == 1:
+            notes.append("No news on your other holding.")
+        else:
+            notes.append(f"No news on your other {quiet} holdings.")
+    more = int(ys.get("more") or 0)
+    if more:
+        notes.append(f"{more} more company item{' is' if more == 1 else 's are'} not shown.")
+    if ys.get("unread"):
+        notes.append(f"Not read today: {', '.join(ys['unread'])}.")
+    if (ys.get("feed") or {}).get("status") == "partial":
+        notes.append("Some company sources did not answer in the last check.")
+    return notes
+
+
+def _your_stocks_head(item: dict) -> str:
+    """"TCS — Results · Tue 13 Oct" (with the group for a watched or shelf
+    stock, and how many related items the line stands for)."""
+    group = _GROUP_PLAIN.get(item.get("group", ""), "")
+    head = str(item.get("symbol", "")) + (f" ({group})" if group else "")
+    head += f" — {_CATEGORY_PLAIN.get(item.get('category', ''), 'Other')}"
+    if item.get("date"):
+        head += f" · {_fmt_date(item['date'])}"
+    related = int(item.get("related") or 0)
+    if related:
+        head += f" (+{related} related)"
+    return head
+
+
+def _lead_sentence(ys) -> str:
+    """The headline's opening: the most material company item, written by code."""
+    items = (ys.get("items") or []) if isinstance(ys, dict) else []
+    if not items:
+        return ""
+    what = " ".join(str(items[0].get("what") or "").split()).rstrip(" ,;:")
+    if not what:
+        return ""
+    if what[-1] not in ".!?…":
+        what += "."
+    return f"{items[0].get('symbol', '')}: {what}"
 
 
 def _shelf_events_since(since_iso: str) -> list[dict]:
@@ -815,62 +1192,121 @@ def _ipo_watch(max_items: int | None = None, on: date | None = None) -> list[dic
         return []
 
 
-def _narrate_brief(brief: dict) -> tuple[str, list[str]]:
-    """ONE BULK call. Returns (headline, overnight_notes). Deterministic
-    fallback on any failure = (fallback headline, []). No extra LLM calls —
-    the overnight relevance notes ride the same request."""
-    fallback = _fallback_headline(brief)
+def _narration_facts(brief: dict) -> str:
+    """The facts the narration is given, and checked against: the user's own
+    portfolio line, flags and company items, and shared market facts."""
+    p = brief.get("portfolio") or {}
+    label = (brief.get("regime") or {}).get("label")
+    mood = _REGIME_PLAIN.get(label, (str(label).title(), ""))[0] if label else "unknown"
+    items = ((brief.get("your_stocks") or {}).get("items") or []
+             if isinstance(brief.get("your_stocks"), dict) else [])
+    companies = "\n".join(f"- {i.get('symbol', '')}: {i.get('what', '')}" for i in items) or "none"
+    overnight = "\n".join(f"{n}. {i['headline']}"
+                          for n, i in enumerate(brief.get("overnight") or [], 1)) or "none"
+    return "\n".join([
+        "Portfolio: " + (f"value ₹{p.get('portfolio_value', 0):,.0f} "
+                         f"({p.get('total_pnl_pct', 0.0):+.1f}% since inception)" if p else "empty"),
+        "Holdings flagged in yesterday's review: "
+        + (", ".join(f["symbol"] for f in brief.get("advisor_flags") or []) or "none"),
+        f"Market mood: {mood}",
+        "YOUR STOCKS (company news since the last brief, most material first):",
+        companies,
+        "MARKET NEWS (numbered):",
+        overnight,
+        "Results due soon: " + (", ".join(f"{e['symbol']} {e['date']}"
+                                         for e in brief.get("earnings_soon") or []) or "none"),
+        "New discovery-shelf ideas: "
+        + (", ".join(a["symbol"] for a in brief.get("discovery_adds") or []) or "none"),
+    ])
+
+
+def _check_narration(text, facts: str, *, max_sentences: int = _HEADLINE_MAX_SENTENCES,
+                     where: str = "the summary") -> str:
+    """"" when the model's `text` may be shown, else the first broken rule:
+    PR-007's checks (no banned word; every number, in digits or in words,
+    one of the facts') plus a length and sentence limit and no "advice". It
+    proves a number is the facts', not that the sentence uses it truthfully."""
+    from core.portfolio.cases import ungrounded
+    from core.portfolio.plain_words import banned_in, sentences, ungrounded_words
+    if not isinstance(text, str) or not text.strip():
+        return f"{where} is missing"
+    text = " ".join(text.split())
+    if len(sentences(text)) > max_sentences:
+        return f"{where} is more than {max_sentences} sentences"
+    if len(text) > _HEADLINE_MAXLEN:
+        return f"{where} is too long"
+    bad = banned_in(text)
+    if bad:
+        return f"{where} uses a banned word: {bad[0]}"
+    if _ADVICE.search(text):
+        return f"{where} uses the word advice"
+    missing = ungrounded(text, facts) or ungrounded_words(text, facts)
+    if missing:
+        return f"{where} has a figure no input has: {missing[0]}"
+    return ""
+
+
+def _call_narrator(prompt: str) -> str:
+    """One advisor.narrate_model JSON call (PR-007's tier), recorded either way."""
+    from services.clients.llm_client import JSON_MODE_EXTRA_BODY, get_llm_client, record_llm_call
+    model = settings.ADVISOR_NARRATE_MODEL
+    client = get_llm_client()
+    if hasattr(client, "with_options"):
+        client = client.with_options(max_retries=0)        # a slow provider costs one timeout
     started = time.time()
     try:
-        from services.clients.llm_client import (
-            JSON_MODE_EXTRA_BODY, get_llm_client, record_llm_call,
-            salvage_truncated_json,
-        )
-        p = brief.get("portfolio") or {}
-        overnight_lines = "\n".join(
-            f"{idx}. {i['headline']}" for idx, i in enumerate(brief["overnight"], 1)) or "none"
-        resp = get_llm_client().chat.completions.create(
-            model=settings.LLM_MODEL_BULK,
-            messages=[{"role": "user", "content": _PROMPT.format(
-                portfolio=(f"value ₹{p.get('portfolio_value', 0):,.0f} "
-                           f"({p.get('total_pnl_pct', 0.0):+.1f}%)") if p else "empty",
-                escalations=", ".join(f["symbol"] for f in brief["advisor_flags"]) or "none",
-                regime=(brief.get("regime") or {}).get("label", "unknown"),
-                overnight=overnight_lines,
-                earnings=", ".join(f"{e['symbol']} {e['date']}"
-                                   for e in brief["earnings_soon"]) or "none",
-                adds=", ".join(a["symbol"] for a in brief["discovery_adds"]) or "none",
-            )}],
-            temperature=settings.LLM_TEMPERATURE,
-            max_tokens=400,
-            response_format={"type": "json_object"},
-            extra_body=JSON_MODE_EXTRA_BODY,
-        )
-        raw = resp.choices[0].message.content or ""
+        resp = client.chat.completions.create(
+            model=model, messages=[{"role": "user", "content": prompt}],
+            temperature=settings.LLM_TEMPERATURE, max_tokens=400, timeout=45,
+            response_format={"type": "json_object"}, extra_body=JSON_MODE_EXTRA_BODY)
+    except Exception:
+        record_llm_call("morning_brief", model, 0, 0, int((time.time() - started) * 1000), False)
+        raise
+    usage = getattr(resp, "usage", None)
+    record_llm_call("morning_brief", model, getattr(usage, "prompt_tokens", 0) or 0,
+                    getattr(usage, "completion_tokens", 0) or 0,
+                    int((time.time() - started) * 1000), True)
+    return resp.choices[0].message.content or ""
+
+
+def _narrate_brief(brief: dict) -> tuple[str, list[str]]:
+    """ONE advisor.narrate_model call. Returns (summary, overnight_notes):
+    the model's summary when it passes `_check_narration`, else the
+    deterministic fallback; each note that fails the same checks is blanked.
+    The call, its model and any rejection are recorded in brief["narration"].
+    No extra LLM calls: the overnight notes ride the same request."""
+    fallback = _fallback_headline(brief)
+    record = {"model": settings.ADVISOR_NARRATE_MODEL, "source": "fallback", "rejected": ""}
+    brief["narration"] = record
+    try:
+        from services.clients.llm_client import salvage_truncated_json
+        facts = _narration_facts(brief)
+        has_items = bool(_lead_sentence(brief.get("your_stocks")))
+        raw = _call_narrator(_PROMPT.format(lead_rule=_LEAD_RULE if has_items else "",
+                                            facts=facts))
         try:
             data = json.loads(raw)
         except (json.JSONDecodeError, ValueError):
             data = salvage_truncated_json(raw)
         if not isinstance(data, dict):
             data = {}
-        usage = getattr(resp, "usage", None)
-        record_llm_call("morning_brief", settings.LLM_MODEL_BULK,
-                        getattr(usage, "prompt_tokens", 0),
-                        getattr(usage, "completion_tokens", 0),
-                        int((time.time() - started) * 1000), True)
         raw_notes = data.get("overnight_notes", [])
-        notes = [str(n).strip() for n in raw_notes] if isinstance(raw_notes, list) else []
-        return (str(data.get("headline", "")).strip() or fallback, notes)
+        notes = []
+        for n in (raw_notes if isinstance(raw_notes, list) else []):
+            note = " ".join(str(n).split())
+            notes.append("" if _check_narration(note, facts, max_sentences=1, where="a note")
+                         else note)
+        headline = " ".join(str(data.get("headline", "")).split())
+        why = _check_narration(headline, facts)
+        if why:
+            record["rejected"] = why
+            logger.info("[brief] narration rejected, fallback headline: %s", why)
+            return (fallback, notes)
+        record["source"] = "model"
+        return (headline, notes)
     except Exception as exc:
         logger.warning("[brief] narration failed (non-fatal): %s", exc)
-        try:
-            from services.clients.llm_client import record_llm_call
-            record_llm_call(
-                "morning_brief", settings.LLM_MODEL_BULK, 0, 0,
-                int((time.time() - started) * 1000), False,
-            )
-        except Exception:
-            pass
+        record["rejected"] = f"the call failed ({type(exc).__name__})"
         return (fallback, [])
 
 
@@ -885,7 +1321,8 @@ def _fallback_headline(brief: dict) -> str:
         parts.append(f"Flags to review: {', '.join(esc)}.")
     regime = (brief.get("regime") or {}).get("label")
     if regime and regime != "NORMAL":
-        parts.append(f"Regime: {regime}.")
+        # PR-008: the plain word, never the code (the banned-word rule).
+        parts.append(f"Market mood: {_REGIME_PLAIN.get(regime, (regime.title(), ''))[0]}.")
     return " ".join(parts) or "No portfolio activity to report."
 
 
@@ -897,6 +1334,12 @@ def _plain_why(row: dict) -> str:
 
 
 # -- builder + renderer + runner --------------------------------------------
+
+# PR-008: the order every renderer shows (text, HTML, the in-app brief view):
+# the headline and the portfolio, the user's companies, then the market.
+SECTION_ORDER = ("summary", "portfolio", "your_stocks", "needs_attention",
+                 "before_the_open", "market_news", "market_conditions", "ideas",
+                 "ipo_watch", "lockin")
 
 def build_morning_brief(
     user_id: str, on: date, store: PortfolioStore | None = None,
@@ -933,13 +1376,18 @@ def build_morning_brief(
     prev = store.load_latest_brief()
     since = prev.get("generated_at", "") if prev else ""
 
+    # The user's own portfolio: "Your stocks" (PR-008) and the lock-in scan.
+    try:
+        own = store.load()
+    except Exception as exc:
+        logger.warning("[brief] portfolio unreadable (non-fatal): %s", exc)
+        own = None
+
     # Lock-in flags cover held + watchlist + active shelf names (spec §7:
     # "lock-in expiry on shelf name").
     watched: set[str] = set(held)
-    try:
-        watched |= {w.symbol for w in store.load().watchlist}
-    except Exception:
-        pass
+    if own is not None:
+        watched |= {w.symbol for w in own.watchlist}
     try:
         from core.discovery.shelf import ShelfStore
         watched |= {i.symbol for i in ShelfStore().load().ideas if i.status == "active"}
@@ -954,6 +1402,12 @@ def build_morning_brief(
         logger.warning("[brief] recent briefs unreadable, no repeat check (non-fatal): %s", exc)
         recent = []
     overnight, overnight_filter = _overnight_items(on, recent)
+    try:
+        your_stocks = _your_stocks(store, on, recent, digest, own)
+    except Exception as exc:                  # defence in depth: it never raises
+        logger.warning("[brief] your stocks failed (non-fatal): %s", exc)
+        your_stocks = {"available": False, "items": [],
+                       "unavailable": "the company news could not be assembled"}
 
     brief = {
         "date": on.isoformat(),
@@ -961,6 +1415,7 @@ def build_morning_brief(
         "kind": "morning_brief",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "portfolio": portfolio,
+        "your_stocks": your_stocks,
         "advisor_flags": advisor_flags,
         "regime": _read_regime(),
         "before_the_open": _before_the_open(on) if markets is None else markets,
@@ -981,9 +1436,13 @@ def build_morning_brief(
     # plain-str return (older monkeypatched callers/tests) as headline-only.
     narrated = _narrate_brief(brief)
     if isinstance(narrated, tuple):
-        brief["headline"], overnight_notes = narrated
+        summary, overnight_notes = narrated
     else:
-        brief["headline"], overnight_notes = narrated, []
+        summary, overnight_notes = narrated, []
+    # PR-008: the headline names the most material company item first; code
+    # writes that opening, so no model can drop it or move it.
+    brief["headline"] = " ".join(p for p in (_lead_sentence(your_stocks), str(summary or "").strip())
+                                 if p)
     overnight_notes = _dedupe_notes(overnight_notes)
     for idx, item in enumerate(brief["overnight"]):
         if idx < len(overnight_notes) and overnight_notes[idx]:
@@ -1029,6 +1488,31 @@ def render_brief_text(brief: dict) -> str:
               f"  ₹{p.get('portfolio_value', 0):,.0f} — {direction} {abs(pnl):.1f}% since inception.",
               f"  {note}", ""]
 
+    # PR-008: the user's companies first, then the market (SECTION_ORDER).
+    ys = brief.get("your_stocks") if isinstance(brief.get("your_stocks"), dict) else {}
+    ys_items = ys.get("items") or []
+    ys_notes = _your_stocks_notes(ys)
+    earnings = brief.get("earnings_soon", []) or []
+    if ys_items or ys_notes or earnings:
+        since = (f"   (company news since {_fmt_date(ys['since'])})"
+                 if ys.get("available") and ys.get("since") else "")
+        L.append("YOUR STOCKS" + since)
+        for it in ys_items:
+            L.append(f"  • {_your_stocks_head(it)}")
+            if it.get("what"):
+                L.append(f"      {it['what']}")
+            if it.get("case"):
+                L.append(f"      {it['case']}")
+        L += [f"  {n}" for n in ys_notes]
+        if earnings:
+            L.append("  Results due:")
+            for e in earnings:
+                L.append(f"  • {e['symbol']}  — {_fmt_date(e['date'])}")
+                watch = (e.get("watch") or "").strip()
+                tail = f"watch: {watch}" if watch else "results & guidance are the next catalyst."
+                L.append(f"      You hold this — {tail}")
+        L.append("")
+
     flags = brief.get("advisor_flags", []) or []
     if flags:
         L.append("NEEDS ATTENTION")
@@ -1041,12 +1525,6 @@ def render_brief_text(brief: dict) -> str:
             L.append(head + (f" — {reason}" if reason else ""))
         L.append("")
 
-    regime = (brief.get("regime") or {}).get("label")
-    if regime:
-        word, gloss = _REGIME_PLAIN.get(regime, (regime.title(), ""))
-        L += ["MARKET CONDITIONS",
-              f"  {word} ({regime})" + (f" — {gloss}" if gloss else ""), ""]
-
     lines, missing = _market_lines(brief.get("before_the_open"))
     if lines or missing:
         L.append("BEFORE THE OPEN   (latest level; change on the previous session)")
@@ -1057,7 +1535,7 @@ def render_brief_text(brief: dict) -> str:
 
     overnight = brief.get("overnight", []) or []
     if overnight:
-        L.append("OVERNIGHT — HIGH-IMPACT NEWS")
+        L.append("MARKET NEWS — HIGH-IMPACT")
         for i in overnight:
             L.append(f"  • {i['headline']}")
             note = (i.get("note") or "").strip()
@@ -1065,15 +1543,11 @@ def render_brief_text(brief: dict) -> str:
                 L.append(f"      Why it matters: {note}")
         L.append("")
 
-    earnings = brief.get("earnings_soon", []) or []
-    if earnings:
-        L.append("EARNINGS THIS WEEK   (your holdings)")
-        for e in earnings:
-            L.append(f"  • {e['symbol']}  — {_fmt_date(e['date'])}")
-            watch = (e.get("watch") or "").strip()
-            tail = f"watch: {watch}" if watch else "results & guidance are the next catalyst."
-            L.append(f"      You hold this — {tail}")
-        L.append("")
+    regime = (brief.get("regime") or {}).get("label")
+    if regime:
+        word, gloss = _REGIME_PLAIN.get(regime, (regime.title(), ""))
+        L += ["MARKET CONDITIONS",
+              f"  {word} ({regime})" + (f" — {gloss}" if gloss else ""), ""]
 
     adds = (brief.get("discovery_adds", []) or [])[: settings.DELIVERY_BRIEF_MAX_IDEAS]
     if adds:
@@ -1148,6 +1622,16 @@ def enrich_brief_for_api(brief: dict) -> dict:
     if brief.get("before_the_open"):
         out["before_the_open_lines"], out["before_the_open_unavailable"] = \
             _market_lines(brief["before_the_open"])
+    ys = brief.get("your_stocks")
+    if isinstance(ys, dict):
+        # PR-008: the same head line and notes as the text and HTML renderers.
+        out["your_stocks"] = {
+            **ys,
+            "items": [{**it, "head": _your_stocks_head(it)}
+                      for it in ys.get("items") or [] if isinstance(it, dict)],
+            "notes": _your_stocks_notes(ys),
+            "since_plain": _fmt_date(ys["since"]) if ys.get("available") and ys.get("since") else "",
+        }
     return out
 
 
@@ -1235,6 +1719,41 @@ def _render_brief_html_inner(brief: dict, H: dict) -> str:
             + '</td></tr></table>')
         rows.append(_section("Your portfolio", inner, H))
 
+    # YOUR STOCKS (PR-008): company news since the last brief, then results due
+    ys = brief.get("your_stocks") if isinstance(brief.get("your_stocks"), dict) else {}
+    ys_items = ys.get("items") or []
+    ys_notes = _your_stocks_notes(ys)
+    earnings = brief.get("earnings_soon", []) or []
+    if ys_items or ys_notes or earnings:
+        trs = []
+        for it in ys_items:
+            chip = str(it.get("materiality", "")).upper()
+            case = (f'<div class="sa-muted" style="font:400 13px/1.5 {_FONT};color:{H["muted"]};margin:4px 0 0">'
+                    f'{_esc(it["case"])}</div>' if it.get("case") else "")
+            trs.append(
+                f'<tr><td style="padding:12px 0;border-top:1px solid {H["hair_soft"]};vertical-align:top">'
+                f'<div class="sa-ink" style="font:600 14.5px/1.45 {_FONT};color:{H["ink"]}">{_esc(_your_stocks_head(it))}</div>'
+                + (f'<div class="sa-body" style="font:400 13.5px/1.5 {_FONT};color:{H["body"]};margin:4px 0 0">{_esc(it["what"])}</div>'
+                   if it.get("what") else "")
+                + f'{case}</td>'
+                f'<td style="padding:12px 0 12px 12px;text-align:right;width:64px;vertical-align:top">'
+                f'<span style="display:inline-block;font:700 10.5px {_FONT};letter-spacing:.06em;padding:3px 8px;'
+                f'border-radius:6px;background:{H["hi_bg"]};color:{H["hi_ink"]}">{_esc(chip)}</span></td></tr>')
+        for n in ys_notes:
+            trs.append(f'<tr><td colspan="2" class="sa-muted" style="padding:8px 0;border-top:1px solid {H["hair_soft"]};'
+                       f'font:400 13px/1.5 {_FONT};color:{H["muted"]}">{_esc(n)}</td></tr>')
+        for e in earnings:
+            watch = (e.get("watch") or "").strip()
+            tail = f"watch: {watch}" if watch else "results & guidance are the next catalyst."
+            trs.append(
+                f'<tr><td style="padding:12px 0;border-top:1px solid {H["hair_soft"]};vertical-align:top">'
+                f'<div class="sa-ink" style="font:600 14.5px {_FONT};color:{H["ink"]}">Results due · {_esc(e["symbol"])}</div>'
+                f'<div class="sa-muted" style="font:400 13px/1.5 {_FONT};color:{H["muted"]};margin:4px 0 0">You hold this — {_esc(tail)}</div></td>'
+                f'<td class="sa-ink" style="padding:12px 0;text-align:right;white-space:nowrap;width:96px;color:{H["ink"]};font:600 14px {_FONT}">{_esc(_fmt_date(e["date"]))}</td></tr>')
+        title = ("Your stocks · company news since " + _fmt_date(ys["since"])
+                 if ys.get("available") and ys.get("since") else "Your stocks")
+        rows.append(_section(title, _html_rows("".join(trs)), H))
+
     # NEEDS ATTENTION
     flags = brief.get("advisor_flags", []) or []
     if flags:
@@ -1251,16 +1770,6 @@ def _render_brief_html_inner(brief: dict, H: dict) -> str:
                 + '</div>')
         rows.append(_section("Needs attention", "".join(items), H))
 
-    # MARKET CONDITIONS
-    regime = (brief.get("regime") or {}).get("label")
-    if regime:
-        word, gloss = _REGIME_PLAIN.get(regime, (regime.title(), ""))
-        inner = (
-            f'<span style="display:inline-block;background:{H["pill_bg"]};border:1px solid {H["pill_bd"]};'
-            f'color:{H["pill_ink"]};font:700 13px {_FONT};padding:6px 12px;border-radius:999px">{_esc(word)} · {_esc(regime)}</span>'
-            + (f'<p class="sa-muted" style="margin:10px 0 0;font:400 13.5px/1.5 {_FONT};color:{H["muted"]}">{_esc(gloss)}</p>' if gloss else ""))
-        rows.append(_section("Market conditions", inner, H))
-
     # BEFORE THE OPEN (overnight market figures, PR-003)
     lines, missing = _market_lines(brief.get("before_the_open"))
     if lines or missing:
@@ -1273,7 +1782,7 @@ def _render_brief_html_inner(brief: dict, H: dict) -> str:
         rows.append(_section("Before the open · change on the previous session",
                              _html_rows("".join(trs)), H))
 
-    # OVERNIGHT (table with severity chip)
+    # MARKET NEWS (PR-003's overnight items; table with severity chip)
     overnight = brief.get("overnight", []) or []
     if overnight:
         trs = []
@@ -1287,21 +1796,17 @@ def _render_brief_html_inner(brief: dict, H: dict) -> str:
                 f'<td style="padding:12px 0 12px 12px;text-align:right;width:54px;vertical-align:top">'
                 f'<span style="display:inline-block;font:700 10.5px {_FONT};letter-spacing:.06em;padding:3px 8px;'
                 f'border-radius:6px;background:{H["hi_bg"]};color:{H["hi_ink"]}">{_esc(i.get("severity", "HIGH"))}</span></td></tr>')
-        rows.append(_section("Overnight · high-impact news", _html_rows("".join(trs)), H))
+        rows.append(_section("Market news · high-impact", _html_rows("".join(trs)), H))
 
-    # EARNINGS
-    earnings = brief.get("earnings_soon", []) or []
-    if earnings:
-        trs = []
-        for e in earnings:
-            watch = (e.get("watch") or "").strip()
-            tail = f"watch: {watch}" if watch else "results & guidance are the next catalyst."
-            trs.append(
-                f'<tr><td style="padding:12px 0;border-top:1px solid {H["hair_soft"]};vertical-align:top">'
-                f'<div class="sa-ink" style="font:600 14.5px {_FONT};color:{H["ink"]}">{_esc(e["symbol"])}</div>'
-                f'<div class="sa-muted" style="font:400 13px/1.5 {_FONT};color:{H["muted"]};margin:4px 0 0">You hold this — {_esc(tail)}</div></td>'
-                f'<td class="sa-ink" style="padding:12px 0;text-align:right;white-space:nowrap;width:96px;color:{H["ink"]};font:600 14px {_FONT}">{_esc(_fmt_date(e["date"]))}</td></tr>')
-        rows.append(_section("Earnings this week · your holdings", _html_rows("".join(trs)), H))
+    # MARKET CONDITIONS
+    regime = (brief.get("regime") or {}).get("label")
+    if regime:
+        word, gloss = _REGIME_PLAIN.get(regime, (regime.title(), ""))
+        inner = (
+            f'<span style="display:inline-block;background:{H["pill_bg"]};border:1px solid {H["pill_bd"]};'
+            f'color:{H["pill_ink"]};font:700 13px {_FONT};padding:6px 12px;border-radius:999px">{_esc(word)} · {_esc(regime)}</span>'
+            + (f'<p class="sa-muted" style="margin:10px 0 0;font:400 13.5px/1.5 {_FONT};color:{H["muted"]}">{_esc(gloss)}</p>' if gloss else ""))
+        rows.append(_section("Market conditions", inner, H))
 
     # IDEAS
     adds = (brief.get("discovery_adds", []) or [])[: settings.DELIVERY_BRIEF_MAX_IDEAS]

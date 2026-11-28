@@ -14,6 +14,33 @@ this file, directly below the line that ends this note.
 
 ---
 
+## 29 Nov, night (autopilot): SA-036 step D → ACCEPTED (fresh review); merged into `main`
+
+- **Autopilot `1129-0228-p6`**, a `continue` on the code-server from about 02:28 IST Sun 29 Nov,
+  inside the push window. Production read: GitHub's CI for `76d2fc1` only.
+- **Input verified:** `story/SA-036` = `4e3ca2c`; digest `535eb5b9…` and manifest `6cf6ba4a…`
+  = the implementation receipt. A backfill across the view's session traced from the route to
+  the persisted record and its readers; the trading tail and the pipeline's decisions unchanged
+  (counters only). Focused 239 passed; reviewer cases P1–P3 passed; 6 of 6 reviewer mutants
+  caught; guards clean.
+- **Findings:** one low, L1, to BACKLOG B-80: the view holds one session's record, so a hand
+  review of today's session between 15:30 and 16:30 on the day after a weekday holiday
+  displaces the record that day's 16:30 run merges with (one false partial alert; counts and
+  alerts only). Observations: the merge across processes (a disclosed limit); a holding with no
+  close keeps the run `partial` until it has one; `SA-036-W1`'s rule still holds.
+- **Merged** as `fdd0171`, the 18 files byte-identical to `4e3ca2c`. New check `SA-036-W2`
+  (from Tue 1 Dec). SA-036 stays open for steps C, B. [Review receipt](evidence/SA-036-D-review.md).
+
+## 29 Nov, night (autopilot): SA-036 step D built (HANDOFF's "Now", word for word)
+
+- **[SA-036 step D](evidence/SA-036-D-implementation.md) built, `review_required`** on
+  `story/SA-036` (`4e3ca2c`, full suite PASS; not on `main`): a 16:30 run whose pipeline left
+  holdings unadvised (no close, or the advisor raised) or a user's autopilot or value point
+  undone reads `partial` and names them (before, 5 of 5 holdings unadvised read `ok`); a review
+  rerun by hand (the two routes, the self-heal) is recorded and merges into the session's
+  record, so the next run no longer pages "2 of 3" for a ticker the rerun completed; a crashed
+  run keeps the earlier record (L1); I1, I2. Proposed watch `SA-036-W2`, added with acceptance.
+
 ## 29 Nov, night (autopilot): SA-036 step A → ACCEPTED (fresh review); merged into `main`
 
 - **Autopilot `1128-2359-p4`**, a `continue` on the code-server from Sat 28 Nov 23:59 IST, into

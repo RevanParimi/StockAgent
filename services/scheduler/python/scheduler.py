@@ -605,8 +605,13 @@ class AutomobileScheduler:
 
     def _bhavcopy_sync_job(self) -> None:
         """Top up the EOD market cache with the last week's trading days.
-        days_back=7 self-heals transient NSE outages. Non-fatal by construction."""
+        days_back=7 self-heals transient NSE outages. Then NSE's
+        corporate-action list for every stored session (FIX-034: the price
+        view converts splits and bonuses with it, so the weekday review's
+        watchlist levels read a list as fresh as the prices). Non-fatal by
+        construction."""
         from services.data.fetchers.bhavcopy import sync_recent
+        from services.data.fetchers.corporate_action_list import refresh_action_list
 
         _job_banner("Daily Bhavcopy Sync")
         try:
@@ -617,6 +622,13 @@ class AutomobileScheduler:
             )
         except Exception as exc:
             logger.error("[Scheduler] Bhavcopy sync FAILED: %s", exc, exc_info=True)
+        try:
+            listed = refresh_action_list()
+            logger.info("[Scheduler] Corporate-action list — fresh=%s rows=%s from=%s to=%s%s",
+                        listed["fresh"], listed["rows"], listed["from"], listed["to"],
+                        f" error={listed['error']}" if listed["error"] else "")
+        except Exception as exc:
+            logger.error("[Scheduler] Corporate-action list FAILED: %s", exc, exc_info=True)
         _job_banner("Daily Bhavcopy Sync", done=True)
 
     def _discovery_weekly_job(self) -> None:

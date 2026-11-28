@@ -19,6 +19,13 @@ list as a company, a managed symbol unless the autopilot sold it (flag "sold",
 FIX-025), and one already on the shelf unless the candidate is a re-dive (flag
 "redive", PR-004).
 
+FIX-034: the entry band and the stop read the price view
+(core/discovery/price_view.py): one equity row a stock a day, splits and
+bonuses converted, and a stock's sessions before a change no ratio converts
+left out. On 27 Nov 2026 KMEW's 5-for-1 split of 6 Nov read as a 29.4% average
+range raw, so a dive's stop sat 22% under the close; in the view it is 5.5%
+and the stop 16.6% under.
+
 PR-047: a result keeps the model's own verdict (`model_verdict`) beside the
 composite's band (`verdict`); the shelf takes it only when both are a BUY.
 
@@ -39,6 +46,7 @@ from core.config import settings
 from backend.shared.pipeline import decision_gate as dg
 from backend.shared.pipeline.no_analysis import AnalysisUnavailable, UnlistedSymbol
 from backend.shared.schemas.discovery import DeepDiveResult, DiscoveryCandidate
+from core.discovery.price_view import read_view
 from core.discovery.sector_naming import (
     analysis_named_on, configured_sectors, decide_key, graph_guess, known_key, read_answer,
     sector_question, unnamed_why)
@@ -47,6 +55,7 @@ from core.discovery.universe import COMPANY, instrument_kind
 from core.intelligence.rl.workflows.sector_router import NATIVE_SECTORS, get_orchestrator
 from services.api.log_buffer import load_managed_tickers
 from services.data.fetchers.bhavcopy import load_listing
+from services.data.fetchers.corporate_action_list import load_action_list
 from services.data.fetchers.surveillance import market_classification
 from services.data.stores.eod_store import EodStore
 
@@ -150,7 +159,8 @@ def run_deep_dives(
         logger.warning("[deep_dive] no instrument listing: no symbol can be verified as "
                        "a company, so no deep dive runs")
 
-    window = EodStore().load_window(end=on, sessions=90)
+    view = read_view(EodStore().load_window(end=on, sessions=90), load_action_list())
+    window = view.current
     results: list[DeepDiveResult] = []
     attempted: set[str] = set()
     # (candidate, held back): a held-back re-dive returns at the end once.
@@ -184,6 +194,8 @@ def run_deep_dives(
             continue
         sym_win = (window[window["symbol"] == cand.symbol] if "symbol" in window.columns
                    else window.iloc[0:0])
+        for mark in view.marks.get(cand.symbol, ()):
+            logger.info("[deep_dive] %s prices: %s", cand.symbol, mark.why)
         close = cand.close if cand.close > 0 else _latest_close(sym_win)
         if close <= 0:
             logger.info("[deep_dive] %s skipped: no close to set an entry band", cand.symbol)

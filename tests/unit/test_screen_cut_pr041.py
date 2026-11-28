@@ -182,11 +182,11 @@ def test_a_bonus_is_not_read_as_a_fall(tmp_path):
     assert row["lead_without_restated"] == 0.0
 
 
-def test_a_split_the_file_does_not_restate_reads_as_a_fall(tmp_path):
+def test_a_split_the_file_does_not_restate_reads_as_a_fall_without_nses_list(tmp_path):
     """The same 1:1 bonus as NSE's delivery file gives it: on the ex-date the
-    previous close is still 100. The report reads -45% and does not mark the
-    stock, so the lead without restated closes keeps it too. Its limits say so
-    (FIX-034 changes the prices it reads)."""
+    previous close is still 100. With no corporate-action list cached the
+    report reads -45%, does not mark the stock, and its notes say the list is
+    missing (FIX-034); the next test caches the list."""
     bonus = [100.0] * 20 + [55.0] * (len(DAYS) - 20)
     prices = {"PICK": grow(0.0), "FLAT": grow(0.0), "BONUS": _rows("BONUS", bonus)}
     report = sc.build_report(_market(tmp_path, prices, [(4, _screen(4, ["PICK"]))]))
@@ -195,6 +195,38 @@ def test_a_split_the_file_does_not_restate_reads_as_a_fall(tmp_path):
     assert row["lead"] == pytest.approx(22.5, abs=0.006)
     assert (row["rest"]["restated"], row["cut"]["restated"]) == (0, 0)
     assert row["lead_without_restated"] == pytest.approx(22.5, abs=0.006)
+    assert any(n.startswith("corporate_actions: no list") for n in report["notes"])
+
+
+def _action_list(root, rows):
+    path = root / settings.DISCOVERY_DATA_DIR / "corporate_actions.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"fetched_on": DAYS[-1].isoformat(), "from": DAYS[0].isoformat(),
+                                "to": DAYS[-1].isoformat(), "rows": rows}))
+
+
+def test_with_nses_list_the_bonus_is_converted_and_a_demerger_is_left_out(tmp_path):
+    """FIX-034, independent of the code: the 1:1 bonus ex session 20 is 1 share
+    at 100 becoming 2 at 55, +10%; a demerger ex session 20 that took the price
+    from 100 to 60 gives no return across it, so its stock is left out."""
+    bonus = [100.0] * 20 + [55.0] * (len(DAYS) - 20)
+    split_off = [100.0] * 20 + [60.0] * (len(DAYS) - 20)
+    prices = {"PICK": grow(0.0), "FLAT": grow(0.0), "BONUS": _rows("BONUS", bonus),
+              "SPLITOFF": _rows("SPLITOFF", split_off)}
+    root = _market(tmp_path, prices, [(4, _screen(4, ["PICK"]))])
+    ex = DAYS[20].strftime("%d-%b-%Y")
+    _action_list(root, [{"symbol": "BONUS", "series": "EQ", "subject": "Bonus 1:1", "exDate": ex},
+                        {"symbol": "SPLITOFF", "series": "EQ", "subject": "Demerger",
+                         "exDate": ex}])
+    report = sc.build_report(root)
+    row = _one(report, 4)["horizons"][30]
+    assert row["rest"]["n"] == 2 and row["rest"]["left_out"] == 1          # SPLITOFF
+    assert row["rest"]["mean"] == pytest.approx((0.0 + 10.0) / 2, abs=0.006)
+    assert row["lead"] == pytest.approx(-5.0, abs=0.006)
+    assert (row["rest"]["restated"], row["cut"]["restated"]) == (0, 0)
+    assert not [n for n in report["notes"] if n.startswith("corporate_actions")]
+    # Before the ex-date both are read as stored: the 10-session window ends at session 15.
+    assert _one(report, 4)["horizons"][10]["rest"]["n"] == 3
 
 
 # ---------------------------------------------------------------------------
@@ -252,7 +284,9 @@ def test_the_floors_are_read_as_of_the_screens_date(tmp_path):
         "PICK": grow(0.0),
         "FLAT": grow(0.0),
         "RISES_LATER": [10.0] * 10 + [100.0] * (n - 10),     # under Rs 20 on the date
-        "FALLS_LATER": [100.0] * 10 + [10.0] * (n - 10),     # inside on the date
+        # inside on the date, under Rs 20 later. FIX-034: in four falls of 40%, since a
+        # fall to a tenth in one session with nothing on NSE's list ends the history read.
+        "FALLS_LATER": [100.0] * 10 + [60.0, 36.0, 21.6] + [12.96] * (n - 13),
         "NOT_TRADING": [100.0] * 4 + [None] + [100.0] * (n - 5),   # no session 4
         "A_FUND": grow(0.02),
         "GONE": grow(0.02),                                   # not in today's listing
@@ -263,7 +297,7 @@ def test_the_floors_are_read_as_of_the_screens_date(tmp_path):
     one = _one(sc.build_report(root), 4)
     assert one["rest"] == 2                                   # FLAT and FALLS_LATER
     assert one["not_in_listing"] == 1                         # GONE alone
-    assert one["horizons"][10]["rest"]["mean"] == pytest.approx((0 - 90.0) / 2, abs=0.006)
+    assert one["horizons"][10]["rest"]["mean"] == pytest.approx((0 - 87.04) / 2, abs=0.006)
 
 
 def test_no_close_at_the_exit_leaves_the_stock_out_and_is_counted(tmp_path):
@@ -427,23 +461,24 @@ def test_the_two_cut_sizes_are_shown_apart_and_pooled_for_the_rule():
 
 
 def test_a_few_distorted_returns_can_be_seen(tmp_path):
-    """A candidate falls 90% with NSE restating a close on the way (an action
-    chaining did not undo): the verdict reads it, and the output names it and
-    shows the lead without it."""
-    broken = [100.0] * 20 + [10.0] * (len(DAYS) - 20)
+    """A candidate falls 48% in a session with nothing on NSE's list (more
+    than any band allows, so the price view marks it and reads it as it is,
+    FIX-034), and NSE restates a close on the way: the verdict reads it, and
+    the output names it and shows the lead without it."""
+    broken = [100.0] * 20 + [52.0] * (len(DAYS) - 20)
     prices = {"GOOD": grow(0.01), "FLAT": grow(0.0),
-              "ODD": _rows("ODD", broken, restated={20: 100.0, 21: 12.0})}
+              "ODD": _rows("ODD", broken, restated={20: 100.0, 21: 60.0})}
     report = sc.build_report(_market(tmp_path, prices,
                                      [(4, _screen(4, ["GOOD", "ODD"]))]))
     row = _one(report, 4)["horizons"][30]
-    odd = (0.1 * (10.0 / 12.0) - 1) * 100          # 10/100, then 10/12 on the restatement
+    odd = (0.52 * (52.0 / 60.0) - 1) * 100         # 52/100, then 52/60 on the restatement
     assert row["lead"] == pytest.approx((_pct(0.01, 30) + odd) / 2, abs=0.011)
     assert row["cut"]["restated"] == 1
     assert row["lead_without_restated"] == pytest.approx(_pct(0.01, 30), abs=0.011)
     assert _one(report, 4)["large_moves"] == [
-        {"symbol": "ODD", "return_pct": round(odd, 1), "raw_pct": -90.0, "restated": True}]
+        {"symbol": "ODD", "return_pct": round(odd, 1), "raw_pct": -48.0, "restated": True}]
     text = sc.render(report)
-    assert "ODD" in text and "restated close; unchained -90.0%" in text
+    assert "ODD" in text and "restated close; unchained -48.0%" in text
     assert "restated closes: cut 1, rest 0" in text
 
 
@@ -519,8 +554,8 @@ def test_the_output_states_its_limits_its_counts_and_the_money(tmp_path, capsys)
     text = capsys.readouterr().out
     for phrase in ("One market period", "The floors outside the shortlist are the bhavcopy's",
                    "far fewer independent tests", "left out of the rest",
-                   "does not restate it on a split, bonus or demerger ex-date, so one reads as "
-                   "a fall",
+                   "splits and bonuses converted by NSE's ratios",
+                   "has no return and is left out of its group",
                    "THE CUT CHOOSES", "every screen weighted equally"):
         assert phrase.lower() in text.lower(), phrase
     assert "cut +34.78 (n 8), rest -6.98 (n 16)" in text

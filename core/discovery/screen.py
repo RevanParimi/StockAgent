@@ -6,6 +6,14 @@ weighted percentile-rank composite (renormalized over AVAILABLE signals; an
 unavailable one is named in dark_signals, with its reason in degraded_checks
 when it has one) -> top shortlist_size -> per-symbol guards -> top max_candidates.
 
+FIX-034: every stage reads the price view (core/discovery/price_view.py), not
+the stored rows: one equity row a stock a day, splits and bonuses converted by
+NSE's ratios, the bulk and block deals in today's shares, and a stock's
+sessions before a change no ratio converts left out. `degraded_checks` names
+a missing or old corporate-action list (`corporate_actions: ...`) and each
+company of the universe marked inside the signals' 252 sessions
+(`price_basis:<SYMBOL> <why>`).
+
 Persistence: {DISCOVERY_DATA_DIR}/screens/{screen_date}_screen.json
 (screen_date = the EOD store's latest session, not the wall-clock date).
 """
@@ -23,13 +31,17 @@ from core.config import settings
 from backend.shared.schemas.discovery import DiscoveryCandidate, ScreenResult
 from core.discovery.guards import apply_guards
 from core.discovery.insider import usable_insider_trades
+from core.discovery.price_view import latest_session_since, read_view
 from core.discovery.signals import compute_signals
 from core.discovery.universe import build_universe, companies_only
 from services.data.fetchers.bhavcopy import load_listing
 from services.data.fetchers.bulk_block import load_bulk_block
+from services.data.fetchers.corporate_action_list import load_action_list
 from services.data.stores.eod_store import EodStore
 
 logger = logging.getLogger(__name__)
+
+_SIGNAL_SESSIONS = 252     # the widest signal window (momentum, the 52-week high)
 
 
 def _screens_dir() -> Path:
@@ -42,7 +54,9 @@ def run_screen(on: date | None = None) -> ScreenResult:
     """Run the full quant screen as of `on` (default today). Never raises."""
     on = on or date.today()
     store = EodStore()
-    window = store.load_window(end=on, sessions=settings.DISCOVERY_HISTORY_DAYS)
+    view = read_view(store.load_window(end=on, sessions=settings.DISCOVERY_HISTORY_DAYS),
+                     load_action_list())
+    window = view.current
     screen_date = (store.latest_day() or on).isoformat()
 
     if window.empty:
@@ -58,7 +72,7 @@ def run_screen(on: date | None = None) -> ScreenResult:
     # every EQ symbol and says so; the deep dive then refuses any symbol it
     # cannot verify as a company, so no fund reaches the analyst either way.
     listing = load_listing()
-    screen_checks: list[str] = []
+    screen_checks: list[str] = list(view.checks)
     if listing is None:
         screen_checks.append("instrument_listing")
     else:
@@ -69,6 +83,9 @@ def run_screen(on: date | None = None) -> ScreenResult:
     bulk_cache = load_bulk_block()
     if bulk_cache.get("degraded") and not bulk_cache.get("deals"):
         bulk_cache = None            # fully dark, not just stale
+    bulk_cache = view.deals_in_basis(bulk_cache)
+    # FIX-034: each company whose prices the view marked inside the signals' window.
+    screen_checks += view.named(universe, latest_session_since(window, _SIGNAL_SESSIONS))
     insider_cache, insider_reason = usable_insider_trades(on)
     if insider_reason:
         screen_checks.append(insider_reason)

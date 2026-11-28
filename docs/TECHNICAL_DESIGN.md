@@ -270,7 +270,7 @@ evidence.
 | `data/peer_profiles.json` | Yahoo industry and market cap per listing, with its date, for the valuation peers (section 4). Both workers write it: each save takes `peer_profiles.json.lock`, merges with the file and replaces it atomically. A cache: deleting it costs only lookups. |
 | `data/prediction_quarantine/<migration>/` | Stores moved out of the live tree by the ownership quarantine, with their `lineage.json`. Inside `data/`, so the nightly backup keeps them; outside the tree the evaluators walk. |
 | `data/portfolio/<user>/` | PortfolioStore: holdings/cash, advice and transaction JSONL, value history, dated digests, briefs and weekly reviews, `weekly_scorecard.jsonl` (one results row per ISO week, written once; section 7), `executable_prices.jsonl` (each autopilot trade's two real opens, one row per transaction, written once; section 7) and `exit_shadow.jsonl` (both exit rules' verdicts, one row per holding per review day, written once; section 6) and `cases/<SYMBOL>.jsonl` (each holding's investment case, every version appended, never edited; section 6). The nightly auditor's `advice_outcomes.jsonl` sits beside them. `explanations.jsonl` holds each trade's and review's plain words (section 6), beside the audit text. |
-| `data/discovery/` | The weekly funnel (section 8): `shelf.json`, `shelf_events.jsonl`, the dive memo `dives.json` (each stock's latest dive for 30 days), `screens/<date>_screen.json`, and two append-only records the auditor's idea lanes grade (section 7): `dives.jsonl` (every dive as issued, one run row per run) and `bare_judgements.jsonl` (the bare model's answers). |
+| `data/discovery/` | The weekly funnel (section 8): `shelf.json`, `shelf_events.jsonl`, the dive memo `dives.json` (each stock's latest dive for 30 days), `screens/<date>_screen.json`, and two append-only records the auditor's idea lanes grade (section 7): `dives.jsonl` (every dive as issued, one run row per run) and `bare_judgements.jsonl` (the bare model's answers). `corporate_actions.json` is NSE's corporate-action list for every equity since the store's first session, refreshed by the weekday 19:00 bhavcopy job and the Saturday run, which the price view converts splits and bonuses with (FIX-034; a cache: a failed read keeps it). |
 | `data/ipo/` | Historical issue facts and captured demand snapshots; reports derive from these records. |
 | `data/market_cache/ipo.json` and EOD parquet | Cached IPO information and exchange price history; date, source and stale state matter. |
 | `data/events/` | The company-event feed (section 4): `<SYMBOL>.jsonl`, one event per source item, append-only; `state.json`, the day's news-search count and the items judged not about their company; `runs.jsonl`, one line per run; `ownership/<SYMBOL>.json`, each quarter's FII, DII and mutual-fund share read from its shareholding XBRL. Market facts only, with no user in them. The feed writes; `GET /events/{symbol}` reads. |
@@ -3265,14 +3265,58 @@ are the week's candidates. There is no
 mutual-fund signal, because no source for it (monthly scheme portfolios) is
 built, so it has no weight either.
 
-**The screen's prices are NSE's delivery file as stored.** The file does not
-restate a stock's earlier prices for a split, bonus or demerger, so a signal reads one
-inside its window as a fall: after a 5-for-1 split, a stock reads about 80% down
-on momentum and on nearness to the 52-week high. A deep dive takes its stop
-distance from the same prices, so for about 20 sessions after a split it can
-widen to its 22% limit. Other series' rows on a stock's day (debt, partly paid
-shares, same-day settlement) are stored too, and the signals read the day's last
-row. The holding sync adjusts held shares separately (section 6).
+**The screen reads each share's own price history** (FIX-034,
+`core/discovery/price_view.py`). The store keeps NSE's delivery file as sent,
+and the file restates no split, bonus or demerger (49 of 49 splits and bonuses
+from 20 Mar to 27 Nov 2026 kept the previous close unadjusted), so read raw a
+5-for-1 split reads about 80% down on momentum and on nearness to the 52-week
+high, and a dive's stop widens to its 22% limit for about 20 sessions. Every
+stage of the screen (universe, signals, guards, the bulk and block deals), the
+deep dive's and the watchlist's entry levels, the weekly review's last closes
+and the two reports below read one view of it instead:
+
+- one row a stock a day, from its equity series (EQ, then BE, BZ, SM, ST, SZ):
+  a company's debentures, partly paid shares and same-day-settlement rows share
+  its ticker and are left out (M&MFIN's debentures at ₹2,343.95 once read as its
+  share price);
+- each split and bonus NSE's corporate-action list gives a ratio for
+  (`corp_actions.action_record`'s rules), with an ex-date on or before the
+  read's last session: every earlier price, the ex-date's previous close too,
+  divided by the ratio, share volume, delivery quantity and a bulk or block
+  deal's quantity multiplied by it, turnover unchanged. An ex-date after the
+  last session changes nothing, so that session's own prices are the file's: a
+  1:1 bonus due next week would otherwise halve today's close, its entry band
+  and its stop. A watchlist BUY reads the view as of the last close its
+  analysis could read, so a split after the analysis leaves its band in the
+  analysis's rupees, as a deep dive's is;
+- what no ratio converts (a demerger, a scheme, a rights issue, a
+  consolidation, a capital reduction, an unreadable share-count row) ends the
+  history read when the stock moved 10% or more either way on its ex-day: the
+  sessions before are not read, so momentum is left out (ranked neutral) until
+  252 sessions have passed. Under 10% it is read through. With nothing on the
+  list, a session at most half or at least double the one before ends it too,
+  and a move of more than 25% (beyond NSE's widest daily band) is read as it
+  is. Each is named in the screen's `degraded_checks` as `price_basis:<SYMBOL>
+  <why>` while it is inside the 252 sessions the signals read; the run's summary
+  counts them (`price_marks`) and keeps them out of `dark_checks`. Measured on
+  28 Nov over 272 sessions: 9 of 13 demergers and 18 of 47 rights issues moved
+  10% or more on their ex-day; among the screen's companies only CCAVENUE's
+  unlisted 10:1 merge halved or doubled;
+- the list is NSE's corporate-action list for every equity
+  (`services/data/fetchers/corporate_action_list.py`), read from the store's first
+  session to today, a year a request, into `data/discovery/corporate_actions.json`
+  by the weekday 19:00 bhavcopy job and the Saturday run. A failed read keeps the
+  cache. No list, one that starts after the first session read, or one read before
+  the read's last session is named once as `corporate_actions: ...`.
+
+The stored files are never changed. On 27 Nov 2026 the view moved 5 of the 60
+candidates (MBAPL from rank 1,065 to 5, KRISHANA 1,088 to 10, ANANDRATHI,
+NUVAMA, TRENT in) and KMEW's dive stop from 22% to 16.6% under the close. The
+holding sync adjusts held shares separately (section 6). The executable prices
+and the auditor's idea lanes (section 7) read NSE's raw prices a session at a
+time, equity series first, and put a later price into the entry's basis with
+the exit grading's fail-closed rules; the IPO tracker reads the EQ series as
+stored, since its score sets the close against the issue price.
 
 **Insider buying** (`core/discovery/insider.py`) is the rupees
 each company's promoter group and directors bought minus sold in the market
@@ -3521,8 +3565,9 @@ record (the screen, the score history, the shelf's events, the digests'
 position (of ₹1 crore by default) would have made or lost. A stock the guards
 rejected from the shortlist counts as further down the funnel than one
 ranked below the cut: its signals ranked it high enough. Moves are chained on
-NSE's previous close, which the delivery file does not restate on a split,
-bonus or demerger ex-date, so one reads as a fall. Example: a stock
+NSE's previous close in the price view above (splits and bonuses converted; a
+stock whose basis changed in the window by what no ratio converts has no move
+and is counted apart); the floors read each day's own prices. Example: a stock
 shelved on Saturday 17 Oct at 0.70 and refused at the buy step for its entry
 band on 20 Oct is "5, on the shelf from 2026-10-17; buy step, session
 2026-10-20: band". It is hindsight over one market period, and says so in its
@@ -3538,8 +3583,10 @@ its guards. The guards'
 rejected, and the first and second half of the candidate list, are shown and
 not tested. Entry is the close of the first session after the run (a file with
 no recorded run day is taken as run on the Saturday after its session), and
-returns are chained on NSE's previous close (not restated for a split, bonus or
-demerger, so one reads as a fall) at 10, 30 and 60 sessions, each counted only once
+returns are chained on NSE's previous close in the price view above (splits and
+bonuses converted; a stock whose basis changed on the way by what no ratio
+converts is left out of its group, and the floors read each day's own prices,
+as the screen ran on them) at 10, 30 and 60 sessions, each counted only once
 matured. A screen's *lead* is the cut's mean return less the
 rest's (the gap between the two medians is shown beside it). Over the screens,
 each weighted equally, it prints the mean and median lead and the share of
@@ -3687,7 +3734,7 @@ All times are **Asia/Kolkata (IST)** defaults.
 | `ipo_refresh_pm` | Daily 17:45 | Evening IPO update before Sunday weekly review; IPO gate. |
 | `company_events_pm` | Mon–Fri 18:30 | Company-event feed: the day's filings, disclosures and news, after the close and the 16:30 review; events gate; skips NSE holidays. |
 | `ipo_deep_dive` | Daily 19:00 | T−1 IPO research + post-close re-read into the dark verdict store; IPO gate. |
-| `bhavcopy_daily_sync` | Mon–Fri 19:00 | Official EOD cache; discovery gate. |
+| `bhavcopy_daily_sync` | Mon–Fri 19:00 | Official EOD cache, then NSE's corporate-action list for every stored session (`data/discovery/corporate_actions.json`, the price view's ratios, section 8); discovery gate. |
 | `atlas_universe_recompute` | Daily 23:00 | Demand/cadence; no-op if Atlas disabled. |
 | `atlas_cost_rollup` | Daily 23:15 | Cost aggregation; Atlas gate in handler. |
 | `atlas_retention` | Daily 23:20 | Retention; Atlas gate in handler. |
@@ -4660,7 +4707,7 @@ section 10) are part of the current design.
 | [FIX-021](planning/PI-2026-09/stories/FIX-021.md) | A Google redirect link is not an article's identity | Done | 4 Research | None |
 | [FIX-022](planning/PI-2026-09/stories/FIX-022.md) | The tax estimate at each lot's own cost, and SA-048's loose ends | Open | 7 Marksheets | None |
 | [FIX-033](planning/PI-2026-09/stories/FIX-033.md) | A deep dive's idea is the company it was asked about | Open | 4 Research; 8 Discovery | None |
-| [FIX-034](planning/PI-2026-09/stories/FIX-034.md) | The screen and the dive read each share's own price history | Open | 8 Discovery | None |
+| [FIX-034](planning/PI-2026-09/stories/FIX-034.md) | The screen and the dive read each share's own price history | Built, awaiting its fresh review | 8 Discovery | None |
 
 ### Maintain documentation with each story
 

@@ -17,8 +17,8 @@ submodules:
     config: [discovery.enabled, discovery.deep_dive_count, discovery.new_dive_floor]
     logic: |
       run_discovery_cycle()     each stage non-fatal; failures are listed in the result
-        1 data: end-of-day sync (7 days), bulk/block deals (4 weeks), insider trades,
-        | NSE listing
+        1 data: end-of-day sync (7 days), NSE's corporate-action list, bulk/block deals
+        | (4 weeks), insider trades, NSE listing
           ? no listing ─► no stock can be confirmed as a company ─► no deep dives this week
         > 2 IPO candidates (up to 2 slots)
         > 3 shelf hygiene
@@ -45,18 +45,29 @@ submodules:
     summary: a ranked shortlist from end-of-day data, then rejections
     files:
       - core/discovery/screen.py
+      - core/discovery/price_view.py
       - core/discovery/signals.py
       - core/discovery/guards.py
       - core/discovery/universe.py
       - core/discovery/insider.py
     code: ["core/discovery/screen.py::run_screen", "core/discovery/guards.py::apply_guards",
-           "core/discovery/signals.py::compute_signals"]
+           "core/discovery/signals.py::compute_signals", "core/discovery/price_view.py::read_view"]
     config: [discovery.min_price, discovery.liquidity_floor_cr, discovery.float_mcap_floor_cr,
              discovery.max_promoter_pledge_pct, discovery.shortlist_size,
              discovery.max_candidates, discovery.signal_weights]
     logic: |
       run_screen()      pure pandas, no model
-        universe: EQ series, above the price floor, companies only (NSE listing)
+        the price view of the stored sessions (read_view; also the deep dive's and the
+        | watchlist's entry levels and the two reports' returns)
+          one row a stock a day, its equity series (debt, partly paid, T0 rows left out)
+          ? a split or bonus on NSE's list, ex-date on or before the last session
+            ! yes ─► earlier prices ÷ ratio, share volume × ratio; turnover unchanged
+            ex-date later ─► nothing changes (no look-ahead)
+          ? a change no ratio converts (demerger, rights, scheme) that moved it ≥ 10%,
+          | or a move to ≤ ½ or ≥ 2× with nothing listed
+            ! yes ─► the sessions before are not read; named price_basis:<SYMBOL>
+          ? no list, or one read before the last session ─► named corporate_actions: ...
+        > universe: EQ series, above the price floor, companies only (NSE listing)
         > 6 signals (raw values, then percentile ranks)
           momentum ........... 6- and 12-month return ÷ volatility
           delivery_surge

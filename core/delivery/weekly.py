@@ -39,10 +39,13 @@ Respond with JSON: {{"headline": "<2-4 sentences>"}}"""
 
 
 def _latest_closes(symbols: list[str], on: date) -> dict[str, float]:
-    """Last close per symbol from the EOD parquet cache. {} on failure."""
+    """Last close per symbol from the EOD parquet cache, its equity row's
+    (FIX-034: a debenture or same-day-settlement row can share the ticker).
+    A last close is the file's own, so no ratio converts it. {} on failure."""
     try:
+        from core.discovery.price_view import one_row_a_day
         from services.data.stores.eod_store import EodStore
-        window = EodStore().load_window(end=on, sessions=10)
+        window, _other = one_row_a_day(EodStore().load_window(end=on, sessions=10))
         out: dict[str, float] = {}
         for sym in symbols:
             sw = window[window["symbol"] == sym].sort_values("date")

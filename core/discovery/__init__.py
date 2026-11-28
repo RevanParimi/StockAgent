@@ -40,6 +40,7 @@ from core.discovery.sector_naming import summarise as summarise_sectors
 from core.discovery.shelf import ShelfStore, autopilot_sales, no_longer_held, sold_since_dive
 from services.data.fetchers.bhavcopy import load_listing, refresh_listing, sync_recent
 from services.data.fetchers.bulk_block import refresh_bulk_block
+from services.data.fetchers.corporate_action_list import refresh_action_list
 from services.data.fetchers.surveillance import market_classification
 from core.discovery.insider import refresh_insider_trades
 from core.config import settings
@@ -51,7 +52,7 @@ logger = logging.getLogger(__name__)
 __all__ = [
     "run_discovery_cycle", "run_deep_dives", "run_paper_reviews", "DiveRecord", "judge_bare",
     "run_screen", "load_latest_screen", "ShelfStore", "autopilot_sales", "no_longer_held",
-    "sync_recent", "refresh_bulk_block", "refresh_listing", "load_listing",
+    "sync_recent", "refresh_bulk_block", "refresh_listing", "load_listing", "refresh_action_list",
     "market_classification", "refresh_insider_trades",
     "refresh_ipo_cache", "build_ipo_candidates", "upcoming_lockin_alerts",
     "settings",
@@ -72,7 +73,7 @@ def budget_split(ipo_slots: int) -> dict:
 
 
 def run_discovery_cycle(on: date | None = None) -> dict:
-    """sync EOD -> refresh bulk/block -> instrument listing -> ipo tracker ->
+    """sync EOD -> corporate-action list -> refresh bulk/block -> instrument listing -> ipo tracker ->
     shelf hygiene (drop non-companies, name sectors, pick re-dives) -> screen
     -> deep-dives -> shelf -> weekly paper reviews. Returns a stage-by-stage
     summary; never raises."""
@@ -85,6 +86,16 @@ def run_discovery_cycle(on: date | None = None) -> dict:
         logger.warning("[discovery] sync failed (non-fatal): %s", exc)
         errors.append(f"sync failed: {exc}")
         sync = {}
+
+    # FIX-034: NSE's corporate-action list, which the screen's price view reads.
+    actions: dict = {}
+    try:
+        actions = refresh_action_list()
+        if actions.get("error"):
+            errors.append(f"corporate-action list: {actions['error']}"[:200])
+    except Exception as exc:
+        logger.warning("[discovery] corporate-action list failed (non-fatal): %s", exc)
+        errors.append(f"corporate-action list failed: {exc}")
 
     try:
         refresh_bulk_block(weeks=4)
@@ -298,7 +309,11 @@ def run_discovery_cycle(on: date | None = None) -> dict:
         # symbol, no listing, the insider filings), not one symbol's
         # (`float_mcap:ACME`).
         "dark_checks": [c for c in screen.degraded_checks
-                        if ":" not in c or c.split(":", 1)[0] not in GUARD_SOURCES],
+                        if ":" not in c or c.split(":", 1)[0] not in (*GUARD_SOURCES,
+                                                                       "price_basis")],
+        # FIX-034: companies whose prices the view marked (`price_basis:<SYMBOL>`).
+        "price_marks": len([c for c in screen.degraded_checks if c.startswith("price_basis:")]),
+        "corporate_actions": {k: actions.get(k) for k in ("fresh", "rows", "from", "to")},
         "insider_trades": {k: insider.get(k) for k in (
             "listed", "read_now", "unread", "failed", "complete")},
         "listing": listing_info,

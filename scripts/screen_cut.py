@@ -15,10 +15,13 @@ screen's own date:
 
 Entry is the close of the first session after the screen's run (its recorded
 `run_date`; older files carry none, so the Saturday after the screen's session).
-Returns are chained on NSE's previous close (PR-039's `chained_return`). NSE's
-delivery file does not restate that close on a split, bonus or demerger ex-date,
-so one reads as a fall (FIX-034). Horizons of 10, 30 and 60 sessions, each
-counted only when matured. Both groups share their dates, so the market cancels
+Returns are chained on NSE's previous close (PR-039's `chained_return`), read
+through the price view (FIX-034, core/discovery/price_view.py) as of the last
+stored session: splits and bonuses are converted by NSE's ratios, and a stock
+whose price basis changed on the way by what no ratio converts (a demerger, a
+rights issue, a merge) has no return and is left out and counted. The floors
+read each day's own prices, as the screen ran on them. Horizons of 10, 30 and
+60 sessions, each counted only when matured. Both groups share their dates, so the market cancels
 and no index is needed. One price row a stock a day is read, its equity series'
 (debt, partly-paid, same-day-settlement and block-deal rows can share a ticker).
 A stock with no close at the entry or the exit, or an unreadable price on the way,
@@ -33,7 +36,7 @@ median lead and the share of screens the cut led.
 Shown beside the verdict and never tested, because a few distorted returns can
 move a mean of 40 to 60 stocks: how many of each group had a "restated close"
 (PR-039's mark: the file's previous close differs from the stored one, mainly
-across a session the store lacks, not for a split, bonus or demerger), the leads without
+across a session the store lacks), the leads without
 those stocks, each candidate that moved 50% or more, the spread of the screens'
 leads, and the leads of the 40-stock cuts and of the wider ones apart.
 
@@ -44,7 +47,8 @@ The rule, fixed before the data (read at 30 sessions):
   not yet decidable        in between, or fewer than 8 screens matured
 
 Reads (nothing is written, no network, no model call): the stored daily
-bhavcopy, the weekly screens and the instrument listing. It prints symbols,
+bhavcopy, NSE's corporate-action list cached beside it, the weekly screens and
+the instrument listing. It prints symbols,
 counts, returns and the rupees of one made-up position only: no user data.
 
 Usage (repository root; on production from /app, at the owner's word):
@@ -73,8 +77,9 @@ for _p in (str(_REPO), str(_REPO / "src")):
 from core.config import settings  # noqa: E402
 from core.discovery.shelf import saturday_after  # noqa: E402
 from core.discovery.universe import UNKNOWN  # noqa: E402
+from core.discovery import price_view  # noqa: E402
 from scripts import missed_risers as mr  # noqa: E402
-from services.data.fetchers.bhavcopy import _SERIES_PREFERENCE  # noqa: E402
+from services.data.fetchers.corporate_action_list import load_action_list  # noqa: E402
 
 HORIZONS = (10, 30, 60)
 READ_AT = 30                 # the rule is read at this horizon only
@@ -86,8 +91,6 @@ LARGE_MOVE_PCT = 50.0        # a candidate that moved this far at READ_AT is lis
 OLD_CUT = 40                 # the cut before PR-037 widened it (18 Nov 2026)
 # What the floors and the chained return read: it runs beside the app, so no more is kept.
 PRICE_COLUMNS = ("symbol", "series", "date", "prev_close", "high", "close", "traded_value_cr")
-# A stock's own series, best first (the listing's order, and the SME trade-for-trade one).
-_EQUITY_RANK = {name: i for i, name in enumerate((*_SERIES_PREFERENCE, "SZ"))}
 # floors_out's one reason for a stock today's listing does not know.
 _NOT_IN_LISTING = f"listed as {UNKNOWN}, not a company"
 
@@ -118,11 +121,13 @@ LIMITS = (
     "screen.",
     "Neighbouring screens' windows overlap (a screen a week, windows of many sessions), "
     "so the screens are far fewer independent tests than their count.",
-    "Returns are chained on NSE's previous close. NSE's delivery file does not restate "
-    "it on a split, bonus or demerger ex-date, so one reads as a fall: read the "
-    "large moves (a smaller one is not listed). A session missing from the store is a "
-    "move missed. A 'restated close' is a previous close that differs from the stored "
-    "one, mainly across such a session; it does not count those actions.",
+    "Returns are chained on NSE's previous close, in the price view (FIX-034): splits and "
+    "bonuses converted by NSE's ratios; a stock whose basis changed on the way by what no "
+    "ratio converts (a demerger, a rights issue that moved it 10% or more, a merge) has no "
+    "return and is left out of its group. Without NSE's list (a note says so) a split "
+    "reads as a fall: read the large moves. A session missing from the store is a move "
+    "missed. A 'restated close' is a previous close that differs from the stored one, "
+    "mainly across such a session.",
     "No trading costs or taxes. It grades the screen's cut, not the book: the book buys "
     "only after a deep dive.",
 )
@@ -153,27 +158,25 @@ def one_row_a_day(frame):
     """(one row a stock a day, from its equity series; how many other rows
     shared such a stock's day). The store keeps every series NSE sends, and a
     company's debt can carry its ticker: read as the share's price, such a row
-    would drop the stock from the rest or move its return."""
-    own = frame["series"].isin(list(_EQUITY_RANK))
-    kept = frame[own]
-    if kept.duplicated(["symbol", "date"]).any():
-        kept = (kept.assign(_rank=kept["series"].map(_EQUITY_RANK))
-                .sort_values(["symbol", "date", "_rank"], kind="stable")
-                .drop_duplicates(["symbol", "date"]).drop(columns="_rank"))
-    days = kept[["symbol", "date"]]
-    shared = len(frame[~own][["symbol", "date"]].merge(days, on=["symbol", "date"]))
-    return kept, shared + int(own.sum()) - len(kept)
+    would drop the stock from the rest or move its return. The price view's
+    rule (core/discovery/price_view.py)."""
+    return price_view.one_row_a_day(frame)
 
 
 def load_prices(root: Path, end: date | None, first_screen: date):
-    """(sessions, rows, other rows left out): every stored session up to `end`,
-    and one row a stock a day from 60 sessions before the first screen (the
-    liquidity floor's median) on."""
+    """(sessions, rows, other rows left out, priced rows, notes): every stored
+    session up to `end`; one row a stock a day from 60 sessions before the
+    first screen (the liquidity floor's median) on, as stored, which the
+    floors read; the same rows in the price view as of the last of them, with
+    their `basis`, which the returns read (FIX-034); and the view's notes on
+    NSE's corporate-action list."""
     eod_dir = mr._resolve(root, settings.DISCOVERY_BHAVCOPY_DIR)
     days = [d for d in mr._eod_days(eod_dir) if end is None or d <= end]
     need = len([d for d in days if d >= first_screen]) + mr.LIQUIDITY_SESSIONS + 1
     frame = mr._load_eod(eod_dir, days[-need:])
-    return (days, *one_row_a_day(frame[list(PRICE_COLUMNS)]))
+    kept, shared = one_row_a_day(frame[list(PRICE_COLUMNS)])
+    view = price_view.read_view(kept, load_action_list(mr.action_list_path(root)))
+    return days, kept, shared, view.frame, list(view.checks)
 
 
 def by_symbol(eod) -> dict:
@@ -236,7 +239,8 @@ def rest_of(groups: dict, listing: dict | None, screen_day: date,
 def forward_returns(groups: dict, symbols: list[str], entry: str,
                     exit_: str) -> dict[str, tuple[float, float]]:
     """{symbol: (chained %, raw %)} from the entry close to the exit close, for
-    those with a close on both sessions and a price on every session between.
+    those with a close on both sessions, a price on every session between, and
+    one price basis throughout (FIX-034).
     The bhavcopy parser stores a figure it cannot read as blank, and one blank
     return would blank its whole group's mean."""
     out: dict[str, tuple[float, float]] = {}
@@ -249,6 +253,8 @@ def forward_returns(groups: dict, symbols: list[str], entry: str,
         window = rows.iloc[lo:hi]
         if not window["close"].gt(0).all():             # blank or zero
             continue
+        if "basis" in window.columns and window["basis"].nunique() > 1:
+            continue                                    # FIX-034: no ratio converts the change
         result = mr.chained_return(window, entry, exit_)
         if result is not None and all(math.isfinite(x) for x in result):
             out[sym] = (result[0] * 100.0, result[1] * 100.0)
@@ -425,7 +431,7 @@ def build_report(root: Path, *, end: date | None = None, book_inr: float = 1e7,
     if not screens:
         report["error"] = "no stored weekly screen: nothing to grade"
         return report
-    sessions, eod, other_rows = load_prices(root, end, min(screens))
+    sessions, eod, other_rows, priced, price_notes = load_prices(root, end, min(screens))
     if len(sessions) < 2 or eod.empty:
         report["error"] = "fewer than two stored sessions: nothing to grade"
         return report
@@ -439,7 +445,9 @@ def build_report(root: Path, *, end: date | None = None, book_inr: float = 1e7,
         notes.append(f"{other_rows} price rows shared a stock's ticker and day with its equity "
                      "row (debt, partly paid, same-day settlement or block deals): only the "
                      "equity row is read")
+    notes.extend(price_notes)
     groups = by_symbol(eod)
+    priced_groups = by_symbol(priced)
 
     # Two screen files that enter on the same session measure one window; the
     # later screen stands, so no window is weighted twice.
@@ -474,7 +482,8 @@ def build_report(root: Path, *, end: date | None = None, book_inr: float = 1e7,
             notes.append(f"screen of {screen_day}: no stock inside the floors that day outside "
                          "the cut; not graded")
             continue
-        horizons, read_at, large = grade_screen(groups, sessions, entry, cands, rejected, rest)
+        horizons, read_at, large = grade_screen(priced_groups, sessions, entry, cands,
+                                                rejected, rest)
         report["screens"].append({
             "screen": screen_day.isoformat(), "ran": ran.isoformat(),
             "run_recorded": recorded, "entry": entry.isoformat(),

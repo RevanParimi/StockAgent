@@ -24,7 +24,8 @@ high enough, and a floor stopped it. "Rise after" is its move from that date's c
 how much of the rise was still to come when the funnel had it.
 
 Read from (all read-only; SQLite with mode=ro; nothing is written, no network,
-no model call): the stored daily bhavcopy (`discovery.bhavcopy_dir`), the
+no model call): the stored daily bhavcopy (`discovery.bhavcopy_dir`), NSE's
+corporate-action list cached beside it (FIX-034), the
 weekly screens (`<discovery.data_dir>/screens/<date>_screen.json`), the score
 history (every analysis, deep dives and daily reviews; the dive memo
 `dives.json` stands in when it cannot be read), `shelf.json` and
@@ -63,9 +64,11 @@ import pandas as pd  # noqa: E402
 
 from core.config import settings  # noqa: E402
 from backend.shared.pipeline import decision_gate as dg  # noqa: E402
+from core.discovery import price_view  # noqa: E402
 from core.discovery.guards import _upper_circuit_streak  # noqa: E402
 from core.discovery.shelf import BUY_VERDICTS, saturday_after  # noqa: E402
 from core.discovery.universe import COMPANY, instrument_kind  # noqa: E402
+from services.data.fetchers.corporate_action_list import load_action_list  # noqa: E402
 
 IST = timezone(timedelta(hours=5, minutes=30))
 
@@ -110,9 +113,11 @@ LIMITS = (
     "Analyses are read from the score history by their time: Saturday from 12:25 IST is "
     "the weekly deep dive, a weekday from 16:25 to 23:00 IST the daily review, any other "
     "an analysis by hand or another run.",
-    "Returns are chained on NSE's previous close. NSE's delivery file does not restate "
-    "it on a split, bonus or demerger ex-date, so one reads as a fall; a session "
-    "missing from the store is a move missed.",
+    "Returns are chained on NSE's previous close, in the price view (FIX-034): splits and "
+    "bonuses converted by NSE's ratios; a stock whose basis changed in the window by what "
+    "no ratio converts (a demerger, a rights issue that moved it 10% or more, a merge) has "
+    "no return and is counted apart. Without NSE's list (a note says so) a split reads as "
+    "a fall. A session missing from the store is a move missed.",
 )
 
 
@@ -204,7 +209,7 @@ class Analysis:
 class Sources:
     """Everything the report reads, loaded once."""
     sessions: list[date]
-    eod: pd.DataFrame
+    eod: pd.DataFrame             # one row a stock a day as stored: the floors read it
     screens: dict[date, dict]
     listing: dict | None
     analyses: dict[str, list[Analysis]]
@@ -215,11 +220,17 @@ class Sources:
     txns: list[dict]
     deployments: dict[date, dict]
     notes: list[str] = field(default_factory=list)
+    priced: pd.DataFrame | None = None   # the same rows in the price view: the returns read it
 
 
 def _resolve(root: Path, rel) -> Path:
     p = Path(str(rel))
     return p if p.is_absolute() else root / p
+
+
+def action_list_path(root: Path) -> Path:
+    """NSE's corporate-action list as the app caches it under `root` (FIX-034)."""
+    return _resolve(Path(root), settings.DISCOVERY_DATA_DIR) / "corporate_actions.json"
 
 
 def _eod_days(eod_dir: Path) -> list[date]:
@@ -321,7 +332,8 @@ def load_sources(root: Path, end: date | None, sessions: int) -> Sources:
     days = [d for d in all_days if end is None or d <= end]
     # The window, the 60 sessions before its start (liquidity), and no more.
     need = sessions + 1 + LIQUIDITY_SESSIONS
-    eod = _load_eod(eod_dir, days[-need:])
+    eod, _other = price_view.one_row_a_day(_load_eod(eod_dir, days[-need:]))
+    view = price_view.read_view(eod, load_action_list(action_list_path(root)))
 
     screens: dict[date, dict] = {}
     try:
@@ -360,7 +372,8 @@ def load_sources(root: Path, end: date | None, sessions: int) -> Sources:
         pass
     return Sources(sessions=days, eod=eod, screens=screens, listing=listing,
                    analyses=analyses, analyses_read=read_from, gate_read=gate_read,
-                   events=events, ideas=ideas, txns=txns, deployments=deployments)
+                   events=events, ideas=ideas, txns=txns, deployments=deployments,
+                   notes=list(view.checks), priced=view.frame)
 
 
 # ---------------------------------------------------------------------------
@@ -399,13 +412,16 @@ def floors_out(sym_rows: pd.DataFrame, listing: dict | None, symbol: str) -> lis
 
 def chained_return(sym_rows: pd.DataFrame, start: str, end: str) -> tuple[float, float] | None:
     """(chained, raw) return from `start`'s close to `end`'s, or None without a
-    close on both days. Chained: the product of close / NSE's previous close
-    for every session after `start`. A row whose previous close differs from the
-    stored one before it (mainly across a session the store lacks) leaves that
-    move out. NSE's delivery file does not restate the previous close on a split,
-    bonus or demerger ex-date, so such an action reads as a move (FIX-034)."""
+    close on both days or, in the price view's rows, across a change of price
+    basis no ratio converts (FIX-034). Chained: the product of close / NSE's
+    previous close for every session after `start`. A row whose previous close
+    differs from the stored one before it (mainly across a session the store
+    lacks) leaves that move out. NSE's delivery file does not restate the
+    previous close on a split or bonus ex-date; the view converts it."""
     rows = sym_rows[(sym_rows["date"] >= start) & (sym_rows["date"] <= end)]
     if rows.empty or rows.iloc[0]["date"] != start or rows.iloc[-1]["date"] != end:
+        return None
+    if "basis" in rows.columns and rows["basis"].nunique() > 1:
         return None
     c0 = float(rows.iloc[0]["close"])
     if c0 <= 0:
@@ -632,6 +648,8 @@ def build_report(root: Path, *, end: date | None = None, sessions: int = 60, top
     # The population: inside the floors at the window's start, a close at both ends.
     s0, s1 = start_day.isoformat(), end_day.isoformat()
     eod = src.eod
+    priced = src.priced if src.priced is not None else eod
+    priced_rows = {sym: rows.sort_values("date") for sym, rows in priced.groupby("symbol")}
     counts = Counter()
     moves: list[tuple[str, float, float]] = []
     for sym, rows in eod[eod["date"] <= s1].groupby("symbol"):
@@ -643,9 +661,14 @@ def build_report(root: Path, *, end: date | None = None, sessions: int = 60, top
         if floors_out(at_start, src.listing, sym):
             counts["outside the floors at the start"] += 1
             continue
-        r = chained_return(rows, s0, s1)
+        mine = priced_rows.get(sym, rows)
+        r = chained_return(mine, s0, s1)
         if r is None:
-            counts["inside the floors, no close at the end"] += 1
+            span = mine[(mine["date"] >= s0) & (mine["date"] <= s1)]
+            if "basis" in span.columns and span["basis"].nunique() > 1:
+                counts["inside the floors, a change no ratio converts in the window"] += 1
+            else:
+                counts["inside the floors, no close at the end"] += 1
             continue
         counts["inside the floors"] += 1
         moves.append((sym, r[0], r[1]))
@@ -664,7 +687,7 @@ def build_report(root: Path, *, end: date | None = None, sessions: int = 60, top
         step, day, reason = place_stock(src, sym, start_day, end_day, screens, floor)
         p = Placed(sym, ret, raw, step, day, reason)
         if day is not None:
-            rows = eod[eod["symbol"] == sym].sort_values("date")
+            rows = priced_rows.get(sym, eod.iloc[0:0])
             on = rows[rows["date"] <= max(day, start_day).isoformat()]
             if not on.empty:
                 r = chained_return(rows, on.iloc[-1]["date"], s1)

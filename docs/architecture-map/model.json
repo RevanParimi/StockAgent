@@ -454,6 +454,7 @@
     "core/config/settings/__init__.py",
     "core/delivery/brief.py",
     "core/delivery/channels.py",
+    "core/discovery/price_view.py",
     "core/discovery/shelf.py",
     "core/portfolio/advisor.py",
     "core/portfolio/explain.py",
@@ -463,7 +464,7 @@
     "services/clients/llm_client.py",
     "services/data/stores/eod_store.py"
    ],
-   "lines": 381,
+   "lines": 384,
    "owner": "M9.2",
    "path": "core/delivery/weekly.py"
   },
@@ -484,11 +485,12 @@
     "services/data/context/lenses.py",
     "services/data/fetchers/bhavcopy.py",
     "services/data/fetchers/bulk_block.py",
+    "services/data/fetchers/corporate_action_list.py",
     "services/data/fetchers/ipo.py",
     "services/data/fetchers/surveillance.py",
     "src/backend/shared/schemas/discovery.py"
    ],
-   "lines": 318,
+   "lines": 333,
    "owner": "M6.1",
    "path": "core/discovery/__init__.py"
   },
@@ -507,37 +509,41 @@
    "imports": [
     "core/config/settings/__init__.py",
     "core/discovery/deep_dive.py",
+    "core/discovery/price_view.py",
     "core/discovery/sector_naming.py",
     "core/discovery/shelf.py",
     "core/discovery/universe.py",
     "core/intelligence/rl/nse_calendar.py",
     "services/api/log_buffer.py",
     "services/data/fetchers/bhavcopy.py",
+    "services/data/fetchers/corporate_action_list.py",
     "services/data/stores/eod_store.py",
     "services/data/stores/score_store.py",
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/discovery.py"
    ],
-   "lines": 367,
+   "lines": 388,
    "owner": "M6.4",
    "path": "core/discovery/candidates.py"
   },
   {
    "imports": [
     "core/config/settings/__init__.py",
+    "core/discovery/price_view.py",
     "core/discovery/sector_naming.py",
     "core/discovery/shelf.py",
     "core/discovery/universe.py",
     "core/intelligence/rl/workflows/sector_router.py",
     "services/api/log_buffer.py",
     "services/data/fetchers/bhavcopy.py",
+    "services/data/fetchers/corporate_action_list.py",
     "services/data/fetchers/surveillance.py",
     "services/data/stores/eod_store.py",
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/pipeline/no_analysis.py",
     "src/backend/shared/schemas/discovery.py"
    ],
-   "lines": 283,
+   "lines": 295,
    "owner": "M6.3",
    "path": "core/discovery/deep_dive.py"
   },
@@ -603,17 +609,27 @@
   },
   {
    "imports": [
+    "core/portfolio/corp_actions.py"
+   ],
+   "lines": 364,
+   "owner": "M6.2",
+   "path": "core/discovery/price_view.py"
+  },
+  {
+   "imports": [
     "core/config/settings/__init__.py",
     "core/discovery/guards.py",
     "core/discovery/insider.py",
+    "core/discovery/price_view.py",
     "core/discovery/signals.py",
     "core/discovery/universe.py",
     "services/data/fetchers/bhavcopy.py",
     "services/data/fetchers/bulk_block.py",
+    "services/data/fetchers/corporate_action_list.py",
     "services/data/stores/eod_store.py",
     "src/backend/shared/schemas/discovery.py"
    ],
-   "lines": 155,
+   "lines": 172,
    "owner": "M6.2",
    "path": "core/discovery/screen.py"
   },
@@ -2085,11 +2101,13 @@
    "imports": [
     "core/config/settings/__init__.py",
     "core/discovery/guards.py",
+    "core/discovery/price_view.py",
     "core/discovery/shelf.py",
     "core/discovery/universe.py",
+    "services/data/fetchers/corporate_action_list.py",
     "src/backend/shared/pipeline/decision_gate.py"
    ],
-   "lines": 802,
+   "lines": 825,
    "owner": "M11.2",
    "path": "scripts/missed_risers.py"
   },
@@ -2122,12 +2140,13 @@
   {
    "imports": [
     "core/config/settings/__init__.py",
+    "core/discovery/price_view.py",
     "core/discovery/shelf.py",
     "core/discovery/universe.py",
     "scripts/missed_risers.py",
-    "services/data/fetchers/bhavcopy.py"
+    "services/data/fetchers/corporate_action_list.py"
    ],
-   "lines": 659,
+   "lines": 668,
    "owner": "M11.2",
    "path": "scripts/screen_cut.py"
   },
@@ -2586,6 +2605,16 @@
   },
   {
    "imports": [
+    "core/config/settings/__init__.py",
+    "services/data/fetchers/nse_client.py",
+    "services/data/stores/eod_store.py"
+   ],
+   "lines": 159,
+   "owner": "M2.1",
+   "path": "services/data/fetchers/corporate_action_list.py"
+  },
+  {
+   "imports": [
     "services/data/fetchers/nse_client.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
@@ -2804,7 +2833,7 @@
    "imports": [
     "core/config/settings/__init__.py"
    ],
-   "lines": 106,
+   "lines": 114,
    "owner": "M2.1",
    "path": "services/data/stores/eod_store.py"
   },
@@ -2909,6 +2938,7 @@
     "services/data/backup.py",
     "services/data/context/lenses.py",
     "services/data/fetchers/bhavcopy.py",
+    "services/data/fetchers/corporate_action_list.py",
     "services/data/fetchers/ipo.py",
     "services/data/stores/atlas_store.py",
     "services/data/stores/job_outcomes.py",
@@ -2918,7 +2948,7 @@
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/pipeline/no_analysis.py"
    ],
-   "lines": 1581,
+   "lines": 1593,
    "owner": "M1.2",
    "path": "services/scheduler/python/scheduler.py"
   },
@@ -3800,7 +3830,7 @@
     "hour": "19",
     "minute": "0"
    },
-   "does": "NSE end-of-day file for all stocks",
+   "does": "NSE end-of-day file for all stocks, then NSE's corporate-action list",
    "flows": [],
    "gates": [
     "discovery.enabled"
@@ -3809,7 +3839,8 @@
    "id": "bhavcopy_daily_sync",
    "lights": [
     "M2.1",
-    "S.eod"
+    "S.eod",
+    "S.corp_actions"
    ],
    "module": "M2.1",
    "name": "Daily bhavcopy EOD cache sync",
@@ -3950,6 +3981,7 @@
     "M9.3",
     "ext.user",
     "S.eod",
+    "S.corp_actions",
     "S.screens",
     "S.dives",
     "S.shelf",
@@ -5112,6 +5144,7 @@
       "services/data/fetchers/close_verifier.py",
       "services/data/fetchers/bhavcopy.py",
       "services/data/stores/eod_store.py",
+      "services/data/fetchers/corporate_action_list.py",
       "core/portfolio/pricing.py",
       "core/intelligence/algorithms/**/*.py"
      ],
@@ -5188,13 +5221,28 @@
         },
         {
          "children": [],
-         "text": "one parquet per day (EodStore)",
+         "text": "one parquet per day (EodStore), every series as NSE sent it",
+         "then": true
+        },
+        {
+         "children": [
+          {
+           "children": [],
+           "kind": "decision",
+           "text": "the request fails ─► the cached list stands; never a partial list"
+          }
+         ],
+         "text": "then NSE's corporate-action list from the first stored session\n(corporate_actions.json; the weekly run refreshes it too)",
          "then": true
         },
         {
          "children": [],
          "text": "read by discovery (screen, deep dive, buy list, IPO tracker), the weekly review\nand the executable-price check",
          "then": true
+        },
+        {
+         "children": [],
+         "text": "NSE's file restates no split, bonus or demerger: discovery reads it through\nthe price view (M6.2)"
         }
        ],
        "text": "Prices for every NSE stock at once"
@@ -5208,6 +5256,7 @@
       "core/portfolio/pricing.py",
       "services/data/fetchers/bhavcopy.py",
       "services/data/fetchers/close_verifier.py",
+      "services/data/fetchers/corporate_action_list.py",
       "services/data/stores/eod_store.py"
      ],
      "summary": "close verification, the session close, the end-of-day cache"
@@ -7770,7 +7819,7 @@
            "text": "no listing ─► no stock can be confirmed as a company ─► no deep dives this week"
           }
          ],
-         "text": "1 data: end-of-day sync (7 days), bulk/block deals (4 weeks), insider trades,\nNSE listing"
+         "text": "1 data: end-of-day sync (7 days), NSE's corporate-action list, bulk/block deals\n(4 weeks), insider trades, NSE listing"
         },
         {
          "children": [],
@@ -7865,7 +7914,8 @@
      "code": [
       "core/discovery/screen.py::run_screen",
       "core/discovery/guards.py::apply_guards",
-      "core/discovery/signals.py::compute_signals"
+      "core/discovery/signals.py::compute_signals",
+      "core/discovery/price_view.py::read_view"
      ],
      "config": [
       "discovery.min_price",
@@ -7878,6 +7928,7 @@
      ],
      "files": [
       "core/discovery/screen.py",
+      "core/discovery/price_view.py",
       "core/discovery/signals.py",
       "core/discovery/guards.py",
       "core/discovery/universe.py",
@@ -7888,8 +7939,49 @@
       {
        "children": [
         {
+         "children": [
+          {
+           "children": [],
+           "text": "one row a stock a day, its equity series (debt, partly paid, T0 rows left out)"
+          },
+          {
+           "children": [
+            {
+             "children": [],
+             "kind": "end",
+             "text": "yes ─► earlier prices ÷ ratio, share volume × ratio; turnover unchanged"
+            },
+            {
+             "children": [],
+             "text": "ex-date later ─► nothing changes (no look-ahead)"
+            }
+           ],
+           "kind": "decision",
+           "text": "a split or bonus on NSE's list, ex-date on or before the last session"
+          },
+          {
+           "children": [
+            {
+             "children": [],
+             "kind": "end",
+             "text": "yes ─► the sessions before are not read; named price_basis:<SYMBOL>"
+            }
+           ],
+           "kind": "decision",
+           "text": "a change no ratio converts (demerger, rights, scheme) that moved it ≥ 10%,\nor a move to ≤ ½ or ≥ 2× with nothing listed"
+          },
+          {
+           "children": [],
+           "kind": "decision",
+           "text": "no list, or one read before the last session ─► named corporate_actions: ..."
+          }
+         ],
+         "text": "the price view of the stored sessions (read_view; also the deep dive's and the\nwatchlist's entry levels and the two reports' returns)"
+        },
+        {
          "children": [],
-         "text": "universe: EQ series, above the price floor, companies only (NSE listing)"
+         "text": "universe: EQ series, above the price floor, companies only (NSE listing)",
+         "then": true
         },
         {
          "children": [
@@ -7976,6 +8068,7 @@
      "python_files": [
       "core/discovery/guards.py",
       "core/discovery/insider.py",
+      "core/discovery/price_view.py",
       "core/discovery/screen.py",
       "core/discovery/signals.py",
       "core/discovery/universe.py"
@@ -10402,8 +10495,8 @@
   ]
  },
  "stamp": {
-  "commit": "95a8fecc7b76a2079235c6b4297aead62ef43ff3",
-  "uncommitted_code": true
+  "commit": "c6abe02c926e95e17b9d527183bd8fb962f960a5",
+  "uncommitted_code": false
  },
  "stores": [
   {
@@ -10687,6 +10780,24 @@
     "M6.3",
     "M6.4",
     "M9.2",
+    "M11.1"
+   ],
+   "writers": [
+    "M2.1"
+   ]
+  },
+  {
+   "code": [
+    "services/data/fetchers/corporate_action_list.py::load_action_list"
+   ],
+   "holds": "every equity split, bonus, demerger and other action NSE lists from the first stored session",
+   "id": "S.corp_actions",
+   "name": "NSE's corporate-action list",
+   "path": "data/discovery/corporate_actions.json",
+   "readers": [
+    "M6.2",
+    "M6.3",
+    "M6.4",
     "M11.1"
    ],
    "writers": [

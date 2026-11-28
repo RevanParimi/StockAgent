@@ -1490,7 +1490,7 @@
     "services/data/stores/atlas_store.py",
     "services/data/stores/user_store.py"
    ],
-   "lines": 807,
+   "lines": 824,
    "owner": "M12.1",
    "path": "core/ops/watchdog/checks.py"
   },
@@ -2549,7 +2549,7 @@
     "services/data/offsite.py",
     "services/data/restore.py"
    ],
-   "lines": 338,
+   "lines": 459,
    "owner": "M12.4",
    "path": "services/data/backup.py"
   },
@@ -2809,7 +2809,7 @@
     "services/data/backup.py",
     "services/data/offsite.py"
    ],
-   "lines": 291,
+   "lines": 323,
    "owner": "M12.4",
    "path": "services/data/restore.py"
   },
@@ -3012,7 +3012,7 @@
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/pipeline/no_analysis.py"
    ],
-   "lines": 1985,
+   "lines": 1994,
    "owner": "M1.2",
    "path": "services/scheduler/python/scheduler.py"
   },
@@ -10756,7 +10756,7 @@
   ]
  },
  "stamp": {
-  "commit": "4a6dbf189dea9a5e2ce50dfe41e29ba3759e2c57",
+  "commit": "625cd49aa967cd4eb0a6b1211c47aab6b3a3bd4e",
   "uncommitted_code": true
  },
  "stores": [

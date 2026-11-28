@@ -133,9 +133,11 @@ def test_credential_files_are_never_archived(data_dir):
 
 
 def test_interrupted_build_leaves_no_archive(data_dir, monkeypatch):
-    def boom(path):
+    # The disk fills while the zip is written. (A database that cannot be
+    # read is left out and named instead, SA-036 step C.)
+    def boom(self, *args, **kwargs):
         raise OSError("disk full")
-    monkeypatch.setattr(backup, "sqlite_facts", boom)
+    monkeypatch.setattr(zipfile.ZipFile, "write", boom)
     with pytest.raises(OSError):
         backup.create_backup_archive(data_dir=data_dir)
     assert list((data_dir / "backups").iterdir()) == []

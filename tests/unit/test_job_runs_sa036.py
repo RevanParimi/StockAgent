@@ -765,22 +765,43 @@ def test_company_events_crash_is_failed(monkeypatch):
     assert (entry["status"], entry["error_type"]) == ("failed", "RuntimeError")
 
 
-@pytest.mark.parametrize("target, confirmed, status", [
-    ("", False, "ok"),                 # production today: no bucket, the local archive
-    ("s3://bucket", True, "ok"),
-    ("s3://bucket", False, "partial"),
+@pytest.mark.parametrize("target, confirmed, left_out, status", [
+    ("", False, [], "ok"),             # production today: no bucket, the local archive
+    ("s3://bucket", True, [], "ok"),
+    ("s3://bucket", False, [], "partial"),
+    # step C: a bad database left out of an otherwise good night
+    ("", False, ["atlas.db"], "partial"),
+    ("s3://bucket", True, ["atlas.db", "chat/chat.db"], "partial"),
 ])
-def test_backup(monkeypatch, target, confirmed, status):
+def test_backup(monkeypatch, target, confirmed, left_out, status):
     from types import SimpleNamespace
     import services.data.backup as backup
     import services.data.offsite as offsite
     monkeypatch.setattr(offsite, "config_from_settings", lambda: SimpleNamespace(target=target))
     monkeypatch.setattr(backup, "run_backup_job", lambda: {
         "archive": "a.zip", "bytes": 10, "sha256": "x", "drill_ok": True, "drill_warnings": 0,
-        "offsite_confirmed": confirmed, "offsite_reason": "no response", "pruned": 0})
+        "offsite_confirmed": confirmed, "offsite_reason": "no response", "pruned": 0,
+        "files": 9, "not_archived": [{"path": p, "error": "DatabaseError: x"} for p in left_out]})
     entry = _run("data_backup_nightly", "_backup_job")
     assert (entry["status"], entry["produced"]) == (
-        status, {"archives": 1, "offsite_copies": int(confirmed)})
+        status, {"archives": 1, "offsite_copies": int(confirmed),
+                 "files_not_archived": len(left_out)})
+    for path in left_out:
+        assert path in entry["note"]
+    if status == "ok":
+        assert entry["note"] is None
+
+
+def test_a_backup_summary_without_step_c_fields_reads_as_before(monkeypatch):
+    """A summary with no `not_archived` (the shape before step C) is not partial."""
+    from types import SimpleNamespace
+    import services.data.backup as backup
+    import services.data.offsite as offsite
+    monkeypatch.setattr(offsite, "config_from_settings", lambda: SimpleNamespace(target=""))
+    monkeypatch.setattr(backup, "run_backup_job", lambda: {
+        "archive": "a.zip", "bytes": 10, "offsite_confirmed": False, "pruned": 0})
+    entry = _run("data_backup_nightly", "_backup_job")
+    assert (entry["status"], entry["produced"]["files_not_archived"]) == ("ok", 0)
 
 
 def test_a_failed_backup_drill_is_failed_and_still_pages(monkeypatch):

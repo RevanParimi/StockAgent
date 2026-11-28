@@ -389,8 +389,10 @@ def backup_recoverable() -> CheckResult:
 
     A zip beside the data it protects is not a recovery strategy (audit F17),
     and before SA-007 its absence only reached a log line. Every miss is
-    reported: the job not running, the restore drill failing, no confirmed
-    off-site copy, and data the drill flagged (a rewritten ledger).
+    reported: the job not running, the restore drill failing, a file the
+    backup could not copy (SA-036 step C: a bad database, named every
+    morning until it is repaired), no confirmed off-site copy, and data the
+    drill flagged (a rewritten ledger).
     """
     status = _backup_status()
     if status is None:
@@ -401,9 +403,11 @@ def backup_recoverable() -> CheckResult:
     run_age = _hours_since(status.get("last_run_at"))
     copy_age = _hours_since(status.get("last_offsite_confirmed_at"))
     reason = offsite.get("reason") or "no reason recorded"
+    left_out = [e for e in (status.get("not_archived") or []) if isinstance(e, dict)]
     evidence = {"archive": status.get("archive"),
                 "run_age_hours": None if run_age is None else round(run_age, 1),
                 "drill_ok": drill.get("ok"), "drill_warnings": len(drill.get("warnings") or []),
+                "not_archived": [e.get("path") for e in left_out],
                 "offsite_target": offsite.get("target"),
                 "offsite_age_hours": None if copy_age is None else round(copy_age, 1),
                 "offsite_reason": offsite.get("reason")}
@@ -414,6 +418,19 @@ def backup_recoverable() -> CheckResult:
         first = (drill.get("errors") or ["no error recorded"])[0]
         return CheckResult("pending", f"{status.get('archive')} FAILED its restore drill "
                            f"({first}), so it was not sent off-site.", evidence)
+    if left_out:
+        more = f" (and {len(left_out) - 1} more)" if len(left_out) > 1 else ""
+        if offsite.get("confirmed"):
+            where = "its encrypted copy is confirmed off-site"
+        elif not offsite.get("target"):
+            where = "no off-site target is configured"
+        else:
+            where = f"its off-site copy was not confirmed ({reason})"
+        return CheckResult("pending", f"{left_out[0].get('path')} could not be archived last "
+                           f"night ({left_out[0].get('error')}){more}. Every other file was "
+                           f"archived and passed the restore drill; {where}. Local rotation "
+                           "keeps the newest archive that passed its drill with every file "
+                           "in it.", evidence)
     if copy_age is None:
         if not offsite.get("target"):
             # No target configured: the owner deferred the bucket (2026-09-29),

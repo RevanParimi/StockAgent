@@ -2,12 +2,14 @@
 
 **Edition:** 2026-11-29 · **Audience:** engineers and teammates learning the product
 
-**Code inspected:** `1e232b81fe0913d83fb2d2d2bd46daaffbd2e15e`
+**Code inspected:** `4c5cfcaca4fdcb71f4a91074ba5b6be491bf7232`
 
-The revision moved on 29 Nov 2026 for SA-036's step D: section 9's job
-outcomes and daily-review outcomes (manual reruns, the pipeline's shortfall,
-a crashed run's kept detail), and the data table's job rows, were checked
-against it (on 28 Nov at `55a634fd4991faa0e7a00200f9377d93bea617db` for
+The revision moved on 29 Nov 2026 for SA-036's step C: section 10's nightly
+backup (a file left out and named, the drill's verdict, rotation that keeps
+the last archive that passed, the watchdog), section 9's backup outcome and
+the data table's backup row were checked against it (earlier that day at
+`1e232b81fe0913d83fb2d2d2bd46daaffbd2e15e` for step D: section 9's job
+outcomes and daily-review outcomes and the data table's job rows; on 28 Nov at `55a634fd4991faa0e7a00200f9377d93bea617db` for
 SA-036's job outcomes, and earlier that day at
 `0e0cbc7c00155d23cdd6f1964ff108c14056035b` for PR-034's new scheduled job:
 section 9's job table and section 10's watchdog and production-watch text). The rest of the document was last checked as a whole at
@@ -291,7 +293,7 @@ evidence.
 | `telemetry.db`: `app_logs`; `error_issues`, `error_backlog_cursor` | Every WARNING+ log record, with its run id and ticker when logged inside an analysis run, kept with no cap; and the operations backlog built from it (section 10). The backlog keeps message templates, never raw text, and prunes itself; it never changes `app_logs`. |
 | `telemetry.db`: `job_runs` | One row per scheduled job run, and per session a daily review run by hand reviewed (no `scheduled_for`, a `manual:` note), kept with no cap: when it was due, started and finished, its status, its expected and produced counts, its error class, and Railway's deploy id and commit (section 9). |
 | `data/scheduler_job_outcomes.json`; `data/watchdog_state.json` | Each scheduled job's last run (the `job_runs` fields and the job's own detail, including the daily review's per-ticker outcomes; a failed run without its own detail keeps the earlier one, with `detail_from`), and milestone state. Not proof of financial performance. |
-| `data/backups/` | Local rotation of the last 7 archives, each with its manifest, and `backup_status.json` (the last restore drill and off-site result). An encrypted copy goes outside the volume once a target is configured (section 10). A local archive is not off-site recovery. |
+| `data/backups/` | Local rotation of the last 7 archives (and if older, the newest whose drill passed and the newest that passed with every file), each with its manifest, and `backup_status.json` (the last restore drill, any file not archived, and the off-site result). An encrypted copy goes outside the volume once a target is configured (section 10). A local archive is not off-site recovery. |
 
 PortfolioStore's JSONL ledger is the authoritative advice source. The
 September audit found incomplete or stale optional Atlas projections. An empty
@@ -3823,8 +3825,10 @@ A run's status is one of four words:
 - The monthly forecast names each ticker it withheld (its analysis abstained
   or scored nothing): it has no envelope until next month's run or a
   restart's self-heal, so its reviews skip and its ADDs stay blocked.
-- The backup is `partial` only when an off-site target is configured and the
-  copy was not confirmed; with none, the local archive is the whole job.
+- The backup is `partial` when a file could not be archived (named in the
+  note and counted as `files_not_archived`), or when an off-site target is
+  configured and the copy was not confirmed; with no target, the local
+  archive is the whole job.
 
 **Limits.** A helper that swallows its own failure and returns a normal
 result is read as that result (for example the cost rollup after its first
@@ -4170,6 +4174,15 @@ steps:
    table's row count, and for each portfolio ledger its row count. A sidecar
    `<archive>.manifest.json` records the zip's own size and SHA-256. The zip is
    built under a `.part` name, so an interrupted run leaves no archive.
+   **One bad file does not stop the night.** A database whose snapshot or
+   `integrity_check` fails, or a file that cannot be read, is left out, and
+   the manifest's `not_archived` list names it with its error (the sidecar
+   lists the paths too); every other file still goes in. For example, with
+   `atlas.db` malformed, the archive holds the four portfolio ledgers, `users.db`
+   and the rest, and names `atlas.db: DatabaseError: database disk image is
+   malformed`. Only reading is forgiven: an error while writing the zip, such
+   as a full disk, still aborts the whole archive. A file that vanished after
+   it was listed is skipped, since it is no longer on the volume.
 2. **Drill.** [restore](../services/data/restore.py) restores the archive into a fresh
    temporary directory and recomputes everything the manifest claims. Errors
    mean the copy is not faithful: a missing manifest, a checksum mismatch, a
@@ -4180,9 +4193,21 @@ steps:
    must start with those same 1,200 bytes, because the four portfolio ledgers
    are append-only. If a script rewrote row 3 overnight, Tuesday's drill
    warns "was rewritten"; a ledger that shrank or disappeared warns the same
-   way. Older off-site copies still hold the earlier history.
-3. **Rotate** the local copies to the newest 7, each with its sidecar.
+   way. Older off-site copies still hold the earlier history. Each file the
+   manifest lists as not archived is a warning ("atlas.db: NOT archived
+   (...)"); a list that names an archived file, names one file twice or
+   disagrees with the sidecar is an error. The drill's verdict is then written
+   into the archive's sidecar (`drill.ok`).
+3. **Rotate** the local copies to the newest 7, each with its sidecar. Two
+   older ones are never deleted: the newest archive whose drill passed, and
+   the newest that passed with nothing left out. Seven failed drills in a row
+   therefore cannot delete the last good archive, and while a database stays
+   bad the last archive that holds its good version is kept. So up to 9
+   archives can sit under `data/backups/`.
 4. **Off-site.** Only an archive that passed its drill leaves the volume.
+   One with a file left out passed (its copy of everything else is
+   faithful), so it goes: the ledgers keep a nightly copy off the volume
+   while a database waits for repair.
    [offsite](../services/data/offsite.py) encrypts it with AES-256-GCM under
    `BACKUP_ENCRYPTION_KEY` and uploads it to `BACKUP_OFFSITE_TARGET`. That is
    `s3` (any S3-compatible bucket, signed with AWS Signature V4 using only the
@@ -4199,16 +4224,18 @@ steps:
 
 The archive is never emailed. At about 20 MB a night the mail filled the
 owner's mailbox, and the owner chose on 17 November 2026 to go without it.
-While no off-site target is configured, the seven local copies are therefore
-the only copies, and they sit on the volume they protect: they recover a bad
-write or a rewritten ledger, not a lost volume. For example, if the Railway
-volume were deleted today, the paper book's ledger and its seven archives
-would go together.
+While no off-site target is configured, the local copies (7, at most 9) are
+therefore the only copies, and they sit on the volume they protect: they
+recover a bad write or a rewritten ledger, not a lost volume. For example, if
+the Railway volume were deleted today, the paper book's ledger and its
+archives would go together.
 
 **Visibility.** The watchdog invariant `backup_recoverable` reads that status
 every morning. It warns when the job has not run for 36 hours, when the drill
-failed, when last night's copy was not confirmed (the reason is scrubbed of
-secrets), and when the drill flagged a ledger. While no target is configured
+failed, when a file could not be archived (daily, naming the file and its
+error, until it is repaired), when last night's copy was not confirmed (the
+reason is scrubbed of secrets), and when the drill flagged a ledger. The job
+itself records `partial` and names the file. While no target is configured
 it says "No off-site copy has ever been confirmed", **once a week**: the check
 asks for that pace itself (`repeat_days=7` on its result). Everything else
 still warns daily: a failed drill, a stopped job, a flagged ledger even with
@@ -4257,16 +4284,16 @@ deployment is a deliberate human step.
   old, under the 36-hour limit, so the check still reads the previous night's
   copy as confirmed. Two missed nights in a row are reported. **Planned:**
   SA-034.
-- One malformed SQLite file stops the whole archive. The job raises, so the
-  job-error alert fires each night. No new archive, off-site copy or status is
-  written until the database is repaired, so the ledgers are not backed up in
-  the meantime; earlier archives and off-site copies are kept. **Planned:**
-  SA-036.
+- A database left out is repaired by hand, from the newest archive that holds
+  it. Off-site retention counts copies, not whole ones: on the 30th night with
+  the same database unrepaired, the last off-site copy of its good version is
+  deleted, and only the local one is kept (BACKLOG B-81).
 - With no off-site target configured, no copy exists outside the Railway
   volume.
 - Credentials live in Railway variables and are not backed up.
 - A deleted account's data survives in off-site copies until retention
-  removes them (30 nightly copies by default).
+  removes them (30 nightly copies by default), and in a kept local archive
+  while every newer drill fails or a database stays left out.
 - Off-site recovery counts as verified only after a recorded `fetch` drill
   against the real bucket. None has been run, because no bucket exists yet.
 
@@ -4721,8 +4748,8 @@ The planned changes connect the research to the money:
 The [observability design](superpowers/specs/2026-09-24-production-observability-design.md)
 makes failures visible without reading raw logs:
 
-- SA-036's remaining steps: a bounded same-month retry of a withheld forecast
-  envelope (B) and a backup that survives one bad database file (C); SA-037
+- SA-036's remaining step: a bounded same-month retry of a withheld forecast
+  envelope (B); SA-037
   keeps deploys from dropping scheduled jobs;
 - SA-040 records per-source fetch health and detects new error types;
 - SA-034 detects silent degradation in the watchdog, including a missed backup

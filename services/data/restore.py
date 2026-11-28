@@ -13,7 +13,9 @@ directory and checks it against the manifest written when it was made:
            a portfolio ledger that shrank, disappeared or was rewritten since
            the previous archive (ledgers are append-only, so its earlier bytes
            must survive unchanged); unparseable or torn ledger rows; a file
-           that kept changing while it was archived.
+           that kept changing while it was archived; a file the backup could
+           not copy (a bad database), which the manifest names as not
+           archived (SA-036 step C).
 
 A destination that is, contains or sits inside a protected directory (the
 live data/ by default) is refused, and so is one that is not empty. Nothing
@@ -137,6 +139,7 @@ def _drill(archive: Path, dest: Path, previous: Path | None, result: DrillResult
         if len(entries) != sidecar.get("files"):
             result.errors.append(f"manifest lists {len(entries)} files, sidecar says "
                                  f"{sidecar.get('files')}")
+        left_out = _not_archived(manifest, sidecar, entries, result)
         members = [n for n in names if n != MANIFEST_NAME]
         if len(members) != len(set(members)):
             result.errors.append("archive has duplicate members")
@@ -196,9 +199,38 @@ def _drill(archive: Path, dest: Path, previous: Path | None, result: DrillResult
             if facts["torn_tail"]:
                 result.warnings.append(f"{path}: the last row has no newline (torn write)")
     result.checked.update({"files": len(entries), "sqlite_dbs": dbs, "sqlite_rows": rows,
-                           "ledgers": ledgers})
+                           "ledgers": ledgers, "not_archived": len(left_out)})
     if previous is not None:
         _continuity(previous, entries, dest, result)
+
+
+def _not_archived(manifest: dict, sidecar: dict, entries: dict,
+                  result: DrillResult) -> list[str]:
+    """Files the backup could not copy (SA-036 step C). Each is a warning:
+    the archive is still a faithful copy of everything else, but the data on
+    the volume is suspect. A list that contradicts itself, the archived
+    files or the sidecar is an error. Archives made before step C have no
+    list and pass unchanged."""
+    listed = manifest.get("not_archived", [])
+    if not isinstance(listed, list):
+        result.errors.append("manifest's not_archived is not a list")
+        return []
+    left_out: list[str] = []
+    for item in listed:
+        path = item.get("path") if isinstance(item, dict) else None
+        if not isinstance(path, str) or not path:
+            result.errors.append(f"unreadable not_archived entry {str(item)[:80]!r}")
+            continue
+        if path in entries or path in left_out:
+            result.errors.append(f"{path}: listed as not archived more than once, or "
+                                 "also as archived")
+            continue
+        left_out.append(path)
+        result.warnings.append(f"{path}: NOT archived "
+                               f"({item.get('error') or 'no error recorded'})")
+    if "not_archived" in sidecar and sorted(sidecar.get("not_archived") or []) != sorted(left_out):
+        result.errors.append("the sidecar and the manifest disagree on the files not archived")
+    return left_out
 
 
 def _continuity(previous: Path, entries: dict, dest: Path, result: DrillResult) -> None:

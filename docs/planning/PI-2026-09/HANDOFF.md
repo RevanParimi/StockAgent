@@ -1,4 +1,4 @@
-# Current handoff - 2026-11-28 (NEXT: PR-038's re-read; three commits unpushed)
+# Current handoff - 2026-11-28 (NEXT: PR-038's re-read, else B-62; four commits unpushed)
 
 ## Now
 
@@ -9,25 +9,26 @@
   of 45 old watches **38 verified**, **2 failed** (SA-044, a crash on a one-row price history,
   B-67; FIX-013, one empty analysis, B-68; both low, no buy lost), 3 waiting, 1 needs eyes,
   SA-001 closed. The 18 Nov buys were within the 10% cap (3.2%). New B-69: 188 insider fetches
-  failed on 21 Nov. B-41's lines were missed; checked after: nothing written.
+  failed on 21 Nov.
 - **Accepted:** **FIX-035** ([receipt](evidence/FIX-035.md)), the red CI's reproduced cause;
   **CI is unseen until the push (`FIX-035-W1`)**. **PR-041** ([receipt](evidence/PR-041.md)):
   the screen's cut chooses.
 - **Card [FIX-034](stories/FIX-034.md)** (decision path): NSE's daily file restates no split,
   bonus or demerger, so the screen reads each as a fall and a dive's stop widens.
-- **Blocked:** **PR-032** (its bench; your word given 28 Nov; `lenses.enabled` off).
-- **Next `continue`, your order of 28 Nov** (items 0 and 1 are done): 2 `PR-038-R1` (not
-  Saturday 12:00-15:00 or a weekday 16:30-17:10 IST; if barred, take 3); 3 `PR-032-C1` (it can
-  run: PR-032 is deployed); 4 BACKLOG B-62; 5 `PR-032-B1` after `PR-043-W2` (4 Dec). Then
-  **FIX-034** (Opus; placed by the autopilot), **PR-008** (Opus) and the queue; PR-034 is ready,
-  PR-044 waits for `PR-043-W2`.
+- **Read:** **`PR-032-C1` passed** (28 Nov 12:30 IST, your word; [receipt](evidence/PR-032-implementation.md)):
+  49 of 53 general-path dives of 8 weeks have a lens (**92%**, target 80%); none to write.
+  **Blocked:** PR-032 on its bench (`lenses.enabled` off).
+- **Next `continue`, your order of 28 Nov** (items 0, 1 and 3 are done): 2 `PR-038-R1` (not
+  Saturday 12:00-15:00 or a weekday 16:30-17:10 IST; if barred, take 4); 4 BACKLOG B-62;
+  5 `PR-032-B1` after `PR-043-W2` (4 Dec). Then **FIX-034** (Opus; placed by the autopilot),
+  **PR-008** (Opus) and the queue; PR-034 is ready, PR-044 waits for `PR-043-W2`.
 - **B-69:** if the 28 Nov screen has `insider_buying` dark too, it becomes a card.
 - **Production reads:** your standing word of 28 Nov covers pending read-only checks within their
   card's times. Anything that spends, writes or switches still needs your word.
 - **Box:** full suite only via `scripts/ci/guarded_suite.py`. After a redeploy check
   `~/devbox/boot.log` (the Chromium reinstall is unproven). In an autopilot phase, a read outside the working folders can hold it on
   a permission prompt.
-- **Git:** `origin/main` = `2b5cc4c`. Unpushed: PR-041's, FIX-035's and PR-033's commits. The
+- **Git:** `origin/main` = `2b5cc4c`. Unpushed: 4 commits (PR-041, FIX-035, PR-033, C1). The
   autopilot pushes in a window once its suite passes; then check the deploy, `/health` and CI.
 
 ## Waits for you
@@ -76,8 +77,7 @@ past their date are still unread** (PR-033 did not run them).
 | by 16 and 18 Jan 2027 | `PR-045-E1`, `PR-046-E1` | your eyes: guide 11-N and 11-O |
 | Sun 4 Apr 2027 | `FIX-009-W1` | an index-change notice reaches only the stock's accounts |
 | after the push | `FIX-035-W1` | `check_github_ci.py` exits 0 for the pushed commit |
-| now | `PR-032-C1` | lens coverage of general-path dives, target 80% |
-| after `C1` | `PR-032-B1` | the lens bench and its rule (B-62 first; best after `PR-043-W2`) |
+| after B-62 | `PR-032-B1` | the lens bench and its rule (best after `PR-043-W2`) |
 | Tue 1 Dec | `PR-047-S1` | PR-047's measure (read-only); best 12-13 Dec |
 | Tue 1 Dec | `PR-014-D1` | the door read: what the buy list offered and refused (and BACKLOG B-13) |
 | Tue 1 Dec | `FIX-015-W1` | every shock sale since the deploy, read with `PR-014-D1` |

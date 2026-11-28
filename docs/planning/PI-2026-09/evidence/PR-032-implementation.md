@@ -88,6 +88,7 @@ not count as it.
 | The four sector paths unchanged on or off | the same goldens with the setting on | met |
 | No extra network call per bundle; a test counts profile lookups | `TestOneLookup`: one peer choice per bundle on every path, on and off; the real choice with a counting Yahoo stub: the same lookups on and off | met |
 | The block is not essential; an analysis without it is actionable | `TestBlockIsNotASection`: no status, the health row's counts and verdict the same on and off, `has_real_data` ignores it, the cap cuts the sections, not the block | met |
+| Lenses until 80% of the last 8 weeks' general-path dives are covered | `PR-032-C1`, read in production 28 Nov (section below) | met: 49 of 53 (92%) |
 | The bench summary, with n for every figure, and the rule's outcome | `scripts/lenses/bench.py`, dry-run on stubs (`TestDryRun`); its rule fixed in its docstring before any data | **waits for the owner's run (`PR-032-B1`)** |
 | Living documents | listed above | met (PDF not rebuilt, by rule) |
 
@@ -207,3 +208,75 @@ today's behaviour made industry-specific, not a failure.
 - `tests/unit/test_lenses_pr032.py`
 - `tools/architecture_map/model/curated/modules/M02-data.yaml`
 - `config/lenses/`: README.md and 25 lens files (agri_food, agri_inputs, building_products, capital_goods, cement, construction_infra, consumer_durables, defence, electronics, fmcg, healthcare_services, hospitality_travel, insurance, internet_platforms, logistics, media_entertainment, metals_mining, oil_gas, paper_packaging, pharma, real_estate, retail, specialty_chemicals, steel, textiles_apparel)
+
+## PR-032-C1: the coverage read (Sat 28 Nov 2026)
+
+- **Who and when:** autopilot `1128-1229-p4` (Opus at xhigh), at the owner's word of 28 Nov ("run
+  the PR-032 coverage", CLAUDE.md section 9). The card's command ran at **12:30:18 IST**:
+  `railway ssh "cd /app && python -B scripts/lenses/coverage_report.py"` (project
+  carefree-renewal, production; deployed `2b5cc4c`, which carries PR-032 as `2db3347`). One
+  follow-up read at the owner's standing word (CLAUDE.md section 9): the script's own `gather()`
+  over the same files, naming the dives without a lens and the labels of the dives whose graph is
+  unknown. Both read files only; nothing was written, sent or spent. Raw output:
+  `analysis_data/pr032/c1_coverage_2026-11-28.txt` and `c1_extra_2026-11-28.txt` (ignored).
+- **Timing:** the read fell on the minute the Saturday discovery job starts (12:30 IST), so it holds
+  no dive of 28 Nov. `dives.jsonl` gave no rows: PR-017's seed comes with that run (`PR-017-W1`).
+
+**The read.** Dives since Sat 3 Oct (8 weeks), one per stock and day: **127** (shelf events 69,
+dive memo 58, `dives.jsonl` 0). **General path 53**, sector paths 19, graph unknown 55 (not
+counted, by design).
+
+**Covered by a lens: 49 of 53 (92%)**; 51 of 53 have a Yahoo label. **Target 80%: met, n 53**
+(30 or more, so it can be judged). 16 of the 25 lenses were used:
+
+| Lens | Dives | Labels seen |
+|---|---|---|
+| pharma | 8 | Drug Manufacturers - Specialty & Generic 6, Biotechnology 1, Drug Manufacturers - General 1 |
+| specialty_chemicals | 6 | Specialty Chemicals 5, Chemicals 1 |
+| textiles_apparel | 5 | Textile Manufacturing 5 |
+| retail | 4 | Luxury Goods 3, Internet Retail 1 |
+| fmcg | 4 | Beverages - Wineries & Distilleries 2, Household & Personal Products 2 |
+| oil_gas | 4 | Oil & Gas E&P 2, Oil & Gas Refining & Marketing 1, Utilities - Regulated Gas 1 |
+| steel | 3 | Steel 3 |
+| capital_goods | 3 | Specialty Industrial Machinery 2, Electrical Equipment & Parts 1 |
+| healthcare_services | 3 | Diagnostics & Research 1, Medical Care Facilities 1, Medical Instruments & Supplies 1 |
+| logistics | 2 | Marine Shipping 2 |
+| metals_mining | 2 | Other Precious Metals & Mining 2 |
+| defence, consumer_durables, electronics, media_entertainment, real_estate | 1 each | Aerospace & Defense, Consumer Electronics, Electronic Components, Entertainment, Real Estate - Diversified |
+
+**The 4 general-path dives without a lens**, all dived before FIX-026 began naming sector keys
+(deployed 10 Nov):
+
+- LIQUID1 (10 Oct, no label): the liquid ETF, since dropped as "not a company" (HANDOFF-archive).
+- LAURUSLABS (7 Nov, no label; from the dive memo, so neither a shelf idea nor a cached profile
+  names it).
+- MUFIN (24 Oct, Credit Services) and UNIONBANK (31 Oct, Banks - Regional): Yahoo "Financial
+  Services" labels, which the bank graph takes (`graph_guess`; decision 9). Both were filed
+  "generic" before FIX-026; PR-033 found UNIONBANK active and unnamed. They get the default lens.
+
+**Industries without a lens to write: none.** The only labels on the default lens belong to the
+native graphs, so the card's "below 80%" step (draft the named industries' lenses) does not apply.
+
+**F3, misspellings: none seen.** Every label with a lens matched its file exactly. The 8 labels
+that fall to the default lens are all labels of the native graphs: Banks - Regional, Credit
+Services, Capital Markets, Mortgage Finance (Financial Services: the bank graph); Information
+Technology Services, Software - Application, Software - Infrastructure (the IT graph); Auto Parts
+(the automobile graph).
+
+**The 55 dives of unknown graph** (all from the dive memo: stocks dived 24 Oct to 21 Nov that
+never reached the shelf, so no shelf idea gives the graph): 27 have no label; 14 carry labels of
+the native graphs (Financial Services 9, IT 4, Auto Parts 1); 14 have a lens. So no labelled dive
+that could be on the general path lacks a lens. Bounds, not the card's figure: counting the 14
+with a lens as general path, 63 of 67 (94%); counting the 27 unlabelled as well, 63 of 94 (67%).
+The second bound is a limit of this read, not a lens to write: a stock with no label gets
+today's wording whether lenses are on or off, and only a label closes that gap.
+
+**What this does not show:** that a lens search finds better evidence or that conviction improves
+(the bench, `PR-032-B1`, then PR-017's grades), nor how many general-path bundles will carry a
+label at dive time (the bundle reads the peers step's cached profile; BACKLOG B-60). The bench's
+rows record the lens each bundle itself used (`bundle.lens`), so a `none` among its 20 labelled
+stocks would show a bundle that missed its label.
+
+**Next for this card:** BACKLOG B-62 (the bench's NSE prefetch), then `PR-032-B1` at the owner's
+word of 28 Nov, best after `PR-043-W2` (Fri 4 Dec; B-61). `lenses.enabled` stays off until the
+owner's word after the bench.

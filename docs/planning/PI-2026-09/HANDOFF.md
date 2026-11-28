@@ -1,4 +1,4 @@
-# Current handoff - 2026-11-29 (SA-036 step D accepted and deployed with 70d991f; CI green)
+# Current handoff - 2026-11-29 (SA-036 step D deployed, CI green; step C in progress on story/SA-036)
 
 ## Now
 
@@ -51,8 +51,9 @@
 - **Box:** full suite only via `scripts/ci/guarded_suite.py`; after a redeploy check
   `~/devbox/boot.log` (the Chromium reinstall is unproven). A read outside the working folders
   can hold an autopilot phase on a prompt.
-- **Git:** `origin/main` = `70d991f` (deployed, CI above); `main` is ahead by this push record
-  only (push pending: the next window).
+- **Git:** the runner pushed the push record at 03:10: `origin/main` = `a873e04`, **CI green**
+  (run 46194390288, read 03:41). **SA-036 step C** is in progress on `story/SA-036` (autopilot
+  `1129-0339-p1`).
 
 ## Waits for you
 

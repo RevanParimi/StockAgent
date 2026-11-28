@@ -1,0 +1,103 @@
+{
+  "story": "PR-008",
+  "baseline": "48b2727",
+  "revision": "b4367a1",
+  "hash_convention": "git blob bytes after .gitattributes normalization (CRLF->LF for text, binary unchanged); verify with scripts/docs/kt_manifest.py verify",
+  "files": [
+    {
+      "path": "config.yaml",
+      "git_blob": "c2b380c95b651491251a45e1c26f862838c9791d",
+      "sha256": "e83cea88cb8e3ce5c2d314fc3d5911eacc207fff6d8bf64b408a9b84eed8c8c2"
+    },
+    {
+      "path": "core/delivery/brief.py",
+      "git_blob": "0478181596751e9e55f065c977304f8319f60e3a",
+      "sha256": "fff9b28a31e8aa32b95ab75faceb21b814dcc8eebb4106bd1e2a154d1a9bb311"
+    },
+    {
+      "path": "docs/PRODUCT_MAP.md",
+      "git_blob": "443d73b08b6d1f7a6c8ff1fb45892514abad8beb",
+      "sha256": "6bc90c2a324587a85c59751044fac3f385f2f8ec976f47cce5de2c3c51385e25"
+    },
+    {
+      "path": "docs/TEAM_TESTING_GUIDE.md",
+      "git_blob": "f02b73558da05c6aba6fa2b11260bc6a44052fdd",
+      "sha256": "7a109d50443b9f9be85c06f75445e13b56148a86900e0789f7b80549b7a0cd56"
+    },
+    {
+      "path": "docs/TECHNICAL_DESIGN.md",
+      "git_blob": "31dcb22ef6760ec1d27f16cc77a5f0130583493c",
+      "sha256": "5d884007f88aaf8205ab513d3d5cc44d2920ebe862bfd2357bc39be621057b22"
+    },
+    {
+      "path": "docs/architecture-map/TREES.md",
+      "git_blob": "5c12fcf2d86ddd690a9266320e396aabfa6437a4",
+      "sha256": "fe7d9a2aa47c4e1afb07c94ea3b4fc40167a83dee14fc96a109476a319c7d999"
+    },
+    {
+      "path": "docs/architecture-map/index.html",
+      "git_blob": "cecef3badcd3f196d9a0c8d1f0483fba3196354e",
+      "sha256": "43581679b2e535a43b1f58edd50eac59b38ce2e874675c19d116f7cf6e8df198"
+    },
+    {
+      "path": "docs/architecture-map/model.json",
+      "git_blob": "66ab858c13b8f19b7aa107a635de774e6f100359",
+      "sha256": "ce0abc51f3deddc80c27529eb58aa3d351b75be6bb9db81b841cf988bad396d3"
+    },
+    {
+      "path": "scripts/ci/broad_except_baseline.txt",
+      "git_blob": "6bc9b816e698bc1acb6179a2f85da361aa5c22cd",
+      "sha256": "942ac4ac8695e7a5a43bbc4bd11c0e2a125940c13d586ac21c59e9e77df26e65"
+    },
+    {
+      "path": "src/backend/shared/config/settings/base.py",
+      "git_blob": "07c2387ded4aa5f3751954647dd1cb4973bb8ee1",
+      "sha256": "ce87ad2c3f749ac04f2ad83b7bb624da932a5a10c3213c070e44d39a793bae5a"
+    },
+    {
+      "path": "src/frontend/prototypes/brief-view.jsx",
+      "git_blob": "dcadb70c0c9a06869f158e94591d007455644091",
+      "sha256": "688dc18ca6e60c0cbf19e003eab35e89c5de7f7a4c3dd2ed8c39623b976d132b"
+    },
+    {
+      "path": "src/frontend/prototypes/sw.js",
+      "git_blob": "44e299da1ed6faa19771858d9d35da016a8252fe",
+      "sha256": "9794e81d440308883a16d337f59c6a9b3d41e7283bf25b26b7cb2eb0e2e6b13b"
+    },
+    {
+      "path": "tests/fixtures/pr008_brief.json",
+      "git_blob": "7c742be9a9540d9fd1debc89aae4545105a6d7bd",
+      "sha256": "b324b64217222b547426ed5ddcc8f34baed2f9296800a995dcf4ffaa5fe2054f"
+    },
+    {
+      "path": "tests/frontend/no_invented_figures.test.mjs",
+      "git_blob": "2c73f51b3e2e0777b5c9a0d406f8bb98ab1635ed",
+      "sha256": "ea9c09d7a2aa670668ebeaec520b1f5c3a5beac14f059bbb4d8c6b0474ab4360"
+    },
+    {
+      "path": "tests/unit/test_brief_your_stocks_pr008.py",
+      "git_blob": "860fc45c39828c84b7efba2c5f065aabbddf65eb",
+      "sha256": "c264146c591551f8a02e420326aa10371d130c85df0e810fc76dd9ac5fa8bde4"
+    },
+    {
+      "path": "tests/unit/test_delivery_brief.py",
+      "git_blob": "bfb6dad62ae96cbf2af7ab6734740b09c2f3703c",
+      "sha256": "ba11ae9b717623845189b3bc9eb32525a416f8ca05470708526ff5c7ca8a08b9"
+    },
+    {
+      "path": "tools/architecture_map/model/curated/flows.yaml",
+      "git_blob": "bccbd1938cea02271c7b5a9dacce5b25a90aad9e",
+      "sha256": "af815f2af994822eca3ca1b0a8036e19cad4014415ceada42d7d9672edd8593a"
+    },
+    {
+      "path": "tools/architecture_map/model/curated/modules/M09-delivery.yaml",
+      "git_blob": "bc920b0fdb1b348b482f59ea5c1ac2c5c050ebef",
+      "sha256": "c8c48f67a515585632c7b409e4092a85586f511c9a0f5c0ff778328e6316c7f9"
+    },
+    {
+      "path": "tools/architecture_map/model/curated/stores.yaml",
+      "git_blob": "c591008ca6ab07e78371240a3bb2b2bf002cc361",
+      "sha256": "0cafeb352565e3b79b23e0ae628a7acc6aaa43c8f2d679483171108dc399c368"
+    }
+  ]
+}

@@ -1,33 +1,28 @@
-# Current handoff - 2026-11-28 (FIX-034 accepted; PR-008 in progress on story/PR-008; fourteen commits unpushed)
+# Current handoff - 2026-11-28 (PR-008 built, awaiting its fresh review; fifteen commits unpushed)
 
 ## Now
 
 - **Deployed:** `2b5cc4c` (code as `40cc45b`, with PR-032), 06:08 IST Sat 28 Nov (`4ea51815`
   SUCCESS, `/health` 200). **CI there: red** (read 10:30 IST, the browser job; last green `69e7c28`).
-- **Accepted 28 Nov:** **PR-033** ([receipt](evidence/PR-033.md); SA-001 closed), **FIX-035**
-  ([receipt](evidence/FIX-035.md), the red CI's cause; **CI unseen until the push,
-  `FIX-035-W1`**), **PR-041** ([receipt](evidence/PR-041.md)).
-- **Accepted 28 Nov: [FIX-034](stories/FIX-034.md)** by its fresh review
-  ([receipt](evidence/FIX-034-review.md)), merged as `53f3b77`: one price view for the screen, the
-  dive's and watchlist's levels and both reports. Not deployed; `FIX-034-W1` after the first
-  Saturday run after the deploy. Two low findings: BACKLOG B-71, B-72.
-- **Read 28 Nov:** **`PR-032-C1` passed** ([receipt](evidence/PR-032-implementation.md)): 92% of
-  general-path dives have a lens (target 80%). **B-62 closed** ([receipt](evidence/B-62.md)).
-  **Blocked:** PR-032 on its bench (`lenses.enabled` off). **`PR-038-R1`: an early fail**, the
-  band stays (below).
-- **In progress:** **PR-008** on `story/PR-008` (autopilot `1128-1646-p1`, Opus, decision path); a
-  session that finds it so resumes it. **Then** the queue (PR-034 ready; PR-044
-  after `PR-043-W2`). Left of your 28 Nov order: `PR-032-B1`, after `PR-043-W2`
-  (4 Dec) and the deploy carrying B-62.
+- **Accepted 28 Nov:** PR-033 (SA-001 closed), FIX-035 (the red CI's cause; **CI unseen until
+  the push, `FIX-035-W1`**), PR-041, and [FIX-034](evidence/FIX-034-review.md) by its fresh review
+  (merged as `53f3b77`; `FIX-034-W1` after the first Saturday run after the deploy; BACKLOG B-71,
+  B-72). None deployed yet.
+- **Read 28 Nov:** `PR-032-C1` passed (92% of general-path dives have a lens); B-62 closed;
+  PR-032 blocked on its bench (`lenses.enabled` off); `PR-038-R1` an early fail, the band stays.
+- **Awaiting its fresh review: [PR-008](stories/PR-008.md)** on `story/PR-008` (`b4367a1`,
+  [receipt](evidence/PR-008-implementation.md)): the brief opens with "Your stocks". **Next
+  `continue`:** that review (Opus, decision path). **Then** the queue (PR-034 ready; PR-044 after
+  `PR-043-W2`). Left of your 28 Nov order: `PR-032-B1`, after `PR-043-W2` (4 Dec) and the deploy
+  carrying B-62.
 - **B-69:** if the 28 Nov screen has `insider_buying` dark too, it becomes a card.
 - **Production reads:** your standing word of 28 Nov covers read-only checks in their card's
   times; spending, writing or switching still needs your word.
 - **Box:** full suite only via `scripts/ci/guarded_suite.py`; after a redeploy check
   `~/devbox/boot.log` (the Chromium reinstall is unproven). A read outside the working folders
   can hold an autopilot phase on a prompt.
-- **Git:** `origin/main` = `2b5cc4c`; 13 commits unpushed (PR-041 to FIX-034's merge and
-  records). The autopilot pushes in a window once its suite passes; then check the deploy,
-  `/health` and CI (`FIX-035-W1`).
+- **Git:** `origin/main` = `2b5cc4c`; 15 `main` commits unpushed (`story/PR-008` stays local).
+  The autopilot pushes in a window after its suite; then the deploy, `/health`, CI (`FIX-035-W1`).
 
 ## Waits for you
 
@@ -89,6 +84,11 @@ past their date are still unread.**
 
 † If deployed by then; else 3 Jan. ‡ If that day's review opens a position; a later first buy moves it. `PR-014-D1`, `R1` and
 `R2` keep their dates; their baseline note says capital changes on the deposit day.
+
+## 28 Nov, evening (autopilot): PR-008 built, for its fresh review
+
+- **Autopilot `1128-1646-p1`**, from about 16:46 IST; nothing in production. `b4367a1` on
+  `48b2727`, full suite PASS; open limits for the review in the receipt.
 
 ## 18 Nov, morning (autopilot): PR-038's rule predeclared; its read waits for your word
 

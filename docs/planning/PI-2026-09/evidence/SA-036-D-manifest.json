@@ -1,0 +1,99 @@
+{
+  "story": "SA-036",
+  "step": "D",
+  "baseline": "4a6dbf1",
+  "revision": "4e3ca2c",
+  "hash_convention": "git blob bytes after .gitattributes normalization (CRLF->LF for text, binary unchanged); verify with scripts/docs/kt_manifest.py verify",
+  "files": [
+    {
+      "path": "CODEBASE.md",
+      "git_blob": "94903a59b09c195938a681a88c50270517a761ba",
+      "sha256": "b5bd54c1f47e8dedcefc44e5543f92a48850c54c2e44f6024cc417b8cf9804cb"
+    },
+    {
+      "path": "core/intelligence/rl/workflows/review_outcomes.py",
+      "git_blob": "5d983128a9e6aebbe72b65f6d8811319906fe2c3",
+      "sha256": "393f24d7d7260888e9d6c1d8eb8e7a722d17d0c7466f174a0c53eed5fa96b8bf"
+    },
+    {
+      "path": "core/portfolio/pipeline.py",
+      "git_blob": "3b3ff2045de53985c184a10089eedf115e51cb39",
+      "sha256": "2c5ad464ac30fdaa351881efabd32cadced83d3a8b5b3a4b435bf3edab37c05a"
+    },
+    {
+      "path": "docs/RL_DESIGN.md",
+      "git_blob": "2407e182915b3445d4bc7aec95015b51eea9da24",
+      "sha256": "d04ba2a46d898dc78513e4498efc6047e70e7a66d6a914ef6d78eb34371e16c0"
+    },
+    {
+      "path": "docs/TEAM_TESTING_GUIDE.md",
+      "git_blob": "038e2ffb216ef1d9f018b4cfcbe11a1ba98ae640",
+      "sha256": "2ff17edf83a37a9f1eb40b2b6711fee49f4a73473e107d43e5d7f80de4ead5e9"
+    },
+    {
+      "path": "docs/TECHNICAL_DESIGN.md",
+      "git_blob": "337250506ff43d3110a8d2a8f371c5e3e32960ab",
+      "sha256": "659f25be0a5bfcca145923b8f43a33b35cf9ae4893d247ca2b0ee50b40d443e0"
+    },
+    {
+      "path": "docs/architecture-map/TREES.md",
+      "git_blob": "6f8665a7b7717bd6b2afe44dc7fd0ee4a5955d21",
+      "sha256": "4272c44fab448c2a59ebd1dd5f5791c504729cba33c5726daf713ffffa986234"
+    },
+    {
+      "path": "docs/architecture-map/index.html",
+      "git_blob": "21a4a8dccb4e97934f8f5b51ab783bd3cb7464d5",
+      "sha256": "45b311071a84e5fe69292cd41f46a1fae18280285fcb5dece07668f8bbcb6b0b"
+    },
+    {
+      "path": "docs/architecture-map/model.json",
+      "git_blob": "1eca88e840a22e5f3dcd3993d7df2b82bf0eb666",
+      "sha256": "8b74c746795d631f9299a9cf4a5b61cbfa7d607127d771919db1375bff780d4b"
+    },
+    {
+      "path": "services/api/routes/scheduler_api.py",
+      "git_blob": "78d8a25adabb73590dd4e9862d0c3019620c01f8",
+      "sha256": "05fde30e4faf07bb62861301124beb47309a355c2bf69f6f2a88c2533ade654f"
+    },
+    {
+      "path": "services/api/server.py",
+      "git_blob": "18914ace66ed09aa294d7476f0c54f6d71a914e4",
+      "sha256": "c7b72bc9322e39673c2121ec037cb701b4eebf52037fdc9d813bf3d65b49ff93"
+    },
+    {
+      "path": "services/data/stores/job_outcomes.py",
+      "git_blob": "7581848381658490e9c0ac441487ff5fedf7f0ce",
+      "sha256": "be7032aca56269ad0a9d63cfc68e8f019c0b27f808092a212a07a572e5c07aeb"
+    },
+    {
+      "path": "services/scheduler/python/review_runs.py",
+      "git_blob": "f74a2f26231d174f8b3ffc1168198369fe30ea78",
+      "sha256": "ae208f7f7365ec1f9aa45a23a4b365bcdc14dfa12e98531b4ce90caea2fb0616"
+    },
+    {
+      "path": "services/scheduler/python/scheduler.py",
+      "git_blob": "b051eb930b1872e7b01afb24fec2bad082a86458",
+      "sha256": "87d122b52ac6c1f83bc9fc0c590f9374843d9a6a8747eeff20497ef15493ec9d"
+    },
+    {
+      "path": "tests/unit/test_autopilot_api.py",
+      "git_blob": "520f451dc4c5a821c310d28c77b118bf35f64a92",
+      "sha256": "082be699af8e9c1aece4eb32dcd82d19d7c1fd069869caf35c008a7285465224"
+    },
+    {
+      "path": "tests/unit/test_review_runs_sa036_d.py",
+      "git_blob": "41286c0c11a6e9b9e4c595e84ab171c790e0c275",
+      "sha256": "83e13daa045c2f2c37d08daa447fc4abe6fcd7c768a16aeb6192677fb3f908bf"
+    },
+    {
+      "path": "tools/architecture_map/model/curated/modules/M01-platform.yaml",
+      "git_blob": "d842e30151520ccf46c4c759d9c72dfeadab4257",
+      "sha256": "c7ce26831d91f1b7b710be0d8279c3f9a5a4736dab8eded557e85126616f5ff4"
+    },
+    {
+      "path": "tools/architecture_map/model/curated/modules/M05-portfolio.yaml",
+      "git_blob": "a9e725bd97b67dcb15c6284a4bc57a531393fb1d",
+      "sha256": "31b1672f278d9bd8811ccf40aec0f7f8d514beb06878906a374a3e4167fcd4eb"
+    }
+  ]
+}

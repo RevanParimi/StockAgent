@@ -1,4 +1,4 @@
-# Current handoff - 2026-11-29 (SA-036 step A pushed; step D in progress on story/SA-036)
+# Current handoff - 2026-11-29 (37c72a0 deployed, CI green; SA-036 step D awaits its fresh review)
 
 ## Now
 
@@ -29,10 +29,17 @@
 - **[SA-036 step A](evidence/SA-036-A-review.md) accepted by its fresh review**, merged as
   `e5326e1`: every scheduled job records each run (a `telemetry.db` `job_runs` row and its
   `/scheduler/status` entry: ok, partial, failed or skipped_by_gate, with counts and the
-  deploy); the 16:30 review's bookkeeping can no longer stop the portfolio pipeline. One low
-  finding, routed to step D. Watch `SA-036-W1` from Wed 2 Dec.
-- **Next `continue`:** SA-036 step D (the 16:30 tail's failed holdings, manual reruns, L1;
-  decision path), then C, then B (1 Dec's forecast outcome shows whether B is needed). PR-019
+  deploy); the 16:30 review's bookkeeping can no longer stop the portfolio pipeline. Watch
+  `SA-036-W1` from Wed 2 Dec.
+- **[SA-036 step D](evidence/SA-036-D-implementation.md) built, `review_required`** on
+  `story/SA-036` (`4e3ca2c`, full suite PASS; not on `main`): a 16:30 run whose pipeline left
+  holdings unadvised (no close, or the advisor raised) or a user's autopilot or value point
+  undone reads `partial` and names them (before, 5 of 5 holdings unadvised read `ok`); a review
+  rerun by hand (the two routes, the self-heal) is recorded and merges into the session's
+  record, so the next run no longer pages "2 of 3" for a ticker the rerun completed; a crashed
+  run keeps the earlier record (L1); I1, I2. Proposed watch `SA-036-W2`, added with acceptance.
+- **Next `continue`:** the fresh-session review of SA-036 step D (Opus, `REVIEW.md`; decision
+  path), then step C, then B (1 Dec's forecast outcome shows whether B is needed). PR-019
   once `PR-014-D1` is read (from 1 Dec), PR-044 after `PR-043-W2` (4 Dec). Left of your 28 Nov
   order: `PR-032-B1`, after `PR-043-W2` and the deploy with B-62.
 - **Production reads:** your standing word of 28 Nov covers read-only checks in their card's
@@ -40,8 +47,8 @@
 - **Box:** full suite only via `scripts/ci/guarded_suite.py`; after a redeploy check
   `~/devbox/boot.log` (the Chromium reinstall is unproven). A read outside the working folders
   can hold an autopilot phase on a prompt.
-- **Git:** `origin/main` = `37c72a0` (deploy and CI above). **SA-036 step D** is in progress
-  on `story/SA-036` (autopilot `1129-0052-p5`).
+- **Git:** `origin/main` = `37c72a0` (deploy and CI above); `main` is ahead by records commits
+  only (push pending: the autopilot's next window); `story/SA-036` holds step D.
 
 ## Waits for you
 

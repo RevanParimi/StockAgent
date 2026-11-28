@@ -36,7 +36,7 @@ def grow(rate, start=100.0, n=len(DAYS)):
 
 def _rows(symbol, closes, *, restated=None, days=DAYS, series="EQ", tv=10.0):
     """One row a session with a close (None = no row that session). `restated`
-    {index: previous close} is NSE restating it on an ex-date."""
+    {index: previous close} sets a previous close other than the stored one."""
     out, last = [], None
     for i, (d, close) in enumerate(zip(days, closes)):
         if close is None:
@@ -167,7 +167,8 @@ def test_a_stock_the_guards_rejected_is_in_neither_group(tmp_path):
 
 def test_a_bonus_is_not_read_as_a_fall(tmp_path):
     """1 share at 100 becomes 2 shares at 55 on session 20: the holder is up
-    10%, not down 45%."""
+    10%, not down 45%. This holds only for a row that carries the adjusted
+    previous close (50). NSE's delivery file does not: the next test."""
     bonus = [100.0] * 20 + [55.0] * (len(DAYS) - 20)
     prices = {"PICK": grow(0.0), "FLAT": grow(0.0),
               "BONUS": _rows("BONUS", bonus, restated={20: 50.0})}
@@ -175,9 +176,25 @@ def test_a_bonus_is_not_read_as_a_fall(tmp_path):
     row = _one(report, 4)["horizons"][30]          # sessions 5 to 35: across the ex-date
     assert row["rest"]["mean"] == pytest.approx((0.0 + 10.0) / 2, abs=0.006)
     assert row["lead"] == pytest.approx(-5.0, abs=0.006)
-    # NSE restated a close: marked, and the lead without it is shown beside.
+    # The previous close differs from the stored one: marked, and the lead
+    # without it is shown beside.
     assert (row["rest"]["restated"], row["cut"]["restated"]) == (1, 0)
     assert row["lead_without_restated"] == 0.0
+
+
+def test_a_split_the_file_does_not_restate_reads_as_a_fall(tmp_path):
+    """The same 1:1 bonus as NSE's delivery file gives it: on the ex-date the
+    previous close is still 100. The report reads -45% and does not mark the
+    stock, so the lead without restated closes keeps it too. Its limits say so
+    (FIX-034 changes the prices it reads)."""
+    bonus = [100.0] * 20 + [55.0] * (len(DAYS) - 20)
+    prices = {"PICK": grow(0.0), "FLAT": grow(0.0), "BONUS": _rows("BONUS", bonus)}
+    report = sc.build_report(_market(tmp_path, prices, [(4, _screen(4, ["PICK"]))]))
+    row = _one(report, 4)["horizons"][30]
+    assert row["rest"]["mean"] == pytest.approx((0.0 - 45.0) / 2, abs=0.006)
+    assert row["lead"] == pytest.approx(22.5, abs=0.006)
+    assert (row["rest"]["restated"], row["cut"]["restated"]) == (0, 0)
+    assert row["lead_without_restated"] == pytest.approx(22.5, abs=0.006)
 
 
 # ---------------------------------------------------------------------------
@@ -502,6 +519,8 @@ def test_the_output_states_its_limits_its_counts_and_the_money(tmp_path, capsys)
     text = capsys.readouterr().out
     for phrase in ("One market period", "The floors outside the shortlist are the bhavcopy's",
                    "far fewer independent tests", "left out of the rest",
+                   "does not restate it on a split, bonus or demerger ex-date, so one reads as "
+                   "a fall",
                    "THE CUT CHOOSES", "every screen weighted equally"):
         assert phrase.lower() in text.lower(), phrase
     assert "cut +34.78 (n 8), rest -6.98 (n 16)" in text

@@ -3263,6 +3263,15 @@ are the week's candidates. There is no
 mutual-fund signal, because no source for it (monthly scheme portfolios) is
 built, so it has no weight either.
 
+**The screen's prices are NSE's delivery file as stored.** The file does not
+restate a stock's earlier prices for a split, bonus or demerger, so a signal reads one
+inside its window as a fall: after a 5-for-1 split, a stock reads about 80% down
+on momentum and on nearness to the 52-week high. A deep dive takes its stop
+distance from the same prices, so for about 20 sessions after a split it can
+widen to its 22% limit. Other series' rows on a stock's day (debt, partly paid
+shares, same-day settlement) are stored too, and the signals read the day's last
+row. The holding sync adjusts held shares separately (section 6).
+
 **Insider buying** (`core/discovery/insider.py`) is the rupees
 each company's promoter group and directors bought minus sold in the market
 over the last `discovery.insider_window_days` (28), from every company's NSE
@@ -3510,7 +3519,8 @@ record (the screen, the score history, the shelf's events, the digests'
 position (of ₹1 crore by default) would have made or lost. A stock the guards
 rejected from the shortlist counts as further down the funnel than one
 ranked below the cut: its signals ranked it high enough. Moves are chained on
-NSE's previous close, so a bonus does not read as a fall. Example: a stock
+NSE's previous close, which the delivery file does not restate on a split,
+bonus or demerger ex-date, so one reads as a fall. Example: a stock
 shelved on Saturday 17 Oct at 0.70 and refused at the buy step for its entry
 band on 20 Oct is "5, on the shelf from 2026-10-17; buy step, session
 2026-10-20: band". It is hindsight over one market period, and says so in its
@@ -3526,8 +3536,9 @@ its guards. The guards'
 rejected, and the first and second half of the candidate list, are shown and
 not tested. Entry is the close of the first session after the run (a file with
 no recorded run day is taken as run on the Saturday after its session), and
-returns are chained on NSE's previous close at 10, 30 and 60 sessions, each
-counted only once matured. A screen's *lead* is the cut's mean return less the
+returns are chained on NSE's previous close (not restated for a split, bonus or
+demerger, so one reads as a fall) at 10, 30 and 60 sessions, each counted only once
+matured. A screen's *lead* is the cut's mean return less the
 rest's (the gap between the two medians is shown beside it). Over the screens,
 each weighted equally, it prints the mean and median lead and the share of
 screens the cut led. The rule, fixed before any data, is read at 30 sessions:
@@ -3537,8 +3548,9 @@ lead is 0 or below; otherwise, or with fewer than 8 screens matured, **not yet
 decidable**, to be read again four weeks later. For the candidates that
 trailed their screen's rest it shows how each signal ranked them. Because a
 few distorted returns can move a mean of 40 to 60 stocks, it also shows, and
-does not test, how many stocks had a restated close and the leads without
-them, each candidate that moved 50% or more, the lowest and highest screen
+does not test, how many stocks had a previous close that differs from the
+stored one (mainly across a session the store lacks, not a split) and the leads
+without them, each candidate that moved 50% or more, the lowest and highest screen
 lead, and the 40-stock and wider cuts apart. It reads one price row a stock a
 day, its equity series'; a stock with no close at the entry or exit, or an
 unreadable price between, is left out and counted. Example: a
@@ -4634,7 +4646,7 @@ section 10) are part of the current design.
 | [PR-038](planning/PI-2026-09/stories/PR-038.md) | A stock is not refused for having risen since its analysis | Open | 6 Portfolio | PR-035 |
 | [PR-039](planning/PI-2026-09/stories/PR-039.md) | Where the funnel lost the stocks that rose | Done | 7 Marksheets; 8 Discovery | None |
 | [PR-040](planning/PI-2026-09/stories/PR-040.md) | Members see three screens and load no operator code | Done | 10 Interface | PR-001 |
-| [PR-041](planning/PI-2026-09/stories/PR-041.md) | Grade the screen's cut forward before it is widened | Open | 8 Discovery | None |
+| [PR-041](planning/PI-2026-09/stories/PR-041.md) | Grade the screen's cut forward before it is widened | Done | 8 Discovery | None |
 | [PR-045](planning/PI-2026-09/stories/PR-045.md) | The trades on the portfolio screen: price, result and reason, and why a BUY was not bought | Done | 7 Marksheets; 10 Interface | SA-049, SA-051 |
 | [PR-046](planning/PI-2026-09/stories/PR-046.md) | "Ask why" asks the card's own question; text cut short says so | Done | 10 Interface | PR-045 |
 | [PR-047](planning/PI-2026-09/stories/PR-047.md) | Buy what the analysis itself would buy, at the price it names | Done | 6 Portfolio; 8 Discovery | FIX-033 |
@@ -4646,6 +4658,7 @@ section 10) are part of the current design.
 | [FIX-021](planning/PI-2026-09/stories/FIX-021.md) | A Google redirect link is not an article's identity | Done | 4 Research | None |
 | [FIX-022](planning/PI-2026-09/stories/FIX-022.md) | The tax estimate at each lot's own cost, and SA-048's loose ends | Open | 7 Marksheets | None |
 | [FIX-033](planning/PI-2026-09/stories/FIX-033.md) | A deep dive's idea is the company it was asked about | Open | 4 Research; 8 Discovery | None |
+| [FIX-034](planning/PI-2026-09/stories/FIX-034.md) | The screen and the dive read each share's own price history | Open | 8 Discovery | None |
 
 ### Maintain documentation with each story
 

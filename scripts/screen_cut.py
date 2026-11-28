@@ -15,12 +15,14 @@ screen's own date:
 
 Entry is the close of the first session after the screen's run (its recorded
 `run_date`; older files carry none, so the Saturday after the screen's session).
-Returns are chained on NSE's previous close (PR-039's `chained_return`), so a
-split or bonus is not a move. Horizons of 10, 30 and 60 sessions, each counted
-only when matured. Both groups share their dates, so the market cancels and no
-index is needed. One price row a stock a day is read, its equity series' (debt
-and block-deal rows can share a ticker). A stock with no close at the entry or
-the exit, or an unreadable price on the way, is left out and counted.
+Returns are chained on NSE's previous close (PR-039's `chained_return`). NSE's
+delivery file does not restate that close on a split, bonus or demerger ex-date,
+so one reads as a fall (FIX-034). Horizons of 10, 30 and 60 sessions, each
+counted only when matured. Both groups share their dates, so the market cancels
+and no index is needed. One price row a stock a day is read, its equity series'
+(debt, partly-paid, same-day-settlement and block-deal rows can share a ticker).
+A stock with no close at the entry or the exit, or an unreadable price on the way,
+is left out and counted.
 
 Per screen: each group's mean and median return, and the cut's lead, which is
 the cut's mean less the rest's mean (what a position put into every stock of a
@@ -29,10 +31,11 @@ it and not tested. Over the screens, every screen weighted equally: the mean and
 median lead and the share of screens the cut led.
 
 Shown beside the verdict and never tested, because a few distorted returns can
-move a mean of 40 to 60 stocks: how many of each group had a close NSE restated
-(PR-039's mark), the leads without those stocks, each candidate that moved 50% or
-more, the spread of the screens' leads, and the leads of the 40-stock cuts and of
-the wider ones apart.
+move a mean of 40 to 60 stocks: how many of each group had a "restated close"
+(PR-039's mark: the file's previous close differs from the stored one, mainly
+across a session the store lacks, not for a split, bonus or demerger), the leads without
+those stocks, each candidate that moved 50% or more, the spread of the screens'
+leads, and the leads of the 40-stock cuts and of the wider ones apart.
 
 The rule, fixed before the data (read at 30 sessions):
   the cut chooses          mean lead and median lead each above +1 point, and
@@ -115,9 +118,11 @@ LIMITS = (
     "screen.",
     "Neighbouring screens' windows overlap (a screen a week, windows of many sessions), "
     "so the screens are far fewer independent tests than their count.",
-    "Returns are chained on NSE's previous close, so a split or bonus is not a move. An "
-    "action NSE does not restate there reads as one, and a session missing from the "
-    "store is a move missed.",
+    "Returns are chained on NSE's previous close. NSE's delivery file does not restate "
+    "it on a split, bonus or demerger ex-date, so one reads as a fall: read the "
+    "large moves (a smaller one is not listed). A session missing from the store is a "
+    "move missed. A 'restated close' is a previous close that differs from the stored "
+    "one, mainly across such a session; it does not count those actions.",
     "No trading costs or taxes. It grades the screen's cut, not the book: the book buys "
     "only after a deep dive.",
 )
@@ -251,8 +256,10 @@ def forward_returns(groups: dict, symbols: list[str], entry: str,
 
 
 def restated(chained_pct: float, raw_pct: float) -> bool:
-    """PR-039's mark: NSE restated a close on the way (a split, bonus or other
-    action), so the chained and the raw return differ."""
+    """PR-039's mark: on the way, a row's previous close differed from the stored
+    close before it, so the chained and the raw return differ. In NSE's real
+    files that is mainly a session the store lacks; a split, bonus or demerger is
+    not restated there."""
     chained, raw = 1 + chained_pct / 100.0, 1 + raw_pct / 100.0
     return abs(chained - raw) > mr.ADJUSTED_GAP * raw
 
@@ -430,7 +437,8 @@ def build_report(root: Path, *, end: date | None = None, book_inr: float = 1e7,
     report["sessions_to"] = sessions[-1].isoformat()
     if other_rows:
         notes.append(f"{other_rows} price rows shared a stock's ticker and day with its equity "
-                     "row (debt, block deals): only the equity row is read")
+                     "row (debt, partly paid, same-day settlement or block deals): only the "
+                     "equity row is read")
     groups = by_symbol(eod)
 
     # Two screen files that enter on the same session measure one window; the

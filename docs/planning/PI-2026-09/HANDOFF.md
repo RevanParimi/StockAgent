@@ -1,29 +1,36 @@
-# Current handoff - 2026-11-28 (NEXT: finish PR-041, then PR-008 on Opus; 40cc45b deployed)
+# Current handoff - 2026-11-28 (NEXT: the red CI, then PR-033; PR-041 done, FIX-034 found)
 
 ## Now
 
-- **Deployed:** `40cc45b` (MAP-006; 12 commits, MAP-003 to MAP-006, PR-007, PR-018, PR-041,
-  PR-032), pushed 03:49 IST Sat 28 Nov (`3855483f` SUCCESS, `/health` 200 at 05:52; CI not read);
-  B-12's wording shows Sun 29 Nov. The evidence exit rule decides
-  since 23 Nov; PR-015, PR-017, FIX-033 and PR-046 stay `pending_observation`.
-- **Accepted:** **MAP-006** ([receipt](evidence/MAP-006.md)): the map's two flaky browser tests
-  are fixed (its viewer dropped a quick `/` after `Esc`). Before it: PR-032 (code), PR-047.
-- **Blocked:** **PR-032** on its bench (`PR-032-B1`; `lenses.enabled` ships off).
-- **In progress:** **PR-041** ([receipt](evidence/PR-041.md)): its production run was done at your
-  word, 05:53 IST 28 Nov: **the cut chooses** (30 sessions: lead +2.32 mean, +2.79 median, 12 of
-  14). Left: the screen-file checks, KMEW's moves, B-57, then close W1 and the card.
+- **Deployed:** `2b5cc4c` (docs; code as `40cc45b`), pushed 06:08 IST Sat 28 Nov (`4ea51815`
+  SUCCESS, `/health` 200). **GitHub CI is red** on both (browser job; last green `69e7c28`).
+  The evidence exit rule decides since 23 Nov; PR-015, PR-017, FIX-033 and PR-046 stay
+  `pending_observation`.
+- **Accepted:** **PR-041** ([receipt](evidence/PR-041.md)): **the screen's cut chooses** (30
+  sessions: lead +2.32 mean, +2.79 median, 12 of 14; prices corrected +2.80, +3.08, 12 of 14).
+- **Found, new card [FIX-034](stories/FIX-034.md)** (decision path): NSE's daily file restates no
+  split, bonus or demerger, so the live screen reads each as a fall (KMEW: read 66% down over six
+  months, really 68% up) and a dive's stop widens; debt and similar rows are read too (M&MFIN
+  reads at 12% of its high, not 69%). Held shares have their own sync.
+- **Blocked, your word given 28 Nov:** **PR-033** (its probe) and **PR-032** (its bench;
+  `lenses.enabled` ships off).
+- **Next `continue`, your order of 28 Nov:** 0 the red CI (light); 1 PR-033's probe and close
+  (SA-001 alone); 2 `PR-038-R1`; 3 `PR-032-C1`; 4 BACKLOG B-62; 5 `PR-032-B1` after `PR-043-W2`
+  (4 Dec). Then **FIX-034** (Opus; placed by the autopilot), **PR-008** (Opus) and the queue.
+  PR-044 waits for `PR-043-W2`, PR-034 for PR-033.
+- **Production reads:** your standing word of 28 Nov covers pending read-only checks within their
+  card's times (`FIX-017-W1`, `CLEAN-004-W1`, `FIX-033-W1`, `PR-015-W1`, `PR-042-W0` among them).
+  Anything that spends, writes or switches still needs your word.
 - **Box:** full suite only via `scripts/ci/guarded_suite.py`; limit 8 GB. After a redeploy
-  check `~/devbox/boot.log` (the Chromium reinstall is unproven).
-- **Next `continue`:** finish **PR-041** (light), then **PR-008** (decision path: Opus). PR-044 waits for `PR-043-W2` (4 Dec),
-  PR-034 for PR-033.
-- **Production reads, your word:** `FIX-017-W1`, `CLEAN-004-W1`, `FIX-033-W1`, `PR-015-W1`.
-- **Git:** `origin/main` = `40cc45b` (B-53 had failed the 00:31 and 01:21 IST pre-push suites;
-  MAP-006 fixed it and the 03:29 suite passed). Unpushed: PR-041's run record. The autopilot pushes
-  in a window once its guarded suite passes on the exact commit; then check the deploy, `/health`
-  and CI's browser job (B-46).
+  check `~/devbox/boot.log` (the Chromium reinstall is unproven). In an autopilot phase, reading a
+  file outside the working folders can hold it on a permission prompt (28 Nov, 3 hours).
+- **Git:** `origin/main` = `2b5cc4c`. Unpushed: PR-041's commit (FIX-034, the report wording).
+  The autopilot pushes in a window once its guarded suite passes; then check the deploy,
+  `/health` and CI's browser job (B-46).
 
 ## Waits for you
 
+- **FIX-034's place:** it is queued ahead of PR-008; say "PR-008 first" to swap.
 - **PR-018, before its first look** (6 Dec at the earliest): its rule counts dives, not stocks,
   and looks never stop. Keep it, count one dive per stock a look, or also cap the looks
   (B-54, B-55); silence keeps it.
@@ -31,20 +38,13 @@
   a phone.
 - **PR-007:** after its first review, read the reasons (guide 11-Q) and keep three examples; for
   earlier trades say "run the PR-007 backfill" (a dry run, then `--apply`).
-- **PR-047's read** (read-only; from Tue 1 Dec, best Sat 12 or Sun 13 Dec, before `PR-014-R1`):
-  say "run the PR-047 measure"; command in its receipt.
 - **PR-037's catch-up run**, a weekday 09:30–14:00 IST: say "run the PR-037 catch-up" in a
   session and allow it, or run the command in [its receipt](evidence/PR-037-implementation.md).
-- **`PR-042-W0`'s read** (read-only; command in STATE `PR-042-W0`).
-  Pass: `enforce`, and rows since the deploy read `('enforce', True)`.
-- **PR-033's probe run:** say "run the PR-033 probe" (read-only; the command is in its receipt),
-  and confirm the closure list: SA-001 alone.
 - **PR-005's backfill:** say "run the PR-005 backfill" (a dry run, then `--apply`).
-- **PR-038's re-read** (Sat 21 Nov, `PR-038-R1`) and **PR-040's walk-through** (`PR-040-W1`,
-  guide 11-M).
-- **PR-032's reads**, after the deploy: "run the PR-032 coverage" (read-only), then "run the
-  PR-032 bench" (it spends; B-62 is fixed first). Lenses go on only at your word after it (B-61).
-- **Optional:** remove the weekly off-site-copy watchdog line.
+- **PR-040's walk-through** (`PR-040-W1`, guide 11-M).
+- **Lenses** go on only at your word after the bench (B-61).
+- **Optional:** a GitHub token with Actions read on the code-server (CI logs); remove the weekly
+  off-site-copy watchdog line.
 
 ## Watched, and from when
 
@@ -53,7 +53,7 @@ Each row, with its command, its pass rule and the conversation that runs it, is 
 
 | From | Row | What |
 |---|---|---|
-| Fri 20 Nov | `PR-042-W0` | the gate reads enforce: deploy and `/health` pass; the read waits for you |
+| Fri 20 Nov | `PR-042-W0` | the gate reads enforce: deploy and `/health` pass; the read is pending |
 | Fri 20 Nov | `PR-040-W1` | your walk-through (11-M) |
 | Fri 20 Nov | `FIX-017-W1` | after the 16:30 review: the sync's data-health lines and applied ratios |
 | Fri 20 Nov | `CLEAN-004-W1` | after the 16:30 review: no prompt job, no control call or log |
@@ -70,11 +70,10 @@ Each row, with its command, its pass rule and the conversation that runs it, is 
 | Thu 26 Nov | `PR-036-W5` | share invested and holdings, 5 sessions after the deposit |
 | Fri 27 Nov | `PR-042-W1` | a week of enforce: what it stopped; no exit or trim stopped |
 | Fri 27 Nov | `PR-047-W1` | after the 16:30 review: no buy whose own model did not say BUY; Sat 28 Nov: `hygiene.model_verdicts`, `not_buy_model` |
-| first review after deploy | `PR-007-W1` | the stored words, the model's share and tokens (your word) |
-| after deploy | `PR-041-W1` | the screen-cut report's one run (your word); B-57's count |
-| after its deploy | `PR-032-C1` | lens coverage of general-path dives, target 80% (your word) |
-| after `C1` | `PR-032-B1` | the lens bench and its rule (your word) |
-| Tue 1 Dec | `PR-047-S1` | PR-047's measure, at your word; best 12-13 Dec |
+| first review after deploy | `PR-007-W1` | the stored words, the model's share and tokens |
+| now | `PR-032-C1` | lens coverage of general-path dives, target 80% |
+| after `C1` | `PR-032-B1` | the lens bench and its rule (B-62 first; best after `PR-043-W2`) |
+| Tue 1 Dec | `PR-047-S1` | PR-047's measure (read-only); best 12-13 Dec |
 | Tue 1 Dec | `PR-014-D1` | the door read: what the buy list offered and refused (and BACKLOG B-13) |
 | Tue 1 Dec | `FIX-015-W1` | every shock sale since the deploy, read with `PR-014-D1` |
 | Tue 1 Dec | `PR-037-W2` | the shelf, ideas offered a day and holdings after two Saturdays; BACKLOG B-14 |
@@ -185,7 +184,8 @@ session). Pull `main` first. Git carries the code, the docs, STATE, this file, e
     a draft on the branch `claude/serene-pascal-hm7lek`, not merged. It is the owner's tooling awaiting review: do not
     delete it.
 - **The code-server** (added 17 Nov): the owner's standing instructions there, kept outside the
-  repository, let its sessions commit once a phase's checks pass and push `main` without asking,
+  repository, let its sessions (since 28 Nov) run pending read-only production checks within their
+  card's times, and commit once a phase's checks pass and push `main` without asking,
   only in the overnight window (00:10–06:20 IST, not on the 1st, not 03:00–04:00 on Mondays). Its
   unattended loop runs one `continue` phase per fresh session. On another device, fetch before
   writing STATE or HANDOFF: `main` may have moved overnight. Its own Railway SSH key,

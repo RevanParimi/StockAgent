@@ -97,7 +97,7 @@ CARDS = {
 }
 LIQUIDITY_SESSIONS = 60      # guards.py: the median traded value over 60 sessions
 CIRCUIT_SESSIONS = 20        # guards.py: the trailing upper-circuit streak in 20
-ADJUSTED_GAP = 0.02          # chained and raw returns differ by more: a restated close
+ADJUSTED_GAP = 0.02          # chained and raw returns differ by more: a "restated close"
 LIMITS = (
     "It is hindsight: a stock named as missed was not known to rise on the day it was lost.",
     "The window is one market period; another period can rank the places differently.",
@@ -110,9 +110,9 @@ LIMITS = (
     "Analyses are read from the score history by their time: Saturday from 12:25 IST is "
     "the weekly deep dive, a weekday from 16:25 to 23:00 IST the daily review, any other "
     "an analysis by hand or another run.",
-    "Returns are chained on NSE's previous close, which NSE restates on an ex-date, so "
-    "splits and bonuses do not read as moves; a session missing from the store is a "
-    "move missed.",
+    "Returns are chained on NSE's previous close. NSE's delivery file does not restate "
+    "it on a split, bonus or demerger ex-date, so one reads as a fall; a session "
+    "missing from the store is a move missed.",
 )
 
 
@@ -400,8 +400,10 @@ def floors_out(sym_rows: pd.DataFrame, listing: dict | None, symbol: str) -> lis
 def chained_return(sym_rows: pd.DataFrame, start: str, end: str) -> tuple[float, float] | None:
     """(chained, raw) return from `start`'s close to `end`'s, or None without a
     close on both days. Chained: the product of close / NSE's previous close
-    for every session after `start`, so a split or bonus (NSE restates the
-    previous close on the ex-date) does not read as a move."""
+    for every session after `start`. A row whose previous close differs from the
+    stored one before it (mainly across a session the store lacks) leaves that
+    move out. NSE's delivery file does not restate the previous close on a split,
+    bonus or demerger ex-date, so such an action reads as a move (FIX-034)."""
     rows = sym_rows[(sym_rows["date"] >= start) & (sym_rows["date"] <= end)]
     if rows.empty or rows.iloc[0]["date"] != start or rows.iloc[-1]["date"] != end:
         return None
@@ -758,8 +760,9 @@ def render(report: dict) -> str:
             out.append(f"{i:>3} {r['symbol']:<12} {move:>8} {after:>8} {place:>5}  "
                        f"{r['date'] or '-':<10}  {r['reason']}")
     out.append("")
-    out.append("* the previous close was restated in the window (a split, bonus or other "
-               "action): the move is chained on NSE's previous close.")
+    out.append("* a previous close in the window differs from the stored one (mainly across "
+               "a session the store lacks; NSE's file does not restate a split, bonus or demerger): "
+               "the move is chained on NSE's previous close.")
     out.append("move: the window's start to its end. after: from the date's close to the "
                "end. place and date: the furthest place the stock reached, first reached then.")
     out.append("")

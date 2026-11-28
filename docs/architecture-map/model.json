@@ -2083,7 +2083,7 @@
     "core/discovery/universe.py",
     "src/backend/shared/pipeline/decision_gate.py"
    ],
-   "lines": 799,
+   "lines": 802,
    "owner": "M11.2",
    "path": "scripts/missed_risers.py"
   },
@@ -2121,7 +2121,7 @@
     "scripts/missed_risers.py",
     "services/data/fetchers/bhavcopy.py"
    ],
-   "lines": 651,
+   "lines": 659,
    "owner": "M11.2",
    "path": "scripts/screen_cut.py"
   },
@@ -10395,7 +10395,7 @@
   ]
  },
  "stamp": {
-  "commit": "eb5da629c868e239234bee5f6c09171d4defee5d",
+  "commit": "2b5cc4cb6f8aa0818c94858ec46495b0af0583d1",
   "uncommitted_code": true
  },
  "stores": [

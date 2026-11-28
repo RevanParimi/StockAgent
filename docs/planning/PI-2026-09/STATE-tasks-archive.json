@@ -2695,6 +2695,13 @@
       "fields": {
         "sequencing_note": "First in the queue (28 Nov): a failed pre-push suite holds every push, and with it the deploy of accepted work."
       }
+    },
+    {
+      "id": "PR-041",
+      "moved": "2026-11-28",
+      "fields": {
+        "sequencing_note": "Edge roadmap, stage 2, after PR-018 (which follows PR-017 directly). Measure first: a change to the screen's signals, weights or floors follows only from 'the cut does not choose', as its own decision-path card. Profit-path step: measure (for invest)."
+      }
     }
   ]
 }

@@ -119,10 +119,11 @@ def test_unrecognised_value_fails_closed_to_observe_with_warning(mode, caplog, r
     assert any("failing closed" in r.getMessage() for r in caplog.records)
 
 
-def test_shipped_default_is_adapt():
-    """The implementation ships with adapt; activation is a separate commit."""
+def test_shipped_default_is_observe():
+    """SA-039 shipped adapt and production chose observe by its variable;
+    since CLEAN-003 the file says observe (test_learning_mode_default_clean003)."""
     from backend.shared.config.settings.loader import cfg
-    assert cfg("rl.learning_mode") == "adapt"
+    assert cfg("rl.learning_mode") == "observe"
 
 
 # ---------------------------------------------------------------------------

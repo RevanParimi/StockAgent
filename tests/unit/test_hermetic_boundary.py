@@ -31,11 +31,11 @@ from tests import hermetic
 REPO = hermetic.REPO
 HOSTILE_ENV = {
     "OPENROUTER_API_KEY": "sk-hostile-shell",
-    "RL_LEARNING_MODE": "observe",
+    "RL_LEARNING_MODE": "adapt",   # the opposite of config.yaml (observe since CLEAN-003)
     "DELIVERY_EMAIL_TO": "someone@example.invalid",
     "AUTH_REQUIRED": "true",
 }
-HOSTILE_DOTENV = "RL_LEARNING_MODE=observe\nDECISION_GATE_MODE=enforce\nSERPER_API_KEY=sk-hostile-dotenv\n"
+HOSTILE_DOTENV = "RL_LEARNING_MODE=adapt\nDECISION_GATE_MODE=enforce\nSERPER_API_KEY=sk-hostile-dotenv\n"
 
 
 def _child_env() -> dict:
@@ -203,6 +203,10 @@ def test_settings_ignore_a_hostile_dotenv_and_shell(tmp_path):
     they reach settings (control); with it, settings match config.yaml."""
     import yaml
     shipped = yaml.safe_load((REPO / "config.yaml").read_text(encoding="utf-8"))
+    # Each hostile value must differ from the shipped one, or the guarded run
+    # matching config.yaml would prove nothing.
+    assert HOSTILE_ENV["RL_LEARNING_MODE"] != shipped["rl"]["learning_mode"]
+    assert "DECISION_GATE_MODE=" + shipped["decision_gate"]["mode"] not in HOSTILE_DOTENV
     (tmp_path / ".env").write_text(HOSTILE_DOTENV, encoding="utf-8")
     probe = ("import json; from core.config import settings as s; print(json.dumps("
              "{k: getattr(s, k) for k in ('RL_LEARNING_MODE', 'DECISION_GATE_MODE', "
@@ -212,6 +216,7 @@ def test_settings_ignore_a_hostile_dotenv_and_shell(tmp_path):
                              capture_output=True, text=True, timeout=120)
     assert control.returncode == 0, control.stderr[-2000:]
     leaked = json.loads(control.stdout.strip().splitlines()[-1])
+    assert leaked["RL_LEARNING_MODE"] == "adapt"               # from the shell
     assert leaked["DECISION_GATE_MODE"] == "enforce"          # from the .env
     assert leaked["SERPER_API_KEY"] == "sk-hostile-dotenv"     # from the .env
     assert leaked["OPENROUTER_API_KEY"] == "sk-hostile-shell"  # from the shell

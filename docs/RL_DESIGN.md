@@ -581,9 +581,9 @@ day as flat, a zero return that never happened.
 ## 7. Learning mode
 
 [learning_mode.py](../core/intelligence/rl/learning_mode.py) reads
-`rl.learning_mode` (env `RL_LEARNING_MODE`) at call time. The repository
-default is `adapt`; an unrecognised value fails closed to `observe` with one
-warning per process.
+`rl.learning_mode` (env `RL_LEARNING_MODE`) at call time. `config.yaml` says
+`observe`, as production does; a missing setting is `observe` too, and an
+unrecognised value fails closed to `observe` with one warning per process.
 
 | | `adapt` | `observe` |
 |---|---|---|
@@ -996,7 +996,7 @@ read at import, so a change needs a restart. The KT
 
 | Key (env override) | Default | Controls |
 |---|---|---|
-| `rl.learning_mode` (`RL_LEARNING_MODE`) | `adapt` | Section 7 |
+| `rl.learning_mode` (`RL_LEARNING_MODE`) | `observe` | Section 7 |
 | `rl.forecast_horizon_days` | 30 | Rows per envelope |
 | `rl.weight_max_step`, `rl.weight_max_drift` | 0.05, 0.15 | Stage 3 bounds |
 | `rl.weight_min_observations`, `rl.weight_accuracy_window` | 3, 7 | Stage 1 |

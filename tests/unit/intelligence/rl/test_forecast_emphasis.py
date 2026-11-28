@@ -11,12 +11,17 @@ micro-adjust.
 """
 from datetime import date, timedelta
 
+import pytest
+
 from backend.shared.schemas.feedback import LearningLedger, Lesson
 from core.schemas.pipeline import FinalReport, WeightedAgentScore
 from core.intelligence.rl.workflows.generate_forecast import (
     _apply_ledger_micro_adjustments,
     _build_daily_forecasts,
 )
+
+# These test what lessons do in adapt mode; config.yaml says observe (CLEAN-003).
+pytestmark = pytest.mark.usefixtures("adapt_mode")
 
 
 def _tagged_lesson():

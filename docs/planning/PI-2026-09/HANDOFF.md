@@ -1,38 +1,34 @@
-# Current handoff - 2026-11-28 (NEXT: resume FIX-034; seven commits unpushed)
+# Current handoff - 2026-11-28 (NEXT: FIX-034's fresh review; eight commits unpushed)
 
 ## Now
 
-- **Deployed:** `2b5cc4c` (docs; code as `40cc45b`, with PR-032), pushed 06:08 IST Sat 28 Nov
-  (`4ea51815` SUCCESS, `/health` 200). **CI at `origin/main` `2b5cc4c`: red** (read 28 Nov 10:30 IST, the
-  browser job; last green `69e7c28`).
-- **Accepted:** **PR-033** ([receipt](evidence/PR-033.md)): of 45 old watches 38 verified, 2
-  failed (B-67, B-68; low, no buy lost), 3 waiting, 1 needs eyes; SA-001 closed. New B-69: 188
-  insider fetches failed on 21 Nov.
-- **Accepted:** **FIX-035** ([receipt](evidence/FIX-035.md)), the red CI's reproduced cause;
-  **CI is unseen until the push (`FIX-035-W1`)**. **PR-041** ([receipt](evidence/PR-041.md)).
-- **In progress: [FIX-034](stories/FIX-034.md)** (decision path; `story/FIX-034` at `c6abe02`,
-  wip, its receipt there): NSE's daily file restates no split, bonus or demerger, so the screen
-  reads each as a fall and a dive's stop widens. The price view is built; left: the map's
-  model, B-57's note, the full suite, then `review_required`.
+- **Deployed:** `2b5cc4c` (code as `40cc45b`, with PR-032), 06:08 IST Sat 28 Nov (`4ea51815`
+  SUCCESS, `/health` 200). **CI there: red** (read 10:30 IST, the browser job; last green `69e7c28`).
+- **Accepted 28 Nov:** **PR-033** ([receipt](evidence/PR-033.md); SA-001 closed), **FIX-035**
+  ([receipt](evidence/FIX-035.md), the red CI's cause; **CI unseen until the push,
+  `FIX-035-W1`**), **PR-041** ([receipt](evidence/PR-041.md)).
+- **`review_required`: [FIX-034](stories/FIX-034.md)** (decision path; `story/FIX-034` at
+  `6c076fb`, local only; [receipt](evidence/FIX-034-implementation.md)): one price view for the
+  screen, the dive's and watchlist's levels and both reports. Suite PASS; its fresh review merges it.
 - **Read 28 Nov:** **`PR-032-C1` passed** ([receipt](evidence/PR-032-implementation.md)): 92% of
   general-path dives have a lens (target 80%). **B-62 closed** ([receipt](evidence/B-62.md)).
   **Blocked:** PR-032 on its bench (`lenses.enabled` off). **`PR-038-R1`: an early fail**, the
   band stays (below).
-- **Next `continue`:** resume **FIX-034** (Opus), then **PR-008** (Opus) and the queue (PR-034
-  ready; PR-044 after `PR-043-W2`). Left of your 28 Nov order: `PR-032-B1`, after `PR-043-W2`
+- **Next `continue`:** **FIX-034's fresh review** (Opus, `REVIEW.md`; on acceptance merge, suite on
+  the exact commit, push in a window), then **PR-008** (Opus) and the queue (PR-034 ready; PR-044
+  after `PR-043-W2`). Left of your 28 Nov order: `PR-032-B1`, after `PR-043-W2`
   (4 Dec) and the deploy carrying B-62.
 - **B-69:** if the 28 Nov screen has `insider_buying` dark too, it becomes a card.
 - **Production reads:** your standing word of 28 Nov covers read-only checks in their card's
   times; spending, writing or switching still needs your word.
 - **Box:** full suite only via `scripts/ci/guarded_suite.py`; after a redeploy check
-  `~/devbox/boot.log` (the Chromium reinstall is unproven). In an autopilot phase a read outside
-  the working folders can hold it on a prompt.
-- **Git:** `origin/main` = `2b5cc4c`; 7 commits unpushed (PR-041 to PR-038-R1's records). The
+  `~/devbox/boot.log` (the Chromium reinstall is unproven). A read outside the working folders
+  can hold an autopilot phase on a prompt.
+- **Git:** `origin/main` = `2b5cc4c`; 8 commits unpushed (PR-041 to FIX-034's records). The
   autopilot pushes in a window once its suite passes; then check the deploy, `/health` and CI.
 
 ## Waits for you
 
-- **FIX-034's place:** it is queued ahead of PR-008; say "PR-008 first" to swap.
 - **PR-018, before its first look** (6 Dec at the earliest): its rule counts dives, not stocks,
   and looks never stop. Keep it, count one dive per stock a look, or also cap the looks
   (B-54, B-55); silence keeps it.
@@ -111,6 +107,11 @@ past their date are still unread.**
   band (to 10%) trailed buying inside it: −8.1% against −6.1% vs the Nifty (24 and 26 dives);
   −4.6% against −2.8% without KMEW's unread split (FIX-034). By rule 8 the band stays, nothing
   is built; the 30-session test decides from Tue 22 Dec ([receipt](evidence/PR-038.md), phase 3).
+
+## 28 Nov, afternoon (autopilot): FIX-034 built, `review_required`
+
+- **Autopilots `1128-1303-p6` and `1128-1537-p2`**, nothing read in production. On 27 Nov's prices
+  the view moves 5 of the 60 candidates and KMEW's dive stop from 22% to 16.6% under the close.
 
 # START HERE — standing rules
 

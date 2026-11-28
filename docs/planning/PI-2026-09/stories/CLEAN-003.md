@@ -169,6 +169,12 @@ removing it, and the order of removal. Two conditions are already known:
 - candidate 3 also needs ADD, TRIM and SWITCH to read the written case ([PR-005](PR-005.md)) in
   place of the price path. That is a card of its own, on the decision path.
 
+**Done 28 Nov 2026** (steps 1 and 2): the measured table, the order of removal and the one new
+question (the analytics feed) are in the [receipt](../evidence/CLEAN-003.md), sections 1 to 7.
+The card of its own is [PR-048](PR-048.md). Step 1 found that more than ADD, TRIM and SWITCH
+reads the path: two exits, the sell rule's research, the regime step and the dossier's daily
+input. Item 3 is not switched off before PR-048 is live.
+
 ## Step 3 — remove what the owner approved
 
 - **First, with no behaviour change in production:** set `rl.learning_mode: observe` in

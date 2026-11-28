@@ -1,4 +1,4 @@
-# Current handoff - 2026-11-28 (PR-034 accepted: a Sunday report on every open watch; push pending)
+# Current handoff - 2026-11-28 (CLEAN-003 steps 1 and 2 done; next FIX-036; push pending)
 
 ## Now
 
@@ -15,19 +15,31 @@
   new guard fails a done story with no watch.
 - **Read 28 Nov:** `PR-032-C1` passed (92% of general-path dives have a lens); B-62 closed;
   PR-032 blocked on its bench (`lenses.enabled` off); `PR-038-R1` an early fail, the band stays.
-- **Next `continue`:** [CLEAN-003](stories/CLEAN-003.md) (its inventory is light; a removal that
-  a buy reads is decision-path). PR-044 waits for `PR-043-W2` (4 Dec), PR-019 for `PR-014-D1`
-  (from 1 Dec). Left of your 28 Nov order: `PR-032-B1`, after `PR-043-W2` and the deploy with B-62.
-- **B-69:** if the 28 Nov screen has `insider_buying` dark too, it becomes a card.
+- **[CLEAN-003](evidence/CLEAN-003.md) steps 1 and 2 done** (documents only). The price forecast
+  and the learner take about 44% of model calls and 59% of tokens in 30 days (partly by the
+  clock). **They cannot be switched off yet:** ADD, TRIM, two exits, SWITCH, the sell rule's
+  research, the regime label and the dossier still read them. Removed today, a plain sale could
+  become a buy. [PR-048](stories/PR-048.md) fixes that and waits for your choices. The card stays
+  open; its step A (`observe` in config.yaml) is ready.
+- **Next `continue`:** [FIX-036](stories/FIX-036.md) (decision path, Opus): the last two Saturday
+  screens ranked without insider buying (B-69; the 28 Nov run read 0 of 341 new filings). Then
+  CLEAN-003 step A. PR-044 waits for `PR-043-W2` (4 Dec), PR-019 for `PR-014-D1` (from 1 Dec).
+  Left of your 28 Nov order: `PR-032-B1`, after `PR-043-W2` and the deploy with B-62.
 - **Production reads:** your standing word of 28 Nov covers read-only checks in their card's
   times; spending, writing or switching still needs your word.
 - **Box:** full suite only via `scripts/ci/guarded_suite.py`; after a redeploy check
   `~/devbox/boot.log` (the Chromium reinstall is unproven). A read outside the working folders
   can hold an autopilot phase on a prompt.
-- **Git:** `origin/main` = `2b5cc4c`; `main` is ahead by 20 commits. The autopilot pushes in a
+- **Git:** `origin/main` = `2b5cc4c`; `main` is ahead by 21 commits. The autopilot pushes in a
   window after its suite; then the deploy, `/health`, CI (`FIX-035-W1`).
 
 ## Waits for you
+
+- **[PR-048](stories/PR-048.md)'s five choices** (what replaces the price path; each has a
+  recommendation). Not urgent: nothing is switched off before 23 Dec.
+- **The analytics feed** (`/analytics`): remove it with the RL Monitor? No screen reads it, and
+  it answers without sign-in (SA-032). Say if Power BI or anything of yours reads it. Silence
+  keeps it.
 
 - **PR-018, before its first look** (6 Dec at the earliest): its rule counts dives, not stocks,
   and looks never stop. Keep it, count one dive per stock a look, or also cap the looks

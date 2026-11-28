@@ -1,4 +1,4 @@
-# Current handoff - 2026-11-29 (SA-036 step A accepted and merged; push pending)
+# Current handoff - 2026-11-29 (SA-036 step A pushed; step D in progress on story/SA-036)
 
 ## Now
 
@@ -42,9 +42,9 @@
 - **Box:** full suite only via `scripts/ci/guarded_suite.py`; after a redeploy check
   `~/devbox/boot.log` (the Chromium reinstall is unproven). A read outside the working folders
   can hold an autopilot phase on a prompt.
-- **Git:** `origin/main` = `2b5cc4c`; `main` is ahead by 39 commits (`story/SA-036`
-  merged). The autopilot pushes in this window after its suite (OPS-002 is done, so its hold
-  is lifted); then the deploy, `/health`, CI (`FIX-035-W1`).
+- **Git:** the autopilot pushed 39 commits at 00:52 IST on 29 Nov: `origin/main` = `37c72a0`
+  (deploy, `/health` and CI, `FIX-035-W1`, are recorded by the phase after it). **SA-036 step D**
+  is in progress on `story/SA-036` (autopilot `1129-0052-p5`).
 
 ## Waits for you
 

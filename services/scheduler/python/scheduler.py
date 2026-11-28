@@ -47,6 +47,16 @@ from core.audit.report import build_report as build_audit_report
 from core.audit.report import render_section as render_audit_section
 from core.audit.thresholds import emit_breaches, evaluate_breaches
 from core.config import settings
+from services.scheduler.python.job_runs import (
+    FAILED,
+    OK,
+    PARTIAL,
+    SKIPPED_BY_GATE,
+    by_count,
+    failed,
+    outcome,
+    skipped,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -120,6 +130,54 @@ def _sector_lookup() -> dict[str, str]:
         return {}
 
 
+# SA-036: the daily review's own status word (SA-004) as a job run's status.
+# empty means every managed ticker is disabled: the owner's list stopped it.
+_REVIEW_RUN_STATUS = {"ok": OK, "partial": PARTIAL, "failed": FAILED,
+                      "empty": SKIPPED_BY_GATE}
+
+
+def _previous_review_record() -> dict | None:
+    """The last daily-review record from the last-run view, for SA-004's
+    same-session merge: SA-036's entry keeps it under `detail`; a record
+    written before SA-036 sits under the old key, `daily_review`. None when
+    there is none or the view cannot be read."""
+    try:
+        from services.data.stores.job_outcomes import load_job_outcomes
+        view = load_job_outcomes()
+        entry = view.get("rl_daily_review")
+        if isinstance(entry, dict) and isinstance(entry.get("detail"), dict):
+            return entry["detail"]
+        legacy = view.get("daily_review")
+        return legacy if isinstance(legacy, dict) else None
+    except Exception as exc:
+        logger.warning("[Scheduler] Could not read the previous review outcome: %s", exc)
+        return None
+
+
+def _count_review_cohort(date_iso: str, required: list[str], outcomes: dict,
+                         excluded: list[str], duplicates: list[str],
+                         previous: object) -> tuple[dict, str]:
+    """SA-004's cohort record and missing-detail line, and the summary log
+    line. Raises only on an earlier record it cannot merge; with
+    previous=None it reads nothing from a file."""
+    from core.intelligence.rl.workflows import review_outcomes as ro
+    record = ro.summarize(date_iso, required, outcomes, excluded=excluded,
+                          duplicates=duplicates, previous=previous)
+    detail = ro.missing_detail(record)
+    logger.log(
+        logging.INFO if record["cohort_complete"] else logging.WARNING,
+        "[Scheduler] Daily review %s: %d/%d required outcomes (completed %d, degraded %d); "
+        "skipped %d, data_gated %d, failed %d; attempted %d over %d run(s), retried %d; "
+        "excluded %d, duplicates %d%s",
+        date_iso, record["produced"], record["required"], record["completed"],
+        record["degraded"], record["skipped"], record["data_gated"], record["failed"],
+        record["attempted"], record["runs"], len(record["retried"]),
+        len(record["excluded"]), len(record["duplicates"]),
+        f" — missing: {detail}" if detail else "",
+    )
+    return record, detail
+
+
 class AutomobileScheduler:
     """
     BackgroundScheduler wrapper for all RL automation jobs.
@@ -157,7 +215,8 @@ class AutomobileScheduler:
         fb_parts = settings.FEEDBACK_CRON.split()
         if len(fb_parts) == 5:
             fb_minute, fb_hour, fb_day, fb_month, fb_dow = fb_parts
-            scheduler.add_job(
+            self._add_job(
+                scheduler,
                 func=self._daily_review_job,
                 trigger=CronTrigger(
                     minute=fb_minute, hour=fb_hour,
@@ -178,7 +237,8 @@ class AutomobileScheduler:
             )
 
         # ── Job 2: Monthly forecast (1st of month 9:00 am IST = 03:30 UTC) ──
-        scheduler.add_job(
+        self._add_job(
+            scheduler,
             func=self._monthly_forecast_job,
             trigger=CronTrigger(
                 day=1, hour=9, minute=0, timezone="Asia/Kolkata",
@@ -192,7 +252,8 @@ class AutomobileScheduler:
         logger.info("[Scheduler] Monthly forecast job: 1st of month at 9:00 am IST")
 
         # ── Job 3: Dec 31 calendar update (11:00 pm IST = 17:30 UTC) ─────────
-        scheduler.add_job(
+        self._add_job(
+            scheduler,
             func=self._calendar_update_job,
             trigger=CronTrigger(
                 month=12, day=31, hour=23, minute=0, timezone="Asia/Kolkata",
@@ -215,7 +276,8 @@ class AutomobileScheduler:
         if macro_enabled:
             # Job 5: Market-hours run — 9:00, 12:00, 15:00 IST weekdays
             # Covers real-time Nifty/market news during NSE trading session.
-            scheduler.add_job(
+            self._add_job(
+                scheduler,
                 func=self._macro_market_news_job,
                 trigger=CronTrigger(
                     hour="9,12,15", minute=0,
@@ -232,7 +294,8 @@ class AutomobileScheduler:
 
             # Job 6: Daily policy/RBI run — 7:30 IST weekdays
             # Covers overnight policy decisions and top-headlines before market open.
-            scheduler.add_job(
+            self._add_job(
+                scheduler,
                 func=self._macro_daily_news_job,
                 trigger=CronTrigger(
                     hour=7, minute=30,
@@ -250,7 +313,8 @@ class AutomobileScheduler:
             logger.info("[Scheduler] Macro news feed disabled (MACRO_NEWS_ENABLED=false)")
 
         # ── Job 7: Weekly ledger cleanup (Monday 3:30 am IST) ────────────────
-        scheduler.add_job(
+        self._add_job(
+            scheduler,
             func=self._ledger_cleanup_job,
             trigger=CronTrigger(
                 day_of_week="mon",
@@ -268,7 +332,8 @@ class AutomobileScheduler:
 
         # ── Job 8: Monthly scorecard (1st of month 2:00 am IST) ──────────────
         if getattr(settings, "SCORECARD_ENABLED", True):
-            scheduler.add_job(
+            self._add_job(
+                scheduler,
                 func=self._scorecard_monthly_job,
                 trigger=CronTrigger(
                     day=1, hour=2, minute=0, timezone="Asia/Kolkata",
@@ -285,7 +350,8 @@ class AutomobileScheduler:
 
         # ── Job 9: Weekly event ingestion (Saturday 10:00 am IST) ────────────
         if getattr(settings, "RL_EVENT_INGEST_ENABLED", True):
-            scheduler.add_job(
+            self._add_job(
+                scheduler,
                 func=self._event_ingest_job,
                 trigger=CronTrigger(
                     day_of_week="sat", hour=10, minute=0, timezone="Asia/Kolkata",
@@ -304,7 +370,8 @@ class AutomobileScheduler:
         # One hour after event ingestion, so questions raised by that morning's
         # filings ingestion are immediately researchable.
         if getattr(settings, "RL_RESEARCH_LOOP_ENABLED", True):
-            scheduler.add_job(
+            self._add_job(
+                scheduler,
                 func=self._research_loop_job,
                 trigger=CronTrigger(
                     day_of_week="sat", hour=11, minute=0, timezone="Asia/Kolkata",
@@ -320,7 +387,8 @@ class AutomobileScheduler:
             logger.info("[Scheduler] Research loop job disabled (RL_RESEARCH_LOOP_ENABLED=false)")
 
         # ── Job 10: Pre-open shock check (08:45 IST weekdays, before 09:15 open) ──
-        scheduler.add_job(
+        self._add_job(
+            scheduler,
             func=self._preopen_shock_check_job,
             trigger=CronTrigger(
                 day_of_week="mon-fri", hour=8, minute=45, timezone="Asia/Kolkata",
@@ -340,7 +408,8 @@ class AutomobileScheduler:
             for slot, hhmm in (("am", settings.EVENTS_MORNING), ("pm", settings.EVENTS_EVENING)):
                 try:
                     hour, minute = (int(part) for part in str(hhmm).split(":"))
-                    scheduler.add_job(
+                    self._add_job(
+                        scheduler,
                         func=self._company_events_job,
                         args=[slot],
                         trigger=CronTrigger(day_of_week="mon-fri", hour=hour, minute=minute,
@@ -361,7 +430,8 @@ class AutomobileScheduler:
 
         # ── Job 11: Daily bhavcopy sync (19:00 IST weekdays — EOD data settles ~18:30) ──
         if getattr(settings, "DISCOVERY_ENABLED", False):
-            scheduler.add_job(
+            self._add_job(
+                scheduler,
                 func=self._bhavcopy_sync_job,
                 trigger=CronTrigger(
                     day_of_week="mon-fri", hour=19, minute=0, timezone="Asia/Kolkata",
@@ -379,7 +449,8 @@ class AutomobileScheduler:
         # ── Job 12: Weekly discovery funnel (Sat 12:30 IST — after event-ingest
         # 10:00 and research-loop 11:00, so the week's filings are digested first) ──
         if getattr(settings, "DISCOVERY_ENABLED", False):
-            scheduler.add_job(
+            self._add_job(
+                scheduler,
                 func=self._discovery_weekly_job,
                 trigger=CronTrigger(
                     day_of_week="sat", hour=12, minute=30, timezone="Asia/Kolkata",
@@ -397,7 +468,8 @@ class AutomobileScheduler:
         # ── Job 13: Morning brief (Mon-Fri 08:50 IST — right after the 08:45
         # pre-open shock check, before the 09:15 open; spec §7 M4) ───────────
         if getattr(settings, "DELIVERY_ENABLED", False):
-            scheduler.add_job(
+            self._add_job(
+                scheduler,
                 func=self._morning_brief_job,
                 trigger=CronTrigger(
                     day_of_week="mon-fri", hour=8, minute=50, timezone="Asia/Kolkata",
@@ -411,7 +483,8 @@ class AutomobileScheduler:
             logger.info("[Scheduler] Morning brief job: weekdays at 8:50 am IST")
 
             # ── Job 14: Weekly review + index watch (Sun 18:00 IST) ─────────
-            scheduler.add_job(
+            self._add_job(
+                scheduler,
                 func=self._weekly_review_job,
                 trigger=CronTrigger(
                     day_of_week="sun", hour=18, minute=0, timezone="Asia/Kolkata",
@@ -430,7 +503,8 @@ class AutomobileScheduler:
         # Always on: the local rotation under data/backups/ is free. Each
         # archive is restore-drilled; a passing one goes off-site encrypted
         # when BACKUP_OFFSITE_TARGET is configured. Nothing is emailed.
-        scheduler.add_job(
+        self._add_job(
+            scheduler,
             func=self._backup_job,
             trigger=CronTrigger(hour=23, minute=30, timezone="Asia/Kolkata"),
             id="data_backup_nightly",
@@ -445,7 +519,8 @@ class AutomobileScheduler:
         # Reads atlas.db user_instruments, writes only aggregate demand/cadence
         # back to instruments. Runs before the backup so the archive captures
         # the recomputed universe. Dormant no-op until ATLAS_ENABLED is set.
-        scheduler.add_job(
+        self._add_job(
+            scheduler,
             func=self._universe_recompute_job,
             trigger=CronTrigger(hour=23, minute=0, timezone="Asia/Kolkata"),
             id="atlas_universe_recompute",
@@ -460,7 +535,8 @@ class AutomobileScheduler:
         # Buckets the day's llm_calls cost by user_id (NULL = shared brain) into
         # cost_by_user_day. Dormant no-op until ATLAS_ENABLED. Runs between the
         # universe recompute (23:00) and the backup (23:30).
-        scheduler.add_job(
+        self._add_job(
+            scheduler,
             func=self._cost_rollup_job,
             trigger=CronTrigger(hour=23, minute=15, timezone="Asia/Kolkata"),
             id="atlas_cost_rollup",
@@ -474,7 +550,8 @@ class AutomobileScheduler:
         # ── Job 18: Atlas retention prune (23:20 IST daily — Atlas C9) ──────
         # Bounds ticker_verdicts / outbox / value_history / sessions; all caps
         # via cfg(), None = keep-all. Dormant no-op until ATLAS_ENABLED.
-        scheduler.add_job(
+        self._add_job(
+            scheduler,
             func=self._retention_job,
             trigger=CronTrigger(hour=23, minute=20, timezone="Asia/Kolkata"),
             id="atlas_retention",
@@ -489,7 +566,8 @@ class AutomobileScheduler:
         # After atlas_retention so the day's ledgers have settled. Read-only
         # over the learning stack — it can never contaminate a validation run.
         if cfg("audit.enabled", fallback=True):
-            scheduler.add_job(
+            self._add_job(
+                scheduler,
                 func=self._audit_nightly_job,
                 trigger=CronTrigger(hour=23, minute=45, timezone="Asia/Kolkata"),
                 id="audit_nightly",
@@ -524,7 +602,8 @@ class AutomobileScheduler:
                 ("pm", settings.IPO_REFRESH_HOUR_LIVE,
                  settings.IPO_REFRESH_MINUTE_LIVE),
             ):
-                scheduler.add_job(
+                self._add_job(
+                    scheduler,
                     func=self._ipo_refresh_job,
                     trigger=CronTrigger(hour=hour, minute=minute,
                                         timezone="Asia/Kolkata"),
@@ -551,7 +630,8 @@ class AutomobileScheduler:
         # nothing it produces reaches a surface until IPO-5b passes its gate.
         # Shares 19:00 with bhavcopy_daily_sync on weekdays; no common store.
         if cfg("ipo.enabled", fallback=True):
-            scheduler.add_job(
+            self._add_job(
+                scheduler,
                 func=self._ipo_deep_dive_job,
                 trigger=CronTrigger(hour=settings.IPO_DEEP_DIVE_HOUR,
                                     minute=settings.IPO_DEEP_DIVE_MINUTE,
@@ -570,7 +650,8 @@ class AutomobileScheduler:
         # open today" notice delivered at 23:45 has already wasted the day it
         # is announcing. 06:30 on a Saturday leaves the whole weekend to act.
         if cfg("watchdog.enabled", fallback=True):
-            scheduler.add_job(
+            self._add_job(
+                scheduler,
                 func=self._watchdog_job,
                 trigger=CronTrigger(hour=int(cfg("watchdog.hour", fallback=6)),
                                     minute=int(cfg("watchdog.minute", fallback=30)),
@@ -587,7 +668,8 @@ class AutomobileScheduler:
             # After the 18:00 weekly review and the 19:00 IPO deep dive. One
             # message to the owner on every open watch of a deployed story;
             # a violation does not wait for it (the 06:30 run alerts it).
-            scheduler.add_job(
+            self._add_job(
+                scheduler,
                 func=self._watch_report_job,
                 trigger=CronTrigger(day_of_week="sun", hour=20, minute=0,
                                     timezone="Asia/Kolkata"),
@@ -602,6 +684,17 @@ class AutomobileScheduler:
             logger.info("[Scheduler] Watchdog job disabled (watchdog.enabled=false)")
 
         return scheduler
+
+    @staticmethod
+    def _add_job(scheduler, *, func, trigger, id, misfire_grace_time, **kwargs) -> None:
+        """Register one job, wrapped so every run records its outcome (SA-036).
+        The only call to the scheduler's add_job: a job registered any other
+        way would run unrecorded, and test_job_runs_sa036.py fails on it."""
+        from services.scheduler.python.job_runs import RecordedJob
+        scheduler.add_job(
+            func=RecordedJob(id, func, trigger, misfire_grace_time),
+            trigger=trigger, id=id, misfire_grace_time=misfire_grace_time, **kwargs,
+        )
 
     def _on_job_error(self, event) -> None:
         """EVENT_JOB_ERROR hook — one critical ops alert per crashed job run
@@ -619,17 +712,21 @@ class AutomobileScheduler:
     # Job implementations
     # ------------------------------------------------------------------
 
-    def _bhavcopy_sync_job(self) -> None:
+    def _bhavcopy_sync_job(self) -> dict:
         """Top up the EOD market cache with the last week's trading days.
         days_back=7 self-heals transient NSE outages. Then NSE's
         corporate-action list for every stored session (FIX-034: the price
         view converts splits and bonuses with it, so the weekday review's
         watchlist levels read a list as fresh as the prices). Non-fatal by
-        construction."""
+        construction. SA-036: failed when the sync raised; partial when a day
+        or the action list could not be read."""
         from services.data.fetchers.bhavcopy import sync_recent
         from services.data.fetchers.corporate_action_list import refresh_action_list
 
         _job_banner("Daily Bhavcopy Sync")
+        result: dict | None = None
+        listed: dict | None = None
+        error: Exception | None = None
         try:
             result = sync_recent(days_back=7)
             logger.info(
@@ -637,6 +734,7 @@ class AutomobileScheduler:
                 result["synced"], result["skipped"], result["failed"], result["pruned"],
             )
         except Exception as exc:
+            error = exc
             logger.error("[Scheduler] Bhavcopy sync FAILED: %s", exc, exc_info=True)
         try:
             listed = refresh_action_list()
@@ -644,12 +742,37 @@ class AutomobileScheduler:
                         listed["fresh"], listed["rows"], listed["from"], listed["to"],
                         f" error={listed['error']}" if listed["error"] else "")
         except Exception as exc:
+            error = error or exc
             logger.error("[Scheduler] Corporate-action list FAILED: %s", exc, exc_info=True)
         _job_banner("Daily Bhavcopy Sync", done=True)
 
-    def _discovery_weekly_job(self) -> None:
+        days_failed = [str(d) for d in (result or {}).get("failed") or []]
+        list_error = (str(listed.get("error") or "") if listed is not None
+                      else f"raised {type(error).__name__}")
+        if result is None:
+            status = FAILED
+        elif days_failed or list_error:
+            status = PARTIAL
+        else:
+            status = OK
+        notes = [f"sync raised: {error}" if result is None else "",
+                 f"days not synced: {', '.join(days_failed)}" if days_failed else "",
+                 f"corporate-action list: {list_error}" if list_error else ""]
+        return outcome(
+            status,
+            produced={"days_synced": int((result or {}).get("synced") or 0),
+                      "days_failed": len(days_failed),
+                      "action_rows": int((listed or {}).get("rows") or 0)},
+            error_type=type(error).__name__ if error else None,
+            note="; ".join(n for n in notes if n) or None,
+            sync=result, action_list=listed,
+        )
+
+    def _discovery_weekly_job(self) -> dict:
         """Weekly discovery funnel (spec §6): non-fatal by construction —
-        run_discovery_cycle() contains every stage failure."""
+        run_discovery_cycle() contains every stage failure. SA-036: failed
+        when it raised or dived nothing it screened; partial when a stage
+        reported an error."""
         from core.discovery import run_discovery_cycle
         from core.discovery.sector_naming import counts_line
 
@@ -692,30 +815,73 @@ class AutomobileScheduler:
                 pass
         except Exception as exc:
             logger.error("[Scheduler] Discovery FAILED: %s", exc, exc_info=True)
+            _job_banner("Weekly Discovery Funnel", done=True)
+            return failed(exc)
         _job_banner("Weekly Discovery Funnel", done=True)
 
-    def _ipo_refresh_job(self) -> None:
+        candidates = int(result.get("candidates") or 0)
+        dives = int(result.get("deep_dives") or 0)
+        errors = [str(e) for e in result.get("errors") or []]
+        if candidates and not dives:
+            status = FAILED
+        elif errors:
+            status = PARTIAL
+        else:
+            status = OK
+        return outcome(
+            status,
+            produced={"candidates": candidates, "deep_dives": dives,
+                      "shelf_added": int((result.get("shelf") or {}).get("added") or 0),
+                      "paper_reviewed": int((result.get("paper") or {}).get("reviewed") or 0)},
+            note=("no deep dive of the week's candidates" if status == FAILED
+                  else "; ".join(errors) or None),
+            universe_size=result.get("universe_size"), errors=errors,
+        )
+
+    def _ipo_refresh_job(self) -> dict:
         """IPO calendar + bid-ladder refresh (PI Prospect P0). Never raises:
         refresh_ipo_cache() contains its own failures and keeps a stale cache
-        rather than emptying one."""
+        rather than emptying one. SA-036: failed when NSE's lists could not be
+        read (the stale cache stands); partial when an open issue's bid ladder
+        could not be (the 23 Sep 17:45 run read 0 of 5)."""
         from services.data.fetchers.ipo import refresh_ipo_cache
 
         _job_banner("IPO Refresh")
         try:
             result = refresh_ipo_cache()
+            ladders = result.get("ladders") or {}
             logger.info(
-                "[Scheduler] IPO refresh — current=%d upcoming=%d past=%d degraded=%s",
+                "[Scheduler] IPO refresh — current=%d upcoming=%d past=%d degraded=%s "
+                "ladders=%s/%s",
                 len(result.get("current", [])), len(result.get("upcoming", [])),
                 len(result.get("past", [])), result.get("degraded"),
+                ladders.get("fetched", 0), ladders.get("attempted", 0),
             )
         except Exception as exc:
             logger.error("[Scheduler] IPO refresh FAILED: %s", exc, exc_info=True)
+            _job_banner("IPO Refresh", done=True)
+            return failed(exc)
         _job_banner("IPO Refresh", done=True)
 
-    def _ipo_deep_dive_job(self) -> None:
+        lists = {name: len(result.get(name) or []) for name in ("current", "upcoming", "past")}
+        if result.get("degraded"):
+            return outcome(FAILED, note="NSE's IPO lists could not be read; the stale cache "
+                                        "stands", lists=lists)
+        attempted = int(ladders.get("attempted") or 0)
+        fetched = int(ladders.get("fetched") or 0)
+        status = PARTIAL if fetched < attempted else OK
+        return outcome(
+            status, expected={"ladders": attempted}, produced={"ladders": fetched},
+            note=f"bid ladders {fetched} of {attempted}" if status == PARTIAL else None,
+            lists=lists, ladders_enabled=bool(ladders.get("enabled", True)),
+        )
+
+    def _ipo_deep_dive_job(self) -> dict:
         """IPO T-1 deep dive + post-close re-read (PI Prospect P3, IPO-4a).
         Never raises: run_deep_dive_sweep() contains every stage failure and
-        returns a summary either way."""
+        returns a summary either way. SA-036: an issue is produced when its
+        verdict is stored (written now, or already there); an issue over the
+        sweep's cap is not due."""
         from core.ipo.deep_dive import run_deep_dive_sweep
 
         _job_banner("IPO Deep Dive")
@@ -729,31 +895,34 @@ class AutomobileScheduler:
                 result.get("unread", 0), result.get("errors", 0), result.get("over_cap"),
                 result.get("skipped"), result.get("pruned", 0),
             )
-            try:
-                # Last-run-outcome surface for GET /scheduler/status, same as
-                # daily_review — the per-issue detail stays in the log.
-                from services.data.stores.job_outcomes import record_job_outcome
-                record_job_outcome(
-                    "ipo_deep_dive",
-                    on=result.get("on"),
-                    enabled=result.get("enabled"),
-                    candidates=result.get("candidates", 0),
-                    analysed=result.get("analysed", 0),
-                    written=result.get("written", 0),
-                    deduped=result.get("deduped", 0),
-                    unread=result.get("unread", 0),
-                    errors=result.get("errors", 0),
-                    over_cap=result.get("over_cap", []),
-                )
-            except Exception:
-                pass
         except Exception as exc:
             logger.error("[Scheduler] IPO deep dive FAILED: %s", exc, exc_info=True)
+            _job_banner("IPO Deep Dive", done=True)
+            return failed(exc)
         _job_banner("IPO Deep Dive", done=True)
 
-    def _morning_brief_job(self) -> None:
+        # The per-issue detail stays in the log.
+        detail = {"on": result.get("on"), "enabled": result.get("enabled"),
+                  **{k: int(result.get(k) or 0) for k in
+                     ("candidates", "analysed", "written", "deduped", "unread", "errors")},
+                  "over_cap": list(result.get("over_cap") or [])}
+        if result.get("enabled") is False:
+            return skipped("IPO_DEEP_DIVE_ENABLED is off", **detail)
+        if result.get("error"):
+            return outcome(FAILED, note=f"the sweep failed: {result['error']}", **detail)
+        due = max(detail["candidates"] - len(detail["over_cap"]), 0)
+        stored = detail["written"] + detail["deduped"]
+        status = by_count(due, stored)
+        return outcome(
+            status, expected={"issues": due}, produced={"issues": stored},
+            note=(f"{detail['errors']} error(s), {detail['unread']} unread"
+                  if status != OK else None),
+            **detail,
+        )
+
+    def _morning_brief_job(self) -> dict:
         """Morning brief (spec §7): run_morning_brief() never raises and skips
-        non-trading days internally."""
+        non-trading days internally. SA-036: one brief due per active user."""
         from core.delivery.brief import run_morning_brief
 
         _job_banner("Morning Brief")
@@ -762,27 +931,54 @@ class AutomobileScheduler:
             logger.info("[Scheduler] Morning brief — %s", result)
         except Exception as exc:
             logger.error("[Scheduler] Morning brief FAILED: %s", exc, exc_info=True)
+            _job_banner("Morning Brief", done=True)
+            return failed(exc)
         _job_banner("Morning Brief", done=True)
+        if result.get("status") == "not_trading_day":
+            return skipped("not a trading day")
+        due, built = int(result.get("users_due") or 0), int(result.get("users") or 0)
+        return outcome(by_count(due, built), expected={"briefs": due},
+                       produced={"briefs": built}, date=result.get("date"))
 
-    def _weekly_review_job(self) -> None:
-        """Weekly review + index-constituent diff (spec §7 / §10 Phase C)."""
+    def _weekly_review_job(self) -> dict:
+        """Weekly review + index-constituent diff (spec §7 / §10 Phase C).
+        SA-036: one review due per active user; partial when an index could
+        not be read."""
         from core.delivery.index_watch import run_index_watch
         from core.delivery.weekly import run_weekly_review
 
         _job_banner("Weekly Review + Index Watch")
+        idx: dict | None = None
+        idx_error: Exception | None = None
         try:
             idx = run_index_watch()
             logger.info("[Scheduler] Index watch — %s", idx)
         except Exception as exc:
+            idx_error = exc
             logger.error("[Scheduler] Index watch FAILED: %s", exc, exc_info=True)
         try:
             result = run_weekly_review()
             logger.info("[Scheduler] Weekly review — %s", result)
         except Exception as exc:
             logger.error("[Scheduler] Weekly review FAILED: %s", exc, exc_info=True)
+            _job_banner("Weekly Review + Index Watch", done=True)
+            return failed(exc, index_watch=idx)
         _job_banner("Weekly Review + Index Watch", done=True)
 
-    def _daily_review_job(self) -> None:
+        due, built = int(result.get("users_due") or 0), int(result.get("users") or 0)
+        status = by_count(due, built)
+        degraded = list((idx or {}).get("degraded") or [])
+        index_note = (f"index watch raised {type(idx_error).__name__}" if idx is None
+                      else f"indices not read: {', '.join(degraded)}" if degraded else "")
+        if status == OK and index_note:
+            status = PARTIAL
+        return outcome(
+            status, expected={"reviews": due}, produced={"reviews": built},
+            error_type=type(idx_error).__name__ if idx_error else None,
+            note=index_note or None, index_watch=idx, date=result.get("date"),
+        )
+
+    def _daily_review_job(self) -> dict:
         """
         Review the previous trading session for all configured tickers.
         Holiday-aware (AUD-051): the day after a weekday NSE holiday reviews
@@ -946,28 +1142,20 @@ class AutomobileScheduler:
 
         # SA-004: count the cohort. A second run for the same session (the day
         # after a weekday holiday) merges with the first rather than replacing it.
-        previous = None
+        # SA-036 (SA-004 review F1): the earlier record is read from a file, so
+        # a record this code cannot merge must not stop the alerts and the
+        # portfolio pipeline below. It is then counted as this run alone.
+        required_syms = [e["sym"] for e in ticker_entries]
         try:
-            from services.data.stores.job_outcomes import load_job_outcomes
-            previous = load_job_outcomes().get("daily_review")
+            record, detail = _count_review_cohort(
+                date_iso, required_syms, outcomes, excluded, duplicates,
+                previous=_previous_review_record())
         except Exception as exc:
-            logger.warning("[Scheduler] Could not read the previous review outcome: %s", exc)
-        record = ro.summarize(
-            date_iso, [e["sym"] for e in ticker_entries], outcomes,
-            excluded=excluded, duplicates=duplicates, previous=previous,
-        )
-        detail = ro.missing_detail(record)
-        logger.log(
-            logging.INFO if record["cohort_complete"] else logging.WARNING,
-            "[Scheduler] Daily review %s: %d/%d required outcomes (completed %d, degraded %d); "
-            "skipped %d, data_gated %d, failed %d; attempted %d over %d run(s), retried %d; "
-            "excluded %d, duplicates %d%s",
-            date_iso, record["produced"], record["required"], record["completed"],
-            record["degraded"], record["skipped"], record["data_gated"], record["failed"],
-            record["attempted"], record["runs"], len(record["retried"]),
-            len(record["excluded"]), len(record["duplicates"]),
-            f" — missing: {detail}" if detail else "",
-        )
+            logger.warning(
+                "[Scheduler] Could not merge the earlier run's record for %s (%s: %s); "
+                "counting this run alone", date_iso, type(exc).__name__, exc)
+            record, detail = _count_review_cohort(
+                date_iso, required_syms, outcomes, excluded, duplicates, previous=None)
 
         try:
             # AUD-039: "all reviews failed but the job logged complete" must page.
@@ -1010,29 +1198,47 @@ class AutomobileScheduler:
                 exc, exc_info=True,
             )
 
-        try:
-            # AUD-090d: last-run-outcome surface for GET /scheduler/status.
-            from services.data.stores.job_outcomes import record_job_outcome
-            record_job_outcome(
-                "daily_review",
-                **ro.with_pipeline(record, pipeline),
-                stragglers=stragglers,
-                pipeline_error=pipeline_error,
-                news_fetched=news_fetched,     # F5 sensing telemetry
-                news_blind=news_blind,
-                news_macro_rescued=news_macro_rescued,   # F2 attribution telemetry
-            )
-        except Exception:
-            pass
-
         _job_banner("RL Daily Review", done=True)
 
-    def _monthly_forecast_job(self) -> None:
+        # AUD-090d / SA-036: the run's outcome; the wrapper records it for
+        # GET /scheduler/status and the job_runs history. The record keeps
+        # SA-004's own status word (empty when every ticker is disabled).
+        job_record = {
+            **ro.with_pipeline(record, pipeline),
+            "stragglers": stragglers,
+            "pipeline_error": pipeline_error,
+            "news_fetched": news_fetched,     # F5 sensing telemetry
+            "news_blind": news_blind,
+            "news_macro_rescued": news_macro_rescued,   # F2 attribution telemetry
+        }
+        status = _REVIEW_RUN_STATUS.get(job_record["status"], FAILED)
+        notes = [f"missing: {detail}" if detail else "",
+                 f"pipeline {pipeline}" + (f": {pipeline_error}" if pipeline_error else "")
+                 if pipeline not in ("completed", "disabled") else ""]
+        return outcome(
+            status,
+            expected={"reviews": record["required"]},
+            produced={"reviews": record["produced"]},
+            note=("every managed ticker is disabled" if job_record["status"] == "empty"
+                  else "; ".join(n for n in notes if n) or None),
+            detail=job_record,
+        )
+
+    def _monthly_forecast_job(self) -> dict:
         """
         Generate fresh 30-day prediction envelopes on the 1st of each month.
         Runs the full 9-agent analysis per ticker — takes ~2 min/ticker.
+
+        SA-036 (SA-003 review F1): the outcome names each withheld ticker. A
+        ticker is withheld when its analysis abstained (the decision gate) or
+        produced nothing (CLEAN-005); it has no envelope until next month's
+        run or a restart's self-heal, so its reviews skip and its ADDs stay
+        blocked meanwhile.
         """
-        from core.intelligence.rl.workflows.generate_forecast import generate_forecast
+        from core.intelligence.rl.workflows.generate_forecast import (
+            InsufficientDataError,
+            generate_forecast,
+        )
 
         today = date.today()
         ticker_entries = get_active_tickers_with_sector()
@@ -1041,26 +1247,50 @@ class AutomobileScheduler:
             "[Scheduler] Active tickers for this run: %s",
             [e["sym"] for e in ticker_entries],
         )
+        built: list[str] = []
+        withheld: list[str] = []
+        failures: dict[str, str] = {}
         for entry in ticker_entries:
             ticker = entry["sym"]
             sector = entry.get("sector", "automobile")
             logger.info("[Scheduler] Generating forecast for %s (sector=%s) ...", ticker, sector)
             try:
                 env = generate_forecast(ticker, sector=sector)
+                built.append(ticker)
                 logger.info(
                     "[Scheduler] Forecast OK: %s sector=%s cycle=%s horizon=%dd base=₹%.2f weights=v%d",
                     ticker, sector, env.cycle_id, len(env.daily_forecasts),
                     env.base_close, env.weight_version_used,
                 )
             except AnalysisUnavailable:
+                withheld.append(ticker)
                 continue    # CLEAN-005: no envelope; logged and counted by the orchestrator
+            except InsufficientDataError as exc:
+                withheld.append(ticker)    # SA-003: the gate withheld it; logged below
+                logger.error(
+                    "[Scheduler] Monthly forecast FAILED for %s: %s", ticker, exc, exc_info=True
+                )
             except Exception as exc:
+                failures[ticker] = type(exc).__name__
                 logger.error(
                     "[Scheduler] Monthly forecast FAILED for %s: %s", ticker, exc, exc_info=True
                 )
         _job_banner("RL Monthly Forecast", done=True)
 
-    def _calendar_update_job(self) -> None:
+        if not ticker_entries:
+            return skipped("no enabled ticker", month=f"{today.year}-{today.month:02d}")
+        notes = [f"withheld: {', '.join(withheld)}" if withheld else "",
+                 "failed: " + ", ".join(f"{t} ({e})" for t, e in failures.items())
+                 if failures else ""]
+        return outcome(
+            by_count(len(ticker_entries), len(built)),
+            expected={"envelopes": len(ticker_entries)}, produced={"envelopes": len(built)},
+            error_type=next(iter(failures.values()), None),
+            note="; ".join(n for n in notes if n) or None,
+            month=f"{today.year}-{today.month:02d}", withheld=withheld, failed=failures,
+        )
+
+    def _calendar_update_job(self) -> dict:
         """Fetch NSE holidays for next year and hot-reload the calendar."""
         _job_banner("NSE Calendar Update (Dec 31 annual)")
         try:
@@ -1069,9 +1299,12 @@ class AutomobileScheduler:
             logger.info("[Scheduler] Calendar update complete")
         except Exception as exc:
             logger.error("[Scheduler] Calendar update FAILED: %s", exc, exc_info=True)
+            _job_banner("NSE Calendar Update", done=True)
+            return failed(exc)
         _job_banner("NSE Calendar Update", done=True)
+        return outcome(OK)
 
-    def _macro_market_news_job(self) -> None:
+    def _macro_market_news_job(self) -> dict:
         """
         Macro news — market-hours run (9:00 / 12:00 / 15:00 IST weekdays).
         Queries Serper /news for real-time Nifty/market developments.
@@ -1087,9 +1320,14 @@ class AutomobileScheduler:
             )
         except Exception as exc:
             logger.error("[Scheduler] Macro market-hours FAILED: %s", exc, exc_info=True)
+            _job_banner("Macro News — Market Hours", done=True)
+            return failed(exc)
         _job_banner("Macro News — Market Hours", done=True)
+        # A quiet market adds nothing new; that is not a shortfall.
+        return outcome(OK, produced={"new_entries": int(result.get("new_entries") or 0)},
+                       iterations=result.get("iterations"))
 
-    def _macro_daily_news_job(self) -> None:
+    def _macro_daily_news_job(self) -> dict:
         """
         Macro news — daily pre-market run (7:30 IST weekdays).
         Queries policy/RBI Serper news + NewsAPI top-headlines.
@@ -1105,43 +1343,82 @@ class AutomobileScheduler:
             )
         except Exception as exc:
             logger.error("[Scheduler] Macro daily FAILED: %s", exc, exc_info=True)
+            _job_banner("Macro News — Daily Policy/RBI", done=True)
+            return failed(exc)
         _job_banner("Macro News — Daily Policy/RBI", done=True)
+        return outcome(OK, produced={"new_entries": int(result.get("new_entries") or 0)},
+                       iterations=result.get("iterations"))
 
-    def _backup_job(self) -> None:
+    def _backup_job(self) -> dict:
         """Job 15 — nightly data/ backup (AUD-088, SA-007). Archive-creation
         and restore-drill failures raise so the EVENT_JOB_ERROR listener pages
-        a human; a missing off-site copy only warns, and the watchdog's
-        backup_recoverable check reports it."""
+        a human (SA-036's wrapper records them as failed first); a missing
+        off-site copy only warns, and the watchdog's backup_recoverable check
+        reports it. SA-036: partial when an off-site target is configured and
+        the copy was not confirmed; with no target the local archive is the
+        whole job."""
         from services.data.backup import run_backup_job
+        from services.data.offsite import config_from_settings
         summary = run_backup_job()
         logger.info("[Scheduler] nightly backup done: offsite=%s bytes=%d",
                     summary.get("offsite_confirmed"), summary.get("bytes", 0))
+        try:
+            target = bool(config_from_settings().target)
+        except Exception as exc:
+            logger.warning("[Scheduler] off-site target unknown (non-fatal): %s", exc)
+            target = True       # unknown: do not call a missing copy fine
+        offsite = bool(summary.get("offsite_confirmed"))
+        status = PARTIAL if target and not offsite else OK
+        return outcome(
+            status,
+            produced={"archives": 1, "offsite_copies": int(offsite)},
+            note=(f"no confirmed off-site copy: {summary.get('offsite_reason')}"
+                  if status == PARTIAL else None),
+            offsite_target=target, **summary,
+        )
 
-    def _universe_recompute_job(self) -> None:
+    def _universe_recompute_job(self) -> dict:
         """Job 16 — Atlas Universe recompute (C4). No-op unless ATLAS_ENABLED;
         recompute_universe() is hot-path safe (never raises)."""
         from core.portfolio.universe import recompute_universe
         result = recompute_universe()
         logger.info("[Scheduler] universe recompute: %s", result)
+        if result.get("status") == "disabled":
+            return skipped("ATLAS_ENABLED is off")
+        if result.get("status") != "ok":
+            return outcome(FAILED, note=str(result.get("error") or result)[:300])
+        return outcome(OK, produced={"instruments": int(result.get("instruments") or 0)},
+                       detail=result)
 
-    def _cost_rollup_job(self) -> None:
+    def _cost_rollup_job(self) -> dict:
         """Job 17 — Atlas cost-by-user rollup (C8, BP4). Dormant unless
         ATLAS_ENABLED; rollup_cost_by_user_day() is hot-path safe (never raises)."""
         from services.data.stores import atlas_store
         if not atlas_store.enabled():
-            return
+            return skipped("ATLAS_ENABLED is off")
         from services.data.stores.log_store import rollup_cost_by_user_day
         result = rollup_cost_by_user_day()
         logger.info("[Scheduler] cost rollup: %s", result)
+        if not result.get("day"):
+            return outcome(FAILED, note="telemetry.db could not be opened")
+        return outcome(OK, produced={"buckets": int(result.get("buckets") or 0)},
+                       day=result.get("day"))
 
-    def _retention_job(self) -> None:
+    def _retention_job(self) -> dict:
         """Job 18 — Atlas retention prune (C9). No-op unless ATLAS_ENABLED;
-        run_retention() is hot-path safe (never raises)."""
+        run_retention() is hot-path safe (never raises). SA-036: partial when
+        a store's prune failed."""
         from core.portfolio.retention import run_retention
         result = run_retention()
         logger.info("[Scheduler] retention prune: %s", result)
+        if result.get("skipped"):
+            return skipped(f"{result['skipped']}")
+        broken = sorted(name for name, value in result.items() if value == "error")
+        return outcome(PARTIAL if broken else OK,
+                       note=f"prune failed: {', '.join(broken)}" if broken else None,
+                       detail=result)
 
-    def _ledger_cleanup_job(self) -> None:
+    def _ledger_cleanup_job(self) -> dict:
         """
         Downgrade stale single-ticker market-wide/sector-wide lessons weekly.
         Runs Monday at 3:30 am IST — well before any market activity.
@@ -1157,6 +1434,9 @@ class AutomobileScheduler:
 
         tickers = _active_tickers()
         _job_banner(f"Weekly Ledger Cleanup — {len(tickers)} tickers")
+        cleaned = 0
+        lessons_modified = 0
+        failures: dict[str, str] = {}
         for ticker in tickers:
             try:
                 sector = sectors.get(ticker, "automobile")
@@ -1215,6 +1495,7 @@ class AutomobileScheduler:
                     store.save_learning_ledger(ticker_ledger)
 
                 total_modified = n_market + n_sector + n_ticker
+                lessons_modified += total_modified
                 if total_modified:
                     logger.info(
                         "[Scheduler] Ledger cleanup %s: %d lessons modified "
@@ -1234,15 +1515,29 @@ class AutomobileScheduler:
                             logger.info("[Scheduler] Distilled dossier for %s", ticker)
                 except Exception as exc:
                     logger.warning("[Scheduler] Dossier distillation failed for %s: %s", ticker, exc)
+                cleaned += 1
             except Exception as exc:
+                failures[ticker] = type(exc).__name__
                 logger.warning("[Scheduler] Ledger cleanup failed for %s: %s", ticker, exc, exc_info=True)
         _job_banner("Weekly Ledger Cleanup", done=True)
+        if not tickers:
+            return skipped("no enabled ticker")
+        return outcome(
+            by_count(len(tickers), cleaned),
+            expected={"tickers": len(tickers)},
+            produced={"tickers": cleaned, "lessons_modified": lessons_modified},
+            error_type=next(iter(failures.values()), None),
+            note=("failed: " + ", ".join(f"{t} ({e})" for t, e in failures.items())
+                  if failures else None),
+            failed=failures,
+        )
 
-    def _audit_nightly_job(self) -> None:
+    def _audit_nightly_job(self) -> dict:
         """Grade matured calls, then check the breach rules.
 
         Never raises: the auditor must not be able to take down the scheduler
-        it shares a process with.
+        it shares a process with. SA-036: failed when grading raised; partial
+        when a matured call could not be priced or the breach check raised.
         """
         from datetime import date as _d
         _job_banner("Audit — nightly grading")
@@ -1280,8 +1575,10 @@ class AutomobileScheduler:
         except Exception as exc:
             logger.warning("[Scheduler] audit grading failed: %s", exc, exc_info=True)
             _job_banner("Audit — nightly grading", done=True)
-            return
+            return failed(exc)
 
+        breach_error: Exception | None = None
+        breaches: list = []
         try:
             report = build_audit_report()
             breaches = evaluate_breaches(report)
@@ -1293,10 +1590,25 @@ class AutomobileScheduler:
                 logger.info("[Scheduler] audit verdict %s — no breaches",
                             report.get("verdict"))
         except Exception as exc:
+            breach_error = exc
             logger.warning("[Scheduler] audit breach check failed: %s", exc, exc_info=True)
         _job_banner("Audit — nightly grading", done=True)
 
-    def _watchdog_job(self) -> None:
+        status = by_count(expected, produced)
+        if breach_error is not None and status == OK:
+            status = PARTIAL
+        notes = [f"{expected - produced} matured call(s) could not be priced"
+                 if produced < expected else "",
+                 f"breach check raised {type(breach_error).__name__}" if breach_error else ""]
+        return outcome(
+            status, expected={"graded": expected}, produced={"graded": produced},
+            error_type=type(breach_error).__name__ if breach_error else None,
+            note="; ".join(n for n in notes if n) or None,
+            already_present=int(summary.get("already_present", 0)),
+            breaches=[b.get("rule") for b in breaches if isinstance(b, dict)],
+        )
+
+    def _watchdog_job(self) -> dict:
         """Evaluate milestones + invariants and notify on transitions.
 
         Never raises: the watchdog must not take down the scheduler it shares
@@ -1310,11 +1622,17 @@ class AutomobileScheduler:
                         out["evaluated"], out["notified"], out["levels"])
         except Exception as exc:
             logger.error("[Scheduler] watchdog FAILED: %s", exc, exc_info=True)
+            _job_banner("Operational watchdog", done=True)
+            return failed(exc)
         _job_banner("Operational watchdog", done=True)
+        return outcome(OK, produced={"evaluated": int(out.get("evaluated") or 0),
+                                     "notified": int(out.get("notified") or 0)},
+                       levels=out.get("levels"))
 
-    def _watch_report_job(self) -> None:
+    def _watch_report_job(self) -> dict:
         """PR-034: the Sunday report on every open production watch, to the
-        owner only. Never raises, like the watchdog."""
+        owner only. Never raises, like the watchdog. SA-036: partial when
+        there were watches to report and the report was not delivered."""
         _job_banner("Production watch report")
         try:
             from core.ops.watchdog.report import run_watch_report
@@ -1323,15 +1641,24 @@ class AutomobileScheduler:
                         out["listed"], out["delivered"], out["counts"])
         except Exception as exc:
             logger.error("[Scheduler] watch report FAILED: %s", exc, exc_info=True)
+            _job_banner("Production watch report", done=True)
+            return failed(exc)
         _job_banner("Production watch report", done=True)
+        listed, delivered = int(out.get("listed") or 0), bool(out.get("delivered"))
+        status = PARTIAL if listed and not delivered else OK
+        return outcome(status, produced={"watches": listed, "delivered": int(delivered)},
+                       note="the report was not delivered" if status == PARTIAL else None,
+                       counts=out.get("counts"))
 
-    def _scorecard_monthly_job(self) -> None:
+    def _scorecard_monthly_job(self) -> dict:
         """
         Build + persist the previous month's RL scorecard (agent vs control
         LLM vs naive baselines, spec 2026-06-12). Runs on the 1st of every
         month at 2:00 am IST — by then the previous month is fully closed
         out (the last daily review already ran).
         Non-fatal: any failure is logged and the scheduler continues.
+        SA-036: failed when the scorecard was not saved; partial when the
+        Learning Evidence report was not built or its email not accepted.
         """
         from core.intelligence.rl.eval.scorecard import (
             build_scorecard,
@@ -1344,11 +1671,16 @@ class AutomobileScheduler:
         month = _previous_month(current_month)
 
         _job_banner(f"Monthly Scorecard — {month}")
+        scorecard_error: Exception | None = None
+        evidence_error: Exception | None = None
+        sent = False
+        verdict = None
         try:
             sc = build_scorecard(month)
             path = save_scorecard(sc)
             logger.info("[Scheduler] Scorecard for %s saved to %s", month, path)
         except Exception as exc:
+            scorecard_error = exc
             logger.warning("[Scheduler] Monthly scorecard build failed for %s: %s", month, exc, exc_info=True)
 
         # Learning Evidence Report (self-ablation experiment, design 2026-07-19):
@@ -1364,6 +1696,7 @@ class AutomobileScheduler:
             from core.delivery.channels import send_email
 
             report = build_learning_evidence([month])
+            verdict = report.get("verdict")
             json_path, _txt_path = save_report(report)
             logger.info(
                 "[Scheduler] Learning evidence for %s: %s — saved to %s",
@@ -1390,12 +1723,24 @@ class AutomobileScheduler:
                     "the email transport (see the [delivery] line for the reason); "
                     "the report is saved at %s", month, json_path)
         except Exception as exc:
+            evidence_error = exc
             logger.warning(
                 "[Scheduler] Learning evidence build failed for %s: %s", month, exc, exc_info=True
             )
         _job_banner(f"Monthly Scorecard — {month}", done=True)
+        if scorecard_error is not None:
+            return failed(scorecard_error, month=month, evidence_verdict=verdict)
+        status = OK if evidence_error is None and sent else PARTIAL
+        note = (f"the Learning Evidence report raised {type(evidence_error).__name__}"
+                if evidence_error is not None
+                else "the Learning Evidence email was not accepted" if not sent else None)
+        return outcome(
+            status, produced={"scorecards": 1, "evidence_emails": int(bool(sent))},
+            error_type=type(evidence_error).__name__ if evidence_error else None,
+            note=note, month=month, evidence_verdict=verdict,
+        )
 
-    def _event_ingest_job(self) -> None:
+    def _event_ingest_job(self) -> dict:
         """
         Weekly NSE event-driven dossier ingestion (spec 2026-06-12, section 6).
         Runs Saturdays at 10:00 am IST — after Friday's filings have settled.
@@ -1405,22 +1750,26 @@ class AutomobileScheduler:
         from core.intelligence.rl.agents.event_ingestor import EventIngestor
 
         if not getattr(settings, "RL_EVENT_INGEST_ENABLED", True):
-            return
+            return skipped("RL_EVENT_INGEST_ENABLED is off")
 
         sectors = _sector_lookup()
 
         tickers = _active_tickers()
         _job_banner(f"Weekly Event Ingestion — {len(tickers)} tickers")
         total = 0
+        done_tickers = 0
+        failures: dict[str, str] = {}
         for ticker in tickers:
             try:
                 sector = sectors.get(ticker, "automobile")
                 count = EventIngestor().run(ticker, sector)
                 total += count
+                done_tickers += 1
                 logger.info(
                     "[Scheduler] Event ingest %s sector=%s — ingested=%d", ticker, sector, count,
                 )
             except Exception as exc:
+                failures[ticker] = type(exc).__name__
                 logger.warning("[Scheduler] Event ingest failed for %s: %s", ticker, exc, exc_info=True)
         logger.info("[Scheduler] Weekly event ingestion complete — total ingested=%d", total)
         try:
@@ -1431,8 +1780,20 @@ class AutomobileScheduler:
         except Exception:
             pass
         _job_banner("Weekly Event Ingestion", done=True)
+        if not tickers:
+            return skipped("no enabled ticker")
+        # A quiet week ingests nothing new; a ticker that raised is the shortfall.
+        return outcome(
+            by_count(len(tickers), done_tickers),
+            expected={"tickers": len(tickers)},
+            produced={"tickers": done_tickers, "events": total},
+            error_type=next(iter(failures.values()), None),
+            note=("failed: " + ", ".join(f"{t} ({e})" for t, e in failures.items())
+                  if failures else None),
+            failed=failures,
+        )
 
-    def _research_loop_job(self) -> None:
+    def _research_loop_job(self) -> dict:
         """
         Weekly active research of dossier open_questions (spec 2026-06-13,
         section 5). Runs Saturdays at 11:00 am IST — one hour after event
@@ -1443,19 +1804,22 @@ class AutomobileScheduler:
         from core.intelligence.rl.agents.question_researcher import QuestionResearcher
 
         if not getattr(settings, "RL_RESEARCH_LOOP_ENABLED", True):
-            return
+            return skipped("RL_RESEARCH_LOOP_ENABLED is off")
 
         sectors = _sector_lookup()
 
         tickers = _active_tickers()
         _job_banner(f"Weekly Research Loop — {len(tickers)} tickers")
         answered = expired = 0
+        done_tickers = 0
+        failures: dict[str, str] = {}
         for ticker in tickers:
             try:
                 sector = sectors.get(ticker, "automobile")
                 result = QuestionResearcher().run(ticker, sector)
                 answered += result.get("answered", 0)
                 expired += result.get("expired", 0)
+                done_tickers += 1
                 logger.info(
                     "[Scheduler] Research %s sector=%s — selected=%d answered=%d "
                     "partial=%d expired=%d", ticker, sector,
@@ -1463,18 +1827,32 @@ class AutomobileScheduler:
                     result.get("partial", 0), result.get("expired", 0),
                 )
             except Exception as exc:
+                failures[ticker] = type(exc).__name__
                 logger.warning("[Scheduler] Research loop failed for %s: %s", ticker, exc, exc_info=True)
         logger.info(
             "[Scheduler] Weekly research loop complete — answered=%d expired=%d",
             answered, expired)
         _job_banner("Weekly Research Loop", done=True)
+        if not tickers:
+            return skipped("no enabled ticker")
+        return outcome(
+            by_count(len(tickers), done_tickers),
+            expected={"tickers": len(tickers)},
+            produced={"tickers": done_tickers, "answered": answered, "expired": expired},
+            error_type=next(iter(failures.values()), None),
+            note=("failed: " + ", ".join(f"{t} ({e})" for t, e in failures.items())
+                  if failures else None),
+            failed=failures,
+        )
 
-    def _company_events_job(self, slot: str) -> None:
+    def _company_events_job(self, slot: str) -> dict:
         """
         Company-event feed run: NSE filings and company news for every held,
         watched and shelf stock, typed and stored (core/events). Weekdays at
         08:15 and 18:30 IST; skips NSE holidays. run_event_feed never raises,
-        so this job is non-fatal by construction.
+        so this job is non-fatal by construction. SA-036: the feed's own
+        status (ok, partial, failed) is the run's; its switch and a holiday
+        are gates.
         """
         from core.events.feed import run_event_feed
         from core.intelligence.rl.nse_calendar import is_trading_day, now_ist
@@ -1483,12 +1861,11 @@ class AutomobileScheduler:
         if not is_trading_day(today):
             logger.info("[Scheduler] Company events %s skipped: %s is not a trading day",
                         slot, today)
-            return
+            return skipped(f"{today} is not a trading day")
         _job_banner(f"Company Events ({slot})")
         rec = run_event_feed(slot)
-        from services.data.stores.job_outcomes import record_job_outcome
-        record_job_outcome(
-            f"company_events_{slot}",
+        _job_banner(f"Company Events ({slot})", done=True)
+        detail = dict(
             status=rec.get("status"),
             symbols_tracked=rec.get("symbols_tracked"),
             symbols_used=rec.get("symbols_used"),
@@ -1504,9 +1881,20 @@ class AutomobileScheduler:
             ingest=rec.get("ingest"),
             error=rec.get("error"),
         )
-        _job_banner(f"Company Events ({slot})", done=True)
+        feed_status = rec.get("status")
+        if feed_status == "disabled":
+            return skipped("the event feed is switched off", detail=detail)
+        status = {"ok": OK, "partial": PARTIAL}.get(feed_status, FAILED)
+        return outcome(
+            status,
+            produced={"symbols": int(rec.get("symbols_used") or 0),
+                      "events": int(rec.get("events_stored") or 0)},
+            note=(str(rec.get("error") or f"feed status {feed_status!r}")
+                  if status == FAILED else None),
+            detail=detail,
+        )
 
-    def _preopen_shock_check_job(self) -> None:
+    def _preopen_shock_check_job(self) -> dict:
         """
         Pre-open sanity check (Living Envelope, RL Phase 2.5, Component 3).
         Runs weekdays at 08:45 IST — before the 09:15 am NSE open.
@@ -1550,7 +1938,17 @@ class AutomobileScheduler:
                             "[Scheduler] preopen alert emit failed (non-fatal): %s", exc)
         except Exception as exc:
             logger.error("[Scheduler] Pre-open shock check FAILED: %s", exc, exc_info=True)
+            _job_banner("Pre-open Shock Check", done=True)
+            return failed(exc)
         _job_banner("Pre-open Shock Check", done=True)
+        if result.get("skipped"):
+            return skipped(str(result["skipped"]))
+        return outcome(
+            OK,
+            produced={"flagged": len(result.get("flagged") or []),
+                      "reforecasts": len(result.get("reforecasts") or [])},
+            severity=result.get("severity"), direction=result.get("direction"),
+        )
 
     # ------------------------------------------------------------------
     # Public interface

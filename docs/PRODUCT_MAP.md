@@ -175,7 +175,7 @@ parquet for EOD panels. KT section 3 lists every record and its writer.*
 | EOD store | `services/data/stores/eod_store.py` | Parquet, one file per trading day |
 | Chat sessions | `services/data/stores/chat_session_store.py` | `chat_sessions.db` |
 | Analysis and run loggers | `services/data/stores/analysis_logger.py`, `run_logger.py` | Per-run output; every LLM call |
-| Job outcomes, failed analyses | `services/data/stores/job_outcomes.py`, `analysis_failures.py` | Last result per job, with per-ticker review outcomes; analyses that scored nothing |
+| Job outcomes, failed analyses | `services/data/stores/job_outcomes.py`, `services/scheduler/python/job_runs.py`, `analysis_failures.py` | Every scheduled job's runs (a `telemetry.db` row each) and last result, with per-ticker review outcomes; analyses that scored nothing |
 | Verdict store | `services/data/verdict_store.py` | **The plane boundary**: the user plane's only read path into prediction stores |
 | Backup, restore, off-site | `services/data/backup.py`, `restore.py`, `offsite.py` | Nightly archive, restore drill, encrypted off-site copy |
 

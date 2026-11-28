@@ -45,7 +45,8 @@ StockAgent-main/
 │   │   │                          #   atlas_store.py (Atlas M1: FK-linked data/atlas.db user-plane
 │   │   │                          #    core — user_instruments, ticker_verdicts, outbox,
 │   │   │                          #    feedback_events; DPDP delete_user_completely) ·
-│   │   │                          #   job_outcomes.py (last-run per scheduled job
+│   │   │                          #   job_outcomes.py (record_job_run: each run's row in
+│   │   │                          #   telemetry.db job_runs + last-run view
 │   │   │                          #   → /scheduler/status "last_runs")
 │   │   ├── cache/                 # Data caching utilities
 │   │   ├── context/               # Context-building helpers + bundle_builder.py
@@ -59,9 +60,11 @@ StockAgent-main/
 │   │                              #  price-integrity gate)
 │   └── scheduler/
 │       └── python/
-│           └── scheduler.py       # APScheduler BackgroundScheduler — all 18 jobs (Jobs 16-18 =
-│                                  #  Atlas universe/cost-rollup/retention, dormant until ATLAS_ENABLED)
-│                                  # (see docs/ARCHITECTURE.md §3 for the full schedule table)
+│           ├── scheduler.py       # APScheduler BackgroundScheduler — all 26 jobs (Jobs 16-18 =
+│           │                      #  Atlas universe/cost-rollup/retention, dormant until ATLAS_ENABLED)
+│           │                      # (see docs/ARCHITECTURE.md §3 for the full schedule table)
+│           └── job_runs.py        # the wrapper every job runs through: records each run's
+│                                  #  outcome (ok/partial/failed/skipped_by_gate) · JOB_IDS
 ├── src/                           # Source packages
 │   ├── backend/                   # Python backend agents
 │   │   ├── sectors/               # The five analysis paths (one call each)
@@ -444,7 +447,7 @@ Ticker path params are validated against the managed list *before* any store con
 | POST | `/scheduler/forecast?ticker=<sym>` | `X-Scheduler-Key` header | Generate 30-day prediction envelopes (full 9-agent pipeline). Returns 202, runs in background. |
 | POST | `/scheduler/daily-review?ticker=<sym>&review_date=<ISO>` | `X-Scheduler-Key` header | Run RL daily feedback loop for one date. Returns 202, runs in background. |
 | POST | `/scheduler/backfill?ticker=<sym>` | `X-Scheduler-Key` header | Backfill all past trading days this month. Returns 202, runs in background. |
-| GET | `/scheduler/status` | `X-Scheduler-Key` header | Full RL state for all configured tickers: envelope, feedback log, weight memory — plus `last_runs` (per-job last outcome from `data/scheduler_job_outcomes.json`: produced/expected counts, stragglers, pipeline result). `daily_review` adds `status` (ok/partial/failed/empty), `required`/`attempted`, the five outcome counts (completed/degraded/data_gated/skipped/failed), `missing`, `by_ticker`, `retried`/`runs`, `excluded`, `duplicates` and `pipeline_status`; `produced` counts only reviews that wrote feedback. `analyses_failed_today`: analyses that scored nothing today (IST), from `data/rl/analysis_failures.jsonl`; each stock was skipped by its caller. |
+| GET | `/scheduler/status` | `X-Scheduler-Key` header | Full RL state for all configured tickers: envelope, feedback log, weight memory — plus `last_runs`: every job id of `JOB_IDS` with its last run from `data/scheduler_job_outcomes.json` (`status` ok/partial/failed/skipped_by_gate, `scheduled_for`/`started_at`/`finished_at`, `expected`/`produced` counts, `error_type`, `note`, `deploy_id`/`git_sha`, and the job's own `detail`), or `null` when none is recorded. `rl_daily_review`'s `detail` holds the review record: `status` (ok/partial/failed/empty), `required`/`attempted`, the five outcome counts (completed/degraded/data_gated/skipped/failed), `missing`, `by_ticker`, `retried`/`runs`, `excluded`, `duplicates` and `pipeline_status`; `produced` counts only reviews that wrote feedback. `analyses_failed_today`: analyses that scored nothing today (IST), from `data/rl/analysis_failures.jsonl`; each stock was skipped by its caller. |
 
 ### Portfolio — Compass Phase A (`/portfolio/*`)
 

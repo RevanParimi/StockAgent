@@ -19,12 +19,18 @@ def sched_env(monkeypatch):
     import services.scheduler.python.scheduler as sch
     import core.intelligence.rl.workflows.daily_review as dr
     import core.portfolio.pipeline as pl
-    import services.data.stores.job_outcomes as jo
 
     recorded: dict = {}
     monkeypatch.setattr(pl, "run_post_review_pipeline", lambda d: {"status": "completed"})
-    monkeypatch.setattr(jo, "record_job_outcome",
-                        lambda job, **fields: recorded.update(job=job, **fields))
+    # SA-036: the job returns its outcome and the wrapper records it; the
+    # job's own fields are the outcome's detail.
+    original = sch.AutomobileScheduler._daily_review_job
+
+    def _capturing(self):
+        result = original(self)
+        recorded.update(result["detail"])
+        return result
+    monkeypatch.setattr(sch.AutomobileScheduler, "_daily_review_job", _capturing)
 
     def _configure(news_by_ticker: dict[str, object], macro_by_ticker: dict | None = None):
         monkeypatch.setattr(
@@ -48,14 +54,17 @@ def sched_env(monkeypatch):
 
 
 def test_job_outcome_carries_news_fetched_and_blind_counts(sched_env):
-    configure, recorded = sched_env
+    """Through the registered job: the wrapper writes the counts to the view
+    GET /scheduler/status serves."""
+    import services.data.stores.job_outcomes as jo
+    configure, _recorded = sched_env
     sch = configure({"MARUTI": True, "INFY": False, "TCS": False})
 
-    sch.AutomobileScheduler()._daily_review_job()
+    sch.AutomobileScheduler()._scheduler.get_job("rl_daily_review").func()
 
-    assert recorded["job"] == "daily_review"
-    assert recorded["news_fetched"] == 1
-    assert recorded["news_blind"] == 2
+    detail = jo.load_job_outcomes()["rl_daily_review"]["detail"]
+    assert detail["news_fetched"] == 1
+    assert detail["news_blind"] == 2
 
 
 def test_job_logs_one_news_context_summary_line(sched_env, caplog):

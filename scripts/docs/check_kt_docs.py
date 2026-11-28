@@ -157,7 +157,10 @@ def main(argv: list[str] | None = None) -> None:
     tree = ast.parse(scheduler_path.read_text(encoding="utf-8"))
     jobs = []
     for node in ast.walk(tree):
-        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "add_job":
+        # SA-036: the scheduler registers through its own _add_job (the outcome
+        # wrapper); that helper's pass-through add_job has a computed id, skipped.
+        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                and node.func.attr in ("add_job", "_add_job")):
             kw = {k.arg: k.value for k in node.keywords}
             ident = kw.get("id")
             if isinstance(ident, ast.Constant):

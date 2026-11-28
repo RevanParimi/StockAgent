@@ -406,17 +406,20 @@ def test_ipo_deep_dive_absent_when_ipo_disabled(monkeypatch):
 
 
 def test_the_job_handler_logs_and_records_without_raising(monkeypatch):
+    from services.data.stores.job_outcomes import load_job_outcomes
     from services.scheduler.python import scheduler as sched_mod
-    recorded = {}
+    from services.scheduler.python.job_runs import run_recorded
     monkeypatch.setattr("core.ipo.deep_dive.run_deep_dive_sweep",
                         lambda: {"on": "2026-09-23", "enabled": True, "candidates": 1, "analysed": 1,
                                  "written": 1, "deduped": 0, "unread": 0, "errors": 0,
                                  "over_cap": [], "skipped": {}, "pruned": 0, "issues": []})
-    monkeypatch.setattr("services.data.stores.job_outcomes.record_job_outcome",
-                        lambda job, **f: recorded.update({job: f}))
-    sched_mod.AutomobileScheduler()._ipo_deep_dive_job()
-    assert recorded["ipo_deep_dive"]["written"] == 1
+    job = sched_mod.AutomobileScheduler()._ipo_deep_dive_job
+    run_recorded("ipo_deep_dive", job)
+    entry = load_job_outcomes()["ipo_deep_dive"]
+    assert (entry["status"], entry["detail"]["written"]) == ("ok", 1)
 
     monkeypatch.setattr("core.ipo.deep_dive.run_deep_dive_sweep",
                         lambda: (_ for _ in ()).throw(RuntimeError("boom")))
-    sched_mod.AutomobileScheduler()._ipo_deep_dive_job()      # must not raise
+    run_recorded("ipo_deep_dive", job)                         # must not raise
+    entry = load_job_outcomes()["ipo_deep_dive"]
+    assert (entry["status"], entry["error_type"]) == ("failed", "RuntimeError")

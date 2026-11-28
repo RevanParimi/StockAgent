@@ -537,8 +537,9 @@ def generate_forecast(
         _, run_id, reasons = dg.report_gate(report)
         raise InsufficientDataError(
             f"[generate_forecast] {ticker}: analysis run {run_id or '?'} abstained "
-            f"({'; '.join(reasons)}) — no envelope built. Will retry on the next "
-            "scheduled run."
+            f"({'; '.join(reasons)}) — no envelope built. Nothing retries it before its "
+            "caller's next run (the monthly forecast runs on the 1st; a restart's "
+            "self-heal rebuilds a managed ticker's missing envelope)."
         )
 
     # Fetch actual baseline close — retry once on failure before raising
@@ -552,7 +553,9 @@ def generate_forecast(
         raise RuntimeError(
             f"[generate_forecast] Cannot fetch base_close for {ticker} after retry. "
             "yfinance may be rate-limited or NSE data unavailable. "
-            "Will retry on next scheduled run."
+            "Nothing retries it before its caller's next run (the monthly forecast "
+            "runs on the 1st; a restart's self-heal rebuilds a managed ticker's missing "
+            "envelope)."
         )
     logger.info("[generate_forecast] Base close for %s: ₹%.2f", ticker, base_close)
 

@@ -609,3 +609,13 @@ watches:
     due: 2026-12-01
     deadline: 2026-12-08
     action: "STATE pending_production_checks, row SA-036-W2, has the command and the pass rule."
+
+  - id: SA-036-W3
+    story: SA-036
+    title: "The 23:30 backup on a healthy volume reads ok, marks its drill and keeps at most 9 archives"
+    check: manual_confirmation
+    needs: read
+    since: 2026-11-29
+    due: 2026-12-01
+    deadline: 2026-12-08
+    action: "STATE pending_production_checks, row SA-036-W3, has the command and the pass rule."

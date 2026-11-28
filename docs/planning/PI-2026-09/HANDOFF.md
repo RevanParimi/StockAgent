@@ -1,4 +1,4 @@
-# Current handoff - 2026-11-29 (SA-036 step D deployed, CI green; step C awaits its fresh review)
+# Current handoff - 2026-11-29 (SA-036 step C accepted and merged; step B after 1 Dec's forecast)
 
 ## Now
 
@@ -10,11 +10,10 @@
   (B-71, B-72), [PR-008](evidence/PR-008-review.md) ("Your stocks"; B-73 to B-76),
   [PR-034](evidence/PR-034.md) (B-77, B-78), [FIX-036](evidence/FIX-036-review.md) (B-79),
   [CLEAN-003 step A](evidence/CLEAN-003-A-review.md) and [SA-036 step A](evidence/SA-036-A-review.md).
-- **PR-034:** every open watch is an entry under `watches:` in `config/milestones.yaml` (39).
+- **PR-034:** every open watch is an entry under `watches:` in `config/milestones.yaml`.
   `watch_report` sends you **one report each Sunday 20:00 IST**, the first **tonight, 29 Nov**
-  (`PR-034-W1`; it lists the 39 open watches). A violation
-  alerts at 06:30. **The week's first "continue" records the report (AGENTS.md step 1).** CI's
-  new guard fails a done story with no watch.
+  (`PR-034-W1`). A violation alerts at 06:30. **The week's first "continue" records the
+  report (AGENTS.md step 1).** CI's guard fails a done story with no watch.
 - **Read 28 Nov:** `PR-032-C1` passed (92% of general-path dives have a lens); B-62 closed;
   PR-032 blocked on its bench (`lenses.enabled` off); `PR-038-R1` an early fail, the band stays.
 - **[CLEAN-003](evidence/CLEAN-003.md) steps 1 and 2 done** (documents only). The price forecast
@@ -36,25 +35,27 @@
   names them; a review run by hand (the two routes, the self-heal) is recorded and merges into
   its session's record; a crashed run keeps the earlier detail. One low finding, **B-80** (a hand
   review of today's session before 16:30 on the day after a holiday can cause one false partial
-  alert). Watch **`SA-036-W2`** from Tue 1 Dec. SA-036 stays open for steps C and B.
-- **[SA-036 step C](evidence/SA-036-C-implementation.md) built, `review_required`** on
-  `story/SA-036` (`b09c8ae`, suite PASS; not on `main`): a bad database no longer stops the
-  23:30 backup. It is left out and named; every other file is archived, drilled and (once a
-  bucket exists) sent off-site; the job reads `partial`, the watchdog names it daily. Rotation
-  keeps the last archive that passed. B-81 (on the branch); watch `SA-036-W3` with acceptance.
-- **Next `continue`:** the fresh-session review of SA-036 step C (Opus, `REVIEW.md`; decision
-  path in doubt); from Mon 30 Nov, first record tonight's Sunday watch report (`PR-034-W1`,
-  AGENTS.md step 1). Then step B (1 Dec's forecast outcome shows whether B is needed). PR-019 once `PR-014-D1` is read (from 1 Dec), PR-044
-  after `PR-043-W2` (4 Dec). Left of your 28 Nov order: `PR-032-B1`, after `PR-043-W2` and the
-  deploy with B-62.
+  alert). Watch **`SA-036-W2`** from Tue 1 Dec.
+- **[SA-036 step C](evidence/SA-036-C-review.md) accepted by its fresh review**, merged as
+  `3f7303a` (push in the push record): a bad database no longer stops the 23:30 backup. It is
+  left out and named; every other file is archived, drilled and (once a bucket exists) sent
+  off-site; the job reads `partial`, the watchdog names it daily; rotation keeps the last
+  archive that passed. Low finding **B-82** (a ledger left out one night is not checked for
+  continuity the next); B-81 stays. Watch **`SA-036-W3`** from Tue 1 Dec. SA-036 stays open
+  for step B.
+- **Next `continue`:** from Mon 30 Nov, first record tonight's Sunday watch report
+  (`PR-034-W1`, AGENTS.md step 1). SA-036 step B once 1 Dec's 09:00 forecast outcome is read
+  (its `blocked_reason`); until then **SA-035** (credit exhaustion), the next ready card. PR-019
+  once `PR-014-D1` is read (from 1 Dec), PR-044 after `PR-043-W2` (4 Dec). Left of your 28 Nov
+  order: `PR-032-B1`, after `PR-043-W2` and the deploy with B-62.
 - **Production reads:** your standing word of 28 Nov covers read-only checks in their card's
   times; spending, writing or switching still needs your word.
 - **Box:** full suite only via `scripts/ci/guarded_suite.py`; after a redeploy check
   `~/devbox/boot.log` (the Chromium reinstall is unproven). A read outside the working folders
   can hold an autopilot phase on a prompt.
-- **Git:** `origin/main` = `a873e04` (the runner's push at 03:10), **CI green** (run
-  46194390288, read 03:41); `main` is ahead by records commits only (push pending: the
-  window); `story/SA-036` holds step C.
+- **Git:** `origin/main` = `dadd912` (the runner's push), **CI green** (run 46201381066, read
+  05:02); `main` adds the merge `3f7303a` and its records (the push record follows the full
+  suite); `story/SA-036` is fully merged.
 
 ## Waits for you
 

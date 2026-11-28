@@ -1320,8 +1320,9 @@ class AutomobileScheduler:
         a human (SA-036's wrapper records them as failed first); a missing
         off-site copy only warns, and the watchdog's backup_recoverable check
         reports it. SA-036: partial when an off-site target is configured and
-        the copy was not confirmed; with no target the local archive is the
-        whole job."""
+        the copy was not confirmed (with no target the local archive is the
+        whole job), and partial when a file could not be archived (step C:
+        a bad database is left out and named; every other file is in)."""
         from services.data.backup import run_backup_job
         from services.data.offsite import config_from_settings
         summary = run_backup_job()
@@ -1333,12 +1334,20 @@ class AutomobileScheduler:
             logger.warning("[Scheduler] off-site target unknown (non-fatal): %s", exc)
             target = True       # unknown: do not call a missing copy fine
         offsite = bool(summary.get("offsite_confirmed"))
-        status = PARTIAL if target and not offsite else OK
+        left_out = [e.get("path") for e in (summary.get("not_archived") or [])
+                    if isinstance(e, dict)]
+        notes = []
+        if left_out:
+            notes.append(f"not archived: {', '.join(map(str, left_out[:5]))}"
+                         + (f" and {len(left_out) - 5} more" if len(left_out) > 5 else ""))
+        if target and not offsite:
+            notes.append(f"no confirmed off-site copy: {summary.get('offsite_reason')}")
+        status = PARTIAL if notes else OK
         return outcome(
             status,
-            produced={"archives": 1, "offsite_copies": int(offsite)},
-            note=(f"no confirmed off-site copy: {summary.get('offsite_reason')}"
-                  if status == PARTIAL else None),
+            produced={"archives": 1, "offsite_copies": int(offsite),
+                      "files_not_archived": len(left_out)},
+            note="; ".join(notes) or None,
             offsite_target=target, **summary,
         )
 

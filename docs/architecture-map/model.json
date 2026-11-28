@@ -1251,7 +1251,7 @@
   },
   {
    "imports": [],
-   "lines": 221,
+   "lines": 300,
    "owner": "M4.2",
    "path": "core/intelligence/rl/workflows/review_outcomes.py"
   },
@@ -1812,7 +1812,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 667,
+   "lines": 686,
    "owner": "M5.1",
    "path": "core/portfolio/pipeline.py"
   },
@@ -2387,15 +2387,17 @@
     "core/intelligence/rl/stores/prediction_store.py",
     "core/intelligence/rl/workflows/daily_review.py",
     "core/intelligence/rl/workflows/generate_forecast.py",
+    "core/intelligence/rl/workflows/review_outcomes.py",
     "core/portfolio/pipeline.py",
     "core/portfolio/promotion.py",
     "services/api/auth.py",
     "services/api/log_buffer.py",
     "services/data/stores/analysis_failures.py",
     "services/data/stores/job_outcomes.py",
-    "services/scheduler/python/job_runs.py"
+    "services/scheduler/python/job_runs.py",
+    "services/scheduler/python/review_runs.py"
    ],
-   "lines": 501,
+   "lines": 549,
    "owner": "M10.1",
    "path": "services/api/routes/scheduler_api.py"
   },
@@ -2454,6 +2456,7 @@
     "core/intelligence/rl/stores/prediction_store.py",
     "core/intelligence/rl/workflows/daily_review.py",
     "core/intelligence/rl/workflows/generate_forecast.py",
+    "core/intelligence/rl/workflows/review_outcomes.py",
     "core/portfolio/store.py",
     "services/api/log_buffer.py",
     "services/api/routes/analyse.py",
@@ -2476,9 +2479,10 @@
     "services/data/stores/log_store.py",
     "services/data/stores/run_logger.py",
     "services/data/stores/user_store.py",
+    "services/scheduler/python/review_runs.py",
     "services/scheduler/python/scheduler.py"
    ],
-   "lines": 579,
+   "lines": 596,
    "owner": "M1.1",
    "path": "services/api/server.py"
   },
@@ -2880,7 +2884,7 @@
     "core/utils/atomic_io.py",
     "services/data/stores/log_store.py"
    ],
-   "lines": 141,
+   "lines": 168,
    "owner": "M1.2",
    "path": "services/data/stores/job_outcomes.py"
   },
@@ -2946,6 +2950,16 @@
   },
   {
    "imports": [
+    "core/intelligence/rl/workflows/review_outcomes.py",
+    "services/data/stores/job_outcomes.py",
+    "services/scheduler/python/job_runs.py"
+   ],
+   "lines": 194,
+   "owner": "M1.2",
+   "path": "services/scheduler/python/review_runs.py"
+  },
+  {
+   "imports": [
     "core/audit/outcomes.py",
     "core/audit/report.py",
     "core/audit/store.py",
@@ -2990,15 +3004,15 @@
     "services/data/fetchers/ipo.py",
     "services/data/offsite.py",
     "services/data/stores/atlas_store.py",
-    "services/data/stores/job_outcomes.py",
     "services/data/stores/log_store.py",
     "services/data/stores/score_store.py",
     "services/scheduler/python/job_runs.py",
+    "services/scheduler/python/review_runs.py",
     "src/backend/shared/config/settings/__init__.py",
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/pipeline/no_analysis.py"
    ],
-   "lines": 2020,
+   "lines": 1985,
    "owner": "M1.2",
    "path": "services/scheduler/python/scheduler.py"
   },
@@ -4728,6 +4742,11 @@
                 }
                ],
                "text": "for each managed stock, in its own sector"
+              },
+              {
+               "children": [],
+               "text": "its reviews recorded as rl_daily_review runs, one per session, merged\ninto that session's record (M1.2; no pipeline)",
+               "then": true
               }
              ],
              "text": "thread \"RL self-heal\" (starts after 10 s)"
@@ -4777,6 +4796,7 @@
      "code": [
       "services/scheduler/python/scheduler.py::AutomobileScheduler",
       "services/scheduler/python/job_runs.py::run_recorded",
+      "services/scheduler/python/review_runs.py::record_manual_reviews",
       "services/data/stores/job_outcomes.py::record_job_run",
       "core/intelligence/rl/nse_calendar.py::is_trading_day",
       "core/intelligence/rl/calendar_updater.py::update_calendar"
@@ -4791,6 +4811,7 @@
       "services/scheduler/python/__init__.py",
       "services/scheduler/python/scheduler.py",
       "services/scheduler/python/job_runs.py",
+      "services/scheduler/python/review_runs.py",
       "services/scheduler/run_schedule.py",
       "core/intelligence/rl/nse_calendar.py",
       "core/intelligence/rl/calendar_updater.py",
@@ -4888,6 +4909,10 @@
           },
           {
            "children": [],
+           "text": "a failed run with no detail keeps the earlier detail (detail_from)"
+          },
+          {
+           "children": [],
            "text": "a job crashes ─► error listener ─► one critical alert to the owner"
           }
          ],
@@ -4926,7 +4951,7 @@
            "children": [
             {
              "children": [],
-             "text": "budget runs out ─► keep the finished reviews, mark the rest timed out,\ncarry on (a slow day must not kill the trading day)"
+             "text": "budget runs out ─► keep the finished reviews; one still running reads\ntimeout (it may still write), one not started is cancelled (not\nstarted); carry on (a slow day must not kill the trading day)"
             }
            ],
            "text": "total budget 300 s × number of stocks"
@@ -4959,7 +4984,12 @@
          "then": true
         },
         {
-         "children": [],
+         "children": [
+          {
+           "children": [],
+           "text": "holdings not advised, or a user's autopilot or value point failed ─► partial"
+          }
+         ],
          "text": "run_post_review_pipeline(review_date) (M5.1); its failure never fails the reviews",
          "then": true
         },
@@ -4970,6 +5000,34 @@
         }
        ],
        "text": "The 16:30 daily-review job (the heart of the day)"
+      },
+      {
+       "children": [
+        {
+         "children": [],
+         "text": "one rl_daily_review run per session it reviewed: no scheduled_for, note\n\"manual: <who>\""
+        },
+        {
+         "children": [
+          {
+           "children": [],
+           "text": "the same ─► merge: its tickers counted again, the others keep their outcome"
+          },
+          {
+           "children": [],
+           "text": "a later one, or none ─► its record becomes the view's"
+          },
+          {
+           "children": [],
+           "text": "an older one ─► history row only (the view keeps the latest)"
+          }
+         ],
+         "kind": "decision",
+         "text": "the session it reviewed, against the view's",
+         "then": true
+        }
+       ],
+       "text": "A review run by hand (POST /scheduler/daily-review or /backfill, the self-heal)"
       }
      ],
      "name": "Scheduler",
@@ -4980,6 +5038,7 @@
       "services/scheduler/__init__.py",
       "services/scheduler/python/__init__.py",
       "services/scheduler/python/job_runs.py",
+      "services/scheduler/python/review_runs.py",
       "services/scheduler/python/scheduler.py",
       "services/scheduler/run_schedule.py"
      ],
@@ -7223,6 +7282,11 @@
         {
          "children": [],
          "text": "Every step is non-fatal: one holding or one user failing never stops the rest."
+        },
+        {
+         "children": [],
+         "text": "return completed, with what it left undone (SA-036 step D): holdings due,\neach holding not advised (no close, or the advisor raised), users whose\nautopilot or value point raised ─► the 16:30 review reads partial (M1.2)",
+         "then": true
         }
        ],
        "text": "run_post_review_pipeline(session D)"
@@ -10692,8 +10756,8 @@
   ]
  },
  "stamp": {
-  "commit": "79275ab503bbf6d8e4ac785fc4b119c40b033b0e",
-  "uncommitted_code": false
+  "commit": "4a6dbf189dea9a5e2ce50dfe41e29ba3759e2c57",
+  "uncommitted_code": true
  },
  "stores": [
   {

@@ -27,7 +27,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
 
@@ -205,8 +205,35 @@ def _run_reviews(tickers: list[dict], dates: list[date], skip_existing: bool = F
                 results.append({
                     "ticker": ticker, "date": review_date.isoformat(),
                     "status": "error", "detail": str(exc),
+                    "error_type": type(exc).__name__,
                 })
     return results
+
+
+# What _run_reviews says of a pair it did not review: no outcome to record.
+_NOT_REVIEWED = ("skipped_cadence", "skipped_existing")
+
+
+def _review_outcomes(results: object) -> dict:
+    """SA-036 step D: {review date: {ticker: SA-004 outcome}} for the pairs
+    _run_reviews reviewed, in SA-004's words (the scheduled job's): a raised
+    review is failed with its error class; a result is classified as the
+    16:30 job classifies one. Pairs it skipped are left out."""
+    from core.intelligence.rl.workflows import review_outcomes as ro
+    by_date: dict[str, dict] = {}
+    for row in results if isinstance(results, list) else []:
+        if not isinstance(row, dict) or row.get("status") in _NOT_REVIEWED:
+            continue
+        sym, day = row.get("ticker"), row.get("date")
+        if not isinstance(sym, str) or not isinstance(day, str):
+            continue
+        if row.get("status") == "error":
+            got = ro.ReviewOutcome(sym, ro.FAILED,
+                                   f"exception: {row.get('error_type') or 'unknown'}")
+        else:
+            got = ro.classify(sym, day, row)
+        by_date.setdefault(day, {})[sym] = got
+    return by_date
 
 
 # Async wrappers for BackgroundTasks
@@ -216,7 +243,10 @@ async def _forecast_task(tickers: list[dict]) -> None:
     logger.info("[scheduler_api] Forecast task complete: %d/%d ok", ok, len(results))
 
 
-async def _review_task(tickers: list[dict], dates: list[date], skip_existing: bool = False) -> None:
+async def _review_task(tickers: list[dict], dates: list[date], skip_existing: bool = False,
+                       trigger: str = "manual run") -> None:
+    from core.intelligence.rl.workflows import review_outcomes as ro
+    started_at = datetime.now(timezone.utc).isoformat()
     results = await asyncio.to_thread(_run_reviews, tickers, dates, skip_existing)
     completed = sum(1 for r in results if r.get("status") == "completed")
     logger.info(
@@ -226,14 +256,30 @@ async def _review_task(tickers: list[dict], dates: list[date], skip_existing: bo
     # Compass Phase A: advisor + digest run EVENT-TRIGGERED on review completion
     # (never clock-scheduled — at 40 tickers the review runs ~80 min). Non-fatal:
     # a pipeline failure must never mark the reviews themselves as failed.
+    pipeline, pipeline_error, shortfall = "failed", "", ""
     try:
         summary = await asyncio.to_thread(run_post_review_pipeline, dates[-1])
         logger.info("[scheduler_api] Post-review portfolio pipeline: %s", summary)
+        pipeline = ro.pipeline_status(summary)
+        shortfall = ro.pipeline_shortfall(summary)
+        if pipeline == "malformed":
+            pipeline_error = f"malformed result: {str(summary)[:200]}"
     except Exception as exc:
+        pipeline_error = str(exc)[:300]
         logger.error(
             "[scheduler_api] Post-review portfolio pipeline failed (non-fatal): %s",
             exc, exc_info=True,
         )
+    # SA-036 step D: the manual run is recorded as rl_daily_review runs, one
+    # per date it reviewed, merged into the day's record (review_runs).
+    try:
+        from services.scheduler.python.review_runs import record_manual_reviews
+        await asyncio.to_thread(
+            record_manual_reviews, trigger, started_at, _review_outcomes(results),
+            pipeline_date=dates[-1].isoformat(), pipeline=pipeline,
+            pipeline_error=pipeline_error, pipeline_shortfall=shortfall)
+    except Exception as exc:
+        logger.warning("[scheduler_api] manual review run not recorded (non-fatal): %s", exc)
 
 
 # ---------------------------------------------------------------------------
@@ -333,7 +379,8 @@ async def trigger_daily_review(
     else:
         target = _last_trading_day()
 
-    background_tasks.add_task(_review_task, tickers, [target])
+    background_tasks.add_task(_review_task, tickers, [target],
+                              trigger="POST /scheduler/daily-review")
     return {
         "status":       "accepted",
         "message":      f"Daily review started for {_syms(tickers)} on {target}.",
@@ -384,7 +431,8 @@ async def trigger_backfill(
             "tickers": tickers,
         }
 
-    background_tasks.add_task(_review_task, tickers, trading_days, skip_existing)
+    background_tasks.add_task(_review_task, tickers, trading_days, skip_existing,
+                              trigger="POST /scheduler/backfill")
     return {
         "status":          "accepted",
         "message":         f"Backfill started: {len(trading_days)} trading days × {len(tickers)} tickers.",

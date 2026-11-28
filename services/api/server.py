@@ -124,9 +124,14 @@ def _self_heal_rl() -> None:
     All errors are caught and logged — never crashes the server.
     Checkpoint file (data/self_heal_checkpoint_{cycle_id}.json) ensures a crash
     on ticker N resumes from N+1 on next redeploy rather than restarting from ticker 1.
+
+    SA-036 step D: the reviews it runs are recorded as rl_daily_review runs,
+    one per session, merged into that session's record when it is the one
+    the last-run view holds (services/scheduler/python/review_runs.py).
     """
     import time
     time.sleep(10)   # Let uvicorn finish binding and log its startup banner first
+    started_at = datetime.now(timezone.utc).isoformat()
 
     try:
         from core.config import settings
@@ -134,9 +139,12 @@ def _self_heal_rl() -> None:
         from core.intelligence.rl.nse_calendar import is_trading_day
         from core.intelligence.rl.workflows.generate_forecast import generate_forecast
         from core.intelligence.rl.workflows.daily_review import run_daily_review
+        from core.intelligence.rl.workflows import review_outcomes as ro
     except Exception as exc:
         logger.warning("[startup] RL imports failed — self-heal skipped: %s", exc)
         return
+    # SA-036 step D: {review date: {ticker: outcome}} of the reviews run here.
+    reviewed: dict[str, dict] = {}
 
     from services.api.log_buffer import get_active_tickers_with_sector
     today = date.today()
@@ -194,14 +202,17 @@ def _self_heal_rl() -> None:
                     len(missing), ticker, missing[0].isoformat(), missing[-1].isoformat(),
                 )
                 for review_date in missing:
+                    day = review_date.isoformat()
                     try:
                         summary = run_daily_review(ticker, review_date, sector=sector)
+                        reviewed.setdefault(day, {})[ticker] = ro.classify(ticker, day, summary)
                         logger.info(
                             "[startup] Backfill %s %s — status=%s direction=%s",
                             ticker, review_date,
                             summary.get("status"), summary.get("direction_correct"),
                         )
                     except Exception as exc:
+                        reviewed.setdefault(day, {})[ticker] = ro.classify(ticker, day, None, exc)
                         logger.error(
                             "[startup] Backfill FAILED %s %s: %s", ticker, review_date, exc
                         )
@@ -216,6 +227,12 @@ def _self_heal_rl() -> None:
             logger.error("[startup] Self-heal FAILED for %s: %s", ticker, exc, exc_info=True)
             # Do NOT add to _completed — next redeploy will retry this ticker
 
+    if reviewed:
+        try:
+            from services.scheduler.python.review_runs import record_manual_reviews
+            record_manual_reviews("startup self-heal", started_at, reviewed)
+        except Exception as exc:
+            logger.warning("[startup] self-heal reviews not recorded (non-fatal): %s", exc)
     logger.info("[startup] RL self-heal complete")
 
 

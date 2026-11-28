@@ -287,8 +287,8 @@ evidence.
 | `scores.db`: `score_history` | One row per completed analysis, written at the orchestrator's exit after the decision gate; the newest 90 per stock. Home's scores, the watchlist, Portfolio's verdict changes and the chat read it; lists name only shared stocks and the viewer's own (section 10). `scripts/backfill_score_history.py` can copy past runs from `telemetry.db`'s `run_summaries`, marked so they can be removed; it copies nothing from a minute before a stock's first live row on, because that run is already recorded. |
 | SQLite log, user and Atlas stores | Telemetry, sessions and relational indexes/outbox. Secondary tables may lag primary records. |
 | `telemetry.db`: `app_logs`; `error_issues`, `error_backlog_cursor` | Every WARNING+ log record, with its run id and ticker when logged inside an analysis run, kept with no cap; and the operations backlog built from it (section 10). The backlog keeps message templates, never raw text, and prunes itself; it never changes `app_logs`. |
-| `telemetry.db`: `job_runs` | One row per scheduled job run, kept with no cap: when it was due, started and finished, its status, its expected and produced counts, its error class, and Railway's deploy id and commit (section 9). |
-| `data/scheduler_job_outcomes.json`; `data/watchdog_state.json` | Each scheduled job's last run (the `job_runs` fields and the job's own detail, including the daily review's per-ticker outcomes), and milestone state. Not proof of financial performance. |
+| `telemetry.db`: `job_runs` | One row per scheduled job run, and per session a daily review run by hand reviewed (no `scheduled_for`, a `manual:` note), kept with no cap: when it was due, started and finished, its status, its expected and produced counts, its error class, and Railway's deploy id and commit (section 9). |
+| `data/scheduler_job_outcomes.json`; `data/watchdog_state.json` | Each scheduled job's last run (the `job_runs` fields and the job's own detail, including the daily review's per-ticker outcomes; a failed run without its own detail keeps the earlier one, with `detail_from`), and milestone state. Not proof of financial performance. |
 | `data/backups/` | Local rotation of the last 7 archives, each with its manifest, and `backup_status.json` (the last restore drill and off-site result). An encrypted copy goes outside the volume once a target is configured (section 10). A local archive is not off-site recovery. |
 
 PortfolioStore's JSONL ledger is the authoritative advice source. The
@@ -3801,11 +3801,21 @@ A run's status is one of four words:
   `produced`. `note` says what is missing, in at most 300 characters.
 - `scheduled_for` is the cron time the run belongs to, within the job's
   misfire grace; a run no fire time explains (a manual run) has none.
+- A daily review run by hand is recorded as an `rl_daily_review` run with no
+  `scheduled_for`, one per session it reviewed, its note starting `manual:`
+  and the route or `startup self-heal` (see the daily-review outcomes below;
+  [review_runs.py](../services/scheduler/python/review_runs.py)).
 - `deploy_id` and `git_sha` are Railway's `RAILWAY_DEPLOYMENT_ID` and
   `RAILWAY_GIT_COMMIT_SHA`; empty off Railway.
 - A job that raises is recorded `failed` with its error class, then raises
   again, so the crash alert still fires. A failed write, of the row or of the
   view, never breaks the job; each is written even when the other cannot be.
+- A failed run with no detail of its own (a job that raised) keeps the
+  earlier run's `detail` in the view, with `detail_from`, the start of the
+  run it came from; the daily review's next run of the session merges with it.
+- The view is written under a thread lock and a file lock
+  (`scheduler_job_outcomes.json.lock`): a manual review run may write from the
+  API-only worker while the scheduler writes from the primary.
 - The wrapper's after-run hooks are empty; the outside witness (SA-042) and
   the post-job checks (SA-034) register there.
 - The monthly forecast names each ticker it withheld (its analysis abstained
@@ -3816,8 +3826,9 @@ A run's status is one of four words:
 
 **Limits.** A helper that swallows its own failure and returns a normal
 result is read as that result (for example the cost rollup after its first
-query). Manual runs (`POST /scheduler/daily-review`, the startup self-heal)
-are not recorded.
+query). Of the manual runs, only the daily review's are recorded:
+`POST /scheduler/forecast`, the portfolio route's own pipeline run and the
+CLI's `daily-review` (`run_schedule.py`, the automobile store only) are not.
 
 ### Daily-review outcomes
 
@@ -3836,7 +3847,8 @@ therefore gives each enabled ticker exactly one outcome:
   analysis (`no_analysis`: the session's re-analysis scored nothing, section 4);
 - `failed`: it raised, returned a malformed result (an unknown status, or a
   result for another ticker or date), or was still running when the harvest
-  budget ran out.
+  budget ran out (`timeout`: it may still write its feedback later), or had
+  not started then (`not started`: it is cancelled and never runs).
 
 Only `completed` and `degraded` are output (`produced`), so a skip, a gate stop
 or a failure fires the zero- or partial-output alert, which names the tickers
@@ -3848,16 +3860,36 @@ alert says "completed 19/20 — missing: skipped no_envelope: WELCORP".
 
 - Required work (the distinct enabled tickers) and attempted work are counted
   separately. Disabled tickers are listed as `excluded`, and a duplicate entry
-  is reviewed once and listed under `duplicates`.
+  is reviewed once and listed under `duplicates`. A symbol listed twice, once
+  disabled, is reviewed, so it is not `excluded`.
 - The day after a weekday NSE holiday reviews the same session again: Fri 2 Oct
   and Mon 5 Oct both review Thu 1 Oct. The second run merges with the first,
   so attempts add up and completion does not. A ticker whose earlier run wrote
   its feedback stays output even if the rerun fails.
+- A review run by hand merges the same way: `POST /scheduler/daily-review`
+  and `POST /scheduler/backfill` (which then run the portfolio pipeline for
+  their last date) and the startup self-heal (no pipeline). Each session it
+  reviewed is one run; the tickers it did not review keep their standing
+  outcome. **Example:** Fri's run fails B (2 of 3); the owner reruns B and it
+  completes (3 of 3); Mon's run of the same session fails B again, and B's
+  feedback from the rerun stands, so no partial alert fires. A rerun of an
+  older session than the view holds writes its history row only, so the next
+  scheduled run still finds the latest session.
 - `status` is `ok`, `partial`, `failed` or `empty` (every ticker disabled).
   `pipeline_ok` is true only when the portfolio pipeline returned a well-formed
   `completed` and no required review failed; `pipeline_status` says what the
   pipeline itself did. The run's own status is the same word, except that
   `empty` is `skipped_by_gate` (the managed list stopped it).
+- The pipeline catches each holding's failure and still returns `completed`.
+  It now counts them: `holdings` (due for advice), `not_advised` (each holding
+  with no close for the session, or whose advisor call raised, with why) and
+  `steps_failed` (users whose autopilot or value point raised). Any of these
+  makes `pipeline_status` `partial`, and the run `partial`, with
+  `pipeline_shortfall` naming them. **Example:** a user has 5 holdings and
+  every advisor call raises; the note reads "pipeline partial: 5 of 5
+  holding(s) not advised (advisor RuntimeError: …)". The digest, delivery,
+  reconciliation and plain-words steps are not counted: their failure costs
+  words, not a decision.
 - The record is the `detail` of `rl_daily_review`'s entry in the last-run view.
   It keeps the legacy fields and adds `by_ticker`, with each ticker's outcome,
   reason and attempts.
@@ -3865,13 +3897,14 @@ alert says "completed 19/20 — missing: skipped no_envelope: WELCORP".
   wrong type) is logged, and the run is counted alone; the alerts and the
   portfolio pipeline still run.
 
-**Limits.** The pipeline's own `completed` does not count holdings whose
-advisor call failed inside it. The learning side of a rerun is not yet
-idempotent. Nothing in the watchdog reads this record; the review's logged
-failures reach the operations backlog (section 10) as log lines. **Planned:**
-the pipeline's failed holdings and recorded manual reruns (SA-036's step D),
-idempotent learning updates (SA-015), silent-degradation checks in the
-watchdog (SA-034), and readiness and ownership recovery (SA-029).
+**Limits.** The learning side of a rerun is not yet idempotent. A manual
+rerun and the 16:30 run of the same session at the same moment can each
+miss the other's merge (the file lock guards the write, not the merge).
+Nothing in the watchdog reads this record, and a pipeline `partial` sends no
+alert; the review's logged failures reach the operations backlog (section 10)
+as log lines. **Planned:** idempotent learning updates (SA-015),
+silent-degradation checks in the watchdog (SA-034), and readiness and
+ownership recovery (SA-029).
 
 ## 10. Delivery, interface, identity and operations
 
@@ -4687,9 +4720,8 @@ The [observability design](superpowers/specs/2026-09-24-production-observability
 makes failures visible without reading raw logs:
 
 - SA-036's remaining steps: a bounded same-month retry of a withheld forecast
-  envelope (B), a backup that survives one bad database file (C), and the
-  daily review's pipeline shortfalls and manual reruns (D); SA-037 keeps
-  deploys from dropping scheduled jobs;
+  envelope (B) and a backup that survives one bad database file (C); SA-037
+  keeps deploys from dropping scheduled jobs;
 - SA-040 records per-source fetch health and detects new error types;
 - SA-034 detects silent degradation in the watchdog, including a missed backup
   night and the review outcome record;

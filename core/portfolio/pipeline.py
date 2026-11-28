@@ -192,6 +192,12 @@ def run_post_review_pipeline(review_date: date) -> dict:
 
     users = active_user_ids()          # Atlas C3: users-table when enabled, dir-scan when not
     total_advice, escalations = 0, []
+    # SA-036 step D: what the run left undone, which each step below catches
+    # and logs. The daily review's record reads `partial` from these
+    # (review_outcomes.pipeline_shortfall). Counts only: no user id.
+    holdings_due = 0                   # holdings the run was due to advise
+    not_advised: list[dict] = []       # one {"symbol", "why"} per holding not advised
+    steps_failed = {"autopilot": 0, "value_point": 0}   # users whose step raised
     # PR-009: which exit rule acts, and whether both are recorded.
     exit_mode = exit_shadow.exit_rule_mode()
     exit_rule = exit_shadow.acting_rule(exit_mode)
@@ -222,6 +228,7 @@ def run_post_review_pipeline(review_date: date) -> dict:
         deploying = deployment.active(portfolio)
         if not portfolio.holdings and not deploying:
             continue
+        holdings_due += len(portfolio.holdings)
 
         # Phase C context for SWITCH: the ideas this portfolio may buy + sector
         # weights. PR-004: shelf ideas whose deep dive is fresh, plus the
@@ -274,6 +281,8 @@ def run_post_review_pipeline(review_date: date) -> dict:
             except Exception as exc:
                 logger.warning("[portfolio_pipeline] no close for %s/%s, not advised "
                                "(non-fatal): %s", user_id, holding.symbol, exc)
+                not_advised.append({"symbol": holding.symbol,
+                                    "why": f"no close {type(exc).__name__}"})
         marks = {sym: quote.close for sym, (quote, _session) in quotes.items()}
         sector_weights = dict(sizing.weights(portfolio, marks).sector_pct)
 
@@ -429,6 +438,8 @@ def run_post_review_pipeline(review_date: date) -> dict:
                     "[portfolio_pipeline] advisor failed for %s/%s (non-fatal): %s",
                     user_id, holding.symbol, exc,
                 )
+                not_advised.append({"symbol": holding.symbol,
+                                    "why": f"advisor {type(exc).__name__}"})
         try:
             store.append_switch_evaluations(switch_evals)
         except Exception as exc:
@@ -470,6 +481,7 @@ def run_post_review_pipeline(review_date: date) -> dict:
         except Exception as exc:
             logger.warning("[portfolio_pipeline] autopilot failed for %s (non-fatal): %s",
                            user_id, exc)
+            steps_failed["autopilot"] += 1
         # PR-005: a case whose invalidation price waits on a read that failed
         # at the buy is worked again from today's sync; then the company
         # events published since each case was written challenge the pillars
@@ -524,6 +536,7 @@ def run_post_review_pipeline(review_date: date) -> dict:
         except Exception as exc:
             logger.warning("[portfolio_pipeline] value point failed for %s (non-fatal): %s",
                            user_id, exc)
+            steps_failed["value_point"] += 1
 
         # Step 3.6 — ledger ⇄ portfolio reconciliation (AUD-006, detect+alert).
         try:
@@ -655,13 +668,19 @@ def run_post_review_pipeline(review_date: date) -> dict:
         except Exception as exc:
             logger.warning("[portfolio_pipeline] delivery failed (non-fatal): %s", exc)
 
-    logger.info(
-        "[portfolio_pipeline] complete — users=%d advice=%d escalations=%s",
-        len(users), total_advice, escalations,
+    logger.log(
+        logging.WARNING if (not_advised or any(steps_failed.values())) else logging.INFO,
+        "[portfolio_pipeline] complete — users=%d advice=%d of %d holdings, not advised %d, "
+        "autopilot failed for %d user(s), value point for %d; escalations=%s",
+        len(users), total_advice, holdings_due, len(not_advised),
+        steps_failed["autopilot"], steps_failed["value_point"], escalations,
     )
     return {
         "status": "completed",
         "users": len(users),
         "advice": total_advice,
         "escalations": escalations,
+        "holdings": holdings_due,
+        "not_advised": not_advised,
+        "steps_failed": steps_failed,
     }

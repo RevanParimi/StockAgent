@@ -2057,7 +2057,7 @@
     "src/backend/shared/pipeline/unified_analyst.py",
     "src/backend/shared/pipeline/verdict_shadow.py"
    ],
-   "lines": 464,
+   "lines": 487,
    "owner": "M2.2",
    "path": "scripts/lenses/bench.py"
   },
@@ -10402,7 +10402,7 @@
   ]
  },
  "stamp": {
-  "commit": "6bd2575fb94f6fab3e53ff99333e9d43a42b855d",
+  "commit": "95a8fecc7b76a2079235c6b4297aead62ef43ff3",
   "uncommitted_code": true
  },
  "stores": [

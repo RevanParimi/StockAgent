@@ -14,6 +14,14 @@ this file, directly below the line that ends this note.
 
 ---
 
+## 28 Nov, afternoon (autopilot `1128-1237-p5`): B-62 → CLOSED (light)
+
+- **The lens bench reads what production reads** ([receipt](evidence/B-62.md)): it runs the
+  orchestrator's NSE prefetch once per stock before its arms' bundles, as `analyse` does, and
+  each row says what NSE gave. The rule is unchanged. 5 new tests, 3 of 3 mutants killed.
+- PR-038-R1 was barred (Saturday 12:00-15:00 IST). The bench was not run; nothing in
+  production was read. It reaches production with the next push, before `PR-032-B1`.
+
 ## 28 Nov, midday (autopilot `1128-1154-p3`): PR-033 → ACCEPTED (light)
 
 - **Every old watch read once** ([receipt](evidence/PR-033.md), phase 3), on your word: one

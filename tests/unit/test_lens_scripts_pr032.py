@@ -12,6 +12,7 @@ from types import SimpleNamespace
 import pytest
 import yaml
 
+from backend.shared.pipeline.base_orchestrator import BaseSectorOrchestrator
 from scripts.lenses import bench as B
 from scripts.lenses import coverage_report as C
 from scripts.lenses import draft_lens as D
@@ -161,24 +162,48 @@ class TestRule:
         assert "too few to judge" in text and "RULE: B and C ready" in text
         assert "company_news | 5 (3) | 5 (3)" in text
 
+    def test_the_nse_count_is_reported_and_the_rule_does_not_read_it(self):
+        # B-62: two of three stocks had NSE's answer; one had an error. The
+        # same rows with every stock's NSE answered reach the same outcome.
+        rows = [_row(f"S{i}", a=0.5, b=0.52, c=0.53) for i in range(3)]
+        for r, nse in zip(rows, ("ok", "ok", "HTTP 403")):
+            r["nse"] = nse
+        s = B.summarise(rows)
+        assert s["nse_ok"] == (2, 3)
+        assert "NSE prefetch answered: 2 of 3 stocks" in B.render(s, rows)
+        for r in rows:
+            r["nse"] = "ok"
+        assert B.summarise(rows)["outcome"] == s["outcome"]
+
+    def test_the_nse_outcome_of_a_stock(self):
+        assert B.nse_outcome({}) == "none"
+        assert B.nse_outcome({"actions": [], "error": None}) == "ok"
+        assert B.nse_outcome({"actions": [], "error": "symbol_override"}) == "symbol_override"
+
 
 # ---------------------------------------------------------------------------
 # A dry run on stubs: four arms, captured searches, no store written
 # ---------------------------------------------------------------------------
 
 class _Analyst:
-    """The analysis's model, stubbed: scores higher when told the industry."""
+    """The analysis's model, stubbed: scores higher when told the industry.
+    It records, per call, whether its prompt carries NSE's corporate action."""
     seen: list = []
 
     def run(self, query, bundle, sector, run_id="", sector_question=None):
-        type(self).seen.append((run_id, bool(bundle.industry_block), sector))
+        type(self).seen.append((run_id, bool(bundle.industry_block), sector,
+                                NSE_ACTION in bundle.to_prompt_text()))
         bump = 0.1 if bundle.industry_block else 0.0
         return {"business": SimpleNamespace(overall_score=0.5 + bump, error=None),
                 "risk": SimpleNamespace(overall_score=0.5, error=None)}
 
 
 class _Orchestrator:
+    """The orchestrator's three steps the bench calls; the NSE prefetch is
+    production's own method, so only NSE's answer is stubbed."""
+    SECTOR_NAME = "generic"
     _aggregator_weights = None
+    _prefetch_nse_data = BaseSectorOrchestrator._prefetch_nse_data
 
     def _resolve_ticker(self, symbol, exact=False):
         from core.schemas.pipeline import StockQuery
@@ -189,10 +214,28 @@ class _Orchestrator:
         self._aggregator_weights = {"business": 0.5, "risk": 0.5}
 
 
+NSE_ACTION = "Dividend - Rs 5 Per Share"
+
+
+def _nse_answer(ticker, error=None):
+    return {"announcements": [], "board_meetings": [],
+            "actions": [] if error else [{"subject": NSE_ACTION, "exDate": "20-Nov-2026"}],
+            "key_mappings": {}, "symbol_used": ticker, "fetched_at": "", "error": error}
+
+
 @pytest.fixture()
 def stubbed_world(monkeypatch):
     from services.data.context import bundle_builder as bb
     from services.data.context.peers import PeerChoice
+
+    nse = SimpleNamespace(asked=[], counted=[], answer=_nse_answer)
+
+    def prefetch(ticker):
+        nse.asked.append(ticker)
+        return nse.answer(ticker)
+    monkeypatch.setattr("services.data.fetchers.nse_announcements.prefetch_nse_data", prefetch)
+    monkeypatch.setattr("services.data.stores.api_usage.record_call",
+                        lambda api, count=1: nse.counted.append(api))
 
     def serper(query, n=5, api_key=None, tbs=None):
         if "steel" in query.lower() and "economy" not in query:
@@ -226,7 +269,7 @@ def stubbed_world(monkeypatch):
         raise AssertionError("the bench wrote a verdict-shadow row")
     monkeypatch.setattr("backend.shared.pipeline.verdict_shadow.log_verdict_shadow", no_write)
     _Analyst.seen = []
-    return SimpleNamespace(pages=pages)
+    return SimpleNamespace(pages=pages, nse=nse)
 
 
 class TestDryRun:
@@ -253,9 +296,37 @@ class TestDryRun:
         assert row["arms"]["A2"]["composite"] == 0.5
         assert [s[1] for s in _Analyst.seen] == [False, False, False, True]
         assert {s[2] for s in _Analyst.seen} == {"generic"}
+        assert [s[3] for s in _Analyst.seen] == [True, True, True, True]   # B-62
+        assert row["nse"] == "ok"
         assert row["extract"]["chars"] > 600
         assert row["extract"]["words_600"] == 0 and row["extract"]["words_2000"] >= 2
         assert L.lenses_enabled() is False                # the bench changed no setting
+
+    def test_every_arm_reads_one_nse_prefetch_as_production_does(self, stubbed_world):
+        # B-62: `analyse` prefetches NSE once before its bundle; the bench
+        # does the same once per stock, before any arm's bundle is built, so
+        # the model reads NSE's corporate action in each of the four arms.
+        B.bench_stock("ACME", orchestrator=_Orchestrator(), analyst_cls=_Analyst,
+                      lens_set=LENSES)
+        assert stubbed_world.nse.asked == ["ACME"]
+        assert stubbed_world.nse.counted == ["nse_india"]
+        assert [s[3] for s in _Analyst.seen] == [True, True, True, True]
+
+    def test_nse_s_error_costs_only_its_context(self, stubbed_world):
+        stubbed_world.nse.answer = lambda t: _nse_answer(t, error="HTTP 403")
+        row = B.bench_stock("ACME", orchestrator=_Orchestrator(), analyst_cls=_Analyst,
+                            lens_set=LENSES)
+        assert row["nse"] == "HTTP 403" and set(row["arms"]) == {"A", "A2", "B", "C"}
+        assert [s[3] for s in _Analyst.seen] == [False, False, False, False]
+        assert stubbed_world.nse.counted == []        # a failed fetch is not counted
+
+    def test_a_prefetch_that_raises_still_benches_the_stock(self, stubbed_world):
+        def boom(ticker):
+            raise RuntimeError("NSE session refused")
+        stubbed_world.nse.answer = boom
+        row = B.bench_stock("ACME", orchestrator=_Orchestrator(), analyst_cls=_Analyst,
+                            lens_set=LENSES)
+        assert row["nse"] == "none" and row["arms"]["C"]["composite"] == 0.55
 
     def test_the_plan_calls_nothing_without_yes(self, monkeypatch, capsys):
         dives = [{"symbol": f"S{i}", "dive_date": "2026-11-20", "graph": "generic",

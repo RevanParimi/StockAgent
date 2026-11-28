@@ -7,9 +7,16 @@ searches and 1 Tavily page per stock and arm with searches (A and C), and 4 call
 of the analysis's model per stock. Without --yes it prints the plan and the
 stocks, and calls nothing. It writes no store: no data-health row, no score
 history, no verdict-shadow row, no shelf or dive record (it never runs the
-orchestrator). The model calls are logged in the LLM call log like any spend,
-and the Tavily month cache and the peers' profile cache fill as they do for any
-analysis.
+orchestrator's analysis, only its ticker resolution, weights and NSE prefetch).
+The model calls are logged in the LLM call log like any spend, and the Tavily
+month cache, the peers' profile cache, the NSE call count and NSE's key
+registry fill as they do for any analysis.
+
+**The NSE prefetch** (B-62, 28 Nov 2026): `analyse` fetches the stock's NSE
+filings, board meetings and corporate actions before every bundle (free; three
+calls), and the fundamentals and peers sections carry them. The bench runs it
+once per stock before the arms' bundles, so every arm reads what production
+reads. Each row says what NSE gave (`nse`); the rule does not read it.
 
     railway ssh "cd /app && python -B scripts/lenses/bench.py"          # the plan
     railway ssh "cd /app && python -B scripts/lenses/bench.py --yes"    # the run
@@ -153,6 +160,14 @@ def composite(outputs: dict, weights: dict) -> float | None:
     return max(0.0, min(1.0, total / weight))
 
 
+def nse_outcome(nse_data: dict) -> str:
+    """What the stock's NSE prefetch gave the bundles: "ok" when NSE answered,
+    else its error, or "none" when nothing was stored (the prefetch raised)."""
+    if not nse_data:
+        return "none"
+    return str(nse_data["error"])[:80] if nse_data.get("error") else "ok"
+
+
 def choose_stocks(dives: list[dict], n: int = STOCKS) -> list[dict]:
     """`n` general-path dives with a Yahoo label, one stock each, taken in
     turn from each industry (most dives first), the latest dive first."""
@@ -197,6 +212,7 @@ def summarise(rows: list[dict]) -> dict:
         out[f"on_industry_{arm}"] = (round(hits / total, 3) if total else None, total)
         out[f"repeats_{arm}"] = (sum(r["arms"][arm]["repeats"] for r in done), len(done))
     out["on_industry_stocks"] = len(labelled)
+    out["nse_ok"] = (sum(1 for r in done if r.get("nse") == "ok"), len(done))
 
     def deltas(x: str, y: str) -> list[float]:
         return [abs(r["arms"][x]["composite"] - r["arms"][y]["composite"]) for r in done
@@ -255,6 +271,8 @@ def render(summary: dict, rows: list[dict]) -> str:
                  f"{s['share_rise']}")
     lines.append(f"sector/macro repeats: A {s['repeats_A'][0]}, B {s['repeats_B'][0]} "
                  f"(n {s['repeats_A'][1]} stocks)")
+    lines.append(f"NSE prefetch answered: {s['nse_ok'][0]} of {s['nse_ok'][1]} stocks "
+                 "(every arm reads it, as production's analysis does; the rule does not)")
     for x, y in (("B", "A"), ("C", "A"), ("C", "B"), ("A2", "A")):
         m, v = s[f"mean_abs_{x}_{y}"], s[f"verdict_changes_{x}_{y}"]
         lines.append(f"composite {x} vs {y}: mean |change| {m[0]} (n {m[1]}); verdict "
@@ -360,6 +378,10 @@ def bench_stock(symbol: str, *, orchestrator, analyst_cls, lens_set) -> dict:
     query = orchestrator._resolve_ticker(symbol, exact=True)
     orchestrator._resolve_weights_for(query.ticker)
     weights = dict(orchestrator._aggregator_weights or {})
+    # B-62: `analyse` runs the NSE prefetch before every bundle, and the
+    # fundamentals and peers sections carry what it fetched. Once per stock,
+    # so every arm reads the same NSE data. Non-fatal, as in production.
+    orchestrator._prefetch_nse_data(query)
 
     bundle_a, store_a = _build(query, enabled=False)
     bundle_c, store_c = _build(query, enabled=True)
@@ -369,7 +391,8 @@ def bench_stock(symbol: str, *, orchestrator, analyst_cls, lens_set) -> dict:
 
     row = {"symbol": query.ticker, "company": query.company_name,
            "lens": bundle_c.lens or choice.record, "industry": choice.industry,
-           "words": sorted(words), "block": bundle_c.industry_block, "arms": {}}
+           "words": sorted(words), "block": bundle_c.industry_block,
+           "nse": nse_outcome(query.nse_data), "arms": {}}
     search_a = _arm_searches(bundle_a, store_a, words)
     search_c = _arm_searches(bundle_c, store_c, words)
     row["arms"]["A"] = {**search_a, **_analyse(analyst_cls, query, bundle_a, weights, "A")}

@@ -727,7 +727,9 @@ read a lens.
   weeks against the target of 80%.
 - **Before it acts:** `scripts/lenses/bench.py` compares today's wording (A),
   the lens searches (B) and the searches with the block (C) on 20 stocks the
-  same day, with its rule written in the script. Switching the setting on is
+  same day, with its rule written in the script. Each stock's bundles carry
+  the NSE filings and corporate actions an analysis fetches first, once per
+  stock, so every arm reads what production reads. Switching the setting on is
   the owner's word after that read.
 
 **Example:** a cement maker (Yahoo: "Building Materials") searched "India

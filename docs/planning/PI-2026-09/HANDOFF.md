@@ -1,4 +1,4 @@
-# Current handoff - 2026-11-28 (NEXT: PR-038's re-read, else B-62; four commits unpushed)
+# Current handoff - 2026-11-28 (NEXT: PR-038's re-read, else FIX-034; five commits unpushed)
 
 ## Now
 
@@ -17,18 +17,19 @@
   bonus or demerger, so the screen reads each as a fall and a dive's stop widens.
 - **Read:** **`PR-032-C1` passed** (28 Nov 12:30 IST, your word; [receipt](evidence/PR-032-implementation.md)):
   49 of 53 general-path dives of 8 weeks have a lens (**92%**, target 80%); none to write.
-  **Blocked:** PR-032 on its bench (`lenses.enabled` off).
-- **Next `continue`, your order of 28 Nov** (items 0, 1 and 3 are done): 2 `PR-038-R1` (not
-  Saturday 12:00-15:00 or a weekday 16:30-17:10 IST; if barred, take 4); 4 BACKLOG B-62;
-  5 `PR-032-B1` after `PR-043-W2` (4 Dec). Then **FIX-034** (Opus; placed by the autopilot),
-  **PR-008** (Opus) and the queue; PR-034 is ready, PR-044 waits for `PR-043-W2`.
+  **B-62 closed** ([receipt](evidence/B-62.md)): the bench runs the NSE prefetch once per stock,
+  as `analyse` does. **Blocked:** PR-032 on its bench (`lenses.enabled` off).
+- **Next `continue`, your order of 28 Nov** (items 0, 1, 3 and 4 are done): 2 `PR-038-R1` (not
+  Saturday 12:00-15:00 or a weekday 16:30-17:10 IST; if barred, take FIX-034); 5 `PR-032-B1`
+  after `PR-043-W2` (4 Dec) and the deploy carrying B-62. Then **FIX-034** (Opus; placed by the
+  autopilot), **PR-008** (Opus) and the queue; PR-034 is ready, PR-044 waits for `PR-043-W2`.
 - **B-69:** if the 28 Nov screen has `insider_buying` dark too, it becomes a card.
 - **Production reads:** your standing word of 28 Nov covers pending read-only checks within their
   card's times. Anything that spends, writes or switches still needs your word.
 - **Box:** full suite only via `scripts/ci/guarded_suite.py`. After a redeploy check
   `~/devbox/boot.log` (the Chromium reinstall is unproven). In an autopilot phase, a read outside the working folders can hold it on
   a permission prompt.
-- **Git:** `origin/main` = `2b5cc4c`. Unpushed: 4 commits (PR-041, FIX-035, PR-033, C1). The
+- **Git:** `origin/main` = `2b5cc4c`. Unpushed: 5 commits (PR-041, FIX-035, PR-033, C1, B-62). The
   autopilot pushes in a window once its suite passes; then check the deploy, `/health` and CI.
 
 ## Waits for you
@@ -77,7 +78,7 @@ past their date are still unread** (PR-033 did not run them).
 | by 16 and 18 Jan 2027 | `PR-045-E1`, `PR-046-E1` | your eyes: guide 11-N and 11-O |
 | Sun 4 Apr 2027 | `FIX-009-W1` | an index-change notice reaches only the stock's accounts |
 | after the push | `FIX-035-W1` | `check_github_ci.py` exits 0 for the pushed commit |
-| after B-62 | `PR-032-B1` | the lens bench and its rule (best after `PR-043-W2`) |
+| after the push | `PR-032-B1` | the lens bench and its rule (best after `PR-043-W2`) |
 | Tue 1 Dec | `PR-047-S1` | PR-047's measure (read-only); best 12-13 Dec |
 | Tue 1 Dec | `PR-014-D1` | the door read: what the buy list offered and refused (and BACKLOG B-13) |
 | Tue 1 Dec | `FIX-015-W1` | every shock sale since the deploy, read with `PR-014-D1` |

@@ -1,4 +1,4 @@
-# Current handoff - 2026-11-28 (FIX-034 accepted; NEXT: PR-008; thirteen commits unpushed)
+# Current handoff - 2026-11-28 (FIX-034 accepted; PR-008 in progress on story/PR-008; fourteen commits unpushed)
 
 ## Now
 
@@ -15,7 +15,8 @@
   general-path dives have a lens (target 80%). **B-62 closed** ([receipt](evidence/B-62.md)).
   **Blocked:** PR-032 on its bench (`lenses.enabled` off). **`PR-038-R1`: an early fail**, the
   band stays (below).
-- **Next `continue`:** **PR-008** (Opus, decision path), then the queue (PR-034 ready; PR-044
+- **In progress:** **PR-008** on `story/PR-008` (autopilot `1128-1646-p1`, Opus, decision path); a
+  session that finds it so resumes it. **Then** the queue (PR-034 ready; PR-044
   after `PR-043-W2`). Left of your 28 Nov order: `PR-032-B1`, after `PR-043-W2`
   (4 Dec) and the deploy carrying B-62.
 - **B-69:** if the 28 Nov screen has `insider_buying` dark too, it becomes a card.

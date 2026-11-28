@@ -1,0 +1,21 @@
+{
+ "_about": "Recorded from NSE's public insider-trade list (corporates-pit-gg, 21 to 28 Nov 2026) on 28 Nov 2026 by FIX-036's probe (analysis_data/fix036/record_list.py). NSE now gives each document's address on nsearchives.nseindia.in, no longer nsearchives.nseindia.com. The row is as NSE sent it (no person in it); its document is pit_studds_20261127.xml, with the person's name, the signatory's and the director identification number replaced.",
+ "insider_list": [
+  {
+   "appId": "4766",
+   "broadcastDateTime": "27-Nov-2026 18:26:32",
+   "companyName": "Studds Accessories Limited",
+   "diff": "00:00:02",
+   "exchdisstime": "27-Nov-2026 18:26:34",
+   "ixbrl": "https://nsearchives.nseindia.in/corporate/ixbrl/IT_25886_20261127_182632321_WEB.html",
+   "ixbrlFileSize": "21.90 KB",
+   "prevAppId": null,
+   "regulation": "Regulation 7 (2)",
+   "revisionRemark": null,
+   "symbol": "STUDDS",
+   "typeOfSubmission": "Original",
+   "xbrlFileSize": "5.19 KB",
+   "xmlFileName": "https://nsearchives.nseindia.in/corporate/xbrl/IT_25886_WebXMLFile_20261127_182632288.xml"
+  }
+ ]
+}

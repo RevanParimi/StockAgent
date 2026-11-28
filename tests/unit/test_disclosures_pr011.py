@@ -570,7 +570,9 @@ def test_a_failed_document_stores_nothing_and_the_next_run_asks_again(disclosure
     rec = feed.run_event_feed("am", now=NOW, store=env["store"])
     assert env["store"].load("KARURVYSYA") == []
     assert rec["status"] == "partial"
-    assert rec["disclosures_failed"]["KARURVYSYA"].startswith("insider: document:")
+    assert rec["disclosures_failed"]["KARURVYSYA"] == (
+        "insider: request failed: IT_539_WebXMLFile_20261022_192901476.xml on "
+        "https://nsearchives.nseindia.com: ConnectionError: 503: Service Unavailable")
     assert rec["documents_failed"] == 1
     env["nse"].fail = set()
     rec = feed.run_event_feed("pm", now=NOW.replace(hour=18, minute=30), store=env["store"])
@@ -648,7 +650,8 @@ def test_the_document_fetcher_refuses_any_other_host():
     nse = FakeNse({}, {})
     for url in ("https://evil.example.com/x.xml", "http://nsearchives.nseindia.com/x.xml",
                 None, 7, "file:///etc/passwd"):
-        assert nd.fetch_document(nse, url) == (None, "not an NSE archive URL")
+        text, error = nd.fetch_document(nse, url)
+        assert text is None and nd.document_error_kind(error) == "refused"
     assert nse.calls == []
 
 

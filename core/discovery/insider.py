@@ -40,6 +40,12 @@ has probably changed and the signal is unavailable too. Unavailable means
 left out of the composite and named, never a neutral score; the cache keeps
 what was read for the next run.
 
+**Why a filing was not read (FIX-036).** Each document that could not be
+fetched is counted by kind in the run's summary (`failures`: refused, too
+large, request failed) with the first texts of each kind
+(`failure_examples`), which name the document's file and host; the run logs
+one warning with both, and the unavailable signal's reason names the counts.
+
 **Example.** In the 28 days to 23 Oct NSE lists 351 filings; last week's run
 read 120 of them. This run reads the other 231. Company A's promoters bought
 ₹4.2 crore in the market and sold nothing: A scores 4.2. Company B's directors
@@ -64,10 +70,12 @@ from core.events.disclosures import (
 )
 from core.events.sources import IST, nse_stamp
 from core.utils.atomic_io import atomic_write_json
+from services.data.fetchers.nse_disclosures import document_error_kind
 
 logger = logging.getLogger(__name__)
 
 _MAX_UNREADABLE_SHARE = 0.10
+_EXAMPLES_PER_KIND = 2
 _MAX_AGE_DAYS = 7
 _TRADE_FIELDS = ("who", "action", "market", "shares", "value_inr", "from_day", "to_day")
 # A revision's trade replaces an earlier one with the same action and share
@@ -188,7 +196,8 @@ def refresh_insider_trades(on: date | None = None, path: Path | None = None) -> 
            if isinstance(f, dict) and isinstance(f.get("trades"), list)}
     summary = {"window_from": since.isoformat(), "window_to": on.isoformat(),
                "fetched_at": datetime.now(IST).isoformat(timespec="seconds"),
-               "listed": 0, "read_now": 0, "failed": 0, "unread": 0, "unreadable": [],
+               "listed": 0, "read_now": 0, "failed": 0, "failures": {},
+               "failure_examples": {}, "unread": 0, "unreadable": [],
                "revisions": 0, "holdings_failed": [], "complete": False, "error": None}
     filings = dict(old)
     extra: dict = {}
@@ -209,10 +218,15 @@ def refresh_insider_trades(on: date | None = None, path: Path | None = None) -> 
             for fid in todo[:max(0, settings.DISCOVERY_INSIDER_MAX_DOCUMENTS)]:
                 text, err = _fetch_document(nse, listed[fid].get("xmlFileName"))
                 if err:
-                    summary["failed"] += 1
+                    _count_failure(summary, err)
                     continue
                 filings[fid] = _entry(listed[fid], parse_pit_xml(text))
                 summary["read_now"] += 1
+            if summary["failed"]:
+                logger.warning("[discovery.insider] %d of %d new filing documents not read, "
+                               "by kind %s; first: %s", summary["failed"],
+                               summary["failed"] + summary["read_now"], summary["failures"],
+                               summary["failure_examples"])
             summary["unread"] = len(listed) - len(filings)
             summary["unreadable"] = sorted(i for i, f in filings.items() if not f.get("readable"))
             summary["revisions"] = sum(1 for f in filings.values() if f.get("revision"))
@@ -244,6 +258,17 @@ def refresh_insider_trades(on: date | None = None, path: Path | None = None) -> 
     return summary
 
 
+def _count_failure(summary: dict, error) -> None:
+    """One document not read: counted by its kind, its text kept while its
+    kind has fewer than `_EXAMPLES_PER_KIND`."""
+    kind = document_error_kind(error)
+    summary["failed"] += 1
+    summary["failures"][kind] = summary["failures"].get(kind, 0) + 1
+    examples = summary["failure_examples"].setdefault(kind, [])
+    if len(examples) < _EXAMPLES_PER_KIND:
+        examples.append(str(error)[:200])
+
+
 def _nets(nse, trades: dict[str, list[dict]], summary: dict) -> dict:
     """{"promoter_holding": {symbol: [%, quarter end]}, "net_inr": {symbol:
     rupees}}, reading the promoter share of each company with a counted
@@ -272,6 +297,10 @@ def usable_insider_trades(on: date, cache: dict | None = None) -> tuple[dict | N
             reason = cache["error"]
         elif cache.get("unread"):
             reason = f"{cache['unread']} of {listed} filings unread"
+            failures = cache.get("failures")
+            if isinstance(failures, dict) and failures:
+                reason += " (" + ", ".join(f"{n} {kind}"
+                                           for kind, n in sorted(failures.items())) + ")"
         elif cache.get("holdings_failed"):
             reason = f"promoter holding unread for {', '.join(cache['holdings_failed'])}"
         else:

@@ -1,0 +1,68 @@
+{
+  "story": "FIX-036",
+  "baseline": "f9af8d1",
+  "revision": "407d8e5",
+  "hash_convention": "git blob bytes after .gitattributes normalization (CRLF->LF for text, binary unchanged); verify with scripts/docs/kt_manifest.py verify",
+  "files": [
+    {
+      "path": "CODEBASE.md",
+      "git_blob": "6cddaf7b52551f55c1b139b4781ab797d790cfc4",
+      "sha256": "4f7e55d040d39760881d451235a23589f37330f826dcbe4ec5951373ef1dbd29"
+    },
+    {
+      "path": "core/discovery/__init__.py",
+      "git_blob": "c6827d22ae42f7fa40643e25b5a4d022ad93360c",
+      "sha256": "3a7e5cfc5af47706f6aa8abb5f408af1f480bc065b88e7a38422e037741e1c82"
+    },
+    {
+      "path": "core/discovery/insider.py",
+      "git_blob": "7a834aee4563cafbb4ce4d3ab15cba5a9dbbf409",
+      "sha256": "e53bbd47bbff654aca5620fcb310c3b1f6ce57db63e69dff89012d2709004dcf"
+    },
+    {
+      "path": "docs/TEAM_TESTING_GUIDE.md",
+      "git_blob": "4cb9820cc68081072ee72d1bcd0ec96b2f618795",
+      "sha256": "fc277da5bef1a4a1e2df8dafe4acc767d31726d3dd626cada2e4eb8f897de944"
+    },
+    {
+      "path": "docs/TECHNICAL_DESIGN.md",
+      "git_blob": "5247be426cc9b54b7968b1203db7e26237ad19fa",
+      "sha256": "3e13819a388243f635c6223949599940bea02542a011a18f9693bb2341617d13"
+    },
+    {
+      "path": "docs/architecture-map/TREES.md",
+      "git_blob": "9c8d52578c961ae0920657a1c2a92a64e88d12aa",
+      "sha256": "f666c68658ac0754674ddf4a0c5038df187d8732215ec1cc9d2d2fa7af07027f"
+    },
+    {
+      "path": "docs/architecture-map/model.json",
+      "git_blob": "2930b52a51f0a482e07d211f0ea5aad04766449e",
+      "sha256": "1642cb8ce42c444ddba81543d3a6920d34509d4bd265905278941174c4022911"
+    },
+    {
+      "path": "services/data/fetchers/nse_disclosures.py",
+      "git_blob": "fb1dc8fb8a122d4b6fdfd80a64a3fd0412a482f5",
+      "sha256": "6046c41e8145e4469ee03e2ff2128982f4917cbe64c9523a9e31b35d8fb3df0f"
+    },
+    {
+      "path": "tests/fixtures/company_events/nse_pit_list_20261128.json",
+      "git_blob": "0930a9c3cd608997d26bb03716643c77fb0e0e87",
+      "sha256": "43b159436df08afaf7932b24e6c1dfb670a2ed7455b4641af92cfe417feb0099"
+    },
+    {
+      "path": "tests/fixtures/company_events/pit_studds_20261127.xml",
+      "git_blob": "00b89b3c1c9af02b100dd164e03756be3e16ecb0",
+      "sha256": "4b0d252516f7d0de397052d5f42a16515face08dccda395d269ebe569cab0ba2"
+    },
+    {
+      "path": "tests/unit/test_disclosures_pr011.py",
+      "git_blob": "10d83c46a0b3a60866c00bdf5a12bccd3f773c36",
+      "sha256": "0a12b28a97f3d9bf6948187ecdb99174f0ea3c6f1cf298682b5be93ab0fafd9e"
+    },
+    {
+      "path": "tests/unit/test_insider_fetch_fix036.py",
+      "git_blob": "1f56253abea0f2c881e30a0b1771d86cfb486ac9",
+      "sha256": "7846c39c7cb2a7dcc25bbbaecdee898edbebc75716240ec259c61d14145eda56"
+    }
+  ]
+}

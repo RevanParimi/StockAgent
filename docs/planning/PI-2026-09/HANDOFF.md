@@ -1,4 +1,4 @@
-# Current handoff - 2026-11-28 (NEXT: FIX-034's fresh review; eight commits unpushed)
+# Current handoff - 2026-11-28 (FIX-034 accepted; NEXT: PR-008; thirteen commits unpushed)
 
 ## Now
 
@@ -7,15 +7,15 @@
 - **Accepted 28 Nov:** **PR-033** ([receipt](evidence/PR-033.md); SA-001 closed), **FIX-035**
   ([receipt](evidence/FIX-035.md), the red CI's cause; **CI unseen until the push,
   `FIX-035-W1`**), **PR-041** ([receipt](evidence/PR-041.md)).
-- **`review_required`: [FIX-034](stories/FIX-034.md)** (decision path; `story/FIX-034` at
-  `6c076fb`, local only; [receipt](evidence/FIX-034-implementation.md)): one price view for the
-  screen, the dive's and watchlist's levels and both reports. Suite PASS; its fresh review merges it.
+- **Accepted 28 Nov: [FIX-034](stories/FIX-034.md)** by its fresh review
+  ([receipt](evidence/FIX-034-review.md)), merged as `53f3b77`: one price view for the screen, the
+  dive's and watchlist's levels and both reports. Not deployed; `FIX-034-W1` after the first
+  Saturday run after the deploy. Two low findings: BACKLOG B-71, B-72.
 - **Read 28 Nov:** **`PR-032-C1` passed** ([receipt](evidence/PR-032-implementation.md)): 92% of
   general-path dives have a lens (target 80%). **B-62 closed** ([receipt](evidence/B-62.md)).
   **Blocked:** PR-032 on its bench (`lenses.enabled` off). **`PR-038-R1`: an early fail**, the
   band stays (below).
-- **Next `continue`:** **FIX-034's fresh review** (Opus, `REVIEW.md`; on acceptance merge, suite on
-  the exact commit, push in a window), then **PR-008** (Opus) and the queue (PR-034 ready; PR-044
+- **Next `continue`:** **PR-008** (Opus, decision path), then the queue (PR-034 ready; PR-044
   after `PR-043-W2`). Left of your 28 Nov order: `PR-032-B1`, after `PR-043-W2`
   (4 Dec) and the deploy carrying B-62.
 - **B-69:** if the 28 Nov screen has `insider_buying` dark too, it becomes a card.
@@ -24,8 +24,9 @@
 - **Box:** full suite only via `scripts/ci/guarded_suite.py`; after a redeploy check
   `~/devbox/boot.log` (the Chromium reinstall is unproven). A read outside the working folders
   can hold an autopilot phase on a prompt.
-- **Git:** `origin/main` = `2b5cc4c`; 8 commits unpushed (PR-041 to FIX-034's records). The
-  autopilot pushes in a window once its suite passes; then check the deploy, `/health` and CI.
+- **Git:** `origin/main` = `2b5cc4c`; 13 commits unpushed (PR-041 to FIX-034's merge and
+  records). The autopilot pushes in a window once its suite passes; then check the deploy,
+  `/health` and CI (`FIX-035-W1`).
 
 ## Waits for you
 
@@ -72,6 +73,7 @@ past their date are still unread.**
 | Sun 4 Apr 2027 | `FIX-009-W1` | an index-change notice reaches only the stock's accounts |
 | after the push | `FIX-035-W1` | `check_github_ci.py` exits 0 for the pushed commit |
 | after the push | `PR-032-B1` | the lens bench and its rule (best after `PR-043-W2`) |
+| first Saturday after the deploy | `FIX-034-W1` | `corporate_actions` fresh, `price_marks`; KMEW, MBAPL, KRISHANA read their rise |
 | Tue 1 Dec | `PR-047-S1` | PR-047's measure (read-only); best 12-13 Dec |
 | Tue 1 Dec | `PR-014-D1` | the door read: what the buy list offered and refused (and BACKLOG B-13) |
 | Tue 1 Dec | `FIX-015-W1` | every shock sale since the deploy, read with `PR-014-D1` |
@@ -107,11 +109,6 @@ past their date are still unread.**
   band (to 10%) trailed buying inside it: −8.1% against −6.1% vs the Nifty (24 and 26 dives);
   −4.6% against −2.8% without KMEW's unread split (FIX-034). By rule 8 the band stays, nothing
   is built; the 30-session test decides from Tue 22 Dec ([receipt](evidence/PR-038.md), phase 3).
-
-## 28 Nov, afternoon (autopilot): FIX-034 built, `review_required`
-
-- **Autopilots `1128-1303-p6` and `1128-1537-p2`**, nothing read in production. On 27 Nov's prices
-  the view moves 5 of the 60 candidates and KMEW's dive stop from 22% to 16.6% under the close.
 
 # START HERE — standing rules
 

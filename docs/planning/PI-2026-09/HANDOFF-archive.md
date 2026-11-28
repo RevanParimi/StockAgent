@@ -14,6 +14,25 @@ this file, directly below the line that ends this note.
 
 ---
 
+## 28 Nov, afternoon (autopilot): FIX-034 → ACCEPTED (fresh review); merged into `main`
+
+- **Autopilot `1128-1608-p3`**, a `continue` on the code-server from about 16:08 IST, outside the
+  push window. No production read.
+- **Input verified:** `story/FIX-034` = `6c076fb`; digest `75667787…` and manifest `f35fd2a0…`
+  = the implementation receipt. KMEW's split traced from NSE's row to the stop. Reviewer cases
+  RV1–RV11; on NSE's public files all 85 converted ex-days move under 20%; mutants 13 of 14;
+  focused 78 passed.
+- **Findings:** low L1 (B-71: after a cut the liquidity floor reads only the sessions since it;
+  EVONILE), low L2 (B-72: NSE's SME actions are not on the list; the KT now says every
+  mainboard equity); nits N1–N3.
+- **Merged** as `53f3b77`, code byte-identical to `6c076fb`. New check `FIX-034-W1`.
+  [Review receipt](evidence/FIX-034-review.md).
+
+## 28 Nov, afternoon (autopilot): FIX-034 built, `review_required`
+
+- **Autopilots `1128-1303-p6` and `1128-1537-p2`**, nothing read in production. On 27 Nov's prices
+  the view moves 5 of the 60 candidates and KMEW's dive stop from 22% to 16.6% under the close.
+
 ## 28 Nov, afternoon (autopilot `1128-1237-p5`): B-62 → CLOSED (light)
 
 - **The lens bench reads what production reads** ([receipt](evidence/B-62.md)): it runs the

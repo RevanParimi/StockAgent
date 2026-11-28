@@ -2710,6 +2710,13 @@
         "sequencing_note": "Placed right after FIX-032, ahead of FIX-015 (delegated order; the owner may change it). One read-only, counts-only probe at the owner's word; profit-path step: measure. PR-034 builds on its list.",
         "split": "By deploy month, the card's rule (recorded 19 Nov 2026, phase 1): the first half, the 31 stories deployed in September and October, shaped and probed in phase 1; the second half, the 15 November deploys, joins the same probe in phase 2; then one production run at the owner's word. Phase 2 done 19 Nov 2026 (autopilot 1119-1629-p1): the 15 November deploys shaped and in the probe; CLEAN-007 verified from CLEAN-007-W1."
       }
+    },
+    {
+      "id": "FIX-034",
+      "moved": "2026-11-28",
+      "fields": {
+        "sequencing_note": "Placed by autopilot 1128-0608-p1 (an order choice, CLAUDE.md section 2): after the owner's 28 Nov order (the red CI, PR-033, PR-038-R1, PR-032-C1, B-62), ahead of PR-034 and PR-008, since the screen feeds every buy. The owner may put PR-008 first. Step 1 measures before any code changes."
+      }
     }
   ]
 }

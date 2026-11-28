@@ -455,7 +455,7 @@ its visibility milestone is judged.
 
 | Part | Path | Trigger |
 |---|---|---|
-| Morning brief | `core/delivery/brief.py` (1,395 lines) | Mon–Fri 08:50. Deterministic assembly, the overnight market figures from Yahoo and one bulk headline call; overnight news is what was published since the previous brief and not shown in the last 5; HTML and text |
+| Morning brief | `core/delivery/brief.py` (1,932 lines) | Mon–Fri 08:50. Opens with "Your stocks": the company events since the previous brief for the account's holdings, then its watchlist, then shelf ideas, each holding's line with a clause from its case; then the overnight market figures from Yahoo and the market news (what was published since the previous brief and not shown in the last 5). One narrate-tier call writes the summary, checked for banned words and figures; HTML, text and the Inbox in one order |
 | Weekly review | `core/delivery/weekly.py` | Sunday 18:00: the results scorecard first (red flags at the top), then allocation, laggards, switch calls and shelf candidates. Text email; the Inbox screen renders the same sentences |
 | Alerts | `core/delivery/alerts.py` | Event-driven, deduplicated per user, date, kind and symbol. Operator notices reach only the owner, market notices every account; the Inbox lists the caller's own |
 | Channels | `core/delivery/channels.py` | Web push and email (SMTP or Resend), one result contract |

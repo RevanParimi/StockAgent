@@ -6,6 +6,7 @@
 - {from: M3, to: M5, what: "verdicts behind the buy checks and the cases"}
 - {from: M4, to: M5, what: "forecast path, regime and thesis review"}
 - {from: M7, to: M5, what: "company events: exit evidence and case pillars"}
+- {from: M7, to: M9, what: "company events: the brief's \"Your stocks\""}
 - {from: M2, to: M5, what: closes and corporate actions}
 - {from: M2, to: M6, what: end-of-day data for the screen}
 - {from: M8, to: M6, what: recent listings for the IPO lane}

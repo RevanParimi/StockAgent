@@ -19,10 +19,8 @@ core/audit/store.py | AuditOutcomeStore.load_all | #0
 core/delivery/alerts.py | _seen_keys | #0
 core/delivery/alerts.py | load_recent_alerts | #0
 core/delivery/brief.py | _fmt_date | #0
-core/delivery/brief.py | _narrate_brief | #0
 core/delivery/brief.py | _render_brief_html_inner | #0
 core/delivery/brief.py | _shelf_events_since | #0
-core/delivery/brief.py | build_morning_brief | #0
 core/delivery/brief.py | render_brief_text | #0
 core/delivery/index_watch.py | run_index_watch | #0
 core/delivery/ops_alerts.py | _load_state | #0

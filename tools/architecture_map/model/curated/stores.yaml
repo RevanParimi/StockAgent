@@ -56,7 +56,7 @@
   path: data/portfolio/<user>/cases/
   holds: why each position is owned, and what would prove it wrong
   writers: [M5.5]
-  readers: [M5.1, M5.5, M10.1]
+  readers: [M5.1, M5.5, M9.1, M10.1]
   code: ["core/portfolio/cases.py::CaseStore"]
 - id: S.exit_shadow
   name: Exit-rule shadow
@@ -94,7 +94,7 @@
   path: data/events/<SYMBOL>.jsonl
   holds: typed, dated filings and news per stock
   writers: [M7.1]
-  readers: [M5.1, M5.5, M10.1]
+  readers: [M5.1, M5.5, M9.1, M10.1]
   code: ["core/events/store.py::EventStore"]
 - id: S.ipo
   name: IPO facts and verdicts

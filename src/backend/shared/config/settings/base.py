@@ -1137,6 +1137,13 @@ DELIVERY_BRIEF_MARKETS: list = list(cfg("delivery.brief_markets", fallback=[
     {"label": "US 10-year yield", "ticker": "^TNX", "session": "us_close", "unit": "yield"},
 ]))
 DELIVERY_BRIEF_MARKET_MAX_AGE_DAYS: int = int(cfg("delivery.brief_market_max_age_days", fallback=4))
+# PR-008 "Your stocks": the company events (PR-006) published since the
+# previous brief, holdings first, then the watchlist, then shelf ideas, at
+# most max_company_items lines. An event below min_materiality ("low": the
+# classifier's routine filings) takes no line. Rollback: max_company_items 0
+# removes the lines and keeps the results-due rows.
+DELIVERY_BRIEF_MAX_COMPANY_ITEMS: int = int(cfg("delivery.brief_max_company_items", fallback=8))
+DELIVERY_BRIEF_COMPANY_MIN_MATERIALITY: str = str(cfg("delivery.brief_company_min_materiality", fallback="medium"))
 DELIVERY_BRIEF_MAX_IDEAS: int = int(cfg("delivery.brief_max_ideas", fallback=5))
 DELIVERY_BRIEF_IDEA_REASON_MAXLEN: int = int(cfg("delivery.brief_idea_reason_maxlen", fallback=180))
 DELIVERY_BRIEF_MAX_IPOS: int = int(cfg("delivery.brief_max_ipos", fallback=3))

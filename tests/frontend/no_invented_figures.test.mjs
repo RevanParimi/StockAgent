@@ -886,6 +886,44 @@ test('a brief stored before the market line shows no "Before the open"', async (
   } finally { await context.close(); }
 });
 
+// -- PR-008: the brief opens with "Your stocks", in the text brief's order --------
+
+// The brief as GET /delivery/brief/latest sends it. tests/unit/
+// test_brief_your_stocks_pr008.py renders this same file as text and HTML,
+// checks their order, and checks the server writes these heads and notes.
+const BRIEF_STOCKS = JSON.parse(readFileSync(path.join(REPO, 'tests', 'fixtures', 'pr008_brief.json'), 'utf8'));
+
+test('the brief opens with "Your stocks", then the market, in the text brief\'s order', async () => {
+  const { context, page, errors } = await openBrief(BRIEF_STOCKS);
+  try {
+    const text = await visibleText(page);
+    // core.delivery.brief.SECTION_ORDER after the hero: the user's companies, then the market.
+    const titles = [/Your stocks/i, /Needs attention/i, /Before the open/, /Market news/,
+                    /Market conditions/, /Ideas being researched/, /IPOs open now/, /Lock-in expiries/];
+    const at = titles.map((re) => {
+      const i = text.search(re);
+      assert.ok(i >= 0, `${re} missing in:\n${text}`);
+      return i;
+    });
+    assert.deepEqual(at, [...at].sort((a, b) => a - b), `out of order:\n${text}`);
+    assert.ok(text.indexOf(BRIEF_STOCKS.headline.slice(0, 40)) < at[0], 'the headline comes first');
+    // Inside "Your stocks", open: each line's head, what happened and the case
+    // clause in the server's order, then its note, then the results due.
+    const ys = BRIEF_STOCKS.your_stocks;
+    const seg = text.slice(at[0], at[1]);
+    const marks = [...ys.items.flatMap((i) => [i.head, i.what, i.case].filter(Boolean)),
+                   ...ys.notes, 'Results due'];
+    let from = 0;
+    for (const m of marks) {
+      const i = seg.indexOf(m, from);
+      assert.ok(i >= from, `"${m}" missing or out of order in:\n${seg}`);
+      from = i + m.length;
+    }
+    assert.ok(!/Earnings this week|Overnight news/.test(text), 'the old section names are gone');
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
 // -- SA-051: the portfolio against the Nifty, with honest labels -------------------
 
 // /portfolio/performance for the card's two-deposit example

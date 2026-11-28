@@ -14,6 +14,31 @@ this file, directly below the line that ends this note.
 
 ---
 
+## 29 Nov, night (autopilot): SA-036 step A → ACCEPTED (fresh review); merged into `main`
+
+- **Autopilot `1128-2359-p4`**, a `continue` on the code-server from Sat 28 Nov 23:59 IST, into
+  the push window. No production read.
+- **Input verified:** `story/SA-036` = `927407f`; digest `3b2887ef…` and manifest `7a9922ae…`
+  = the implementation receipt. The 16:30 review traced through the wrapper to the portfolio
+  pipeline with an unmergeable earlier record, a view that is a list, a dead `telemetry.db` and
+  view, and a crash after the pipeline: the pipeline runs once in each. The F1 case fails on the
+  old code; reviewer cases RV1–RV7 (10 passed); focused 729 passed; 8 of 10 mutants caught;
+  guards clean.
+- **Findings:** one low, L1, to step D: a crashed daily-review run replaces its session's
+  earlier record in the view, so a later run of that session counts alone (counts and alerts
+  only). Observations: the audit job reads `ok` with nothing due; a commit message's count.
+- **Merged** as `e5326e1`, code byte-identical to `927407f`. New check `SA-036-W1` (from
+  Wed 2 Dec). SA-036 stays open for steps D, C, B. [Review receipt](evidence/SA-036-A-review.md).
+
+## 28 Nov, night (autopilot): SA-036 step A built; one outcome per job run
+
+- **Autopilot `1128-2242-p3`**, from about 22:45 IST, Opus; no production read.
+- `927407f` on `story/SA-036`: the scheduler registers every job through one wrapper, so each
+  run writes a `job_runs` row and its last-run entry; a crash is recorded and still alerts.
+  The IPO refresh with 0 of 5 ladders reads `partial`; a switch or holiday `skipped_by_gate`;
+  the monthly forecast names its withheld tickers. The 16:30 review's bookkeeping can no
+  longer stop the portfolio pipeline (SA-004 review F1). Full suite PASS. Watch proposed:
+  `SA-036-W1`, after the deploy.
 ## 28 Nov, night (autopilot): CLEAN-003 step A → ACCEPTED (fresh review); merged into `main`
 
 - **Autopilot `1128-2200-p2`**, a `continue` on the code-server from about 22:00 IST, outside the

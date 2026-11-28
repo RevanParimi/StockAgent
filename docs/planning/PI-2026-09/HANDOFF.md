@@ -1,4 +1,4 @@
-# Current handoff - 2026-11-28 (SA-036 step A built, review_required on story/SA-036; push pending)
+# Current handoff - 2026-11-29 (SA-036 step A accepted and merged; push pending)
 
 ## Now
 
@@ -9,7 +9,8 @@
   [PR-008](evidence/PR-008-review.md) (`1dcf716`: "Your stocks"; B-73 to B-76),
   [PR-034](evidence/PR-034.md) (`0e0cbc7`; B-77, B-78), [FIX-036](evidence/FIX-036-review.md)
   (`92b50d6`; B-79) and [CLEAN-003 step A](evidence/CLEAN-003-A-review.md) (`9d14c0a`). Also
-  accepted that day: PR-033, PR-041.
+  accepted that day: PR-033, PR-041. **Accepted 29 Nov:** [SA-036 step
+  A](evidence/SA-036-A-review.md) (`e5326e1`).
 - **PR-034:** every open watch is an entry under `watches:` in `config/milestones.yaml` (39).
   Once deployed, `watch_report` sends you **one report each Sunday 20:00 IST** (first 29 Nov if
   tonight's push deploys: about "0 passed, 32 waiting, 6 need your eyes, 0 failed"). A violation
@@ -27,22 +28,23 @@
   buying again from NSE's `.in` archive host; `FIX-036-W1`, the first Saturday after the
   deploy; B-79. **[CLEAN-003 step A](evidence/CLEAN-003-A-review.md)** (merged `9d14c0a`):
   config.yaml says `rl.learning_mode: observe`; no watch.
-- **[SA-036 step A](evidence/SA-036-A-implementation.md) built, review_required** on
-  `story/SA-036` (`927407f`): every scheduled job now records each run (a `telemetry.db`
-  `job_runs` row and its `/scheduler/status` entry: ok, partial, failed or skipped_by_gate,
-  with counts and the deploy). The card is split into steps A to D (STATE). **Next `continue`:
-  its fresh review (Opus).** PR-019 once `PR-014-D1` is read (from 1 Dec), PR-044 after
-  `PR-043-W2` (4 Dec). Left of your 28 Nov order: `PR-032-B1`, after `PR-043-W2` and the deploy
-  with B-62.
+- **[SA-036 step A](evidence/SA-036-A-review.md) accepted by its fresh review**, merged as
+  `e5326e1`: every scheduled job records each run (a `telemetry.db` `job_runs` row and its
+  `/scheduler/status` entry: ok, partial, failed or skipped_by_gate, with counts and the
+  deploy); the 16:30 review's bookkeeping can no longer stop the portfolio pipeline. One low
+  finding, routed to step D. Watch `SA-036-W1` from Wed 2 Dec.
+- **Next `continue`:** SA-036 step D (the 16:30 tail's failed holdings, manual reruns, L1;
+  decision path), then C, then B (1 Dec's forecast outcome shows whether B is needed). PR-019
+  once `PR-014-D1` is read (from 1 Dec), PR-044 after `PR-043-W2` (4 Dec). Left of your 28 Nov
+  order: `PR-032-B1`, after `PR-043-W2` and the deploy with B-62.
 - **Production reads:** your standing word of 28 Nov covers read-only checks in their card's
   times; spending, writing or switching still needs your word.
 - **Box:** full suite only via `scripts/ci/guarded_suite.py`; after a redeploy check
   `~/devbox/boot.log` (the Chromium reinstall is unproven). A read outside the working folders
   can hold an autopilot phase on a prompt.
-- **Git:** `origin/main` = `2b5cc4c`; `main` is ahead by 34 commits (SA-036 step A's code
-  waits on its branch). The autopilot pushes in a window after its suite (next 00:10 IST
-  Sun 29 Nov; OPS-002 is done, so its hold is lifted); then the deploy, `/health`, CI
-  (`FIX-035-W1`).
+- **Git:** `origin/main` = `2b5cc4c`; `main` is ahead by 39 commits (`story/SA-036`
+  merged). The autopilot pushes in this window after its suite (OPS-002 is done, so its hold
+  is lifted); then the deploy, `/health`, CI (`FIX-035-W1`).
 
 ## Waits for you
 
@@ -96,16 +98,6 @@ their baseline note says capital changes on the deposit day.
   band (to 10%) trailed buying inside it: −8.1% against −6.1% vs the Nifty (24 and 26 dives);
   −4.6% against −2.8% without KMEW's unread split (FIX-034). By rule 8 the band stays, nothing
   is built; the 30-session test decides from Tue 22 Dec ([receipt](evidence/PR-038.md), phase 3).
-
-## 28 Nov, night (autopilot): SA-036 step A built; one outcome per job run
-
-- **Autopilot `1128-2242-p3`**, from about 22:45 IST, Opus; no production read.
-- `927407f` on `story/SA-036`: the scheduler registers every job through one wrapper, so each
-  run writes a `job_runs` row and its last-run entry; a crash is recorded and still alerts.
-  The IPO refresh with 0 of 5 ladders reads `partial`; a switch or holiday `skipped_by_gate`;
-  the monthly forecast names its withheld tickers. The 16:30 review's bookkeeping can no
-  longer stop the portfolio pipeline (SA-004 review F1). Full suite PASS. Watch proposed:
-  `SA-036-W1`, after the deploy.
 
 # START HERE — standing rules
 

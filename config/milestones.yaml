@@ -599,3 +599,13 @@ watches:
     due: 2026-12-05
     deadline: 2026-12-19
     action: "STATE pending_production_checks, row FIX-036-W1, has the command and the pass rule."
+
+  - id: SA-036-W1
+    story: SA-036
+    title: "Every scheduled job records one outcome per run, with the deploy"
+    check: manual_confirmation
+    needs: read
+    since: 2026-11-29
+    due: 2026-12-02
+    deadline: 2026-12-09
+    action: "STATE pending_production_checks, row SA-036-W1, has the command and the pass rule."

@@ -200,3 +200,392 @@ invariants:
       filed as "generic" by the portfolio API, no route changes a holding's
       key, and a later analysis never re-keys a held stock.
     docs: docs/TECHNICAL_DESIGN.md
+
+# PR-034: the open production watches of deployed stories, one entry per row of
+# STATE.json's pending_production_checks with the same id (scripts/ci/check_watches.py
+# keeps the two the same, and fails a done story that has neither a watch nor a
+# final production status). Read by the Sunday 20:00 IST report (watch_report) and
+# the 06:30 watchdog, which speaks only for a violation.
+#
+# A coded watch (a name registered in core/ops/watchdog/watches.py) takes `needed`,
+# the occasions that make a fair look. A manual one (manual_confirmation) takes
+# `needs`: eyes (you look on a screen) or read (a session reads production), and an
+# `action`. `since` is the deploy; a time needs its +05:30. `due` is the earliest a
+# manual watch can be looked at; after `deadline` the report asks for a decision.
+#
+# The week's first "continue" records Sunday's report (AGENTS.md, step 1): a pass
+# or a fail is recorded in STATE and its entry leaves this list in the same commit.
+watches:
+  - id: FIX-009-W1
+    story: FIX-009
+    title: "An index-change notice reaches only the stock's accounts"
+    check: index_notice_own_accounts
+    since: 2026-10-15T21:55:00+05:30
+    needed: 1
+    deadline: 2027-04-30
+
+  - id: FIX-019-W1
+    story: FIX-019
+    title: "LTIM and ZOMATO are priced from their new codes"
+    check: renamed_identity
+    since: 2026-10-31T09:32:00+05:30
+    needed: 1
+    deadline: 2026-12-26
+
+  - id: FIX-028-W1
+    story: FIX-028
+    title: "A stock sold out leaves the managed list"
+    check: sold_out_leaves_managed
+    since: 2026-11-11T07:40:00+05:30
+    needed: 5
+    deadline: 2027-01-06
+
+  - id: PR-001-E1
+    story: PR-001
+    title: "Member screens show real figures"
+    check: manual_confirmation
+    needs: eyes
+    since: 2026-10-15
+    due: 2026-11-28
+    deadline: 2026-12-10
+    action: "Guide 11-H, 11-I and 11-J as the test member on a phone and a desktop, then 11-H as you."
+
+  - id: PR-040-W1
+    story: PR-040
+    title: "The member and owner screens on a phone"
+    check: manual_confirmation
+    needs: eyes
+    since: 2026-11-20
+    due: 2026-11-20
+    deadline: 2027-01-15
+    action: "Guide 11-M on a phone and a desktop, as the test member and then as you."
+
+  - id: PR-045-E1
+    story: PR-045
+    title: "Portfolio on a phone"
+    check: manual_confirmation
+    needs: eyes
+    since: 2026-11-21
+    due: 2026-11-28
+    deadline: 2027-01-16
+    action: "Guide 11-N on a phone (open the app twice)."
+
+  - id: PR-046-E1
+    story: PR-046
+    title: "Portfolio's new layout on a phone"
+    check: manual_confirmation
+    needs: eyes
+    since: 2026-11-23
+    due: 2026-11-28
+    deadline: 2027-01-18
+    action: "Guide 11-O on a phone (open the app twice)."
+
+  - id: FIX-032-W1
+    story: FIX-032
+    title: "Your re-run of FIX-032's probe"
+    check: manual_confirmation
+    needs: eyes
+    since: 2026-11-17
+    due: 2026-11-24
+    deadline: 2026-12-08
+    action: "Run FIX-032's probe from your laptop; STATE row FIX-032-W1 has the command."
+
+  - id: PR-034-W1
+    story: PR-034
+    title: "The first Sunday watch report on your phone"
+    check: manual_confirmation
+    needs: eyes
+    since: 2026-11-28
+    due: 2026-11-29
+    deadline: 2026-12-13
+    action: "Guide 12-M: read the first Sunday report after the deploy."
+
+  - id: PR-014-D1
+    story: PR-014
+    title: "The door read: what the buy list offered and refused"
+    check: manual_confirmation
+    needs: read
+    since: 2026-11-13
+    due: 2026-12-01
+    deadline: 2026-12-15
+    action: "STATE pending_production_checks, row PR-014-D1, has the command and the pass rule."
+
+  - id: PR-014-R1
+    story: PR-014
+    title: "Results at 4 weeks of buying"
+    check: manual_confirmation
+    needs: read
+    since: 2026-11-13
+    due: 2026-12-14
+    deadline: 2026-12-28
+    action: "STATE pending_production_checks, row PR-014-R1, has the command and the pass rule."
+
+  - id: PR-014-R2
+    story: PR-014
+    title: "Results at 8 weeks of buying"
+    check: manual_confirmation
+    needs: read
+    since: 2026-11-13
+    due: 2027-01-11
+    deadline: 2027-01-25
+    action: "STATE pending_production_checks, row PR-014-R2, has the command and the pass rule."
+
+  - id: FIX-015-W1
+    story: FIX-015
+    title: "Every shock sale since the deploy"
+    check: manual_confirmation
+    needs: read
+    since: 2026-11-18
+    due: 2026-12-01
+    deadline: 2026-12-15
+    action: "STATE pending_production_checks, row FIX-015-W1, has the command and the pass rule."
+
+  - id: PR-036-W5
+    story: PR-036
+    title: "Share invested and holdings, 5 sessions after the deposit"
+    check: manual_confirmation
+    needs: read
+    since: 2026-11-19
+    due: 2026-11-26
+    deadline: 2026-12-10
+    action: "STATE pending_production_checks, row PR-036-W5, has the command and the pass rule."
+
+  - id: PR-036-W10
+    story: PR-036
+    title: "Share invested and holdings, 10 sessions after the deposit"
+    check: manual_confirmation
+    needs: read
+    since: 2026-11-19
+    due: 2026-12-03
+    deadline: 2026-12-17
+    action: "STATE pending_production_checks, row PR-036-W10, has the command and the pass rule."
+
+  - id: PR-037-W2
+    story: PR-037
+    title: "The idea shelf after two Saturday runs"
+    check: manual_confirmation
+    needs: read
+    since: 2026-11-20
+    due: 2026-12-01
+    deadline: 2026-12-15
+    action: "STATE pending_production_checks, row PR-037-W2, has the command and the pass rule."
+
+  - id: PR-038-R1
+    story: PR-038
+    title: "The entry band's 30-session test"
+    check: manual_confirmation
+    needs: read
+    since: 2026-11-18
+    due: 2026-12-22
+    deadline: 2027-01-05
+    action: "STATE pending_production_checks, row PR-038-R1, has the command and the pass rule."
+
+  - id: PR-005-W1
+    story: PR-005
+    title: "The first cases written at purchase"
+    check: manual_confirmation
+    needs: read
+    since: 2026-11-20
+    due: 2026-11-25
+    deadline: 2026-12-09
+    action: "STATE pending_production_checks, row PR-005-W1, has the command and the pass rule."
+
+  - id: PR-042-W0
+    story: PR-042
+    title: "The decision gate reads enforce"
+    check: manual_confirmation
+    needs: read
+    since: 2026-11-20
+    due: 2026-11-20
+    deadline: 2026-12-04
+    action: "STATE pending_production_checks, row PR-042-W0, has the command and the pass rule."
+
+  - id: PR-042-W1
+    story: PR-042
+    title: "A week of the enforcing gate: what it stopped"
+    check: manual_confirmation
+    needs: read
+    since: 2026-11-20
+    due: 2026-11-27
+    deadline: 2026-12-11
+    action: "STATE pending_production_checks, row PR-042-W1, has the command and the pass rule."
+
+  - id: FIX-017-W1
+    story: FIX-017
+    title: "The corporate-action sync after a review"
+    check: manual_confirmation
+    needs: read
+    since: 2026-11-20
+    due: 2026-11-20
+    deadline: 2026-12-04
+    action: "STATE pending_production_checks, row FIX-017-W1, has the command and the pass rule."
+
+  - id: CLEAN-004-W1
+    story: CLEAN-004
+    title: "No prompt job and no control call after the cleanup"
+    check: manual_confirmation
+    needs: read
+    since: 2026-11-20
+    due: 2026-11-20
+    deadline: 2026-12-04
+    action: "STATE pending_production_checks, row CLEAN-004-W1, has the command and the pass rule."
+
+  - id: CLEAN-005-W1
+    story: CLEAN-005
+    title: "The build without langgraph and the new status field"
+    check: manual_confirmation
+    needs: read
+    since: 2026-11-21
+    due: 2026-11-23
+    deadline: 2026-12-07
+    action: "STATE pending_production_checks, row CLEAN-005-W1, has the command and the pass rule."
+
+  - id: PR-013-W1
+    story: PR-013
+    title: "The weekly scorecard's four new lines"
+    check: manual_confirmation
+    needs: read
+    since: 2026-11-21
+    due: 2026-11-22
+    deadline: 2026-12-06
+    action: "STATE pending_production_checks, row PR-013-W1, has the command and the pass rule."
+
+  - id: PR-016-W1
+    story: PR-016
+    title: "The weekly review's executable prices"
+    check: manual_confirmation
+    needs: read
+    since: 2026-11-21
+    due: 2026-11-22
+    deadline: 2026-12-06
+    action: "STATE pending_production_checks, row PR-016-W1, has the command and the pass rule."
+
+  - id: PR-043-W1
+    story: PR-043
+    title: "The first Saturday's shadow search rows"
+    check: manual_confirmation
+    needs: read
+    since: 2026-11-20
+    due: 2026-11-21
+    deadline: 2026-12-05
+    action: "STATE pending_production_checks, row PR-043-W1, has the command and the pass rule."
+
+  - id: PR-043-W2
+    story: PR-043
+    title: "Two search engines against Serper"
+    check: manual_confirmation
+    needs: read
+    since: 2026-11-20
+    due: 2026-12-04
+    deadline: 2026-12-18
+    action: "STATE pending_production_checks, row PR-043-W2, has the command and the pass rule."
+
+  - id: FIX-033-W1
+    story: FIX-033
+    title: "No buy on another company's analysis"
+    check: manual_confirmation
+    needs: read
+    since: 2026-11-23
+    due: 2026-11-23
+    deadline: 2026-12-07
+    action: "STATE pending_production_checks, row FIX-033-W1, has the command and the pass rule."
+
+  - id: PR-017-W1
+    story: PR-017
+    title: "The first Saturday run and the idea lanes' grades"
+    check: manual_confirmation
+    needs: read
+    since: 2026-11-23
+    due: 2026-11-28
+    deadline: 2026-12-12
+    action: "STATE pending_production_checks, row PR-017-W1, has the command and the pass rule."
+
+  - id: PR-015-W1
+    story: PR-015
+    title: "The first review under the evidence exit rule"
+    check: manual_confirmation
+    needs: read
+    since: 2026-11-23
+    due: 2026-11-24
+    deadline: 2026-12-08
+    action: "STATE pending_production_checks, row PR-015-W1, has the command and the pass rule."
+
+  - id: PR-047-W1
+    story: PR-047
+    title: "No buy whose own model did not say BUY"
+    check: manual_confirmation
+    needs: read
+    since: 2026-11-27
+    due: 2026-11-27
+    deadline: 2026-12-11
+    action: "STATE pending_production_checks, row PR-047-W1, has the command and the pass rule."
+
+  - id: PR-047-S1
+    story: PR-047
+    title: "PR-047's measure of the model-verdict rule"
+    check: manual_confirmation
+    needs: read
+    since: 2026-11-27
+    due: 2026-12-01
+    deadline: 2026-12-15
+    action: "STATE pending_production_checks, row PR-047-S1, has the command and the pass rule."
+
+  - id: PR-007-W1
+    story: PR-007
+    title: "The stored trade explanations"
+    check: manual_confirmation
+    needs: read
+    since: 2026-11-28
+    due: 2026-11-30
+    deadline: 2026-12-14
+    action: "STATE pending_production_checks, row PR-007-W1, has the command and the pass rule."
+
+  - id: PR-018-W1
+    story: PR-018
+    title: "The conviction check line, first Sunday of the month"
+    check: manual_confirmation
+    needs: read
+    since: 2026-11-28
+    due: 2026-12-06
+    deadline: 2026-12-20
+    action: "STATE pending_production_checks, row PR-018-W1, has the command and the pass rule."
+
+  - id: PR-032-B1
+    story: PR-032
+    title: "The industry-lens bench and its rule (spends: your word)"
+    check: manual_confirmation
+    needs: read
+    since: 2026-11-28
+    due: 2026-12-04
+    deadline: 2026-12-18
+    action: "STATE pending_production_checks, row PR-032-B1, has the command and the pass rule."
+
+  - id: FIX-035-W1
+    story: FIX-035
+    title: "CI is green on the pushed commit"
+    check: manual_confirmation
+    needs: read
+    since: 2026-11-28
+    due: 2026-11-29
+    deadline: 2026-12-06
+    action: "STATE pending_production_checks, row FIX-035-W1, has the command and the pass rule."
+
+  - id: FIX-034-W1
+    story: FIX-034
+    title: "The first Saturday run reads each share's own prices"
+    check: manual_confirmation
+    needs: read
+    since: 2026-11-28
+    due: 2026-12-05
+    deadline: 2026-12-19
+    action: "STATE pending_production_checks, row FIX-034-W1, has the command and the pass rule."
+
+  - id: PR-008-W1
+    story: PR-008
+    title: "\"Your stocks\" in the first five briefs"
+    check: manual_confirmation
+    needs: read
+    since: 2026-11-28
+    due: 2026-12-04
+    deadline: 2026-12-18
+    action: "STATE pending_production_checks, row PR-008-W1, has the command and the pass rule."

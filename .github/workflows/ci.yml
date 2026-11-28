@@ -64,6 +64,8 @@ jobs:
         run: python scripts/docs/check_kt_docs.py
       - name: The architecture map matches the code (MAP-001)
         run: python tools/architecture_map/model/check.py
+      - name: Every deployed story has a production watch (PR-034)
+        run: python scripts/ci/check_watches.py
 
   # FIX-035: one test file at a time, in four steps. A red run says which group failed, each
   # group runs even after another failed, and each failed test is an annotation, which

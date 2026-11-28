@@ -582,6 +582,22 @@ class AutomobileScheduler:
                 replace_existing=True,
             )
             logger.info("[Scheduler] Watchdog job: daily at 6:30 am IST")
+
+            # ── Production watch report (Sun 20:00 IST, PR-034) ─────────────
+            # After the 18:00 weekly review and the 19:00 IPO deep dive. One
+            # message to the owner on every open watch of a deployed story;
+            # a violation does not wait for it (the 06:30 run alerts it).
+            scheduler.add_job(
+                func=self._watch_report_job,
+                trigger=CronTrigger(day_of_week="sun", hour=20, minute=0,
+                                    timezone="Asia/Kolkata"),
+                id="watch_report",
+                name="Production watch report (PR-034)",
+                misfire_grace_time=3 * 3600,      # late is fine, but still on Sunday
+                coalesce=True,
+                replace_existing=True,
+            )
+            logger.info("[Scheduler] Watch report job: Sundays at 8:00 pm IST")
         else:
             logger.info("[Scheduler] Watchdog job disabled (watchdog.enabled=false)")
 
@@ -1295,6 +1311,19 @@ class AutomobileScheduler:
         except Exception as exc:
             logger.error("[Scheduler] watchdog FAILED: %s", exc, exc_info=True)
         _job_banner("Operational watchdog", done=True)
+
+    def _watch_report_job(self) -> None:
+        """PR-034: the Sunday report on every open production watch, to the
+        owner only. Never raises, like the watchdog."""
+        _job_banner("Production watch report")
+        try:
+            from core.ops.watchdog.report import run_watch_report
+            out = run_watch_report()
+            logger.info("[Scheduler] watch report listed=%s delivered=%s counts=%s",
+                        out["listed"], out["delivered"], out["counts"])
+        except Exception as exc:
+            logger.error("[Scheduler] watch report FAILED: %s", exc, exc_info=True)
+        _job_banner("Production watch report", done=True)
 
     def _scorecard_monthly_job(self) -> None:
         """

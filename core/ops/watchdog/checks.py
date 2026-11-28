@@ -23,7 +23,8 @@ logger = logging.getLogger(__name__)
 _GITHUB_REPO = "RevanParimi/StockAgent"     # verified via `git remote get-url origin`
 _IST = ZoneInfo("Asia/Kolkata")
 
-CheckState = Literal["satisfied", "pending", "blocked", "unknown"]
+# "failed" is a production watch's violation (PR-034, watches.py).
+CheckState = Literal["satisfied", "pending", "blocked", "unknown", "failed"]
 
 # Patched in tests; prod cwd is /app so data/ is the mounted volume.
 _DATA_DIR = Path("data")

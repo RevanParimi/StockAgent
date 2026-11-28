@@ -216,7 +216,23 @@ def _atlas_etl_quarantine(tmp_path, monkeypatch):
     atlas_etl._emit_ops_alert("atlas ETL quarantined 3 rows")
 
 
+def _production_watch_report(tmp_path, monkeypatch):
+    """PR-034: the Sunday report, with one open watch of its own."""
+    from core.ops.watchdog import report
+    reg = tmp_path / "milestones.yaml"
+    reg.write_text(yaml.safe_dump({"watches": [
+        {"id": "FIX008-W1", "story": "FIX-008", "title": "Probe watch",
+         "check": "manual_confirmation", "needs": "read", "action": "probe",
+         "since": date(2026, 10, 1), "deadline": date(2026, 12, 1)}]}), encoding="utf-8")
+    monkeypatch.setattr(report, "_REGISTRY_PATH", reg)
+    monkeypatch.setattr(report, "_REPORT_PATH", tmp_path / "ops" / "watch_report.json")
+    monkeypatch.setattr(report, "_STATE_PATH", tmp_path / "ops" / "watch_report_state.json")
+    out = report.run_watch_report(now=datetime(2026, 10, 11, 20, 0, tzinfo=IST))
+    assert out["delivered"] and out["listed"] == 1
+
+
 OPERATOR_CALLERS = {
+    "production watch report": _production_watch_report,
     "watchdog registry broken": _watchdog_registry_broken,
     "watchdog entry due": _watchdog_entry_due,
     "ops job crashed": _ops_job_crashed,
@@ -501,6 +517,7 @@ def test_the_registry_entry_names_the_triage_steps():
 
 OPERATOR_SITES = {
     ("core/ops/watchdog/runner.py", "_broadcast"),
+    ("core/ops/watchdog/report.py", "_send"),                # the Sunday watch report (PR-034)
     ("core/delivery/ops_alerts.py", "_emit"),
     ("core/delivery/ops_alerts.py", "alert_job_partial_output"),
     ("core/audit/thresholds.py", "emit_breaches"),

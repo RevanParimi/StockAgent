@@ -25,7 +25,7 @@ from datetime import date, datetime, timedelta
 from typing import Literal
 
 from core.ops.watchdog.checks import CheckResult
-from core.ops.watchdog.registry import Milestone
+from core.ops.watchdog.registry import Milestone, Watch
 
 Level = Literal["info", "warning", "critical", "resolved"]
 
@@ -98,6 +98,45 @@ def _compose(entry: Milestone, result: CheckResult, level: Level,
     return Notification(entry.id, level, entry.title, "\n".join(lines),
                         headline=headline, status=result.detail,
                         next_step=next_step, docs=entry.docs)
+
+
+def evaluate_watches(watches: list[Watch], results: dict[str, CheckResult],
+                     now: datetime, prior_state: dict) -> tuple[list[Notification], dict]:
+    """The daily run's part for production watches (PR-034): it speaks only for
+    a violation, the first morning it is seen, again as soon as there are more
+    of them or another stock, and every 7 days while the entry stays.
+    Everything else waits for the Sunday report (report.py). Pure.
+    Returns (notifications, the watches' new state)."""
+    today = now.date()
+    prior = (prior_state or {}).get("watches", {})
+    records: dict[str, dict] = {}
+    notes: list[Notification] = []
+    for w in watches:
+        result = results.get(w.id)
+        before = prior.get(w.id, {})
+        last = before.get("last_notified_date")
+        told = int(before.get("told_violations") or 0)
+        told_symbols = list(before.get("told_symbols") or [])
+        failed = result is not None and result.state == "failed"
+        count = int(result.evidence.get("violations") or 0) if failed else 0
+        symbols = list(result.evidence.get("symbols") or []) if failed else []
+        if failed and (
+                last is None or count > told or set(symbols) - set(told_symbols) or
+                (today - date.fromisoformat(last)).days >= _LAPSED_REPEAT_DAYS):
+            entry = Milestone(
+                id=w.id, kind="watch", title=f"Production watch {w.id}: {w.title}",
+                check=w.check, docs=w.docs,
+                action=("Open a fix card or a BACKLOG entry for it (AGENTS.md), record it "
+                        "in STATE, and remove the entry from config/milestones.yaml in "
+                        "the same commit."))
+            notes.append(_compose(entry, result, "critical",
+                                  "VIOLATION — a deployed story acted wrongly."))
+            last = today.isoformat()
+            told, told_symbols = count, symbols
+        records[w.id] = {"last_notified_date": last, "told_violations": told,
+                         "told_symbols": told_symbols,
+                         "last_state": result.state if result else "unknown"}
+    return notes, records
 
 
 def evaluate(entries: list[Milestone],

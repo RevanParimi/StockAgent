@@ -12,8 +12,9 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from core.ops.watchdog import checks as checks_mod
-from core.ops.watchdog.engine import Notification, evaluate
-from core.ops.watchdog.registry import RegistryError, load_registry
+from core.ops.watchdog.engine import Notification, evaluate, evaluate_watches
+from core.ops.watchdog.registry import RegistryError, load_registry, load_watches
+from core.ops.watchdog.watches import run_watch
 
 logger = logging.getLogger(__name__)
 
@@ -112,6 +113,37 @@ def _alert_registry_broken(detail: str, today: date) -> None:
         logger.warning("[watchdog] registry alert failed: %s", exc)
 
 
+def _alert_watches_broken(detail: str, today: date) -> None:
+    from core.delivery.alerts import AlertEvent
+    try:
+        _broadcast([AlertEvent(
+            date=today.isoformat(), kind="watchdog_watches_broken", symbol="",
+            message=("The production watch list could not be loaded, so no watch is "
+                     f"checked for violations: {detail}"),
+            severity="critical")], "StockAgent ops alert")
+    except Exception as exc:
+        logger.warning("[watchdog] watch-list alert failed: %s", exc)
+
+
+def _daily_watches(prior: dict, now: datetime) -> tuple[list[Notification], dict]:
+    """PR-034: the production watches' violations. A broken watch list alerts
+    and keeps the prior state. Never raises: nothing here may stop the other
+    entries' notices, the state save or the heartbeat."""
+    try:
+        try:
+            watches = load_watches(_REGISTRY_PATH)
+        except RegistryError as exc:
+            logger.error("[watchdog] watch list load failed: %s", exc)
+            _alert_watches_broken(str(exc), now.date())
+            return [], (prior or {}).get("watches", {})
+        return evaluate_watches(watches, {w.id: run_watch(w) for w in watches}, now, prior)
+    except Exception as exc:
+        # An empty state, so a bad watches block cannot fail every morning; a
+        # violation that stands is then simply alerted again.
+        logger.error("[watchdog] watch violations not evaluated: %s", exc, exc_info=True)
+        return [], {}
+
+
 def _send_email(subject: str, body: str) -> None:
     from core.delivery.channels import send_email
     send_email(subject, body)
@@ -170,7 +202,10 @@ def run_watchdog(now: datetime | None = None) -> dict:
 
     if registry_error is None:
         results = {e.id: checks_mod.run_check(e.check) for e in entries}
-        notes, new_state = evaluate(entries, results, now, _load_state())
+        prior = _load_state()
+        notes, new_state = evaluate(entries, results, now, prior)
+        watch_notes, new_state["watches"] = _daily_watches(prior, now)
+        notes = notes + watch_notes
         out = {"evaluated": len(entries), "notified": 0, "levels": []}
 
         if not notes:

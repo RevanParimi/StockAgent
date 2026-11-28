@@ -51,11 +51,18 @@ from services.scheduler.python.job_runs import (
     FAILED,
     OK,
     PARTIAL,
-    SKIPPED_BY_GATE,
     by_count,
     failed,
     outcome,
     skipped,
+)
+# SA-036: the daily review's run record (status words, the earlier record of
+# the same session, the cohort count) is shared with the manual reruns
+# (step D).
+from services.scheduler.python.review_runs import (
+    count_review_cohort as _count_review_cohort,
+    previous_review_record as _previous_review_record,
+    review_outcome as _review_outcome,
 )
 
 logger = logging.getLogger(__name__)
@@ -128,54 +135,6 @@ def _sector_lookup() -> dict[str, str]:
     except Exception as exc:
         logger.warning("[scheduler] _sector_lookup failed: %s", exc)
         return {}
-
-
-# SA-036: the daily review's own status word (SA-004) as a job run's status.
-# empty means every managed ticker is disabled: the owner's list stopped it.
-_REVIEW_RUN_STATUS = {"ok": OK, "partial": PARTIAL, "failed": FAILED,
-                      "empty": SKIPPED_BY_GATE}
-
-
-def _previous_review_record() -> dict | None:
-    """The last daily-review record from the last-run view, for SA-004's
-    same-session merge: SA-036's entry keeps it under `detail`; a record
-    written before SA-036 sits under the old key, `daily_review`. None when
-    there is none or the view cannot be read."""
-    try:
-        from services.data.stores.job_outcomes import load_job_outcomes
-        view = load_job_outcomes()
-        entry = view.get("rl_daily_review")
-        if isinstance(entry, dict) and isinstance(entry.get("detail"), dict):
-            return entry["detail"]
-        legacy = view.get("daily_review")
-        return legacy if isinstance(legacy, dict) else None
-    except Exception as exc:
-        logger.warning("[Scheduler] Could not read the previous review outcome: %s", exc)
-        return None
-
-
-def _count_review_cohort(date_iso: str, required: list[str], outcomes: dict,
-                         excluded: list[str], duplicates: list[str],
-                         previous: object) -> tuple[dict, str]:
-    """SA-004's cohort record and missing-detail line, and the summary log
-    line. Raises only on an earlier record it cannot merge; with
-    previous=None it reads nothing from a file."""
-    from core.intelligence.rl.workflows import review_outcomes as ro
-    record = ro.summarize(date_iso, required, outcomes, excluded=excluded,
-                          duplicates=duplicates, previous=previous)
-    detail = ro.missing_detail(record)
-    logger.log(
-        logging.INFO if record["cohort_complete"] else logging.WARNING,
-        "[Scheduler] Daily review %s: %d/%d required outcomes (completed %d, degraded %d); "
-        "skipped %d, data_gated %d, failed %d; attempted %d over %d run(s), retried %d; "
-        "excluded %d, duplicates %d%s",
-        date_iso, record["produced"], record["required"], record["completed"],
-        record["degraded"], record["skipped"], record["data_gated"], record["failed"],
-        record["attempted"], record["runs"], len(record["retried"]),
-        len(record["excluded"]), len(record["duplicates"]),
-        f" — missing: {detail}" if detail else "",
-    )
-    return record, detail
 
 
 class AutomobileScheduler:
@@ -1042,7 +1001,8 @@ class AutomobileScheduler:
 
         # SA-004: one outcome per required ticker, keyed by the entry's symbol.
         outcomes: dict[str, ro.ReviewOutcome] = {}
-        stragglers: list[str] = []
+        stragglers: list[str] = []         # still running at the budget
+        not_started: list[str] = []        # cancelled at the budget (SA-004 review I2)
         # F5: how many reviews actually saw company news. Reviews that early-return
         # (no envelope / no actual close) never reach the news fetch and report no
         # flag — they count as neither, so the ratio stays honest.
@@ -1112,10 +1072,16 @@ class AutomobileScheduler:
             except _cf.TimeoutError:
                 # SA-004: a review that finished after the last yield still
                 # counts; one still running is a timeout, not an absence.
+                # SA-004 review I2: one not yet started is cancelled here, so
+                # it never runs or writes; it reads `not started`, while a
+                # running straggler (`timeout`) may still write later.
                 for f, e in futures.items():
                     if e["sym"] in outcomes:
                         continue
-                    if f.done():
+                    if f.cancel():
+                        not_started.append(e["sym"])
+                        outcomes[e["sym"]] = ro.not_started(e["sym"])
+                    elif f.done():
                         try:
                             _harvest(f, e)
                         except Exception as exc:
@@ -1125,9 +1091,11 @@ class AutomobileScheduler:
                         stragglers.append(e["sym"])
                         outcomes[e["sym"]] = ro.timed_out(e["sym"])
                 logger.error(
-                    "[Scheduler] Daily review harvest budget exhausted — %d unfinished: %s; "
-                    "continuing with %d harvested reviews (AUD-084)",
-                    len(stragglers), stragglers, len(outcomes) - len(stragglers),
+                    "[Scheduler] Daily review harvest budget exhausted — %d still running "
+                    "(may still write): %s; %d not started (cancelled): %s; continuing with "
+                    "%d harvested reviews (AUD-084)",
+                    len(stragglers), stragglers, len(not_started), not_started,
+                    len(outcomes) - len(stragglers) - len(not_started),
                 )
         finally:
             executor.shutdown(wait=False, cancel_futures=True)
@@ -1180,15 +1148,22 @@ class AutomobileScheduler:
         # never mark the reviews themselves as failed.
         pipeline = "failed"
         pipeline_error = ""
+        pipeline_shortfall = ""
         try:
             from core.portfolio.pipeline import run_post_review_pipeline
             pipeline_result = run_post_review_pipeline(review_date)
             # SA-004: returning is not success; a malformed result is not ok.
+            # SA-036 step D: a completed run that left holdings unadvised, or
+            # a user's autopilot or value point undone, is partial.
             pipeline = ro.pipeline_status(pipeline_result)
+            pipeline_shortfall = ro.pipeline_shortfall(pipeline_result)
             if pipeline == "malformed":
                 pipeline_error = f"malformed result: {str(pipeline_result)[:200]}"
                 logger.error("[Scheduler] Post-review portfolio pipeline returned a %s",
                              pipeline_error)
+            elif pipeline_shortfall:
+                logger.warning("[Scheduler] Post-review portfolio pipeline partial: %s",
+                               pipeline_shortfall)
             else:
                 logger.info("[Scheduler] Post-review portfolio pipeline: %s", pipeline_result)
         except Exception as exc:
@@ -1203,25 +1178,15 @@ class AutomobileScheduler:
         # AUD-090d / SA-036: the run's outcome; the wrapper records it for
         # GET /scheduler/status and the job_runs history. The record keeps
         # SA-004's own status word (empty when every ticker is disabled).
-        job_record = {
-            **ro.with_pipeline(record, pipeline),
-            "stragglers": stragglers,
-            "pipeline_error": pipeline_error,
-            "news_fetched": news_fetched,     # F5 sensing telemetry
-            "news_blind": news_blind,
-            "news_macro_rescued": news_macro_rescued,   # F2 attribution telemetry
-        }
-        status = _REVIEW_RUN_STATUS.get(job_record["status"], FAILED)
-        notes = [f"missing: {detail}" if detail else "",
-                 f"pipeline {pipeline}" + (f": {pipeline_error}" if pipeline_error else "")
-                 if pipeline not in ("completed", "disabled") else ""]
-        return outcome(
-            status,
-            expected={"reviews": record["required"]},
-            produced={"reviews": record["produced"]},
-            note=("every managed ticker is disabled" if job_record["status"] == "empty"
-                  else "; ".join(n for n in notes if n) or None),
-            detail=job_record,
+        return _review_outcome(
+            record, detail, pipeline,
+            pipeline_error=pipeline_error,
+            pipeline_shortfall=pipeline_shortfall,
+            stragglers=stragglers,
+            not_started=not_started,
+            news_fetched=news_fetched,     # F5 sensing telemetry
+            news_blind=news_blind,
+            news_macro_rescued=news_macro_rescued,   # F2 attribution telemetry
         )
 
     def _monthly_forecast_job(self) -> dict:

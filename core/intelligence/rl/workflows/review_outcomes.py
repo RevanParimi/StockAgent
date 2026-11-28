@@ -17,8 +17,10 @@ Every required ticker now gets exactly one outcome:
     skipped     a required input was missing: no envelope, no forecast row for
                 the session, or no close; or the session's re-analysis scored
                 nothing (CLEAN-005 `no_analysis`)
-    failed      the review raised, returned a malformed result, or had not
-                finished when the harvest budget ran out
+    failed      the review raised, returned a malformed result, was still
+                running when the harvest budget ran out (`timeout`: it may still
+                write later), or had not started then (`not started`: it was
+                cancelled and never runs)
 
 Only completed and degraded reviews wrote feedback, so only they are output.
 The rest leave the required cohort incomplete, and the zero- and
@@ -28,6 +30,9 @@ A second run for the same review date (the day after a weekday holiday
 reviews the same session again, AUD-051) merges with the first. A ticker's
 standing outcome is the one that wrote its feedback, whichever run that was,
 and its attempts add up. Completion is counted per ticker, never per attempt.
+A manual rerun (POST /scheduler/daily-review or /backfill, the startup
+self-heal; SA-036 step D) merges the same way, but reviews only some
+tickers: the others keep their standing outcome (`carry_unattempted`).
 
 Pure functions, no I/O: the scheduler harvests, this module counts.
 """
@@ -54,8 +59,15 @@ REVIEW_STATUSES = (REVIEW_COMPLETED, REVIEW_DATA_GATED) + REVIEW_SKIP_STATUSES
 
 # What run_post_review_pipeline returns when it ran as designed.
 PIPELINE_STATUSES = ("completed", "disabled", "not_trading_day")
-# Pipeline outcomes that leave the job healthy: it ran, or it is switched off.
-_PIPELINE_HEALTHY = ("completed", "disabled")
+# SA-036 step D: a completed run that left holdings unadvised, or a user's
+# autopilot or value point undone (pipeline_shortfall), reads `partial`.
+PIPELINE_PARTIAL = "partial"
+# The run did not run the pipeline: the startup self-heal, or a backfill's
+# dates before its last. The cohort alone then decides the status.
+PIPELINE_NOT_RUN = "not_run"
+# Pipeline outcomes that leave the job healthy: it ran, or it is switched off,
+# or this run was not due to run it.
+_PIPELINE_HEALTHY = ("completed", "disabled", PIPELINE_NOT_RUN)
 
 
 @dataclass(frozen=True)
@@ -103,9 +115,51 @@ def timed_out(ticker: str) -> ReviewOutcome:
     return ReviewOutcome(ticker, FAILED, "timeout")
 
 
+def not_started(ticker: str) -> ReviewOutcome:
+    """A review that had not started when the harvest budget ran out (SA-004
+    review I2). It was cancelled, so it never writes; a `timeout` may."""
+    return ReviewOutcome(ticker, FAILED, "not started")
+
+
+def pipeline_shortfall(result: object, limit: int = 300) -> str:
+    """What a completed pipeline run left undone, one line, or '' (SA-036
+    step D): the holdings it did not advise (no close for the session, or the
+    advisor raised), and the users whose autopilot or value point raised.
+    The pipeline catches each of these and still says `completed`. A result
+    without these counts (an older shape), or with counts it cannot read,
+    has none: its own status stands."""
+    if not isinstance(result, dict) or result.get("status") != "completed":
+        return ""
+    parts: list[str] = []
+    missed = result.get("not_advised")
+    if isinstance(missed, list) and missed:
+        groups: dict[str, list[str]] = {}
+        for row in missed:
+            if isinstance(row, dict):
+                groups.setdefault(str(row.get("why") or "unknown"), []).append(
+                    str(row.get("symbol") or "?"))
+            else:
+                groups.setdefault("unknown", []).append(str(row))
+        due = result.get("holdings")
+        of = f" of {due}" if isinstance(due, int) and not isinstance(due, bool) else ""
+        parts.append(f"{len(missed)}{of} holding(s) not advised ("
+                     + "; ".join(f"{why}: {', '.join(syms)}"
+                                 for why, syms in sorted(groups.items())) + ")")
+    steps = result.get("steps_failed")
+    if isinstance(steps, dict):
+        for step, n in sorted(steps.items(), key=lambda kv: str(kv[0])):
+            if isinstance(n, int) and not isinstance(n, bool) and n > 0:
+                parts.append(f"{step} failed for {n} user(s)")
+    text = "; ".join(parts)
+    return text if len(text) <= limit else text[: limit - 1] + "…"
+
+
 def pipeline_status(result: object) -> str:
-    """The post-review pipeline's own status, or `malformed`."""
+    """The post-review pipeline's own status, or `malformed`; a completed
+    run with a shortfall (above) is `partial`."""
     if isinstance(result, dict) and result.get("status") in PIPELINE_STATUSES:
+        if pipeline_shortfall(result):
+            return PIPELINE_PARTIAL
         return str(result["status"])
     return "malformed"
 
@@ -127,6 +181,7 @@ def summarize(
     excluded: list[str] | None = None,
     duplicates: list[str] | None = None,
     previous: object = None,
+    carry_unattempted: bool = False,
 ) -> dict:
     """
     The review cohort for one review date: required work (the distinct enabled
@@ -137,15 +192,35 @@ def summarize(
     with each required ticker counted once. A required ticker with no outcome
     counts as failed ("not harvested"), so a harvesting bug cannot shrink the
     cohort.
+
+    carry_unattempted (a manual rerun of some tickers, SA-036 step D): a
+    required ticker this run did not review keeps its earlier record whole
+    (outcome, reason, attempts; `this_run` None) instead of reading "not
+    harvested". An earlier outcome this cannot read raises ValueError, like
+    any record it cannot merge: the caller then counts the run alone.
+
+    `excluded` lists the disabled symbols that are not also required: a
+    symbol listed twice, once disabled, is reviewed and so not excluded
+    (SA-004 review I1).
     """
     prior = _previous_for(previous, review_date)
     by_ticker: dict[str, dict] = {}
     this_run: Counter = Counter()
     retried: list[str] = []
     for sym in required:
+        before = prior.get(sym) if isinstance(prior.get(sym), dict) else None
+        if carry_unattempted and sym not in outcomes and before is not None:
+            if before.get("outcome") not in OUTCOMES:
+                raise ValueError(f"unreadable earlier outcome for {sym}: "
+                                 f"{before.get('outcome')!r}")
+            kept = {"outcome": before["outcome"], "reason": str(before.get("reason") or ""),
+                    "attempts": int(before.get("attempts") or 1), "this_run": None}
+            if before.get("from_earlier_run"):
+                kept["from_earlier_run"] = True
+            by_ticker[sym] = kept
+            continue
         cur = outcomes.get(sym) or ReviewOutcome(sym, FAILED, "not harvested")
         this_run[cur.outcome] += 1
-        before = prior.get(sym) if isinstance(prior.get(sym), dict) else None
         attempts = 1
         standing = {"outcome": cur.outcome, "reason": cur.reason}
         if before is not None:
@@ -161,6 +236,7 @@ def summarize(
     produced = counts[COMPLETED] + counts[DEGRADED]
     missing = {sym: f"{v['outcome']}: {v['reason']}" if v["reason"] else v["outcome"]
                for sym, v in by_ticker.items() if v["outcome"] not in WROTE_FEEDBACK}
+    required_keys = {str(sym).strip().upper() for sym in required}
     return {
         "review_date": review_date,
         "required": len(required),
@@ -170,8 +246,10 @@ def summarize(
         "missing": missing,
         "retried": retried,
         "runs": 1 + (int(previous.get("runs") or 1) if prior else 0),
-        "this_run": {"attempted": len(required), **{n: this_run[n] for n in OUTCOMES}},
-        "excluded": sorted(excluded or []),
+        "this_run": {"attempted": sum(this_run.values()),
+                     **{n: this_run[n] for n in OUTCOMES}},
+        "excluded": sorted(s for s in (excluded or [])
+                           if str(s).strip().upper() not in required_keys),
         "duplicates": sorted(duplicates or []),
         "by_ticker": by_ticker,
         # Legacy fields, kept additively (AUD-090d readers): produced now means
@@ -186,9 +264,10 @@ def with_pipeline(record: dict, pipeline: str) -> dict:
     The job outcome: the cohort plus the post-review pipeline's status.
 
     status is ok only when every required ticker has its feedback entry and
-    the pipeline completed (or is switched off); failed when no required
-    ticker does; partial otherwise; empty when nothing was required (every
-    managed ticker is disabled).
+    the pipeline completed (or is switched off, or was not this run's to
+    run); failed when no required ticker does; partial otherwise, a pipeline
+    that left holdings undone included (SA-036 step D); empty when nothing
+    was required (every managed ticker is disabled).
 
     pipeline_ok (legacy) is true only when the pipeline returned a well-formed
     `completed` AND no required review stands failed (raised, malformed or

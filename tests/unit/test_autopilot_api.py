@@ -158,8 +158,8 @@ def test_scheduler_daily_review_refuses_a_session_that_has_not_closed(monkeypatc
         date.today(), datetime.min.time().replace(hour=hour, minute=minute), cal.IST))
     ran = []
 
-    async def no_reviews(tickers, dates, skip_existing=False):
-        ran.append(dates)
+    async def no_reviews(tickers, dates, skip_existing=False, trigger=""):
+        ran.append((dates, trigger))
     monkeypatch.setattr(sapi, "_review_task", no_reviews)
     app = FastAPI()
     app.include_router(sapi.router)
@@ -168,7 +168,8 @@ def test_scheduler_daily_review_refuses_a_session_that_has_not_closed(monkeypatc
     if status == 422:
         assert "has not closed yet (15:30 IST)" in resp.json()["detail"] and ran == []
     else:
-        assert ran == [[date.today()]]
+        # SA-036 step D: the run is recorded as this route's.
+        assert ran == [([date.today()], "POST /scheduler/daily-review")]
 
 
 def test_manual_delete_is_idempotent_and_atomic(client, tmp_path, monkeypatch):

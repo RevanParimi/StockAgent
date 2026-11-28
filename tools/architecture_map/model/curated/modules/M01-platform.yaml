@@ -27,6 +27,8 @@ submodules:
                 > ? no envelope this month ─► generate_forecast (M4.1); if it fails, skip
                 | this stock (the next deploy retries it)
                 > backfill: run_daily_review for each trading day without a review
+              > its reviews recorded as rl_daily_review runs, one per session, merged
+              | into that session's record (M1.2; no pipeline)
             > start the scheduler (M1.2)
             > sweep expired chat sessions and login sessions
             > start the outbox drainer (M9.5)
@@ -40,12 +42,14 @@ submodules:
       - services/scheduler/python/__init__.py
       - services/scheduler/python/scheduler.py
       - services/scheduler/python/job_runs.py
+      - services/scheduler/python/review_runs.py
       - services/scheduler/run_schedule.py
       - core/intelligence/rl/nse_calendar.py
       - core/intelligence/rl/calendar_updater.py
       - services/data/stores/job_outcomes.py
     code: ["services/scheduler/python/scheduler.py::AutomobileScheduler",
            "services/scheduler/python/job_runs.py::run_recorded",
+           "services/scheduler/python/review_runs.py::record_manual_reviews",
            "services/data/stores/job_outcomes.py::record_job_run",
            "core/intelligence/rl/nse_calendar.py::is_trading_day",
            "core/intelligence/rl/calendar_updater.py::update_calendar"]
@@ -74,6 +78,7 @@ submodules:
           > its entry in the last-run view ─► GET /scheduler/status "last_runs"
           > after-run hooks: none yet (SA-042's witness, SA-034's checks)
           a failed write or hook never breaks the job
+          a failed run with no detail keeps the earlier detail (detail_from)
           a job crashes ─► error listener ─► one critical alert to the owner
         > ?! scheduler.enabled off ─► start() returns: registered, but no job runs
         > ! else the jobs run at their times
@@ -82,15 +87,24 @@ submodules:
         > cohort = enabled managed stocks, each once (duplicates logged)
         > thread pool ─► run_daily_review(stock, review_date, sector) (M4.2)
           total budget 300 s × number of stocks
-            budget runs out ─► keep the finished reviews, mark the rest timed out,
-            | carry on (a slow day must not kill the trading day)
+            budget runs out ─► keep the finished reviews; one still running reads
+            | timeout (it may still write), one not started is cancelled (not
+            | started); carry on (a slow day must not kill the trading day)
         > each stock gets ONE outcome: completed | degraded | data_gated | skipped | failed
         > produced = completed + degraded
           produced = 0 ─► zero-output alert (owner)
           produced < required ─► partial-output alert naming each stock and reason
           an earlier record of the same session it cannot merge ─► this run counted alone
         > run_post_review_pipeline(review_date) (M5.1); its failure never fails the reviews
+          holdings not advised, or a user's autopilot or value point failed ─► partial
         > return the outcome (every ticker disabled ─► skipped_by_gate)
+      A review run by hand (POST /scheduler/daily-review or /backfill, the self-heal)
+        one rl_daily_review run per session it reviewed: no scheduled_for, note
+        | "manual: <who>"
+        > ? the session it reviewed, against the view's
+          the same ─► merge: its tickers counted again, the others keep their outcome
+          a later one, or none ─► its record becomes the view's
+          an older one ─► history row only (the view keeps the latest)
   - id: M1.3
     name: Config and switches
     summary: config.yaml, then the settings the code reads

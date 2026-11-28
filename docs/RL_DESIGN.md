@@ -630,7 +630,7 @@ from what `run_daily_review` returned:
 | `completed`, non-empty `data_gate` (`record` mode) | `degraded` | Yes |
 | `data_gated` (`enforce` mode) | `data_gated` | No |
 | `no_envelope`, `no_forecast_row`, `no_actual_data` | `skipped` | No |
-| Raised, malformed, or unfinished when the harvest budget ran out | `failed` | No |
+| Raised, malformed, or unfinished when the harvest budget ran out (`timeout` if running, `not started` if cancelled) | `failed` | No |
 
 The harvest budget is 300 seconds per ticker, in aggregate; finished reviews
 stand and the portfolio pipeline still runs. A skip, a gate stop or a failure
@@ -640,7 +640,8 @@ mode. The review's record (the `detail` of `rl_daily_review` in
 `data/scheduler_job_outcomes.json`) keeps each ticker's
 outcome, reason and attempts; the KT's
 [daily-review outcomes](TECHNICAL_DESIGN.md#daily-review-outcomes) give the
-holiday merge rule and the limits.
+holiday merge rule, how a review run by hand (the two scheduler routes, the
+startup self-heal) merges into it, and the limits.
 
 ## 9. Weight adapter
 
@@ -1059,7 +1060,9 @@ sector, once per month (a checkpoint file per month records progress):
    entry.
 
 A ticker that fails is retried on the next restart. A missing NSE holiday
-file is fetched at startup.
+file is fetched at startup. The reviews it runs are recorded as
+`rl_daily_review` runs, one per session, with no portfolio pipeline (KT
+section 9, job outcomes).
 
 **CLI** (`python -m services.scheduler.run_schedule <command>`):
 `start`, `run-now`, `status`, `history`, `latest`, `forecast`,

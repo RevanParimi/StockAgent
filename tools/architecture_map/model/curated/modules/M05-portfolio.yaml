@@ -45,6 +45,9 @@ submodules:
           > 12 alerts: TRIM/EXIT/SWITCH, each trade, a skipped switch buy; end-of-day
           | digest push
         Every step is non-fatal: one holding or one user failing never stops the rest.
+        > return completed, with what it left undone (SA-036 step D): holdings due,
+        | each holding not advised (no close, or the advisor raised), users whose
+        | autopilot or value point raised ─► the 16:30 review reads partial (M1.2)
   - id: M5.2
     name: Advisor
     summary: the decision for one holding

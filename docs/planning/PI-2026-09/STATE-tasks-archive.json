@@ -2717,6 +2717,13 @@
       "fields": {
         "sequencing_note": "Placed by autopilot 1128-0608-p1 (an order choice, CLAUDE.md section 2): after the owner's 28 Nov order (the red CI, PR-033, PR-038-R1, PR-032-C1, B-62), ahead of PR-034 and PR-008, since the screen feeds every buy. The owner may put PR-008 first. Step 1 measures before any code changes."
       }
+    },
+    {
+      "id": "PR-008",
+      "moved": "2026-11-28",
+      "fields": {
+        "sequencing_note": "Product results track, owner request 2026-10-11 (review docs/audit/2026-10-11-product-results-review.md): placed right after SA-011 in STATE order so 'continue' selects it ahead of the remaining SA reliability/learning stories. Order: FIX-007, PR-001, PR-002, PR-003, SA-050, SA-051, PR-004, PR-006, PR-011, PR-009, SA-048, SA-049, PR-005, PR-007, PR-008, PR-010, PR-012 (PR-011 moved up to follow PR-006 and made P1 on 2026-10-12, owner: 'I need more data'; order confirmed by the owner 2026-10-12: 'ya continue on the new order')."
+      }
     }
   ]
 }

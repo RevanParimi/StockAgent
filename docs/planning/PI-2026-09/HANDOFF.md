@@ -1,4 +1,4 @@
-# Current handoff - 2026-11-28 (PR-008 built, awaiting its fresh review; fifteen commits unpushed)
+# Current handoff - 2026-11-28 (PR-008 accepted and merged; eighteen commits unpushed)
 
 ## Now
 
@@ -7,21 +7,21 @@
 - **Accepted 28 Nov:** PR-033 (SA-001 closed), FIX-035 (the red CI's cause; **CI unseen until
   the push, `FIX-035-W1`**), PR-041, and [FIX-034](evidence/FIX-034-review.md) by its fresh review
   (merged as `53f3b77`; `FIX-034-W1` after the first Saturday run after the deploy; BACKLOG B-71,
-  B-72). None deployed yet.
+  B-72), and [PR-008](evidence/PR-008-review.md) by its fresh review (merged as `1dcf716`: the
+  brief opens with "Your stocks"; `PR-008-W1` after the deploy; BACKLOG B-73 to B-76). None
+  deployed yet.
 - **Read 28 Nov:** `PR-032-C1` passed (92% of general-path dives have a lens); B-62 closed;
   PR-032 blocked on its bench (`lenses.enabled` off); `PR-038-R1` an early fail, the band stays.
-- **Awaiting its fresh review: [PR-008](stories/PR-008.md)** on `story/PR-008` (`b4367a1`,
-  [receipt](evidence/PR-008-implementation.md)): the brief opens with "Your stocks". **Next
-  `continue`:** that review (Opus, decision path). **Then** the queue (PR-034 ready; PR-044 after
-  `PR-043-W2`). Left of your 28 Nov order: `PR-032-B1`, after `PR-043-W2` (4 Dec) and the deploy
-  carrying B-62.
+- **Next `continue`:** [PR-034](stories/PR-034.md), the first ready card of the queue (PR-044
+  after `PR-043-W2`). Left of your 28 Nov order: `PR-032-B1`, after `PR-043-W2` (4 Dec) and the
+  deploy carrying B-62.
 - **B-69:** if the 28 Nov screen has `insider_buying` dark too, it becomes a card.
 - **Production reads:** your standing word of 28 Nov covers read-only checks in their card's
   times; spending, writing or switching still needs your word.
 - **Box:** full suite only via `scripts/ci/guarded_suite.py`; after a redeploy check
   `~/devbox/boot.log` (the Chromium reinstall is unproven). A read outside the working folders
   can hold an autopilot phase on a prompt.
-- **Git:** `origin/main` = `2b5cc4c`; 15 `main` commits unpushed (`story/PR-008` stays local).
+- **Git:** `origin/main` = `2b5cc4c`; 18 `main` commits unpushed (`story/PR-008` merged).
   The autopilot pushes in a window after its suite; then the deploy, `/health`, CI (`FIX-035-W1`).
 
 ## Waits for you
@@ -69,6 +69,7 @@ past their date are still unread.**
 | Sun 4 Apr 2027 | `FIX-009-W1` | an index-change notice reaches only the stock's accounts |
 | after the push | `FIX-035-W1` | `check_github_ci.py` exits 0 for the pushed commit |
 | after the push | `PR-032-B1` | the lens bench and its rule (best after `PR-043-W2`) |
+| five briefs after the deploy | `PR-008-W1` | "Your stocks" against the events; no repeats; accounts apart; B-73 to B-75 |
 | first Saturday after the deploy | `FIX-034-W1` | `corporate_actions` fresh, `price_marks`; KMEW, MBAPL, KRISHANA read their rise |
 | Tue 1 Dec | `PR-047-S1` | PR-047's measure (read-only); best 12-13 Dec |
 | Tue 1 Dec | `PR-014-D1` | the door read: what the buy list offered and refused (and BACKLOG B-13) |
@@ -84,11 +85,6 @@ past their date are still unread.**
 
 † If deployed by then; else 3 Jan. ‡ If that day's review opens a position; a later first buy moves it. `PR-014-D1`, `R1` and
 `R2` keep their dates; their baseline note says capital changes on the deposit day.
-
-## 28 Nov, evening (autopilot): PR-008 built, for its fresh review
-
-- **Autopilot `1128-1646-p1`**, from about 16:46 IST; nothing in production. `b4367a1` on
-  `48b2727`, full suite PASS; open limits for the review in the receipt.
 
 ## 18 Nov, morning (autopilot): PR-038's rule predeclared; its read waits for your word
 

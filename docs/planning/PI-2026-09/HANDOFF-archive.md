@@ -14,6 +14,25 @@ this file, directly below the line that ends this note.
 
 ---
 
+## 28 Nov, evening (autopilot): PR-008 → ACCEPTED (fresh review); merged into `main`
+
+- **Autopilot `1128-1733-p2`**, a `continue` on the code-server from about 17:33 IST, outside the
+  push window. No production read.
+- **Input verified:** `story/PR-008` = `b4367a1`; digest `59018ebd…` and manifest `b87f66f9…`
+  = the implementation receipt. Who reads what traced from the stores to the text, HTML, API
+  copy, headline and narration prompt: no path joins two accounts; an event shows only under its
+  own file's symbol. Reviewer cases RV1–RV5, mutants M1–M2; focused 245 passed, browser 3.
+- **Findings:** low only: B-73 (an event stored after the next brief is never shown), B-74 (a
+  holding the feed skipped counts as "no news"), B-75 (a next-day news copy is shown again),
+  B-76 (the story's tests miss mutant M2; the code holds by two layers).
+- **Merged** as `1dcf716`, code byte-identical to `b4367a1`. New check `PR-008-W1`.
+  [Review receipt](evidence/PR-008-review.md).
+
+## 28 Nov, evening (autopilot): PR-008 built, for its fresh review
+
+- **Autopilot `1128-1646-p1`**, from about 16:46 IST; nothing in production. `b4367a1` on
+  `48b2727`, full suite PASS; open limits for the review in the receipt.
+
 ## 28 Nov, afternoon (autopilot): FIX-034 → ACCEPTED (fresh review); merged into `main`
 
 - **Autopilot `1128-1608-p3`**, a `continue` on the code-server from about 16:08 IST, outside the

@@ -1,35 +1,33 @@
-# Current handoff - 2026-11-28 (NEXT: PR-038's re-read, else FIX-034; five commits unpushed)
+# Current handoff - 2026-11-28 (NEXT: resume FIX-034; seven commits unpushed)
 
 ## Now
 
 - **Deployed:** `2b5cc4c` (docs; code as `40cc45b`, with PR-032), pushed 06:08 IST Sat 28 Nov
-  (`4ea51815` SUCCESS, `/health` 200). **CI at `origin/main` `2b5cc4c`: red** (read 28 Nov about 10:30 IST;
-  browser job; last green `69e7c28`). The evidence exit rule decides since 23 Nov.
-- **Accepted:** **PR-033** ([receipt](evidence/PR-033.md)). One production read on your word:
-  of 45 old watches **38 verified**, **2 failed** (SA-044, a crash on a one-row price history,
-  B-67; FIX-013, one empty analysis, B-68; both low, no buy lost), 3 waiting, 1 needs eyes,
-  SA-001 closed. The 18 Nov buys were within the 10% cap (3.2%). New B-69: 188 insider fetches
-  failed on 21 Nov.
+  (`4ea51815` SUCCESS, `/health` 200). **CI at `origin/main` `2b5cc4c`: red** (read 28 Nov 10:30 IST, the
+  browser job; last green `69e7c28`).
+- **Accepted:** **PR-033** ([receipt](evidence/PR-033.md)): of 45 old watches 38 verified, 2
+  failed (B-67, B-68; low, no buy lost), 3 waiting, 1 needs eyes; SA-001 closed. New B-69: 188
+  insider fetches failed on 21 Nov.
 - **Accepted:** **FIX-035** ([receipt](evidence/FIX-035.md)), the red CI's reproduced cause;
-  **CI is unseen until the push (`FIX-035-W1`)**. **PR-041** ([receipt](evidence/PR-041.md)):
-  the screen's cut chooses.
-- **Card [FIX-034](stories/FIX-034.md)** (decision path): NSE's daily file restates no split,
-  bonus or demerger, so the screen reads each as a fall and a dive's stop widens.
-- **Read:** **`PR-032-C1` passed** (28 Nov 12:30 IST, your word; [receipt](evidence/PR-032-implementation.md)):
-  49 of 53 general-path dives of 8 weeks have a lens (**92%**, target 80%); none to write.
-  **B-62 closed** ([receipt](evidence/B-62.md)): the bench runs the NSE prefetch once per stock,
-  as `analyse` does. **Blocked:** PR-032 on its bench (`lenses.enabled` off).
-- **Next `continue`, your order of 28 Nov** (items 0, 1, 3 and 4 are done): 2 `PR-038-R1` (not
-  Saturday 12:00-15:00 or a weekday 16:30-17:10 IST; if barred, take FIX-034); 5 `PR-032-B1`
-  after `PR-043-W2` (4 Dec) and the deploy carrying B-62. Then **FIX-034** (Opus; placed by the
-  autopilot), **PR-008** (Opus) and the queue; PR-034 is ready, PR-044 waits for `PR-043-W2`.
+  **CI is unseen until the push (`FIX-035-W1`)**. **PR-041** ([receipt](evidence/PR-041.md)).
+- **In progress: [FIX-034](stories/FIX-034.md)** (decision path; `story/FIX-034` at `c6abe02`,
+  wip, its receipt there): NSE's daily file restates no split, bonus or demerger, so the screen
+  reads each as a fall and a dive's stop widens. The price view is built; left: the map's
+  model, B-57's note, the full suite, then `review_required`.
+- **Read 28 Nov:** **`PR-032-C1` passed** ([receipt](evidence/PR-032-implementation.md)): 92% of
+  general-path dives have a lens (target 80%). **B-62 closed** ([receipt](evidence/B-62.md)).
+  **Blocked:** PR-032 on its bench (`lenses.enabled` off). **`PR-038-R1`: an early fail**, the
+  band stays (below).
+- **Next `continue`:** resume **FIX-034** (Opus), then **PR-008** (Opus) and the queue (PR-034
+  ready; PR-044 after `PR-043-W2`). Left of your 28 Nov order: `PR-032-B1`, after `PR-043-W2`
+  (4 Dec) and the deploy carrying B-62.
 - **B-69:** if the 28 Nov screen has `insider_buying` dark too, it becomes a card.
-- **Production reads:** your standing word of 28 Nov covers pending read-only checks within their
-  card's times. Anything that spends, writes or switches still needs your word.
-- **Box:** full suite only via `scripts/ci/guarded_suite.py`. After a redeploy check
-  `~/devbox/boot.log` (the Chromium reinstall is unproven). In an autopilot phase, a read outside the working folders can hold it on
-  a permission prompt.
-- **Git:** `origin/main` = `2b5cc4c`. Unpushed: 5 commits (PR-041, FIX-035, PR-033, C1, B-62). The
+- **Production reads:** your standing word of 28 Nov covers read-only checks in their card's
+  times; spending, writing or switching still needs your word.
+- **Box:** full suite only via `scripts/ci/guarded_suite.py`; after a redeploy check
+  `~/devbox/boot.log` (the Chromium reinstall is unproven). In an autopilot phase a read outside
+  the working folders can hold it on a prompt.
+- **Git:** `origin/main` = `2b5cc4c`; 7 commits unpushed (PR-041 to PR-038-R1's records). The
   autopilot pushes in a window once its suite passes; then check the deploy, `/health` and CI.
 
 ## Waits for you
@@ -51,7 +49,7 @@
 ## Watched, and from when
 
 Each row's command, pass rule and runner are in STATE `pending_production_checks`. **Many rows
-past their date are still unread** (PR-033 did not run them).
+past their date are still unread.**
 
 | From | Row | What |
 |---|---|---|
@@ -59,12 +57,11 @@ past their date are still unread** (PR-033 did not run them).
 | Fri 20 Nov | `PR-040-W1` | your walk-through (11-M) |
 | Fri 20 Nov | `FIX-017-W1` | after the 16:30 review: the sync's data-health lines and applied ratios |
 | Fri 20 Nov | `CLEAN-004-W1` | after the 16:30 review: no prompt job, no control call or log |
-| Sat 21 Nov | `CLEAN-005-W1` | after the 00:10 push: the build without `langgraph`, `analyses_failed_today`; Mon 23 Nov: the 16:30 review's log |
-| Sat 21 Nov | `PR-038-R1` | the PR-038 re-read |
+| Sat 21 Nov | `CLEAN-005-W1` | the build without `langgraph`, `analyses_failed_today`; the 16:30 review's log |
 | Sun 22 Nov | `PR-013-W1` | after the weekly review: the scorecard's four new lines |
 | Sun 22 Nov | `PR-016-W1` | after the weekly review: `executable_prices.jsonl`, the line and `paper_prices` |
 | Sat 21 Nov | `PR-043-W1` | the first Saturday's shadow rows |
-| Sat 28 Nov | `PR-017-W1` | the first Saturday run and that night's audit: `dives.jsonl` seeded, the idea lanes graded; B-33's two lines |
+| Sat 28 Nov | `PR-017-W1` | the first Saturday run and its audit: `dives.jsonl` seeded, the idea lanes graded; B-33 |
 | Mon 23 Nov | `FIX-033-W1` | after the 16:30 review: no buy on another company's analysis; Sat 28 Nov: `hygiene.analyses`, `other_company` |
 | Mon 23 Nov | `PR-015-W1` | after the 16:30 review: every shadow row `evidence`, one per holding; no SELL on `thesis_break` |
 | Tue 24 Nov | `FIX-032-W1` | your re-run of FIX-032's probe |
@@ -88,6 +85,7 @@ past their date are still unread** (PR-033 did not run them).
 | Sun 6 Dec† | `PR-018-W1` | the conviction check line, then each month's first Sunday |
 | by Thu 10 Dec | `PR-001-E1` | needs your eyes: member screens (guide 11-H, 11-I, 11-J) |
 | Mon 14 Dec | `PR-014-R1` | results at 4 weeks; which paused cards to promote |
+| Tue 22 Dec | `PR-038-R1` | PR-038's 30-session test, which decides (rule 7) |
 | Mon 11 Jan 2027 | `PR-014-R2` | results at 8 weeks; whether to promote CLEAN-006 |
 
 † If deployed by then; else 3 Jan. ‡ If that day's review opens a position; a later first buy moves it. `PR-014-D1`, `R1` and
@@ -106,6 +104,13 @@ past their date are still unread** (PR-033 did not run them).
   early fail. A 10% limit adds 5 of 43 BUY dives (about ₹16 L).
 - **For `PR-014-R1`:** these Sep-Nov ideas trailed the Nifty wherever the price stood
   (inside the band, 30 sessions: −13.0%) while it rose 12.7% from 9 Oct.
+
+## 28 Nov, afternoon (autopilot): PR-038's re-read, an early fail
+
+- **Autopilot `1128-1529-p1`**, read-only. At 10 sessions, buying above the
+  band (to 10%) trailed buying inside it: −8.1% against −6.1% vs the Nifty (24 and 26 dives);
+  −4.6% against −2.8% without KMEW's unread split (FIX-034). By rule 8 the band stays, nothing
+  is built; the 30-session test decides from Tue 22 Dec ([receipt](evidence/PR-038.md), phase 3).
 
 # START HERE — standing rules
 

@@ -33,8 +33,9 @@
   as `9d14c0a`: config.yaml says `rl.learning_mode: observe`, as production's variable already
   does, so a lost variable, key or file no longer means `adapt`; nothing changes in production,
   so no watch. No finding.
-- **Next `continue`:** the first ready planned card, [SA-036](stories/SA-036.md) (a durable
-  outcome for every critical job). PR-019 once `PR-014-D1` is read (from 1 Dec), PR-044 after
+- **In progress:** [SA-036](stories/SA-036.md) step A (one durable outcome contract on every
+  scheduled job) on `story/SA-036`, decision path (autopilot `1128-2242-p3`, from 22:45 IST);
+  the card is split into steps A to D (STATE). PR-019 once `PR-014-D1` is read (from 1 Dec), PR-044 after
   `PR-043-W2` (4 Dec). Left of your 28 Nov order: `PR-032-B1`, after `PR-043-W2` and the deploy
   with B-62.
 - **Production reads:** your standing word of 28 Nov covers read-only checks in their card's

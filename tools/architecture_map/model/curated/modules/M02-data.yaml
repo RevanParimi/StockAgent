@@ -12,6 +12,7 @@ submodules:
       - services/data/fetchers/close_verifier.py
       - services/data/fetchers/bhavcopy.py
       - services/data/stores/eod_store.py
+      - services/data/fetchers/corporate_action_list.py
       - core/portfolio/pricing.py
       - core/intelligence/algorithms/**/*.py
     code: ["services/data/fetchers/close_verifier.py::get_verified_close",
@@ -39,9 +40,14 @@ submodules:
         > ? a bar older than D ─► fresh_for(D) = False: the gates call it stale
       Prices for every NSE stock at once
         19:00 bhavcopy sync (last 7 days, so it heals after an outage)
-        > one parquet per day (EodStore)
+        > one parquet per day (EodStore), every series as NSE sent it
+        > then NSE's corporate-action list from the first stored session
+        | (corporate_actions.json; the weekly run refreshes it too)
+          ? the request fails ─► the cached list stands; never a partial list
         > read by discovery (screen, deep dive, buy list, IPO tracker), the weekly review
         | and the executable-price check
+        NSE's file restates no split, bonus or demerger: discovery reads it through
+        | the price view (M6.2)
   - id: M2.2
     name: Sector data bundle
     summary: one checked fetch pass per analysis

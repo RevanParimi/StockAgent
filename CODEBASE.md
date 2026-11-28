@@ -52,6 +52,7 @@ StockAgent-main/
 │   │   │                          # (Unified Sector Analyst — one-pass SectorDataBundle)
 │   │   └── fetchers/              # Market/news data fetchers (+ bhavcopy.py, bulk_block.py,
 │   │                              #  surveillance.py — discovery guard data; ipo.py — IPO lists;
+│   │                              #  corporate_action_list.py — NSE's split/bonus list, cached;
 │   │                              #  nse_disclosures.py — insider, SAST, pledge, shareholding rows;
 │   │                              #  close_verifier.py — yfinance×NSE close cross-check +
 │   │                              #  poisoning detector + non-finite sanitizer, the RL loop's
@@ -168,6 +169,8 @@ StockAgent-main/
 │   │                              #  outbox / value_history / sessions; all caps via cfg()
 │   ├── discovery/                 # Compass Phase B: weekly discovery funnel (see below)
 │   │   ├── __init__.py            # run_discovery_cycle() — single orchestration entry point
+│   │   ├── price_view.py          # The EOD store read as each share's own history: one
+│   │   │                          #  equity row a day, splits and bonuses converted (FIX-034)
 │   │   ├── universe.py            # EQ-series + price-floor universe from the EOD window
 │   │   ├── guards.py              # Threshold gates (liquidity, T2T, circuits, ASM/GSM and
 │   │   │                          #  suspension, float, promoter pledge); a source dark for
@@ -483,7 +486,7 @@ Auth mirrors the portfolio pattern (optional `X-Scheduler-Key`; lockdown deferre
 |--------|------|------|-------------|
 | GET | `/events/{symbol}?since=<ISO day>&limit=<1-500>` | session | The company-event feed's stored events for one stock, newest first; `since` keeps events published on or after that IST day (an undated event never). A member reads only their own holdings and watchlist and the active shelf, and gets the same 404 for any other symbol whether or not it has events; the owner reads any. 422 for anything that is not an NSE symbol. |
 
-The cycle also runs automatically: scheduler Job 12 (`discovery_weekly`, Sat 12:30 IST) calls `core.discovery.run_discovery_cycle()`; Job 11 (`bhavcopy_daily_sync`, Mon-Fri 19:00 IST) keeps the EOD parquet cache topped up. Both are gated on `discovery.enabled`.
+The cycle also runs automatically: scheduler Job 12 (`discovery_weekly`, Sat 12:30 IST) calls `core.discovery.run_discovery_cycle()`; Job 11 (`bhavcopy_daily_sync`, Mon-Fri 19:00 IST) keeps the EOD parquet cache topped up, then refreshes NSE's corporate-action list (`data/discovery/corporate_actions.json`) that the price view converts splits and bonuses with. Both are gated on `discovery.enabled`.
 
 ### Delivery — Compass Phase C (`/delivery/*`)
 

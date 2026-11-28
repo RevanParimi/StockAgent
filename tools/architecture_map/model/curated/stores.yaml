@@ -109,6 +109,13 @@
   writers: [M2.1]
   readers: [M5.7, M6.1, M6.2, M6.3, M6.4, M9.2, M11.1]
   code: ["services/data/stores/eod_store.py::EodStore"]
+- id: S.corp_actions
+  name: NSE's corporate-action list
+  path: data/discovery/corporate_actions.json
+  holds: every equity split, bonus, demerger and other action NSE lists from the first stored session
+  writers: [M2.1]
+  readers: [M6.2, M6.3, M6.4, M11.1]
+  code: ["services/data/fetchers/corporate_action_list.py::load_action_list"]
 - id: S.scores
   name: Score history
   path: data/scores.db

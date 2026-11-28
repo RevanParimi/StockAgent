@@ -3732,7 +3732,7 @@ All times are **Asia/Kolkata (IST)** defaults.
 | `ipo_refresh_pm` | Daily 17:45 | Evening IPO update before Sunday weekly review; IPO gate. |
 | `company_events_pm` | Mon–Fri 18:30 | Company-event feed: the day's filings, disclosures and news, after the close and the 16:30 review; events gate; skips NSE holidays. |
 | `ipo_deep_dive` | Daily 19:00 | T−1 IPO research + post-close re-read into the dark verdict store; IPO gate. |
-| `bhavcopy_daily_sync` | Mon–Fri 19:00 | Official EOD cache; discovery gate. |
+| `bhavcopy_daily_sync` | Mon–Fri 19:00 | Official EOD cache, then NSE's corporate-action list for every stored session (`data/discovery/corporate_actions.json`, the price view's ratios, section 8); discovery gate. |
 | `atlas_universe_recompute` | Daily 23:00 | Demand/cadence; no-op if Atlas disabled. |
 | `atlas_cost_rollup` | Daily 23:15 | Cost aggregation; Atlas gate in handler. |
 | `atlas_retention` | Daily 23:20 | Retention; Atlas gate in handler. |

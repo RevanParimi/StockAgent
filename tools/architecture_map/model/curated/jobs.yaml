@@ -60,8 +60,8 @@ rl_daily_review:
   flows: ["M2>M3", "M3>M4", "M4>M5", "M3>M5", "M6>M5", "M7>M5", "M2>M5", "M5>M9", "M9>ext.user"]
 bhavcopy_daily_sync:
   module: M2.1
-  does: "NSE end-of-day file for all stocks"
-  lights: [M2.1, S.eod]
+  does: "NSE end-of-day file for all stocks, then NSE's corporate-action list"
+  lights: [M2.1, S.eod, S.corp_actions]
   flows: []
 atlas_universe_recompute:
   module: M1.4
@@ -106,7 +106,7 @@ research_loop_weekly:
 discovery_weekly:
   module: M6.1
   does: "the weekly funnel"
-  lights: [M6.1, M6.2, M6.3, M6.5, M8.1, M2.1, M3, M4.1, M4.2, M9.3, ext.user, S.eod, S.screens, S.dives, S.shelf, S.paper]
+  lights: [M6.1, M6.2, M6.3, M6.5, M8.1, M2.1, M3, M4.1, M4.2, M9.3, ext.user, S.eod, S.corp_actions, S.screens, S.dives, S.shelf, S.paper]
   flows: ["M2>M6", "M8>M6", "M2>M3", "M6>M3", "M3>M4", "M9>ext.user"]
 weekly_review:
   module: M9.2

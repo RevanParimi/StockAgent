@@ -50,6 +50,12 @@
 
 ## Waits for you
 
+- **The architecture map's redesign, design first** (owner, 29 Nov 2026: the 3D map "looks more
+  artificial"; "put planning and design as priority and then code"). The brainstorm is
+  [ATLAS-BRAINSTORM.md](../../architecture-map/ATLAS-BRAINSTORM.md): five directions, a
+  recommended mix, and four questions (its section 11). No phase writes Atlas code or cards
+  until the owner picks a direction and later says "approved"; MAP-001 to MAP-006 stay as they are.
+
 - **Deferred by the owner, 28 Nov 2026 ("let's decide later"):** do not ask again until the owner
   raises them; carry them in this list without a push or a "Needs you" line.
   - **[PR-048](stories/PR-048.md)'s five choices** (what replaces the price path; each has a

@@ -1,0 +1,139 @@
+{
+  "story": "SA-035",
+  "step": "B",
+  "baseline": "0879f0d",
+  "revision": "70fc0de",
+  "hash_convention": "git blob bytes after .gitattributes normalization (CRLF->LF for text, binary unchanged); verify with scripts/docs/kt_manifest.py verify",
+  "files": [
+    {
+      "path": "CODEBASE.md",
+      "git_blob": "b6e2561a0bc4dcb22216630884ae1eae23eb60c4",
+      "sha256": "50365ebf0365733bcbfceaa62ff133ecc30827169fffa3ace79d46f46898c1cf"
+    },
+    {
+      "path": "core/delivery/ops_alerts.py",
+      "git_blob": "5459e3f72132d99af9362b96b00abdc91cc6c3e2",
+      "sha256": "5fa5b2d61c05b6892d3cdb4a320a58bf9e6c6759042d45eaf59e85d81ad6da58"
+    },
+    {
+      "path": "core/intelligence/rl/agents/feedback_agent.py",
+      "git_blob": "dedf0d1792530a1e2fe76f1113f0a0c9e76d6c41",
+      "sha256": "8673f19ca9fbae0c1df9b5f16d66518e3cf4bbbfde518d42e5c7fbba3cc2d592"
+    },
+    {
+      "path": "core/intelligence/rl/agents/thesis_reviewer.py",
+      "git_blob": "94f5dacea04270e95bdba92a5ae21a21e357db64",
+      "sha256": "b9b9830794f677a063358ac500d5d000edb0ee9a6a43cf92d7e0386521c4cff8"
+    },
+    {
+      "path": "docs/PRODUCT_MAP.md",
+      "git_blob": "5da8b29367d54e88c21f940cbd7d8765c3dbb53a",
+      "sha256": "aa90795b589b53fe8981603b6a119561a14a5df68228686e1cfac2ed833b867d"
+    },
+    {
+      "path": "docs/TEAM_TESTING_GUIDE.md",
+      "git_blob": "9c34baf70f04d1a84085b66f5fbca198fec15065",
+      "sha256": "0a1712685cb4a080c65036c93810435df68c035e7387e021f34ed00082d367fa"
+    },
+    {
+      "path": "docs/TECHNICAL_DESIGN.md",
+      "git_blob": "41190c1d09b01ff0c7caf7c0c8b1586d665d06ed",
+      "sha256": "3ba87ae50a9eeab11eb2059f6a4ab8b00cbcc6d46e5399416c8ea14e20a5ba20"
+    },
+    {
+      "path": "docs/architecture-map/TREES.md",
+      "git_blob": "cf3e2b55d0be087588997e8df6f2e36a160ba456",
+      "sha256": "6e72cfb713e6fb19f190f2e985a523d5409d032614e1a4e3666dbe4973e6446c"
+    },
+    {
+      "path": "docs/architecture-map/index.html",
+      "git_blob": "99582cdb9a44bc800656e3c0af4b94565f28649e",
+      "sha256": "6196a10bb594ba4359c931887480d12550957d4f2500aeca85eb249077f93042"
+    },
+    {
+      "path": "docs/architecture-map/model.json",
+      "git_blob": "1a11765df0602dd00c3cc4eadb33296092080335",
+      "sha256": "56bb7b7135343f9180e4f8865c04724d63ed888c4c47f2e5e77da8b598f8186c"
+    },
+    {
+      "path": "services/clients/llm_client.py",
+      "git_blob": "5ce45984692307aee41e34774cb1645377aedcfe",
+      "sha256": "789d972b70ee15d93527bd13e43eb4d6ba0a85d8ab994bef1896a93f88e1310b"
+    },
+    {
+      "path": "services/clients/llm_failures.py",
+      "git_blob": "b3a603a0a8ed255b099c65f92addfc14711418c1",
+      "sha256": "a33ee46d9746a110590b02739ced60b7267eab9111cb31224161b2436de72053"
+    },
+    {
+      "path": "services/data/stores/log_store.py",
+      "git_blob": "756c741c7837d89a0ce3066026e3c0571449cd06",
+      "sha256": "e27d51a335ba5ef2a5e60d8ade9370aa6ee6f37fb71037ccb555bd6005ca395f"
+    },
+    {
+      "path": "services/data/stores/run_logger.py",
+      "git_blob": "6c733811198a2a79a044a85ae6439097608457ba",
+      "sha256": "f1a42b728825b9964a37c294848e6be3cb467063262aff4120aaf9d72556ee92"
+    },
+    {
+      "path": "src/backend/shared/pipeline/base_orchestrator.py",
+      "git_blob": "ac26b3dab4dfd558f5638e8663c2e8947985fde5",
+      "sha256": "db04c3b22db6ddd2d4b1964375f0fa67c0e9005d638a32f99d8a95be148bd818"
+    },
+    {
+      "path": "src/backend/shared/pipeline/signal_aggregator.py",
+      "git_blob": "96b882bddabf516e2dac5370822ad9ab87e998f9",
+      "sha256": "19a02e7e01edfafbe6a151f56f5ca5ee51e1d7c9c4265f5e857541f541d67545"
+    },
+    {
+      "path": "src/backend/shared/pipeline/unified_analyst.py",
+      "git_blob": "32ad18fee04f4b4aa4984d78153a0d92be0f9876",
+      "sha256": "8d3747b7ffa3e6c9a374228d64bc5244aae52fc64cbe241b1ab51923a3a183ea"
+    },
+    {
+      "path": "tests/contract/test_phase0_llm_migration.py",
+      "git_blob": "3290a087ba8797313c7060ca6027838a76d19027",
+      "sha256": "9eedb518714c0c594f2cdd759c7d9b5bc2139cf2909fcc7185a8b82b63ddfa3e"
+    },
+    {
+      "path": "tests/frontend/architecture_map_logic.test.mjs",
+      "git_blob": "229365ae511a451502af54e9f0e546fc997953cc",
+      "sha256": "68637c9f8a0fbb09ae862d2ad2a5c5d526b6442d35ad4f72db468454d30b1deb"
+    },
+    {
+      "path": "tests/unit/shared/test_signal_aggregator.py",
+      "git_blob": "1dc30d0493a2cec735b0e7a9982406b08ef02737",
+      "sha256": "98edc8a1c6ff4352b5c892ec8440f1e0cb27e2e21a279aefa6fd28e8ffb3697f"
+    },
+    {
+      "path": "tests/unit/test_llm_failures_sa035b.py",
+      "git_blob": "2bc3ff686a6a78ee45cc2432b000e56a997f8694",
+      "sha256": "eefbf6e20aebe3b4d03da032bd457232425a5222bfcd193d144882ea15943d3d"
+    },
+    {
+      "path": "tests/unit/test_llm_telemetry_coverage.py",
+      "git_blob": "7a64c8946bc013ff53067f180b67eb250ba1ca1e",
+      "sha256": "51a5e650d882928adfb052f27290b2bb760f4a9881e15594372db2150c08317e"
+    },
+    {
+      "path": "tests/unit/test_model_verdict_pr047.py",
+      "git_blob": "d029d1f376eee97c4e6b6b876c32de07755687d7",
+      "sha256": "984ca38eccc4ce1ead039a4f392d2f4ff5501d6e2c455d02666868e89b98a444"
+    },
+    {
+      "path": "tests/unit/test_operator_notices_owner_only_fix008.py",
+      "git_blob": "de063b1f3281859f75e4605768d6dfa98ea45d6b",
+      "sha256": "e2a9f78e078a5fe4e45f65722284f63c5cbf5ce3378443e0370681ac00d6ecd4"
+    },
+    {
+      "path": "tools/architecture_map/model/curated/modules/M01-platform.yaml",
+      "git_blob": "f903f337554e1846bcf8860dde6b6feba0e32a3c",
+      "sha256": "58e392f62c9aefbd5d842637b1b5b55a620cdc60f4d242c881a5c0678e115df3"
+    },
+    {
+      "path": "tools/architecture_map/model/curated/modules/M12-operations.yaml",
+      "git_blob": "94a271de14f791ef7c65c749a8f3c2570acfe199",
+      "sha256": "9d44597f93e66c7be3a5a0f83ff8885f3b9ad98285e432f3e8919a4b59c137ab"
+    }
+  ]
+}

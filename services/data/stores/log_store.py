@@ -13,7 +13,10 @@ deploys indefinitely.
 Tables
 ------
 llm_calls : one row per LLM call (caller, model, tokens, latency, success)
-            → permanent cost/reliability analytics across model swaps.
+            → permanent cost/reliability analytics across model swaps. A
+            failed call also stores error_class (auth / credits / rate_limit /
+            network / invalid_output / other) and status_code (SA-035 step
+            B); both are NULL on a success and on rows written before it.
 run_summaries : one row per completed analysis run (ticker, verdict, score,
             tokens, cost, errors) — mirrors data/logs/run_summaries.jsonl so the
             history is queryable and survives a redeploy.
@@ -121,7 +124,11 @@ CREATE TABLE IF NOT EXISTS llm_calls (
     output_tokens INTEGER NOT NULL DEFAULT 0,
     latency_ms    INTEGER NOT NULL DEFAULT 0,
     success       INTEGER NOT NULL DEFAULT 1,
-    user_id       TEXT
+    user_id       TEXT,
+    -- SA-035 step B, for a fresh database; an existing one gets them from
+    -- _migrate. NULL on a success.
+    error_class   TEXT,
+    status_code   INTEGER
 );
 CREATE INDEX IF NOT EXISTS idx_llm_calls_ts ON llm_calls (ts);
 CREATE INDEX IF NOT EXISTS idx_llm_calls_model ON llm_calls (model);
@@ -293,6 +300,8 @@ def _migrate(conn: sqlite3.Connection) -> None:
     """
     try:
         _add_column(conn, "llm_calls", "user_id", "TEXT")   # Atlas C8
+        _add_column(conn, "llm_calls", "error_class", "TEXT")      # SA-035 B
+        _add_column(conn, "llm_calls", "status_code", "INTEGER")   # SA-035 B
         _add_column(conn, "app_logs", "run_id", "TEXT")     # E1
         _add_column(conn, "app_logs", "ticker", "TEXT")     # E1
         for column, decl in _DATA_HEALTH_V2_COLUMNS:        # SA-002
@@ -359,6 +368,8 @@ def log_llm_call(
     latency_ms: int,
     success: bool,
     user_id: str | None = None,
+    error_class: str | None = None,
+    status_code: int | None = None,
 ) -> None:
     """Persist one LLM call. Never raises.
 
@@ -366,20 +377,39 @@ def log_llm_call(
     falls back to the `current_user_id` ContextVar (set by the auth dependency
     for chat / on-demand analyse / narrator). It stays NULL for scheduled work
     (no request context) — NULL = the shared brain.
+
+    SA-035 step B: `error_class` and `status_code` are stored for a failed
+    call only; a success stores NULL whatever is passed. When the migration
+    could not add the two columns (another worker held the lock at boot), the
+    row is still written without them.
     """
     try:
         uid = user_id if user_id is not None else current_user_id.get()
+        if success:
+            error_class, status_code = None, None
         conn = _get_conn()
         if conn is None:
             return
+        row = (_now(), caller, model, input_tokens, output_tokens,
+               latency_ms, 1 if success else 0, uid)
         with _lock:
-            conn.execute(
-                "INSERT INTO llm_calls "
-                "(ts, caller, model, input_tokens, output_tokens, latency_ms, "
-                "success, user_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                (_now(), caller, model, input_tokens, output_tokens,
-                 latency_ms, 1 if success else 0, uid),
-            )
+            try:
+                conn.execute(
+                    "INSERT INTO llm_calls "
+                    "(ts, caller, model, input_tokens, output_tokens, latency_ms, "
+                    "success, user_id, error_class, status_code) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    row + (error_class, status_code),
+                )
+            except sqlite3.OperationalError as exc:
+                if "error_class" not in str(exc) and "status_code" not in str(exc):
+                    raise
+                conn.execute(
+                    "INSERT INTO llm_calls "
+                    "(ts, caller, model, input_tokens, output_tokens, latency_ms, "
+                    "success, user_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                    row,
+                )
             conn.commit()
     except Exception as exc:
         logger.warning("[log_store] llm_call write failed (non-fatal): %s", exc)

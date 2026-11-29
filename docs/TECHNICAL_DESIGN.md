@@ -2,12 +2,15 @@
 
 **Edition:** 2026-11-29 · **Audience:** engineers and teammates learning the product
 
-**Code inspected:** `eb980ed7ffcda44454d4257ef90b3dbb2c2730f8`
+**Code inspected:** `26b155363d88c364dc154f7674da66139dd64cfe`
 
-The revision moved on 29 Nov 2026 for SA-035's step A: section 9's job table
+The revision moved on 29 Nov 2026 for SA-035's step B: section 10's model call
+failures and operator notices, its planned operations list, and section 4's
+note on model failures were checked against it (earlier that day at
+`eb980ed7ffcda44454d4257ef90b3dbb2c2730f8` for step A: section 9's job table
 and job count, section 10's provider balance, section 3's setting and data
-table rows and section 4's note on model failures were checked against it
-(earlier that day at `4c5cfcaca4fdcb71f4a91074ba5b6be491bf7232` for SA-036's
+table rows and section 4's note on model failures; and at
+`4c5cfcaca4fdcb71f4a91074ba5b6be491bf7232` for SA-036's
 step C: section 10's nightly
 backup (a file left out and named, the drill's verdict, rotation that keeps
 the last archive that passed, the watchdog), section 9's backup outcome and
@@ -492,11 +495,15 @@ The run's data-health row and its API spend stay on record.
 
 Each failure is logged once, as a warning naming the stock and the reason,
 and recorded in `data/rl/analysis_failures.jsonl`. `GET /scheduler/status`
-reports the day's count (IST) as `analyses_failed_today`. Ten consecutive
-failed model calls also raise the existing model-failure alert
-([ops_alerts](../core/delivery/ops_alerts.py) `record_llm_result`). Credits
-running out are watched apart from that: the 06:25 balance read warns before
-the key's limit is spent (section 10, Provider balance).
+reports the day's count (IST) as `analyses_failed_today`. The failed model
+call itself is classified where every call passes, the client factory, and is
+recorded with its class (section 10, Model call failures). Ten consecutive
+failed model calls raise the model-failure alert
+([ops_alerts](../core/delivery/ops_alerts.py) `record_llm_result`), each call
+counted once, the deep dive's too. Credits running out are watched apart from
+that: the first call refused for credits on a day alerts the owner at once,
+and the 06:25 balance read warns before the key's limit is spent (section 10,
+Provider balance).
 
 An answer that scores some dimensions and misses others is still an analysis;
 the decision gate judges it (below).
@@ -4048,7 +4055,8 @@ Inbox. Who receives an alert depends on what it is about:
 
 - **Operator notices** concern the system's own health: watchdog milestones
   and invariants, the production watches (a violation, and the Sunday report),
-  an LLM failure streak, a job that crashed or produced too
+  an LLM failure streak, the first model call of a day refused for credits, a
+  job that crashed or produced too
   little, a verification-audit breach, ledger drift, a quarantined portfolio
   file, the universe budget governor and an Atlas ETL quarantine. Two of them
   name a user's id. They go to the owner alone: every `users.db` account whose
@@ -4579,9 +4587,62 @@ calls.
   first read. The key travels in the request header only: no log line, row
   or notice holds it, and a transport error is logged by its class alone.
 
-**Planned (SA-035 steps B and C):** each failed model call classified (auth,
-credits, rate limit, network, invalid output) and recorded with its status,
-the first credits failure of a day alerted at once, and Serper's credits.
+#### Model call failures (SA-035 step B)
+
+Before this step a refused call was logged only as `API error: Error code:
+402 ...`, `llm_calls` stored `success` 0 with no reason, the deep dive did not
+record its failed calls at all, and any success reset the ten-in-a-row streak:
+with a low balance the large calls were refused, the small ones succeeded, and
+nothing told the owner.
+
+- **Where.** Every model call goes through one client factory
+  ([llm_client.py](../services/clients/llm_client.py)): its clients, and the
+  copies `with_options` makes, observe each chat completion
+  ([llm_failures.py](../services/clients/llm_failures.py)). The feedback agent,
+  which built its own client, now takes it from the factory. The observer
+  passes on the same answer or the same exception; its own errors are caught,
+  and should a later SDK refuse it, the client works unobserved and says so.
+- **The class**, from OpenRouter's documented errors: `credits` (402, the
+  in-flight budget form and the "can only afford N" form included; a 403 that
+  names a spent key limit or workspace budget, `limit_source`; any message
+  saying the credits ran out); `auth` (401, any other 403); `rate_limit`
+  (429); `network` (no answer: a timeout, a refused connection, 408, 504);
+  `invalid_output` (an answer that cannot be read); `other` (400, 404, 5xx, a
+  moderation 403, an answer with no choices). A failure after generation
+  started comes back as an HTTP 200 whose body holds the error, which the SDK
+  returns as an answer; the observer reads the body and classifies it by the
+  error's code.
+- **One labelled line** per failed call, ERROR for credits and auth, WARNING
+  otherwise: `[llm] CREDITS class=credits status=402 where=status
+  model=<model>: <the provider's message> (add credits at
+  openrouter.ai/settings/credits, or raise this key's limit at
+  openrouter.ai/settings/keys)`. The lower-case `class=` keeps each class its
+  own operations-backlog issue. Messages are redacted (no key, no bearer
+  token) and cut to 200 characters; an exception that is not the provider's is
+  named by its class only.
+- **The row.** `llm_calls` gains `error_class` and `status_code` (added to an
+  existing database at boot; a row is still written when another worker held
+  the lock). A failed call stores the class its caller names (the thesis
+  review's unreadable JSON is `invalid_output`, with its tokens), else the one
+  the observer saw for that call in the same thread or task within two
+  minutes, else `other`; a success stores neither. The deep dive, the
+  aggregator and the ticker resolution now record their failed calls too, in
+  `data/logs/agent_calls.jsonl` and `llm_calls`.
+- **The streak** is fed by the observer, once per call, and no longer by
+  `record_llm_call`: ten failed calls in a row is ten, whoever records them.
+- **The owner hears** at the first call refused for credits on a day (IST): one
+  critical notice, sent on its own thread so the refused call returns at
+  once, naming the call and the last balance reading. Example: "OpenRouter
+  refused a call to qwen/qwen3.7-max for credits (402) at 10:42 IST. Last
+  balance reading (06:25 IST 2 Dec): $0.42 left of the key's $20.00 limit."
+  It goes on to say that calls needing more than is left fail until credits
+  are added or the key's limit is raised. A dark reading is "balance unknown,
+  not $0", with the last good one beside it. Later refusals that day send
+  nothing (the process remembers the day, `data/ops_alerts_state.json` tells
+  the other worker, and the alerts layer's date-and-kind dedupe is the last
+  guard). Other classes alert only through the streak.
+
+**Planned (SA-035 step C):** Serper's credits.
 
 ### Operations backlog
 
@@ -4813,9 +4874,7 @@ makes failures visible without reading raw logs:
 - SA-040 records per-source fetch health and detects new error types;
 - SA-034 detects silent degradation in the watchdog, including a missed backup
   night and the review outcome record;
-- SA-035's remaining steps: each failed model call classified and recorded,
-  and the first credits failure of a day alerted at once (B); Serper's
-  credits (C);
+- SA-035's remaining step: Serper's credits (C);
 - SA-041 provides a read-only production status fetcher, and SA-042 adds an
   outside witness for missed jobs (Healthchecks.io → Telegram);
 - SA-029 verifies readiness and recovers background ownership;

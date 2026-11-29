@@ -102,6 +102,7 @@ Railway variable change redeploys).
 | Part | Path | Role |
 |---|---|---|
 | LLM client | `services/clients/llm_client.py` | OpenRouter wrapper, sync and async, call logging and cost |
+| LLM failures | `services/clients/llm_failures.py` | Each failed call's class (auth, credits, rate limit, network, invalid output, other), its `[llm]` log line and `llm_calls` columns; the first credits refusal of a day alerts the owner (SA-035 step B) |
 | Tavily fetcher | `services/clients/tavily_fetcher.py` | Page retrieval with a monthly disk cache |
 | API usage counter | `services/data/stores/api_usage.py` | Monthly call counts per provider (Serper budget 2,500 a month by default), checked at boot |
 

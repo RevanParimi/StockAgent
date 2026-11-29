@@ -38,9 +38,11 @@ RUN_SUMMARIES_LOG = LOGS_DIR / "run_summaries.jsonl"
 
 
 def _append(path: Path, record: dict[str, Any]) -> None:
-    """Thread-safe append — each write is a single line (atomic on most OS)."""
-    path.parent.mkdir(parents=True, exist_ok=True)
+    """Thread-safe append — each write is a single line (atomic on most OS).
+    Never raises: a folder that cannot be made is a failed write like any
+    other (SA-035 step B logs failed calls from inside an except block)."""
     try:
+        path.parent.mkdir(parents=True, exist_ok=True)
         with open(path, "a", encoding="utf-8") as f:
             f.write(json.dumps(record, default=str) + "\n")
     except Exception as exc:
@@ -63,8 +65,20 @@ def log_llm_call(
     data_sources: list[str] | None = None,
     serper_queries: int = 0,
     cache_hit: bool = False,
+    error_class: str | None = None,
+    status_code: int | None = None,
 ) -> None:
-    """Log a single LLM call to agent_calls.jsonl."""
+    """Log a single LLM call to agent_calls.jsonl.
+
+    A call with `error` set failed. SA-035 step B: its class and status are
+    stored with it, as record_llm_call stores them: the caller's, else the
+    one the client factory's observer saw for this call, else `other`."""
+    try:
+        from services.clients.llm_failures import failure_fields
+        error_class, status_code = failure_fields(error is None, error_class, status_code)
+    except Exception as exc:
+        logger.debug("[run_logger] failure class unread (non-fatal): %s", type(exc).__name__)
+        error_class, status_code = (None, None) if error is None else ("other", None)
     record: dict[str, Any] = {
         "ts": datetime.now(timezone.utc).isoformat(),
         "run_id": run_id,
@@ -82,6 +96,8 @@ def log_llm_call(
         "serper_queries": serper_queries,
         "cache_hit": cache_hit,
         "error": error,
+        "error_class": error_class,
+        "status_code": status_code,
     }
     _append(AGENT_CALLS_LOG, record)
     # Mirror into the permanent SQLite archive (data/telemetry.db on the
@@ -96,6 +112,8 @@ def log_llm_call(
             output_tokens=completion_tokens,
             latency_ms=int(duration_ms),
             success=error is None,
+            error_class=error_class,
+            status_code=status_code,
         )
     except Exception as exc:
         logger.warning("[run_logger] telemetry DB mirror failed (non-fatal): %s", exc)

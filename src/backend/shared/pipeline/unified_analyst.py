@@ -392,7 +392,20 @@ class UnifiedAnalyst:
                 user_prompt = f"{user_prompt}\n{sector_question}"
 
             t0 = time.time()
-            raw = self._call_llm(system_prompt, user_prompt)
+            try:
+                raw = self._call_llm(system_prompt, user_prompt)
+            except ModelCallFailed as exc:
+                # SA-035 step B: the failed call is recorded too, with the
+                # class the client's observer saw on its last attempt. The
+                # same exception goes on to the handler below.
+                log_llm_call(
+                    run_id=run_id, ticker=query.ticker, phase="unified_analyst",
+                    agent_name=None, model=settings.LLM_MODEL_REASONING,
+                    prompt_tokens=0, completion_tokens=0,
+                    duration_ms=(time.time() - t0) * 1000, cost_usd=0.0,
+                    error=_failure_reason(exc),
+                )
+                raise
             duration_ms = (time.time() - t0) * 1000
 
             cost = settings.llm_cost_usd(

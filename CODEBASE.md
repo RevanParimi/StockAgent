@@ -29,7 +29,11 @@ StockAgent-main/
 │   │   └── macro_news_fetcher.py  # Serper/Tavily-based macro news fetcher
 │   ├── clients/                   # Shared HTTP/API clients
 │   │   ├── llm_client.py          # OpenRouter LLM wrapper (single factory; per-call telemetry,
-│   │   │                          #  JSON_MODE_EXTRA_BODY, retry/deadline helpers)
+│   │   │                          #  JSON_MODE_EXTRA_BODY, retry/deadline helpers); its clients
+│   │   │                          #  observe every chat completion (SA-035 step B)
+│   │   ├── llm_failures.py        # SA-035 B: a failed call's class (auth/credits/rate_limit/
+│   │   │                          #  network/invalid_output/other), one [llm] line, the class
+│   │   │                          #  kept for its llm_calls row; feeds the streak, alerts credits
 │   │   └── tavily_fetcher.py      # Tavily full-page extraction client
 │   ├── data/                      # Data persistence
 │   │   ├── backup.py              # Nightly volume backup: zip + manifest + restore drill + 7-copy rotation that keeps the last drill-passing archive; a bad file is left out and named (never emailed)
@@ -40,7 +44,8 @@ StockAgent-main/
 │   │   │                          #  publishes ticker_verdicts projections — plane boundary, R1)
 │   │   ├── stores/                # eod_store.py (per-day parquet EOD cache) · telemetry stores
 │   │   │                          #  (run_logger, api_usage, analysis_logger, score_store,
-│   │   │                          #   log_store — BP4: llm_calls.user_id + cost_by_user_day) ·
+│   │   │                          #   log_store — BP4: llm_calls.user_id + cost_by_user_day;
+│   │   │                          #   SA-035 B: llm_calls.error_class + status_code) ·
 │   │   │                          #   user_store.py (M0 auth: users/sessions/invites/quota) ·
 │   │   │                          #   atlas_store.py (Atlas M1: FK-linked data/atlas.db user-plane
 │   │   │                          #    core — user_instruments, ticker_verdicts, outbox,
@@ -211,7 +216,8 @@ StockAgent-main/
 │   │   │                          #  and render_alerts_html for the email body
 │   │   ├── ops_alerts.py          # Job crashed / zero-output / partial-output / reconcile-drift
 │   │   │                          #  operational alerts (audit AUD-039/084/090); `detail`
-│   │   │                          #  names the missing tickers and why
+│   │   │                          #  names the missing tickers and why; the first model call
+│   │   │                          #  of a day refused for credits (SA-035 B)
 │   │   ├── brief.py               # Morning brief builder (08:50 IST job)
 │   │   ├── weekly.py              # Weekly review builder (Sun 18:00 IST job); switch
 │   │   │                          #  suggestions carry why-leave + the destination's thesis

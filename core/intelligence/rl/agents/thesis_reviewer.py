@@ -117,6 +117,28 @@ def _format_prompt(
     )
 
 
+def _strip_fences(raw: str) -> str:
+    """The answer without the markdown code fences some models add despite
+    the json_object format."""
+    stripped = raw.strip()
+    if stripped.startswith("```"):
+        stripped = re.sub(r"^```(?:json)?\s*", "", stripped)
+        stripped = re.sub(r"\s*```\s*$", "", stripped).strip()
+    return stripped
+
+
+def _unreadable_json(raw: str) -> str | None:
+    """Why `_parse` will not read this answer as JSON, or None when it can
+    (SA-035 step B: the answer's class, invalid_output)."""
+    if not isinstance(raw, str):
+        return None
+    try:
+        json.loads(_strip_fences(raw))
+    except json.JSONDecodeError as exc:
+        return f"the answer is not JSON ({exc.msg} at character {exc.pos})"
+    return None
+
+
 class ThesisReviewer:
     """
     Single-call LLM reviewer for post-miss thesis validity.
@@ -218,6 +240,7 @@ class ThesisReviewer:
         for attempt in range(1, settings.MAX_RETRIES + 1):
             try:
                 from services.clients.llm_client import record_llm_call
+                from services.clients.llm_failures import INVALID_OUTPUT, note_invalid_output
                 t0 = time.time()
                 try:
                     resp = self._client.chat.completions.create(
@@ -236,11 +259,31 @@ class ThesisReviewer:
                                     int((time.time() - t0) * 1000), False)
                     raise
                 usage = getattr(resp, "usage", None)
+                tokens_in = getattr(usage, "prompt_tokens", 0) or 0
+                tokens_out = getattr(usage, "completion_tokens", 0) or 0
+                try:
+                    content = resp.choices[0].message.content or "{}"
+                except (TypeError, IndexError, AttributeError):
+                    # An answer with no choices (OpenRouter's error in a 200
+                    # body): a failed call, of the class the observer saw.
+                    record_llm_call("thesis_reviewer", settings.LLM_MODEL_REASONING,
+                                    tokens_in, tokens_out, int((time.time() - t0) * 1000),
+                                    False)
+                    raise
+                # SA-035 step B: an answer _parse cannot read (in September a
+                # JSON cut off mid-string) is a failed call of class
+                # invalid_output, not a success skipped in silence. The
+                # content returned, and so the review, are unchanged.
+                unreadable = _unreadable_json(content)
+                if unreadable:
+                    finish = getattr(resp.choices[0], "finish_reason", None)
+                    note_invalid_output("thesis_reviewer", settings.LLM_MODEL_REASONING,
+                                        f"{unreadable} (finish_reason={finish})")
                 record_llm_call("thesis_reviewer", settings.LLM_MODEL_REASONING,
-                                getattr(usage, "prompt_tokens", 0) or 0,
-                                getattr(usage, "completion_tokens", 0) or 0,
-                                int((time.time() - t0) * 1000), True)
-                return resp.choices[0].message.content or "{}"
+                                tokens_in, tokens_out,
+                                int((time.time() - t0) * 1000), not unreadable,
+                                error_class=INVALID_OUTPUT if unreadable else None)
+                return content
             except RateLimitError as e:
                 logger.warning("[ThesisReviewer] Rate limit (attempt %d)", attempt)
                 last_err = e
@@ -260,11 +303,7 @@ class ThesisReviewer:
     # ------------------------------------------------------------------
 
     def _parse(self, raw: str, original_assumptions: list[str]) -> ThesisReview:
-        # Strip markdown code fences that some models add despite json_object format
-        stripped = raw.strip()
-        if stripped.startswith("```"):
-            stripped = re.sub(r"^```(?:json)?\s*", "", stripped)
-            stripped = re.sub(r"\s*```\s*$", "", stripped).strip()
+        stripped = _strip_fences(raw)
         try:
             data = json.loads(stripped)
         except json.JSONDecodeError as exc:

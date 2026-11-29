@@ -175,7 +175,19 @@ class SignalAggregator:
         )
 
         t0 = time.time()
-        raw = self._call_llm(system_prompt, user_prompt)
+        try:
+            raw = self._call_llm(system_prompt, user_prompt)
+        except Exception as exc:
+            # SA-035 step B: the failed call is recorded, with the class the
+            # client's observer saw; the same exception goes on to the caller.
+            log_llm_call(
+                run_id=run_id, ticker=ticker, phase="aggregation",
+                agent_name=None, model=settings.LLM_MODEL_REASONING,
+                prompt_tokens=0, completion_tokens=0,
+                duration_ms=(time.time() - t0) * 1000, cost_usd=0.0,
+                error=type(exc).__name__,
+            )
+            raise
         duration_ms = (time.time() - t0) * 1000
 
         cost = settings.llm_cost_usd(

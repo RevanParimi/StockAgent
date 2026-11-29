@@ -126,9 +126,9 @@
 - id: S.telemetry
   name: Telemetry
   path: data/telemetry.db
-  holds: model calls, run summaries, warnings, data health
-  writers: [M1.5, M3.1, M12.5]
-  readers: [M12.2, M12.5]
+  holds: model calls, run summaries, warnings, data health, job runs, provider balance readings
+  writers: [M1.5, M3.1, M12.3, M12.5]
+  readers: [M12.2, M12.3, M12.5]
 - id: S.gate
   name: Gate and data-health logs
   path: data/logs/ (decision_gate.jsonl, data_health.jsonl)

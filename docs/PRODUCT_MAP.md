@@ -37,8 +37,8 @@ PWA, and grades its own advice against the Nifty 50.
 | `tests/` | ~60,700 in 333 test files |
 
 **Surface:** 87 HTTP endpoints and 1 WebSocket across 14 routers, plus 3
-app-level routes · 26 possible scheduled job IDs · 4 native sector graphs and
-1 generic graph · 3 LLM tiers · 28 `config.yaml` sections.
+app-level routes · 27 possible scheduled job IDs · 4 native sector graphs and
+1 generic graph · 3 LLM tiers · 35 `config.yaml` sections.
 
 **Three switches change what the system may do** (KT section 2): the
 decision gate (`decision_gate.mode`), the instrument registry
@@ -578,7 +578,7 @@ client (SA-028, stretch).
 ## 15. Time Orchestration
 
 `services/scheduler/python/scheduler.py` (1,531 lines): an APScheduler
-background thread in the process that owns the background work. **26 possible
+background thread in the process that owns the background work. **27 possible
 job IDs**; registration depends on feature gates and valid cron settings, and
 registration is not execution. The KT's
 [job table](TECHNICAL_DESIGN.md#9-scheduled-jobs-and-event-hooks) is the

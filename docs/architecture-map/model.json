@@ -1470,6 +1470,17 @@
    "path": "core/ops/error_backlog.py"
   },
   {
+   "imports": [
+    "core/config/settings/__init__.py",
+    "core/delivery/alerts.py",
+    "services/data/stores/log_store.py",
+    "src/backend/shared/config/settings/loader.py"
+   ],
+   "lines": 383,
+   "owner": "M12.3",
+   "path": "core/ops/provider_budget.py"
+  },
+  {
    "imports": [],
    "lines": 0,
    "owner": "M12.1",
@@ -2388,6 +2399,7 @@
     "core/intelligence/rl/workflows/daily_review.py",
     "core/intelligence/rl/workflows/generate_forecast.py",
     "core/intelligence/rl/workflows/review_outcomes.py",
+    "core/ops/provider_budget.py",
     "core/portfolio/pipeline.py",
     "core/portfolio/promotion.py",
     "services/api/auth.py",
@@ -2397,7 +2409,7 @@
     "services/scheduler/python/job_runs.py",
     "services/scheduler/python/review_runs.py"
    ],
-   "lines": 549,
+   "lines": 554,
    "owner": "M10.1",
    "path": "services/api/routes/scheduler_api.py"
   },
@@ -2892,7 +2904,7 @@
    "imports": [
     "core/config/settings/__init__.py"
    ],
-   "lines": 741,
+   "lines": 814,
    "owner": "M12.5",
    "path": "services/data/stores/log_store.py"
   },
@@ -2944,7 +2956,7 @@
    "imports": [
     "services/data/stores/job_outcomes.py"
    ],
-   "lines": 202,
+   "lines": 203,
    "owner": "M1.2",
    "path": "services/scheduler/python/job_runs.py"
   },
@@ -2988,6 +3000,7 @@
     "core/intelligence/rl/workflows/preopen_check.py",
     "core/intelligence/rl/workflows/review_outcomes.py",
     "core/ipo/deep_dive.py",
+    "core/ops/provider_budget.py",
     "core/ops/watchdog/report.py",
     "core/ops/watchdog/runner.py",
     "core/pipeline/orchestrator.py",
@@ -3012,7 +3025,7 @@
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/pipeline/no_analysis.py"
    ],
-   "lines": 1994,
+   "lines": 2048,
    "owner": "M1.2",
    "path": "services/scheduler/python/scheduler.py"
   },
@@ -4393,6 +4406,39 @@
   },
   {
    "cron": {
+    "hour": "6",
+    "minute": "25"
+   },
+   "does": "what OpenRouter has left ─► telemetry; low ─► owner",
+   "flows": [
+    "M12>ext.owner"
+   ],
+   "gates": [
+    "provider_budget.enabled"
+   ],
+   "handler": "_provider_budget_job",
+   "id": "provider_budget_read",
+   "lights": [
+    "M12.3",
+    "M12.5",
+    "S.telemetry",
+    "ext.owner"
+   ],
+   "module": "M12.3",
+   "name": "Provider balance read (OpenRouter key, SA-035)",
+   "schedule": {
+    "group": "daily",
+    "sort": [
+     6,
+     25
+    ],
+    "time": "06:25",
+    "when": "Daily"
+   },
+   "timezone": "Asia/Kolkata"
+  },
+  {
+   "cron": {
     "day_of_week": "sat",
     "hour": "11",
     "minute": "0"
@@ -4860,6 +4906,10 @@
             {
              "children": [],
              "text": "watchdog.enabled ─► ops_watchdog, watch_report"
+            },
+            {
+             "children": [],
+             "text": "provider_budget.enabled ─► provider_budget_read (06:25, SA-035)"
             }
            ],
            "text": "only when the flag is on"
@@ -4916,7 +4966,7 @@
            "text": "a job crashes ─► error listener ─► one critical alert to the owner"
           }
          ],
-         "text": "Each run's outcome (one contract, 26 job ids)"
+         "text": "Each run's outcome (one contract, 27 job ids)"
         },
         {
          "children": [],
@@ -9834,11 +9884,18 @@
     {
      "code": [
       "core/delivery/ops_alerts.py::alert_job_zero_output",
-      "core/delivery/ops_alerts.py::alert_job_crashed"
+      "core/delivery/ops_alerts.py::alert_job_crashed",
+      "core/ops/provider_budget.py::run_budget_read",
+      "core/ops/provider_budget.py::budget_status"
      ],
-     "config": [],
+     "config": [
+      "provider_budget.enabled",
+      "provider_budget.openrouter.warn_below_usd",
+      "provider_budget.openrouter.warn_below_days"
+     ],
      "files": [
-      "core/delivery/ops_alerts.py"
+      "core/delivery/ops_alerts.py",
+      "core/ops/provider_budget.py"
      ],
      "id": "M12.3",
      "logic": [
@@ -9853,13 +9910,56 @@
       {
        "children": [],
        "text": "a crashed job ─► one critical alert"
+      },
+      {
+       "children": [
+        {
+         "children": [],
+         "ends": true,
+         "kind": "decision",
+         "text": "failed, timed out, malformed or no key ─► dark: unknown, never $0; the run is failed"
+        },
+        {
+         "children": [],
+         "ends": true,
+         "kind": "decision",
+         "text": "no limit on the key ─► remaining unknown, silent",
+         "then": true
+        },
+        {
+         "children": [],
+         "text": "one row in telemetry.db budget_readings; spend a day from the key's all-time usage\nof readings a day apart; runway = what is left / spend",
+         "then": true
+        },
+        {
+         "children": [],
+         "ends": true,
+         "kind": "decision",
+         "text": "nothing left ─► critical to the owner",
+         "then": true
+        },
+        {
+         "children": [],
+         "ends": true,
+         "kind": "decision",
+         "text": "under $2 or under 5 days ─► one warning a day, saying what to do",
+         "then": true
+        },
+        {
+         "children": [],
+         "text": "GET /scheduler/status \"provider_budget\": the latest, and the last ok beside a dark one",
+         "then": true
+        }
+       ],
+       "text": "06:25 provider balance read (SA-035): OpenRouter GET /key with the normal key, one try,\n10 s, never on the pipeline's path"
       }
      ],
      "name": "Ops alerts",
      "python_files": [
-      "core/delivery/ops_alerts.py"
+      "core/delivery/ops_alerts.py",
+      "core/ops/provider_budget.py"
      ],
-     "summary": "the owner hears of failures at once"
+     "summary": "the owner hears of failures at once, and of a provider running low"
     },
     {
      "code": [
@@ -10756,8 +10856,8 @@
   ]
  },
  "stamp": {
-  "commit": "625cd49aa967cd4eb0a6b1211c47aab6b3a3bd4e",
-  "uncommitted_code": true
+  "commit": "eb980ed7ffcda44454d4257ef90b3dbb2c2730f8",
+  "uncommitted_code": false
  },
  "stores": [
   {
@@ -11088,17 +11188,19 @@
    ]
   },
   {
-   "holds": "model calls, run summaries, warnings, data health",
+   "holds": "model calls, run summaries, warnings, data health, job runs, provider balance readings",
    "id": "S.telemetry",
    "name": "Telemetry",
    "path": "data/telemetry.db",
    "readers": [
     "M12.2",
+    "M12.3",
     "M12.5"
    ],
    "writers": [
     "M1.5",
     "M3.1",
+    "M12.3",
     "M12.5"
    ]
   },
@@ -11699,6 +11801,24 @@
    "default_source": "config.yaml",
    "env": null,
    "key": "portfolio.target_holdings"
+  },
+  {
+   "default": true,
+   "default_source": "config.yaml",
+   "env": null,
+   "key": "provider_budget.enabled"
+  },
+  {
+   "default": 5,
+   "default_source": "config.yaml",
+   "env": null,
+   "key": "provider_budget.openrouter.warn_below_days"
+  },
+  {
+   "default": 2.0,
+   "default_source": "config.yaml",
+   "env": null,
+   "key": "provider_budget.openrouter.warn_below_usd"
   },
   {
    "default": 3,

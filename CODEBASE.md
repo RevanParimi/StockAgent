@@ -60,7 +60,7 @@ StockAgent-main/
 │   │                              #  price-integrity gate)
 │   └── scheduler/
 │       └── python/
-│           ├── scheduler.py       # APScheduler BackgroundScheduler — all 26 jobs (Jobs 16-18 =
+│           ├── scheduler.py       # APScheduler BackgroundScheduler — all 27 jobs (Jobs 16-18 =
 │           │                      #  Atlas universe/cost-rollup/retention, dormant until ATLAS_ENABLED)
 │           │                      # (see docs/ARCHITECTURE.md §3 for the full schedule table)
 │           ├── job_runs.py        # the wrapper every job runs through: records each run's

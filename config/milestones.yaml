@@ -619,3 +619,13 @@ watches:
     due: 2026-12-01
     deadline: 2026-12-08
     action: "STATE pending_production_checks, row SA-036-W3, has the command and the pass rule."
+
+  - id: SA-035-W1
+    story: SA-035
+    title: "The 06:25 balance read records what the OpenRouter key has left, never a 0 for unknown"
+    check: manual_confirmation
+    needs: read
+    since: 2026-11-30
+    due: 2026-11-30
+    deadline: 2026-12-07
+    action: "STATE pending_production_checks, row SA-035-W1, has the command and the pass rule."

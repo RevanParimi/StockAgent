@@ -2,9 +2,13 @@
 
 **Edition:** 2026-11-29 · **Audience:** engineers and teammates learning the product
 
-**Code inspected:** `4c5cfcaca4fdcb71f4a91074ba5b6be491bf7232`
+**Code inspected:** `eb980ed7ffcda44454d4257ef90b3dbb2c2730f8`
 
-The revision moved on 29 Nov 2026 for SA-036's step C: section 10's nightly
+The revision moved on 29 Nov 2026 for SA-035's step A: section 9's job table
+and job count, section 10's provider balance, section 3's setting and data
+table rows and section 4's note on model failures were checked against it
+(earlier that day at `4c5cfcaca4fdcb71f4a91074ba5b6be491bf7232` for SA-036's
+step C: section 10's nightly
 backup (a file left out and named, the drill's verdict, rotation that keeps
 the last archive that passed, the watchdog), section 9's backup outcome and
 the data table's backup row were checked against it (earlier that day at
@@ -12,7 +16,7 @@ the data table's backup row were checked against it (earlier that day at
 outcomes and daily-review outcomes and the data table's job rows; on 28 Nov at `55a634fd4991faa0e7a00200f9377d93bea617db` for
 SA-036's job outcomes, and earlier that day at
 `0e0cbc7c00155d23cdd6f1964ff108c14056035b` for PR-034's new scheduled job:
-section 9's job table and section 10's watchdog and production-watch text). The rest of the document was last checked as a whole at
+section 9's job table and section 10's watchdog and production-watch text)). The rest of the document was last checked as a whole at
 `73e0c293d692b6ae5f3c420954e79ac75e4c4242`, and later stories updated the
 sections they changed.
 
@@ -257,6 +261,7 @@ resolved at import, so editing a file does not imply live reconfiguration.
 | `decision_gate.mode: record` | Essential-data gate switch, env `DECISION_GATE_MODE`. `record` computes and records the gate everywhere and changes nothing; `enforce` withholds verdicts, forecasts, learning and new-risk buys that rest on unverified data or an unresolved identity (sections 4–6). Any other value fails closed to `enforce`. |
 | `peers.count: 5`, `peers.minimum: 3` | Valuation peers: at most 5 same-industry peers, none with fewer than 3 (section 4). `peers.cache_days: 30` and `peers.max_lookups: 25` bound the Yahoo lookups behind them. |
 | `lenses.enabled: false` | Industry lenses: on the general path, word the four web searches from the stock's industry lens (`config/lenses`) and tell the analyst the industry (section 4). Off: today's queries everywhere. Switching it on is the owner's word after the bench. |
+| `provider_budget.enabled: true` | The 06:25 balance read of the OpenRouter key (section 10). `provider_budget.openrouter.warn_below_usd: 2.0` and `warn_below_days: 5` set when the owner is warned; `timeout_seconds: 10`. `false` is the rollback: the job is not registered. |
 | `search_shadow.enabled: true` | The search shadow (section 4): after each analysis, its company search also goes to each engine in `search_shadow.engines` (Parallel `fast`, then Exa) through OpenRouter, and the results are recorded, never read. `search_shadow.weekly_budget: 200` calls a week per engine. `false` is the rollback. |
 | `discovery.max_unnamed_redives: 2` | A shelf idea still without a sector key after this many re-dives in a row is dropped with the reason (section 8); 0 = no limit. |
 | [`config/instruments.yaml`](../config/instruments.yaml) | The instrument registry: effective-dated records of which provider symbol each listed ticker is priced from, on which price basis, and whether its identity is resolved (section 4). Evidence is needed to resolve an identity, never to quarantine one. It lists TATAMOTORS and HEXAWARE as unresolved, GATI and INOXLEISUR as delisted, and two plain aliases and five NSE renames as resolved. Quarantine acts through `decision_gate.mode`. |
@@ -292,6 +297,7 @@ evidence.
 | SQLite log, user and Atlas stores | Telemetry, sessions and relational indexes/outbox. Secondary tables may lag primary records. |
 | `telemetry.db`: `app_logs`; `error_issues`, `error_backlog_cursor` | Every WARNING+ log record, with its run id and ticker when logged inside an analysis run, kept with no cap; and the operations backlog built from it (section 10). The backlog keeps message templates, never raw text, and prunes itself; it never changes `app_logs`. |
 | `telemetry.db`: `job_runs` | One row per scheduled job run, and per session a daily review run by hand reviewed (no `scheduled_for`, a `manual:` note), kept with no cap: when it was due, started and finished, its status, its expected and produced counts, its error class, and Railway's deploy id and commit (section 9). |
+| `telemetry.db`: `budget_readings` | One row per provider balance read (SA-035, section 10), kept with no cap: the provider, the time, `ok` or `dark`, what is left and the limit (USD for OpenRouter), the UTC day's, week's, month's and all-time usage, the reset period, and a dark read's error class. A dark read, or a key with no limit, has no remaining (NULL), never 0. No key is stored. |
 | `data/scheduler_job_outcomes.json`; `data/watchdog_state.json` | Each scheduled job's last run (the `job_runs` fields and the job's own detail, including the daily review's per-ticker outcomes; a failed run without its own detail keeps the earlier one, with `detail_from`), and milestone state. Not proof of financial performance. |
 | `data/backups/` | Local rotation of the last 7 archives (and if older, the newest whose drill passed and the newest that passed with every file), each with its manifest, and `backup_status.json` (the last restore drill, any file not archived, and the off-site result). An encrypted copy goes outside the volume once a target is configured (section 10). A local archive is not off-site recovery. |
 
@@ -488,7 +494,9 @@ Each failure is logged once, as a warning naming the stock and the reason,
 and recorded in `data/rl/analysis_failures.jsonl`. `GET /scheduler/status`
 reports the day's count (IST) as `analyses_failed_today`. Ten consecutive
 failed model calls also raise the existing model-failure alert
-([ops_alerts](../core/delivery/ops_alerts.py) `record_llm_result`).
+([ops_alerts](../core/delivery/ops_alerts.py) `record_llm_result`). Credits
+running out are watched apart from that: the 06:25 balance read warns before
+the key's limit is spent (section 10, Provider balance).
 
 An answer that scores some dimensions and misses others is still an analysis;
 the decision gate judges it (below).
@@ -3740,12 +3748,13 @@ established, and is not part of the September remediation scope.
 
 Source: [scheduler.py](../services/scheduler/python/scheduler.py).
 These are in-process APScheduler jobs, not separate OS cron jobs. There are
-**26 possible job IDs**, including three IPO jobs. Registration depends on gates
+**27 possible job IDs**, including three IPO jobs. Registration depends on gates
 and valid cron configuration; registration alone is not execution.
 All times are **Asia/Kolkata (IST)** defaults.
 
 | Job ID | Schedule | Work / condition |
 |---|---|---|
+| `provider_budget_read` | Daily 06:25 | OpenRouter's `GET /key` with the normal key, once, 10 s: what is left under the key's limit, into `telemetry.db`'s `budget_readings`; one owner notice a day when it runs low (section 10); `provider_budget` gate. |
 | `ops_watchdog` | Daily 06:30 | Milestones/checks/configured prep, and an alert for any production watch with a violation (section 10); watchdog gate. |
 | `macro_daily_news` | Mon–Fri 07:30 | Policy/RBI feed; macro-news gate. |
 | `ipo_refresh_am` | Daily 08:00 | Calendar/bids/snapshots; IPO gate. |
@@ -3782,7 +3791,7 @@ an unfinished 08:45 shock check. Close clock times are not dependencies. HTTP
 
 Every job is registered through one wrapper
 ([job_runs.py](../services/scheduler/python/job_runs.py)), so every run is
-recorded, and `JOB_IDS` lists the 26 ids (a test fails for a registered job
+recorded, and `JOB_IDS` lists the 27 ids (a test fails for a registered job
 outside it or not wrapped). The job returns its outcome; the wrapper records
 it with `record_job_run` ([job_outcomes.py](../services/data/stores/job_outcomes.py)):
 
@@ -4526,6 +4535,54 @@ its story, its `since` date (the deploy) and a `deadline`.
 The report reaches the owner only after a deploy carries its entries; the
 `registry_is_current` check warns when the deployed list is behind `main`.
 
+#### Provider balance (SA-035)
+
+In September the OpenRouter balance fell to $0.97 and nothing read it: large
+requests were refused (402) while small ones went through, so the alert for
+ten failures in a row never fired. The `provider_budget_read` job
+([provider_budget.py](../core/ops/provider_budget.py)) reads the key's own
+figures every day at 06:25 IST, before the 06:30 watchdog and the day's model
+calls.
+
+- **The read.** `GET {OPENROUTER_BASE_URL}/key` with the normal API key
+  (owner decision D3): `limit`, `limit_remaining` and `limit_reset`; the key's
+  all-time `usage` and the UTC day's, week's and month's. A workspace budget
+  that binds the key tighter (`effective_budget`) is used instead. The account
+  balance (`GET /credits`) needs a management key, which must never be stored
+  in production, so it is not read.
+- **Never a false zero.** One attempt with a 10 s timeout, in the job's own
+  thread; nothing in the pipeline imports the reader (a test checks this). A
+  read that fails, times out, is refused or malformed, or has no key to send
+  (the placeholder counts as none), is `dark`: its remaining is unknown, never
+  $0, and the job's run is `failed` with the error class (`timeout`,
+  `network`, `http_401`, `malformed`, `no_key`). A key with **no limit**
+  reads `ok` with remaining unknown: set a monthly limit on the production
+  key (D3) for a warning to be possible.
+- **Spend and runway.** Spend per day is the key's all-time usage over the
+  days between `ok` readings at least about a day apart, within 8 days (at
+  06:25 IST the UTC day is under an hour old, so `usage_daily` cannot give
+  it). A drop in all-time usage is a new key, and the count starts again.
+  Runway is what is left divided by that. Example: $9.00, $7.50 and $6.00 left
+  with all-time usage $100.00, $101.50 and $103.00 on three mornings is $1.50
+  a day and 4.0 days.
+- **The owner hears**, at most once a day per level (the alerts layer dedupes
+  on date and kind): a warning under `warn_below_usd` ($2) or under
+  `warn_below_days` (5) days, critical when nothing is left. The example above
+  reads "OpenRouter balance: $6.00 left of the key's $20.00 limit (resets
+  monthly), about 4.0 days at $1.50 a day. At $0 model calls are refused (402)
+  and the analyses and reviews stop: add credits at
+  openrouter.ai/settings/credits, or raise this key's limit at
+  openrouter.ai/settings/keys." Unknown never warns.
+- **Where it shows.** One `budget_readings` row per read; `GET
+  /scheduler/status` returns `provider_budget`: the latest reading with its
+  spend and runway, the last `ok` one beside a dark one, `none` before the
+  first read. The key travels in the request header only: no log line, row
+  or notice holds it, and a transport error is logged by its class alone.
+
+**Planned (SA-035 steps B and C):** each failed model call classified (auth,
+credits, rate limit, network, invalid output) and recorded with its status,
+the first credits failure of a day alerted at once, and Serper's credits.
+
 ### Operations backlog
 
 `app_logs` keeps every WARNING+ record, tens of thousands of rows, and logging
@@ -4606,8 +4663,10 @@ Local backup files and healthy HTTP responses do not prove recovery or
 successful jobs. The nightly drill proves that an archive restores; only a
 recorded off-site `fetch` proves recovery without the volume. **Planned:** the
 [observability design](superpowers/specs/2026-09-24-production-observability-design.md)
-adds job-run and source-health ledgers, post-job checks, provider-credit
-alerts, a read-only status fetcher and an outside witness (section 11).
+adds source-health ledgers, post-job checks, the rest of the provider-credit
+alerts, a read-only status fetcher and an outside witness (section 11); the
+job-run ledger (SA-036) and the daily balance read (SA-035 step A) are in
+place.
 
 ## 11. Planned redesign
 
@@ -4754,7 +4813,9 @@ makes failures visible without reading raw logs:
 - SA-040 records per-source fetch health and detects new error types;
 - SA-034 detects silent degradation in the watchdog, including a missed backup
   night and the review outcome record;
-- SA-035 surfaces LLM and search provider credit exhaustion;
+- SA-035's remaining steps: each failed model call classified and recorded,
+  and the first credits failure of a day alerted at once (B); Serper's
+  credits (C);
 - SA-041 provides a read-only production status fetcher, and SA-042 adds an
   outside witness for missed jobs (Healthchecks.io → Telegram);
 - SA-029 verifies readiness and recovers background ownership;
@@ -4861,7 +4922,7 @@ section 10) are part of the current design.
 | [SA-032 (stretch)](planning/PI-2026-09/stories/SA-032.md) | Define and enforce the public-read and demo-data policy | Open | 10 Interface | SA-001, SA-024 |
 | [SA-033](planning/PI-2026-09/stories/SA-033.md) | Lock reproducible runtime dependencies | Open | 3 Runtime; 13 Validation | None |
 | [SA-034](planning/PI-2026-09/stories/SA-034.md) | Detect silent degradation in the watchdog | Open | 9 Jobs; 10 Operations | SA-036, SA-040 |
-| [SA-035](planning/PI-2026-09/stories/SA-035.md) | Surface LLM and search provider credit exhaustion | Open | 10 Operations; 10 Cost | None |
+| [SA-035](planning/PI-2026-09/stories/SA-035.md) | Surface LLM and search provider credit exhaustion | Step A done; B and C open | 10 Operations; 10 Cost | None |
 | [SA-036](planning/PI-2026-09/stories/SA-036.md) | Record durable outcomes for every critical job | Open | 9 Jobs | None |
 | [SA-037](planning/PI-2026-09/stories/SA-037.md) | Keep deploys from dropping scheduled jobs | Open | 3 Runtime; 9 Jobs | SA-036 |
 | [SA-038](planning/PI-2026-09/stories/SA-038.md) | Judge and retire lapsed production-verification milestones | Done | 9 Jobs; 10 Operations | None |

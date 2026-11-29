@@ -1,61 +1,50 @@
-# Current handoff - 2026-11-29 (SA-036 step C accepted and merged; step B after 1 Dec's forecast)
+# Current handoff - 2026-11-29 (SA-035 step A accepted, light; push pending; next SA-035 step B)
 
 ## Now
 
-- **Deployed:** `6315c4e`, this phase's push at 05:58 IST Sun 29 Nov after the full suite on it
-  (PASS on the rerun, 8,449 + 61 browser; the first run's one map browser check failed under
-  load and passed alone, B-83): Railway `9246a6af` SUCCESS, `/health` 200 at 05:59; **CI green (run 46206560062, 06:07)**.
-  It carries SA-036 step C (below). Before it `70d991f` (Railway `acaec13c`, CI green) with step
-  D, and `37c72a0` (`7c201dcf`; FIX-035 verified). Live since 29 Nov: [FIX-034](evidence/FIX-034-review.md)
-  (B-71, B-72), [PR-008](evidence/PR-008-review.md) ("Your stocks"; B-73 to B-76),
-  [PR-034](evidence/PR-034.md) (B-77, B-78), [FIX-036](evidence/FIX-036-review.md) (B-79),
-  [CLEAN-003 step A](evidence/CLEAN-003-A-review.md) and [SA-036 step A](evidence/SA-036-A-review.md).
-- **PR-034:** every open watch is an entry under `watches:` in `config/milestones.yaml`.
-  `watch_report` sends you **one report each Sunday 20:00 IST**, the first **tonight, 29 Nov**
-  (`PR-034-W1`). A violation alerts at 06:30. **The week's first "continue" records the
+- **Deployed:** `6315c4e` (05:58 IST Sun 29 Nov; Railway `9246a6af` SUCCESS, `/health` 200,
+  **CI green, run 46206560062**; its suite PASS on the rerun, one map browser check flaked under
+  load, B-83). Before it `70d991f` and `37c72a0`. Live since 29 Nov:
+  [FIX-034](evidence/FIX-034-review.md) (B-71, B-72), [PR-008](evidence/PR-008-review.md)
+  (B-73 to B-76), [PR-034](evidence/PR-034.md) (B-77, B-78), [FIX-036](evidence/FIX-036-review.md)
+  (B-79), [CLEAN-003 step A](evidence/CLEAN-003-A-review.md), SA-036 steps A, D and C.
+- **[SA-035 step A](evidence/SA-035-A.md) accepted (light, no fresh review), not yet pushed:**
+  job `provider_budget_read` reads OpenRouter's `GET /key` daily at 06:25 IST with the normal
+  key, one try, 10 s, off the pipeline's path; each read is a `telemetry.db` `budget_readings`
+  row; the owner gets one warning a day under $2 or 5 days of runway, critical at $0. A failed
+  read is `dark`: unknown, never $0. `GET /scheduler/status` shows `provider_budget`. Watch
+  **`SA-035-W1`** from the first 06:25 after the deploy. SA-035 was split today into A, B, C
+  (STATE `sequencing_note`): **B** (decision path, in doubt) classifies each failed model call
+  and alerts at the first credits failure of a day (today the deep dive records only its
+  successful calls); **C** is Serper's credits.
+- **PR-034:** `watch_report` sends you **one report each Sunday 20:00 IST**, the first **tonight,
+  29 Nov** (`PR-034-W1`); a violation alerts at 06:30. **The week's first "continue" records the
   report (AGENTS.md step 1).** CI's guard fails a done story with no watch.
 - **Read 28 Nov:** `PR-032-C1` passed (92% of general-path dives have a lens); B-62 closed;
   PR-032 blocked on its bench (`lenses.enabled` off); `PR-038-R1` an early fail, the band stays.
-- **[CLEAN-003](evidence/CLEAN-003.md) steps 1 and 2 done** (documents only). The price forecast
-  and the learner take about 44% of model calls and 59% of tokens in 30 days (partly by the
-  clock). **They cannot be switched off yet:** ADD, TRIM, two exits, SWITCH, the sell rule's
-  research, the regime label and the dossier still read them. Removed today, a plain sale could
-  become a buy. [PR-048](stories/PR-048.md) fixes that and waits for your choices. Step A is
-  done (below); the card stays open for steps B to E, none before 23 Dec.
-- **[FIX-036](evidence/FIX-036-review.md)** (merged `92b50d6`): the screen reads insider
-  buying again from NSE's `.in` archive host; `FIX-036-W1`, the first Saturday after the
-  deploy; B-79. **[CLEAN-003 step A](evidence/CLEAN-003-A-review.md)** (merged `9d14c0a`):
-  config.yaml says `rl.learning_mode: observe`; no watch.
-- **[SA-036 step A](evidence/SA-036-A-review.md)** (accepted, `e5326e1`): every scheduled job
-  records each run (`job_runs` in `telemetry.db`, `/scheduler/status`); the 16:30 review's
-  bookkeeping can no longer stop the portfolio pipeline. Watch `SA-036-W1` from Wed 2 Dec.
-- **[SA-036 step D](evidence/SA-036-D-review.md) accepted by its fresh review**, merged as
-  `fdd0171`, deployed with `70d991f`: a 16:30 run whose portfolio pipeline left holdings unadvised (no
-  close, or the advisor raised) or a user's autopilot or value point undone reads `partial` and
-  names them; a review run by hand (the two routes, the self-heal) is recorded and merges into
-  its session's record; a crashed run keeps the earlier detail. One low finding, **B-80** (a hand
-  review of today's session before 16:30 on the day after a holiday can cause one false partial
-  alert). Watch **`SA-036-W2`** from Tue 1 Dec.
-- **[SA-036 step C](evidence/SA-036-C-review.md) accepted by its fresh review**, merged as
-  `3f7303a`, deployed with `6315c4e`: a bad database no longer stops the 23:30 backup. It is
-  left out and named; every other file is archived, drilled and (once a bucket exists) sent
-  off-site; the job reads `partial`, the watchdog names it daily; rotation keeps the last
-  archive that passed. Low finding **B-82** (a ledger left out one night is not checked for
-  continuity the next); B-81 stays. Watch **`SA-036-W3`** from Tue 1 Dec (tonight's and Monday's
-  23:30 runs). SA-036 stays open
-  for step B.
-- **Next `continue`:** from Mon 30 Nov, first record tonight's Sunday watch report
-  (`PR-034-W1`, AGENTS.md step 1). SA-036 step B once 1 Dec's 09:00 forecast outcome is read
-  (its `blocked_reason`); until then **SA-035** (credit exhaustion), the next ready card. PR-019
-  once `PR-014-D1` is read (from 1 Dec), PR-044 after `PR-043-W2` (4 Dec). Left of your 28 Nov
-  order: `PR-032-B1`, after `PR-043-W2` and the deploy with B-62.
+- **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and the learner take about 44% of
+  model calls and 59% of tokens in 30 days, and **cannot be switched off yet** (ADD, TRIM, two
+  exits, SWITCH, the sell rule's research, the regime label and the dossier read them; removed
+  today, a plain sale could become a buy). [PR-048](stories/PR-048.md) fixes that and waits for
+  your choices. Steps B to E not before 23 Dec. FIX-036: insider buying read again (`FIX-036-W1`).
+- **SA-036** (steps [A](evidence/SA-036-A-review.md), [D](evidence/SA-036-D-review.md),
+  [C](evidence/SA-036-C-review.md) accepted by fresh reviews and deployed): every job records
+  each run; the 16:30 review reads `partial` and names what its pipeline left undone; a bad
+  database no longer stops the 23:30 backup. Watches `SA-036-W1` (from Wed 2 Dec), `W2` and `W3`
+  (from Tue 1 Dec); low findings B-80, B-82. Step B waits for 1 Dec's 09:00 forecast outcome.
+- **Next `continue`:** from Mon 30 Nov, first record tonight's Sunday watch report (`PR-034-W1`,
+  AGENTS.md step 1). Then **SA-035 step B**, the next ready card: implementation on
+  `story/SA-035`, then a fresh review. SA-036 step B once 1 Dec's forecast is read. PR-019 once
+  `PR-014-D1` is read (from 1 Dec), PR-044 after `PR-043-W2` (4 Dec). Left of your 28 Nov order:
+  `PR-032-B1`, after `PR-043-W2` and the deploy with B-62.
 - **Production reads:** your standing word of 28 Nov covers read-only checks in their card's
   times; spending, writing or switching still needs your word.
 - **Box:** full suite only via `scripts/ci/guarded_suite.py`; after a redeploy check
   `~/devbox/boot.log` (the Chromium reinstall is unproven). A read outside the working folders
   can hold an autopilot phase on a prompt.
-- **Git:** `origin/main` = `6315c4e` (this phase's push), CI as above; `main` is ahead by this
-  push record only (push pending: the next window or the runner); `story/SA-036` fully merged.
+- **Git:** `origin/main` = `6315c4e`, CI green. `main` is ahead by 3: `d72decf` (its push record)
+  and this phase's two commits (SA-035 step A's code and records). **Push pending**: the next
+  window (00:10 IST Mon 30 Nov, not 03:00–04:00) or the runner, after the full suite.
 
 ## Waits for you
 
@@ -80,6 +69,9 @@
 - **PR-005's backfill:** say "run the PR-005 backfill" (a dry run, then `--apply`).
 - **Lenses** go on only at your word after the bench (B-61).
 - **Optional:** remove the weekly off-site-copy watchdog line.
+- **After SA-035 step A deploys:** set a monthly credit limit on the production OpenRouter key
+  (owner decision D3, openrouter.ai/settings/keys). Without one the 06:25 read records usage
+  only and cannot warn; its first reading shows whether one is set (guide 12-O).
 
 ## Watched, and from when
 

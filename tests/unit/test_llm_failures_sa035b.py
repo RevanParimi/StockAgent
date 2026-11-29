@@ -64,6 +64,7 @@ import services.data.stores.run_logger as run_logger
 from core.config import settings
 
 IST = ZoneInfo("Asia/Kolkata")
+REAL_DISPATCH = ops_alerts._dispatch    # the autouse fixture below replaces it
 KEY = "sk-or-v1-5ea035bTESTKEYdoNotLeak0123456789abcdef"
 BASE = "https://openrouter.ai/api/v1"
 MODEL = "qwen/qwen3.7-max"
@@ -97,8 +98,10 @@ def _err(code: int, message: str, metadata: dict | None = None) -> dict:
 @pytest.fixture(autouse=True)
 def _isolated(monkeypatch, tmp_path):
     """The key, the alert state, the alert guard and the dispatch, per test.
-    The dispatch runs the send inline and records it, unless a test asks for
-    the real thread."""
+    The dispatch runs the send inline (`dispatched` records it too), unless a
+    test asks for the real thread: a thread left running writes into a later
+    test's telemetry database, and into one that test is closing (a segfault)."""
+    monkeypatch.setattr(ops_alerts, "_dispatch", lambda send: send())
     monkeypatch.setattr(settings, "OPENROUTER_API_KEY", KEY, raising=False)
     monkeypatch.setattr(settings, "OPENROUTER_BASE_URL", BASE, raising=False)
     monkeypatch.setattr(ops_alerts, "_STATE_PATH", tmp_path / "ops_alerts_state.json")
@@ -753,14 +756,13 @@ def test_the_alert_goes_out_on_its_own_thread_and_the_call_returns_at_once(db, m
     import core.delivery.alerts as alerts
     release, delivered = threading.Event(), threading.Event()
     threads: list[threading.Thread] = []
-    real_dispatch = ops_alerts._dispatch
 
     def slow(evts, title="StockAgent ops alert", sent_log=None):
         release.wait(5)
         delivered.set()
         return {"users": {}, "emitted": len(evts)}
     monkeypatch.setattr(alerts, "emit_owner_alerts", slow)
-    monkeypatch.setattr(ops_alerts, "_dispatch", lambda send: threads.append(real_dispatch(send)))
+    monkeypatch.setattr(ops_alerts, "_dispatch", lambda send: threads.append(REAL_DISPATCH(send)))
     t0 = time.monotonic()
     kind, exc = _outcome(_client(_respond(402, _err(402, AFFORD))))
     assert kind == "raised" and exc.status_code == 402

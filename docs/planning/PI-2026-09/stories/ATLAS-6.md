@@ -3,7 +3,7 @@
 Priority: **P1** · Scope: **owner decision** of 2026-11-29 (approved; see ATLAS-1) · Estimate:
 **3 points** · Lane: **light** (documentation; nothing the app runs)
 
-Status lives in [STATE.json](../STATE.json), not this card. Dependencies: **ATLAS-3**. Read
+Status lives in [STATE.json](../STATE.json), not this card. Dependencies: **ATLAS-3** and **MOD-9 to MOD-12** (the module deep dives, its main source). Read
 ATLAS-1's section "The Atlas, shared by ATLAS-1 to ATLAS-9" first.
 
 ## What it does

@@ -33,9 +33,12 @@
   database no longer stops the 23:30 backup. Watches `SA-036-W1` (from Wed 2 Dec), `W2` and `W3`
   (from Tue 1 Dec); low findings B-80, B-82. Step B waits for 1 Dec's 09:00 forecast outcome.
 - **Next `continue`:** from Mon 30 Nov, first record tonight's Sunday watch report
-  (`PR-034-W1`, AGENTS.md step 1). Then **the Atlas, ATLAS-1 first** (approved by the owner on
+  (`PR-034-W1`, AGENTS.md step 1). Then **[LOG-1](stories/LOG-1.md)** (keep every log a redeploy
+  erases: save what Railway still holds first) and **[LOG-2](stories/LOG-2.md)** (nothing deletes
+  logs or data), the owner's word of 29 Nov. Then **the Atlas, ATLAS-1 first** (approved by the owner on
   29 Nov and put ahead of the queue: [ATLAS-1](stories/ATLAS-1.md) to ATLAS-8; ATLAS-9 at the
-  owner's word). After the Atlas, **PR-010**. From 1 Dec, PR-019 (once `PR-014-D1` is
+  owner's word), with the module deep dives MOD-1 to MOD-12 ([docs/modules/](../../modules/README.md))
+  before the Atlas writing that draws on them. After the Atlas, **PR-010**. From 1 Dec, PR-019 (once `PR-014-D1` is
   read) and SA-036 step B (once that 09:00 forecast is read) come before it in the queue;
   PR-044 after `PR-043-W2` (4 Dec). Left of your 28 Nov order: `PR-032-B1`, after `PR-043-W2`
   and the deploy with B-62.

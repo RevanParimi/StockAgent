@@ -1,4 +1,4 @@
-# Current handoff - 2026-11-29 (SA-035 step A accepted, light, push pending; step B awaits its fresh review)
+# Current handoff - 2026-11-29 (SA-035 steps A and B accepted, push pending; next SA-035 step C)
 
 ## Now
 
@@ -15,14 +15,12 @@
   read is `dark`: unknown, never $0. `GET /scheduler/status` shows `provider_budget`. Watch
   **`SA-035-W1`** from the first 06:25 after the deploy. Split today into A, B and C (Serper's
   credits; STATE `sequencing_note`).
-- **[SA-035 step B](evidence/SA-035-B-implementation.md) built, `review_required`** on
-  `story/SA-035` (`70fc0de`, suite PASS; not on `main`): every model call is observed at the
-  one client factory. A failed call is classified (credits, auth, rate_limit, network,
-  invalid_output, other; a 402 inside a 200 body too), logged once as `[llm] CREDITS ...`, and
-  stored with its class and status in `llm_calls`; the deep dive's failed calls are rows now; the
-  streak counts each call once; the first credits refusal of a day alerts you at once, naming
-  step A's last reading. Callers get the same answer or error. B-84 with the records; watch
-  `SA-035-W2` with acceptance.
+- **[SA-035 step B](evidence/SA-035-B-review.md) accepted by its fresh review**, merged as
+  `482645a` (not pushed): each failed model call is classified at the client factory (credits,
+  auth, rate_limit, network, invalid_output, other; a 402 in a 200 body too), logged once as
+  `[llm] CREDITS ...` and stored with its class in `llm_calls`; the first credits refusal of a
+  day alerts you at once, naming step A's last reading. Callers get the same answer or error.
+  Watch **`SA-035-W2`** (7 days from the deploy). Low: B-84 to B-86.
 - **PR-034:** `watch_report` sends you **one report each Sunday 20:00 IST**, the first **tonight,
   29 Nov** (`PR-034-W1`); a violation alerts at 06:30. **The week's first "continue" records the
   report (AGENTS.md step 1).** CI's guard fails a done story with no watch.
@@ -38,9 +36,10 @@
   each run; the 16:30 review reads `partial` and names what its pipeline left undone; a bad
   database no longer stops the 23:30 backup. Watches `SA-036-W1` (from Wed 2 Dec), `W2` and `W3`
   (from Tue 1 Dec); low findings B-80, B-82. Step B waits for 1 Dec's 09:00 forecast outcome.
-- **Next `continue`:** the fresh-session review of **SA-035 step B** (Opus, `REVIEW.md`;
-  decision path in doubt); from Mon 30 Nov, first record tonight's Sunday watch report
-  (`PR-034-W1`, AGENTS.md step 1). Then SA-035 step C. SA-036 step B once 1 Dec's forecast is read. PR-019 once
+- **Next `continue`:** **SA-035 step C** (light: Serper's real credits if the provider exposes
+  them, else `SERPER_MONTHLY_LIMIT` to the real plan with a percentage warning; credit errors
+  apart from network errors); from Mon 30 Nov, first record tonight's Sunday watch report
+  (`PR-034-W1`, AGENTS.md step 1). SA-036 step B once 1 Dec's forecast is read. PR-019 once
   `PR-014-D1` is read (from 1 Dec), PR-044 after `PR-043-W2` (4 Dec). Left of your 28 Nov order:
   `PR-032-B1`, after `PR-043-W2` and the deploy with B-62.
 - **Production reads:** your standing word of 28 Nov covers read-only checks in their card's
@@ -48,10 +47,11 @@
 - **Box:** full suite only via `scripts/ci/guarded_suite.py`; after a redeploy check
   `~/devbox/boot.log` (the Chromium reinstall is unproven). A read outside the working folders
   can hold an autopilot phase on a prompt.
-- **Git:** `origin/main` = `6315c4e`, CI green. `main` is ahead by 5, records and step A only:
-  `d72decf` (a push record), SA-035 step A's two commits, step B's two record commits. **Push
-  pending**: the next window (00:10 IST Mon 30 Nov, not 03:00–04:00) or the runner, after the
-  full suite. `story/SA-035` (local) holds step B for its review.
+- **Git:** `origin/main` = `6315c4e`, CI green. `main` is ahead by 9: `d72decf` (a push
+  record), SA-035 step A's two commits, step B's two record commits, its two code commits, the
+  merge `482645a` and this review's records. **Push pending**: the next window (00:10 IST Mon
+  30 Nov, not 03:00–04:00) or the runner, after the full suite on the commit pushed; then
+  `check_github_ci.py`. `story/SA-035` (local) is merged.
 
 ## Waits for you
 

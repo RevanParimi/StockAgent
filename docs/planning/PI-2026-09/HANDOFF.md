@@ -1,4 +1,4 @@
-# Current handoff - 2026-11-29 (SA-035 step A accepted, light; push pending; next SA-035 step B)
+# Current handoff - 2026-11-29 (SA-035 step A accepted, light; push pending; step B in progress on story/SA-035)
 
 ## Now
 
@@ -43,8 +43,9 @@
   `~/devbox/boot.log` (the Chromium reinstall is unproven). A read outside the working folders
   can hold an autopilot phase on a prompt.
 - **Git:** `origin/main` = `6315c4e`, CI green. `main` is ahead by 3: `d72decf` (its push record)
-  and this phase's two commits (SA-035 step A's code and records). **Push pending**: the next
-  window (00:10 IST Mon 30 Nov, not 03:00–04:00) or the runner, after the full suite.
+  and SA-035 step A's two commits (code and records). **Push pending**: the next window (00:10
+  IST Mon 30 Nov, not 03:00–04:00) or the runner, after the full suite. **SA-035 step B** is in
+  progress on `story/SA-035` (autopilot `1129-0832-p4`).
 
 ## Waits for you
 

@@ -33,7 +33,9 @@
   database no longer stops the 23:30 backup. Watches `SA-036-W1` (from Wed 2 Dec), `W2` and `W3`
   (from Tue 1 Dec); low findings B-80, B-82. Step B waits for 1 Dec's 09:00 forecast outcome.
 - **Next `continue`:** from Mon 30 Nov, first record tonight's Sunday watch report
-  (`PR-034-W1`, AGENTS.md step 1). Then **PR-010**. From 1 Dec, PR-019 (once `PR-014-D1` is
+  (`PR-034-W1`, AGENTS.md step 1). Then **the Atlas, ATLAS-1 first** (approved by the owner on
+  29 Nov and put ahead of the queue: [ATLAS-1](stories/ATLAS-1.md) to ATLAS-8; ATLAS-9 at the
+  owner's word). After the Atlas, **PR-010**. From 1 Dec, PR-019 (once `PR-014-D1` is
   read) and SA-036 step B (once that 09:00 forecast is read) come before it in the queue;
   PR-044 after `PR-043-W2` (4 Dec). Left of your 28 Nov order: `PR-032-B1`, after `PR-043-W2`
   and the deploy with B-62.
@@ -50,11 +52,11 @@
 
 ## Waits for you
 
-- **The architecture map's redesign, design first** (owner, 29 Nov 2026: the 3D map "looks more
-  artificial"; "put planning and design as priority and then code"). The brainstorm is
-  [ATLAS-BRAINSTORM.md](../../architecture-map/ATLAS-BRAINSTORM.md): five directions, a
-  recommended mix, and four questions (its section 11). No phase writes Atlas code or cards
-  until the owner picks a direction and later says "approved"; MAP-001 to MAP-006 stay as they are.
+- **The Atlas, approved 29 Nov** (every recommendation of
+  [ATLAS-BRAINSTORM.md](../../architecture-map/ATLAS-BRAINSTORM.md) section 11). Nothing waits on
+  you until ATLAS-1's screenshots (`docs/architecture-map/atlas-mockup/shots/`): look when they
+  arrive; the cards go on unless you redirect. ATLAS-9 (retire the 3D map) waits for your
+  "retire the 3D map" after you have seen the finished Atlas.
 
 - **Deferred by the owner, 28 Nov 2026 ("let's decide later"):** do not ask again until the owner
   raises them; carry them in this list without a push or a "Needs you" line.

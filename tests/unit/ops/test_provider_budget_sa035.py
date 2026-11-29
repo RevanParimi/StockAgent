@@ -386,7 +386,17 @@ def test_the_key_never_reaches_a_log_a_row_or_a_notice(db, notices, caplog):
 # The job's record and the status route
 # --------------------------------------------------------------------------
 
+def _openrouter_only(monkeypatch):
+    """Step C added Serper to the job; these step A tests read OpenRouter
+    alone (its switch off), and test_serper_sa035c.py covers the two."""
+    real_cfg = sch.cfg
+    monkeypatch.setattr(sch, "cfg", lambda key, fallback=None, **kw: False
+                        if key == "provider_budget.serper.enabled"
+                        else real_cfg(key, fallback=fallback, **kw))
+
+
 def _job(monkeypatch, out: dict) -> dict:
+    _openrouter_only(monkeypatch)
     monkeypatch.setattr(pb, "run_budget_read", lambda **kw: out)
     return jr.run_recorded("provider_budget_read",
                            sch.AutomobileScheduler.__new__(sch.AutomobileScheduler)
@@ -403,7 +413,7 @@ def test_a_dark_read_is_a_failed_run_that_says_unknown(db, monkeypatch):
     result = _job(monkeypatch, {"status": "dark", "error_type": "timeout", "remaining": None,
                                 "stored": True})
     assert (result["status"], result["error_type"]) == ("failed", "timeout")
-    assert result["note"] == "balance unknown, not $0"
+    assert result["note"] == "openrouter balance unknown (timeout), not 0"
     assert (result["expected"], result["produced"]) == ({"readings": 1}, {"readings": 0})
     row = _job_run_row(db)
     assert (row["job_id"], row["status"], row["error_type"]) == (
@@ -415,7 +425,7 @@ def test_an_ok_read_is_an_ok_run(db, monkeypatch):
                                 "limit": 20.0, "spend_per_day": 1.5, "runway_days": 4.0,
                                 "stored": True, "notice": "warning", "notified": True})
     assert result["status"] == "ok" and result["produced"] == {"readings": 1}
-    assert result["note"] == "warning notice"
+    assert result["note"] == "openrouter warning notice"
     assert _job_run_row(db)["status"] == "ok"
 
 
@@ -428,8 +438,8 @@ def test_a_job_that_raises_inside_is_recorded_failed_not_crashed(db, monkeypatch
 
 
 def test_status_shows_none_before_the_first_read(db):
-    assert pb.budget_status(now=T0) == {"openrouter": {
-        "status": "none", "remaining": None, "note": "never read (job provider_budget_read)"}}
+    assert pb.budget_status(now=T0)["openrouter"] == {
+        "status": "none", "remaining": None, "note": "never read (job provider_budget_read)"}
 
 
 def test_status_shows_the_last_ok_reading_beside_a_dark_one(db):
@@ -447,8 +457,8 @@ def test_status_shows_the_last_ok_reading_beside_a_dark_one(db):
 
 def test_status_says_unreadable_not_never_read_when_telemetry_is_down(monkeypatch):
     monkeypatch.setattr(log_store, "_get_conn", lambda: None)
-    assert pb.budget_status(now=T0) == {"openrouter": {"status": "unreadable",
-                                                       "remaining": None}}
+    assert pb.budget_status(now=T0)["openrouter"] == {"status": "unreadable",
+                                                      "remaining": None}
 
 
 def test_a_low_balance_logs_no_warning_and_a_dark_read_does(db, notices, caplog):

@@ -53,9 +53,11 @@ submodules:
            "core/delivery/ops_alerts.py::alert_job_crashed",
            "core/delivery/ops_alerts.py::alert_llm_credits",
            "core/ops/provider_budget.py::run_budget_read",
+           "core/ops/provider_budget.py::run_serper_read",
            "core/ops/provider_budget.py::budget_status"]
     config: [provider_budget.enabled, provider_budget.openrouter.warn_below_usd,
-             provider_budget.openrouter.warn_below_days]
+             provider_budget.openrouter.warn_below_days, provider_budget.serper.enabled,
+             provider_budget.serper.warn_below_credits, provider_budget.serper.warn_below_days]
     logic: |
       10 model failures in a row ─► one critical alert (at most every 6 h)
       ?! a model call refused for credits, the first of the day (IST) ─► one critical alert,
@@ -64,14 +66,17 @@ submodules:
       a job with zero or partial output ─► an alert (the daily review's names each stock
       | and reason)
       a crashed job ─► one critical alert
-      06:25 provider balance read (SA-035): OpenRouter GET /key with the normal key, one try,
-      | 10 s, never on the pipeline's path
-        ?! failed, timed out, malformed or no key ─► dark: unknown, never $0; the run is failed
-        > ?! no limit on the key ─► remaining unknown, silent
-        > one row in telemetry.db budget_readings; spend a day from the key's all-time usage
-        | of readings a day apart; runway = what is left / spend
+      06:25 provider balance read (SA-035): OpenRouter GET /key with the normal key and
+      | Serper GET /account (its credits), one try each, 10 s, never on the pipeline's path
+        ?! failed, timed out, malformed or no key ─► dark: unknown, never 0; the run is
+        | failed when neither is read, partial when one is
+        > ?! no limit on the OpenRouter key ─► remaining unknown, silent
+        > one row each in telemetry.db budget_readings; spend a day from readings a day
+        | apart (OpenRouter's all-time usage; Serper's falling balance, restarted by a
+        | purchase); runway = what is left / spend
         > ?! nothing left ─► critical to the owner
-        > ?! under $2 or under 5 days ─► one warning a day, saying what to do
+        > ?! under $2 or 5 days (OpenRouter), under 1,000 credits or 7 days (Serper)
+        | ─► one warning a day each, saying what to do
         > GET /scheduler/status "provider_budget": the latest, and the last ok beside a dark one
   - id: M12.4
     name: Backups

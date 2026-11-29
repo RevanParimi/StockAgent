@@ -1478,7 +1478,7 @@
     "services/data/stores/log_store.py",
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 383,
+   "lines": 538,
    "owner": "M12.3",
    "path": "core/ops/provider_budget.py"
   },
@@ -2519,9 +2519,10 @@
     "services/background/macro_news_cache.py",
     "services/clients/llm_client.py",
     "services/data/fetchers/news.py",
+    "services/data/fetchers/serper_errors.py",
     "src/backend/shared/config/settings/__init__.py"
    ],
-   "lines": 471,
+   "lines": 460,
    "owner": "M2.4",
    "path": "services/background/macro_news_fetcher.py"
   },
@@ -2753,11 +2754,12 @@
     "core/config/settings/__init__.py",
     "services/api/log_buffer.py",
     "services/data/context/fetch_result.py",
+    "services/data/fetchers/serper_errors.py",
     "services/data/stores/api_usage.py",
     "src/backend/shared/config/settings/__init__.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py"
    ],
-   "lines": 552,
+   "lines": 558,
    "owner": "M2.4",
    "path": "services/data/fetchers/news.py"
   },
@@ -2806,6 +2808,12 @@
    "lines": 577,
    "owner": "M11.4",
    "path": "services/data/fetchers/search_shadow.py"
+  },
+  {
+   "imports": [],
+   "lines": 138,
+   "owner": "M2.4",
+   "path": "services/data/fetchers/serper_errors.py"
   },
   {
    "imports": [
@@ -3037,7 +3045,7 @@
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/pipeline/no_analysis.py"
    ],
-   "lines": 2048,
+   "lines": 2060,
    "owner": "M1.2",
    "path": "services/scheduler/python/scheduler.py"
   },
@@ -4421,7 +4429,7 @@
     "hour": "6",
     "minute": "25"
    },
-   "does": "what OpenRouter has left ─► telemetry; low ─► owner",
+   "does": "what OpenRouter and Serper have left ─► telemetry; low ─► owner",
    "flows": [
     "M12>ext.owner"
    ],
@@ -4437,7 +4445,7 @@
     "ext.owner"
    ],
    "module": "M12.3",
-   "name": "Provider balance read (OpenRouter key, SA-035)",
+   "name": "Provider balance read (OpenRouter and Serper, SA-035)",
    "schedule": {
     "group": "daily",
     "sort": [
@@ -5877,6 +5885,7 @@
      "code": [
       "services/data/fetchers/news.py::fetch_news_context",
       "services/data/fetchers/surveillance.py::parse_surveillance",
+      "services/data/fetchers/serper_errors.py::log_serper_failure",
       "services/background/macro_news_fetcher.py::MacroNewsFetcher"
      ],
      "config": [
@@ -5896,6 +5905,7 @@
       "services/data/fetchers/nse_disclosures.py",
       "services/data/fetchers/nse_key_registry.py",
       "services/data/fetchers/nse_market.py",
+      "services/data/fetchers/serper_errors.py",
       "services/data/fetchers/surveillance.py",
       "services/data/stores/api_usage.py",
       "services/clients/tavily_fetcher.py",
@@ -5913,7 +5923,7 @@
        "children": [
         {
          "children": [],
-         "text": "news search ........ Serper (monthly credits counted per call)"
+         "text": "news search ........ Serper (calls counted; the account's credits read daily, M12.3);\na failed search logs one [serper] line saying why: credits, auth, rate limit,\nnetwork, unreadable answer or other; what it returns does not depend on which"
         },
         {
          "children": [],
@@ -5969,6 +5979,7 @@
       "services/data/fetchers/nse_disclosures.py",
       "services/data/fetchers/nse_key_registry.py",
       "services/data/fetchers/nse_market.py",
+      "services/data/fetchers/serper_errors.py",
       "services/data/fetchers/surveillance.py",
       "services/data/stores/api_usage.py",
       "src/backend/shared/clients/tavily_fetcher.py",
@@ -9926,12 +9937,16 @@
       "core/delivery/ops_alerts.py::alert_job_crashed",
       "core/delivery/ops_alerts.py::alert_llm_credits",
       "core/ops/provider_budget.py::run_budget_read",
+      "core/ops/provider_budget.py::run_serper_read",
       "core/ops/provider_budget.py::budget_status"
      ],
      "config": [
       "provider_budget.enabled",
       "provider_budget.openrouter.warn_below_usd",
-      "provider_budget.openrouter.warn_below_days"
+      "provider_budget.openrouter.warn_below_days",
+      "provider_budget.serper.enabled",
+      "provider_budget.serper.warn_below_credits",
+      "provider_budget.serper.warn_below_days"
      ],
      "files": [
       "core/delivery/ops_alerts.py",
@@ -9963,18 +9978,18 @@
          "children": [],
          "ends": true,
          "kind": "decision",
-         "text": "failed, timed out, malformed or no key ─► dark: unknown, never $0; the run is failed"
+         "text": "failed, timed out, malformed or no key ─► dark: unknown, never 0; the run is\nfailed when neither is read, partial when one is"
         },
         {
          "children": [],
          "ends": true,
          "kind": "decision",
-         "text": "no limit on the key ─► remaining unknown, silent",
+         "text": "no limit on the OpenRouter key ─► remaining unknown, silent",
          "then": true
         },
         {
          "children": [],
-         "text": "one row in telemetry.db budget_readings; spend a day from the key's all-time usage\nof readings a day apart; runway = what is left / spend",
+         "text": "one row each in telemetry.db budget_readings; spend a day from readings a day\napart (OpenRouter's all-time usage; Serper's falling balance, restarted by a\npurchase); runway = what is left / spend",
          "then": true
         },
         {
@@ -9988,7 +10003,7 @@
          "children": [],
          "ends": true,
          "kind": "decision",
-         "text": "under $2 or under 5 days ─► one warning a day, saying what to do",
+         "text": "under $2 or 5 days (OpenRouter), under 1,000 credits or 7 days (Serper)\n─► one warning a day each, saying what to do",
          "then": true
         },
         {
@@ -9997,7 +10012,7 @@
          "then": true
         }
        ],
-       "text": "06:25 provider balance read (SA-035): OpenRouter GET /key with the normal key, one try,\n10 s, never on the pipeline's path"
+       "text": "06:25 provider balance read (SA-035): OpenRouter GET /key with the normal key and\nSerper GET /account (its credits), one try each, 10 s, never on the pipeline's path"
       }
      ],
      "name": "Ops alerts",
@@ -10902,7 +10917,7 @@
   ]
  },
  "stamp": {
-  "commit": "0879f0d4097be4756a971282db74ada1721c5c2d",
+  "commit": "bfd416c8dbb2a7287bac38c3c41f9fcf1d670218",
   "uncommitted_code": true
  },
  "stores": [
@@ -11865,6 +11880,24 @@
    "default_source": "config.yaml",
    "env": null,
    "key": "provider_budget.openrouter.warn_below_usd"
+  },
+  {
+   "default": true,
+   "default_source": "config.yaml",
+   "env": null,
+   "key": "provider_budget.serper.enabled"
+  },
+  {
+   "default": 1000,
+   "default_source": "config.yaml",
+   "env": null,
+   "key": "provider_budget.serper.warn_below_credits"
+  },
+  {
+   "default": 7,
+   "default_source": "config.yaml",
+   "env": null,
+   "key": "provider_budget.serper.warn_below_days"
   },
   {
    "default": 3,

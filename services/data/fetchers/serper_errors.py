@@ -32,7 +32,7 @@ What is quoted is Serper's own message, with the key removed. For anything that
 is not Serper's answer only the error's class name is logged: the text of a
 requests error can carry a request header, and with it the key. An `other` error
 that requests did not raise is a fault in this code, so its line carries the
-traceback.
+traceback; a UnicodeError, raised while the header is being built, does not.
 
 This module imports only the standard library and requests, so every Serper
 caller can import it at module level.
@@ -106,9 +106,11 @@ def classify(exc: BaseException, key: str | None = None) -> tuple[str, int | Non
     if isinstance(exc, _NO_ANSWER):
         return NETWORK, None, type(exc).__name__
     # requests' own JSONDecodeError is a RequestException and a ValueError; its
-    # other ValueErrors (a bad header or URL) are not the answer's fault.
+    # other ValueErrors (a bad header or URL) are not the answer's fault, nor is
+    # a UnicodeError (a key that cannot go into a header: nothing was sent).
     if isinstance(exc, requests.exceptions.JSONDecodeError) or (
-            isinstance(exc, ValueError) and not isinstance(exc, requests.RequestException)):
+            isinstance(exc, ValueError)
+            and not isinstance(exc, (requests.RequestException, UnicodeError))):
         return INVALID_OUTPUT, None, type(exc).__name__
     return OTHER, None, type(exc).__name__
 
@@ -120,7 +122,9 @@ def log_serper_failure(exc: BaseException, *, search: str, query: str,
     path."""
     try:
         error_class, status, detail = classify(exc, key)
-        unexpected = error_class == OTHER and not isinstance(exc, requests.RequestException)
+        # Not for a requests error or a UnicodeError: both can quote the header.
+        unexpected = error_class == OTHER and not isinstance(
+            exc, (requests.RequestException, UnicodeError))
         logger.log(
             logging.ERROR if error_class in (CREDITS, AUTH) else logging.WARNING,
             "[serper] %s class=%s status=%s search=%s query=%r: %s (%s)",

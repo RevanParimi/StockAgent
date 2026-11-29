@@ -13,6 +13,10 @@ fetch_news_result(queries)    → FetchResult (the same text + status/source/as-
 
 A Serper link on google.com is a redirect, not the article's address (FIX-021):
 both Serper parsers return it as link "" with `redirect` True.
+
+A failed Serper search logs one labelled line saying why (SA-035 step C,
+serper_errors.py): credits, auth, rate limit, network, an unreadable answer or
+other. What the search returns does not depend on which.
 """
 
 from __future__ import annotations
@@ -26,6 +30,7 @@ import requests
 
 from backend.shared.data.fetchers.symbol_resolver import resolve_company_name
 from core.config import settings
+from services.data.fetchers.serper_errors import log_serper_failure
 from services.data.stores.api_usage import record_call
 
 logger = logging.getLogger(__name__)
@@ -152,13 +157,13 @@ def search_serper(
         try:
             data = resp.json()
         except ValueError as exc:
-            logger.warning("[news] Serper returned non-JSON for query %r: %s", query, exc)
+            log_serper_failure(exc, search="web", query=query, key=key)
             return []
         results = [_serper_row(item) for item in data.get("organic", [])[:n]]
         record_call("serper")
         return results
     except Exception as exc:
-        logger.warning("[news] Serper search failed for '%s': %s", query, exc)
+        log_serper_failure(exc, search="web", query=query, key=key)
         return []
 
 
@@ -197,9 +202,11 @@ def search_serper_news_status(
     """
     `search_serper_news` and why it returned what it did: (results, status).
     status is "ok" (one or more articles), "empty" (none), "no_key",
-    "exhausted" (HTTP 400, the key's credit), "http_<code>" or "error". A
-    caller that must stop when the credit runs out, such as the company-event
-    feed, reads it; everyone else calls `search_serper_news`.
+    "exhausted" (HTTP 400, read as the key's credit), "http_<code>" or
+    "error". A caller that must stop when the credit runs out, such as the
+    company-event feed, reads it; everyone else calls `search_serper_news`.
+    The log line says what the failure was (`serper_errors`); the status does
+    not depend on it, so a 400 for another reason is still "exhausted".
     """
     from backend.shared.config import settings as _s
     key = api_key or _s.SERPER_API_KEY
@@ -227,14 +234,13 @@ def search_serper_news_status(
         record_call("serper")   # counts against same Serper quota as /search calls
         return results, ("ok" if results else "empty")
     except requests.HTTPError as exc:
+        log_serper_failure(exc, search="news", query=query, key=key)
         code = exc.response.status_code if exc.response is not None else "?"
         if code == 400:
-            logger.warning("[news] Serper /news key exhausted for '%s' — will fall back", query)
             return [], "exhausted"
-        logger.warning("[news] Serper /news HTTP %s for '%s': %s", code, query, exc)
         return [], f"http_{code}"
     except Exception as exc:
-        logger.warning("[news] Serper /news failed for '%s': %s", query, exc)
+        log_serper_failure(exc, search="news", query=query, key=key)
         return [], "error"
 
 

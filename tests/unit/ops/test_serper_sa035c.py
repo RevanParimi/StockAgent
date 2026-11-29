@@ -478,6 +478,8 @@ def _http(status: int, body=None, **kw) -> requests.HTTPError:
     (ValueError("Expecting value"), "invalid_output", None),
     (requests.exceptions.InvalidHeader("bad header"), "other", None),
     (requests.exceptions.InvalidURL("bad url"), "other", None),
+    (UnicodeEncodeError("latin-1", "key\u2019", 3, 4, "ordinal not in range(256)"),
+     "other", None),                                      # a key that cannot be sent
     (AttributeError("'list' object has no attribute 'get'"), "other", None),
     (requests.HTTPError("no response object"), "other", None),
 ])
@@ -581,6 +583,18 @@ def test_the_key_never_reaches_a_search_log_line(caplog, exc):
     text = "\n".join(r.getMessage() + str(r.exc_text or "") + repr(r.exc_info or "")
                      for r in caplog.records)
     assert caplog.records and KEY not in text
+
+
+def test_a_key_that_cannot_go_into_a_header_is_logged_without_a_traceback(caplog):
+    caplog.set_level(logging.DEBUG)
+    key = KEY + "\u2019"                                  # a pasted smart quote
+    try:
+        key.encode("latin-1")                             # what http.client does with it
+    except UnicodeEncodeError as exc:
+        se.log_serper_failure(exc, search="web", query="q", key=key)
+    record = caplog.records[-1]
+    assert record.getMessage().startswith("[serper] OTHER class=other status=none")
+    assert record.exc_info is None and KEY not in record.getMessage()
 
 
 def test_a_key_cut_by_the_message_limit_leaves_none_of_it(caplog):

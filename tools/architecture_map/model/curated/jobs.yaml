@@ -110,7 +110,7 @@ discovery_weekly:
   flows: ["M2>M6", "M8>M6", "M2>M3", "M6>M3", "M3>M4", "M9>ext.user"]
 provider_budget_read:
   module: M12.3
-  does: "what OpenRouter has left ─► telemetry; low ─► owner"
+  does: "what OpenRouter and Serper have left ─► telemetry; low ─► owner"
   lights: [M12.3, M12.5, S.telemetry, ext.owner]
   flows: ["M12>ext.owner"]
 watch_report:

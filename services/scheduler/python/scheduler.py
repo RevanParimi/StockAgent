@@ -642,13 +642,14 @@ class AutomobileScheduler:
         else:
             logger.info("[Scheduler] Watchdog job disabled (watchdog.enabled=false)")
 
-        # ── Provider balance read (06:25 IST daily, SA-035 step A) ──────────
-        # OpenRouter's GET /key with the normal key: what is left under the
-        # key's limit, recorded in telemetry.db.budget_readings; one owner
-        # notice a day when it runs low. One attempt, 10 s, in this job's own
-        # thread: nothing in the pipeline waits on it. Before the 06:30
-        # watchdog, which will read it (SA-034), and early enough to top up
-        # before the day's model calls.
+        # ── Provider balance read (06:25 IST daily, SA-035 steps A and C) ───
+        # OpenRouter's GET /key with the normal key (what is left under the
+        # key's limit) and Serper's GET /account (its credits), recorded in
+        # telemetry.db.budget_readings; one owner notice a day per provider
+        # when it runs low. One attempt, 10 s each, in this job's own thread:
+        # nothing in the pipeline waits on it. Before the 06:30 watchdog, which
+        # will read it (SA-034), and early enough to top up before the day's
+        # model calls and searches.
         if cfg("provider_budget.enabled", fallback=True):
             self._add_job(
                 scheduler,
@@ -657,7 +658,7 @@ class AutomobileScheduler:
                                     minute=int(cfg("provider_budget.minute", fallback=25)),
                                     timezone="Asia/Kolkata"),
                 id="provider_budget_read",
-                name="Provider balance read (OpenRouter key, SA-035)",
+                name="Provider balance read (OpenRouter and Serper, SA-035)",
                 misfire_grace_time=6 * 3600,
                 coalesce=True,
                 replace_existing=True,
@@ -1629,33 +1630,44 @@ class AutomobileScheduler:
                        levels=out.get("levels"))
 
     def _provider_budget_job(self) -> dict:
-        """SA-035 step A: read the OpenRouter key's balance, record it, warn
-        the owner when it runs low. Never raises. A dark read (failed, timed
-        out, malformed, no key) is a failed run: nothing was read, and the
-        balance is unknown, never $0."""
+        """SA-035 steps A and C: read what OpenRouter and Serper have left,
+        record it, warn the owner when one runs low. Never raises. A dark read
+        (failed, timed out, malformed, no key) is unknown, never 0: the run is
+        failed when no balance was read, and partial when only some were or
+        one was not stored."""
         _job_banner("Provider balance read")
         try:
-            from core.ops.provider_budget import run_budget_read
-            out = run_budget_read()
+            from core.ops.provider_budget import run_budget_read, run_serper_read
+            reads = {"openrouter": run_budget_read()}
+            if cfg("provider_budget.serper.enabled", fallback=True):
+                reads["serper"] = run_serper_read()
         except Exception as exc:
             logger.error("[Scheduler] provider balance read FAILED: %s", exc, exc_info=True)
             _job_banner("Provider balance read", done=True)
             return failed(exc)
         _job_banner("Provider balance read", done=True)
-        fields = {k: out.get(k) for k in ("remaining", "limit", "spend_per_day",
-                                          "runway_days", "notice", "notified")}
-        if out.get("status") != "ok":
-            return outcome(FAILED, expected={"readings": 1}, produced={"readings": 0},
-                           error_type=out.get("error_type"),
-                           note="balance unknown, not $0", **fields)
-        notes = ["" if out.get("stored") else "the reading was not stored",
-                 "" if out.get("remaining") is not None
-                 else "the key has no limit: remaining unknown",
-                 f"{out['notice']} notice" if out.get("notice") else ""]
-        return outcome(OK if out.get("stored") else PARTIAL,
-                       expected={"readings": 1},
-                       produced={"readings": 1 if out.get("stored") else 0},
-                       note="; ".join(n for n in notes if n) or None, **fields)
+        notes, error_type, read_ok, stored = [], None, 0, 0
+        for name, out in reads.items():
+            if out.get("status") != "ok":
+                error_type = error_type or out.get("error_type")
+                notes.append(f"{name} balance unknown ({out.get('error_type')}), not 0")
+                continue
+            read_ok += 1
+            if out.get("stored"):
+                stored += 1
+            else:
+                notes.append(f"{name} reading not stored")
+            if name == "openrouter" and out.get("remaining") is None:
+                notes.append("openrouter: the key has no limit, remaining unknown")
+            if out.get("notice"):
+                notes.append(f"{name} {out['notice']} notice")
+        status = FAILED if not read_ok else OK if stored == len(reads) else PARTIAL
+        keep = ("status", "error_type", "remaining", "limit", "spend_per_day",
+                "runway_days", "notice", "notified")
+        return outcome(status, expected={"readings": len(reads)},
+                       produced={"readings": stored}, error_type=error_type,
+                       note="; ".join(notes) or None,
+                       **{name: {k: out.get(k) for k in keep} for name, out in reads.items()})
 
     def _watch_report_job(self) -> dict:
         """PR-034: the Sunday report on every open production watch, to the

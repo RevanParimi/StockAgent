@@ -251,6 +251,26 @@ def _provider_budget_low(tmp_path, monkeypatch):
     assert out["notice"] == "warning" and out["notified"] is True
 
 
+def _serper_balance_low(tmp_path, monkeypatch):
+    """SA-035 step C: the daily Serper balance read finds 400 credits left."""
+    from core.ops import provider_budget
+    from services.data.stores import log_store
+
+    class Resp:
+        status_code = 200
+
+        @staticmethod
+        def json():
+            return {"balance": 400, "rateLimit": 50}
+
+    monkeypatch.setattr(settings, "SERPER_API_KEY", "fix008-serper-probe", raising=False)
+    monkeypatch.setattr(log_store, "log_budget_reading", lambda **row: True)
+    monkeypatch.setattr(log_store, "budget_reading_rows", lambda *a, **kw: [])
+    out = provider_budget.run_serper_read(now=datetime(2026, 10, 13, 6, 25, tzinfo=IST),
+                                          get=lambda url, headers=None, timeout=None: Resp())
+    assert out["notice"] == "warning" and out["notified"] is True
+
+
 def _llm_credits_refused(tmp_path, monkeypatch):
     """SA-035 step B: the first model call of the day refused for credits.
     The send runs inline here (it has its own thread in production)."""
@@ -270,6 +290,7 @@ def _llm_credits_refused(tmp_path, monkeypatch):
 OPERATOR_CALLERS = {
     "production watch report": _production_watch_report,
     "provider balance low": _provider_budget_low,
+    "search credits low": _serper_balance_low,
     "model call refused for credits": _llm_credits_refused,
     "watchdog registry broken": _watchdog_registry_broken,
     "watchdog entry due": _watchdog_entry_due,

@@ -146,6 +146,7 @@ submodules:
       - services/data/fetchers/nse_disclosures.py
       - services/data/fetchers/nse_key_registry.py
       - services/data/fetchers/nse_market.py
+      - services/data/fetchers/serper_errors.py
       - services/data/fetchers/surveillance.py
       - services/data/stores/api_usage.py
       - services/clients/tavily_fetcher.py
@@ -158,11 +159,14 @@ submodules:
       - src/backend/shared/data/stores/api_usage.py
     code: ["services/data/fetchers/news.py::fetch_news_context",
            "services/data/fetchers/surveillance.py::parse_surveillance",
+           "services/data/fetchers/serper_errors.py::log_serper_failure",
            "services/background/macro_news_fetcher.py::MacroNewsFetcher"]
     config: [macro_news.enabled, search_shadow.enabled]
     logic: |
       Outside sources, each behind one reader that never stops a run
-        news search ........ Serper (monthly credits counted per call)
+        news search ........ Serper (calls counted; the account's credits read daily, M12.3);
+        | a failed search logs one [serper] line saying why: credits, auth, rate limit,
+        | network, unreadable answer or other; what it returns does not depend on which
         full pages ......... Tavily extraction (policy, results, IPO documents)
         macro news ......... 07:30 and 09:00/12:00/15:00 ─► the macro news cache (read by
         | the brief, the daily review and the chat, not by the analysis bundle)

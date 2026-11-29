@@ -40,6 +40,8 @@ from zoneinfo import ZoneInfo
 
 import requests
 
+from services.data.fetchers.serper_errors import log_serper_failure
+
 logger = logging.getLogger(__name__)
 
 _IST = ZoneInfo("Asia/Kolkata")
@@ -234,6 +236,7 @@ class MacroNewsFetcher:
         out and counted in the log: it names no article, and the cache tells
         entries apart by URL, so it would be stored again on every run.
         """
+        key = None
         try:
             from backend.shared.config import settings as _s
             from services.data.fetchers.news import is_google_link
@@ -268,22 +271,8 @@ class MacroNewsFetcher:
                 for item in items
                 if item.get("title") and not is_google_link(item.get("link"))
             ]
-        except requests.HTTPError as exc:
-            status = exc.response.status_code if exc.response is not None else "?"
-            body   = (exc.response.text or "")[:200] if exc.response is not None else ""
-            if status == 400:
-                logger.warning(
-                    "[MacroFetcher] Serper key exhausted (HTTP 400) for query '%s' | body: %s",
-                    query, body,
-                )
-            else:
-                logger.warning(
-                    "[MacroFetcher] Serper HTTP %s for query '%s': %s | body: %s",
-                    status, query, exc, body,
-                )
-            return []
         except Exception as exc:
-            logger.warning("[MacroFetcher] Serper news failed for '%s': %s", query, exc, exc_info=True)
+            log_serper_failure(exc, search="macro", query=query, key=key)
             return []
 
     def _newsapi_top_headlines(self) -> list[dict]:

@@ -231,8 +231,29 @@ def _production_watch_report(tmp_path, monkeypatch):
     assert out["delivered"] and out["listed"] == 1
 
 
+def _provider_budget_low(tmp_path, monkeypatch):
+    """SA-035 step A: the daily OpenRouter balance read finds $1.00 left."""
+    from core.ops import provider_budget
+    from services.data.stores import log_store
+
+    class Resp:
+        status_code = 200
+
+        @staticmethod
+        def json():
+            return {"data": {"limit": 20, "limit_remaining": 1.0, "usage": 19.0}}
+
+    monkeypatch.setattr(settings, "OPENROUTER_API_KEY", "sk-or-v1-fix008-probe", raising=False)
+    monkeypatch.setattr(log_store, "log_budget_reading", lambda **row: True)
+    monkeypatch.setattr(log_store, "budget_reading_rows", lambda *a, **kw: [])
+    out = provider_budget.run_budget_read(now=datetime(2026, 10, 13, 6, 25, tzinfo=IST),
+                                          get=lambda url, headers=None, timeout=None: Resp())
+    assert out["notice"] == "warning" and out["notified"] is True
+
+
 OPERATOR_CALLERS = {
     "production watch report": _production_watch_report,
+    "provider balance low": _provider_budget_low,
     "watchdog registry broken": _watchdog_registry_broken,
     "watchdog entry due": _watchdog_entry_due,
     "ops job crashed": _ops_job_crashed,
@@ -518,6 +539,7 @@ def test_the_registry_entry_names_the_triage_steps():
 OPERATOR_SITES = {
     ("core/ops/watchdog/runner.py", "_broadcast"),
     ("core/ops/watchdog/report.py", "_send"),                # the Sunday watch report (PR-034)
+    ("core/ops/provider_budget.py", "_notify"),              # the balance read (SA-035)
     ("core/delivery/ops_alerts.py", "_emit"),
     ("core/delivery/ops_alerts.py", "alert_job_partial_output"),
     ("core/audit/thresholds.py", "emit_breaches"),

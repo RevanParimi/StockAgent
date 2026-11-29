@@ -67,6 +67,7 @@ JOB_IDS: tuple[str, ...] = (
     "ipo_deep_dive",
     "ops_watchdog",
     "watch_report",
+    "provider_budget_read",
 )
 
 # Called with the run's record (job_id, status, counts, times, deploy) after

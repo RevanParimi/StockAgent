@@ -531,9 +531,14 @@ async def scheduler_status(
     last_runs = {job_id: view.get(job_id) for job_id in JOB_IDS}
     last_runs.update({k: v for k, v in view.items() if k not in last_runs})
 
+    # SA-035 step A: the latest provider balance reading, read from
+    # telemetry.db only (never a live call): unknown stays null, never 0.
+    from core.ops.provider_budget import budget_status
+
     return {
         "scheduler_key_configured": bool(os.getenv("SCHEDULER_KEY")),
         "last_runs":                last_runs,   # AUD-090d, SA-036
+        "provider_budget":          budget_status(),   # SA-035
         # CLEAN-005: analyses that scored nothing today (IST); each stock was
         # skipped by its caller. The slot the legacy-pool fallback count had.
         "analyses_failed_today":    failed_count_today(),

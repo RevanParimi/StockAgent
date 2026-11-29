@@ -24,6 +24,9 @@ data_health : one row per run describing what that run actually received —
 job_runs  : one row per scheduled job run (SA-036): when it was due, started
             and finished, its status (ok / partial / failed / skipped_by_gate),
             expected and produced counts, the error class and the deploy.
+budget_readings : one row per read of a provider's balance (SA-035): what
+            is left under the key's limit and what it has used; a failed
+            read is `dark`, with nothing left recorded as unknown, never 0.
 app_logs  : one row per WARNING/ERROR log record from any module (attached
             via configure_logging() — the API server and every standalone
             script entry point). Carries run_id/ticker when the record was
@@ -224,6 +227,29 @@ CREATE TABLE IF NOT EXISTS job_runs (
     git_sha       TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_job_runs_job ON job_runs (job_id, started_at);
+
+-- SA-035 step A — one row per read of a provider's balance (the daily
+-- provider_budget_read job). status ok | dark: a dark read (failed, malformed,
+-- timed out, no key) has remaining NULL, never 0. An ok read of a key with no
+-- limit has remaining and limit_amount NULL too: unknown, not empty. Money is
+-- in `unit` (usd for OpenRouter). usage_total is the key's all-time usage, the
+-- source of spend per day. `limit_amount`, not `limit`: an SQL keyword.
+CREATE TABLE IF NOT EXISTS budget_readings (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    provider      TEXT NOT NULL,
+    ts            TEXT NOT NULL,
+    status        TEXT NOT NULL,
+    remaining     REAL,
+    limit_amount  REAL,
+    unit          TEXT,
+    usage_daily   REAL,
+    usage_weekly  REAL,
+    usage_monthly REAL,
+    usage_total   REAL,
+    limit_reset   TEXT,
+    error_type    TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_budget_readings ON budget_readings (provider, ts);
 """
 
 
@@ -590,6 +616,53 @@ def job_run_rows(job_id: str | None = None, limit: int = 100) -> list[dict]:
         return [dict(zip(_JOB_RUN_COLUMNS, r)) for r in rows]
     except Exception as exc:
         logger.warning("[log_store] job_run read failed (non-fatal): %s", exc)
+        return []
+
+
+BUDGET_READING_COLUMNS = ("provider", "ts", "status", "remaining", "limit_amount", "unit",
+                          "usage_daily", "usage_weekly", "usage_monthly", "usage_total",
+                          "limit_reset", "error_type")
+
+
+def log_budget_reading(**row) -> bool:
+    """Persist one provider balance reading (SA-035 step A). Never raises;
+    False when the row could not be written."""
+    try:
+        conn = _get_conn()
+        if conn is None:
+            return False
+        values = tuple(row.get(column) for column in BUDGET_READING_COLUMNS)
+        with _lock:
+            conn.execute(
+                f"INSERT INTO budget_readings ({', '.join(BUDGET_READING_COLUMNS)}) "
+                f"VALUES ({', '.join('?' for _ in BUDGET_READING_COLUMNS)})", values)
+            conn.commit()
+        return True
+    except Exception as exc:
+        logger.warning("[log_store] budget reading write failed (non-fatal): %s", exc)
+        return False
+
+
+def budget_reading_rows(provider: str, since: str | None = None,
+                        limit: int = 50) -> list[dict]:
+    """One provider's readings, newest first, optionally only those at or
+    after the ISO time `since`. [] when unavailable; never raises."""
+    try:
+        conn = _get_conn()
+        if conn is None:
+            return []
+        sql = (f"SELECT {', '.join(BUDGET_READING_COLUMNS)} FROM budget_readings"
+               " WHERE provider = ?")
+        args: tuple = (provider,)
+        if since is not None:
+            sql += " AND ts >= ?"
+            args += (since,)
+        sql += " ORDER BY ts DESC, id DESC LIMIT ?"
+        with _lock:
+            rows = conn.execute(sql, args + (int(limit),)).fetchall()
+        return [dict(zip(BUDGET_READING_COLUMNS, r)) for r in rows]
+    except Exception as exc:
+        logger.warning("[log_store] budget reading read failed (non-fatal): %s", exc)
         return []
 
 

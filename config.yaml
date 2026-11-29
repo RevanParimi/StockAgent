@@ -162,6 +162,24 @@ watchdog:
   hour: 6                        # IST. Deliberately NOT the 23:xx cluster:
   minute: 30                     #   "your window is open today" at 23:45 is useless
 
+# SA-035 step A: the daily read of what the model provider has left
+# (core/ops/provider_budget.py). Job provider_budget_read reads OpenRouter's
+# GET /key with the normal key (owner decision D3) and records it in
+# telemetry.db.budget_readings; GET /scheduler/status shows it. A failed read
+# is "dark": unknown, never $0. A key with no limit reads remaining unknown,
+# so set a monthly credit limit on the production key (D3) for a warning to
+# be possible.
+# ROLLBACK LINE: enabled: false. The job is then not registered; nothing else
+# reads the readings yet (SA-034 and SA-041 will).
+provider_budget:
+  enabled: true
+  hour: 6                        # IST, before the 06:30 watchdog and the day's model calls
+  minute: 25
+  timeout_seconds: 10            # one attempt; a balance read never waits longer
+  openrouter:
+    warn_below_usd: 2.0          # one owner warning a day below this many dollars left
+    warn_below_days: 5           # ... or below this many days at the recent spend
+
 # SA-011: the durable-error backlog (core/ops/error_backlog.py). app_logs rows
 # are grouped into issues by a deterministic fingerprint and triaged at the
 # owner-only GET/POST /ops/errors. Nothing here sends a message: the watchdog

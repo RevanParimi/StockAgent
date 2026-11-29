@@ -1133,8 +1133,10 @@ test('text is readable and meaningful lines can be seen', () => {
 
 // -- every module’s logic (MAP-005) ------------------------------------------------------
 
-// The parts that are lists of things, not an order of events or a choice.
-const LISTS = ['M1.4', 'M1.5', 'M2.4', 'M5.7', 'M10.1', 'M10.3', 'M11.3', 'M11.4', 'M12.3', 'M12.5'];
+// The parts that are lists of things, not an order of events or a choice. M12.3 (ops
+// alerts) left the list on 29 Nov 2026: its 06:25 balance read (SA-035) decides dark, no
+// limit, nothing left or low, in order.
+const LISTS = ['M1.4', 'M1.5', 'M2.4', 'M5.7', 'M10.1', 'M10.3', 'M11.3', 'M11.4', 'M12.5'];
 
 test('every part that is a process is drawn with an order or a decision', () => {
   const every = MODEL.modules.flatMap((m) => m.submodules.map((s) => s.id));

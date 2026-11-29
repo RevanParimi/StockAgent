@@ -39,7 +39,8 @@ IST = ZoneInfo("Asia/Kolkata")
 REPO = Path(__file__).resolve().parents[2]
 
 # The 26 job ids of the card's inventory, written out by hand from the
-# scheduler's registrations (scheduler.py, 28 Nov 2026).
+# scheduler's registrations (scheduler.py, 28 Nov 2026), and SA-035 step A's
+# provider_budget_read (29 Nov 2026): 27.
 EVERY_JOB = {
     "rl_daily_review", "rl_monthly_forecast", "rl_calendar_update",
     "macro_market_news", "macro_daily_news", "ledger_cleanup_weekly",
@@ -48,7 +49,7 @@ EVERY_JOB = {
     "bhavcopy_daily_sync", "discovery_weekly", "morning_brief", "weekly_review",
     "data_backup_nightly", "atlas_universe_recompute", "atlas_cost_rollup",
     "atlas_retention", "audit_nightly", "ipo_refresh_am", "ipo_refresh_pm",
-    "ipo_deep_dive", "ops_watchdog", "watch_report",
+    "ipo_deep_dive", "ops_watchdog", "watch_report", "provider_budget_read",
 }
 
 
@@ -93,7 +94,7 @@ def _every_switch_on(monkeypatch):
 
 
 def test_the_inventory_is_the_card_list():
-    assert len(jr.JOB_IDS) == len(set(jr.JOB_IDS)) == 26
+    assert len(jr.JOB_IDS) == len(set(jr.JOB_IDS)) == 27
     assert set(jr.JOB_IDS) == EVERY_JOB
 
 

@@ -1,0 +1,383 @@
+"""
+core/ops/provider_budget.py
+===========================
+SA-035 step A: read what the model provider has left, once a day, and tell
+the owner before it runs out.
+
+In September the OpenRouter balance fell to $0.97 and nothing read it. Large
+requests were refused with 402 while small ones went through, so the alert
+for ten failures in a row never fired. This module reads the key's own
+figures (owner decision D3, 24 Sep 2026):
+
+    GET {OPENROUTER_BASE_URL}/key, with the normal API key as the bearer
+      data.limit            the key's credit limit in USD; null when unlimited
+      data.limit_remaining  what is left under it; null when unlimited
+      data.limit_reset      e.g. "monthly"; null when it never resets
+      data.usage            the key's all-time usage in USD
+      data.usage_daily, usage_weekly, usage_monthly
+                            the current UTC day, week (from Monday) and month
+      data.effective_budget a workspace budget, when one binds the key
+                            (remaining_usd, limit_usd, reset_interval)
+
+The account balance (GET /credits) needs a management key, which can create
+and delete keys and must never be stored in production (D3), so it is not
+read. Step B's first-402 alert covers an account that empties before the
+key's limit does.
+
+Rules:
+- One attempt, a short timeout, in the job's own thread: a balance read
+  never blocks or slows the pipeline, and nothing in the pipeline calls it.
+- A read that fails, times out, is malformed or has no key to send is
+  `dark`, and its remaining is None, never 0. A key with no limit reads `ok`
+  with remaining None: unknown, not empty.
+- The key travels in the Authorization header only. It is never logged,
+  stored or alerted, and no exception text (which could carry a request) is
+  logged either: only its class.
+- Spend per day comes from the all-time usage of ok readings at least about
+  a day apart, not from usage_daily: at 06:25 IST the UTC day is under an
+  hour old. A lower all-time usage than the reading before means a new key,
+  and the sum starts again from there.
+- At most one notice a day reaches the owner (the alerts layer dedupes on
+  date and kind): a warning below the configured dollars or days of runway,
+  critical when nothing is left.
+"""
+from __future__ import annotations
+
+import logging
+import math
+from datetime import datetime, timedelta, timezone
+from typing import Any, Callable
+from zoneinfo import ZoneInfo
+
+logger = logging.getLogger(__name__)
+
+IST = ZoneInfo("Asia/Kolkata")
+
+PROVIDER = "openrouter"
+OK = "ok"
+DARK = "dark"
+UNIT = "usd"
+# One kind per severity: the alerts layer dedupes on date and kind, so a
+# morning warning must not swallow the same day's "nothing left".
+ALERT_KINDS = {"warning": "provider_budget_low_openrouter",
+               "critical": "provider_budget_empty_openrouter"}
+
+# Readings closer together than this give no spend figure: a re-run the
+# same morning would turn minutes of usage into a daily rate.
+MIN_SPAN_DAYS = 0.9
+SPEND_WINDOW_DAYS = 8
+
+# settings' fallback when OPENROUTER_API_KEY is unset: not a key, never sent
+# (search_shadow treats it the same way).
+_PLACEHOLDER_KEY = "your-openrouter-api-key-here"
+
+DEFAULT_TIMEOUT_S = 10.0
+DEFAULT_WARN_BELOW_USD = 2.0
+DEFAULT_WARN_BELOW_DAYS = 5.0
+
+_TOP_UP = ("add credits at openrouter.ai/settings/credits, or raise this key's limit "
+           "at openrouter.ai/settings/keys")
+
+
+def _number(value: Any) -> float | None:
+    """A JSON number as a float; None for null. Anything else (a string, a
+    bool, NaN or infinity) is malformed and raises ValueError."""
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError(f"not a number: {type(value).__name__}")
+    number = float(value)
+    if not math.isfinite(number):
+        raise ValueError("not a finite number")
+    return number
+
+
+def _text(value: Any) -> str | None:
+    return value[:20] if isinstance(value, str) and value else None
+
+
+def _binding_budget(data: dict) -> tuple[float | None, float | None, str | None]:
+    """(remaining, limit, reset) of whichever cap leaves the key least: its own
+    limit, or a workspace budget that binds it. (None, None, None) when
+    neither caps it. A malformed workspace budget is ignored; the key's own
+    figures are the contract."""
+    caps: list[tuple[float, float | None, str | None]] = []
+    remaining = _number(data.get("limit_remaining"))
+    if remaining is not None:
+        caps.append((remaining, _number(data.get("limit")), _text(data.get("limit_reset"))))
+    budget = data.get("effective_budget")
+    if isinstance(budget, dict):
+        try:
+            b_remaining = _number(budget.get("remaining_usd"))
+            b_limit = _number(budget.get("limit_usd"))
+        except ValueError:
+            b_remaining = None
+        if b_remaining is not None:
+            caps.append((b_remaining, b_limit, _text(budget.get("reset_interval"))))
+    if not caps:
+        return None, _number(data.get("limit")), _text(data.get("limit_reset"))
+    return min(caps, key=lambda cap: cap[0])
+
+
+def parse_key_payload(payload: Any) -> dict:
+    """The reading's figures from GET /key's JSON. Raises ValueError when the
+    body has no `data` object or a figure is not a number."""
+    if not isinstance(payload, dict) or not isinstance(payload.get("data"), dict):
+        raise ValueError("no data object")
+    data = payload["data"]
+    remaining, limit, reset = _binding_budget(data)
+    if limit is not None and limit < 0:
+        raise ValueError("negative limit")
+    return {
+        "remaining": remaining,
+        "limit_amount": limit,
+        "limit_reset": reset,
+        "usage_daily": _number(data.get("usage_daily")),
+        "usage_weekly": _number(data.get("usage_weekly")),
+        "usage_monthly": _number(data.get("usage_monthly")),
+        "usage_total": _number(data.get("usage")),
+    }
+
+
+def _blank_reading(now: datetime) -> dict:
+    return {"provider": PROVIDER, "ts": now.astimezone(timezone.utc).isoformat(),
+            "status": DARK, "remaining": None, "limit_amount": None, "unit": UNIT,
+            "usage_daily": None, "usage_weekly": None, "usage_monthly": None,
+            "usage_total": None, "limit_reset": None, "error_type": None}
+
+
+def read_openrouter(*, get: Callable | None = None, now: datetime | None = None,
+                    api_key: str | None = None, base_url: str | None = None,
+                    timeout: float = DEFAULT_TIMEOUT_S) -> dict:
+    """One read of the key's balance. Returns a reading (the budget_readings
+    columns); never raises. `get` is requests.get's shape, for tests."""
+    reading = _blank_reading(now or datetime.now(timezone.utc))
+    try:
+        from core.config import settings
+        key = settings.OPENROUTER_API_KEY if api_key is None else api_key
+        base = settings.OPENROUTER_BASE_URL if base_url is None else base_url
+        if not key or key == _PLACEHOLDER_KEY:
+            reading["error_type"] = "no_key"
+            return reading
+        if get is None:
+            import requests
+            get = requests.get
+        try:
+            response = get(f"{str(base).rstrip('/')}/key",
+                           headers={"Authorization": f"Bearer {key}"}, timeout=timeout)
+        except Exception as exc:              # the class only: never the request
+            reading["error_type"] = _transport_error(exc)
+            return reading
+        code = getattr(response, "status_code", None)
+        if code != 200:
+            reading["error_type"] = f"http_{code}"
+            return reading
+        try:
+            figures = parse_key_payload(response.json())
+        except (TypeError, ValueError):       # not JSON (requests' JSONDecodeError is a
+            reading["error_type"] = "malformed"   # ValueError), or not the documented shape
+            return reading
+        reading.update(figures, status=OK)
+        return reading
+    except Exception as exc:                  # defence in depth: still dark, never 0
+        reading.update(status=DARK, remaining=None, error_type=type(exc).__name__)
+        return reading
+
+
+def _transport_error(exc: BaseException) -> str:
+    import requests
+    if isinstance(exc, requests.Timeout):
+        return "timeout"
+    if isinstance(exc, requests.RequestException):
+        return "network"
+    if isinstance(exc, TimeoutError):
+        return "timeout"
+    return type(exc).__name__
+
+
+def _when(reading: dict) -> datetime | None:
+    try:
+        ts = datetime.fromisoformat(str(reading.get("ts")))
+        return ts if ts.tzinfo else ts.replace(tzinfo=timezone.utc)
+    except (TypeError, ValueError):
+        return None
+
+
+def spend_per_day(readings: list[dict]) -> float | None:
+    """Dollars a day over the ok readings given newest first, from the key's
+    all-time usage. None when fewer than two readings at least MIN_SPAN_DAYS
+    apart share one key (a drop in all-time usage is a new key: the span
+    stops there)."""
+    chain: list[tuple[datetime, float]] = []
+    for reading in readings:
+        when, used = _when(reading), reading.get("usage_total")
+        if reading.get("status") != OK or when is None:
+            continue
+        if isinstance(used, bool) or not isinstance(used, (int, float)) \
+                or not math.isfinite(used):
+            continue
+        if chain and (used > chain[-1][1] or when > chain[-1][0]):
+            break                             # a new key, or out of order: stop
+        chain.append((when, float(used)))
+    if len(chain) < 2:
+        return None
+    (newest, used_now), (oldest, used_then) = chain[0], chain[-1]
+    span_days = (newest - oldest).total_seconds() / 86400
+    if span_days < MIN_SPAN_DAYS:
+        return None
+    return max(0.0, (used_now - used_then) / span_days)
+
+
+def runway_days(remaining: float | None, spend: float | None) -> float | None:
+    """Days left at the current spend; 0 when nothing is left; None when
+    either is unknown or nothing is being spent."""
+    if remaining is None:
+        return None
+    if remaining <= 0:
+        return 0.0
+    if not spend or spend <= 0:
+        return None
+    return remaining / spend
+
+
+def _money(value: float | None) -> str:
+    return "unknown" if value is None else f"${value:,.2f}"
+
+
+def assess(reading: dict, spend: float | None, *, warn_below_usd: float,
+           warn_below_days: float) -> dict | None:
+    """The notice a reading calls for, or None. Only an ok reading with a
+    known remaining can warn: unknown is never read as empty."""
+    if reading.get("status") != OK or reading.get("remaining") is None:
+        return None
+    remaining = float(reading["remaining"])
+    days = runway_days(remaining, spend)
+    limit, reset = reading.get("limit_amount"), reading.get("limit_reset")
+    cap = (f" of the key's {_money(limit)} limit" if limit is not None else "")
+    cap += f" (resets {reset})" if reset else ""
+    pace = (f", about {days:.1f} days at {_money(spend)} a day"
+            if days is not None and remaining > 0 else "")
+    if remaining <= 0:
+        return {"severity": "critical", "remaining": remaining, "runway_days": days,
+                "headline": f"Nothing left: {_money(remaining)}{cap}.",
+                "next_step": f"Model calls are refused (402) until you {_TOP_UP}."}
+    if remaining < warn_below_usd or (days is not None and days < warn_below_days):
+        return {"severity": "warning", "remaining": remaining, "runway_days": days,
+                "headline": f"{_money(remaining)} left{cap}{pace}.",
+                "next_step": (f"At $0 model calls are refused (402) and the analyses and "
+                              f"reviews stop: {_TOP_UP}.")}
+    return None
+
+
+def _setting(key: str, fallback: float) -> float:
+    """A number from config.yaml; the fallback when it is missing or not a
+    finite number."""
+    from backend.shared.config.settings.loader import cfg
+    try:
+        value = float(cfg(key, fallback=fallback))
+    except (TypeError, ValueError):
+        return fallback
+    return value if math.isfinite(value) else fallback
+
+
+def _notify(notice: dict, now: datetime) -> bool:
+    """One owner notice; True when the alerts layer took it. Never raises."""
+    try:
+        from core.delivery.alerts import AlertEvent, emit_owner_alerts
+        message = f"OpenRouter balance: {notice['headline']} {notice['next_step']}"
+        out = emit_owner_alerts([AlertEvent(
+            date=now.astimezone(IST).date().isoformat(),
+            kind=ALERT_KINDS[notice["severity"]], symbol="",
+            message=message, severity=notice["severity"], title="OpenRouter balance",
+            headline=notice["headline"], next_step=notice["next_step"],
+            docs="docs/planning/PI-2026-09/stories/SA-035.md")],
+            title="StockAgent ops alert")
+        return bool(isinstance(out, dict) and out.get("emitted"))
+    except Exception as exc:
+        logger.warning("[budget] owner notice failed (non-fatal): %s", type(exc).__name__)
+        return False
+
+
+def run_budget_read(*, now: datetime | None = None, get: Callable | None = None) -> dict:
+    """The provider_budget_read job: read, record, and warn when low. Returns
+    what happened; never raises."""
+    now = now or datetime.now(timezone.utc)
+    from services.data.stores.log_store import budget_reading_rows, log_budget_reading
+    reading = read_openrouter(get=get, now=now,
+                              timeout=_setting("provider_budget.timeout_seconds",
+                                               DEFAULT_TIMEOUT_S))
+    since = (now - timedelta(days=SPEND_WINDOW_DAYS)).astimezone(timezone.utc).isoformat()
+    history = budget_reading_rows(PROVIDER, since=since)
+    stored = log_budget_reading(**reading)
+    spend = spend_per_day([reading] + history)
+    days = runway_days(reading["remaining"], spend)
+    notice = assess(reading, spend,
+                    warn_below_usd=_setting("provider_budget.openrouter.warn_below_usd",
+                                            DEFAULT_WARN_BELOW_USD),
+                    warn_below_days=_setting("provider_budget.openrouter.warn_below_days",
+                                             DEFAULT_WARN_BELOW_DAYS))
+    if reading["status"] == DARK:
+        logger.warning("[budget] openrouter read DARK (%s): balance unknown, not $0",
+                       reading["error_type"])
+    elif reading["remaining"] is None:
+        logger.info("[budget] openrouter ok: the key has no limit, remaining unknown; "
+                    "used %s today (UTC), %s this month",
+                    _money(reading["usage_daily"]), _money(reading["usage_monthly"]))
+    else:
+        logger.info("[budget] openrouter ok: %s left of %s; spend %s a day; runway %s",
+                    _money(reading["remaining"]), _money(reading["limit_amount"]),
+                    _money(spend), "unknown" if days is None else f"{days:.1f} days")
+    notified = _notify(notice, now) if notice else False
+    if notice:
+        # INFO, not WARNING: the notice is the alert. A WARNING would also open
+        # an error-backlog issue (SA-011) and nag the owner a second time. A
+        # dark read stays a WARNING: no notice is sent for it, so the backlog
+        # is how it surfaces.
+        logger.info("[budget] openrouter %s notice: %s", notice["severity"].upper(),
+                    notice["headline"])
+    return {"status": reading["status"], "error_type": reading["error_type"],
+            "remaining": reading["remaining"], "limit": reading["limit_amount"],
+            "spend_per_day": spend, "runway_days": days, "stored": stored,
+            "notice": notice["severity"] if notice else None, "notified": notified}
+
+
+def _summary(reading: dict) -> dict:
+    return {"read_at": reading.get("ts"), "status": reading.get("status"),
+            "remaining": reading.get("remaining"), "limit": reading.get("limit_amount"),
+            "unit": reading.get("unit"), "limit_reset": reading.get("limit_reset"),
+            "usage_daily": reading.get("usage_daily"),
+            "usage_monthly": reading.get("usage_monthly"),
+            "error_type": reading.get("error_type")}
+
+
+def budget_status(now: datetime | None = None) -> dict:
+    """What GET /scheduler/status shows: the latest reading per provider, the
+    last ok one beside a dark one, spend per day and runway. `none` when the
+    provider was never read. Never raises; never turns unknown into 0."""
+    try:
+        now = now or datetime.now(timezone.utc)
+        from services.data.stores import log_store
+        from services.data.stores.log_store import budget_reading_rows
+        if log_store._get_conn() is None:     # telemetry down: not "never read"
+            return {PROVIDER: {"status": "unreadable", "remaining": None}}
+        since = (now - timedelta(days=SPEND_WINDOW_DAYS)).astimezone(timezone.utc).isoformat()
+        rows = budget_reading_rows(PROVIDER, since=since) or budget_reading_rows(PROVIDER, limit=1)
+        if not rows:
+            return {PROVIDER: {"status": "none", "remaining": None,
+                               "note": "never read (job provider_budget_read)"}}
+        latest = rows[0]
+        spend = spend_per_day(rows)
+        view = {**_summary(latest), "spend_per_day": spend,
+                "runway_days": runway_days(latest.get("remaining"), spend)}
+        if latest.get("status") == DARK:
+            last_ok = next((r for r in rows if r.get("status") == OK), None)
+            if last_ok is None:
+                last_ok = next((r for r in budget_reading_rows(PROVIDER, limit=50)
+                                if r.get("status") == OK), None)
+            view["last_ok"] = _summary(last_ok) if last_ok else None
+        elif latest.get("remaining") is None:
+            view["note"] = "the key has no limit: remaining unknown (D3: set a monthly limit)"
+        return {PROVIDER: view}
+    except Exception as exc:
+        logger.warning("[budget] status failed (non-fatal): %s", type(exc).__name__)
+        return {PROVIDER: {"status": "unreadable", "remaining": None}}

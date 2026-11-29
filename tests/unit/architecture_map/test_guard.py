@@ -445,7 +445,7 @@ def test_the_jobs_are_the_ones_kt_section_9_lists(real):
     clock = kt.split("## 9.", 1)[1].split("## 10.", 1)[0]
     documented = re.findall(r"^\| `([^`]+)` \|", clock, re.M)
     assert sorted(j["id"] for j in real["jobs"]) == sorted(documented)
-    assert len(documented) == 26
+    assert len(documented) == 27
 
 
 def test_every_part_of_the_real_model_is_filled(real):

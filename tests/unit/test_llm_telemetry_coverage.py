@@ -29,7 +29,7 @@ def fake_client(monkeypatch):
 @pytest.fixture
 def recorded(monkeypatch):
     calls = []
-    monkeypatch.setattr(llm_mod, "record_llm_call", lambda *a: calls.append(a))
+    monkeypatch.setattr(llm_mod, "record_llm_call", lambda *a, **kw: calls.append(a))
     return calls
 
 

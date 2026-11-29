@@ -96,11 +96,12 @@ class TestOpenRouterSettings:
 
 class TestOrchestratorUsesOpenAI:
     # The orchestrator builds its client via get_llm_client() (in
-    # base_orchestrator), which constructs services.clients.llm_client.OpenAI
-    # uncached — so patching OpenAI there still intercepts self._llm. The
+    # base_orchestrator), which constructs services.clients.llm_client's
+    # ObservedOpenAI (the SDK's OpenAI, observed: SA-035 step B) uncached — so
+    # patching it there still intercepts self._llm. The
     # aggregator now lives in base_orchestrator, so it (not the migration shim)
     # is the seam to stub out.
-    @patch("services.clients.llm_client.OpenAI")
+    @patch("services.clients.llm_client.ObservedOpenAI")
     @patch("backend.shared.pipeline.base_orchestrator.SignalAggregator")
     def test_orchestrator_instantiates_openai(self, mock_agg, mock_openai_cls):
         mock_openai_cls.return_value = MagicMock()
@@ -109,7 +110,7 @@ class TestOrchestratorUsesOpenAI:
         AutomobileAgentOrchestrator()
         mock_openai_cls.assert_called_once()
 
-    @patch("services.clients.llm_client.OpenAI")
+    @patch("services.clients.llm_client.ObservedOpenAI")
     @patch("backend.shared.pipeline.base_orchestrator.SignalAggregator")
     def test_orchestrator_uses_openrouter_url(self, mock_agg, mock_openai_cls):
         from core.config import settings
@@ -126,14 +127,14 @@ class TestOrchestratorUsesOpenAI:
 # ---------------------------------------------------------------------------
 
 class TestSignalAggregatorUsesOpenAI:
-    @patch("services.clients.llm_client.OpenAI")
+    @patch("services.clients.llm_client.ObservedOpenAI")
     def test_signal_aggregator_instantiates_openai(self, mock_openai_cls):
         mock_openai_cls.return_value = MagicMock()
         from core.pipeline.signal_aggregator import SignalAggregator
         SignalAggregator()
         mock_openai_cls.assert_called_once()
 
-    @patch("services.clients.llm_client.OpenAI")
+    @patch("services.clients.llm_client.ObservedOpenAI")
     def test_signal_aggregator_uses_openrouter_url(self, mock_openai_cls):
         from core.config import settings
         mock_openai_cls.return_value = MagicMock()
@@ -148,7 +149,8 @@ class TestSignalAggregatorUsesOpenAI:
 # ---------------------------------------------------------------------------
 
 class TestFeedbackAgentUsesOpenAI:
-    @patch("core.intelligence.rl.agents.feedback_agent.OpenAI")
+    # SA-035 step B: the agent takes its client from the one factory.
+    @patch("services.clients.llm_client.ObservedOpenAI")
     def test_feedback_agent_instantiates_openai(self, mock_openai_cls):
         mock_openai_cls.return_value = MagicMock()
         from core.intelligence.rl.agents.feedback_agent import FeedbackAgent

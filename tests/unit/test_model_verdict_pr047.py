@@ -218,7 +218,7 @@ def _aggregate(monkeypatch, tmp_path, model, score, bind=True):
     answer = json.dumps({"final_score": score, "verdict": model,
                          "investment_thesis": "The asymmetry is unfavourable at current levels."})
     with patch.object(SignalAggregator, "_call_llm", return_value=answer), \
-         patch("services.clients.llm_client.OpenAI"), \
+         patch("services.clients.llm_client.ObservedOpenAI"), \
          patch.object(shared_settings, "RL_HARD_BIND_VERDICT_ENABLED", bind):
         return SignalAggregator().run("TVSMOTOR", "TVS Motor Company Ltd", _outputs(0.65))
 
@@ -231,7 +231,7 @@ def test_a3_the_report_keeps_the_models_own_verdict_bound_or_not(monkeypatch, tm
     report = _aggregate(monkeypatch, tmp_path, "NEUTRAL", 0.62, bind=bind)
     assert (report.verdict, report.model_verdict) == (("BUY" if bind else "NEUTRAL"), "NEUTRAL")
     with patch.object(SignalAggregator, "_call_llm", return_value="NOT JSON"), \
-         patch("services.clients.llm_client.OpenAI"), \
+         patch("services.clients.llm_client.ObservedOpenAI"), \
          patch.object(shared_settings, "RL_HARD_BIND_VERDICT_ENABLED", True):
         broken = SignalAggregator().run("TVSMOTOR", "TVS Motor", _outputs(0.65))
     assert (broken.verdict, broken.model_verdict) == ("BUY", "NEUTRAL")

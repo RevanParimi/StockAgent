@@ -68,7 +68,7 @@ class TestConflictDetection:
 
 
 class TestWeightedScoreComputation:
-    @patch("services.clients.llm_client.OpenAI")
+    @patch("services.clients.llm_client.ObservedOpenAI")
     def test_weighted_score_matches_manual(self, mock_groq_cls, mock_all_agent_outputs):
         mock_instance = MagicMock()
         mock_groq_cls.return_value = mock_instance
@@ -89,7 +89,7 @@ class TestWeightedScoreComputation:
         for name, ws in report.weighted_agent_scores.items():
             assert ws.weighted == pytest.approx(ws.raw * ws.weight, abs=1e-4)
 
-    @patch("services.clients.llm_client.OpenAI")
+    @patch("services.clients.llm_client.ObservedOpenAI")
     def test_final_report_has_verdict(self, mock_groq_cls, mock_all_agent_outputs):
         mock_instance = MagicMock()
         mock_groq_cls.return_value = mock_instance
@@ -102,7 +102,7 @@ class TestWeightedScoreComputation:
 
         assert report.verdict in {"STRONG BUY", "BUY", "NEUTRAL", "SELL", "STRONG SELL"}
 
-    @patch("services.clients.llm_client.OpenAI")
+    @patch("services.clients.llm_client.ObservedOpenAI")
     def test_final_report_score_in_bounds(self, mock_groq_cls, mock_all_agent_outputs):
         mock_instance = MagicMock()
         mock_groq_cls.return_value = mock_instance
@@ -114,7 +114,7 @@ class TestWeightedScoreComputation:
         report = agg.run("MARUTI", "Maruti Suzuki India Ltd", mock_all_agent_outputs)
         assert 0.0 <= report.final_score <= 1.0
 
-    @patch("services.clients.llm_client.OpenAI")
+    @patch("services.clients.llm_client.ObservedOpenAI")
     def test_bad_llm_json_fallback(self, mock_groq_cls, mock_all_agent_outputs):
         """Unbound: if the LLM returns invalid JSON, the fallback is NEUTRAL/0.5."""
         mock_instance = MagicMock()
@@ -130,7 +130,7 @@ class TestWeightedScoreComputation:
         assert report.final_score == 0.5
 
     @patch("backend.shared.pipeline.verdict_shadow.log_verdict_shadow")
-    @patch("services.clients.llm_client.OpenAI")
+    @patch("services.clients.llm_client.ObservedOpenAI")
     def test_bad_llm_json_still_binds_verdict_to_composite(
         self, mock_groq_cls, mock_shadow, mock_all_agent_outputs
     ):
@@ -186,7 +186,7 @@ class TestErroredOutputExclusion:
 
         with patch.object(SignalAggregator, "_call_llm", side_effect=fake_llm), \
              patch("backend.shared.pipeline.verdict_shadow.log_verdict_shadow", fake_shadow), \
-             patch("services.clients.llm_client.OpenAI"):
+             patch("services.clients.llm_client.ObservedOpenAI"):
             agg = SignalAggregator()
             agg.run("MARUTI", "Maruti Suzuki India Ltd", outputs,
                     learned_weights=weights)
@@ -244,7 +244,7 @@ class TestHardBindVerdict:
 
         with patch.object(SignalAggregator, "_call_llm", side_effect=fake_llm), \
              patch("backend.shared.pipeline.verdict_shadow.log_verdict_shadow", fake_shadow), \
-             patch("services.clients.llm_client.OpenAI"), \
+             patch("services.clients.llm_client.ObservedOpenAI"), \
              patch.object(settings, "RL_HARD_BIND_VERDICT_ENABLED", flag_on):
             agg = SignalAggregator()
             report = agg.run("MARUTI", "Maruti Suzuki India Ltd", outputs,

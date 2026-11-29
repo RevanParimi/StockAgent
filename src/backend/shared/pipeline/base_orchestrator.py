@@ -548,17 +548,29 @@ class BaseSectorOrchestrator(ABC):
             )
 
         def _llm_call(prompt: str) -> dict:
-            response = self._llm.chat.completions.create(
-                model=settings.LLM_MODEL_BULK,
-                temperature=0.0,
-                max_tokens=256,
-                messages=[
-                    {"role": "system", "content": P.SYSTEM_PROMPT},
-                    {"role": "user",   "content": prompt},
-                ],
-                response_format={"type": "json_object"},
-                extra_body=JSON_MODE_EXTRA_BODY,
-            )
+            try:
+                response = self._llm.chat.completions.create(
+                    model=settings.LLM_MODEL_BULK,
+                    temperature=0.0,
+                    max_tokens=256,
+                    messages=[
+                        {"role": "system", "content": P.SYSTEM_PROMPT},
+                        {"role": "user",   "content": prompt},
+                    ],
+                    response_format={"type": "json_object"},
+                    extra_body=JSON_MODE_EXTRA_BODY,
+                )
+            except Exception as exc:
+                # SA-035 step B: the failed call is recorded, with the class
+                # the client's observer saw; the same exception goes on.
+                log_llm_call(
+                    run_id=run_id, ticker=user_input.upper(), phase="ticker_resolution",
+                    agent_name=None, model=settings.LLM_MODEL_BULK,
+                    prompt_tokens=0, completion_tokens=0,
+                    duration_ms=(time.time() - t0) * 1000, cost_usd=0.0,
+                    error=type(exc).__name__,
+                )
+                raise
             if response.usage:
                 pt = response.usage.prompt_tokens
                 ct = response.usage.completion_tokens

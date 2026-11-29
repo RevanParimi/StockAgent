@@ -177,15 +177,18 @@ submodules:
       | VerdictStore, and the learning code never imports the user stores (a test checks)
   - id: M1.5
     name: LLM access
-    summary: one OpenRouter client; three model tiers
+    summary: one OpenRouter client; three model tiers; every failure named
     files:
       - services/clients/__init__.py
       - services/clients/llm_client.py
+      - services/clients/llm_failures.py
       - src/backend/shared/clients/__init__.py
       - src/backend/shared/clients/llm_client.py
       - scripts/model_bench.py
       - scripts/reasoning_bench.py
-    code: ["services/clients/llm_client.py::get_llm_client", "services/clients/llm_client.py::record_llm_call"]
+    code: ["services/clients/llm_client.py::get_llm_client", "services/clients/llm_client.py::record_llm_call",
+           "services/clients/llm_failures.py::classify_exception",
+           "services/clients/llm_failures.py::classify_response"]
     config: [llm.model_fast, llm.model_reasoning, llm.model_bulk]
     logic: |
       OpenRouter through one client factory; every call logged (tokens, cost) to telemetry.db
@@ -196,4 +199,12 @@ submodules:
         | event typing, forecast profile, forecast blindspot hints, dossier curation,
         | event ingestion, question research, macro news review, IPO extraction and
         | narration
-      Failure watch: 10 failed calls in a row ─► one critical owner alert (at most every 6 h)
+      Every call is observed at the factory (SA-035); the caller gets the same answer or error
+        ?! a failed call (an HTTP error, no answer, or an error in a 200 body) ─► its class:
+        | credits (402; a 403 naming a spent limit), auth (401, 403), rate_limit (429),
+        | network (timeout, 408, 504), invalid_output, other
+        > one labelled line ([llm] CREDITS ...); the class and status in its llm_calls row
+        > ?! credits, the first of the day (IST) ─► one critical owner alert naming the last
+        | balance reading, sent on its own thread
+      Failure watch: 10 failed calls in a row ─► one critical owner alert (at most every 6 h);
+      | each call counts once, the deep dive's too

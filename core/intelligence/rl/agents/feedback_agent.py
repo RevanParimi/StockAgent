@@ -29,11 +29,12 @@ import time
 from datetime import date
 from pathlib import Path
 
-from openai import OpenAI, APIError, APITimeoutError, RateLimitError
+from openai import APIError, APITimeoutError, RateLimitError
 
 from core.config import settings
 from services.clients.llm_client import (
     JSON_MODE_EXTRA_BODY,
+    get_llm_client,
     record_llm_call,
     salvage_truncated_json,
 )
@@ -115,11 +116,9 @@ class FeedbackAgent:
     """
 
     def __init__(self) -> None:
-        self._client = OpenAI(
-            api_key=settings.OPENROUTER_API_KEY,
-            base_url=settings.OPENROUTER_BASE_URL,
-            timeout=settings.LLM_TIMEOUT_SECONDS,
-        )
+        # SA-035 step B: the one factory (same key, URL and timeout as
+        # before), so this agent's failures are classified with the rest.
+        self._client = get_llm_client()
 
     # ------------------------------------------------------------------
     # Public interface

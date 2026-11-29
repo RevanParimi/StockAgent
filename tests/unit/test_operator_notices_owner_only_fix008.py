@@ -251,9 +251,26 @@ def _provider_budget_low(tmp_path, monkeypatch):
     assert out["notice"] == "warning" and out["notified"] is True
 
 
+def _llm_credits_refused(tmp_path, monkeypatch):
+    """SA-035 step B: the first model call of the day refused for credits.
+    The send runs inline here (it has its own thread in production)."""
+    from core.delivery import ops_alerts
+    from services.clients.llm_failures import LLMFailure
+    from services.data.stores import log_store
+
+    monkeypatch.setattr(ops_alerts, "_STATE_PATH", tmp_path / "ops_alerts_state.json")
+    monkeypatch.setattr(ops_alerts, "_credits_alerted_on", None)
+    monkeypatch.setattr(ops_alerts, "_dispatch", lambda send: send())
+    monkeypatch.setattr(log_store, "budget_reading_rows", lambda *a, **kw: [])
+    failure = LLMFailure("credits", 402, "status", "can only afford 120", None, "m")
+    assert ops_alerts.alert_llm_credits(
+        failure, now=datetime(2026, 10, 13, 10, 42, tzinfo=IST)) is True
+
+
 OPERATOR_CALLERS = {
     "production watch report": _production_watch_report,
     "provider balance low": _provider_budget_low,
+    "model call refused for credits": _llm_credits_refused,
     "watchdog registry broken": _watchdog_registry_broken,
     "watchdog entry due": _watchdog_entry_due,
     "ops job crashed": _ops_job_crashed,
@@ -541,6 +558,7 @@ OPERATOR_SITES = {
     ("core/ops/watchdog/report.py", "_send"),                # the Sunday watch report (PR-034)
     ("core/ops/provider_budget.py", "_notify"),              # the balance read (SA-035)
     ("core/delivery/ops_alerts.py", "_emit"),
+    ("core/delivery/ops_alerts.py", "_send_credits_alert"),  # first 402 of a day (SA-035 B)
     ("core/delivery/ops_alerts.py", "alert_job_partial_output"),
     ("core/audit/thresholds.py", "emit_breaches"),
     ("core/portfolio/reconcile.py", "_alert"),

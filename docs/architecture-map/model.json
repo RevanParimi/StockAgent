@@ -434,9 +434,10 @@
   {
    "imports": [
     "core/delivery/alerts.py",
-    "core/utils/atomic_io.py"
+    "core/utils/atomic_io.py",
+    "services/data/stores/log_store.py"
    ],
-   "lines": 138,
+   "lines": 316,
    "owner": "M12.3",
    "path": "core/delivery/ops_alerts.py"
   },
@@ -894,7 +895,7 @@
     "core/schemas/feedback.py",
     "services/clients/llm_client.py"
    ],
-   "lines": 600,
+   "lines": 599,
    "owner": "M4.2",
    "path": "core/intelligence/rl/agents/feedback_agent.py"
   },
@@ -922,9 +923,10 @@
     "core/config/settings/__init__.py",
     "core/intelligence/rl/algorithms/price_interpolator.py",
     "core/schemas/feedback.py",
-    "services/clients/llm_client.py"
+    "services/clients/llm_client.py",
+    "services/clients/llm_failures.py"
    ],
-   "lines": 283,
+   "lines": 322,
    "owner": "M4.2",
    "path": "core/intelligence/rl/agents/thesis_reviewer.py"
   },
@@ -2532,12 +2534,21 @@
   {
    "imports": [
     "core/config/settings/__init__.py",
-    "core/delivery/ops_alerts.py",
+    "services/clients/llm_failures.py",
     "services/data/stores/log_store.py"
    ],
-   "lines": 152,
+   "lines": 201,
    "owner": "M1.5",
    "path": "services/clients/llm_client.py"
+  },
+  {
+   "imports": [
+    "core/config/settings/__init__.py",
+    "core/delivery/ops_alerts.py"
+   ],
+   "lines": 403,
+   "owner": "M1.5",
+   "path": "services/clients/llm_failures.py"
   },
   {
    "imports": [
@@ -2904,15 +2915,16 @@
    "imports": [
     "core/config/settings/__init__.py"
    ],
-   "lines": 814,
+   "lines": 844,
    "owner": "M12.5",
    "path": "services/data/stores/log_store.py"
   },
   {
    "imports": [
+    "services/clients/llm_failures.py",
     "services/data/stores/log_store.py"
    ],
-   "lines": 209,
+   "lines": 227,
    "owner": "M3.1",
    "path": "services/data/stores/run_logger.py"
   },
@@ -3517,7 +3529,7 @@
     "src/backend/shared/prompts/orchestrator.py",
     "src/backend/shared/schemas/pipeline.py"
    ],
-   "lines": 834,
+   "lines": 846,
    "owner": "M3.1",
    "path": "src/backend/shared/pipeline/base_orchestrator.py"
   },
@@ -3549,7 +3561,7 @@
     "src/backend/shared/prompts/signal_aggregator.py",
     "src/backend/shared/schemas/pipeline.py"
    ],
-   "lines": 333,
+   "lines": 345,
    "owner": "M3.3",
    "path": "src/backend/shared/pipeline/signal_aggregator.py"
   },
@@ -3564,7 +3576,7 @@
     "src/backend/shared/config/settings/__init__.py",
     "src/backend/shared/schemas/pipeline.py"
    ],
-   "lines": 627,
+   "lines": 640,
    "owner": "M3.2",
    "path": "src/backend/shared/pipeline/unified_analyst.py"
   },
@@ -5312,7 +5324,9 @@
     {
      "code": [
       "services/clients/llm_client.py::get_llm_client",
-      "services/clients/llm_client.py::record_llm_call"
+      "services/clients/llm_client.py::record_llm_call",
+      "services/clients/llm_failures.py::classify_exception",
+      "services/clients/llm_failures.py::classify_response"
      ],
      "config": [
       "llm.model_fast",
@@ -5322,6 +5336,7 @@
      "files": [
       "services/clients/__init__.py",
       "services/clients/llm_client.py",
+      "services/clients/llm_failures.py",
       "src/backend/shared/clients/__init__.py",
       "src/backend/shared/clients/llm_client.py",
       "scripts/model_bench.py",
@@ -5347,8 +5362,31 @@
        "text": "OpenRouter through one client factory; every call logged (tokens, cost) to telemetry.db"
       },
       {
+       "children": [
+        {
+         "children": [],
+         "ends": true,
+         "kind": "decision",
+         "text": "a failed call (an HTTP error, no answer, or an error in a 200 body) ─► its class:\ncredits (402; a 403 naming a spent limit), auth (401, 403), rate_limit (429),\nnetwork (timeout, 408, 504), invalid_output, other"
+        },
+        {
+         "children": [],
+         "text": "one labelled line ([llm] CREDITS ...); the class and status in its llm_calls row",
+         "then": true
+        },
+        {
+         "children": [],
+         "ends": true,
+         "kind": "decision",
+         "text": "credits, the first of the day (IST) ─► one critical owner alert naming the last\nbalance reading, sent on its own thread",
+         "then": true
+        }
+       ],
+       "text": "Every call is observed at the factory (SA-035); the caller gets the same answer or error"
+      },
+      {
        "children": [],
-       "text": "Failure watch: 10 failed calls in a row ─► one critical owner alert (at most every 6 h)"
+       "text": "Failure watch: 10 failed calls in a row ─► one critical owner alert (at most every 6 h);\neach call counts once, the deep dive's too"
       }
      ],
      "name": "LLM access",
@@ -5357,10 +5395,11 @@
       "scripts/reasoning_bench.py",
       "services/clients/__init__.py",
       "services/clients/llm_client.py",
+      "services/clients/llm_failures.py",
       "src/backend/shared/clients/__init__.py",
       "src/backend/shared/clients/llm_client.py"
      ],
-     "summary": "one OpenRouter client; three model tiers"
+     "summary": "one OpenRouter client; three model tiers; every failure named"
     }
    ],
    "summary": "boots the app, owns the clock, config, storage, model access"
@@ -9885,6 +9924,7 @@
      "code": [
       "core/delivery/ops_alerts.py::alert_job_zero_output",
       "core/delivery/ops_alerts.py::alert_job_crashed",
+      "core/delivery/ops_alerts.py::alert_llm_credits",
       "core/ops/provider_budget.py::run_budget_read",
       "core/ops/provider_budget.py::budget_status"
      ],
@@ -9902,6 +9942,12 @@
       {
        "children": [],
        "text": "10 model failures in a row ─► one critical alert (at most every 6 h)"
+      },
+      {
+       "children": [],
+       "ends": true,
+       "kind": "decision",
+       "text": "a model call refused for credits, the first of the day (IST) ─► one critical alert,\nat once, naming the last balance reading (unknown, never $0); later refusals that\nday send nothing (SA-035 step B)"
       },
       {
        "children": [],
@@ -10856,8 +10902,8 @@
   ]
  },
  "stamp": {
-  "commit": "eb980ed7ffcda44454d4257ef90b3dbb2c2730f8",
-  "uncommitted_code": false
+  "commit": "0879f0d4097be4756a971282db74ada1721c5c2d",
+  "uncommitted_code": true
  },
  "stores": [
   {

@@ -51,12 +51,16 @@ submodules:
     files: [core/delivery/ops_alerts.py, core/ops/provider_budget.py]
     code: ["core/delivery/ops_alerts.py::alert_job_zero_output",
            "core/delivery/ops_alerts.py::alert_job_crashed",
+           "core/delivery/ops_alerts.py::alert_llm_credits",
            "core/ops/provider_budget.py::run_budget_read",
            "core/ops/provider_budget.py::budget_status"]
     config: [provider_budget.enabled, provider_budget.openrouter.warn_below_usd,
              provider_budget.openrouter.warn_below_days]
     logic: |
       10 model failures in a row ─► one critical alert (at most every 6 h)
+      ?! a model call refused for credits, the first of the day (IST) ─► one critical alert,
+      | at once, naming the last balance reading (unknown, never $0); later refusals that
+      | day send nothing (SA-035 step B)
       a job with zero or partial output ─► an alert (the daily review's names each stock
       | and reason)
       a crashed job ─► one critical alert

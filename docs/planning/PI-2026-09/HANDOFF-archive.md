@@ -14,6 +14,14 @@ this file, directly below the line that ends this note.
 
 ---
 
+## 29 Nov, late morning (autopilot): SA-035 step C, Serper's credits; SA-035 done
+
+- **Autopilot `1129-1001-p6`**, from about 10:01 IST; Sonnet 5.5 built, an Opus subagent checked
+  (nothing above low). A read-only probe at 10:04 showed Serper's `GET /account` gives the
+  credits left (29,054) and, by two equal reads, appears free. The 06:25 job reads it; each
+  failed search logs one `[serper]` line; the searches return what they did. Step B's tests no
+  longer leave alert threads behind. [Receipt](evidence/SA-035-C.md); `SA-035-W3`.
+
 ## 29 Nov, night (autopilot): SA-036 step D → ACCEPTED (fresh review); merged into `main`
 
 - **Autopilot `1129-0228-p6`**, a `continue` on the code-server from about 02:28 IST Sun 29 Nov,

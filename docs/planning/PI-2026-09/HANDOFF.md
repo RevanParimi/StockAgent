@@ -1,4 +1,4 @@
-# Current handoff - 2026-11-29 (SA-035 steps A and B accepted, push pending; next SA-035 step C)
+# Current handoff - 2026-11-29 (SA-035 done, push pending; next PR-010)
 
 ## Now
 
@@ -8,19 +8,15 @@
   [FIX-034](evidence/FIX-034-review.md) (B-71, B-72), [PR-008](evidence/PR-008-review.md)
   (B-73 to B-76), [PR-034](evidence/PR-034.md) (B-77, B-78), [FIX-036](evidence/FIX-036-review.md)
   (B-79), [CLEAN-003 step A](evidence/CLEAN-003-A-review.md), SA-036 steps A, D and C.
-- **[SA-035 step A](evidence/SA-035-A.md) accepted (light, no fresh review), not yet pushed:**
-  job `provider_budget_read` reads OpenRouter's `GET /key` daily at 06:25 IST with the normal
-  key, one try, 10 s, off the pipeline's path; each read is a `telemetry.db` `budget_readings`
-  row; the owner gets one warning a day under $2 or 5 days of runway, critical at $0. A failed
-  read is `dark`: unknown, never $0. `GET /scheduler/status` shows `provider_budget`. Watch
-  **`SA-035-W1`** from the first 06:25 after the deploy. Split today into A, B and C (Serper's
-  credits; STATE `sequencing_note`).
-- **[SA-035 step B](evidence/SA-035-B-review.md) accepted by its fresh review**, merged as
-  `482645a` (not pushed): each failed model call is classified at the client factory (credits,
-  auth, rate_limit, network, invalid_output, other; a 402 in a 200 body too), logged once as
-  `[llm] CREDITS ...` and stored with its class in `llm_calls`; the first credits refusal of a
-  day alerts you at once, naming step A's last reading. Callers get the same answer or error.
-  Watch **`SA-035-W2`** (7 days from the deploy). Low: B-84 to B-86.
+- **SA-035 done, not yet pushed.** A ([light](evidence/SA-035-A.md)): the 06:25 job reads what the
+  OpenRouter key has left and warns under $2 or 5 days. B
+  ([fresh review](evidence/SA-035-B-review.md)): every failed model call gets a class; the day's
+  first credits refusal alerts you at once. C ([light](evidence/SA-035-C.md); Sonnet built,
+  Opus checked): the job also reads **Serper's credits** (29,054 on 29 Nov, a read-only
+  production read at your standing word), warning under 1,000 or 7 days; each failed search
+  logs one `[serper]` line saying why; searches return what they did. C also fixed step B's
+  tests, whose stray threads failed the related tests at random (once a crash). Watches
+  **`SA-035-W1`** to **`W3`** after the deploy. Low: B-84 to B-90.
 - **PR-034:** `watch_report` sends you **one report each Sunday 20:00 IST**, the first **tonight,
   29 Nov** (`PR-034-W1`); a violation alerts at 06:30. **The week's first "continue" records the
   report (AGENTS.md step 1).** CI's guard fails a done story with no watch.
@@ -36,22 +32,21 @@
   each run; the 16:30 review reads `partial` and names what its pipeline left undone; a bad
   database no longer stops the 23:30 backup. Watches `SA-036-W1` (from Wed 2 Dec), `W2` and `W3`
   (from Tue 1 Dec); low findings B-80, B-82. Step B waits for 1 Dec's 09:00 forecast outcome.
-- **Next `continue`:** **SA-035 step C** (light: Serper's real credits if the provider exposes
-  them, else `SERPER_MONTHLY_LIMIT` to the real plan with a percentage warning; credit errors
-  apart from network errors); from Mon 30 Nov, first record tonight's Sunday watch report
-  (`PR-034-W1`, AGENTS.md step 1). SA-036 step B once 1 Dec's forecast is read. PR-019 once
-  `PR-014-D1` is read (from 1 Dec), PR-044 after `PR-043-W2` (4 Dec). Left of your 28 Nov order:
-  `PR-032-B1`, after `PR-043-W2` and the deploy with B-62.
+- **Next `continue`:** from Mon 30 Nov, first record tonight's Sunday watch report
+  (`PR-034-W1`, AGENTS.md step 1). Then **PR-010**. From 1 Dec, PR-019 (once `PR-014-D1` is
+  read) and SA-036 step B (once that 09:00 forecast is read) come before it in the queue;
+  PR-044 after `PR-043-W2` (4 Dec). Left of your 28 Nov order: `PR-032-B1`, after `PR-043-W2`
+  and the deploy with B-62.
 - **Production reads:** your standing word of 28 Nov covers read-only checks in their card's
   times; spending, writing or switching still needs your word.
 - **Box:** full suite only via `scripts/ci/guarded_suite.py`; after a redeploy check
   `~/devbox/boot.log` (the Chromium reinstall is unproven). A read outside the working folders
   can hold an autopilot phase on a prompt.
-- **Git:** `origin/main` = `6315c4e`, CI green. `main` is ahead by 9: `d72decf` (a push
-  record), SA-035 step A's two commits, step B's two record commits, its two code commits, the
-  merge `482645a` and this review's records. **Push pending**: the next window (00:10 IST Mon
-  30 Nov, not 03:00–04:00) or the runner, after the full suite on the commit pushed; then
-  `check_github_ci.py`. `story/SA-035` (local) is merged.
+- **Git:** `origin/main` = `6315c4e`, CI green. `main` is ahead by 12: `d72decf` (a push
+  record), SA-035 steps A and B (eight commits, merge `482645a` with them), step C's `eee641d`
+  (tests) and `8ef6c9b` (code), and this phase's records. **Push pending**: the next window
+  (00:10 IST Mon 30 Nov, not 03:00–04:00) or the runner, after the full suite on the commit
+  pushed; then `check_github_ci.py`.
 
 ## Waits for you
 
@@ -76,6 +71,9 @@
 - **PR-005's backfill:** say "run the PR-005 backfill" (a dry run, then `--apply`).
 - **Lenses** go on only at your word after the bench (B-61).
 - **Optional:** remove the weekly off-site-copy watchdog line.
+- **Serper's credits may lapse about 13 Dec** (inference from a repository note: 50,000 bought
+  13 Jun, valid 6 months; the account read shows no expiry, B-88). Check the expiry on the
+  serper.dev dashboard; if it is right, buy before then (29,054 left; about 146 a day).
 - **After SA-035 step A deploys:** set a monthly credit limit on the production OpenRouter key
   (owner decision D3, openrouter.ai/settings/keys). Without one the 06:25 read records usage
   only and cannot warn; its first reading shows whether one is set (guide 12-O).

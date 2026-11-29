@@ -2,11 +2,15 @@
 
 **Edition:** 2026-11-29 · **Audience:** engineers and teammates learning the product
 
-**Code inspected:** `26b155363d88c364dc154f7674da66139dd64cfe`
+**Code inspected:** `8ef6c9b21d3ad719f45288df0065edeb695fbd6c`
 
-The revision moved on 29 Nov 2026 for SA-035's step B: section 10's model call
+The revision moved on 29 Nov 2026 for SA-035's step C: section 3's setting and
+data table rows, section 4's company-event search rule, section 9's job table
+and section 10's provider balance, search failures and planned list were
+checked against it (earlier that day at
+`26b155363d88c364dc154f7674da66139dd64cfe` for step B: section 10's model call
 failures and operator notices, its planned operations list, and section 4's
-note on model failures were checked against it (earlier that day at
+note on model failures; and at
 `eb980ed7ffcda44454d4257ef90b3dbb2c2730f8` for step A: section 9's job table
 and job count, section 10's provider balance, section 3's setting and data
 table rows and section 4's note on model failures; and at
@@ -264,7 +268,7 @@ resolved at import, so editing a file does not imply live reconfiguration.
 | `decision_gate.mode: record` | Essential-data gate switch, env `DECISION_GATE_MODE`. `record` computes and records the gate everywhere and changes nothing; `enforce` withholds verdicts, forecasts, learning and new-risk buys that rest on unverified data or an unresolved identity (sections 4–6). Any other value fails closed to `enforce`. |
 | `peers.count: 5`, `peers.minimum: 3` | Valuation peers: at most 5 same-industry peers, none with fewer than 3 (section 4). `peers.cache_days: 30` and `peers.max_lookups: 25` bound the Yahoo lookups behind them. |
 | `lenses.enabled: false` | Industry lenses: on the general path, word the four web searches from the stock's industry lens (`config/lenses`) and tell the analyst the industry (section 4). Off: today's queries everywhere. Switching it on is the owner's word after the bench. |
-| `provider_budget.enabled: true` | The 06:25 balance read of the OpenRouter key (section 10). `provider_budget.openrouter.warn_below_usd: 2.0` and `warn_below_days: 5` set when the owner is warned; `timeout_seconds: 10`. `false` is the rollback: the job is not registered. |
+| `provider_budget.enabled: true` | The 06:25 balance read of the OpenRouter key and of the Serper account (section 10). `provider_budget.openrouter.warn_below_usd: 2.0` and `warn_below_days: 5`, and `provider_budget.serper.warn_below_credits: 1000` and `warn_below_days: 7`, set when the owner is warned; `timeout_seconds: 10`, for each. `provider_budget.serper.enabled: false` leaves Serper out; `provider_budget.enabled: false` is the rollback of both: the job is not registered. |
 | `search_shadow.enabled: true` | The search shadow (section 4): after each analysis, its company search also goes to each engine in `search_shadow.engines` (Parallel `fast`, then Exa) through OpenRouter, and the results are recorded, never read. `search_shadow.weekly_budget: 200` calls a week per engine. `false` is the rollback. |
 | `discovery.max_unnamed_redives: 2` | A shelf idea still without a sector key after this many re-dives in a row is dropped with the reason (section 8); 0 = no limit. |
 | [`config/instruments.yaml`](../config/instruments.yaml) | The instrument registry: effective-dated records of which provider symbol each listed ticker is priced from, on which price basis, and whether its identity is resolved (section 4). Evidence is needed to resolve an identity, never to quarantine one. It lists TATAMOTORS and HEXAWARE as unresolved, GATI and INOXLEISUR as delisted, and two plain aliases and five NSE renames as resolved. Quarantine acts through `decision_gate.mode`. |
@@ -300,7 +304,7 @@ evidence.
 | SQLite log, user and Atlas stores | Telemetry, sessions and relational indexes/outbox. Secondary tables may lag primary records. |
 | `telemetry.db`: `app_logs`; `error_issues`, `error_backlog_cursor` | Every WARNING+ log record, with its run id and ticker when logged inside an analysis run, kept with no cap; and the operations backlog built from it (section 10). The backlog keeps message templates, never raw text, and prunes itself; it never changes `app_logs`. |
 | `telemetry.db`: `job_runs` | One row per scheduled job run, and per session a daily review run by hand reviewed (no `scheduled_for`, a `manual:` note), kept with no cap: when it was due, started and finished, its status, its expected and produced counts, its error class, and Railway's deploy id and commit (section 9). |
-| `telemetry.db`: `budget_readings` | One row per provider balance read (SA-035, section 10), kept with no cap: the provider, the time, `ok` or `dark`, what is left and the limit (USD for OpenRouter), the UTC day's, week's, month's and all-time usage, the reset period, and a dark read's error class. A dark read, or a key with no limit, has no remaining (NULL), never 0. No key is stored. |
+| `telemetry.db`: `budget_readings` | One row per provider balance read (SA-035, section 10), kept with no cap: the provider (`openrouter`, `serper`), the time, `ok` or `dark`, what is left (USD for OpenRouter, credits for Serper) and, for OpenRouter, the limit, the UTC day's, week's, month's and all-time usage and the reset period; and a dark read's error class. A dark read, or an OpenRouter key with no limit, has no remaining (NULL), never 0. No key is stored. |
 | `data/scheduler_job_outcomes.json`; `data/watchdog_state.json` | Each scheduled job's last run (the `job_runs` fields and the job's own detail, including the daily review's per-ticker outcomes; a failed run without its own detail keeps the earlier one, with `detail_from`), and milestone state. Not proof of financial performance. |
 | `data/backups/` | Local rotation of the last 7 archives (and if older, the newest whose drill passed and the newest that passed with every file), each with its manifest, and `backup_status.json` (the last restore drill, any file not archived, and the off-site result). An encrypted copy goes outside the volume once a target is configured (section 10). A local archive is not off-site recovery. |
 
@@ -967,8 +971,8 @@ A run:
    board-meeting intimations filed in that window, and one Serper news search
    (the daily review's company query, the past 24 hours, 5 articles). Searches
    are capped at `events.news_queries_per_day` (60), half per run, in stock
-   order; a spent credit stops the run's searches. Each run logs its searches
-   with the month's Serper count. The stock's NSE disclosures in the same
+   order; an HTTP 400, which the app reads as spent credits, stops the run's
+   searches. Each run logs its searches with the month's Serper count. The stock's NSE disclosures in the same
    window are read too (below).
 3. **New items only.** An item already stored, or judged not about the
    company in the last `events.seen_days` (30), is not sent again. At most 24
@@ -3761,7 +3765,7 @@ All times are **Asia/Kolkata (IST)** defaults.
 
 | Job ID | Schedule | Work / condition |
 |---|---|---|
-| `provider_budget_read` | Daily 06:25 | OpenRouter's `GET /key` with the normal key, once, 10 s: what is left under the key's limit, into `telemetry.db`'s `budget_readings`; one owner notice a day when it runs low (section 10); `provider_budget` gate. |
+| `provider_budget_read` | Daily 06:25 | OpenRouter's `GET /key` with the normal key, and Serper's `GET /account` with `SERPER_API_KEY`, once each, 10 s: what is left, into `telemetry.db`'s `budget_readings`; one owner notice a day per provider when it runs low (section 10); `provider_budget` gate. |
 | `ops_watchdog` | Daily 06:30 | Milestones/checks/configured prep, and an alert for any production watch with a violation (section 10); watchdog gate. |
 | `macro_daily_news` | Mon–Fri 07:30 | Policy/RBI feed; macro-news gate. |
 | `ipo_refresh_am` | Daily 08:00 | Calendar/bids/snapshots; IPO gate. |
@@ -4545,7 +4549,8 @@ The report reaches the owner only after a deploy carries its entries; the
 
 #### Provider balance (SA-035)
 
-In September the OpenRouter balance fell to $0.97 and nothing read it: large
+OpenRouter is read first; Serper, the search provider, is read the same way
+(below). In September the OpenRouter balance fell to $0.97 and nothing read it: large
 requests were refused (402) while small ones went through, so the alert for
 ten failures in a row never fired. The `provider_budget_read` job
 ([provider_budget.py](../core/ops/provider_budget.py)) reads the key's own
@@ -4586,6 +4591,39 @@ calls.
   spend and runway, the last `ok` one beside a dark one, `none` before the
   first read. The key travels in the request header only: no log line, row
   or notice holds it, and a transport error is logged by its class alone.
+
+**Serper (step C).** Searches are bought as credits, and the app's own monthly
+counter (2,500 by default) is a reporting figure that stops nothing and is not
+the account's balance: on 29 Nov 2026 it read 4,249 calls for November while
+the account had 29,054 credits.
+
+- **The read.** `GET https://google.serper.dev/account` with `SERPER_API_KEY`
+  as `X-API-KEY` returns `balance`, the credits left, and `rateLimit`. Serper's
+  own documentation of it was not found; the answer was read in production on
+  29 Nov 2026. Two reads five seconds apart gave the same balance, which
+  suggests the read costs no credit; a wrong key answered 403 `Unauthorized.`.
+- **Never a false zero,** by the rules above: a failed, refused, timed-out or
+  malformed read, or no key, is `dark`. An answer without a number `balance`
+  is malformed (Serper has no unlimited key). A balance of 0 is a real reading.
+- **Spend and runway.** Serper reports no usage, so spend per day is the fall
+  of the balance between `ok` readings at least about a day apart, within 8
+  days. A rise means credits were bought, and the count starts again from
+  there. Runway is the balance divided by the spend.
+- **The owner hears,** once a day per level: a warning under
+  `warn_below_credits` (1,000) or under `warn_below_days` (7) days, critical at
+  0. Example: balances of 1,400, 1,200 and 1,000 on three mornings are 200 a
+  day and 5.0 days: "Serper balance: 1,000 credits left, about 5.0 days at 200
+  a day. At 0 Serper refuses searches, and the analyses, reviews and company
+  news lose its results: buy credits at serper.dev."
+- **What it cannot see.** The account answer gives no expiry. Credits that
+  lapse show only as a fall of the balance, on the morning after. Nor can it
+  tell a large one-off fall (part of the credits lapsing, the key moved to
+  another account) from use: for up to 8 days it counts it as spend, so the
+  runway reads short and may warn early (BACKLOG B-90).
+- **The job's record** counts both readings: `ok` when both were read and
+  stored, `partial` when one was (or one was not stored), `failed` when
+  neither was read; its note names each one that is unknown and each notice.
+  `GET /scheduler/status` `provider_budget` has one entry per provider.
 
 #### Model call failures (SA-035 step B)
 
@@ -4642,7 +4680,26 @@ nothing told the owner.
   the other worker, and the alerts layer's date-and-kind dedupe is the last
   guard). Other classes alert only through the streak.
 
-**Planned (SA-035 step C):** Serper's credits.
+#### Search failures (SA-035 step C)
+
+Before this step a failed web search logged one line whatever the cause, and a
+failed news search called every HTTP 400 "exhausted". Each failed Serper call
+now logs one line naming why
+([serper_errors.py](../services/data/fetchers/serper_errors.py)), ERROR for
+credits and auth, WARNING otherwise: `[serper] NETWORK class=network
+status=none search=news query='...': ReadTimeout (no answer from Serper: a
+timeout or a connection fault)`. The classes: `credits` (402, or a 4xx whose
+message names credits); `auth` (401, 403); `rate_limit` (429); `network` (no
+answer: a timeout or a failed or broken connection, 408, 504);
+`invalid_output` (an answer that cannot be read); `other` (the rest, a 400
+that does not name credits included). What a key with no credits answers has
+not been seen from here, so a 400 without the word is `other`, with Serper's
+message quoted. Only Serper's own message is quoted, with the key removed; for
+any other error only its class name is logged, since a request error's text can
+carry the request's headers. The lower-case `class=` keeps each class its own
+operations-backlog issue. What each search returns to its caller did not
+change, so the company-event feed still stops its searches at any 400.
+
 
 ### Operations backlog
 
@@ -4874,7 +4931,6 @@ makes failures visible without reading raw logs:
 - SA-040 records per-source fetch health and detects new error types;
 - SA-034 detects silent degradation in the watchdog, including a missed backup
   night and the review outcome record;
-- SA-035's remaining step: Serper's credits (C);
 - SA-041 provides a read-only production status fetcher, and SA-042 adds an
   outside witness for missed jobs (Healthchecks.io → Telegram);
 - SA-029 verifies readiness and recovers background ownership;

@@ -104,7 +104,9 @@ Railway variable change redeploys).
 | LLM client | `services/clients/llm_client.py` | OpenRouter wrapper, sync and async, call logging and cost |
 | LLM failures | `services/clients/llm_failures.py` | Each failed call's class (auth, credits, rate limit, network, invalid output, other), its `[llm]` log line and `llm_calls` columns; the first credits refusal of a day alerts the owner (SA-035 step B) |
 | Tavily fetcher | `services/clients/tavily_fetcher.py` | Page retrieval with a monthly disk cache |
-| API usage counter | `services/data/stores/api_usage.py` | Monthly call counts per provider (Serper budget 2,500 a month by default), checked at boot |
+| API usage counter | `services/data/stores/api_usage.py` | Monthly call counts per provider, checked at boot (Serper's 2,500 a month is a default that stops nothing and is not the account's balance) |
+| Provider balances | `core/ops/provider_budget.py` | The 06:25 read of what the OpenRouter key and the Serper account have left, in `telemetry.db`'s `budget_readings`; a low balance warns the owner once a day per provider (SA-035 steps A and C) |
+| Search failures | `services/data/fetchers/serper_errors.py` | One `[serper]` log line per failed search, saying why: credits, auth, rate limit, network, unreadable answer or other |
 
 **Three tiers** (`llm:` in config.yaml, each overridable by environment):
 

@@ -2,11 +2,11 @@
 
 ## Now
 
-- **Deployed:** `70d991f`, this phase's push at 02:58 IST Sun 29 Nov after the full suite on it
-  (PASS, 8,415 + 61 browser): Railway `acaec13c` SUCCESS, `/health` 200 at 02:59; **CI
-  green (run 46191780423, 03:09)**. It carries SA-036 step D (below). Before it, `76d2fc1` (Railway `80525a33`, CI green,
-  run 46189131016) and `37c72a0` (Railway `7c201dcf`, CI green, run 46180814228: `FIX-035-W1`
-  passed, FIX-035 verified). Live since 29 Nov: [FIX-034](evidence/FIX-034-review.md)
+- **Deployed:** `6315c4e`, this phase's push at 05:58 IST Sun 29 Nov after the full suite on it
+  (PASS on the rerun, 8,449 + 61 browser; the first run's one map browser check failed under
+  load and passed alone, B-83): Railway `9246a6af` SUCCESS, `/health` 200 at 05:59; **CI green (run 46206560062, 06:07)**.
+  It carries SA-036 step C (below). Before it `70d991f` (Railway `acaec13c`, CI green) with step
+  D, and `37c72a0` (`7c201dcf`; FIX-035 verified). Live since 29 Nov: [FIX-034](evidence/FIX-034-review.md)
   (B-71, B-72), [PR-008](evidence/PR-008-review.md) ("Your stocks"; B-73 to B-76),
   [PR-034](evidence/PR-034.md) (B-77, B-78), [FIX-036](evidence/FIX-036-review.md) (B-79),
   [CLEAN-003 step A](evidence/CLEAN-003-A-review.md) and [SA-036 step A](evidence/SA-036-A-review.md).
@@ -37,11 +37,12 @@
   review of today's session before 16:30 on the day after a holiday can cause one false partial
   alert). Watch **`SA-036-W2`** from Tue 1 Dec.
 - **[SA-036 step C](evidence/SA-036-C-review.md) accepted by its fresh review**, merged as
-  `3f7303a` (push in the push record): a bad database no longer stops the 23:30 backup. It is
+  `3f7303a`, deployed with `6315c4e`: a bad database no longer stops the 23:30 backup. It is
   left out and named; every other file is archived, drilled and (once a bucket exists) sent
   off-site; the job reads `partial`, the watchdog names it daily; rotation keeps the last
   archive that passed. Low finding **B-82** (a ledger left out one night is not checked for
-  continuity the next); B-81 stays. Watch **`SA-036-W3`** from Tue 1 Dec. SA-036 stays open
+  continuity the next); B-81 stays. Watch **`SA-036-W3`** from Tue 1 Dec (tonight's and Monday's
+  23:30 runs). SA-036 stays open
   for step B.
 - **Next `continue`:** from Mon 30 Nov, first record tonight's Sunday watch report
   (`PR-034-W1`, AGENTS.md step 1). SA-036 step B once 1 Dec's 09:00 forecast outcome is read
@@ -53,9 +54,8 @@
 - **Box:** full suite only via `scripts/ci/guarded_suite.py`; after a redeploy check
   `~/devbox/boot.log` (the Chromium reinstall is unproven). A read outside the working folders
   can hold an autopilot phase on a prompt.
-- **Git:** `origin/main` = `dadd912` (the runner's push), **CI green** (run 46201381066, read
-  05:02); `main` adds the merge `3f7303a` and its records (the push record follows the full
-  suite); `story/SA-036` is fully merged.
+- **Git:** `origin/main` = `6315c4e` (this phase's push), CI as above; `main` is ahead by this
+  push record only (push pending: the next window or the runner); `story/SA-036` fully merged.
 
 ## Waits for you
 

@@ -149,6 +149,19 @@ memory guard (`scripts/ci/guarded_suite.py`), before that commit is pushed: a pu
 suite on the exact commit (the owner's rule). Its result, and the push, are in the push record
 that follows (STATE history, HANDOFF).
 
+**Result** (filled in by the push record): on `6315c4e`, `.stockai` Python 3.13.5, hermetic,
+Sun 29 Nov. **First run 05:07 to 05:25 IST: FAIL**, main step 8,449 passed, 5 skipped, 1
+xfailed, 0 failed (376 s, peak anon 1,393 MB); browser step 1 failed, 60 passed (764 s, peak anon
+2,030 MB): `test_viewer_browser_map002.py::test_architecture_map_browser_suite`, 1 of its 107
+node checks, among the first 87; the wrapper keeps only the output's last 4,000 characters, so
+the check is not named. Only record files differ from `b09c8ae`, whose run passed. **Alone**,
+under the guard with its whole output kept (05:32 to 05:38): 107 of 107 passed (peak anon
+1,881 MB). Logged as [BACKLOG](../BACKLOG.md) B-83. **Rerun 05:39 to 05:58: PASS**, main
+8,449 passed, 5 skipped, 1 xfailed (399 s, peak anon 1,382 MB); browser 61 passed (796 s, peak
+anon 1,909 MB); no process left behind; anon 968 MB at the start, 931 MB after. Box check exit
+0; pushed `dadd912..6315c4e` at 05:58 IST; Railway `9246a6af` SUCCESS; `/health` 200 at
+05:59:33 IST. GitHub CI: GREEN (run 46206560062, read 06:07 IST).
+
 ## Documents checked
 
 KT section 10's backup (the build with a file left out and its example, the drill's warning and

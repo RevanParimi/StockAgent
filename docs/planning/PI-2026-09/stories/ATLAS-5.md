@@ -19,6 +19,8 @@ For each module and sub-module of M5 Portfolio, M6 Discovery, M7 Events and M8 I
    (file::function, setting, job or KT section).
 
 Plain words (the owner reads them too); manager and developer versions where they differ.
+Style: well-formatted text, crisp and simple; a tree only where structure or branching is the
+point (owner, 29 Nov 2026; docs/modules/README.md).
 Production values only from KT section 1.
 
 ## Acceptance

@@ -10,7 +10,10 @@ These files are the deep source; the Atlas's chapters (ATLAS-4 to ATLAS-6) draw 
 
 ## How each file is written
 
-- Plain words and ASCII trees (the owner reads them); crisp, no padding.
+- **Style (owner, 29 Nov 2026):** plain, well-formatted text for explanations: short paragraphs,
+  bullets, small tables, bold for the key word. Crisp and simple, no padding. Use an ASCII tree
+  only where structure or branching logic is the point (a module's parts, a decision); not
+  everything needs a tree.
 - Every fact cites its source: `file.py:line` or `file.py::function`, a setting, a job, or KT
   (TECHNICAL_DESIGN.md) section. Production values only from KT section 1, or from a read-only
   production read (CLAUDE.md section 9) named with its date.

@@ -19,6 +19,8 @@ For each module and sub-module of M1 Platform, M2 Data, M3 Research and M4 Learn
    (file::function, setting, job or KT section).
 
 Plain words (the owner reads them too); manager and developer versions where they differ.
+Style: well-formatted text, crisp and simple; a tree only where structure or branching is the
+point (owner, 29 Nov 2026; docs/modules/README.md).
 Production values only from KT section 1.
 
 ## Acceptance

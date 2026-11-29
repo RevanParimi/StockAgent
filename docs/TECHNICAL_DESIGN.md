@@ -2,12 +2,15 @@
 
 **Edition:** 2026-11-29 · **Audience:** engineers and teammates learning the product
 
-**Code inspected:** `eb980ed7ffcda44454d4257ef90b3dbb2c2730f8`
+**Code inspected:** `26b155363d88c364dc154f7674da66139dd64cfe`
 
-The revision moved on 29 Nov 2026 for SA-035's step A: section 9's job table
+The revision moved on 29 Nov 2026 for SA-035's step B: section 10's model call
+failures and operator notices, its planned operations list, and section 4's
+note on model failures were checked against it (earlier that day at
+`eb980ed7ffcda44454d4257ef90b3dbb2c2730f8` for step A: section 9's job table
 and job count, section 10's provider balance, section 3's setting and data
-table rows and section 4's note on model failures were checked against it
-(earlier that day at `4c5cfcaca4fdcb71f4a91074ba5b6be491bf7232` for SA-036's
+table rows and section 4's note on model failures; and at
+`4c5cfcaca4fdcb71f4a91074ba5b6be491bf7232` for SA-036's
 step C: section 10's nightly
 backup (a file left out and named, the drill's verdict, rotation that keeps
 the last archive that passed, the watchdog), section 9's backup outcome and

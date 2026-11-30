@@ -33,7 +33,7 @@ import logging
 from datetime import date
 
 from core.intelligence.rl.stores.prediction_store import PredictionStore
-from services.data.stores import atlas_store
+from services.data.stores import atlas_store, record_archive
 
 logger = logging.getLogger(__name__)
 
@@ -111,7 +111,12 @@ class VerdictStore:
         ticker-keyed intelligence output — D2). Ensures the `instruments` FK
         target exists first. Hot-path safe: returns False on any failure, never
         raises into the post-review pipeline. `triggers` may be a list (JSON-
-        encoded) or a string. Unknown fields are ignored."""
+        encoded) or a string. Unknown fields are ignored.
+
+        LOG-2 step C2: a second publish for the same stock and day first
+        copies the row it changes into `ticker_verdicts_archive` (reason
+        "replaced_same_day"), in the same transaction; when that copy fails,
+        nothing is written and this returns False."""
         sym = symbol.upper()
         cols = {k: fields[k] for k in _PROJECTION_FIELDS if k in fields}
         triggers = cols.get("triggers")
@@ -135,7 +140,18 @@ class VerdictStore:
                     " ON CONFLICT(symbol, as_of_date) DO UPDATE SET "
                     + (updates or "symbol=excluded.symbol")
                 )
-                conn.execute(sql, [sym, as_of.isoformat(), *cols.values()])
+                try:
+                    if cols:
+                        changed = " OR ".join(f"{c} IS NOT ?" for c in cols)
+                        record_archive.copy_rows(
+                            conn, "ticker_verdicts",
+                            where=f"symbol = ? AND as_of_date = ? AND ({changed})",
+                            params=[sym, as_of.isoformat(), *cols.values()],
+                            reason="replaced_same_day")
+                    conn.execute(sql, [sym, as_of.isoformat(), *cols.values()])
+                except Exception:
+                    conn.rollback()
+                    raise
                 conn.commit()
             return True
         except Exception as exc:

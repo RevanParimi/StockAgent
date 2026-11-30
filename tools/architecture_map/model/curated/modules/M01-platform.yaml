@@ -169,8 +169,10 @@ submodules:
         |                                 (the whole console by day), llm_log/ (model calls)
         backups/                          the last 7 archives and their manifests
         archive/                          what retention moves out (LOG-2): macro_news/,
-        |                                 removed_tickers/; what trims drop: predictions/,
-        |                                 ipo/, delivery/, events/, logs/; no reader opens it
+        |                                 removed_tickers/; what trims drop and what a save
+        |                                 writing over a record replaces, at the record's own
+        |                                 path: predictions/, ipo/, delivery/, events/, logs/,
+        |                                 eval/, discovery/, ops/; no reader opens it
         managed_tickers.json              which stocks the 16:30 review covers
         SQLite: users.db, chat_sessions.db, atlas.db, telemetry.db, scores.db
       Rules
@@ -179,9 +181,10 @@ submodules:
         a retention rule moves, never deletes: rows to <table>_archive in the same
         | transaction, files to archive/; nothing is removed when the copy fails, and an
         | account's archived rows are erased with the account
-        a trim rewrites a record with less only after what it drops is appended to
-        | archive/ (an account's value history: portfolio/<user>/archive/); the append
-        | fails ─► nothing rewritten; an unreadable record is moved there, never written over
+        a trim, or a save writing over a record, rewrites it only after what the old
+        | version held that the new one lacks is appended to archive/ (an account's
+        | files: portfolio/<user>/archive/); the append fails ─► nothing rewritten; an
+        | unreadable record is moved there, never written over
         transactions.jsonl is the audit authority; portfolio.json is checked against it
         | each day (M5.6), never repaired from it
       The plane boundary: the portfolio pipeline reads stored forecasts through

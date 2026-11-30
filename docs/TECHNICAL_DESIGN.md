@@ -34,7 +34,10 @@ against the code committed with them. LOG-2's second step (30 Nov 2026) added
 section 10's record archives with section 3's setting and data-table rows,
 written against the code committed with them. LOG-2's third step, C1 (30 Nov
 2026), added section 10's trims that keep what they drop, with section 3's
-data-table row, written against the code committed with it.
+data-table row, written against the code committed with it. Its fourth, C2 (30
+Nov 2026), added section 10's records written over that keep their old
+version, with section 3's data-table row, written against the code committed
+with it.
 
 **PDF:** [StockAgent-Three-Loops.pdf](StockAgent-Three-Loops.pdf), generated from this Markdown.
 
@@ -317,7 +320,7 @@ evidence.
 | `telemetry.db`: `job_runs` | One row per scheduled job run, and per session a daily review run by hand reviewed (no `scheduled_for`, a `manual:` note), kept with no cap: when it was due, started and finished, its status, its expected and produced counts, its error class, and Railway's deploy id and commit (section 9). |
 | `telemetry.db`: `budget_readings` | One row per provider balance read (SA-035, section 10), kept with no cap: the provider (`openrouter`, `serper`), the time, `ok` or `dark`, what is left (USD for OpenRouter, credits for Serper) and, for OpenRouter, the limit, the UTC day's, week's, month's and all-time usage and the reset period; and a dark read's error class. A dark read, or an OpenRouter key with no limit, has no remaining (NULL), never 0. No key is stored. |
 | `data/scheduler_job_outcomes.json`; `data/watchdog_state.json` | Each scheduled job's last run (the `job_runs` fields and the job's own detail, including the daily review's per-ticker outcomes; a failed run without its own detail keeps the earlier one, with `detail_from`), and milestone state. Not proof of financial performance. |
-| `data/archive/` | What a retention rule moves out of a folder the product reads (section 10): `macro_news/` (each day's news feed past 90 days) and `removed_tickers/<sector>/<TICKER>-<UTC time>/` (a removed ticker's prediction folder). What a trim drops when it rewrites a record (section 10): `predictions/` (each dossier's, ledger's and weight-observation file's `<name>.dropped.jsonl`, at the same path as the file), `ipo/` (pruned demand snapshots and verdicts), `delivery/alerts_sent.jsonl`, `events/ownership/<SYMBOL>.dropped.jsonl`, `logs/api_usage_months.jsonl`, and any of those files found unreadable (`<name>.unreadable-<UTC time>`). An account's value-history points past the cap are in its own `portfolio/<user>/archive/value_history.jsonl`. Nothing reads it or prunes it; the nightly backup keeps it; it is outside every folder the evaluators walk. |
+| `data/archive/` | What a retention rule moves out of a folder the product reads (section 10): `macro_news/` (each day's news feed past 90 days) and `removed_tickers/<sector>/<TICKER>-<UTC time>/` (a removed ticker's prediction folder). What a trim drops when it rewrites a record (section 10): `predictions/` (each dossier's, ledger's and weight-observation file's `<name>.dropped.jsonl`, at the same path as the file), `ipo/` (pruned demand snapshots and verdicts), `delivery/alerts_sent.jsonl`, `events/ownership/<SYMBOL>.dropped.jsonl`, `logs/api_usage_months.jsonl`, and any of those files found unreadable (`<name>.unreadable-<UTC time>`). What a save writing over a record replaces (section 10), at the record's own path with `.dropped.jsonl`: `predictions/` (envelopes, feedback and control logs, weight memory, off-market signals, the cold store, prompt enhancements, `_regime_state`, `<sector>/_seasonal_validation`), `eval/` (scorecards, learning evidence), `discovery/` (`shelf`, `screens/`), `ops/watch_report`, `ipo/ipo_history.dropped.jsonl`, and the owner's settings files at its top. An account's value-history points past the cap, and what a save replaces in its `portfolio.json`, digests, briefs and weekly reviews, are in its own `portfolio/<user>/archive/`. Nothing reads it or prunes it; the nightly backup keeps it; it is outside every folder the evaluators walk. |
 | `data/backups/` | Local rotation of the last 7 archives (and if older, the newest whose drill passed and the newest that passed with every file), each with its manifest, and `backup_status.json` (the last restore drill, any file not archived, and the off-site result). An encrypted copy goes outside the volume once a target is configured (section 10). A local archive is not off-site recovery. |
 
 PortfolioStore's JSONL ledger is the authoritative advice source. The
@@ -4905,9 +4908,9 @@ unchanged.
   replaced thesis, flow note or business summary, guidance and questions
   beyond their caps, dropped signatures, and the earlier version of any entry
   that changed. Its save stamp, version, signature counter and event
-  watermark are left out. For a ledger it is only what its trims cut: each
-  factor's miss events beyond 12 and each lesson's evidence lines beyond the
-  cap. For the weight observations, those beyond 260 and a re-run's replaced
+  watermark are left out. For a ledger, each factor's miss events beyond 12
+  and each lesson's evidence lines beyond the cap (from step C2, below,
+  everything else a save changes too). For the weight observations, those beyond 260 and a re-run's replaced
   one. A shareholding file keeps its quarters beyond the newest 8 the same way.
   A file that cannot be read is moved into that folder as
   `<name>.unreadable-<UTC time>`, never written over.
@@ -4930,6 +4933,46 @@ Example: on 1 Mar 2027 the first feed update that adds news finds 1 Dec
 2026's feed past 90 days. Before LOG-2 it was deleted; now it moves to
 `data/archive/macro_news/2026-12-01_macro_feed.json`, and the daily review,
 which reads `data/macro_news/` only, sees the same 90 days as before.
+
+**Records written over keep their old version (LOG-2 step C2).** A save that
+writes over a record file first compares the file on disk with the new version
+and appends what the old one held that the new one lacks, as one line
+`{archived_at, what, reason, dropped}`, to the same path under `data/archive/`
+with `.dropped.jsonl` (for an account's files, its own
+`portfolio/<user>/archive/`). When that append fails, the file is not written
+(the save raises or logs, as a failed write does). A file that cannot be read is
+moved into that folder as `<name>.unreadable-<UTC time>`, never written over.
+Readers still read only the live file. Save stamps and run markers are left out,
+so a save that changes nothing else writes no line.
+
+- **Where:** `portfolio.json` (so a holding removed without a cash figure is
+  kept), digests, briefs and weekly reviews; a forecast envelope (its rows
+  compared by date, so a daily revision keeps each row's replaced confidence,
+  agent scores, assumptions and counts, not whole rows), a feedback log's
+  replaced entry, control logs, the weight memory, off-market signals; whole
+  learning ledgers (lessons compared by lesson id: a lesson's earlier
+  confidence and counters, a lesson moved out) and the lesson cold store (a
+  resurrected lesson); prompt enhancements, the market regime state, seasonal
+  validation, a month's scorecard and learning evidence made again, the day's
+  screen run again, the shelf (ideas by symbol), the weekly watch report, the
+  owner's settings (agent weights, task flags, watchlist, category tickers,
+  managed tickers) and the news feed's day file.
+- **Rows:** the IPO history keeps a replaced row (or an earlier duplicate the
+  rewrite folds) in `data/archive/ipo/ipo_history.dropped.jsonl`; a second
+  publish of a stock's verdict for the same day copies the row it changes into
+  `ticker_verdicts_archive` (reason `replaced_same_day`) in the same
+  transaction, and writes nothing when that copy fails.
+- **Not kept, by design:** push subscriptions removed by the person or by the
+  push service (channel credentials, not records), and bookkeeping of what was
+  already sent or checked (the watchdog's, the watch report's and the ops
+  alerts' state, the event feed's watermark). Caches of public data are fetched
+  again. [DELETIONS.md](modules/DELETIONS.md) lists each with its reason.
+
+Example: on 6 Jan the 16:30 review revises TCS's remaining forecast rows from
+confidence 0.60 to 0.55. The envelope the next decision reads holds 0.55, as
+before; `data/archive/predictions/<sector>/TCS/TCS_2026-01_prediction_envelope.dropped.jsonl`
+gains one line holding each revised row's earlier confidence, agent scores and
+revision count, keyed by its date.
 
 Local backup files and healthy HTTP responses do not prove recovery or
 successful jobs. The nightly drill proves that an archive restores; only a

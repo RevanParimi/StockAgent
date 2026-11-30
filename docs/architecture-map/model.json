@@ -632,9 +632,10 @@
     "services/data/fetchers/bulk_block.py",
     "services/data/fetchers/corporate_action_list.py",
     "services/data/stores/eod_store.py",
+    "services/data/stores/record_archive.py",
     "src/backend/shared/schemas/discovery.py"
    ],
-   "lines": 172,
+   "lines": 179,
    "owner": "M6.2",
    "path": "core/discovery/screen.py"
   },
@@ -656,13 +657,14 @@
     "core/intelligence/rl/nse_calendar.py",
     "core/portfolio/promotion.py",
     "core/portfolio/store.py",
+    "services/data/stores/record_archive.py",
     "services/data/stores/score_store.py",
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/pipeline/verdict_shadow.py",
     "src/backend/shared/schemas/discovery.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 1092,
+   "lines": 1114,
    "owner": "M6.3",
    "path": "core/discovery/shelf.py"
   },
@@ -817,9 +819,10 @@
    "imports": [
     "core/config/settings/__init__.py",
     "core/schemas/feedback.py",
-    "services/clients/llm_client.py"
+    "services/clients/llm_client.py",
+    "services/data/stores/record_archive.py"
    ],
-   "lines": 554,
+   "lines": 563,
    "owner": "M4.1",
    "path": "core/intelligence/prompt_enhancer/enhancer.py"
   },
@@ -841,9 +844,10 @@
   },
   {
    "imports": [
-    "core/config/settings/__init__.py"
+    "core/config/settings/__init__.py",
+    "services/data/stores/record_archive.py"
    ],
-   "lines": 321,
+   "lines": 347,
    "owner": "M4.5",
    "path": "core/intelligence/regime/state.py"
   },
@@ -1035,9 +1039,10 @@
     "core/intelligence/rl/eval/metrics.py",
     "core/intelligence/rl/stores/prediction_store.py",
     "core/schemas/feedback.py",
+    "services/data/stores/record_archive.py",
     "src/backend/shared/pipeline/verdict_shadow.py"
    ],
-   "lines": 727,
+   "lines": 735,
    "owner": "M11.2",
    "path": "core/intelligence/rl/eval/learning_evidence.py"
   },
@@ -1066,9 +1071,10 @@
     "core/intelligence/rl/eval/metrics.py",
     "core/intelligence/rl/stores/prediction_store.py",
     "core/schemas/feedback.py",
+    "services/data/stores/record_archive.py",
     "src/backend/shared/schemas/scorecard.py"
    ],
-   "lines": 437,
+   "lines": 445,
    "owner": "M11.2",
    "path": "core/intelligence/rl/eval/scorecard.py"
   },
@@ -1112,9 +1118,10 @@
    "imports": [
     "core/config/settings/__init__.py",
     "core/intelligence/rl/provenance.py",
-    "core/schemas/feedback.py"
+    "core/schemas/feedback.py",
+    "services/data/stores/record_archive.py"
    ],
-   "lines": 594,
+   "lines": 631,
    "owner": "M4.4",
    "path": "core/intelligence/rl/stores/ledger_propagator.py"
   },
@@ -1135,7 +1142,7 @@
     "src/backend/shared/schemas/dossier.py",
     "src/backend/shared/schemas/scorecard.py"
    ],
-   "lines": 713,
+   "lines": 743,
    "owner": "M4",
    "path": "core/intelligence/rl/stores/prediction_store.py"
   },
@@ -1289,9 +1296,10 @@
   },
   {
    "imports": [
-    "core/schemas/feedback.py"
+    "core/schemas/feedback.py",
+    "services/data/stores/record_archive.py"
    ],
-   "lines": 273,
+   "lines": 282,
    "owner": "M4.2",
    "path": "core/intelligence/seasonal/validator.py"
   },
@@ -1340,9 +1348,10 @@
   },
   {
    "imports": [
-    "core/ipo/ledger.py"
+    "core/ipo/ledger.py",
+    "services/data/stores/record_archive.py"
    ],
-   "lines": 125,
+   "lines": 142,
    "owner": "M8.1",
    "path": "core/ipo/history.py"
   },
@@ -1546,9 +1555,10 @@
     "core/ops/watchdog/checks.py",
     "core/ops/watchdog/registry.py",
     "core/ops/watchdog/watches.py",
-    "core/utils/atomic_io.py"
+    "core/utils/atomic_io.py",
+    "services/data/stores/record_archive.py"
    ],
-   "lines": 240,
+   "lines": 246,
    "owner": "M12.1",
    "path": "core/ops/watchdog/report.py"
   },
@@ -1929,9 +1939,10 @@
     "core/portfolio/costs.py",
     "core/utils/atomic_io.py",
     "services/data/stores/atlas_store.py",
+    "services/data/stores/record_archive.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 673,
+   "lines": 701,
    "owner": "M5",
    "path": "core/portfolio/store.py"
   },
@@ -2264,9 +2275,10 @@
   {
    "imports": [
     "core/config/settings/__init__.py",
-    "core/utils/atomic_io.py"
+    "core/utils/atomic_io.py",
+    "services/data/stores/record_archive.py"
    ],
-   "lines": 328,
+   "lines": 334,
    "owner": "M1.4",
    "path": "services/api/log_buffer.py"
   },
@@ -2471,7 +2483,7 @@
     "src/backend/shared/schemas/dossier.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 4080,
+   "lines": 4087,
    "owner": "M10.4",
    "path": "services/api/routes/ui_data.py"
   },
@@ -2525,7 +2537,7 @@
     "services/data/stores/record_archive.py",
     "src/backend/shared/config/settings/__init__.py"
    ],
-   "lines": 283,
+   "lines": 295,
    "owner": "M2.4",
    "path": "services/background/macro_news_cache.py"
   },
@@ -2957,7 +2969,7 @@
   },
   {
    "imports": [],
-   "lines": 308,
+   "lines": 387,
    "owner": "M1.4",
    "path": "services/data/stores/record_archive.py"
   },
@@ -2989,9 +3001,10 @@
   {
    "imports": [
     "core/intelligence/rl/stores/prediction_store.py",
-    "services/data/stores/atlas_store.py"
+    "services/data/stores/atlas_store.py",
+    "services/data/stores/record_archive.py"
    ],
-   "lines": 144,
+   "lines": 160,
    "owner": "M1.4",
    "path": "services/data/verdict_store.py"
   },
@@ -5317,7 +5330,7 @@
         },
         {
          "children": [],
-         "text": "archive/                          what retention moves out (LOG-2): macro_news/,\n                                removed_tickers/; what trims drop: predictions/,\n                                ipo/, delivery/, events/, logs/; no reader opens it"
+         "text": "archive/                          what retention moves out (LOG-2): macro_news/,\n                                removed_tickers/; what trims drop and what a save\n                                writing over a record replaces, at the record's own\n                                path: predictions/, ipo/, delivery/, events/, logs/,\n                                eval/, discovery/, ops/; no reader opens it"
         },
         {
          "children": [],
@@ -5346,7 +5359,7 @@
         },
         {
          "children": [],
-         "text": "a trim rewrites a record with less only after what it drops is appended to\narchive/ (an account's value history: portfolio/<user>/archive/); the append\nfails ─► nothing rewritten; an unreadable record is moved there, never written over"
+         "text": "a trim, or a save writing over a record, rewrites it only after what the old\nversion held that the new one lacks is appended to archive/ (an account's\nfiles: portfolio/<user>/archive/); the append fails ─► nothing rewritten; an\nunreadable record is moved there, never written over"
         },
         {
          "children": [],
@@ -11014,7 +11027,7 @@
   ]
  },
  "stamp": {
-  "commit": "c9ae6d8de1c5ec8573b0063f150b8bd16b200c72",
+  "commit": "22095a8aae5546df0c58a09067f0367decf24ba7",
   "uncommitted_code": true
  },
  "stores": [
@@ -11098,7 +11111,7 @@
    "holds": "holdings, cash, every trade",
    "id": "S.portfolio",
    "name": "Portfolio ledger",
-   "path": "data/portfolio/<user>/ (transactions.jsonl is the authority; portfolio.json derived)",
+   "path": "data/portfolio/<user>/ (transactions.jsonl is the authority; portfolio.json derived; what a save replaces in archive/portfolio.dropped.jsonl)",
    "readers": [
     "M5.1",
     "M5.7",
@@ -11130,7 +11143,7 @@
    "holds": "equity at each review, the daily digest, the weekly scorecard",
    "id": "S.history",
    "name": "Value history, digests and results",
-   "path": "data/portfolio/<user>/value_history.jsonl (points past 400 in archive/value_history.jsonl), digests/, weekly_scorecard.jsonl, executable_prices.jsonl",
+   "path": "data/portfolio/<user>/value_history.jsonl (points past 400 in archive/value_history.jsonl), digests/ (a same-day rewrite's replaced lines in archive/digests/), weekly_scorecard.jsonl, executable_prices.jsonl",
    "readers": [
     "M5.7",
     "M9.2",
@@ -11417,7 +11430,7 @@
    "code": [
     "services/data/stores/atlas_store.py::enabled"
    ],
-   "holds": "user instruments, verdict projections, the outbox, feedback; old verdicts and sent or dead messages in archive tables",
+   "holds": "user instruments, verdict projections, the outbox, feedback; old verdicts, a day's verdict replaced by a second publish, and sent or dead messages in archive tables",
    "id": "S.atlas",
    "name": "Atlas user plane",
    "path": "data/atlas.db",
@@ -11477,10 +11490,10 @@
    ]
   },
   {
-   "holds": "news feeds past 90 days and removed tickers' prediction folders (LOG-2 step B); what trims drop, as *.dropped.jsonl or the rows themselves: dossiers, ledgers, weight observations, IPO rows, sent alerts, shareholding quarters, a month's search counters (step C); no reader opens it; in the nightly backup",
+   "holds": "news feeds past 90 days and removed tickers' prediction folders (LOG-2 step B); what trims drop, as *.dropped.jsonl or the rows themselves: dossiers, ledgers, weight observations, IPO rows, sent alerts, shareholding quarters, a month's search counters (step C1); what a save writing over a record replaces: envelopes, feedback and control logs, weight memory, the whole ledgers, the cold store, prompt enhancements, the regime, seasonal validation, scorecards, the learning evidence, the day's screen, the shelf, the watch report, the IPO history, the owner's settings (step C2); no reader opens it; in the nightly backup",
    "id": "S.recordarchive",
    "name": "Record archive",
-   "path": "data/archive/ (macro_news/, removed_tickers/, predictions/, ipo/, delivery/, events/, logs/)",
+   "path": "data/archive/ (macro_news/, removed_tickers/, predictions/, ipo/, delivery/, events/, logs/, eval/, discovery/, ops/, and the owner's settings files' *.dropped.jsonl)",
    "readers": [
     "M12.4",
     "ext.owner"
@@ -11488,13 +11501,20 @@
    "writers": [
     "M1.4",
     "M2.4",
+    "M4.1",
     "M4.2",
     "M4.3",
     "M4.4",
+    "M4.5",
     "M5.6",
+    "M6.2",
+    "M6.3",
     "M7.1",
     "M8.1",
-    "M9.3"
+    "M9.3",
+    "M10.4",
+    "M11.2",
+    "M12.1"
    ]
   },
   {

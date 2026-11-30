@@ -569,12 +569,20 @@ def build_learning_evidence(
 
 def save_report(report: dict) -> tuple[Path, Path]:
     """Write {LEARNING_EVIDENCE_DIR}/{last-month}_evidence.{json,txt}
-    atomically. Returns (json_path, txt_path)."""
+    atomically. Returns (json_path, txt_path).
+
+    LOG-2 step C2: a month's report made again keeps what the earlier JSON
+    held that the new one does not, in data/archive/<same path>/
+    <month>_evidence.dropped.jsonl, first; when that cannot be written, this
+    raises and both files stay. The .txt is rendered from the JSON."""
+    from services.data.stores import record_archive
+
     out_dir = Path(getattr(settings, "LEARNING_EVIDENCE_DIR", "data/eval/learning_evidence"))
     out_dir.mkdir(parents=True, exist_ok=True)
     stem = f"{report['months'][-1]}_evidence"
 
     json_path = out_dir / f"{stem}.json"
+    record_archive.keep_previous(json_path, report, what="learning_evidence")
     tmp = json_path.with_suffix(".tmp")
     tmp.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     tmp.replace(json_path)

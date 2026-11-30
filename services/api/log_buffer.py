@@ -29,6 +29,7 @@ from pathlib import Path
 from filelock import FileLock
 
 from core.utils.atomic_io import atomic_write_text
+from services.data.stores import record_archive
 
 # ---------------------------------------------------------------------------
 # Ring buffer — last 1 000 log records
@@ -202,6 +203,11 @@ def load_managed_tickers() -> list[dict]:
 def save_managed_tickers(tickers: list[dict]) -> None:
     # Temp file + rename (FIX-028): a write cut short must never leave a torn
     # file, which load_managed_tickers would replace with the five-ticker seed.
+    # LOG-2 step C2: an entry the new list drops or changes (a removed or
+    # paused ticker, as it was) is kept first in
+    # data/archive/managed_tickers.dropped.jsonl; when that fails this raises
+    # and the file stays as it was.
+    record_archive.keep_previous(_MANAGED_TICKERS_PATH, tickers, what="managed_tickers")
     atomic_write_text(_MANAGED_TICKERS_PATH, json.dumps(tickers, indent=2))
     abs_path = _MANAGED_TICKERS_PATH.resolve()
     _log.info(

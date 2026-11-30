@@ -23,6 +23,7 @@ from datetime import datetime
 from pathlib import Path
 
 from core.config import settings
+from services.data.stores import record_archive
 from core.intelligence.rl.eval.baselines import (
     always_up_accuracy,
     persistence_accuracy,
@@ -332,13 +333,20 @@ def _compute_deltas(sc: MonthlyScorecard, base_dir: Path) -> dict[str, float]:
 # ---------------------------------------------------------------------------
 
 def save_scorecard(sc: MonthlyScorecard) -> Path:
-    """Write {SCORECARD_DIR}/{month}_scorecard.json atomically. Returns the path."""
+    """Write {SCORECARD_DIR}/{month}_scorecard.json atomically. Returns the path.
+
+    LOG-2 step C2: a month's scorecard run again keeps what the earlier one
+    held that the new one does not (its grades, as they were) in
+    data/archive/<same path>/<month>_scorecard.dropped.jsonl first; when that
+    cannot be written, this raises and the earlier file stays."""
     out_dir = Path(settings.SCORECARD_DIR)
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"{sc.month}_scorecard.json"
+    data = sc.model_dump()
+    record_archive.keep_previous(path, data, what="monthly_scorecard")
     tmp = path.with_suffix(".tmp")
     tmp.write_text(
-        json.dumps(sc.model_dump(), indent=2, ensure_ascii=False), encoding="utf-8"
+        json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8"
     )
     tmp.replace(path)
     return path

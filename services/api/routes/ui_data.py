@@ -44,6 +44,7 @@ from services.api.auth import (
     require_owner,
 )
 from services.data.stores import atlas_store   # Atlas C5 per-user watchlist gate (flag)
+from services.data.stores import record_archive
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/ui", tags=["UI"])
@@ -56,6 +57,16 @@ _CUSTOM_TASKS_PATH   = Path("data/agent_tasks.json")
 _WATCHLIST_PATH      = Path("data/watchlist.json")
 # User-customised category ticker lists (overrides hardcoded _CATEGORIES tickers)
 _CATEGORY_TICKERS_PATH = Path("data/category_tickers.json")
+
+
+def _write_setting(path: Path, data, *, indent: int | None = 2) -> None:
+    """Write one of the owner's settings files. LOG-2 step C2: what the file
+    held that `data` drops (an earlier weight, a removed ticker) is kept
+    first in data/archive/<name>.dropped.jsonl; when that cannot be written
+    this raises and the file stays as it was."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    record_archive.keep_previous(path, data, what=path.stem)
+    path.write_text(json.dumps(data, indent=indent), encoding="utf-8")
 # Root directory where RL prediction envelopes are stored (sector/ticker/cycle.json)
 _PREDICTIONS_DIR = Path("data/predictions")
 _RL_INDEX_NAMES = frozenset({"SENSEX", "NIFTY", "NIFTY50", "NSEI", "BSESN"})
@@ -566,8 +577,7 @@ def _save_custom_weights(sector: str, overrides: dict[str, float]) -> None:
     except Exception:
         pass
     existing[sector] = overrides
-    _CUSTOM_WEIGHTS_PATH.parent.mkdir(parents=True, exist_ok=True)
-    _CUSTOM_WEIGHTS_PATH.write_text(json.dumps(existing, indent=2), encoding="utf-8")
+    _write_setting(_CUSTOM_WEIGHTS_PATH, existing)
 
 
 def _build_agents_response(sector: str = "automobile") -> dict:
@@ -1148,8 +1158,7 @@ async def get_agent_tasks() -> dict:
 @router.put("/agents/tasks", summary="Persist user task toggle state to data/agent_tasks.json")
 async def update_agent_tasks(body: _TaskFlagsBody,
                              _owner: dict = Depends(require_owner)) -> dict:
-    _CUSTOM_TASKS_PATH.parent.mkdir(parents=True, exist_ok=True)
-    _CUSTOM_TASKS_PATH.write_text(json.dumps(body.flags, indent=2), encoding="utf-8")
+    _write_setting(_CUSTOM_TASKS_PATH, body.flags)
     logger.info("[ui/agents/tasks] Saved task flags: %d agents", len(body.flags))
     return {"status": "ok", "flags": body.flags}
 
@@ -1259,8 +1268,7 @@ async def update_watchlist(body: _WatchlistBody,
             s for s in _clean_symbols(body.add) if s in valid_syms and s not in current]
     else:
         sanitized = [s for s in _clean_symbols(body.watchlist) if s in valid_syms]
-    _WATCHLIST_PATH.parent.mkdir(parents=True, exist_ok=True)
-    _WATCHLIST_PATH.write_text(json.dumps(sanitized), encoding="utf-8")
+    _write_setting(_WATCHLIST_PATH, sanitized, indent=None)
     logger.info("[ui/watchlist] Saved watchlist: %s", sanitized)
     return {"watchlist": sanitized}
 
@@ -1320,8 +1328,7 @@ async def update_category_tickers(key: str, body: _CategoryTickersBody,
             updated.append(sym)
 
     overrides[key] = updated
-    _CATEGORY_TICKERS_PATH.parent.mkdir(parents=True, exist_ok=True)
-    _CATEGORY_TICKERS_PATH.write_text(json.dumps(overrides, indent=2), encoding="utf-8")
+    _write_setting(_CATEGORY_TICKERS_PATH, overrides)
     logger.info("[ui/categories] Updated %s tickers: %s", key, updated)
 
     cats = _resolved_categories()

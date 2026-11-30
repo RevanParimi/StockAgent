@@ -18,8 +18,10 @@ true by function name, so a moved line does not make it stale.
   when the copy fails. No `pending` line is left.
 - **Trims keep what they drop from LOG-2 step C1** (accepted by its fresh review on 30 Nov
   2026; production still drops them until it is deployed): each row of
-  "Trims" below says where. **Still dropped:** the older versions of files overwritten in
-  place, which are **step C2**.
+  "Trims" below says where.
+- **Records written over keep their old version from LOG-2 step C2** (implemented 30 Nov
+  2026 on `story/LOG-2`, waiting for its fresh review; production still writes over
+  them): each row of "Files overwritten in place" below says where, or why it may go.
 - **Fixed in step A:** the operations backlog. A pruned or re-triaged issue is first copied into
   `error_issues_archive` (`core/ops/error_backlog.py`).
 - **A new delete now fails CI** (`scripts/ci/check_deletions.py`) until it is listed with its
@@ -82,7 +84,7 @@ what the product did, except where a row says what is lost.
 
 | What | Source | Why it may go |
 |---|---|---|
-| Local backups beyond the newest 7 | `services/data/backup.py:370`, `:379` | copies of live data (the newest that passed its drill, and the newest whole one, stay). 25 MB a night: keeping all would fill the volume in about 5 months. **Lost with them:** older versions of files that are overwritten in place |
+| Local backups beyond the newest 7 | `services/data/backup.py:370`, `:379` | copies of live data (the newest that passed its drill, and the newest whole one, stay). 25 MB a night: keeping all would fill the volume in about 5 months. Older versions of files written over are kept in `data/archive/` from step C2, so they no longer go with the backups |
 | Off-site backup copies beyond 30 | `services/data/offsite.py:232`, `:356` | copies; no off-site target is set today |
 | A day's plain console file | `services/data/stores/console_archive.py:223`, `:238` (`:235` a half-made gzip) | only after its gzipped copy reads back the same |
 | Daily price files older than 550 sessions | `services/data/stores/eod_store.py:111` | a cache of NSE's public daily files; the first backfill fetched about two years of past days, and `fetch_day` asks for any day. That NSE will always serve them is not verified. **Say if you want them kept anyway** (about 4 MB a month). A setting of `discovery.history_days: 0` would delete them all (BACKLOG B-96) |
@@ -138,30 +140,50 @@ nothing reads either archive.
 **Not kept, by design (on the owner's list above, "Disposable"):** the working memory and the proposals a
 cap refuses before they are stored.
 
-### Files overwritten in place (step C2 checks which is the only copy of a record)
+### Files overwritten in place (kept from step C2)
 
-The writer keeps no old version (the dossier, the ledgers, the weight observations and the
-shareholding file keep what a save drops from step C1, above). Step A did **not** trace for each whether its history is kept
-elsewhere, except where this says so.
+A save that writes over one of these first appends what the old version held that the
+new one lacks (`record_archive.keep_previous`: the same comparison as the trims, one line
+`{archived_at, what, reason, dropped}`) to the same path under `data/archive/` with
+`.dropped.jsonl`, or, for an account's files, to its own `portfolio/<user>/archive/`.
+Lists of records are compared record by record where a key names them (envelope rows by
+date, lessons by id, shelf ideas by symbol), so a change keeps the changed fields, not
+the whole record. Save stamps and run markers are left out. When the append fails, the
+file is not written; an unreadable file is moved there as `<name>.unreadable-<UTC
+time>`. Readers read only the live file, so what each sees is unchanged.
 
-| File | Note |
-|---|---|
-| `portfolio.json` (`core/portfolio/store.py:172`) | trades are in `transactions.jsonl`. **A holding removed from a portfolio with no cash figure leaves no row** (`services/api/routes/portfolio_api.py` `delete_holding`) |
-| the predictions tree: envelopes, feedback logs, ledgers, dossiers, weight memory | `archive_envelope` copies an envelope before some re-forecasts; not every writer is traced |
-| the owner's settings: `agent_weights.json`, `agent_tasks.json`, `watchlist.json`, `category_tickers.json` (`ui_data.py:570`, `:1152`, `:1263`, `:1324`), `managed_tickers.json` (`log_buffer.py:205`) | no history found |
-| `discovery/shelf.json` | its changes are appended to `shelf_events.jsonl` |
-| the market regime (`regime/state.py:114`, `:319`), prompt enhancements (`enhancer.py:550`), the learning evidence report (`learning_evidence.py:580`) | not traced |
-| the IPO history file (`core/ipo/history.py:107`, `:124`; run by `scripts/ipo_backfill.py`) | the code calls it "the only copy"; a symbol's earlier row is not kept |
-| a stock's shared verdict row for a day (`services/data/verdict_store.py:135`) | a second publish that day replaces it |
-| a day's stored weekly screen (`core/discovery/screen.py:159`), which is graded later | a second run that day replaces it |
-| the weekly watch report (`core/ops/watchdog/report.py:225`) and the watchdog's state (`runner.py:42`) | no history found; last week's report then survives as its outbox message, deleted after 30 days |
-| push subscriptions (`core/delivery/channels.py:96`, `:569`) | removed when the person unsubscribes, **and automatically when a send answers 400, 403, 404 or 410** (a wrong push key, 403, would remove them all) |
+| File | Source | Kept in (step C2) | When the archive cannot be written |
+|---|---|---|---|
+| `portfolio.json`, digests, briefs, weekly reviews | `core/portfolio/store.py` `_write_json` | `portfolio/<user>/archive/<same path>.dropped.jsonl` (`updated_at`, `last_autopilot_run` left out). A holding removed without a cash figure is now there, whole. Account deletion removes it with the folder | `RuntimeError`, as for a failed write; nothing written |
+| Forecast envelopes | `prediction_store.py` `save_envelope` | `data/archive/predictions/<sector>/<T>/<cycle>_prediction_envelope.dropped.jsonl`, rows compared by date (a daily revision keeps each row's earlier confidence, agent scores, assumptions, counts). A re-forecast's whole envelope is also still copied to `archived_envelopes/`, as before | `RuntimeError`; the callers log it, as a failed write |
+| Feedback logs, control logs, the weight memory, off-market signals | `prediction_store.py` | the same folder (a re-run's replaced feedback entry, the weight memory's earlier weights without its stamp) | as above |
+| The three learning ledgers, whole | `prediction_store.py` `save_*_ledger` | the same files as step C1's, lessons compared by id: a lesson's earlier confidence and counters, a lesson moved out, the miss counters, and C1's cut evidence and miss events (`last_updated` left out) | as above |
+| The lesson cold store | `ledger_propagator.py` `_save_cold_store` | `<T>_archived_lessons.dropped.jsonl`, by lesson id: a lesson resurrected into the ledger is kept before the cold store forgets it (its ledger save comes after) | `RuntimeError`, as for a failed write |
+| Prompt enhancements | `enhancer.py` `save_enhancements` | `<cycle>_prompt_enhancements.dropped.jsonl` beside the ledgers' | raises; the forecast logs it and goes on with the earlier file |
+| The market regime | `regime/state.py` `_write_state`, `_write_state_with_marker` | `data/archive/predictions/_regime_state.dropped.jsonl`: each day's replaced streak, label and day marker | logged; the state is not written (deployment then reads no label for the day, as for a failed write) |
+| Seasonal validation | `seasonal/validator.py` `save_state` | `data/archive/predictions/<sector>/_seasonal_validation.dropped.jsonl` | raises, as a failed write |
+| A month's scorecard, learning evidence | `scorecard.py` `save_scorecard`, `learning_evidence.py` `save_report` | `data/archive/eval/scorecards/`, `.../learning_evidence/` (the `.txt` is rendered from the JSON) | raises; the earlier file stays |
+| A day's screen run again | `discovery/screen.py` `_persist` | `data/archive/discovery/screens/<date>_screen.dropped.jsonl` | logged; the first run's file stays |
+| The shelf | `discovery/shelf.py` `save` | `data/archive/discovery/shelf.dropped.jsonl`, ideas by symbol (an idea's fields before a re-dive, an idea that left). Its one-line-per-change events log stays as it was | raises, as a failed write |
+| The weekly watch report | `ops/watchdog/report.py` `_save_json` | `data/archive/ops/watch_report.dropped.jsonl` (last week's report) | logged; not written |
+| The owner's settings: `agent_weights.json`, `agent_tasks.json`, `watchlist.json`, `category_tickers.json`, `managed_tickers.json` | `ui_data.py` `_write_setting`, `_save_custom_weights`; `log_buffer.py` `save_managed_tickers` | `data/archive/<name>.dropped.jsonl` (a removed ticker, an earlier weight). A torn weights file is moved aside instead of being read as empty and written over | raises (the request fails); the file stays |
+| The news feed's day file | `macro_news_cache.py` `_save_file` | `data/archive/macro_news/<date>.dropped.jsonl` (a refresh only adds, so normally nothing); a torn day file is moved aside instead of written over | logged; not written |
+| The IPO history (`core/ipo/history.py` `upsert`, `upsert_many`; "the only copy") | `IpoHistoryStore._rewrite` | `data/archive/ipo/ipo_history.dropped.jsonl`: a symbol's replaced row, and an earlier duplicate the rewrite folds, each as one line | raises; the file stays whole |
+| A stock's shared verdict row for a day (`ticker_verdicts`) | `services/data/verdict_store.py` `publish_projection` | `ticker_verdicts_archive`, reason `replaced_same_day`, in the same transaction, only when a field changes | rolled back; returns False, as for any failed publish |
 
-Other writers seen are caches (market, search, company-profile, symbol, surveillance,
-corporate-event and IPO calendar files), the job outcomes view (every run is in `job_runs`) and
-the ops-alert and watch-report bookkeeping of what was already sent. **This table is what
-reading found; it is not proof that nothing else is overwritten** (the predictions tree's
-writers are not all traced).
+**Disposable: written over, and may stay so** (on the owner's list):
+
+| What | Source | Why it may go |
+|---|---|---|
+| Push subscriptions | `core/delivery/channels.py` `PushStore.remove` | a browser's delivery address and keys, not a record: removed when the person unsubscribes, or when a send answers 400, 403, 404 or 410. A wrong push key would answer 403 for all of them and remove every one (BACKLOG B-99) |
+| Bookkeeping of what was already sent or checked | the watchdog's state (`runner.py`), the watch report's `watch_report_state.json`, the ops alerts' state (`ops_alerts.py`), the event feed's `state.json`, the Atlas prep marker, the self-heal checkpoint, the nightly audit summary | each says only what was already done; the notices sent are in the outbox and its archive, each run in `job_runs`, each grade in the audit store |
+| The job outcomes view | `job_outcomes.py` | every run is in telemetry's `job_runs` |
+| Caches of public or fetched data | the market, search, company-profile, symbol, surveillance, corporate-event, corporate-action, bulk and block deal, listing, index-watch and IPO calendar files; the insider filings cache (`insider.py`); the IPO research and extraction caches (`ipo/research.py`, `ipo/deep_dive.py`); the holiday calendar | fetched again; what a decision took from them is in its own record (an IPO's verdict, a dive, an envelope) |
+
+Writers under `scripts/` that write into the repository (the documents, the map) are not
+data. **This table is what reading found** (each `write_text`, atomic write and rename
+under `core/`, `services/` and `src/` was looked at on 30 Nov 2026); a new writer gets
+past CI, so reviews must look for one.
 
 ### Moves that already keep everything
 
@@ -198,14 +220,15 @@ Volume, 30 Nov: 4,614 MB, **498 MB used, 4,100 MB free**.
 | News feeds | 32 KB a day | 1 MB |
 | Chat, backlog copies | small rows, rare events | under 1 MB |
 | What trims drop (step C1) | **an estimate, not measured:** up to about 2 KB a day for each of the 60 managed stocks whose full dossier the 16:30 review saves (3 observations, the confirmed signatures' earlier versions, a replaced thesis), over 22 sessions, plus small ledger lines | about 3 MB |
+| What saves write over (step C2) | **an estimate, not measured:** each review revises a stock's remaining forecast rows (about 15): each keeps its changed fields, about 250 bytes, so about 4 KB a stock a day; a ledger's changed lessons about 1 KB; 60 stocks, 22 sessions. Portfolios, the regime, settings, screens and reports add little | about 7 MB |
 | Removed tickers' folders | the tree is 70 MB for 325 stock folders | under 1 MB a removal |
-| **All records** | an estimate from the rows above | **about 20 MB** |
+| **All records** | an estimate from the rows above | **about 30 MB** |
 | Price files too, if wanted | 194 KB a session | 4 MB |
 
 The table counts only what keeping more would add. The volume grows already: how fast was not
 measured. If the whole of today's 498 MB (about five months, with a one-time 107 MB price
-backfill in it) were growth, it would be about 100 MB a month, so with 20 MB more the free
-space would last about three years (**an inference, on the high side for growth**). The catch
+backfill in it) were growth, it would be about 100 MB a month, so with 30 MB more the free
+space would last about two and a half years (**an inference, on the high side for growth**). The catch
 is the backups: each of the 7 local copies holds everything, so what is kept is stored up to 8
 times (compressed in the copies). **Estimate, not measured.** From step B the watchdog warns
 each morning while the volume has less than `watchdog.volume_free_warn_mb` (500 MB) free

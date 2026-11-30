@@ -57,6 +57,13 @@ and a re-run's replaced one. A file there that cannot be read is moved into
 that archive folder first. When the archive cannot be written the file is
 not rewritten (RuntimeError, as for a failed write). Readers never open the
 archive, so what they read is unchanged.
+
+LOG-2 step C2: every other save here that writes over a file keeps the same
+way what the old version held: an envelope's revised rows (compared row by
+row, by date), a feedback log's replaced entry, a control log, the weight
+memory, a day's off-market signals; and a ledger now keeps everything a save
+changes (a lesson's confidence and counters, a lesson moved to the cold
+store, the miss counters), compared lesson by lesson, by lesson id.
 """
 
 from __future__ import annotations
@@ -76,22 +83,35 @@ from services.data.stores import record_archive
 _DOSSIER_BOOKKEEPING = ("last_updated", "version", "next_signature_id", "ingested_event_keys")
 
 
-def _ledger_parts(data) -> dict:
-    """The parts of a ledger its trims cut: each factor's miss events (12
-    kept) and each lesson's evidence lines (merge_evidence's cap), the
-    evidence keyed by lesson id. Lessons that share an id pool their lines."""
+# A ledger save changes its date stamp without dropping knowledge.
+_LEDGER_BOOKKEEPING = ("last_updated",)
+# The weight memory's save stamp.
+_WEIGHT_MEMORY_BOOKKEEPING = ("last_updated",)
+
+
+def _keyed_list(data, field: str, key: str):
+    """`data` with its list `field` as a dict by `key` (record_archive.keyed),
+    so a record that changed keeps only its changed fields."""
     if not isinstance(data, dict):
-        return {}
-    evidence: dict[str, list] = {}
-    for lesson in data.get("lessons") or []:
-        if isinstance(lesson, dict):
-            evidence.setdefault(str(lesson.get("lesson_id", "")), []).extend(
-                lesson.get("evidence") or [])
-    return {"miss_events": data.get("miss_events") or {}, "evidence": evidence}
+        return data
+    return {**data, field: record_archive.keyed(data.get(field) or [], key)}
 
 
-def _ledger_trimmed(old, new) -> tuple[dict, dict]:
-    return _ledger_parts(old), _ledger_parts(new)
+def _ledger_keyed(old, new) -> tuple:
+    """LOG-2 step C2: a whole ledger, its lessons compared by lesson id (a
+    second lesson with the same id is `<id>#2`). Within a lesson, evidence
+    lines are compared as a multiset, so the lines its cap cuts are kept, as
+    in step C1; each factor's miss events too."""
+    return (_keyed_list(old, "lessons", "lesson_id"),
+            _keyed_list(new, "lessons", "lesson_id"))
+
+
+def _envelope_keyed(old, new) -> tuple:
+    """LOG-2 step C2: an envelope, its daily rows compared by date, so a daily
+    review's revision keeps each row's replaced values (confidence, agent
+    scores, assumptions, counts), not each whole row."""
+    return (_keyed_list(old, "daily_forecasts", "date"),
+            _keyed_list(new, "daily_forecasts", "date"))
 
 # ---------------------------------------------------------------------------
 # Module-level per-path locks — protect shared ledger files from concurrent
@@ -245,8 +265,9 @@ class PredictionStore:
     # ------------------------------------------------------------------
 
     def save_envelope(self, envelope: PredictionEnvelope) -> None:
-        path = self._envelope_path(envelope.cycle_id)
-        self._write_json(path, envelope.model_dump())
+        path, data = self._envelope_path(envelope.cycle_id), envelope.model_dump()
+        self._keep_dropped(path, data, what="envelope", project=_envelope_keyed)
+        self._write_json(path, data)
         logger.info("[PredictionStore] Saved envelope for cycle %s", envelope.cycle_id)
 
     def load_envelope(self, cycle_id: str | None = None) -> PredictionEnvelope | None:
@@ -331,8 +352,9 @@ class PredictionStore:
     # ------------------------------------------------------------------
 
     def save_feedback_log(self, log: DailyFeedbackLog) -> None:
-        path = self._feedback_log_path(log.cycle_id)
-        self._write_json(path, log.model_dump())
+        path, data = self._feedback_log_path(log.cycle_id), log.model_dump()
+        self._keep_dropped(path, data, what="feedback_log")
+        self._write_json(path, data)
         logger.info(
             "[PredictionStore] Saved feedback log for %s (%d entries)",
             log.cycle_id, len(log.entries),
@@ -405,8 +427,9 @@ class PredictionStore:
     # ------------------------------------------------------------------
 
     def save_control_log(self, log) -> None:
-        path = self._control_log_path(log.cycle_id)
-        self._write_json(path, log.model_dump())
+        path, data = self._control_log_path(log.cycle_id), log.model_dump()
+        self._keep_dropped(path, data, what="control_log")
+        self._write_json(path, data)
         logger.info(
             "[PredictionStore] Saved control log for %s (%d entries)",
             log.cycle_id, len(log.entries),
@@ -425,7 +448,10 @@ class PredictionStore:
     # ------------------------------------------------------------------
 
     def save_weight_memory(self, wm: WeightMemory) -> None:
-        self._write_json(self._weight_memory_path(), wm.model_dump())
+        path, data = self._weight_memory_path(), wm.model_dump()
+        self._keep_dropped(path, data, what="weight_memory",
+                           ignore=_WEIGHT_MEMORY_BOOKKEEPING)
+        self._write_json(path, data)
         logger.info(
             "[PredictionStore] Saved weight memory v%d for %s",
             wm.weight_version, self.ticker,
@@ -499,7 +525,8 @@ class PredictionStore:
 
     def save_learning_ledger(self, ledger: LearningLedger) -> None:
         path, data = self._learning_ledger_path(), ledger.model_dump()
-        self._keep_dropped(path, data, what="learning_ledger", project=_ledger_trimmed)
+        self._keep_dropped(path, data, what="learning_ledger", project=_ledger_keyed,
+                           ignore=_LEDGER_BOOKKEEPING)
         self._write_json(path, data)
         logger.info(
             "[PredictionStore] Saved learning ledger for %s (%d lessons)",
@@ -561,7 +588,8 @@ class PredictionStore:
         path.parent.mkdir(parents=True, exist_ok=True)
         with _get_shared_lock(path):
             data = ledger.model_dump()
-            self._keep_dropped(path, data, what="sector_ledger", project=_ledger_trimmed)
+            self._keep_dropped(path, data, what="sector_ledger", project=_ledger_keyed,
+                               ignore=_LEDGER_BOOKKEEPING)
             self._write_json(path, data)
         logger.info(
             "[PredictionStore] Saved sector ledger for '%s' (%d lessons)",
@@ -591,7 +619,8 @@ class PredictionStore:
         path = self._market_ledger_path()
         with _get_shared_lock(path):
             data = ledger.model_dump()
-            self._keep_dropped(path, data, what="market_ledger", project=_ledger_trimmed)
+            self._keep_dropped(path, data, what="market_ledger", project=_ledger_keyed,
+                               ignore=_LEDGER_BOOKKEEPING)
             self._write_json(path, data)
         logger.info(
             "[PredictionStore] Saved market ledger (%d lessons)", len(ledger.lessons)
@@ -647,8 +676,9 @@ class PredictionStore:
 
     def save_offmarket_signals(self, signals) -> None:
         from core.schemas.feedback import OffMarketSignals
-        path = self._dir / f"{self.ticker}_{signals.date}_offmarket.json"
-        self._write_json(path, signals.model_dump())
+        path, data = self._dir / f"{self.ticker}_{signals.date}_offmarket.json", signals.model_dump()
+        self._keep_dropped(path, data, what="offmarket_signals")
+        self._write_json(path, data)
         logger.debug("[PredictionStore] Saved offmarket signals for %s on %s", self.ticker, signals.date)
 
     def load_offmarket_signals(self, date_str: str):

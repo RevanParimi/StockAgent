@@ -472,5 +472,8 @@ def test_a_save_that_fails_leaves_the_old_list_whole(world, monkeypatch):
     with pytest.raises(PermissionError):
         lb.save_managed_tickers([_held("BACK", enabled=False)])
     assert lb._MANAGED_TICKERS_PATH.read_bytes() == before
+    # LOG-2 step C2's archive folder (the entry the save would change, kept
+    # before the write) is the one other name; no temp file is left.
     assert sorted(p.name for p in lb._MANAGED_TICKERS_PATH.parent.iterdir()
-                  if not p.name.endswith(".lock")) == ["managed_tickers.json"]
+                  if not p.name.endswith(".lock")
+                  and p.name != "archive") == ["managed_tickers.json"]

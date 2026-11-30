@@ -40,6 +40,7 @@ from pathlib import Path
 from core.config import settings
 from core.intelligence.rl.provenance import merge_evidence
 from core.schemas.feedback import LearningLedger, Lesson
+from services.data.stores import record_archive
 
 logger = logging.getLogger(__name__)
 
@@ -402,10 +403,38 @@ def _set_aside_unreadable(path: Path) -> Path:
     return aside
 
 
+def _cold_store_archive(path: Path) -> Path:
+    """Beside the ledgers' archives (PredictionStore's placement):
+    data/predictions/<sector>/<T>/<T>_archived_lessons.json ->
+    data/archive/predictions/<sector>/<T>/<T>_archived_lessons.dropped.jsonl.
+    A cold store outside PREDICTION_DATA_DIR (the paper lane's) mirrors its
+    path under data/archive/ instead (record_archive.archive_file_for)."""
+    try:
+        return record_archive.dropped_log_for(
+            path.resolve(), Path(settings.PREDICTION_DATA_DIR).resolve())
+    except ValueError:
+        return record_archive.archive_file_for(path)
+
+
+def _cold_store_keyed(old, new) -> tuple:
+    """The cold store with its lessons by lesson id (record_archive.keyed)."""
+    def by_id(data):
+        if not isinstance(data, dict):
+            return data
+        return {**data, "archived_lessons": record_archive.keyed(
+            data.get("archived_lessons") or [], "lesson_id")}
+    return by_id(old), by_id(new)
+
+
 def _save_cold_store(cold_store_path: Path, lessons: list[Lesson], ticker: str = "", sector: str = "") -> None:
     """
     Atomically write the cold-store archived lessons list, following the same
     temp-file-then-rename pattern as PredictionStore._write_json.
+
+    LOG-2 step C2: a lesson this save no longer holds (one resurrected into
+    the ledger, whose save may still fail) is kept first, by lesson id, in
+    data/archive/<same path>/<TICKER>_archived_lessons.dropped.jsonl; when
+    it cannot be, this raises RuntimeError and the file stays as it was.
     """
     path = Path(cold_store_path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -414,6 +443,14 @@ def _save_cold_store(cold_store_path: Path, lessons: list[Lesson], ticker: str =
         "sector": sector,
         "archived_lessons": [lesson.model_dump() for lesson in lessons],
     }
+    try:
+        record_archive.keep_previous(
+            path, payload, what="lesson_cold_store", project=_cold_store_keyed,
+            archive_file=_cold_store_archive(path))
+    except (OSError, ValueError) as exc:
+        logger.error("[ledger_propagator] Archive failed for %s; cold store not written: %s",
+                     path, exc)
+        raise RuntimeError(f"Archive failed for {path}; not written: {exc}") from exc
     tmp = path.with_suffix(".tmp")
     try:
         tmp.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")

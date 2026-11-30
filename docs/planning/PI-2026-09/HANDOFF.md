@@ -1,14 +1,10 @@
-# Current handoff - 2026-12-01 (ATLAS-3 done; next MOD-1)
+# Current handoff - 2026-12-01 (MOD-1 done; next MOD-2)
 
 ## Now
 
-- **ATLAS-3 done** ([receipt](evidence/ATLAS-3.md); light; nothing the app runs): each of the
-  52 parts' chapters in the [Atlas](../../architecture-map/atlas.html) has its live logic tree
-  (folds, arrow keys, Copy as text, `file::function` hints) and a flowchart toggle; the written
-  parts are labelled empty slots, with a guard that stops the build when writing in
-  `curated/atlas/` names what is not there. Opus found 2 medium and 3 low faults; fixed. **A change
-  to the viewer's `lib/flow.js` now also rebuilds the Atlas** (so does a `.py` file moved or
-  deleted).
+- **MOD-1 done** ([deep dive](../../modules/M1-platform.md), [receipt](evidence/MOD-1.md); light,
+  documents only): M1's data, logs, deletes, jobs, settings and failures, with production counts of
+  1 Dec. Opus: accept after fixes, 18 findings, fixed. B-103 to B-111; **B-103 is dated** (below).
 - **LOG-2 done** ([C2 review](evidence/LOG-2-C2-review.md); `eb659b3`, **not deployed**: push
   pending). Production keeps step B's records since 13:56 IST and C1's trims since 15:43 IST; it
   writes over C2's files until the push. Watches `LOG-2-W1` and `W2` (after 1 Dec's 06:30
@@ -22,8 +18,7 @@
   from their dates; B-84 to B-90.
 - **Box, 30 Nov 07:03 IST:** a thread test filled the 1,000-task cap (fixed in LOG-1); a task
   guard now ends a runaway command at 700. `incidents/20261130-0703-root-cause.md` reads "open".
-- **Sunday report, 29 Nov:** 0 passed, 35 waiting, 6 for your eyes, 0 failed, none overdue.
-  `PR-034-W1` passed; how its push looked on your phone is not checked.
+- **Sunday report, 29 Nov:** 0 failed, none overdue (its entry is in STATE history).
 - **28 Nov reads:** `PR-032-C1` passed (PR-032 waits for its bench, `lenses.enabled` off);
   `PR-038-R1` an early fail, the band stays.
 - **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner (about 44% of 30 days'
@@ -34,8 +29,8 @@
 - **Watches, 1 Dec about 01:00** (read-only, your standing word): `LOG-1-W1` and `SA-036-W3`
   passed. Next ready after 06:30: `LOG-2-W1`, `W2`, `W3`'s last line, `SA-035-W1`. `PR-014-D1` is
   ready too, but its probe is not on this box: its own phase, before PR-019 (deadline 15 Dec).
-- **Next `continue`:** **[MOD-1](stories/MOD-1.md)** (then MOD-2 to MOD-4, then
-  [ATLAS-4](stories/ATLAS-4.md); to ATLAS-8, with each [module deep dive](../../modules/README.md)
+- **Next `continue`:** **[MOD-2](stories/MOD-2.md)** (then MOD-3, MOD-4, then
+  [ATLAS-4](stories/ATLAS-4.md); to ATLAS-8, each [module deep dive](../../modules/README.md)
   before the writing that draws on it; ATLAS-9 at your word); then **FIX-037** and the queue to **PR-010**. From 1 Dec, the due watches are
   read first, and PR-019 (once `PR-014-D1` is read) and SA-036 step B come before PR-010; PR-044
   after `PR-043-W2` (4 Dec). Left of your 28 Nov order: `PR-032-B1`, after `PR-043-W2` and the
@@ -47,12 +42,16 @@
   outside the working folders can hold an autopilot phase on a prompt.
 - **Git:** CI green on `a1fab4c` (run 46397978645, read 17:40 IST; Railway `e394416a`
   SUCCESS, `/health` 200 at 18:57 IST). Unpushed on `main`: from `22095a8` (LOG-2 C2's records)
-  through the merge `eb659b3` (code) to ATLAS-3's commit: push pending, next window **2 Dec
+  through the merge `eb659b3` (code) to MOD-1's commit: push pending, next window **2 Dec
   00:10 IST** (none on 1 Dec, the 1st of the month), after the full suite on that commit. The
   next session runs `check_github_ci.py` after a push.
 
 ## Waits for you
 
+- **Before 31 Dec, 2027's NSE holidays (B-103):** production's 2027 list has only the six fixed
+  national dates. If the 31 Dec fetch from NSE fails, closed days like Holi would count as trading
+  days (inferred). The fix goes in the code's built-in list; when NSE publishes 2027, say "do the
+  2027 holidays". On 1 Jan, if the six are still all, it becomes a card.
 - **Optional, LOG-2's disposable list** ([DELETIONS.md](../../modules/DELETIONS.md)): step B
   keeps chat turns past 7 days and a dead message's text (account deletion erases both); C1
   lets working memory and model proposals a cap refuses go, and keeps every trim; C2 lets push

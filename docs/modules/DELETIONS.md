@@ -179,7 +179,7 @@ time>`. Readers read only the live file, so what each sees is unchanged.
 | Push subscriptions | `core/delivery/channels.py` `PushStore.remove` | a browser's delivery address and keys, not a record: removed when the person unsubscribes, or when a send answers 400, 403, 404 or 410. A wrong push key would answer 403 for all of them and remove every one (BACKLOG B-99) |
 | Bookkeeping of what was already sent or checked | the watchdog's state (`runner.py`), the watch report's `watch_report_state.json`, the ops alerts' state (`ops_alerts.py`), the event feed's `state.json`, the Atlas prep marker, the self-heal checkpoint, the nightly audit summary | each says only what was already done; the notices sent are in the outbox and its archive, each run in `job_runs`, each grade in the audit store |
 | The job outcomes view | `job_outcomes.py` | every run is in telemetry's `job_runs` |
-| Caches of public or fetched data | the market, search, company-profile, symbol, surveillance, corporate-event, corporate-action, bulk and block deal, listing, index-watch and IPO calendar files; the insider filings cache (`insider.py`); the IPO research and extraction caches (`ipo/research.py`, `ipo/deep_dive.py`); the holiday calendar | fetched again; what a decision took from them is in its own record (an IPO's verdict, a dive, an envelope) |
+| Caches of public or fetched data | the market, search, company-profile, symbol, surveillance, corporate-event, corporate-action, bulk and block deal, listing, index-watch and IPO calendar files; the insider filings cache (`insider.py`); the IPO research and extraction caches (`ipo/research.py`, `ipo/deep_dive.py`); the holiday calendar | fetched again; what a decision took from them is in its own record (an IPO's verdict, a dive, an envelope). For the holiday calendar a refetch of a coming year can write fewer dates than before (BACKLOG B-103) |
 
 Writers under `scripts/` that write into the repository (the documents, the map) are not
 data. **This table is what reading found** (each `write_text`, atomic write and rename
@@ -207,6 +207,9 @@ reconciliation writes a backup and a log first. `scripts/clean_ledger_errors.py`
 - **Boot** moves expired chat turns to their archive (from step B) and deletes expired login
   tokens (rows above).
 - **Railway** keeps its own logs about 30 days (measured, LOG-1); the console archive is ours.
+- **Before logging is set up** (MOD-1, 1 Dec): the config loader's `[config] loaded` line never
+  reaches the archive (0 in 30 Nov's file for 12 starts), and by the code its warnings would
+  reach only Railway's log.
 - **The Dockerfile** removes only the build's package lists. No Railway setting or CI job that
   deletes volume data was found in the repository; Railway's own settings were not read.
 

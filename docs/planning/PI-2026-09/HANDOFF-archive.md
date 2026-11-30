@@ -7,6 +7,16 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+- **Moved 1 Dec 2026 by MOD-1** (from the current section):
+
+- **ATLAS-3 done** ([receipt](evidence/ATLAS-3.md); light; nothing the app runs): each of the
+  52 parts' chapters in the [Atlas](../../architecture-map/atlas.html) has its live logic tree
+  (folds, arrow keys, Copy as text, `file::function` hints) and a flowchart toggle; the written
+  parts are labelled empty slots, with a guard that stops the build when writing in
+  `curated/atlas/` names what is not there. Opus found 2 medium and 3 low faults; fixed. **A change
+  to the viewer's `lib/flow.js` now also rebuilds the Atlas** (so does a `.py` file moved or
+  deleted).
+
 - **17 Nov 2026, CLEAN-002:** everything HANDOFF.md held moved here, except PR-035's entry (its
   story is not accepted) and the standing rules that opened "START HERE — resume checklist, in
   order", which stay in HANDOFF.md. That section's heading and its dated entries are below; one

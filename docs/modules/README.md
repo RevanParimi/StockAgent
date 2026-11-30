@@ -54,7 +54,7 @@ M<n> <Name>: deep dive
 
 | Module | File | Card |
 |---|---|---|
-| M1 Platform and runtime | `M1-platform.md` | MOD-1 |
+| M1 Platform and runtime | [M1-platform.md](M1-platform.md) (1 Dec 2026) | MOD-1 |
 | M2 Data layer | `M2-data.md` | MOD-2 |
 | M3 Research engine | `M3-research.md` | MOD-3 |
 | M4 Learning loop | `M4-learning.md` | MOD-4 |

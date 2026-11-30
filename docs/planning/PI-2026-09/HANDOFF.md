@@ -1,24 +1,23 @@
-# Current handoff - 2026-11-30 (LOG-2 step C1 accepted and merged; next step C2)
+# Current handoff - 2026-11-30 (LOG-2 step C2 built, review_required; next its fresh review)
 
 ## Now
 
-- **LOG-2 step C2 in progress** on `story/LOG-2` (autopilot `1130-1738-p1`, from 17:40 IST):
-  the files overwritten in place. CI green on `a1fab4c` (run 46397978645, read 17:40 IST).
-- **LOG-2 step C1 accepted** ([review](evidence/LOG-2-C1-review.md)), merged as `036714e`:
-  each trim keeps what it drops (value history, IPO ledgers, sent alerts, dossier, ledgers,
-  weight observations, shareholding, the month's search counters); a failed copy rewrites
-  nothing; unreadable files are moved aside; account deletion erases the sent-alerts lines.
-  L1 -> B-98. Deploys with the runner's push after this phase; watch `LOG-2-W3` after the
-  first 16:30 review on it. **Next: step C2**, the files overwritten in place (decision path,
-  `story/LOG-2`, Opus).
+- **LOG-2 step C2 built, `review_required`** on `story/LOG-2` (`e209385` on `22095a8`, local
+  only; [receipt](evidence/LOG-2-C2-implementation.md); full suite PASS): a record written
+  over keeps its old version in `data/archive/` (portfolio, envelopes, whole ledgers, regime,
+  settings, screens, scorecards, shelf, IPO history, a day's verdict row); nothing is written
+  when the copy fails. Push subscriptions disposable (B-99). **Next: its fresh review** (Opus).
+- **LOG-2 step C1 accepted** ([review](evidence/LOG-2-C1-review.md)), merged as `036714e`,
+  **live** since `a1fab4c` (Railway `e394416a` SUCCESS 15:43 IST, `/health` 200): each trim
+  keeps what it drops. L1 -> B-98. Watch `LOG-2-W3` from 30 Nov's 16:30 review.
 - **LOG-2 step B accepted** ([review](evidence/LOG-2-B-review.md)) and **live** since
   `3c75d7e` (Railway `285011e7` SUCCESS 13:56 IST, `/health` 200, CI green). L1 -> B-97.
   Watch `LOG-2-W2` from 1 Dec.
 - **LOG-2 step A done** ([receipt](evidence/LOG-2-A.md); deployed as `403bc8a`, CI green):
   [DELETIONS.md](../../modules/DELETIONS.md) lists every delete, trim and overwrite; a new
   delete fails CI; the operations backlog copies what it prunes. Watch `LOG-2-W1`; B-96.
-- **Production keeps step B's records since 13:56 IST** (news feeds, chat turns, messages,
-  analyses, a removed ticker's folder). It still drops the trims until C1 is deployed.
+- **Production keeps step B's records since 13:56 IST and C1's trims since 15:43 IST.** It
+  writes over C2's files until C2 is accepted and deployed.
 - **LOG-1 done** ([receipt](evidence/LOG-1.md)), deployed: the console from INFO up stays on the
   volume (`data/logs/console/`). Watch `LOG-1-W1` from 1 Dec (first re-run
   `analysis_data/railway-logs/fetch.py`). Low: B-91 to B-95.
@@ -36,7 +35,7 @@
   Steps B to E not before 23 Dec.
 - **SA-036** (A, C, D done and deployed): watches `W1` (from 2 Dec), `W2`, `W3` (from 1 Dec);
   B-80, B-82. Step B waits for 1 Dec's 09:00 forecast.
-- **Next `continue`:** **LOG-2 step C2** (Opus), then **the Atlas, [ATLAS-1](stories/ATLAS-1.md) first** (to ATLAS-8; ATLAS-9 at your word),
+- **Next `continue`:** **LOG-2 step C2's fresh review** (Opus), then **the Atlas, [ATLAS-1](stories/ATLAS-1.md) first** (to ATLAS-8; ATLAS-9 at your word),
   with MOD-1 to MOD-12 ([docs/modules/](../../modules/README.md)) before the writing that draws
   on them; then **PR-010**. From 1 Dec, PR-019 (once `PR-014-D1` is read) and SA-036 step B come
   before PR-010; PR-044 after `PR-043-W2` (4 Dec). Left of your 28 Nov order: `PR-032-B1`, after
@@ -46,17 +45,17 @@
 - **Box:** full suite only via `scripts/ci/guarded_suite.py`; a thread test stays under 100
   threads and processes; after a redeploy check `~/devbox/boot.log` (Chromium unproven); a read
   outside the working folders can hold an autopilot phase on a prompt.
-- **Git:** CI green on `25b6cb0` (run 46392164598, read 15:18 IST; Railway `97d4bd35`
-  SUCCESS, `/health` 200). This phase adds on `main` `211cea9` (review started), the merge
-  `036714e` and its records commit. The runner pushes `main` after the phase (a cached build
-  boots about 30 s after a push); the next session runs `check_github_ci.py` and records it here.
+- **Git:** CI green on `a1fab4c` (run 46397978645, read 17:40 IST; Railway `e394416a`
+  SUCCESS, `/health` 200 at 18:57 IST). This phase adds on `main` `22095a8` (in progress) and
+  its records commit, docs only: push pending (next window 00:10 IST). `story/LOG-2` is
+  `e209385`, local only; the next session runs `check_github_ci.py` after a push.
 
 ## Waits for you
 
 - **Optional, LOG-2's disposable list** ([DELETIONS.md](../../modules/DELETIONS.md)): step B
   keeps chat turns past 7 days and a dead message's text (account deletion erases both); C1
-  lets working memory and model proposals a cap refuses go, and keeps every trim. Say if any
-  should change. Price files past 550 sessions stay deleted unless you want them (4 MB a month).
+  lets working memory and model proposals a cap refuses go, and keeps every trim; C2 lets push
+  subscriptions, bookkeeping and caches be written over (B-99). Say if any should change. Price files past 550 sessions stay deleted unless you want them (4 MB a month).
 - **The Atlas** ([section 11](../../architecture-map/ATLAS-BRAINSTORM.md)): look at ATLAS-1's
   screenshots when they arrive; the cards go on unless you redirect. ATLAS-9 waits for "retire
   the 3D map".
@@ -153,10 +152,11 @@ session). Pull `main` first. Git carries the code, the docs, STATE, this file, e
   description and examples.
 - **The assistant's notes on the laptop** (its memory folder, which no clone carries). What they hold that the
   repository's rules do not:
-  - **Every push to `main` redeploys, docs-only too.** The deploy of 7 Nov took about 27 minutes. **Since 30 Nov 2026
-    the owner's order is to push after every finished piece of work, at any hour,** once the full suite passes on that
-    exact commit; the old 00:10–06:20 IST window is gone. A push near a job in KT section 9 can disturb it (SA-037 is
-    open), so read the IST clock first and say so when one is near. Push with
+  - **Every push to `main` redeploys, docs-only too.** The deploy of 7 Nov took about 27 minutes. **Pushes go in the
+    overnight window, 00:10–06:20 IST** (not on the 1st of the month; on Mondays not 03:00–04:00), once the full suite
+    passes on that exact commit; outside it only at the owner's word (owner, 30 Nov 2026 17:45, which ended that
+    morning's "push after every phase"). A push near a job in KT section 9 can disturb it (SA-037 is open), so read the
+    IST clock first. Push with
     `git -c credential.username=RevanParimi push origin main`.
   - **KT, ARCHITECTURE and CODEBASE describe the current design:** no story notes, no commit, review or deploy history.
     Production facts go only in KT section 1.
@@ -184,9 +184,9 @@ session). Pull `main` first. Git carries the code, the docs, STATE, this file, e
 - **The code-server** (added 17 Nov): the owner's standing instructions there, kept outside the
   repository, let its sessions (since 28 Nov) run pending read-only production checks within their
   card's times, and commit once a phase's checks pass. Its unattended loop runs one `continue`
-  phase per fresh session, and its runner pushes `main` right after each phase, at any hour, once
-  the full suite passes on that commit (the owner's order of 30 Nov; phases do not push, and a
-  manual session pushes its own commits the same way). On another device, fetch before writing
+  phase per fresh session, and its runner pushes waiting `main` commits in the overnight window,
+  once the full suite passes on that commit (the owner, 30 Nov 17:45; phases do not push, and a
+  manual session pushes its own only in the window or at the owner's word). On another device, fetch before writing
   STATE or HANDOFF: `main` may have moved. Its own Railway SSH key,
   `railway-devbox`, is registered (the owner's word, 18 Nov), so `railway ssh` probes run from
   the StockAgent folder there, at the owner's word in the same conversation.

@@ -7,6 +7,12 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+- **Moved 1 Dec 2026 by MOD-2** (from the current section):
+
+- **MOD-1 done** ([deep dive](../../modules/M1-platform.md), [receipt](evidence/MOD-1.md); light,
+  documents only): M1's data, logs, deletes, jobs, settings and failures, with production counts of
+  1 Dec. Opus: accept after fixes, 18 findings, fixed. B-103 to B-111; **B-103 is dated** (below).
+
 - **Moved 1 Dec 2026 by MOD-1** (from the current section):
 
 - **ATLAS-3 done** ([receipt](evidence/ATLAS-3.md); light; nothing the app runs): each of the

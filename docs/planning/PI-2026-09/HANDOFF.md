@@ -1,50 +1,50 @@
-# Current handoff - 2026-12-01 (MOD-1 done; next MOD-2)
+# Current handoff - 2026-12-01 (MOD-2 done; next FIX-038)
 
 ## Now
 
-- **MOD-1 done** ([deep dive](../../modules/M1-platform.md), [receipt](evidence/MOD-1.md); light,
-  documents only): M1's data, logs, deletes, jobs, settings and failures, with production counts of
-  1 Dec. Opus: accept after fixes, 18 findings, fixed. B-103 to B-111; **B-103 is dated** (below).
+- **Next: [FIX-038](stories/FIX-038.md), P0, on selling.** In production **every stop is the 12%
+  floor, the trailing stop cannot fire and no investment case has a price level** (Yahoo's
+  two-level columns; pandas 3.1.1). I put it ahead of MOD-3 and the Atlas. Decision path
+  (Opus). Replay before the merge: **a sale or trim on the first run waits for your word**.
+  As of 30 Nov's closes neither rule would sell.
+- **MOD-2 done** ([deep dive](../../modules/M2-data.md), [receipt](evidence/MOD-2.md); light,
+  documents only): Opus: accept after fixes, fixed. Also [FIX-039](stories/FIX-039.md)
+  (bulk/block deals cut at 70 rows) and [FIX-040](stories/FIX-040.md) (repo rate and rubber
+  from search snippets), after FIX-037. B-112 to B-118; B-18's trigger seen.
 - **LOG-2 done** ([C2 review](evidence/LOG-2-C2-review.md); `eb659b3`, **not deployed**: push
-  pending). Production keeps step B's records since 13:56 IST and C1's trims since 15:43 IST; it
-  writes over C2's files until the push. Watches `LOG-2-W1` and `W2` (after 1 Dec's 06:30
-  watchdog), `W3` (read 1 Dec: counts pass; only that run's free-space line is left), `W4`
-  (after C2's deploy, 2 Dec at the earliest). B-96 to B-100.
-- **LOG-1 done** ([receipt](evidence/LOG-1.md)), deployed: the console from INFO up stays on the
-  volume (`data/logs/console/`). `LOG-1-W1` passed 1 Dec (0.1 MB a day, 0 secrets). Low: B-91
-  to B-95.
-- **Deployed:** `e354050` (30 Nov, 18 commits at 10:12 IST: SA-035, the 29 Nov cards, LOG-1;
-  Railway `78fee709` SUCCESS, `/health` 200, CI green, run 46354937059). `SA-035-W1` to `W3` run
-  from their dates; B-84 to B-90.
+  pending). Production keeps step B's records and C1's trims since 30 Nov; it writes over C2's
+  files until the push. Watches `LOG-2-W1` to `W4` (`W4` after C2's deploy). B-96 to B-100.
+- **LOG-1 done** ([receipt](evidence/LOG-1.md)), deployed (console kept on the volume);
+  `LOG-1-W1` passed 1 Dec. B-91 to B-95.
+- **Deployed:** `e354050` (30 Nov 10:12 IST: SA-035, the 29 Nov cards, LOG-1; Railway
+  `78fee709` SUCCESS, `/health` 200, CI green, run 46354937059). `SA-035-W1` to `W3` run from
+  their dates; B-84 to B-90.
 - **Box, 30 Nov 07:03 IST:** a thread test filled the 1,000-task cap (fixed in LOG-1); a task
-  guard now ends a runaway command at 700. `incidents/20261130-0703-root-cause.md` reads "open".
-- **Sunday report, 29 Nov:** 0 failed, none overdue (its entry is in STATE history).
+  guard ends a runaway command at 700. `incidents/20261130-0703-root-cause.md` reads "open".
+- **Sunday report, 29 Nov:** 0 failed, none overdue.
 - **28 Nov reads:** `PR-032-C1` passed (PR-032 waits for its bench, `lenses.enabled` off);
   `PR-038-R1` an early fail, the band stays.
-- **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner (about 44% of 30 days'
-  model calls) cannot be switched off yet; [PR-048](stories/PR-048.md) waits for your choices.
-  Steps B to E not before 23 Dec.
+- **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner cannot be switched off
+  yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
 - **SA-036** (A, C, D done and deployed): `W3` passed 1 Dec; `W1` from 2 Dec; `W2` after a week
   of 16:30 runs. B-80, B-82. Step B waits for 1 Dec's 09:00 forecast.
-- **Watches, 1 Dec about 01:00** (read-only, your standing word): `LOG-1-W1` and `SA-036-W3`
-  passed. Next ready after 06:30: `LOG-2-W1`, `W2`, `W3`'s last line, `SA-035-W1`. `PR-014-D1` is
-  ready too, but its probe is not on this box: its own phase, before PR-019 (deadline 15 Dec).
-- **Next `continue`:** **[MOD-2](stories/MOD-2.md)** (then MOD-3, MOD-4, then
-  [ATLAS-4](stories/ATLAS-4.md); to ATLAS-8, each [module deep dive](../../modules/README.md)
-  before the writing that draws on it; ATLAS-9 at your word); then **FIX-037** and the queue to **PR-010**. From 1 Dec, the due watches are
-  read first, and PR-019 (once `PR-014-D1` is read) and SA-036 step B come before PR-010; PR-044
-  after `PR-043-W2` (4 Dec). Left of your 28 Nov order: `PR-032-B1`, after `PR-043-W2` and the
-  deploy with B-62.
+- **Watches not yet read:** `LOG-2-W1`, `W2`, `W3`'s last line and `SA-035-W1` are ready after
+  06:30 on 1 Dec (read-only, your standing word). `PR-014-D1` is ready too, but its probe is not
+  on this box: its own phase, before PR-019 (deadline 15 Dec).
+- **Order after FIX-038:** [MOD-3](stories/MOD-3.md), MOD-4,
+  [ATLAS-4](stories/ATLAS-4.md); to ATLAS-8, each [deep dive](../../modules/README.md) before
+  the writing that draws on it; ATLAS-9 at your word; then FIX-037, FIX-039, FIX-040 and the
+  queue to PR-010. PR-019 (once `PR-014-D1` is read) and SA-036 step B come before PR-010;
+  PR-044 after `PR-043-W2` (4 Dec). Left of your 28 Nov order: `PR-032-B1`, after `PR-043-W2`
+  and the deploy with B-62.
 - **Production reads:** your standing word of 28 Nov (read-only, in their card's times);
   spending, writing or switching still needs your word.
 - **Box:** full suite only via `scripts/ci/guarded_suite.py`; a thread test stays under 100
-  threads and processes; after a redeploy check `~/devbox/boot.log` (Chromium unproven); a read
-  outside the working folders can hold an autopilot phase on a prompt.
-- **Git:** CI green on `a1fab4c` (run 46397978645, read 17:40 IST; Railway `e394416a`
-  SUCCESS, `/health` 200 at 18:57 IST). Unpushed on `main`: from `22095a8` (LOG-2 C2's records)
-  through the merge `eb659b3` (code) to MOD-1's commit: push pending, next window **2 Dec
-  00:10 IST** (none on 1 Dec, the 1st of the month), after the full suite on that commit. The
-  next session runs `check_github_ci.py` after a push.
+  threads and processes; after a redeploy check `~/devbox/boot.log`.
+- **Git:** CI green on `a1fab4c` (run 46397978645; Railway `e394416a` SUCCESS, `/health` 200).
+  Unpushed on `main`: from `22095a8` (LOG-2 C2's records) through the merge `eb659b3` (code) to
+  MOD-2's commit: push pending, next window **2 Dec 00:10 IST** (none on 1 Dec, the 1st),
+  after the full suite on that commit. The next session runs `check_github_ci.py` after a push.
 
 ## Waits for you
 
@@ -59,9 +59,9 @@
 - **The Atlas:** open [atlas.html](../../architecture-map/atlas.html), or look at ATLAS-3's phone
   screenshots sent to your app; the cards go on unless you redirect. ATLAS-9 waits for "retire the
   3D map".
-- **[FIX-037](stories/FIX-037.md)** (a failed NSE close is remembered for the day, so a sale or ADD
-  can be priced on Yahoo alone; code reading) is queued after the Atlas (your 29 Nov order); say
-  "FIX-037 first" to move it up.
+- **FIX-038 is ahead of the Atlas** (my call, 1 Dec): say "Atlas first" to put it back.
+  **[FIX-037](stories/FIX-037.md)** (a failed NSE close kept for the day) stays after the
+  Atlas; say "FIX-037 first" to move it up.
 - **Deferred by you, 28 Nov** (not asked again until you raise them): PR-048's five choices;
   removing the `/analytics` feed with the RL Monitor (it answers without sign-in, SA-032).
 - **PR-018, before its first look** (6 Dec at the earliest): its rule counts dives, not stocks,

@@ -498,6 +498,29 @@ def log_archive_size() -> CheckResult:
                        f"the {limit_mb} MB line ({held}).", evidence)
 
 
+@check("volume_free_space")
+def volume_free_space() -> CheckResult:
+    """LOG-2 step B. Records that retention rules used to delete are archived
+    on the volume, so the volume only grows: say when its free space falls
+    below `watchdog.volume_free_warn_mb`. A volume that cannot be read raises,
+    so the check reads unknown, never full or empty."""
+    import shutil
+    from core.config import settings
+
+    usage = shutil.disk_usage(_data_dir())
+    limit_mb = int(settings.VOLUME_FREE_WARN_MB)
+    free_mb, total_mb = usage.free / 1_000_000, usage.total / 1_000_000
+    evidence = {"free_bytes": usage.free, "total_bytes": usage.total,
+                "used_bytes": usage.used, "limit_mb": limit_mb}
+    if usage.free < limit_mb * 1_000_000:
+        return CheckResult("pending", f"The data volume has {free_mb:.0f} MB free of "
+                           f"{total_mb:.0f} MB, below the {limit_mb} MB line. Nothing is "
+                           "deleted to make room: grow the volume, or copy the archives "
+                           "(data/archive, data/logs) off it.", evidence)
+    return CheckResult("satisfied", f"The data volume has {free_mb:.0f} MB free of "
+                       f"{total_mb:.0f} MB (warns below {limit_mb} MB).", evidence)
+
+
 @check("manual_confirmation")
 def manual_confirmation() -> CheckResult:
     """No programmatic signal exists; stays pending until the entry is removed

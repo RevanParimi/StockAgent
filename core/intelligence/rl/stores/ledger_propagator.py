@@ -346,10 +346,31 @@ def downgrade_stale_lessons(
 # RL Intelligence Phase, Component 3 — Stale-lesson archival with resurrection
 # ---------------------------------------------------------------------------
 
+class ColdStoreUnreadable(Exception):
+    """The cold-store file exists but cannot be read or parsed."""
+
+
+def _read_cold_store(cold_store_path: Path) -> list[Lesson]:
+    """
+    The cold-store list of archived lessons at `cold_store_path`: [] when the
+    file does not exist; ColdStoreUnreadable when it exists but cannot be read.
+    """
+    path = Path(cold_store_path)
+    if not path.exists():
+        return []
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return [Lesson(**item) for item in data.get("archived_lessons", [])]
+    except (json.JSONDecodeError, OSError, ValueError, TypeError, AttributeError) as exc:
+        raise ColdStoreUnreadable(f"{path}: {type(exc).__name__}: {exc}") from exc
+
+
 def _load_cold_store(cold_store_path: Path) -> list[Lesson]:
     """
     Load the cold-store list of archived lessons from `cold_store_path`.
-    Returns [] when the file does not exist or cannot be parsed.
+    Returns [] when the file does not exist or cannot be parsed. Read by
+    resurrection only; the archiving writer uses _read_cold_store and sets an
+    unreadable file aside before it writes (LOG-2 step B).
     """
     path = Path(cold_store_path)
     if not path.exists():
@@ -360,6 +381,25 @@ def _load_cold_store(cold_store_path: Path) -> list[Lesson]:
     except (json.JSONDecodeError, OSError, ValueError) as exc:
         logger.error("[ledger_propagator] Failed to read cold store %s: %s", path, exc)
         return []
+
+
+def _set_aside_unreadable(path: Path) -> Path:
+    """Rename an unreadable cold store to `<name>.unreadable-<UTC time>` in its
+    folder, so the next write starts a new file and writes over nothing (LOG-2
+    step B; it used to be written over). Raises RuntimeError when it cannot."""
+    from datetime import datetime, timezone
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    for n in range(1, 1000):
+        aside = path.with_name(f"{path.name}.unreadable-{stamp}" + (f".{n}" if n > 1 else ""))
+        if not aside.exists():
+            break
+    else:
+        raise RuntimeError(f"no free name to set aside {path}")
+    try:
+        path.rename(aside)
+    except OSError as exc:
+        raise RuntimeError(f"Could not set aside unreadable cold store {path}: {exc}") from exc
+    return aside
 
 
 def _save_cold_store(cold_store_path: Path, lessons: list[Lesson], ticker: str = "", sector: str = "") -> None:
@@ -465,7 +505,16 @@ def archive_stale_lessons(
     if not to_archive:
         return 0
 
-    cold_store = _load_cold_store(Path(cold_store_path))
+    try:
+        cold_store = _read_cold_store(Path(cold_store_path))
+    except ColdStoreUnreadable as exc:
+        # LOG-2 step B: never write over lessons that cannot be read. Set the
+        # file aside (it stays for a person to recover) and start a new one;
+        # when it cannot be set aside, this raises and nothing is archived.
+        aside = _set_aside_unreadable(Path(cold_store_path))
+        logger.error("[ledger_propagator] %s: cold store unreadable (%s); set aside as %s, "
+                     "a new one is started", ledger.ticker, exc, aside.name)
+        cold_store = []
     cold_store.extend(to_archive)
     _save_cold_store(Path(cold_store_path), cold_store, ticker=ledger.ticker, sector=ledger.sector)
 

@@ -3824,19 +3824,35 @@ async def _generate_envelope_for_new_ticker(sym: str, sector: str) -> None:
         )
 
 
-def _cleanup_ticker_rl_data(sym: str, sector: str) -> None:
-    """Remove prediction data for a deleted ticker. Non-fatal."""
+def _removed_tickers_archive() -> Path:
+    """data/archive/removed_tickers: outside data/predictions, so no reader or
+    evaluator walks it, and inside the nightly backup (LOG-2 step B)."""
+    from services.data.stores.record_archive import ARCHIVE_DIR_NAME
+    return _PREDICTIONS_DIR.parent / ARCHIVE_DIR_NAME / "removed_tickers"
+
+
+def _cleanup_ticker_rl_data(sym: str, sector: str) -> Path | None:
+    """Move a removed ticker's prediction folder (forecasts, feedback, lessons,
+    dossier) out of data/predictions into data/archive/removed_tickers/<sector>/
+    as `<SYM>-<UTC time>` (LOG-2 step B; it used to be deleted). Every reader of
+    data/predictions then sees what it saw after a delete. When the folder
+    cannot be moved it stays where it is. Non-fatal. Returns where it went."""
+    from services.data.stores.record_archive import move_into_archive
+    data_dir = _PREDICTIONS_DIR / sector / sym
     try:
-        import shutil as _shutil
-        from pathlib import Path as _Path
-        data_dir = _Path("data/predictions") / sector / sym
-        if data_dir.exists():
-            _shutil.rmtree(data_dir)
-            logger.info("[ui/tickers/managed] Cleaned up RL data at %s", data_dir)
-        else:
+        if not data_dir.exists():
             logger.debug("[ui/tickers/managed] No RL data directory for %s/%s", sector, sym)
+            return None
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        kept = move_into_archive(data_dir, _removed_tickers_archive() / sector,
+                                 name=f"{sym}-{stamp}")
+        logger.info("[ui/tickers/managed] Archived RL data of removed %s: %s -> %s",
+                    sym, data_dir, kept)
+        return kept
     except Exception as exc:
-        logger.warning("[ui/tickers/managed] RL data cleanup failed for %s: %s", sym, exc)
+        logger.warning("[ui/tickers/managed] Could not archive %s's RL data (kept at %s): %s",
+                       sym, data_dir, exc)
+        return None
 
 
 @router.post("/tickers/managed/{sym}", summary="Add a ticker to the managed list")

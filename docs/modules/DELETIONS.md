@@ -12,8 +12,11 @@ true by function name, so a moved line does not make it stale.
   `job_runs` and `budget_readings`, and the model-call files. **Still cut:** the sent-alerts log
   (to its newest 2,000 lines once it passes 4,000; 418 on 30 Nov) and the outbox (delivered
   messages after 30 days, undeliverable "dead" ones after 180).
-- **Records are still deleted today:** eight delete calls in seven places the guard marks
-  `pending`, and the trims in "What the guard cannot see". **LOG-2 step B** archives them.
+- **Records are archived, not deleted, from LOG-2 step B** (on `story/LOG-2`, waiting for its
+  fresh review; production still deletes them until it is deployed): the eight delete calls in
+  seven places the guard marked `pending` now copy what they remove first, and remove nothing
+  when the copy fails. No `pending` line is left. **Still dropped:** the trims and overwrites
+  in "What the guard cannot see", which are **step C**.
 - **Fixed in step A:** the operations backlog. A pruned or re-triaged issue is first copied into
   `error_issues_archive` (`core/ops/error_backlog.py`).
 - **A new delete now fails CI** (`scripts/ci/check_deletions.py`) until it is listed with its
@@ -27,7 +30,7 @@ The operations backlog is the one record store that is neither.
 ## What production is losing (measured)
 
 Read-only probe, 30 Nov 2026 10:17 IST: counts, sizes and dates only. Each "after" figure is
-the code's setting.
+the code's setting. This is what production deletes until step B is deployed.
 
 | What | Removed after | Measured | State |
 |---|---|---|---|
@@ -48,22 +51,23 @@ would start to go**, so step B (or a fresh copy) is needed by then.
 
 `python scripts/ci/check_deletions.py --list` prints them with their current lines.
 
-### Records, still deleted: step B
-
-| Source | What goes | Runs |
-|---|---|---|
-| `services/background/macro_news_cache.py:263` | a day's news feed older than 90 days (`macro_news.retain_days`) | at each feed update |
-| `services/data/stores/chat_session_store.py:130` | a session's turns beyond the newest kept | every chat turn |
-| `services/data/stores/chat_session_store.py:169` | chat turns older than 7 days | at each start (`services/api/server.py:426`) |
-| `core/portfolio/retention.py:74`, `:84` | delivered messages after 30 days; dead letters after 180 | daily 23:20 IST (`atlas_retention`) |
-| `core/portfolio/retention.py:53` | shared verdict rows older than 400 days | daily 23:20 IST |
-| `services/data/stores/score_store.py:313` | analyses beyond a stock's newest 90 (`scheduler.score_history_max_rows`). Score, verdict and agent scores could be copied again from `run_summaries`; the written thesis, drivers and risks could not | after every saved analysis |
-| `services/api/routes/ui_data.py:3834` | **a removed ticker's forecasts, feedback and lessons, the whole folder** | when the owner removes a managed ticker (disabling keeps them) |
-
 ### Kept first
+
+Step B's helper is `services/data/stores/record_archive.py`: rows go to `<table>_archive` in the
+same SQLite file, in the same transaction as their delete (with `archived_at` and
+`archive_reason`; a column the table gains later is added to its archive); files and folders are
+renamed into `data/archive/`, never over a file already there. Readers read only the live
+tables and folders, so what each sees is unchanged.
 
 | Source | What happens |
 |---|---|
+| `services/background/macro_news_cache.py` `_cleanup_old_files` | a day's news feed older than 90 days (`macro_news.retain_days`) moves to `data/archive/macro_news/`; one that cannot be moved stays and is tried at the next update |
+| `services/data/stores/chat_session_store.py` `_archive_beyond_newest` (each chat turn) | a session's turns beyond the newest kept go to `chat_turns_archive`; the new turn is saved even when that copy fails |
+| `services/data/stores/chat_session_store.py` `sweep_expired` (each start) | chat turns older than 7 days go to `chat_turns_archive` |
+| `core/portfolio/retention.py` `_prune_outbox` (23:20 IST) | delivered messages after 30 days and dead letters after 180 go to `outbox_archive`; a dead letter's text is copied there before it is cleared at 30 days |
+| `core/portfolio/retention.py` `_prune_ticker_verdicts` (23:20 IST) | shared verdict rows older than 400 days go to `ticker_verdicts_archive` |
+| `services/data/stores/score_store.py` `prune_old_records` (each saved analysis) | analyses beyond a stock's newest 90 (`scheduler.score_history_max_rows`) go to `score_history_archive`, thesis, drivers and risks included; the analysis is saved even when the copy fails |
+| `services/api/routes/ui_data.py` `_cleanup_ticker_rl_data` (the owner removes a managed ticker) | the ticker's whole prediction folder moves to `data/archive/removed_tickers/<sector>/<TICKER>-<UTC time>/`; one that cannot be moved stays in place |
 | `core/ops/error_backlog.py` `prune` | the pruned issues are copied to `error_issues_archive` in the same transaction; if the copy fails, nothing is pruned. The copies, the owner's triage notes included, are kept with no end (the backlog holds message templates, never raw text or account data) |
 | `core/ops/error_backlog.py` `_save` | rewrites an issue row. Its counts rebuild from `app_logs`; when the triage changes (the owner's, or a recurrence that reopens it) the old row is copied first |
 | `scripts/backfill_score_history.py:186` | the owner's `remove` mode deletes only the rows that script copied, after backing up `scores.db` |
@@ -83,7 +87,7 @@ what the product did, except where a row says what is lost.
 | A stock's membership index row | `services/data/stores/atlas_store.py:405` | an index; `scripts/atlas_etl.py` builds it again from each `portfolio.json`, with a new "added" date |
 | The backlog's reading position | `core/ops/error_backlog.py` `refresh` | a bookmark in `app_logs` |
 | Login tokens, signed out or expired | `services/data/stores/user_store.py:235`, `:243` | logins, not records |
-| **A deleted account's data** (DPDP erasure) | `services/data/stores/atlas_store.py:455`, `:468`; `chat_session_store.py:153`; `user_store.py:195-197` | the law and the app's "Delete my account" promise it. Model-call rows stay, with the user id cleared (`log_store.py:742`). **Step B's archives must be erased here too** |
+| **A deleted account's data** (DPDP erasure) | `services/data/stores/atlas_store.py` `delete_user_completely`; `chat_session_store.py` `delete_user_turns`; `user_store.py:195-197` | the law and the app's "Delete my account" promise it. Model-call rows stay, with the user id cleared (`log_store.py:742`). Step B's archives that name an account are erased too: `outbox_archive` and `chat_turns_archive` (each in its own step, so a failure there never keeps the live rows; it is logged as an error and a second call finishes it). The other archives hold no account data |
 | Temporary and half-written files | `core/utils/atomic_io.py:62`; `core/portfolio/store.py:121`; `prediction_store.py:180`; `ledger_propagator.py:384`; `macro_news_cache.py:93`; `backup.py:302`; `offsite.py:150`, `:188`, `:192`, `:213`, `:349`, `:511`; `nse_client.py:59`; `store_migration.py:297` (an empty folder); `scripts/ci/guarded_suite.py:295` (build box) | never a record |
 
 ## What the guard cannot see
@@ -94,11 +98,11 @@ less (a shorter retention), SQL assembled from pieces, `from shutil import *`, a
 or a library that deletes. A new one of these gets past CI: reviews must look for them. These
 were found by reading the code (by the builder and by the Opus check).
 
-### Trims: record data dropped by a rewrite (step B)
+### Trims: record data dropped by a rewrite (step C)
 
 | Source | What is dropped |
 |---|---|
-| `core/portfolio/retention.py:76` | a dead letter's message text, after 30 days |
+| `core/portfolio/retention.py` `_prune_outbox` | a dead letter's message text, after 30 days. **Kept from step B:** copied to `outbox_archive` before it is cleared |
 | `core/portfolio/retention.py:140` | **value history** (a ledger) beyond 400 points; deposit points stay. An older line that cannot be read, or has no total, goes without a word (`:105-111`) |
 | `core/ipo/signals.py:181`, `core/ipo/verdicts.py:204` | IPO demand snapshots after 400 days; IPO verdicts after 1,200 |
 | `core/delivery/alerts.py:194` | the sent-alerts log: cut to its newest 2,000 lines past 4,000 (it names accounts) |
@@ -118,7 +122,7 @@ were found by reading the code (by the builder and by the Opus check).
 last 40 ingested event keys (`event_ingestor.py:261`); a backlog issue's recent days, run ids
 and tickers (`error_backlog.py` `_push_capped`; the raw rows stay in `app_logs`).
 
-### Files overwritten in place (step B checks which is the only copy of a record)
+### Files overwritten in place (step C checks which is the only copy of a record)
 
 The writer keeps no old version. Step A did **not** trace for each whether its history is kept
 elsewhere, except where this says so.
@@ -145,10 +149,12 @@ writers are not all traced).
 ### Moves that already keep everything
 
 Monday's lesson cleanup moves stale lessons into a per-stock cold store
-(`ledger_propagator.py` `archive_stale_lessons`). **One case loses them (not seen in
-production, which has no cold store yet):** if a cold-store file cannot be read,
-`_load_cold_store` (`:349`) answers "empty", and the next cleanup writes only the new lessons
-over it (`:469-470`). Step B fixes it. The prediction quarantine and the Atlas
+(`ledger_propagator.py` `archive_stale_lessons`). Until step B one case lost them (not seen in
+production, which has no cold store yet): a cold-store file that could not be read was read as
+"empty" and written over with only the new lessons. **From step B** the cleanup renames an
+unreadable cold store to `<name>.unreadable-<UTC time>` beside it and starts a new one; if the
+rename fails, nothing is archived that week. Resurrection still reads an unreadable file as
+empty, as before. The prediction quarantine and the Atlas
 cutover move folders; an unreadable `portfolio.json` is renamed aside; the identity
 reconciliation writes a backup and a log first. `scripts/clean_ledger_errors.py` keeps one
 `.bak`, which a second `--apply` would overwrite.
@@ -158,7 +164,8 @@ reconciliation writes a backup and a log first. `scripts/clean_ledger_errors.py`
 - **Redeploys** replace the container. Only `/app/data` (the volume) survives. Written outside
   it: the report of a hand-run learning evaluation (`outputs/eval/`, `run_eval.py:90`) and a
   factor-data cache (`core/data/cache/iima_ff`, downloaded again).
-- **Boot** sweeps expired chat turns and login tokens (rows above).
+- **Boot** moves expired chat turns to their archive (from step B) and deletes expired login
+  tokens (rows above).
 - **Railway** keeps its own logs about 30 days (measured, LOG-1); the console archive is ours.
 - **The Dockerfile** removes only the build's package lists. No Railway setting or CI job that
   deletes volume data was found in the repository; Railway's own settings were not read.
@@ -182,8 +189,10 @@ measured. If the whole of today's 498 MB (about five months, with a one-time 107
 backfill in it) were growth, it would be about 100 MB a month, so with 17 MB more the free
 space would last about three years (**an inference, on the high side for growth**). The catch
 is the backups: each of the 7 local copies holds everything, so what is kept is stored up to 8
-times (compressed in the copies). **Estimate, not measured.** Nothing warns when the volume itself fills: the watchdog
-only watches the console and model-call archives (250 MB). Step B adds a free-space warning.
+times (compressed in the copies). **Estimate, not measured.** From step B the watchdog warns
+each morning while the volume has less than `watchdog.volume_free_warn_mb` (500 MB) free
+(`volume_free_space_enough`, check `volume_free_space`); before it, only the console and
+model-call archives were watched (250 MB).
 
 ## The guard
 
@@ -191,7 +200,8 @@ only watches the console and model-call archives (250 MB). Step B adds a free-sp
 It reads `core/`, `services/`, `src/` and `scripts/`, and fails on: a delete that is not
 listed (a SQL delete's key names its table, so one cannot be swapped for another); more deletes
 in a function than listed; an entry with nothing behind it; a line without a known class and a
-reason; and a `pending` line for any place but those still deleted on 30 Nov. `tools/` (the map's generator, which writes into the repository) is
+reason; and any `pending` line (step B archived the seven places that had one, and emptied
+`PENDING`). `tools/` (the map's generator, which writes into the repository) is
 not read.
 
 MOD-1 to MOD-12 check what each module deletes against this file.

@@ -1112,7 +1112,7 @@
     "core/intelligence/rl/provenance.py",
     "core/schemas/feedback.py"
    ],
-   "lines": 545,
+   "lines": 594,
    "owner": "M4.4",
    "path": "core/intelligence/rl/stores/ledger_propagator.py"
   },
@@ -1504,7 +1504,7 @@
     "services/data/stores/console_archive.py",
     "services/data/stores/user_store.py"
    ],
-   "lines": 866,
+   "lines": 889,
    "owner": "M12.1",
    "path": "core/ops/watchdog/checks.py"
   },
@@ -1900,10 +1900,11 @@
     "core/config/settings/__init__.py",
     "core/utils/atomic_io.py",
     "services/data/stores/atlas_store.py",
+    "services/data/stores/record_archive.py",
     "services/data/stores/user_store.py",
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 172,
+   "lines": 222,
    "owner": "M1.4",
    "path": "core/portfolio/retention.py"
   },
@@ -2013,7 +2014,7 @@
   },
   {
    "imports": [],
-   "lines": 256,
+   "lines": 249,
    "owner": "shared",
    "path": "scripts/ci/check_deletions.py"
   },
@@ -2451,6 +2452,7 @@
     "services/data/fetchers/news.py",
     "services/data/stores/atlas_store.py",
     "services/data/stores/chat_session_store.py",
+    "services/data/stores/record_archive.py",
     "services/data/stores/score_store.py",
     "services/data/stores/user_store.py",
     "src/backend/sectors/__init__.py",
@@ -2464,7 +2466,7 @@
     "src/backend/shared/schemas/dossier.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 4064,
+   "lines": 4080,
    "owner": "M10.4",
    "path": "services/api/routes/ui_data.py"
   },
@@ -2515,9 +2517,10 @@
   },
   {
    "imports": [
+    "services/data/stores/record_archive.py",
     "src/backend/shared/config/settings/__init__.py"
    ],
-   "lines": 268,
+   "lines": 283,
    "owner": "M2.4",
    "path": "services/background/macro_news_cache.py"
   },
@@ -2888,15 +2891,16 @@
     "services/data/stores/log_store.py",
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 558,
+   "lines": 580,
    "owner": "M1.4",
    "path": "services/data/stores/atlas_store.py"
   },
   {
    "imports": [
+    "services/data/stores/record_archive.py",
     "src/backend/shared/config/settings/__init__.py"
    ],
-   "lines": 187,
+   "lines": 240,
    "owner": "M10.4",
    "path": "services/data/stores/chat_session_store.py"
   },
@@ -2945,6 +2949,12 @@
    "path": "services/data/stores/log_store.py"
   },
   {
+   "imports": [],
+   "lines": 169,
+   "owner": "M1.4",
+   "path": "services/data/stores/record_archive.py"
+  },
+  {
    "imports": [
     "services/clients/llm_failures.py",
     "services/data/stores/log_store.py"
@@ -2956,9 +2966,10 @@
   {
    "imports": [
     "core/config/settings/__init__.py",
-    "core/schemas/pipeline.py"
+    "core/schemas/pipeline.py",
+    "services/data/stores/record_archive.py"
    ],
-   "lines": 343,
+   "lines": 357,
    "owner": "M3.1",
    "path": "services/data/stores/score_store.py"
   },
@@ -3417,7 +3428,7 @@
    "imports": [
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 1225,
+   "lines": 1228,
    "owner": "M1.3",
    "path": "src/backend/shared/config/settings/base.py"
   },
@@ -5251,6 +5262,7 @@
       "services/api/log_buffer.py",
       "core/portfolio/retention.py",
       "core/portfolio/universe.py",
+      "services/data/stores/record_archive.py",
       "scripts/atlas_etl.py",
       "src/backend/shared/data/__init__.py",
       "src/backend/shared/data/stores/__init__.py"
@@ -5298,6 +5310,10 @@
         },
         {
          "children": [],
+         "text": "archive/                          what retention moves out (LOG-2): macro_news/,\n                                removed_tickers/; no reader opens it"
+        },
+        {
+         "children": [],
          "text": "managed_tickers.json              which stocks the 16:30 review covers"
         },
         {
@@ -5316,6 +5332,15 @@
         {
          "children": [],
          "text": "ledgers are append-only"
+        },
+        {
+         "children": [],
+         "text": "a retention rule moves, never deletes: rows to <table>_archive in the same\ntransaction, files to archive/; the copy fails ─► nothing removed"
+        },
+        {
+         "children": [],
+         "text": "an account's archived rows are erased with the account",
+         "then": true
         },
         {
          "children": [],
@@ -5340,6 +5365,7 @@
       "services/data/__init__.py",
       "services/data/stores/__init__.py",
       "services/data/stores/atlas_store.py",
+      "services/data/stores/record_archive.py",
       "services/data/verdict_store.py",
       "src/backend/shared/data/__init__.py",
       "src/backend/shared/data/stores/__init__.py"
@@ -9800,7 +9826,8 @@
       "core/ops/watchdog/runner.py::run_watchdog"
      ],
      "config": [
-      "watchdog.enabled"
+      "watchdog.enabled",
+      "watchdog.volume_free_warn_mb"
      ],
      "files": [
       "core/ops/__init__.py",
@@ -9890,7 +9917,7 @@
         },
         {
          "children": [],
-         "text": "examples: backup restorable, audit ran, IPO cache fresh, screen guard sources\nalive, error backlog needs triage, scorecard written, log archive within size"
+         "text": "examples: backup restorable, audit ran, IPO cache fresh, screen guard sources\nalive, error backlog needs triage, scorecard written, log archive within size,\ndata volume free space above 500 MB"
         }
        ],
        "text": "Production watches (PR-034), one per deployed story still to be seen working"
@@ -10981,7 +11008,7 @@
   ]
  },
  "stamp": {
-  "commit": "e354050f20a979072387bc7528b39f2bb533494f",
+  "commit": "ae65ad4b661bde6a6249acdd2dfcbb2cba5fe29a",
   "uncommitted_code": true
  },
  "stores": [
@@ -11296,7 +11323,7 @@
    "code": [
     "services/data/stores/score_store.py::ScoreStore"
    ],
-   "holds": "one row per completed analysis",
+   "holds": "one row per completed analysis; a stock's past its newest 90 in score_history_archive",
    "id": "S.scores",
    "name": "Score history",
    "path": "data/scores.db",
@@ -11369,7 +11396,7 @@
    ]
   },
   {
-   "holds": "the last turns of each chat",
+   "holds": "the last turns of each chat; older turns in chat_turns_archive",
    "id": "S.chat",
    "name": "Chat sessions",
    "path": "data/chat_sessions.db",
@@ -11384,7 +11411,7 @@
    "code": [
     "services/data/stores/atlas_store.py::enabled"
    ],
-   "holds": "user instruments, verdict projections, the outbox, feedback",
+   "holds": "user instruments, verdict projections, the outbox, feedback; old verdicts and sent or dead messages in archive tables",
    "id": "S.atlas",
    "name": "Atlas user plane",
    "path": "data/atlas.db",
@@ -11441,6 +11468,20 @@
    ],
    "writers": [
     "M11.1"
+   ]
+  },
+  {
+   "holds": "news feeds past 90 days and removed tickers' prediction folders (LOG-2); no reader opens it; in the nightly backup",
+   "id": "S.recordarchive",
+   "name": "Record archive",
+   "path": "data/archive/ (macro_news/, removed_tickers/)",
+   "readers": [
+    "M12.4",
+    "ext.owner"
+   ],
+   "writers": [
+    "M2.4",
+    "M5.6"
    ]
   },
   {
@@ -12196,6 +12237,12 @@
    "default_source": "config.yaml",
    "env": null,
    "key": "watchdog.enabled"
+  },
+  {
+   "default": 500,
+   "default_source": "config.yaml",
+   "env": "VOLUME_FREE_WARN_MB",
+   "key": "watchdog.volume_free_warn_mb"
   }
  ],
  "title": "StockAgent architecture, as trees",

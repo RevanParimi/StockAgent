@@ -147,6 +147,7 @@ submodules:
       - services/api/log_buffer.py
       - core/portfolio/retention.py
       - core/portfolio/universe.py
+      - services/data/stores/record_archive.py
       - scripts/atlas_etl.py
       - src/backend/shared/data/__init__.py
       - src/backend/shared/data/stores/__init__.py
@@ -167,11 +168,16 @@ submodules:
         logs/                             data_health.jsonl, decision_gate.jsonl, console/
         |                                 (the whole console by day), llm_log/ (model calls)
         backups/                          the last 7 archives and their manifests
+        archive/                          what retention moves out (LOG-2): macro_news/,
+        |                                 removed_tickers/; no reader opens it
         managed_tickers.json              which stocks the 16:30 review covers
         SQLite: users.db, chat_sessions.db, atlas.db, telemetry.db, scores.db
       Rules
         writes are atomic (temp file + rename)
         ledgers are append-only
+        a retention rule moves, never deletes: rows to <table>_archive in the same
+        | transaction, files to archive/; the copy fails ─► nothing removed
+        > an account's archived rows are erased with the account
         transactions.jsonl is the audit authority; portfolio.json is checked against it
         | each day (M5.6), never repaired from it
       The plane boundary: the portfolio pipeline reads stored forecasts through

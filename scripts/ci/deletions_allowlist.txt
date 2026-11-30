@@ -2,22 +2,20 @@
 # Read by scripts/ci/check_deletions.py; explained in docs/modules/DELETIONS.md.
 # One entry per line: path | function | kind | count | class | reason
 # Classes: temp, cache, copy, login, privacy, kept, pending (see the guard).
-# "pending" is a record still deleted today: LOG-2 step B archives it. Add no
-# new "pending" line: a new delete keeps what it removes, or has a real reason.
-
-# -- records still deleted today (LOG-2 step B) -------------------------------
-core/portfolio/retention.py | _prune_outbox | sql-delete:outbox | 2 | pending | step B: delivered messages after 30 days and dead letters after 180 days
-core/portfolio/retention.py | _prune_ticker_verdicts | sql-delete:ticker_verdicts | 1 | pending | step B: a stock's shared verdict rows older than 400 days
-services/api/routes/ui_data.py | _cleanup_ticker_rl_data | rmtree | 1 | pending | step B: removing a managed ticker deletes its forecasts, feedback and lessons
-services/background/macro_news_cache.py | MacroNewsCache._cleanup_old_files | unlink | 1 | pending | step B: each day's news feed once it is older than 90 days
-services/data/stores/chat_session_store.py | append_turns | sql-delete:chat_turns | 1 | pending | step B: a chat session's turns beyond the newest ones kept
-services/data/stores/chat_session_store.py | sweep_expired | sql-delete:chat_turns | 1 | pending | step B: chat turns older than 7 days, at each start
-services/data/stores/score_store.py | ScoreStore.prune_old_records | sql-delete:score_history | 1 | pending | step B: a stock's analyses beyond the newest 90
+# "pending" marked a record still deleted on 30 Nov 2026; LOG-2 step B archived
+# them all, so none is left. A new delete keeps what it removes, or has a real
+# reason.
 
 # -- the record is kept first ------------------------------------------------
 core/ops/error_backlog.py | prune | sql-delete:error_issues | 1 | kept | each pruned issue is copied into error_issues_archive in the same transaction
 core/ops/error_backlog.py | _save | sql-replace:error_issues | 1 | kept | counts rebuild from app_logs, kept with no cap; replaced triage is copied into error_issues_archive
+core/portfolio/retention.py | _prune_outbox.dead | sql-delete:outbox | 1 | kept | dead letters after 180 days are copied into outbox_archive in the same transaction
+core/portfolio/retention.py | _prune_outbox.delivered | sql-delete:outbox | 1 | kept | delivered messages after 30 days are copied into outbox_archive in the same transaction
+core/portfolio/retention.py | _prune_ticker_verdicts.work | sql-delete:ticker_verdicts | 1 | kept | shared verdict rows after 400 days are copied into ticker_verdicts_archive in the same transaction
 scripts/backfill_score_history.py | run | sql-delete:score_history | 1 | kept | the owner's remove mode deletes only rows this script copied from run_summaries, after backing up scores.db
+services/data/stores/chat_session_store.py | _archive_beyond_newest | sql-delete:chat_turns | 1 | kept | a session's turns beyond the newest kept are copied into chat_turns_archive in the same transaction
+services/data/stores/chat_session_store.py | sweep_expired | sql-delete:chat_turns | 1 | kept | chat turns older than 7 days are copied into chat_turns_archive in the same transaction
+services/data/stores/score_store.py | ScoreStore.prune_old_records | sql-delete:score_history | 1 | kept | analyses beyond a stock's newest 90 are copied into score_history_archive in the same transaction
 
 # -- caches and derived values -------------------------------------------------
 core/ops/error_backlog.py | refresh | sql-replace:error_backlog_cursor | 1 | cache | the backlog's reading position in app_logs, moved forward as it reads
@@ -37,8 +35,10 @@ services/data/stores/user_store.py | sweep_expired_sessions | sql-delete:session
 
 # -- erasure the person asked for ---------------------------------------------
 services/data/stores/atlas_store.py | delete_user_completely | rmtree | 1 | privacy | DPDP erasure: the deleted account's own portfolio folder
+services/data/stores/atlas_store.py | delete_user_completely | sql-delete:outbox_archive | 1 | privacy | DPDP erasure: the deleted account's archived messages (LOG-2 step B)
 services/data/stores/atlas_store.py | delete_user_completely | sql-delete:users | 1 | privacy | DPDP erasure: the deleted account's rows, which cascade
 services/data/stores/chat_session_store.py | delete_user_turns | sql-delete:chat_turns | 1 | privacy | DPDP erasure: the deleted account's chat turns
+services/data/stores/chat_session_store.py | delete_user_turns | sql-delete:chat_turns_archive | 1 | privacy | DPDP erasure: the deleted account's archived chat turns (LOG-2 step B)
 services/data/stores/user_store.py | delete_user | sql-delete:sessions | 1 | privacy | account deletion: the deleted account's sign-in sessions
 services/data/stores/user_store.py | delete_user | sql-delete:chat_usage | 1 | privacy | account deletion: the deleted account's chat counters
 services/data/stores/user_store.py | delete_user | sql-delete:users | 1 | privacy | account deletion: the deleted account's user row

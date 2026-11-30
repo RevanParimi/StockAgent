@@ -177,6 +177,18 @@ invariants:
       setting. Removing anything is your call.
     docs: docs/TECHNICAL_DESIGN.md
 
+  - id: volume_free_space_enough
+    kind: invariant
+    title: "The data volume has room"
+    check: volume_free_space
+    action: >
+      The data volume (/app/data) has less free space than
+      watchdog.volume_free_warn_mb. Records are archived, never deleted (LOG-2),
+      so it only grows. See what is largest (data/archive, data/logs,
+      data/backups); then grow the volume in Railway or copy old archives off
+      it. Removing anything is your call.
+    docs: docs/modules/DELETIONS.md
+
   - id: discovery_guard_sources_live
     kind: invariant
     title: "The discovery screen's guard sources answer"

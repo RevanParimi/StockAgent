@@ -8,6 +8,13 @@ means keep-all (skip that prune). `user_advice` and `feedback_events` are kept
 indefinitely by default (they are the learning ledger). Each prune is
 independently hot-path safe — one failure logs and is skipped, never aborting
 the nightly lane. Dormant no-op unless ATLAS_ENABLED (wired as scheduler Job 18).
+
+LOG-2 step B: the verdict and outbox rows a cap removes, and a dead message's
+text before it is cleared, are first copied to `ticker_verdicts_archive` and
+`outbox_archive` in atlas.db, in the same transaction
+(services/data/stores/record_archive.py). No reader opens the archives, so
+every reader sees what it saw before; when a copy fails, nothing is removed.
+`outbox_archive` names the account: `delete_user_completely` erases it.
 """
 from __future__ import annotations
 
@@ -17,7 +24,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from backend.shared.config.settings.loader import cfg
-from services.data.stores import atlas_store
+from services.data.stores import atlas_store, record_archive
 
 logger = logging.getLogger(__name__)
 
@@ -42,48 +49,91 @@ def _value_history_cap():
 
 # -- individual prunes -------------------------------------------------------
 
+def _in_transaction(conn, work) -> int:
+    """Run `work(conn)` under atlas_store's lock and commit it, or roll all of
+    it back and re-raise: a copy that fails leaves every row where it was."""
+    with atlas_store._lock:
+        try:
+            result = work(conn)
+            conn.commit()
+            return result
+        except Exception:
+            conn.rollback()
+            raise
+
+
 def _prune_ticker_verdicts() -> int:
-    """Drop ticker_verdicts older than the cap (by as_of_date). Returns rows removed."""
+    """Move ticker_verdicts older than the cap (by as_of_date) to
+    ticker_verdicts_archive. Returns rows moved."""
     days = _verdicts_cap_days()
     if not days or int(days) <= 0:
         return 0                                       # keep-all
     cutoff = (date.today() - timedelta(days=int(days))).isoformat()
-    conn = atlas_store._get_conn()
-    with atlas_store._lock:
-        cur = conn.execute("DELETE FROM ticker_verdicts WHERE as_of_date < ?", (cutoff,))
-        conn.commit()
-    return cur.rowcount or 0
+
+    def work(conn) -> int:
+        keys = conn.execute("SELECT rowid FROM ticker_verdicts WHERE as_of_date < ?",
+                            (cutoff,)).fetchall()
+        return record_archive.move_rows(
+            conn, "ticker_verdicts", [k[0] for k in keys], key="rowid",
+            reason=f"older_than_{int(days)}d",
+            delete_sql="DELETE FROM ticker_verdicts WHERE rowid IN ({marks})")
+
+    return _in_transaction(atlas_store._get_conn(), work)
 
 
 def _prune_outbox() -> int:
-    """Drop delivered outbox rows older than the outbox cap. Queued/sending rows
-    are never pruned regardless of age. Returns rows removed.
+    """Move delivered outbox rows older than the outbox cap to outbox_archive.
+    Queued/sending rows are never pruned regardless of age. Returns rows moved.
 
     SA-006: dead letters are the delivery history, so they outlive delivered
     rows. At the outbox cap only a dead row's payload is cleared (the message
-    content is private and stale by then); the row — channel, kind, attempts,
-    last_error — stays until the dead-letter cap."""
+    content is private and stale by then; LOG-2 step B copies it to the archive
+    first); the row — channel, kind, attempts, last_error — stays until the
+    dead-letter cap, then moves to the archive too."""
     removed = 0
     now = datetime.now(timezone.utc)
     conn = atlas_store._get_conn()
     days = _outbox_cap_days()
     if days and int(days) > 0:
         cutoff = (now - timedelta(days=int(days))).isoformat(timespec="seconds")
-        with atlas_store._lock:
-            cur = conn.execute(
-                "DELETE FROM outbox WHERE status='delivered' AND created_at < ?", (cutoff,))
-            removed += cur.rowcount or 0
-            conn.execute("UPDATE outbox SET payload_ref='{}' WHERE status='dead'"
-                         " AND created_at < ? AND payload_ref != '{}'", (cutoff,))
-            conn.commit()
+
+        def delivered(conn) -> int:
+            ids = [r[0] for r in conn.execute(
+                "SELECT id FROM outbox WHERE status='delivered' AND created_at < ?",
+                (cutoff,))]
+            moved = record_archive.move_rows(
+                conn, "outbox", ids, reason=f"delivered_older_than_{int(days)}d",
+                delete_sql="DELETE FROM outbox WHERE id IN ({marks})")
+            # A dead row's text is copied, with the row as it stands, before
+            # it is cleared; the row itself stays until the dead-letter cap.
+            stamp = record_archive.now_iso()
+            columns = ", ".join(record_archive.ensure_archive_table(conn, "outbox"))
+            copied = conn.execute(
+                f"INSERT INTO outbox_archive (archived_at, archive_reason, {columns})"
+                f" SELECT ?, ?, {columns} FROM outbox WHERE status='dead'"
+                " AND created_at < ? AND payload_ref != '{}'",
+                (stamp, f"dead_text_cleared_after_{int(days)}d", cutoff)).rowcount
+            cleared = conn.execute(
+                "UPDATE outbox SET payload_ref='{}' WHERE status='dead'"
+                " AND created_at < ? AND payload_ref != '{}'", (cutoff,)).rowcount
+            if copied != cleared:
+                raise record_archive.ArchiveError(
+                    f"outbox: {copied} dead texts copied but {cleared} cleared")
+            return moved
+
+        removed += _in_transaction(conn, delivered)
     dead_days = _dead_letter_cap_days()
     if dead_days and int(dead_days) > 0:
         cutoff = (now - timedelta(days=int(dead_days))).isoformat(timespec="seconds")
-        with atlas_store._lock:
-            cur = conn.execute(
-                "DELETE FROM outbox WHERE status='dead' AND created_at < ?", (cutoff,))
-            removed += cur.rowcount or 0
-            conn.commit()
+
+        def dead(conn) -> int:
+            ids = [r[0] for r in conn.execute(
+                "SELECT id FROM outbox WHERE status='dead' AND created_at < ?", (cutoff,))]
+            return record_archive.move_rows(
+                conn, "outbox", ids, reason=f"dead_older_than_{int(dead_days)}d",
+                delete_sql="DELETE FROM outbox WHERE id IN ({marks})")
+
+        removed += _in_transaction(conn, dead)
     return removed
 
 

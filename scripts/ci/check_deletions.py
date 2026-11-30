@@ -27,8 +27,9 @@ third-party call that deletes. DELETIONS.md lists what was found by reading.
 One entry per line: ``path | function | kind | count | class | reason``. The
 function is the innermost enclosing one with its class (``Store.prune``), or
 ``<module>``. Keys carry no line number, so moving code does not trip the check.
-The class ``pending`` (still deleted, to be archived by LOG-2 step B) is open
-only to the places named in ``PENDING``: a new delete cannot take it.
+The class ``pending`` (still deleted, to be archived by LOG-2 step B) was open
+only to the places named in ``PENDING``; step B emptied it, so no delete can
+take it now.
 
 Usage (repository root)::
 
@@ -61,17 +62,9 @@ CLASSES = {
 }
 
 # The records still deleted when the guard was written (30 Nov 2026). LOG-2 step
-# B removes a place from here and from the list as it archives it. Do not add.
-PENDING = frozenset({
-    ("core/portfolio/retention.py", "_prune_outbox", "sql-delete:outbox"),
-    ("core/portfolio/retention.py", "_prune_ticker_verdicts", "sql-delete:ticker_verdicts"),
-    ("services/api/routes/ui_data.py", "_cleanup_ticker_rl_data", "rmtree"),
-    ("services/background/macro_news_cache.py", "MacroNewsCache._cleanup_old_files", "unlink"),
-    ("services/data/stores/chat_session_store.py", "append_turns", "sql-delete:chat_turns"),
-    ("services/data/stores/chat_session_store.py", "sweep_expired", "sql-delete:chat_turns"),
-    ("services/data/stores/score_store.py", "ScoreStore.prune_old_records",
-     "sql-delete:score_history"),
-})
+# B archived all seven (services/data/stores/record_archive.py), so none is left
+# and a "pending" line now always fails. Do not add.
+PENDING: frozenset[tuple[str, str, str]] = frozenset()
 
 _ATTRIBUTE_KINDS = {"unlink": "unlink", "rmtree": "rmtree", "rmdir": "rmdir",
                     "removedirs": "rmdir"}

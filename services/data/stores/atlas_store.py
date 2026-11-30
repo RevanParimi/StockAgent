@@ -429,6 +429,9 @@ def delete_user_completely(user_id: str) -> dict:
       3. chat_sessions.db — this user's chat_turns deleted.
       4. telemetry.db — this user's llm_calls ANONYMIZED (user_id→NULL, B4 Q3),
          row count preserved.
+      LOG-2 step B: the archives that hold this user's rows are erased too:
+      atlas.db `outbox_archive` (after step 1's commit) and chat_sessions.db
+      `chat_turns_archive` (in step 3).
 
     Every step is idempotent and hot-path safe (log + continue): a second call
     no-ops and one failing step never blocks the others. NOT flag-gated — DPDP
@@ -438,7 +441,8 @@ def delete_user_completely(user_id: str) -> dict:
     what was erased.
     """
     summary = {"atlas_cascade": False, "portfolio_removed": False,
-               "chat_turns_deleted": 0, "telemetry_anonymized": 0}
+               "outbox_archive_erased": 0, "chat_turns_deleted": 0,
+               "telemetry_anonymized": 0}
 
     # (1) authoritative DB erasure FIRST — commit before any fs/cross-DB work.
     # Skipped while atlas.db does not exist: `_get_conn()` would CREATE it, and
@@ -458,6 +462,24 @@ def delete_user_completely(user_id: str) -> dict:
         except Exception as exc:
             logger.warning("[atlas_store] DPDP atlas cascade failed for %s"
                            " (non-fatal): %s", user_id, exc)
+        # (1b) LOG-2 step B: the outbox archive keeps sent and dead messages
+        # with their account; it has no foreign key, so it is erased here.
+        try:
+            conn = _get_conn()
+            with _lock:
+                try:
+                    if conn.execute("SELECT 1 FROM sqlite_master WHERE type='table'"
+                                    " AND name='outbox_archive'").fetchone():
+                        cur = conn.execute("DELETE FROM outbox_archive WHERE user_id=?",
+                                           (user_id,))
+                        summary["outbox_archive_erased"] = cur.rowcount or 0
+                    conn.commit()
+                except Exception:
+                    conn.rollback()
+                    raise
+        except Exception as exc:
+            logger.error("[atlas_store] DPDP outbox archive erasure failed for %s;"
+                         " call again to finish: %s", user_id, exc)
 
     # (2) portfolio directory.
     try:

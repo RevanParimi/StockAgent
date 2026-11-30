@@ -16,7 +16,7 @@ ScoreStore().get_latest_before(ticker, before)     → dict | None
 ScoreStore().get_history(ticker, limit)            → list[dict]
 ScoreStore().get_score_delta(ticker)               → float | None
 ScoreStore().get_verdict_changed(ticker)           → bool
-ScoreStore().prune_old_records(ticker)
+ScoreStore().prune_old_records(ticker)               → int (rows moved to the archive)
 ScoreStore().get_all_latest()                      → list[dict]
 ScoreStore().theses_between(since, until)          → list[dict] (FIX-033)
 theses_between(since, until)                       → the same, from the default store
@@ -33,6 +33,7 @@ from pathlib import Path
 
 from core.config import settings
 from core.schemas.pipeline import FinalReport
+from services.data.stores import record_archive
 
 logger = logging.getLogger(__name__)
 
@@ -305,23 +306,36 @@ class ScoreStore:
     # Maintenance
     # ------------------------------------------------------------------
 
-    def prune_old_records(self, ticker: str) -> None:
-        """Keep only the most recent SCORE_HISTORY_MAX_ROWS rows per ticker."""
+    def prune_old_records(self, ticker: str) -> int:
+        """Keep only the most recent SCORE_HISTORY_MAX_ROWS rows per ticker in
+        score_history; the older ones move to score_history_archive (LOG-2
+        step B; they used to be deleted). Every reader reads score_history
+        only, so what it sees is unchanged. When the archive cannot be
+        written, nothing moves and the analysis stays saved. Returns the rows
+        moved."""
         max_rows = settings.SCORE_HISTORY_MAX_ROWS
-        with self._conn() as conn:
-            conn.execute(
-                """
-                DELETE FROM score_history
-                WHERE ticker = ?
-                  AND id NOT IN (
-                      SELECT id FROM score_history
-                      WHERE ticker = ?
-                      ORDER BY run_at DESC
-                      LIMIT ?
-                  )
-                """,
-                (ticker.upper(), ticker.upper(), max_rows),
-            )
+        try:
+            with self._conn() as conn:
+                ids = [row[0] for row in conn.execute(
+                    """
+                    SELECT id FROM score_history
+                    WHERE ticker = ?
+                      AND id NOT IN (
+                          SELECT id FROM score_history
+                          WHERE ticker = ?
+                          ORDER BY run_at DESC
+                          LIMIT ?
+                      )
+                    """,
+                    (ticker.upper(), ticker.upper(), max_rows),
+                )]
+                return record_archive.move_rows(
+                    conn, "score_history", ids, reason=f"beyond_newest_{max_rows}",
+                    delete_sql="DELETE FROM score_history WHERE id IN ({marks})")
+        except (record_archive.ArchiveError, sqlite3.Error) as exc:
+            logger.warning("[ScoreStore] archiving %s's older analyses failed; none "
+                           "removed: %s", ticker.upper(), exc)
+            return 0
 
     def ticker_count(self) -> int:
         """Return number of distinct tickers in the database."""

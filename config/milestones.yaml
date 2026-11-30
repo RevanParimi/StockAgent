@@ -703,3 +703,13 @@ watches:
     due: 2026-11-30
     deadline: 2026-12-14
     action: "STATE pending_production_checks, row LOG-2-W3, has the command and the pass rule."
+
+  - id: LOG-2-W4
+    story: LOG-2
+    title: "Records written over keep their old version: each revised envelope has its archive line, and no archive failed"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-02
+    due: 2026-12-02
+    deadline: 2026-12-16
+    action: "STATE pending_production_checks, row LOG-2-W4, has the command and the pass rule."

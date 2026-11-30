@@ -1,12 +1,13 @@
-# Current handoff - 2026-11-30 (LOG-2 step C2 built, review_required; next its fresh review)
+# Current handoff - 2026-11-30 (LOG-2 done: step C2 accepted; next ATLAS-1)
 
 ## Now
 
-- **LOG-2 step C2 built, `review_required`** on `story/LOG-2` (`e209385` on `22095a8`, local
-  only; [receipt](evidence/LOG-2-C2-implementation.md); full suite PASS): a record written
-  over keeps its old version in `data/archive/` (portfolio, envelopes, whole ledgers, regime,
-  settings, screens, scorecards, shelf, IPO history, a day's verdict row); nothing is written
-  when the copy fails. Push subscriptions disposable (B-99). **Next: its fresh review** (Opus).
+- **LOG-2 done.** Step C2 accepted by its fresh review ([review](evidence/LOG-2-C2-review.md)),
+  merged as `eb659b3`, **not deployed** (push pending): a record written over keeps its old
+  version in `data/archive/` or the account's `archive/` (portfolio, envelopes, whole ledgers,
+  regime, settings, screens, scorecards, shelf, IPO history, a day's verdict row); nothing is
+  written when the copy fails. L1 -> B-100; push subscriptions disposable (B-99). Watch
+  `LOG-2-W4` from the first 16:30 review after its deploy (2 Dec at the earliest).
 - **LOG-2 step C1 accepted** ([review](evidence/LOG-2-C1-review.md)), merged as `036714e`,
   **live** since `a1fab4c` (Railway `e394416a` SUCCESS 15:43 IST, `/health` 200): each trim
   keeps what it drops. L1 -> B-98. Watch `LOG-2-W3` from 30 Nov's 16:30 review.
@@ -17,7 +18,7 @@
   [DELETIONS.md](../../modules/DELETIONS.md) lists every delete, trim and overwrite; a new
   delete fails CI; the operations backlog copies what it prunes. Watch `LOG-2-W1`; B-96.
 - **Production keeps step B's records since 13:56 IST and C1's trims since 15:43 IST.** It
-  writes over C2's files until C2 is accepted and deployed.
+  writes over C2's files until `eb659b3` is deployed.
 - **LOG-1 done** ([receipt](evidence/LOG-1.md)), deployed: the console from INFO up stays on the
   volume (`data/logs/console/`). Watch `LOG-1-W1` from 1 Dec (first re-run
   `analysis_data/railway-logs/fetch.py`). Low: B-91 to B-95.
@@ -35,7 +36,7 @@
   Steps B to E not before 23 Dec.
 - **SA-036** (A, C, D done and deployed): watches `W1` (from 2 Dec), `W2`, `W3` (from 1 Dec);
   B-80, B-82. Step B waits for 1 Dec's 09:00 forecast.
-- **Next `continue`:** **LOG-2 step C2's fresh review** (Opus), then **the Atlas, [ATLAS-1](stories/ATLAS-1.md) first** (to ATLAS-8; ATLAS-9 at your word),
+- **Next `continue`:** **the Atlas, [ATLAS-1](stories/ATLAS-1.md) first** (to ATLAS-8; ATLAS-9 at your word),
   with MOD-1 to MOD-12 ([docs/modules/](../../modules/README.md)) before the writing that draws
   on them; then **PR-010**. From 1 Dec, PR-019 (once `PR-014-D1` is read) and SA-036 step B come
   before PR-010; PR-044 after `PR-043-W2` (4 Dec). Left of your 28 Nov order: `PR-032-B1`, after
@@ -46,9 +47,10 @@
   threads and processes; after a redeploy check `~/devbox/boot.log` (Chromium unproven); a read
   outside the working folders can hold an autopilot phase on a prompt.
 - **Git:** CI green on `a1fab4c` (run 46397978645, read 17:40 IST; Railway `e394416a`
-  SUCCESS, `/health` 200 at 18:57 IST). This phase adds on `main` `22095a8` (in progress) and
-  its records commit, docs only: push pending (next window 00:10 IST). `story/LOG-2` is
-  `e209385`, local only; the next session runs `check_github_ci.py` after a push.
+  SUCCESS, `/health` 200 at 18:57 IST). Unpushed on `main`: `22095a8`, `9ed548d` (C2's
+  records), `a1beeac` (review start), the merge `eb659b3` (code) and the acceptance records:
+  push pending, next window **2 Dec 00:10 IST** (none on 1 Dec, the 1st of the month), after
+  the full suite on that commit. The next session runs `check_github_ci.py` after a push.
 
 ## Waits for you
 

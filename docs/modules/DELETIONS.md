@@ -19,9 +19,10 @@ true by function name, so a moved line does not make it stale.
 - **Trims keep what they drop from LOG-2 step C1** (accepted by its fresh review on 30 Nov
   2026; production still drops them until it is deployed): each row of
   "Trims" below says where.
-- **Records written over keep their old version from LOG-2 step C2** (implemented 30 Nov
-  2026 on `story/LOG-2`, waiting for its fresh review; production still writes over
-  them): each row of "Files overwritten in place" below says where, or why it may go.
+- **Records written over keep their old version from LOG-2 step C2** (accepted by its fresh
+  review on 30 Nov 2026; production still writes over them until it is deployed): each row of
+  "Files overwritten in place" below says where, or why it may go. Some SQL rows updated in
+  place and some bookkeeping files are not named yet (BACKLOG B-100).
 - **Fixed in step A:** the operations backlog. A pruned or re-triaged issue is first copied into
   `error_issues_archive` (`core/ops/error_backlog.py`).
 - **A new delete now fails CI** (`scripts/ci/check_deletions.py`) until it is listed with its

@@ -1,19 +1,18 @@
-# Current handoff - 2026-11-30 (LOG-2 step B built, review_required; next its fresh review)
+# Current handoff - 2026-11-30 (LOG-2 step B accepted and merged; next LOG-2 step C)
 
 ## Now
 
-- **LOG-2 step B built, `review_required`** ([receipt](evidence/LOG-2-B-implementation.md)):
-  `story/LOG-2` = `4caa0b4` on `ae65ad4`, **local only** (the runner pushes `main`). The seven
-  places that deleted records now archive them (`<table>_archive` in the same transaction;
-  `data/archive/` for news feeds and a removed ticker's folder); a failed copy removes nothing;
-  account deletion erases archived chat and messages; an unreadable lesson cold store is set
-  aside; the watchdog warns under 500 MB free. Full suite PASS. **Next: its fresh review.**
-- **LOG-2 step A done** (light, Opus-checked; [receipt](evidence/LOG-2-A.md); pushed as
-  `403bc8a` 12:05 IST: Railway `8fdf0c8f` SUCCESS, `/health` 200, CI green, run 46367396509):
-  [DELETIONS.md](../../modules/DELETIONS.md) lists every delete, trim and overwrite found; a new
-  delete fails CI; the operations backlog copies each pruned or re-triaged row first. Watch
-  `LOG-2-W1`; B-96.
-- **Production still deletes until step B is reviewed and deployed:** news feeds
+- **LOG-2 step B accepted by its fresh review** ([review](evidence/LOG-2-B-review.md),
+  [implementation](evidence/LOG-2-B-implementation.md)): `4caa0b4` merged into `main` as
+  `27e1da6`. The seven places that deleted records archive them instead; a failed copy
+  removes nothing; account deletion erases archived chat and messages; an unreadable lesson
+  cold store is set aside; the watchdog warns under 500 MB free. No critical, high or medium
+  finding; L1 (a failed erasure step is never finished by itself) -> B-97. Deploys with the runner's push after this phase; watch `LOG-2-W2` from the morning
+  after. **Next: LOG-2 step C** (decision path, `story/LOG-2`, Opus).
+- **LOG-2 step A done** ([receipt](evidence/LOG-2-A.md); deployed as `403bc8a`, CI green):
+  [DELETIONS.md](../../modules/DELETIONS.md) lists every delete, trim and overwrite; a new
+  delete fails CI; the operations backlog copies what it prunes. Watch `LOG-2-W1`; B-96.
+- **Production still deletes until step B is deployed:** news feeds
   after 90 days (**1 Sep's on 1 Dec**; the 65 held on 30 Nov are copied to `analysis_data/log2/`
   here; uncopied ones start going about 1 Mar 2027), chat turns after 7 days, delivered messages
   after 30, a stock's analyses past 90, and **a removed ticker's whole history**. An unreadable
@@ -24,9 +23,8 @@
 - **Deployed:** `e354050` (30 Nov, 18 commits at 10:12 IST: SA-035, the 29 Nov cards, LOG-1;
   Railway `78fee709` SUCCESS, `/health` 200, CI green, run 46354937059). `SA-035-W1` to `W3` run
   from their dates; B-84 to B-90.
-- **Box, 30 Nov 07:03 IST:** a reviewer's thread test filled the 1,000-task cap; links crashed,
-  no restart. Cause fixed in LOG-1; a task guard (`autopilot/taskguard.py`) now ends a runaway
-  command at 700. `incidents/20261130-0703-root-cause.md` still reads "open".
+- **Box, 30 Nov 07:03 IST:** a thread test filled the 1,000-task cap (fixed in LOG-1); a task
+  guard now ends a runaway command at 700. `incidents/20261130-0703-root-cause.md` reads "open".
 - **Sunday report, 29 Nov:** 0 passed, 35 waiting, 6 for your eyes, 0 failed, none overdue.
   `PR-034-W1` passed; how its push looked on your phone is not checked.
 - **28 Nov reads:** `PR-032-C1` passed (PR-032 waits for its bench, `lenses.enabled` off);
@@ -36,8 +34,8 @@
   Steps B to E not before 23 Dec.
 - **SA-036** (A, C, D done and deployed): watches `W1` (from 2 Dec), `W2`, `W3` (from 1 Dec);
   B-80, B-82. Step B waits for 1 Dec's 09:00 forecast.
-- **Next `continue`:** **LOG-2 step B's fresh review** (decision path, Opus), then step C,
-  then **the Atlas, [ATLAS-1](stories/ATLAS-1.md) first** (to ATLAS-8; ATLAS-9 at your word),
+- **Next `continue`:** **LOG-2 step C** (decision path, Opus: DELETIONS.md's trims and
+  overwritten files keep what they drop, or join your disposable list), then **the Atlas, [ATLAS-1](stories/ATLAS-1.md) first** (to ATLAS-8; ATLAS-9 at your word),
   with MOD-1 to MOD-12 ([docs/modules/](../../modules/README.md)) before the writing that draws
   on them; then **PR-010**. From 1 Dec, PR-019 (once `PR-014-D1` is read) and SA-036 step B come
   before PR-010; PR-044 after `PR-043-W2` (4 Dec). Left of your 28 Nov order: `PR-032-B1`, after
@@ -47,15 +45,16 @@
 - **Box:** full suite only via `scripts/ci/guarded_suite.py`; a thread test stays under 100
   threads and processes; after a redeploy check `~/devbox/boot.log` (Chromium unproven); a read
   outside the working folders can hold an autopilot phase on a prompt.
-- **Git:** this phase adds two records commits on `403bc8a` (`main`); the runner pushes them
-  after the phase once the full suite passes. The next session runs `check_github_ci.py` and
-  records the result here.
+- **Git:** CI green on `c312fec` (run 46377126831, read 13:34 IST). This phase adds on `main`
+  the review's start record `5b1187a`, the merge `27e1da6` and its records commit; the runner
+  pushes them after the phase once the full suite passes. The next session runs
+  `check_github_ci.py` and records the result here.
 
 ## Waits for you
 
 - **Until LOG-2 step B is deployed, disable a ticker instead of removing it:** removing deletes
   its forecasts, feedback and lessons.
-- **Optional, before step B is merged:** it keeps the chat turns now deleted after 7 days, and
+- **Optional, before step B is deployed:** it keeps the chat turns now deleted after 7 days, and
   a dead message's text (cleared after 30 days since SA-006); account deletion erases both. Say
   if either deletion should stay. Daily price files past 550
   sessions stay deleted (NSE publishes them) unless you want them (about 4 MB a month).

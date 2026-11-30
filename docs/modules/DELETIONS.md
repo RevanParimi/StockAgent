@@ -12,8 +12,8 @@ true by function name, so a moved line does not make it stale.
   `job_runs` and `budget_readings`, and the model-call files. **Still cut:** the sent-alerts log
   (to its newest 2,000 lines once it passes 4,000; 418 on 30 Nov) and the outbox (delivered
   messages after 30 days, undeliverable "dead" ones after 180).
-- **Records are archived, not deleted, from LOG-2 step B** (on `story/LOG-2`, waiting for its
-  fresh review; production still deletes them until it is deployed): the eight delete calls in
+- **Records are archived, not deleted, from LOG-2 step B** (accepted by its fresh review on
+  30 Nov 2026; production still deletes them until it is deployed): the eight delete calls in
   seven places the guard marked `pending` now copy what they remove first, and remove nothing
   when the copy fails. No `pending` line is left. **Still dropped:** the trims and overwrites
   in "What the guard cannot see", which are **step C**.

@@ -1467,7 +1467,7 @@
     "core/config/settings/__init__.py",
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 977,
+   "lines": 1016,
    "owner": "M12.2",
    "path": "core/ops/error_backlog.py"
   },
@@ -2010,6 +2010,12 @@
    "lines": 198,
    "owner": "shared",
    "path": "scripts/ci/check_broad_except.py"
+  },
+  {
+   "imports": [],
+   "lines": 256,
+   "owner": "shared",
+   "path": "scripts/ci/check_deletions.py"
   },
   {
    "imports": [],
@@ -10958,6 +10964,7 @@
    "core/__init__.py",
    "core/schemas/__init__.py",
    "scripts/ci/check_broad_except.py",
+   "scripts/ci/check_deletions.py",
    "scripts/ci/check_github_ci.py",
    "scripts/ci/check_watches.py",
    "scripts/ci/guard_forced_memory.py",
@@ -10974,7 +10981,7 @@
   ]
  },
  "stamp": {
-  "commit": "f22b784b9bf7a29830226c7e06c3cb4dadaf1d8f",
+  "commit": "e354050f20a979072387bc7528b39f2bb533494f",
   "uncommitted_code": true
  },
  "stores": [
@@ -11306,7 +11313,7 @@
    ]
   },
   {
-   "holds": "model calls, run summaries, warnings, data health, job runs, provider balance readings",
+   "holds": "model calls, run summaries, warnings, data health, job runs, provider balance readings, the error backlog and each row it pruned or replaced",
    "id": "S.telemetry",
    "name": "Telemetry",
    "path": "data/telemetry.db",

@@ -28,7 +28,9 @@ section 9's job table and section 10's watchdog and production-watch text)). The
 sections they changed. LOG-1 (30 Nov 2026) then added section 10's console
 archive, with section 3's setting and data-table rows, backup step 1 and
 section 13's boundary row, written against the code committed with them (later
-than the revision above).
+than the revision above). LOG-2's first step (30 Nov 2026) added section 10's
+backlog archive with its data-table row, and the CI section's guards, written
+against the code committed with them.
 
 **PDF:** [StockAgent-Three-Loops.pdf](StockAgent-Three-Loops.pdf), generated from this Markdown.
 
@@ -307,7 +309,7 @@ evidence.
 | `data/logs/console/`; `data/logs/llm_log/` | The console archive (section 10): every log line at INFO and above, one file per IST day, finished days gzipped; and one JSON line per model call (a copy of `llm_calls`, written under `outputs/` until LOG-1, so each redeploy erased it). Nothing prunes either. The nightly backup keeps both, except the console file of the day being written. |
 | `scores.db`: `score_history` | One row per completed analysis, written at the orchestrator's exit after the decision gate; the newest 90 per stock. Home's scores, the watchlist, Portfolio's verdict changes and the chat read it; lists name only shared stocks and the viewer's own (section 10). `scripts/backfill_score_history.py` can copy past runs from `telemetry.db`'s `run_summaries`, marked so they can be removed; it copies nothing from a minute before a stock's first live row on, because that run is already recorded. |
 | SQLite log, user and Atlas stores | Telemetry, sessions and relational indexes/outbox. Secondary tables may lag primary records. |
-| `telemetry.db`: `app_logs`; `error_issues`, `error_backlog_cursor` | Every WARNING+ log record, with its run id and ticker when logged inside an analysis run, kept with no cap; and the operations backlog built from it (section 10). The backlog keeps message templates, never raw text, and prunes itself; it never changes `app_logs`. |
+| `telemetry.db`: `app_logs`; `error_issues`, `error_backlog_cursor`, `error_issues_archive` | Every WARNING+ log record, with its run id and ticker when logged inside an analysis run, kept with no cap; and the operations backlog built from it (section 10). The backlog keeps message templates, never raw text, and prunes itself, copying each pruned or re-triaged row into `error_issues_archive` first; it never changes `app_logs`. |
 | `telemetry.db`: `job_runs` | One row per scheduled job run, and per session a daily review run by hand reviewed (no `scheduled_for`, a `manual:` note), kept with no cap: when it was due, started and finished, its status, its expected and produced counts, its error class, and Railway's deploy id and commit (section 9). |
 | `telemetry.db`: `budget_readings` | One row per provider balance read (SA-035, section 10), kept with no cap: the provider (`openrouter`, `serper`), the time, `ok` or `dark`, what is left (USD for OpenRouter, credits for Serper) and, for OpenRouter, the limit, the UTC day's, week's, month's and all-time usage and the reset period; and a dark read's error class. A dark read, or an OpenRouter key with no limit, has no remaining (NULL), never 0. No key is stored. |
 | `data/scheduler_job_outcomes.json`; `data/watchdog_state.json` | Each scheduled job's last run (the `job_runs` fields and the job's own detail, including the daily review's per-ticker outcomes; a failed run without its own detail keeps the earlier one, with `detail_from`), and milestone state. Not proof of financial performance. |
@@ -4816,6 +4818,12 @@ that the owner can assign and close.
   ids and tickers. An issue unseen for 90 days is pruned unless it is
   acknowledged, awaiting fix verification or needing attention. A cap of
   2,000 issues removes the stalest quiet ones and never an active one.
+- **Nothing is lost.** Before a row is pruned, or before its triage is
+  replaced (by the owner, or by a recurrence that reopens it), the row as it
+  was is copied into `error_issues_archive` in the same transaction; if the
+  copy fails, the change fails with it. Nothing prunes the archive. Example:
+  a warning marked `fixed` comes back; the issue reopens, and the archive
+  keeps the fix's time and note.
 - **Access.** `GET /ops/errors` (ranked; `include=attention|active|all`),
   `GET /ops/errors/digest` (plain text with times in IST, the same bytes for
   the same registry and time) and `POST /ops/errors/{fingerprint}` (triage)
@@ -5246,8 +5254,12 @@ three jobs on Linux with Python 3.11 and no secrets:
 - the whole `tests/` tree;
 - the broad-exception guard
   ([scripts/ci/check_broad_except.py](../scripts/ci/check_broad_except.py)),
-  `check_kt_docs.py` and the architecture map's guard
-  (`tools/architecture_map/model/check.py`);
+  `check_kt_docs.py`, the architecture map's guard
+  (`tools/architecture_map/model/check.py`), the production-watch guard
+  (`scripts/ci/check_watches.py`) and the deletions guard
+  (`scripts/ci/check_deletions.py`: a new delete of a file or table fails
+  until it is listed with its reason; `docs/modules/DELETIONS.md` is the
+  inventory, and says what the guard cannot see);
 - the browser suites in Chromium (`npm run test:frontend`): chat rendering, the
   member screens, no invented figures and the architecture map's page. It runs
   one test file at a time, in four steps (the app's screens, the map's page and

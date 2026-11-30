@@ -58,6 +58,11 @@ An issue is pruned only after `retention_days` without an occurrence, and
 never while acknowledged or while a fix awaits verification; `max_issues`
 caps the table without ever dropping an active issue.
 
+Nothing is lost (LOG-2): before a row is pruned, or before its triage fields
+are changed (by the owner, or by a recurrence that reopens it), the row as it
+was is copied into `error_issues_archive`, in the same transaction. If the copy
+fails, the change fails with it. Nothing prunes the archive.
+
 Never raises to a scheduled caller: the watchdog check and the API wrap it.
 """
 from __future__ import annotations
@@ -616,6 +621,13 @@ CREATE TABLE IF NOT EXISTS error_issues (
     fixed_at     TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_error_issues_last_seen ON error_issues (last_seen);
+CREATE TABLE IF NOT EXISTS error_issues_archive (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    archived_at TEXT NOT NULL,
+    reason      TEXT NOT NULL,      -- 'pruned' | 'triaged' | 'reopened'
+    fingerprint TEXT NOT NULL,
+    issue       TEXT NOT NULL       -- the row as it was, as JSON
+);
 CREATE TABLE IF NOT EXISTS error_backlog_cursor (
     source  TEXT PRIMARY KEY,
     last_id INTEGER NOT NULL,
@@ -627,6 +639,8 @@ _COLUMNS = ("fingerprint", "source", "logger", "template", "max_level", "first_s
             "last_seen", "count", "daily", "run_ids", "tickers", "regressions",
             "regressed_at", "status", "status_at", "assignee", "task", "note", "fixed_at")
 _JSON_COLUMNS = ("daily", "run_ids", "tickers")
+# What the owner's triage sets, and a recurrence can undo.
+_TRIAGE_COLUMNS = ("status", "status_at", "assignee", "task", "note", "fixed_at")
 
 _lock = threading.Lock()
 _conn: sqlite3.Connection | None = None
@@ -704,19 +718,38 @@ def _save(conn: sqlite3.Connection, issue: dict) -> None:
                  f"VALUES ({', '.join('?' * len(_COLUMNS))})", values)
 
 
+def _archive(conn: sqlite3.Connection, issues: Iterable[dict], reason: str,
+             at: datetime) -> None:
+    """Copy issue rows, as they are now, into the archive, inside the caller's
+    transaction (LOG-2: nothing is pruned or overwritten without a copy)."""
+    conn.executemany(
+        "INSERT INTO error_issues_archive (archived_at, reason, fingerprint, issue) "
+        "VALUES (?, ?, ?, ?)",
+        [(_iso(at), reason, issue["fingerprint"], json.dumps(issue, sort_keys=True))
+         for issue in issues])
+
+
+def _triage_differs(before: dict, after: dict) -> bool:
+    return any(before.get(c) != after.get(c) for c in _TRIAGE_COLUMNS)
+
+
 def _cursor(conn: sqlite3.Connection, source: str) -> tuple[int, str | None]:
     row = conn.execute("SELECT last_id, last_ts FROM error_backlog_cursor WHERE source = ?",
                        (source,)).fetchone()
     return (int(row[0]), row[1]) if row else (0, None)
 
 
-def ingest(conn: sqlite3.Connection, occurrences: Iterable[Occurrence], p: Params) -> int:
+def ingest(conn: sqlite3.Connection, occurrences: Iterable[Occurrence], p: Params,
+           now: datetime | None = None) -> int:
     """Fold occurrences into the registry inside the caller's transaction."""
     occs = list(occurrences)
-    issues = {i["fingerprint"]: i for i in _load(conn, (o.fingerprint for o in occs))}
+    held = {i["fingerprint"]: i for i in _load(conn, (o.fingerprint for o in occs))}
+    issues = dict(held)
     for occ in occs:
         fp = occ.fingerprint
-        issues[fp] = apply_occurrence(issues.get(fp), occ, p)
+        issues[fp] = apply_occurrence(issues.get(fp), occ, p)    # pure: `held` is unchanged
+    _archive(conn, [old for fp, old in held.items() if _triage_differs(old, issues[fp])],
+             "reopened", now or datetime.now(timezone.utc))
     for issue in issues.values():
         _save(conn, issue)
     return len(occs)
@@ -763,7 +796,7 @@ def refresh(conn: sqlite3.Connection | None = None, source_conn: sqlite3.Connect
                     summary["skipped"] += 1
                 else:
                     occs.append(occ)
-            summary["ingested"] += ingest(conn, occs, p)
+            summary["ingested"] += ingest(conn, occs, p, now)
             new_ts = max([_iso(o.ts) for o in occs] + ([last_ts] if last_ts else []), default=None)
             conn.execute("INSERT OR REPLACE INTO error_backlog_cursor (source, last_id, last_ts) "
                          "VALUES (?, ?, ?)", (SOURCE_APP_LOGS, rows[-1][0], new_ts))
@@ -789,7 +822,10 @@ def coverage(conn: sqlite3.Connection | None = None) -> datetime | None:
 def prune(conn: sqlite3.Connection, p: Params, now: datetime) -> int:
     conn.execute("BEGIN IMMEDIATE")
     try:
-        drop = select_prunable(_load(conn), now, coverage(conn), p)
+        held = _load(conn)
+        drop = select_prunable(held, now, coverage(conn), p)
+        gone = set(drop)
+        _archive(conn, [i for i in held if i["fingerprint"] in gone], "pruned", now)
         for k in range(0, len(drop), 500):
             chunk = drop[k:k + 500]
             conn.execute(f"DELETE FROM error_issues WHERE fingerprint IN "
@@ -865,6 +901,7 @@ def triage(fp: str, *, status: str | None = None, assignee: str | None = None,
             conn.execute("COMMIT")
             return None
         issue = found[0]
+        before = dict(issue)                                    # the fields below are replaced, not mutated
         new_fixed_at = None
         if status == "fixed" and (status != issue.get("status") or fixed_dt is not None):
             new_fixed_at = parse_ts(_iso(fixed_dt or now))       # as stored and classified
@@ -884,6 +921,8 @@ def triage(fp: str, *, status: str | None = None, assignee: str | None = None,
         for name, value in (("assignee", assignee), ("task", task), ("note", note)):
             if value is not None:
                 issue[name] = value.strip() or None
+        if _triage_differs(before, issue):
+            _archive(conn, [before], "triaged", now)
         _save(conn, issue)
         conn.execute("COMMIT")
     except Exception:

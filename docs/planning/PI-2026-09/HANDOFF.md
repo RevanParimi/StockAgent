@@ -1,91 +1,84 @@
-# Current handoff - 2026-11-30 (LOG-1 done, push pending; next LOG-2)
+# Current handoff - 2026-11-30 (LOG-2 step A done; next LOG-2 step B, decision path)
 
 ## Now
 
-- **LOG-1 done** (light, Opus-checked; [receipt](evidence/LOG-1.md)). Once deployed, console lines
-  from INFO up, web access lines and Python warnings included, stay on the volume
-  (`data/logs/console/`, a file a day, gzipped, secrets and emails masked, nothing deleted);
-  model-call files move to `data/logs/llm_log/`; the 06:30 watchdog warns above 250 MB. The 30 days
-  Railway still held (270,866 lines) are saved on the code-server. Watch **`LOG-1-W1`**.
-  Low: B-91 to B-95.
-- **Box, 30 Nov 07:03 IST:** a reviewer's thread stress test of LOG-1 filled the box's 1,000-task
-  cap; both Remote Control links crashed and phase `1129-2242-p1` exited (not memory, no restart).
-  With the archive's hourly brake set to 0, a failing archive complained about its own complaint,
-  a thread each time (08:15, capped at 150 threads: reached in 0.29 s). **Fixed in LOG-1**, gzip
-  step too. The 07:52-08:12 suite also failed one map test (M12.5 is now a process); fixed. A
-  **task guard** (`autopilot/taskguard.py`, your word) now ends a runaway command at 700 tasks; its
-  incidents hold the autopilot until you have seen them. The crash's record there,
-  `incidents/20261130-0703-root-cause.md`, still reads "open".
-- **Sunday report, 29 Nov** (recorded 30 Nov): 0 passed, 35 waiting, 6 for your eyes, 0 failed,
-  none past deadline. `PR-034-W1` passed ([receipt](evidence/PR-034.md)); how the push looked on
-  your phone is not checked.
-- **Deployed:** `6315c4e` (05:58 IST Sun 29 Nov; `/health` 200, CI green, run 46206560062).
-- **SA-035 done, ships with this push.** [A](evidence/SA-035-A.md): a daily read of what the
-  OpenRouter key has left (warns under $2 or 5 days). [B](evidence/SA-035-B-review.md): every
-  failed model call gets a class; the day's first credits refusal alerts you at once.
-  [C](evidence/SA-035-C.md): Serper's credits read too (29,054 on 29 Nov; warns under 1,000 or
-  7 days). Watches `SA-035-W1` to `W3`. Low: B-84 to B-90.
-- **28 Nov reads:** `PR-032-C1` passed; PR-032 is blocked on its bench (`lenses.enabled` off);
+- **LOG-2 step A done** (light, Opus-checked; [receipt](evidence/LOG-2-A.md)):
+  [DELETIONS.md](../../modules/DELETIONS.md) lists every delete, trim and overwrite found; a new
+  delete fails CI; the operations backlog copies each pruned or re-triaged row first. Watch
+  `LOG-2-W1`; B-96.
+- **Still deleted until step B** (`story/LOG-2`, Opus; acceptance in the receipt): news feeds
+  after 90 days (**1 Sep's on 1 Dec**; the 65 held on 30 Nov are copied to `analysis_data/log2/`
+  here; uncopied ones start going about 1 Mar 2027), chat turns after 7 days, delivered messages
+  after 30, a stock's analyses past 90, and **a removed ticker's whole history**. An unreadable
+  lesson cold store would be written over (none in production yet).
+- **LOG-1 done** ([receipt](evidence/LOG-1.md)), deployed: the console from INFO up stays on the
+  volume (`data/logs/console/`). Watch `LOG-1-W1` from 1 Dec (first re-run
+  `analysis_data/railway-logs/fetch.py`). Low: B-91 to B-95.
+- **Deployed:** `e354050` (30 Nov, 18 commits at 10:12 IST: SA-035, the 29 Nov cards, LOG-1;
+  Railway `78fee709` SUCCESS, `/health` 200, CI green, run 46354937059). `SA-035-W1` to `W3` run
+  from their dates; B-84 to B-90.
+- **Box, 30 Nov 07:03 IST:** a reviewer's thread test filled the 1,000-task cap; links crashed,
+  no restart. Cause fixed in LOG-1; a task guard (`autopilot/taskguard.py`) now ends a runaway
+  command at 700. `incidents/20261130-0703-root-cause.md` still reads "open".
+- **Sunday report, 29 Nov:** 0 passed, 35 waiting, 6 for your eyes, 0 failed, none overdue.
+  `PR-034-W1` passed; how its push looked on your phone is not checked.
+- **28 Nov reads:** `PR-032-C1` passed (PR-032 waits for its bench, `lenses.enabled` off);
   `PR-038-R1` an early fail, the band stays.
-- **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner take about 44% of model
-  calls and 59% of tokens in 30 days and **cannot be switched off yet** (the advisor and others
-  read them; removed today, a plain sale could become a buy). [PR-048](stories/PR-048.md) fixes
-  that and waits for your choices. Steps B to E not before 23 Dec.
-- **SA-036** (A, D, C accepted and deployed): each job records its runs; the 16:30 review reads
-  `partial` and names what was left undone. Watches `SA-036-W1` (from 2 Dec), `W2`, `W3` (from
-  1 Dec); low B-80, B-82. Step B waits for 1 Dec's 09:00 forecast outcome.
-- **Next `continue`:** **[LOG-2](stories/LOG-2.md)** (nothing deletes logs or data). Then **the
-  Atlas, [ATLAS-1](stories/ATLAS-1.md) first** (to ATLAS-8; ATLAS-9 at your word), with MOD-1 to
-  MOD-12 ([docs/modules/](../../modules/README.md)) before the Atlas writing that draws on them;
-  then **PR-010**. From 1 Dec, PR-019 (once `PR-014-D1` is read) and SA-036 step B come before
-  PR-010; PR-044 after `PR-043-W2` (4 Dec). Left of your 28 Nov order: `PR-032-B1`, after
+- **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner (about 44% of 30 days'
+  model calls) cannot be switched off yet; [PR-048](stories/PR-048.md) waits for your choices.
+  Steps B to E not before 23 Dec.
+- **SA-036** (A, C, D done and deployed): watches `W1` (from 2 Dec), `W2`, `W3` (from 1 Dec);
+  B-80, B-82. Step B waits for 1 Dec's 09:00 forecast.
+- **Next `continue`:** **LOG-2 step B** (decision path: Sonnet writes NEEDS_OPUS), then step C,
+  then **the Atlas, [ATLAS-1](stories/ATLAS-1.md) first** (to ATLAS-8; ATLAS-9 at your word),
+  with MOD-1 to MOD-12 ([docs/modules/](../../modules/README.md)) before the writing that draws
+  on them; then **PR-010**. From 1 Dec, PR-019 (once `PR-014-D1` is read) and SA-036 step B come
+  before PR-010; PR-044 after `PR-043-W2` (4 Dec). Left of your 28 Nov order: `PR-032-B1`, after
   `PR-043-W2` and the deploy with B-62.
-- **Production reads:** your standing word of 28 Nov covers read-only checks in their card's
-  times; spending, writing or switching still needs your word.
-- **Box:** full suite only via `scripts/ci/guarded_suite.py`; a thread or stress test stays under
-  100 threads and processes; after a redeploy check `~/devbox/boot.log` (the Chromium reinstall
-  is unproven); a read outside the working folders can hold an autopilot phase on a prompt.
-- **Git:** `origin/main` = `6315c4e`, CI green. `main` is ahead by 18 (SA-035, the 29 Nov cards,
-  the Sunday report, LOG-1). **Push:** your order of 30 Nov: after every phase, at any hour, once
-  the full suite passes on that commit; the runner does it. The next session runs
-  `check_github_ci.py` and records the result here.
+- **Production reads:** your standing word of 28 Nov (read-only, in their card's times);
+  spending, writing or switching still needs your word.
+- **Box:** full suite only via `scripts/ci/guarded_suite.py`; a thread test stays under 100
+  threads and processes; after a redeploy check `~/devbox/boot.log` (Chromium unproven); a read
+  outside the working folders can hold an autopilot phase on a prompt.
+- **Git:** this phase adds one commit on `e354050`; the runner pushes it after the phase once the
+  full suite passes. The next session runs `check_github_ci.py` and records the result here.
 
 ## Waits for you
 
-- **The Atlas** (approved 29 Nov,
-  [section 11](../../architecture-map/ATLAS-BRAINSTORM.md)): nothing until ATLAS-1's screenshots
-  (`docs/architecture-map/atlas-mockup/shots/`); look when they arrive, the cards go on unless you
-  redirect. ATLAS-9 waits for your "retire the 3D map".
-- **Deferred by you, 28 Nov** (not asked again until you raise them; no push):
-  [PR-048](stories/PR-048.md)'s five choices (nothing is switched off before 23 Dec), and the
-  analytics feed (`/analytics`): remove it with the RL Monitor? (no screen reads it; it answers
-  without sign-in, SA-032).
-- **PR-018, before its first look** (6 Dec at the earliest): its rule counts dives, not stocks, and
-  looks never stop. Keep it, count one dive per stock a look, or also cap the looks (B-54, B-55);
-  silence keeps it.
+- **Until LOG-2 step B is deployed, disable a ticker instead of removing it:** removing deletes
+  its forecasts, feedback and lessons.
+- **Optional, before step B:** it will keep the chat turns now deleted after 7 days (account
+  deletion still erases them); say if the 7-day deletion should stay. Daily price files past 550
+  sessions stay deleted (NSE publishes them) unless you want them (about 4 MB a month).
+- **The Atlas** ([section 11](../../architecture-map/ATLAS-BRAINSTORM.md)): look at ATLAS-1's
+  screenshots when they arrive; the cards go on unless you redirect. ATLAS-9 waits for "retire
+  the 3D map".
+- **Deferred by you, 28 Nov** (not asked again until you raise them): PR-048's five choices;
+  removing the `/analytics` feed with the RL Monitor (it answers without sign-in, SA-032).
+- **PR-018, before its first look** (6 Dec at the earliest): its rule counts dives, not stocks,
+  and looks never stop. Keep it, count one dive per stock a look, or also cap the looks (B-54,
+  B-55); silence keeps it.
 - **On a phone:** guide 11-M (`PR-040-W1`), 11-N, 11-O, 11-H to 11-J (`PR-001-E1`).
 - **Your re-run of FIX-032's probe** (`FIX-032-W1`); [the map](../../architecture-map/index.html)'s
   walk-through (guide 11-P).
 - **PR-007:** after its first review, read the reasons (guide 11-Q) and keep three examples; for
   earlier trades say "run the PR-007 backfill" (dry run, then `--apply`).
-- **PR-037's catch-up run** (weekday 09:30–14:00 IST): say "run the PR-037 catch-up" or use
-  [its receipt](evidence/PR-037-implementation.md)'s command. **PR-005's backfill:** say "run the
-  PR-005 backfill" (dry run, then `--apply`).
+- **Runs at your word:** "run the PR-037 catch-up" (weekday 09:30–14:00 IST;
+  [receipt](evidence/PR-037-implementation.md)) and "run the PR-005 backfill".
 - **Lenses** go on only at your word after the bench (B-61). **Optional:** remove the weekly
   off-site-copy watchdog line.
-- **Serper's credits may lapse about 13 Dec** (inference from a repository note: 50,000 bought
-  13 Jun, valid 6 months; the account read shows no expiry, B-88). Check the expiry on the
-  serper.dev dashboard; if right, buy before then (29,054 left, about 146 a day).
-- **After SA-035 A deploys:** set a monthly credit limit on the production OpenRouter key
-  (decision D3, openrouter.ai/settings/keys); without one the 06:25 read cannot warn (guide 12-O).
+- **Serper's credits may lapse about 13 Dec** (inferred from a repository note; B-88): check the
+  expiry on the serper.dev dashboard and buy before it (29,054 left on 29 Nov, about 146 a day).
+- **SA-035 A is deployed:** set a monthly credit limit on the production OpenRouter key (decision
+  D3, openrouter.ai/settings/keys), or the 06:25 read cannot warn (guide 12-O).
 
 ## Watched, and from when
 
-Each open watch's command, pass rule and runner are in STATE `pending_production_checks`; its
-entry, `since` date and deadline are in `config/milestones.yaml`. **14 reads were ready** on the
-29 Nov report; the first deadline is **4 Dec** (`CLEAN-004-W1`, `FIX-017-W1`, `PR-042-W0`), and a
-watch past its deadline asks you to extend or close. `PR-014-D1`, `R1` and `R2` keep their dates;
-their baseline note says capital changes on the deposit day.
+Each open watch's command and pass rule are in STATE `pending_production_checks`; its `since`
+date and deadline are in `config/milestones.yaml`. **14 reads were ready** on the 29 Nov report;
+the first deadline is **4 Dec** (`CLEAN-004-W1`, `FIX-017-W1`, `PR-042-W0`), and a watch past it
+asks you to extend or close. `PR-014-D1`, `R1`, `R2` keep their dates; their baseline note says
+capital changes on the deposit day.
 
 ## 18 Nov, morning (autopilot): PR-038's rule predeclared; its read waits for your word
 

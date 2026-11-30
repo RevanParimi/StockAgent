@@ -126,7 +126,7 @@
 - id: S.telemetry
   name: Telemetry
   path: data/telemetry.db
-  holds: model calls, run summaries, warnings, data health, job runs, provider balance readings
+  holds: model calls, run summaries, warnings, data health, job runs, provider balance readings, the error backlog and each row it pruned or replaced
   writers: [M1.5, M3.1, M12.3, M12.5]
   readers: [M12.2, M12.3, M12.5]
 - id: S.logarchive

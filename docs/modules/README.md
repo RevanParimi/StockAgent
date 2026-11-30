@@ -14,6 +14,10 @@ kept, so what is still lost is `print()` output and uvicorn's supervisor lines. 
 still held on 29 Nov (30 Oct onwards) are saved on the build box, git-ignored, under
 `analysis_data/railway-logs/`.
 
+**What deletes logs or data** (LOG-2): [DELETIONS.md](DELETIONS.md) lists every delete, trim and
+overwrite, what it removes and where each stands; a new delete fails CI until it is listed with
+its reason. Each module's "What it deletes" section is checked against it.
+
 These files are the deep source; the Atlas's chapters (ATLAS-4 to ATLAS-6) draw from them.
 
 ## How each file is written

@@ -1,0 +1,197 @@
+# What deletes logs or data (LOG-2)
+
+The owner's word, 29 Nov 2026: "lets make sure we are not deleting any logs or data". This file
+is the inventory: every place that deletes, trims or overwrites, what it removes, and where each
+one stands. Line numbers are at LOG-2 step A (30 Nov 2026). The guard keeps the delete list
+true by function name, so a moved line does not make it stale.
+
+## The short answer
+
+- **The product's run logs are kept; two delivery records are not.** Kept with no cap: the
+  console on the volume (LOG-1), `telemetry.db`'s `app_logs`, `llm_calls`, `run_summaries`,
+  `job_runs` and `budget_readings`, and the model-call files. **Still cut:** the sent-alerts log
+  (to its newest 2,000 lines once it passes 4,000; 418 on 30 Nov) and the outbox (delivered
+  messages after 30 days, undeliverable "dead" ones after 180).
+- **Records are still deleted today:** eight delete calls in seven places the guard marks
+  `pending`, and the trims in "What the guard cannot see". **LOG-2 step B** archives them.
+- **Fixed in step A:** the operations backlog. A pruned or re-triaged issue is first copied into
+  `error_issues_archive` (`core/ops/error_backlog.py`).
+- **A new delete now fails CI** (`scripts/ci/check_deletions.py`) until it is listed with its
+  reason in `scripts/ci/deletions_allowlist.txt`.
+
+**Why two steps.** Almost every record store here is read by a buy, sell, size or grade (news
+by the daily review; scores and daily prices by candidate picking; value history by the profit
+figures), or it holds an account's own data. The card sends those changes to a fresh review.
+The operations backlog is the one record store that is neither.
+
+## What production is losing (measured)
+
+Read-only probe, 30 Nov 2026 10:17 IST: counts, sizes and dates only. Each "after" figure is
+the code's setting.
+
+| What | Removed after | Measured | State |
+|---|---|---|---|
+| Daily news feeds | 90 days | 65 files, 1 Sep to 30 Nov | **1 Sep's goes at the first feed update that adds news on 1 Dec (the 07:30 IST job at the earliest)**, then one a day. All 65, as they stood on 30 Nov at about 10:20 IST, are copied to the build box |
+| Chat turns | 7 days, and all but a session's newest few | 26 numbers given, 2 rows left (the probe cannot say which rule took which) | ongoing |
+| Delivered outbox messages | 30 days (a dead one's text is cleared at 30, its row at 180) | 271 delivered, oldest 30 Oct; 121 dead, oldest 29 Aug | ongoing |
+| Score history | beyond a stock's newest 90 analyses | 2,122 rows, 204 stocks; 1 stock at 90, 18 above 60 | ongoing for that stock |
+| Daily price files | beyond 550 sessions | 550 files from 9 Sep 2024 | one per new session (a cache, below) |
+| Operations backlog issues | unseen for 90 days | 426 issues, oldest last seen 1 Sep | starting now; **step A keeps a copy** once deployed |
+| Not reached yet | | ticker verdicts: 0 rows; value history: 93 of 400 lines; alerts log: 418 of 4,000 lines; IPO ledgers from Aug and Sep 2026, kept 400 and 1,200 days | nothing lost yet |
+
+The build box's copy of the feeds: `analysis_data/log2/macro_news_20261130.tar.gz`
+(git-ignored; 65 files, 2,772 entries, public news only; sha256 `c36215df…ff09f`). It holds 30
+Nov's feed only as far as it had got; **from about 1 Mar 2027 feeds that are not in the copy
+would start to go**, so step B (or a fresh copy) is needed by then.
+
+## Every delete call (what the guard sees)
+
+`python scripts/ci/check_deletions.py --list` prints them with their current lines.
+
+### Records, still deleted: step B
+
+| Source | What goes | Runs |
+|---|---|---|
+| `services/background/macro_news_cache.py:263` | a day's news feed older than 90 days (`macro_news.retain_days`) | at each feed update |
+| `services/data/stores/chat_session_store.py:130` | a session's turns beyond the newest kept | every chat turn |
+| `services/data/stores/chat_session_store.py:169` | chat turns older than 7 days | at each start (`services/api/server.py:426`) |
+| `core/portfolio/retention.py:74`, `:84` | delivered messages after 30 days; dead letters after 180 | daily 23:20 IST (`atlas_retention`) |
+| `core/portfolio/retention.py:53` | shared verdict rows older than 400 days | daily 23:20 IST |
+| `services/data/stores/score_store.py:313` | analyses beyond a stock's newest 90 (`scheduler.score_history_max_rows`). Score, verdict and agent scores could be copied again from `run_summaries`; the written thesis, drivers and risks could not | after every saved analysis |
+| `services/api/routes/ui_data.py:3834` | **a removed ticker's forecasts, feedback and lessons, the whole folder** | when the owner removes a managed ticker (disabling keeps them) |
+
+### Kept first
+
+| Source | What happens |
+|---|---|
+| `core/ops/error_backlog.py` `prune` | the pruned issues are copied to `error_issues_archive` in the same transaction; if the copy fails, nothing is pruned. The copies, the owner's triage notes included, are kept with no end (the backlog holds message templates, never raw text or account data) |
+| `core/ops/error_backlog.py` `_save` | rewrites an issue row. Its counts rebuild from `app_logs`; when the triage changes (the owner's, or a recurrence that reopens it) the old row is copied first |
+| `scripts/backfill_score_history.py:186` | the owner's `remove` mode deletes only the rows that script copied, after backing up `scores.db` |
+
+### Disposable: these go on being deleted
+
+**This is the list for the owner.** None is a log, and none is the only copy of a record of
+what the product did, except where a row says what is lost.
+
+| What | Source | Why it may go |
+|---|---|---|
+| Local backups beyond the newest 7 | `services/data/backup.py:370`, `:379` | copies of live data (the newest that passed its drill, and the newest whole one, stay). 25 MB a night: keeping all would fill the volume in about 5 months. **Lost with them:** older versions of files that are overwritten in place |
+| Off-site backup copies beyond 30 | `services/data/offsite.py:232`, `:356` | copies; no off-site target is set today |
+| A day's plain console file | `services/data/stores/console_archive.py:223`, `:238` (`:235` a half-made gzip) | only after its gzipped copy reads back the same |
+| Daily price files older than 550 sessions | `services/data/stores/eod_store.py:111` | a cache of NSE's public daily files; the first backfill fetched about two years of past days, and `fetch_day` asks for any day. That NSE will always serve them is not verified. **Say if you want them kept anyway** (about 4 MB a month). A setting of `discovery.history_days: 0` would delete them all (BACKLOG B-96) |
+| One day's cost totals | `services/data/stores/log_store.py:605` | rebuilt in the same call from `llm_calls`, which is kept |
+| A stock's membership index row | `services/data/stores/atlas_store.py:405` | an index; `scripts/atlas_etl.py` builds it again from each `portfolio.json`, with a new "added" date |
+| The backlog's reading position | `core/ops/error_backlog.py` `refresh` | a bookmark in `app_logs` |
+| Login tokens, signed out or expired | `services/data/stores/user_store.py:235`, `:243` | logins, not records |
+| **A deleted account's data** (DPDP erasure) | `services/data/stores/atlas_store.py:455`, `:468`; `chat_session_store.py:153`; `user_store.py:195-197` | the law and the app's "Delete my account" promise it. Model-call rows stay, with the user id cleared (`log_store.py:742`). **Step B's archives must be erased here too** |
+| Temporary and half-written files | `core/utils/atomic_io.py:62`; `core/portfolio/store.py:121`; `prediction_store.py:180`; `ledger_propagator.py:384`; `macro_news_cache.py:93`; `backup.py:302`; `offsite.py:150`, `:188`, `:192`, `:213`, `:349`, `:511`; `nse_client.py:59`; `store_migration.py:297` (an empty folder); `scripts/ci/guarded_suite.py:295` (build box) | never a record |
+
+## What the guard cannot see
+
+It reads delete calls and delete SQL. It cannot see a file rewritten with less in it, an
+`UPDATE` or `ON CONFLICT ... DO UPDATE` that clears or replaces, a setting changed to keep
+less (a shorter retention), SQL assembled from pieces, `from shutil import *`, a shell command
+or a library that deletes. A new one of these gets past CI: reviews must look for them. These
+were found by reading the code (by the builder and by the Opus check).
+
+### Trims: record data dropped by a rewrite (step B)
+
+| Source | What is dropped |
+|---|---|
+| `core/portfolio/retention.py:76` | a dead letter's message text, after 30 days |
+| `core/portfolio/retention.py:140` | **value history** (a ledger) beyond 400 points; deposit points stay. An older line that cannot be read, or has no total, goes without a word (`:105-111`) |
+| `core/ipo/signals.py:181`, `core/ipo/verdicts.py:204` | IPO demand snapshots after 400 days; IPO verdicts after 1,200 |
+| `core/delivery/alerts.py:194` | the sent-alerts log: cut to its newest 2,000 lines past 4,000 (it names accounts) |
+| `core/intelligence/rl/agents/dossier_curator.py:82`, `:236` | a stock's dossier observations beyond the newest 30 |
+| same file `:93`, `:115`, `:146` | evidence dates (10), guidance (20), open questions (12) |
+| same file `:126`, `:130`, `:133` | catalysts beyond the first 10 (the new ones are what goes); each new thesis and flow note replaces the last |
+| same file `:234`, `:252`, `:258` (Monday's distillation) | dead response signatures; observations the model folds into a summary; signatures it drops. It also rewrites the business summary and flow notes |
+| `src/backend/shared/schemas/feedback.py:760` | a factor's miss events beyond 12 (the total count stays) |
+| `core/intelligence/rl/provenance.py:89` | a lesson's oldest evidence lines beyond its cap |
+| `core/intelligence/rl/stores/prediction_store.py:442` | weight observations beyond 260 days |
+| `core/events/store.py:158` | a stock's shareholding snapshots beyond 8 quarters (first reached in about 2 years) |
+| `services/data/stores/api_usage.py:85` | the month's search-call counters, reset each month. Each pipeline run's calls are also appended to `data/logs/api_usage_events.jsonl`; calls outside a run are not |
+
+**Working memory, dropped and left that way:** the narration cache (2 days,
+`narrative_cache.py:63`); the 30-day dive memo (`shelf.py:945-967`; every dive stays in
+`dives.jsonl`); the event feed's already-seen list (`events/store.py:130`) and the dossier's
+last 40 ingested event keys (`event_ingestor.py:261`); a backlog issue's recent days, run ids
+and tickers (`error_backlog.py` `_push_capped`; the raw rows stay in `app_logs`).
+
+### Files overwritten in place (step B checks which is the only copy of a record)
+
+The writer keeps no old version. Step A did **not** trace for each whether its history is kept
+elsewhere, except where this says so.
+
+| File | Note |
+|---|---|
+| `portfolio.json` (`core/portfolio/store.py:172`) | trades are in `transactions.jsonl`. **A holding removed from a portfolio with no cash figure leaves no row** (`services/api/routes/portfolio_api.py` `delete_holding`) |
+| the predictions tree: envelopes, feedback logs, ledgers, dossiers, weight memory | `archive_envelope` copies an envelope before some re-forecasts; not every writer is traced |
+| the owner's settings: `agent_weights.json`, `agent_tasks.json`, `watchlist.json`, `category_tickers.json` (`ui_data.py:570`, `:1152`, `:1263`, `:1324`), `managed_tickers.json` (`log_buffer.py:205`) | no history found |
+| `discovery/shelf.json` | its changes are appended to `shelf_events.jsonl` |
+| the market regime (`regime/state.py:114`, `:319`), prompt enhancements (`enhancer.py:550`), the learning evidence report (`learning_evidence.py:580`) | not traced |
+| the IPO history file (`core/ipo/history.py:107`, `:124`; run by `scripts/ipo_backfill.py`) | the code calls it "the only copy"; a symbol's earlier row is not kept |
+| a stock's shared verdict row for a day (`services/data/verdict_store.py:135`) | a second publish that day replaces it |
+| a day's stored weekly screen (`core/discovery/screen.py:159`), which is graded later | a second run that day replaces it |
+| the weekly watch report (`core/ops/watchdog/report.py:225`) and the watchdog's state (`runner.py:42`) | no history found; last week's report then survives as its outbox message, deleted after 30 days |
+| push subscriptions (`core/delivery/channels.py:96`, `:569`) | removed when the person unsubscribes, **and automatically when a send answers 400, 403, 404 or 410** (a wrong push key, 403, would remove them all) |
+
+Other writers seen are caches (market, search, company-profile, symbol, surveillance,
+corporate-event and IPO calendar files), the job outcomes view (every run is in `job_runs`) and
+the ops-alert and watch-report bookkeeping of what was already sent. **This table is what
+reading found; it is not proof that nothing else is overwritten** (the predictions tree's
+writers are not all traced).
+
+### Moves that already keep everything
+
+Monday's lesson cleanup moves stale lessons into a per-stock cold store
+(`ledger_propagator.py` `archive_stale_lessons`). **One case loses them (not seen in
+production, which has no cold store yet):** if a cold-store file cannot be read,
+`_load_cold_store` (`:349`) answers "empty", and the next cleanup writes only the new lessons
+over it (`:469-470`). Step B fixes it. The prediction quarantine and the Atlas
+cutover move folders; an unreadable `portfolio.json` is renamed aside; the identity
+reconciliation writes a backup and a log first. `scripts/clean_ledger_errors.py` keeps one
+`.bak`, which a second `--apply` would overwrite.
+
+## Outside the code
+
+- **Redeploys** replace the container. Only `/app/data` (the volume) survives. Written outside
+  it: the report of a hand-run learning evaluation (`outputs/eval/`, `run_eval.py:90`) and a
+  factor-data cache (`core/data/cache/iima_ff`, downloaded again).
+- **Boot** sweeps expired chat turns and login tokens (rows above).
+- **Railway** keeps its own logs about 30 days (measured, LOG-1); the console archive is ours.
+- **The Dockerfile** removes only the build's package lists. No Railway setting or CI job that
+  deletes volume data was found in the repository; Railway's own settings were not read.
+
+## Space (measured before keeping more)
+
+Volume, 30 Nov: 4,614 MB, **498 MB used, 4,100 MB free**.
+
+| Kept in addition | Measured basis | About a month |
+|---|---|---|
+| Score history | 779 rows in 30 days, 16.2 KB each (the most that could be pruned) | 13 MB or less |
+| Outbox messages | 310 rows in 30 days, 6.9 KB of payload each | 2 MB |
+| News feeds | 32 KB a day | 1 MB |
+| Chat, backlog copies, trims | small rows, rare events | under 1 MB |
+| Removed tickers' folders | the tree is 70 MB for 325 stock folders | under 1 MB a removal |
+| **All records** | an estimate from the rows above | **about 17 MB** |
+| Price files too, if wanted | 194 KB a session | 4 MB |
+
+The table counts only what keeping more would add. The volume grows already: how fast was not
+measured. If the whole of today's 498 MB (about five months, with a one-time 107 MB price
+backfill in it) were growth, it would be about 100 MB a month, so with 17 MB more the free
+space would last about three years (**an inference, on the high side for growth**). The catch
+is the backups: each of the 7 local copies holds everything, so what is kept is stored up to 8
+times (compressed in the copies). **Estimate, not measured.** Nothing warns when the volume itself fills: the watchdog
+only watches the console and model-call archives (250 MB). Step B adds a free-space warning.
+
+## The guard
+
+`python scripts/ci/check_deletions.py` runs in CI's guard job, and a test runs it in the suite.
+It reads `core/`, `services/`, `src/` and `scripts/`, and fails on: a delete that is not
+listed (a SQL delete's key names its table, so one cannot be swapped for another); more deletes
+in a function than listed; an entry with nothing behind it; a line without a known class and a
+reason; and a `pending` line for any place but those still deleted on 30 Nov. `tools/` (the map's generator, which writes into the repository) is
+not read.
+
+MOD-1 to MOD-12 check what each module deletes against this file.

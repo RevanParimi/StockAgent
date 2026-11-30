@@ -1,0 +1,59 @@
+# LOG-2: every delete left in the product's code, with why it may stay.
+# Read by scripts/ci/check_deletions.py; explained in docs/modules/DELETIONS.md.
+# One entry per line: path | function | kind | count | class | reason
+# Classes: temp, cache, copy, login, privacy, kept, pending (see the guard).
+# "pending" is a record still deleted today: LOG-2 step B archives it. Add no
+# new "pending" line: a new delete keeps what it removes, or has a real reason.
+
+# -- records still deleted today (LOG-2 step B) -------------------------------
+core/portfolio/retention.py | _prune_outbox | sql-delete:outbox | 2 | pending | step B: delivered messages after 30 days and dead letters after 180 days
+core/portfolio/retention.py | _prune_ticker_verdicts | sql-delete:ticker_verdicts | 1 | pending | step B: a stock's shared verdict rows older than 400 days
+services/api/routes/ui_data.py | _cleanup_ticker_rl_data | rmtree | 1 | pending | step B: removing a managed ticker deletes its forecasts, feedback and lessons
+services/background/macro_news_cache.py | MacroNewsCache._cleanup_old_files | unlink | 1 | pending | step B: each day's news feed once it is older than 90 days
+services/data/stores/chat_session_store.py | append_turns | sql-delete:chat_turns | 1 | pending | step B: a chat session's turns beyond the newest ones kept
+services/data/stores/chat_session_store.py | sweep_expired | sql-delete:chat_turns | 1 | pending | step B: chat turns older than 7 days, at each start
+services/data/stores/score_store.py | ScoreStore.prune_old_records | sql-delete:score_history | 1 | pending | step B: a stock's analyses beyond the newest 90
+
+# -- the record is kept first ------------------------------------------------
+core/ops/error_backlog.py | prune | sql-delete:error_issues | 1 | kept | each pruned issue is copied into error_issues_archive in the same transaction
+core/ops/error_backlog.py | _save | sql-replace:error_issues | 1 | kept | counts rebuild from app_logs, kept with no cap; replaced triage is copied into error_issues_archive
+scripts/backfill_score_history.py | run | sql-delete:score_history | 1 | kept | the owner's remove mode deletes only rows this script copied from run_summaries, after backing up scores.db
+
+# -- caches and derived values -------------------------------------------------
+core/ops/error_backlog.py | refresh | sql-replace:error_backlog_cursor | 1 | cache | the backlog's reading position in app_logs, moved forward as it reads
+services/data/stores/atlas_store.py | remove_user_instrument | sql-delete:user_instruments | 1 | cache | a membership index row; atlas_etl rebuilds it from each portfolio.json, with a new added date
+services/data/stores/eod_store.py | EodStore.prune | unlink | 1 | cache | daily price files older than 550 sessions; NSE publishes them and fetch_day reads any day again
+services/data/stores/log_store.py | rollup_cost_by_user_day | sql-delete:cost_by_user_day | 1 | cache | one day's cost totals, rebuilt in the same call from llm_calls, which is kept
+
+# -- copies whose original is kept ----------------------------------------------
+services/data/backup.py | prune_backups | unlink | 2 | copy | local backups beyond the newest 7 and the protected ones; 25 MB a night would fill the volume
+services/data/offsite.py | DirStore.delete | unlink | 1 | copy | off-site rotation keeps the newest 30 copies; no off-site target is set today
+services/data/offsite.py | fetch | unlink | 1 | copy | the downloaded encrypted file once it is decrypted beside it
+services/data/stores/console_archive.py | _gzip_day | unlink | 3 | copy | a plain day file only after its gzipped copy reads back the same, or a half-made gzip
+
+# -- logins ------------------------------------------------------------------
+services/data/stores/user_store.py | revoke_session | sql-delete:sessions | 1 | login | the session token of a person who signs out
+services/data/stores/user_store.py | sweep_expired_sessions | sql-delete:sessions | 1 | login | session tokens past their expiry
+
+# -- erasure the person asked for ---------------------------------------------
+services/data/stores/atlas_store.py | delete_user_completely | rmtree | 1 | privacy | DPDP erasure: the deleted account's own portfolio folder
+services/data/stores/atlas_store.py | delete_user_completely | sql-delete:users | 1 | privacy | DPDP erasure: the deleted account's rows, which cascade
+services/data/stores/chat_session_store.py | delete_user_turns | sql-delete:chat_turns | 1 | privacy | DPDP erasure: the deleted account's chat turns
+services/data/stores/user_store.py | delete_user | sql-delete:sessions | 1 | privacy | account deletion: the deleted account's sign-in sessions
+services/data/stores/user_store.py | delete_user | sql-delete:chat_usage | 1 | privacy | account deletion: the deleted account's chat counters
+services/data/stores/user_store.py | delete_user | sql-delete:users | 1 | privacy | account deletion: the deleted account's user row
+
+# -- temporary and half-written files ------------------------------------------
+core/intelligence/rl/stores/ledger_propagator.py | _save_cold_store | unlink | 1 | temp | the half-written .tmp file after a failed write
+core/intelligence/rl/stores/prediction_store.py | PredictionStore._write_json | unlink | 1 | temp | the half-written .tmp file after a failed write
+core/intelligence/rl/stores/store_migration.py | _remove_empty_dir | rmdir | 1 | temp | an empty folder a read created; rmdir refuses a folder holding any file
+core/portfolio/store.py | PortfolioStore._write_json | unlink | 1 | temp | the half-written .tmp file after a failed write
+core/utils/atomic_io.py | atomic_write_text | unlink | 1 | temp | the half-written temporary file after a failed write
+scripts/ci/guarded_suite.py | run_step | rmtree | 1 | temp | the test run's own temporary folder on the build box
+services/background/macro_news_cache.py | _save_file | unlink | 1 | temp | the half-written .tmp file after a failed write
+services/data/backup.py | create_backup_archive | unlink | 1 | temp | the half-built .part archive when building it fails
+services/data/fetchers/nse_client.py | close_nse | rmtree | 1 | temp | the NSE client's private download folder under the system temp
+services/data/offsite.py | DirStore.put | unlink | 1 | temp | the half-copied .part file when the copy fails
+services/data/offsite.py | S3Store.get | unlink | 1 | temp | the half-downloaded .part file when the download fails
+services/data/offsite.py | decrypt_file | unlink | 2 | temp | the half-decrypted .part file when decryption fails
+services/data/offsite.py | encrypt_file | unlink | 1 | temp | the half-encrypted .part file when encryption fails

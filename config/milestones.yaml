@@ -661,3 +661,13 @@ watches:
     due: 2026-12-01
     deadline: 2026-12-08
     action: "STATE pending_production_checks, row LOG-1-W1, has the command and the pass rule."
+
+  - id: LOG-2-W1
+    story: LOG-2
+    title: "The operations backlog keeps a copy of every issue it prunes, and still reads and prunes"
+    check: manual_confirmation
+    needs: read
+    since: 2026-11-30
+    due: 2026-12-01
+    deadline: 2026-12-08
+    action: "STATE pending_production_checks, row LOG-2-W1, has the command and the pass rule."

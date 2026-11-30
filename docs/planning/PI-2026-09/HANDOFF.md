@@ -2,6 +2,8 @@
 
 ## Now
 
+- **LOG-2 step C1 in progress** (autopilot `1130-1358-p5`, from 14:00 IST, Opus, `story/LOG-2`):
+  the trims keep what they drop; step C split again, C2 (files overwritten in place) next.
 - **LOG-2 step B accepted by its fresh review** ([review](evidence/LOG-2-B-review.md),
   [implementation](evidence/LOG-2-B-implementation.md)): `4caa0b4` merged into `main` as
   `27e1da6`. The seven places that deleted records archive them instead; a failed copy

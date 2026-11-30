@@ -37,6 +37,7 @@ from core.discovery.universe import build_universe, companies_only
 from services.data.fetchers.bhavcopy import load_listing
 from services.data.fetchers.bulk_block import load_bulk_block
 from services.data.fetchers.corporate_action_list import load_action_list
+from services.data.stores import record_archive
 from services.data.stores.eod_store import EodStore
 
 logger = logging.getLogger(__name__)
@@ -152,12 +153,18 @@ def run_screen(on: date | None = None) -> ScreenResult:
 
 
 def _persist(result: ScreenResult) -> None:
+    """Write the day's screen. LOG-2 step C2: a second run on the same day
+    keeps what the first held that it does not (candidates, rejections,
+    signals) in data/archive/<same path>/<date>_screen.dropped.jsonl first;
+    when that cannot be written, the first run's file stays (logged)."""
     try:
         path = _screens_dir() / f"{result.screen_date}_screen.json"
+        record_archive.keep_previous(path, json.loads(result.model_dump_json()),
+                                     what="weekly_screen")
         tmp = path.with_suffix(".tmp")
         tmp.write_text(result.model_dump_json(indent=2), encoding="utf-8")
         tmp.replace(path)
-    except OSError as exc:
+    except (OSError, ValueError) as exc:
         logger.error("[discovery.screen] persist failed: %s", exc)
 
 

@@ -7,6 +7,14 @@ Layout (volume-persisted, per-user from day one):
     data/portfolio/<user_id>/digests/<YYYY-MM-DD>.json
 
 Atomic JSON writes (temp + rename), same pattern as PredictionStore.
+
+LOG-2 step C2: before portfolio.json, a digest, a brief or a weekly review is
+written over, what its old version held that the new one does not is
+appended to data/portfolio/<user_id>/archive/<same name>.dropped.jsonl
+(services/data/stores/record_archive.py); the save stamp and the autopilot's
+run marker are left out. The archive is inside the account's folder, so
+deleting the account erases it. When it cannot be written, the file is not
+written either (RuntimeError, as for a failed write).
 """
 from __future__ import annotations
 
@@ -31,10 +39,14 @@ from backend.shared.schemas.portfolio import (
     WatchlistItem,
 )
 from services.data.stores import atlas_store   # Atlas C3 user_instruments index (flag-gated)
+from services.data.stores import record_archive
 
 logger = logging.getLogger(__name__)
 
 _USER_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+# Changed on every save without being a record: the save stamp and the
+# autopilot's run marker, a date rewritten by each run (LOG-2 step C2).
+_SAVE_BOOKKEEPING = ("updated_at", "last_autopilot_run")
 
 
 class QuarantinedPortfolioError(RuntimeError):
@@ -106,11 +118,27 @@ class PortfolioStore:
         d.mkdir(parents=True, exist_ok=True)
         return d
 
+    def _archive_file(self, path: Path) -> Path:
+        """<account>/x/<name>.json -> <account>/archive/x/<name>.dropped.jsonl:
+        inside the account's folder (erased with it), beside value history's."""
+        rel = path.relative_to(self._dir)
+        return self._dir / "archive" / rel.parent / f"{path.stem}.dropped.jsonl"
+
     # ------------------------------------------------------------------
     # Atomic write helper
     # ------------------------------------------------------------------
     def _write_json(self, path: Path, data: dict) -> None:
-        """Write JSON atomically via a temp file to avoid partial writes."""
+        """Write JSON atomically via a temp file to avoid partial writes.
+        LOG-2 step C2: what the file held that `data` drops is kept first."""
+        try:
+            record_archive.keep_previous(
+                path, data, what=path.relative_to(self._dir).as_posix(),
+                ignore=_SAVE_BOOKKEEPING,
+                archive_file=self._archive_file(path))
+        except (OSError, ValueError) as exc:
+            logger.error("[PortfolioStore] Archive failed for %s; not written: %s",
+                         path.name, exc, exc_info=True)
+            raise RuntimeError(f"Archive failed for {path.name}; not written: {exc}") from exc
         tmp = path.with_suffix(".tmp")
         try:
             tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")

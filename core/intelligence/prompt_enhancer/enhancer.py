@@ -40,6 +40,7 @@ from typing import TYPE_CHECKING
 
 from core.config import settings
 from services.clients.llm_client import JSON_MODE_EXTRA_BODY
+from services.data.stores import record_archive
 
 if TYPE_CHECKING:
     from core.schemas.feedback import LearningLedger
@@ -526,6 +527,11 @@ class PromptEnhancer:
         miss-reduction loop can be audited: if LLM-generated queries successfully
         find the data, miss_count for that factor stops growing → it falls out of
         top_n next cycle → LLM call no longer fires.
+
+        LOG-2 step C2: a cycle's earlier enhancements, when this replaces
+        them, are kept first in data/archive/predictions/<same path>/
+        <cycle>_prompt_enhancements.dropped.jsonl; when they cannot be, this
+        raises (OSError) and the file stays as it was.
         """
         base_dir = Path(settings.PREDICTION_DATA_DIR)
         target_dir = base_dir / sector / ticker.upper()
@@ -546,6 +552,9 @@ class PromptEnhancer:
             "based_on_miss_counter": miss_snapshot,
             "agent_enhancements":    enhancements,
         }
+        record_archive.keep_previous(
+            path, payload, what="prompt_enhancements",
+            archive_file=record_archive.dropped_log_for(path, base_dir))
         tmp.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
         tmp.replace(path)
         logger.info(

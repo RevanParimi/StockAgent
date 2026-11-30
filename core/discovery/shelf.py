@@ -68,6 +68,18 @@ from core.portfolio.store import PortfolioStore
 logger = logging.getLogger(__name__)
 
 
+def _shelf_keyed(old, new) -> tuple:
+    """The shelf with its ideas by symbol (LOG-2 step C2), so a re-dive keeps
+    the idea's replaced fields rather than the whole idea."""
+    from services.data.stores import record_archive
+
+    def by_symbol(data):
+        if not isinstance(data, dict):
+            return data
+        return {**data, "ideas": record_archive.keyed(data.get("ideas") or [], "symbol")}
+    return by_symbol(old), by_symbol(new)
+
+
 def cap_key(idea, keys: dict[str, str] | None = None) -> str:
     """The sector max_ideas_per_sector counts: the idea's sector key, the one
     SA-050's sector cap counts (FIX-026). "" = never capped: no key named
@@ -564,7 +576,17 @@ class ShelfStore:
             return Shelf()
 
     def save(self, shelf: Shelf) -> None:
+        """Write the shelf. LOG-2 step C2: what the file held that the new
+        shelf drops or changes (an idea as it was before a re-dive, one that
+        left) is kept first in data/archive/<same path>/shelf.dropped.jsonl,
+        ideas compared by symbol; a shelf file that cannot be read is moved
+        there instead of written over. When that fails this raises and the
+        file stays as it was. The events log keeps its one line per change."""
+        from services.data.stores import record_archive
         shelf.updated_at = datetime.now(timezone.utc).isoformat()
+        data = json.loads(shelf.model_dump_json())
+        record_archive.keep_previous(self._path, data, what="shelf",
+                                     ignore=("updated_at",), project=_shelf_keyed)
         tmp = self._path.with_suffix(".tmp")
         tmp.write_text(shelf.model_dump_json(indent=2), encoding="utf-8")
         tmp.replace(self._path)

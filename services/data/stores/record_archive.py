@@ -30,6 +30,13 @@ Two shapes:
   appends what it drops to a JSON-lines file under an archive folder; when
   that append fails, the file is not rewritten.
 
+* **What a save writing over a record replaces** (LOG-2 step C2,
+  `keep_previous`, `keyed`, `copy_rows`): the same comparison, before a save
+  writes over a record file (a portfolio, an envelope, the regime, a
+  setting), into the same path under data/archive/ (`archive_file_for`); a
+  row about to be replaced is copied into `<table>_archive` first. When that
+  fails, nothing is written.
+
 Erasure is separate: an archive that holds an account's data is erased with
 the account (services/data/stores/atlas_store.py `delete_user_completely`).
 """
@@ -306,3 +313,75 @@ def keep_before_rewrite(path: Path, archive_file: Path, new, *, what: str, reaso
     if project is not None:
         old, new = project(old, new)
     keep_dropped(archive_file, old, new, what=what, reason=reason, ignore=ignore)
+
+
+# -- LOG-2 step C2: files overwritten in place ------------------------------
+#
+# A record file that a save replaces (a settings file, a portfolio, a day's
+# screen, a forecast envelope) keeps what its old version held that the new
+# one does not, with the same comparison and the same rule: when the archive
+# cannot be written, the file is not written either.
+
+DATA_DIR = Path("data")
+
+
+def archive_file_for(path: Path, data_dir: Path | None = None) -> Path:
+    """Where `keep_previous` keeps what rewrites of `path` drop: the same path
+    under data/archive/ (data/<rel>/<name>.json ->
+    data/archive/<rel>/<name>.dropped.jsonl). A file outside the data folder
+    (a test's temporary folder) keeps it beside itself, in <folder>/archive/."""
+    path = Path(path)
+    root = Path(data_dir if data_dir is not None else DATA_DIR)
+    try:
+        rel = path.resolve().relative_to(root.resolve())
+    except ValueError:
+        return path.parent / ARCHIVE_DIR_NAME / f"{path.stem}.dropped.jsonl"
+    return root / ARCHIVE_DIR_NAME / rel.parent / f"{path.stem}.dropped.jsonl"
+
+
+def keep_previous(path: Path, new, *, what: str, reason: str = "replaced_by_save",
+                  ignore: Sequence[str] = (), project=None,
+                  archive_file: Path | None = None) -> None:
+    """Call before the JSON record file `path` is overwritten with `new`: what
+    its old version held that `new` does not is appended to `archive_file`
+    (default `archive_file_for(path)`), and an unreadable file is moved
+    aside (`keep_before_rewrite`). Raises OSError (or ValueError) when that
+    cannot be done; the caller then does not write."""
+    keep_before_rewrite(path, archive_file or archive_file_for(path), new, what=what,
+                        reason=reason, ignore=ignore, project=project)
+
+
+def keyed(items, key: str) -> dict:
+    """A list of records as a dict by `key`, so a comparison keeps the fields
+    of a record that changed rather than the whole record. A second record
+    with the same key is `<key>#2`, a third `#3`, in list order; a record
+    that is not a dict, or has no key, is kept under `#<position>`."""
+    out: dict[str, object] = {}
+    seen: dict[str, int] = {}
+    for n, item in enumerate(items if isinstance(items, list) else []):
+        if isinstance(item, dict) and item.get(key) not in (None, ""):
+            k = str(item.get(key))
+            seen[k] = seen.get(k, 0) + 1
+            out[k if seen[k] == 1 else f"{k}#{seen[k]}"] = item
+        else:
+            out[f"#{n}"] = item
+    return out
+
+
+def copy_rows(conn: sqlite3.Connection, table: str, *, where: str, params: Sequence,
+              reason: str, archived_at: str | None = None) -> int:
+    """Copy the rows of `table` matching `where` (the caller's literal, with
+    ? placeholders) into `<table>_archive`, in the caller's open
+    transaction, before the caller replaces them. Returns the number copied.
+    Raises ArchiveError when the copy fails; the caller then rolls back and
+    replaces nothing."""
+    table = _ident(table)
+    try:
+        columns = ensure_archive_table(conn, table)
+        names = ", ".join(columns)
+        return conn.execute(
+            f"INSERT INTO {table}{ARCHIVE_SUFFIX} (archived_at, archive_reason, {names}) "
+            f"SELECT ?, ?, {names} FROM {table} WHERE {where}",
+            (archived_at or now_iso(), reason, *params)).rowcount
+    except sqlite3.Error as exc:
+        raise ArchiveError(f"{table}: {type(exc).__name__}: {exc}") from exc

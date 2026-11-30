@@ -393,15 +393,18 @@ def test_a_ledgers_miss_events_and_evidence_beyond_their_caps_are_kept(store, tm
     ledger = store.load_learning_ledger()
     ledger.add_miss_event("pe", "direction_flip", "2026-02-01", "TCS_2026-02")
     ledger.lessons[0].evidence = merge_evidence(ledger.lessons[0].evidence, ["e4"], 3)
-    ledger.lessons[0].confidence = 0.9                        # a change, not a trim
+    ledger.lessons[0].confidence = 0.9      # a change, not a trim: kept from step C2
     store.save_learning_ledger(ledger)
 
     assert store.load_learning_ledger().model_dump() == ledger.model_dump()
     [record] = _jsonl(_archive(tmp_path, "TCS_learning_ledger.dropped.jsonl"))
+    # Step C2 compares the whole ledger, lessons by id: the trimmed parts as in
+    # C1, and the replaced confidence and miss count with them.
     assert record["dropped"] == {
         "miss_events": {"pe": [{"date": "2026-01-01", "miss_type": "model_bias",
                                 "cycle_id": "TCS_2026-01"}]},
-        "evidence": {"L001": ["e1"]}}
+        "lessons": {"L001": {"evidence": ["e1"], "confidence": 0.5}},
+        "miss_counter": {"pe": 12}}
 
 
 def test_the_shared_ledgers_keep_the_evidence_they_trim(store, tmp_path):
@@ -416,7 +419,8 @@ def test_the_shared_ledgers_keep_the_evidence_they_trim(store, tmp_path):
         ledger.lessons[0].evidence = ["b", "c"]
         save(ledger)
         archive = tmp_path.joinpath("data", "archive", "predictions", *name)
-        assert [r["dropped"] for r in _jsonl(archive)] == [{"evidence": {"L001": ["a"]}}]
+        assert [r["dropped"] for r in _jsonl(archive)] == [
+            {"lessons": {"L001": {"evidence": ["a"]}}}]
 
 
 def test_weight_observations_beyond_the_year_and_a_replaced_rerun_are_kept(store, tmp_path,

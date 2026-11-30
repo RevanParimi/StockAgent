@@ -27,7 +27,7 @@
   readers: [M6.5]
 - id: S.portfolio
   name: Portfolio ledger
-  path: data/portfolio/<user>/ (transactions.jsonl is the authority; portfolio.json derived)
+  path: data/portfolio/<user>/ (transactions.jsonl is the authority; portfolio.json derived; what a save replaces in archive/portfolio.dropped.jsonl)
   holds: holdings, cash, every trade
   writers: [M5.3, M5.6]
   readers: [M5.1, M5.7, M6.4, M9.2, M10.1, M10.4]
@@ -40,7 +40,7 @@
   readers: [M5.7, M10.1, M11.1]
 - id: S.history
   name: Value history, digests and results
-  path: data/portfolio/<user>/value_history.jsonl (points past 400 in archive/value_history.jsonl), digests/, weekly_scorecard.jsonl, executable_prices.jsonl
+  path: data/portfolio/<user>/value_history.jsonl (points past 400 in archive/value_history.jsonl), digests/ (a same-day rewrite's replaced lines in archive/digests/), weekly_scorecard.jsonl, executable_prices.jsonl
   holds: equity at each review, the daily digest, the weekly scorecard
   writers: [M5.1, M5.3, M5.7]
   readers: [M5.7, M9.2, M10.1]
@@ -156,7 +156,7 @@
 - id: S.atlas
   name: Atlas user plane
   path: data/atlas.db
-  holds: user instruments, verdict projections, the outbox, feedback; old verdicts and sent or dead messages in archive tables
+  holds: user instruments, verdict projections, the outbox, feedback; old verdicts, a day's verdict replaced by a second publish, and sent or dead messages in archive tables
   writers: [M1.4, M9.5]
   readers: [M1.4, M9.5]
   code: ["services/data/stores/atlas_store.py::enabled"]
@@ -180,9 +180,9 @@
   readers: [M5.7, M10.1, M11.1]
 - id: S.recordarchive
   name: Record archive
-  path: data/archive/ (macro_news/, removed_tickers/, predictions/, ipo/, delivery/, events/, logs/)
-  holds: "news feeds past 90 days and removed tickers' prediction folders (LOG-2 step B); what trims drop, as *.dropped.jsonl or the rows themselves: dossiers, ledgers, weight observations, IPO rows, sent alerts, shareholding quarters, a month's search counters (step C); no reader opens it; in the nightly backup"
-  writers: [M1.4, M2.4, M4.2, M4.3, M4.4, M5.6, M7.1, M8.1, M9.3]
+  path: data/archive/ (macro_news/, removed_tickers/, predictions/, ipo/, delivery/, events/, logs/, eval/, discovery/, ops/, and the owner's settings files' *.dropped.jsonl)
+  holds: "news feeds past 90 days and removed tickers' prediction folders (LOG-2 step B); what trims drop, as *.dropped.jsonl or the rows themselves: dossiers, ledgers, weight observations, IPO rows, sent alerts, shareholding quarters, a month's search counters (step C1); what a save writing over a record replaces: envelopes, feedback and control logs, weight memory, the whole ledgers, the cold store, prompt enhancements, the regime, seasonal validation, scorecards, the learning evidence, the day's screen, the shelf, the watch report, the IPO history, the owner's settings (step C2); no reader opens it; in the nightly backup"
+  writers: [M1.4, M2.4, M4.1, M4.2, M4.3, M4.4, M4.5, M5.6, M6.2, M6.3, M7.1, M8.1, M9.3, M10.4, M11.2, M12.1]
   readers: [M12.4, ext.owner]
 - id: S.backups
   name: Backups

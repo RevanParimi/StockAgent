@@ -38,6 +38,7 @@ from datetime import date
 from pathlib import Path
 
 from core.schemas.feedback import DailyFeedbackLog, SeasonalPattern
+from services.data.stores import record_archive
 
 logger = logging.getLogger(__name__)
 
@@ -105,7 +106,8 @@ class SeasonalValidator:
         max_misses: int = MAX_MISSES_TO_INVALIDATE,
     ) -> None:
         self.sector    = sector
-        self._path     = Path(base_dir) / sector / "_seasonal_validation.json"
+        self._base_dir = Path(base_dir)
+        self._path     = self._base_dir / sector / "_seasonal_validation.json"
         self._min_hits = min_hits
         self._max_misses = max_misses
         self._state: dict[str, PatternValidationRecord] = self._load_state()
@@ -128,10 +130,17 @@ class SeasonalValidator:
             return {}
 
     def save_state(self) -> None:
-        """Persist current validation state atomically."""
+        """Persist current validation state atomically. LOG-2 step C2: what
+        the file held that the new state drops (a pattern's earlier counts and
+        dates) is kept first in data/archive/predictions/<sector>/
+        _seasonal_validation.dropped.jsonl; when it cannot be, this raises and
+        the file stays as it was."""
         self._path.parent.mkdir(parents=True, exist_ok=True)
         tmp = self._path.with_suffix(".tmp")
         payload = {pid: rec.to_dict() for pid, rec in self._state.items()}
+        record_archive.keep_previous(
+            self._path, payload, what="seasonal_validation",
+            archive_file=record_archive.dropped_log_for(self._path, self._base_dir))
         tmp.write_text(json.dumps(payload, indent=2), encoding="utf-8")
         tmp.replace(self._path)
         logger.debug("[SeasonalValidator] Saved validation state to %s", self._path)

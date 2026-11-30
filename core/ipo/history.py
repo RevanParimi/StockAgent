@@ -18,6 +18,7 @@ from pathlib import Path
 from pydantic import BaseModel, Field
 
 from core.ipo.ledger import guard_lossless_rewrite
+from services.data.stores import record_archive
 
 logger = logging.getLogger(__name__)
 
@@ -62,6 +63,30 @@ class IpoHistoryStore:
     def path(self) -> Path:
         return self._dir / "ipo_history.jsonl"
 
+    @property
+    def archive_path(self) -> Path:
+        """Where an upsert keeps the rows it replaces (LOG-2 step C2):
+        data/archive/ipo/ipo_history.dropped.jsonl, outside the folder the
+        readers walk."""
+        return record_archive.archive_dir_for(self._dir) / "ipo_history.dropped.jsonl"
+
+    def _rewrite(self, parsed: list[IpoRecord], rows: dict[str, IpoRecord]) -> None:
+        """Write `rows` over the file. LOG-2 step C2: first every parsed row
+        that is not written as it was (a symbol's replaced row, or an earlier
+        duplicate of it) is appended to `archive_path`, one line each
+        ({archived_at, what, reason, dropped: the row}); when that fails this
+        raises and the file stays whole."""
+        kept = {sym: r.model_dump_json() for sym, r in rows.items()}
+        stamp = record_archive.now_iso()
+        gone = [json.dumps({"archived_at": stamp, "what": "ipo_history",
+                            "reason": "replaced_by_upsert",
+                            "dropped": json.loads(r.model_dump_json())}, ensure_ascii=False)
+                for r in parsed if r.model_dump_json() != kept.get(r.symbol)]
+        record_archive.append_lines(self.archive_path, gone)
+        tmp = self.path.with_suffix(".tmp")
+        tmp.write_text("".join(line + "\n" for line in kept.values()), encoding="utf-8")
+        tmp.replace(self.path)
+
     def append(self, rec: IpoRecord) -> None:
         with open(self.path, "a", encoding="utf-8") as fh:
             fh.write(rec.model_dump_json() + "\n")
@@ -99,12 +124,7 @@ class IpoHistoryStore:
         guard_lossless_rewrite(self.path, len(parsed), lines, what=_WHAT)
         rows = {r.symbol: r for r in parsed}
         rows[rec.symbol] = rec
-        tmp = self.path.with_suffix(".tmp")
-        tmp.write_text(
-            "".join(r.model_dump_json() + "\n" for r in rows.values()),
-            encoding="utf-8",
-        )
-        tmp.replace(self.path)
+        self._rewrite(parsed, rows)
 
     def upsert_many(self, recs: list[IpoRecord]) -> int:
         """Replace rows for these symbols in ONE rewrite. Returns rows written.
@@ -118,8 +138,5 @@ class IpoHistoryStore:
         rows = {r.symbol: r for r in parsed}
         for rec in recs:
             rows[rec.symbol] = rec
-        tmp = self.path.with_suffix(".tmp")
-        tmp.write_text("".join(r.model_dump_json() + "\n" for r in rows.values()),
-                       encoding="utf-8")
-        tmp.replace(self.path)
+        self._rewrite(parsed, rows)
         return len(recs)

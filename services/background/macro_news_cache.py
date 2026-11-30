@@ -89,11 +89,23 @@ def _load_file(path: Path) -> dict:
         return {"date": path.stem[:10], "last_refresh": "", "refresh_count": 0, "entries": []}
 
 
+# A refresh changes these without dropping news (LOG-2 step C2).
+_FEED_BOOKKEEPING = ("last_refresh", "refresh_count")
+
+
 def _save_file(path: Path, data: dict) -> None:
-    """Atomic write: write to .tmp then rename."""
+    """Atomic write: write to .tmp then rename. LOG-2 step C2: a day's file
+    that cannot be read is moved into data/archive/macro_news/ first, never
+    written over, and anything the new version drops is kept in
+    data/archive/macro_news/<date>.dropped.jsonl; when that fails, nothing is
+    written (logged)."""
     _DATA_DIR.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
     try:
+        from services.data.stores import record_archive
+        record_archive.keep_previous(
+            path, data, what="macro_news_day", ignore=_FEED_BOOKKEEPING,
+            archive_file=_archive_dir() / f"{path.stem}.dropped.jsonl")
         tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
         os.replace(tmp, path)
     except Exception as exc:

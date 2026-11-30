@@ -161,9 +161,15 @@ def _load_state() -> dict:
         return {}
 
 
-def _save_json(path: Path, data: dict) -> None:
+def _save_json(path: Path, data: dict, *, keep: str = "") -> None:
+    """Write `path`. With `keep` (LOG-2 step C2), what the file held that
+    `data` drops (last week's report) is kept first in data/archive/<same
+    path>/<name>.dropped.jsonl; when that fails, the file is not written."""
     try:
         from core.utils.atomic_io import atomic_write_json
+        if keep:
+            from services.data.stores import record_archive
+            record_archive.keep_previous(path, data, what=keep)
         atomic_write_json(path, data, indent=2)
     except Exception as exc:
         logger.warning("[watch-report] %s not written (non-fatal): %s", path.name, exc)
@@ -223,7 +229,7 @@ def run_watch_report(now: datetime | None = None) -> dict:
         if report["watches"] or report["passed_earlier"]:
             delivered = _delivered(_send([_message(report, today)], _TITLE))
         _save_json(_REPORT_PATH, {"generated_at": now.isoformat(timespec="seconds"),
-                                  "delivered": delivered, **report})
+                                  "delivered": delivered, **report}, keep="watch_report")
         # Forget a pass that has failed or whose entry has left the list, so a
         # later pass is reported again. A week that cannot be read keeps it.
         listed = {w.id for w in watches}

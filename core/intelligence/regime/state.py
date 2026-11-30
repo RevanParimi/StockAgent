@@ -45,6 +45,11 @@ never touches disk and simply echoes the detected label back with calm_streak=0
 — i.e. raw label pass-through (today's behavior).
 
 NEVER raises. Corrupt/missing state file -> start fresh from detected label.
+
+LOG-2 step C2: before the state file is written over, what it held that the
+new state drops is kept in data/archive/predictions/_regime_state.dropped.jsonl
+(so the days' labels stay readable), and a corrupt file is moved there
+instead of written over. When that fails, the state is not written.
 """
 
 from __future__ import annotations
@@ -55,6 +60,7 @@ from dataclasses import dataclass, asdict
 from pathlib import Path
 
 from core.config import settings
+from services.data.stores import record_archive
 
 logger = logging.getLogger(__name__)
 
@@ -105,10 +111,28 @@ def _read_state(path: Path) -> RegimeState | None:
         return None
 
 
+def _kept(path: Path, payload: dict) -> bool:
+    """LOG-2 step C2: keep what the state file held that `payload` drops (the
+    day before's label, streak and day marker) in
+    data/archive/predictions/_regime_state.dropped.jsonl. False, logged, when
+    that cannot be done: the caller then does not write, as when a write
+    fails."""
+    try:
+        record_archive.keep_previous(
+            path, payload, what="regime_state",
+            archive_file=record_archive.dropped_log_for(path, path.parent))
+        return True
+    except (OSError, ValueError) as exc:
+        logger.error("[RegimeState] Archive failed for %s; state not written: %s", path, exc)
+        return False
+
+
 def _write_state(path: Path, state: RegimeState) -> None:
     """Atomically persist state. Logs and swallows any error (never raises)."""
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
+        if not _kept(path, asdict(state)):
+            return
         tmp = path.with_suffix(".tmp")
         tmp.write_text(json.dumps(asdict(state), indent=2, ensure_ascii=False), encoding="utf-8")
         tmp.replace(path)
@@ -314,6 +338,8 @@ def _write_state_with_marker(path: Path, state: RegimeState, today: str,
         payload["_last_update"] = today
         if unavailable:
             payload["_unavailable"] = unavailable
+        if not _kept(path, payload):
+            return
         tmp = path.with_suffix(".tmp")
         tmp.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
         tmp.replace(path)

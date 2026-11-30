@@ -265,3 +265,19 @@ print("console_archive warnings:", db.execute(
 A line the mask would still change can also be a record that holds another record's line break;
 read the count with that in mind and look at the line's logger before calling it a leak. Pass and
 fail are the STATE row's.
+
+**Read 1 Dec 2026, about 00:59-01:05 IST** (autopilot 1201-0056-p6; read-only at the owner's
+standing word, CLAUDE.md section 9; deploy `e394416a`): **`LOG-1-W1` passed.**
+- `fetch.py` saved the 7 newest deployments' logs (351 listed, 0 errors).
+- The first listing, before any request, still showed 30 Nov as a plain `.log` (last line 23:54):
+  a finished day is gzipped when a later record is logged. After one `/health` it was
+  `2026-11-30.log.gz` (12,961 lines, 108,939 bytes) beside `2026-12-01.log`, which grew from 108 to
+  216 bytes with a second `/health` (200).
+- Yesterday's file holds job lines (apscheduler, the scheduler), boot lines (the server) and 6
+  `uvicorn.access` lines. `data/logs/llm_log/2026-11-30.jsonl` is there (27,482 bytes).
+- Lines the mask would still change: 0. Lines holding a configured secret: 0. `[console_archive]`
+  rows in `app_logs`: 0.
+- Size: 0.1 MB gzipped for 13.8 hours, far under B-92's 100 MB a day. About 80% of the lines are
+  yfinance `Pandas4Warning` records with their continuation lines: that is B-94, already listed.
+- Probes (local, git-ignored): `analysis_data/watch-reads-1201/`. They printed counts, file names
+  and logger names only.

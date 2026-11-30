@@ -200,3 +200,13 @@ job reads `ok` (no target is configured) with `files_not_archived` 0, and `data/
 most 9 archives. **Fails** when a healthy night reads `partial`, a sidecar has no drill mark, or
 the archive count passes 9; a miss becomes a BACKLOG entry or a card. A real bad database is not
 staged in production; guide case 12-N witnesses that on a copy.
+
+**Read 1 Dec 2026, about 01:08 IST** (autopilot 1201-0056-p6; read-only at the owner's standing
+word, CLAUDE.md section 9): **`SA-036-W3` passed.**
+- Job rows `data_backup_nightly`, scheduled 29 Nov 23:30 (deploy `9246a6af`) and 30 Nov 23:30
+  (`e394416a`): both `ok`, `{"archives": 1, "files_not_archived": 0, "offsite_copies": 0}`.
+- Sidecars of both nights: `drill.ok` true, `not_archived` empty (4,154 and 4,254 files).
+- `backup_status.json` holds the latest night only: `not_archived` empty, drill ok with 0 errors,
+  no off-site target.
+- 7 archives in `data/backups/` (at most 9). The 28 Nov archive has no drill mark: it was made
+  before step C deployed.

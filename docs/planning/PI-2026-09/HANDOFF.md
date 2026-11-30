@@ -11,11 +11,12 @@
   deleted).
 - **LOG-2 done** ([C2 review](evidence/LOG-2-C2-review.md); `eb659b3`, **not deployed**: push
   pending). Production keeps step B's records since 13:56 IST and C1's trims since 15:43 IST; it
-  writes over C2's files until the push. Watches `LOG-2-W1`, `W2` (from 1 Dec), `W3` (from 30
-  Nov's 16:30 review), `W4` (after C2's deploy, 2 Dec at the earliest). B-96 to B-100.
+  writes over C2's files until the push. Watches `LOG-2-W1` and `W2` (after 1 Dec's 06:30
+  watchdog), `W3` (read 1 Dec: counts pass; only that run's free-space line is left), `W4`
+  (after C2's deploy, 2 Dec at the earliest). B-96 to B-100.
 - **LOG-1 done** ([receipt](evidence/LOG-1.md)), deployed: the console from INFO up stays on the
-  volume (`data/logs/console/`). Watch `LOG-1-W1` from 1 Dec (first re-run
-  `analysis_data/railway-logs/fetch.py`). Low: B-91 to B-95.
+  volume (`data/logs/console/`). `LOG-1-W1` passed 1 Dec (0.1 MB a day, 0 secrets). Low: B-91
+  to B-95.
 - **Deployed:** `e354050` (30 Nov, 18 commits at 10:12 IST: SA-035, the 29 Nov cards, LOG-1;
   Railway `78fee709` SUCCESS, `/health` 200, CI green, run 46354937059). `SA-035-W1` to `W3` run
   from their dates; B-84 to B-90.
@@ -28,8 +29,11 @@
 - **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner (about 44% of 30 days'
   model calls) cannot be switched off yet; [PR-048](stories/PR-048.md) waits for your choices.
   Steps B to E not before 23 Dec.
-- **SA-036** (A, C, D done and deployed): watches `W1` (from 2 Dec), `W2`, `W3` (from 1 Dec);
-  B-80, B-82. Step B waits for 1 Dec's 09:00 forecast.
+- **SA-036** (A, C, D done and deployed): `W3` passed 1 Dec; `W1` from 2 Dec; `W2` after a week
+  of 16:30 runs. B-80, B-82. Step B waits for 1 Dec's 09:00 forecast.
+- **Watches, 1 Dec about 01:00** (read-only, your standing word): `LOG-1-W1` and `SA-036-W3`
+  passed. Next ready after 06:30: `LOG-2-W1`, `W2`, `W3`'s last line, `SA-035-W1`. `PR-014-D1` is
+  ready too, but its probe is not on this box: its own phase, before PR-019 (deadline 15 Dec).
 - **Next `continue`:** **[MOD-1](stories/MOD-1.md)** (then MOD-2 to MOD-4, then
   [ATLAS-4](stories/ATLAS-4.md); to ATLAS-8, with each [module deep dive](../../modules/README.md)
   before the writing that draws on it; ATLAS-9 at your word); then **FIX-037** and the queue to **PR-010**. From 1 Dec, the due watches are

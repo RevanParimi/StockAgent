@@ -236,3 +236,13 @@ print(f"archive failure lines since the deploy: {bad}")
 u = shutil.disk_usage(data if data.exists() else ".")
 print(f"volume: free {u.free / 1e6:.0f} MB of {u.total / 1e6:.0f} MB")
 ```
+
+**Partial read 1 Dec 2026, about 01:06 IST** (autopilot 1201-0056-p6; read-only at the owner's
+standing word, CLAUDE.md section 9; deploy time given to the probe: 30 Nov 10:13:34 UTC):
+- 26 archive files with 26 lines under `predictions/**/*.dropped.jsonl`; none moved aside as
+  unreadable; the other groups, the paper lane and value history have no archive yet.
+- Full dossiers saved since the deploy: 13; with an archive line since: 13.
+- Archive-failure lines in the console since the deploy: 0. Volume: 4,290 MB free of 4,838 MB.
+  `/health` 200.
+- **Not closed:** the pass rule also asks for the morning's `volume_free_space_enough` line. The
+  06:30 watchdog had not run since the deploy. `LOG-2-W3` stays pending for that line only.

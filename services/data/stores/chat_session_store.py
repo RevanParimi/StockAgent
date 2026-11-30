@@ -17,6 +17,10 @@ deploys.
   turn instead of failing the request.
 - Lives in its own DB file (data/chat_sessions.db), NOT telemetry.db, so
   conversational content stays out of the nightly backup email.
+- LOG-2 step B: the turns a rule removes (beyond a session's newest, older
+  than the TTL) are first copied to `chat_turns_archive` in the same
+  transaction (services/data/stores/record_archive.py). Nothing reads the
+  archive; `delete_user_turns` erases a person's rows from both tables.
 """
 from __future__ import annotations
 
@@ -27,6 +31,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from backend.shared.config import settings
+from services.data.stores import record_archive
 
 logger = logging.getLogger(__name__)
 
@@ -126,15 +131,34 @@ def append_turns(
                 " VALUES (?, ?, ?, 'assistant', ?)",
                 (session_id, user_id, ts, assistant_text),
             )
-            conn.execute(
-                "DELETE FROM chat_turns WHERE session_id = ? AND user_id = ? AND id NOT IN ("
-                "  SELECT id FROM chat_turns WHERE session_id = ? AND user_id = ?"
-                "  ORDER BY id DESC LIMIT ?)",
-                (session_id, user_id, session_id, user_id, int(max_messages)),
-            )
             conn.commit()
+            _archive_beyond_newest(conn, session_id, user_id, int(max_messages))
     except Exception as exc:
         logger.warning("[chat_session_store] write failed (non-fatal): %s", exc)
+
+
+def _archive_beyond_newest(conn: sqlite3.Connection, session_id: str, user_id: str,
+                           max_messages: int) -> int:
+    """Move this session's turns beyond its newest `max_messages` to the
+    archive (LOG-2 step B). get_history reads only the newest, so what it
+    returns is unchanged. On failure the turns stay where they are. Called
+    under _lock. Returns the turns moved."""
+    try:
+        ids = [row[0] for row in conn.execute(
+            "SELECT id FROM chat_turns WHERE session_id = ? AND user_id = ? AND id NOT IN ("
+            "  SELECT id FROM chat_turns WHERE session_id = ? AND user_id = ?"
+            "  ORDER BY id DESC LIMIT ?)",
+            (session_id, user_id, session_id, user_id, max_messages),
+        )]
+        moved = record_archive.move_rows(
+            conn, "chat_turns", ids, reason="beyond_session_window",
+            delete_sql="DELETE FROM chat_turns WHERE id IN ({marks})")
+        conn.commit()
+        return moved
+    except (record_archive.ArchiveError, sqlite3.Error) as exc:
+        conn.rollback()
+        logger.warning("[chat_session_store] archiving old turns failed; none removed: %s", exc)
+        return 0
 
 
 def has_session(session_id: str, user_id: str = "primary") -> bool:
@@ -143,36 +167,65 @@ def has_session(session_id: str, user_id: str = "primary") -> bool:
 
 
 def delete_user_turns(user_id: str) -> int:
-    """DPDP erasure (Atlas C6): delete every chat turn for one user. Returns the
-    number of rows deleted; never raises. Idempotent — a second call deletes 0."""
+    """DPDP erasure (Atlas C6): delete every chat turn for one user, archived
+    ones too (LOG-2 step B). Returns the number of rows deleted; never raises.
+    Idempotent — a second call deletes 0."""
     try:
         conn = _get_conn()
         if conn is None:
             return 0
         with _lock:
-            cur = conn.execute("DELETE FROM chat_turns WHERE user_id = ?", (user_id,))
-            conn.commit()
-        return cur.rowcount or 0
+            try:
+                cur = conn.execute("DELETE FROM chat_turns WHERE user_id = ?", (user_id,))
+                deleted = cur.rowcount or 0
+                conn.commit()
+            except Exception:
+                conn.rollback()
+                raise
+            # The archive is erased in its own step, so a failure here never
+            # keeps the live turns; it is logged as an error and a second call
+            # finishes it.
+            try:
+                record_archive.ensure_archive_table(conn, "chat_turns")
+                cur = conn.execute("DELETE FROM chat_turns_archive WHERE user_id = ?",
+                                   (user_id,))
+                deleted += cur.rowcount or 0
+                conn.commit()
+            except (record_archive.ArchiveError, sqlite3.Error) as exc:
+                conn.rollback()
+                logger.error("[chat_session_store] erasing archived chat turns failed; "
+                             "call again to finish: %s", exc)
+        return deleted
     except Exception as exc:
         logger.warning("[chat_session_store] delete_user_turns failed (non-fatal): %s", exc)
         return 0
 
 
 def sweep_expired(ttl_days: int = SESSION_TTL_DAYS) -> int:
-    """Delete turns older than the TTL. Returns rows deleted; never raises."""
+    """Move turns older than the TTL out of the live table into
+    `chat_turns_archive` (LOG-2 step B; they used to be deleted). Returns the
+    rows moved; never raises. When the archive cannot be written, none move."""
     try:
         conn = _get_conn()
         if conn is None:
             return 0
         cutoff = (datetime.now(timezone.utc) - timedelta(days=ttl_days)).isoformat()
         with _lock:
-            cur = conn.execute("DELETE FROM chat_turns WHERE ts < ?", (cutoff,))
-            conn.commit()
-        if cur.rowcount:
-            logger.info("[chat_session_store] swept %d expired turns (>%dd)", cur.rowcount, ttl_days)
-        return cur.rowcount or 0
+            try:
+                ids = [row[0] for row in conn.execute(
+                    "SELECT id FROM chat_turns WHERE ts < ?", (cutoff,))]
+                moved = record_archive.move_rows(
+                    conn, "chat_turns", ids, reason=f"older_than_{ttl_days}d",
+                    delete_sql="DELETE FROM chat_turns WHERE id IN ({marks})")
+                conn.commit()
+            except Exception:
+                conn.rollback()
+                raise
+        if moved:
+            logger.info("[chat_session_store] archived %d expired turns (>%dd)", moved, ttl_days)
+        return moved
     except Exception as exc:
-        logger.warning("[chat_session_store] sweep failed (non-fatal): %s", exc)
+        logger.warning("[chat_session_store] sweep failed (non-fatal; none removed): %s", exc)
         return 0
 
 

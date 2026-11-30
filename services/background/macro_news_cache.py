@@ -5,7 +5,9 @@ Daily JSON cache for background-fetched India macro/market news.
 
 File layout: data/macro_news/YYYY-MM-DD_macro_feed.json
 One file per day, created/appended by MacroNewsFetcher.
-Retained for MACRO_NEWS_RETAIN_DAYS (default 90) then deleted.
+Retained for MACRO_NEWS_RETAIN_DAYS (default 90), then moved to
+data/archive/macro_news/ (LOG-2 step B; it used to be deleted). No reader
+opens the archive, so every reader sees the same 90 days as before.
 
 Each entry schema:
   {
@@ -45,6 +47,13 @@ from zoneinfo import ZoneInfo
 logger = logging.getLogger(__name__)
 
 _DATA_DIR = Path("data/macro_news")
+
+
+def _archive_dir() -> Path:
+    """data/macro_news -> data/archive/macro_news (resolved at call time, so a
+    test that points _DATA_DIR elsewhere moves its files beside it)."""
+    from services.data.stores.record_archive import archive_dir_for
+    return archive_dir_for(_DATA_DIR)
 _IST = ZoneInfo("Asia/Kolkata")
 _SEV_ORDER = {"HIGH": 0, "MEDIUM": 1, "LOW": 2}
 
@@ -105,7 +114,8 @@ class MacroNewsCache:
         """
         Merge new entries into today's file.  Skips duplicates by URL.
         Returns the number of entries actually added.
-        Also runs retention cleanup (deletes files older than MACRO_NEWS_RETAIN_DAYS).
+        Also runs retention (moves files older than MACRO_NEWS_RETAIN_DAYS to
+        the archive).
         """
         if not entries:
             return 0
@@ -228,8 +238,8 @@ class MacroNewsCache:
         past days, and today's headlines must never be injected into a review of
         June. Only files fetched by the reviewed day are read, and nothing
         published after it is used. Retention (90 days) bounds how far back a
-        backfill finds anything; beyond it the feed files are gone and the
-        result is empty.
+        backfill finds anything; beyond it the feed files are in the archive,
+        which no reader opens, and the result is empty.
 
         Reads the existing cache only — no API calls. Empty string if nothing.
         """
@@ -248,21 +258,26 @@ class MacroNewsCache:
         return "\n".join(lines)
 
     def _cleanup_old_files(self) -> None:
-        """Delete daily files older than MACRO_NEWS_RETAIN_DAYS."""
+        """Move daily files older than MACRO_NEWS_RETAIN_DAYS to
+        data/archive/macro_news/ (LOG-2 step B: kept, never deleted). A file
+        that cannot be moved stays where it is and is tried again next time."""
         try:
             from backend.shared.config import settings as _s
             retain_days = getattr(_s, "MACRO_NEWS_RETAIN_DAYS", 90)
         except Exception:
             retain_days = 90
 
+        from services.data.stores.record_archive import move_into_archive
+
         cutoff = date.today() - timedelta(days=retain_days)
         for f in _DATA_DIR.glob("*_macro_feed.json"):
             try:
                 file_date = date.fromisoformat(f.name[:10])
                 if file_date < cutoff:
-                    f.unlink()
-                    logger.info("[MacroNewsCache] Deleted old feed: %s", f.name)
+                    kept = move_into_archive(f, _archive_dir())
+                    logger.info("[MacroNewsCache] Archived old feed: %s -> %s", f.name, kept)
             except ValueError:
                 logger.debug("[MacroNewsCache] Skipping unparseable filename: %s", f.name)
             except OSError as exc:
-                logger.warning("[MacroNewsCache] Could not delete %s: %s", f.name, exc)
+                logger.warning("[MacroNewsCache] Could not archive %s (kept in place): %s",
+                               f.name, exc)

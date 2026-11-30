@@ -25,39 +25,37 @@ def test_cleanup_logs_debug_on_bad_filename(tmp_path, caplog, monkeypatch):
 
 
 def test_cleanup_logs_warning_on_delete_failure(tmp_path, caplog, monkeypatch):
-    """If unlink() raises OSError, a WARNING is logged."""
+    """If the old file cannot be moved to the archive, a WARNING is logged and
+    the file stays where it was (LOG-2 step B: nothing is deleted)."""
     import services.background.macro_news_cache as mod
     monkeypatch.setattr(mod, "_DATA_DIR", tmp_path)
 
-    # Create a file old enough to be deleted (date well in the past)
     old_file = tmp_path / "2020-01-01_macro_feed.json"
     old_file.write_text("{}", encoding="utf-8")
 
     from services.background.macro_news_cache import MacroNewsCache
     cache = MacroNewsCache()
 
-    # Patch unlink to raise OSError
-    with patch.object(Path, "unlink", side_effect=OSError("Permission denied")):
+    with patch("os.rename", side_effect=OSError("Permission denied")):
         with caplog.at_level(logging.WARNING, logger="services.background.macro_news_cache"):
             cache._cleanup_old_files()
 
-    assert any(
-        "Could not delete" in r.message or "delete" in r.message.lower()
-        for r in caplog.records
-    ), f"Expected 'Could not delete' or 'delete' in warning logs, got: {[r.message for r in caplog.records]}"
+    assert old_file.read_text(encoding="utf-8") == "{}"
+    assert any("Could not archive" in r.message for r in caplog.records), \
+        [r.message for r in caplog.records]
 
 
 def test_cleanup_deletes_old_files_successfully(tmp_path, caplog, monkeypatch):
-    """Files older than retention period are deleted successfully."""
+    """Files older than retention leave the feed folder for the archive, byte
+    for byte (LOG-2 step B); recent files stay."""
     import services.background.macro_news_cache as mod
-    monkeypatch.setattr(mod, "_DATA_DIR", tmp_path)
+    feeds = tmp_path / "macro_news"
+    feeds.mkdir()
+    monkeypatch.setattr(mod, "_DATA_DIR", feeds)
 
-    # Create old file (90+ days old, should be deleted with default retention)
-    old_file = tmp_path / "2020-01-01_macro_feed.json"
-    old_file.write_text("{}", encoding="utf-8")
-
-    # Create recent file (should not be deleted)
-    recent_file = tmp_path / f"{date.today().isoformat()}_macro_feed.json"
+    old_file = feeds / "2020-01-01_macro_feed.json"
+    old_file.write_text('{"entries": [1]}', encoding="utf-8")
+    recent_file = feeds / f"{date.today().isoformat()}_macro_feed.json"
     recent_file.write_text("{}", encoding="utf-8")
 
     from services.background.macro_news_cache import MacroNewsCache
@@ -66,12 +64,12 @@ def test_cleanup_deletes_old_files_successfully(tmp_path, caplog, monkeypatch):
     with caplog.at_level(logging.INFO, logger="services.background.macro_news_cache"):
         cache._cleanup_old_files()
 
-    assert not old_file.exists(), "Old file should be deleted"
-    assert recent_file.exists(), "Recent file should not be deleted"
-    assert any(
-        "Deleted old feed" in r.message
-        for r in caplog.records
-    ), f"Expected 'Deleted old feed' in logs, got: {[r.message for r in caplog.records]}"
+    assert not old_file.exists(), "Old file should leave the feed folder"
+    kept = tmp_path / "archive" / "macro_news" / "2020-01-01_macro_feed.json"
+    assert kept.read_text(encoding="utf-8") == '{"entries": [1]}'
+    assert recent_file.exists(), "Recent file should not be moved"
+    assert any("Archived old feed" in r.message for r in caplog.records), \
+        [r.message for r in caplog.records]
 
 
 def test_cleanup_skips_recent_files(tmp_path, monkeypatch):

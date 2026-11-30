@@ -30,7 +30,9 @@ archive, with section 3's setting and data-table rows, backup step 1 and
 section 13's boundary row, written against the code committed with them (later
 than the revision above). LOG-2's first step (30 Nov 2026) added section 10's
 backlog archive with its data-table row, and the CI section's guards, written
-against the code committed with them.
+against the code committed with them. LOG-2's second step (30 Nov 2026) added
+section 10's record archives with section 3's setting and data-table rows,
+written against the code committed with them.
 
 **PDF:** [StockAgent-Three-Loops.pdf](StockAgent-Three-Loops.pdf), generated from this Markdown.
 
@@ -281,7 +283,7 @@ resolved at import, so editing a file does not imply live reconfiguration.
 | `rl.scorecard_enabled: true` | The monthly scorecard. Its control line reads the stored control logs of the months before the daily second model call was removed; later months show n 0. Not proof of valid prospective comparison. |
 | `ipo.enabled: true`; `ipo.gmp_enabled: false` | IPO refresh and grey-market-price fetching have separate gates. |
 | `delivery.enabled: true`; `delivery.email_enabled: false`; `delivery.push_enabled: true` | Job scheduling, transport enablement and credentials are separate conditions. |
-| `watchdog.enabled: true`; `watchdog.prep_enabled: true` | Monitoring can perform configured prep as well as report results. |
+| `watchdog.enabled: true`; `watchdog.prep_enabled: true` | Monitoring can perform configured prep as well as report results. `watchdog.volume_free_warn_mb: 500`, env `VOLUME_FREE_WARN_MB`: the watchdog warns the owner while the data volume has less free space than this (section 10). |
 | `logging.console_archive.enabled: true`, env `CONSOLE_ARCHIVE_ENABLED` | The console archive on the volume (section 10). `warn_above_mb: 250`, env `LOG_ARCHIVE_WARN_MB`, is the size above which the watchdog warns the owner. `false` is the rollback: the console is then only in Railway's logs. |
 | `error_backlog.*` | The operations backlog's windows and bounds (section 10): new 2 days, quiet 7 (35 for an acknowledged issue), fix verification 7, retention 90, at most 2,000 issues. Notices come from the watchdog's `error_backlog_triaged` entry. |
 | `audit.enabled: true` | Nightly outcome grading configured. |
@@ -296,7 +298,7 @@ evidence.
 |---|---|
 | `data/predictions/<sector>/<ticker>/` | PredictionStore: envelopes, feedback, controls, weight memory, lessons and dossier, plus `<TICKER>_weight_observations.json` (observe-mode proposals). RL writes; advisor, evaluation and UI read. A ticker's history belongs to `<managed sector>/<TICKER>` (below). |
 | `_shared_ledger.json` per sector; `_market_ledger.json` at prediction root | Shared lessons can affect more than one ticker; bad attribution can propagate. |
-| `data/managed_tickers.json` | The managed list: each scheduled ticker's sector and enabled flag. Disabling a ticker keeps its history; removing it deletes the history. |
+| `data/managed_tickers.json` | The managed list: each scheduled ticker's sector and enabled flag. Disabling a ticker keeps its history in place; removing it moves the history to `data/archive/removed_tickers/` (section 10). |
 | `data/peer_profiles.json` | Yahoo industry and market cap per listing, with its date, for the valuation peers (section 4). Both workers write it: each save takes `peer_profiles.json.lock`, merges with the file and replaces it atomically. A cache: deleting it costs only lookups. |
 | `data/prediction_quarantine/<migration>/` | Stores moved out of the live tree by the ownership quarantine, with their `lineage.json`. Inside `data/`, so the nightly backup keeps them; outside the tree the evaluators walk. |
 | `data/portfolio/<user>/` | PortfolioStore: holdings/cash, advice and transaction JSONL, value history, dated digests, briefs and weekly reviews, `weekly_scorecard.jsonl` (one results row per ISO week, written once; section 7), `executable_prices.jsonl` (each autopilot trade's two real opens, one row per transaction, written once; section 7) and `exit_shadow.jsonl` (both exit rules' verdicts, one row per holding per review day, written once; section 6) and `cases/<SYMBOL>.jsonl` (each holding's investment case, every version appended, never edited; section 6). The nightly auditor's `advice_outcomes.jsonl` sits beside them. `explanations.jsonl` holds each trade's and review's plain words (section 6), beside the audit text. |
@@ -307,12 +309,13 @@ evidence.
 | `data/logs/data_health.jsonl`; `data/logs/decision_gate.jsonl` | One data-health row per analysis run, also written to `telemetry.db`; one gate row per consumer decision. The gate log never holds a user id. |
 | `data/logs/search_shadow.jsonl`; `data/logs/search_shadow_budget.json` | The search shadow (section 4): one row per analysis with Serper's company-search results beside each engine's, each result dated from its page; and this week's call count per engine. Market facts and excerpts only: no key, no page text, no user. Nothing in the product reads them. |
 | `data/logs/console/`; `data/logs/llm_log/` | The console archive (section 10): every log line at INFO and above, one file per IST day, finished days gzipped; and one JSON line per model call (a copy of `llm_calls`, written under `outputs/` until LOG-1, so each redeploy erased it). Nothing prunes either. The nightly backup keeps both, except the console file of the day being written. |
-| `scores.db`: `score_history` | One row per completed analysis, written at the orchestrator's exit after the decision gate; the newest 90 per stock. Home's scores, the watchlist, Portfolio's verdict changes and the chat read it; lists name only shared stocks and the viewer's own (section 10). `scripts/backfill_score_history.py` can copy past runs from `telemetry.db`'s `run_summaries`, marked so they can be removed; it copies nothing from a minute before a stock's first live row on, because that run is already recorded. |
-| SQLite log, user and Atlas stores | Telemetry, sessions and relational indexes/outbox. Secondary tables may lag primary records. |
+| `scores.db`: `score_history` | One row per completed analysis, written at the orchestrator's exit after the decision gate; the newest 90 per stock, the older ones in `score_history_archive`, which nothing reads. Home's scores, the watchlist, Portfolio's verdict changes and the chat read it; lists name only shared stocks and the viewer's own (section 10). `scripts/backfill_score_history.py` can copy past runs from `telemetry.db`'s `run_summaries`, marked so they can be removed; it copies nothing from a minute before a stock's first live row on, because that run is already recorded. |
+| SQLite log, user and Atlas stores | Telemetry, sessions and relational indexes/outbox. Secondary tables may lag primary records. `chat_sessions.db`'s `chat_turns_archive` and `atlas.db`'s `outbox_archive` and `ticker_verdicts_archive` keep the rows retention removes (section 10). |
 | `telemetry.db`: `app_logs`; `error_issues`, `error_backlog_cursor`, `error_issues_archive` | Every WARNING+ log record, with its run id and ticker when logged inside an analysis run, kept with no cap; and the operations backlog built from it (section 10). The backlog keeps message templates, never raw text, and prunes itself, copying each pruned or re-triaged row into `error_issues_archive` first; it never changes `app_logs`. |
 | `telemetry.db`: `job_runs` | One row per scheduled job run, and per session a daily review run by hand reviewed (no `scheduled_for`, a `manual:` note), kept with no cap: when it was due, started and finished, its status, its expected and produced counts, its error class, and Railway's deploy id and commit (section 9). |
 | `telemetry.db`: `budget_readings` | One row per provider balance read (SA-035, section 10), kept with no cap: the provider (`openrouter`, `serper`), the time, `ok` or `dark`, what is left (USD for OpenRouter, credits for Serper) and, for OpenRouter, the limit, the UTC day's, week's, month's and all-time usage and the reset period; and a dark read's error class. A dark read, or an OpenRouter key with no limit, has no remaining (NULL), never 0. No key is stored. |
 | `data/scheduler_job_outcomes.json`; `data/watchdog_state.json` | Each scheduled job's last run (the `job_runs` fields and the job's own detail, including the daily review's per-ticker outcomes; a failed run without its own detail keeps the earlier one, with `detail_from`), and milestone state. Not proof of financial performance. |
+| `data/archive/` | What a retention rule moves out of a folder the product reads (section 10): `macro_news/` (each day's news feed past 90 days) and `removed_tickers/<sector>/<TICKER>-<UTC time>/` (a removed ticker's prediction folder). Nothing reads it or prunes it; the nightly backup keeps it; it is outside every folder the evaluators walk. |
 | `data/backups/` | Local rotation of the last 7 archives (and if older, the newest whose drill passed and the newest that passed with every file), each with its manifest, and `backup_status.json` (the last restore drill, any file not archived, and the off-site result). An encrypted copy goes outside the volume once a target is configured (section 10). A local archive is not off-site recovery. |
 
 PortfolioStore's JSONL ledger is the authoritative advice source. The
@@ -4406,7 +4409,7 @@ the decision gate, with the verdict the run returns. Each entry point ends
 there: the 16:30 review, the monthly forecast, discovery deep dives,
 `/analyse`, the stream and the chat. A failed write is a warning and never
 fails the analysis. The store keeps the newest `SCORE_HISTORY_MAX_ROWS` (90)
-runs per stock, and each agent's score as its own reading (`raw`), which
+runs per stock (older runs move to `score_history_archive`, section 10), and each agent's score as its own reading (`raw`), which
 `/ui/bootstrap`'s month votes average (no screen draws them). Because the store also holds stocks that a member
 asked about by name, a screen that lists stocks out of it names only:
 
@@ -4843,6 +4846,42 @@ that the owner can assign and close.
   follows, then silence. The detail names counts, loggers and fingerprints,
   never a template, so a log line's text stays behind the owner-only
   endpoint.
+
+**Record archives: retention moves, it does not delete (LOG-2).** Each rule
+keeps its limit, so every reader sees what it saw when the records were
+deleted; what it removes goes to an archive no reader opens
+(`services/data/stores/record_archive.py`; the inventory is
+[docs/modules/DELETIONS.md](modules/DELETIONS.md)).
+
+- **Rows** go to `<table>_archive` in the same SQLite file, copied in the same
+  transaction as their delete, with `archived_at` and `archive_reason`: a
+  chat session's turns beyond its newest and turns older than 7 days
+  (`chat_turns_archive`); a stock's analyses beyond its newest 90
+  (`score_history_archive`); shared verdict rows past 400 days
+  (`ticker_verdicts_archive`); delivered messages past 30 days, dead letters
+  past 180, and a dead letter's text before it is cleared at 30
+  (`outbox_archive`). If the copy fails, nothing is removed: the rule tries
+  again on its next run, and a new analysis or chat turn is still saved.
+- **Files** move into `data/archive/` on the same volume: a day's news feed
+  past 90 days (`macro_news/`), and a removed ticker's prediction folder
+  (`removed_tickers/<sector>/<TICKER>-<UTC time>/`). A file is never moved
+  over one already there. One that cannot be moved stays where it was.
+- **Account deletion** erases the account's rows in `chat_turns_archive` and
+  `outbox_archive` too. The other archives hold no account data.
+- **The lesson cold store.** When Monday's cleanup finds a ticker's cold store
+  unreadable, it renames it to `<name>.unreadable-<UTC time>` beside it and
+  starts a new one, instead of writing over it; if the rename fails, nothing
+  is archived that week.
+- **Free space.** The archives only grow, so the watchdog's
+  `volume_free_space_enough` invariant warns the owner each morning while the
+  data volume has less than `watchdog.volume_free_warn_mb` (500 MB) free.
+  It never deletes. On 30 Nov 2026 the volume had 4,100 MB free and the
+  archives were estimated at about 17 MB a month.
+
+Example: on 1 Mar 2027 the first feed update that adds news finds 1 Dec
+2026's feed past 90 days. Before LOG-2 it was deleted; now it moves to
+`data/archive/macro_news/2026-12-01_macro_feed.json`, and the daily review,
+which reads `data/macro_news/` only, sees the same 90 days as before.
 
 Local backup files and healthy HTTP responses do not prove recovery or
 successful jobs. The nightly drill proves that an archive restores; only a

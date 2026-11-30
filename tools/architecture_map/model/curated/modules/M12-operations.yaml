@@ -12,7 +12,7 @@ submodules:
       - core/ops/__init__.py
       - core/ops/watchdog/*.py
     code: ["core/ops/watchdog/engine.py::evaluate", "core/ops/watchdog/runner.py::run_watchdog"]
-    config: [watchdog.enabled]
+    config: [watchdog.enabled, watchdog.volume_free_warn_mb]
     logic: |
       06:30: config/milestones.yaml + named checks; the ladder is a pure function
         ?! satisfied ─► "resolved" once if it was not before, then silent
@@ -32,7 +32,8 @@ submodules:
         | silent; past its deadline: extend with a reason, or close)
         a CI guard fails a done story with no watch
         examples: backup restorable, audit ran, IPO cache fresh, screen guard sources
-        | alive, error backlog needs triage, scorecard written, log archive within size
+        | alive, error backlog needs triage, scorecard written, log archive within size,
+        | data volume free space above 500 MB
   - id: M12.2
     name: Error backlog
     summary: every warning, grouped into issues

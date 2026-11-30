@@ -157,6 +157,9 @@ TELEMETRY_DB_PATH: str = cfg("logging.telemetry_db_path", env="TELEMETRY_DB_PATH
 # LOG-1: the console archive on the volume (config.yaml `logging.console_archive`).
 CONSOLE_ARCHIVE_ENABLED: bool = cfg("logging.console_archive.enabled", env="CONSOLE_ARCHIVE_ENABLED", fallback=True)
 LOG_ARCHIVE_WARN_MB: int = cfg("logging.console_archive.warn_above_mb", env="LOG_ARCHIVE_WARN_MB", fallback=250)
+# LOG-2 step B: nothing deletes records any more, so the watchdog warns when the
+# data volume's free space falls below this (config.yaml `watchdog`).
+VOLUME_FREE_WARN_MB: int = cfg("watchdog.volume_free_warn_mb", env="VOLUME_FREE_WARN_MB", fallback=500)
 
 # ---------------------------------------------------------------------------
 # Output

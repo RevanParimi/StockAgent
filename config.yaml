@@ -171,6 +171,10 @@ watchdog:
   prep_enabled: true             # auto-run safe, idempotent prep (e.g. Atlas ETL)
   hour: 6                        # IST. Deliberately NOT the 23:xx cluster:
   minute: 30                     #   "your window is open today" at 23:45 is useless
+  # LOG-2 step B: records are archived, never deleted, so the data volume only
+  # grows. The watchdog warns the owner each morning while its free space is
+  # below this many MB (1 MB = 1,000,000 bytes). 4,100 MB were free on 30 Nov 2026.
+  volume_free_warn_mb: 500
 
 # SA-035 steps A and C: the daily read of what the model and search providers
 # have left (core/ops/provider_budget.py). Job provider_budget_read reads

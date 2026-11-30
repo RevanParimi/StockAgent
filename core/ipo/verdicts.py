@@ -37,7 +37,9 @@ narrator's own reuse key (its facts digest) lives on the narration itself.
 
 `prune()` is the only writer that rewrites the file, and it goes through
 `guard_lossless_rewrite` for the reason that module documents: read tolerance
-plus a rewrite equals silent permanent deletion.
+plus a rewrite equals silent permanent deletion. Since LOG-2 step C the rows
+it removes are first appended to data/archive/ipo/ipo_verdicts.jsonl; when
+that fails, nothing is removed.
 """
 from __future__ import annotations
 
@@ -53,6 +55,7 @@ from core.ipo.ledger import guard_lossless_rewrite
 from core.ipo.narrate import IpoNarration
 from core.ipo.substance import SubstanceReading
 from core.ipo.verdict import IpoVerdict
+from services.data.stores import record_archive
 
 logger = logging.getLogger(__name__)
 
@@ -114,6 +117,12 @@ class IpoVerdictStore:
     @property
     def path(self) -> Path:
         return self._dir / "ipo_verdicts.jsonl"
+
+    @property
+    def archive_path(self) -> Path:
+        """Where prune keeps the rows it removes (LOG-2 step C):
+        data/archive/ipo/ipo_verdicts.jsonl, outside the folder the readers walk."""
+        return record_archive.archive_dir_for(self._dir) / "ipo_verdicts.jsonl"
 
     def is_new(self, verdict: IpoVerdict, hype: HypeReading | None = None,
                substance: SubstanceReading | None = None) -> bool:
@@ -178,7 +187,9 @@ class IpoVerdictStore:
         return rows[-1] if rows else None
 
     def prune(self, older_than_days: int, now: datetime | None = None) -> int:
-        """Drop rows written before the retention window. Returns rows removed.
+        """Drop rows written before the retention window, after appending them
+        to `archive_path` (LOG-2 step C; if that fails, nothing is removed).
+        Returns rows removed.
 
         Same three rules as the capture ledger, for the same reasons:
         `older_than_days <= 0` is a no-op rather than "prune everything" (0 is
@@ -198,6 +209,11 @@ class IpoVerdictStore:
         removed = len(rows) - len(keep)
         if removed == 0:
             return 0
+        # LOG-2 step C: the rows that go are kept first; if they cannot be,
+        # this raises and the ledger stays whole.
+        record_archive.append_lines(self.archive_path, [
+            r.model_dump_json() for r in rows
+            if not (_as_utc(r.written_at) or now) >= cutoff])
         tmp = self.path.with_suffix(".tmp")
         tmp.write_text("".join(r.model_dump_json() + "\n" for r in keep),
                        encoding="utf-8")

@@ -11,6 +11,11 @@ The company-event store: market facts, with no user in them.
                                  FII, DII and mutual-fund % read from each quarter's
                                  shareholding XBRL, so each document is fetched once
 
+LOG-2 step C: the quarters a save drops (beyond the newest 8, or a quarter
+read again) are first appended to
+data/archive/events/ownership/<SYMBOL>.dropped.jsonl; when that fails the
+file is not rewritten.
+
 Nothing here records who holds or watches a stock. Writes take one file lock
 (`.lock`); the feed is the only writer and the route only reads. A reader
 skips a line it cannot parse, such as a line still being written.
@@ -28,6 +33,7 @@ from filelock import FileLock
 from backend.shared.schemas.events import CompanyEvent
 from core.config import settings
 from core.utils.atomic_io import atomic_write_json
+from services.data.stores import record_archive
 
 logger = logging.getLogger(__name__)
 
@@ -156,13 +162,18 @@ class EventStore:
         return {q: dict(v) for q, v in data.items() if isinstance(v, dict)} if isinstance(data, dict) else {}
 
     def save_ownership(self, symbol: str, quarters: dict[str, dict], keep: int = 8) -> None:
-        """Keep the latest `keep` quarters."""
+        """Keep the latest `keep` quarters; what the file held that this
+        drops goes to the archive first (LOG-2 step C; raises OSError, and
+        writes nothing, when it cannot)."""
         folder = self._dir / "ownership"
         folder.mkdir(parents=True, exist_ok=True)
         kept = dict(sorted(quarters.items(), reverse=True)[:max(1, keep)])
+        target = folder / self.path(symbol).name.replace(".jsonl", ".json")
         with self._lock:
-            atomic_write_json(folder / self.path(symbol).name.replace(".jsonl", ".json"), kept,
-                              indent=1, sort_keys=True)
+            record_archive.keep_before_rewrite(
+                target, record_archive.dropped_log_for(target, self._dir), kept,
+                what="shareholding", reason=f"newest_{max(1, keep)}_quarters_kept")
+            atomic_write_json(target, kept, indent=1, sort_keys=True)
 
     def append_run(self, record: dict) -> None:
         self._dir.mkdir(parents=True, exist_ok=True)

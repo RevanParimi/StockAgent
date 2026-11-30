@@ -32,7 +32,9 @@ than the revision above). LOG-2's first step (30 Nov 2026) added section 10's
 backlog archive with its data-table row, and the CI section's guards, written
 against the code committed with them. LOG-2's second step (30 Nov 2026) added
 section 10's record archives with section 3's setting and data-table rows,
-written against the code committed with them.
+written against the code committed with them. LOG-2's third step, C1 (30 Nov
+2026), added section 10's trims that keep what they drop, with section 3's
+data-table row, written against the code committed with it.
 
 **PDF:** [StockAgent-Three-Loops.pdf](StockAgent-Three-Loops.pdf), generated from this Markdown.
 
@@ -315,7 +317,7 @@ evidence.
 | `telemetry.db`: `job_runs` | One row per scheduled job run, and per session a daily review run by hand reviewed (no `scheduled_for`, a `manual:` note), kept with no cap: when it was due, started and finished, its status, its expected and produced counts, its error class, and Railway's deploy id and commit (section 9). |
 | `telemetry.db`: `budget_readings` | One row per provider balance read (SA-035, section 10), kept with no cap: the provider (`openrouter`, `serper`), the time, `ok` or `dark`, what is left (USD for OpenRouter, credits for Serper) and, for OpenRouter, the limit, the UTC day's, week's, month's and all-time usage and the reset period; and a dark read's error class. A dark read, or an OpenRouter key with no limit, has no remaining (NULL), never 0. No key is stored. |
 | `data/scheduler_job_outcomes.json`; `data/watchdog_state.json` | Each scheduled job's last run (the `job_runs` fields and the job's own detail, including the daily review's per-ticker outcomes; a failed run without its own detail keeps the earlier one, with `detail_from`), and milestone state. Not proof of financial performance. |
-| `data/archive/` | What a retention rule moves out of a folder the product reads (section 10): `macro_news/` (each day's news feed past 90 days) and `removed_tickers/<sector>/<TICKER>-<UTC time>/` (a removed ticker's prediction folder). Nothing reads it or prunes it; the nightly backup keeps it; it is outside every folder the evaluators walk. |
+| `data/archive/` | What a retention rule moves out of a folder the product reads (section 10): `macro_news/` (each day's news feed past 90 days) and `removed_tickers/<sector>/<TICKER>-<UTC time>/` (a removed ticker's prediction folder). What a trim drops when it rewrites a record (section 10): `predictions/` (each dossier's, ledger's and weight-observation file's `<name>.dropped.jsonl`, at the same path as the file), `ipo/` (pruned demand snapshots and verdicts), `delivery/alerts_sent.jsonl`, `events/ownership/<SYMBOL>.dropped.jsonl`, `logs/api_usage_months.jsonl`, and any of those files found unreadable (`<name>.unreadable-<UTC time>`). An account's value-history points past the cap are in its own `portfolio/<user>/archive/value_history.jsonl`. Nothing reads it or prunes it; the nightly backup keeps it; it is outside every folder the evaluators walk. |
 | `data/backups/` | Local rotation of the last 7 archives (and if older, the newest whose drill passed and the newest that passed with every file), each with its manifest, and `backup_status.json` (the last restore drill, any file not archived, and the off-site result). An encrypted copy goes outside the volume once a target is configured (section 10). A local archive is not off-site recovery. |
 
 PortfolioStore's JSONL ledger is the authoritative advice source. The
@@ -4876,7 +4878,53 @@ deleted; what it removes goes to an archive no reader opens
   `volume_free_space_enough` invariant warns the owner each morning while the
   data volume has less than `watchdog.volume_free_warn_mb` (500 MB) free.
   It never deletes. On 30 Nov 2026 the volume had 4,100 MB free and the
-  archives were estimated at about 17 MB a month.
+  archives were estimated at about 17 MB a month (about 20 MB with step C1's
+  trims; an estimate).
+
+**Trims keep what they drop (LOG-2 step C1).** A trim rewrites a record file
+with less in it. Before it does, what the new version no longer holds is
+appended to a JSON-lines archive file; when that append fails, the file is not
+rewritten (the save raises, as a failed write does, or the trim waits for its
+next run). Readers still read only the live file, so what each sees is
+unchanged.
+
+- **Lines kept as they were:** an account's value-history points beyond 400
+  (deposit points stay live), and lines that cannot be read, go to
+  `portfolio/<user>/archive/value_history.jsonl`, which account deletion
+  removes with the folder; IPO demand snapshots past 400 days and IPO verdicts
+  past 1,200 to `data/archive/ipo/`; the sent-alerts log's lines beyond its
+  newest 2,000 to `data/archive/delivery/alerts_sent.jsonl`. The sent-alerts
+  lines name accounts: account deletion removes an account's lines from the
+  log and from its archive.
+- **What a save leaves out:** before a dossier, a learning ledger (ticker,
+  sector or market) or the weight observations are written, the file on disk
+  is compared with the new version, and what the new one lacks is appended as
+  one line `{archived_at, what, reason, dropped}` to
+  `data/archive/predictions/<same path>/<name>.dropped.jsonl`. For a dossier
+  that is observations beyond 30 or folded by Monday's distillation, a
+  replaced thesis, flow note or business summary, guidance and questions
+  beyond their caps, dropped signatures, and the earlier version of any entry
+  that changed. Its save stamp, version, signature counter and event
+  watermark are left out. For a ledger it is only what its trims cut: each
+  factor's miss events beyond 12 and each lesson's evidence lines beyond the
+  cap. For the weight observations, those beyond 260 and a re-run's replaced
+  one. A shareholding file keeps its quarters beyond the newest 8 the same way.
+  A file that cannot be read is moved into that folder as
+  `<name>.unreadable-<UTC time>`, never written over.
+- **The monthly search counters:** before they restart for a new month, the
+  month that ends is appended to `data/archive/logs/api_usage_months.jsonl`.
+  If that fails, they restart anyway (an error is logged): carrying last
+  month's count over would read as this month's calls.
+- **Not kept, by design:** working memory (the narration cache, the dive memo,
+  the event feed's seen list, a dossier's event watermark, a backlog issue's
+  recent days) and what a model proposed that a cap refused before it was
+  ever stored (catalysts beyond 10, observations beyond the day's 3).
+  [DELETIONS.md](modules/DELETIONS.md) lists them with their reasons.
+
+Example: TCS's dossier holds 30 observations. The 16:30 review adds one, so the
+oldest, from 1 Oct, leaves the dossier the next forecast reads, exactly as
+before. It is now the `dropped.observations` of a line in
+`data/archive/predictions/<sector>/TCS/TCS_dossier.dropped.jsonl`.
 
 Example: on 1 Mar 2027 the first feed update that adds news finds 1 Dec
 2026's feed past 90 days. Before LOG-2 it was deleted; now it moves to

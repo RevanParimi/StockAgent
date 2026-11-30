@@ -27,6 +27,11 @@ account's own alert goes to that account (`emit_alerts`). The Inbox reads
 only the caller's own records (`load_recent_alerts(user_id=...)`).
 tests/unit/test_operator_notices_owner_only_fix008.py classifies
 every caller, so a new one fails until it is placed in one of these.
+
+LOG-2 step C: the rotation keeps what it cuts. The older lines are first
+appended to data/archive/delivery/alerts_sent.jsonl; when that fails, the log
+is not cut. The lines name accounts, so `erase_user` (called by
+`delete_user_completely`) removes an account's lines from both files.
 """
 from __future__ import annotations
 
@@ -180,10 +185,18 @@ _ROTATE_AT_LINES = 4000   # rotate when the sent-log grows past this
 _ROTATE_KEEP = 2000       # keep-window; matches the _seen_keys tail
 
 
+def _sent_archive_path(path: Path) -> Path:
+    """data/delivery/alerts_sent.jsonl -> data/archive/delivery/alerts_sent.jsonl."""
+    from services.data.stores.record_archive import archive_dir_for
+    return archive_dir_for(path.parent) / path.name
+
+
 def _rotate_sent_log(path: Path) -> None:
     """AUD-013: cap unbounded sent-log growth (~10 lines/day on the volume).
     Rewrites the newest _ROTATE_KEEP lines atomically; dedupe already only
-    looks at that same tail window, so rotation never changes behavior."""
+    looks at that same tail window, so rotation never changes behavior.
+    LOG-2 step C: the lines cut are appended to the archive first; when that
+    fails the log is left whole and the next emit tries again."""
     try:
         if not path.exists():
             return
@@ -191,11 +204,44 @@ def _rotate_sent_log(path: Path) -> None:
         if len(lines) <= _ROTATE_AT_LINES:
             return
         from core.utils.atomic_io import atomic_write_text
+        from services.data.stores.record_archive import append_lines
+        append_lines(_sent_archive_path(path),
+                     [line for line in lines[:-_ROTATE_KEEP] if line.strip()])
         atomic_write_text(path, "\n".join(lines[-_ROTATE_KEEP:]) + "\n")
         logger.info("[alerts] sent-log rotated: %d -> %d lines",
                     len(lines), _ROTATE_KEEP)
     except Exception as exc:
         logger.warning("[alerts] sent-log rotation failed (non-fatal): %s", exc)
+
+
+def erase_user(user_id: str, sent_log: str | None = None) -> int:
+    """DPDP erasure (LOG-2 step C): rewrite the sent-log and its archive
+    without the lines whose "user_id" is `user_id`. A line that cannot be
+    read is kept (it cannot be attributed). Returns the lines removed. An
+    empty id (the default user's legacy rows) erases nothing. Raises OSError
+    when a file cannot be rewritten; the caller logs it."""
+    if not user_id:
+        return 0
+    from core.utils.atomic_io import atomic_write_text
+    path = _sent_log_path(sent_log)
+    removed = 0
+    for target in (path, _sent_archive_path(path)):
+        if not target.exists():
+            continue
+        lines = target.read_text(encoding="utf-8").splitlines()
+        kept = []
+        for line in lines:
+            try:
+                rec = json.loads(line)
+            except ValueError:
+                rec = None
+            if isinstance(rec, dict) and rec.get("user_id") == user_id:
+                continue
+            kept.append(line)
+        if len(kept) < len(lines):
+            atomic_write_text(target, "".join(line + "\n" for line in kept))
+            removed += len(lines) - len(kept)
+    return removed
 
 
 def _seen_keys(path: Path, tail: int = 2000) -> set[str]:

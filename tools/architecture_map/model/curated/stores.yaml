@@ -40,7 +40,7 @@
   readers: [M5.7, M10.1, M11.1]
 - id: S.history
   name: Value history, digests and results
-  path: data/portfolio/<user>/value_history.jsonl, digests/, weekly_scorecard.jsonl, executable_prices.jsonl
+  path: data/portfolio/<user>/value_history.jsonl (points past 400 in archive/value_history.jsonl), digests/, weekly_scorecard.jsonl, executable_prices.jsonl
   holds: equity at each review, the daily digest, the weekly scorecard
   writers: [M5.1, M5.3, M5.7]
   readers: [M5.7, M9.2, M10.1]
@@ -180,9 +180,9 @@
   readers: [M5.7, M10.1, M11.1]
 - id: S.recordarchive
   name: Record archive
-  path: data/archive/ (macro_news/, removed_tickers/)
-  holds: "news feeds past 90 days and removed tickers' prediction folders (LOG-2); no reader opens it; in the nightly backup"
-  writers: [M2.4, M5.6]
+  path: data/archive/ (macro_news/, removed_tickers/, predictions/, ipo/, delivery/, events/, logs/)
+  holds: "news feeds past 90 days and removed tickers' prediction folders (LOG-2 step B); what trims drop, as *.dropped.jsonl or the rows themselves: dossiers, ledgers, weight observations, IPO rows, sent alerts, shareholding quarters, a month's search counters (step C); no reader opens it; in the nightly backup"
+  writers: [M1.4, M2.4, M4.2, M4.3, M4.4, M5.6, M7.1, M8.1, M9.3]
   readers: [M12.4, ext.owner]
 - id: S.backups
   name: Backups

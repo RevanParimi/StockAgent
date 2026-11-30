@@ -46,6 +46,17 @@ PredictionStore(ticker, sector=None)
   .save_market_ledger(ll)                               [P2]
   .load_all_ledgers()   → tuple[LearningLedger, LearningLedger, LearningLedger]  [P2]
   .current_cycle_id()                       → str  e.g. "MARUTI_2026-04"
+
+LOG-2 step C: before the dossier, a learning ledger (ticker, sector or
+market) or the weight observations are rewritten, what the new version no
+longer holds is appended to data/archive/predictions/<same path>/<file
+stem>.dropped.jsonl (services/data/stores/record_archive.py): the dossier's
+capped and folded observations and replaced texts, a ledger's miss events
+beyond 12 and lesson evidence beyond its cap, the observations beyond 260
+and a re-run's replaced one. A file there that cannot be read is moved into
+that archive folder first. When the archive cannot be written the file is
+not rewritten (RuntimeError, as for a failed write). Readers never open the
+archive, so what they read is unchanged.
 """
 
 from __future__ import annotations
@@ -57,6 +68,30 @@ from datetime import date
 from pathlib import Path
 
 from core.config import settings
+from services.data.stores import record_archive
+
+# A dossier save changes these without dropping knowledge: the save stamp,
+# two counters and the event-ingestion watermark (working memory, kept out of
+# the archive; docs/modules/DELETIONS.md).
+_DOSSIER_BOOKKEEPING = ("last_updated", "version", "next_signature_id", "ingested_event_keys")
+
+
+def _ledger_parts(data) -> dict:
+    """The parts of a ledger its trims cut: each factor's miss events (12
+    kept) and each lesson's evidence lines (merge_evidence's cap), the
+    evidence keyed by lesson id. Lessons that share an id pool their lines."""
+    if not isinstance(data, dict):
+        return {}
+    evidence: dict[str, list] = {}
+    for lesson in data.get("lessons") or []:
+        if isinstance(lesson, dict):
+            evidence.setdefault(str(lesson.get("lesson_id", "")), []).extend(
+                lesson.get("evidence") or [])
+    return {"miss_events": data.get("miss_events") or {}, "evidence": evidence}
+
+
+def _ledger_trimmed(old, new) -> tuple[dict, dict]:
+    return _ledger_parts(old), _ledger_parts(new)
 
 # ---------------------------------------------------------------------------
 # Module-level per-path locks — protect shared ledger files from concurrent
@@ -181,6 +216,19 @@ class PredictionStore:
             except OSError:
                 pass
             raise RuntimeError(f"Write failed for {path.name}: {exc}") from exc
+
+    def _keep_dropped(self, path: Path, data: dict, *, what: str,
+                      ignore: tuple = (), project=None) -> None:
+        """LOG-2 step C: keep what rewriting `path` with `data` drops, before
+        the write. Raises RuntimeError (nothing written) when it cannot."""
+        try:
+            record_archive.keep_before_rewrite(
+                path, record_archive.dropped_log_for(path, self._base_dir), data,
+                what=what, reason="dropped_by_save", ignore=ignore, project=project)
+        except (OSError, ValueError) as exc:
+            logger.error("[PredictionStore] Archive failed for %s; not written: %s",
+                         path.name, exc, exc_info=True)
+            raise RuntimeError(f"Archive failed for {path.name}; not written: {exc}") from exc
 
     def _read_json(self, path: Path) -> dict | None:
         if not path.exists():
@@ -437,10 +485,9 @@ class PredictionStore:
                    if r.get("review_date") != record.get("review_date")]
         records.append(record)
         records.sort(key=lambda r: r.get("review_date", ""))
-        self._write_json(path, {
-            "ticker": self.ticker,
-            "records": records[-self.WEIGHT_OBSERVATIONS_KEEP:],
-        })
+        doc = {"ticker": self.ticker, "records": records[-self.WEIGHT_OBSERVATIONS_KEEP:]}
+        self._keep_dropped(path, doc, what="weight_observations")
+        self._write_json(path, doc)
 
     def load_weight_observations(self) -> list[dict]:
         data = self._read_json(self._weight_observations_path())
@@ -451,7 +498,9 @@ class PredictionStore:
     # ------------------------------------------------------------------
 
     def save_learning_ledger(self, ledger: LearningLedger) -> None:
-        self._write_json(self._learning_ledger_path(), ledger.model_dump())
+        path, data = self._learning_ledger_path(), ledger.model_dump()
+        self._keep_dropped(path, data, what="learning_ledger", project=_ledger_trimmed)
+        self._write_json(path, data)
         logger.info(
             "[PredictionStore] Saved learning ledger for %s (%d lessons)",
             self.ticker, len(ledger.lessons),
@@ -511,7 +560,9 @@ class PredictionStore:
         path = self._shared_ledger_path()
         path.parent.mkdir(parents=True, exist_ok=True)
         with _get_shared_lock(path):
-            self._write_json(path, ledger.model_dump())
+            data = ledger.model_dump()
+            self._keep_dropped(path, data, what="sector_ledger", project=_ledger_trimmed)
+            self._write_json(path, data)
         logger.info(
             "[PredictionStore] Saved sector ledger for '%s' (%d lessons)",
             self._sector, len(ledger.lessons),
@@ -539,7 +590,9 @@ class PredictionStore:
         ledger.last_updated = date.today().isoformat()
         path = self._market_ledger_path()
         with _get_shared_lock(path):
-            self._write_json(path, ledger.model_dump())
+            data = ledger.model_dump()
+            self._keep_dropped(path, data, what="market_ledger", project=_ledger_trimmed)
+            self._write_json(path, data)
         logger.info(
             "[PredictionStore] Saved market ledger (%d lessons)", len(ledger.lessons)
         )
@@ -642,7 +695,9 @@ class PredictionStore:
     def save_dossier(self, dossier) -> None:
         # NOTE: mutates dossier.last_updated in place (intentional stamp-on-save).
         dossier.last_updated = date.today().isoformat()
-        self._write_json(self._dossier_path(), dossier.model_dump())
+        path, data = self._dossier_path(), dossier.model_dump()
+        self._keep_dropped(path, data, what="dossier", ignore=_DOSSIER_BOOKKEEPING)
+        self._write_json(path, data)
 
     # ------------------------------------------------------------------
     # Convenience: list all cycle IDs for this ticker

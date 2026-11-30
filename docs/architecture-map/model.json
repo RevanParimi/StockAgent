@@ -372,10 +372,11 @@
     "core/delivery/brief.py",
     "core/delivery/channels.py",
     "core/utils/atomic_io.py",
+    "services/data/stores/record_archive.py",
     "services/data/stores/user_store.py",
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 408,
+   "lines": 454,
    "owner": "M9.3",
    "path": "core/delivery/alerts.py"
   },
@@ -744,9 +745,10 @@
    "imports": [
     "core/config/settings/__init__.py",
     "core/utils/atomic_io.py",
+    "services/data/stores/record_archive.py",
     "src/backend/shared/schemas/events.py"
    ],
-   "lines": 183,
+   "lines": 194,
    "owner": "M7.1",
    "path": "core/events/store.py"
   },
@@ -1129,10 +1131,11 @@
    "imports": [
     "core/config/settings/__init__.py",
     "core/schemas/feedback.py",
+    "services/data/stores/record_archive.py",
     "src/backend/shared/schemas/dossier.py",
     "src/backend/shared/schemas/scorecard.py"
    ],
-   "lines": 658,
+   "lines": 713,
    "owner": "M4",
    "path": "core/intelligence/rl/stores/prediction_store.py"
   },
@@ -1408,9 +1411,10 @@
   },
   {
    "imports": [
-    "core/ipo/ledger.py"
+    "core/ipo/ledger.py",
+    "services/data/stores/record_archive.py"
    ],
-   "lines": 184,
+   "lines": 199,
    "owner": "M8.1",
    "path": "core/ipo/signals.py"
   },
@@ -1450,9 +1454,10 @@
     "core/ipo/ledger.py",
     "core/ipo/narrate.py",
     "core/ipo/substance.py",
-    "core/ipo/verdict.py"
+    "core/ipo/verdict.py",
+    "services/data/stores/record_archive.py"
    ],
-   "lines": 207,
+   "lines": 223,
    "owner": "M8.1",
    "path": "core/ipo/verdicts.py"
   },
@@ -1904,7 +1909,7 @@
     "services/data/stores/user_store.py",
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 222,
+   "lines": 242,
    "owner": "M1.4",
    "path": "core/portfolio/retention.py"
   },
@@ -2878,20 +2883,22 @@
   },
   {
    "imports": [
-    "core/utils/atomic_io.py"
+    "core/utils/atomic_io.py",
+    "services/data/stores/record_archive.py"
    ],
-   "lines": 241,
+   "lines": 259,
    "owner": "M2.4",
    "path": "services/data/stores/api_usage.py"
   },
   {
    "imports": [
     "core/config/settings/__init__.py",
+    "core/delivery/alerts.py",
     "services/data/stores/chat_session_store.py",
     "services/data/stores/log_store.py",
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 580,
+   "lines": 591,
    "owner": "M1.4",
    "path": "services/data/stores/atlas_store.py"
   },
@@ -2950,7 +2957,7 @@
   },
   {
    "imports": [],
-   "lines": 169,
+   "lines": 308,
    "owner": "M1.4",
    "path": "services/data/stores/record_archive.py"
   },
@@ -5310,7 +5317,7 @@
         },
         {
          "children": [],
-         "text": "archive/                          what retention moves out (LOG-2): macro_news/,\n                                removed_tickers/; no reader opens it"
+         "text": "archive/                          what retention moves out (LOG-2): macro_news/,\n                                removed_tickers/; what trims drop: predictions/,\n                                ipo/, delivery/, events/, logs/; no reader opens it"
         },
         {
          "children": [],
@@ -5336,6 +5343,10 @@
         {
          "children": [],
          "text": "a retention rule moves, never deletes: rows to <table>_archive in the same\ntransaction, files to archive/; nothing is removed when the copy fails, and an\naccount's archived rows are erased with the account"
+        },
+        {
+         "children": [],
+         "text": "a trim rewrites a record with less only after what it drops is appended to\narchive/ (an account's value history: portfolio/<user>/archive/); the append\nfails ─► nothing rewritten; an unreadable record is moved there, never written over"
         },
         {
          "children": [],
@@ -11003,8 +11014,8 @@
   ]
  },
  "stamp": {
-  "commit": "f291210e7c6c69739f160e7fa1bc6c773d4b686e",
-  "uncommitted_code": false
+  "commit": "c9ae6d8de1c5ec8573b0063f150b8bd16b200c72",
+  "uncommitted_code": true
  },
  "stores": [
   {
@@ -11119,7 +11130,7 @@
    "holds": "equity at each review, the daily digest, the weekly scorecard",
    "id": "S.history",
    "name": "Value history, digests and results",
-   "path": "data/portfolio/<user>/value_history.jsonl, digests/, weekly_scorecard.jsonl, executable_prices.jsonl",
+   "path": "data/portfolio/<user>/value_history.jsonl (points past 400 in archive/value_history.jsonl), digests/, weekly_scorecard.jsonl, executable_prices.jsonl",
    "readers": [
     "M5.7",
     "M9.2",
@@ -11466,17 +11477,24 @@
    ]
   },
   {
-   "holds": "news feeds past 90 days and removed tickers' prediction folders (LOG-2); no reader opens it; in the nightly backup",
+   "holds": "news feeds past 90 days and removed tickers' prediction folders (LOG-2 step B); what trims drop, as *.dropped.jsonl or the rows themselves: dossiers, ledgers, weight observations, IPO rows, sent alerts, shareholding quarters, a month's search counters (step C); no reader opens it; in the nightly backup",
    "id": "S.recordarchive",
    "name": "Record archive",
-   "path": "data/archive/ (macro_news/, removed_tickers/)",
+   "path": "data/archive/ (macro_news/, removed_tickers/, predictions/, ipo/, delivery/, events/, logs/)",
    "readers": [
     "M12.4",
     "ext.owner"
    ],
    "writers": [
+    "M1.4",
     "M2.4",
-    "M5.6"
+    "M4.2",
+    "M4.3",
+    "M4.4",
+    "M5.6",
+    "M7.1",
+    "M8.1",
+    "M9.3"
    ]
   },
   {

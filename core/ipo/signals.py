@@ -13,6 +13,8 @@ history.
 APPEND-ONLY, with one exception. `prune()` is the only writer that rewrites
 the file, it is bounded by age, and its no-op case is asserted in the tests —
 because the one way to lose this data is a rewrite path that misbehaves.
+Since LOG-2 step C the rows it removes are first appended to
+data/archive/ipo/ipo_signals.jsonl; when that fails, nothing is removed.
 
 `append()` applies TWO independent dedup rules, either of which can veto a
 write:
@@ -38,6 +40,7 @@ from pathlib import Path
 from pydantic import BaseModel, Field
 
 from core.ipo.ledger import guard_lossless_rewrite
+from services.data.stores import record_archive
 
 logger = logging.getLogger(__name__)
 
@@ -101,6 +104,12 @@ class IpoSignalStore:
     def path(self) -> Path:
         return self._dir / "ipo_signals.jsonl"
 
+    @property
+    def archive_path(self) -> Path:
+        """Where prune keeps the rows it removes (LOG-2 step C):
+        data/archive/ipo/ipo_signals.jsonl, outside the folder the readers walk."""
+        return record_archive.archive_dir_for(self._dir) / "ipo_signals.jsonl"
+
     @staticmethod
     def _key(snap: IpoSignalSnapshot) -> tuple[str, str]:
         # Hour resolution: the refresh runs twice a day, so two rows inside one
@@ -149,7 +158,8 @@ class IpoSignalStore:
         return _chronological(r for r in self.load_all() if r.symbol == symbol)
 
     def prune(self, older_than_days: int, now: datetime | None = None) -> int:
-        """Drop rows older than the retention window. Returns rows removed.
+        """Drop rows older than the retention window, after appending them to
+        `archive_path` (LOG-2 step C). Returns rows removed.
 
         Rewrites via .tmp + replace(); a row whose timestamp will not parse is
         KEPT, because deleting data we cannot date is the worse error.
@@ -175,6 +185,11 @@ class IpoSignalStore:
         removed = len(rows) - len(keep)
         if removed == 0:
             return 0
+        # LOG-2 step C: the rows that go are kept first; if they cannot be,
+        # this raises and the ledger stays whole.
+        record_archive.append_lines(self.archive_path, [
+            r.model_dump_json() for r in rows
+            if not (_as_utc(r.captured_at) or now) >= cutoff])
         tmp = self.path.with_suffix(".tmp")
         tmp.write_text("".join(r.model_dump_json() + "\n" for r in keep),
                        encoding="utf-8")

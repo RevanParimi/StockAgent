@@ -7,16 +7,19 @@ true by function name, so a moved line does not make it stale.
 
 ## The short answer
 
-- **The product's run logs are kept; two delivery records are not.** Kept with no cap: the
-  console on the volume (LOG-1), `telemetry.db`'s `app_logs`, `llm_calls`, `run_summaries`,
-  `job_runs` and `budget_readings`, and the model-call files. **Still cut:** the sent-alerts log
-  (to its newest 2,000 lines once it passes 4,000; 418 on 30 Nov) and the outbox (delivered
-  messages after 30 days, undeliverable "dead" ones after 180).
+- **The product's run logs are kept.** Kept with no cap: the console on the volume (LOG-1),
+  `telemetry.db`'s `app_logs`, `llm_calls`, `run_summaries`, `job_runs` and `budget_readings`,
+  and the model-call files. The outbox's removed messages go to `outbox_archive` (step B), and
+  the sent-alerts log's cut lines to `data/archive/delivery/` (step C1; 418 lines on 30 Nov, cut
+  first at 4,000).
 - **Records are archived, not deleted, from LOG-2 step B** (accepted by its fresh review on
   30 Nov 2026; production still deletes them until it is deployed): the eight delete calls in
   seven places the guard marked `pending` now copy what they remove first, and remove nothing
-  when the copy fails. No `pending` line is left. **Still dropped:** the trims and overwrites
-  in "What the guard cannot see", which are **step C**.
+  when the copy fails. No `pending` line is left.
+- **Trims keep what they drop from LOG-2 step C1** (implemented 30 Nov 2026 on `story/LOG-2`,
+  awaiting its fresh review; production still drops them until it is deployed): each row of
+  "Trims" below says where. **Still dropped:** the older versions of files overwritten in
+  place, which are **step C2**.
 - **Fixed in step A:** the operations backlog. A pruned or re-triaged issue is first copied into
   `error_issues_archive` (`core/ops/error_backlog.py`).
 - **A new delete now fails CI** (`scripts/ci/check_deletions.py`) until it is listed with its
@@ -87,7 +90,9 @@ what the product did, except where a row says what is lost.
 | A stock's membership index row | `services/data/stores/atlas_store.py:405` | an index; `scripts/atlas_etl.py` builds it again from each `portfolio.json`, with a new "added" date |
 | The backlog's reading position | `core/ops/error_backlog.py` `refresh` | a bookmark in `app_logs` |
 | Login tokens, signed out or expired | `services/data/stores/user_store.py:235`, `:243` | logins, not records |
-| **A deleted account's data** (DPDP erasure) | `services/data/stores/atlas_store.py` `delete_user_completely`; `chat_session_store.py` `delete_user_turns`; `user_store.py:195-197` | the law and the app's "Delete my account" promise it. Model-call rows stay, with the user id cleared (`log_store.py:742`). Step B's archives that name an account are erased too: `outbox_archive` and `chat_turns_archive` (each in its own step, so a failure there never keeps the live rows; it is logged as an error and a second call finishes it). The other archives hold no account data |
+| **A deleted account's data** (DPDP erasure) | `services/data/stores/atlas_store.py` `delete_user_completely`; `chat_session_store.py` `delete_user_turns`; `user_store.py:195-197` | the law and the app's "Delete my account" promise it. Model-call rows stay, with the user id cleared (`log_store.py:742`). Step B's archives that name an account are erased too: `outbox_archive` and `chat_turns_archive` (each in its own step, so a failure there never keeps the live rows; it is logged as an error and a second call finishes it). From step C1 the sent-alerts log and its archive lose the account's lines (`alerts.erase_user`, its own step), and the value-history archive goes with the account's folder. The other archives hold no account data |
+| Working memory | the narration cache (2 days, `narrative_cache.py:63`); the 30-day dive memo (`shelf.py:945-967`); the event feed's already-seen list (`events/store.py:130`); a dossier's last 40 ingested event keys (`event_ingestor.py:261`); a backlog issue's recent days, run ids and tickers (`error_backlog.py` `_push_capped`) | bookkeeping for what was already done: every dive stays in `dives.jsonl`, each event in its `<SYMBOL>.jsonl`, each raw log row in `app_logs`. The narration is made again when needed. A dossier's save stamp, version and signature counter are left out of its archive for the same reason |
+| What a model proposed that a cap refused | `dossier_curator.py:82` (observations beyond the day's 3, by materiality), `:133` (catalysts beyond the first 10) | never stored, so never a record of what the product did or knew; the same limits as before |
 | Temporary and half-written files | `core/utils/atomic_io.py:62`; `core/portfolio/store.py:121`; `prediction_store.py:180`; `ledger_propagator.py:384`; `macro_news_cache.py:93`; `backup.py:302`; `offsite.py:150`, `:188`, `:192`, `:213`, `:349`, `:511`; `nse_client.py:59`; `store_migration.py:297` (an empty folder); `scripts/ci/guarded_suite.py:295` (build box) | never a record |
 
 ## What the guard cannot see
@@ -98,33 +103,45 @@ less (a shorter retention), SQL assembled from pieces, `from shutil import *`, a
 or a library that deletes. A new one of these gets past CI: reviews must look for them. These
 were found by reading the code (by the builder and by the Opus check).
 
-### Trims: record data dropped by a rewrite (step C)
+### Trims: record data dropped by a rewrite (kept from step C1)
 
-| Source | What is dropped |
-|---|---|
-| `core/portfolio/retention.py` `_prune_outbox` | a dead letter's message text, after 30 days. **Kept from step B:** copied to `outbox_archive` before it is cleared |
-| `core/portfolio/retention.py:140` | **value history** (a ledger) beyond 400 points; deposit points stay. An older line that cannot be read, or has no total, goes without a word (`:105-111`) |
-| `core/ipo/signals.py:181`, `core/ipo/verdicts.py:204` | IPO demand snapshots after 400 days; IPO verdicts after 1,200 |
-| `core/delivery/alerts.py:194` | the sent-alerts log: cut to its newest 2,000 lines past 4,000 (it names accounts) |
-| `core/intelligence/rl/agents/dossier_curator.py:82`, `:236` | a stock's dossier observations beyond the newest 30 |
-| same file `:93`, `:115`, `:146` | evidence dates (10), guidance (20), open questions (12) |
-| same file `:126`, `:130`, `:133` | catalysts beyond the first 10 (the new ones are what goes); each new thesis and flow note replaces the last |
-| same file `:234`, `:252`, `:258` (Monday's distillation) | dead response signatures; observations the model folds into a summary; signatures it drops. It also rewrites the business summary and flow notes |
-| `src/backend/shared/schemas/feedback.py:760` | a factor's miss events beyond 12 (the total count stays) |
-| `core/intelligence/rl/provenance.py:89` | a lesson's oldest evidence lines beyond its cap |
-| `core/intelligence/rl/stores/prediction_store.py:442` | weight observations beyond 260 days |
-| `core/events/store.py:158` | a stock's shareholding snapshots beyond 8 quarters (first reached in about 2 years) |
-| `services/data/stores/api_usage.py:85` | the month's search-call counters, reset each month. Each pipeline run's calls are also appended to `data/logs/api_usage_events.jsonl`; calls outside a run are not |
+Each trim still keeps its limit, so a reader sees what it saw before. From step C1 what it
+drops is appended to an archive file first (`record_archive.append_lines`, or
+`keep_before_rewrite`, which compares the file on disk with the new version); when that append
+fails, the file is not rewritten. `dropped.jsonl` lines read `{archived_at, what, reason,
+dropped}`. Line numbers here are at step A.
 
-**Working memory, dropped and left that way:** the narration cache (2 days,
-`narrative_cache.py:63`); the 30-day dive memo (`shelf.py:945-967`; every dive stays in
-`dives.jsonl`); the event feed's already-seen list (`events/store.py:130`) and the dossier's
-last 40 ingested event keys (`event_ingestor.py:261`); a backlog issue's recent days, run ids
-and tickers (`error_backlog.py` `_push_capped`; the raw rows stay in `app_logs`).
+| Source | What is dropped | Kept in (step C1) |
+|---|---|---|
+| `core/portfolio/retention.py` `_prune_outbox` | a dead letter's message text, after 30 days | `outbox_archive`, copied before it is cleared (step B) |
+| `core/portfolio/retention.py:140` | **value history** (a ledger) beyond 400 points; deposit points stay. An older line that cannot be read, or has no total, went without a word (`:105-111`) | `data/portfolio/<user>/archive/value_history.jsonl`, the lines as they were, unreadable ones too; in the account's folder, so account deletion removes it. Append fails: no trim |
+| `core/ipo/signals.py:181`, `core/ipo/verdicts.py:204` | IPO demand snapshots after 400 days; IPO verdicts after 1,200 | `data/archive/ipo/ipo_signals.jsonl`, `ipo_verdicts.jsonl`, the rows as stored. Append fails: no prune (the caller logs it) |
+| `core/delivery/alerts.py:194` | the sent-alerts log: cut to its newest 2,000 lines past 4,000 (it names accounts) | `data/archive/delivery/alerts_sent.jsonl`. Append fails: no cut. Account deletion removes the account's lines from the log and the archive (`alerts.erase_user`) |
+| `core/intelligence/rl/agents/dossier_curator.py:82`, `:236` | a stock's dossier observations beyond the newest 30 | `data/archive/predictions/<sector>/<TICKER>/<TICKER>_dossier.dropped.jsonl`, written by `PredictionStore.save_dossier` for every row from here to the distillation's |
+| same file `:93`, `:115`, `:146` | evidence dates (10), guidance (20), open questions (12) | the dossier's `dropped.jsonl` (an entry that changed keeps its earlier version) |
+| same file `:126`, `:130`, `:133` | each new thesis and flow note replaces the last | the dossier's `dropped.jsonl` |
+| same file `:234`, `:252`, `:258` (Monday's distillation) | dead response signatures; observations the model folds into a summary; signatures it drops. It also rewrites the business summary and flow notes | the dossier's `dropped.jsonl` |
+| `src/backend/shared/schemas/feedback.py:760` | a factor's miss events beyond 12 (the total count stays) | the ledger's `dropped.jsonl` (`<TICKER>_learning_ledger`, `_shared_ledger`, `_market_ledger`), by `save_*_ledger` |
+| `core/intelligence/rl/provenance.py:89` | a lesson's oldest evidence lines beyond its cap | the ledger's `dropped.jsonl`, by lesson id |
+| `core/intelligence/rl/stores/prediction_store.py:442` | weight observations beyond 260 days, and a re-run's replaced record for the same day | `<TICKER>_weight_observations.dropped.jsonl` |
+| `core/events/store.py:158` | a stock's shareholding snapshots beyond 8 quarters (first reached in about 2 years), or a quarter read again | `data/archive/events/ownership/<SYMBOL>.dropped.jsonl`. Append fails: nothing written (the feed logs it) |
+| `services/data/stores/api_usage.py:85` | the month's search-call counters, reset each month. Each pipeline run's calls are also appended to `data/logs/api_usage_events.jsonl`; calls outside a run are not | `data/archive/logs/api_usage_months.jsonl`, the month that ends. **The one exception:** if that append fails, the counters restart anyway and an error is logged, because last month's count carried over would read as this month's calls. An unreadable counter file is still written over (a counter; the per-run events stay) |
 
-### Files overwritten in place (step C checks which is the only copy of a record)
+For the dossier, the ledgers, the weight observations and the shareholding file, a file that
+cannot be read is moved into the same archive folder as `<name>.unreadable-<UTC time>` before
+the new one is written; before step C1 it was written over. When the dossier's, a ledger's or
+the weight observations' archive cannot be written, the save raises as a failed write does
+(its callers log it and go on; the file stays as it was). The paper lane's own tree
+(`data/rl/paper/predictions/`) keeps its archive beside it, in `data/rl/paper/archive/predictions/`;
+nothing reads either archive.
 
-The writer keeps no old version. Step A did **not** trace for each whether its history is kept
+**Not kept, by design (on the owner's list above, "Disposable"):** the working memory and the proposals a
+cap refuses before they are stored.
+
+### Files overwritten in place (step C2 checks which is the only copy of a record)
+
+The writer keeps no old version (the dossier, the ledgers, the weight observations and the
+shareholding file keep what a save drops from step C1, above). Step A did **not** trace for each whether its history is kept
 elsewhere, except where this says so.
 
 | File | Note |
@@ -179,14 +196,15 @@ Volume, 30 Nov: 4,614 MB, **498 MB used, 4,100 MB free**.
 | Score history | 779 rows in 30 days, 16.2 KB each (the most that could be pruned) | 13 MB or less |
 | Outbox messages | 310 rows in 30 days, 6.9 KB of payload each | 2 MB |
 | News feeds | 32 KB a day | 1 MB |
-| Chat, backlog copies, trims | small rows, rare events | under 1 MB |
+| Chat, backlog copies | small rows, rare events | under 1 MB |
+| What trims drop (step C1) | **an estimate, not measured:** up to about 2 KB a day for each of the 60 managed stocks whose full dossier the 16:30 review saves (3 observations, the confirmed signatures' earlier versions, a replaced thesis), over 22 sessions, plus small ledger lines | about 3 MB |
 | Removed tickers' folders | the tree is 70 MB for 325 stock folders | under 1 MB a removal |
-| **All records** | an estimate from the rows above | **about 17 MB** |
+| **All records** | an estimate from the rows above | **about 20 MB** |
 | Price files too, if wanted | 194 KB a session | 4 MB |
 
 The table counts only what keeping more would add. The volume grows already: how fast was not
 measured. If the whole of today's 498 MB (about five months, with a one-time 107 MB price
-backfill in it) were growth, it would be about 100 MB a month, so with 17 MB more the free
+backfill in it) were growth, it would be about 100 MB a month, so with 20 MB more the free
 space would last about three years (**an inference, on the high side for growth**). The catch
 is the backups: each of the 7 local copies holds everything, so what is kept is stored up to 8
 times (compressed in the copies). **Estimate, not measured.** From step B the watchdog warns

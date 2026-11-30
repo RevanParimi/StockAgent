@@ -1,0 +1,967 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-voice="manager">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f6f1e6">
+<title>StockAgent Atlas (mockup)</title>
+<style>
+/* DESIGN.md section 11 states these values; a test fails when the two disagree. */
+:root {
+  --paper: #f6f1e6;
+  --sheet: #fdfaf3;
+  --sunk: #efe8da;
+  --ink: #231f18;
+  --ink2: #4f473a;
+  --muted: #665d4e;
+  --rule: #d9cfba;
+  --line: #7d725f;
+  --bark: #8a6f4d;
+  --link: #1d5a8a;
+  --focus: #a8420a;
+  --cond: #6f3585;
+  --outcome: #1c6841;
+  --stop: #93301f;
+  --lit: #ffe7a8;
+  --litline: #8a6100;
+  --g-platform: #566274;
+  --g-data: #7a5a2b;
+  --g-trunk: #2f6b4f;
+  --g-money: #9a4a1f;
+  --g-people: #3d5a99;
+}
+:root[data-theme="dark"] {
+  --paper: #17140f;
+  --sheet: #201c15;
+  --sunk: #110f0b;
+  --ink: #f2ecdf;
+  --ink2: #cfc5b1;
+  --muted: #a99e89;
+  --rule: #3a3427;
+  --line: #8f8470;
+  --bark: #a98a62;
+  --link: #8fc4ee;
+  --focus: #ffb454;
+  --cond: #d9a8ee;
+  --outcome: #86d3a6;
+  --stop: #f0998a;
+  --lit: #4a3a0e;
+  --litline: #e7b84b;
+  --g-platform: #9aa8bd;
+  --g-data: #d1a96a;
+  --g-trunk: #7cc6a1;
+  --g-money: #e69a6b;
+  --g-people: #92aef0;
+}
+:root {
+  --serif: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Bitstream Charter", "Liberation Serif", serif;
+  --sans: -apple-system, "Segoe UI", Roboto, "Liberation Sans", system-ui, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { background: var(--paper); }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 var(--sans); overflow-wrap: break-word; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.2; text-wrap: balance; }
+h1 { font-size: 28px; margin: 4px 0 8px; }
+h2 { font-size: 22px; margin: 36px 0 10px; padding-top: 14px; border-top: 1px solid var(--rule); }
+h3 { font-size: 19px; margin: 18px 0 8px; }
+p { margin: 8px 0; max-width: 68ch; }
+a { color: var(--link); }
+code, .mono { font-family: var(--mono); font-size: 0.875em; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: 8px; top: -60px; background: var(--sheet); border: 1px solid var(--line); padding: 10px 14px; z-index: 20; }
+.skip:focus { top: 8px; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+.btn { min-height: 44px; padding: 8px 14px; background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; }
+.btn:hover { background: var(--sunk); }
+.btn:active { background: var(--lit); }
+.btn[aria-pressed="true"] { background: var(--lit); border-color: var(--litline); font-weight: 600; }
+.eyebrow { font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin: 0; }
+.lead { font-size: 18px; color: var(--ink2); margin: 6px 0 12px; }
+.pid { font-family: var(--mono); font-size: 13px; color: var(--ink2); letter-spacing: 0.02em; }
+
+/* top bar */
+.top { position: sticky; top: 0; z-index: 10; background: var(--paper); border-bottom: 1px solid var(--rule); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 8px 16px; }
+.brand { font: 600 19px/1.2 var(--serif); color: var(--ink); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+.tag { font-size: 12px; color: var(--ink); background: var(--lit); border: 1px solid var(--litline); border-radius: 99px; padding: 0 8px; }
+.nav { display: flex; gap: 2px; margin-left: auto; }
+.nav a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 10px; color: var(--ink); text-decoration: none; border-bottom: 3px solid transparent; }
+.nav a:hover { background: var(--sunk); }
+.nav a[aria-current="page"] { border-bottom-color: var(--litline); font-weight: 600; }
+.tools { display: flex; gap: 6px; }
+.tools .btn { font-size: 14px; padding: 6px 10px; }
+main { display: block; max-width: 1180px; margin: 0 auto; padding: 16px; }
+.stamp { max-width: 1180px; margin: 28px auto 0; padding: 16px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--muted); }
+.stamp p { max-width: none; }
+
+.voice { display: inline-flex; gap: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.voice button { min-height: 40px; padding: 4px 14px; border: 0; background: var(--sheet); font-size: 14px; }
+.voice button[aria-pressed="true"] { background: var(--lit); font-weight: 600; }
+:root[data-voice="manager"] .dev-only { display: none; }
+.crumbs { font-size: 14px; color: var(--muted); margin: 0 0 6px; }
+.crumbs a { display: inline-block; padding: 4px 0; }
+.back { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* the groups: one colour family for each, never the only cue (every module shows its ID and name) */
+.g-platform { --group: var(--g-platform); }
+.g-data { --group: var(--g-data); }
+.g-trunk { --group: var(--g-trunk); }
+.g-money { --group: var(--g-money); }
+.g-people { --group: var(--g-people); }
+
+/* the tree */
+.hero { text-align: center; margin-bottom: 8px; }
+.hero p { margin-left: auto; margin-right: auto; }
+.hero h1 { font-size: 34px; }
+.tree { position: relative; max-width: 860px; margin: 0 auto; padding: 4px 0 8px; }
+.tree > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.tree > svg.wood { z-index: 0; }
+.tree > svg.flows { z-index: 1; }
+.tier { position: relative; z-index: 2; list-style: none; margin: 0; padding: 0; display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 48px; }
+.tier li { display: flex; }
+.tierlabel { position: relative; z-index: 2; width: max-content; max-width: 48%; margin: 0 0 6px; font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); background: var(--paper); padding: 1px 6px; border-radius: 4px; }
+.band { padding: 18px 0 8px; }
+.band.canopy .tierlabel { margin-left: auto; }
+.pill { display: flex; flex-wrap: wrap; align-items: baseline; align-content: center; column-gap: 6px; row-gap: 2px; width: 152px; min-height: 58px; padding: 8px 10px 8px 14px; background: var(--sheet); border: 1px solid var(--line); border-radius: 14px; border-left: 6px solid var(--group); color: var(--ink); text-decoration: none; }
+.pill:hover { background: var(--sunk); }
+.pill:active { background: var(--lit); }
+.pill .pnm { font: 600 16px/1.25 var(--serif); max-width: 100%; }
+.pill .dots { flex: 0 0 100%; display: flex; flex-wrap: wrap; gap: 3px; }
+.pill .dots i { width: 9px; height: 6px; background: var(--group); border-radius: 100% 0 100% 0; display: inline-block; }
+.pill.lit { background: var(--lit); border-color: var(--litline); border-left-color: var(--group); box-shadow: 0 0 0 2px var(--litline); }
+.pill .parts { flex: 0 0 100%; font: 600 12px/1.2 var(--mono); color: var(--ink); }
+.tree.focusing .pill:not(.lit), .tree.focusing .chip:not(.lit) { opacity: 0.34; }
+.four .pill { width: 152px; }
+.three { gap: 8px 12px; }
+.three .pill { width: 150px; }
+.fruit { gap: 8px; margin-bottom: 14px; }
+.chip { display: inline-flex; align-items: center; min-height: 44px; padding: 4px 12px; background: var(--sheet); border: 1px solid var(--line); border-radius: 99px; font-size: 14px; color: var(--ink); text-decoration: none; text-align: center; }
+a.chip:hover { background: var(--sunk); }
+.chip.lit { background: var(--lit); border-color: var(--litline); box-shadow: 0 0 0 2px var(--litline); }
+.ground { position: relative; z-index: 2; height: 22px; margin: 8px 0 14px; border-top: 3px solid var(--bark); }
+.ground span { position: absolute; left: 0; top: 2px; font-size: 12px; color: var(--muted); }
+.rootrow { margin-top: 0; }
+.roottips { gap: 8px; margin-top: 30px; }
+.roottips .chip { min-width: 0; max-width: 160px; border-radius: 12px; }
+.hint { text-align: center; color: var(--ink2); margin-left: auto; margin-right: auto; }
+
+.tree.compact { max-width: 560px; padding-top: 0; }
+.tree.compact .band { padding: 5px 0 0; }
+.tree.compact .tierlabel { display: none; }
+.tree.compact .pill { width: 112px; min-height: 38px; align-content: center; padding: 2px 6px 2px 8px; border-radius: 10px; border-left-width: 4px; }
+.tree.compact .pill .pnm { font-size: 13px; }
+.tree.compact .pill .pid, .tree.compact .pill .parts { font-size: 11px; }
+.tree.compact .pill .dots { display: none; }
+.tree.compact .tier { gap: 6px 22px; }
+.tree.compact .three { gap: 6px 6px; }
+.tree.compact .three li, .tree.compact .four li { flex: 1 1 0; width: auto; min-width: 0; max-width: 112px; }
+.tree.compact .three .pill, .tree.compact .four .pill { width: 100%; min-width: 0; overflow-wrap: anywhere; }
+.tree.compact .three .pill .pnm { font-size: 12px; }
+.tree.compact .four { gap: 6px 6px; flex-wrap: nowrap; }
+.tree.compact .four li { max-width: 80px; }
+.tree.compact .four .pill { padding: 3px 4px; }
+.tree.compact .four .pill .pnm { font-size: 11px; }
+.tree.compact .chip { min-height: 30px; font-size: 12px; padding: 2px 10px; }
+.tree.compact .fruit { margin-bottom: 4px; }
+.tree.compact .ground { height: 8px; margin: 4px 0 6px; }
+.tree.compact .ground span { display: none; }
+.tree.compact .roottips { display: none; }
+
+/* thumbnail */
+.thumb { margin: 0; text-align: center; }
+.thumb svg { display: block; margin: 0 auto; }
+.thumb figcaption { font-size: 12px; color: var(--muted); }
+
+/* a branch unfolded */
+.unfold-top { display: flex; gap: 16px; align-items: flex-start; }
+.unfold-top > div { flex: 1 1 auto; min-width: 0; }
+.unfold-top .thumb { flex: 0 0 120px; }
+.branch { position: relative; margin: 16px 0 4px; }
+.branch > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.leaflist { position: relative; list-style: none; margin: 0; padding: 0 0 0 54px; display: grid; gap: 12px; max-width: 720px; }
+.leafcard { display: block; padding: 12px 14px; background: var(--sheet); border: 1px solid var(--line); border-left: 6px solid var(--group); border-radius: 14px; color: var(--ink); text-decoration: none; }
+.leafcard:hover { background: var(--sunk); }
+.leafcard .nm { display: block; font: 600 19px/1.25 var(--serif); margin: 2px 0; }
+.leafcard .sum { display: block; color: var(--ink2); font-size: 15px; }
+.leafcard .state { display: block; font-size: 13px; color: var(--muted); margin-top: 4px; }
+.flowlist { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; max-width: 720px; }
+.flowlist li { padding: 10px 12px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; }
+.flowlist .ends { display: flex; align-items: center; gap: 8px; font-weight: 600; flex-wrap: wrap; }
+.flowlist .ends svg { flex: 1 1 60px; width: 60px; height: 14px; min-width: 48px; }
+.flowlist .what { margin: 2px 0 0; color: var(--ink2); }
+
+/* the book */
+.chapter { display: grid; grid-template-columns: 230px minmax(0, 1fr) 170px; gap: 0 32px; align-items: start; }
+.chapter > .crumbs { grid-column: 1 / -1; }
+.outline { position: sticky; top: 72px; max-height: calc(100vh - 90px); overflow: auto; overscroll-behavior: contain; font-size: 14px; }
+.outline summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
+.outline ul { list-style: none; margin: 0; padding: 0; }
+.outline ul ul { padding-left: 14px; border-left: 1px solid var(--rule); margin-left: 6px; }
+.outline a { display: block; padding: 5px 6px; color: var(--ink); text-decoration: none; border-radius: 6px; }
+.outline a:hover { background: var(--sunk); }
+.outline a[aria-current="page"] { background: var(--lit); font-weight: 600; }
+.reading { min-width: 0; max-width: 72ch; }
+.chapter > .thumb { position: sticky; top: 72px; }
+.reading h2:first-of-type { margin-top: 18px; }
+.callout { border-left: 4px solid var(--litline); background: var(--sheet); padding: 8px 12px; border-radius: 0 10px 10px 0; }
+
+/* the live logic tree: the owner's ASCII tree, foldable; connectors are CSS so wrapped lines keep their guides */
+.lttools { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 10px; }
+.lttools .btn { font-size: 14px; min-height: 40px; }
+.ltbox { background: var(--sunk); border: 1px solid var(--rule); border-radius: 12px; padding: 10px 8px 12px 6px; }
+.lt, .lt ul { list-style: none; margin: 0; padding: 0; }
+.lt ul { margin-left: 14px; }
+.lt li { position: relative; padding-left: 14px; }
+.lt ul > li::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: 2px solid var(--line); opacity: 0.55; }
+.lt ul > li:last-child::before { bottom: auto; height: 21px; }
+.lt ul > li::after { content: ""; position: absolute; left: 0; top: 20px; width: 11px; border-top: 2px solid var(--line); opacity: 0.55; }
+.lt .row { display: flex; align-items: flex-start; gap: 6px; padding: 3px 0; }
+.lt .fold { flex: 0 0 34px; height: 34px; margin: 0; padding: 0; background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; line-height: 1; }
+.lt .nofold { flex: 0 0 6px; }
+.lt .txt { flex: 1 1 auto; min-width: 0; font: 14px/1.5 var(--mono); white-space: pre-line; padding-top: 6px; overflow-wrap: anywhere; }
+.lt .mark { display: inline-block; font: 600 11px/1.4 var(--sans); text-transform: uppercase; letter-spacing: 0.03em; border: 1px solid currentColor; border-radius: 4px; padding: 0 5px; margin-right: 6px; vertical-align: 1px; }
+.lt .k-decision > .row .txt, .lt .k-decision > .row .mark { color: var(--cond); }
+.lt .k-ends > .row .txt, .lt .k-ends > .row .mark { color: var(--stop); }
+.lt .k-end > .row .txt, .lt .k-end > .row .mark { color: var(--outcome); }
+.lt .k-then > .row .mark { color: var(--ink2); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--ink2); margin: 8px 0 0; }
+.legend b { font-weight: 600; }
+
+/* worked example, tables, clock, cards, checks */
+.steps { margin: 8px 0; padding-left: 22px; }
+.steps li { margin: 4px 0; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { color: var(--ink2); font-weight: 600; }
+.whenbox { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.whenbox ul { margin: 0; padding-left: 20px; flex: 1 1 220px; min-width: 0; }
+.cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.cards li { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 10px 12px; font-size: 14px; }
+.cards .how { font: 600 12px/1.4 var(--sans); text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink2); }
+.check details, .more details { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 2px 12px; margin: 8px 0; }
+summary { cursor: pointer; }
+.check summary { min-height: 44px; display: flex; align-items: center; }
+.src { display: block; font: 12px/1.45 var(--mono); color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
+
+/* the guide */
+.askbox { background: var(--sheet); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+.asked { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; padding: 0; list-style: none; }
+.asked button { min-height: 44px; padding: 8px 12px; text-align: left; background: var(--sunk); border: 1px solid var(--line); border-radius: 18px; font-size: 14px; }
+.asked button[aria-pressed="true"] { background: var(--lit); border-color: var(--litline); }
+.askform { display: flex; gap: 8px; flex-wrap: wrap; }
+.askform input { flex: 1 1 200px; min-width: 0; min-height: 44px; padding: 8px 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; color: var(--ink); }
+.answer h3 { margin-top: 14px; }
+.answer ol { padding-left: 22px; margin: 6px 0; }
+.answer li { margin: 10px 0; }
+.answer .callout { background: var(--sunk); font-size: 15px; }
+.tiernote { font-size: 14px; color: var(--muted); }
+
+/* a story */
+.story-grid { display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); gap: 24px; align-items: start; }
+.stage { position: sticky; top: var(--top-h, 64px); z-index: 3; background: var(--paper); padding: 4px 0 6px; border-bottom: 1px solid var(--rule); }
+.controls { display: flex; gap: 8px; align-items: center; justify-content: space-between; margin-top: 6px; }
+.controls .count { font-variant-numeric: tabular-nums; color: var(--ink2); font-size: 14px; }
+.stops { list-style: none; margin: 0; padding: 0; }
+.stop { background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; padding: 12px 14px; margin: 0 0 16px; min-height: 190px; scroll-margin-top: calc(var(--top-h, 64px) + var(--stage-h, 420px) + 12px); }
+.stop.on { border-color: var(--litline); box-shadow: 0 0 0 2px var(--litline); }
+.stop .when { font: 600 13px/1.3 var(--sans); text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink2); margin: 0; }
+.stop .told { font: 19px/1.4 var(--serif); margin: 6px 0 8px; }
+.refs { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.refs li { font-size: 13px; border: 1px solid var(--rule); border-radius: 99px; padding: 2px 10px; }
+.stopsmore { color: var(--ink2); font-size: 14px; padding-bottom: 70vh; }
+
+@media (max-width: 900px) {
+  .chapter { grid-template-columns: minmax(0, 1fr) 108px; gap: 0 10px; }
+  .chapter > .crumbs { grid-column: 1; }
+  .chapter > .thumb { grid-column: 2; grid-row: 1 / span 2; position: static; }
+  .outline { grid-column: 1; position: static; max-height: none; }
+  .reading { grid-column: 1 / -1; }
+  .story-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+}
+@media (max-width: 700px) {
+  .top { padding: 6px 12px; }
+  .nav { order: 3; width: 100%; margin-left: 0; justify-content: space-between; }
+  .tools { margin-left: auto; }
+  main { padding: 12px; }
+  .tier { gap: 8px 30px; }
+  .four .pill { width: 150px; }
+  .three { gap: 8px 6px; }
+  .three .pill { width: calc((100% - 12px) / 3); min-width: 0; padding: 6px 6px 6px 8px; }
+  .three li { width: calc((100% - 12px) / 3); }
+  .three .pill { width: 100%; }
+  .tree:not(.compact) .two li, .tree:not(.compact) .four li { width: calc((100% - 30px) / 2); }
+  .tree:not(.compact) .two .pill, .tree:not(.compact) .four .pill { width: 100%; min-width: 0; padding-left: 10px; }
+  .three .pill .pnm { font-size: 14px; }
+  .tree.compact .tier { gap: 6px 14px; }
+  .tree.compact .three { gap: 6px 6px; flex-wrap: nowrap; }
+  .brand { font-size: 17px; }
+  .top { column-gap: 8px; }
+  .tools .btn { padding: 4px 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main" id="skip">Skip to the page</a>
+<header class="top">
+  <a class="brand" href="#/tree">StockAgent Atlas</a>
+  <span class="tag">mockup</span>
+  <div class="tools">
+    <button class="btn" id="motion" type="button" aria-pressed="false" aria-label="Pause motion">Pause</button>
+    <button class="btn" id="theme" type="button" aria-pressed="false" aria-label="Dark theme">Dark</button>
+  </div>
+  <nav class="nav" aria-label="Ways in">
+    <a href="#/tree" data-nav="tree">Tree</a>
+    <a href="#/book/M4.1" data-nav="book">Book</a>
+    <a href="#/story/one-stocks-life/1" data-nav="story">Stories</a>
+    <a href="#/ask/M4.1" data-nav="ask">Ask</a>
+  </nav>
+</header>
+<main id="main" tabindex="-1"></main>
+<footer class="stamp" id="stamp"></footer>
+<script type="application/json" id="atlas-data">{"stamp":{"commit":"22095a8aae5546df0c58a09067f0367decf24ba7","uncommitted_code":true},"product":"StockAgent: an autonomous research-and-trading agent for NSE stocks, on paper money","tiers":[{"id":"canopy","label":"What people meet","modules":["M9","M10","M11"]},{"id":"branches","label":"Where money moves","modules":["M5","M6","M7","M8"]},{"id":"trunk","label":"Research & learning","modules":["M3","M4"]},{"id":"base","label":"The platform","modules":["M1","M12"]},{"id":"roots","label":"Data","modules":["M2"]}],"fruitFrom":["M9.1","M9.2","M9.3"],"modules":[{"id":"M1","name":"Platform and runtime","short":"Platform","summary":"boots the app, owns the clock, config, storage, model access","submodules":[{"id":"M1.1","name":"Boot","summary":"services/api/server.py"},{"id":"M1.2","name":"Scheduler","summary":"every timed job, and the NSE calendar"},{"id":"M1.3","name":"Config and switches","summary":"config.yaml, then the settings the code reads"},{"id":"M1.4","name":"Storage and the Atlas user plane","summary":"data/ on the Railway volume"},{"id":"M1.5","name":"LLM access","summary":"one OpenRouter client; three model tiers; every failure named"}]},{"id":"M2","name":"Data layer","short":"Data","summary":"prices, filings, news ─► one checked bundle per stock","submodules":[{"id":"M2.1","name":"Prices and closes","summary":"close verification, the session close, the end-of-day cache"},{"id":"M2.2","name":"Sector data bundle","summary":"one checked fetch pass per analysis"},{"id":"M2.3","name":"Identity","summary":"which company is this ticker, on this date"},{"id":"M2.4","name":"Other feeds","summary":"news, filings, macro, surveillance and fundamentals"}]},{"id":"M3","name":"Research engine (one stock ─► one verdict)","short":"Research","summary":"one stock ─► a verdict, STRONG BUY ... STRONG SELL","submodules":[{"id":"M3.1","name":"Orchestrator","summary":"base_orchestrator.py, the one analyse() path"},{"id":"M3.2","name":"Unified analyst","summary":"ONE reasoning call scores every dimension"},{"id":"M3.3","name":"Aggregator","summary":"weights ─► composite ─► verdict"},{"id":"M3.4","name":"Decision gate","summary":"actionable, degraded or abstain"},{"id":"M3.5","name":"Sector routing","summary":"which analysis path runs for a sector key"}]},{"id":"M4","name":"Learning loop","short":"Learning","summary":"30-day forecast each month, daily grading, lessons, regime","submodules":[{"id":"M4.1","name":"Monthly forecast","summary":"a 30-day \"envelope\" of predicted closes per stock","code":["core/intelligence/rl/workflows/generate_forecast.py::generate_forecast","core/intelligence/rl/workflows/generate_forecast.py::regenerate_envelope"],"config":["rl.forecast_horizon_days"],"files":["core/intelligence/fno/__init__.py","core/intelligence/fno/analyzer.py","core/intelligence/fno/fetcher.py","core/intelligence/prompt_enhancer/__init__.py","core/intelligence/prompt_enhancer/enhancer.py","core/intelligence/rl/algorithms/price_interpolator.py","core/intelligence/rl/workflows/generate_forecast.py","core/intelligence/seasonal/__init__.py","core/intelligence/seasonal/calendar.py"],"logic":[{"children":[{"children":[],"text":"weights: observe ─► sector defaults | adapt ─► stored weights"},{"children":[],"text":"run the analysis (M3), asking for the exact symbol","then":true},{"children":[],"ends":true,"kind":"decision","text":"not actionable + enforce ─► InsufficientDataError, NO envelope","then":true},{"children":[],"ends":true,"kind":"decision","text":"no base close, even after one retry in 15 s ─► fail; the next run retries","then":true},{"children":[{"children":[],"text":"learning ledger (past lessons)"},{"children":[],"text":"\"blindspot\" hints from past misses (saved for the month; the review reads them)"},{"children":[],"text":"seasonal calendar (sector events seeded per day)"},{"children":[],"text":"forecast profile: model-calibrated monthly return % + path shape\n(front-loaded, back-loaded or linear; static values if the call fails)"},{"children":[],"text":"regime label, F&O snapshot, per-dimension catalyst predictions"}],"text":"context","then":true},{"children":[],"text":"30 trading-day rows: predicted close, verdict, confidence, key assumptions,\ngate status + source run id","then":true},{"children":[],"text":"save \u003cTICKER>_\u003cYYYY-MM>_prediction_envelope.json\n(stamped with weight version, learning mode, gate and instrument)","then":true}],"text":"generate_forecast(stock, sector)     1st of month · startup self-heal · manual"}]},{"id":"M4.2","name":"Daily review","summary":"grade one stock on one session","code":["core/intelligence/rl/workflows/daily_review.py::run_daily_review","core/intelligence/rl/agents/feedback_agent.py::FeedbackAgent","core/intelligence/rl/agents/thesis_reviewer.py::ThesisReviewer"],"config":["rl.agent_rerun_threshold_pct","rl.reforecast_enabled","rl.reforecast_thesis_mult_threshold"],"files":["core/config/prompts/shared/feedback_agent.py","core/intelligence/rl/agents/feedback_agent.py","core/intelligence/rl/agents/thesis_reviewer.py","core/intelligence/rl/conviction/__init__.py","core/intelligence/rl/conviction/tracker.py","core/intelligence/rl/stores/offmarket_fetcher.py","core/intelligence/rl/workflows/daily_review.py","core/intelligence/rl/workflows/month_end_validation.py","core/intelligence/rl/workflows/review_outcomes.py","core/intelligence/seasonal/validator.py","src/backend/shared/prompts/feedback_agent.py"],"logic":[{"children":[{"children":[],"text":"Step 0   regime: VIX, FII proxy, sector RSI, global stress ─► raw label ─►\nsticky label (M4.5)"},{"children":[{"children":[],"ends":true,"kind":"decision","text":"no envelope ─► skipped (no_envelope)"},{"children":[],"ends":true,"kind":"decision","text":"no row for D ─► skipped (no_forecast_row)","then":true},{"children":[],"kind":"decision","text":"row issued on non-actionable data ─► gate (enforce: stop = data_gated)","then":true},{"children":[],"kind":"decision","text":"identity or price basis changed ─► gate","then":true}],"text":"Step 1   find D's forecast row (this month's envelope, else last month's)","then":true},{"children":[{"children":[],"ends":true,"kind":"decision","text":"none ─► skipped (no_actual_data)"},{"children":[],"kind":"decision","text":"close not dated D ─► gate (a stale price would fake a flat day)","then":true}],"text":"Step 2   actual close for D (M2.1)","then":true},{"children":[],"text":"Step 3   error % = (actual − predicted) ÷ predicted; direction right?; timing","then":true},{"children":[{"children":[{"children":[],"text":"yes ─► reuse the forecast's scores (no re-run)"},{"children":[{"children":[],"ends":true,"kind":"decision","text":"nothing scored ─► skipped (no_analysis)"},{"children":[],"kind":"decision","text":"re-run not actionable ─► gate","then":true}],"text":"no ─► re-run today's analysis (M3)"}],"kind":"decision","text":"direction right and |error| \u003c 0.5%"},{"children":[{"children":[],"text":"miss types include data_gap, data_stale, external_shock, timing,\ndirection_flip, model_bias"}],"text":"FeedbackAgent (model) ─► miss_type + analysis + new lessons","then":true}],"text":"Step 4   why did we miss?","then":true},{"children":[],"text":"Step 5   WeightAdapter (M4.3); + regime multipliers for today only, never saved","then":true},{"children":[],"text":"Step 6   lessons ─► the stock's ledger ─► sector and market ledgers by scope\n(M4.4)","then":true},{"children":[],"text":"Step 6.5 conviction streak ─► \"reversion prior\" (the advisor's TRIM reads it)","then":true},{"children":[],"kind":"decision","text":"Step 7a  big miss? ─► ThesisReviewer: which assumptions broke? confidence\nmultiplier","then":true},{"children":[{"children":[],"text":"external_shock + direction wrong"},{"children":[],"text":"thesis multiplier at or below the threshold (thesis_break)"},{"children":[],"text":"sticky regime has just turned MACRO_CRISIS (regime_flip)"},{"children":[],"text":"new envelope made ─► skip 7b"}],"kind":"decision","text":"Re-forecast (live month only, not paper; the first match wins)","then":true},{"children":[],"text":"Step 7b  revise the remaining rows' confidence","then":true},{"children":[],"text":"Step 8   append a feedback entry to the month's log  ◄── this is \"output\"","then":true},{"children":[],"text":"Step 8.5 DossierCurator updates the company dossier (every day; never blocks)","then":true},{"children":[],"text":"off-market signals; was news available? (recorded per stock per day)","then":true},{"children":[],"kind":"decision","text":"Step 9   last trading day of the month ─► seasonal validation","then":true}],"text":"run_daily_review(stock, session D)"},{"children":[],"text":"Outcome: completed | degraded (written, on data the gate flagged) | data_gated\n| skipped | failed"},{"children":[],"text":"paper=True (discovery's paper lane) ─► the same steps with every learning write\ndisabled"}]},{"id":"M4.3","name":"Weights and learning mode","summary":"how a miss would change the weights, and whether it does","code":["core/intelligence/rl/agents/weight_adapter.py::WeightAdapter","core/intelligence/rl/learning_mode.py::learning_mode"],"config":["rl.learning_mode","rl.weight_boost_hit_rate","rl.weight_penalty_hit_rate","rl.bias_trigger","rl.weight_max_step","rl.weight_max_drift"],"files":["core/intelligence/rl/agents/weight_adapter.py","core/intelligence/rl/algorithms/factor_regime.py","core/intelligence/rl/learning_mode.py"],"logic":[{"children":[{"children":[{"children":[],"text":"the model was not at fault (data_gap, data_stale, external_shock) ─► no penalty"},{"children":[],"text":"a timing miss of 3 sessions or less ─► no bias penalty (it still counts as a\nmiss in the hit rate)"}],"text":"what counts against a dimension"},{"children":[{"children":[],"text":"≥ 70% ─► +0.02"},{"children":[],"text":"≤ 40% ─► −0.03"}],"text":"hit rate per dimension over the last N sessions","then":true},{"children":[],"text":"weighted rolling miss rate (5/10/21 sessions) ≥ 0.55 ─► bias penalty\n(the factor regime, IIMA momentum, scales it)","then":true},{"children":[],"text":"clamp: largest step per day, largest drift from the base (wider after 14\ncorrect sessions in a row)","then":true},{"children":[],"text":"renormalise so the weights sum to 1.0","then":true}],"text":"WeightAdapter (one weight per dimension)"},{"children":[{"children":[],"text":"adapt ─► save a new weight version; lessons nudge dimension scores"},{"children":[],"text":"observe ─► the adapter runs on a copy; its proposal goes to\n\u003cTICKER>_weight_observations.json; decisions use the sector defaults;\nlessons are recorded but move nothing"},{"children":[],"text":"an unknown value ─► fails closed to observe"}],"kind":"decision","text":"learning_mode: what happens to that result"}]},{"id":"M4.4","name":"Lessons and company knowledge","summary":"ledgers, dossier, event ingestion, research","code":["core/intelligence/rl/agents/dossier_curator.py::DossierCurator","core/intelligence/rl/agents/event_ingestor.py::EventIngestor","core/intelligence/rl/agents/question_researcher.py::QuestionResearcher"],"config":["rl.event_ingest_enabled","rl.research_loop_enabled"],"files":["core/config/prompts/shared/dossier_curator.py","core/config/prompts/shared/event_ingestor.py","core/config/prompts/shared/question_researcher.py","core/intelligence/rl/agents/dossier_curator.py","core/intelligence/rl/agents/event_ingestor.py","core/intelligence/rl/agents/question_researcher.py","core/intelligence/rl/algorithms/lesson_emphasis.py","core/intelligence/rl/stores/ledger_propagator.py","scripts/clean_ledger_errors.py","src/backend/shared/schemas/dossier.py"],"logic":[{"children":[{"children":[{"children":[],"text":"stock_specific ─► the stock's learning ledger only"},{"children":[],"text":"sector_wide ─► + \u003csector>/_shared_ledger.json"},{"children":[],"text":"market_wide ─► + the sector ledger and _market_ledger.json"}],"kind":"decision","text":"the scope of a lesson"},{"children":[],"text":"read back as tiers: the stock's top 6, sector top 3, market top 2 (faded ones\nleft out)"},{"children":[],"text":"Monday 03:30 cleans old lessons and distils each dossier"}],"text":"Lessons (written by the FeedbackAgent)"},{"children":[{"children":[],"text":"daily ......... DossierCurator (Step 8.5): the day's observations"},{"children":[],"text":"Sat 10:00 ..... EventIngestor: results, concalls, guidance from NSE filings\n+ one Tavily page each (a qualifying new filing is ingested the same day)"},{"children":[],"text":"Sat 11:00 ..... QuestionResearcher: picks open questions, runs targeted\nsearches, one model call judges; questions that stay unanswered expire"}],"text":"Dossier (what we know about the company); every write goes through ONE bounded\nmerge"},{"children":[],"text":"Read by: the bundle's \"dossier\" section (M3), the chat's get_ticker_dossier, the\ninvestment case at purchase (M5.5), the morning brief and the monthly scorecard"}]},{"id":"M4.5","name":"Regime and the living envelope","summary":"how rough is the market, and the pre-open shock check","code":["core/intelligence/regime/detector.py::RegimeDetector","core/intelligence/rl/workflows/preopen_check.py::run_preopen_check"],"config":["regime.vix_volatile_threshold","regime.calm_days","regime.global_stress_min_signals","rl.preopen_check_enabled","rl.preopen_shock_severity"],"files":["core/config/prompts/shared/preopen_check.py","core/intelligence/regime/__init__.py","core/intelligence/regime/detector.py","core/intelligence/regime/state.py","core/intelligence/rl/workflows/preopen_check.py"],"logic":[{"children":[{"children":[],"ends":true,"kind":"decision","text":"VIX > 22 and FII proxy \u003c −1% ─► MACRO_CRISIS"},{"children":[],"ends":true,"kind":"decision","text":"else VIX > 22, or VIX 14–22 with FII proxy \u003c −1% ─► RISK_OFF","then":true},{"children":[],"ends":true,"kind":"decision","text":"else VIX \u003c 14, FII > +1%, RSI > 70 ─► MOMENTUM_EXTENDED","then":true},{"children":[],"ends":true,"kind":"decision","text":"else VIX \u003c 22, FII > +1%, RSI \u003c 70 ─► RISK_ON","then":true},{"children":[],"ends":true,"kind":"decision","text":"else RSI \u003c 30 ─► OVERSOLD","then":true},{"children":[],"kind":"end","text":"else NORMAL","then":true}],"text":"RegimeDetector (no model: VIX, 5-day FII proxy, sector RSI), first match wins"},{"children":[{"children":[],"text":"2 of 3 signals (Brent up 8% in 5 days, USD/INR up 1.5% in 5 days, S&P 500 down\n2%) ─► one notch more severe"}],"text":"Global stress, applied to that label"},{"children":[{"children":[],"text":"severe ─► RISK_OFF or MACRO_CRISIS is entered at once"},{"children":[],"text":"milder while severe ─► calm_streak + 1; leave after 3 calm days"},{"children":[],"text":"inputs unavailable ─► keep the last label (or a severer one the answering inputs\nprove), mark the day ─► no ADD, no new deployment"}],"kind":"decision","text":"Sticky label (market-wide, _regime_state.json): a new reading"},{"children":[{"children":[],"text":"today's weight multipliers (M4.2 Step 5)"},{"children":[],"text":"advisor: crisis + falling path ─► EXIT; crisis or risk-off ─► no ADD"},{"children":[],"text":"deployment target: calm 80%, RISK_OFF 50%, MACRO_CRISIS 0% invested"},{"children":[],"text":"the brief's wording (\"Steady\", \"Cautious\", \"Crisis\")"}],"text":"Who reads the sticky label"},{"children":[{"children":[],"ends":true,"kind":"decision","text":"overnight shock severity below the threshold ─► nothing"},{"children":[{"children":[],"ends":true,"kind":"decision","text":"no forecast for today, or it does not contradict the shock ─► left as it is"},{"children":[],"kind":"end","text":"else regenerate_envelope(trigger=\"preopen_shock\")","then":true}],"text":"for each stock in the four sector configs' own lists (the managed list and the\nholdings are not read)","then":true}],"text":"Pre-open check 08:45 (1 search + 1 fast model call in total)"}]}]},{"id":"M5","name":"Portfolio (paper money, real prices, no broker anywhere)","short":"Portfolio","summary":"advisor rules ─► virtual trades ─► profit and loss","submodules":[{"id":"M5.1","name":"Post-review pipeline","summary":"runs after the 16:30 review, for each user"},{"id":"M5.2","name":"Advisor","summary":"the decision for one holding"},{"id":"M5.3","name":"Autopilot","summary":"carries out the verdicts on the paper book"},{"id":"M5.4","name":"Money rules","summary":"sizing, deployment, costs"},{"id":"M5.5","name":"Investment cases and the exit rules","summary":"why we own it, and what would prove us wrong"},{"id":"M5.6","name":"Integrity guards","summary":"corporate actions, reconciliation, identity, promotion"},{"id":"M5.8","name":"Plain words","summary":"why each buy, sell and hold, for a reader who is not an expert"},{"id":"M5.7","name":"Results","summary":"is it making money?"}]},{"id":"M6","name":"Discovery (finding new ideas)","short":"Discovery","summary":"weekly hunt for new ideas ─► \"the shelf\"","submodules":[{"id":"M6.1","name":"Weekly funnel","summary":"run_discovery_cycle, Saturday 12:30"},{"id":"M6.2","name":"Screen and guards","summary":"a ranked shortlist from end-of-day data, then rejections"},{"id":"M6.3","name":"Deep dive and the shelf","summary":"one analysis per candidate; the best join the shelf"},{"id":"M6.4","name":"Buy candidates","summary":"what the autopilot may buy on session D"},{"id":"M6.5","name":"Paper lane","summary":"how an idea's forecast performs before any money goes into it"}]},{"id":"M7","name":"Company events","short":"Events","summary":"filings and news per stock, typed and dated","submodules":[{"id":"M7.1","name":"Company-event feed","summary":"08:15 and 18:30 on trading days"}]},{"id":"M8","name":"IPO","short":"IPO","summary":"IPO calendar, order book, research, verdict (mostly dark)","submodules":[{"id":"M8.1","name":"IPO pipeline","summary":"refresh, deep dive, hype and substance, verdict"}]},{"id":"M9","name":"Delivery","short":"Delivery","summary":"morning brief, weekly review, alerts ─► push and email","submodules":[{"id":"M9.1","name":"Morning brief","summary":"08:50 on weekdays"},{"id":"M9.2","name":"Weekly review","summary":"Sunday 18:00, with the index watch"},{"id":"M9.3","name":"Alerts","summary":"who gets what, once"},{"id":"M9.4","name":"Channels","summary":"web push and email"},{"id":"M9.5","name":"Outbox","summary":"a durable queue with one sender"}]},{"id":"M10","name":"Interface (API, login, screens, chat)","short":"Interface","summary":"API routes, login, screens, chat assistant","submodules":[{"id":"M10.1","name":"API routes","summary":"services/api/routes/"},{"id":"M10.2","name":"Identity and sign-in","summary":"who is calling"},{"id":"M10.3","name":"Screens","summary":"the installable web app"},{"id":"M10.4","name":"Chat assistant","summary":"questions about stocks and the caller's own book"}]},{"id":"M11","name":"Measurement (reads decisions, changes none)","short":"Measurement","summary":"grades every call against the Nifty","submodules":[{"id":"M11.1","name":"Nightly auditor","summary":"core/audit/, 23:45"},{"id":"M11.2","name":"Monthly scorecard","summary":"forecast accuracy against simple baselines"},{"id":"M11.3","name":"Weekly results","summary":"the money line, on Sunday (M5.7)"},{"id":"M11.4","name":"Shadows","summary":"side-by-side records, never acted on"}]},{"id":"M12","name":"Operations","short":"Operations","summary":"watchdog, error backlog, ops alerts, backups, logs","submodules":[{"id":"M12.1","name":"Watchdog","summary":"milestones and checks 06:30, production watches Sunday"},{"id":"M12.2","name":"Error backlog","summary":"every warning, grouped into issues"},{"id":"M12.3","name":"Ops alerts","summary":"the owner hears of failures at once, and of a provider running low"},{"id":"M12.4","name":"Backups","summary":"a nightly archive that is proven restorable"},{"id":"M12.5","name":"Logs","summary":"what happened, kept"}]}],"externals":[{"id":"ext.user","name":"The account holders"},{"id":"ext.owner","name":"The owner"}],"flows":[{"from":"M2","to":"M3","what":"one checked bundle per stock"},{"from":"M3","to":"M4","what":"verdict + dimension scores (envelope, daily grade)"},{"from":"M6","to":"M3","what":"deep dives call the analysis"},{"from":"M6","to":"M5","what":"the shelf: ideas with entry band and invalidation level"},{"from":"M3","to":"M5","what":"verdicts behind the buy checks and the cases"},{"from":"M4","to":"M5","what":"forecast path, regime and thesis review"},{"from":"M7","to":"M5","what":"company events: exit evidence and case pillars"},{"from":"M7","to":"M9","what":"company events: the brief's \"Your stocks\""},{"from":"M2","to":"M5","what":"closes and corporate actions"},{"from":"M2","to":"M6","what":"end-of-day data for the screen"},{"from":"M8","to":"M6","what":"recent listings for the IPO lane"},{"from":"M5","to":"M9","what":"advice, trades and the digest"},{"from":"M9","to":"ext.user","what":"brief, weekly review, alerts (push and email)"},{"from":"M9","to":"ext.owner","what":"operator alerts"},{"from":"M10","to":"M3","what":"on-demand analysis (chat, Analyze box)"},{"from":"M10","to":"ext.user","what":"screens and chat, read from every store"},{"from":"M11","to":"M9","what":"breach reports to the owner"},{"from":"M12","to":"ext.owner","what":"watchdog notices and job alerts"},{"from":"M3","to":"M11","what":"every analysis graded against the Nifty"},{"from":"M5","to":"M11","what":"advice and switches graded against the Nifty"},{"from":"M6","to":"M11","what":"ideas and dives graded against the Nifty"},{"from":"M12","to":"M1","what":"watches every scheduled job"},{"from":"M10","to":"M4","what":"reads the learning stores for the screens and chat"}],"stores":[{"code":["core/intelligence/rl/stores/prediction_store.py::PredictionStore"],"holds":"envelopes, feedback logs, weights, lessons, dossier; exactly one store per stock","id":"S.predictions","name":"Prediction stores","path":"data/predictions/\u003csector>/\u003cTICKER>/","readers":["M1.1","M1.2","M1.4","M2.2","M4.1","M4.2","M4.4","M4.5","M5.2","M5.5","M5.6","M9.1","M10.1","M11.2"],"writers":["M4.1","M4.2","M4.3","M4.4"]},{"code":["core/intelligence/rl/stores/ledger_propagator.py::propagate_lessons"],"holds":"sector-wide and market-wide lessons","id":"S.ledgers","name":"Shared lesson ledgers","path":"data/predictions/\u003csector>/_shared_ledger.json and data/predictions/_market_ledger.json","readers":["M4.2"],"writers":["M4.4"]},{"holds":"the market-wide regime label and its calm streak","id":"S.regime","name":"Sticky regime state","path":"data/predictions/_regime_state.json","readers":["M4.2","M5.2","M5.4","M9.1"],"writers":["M4.2"]},{"holds":"envelopes and reviews of shelf ideas, with no learning writes","id":"S.paper","name":"Paper-lane predictions","path":"data/rl/paper/predictions/","readers":["M6.5"],"writers":["M6.5"]},{"code":["core/portfolio/store.py::PortfolioStore"],"holds":"holdings, cash, every trade","id":"S.portfolio","name":"Portfolio ledger","path":"data/portfolio/\u003cuser>/ (transactions.jsonl is the authority; portfolio.json derived; what a save replaces in archive/portfolio.dropped.jsonl)","readers":["M5.1","M5.7","M6.4","M9.2","M10.1","M10.4"],"writers":["M5.3","M5.6"]},{"holds":"every verdict with its triggers; every switch compared","id":"S.advice","name":"Advice ledger","path":"data/portfolio/\u003cuser>/advice_ledger.jsonl and switch_evaluations.jsonl","readers":["M5.7","M10.1","M11.1"],"writers":["M5.1"]},{"holds":"equity at each review, the daily digest, the weekly scorecard","id":"S.history","name":"Value history, digests and results","path":"data/portfolio/\u003cuser>/value_history.jsonl (points past 400 in archive/value_history.jsonl), digests/ (a same-day rewrite's replaced lines in archive/digests/), weekly_scorecard.jsonl, executable_prices.jsonl","readers":["M5.7","M9.2","M10.1"],"writers":["M5.1","M5.3","M5.7"]},{"code":["core/portfolio/explain.py::ExplanationStore"],"holds":"each trade's and review's plain explanation, beside the audit text","id":"S.explanations","name":"Plain words","path":"data/portfolio/\u003cuser>/explanations.jsonl","readers":["M5.8","M9.2","M10.1"],"writers":["M5.8"]},{"code":["core/portfolio/cases.py::CaseStore"],"holds":"why each position is owned, and what would prove it wrong","id":"S.cases","name":"Investment cases","path":"data/portfolio/\u003cuser>/cases/","readers":["M5.1","M5.5","M9.1","M10.1"],"writers":["M5.5"]},{"holds":"both exit rules' verdicts, per holding and review day","id":"S.exit_shadow","name":"Exit-rule shadow","path":"data/portfolio/\u003cuser>/exit_shadow.jsonl","readers":["M5.7","M11.4"],"writers":["M5.5"]},{"code":["core/discovery/shelf.py::ShelfStore"],"holds":"active ideas and every change to them","id":"S.shelf","name":"The shelf","path":"data/discovery/shelf.json and shelf_events.jsonl","readers":["M2.2","M5.1","M6.1","M6.4","M6.5","M7.1","M9.1","M9.2","M10.1","M12.1"],"writers":["M6.3"]},{"holds":"each week's ranked candidates","id":"S.screens","name":"Weekly screens","path":"data/discovery/screens/\u003cdate>_screen.json","readers":["M6.1","M9.1","M10.1","M11.1"],"writers":["M6.2"]},{"holds":"what each deep dive said on its day","id":"S.dives","name":"Dive memo and dive record","path":"data/discovery/dives.json (memo) and dives.jsonl (every dive, kept for good)","readers":["M6.1","M11.1"],"writers":["M6.3"]},{"holds":"the plain model's BUY or SKIP on new dives","id":"S.bare","name":"Bare judgements","path":"data/discovery/bare_judgements.jsonl","readers":["M11.1"],"writers":["M11.4"]},{"code":["core/events/store.py::EventStore"],"holds":"typed, dated filings and news per stock","id":"S.events","name":"Company events","path":"data/events/\u003cSYMBOL>.jsonl","readers":["M5.1","M5.5","M9.1","M10.1"],"writers":["M7.1"]},{"holds":"calendar, order book, research, verdicts","id":"S.ipo","name":"IPO facts and verdicts","path":"data/ipo/ and data/market_cache/ipo.json","readers":["M6.1","M9.1","M11.1"],"writers":["M8.1"]},{"code":["services/data/stores/eod_store.py::EodStore"],"holds":"one parquet per session for every NSE stock","id":"S.eod","name":"End-of-day cache","path":"data/market_cache/bhavcopy/","readers":["M5.7","M6.1","M6.2","M6.3","M6.4","M9.2","M11.1"],"writers":["M2.1"]},{"code":["services/data/fetchers/corporate_action_list.py::load_action_list"],"holds":"every equity split, bonus, demerger and other action NSE lists from the first stored session","id":"S.corp_actions","name":"NSE's corporate-action list","path":"data/discovery/corporate_actions.json","readers":["M6.2","M6.3","M6.4","M11.1"],"writers":["M2.1"]},{"code":["services/data/stores/score_store.py::ScoreStore"],"holds":"one row per completed analysis; a stock's past its newest 90 in score_history_archive","id":"S.scores","name":"Score history","path":"data/scores.db","readers":["M1.2","M5.5","M6.3","M6.4","M10.1","M10.4"],"writers":["M3.1"]},{"holds":"model calls, run summaries, warnings, data health, job runs, provider balance readings, the error backlog and each row it pruned or replaced","id":"S.telemetry","name":"Telemetry","path":"data/telemetry.db","readers":["M12.2","M12.3","M12.5"],"writers":["M1.5","M3.1","M12.3","M12.5"]},{"holds":"every console line by IST day, finished days gzipped, and one line a model call; never pruned; read by the owner","id":"S.logarchive","name":"Log archive","path":"data/logs/ (console/, llm_log/)","readers":["M12.1","M12.4","ext.owner"],"writers":["M1.5","M12.5"]},{"holds":"what the data gate stopped, and what each run received; read by the owner","id":"S.gate","name":"Gate and data-health logs","path":"data/logs/ (decision_gate.jsonl, data_health.jsonl)","readers":["ext.owner"],"writers":["M3.4"]},{"holds":"users, sessions, invites, quotas","id":"S.users","name":"Accounts","path":"data/users.db","readers":["M10.2"],"writers":["M10.2"]},{"holds":"the last turns of each chat; older turns in chat_turns_archive","id":"S.chat","name":"Chat sessions","path":"data/chat_sessions.db","readers":["M10.4"],"writers":["M10.4"]},{"code":["services/data/stores/atlas_store.py::enabled"],"holds":"user instruments, verdict projections, the outbox, feedback; old verdicts, a day's verdict replaced by a second publish, and sent or dead messages in archive tables","id":"S.atlas","name":"Atlas user plane","path":"data/atlas.db","readers":["M1.4","M9.5"],"writers":["M1.4","M9.5"]},{"holds":"the sent-alert log, briefs and weekly reviews","id":"S.delivery","name":"Sent alerts and delivery","path":"data/delivery/","readers":["M10.1","M11.1"],"writers":["M9.1","M9.2","M9.3"]},{"holds":"which stocks the 16:30 review covers","id":"S.managed","name":"Managed list","path":"data/managed_tickers.json","readers":["M1.1","M1.2","M4.1","M4.2"],"writers":["M5.3","M5.6","M10.1"]},{"holds":"each call graded at each horizon","id":"S.audit","name":"Graded outcomes","path":"data/portfolio/\u003cuser>/advice_outcomes.jsonl","readers":["M5.7","M10.1","M11.1"],"writers":["M11.1"]},{"holds":"news feeds past 90 days and removed tickers' prediction folders (LOG-2 step B); what trims drop, as *.dropped.jsonl or the rows themselves: dossiers, ledgers, weight observations, IPO rows, sent alerts, shareholding quarters, a month's search counters (step C1); what a save writing over a record replaces: envelopes, feedback and control logs, weight memory, the whole ledgers, the cold store, prompt enhancements, the regime, seasonal validation, scorecards, the learning evidence, the day's screen, the shelf, the watch report, the IPO history, the owner's settings (step C2); no reader opens it; in the nightly backup","id":"S.recordarchive","name":"Record archive","path":"data/archive/ (macro_news/, removed_tickers/, predictions/, ipo/, delivery/, events/, logs/, eval/, discovery/, ops/, and the owner's settings files' *.dropped.jsonl)","readers":["M12.4","ext.owner"],"writers":["M1.4","M2.4","M4.1","M4.2","M4.3","M4.4","M4.5","M5.6","M6.2","M6.3","M7.1","M8.1","M9.3","M10.4","M11.2","M12.1"]},{"holds":"the last 7 archives and their manifests","id":"S.backups","name":"Backups","path":"data/backups/","readers":["M12.1"],"writers":["M12.4"]}],"jobs":[{"id":"atlas_cost_rollup","module":"M1.5","name":"Atlas cost-by-user rollup","schedule":{"group":"daily","sort":[23,15],"time":"23:15","when":"Daily"},"does":"model cost per user (Atlas)"},{"id":"atlas_retention","module":"M1.4","name":"Atlas retention prune (bounded stores)","schedule":{"group":"daily","sort":[23,20],"time":"23:20","when":"Daily"},"does":"prune bounded stores (Atlas)"},{"id":"atlas_universe_recompute","module":"M1.4","name":"Atlas Universe recompute (demand tiers)","schedule":{"group":"daily","sort":[23,0],"time":"23:00","when":"Daily"},"does":"demand per instrument (Atlas)"},{"id":"audit_nightly","module":"M11.1","name":"Nightly advice-outcome grading + breach check","schedule":{"group":"daily","sort":[23,45],"time":"23:45","when":"Daily"},"does":"grades matured calls against the Nifty"},{"id":"bhavcopy_daily_sync","module":"M2.1","name":"Daily bhavcopy EOD cache sync","schedule":{"group":"daily","sort":[19,0],"time":"19:00","when":"Mon–Fri"},"does":"NSE end-of-day file for all stocks, then NSE's corporate-action list"},{"id":"company_events_am","module":"M7.1","name":"Company-event feed (am)","schedule":{"group":"daily","sort":[8,15],"time":"08:15","when":"Mon–Fri"},"does":"overnight filings, disclosures and news"},{"id":"company_events_pm","module":"M7.1","name":"Company-event feed (pm)","schedule":{"group":"daily","sort":[18,30],"time":"18:30","when":"Mon–Fri"},"does":"the day’s filings, disclosures and news"},{"id":"data_backup_nightly","module":"M12.4","name":"Nightly data backup (zip + drill + off-site)","schedule":{"group":"daily","sort":[23,30],"time":"23:30","when":"Daily"},"does":"archive, restore drill, off-site copy if set"},{"id":"discovery_weekly","module":"M6.1","name":"Weekly discovery funnel (screen + deep-dives + shelf + paper)","schedule":{"group":"weekly","sort":[5,12,30],"time":"12:30","when":"Saturday"},"does":"the weekly funnel"},{"id":"event_ingest_weekly","module":"M4.4","name":"Weekly dossier event ingestion","schedule":{"group":"weekly","sort":[5,10,0],"time":"10:00","when":"Saturday"},"does":"results and concalls into the dossier"},{"id":"ipo_deep_dive","module":"M8.1","name":"IPO T-1 deep dive + post-close re-read","schedule":{"group":"daily","sort":[19,0],"time":"19:00","when":"Daily"},"does":"T−1 research and post-close re-read (dark)"},{"id":"ipo_refresh_am","module":"M8.1","name":"IPO calendar + bid ladder refresh (am)","schedule":{"group":"daily","sort":[8,0],"time":"08:00","when":"Daily"},"does":"IPO calendar and bid ladder"},{"id":"ipo_refresh_pm","module":"M8.1","name":"IPO calendar + bid ladder refresh (pm)","schedule":{"group":"daily","sort":[17,45],"time":"17:45","when":"Daily"},"does":"evening IPO refresh, before Sunday’s review"},{"id":"ledger_cleanup_weekly","module":"M4.4","name":"Ledger stale-lesson cleanup (weekly)","schedule":{"group":"weekly","sort":[0,3,30],"time":"03:30","when":"Monday"},"does":"old lessons cleaned"},{"id":"macro_daily_news","module":"M2.4","name":"Macro news — daily policy/RBI (7:30 IST)","schedule":{"group":"daily","sort":[7,30],"time":"07:30","when":"Mon–Fri"},"does":"policy and RBI headlines cached"},{"id":"macro_market_news","module":"M2.4","name":"Macro news — market hours (9/12/15 IST)","schedule":{"group":"daily","sort":[9,0],"time":"09:00, 12:00, 15:00","when":"Mon–Fri"},"does":"market headlines cached"},{"id":"morning_brief","module":"M9.1","name":"Morning brief","schedule":{"group":"daily","sort":[8,50],"time":"08:50","when":"Mon–Fri"},"does":"build and send the brief"},{"id":"ops_watchdog","module":"M12.1","name":"Operational watchdog (milestones + invariants)","schedule":{"group":"daily","sort":[6,30],"time":"06:30","when":"Daily"},"does":"milestones and checks ─► owner"},{"id":"preopen_shock_check","module":"M4.5","name":"Pre-open shock check (Living Envelope)","schedule":{"group":"daily","sort":[8,45],"time":"08:45","when":"Mon–Fri"},"does":"1 search + 1 model call: overnight shock?"},{"id":"provider_budget_read","module":"M12.3","name":"Provider balance read (OpenRouter and Serper, SA-035)","schedule":{"group":"daily","sort":[6,25],"time":"06:25","when":"Daily"},"does":"what OpenRouter and Serper have left ─► telemetry; low ─► owner"},{"id":"research_loop_weekly","module":"M4.4","name":"Weekly dossier open-question research","schedule":{"group":"weekly","sort":[5,11,0],"time":"11:00","when":"Saturday"},"does":"answer the dossier’s open questions"},{"id":"rl_calendar_update","module":"M1.2","name":"NSE holiday calendar update","schedule":{"group":"calendar","sort":[2,12,31,23,0],"time":"23:00","when":"Dec 31"},"does":"next year’s NSE holidays"},{"id":"rl_daily_review","module":"M4.2","name":"RL daily feedback review","schedule":{"group":"daily","sort":[16,30],"time":"16:30","when":"Mon–Fri"},"does":"grades the previous session (T−1), then the portfolio (M5.1)"},{"id":"rl_monthly_forecast","module":"M4.1","name":"RL monthly forecast generation","schedule":{"group":"calendar","sort":[1,1,0,9,0],"time":"09:00","when":"1st of the month"},"does":"a new 30-day envelope per stock"},{"id":"scorecard_monthly","module":"M11.2","name":"Monthly RL scorecard (baseline duel)","schedule":{"group":"calendar","sort":[1,1,0,2,0],"time":"02:00","when":"1st of the month"},"does":"previous month’s forecast scorecard"},{"id":"watch_report","module":"M12.1","name":"Production watch report (PR-034)","schedule":{"group":"weekly","sort":[6,20,0],"time":"20:00","when":"Sunday"},"does":"every open production watch ─► owner"},{"id":"weekly_review","module":"M9.2","name":"Weekly portfolio review + index watch","schedule":{"group":"weekly","sort":[6,18,0],"time":"18:00","when":"Sunday"},"does":"index watch, results scorecard, review"}],"switches":[{"default":3,"default_source":"config.yaml","env":"RL_REGIME_CALM_DAYS","key":"regime.calm_days"},{"default":2,"default_source":"code fallback","env":null,"key":"regime.global_stress_min_signals"},{"default":22,"default_source":"config.yaml","env":null,"key":"regime.vix_volatile_threshold"},{"default":0.5,"default_source":"config.yaml","env":null,"key":"rl.agent_rerun_threshold_pct"},{"default":0.55,"default_source":"config.yaml","env":null,"key":"rl.bias_trigger"},{"default":true,"default_source":"config.yaml","env":"RL_EVENT_INGEST_ENABLED","key":"rl.event_ingest_enabled"},{"default":30,"default_source":"config.yaml","env":null,"key":"rl.forecast_horizon_days"},{"default":"observe","default_source":"config.yaml","env":"RL_LEARNING_MODE","key":"rl.learning_mode"},{"default":true,"default_source":"config.yaml","env":"RL_PREOPEN_CHECK_ENABLED","key":"rl.preopen_check_enabled"},{"default":0.7,"default_source":"config.yaml","env":"RL_PREOPEN_SHOCK_SEVERITY","key":"rl.preopen_shock_severity"},{"default":true,"default_source":"config.yaml","env":"RL_REFORECAST_ENABLED","key":"rl.reforecast_enabled"},{"default":0.5,"default_source":"config.yaml","env":"RL_REFORECAST_THESIS_MULT_THRESHOLD","key":"rl.reforecast_thesis_mult_threshold"},{"default":true,"default_source":"config.yaml","env":"RL_RESEARCH_LOOP_ENABLED","key":"rl.research_loop_enabled"},{"default":0.7,"default_source":"config.yaml","env":null,"key":"rl.weight_boost_hit_rate"},{"default":0.15,"default_source":"config.yaml","env":null,"key":"rl.weight_max_drift"},{"default":0.05,"default_source":"config.yaml","env":null,"key":"rl.weight_max_step"},{"default":0.4,"default_source":"config.yaml","env":null,"key":"rl.weight_penalty_hit_rate"}],"production":[{"as_of":"2026-10-01","key":"rl.learning_mode","note":"set by the Railway variable RL_LEARNING_MODE on 26 Sep","source":"KT section 1","value":"observe"},{"as_of":"2026-11-15","key":"portfolio.overrides.primary.deploy_idle_cash","note":"on for the owner's portfolio since the 15 Nov deploy, as the repository configures it","source":"KT section 1","value":true},{"as_of":"2026-11-19","key":"decision_gate.mode","note":"the Railway variable DECISION_GATE_MODE; applies from the first deploy after 19 Nov","source":"KT section 1","value":"enforce"},{"as_of":"2026-11-23","key":"advisor.exit_rule","note":"from the 23 Nov deploy, as the repository configures it","source":"KT section 1","value":"evidence"}],"story":{"id":"one-stocks-life","title":"One stock's life, end to end","total":12,"steps":[{"flows":["M2>M6","M6>M3","M2>M3"],"refs":["M6.1","M6.3","M3","M2"],"text":"discovery: XYZ ranks high ─► deep dive: BUY by band and model, conviction 0.68, actionable","when":"Saturday"},{"flows":["M9>ext.user"],"refs":["M6.3","M9.3","S.shelf","ext.user"],"text":"shelf (entry band, invalidation level) ─► ‘tracking only’ alert to all","when":"Saturday"},{"refs":["M6.5","S.paper"],"text":"paper envelope and weekly paper review start","when":"Saturday"}]},"chapters":{"M4.1":{"why":["The daily review can only grade a forecast that was written down before the day happened, and the portfolio advisor reads the same path to see whether a holding is still expected to rise.","Without this month's forecast the advisor reads a flat path: it adds nothing to the holding, and no sale that waits for a falling path can happen, while the price stops still protect it."],"example":{"title":"XYZ on the 1st of December","note":"A made-up stock with made-up inputs, in a sector with no seasonal pattern of its own. The rows below come from running the code's own price-path builder and seasonal calendar on these inputs.","steps":[{"step":"Weights","text":"Learning is in observe mode, so the analysis scores XYZ with the sector's default weights."},{"step":"Analysis","text":"It runs, and its data is good enough to act on. The verdict is BUY, with a final score of 0.70."},{"step":"Day-0 close","text":"The job runs at 09:00, before the market opens, so the base is Monday 30 November's close. Yahoo and NSE both say ₹1,000.00."},{"step":"Profile","text":"The calibration call expects +4.8% over 30 trading days, with a daily band of 0.9%. The market regime is NORMAL."},{"step":"Rows","text":"30 trading-day rows, the first for 2 December. Each is the middle value of 500 simulated prices for that day, with that day's 10th and 90th percentile as the range."},{"step":"Calendar","text":"Rows 17 to 21 (24 to 31 December) fall in F&O expiry week, so their confidence is lowered by 0.05, and by 0.08 on the expiry day, 31 December."},{"step":"Save","text":"XYZ_2026-12_prediction_envelope.json"}],"table":{"head":["Row · date","Predicted close","Range (P10 to P90)","Confidence"],"rows":[["1 · 2 Dec","₹1,001.56","₹988.98 – ₹1,012.75","0.70"],["2 · 3 Dec","₹1,004.05","₹986.63 – ₹1,019.91","0.69"],["10 · 15 Dec","₹1,017.50","₹978.40 – ₹1,054.35","0.63"],["20 · 30 Dec","₹1,029.72","₹978.49 – ₹1,087.65","0.53"],["30 · 13 Jan","₹1,043.02","₹980.65 – ₹1,115.35","0.54"]]},"after":["The advisor compares row 30 with the close of the day it is reviewing, not with the base. At a close of ₹1,000 that is +4.3%, beyond the 1% “flat” band, so it reads UP. Had XYZ already reached ₹1,035, the same path would read FLAT (+0.8%). An ADD still needs its other checks.","A saved path shape such as front_loaded does not bend this line today: front_loaded and linear give the same rows (backlog B-101)."]},"check":[{"q":"Yahoo says XYZ closed at ₹1,000 and NSE says ₹1,030. Which is the day-0 close?","a":"NSE's ₹1,030. The two differ by more than the 1% tolerance, so NSE's value wins.","source":"close_verifier.py::_compare · rl.close_verify_tolerance_pct"},{"q":"In observe mode, which weights does the monthly analysis use?","a":"The sector's default weights, whatever the stock's stored weights say.","source":"learning_mode.py::decision_weights"},{"q":"The analysis is not good enough to act on and the data gate is enforcing. What is written?","a":"No forecast at all. The monthly job lists the stock as withheld. By itself, nothing tries again before the next monthly run, except a restart, which rebuilds the missing forecast of a stock on the managed list. An operator can also start one.","source":"generate_forecast.py::generate_forecast · scheduler.py::_monthly_forecast_job · server.py::_self_heal_rl"}]}},"asked":[{"id":"price-feed","at":"M4.1","q":"What happens if the price feed is down on the 1st?","passages":[{"text":"The day-0 close has two sources, Yahoo and NSE's official end-of-day close. One answer is enough. If both answer and differ by more than 1%, NSE's is used.","source":"close_verifier.py::_compare · rl.close_verify_tolerance_pct = 1.0"},{"text":"If neither answers, the forecast waits 15 s and tries once more. That second try asks only Yahoo again: NSE's failed answer is remembered for the day (story FIX-037). If there is still no close, that stock gets no forecast, and the monthly job goes on with the others.","source":"generate_forecast.py::generate_forecast · close_verifier.py::_fetch_nse_session · scheduler.py::_monthly_forecast_job"},{"text":"By itself, nothing tries again before the next monthly run, except a restart, which rebuilds the missing forecast of a stock on the managed list. An operator can also start one, from the owner's forecast route or the command line.","source":"server.py::_self_heal_rl · scheduler_api.py::trigger_forecast"},{"text":"Until then the daily review uses last month's forecast while it still has a row for that day (30 trading days reach about six weeks), and skips the day when it has none.","source":"daily_review.py::_resolve_cycle_and_forecast"},{"text":"The advisor reads only the forecast of the reviewed day's month. With none it reads a flat path: no ADD, and no sale that needs a falling path. The price stops still apply.","source":"advisor.py::build_signals · advisor.py::decide"}],"note":"Before any of this: if the analysis itself lacks data, the decision gate (enforce in production, KT section 1) writes no forecast."},{"id":"changes-trades","at":"M4","q":"Does the learning loop change what gets bought or sold?","passages":[{"text":"Weights: no. In observe mode (the repository default, and production since 26 September, KT section 1) the weight adapter runs on a copy and its proposal is only recorded. Decisions use the sector's default weights.","source":"learning_mode.py::decision_weights · KT section 1"},{"text":"Lessons: in observe mode they move no agent score. They still reach a model: the daily review shows the stock's, the sector's and the market's top lessons, and the month's “blindspot” hints, to its feedback agent. That agent's miss type can start a shock re-forecast (a sale when the new path falls), and its confidence adjustment changes the remaining rows that trims and switches read.","source":"daily_review.py::run_daily_review · lesson_emphasis.py::apply_lesson_emphasis · KT section 5"},{"text":"The company dossier: yes, through analyses, in observe mode too. The daily review, the events feed, two Saturday jobs (filings at 10:00, open questions at 11:00) and Monday's ledger cleanup keep a dossier for each managed stock. An analysis reads a digest of it from its own sector graph's folder, so a stock analysed by the general graph, such as a pharma stock, does not see its dossier. An analysis sets a forecast's verdict and score, and the conviction that ranks the buy ideas idle cash buys. A latest research verdict of SELL breaks a holding's case, which sells it under the evidence rule once it has been held 10 sessions.","source":"bundle_builder.py::_fetch_dossier · scheduler.py::_ledger_cleanup_job · candidates.py::watchlist_idea · advisor.py::case_broken_reasons · advisor.py::case_broken_fires · KT section 3 · KT section 5"},{"text":"The forecast, its grades and the market regime: yes. The advisor adds to a holding only when the rest of the path points UP; the regime is neither RISK_OFF nor MACRO_CRISIS; the direction was right in at least 60% of this month's last 7 reviews (fewer early in the month, and none means no ADD); and the rows come from runs whose data was good enough. A recent shock re-forecast with a falling path, or a MACRO_CRISIS label with a falling path, is a sale (EXIT).","source":"advisor.py::build_signals · advisor.py::decide"},{"text":"The forecast's confidence trend, or a mean-reversion prior that grows once the forecast has called the same direction for more than four reviews running, can trim a holding that is in profit. A switch compares the new idea with the forecast's mean confidence, and when cash is short, ADDs are bought in order of that confidence.","source":"advisor.py::decide · advisor.py::evaluate_switch_candidates · tracker.py::compute_reversion_prior · autopilot.py::_execute_buys"},{"text":"Where idle-cash deployment is on (the owner's portfolio since 15 November, KT section 1), the regime sets the share new buys work toward: 80% in calm regimes, 50% in RISK_OFF, and no new positions in MACRO_CRISIS.","source":"deployment.py::target · autopilot.deploy_target_invested_pct · KT section 1"}],"note":"The older sale on a broken thesis (thesis_break) is only recorded now: production has used the evidence exit rule since the 23 November deploy (KT section 1). The thesis review itself still lowers the remaining rows' confidence, can start a re-forecast that redraws the path, and still decides whether a profitable trim waits for long-term tax."}],"checked":{"by":"the Sonnet build, then an Opus check of every claim against the code","date":"2026-11-30","revision":"4403c52"}}</script>
+<script>
+'use strict';
+const DATA = JSON.parse(document.getElementById('atlas-data').textContent);
+const root = document.documentElement;
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)');
+const SVG = 'http://www.w3.org/2000/svg';
+let paused = false;
+
+/* -- small helpers --------------------------------------------------------------- */
+function h(tag, attrs = {}, ...kids) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === false || v === null || v === undefined) continue;
+    if (k === 'class') node.className = v;
+    else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+    else node.setAttribute(k, v === true ? '' : v);
+  }
+  node.append(...kids.flat().filter((k) => k !== null && k !== undefined && k !== false));
+  return node;
+}
+function s(tag, attrs = {}, ...kids) {
+  const node = document.createElementNS(SVG, tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  node.append(...kids.filter((k) => k !== null));
+  return node;
+}
+const MOD = new Map(DATA.modules.map((m) => [m.id, m]));
+const SUB = new Map(DATA.modules.flatMap((m) => m.submodules).map((x) => [x.id, x]));
+const TIER_OF = new Map(DATA.tiers.flatMap((t) => t.modules.map((id) => [id, t])));
+const GROUP = { canopy: 'g-people', branches: 'g-money', trunk: 'g-trunk', base: 'g-platform', roots: 'g-data' };
+const groupOf = (id) => GROUP[TIER_OF.get(id.split('.')[0]).id];
+const moduleOf = (id) => id.split('.')[0];
+const nameOf = (id) => {
+  if (MOD.has(id)) return `${id} ${MOD.get(id).short}`;
+  if (SUB.has(id)) return `${id} ${SUB.get(id).name}`;
+  const ext = DATA.externals.find((e) => e.id === id);
+  if (ext) return ext.name;
+  const store = DATA.stores.find((x) => x.id === id);
+  if (store) return `Store: ${store.name}`;
+  const job = DATA.jobs.find((x) => x.id === id);
+  return job ? `Job: ${job.name}` : id;
+};
+
+/* -- the tree --------------------------------------------------------------------- */
+function pill(id, tierId, opts) {
+  const m = MOD.get(id);
+  const lit = opts.lit?.has(id);
+  const subs = opts.parts?.get(id) ?? [];
+  const label = `${id} ${m.short}: ${m.submodules.length} parts`;
+  return h('li', {}, h('a', {
+    class: `pill ${GROUP[tierId]}${lit ? ' lit' : ''}`, href: opts.href ? opts.href(id) : `#/tree/${id}`,
+    'data-id': id, 'data-tier': tierId, 'aria-label': subs.length ? `${label}; lit parts ${subs.join(', ')}` : label,
+  },
+  h('span', { class: 'pid' }, id),
+  h('span', { class: 'pnm' }, m.short),
+  h('span', { class: 'dots', 'aria-hidden': 'true' }, m.submodules.map(() => h('i'))),
+  subs.length ? h('span', { class: 'parts' }, subs.join(' · ')) : null));
+}
+
+function treeEl(opts = {}) {
+  const tree = h('div', { class: `tree${opts.compact ? ' compact' : ''}${opts.lit ? ' focusing' : ''}` });
+  const fruit = opts.compact
+    ? DATA.externals.filter((e) => e.id === 'ext.user').map((e) => h('li', {},
+      h('span', { class: `chip${opts.lit?.has(e.id) ? ' lit' : ''}`, 'data-id': e.id }, e.name)))
+    : DATA.fruitFrom.map((id) => h('li', {},
+      h('a', { class: 'chip', href: `#/tree/${moduleOf(id)}`, 'data-fruit': id }, SUB.get(id).name)));
+  tree.append(h('ul', { class: 'tier fruit', 'aria-label': 'What people receive' }, fruit));
+  for (const tier of DATA.tiers) {
+    if (tier.id === 'roots') {
+      tree.append(h('div', { class: 'ground' }, h('span', {}, 'data rises from the roots')));
+    }
+    const cls = ['', '', ' two', ' three', ' four'][tier.modules.length] ?? '';
+    tree.append(h('div', { class: `band ${tier.id}` },
+      h('p', { class: 'tierlabel' }, tier.label),
+      h('ul', { class: `tier${cls}${tier.id === 'roots' ? ' rootrow' : ''}`, 'aria-label': tier.label },
+        tier.modules.map((id) => pill(id, tier.id, opts)))));
+  }
+  tree.append(h('ul', { class: 'tier roottips', 'aria-label': 'What the data layer reads' },
+    MOD.get('M2').submodules.map((x) => h('li', {},
+      h('a', { class: `chip g-data${opts.lit?.has(x.id) ? ' lit' : ''}`, href: '#/tree/M2', 'data-root': x.id }, x.name)))));
+  tree.prepend(s('svg', { class: 'wood', 'aria-hidden': 'true' }), s('svg', { class: 'flows', 'aria-hidden': 'true' }));
+  tree.dataset.flows = JSON.stringify(opts.flows ?? []);
+  tree.dataset.drift = JSON.stringify(opts.drift ?? []);
+  return tree;
+}
+
+const shown = (node) => node.getClientRects().length > 0;
+
+function rectIn(node, box) {
+  const r = node.getBoundingClientRect();
+  return { l: r.left - box.left, t: r.top - box.top, r: r.right - box.left, b: r.bottom - box.top,
+    cx: (r.left + r.right) / 2 - box.left, cy: (r.top + r.bottom) / 2 - box.top };
+}
+
+/* Every branch is drawn from where flex put the labels, so a wider font moves the wood with them. */
+function drawWood(tree) {
+  const wood = tree.querySelector(':scope > svg.wood');
+  const box = tree.getBoundingClientRect();
+  const cx = tree.clientWidth / 2;
+  const ground = rectIn(tree.querySelector('.ground'), box).t + 1.5;
+  const pills = [...tree.querySelectorAll('.pill')];
+  const above = pills.filter((p) => p.dataset.tier !== 'roots').map((p) => ({ id: p.dataset.id, tier: p.dataset.tier, ...rectIn(p, box) }));
+  const crown = Math.min(...above.map((p) => p.cy));
+  const compact = tree.classList.contains('compact');
+  const k = compact ? 0.6 : 1;
+  const bough = (d, w) => s('path', { d, fill: 'none', stroke: 'var(--bark)', 'stroke-width': w * k, 'stroke-linecap': 'round' });
+  const paths = [s('path', {
+    d: `M ${cx - 13 * k} ${ground} C ${cx - 9 * k} ${(ground + crown) / 2}, ${cx - 5 * k} ${crown + 60}, ${cx - 3 * k} ${crown} `
+      + `L ${cx + 3 * k} ${crown} C ${cx + 5 * k} ${crown + 60}, ${cx + 9 * k} ${(ground + crown) / 2}, ${cx + 13 * k} ${ground} Z`,
+    fill: 'var(--bark)',
+  })];
+  const width = { base: 9, trunk: 9, branches: 6, canopy: 5 };
+  for (const p of above) {
+    if (Math.abs(p.cx - cx) < 8) continue;
+    const startY = Math.min(ground - 4, p.cy + (compact ? 28 : 46));
+    const endX = p.cx < cx ? p.r - 8 : p.l + 8;
+    paths.push(bough(`M ${cx} ${startY} C ${cx} ${startY - 22}, ${cx + (endX - cx) * 0.35} ${p.cy}, ${endX} ${p.cy}`, width[p.tier]));
+  }
+  const data = tree.querySelector('.pill[data-tier="roots"]');
+  const d = rectIn(data, box);
+  paths.push(bough(`M ${cx} ${ground} C ${cx} ${ground + 16}, ${d.cx} ${d.t - 14}, ${d.cx} ${d.t + 4}`, 13));
+  for (const tip of [...tree.querySelectorAll('[data-root]')].filter(shown)) {
+    const t = rectIn(tip, box);
+    paths.push(bough(`M ${d.cx} ${d.b - 4} C ${d.cx} ${d.b + 24}, ${t.cx} ${t.t - 24}, ${t.cx} ${t.t + 4}`, 4));
+  }
+  const chips = [...tree.querySelectorAll('[data-fruit]')].filter(shown).map((c) => rectIn(c, box));
+  if (chips.length) {
+    const from = rectIn(tree.querySelector('.pill[data-id="M9"]'), box);
+    const rail = Math.max(...chips.map((c) => c.b)) + 8;
+    const left = Math.min(from.cx, ...chips.map((c) => c.cx));
+    const right = Math.max(from.cx, ...chips.map((c) => c.cx));
+    paths.push(bough(`M ${from.cx} ${from.t + 4} L ${from.cx} ${rail}`, 2.5), bough(`M ${left} ${rail} L ${right} ${rail}`, 2.5));
+    for (const c of chips) paths.push(bough(`M ${c.cx} ${rail} L ${c.cx} ${c.b - 4}`, 2.5));
+  }
+  wood.replaceChildren(...paths);
+  drawFlows(tree);
+}
+
+/* the point where the line from a's middle to b's middle leaves a's box */
+function edgeOf(a, b) {
+  const dx = b.cx - a.cx;
+  const dy = b.cy - a.cy;
+  const sx = dx ? ((a.r - a.l) / 2) / Math.abs(dx) : Infinity;
+  const sy = dy ? ((a.b - a.t) / 2) / Math.abs(dy) : Infinity;
+  const t = Math.min(sx, sy, 1);
+  return { x: a.cx + dx * t, y: a.cy + dy * t };
+}
+
+/* on the home tree, sap alone: a soft dot along each flow whose two ends are drawn, no lines */
+function drift(tree, box) {
+  if (REDUCED.matches) return [];
+  return JSON.parse(tree.dataset.drift).flatMap((pair, i) => {
+    const [a, b] = pair.split('>').map((id) => tree.querySelector(`[data-id="${id}"]`));
+    if (!a || !b || !shown(a) || !shown(b)) return [];
+    const ra = rectIn(a, box);
+    const rb = rectIn(b, box);
+    const others = [...tree.querySelectorAll('.pill, .chip')].filter((o) => o !== a && o !== b && shown(o)).map((o) => rectIn(o, box));
+    const dot = s('circle', { class: 'sap drift', r: 3.5, fill: 'var(--litline)', opacity: 0.75, 'data-flow': pair });
+    dot.append(s('animateMotion', { dur: '4s', begin: `-${((i * 0.73) % 4).toFixed(2)}s`, repeatCount: 'indefinite', path: bestCurve(edgeOf(ra, rb), edgeOf(rb, ra), others) }));
+    return [dot];
+  });
+}
+
+/* a dot of sap that travels along a flow; with "reduce motion" the line and its arrow say it all */
+function sap(pathD, colour) {
+  if (REDUCED.matches) return null;
+  const dot = s('circle', { class: 'sap', r: 4.5, fill: colour, stroke: 'var(--sheet)', 'stroke-width': 1.5 });
+  dot.append(s('animateMotion', { dur: '4s', repeatCount: 'indefinite', path: pathD }));
+  return dot;
+}
+
+/* of four curves between two boxes, the one that runs behind the fewest other boxes */
+function bestCurve(p, q, others) {
+  const len = Math.hypot(q.x - p.x, q.y - p.y) || 1;
+  const bend = Math.min(36, len * 0.22);
+  const tries = [bend, -bend, bend * 2, -bend * 2].map((b) => {
+    const mx = (p.x + q.x) / 2 - ((q.y - p.y) / len) * b;
+    const my = (p.y + q.y) / 2 + ((q.x - p.x) / len) * b;
+    let hidden = 0;
+    for (let i = 1; i < 24; i += 1) {
+      const t = i / 24;
+      const x = (1 - t) ** 2 * p.x + 2 * (1 - t) * t * mx + t ** 2 * q.x;
+      const y = (1 - t) ** 2 * p.y + 2 * (1 - t) * t * my + t ** 2 * q.y;
+      if (others.some((o) => x > o.l && x < o.r && y > o.t && y < o.b)) hidden += 1;
+    }
+    return { hidden, d: `M ${p.x} ${p.y} Q ${mx} ${my} ${q.x} ${q.y}` };
+  });
+  return tries.reduce((best, next) => (next.hidden < best.hidden ? next : best)).d;
+}
+
+function drawFlows(tree) {
+  const layer = tree.querySelector(':scope > svg.flows');
+  const box = tree.getBoundingClientRect();
+  const parts = [s('defs', {}, s('marker', { id: `head-${tree.dataset.n}`, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' },
+    s('path', { d: 'M0 0 L10 5 L0 10 z', fill: 'var(--litline)' })))];
+  for (const pair of JSON.parse(tree.dataset.flows)) {
+    const [from, to] = pair.split('>');
+    const a = tree.querySelector(`[data-id="${from}"]`);
+    const b = tree.querySelector(`[data-id="${to}"]`);
+    if (!a || !b || !shown(a) || !shown(b)) continue;
+    const ra = rectIn(a, box);
+    const rb = rectIn(b, box);
+    const others = [...tree.querySelectorAll('.pill, .chip')].filter((o) => o !== a && o !== b && shown(o)).map((o) => rectIn(o, box));
+    const d = bestCurve(edgeOf(ra, rb), edgeOf(rb, ra), others);
+    parts.push(s('path', { d, fill: 'none', stroke: 'var(--litline)', 'stroke-width': 2.5, 'stroke-dasharray': '7 4', 'marker-end': `url(#head-${tree.dataset.n})`, 'data-flow': pair }));
+    parts.push(sap(d, 'var(--litline)'));
+  }
+  layer.replaceChildren(...parts.filter(Boolean), ...drift(tree, box));
+  applyPause(layer);
+}
+
+/* Pause is offered only where something is moving */
+function offerPause() {
+  document.getElementById('motion').hidden = !document.querySelector('main animate, main animateMotion');
+}
+
+function applyPause(only) {
+  for (const svg of only ? [only] : document.querySelectorAll('svg')) {
+    if (paused) svg.pauseAnimations(); else svg.unpauseAnimations();
+  }
+}
+
+/* the thumbnail: where you are, as the tree in miniature */
+function miniTree(litId) {
+  const W = 150;
+  const ys = { canopy: 20, branches: 50, trunk: 84, base: 114, roots: 152 };
+  const mid = W / 2;
+  const parts = [s('line', { x1: 8, x2: W - 8, y1: 134, y2: 134, stroke: 'var(--bark)', 'stroke-width': 2 }),
+    s('line', { x1: mid, x2: mid, y1: 20, y2: 134, stroke: 'var(--bark)', 'stroke-width': 4, 'stroke-linecap': 'round' }),
+    s('line', { x1: mid, x2: mid, y1: 134, y2: 152, stroke: 'var(--bark)', 'stroke-width': 3 })];
+  const dots = [];
+  for (const tier of DATA.tiers) {
+    const n = tier.modules.length;
+    tier.modules.forEach((id, i) => {
+      const x = n === 1 ? mid : 22 + (i * (W - 44)) / (n - 1);
+      const y = ys[tier.id];
+      if (n > 1) parts.push(s('path', { d: `M ${mid} ${y + 10} Q ${mid} ${y} ${x} ${y}`, fill: 'none', stroke: 'var(--bark)', 'stroke-width': 1.5 }));
+      const on = id === litId;
+      const circle = s('circle', { cx: x, cy: y, r: on ? 11 : 7, fill: on ? 'var(--lit)' : 'var(--sheet)', stroke: on ? 'var(--litline)' : 'var(--line)', 'stroke-width': on ? 3 : 1.5, opacity: on ? 1 : 0.6 });
+      dots.push(circle);
+      if (on) dots.push(s('text', { x, y: y + 24, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, fill: 'var(--ink)' }, document.createTextNode(id)));
+    });
+  }
+  const svg = s('svg', { viewBox: `0 0 ${W} 170`, role: 'img', 'aria-label': `Where you are in the tree: ${litId} ${MOD.get(litId).short}` }, ...parts, ...dots);
+  svg.style.width = '100%';
+  svg.style.maxWidth = `${W}px`;
+  return h('figure', { class: 'thumb' }, svg, h('figcaption', {}, 'You are here'));
+}
+
+/* -- views -------------------------------------------------------------------------- */
+function voiceSwitch() {
+  const make = (id, text) => h('button', { type: 'button', 'aria-pressed': String(root.dataset.voice === id), onclick: (e) => {
+    root.dataset.voice = id;
+    for (const b of e.target.parentNode.children) b.setAttribute('aria-pressed', String(b === e.target));
+    redraw();
+  } }, text);
+  return h('div', { class: 'voice', role: 'group', 'aria-label': 'Who is reading' }, make('manager', 'Manager'), make('developer', 'Developer'));
+}
+
+function viewTree(lost) {
+  const total = DATA.modules.reduce((n, m) => n + m.submodules.length, 0);
+  return { title: lost ? 'Not found' : 'Tree', nav: 'tree', node: h('section', {},
+    lost ? h('p', { class: 'callout', role: 'status' }, 'That address is not in this mockup. Here is the whole tree.') : null,
+    h('div', { class: 'hero' },
+      h('p', { class: 'eyebrow' }, `${DATA.modules.length} branches · ${total} leaves`),
+      h('h1', {}, 'One product, one tree'),
+      h('p', { class: 'lead' }, DATA.product)),
+    treeEl({ drift: DATA.flows.map((f) => `${f.from}>${f.to}`) }),
+    h('p', { class: 'hint' }, 'Tap a branch to unfold it. Each small leaf on a branch is one chapter of the Book. The moving dots show which way data flows.')) };
+}
+
+function viewBranch(id) {
+  const m = MOD.get(id);
+  const tier = TIER_OF.get(id);
+  const drawn = (x) => DATA.chapters[x] !== undefined;
+  const leaves = h('ol', { class: 'leaflist' }, m.submodules.map((x) => h('li', {},
+    h('a', { class: `leafcard ${groupOf(id)}`, href: `#/book/${x.id}` },
+      h('span', { class: 'pid' }, x.id),
+      h('span', { class: 'nm' }, x.name),
+      h('span', { class: 'sum' }, x.summary),
+      h('span', { class: 'state' }, drawn(x.id) ? 'Chapter drawn in this mockup →' : 'Chapter drawn from ATLAS-3 on')))));
+  const flows = DATA.flows.filter((f) => f.from === id || f.to === id);
+  const flowList = h('ul', { class: 'flowlist' }, flows.map((f) => {
+    /* no viewBox: a stretched one would squash the dot, so the line and the dot are placed by percentage */
+    const svg = s('svg', { 'aria-hidden': 'true' },
+      s('line', { x1: '3%', x2: '97%', y1: '50%', y2: '50%', stroke: 'var(--bark)', 'stroke-width': 3, 'stroke-dasharray': '6 5' }),
+      REDUCED.matches ? null : s('circle', { class: 'sap', cy: '50%', r: 4.5, fill: 'var(--litline)', stroke: 'var(--sheet)', 'stroke-width': 1.5 },
+        s('animate', { attributeName: 'cx', from: '3%', to: '97%', dur: '4s', repeatCount: 'indefinite' })));
+    return h('li', {}, h('div', { class: 'ends' }, h('span', {}, nameOf(f.from)), svg, h('span', { class: 'sr' }, 'to'), h('span', {}, nameOf(f.to))),
+      h('p', { class: 'what' }, f.what));
+  }));
+  const branch = h('div', { class: 'branch' }, s('svg', { class: 'stem', 'aria-hidden': 'true' }), leaves);
+  return { title: `${id} ${m.short}`, nav: 'tree', node: h('section', {},
+    h('a', { class: 'back', href: '#/tree' }, '← The whole tree'),
+    h('div', { class: 'unfold-top' },
+      h('div', {}, h('p', { class: 'eyebrow' }, `Branch · ${tier.label}`), h('h1', {}, `${id} ${m.name}`), h('p', { class: 'lead' }, m.summary)),
+      miniTree(id)),
+    h('h2', { class: 'sr' }, 'Its leaves'),
+    branch,
+    flows.length ? h('h2', {}, 'What flows through this branch') : null,
+    flows.length ? flowList : null) };
+}
+
+/* one stem, one twig to each leaf; thick where it leaves the trunk at the bottom */
+function drawStem(branch) {
+  const svg = branch.querySelector(':scope > svg');
+  const box = branch.getBoundingClientRect();
+  const cards = [...branch.querySelectorAll('.leafcard')].map((c) => rectIn(c, box));
+  if (!cards.length) return;
+  const x = 18;
+  const top = cards[0].cy;
+  const bottom = branch.clientHeight + 14;
+  const parts = [s('path', { d: `M ${x - 7} ${bottom} C ${x - 2} ${bottom - 60}, ${x - 2} ${top + 60}, ${x - 1.5} ${top} L ${x + 1.5} ${top} C ${x + 3} ${top + 60}, ${x + 4} ${bottom - 60}, ${x + 9} ${bottom} Z`, fill: 'var(--bark)' })];
+  for (const c of cards) {
+    parts.push(s('path', { d: `M ${x} ${c.cy + 26} C ${x} ${c.cy + 6}, ${x + 14} ${c.cy}, ${c.l + 4} ${c.cy}`, stroke: 'var(--bark)', 'stroke-width': 4, fill: 'none', 'stroke-linecap': 'round' }));
+    parts.push(s('path', { d: `M ${c.l - 18} ${c.cy - 2} q 9 -14 18 2 q -11 8 -18 -2 z`, fill: 'var(--g-trunk)', transform: 'translate(0 -6)' }));
+  }
+  svg.replaceChildren(...parts);
+}
+
+/* the logic tree: model.json's nodes, as the owner's tree, made live */
+function logicTree(nodes) {
+  const MARK = { decision: ['If', 'k-decision'], ends: ['Stops here', 'k-ends'], end: ['Outcome', 'k-end'], then: ['Then', 'k-then'] };
+  const draw = (node) => {
+    const kinds = [];
+    if (node.kind === 'decision') kinds.push(node.ends ? 'ends' : 'decision');
+    else if (node.kind === 'end') kinds.push('end');
+    else if (node.then) kinds.push('then');
+    const kids = node.children ?? [];
+    const sub = kids.length ? h('ul', {}, kids.map(draw)) : null;
+    const button = kids.length ? h('button', { type: 'button', class: 'fold', 'aria-expanded': 'true', 'aria-label': `Fold or unfold: ${node.text.split('\n')[0]}`,
+      onclick: (e) => setFold(e.currentTarget, e.currentTarget.getAttribute('aria-expanded') !== 'true') }, '▾') : h('span', { class: 'nofold', 'aria-hidden': 'true' });
+    const [word, cls] = MARK[kinds[0]] ?? [null, ''];
+    return h('li', { class: cls }, h('div', { class: 'row' }, button,
+      h('span', { class: 'txt', translate: 'no' }, word ? h('span', { class: 'mark' }, word) : null, node.text)), sub);
+  };
+  return h('ul', { class: 'lt' }, nodes.map(draw));
+}
+function setFold(button, open) {
+  button.setAttribute('aria-expanded', String(open));
+  button.textContent = open ? '▾' : '▸';
+  button.closest('li').querySelector(':scope > ul').hidden = !open;
+}
+
+function clockRing(time) {
+  const [hh, mm] = time.split(':').map(Number);
+  const turn = ((hh + mm / 60) / 24) * 2 * Math.PI;
+  const at = (a, r) => [60 + r * Math.sin(a), 60 - r * Math.cos(a)];
+  const parts = [s('circle', { cx: 60, cy: 60, r: 42, fill: 'none', stroke: 'var(--line)', 'stroke-width': 2 })];
+  for (let i = 0; i < 24; i += 1) {
+    const a = (i / 24) * 2 * Math.PI;
+    const [x1, y1] = at(a, 42);
+    const [x2, y2] = at(a, i % 6 ? 38 : 35);
+    parts.push(s('line', { x1, y1, x2, y2, stroke: 'var(--line)', 'stroke-width': i % 6 ? 1 : 2 }));
+  }
+  for (const n of [0, 6, 12, 18]) {
+    const [x, y] = at((n / 24) * 2 * Math.PI, 53);
+    parts.push(s('text', { x, y: y + 4, 'text-anchor': 'middle', 'font-size': 11, fill: 'var(--ink2)' }, document.createTextNode(String(n).padStart(2, '0'))));
+  }
+  const [mx, my] = at(turn, 42);
+  parts.push(s('line', { x1: 60, y1: 60, x2: mx, y2: my, stroke: 'var(--litline)', 'stroke-width': 3 }),
+    s('circle', { cx: mx, cy: my, r: 7, fill: 'var(--lit)', stroke: 'var(--litline)', 'stroke-width': 2.5 }),
+    s('text', { x: 60, y: Math.cos(turn) > 0 ? 82 : 46, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, fill: 'var(--ink)' }, document.createTextNode(time)));
+  return s('svg', { viewBox: '0 0 120 120', width: 132, height: 132, role: 'img', 'aria-label': `A 24 hour clock with the job marked at ${time}` }, ...parts);
+}
+
+function outline(current) {
+  const item = (m) => {
+    const open = m.id === moduleOf(current);
+    return h('li', {}, h('a', { href: `#/tree/${m.id}`, 'aria-current': current === m.id ? 'page' : null }, `${m.id} ${m.short}`),
+      open ? h('ul', {}, m.submodules.map((x) => h('li', {}, h('a', { href: `#/book/${x.id}`, 'aria-current': current === x.id ? 'page' : null }, `${x.id} ${x.name}`)))) : null);
+  };
+  const wide = window.matchMedia('(min-width: 901px)').matches;
+  return h('nav', { class: 'outline', 'aria-label': 'Book outline' }, h('details', { open: wide }, h('summary', {}, 'Outline'), h('ul', {}, DATA.modules.map(item))));
+}
+
+function when(subId) {
+  const jobs = DATA.jobs.filter((j) => j.module === subId);
+  return h('div', { class: 'whenbox' }, jobs.length ? clockRing(jobs[0].schedule.time) : null,
+    h('ul', {}, jobs.map((j) => h('li', {}, `${j.schedule.time} IST, ${j.schedule.when}: ${j.name} (${j.does}).`)),
+      subId === 'M4.1' ? [h('li', {}, 'At startup, for a stock on the managed list with no forecast for the month.'), h('li', {}, 'By an operator, for one stock or all.')] : null));
+}
+
+function storeCards(subId) {
+  const rows = DATA.stores.map((st) => ({ st, writes: st.writers.includes(subId), reads: st.readers.includes(subId) }))
+    .filter((r) => r.writes || r.reads);
+  return h('ul', { class: 'cards' }, rows.map((r) => h('li', {},
+    h('div', { class: 'how' }, r.writes && r.reads ? 'Reads and writes' : r.writes ? 'Writes' : 'Reads'),
+    h('strong', {}, r.st.name),
+    r.st.holds.length > 160
+      ? h('details', {}, h('summary', {}, `${r.st.holds.split(';')[0]} …`), h('p', {}, r.st.holds))
+      : h('p', {}, r.st.holds),
+    h('p', { class: 'dev-only' }, h('code', { translate: 'no' }, r.st.path)))));
+}
+
+function settingsTable(keys) {
+  const rows = keys.map((key) => {
+    const sw = DATA.switches.find((x) => x.key === key);
+    const prod = DATA.production.find((x) => x.key === key);
+    return h('tr', {}, h('td', {}, h('code', { translate: 'no' }, key)),
+      h('td', {}, sw ? String(sw.default) : '?'),
+      h('td', {}, prod ? `${prod.value} (${prod.source}, ${prod.as_of})` : 'no production value stated in KT section 1'));
+  });
+  return h('div', { class: 'tablewrap' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Setting'), h('th', {}, 'Repository default'), h('th', {}, 'Production'))), h('tbody', {}, rows)));
+}
+
+function exampleBlock(ex) {
+  return [h('p', {}, h('strong', {}, ex.title), ' (made-up numbers)'), h('p', { class: 'callout' }, ex.note),
+    h('ol', { class: 'steps' }, ex.steps.map((x) => h('li', {}, h('strong', {}, `${x.step}: `), x.text))),
+    h('div', { class: 'tablewrap' }, h('table', { class: 'example-table' }, h('thead', {}, h('tr', {}, ex.table.head.map((c) => h('th', {}, c)))),
+      h('tbody', {}, ex.table.rows.map((r) => h('tr', {}, r.map((c) => h('td', {}, c))))))),
+    h('ul', {}, ex.after.map((x) => h('li', {}, x)))];
+}
+
+const plain = (text) => text.toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+
+/* tier 0, hand-wired for two questions: an exact question gets its written answer, anything else is told so */
+function askBox(scope, openId) {
+  const mine = DATA.asked.filter((q) => q.at === scope || moduleOf(q.at) === moduleOf(scope));
+  const out = h('div', { class: 'answer', 'aria-live': 'polite' });
+  const chips = h('ul', { class: 'asked', 'aria-label': 'Questions people ask' });
+  const show = (item, typed) => {
+    for (const b of chips.querySelectorAll('button')) b.setAttribute('aria-pressed', String(item !== null && b.dataset.q === item.id));
+    if (!item) {
+      out.replaceChildren(h('h3', {}, typed), h('p', { class: 'callout' }, 'No written answer in this mockup covers that, and it does not guess. The finished Atlas searches every chapter (ATLAS-7), and when nothing fits it offers a packet to paste into Claude Code.'));
+      return;
+    }
+    out.replaceChildren(h('h3', {}, item.q),
+      h('ol', {}, item.passages.map((p) => h('li', {}, p.text, h('span', { class: 'src', translate: 'no' }, p.source)))),
+      h('p', { class: 'callout' }, item.note),
+      h('p', { class: 'tiernote' }, `Written ahead of time and checked against the code on ${DATA.checked.date}.`));
+  };
+  for (const q of mine) {
+    chips.append(h('li', {}, h('button', { type: 'button', 'data-q': q.id, 'aria-pressed': 'false', onclick: () => show(q) }, q.q)));
+  }
+  const input = h('input', { id: `ask-${scope.replace('.', '-')}`, type: 'text', autocomplete: 'off', spellcheck: 'false', placeholder: `Ask about ${scope}, e.g. is the price feed needed…` });
+  const form = h('form', { class: 'askform', onsubmit: (e) => {
+    e.preventDefault();
+    const typed = input.value.trim();
+    if (!typed) return;
+    show(mine.find((q) => plain(q.q) === plain(typed)) ?? null, typed);
+  } }, h('label', { class: 'sr', for: input.id }, `Your question about ${scope}`), input, h('button', { class: 'btn', type: 'submit' }, 'Ask'));
+  const box = h('div', { class: 'askbox' }, chips, form, out);
+  if (!mine.length) chips.append(h('li', { class: 'tiernote' }, 'This mockup has written questions for M4 only.'));
+  const start = mine.find((q) => q.id === openId);
+  if (start) show(start);
+  return box;
+}
+
+function viewChapter(id) {
+  const sub = SUB.get(id);
+  const ch = DATA.chapters[id];
+  const m = MOD.get(moduleOf(id));
+  const crumbs = h('p', { class: 'crumbs' }, h('a', { href: '#/tree' }, 'Atlas'), ' › ', h('a', { href: `#/tree/${m.id}` }, `${m.id} ${m.short}`), ' › ', `${id} ${sub.name}`);
+  const head = [h('h1', {}, `${id} ${sub.name}`), h('p', { class: 'lead' }, sub.summary), voiceSwitch()];
+  const body = ch ? [
+    h('h2', { id: 'why' }, 'Why it exists'), ch.why.map((x) => h('p', {}, x)),
+    h('h2', { id: 'how' }, 'How it decides'),
+    h('div', { class: 'lttools' },
+      h('button', { class: 'btn', type: 'button', onclick: () => document.querySelectorAll('.lt .fold').forEach((b) => setFold(b, false)) }, 'Fold all'),
+      h('button', { class: 'btn', type: 'button', onclick: () => document.querySelectorAll('.lt .fold').forEach((b) => setFold(b, true)) }, 'Unfold all')),
+    h('div', { class: 'ltbox' }, logicTree(sub.logic)),
+    h('p', { class: 'legend' }, h('span', {}, h('b', {}, 'Then'), ' follows the line above'), h('span', {}, h('b', {}, 'If'), ' a decision'), h('span', {}, h('b', {}, 'Stops here'), ' ends the path'), h('span', {}, h('b', {}, '─►'), ' leads to')),
+    h('h2', { id: 'example' }, 'Worked example'), exampleBlock(ch.example),
+    h('h2', { id: 'when' }, 'When it runs'), when(id),
+    h('h2', { id: 'io' }, 'What it reads and writes'), storeCards(id),
+    h('h2', { id: 'settings' }, 'Settings'), settingsTable(sub.config),
+    h('section', { class: 'dev-only' }, h('h2', { id: 'code' }, 'Code'),
+      h('ul', {}, sub.code.map((c) => h('li', {}, h('code', { translate: 'no' }, c)))),
+      h('details', {}, h('summary', {}, `Its ${sub.files.length} Python files`), h('ul', {}, sub.files.map((f) => h('li', {}, h('code', { translate: 'no' }, f)))))),
+    h('h2', { id: 'check' }, 'Check yourself'),
+    h('div', { class: 'check' }, ch.check.map((c) => h('details', {}, h('summary', {}, c.q), h('p', {}, c.a, h('span', { class: 'src', translate: 'no' }, c.source))))),
+    h('h2', { id: 'ask' }, `Ask about ${id}`), askBox(id),
+  ] : [h('p', { class: 'callout' }, 'This mockup draws one chapter, M4.1. The others are generated from the same model from ATLAS-3 on.'),
+    h('p', {}, h('a', { href: '#/book/M4.1' }, 'Read the M4.1 chapter'))];
+  const wrap = h('article', { class: 'chapter' }, crumbs, outline(id), h('div', { class: 'reading' }, ...head, ...body.flat()), miniTree(m.id));
+  return { title: `${id} ${sub.name}`, nav: 'book', node: wrap };
+}
+
+/* the story: a tree that stays, with each stop's parts lit */
+function viewStory(startAt) {
+  const story = DATA.story;
+  const stage = h('div', { class: 'stage' });
+  const cards = story.steps.map((step, i) => h('li', { class: 'stop', 'data-n': i + 1, id: `stop-${i + 1}` },
+    h('p', { class: 'when' }, `Stop ${i + 1} · ${step.when}`),
+    h('p', { class: 'told' }, step.text),
+    h('ul', { class: 'refs', 'aria-label': 'What this stop touches' }, step.refs.map((r) => h('li', {}, nameOf(r))))));
+  let on = 0;
+  const count = h('span', { class: 'count', 'aria-live': 'polite' });
+  const select = (n) => {
+    on = Math.max(1, Math.min(story.steps.length, n));
+    const step = story.steps[on - 1];
+    const parts = new Map();
+    const lit = new Set();
+    for (const r of step.refs) {
+      if (r.startsWith('M')) {
+        lit.add(moduleOf(r));
+        if (r.includes('.')) parts.set(moduleOf(r), [...(parts.get(moduleOf(r)) ?? []), r.slice(1)]);
+      } else lit.add(r);
+    }
+    const tree = treeEl({ compact: true, lit, parts, flows: step.flows, href: (id) => `#/tree/${id}` });
+    tree.dataset.n = `story${on}`;
+    stage.replaceChildren(tree, controls);
+    drawWood(tree);
+    offerPause();
+    root.style.setProperty('--stage-h', `${stage.offsetHeight}px`);
+    cards.forEach((c, i) => c.classList.toggle('on', i + 1 === on));
+    count.textContent = `Stop ${on} of ${story.total}`;
+    back.setAttribute('aria-disabled', String(on === 1));
+    next.setAttribute('aria-disabled', String(on === story.steps.length));
+  };
+  const jump = (n) => {
+    const target = Math.max(1, Math.min(story.steps.length, n));
+    select(target);
+    history.replaceState(null, '', `#/story/${story.id}/${target}`);
+    cards[target - 1].scrollIntoView({ block: 'start' });
+  };
+  /* scrolling picks the stop: the last card whose top has passed under the stage */
+  const follow = () => {
+    const line = stage.getBoundingClientRect().bottom + 110;
+    let n = 1;
+    cards.forEach((c, i) => { if (c.getBoundingClientRect().top < line) n = i + 1; });
+    if (n !== on) select(n);
+  };
+  const back = h('button', { class: 'btn', type: 'button', onclick: () => jump(on - 1) }, 'Back');
+  const next = h('button', { class: 'btn', type: 'button', onclick: () => jump(on + 1) }, 'Next');
+  const controls = h('div', { class: 'controls' }, back, count, next);
+  const node = h('section', {},
+    h('p', { class: 'crumbs' }, h('a', { href: '#/tree' }, 'Atlas'), ' › Stories › ', story.title),
+    h('h1', {}, story.title),
+    h('p', { class: 'tiernote' }, `This mockup draws the first ${story.steps.length} of ${story.total} stops.`),
+    h('div', { class: 'story-grid' }, stage, h('ol', { class: 'stops' }, cards,
+      h('li', { class: 'stopsmore' }, `Stops ${story.steps.length + 1} to ${story.total} follow the stock to a paper buy, its daily grade, the sale and the Sunday scorecard (ATLAS-8).`))));
+  return { title: `Story: ${story.title}`, nav: 'story', node, after: () => {
+    select(startAt);
+    if (startAt > 1) cards[startAt - 1].scrollIntoView({ block: 'start' });
+    window.addEventListener('scroll', follow, { passive: true });
+  }, cleanup: () => window.removeEventListener('scroll', follow) };
+}
+
+function viewAsk(at, q) {
+  const scope = SUB.has(at) || MOD.has(at) ? at : 'M4.1';
+  return { title: 'Ask the Atlas', nav: 'ask', node: h('section', {},
+    h('p', { class: 'crumbs' }, h('a', { href: '#/tree' }, 'Atlas'), ' › Ask'),
+    h('h1', {}, 'Ask the Atlas'),
+    h('p', { class: 'lead' }, 'Scoped to ', h('strong', {}, nameOf(scope)), ' and its branch.'),
+    askBox(scope, q),
+    h('p', { class: 'tiernote' }, 'Tier 0: the answers are written and checked ahead of time and kept inside this page. Nothing is sent anywhere, and no model is called.')) };
+}
+
+/* -- routing ------------------------------------------------------------------------- */
+const SECTION = /^[a-z]+$/;
+function route() {
+  const [first, second, third] = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+  const known = (id) => MOD.has(id) || SUB.has(id);
+  if (!first || first === 'tree') {
+    if (!second) return viewTree();
+    return known(second) ? viewBranch(moduleOf(second)) : viewTree(true);
+  }
+  if (first === 'book') {
+    if (second && !known(second)) return viewTree(true);
+    if (second && MOD.has(second)) return viewBranch(second);
+    const view = viewChapter(second ?? 'M4.1');
+    if (third && SECTION.test(third)) view.after = () => document.getElementById(third)?.scrollIntoView();
+    return view;
+  }
+  if (first === 'story') {
+    const stop = Math.max(1, Math.min(DATA.story.steps.length, Number(third) || 1));
+    if (third && third !== String(stop)) history.replaceState(null, '', `#/story/${DATA.story.id}/${stop}`);
+    return viewStory(stop);
+  }
+  if (first === 'ask') return viewAsk(second, third);
+  return viewTree(true);
+}
+
+let drawn = 0;
+function redraw() {
+  root.style.setProperty('--top-h', `${document.querySelector('.top').offsetHeight}px`);
+  const stage = document.querySelector('.stage');
+  if (stage) root.style.setProperty('--stage-h', `${stage.offsetHeight}px`);
+  document.querySelectorAll('.tree').forEach((t) => { if (!t.dataset.n) t.dataset.n = `t${(drawn += 1)}`; drawWood(t); });
+  document.querySelectorAll('.branch').forEach(drawStem);
+  applyPause();
+}
+
+let first = true;
+let current = null;
+function render() {
+  current?.cleanup?.();
+  const view = route();
+  current = view;
+  const main = document.getElementById('main');
+  main.replaceChildren(view.node);
+  document.title = `${view.title} · StockAgent Atlas (mockup)`;
+  document.querySelectorAll('[data-nav]').forEach((a) => {
+    if (a.dataset.nav === view.nav) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+  window.scrollTo(0, 0);
+  redraw();
+  view.after?.();
+  offerPause();
+  if (!first) main.focus({ preventScroll: true });
+  first = false;
+  root.dataset.ready = 'true';
+}
+
+/* -- the shell ------------------------------------------------------------------------ */
+function setTheme(theme) {
+  root.dataset.theme = theme;
+  document.querySelector('meta[name="color-scheme"]').content = theme;
+  document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#17140f' : '#f6f1e6';
+  document.getElementById('theme').setAttribute('aria-pressed', String(theme === 'dark'));
+}
+let wanted = new URLSearchParams(location.search).get('theme');
+try { wanted = wanted || localStorage.getItem('atlas-theme'); } catch (e) { /* a blocked store only loses the preference */ }
+setTheme(wanted === 'dark' ? 'dark' : 'light');
+document.getElementById('theme').addEventListener('click', () => {
+  const to = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  setTheme(to);
+  try { localStorage.setItem('atlas-theme', to); } catch (e) { /* as above */ }
+});
+document.getElementById('motion').addEventListener('click', (e) => {
+  paused = !paused;
+  e.currentTarget.setAttribute('aria-pressed', String(paused));
+  applyPause();
+});
+document.getElementById('skip').addEventListener('click', (e) => { e.preventDefault(); document.getElementById('main').focus(); });
+document.getElementById('stamp').append(
+  h('p', {}, 'A throwaway mockup (story ATLAS-1), not the product. It works offline and sends nothing. '
+    + `Module, flow, job, store, setting and trace content is read from model.json (code inspected at ${DATA.stamp.commit.slice(0, 7)}). `
+    + `The “why”, the worked example (made-up numbers), the three questions and the two answers were written for this mockup and checked against the code on ${DATA.checked.date}.`));
+window.addEventListener('hashchange', render);
+let resizeTimer = 0;
+window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(redraw, 80); });
+render();
+document.fonts?.ready.then(redraw);
+</script>
+</body>
+</html>

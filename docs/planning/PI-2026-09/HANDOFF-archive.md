@@ -14,6 +14,26 @@ this file, directly below the line that ends this note.
 
 ---
 
+## 30 Nov, evening (autopilot): LOG-2's entries, moved when ATLAS-1 was accepted
+
+- **LOG-2 done.** Step C2 accepted by its fresh review ([review](evidence/LOG-2-C2-review.md)),
+  merged as `eb659b3`, **not deployed** (push pending): a record written over keeps its old
+  version in `data/archive/` or the account's `archive/` (portfolio, envelopes, whole ledgers,
+  regime, settings, screens, scorecards, shelf, IPO history, a day's verdict row); nothing is
+  written when the copy fails. L1 -> B-100; push subscriptions disposable (B-99). Watch
+  `LOG-2-W4` from the first 16:30 review after its deploy (2 Dec at the earliest).
+- **LOG-2 step C1 accepted** ([review](evidence/LOG-2-C1-review.md)), merged as `036714e`,
+  **live** since `a1fab4c` (Railway `e394416a` SUCCESS 15:43 IST, `/health` 200): each trim
+  keeps what it drops. L1 -> B-98. Watch `LOG-2-W3` from 30 Nov's 16:30 review.
+- **LOG-2 step B accepted** ([review](evidence/LOG-2-B-review.md)) and **live** since
+  `3c75d7e` (Railway `285011e7` SUCCESS 13:56 IST, `/health` 200, CI green). L1 -> B-97.
+  Watch `LOG-2-W2` from 1 Dec.
+- **LOG-2 step A done** ([receipt](evidence/LOG-2-A.md); deployed as `403bc8a`, CI green):
+  [DELETIONS.md](../../modules/DELETIONS.md) lists every delete, trim and overwrite; a new
+  delete fails CI; the operations backlog copies what it prunes. Watch `LOG-2-W1`; B-96.
+- **Production keeps step B's records since 13:56 IST and C1's trims since 15:43 IST.** It
+  writes over C2's files until `eb659b3` is deployed.
+
 ## 29 Nov, late morning (autopilot): SA-035 step C, Serper's credits; SA-035 done
 
 - **Autopilot `1129-1001-p6`**, from about 10:01 IST; Sonnet 5.5 built, an Opus subagent checked

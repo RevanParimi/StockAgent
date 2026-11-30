@@ -1,0 +1,289 @@
+# The StockAgent Atlas: design spec
+
+What ATLAS-2 to ATLAS-9 build. The design was chosen by the owner on 29 Nov 2026 (all four
+recommendations of [ATLAS-BRAINSTORM.md](ATLAS-BRAINSTORM.md) section 11). The look is in
+[DESIGN.md](DESIGN.md) section 11; the interface checks are [UI-CHECKLIST.md](UI-CHECKLIST.md).
+The clickable mockup in [atlas-mockup/](atlas-mockup/README.md) draws one slice of this spec:
+the Tree, M4's branch, the M4.1 chapter, three Story stops and two guide answers.
+
+Developer documentation: nothing here ships in the app, and the app reads none of it.
+
+## 1. Rules for every part
+
+- **One page**, `docs/architecture-map/atlas.html`: self-contained, opens by double click, works
+  offline, sends nothing. No web font, script, style, image or data outside the file.
+- **The model is the truth.** Everything that can be read from `model.json` is read from it; the
+  generator and `check.py` stay as they are. The written content (section 5) is the only new
+  source, and it is checked against the model.
+- **No production data** in the page. Production values only where the model's `production`
+  list states them (from KT section 1). A worked example uses a made-up or labelled case.
+- **2D only** (SVG and HTML). Mouse, touch and keyboard. "Reduce motion" is respected.
+- **Text fits** in a wider font than the author's (CI's, FIX-035 and B-66): flex and grid lay out
+  the labels, and the wood and the lines are drawn from where the labels ended up.
+
+## 2. Parts and addresses
+
+```
+atlas.html
+├── Tree (home) ................ #/tree
+│   ├── a branch unfolded ...... #/tree/M4
+│   └── an overlay ............. #/tree?overlay=money | day&t=16:30 | follow&n=3      (ATLAS-8)
+├── Book ....................... #/book/M4  (module)  ·  #/book/M4.1  (sub-module)
+│   └── a section .............. #/book/M4.1/why | how | example | when | io | settings | code | check | ask
+├── Stories .................... #/story/<id>/<stop>   (one-stocks-life · day-on-the-clock · money)
+├── Ask ........................ #/ask/<scope>  ·  #/ask/<scope>/<question id>
+└── Search (Ctrl-K) ............ a dialog over any part; it ends on one of the addresses above
+```
+
+- **Voice:** `?v=dev` after the address chooses the developer voice; without it the manager voice
+  holds, and the choice is kept for the viewer (browser storage, wrapped in try/catch).
+- **Theme:** light first. The button flips it and keeps the choice the same way.
+- **Back and Forward** move through the addresses. The page title names what is open
+  (`M4.1 Monthly forecast · StockAgent Atlas`).
+- **No dead ends:** an unknown address shows the Tree and says the address was not found; a leaf
+  whose chapter has no written content yet shows its generated sections and says the writing comes
+  later. A stop past a Story's end shows the last stop and corrects the address.
+- A deep link from the 3D map (`#m=M5.2`) opens `#/book/M5.2` once the map is retired (ATLAS-9).
+
+## 3. The tree layout rule
+
+The model gives each module a `plane` and a `column`, which suit the 3D world but not a tree. The
+Atlas needs one more fact per module, its **tier**, so ATLAS-2 adds the curated file
+`tools/architecture_map/model/curated/atlas.yaml`:
+
+```yaml
+tiers:              # top of the tree first
+  - {id: canopy,   label: What people meet,      modules: [M9, M10, M11]}
+  - {id: branches, label: Where money moves,     modules: [M5, M6, M7, M8]}
+  - {id: trunk,    label: "Research & learning", modules: [M3, M4]}
+  - {id: base,     label: The platform,          modules: [M1, M12]}
+  - {id: roots,    label: Data,                  modules: [M2]}
+fruit: [M9.1, M9.2, M9.3]   # what people receive; each is a sub-module id
+```
+
+The build **fails** unless every module in the model is in exactly one tier and every fruit is a
+sub-module (the mockup's `build.mjs` already fails on the first). A new module therefore cannot
+be drawn nowhere.
+
+- Heights: fruit, canopy, branches, trunk, base, **ground line**, roots. Within a tier, modules
+  stand in id order, left to right. No hand-placed coordinate exists.
+- The **roots** are the data module, with its sub-modules as the root tips. Data rises through
+  the ground line.
+- A branch label shows the module's ID, short name and **one small leaf mark for each
+  sub-module** (so the tree itself shows 52 leaves).
+- The **wood** is drawn after layout, from the labels' real boxes: a tapering trunk from the
+  ground to the canopy; a bough from the trunk to the inner side of each label that is not on
+  it, thicker lower down; roots to the root tips; one vine from M9 to the fruit. It is redrawn
+  when the window or the font changes.
+- **Sap on the home tree** (the brainstorm's section 5): a soft dot travels along every flow of
+  `model.flows` whose two ends are drawn, **with no lines**, so the tree stays calm.
+- **Flow lines** (dashed curves with an arrowhead) are drawn only for the open branch or the lit
+  stop. Of four candidate curves, the one running behind the fewest other labels is drawn.
+- **Unfolding** a branch (`#/tree/<module>`): the page shows that branch alone, as one stem with
+  a leaf card for each sub-module (ID, name, one-line summary), the thumbnail showing where it is,
+  and the module's flows as a list. The rest of the tree is left to the thumbnail, faded.
+- **Narrow screens** (700 px or less): three-abreast tiers share the width, two-abreast tiers
+  stay side by side, four-abreast tiers go two by two (down to 320 px), and the Story's compact
+  tree keeps one row a tier.
+
+## 4. The chapter template
+
+Every module and sub-module has a chapter. The sections, in order, with where each comes from:
+
+| # | Section | Source | Shown to |
+|---|---|---|---|
+| 0 | Breadcrumb, ID and name, one-line summary, voice switch, tree thumbnail | model | both |
+| 1 | Why it exists | written (section 5) | both |
+| 2 | How it decides: the live logic tree | model `logic` | both |
+| 3 | Worked example | written (section 5) | both |
+| 4 | When it runs: a 24-hour ring for each job time, and the other triggers | model `jobs`; extra triggers written | both |
+| 5 | What it reads and writes: one card a store, linking to the other parts that use it | model `stores` | paths: developer |
+| 6 | Settings: key, repository default, production value or "none stated in KT section 1" | model `switches`, `production` | both |
+| 7 | Code: `file::function` list and the sub-module's files | model `code`, `python_files` | developer |
+| 8 | Check yourself: three questions, answers hidden, each with its source | written | both |
+| 9 | Ask about this part | written questions and tier 0 | both |
+
+The **outline** (left on a wide screen, folded under "Outline" on a narrow one) lists every module
+and opens the current one, with the current chapter marked (`aria-current`). The **thumbnail**
+stands top right.
+
+**A module chapter** (`#/book/M4`) has sections 0, 1, 3, 4, 5, 6 (the union of its parts'), 8, 9,
+and a list of its leaves. ATLAS-4 to ATLAS-6 write the four written parts "for each module and
+sub-module", so a module has its own why, example, check questions and asked questions; it has no
+logic tree or code section of its own.
+
+### The live logic tree (ATLAS-3)
+
+- Drawn from the model's nested nodes. **This amends ATLAS-3's card and the brainstorm's "same
+  characters and indentation":** the tree keeps the owner's indentation and branching, but the
+  **connectors are drawn with CSS**, because typed `├──` characters lose their guides when a line
+  wraps on a narrow screen. "Copy as text" gives the exact TREES.md form (`├──`, `└──`, `│`).
+- Each node with children has a fold button (`aria-expanded`); "Fold all" and "Unfold all".
+- Node marks, from `kind`, `ends` and `then`: **Then** (follows the line above), **If** (a
+  decision), **Stops here** (a decision that ends the path), **Outcome**. The word is the cue; the
+  colour only repeats it.
+- A toggle draws the same nodes as a flowchart (the 3D viewer's `buildFlow` and ELK layout are
+  reused). A node that names code shows `file::function` on focus as well as on hover.
+
+## 5. The written content
+
+Only three parts and the asked questions are written by hand (the rest is generated). They live
+in **`tools/architecture_map/model/curated/atlas/<module>.yaml`**, one file a module (ATLAS-3
+makes the folder and the loader; the existing loader ignores it until then). The mockup's
+[content.json](atlas-mockup/content.json) holds M4.1's in this shape.
+
+```yaml
+chapters:                   # keys are sub-module ids, and the module's own id
+  M4.1:
+    why:                    # 2 or 3 plain sentences: what would go wrong without it
+      - The daily review can only grade a forecast that was written down before the day ...
+    example:
+      title: XYZ on the 1st of December
+      note: Made-up stock and inputs; the rows come from running the code's own path builder.
+      steps:                # in the order of the logic tree
+        - {step: Weights, text: ...}
+      table: {head: [...], rows: [[...]]}       # optional
+      after: [...]                              # optional: what follows from the numbers
+    check:                  # exactly three
+      - {q: ..., a: ..., source: "close_verifier.py::_compare"}
+asked:                      # five to ten a sub-module (a module may have its own)
+  - id: price-feed
+    at: M4.1
+    q: What happens if the price feed is down on the 1st?
+    passages:               # the answer, one claim each, each with its source
+      - {text: ..., source: "close_verifier.py::_compare · rl.close_verify_tolerance_pct"}
+    note: ...               # optional: what comes before, or what the answer does not cover
+checked: {by: ..., date: 2026-12-01, revision: 4403c52}
+```
+
+- **Two voices.** Where a manager and a developer need different words (ATLAS-4 to ATLAS-6 ask for
+  both "where they differ"), any text value may instead be `{manager: ..., developer: ...}`. A plain
+  value serves both.
+
+- **A source** is one or more of: `file.py::function` (the function must exist in a file the
+  model lists), a setting key in `model.switches`, a job id, or `KT section N`. ATLAS-3's guard
+  fails the build when a written part names a file, function, setting or job the model lacks.
+- **Style** (owner, 29 Nov 2026): plain, well-formatted sentences; a tree only where the point is
+  structure or branching. Production values only from KT section 1.
+- **A made-up example says so.** One built from running the code states which functions made it,
+  and runs **every** step of the logic tree that changes a shown number (ATLAS-1's first draft
+  left out the seasonal calendar and showed a wrong confidence). Its checker runs it again.
+- **Checked:** the writer's checker (an Opus subagent, ATLAS-4 to ATLAS-6) marks each answer
+  "checked" against the code; a wrong one is fixed before the commit.
+
+## 6. Ask the Atlas (ATLAS-7)
+
+### Tier 0: offline, in the page
+
+- **Passages, cut at build time:** each written paragraph, example step and asked-question
+  passage; each logic node with its parent chain; each setting with its default and production
+  value; each job; each store; and the KT sections a written source cites. Each carries
+  `{scope, kind, text, source, link}`.
+- **Ranking:** keyword scoring (BM25 over lower-cased, lightly stemmed words) with a small curated
+  synonym list in `curated/atlas.yaml` (`synonyms: [[stop, invalidation], [buy, add, deploy]]`).
+  The current scope's passages rank first, then the whole Atlas.
+- **Asked questions first:** a typed question that is an asked question (the same words after
+  normalising: case, punctuation and spaces) returns that checked answer whole. A merely similar
+  one gets **"Did you mean …?"** with the asked question to tap, never its answer unasked: "is the
+  price feed *wrong*" is not "is it *down*".
+- **Otherwise** the best three passages are shown, each with its source link, labelled "from
+  passages, not a written answer".
+- **Honest when unsure:** below the threshold the guide says no passage covers it and offers
+  tier 2. It never composes a sentence that is in no passage.
+- **Limits:** the index is built into the page; its size is stated in the receipt. No network.
+
+### Tier 2: "Ask Claude Code"
+
+A button copies a context packet; nothing leaves the page until the developer pastes it:
+
+```
+Answer from this repository and cite file:line.
+Question: <the question>
+Part: M4.1 Monthly forecast (M4 Learning loop)
+Files: <the sub-module's python_files>
+Functions: <code>   Settings: <config>   Jobs: <ids>
+Passages the Atlas found (may be incomplete or stale): <top 3 with sources>
+```
+
+If the browser refuses the clipboard, the packet is shown in a selectable box.
+
+### Tier 1
+
+A live model inside the app is **out of scope** (it spends, and waits for the owner's word). The
+only hook is the guide's answer function taking the passages as its input.
+
+### Tests (ATLAS-7)
+
+- A golden set of 40 questions (10 per module group plus 10 across modules) in
+  `curated/atlas/golden.yaml`: the expected source must be in the top three passages for at least
+  34. It runs offline in the Node test suite. Beside it, near misses of asked questions (one word
+  changed): none may return the asked answer as its own.
+- A browser test: no request leaves the page; an out-of-scope question gets the "not covered"
+  reply; the packet holds the files and settings the model lists for that part.
+
+## 7. Stories and overlays (ATLAS-8)
+
+- **Three Stories**, each a list of stops beside a tree that stays on screen and lights each
+  stop's parts: `one-stocks-life` from `model.traces`; `day-on-the-clock` from `model.jobs` in
+  time order; `money` from a curated list of decision-path rules, each naming a logic node.
+- A stop lights its modules (sub-module ids shown on the branch), draws its flows, and lists what
+  it touches in words (stores, jobs and people have no branch of their own).
+- Scrolling picks the stop; **Back** and **Next** do the same from the keyboard; the stop is in
+  the address. Nothing moves by itself, and scrolling is never taken over.
+- **Overlays**, one at a time, on the home tree: "Where money is decided" (decision-path leaves
+  ringed and labelled), "The day" (a time slider; leaves whose jobs run then light up) and
+  "Follow a stock" (the trace, stop by stop). A **glossary** (`curated/atlas.yaml`: conviction,
+  envelope, shelf, regime, band, invalidation) shows a definition on focus as well as hover.
+
+## 8. Toolchain
+
+**Reuse the viewer's build:** Vite with `vite-plugin-singlefile`, pinned versions, and install
+scripts off (`.npmrc`), in a sibling package `tools/architecture_map/atlas/` whose
+`npm run build` writes `docs/architecture-map/atlas.html`.
+
+- **Same method as the 3D viewer:** the model and the written content go in as data; the page
+  carries a source fingerprint (`source-hash.mjs`), and a test fails when the committed page was
+  not built from the committed source or its model part differs from `model.json`.
+- **No framework beyond need:** no three.js, no router, no state library. React is allowed only
+  if ATLAS-2 shows it saves code; the mockup shows that plain DOM code is enough for these views.
+- **No new browser-test tool:** Playwright, already installed, from disk with the network off.
+  Browser tests run through `scripts/ci/guarded_suite.py` and join CI's one-file-at-a-time steps.
+- **The pure logic** (layout order, passage cutting, ranking) lives in modules Node can import
+  without a browser, like the viewer's `lib/`.
+
+The mockup does **not** use this toolchain: it is plain HTML filled with data by a short script, so
+that it could be looked at before any build setup exists. It is thrown away when ATLAS-2 lands.
+
+## 9. Tests every Atlas card keeps
+
+- Every module and sub-module in the model has a reachable chapter; a missing one or a broken
+  address fails.
+- The page asks the network for nothing, logs no error, and passes the checklist's keyboard, touch,
+  reduce-motion and contrast items.
+- Text fits at 320, 390 and 1280 px, in a wider font too.
+- DESIGN.md section 11's colour tables match the page's CSS, and the colours meet its contrast
+  floors.
+
+## 10. What each card builds
+
+| Card | Builds | Reads from this spec |
+|---|---|---|
+| ATLAS-2 | `atlas.html` and its build; `curated/atlas.yaml` (tiers, fruit); the Tree with unfolding; the Book's shell: outline, thumbnail, sections 0 and 4 to 7; deep links; voices, themes; Ctrl-K | 2, 3, 4, 8, 9 |
+| ATLAS-3 | The live logic tree and flowchart toggle; the full chapter template with labelled empty slots; the `curated/atlas/` loader and the reference guard | 4, 5 |
+| ATLAS-4 | The writing for M1 to M4 (19 sub-modules), after MOD-1 to MOD-4 | 5 |
+| ATLAS-5 | The writing for M5 to M8 (15 sub-modules), after MOD-5 to MOD-8 | 5 |
+| ATLAS-6 | The writing for M9 to M12 (18 sub-modules), after MOD-9 to MOD-12 | 5 |
+| ATLAS-7 | Tier 0 and tier 2, the golden set | 6 |
+| ATLAS-8 | The three Stories, the overlays, the glossary | 7 |
+| ATLAS-9 | At the owner's word: removes the 3D viewer and its tests, points the README, AGENTS.md rule and CI at `atlas.html` | 2 |
+
+## 11. Found while building the mockup
+
+Checking the mockup's words against the code turned up two faults in the product's code, neither
+fixed here: [backlog](../planning/PI-2026-09/BACKLOG.md) **B-101** (the saved path shape does not
+bend the forecast, though the miss analysis is told it does) and story
+[**FIX-037**](../planning/PI-2026-09/stories/FIX-037.md) (a failed NSE close is remembered for the
+day). Writing worked examples from the code, not from the documents, found both. The Opus check
+then showed that the first draft of "Does learning change trades?" left out the dossier, among
+other routes: an answer with "yes" or "no" in it needs **every** route traced. ATLAS-4 to ATLAS-6
+should keep doing both.

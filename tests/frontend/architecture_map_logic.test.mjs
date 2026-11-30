@@ -1131,6 +1131,64 @@ test('text is readable and meaningful lines can be seen', () => {
   }
 });
 
+// -- the Atlas’s look (ATLAS-1): DESIGN.md section 11 -------------------------------------
+
+// Today the page that carries these colours is the mockup; ATLAS-2 points this at atlas.html.
+const ATLAS_PAGE = read('docs', 'architecture-map', 'atlas-mockup', 'template.html');
+
+const stated = [...DESIGN.matchAll(/^\| `--([a-z0-9-]+)` [^|\n]*\| `(#[0-9a-f]{6})` \| `(#[0-9a-f]{6})` \|$/gm)];
+const documented = {
+  light: Object.fromEntries(stated.map((m) => [m[1], m[2]])),
+  dark: Object.fromEntries(stated.map((m) => [m[1], m[3]])),
+};
+// The colour variables of one CSS rule; the selector must open exactly one rule that holds them.
+const colours = (selector) => {
+  const rules = [...ATLAS_PAGE.matchAll(/^([^\n{}]+) \{\n((?:\s+--[a-z0-9-]+: #[0-9a-f]{6};\n)+)\}/gm)]
+    .filter((m) => m[1] === selector);
+  assert.equal(rules.length, 1, `one rule of colours for ${selector}`);
+  return Object.fromEntries([...rules[0][2].matchAll(/--([a-z0-9-]+): (#[0-9a-f]{6});/g)]
+    .map((m) => [m[1], m[2]]));
+};
+
+test('DESIGN.md and the Atlas page state the same colours, light and dark', () => {
+  assert.ok(stated.length >= 21, `section 11 lists the tokens (${stated.length})`);
+  assert.deepEqual(colours(':root'), documented.light);
+  assert.deepEqual(colours(':root[data-theme="dark"]'), documented.dark);
+});
+
+const ATLAS_WORDS = ['ink', 'ink2', 'muted', 'link', 'cond', 'outcome', 'stop'];
+
+test('the Atlas sets words only in the colours held to the text floor', () => {
+  const css = ATLAS_PAGE.slice(ATLAS_PAGE.indexOf('<style>'), ATLAS_PAGE.indexOf('</style>'));
+  // every `color:` of a style rule, and the fill of every word drawn in SVG
+  const set = [...css.matchAll(/(?<![-a-z])color:\s*([^;}]+)/g)].map((m) => m[1].trim());
+  const drawn = [...ATLAS_PAGE.matchAll(/s\('text', \{[^}]*?fill: '([^']+)'/g)].map((m) => m[1]);
+  assert.ok(set.length > 20 && drawn.length >= 3, `found them (${set.length}, ${drawn.length})`);
+  const readable = new Set([...ATLAS_WORDS.map((w) => `var(--${w})`), 'inherit', 'currentColor']);
+  assert.deepEqual([...set, ...drawn].filter((value) => !readable.has(value)), [],
+    'a rule, a family colour or a raw colour is not a text colour');
+});
+
+test('the Atlas’s words can be read and its lines seen, in both themes', () => {
+  const words = ATLAS_WORDS;
+  const marks = ['line', 'bark', 'focus', 'litline', 'g-platform', 'g-data', 'g-trunk', 'g-money', 'g-people'];
+  for (const [theme, token] of Object.entries(documented)) {
+    for (const surface of ['paper', 'sheet', 'sunk']) {
+      for (const ink of words) {
+        assert.ok(contrast(token[ink], token[surface]) >= 4.5, `${theme}: ${ink} on ${surface}`);
+      }
+    }
+    for (const ink of ['ink', 'ink2']) {
+      assert.ok(contrast(token[ink], token.lit) >= 4.5, `${theme}: ${ink} on lit`);
+    }
+    for (const surface of ['paper', 'sheet']) {
+      for (const mark of marks) {
+        assert.ok(contrast(token[mark], token[surface]) >= 3, `${theme}: ${mark} on ${surface}`);
+      }
+    }
+  }
+});
+
 // -- every module’s logic (MAP-005) ------------------------------------------------------
 
 // The parts that are lists of things, not an order of events or a choice. M12.3 (ops

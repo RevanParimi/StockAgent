@@ -1,0 +1,85 @@
+{
+  "_about": "The written parts of the mockup, in the shape ATLAS-SPEC.md proposes for the curated content files. Everything else on the page is read from ../model.json.",
+  "checked": { "by": "the Sonnet build, then an Opus check of every claim against the code", "date": "2026-11-30", "revision": "4403c52" },
+  "chapters": {
+    "M4.1": {
+      "why": [
+        "The daily review can only grade a forecast that was written down before the day happened, and the portfolio advisor reads the same path to see whether a holding is still expected to rise.",
+        "Without this month's forecast the advisor reads a flat path: it adds nothing to the holding, and no sale that waits for a falling path can happen, while the price stops still protect it."
+      ],
+      "example": {
+        "title": "XYZ on the 1st of December",
+        "note": "A made-up stock with made-up inputs, in a sector with no seasonal pattern of its own. The rows below come from running the code's own price-path builder and seasonal calendar on these inputs.",
+        "steps": [
+          { "step": "Weights", "text": "Learning is in observe mode, so the analysis scores XYZ with the sector's default weights." },
+          { "step": "Analysis", "text": "It runs, and its data is good enough to act on. The verdict is BUY, with a final score of 0.70." },
+          { "step": "Day-0 close", "text": "The job runs at 09:00, before the market opens, so the base is Monday 30 November's close. Yahoo and NSE both say ₹1,000.00." },
+          { "step": "Profile", "text": "The calibration call expects +4.8% over 30 trading days, with a daily band of 0.9%. The market regime is NORMAL." },
+          { "step": "Rows", "text": "30 trading-day rows, the first for 2 December. Each is the middle value of 500 simulated prices for that day, with that day's 10th and 90th percentile as the range." },
+          { "step": "Calendar", "text": "Rows 17 to 21 (24 to 31 December) fall in F&O expiry week, so their confidence is lowered by 0.05, and by 0.08 on the expiry day, 31 December." },
+          { "step": "Save", "text": "XYZ_2026-12_prediction_envelope.json" }
+        ],
+        "table": {
+          "head": ["Row · date", "Predicted close", "Range (P10 to P90)", "Confidence"],
+          "rows": [
+            ["1 · 2 Dec", "₹1,001.56", "₹988.98 – ₹1,012.75", "0.70"],
+            ["2 · 3 Dec", "₹1,004.05", "₹986.63 – ₹1,019.91", "0.69"],
+            ["10 · 15 Dec", "₹1,017.50", "₹978.40 – ₹1,054.35", "0.63"],
+            ["20 · 30 Dec", "₹1,029.72", "₹978.49 – ₹1,087.65", "0.53"],
+            ["30 · 13 Jan", "₹1,043.02", "₹980.65 – ₹1,115.35", "0.54"]
+          ]
+        },
+        "after": [
+          "The advisor compares row 30 with the close of the day it is reviewing, not with the base. At a close of ₹1,000 that is +4.3%, beyond the 1% “flat” band, so it reads UP. Had XYZ already reached ₹1,035, the same path would read FLAT (+0.8%). An ADD still needs its other checks.",
+          "A saved path shape such as front_loaded does not bend this line today: front_loaded and linear give the same rows (backlog B-101)."
+        ]
+      },
+      "check": [
+        {
+          "q": "Yahoo says XYZ closed at ₹1,000 and NSE says ₹1,030. Which is the day-0 close?",
+          "a": "NSE's ₹1,030. The two differ by more than the 1% tolerance, so NSE's value wins.",
+          "source": "close_verifier.py::_compare · rl.close_verify_tolerance_pct"
+        },
+        {
+          "q": "In observe mode, which weights does the monthly analysis use?",
+          "a": "The sector's default weights, whatever the stock's stored weights say.",
+          "source": "learning_mode.py::decision_weights"
+        },
+        {
+          "q": "The analysis is not good enough to act on and the data gate is enforcing. What is written?",
+          "a": "No forecast at all. The monthly job lists the stock as withheld. By itself, nothing tries again before the next monthly run, except a restart, which rebuilds the missing forecast of a stock on the managed list. An operator can also start one.",
+          "source": "generate_forecast.py::generate_forecast · scheduler.py::_monthly_forecast_job · server.py::_self_heal_rl"
+        }
+      ]
+    }
+  },
+  "asked": [
+    {
+      "id": "price-feed",
+      "at": "M4.1",
+      "q": "What happens if the price feed is down on the 1st?",
+      "passages": [
+        { "text": "The day-0 close has two sources, Yahoo and NSE's official end-of-day close. One answer is enough. If both answer and differ by more than 1%, NSE's is used.", "source": "close_verifier.py::_compare · rl.close_verify_tolerance_pct = 1.0" },
+        { "text": "If neither answers, the forecast waits 15 s and tries once more. That second try asks only Yahoo again: NSE's failed answer is remembered for the day (story FIX-037). If there is still no close, that stock gets no forecast, and the monthly job goes on with the others.", "source": "generate_forecast.py::generate_forecast · close_verifier.py::_fetch_nse_session · scheduler.py::_monthly_forecast_job" },
+        { "text": "By itself, nothing tries again before the next monthly run, except a restart, which rebuilds the missing forecast of a stock on the managed list. An operator can also start one, from the owner's forecast route or the command line.", "source": "server.py::_self_heal_rl · scheduler_api.py::trigger_forecast" },
+        { "text": "Until then the daily review uses last month's forecast while it still has a row for that day (30 trading days reach about six weeks), and skips the day when it has none.", "source": "daily_review.py::_resolve_cycle_and_forecast" },
+        { "text": "The advisor reads only the forecast of the reviewed day's month. With none it reads a flat path: no ADD, and no sale that needs a falling path. The price stops still apply.", "source": "advisor.py::build_signals · advisor.py::decide" }
+      ],
+      "note": "Before any of this: if the analysis itself lacks data, the decision gate (enforce in production, KT section 1) writes no forecast."
+    },
+    {
+      "id": "changes-trades",
+      "at": "M4",
+      "q": "Does the learning loop change what gets bought or sold?",
+      "passages": [
+        { "text": "Weights: no. In observe mode (the repository default, and production since 26 September, KT section 1) the weight adapter runs on a copy and its proposal is only recorded. Decisions use the sector's default weights.", "source": "learning_mode.py::decision_weights · KT section 1" },
+        { "text": "Lessons: in observe mode they move no agent score. They still reach a model: the daily review shows the stock's, the sector's and the market's top lessons, and the month's “blindspot” hints, to its feedback agent. That agent's miss type can start a shock re-forecast (a sale when the new path falls), and its confidence adjustment changes the remaining rows that trims and switches read.", "source": "daily_review.py::run_daily_review · lesson_emphasis.py::apply_lesson_emphasis · KT section 5" },
+        { "text": "The company dossier: yes, through analyses, in observe mode too. The daily review, the events feed, two Saturday jobs (filings at 10:00, open questions at 11:00) and Monday's ledger cleanup keep a dossier for each managed stock. An analysis reads a digest of it from its own sector graph's folder, so a stock analysed by the general graph, such as a pharma stock, does not see its dossier. An analysis sets a forecast's verdict and score, and the conviction that ranks the buy ideas idle cash buys. A latest research verdict of SELL breaks a holding's case, which sells it under the evidence rule once it has been held 10 sessions.", "source": "bundle_builder.py::_fetch_dossier · scheduler.py::_ledger_cleanup_job · candidates.py::watchlist_idea · advisor.py::case_broken_reasons · advisor.py::case_broken_fires · KT section 3 · KT section 5" },
+        { "text": "The forecast, its grades and the market regime: yes. The advisor adds to a holding only when the rest of the path points UP; the regime is neither RISK_OFF nor MACRO_CRISIS; the direction was right in at least 60% of this month's last 7 reviews (fewer early in the month, and none means no ADD); and the rows come from runs whose data was good enough. A recent shock re-forecast with a falling path, or a MACRO_CRISIS label with a falling path, is a sale (EXIT).", "source": "advisor.py::build_signals · advisor.py::decide" },
+        { "text": "The forecast's confidence trend, or a mean-reversion prior that grows once the forecast has called the same direction for more than four reviews running, can trim a holding that is in profit. A switch compares the new idea with the forecast's mean confidence, and when cash is short, ADDs are bought in order of that confidence.", "source": "advisor.py::decide · advisor.py::evaluate_switch_candidates · tracker.py::compute_reversion_prior · autopilot.py::_execute_buys" },
+        { "text": "Where idle-cash deployment is on (the owner's portfolio since 15 November, KT section 1), the regime sets the share new buys work toward: 80% in calm regimes, 50% in RISK_OFF, and no new positions in MACRO_CRISIS.", "source": "deployment.py::target · autopilot.deploy_target_invested_pct · KT section 1" }
+      ],
+      "note": "The older sale on a broken thesis (thesis_break) is only recorded now: production has used the evidence exit rule since the 23 November deploy (KT section 1). The thesis review itself still lowers the remaining rows' confidence, can start a re-forecast that redraws the path, and still decides whether a profitable trim waits for long-term tax."
+    }
+  ]
+}

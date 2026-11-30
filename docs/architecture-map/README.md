@@ -9,6 +9,8 @@ Developer documentation: nothing here ships in the app, and the app reads none o
 | `model.json` | The model both are drawn from (generated). |
 | [DESIGN.md](DESIGN.md) | The map's own design rules. A new visual element goes here first. |
 | [UI-CHECKLIST.md](UI-CHECKLIST.md) | The interface checklist each map story passes. |
+| [ATLAS-SPEC.md](ATLAS-SPEC.md) | The design of the Atlas, which replaces the 3D map (ATLAS-2 to ATLAS-9). Its look is DESIGN.md section 11. |
+| [atlas-mockup/](atlas-mockup/README.md) | A throwaway clickable mockup of the Atlas, with phone screenshots (ATLAS-1). |
 | [walkthrough-2026-11-26.md](walkthrough-2026-11-26.md) | A dated reading copy of the walkthrough. |
 
 ## Open it

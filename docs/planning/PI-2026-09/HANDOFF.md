@@ -1,14 +1,19 @@
-# Current handoff - 2026-11-30 (LOG-2 step B in progress on story/LOG-2, decision path)
+# Current handoff - 2026-11-30 (LOG-2 step B built, review_required; next its fresh review)
 
 ## Now
 
-- **LOG-2 step B in progress** (autopilot `1130-1206-p3`, Opus, from about 12:07 IST) on
-  `story/LOG-2`. If this phase stops early, the next `continue` resumes it from the branch.
-- **LOG-2 step A done** (light, Opus-checked; [receipt](evidence/LOG-2-A.md)):
+- **LOG-2 step B built, `review_required`** ([receipt](evidence/LOG-2-B-implementation.md)):
+  `story/LOG-2` = `4caa0b4` on `ae65ad4`, **local only** (the runner pushes `main`). The seven
+  places that deleted records now archive them (`<table>_archive` in the same transaction;
+  `data/archive/` for news feeds and a removed ticker's folder); a failed copy removes nothing;
+  account deletion erases archived chat and messages; an unreadable lesson cold store is set
+  aside; the watchdog warns under 500 MB free. Full suite PASS. **Next: its fresh review.**
+- **LOG-2 step A done** (light, Opus-checked; [receipt](evidence/LOG-2-A.md); pushed as
+  `403bc8a` 12:05 IST: Railway `8fdf0c8f` SUCCESS, `/health` 200, CI green, run 46367396509):
   [DELETIONS.md](../../modules/DELETIONS.md) lists every delete, trim and overwrite found; a new
   delete fails CI; the operations backlog copies each pruned or re-triaged row first. Watch
   `LOG-2-W1`; B-96.
-- **Still deleted until step B** (`story/LOG-2`, Opus; acceptance in the receipt): news feeds
+- **Production still deletes until step B is reviewed and deployed:** news feeds
   after 90 days (**1 Sep's on 1 Dec**; the 65 held on 30 Nov are copied to `analysis_data/log2/`
   here; uncopied ones start going about 1 Mar 2027), chat turns after 7 days, delivered messages
   after 30, a stock's analyses past 90, and **a removed ticker's whole history**. An unreadable
@@ -31,7 +36,7 @@
   Steps B to E not before 23 Dec.
 - **SA-036** (A, C, D done and deployed): watches `W1` (from 2 Dec), `W2`, `W3` (from 1 Dec);
   B-80, B-82. Step B waits for 1 Dec's 09:00 forecast.
-- **Next `continue`:** **LOG-2 step B** (decision path: Sonnet writes NEEDS_OPUS), then step C,
+- **Next `continue`:** **LOG-2 step B's fresh review** (decision path, Opus), then step C,
   then **the Atlas, [ATLAS-1](stories/ATLAS-1.md) first** (to ATLAS-8; ATLAS-9 at your word),
   with MOD-1 to MOD-12 ([docs/modules/](../../modules/README.md)) before the writing that draws
   on them; then **PR-010**. From 1 Dec, PR-019 (once `PR-014-D1` is read) and SA-036 step B come
@@ -42,15 +47,17 @@
 - **Box:** full suite only via `scripts/ci/guarded_suite.py`; a thread test stays under 100
   threads and processes; after a redeploy check `~/devbox/boot.log` (Chromium unproven); a read
   outside the working folders can hold an autopilot phase on a prompt.
-- **Git:** this phase adds one commit on `e354050`; the runner pushes it after the phase once the
-  full suite passes. The next session runs `check_github_ci.py` and records the result here.
+- **Git:** this phase adds two records commits on `403bc8a` (`main`); the runner pushes them
+  after the phase once the full suite passes. The next session runs `check_github_ci.py` and
+  records the result here.
 
 ## Waits for you
 
 - **Until LOG-2 step B is deployed, disable a ticker instead of removing it:** removing deletes
   its forecasts, feedback and lessons.
-- **Optional, before step B:** it will keep the chat turns now deleted after 7 days (account
-  deletion still erases them); say if the 7-day deletion should stay. Daily price files past 550
+- **Optional, before step B is merged:** it keeps the chat turns now deleted after 7 days, and
+  a dead message's text (cleared after 30 days since SA-006); account deletion erases both. Say
+  if either deletion should stay. Daily price files past 550
   sessions stay deleted (NSE publishes them) unless you want them (about 4 MB a month).
 - **The Atlas** ([section 11](../../architecture-map/ATLAS-BRAINSTORM.md)): look at ATLAS-1's
   screenshots when they arrive; the cards go on unless you redirect. ATLAS-9 waits for "retire

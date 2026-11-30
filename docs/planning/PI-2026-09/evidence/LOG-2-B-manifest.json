@@ -1,0 +1,138 @@
+{
+  "story": "LOG-2 step B",
+  "baseline": "ae65ad4",
+  "revision": "4caa0b4",
+  "hash_convention": "git blob bytes after .gitattributes normalization (CRLF->LF for text, binary unchanged); verify with scripts/docs/kt_manifest.py verify",
+  "files": [
+    {
+      "path": "CODEBASE.md",
+      "git_blob": "dea3f08e77a9afb29020418e2d88f10ff3f60dc6",
+      "sha256": "cc09c070f1ed94b305d0d7f5e6dfcc11939683a0fead67c9ddfe650a78112c74"
+    },
+    {
+      "path": "config.yaml",
+      "git_blob": "7eb70efcb7e2a26ec6d320c1201e3e0e0e33b258",
+      "sha256": "bd51d715c2ec11fa13a1c40222a161e50f86509c3192797d3cdea9b7eb5dd675"
+    },
+    {
+      "path": "config/milestones.yaml",
+      "git_blob": "7dccc7e6dd574f95bcb050177c60a1bda4e03ad7",
+      "sha256": "bae0aa32927890f7ff8b3f37b693189d8890092997d089e923b5c0e1bfd4462b"
+    },
+    {
+      "path": "core/intelligence/rl/stores/ledger_propagator.py",
+      "git_blob": "1c2f6d48980d60091d4e662e891414b32be9a442",
+      "sha256": "e00b25f9a60de35c99bb1ae00222577bf890904fbf13f25f342a0199938d956a"
+    },
+    {
+      "path": "core/ops/watchdog/checks.py",
+      "git_blob": "8a793be72fa01f88c8515e942aa01945d5480477",
+      "sha256": "7fee283f574ea25cde0e30d0274b174004fda83ce85d8369dc60c99b82e44c9b"
+    },
+    {
+      "path": "core/portfolio/retention.py",
+      "git_blob": "7196b86dd091fc62b9f1df3a4eeefad0c19f7405",
+      "sha256": "26bbbff646841ed693825abcf2808fdf763afd607baa3ce55cb8417ad3036b41"
+    },
+    {
+      "path": "docs/TEAM_TESTING_GUIDE.md",
+      "git_blob": "cc486636c3074e6fb99fef6bea70802194dfb2bc",
+      "sha256": "5916d613caa83831a87675501579364612bdc67eda93f20c3204635442407414"
+    },
+    {
+      "path": "docs/TECHNICAL_DESIGN.md",
+      "git_blob": "0c8ae0bcc353b328f4ca7701734ffca778fbe5d7",
+      "sha256": "44382143c928351bb6fd12ac7c76c9955096ae180d59f756e6837360ff146c07"
+    },
+    {
+      "path": "docs/architecture-map/TREES.md",
+      "git_blob": "b69f7871b3c1a36fe38c00f872739b291ebaaadd",
+      "sha256": "882eaaaee038dca28135f7b4d532b938be5c5d7018a86c658e2c0b61ce935dc7"
+    },
+    {
+      "path": "docs/architecture-map/index.html",
+      "git_blob": "59c0b197d66aa8d75eaccb2505dd10ae28296f78",
+      "sha256": "5174a1e3bec3a7556b6ae6c5a8f02473f0e4e17b68029850cc15ffc5ba02bc11"
+    },
+    {
+      "path": "docs/architecture-map/model.json",
+      "git_blob": "646b52d13d54462edc7bfb193fc2179bb712aadf",
+      "sha256": "997e1b00e0bd913a9d77f9d5a98ea5f1b997467bc24d246ace1820459494fe43"
+    },
+    {
+      "path": "docs/modules/DELETIONS.md",
+      "git_blob": "9a0d23514afc445786116584bce063b34d45d549",
+      "sha256": "6e2dae201ea5bc89406350df6c36b9ef36981518960603f4c701e6eefeb1e4ce"
+    },
+    {
+      "path": "scripts/ci/check_deletions.py",
+      "git_blob": "7d38347731d3bcb8405fa9bb72dec7b3b0647fb8",
+      "sha256": "994ebf7a2b25cca7c75a8623026748feaeee23a694cbe2c69a00764311d09244"
+    },
+    {
+      "path": "scripts/ci/deletions_allowlist.txt",
+      "git_blob": "89507c9525e96804098512f9d8a34e0c15add1e9",
+      "sha256": "7c3e8c1cd226977a7c07ec3c449a40a438d30465bab76da50a8c43116c7a846a"
+    },
+    {
+      "path": "services/api/routes/ui_data.py",
+      "git_blob": "048f99dc825a99492ec73bc84b2c6684a2654040",
+      "sha256": "91e92ac7895e36bf6c591250755aaaf5126d32e0664cdc70680a15b1a4ba18e3"
+    },
+    {
+      "path": "services/background/macro_news_cache.py",
+      "git_blob": "b65311b85c63d69c5e0d1620228034d03e7e49bc",
+      "sha256": "17a2a5b11f69f093ae2230c178fc8fa78aa6e906b08aa83c344dcea74369322a"
+    },
+    {
+      "path": "services/data/stores/atlas_store.py",
+      "git_blob": "61c16decc94b8334d44fb1e69963e3ce8dfa4448",
+      "sha256": "2a8c9498b88e34818371a4b04d0075535a3864e6e7796a2eed1c3100e9f62526"
+    },
+    {
+      "path": "services/data/stores/chat_session_store.py",
+      "git_blob": "5e62b3f5bf86a7baa8b76a97c10363a5e2275bed",
+      "sha256": "e62258c714089b963438d5bbb400d1207999c8350caa8403794e2e24258b6e83"
+    },
+    {
+      "path": "services/data/stores/record_archive.py",
+      "git_blob": "395db30e9e142856b6867d07f84710064ea4cb5b",
+      "sha256": "93569cad56408674069c44475687be9cc5fa31b66fa5aa6ccd811c48de3cf875"
+    },
+    {
+      "path": "services/data/stores/score_store.py",
+      "git_blob": "71788f257ad0514cf7f525e22070361b090ec727",
+      "sha256": "1ad31ef01af44d1463da37a1a4b16a60b133d5b064fa2a460bb4e10a9a577227"
+    },
+    {
+      "path": "src/backend/shared/config/settings/base.py",
+      "git_blob": "9ef8367670dff17b8515d162ffd1049aefb4ac97",
+      "sha256": "d58d67cfe45413c32c397cb3da9b7db5edeb5d62c15a3afdcd9515e2f6358aac"
+    },
+    {
+      "path": "tests/test_macro_news_cache.py",
+      "git_blob": "8f1b53e3bc078b44a29a1ecc2d98b8cfc238c925",
+      "sha256": "674f06ef4058f13c9baba1b50fc3b656bc9d75a4af0cac6616e1273fe49f0a8a"
+    },
+    {
+      "path": "tests/unit/ops/test_records_archived_log2b.py",
+      "git_blob": "249a9453994c5f76cd61d4c2b76c0f3198461b7b",
+      "sha256": "6fde0e24a2b16cee0f9e7e9edd6cf8062707b2ef099fe23aa4747f3921e17ddd"
+    },
+    {
+      "path": "tools/architecture_map/model/curated/modules/M01-platform.yaml",
+      "git_blob": "e861983978752ff49948ec750faeb61b65fdc921",
+      "sha256": "d5dafd072fd8be3fc76789e26d6d5ae00853371b7868b062506dd4d1df90fc21"
+    },
+    {
+      "path": "tools/architecture_map/model/curated/modules/M12-operations.yaml",
+      "git_blob": "4ad8b6f1fa7fea234d349c6926aff014e42f4a6e",
+      "sha256": "9c740cf960f455336c13014364ec60d505ab80c1b797fb04031e360896cd19be"
+    },
+    {
+      "path": "tools/architecture_map/model/curated/stores.yaml",
+      "git_blob": "4a3fd27a12d0d76f1b528f296a4b3a4d7e01cce3",
+      "sha256": "f7e5cc79ced86660ffa3e8d4b8dd8c3b61114fe87c4b4f4f4763dabdf4f906fe"
+    }
+  ]
+}

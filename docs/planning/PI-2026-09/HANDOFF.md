@@ -1,24 +1,21 @@
-# Current handoff - 2026-11-30 (LOG-2 step B accepted and merged; next LOG-2 step C)
+# Current handoff - 2026-11-30 (LOG-2 step C1 built, review_required; next its fresh review)
 
 ## Now
 
-- **LOG-2 step C1 in progress** (autopilot `1130-1358-p5`, from 14:00 IST, Opus, `story/LOG-2`):
-  the trims keep what they drop; step C split again, C2 (files overwritten in place) next.
-- **LOG-2 step B accepted by its fresh review** ([review](evidence/LOG-2-B-review.md),
-  [implementation](evidence/LOG-2-B-implementation.md)): `4caa0b4` merged into `main` as
-  `27e1da6`. The seven places that deleted records archive them instead; a failed copy
-  removes nothing; account deletion erases archived chat and messages; an unreadable lesson
-  cold store is set aside; the watchdog warns under 500 MB free. No critical, high or medium
-  finding; L1 (a failed erasure step is never finished by itself) -> B-97. Deploys with the runner's push after this phase; watch `LOG-2-W2` from the morning
-  after. **Next: LOG-2 step C** (decision path, `story/LOG-2`, Opus).
+- **LOG-2 step C1 built, `review_required`** ([receipt](evidence/LOG-2-C1-implementation.md)):
+  `story/LOG-2` `74bb70f` on `c9ae6d8`, local only. Each trim keeps what it drops (value
+  history, IPO ledgers, sent alerts, dossier, ledgers, weight observations, shareholding, the
+  month's search counters); a failed copy rewrites nothing; unreadable files are moved aside;
+  account deletion erases the sent-alerts lines. **Next: its fresh review** (Opus,
+  REVIEW.md); then **C2**, the files overwritten in place (decision path).
+- **LOG-2 step B accepted** ([review](evidence/LOG-2-B-review.md)) and **live** since
+  `3c75d7e` (Railway `285011e7` SUCCESS 13:56 IST, `/health` 200, CI green). L1 -> B-97.
+  Watch `LOG-2-W2` from 1 Dec.
 - **LOG-2 step A done** ([receipt](evidence/LOG-2-A.md); deployed as `403bc8a`, CI green):
   [DELETIONS.md](../../modules/DELETIONS.md) lists every delete, trim and overwrite; a new
   delete fails CI; the operations backlog copies what it prunes. Watch `LOG-2-W1`; B-96.
-- **Production still deletes until step B is deployed:** news feeds
-  after 90 days (**1 Sep's on 1 Dec**; the 65 held on 30 Nov are copied to `analysis_data/log2/`
-  here; uncopied ones start going about 1 Mar 2027), chat turns after 7 days, delivered messages
-  after 30, a stock's analyses past 90, and **a removed ticker's whole history**. An unreadable
-  lesson cold store would be written over (none in production yet).
+- **Production keeps step B's records since 13:56 IST** (news feeds, chat turns, messages,
+  analyses, a removed ticker's folder). It still drops the trims until C1 is deployed.
 - **LOG-1 done** ([receipt](evidence/LOG-1.md)), deployed: the console from INFO up stays on the
   volume (`data/logs/console/`). Watch `LOG-1-W1` from 1 Dec (first re-run
   `analysis_data/railway-logs/fetch.py`). Low: B-91 to B-95.
@@ -36,8 +33,7 @@
   Steps B to E not before 23 Dec.
 - **SA-036** (A, C, D done and deployed): watches `W1` (from 2 Dec), `W2`, `W3` (from 1 Dec);
   B-80, B-82. Step B waits for 1 Dec's 09:00 forecast.
-- **Next `continue`:** **LOG-2 step C** (decision path, Opus: DELETIONS.md's trims and
-  overwritten files keep what they drop, or join your disposable list), then **the Atlas, [ATLAS-1](stories/ATLAS-1.md) first** (to ATLAS-8; ATLAS-9 at your word),
+- **Next `continue`:** **LOG-2 step C1's fresh review** (Opus), then C2, then **the Atlas, [ATLAS-1](stories/ATLAS-1.md) first** (to ATLAS-8; ATLAS-9 at your word),
   with MOD-1 to MOD-12 ([docs/modules/](../../modules/README.md)) before the writing that draws
   on them; then **PR-010**. From 1 Dec, PR-019 (once `PR-014-D1` is read) and SA-036 step B come
   before PR-010; PR-044 after `PR-043-W2` (4 Dec). Left of your 28 Nov order: `PR-032-B1`, after
@@ -47,19 +43,16 @@
 - **Box:** full suite only via `scripts/ci/guarded_suite.py`; a thread test stays under 100
   threads and processes; after a redeploy check `~/devbox/boot.log` (Chromium unproven); a read
   outside the working folders can hold an autopilot phase on a prompt.
-- **Git:** CI green on `c312fec` (run 46377126831, read 13:34 IST). This phase adds on `main`
-  the review's start record `5b1187a`, the merge `27e1da6` and its records commit; the runner
-  pushes them after the phase once the full suite passes. The next session runs
-  `check_github_ci.py` and records the result here.
+- **Git:** CI green on `3c75d7e` (run 46381784270, read 14:23 IST). This phase adds on `main`
+  `c9ae6d8` (in progress) and its records commit; `story/LOG-2` stays local. The runner pushes
+  `main` after the phase; the next session runs `check_github_ci.py` and records it here.
 
 ## Waits for you
 
-- **Until LOG-2 step B is deployed, disable a ticker instead of removing it:** removing deletes
-  its forecasts, feedback and lessons.
-- **Optional, before step B is deployed:** it keeps the chat turns now deleted after 7 days, and
-  a dead message's text (cleared after 30 days since SA-006); account deletion erases both. Say
-  if either deletion should stay. Daily price files past 550
-  sessions stay deleted (NSE publishes them) unless you want them (about 4 MB a month).
+- **Optional, LOG-2's disposable list** ([DELETIONS.md](../../modules/DELETIONS.md)): step B
+  keeps chat turns past 7 days and a dead message's text (account deletion erases both); C1
+  lets working memory and model proposals a cap refuses go, and keeps every trim. Say if any
+  should change. Price files past 550 sessions stay deleted unless you want them (4 MB a month).
 - **The Atlas** ([section 11](../../architecture-map/ATLAS-BRAINSTORM.md)): look at ATLAS-1's
   screenshots when they arrive; the cards go on unless you redirect. ATLAS-9 waits for "retire
   the 3D map".

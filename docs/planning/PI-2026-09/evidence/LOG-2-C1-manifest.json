@@ -1,0 +1,103 @@
+{
+  "story": "LOG-2 step C1",
+  "baseline": "c9ae6d8",
+  "revision": "74bb70f",
+  "hash_convention": "git blob bytes after .gitattributes normalization (CRLF->LF for text, binary unchanged); verify with scripts/docs/kt_manifest.py verify",
+  "files": [
+    {
+      "path": "CODEBASE.md",
+      "git_blob": "63706fc095f4abdc1fed97a50563efd3563ae83d",
+      "sha256": "acfd01c8276787185eb123d8f9d1dcd9eac684075b519081c07c12d3e2258b0a"
+    },
+    {
+      "path": "core/delivery/alerts.py",
+      "git_blob": "b692dc4ca32393606f402ebc27ecfca32d1a6ae7",
+      "sha256": "f06d0afeb2c5ff9627cb45670f47a33680121f63777d2c8bb8f6cf2cf5faa1bb"
+    },
+    {
+      "path": "core/events/store.py",
+      "git_blob": "7bfcff06d529344f08e1963a0666ec0fc71717eb",
+      "sha256": "4e8d0c7005a3c6edb17b258ab8dea311dfda19c80978a9addd2d26291e29dfad"
+    },
+    {
+      "path": "core/intelligence/rl/stores/prediction_store.py",
+      "git_blob": "eb5de479b7a2296bdf1b52a6bd80f718ab9c9e01",
+      "sha256": "1e19550f90bc5268c9b5703c574cdc92a090d1ca51085402569a60e618ef33fd"
+    },
+    {
+      "path": "core/ipo/signals.py",
+      "git_blob": "92f92770d715545f1e31013625b86fb190d5127c",
+      "sha256": "e1d7a5b5ad5698466dc5ef7a9f739b181796b145af04c4a9d088063c307762f0"
+    },
+    {
+      "path": "core/ipo/verdicts.py",
+      "git_blob": "30d7920603ddcf64f32c475425ccddd48279d494",
+      "sha256": "5c1b5058090310e28652259dcd5710639f61a64faec6e879c46940efdb44e7de"
+    },
+    {
+      "path": "core/portfolio/retention.py",
+      "git_blob": "d8529818b50d12678294e342729f103698845fb7",
+      "sha256": "870c2146331d7c68ecfe81db09561b3acad9ba6e3a37949bcf71ac8c6ae4ffa5"
+    },
+    {
+      "path": "docs/TEAM_TESTING_GUIDE.md",
+      "git_blob": "d9a207fe9f6cbf16abee3cfecd2e8a5e6e4a7e78",
+      "sha256": "261a51563bca962876d35bafeb9e5ed051bf4dddb871e2aa5e961c289e380a92"
+    },
+    {
+      "path": "docs/TECHNICAL_DESIGN.md",
+      "git_blob": "039ad01726e79ae42ef6b8423b54a515491a1576",
+      "sha256": "7d1855fe338d8948299a6c7398124e51fba679c4ea5c7a11fbf078d1db6fa534"
+    },
+    {
+      "path": "docs/architecture-map/TREES.md",
+      "git_blob": "0f69297c4087e23566624eedb9b84e75c6c1db77",
+      "sha256": "102f3397ec855e7b6e1baaf543a1f4407721bb73fcb39b269435bd416d009056"
+    },
+    {
+      "path": "docs/architecture-map/index.html",
+      "git_blob": "12ad5595c48ebd27d246cc87dc06fef70b6df305",
+      "sha256": "e81aae947dbf3083c0d74c38d5cd2495e0b12a51e1ed0fdd07ab9c317438a0db"
+    },
+    {
+      "path": "docs/architecture-map/model.json",
+      "git_blob": "6233f522a6afe6d2e0590e5b3175cef3f822645e",
+      "sha256": "68952c90c7c88859507a6d5819f0e2b8ffa24499ab0eb022b8cdfd3b0863e840"
+    },
+    {
+      "path": "docs/modules/DELETIONS.md",
+      "git_blob": "4bc87bfa9cb776a4d9da2e22868aa3c0d41d5293",
+      "sha256": "21501d21cfe9e218e328c6b2208813cd361d4436877f108601851e31d989dc6f"
+    },
+    {
+      "path": "services/data/stores/api_usage.py",
+      "git_blob": "f30cc4243a296573da6ba03e611b009dae42fd2a",
+      "sha256": "7aef575290bfd1561b88af4456598b9f0e3d16ff1e630ccf0a3681bf0821b278"
+    },
+    {
+      "path": "services/data/stores/atlas_store.py",
+      "git_blob": "9a4533660cabec57a76b559635881816a80c822c",
+      "sha256": "95032ea2cf16c17cda3d7d67b1fb76dda5cde0e5485187ab43a7344e81d47d42"
+    },
+    {
+      "path": "services/data/stores/record_archive.py",
+      "git_blob": "35b80d7a8d1868058975ff82ac7322262c337cfc",
+      "sha256": "b2a951af568da11850af9a9fb6e956ade33bb6322f3f5c5a9a9e34cc209ae0ed"
+    },
+    {
+      "path": "tests/unit/ops/test_trims_archived_log2c.py",
+      "git_blob": "bb1c5ffb8f233160fa9344bdc18e806f3df695c4",
+      "sha256": "b9132b54975de24a8a967acc1baf329ebae93cc38c74fad4c181c108b3c3eaf4"
+    },
+    {
+      "path": "tools/architecture_map/model/curated/modules/M01-platform.yaml",
+      "git_blob": "dccab305e20bbc54220fa1c51970cdccba9be978",
+      "sha256": "a29c75d91eaa9df08de93a26edbe7b0fce692bc9eb34f9e02d8f80c01e90484b"
+    },
+    {
+      "path": "tools/architecture_map/model/curated/stores.yaml",
+      "git_blob": "0d0a6bd0f57ad52ce98b627ba1487627be0dff88",
+      "sha256": "14832735c27e2dd643b8bf41c53bdc3c7b6c0021c6731991fb102a0975116178"
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 /**
- * ATLAS-2: the Atlas's pure logic, and the committed page against its source and the model.
+ * ATLAS-2 and ATLAS-3: the Atlas's pure logic (addresses, search, the logic trees and the
+ * guard of the written parts), and the committed page against its source and the model.
  * No browser, no build packages: Node alone, so CI runs it after a root `npm ci`.
  *
  *   node --test tests/frontend/atlas_logic.test.mjs
@@ -9,7 +10,10 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import {
+  existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -20,7 +24,12 @@ import {
 import { pageTitle, parseAddress, withVoice } from '../../tools/architecture_map/atlas/src/lib/route.js';
 import { buildIndex, search } from '../../tools/architecture_map/atlas/src/lib/search.js';
 import { bestCurve, edgeOf } from '../../tools/architecture_map/atlas/src/lib/geometry.js';
-import { sourceHash } from '../../tools/architecture_map/atlas/scripts/source-hash.mjs';
+import { allCodeRefs, countBelow, marksOf, namedCode, renderTree } from '../../tools/architecture_map/atlas/src/lib/logic.js';
+import {
+  checkWritten, defines, filesNamed, loadWritten, logicalLines, mergeWritten, splitSource,
+} from '../../tools/architecture_map/atlas/src/lib/written.js';
+import { readingOf, writtenParts } from '../../tools/architecture_map/atlas/scripts/written-parts.mjs';
+import { sourceHash, writtenFiles } from '../../tools/architecture_map/atlas/scripts/source-hash.mjs';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (...p) => readFileSync(path.join(REPO, ...p), 'utf8').replace(/\r\n/g, '\n');
@@ -411,4 +420,340 @@ test('the names a reader sees come from the model', () => {
   assert.equal(nameOf(INDEX, 'M4'), 'M4 Learning');
   assert.equal(nameOf(INDEX, 'M4.1'), 'M4.1 Monthly forecast');
   assert.equal(nameOf(INDEX, 'ext.user'), 'The account holders');
+});
+
+// -- ATLAS-3: the logic trees -----------------------------------------------------------------
+
+const flat = (nodes) => nodes.flatMap((node) => [node, ...flat(node.children)]);
+
+/** The block TREES.md draws under a part's heading: written by the map's Python generator. */
+const treesBlocks = () => {
+  const text = read('docs', 'architecture-map', 'TREES.md');
+  return new Map(SUBS.map((part) => {
+    const heading = `\n### ${part.id.slice(1)} ${part.name}\n`;
+    const at = text.indexOf(heading);
+    assert.ok(at >= 0, `TREES.md has no heading for ${part.id}`);
+    const opened = text.indexOf('```\n', at) + 4;
+    return [part.id, text.slice(opened, text.indexOf('\n```', opened))];
+  }));
+};
+
+test('Copy as text gives TREES.md’s own form, for every part', () => {
+  const blocks = treesBlocks();
+  assert.equal(blocks.size, 52);
+  for (const part of SUBS) {
+    assert.equal(renderTree(part.logic).join('\n'), blocks.get(part.id), part.id);
+  }
+});
+
+test('a line is marked as the model marks it: Then, If, Stops here, Outcome', () => {
+  assert.deepEqual(marksOf({ text: 'a' }), []);
+  assert.deepEqual(marksOf({ text: 'a', then: true }), ['then']);
+  assert.deepEqual(marksOf({ text: 'a', kind: 'decision' }), ['if']);
+  assert.deepEqual(marksOf({ text: 'a', kind: 'decision', ends: true }), ['stop']);
+  assert.deepEqual(marksOf({ text: 'a', kind: 'decision', ends: true, then: true }), ['then', 'stop']);
+  assert.deepEqual(marksOf({ text: 'a', kind: 'end', then: true }), ['then', 'outcome']);
+  const all = SUBS.flatMap((part) => flat(part.logic));
+  const count = (mark) => all.filter((node) => marksOf(node).includes(mark)).length;
+  assert.equal(count('then'), all.filter((n) => n.then).length);
+  assert.equal(count('if') + count('stop'), all.filter((n) => n.kind === 'decision').length);
+  assert.equal(count('outcome'), all.filter((n) => n.kind === 'end').length);
+  assert.equal(countBelow({ children: [{ children: [{ children: [] }] }, { children: [] }] }), 3);
+});
+
+test('a line names code only by a whole name, and another part’s only by one that is no word', () => {
+  const own = ['a/own.py::cfg', 'a/own.py::Thing.run', 'a/own.py::plan'];
+  const others = ['b/far.py::run_daily_review', 'b/far.py::decide', 'b/far.py::SendResult',
+    'b/far.py::learning_mode'];
+  const all = [...own, ...others];
+  assert.deepEqual(namedCode('x = cfg("k")', own, all), ['a/own.py::cfg']);
+  assert.deepEqual(namedCode('then Thing.run, with a plan', own, all),
+    ['a/own.py::Thing.run', 'a/own.py::plan']);
+  // another part’s name counts when it has an underscore or a capital inside, never a plain word
+  assert.deepEqual(namedCode('calls run_daily_review() and decide, returns SendResult', own, all),
+    ['b/far.py::run_daily_review', 'b/far.py::SendResult']);
+  // part of a longer name, or a key’s tail, is not that name
+  for (const words of ['rl.learning_mode: observe', 'my_cfg and cfgs', 'planning', 'xrun_daily_review']) {
+    assert.deepEqual(namedCode(words, own, all), [], words);
+  }
+  assert.deepEqual(namedCode('plan, plan again', own, all), ['a/own.py::plan'], 'once');
+});
+
+test('every line that names code in the real trees names it in its words, and the root does', () => {
+  const all = allCodeRefs(MODEL);
+  let naming = 0;
+  for (const part of SUBS) {
+    for (const node of flat(part.logic)) {
+      for (const ref of namedCode(node.text, part.code, all)) {
+        assert.ok(all.includes(ref), ref);
+        assert.ok(node.text.includes(ref.split('::')[1]), `${part.id}: ${ref} in "${node.text}"`);
+        naming += 1;
+      }
+    }
+  }
+  assert.ok(naming >= 40, `${naming} names`);
+  const forecast = SUBS.find((s) => s.id === 'M4.1');
+  assert.deepEqual(namedCode(forecast.logic[0].text, forecast.code, all).map((r) => r.split('::')[1]),
+    ['generate_forecast']);
+});
+
+// -- ATLAS-3: the guard of the written parts -------------------------------------------------
+
+const readRepo = (file) => readFileSync(path.join(REPO, file), 'utf8');
+const READING = readingOf(REPO);
+const KT = READING.ktSections;
+
+test('the finder accepts every function the map’s own Python check accepts', () => {
+  const refs = SUBS.flatMap((s) => s.code);
+  assert.ok(refs.length > 100);
+  for (const ref of refs) {
+    const [file, symbol] = ref.split('::');
+    assert.ok(defines(readRepo(file), symbol), ref);
+  }
+  assert.ok(KT.has('1') && KT.has('5') && !KT.has('99'));
+});
+
+test('a name is a definition only where Python defines it', () => {
+  const source = [
+    '﻿"""A module.', 'class Phantom:', 'def ghost():', '"""',
+    'LIMIT: int = 3', 'app = FastAPI()', 'WIDTH: float', 'A, B = 1, 2', 'if LIMIT:', '    TOTAL = 1', '',
+    'build(name="x",', 'keyword=2,', ')', 'x = "def quoted(): pass"', "y = 'class Quoted: pass'",
+    'class First(Base,', '            Other):', '    """def hidden is only words.', 'def margin():',
+    '    """', '    SIZE = 2', '    kind: str = "k"',
+    '    def method(self):', '        local = 1', '        pass', '',
+    '# a note at the margin', '    def late(self):', '        pass', '',
+    'def free():', '    def inner():', '        pass', '    in_free = 2',
+    'class Second:', '    async def other(self):', '        pass',
+    'if TYPE_CHECKING:', '    class Third:', '        def deep(self):', '            pass',
+    'value = [1,', '  2]', 'long = 1 + \\', '    2', 'first = second = third == 4', '# def commented():',
+  ].join('\r\n');
+  for (const name of ['LIMIT', 'app', 'WIDTH', 'A', 'B', 'TOTAL', 'x', 'y', 'value', 'long', 'first', 'second', 'First', 'free',
+    'inner', 'method', 'late', 'other', 'First.method', 'First.late', 'First.SIZE', 'First.kind',
+    'Second.other', 'Third', 'Third.deep']) assert.ok(defines(source, name), name);
+  for (const name of ['Phantom', 'ghost', 'margin', 'hidden', 'commented', 'quoted', 'Quoted', 'keyword',
+    'name', 'local', 'in_free', 'SIZE', 'kind', 'First.other', 'Second.method', 'First.free',
+    'First.inner', 'free.inner', 'Missing.method', 'First.method.more', 'metho', 'Fir', 'if', 'else', 'third']) {
+    assert.ok(!defines(source, name), name);
+  }
+  assert.deepEqual(logicalLines('a = (1,\n 2)  # two\nb = "#"'), ['a = (1,  2)  ', 'b = ""']);
+});
+
+/** A good file, made from names the model holds now, so a rename shows as a fault in it. */
+function goodFile() {
+  const part = SUBS.find((s) => s.id === 'M4.1');
+  const [file, symbol] = part.code[0].split('::');
+  const key = MODEL.production.find((p) => p.key && MODEL.switches.some((s) => s.key === p.key)).key;
+  const job = MODEL.jobs[0].id;
+  const base = file.split('/').pop();
+  return {
+    part, file, symbol, key, job, base,
+    data: {
+      checked: { by: 'a test', date: '2026-12-01', revision: '4403c52' },
+      chapters: {
+        'M4.1': {
+          why: [`Without it nothing could be graded: ${base} writes it.`,
+            { manager: 'A manager’s words.', developer: `See \`${base}::${symbol}\` and \`${key}\`.` }],
+          example: {
+            title: 'A made-up stock', note: 'Made-up inputs.',
+            steps: [{ step: 'One', text: `The job \`${job}\` calls \`${symbol}()\`.` }],
+            table: { head: ['Row', 'Close'], rows: [['1', '₹1']] },
+            after: [`Set by ${key}.`],
+          },
+          check: [1, 2, 3].map((n) => ({ q: `Question ${n}?`, a: 'Answer.',
+            source: `${base}::${symbol} · ${key} · ${job} · KT section 1` })),
+        },
+      },
+      asked: [{ id: 'what-then', at: 'M4', q: 'What then?', note: 'A note.',
+        passages: [{ text: 'A claim.', source: `${file}::${symbol}` }] }],
+    },
+  };
+}
+
+const guarded = (data, name = 'M4.yaml') => loadWritten(MODEL, [{ name, data }], READING);
+
+test('written parts that name only what exists pass, and keep who checked them', () => {
+  const { data } = goodFile();
+  const { written, problems } = guarded(data);
+  assert.deepEqual(problems, []);
+  assert.deepEqual(Object.keys(written.chapters), ['M4.1']);
+  assert.equal(written.chapters['M4.1'].checked.revision, '4403c52');
+  assert.equal(written.asked[0].checked.by, 'a test');
+});
+
+test('a written part that names what the model lacks fails the guard, saying which', () => {
+  const good = goodFile();
+  const faults = (change) => {
+    const data = structuredClone(good.data);
+    change(data.chapters['M4.1'], data);
+    return guarded(data).problems.join(' | ');
+  };
+  const source = (line) => faults((chapter) => { chapter.check[0].source = line; });
+  assert.match(source('core/nowhere/gone.py::run'), /no file core\/nowhere\/gone\.py in the model/);
+  assert.match(source(`${good.base}::not_a_function`), /defines no not_a_function/);
+  assert.match(source('__init__.py::main'), /could be .* or .*: name more of its path/);
+  assert.match(source(`${good.base}`), /is not a source/);
+  assert.match(source('rl.not_a_setting'), /is not a source/);
+  assert.match(source('not_a_job_nightly'), /is not a source/);
+  assert.match(source('KT section 99'), /no section 99/);
+  assert.match(source(`${good.key} = 123456`), /is not 123456/);
+  assert.match(source(' · '), /the source is empty/);
+  assert.match(source(`${good.base}::${good.symbol} · gone.py::x`), /no file gone\.py/);
+  // the same faults said in the words of a text, with or without backticks
+  const said = (words) => faults((chapter) => { chapter.why = [words]; });
+  assert.match(said('Read gone_module.py first.'), /no file gone_module\.py/);
+  assert.match(said(`It calls ${good.base}::nothing_here.`), /defines no nothing_here/);
+  assert.match(said('The setting rl.not_a_setting decides.'), /no setting rl\.not_a_setting/);
+  assert.match(said('The job `not_a_job_nightly` runs.'), /`not_a_job_nightly` is in backticks/);
+  assert.match(said('It calls `no_such_function()`.'), /`no_such_function\(\)` is in backticks/);
+  assert.match(said('A `backtick left open.'), /backtick is not closed/);
+  assert.match(faults((chapter) => { chapter.example.steps[0].text = 'See gone.py.'; }), /gone\.py/);
+  assert.match(faults((chapter) => { chapter.example.table.rows[0][0] = 'gone.py'; }), /gone\.py/);
+  assert.match(faults((chapter) => { chapter.check[2].a = { manager: 'Fine.', developer: 'gone.py' }; }),
+    /gone\.py/);
+  assert.match(faults((_, data) => { data.asked[0].passages[0].source = 'gone.py::x'; }), /asked what-then/);
+  assert.match(faults((_, data) => { data.asked[0].note = 'See gone.py.'; }), /asked what-then/);
+});
+
+test('a name of code written in plain words must exist too', () => {
+  const said = (words) => {
+    const data = structuredClone(goodFile().data);
+    data.chapters['M4.1'].why = [words];
+    return guarded(data).problems.join(' | ');
+  };
+  assert.match(said('It calls compute_nothing_at_all() first.'), /compute_nothing_at_all\(\) is no function/);
+  assert.match(said('It calls nothing_at_all(stock, day) first.'), /nothing_at_all\(\) is no function/);
+  assert.match(said('It calls nothing().'), /nothing\(\) is no function/);
+  assert.match(said('The job nightly_gone_job runs it.'), /no job nightly_gone_job/);
+  assert.match(said('The gone_nightly job runs it.'), /no job gone_nightly/);
+  assert.match(said('It returns a ForecastResultThatIsGone.'), /ForecastResultThatIsGone is written as a class/);
+  assert.match(said('See ./core/gone_entirely.py for it.'), /no file core\/gone_entirely\.py/);
+  assert.match(said('See tools/v1.2/gone.py now.'), /no file tools\/v1\.2\/gone\.py/);
+  assert.match(said('The rl.gone_setting decides.'), /no setting rl\.gone_setting/);
+  assert.match(said('The portfolio.autopilot.gone key.'), /no setting portfolio\.autopilot\.gone/);
+});
+
+test('words that name no code of ours, and the code that is there, pass', () => {
+  const part = SUBS.find((s) => s.id === 'M4.1');
+  const [file, symbol] = part.code[0].split('::');
+  const store = MODEL.stores.find((s) => s.path.includes('/')).path;
+  const job = MODEL.jobs[0].id;
+  const data = structuredClone(goodFile().data);
+  data.chapters['M4.1'].why = [
+    'See docs.python.org, logging.warning, portfolio.executable, events.ndjson and the chat.',
+    'OpenRouter, FastAPI, StockAgent and a RuntimeError; print() it; each stock(s) has a day(s).',
+    `${symbol}() and ${symbol}(stock) run, the job ${job} runs, and InsufficientDataError is raised.`,
+  ];
+  data.chapters['M4.1'].example.steps[0].text = `The store \`${store}\`, the page `
+    + `\`docs/architecture-map/model.json\`, \`${file}::${symbol}()\` and \`OpenRouter\`.`;
+  assert.deepEqual(guarded(data).problems, []);
+  // a path the repository does not have, or one the guard must not ask about, is refused
+  for (const token of ['docs/architecture-map/gone.json', '../outside.txt', '.env', 'analysis_data/.secret',
+    '/etc/hostname', 'gone.json']) {
+    const other = structuredClone(goodFile().data);
+    other.chapters['M4.1'].why = [`It reads \`${token}\`.`];
+    assert.match(guarded(other).problems.join(), /is in backticks but is not/, token);
+  }
+});
+
+test('the build’s own step stops on a bad written file, and says which', () => {
+  const folder = mkdtempSync(path.join(tmpdir(), 'atlas-written-parts-'));
+  try {
+    const atlasDir = path.join(folder, 'atlas');
+    const written = path.join(folder, 'model', 'curated', 'atlas');
+    mkdirSync(written, { recursive: true });
+    mkdirSync(atlasDir);
+    // JSON is YAML, so the build's own step runs here without the build's YAML package
+    const build = () => writtenParts({ atlasDir, repo: REPO, model: MODEL, parse: JSON.parse });
+    assert.deepEqual(build(), { chapters: {}, asked: [] }, 'no files, nothing written');
+    writeFileSync(path.join(written, 'README.md'), 'not a chapter file');
+    writeFileSync(path.join(written, 'golden.yaml'), '[]');
+    assert.deepEqual(build(), { chapters: {}, asked: [] }, 'the golden questions are not chapters');
+    const file = path.join(written, 'M4.yaml');
+    writeFileSync(file, JSON.stringify(goodFile().data));
+    assert.equal(Object.keys(build().chapters).join(), 'M4.1');
+    const bad = goodFile().data;
+    bad.chapters['M4.1'].check[0].source = 'close_verifier.py::gone_function';
+    writeFileSync(file, JSON.stringify(bad));
+    assert.throws(build, /curated\/atlas: .*defines no gone_function/);
+    writeFileSync(file, '{ not json');
+    assert.throws(build, /curated\/atlas\/M4\.yaml cannot be read/);
+    rmSync(file);
+    writeFileSync(path.join(written, 'M4.yml'), JSON.stringify(goodFile().data));
+    assert.throws(build, /a chapter file is <module>\.yaml/, 'a wrong ending is not passed over');
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+  // and the page's build takes its written parts from that step
+  const config = read('tools', 'architecture_map', 'atlas', 'vite.config.mjs');
+  assert.match(config, /const written = writtenParts\(\{ atlasDir: here, repo: REPO, model, parse \}\);/);
+});
+
+test('ordinary words and file names that are not code pass', () => {
+  const { data } = goodFile();
+  data.chapters['M4.1'].why = ['E.g. TREES.md, events.jsonl and config.yaml, v2.5, 15 s, M4.1.',
+    'The rows come from the code, and `rl.learning_mode` with it.'];
+  assert.deepEqual(guarded(data).problems, []);
+});
+
+test('a setting may be named by a value it has, or by the group its keys begin with', () => {
+  const setting = MODEL.switches.find((s) => typeof s.default === 'number' && s.key.includes('.'));
+  const { data } = goodFile();
+  data.chapters['M4.1'].check[0].source = `${setting.key} = ${setting.default.toFixed(1)}`;
+  data.chapters['M4.1'].why = [`The \`${setting.key.split('.')[0]}\` settings.`];
+  assert.deepEqual(guarded(data).problems, []);
+});
+
+test('a file with a broken shape is refused', () => {
+  const shapeOf = (change, name = 'M4.yaml') => {
+    const data = structuredClone(goodFile().data);
+    change(data);
+    return mergeWritten(MODEL, [{ name, data }]).problems.join(' | ');
+  };
+  const chapter = (data) => data.chapters['M4.1'];
+  assert.match(shapeOf(() => {}, 'notes.yaml'), /a chapter file is <module>\.yaml/);
+  assert.match(shapeOf(() => {}, 'M99.yaml'), /a chapter file is <module>\.yaml/);
+  assert.match(shapeOf(() => {}, 'M5.yaml'), /chapters\.M4\.1 is not M5 or one of its parts/);
+  assert.match(shapeOf((d) => { d.chapters = { 'M4.99': chapter(d) }; }), /is not M4 or one of its parts/);
+  assert.match(shapeOf((d) => { delete d.checked; }), /lacks checked/);
+  assert.match(shapeOf((d) => { d.checked.revision = 4403; }), /revision must be text: quote it/);
+  assert.match(shapeOf((d) => { d.checked.date = '1 Dec'; }), /date must be YYYY-MM-DD/);
+  assert.match(shapeOf((d) => { d.extra = 1; }), /unknown keys extra/);
+  assert.match(shapeOf((d) => { chapter(d).check.pop(); }), /check must be a list of exactly 3/);
+  assert.match(shapeOf((d) => { chapter(d).why = []; }), /why must be a list of 1 to 3/);
+  assert.match(shapeOf((d) => { chapter(d).why = ['a', 'b', 'c', 'd']; }), /why must be a list of 1 to 3/);
+  assert.match(shapeOf((d) => { chapter(d).why = [{ manager: 'only' }]; }), /must be text, or \{manager, developer\}/);
+  assert.match(shapeOf((d) => { chapter(d).why = [{ manager: 'a', developer: ' ' }]; }), /both texts/);
+  assert.match(shapeOf((d) => { chapter(d).story = 'x'; }), /unknown keys story/);
+  assert.match(shapeOf((d) => { d.chapters['M4.1'] = {}; }), /has no written part/);
+  assert.match(shapeOf((d) => { chapter(d).example.table.rows = [['1']]; }), /rows\[0\] must be a list of exactly 2/);
+  assert.match(shapeOf((d) => { delete chapter(d).example.note; }), /example lacks note/);
+  assert.match(shapeOf((d) => { delete chapter(d).check[1].source; }), /check\[1\] lacks source/);
+  assert.match(shapeOf((d) => { d.asked.push(structuredClone(d.asked[0])); }), /id what-then is used twice/);
+  assert.match(shapeOf((d) => { d.asked[0].id = 'Two Words'; }), /lower-case words joined by dashes/);
+  assert.match(shapeOf((d) => { d.asked[0].at = 'M5'; }), /at is not M4 or one of its parts/);
+  assert.match(shapeOf((d) => { d.asked[0].passages = []; }), /passages must be a list of at least 1/);
+  assert.match(shapeOf((d) => { delete d.chapters; delete d.asked; }), /holds no chapter and no asked question/);
+  assert.match(mergeWritten(MODEL, [{ name: 'M4.yaml', data: null }]).problems.join(), /must be a map/);
+  // the same question id in two files is also used twice
+  const two = [{ name: 'M4.yaml', data: goodFile().data },
+    { name: 'M5.yaml', data: { checked: goodFile().data.checked,
+      asked: [{ ...structuredClone(goodFile().data.asked[0]), at: 'M5' }] } }];
+  assert.match(mergeWritten(MODEL, two).problems.join(), /id what-then is used twice/);
+  assert.deepEqual(mergeWritten(MODEL, []), { written: { chapters: {}, asked: [] }, problems: [] });
+});
+
+test('a source is split at its middle dots', () => {
+  assert.deepEqual(splitSource('a.py::b · rl.x = 1.0 · KT section 5'),
+    ['a.py::b', 'rl.x = 1.0', 'KT section 5']);
+  assert.deepEqual(filesNamed(MODEL, 'services/api/server.py'), ['services/api/server.py']);
+});
+
+test('the page’s written parts still name only what the code and the model have', () => {
+  // after a rename this fails until the writing, and then the page, are put right
+  assert.deepEqual(checkWritten(MODEL, embedded('written'), READING), []);
+  const folder = path.join(REPO, 'tools', 'architecture_map', 'atlas');
+  const files = writtenFiles(folder);
+  const held = embedded('written');
+  assert.equal(files.length > 0, Object.keys(held.chapters).length + held.asked.length > 0,
+    'the page holds writing exactly when the folder has chapter files');
 });

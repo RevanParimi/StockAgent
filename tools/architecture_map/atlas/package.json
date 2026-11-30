@@ -13,5 +13,8 @@
     "vite": "7.3.7",
     "vite-plugin-singlefile": "2.3.4",
     "yaml": "2.8.4"
+  },
+  "dependencies": {
+    "elkjs": "0.12.1"
   }
 }

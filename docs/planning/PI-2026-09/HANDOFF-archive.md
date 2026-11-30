@@ -14,6 +14,16 @@ this file, directly below the line that ends this note.
 
 ---
 
+## 1 Dec, early (autopilot): ATLAS-2's entry, moved when ATLAS-3 was accepted
+
+- **ATLAS-2 done** ([receipt](evidence/ATLAS-2.md); light; nothing the app runs): the real
+  [Atlas](../../architecture-map/atlas.html) ([how to open](../../architecture-map/README.md#the-atlas)):
+  the Tree with branches that unfold, a chapter for all 12 modules and 52 parts (when it runs,
+  stores, settings, code), manager and developer voices, light and dark, Ctrl-K search. ATLAS-1's
+  mockup is gone. Opus found 3 medium faults and 8 low ones; fixed. The logic trees and the written
+  parts come with ATLAS-3 on. **A change that moves or deletes a `.py` file now also rebuilds the
+  Atlas** (its link test fails otherwise).
+
 ## 30 Nov, night (autopilot): ATLAS-1's entry, moved when ATLAS-2 was accepted
 
 - **ATLAS-1 done** ([receipt](evidence/ATLAS-1.md); light; nothing the app runs): the Atlas's

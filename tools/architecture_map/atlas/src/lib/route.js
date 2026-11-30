@@ -1,9 +1,8 @@
 // The Atlas's addresses (docs/architecture-map/ATLAS-SPEC.md section 2). No browser in here.
 import { moduleOf, nameOf } from './atlas.js';
 
-// The sections an address may name. The later cards draw why, how, example, check and ask.
+// The sections an address may name, in the chapter's order. A module has no `how` of its own.
 export const SECTIONS = ['why', 'how', 'example', 'when', 'io', 'settings', 'code', 'check', 'ask'];
-export const DRAWN_SECTIONS = ['when', 'io', 'settings', 'code'];
 
 const split = (hash) => {
   const text = String(hash ?? '');

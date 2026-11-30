@@ -268,9 +268,11 @@ StockAgent-main/
 │       ├── model/                 # The architecture map's model (MAP-001): generate.py writes
 │       │                          #  docs/architecture-map/model.json and TREES.md from the code
 │       │                          #  and curated/ (YAML); check.py is the CI guard
-│       ├── atlas/                 # The Atlas's page (ATLAS-2): its own npm project (plain DOM,
-│       │                          #  Vite); npm run build writes docs/architecture-map/atlas.html
-│       │                          #  from model.json and model/curated/atlas.yaml
+│       ├── atlas/                 # The Atlas's page (ATLAS-2, ATLAS-3): its own npm project
+│       │                          #  (plain DOM, Vite, ELK for flowcharts); npm run build writes
+│       │                          #  docs/architecture-map/atlas.html from model.json,
+│       │                          #  model/curated/atlas.yaml and model/curated/atlas/*.yaml
+│       │                          #  (the written parts, held to the model by src/lib/written.js)
 │       └── viewer/                # The map's page (MAP-002): its own npm project (React,
 │                                  #  three.js, ELK): the world, the panel, the day on the
 │                                  #  clock, one stock's trace, the tour, the code galaxy and

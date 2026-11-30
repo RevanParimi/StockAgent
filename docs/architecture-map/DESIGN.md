@@ -348,7 +348,10 @@ The layout rule is [ATLAS-SPEC.md section 3](ATLAS-SPEC.md#3-the-tree-layout-rul
 | Voice switch | two joined buttons, Manager and Developer, 40 px | the chosen one is filled `lit`, `aria-pressed` |
 | Leaf card | `sheet`, 6 px family bar, 14 px radius: ID, name, one line | hover `sunk`; a leaf on a twig of the branch's stem |
 | Outline | module list; the current module opens | current chapter `lit`, `aria-current="page"`; folded under "Outline" on a narrow screen |
-| Logic tree row | monospace on `sunk`; CSS guides; a 34 px fold button | folded or open (`aria-expanded`); the word marks the node, the colour repeats it |
+| Logic tree row | monospace on `sunk`; CSS guides (dashed to a decision's branch); a 28 × 34 px fold button; the mark's word in a ring of its colour | folded or open (`aria-expanded`), a folded line saying how much it holds; the word marks the node, the colour repeats it |
+| Code mark and hint | a **‹/› code** button in `link` on the line; the hint is a `sheet` box with a `line` border holding `file::function` links | pointing at the line shows it over the tree, letting the pointer through; the button's hover or focus makes it followable; a click opens it in the tree (`aria-expanded`); `Esc` puts it away |
+| Flowchart | SVG on `sunk`: boxes `sheet`; a decision is a `cond` hexagon, a start an `ink` pill, an outcome an `outcome` pill, details a dashed list; `line` arrows, thicker for what follows | a box that names code takes a `focus` ring and shows its names under the chart; Smaller, Larger, Fit, 100% |
+| Empty slot | `sunk`, 1 px dashed `line`, 10 px radius: "Not written yet." and what will be there | |
 | Callout | 4 px `litline` bar on `sheet` | |
 | Clock ring | a 24-hour ring, ticks each hour, 00 06 12 18, a `lit` marker and hand at the job's time; the time in words, on the side the hand is not. One ring for each time of a job; beside them the job's name, when and what it does | |
 | Store card | `sheet`, 12 px radius: how the part uses it (in words), the store's name, what it holds, its path (developer), then the other parts that use it as 28 px pills | long contents fold under their first clause |

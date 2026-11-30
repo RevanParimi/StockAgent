@@ -13,6 +13,7 @@ import { setupSearch } from './ui/search.js';
 const embedded = (id) => JSON.parse(document.getElementById(id).textContent);
 const model = embedded('model');
 const curated = embedded('atlas');
+const written = embedded('written');
 const problems = checkTiers(model, curated);
 if (problems.length) throw new Error(`curated/atlas.yaml cannot draw this model: ${problems.join('; ')}`);
 
@@ -35,6 +36,7 @@ function showVoice(dev) {
 const ctx = {
   model,
   curated,
+  written,
   index: indexModel(model),
   isDev: () => root.dataset.voice === 'developer',
   // the reader's own switch: the one thing about the voice that is kept

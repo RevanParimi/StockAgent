@@ -4,8 +4,9 @@ What ATLAS-2 to ATLAS-9 build. The design was chosen by the owner on 29 Nov 2026
 recommendations of [ATLAS-BRAINSTORM.md](ATLAS-BRAINSTORM.md) section 11). The look is in
 [DESIGN.md](DESIGN.md) section 11; the interface checks are [UI-CHECKLIST.md](UI-CHECKLIST.md).
 ATLAS-2 built the page ([atlas.html](atlas.html): the Tree, the Book's generated sections and
-search); how to open and rebuild it is in the [README](README.md#the-atlas). ATLAS-1's throwaway
-mockup, which drew one slice of this spec, went when the page landed.
+search) and ATLAS-3 added the live logic trees, the whole chapter template and the guard of the
+written parts; how to open and rebuild it is in the [README](README.md#the-atlas). ATLAS-1's
+throwaway mockup, which drew one slice of this spec, went when the page landed.
 
 Developer documentation: nothing here ships in the app, and the app reads none of it.
 
@@ -45,12 +46,13 @@ atlas.html
 - **Theme:** light first. The button flips it and keeps the choice the same way.
 - **Back and Forward** move through the addresses. The page title names what is open
   (`M4.1 Monthly forecast · StockAgent Atlas`).
-- **No dead ends:** an unknown address shows the Tree and says the address was not found; a leaf
-  whose chapter has no written content yet shows its generated sections and says the writing comes
-  later. A stop past a Story's end shows the last stop and corrects the address.
+- **No dead ends:** an unknown address shows the Tree and says the address was not found; a
+  chapter with no written content shows its generated sections and a labelled empty slot for each
+  written one ("Not written yet. This is where …"). A stop past a Story's end shows the last stop
+  and corrects the address.
   Until ATLAS-7 and ATLAS-8 draw them, an `ask` or `story` address shows the Tree and says that
-  part is not built yet. A section a chapter does not draw yet opens the chapter and marks the
-  note that says it comes later.
+  part is not built yet. A module has no logic tree: its `how` address opens the chapter and says
+  to open a part.
 - A deep link from the 3D map (`#m=M5.2`) opens `#/book/M5.2` once the map is retired (ATLAS-9).
 
 ## 3. The tree layout rule
@@ -137,6 +139,31 @@ files and schemas): those it lists to developers, so that search can end on them
 - A toggle draws the same nodes as a flowchart (the 3D viewer's `buildFlow` and ELK layout are
   reused). A node that names code shows `file::function` on focus as well as on hover.
 
+**As built (ATLAS-3):**
+
+- A fold button is 28 × 34 px; a folded line says how many lines are folded under it. The tree
+  opens unfolded. Marks are words in a ring of the same colour, before the line's words; a
+  dashed guide leads to a branch of a decision.
+- **Keys**, on a fold button or code mark: ↑ ↓ move by line, Home and End go to the ends, ← folds
+  or goes to the line above, → opens or goes on. Tab works as everywhere, and a key with a
+  modifier is the browser's.
+- **Which code a line names:** a `file::function` of its own part, whole word by whole word; of
+  another part only a name that cannot be an ordinary word (it has an underscore or a capital
+  inside). A line that names code ends in a **‹/› code** button. Pointing at the line shows the
+  hint over the tree **without catching the pointer** (a click meant for the line below reaches
+  it); pointing at the button, or the keyboard's focus on it, lets its links be followed; a
+  click or a tap opens the hint within the tree, moving the lines below down (`aria-expanded`),
+  and again closes it. Escape puts a hint away wherever the focus is. A flowchart box that names
+  code takes the focus and shows its names under the chart.
+- **Copy as text** where the browser refuses the clipboard: the text, selected, in a box.
+- **The flowchart:** `buildFlow` is imported from the viewer (`viewer/src/lib/flow.js`, part of
+  the page's source fingerprint); ELK (`elkjs`, the viewer's pinned version) lays it out in the
+  Atlas's own `ui/flowchart.js`. Text is measured by the same SVG text and styles that draw it,
+  with `text-rendering: geometricPrecision`, so a wide font keeps its words inside the boxes at
+  every zoom. It is drawn when first asked for, fits the width down to 75% (then scrolls, opening
+  on its first box) and has Smaller, Larger, Fit and 100%.
+- The page is about 1.75 MB, most of it ELK.
+
 ## 5. The written content
 
 Only three parts and the asked questions are written by hand (the rest is generated). They live
@@ -174,8 +201,32 @@ checked: {by: ..., date: 2026-12-01, revision: 4403c52}
   value serves both.
 
 - **A source** is one or more of: `file.py::function` (the function must exist in a file the
-  model lists), a setting key in `model.switches`, a job id, or `KT section N`. ATLAS-3's guard
-  fails the build when a written part names a file, function, setting or job the model lacks.
+  model lists), a setting key in `model.switches`, a job id, or `KT section N`, written with
+  ` · ` between them. ATLAS-3's guard fails the build when a written part names a file, function,
+  setting or job the model lacks.
+- **What the guard checks** (`atlas/src/lib/written.js`; the logic tests run it again on the
+  built page against today's model and code, so a rename shows up):
+  - **Sources.** A file may be named by its end (`close_verifier.py`) when only one file of the
+    model ends so; a function by its name or `Class.method`. The finder reads Python as the map's
+    own check does (not from strings, comments or inside a function), and also takes a method by
+    its bare name. A source may say a setting's value (`rl.close_verify_tolerance_pct = 1.0`): it
+    must be the repository default or the value KT section 1 states. A KT section must be one of
+    the technical design's.
+  - **A name in backticks** must be a Python file of the model, `file::function`, a function or
+    class of one, a setting key or group, a job id, a store's path, another file the model lists,
+    a path from the top of the repository that exists, or a name in `NOT_OUR_CLASSES`. So write a
+    value or a made-up name without backticks.
+  - **Plain words** are checked only where they look like code: `name.py` and
+    `file.py::name` (also after `./`); a dotted word that begins as a setting key does and has an
+    underscore or three parts (`logging.warning` passes); a call, `name()` or
+    `name_with_underscores(…)`; a name written as a class is (`InsufficientDataError`; products'
+    names and Python's own errors are listed in `NOT_OUR_CLASSES`); and `job some_name`.
+    **Any other plain word is not checked**: put a code name in backticks when it must not go
+    stale (a `snake_case` word may be a value, such as front_loaded).
+  - A chapter file is `<module>.yaml`; its keys are that module and its parts; `why` is one to
+    three lines, `check` exactly three, `checked` (with a quoted `revision`) is required, asked
+    ids are unique. `golden.yaml` is ATLAS-7's. The page holds `{chapters, asked}`, each entry
+    with its file's `checked` line.
 - **Style** (owner, 29 Nov 2026): plain, well-formatted sentences; a tree only where the point is
   structure or branching. Production values only from KT section 1.
 - **A made-up example says so.** One built from running the code states which functions made it,
@@ -259,6 +310,7 @@ scripts off (`.npmrc`), in a sibling package `tools/architecture_map/atlas/` who
   not built from the committed source or its model part differs from `model.json`.
 - **No framework beyond need:** no three.js, no router, no state library. React is allowed only
   if ATLAS-2 shows it saves code; ATLAS-1's mockup showed that plain DOM code is enough.
+  ATLAS-3 adds one runtime package, `elkjs`, for the flowcharts.
 - **No new browser-test tool:** Playwright, already installed, from disk with the network off.
   Browser tests run through `scripts/ci/guarded_suite.py` and join CI's one-file-at-a-time steps.
 - **The pure logic** (layout order, passage cutting, ranking) lives in modules Node can import
@@ -288,7 +340,7 @@ scripts off (`.npmrc`), in a sibling package `tools/architecture_map/atlas/` who
 | ATLAS-6 | The writing for M9 to M12 (18 sub-modules), after MOD-9 to MOD-12 | 5 |
 | ATLAS-7 | Tier 0 and tier 2, the golden set | 6 |
 | ATLAS-8 | The three Stories, the overlays, the glossary | 7 |
-| ATLAS-9 | At the owner's word: removes the 3D viewer and its tests, points the README, AGENTS.md rule and CI at `atlas.html` | 2 |
+| ATLAS-9 | At the owner's word: removes the 3D viewer and its tests (first moving `viewer/src/lib/flow.js` into the Atlas, which draws its flowcharts with it), points the README, AGENTS.md rule and CI at `atlas.html` | 2 |
 
 ## 11. Found while building the mockup
 

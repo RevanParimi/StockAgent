@@ -1,14 +1,14 @@
-# Current handoff - 2026-11-30 (ATLAS-2 done; next ATLAS-3)
+# Current handoff - 2026-12-01 (ATLAS-3 done; next MOD-1)
 
 ## Now
 
-- **ATLAS-2 done** ([receipt](evidence/ATLAS-2.md); light; nothing the app runs): the real
-  [Atlas](../../architecture-map/atlas.html) ([how to open](../../architecture-map/README.md#the-atlas)):
-  the Tree with branches that unfold, a chapter for all 12 modules and 52 parts (when it runs,
-  stores, settings, code), manager and developer voices, light and dark, Ctrl-K search. ATLAS-1's
-  mockup is gone. Opus found 3 medium faults and 8 low ones; fixed. The logic trees and the written
-  parts come with ATLAS-3 on. **A change that moves or deletes a `.py` file now also rebuilds the
-  Atlas** (its link test fails otherwise).
+- **ATLAS-3 done** ([receipt](evidence/ATLAS-3.md); light; nothing the app runs): each of the
+  52 parts' chapters in the [Atlas](../../architecture-map/atlas.html) has its live logic tree
+  (folds, arrow keys, Copy as text, `file::function` hints) and a flowchart toggle; the written
+  parts are labelled empty slots, with a guard that stops the build when writing in
+  `curated/atlas/` names what is not there. Opus found 2 medium and 3 low faults; fixed. **A change
+  to the viewer's `lib/flow.js` now also rebuilds the Atlas** (so does a `.py` file moved or
+  deleted).
 - **LOG-2 done** ([C2 review](evidence/LOG-2-C2-review.md); `eb659b3`, **not deployed**: push
   pending). Production keeps step B's records since 13:56 IST and C1's trims since 15:43 IST; it
   writes over C2's files until the push. Watches `LOG-2-W1`, `W2` (from 1 Dec), `W3` (from 30
@@ -30,9 +30,9 @@
   Steps B to E not before 23 Dec.
 - **SA-036** (A, C, D done and deployed): watches `W1` (from 2 Dec), `W2`, `W3` (from 1 Dec);
   B-80, B-82. Step B waits for 1 Dec's 09:00 forecast.
-- **Next `continue`:** **[ATLAS-3](stories/ATLAS-3.md)** (the Atlas to ATLAS-8; ATLAS-9 at your
-  word), with MOD-1 to MOD-12 ([docs/modules/](../../modules/README.md)) before the writing that
-  draws on them; then **FIX-037** and the queue to **PR-010**. From 1 Dec, the due watches are
+- **Next `continue`:** **[MOD-1](stories/MOD-1.md)** (then MOD-2 to MOD-4, then
+  [ATLAS-4](stories/ATLAS-4.md); to ATLAS-8, with each [module deep dive](../../modules/README.md)
+  before the writing that draws on it; ATLAS-9 at your word); then **FIX-037** and the queue to **PR-010**. From 1 Dec, the due watches are
   read first, and PR-019 (once `PR-014-D1` is read) and SA-036 step B come before PR-010; PR-044
   after `PR-043-W2` (4 Dec). Left of your 28 Nov order: `PR-032-B1`, after `PR-043-W2` and the
   deploy with B-62.
@@ -43,7 +43,7 @@
   outside the working folders can hold an autopilot phase on a prompt.
 - **Git:** CI green on `a1fab4c` (run 46397978645, read 17:40 IST; Railway `e394416a`
   SUCCESS, `/health` 200 at 18:57 IST). Unpushed on `main`: from `22095a8` (LOG-2 C2's records)
-  through the merge `eb659b3` (code) to ATLAS-2's commit: push pending, next window **2 Dec
+  through the merge `eb659b3` (code) to ATLAS-3's commit: push pending, next window **2 Dec
   00:10 IST** (none on 1 Dec, the 1st of the month), after the full suite on that commit. The
   next session runs `check_github_ci.py` after a push.
 
@@ -53,7 +53,7 @@
   keeps chat turns past 7 days and a dead message's text (account deletion erases both); C1
   lets working memory and model proposals a cap refuses go, and keeps every trim; C2 lets push
   subscriptions, bookkeeping and caches be written over (B-99). Say if any should change. Price files past 550 sessions stay deleted unless you want them (4 MB a month).
-- **The Atlas:** open [atlas.html](../../architecture-map/atlas.html), or look at ATLAS-2's phone
+- **The Atlas:** open [atlas.html](../../architecture-map/atlas.html), or look at ATLAS-3's phone
   screenshots sent to your app; the cards go on unless you redirect. ATLAS-9 waits for "retire the
   3D map".
 - **[FIX-037](stories/FIX-037.md)** (a failed NSE close is remembered for the day, so a sale or ADD

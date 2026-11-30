@@ -65,7 +65,7 @@ a:hover { text-decoration-thickness: 2px; }
 a:active { background-color: var(--lit); color: var(--ink); }
 summary:hover { background-color: var(--sunk); }
 summary:active { background-color: var(--lit); }
-.outline a:active, .uses a:active, .results a:active, .voice button:active { background: var(--lit); }
+.outline a:active, .uses a:active, .results a:active, .voice button:active, .seg button:active { background: var(--lit); }
 code { font-family: var(--mono); font-size: 14px; overflow-wrap: anywhere; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 /* the page takes focus after a move, so a bar at its top says where focus is: a ring round
@@ -106,18 +106,18 @@ main { display: block; max-width: 1180px; margin: 0 auto; padding: 16px; padding
 .stamp p { max-width: none; }
 noscript { display: block; padding: 16px; }
 
-.voice { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-.voice button { min-height: 40px; padding: 4px 14px; border: 0; background: var(--sheet); font-size: 14px; }
-.voice button:hover { background: var(--sunk); }
-.voice button[aria-pressed="true"] { background: var(--lit); font-weight: 600; }
-.voice button:focus-visible { outline-offset: -3px; }
+.voice, .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.voice button, .seg button { min-height: 40px; padding: 4px 14px; border: 0; background: var(--sheet); font-size: 14px; }
+.voice button:hover, .seg button:hover { background: var(--sunk); }
+.voice button[aria-pressed="true"], .seg button[aria-pressed="true"] { background: var(--lit); font-weight: 600; }
+.voice button:focus-visible, .seg button:focus-visible { outline-offset: -3px; }
 :root[data-voice="manager"] .dev-only { display: none; }
 :root[data-voice="developer"] .manager-only { display: none; }
 .crumbs { font-size: 14px; color: var(--muted); margin: 0 0 6px; }
 .crumbs a { display: inline-block; padding: 4px 0; }
 .back { display: inline-flex; align-items: center; min-height: 44px; }
 .callout { border-left: 4px solid var(--litline); background: var(--sheet); padding: 8px 12px; border-radius: 0 10px 10px 0; }
-.later.asked { background: var(--lit); color: var(--ink); }
+.slot { background: var(--sunk); border: 1px dashed var(--line); border-radius: 10px; padding: 10px 12px; color: var(--ink2); }
 
 /* the groups: one colour family for each, never the only cue (every module shows its ID and name) */
 .g-platform { --group: var(--g-platform); }
@@ -225,6 +225,89 @@ td:first-child { min-width: 0; }
 .files li { margin: 4px 0; overflow-wrap: anywhere; }
 .files a { display: inline-block; padding: 3px 0; font: 14px/1.5 var(--mono); text-underline-offset: 5px; }
 
+/* a part's logic tree: the owner's indentation, with the connectors drawn by CSS */
+.logictools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+.treetools { display: flex; flex-wrap: wrap; gap: 6px; }
+.treetools[hidden] { display: none; }
+.logictools .btn, .flowtools .btn { min-height: 40px; padding: 4px 12px; font-size: 14px; }
+.legend { max-width: none; }
+.copybox textarea { width: 100%; font: 14px/1.5 var(--mono); background: var(--sheet); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+.ltreebox { background: var(--sunk); border-radius: 12px; padding: 10px 10px 10px 8px; font: 14px/1.5 var(--mono); }
+.ltree, .ltree ul { list-style: none; margin: 0; padding: 0; }
+.ltree ul { margin-left: 16px; }
+.ltree ul > li { position: relative; padding-left: 14px; }
+.ltree ul > li::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: 1.5px solid var(--line); }
+.ltree ul > li:last-child::before { bottom: auto; height: 17px; }
+.ltree ul > li::after { content: ""; position: absolute; left: 0; top: 17px; width: 12px; border-top: 1.5px solid var(--line); }
+.ltree ul > li.branch::after { border-top-style: dashed; }
+.lrow { position: relative; display: flex; align-items: flex-start; gap: 6px; min-height: 36px; }
+.fold, .nofold { flex: 0 0 28px; height: 34px; }
+/* a line with nothing under it keeps the fold's place, and its guide runs on to its words */
+.nofold { position: relative; }
+.ltree ul .nofold::before { content: ""; position: absolute; left: -2px; right: 4px; top: 17px; border-top: 1.5px solid var(--line); }
+.ltree ul > li.branch > .lrow > .nofold::before { border-top-style: dashed; }
+.fold { display: inline-flex; align-items: center; justify-content: center; padding: 0; background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; font: 14px/1 var(--sans); }
+.fold::before { content: "\25BE"; }
+.fold[aria-expanded="false"]::before { content: "\25B8"; }
+.fold:hover, .codemark:hover { background: var(--sunk); }
+.fold:active, .codemark:active { background: var(--lit); }
+.lbody { flex: 1 1 0; min-width: 0; padding: 6px 0; }
+.lwords { white-space: pre-wrap; overflow-wrap: anywhere; }
+.tone-if > .lrow .lwords { color: var(--cond); }
+.tone-stop > .lrow .lwords { color: var(--stop); }
+.tone-outcome > .lrow .lwords { color: var(--outcome); }
+.mark { display: inline-block; margin-right: 6px; padding: 0 5px; border: 1px solid currentColor; border-radius: 4px; font: 600 12px/1.4 var(--sans); }
+.mark-then { color: var(--muted); }
+.mark-if { color: var(--cond); }
+.mark-stop { color: var(--stop); }
+.mark-outcome { color: var(--outcome); }
+.foldednote { display: none; font: 13px/1.5 var(--sans); }
+.folded > .lrow .foldednote { display: inline; }
+.codemark { display: inline-flex; align-items: center; justify-content: center; min-height: 26px; min-width: 26px; margin-left: 6px; padding: 0 6px; background: var(--sheet); color: var(--link); border: 1px solid var(--line); border-radius: 6px; font: 12px/1 var(--mono); vertical-align: baseline; }
+/* pointing at a line shows its code without catching the pointer, so that the lines below can
+   still be pointed at and clicked; the button lets the names be followed, or opens them in
+   the tree (a click or a tap) */
+.codehint { display: none; position: absolute; z-index: 5; left: 34px; right: 0; top: 100%; padding: 6px 10px; background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; font: 13px/1.6 var(--sans); pointer-events: none; }
+/* the way from the button down to the names is part of them, so they stay while it is crossed */
+.codehint::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 14px; }
+.codehint a, .flowcode a { display: inline-block; padding: 2px 0; font: 13px/1.6 var(--mono); overflow-wrap: anywhere; }
+.lrow:hover .codehint { display: block; }
+/* :focus-within, not :focus-visible: it holds while Tab moves from the button to a link */
+.codeat:hover .codehint, .codeat:focus-within .codehint { display: block; pointer-events: auto; }
+.lrow.pinned .codehint { display: block; position: static; margin: 4px 0 2px; pointer-events: auto; }
+.lrow.pinned .codehint::before { display: none; }
+.lrow.dismissed .codehint { display: none; }
+
+/* the same logic as a flowchart */
+.flowtools { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.flowtools .btn { min-width: 44px; }
+.flowcode { max-width: none; }
+.flowscroll { overflow: auto; overscroll-behavior: contain; background: var(--sunk); border-radius: 12px; padding: 8px; max-width: 100%; max-height: 80vh; }
+.flow svg { display: block; margin: 0 0 12px; }
+/* geometricPrecision: a chart drawn smaller or larger keeps its words' widths, so that what the
+   ruler measured holds at every zoom (hinting changes them by several per cent) */
+.flow svg text, .ruler text { font: 13px var(--sans); text-rendering: geometricPrecision; }
+.flow svg .codeline, .ruler .codeline { font: 12px var(--mono); }
+.ruler { position: absolute; left: -9999px; top: 0; width: 0; height: 0; overflow: hidden; visibility: hidden; }
+.flow .shape { fill: var(--sheet); stroke: var(--line); stroke-width: 1; }
+.flow .fnode-start .shape { stroke: var(--ink); stroke-width: 2; }
+.flow .fnode-decision .shape { stroke: var(--cond); stroke-width: 1.5; }
+.flow .fnode-end .shape { stroke: var(--outcome); stroke-width: 1.5; }
+.flow .fnode-list .shape { stroke-dasharray: 5 3; }
+.flow .hascode { cursor: pointer; }
+.flow .hascode:hover .shape { fill: var(--sunk); }
+.flow .hascode:focus-visible .shape { stroke: var(--focus); stroke-width: 3; }
+.flow .fedge path { stroke: var(--line); stroke-width: 1; }
+.flow .fedge-then path { stroke-width: 1.5; }
+.flow .arrowhead { fill: var(--line); }
+.flow .labelback { fill: var(--sunk); }
+.flow svg .edgelabel, .ruler .edgelabel { font-size: 12px; }
+
+/* the written parts */
+.steps li, .checks li, .passages li { margin: 6px 0; }
+.checked, .source { font-size: 13px; }
+.asked-question { background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 6px 12px; margin: 8px 0; }
+
 /* search */
 dialog { width: min(640px, calc(100% - 24px)); max-height: min(85vh, calc(100% - 24px)); padding: 16px; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; margin: 8vh auto auto; }
 dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
@@ -257,6 +340,9 @@ dialog .btn { align-self: flex-end; flex: 0 0 auto; }
   .tools { margin-left: auto; }
   .tools kbd { display: none; }
   main { padding-top: 12px; }
+  .ltree ul { margin-left: 6px; }
+  .ltree ul > li { padding-left: 12px; }
+  .ltree ul > li::after { width: 10px; }
   .tier { gap: 8px 30px; }
   .three { gap: 8px 6px; }
   .three li { flex: 1 1 0; }

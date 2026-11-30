@@ -1,5 +1,5 @@
 /**
- * ATLAS-2: the committed Atlas in a real browser, opened from disk with the network off, as
+ * ATLAS-2 and ATLAS-3: the committed Atlas in a real browser, opened from disk with the network off, as
  * someone double-clicking the file would. Every page records its console errors and every
  * request; a test that leaves either behind fails.
  *
@@ -9,10 +9,13 @@
  */
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
+// the viewer's own tested pure function: which boxes and arrows a logic tree has
+import { buildFlow } from '../../tools/architecture_map/viewer/src/lib/flow.js';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PAGE = pathToFileURL(path.join(REPO, 'docs', 'architecture-map', 'atlas.html')).href;
@@ -27,7 +30,7 @@ let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser?.close(); });
 
-async function open(t, { hash = '#/tree', size = PHONE, motion = false } = {}) {
+async function open(t, { hash = '#/tree', size = PHONE, motion = false, url = PAGE } = {}) {
   const context = await browser.newContext({
     viewport: { width: size[0], height: size[1] }, offline: true,
     reducedMotion: motion ? 'no-preference' : 'reduce',
@@ -39,11 +42,11 @@ async function open(t, { hash = '#/tree', size = PHONE, motion = false } = {}) {
   page.on('pageerror', (e) => wrong.push(`page error: ${e.message}`));
   page.on('request', (r) => asked.push(r.url()));
   t.after(async () => { await context.close(); });
-  await page.goto(PAGE + hash);
+  await page.goto(url + hash);
   await page.waitForSelector('html[data-ready="true"]', { timeout: 60_000 });
   const clean = () => {
     assert.deepEqual(wrong, [], 'console errors');
-    assert.deepEqual(asked.filter((u) => u.split(/[?#]/)[0] !== PAGE), [],
+    assert.deepEqual(asked.filter((u) => u.split(/[?#]/)[0] !== url), [],
       'the page asks for nothing but itself');
   };
   return { page, clean };
@@ -293,7 +296,13 @@ test('a deep link opens its section, and the voice follows the address and is ke
   assert.equal(await page.locator('#sec-code').count(), 0);
   assert.match(await page.locator('.reading').textContent(), /belongs to one of its parts: open a part/);
   await go(page, '#/book/M4.1/why');
-  assert.ok(await page.locator('.later.asked').isVisible(), 'a part not written yet says so');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'sec-why');
+  assert.match(await page.locator('.slot[data-slot="why"]').textContent(), /Not written yet/);
+  await go(page, '#/book/M4/how');
+  assert.match(await page.locator('.reading .callout').first().textContent(),
+    /A module has no logic tree of its own/);
+  await go(page, '#/book/M4.1/how');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'sec-how');
   // the developer address shows the code, and the choice is kept for the next page
   await go(page, '#/book/M4.1/code?v=dev');
   assert.equal(await page.locator('#sec-code').isVisible(), true);
@@ -649,13 +658,13 @@ const fits = (page) => page.evaluate(() => {
   const bad = [];
   const width = document.documentElement.clientWidth;
   if (document.documentElement.scrollWidth > width) bad.push(`page is ${document.documentElement.scrollWidth} px wide in ${width}`);
-  for (const el of document.querySelectorAll('.pill, .chip, .leafcard, .btn, .voice button, .cards > li, .whenbox, .results a, .uses a')) {
+  for (const el of document.querySelectorAll('.pill, .chip, .leafcard, .btn, .voice button, .seg button, .cards > li, .whenbox, .results a, .uses a, .ltreebox, .lrow, .slot, .asked-question')) {
     if (el.getClientRects().length && el.scrollWidth > el.clientWidth + 1) {
       bad.push(`${el.className}: "${el.textContent.slice(0, 40)}" overflows by ${el.scrollWidth - el.clientWidth}`);
     }
   }
   // and no name breaks inside a word (a hyphen or a slash is a place a line may break)
-  for (const el of document.querySelectorAll('h1, .pill .pnm, .leafcard .nm, .chip, .outline a, .cards strong, .voice button, .nav a, .btn')) {
+  for (const el of document.querySelectorAll('h1, .pill .pnm, .leafcard .nm, .chip, .outline a, .cards strong, .voice button, .seg button, .mark, .nav a, .btn')) {
     if (!el.getClientRects().length) continue;
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
@@ -713,3 +722,512 @@ for (const [size, theme] of [[NARROW, 'light'], [PHONE, 'dark'], [WIDE, 'light']
     clean();
   });
 }
+
+// -- ATLAS-3: the live logic tree --------------------------------------------------------------
+
+const walk = (nodes, parent = null, depth = 0) => nodes
+  .flatMap((node) => [{ node, parent, depth }, ...walk(node.children, node, depth + 1)]);
+const below = (node) => node.children.reduce((n, child) => n + 1 + below(child), 0);
+/** The marks the model's own flags stand for, said here and not taken from the page's code. */
+const marksFor = (node) => [node.then && 'then',
+  node.kind === 'decision' && (node.ends ? 'stop' : 'if'), node.kind === 'end' && 'outcome']
+  .filter(Boolean);
+const MARKS = { then: 'Then', if: 'If', stop: 'Stops here', outcome: 'Outcome' };
+const rowsShown = (page) => page.evaluate(() => [...document.querySelectorAll('.ltree .lrow')]
+  .filter((row) => row.getClientRects().length).length);
+
+test('every part’s chapter shows its whole logic tree, line for line, marked as the model says', SLOW, async (t) => {
+  const { page, clean } = await open(t, { size: WIDE });
+  const inside = await model(page);
+  let lines = 0;
+  for (const part of partsOf(inside)) {
+    await go(page, `#/book/${part.id}`);
+    const shown = await page.evaluate(() => [...document.querySelectorAll('.ltree .lnode')].map((li) => {
+      const row = li.querySelector(':scope > .lrow');
+      return {
+        words: row.querySelector('.lwords').textContent,
+        marks: li.dataset.marks,
+        said: [...row.querySelectorAll('.mark')].map((m) => m.textContent),
+        branch: li.classList.contains('branch'),
+        fold: Boolean(row.querySelector(':scope > .fold')),
+        seen: Boolean(row.getClientRects().length),
+        depth: (() => { let d = 0; for (let up = li.parentElement.closest('.lnode'); up; up = up.parentElement.closest('.lnode')) d += 1; return d; })(),
+      };
+    }));
+    const want = walk(part.logic).map(({ node, parent, depth }) => ({
+      words: node.text, marks: marksFor(node).join(' '), said: marksFor(node).map((m) => MARKS[m]),
+      branch: parent?.kind === 'decision', fold: node.children.length > 0, seen: true, depth,
+    }));
+    assert.deepEqual(shown, want, part.id);
+    lines += want.length;
+  }
+  assert.ok(lines > 700, `${lines} lines`);
+  // a module has no tree of its own
+  await go(page, '#/book/M4');
+  assert.equal(await page.locator('.ltree, .logic').count(), 0);
+  clean();
+});
+
+test('a line folds what is under it; Fold all and Unfold all do it for every line', SLOW, async (t) => {
+  const { page, clean } = await open(t, { hash: '#/book/M5.2', size: WIDE });
+  const inside = await model(page);
+  const part = partsOf(inside).find((s) => s.id === 'M5.2');
+  const all = walk(part.logic);
+  const total = all.length;
+  assert.equal(await rowsShown(page), total);
+  const target = all.findIndex((e) => e.depth > 0 && e.node.children.length > 1);
+  const hidden = below(all[target].node);
+  const row = page.locator('.ltree .lrow').nth(target);
+  const fold = row.locator(':scope > .fold');
+  assert.equal(await fold.getAttribute('aria-expanded'), 'true');
+  assert.equal(await row.locator('.foldednote').isVisible(), false);
+  await fold.click();
+  assert.equal(await fold.getAttribute('aria-expanded'), 'false');
+  assert.equal(await rowsShown(page), total - hidden);
+  assert.match(await row.locator('.foldednote').textContent(), new RegExp(`${hidden} more lines? folded`));
+  assert.equal(await row.locator('.foldednote').isVisible(), true);
+  await fold.click();
+  assert.equal(await rowsShown(page), total);
+  await page.click('.treetools button:has-text("Fold all")');
+  assert.equal(await rowsShown(page), part.logic.length, 'only the first line of each tree is left');
+  assert.equal(await page.locator('.ltree .fold[aria-expanded="true"]').count(), 0);
+  // a folded line opens again without its parts' own folds having been lost: they stay folded
+  await page.locator('.ltree .lrow .fold').first().click();
+  assert.equal(await rowsShown(page), part.logic.length + part.logic[0].children.length);
+  await page.click('.treetools button:has-text("Unfold all")');
+  assert.equal(await rowsShown(page), total);
+  assert.equal(await page.locator('.ltree .fold[aria-expanded="false"]').count(), 0);
+  clean();
+});
+
+test('the keyboard moves through the tree: Tab, the arrows, Home and End', SLOW, async (t) => {
+  const { page, clean } = await open(t, { hash: '#/book/M5.2/how', size: WIDE });
+  const inside = await model(page);
+  const part = partsOf(inside).find((s) => s.id === 'M5.2');
+  await tabTo(page, (f) => f.cls === 'fold');
+  const at = () => page.evaluate(() => {
+    const el = document.activeElement;
+    const items = [...document.querySelectorAll('.ltree .lnode')];
+    return { line: items.indexOf(el.closest('.lnode')), cls: el.className,
+      open: el.getAttribute('aria-expanded') };
+  });
+  // the first stop of the tree is its first line's fold
+  assert.deepEqual(await at(), { line: 0, cls: 'fold', open: 'true' });
+  // End is the last control, Home the first
+  await page.keyboard.press('End');
+  const last = await at();
+  assert.ok(last.line > 0);
+  await page.keyboard.press('ArrowDown');
+  assert.deepEqual(await at(), last, 'there is nothing below the last');
+  await page.keyboard.press('Home');
+  assert.deepEqual(await at(), { line: 0, cls: 'fold', open: 'true' });
+  await page.keyboard.press('ArrowUp');
+  assert.equal((await at()).line, 0, 'there is nothing above the first');
+  // Left folds an open line; Right opens it; Right again goes on
+  await page.keyboard.press('ArrowLeft');
+  assert.deepEqual(await at(), { line: 0, cls: 'fold', open: 'false' });
+  assert.equal(await rowsShown(page), walk(part.logic).length - below(part.logic[0]));
+  await page.keyboard.press('ArrowRight');
+  assert.deepEqual(await at(), { line: 0, cls: 'fold', open: 'true' });
+  assert.equal(await rowsShown(page), walk(part.logic).length);
+  await page.keyboard.press('ArrowRight');
+  const next = await at();
+  assert.ok(next.line > 0 || next.cls === 'codemark', JSON.stringify(next));
+  await page.keyboard.press('ArrowUp');
+  assert.deepEqual(await at(), { line: 0, cls: 'fold', open: 'true' });
+  // on a folded or closed line, Left goes to the line above it
+  const inner = walk(part.logic).findIndex((e) => e.depth === 1 && e.node.children.length);
+  const innerFold = page.locator('.ltree .lrow').nth(inner).locator(':scope > .fold');
+  await innerFold.focus();
+  await page.keyboard.press('ArrowLeft');
+  assert.deepEqual(await at(), { line: inner, cls: 'fold', open: 'false' });
+  await page.keyboard.press('ArrowLeft');
+  assert.deepEqual(await at(), { line: 0, cls: 'fold', open: 'true' });
+  // a key with a modifier is the browser's, not the tree's
+  for (const keys of ['Alt+ArrowDown', 'Control+ArrowDown', 'Shift+ArrowDown', 'Meta+ArrowDown', 'Shift+End']) {
+    await page.keyboard.press(keys);
+    assert.equal((await at()).line, 0, keys);
+  }
+  // Enter and Space fold, as on any button
+  await page.keyboard.press('Enter');
+  assert.equal((await at()).open, 'false');
+  await page.keyboard.press(' ');
+  assert.equal((await at()).open, 'true');
+  clean();
+});
+
+test('a line that names code shows its file and function on hover and on focus', SLOW, async (t) => {
+  const { page, clean } = await open(t, { hash: '#/book/M4.1', size: WIDE });
+  const inside = await model(page);
+  const part = partsOf(inside).find((s) => s.id === 'M4.1');
+  const row = page.locator('.ltree .lrow').first();
+  const hint = row.locator('.codehint');
+  const mark = row.locator('.codemark');
+  const ref = part.code.find((r) => r.endsWith('::generate_forecast'));
+  assert.equal(await hint.isVisible(), false, 'nothing is shown until asked');
+  await row.hover({ position: { x: 100, y: 10 } });
+  assert.equal(await hint.isVisible(), true, 'pointing at the line shows it');
+  assert.equal(squash(await hint.textContent()), `Code: ${ref}`);
+  const link = hint.locator('a').first();
+  assert.ok(existsSync(path.join(REPO, decodeURIComponent((await link.getAttribute('href')).slice(6)))));
+  await page.mouse.move(5, 5);
+  assert.equal(await hint.isVisible(), false);
+  // on the button, the names can be reached and followed: the pointer keeps the hint on its way
+  await mark.hover();
+  assert.equal(await hint.isVisible(), true);
+  const target = await link.boundingBox();
+  const aim = [target.x + target.width / 2, target.y + target.height / 2];
+  await page.mouse.move(...aim, { steps: 25 });
+  assert.equal(await hint.isVisible(), true, 'it stayed while the pointer crossed to it');
+  assert.equal(await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('a')?.textContent,
+    aim), ref, 'and the link takes the click');
+  // Escape puts it away wherever the focus is (here: nowhere in the tree)
+  await page.evaluate(() => document.activeElement.blur());
+  await page.keyboard.press('Escape');
+  assert.equal(await hint.isVisible(), false, 'Escape, with the pointer still on it');
+  await page.mouse.move(5, 5);
+  await mark.hover();
+  assert.equal(await hint.isVisible(), true, 'it comes back the next time');
+  // a click opens it in the tree: nothing is covered, and the lines below move down
+  await mark.click();
+  await page.mouse.move(5, 5);
+  assert.equal(await mark.getAttribute('aria-expanded'), 'true');
+  assert.equal(await hint.isVisible(), true, 'it stays open without the pointer');
+  const next = await page.locator('.ltree .lrow').nth(1).boundingBox();
+  const opened = await hint.boundingBox();
+  assert.ok(next.y >= opened.y + opened.height - 1,
+    `the next line is under it (${next.y} vs ${opened.y + opened.height})`);
+  await mark.click();
+  assert.equal(await mark.getAttribute('aria-expanded'), 'false');
+  assert.equal(await hint.isVisible(), false, 'a second click closes it, pointer on it or not');
+  await page.mouse.move(5, 5);
+  await page.evaluate(() => document.activeElement.blur());
+  // the keyboard: Tab to the button shows it, Tab again reaches the link, Escape puts it away
+  await page.locator('.treetools button:has-text("Copy as text")').focus();
+  await tabTo(page, (f) => f.cls === 'codemark');
+  assert.equal(await hint.isVisible(), true, 'on focus');
+  assert.equal(await mark.getAttribute('aria-label'), `Code named here: ${ref}`);
+  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), ref);
+  assert.equal(await hint.isVisible(), true, 'while the link has the focus');
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Escape');
+  assert.equal(await hint.isVisible(), false);
+  assert.equal(await page.evaluate(() => document.activeElement.classList.contains('codemark')), true,
+    'the focus stayed where it was');
+  // Enter opens it in the tree, and Enter closes it
+  await page.keyboard.press('Enter');
+  assert.equal(await mark.getAttribute('aria-expanded'), 'true');
+  assert.equal(await hint.isVisible(), true);
+  await page.keyboard.press('Enter');
+  assert.equal(await hint.isVisible(), false);
+  // on the narrowest phone the hint, with its long path, stays on the screen, shown either way
+  await page.setViewportSize({ width: NARROW[0], height: NARROW[1] });
+  for (const how of ['hover', 'opened']) {
+    await page.evaluate(() => document.activeElement.blur());
+    await page.mouse.move(5, 5);
+    if (how === 'hover') await mark.hover();
+    else await mark.click();
+    assert.equal(await hint.isVisible(), true, how);
+    assert.deepEqual(await fits(page), [], `the hint at 320 px, ${how}`);
+    const shown = await hint.boundingBox();
+    assert.ok(shown.x >= 0 && shown.x + shown.width <= NARROW[0] + 1, `${how}: ${JSON.stringify(shown)}`);
+  }
+  // a line that names no code has no mark and no hint
+  assert.ok(await page.evaluate(() => [...document.querySelectorAll('.ltree .lrow')]
+    .filter((r) => !r.querySelector('.codemark')).every((r) => !r.querySelector('.codehint'))));
+  clean();
+});
+
+test('a hint shown by pointing at its line never takes a click meant for the line below', SLOW, async (t) => {
+  // found by the review: line 0's hint covered line 1's fold and caught its click
+  const { page, clean } = await open(t, { size: WIDE });
+  const inside = await model(page);
+  let covered = 0;
+  for (const part of partsOf(inside)) {
+    await go(page, `#/book/${part.id}`);
+    const rows = await page.locator('.ltree .lrow.hascode').count();
+    for (let n = 0; n < rows; n += 1) {
+      const row = page.locator('.ltree .lrow.hascode').nth(n);
+      await row.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+      await row.hover({ position: { x: 80, y: 8 } });
+      // the folds that lie under the open hint, and what the pointer would hit at each
+      const under = await page.evaluate((at) => {
+        const hint = document.querySelectorAll('.ltree .lrow.hascode')[at]
+          .querySelector('.codehint').getBoundingClientRect();
+        return [...document.querySelectorAll('.ltree .fold')].flatMap((fold) => {
+          const box = fold.getBoundingClientRect();
+          const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+          const overlaps = box.height && x >= hint.left && x <= hint.right && y >= hint.top && y <= hint.bottom;
+          return overlaps ? [document.elementFromPoint(x, y) === fold] : [];
+        });
+      }, n);
+      covered += under.length;
+      assert.ok(under.every(Boolean), `${part.id}: a fold under the hint cannot be clicked`);
+      await page.mouse.move(5, 5);
+    }
+  }
+  assert.ok(covered >= 5, `the check met folds under hints (${covered}), so it is a real one`);
+  clean();
+});
+
+test('Copy as text puts TREES.md’s form on the clipboard, or hands it over to be copied', SLOW, async (t) => {
+  const { page, clean } = await open(t, { hash: '#/book/M4.1', size: PHONE });
+  const trees = readFileSync(path.join(REPO, 'docs', 'architecture-map', 'TREES.md'), 'utf8').replace(/\r\n/g, '\n');
+  const block = (heading) => {
+    const opened = trees.indexOf('```\n', trees.indexOf(`\n### ${heading}\n`)) + 4;
+    return trees.slice(opened, trees.indexOf('\n```', opened));
+  };
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true,
+    value: { writeText: async (words) => { window.copied = words; } } }));
+  await page.click('.treetools button:has-text("Copy as text")');
+  await page.waitForFunction(() => window.copied !== undefined);
+  assert.equal(await page.evaluate(() => window.copied), block('4.1 Monthly forecast'));
+  assert.equal(await page.locator('.copysaid').textContent(), 'Copied the tree as text.');
+  assert.equal(await page.locator('.copybox').isVisible(), false);
+  // a browser that refuses: the same text, selected, in a box
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true,
+    value: { writeText: async () => { throw new Error('not allowed'); } } }));
+  await page.click('.treetools button:has-text("Copy as text")');
+  await page.waitForSelector('.copybox textarea', { state: 'visible' });
+  const box = await page.evaluate(() => {
+    const area = document.querySelector('.copybox textarea');
+    return { words: area.value, selected: area.value.slice(area.selectionStart, area.selectionEnd),
+      focused: document.activeElement === area };
+  });
+  assert.deepEqual(box, { words: block('4.1 Monthly forecast'), selected: box.words, focused: true });
+  assert.match(await page.locator('.copysaid').textContent(), /copy it by hand/);
+  assert.deepEqual(await fits(page), []);
+  clean();
+});
+
+// -- ATLAS-3: the flowchart ---------------------------------------------------------------------
+
+const drawnChart = (page) => page.waitForSelector('.flow[data-ready="true"]', { timeout: 60_000 });
+const toFlow = (page) => page.click('.seg button:has-text("Flowchart")');
+/** What every box and arrow label of the chart says, spaces taken out. */
+const chartWords = (page) => page.evaluate(() => [
+  ...[...document.querySelectorAll('.flow .fnode text')].map((el) => [...el.querySelectorAll('tspan.row')]
+    .map((row) => row.textContent).join('')),
+  ...[...document.querySelectorAll('.flow .fedge text')].map((el) => el.textContent),
+].join('\u0000').replace(/\s+/g, ''));
+/** A line's own words as the chart may split them: at its arrows and its dot leaders. */
+const piecesOf = (text) => text.replace(/(^|\s)\.{3}(?=\s|$)/g, '$1…')
+  .split(/\s*─►\s*|\s+(?:\.{1,2}|\.{4,})\s+/)
+  .flatMap((piece) => piece.split('\n')).map((piece) => piece.replace(/\s+/g, '')).filter(Boolean);
+/** Boxes whose words spill out of their shape. */
+const spills = (page) => page.evaluate(() => [...document.querySelectorAll('.flow .fnode')].flatMap((node) => {
+  const shape = node.querySelector('.shape').getBBox();
+  const words = node.querySelector('text').getBBox();
+  const out = words.x < shape.x - 1 || words.y < shape.y - 1
+    || words.x + words.width > shape.x + shape.width + 1 || words.y + words.height > shape.y + shape.height + 1;
+  return out ? [`${node.dataset.node}: ${JSON.stringify([words.width, shape.width, words.height, shape.height])}`] : [];
+}));
+
+test('the toggle draws each part’s tree as flowcharts: every line’s words, in boxes that hold them', SLOW, async (t) => {
+  const { page, clean } = await open(t, { size: WIDE });
+  const inside = await model(page);
+  for (const part of partsOf(inside)) {
+    await go(page, `#/book/${part.id}`);
+    assert.equal(await page.locator('.flow').isVisible(), false);
+    await toFlow(page);
+    await drawnChart(page);
+    assert.equal(await page.locator('.ltreebox').isVisible(), false, part.id);
+    assert.equal(await page.locator('.treetools').isVisible(), false, part.id);
+    assert.equal(await page.locator('.flowscroll svg').count(), part.logic.length, `${part.id}: a chart a tree`);
+    // as many boxes and arrows in each chart as the tree has by the viewer's rules
+    assert.deepEqual(await page.$$eval('.flowscroll svg', (all) => all.map((svg) => [
+      svg.querySelectorAll('.fnode').length, svg.querySelectorAll('.fedge path').length])),
+    buildFlow(part.logic).map((graph) => [graph.nodes.length, graph.edges.length]), `${part.id}: boxes and arrows`);
+    const words = await chartWords(page);
+    for (const { node } of walk(part.logic)) {
+      // a long run of words may wrap into several rows; the chart joins them
+      for (const piece of piecesOf(node.text)) {
+        assert.ok(words.includes(piece), `${part.id}: "${piece}" is not in the chart`);
+      }
+    }
+    assert.deepEqual(await spills(page), [], `${part.id}: words outside a box`);
+    // arrows join boxes the chart draws
+    assert.deepEqual(await page.evaluate(() => {
+      const ids = new Set([...document.querySelectorAll('.flow .fnode')].map((n) => n.dataset.node));
+      return [...document.querySelectorAll('.flow .fedge')]
+        .filter((e) => !ids.has(e.dataset.from) || !ids.has(e.dataset.to)).length;
+    }), 0, part.id);
+  }
+  // back to the tree: it is there as before, and the chart is not drawn a second time
+  await page.click('.seg button:has-text("Tree")');
+  assert.equal(await page.locator('.ltreebox').isVisible(), true);
+  assert.equal(await page.locator('.flow').isVisible(), false);
+  const boxes = await page.locator('.flow .fnode').count();
+  await toFlow(page);
+  assert.equal(await page.locator('.flow .fnode').count(), boxes);
+  clean();
+});
+
+test('the flowchart works by keyboard: the toggle, a box that names code and the zoom', SLOW, async (t) => {
+  const { page, clean } = await open(t, { hash: '#/book/M4.1/how', size: PHONE });
+  const toggle = await tabTo(page, (f) => f.text === 'Flowchart');
+  assert.equal(toggle.tag, 'BUTTON');
+  await page.keyboard.press('Enter');
+  await drawnChart(page);
+  assert.equal(await page.locator('.seg button[aria-pressed="true"]').textContent(), 'Flowchart');
+  // a chart wider than the screen opens on its first box
+  const start = await page.evaluate(() => {
+    const box = document.querySelector('.flow .fnode').getBoundingClientRect();
+    const frame = document.querySelector('.flowscroll').getBoundingClientRect();
+    return { left: box.left - frame.left, right: frame.right - box.right };
+  });
+  assert.ok(start.left >= -1 && start.right >= -1, `the first box is on the screen (${JSON.stringify(start)})`);
+  const inside = await model(page);
+  const ref = partsOf(inside).find((s) => s.id === 'M4.1').code.find((r) => r.endsWith('::generate_forecast'));
+  const code = page.locator('.flow .fnode.hascode').first();
+  assert.equal(await code.getAttribute('data-refs'), ref);
+  assert.match(await code.getAttribute('aria-label'), new RegExp(`Code named here: .*${ref.split('::')[1]}`));
+  assert.doesNotMatch(await page.locator('.flowcode').textContent(), /::/);
+  await tabTo(page, (f) => f.cls.includes('hascode'));
+  assert.equal(squash(await page.locator('.flowcode').textContent()), `Code named in that box: ${ref}`);
+  const file = (await page.locator('.flowcode a').first().getAttribute('href')).slice(6);
+  assert.ok(existsSync(path.join(REPO, decodeURIComponent(file))));
+  const stroke = await code.locator('.shape').evaluate((el) => getComputedStyle(el).strokeWidth);
+  assert.equal(stroke, '3px', 'the focused box shows a ring');
+  // pointing does the same, on a fresh chart
+  await go(page, '#/book/M4.3');
+  await toFlow(page);
+  await drawnChart(page);
+  await page.locator('.flow .fnode.hascode').first().hover();
+  assert.match(await page.locator('.flowcode').textContent(), /Code named in that box: .+::.+/);
+  // the zoom: smaller, larger, full size, and fit again
+  const width = () => page.locator('.flowscroll svg').first().evaluate((el) => Number(el.getAttribute('width')));
+  const fitted = await width();
+  await page.click('.flowtools button[aria-label="Larger"]');
+  assert.ok(await width() > fitted);
+  await page.click('.flowtools button[aria-label="Smaller"]');
+  await page.click('.flowtools button[aria-label="Smaller"]');
+  assert.ok(await width() < fitted);
+  await page.click('.flowtools button[aria-label="Full size"]');
+  const full = await width();
+  assert.equal(full, await page.locator('.flowscroll svg').first().evaluate((el) => el.viewBox.baseVal.width));
+  assert.equal(await page.locator('.flowtools button[aria-label="Full size"]').getAttribute('aria-pressed'), 'true');
+  await page.click('.flowtools button[aria-label="Fit to the width"]');
+  assert.equal(await width(), fitted);
+  // words stay inside their boxes at every zoom, in the longest charts too
+  await go(page, '#/book/M5.2');
+  await toFlow(page);
+  await drawnChart(page);
+  for (const label of ['Fit to the width', 'Larger', 'Larger', 'Full size', 'Smaller', 'Smaller', 'Smaller']) {
+    await page.click(`.flowtools button[aria-label="${label}"]`);
+    assert.deepEqual(await spills(page), [], `after ${label}`);
+  }
+  await page.click('.flowtools button[aria-label="Fit to the width"]');
+  assert.deepEqual(await fits(page), []);
+  assert.deepEqual(await small(page), []);
+  clean();
+});
+
+// -- ATLAS-3: the chapter template and the written parts ---------------------------------------
+
+test('every chapter has the template’s sections in order, each unwritten one labelled as such', SLOW, async (t) => {
+  const { page, clean } = await open(t, { hash: '#/tree?v=dev' });
+  const inside = await model(page);
+  const titles = { why: 'Why it exists', parts: 'Its parts', how: 'How it decides', example: 'Worked example',
+    when: 'When it runs', io: 'What it reads and writes', settings: 'Settings', code: 'Code',
+    check: 'Check yourself', ask: 'Ask about this part' };
+  const written = await page.evaluate(() => JSON.parse(document.getElementById('written').textContent));
+  assert.deepEqual(written, { chapters: {}, asked: [] }, 'nothing is written yet (ATLAS-4 to 6 write it)');
+  for (const id of chaptersOf(inside)) {
+    await go(page, `#/book/${id}`);
+    const module = inside.modules.find((m) => m.id === id);
+    const shown = await page.$$eval('.reading h2', (els) => els.map((e) => [e.id, e.textContent]));
+    const hasCode = !module || module.python_files.length > 0;
+    const order = ['why', module ? 'parts' : 'how', 'example', 'when', 'io', 'settings',
+      ...(hasCode ? ['code'] : []), 'check', 'ask'];
+    assert.deepEqual(shown, order.map((name) => [`sec-${name}`, titles[name]]), id);
+    assert.deepEqual(await page.$$eval('.slot', (els) => els.map((e) => e.dataset.slot)),
+      ['why', 'example', 'check', 'ask'], id);
+    for (const words of await page.$$eval('.slot', (els) => els.map((e) => e.textContent))) {
+      assert.match(words, /^Not written yet\. This is where /, id);
+    }
+  }
+  clean();
+});
+
+test('written parts are drawn: both voices, a table, hidden answers, sources and who checked', SLOW, async (t) => {
+  const committed = readFileSync(path.join(REPO, 'docs', 'architecture-map', 'atlas.html'), 'utf8');
+  const embedded = /(<script type="application\/json" id="written">)([\s\S]*?)(<\/script>)/;
+  const pageModel = JSON.parse(/<script type="application\/json" id="model">([\s\S]*?)<\/script>/.exec(committed)[1]);
+  const part = partsOf(pageModel).find((s) => s.id === 'M4.1');
+  const [file, symbol] = part.code[0].split('::');
+  const source = `${file.split('/').pop()}::${symbol} · rl.learning_mode · KT section 1`;
+  const checked = { by: 'a test reader', date: '2026-12-01', revision: 'abc1234' };
+  const fixture = {
+    chapters: { 'M4.1': {
+      why: ['A first reason with `a_code_name` and <b>no markup</b>.',
+        { manager: 'The manager’s words.', developer: 'The developer’s words.' }],
+      example: { title: 'XYZ on a made-up day', note: 'Made-up inputs.',
+        steps: [{ step: 'Weights', text: 'The defaults.' }, { step: 'Save', text: 'A_very_long_made_up_file_name_with_no_spaces_at_all_2026-12_prediction_envelope.json' }],
+        table: { head: ['Row · date', 'Predicted close', 'Range (P10 to P90)', 'Confidence'],
+          rows: [['1 · 2 Dec', '₹1,001.56', '₹988.98 – ₹1,012.75', '0.70'], ['2 · 3 Dec', '₹1,004.05', '₹986.63 – ₹1,019.91', '0.69']] },
+        after: ['What follows.'] },
+      check: [1, 2, 3].map((n) => ({ q: `Question ${n}?`, a: `Answer ${n}.`, source })),
+      checked,
+    } },
+    asked: [{ id: 'a-question', at: 'M4.1', q: 'What happens then?', note: 'Before any of it.',
+      passages: [{ text: 'One claim.', source }], checked },
+    { id: 'module-question', at: 'M4', q: 'And the module?', passages: [{ text: 'A claim.', source }], checked }],
+  };
+  const folder = mkdtempSync(path.join(tmpdir(), 'atlas-written-'));
+  t.after(() => rmSync(folder, { recursive: true, force: true }));
+  const copy = path.join(folder, 'atlas.html');
+  writeFileSync(copy, committed.replace(embedded, (_, a, __, c) => a + JSON.stringify(fixture).replace(/</g, '\\u003c') + c));
+  const url = pathToFileURL(copy).href;
+  const { page, clean } = await open(t, { hash: '#/book/M4.1', size: NARROW, url });
+  const section = (name) => page.evaluate((id) => {
+    const parts = [];
+    for (let el = document.getElementById(id).nextElementSibling; el && el.tagName !== 'H2' && el.tagName !== 'SECTION'; el = el.nextElementSibling) {
+      parts.push(el.innerText);
+    }
+    return parts.join('\n');
+  }, `sec-${name}`);
+  assert.match(await section('why'), /A first reason with a_code_name and <b>no markup<\/b>\./);
+  assert.equal(await page.locator('.reading b').count(), 0, 'written words are never markup');
+  assert.equal(await page.locator('.reading code', { hasText: 'a_code_name' }).count(), 1);
+  assert.match(await section('why'), /The manager’s words\./);
+  assert.doesNotMatch(await section('why'), /developer’s words/);
+  await page.click('.voice button:has-text("Developer")');
+  assert.match(await section('why'), /The developer’s words\./);
+  assert.doesNotMatch(await section('why'), /manager’s words/);
+  assert.match(await section('why'), /Checked by a test reader on 2026-12-01, against abc1234\./);
+  assert.equal(await page.locator('.reading h3', { hasText: 'XYZ on a made-up day' }).count(), 1);
+  assert.deepEqual(await page.$$eval('table.worked th', (els) => els.map((e) => e.textContent)),
+    fixture.chapters['M4.1'].example.table.head);
+  assert.equal(await page.locator('table.worked tbody tr').count(), 2);
+  assert.equal(await page.locator('.steps li').count(), 2);
+  // the answers are hidden until asked, and the keyboard opens one
+  assert.equal(await page.locator('.checks li').count(), 3);
+  assert.equal(await page.locator('.checks details[open]').count(), 0);
+  assert.equal(await page.getByText('Answer 2.').isVisible(), false);
+  await page.locator('.checks summary').nth(1).focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await page.getByText('Answer 2.').isVisible(), true);
+  // a function in a source is a link to its file; a setting and KT section are named
+  const sources = page.locator('.checks details').nth(1).locator('.source');
+  assert.equal(squash(await sources.textContent()), `Source: ${source}`);
+  assert.equal(await sources.locator('a').count(), 1);
+  assert.equal(await sources.locator('a').getAttribute('href'), `../../${file}`);
+  // the asked questions of this chapter only, folded, with their passages and the note
+  assert.deepEqual(await page.$$eval('.asked-question', (els) => els.map((e) => e.dataset.question)), ['a-question']);
+  assert.equal(await page.getByText('One claim.').isVisible(), false);
+  await page.click('.asked-question summary');
+  assert.equal(await page.getByText('One claim.').isVisible(), true);
+  assert.equal(await page.getByText('Before any of it.').isVisible(), true);
+  assert.equal(await page.locator('.slot').count(), 0, 'what is written leaves no empty slot');
+  for (const el of await page.$$('.checks summary')) await el.click().catch(() => {});
+  await page.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
+  assert.deepEqual(await fits(page), [], 'written parts fit 320 px');
+  assert.deepEqual(await small(page), []);
+  // the module chapter holds its own asked question, and its other parts are still slots
+  await go(page, '#/book/M4');
+  assert.deepEqual(await page.$$eval('.asked-question', (els) => els.map((e) => e.dataset.question)), ['module-question']);
+  assert.deepEqual(await page.$$eval('.slot', (els) => els.map((e) => e.dataset.slot)), ['why', 'example', 'check']);
+  clean();
+});

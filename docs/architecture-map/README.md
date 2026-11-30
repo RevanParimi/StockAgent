@@ -17,16 +17,23 @@ Developer documentation: nothing here ships in the app, and the app reads none o
 
 Open `docs/architecture-map/atlas.html` in any current browser. It works offline, asks for
 nothing from the network and keeps only your theme and reading voice, in that browser. Its design
-is [ATLAS-SPEC.md](ATLAS-SPEC.md) and DESIGN.md section 11. What it holds today (ATLAS-2):
+is [ATLAS-SPEC.md](ATLAS-SPEC.md) and DESIGN.md section 11. What it holds today (ATLAS-3):
 
 - **The Tree:** the 12 modules as branches and their 52 parts as leaves, with data moving along
   the flows. Choose a branch to unfold it; choose a leaf to read its chapter.
 - **The Book:** a chapter for each module and part: when it runs (a clock for each time a job
   runs, and the jobs of other parts that reach it), the stores it reads and writes, its settings
   with the repository default and, where KT section 1 states one, the production value, and, in
-  the **Developer** voice, its functions, files and routes. The logic tree and the written parts
-  (why, worked example, questions) come with ATLAS-3 to ATLAS-6; the Stories and the guide with
-  ATLAS-7 and ATLAS-8.
+  the **Developer** voice, its functions, files and routes.
+- **How it decides** (each part): its live logic tree. Lines fold (`Fold all`, `Unfold all`;
+  the arrow keys move and fold), a mark says which line is a decision or an outcome, **Copy as
+  text** gives TREES.md's own form, and **Flowchart** draws the same nodes as boxes and arrows.
+  A line or box that names code shows `file::function` on hover and on focus; the line's
+  **‹/› code** button opens it in the tree.
+- **The written parts** (why a part exists, a worked example, questions to check yourself,
+  asked questions) are labelled empty slots until ATLAS-4 to ATLAS-6 write them, in
+  `tools/architecture_map/model/curated/atlas/<module>.yaml`. The Stories and the guide come
+  with ATLAS-7 and ATLAS-8.
 - **Search** (`Ctrl K`, or the Search button): modules, parts, settings, jobs, routes and files.
   `Enter` opens the first result; the arrows move through them.
 
@@ -37,7 +44,8 @@ which parts are the fruit) are `tools/architecture_map/model/curated/atlas.yaml`
 **Rebuild it** after a change to the model's curated files, a setting's default or a job (the
 same changes that rebuild the map below), after a Python file moves or goes (the Atlas links to
 files, and a test fails on a link that leads nowhere), or after a change to
-`tools/architecture_map/atlas/` or `atlas.yaml`:
+`tools/architecture_map/atlas/`, `atlas.yaml`, a written file of `curated/atlas/` or the
+viewer's `lib/flow.js` (the Atlas draws its flowcharts with it):
 
 ```text
 cd tools/architecture_map/atlas
@@ -45,14 +53,19 @@ npm ci          # pinned versions; install scripts are not run (.npmrc)
 npm run build   # writes docs/architecture-map/atlas.html
 ```
 
-The build stops when `atlas.yaml` does not place every module in exactly one tier. A test fails
-when the committed page was not built from the committed source, and when its copy of the model
+The build stops when `atlas.yaml` does not place every module in exactly one tier, or when a
+written part names, in a source, in backticks or in words that look like code, a file,
+function, setting or job that is not there
+([the rules](ATLAS-SPEC.md#5-the-written-content); a test says so too, after the code moves away
+from what is written). A test fails when the committed page was not built from the committed source, and when its copy of the model
 differs from `model.json` (new files, line counts, routes and the commit it shows wait for the
 next rebuild, as on the map). `npm run test:frontend:atlas` at the repository root runs
 `tests/frontend/atlas.test.mjs` (the built page in Chromium, offline: the tree, every chapter
-against the model, every link, search, deep links, keyboard, both themes, reduced motion, and no
-overflow at 320, 390 and 1280 px in a wider font) and `atlas_logic.test.mjs` (addresses, search,
-what a chapter holds, the tiers, colours and contrast, and the rebuild check; no build packages).
+against the model, every link, search, deep links, keyboard, both themes, reduced motion, every
+part's logic tree and flowchart, the written sections empty and filled, and no overflow at 320,
+390, 1280 and 2200 px in a wider font) and `atlas_logic.test.mjs` (addresses, search, what a
+chapter holds, the tiers, the trees against TREES.md, the written parts' guard, colours and
+contrast, and the rebuild check; no build packages).
 
 ## Open the map
 

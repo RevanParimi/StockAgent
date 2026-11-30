@@ -5,13 +5,16 @@ import { defineConfig } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 import { parse } from 'yaml';
 import { CURATED, sourceHash } from './scripts/source-hash.mjs';
+import { writtenParts } from './scripts/written-parts.mjs';
 import { checkTiers } from './src/lib/atlas.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const MODEL = path.resolve(here, '../../../docs/architecture-map/model.json');
+const REPO = path.resolve(here, '../../..');
+const MODEL = path.resolve(REPO, 'docs/architecture-map/model.json');
 
-/** The model and the curated tiers go into the page as data (a page opened from disk cannot
- *  fetch a file). The build stops when the tiers cannot draw the model. */
+/** The model, the curated tiers and the written parts go into the page as data (a page opened
+ *  from disk cannot fetch a file). The build stops when the tiers cannot draw the model, or
+ *  a written part names what the model lacks. */
 const embedData = () => ({
   name: 'embed-atlas-data',
   transformIndexHtml() {
@@ -19,6 +22,7 @@ const embedData = () => ({
     const curated = parse(readFileSync(path.resolve(here, CURATED), 'utf8'));
     const problems = checkTiers(model, curated);
     if (problems.length) throw new Error(`curated/atlas.yaml: ${problems.join('; ')}`);
+    const written = writtenParts({ atlasDir: here, repo: REPO, model, parse });
     // `<` only occurs inside JSON strings, where < reads the same and cannot end the tag
     const data = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
     return [
@@ -26,6 +30,8 @@ const embedData = () => ({
       { tag: 'script', attrs: { type: 'application/json', id: 'model' }, children: data(model),
         injectTo: 'body-prepend' },
       { tag: 'script', attrs: { type: 'application/json', id: 'atlas' }, children: data(curated),
+        injectTo: 'body-prepend' },
+      { tag: 'script', attrs: { type: 'application/json', id: 'written' }, children: data(written),
         injectTo: 'body-prepend' },
     ];
   },

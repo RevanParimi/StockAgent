@@ -1,12 +1,14 @@
 // The Book: one chapter for each module and sub-module, and a page for the files no module
-// owns. ATLAS-2 draws the generated sections 0 and 4 to 7 of ATLAS-SPEC.md section 4.
+// owns. The sections and their order are ATLAS-SPEC.md section 4's: those read from the model
+// are drawn here, the live logic tree in logic.js and the written ones in written.js.
 import {
   codeRefs, filesOf, idsOf, jobTimes, jobsOwned, jobsReaching, moduleOf, nameOf, otherPaths,
   repoHref, routesOf, settingKeys, settingRows, storeRows, valueText,
 } from '../lib/atlas.js';
-import { DRAWN_SECTIONS } from '../lib/route.js';
 import { code, h, s, text } from './dom.js';
 import { leafCards } from './branch.js';
+import { logicBody } from './logic.js';
+import { askBody, checkBody, exampleBody, whyBody } from './written.js';
 import { miniTree } from './tree.js';
 
 const link = (file) => h('a', { href: repoHref(file), translate: 'no' }, file);
@@ -196,18 +198,22 @@ export function chapterView(ctx, id, asked) {
     asked !== 'code' ? null : hasCode
       ? h('p', { class: 'callout manager-only' }, 'Code is shown to developers: choose Developer above.')
       : h('p', { class: 'callout' }, 'Every file of this module belongs to one of its parts: open a part to see its code.'),
-    h('p', { class: `callout later${asked && !DRAWN_SECTIONS.includes(asked) ? ' asked' : ''}` },
-      isModule
-        ? 'The written parts of this chapter (why it exists, a worked example, questions) are not here yet; they come later. What follows is drawn from the map of the code.'
-        : 'The logic tree and the written parts of this chapter (why it exists, a worked example, questions) are not here yet; they come later. What follows is drawn from the map of the code.'),
-  ];
-  if (isModule) reading.push(section('parts', 'Its parts', leafCards(ctx, id)));
-  reading.push(section('when', 'When it runs', whenSection(ctx, id, ids)),
+    isModule && asked === 'how'
+      ? h('p', { class: 'callout' }, 'A module has no logic tree of its own: open one of its parts to see how it decides.')
+      : null,
+    section('why', 'Why it exists', whyBody(ctx, id)),
+    isModule ? section('parts', 'Its parts', leafCards(ctx, id))
+      : section('how', 'How it decides', logicBody(ctx, id)),
+    section('example', 'Worked example', exampleBody(ctx, id)),
+    section('when', 'When it runs', whenSection(ctx, id, ids)),
     section('io', 'What it reads and writes', storeSection(ctx, ids)),
-    section('settings', 'Settings', settingSection(ctx, id)));
+    section('settings', 'Settings', settingSection(ctx, id)),
+  ];
   if (hasCode) {
     reading.push(h('section', { class: 'dev-only' }, section('code', 'Code', codeBody(ctx, id))));
   }
+  reading.push(section('check', 'Check yourself', checkBody(ctx, id)),
+    section('ask', 'Ask about this part', askBody(ctx, id)));
   return h('article', { class: 'chapter' }, crumbs, outline(ctx, id),
     h('div', { class: 'reading' }, reading), miniTree(ctx, module.id));
 }

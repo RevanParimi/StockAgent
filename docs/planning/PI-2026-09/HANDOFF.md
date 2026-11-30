@@ -17,9 +17,9 @@
   logs one `[serper]` line saying why; searches return what they did. C also fixed step B's
   tests, whose stray threads failed the related tests at random (once a crash). Watches
   **`SA-035-W1`** to **`W3`** after the deploy. Low: B-84 to B-90.
-- **PR-034:** `watch_report` sends you **one report each Sunday 20:00 IST**, the first **tonight,
-  29 Nov** (`PR-034-W1`); a violation alerts at 06:30. **The week's first "continue" records the
-  report (AGENTS.md step 1).** CI's guard fails a done story with no watch.
+- **Sunday report, 29 Nov** (recorded 30 Nov): 0 passed, 35 waiting, 6 for your eyes, 0 failed,
+  none past deadline. **14 are ready to read**; first deadline 4 Dec. `PR-034-W1` passed
+  ([receipt](evidence/PR-034.md)); how the push looked on your phone is not checked.
 - **Read 28 Nov:** `PR-032-C1` passed (92% of general-path dives have a lens); B-62 closed;
   PR-032 blocked on its bench (`lenses.enabled` off); `PR-038-R1` an early fail, the band stays.
 - **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and the learner take about 44% of
@@ -32,8 +32,7 @@
   each run; the 16:30 review reads `partial` and names what its pipeline left undone; a bad
   database no longer stops the 23:30 backup. Watches `SA-036-W1` (from Wed 2 Dec), `W2` and `W3`
   (from Tue 1 Dec); low findings B-80, B-82. Step B waits for 1 Dec's 09:00 forecast outcome.
-- **Next `continue`:** from Mon 30 Nov, first record tonight's Sunday watch report
-  (`PR-034-W1`, AGENTS.md step 1). Then **[LOG-1](stories/LOG-1.md)** (keep every log a redeploy
+- **Next `continue`:** **[LOG-1](stories/LOG-1.md)** (keep every log a redeploy
   erases: save what Railway still holds first) and **[LOG-2](stories/LOG-2.md)** (nothing deletes
   logs or data), the owner's word of 29 Nov. Then **the Atlas, ATLAS-1 first** (approved by the owner on
   29 Nov and put ahead of the queue: [ATLAS-1](stories/ATLAS-1.md) to ATLAS-8; ATLAS-9 at the
@@ -71,8 +70,7 @@
 - **PR-018, before its first look** (6 Dec at the earliest): its rule counts dives, not stocks,
   and looks never stop. Keep it, count one dive per stock a look, or also cap the looks
   (B-54, B-55); silence keeps it.
-- **On a phone:** guide 11-M (`PR-040-W1`), 11-N, 11-O, 11-H to 11-J (`PR-001-E1`), and after
-  the deploy 12-M (`PR-034-W1`).
+- **On a phone:** guide 11-M (`PR-040-W1`), 11-N, 11-O, 11-H to 11-J (`PR-001-E1`).
 - **Your re-run of FIX-032's probe** (`FIX-032-W1`).
 - **[The map](../../architecture-map/index.html)'s walk-through** (guide 11-P), also on a laptop.
 - **PR-007:** after its first review, read the reasons (guide 11-Q) and keep three examples; for

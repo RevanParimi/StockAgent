@@ -290,16 +290,6 @@ watches:
     deadline: 2026-12-08
     action: "Run FIX-032's probe from your laptop; STATE row FIX-032-W1 has the command."
 
-  - id: PR-034-W1
-    story: PR-034
-    title: "The first Sunday watch report on your phone"
-    check: manual_confirmation
-    needs: eyes
-    since: 2026-11-28
-    due: 2026-11-29
-    deadline: 2026-12-13
-    action: "Guide 12-M: read the first Sunday report after the deploy."
-
   - id: PR-014-D1
     story: PR-014
     title: "The door read: what the buy list offered and refused"

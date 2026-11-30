@@ -2,6 +2,8 @@
 
 ## Now
 
+- **LOG-2 step C2 in progress** on `story/LOG-2` (autopilot `1130-1738-p1`, from 17:40 IST):
+  the files overwritten in place. CI green on `a1fab4c` (run 46397978645, read 17:40 IST).
 - **LOG-2 step C1 accepted** ([review](evidence/LOG-2-C1-review.md)), merged as `036714e`:
   each trim keeps what it drops (value history, IPO ledgers, sent alerts, dossier, ledgers,
   weight observations, shareholding, the month's search counters); a failed copy rewrites

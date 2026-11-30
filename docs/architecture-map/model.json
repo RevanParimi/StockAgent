@@ -5335,12 +5335,7 @@
         },
         {
          "children": [],
-         "text": "a retention rule moves, never deletes: rows to <table>_archive in the same\ntransaction, files to archive/; the copy fails ─► nothing removed"
-        },
-        {
-         "children": [],
-         "text": "an account's archived rows are erased with the account",
-         "then": true
+         "text": "a retention rule moves, never deletes: rows to <table>_archive in the same\ntransaction, files to archive/; nothing is removed when the copy fails, and an\naccount's archived rows are erased with the account"
         },
         {
          "children": [],
@@ -11008,8 +11003,8 @@
   ]
  },
  "stamp": {
-  "commit": "ae65ad4b661bde6a6249acdd2dfcbb2cba5fe29a",
-  "uncommitted_code": true
+  "commit": "f291210e7c6c69739f160e7fa1bc6c773d4b686e",
+  "uncommitted_code": false
  },
  "stores": [
   {

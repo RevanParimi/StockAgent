@@ -693,3 +693,13 @@ watches:
     due: 2026-12-01
     deadline: 2026-12-14
     action: "STATE pending_production_checks, row LOG-2-W2, has the command and the pass rule."
+
+  - id: LOG-2-W3
+    story: LOG-2
+    title: "Trims keep what they drop: each full dossier saved has its archive line, and no archive failed"
+    check: manual_confirmation
+    needs: read
+    since: 2026-11-30
+    due: 2026-11-30
+    deadline: 2026-12-14
+    action: "STATE pending_production_checks, row LOG-2-W3, has the command and the pass rule."

@@ -1,13 +1,14 @@
-# Current handoff - 2026-11-30 (LOG-2 step C1 built, review_required; next its fresh review)
+# Current handoff - 2026-11-30 (LOG-2 step C1 accepted and merged; next step C2)
 
 ## Now
 
-- **LOG-2 step C1 built, `review_required`** ([receipt](evidence/LOG-2-C1-implementation.md)):
-  `story/LOG-2` `74bb70f` on `c9ae6d8`, local only. Each trim keeps what it drops (value
-  history, IPO ledgers, sent alerts, dossier, ledgers, weight observations, shareholding, the
-  month's search counters); a failed copy rewrites nothing; unreadable files are moved aside;
-  account deletion erases the sent-alerts lines. **Next: its fresh review** (Opus,
-  REVIEW.md); then **C2**, the files overwritten in place (decision path).
+- **LOG-2 step C1 accepted** ([review](evidence/LOG-2-C1-review.md)), merged as `036714e`:
+  each trim keeps what it drops (value history, IPO ledgers, sent alerts, dossier, ledgers,
+  weight observations, shareholding, the month's search counters); a failed copy rewrites
+  nothing; unreadable files are moved aside; account deletion erases the sent-alerts lines.
+  L1 -> B-98. Deploys with the runner's push after this phase; watch `LOG-2-W3` after the
+  first 16:30 review on it. **Next: step C2**, the files overwritten in place (decision path,
+  `story/LOG-2`, Opus).
 - **LOG-2 step B accepted** ([review](evidence/LOG-2-B-review.md)) and **live** since
   `3c75d7e` (Railway `285011e7` SUCCESS 13:56 IST, `/health` 200, CI green). L1 -> B-97.
   Watch `LOG-2-W2` from 1 Dec.
@@ -33,7 +34,7 @@
   Steps B to E not before 23 Dec.
 - **SA-036** (A, C, D done and deployed): watches `W1` (from 2 Dec), `W2`, `W3` (from 1 Dec);
   B-80, B-82. Step B waits for 1 Dec's 09:00 forecast.
-- **Next `continue`:** **LOG-2 step C1's fresh review** (Opus), then C2, then **the Atlas, [ATLAS-1](stories/ATLAS-1.md) first** (to ATLAS-8; ATLAS-9 at your word),
+- **Next `continue`:** **LOG-2 step C2** (Opus), then **the Atlas, [ATLAS-1](stories/ATLAS-1.md) first** (to ATLAS-8; ATLAS-9 at your word),
   with MOD-1 to MOD-12 ([docs/modules/](../../modules/README.md)) before the writing that draws
   on them; then **PR-010**. From 1 Dec, PR-019 (once `PR-014-D1` is read) and SA-036 step B come
   before PR-010; PR-044 after `PR-043-W2` (4 Dec). Left of your 28 Nov order: `PR-032-B1`, after
@@ -43,9 +44,10 @@
 - **Box:** full suite only via `scripts/ci/guarded_suite.py`; a thread test stays under 100
   threads and processes; after a redeploy check `~/devbox/boot.log` (Chromium unproven); a read
   outside the working folders can hold an autopilot phase on a prompt.
-- **Git:** CI green on `3c75d7e` (run 46381784270, read 14:23 IST). This phase adds on `main`
-  `c9ae6d8` (in progress) and its records commit; `story/LOG-2` stays local. The runner pushes
-  `main` after the phase; the next session runs `check_github_ci.py` and records it here.
+- **Git:** CI green on `25b6cb0` (run 46392164598, read 15:18 IST; Railway `97d4bd35`
+  SUCCESS, `/health` 200). This phase adds on `main` `211cea9` (review started), the merge
+  `036714e` and its records commit. The runner pushes `main` after the phase (a cached build
+  boots about 30 s after a push); the next session runs `check_github_ci.py` and records it here.
 
 ## Waits for you
 

@@ -16,8 +16,8 @@ true by function name, so a moved line does not make it stale.
   30 Nov 2026; production still deletes them until it is deployed): the eight delete calls in
   seven places the guard marked `pending` now copy what they remove first, and remove nothing
   when the copy fails. No `pending` line is left.
-- **Trims keep what they drop from LOG-2 step C1** (implemented 30 Nov 2026 on `story/LOG-2`,
-  awaiting its fresh review; production still drops them until it is deployed): each row of
+- **Trims keep what they drop from LOG-2 step C1** (accepted by its fresh review on 30 Nov
+  2026; production still drops them until it is deployed): each row of
   "Trims" below says where. **Still dropped:** the older versions of files overwritten in
   place, which are **step C2**.
 - **Fixed in step A:** the operations backlog. A pruned or re-triaged issue is first copied into

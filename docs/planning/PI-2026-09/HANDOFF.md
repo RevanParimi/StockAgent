@@ -1,7 +1,9 @@
-# Current handoff - 2026-11-30 (LOG-2 step A done; next LOG-2 step B, decision path)
+# Current handoff - 2026-11-30 (LOG-2 step B in progress on story/LOG-2, decision path)
 
 ## Now
 
+- **LOG-2 step B in progress** (autopilot `1130-1206-p3`, Opus, from about 12:07 IST) on
+  `story/LOG-2`. If this phase stops early, the next `continue` resumes it from the branch.
 - **LOG-2 step A done** (light, Opus-checked; [receipt](evidence/LOG-2-A.md)):
   [DELETIONS.md](../../modules/DELETIONS.md) lists every delete, trim and overwrite found; a new
   delete fails CI; the operations backlog copies each pruned or re-triaged row first. Watch

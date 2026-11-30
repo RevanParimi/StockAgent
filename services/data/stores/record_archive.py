@@ -25,11 +25,17 @@ Two shapes:
   (data/predictions, data/rl, data/macro_news), and inside the nightly backup
   (services/data/backup.py leaves out only its listed cache folders).
 
+* **What a rewrite drops** (LOG-2 step C, `append_lines`, `dropped`,
+  `keep_dropped`): a trim that rewrites a record file with less in it first
+  appends what it drops to a JSON-lines file under an archive folder; when
+  that append fails, the file is not rewritten.
+
 Erasure is separate: an archive that holds an account's data is erased with
 the account (services/data/stores/atlas_store.py `delete_user_completely`).
 """
 from __future__ import annotations
 
+import json
 import logging
 import os
 import re
@@ -167,3 +173,136 @@ def move_into_archive(src: Path, dest_dir: Path, name: str | None = None) -> Pat
     target = _free_target(dest_dir, name or src.name)
     os.rename(src, target)
     return target
+
+
+# -- LOG-2 step C: what a rewrite drops -------------------------------------
+#
+# A trim rewrites a record file with less in it (a ledger's oldest lines, a
+# dossier's oldest observations, a replaced thesis). Before the rewrite, what
+# it drops is appended to a JSON-lines archive file; when that append fails,
+# the caller does not rewrite, so nothing is lost. Readers never open the
+# archive files, so what each sees is unchanged.
+
+_EMPTY = (None, "", [], {})
+
+
+def append_lines(path: Path, lines: Sequence[str]) -> int:
+    """Append `lines` (one record each, without a newline) to the archive file
+    `path`, flushed to disk before returning. Returns the number appended.
+    Raises OSError when it cannot write them; the caller then removes nothing.
+    A last line left without its newline (a crash mid-append) is ended first,
+    so two records never share a line."""
+    items = [str(line) for line in lines]
+    if not items:
+        return 0
+    if any("\n" in line or "\r" in line for line in items):
+        raise ValueError("an archive line cannot hold a line break")
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "a+b") as fh:
+        fh.seek(0, os.SEEK_END)
+        lead = b""
+        if fh.tell() > 0:
+            fh.seek(-1, os.SEEK_END)
+            if fh.read(1) != b"\n":
+                lead = b"\n"
+            fh.seek(0, os.SEEK_END)
+        fh.write(lead + "".join(line + "\n" for line in items).encode("utf-8"))
+        fh.flush()
+        os.fsync(fh.fileno())
+    return len(items)
+
+
+def _canon(value) -> str:
+    return json.dumps(value, sort_keys=True, ensure_ascii=False, default=str)
+
+
+def dropped(old, new):
+    """What `old` holds that `new` does not, or None when nothing is dropped.
+
+    Dicts compare key by key; lists item by item, as a multiset (an item whose
+    fields changed counts as its old version dropped); anything else by
+    value, so a replaced text or number returns the old one. Empty values
+    (None, "", [], {}) hold nothing to keep."""
+    if old in _EMPTY:
+        return None
+    if isinstance(old, dict) and isinstance(new, dict):
+        out = {}
+        for key, value in old.items():
+            if key in new:
+                gone = dropped(value, new[key])
+            else:
+                gone = None if value in _EMPTY else value
+            if gone is not None:
+                out[key] = gone
+        return out or None
+    if isinstance(old, list) and isinstance(new, list):
+        left: dict[str, int] = {}
+        for item in new:
+            c = _canon(item)
+            left[c] = left.get(c, 0) + 1
+        gone = []
+        for item in old:
+            c = _canon(item)
+            if left.get(c, 0) > 0:
+                left[c] -= 1
+            elif item not in _EMPTY:
+                gone.append(item)
+        return gone or None
+    return None if _canon(old) == _canon(new) else old
+
+
+def keep_dropped(path: Path, old, new, *, what: str, reason: str,
+                 ignore: Sequence[str] = (), archived_at: str | None = None) -> bool:
+    """Append one line to the archive file `path` holding what `old` has that
+    `new` lacks (`dropped`), leaving out the top-level keys in `ignore`
+    (bookkeeping such as a save stamp). Returns True when a line was written,
+    False when nothing was dropped. Raises OSError when the line cannot be
+    written; the caller then keeps `old` as it is."""
+    if isinstance(old, dict) and ignore:
+        old = {k: v for k, v in old.items() if k not in set(ignore)}
+    gone = dropped(old, new)
+    if gone is None:
+        return False
+    record = {"archived_at": archived_at or now_iso(), "what": what,
+              "reason": reason, "dropped": gone}
+    append_lines(path, [json.dumps(record, ensure_ascii=False, default=str)])
+    return True
+
+
+def dropped_log_for(path: Path, data_root: Path) -> Path:
+    """The archive file that keeps what rewrites of `path` drop:
+    data/<area>/<sub>/<name>.json -> data/archive/<area>/<sub>/<name>.dropped.jsonl,
+    where `data_root` is data/<area> (the folder the readers walk)."""
+    path, data_root = Path(path), Path(data_root)
+    rel = path.relative_to(data_root)
+    return archive_dir_for(data_root) / rel.parent / f"{path.stem}.dropped.jsonl"
+
+
+def keep_before_rewrite(path: Path, archive_file: Path, new, *, what: str, reason: str,
+                        ignore: Sequence[str] = (), project=None) -> None:
+    """Call before the JSON record file `path` is rewritten with `new`.
+
+    What its current content holds that `new` lacks is appended to
+    `archive_file` (`keep_dropped`; `project(old, new)`, when given, narrows
+    both to the parts a trim cuts). A file that is there but cannot be read
+    as JSON is moved beside the archive file as `<name>.unreadable-<UTC
+    time>`, so the rewrite writes over nothing. Raises OSError when either
+    cannot be done; the caller then does not rewrite."""
+    path, archive_file = Path(path), Path(archive_file)
+    if not path.exists():
+        return
+    try:
+        old = json.loads(path.read_text(encoding="utf-8"))
+    except ValueError:                       # not JSON, or not UTF-8
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        aside = move_into_archive(path, archive_file.parent,
+                                  name=f"{path.name}.unreadable-{stamp}")
+        logger.error("[record_archive] %s could not be read; moved to %s before it is"
+                     " written again", path, aside)
+        return
+    # Compared as the file will hold it (tuples become lists, dates text).
+    new = json.loads(json.dumps(new, ensure_ascii=False, default=str))
+    if project is not None:
+        old, new = project(old, new)
+    keep_dropped(archive_file, old, new, what=what, reason=reason, ignore=ignore)

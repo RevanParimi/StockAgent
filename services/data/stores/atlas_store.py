@@ -432,6 +432,9 @@ def delete_user_completely(user_id: str) -> dict:
       LOG-2 step B: the archives that hold this user's rows are erased too:
       atlas.db `outbox_archive` (after step 1's commit) and chat_sessions.db
       `chat_turns_archive` (in step 3).
+      LOG-2 step C: 3b. the sent-alerts log and its archive lose this user's
+      lines (core/delivery/alerts.py `erase_user`). The value-history archive
+      sits in the portfolio directory, so step 2 removes it.
 
     Every step is idempotent and hot-path safe (log + continue): a second call
     no-ops and one failing step never blocks the others. NOT flag-gated — DPDP
@@ -442,7 +445,7 @@ def delete_user_completely(user_id: str) -> dict:
     """
     summary = {"atlas_cascade": False, "portfolio_removed": False,
                "outbox_archive_erased": 0, "chat_turns_deleted": 0,
-               "telemetry_anonymized": 0}
+               "alerts_erased": 0, "telemetry_anonymized": 0}
 
     # (1) authoritative DB erasure FIRST — commit before any fs/cross-DB work.
     # Skipped while atlas.db does not exist: `_get_conn()` would CREATE it, and
@@ -500,6 +503,14 @@ def delete_user_completely(user_id: str) -> dict:
     except Exception as exc:
         logger.warning("[atlas_store] DPDP chat cleanup failed for %s"
                        " (non-fatal): %s", user_id, exc)
+
+    # (3b) LOG-2 step C: the sent-alerts log and its archive name the account.
+    try:
+        from core.delivery import alerts
+        summary["alerts_erased"] = alerts.erase_user(user_id)
+    except Exception as exc:
+        logger.error("[atlas_store] DPDP sent-alerts erasure failed for %s;"
+                     " call again to finish: %s", user_id, exc)
 
     # (4) telemetry anonymize (row count preserved — shared-brain cost signal).
     try:

@@ -10,6 +10,11 @@ in prod, so the total survives redeploys. Thread-safe via a lock.
 Per-run events are appended to data/logs/api_usage_events.jsonl — each record
 contains this-run call counts + monthly totals, ready for UI / Arize / Helicone.
 
+LOG-2 step C: before the counters restart for a new month, the month that
+ends is appended to data/archive/logs/api_usage_months.jsonl. If that append
+fails the counters restart anyway (an error is logged): carrying last
+month's count into this one would read as calls made this month.
+
 Usage
 -----
     from services.data.stores.api_usage import record_call, get_usage, snapshot_usage, log_run_api_usage
@@ -82,6 +87,17 @@ def _save(data: dict) -> None:
         logger.warning("[api_usage] Failed to save usage file: %s", exc)
 
 
+def _archive_month(data: dict) -> None:
+    """Keep a month's counters before they restart (LOG-2 step C). Never raises."""
+    try:
+        from services.data.stores.record_archive import append_lines, archive_dir_for, now_iso
+        append_lines(archive_dir_for(_LOGS_DIR) / "api_usage_months.jsonl",
+                     [json.dumps({"archived_at": now_iso(), **data}, sort_keys=True)])
+    except Exception as exc:
+        logger.error("[api_usage] month %s could not be archived; its counters restart"
+                     " anyway: %s", data.get("month"), exc)
+
+
 def _ensure_month(data: dict, month: str) -> dict:
     """Reset counters if the stored month differs from the current month."""
     if data.get("month") != month:
@@ -147,6 +163,8 @@ def record_call(api: ApiName, count: int = 1) -> None:
     month = _current_month()
     with _lock:
         data = _load()
+        if data.get("month") and data.get("month") != month:
+            _archive_month(data)
         data = _ensure_month(data, month)
         data[api]["calls"] = data[api].get("calls", 0) + count
         _save(data)

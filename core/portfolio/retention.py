@@ -15,6 +15,11 @@ text before it is cleared, are first copied to `ticker_verdicts_archive` and
 (services/data/stores/record_archive.py). No reader opens the archives, so
 every reader sees what it saw before; when a copy fails, nothing is removed.
 `outbox_archive` names the account: `delete_user_completely` erases it.
+
+LOG-2 step C: the value-history lines the cap drops (older points, and lines
+that cannot be read) are first appended, as they were, to
+`<account>/archive/value_history.jsonl`; when that fails the file is not
+trimmed. It sits in the account's folder, so account deletion erases it.
 """
 from __future__ import annotations
 
@@ -138,16 +143,23 @@ def _prune_outbox() -> int:
 
 
 def _kept_value_lines(lines: list[str], cap: int) -> list[str]:
-    """The last `cap` lines, plus every older point the Nifty comparison
+    """The lines `_split_value_lines` keeps."""
+    return _split_value_lines(lines, cap)[0]
+
+
+def _split_value_lines(lines: list[str], cap: int) -> tuple[list[str], list[str]]:
+    """(kept, dropped). Kept: the last `cap` lines, plus every older point the Nifty comparison
     dates its deposits by (core/portfolio/results.py, SA-051): the first
     point with a capital_in, and each point whose capital_in differs from the
     point before it. A deposit then keeps its own date and amount however
     long the history grows; without them the first kept point's capital_in
-    would read as an opening deposit on a later day."""
+    would read as an opening deposit on a later day. Dropped: every other
+    line, in file order, blank ones left out (LOG-2 step C archives them)."""
     tail = len(lines) - cap
     if tail <= 0:
-        return lines
+        return lines, []
     kept: list[str] = []
+    dropped: list[str] = []
     previous = None
     for i, line in enumerate(lines):
         if i >= tail:
@@ -156,22 +168,28 @@ def _kept_value_lines(lines: list[str], cap: int) -> list[str]:
         try:
             point = json.loads(line)
         except ValueError:
-            continue
-        if not isinstance(point, dict) or not isinstance(point.get("total_equity"), (int, float)):
-            continue
-        capital = point.get("capital_in")
-        if not isinstance(capital, (int, float)):
+            point = None
+        capital = point.get("capital_in") if isinstance(point, dict) else None
+        if (not isinstance(point, dict)
+                or not isinstance(point.get("total_equity"), (int, float))
+                or not isinstance(capital, (int, float))):
+            if line.strip():
+                dropped.append(line)
             continue
         if previous is None or abs(float(capital) - previous) > 0.005:
             kept.append(line)
+        else:
+            dropped.append(line)
         previous = float(capital)
-    return kept
+    return kept, dropped
 
 
 def _prune_value_history() -> int:
     """Truncate every user's value_history.jsonl to the last `cap` points and
-    the older points where capital_in changed (atomic). Returns the number of
-    files trimmed."""
+    the older points where capital_in changed (atomic), after appending the
+    lines it drops to the account's archive/value_history.jsonl (LOG-2 step C;
+    a file whose lines cannot be archived is left whole). Returns the number
+    of files trimmed."""
     cap = _value_history_cap()
     if not cap or int(cap) <= 0:
         return 0
@@ -185,8 +203,10 @@ def _prune_value_history() -> int:
     for vh in root.glob("*/value_history.jsonl"):
         try:
             lines = vh.read_text(encoding="utf-8").splitlines()
-            kept = _kept_value_lines(lines, cap)
+            kept, dropped = _split_value_lines(lines, cap)
             if len(kept) < len(lines):
+                record_archive.append_lines(vh.parent / "archive" / "value_history.jsonl",
+                                            dropped)
                 atomic_write_text(vh, "\n".join(kept) + "\n")
                 trimmed += 1
         except Exception as exc:

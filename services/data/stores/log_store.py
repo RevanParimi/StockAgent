@@ -5,10 +5,12 @@ Permanent log + telemetry archive in SQLite, on the persistent volume.
 
 Why: Railway console logs rotate per-deployment — every redeploy loses the
 runtime history (that's why the 3-week investigation of 2026-07 could only
-see one day of logs). The JSONL telemetry under outputs/llm_log/ lives on the
-ephemeral container filesystem and dies with each deploy too. This store puts
+see one day of logs). The JSONL telemetry under outputs/llm_log/ lived on the
+ephemeral container filesystem and died with each deploy too. This store puts
 both on data/ (the Railway volume, mounted at /app/data), so history survives
-deploys indefinitely.
+deploys indefinitely. Since LOG-1 the JSONL is under data/logs/llm_log/, and
+the whole console is kept in files (console_archive.py); app_logs below holds
+WARNING and above only.
 
 Tables
 ------
@@ -65,6 +67,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from core.config import settings
+from services.data.stores import console_archive
 
 logger = logging.getLogger(__name__)
 
@@ -285,8 +288,9 @@ def _add_column(conn: sqlite3.Connection, table: str, column: str, decl: str) ->
             raise
 
 
-def _migrate(conn: sqlite3.Connection) -> None:
-    """Bring an older database up to the current schema. Never raises.
+def _migrate(conn: sqlite3.Connection) -> str | None:
+    """Bring an older database up to the current schema. Never raises: returns
+    what went wrong, or None, for the caller to log once it holds no lock.
 
     Every added column is nullable: old rows keep NULL and stay readable, which
     is why no history is ever rewritten here.
@@ -310,11 +314,9 @@ def _migrate(conn: sqlite3.Connection) -> None:
             "CREATE INDEX IF NOT EXISTS idx_app_logs_run_id ON app_logs (run_id)"
         )
         conn.commit()
-    except Exception as exc:
-        logger.warning(
-            "[log_store] schema migration incomplete (non-fatal, telemetry stays "
-            "up; retried on next boot): %s", exc,
-        )
+    except Exception as exc:  # swallow-ok: _get_conn logs it after letting go of _lock
+        return f"{exc}"
+    return None
 
 
 def _get_conn() -> sqlite3.Connection | None:
@@ -338,6 +340,7 @@ def _get_conn() -> sqlite3.Connection | None:
     global _conn
     if _conn is not None:
         return _conn
+    failed = incomplete = None
     with _lock:
         if _conn is not None:      # another thread initialised while we waited
             return _conn
@@ -348,12 +351,22 @@ def _get_conn() -> sqlite3.Connection | None:
             conn.execute("PRAGMA journal_mode=WAL")
             conn.execute("PRAGMA busy_timeout=5000")
             conn.executescript(_SCHEMA)
-            _migrate(conn)
+            incomplete = _migrate(conn)
             _conn = conn
-            return _conn
-        except Exception as exc:
-            logger.warning("[log_store] init failed (non-fatal, telemetry off): %s", exc)
-            return None
+        except Exception as exc:  # swallow-ok: logged below, once _lock is free
+            failed = exc
+    # Never log while holding _lock (LOG-1): the record runs every handler on
+    # this thread, and anything there that logs a warning of its own comes back
+    # here for the same lock and waits on it forever.
+    if failed is not None:
+        logger.warning("[log_store] init failed (non-fatal, telemetry off): %s", failed)
+        return None
+    if incomplete is not None:
+        logger.warning(
+            "[log_store] schema migration incomplete (non-fatal, telemetry stays "
+            "up; retried on next boot): %s", incomplete,
+        )
+    return _conn
 
 
 def _now() -> str:
@@ -804,7 +817,9 @@ def configure_logging(
     stream=None,
     ist_time: bool = True,
 ) -> None:
-    """Configure console logging and attach the permanent WARNING+ archive.
+    """Configure console logging and attach the permanent archives: WARNING+
+    rows in telemetry.db, and the whole console in files (LOG-1,
+    console_archive.py).
 
     Idempotent: safe to call from a module imported by an already-configured
     process. That matters because the RL workflow modules configure at import
@@ -840,5 +855,15 @@ def configure_logging(
         _ISTFormatter(_CONSOLE_FORMAT) if ist_time else logging.Formatter(_CONSOLE_FORMAT)
     )
     for handler in root.handlers:
-        if not isinstance(handler, SQLiteLogHandler):
+        if not isinstance(handler, (SQLiteLogHandler, console_archive.ConsoleArchiveHandler)):
             handler.setFormatter(console_fmt)
+
+    # LOG-1: the console on the volume. Last, so its own formatter stands and a
+    # re-run never puts the console format on it.
+    if settings.CONSOLE_ARCHIVE_ENABLED:
+        try:
+            console_archive.attach(root)
+        except Exception as exc:   # telemetry must never block a process from booting
+            logging.getLogger(__name__).warning(
+                "[log_store] console archive unavailable (non-fatal): %s", exc
+            )

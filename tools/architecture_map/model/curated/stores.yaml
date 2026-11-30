@@ -129,6 +129,12 @@
   holds: model calls, run summaries, warnings, data health, job runs, provider balance readings
   writers: [M1.5, M3.1, M12.3, M12.5]
   readers: [M12.2, M12.3, M12.5]
+- id: S.logarchive
+  name: Log archive
+  path: data/logs/ (console/, llm_log/)
+  holds: "every console line by IST day, finished days gzipped, and one line a model call; never pruned; read by the owner"
+  writers: [M1.5, M12.5]
+  readers: [M12.1, M12.4, ext.owner]
 - id: S.gate
   name: Gate and data-health logs
   path: data/logs/ (decision_gate.jsonl, data_health.jsonl)

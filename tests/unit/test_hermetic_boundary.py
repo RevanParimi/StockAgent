@@ -194,7 +194,8 @@ def test_every_environment_variable_the_app_reads_is_removed():
             read |= set(hermetic.ENV_READ.findall(p.read_text(encoding="utf-8-sig", errors="replace")))
     missing = read - hermetic.app_env_names()
     assert not missing, f"add to tests/hermetic.py EXTRA_APP_ENV: {sorted(missing)}"
-    assert not (hermetic.app_env_names() & set(os.environ))
+    assert not ((hermetic.app_env_names() - set(hermetic.SET_ENV)) & set(os.environ))
+    assert {n: os.environ.get(n) for n in hermetic.SET_ENV} == hermetic.SET_ENV
     assert os.environ.get("PYTHON_DOTENV_DISABLED") == "1"
 
 

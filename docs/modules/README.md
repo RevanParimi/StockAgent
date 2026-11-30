@@ -6,6 +6,14 @@ what it deletes, how it fails and how to check it in production. Started at the 
 29 Nov 2026 ("lets add details of each modules there like this logs etc ... so that we can dig
 deep on complex understandings in each module separately"). Cards MOD-1 to MOD-12 write them.
 
+**Logs that survive a redeploy** (LOG-1, 30 Nov 2026): the whole console is on the volume in
+`data/logs/console/`, one file per IST day, finished days gzipped, never pruned
+(`services/data/stores/console_archive.py`; [KT section 10](../TECHNICAL_DESIGN.md), "Console
+archive"). Each module's "Logs it writes" section starts from it: a console line is now
+kept, so what is still lost is `print()` output and uvicorn's supervisor lines. Logs Railway
+still held on 29 Nov (30 Oct onwards) are saved on the build box, git-ignored, under
+`analysis_data/railway-logs/`.
+
 These files are the deep source; the Atlas's chapters (ATLAS-4 to ATLAS-6) draw from them.
 
 ## How each file is written

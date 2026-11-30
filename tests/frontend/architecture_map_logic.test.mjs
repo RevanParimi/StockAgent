@@ -1137,8 +1137,9 @@ test('text is readable and meaningful lines can be seen', () => {
 // alerts) left the list on 29 Nov 2026: its 06:25 balance read (SA-035) decides dark, no
 // limit, nothing left or low, in order. M1.5 (LLM access) left it the same day: each
 // failed call is classified, logged, then alerted on when it is the day's first credits
-// refusal (SA-035 step B).
-const LISTS = ['M1.4', 'M2.4', 'M5.7', 'M10.1', 'M10.3', 'M11.3', 'M11.4', 'M12.5'];
+// refusal (SA-035 step B). M12.5 (logs) left it with LOG-1: the console archive decides
+// whether a day has ended before gzipping it, and what a failed write does.
+const LISTS = ['M1.4', 'M2.4', 'M5.7', 'M10.1', 'M10.3', 'M11.3', 'M11.4'];
 
 test('every part that is a process is drawn with an order or a decision', () => {
   const every = MODEL.modules.flatMap((m) => m.submodules.map((s) => s.id));

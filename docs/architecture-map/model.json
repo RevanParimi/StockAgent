@@ -1501,9 +1501,10 @@
     "core/portfolio/store.py",
     "services/data/stores/api_usage.py",
     "services/data/stores/atlas_store.py",
+    "services/data/stores/console_archive.py",
     "services/data/stores/user_store.py"
    ],
-   "lines": 824,
+   "lines": 866,
    "owner": "M12.1",
    "path": "core/ops/watchdog/checks.py"
   },
@@ -2538,7 +2539,7 @@
     "services/clients/llm_failures.py",
     "services/data/stores/log_store.py"
    ],
-   "lines": 201,
+   "lines": 204,
    "owner": "M1.5",
    "path": "services/clients/llm_client.py"
   },
@@ -2571,9 +2572,10 @@
   {
    "imports": [
     "services/data/offsite.py",
-    "services/data/restore.py"
+    "services/data/restore.py",
+    "services/data/stores/console_archive.py"
    ],
-   "lines": 459,
+   "lines": 476,
    "owner": "M12.4",
    "path": "services/data/backup.py"
   },
@@ -2894,6 +2896,14 @@
   },
   {
    "imports": [
+    "core/config/settings/__init__.py"
+   ],
+   "lines": 430,
+   "owner": "M12.5",
+   "path": "services/data/stores/console_archive.py"
+  },
+  {
+   "imports": [
     "services/data/context/bundle_builder.py",
     "services/data/stores/log_store.py",
     "src/backend/shared/config/settings/loader.py"
@@ -2921,9 +2931,10 @@
   },
   {
    "imports": [
-    "core/config/settings/__init__.py"
+    "core/config/settings/__init__.py",
+    "services/data/stores/console_archive.py"
    ],
-   "lines": 844,
+   "lines": 869,
    "owner": "M12.5",
    "path": "services/data/stores/log_store.py"
   },
@@ -3400,7 +3411,7 @@
    "imports": [
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 1222,
+   "lines": 1225,
    "owner": "M1.3",
    "path": "src/backend/shared/config/settings/base.py"
   },
@@ -4768,7 +4779,7 @@
          "children": [
           {
            "children": [],
-           "text": "logging: console, plus WARNING+ kept in data/telemetry.db"
+           "text": "logging: console, kept whole in data/logs/console/, WARNING+ in data/telemetry.db"
           },
           {
            "children": [],
@@ -5273,7 +5284,7 @@
         },
         {
          "children": [],
-         "text": "logs/                             data_health.jsonl, decision_gate.jsonl"
+         "text": "logs/                             data_health.jsonl, decision_gate.jsonl, console/\n                                (the whole console by day), llm_log/ (model calls)"
         },
         {
          "children": [],
@@ -9873,7 +9884,7 @@
         },
         {
          "children": [],
-         "text": "examples: backup restorable, audit ran, IPO cache fresh, screen guard sources\nalive, error backlog needs triage, scorecard written"
+         "text": "examples: backup restorable, audit ran, IPO cache fresh, screen guard sources\nalive, error backlog needs triage, scorecard written, log archive within size"
         }
        ],
        "text": "Production watches (PR-034), one per deployed story still to be seen working"
@@ -10066,7 +10077,7 @@
          "text": "nothing is emailed"
         }
        ],
-       "text": "23:30: zip of everything that cannot be rebuilt"
+       "text": "23:30: zip of everything that cannot be rebuilt (today's console log goes in from\nthe next night, gzipped)"
       }
      ],
      "name": "Backups",
@@ -10079,11 +10090,18 @@
     },
     {
      "code": [
-      "services/data/stores/log_store.py::SQLiteLogHandler"
+      "services/data/stores/log_store.py::SQLiteLogHandler",
+      "services/data/stores/console_archive.py::ConsoleArchiveHandler",
+      "services/data/stores/console_archive.py::compress_finished_days",
+      "services/data/stores/console_archive.py::mask"
      ],
-     "config": [],
+     "config": [
+      "logging.console_archive.enabled",
+      "logging.console_archive.warn_above_mb"
+     ],
      "files": [
-      "services/data/stores/log_store.py"
+      "services/data/stores/log_store.py",
+      "services/data/stores/console_archive.py"
      ],
      "id": "M12.5",
      "logic": [
@@ -10091,18 +10109,57 @@
        "children": [
         {
          "children": [],
-         "text": "an in-memory buffer for /ui/logs"
+         "text": "WARNING+ ─► telemetry.db app_logs (beside model calls, run summaries, data health)"
         },
         {
          "children": [],
-         "text": "a run id on warnings logged inside a run"
+         "text": "a run id on warnings logged inside a run",
+         "then": true
+        },
+        {
+         "children": [],
+         "text": "INFO+ ─► data/logs/console/<IST day>.log on the volume (LOG-1), with uvicorn's\naccess log and every Python warning"
+        },
+        {
+         "children": [],
+         "text": "secrets and email addresses masked before a line is written",
+         "then": true
+        },
+        {
+         "children": [],
+         "ends": true,
+         "kind": "decision",
+         "text": "the day has ended (00:15 IST) ─► gzipped; the plain file goes only after the\ngzipped copy reads back the same; an archive is never rewritten",
+         "then": true
+        },
+        {
+         "children": [],
+         "text": "nothing deletes it; the 06:30 watchdog warns above 250 MB",
+         "then": true
+        },
+        {
+         "children": [],
+         "ends": true,
+         "kind": "decision",
+         "text": "the write fails ─► the log call carries on; one warning an hour",
+         "then": true
+        },
+        {
+         "children": [],
+         "text": "not kept: print(), and the uvicorn supervisor's few lines",
+         "then": true
+        },
+        {
+         "children": [],
+         "text": "an in-memory buffer for /ui/logs"
         }
        ],
-       "text": "telemetry.db (model calls, run summaries, app logs, data health)"
+       "text": "every log record, one setup for every entry point (configure_logging)"
       }
      ],
      "name": "Logs",
      "python_files": [
+      "services/data/stores/console_archive.py",
       "services/data/stores/log_store.py"
      ],
      "summary": "what happened, kept"
@@ -10917,7 +10974,7 @@
   ]
  },
  "stamp": {
-  "commit": "bfd416c8dbb2a7287bac38c3c41f9fcf1d670218",
+  "commit": "f22b784b9bf7a29830226c7e06c3cb4dadaf1d8f",
   "uncommitted_code": true
  },
  "stores": [
@@ -11262,6 +11319,21 @@
     "M1.5",
     "M3.1",
     "M12.3",
+    "M12.5"
+   ]
+  },
+  {
+   "holds": "every console line by IST day, finished days gzipped, and one line a model call; never pruned; read by the owner",
+   "id": "S.logarchive",
+   "name": "Log archive",
+   "path": "data/logs/ (console/, llm_log/)",
+   "readers": [
+    "M12.1",
+    "M12.4",
+    "ext.owner"
+   ],
+   "writers": [
+    "M1.5",
     "M12.5"
    ]
   },
@@ -11816,6 +11888,18 @@
    "default_source": "config.yaml",
    "env": "LLM_MODEL_REASONING",
    "key": "llm.model_reasoning"
+  },
+  {
+   "default": true,
+   "default_source": "config.yaml",
+   "env": "CONSOLE_ARCHIVE_ENABLED",
+   "key": "logging.console_archive.enabled"
+  },
+  {
+   "default": 250,
+   "default_source": "config.yaml",
+   "env": "LOG_ARCHIVE_WARN_MB",
+   "key": "logging.console_archive.warn_above_mb"
   },
   {
    "default": true,

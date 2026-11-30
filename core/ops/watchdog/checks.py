@@ -456,6 +456,48 @@ def backup_recoverable() -> CheckResult:
                        f"its encrypted copy is confirmed off-site.", evidence)
 
 
+# LOG-1: the folders of the log archive under data/logs.
+_LOG_ARCHIVE_FOLDERS = ("console", "llm_log")
+
+
+def _folder_bytes(folder: Path) -> int:
+    """The size of every file under `folder`; 0 when it does not exist. A file
+    that goes while it is being counted (a day being gzipped) is skipped; any
+    other error raises, so the check reads unknown, never small."""
+    if not folder.exists():
+        return 0
+    total = 0
+    for path in folder.rglob("*"):
+        try:
+            if path.is_file():
+                total += path.stat().st_size
+        except FileNotFoundError:
+            continue
+    return total
+
+
+@check("log_archive_size")
+def log_archive_size() -> CheckResult:
+    """LOG-1. The console and model-call log archive is never pruned, so say
+    when it passes `logging.console_archive.warn_above_mb`. At the measured
+    rate that takes years: passing it sooner means something writes far more
+    than it did, such as a repeating error. The owner decides what then."""
+    from core.config import settings
+    from services.data.stores.console_archive import logs_dir
+
+    root = logs_dir()
+    sizes = {name: _folder_bytes(root / name) for name in _LOG_ARCHIVE_FOLDERS}
+    total, limit_mb = sum(sizes.values()), int(settings.LOG_ARCHIVE_WARN_MB)
+    evidence = {"bytes": total, "limit_mb": limit_mb, **sizes}
+    held = ", ".join(f"{name} {size / 1_000_000:.1f} MB" for name, size in sizes.items())
+    if total > limit_mb * 1_000_000:
+        return CheckResult("pending", f"The log archive holds {total / 1_000_000:.0f} MB, "
+                           f"above the {limit_mb} MB line ({held}). Nothing deletes it.",
+                           evidence)
+    return CheckResult("satisfied", f"The log archive holds {total / 1_000_000:.1f} MB of "
+                       f"the {limit_mb} MB line ({held}).", evidence)
+
+
 @check("manual_confirmation")
 def manual_confirmation() -> CheckResult:
     """No programmatic signal exists; stays pending until the entry is removed

@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 from datetime import date, datetime, timezone
 from pathlib import Path
 
@@ -27,7 +28,8 @@ from core.config import settings
 from services.clients.llm_failures import failure_fields, observe_async, observe_sync
 
 logger = logging.getLogger(__name__)
-_LLM_LOG_DIR = Path("outputs/llm_log")
+# LOG-1: on the volume, so a redeploy no longer erases it. Never pruned.
+_LLM_LOG_DIR = Path(os.getenv("LOGS_DIR", "data/logs")) / "llm_log"
 
 
 # OpenRouter extra_body for JSON-mode calls: disable upstream "thinking".
@@ -162,8 +164,9 @@ def record_llm_call(
     status_code: int | None = None,
 ) -> None:
     """Record one LLM call: permanent SQLite archive (data/telemetry.db, on the
-    Railway volume — survives deploys) + legacy JSONL line under
-    outputs/llm_log/ (ephemeral in prod; kept for local tooling). Never raises.
+    Railway volume — survives deploys) + a JSONL line under
+    data/logs/llm_log/ (on the volume since LOG-1; kept for local tooling).
+    Never raises.
 
     SA-035 step B: a failed call stores its class and status. A caller that
     knows the class names it (`error_class="invalid_output"` for an answer it

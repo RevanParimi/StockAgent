@@ -154,6 +154,9 @@ LOG_FILE: str = os.getenv("LOG_FILE", "logs/automobile_agent.log")
 # Lives under data/ so it sits on the Railway volume and SURVIVES DEPLOYS —
 # Railway console logs rotate per-deployment and are lost otherwise.
 TELEMETRY_DB_PATH: str = cfg("logging.telemetry_db_path", env="TELEMETRY_DB_PATH", fallback="data/telemetry.db")
+# LOG-1: the console archive on the volume (config.yaml `logging.console_archive`).
+CONSOLE_ARCHIVE_ENABLED: bool = cfg("logging.console_archive.enabled", env="CONSOLE_ARCHIVE_ENABLED", fallback=True)
+LOG_ARCHIVE_WARN_MB: int = cfg("logging.console_archive.warn_above_mb", env="LOG_ARCHIVE_WARN_MB", fallback=250)
 
 # ---------------------------------------------------------------------------
 # Output

@@ -45,6 +45,8 @@ import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
+from services.data.stores import console_archive
+
 logger = logging.getLogger(__name__)
 
 DATA_DIR = Path("data")
@@ -58,6 +60,10 @@ MANIFEST_NAME = "MANIFEST.json"             # inside the zip
 SIDECAR_SUFFIX = ".manifest.json"           # beside the zip
 STATUS_NAME = "backup_status.json"          # under data/backups/, read by the watchdog
 
+# LOG-1: the console archive's file for the day being written changes while it
+# is read, so the night leaves it out; its gzipped copy goes in from the next
+# night. Finished days, and a plain day file the gzip step missed, go in.
+_CONSOLE_ARCHIVE = ("logs", "console")
 # Rebuildable caches — never backed up. Everything else under data/ goes in.
 EXCLUDE_DIRS = {BACKUP_SUBDIR, "market_cache", "tavily_cache", "nse", "macro_news", "eval"}
 _SQLITE_MAGIC = b"SQLite format 3\x00"
@@ -186,6 +192,15 @@ def _stable_read(path: Path, attempts: int = 3) -> tuple[bytes, bool]:
     return data, False
 
 
+def _console_in_progress(rel: Path, now: datetime) -> bool:
+    """Today's (IST) console archive file, a half-made gzip or the gzip lock."""
+    if rel.parts[:2] != _CONSOLE_ARCHIVE or len(rel.parts) != 3:
+        return False
+    today = console_archive.ist_day(now.timestamp())
+    return rel.name in (f"{today}.log", console_archive.LOCK_NAME) \
+        or rel.name.endswith(".gz.part")
+
+
 def _kind(rel: Path) -> str:
     if rel.parts[0] == "portfolio" and rel.name in LEDGER_NAMES:
         return "ledger"
@@ -227,6 +242,8 @@ def create_backup_archive(data_dir: Path = DATA_DIR, dest_dir: Path | None = Non
                     continue
                 rel = path.relative_to(data_dir)
                 if rel.parts[0] in EXCLUDE_DIRS or path.name.endswith(_SQLITE_SIDE_FILES):
+                    continue
+                if _console_in_progress(rel, now):
                     continue
                 arc = rel.as_posix()
                 if _secret_shaped(path.name):

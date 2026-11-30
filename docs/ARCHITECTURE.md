@@ -133,6 +133,11 @@ by directory rename, never copying or rewriting bytes
   `backup_recoverable` check reports a failed drill, a stopped job or a missing
   off-site copy. `python -m services.data.restore fetch` is the restore
   runbook.
+- **Console archive (LOG-1).** Every log line at INFO and above, uvicorn's
+  access log and Python warnings included, goes to
+  `data/logs/console/<IST day>.log` on the volume, secrets and email addresses
+  masked; a finished day is gzipped and nothing deletes it. The watchdog warns
+  the owner above 250 MB.
 - **Operations backlog.** WARNING+ log records in `telemetry.db` are grouped
   into issues by a deterministic fingerprint, one per cause, with first and
   last seen, counts, runs and a lifecycle (new, regressed, spiking, quiet;
@@ -157,7 +162,7 @@ by directory rename, never copying or rewriting bytes
 | `data/prediction_quarantine/` | Stores moved out of the live tree, each migration with its lineage record. |
 | `data/portfolio/<user>/` | Holdings and cash, advice and transaction ledgers, value history, digests and briefs. |
 | `data/ipo/`, `data/market_cache/` | IPO facts and snapshots; cached IPO information and EOD price history. |
-| `data/logs/` | Data-health and decision-gate rows, and run logs. |
+| `data/logs/` | Data-health and decision-gate rows, run logs, the console archive (`console/`, one file a day, finished days gzipped) and the model-call lines (`llm_log/`). |
 | SQLite stores | `users.db`, `chat_sessions.db`, `atlas.db`, `telemetry.db`, `scores.db`. |
 | `data/managed_tickers.json` | The scheduled tickers, their sectors and enabled flags. |
 | `data/scheduler_job_outcomes.json`, `data/watchdog_state.json` | Each scheduled job's last run (status, counts, times, its own detail, including per-ticker review outcomes; the history is `telemetry.db`'s `job_runs`), and milestone state. |

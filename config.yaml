@@ -73,6 +73,16 @@ logging:
   # Permanent log/telemetry archive (services/data/stores/log_store.py).
   # Lives under data/ so it sits on the Railway volume and SURVIVES DEPLOYS.
   telemetry_db_path: "data/telemetry.db"
+  # LOG-1: the whole console on the volume (services/data/stores/console_archive.py):
+  # every record at INFO and above, uvicorn's access log and Python warnings, one file
+  # per IST day under data/logs/console/, finished days gzipped, secrets and email
+  # addresses masked. Measured on 30 days of Railway logs: about 59 KB a day gzipped.
+  # Nothing deletes it. The 06:30 watchdog warns once the archive (console/ and
+  # llm_log/) passes warn_above_mb; what to do then is the owner's call.
+  # ROLLBACK LINE: enabled: false. The console is then only in Railway's logs.
+  console_archive:
+    enabled: true
+    warn_above_mb: 250
 
 agent_execution:
   timeout_seconds: 180   # was 120; prod ran 180 via env var — unified 2026-07-06

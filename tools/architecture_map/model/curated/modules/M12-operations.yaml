@@ -32,7 +32,7 @@ submodules:
         | silent; past its deadline: extend with a reason, or close)
         a CI guard fails a done story with no watch
         examples: backup restorable, audit ran, IPO cache fresh, screen guard sources
-        | alive, error backlog needs triage, scorecard written
+        | alive, error backlog needs triage, scorecard written, log archive within size
   - id: M12.2
     name: Error backlog
     summary: every warning, grouped into issues
@@ -87,7 +87,8 @@ submodules:
       - services/data/restore.py
     code: ["services/data/backup.py::run_backup_job", "services/data/backup.py::BACKUP_KEEP"]
     logic: |
-      23:30: zip of everything that cannot be rebuilt
+      23:30: zip of everything that cannot be rebuilt (today's console log goes in from
+      | the next night, gzipped)
         SQLite through its backup API
         > manifest: SHA-256, integrity, row counts
         > restore drill
@@ -100,8 +101,22 @@ submodules:
     summary: what happened, kept
     files:
       - services/data/stores/log_store.py
-    code: ["services/data/stores/log_store.py::SQLiteLogHandler"]
+      - services/data/stores/console_archive.py
+    code: ["services/data/stores/log_store.py::SQLiteLogHandler",
+           "services/data/stores/console_archive.py::ConsoleArchiveHandler",
+           "services/data/stores/console_archive.py::compress_finished_days",
+           "services/data/stores/console_archive.py::mask"]
+    config: [logging.console_archive.enabled, logging.console_archive.warn_above_mb]
     logic: |
-      telemetry.db (model calls, run summaries, app logs, data health)
+      every log record, one setup for every entry point (configure_logging)
+        WARNING+ ─► telemetry.db app_logs (beside model calls, run summaries, data health)
+        > a run id on warnings logged inside a run
+        INFO+ ─► data/logs/console/<IST day>.log on the volume (LOG-1), with uvicorn's
+        | access log and every Python warning
+        > secrets and email addresses masked before a line is written
+        > ?! the day has ended (00:15 IST) ─► gzipped; the plain file goes only after the
+        | gzipped copy reads back the same; an archive is never rewritten
+        > nothing deletes it; the 06:30 watchdog warns above 250 MB
+        > ?! the write fails ─► the log call carries on; one warning an hour
+        > not kept: print(), and the uvicorn supervisor's few lines
         an in-memory buffer for /ui/logs
-        a run id on warnings logged inside a run

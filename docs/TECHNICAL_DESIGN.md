@@ -1,6 +1,6 @@
 # StockAgent — Technical Design and Knowledge Transfer
 
-**Edition:** 2026-11-29 · **Audience:** engineers and teammates learning the product
+**Edition:** 2026-11-30 · **Audience:** engineers and teammates learning the product
 
 **Code inspected:** `8ef6c9b21d3ad719f45288df0065edeb695fbd6c`
 
@@ -25,7 +25,10 @@ SA-036's job outcomes, and earlier that day at
 `0e0cbc7c00155d23cdd6f1964ff108c14056035b` for PR-034's new scheduled job:
 section 9's job table and section 10's watchdog and production-watch text)). The rest of the document was last checked as a whole at
 `73e0c293d692b6ae5f3c420954e79ac75e4c4242`, and later stories updated the
-sections they changed.
+sections they changed. LOG-1 (30 Nov 2026) then added section 10's console
+archive, with section 3's setting and data-table rows, backup step 1 and
+section 13's boundary row, written against the code committed with them (later
+than the revision above).
 
 **PDF:** [StockAgent-Three-Loops.pdf](StockAgent-Three-Loops.pdf), generated from this Markdown.
 
@@ -277,6 +280,7 @@ resolved at import, so editing a file does not imply live reconfiguration.
 | `ipo.enabled: true`; `ipo.gmp_enabled: false` | IPO refresh and grey-market-price fetching have separate gates. |
 | `delivery.enabled: true`; `delivery.email_enabled: false`; `delivery.push_enabled: true` | Job scheduling, transport enablement and credentials are separate conditions. |
 | `watchdog.enabled: true`; `watchdog.prep_enabled: true` | Monitoring can perform configured prep as well as report results. |
+| `logging.console_archive.enabled: true`, env `CONSOLE_ARCHIVE_ENABLED` | The console archive on the volume (section 10). `warn_above_mb: 250`, env `LOG_ARCHIVE_WARN_MB`, is the size above which the watchdog warns the owner. `false` is the rollback: the console is then only in Railway's logs. |
 | `error_backlog.*` | The operations backlog's windows and bounds (section 10): new 2 days, quiet 7 (35 for an acknowledged issue), fix verification 7, retention 90, at most 2,000 issues. Notices come from the watchdog's `error_backlog_triaged` entry. |
 | `audit.enabled: true` | Nightly outcome grading configured. |
 
@@ -300,6 +304,7 @@ evidence.
 | `data/events/` | The company-event feed (section 4): `<SYMBOL>.jsonl`, one event per source item, append-only; `state.json`, the day's news-search count and the items judged not about their company; `runs.jsonl`, one line per run; `ownership/<SYMBOL>.json`, each quarter's FII, DII and mutual-fund share read from its shareholding XBRL. Market facts only, with no user in them. The feed writes; `GET /events/{symbol}` reads. |
 | `data/logs/data_health.jsonl`; `data/logs/decision_gate.jsonl` | One data-health row per analysis run, also written to `telemetry.db`; one gate row per consumer decision. The gate log never holds a user id. |
 | `data/logs/search_shadow.jsonl`; `data/logs/search_shadow_budget.json` | The search shadow (section 4): one row per analysis with Serper's company-search results beside each engine's, each result dated from its page; and this week's call count per engine. Market facts and excerpts only: no key, no page text, no user. Nothing in the product reads them. |
+| `data/logs/console/`; `data/logs/llm_log/` | The console archive (section 10): every log line at INFO and above, one file per IST day, finished days gzipped; and one JSON line per model call (a copy of `llm_calls`, written under `outputs/` until LOG-1, so each redeploy erased it). Nothing prunes either. The nightly backup keeps both, except the console file of the day being written. |
 | `scores.db`: `score_history` | One row per completed analysis, written at the orchestrator's exit after the decision gate; the newest 90 per stock. Home's scores, the watchlist, Portfolio's verdict changes and the chat read it; lists name only shared stocks and the viewer's own (section 10). `scripts/backfill_score_history.py` can copy past runs from `telemetry.db`'s `run_summaries`, marked so they can be removed; it copies nothing from a minute before a stock's first live row on, because that run is already recorded. |
 | SQLite log, user and Atlas stores | Telemetry, sessions and relational indexes/outbox. Secondary tables may lag primary records. |
 | `telemetry.db`: `app_logs`; `error_issues`, `error_backlog_cursor` | Every WARNING+ log record, with its run id and ticker when logged inside an analysis run, kept with no cap; and the operations backlog built from it (section 10). The backlog keeps message templates, never raw text, and prunes itself; it never changes `app_logs`. |
@@ -4185,7 +4190,9 @@ WAL database has no tables at all. On 2026-09-23 the older job built an
 Each night at 23:30 the [backup](../services/data/backup.py) job runs these
 steps:
 
-1. **Build.** Every non-cache file under `data/` goes in. A file is treated as
+1. **Build.** Every non-cache file under `data/` goes in, except the console
+   archive's file for the day being written (it goes in gzipped from the next
+   night; section 10). A file is treated as
    SQLite by its header, not its name, and is copied through the backup API;
    `-wal`, `-shm` and `-journal` files are never copied raw. Credential-shaped
    files (`.env`, `*.pem`, `*.key`, `*secret*` and similar) are left out and
@@ -4701,6 +4708,58 @@ operations-backlog issue. What each search returns to its caller did not
 change, so the company-event feed still stops its searches at any 400.
 
 
+#### Console archive (LOG-1)
+
+Railway keeps a deployment's console for about 30 days: read on 29 Nov 2026,
+the oldest lines it still held were from 30 Oct, and 297 older deployments had
+none. `telemetry.db` keeps only WARNING and above. So the console is kept in
+files on the volume (`services/data/stores/console_archive.py`, attached by
+`configure_logging`).
+
+```text
+every log record, INFO and above ─► data/logs/console/<IST day>.log
+  with uvicorn's access and server lines, and every Python warning
+  ─► secrets and email addresses masked before the line is written
+  ─► ?! the day has ended (00:15 IST) ─► <IST day>.log.gz
+```
+
+- **Two workers** write the same file: each record is one append, so lines
+  never mix. A day is gzipped by whichever process logs first after 00:15 IST
+  (checked every 10 minutes, and at start); a lock file lets only one do it.
+- **Nothing is deleted.** The plain file is removed only after the gzipped copy
+  has been read back and matches it byte for byte. If it does not match, or a
+  line arrived while it was read, the plain file stays for the next try. A line
+  for a day already gzipped starts a second part (`<day>.2.log.gz`); an
+  archive is never rewritten.
+- **Masked:** every configured key, token and password by its value; the shapes
+  of provider keys, JWTs and bearer tokens; secret query parameters (an access
+  line's `?token=`), passwords in URLs, push endpoints, cookies; and email
+  addresses, because the archive is kept for good and an account can be erased.
+  Only this archive is masked: the console and `telemetry.db` are unchanged.
+  Masking reads shapes and known values, so a secret in some other form could
+  pass. On 29 Nov none of these shapes appeared in the 30 days Railway held.
+- **Not kept:** `print()` output, and the few lines of uvicorn's supervisor
+  process, which never loads the application ("Uvicorn running on …", a worker
+  that died). Railway's own HTTP log is not kept either; uvicorn's access line
+  records the same requests.
+- **Size.** Measured on those 30 days: about 59 KB a day gzipped (21 MB a
+  year). Three quarters of the lines were one library's deprecation warning
+  (yfinance), which is why the plain file is about 1 MB a day.
+- **The watchdog** (`log_archive_within_size`) warns the owner each morning
+  once `console/` and `llm_log/` together pass 250 MB, which at that rate takes
+  years: passing it sooner means something writes far more than it did, such
+  as a repeating error. It never deletes; what to do is the owner's call.
+- **A failed write** (a full disk) never reaches the code that logs: it says so
+  once an hour, which also lands in `app_logs`. A line the archive's own two
+  threads log (that warning, or the gzip step's) is written like any other but
+  starts no further warning or gzip run.
+
+Example: a deploy at 14:00 on 3 Dec replaces the container. Before LOG-1 the
+morning's INFO lines went with it. Now `2026-12-03.log` is on the volume, the
+new workers append to it, and after 00:15 on 4 Dec it becomes
+`2026-12-03.log.gz`, which that night's 23:30 backup includes. To read one:
+`zcat data/logs/console/2026-12-03.log.gz`.
+
 ### Operations backlog
 
 `app_logs` keeps every WARNING+ record, tens of thousands of rows, and logging
@@ -5140,7 +5199,7 @@ checkout:
 
 | Rule | What it does | Example |
 |---|---|---|
-| No `.env`, no shell settings | dotenv is off, and every variable the application reads is removed, so settings come from `config.yaml` and the code fallbacks. | A developer's `.env` says `RL_LEARNING_MODE=adapt`; the suite still runs the shipped `observe`. |
+| No `.env`, no shell settings | dotenv is off, and every variable the application reads is removed, so settings come from `config.yaml` and the code fallbacks. One is set by the boundary itself: the console archive is off (`CONSOLE_ARCHIVE_ENABLED=false`), or every test's log lines would be written into its sandbox. | A developer's `.env` says `RL_LEARNING_MODE=adapt`; the suite still runs the shipped `observe`. |
 | No outbound network | Non-loopback sockets, DNS and `curl_cffi` (yfinance's transport, which bypasses Python sockets) raise `OutboundNetworkBlocked`. A test that triggers one fails, even if the application swallowed the error. | An unmocked thesis review would call OpenRouter; the test fails, naming `thesis_reviewer.py` and `openrouter.ai:443`. |
 | An empty working directory | The application keeps runtime state under `data/` and `outputs/` relative to the working directory, as under `/app` on Railway. Each test runs in its own empty temporary directory, seeded only with the three tracked files the application reads by relative path. | A test that toggles a managed ticker changes its sandbox copy, not the checkout's `data/managed_tickers.json`. |
 | The checkout is off limits | An audit hook refuses any access to the checkout's `data/`, `logs/` and `outputs/`, and any write elsewhere in it. | A test reading local MARUTI predictions fails; the discovery test builds its own predictions tree. |

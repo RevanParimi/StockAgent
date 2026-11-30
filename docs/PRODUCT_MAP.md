@@ -172,6 +172,7 @@ parquet for EOD panels. KT section 3 lists every record and its writer.*
 | Event store | `core/events/store.py` | `data/events/`: one append-only JSONL per stock, a state file and a run log, with a file lock; no user in it |
 | Score store | `services/data/stores/score_store.py` | SQLite analysis history |
 | Log store | `services/data/stores/log_store.py` | SQLite telemetry archive |
+| Console archive | `services/data/stores/console_archive.py` | Every console line kept on the volume by IST day, finished days gzipped, secrets and email addresses masked, nothing deleted (LOG-1) |
 | Data health | `services/data/stores/data_health.py` | One row per analysis run (JSONL and `telemetry.db`) |
 | User store | `services/data/stores/user_store.py` | `users.db`: users, sessions, invites, quotas |
 | Atlas store | `services/data/stores/atlas_store.py` | `atlas.db`: the user-plane relational core and outbox |

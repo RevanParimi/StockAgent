@@ -83,6 +83,13 @@ import dotenv  # noqa: E402
 dotenv.load_dotenv = lambda *args, **kwargs: False
 REMOVED_ENV = tuple(sorted(n for n in app_env_names() if os.environ.pop(n, None) is not None))
 
+# Set by the boundary itself, over config.yaml. LOG-1: the console archive adds
+# a file handler to the root and uvicorn loggers for the rest of the session
+# (modules configure logging when imported), so every later test's log lines
+# would land in its sandbox. Its own tests switch it on.
+SET_ENV = {"CONSOLE_ARCHIVE_ENABLED": "false"}
+os.environ.update(SET_ENV)
+
 # ---------------------------------------------------------------------------
 # Attribution: which test (and phase) is running
 # ---------------------------------------------------------------------------

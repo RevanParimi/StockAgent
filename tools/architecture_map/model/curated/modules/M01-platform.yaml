@@ -15,7 +15,7 @@ submodules:
     logic: |
       Docker starts uvicorn with 2 workers ── each worker runs lifespan()
         every worker first
-          logging: console, plus WARNING+ kept in data/telemetry.db
+          logging: console, kept whole in data/logs/console/, WARNING+ in data/telemetry.db
           self-checks in the log: volume mounted? managed_tickers.json? API counter?
           | run history?
           NSE holiday file lacks this year ─► fetch it (hardcoded list as fallback)
@@ -164,7 +164,8 @@ submodules:
         | shelf_events.jsonl, bare_judgements.jsonl
         events/<SYMBOL>.jsonl             company events
         ipo/, market_cache/               IPO facts; EOD parquet, index constituents
-        logs/                             data_health.jsonl, decision_gate.jsonl
+        logs/                             data_health.jsonl, decision_gate.jsonl, console/
+        |                                 (the whole console by day), llm_log/ (model calls)
         backups/                          the last 7 archives and their manifests
         managed_tickers.json              which stocks the 16:30 review covers
         SQLite: users.db, chat_sessions.db, atlas.db, telemetry.db, scores.db

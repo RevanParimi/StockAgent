@@ -14,6 +14,14 @@ this file, directly below the line that ends this note.
 
 ---
 
+## 30 Nov, night (autopilot): ATLAS-1's entry, moved when ATLAS-2 was accepted
+
+- **ATLAS-1 done** ([receipt](evidence/ATLAS-1.md); light; nothing the app runs): the Atlas's
+  mockup (`atlas-mockup/`, removed by ATLAS-2; read it at `18aea41`) with phone screenshots,
+  [spec](../../architecture-map/ATLAS-SPEC.md) and DESIGN.md section 11. Opus checked it twice.
+  Found B-101 and **[FIX-037](stories/FIX-037.md)**: a failed NSE close is remembered for the
+  day, so a sale or ADD can be priced on Yahoo alone (code reading; not seen in production).
+
 ## 30 Nov, evening (autopilot): LOG-2's entries, moved when ATLAS-1 was accepted
 
 - **LOG-2 done.** Step C2 accepted by its fresh review ([review](evidence/LOG-2-C2-review.md)),

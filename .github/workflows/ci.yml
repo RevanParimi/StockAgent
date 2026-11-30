@@ -69,7 +69,7 @@ jobs:
       - name: No new delete of logs or data without a listed reason (LOG-2)
         run: python scripts/ci/check_deletions.py
 
-  # FIX-035: one test file at a time, in four steps. A red run says which group failed, each
+  # FIX-035: one test file at a time, in five steps. A red run says which group failed, each
   # group runs even after another failed, and each failed test is an annotation, which
   # scripts/ci/check_github_ci.py reads without a token (the log needs repository admin).
   # Each step has its own limit, above its longest test's own, so a hang is a failed step
@@ -77,7 +77,7 @@ jobs:
   browser:
     name: Browser security suite (Chromium)
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 65
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -107,3 +107,7 @@ jobs:
         timeout-minutes: 12
         if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
         run: npm run test:frontend:flat
+      - name: The Atlas (ATLAS-2)
+        timeout-minutes: 6
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        run: npm run test:frontend:atlas

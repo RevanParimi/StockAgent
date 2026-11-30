@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-voice="manager">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f6f1e6">
+  <!-- No network: everything the page needs is inside this one file. -->
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>StockAgent Atlas</title>
+</head>
+<body>
+  <a class="skip" href="#main" id="skip">Skip to the page</a>
+  <header class="top">
+    <a class="brand" href="#/tree">StockAgent Atlas</a>
+    <div class="tools">
+      <button class="btn" id="search-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">Search <kbd>Ctrl K</kbd></button>
+      <button class="btn" id="motion" type="button" aria-pressed="false" aria-label="Pause motion" hidden>Pause</button>
+      <button class="btn" id="theme" type="button" aria-pressed="false" aria-label="Dark theme">Dark</button>
+    </div>
+    <nav class="nav" aria-label="Ways in">
+      <a href="#/tree" data-nav="tree">Tree</a>
+      <a href="#/book/M1" data-nav="book">Book</a>
+    </nav>
+  </header>
+  <main id="main" tabindex="-1"></main>
+  <footer class="stamp" id="stamp"></footer>
+  <noscript>This page is drawn by JavaScript. The same content as text is in TREES.md beside it.</noscript>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

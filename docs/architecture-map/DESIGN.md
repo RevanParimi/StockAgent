@@ -260,8 +260,7 @@ dashed rectangle = a list of details.
 
 The look of `atlas.html` ([ATLAS-SPEC.md](ATLAS-SPEC.md); the owner's choice of 29 Nov 2026).
 Sections 1 to 10 do not apply to it. A test holds this section's colour table and the page's CSS
-together and checks the contrast floors below (today against the
-[mockup](atlas-mockup/README.md); ATLAS-2 points it at the real page).
+(`tools/architecture_map/atlas/src/styles.css`) together and checks the contrast floors below.
 
 ### 11.1 Theme and atmosphere
 
@@ -335,7 +334,8 @@ The layout rule is [ATLAS-SPEC.md section 3](ATLAS-SPEC.md#3-the-tree-layout-rul
   drawn labels, with no line.
 - **Flows:** a dashed 2.5 px `litline` curve with an arrowhead, drawn only for the open branch or
   the lit stop, and the one of four curves that runs behind the fewest other labels. A 9 px dot of
-  sap runs along it.
+  sap runs along it. In an unfolded branch's list each flow is a straight dashed `litline` line
+  with an arrowhead, so its direction is said without motion; sap runs along it.
 - **Thumbnail:** the tree as dots on a stem, the current branch a bigger `lit` dot with its ID; it
   is an image with a text name ("Where you are in the tree: M4 Learning").
 
@@ -343,14 +343,18 @@ The layout rule is [ATLAS-SPEC.md section 3](ATLAS-SPEC.md#3-the-tree-layout-rul
 
 | Component | Look | States |
 |---|---|---|
-| Top bar | `paper`, a `rule` under it, the page's name in the serif, the four ways in, theme and motion | the current way in has a 3 px `litline` underline and `aria-current` |
+| Top bar | `paper`, a `rule` under it, the page's name in the serif, the ways in that exist (Tree and Book; Stories and Ask join with ATLAS-8 and ATLAS-7), Search, theme and motion | the current way in has a 3 px `litline` underline and `aria-current` |
 | Button | `sheet`, 1 px `line`, 8 px radius, 44 px high | hover `sunk`; active `lit`; pressed `lit` with a `litline` border and `aria-pressed` |
 | Voice switch | two joined buttons, Manager and Developer, 40 px | the chosen one is filled `lit`, `aria-pressed` |
 | Leaf card | `sheet`, 6 px family bar, 14 px radius: ID, name, one line | hover `sunk`; a leaf on a twig of the branch's stem |
 | Outline | module list; the current module opens | current chapter `lit`, `aria-current="page"`; folded under "Outline" on a narrow screen |
 | Logic tree row | monospace on `sunk`; CSS guides; a 34 px fold button | folded or open (`aria-expanded`); the word marks the node, the colour repeats it |
 | Callout | 4 px `litline` bar on `sheet` | |
-| Clock ring | a 24-hour ring, ticks each hour, 00 06 12 18, a `lit` marker and hand at the job's time; the time in words, on the side the hand is not | |
+| Clock ring | a 24-hour ring, ticks each hour, 00 06 12 18, a `lit` marker and hand at the job's time; the time in words, on the side the hand is not. One ring for each time of a job; beside them the job's name, when and what it does | |
+| Store card | `sheet`, 12 px radius: how the part uses it (in words), the store's name, what it holds, its path (developer), then the other parts that use it as 28 px pills | long contents fold under their first clause |
+| Settings table | `rule` between rows, tabular figures; long keys and values break anywhere | scrolls in its own box only if it must |
+| Search dialog | a modal `paper` box with a labelled field and real links, each with its kind, name and detail; the first has a `litline` border: it is what Enter opens | `Esc`, Close or a click outside closes it |
+| Page focus | the page takes focus after a move, shown by a 3 px `focus` bar at its top, not a ring round it | |
 | Question chip | `sunk`, 18 px radius, 44 px | pressed: `lit` |
 | Answer | numbered passages, each with its source in the code face; a note in a callout; when it was checked | "not covered" says so and offers the next step |
 | Story stop | `sheet`, 14 px radius: "Stop n · when", the words in the serif, what it touches as chips | the current stop has the `litline` ring |

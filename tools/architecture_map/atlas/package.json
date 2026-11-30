@@ -1,0 +1,17 @@
+{
+  "name": "stockagent-architecture-atlas",
+  "private": true,
+  "type": "module",
+  "description": "Builds docs/architecture-map/atlas.html from docs/architecture-map/model.json and the curated tiers (ATLAS-2). Developer documentation: nothing here ships in the app.",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  },
+  "devDependencies": {
+    "vite": "7.3.7",
+    "vite-plugin-singlefile": "2.3.4",
+    "yaml": "2.8.4"
+  }
+}

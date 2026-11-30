@@ -3,8 +3,9 @@
 What ATLAS-2 to ATLAS-9 build. The design was chosen by the owner on 29 Nov 2026 (all four
 recommendations of [ATLAS-BRAINSTORM.md](ATLAS-BRAINSTORM.md) section 11). The look is in
 [DESIGN.md](DESIGN.md) section 11; the interface checks are [UI-CHECKLIST.md](UI-CHECKLIST.md).
-The clickable mockup in [atlas-mockup/](atlas-mockup/README.md) draws one slice of this spec:
-the Tree, M4's branch, the M4.1 chapter, three Story stops and two guide answers.
+ATLAS-2 built the page ([atlas.html](atlas.html): the Tree, the Book's generated sections and
+search); how to open and rebuild it is in the [README](README.md#the-atlas). ATLAS-1's throwaway
+mockup, which drew one slice of this spec, went when the page landed.
 
 Developer documentation: nothing here ships in the app, and the app reads none of it.
 
@@ -29,20 +30,27 @@ atlas.html
 │   ├── a branch unfolded ...... #/tree/M4
 │   └── an overlay ............. #/tree?overlay=money | day&t=16:30 | follow&n=3      (ATLAS-8)
 ├── Book ....................... #/book/M4  (module)  ·  #/book/M4.1  (sub-module)
-│   └── a section .............. #/book/M4.1/why | how | example | when | io | settings | code | check | ask
+│   ├── a section .............. #/book/M4.1/why | how | example | when | io | settings | code | check | ask
+│   └── files of no module ..... #/book/shared
 ├── Stories .................... #/story/<id>/<stop>   (one-stocks-life · day-on-the-clock · money)
 ├── Ask ........................ #/ask/<scope>  ·  #/ask/<scope>/<question id>
 └── Search (Ctrl-K) ............ a dialog over any part; it ends on one of the addresses above
 ```
 
-- **Voice:** `?v=dev` after the address chooses the developer voice; without it the manager voice
-  holds, and the choice is kept for the viewer (browser storage, wrapped in try/catch).
+- **Voice:** the manager voice holds until the reader chooses otherwise with the
+  Manager/Developer switch, and that choice is kept for them (browser storage, wrapped in
+  try/catch). `?v=dev` after an address shows it in the developer voice without keeping it. Pages
+  followed from there stay in that voice and each carries `?v=dev`, so an address says what it
+  shows, and Back and Forward restore it.
 - **Theme:** light first. The button flips it and keeps the choice the same way.
 - **Back and Forward** move through the addresses. The page title names what is open
   (`M4.1 Monthly forecast · StockAgent Atlas`).
 - **No dead ends:** an unknown address shows the Tree and says the address was not found; a leaf
   whose chapter has no written content yet shows its generated sections and says the writing comes
   later. A stop past a Story's end shows the last stop and corrects the address.
+  Until ATLAS-7 and ATLAS-8 draw them, an `ask` or `story` address shows the Tree and says that
+  part is not built yet. A section a chapter does not draw yet opens the chapter and marks the
+  note that says it comes later.
 - A deep link from the 3D map (`#m=M5.2`) opens `#/book/M5.2` once the map is retired (ATLAS-9).
 
 ## 3. The tree layout rule
@@ -61,9 +69,9 @@ tiers:              # top of the tree first
 fruit: [M9.1, M9.2, M9.3]   # what people receive; each is a sub-module id
 ```
 
-The build **fails** unless every module in the model is in exactly one tier and every fruit is a
-sub-module (the mockup's `build.mjs` already fails on the first). A new module therefore cannot
-be drawn nowhere.
+The build **fails** unless the five tiers are there in this order, every module in the model is
+in exactly one of them, the roots hold one module, and every fruit is a sub-module of one module
+(the vine grows from it). A new module therefore cannot be drawn nowhere.
 
 - Heights: fruit, canopy, branches, trunk, base, **ground line**, roots. Within a tier, modules
   stand in id order, left to right. No hand-placed coordinate exists.
@@ -107,10 +115,14 @@ The **outline** (left on a wide screen, folded under "Outline" on a narrow one) 
 and opens the current one, with the current chapter marked (`aria-current`). The **thumbnail**
 stands top right.
 
+As built (ATLAS-2), section 4 also lists the jobs of other parts whose run the model says can
+reach the chapter (`jobs.lights`), since most parts have no job of their own.
+
 **A module chapter** (`#/book/M4`) has sections 0, 1, 3, 4, 5, 6 (the union of its parts'), 8, 9,
 and a list of its leaves. ATLAS-4 to ATLAS-6 write the four written parts "for each module and
-sub-module", so a module has its own why, example, check questions and asked questions; it has no
-logic tree or code section of its own.
+sub-module", so a module has its own why, example, check questions and asked questions. It has no
+logic tree, and no code section except where it holds files outside its parts (a few package
+files and schemas): those it lists to developers, so that search can end on them.
 
 ### The live logic tree (ATLAS-3)
 
@@ -129,8 +141,9 @@ logic tree or code section of its own.
 
 Only three parts and the asked questions are written by hand (the rest is generated). They live
 in **`tools/architecture_map/model/curated/atlas/<module>.yaml`**, one file a module (ATLAS-3
-makes the folder and the loader; the existing loader ignores it until then). The mockup's
-[content.json](atlas-mockup/content.json) holds M4.1's in this shape.
+makes the folder and the loader; the existing loader ignores it until then). ATLAS-1's mockup held
+M4.1's in this shape, checked against the code on 30 Nov 2026; read it with
+`git show 18aea41:docs/architecture-map/atlas-mockup/content.json`.
 
 ```yaml
 chapters:                   # keys are sub-module ids, and the module's own id
@@ -245,14 +258,14 @@ scripts off (`.npmrc`), in a sibling package `tools/architecture_map/atlas/` who
   carries a source fingerprint (`source-hash.mjs`), and a test fails when the committed page was
   not built from the committed source or its model part differs from `model.json`.
 - **No framework beyond need:** no three.js, no router, no state library. React is allowed only
-  if ATLAS-2 shows it saves code; the mockup shows that plain DOM code is enough for these views.
+  if ATLAS-2 shows it saves code; ATLAS-1's mockup showed that plain DOM code is enough.
 - **No new browser-test tool:** Playwright, already installed, from disk with the network off.
   Browser tests run through `scripts/ci/guarded_suite.py` and join CI's one-file-at-a-time steps.
 - **The pure logic** (layout order, passage cutting, ranking) lives in modules Node can import
   without a browser, like the viewer's `lib/`.
-
-The mockup does **not** use this toolchain: it is plain HTML filled with data by a short script, so
-that it could be looked at before any build setup exists. It is thrown away when ATLAS-2 lands.
+- **As built (ATLAS-2):** plain DOM code, no React. The one new build package is `yaml` (pinned),
+  so that the build can read the curated tiers; the model's Python generator stays as it was.
+  The logic tests read the tiers from the built page, so they need none of the build packages.
 
 ## 9. Tests every Atlas card keeps
 

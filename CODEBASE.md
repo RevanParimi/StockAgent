@@ -268,6 +268,9 @@ StockAgent-main/
 │       ├── model/                 # The architecture map's model (MAP-001): generate.py writes
 │       │                          #  docs/architecture-map/model.json and TREES.md from the code
 │       │                          #  and curated/ (YAML); check.py is the CI guard
+│       ├── atlas/                 # The Atlas's page (ATLAS-2): its own npm project (plain DOM,
+│       │                          #  Vite); npm run build writes docs/architecture-map/atlas.html
+│       │                          #  from model.json and model/curated/atlas.yaml
 │       └── viewer/                # The map's page (MAP-002): its own npm project (React,
 │                                  #  three.js, ELK): the world, the panel, the day on the
 │                                  #  clock, one stock's trace, the tour, the code galaxy and
@@ -284,8 +287,8 @@ StockAgent-main/
 │                                  #  redeploy. Nothing should default here.
 ├── outputs/                       # Report output files
 ├── docs/                          # Design documentation (index: docs/README.md)
-│   └── architecture-map/          # index.html, TREES.md, model.json (generated: never edit
-│                                  #  by hand), DESIGN.md, UI-CHECKLIST.md, README.md
+│   └── architecture-map/          # atlas.html, index.html, TREES.md, model.json (generated:
+│                                  #  never edit by hand), the design files, README.md
 ├── Dockerfile                     # THE deploy artifact: core/ services/ src/backend→backend/
 │                                  #  scripts/ config.yaml config/ prototypes → anything outside
 │                                  #  its COPY set is dead in prod by construction
@@ -304,8 +307,9 @@ StockAgent-main/
 > trees in [docs/architecture-map/TREES.md](docs/architecture-map/TREES.md), or open the map
 > (3D, or flat on a phone), [docs/architecture-map/index.html](docs/architecture-map/index.html).
 > The page holds a copy of
-> the model: after a change to the curated files, a setting's default or a job, rebuild it too
-> ([README](docs/architecture-map/README.md)); a test fails otherwise.
+> the model: after a change to the curated files, a setting's default or a job, rebuild it and the
+> [Atlas](docs/architecture-map/atlas.html) too, and rebuild the Atlas after a Python file moves or
+> goes, since it links to files ([README](docs/architecture-map/README.md)); a test fails otherwise.
 
 > **Deleted in audit Wave E (2026-07-17, −34.8K lines)** — if you're looking for these, they're
 > gone on purpose: `core/sectors/` (22 sector skeletons, never live), `core/graphs/`,

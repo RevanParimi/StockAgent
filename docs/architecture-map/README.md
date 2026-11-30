@@ -4,16 +4,57 @@ Developer documentation: nothing here ships in the app, and the app reads none o
 
 | File | What it is |
 |---|---|
+| [atlas.html](atlas.html) | The Atlas, which replaces the map (ATLAS-2 on): the product as a tree and a book. One self-contained file; [how to open and rebuild it](#the-atlas). Generated; never edit it. |
 | [index.html](index.html) | The map (3D, or flat on a phone and without WebGL): one self-contained file. Open it by double click. It works offline and asks for nothing from the network. Generated; never edit it. |
 | [TREES.md](TREES.md) | The same content as text trees (generated). |
 | `model.json` | The model both are drawn from (generated). |
 | [DESIGN.md](DESIGN.md) | The map's own design rules. A new visual element goes here first. |
 | [UI-CHECKLIST.md](UI-CHECKLIST.md) | The interface checklist each map story passes. |
 | [ATLAS-SPEC.md](ATLAS-SPEC.md) | The design of the Atlas, which replaces the 3D map (ATLAS-2 to ATLAS-9). Its look is DESIGN.md section 11. |
-| [atlas-mockup/](atlas-mockup/README.md) | A throwaway clickable mockup of the Atlas, with phone screenshots (ATLAS-1). |
 | [walkthrough-2026-11-26.md](walkthrough-2026-11-26.md) | A dated reading copy of the walkthrough. |
 
-## Open it
+## The Atlas
+
+Open `docs/architecture-map/atlas.html` in any current browser. It works offline, asks for
+nothing from the network and keeps only your theme and reading voice, in that browser. Its design
+is [ATLAS-SPEC.md](ATLAS-SPEC.md) and DESIGN.md section 11. What it holds today (ATLAS-2):
+
+- **The Tree:** the 12 modules as branches and their 52 parts as leaves, with data moving along
+  the flows. Choose a branch to unfold it; choose a leaf to read its chapter.
+- **The Book:** a chapter for each module and part: when it runs (a clock for each time a job
+  runs, and the jobs of other parts that reach it), the stores it reads and writes, its settings
+  with the repository default and, where KT section 1 states one, the production value, and, in
+  the **Developer** voice, its functions, files and routes. The logic tree and the written parts
+  (why, worked example, questions) come with ATLAS-3 to ATLAS-6; the Stories and the guide with
+  ATLAS-7 and ATLAS-8.
+- **Search** (`Ctrl K`, or the Search button): modules, parts, settings, jobs, routes and files.
+  `Enter` opens the first result; the arrows move through them.
+
+Every view has an address (`atlas.html#/book/M4.1/settings`; `?v=dev` for the developer voice),
+so a document or a chat can point into it. Its tiers (which branch stands at what height, and
+which parts are the fruit) are `tools/architecture_map/model/curated/atlas.yaml`.
+
+**Rebuild it** after a change to the model's curated files, a setting's default or a job (the
+same changes that rebuild the map below), after a Python file moves or goes (the Atlas links to
+files, and a test fails on a link that leads nowhere), or after a change to
+`tools/architecture_map/atlas/` or `atlas.yaml`:
+
+```text
+cd tools/architecture_map/atlas
+npm ci          # pinned versions; install scripts are not run (.npmrc)
+npm run build   # writes docs/architecture-map/atlas.html
+```
+
+The build stops when `atlas.yaml` does not place every module in exactly one tier. A test fails
+when the committed page was not built from the committed source, and when its copy of the model
+differs from `model.json` (new files, line counts, routes and the commit it shows wait for the
+next rebuild, as on the map). `npm run test:frontend:atlas` at the repository root runs
+`tests/frontend/atlas.test.mjs` (the built page in Chromium, offline: the tree, every chapter
+against the model, every link, search, deep links, keyboard, both themes, reduced motion, and no
+overflow at 320, 390 and 1280 px in a wider font) and `atlas_logic.test.mjs` (addresses, search,
+what a chapter holds, the tiers, colours and contrast, and the rebuild check; no build packages).
+
+## Open the map
 
 Open `docs/architecture-map/index.html` in any current Chrome, Firefox, Edge or Safari. A browser
 that draws WebGL shows the 3D map. Without WebGL, if the 3D view fails, or on a window 760 px wide
@@ -125,7 +166,7 @@ In a tree, a line may start with `>` (follows the line above), `?` (a decision),
 whose result ends the path) or `!` (an outcome): `tools/architecture_map/model/tree.py` describes
 them. TREES.md shows the text without the marks.
 
-## Rebuild the page
+## Rebuild the map
 
 The page holds a copy of the model, taken when it was built. After a change to the model or to the
 viewer (`tools/architecture_map/viewer/`):
@@ -139,7 +180,8 @@ npm run build   # writes docs/architecture-map/index.html
 A test fails when the committed page was not built from the committed viewer source, and when its
 copy of the model's modules, logic, flows, stores, jobs, settings, production values, trace or
 tour differs from `model.json`: rebuild after such a change. File lists, line counts, routes and
-the commit shown in the header (`Code inspected`) are only as new as the last rebuild.
+the commit shown in the header (`Code inspected`) are only as new as the last rebuild. The Atlas
+holds a copy too: [rebuild it](#the-atlas) at the same time.
 
 ## Tests
 

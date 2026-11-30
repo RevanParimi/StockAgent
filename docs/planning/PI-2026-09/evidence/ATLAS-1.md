@@ -17,7 +17,7 @@ deploy, variable, flag or job. No model, search or other paid call by the produc
 
 | Part | Where |
 |---|---|
-| The clickable mockup: the tree home, M4 unfolded into its five leaves, the M4.1 chapter with its foldable logic tree, the first three stops of "One stock's life", the guide with two written questions; light and dark | [atlas-mockup/](../../../architecture-map/atlas-mockup/README.md): `build.mjs` + `template.html` + `content.json` → `index.html` (one file, offline) |
+| The clickable mockup: the tree home, M4 unfolded into its five leaves, the M4.1 chapter with its foldable logic tree, the first three stops of "One stock's life", the guide with two written questions; light and dark | `atlas-mockup/` (removed by ATLAS-2 when the real page landed; read it at `18aea41`): `build.mjs` + `template.html` + `content.json` → `index.html` (one file, offline) |
 | Ten phone screenshots (390 px wide at deviceScaleFactor 2): tree, branch, chapter, story stop, guide; light and dark | `atlas-mockup/shots/` |
 | The design spec: parts and addresses, tree layout rule, chapter template, written-content format and its place (`curated/atlas/<module>.yaml`), tier-0 index and tests, toolchain, what ATLAS-2 to ATLAS-9 build | [ATLAS-SPEC.md](../../../architecture-map/ATLAS-SPEC.md) |
 | DESIGN.md version 2 (section 11): both themes' tokens, contrast floors, type scale, tree drawing rules, components, layout, motion; the 3D map's sections left as they were | [DESIGN.md](../../../architecture-map/DESIGN.md) |

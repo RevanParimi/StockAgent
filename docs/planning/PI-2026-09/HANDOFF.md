@@ -1,12 +1,14 @@
-# Current handoff - 2026-11-30 (ATLAS-1 done; next ATLAS-2)
+# Current handoff - 2026-11-30 (ATLAS-2 done; next ATLAS-3)
 
 ## Now
 
-- **ATLAS-1 done** ([receipt](evidence/ATLAS-1.md); light; nothing the app runs): the Atlas's
-  [mockup](../../architecture-map/atlas-mockup/README.md) with phone screenshots,
-  [spec](../../architecture-map/ATLAS-SPEC.md) and DESIGN.md section 11. Opus checked it twice.
-  Found B-101 and **[FIX-037](stories/FIX-037.md)**: a failed NSE close is remembered for the
-  day, so a sale or ADD can be priced on Yahoo alone (code reading; not seen in production).
+- **ATLAS-2 done** ([receipt](evidence/ATLAS-2.md); light; nothing the app runs): the real
+  [Atlas](../../architecture-map/atlas.html) ([how to open](../../architecture-map/README.md#the-atlas)):
+  the Tree with branches that unfold, a chapter for all 12 modules and 52 parts (when it runs,
+  stores, settings, code), manager and developer voices, light and dark, Ctrl-K search. ATLAS-1's
+  mockup is gone. Opus found 3 medium faults and 8 low ones; fixed. The logic trees and the written
+  parts come with ATLAS-3 on. **A change that moves or deletes a `.py` file now also rebuilds the
+  Atlas** (its link test fails otherwise).
 - **LOG-2 done** ([C2 review](evidence/LOG-2-C2-review.md); `eb659b3`, **not deployed**: push
   pending). Production keeps step B's records since 13:56 IST and C1's trims since 15:43 IST; it
   writes over C2's files until the push. Watches `LOG-2-W1`, `W2` (from 1 Dec), `W3` (from 30
@@ -28,7 +30,7 @@
   Steps B to E not before 23 Dec.
 - **SA-036** (A, C, D done and deployed): watches `W1` (from 2 Dec), `W2`, `W3` (from 1 Dec);
   B-80, B-82. Step B waits for 1 Dec's 09:00 forecast.
-- **Next `continue`:** **[ATLAS-2](stories/ATLAS-2.md)** (the Atlas to ATLAS-8; ATLAS-9 at your
+- **Next `continue`:** **[ATLAS-3](stories/ATLAS-3.md)** (the Atlas to ATLAS-8; ATLAS-9 at your
   word), with MOD-1 to MOD-12 ([docs/modules/](../../modules/README.md)) before the writing that
   draws on them; then **FIX-037** and the queue to **PR-010**. From 1 Dec, the due watches are
   read first, and PR-019 (once `PR-014-D1` is read) and SA-036 step B come before PR-010; PR-044
@@ -41,7 +43,7 @@
   outside the working folders can hold an autopilot phase on a prompt.
 - **Git:** CI green on `a1fab4c` (run 46397978645, read 17:40 IST; Railway `e394416a`
   SUCCESS, `/health` 200 at 18:57 IST). Unpushed on `main`: from `22095a8` (LOG-2 C2's records)
-  through the merge `eb659b3` (code) to ATLAS-1's commit: push pending, next window **2 Dec
+  through the merge `eb659b3` (code) to ATLAS-2's commit: push pending, next window **2 Dec
   00:10 IST** (none on 1 Dec, the 1st of the month), after the full suite on that commit. The
   next session runs `check_github_ci.py` after a push.
 
@@ -51,9 +53,12 @@
   keeps chat turns past 7 days and a dead message's text (account deletion erases both); C1
   lets working memory and model proposals a cap refuses go, and keeps every trim; C2 lets push
   subscriptions, bookkeeping and caches be written over (B-99). Say if any should change. Price files past 550 sessions stay deleted unless you want them (4 MB a month).
-- **The Atlas:** look at [ATLAS-1's phone screenshots](../../architecture-map/atlas-mockup/README.md);
-  the cards go on unless you redirect. ATLAS-9 waits for "retire the 3D map".
-- **FIX-037** is queued after the Atlas (your 29 Nov order); say "FIX-037 first" to move it up.
+- **The Atlas:** open [atlas.html](../../architecture-map/atlas.html), or look at ATLAS-2's phone
+  screenshots sent to your app; the cards go on unless you redirect. ATLAS-9 waits for "retire the
+  3D map".
+- **[FIX-037](stories/FIX-037.md)** (a failed NSE close is remembered for the day, so a sale or ADD
+  can be priced on Yahoo alone; code reading) is queued after the Atlas (your 29 Nov order); say
+  "FIX-037 first" to move it up.
 - **Deferred by you, 28 Nov** (not asked again until you raise them): PR-048's five choices;
   removing the `/analytics` feed with the RL Monitor (it answers without sign-in, SA-032).
 - **PR-018, before its first look** (6 Dec at the earliest): its rule counts dives, not stocks,
@@ -132,9 +137,10 @@ session). Pull `main` first. Git carries the code, the docs, STATE, this file, e
   `src/backend/` or `scripts/`, `config.yaml`, or the map's curated files): run
   `python tools/architecture_map/model/generate.py` and commit what it writes, or CI's guard and
   the suite fail with the reason and the fix. A conflict on `model.json` is resolved the same way
-  (MAP-001; MAP-005 adds the AGENTS.md rule). **And rebuild its page** after a change to the
-  curated model, a setting's default or a scheduled job: `cd tools/architecture_map/viewer &&
-  npm ci && npm run build`; a test fails otherwise (MAP-002).
+  (MAP-001; MAP-005 adds the AGENTS.md rule). **And rebuild both pages** after a change to the
+  curated model, a setting's default or a scheduled job: `npm ci && npm run build` in
+  `tools/architecture_map/viewer` and in `tools/architecture_map/atlas` (ATLAS-2); the Atlas
+  also after a Python file moves or goes, since it links to files. Tests fail otherwise.
 - **Setup is automatic.** AGENTS.md's first step runs `bash scripts/setup_dev.sh --check`, and `bash scripts/setup_dev.sh`
   when something is missing. It creates `.venv` with the oldest Python from 3.11 up (the laptop keeps `.stockai`), installs
   the three requirement files, runs `npm ci` and installs Playwright's Chromium. On a new copy that took 5 min 26 s on

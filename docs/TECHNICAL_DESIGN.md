@@ -310,7 +310,7 @@ evidence.
 | `data/peer_profiles.json` | Yahoo industry and market cap per listing, with its date, for the valuation peers (section 4). Both workers write it: each save takes `peer_profiles.json.lock`, merges with the file and replaces it atomically. A cache: deleting it costs only lookups. |
 | `data/prediction_quarantine/<migration>/` | Stores moved out of the live tree by the ownership quarantine, with their `lineage.json`. Inside `data/`, so the nightly backup keeps them; outside the tree the evaluators walk. |
 | `data/portfolio/<user>/` | PortfolioStore: holdings/cash, advice and transaction JSONL, value history, dated digests, briefs and weekly reviews, `weekly_scorecard.jsonl` (one results row per ISO week, written once; section 7), `executable_prices.jsonl` (each autopilot trade's two real opens, one row per transaction, written once; section 7) and `exit_shadow.jsonl` (both exit rules' verdicts, one row per holding per review day, written once; section 6) and `cases/<SYMBOL>.jsonl` (each holding's investment case, every version appended, never edited; section 6). The nightly auditor's `advice_outcomes.jsonl` and `size_grades.jsonl` (each graded idea and holding against the index of companies its size, written once; section 7) sit beside them. `explanations.jsonl` holds each trade's and review's plain words (section 6), beside the audit text. |
-| `data/discovery/` | The weekly funnel (section 8): `shelf.json`, `shelf_events.jsonl`, the dive memo `dives.json` (each stock's latest dive for 30 days), `screens/<date>_screen.json`, and two append-only records the auditor's idea lanes grade (section 7): `dives.jsonl` (every dive as issued, one run row per run) and `bare_judgements.jsonl` (the bare model's answers). `corporate_actions.json` is NSE's corporate-action list for every mainboard equity since the store's first session, refreshed by the weekday 19:00 bhavcopy job and the Saturday run, which the price view converts splits and bonuses with (FIX-034; a cache: a failed read keeps it). |
+| `data/discovery/` | The weekly funnel (section 8): `shelf.json`, `shelf_events.jsonl`, the dive memo `dives.json` (each stock's latest dive for 30 days), `screens/<date>_screen.json`, and two append-only records the auditor's idea lanes grade (section 7): `dives.jsonl` (every dive as issued, one run row per run) and `bare_judgements.jsonl` (the bare model's answers), and `shadow_shelves.jsonl` (the two shadow shelves recorded beside each run's additions, one row a run day, append-only; section 8). `corporate_actions.json` is NSE's corporate-action list for every mainboard equity since the store's first session, refreshed by the weekday 19:00 bhavcopy job and the Saturday run, which the price view converts splits and bonuses with (FIX-034; a cache: a failed read keeps it). |
 | `data/ipo/` | Historical issue facts and captured demand snapshots; reports derive from these records. |
 | `data/market_cache/ipo.json` and EOD parquet | Cached IPO information and exchange price history; date, source and stale state matter. |
 | `data/market_cache/size_yard/` | The auditor's size yardstick (section 7): `members.json`, NSE's NIFTY 100, MIDCAP 150 and SMALLCAP 250 lists with the day read (read again after a week; a short answer keeps the lists before), and `closes.json`, the four size indices' closes by session (past closes never change, so it only grows). A cache: the size rows keep their own bucket and closes. |
@@ -3138,6 +3138,7 @@ week whose sessions are not over is never stored.
 | Against their size | From the same grades ("Against companies their size", above): at 30 sessions, BUY dives, rejected dives, screen-only candidates, the bare model's BUYs, shelf ideas and holdings (each day's advice), each over its rows with a size figure: the mean against the Nifty, the mean and median against the index of companies their size and the share ahead of it, and how many of its graded rows have that figure ("too few to judge" under 30). Only grades matured by the week's end count. A line, not a flag. |
 | Every deep dive | From the auditor's idea lanes (above): at 30 sessions from the next session's open, BUY dives, rejected dives, screen-only candidates and the bare model's BUYs against the Nifty, each with its mean and median gap in points, the share that beat it and its n ("too few to judge" under 30), and BUY dives by graph. Only grades matured by the week's end count. Paper research: it is a line, not a flag. |
 | Conviction check | Only on the scorecard of a month's first Sunday (a week whose Sunday is the 1st to the 7th), and only the default user's, whose store holds the dive grades: the four conviction groups over every dive graded at 30 sessions by the week's end, each with its n ("too few to judge" under 30), the rule, this month's look or why there is none, whether the rule has passed and, after 300 graded dives, a flat or negative gap ("Every deep dive graded", above). The row stores this month's look with the dives it read, so a later month never reads them again; a week not yet over is not stored and spends none. Paper research: it is a line, not a flag, and it changes no size or trade. |
+| Shadow shelves | Only on the scorecard of a month's first Sunday, and only the default user's, whose store holds the idea grades: the screens the discovery runs recorded by the week's end, how many are read at 30 sessions (10 sessions after their 30th) and how many still mature; for the dive-as-a-veto and the size-balanced shelves (section 8), the lead a screen over the live shelf and over the Nifty (mean, median, screens ahead) and against companies their size, and whether the predeclared rule is met; picks with no grade are counted and left out. Paper research: a line, not a flag; nothing is bought from the shelves and meeting the rule changes nothing. |
 | By exit reason | The same round trips over the last 13 weeks and since the start, each under exactly one reason: the one its closing sale was made for. A SWITCH is "SWITCH sale" and a TRIM that sold the last share "TRIM", whatever their triggers. An EXIT is its first trigger in the order the advisor checks them: another company's analysis, stop, case broken, price-path exit, shock, crisis, trailing stop (a trade sold on two is counted once, under the first, and the line says how many were); an EXIT on a code with no name here shows that code; one with no code is "other (no reason recorded)", never dropped. Your own sales are "sold by you". For each reason and in total: count, wins and average win, losses and average loss, and the mean result a trade, before costs. |
 | Bought back | From the ledger alone: each stock bought again after a sale emptied its position (by any rule or by you), over the last 4 weeks and since the start, with the charges recorded on that sale and that buy; a round trip whose rows carry no charges (written before charges were recorded) is counted and said. A top-up of a position still held is not one. |
 | Exit rule test | From `exit_shadow.jsonl` (section 6): which rule was acting at the latest recorded review, and the gate worded for that rule; on how many decisions the price-path rule and the evidence rule disagreed (one per holding, on its first disagreeing day), in how many holding-days reviewed, and how many later days of the same disagreements were not counted; how often the evidence rule was right at 10 and 30 sessions and its mean result a decision against where the money went (how many against cash, how many against the Nifty), with the mean against the Nifty alone beside it; what is still pending, has no price, or has no result because a corporate action could not be ruled out or allowed for (naming those stocks); this week's look at the switch gate ("not worse" on a pass, plus "better" when it applies, or "cannot judge" when more decisions are set aside than the cap allows); and each decision set aside from the gate, with its decision day and why its result can never be known. The row stores the look, so the next week can tell whether the gate passed twice in a row. Shown once a row exists. |
@@ -3412,6 +3413,46 @@ or more. The weekly run, in order:
    analysis per idea. These analyses are outside the deep-dive budget, so a
    Saturday's analyses number up to the budget plus the active ideas, 90 at
    45 and 45, and up to 45 more for a month's new envelopes.
+
+**Two shadow shelves beside the live one** (SHADOW-1,
+`core/discovery/shadow_shelves.py`). Once the shelf has
+taken a run's dives, the run records, in `shadow_shelves.jsonl`, the ideas the
+shelf added (N of them) and two alternative choices from the same cut, made
+from the run's own dives: no analyst call, nothing bought from them.
+
+- **The dive as a veto:** the cut's top N by screen rank, skipping a stock the
+  deep dive rated below the conviction floor (0.55) or that abstained. The
+  dive read is the run's own of the stock, else its latest within the re-dive
+  age (30 days), the answer the run itself treats as known; a stock with none
+  is not vetoed. Only the conviction and the abstention are read, not the
+  verdict.
+- **Size-balanced:** the same walk, with at most one micro company in every
+  three picks, rounded down (none at N = 1 or 2). The size is YARD-1's
+  bucket (section 7): NSE's NIFTY 100, MIDCAP 150 and SMALLCAP 250 lists as
+  last read; any other company is micro. Without the lists only the veto shelf
+  is recorded.
+
+The two shadow shelves differ only in the cap, so one against the other reads
+the size mix, and the veto shelf against the live shelf reads the dive's role.
+Companies only. One row a run day (a second run that day adds nothing); none
+when the shelf update failed; `discovery.shadow_shelves` (on) stops it.
+Example: a cut ranked A to E, the shelf adds two; the run dived A at 0.50 and
+C at 0.62, B was never dived. Veto shelf: B, C. If B and C are micro and D is
+small, the size-balanced shelf is D and E.
+
+**Graded and read monthly.** Every pick, live or shadow, takes the auditor's
+30-session grade of the same run (section 7): the screen lane's row of that
+screen, else (an IPO idea, outside the cut) the dive lane's row of the run
+day; both enter at the open of the first session after the run, against the
+Nifty over the same days, with the size-matched figure. A grade that entered on
+another session is not used. Each screen weighs the same. The scorecard of a
+month's first Sunday reads every screen whose 30th session is 10 sessions past
+(late price files have landed), the default user's only (line "Shadow
+shelves", section 7). **The rule, fixed before any row:** a shadow shelf may
+replace the live choice only after at least 8 screens read, its lead over the
+live shelf and over the NIFTY 50 each with a mean and a median above +1.00
+point and ahead in at least 60% of the screens. Meeting it changes nothing;
+switching needs the owner's word.
 
 **Screen signals.** The screen ([screen.py](../core/discovery/screen.py))
 ranks every company on six signals by percentile and blends the ranks by

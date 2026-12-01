@@ -991,6 +991,9 @@ DISCOVERY_WATCHLIST_BUYS: bool = bool(cfg("discovery.watchlist_buys", fallback=F
 DISCOVERY_STALE_DAYS: int = int(cfg("discovery.stale_days", fallback=60))
 DISCOVERY_MIN_CONVICTION: float = float(cfg("discovery.min_conviction", fallback=0.55))
 DISCOVERY_INCLUDE_SME: bool = bool(cfg("discovery.include_sme", fallback=False))
+# SHADOW-1: two shadow shelves recorded beside the live one each run (the dive as
+# a veto, size-balanced); nothing is bought from them (core/discovery/shadow_shelves.py).
+DISCOVERY_SHADOW_SHELVES: bool = bool(cfg("discovery.shadow_shelves", fallback=True))
 
 _DISCOVERY_SIGNAL_WEIGHTS_FALLBACK: dict[str, float] = {
     "momentum": 0.30, "delivery_surge": 0.15, "volume_breakout": 0.15,

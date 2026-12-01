@@ -96,6 +96,13 @@
   holds: the plain model's BUY or SKIP on new dives
   writers: [M11.4]
   readers: [M11.1]
+- id: S.shadowshelves
+  name: Shadow shelves
+  path: data/discovery/shadow_shelves.jsonl
+  holds: each discovery run's additions beside two shadow shelves (the dive as a veto; size-balanced), one row a run day
+  writers: [M11.4]
+  readers: [M5.7, M11.4]
+  code: ["core/discovery/shadow_shelves.py::load"]
 - id: S.events
   name: Company events
   path: data/events/<SYMBOL>.jsonl

@@ -507,6 +507,7 @@
     "core/discovery/paper_lane.py",
     "core/discovery/screen.py",
     "core/discovery/sector_naming.py",
+    "core/discovery/shadow_shelves.py",
     "core/discovery/shelf.py",
     "services/data/context/lenses.py",
     "services/data/fetchers/bhavcopy.py",
@@ -516,7 +517,7 @@
     "services/data/fetchers/surveillance.py",
     "src/backend/shared/schemas/discovery.py"
    ],
-   "lines": 334,
+   "lines": 356,
    "owner": "M6.1",
    "path": "core/discovery/__init__.py"
   },
@@ -670,6 +671,20 @@
    "lines": 406,
    "owner": "M6.3",
    "path": "core/discovery/sector_naming.py"
+  },
+  {
+   "imports": [
+    "core/audit/size_yard.py",
+    "core/config/settings/__init__.py",
+    "core/discovery/dive_record.py",
+    "core/discovery/universe.py",
+    "core/intelligence/rl/nse_calendar.py",
+    "core/portfolio/active_share.py",
+    "src/backend/shared/pipeline/decision_gate.py"
+   ],
+   "lines": 477,
+   "owner": "M11.4",
+   "path": "core/discovery/shadow_shelves.py"
   },
   {
    "imports": [
@@ -1952,6 +1967,7 @@
     "core/audit/size_yard.py",
     "core/audit/store.py",
     "core/config/settings/__init__.py",
+    "core/discovery/shadow_shelves.py",
     "core/intelligence/algorithms/indicators/fetcher.py",
     "core/intelligence/rl/nse_calendar.py",
     "core/portfolio/active_share.py",
@@ -1967,7 +1983,7 @@
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py"
    ],
-   "lines": 1645,
+   "lines": 1678,
    "owner": "M5.7",
    "path": "core/portfolio/results.py"
   },
@@ -3520,7 +3536,7 @@
    "imports": [
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 1239,
+   "lines": 1242,
    "owner": "M1.3",
    "path": "src/backend/shared/config/settings/base.py"
   },
@@ -8388,7 +8404,12 @@
          "then": true
         },
         {
-         "children": [],
+         "children": [
+          {
+           "children": [],
+           "text": "then two shadow shelves beside its additions, nothing bought (M11.4)"
+          }
+         ],
          "text": "7 shelf update: refresh or drop re-dived ideas; add new ones; rotate stale\n(> 60 days)",
          "then": true
         },
@@ -9908,7 +9929,7 @@
        "children": [
         {
          "children": [],
-         "text": "the book against the Nifty, closed trades and exit reasons, red flags,\nevery deep dive against the Nifty, the ideas and holdings against\ncompanies their size, the exit-rule disagreements"
+         "text": "the book against the Nifty, closed trades and exit reasons, red flags,\nevery deep dive against the Nifty, the ideas and holdings against\ncompanies their size, the exit-rule disagreements, and monthly the\nshadow shelves against the live one"
         }
        ],
        "text": "Built by the portfolio (M5.7) and sent by the weekly review (M9.2)"
@@ -9922,17 +9943,21 @@
      "code": [
       "src/backend/shared/pipeline/verdict_shadow.py::log_verdict_shadow",
       "services/data/fetchers/search_shadow.py::submit_shadow",
-      "core/discovery/bare_judge.py::judge"
+      "core/discovery/bare_judge.py::judge",
+      "core/discovery/shadow_shelves.py::record_run",
+      "core/discovery/shadow_shelves.py::read"
      ],
      "config": [
       "discovery.bare_judge_enabled",
       "discovery.bare_judge_max_per_week",
+      "discovery.shadow_shelves",
       "search_shadow.enabled"
      ],
      "files": [
       "src/backend/shared/pipeline/verdict_shadow.py",
       "services/data/fetchers/search_shadow.py",
-      "core/discovery/bare_judge.py"
+      "core/discovery/bare_judge.py",
+      "core/discovery/shadow_shelves.py"
      ],
      "id": "M11.4",
      "logic": [
@@ -9959,6 +9984,16 @@
          "text": "bare judge ............ a plain model asked BUY or SKIP on each new dive's\nevidence (capped per week)"
         },
         {
+         "children": [
+          {
+           "children": [],
+           "kind": "decision",
+           "text": "8 screens, mean and median lead > +1 point over the live shelf and the\nNIFTY 50, ahead in 60% ─► may replace the live choice, at the owner's word"
+          }
+         ],
+         "text": "shadow shelves ........ beside each discovery run's additions (N): the cut's top\nN unless the dive rated it under the floor or abstained, and the same with at\nmost 1 micro company in 3; read on each month's first Sunday at 30 sessions"
+        },
+        {
          "children": [],
          "text": "weight observations ... what adapt mode WOULD have done (while in observe)"
         },
@@ -9973,6 +10008,7 @@
      "name": "Shadows",
      "python_files": [
       "core/discovery/bare_judge.py",
+      "core/discovery/shadow_shelves.py",
       "services/data/fetchers/search_shadow.py",
       "src/backend/shared/pipeline/verdict_shadow.py"
      ],
@@ -11178,7 +11214,7 @@
   ]
  },
  "stamp": {
-  "commit": "e4e39b5aa932e45ac72280f355b1b8035ca2dfcd",
+  "commit": "589b248c714c8c92d30ec8cfbe36527387311c2d",
   "uncommitted_code": true
  },
  "stores": [
@@ -11428,6 +11464,22 @@
    "path": "data/discovery/bare_judgements.jsonl",
    "readers": [
     "M11.1"
+   ],
+   "writers": [
+    "M11.4"
+   ]
+  },
+  {
+   "code": [
+    "core/discovery/shadow_shelves.py::load"
+   ],
+   "holds": "each discovery run's additions beside two shadow shelves (the dive as a veto; size-balanced), one row a run day",
+   "id": "S.shadowshelves",
+   "name": "Shadow shelves",
+   "path": "data/discovery/shadow_shelves.jsonl",
+   "readers": [
+    "M5.7",
+    "M11.4"
    ],
    "writers": [
     "M11.4"
@@ -12078,6 +12130,12 @@
    "default_source": "config.yaml",
    "env": null,
    "key": "discovery.redive_after_days"
+  },
+  {
+   "default": true,
+   "default_source": "config.yaml",
+   "env": null,
+   "key": "discovery.shadow_shelves"
   },
   {
    "default": 45,

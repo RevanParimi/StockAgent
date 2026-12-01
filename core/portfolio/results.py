@@ -39,6 +39,12 @@ red line? Every figure comes from a ledger the system already keeps:
   holdings (each day's advice) at 30 sessions against the index of companies
   their size, beside the NIFTY 50 over the same rows. The NIFTY 50 stays the
   bar; the size-matched figure measures skill (core/audit/size_yard.py).
+- **Shadow shelves** (SHADOW-1), on the scorecard of each month's first
+  Sunday, the default user's only (the idea grades are kept there): the two
+  shelves recorded beside the live one at each discovery run (the dive as a
+  veto; size-balanced), graded at 30 sessions from the same grades, against
+  the live shelf and the NIFTY 50, and where their predeclared rule stands.
+  Nothing is bought from them (core/discovery/shadow_shelves.py).
 
 The red-flag rules below were predeclared on 11-12 Oct 2026, before any
 scorecard existed; `paper_prices` (executable.rule_flag) on PR-016's card on
@@ -995,7 +1001,8 @@ def build_row(*, week: Week, txns: Iterable, points: Iterable[dict],
               stock_series_on: Callable[[str, date], object] | None = None,
               executable_rows: Iterable[dict] | None = None,
               conviction_scorecards: Iterable[dict] | None = None,
-              active_share_rows: Iterable[dict] | None = None) -> dict:
+              active_share_rows: Iterable[dict] | None = None,
+              shadow_shelf_rows: Iterable[dict] | None = None) -> dict:
     """The scorecard row for `week` from the user's own ledgers. Facts dated
     after the week are ignored, so a late rebuild describes the week as it was.
     `stock_close_on(symbol, day)` values the holdings that arrived without
@@ -1028,7 +1035,13 @@ def build_row(*, week: Week, txns: Iterable, points: Iterable[dict],
     FLOOR-2: with `active_share_rows` (the user's shadow rows), the row gains
     `active_share`: the rule's target on the week's last review day, the book
     as it was and as the target would hold it, and the last read's evidence
-    (core/portfolio/active_share.py). In shadow: it trades nothing."""
+    (core/portfolio/active_share.py). In shadow: it trades nothing.
+
+    SHADOW-1: with `shadow_shelf_rows` (the discovery runs' shadow rows) and a
+    week ending on the month's first Sunday, the row gains `shadow_shelves`:
+    the monthly read of the two shadow shelves against the live shelf and the
+    NIFTY 50, from `audit_rows` (core/discovery/shadow_shelves.py). A report:
+    nothing is bought from them."""
     end = week.sunday
     txns = [t for t in txns if (_day(t.date) or date.max) <= end]
     points = [p for p in points if (_day(p.get("date")) or date.max) <= end]
@@ -1116,6 +1129,12 @@ def build_row(*, week: Week, txns: Iterable, points: Iterable[dict],
                                              week_start=week.monday.isoformat())
         row["conviction_check"] = conviction_check(audit_rows, as_of=end, earlier=earlier,
                                                    used=used, passed_before=passed)
+    if shadow_shelf_rows is not None and end.day <= 7:          # the month's first Sunday
+        from core.discovery.shadow_shelves import first_by_run, read as shadow_read
+        shadow_rows = [r for r in first_by_run(shadow_shelf_rows)
+                       if str(r["run_date"])[:10] <= end.isoformat()]
+        if shadow_rows:
+            row["shadow_shelves"] = shadow_read(shadow_rows, audit_rows, as_of=end)
     backs = buy_backs(picks)
     row["bought_back"] = {"last_4_weeks": buy_back_summary(
                               backs, week.window_start(BUYBACK_WEEKS), end),
@@ -1395,6 +1414,10 @@ def scorecard_lines(row: dict) -> list[dict]:
         from core.portfolio.active_share import line_text as share_line
         lines.append({"kind": "line", "label": "Active share (shadow)",
                       "text": share_line(row["active_share"])})
+    if row.get("shadow_shelves"):            # SHADOW-1, monthly, in shadow
+        from core.discovery.shadow_shelves import line_text as shadow_line
+        lines.append({"kind": "line", "label": "Shadow shelves",
+                      "text": shadow_line(row["shadow_shelves"])})
     b = row["breadth"]
     parts = []
     if b["holdings"] is not None:
@@ -1569,6 +1592,12 @@ def stock_series_fn() -> Callable[[str, date], list[tuple[date, float]]]:
     return lookup
 
 
+def _shadow_shelf_rows() -> list[dict]:
+    """The discovery runs' shadow rows (SHADOW-1); [] when unreadable."""
+    from core.discovery.shadow_shelves import load
+    return load()
+
+
 def weekly_scorecard(user_id: str, on: date, *, store=None, audit_store=None,
                      close_on: Callable[[date], float] | None = None,
                      today: date | None = None,
@@ -1637,6 +1666,10 @@ def weekly_scorecard(user_id: str, on: date, *, store=None, audit_store=None,
         conviction_scorecards=(scorecards
                                if store.user_id == settings.PORTFOLIO_DEFAULT_USER_ID
                                else None),
+        # SHADOW-1: read from the same idea grades, so the default user's only.
+        shadow_shelf_rows=(_shadow_shelf_rows()
+                           if store.user_id == settings.PORTFOLIO_DEFAULT_USER_ID
+                           else None),
     )
     if today < week.saturday:
         row["provisional"] = True

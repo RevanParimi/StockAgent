@@ -236,6 +236,17 @@ def _no_size_yard(monkeypatch):
     monkeypatch.setattr(_settings, "AUDIT_SIZE_YARD_ENABLED", False)
 
 
+@pytest.fixture(autouse=True)
+def _no_shadow_shelves(monkeypatch):
+    """SHADOW-1: the discovery run records two shadow shelves, which reads
+    NSE's index lists (a network read when the cache is a week old). The suite
+    runs with it off unless a test switches it on itself, as
+    test_shadow_shelves_shadow1.py does; the shipped value is pinned there from
+    the config file."""
+    from core.config import settings as _settings
+    monkeypatch.setattr(_settings, "DISCOVERY_SHADOW_SHELVES", False)
+
+
 @pytest.fixture
 def api_worker_app(monkeypatch):
     """services.api.server's app, whose lifespan starts as an API-only worker.

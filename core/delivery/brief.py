@@ -20,6 +20,7 @@ from core.delivery.alerts import AlertEvent, emit_alerts
 from core.delivery.channels import deliver
 from core.discovery.ipo_tracker import upcoming_lockin_alerts
 from core.intelligence.rl.nse_calendar import is_trading_day, trading_days_ago
+from core.portfolio.parking import stock_trades
 from core.portfolio.store import PortfolioStore, active_user_ids
 from services.data.fetchers.corporate_events import (
     load_events_calendar,
@@ -482,7 +483,8 @@ def _portfolio_extras(digest: dict) -> dict:
         out["best"] = {"symbol": best.get("symbol", ""), "pnl_pct": best["pnl_pct"]}
         out["worst"] = {"symbol": worst.get("symbol", ""), "pnl_pct": worst["pnl_pct"]}
         out["all_below_cost"] = all(h["pnl_pct"] < 0 for h in rows)
-    sells = [t for t in (digest.get("trades") or [])
+    # FIX-046: a sale of index-fund units pays for a buy; it is never the exit.
+    sells = [t for t in stock_trades(digest.get("trades") or [])
              if t.get("side") == "SELL" and isinstance(t.get("pnl_pct"), (int, float))]
     if sells:
         last = sells[-1]

@@ -394,6 +394,7 @@
     "core/ipo/signals.py",
     "core/ipo/velocity.py",
     "core/portfolio/cases.py",
+    "core/portfolio/parking.py",
     "core/portfolio/plain_words.py",
     "core/portfolio/store.py",
     "services/background/macro_news_cache.py",
@@ -403,7 +404,7 @@
     "services/data/fetchers/macro.py",
     "src/backend/sectors/registry.py"
    ],
-   "lines": 1933,
+   "lines": 1935,
    "owner": "M9.1",
    "path": "core/delivery/brief.py"
   },
@@ -11093,7 +11094,7 @@
   ]
  },
  "stamp": {
-  "commit": "5f465f379fa1a6000ae3f2cb6ac6e29e3efaac8c",
+  "commit": "85f481a3a1a99f1947d70b46a639b0557cfc5078",
   "uncommitted_code": true
  },
  "stores": [

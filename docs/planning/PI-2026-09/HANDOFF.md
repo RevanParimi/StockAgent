@@ -1,18 +1,18 @@
-# Current handoff - 2026-12-01 (FLOOR-1 accepted; next FIX-046)
+# Current handoff - 2026-12-01 (FIX-046 done; next FLOOR-2)
 
 ## Now
 
-- **Next: [FIX-046](stories/FIX-046.md)** (light): the morning brief reads an index-fund sale
-  as the day's exit ("exited NIFTYBEES +4.0% on a thesis break"; FLOOR-1's review, F1). It
-  should land with the deploy or soon after: the first brief it can reach is 4 Dec's. Then
-  [FLOOR-2](stories/FLOOR-2.md), [YARD-1](stories/YARD-1.md), [SHADOW-1](stories/SHADOW-1.md),
-  the three queued runs, [MOD-5](stories/MOD-5.md).
+- **Next: [FLOOR-2](stories/FLOOR-2.md)** (decision path, Opus; shadow only). Then
+  [YARD-1](stories/YARD-1.md), [SHADOW-1](stories/SHADOW-1.md), the three queued runs,
+  [MOD-5](stories/MOD-5.md).
+- **FIX-046 done** ([receipt](evidence/FIX-046.md); light, Opus checked; **not deployed**, goes
+  with FLOOR-1's push): the brief never reads an index sale as the day's exit. Watch
+  `FIX-046-W1` from Tue 8 Dec. B-148 (that line's fixed "thesis break" wording).
 - **FLOOR-1 done** ([review](evidence/FLOOR-1-review.md); merged as `c4e00ac`, **not
   deployed**: push pending). Cash above the ₹10,000 floor held in NIFTYBEES beside the
   holdings; buys sell units first; RISK_OFF and MACRO_CRISIS keep their share. On for your book
   at its deploy: the first run parks about **₹18.8 L** (30 Nov's figures). Watch `FLOOR-1-W1`
   from Tue 8 Dec; B-145 to B-147. Rollback: switch off, one review, then the code.
-- **ATTR-1 done** (`f6042fe`): the ideas' gap to the NIFTY 50 is size; the book's is idle cash.
 - **FIX-038 done** ([review](evidence/FIX-038-review.md); merged as `998f50c`, **not
   deployed**: push pending). Stops become 3 × ATR within 12–18%, the trailing stop can fire
   (its peak restarts after a bonus or split), cases get their price. Replay: **no first-run
@@ -43,7 +43,7 @@
   threads and processes; after a redeploy check `~/devbox/boot.log`.
 - **Git:** CI green on `a1fab4c` (run 46397978645; Railway `e394416a` SUCCESS, `/health` 200).
   Unpushed on `main`: from `22095a8` (LOG-2 C2's records) through the merges `eb659b3` (LOG-2),
-  `998f50c` (FIX-038), `f6042fe` (ATTR-1) and `c4e00ac` (FLOOR-1) to FLOOR-1's review records:
+  `998f50c` (FIX-038), `f6042fe` (ATTR-1) and `c4e00ac` (FLOOR-1) to FIX-046's commit:
   push pending, next window **2 Dec 00:10 IST**, after the full suite on that commit. The next
   session runs `check_github_ci.py` after a push.
 

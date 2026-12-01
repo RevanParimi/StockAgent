@@ -450,6 +450,44 @@ def test_an_index_trade_is_worded_by_code_with_no_model_call(tmp_path, monkeypat
                                    "1,160 units at ₹250.00.")
 
 
+@pytest.mark.parametrize("stop", [True, False], ids=["a-stop-and-a-funded-buy",
+                                                      "index-sales-only"])
+def test_the_brief_never_reads_an_index_sale_as_the_days_exit(tmp_path, monkeypatch, stop):
+    """FIX-046 (FLOOR-1's review, F1), on the rows the executor writes. The
+    1,160 units cost ₹250 and sell at ₹260, so a sale of units is a +4.0%
+    gain. AAA's 100 shares cost ₹100 and its EXIT sells them at ₹92, −8.0%.
+    Their ₹9,200 cannot pay for P1, so units are sold after that sale and the
+    index's is the day's last sale. The brief's last exit is AAA; on a day
+    with no stock sale it has none and says nothing of an exit."""
+    from core.delivery import brief
+    from core.portfolio.digest import build_digest
+    s = _store(tmp_path, [_h("AAA", 100, 100.0, "it_sector"),
+                          _h("BBB", 7000, 100.0, "fmcg")], cash=10_000.0)
+    p = s.load()
+    p.parked = Holding(symbol=ETF, sector="index", qty=1160, avg_buy_price=250.0,
+                       adj_avg_price=250.0, adj_qty=1160, buy_date="2026-07-01")
+    s.save(p)
+    _seeded(s)
+    marks = {"AAA": 92.0, "BBB": 100.0}
+    advice = [_advice("AAA", "EXIT")] if stop else []
+    _prices(monkeypatch, {ETF: 260.0, "P1": 500.0, "AAA": 92.0})
+    txns, _ = _run(s, [_idea("P1", 500.0, 0.9, "pharma")], dict(marks), on=D2, advice=advice)
+    sales = [(t.symbol, t.verdict, t.pnl_pct) for t in txns if t.side == "SELL"]
+    assert sales == ([("AAA", "EXIT", -8.0)] if stop else []) + [(ETF, "UNPARK", 4.0)]
+
+    digest = build_digest("u", D2, advice, s.load(), marks, transactions=txns)
+    extras = brief._portfolio_extras(digest)
+    html = brief.render_brief_html({"date": "2026-07-15", "portfolio": {
+        "portfolio_value": digest["portfolio_value"], "total_pnl_pct": 0.0, **extras}})
+    assert "Your portfolio" in html and ETF not in html
+    if stop:
+        assert extras["last_exit"] == {"symbol": "AAA", "pnl_pct": -8.0}
+        assert "autopilot exited" in html and "AAA -8.0%</b>" in html
+    else:
+        assert "last_exit" not in extras
+        assert "autopilot exited" not in html
+
+
 def test_corporate_actions_apply_to_the_units(tmp_path):
     """A 1:1 bonus on the ETF: 100 units become 200 at half the cost."""
     from core.portfolio.corp_actions import sync_corp_actions

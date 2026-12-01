@@ -9,8 +9,8 @@
     "production_modified": false
   },
   "active_task": null,
-  "next_task": "FIX-046",
-  "next_phase": "1 Dec 21:45: FLOOR-1 accepted by its fresh review and merged as c4e00ac (done, not deployed; evidence/FLOOR-1-review.md). NEXT FIX-046 (light: the morning brief must not read an index-fund sale as the day's exit; lands with or soon after FLOOR-1's deploy). Then FLOOR-2 (shadow), YARD-1, SHADOW-1, the three queued runs, MOD-5 and the Atlas. Push pending: next window 2 Dec 00:10 IST, full suite first. Watch FLOOR-1-W1 from Tue 8 Dec. Read HANDOFF.md.",
+  "next_task": "FLOOR-2",
+  "next_phase": "1 Dec 22:15: FIX-046 done (light, Opus-checked; the brief never reads an index-fund sale as the day's exit; not deployed; evidence/FIX-046.md). NEXT FLOOR-2 (decision path, shadow only; Opus). Then YARD-1, SHADOW-1, the three queued runs, MOD-5 and the Atlas. Push pending: next window 2 Dec 00:10 IST, full suite first. Watches FLOOR-1-W1 and FIX-046-W1 from Tue 8 Dec. Read HANDOFF.md.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -448,6 +448,15 @@
       "check": "Read-only (evidence/FLOOR-1-review.md, 'Production'): railway ssh from StockAgent, a probe that opens nothing for writing and prints counts and amounts only, from the primary book's portfolio.json, ledger and value points since the deploy, and app_logs. Pass: the first run has one PARK row and leaves cash under Rs 10,000 + Rs 25,000 + one unit's price (on a defensive day, stocks plus index within the regime's share plus one least trade); each DEPLOY, ADD or SWITCH buy that cash alone could not pay has its UNPARK row just before it; no NIFTYBEES among the holdings and no advice row for it; every value point since carries parked and its market_value includes it; reconcile clean; no 'parking failed' line. Fail: any of these missed; a miss becomes a BACKLOG entry or a card.",
       "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).",
       "record_in": "docs/planning/PI-2026-09/evidence/FLOOR-1-review.md (its 'Production' section) and STATE/HANDOFF"
+    },
+    {
+      "id": "FIX-046-W1",
+      "story": "FIX-046",
+      "due_ist": "with FLOOR-1-W1, after the fifth weekday 16:30 IST review that follows the deploy carrying FIX-046 (Tue 8 Dec if the runner pushes in the 2 Dec 00:10 window), deadline 15 sessions after the deploy (Tue 22 Dec if deployed 2 Dec)",
+      "status": "pending",
+      "check": "Read-only: railway ssh from StockAgent, in FLOOR-1-W1's session, a probe that opens nothing for writing and prints dates, symbols and counts only: the primary book's saved digests and morning briefs since the deploy. For each brief whose latest earlier digest has an UNPARK row: its portfolio.last_exit is absent when that digest has no stock sale, else it names that digest's last stock sale; no brief since the deploy has NIFTYBEES as last_exit. Pass: both hold, with at least one such brief. No digest with an UNPARK row yet is not a result: extend with a dated reason. Fail: any brief naming NIFTYBEES or dropping a stock sale; a miss becomes a BACKLOG entry or a card.",
+      "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).",
+      "record_in": "docs/planning/PI-2026-09/evidence/FIX-046.md (a 'Production' section) and STATE/HANDOFF"
     }
   ],
   "status_definitions": {
@@ -3320,22 +3329,17 @@
       "points": 1,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "done",
       "origin": "FLOOR-1's fresh review, F1 (autopilot 1201-2132-p4, 1 Dec 2026): the brief's last exit is the last SELL row with a pnl_pct, and an index sale (UNPARK) has one; reproduced: 'Yesterday: autopilot exited NIFTYBEES +4.0% on a thesis break.'",
-      "depends_on": [
-        "FLOOR-1"
-      ],
+      "depends_on": ["FLOOR-1"],
       "lane": "light",
       "review_lane": "light: a sentence in the morning brief, no buy, sell, size or grade; accepted in its own conversation on the full suite and the guards (AGENTS.md step 4)",
-      "sequencing_note": "First, before FLOOR-2 (the review's routine order choice, 1 Dec 2026): it should land with FLOOR-1's deploy or soon after; the first brief it can reach is 4 Dec's.",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-046.md",
       "review_receipt": null,
       "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_started",
-        "evidence": null
-      },
-      "blocked_reason": null
+      "production_verification": {"status": "pending_deployment", "evidence": "Accepted 1 Dec 2026 in its own conversation (autopilot 1201-2145-p5, light, accepted without a fresh-session review; Sonnet built, Opus checked: accept, one low documentation gap fixed); one commit on main with these records, base 85f481a. Not deployed: it goes out with the runner's next push of main, the same push as FLOOR-1. Watch FIX-046-W1 (with FLOOR-1-W1, from Tue 8 Dec)."},
+      "blocked_reason": null,
+      "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
     {
       "id": "FLOOR-2",
@@ -6304,6 +6308,10 @@
     {
       "date": "2026-12-01",
       "event": "FLOOR-1 ACCEPTED by its fresh review -> done (autopilot 1201-2132-p4, code-server, Opus 5.5 at xhigh, from about 21:32 IST; evidence/FLOOR-1-review.md). Reviewed 05d8ebb (digest 997e8581 and manifest 1a046697 verified); merged to main as c4e00ac (no code differs from the tested revision). The review's own cases: over five regimes at constant prices equity fell by exactly the day's charges, each row's charges the cost model's, every buy cash could not pay preceded by its index sale, reconcile clean; the production-scale first run matches a brute-force unit count. 28 + focused 1,225 passed; guards exit 0. F1 medium (not decision path): the morning brief reads an index sale as the day's exit ('exited NIFTYBEES +4.0% on a thesis break'); light card FIX-046 queued first. F2-F4 low: B-145 to B-147. Watch FLOOR-1-W1 added. next_task FIX-046."
+    },
+    {
+      "date": "2026-12-01",
+      "event": "FIX-046 DONE (autopilot 1201-2145-p5, code-server, Sonnet 5.5 at xhigh, from about 21:45 IST; light, accepted without a fresh-session review; Opus checked: accept; evidence/FIX-046.md). The morning brief's last exit leaves out the index sleeve's rows (core/delivery/brief.py, parking.stock_trades). B-148 (the line's fixed wording). Watch FIX-046-W1. Next FLOOR-2."
     }
   ]
 }

@@ -8,7 +8,7 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": null,
+  "active_task": "SHADOW-1",
   "next_task": "SHADOW-1",
   "next_phase": "2 Dec 03:46: YARD-1 accepted by its fresh review, merged as de77014, not deployed (evidence/YARD-1-review.md; F1, F2 low to B-150). 1184223 is live since 03:33 IST (FLOOR-1 parks at today's 16:30 review). NEXT SHADOW-1 (decision path, Opus): two shadow shelves; switching needs the owner's word. Then the three queued runs, MOD-5. B-149 due before the first FLOOR-2 read after YARD-1's deploy. Push pending (the runner, in the window). Read HANDOFF.md.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
@@ -3409,7 +3409,7 @@
       "points": 3,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "in_progress",
       "origin": "The owner's word of 1 Dec 2026 in a manual session ('act on ATTR-1'), on docs/planning/PI-2026-09/evidence/ATTR-1.md and ATTR-1-review.md; recorded in CLAUDE.md section 9; card written by that session, its STATE row added by autopilot 1201-2044-p3",
       "depends_on": [
         "YARD-1"

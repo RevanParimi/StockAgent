@@ -1173,6 +1173,10 @@ audit:
   max_bench_lag_pct: 10.0      # portfolio trailing NIFTY by more than this over 60d
   max_news_blind_rate: 0.20    # F1's blind-rate ceiling — currently log-only
   conviction_flat_spread: 1.0  # top-minus-bottom decile spread, in pp
+  # YARD-1: each idea (dive, screen, bare, shelf lanes) also against the index of
+  # companies its size (core/audit/size_yard.py); NSE's lists and closes cached here.
+  size_yard_enabled: true
+  size_yard_dir: data/market_cache/size_yard
 
 # Universe demand model (BP1) — the nightly recompute (Atlas C4) turns held/watch
 # refcounts into demand tiers. A watch-only ticker earns a DAILY slot only once its

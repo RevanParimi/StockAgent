@@ -226,6 +226,16 @@ def _no_index_parking(monkeypatch):
         for user, own in (_settings.PORTFOLIO_OVERRIDES or {}).items()})
 
 
+@pytest.fixture(autouse=True)
+def _no_size_yard(monkeypatch):
+    """YARD-1: the nightly grading's size pass reads NSE's index lists and
+    closes, network reads. The suite runs with it off unless a test switches
+    it on itself, as test_size_yard_yard1.py does; the shipped value is pinned
+    there from the config file."""
+    from core.config import settings as _settings
+    monkeypatch.setattr(_settings, "AUDIT_SIZE_YARD_ENABLED", False)
+
+
 @pytest.fixture
 def api_worker_app(monkeypatch):
     """services.api.server's app, whose lifespan starts as an API-only worker.

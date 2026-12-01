@@ -15,7 +15,7 @@ core/audit/outcomes.py | grade_shelf_lane | #0
 core/audit/outcomes.py | grade_shelf_lane | #1
 core/audit/outcomes.py | grade_switch_lane | #0
 core/audit/report.py | _cfg_int | #0
-core/audit/store.py | AuditOutcomeStore.load_all | #0
+core/audit/store.py | AuditOutcomeStore.load_raw | #0
 core/delivery/alerts.py | _seen_keys | #0
 core/delivery/alerts.py | load_recent_alerts | #0
 core/delivery/brief.py | _fmt_date | #0

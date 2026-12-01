@@ -201,6 +201,7 @@
     "core/audit/benchmark.py",
     "core/audit/idea_lanes.py",
     "core/audit/rules.py",
+    "core/audit/size_yard.py",
     "core/audit/store.py",
     "core/config/settings/__init__.py",
     "core/intelligence/rl/nse_calendar.py",
@@ -212,7 +213,7 @@
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/schemas/audit.py"
    ],
-   "lines": 620,
+   "lines": 634,
    "owner": "M11.1",
    "path": "core/audit/outcomes.py"
   },
@@ -223,12 +224,13 @@
     "core/audit/idea_lanes.py",
     "core/audit/ideas.py",
     "core/audit/metrics.py",
+    "core/audit/size_yard.py",
     "core/audit/store.py",
     "core/discovery/dive_record.py",
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/schemas/audit.py"
    ],
-   "lines": 239,
+   "lines": 261,
    "owner": "M11.1",
    "path": "core/audit/report.py"
   },
@@ -240,10 +242,28 @@
   },
   {
    "imports": [
+    "core/audit/benchmark.py",
+    "core/audit/ideas.py",
+    "core/audit/rules.py",
+    "core/audit/store.py",
+    "core/config/settings/__init__.py",
+    "core/discovery/universe.py",
+    "core/intelligence/rl/nse_calendar.py",
+    "core/utils/atomic_io.py",
+    "services/data/fetchers/bhavcopy.py",
+    "services/data/fetchers/nse_client.py",
+    "src/backend/shared/schemas/audit.py"
+   ],
+   "lines": 496,
+   "owner": "M11.1",
+   "path": "core/audit/size_yard.py"
+  },
+  {
+   "imports": [
     "core/config/settings/__init__.py",
     "src/backend/shared/schemas/audit.py"
    ],
-   "lines": 65,
+   "lines": 138,
    "owner": "M11.1",
    "path": "core/audit/store.py"
   },
@@ -1929,6 +1949,7 @@
    "imports": [
     "core/audit/benchmark.py",
     "core/audit/ideas.py",
+    "core/audit/size_yard.py",
     "core/audit/store.py",
     "core/config/settings/__init__.py",
     "core/intelligence/algorithms/indicators/fetcher.py",
@@ -1946,7 +1967,7 @@
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py"
    ],
-   "lines": 1634,
+   "lines": 1645,
    "owner": "M5.7",
    "path": "core/portfolio/results.py"
   },
@@ -3499,7 +3520,7 @@
    "imports": [
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 1236,
+   "lines": 1239,
    "owner": "M1.3",
    "path": "src/backend/shared/config/settings/base.py"
   },
@@ -3727,7 +3748,7 @@
   },
   {
    "imports": [],
-   "lines": 86,
+   "lines": 97,
    "owner": "M11.1",
    "path": "src/backend/shared/schemas/audit.py"
   },
@@ -9714,6 +9735,7 @@
      "code": [
       "core/audit/outcomes.py::grade_due",
       "core/audit/idea_lanes.py::grade_idea_lanes",
+      "core/audit/size_yard.py::grade_size",
       "core/audit/report.py::build_report",
       "core/audit/thresholds.py::evaluate_breaches"
      ],
@@ -9721,7 +9743,9 @@
       "audit.enabled",
       "audit.horizons_td",
       "audit.idea_horizons_td",
-      "audit.min_n"
+      "audit.min_n",
+      "audit.size_yard_enabled",
+      "audit.size_yard_dir"
      ],
      "files": [
       "core/audit/*.py",
@@ -9785,6 +9809,11 @@
         },
         {
          "children": [],
+         "text": "then each idea and holding (dive, screen, bare, shelf, advice; companies\nonly) against the index of companies its size (NIFTY 100, MIDCAP 150,\nSMALLCAP 250, else MICROCAP 250; NSE's closes, same two sessions as its\nNIFTY 50 leg), once, in its own file; the NIFTY 50 stays the bar",
+         "then": true
+        },
+        {
+         "children": [],
          "text": "report ─► one verdict word (INSUFFICIENT_DATA while the sample is small),\nWilson intervals",
          "then": true
         },
@@ -9810,6 +9839,7 @@
       "core/audit/outcomes.py",
       "core/audit/report.py",
       "core/audit/rules.py",
+      "core/audit/size_yard.py",
       "core/audit/store.py",
       "core/audit/thresholds.py",
       "src/backend/shared/schemas/audit.py"
@@ -9878,7 +9908,7 @@
        "children": [
         {
          "children": [],
-         "text": "the book against the Nifty, closed trades and exit reasons, red flags,\nevery deep dive against the Nifty, the exit-rule disagreements"
+         "text": "the book against the Nifty, closed trades and exit reasons, red flags,\nevery deep dive against the Nifty, the ideas and holdings against\ncompanies their size, the exit-rule disagreements"
         }
        ],
        "text": "Built by the portfolio (M5.7) and sent by the weekly review (M9.2)"
@@ -11148,7 +11178,7 @@
   ]
  },
  "stamp": {
-  "commit": "a28b46747b12fee1c01e5532cc4e4931512580cc",
+  "commit": "e4e39b5aa932e45ac72280f355b1b8035ca2dfcd",
   "uncommitted_code": true
  },
  "stores": [
@@ -11626,6 +11656,34 @@
    ]
   },
   {
+   "code": [
+    "core/audit/store.py::SizeGradeStore"
+   ],
+   "holds": "each graded idea and holding against the index of companies its size, written once",
+   "id": "S.sizegrades",
+   "name": "Size-matched grades",
+   "path": "data/portfolio/<user>/size_grades.jsonl",
+   "readers": [
+    "M5.7",
+    "M11.1"
+   ],
+   "writers": [
+    "M11.1"
+   ]
+  },
+  {
+   "holds": "NSE's NIFTY 100, MIDCAP 150 and SMALLCAP 250 lists (read weekly) and the four size indices' closes",
+   "id": "S.sizeyard",
+   "name": "Size index cache",
+   "path": "data/market_cache/size_yard/ (members.json, closes.json)",
+   "readers": [
+    "M11.1"
+   ],
+   "writers": [
+    "M11.1"
+   ]
+  },
+  {
    "holds": "news feeds past 90 days and removed tickers' prediction folders (LOG-2 step B); what trims drop, as *.dropped.jsonl or the rows themselves: dossiers, ledgers, weight observations, IPO rows, sent alerts, shareholding quarters, a month's search counters (step C1); what a save writing over a record replaces: envelopes, feedback and control logs, weight memory, the whole ledgers, the cold store, prompt enhancements, the regime, seasonal validation, scorecards, the learning evidence, the day's screen, the shelf, the watch report, the IPO history, the owner's settings (step C2); no reader opens it; in the nightly backup",
    "id": "S.recordarchive",
    "name": "Record archive",
@@ -11815,6 +11873,18 @@
    "default_source": "config.yaml",
    "env": null,
    "key": "audit.min_n"
+  },
+  {
+   "default": "data/market_cache/size_yard",
+   "default_source": "config.yaml",
+   "env": null,
+   "key": "audit.size_yard_dir"
+  },
+  {
+   "default": true,
+   "default_source": "config.yaml",
+   "env": null,
+   "key": "audit.size_yard_enabled"
   },
   {
    "default": false,

@@ -12,8 +12,10 @@ submodules:
       - core/audit/*.py
       - src/backend/shared/schemas/audit.py
     code: ["core/audit/outcomes.py::grade_due", "core/audit/idea_lanes.py::grade_idea_lanes",
+           "core/audit/size_yard.py::grade_size",
            "core/audit/report.py::build_report", "core/audit/thresholds.py::evaluate_breaches"]
-    config: [audit.enabled, audit.horizons_td, audit.idea_horizons_td, audit.min_n]
+    config: [audit.enabled, audit.horizons_td, audit.idea_horizons_td, audit.min_n,
+             audit.size_yard_enabled, audit.size_yard_dir]
     logic: |
       grade_due(today)      safe to re-run: one grade per (call, horizon)
         lanes
@@ -30,6 +32,10 @@ submodules:
           the idea lanes (dive, screen, bare) enter at the next session's open; they
           | record results, not "correct"
         > not matured yet ─► waits; no price ─► counted as unpriceable
+        > then each idea and holding (dive, screen, bare, shelf, advice; companies
+        | only) against the index of companies its size (NIFTY 100, MIDCAP 150,
+        | SMALLCAP 250, else MICROCAP 250; NSE's closes, same two sessions as its
+        | NIFTY 50 leg), once, in its own file; the NIFTY 50 stays the bar
         > report ─► one verdict word (INSUFFICIENT_DATA while the sample is small),
         | Wilson intervals
         > breach rules ─► owner alerts
@@ -60,7 +66,8 @@ submodules:
     logic: |
       Built by the portfolio (M5.7) and sent by the weekly review (M9.2)
         the book against the Nifty, closed trades and exit reasons, red flags,
-        | every deep dive against the Nifty, the exit-rule disagreements
+        | every deep dive against the Nifty, the ideas and holdings against
+        | companies their size, the exit-rule disagreements
   - id: M11.4
     name: Shadows
     summary: side-by-side records, never acted on

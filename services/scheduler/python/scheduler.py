@@ -1543,8 +1543,8 @@ class AutomobileScheduler:
         _job_banner("Audit — nightly grading")
         try:
             summary = grade_due(_d.today())
-            logger.info("[Scheduler] audit graded %s row(s): %s",
-                        summary.get("graded"), summary.get("lanes"))
+            logger.info("[Scheduler] audit graded %s row(s): %s; size-matched: %s",
+                        summary.get("graded"), summary.get("lanes"), summary.get("size"))
             # The auditor is itself watched (design section 8.1). "Expected" is
             # the rows that SHOULD have graded — matured and attempted — so a
             # run where prices are failing surfaces as a partial output rather

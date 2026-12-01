@@ -185,6 +185,19 @@
   holds: each call graded at each horizon
   writers: [M11.1]
   readers: [M5.7, M10.1, M11.1]
+- id: S.sizegrades
+  name: Size-matched grades
+  path: data/portfolio/<user>/size_grades.jsonl
+  holds: each graded idea and holding against the index of companies its size, written once
+  writers: [M11.1]
+  readers: [M5.7, M11.1]
+  code: ["core/audit/store.py::SizeGradeStore"]
+- id: S.sizeyard
+  name: Size index cache
+  path: data/market_cache/size_yard/ (members.json, closes.json)
+  holds: NSE's NIFTY 100, MIDCAP 150 and SMALLCAP 250 lists (read weekly) and the four size indices' closes
+  writers: [M11.1]
+  readers: [M11.1]
 - id: S.recordarchive
   name: Record archive
   path: data/archive/ (macro_news/, removed_tickers/, predictions/, ipo/, delivery/, events/, logs/, eval/, discovery/, ops/, and the owner's settings files' *.dropped.jsonl)

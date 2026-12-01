@@ -580,7 +580,12 @@ def grade_due(on: date, user_id: str | None = None, **kw) -> dict:
     PR-017: the idea lanes (dive, bare, screen; core/audit/idea_lanes.py)
     follow, sharing one price reader. Their `pending`, `no_entry_price` and
     `no_exit_price` counts stay in their lane's summary: a price that has not
-    arrived, or never will, is not a failed run."""
+    arrived, or never will, is not a failed run.
+
+    YARD-1: then each idea and holding graded so far gets its figure against
+    the index of companies its size (core/audit/size_yard.py), in `size`. It
+    is not a lane: its counts are never added to `graded`, and a failure
+    there never touches the grades against the NIFTY 50."""
     uid = user_id or settings.PORTFOLIO_DEFAULT_USER_ID
     lanes: dict[str, dict] = {}
     for name, fn in (("advice", grade_advice_lane),
@@ -605,16 +610,25 @@ def grade_due(on: date, user_id: str | None = None, **kw) -> dict:
         logger.warning("[audit] idea lanes failed (non-fatal): %s", exc)
         lanes["dive"] = {"graded": 0, "skipped_unpriceable": 0,
                          "already_present": 0, "error": str(exc)}
+    try:
+        from core.audit.size_yard import grade_size
+        size = grade_size(on, uid, **{k: v for k, v in kw.items() if k in _SIZE_KWARGS})
+    except Exception as exc:
+        logger.warning("[audit] size-matched figures failed (non-fatal): %s", exc)
+        size = {"error": str(exc)}
     return {
         "graded": sum(l.get("graded", 0) for l in lanes.values()),
         "skipped_unpriceable": sum(l.get("skipped_unpriceable", 0) for l in lanes.values()),
         "already_present": sum(l.get("already_present", 0) for l in lanes.values()),
         "lanes": lanes,
+        "size": size,
     }
 
 
 _COMMON_KWARGS = {"store", "bench", "price_fn", "base_dir"}
 _IDEA_KWARGS = {"discovery_dir", "panel", "corp_actions"}
+_SIZE_KWARGS = {"store", "base_dir", "size_dir", "listing", "fetch_members", "fetch_closes",
+                "pause"}
 _LANE_KWARGS = {"advice": set(), "alert": {"sent_log"},
                 "shelf": {"shelf_path"}, "switch": set(),
                 "ipo": {"verdicts_dir", "history_store", "cache_path"}}

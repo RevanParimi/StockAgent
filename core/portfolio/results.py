@@ -35,6 +35,10 @@ red line? Every figure comes from a ledger the system already keeps:
   at a higher conviction did better, and where the predeclared rule for trusting
   conviction stands. Each look is stored in that week's row, so a later month
   never reads its dives again (core/audit/ideas.py).
+- **Against their size** (YARD-1) from the same grades: the ideas and the
+  holdings (each day's advice) at 30 sessions against the index of companies
+  their size, beside the NIFTY 50 over the same rows. The NIFTY 50 stays the
+  bar; the size-matched figure measures skill (core/audit/size_yard.py).
 
 The red-flag rules below were predeclared on 11-12 Oct 2026, before any
 scorecard existed; `paper_prices` (executable.rule_flag) on PR-016's card on
@@ -64,6 +68,7 @@ from typing import Callable, Iterable, NamedTuple
 
 from core.audit.ideas import (
     conviction_check, conviction_line, idea_block, idea_line, stored_looks)
+from core.audit.size_yard import size_line, size_record
 from core.intelligence.rl.nse_calendar import trading_dates, trading_days_after
 
 logger = logging.getLogger(__name__)
@@ -1097,6 +1102,9 @@ def build_row(*, week: Week, txns: Iterable, points: Iterable[dict],
         # PR-017: every deep dive, the screen's other candidates and the bare
         # model, graded from the next session's open (core/audit/ideas.py).
         "idea_record": idea_block(audit_rows, (IDEA_LINE_TD,), as_of=end),
+        # YARD-1: the ideas and holdings against companies their size, beside
+        # the NIFTY 50 over the same rows (core/audit/size_yard.py).
+        "size_record": size_record(audit_rows, (IDEA_LINE_TD,), as_of=end),
         "by_reason": {"last_13_weeks": results_by_reason(
                           trades, week.window_start(REASON_WEEKS), end),
                       "since_start": results_by_reason(trades, None, end)},
@@ -1342,6 +1350,9 @@ def scorecard_lines(row: dict) -> list[dict]:
     if row.get("idea_record"):
         lines.append({"kind": "line", "label": "Every deep dive",
                       "text": idea_line(row["idea_record"], IDEA_LINE_TD)})
+    if row.get("size_record"):
+        lines.append({"kind": "line", "label": "Against their size",
+                      "text": size_line(row["size_record"], IDEA_LINE_TD)})
     if row.get("conviction_check"):
         lines.append({"kind": "line", "label": "Conviction check",
                       "text": conviction_line(row["conviction_check"])})

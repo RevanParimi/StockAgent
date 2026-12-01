@@ -103,6 +103,7 @@ data/portfolio/<user>/
   switch_evaluations.jsonl        every shelf candidate considered, taken or declined
   identity_reconciliations.jsonl  operator reconciliations (section 5)
   advice_outcomes.jsonl           the nightly auditor's graded rows
+  size_grades.jsonl               each graded idea and holding against companies its size, written once
   weekly_scorecard.jsonl          one results row per ISO week, written once
   weekly_scorecard.lock           guards its write-once append
   executable_prices.jsonl         each autopilot trade's two real opens, one row per txn_id, written once
@@ -622,9 +623,10 @@ least four weeks of rows (production check `FLOOR-2-S1`).
   against the NIFTY 50, whose grade matured in the last 60 sessions. **Down** a
   step with fewer than 10 such picks or a mean more than 1 point behind the
   NIFTY 50; **up** a step when the mean and the median are both more than 1
-  point ahead of the NIFTY 50 and of the size-matched index (YARD-1's figure,
-  on every pick); otherwise **hold**. Until YARD-1 writes the size-matched
-  figure the share cannot step up. Other days carry the target.
+  point ahead of the NIFTY 50 and of the size-matched index (the auditor's
+  figure against companies the pick's size, on every pick); otherwise
+  **hold**. A pick without that figure yet blocks a step up. Other days carry
+  the target.
 - **The row:** the rule's block (target, previous, step `start`, `up`, `down`,
   `hold` or `carried`, the read's date, why, and the window's measure: picks,
   left out by kind, mean and median against each yardstick), the current target

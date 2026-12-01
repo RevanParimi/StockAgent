@@ -486,6 +486,7 @@ Design: [verification layer](superpowers/specs/2026-08-07-verification-layer-des
 | Rules | `core/audit/rules.py` | What "correct" means for each advice verb; pure functions |
 | Outcomes | `core/audit/outcomes.py` | The recorder, idempotent per reference and horizon; also the IPO lane |
 | Benchmark | `core/audit/benchmark.py` | Nifty 50 closes |
+| Size yardstick | `core/audit/size_yard.py` | Each graded idea (dive, screen, bare, shelf) and holding (advice) against the index of companies its size (NIFTY 100, MIDCAP 150, SMALLCAP 250, else MICROCAP 250; NSE's lists and closes, the same two sessions as its NIFTY 50 leg), companies only, written once to `size_grades.jsonl` after the nightly grading and joined onto every grade; the report's and the weekly scorecard's line "Against their size". The NIFTY 50 stays the bar; nothing trades on it |
 | Metrics | `core/audit/metrics.py` | Each function reports its own `n` and returns `None`, never 0, with no data |
 | Thresholds | `core/audit/thresholds.py` | Breach rules for output that is complete but wrong |
 | Attribution, evidence | `core/audit/attribution.py`, `evidence.py` | Why switch decisions went wrong, as a distribution; which inputs a call had (for example, whether news was available) |

@@ -1,14 +1,12 @@
-# Current handoff - 2026-12-01 (MOD-2 done; next FIX-038)
+# Current handoff - 2026-12-01 (FIX-038 built; next its fresh review)
 
 ## Now
 
-- **FIX-038 in progress** on `story/FIX-038` (autopilot 1201-0620-p2, Opus, from 06:20 IST
-  on 1 Dec): implementation, then a fresh-session review.
-- **Next: [FIX-038](stories/FIX-038.md), P0, on selling.** In production **every stop is the 12%
-  floor, the trailing stop cannot fire and no investment case has a price level** (Yahoo's
-  two-level columns; pandas 3.1.1). I put it ahead of MOD-3 and the Atlas. Decision path
-  (Opus). Replay before the merge: **a sale or trim on the first run waits for your word**.
-  As of 30 Nov's closes neither rule would sell.
+- **Next: [FIX-038](stories/FIX-038.md)'s fresh review** (Opus, `REVIEW.md`), P0, on selling.
+  Built on `story/FIX-038` (`aae4a93`, [receipt](evidence/FIX-038-implementation.md)). Also
+  found: Yahoo's newest row has no prices for hours (28 of 28), which alone kept every ATR at 0.
+  Replay: **no first-run sale or trim**; 8 of 28 stops widen, 1 trailing stop armed, 12 of 17
+  cases get a price. Market-cap stops carded as [FIX-041](stories/FIX-041.md).
 - **MOD-2 done** ([deep dive](../../modules/M2-data.md), [receipt](evidence/MOD-2.md); light,
   documents only): Opus: accept after fixes, fixed. Also [FIX-039](stories/FIX-039.md)
   (bulk/block deals cut at 70 rows) and [FIX-040](stories/FIX-040.md) (repo rate and rubber
@@ -35,7 +33,7 @@
   on this box: its own phase, before PR-019 (deadline 15 Dec).
 - **Order after FIX-038:** [MOD-3](stories/MOD-3.md), MOD-4,
   [ATLAS-4](stories/ATLAS-4.md); to ATLAS-8, each [deep dive](../../modules/README.md) before
-  the writing that draws on it; ATLAS-9 at your word; then FIX-037, FIX-039, FIX-040 and the
+  the writing that draws on it; ATLAS-9 at your word; then FIX-037, FIX-039 to FIX-041 and the
   queue to PR-010. PR-019 (once `PR-014-D1` is read) and SA-036 step B come before PR-010;
   PR-044 after `PR-043-W2` (4 Dec). Left of your 28 Nov order: `PR-032-B1`, after `PR-043-W2`
   and the deploy with B-62.
@@ -45,7 +43,7 @@
   threads and processes; after a redeploy check `~/devbox/boot.log`.
 - **Git:** CI green on `a1fab4c` (run 46397978645; Railway `e394416a` SUCCESS, `/health` 200).
   Unpushed on `main`: from `22095a8` (LOG-2 C2's records) through the merge `eb659b3` (code) to
-  MOD-2's commit: push pending, next window **2 Dec 00:10 IST** (none on 1 Dec, the 1st),
+  FIX-038's records: push pending, next window **2 Dec 00:10 IST** (none on 1 Dec, the 1st),
   after the full suite on that commit. The next session runs `check_github_ci.py` after a push.
 
 ## Waits for you

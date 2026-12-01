@@ -783,16 +783,25 @@ def portfolio_vs_nifty(points: Iterable[dict], txns: Iterable, *,
 def breadth(points: Iterable[dict], holdings: int | None, end: date,
             floor: dict | None = None) -> dict:
     """Holdings and the invested share at the last valuation on or before
-    `end`. `holdings` is None when it was not recorded for that week."""
+    `end`. `holdings` is None when it was not recorded for that week.
+    FLOOR-1: the share parked in the index (the point's `parked`, part of its
+    market value) is `parked_pct`, and `invested_pct` is the stocks alone."""
     pts = _value_points(points)
     end_pt = next((p for p in reversed(pts) if p["_day"] <= end), None)
-    invested = None
+    invested = parked = None
     if end_pt is not None and float(end_pt["total_equity"]) > 0 \
             and isinstance(end_pt.get("market_value"), (int, float)):
-        invested = float(end_pt["market_value"]) / float(end_pt["total_equity"]) * 100.0
-    return {"holdings": holdings, "invested_pct": invested,
-            "as_of": end_pt["_day"].isoformat() if end_pt else None,
-            "floor": floor or None}
+        equity = float(end_pt["total_equity"])
+        in_index = end_pt.get("parked")
+        in_index = float(in_index) if isinstance(in_index, (int, float)) else 0.0
+        invested = (float(end_pt["market_value"]) - in_index) / equity * 100.0
+        parked = in_index / equity * 100.0 if in_index > 0 else None
+    out = {"holdings": holdings, "invested_pct": invested,
+           "as_of": end_pt["_day"].isoformat() if end_pt else None,
+           "floor": floor or None}
+    if parked is not None:
+        out["parked_pct"] = parked
+    return out
 
 
 def sessions_held(opened: date, closed: date) -> int:
@@ -1014,8 +1023,13 @@ def build_row(*, week: Week, txns: Iterable, points: Iterable[dict],
     points = [p for p in points if (_day(p.get("date")) or date.max) <= end]
     audit_rows = list(audit_rows)
     flows = capital_flows(points, txns, stock_close_on)
-    trades = closed_trades(txns)
-    all_sales = sales(txns)
+    # FLOOR-1: the index sleeve's trades are not stock picks: the trade
+    # record, sales and buy-backs leave them out; the money (the value
+    # points) and the executable-price check keep them.
+    from core.portfolio.parking import stock_trades
+    picks = stock_trades(txns)
+    trades = closed_trades(picks)
+    all_sales = sales(picks)
     grades = advice_grades(audit_rows)
 
     week_trades = [t for t in trades if week.monday <= t.closed <= end]
@@ -1088,7 +1102,7 @@ def build_row(*, week: Week, txns: Iterable, points: Iterable[dict],
                                              week_start=week.monday.isoformat())
         row["conviction_check"] = conviction_check(audit_rows, as_of=end, earlier=earlier,
                                                    used=used, passed_before=passed)
-    backs = buy_backs(txns)
+    backs = buy_backs(picks)
     row["bought_back"] = {"last_4_weeks": buy_back_summary(
                               backs, week.window_start(BUYBACK_WEEKS), end),
                           "since_start": buy_back_summary(backs, None, end)}
@@ -1360,7 +1374,11 @@ def scorecard_lines(row: dict) -> list[dict]:
     if b["holdings"] is not None:
         parts.append(_plural(b["holdings"], "holding"))
     if b["invested_pct"] is not None:
-        parts.append(f"{b['invested_pct']:.0f}% of the money invested")
+        parts.append(f"{b['invested_pct']:.0f}% of the money invested"
+                     + (" in stocks" if b.get("parked_pct") is not None else ""))
+    if b.get("parked_pct") is not None:      # FLOOR-1
+        parts.append(f"{b['parked_pct']:.0f}% parked in the index (a NIFTY 50 fund, while it "
+                     "waits for ideas)")
     text = (", ".join(parts) + f" ({_short_day(b['as_of'])})." if parts
             else "Not recorded for this week.")
     floor = b.get("floor") or {}

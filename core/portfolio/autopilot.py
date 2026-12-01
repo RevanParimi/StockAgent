@@ -46,6 +46,12 @@ FIX-033: the same buys refuse an idea whose analysis is of another symbol
 analysis was of (`analysed_symbol`), which the advisor's
 bought_on_other_analysis exit reads.
 
+FLOOR-1: with `portfolio.park_idle_cash_in_index` on, cash above the floor is
+held in a NIFTY 50 ETF (core/portfolio/parking.py). Every buy above sells
+just enough units first, at the same close (`_plan`, `_funded`), and after the
+day's trades `parking.rebalance` parks what is left, or, in RISK_OFF and
+MACRO_CRISIS, keeps the share above the regime's target in cash.
+
 FIX-028: once the trades are saved, the managed list follows the holdings
 (`_follow_holdings`): a stock no portfolio holds any more leaves the daily
 review (unless a user's own watchlist lists it), then each holding without
@@ -70,7 +76,7 @@ from backend.shared.schemas.portfolio import (
     WatchlistItem,
 )
 from backend.shared.pipeline import decision_gate as dg
-from core.portfolio import costs, deployment, sizing
+from core.portfolio import costs, deployment, parking, sizing
 from core.portfolio.store import PortfolioStore
 from core.portfolio.identity_reconcile import symbol_identity_issue
 from core.portfolio.pricing import session_close
@@ -127,6 +133,53 @@ def _once(read: Callable[[], Report]) -> Callable[[], Report]:
             held.append(read())
         return held[0]
     return get
+
+
+class _Index:
+    """FLOOR-1: one run's index sleeve: its close, read once when first needed,
+    and only for a portfolio that parks or still holds units."""
+
+    def __init__(self, review_date: date) -> None:
+        self.review_date = review_date
+        self._held: list[parking.Quote] = []
+
+    def quote(self, portfolio: Portfolio) -> parking.Quote | None:
+        if not parking.involved(portfolio):
+            return None
+        if not self._held:
+            self._held.append(parking.read_quote(
+                parking.symbol_of(portfolio), self.review_date,
+                fetch=lambda s, d: session_close(s, d), enforcing=dg.enforcing(),
+                identity=lambda s, d: symbol_identity_issue(s, d)))
+        return self._held[0]
+
+
+def _plan(portfolio: Portfolio, closes: dict[str, float], index: _Index | None,
+          **kw) -> sizing.BuySize:
+    """FLOOR-1: a buy's size, counting as cash the units it may sell first."""
+    quote = index.quote(portfolio) if index is not None else None
+    return sizing.size_buy(portfolio, closes, charge=costs.buy_charge,
+                           spare=parking.sellable(portfolio, quote), **kw)
+
+
+def _funded(portfolio: Portfolio, closes: dict[str, float], index: _Index | None,
+            plan: sizing.BuySize, *, kind: str, day: str, existing_ids: set[str],
+            **kw) -> tuple[sizing.BuySize, TransactionRecord | None]:
+    """FLOOR-1: sell the units the planned buy needs, then size it again on
+    the cash now held (the authority: never more than the plan). Without
+    units it may sell, the plan stands, as sized on cash alone."""
+    quote = index.quote(portfolio) if index is not None else None
+    if plan.qty < 1 or not parking.sellable(portfolio, quote):
+        return plan, None
+    price = kw["price"]
+    spend = plan.qty * price + costs.buy_charge(round(plan.qty * price, 2))
+    sale = parking.fund(portfolio, quote, spend=spend, floor=kw["floor_cash"],
+                        for_symbol=kw["symbol"], kind=kind, day=day,
+                        existing_ids=existing_ids)
+    if sale is not None:
+        existing_ids.add(sale.txn_id)
+    size = sizing.size_buy(portfolio, closes, charge=costs.buy_charge, **kw)
+    return size, sale
 
 
 def _txn(portfolio: Portfolio, rec: AdviceRecord, *, side: str, qty: float,
@@ -294,6 +347,7 @@ def _execute_buys(portfolio: Portfolio, advice: list[AdviceRecord],
                   surveillance: Callable[[], Report] | None = None,
                   top_ups_skipped: list[dict] | None = None,
                   sales: Sales | None = None,
+                  index: _Index | None = None,
                   ) -> list[TransactionRecord]:
     from core.discovery.shelf import (
         Sales, analysis_of_other, close_before_dive, plain_symbol, verdict_wait)
@@ -369,15 +423,14 @@ def _execute_buys(portfolio: Portfolio, advice: list[AdviceRecord],
             _note_skipped_buy(sell, cand, proceeds, band_note)
             continue
         sector = _sector_of(cand, sector_lookup)
-        size = sizing.size_buy(portfolio, closes, symbol=cand, sector=sector,
-                               price=price, wanted=proceeds, floor_cash=floor_cash,
-                               charge=costs.buy_charge)
+        sizing_kw = dict(symbol=cand, sector=sector, price=price, wanted=proceeds,
+                         floor_cash=floor_cash)
+        size = _plan(portfolio, closes, index, **sizing_kw)
         if size.qty < 1:
             why = sizing.under_one_share_note(size, price, "proceeds")
             logger.info("[autopilot] SWITCH buy %s skipped: %s", cand, why)
             _note_skipped_buy(sell, cand, proceeds, why)
             continue
-        qty = size.qty
         ref = f"{rec.date}|{rec.symbol}|{rec.rationale_hash}"
         if make_txn_id(portfolio.user_id, rec.date, cand, "BUY", ref) in existing_ids:
             logger.warning(
@@ -388,6 +441,16 @@ def _execute_buys(portfolio: Portfolio, advice: list[AdviceRecord],
             _note_skipped_buy(sell, cand, proceeds,
                               "already in the ledger; needs manual reconciliation")
             continue
+        size, sale = _funded(portfolio, closes, index, size, kind="switch", day=rec.date,
+                             existing_ids=existing_ids, **sizing_kw)
+        if sale is not None:
+            txns.append(sale)
+        if size.qty < 1:
+            why = sizing.under_one_share_note(size, price, "proceeds")
+            logger.info("[autopilot] SWITCH buy %s skipped: %s", cand, why)
+            _note_skipped_buy(sell, cand, proceeds, why)
+            continue
+        qty = size.qty
         note = "; ".join(n for n in (f"switch from {rec.symbol}", band_note,
                                      sizing.capped_note(size, price, "proceeds")) if n)
         charges = costs.trade_costs("BUY", round(qty * price, 2))
@@ -426,14 +489,13 @@ def _execute_buys(portfolio: Portfolio, advice: list[AdviceRecord],
                                         "why": f"top-up skipped: {watched}"})
             continue
         tranche = h.adj_qty * price * settings.AUTOPILOT_ADD_TRANCHE_PCT / 100.0
-        size = sizing.size_buy(portfolio, closes, symbol=rec.symbol, sector=h.sector,
-                               price=price, wanted=tranche, floor_cash=floor_cash,
-                               charge=costs.buy_charge)
+        sizing_kw = dict(symbol=rec.symbol, sector=h.sector, price=price, wanted=tranche,
+                         floor_cash=floor_cash)
+        size = _plan(portfolio, closes, index, **sizing_kw)
         if size.qty < 1:
             logger.info("[autopilot] ADD %s skipped: %s", rec.symbol,
                         sizing.under_one_share_note(size, price, "tranche"))
             continue
-        qty = size.qty
         ref = f"{rec.date}|{rec.symbol}|{rec.rationale_hash}"
         if make_txn_id(portfolio.user_id, rec.date, rec.symbol, "BUY", ref) in existing_ids:
             logger.warning(
@@ -441,6 +503,15 @@ def _execute_buys(portfolio: Portfolio, advice: list[AdviceRecord],
                 "this run — possible ledger/portfolio divergence from a mid-run "
                 "crash; manual reconciliation may be needed", rec.symbol)
             continue
+        size, sale = _funded(portfolio, closes, index, size, kind="add", day=rec.date,
+                             existing_ids=existing_ids, **sizing_kw)
+        if sale is not None:
+            txns.append(sale)
+        if size.qty < 1:
+            logger.info("[autopilot] ADD %s skipped: %s", rec.symbol,
+                        sizing.under_one_share_note(size, price, "tranche"))
+            continue
+        qty = size.qty
         charges = costs.trade_costs("BUY", round(qty * price, 2))
         cash_before = portfolio.cash_deployable
         portfolio.cash_deployable = round(
@@ -514,7 +585,8 @@ def _deploy_check(idea, symbol: str, portfolio: Portfolio, sales: Sales,
 def _deploy_idle_cash(portfolio: Portfolio, closes: dict[str, float],
                       existing_ids: set[str], review_date: date, store: PortfolioStore,
                       ideas: list, quotes: dict, surveillance: Callable[[], Report],
-                      sales: Sales) -> tuple[list[TransactionRecord], dict]:
+                      sales: Sales, index: _Index | None = None,
+                      ) -> tuple[list[TransactionRecord], dict]:
     """SA-049: open new positions with idle cash, best conviction first, up
     to the regime's target (core/portfolio/deployment.py). Returns the BUYs
     and the run's record."""
@@ -534,9 +606,11 @@ def _deploy_idle_cash(portfolio: Portfolio, closes: dict[str, float],
     outcomes: list[dict] = []
 
     def stop() -> str:
+        # FLOOR-1: the rows include the index sales that paid for the buys.
+        opened = sum(1 for x in txns if x.verdict == "DEPLOY")
         return deployment.stop_reason(
             t, b, equity=sizing.total_equity(portfolio, closes), invested=invested,
-            holdings=len(portfolio.holdings), opened=len(txns), max_new=max_new)
+            holdings=len(portfolio.holdings), opened=opened, max_new=max_new)
 
     # Nothing to evaluate when nothing may open: a crisis, no regime, the
     # target already met or the maximum held.
@@ -555,9 +629,9 @@ def _deploy_idle_cash(portfolio: Portfolio, closes: dict[str, float],
         if not outcome:
             price = ctx["price"]
             sector = idea.sector or _sector_of(symbol, None)
-            size = sizing.size_buy(portfolio, closes, symbol=symbol, sector=sector,
-                                   price=price, wanted=position_inr, floor_cash=floor_cash,
-                                   charge=costs.buy_charge)
+            sizing_kw = dict(symbol=symbol, sector=sector, price=price, wanted=position_inr,
+                             floor_cash=floor_cash)
+            size = _plan(portfolio, closes, index, **sizing_kw)
             if size.qty < 1:
                 outcome = "size"
                 why = sizing.under_one_share_note(size, price, "a new position's budget")
@@ -574,6 +648,14 @@ def _deploy_idle_cash(portfolio: Portfolio, closes: dict[str, float],
                 outcome, why = "ledger", "already in the ledger; needs manual reconciliation"
         if outcome:
             outcomes.append({**row, "outcome": outcome, "why": why})
+            continue
+        size, sale = _funded(portfolio, closes, index, size, kind="deploy", day=day,
+                             existing_ids=existing_ids, **sizing_kw)
+        if sale is not None:
+            txns.append(sale)
+        if size.qty < 1:
+            outcomes.append({**row, "outcome": "size", "why": sizing.under_one_share_note(
+                size, price, "a new position's budget")})
             continue
         qty = size.qty
         closes[symbol] = price                 # AUD-003: one price basis per run
@@ -685,6 +767,10 @@ def execute_advice(store: PortfolioStore, portfolio: Portfolio,
     stamp) — stamping a future marker would brick the monotonic guard.
     SA-050: `shelf_index` maps a symbol to its active shelf idea; a SWITCH
     destination missing from it has no entry band and is not bought.
+    FLOOR-1: a portfolio that parks idle cash in the index (or still holds
+    units) has the index's close read first; each buy sells units it needs
+    first, and `parking.rebalance` runs last; `report` receives its record
+    under "parking".
     SA-049: `shelf_index` holds the day's buy candidates, which idle-cash
     deployment buys from when it is on for the portfolio;
     `candidate_quotes` maps a candidate to its (SessionClose, session),
@@ -726,6 +812,12 @@ def execute_advice(store: PortfolioStore, portfolio: Portfolio,
         ledger = store.load_transactions(limit=2000)
         existing_ids = {t.txn_id for t in ledger}
         surveillance = surveillance or _once(lambda: surveillance_report(review_date))
+        # FLOOR-1: the index's close first, so total equity values the parked
+        # units at it before any buy is sized.
+        index = _Index(review_date)
+        quote = index.quote(portfolio)
+        if quote is not None and quote.price:
+            closes[quote.symbol] = quote.price
 
         sell_txns, switch_proceeds = _execute_sells(portfolio, advice, closes,
                                                     existing_ids)
@@ -736,7 +828,7 @@ def execute_advice(store: PortfolioStore, portfolio: Portfolio,
         top_ups_skipped: list[dict] = []
         buy_txns = _execute_buys(portfolio, advice, closes, existing_ids,
                                  switch_proceeds, review_date, store, sector_lookup,
-                                 shelf_index, surveillance, top_ups_skipped, sales)
+                                 shelf_index, surveillance, top_ups_skipped, sales, index)
         if report is not None and top_ups_skipped:
             report["top_ups_skipped"] = top_ups_skipped
         txns = sell_txns + buy_txns
@@ -749,7 +841,7 @@ def execute_advice(store: PortfolioStore, portfolio: Portfolio,
                 deploy_txns, record = _deploy_idle_cash(
                     trial, trial_closes, set(existing_ids), review_date, store,
                     list((shelf_index or {}).values()), candidate_quotes or {}, surveillance,
-                    sales)
+                    sales, index)
             except Exception as exc:
                 logger.error("[autopilot] idle-cash deployment failed for %s, nothing "
                              "bought: %s", portfolio.user_id, exc)
@@ -762,6 +854,32 @@ def execute_advice(store: PortfolioStore, portfolio: Portfolio,
             txns += deploy_txns
             if report is not None:
                 report["deployment"] = record
+        if parking.involved(portfolio):
+            # FLOOR-1: last, what is left above the floor is parked (or, in a
+            # defensive regime or with the switch off, sold back to cash). On a
+            # copy, as deployment is: a failure never costs the day's trades.
+            existing_ids |= {t.txn_id for t in txns}
+            trial, trial_closes = portfolio.model_copy(deep=True), dict(closes)
+            try:
+                park_txns, park_record = parking.rebalance(
+                    trial, trial_closes, index.quote(trial), on=parking.active(trial),
+                    regime=deployment.recorded_regime(review_date),
+                    shares=deployment.breadth(trial.user_id).shares,
+                    floor=settings.AUTOPILOT_MIN_CASH_FLOOR, day=day,
+                    existing_ids=set(existing_ids),
+                    surveillance=lambda: sizing.surveillance_issue(
+                        parking.symbol_of(trial), surveillance()))
+            except Exception as exc:
+                logger.error("[autopilot] parking failed for %s, no index trade: %s",
+                             portfolio.user_id, exc)
+                park_txns, park_record = [], {"date": day, "action": "error",
+                                              "why": f"parking failed: {exc}"}
+            else:
+                portfolio = trial
+                closes.update(trial_closes)
+            txns += park_txns
+            if report is not None:
+                report["parking"] = park_record
         if not txns:
             # Still stamp the run marker so re-triggered pipelines skip cheaply,
             # but avoid rewriting portfolio.json when nothing happened at all.
@@ -816,7 +934,10 @@ def record_value_point(store: PortfolioStore, portfolio: Portfolio,
             logger.info("[autopilot] skipping out-of-order value point %s "
                         "(history tail is %s)", day, hist[-1].get("date"))
         return None
-    mv = round(sizing.holdings_value(portfolio, closes), 2)
+    # FLOOR-1: the units parked in the index are market value too, and the
+    # point says how much of it they are (`parked`).
+    parked = round(sizing.parked_value(portfolio, closes), 2)
+    mv = round(sizing.holdings_value(portfolio, closes) + parked, 2)
     total = round(mv + portfolio.cash_deployable, 2)
     day_change_pct = None
     change_span_days = None   # AUD-089: gap behind day_change_pct, calendar days
@@ -836,9 +957,11 @@ def record_value_point(store: PortfolioStore, portfolio: Portfolio,
              "cash": round(portfolio.cash_deployable, 2), "total_equity": total,
              "capital_in": portfolio.capital_in, "day_change_pct": day_change_pct,
              "change_span_days": change_span_days, "recorded_at": _now_iso()}
+    if parking.units(portfolio) > 0:
+        point["parked"] = parked
     # The holdings this point valued at their cost, having no close: the
     # comparison cannot value an arrival among them (results.capital_flows).
-    at_cost = sorted(h.symbol for h in portfolio.holdings if h.symbol not in closes)
+    at_cost = sorted(h.symbol for h in parking.positions(portfolio) if h.symbol not in closes)
     if at_cost:
         point["at_cost"] = at_cost
     store.append_value_point(point)

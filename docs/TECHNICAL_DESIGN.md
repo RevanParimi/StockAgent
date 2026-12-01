@@ -37,7 +37,8 @@ written against the code committed with them. LOG-2's third step, C1 (30 Nov
 data-table row, written against the code committed with it. Its fourth, C2 (30
 Nov 2026), added section 10's records written over that keep their old
 version, with section 3's data-table row, written against the code committed
-with it.
+with it. FLOOR-1 (1 Dec 2026) added section 6's idle cash parked in the index,
+written against the code committed with it.
 
 **PDF:** [StockAgent-Three-Loops.pdf](StockAgent-Three-Loops.pdf), generated from this Markdown.
 
@@ -2656,6 +2657,44 @@ the price-path rule once it has forecasts; the weekly scorecard's holding
 period and the exit test (section 6) measure that churn. Rollback is the
 switch: positions already bought stay, and the normal EXIT and TRIM rules
 manage them.
+
+### Idle cash parked in the index (FLOOR-1)
+
+The 80% target left about 20% of a calm book in cash, earning nothing while
+the NIFTY 50 was fully invested: ATTR-1 measured the book's −7.9 points
+against it since 28 Aug as −7.5 points of idle cash. The owner approved the
+benchmark floor on 1 Dec 2026. With `portfolio.park_idle_cash_in_index` on
+(shipped on for `primary` only), `core/portfolio/parking.py` holds that cash
+in NIFTYBEES, a NIFTY 50 ETF.
+
+- **The units are not a stock.** They sit in `Portfolio.parked`, beside the
+  holdings: no review, stop, exit rule, investment case or forecast; no
+  position, sector or holdings-count limit; never a buy candidate; not part
+  of the share "in stocks" deployment works toward. They are part of total
+  equity, so every weight and a new position's size are shares of the whole
+  book, and of the value point's market value (its `parked` says how much).
+- **Every buy sells units first**, at the same session's close: just enough
+  that cash pays the buy and its charges and keeps the ₹10,000 floor, once the
+  buy's other checks have passed; the buy is then sized again on the cash
+  held.
+- **Last in the run**, the units move toward the day's target: in calm
+  regimes every rupee above the floor; in RISK_OFF and MACRO_CRISIS stocks and
+  the index together at most the regime's own share (50%, none), the rest in
+  cash, so the regime's de-risking stands (the owner's decision of 1 Dec);
+  with no regime recorded the units are kept; with the switch off they are
+  sold. Trades under ₹25,000 wait, but a sale to nothing never does.
+- **The same discipline as any trade**: the review session's close, the data
+  gate (a stale close or unresolved identity: `enforce` withholds, `record`
+  notes), NSE's surveillance report for a purchase, the same costs, a txn_id a
+  re-run cannot repeat, corporate actions, reconciliation and the
+  executable-price check. The scorecard's trade record leaves the index's
+  trades out; the money and the costs keep them.
+
+What it costs: two trades' charges on money that waits a few days for an
+idea (about 0.25% of it each round trip at the configured rates), and on a day
+the ETF has no close the buys are paid from cash alone. What it does not do:
+make the picks better. It bounds how far idle money trails the index; FLOOR-2
+sizes the active share by measured edge.
 
 ## 7. Profit/loss and the different marksheets
 

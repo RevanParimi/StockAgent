@@ -137,15 +137,19 @@ submodules:
           a new holding joins it
   - id: M5.4
     name: Money rules
-    summary: sizing, deployment, costs
+    summary: sizing, deployment, idle cash in the index, costs
     files:
       - core/portfolio/sizing.py
       - core/portfolio/deployment.py
+      - core/portfolio/parking.py
       - core/portfolio/costs.py
-    code: ["core/portfolio/sizing.py::surveillance_issue", "core/portfolio/deployment.py::run_record"]
+    code: ["core/portfolio/sizing.py::surveillance_issue", "core/portfolio/deployment.py::run_record",
+           "core/portfolio/parking.py::rebalance", "core/portfolio/parking.py::fund"]
     config: [autopilot.deploy_idle_cash, portfolio.overrides.primary.deploy_idle_cash,
              autopilot.deploy_max_new_per_day, autopilot.deploy_target_invested_pct,
-             portfolio.target_holdings, portfolio.max_holdings, portfolio.min_holdings]
+             portfolio.target_holdings, portfolio.max_holdings, portfolio.min_holdings,
+             portfolio.park_idle_cash_in_index,
+             portfolio.overrides.primary.park_idle_cash_in_index, portfolio.park_min_trade_inr]
     logic: |
       Deployment (idle cash ─► new positions)
         target invested share from the sticky regime: calm 80% | RISK_OFF 50% |
@@ -158,7 +162,18 @@ submodules:
         at most 5 new positions a day; at most 30 holdings; a minimum of 20 (calm
         | regimes) is reported, never forced
         The digest says why each idea, and each idle rupee, was not used.
-      Sizing: every weight is a share of TOTAL equity (holdings at market + cash)
+      Idle cash in the index (FLOOR-1; portfolio.park_idle_cash_in_index, on for primary)
+        units of NIFTYBEES (a NIFTY 50 ETF) in Portfolio.parked, never a holding:
+        | no review, stop, case, or position / sector / holdings limit
+        > each buy (switch, top-up, new position) sells just enough units first,
+        | at the same close; then it is sized again on the cash held
+        > last: calm ─► every rupee above the ₹10,000 floor parked
+        | RISK_OFF / MACRO_CRISIS ─► stocks + index at most the regime's share,
+        | the rest in cash | no regime ─► units kept | switch off ─► units sold
+        ?! under ₹25,000 to trade, no close, the data gate (enforce) or NSE
+        | surveillance (purchases) ─► no index trade today
+      Sizing: every weight is a share of TOTAL equity (holdings at market + the
+      | parked units + cash)
       Costs: dated rates in config.yaml; older rows without costs are estimated and
       | labelled so
   - id: M5.5

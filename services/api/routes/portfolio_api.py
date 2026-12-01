@@ -38,7 +38,7 @@ from core.config import settings
 from services.api.auth import get_current_user, require_owner
 from backend.sectors.registry import SectorRegistry
 from backend.shared.schemas.portfolio import Holding, TransactionRecord, WatchlistItem
-from core.portfolio import costs, explain, results
+from core.portfolio import costs, explain, parking, results
 from core.portfolio.autopilot import make_txn_id
 from core.portfolio.pipeline import run_post_review_pipeline
 from core.portfolio.pricing import PriceUnavailableError, close_on, session_close
@@ -123,6 +123,8 @@ async def get_portfolio(
         "user_id": p.user_id,
         "risk_profile": p.risk_profile,
         "holdings": holdings,
+        # FLOOR-1: idle cash parked in the index; never one of the holdings.
+        "parked": p.parked.model_dump() if p.parked is not None else None,
         "watchlist": [w.model_dump() for w in p.watchlist],
         "disclaimer": "Research/analysis output for the portfolio owner — not investment advice.",
     }
@@ -168,6 +170,12 @@ async def add_holding(
     # One critical section for the whole read-modify-write (AUD-001/007).
     with store.locked():
         p = store.load()
+        if symbol == parking.symbol_of(p) and parking.involved(p):
+            # FLOOR-1: the autopilot parks idle cash in it; as a holding too, the
+            # two would share one symbol in the ledger.
+            raise HTTPException(status_code=422, detail=(
+                f"{symbol} is the index fund this portfolio parks idle cash in; it cannot "
+                "also be added as a holding."))
         opens = not any(h.symbol == symbol for h in p.holdings)   # PR-005: a new position
         # State-derived txn id: an identical same-day resubmit (client retry
         # after timeout) produces the same id and is skipped ENTIRELY — no
@@ -469,10 +477,12 @@ async def get_performance(
     history = points[-HISTORY_SHOWN:]
     realized = round(sum(t.realized_pnl for t in txns), 2)
     cash = p.cash_deployable
+    parked = 0.0                                # FLOOR-1: part of market_value
     if history:
         last = history[-1]
         market_value, day_change_pct = last.get("market_value"), last.get("day_change_pct")
         as_of = last.get("date")                # AUD-008: what the figure refers to
+        parked = float(last.get("parked") or 0.0)
     else:
         market_value, day_change_pct = None, None
         as_of = None
@@ -485,6 +495,15 @@ async def get_performance(
                     logger.warning("[portfolio_api] mark failed for %s, "
                                    "falling back to adj_avg_price: %s", h.symbol, exc)
                     mv += h.adj_qty * h.adj_avg_price
+            if p.parked is not None:
+                try:
+                    parked = p.parked.adj_qty * await asyncio.to_thread(
+                        close_on, p.parked.symbol, date.today())
+                except Exception as exc:
+                    logger.warning("[portfolio_api] mark failed for %s, "
+                                   "falling back to adj_avg_price: %s", p.parked.symbol, exc)
+                    parked = p.parked.adj_qty * p.parked.adj_avg_price
+                mv += parked
             market_value = round(mv, 2)
             as_of = date.today().isoformat()
         elif p.cash_deployable is not None:
@@ -497,11 +516,16 @@ async def get_performance(
     total_pnl = round(total_equity - p.capital_in, 2) \
         if total_equity is not None and p.capital_in > 0 else None
     in_stocks_pct, cash_pct = _equity_shares(market_value, cash)
+    parked_pct = None
+    if parked > 0 and in_stocks_pct is not None:
+        parked_pct = round(parked / (market_value + cash) * 100.0, 1)
+        in_stocks_pct = round(in_stocks_pct - parked_pct, 1)
     # The comparison, the trade record, the costs and the tax estimate need
     # cash accounting: without it no deposit or sale is recorded.
     comparison = closed = paid = tax = None
     if cash is not None:
-        closed = results.trade_stats(results.closed_trades(txns))
+        # FLOOR-1: the index sleeve's trades are not the picks' record.
+        closed = results.trade_stats(results.closed_trades(parking.stock_trades(txns)))
         paid = costs.cost_summary(txns)
         tax = costs.tax_estimate(txns)
         if points:
@@ -517,6 +541,8 @@ async def get_performance(
         "total_equity": total_equity,
         "in_stocks_pct": in_stocks_pct,
         "cash_pct": cash_pct,
+        "parked": round(parked, 2),
+        "parked_pct": parked_pct,
         "realized_pnl": realized,      # before costs, as always; `realized` splits it
         "realized": (paid or {}).get("realized"),
         "costs": (paid or {}).get("costs"),

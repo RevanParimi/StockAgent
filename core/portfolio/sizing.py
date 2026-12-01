@@ -1,8 +1,9 @@
 """
 One sizing and entry rule for every autopilot buy (SA-050).
 
-Weights are measured against **total equity**: every holding at its mark plus
-deployable cash. A holding without a mark is valued at its adjusted cost, as
+Weights are measured against **total equity**: every holding at its mark, the
+units parked in the index (FLOOR-1, core/portfolio/parking.py) and deployable
+cash. A holding without a mark is valued at its adjusted cost, as
 the value history does. Measuring against the holdings alone made a ₹1.3 L
 position in a ₹10 L portfolio that is 81% cash read as 72.9%, so ADD could
 never fire and every review noted a concentration that was not there.
@@ -59,9 +60,18 @@ def holdings_value(portfolio, marks: dict[str, float]) -> float:
     return sum(marked_value(h, marks) for h in portfolio.holdings)
 
 
+def parked_value(portfolio, marks: dict[str, float]) -> float:
+    """FLOOR-1: the units parked in the index (core/portfolio/parking.py) at
+    their mark, or at their adjusted cost; 0 when none are held."""
+    p = getattr(portfolio, "parked", None)
+    return marked_value(p, marks) if p is not None and p.adj_qty > 0 else 0.0
+
+
 def total_equity(portfolio, marks: dict[str, float]) -> float:
-    """Holdings at their marks plus deployable cash (none when cash is off)."""
-    return holdings_value(portfolio, marks) + (portfolio.cash_deployable or 0.0)
+    """Holdings at their marks, the units parked in the index (FLOOR-1) and
+    deployable cash (none when cash is off)."""
+    return (holdings_value(portfolio, marks) + parked_value(portfolio, marks)
+            + (portfolio.cash_deployable or 0.0))
 
 
 @dataclass(frozen=True)
@@ -71,6 +81,7 @@ class Weights:
     position_pct: dict[str, float]
     sector_pct: dict[str, float]
     cash_pct: float | None          # None when cash accounting is off
+    parked_pct: float = 0.0         # FLOOR-1: the units parked in the index
 
 
 def weights(portfolio, marks: dict[str, float]) -> Weights:
@@ -84,7 +95,9 @@ def weights(portfolio, marks: dict[str, float]) -> Weights:
             sector[h.sector] = sector.get(h.sector, 0.0) + pct
     cash = portfolio.cash_deployable
     cash_pct = (cash / equity * 100.0 if equity > 0 else 0.0) if cash is not None else None
-    return Weights(equity=equity, position_pct=position, sector_pct=sector, cash_pct=cash_pct)
+    parked = parked_value(portfolio, marks)
+    return Weights(equity=equity, position_pct=position, sector_pct=sector, cash_pct=cash_pct,
+                   parked_pct=parked / equity * 100.0 if equity > 0 else 0.0)
 
 
 def position_cap_pct() -> float:
@@ -127,7 +140,8 @@ class BuySize:
 
 def size_buy(portfolio, marks: dict[str, float], *, symbol: str, sector: str,
              price: float, wanted: float, floor_cash: float,
-             charge: Callable[[float], float] | None = None) -> BuySize:
+             charge: Callable[[float], float] | None = None,
+             spare: float = 0.0) -> BuySize:
     """
     How many whole shares of `symbol` (in `sector`) at `price` one autopilot
     buy may take when it asks for `wanted` rupees.
@@ -137,6 +151,9 @@ def size_buy(portfolio, marks: dict[str, float], *, symbol: str, sector: str,
     `floor_cash`; when `charge` (trade value -> its charges, SA-048) is given,
     all three hold after the buy's charges. The tightest limit wins; on a tie
     the order is the request, then position cap, sector cap, cash floor.
+    `spare` (FLOOR-1) is cash the buy may raise first by selling units parked
+    in the index (parking.sellable), counted as cash: a plan, sized again on
+    the cash held once they are sold.
     """
     equity = total_equity(portfolio, marks)
     position = sum(marked_value(h, marks) for h in portfolio.holdings if h.symbol == symbol)
@@ -146,7 +163,7 @@ def size_buy(portfolio, marks: dict[str, float], *, symbol: str, sector: str,
         ("", wanted),
         ("position cap", pos_cap / 100.0 * equity - position),
         ("sector cap", sec_cap / 100.0 * equity - in_sector),
-        ("cash floor", (portfolio.cash_deployable or 0.0) - floor_cash),
+        ("cash floor", (portfolio.cash_deployable or 0.0) + spare - floor_cash),
     ]
     binding, room = min(limits, key=lambda kv: kv[1])   # min keeps the first on ties
     budget = max(0.0, room)
@@ -154,7 +171,7 @@ def size_buy(portfolio, marks: dict[str, float], *, symbol: str, sector: str,
     if charge is not None:
         # The charges come out of cash and so out of equity: re-check each
         # limit after them, a share at a time (they are about 0.12% of value).
-        cash = portfolio.cash_deployable or 0.0
+        cash = (portfolio.cash_deployable or 0.0) + spare
         while qty > 0:
             spend = qty * price
             fee = charge(round(spend, 2))

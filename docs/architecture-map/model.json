@@ -469,7 +469,7 @@
     "services/clients/llm_client.py",
     "services/data/stores/eod_store.py"
    ],
-   "lines": 385,
+   "lines": 393,
    "owner": "M9.2",
    "path": "core/delivery/weekly.py"
   },
@@ -519,6 +519,7 @@
     "core/discovery/shelf.py",
     "core/discovery/universe.py",
     "core/intelligence/rl/nse_calendar.py",
+    "core/portfolio/parking.py",
     "services/api/log_buffer.py",
     "services/data/fetchers/bhavcopy.py",
     "services/data/fetchers/corporate_action_list.py",
@@ -527,7 +528,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/discovery.py"
    ],
-   "lines": 388,
+   "lines": 398,
    "owner": "M6.4",
    "path": "core/discovery/candidates.py"
   },
@@ -1645,6 +1646,7 @@
     "core/portfolio/costs.py",
     "core/portfolio/deployment.py",
     "core/portfolio/identity_reconcile.py",
+    "core/portfolio/parking.py",
     "core/portfolio/pricing.py",
     "core/portfolio/promotion.py",
     "core/portfolio/sizing.py",
@@ -1654,7 +1656,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 845,
+   "lines": 968,
    "owner": "M5.3",
    "path": "core/portfolio/autopilot.py"
   },
@@ -1686,12 +1688,13 @@
   {
    "imports": [
     "core/portfolio/autopilot.py",
+    "core/portfolio/parking.py",
     "core/portfolio/store.py",
     "services/data/fetchers/corporate_events.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 466,
+   "lines": 467,
    "owner": "M5.6",
    "path": "core/portfolio/corp_actions.py"
   },
@@ -1720,7 +1723,7 @@
     "core/portfolio/advisor.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 99,
+   "lines": 107,
    "owner": "M5.7",
    "path": "core/portfolio/digest.py"
   },
@@ -1771,11 +1774,12 @@
     "core/intelligence/rl/nse_calendar.py",
     "core/portfolio/autopilot.py",
     "core/portfolio/cases.py",
+    "core/portfolio/parking.py",
     "core/portfolio/plain_words.py",
     "services/clients/llm_client.py",
     "services/data/stores/score_store.py"
    ],
-   "lines": 821,
+   "lines": 844,
    "owner": "M5.8",
    "path": "core/portfolio/explain.py"
   },
@@ -1813,6 +1817,20 @@
   {
    "imports": [
     "core/config/settings/__init__.py",
+    "core/portfolio/autopilot.py",
+    "core/portfolio/costs.py",
+    "core/portfolio/deployment.py",
+    "core/portfolio/plain_words.py",
+    "core/portfolio/sizing.py",
+    "src/backend/shared/schemas/portfolio.py"
+   ],
+   "lines": 488,
+   "owner": "M5.4",
+   "path": "core/portfolio/parking.py"
+  },
+  {
+   "imports": [
+    "core/config/settings/__init__.py",
     "core/delivery/alerts.py",
     "core/delivery/brief.py",
     "core/delivery/channels.py",
@@ -1831,6 +1849,7 @@
     "core/portfolio/explain.py",
     "core/portfolio/identity_reconcile.py",
     "core/portfolio/narrator.py",
+    "core/portfolio/parking.py",
     "core/portfolio/pricing.py",
     "core/portfolio/reconcile.py",
     "core/portfolio/sizing.py",
@@ -1842,7 +1861,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 690,
+   "lines": 697,
    "owner": "M5.1",
    "path": "core/portfolio/pipeline.py"
   },
@@ -1884,7 +1903,7 @@
     "core/delivery/alerts.py",
     "core/portfolio/store.py"
    ],
-   "lines": 108,
+   "lines": 110,
    "owner": "M5.6",
    "path": "core/portfolio/reconcile.py"
   },
@@ -1900,6 +1919,7 @@
     "core/portfolio/corp_actions.py",
     "core/portfolio/executable.py",
     "core/portfolio/exit_shadow.py",
+    "core/portfolio/parking.py",
     "core/portfolio/pricing.py",
     "core/portfolio/sizing.py",
     "core/portfolio/store.py",
@@ -1907,7 +1927,7 @@
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py"
    ],
-   "lines": 1600,
+   "lines": 1618,
    "owner": "M5.7",
    "path": "core/portfolio/results.py"
   },
@@ -1928,7 +1948,7 @@
    "imports": [
     "core/config/settings/__init__.py"
    ],
-   "lines": 252,
+   "lines": 269,
    "owner": "M5.4",
    "path": "core/portfolio/sizing.py"
   },
@@ -2406,6 +2426,7 @@
     "core/portfolio/costs.py",
     "core/portfolio/digest_text.py",
     "core/portfolio/explain.py",
+    "core/portfolio/parking.py",
     "core/portfolio/pipeline.py",
     "core/portfolio/pricing.py",
     "core/portfolio/promotion.py",
@@ -2415,7 +2436,7 @@
     "src/backend/sectors/registry.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 646,
+   "lines": 672,
    "owner": "M10.1",
    "path": "services/api/routes/portfolio_api.py"
   },
@@ -3459,7 +3480,7 @@
    "imports": [
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 1228,
+   "lines": 1233,
    "owner": "M1.3",
    "path": "src/backend/shared/config/settings/base.py"
   },
@@ -3731,7 +3752,7 @@
   },
   {
    "imports": [],
-   "lines": 279,
+   "lines": 283,
    "owner": "M5",
    "path": "src/backend/shared/schemas/portfolio.py"
   },
@@ -7772,7 +7793,9 @@
     {
      "code": [
       "core/portfolio/sizing.py::surveillance_issue",
-      "core/portfolio/deployment.py::run_record"
+      "core/portfolio/deployment.py::run_record",
+      "core/portfolio/parking.py::rebalance",
+      "core/portfolio/parking.py::fund"
      ],
      "config": [
       "autopilot.deploy_idle_cash",
@@ -7781,11 +7804,15 @@
       "autopilot.deploy_target_invested_pct",
       "portfolio.target_holdings",
       "portfolio.max_holdings",
-      "portfolio.min_holdings"
+      "portfolio.min_holdings",
+      "portfolio.park_idle_cash_in_index",
+      "portfolio.overrides.primary.park_idle_cash_in_index",
+      "portfolio.park_min_trade_inr"
      ],
      "files": [
       "core/portfolio/sizing.py",
       "core/portfolio/deployment.py",
+      "core/portfolio/parking.py",
       "core/portfolio/costs.py"
      ],
      "id": "M5.4",
@@ -7830,8 +7857,33 @@
        "text": "Deployment (idle cash ─► new positions)"
       },
       {
+       "children": [
+        {
+         "children": [],
+         "text": "units of NIFTYBEES (a NIFTY 50 ETF) in Portfolio.parked, never a holding:\nno review, stop, case, or position / sector / holdings limit"
+        },
+        {
+         "children": [],
+         "text": "each buy (switch, top-up, new position) sells just enough units first,\nat the same close; then it is sized again on the cash held",
+         "then": true
+        },
+        {
+         "children": [],
+         "text": "last: calm ─► every rupee above the ₹10,000 floor parked\nRISK_OFF / MACRO_CRISIS ─► stocks + index at most the regime's share,\nthe rest in cash | no regime ─► units kept | switch off ─► units sold",
+         "then": true
+        },
+        {
+         "children": [],
+         "ends": true,
+         "kind": "decision",
+         "text": "under ₹25,000 to trade, no close, the data gate (enforce) or NSE\nsurveillance (purchases) ─► no index trade today"
+        }
+       ],
+       "text": "Idle cash in the index (FLOOR-1; portfolio.park_idle_cash_in_index, on for primary)"
+      },
+      {
        "children": [],
-       "text": "Sizing: every weight is a share of TOTAL equity (holdings at market + cash)"
+       "text": "Sizing: every weight is a share of TOTAL equity (holdings at market + the\nparked units + cash)"
       },
       {
        "children": [],
@@ -7842,9 +7894,10 @@
      "python_files": [
       "core/portfolio/costs.py",
       "core/portfolio/deployment.py",
+      "core/portfolio/parking.py",
       "core/portfolio/sizing.py"
      ],
-     "summary": "sizing, deployment, costs"
+     "summary": "sizing, deployment, idle cash in the index, costs"
     },
     {
      "code": [
@@ -11040,7 +11093,7 @@
   ]
  },
  "stamp": {
-  "commit": "7ba0d523db319ee9ee13de2ca6aecf758db337bd",
+  "commit": "5f465f379fa1a6000ae3f2cb6ac6e29e3efaac8c",
   "uncommitted_code": true
  },
  "stores": [
@@ -12034,6 +12087,24 @@
    "default_source": "config.yaml",
    "env": null,
    "key": "portfolio.overrides.primary.deploy_idle_cash"
+  },
+  {
+   "default": true,
+   "default_source": "config.yaml",
+   "env": null,
+   "key": "portfolio.overrides.primary.park_idle_cash_in_index"
+  },
+  {
+   "default": false,
+   "default_source": "config.yaml",
+   "env": null,
+   "key": "portfolio.park_idle_cash_in_index"
+  },
+  {
+   "default": 25000,
+   "default_source": "config.yaml",
+   "env": null,
+   "key": "portfolio.park_min_trade_inr"
   },
   {
    "default": 25,

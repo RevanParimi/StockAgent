@@ -49,7 +49,8 @@ Three rules hold throughout:
            gated_decide             verdict, with the data and identity checks (section 4)
            instrument stamp, narrate, append to advice_ledger.jsonl
            switch evaluations       how every shelf candidate was judged
-     3.5 autopilot.execute_advice   THE MONEY MOVES HERE (section 6), then idle cash (section 7)
+     3.5 autopilot.execute_advice   THE MONEY MOVES HERE (section 6), then idle cash (section 7),
+                                    then what is left above the floor parked in the index (section 7)
          closes for late arrivals   a holding added during the run, fetched outside the lock
          record_value_point         one equity point per trading day
      3.6 reconcile                  ledger versus portfolio, detect and alert only
@@ -537,6 +538,70 @@ lock, and marks every exit-rule decision's benchmark `nifty` from the day
 deployment is on (KT section 6), since a plain EXIT's proceeds are then
 reinvested.
 
+### Idle cash parked in the index (FLOOR-1)
+
+[parking.py](../core/portfolio/parking.py). The owner approved it on 1 Dec 2026
+("approve the benchmark floor"): ATTR-1 measured the book's −7.9 points against
+the NIFTY 50 since 28 Aug as −7.5 points of idle cash. Off unless
+`portfolio.park_idle_cash_in_index` is on, globally or for the portfolio in
+`portfolio.overrides.<user id>`; the shipped `config.yaml` switches it on for
+`primary` only.
+
+- **Where.** Units of NIFTYBEES (Nippon India's NIFTY 50 ETF) in
+  `Portfolio.parked`, beside the holdings and never one of them: the advisor
+  never reviews it, no stop or exit rule sells it, it gets no investment case,
+  daily review or forecast, it is never a buy candidate
+  (`candidates.buy_candidates` excludes the symbol), and it counts toward no
+  position, sector or holdings-count limit, nor toward the share "in stocks"
+  deployment works toward. It counts in total equity (`sizing.total_equity`),
+  so every weight and a new position's size are shares of the whole book, and
+  in the value point's `market_value`, whose `parked` says how much of it the
+  units are. Corporate actions apply to it; reconciliation nets its units.
+- **Every buy sells units first.** A SWITCH buy leg, an ADD and a deployment
+  buy are sized counting the units they may sell as cash (`size_buy(...,
+  spare=)`); once every other check has passed, just enough units are sold at
+  the same close that cash pays the buy and its charges and keeps the floor
+  (`parking.fund`: an `UNPARK` row, note `unpark: sold to pay for P1
+  (deploy)`, written before the buy), and the buy is sized again on the cash
+  held. Deployment counts only its own `DEPLOY` rows toward the day's limit.
+- **Then, last, `parking.rebalance`.** Calm regimes: every rupee above the
+  ₹10,000 floor is parked. RISK_OFF and MACRO_CRISIS keep their purpose: stocks
+  and the index together hold at most the regime's own share (50%, none) and
+  the rest stays in cash; units above it are sold, the stocks never. No regime
+  recorded, or none configured: the units are kept. The switch off with units
+  held: they are sold, so switching off restores cash at the next review. A
+  purchase or partial sale under `portfolio.park_min_trade_inr` (₹25,000)
+  waits; a sale to nothing is made whatever its size.
+- **Prices and checks.** The review session's close, read once a run. No
+  close: no index trade, and the day's buys are paid from cash alone. A close
+  from an earlier bar or an unresolved identity: `enforce` withholds every
+  index trade, `record` trades and notes it. A purchase needs NSE's
+  surveillance report to clear the ETF; a sale never does.
+- **Rows.** `BUY` verdict `PARK` and `SELL` verdict `UNPARK`, trigger
+  `park_idle_cash`, `advice_ref` `<date>|NIFTYBEES|park`,
+  `…|unpark|<deploy, add or switch>|<symbol>` or `…|unpark|excess` (so a
+  re-run never trades twice). They pay costs like any trade. The scorecard's
+  closed trades, sales and buy-backs leave them out (`parking.stock_trades`);
+  the costs, the tax estimate, the realized P&L and the executable-price check
+  keep them. Their plain words are code only (`parking.plain_trade`; no model
+  call), and their alerts read "Parked in the index: …" at `info`.
+- **The record.** `report["parking"]`, kept in the digest as `parked`: the
+  action (`bought`, `sold`, `kept`, `waiting`, `ledger`, `error`), why, units
+  before and after, value, share of equity and its plain words. The scorecard's
+  breadth line and the weekly review show the share "parked in the index", and
+  `/portfolio/performance` returns `parked` and `parked_pct`, with
+  `in_stocks_pct` the stocks alone.
+- **Failure and rollback.** Rebalancing runs on a copy, kept only when it
+  completes. Rollback: set the switch false for the portfolio and let one
+  review run (it sells the units to cash), then roll the code back: an older
+  release ignores `parked` and would read the book without it.
+
+**Example.** Stocks ₹7,00,000, cash ₹3,00,000, the ETF at ₹250, NORMAL: 1,160
+units are bought (₹2,90,000) and ₹10,000 stays. Next day at ₹260 (equity
+₹10,11,600) an idea at ₹500 asks for 80% ÷ 12 = ₹67,440: 134 shares, ₹67,000;
+258 units are sold first (257 bring only ₹66,820), cash ₹77,080, then ₹10,080.
+The share in stocks reads 69.2% → 75.8%, not 99%. (`test_park_idle_cash_floor1.py`.)
+
 ## 8. Idempotency, locking and crash safety
 
 **Gating.** The autopilot does nothing unless all three hold:
@@ -837,7 +902,9 @@ give it envelopes, reviews and a dossier.
 | `AUTOPILOT_DEPLOY_MAX_NEW_PER_DAY` (`autopilot.deploy_max_new_per_day`) | 5 | New positions a day |
 | `AUTOPILOT_DEPLOY_TARGET_PCT` (`autopilot.deploy_target_invested_pct`) | NORMAL, RISK_ON, MOMENTUM_EXTENDED, OVERSOLD 80 · RISK_OFF 50 · MACRO_CRISIS 0 | Target share of total equity in stocks, by sticky regime; a label not listed opens nothing |
 | `PORTFOLIO_MIN_HOLDINGS`, `PORTFOLIO_TARGET_HOLDINGS`, `PORTFOLIO_MAX_HOLDINGS` (`portfolio.min_holdings`, `.target_holdings`, `.max_holdings`) | 20, 25, 30 | A soft minimum in calm regimes (reported, never forces a buy); sets a new position's size (the NORMAL share of equity ÷ it); the most ever held |
-| `PORTFOLIO_OVERRIDES` (`portfolio.overrides`) | `{primary: {deploy_idle_cash: true}}` | Per portfolio (user id): any of the three keys above, `deploy_idle_cash`, and `deploy_target_invested_pct`, whose regimes replace those it names |
+| `PORTFOLIO_OVERRIDES` (`portfolio.overrides`) | `{primary: {deploy_idle_cash: true, park_idle_cash_in_index: true}}` | Per portfolio (user id): any of the three keys above, `deploy_idle_cash`, `park_idle_cash_in_index`, and `deploy_target_invested_pct`, whose regimes replace those it names |
+| `PORTFOLIO_PARK_IDLE_CASH_IN_INDEX` (`portfolio.park_idle_cash_in_index`) | false | Idle cash above the floor held in NIFTYBEES (section 7, FLOOR-1) |
+| `PORTFOLIO_PARK_MIN_TRADE_INR` (`portfolio.park_min_trade_inr`) | 25000 | The least index purchase or partial sale |
 | `advisor.max_position_pct` | 10.0 | ADD eligibility, the `POSITION_LARGE` note and every buy's post-trade position cap, of total equity |
 | `advisor.max_sector_pct` | 30.0 | The `SECTOR_CONCENTRATION_HIGH` note, the weekly flag and every buy's post-trade sector cap, of total equity |
 | `advisor.atr_period`, `advisor.stop_atr_mult`, `advisor.stop_buckets` | 20, 3.0, large [8, 12] · mid [12, 18] · small [15, 22] | Stops |

@@ -94,6 +94,10 @@ class Portfolio(BaseModel):
     last_autopilot_run: str = ""              # ISO date of last executed run
     risk_profile: Literal["conservative", "balanced", "aggressive"] = "balanced"
     updated_at: str = ""
+    # FLOOR-1: idle cash parked in a NIFTY 50 ETF (core/portfolio/parking.py).
+    # Never one of `holdings`: no review, stop, case or limit applies to it; it
+    # counts in total equity and the value history's market value.
+    parked: Holding | None = None
 
 
 class AdviceRecord(BaseModel):

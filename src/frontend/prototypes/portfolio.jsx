@@ -370,7 +370,9 @@ function PortfolioPage({ onNav, openChat }) {
                   move. "In stocks" and "Cash" are shares of total equity (SA-051). */}
               {cashLive ? (<>
                 <Stat2 label="Capital added" value={fmtInr(perf.capital_in)}/>
-                <Stat2 label="In stocks" value={perf.market_value != null ? fmtInr(perf.market_value) : '—'} share={perf.in_stocks_pct}/>
+                <Stat2 label="In stocks" value={perf.market_value != null ? fmtInr(perf.market_value - (perf.parked || 0)) : '—'} share={perf.in_stocks_pct}/>
+                {/* FLOOR-1: idle cash held in a NIFTY 50 fund, part of market_value. */}
+                {perf.parked > 0 && <Stat2 label="Parked in the index" value={fmtInr(perf.parked)} share={perf.parked_pct}/>}
                 <Stat2 label="Cash" value={fmtInr(perf.cash)} share={perf.cash_pct}/>
               </>) : (
                 <Stat2 label="Bought for" value={'₹'+Math.round(invested).toLocaleString('en-IN')}/>
@@ -1129,6 +1131,11 @@ function LastBuysCard({ digest }) {
           )}
           {showRecord && dep.error && plain && (
             <div style={{ fontSize:12, color:'var(--ink-3)', marginTop:6 }}>As recorded: {dep.error}</div>
+          )}
+          {digest.parked && digest.parked.plain && (
+            <div className="sa-parked" style={{ fontSize:12, color:'var(--ink-2)', lineHeight:1.5, marginBottom:6 }}>
+              {digest.parked.plain.did} {digest.parked.plain.why}
+            </div>
           )}
           {showRecord && typeof dep.invested_after_pct === 'number' && (
             <div style={{ fontSize:12, color:'var(--ink-2)', lineHeight:1.5 }}>

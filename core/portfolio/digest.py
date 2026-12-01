@@ -21,6 +21,8 @@ def keep_day_record(digest: dict, previous: dict | None) -> None:
         return
     if "deployment" in previous and "deployment" not in digest:
         digest["deployment"] = previous["deployment"]
+    if "parked" in previous and "parked" not in digest:      # FLOOR-1
+        digest["parked"] = previous["parked"]
     if previous.get("trades") and not digest.get("trades"):
         digest["trades"] = previous["trades"]
     earlier = {r.get("symbol"): r for r in previous.get("holdings", [])}
@@ -44,6 +46,7 @@ def build_digest(
     deployment: dict | None = None,
     top_ups_skipped: list[dict] | None = None,
     not_reviewed: list[dict] | None = None,
+    parking: dict | None = None,
 ) -> dict:
     """`deployment` is the autopilot's idle-cash record for the day
     (core/portfolio/deployment.py `run_record`), present only when deployment
@@ -52,7 +55,10 @@ def build_digest(
     ({"symbol", "why"}); its row keeps the ADD verdict and says why no shares
     were bought. `not_reviewed` names each holding the managed list could not
     take ({"symbol", "why"}, FIX-028: the list's cap): its row says it has no
-    daily review or monthly forecast."""
+    daily review or monthly forecast. `parking` is the day's record of the
+    units parked in the index (FLOOR-1, core/portfolio/parking.py
+    `rebalance`), kept as `parked`: "parked in the index", with its plain
+    words; the holding rows never include those units."""
     value = 0.0
     cost = 0.0
     rows = []
@@ -96,4 +102,6 @@ def build_digest(
     }
     if deployment is not None:
         digest["deployment"] = deployment
+    if parking is not None:
+        digest["parked"] = parking
     return digest

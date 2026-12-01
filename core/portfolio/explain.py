@@ -43,6 +43,7 @@ from filelock import FileLock
 
 from core.config import settings
 from core.intelligence.rl.nse_calendar import IST, session_close_at
+from core.portfolio import parking
 from core.portfolio import plain_words as words
 
 logger = logging.getLogger(__name__)
@@ -582,6 +583,19 @@ def explain_trade(txn, *, ctx: Context, case, bundle, siblings: list, opened: st
     }
 
 
+def explain_parking(txn) -> dict:
+    """FLOOR-1: one index trade's stored row (core/portfolio/parking.py
+    `plain_trade`), code only."""
+    return {
+        "key": txn_key(txn.txn_id), "kind": "trade", "txn_id": txn.txn_id, "date": txn.date,
+        "symbol": txn.symbol, "side": txn.side, "advice_ref": txn.advice_ref,
+        "parts": parking.plain_trade(txn), "source": "template",
+        "fallback_reason": "an index trade is worded by code; no model call",
+        "model": "", "case_version": 0, "event_refs": [],
+        "created_at": datetime.now(IST).isoformat(),
+    }
+
+
 # -- The review's buying -------------------------------------------------------------------
 
 # deployment.py's outcome codes as plain clauses: (for one idea, for several).
@@ -742,6 +756,15 @@ def explain_run(user_id: str, review_date: date, *, base_dir: str, txns: list,
         key = txn_key(txn.txn_id)
         if key in have:
             out[key] = have[key]
+            continue
+        if parking.is_parking(txn):
+            # FLOOR-1: the index sleeve's trades are worded by code alone: no
+            # company, no case, no model call.
+            try:
+                out[key] = store.put(explain_parking(txn))
+            except Exception as exc:
+                logger.warning("[explain] index trade %s not explained (non-fatal): %s",
+                               txn.txn_id, exc)
             continue
         try:
             # A SWITCH's buy leg carries the SOLD stock's advice: it is

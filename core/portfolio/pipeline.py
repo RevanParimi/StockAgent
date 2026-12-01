@@ -23,7 +23,7 @@ from core.portfolio.corp_actions import sync_corp_actions
 from core.portfolio.digest import build_digest, keep_day_record
 from core.portfolio.identity_reconcile import holding_identity_issue, symbol_identity_issue
 from core.portfolio.narrator import narrate
-from core.portfolio import deployment, sizing
+from core.portfolio import deployment, parking, sizing
 from core.portfolio.pricing import PriceUnavailableError, session_close
 from core.portfolio.store import PortfolioStore, active_user_ids
 from services.data.fetchers.corporate_events import (
@@ -226,9 +226,10 @@ def run_post_review_pipeline(review_date: date) -> dict:
         # FIX-038: the trailing stop's peak starts after any change of basis NSE lists.
         corp_by_symbol = {str(k).strip().upper(): v for k, v in corp_records.items()}
         portfolio = store.load()
-        # SA-049: a portfolio that deploys idle cash runs with no holdings too.
+        # SA-049: a portfolio that deploys idle cash runs with no holdings too,
+        # and (FLOOR-1) so does one that parks it in the index or holds units.
         deploying = deployment.active(portfolio)
-        if not portfolio.holdings and not deploying:
+        if not portfolio.holdings and not deploying and not parking.involved(portfolio):
             continue
         holdings_due += len(portfolio.holdings)
 
@@ -468,7 +469,8 @@ def run_post_review_pipeline(review_date: date) -> dict:
             from core.portfolio import autopilot
             shelf_sectors = {i.symbol: i.sector for i in shelf_ideas
                              if getattr(i, "sector", "")}
-            if deploying or any(a.verdict in ("SWITCH", "ADD") for a in advice):
+            if deploying or parking.involved(portfolio) or any(
+                    a.verdict in ("SWITCH", "ADD") for a in advice):
                 surveillance()                    # SA-049: read before the lock
             txns = autopilot.execute_advice(
                 store, portfolio, advice, closes, review_date,
@@ -520,7 +522,8 @@ def run_post_review_pipeline(review_date: date) -> dict:
         # its close as results.capital_flows values it; one still without a
         # close is marked at cost and named in the point's at_cost.
         try:
-            for holding in store.load().holdings:
+            # FLOOR-1: the units parked in the index too.
+            for holding in parking.positions(store.load()):
                 if holding.symbol not in closes:
                     try:
                         closes[holding.symbol] = session_close(holding.symbol,
@@ -559,6 +562,7 @@ def run_post_review_pipeline(review_date: date) -> dict:
             digest = build_digest(user_id, review_date, advice, portfolio,
                                   closes, transactions=txns,
                                   deployment=run_report.get("deployment"),
+                                  parking=run_report.get("parking"),
                                   top_ups_skipped=run_report.get("top_ups_skipped"),
                                   not_reviewed=run_report.get("not_reviewed"))
             if not txns and not run_report:      # FIX-025 L2: a same-day re-run
@@ -617,12 +621,15 @@ def run_post_review_pipeline(review_date: date) -> dict:
                     date=review_date.isoformat(),
                     kind="autopilot_trade",
                     symbol=t.symbol,
-                    message=f"{t.side} {int(t.qty)} {t.symbol} @ ₹{t.price:,.2f}"
+                    # FLOOR-1: an index trade says what it is, and never warns.
+                    message=("Parked in the index: " if parking.is_parking(t) else "")
+                            + f"{t.side} {int(t.qty)} {t.symbol} @ ₹{t.price:,.2f}"
                             + (f" (realized ₹{t.realized_pnl:,.2f} before costs)"
                                if t.side == "SELL" else "")
                             # SA-048: the trade's own charges, taken from cash
                             + (f"; costs ₹{t.costs.total:,.2f}" if t.costs else ""),
-                    severity="warning" if t.side == "SELL" else "info",
+                    severity=("warning" if t.side == "SELL" and not parking.is_parking(t)
+                              else "info"),
                 )
                 for t in txns
             )

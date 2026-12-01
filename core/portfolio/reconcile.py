@@ -86,7 +86,9 @@ def reconcile(store: PortfolioStore) -> dict:
             elif t.side == "SELL":
                 net_qty[t.symbol] -= t.qty
         unverifiable: list[str] = []
-        for h in portfolio.holdings:
+        # FLOOR-1: the units parked in the index net like any holding.
+        held = [*portfolio.holdings, *([portfolio.parked] if portfolio.parked else [])]
+        for h in held:
             if any(a.ratio != 1.0 or a.kind in _IDENTITY_KINDS for a in h.applied_actions):
                 unverifiable.append(h.symbol)
                 continue
@@ -101,7 +103,7 @@ def reconcile(store: PortfolioStore) -> dict:
             return {"status": "drift", "issues": issues, "unverifiable": unverifiable}
         logger.info("[reconcile] clean for %s — %d txns replayed, %d holdings "
                     "verified (%d unverifiable)", store.user_id, len(txns),
-                    len(portfolio.holdings) - len(unverifiable), len(unverifiable))
+                    len(held) - len(unverifiable), len(unverifiable))
         return {"status": "clean", "issues": [], "unverifiable": unverifiable}
     except Exception as exc:
         logger.warning("[reconcile] failed (non-fatal): %s", exc)

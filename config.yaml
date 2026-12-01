@@ -549,8 +549,20 @@ portfolio:
   min_holdings: 20               # a soft minimum in calm regimes: reported when not met, never forces a buy (owner, 17 Nov 2026)
   target_holdings: 25            # sets a position's size, 80% ÷ 25 = 3.2% of equity (owner, 17 Nov 2026); not a limit on holdings
   max_holdings: 30               # stops over-dilution (owner, 17 Nov 2026)
-  # Per portfolio (user id): any of the three keys above, deploy_idle_cash, and
-  # deploy_target_invested_pct, whose regimes replace those it names.
+  # FLOOR-1 (owner, 1 Dec 2026, "approve the benchmark floor"): after the day's
+  # trades, cash above autopilot.min_cash_floor is held in NIFTYBEES, a NIFTY 50
+  # ETF, at the session's close, paying the same costs as any trade; every buy
+  # sells units first (core/portfolio/parking.py). In RISK_OFF and MACRO_CRISIS
+  # stocks and the ETF together hold at most the regime's own target share and
+  # the rest stays in cash. The ETF is outside the position, sector and holdings
+  # limits and is never advised. A purchase or partial sale under
+  # park_min_trade_inr waits. Rollback: set it false for the portfolio and let
+  # one review run (it sells the units to cash), then roll the code back.
+  park_idle_cash_in_index: false
+  park_min_trade_inr: 25000
+  # Per portfolio (user id): any of the three keys above, deploy_idle_cash,
+  # park_idle_cash_in_index, and deploy_target_invested_pct, whose regimes
+  # replace those it names.
   # Example: {primary: {deploy_idle_cash: true}} switches deployment on for
   # one portfolio only.
   # primary is the owner's paper portfolio (the first signup takes that id).
@@ -558,6 +570,7 @@ portfolio:
   overrides:
     primary:
       deploy_idle_cash: true
+      park_idle_cash_in_index: true    # FLOOR-1: on for the owner's book at its deploy (card)
 
 # Compass Autopilot: executes the advisor's verdicts on the paper portfolio
 # (core/portfolio/autopilot.py).

@@ -693,3 +693,13 @@ watches:
     due: 2026-12-02
     deadline: 2026-12-16
     action: "STATE pending_production_checks, row LOG-2-W4, has the command and the pass rule."
+
+  - id: FIX-038-W1
+    story: FIX-038
+    title: "The price readers work in production: stops above the floor, cases with a price, no reader failing"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-02
+    due: 2026-12-02
+    deadline: 2026-12-16
+    action: "STATE pending_production_checks, row FIX-038-W1, has the command and the pass rule."

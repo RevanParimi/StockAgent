@@ -1,12 +1,13 @@
-# Current handoff - 2026-12-01 (FIX-038 built; next its fresh review)
+# Current handoff - 2026-12-01 (FIX-038 accepted; next MOD-3)
 
 ## Now
 
-- **Next: [FIX-038](stories/FIX-038.md)'s fresh review** (Opus, `REVIEW.md`), P0, on selling.
-  Built on `story/FIX-038` (`aae4a93`, [receipt](evidence/FIX-038-implementation.md)). Also
-  found: Yahoo's newest row has no prices for hours (28 of 28), which alone kept every ATR at 0.
-  Replay: **no first-run sale or trim**; 8 of 28 stops widen, 1 trailing stop armed, 12 of 17
-  cases get a price. Market-cap stops carded as [FIX-041](stories/FIX-041.md).
+- **Next: [MOD-3](stories/MOD-3.md)** (light, documents), then MOD-4 and the Atlas.
+- **FIX-038 done** ([review](evidence/FIX-038-review.md); merged as `998f50c`, **not
+  deployed**: push pending). Stops become 3 × ATR within 12–18%, the trailing stop can fire
+  (its peak restarts after a bonus or split), cases get their price. Replay: **no first-run
+  sale or trim**. Low: B-121, B-122. Watch `FIX-038-W1` after the deploy. Market-cap stops:
+  [FIX-041](stories/FIX-041.md).
 - **MOD-2 done** ([deep dive](../../modules/M2-data.md), [receipt](evidence/MOD-2.md); light,
   documents only): Opus: accept after fixes, fixed. Also [FIX-039](stories/FIX-039.md)
   (bulk/block deals cut at 70 rows) and [FIX-040](stories/FIX-040.md) (repo rate and rubber
@@ -31,7 +32,7 @@
 - **Watches not yet read:** `LOG-2-W1`, `W2`, `W3`'s last line and `SA-035-W1` are ready after
   06:30 on 1 Dec (read-only, your standing word). `PR-014-D1` is ready too, but its probe is not
   on this box: its own phase, before PR-019 (deadline 15 Dec).
-- **Order after FIX-038:** [MOD-3](stories/MOD-3.md), MOD-4,
+- **Order:** [MOD-3](stories/MOD-3.md), MOD-4,
   [ATLAS-4](stories/ATLAS-4.md); to ATLAS-8, each [deep dive](../../modules/README.md) before
   the writing that draws on it; ATLAS-9 at your word; then FIX-037, FIX-039 to FIX-041 and the
   queue to PR-010. PR-019 (once `PR-014-D1` is read) and SA-036 step B come before PR-010;
@@ -42,9 +43,9 @@
 - **Box:** full suite only via `scripts/ci/guarded_suite.py`; a thread test stays under 100
   threads and processes; after a redeploy check `~/devbox/boot.log`.
 - **Git:** CI green on `a1fab4c` (run 46397978645; Railway `e394416a` SUCCESS, `/health` 200).
-  Unpushed on `main`: from `22095a8` (LOG-2 C2's records) through the merge `eb659b3` (code) to
-  FIX-038's records: push pending, next window **2 Dec 00:10 IST** (none on 1 Dec, the 1st),
-  after the full suite on that commit. The next session runs `check_github_ci.py` after a push.
+  Unpushed on `main`: from `22095a8` (LOG-2 C2's records) through the merges `eb659b3` (LOG-2)
+  and `998f50c` (FIX-038) to FIX-038's acceptance records: push pending, next window **2 Dec
+  00:10 IST** (none on 1 Dec, the 1st), after the full suite on that commit. The next session runs `check_github_ci.py` after a push.
 
 ## Waits for you
 
@@ -59,8 +60,7 @@
 - **The Atlas:** open [atlas.html](../../architecture-map/atlas.html), or look at ATLAS-3's phone
   screenshots sent to your app; the cards go on unless you redirect. ATLAS-9 waits for "retire the
   3D map".
-- **FIX-038 is ahead of the Atlas** (my call, 1 Dec): say "Atlas first" to put it back.
-  **[FIX-037](stories/FIX-037.md)** (a failed NSE close kept for the day) stays after the
+- **[FIX-037](stories/FIX-037.md)** (a failed NSE close kept for the day) stays after the
   Atlas; say "FIX-037 first" to move it up.
 - **Deferred by you, 28 Nov** (not asked again until you raise them): PR-048's five choices;
   removing the `/analytics` feed with the RL Monitor (it answers without sign-in, SA-032).

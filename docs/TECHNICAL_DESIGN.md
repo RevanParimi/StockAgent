@@ -1251,8 +1251,9 @@ In `enforce` mode an abstained analysis builds no envelope
 a shock (the current envelope stays as it is). Nothing scheduled retries a
 withheld month-start envelope before the next month's run: only a restart's
 self-heal, which checks each ticker's own store, regenerates a missing
-envelope. Until then that ticker's reviews return `no_envelope` and its ADDs
-stay blocked. **Planned:** a same-month retry (SA-036), and immutable
+envelope. Until then that ticker's reviews grade against last month's rows while
+that envelope has them, then return `no_envelope`. The advisor reads only this
+month's envelope, so its ADDs stay blocked. **Planned:** a same-month retry (SA-036), and immutable
 issuance identity so that revised knowledge never replaces the earlier
 decision's evidence (SA-013).
 
@@ -3862,7 +3863,8 @@ A run's status is one of four words:
   the post-job checks (SA-034) register there.
 - The monthly forecast names each ticker it withheld (its analysis abstained
   or scored nothing): it has no envelope until next month's run or a
-  restart's self-heal, so its reviews skip and its ADDs stay blocked.
+  restart's self-heal. Its reviews use last month's rows while they last, then
+  skip, and its ADDs stay blocked.
 - The backup is `partial` when a file could not be archived (named in the
   note and counted as `files_not_archived`), or when an off-site target is
   configured and the copy was not confirmed; with no target, the local

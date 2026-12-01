@@ -217,6 +217,12 @@ reconciliation writes a backup and a log first. `scripts/clean_ledger_errors.py`
   an unreadable aggregator answer reach the console). The parser also cuts what it keeps: a
   summary at 1,200 characters, other text fields at 400, lists at 5. Not a delete, but what a
   model was shown cannot be read back.
+- **What the learning loop's models were shown is never written either** (MOD-4, 1 Dec): the
+  prompts and raw answers of the miss analysis, thesis review, curator, distill, event
+  ingestion, research, forecast profile, blindspot and shock-check calls (only excerpts of an
+  unreadable miss analysis or thesis answer reach the console, and the shock check logs its
+  headline, not the news it rated). The off-market fetch's errors are DEBUG lines, which no
+  log keeps (BACKLOG B-135).
 - **The Dockerfile** removes only the build's package lists. No Railway setting or CI job that
   deletes volume data was found in the repository; Railway's own settings were not read.
 

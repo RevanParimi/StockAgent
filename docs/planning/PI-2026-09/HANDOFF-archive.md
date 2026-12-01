@@ -7,6 +7,14 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+- **Moved 1 Dec 2026 by MOD-4** (from the current section):
+
+- **MOD-3 done** ([deep dive](../../modules/M3-research.md), [receipt](evidence/MOD-3.md); light,
+  documents only): Opus: accept after fixes, fixed. On the buy path:
+  [FIX-042](stories/FIX-042.md) (the second model call is told every stock is an automobile
+  stock; effect not measured) and [FIX-043](stories/FIX-043.md) (dimensions the model flags
+  "no data" still count; 5 generic BUY bands rested on them in 30 days). B-123 to B-130.
+
 - **Moved 1 Dec 2026 by MOD-3** (from the current section):
 
 - **MOD-2 done** ([deep dive](../../modules/M2-data.md), [receipt](evidence/MOD-2.md); light,

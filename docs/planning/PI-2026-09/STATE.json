@@ -10,7 +10,7 @@
   },
   "active_task": null,
   "next_task": "FLOOR-2",
-  "next_phase": "1 Dec 22:15: FIX-046 done (light, Opus-checked; the brief never reads an index-fund sale as the day's exit; not deployed; evidence/FIX-046.md). NEXT FLOOR-2 (decision path, shadow only; Opus). Then YARD-1, SHADOW-1, the three queued runs, MOD-5 and the Atlas. Push pending: next window 2 Dec 00:10 IST, full suite first. Watches FLOOR-1-W1 and FIX-046-W1 from Tue 8 Dec. Read HANDOFF.md.",
+  "next_phase": "1 Dec 23:05: FLOOR-2 implemented on story/FLOOR-2 (d67cbd7, review_required; shadow only; evidence/FLOOR-2-implementation.md). NEXT its fresh review (decision path, Opus, REVIEW.md). Then YARD-1, SHADOW-1, the three queued runs, MOD-5 and the Atlas. Push pending: next window 2 Dec 00:10 IST, full suite first; FLOOR-2 only after acceptance. Watches FLOOR-1-W1 and FIX-046-W1 from Tue 8 Dec. Read HANDOFF.md.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -3349,7 +3349,7 @@
       "points": 3,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "review_required",
       "origin": "The owner's word of 1 Dec 2026 in a manual session ('run the attribution and approve the benchmark floor'), on docs/audit/2026-12-01-decision-path-audit.md",
       "depends_on": [
         "ATTR-1",
@@ -3358,7 +3358,7 @@
       "lane": "decision path",
       "review_lane": "decision path: what is bought, sold or held, and how the book's money is held; Opus; fresh-session review (AGENTS.md step 4)",
       "sequencing_note": "Owner, 1 Dec 2026: first in the queue, before the three queued runs and the Atlas; dated production checks keep their dates.",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/FLOOR-2-implementation.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
@@ -6312,6 +6312,10 @@
     {
       "date": "2026-12-01",
       "event": "FIX-046 DONE (autopilot 1201-2145-p5, code-server, Sonnet 5.5 at xhigh, from about 21:45 IST; light, accepted without a fresh-session review; Opus checked: accept; evidence/FIX-046.md). The morning brief's last exit leaves out the index sleeve's rows (core/delivery/brief.py, parking.stock_trades). B-148 (the line's fixed wording). Watch FIX-046-W1. Next FLOOR-2."
+    },
+    {
+      "date": "2026-12-01",
+      "event": "FLOOR-2 IMPLEMENTED -> review_required (autopilot 1201-2219-p6, code-server, Opus 5.5 at xhigh, about 22:19-23:05 IST; receipt evidence/FLOOR-2-implementation.md). story/FLOOR-2 = d67cbd7 on a28b467 (one commit; diff 22f5210e, manifest 430c7744; full suite PASS (main 9,080 passed, browser 62 passed; peak anon 1,838 MB)): core/portfolio/active_share.py records, each review day for a book that parks its idle cash, a pre-registered rule's target share in stocks (40% to 80%, from 40%, steps of 10, read on a month's first review: BUY dives at the shelf floor, companies only, 30-session grades matured in the last 60 sessions; down under 10 picks or a mean below -1 vs the NIFTY 50; up only when mean and median lead the NIFTY 50 and the size-matched index (YARD-1's figure) by more than 1) beside the regime's target; nothing traded; the weekly scorecard's line 'Active share (shadow)'. 41 tests; planted bugs 30 of 30 after two added tests. Rule fixed in the receipt before any shadow row. Next: its fresh review."
     }
   ]
 }

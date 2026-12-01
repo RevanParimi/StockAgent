@@ -1,51 +1,51 @@
-# Current handoff - 2026-12-01 (FIX-046 done; next FLOOR-2)
+# Current handoff - 2026-12-01 (FLOOR-2 implemented; next its fresh review)
 
 ## Now
 
-- **Next: [FLOOR-2](stories/FLOOR-2.md)** (decision path, Opus; shadow only). Then
-  [YARD-1](stories/YARD-1.md), [SHADOW-1](stories/SHADOW-1.md), the three queued runs,
-  [MOD-5](stories/MOD-5.md).
-- **FIX-046 done** ([receipt](evidence/FIX-046.md); light, Opus checked; **not deployed**, goes
-  with FLOOR-1's push): the brief never reads an index sale as the day's exit. Watch
-  `FIX-046-W1` from Tue 8 Dec. B-148 (that line's fixed "thesis break" wording).
+- **Next: [FLOOR-2](stories/FLOOR-2.md)'s fresh review** (decision path, Opus, REVIEW.md) of
+  `d67cbd7` on `story/FLOOR-2` (local; [receipt](evidence/FLOOR-2-implementation.md), full
+  suite PASS). Then [YARD-1](stories/YARD-1.md), [SHADOW-1](stories/SHADOW-1.md), the three
+  queued runs, [MOD-5](stories/MOD-5.md).
+- **FLOOR-2 implemented, shadow only** (not merged): each review day one row for your book: a
+  rule fixed in the receipt sets the share in stocks (40% to 80%, from 40%, read monthly from the
+  BUY dives' lead over the NIFTY 50 and the size-matched index) beside the regime's 80%; nothing
+  traded; a scorecard line. No step up before YARD-1. `FLOOR-2-S1` (proposed) after four weeks;
+  switching on needs your word.
+- **FIX-046 done** ([receipt](evidence/FIX-046.md); **not deployed**): the brief never reads an
+  index sale as the day's exit. Watch `FIX-046-W1` from Tue 8 Dec. B-148.
 - **FLOOR-1 done** ([review](evidence/FLOOR-1-review.md); merged as `c4e00ac`, **not
   deployed**: push pending). Cash above the ₹10,000 floor held in NIFTYBEES beside the
   holdings; buys sell units first; RISK_OFF and MACRO_CRISIS keep their share. On for your book
   at its deploy: the first run parks about **₹18.8 L** (30 Nov's figures). Watch `FLOOR-1-W1`
   from Tue 8 Dec; B-145 to B-147. Rollback: switch off, one review, then the code.
-- **FIX-038 done** ([review](evidence/FIX-038-review.md); merged as `998f50c`, **not
-  deployed**: push pending). Stops become 3 × ATR within 12–18%, the trailing stop can fire
-  (its peak restarts after a bonus or split), cases get their price. Replay: **no first-run
-  sale or trim**. Watch `FIX-038-W1` after the deploy. Market-cap stops:
-  [FIX-041](stories/FIX-041.md).
-- **LOG-2 done** ([C2 review](evidence/LOG-2-C2-review.md); `eb659b3`, **not deployed**: push
-  pending). Production keeps step B's records and C1's trims since 30 Nov; it writes over C2's
-  files until the push. Watches `LOG-2-W1` to `W4` (`W4` after C2's deploy). B-96 to B-100.
-- **LOG-1 done**, deployed; `LOG-1-W1` passed 1 Dec. `SA-035-W1` to `W3` run from their dates.
-- **Box, 30 Nov 07:03 IST:** the 1,000-task cap was hit (fixed in LOG-1; a guard ends a runaway
-  at 700). `incidents/20261130-0703-root-cause.md` reads "open".
-- **Sunday report, 29 Nov:** 0 failed, none overdue.
+- **FIX-038 done** ([review](evidence/FIX-038-review.md); `998f50c`, **not deployed**): stops
+  3 × ATR within 12–18%, the trailing stop can fire; replay: **no first-run sale or trim**.
+  Watch `FIX-038-W1` after the deploy.
+- **LOG-2 done** ([C2 review](evidence/LOG-2-C2-review.md); `eb659b3`, C2 **not deployed**):
+  watches `LOG-2-W1` to `W4` (`W4` after C2's deploy). B-96 to B-100.
+- **LOG-1 done**, deployed; `LOG-1-W1` passed 1 Dec.
+- **Box, 30 Nov 07:03 IST:** the 1,000-task cap was hit (fixed in LOG-1); its incident report
+  reads "open". **Sunday report, 29 Nov:** 0 failed, none overdue.
 - **28 Nov reads:** `PR-032-C1` passed (PR-032 waits for its bench); `PR-038-R1` an early fail.
 - **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner cannot be switched off
   yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
 - **SA-036** (A, C, D done and deployed): `W3` passed 1 Dec; `W1` from 2 Dec; `W2` after a week
   of 16:30 runs. B-80, B-82. Step B: 1 Dec's 09:00 forecast built 42 of 42 (`ok`, 09:59).
-- **Watches not yet read:** `LOG-2-W1`, `W2`, `W3`'s last line and `SA-035-W1` are ready after
-  06:30 on 1 Dec (read-only, your standing word). `PR-014-D1` is ready too, but its probe is not
-  on this box: its own phase, before PR-019 (deadline 15 Dec).
+- **Watches not yet read:** `LOG-2-W1`, `W2`, `W3`'s last line, `SA-035-W1` (read-only, your
+  standing word); `PR-014-D1` needs its own phase, before PR-019 (deadline 15 Dec).
 - **Order:** MOD-5 to ATLAS-8, each [deep dive](../../modules/README.md) before
   the writing that draws on it; ATLAS-9 at your word; then FIX-037, FIX-039 to FIX-045 and the
   queue to PR-010. PR-019 (once `PR-014-D1` is read) and SA-036 step B come before PR-010;
   PR-044 after `PR-043-W2` (4 Dec). Left of your 28 Nov order: `PR-032-B1`, after `PR-043-W2`
   and the deploy with B-62.
-- **Production reads:** read-only at your standing word (28 Nov); spending or writing needs yours.
-- **Box:** full suite only via `scripts/ci/guarded_suite.py`; a thread test stays under 100
-  threads and processes; after a redeploy check `~/devbox/boot.log`.
+- **Production reads:** read-only at your standing word; spending or writing needs yours.
+  **Box:** full suite only via `guarded_suite.py`; thread tests under 100; after a redeploy
+  check `~/devbox/boot.log`.
 - **Git:** CI green on `a1fab4c` (run 46397978645; Railway `e394416a` SUCCESS, `/health` 200).
   Unpushed on `main`: from `22095a8` (LOG-2 C2's records) through the merges `eb659b3` (LOG-2),
-  `998f50c` (FIX-038), `f6042fe` (ATTR-1) and `c4e00ac` (FLOOR-1) to FIX-046's commit:
+  `998f50c` (FIX-038), `f6042fe` (ATTR-1) and `c4e00ac` (FLOOR-1) to FLOOR-2's records:
   push pending, next window **2 Dec 00:10 IST**, after the full suite on that commit. The next
-  session runs `check_github_ci.py` after a push.
+  session runs `check_github_ci.py` after a push. `story/FLOOR-2` stays local until accepted.
 
 ## Waits for you
 

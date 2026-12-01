@@ -872,6 +872,11 @@ PORTFOLIO_MIN_HOLDINGS: int = int(cfg("portfolio.min_holdings", fallback=10))
 PORTFOLIO_TARGET_HOLDINGS: int = int(cfg("portfolio.target_holdings", fallback=12))
 PORTFOLIO_MAX_HOLDINGS: int = int(cfg("portfolio.max_holdings", fallback=15))
 PORTFOLIO_OVERRIDES: dict = dict(cfg("portfolio.overrides", fallback={}) or {})
+# FLOOR-1: idle cash above the floor held in a NIFTY 50 ETF (core/portfolio/parking.py);
+# off unless switched on, per portfolio through portfolio.overrides.
+PORTFOLIO_PARK_IDLE_CASH_IN_INDEX: bool = bool(cfg("portfolio.park_idle_cash_in_index",
+                                                   fallback=False))
+PORTFOLIO_PARK_MIN_TRADE_INR: float = float(cfg("portfolio.park_min_trade_inr", fallback=25000.0))
 
 ADVISOR_ENABLED: bool = bool(cfg("advisor.enabled", env="ADVISOR_ENABLED", fallback=True))
 ADVISOR_NARRATE: bool = bool(cfg("advisor.narrate", fallback=True))

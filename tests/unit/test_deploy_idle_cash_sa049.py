@@ -443,10 +443,13 @@ def test_the_shipped_config_switches_on_only_the_primary_portfolio():
     switch-on, fails here. The breadth ships at the owner's ₹1 crore figures
     (PR-036, 17 Nov 2026): 5 new positions a day, at least 20 holdings aimed
     for, 25 to size a position by, at most 30. This file's examples keep the
-    earlier values, pinned by its own fixture."""
+    earlier values, pinned by its own fixture. FLOOR-1 (owner, 1 Dec 2026):
+    parking idle cash in the index ships off and on for the primary book."""
     from backend.shared.config.settings.loader import cfg
     assert cfg("autopilot.deploy_idle_cash") is False
-    assert cfg("portfolio.overrides") == {"primary": {"deploy_idle_cash": True}}
+    assert cfg("portfolio.park_idle_cash_in_index") is False
+    assert cfg("portfolio.overrides") == {"primary": {"deploy_idle_cash": True,
+                                                      "park_idle_cash_in_index": True}}
     assert {k: float(v) for k, v in cfg("autopilot.deploy_target_invested_pct").items()} \
         == TARGETS
     assert (cfg("autopilot.deploy_max_new_per_day"), cfg("portfolio.min_holdings"),

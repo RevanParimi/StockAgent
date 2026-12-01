@@ -208,6 +208,21 @@ def _surveillance_all_clear(monkeypatch):
                         lambda session: (SurveillanceAllClear(), "2000-01-01"))
 
 
+@pytest.fixture(autouse=True)
+def _no_index_parking(monkeypatch):
+    """FLOOR-1: the shipped config parks the primary portfolio's idle cash in
+    a NIFTY 50 ETF, whose close is a network read. The suite runs with
+    parking off for every portfolio unless a test switches it on itself, as
+    test_park_idle_cash_floor1.py does; the shipped values are pinned there
+    and in test_deploy_idle_cash_sa049.py from the config file."""
+    from core.config import settings as _settings
+    monkeypatch.setattr(_settings, "PORTFOLIO_PARK_IDLE_CASH_IN_INDEX", False)
+    monkeypatch.setattr(_settings, "PORTFOLIO_OVERRIDES", {
+        user: ({k: v for k, v in own.items() if k != "park_idle_cash_in_index"}
+               if isinstance(own, dict) else own)
+        for user, own in (_settings.PORTFOLIO_OVERRIDES or {}).items()})
+
+
 @pytest.fixture
 def api_worker_app(monkeypatch):
     """services.api.server's app, whose lifespan starts as an API-only worker.

@@ -147,6 +147,8 @@ def _narrate_weekly(review: dict) -> str:
             messages=[{"role": "user", "content": _PROMPT.format(
                 allocation="; ".join(
                     [f"{a['sector']} {a['weight_pct']:.0f}%" for a in review["allocation"]]
+                    + ([f"parked in the index {review['parked_pct']:.0f}%"]
+                       if review.get("parked_pct") is not None else [])
                     + ([f"cash {review['cash_pct']:.0f}%"]
                        if review.get("cash_pct") is not None else [])) or "empty",
                 concentration=", ".join(review["concentration_flags"]) or "none",
@@ -222,6 +224,8 @@ def build_weekly_review(
     scorecard = _safe_scorecard(user_id, on, store, close_on)
     portfolio = store.load()
     symbols = [h.symbol for h in portfolio.holdings]
+    if portfolio.parked is not None:                 # FLOOR-1: the parked units too
+        symbols.append(portfolio.parked.symbol)
     closes = _latest_closes(symbols, on)
 
     # SA-050: allocation by sector as shares of total equity (holdings at
@@ -233,6 +237,7 @@ def build_weekly_review(
     by_weight = sorted(w.sector_pct.items(), key=lambda kv: -kv[1])
     allocation = [{"sector": s, "weight_pct": round(pct, 1)} for s, pct in by_weight]
     cash_pct = round(w.cash_pct, 1) if w.cash_pct is not None and w.equity > 0 else None
+    parked_pct = round(w.parked_pct, 1) if w.parked_pct > 0 else None     # FLOOR-1
     concentration_flags = [s for s, pct in by_weight if pct > sizing.sector_cap_pct()]
 
     # laggards: bottom holdings by unrealised P&L (needs a close)
@@ -298,6 +303,7 @@ def build_weekly_review(
         "scorecard": scorecard,
         "allocation": allocation,
         "cash_pct": cash_pct,
+        **({"parked_pct": parked_pct} if parked_pct is not None else {}),
         "concentration_flags": concentration_flags,
         "risk_profile": portfolio.risk_profile,
         "laggards": laggards,
@@ -325,6 +331,8 @@ def render_weekly_text(review: dict) -> str:
     for a in review.get("allocation", []):
         flag = "  ⚠ over-concentrated" if a["sector"] in review["concentration_flags"] else ""
         lines.append(f"{a['sector']}: {a['weight_pct']:.1f}%{flag}")
+    if review.get("parked_pct") is not None:                         # FLOOR-1
+        lines.append(f"parked in the index (a NIFTY 50 fund): {review['parked_pct']:.1f}%")
     if review.get("cash_pct") is not None:
         lines.append(f"cash: {review['cash_pct']:.1f}%")
     for l in review.get("laggards", []):

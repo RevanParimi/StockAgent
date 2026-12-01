@@ -393,13 +393,14 @@ def sync_corp_actions(store: PortfolioStore, today: date, fetch=fetch_corp_actio
     from datetime import datetime, timezone
 
     from backend.shared.data.fetchers.symbol_resolver import nse_symbol
+    from core.portfolio.parking import positions   # FLOOR-1: the parked units too
 
     # Phase 1 — network, lock-free, keyed by symbol from a snapshot.
     snapshot = store.load()
     actions_by_symbol: dict[str, list] = {}
     records: dict[str, ActionRecord] = {}
     gaps: dict[str, list[str]] = {}
-    for holding in snapshot.holdings:
+    for holding in positions(snapshot):
         try:
             rows = fetch(nse_symbol(holding.symbol, today))
             record = action_record(rows, holding.symbol)
@@ -425,7 +426,7 @@ def sync_corp_actions(store: PortfolioStore, today: date, fetch=fetch_corp_actio
     with store.locked():
         portfolio = store.load()
         total, touched, div_txns = 0, [], []
-        for holding in portfolio.holdings:
+        for holding in positions(portfolio):
             actions = actions_by_symbol.get(holding.symbol)
             if not actions:
                 continue

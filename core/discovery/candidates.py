@@ -294,6 +294,9 @@ def buy_candidates(portfolio, on: date, shelf_ideas: list, *,
     FIX-033: an idea whose analysis is of another symbol is not offered
     (`shelf.analysis_of_other`), held or not.
 
+    FLOOR-1: nor is the index fund idle cash is parked in
+    (core/portfolio/parking.py PARK_SYMBOL), from the shelf or the watchlist.
+
     FIX-029, the list every buy door reads: a shelf idea whose verdict is
     not a BUY is not offered (`shelf.verdict_wait`), nor is a stock not held
     now whose exit came since its idea was decided, or, from the watchlist,
@@ -306,6 +309,7 @@ def buy_candidates(portfolio, on: date, shelf_ideas: list, *,
     store and the cached NSE listing, each read only when a watchlist item
     needs it, and the managed file (`managed`), read when there is a fresh
     shelf idea or a watchlist item to check."""
+    from core.portfolio.parking import NOT_AN_IDEA, PARK_SYMBOL
     out: list = []
     excluded: dict[str, str] = {}
     keys: dict[str, str] | None = None
@@ -313,6 +317,9 @@ def buy_candidates(portfolio, on: date, shelf_ideas: list, *,
     held = {h.symbol.strip().upper() for h in portfolio.holdings}
     active = [i for i in shelf_ideas if getattr(i, "status", "active") == "active"]
     for idea in active:
+        if idea.symbol.strip().upper() == PARK_SYMBOL:      # FLOOR-1: never a stock idea
+            excluded[idea.symbol] = NOT_AN_IDEA
+            continue
         late = close_before_dive(on, idea)
         is_held = idea.symbol.strip().upper() in held
         sold = "" if is_held else sales.wait(idea)
@@ -351,6 +358,9 @@ def buy_candidates(portfolio, on: date, shelf_ideas: list, *,
 
     taken = {i.symbol for i in active} | {h.symbol for h in portfolio.holdings}
     items = [w for w in portfolio.watchlist if w.symbol.strip().upper() not in taken]
+    if any(w.symbol.strip().upper() == PARK_SYMBOL for w in items):      # FLOOR-1
+        excluded[PARK_SYMBOL] = NOT_AN_IDEA
+        items = [w for w in items if w.symbol.strip().upper() != PARK_SYMBOL]
     # The readers below cost a score-history query and a 90-session EOD read;
     # skip them when only the autopilot's own exits are left, which never qualify.
     if all(w.source in _NOT_QUALIFYING_SOURCES for w in items):

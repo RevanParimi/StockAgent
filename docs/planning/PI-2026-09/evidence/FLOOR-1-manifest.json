@@ -1,0 +1,153 @@
+{
+  "story": "FLOOR-1",
+  "baseline": "5f465f3",
+  "revision": "05d8ebb",
+  "hash_convention": "git blob bytes after .gitattributes normalization (CRLF->LF for text, binary unchanged); verify with scripts/docs/kt_manifest.py verify",
+  "files": [
+    {
+      "path": "config.yaml",
+      "git_blob": "bbd62efd82250447faf9bbbc96ea98b295f8a71b",
+      "sha256": "0c2c03ee48d7b2fafb63255243207b26a1e90af6d350072c3de0b8ddcffdf481"
+    },
+    {
+      "path": "core/delivery/weekly.py",
+      "git_blob": "4924d7184249861102051451a0de969070249b57",
+      "sha256": "6b88a2a71e63f57d6c1f2fd5acb48e44a9ad49f98d941173a3fdbb2fad44d28e"
+    },
+    {
+      "path": "core/discovery/candidates.py",
+      "git_blob": "b5d39c27409eaf0f1a0f821e737c463a011df6b4",
+      "sha256": "a215878e43d4ea3101308b0a41ae06d500d2d1a58964175544a842521280f337"
+    },
+    {
+      "path": "core/portfolio/autopilot.py",
+      "git_blob": "e618e2d1aa5d50c5a8e03a7eccece2605a966b1a",
+      "sha256": "14b9f4bad324c626e0c462261f591b8e7e7119d4049d7fc7f3fa002f4ef088de"
+    },
+    {
+      "path": "core/portfolio/corp_actions.py",
+      "git_blob": "104da7120a8118892b0ef1c94cfc00e8fd11ab54",
+      "sha256": "4d9bf04227e1e28c64abe8e488376ccd4017caf3769ff66dc4324fb36931b8fa"
+    },
+    {
+      "path": "core/portfolio/digest.py",
+      "git_blob": "93a0d8f16494dba50a02b476c2282240f64fc495",
+      "sha256": "bf52a550849f1d5206d65ca52221e9f1057a41b7c11e8bb21abd3982cf19b5b6"
+    },
+    {
+      "path": "core/portfolio/explain.py",
+      "git_blob": "b7d10cc0284e0fdd3b4c7831e55df1decfc4667e",
+      "sha256": "239837690a1846af43a11400f0f567c5bdbde829355d9a9895b9ba714b4042a9"
+    },
+    {
+      "path": "core/portfolio/parking.py",
+      "git_blob": "39c3504b6fafdc92f590e2738f0bf92985ec277f",
+      "sha256": "b1cde67876650e263c31489373daf11e6fe286d0a372ee1854c9855bd6c120e7"
+    },
+    {
+      "path": "core/portfolio/pipeline.py",
+      "git_blob": "4ee2371c68605803cfb8f4bbfbe8a1eabf10c8a7",
+      "sha256": "633e3faae82739ba099eaf22a525c8e47c90541f2326f6e00e8dc5a8647ae526"
+    },
+    {
+      "path": "core/portfolio/reconcile.py",
+      "git_blob": "540a1560b30076c1440b18e089a2a8f5bfda1c54",
+      "sha256": "93bfd593de956c3bd555134bde8e293e41c81d4c5307480e0eecaaaa44fd6e3f"
+    },
+    {
+      "path": "core/portfolio/results.py",
+      "git_blob": "88d72bccd8abfe04405999ea532db518b3bf29ed",
+      "sha256": "ec14edf2e478424b183bfb7c3aaa45f8513ceaf245a43d1ab9ae0ee022913c51"
+    },
+    {
+      "path": "core/portfolio/sizing.py",
+      "git_blob": "c09c774a1f73933553ecb23ae35bcba23395f213",
+      "sha256": "516d04d64ca85fbb670d187f283601faaed38f50ff628b4a740319871bb0ad70"
+    },
+    {
+      "path": "docs/AUTOPILOT_GUIDE.md",
+      "git_blob": "e500c9ee82f26bdff367137e640ea8244edb46e3",
+      "sha256": "fb641f66b71410a1f1b05c2f9dd380acbac433757ba06916b31fb16a9dfdad10"
+    },
+    {
+      "path": "docs/PRODUCT_MAP.md",
+      "git_blob": "adbdd8b9f4bc7d0a1a70a7f0188b916fb7b80dfb",
+      "sha256": "4088a3b6a243b97985277fcf0c75f82fa31d7e1dfc6f78edaf86c9625550c9b4"
+    },
+    {
+      "path": "docs/TEAM_TESTING_GUIDE.md",
+      "git_blob": "ce463cabc2769d5474f421ffe9646abca09d4ac4",
+      "sha256": "8818b5aa1e9e3f1bcfa2a7b863bfe6f52094d171496e88b48e2af63614789d70"
+    },
+    {
+      "path": "docs/TECHNICAL_DESIGN.md",
+      "git_blob": "dc4f64d571eeb78aff13d75e6162c2e73212e57b",
+      "sha256": "e93e552a346f43aaa2931d16c796ab67356749d93806083714d1f35e48fbb392"
+    },
+    {
+      "path": "docs/architecture-map/TREES.md",
+      "git_blob": "eb3f6272bbb6e258b29dc380174dbd823470c408",
+      "sha256": "0ebd880c7a6b9f62a9c258f84b189575a14a5039fea0ce08898210e8a0b24a3e"
+    },
+    {
+      "path": "docs/architecture-map/atlas.html",
+      "git_blob": "9cfcbe649cb9c1a89283761b4c9b159b95bb7203",
+      "sha256": "b55086b7fd3ae8450f299c369103104b0fd352d7d4bc3e606d4b62ca1de76aad"
+    },
+    {
+      "path": "docs/architecture-map/index.html",
+      "git_blob": "fe457bf62c86da8c1eb4c117f49ad168f16f6011",
+      "sha256": "0dad468ca00d81d72f7c0e7c637064faf8597eb64f0e4e39e313d7e76c08b789"
+    },
+    {
+      "path": "docs/architecture-map/model.json",
+      "git_blob": "363c4f8820d8296f10dd948afcc057e3fcbae20e",
+      "sha256": "5dd523616e58591b2dd1c18fa9084863202d52ac25adf22246f6a6a0060975e6"
+    },
+    {
+      "path": "services/api/routes/portfolio_api.py",
+      "git_blob": "2db2952e76822278794809fa2caaf19f5ee1d84d",
+      "sha256": "b22042550ba4e639215a0d5b592ef8238559f79ca65946a3bc8296d07a27795a"
+    },
+    {
+      "path": "src/backend/shared/config/settings/base.py",
+      "git_blob": "d60f3a2afa5525ad5a84b9311469908f30ef2683",
+      "sha256": "b4104f83ceb97a5746cef4a46ceb167a3d3d8f2d452323d663db8c872608168b"
+    },
+    {
+      "path": "src/backend/shared/schemas/portfolio.py",
+      "git_blob": "b168678b896a893c2970ed2eb49dc291a44cdb3c",
+      "sha256": "da29b7411b63ab45aa3031bad8cb099defc905028a2162b0d164202b6bde9eab"
+    },
+    {
+      "path": "src/frontend/prototypes/portfolio.jsx",
+      "git_blob": "21b2ad086a04f518e48ed00c9bee51a35511ca7a",
+      "sha256": "60ee87bb555f39708b58725d24dc5b761c7546318da1065674a2320d21f17aa8"
+    },
+    {
+      "path": "src/frontend/prototypes/weekly-view.jsx",
+      "git_blob": "9eb50ba13cb07655f9fb6fd7e348e4fd87576ca6",
+      "sha256": "cc3c103052cad18f96d418d13c227738a8cff48085d12e206a4d7349d234c206"
+    },
+    {
+      "path": "tests/conftest.py",
+      "git_blob": "dcc29d05c2d9fdf1a1f10458c71a2bb20979dbef",
+      "sha256": "8a2b23d011eb4eb7cf08da0043d743bed572f262939edd6f63a29e431cd405bc"
+    },
+    {
+      "path": "tests/unit/test_deploy_idle_cash_sa049.py",
+      "git_blob": "1665f38c5d2a2ee9bad1e1fbb9f5443b426d0b39",
+      "sha256": "60e2e20353b4ab85213c0c485563db8edef0b06aef56fa62f771880420997ded"
+    },
+    {
+      "path": "tests/unit/test_park_idle_cash_floor1.py",
+      "git_blob": "d31bab4d8c9a5255c0e90eb969c6e1dd35c47696",
+      "sha256": "43be8cd89c4b543c36cde839e48581993d36555afd87b3f59973920dec981d73"
+    },
+    {
+      "path": "tools/architecture_map/model/curated/modules/M05-portfolio.yaml",
+      "git_blob": "a8357767d5f4f4a0915745770f1576a682d8f154",
+      "sha256": "76b4f8c4713c732424640bccb613cfe5784adb506a5bfc60455f967c382cf845"
+    }
+  ]
+}

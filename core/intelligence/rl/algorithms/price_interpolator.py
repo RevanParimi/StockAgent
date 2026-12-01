@@ -476,7 +476,13 @@ def compute_atr_pct(ohlcv_df) -> float:
     """
     try:
         import pandas as pd
-        if ohlcv_df is None or len(ohlcv_df) < 15:
+        if ohlcv_df is None or len(ohlcv_df) == 0:
+            return 0.0
+        # FIX-038: complete sessions only (Yahoo's newest row comes without prices).
+        ohlcv_df = ohlcv_df.dropna(subset=["High", "Low", "Close"])
+        if len(ohlcv_df) < 15:
+            logger.warning("[PriceInterpolator] ATR(14) needs 15 complete sessions, the "
+                           "history has %d", len(ohlcv_df))
             return 0.0
         high  = ohlcv_df["High"]
         low   = ohlcv_df["Low"]
@@ -491,7 +497,7 @@ def compute_atr_pct(ohlcv_df) -> float:
         last_close = float(close.iloc[-1])
         return round(float(atr14) / last_close * 100, 4) if last_close > 0 else 0.0
     except Exception as exc:
-        logger.debug("[PriceInterpolator] ATR computation failed: %s", exc)
+        logger.warning("[PriceInterpolator] ATR computation failed: %s", exc)   # FIX-038
         return 0.0
 
 

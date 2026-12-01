@@ -162,6 +162,43 @@ def _fetch_actual_close(ticker: str, target_date: date) -> float | None:
     return _fetch_session_close(ticker, target_date).close
 
 
+def session_history(ticker: str, review_date: date):
+    """The year of daily bars to the review session, fetched once for the
+    volume ratio and the thesis review's ATR (FIX-038). None when it could
+    not be read. Never raises."""
+    try:
+        return get_price_history(ticker, years=1, through=review_date)
+    except Exception as exc:
+        logger.warning("[daily_review] %s: price history unread (non-fatal): %s", ticker, exc)
+        return None
+
+
+def session_volume_ratio(ohlcv, review_date: date, ticker: str = "") -> float | None:
+    """The session's volume against the average of the 20 sessions to it,
+    for the FeedbackAgent. FIX-038: from the session's own complete bar, or
+    None: the history is asked through the review day (Yahoo's end is
+    exclusive), an older day's volume is never read as the session's, and a
+    row Yahoo sent without prices is not a session. Never raises."""
+    try:
+        if ohlcv is None or ohlcv.empty or "Volume" not in ohlcv.columns:
+            return None
+        bars = ohlcv.dropna(subset=["Close", "Volume"])
+        vol_series = bars["Volume"]
+        vol_series = vol_series[[d.date() <= review_date for d in vol_series.index]]
+        today_vol_rows = vol_series[[d.date() == review_date for d in vol_series.index]]
+        if today_vol_rows.empty:
+            logger.info("[daily_review] %s: no complete bar for %s yet; no volume ratio",
+                        ticker, review_date)
+            return None
+        today_vol = float(today_vol_rows.iloc[-1])
+        avg_20d = float(vol_series.tail(20).mean())
+        return round(today_vol / avg_20d, 2) if avg_20d > 0 else None
+    except Exception as exc:
+        logger.warning("[daily_review] %s: Volume context unavailable (non-fatal): %s",
+                       ticker, exc)
+        return None
+
+
 def _fetch_session_close(ticker: str, target_date: date) -> SessionClose:
     """
     Fetch the actual closing price for a specific date via yfinance.
@@ -746,24 +783,9 @@ def run_daily_review(
         gate_rows.append(row)
 
     # Volume-vs-20d-avg: tells FeedbackAgent if today's move was institutional or noise.
-    volume_vs_20d_avg: float | None = None
-    try:
-        ohlcv = get_price_history(ticker, years=1)
-        if ohlcv is not None and not ohlcv.empty and "Volume" in ohlcv.columns:
-            vol_series = ohlcv["Volume"].dropna()
-            today_str_for_vol = review_date.isoformat()
-            today_vol_rows = vol_series[vol_series.index.astype(str) == today_str_for_vol]
-            if today_vol_rows.empty:
-                today_vol_rows = vol_series.iloc[-1:]
-            if not today_vol_rows.empty:
-                today_vol = float(today_vol_rows.iloc[-1])
-                avg_20d   = float(vol_series.tail(20).mean()) if len(vol_series) >= 20 else float(vol_series.mean())
-                if avg_20d > 0:
-                    volume_vs_20d_avg = round(today_vol / avg_20d, 2)
-    except Exception as exc:
-        logger.debug(
-            "[daily_review] %s: Volume context unavailable (non-fatal): %s", ticker, exc,
-        )
+    # Volume against its 20-session average: was today's move institutional or noise?
+    session_ohlcv = session_history(ticker, review_date)
+    volume_vs_20d_avg = session_volume_ratio(session_ohlcv, review_date, ticker)
 
     # ------------------------------------------------------------------ #
     # Step 3: Compute error metrics + timing
@@ -1482,7 +1504,11 @@ def run_daily_review(
     # ------------------------------------------------------------------ #
     thesis_review: ThesisReview | None = None
     _reviewer = ThesisReviewer()
-    if _reviewer.should_review(price_error_pct, direction_correct, fb_output.miss_type, ticker=ticker):
+    # FIX-038: the ATR from the history fetched above, not a second download.
+    from core.intelligence.rl.algorithms.price_interpolator import compute_atr_pct
+    review_atr = compute_atr_pct(session_ohlcv) if session_ohlcv is not None else 0.0
+    if _reviewer.should_review(price_error_pct, direction_correct, fb_output.miss_type,
+                               ticker=ticker, atr_pct=review_atr):
         try:
             thesis_review = _reviewer.review(
                 ticker=ticker,

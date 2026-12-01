@@ -364,8 +364,9 @@ def _compute_forecast_profile(
         try:
             ohlcv = get_price_history(ticker, years=1)
             atr_pct = compute_atr_pct(ohlcv)
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.warning("[generate_forecast] %s: ATR unread, the path shape is told "
+                           "0.00%%: %s", ticker, exc)   # FIX-038
 
         # Detect regime for the reference date (reuse RegimeDetector — cheap)
         from core.intelligence.regime.detector import RegimeDetector

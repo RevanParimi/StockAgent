@@ -435,7 +435,9 @@ the one-year price history, and cross-checks the result with NSE's official
 close (more than 1% apart, NSE wins). The result names the date of the bar
 it came from. No close returns `no_actual_data`; a close from an earlier bar
 fails the stale-close check (section 6). The ratio of the session's volume
-to its 20-day average is computed for context.
+to its 20-day average is computed for context, from the session's own
+complete bar (the history is asked through the review day); without one
+there is no ratio. The same history gives the thesis review's ATR.
 
 **Step 3 — error and direction.**
 

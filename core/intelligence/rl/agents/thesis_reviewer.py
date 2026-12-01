@@ -160,27 +160,36 @@ class ThesisReviewer:
         direction_correct: bool,
         miss_type: str,
         ticker: str = "",
+        atr_pct: float | None = None,
     ) -> bool:
-        """True when a thesis review is warranted for this day's outcome."""
+        """True when a thesis review is warranted for this day's outcome.
+        `atr_pct` is the stock's ATR % when the caller has it (the daily
+        review, FIX-038); otherwise it is read here."""
         # Structural miss always triggers regardless of size
         if not direction_correct and miss_type in THESIS_REVIEW_MISS_TYPES:
             return True
         # ATR-relative size trigger: volatile stocks need larger misses to trigger
-        try:
-            atr_pct = self._compute_atr_pct(ticker) if ticker else 0.0
-        except Exception:
-            atr_pct = 0.0
+        if atr_pct is None:
+            try:
+                atr_pct = self._compute_atr_pct(ticker) if ticker else 0.0
+            except Exception:
+                atr_pct = 0.0
         threshold = max(settings.RL_ATR_THRESHOLD_FLOOR, settings.RL_ATR_THRESHOLD_MULTIPLIER * atr_pct)
         return abs(price_error_pct) > threshold
 
     def _compute_atr_pct(self, ticker: str = "") -> float:
-        """14-day ATR as % of price. Returns 0.0 on failure (caller uses floor)."""
+        """14-day ATR as % of price. Returns 0.0 on failure (caller uses floor).
+        FIX-038: from the one price-history fetcher; its old module
+        (core.data.fetchers.price) was removed on 17 May, and the import
+        failed silently, so every review's trigger was the 1.5% floor."""
         try:
+            from core.intelligence.algorithms.indicators.fetcher import get_price_history
             from core.intelligence.rl.algorithms.price_interpolator import compute_atr_pct
-            from core.data.fetchers.price import get_price_history
             ohlcv = get_price_history(ticker, years=1)
             return compute_atr_pct(ohlcv)
-        except Exception:
+        except Exception as exc:
+            logger.warning("[thesis_reviewer] %s: ATR unread, the review trigger is the "
+                           "floor: %s", ticker, exc)
             return 0.0
 
     def review(

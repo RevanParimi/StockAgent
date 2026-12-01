@@ -560,6 +560,13 @@ portfolio:
   # one review run (it sells the units to cash), then roll the code back.
   park_idle_cash_in_index: false
   park_min_trade_inr: 25000
+  # FLOOR-2 (owner, 1 Dec 2026): in shadow, each review records the active-share
+  # rule's target (the share of equity in stocks, 40% to 80%, stepped monthly on
+  # the graded picks' lead over the NIFTY 50 and a size-matched index) beside the
+  # regime's target, for a portfolio that parks its idle cash; nothing is traded
+  # on it (core/portfolio/active_share.py; the rule is fixed in the code). The
+  # weekly scorecard shows what the book would have held. Off stops the rows.
+  active_share_shadow: true
   # Per portfolio (user id): any of the three keys above, deploy_idle_cash,
   # park_idle_cash_in_index, and deploy_target_invested_pct, whose regimes
   # replace those it names.

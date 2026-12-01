@@ -544,6 +544,14 @@ def run_post_review_pipeline(review_date: date) -> dict:
             logger.warning("[portfolio_pipeline] value point failed for %s (non-fatal): %s",
                            user_id, exc)
             steps_failed["value_point"] += 1
+        # FLOOR-2: the active-share rule's shadow row, after the day's trades
+        # and point; it trades nothing.
+        try:
+            from core.portfolio import active_share
+            active_share.write_day(store, store.load(), closes, review_date)
+        except Exception as exc:
+            logger.warning("[portfolio_pipeline] active-share shadow failed for %s "
+                           "(non-fatal): %s", user_id, exc)
 
         # Step 3.6 — ledger ⇄ portfolio reconciliation (AUD-006, detect+alert).
         try:

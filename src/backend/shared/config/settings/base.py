@@ -877,6 +877,9 @@ PORTFOLIO_OVERRIDES: dict = dict(cfg("portfolio.overrides", fallback={}) or {})
 PORTFOLIO_PARK_IDLE_CASH_IN_INDEX: bool = bool(cfg("portfolio.park_idle_cash_in_index",
                                                    fallback=False))
 PORTFOLIO_PARK_MIN_TRADE_INR: float = float(cfg("portfolio.park_min_trade_inr", fallback=25000.0))
+# FLOOR-2: the active-share rule's daily shadow row (core/portfolio/active_share.py),
+# for a portfolio that parks its idle cash; it trades nothing. Off stops the rows.
+PORTFOLIO_ACTIVE_SHARE_SHADOW: bool = bool(cfg("portfolio.active_share_shadow", fallback=True))
 
 ADVISOR_ENABLED: bool = bool(cfg("advisor.enabled", env="ADVISOR_ENABLED", fallback=True))
 ADVISOR_NARRATE: bool = bool(cfg("advisor.narrate", fallback=True))

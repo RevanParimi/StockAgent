@@ -1,6 +1,7 @@
 # ATTR-1 receipt — where the September-November gap to the NIFTY 50 came from
 
-**Status: implemented, `review_required`.** Card [ATTR-1](../stories/ATTR-1.md), the owner's word
+**Accepted by its fresh review** ([ATTR-1-review.md](ATTR-1-review.md); merged as `f6042fe`):
+the headline numbers re-derived; stage 3's figures restated there without funds (F1). Card [ATTR-1](../stories/ATTR-1.md), the owner's word
 of 1 Dec 2026 ("run the attribution"; CLAUDE.md section 9). Profit-path step: **measure** (for
 invest, hold and sell). Audit: [decision-path audit](../../../audit/2026-12-01-decision-path-audit.md),
 gap 1.
@@ -34,7 +35,7 @@ screen's top ranks; and the book's own gap is almost all its idle cash.**
    screens, median +3.00, 12 of 14 (PR-041's corrected figures: +2.80, +3.08, 12 of 14). Against
    its own size-matched index +2.25. *How sure:* as PR-041; this is the one stage with a measured
    edge.
-3. **Deep dive: cannot be told; it leans negative against the screen's own ranking.** The stocks
+3. **Deep dive: cannot be told; it leans negative against the screen's own ranking.** *(Review F1: with the funds in the cut before 23 Oct left out, shelved less top N is -9.17 at 30 sessions, 22 stocks; see the review.)* The stocks
    the run shelved against the cut they came from: **+0.46** at 30 sessions (median -0.15; 9
    screens, 26 stocks) and -0.12 at 10 (14 screens, 55 stocks). Against the cut's top N by screen
    rank (N = the number shelved): **-3.58** at 30 (median -4.84, ahead in 4 of 9) and -2.61 at 10

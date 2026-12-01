@@ -1,17 +1,16 @@
-# Current handoff - 2026-12-01 (ATTR-1 implemented; next its fresh review)
+# Current handoff - 2026-12-01 (ATTR-1 accepted; next FLOOR-1)
 
 ## Now
 
-- **Next: ATTR-1's fresh-session review** (Opus; [receipt](evidence/ATTR-1.md); code on
-  `story/ATTR-1`, `f2cc957`): re-derive the headline numbers from `analysis_data/attr1/`.
-  Then [FLOOR-1](stories/FLOOR-1.md), [FLOOR-2](stories/FLOOR-2.md) (shadow), the three queued
-  runs, [MOD-5](stories/MOD-5.md). Why: [the audit](../../audit/2026-12-01-decision-path-audit.md).
-- **ATTR-1's answer** (1 Dec evening, read-only at your word): the ideas' gap to the NIFTY 50 is
-  **size**. From 29 Aug the screen's universe (about 77% small and micro) trailed it by 7.7 points
-  at 30 sessions, 7.1 of them its size-matched index; the screen added +2.2; the dive's picks
-  trailed the screen's own top ranks (-3.6, 26 stocks: weak). The book's -7.9 points since 28 Aug
-  is idle cash (-7.5). Recommendations for FLOOR-2 and the audit's step 4 in the receipt.
-- **ATLAS-4 done** ([receipt](evidence/ATLAS-4.md)): M1 to M4 in the Atlas; B-141 to B-143.
+- **Next: [FLOOR-1](stories/FLOOR-1.md)** (decision path, Opus): idle cash held in a NIFTY 50
+  ETF. Then [FLOOR-2](stories/FLOOR-2.md) (shadow; its picks are companies only), the three
+  queued runs, [MOD-5](stories/MOD-5.md). Why: [the audit](../../audit/2026-12-01-decision-path-audit.md).
+- **ATTR-1 done** ([review](evidence/ATTR-1-review.md); merged as `f6042fe`; read-only report):
+  the ideas' gap to the NIFTY 50 is **size**. From 29 Aug the screen's universe (about 77% small
+  and micro) trailed it by 7.7 points at 30 sessions, 7.1 of them its size-matched index; the
+  screen added +2.0 to +2.2. The dive's picks trailed the screen's own top ranks: -9.2 with the
+  funds in the cut before 23 Oct left out (22 stocks: weak; review F1, B-144). The book's -7.9
+  points since 28 Aug is idle cash (-7.5). Recommendations R1 to R8 in the receipt.
 - **FIX-038 done** ([review](evidence/FIX-038-review.md); merged as `998f50c`, **not
   deployed**: push pending). Stops become 3 × ATR within 12–18%, the trailing stop can fire
   (its peak restarts after a bonus or split), cases get their price. Replay: **no first-run
@@ -42,9 +41,9 @@
   threads and processes; after a redeploy check `~/devbox/boot.log`.
 - **Git:** CI green on `a1fab4c` (run 46397978645; Railway `e394416a` SUCCESS, `/health` 200).
   Unpushed on `main`: from `22095a8` (LOG-2 C2's records) through the merges `eb659b3` (LOG-2)
-  and `998f50c` (FIX-038) to ATTR-1's records: push pending, next window **2 Dec 00:10 IST**,
-  after the full suite on that commit. `story/ATTR-1` stays local until its review. The next
-  session runs `check_github_ci.py` after a push.
+  and `998f50c` (FIX-038) and `f6042fe` (ATTR-1) to ATTR-1's review records: push pending, next
+  window **2 Dec 00:10 IST**, after the full suite on that commit. The next session runs
+  `check_github_ci.py` after a push.
 
 ## Waits for you
 

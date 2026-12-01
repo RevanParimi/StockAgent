@@ -7,6 +7,10 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+- **Moved 1 Dec 2026 by ATTR-1's review** (from the current section):
+
+- **ATLAS-4 done** ([receipt](evidence/ATLAS-4.md)): M1 to M4 in the Atlas; B-141 to B-143.
+
 - **Moved 1 Dec 2026 by ATLAS-4** (from the current section):
 
 - **MOD-4 done** ([deep dive](../../modules/M4-learning.md), [receipt](evidence/MOD-4.md);

@@ -18,6 +18,8 @@ far behind the market for long.
    floor and a ceiling (for example 40% to 80% of equity), stepping up when the active picks beat
    the NIFTY 50 and the size-matched index over a rolling window, and down when they trail; the
    rest sits in the ETF (FLOOR-1). Exact values come from ATTR-1's recommendation.
+   *From ATTR-1's fresh review (F1):* the active picks are companies only. The FLOOR-1 ETF
+   and any other fund the book holds are never counted as picks, nor bucketed by size.
 2. **Shadow first:** each day the rule's target is computed and recorded beside the current one;
    nothing is traded on it. The scorecard shows what the book would have held.
 3. Switching it on needs the owner's word, after at least four weeks of shadow rows.

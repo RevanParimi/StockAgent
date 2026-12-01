@@ -9,8 +9,8 @@
     "production_modified": false
   },
   "active_task": null,
-  "next_task": "FLOOR-1",
-  "next_phase": "1 Dec 21:35: FLOOR-1 implemented on story/FLOOR-1 (05d8ebb, review_required; evidence/FLOOR-1-implementation.md). NEXT its fresh review (decision path, Opus, REVIEW.md). Then FLOOR-2 (shadow), YARD-1, SHADOW-1 (owner, 1 Dec), the three queued runs, MOD-5 and the Atlas. Push pending: next window 2 Dec 00:10 IST, full suite first; FLOOR-1 only after acceptance. Read HANDOFF.md.",
+  "next_task": "FIX-046",
+  "next_phase": "1 Dec 21:45: FLOOR-1 accepted by its fresh review and merged as c4e00ac (done, not deployed; evidence/FLOOR-1-review.md). NEXT FIX-046 (light: the morning brief must not read an index-fund sale as the day's exit; lands with or soon after FLOOR-1's deploy). Then FLOOR-2 (shadow), YARD-1, SHADOW-1, the three queued runs, MOD-5 and the Atlas. Push pending: next window 2 Dec 00:10 IST, full suite first. Watch FLOOR-1-W1 from Tue 8 Dec. Read HANDOFF.md.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -439,6 +439,15 @@
       "check": "Read-only (evidence/FIX-038-review.md, 'Production'): railway ssh from StockAgent, the review's probe (analysis_data/fix038-review/w1_probe.py) in /app with the deploy day (IST, YYYY-MM-DD); it opens nothing for writing and prints counts only: the advice rows since (the stop's spread; stop_breach, trailing_stop_breach and case_broken rows), the cases opened before the deploy (with a price, a stop price, still marked for a retry), the graded days with a volume ratio, and the readers' WARNING lines in app_logs. Pass: at least one advice row's stop above 12% and none outside 12-18%; 10 or more cases opened before the deploy carry a price and none still says the ATR is unknown; no 'ATR computation failed', 'peak close unread', 'unknown shape' or 'download holds' line; each trailing_stop_breach row checked against NSE's closes (its peak a real close after the buy or the last change of basis; B-122). The volume ratio is counted, not a pass rule (B-120). Fail: any of these missed; a miss becomes a BACKLOG entry or a card.",
       "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).",
       "record_in": "docs/planning/PI-2026-09/evidence/FIX-038-review.md (its 'Production' section) and STATE/HANDOFF"
+    },
+    {
+      "id": "FLOOR-1-W1",
+      "story": "FLOOR-1",
+      "due_ist": "after the fifth weekday 16:30 IST review that follows the deploy carrying FLOOR-1 (the merge c4e00ac), from 17:15 IST (Tue 8 Dec if the runner pushes in the 2 Dec 00:10 window), deadline 15 sessions after the deploy (Tue 22 Dec if deployed 2 Dec)",
+      "status": "pending",
+      "check": "Read-only (evidence/FLOOR-1-review.md, 'Production'): railway ssh from StockAgent, a probe that opens nothing for writing and prints counts and amounts only, from the primary book's portfolio.json, ledger and value points since the deploy, and app_logs. Pass: the first run has one PARK row and leaves cash under Rs 10,000 + Rs 25,000 + one unit's price (on a defensive day, stocks plus index within the regime's share plus one least trade); each DEPLOY, ADD or SWITCH buy that cash alone could not pay has its UNPARK row just before it; no NIFTYBEES among the holdings and no advice row for it; every value point since carries parked and its market_value includes it; reconcile clean; no 'parking failed' line. Fail: any of these missed; a miss becomes a BACKLOG entry or a card.",
+      "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).",
+      "record_in": "docs/planning/PI-2026-09/evidence/FLOOR-1-review.md (its 'Production' section) and STATE/HANDOFF"
     }
   ],
   "status_definitions": {
@@ -3290,18 +3299,41 @@
       "points": 3,
       "priority": "P0",
       "scope": "planned",
-      "status": "review_required",
+      "status": "done",
       "origin": "The owner's word of 1 Dec 2026 in a manual session ('run the attribution and approve the benchmark floor'), on docs/audit/2026-12-01-decision-path-audit.md",
       "depends_on": [],
       "lane": "decision path",
       "review_lane": "decision path: what is bought, sold or held, and how the book's money is held; Opus; fresh-session review (AGENTS.md step 4)",
-      "sequencing_note": "Owner, 1 Dec 2026: first in the queue, before the three queued runs and the Atlas; dated production checks keep their dates.",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/FLOOR-1-implementation.md",
+      "review_receipt": "docs/planning/PI-2026-09/evidence/FLOOR-1-review.md",
+      "reviewed_revision": "05d8ebb (merged to main as c4e00ac)",
+      "routed_findings": ["F1 medium (not decision path): the morning brief reads an index-fund sale as the day's exit ('exited NIFTYBEES +4.0% on a thesis break'); light card FIX-046, queued first", "F2 low: two buys into one stock on one day can share an index sale's id; BACKLOG B-145 (with O2, a blocked day's wording)", "F3 low: a NIFTYBEES holding can still be made by the CSV import or before the switch; BACKLOG B-146", "F4 low: ATTR-1's book_trades would count index sales if re-run; BACKLOG B-147"],
+      "production_verification": {"status": "pending_deployment", "evidence": "Accepted 1 Dec 2026 by its fresh review; merged as c4e00ac, not deployed: it goes out with the runner's next push of main (window from 2 Dec 00:10 IST, the full suite first). On for the primary book at the deploy (portfolio.overrides.primary); the first 16:30 review after it parks about Rs 18.8 L at 30 Nov's figures. Watch FLOOR-1-W1 (from the fifth review after the deploy)."},
+      "blocked_reason": null,
+      "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
+    },
+    {
+      "id": "FIX-046",
+      "title": "The morning brief never reads an index-fund sale as the day's exit",
+      "story": "docs/planning/PI-2026-09/stories/FIX-046.md",
+      "sprint": "routed",
+      "points": 1,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "FLOOR-1's fresh review, F1 (autopilot 1201-2132-p4, 1 Dec 2026): the brief's last exit is the last SELL row with a pnl_pct, and an index sale (UNPARK) has one; reproduced: 'Yesterday: autopilot exited NIFTYBEES +4.0% on a thesis break.'",
+      "depends_on": [
+        "FLOOR-1"
+      ],
+      "lane": "light",
+      "review_lane": "light: a sentence in the morning brief, no buy, sell, size or grade; accepted in its own conversation on the full suite and the guards (AGENTS.md step 4)",
+      "sequencing_note": "First, before FLOOR-2 (the review's routine order choice, 1 Dec 2026): it should land with FLOOR-1's deploy or soon after; the first brief it can reach is 4 Dec's.",
+      "implementation_receipt": null,
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
         "status": "not_started",
-        "evidence": "Implemented on story/FLOOR-1, not merged or deployed. On at the deploy for the primary book (portfolio.overrides.primary). First run at 30 Nov's figures (read-only, 1 Dec 21:09 IST): parks about Rs 18.8 L of Rs 18.94 L cash (30 holdings, the maximum; RISK_ON). Watch FLOOR-1-W1 proposed in the receipt, added with acceptance."
+        "evidence": null
       },
       "blocked_reason": null
     },
@@ -6268,6 +6300,10 @@
     {
       "date": "2026-12-01",
       "event": "FLOOR-1 IMPLEMENTED -> review_required (autopilot 1201-2044-p3, code-server, Opus 5.5 at xhigh, about 20:44-21:35 IST; receipt evidence/FLOOR-1-implementation.md). story/FLOOR-1 = 05d8ebb on 5f465f3 (one commit; diff 997e8581, manifest 1a046697; full suite PASS): core/portfolio/parking.py and Portfolio.parked (NIFTYBEES beside the holdings, never one); every buy sells units first at the same close; last, calm parks all above the Rs 10,000 floor, RISK_OFF/MACRO_CRISIS keep stocks+index within the regime's share, no regime keeps the units, the switch off sells them; least trade Rs 25,000; value point market_value includes the units (parked beside); scorecard, digest, weekly, API and screens show 'parked in the index'; 28 tests. Switch portfolio.park_idle_cash_in_index off, on for primary. Read-only probe: the first run would park about Rs 18.8 L. YARD-1 and SHADOW-1 (owner's cards, 1 Dec) added after FLOOR-2. next_task FLOOR-1 (its fresh review)."
+    },
+    {
+      "date": "2026-12-01",
+      "event": "FLOOR-1 ACCEPTED by its fresh review -> done (autopilot 1201-2132-p4, code-server, Opus 5.5 at xhigh, from about 21:32 IST; evidence/FLOOR-1-review.md). Reviewed 05d8ebb (digest 997e8581 and manifest 1a046697 verified); merged to main as c4e00ac (no code differs from the tested revision). The review's own cases: over five regimes at constant prices equity fell by exactly the day's charges, each row's charges the cost model's, every buy cash could not pay preceded by its index sale, reconcile clean; the production-scale first run matches a brute-force unit count. 28 + focused 1,225 passed; guards exit 0. F1 medium (not decision path): the morning brief reads an index sale as the day's exit ('exited NIFTYBEES +4.0% on a thesis break'); light card FIX-046 queued first. F2-F4 low: B-145 to B-147. Watch FLOOR-1-W1 added. next_task FIX-046."
     }
   ]
 }

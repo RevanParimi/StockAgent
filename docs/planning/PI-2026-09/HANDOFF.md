@@ -1,17 +1,18 @@
-# Current handoff - 2026-12-01 (FLOOR-1 implemented; next its fresh review)
+# Current handoff - 2026-12-01 (FLOOR-1 accepted; next FIX-046)
 
 ## Now
 
-- **Next: FLOOR-1's fresh review** (Opus, `REVIEW.md`) of `story/FLOOR-1` (`05d8ebb`, local;
-  [receipt](evidence/FLOOR-1-implementation.md)). Then [FLOOR-2](stories/FLOOR-2.md),
-  [YARD-1](stories/YARD-1.md), [SHADOW-1](stories/SHADOW-1.md) (your cards, rows added), the
-  three queued runs, [MOD-5](stories/MOD-5.md).
-- **FLOOR-1 implemented** (not merged): cash above the ₹10,000 floor held in NIFTYBEES beside
-  the holdings; buys sell units first; RISK_OFF and MACRO_CRISIS keep their share. On for your
-  book at its deploy: the first run parks about **₹18.8 L** (30 Nov's figures). Rollback: switch
-  off, one review, then the code.
-- **ATTR-1 done** ([review](evidence/ATTR-1-review.md); `f6042fe`): the ideas' gap to the NIFTY
-  50 is **size**; the book's -7.9 points since 28 Aug is idle cash (-7.5).
+- **Next: [FIX-046](stories/FIX-046.md)** (light): the morning brief reads an index-fund sale
+  as the day's exit ("exited NIFTYBEES +4.0% on a thesis break"; FLOOR-1's review, F1). It
+  should land with the deploy or soon after: the first brief it can reach is 4 Dec's. Then
+  [FLOOR-2](stories/FLOOR-2.md), [YARD-1](stories/YARD-1.md), [SHADOW-1](stories/SHADOW-1.md),
+  the three queued runs, [MOD-5](stories/MOD-5.md).
+- **FLOOR-1 done** ([review](evidence/FLOOR-1-review.md); merged as `c4e00ac`, **not
+  deployed**: push pending). Cash above the ₹10,000 floor held in NIFTYBEES beside the
+  holdings; buys sell units first; RISK_OFF and MACRO_CRISIS keep their share. On for your book
+  at its deploy: the first run parks about **₹18.8 L** (30 Nov's figures). Watch `FLOOR-1-W1`
+  from Tue 8 Dec; B-145 to B-147. Rollback: switch off, one review, then the code.
+- **ATTR-1 done** (`f6042fe`): the ideas' gap to the NIFTY 50 is size; the book's is idle cash.
 - **FIX-038 done** ([review](evidence/FIX-038-review.md); merged as `998f50c`, **not
   deployed**: push pending). Stops become 3 × ATR within 12–18%, the trailing stop can fire
   (its peak restarts after a bonus or split), cases get their price. Replay: **no first-run
@@ -41,10 +42,10 @@
 - **Box:** full suite only via `scripts/ci/guarded_suite.py`; a thread test stays under 100
   threads and processes; after a redeploy check `~/devbox/boot.log`.
 - **Git:** CI green on `a1fab4c` (run 46397978645; Railway `e394416a` SUCCESS, `/health` 200).
-  Unpushed on `main`: from `22095a8` (LOG-2 C2's records) through the merges `eb659b3` (LOG-2)
-  and `998f50c` (FIX-038) and `f6042fe` (ATTR-1) to FLOOR-1's records: push pending, next
-  window **2 Dec 00:10 IST**, after the full suite on that commit; `story/FLOOR-1` is not
-  pushed. The next session runs `check_github_ci.py` after a push.
+  Unpushed on `main`: from `22095a8` (LOG-2 C2's records) through the merges `eb659b3` (LOG-2),
+  `998f50c` (FIX-038), `f6042fe` (ATTR-1) and `c4e00ac` (FLOOR-1) to FLOOR-1's review records:
+  push pending, next window **2 Dec 00:10 IST**, after the full suite on that commit. The next
+  session runs `check_github_ci.py` after a push.
 
 ## Waits for you
 

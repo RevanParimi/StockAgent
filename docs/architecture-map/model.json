@@ -2007,6 +2007,16 @@
   },
   {
    "imports": [
+    "core/config/settings/__init__.py",
+    "scripts/missed_risers.py",
+    "scripts/screen_cut.py"
+   ],
+   "lines": 739,
+   "owner": "M11.2",
+   "path": "scripts/attribution.py"
+  },
+  {
+   "imports": [
     "core/discovery/shelf.py",
     "core/portfolio/cases.py",
     "core/portfolio/store.py"
@@ -9709,7 +9719,8 @@
       "core/intelligence/rl/eval/*.py",
       "src/backend/shared/schemas/scorecard.py",
       "scripts/missed_risers.py",
-      "scripts/screen_cut.py"
+      "scripts/screen_cut.py",
+      "scripts/attribution.py"
      ],
      "id": "M11.2",
      "logic": [
@@ -9729,7 +9740,7 @@
       },
       {
        "children": [],
-       "text": "Two screen reports run by hand (read only): missed risers (hindsight), and\nwhether the screen's cut chooses, graded forward from each stored screen"
+       "text": "Three reports run by hand (read only): missed risers (hindsight), whether\nthe screen's cut chooses, graded forward from each stored screen, and the\nattribution by stage (universe, screen, deep dive, conviction, book)\nagainst the NIFTY 50 and a size-matched index"
       }
      ],
      "name": "Monthly scorecard",
@@ -9742,6 +9753,7 @@
       "core/intelligence/rl/eval/run_eval.py",
       "core/intelligence/rl/eval/scorecard.py",
       "core/intelligence/rl/eval/synthetic.py",
+      "scripts/attribution.py",
       "scripts/missed_risers.py",
       "scripts/screen_cut.py",
       "src/backend/shared/schemas/scorecard.py"
@@ -11028,7 +11040,7 @@
   ]
  },
  "stamp": {
-  "commit": "0eac9b932049bfead8ae86b219fb958f3aaa463f",
+  "commit": "7ba0d523db319ee9ee13de2ca6aecf758db337bd",
   "uncommitted_code": true
  },
  "stores": [

@@ -3671,6 +3671,33 @@ one market period, and neighbouring screens' windows overlap. It changes
 nothing: a change to the screen's signals, weights, floors or cut would be its
 own change.
 
+**Where the gap to the NIFTY 50 came from** (`scripts/attribution.py`, a
+read-only report run by hand). It cuts the path from the market to the book
+into stages, each graded on the same dates as the screen-cut report (entry at
+the close after the run, 10, 30 and 60 sessions, the same price view):
+(1) the screen's *universe* (its cut, the rest inside its floors and its
+guards' rejected, equally weighted) against the NIFTY 50, the NIFTY 500 and a
+*size-matched index*, the mix of index returns its stocks' sizes call for (a
+NIFTY 100 member counts as the NIFTY 100, a NIFTY MIDCAP 150 member as that
+index, a NIFTY SMALLCAP 250 member as that, any other as the NIFTY MICROCAP
+250; today's lists); (2) the cut against the universe and the rest; (3) of the
+cut, the stocks the run shelved against the cut, its top N by rank (N = the
+number shelved), the stocks the run did not dive, and those it dived and did
+not shelve; (4) the run's dives by conviction band (below 0.55, 0.55-0.62,
+0.62-0.70, 0.70 and above) against the cut; (5) the paper book against its own
+equity held in the NIFTY 50, in rupees and in points, split into its idle cash
+(the cash times the index's move) and its holdings, each idea buy against the
+idea's entry and each sale against holding on 10 and 30 sessions. Dived means
+a score-history analysis on the run's Saturday from 12:25 IST; shelved, an
+`added` or `redived` shelf event that day. Over the screens it prints each
+stage's mean and median difference, every screen weighted equally, with the
+screens and stocks counted, pooled before and from a split date (the score
+history's start). It needs a folder of index closes and memberships
+(`--indices`) and tests nothing against a rule. Example: a universe that
+averages -3.0% at 30 sessions while the NIFTY 50 rises 4.0% and its
+size-matched index falls 2.5% trails the NIFTY 50 by 7.0 points, 6.5 of them
+its size. It changes nothing.
+
 **Limits.**
 
 - Without a Surveillance Indicator report of the last 7 days, a stock under

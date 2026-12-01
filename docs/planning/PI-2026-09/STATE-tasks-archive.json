@@ -2850,6 +2850,13 @@
       "fields": {
         "sequencing_note": "Owner, 1 Dec 2026: first in the queue, before the three queued runs and the Atlas; dated production checks keep their dates."
       }
+    },
+    {
+      "id": "YARD-1",
+      "moved": "2026-12-01",
+      "fields": {
+        "sequencing_note": "Owner, 1 Dec 2026: after FLOOR-2, YARD-1 then SHADOW-1; no live selection change before them."
+      }
     }
   ]
 }

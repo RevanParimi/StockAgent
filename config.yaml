@@ -1173,7 +1173,7 @@ audit:
   max_bench_lag_pct: 10.0      # portfolio trailing NIFTY by more than this over 60d
   max_news_blind_rate: 0.20    # F1's blind-rate ceiling — currently log-only
   conviction_flat_spread: 1.0  # top-minus-bottom decile spread, in pp
-  # YARD-1: each idea (dive, screen, bare, shelf lanes) also against the index of
+  # YARD-1: each idea (dive, screen, bare, shelf) and holding (advice) also against the index of
   # companies its size (core/audit/size_yard.py); NSE's lists and closes cached here.
   size_yard_enabled: true
   size_yard_dir: data/market_cache/size_yard

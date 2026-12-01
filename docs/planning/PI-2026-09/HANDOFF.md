@@ -1,30 +1,31 @@
-# Current handoff - 2026-12-02 (YARD-1 implemented; next its fresh review)
+# Current handoff - 2026-12-02 (YARD-1 accepted; next SHADOW-1)
 
 ## Now
 
-- **Next: YARD-1's fresh review** (decision path, Opus) of `8abdd4e` on
-  `story/YARD-1` ([receipt](evidence/YARD-1-implementation.md), full suite PASS): each idea and
-  holding against the index of companies its size, beside the NIFTY 50; a scorecard line;
-  FLOOR-2 reads it; nothing trades on it. Then [SHADOW-1](stories/SHADOW-1.md), the three
+- **Next: [SHADOW-1](stories/SHADOW-1.md)** (decision path, Opus): two shadow shelves beside the
+  live one (the dive as a veto; a size-balanced cut); switching needs your word. Then the three
   queued runs, [MOD-5](stories/MOD-5.md).
-- **FLOOR-2 done** ([review](evidence/FLOOR-2-review.md); `0c83f15`, **not deployed**),
-  shadow only: a rule sets the share in stocks (40% to 80%, read monthly from the BUY dives'
-  lead over the NIFTY 50 and the size-matched index) beside the regime's 80%; nothing traded; a
-  scorecard line. **B-149** (refused dives and re-dives count as picks) is due before the first
-  read after YARD-1's deploy, which sizes every past grade (1 Jan if deployed in December).
-  `FLOOR-2-S1` from 1 Jan; switching on needs your word.
-- **FIX-046 done** ([receipt](evidence/FIX-046.md); **not deployed**): the brief never reads an
+- **Live since Wed 2 Dec 03:33 IST:** the runner pushed `1184223` (38 commits; Railway
+  `65bc90f2` SUCCESS, `/health` 200 at 03:43): FIX-038, FLOOR-1, FIX-046, FLOOR-2, LOG-2 C2.
+- **YARD-1 done** ([review](evidence/YARD-1-review.md); `de77014`, **not deployed**): each idea
+  and holding against the index of companies its size, beside the NIFTY 50; the line "Against
+  their size"; FLOOR-2 reads it; nothing trades on it. Watch `YARD-1-W1` from Mon 7 Dec. B-150.
+- **FLOOR-2 done** ([review](evidence/FLOOR-2-review.md); `0c83f15`, live), shadow only: a
+  rule sets the share in stocks (40% to 80%, monthly, from the BUY dives' lead over both
+  yardsticks); nothing traded. **B-149** is due before the first read after YARD-1's deploy
+  (1 Jan if deployed in December). `FLOOR-2-S1` from 1 Jan; switching on needs your word.
+- **FIX-046 done** ([receipt](evidence/FIX-046.md); live): the brief never reads an
   index sale as the day's exit. Watch `FIX-046-W1` from Tue 8 Dec. B-148.
-- **FLOOR-1 done** ([review](evidence/FLOOR-1-review.md); merged as `c4e00ac`, **not
-  deployed**). Cash above the ₹10,000 floor held in NIFTYBEES beside the
-  holdings; buys sell units first; RISK_OFF and MACRO_CRISIS keep their share. On for your book
-  at its deploy: the first run parks about **₹18.8 L** (30 Nov's figures). Watch `FLOOR-1-W1`
+- **FLOOR-1 done** ([review](evidence/FLOOR-1-review.md); `c4e00ac`, **live**). Cash above
+  the ₹10,000 floor held in NIFTYBEES beside the
+  holdings; buys sell units first; RISK_OFF and MACRO_CRISIS keep their share. On for your book:
+  **today's 16:30 review parks about ₹18.8 L** (30 Nov's figures). Watch `FLOOR-1-W1`
   from Tue 8 Dec; B-145 to B-147. Rollback: switch off, one review, then the code.
-- **FIX-038 done** ([review](evidence/FIX-038-review.md); `998f50c`, **not deployed**): stops
+- **FIX-038 done** ([review](evidence/FIX-038-review.md); `998f50c`, live): stops
   3 × ATR within 12–18%, the trailing stop can fire; replay: **no first-run sale or trim**.
-  Watch `FIX-038-W1` after the deploy.
-- **LOG-2 done** ([C2 review](evidence/LOG-2-C2-review.md); `eb659b3`, C2 **not deployed**):
-  watches `LOG-2-W1` to `W4` (`W4` after C2's deploy). B-96 to B-100.
+  Watch `FIX-038-W1` from today's 16:30 review.
+- **LOG-2 done** ([C2 review](evidence/LOG-2-C2-review.md); `eb659b3`, C2 live):
+  watches `LOG-2-W1` to `W4` (`W4` from today's 16:30 review). B-96 to B-100.
 - **Box, 30 Nov 07:03:** the 1,000-task cap was hit (fixed in LOG-1; report "open"). **Sunday
   report, 29 Nov:** 0 failed, none overdue.
 - **28 Nov reads:** `PR-032-C1` passed (PR-032 waits for its bench); `PR-038-R1` an early fail.
@@ -42,11 +43,10 @@
 - **Production reads:** read-only at your standing word; spending or writing needs yours.
   **Box:** full suite only via `guarded_suite.py`; thread tests under 100; after a redeploy
   check `~/devbox/boot.log`.
-- **Git:** CI green on `a1fab4c` (run 46397978645; Railway `e394416a` SUCCESS, `/health` 200).
-  Unpushed on `main`: from `22095a8` (LOG-2 C2's records) through the merges `eb659b3` (LOG-2),
-  `998f50c` (FIX-038), `f6042fe` (ATTR-1), `c4e00ac` (FLOOR-1) and `0c83f15` (FLOOR-2) to
-  YARD-1's records: push pending (the runner pushes in the window after the full suite;
-  YARD-1's code waits on its branch). After a push, run `check_github_ci.py`.
+- **Git:** CI green on `a1fab4c` (run 46397978645). `1184223` pushed 03:33 IST by the runner
+  (full suite first): its CI run 46755630433 was still running at 03:46, so **read it again**
+  (`check_github_ci.py`). Unpushed on `main`: `de77014` (YARD-1's merge) and its records: push
+  pending (the runner, in the window, after the full suite).
 
 ## Waits for you
 

@@ -733,3 +733,13 @@ watches:
     due: 2027-01-01
     deadline: 2027-01-22
     action: "STATE pending_production_checks, row FLOOR-2-S1, has the command and the pass rule."
+
+  - id: YARD-1-W1
+    story: YARD-1
+    title: "Each idea and holding carries its figure against companies its size, from NSE's own closes"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-07
+    due: 2026-12-07
+    deadline: 2026-12-18
+    action: "STATE pending_production_checks, row YARD-1-W1, has the command and the pass rule."

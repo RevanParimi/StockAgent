@@ -9,8 +9,8 @@
     "production_modified": false
   },
   "active_task": null,
-  "next_task": "YARD-1",
-  "next_phase": "2 Dec 03:30: YARD-1 implemented on story/YARD-1 (8abdd4e, review_required; each idea and holding against companies its size, beside the NIFTY 50; nothing trades on it; evidence/YARD-1-implementation.md). NEXT its fresh review (decision path, Opus, REVIEW.md). Then SHADOW-1, the three queued runs, MOD-5. B-149 due before the first FLOOR-2 read after YARD-1's deploy. Push pending (the runner, in the window). Read HANDOFF.md.",
+  "next_task": "SHADOW-1",
+  "next_phase": "2 Dec 03:46: YARD-1 accepted by its fresh review, merged as de77014, not deployed (evidence/YARD-1-review.md; F1, F2 low to B-150). 1184223 is live since 03:33 IST (FLOOR-1 parks at today's 16:30 review). NEXT SHADOW-1 (decision path, Opus): two shadow shelves; switching needs the owner's word. Then the three queued runs, MOD-5. B-149 due before the first FLOOR-2 read after YARD-1's deploy. Push pending (the runner, in the window). Read HANDOFF.md.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -466,6 +466,15 @@
       "check": "Read-only (evidence/FLOOR-2-implementation.md, 'Production check'; evidence/FLOOR-2-review.md, 'Production'): railway ssh from StockAgent, a probe that opens nothing for writing and prints dates, counts and amounts only, from the primary book's active_share_shadow.jsonl, ledger, value points and weekly scorecards since the deploy, and the auditor's dive rows of each read's window. Pass: one row per review day; the first row 'start' at 40%; every target within 40% and 80% in steps of 10; a read only at the start or a month's first review; each read's step re-derived by hand from its recorded measure by the pre-registered rule; no ledger row from the rule; each weekly scorecard since carries the line 'Active share (shadow)'. Report beside it, for BACKLOG B-149: each read window's distinct stocks against its picks, and its band-BUY dives the model rated other than BUY (dives.jsonl). The read prices the difference between the target and the book over the period. Fail: any of these missed; a miss becomes a BACKLOG entry or a card. Then the owner decides whether to switch the rule on.",
       "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).",
       "record_in": "docs/planning/PI-2026-09/evidence/FLOOR-2-review.md (its 'Production' section) and STATE/HANDOFF"
+    },
+    {
+      "id": "YARD-1-W1",
+      "story": "YARD-1",
+      "due_ist": "after the fifth 23:45 IST nightly grading and the first Sunday 18:00 IST weekly scorecard that follow the deploy carrying YARD-1 (the merge de77014): from Mon 7 Dec if the runner deploys it on 2 Dec; deadline Fri 18 Dec",
+      "status": "pending",
+      "check": "Read-only (evidence/YARD-1-implementation.md, 'Production check'; evidence/YARD-1-review.md, 'Production'): railway ssh from StockAgent, a probe that opens nothing for writing and prints dates and counts only, from the default user's size_grades.jsonl and advice_outcomes.jsonl and the nightly job's log line. Pass: the size summary ('size-matched:') is logged each night since the deploy; at least 95% of the company rows of the dive, screen, bare, shelf and advice lanes graded two nights before carry a size row, and none is a fund; no key has two lines; for three size rows picked at random both index closes equal NSE's published closes for their sessions (public data) and the figure re-derives by hand; the weekly scorecard since carries the line 'Against their size'. Report beside it, for BACKLOG B-150: any size row pending more than five sessions and its session. Fail: any of these missed; with every row pending, NSE is unreachable from production: a FIX card; another miss becomes a BACKLOG entry or a card.",
+      "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).",
+      "record_in": "docs/planning/PI-2026-09/evidence/YARD-1-review.md (its 'Production' section) and STATE/HANDOFF"
     }
   ],
   "status_definitions": {
@@ -3054,7 +3063,7 @@
       "reviewed_revision": "e209385277efa8a4be4aa3e111ce0c63c4bf60cb (story/LOG-2, step C2), merged into main as eb659b3; steps B and C1 reviewed as 4caa0b4 (27e1da6) and 74bb70f (036714e)",
       "production_verification": {
         "status": "pending_observation",
-        "evidence": "Step A accepted 30 Nov 2026 (light) and deployed as 403bc8a (Railway 8fdf0c8f SUCCESS, /health 200, CI green run 46367396509); watch LOG-2-W1. Step B accepted 30 Nov by its fresh review, merged as 27e1da6, deployed with 3c75d7e (Railway 285011e7 SUCCESS 13:56 IST, /health 200 at 14:23 IST, CI green run 46381784270); watch LOG-2-W2 from 1 Dec. Step C1 accepted 30 Nov by its fresh review, merged as 036714e, live since a1fab4c (Railway e394416a SUCCESS 15:43 IST, /health 200, CI green run 46397978645); watch LOG-2-W3. Step C2 accepted 30 Nov by its fresh review and merged as eb659b3; it deploys with the runner's next push in a job-free window (not 1 Dec); watch LOG-2-W4 from the first weekday 16:30 review after that deploy."
+        "evidence": "Step A accepted 30 Nov 2026 (light) and deployed as 403bc8a (Railway 8fdf0c8f SUCCESS, /health 200, CI green run 46367396509); watch LOG-2-W1. Step B accepted 30 Nov by its fresh review, merged as 27e1da6, deployed with 3c75d7e (Railway 285011e7 SUCCESS 13:56 IST, /health 200 at 14:23 IST, CI green run 46381784270); watch LOG-2-W2 from 1 Dec. Step C1 accepted 30 Nov by its fresh review, merged as 036714e, live since a1fab4c (Railway e394416a SUCCESS 15:43 IST, /health 200, CI green run 46397978645); watch LOG-2-W3. Step C2 accepted 30 Nov by its fresh review and merged as eb659b3; Deployed 2 Dec 2026 03:33 IST with 1184223 (the runner's push of 38 commits; Railway 65bc90f2 SUCCESS, /health 200 at 03:43 IST; CI run 46755630433 still running at 03:46 IST). Watch LOG-2-W4 from the first weekday 16:30 review after that deploy."
       },
       "blocked_reason": null,
       "routed_findings": "Opus check of step A: M1, M2 and L3, L4, L6 fixed in the documents and tests; L1, L2 fixed in the guard (a swap between two file removals in one function still passes); L5 by design, in KT. The unreadable lesson cold store is step B item 3; history_days 0 deleting every price file -> BACKLOG B-96. Fresh review of step B (evidence/LOG-2-B-review.md): no critical, high or medium; L1 (an account-deletion step that fails, the new archive erasures included, is never finished by itself; since step B a failed chat-archive erasure could leave the whole chat history) -> BACKLOG B-97. Fresh review of step C1 (evidence/LOG-2-C1-review.md): no critical, high or medium; L1 (the IPO archive holds each row as the model reads it, not as stored; a field removed from either model would be lost from kept and archived rows) -> BACKLOG B-98. Step C2 implementation: push subscriptions listed disposable; a 400/403 prune removing every subscription after a wrong push key -> BACKLOG B-99; the IPO history archives model dumps too (added to B-98). Fresh review of step C2 (evidence/LOG-2-C2-review.md): no critical, high or medium; L1 (DELETIONS.md does not name some writes over: an outbox row's retry reason replaced, the dormant Atlas universe's instrument status, cadence and enabled overwritten, and bookkeeping files) -> BACKLOG B-100.",
@@ -3198,8 +3207,8 @@
       "review_receipt": "docs/planning/PI-2026-09/evidence/FIX-038-review.md",
       "reviewed_revision": "aae4a93 (story/FIX-038), merged into main as 998f50c",
       "production_verification": {
-        "status": "pending_deployment",
-        "evidence": "Accepted 1 Dec 2026, merged as 998f50c, not deployed: the runner's next push in a job-free window (Wed 2 Dec from 00:10 IST; none on the 1st). Replay at 30 Nov closes (read-only): no first-run sale or trim, so the push does not wait for the owner's word. Watch FIX-038-W1 from the first weekday 16:30 IST review after the deploy."
+        "status": "pending_observation",
+        "evidence": "Accepted 1 Dec 2026, merged as 998f50c. Deployed 2 Dec 2026 03:33 IST with 1184223 (the runner's push of 38 commits; Railway 65bc90f2 SUCCESS, /health 200 at 03:43 IST; CI run 46755630433 still running at 03:46 IST). Replay at 30 Nov closes (read-only): no first-run sale or trim, so the push does not wait for the owner's word. Watch FIX-038-W1 from the first weekday 16:30 IST review after the deploy."
       },
       "blocked_reason": null,
       "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
@@ -3326,7 +3335,7 @@
       "review_receipt": "docs/planning/PI-2026-09/evidence/FLOOR-1-review.md",
       "reviewed_revision": "05d8ebb (merged to main as c4e00ac)",
       "routed_findings": ["F1 medium (not decision path): the morning brief reads an index-fund sale as the day's exit ('exited NIFTYBEES +4.0% on a thesis break'); light card FIX-046, queued first", "F2 low: two buys into one stock on one day can share an index sale's id; BACKLOG B-145 (with O2, a blocked day's wording)", "F3 low: a NIFTYBEES holding can still be made by the CSV import or before the switch; BACKLOG B-146", "F4 low: ATTR-1's book_trades would count index sales if re-run; BACKLOG B-147"],
-      "production_verification": {"status": "pending_deployment", "evidence": "Accepted 1 Dec 2026 by its fresh review; merged as c4e00ac, not deployed: it goes out with the runner's next push of main (window from 2 Dec 00:10 IST, the full suite first). On for the primary book at the deploy (portfolio.overrides.primary); the first 16:30 review after it parks about Rs 18.8 L at 30 Nov's figures. Watch FLOOR-1-W1 (from the fifth review after the deploy)."},
+      "production_verification": {"status": "pending_observation", "evidence": "Accepted 1 Dec 2026 by its fresh review; merged as c4e00ac. Deployed 2 Dec 2026 03:33 IST with 1184223 (the runner's push of 38 commits; Railway 65bc90f2 SUCCESS, /health 200 at 03:43 IST; CI run 46755630433 still running at 03:46 IST). On for the primary book at the deploy (portfolio.overrides.primary); the first 16:30 review after it parks about Rs 18.8 L at 30 Nov's figures. Watch FLOOR-1-W1 (from the fifth review after the deploy)."},
       "blocked_reason": null,
       "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
@@ -3346,7 +3355,7 @@
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-046.md",
       "review_receipt": null,
       "reviewed_revision": null,
-      "production_verification": {"status": "pending_deployment", "evidence": "Accepted 1 Dec 2026 in its own conversation (autopilot 1201-2145-p5, light, accepted without a fresh-session review; Sonnet built, Opus checked: accept, one low documentation gap fixed); one commit on main with these records, base 85f481a. Not deployed: it goes out with the runner's next push of main, the same push as FLOOR-1. Watch FIX-046-W1 (with FLOOR-1-W1, from Tue 8 Dec)."},
+      "production_verification": {"status": "pending_observation", "evidence": "Accepted 1 Dec 2026 in its own conversation (autopilot 1201-2145-p5, light, accepted without a fresh-session review; Sonnet built, Opus checked: accept, one low documentation gap fixed); one commit on main with these records, base 85f481a. Deployed 2 Dec 2026 03:33 IST with 1184223 (the runner's push of 38 commits; Railway 65bc90f2 SUCCESS, /health 200 at 03:43 IST; CI run 46755630433 still running at 03:46 IST). Watch FIX-046-W1 (with FLOOR-1-W1, from Tue 8 Dec)."},
       "blocked_reason": null,
       "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
@@ -3367,7 +3376,7 @@
       "review_receipt": "docs/planning/PI-2026-09/evidence/FLOOR-2-review.md",
       "reviewed_revision": "d67cbd7 (merged to main as 0c83f15)",
       "routed_findings": ["F1 low (latent): a band-BUY dive the model rated NEUTRAL, which the shelf refuses since PR-047, counts as a pick (7 of 21 band-BUY dives since 28 Nov; from the 1 Feb 2027 read); BACKLOG B-149 (a), B-55 points to it", "F2 low (latent): a stock's monthly re-dives count as separate picks, so the 10-pick minimum and the median count dives, not stocks (rare today: 2 of 98 stocks with two BUY dives); BACKLOG B-149 (b). Both before the first read whose window has YARD-1's figure on every pick", "N1 nit: the KT's version note said 'on its review branch'; fixed in the records commit"],
-      "production_verification": {"status": "pending_deployment", "evidence": "Accepted 1 Dec 2026 by its fresh review; merged as 0c83f15, not deployed: it goes out with the runner's next push of main (window from 2 Dec 00:10 IST, the full suite first), with FLOOR-1 and FIX-046. From the first 16:30 review after it, the primary book (the one that parks) gets one shadow row a review day; the first starts at 40% with 0 graded picks (every 30-session dive grade so far is a seeded row without a verdict). Nothing is traded on it. Check FLOOR-2-S1 from 1 Jan 2027; switching on needs the owner's word."},
+      "production_verification": {"status": "pending_observation", "evidence": "Accepted 1 Dec 2026 by its fresh review; merged as 0c83f15. Deployed 2 Dec 2026 03:33 IST with 1184223 (the runner's push of 38 commits; Railway 65bc90f2 SUCCESS, /health 200 at 03:43 IST; CI run 46755630433 still running at 03:46 IST). From the first 16:30 review after it, the primary book (the one that parks) gets one shadow row a review day; the first starts at 40% with 0 graded picks (every 30-session dive grade so far is a seeded row without a verdict). Nothing is traded on it. Check FLOOR-2-S1 from 1 Jan 2027; switching on needs the owner's word."},
       "blocked_reason": null,
       "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
@@ -3379,20 +3388,18 @@
       "points": 2,
       "priority": "P1",
       "scope": "planned",
-      "status": "review_required",
+      "status": "done",
       "origin": "The owner's word of 1 Dec 2026 in a manual session ('act on ATTR-1'), on docs/planning/PI-2026-09/evidence/ATTR-1.md and ATTR-1-review.md; recorded in CLAUDE.md section 9; card written by that session, its STATE row added by autopilot 1201-2044-p3",
       "depends_on": [],
       "lane": "decision path",
       "review_lane": "decision path: how ideas and the book are graded; Opus; fresh-session review (AGENTS.md step 4)",
-      "sequencing_note": "Owner, 1 Dec 2026: after FLOOR-2, YARD-1 then SHADOW-1; no live selection change before them.",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/YARD-1-implementation.md",
-      "review_receipt": null,
-      "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_started",
-        "evidence": null
-      },
-      "blocked_reason": null
+      "review_receipt": "docs/planning/PI-2026-09/evidence/YARD-1-review.md",
+      "reviewed_revision": "8abdd4e (merged to main as de77014)",
+      "routed_findings": ["F1 low (latent): a session the NSE calendar counts but NSE never traded leaves each row needing it unsized for good (one NSE call a night; a FLOOR-2 window holding such a pick cannot step up); BACKLOG B-150 (a)", "F2 low (latent, inference): a provisional close read in the trading day (the owner-only /audit/backfill) would stay cached for later rows; BACKLOG B-150 (b); YARD-1-W1 re-derives closes against NSE's", "N1 nit: the config.yaml and schema comments left out the advice lane; fixed in the records commit"],
+      "production_verification": {"status": "pending_deployment", "evidence": "Accepted 2 Dec 2026 by its fresh review; merged as de77014, not deployed: it goes out with the runner's next push of main in a job-free window (the full suite first). The first 23:45 IST grading after it sizes every row already graded (about 30 NSE calls). Nothing trades on it; FLOOR-2's shadow rule reads it. Check YARD-1-W1 from Mon 7 Dec if deployed on 2 Dec."},
+      "blocked_reason": null,
+      "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
     {
       "id": "SHADOW-1",
@@ -4243,8 +4250,8 @@
       "review_receipt": "docs/planning/PI-2026-09/evidence/SA-035-B-review.md",
       "reviewed_revision": "70fc0de (step B; merged as 482645a). Step A was accepted without a fresh-session review (light; eb980ed, evidence/SA-035-A.md)",
       "production_verification": {
-        "status": "pending_deployment",
-        "evidence": "Step A accepted 29 Nov 2026 (light) as eb980ed on main, not pushed (autopilot 1129-0629-p3, outside the push window). After the deploy: SA-035-W1 (the first 06:25 IST read). Step B accepted 29 Nov 2026 by its fresh review (autopilot 1129-0944-p5) for 70fc0de, merged into main as 482645a, not pushed (outside the window); after its deploy SA-035-W2 (7 days of llm_calls rows, [llm] lines and the credits alert). Step C accepted 29 Nov 2026 (light) as 8ef6c9b, not pushed; after its deploy SA-035-W3 (7 days of Serper balance rows and [serper] lines)."
+        "status": "pending_observation",
+        "evidence": "Step A accepted 29 Nov 2026 (light) as eb980ed on main, not pushed (autopilot 1129-0629-p3, outside the push window). After the deploy: SA-035-W1 (the first 06:25 IST read). Step B accepted 29 Nov 2026 by its fresh review (autopilot 1129-0944-p5) for 70fc0de, merged into main as 482645a, not pushed (outside the window); after its deploy SA-035-W2 (7 days of llm_calls rows, [llm] lines and the credits alert). Step C accepted 29 Nov 2026 (light) as 8ef6c9b, not pushed; after its deploy SA-035-W3 (7 days of Serper balance rows and [serper] lines). All three steps deployed with a1fab4c on 30 Nov 2026 (Railway e394416a SUCCESS, /health 200, CI green run 46397978645; found by YARD-1's review, 2 Dec)."
       },
       "blocked_reason": null,
       "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
@@ -6328,6 +6335,10 @@
     {
       "date": "2026-12-02",
       "event": "YARD-1 IMPLEMENTED -> review_required (autopilot 1201-2353-p3, code-server, Opus 5.5 at xhigh; part 1 from about 23:53 IST on 1 Dec, stopped on the usage limit; finished from 02:25 IST on 2 Dec; receipt evidence/YARD-1-implementation.md). story/YARD-1 = 8abdd4e on d469959 (one commit, the WIP folded in; diff 9f00476d, manifest 900c8a4f; full suite PASS (main 9,103 passed, browser 62 passed; peak anon 1,963 MB)): core/audit/size_yard.py grades each idea (dive, screen, bare, shelf) and holding (advice), companies only, against the index of companies its size (NIFTY 100, else MIDCAP 150, else SMALLCAP 250 by NSE's lists read weekly; else MICROCAP 250), from NSE's own closes over the same two sessions as its NIFTY 50 leg (a missing close waits), once, in size_grades.jsonl beside the outcomes (never rewritten), joined on load so FLOOR-2 reads it; after the nightly lanes, a failure never touches the NIFTY 50 grades; the report and the weekly scorecard's line 'Against their size'. Nothing buys, sells or sizes on it. 23 tests; 25 of 25 planted bugs caught. B-149 not fixed (due before the first FLOOR-2 read after the deploy). Proposed watch YARD-1-W1. Next its fresh review."
+    },
+    {
+      "date": "2026-12-02",
+      "event": "YARD-1 ACCEPTED by its fresh review -> done (autopilot 1202-0333-p4, code-server, Opus 5.5 at xhigh, from about 03:33 IST; evidence/YARD-1-review.md). Reviewed 8abdd4e (digest 9f00476d and manifest 900c8a4f verified); merged to main as de77014 (no code differs from the tested revision). 23 story tests; guards OK; focused 692 passed after the merge; the reviewer's cases: the sessions against a hand reference over the real 2026 calendar (990 idea and 990 advice rows, 0 mismatches), NSE's real rows end to end, two gradings at once, 6 of 6 planted bugs caught. F1 and F2 low, latent (a session NSE never traded leaves a row unsized; a provisional close cached) to BACKLOG B-150; N1 (two comments) fixed. Watch YARD-1-W1 from Mon 7 Dec. Also recorded: the runner's 03:33 IST push of 1184223 is live (Railway 65bc90f2 SUCCESS, /health 200): FIX-038, FLOOR-1, FIX-046, FLOOR-2 and LOG-2 C2 pending_observation; SA-035's record corrected (deployed 30 Nov with a1fab4c). Next SHADOW-1."
     }
   ]
 }

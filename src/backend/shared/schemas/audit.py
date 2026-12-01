@@ -87,8 +87,8 @@ class AuditOutcome(BaseModel):
     composite: float | None = None           # screen rows: the screen's composite rank
 
     # YARD-1, joined on load from size_grades.jsonl (SIZE_FIELDS above); the
-    # writer is core/audit/size_yard.py. The dive, screen, bare and shelf lanes
-    # only, companies only; None where not yet measured.
+    # writer is core/audit/size_yard.py. The dive, screen, bare, shelf and advice
+    # lanes only, companies only; None where not yet measured.
     size_index: str = ""                     # "NIFTY 100" | "NIFTY MIDCAP 150" | ... by size
     size_pct: float | None = None            # that index over the NIFTY 50 leg's two sessions
     size_excess_pct: float | None = None     # return_pct - size_pct

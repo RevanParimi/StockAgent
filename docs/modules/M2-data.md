@@ -264,7 +264,7 @@ On 29 Nov to 1 Dec 04:00 each of M2's three jobs' recorded runs was `ok` (5 runs
 | No surveillance report from the last 7 days | the screen's ASM/GSM and suspension guards pass everything; **buying refuses every new position** (`sizing.surveillance_issue`) | the watchdog, after 7 days of dark screens | the first week |
 | NSE market flows fail | an empty answer is kept for the day | nothing stored | B-116 |
 | Serper fails | a `[serper]` line with its class; sections read empty | the 06:25 balance read warns on low credits | the macro jobs still record `ok` (B-115) |
-| The macro reviewer fails | every headline saved as LOW: the brief and chat read HIGH only, the review's fallback HIGH and MEDIUM, so none of them sees it | a warning line | the job records `ok` (B-115) |
+| The macro reviewer fails | every headline saved as LOW: the brief and the chat's automatic context read HIGH only, the review's fallback HIGH and MEDIUM; only the chat's news tool lists them (corrected 1 Dec, ATLAS-4) | a warning line | the job records `ok` (B-115) |
 | Tavily returns nothing | the empty answer is cached for the month; read as `empty` | the health row | B-117; 0 such entries since October **[M]** |
 | The repo-rate parse misses or hits an old article | a constant, or a wrong rate, told as fact | a warning only on the constant | FIX-040 |
 | A one-day price history | technicals and peers raise | a warning; the gate abstains | FIX-038 |

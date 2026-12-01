@@ -7,6 +7,14 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+- **Moved 1 Dec 2026 by ATLAS-4** (from the current section):
+
+- **MOD-4 done** ([deep dive](../../modules/M4-learning.md), [receipt](evidence/MOD-4.md);
+  light, documents only): Opus: accept after fixes, fixed. [FIX-044](stories/FIX-044.md) (an
+  older day read after a newer one moves the regime; rare, none seen) and
+  [FIX-045](stories/FIX-045.md) (the analyst's dossier digest drops guidance and recent
+  observations). B-131 to B-140. December's first start re-reviews 1 Dec (B-138).
+
 - **Moved 1 Dec 2026 by MOD-4** (from the current section):
 
 - **MOD-3 done** ([deep dive](../../modules/M3-research.md), [receipt](evidence/MOD-3.md); light,

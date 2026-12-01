@@ -1,0 +1,282 @@
+# The written parts of M2 Data layer (ATLAS-4). Format: ATLAS-SPEC.md section 5.
+chapters:
+  M2:
+    why:
+      - Every verdict, forecast and trade starts from prices, filings and news from outside sources, and those fail, lag and change shape. M2 fetches them, marks what arrived, and keeps one company straight across renames.
+      - Without it each part would trust whatever came back, and a wrong price or an empty page would look like a fact.
+    example:
+      title: One analysis of a made-up stock
+      note: Made-up stock XYZ. The status words and the effect of a weak section come from the data gate's own rules.
+      steps:
+        - {step: Which company, text: "The ticker is turned into the symbol the price source knows, using the instrument registry first."}
+        - {step: One fetch pass, text: "Ten sections are fetched once. Each gets a status set by the code that fetched it, not by reading its text."}
+        - {step: One source fails, text: "The company news search is refused. The search code logs it and returns nothing, so that section reads empty. The analysis still runs."}
+        - {step: Result, text: "News is not essential, so the run is degraded, not abstained. Had the price history failed, the run would abstain."}
+    check:
+      - q: A source fails while a bundle is built. Does the analysis stop?
+        a: No. The section is marked, for example empty, fallback or failed, and the others go on. The data gate decides later whether the result may be acted on.
+        source: "bundle_builder.py::build_sector_bundle · decision_gate.py::assess_analysis"
+      - q: Which three sections are essential for a verdict that can be acted on?
+        a: fundamentals, technicals and peers with valuation.
+        source: "observability.data_health_essential_sections"
+      - q: A section says ok. Does that mean its content is right?
+        a: No. It means the producer got data. A web search can still return an old or wrong figure.
+        source: "fetch_result.py::FetchResult · services/data/fetchers/macro.py::get_rbi_repo_rate"
+  M2.1:
+    why:
+      - The close decides how a forecast is graded and the price every paper trade is booked at, so it must be right.
+      - One price source once returned another company's price, so the app checks it against the exchange's own figure.
+    example:
+      title: Two sources, one close
+      note: Made-up closes for XYZ, run through the real comparison function with the default 1% tolerance.
+      steps:
+        - {step: Ask both, text: "Yahoo and NSE are each asked for the close."}
+        - {step: Within 1%, text: "They are 0.79% apart, so Yahoo's value is kept and marked agree."}
+        - {step: Too far apart, text: "They are 2.9% apart, so NSE's value wins and a warning is logged."}
+        - {step: One missing, text: "If only one answers, it is used. If neither does, there is no close."}
+      table:
+        head: [Yahoo, NSE, Close used, Marked]
+        rows:
+          - ["1,000", "1,008", "1,000", agree]
+          - ["1,000", "1,030", "1,030", nse]
+          - [none, "1,030", "1,030", nse]
+          - ["1,000", none, "1,000", yfinance]
+          - [none, none, none, none]
+      after:
+        - The comparison looks at values only, not at dates, so an older Yahoo value within 1% reads agree (backlog B-112).
+    check:
+      - q: Yahoo says 1,000 and NSE says 1,030. Which is used?
+        a: NSE's 1,030, because they are more than 1% apart.
+        source: "close_verifier.py::_compare · rl.close_verify_tolerance_pct"
+      - q: The portfolio cannot get any close for a holding. What happens?
+        a: The pricing call raises an error, and the holding is skipped that day. It is never traded at a made-up price.
+        source: "pricing.py::session_close · KT section 6"
+      - q: Asked for the latest price history in the evening, does the app get today's bar?
+        a: No. The request ends before today, so the newest bar is the previous session.
+        source: "indicators/fetcher.py::_price_history"
+  M2.2:
+    why:
+      - The analyst reads one text, built once for each analysis, so every source needed by a verdict is fetched in one place.
+      - Each section carries a status, so a failed or empty fetch can be told apart from good data. Without it, an apology text could pass as evidence.
+    example:
+      title: When the text is too long
+      note: Made-up section lengths. The two cut-off rules are the code's own.
+      steps:
+        - {step: Each section, text: "Each section's text is cut at 2,500 characters."}
+        - {step: Join, text: "The ten sections are joined in a fixed order, each under its own heading."}
+        - {step: Whole cap, text: "The joined text is cut at 18,000 characters. The cut is at the end, so the last sections go first."}
+        - {step: Effect, text: "If the nine earlier sections each fill 2,000 characters, the last one, the company dossier, is cut off entirely."}
+    check:
+      - q: A section's fetcher raises. What does the bundle record?
+        a: The status failed with the error's type, and the section's text says it is unavailable.
+        source: "bundle_builder.py::build_sector_bundle"
+      - q: A producer returns a plain text with no proof of what it is. What status does it get?
+        a: unverified. Only a producer that says its data arrived can read ok.
+        source: "bundle_builder.py::_classify_section"
+      - q: Which section is dropped first when the bundle is too long?
+        a: The dossier, the last section in the fixed order.
+        source: "bundle_builder.py::SectorDataBundle.to_prompt_text · unified_analyst.bundle_max_chars"
+  M2.3:
+    why:
+      - A ticker is not always the company it was. Companies rename and demerge, and a search can find another listing.
+      - If the app priced the wrong company, it would grade and trade on someone else's numbers, so, when the data gate enforces as it does in production, an unclear identity stops the action instead.
+    example:
+      title: Five tickers on 1 December 2026
+      note: The rows come from running the real identity function on the repository's own instrument registry.
+      steps:
+        - {step: Full symbol, text: "A symbol with its exchange suffix is taken as it is."}
+        - {step: Registry, text: "A ticker the registry lists follows the registry: a rename or alias resolves, a retired or unclear one does not."}
+        - {step: Otherwise, text: "With no registry entry and no learned mapping, the ticker's own NSE listing is used."}
+      table:
+        head: [Asked, Status, Priced as]
+        rows:
+          - [ZOMATO, "resolved (rename)", ETERNAL.NS]
+          - [TVSMOTORS, "resolved (alias)", TVSMOTOR.NS]
+          - [TATAMOTORS, "unresolved (retired)", TMPV.NS]
+          - [MARUTI, resolved, MARUTI.NS]
+          - [XYZQ (made up), "resolved as its own listing", XYZQ.NS]
+      after:
+        - "The last row shows what this check cannot do: it does not look up whether a listing exists. The orchestrator's own check of an exact symbol does."
+    check:
+      - q: A ticker resolves as unresolved. What happens to a holding of it?
+        a: When the data gate enforces, as in production, nothing is traded. The holding is held, exits included, until an operator records the right identity. In record mode, the default, the advice stands and its record names the identity problem.
+        source: "core/portfolio/pipeline.py::gated_decide · decision_gate.mode · KT section 6 · KT section 1"
+      - q: The instrument registry file cannot be read. What does that do?
+        a: Every bare ticker reads unresolved. When the gate enforces, as in production, research abstains, the review does not grade and holdings are held. In record mode each is only recorded.
+        source: "instruments.py::load_registry · decision_gate.py::apply_identity · KT section 1"
+      - q: Can a learned mapping to another company's code resolve a ticker?
+        a: No. It is still used to fetch prices, but its identity is unresolved until someone reviews it and records it in the registry.
+        source: "symbol_resolver.py::resolve_identity"
+  M2.4:
+    why:
+      - News, filings, market data and deal records add context a price cannot. Each source can fail on its own, so each sits behind one reader that never stops a run.
+      - A source that fails should read empty or failed, not filled in. Where a stand-in value is used, as with the repo rate, the section's record should say so.
+    example:
+      title: A news search with no credits left
+      note: A made-up failure. The class and the log line come from the search error code.
+      steps:
+        - {step: Search, text: "The company news search is refused for lack of credits."}
+        - {step: One line, text: "One log line is written that names the class, here credits, and the search."}
+        - {step: Section, text: "The news section reads empty, unless the backup news source finds articles. The analysis goes on."}
+        - {step: Warning, text: "The morning balance read warns the owner when credits are low."}
+    check:
+      - q: Which readers use the macro news cache?
+        a: The brief, the daily review and the chat. The analysis bundle does not read it.
+        source: "macro_news_cache.py::MacroNewsCache · KT section 10"
+      - q: A search for the repo rate finds nothing usable. What is the analyst told?
+        a: The rate written in the code, shown as if it were current. Only the section's recorded reason says it is a fallback; the text the analyst reads does not (story FIX-040).
+        source: "services/data/fetchers/macro.py::_format_macro · services/data/fetchers/macro.py::get_macro_result"
+      - q: Is a failed source ever replaced by a stand-in value?
+        a: Yes, in places. The repo rate falls back to a constant from the code, and the section's reason says it is a fallback.
+        source: "services/data/fetchers/macro.py::get_rbi_repo_rate · bundle_builder.py::build_sector_bundle"
+asked:
+  - id: m2-source-fails
+    at: M2
+    q: What happens when one of the outside sources fails?
+    passages:
+      - {text: "The reader returns empty, a default or an older value, and the bundle marks the section's status. It rarely stops anything.", source: "bundle_builder.py::build_sector_bundle"}
+      - {text: "Whether the result may be used is decided later by the data gate, from the statuses.", source: "decision_gate.py::assess_analysis"}
+    note: This is why this module's faults hide. Some failures leave only a debug line, which no stored log keeps (backlog B-116).
+  - id: m2-quiet-failure
+    at: M2
+    q: Why can a broken source go unnoticed for weeks?
+    passages:
+      - {text: "A reader that returns nothing looks like a quiet day. Some lines are written only at debug level, which the app does not keep.", source: "close_verifier.py::_fetch_nse_session"}
+      - {text: "One real example: a change in the shape of Yahoo's price history made several readers return nothing or zero. It was found by reading the code and the saved records, and fixed as FIX-038.", source: "indicators/fetcher.py::get_price_history"}
+  - id: m2-seen-text
+    at: M2
+    q: Can I read back what the model was shown for a verdict?
+    passages:
+      - {text: "No. The text of the bundle and the prompts are not stored. What is kept is each section's status, source, date and reason.", source: "data_health.py::build_record · bundle_builder.py::SectorDataBundle.to_prompt_text"}
+  - id: m2-cached
+    at: M2
+    q: What is cached, and does a cache survive a redeploy?
+    passages:
+      - {text: "Caches on the volume survive: the daily price files, the corporate-action list and the page texts. The nightly backup leaves most of them out, since they can be fetched again.", source: "eod_store.py::EodStore · backup.py::create_backup_archive"}
+      - {text: "Memory caches do not survive, such as the exchange closes of the day.", source: "close_verifier.py::_fetch_nse_session"}
+  - id: m2-who-reads
+    at: M2
+    q: Which parts of the app use this module's data?
+    passages:
+      - {text: "Research reads one checked bundle for each stock. The portfolio reads closes and corporate actions. Discovery reads end-of-day data for its screen.", source: "bundle_builder.py::build_sector_bundle · pricing.py::session_close · eod_store.py::EodStore"}
+
+  - id: price-two-sources
+    at: M2.1
+    q: Why does the app ask two price sources for a close?
+    passages:
+      - {text: "The close is compared with the exchange's own. If they agree within the tolerance, Yahoo's value is used. If not, the exchange's wins.", source: "close_verifier.py::_compare · rl.close_verify_tolerance_pct"}
+      - {text: "The check can be switched off, and then only Yahoo is asked.", source: "rl.close_verify_enabled · close_verifier.py::get_verified_close"}
+  - id: price-nse-fail
+    at: M2.1
+    q: The exchange's close fails once. Is it asked again later that day?
+    passages:
+      - {text: "No. The exchange's answer is remembered for the day, a failed one too, so later calls that day use Yahoo alone.", source: "close_verifier.py::_fetch_nse_session"}
+    note: Story FIX-037 is the fix.
+  - id: price-bhavcopy
+    at: M2.1
+    q: What are the daily price files for every stock, and who reads them?
+    passages:
+      - {text: "One file for each session with every security the exchange sent, written by a job at 19:00 on weekdays. It looks back over the last days, so a missed day is filled after an outage.", source: "bhavcopy_daily_sync · bhavcopy.py::sync_recent"}
+      - {text: "Discovery, the weekly review and a check of tradable prices read them.", source: "eod_store.py::EodStore"}
+  - id: price-splits
+    at: M2.1
+    q: Do the daily files account for a stock split or bonus?
+    passages:
+      - {text: "No. The exchange's file restates nothing. Discovery reads them through a view that applies the corporate-action list.", source: "corporate_action_list.py::refresh_action_list · KT section 8"}
+  - id: price-holiday
+    at: M2.1
+    q: The portfolio asks for the close of a holiday. What comes back?
+    passages:
+      - {text: "The close of the last trading day before it, with the session it was fetched for. The caller can then check whether the bar really is that session.", source: "pricing.py::session_close · pricing.py::close_on"}
+      - {text: "If no close can be had after one retry, the call raises an error rather than returning a guess.", source: "pricing.py::session_close"}
+
+  - id: bundle-sections
+    at: M2.2
+    q: What is in the bundle?
+    passages:
+      - {text: "Ten sections in a fixed order: company news, sector and policy news, macro context, a policy page, fundamentals, technicals, commodities (automobile only), flows and sentiment, peers with valuation, and the company dossier.", source: "bundle_builder.py::build_sector_bundle"}
+      - {text: "Fundamentals, technicals and peers with valuation are the essential ones.", source: "observability.data_health_essential_sections"}
+  - id: bundle-status
+    at: M2.2
+    q: What do the section statuses mean?
+    passages:
+      - {text: "ok and cache_hit are usable. stale, fallback and empty are weak. n/a was deliberately not fetched. failed with an error type means the fetcher raised.", source: "fetch_result.py::FetchResult"}
+      - {text: "The status is set by the code that fetched the data, not by reading the text.", source: "fetch_result.py::FetchResult · data_health.py::build_record"}
+  - id: bundle-lenses
+    at: M2.2
+    q: What are industry lenses, and are they on?
+    passages:
+      - {text: "Files that word the searches for one industry and tell the analyst its key measures. Only the general path reads them, and only when the setting is on.", source: "lenses.py::LensSet · lenses.enabled"}
+      - {text: "The repository's default is off.", source: "lenses.enabled"}
+  - id: bundle-dossier-cut
+    at: M2.2
+    q: Does the analyst see everything the learning loop knows about a company?
+    passages:
+      - {text: "No. It gets a short digest of the dossier of at most 1,500 characters, made of whole sections, and the first section that does not fit ends it.", source: "dossier.py::TickerDossier.to_digest · bundle_builder.py::_fetch_dossier"}
+      - {text: "The dossier is also the last section, so the 18,000 character cap on the whole bundle can cut it.", source: "bundle_builder.py::SectorDataBundle.to_prompt_text · unified_analyst.bundle_max_chars"}
+    note: Story FIX-045.
+  - id: bundle-repeats
+    at: M2.2
+    q: Is the same data fetched twice for one analysis?
+    passages:
+      - {text: "Partly. The exchange's data is fetched once for a run and shared, and the peers are chosen once.", source: "base_orchestrator.py::BaseSectorOrchestrator.analyse · peers.py::choose_peers"}
+      - {text: "But the stock's Yahoo price history is downloaded three times in one bundle: for the valuation, for the technicals and for the comparison with the market index.", source: "indicators/fetcher.py::get_valuation_result · indicators/fetcher.py::get_technical_result · indicators/fetcher.py::get_peer_correlation"}
+
+  - id: identity-order
+    at: M2.3
+    q: In what order does the app decide what a ticker is?
+    passages:
+      - {text: "A full symbol with a suffix is taken as it is. Otherwise the instrument registry answers for every ticker it lists. Otherwise a learned mapping. Otherwise the ticker's own NSE listing.", source: "symbol_resolver.py::resolve_identity"}
+  - id: identity-break
+    at: M2.3
+    q: Why does a demerger matter, and a rename does not?
+    passages:
+      - {text: "A demerger or relisting starts a new price basis, so prices before and after cannot be compared. A rename keeps the same basis.", source: "symbol_resolver.py::identity_break"}
+      - {text: "A run that finds its prices on another symbol than the identity names makes the gate abstain. When it enforces, as in production, the verdict is withheld.", source: "decision_gate.py::apply_identity · KT section 1"}
+  - id: identity-free-text
+    at: M2.3
+    q: A person types a company name. How is it resolved?
+    passages:
+      - {text: "A managed or tracked ticker is itself. Otherwise a model names a ticker, the app checks that Yahoo prices it, and if not it searches once and asks the model again.", source: "base_orchestrator.py::BaseSectorOrchestrator._resolve_ticker"}
+      - {text: "The second answer is used without a check. If the search finds nothing, the first answer is used unchecked (backlog B-125).", source: "base_orchestrator.py::BaseSectorOrchestrator._resolve_ticker"}
+  - id: identity-exact
+    at: M2.3
+    q: Do the scheduled jobs ask a model which company a symbol is?
+    passages:
+      - {text: "No. The review, forecasts and discovery pass an exact NSE symbol. A managed or tracked one is used as itself, any other must be listed, and the run stops if it is not.", source: "base_orchestrator.py::BaseSectorOrchestrator.analyse"}
+  - id: identity-fundamentals
+    at: M2.3
+    q: Does every reader use the instrument registry?
+    passages:
+      - {text: "Not yet. The reader of statements and shareholding builds the symbol itself from the ticker (backlog B-114).", source: "services/data/fetchers/fundamentals.py::_nse_ticker"}
+
+  - id: feeds-macro
+    at: M2.4
+    q: When is the macro news fetched, and who uses it?
+    passages:
+      - {text: "Policy news at 07:30 on weekdays, market news at 09:00, 12:00 and 15:00. A model rates the headlines: one call, or two when the first finds topics missing or fails.", source: "macro_daily_news · macro_market_news · macro_news_fetcher.py::MacroNewsFetcher"}
+      - {text: "The brief, the daily review and the chat read the cache. The analysis bundle does not.", source: "macro_news_cache.py::MacroNewsCache · KT section 10"}
+  - id: feeds-serper-line
+    at: M2.4
+    q: A search fails. How can I tell why?
+    passages:
+      - {text: "Each failed search writes one line that names a class: credits, auth, rate limit, network, unreadable answer or other.", source: "serper_errors.py::log_serper_failure · serper_errors.py::classify"}
+      - {text: "What the search returns does not depend on that class.", source: "serper_errors.py::log_serper_failure"}
+  - id: feeds-surveillance
+    at: M2.4
+    q: What if the exchange's surveillance report cannot be fetched?
+    passages:
+      - {text: "With no report from the last 7 days, every buy is refused, top-ups included, because the check cannot be made. Cash can wait.", source: "sizing.py::surveillance_issue · surveillance.py::surveillance_list"}
+  - id: feeds-deals
+    at: M2.4
+    q: Is the bulk and block deal list complete?
+    passages:
+      - {text: "Not for now. The cache probably holds a cut-off list, and the screen that ranks stocks reads it as complete.", source: "bulk_block.py::refresh_bulk_block · KT section 1"}
+    note: Story FIX-039.
+  - id: feeds-macro-failure
+    at: M2.4
+    q: The model that rates macro headlines fails. Does the job say so?
+    passages:
+      - {text: "Not in its status. Every headline is saved as low priority, and the job still records ok. The brief, the daily review and the chat's automatic news context leave low items out. Only the chat's news tool lists them.", source: "macro_news_fetcher.py::MacroNewsFetcher · macro_news_cache.py::MacroNewsCache"}
+    note: Backlog B-115.
+checked: {by: "an Opus reviewer (every answer; the Sonnet build then applied its fixes)", date: "2026-12-01", revision: "9bea9d7"}

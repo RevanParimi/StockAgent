@@ -68,6 +68,12 @@ const squash = (text) => text.replace(/\s+/g, ' ').trim();
 const sorted = (list) => [...list].sort();
 const partsOf = (inside) => inside.modules.flatMap((m) => m.submodules);
 const chaptersOf = (inside) => [...inside.modules.map((m) => m.id), ...partsOf(inside).map((s) => s.id)];
+const writtenOf = (page) => page.evaluate(() => JSON.parse(document.getElementById('written').textContent));
+/** The chapters nothing is written for yet (ATLAS-5 and ATLAS-6 write M5 to M12). */
+async function unwrittenChapters(page) {
+  const [inside, written] = [await model(page), await writtenOf(page)];
+  return chaptersOf(inside).filter((id) => !written.chapters[id] && !written.asked.some((q) => q.at === id));
+}
 
 // -- the tree ---------------------------------------------------------------------------------
 
@@ -297,7 +303,11 @@ test('a deep link opens its section, and the voice follows the address and is ke
   assert.match(await page.locator('.reading').textContent(), /belongs to one of its parts: open a part/);
   await go(page, '#/book/M4.1/why');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'sec-why');
-  assert.match(await page.locator('.slot[data-slot="why"]').textContent(), /Not written yet/);
+  // a part nothing is written for yet says so
+  const bare = (await unwrittenChapters(page))[0];
+  assert.ok(bare, 'once every chapter is written (ATLAS-6), drop this slot check');
+  await go(page, `#/book/${bare}/why`);
+  assert.match(await page.locator('.slot[data-slot="why"]').textContent(), /Not written yet/, bare);
   await go(page, '#/book/M4/how');
   assert.match(await page.locator('.reading .callout').first().textContent(),
     /A module has no logic tree of its own/);
@@ -664,7 +674,7 @@ const fits = (page) => page.evaluate(() => {
     }
   }
   // and no name breaks inside a word (a hyphen or a slash is a place a line may break)
-  for (const el of document.querySelectorAll('h1, .pill .pnm, .leafcard .nm, .chip, .outline a, .cards strong, .voice button, .seg button, .mark, .nav a, .btn')) {
+  for (const el of document.querySelectorAll('h1, .pill .pnm, .leafcard .nm, .chip, .outline a, .cards strong, .voice button, .seg button, .mark, .nav a, .btn, table.worked th, table.worked td')) {
     if (!el.getClientRects().length) continue;
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
@@ -865,6 +875,9 @@ test('a line that names code shows its file and function on hover and on focus',
   const mark = row.locator('.codemark');
   const ref = part.code.find((r) => r.endsWith('::generate_forecast'));
   assert.equal(await hint.isVisible(), false, 'nothing is shown until asked');
+  // mid-screen: the hint opens under its line, and the written text above (ATLAS-4) would
+  // otherwise leave the line at the screen's foot, where the pointer cannot reach the hint
+  await row.evaluate((el) => el.scrollIntoView({ block: 'center' }));
   await row.hover({ position: { x: 100, y: 10 } });
   assert.equal(await hint.isVisible(), true, 'pointing at the line shows it');
   assert.equal(squash(await hint.textContent()), `Code: ${ref}`);
@@ -1132,8 +1145,7 @@ test('every chapter has the template’s sections in order, each unwritten one l
   const titles = { why: 'Why it exists', parts: 'Its parts', how: 'How it decides', example: 'Worked example',
     when: 'When it runs', io: 'What it reads and writes', settings: 'Settings', code: 'Code',
     check: 'Check yourself', ask: 'Ask about this part' };
-  const written = await page.evaluate(() => JSON.parse(document.getElementById('written').textContent));
-  assert.deepEqual(written, { chapters: {}, asked: [] }, 'nothing is written yet (ATLAS-4 to 6 write it)');
+  const written = await writtenOf(page);
   for (const id of chaptersOf(inside)) {
     await go(page, `#/book/${id}`);
     const module = inside.modules.find((m) => m.id === id);
@@ -1142,11 +1154,35 @@ test('every chapter has the template’s sections in order, each unwritten one l
     const order = ['why', module ? 'parts' : 'how', 'example', 'when', 'io', 'settings',
       ...(hasCode ? ['code'] : []), 'check', 'ask'];
     assert.deepEqual(shown, order.map((name) => [`sec-${name}`, titles[name]]), id);
-    assert.deepEqual(await page.$$eval('.slot', (els) => els.map((e) => e.dataset.slot)),
-      ['why', 'example', 'check', 'ask'], id);
+    // a slot stands for exactly each written part the chapter does not have, and says so
+    const entry = written.chapters[id] ?? {};
+    const asked = written.asked.filter((q) => q.at === id);
+    const missing = [...['why', 'example', 'check'].filter((name) => !entry[name]),
+      ...(asked.length ? [] : ['ask'])];
+    assert.deepEqual(await page.$$eval('.slot', (els) => els.map((e) => e.dataset.slot)), missing, id);
     for (const words of await page.$$eval('.slot', (els) => els.map((e) => e.textContent))) {
       assert.match(words, /^Not written yet\. This is where /, id);
     }
+    // what is written is what the page shows: every check question and every asked question
+    if (entry.check) assert.equal(await page.locator('.checks li').count(), entry.check.length, id);
+    assert.deepEqual(await page.$$eval('.asked-question', (els) => els.map((e) => e.dataset.question)),
+      asked.map((q) => q.id), id);
+  }
+  clean();
+});
+
+test('every written chapter fits a 320 px screen with its answers and sources opened', SLOW, async (t) => {
+  const { page, clean } = await open(t, { hash: '#/tree?v=dev', size: NARROW });
+  const written = await writtenOf(page);
+  const ids = Object.keys(written.chapters);
+  assert.ok(ids.length > 0, 'some chapters are written');
+  // CI's font draws wider than the author's (FIX-035), so the check is made with wider letters
+  await page.addStyleTag({ content: '* { letter-spacing: 0.06em !important; }' });
+  for (const id of ids) {
+    await go(page, `#/book/${id}`);
+    await page.evaluate(() => document.querySelectorAll('.reading details').forEach((d) => { d.open = true; }));
+    assert.deepEqual(await fits(page), [], id);
+    assert.deepEqual(await small(page), [], id);
   }
   clean();
 });

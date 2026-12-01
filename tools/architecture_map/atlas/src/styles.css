@@ -219,6 +219,8 @@ summary { cursor: pointer; min-height: 28px; }
 .tablewrap { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
 th, td { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--rule); vertical-align: top; overflow-wrap: anywhere; }
+/* a worked example's words stay whole: a table too wide for the screen scrolls in its box */
+table.worked th, table.worked td, table.worked code { overflow-wrap: normal; }
 th { color: var(--ink2); font-weight: 600; }
 td:first-child { min-width: 0; }
 .files { padding-left: 20px; }

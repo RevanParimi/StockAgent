@@ -259,6 +259,10 @@ Paths are under `/app/data`, **on the volume**, unless said. The live tree
 **[C]**. 20 live folders hold nothing else; **17 are unmanaged paper stocks** with their own
 paper folder. All 33 rows in the 20 are dated Saturdays, 25 Jul to 28 Nov **[M]**.
 
+**It leaks a second way too** (B-142, found 1 Dec by
+ATLAS-4's check): a paper forecast saves its blindspot hints, built from the paper ledger, under
+the live tree, where the live review of the same stock reads them **[C]**.
+
 ## 3. Logs it writes
 
 Console lines at INFO and above are kept (LOG-1). **DEBUG lines are not**, and that is where

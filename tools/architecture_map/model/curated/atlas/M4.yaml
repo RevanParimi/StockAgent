@@ -1,0 +1,367 @@
+# The written parts of M4 Learning loop (ATLAS-4). Format: ATLAS-SPEC.md section 5.
+# M4.1's why, example, checks and two asked questions began as ATLAS-1's checked mockup
+# (30 Nov 2026); the example's rows were run again on this revision.
+chapters:
+  M4:
+    why:
+      - A verdict is only worth something if it is later checked against what happened. This module writes the claim down first, grades it each trading day and keeps what it learns.
+      - Even in observe mode its forecast, grades, market regime and company dossier reach buy and sell decisions, so it is not a side report.
+    example:
+      title: One made-up month for one stock
+      note: A made-up stock XYZ in December. The order of the steps and the switches are the code's.
+      steps:
+        - {step: "The 1st, 09:00", text: "A 30 trading-day forecast is written and saved."}
+        - {step: "Each weekday, 16:30", text: "The previous session is graded against the forecast's row for that day."}
+        - {step: "Each review", text: "A model names what the forecast missed, and any lessons. After a large miss, or a wrong direction blamed on the model, a thesis review may also cut the confidence of the remaining rows, or start a re-forecast."}
+        - {step: "Every day", text: "The curator adds the day's observation to the company dossier."}
+        - {step: "Saturdays and Monday", text: "Filings and open questions feed the dossier on Saturdays; Monday's cleanup trims old lessons and distils each dossier."}
+        - {step: Money, text: "The advisor reads the path, the recent grades and the market regime. Observe mode keeps the learned weights out of all of this."}
+    check:
+      - q: In observe mode, can the learning loop still affect what gets bought or sold?
+        a: Yes. The forecast path, the daily grades, the market regime and the dossier still reach decisions. Only the learned weights and the lesson score changes are held back.
+        source: "advisor.py::build_signals · learning_mode.py::decision_weights · bundle_builder.py::_fetch_dossier"
+      - q: Which mode does production run?
+        a: observe.
+        source: "KT section 1 · rl.learning_mode"
+      - q: What must exist before the daily review can grade a day?
+        a: A forecast row for that session, written before it. With the gate enforcing, as in production, it also needs a close dated that session, a row from a run whose data was good enough, a resolved identity on the same price basis and, if the analysis is run again, good enough data in that run.
+        source: "daily_review.py::_resolve_cycle_and_forecast · daily_review.py::run_daily_review · decision_gate.py::enforcing · KT section 1"
+  M4.1:
+    why:
+      - The daily review can only grade a forecast that was written down before the day happened, and the portfolio advisor reads the same path to see whether a holding is still expected to rise.
+      - Without this month's forecast the advisor reads a flat path, so it adds nothing to the holding, and no sale that waits for a falling path can happen, while the price stops still protect it.
+    example:
+      title: XYZ on the 1st of December
+      note: Made-up stock and inputs, in a sector with no seasonal pattern of its own. The rows below come from running the code's own forecast-row builder and seasonal calendar on these inputs.
+      steps:
+        - {step: Weights, text: "Learning is in observe mode, so the analysis scores XYZ with the sector's default weights."}
+        - {step: Analysis, text: "It runs, and its data is good enough to act on. The verdict is BUY, with a final score of 0.70."}
+        - {step: Day-0 close, text: "The job runs at 09:00, before the market opens, so the base is Monday 30 November's close. Yahoo and NSE both say ₹1,000.00."}
+        - {step: Profile, text: "The calibration call expects +4.8% over 30 trading days, with a daily band of 0.9%. The market regime is NORMAL."}
+        - {step: Rows, text: "30 trading-day rows, the first for 2 December. Each is the middle value of 500 simulated prices for that day, with that day's 10th and 90th percentile as the range."}
+        - {step: Calendar, text: "Rows 17 to 21 (24 to 31 December) fall in F&O expiry week, so their confidence is lowered by 0.05, and by 0.08 on the expiry day, 31 December."}
+        - {step: Save, text: "The month's envelope file for XYZ is written."}
+      table:
+        head: [Row and date, Predicted close, "Range (P10 to P90)", Confidence]
+        rows:
+          - ["1, 2 Dec", "₹1,001.56", "₹988.98 to ₹1,012.75", "0.70"]
+          - ["2, 3 Dec", "₹1,004.05", "₹986.63 to ₹1,019.91", "0.69"]
+          - ["10, 15 Dec", "₹1,017.50", "₹978.40 to ₹1,054.35", "0.63"]
+          - ["20, 30 Dec", "₹1,029.72", "₹978.49 to ₹1,087.65", "0.53"]
+          - ["30, 13 Jan", "₹1,043.02", "₹980.65 to ₹1,115.35", "0.54"]
+      after:
+        - "The advisor compares row 30 with the close of the day it is reviewing, not with the base. At a close of ₹1,000 that is +4.3%, beyond the 1% flat band, so it reads UP. Had XYZ already reached ₹1,035, the same path would read FLAT (+0.8%). An ADD still needs its other checks."
+        - "A saved path shape such as front_loaded does not bend this line today: front_loaded and linear give the same rows (backlog B-101)."
+    check:
+      - q: Yahoo says XYZ closed at ₹1,000 and NSE says ₹1,030. Which is the day-0 close?
+        a: NSE's ₹1,030. The two differ by more than the 1% tolerance, so NSE's value wins.
+        source: "close_verifier.py::_compare · rl.close_verify_tolerance_pct"
+      - q: In observe mode, which weights does the monthly analysis use?
+        a: The sector's default weights, whatever the stock's stored weights say.
+        source: "learning_mode.py::decision_weights"
+      - q: The analysis is not good enough to act on and the data gate is enforcing. What is written?
+        a: No forecast at all. The monthly job lists the stock as withheld. By itself, nothing tries again before the next monthly run, except a restart, which rebuilds the missing forecast of a stock on the managed list. An operator can also start one.
+        source: "generate_forecast.py::generate_forecast · scheduler.py::_monthly_forecast_job · server.py::_self_heal_rl"
+  M4.2:
+    why:
+      - A forecast is useful only if someone checks it. This is the daily grade that feeds the advisor's gates, the lessons, the thesis review and the weights.
+      - Every step can refuse to write, so a bad input does not become a fake grade.
+    example:
+      title: Grading one made-up day
+      note: Made-up closes for XYZ with a BUY forecast. The error, direction and skip rule come from running the code's own grading functions. None of these days is both right and under 0.5% off, so each re-runs the analysis. With hard binding, the default, the day is then graded against that run's verdict; the last column assumes it is still a BUY.
+      steps:
+        - {step: Find the row, text: "The review finds the forecast row for the session, in this month's forecast or last month's."}
+        - {step: Actual close, text: "The close must be dated to that session. A stale price would fake a flat day, so the gate stops it when it enforces, as in production."}
+        - {step: Grade, text: "The error is measured against the predicted close, not against the day before. Direction is judged the same way."}
+        - {step: Why, text: "If the direction is right and the error under 0.5%, the review reuses the forecast's scores instead of re-running the analysis. Either way, a model is then asked why the day went as it did."}
+        - {step: Learn and write, text: "It adds lessons, may revise the remaining rows or re-forecast, appends the day's entry and updates the dossier."}
+      table:
+        head: [Predicted, Actual, Error, Direction, "BUY right?"]
+        rows:
+          - ["₹1,017.50", "₹995.00", "−2.21%", DOWN, "no"]
+          - ["₹1,004.05", "₹1,006.00", "+0.19%", FLAT, "no"]
+          - ["₹1,004.05", "₹1,012.00", "+0.79%", UP, "yes"]
+      after:
+        - "Direction is graded against the forecast, not the day before. If the day before had closed at ₹990, the first stock rose and still counts as DOWN. The audit records this as a known fault of the grade (KT section 5)."
+    check:
+      - q: A stock rose 5% but ended below its forecast. What direction does the grade give it?
+        a: DOWN, if it ended more than 0.3% below the forecast, because the actual close is compared with the predicted close.
+        source: "agents/feedback_agent.py::classify_direction · KT section 5"
+      - q: The close the review finds is dated the day before the session. What happens under an enforcing gate?
+        a: The review stops. A stale price is not graded.
+        source: "daily_review.py::run_daily_review · decision_gate.py::enforcing"
+      - q: The direction was right and the error 0.3%. Is the analysis run again?
+        a: No. It is skipped when the direction is right and the error is under the threshold, 0.5% by default.
+        source: "daily_review.py::_should_skip_agent_rerun · rl.agent_rerun_threshold_pct"
+  M4.3:
+    why:
+      - If an agent keeps being wrong, a system that learns would trust it less. This part works out the new weights, within limits.
+      - Whether those weights are ever used is a separate switch, so a proposal can be watched for a long time before it can move money.
+    example:
+      title: Ten made-up days, one blamed agent
+      note: "Made-up grades for XYZ on the general path with a BUY forecast, run through the real weight code. Each row stores the dimension scores the forecast used, as real rows do. Here only macro's own score, 0.45, leans down; the others lean up. Three of ten days are right, technical is blamed on the seven misses, and the accuracy window is the last 7 trading days, so the three right days, the oldest, fall outside it. Half of each hit rate is whether the dimension's own score leaned the right way."
+      steps:
+        - {step: Direction flips, text: "Technical falls from 0.120 to 0.072. Macro, whose own score leaned the right way, gains the most, to 0.144. The rest rise a little, and the weights still sum to 1."}
+        - {step: External shocks, text: "The same days blamed on external shocks: no one is penalised for the misses, but macro still gains for leaning the right way, to 0.137, and the others give a little back."}
+        - {step: Mode, text: "In observe mode these numbers are only recorded as a proposal."}
+      table:
+        head: [Dimension, Start, After direction flips, After external shocks]
+        rows:
+          - [fundamentals, "0.180", "0.186", "0.177"]
+          - [business, "0.140", "0.144", "0.137"]
+          - [technical, "0.120", "0.072", "0.118"]
+          - [macro, "0.120", "0.144", "0.137"]
+          - [earnings, "0.090", "0.093", "0.088"]
+    check:
+      - q: In observe mode, where does the adapter's result go?
+        a: Into an observation file. The decisions use the sector's default weights.
+        source: "learning_mode.py::decision_weights · daily_review.py::run_daily_review"
+      - q: What does an unknown learning mode do?
+        a: It fails closed to observe.
+        source: "learning_mode.py::learning_mode"
+      - q: On a day marked as an external shock, is the blamed dimension penalised?
+        a: No. data_gap, data_stale and external_shock count as the model not being at fault.
+        source: "agents/weight_adapter.py::agent_hit_credit"
+  M4.4:
+    why:
+      - Lessons and a running record of each company are how the next analysis and review can know what happened before.
+      - Without caps and weekly cleanup these files would grow and drown what matters.
+    example:
+      title: What the analyst gets of a long dossier
+      note: A made-up dossier for XYZ with thirteen response patterns, run through the real digest rule at the analyst's 1,500 characters. Sizes are in characters.
+      steps:
+        - {step: In order, text: "The digest adds whole sections in a fixed order: business, thesis, response patterns, guidance, catalysts, flows, open questions, recent observations."}
+        - {step: First that does not fit, text: "The first section that would pass the budget ends the digest, even if later ones are small."}
+        - {step: Result, text: "Here only the business summary and the thesis fit, 441 characters in all. Guidance, open questions and observations are dropped, though each is under 80 characters."}
+      table:
+        head: [Section, Size, In the digest]
+        rows:
+          - [business, "215", "yes"]
+          - [thesis, "187", "yes"]
+          - [response patterns, "1,536", "no"]
+          - [open guidance, "73", "no"]
+          - [open questions, "74", "no"]
+          - [recent observations, "63", "no"]
+      after:
+        - "This is story FIX-045."
+    check:
+      - q: Which lessons also go to the sector ledger?
+        a: Sector-wide ones. Market-wide lessons go to the sector ledger and the market ledger.
+        source: "ledger_propagator.py::propagate_lessons · KT section 5"
+      - q: Does a lesson move any score in observe mode?
+        a: No. It still reaches the next miss analysis and the month's hints, but it moves no agent score.
+        source: "lesson_emphasis.py::apply_lesson_emphasis · learning_mode.py::learning_mode"
+      - q: Do three writers each keep their own dossier format?
+        a: No. Every write goes through one bounded merge.
+        source: "agents/dossier_curator.py::DossierCurator · agents/event_ingestor.py::EventIngestor · agents/question_researcher.py::QuestionResearcher"
+  M4.5:
+    why:
+      - A forecast and a buy that make sense in a calm market can be wrong in a falling one. The regime label tells the review and the portfolio how rough the market is.
+      - It is deliberately sticky, so one calm day cannot cancel a crisis.
+    example:
+      title: Leaving risk off
+      note: A made-up run of labels through the real sticky-label code, with 3 calm days needed to leave a severe label.
+      steps:
+        - {step: Enter, text: "A severe reading is entered at once."}
+        - {step: Wait, text: "Each milder day adds one to the calm streak. A second run on the same day adds nothing."}
+        - {step: Leave, text: "On the third calm day the milder label is taken."}
+      table:
+        head: [Day, Raw label, Sticky label, Calm streak]
+        rows:
+          - ["23 Nov", RISK_OFF, RISK_OFF, "0"]
+          - ["24 Nov", NORMAL, RISK_OFF, "1"]
+          - ["24 Nov again", NORMAL, RISK_OFF, "1"]
+          - ["25 Nov", NORMAL, RISK_OFF, "2"]
+          - ["26 Nov", RISK_ON, RISK_ON, "0"]
+          - ["27 Nov", NORMAL, RISK_ON, "0"]
+      after:
+        - "On the last day the raw label is NORMAL but RISK_ON stays: calm labels are of the same severity, so one never replaces another (backlog B-131)."
+    check:
+      - q: The volatility index is above 22 and the foreign-flow proxy is below −1%. Which raw label?
+        a: MACRO_CRISIS.
+        source: "detector.py::RegimeDetector · regime.vix_volatile_threshold"
+      - q: A regime input does not answer. What happens?
+        a: If the inputs that did answer cannot settle how severe the day is, the sticky label is kept, or a severer one they prove, and the day is marked. No ADD and no new deployment that day. If they settle it anyway, the day counts as usual.
+        source: "state.py::record_unavailable_day · detector.py::RegimeDetector · KT section 5"
+      - q: Does the pre-open check read the managed list or the holdings?
+        a: Neither. It reads four sector configs' own ticker lists.
+        source: "workflows/preopen_check.py::_default_tickers"
+asked:
+  - id: changes-trades
+    at: M4
+    q: Does the learning loop change what gets bought or sold?
+    passages:
+      - {text: "Weights: no. In observe mode (the repository default, and production since 26 September, KT section 1) the weight adapter runs on a copy and its proposal is only recorded. Decisions use the sector's default weights.", source: "learning_mode.py::decision_weights · KT section 1"}
+      - {text: "Lessons: in observe mode they move no agent score. They still reach a model: the daily review shows the stock's, the sector's and the market's top lessons, and the month's blindspot hints, to its feedback agent. That agent's miss type can start a shock re-forecast (a sale when the new path falls), and its confidence adjustment changes the remaining rows that trims and switches read.", source: "daily_review.py::run_daily_review · lesson_emphasis.py::apply_lesson_emphasis · KT section 5"}
+      - {text: "The company dossier: yes, through analyses, in observe mode too. The daily review, the events feed, two Saturday jobs (filings at 10:00, open questions at 11:00) and Monday's ledger cleanup keep a dossier for each managed stock. An analysis reads a digest of it from its own sector path's folder, so a stock analysed by the general path, such as a pharma stock, does not see its dossier. An analysis sets a forecast's verdict and score, and the conviction that ranks the buy ideas idle cash buys. A recent research verdict of SELL, from a run after the buy whose data was good enough, breaks a holding's case, which sells it under the evidence rule once it has been held 10 sessions.", source: "bundle_builder.py::_fetch_dossier · scheduler.py::_ledger_cleanup_job · candidates.py::watchlist_idea · advisor.py::case_broken_reasons · advisor.py::case_broken_fires · KT section 3 · KT section 5"}
+      - {text: "The forecast, its grades and the market regime: yes. The advisor adds to a holding only when the rest of the path points UP, the regime is neither RISK_OFF nor MACRO_CRISIS, the direction was right in at least 60% of this month's last 7 reviews (fewer early in the month, and none means no ADD) and the rows come from runs whose data was good enough. A recent shock re-forecast with a falling path, or a MACRO_CRISIS label with a falling path, is a sale (EXIT).", source: "advisor.py::build_signals · advisor.py::decide · advisor.add_min_direction_accuracy"}
+      - {text: "Two things can trim a holding that is up 25% or more: a falling confidence trend in the forecast, or a mean-reversion prior, which is high enough once the forecast has called the same direction for 12 reviews running. A switch compares the new idea with the forecast's mean confidence, and when cash is short, ADDs are bought in order of that confidence.", source: "advisor.py::decide · advisor.trim_profit_pct · advisor.py::evaluate_switch_candidates · tracker.py::compute_reversion_prior · autopilot.py::_execute_buys"}
+      - {text: "Where idle-cash deployment is on (the owner's portfolio since 15 November, KT section 1), the regime sets the share new buys work toward: 80% in calm regimes, 50% in RISK_OFF, and no new positions in MACRO_CRISIS.", source: "deployment.py::target · autopilot.deploy_target_invested_pct · KT section 1"}
+    note: "The older sale on a broken thesis is only recorded now: production has used the evidence exit rule since the 23 November deploy (KT section 1). The thesis review itself still lowers the remaining rows' confidence, can start a re-forecast that redraws the path, and still decides whether a profitable trim waits for long-term tax."
+  - id: m4-observe
+    at: M4
+    q: What does observe mode actually switch off?
+    passages:
+      - {text: "Learned weights and the lesson score changes. The weight adapter still runs, on a copy, and its proposal is recorded.", source: "learning_mode.py::learning_mode · learning_mode.py::decision_weights"}
+      - {text: "It does not switch off the forecast, the daily grades, the regime or the dossier.", source: "daily_review.py::run_daily_review"}
+  - id: m4-files
+    at: M4
+    q: Where does the learning loop keep its files?
+    passages:
+      - {text: "Under data/predictions, one folder for each sector and stock, holding the month's forecast, the graded days, the weights, the lessons and the dossier. Sector and market ledgers and the sticky regime state sit beside them.", source: "prediction_store.py::PredictionStore · KT section 3"}
+  - id: m4-paper
+    at: M4
+    q: Do discovery's paper ideas teach the real system anything?
+    passages:
+      - {text: "Not by design. A paper review runs the same steps in its own folder tree, with no weight change, no shared lessons, no regime state and no re-forecast.", source: "daily_review.py::run_daily_review · paper_lane.py::run_paper_reviews"}
+    note: "Two writes still reach the live tree. The thesis reviewer writes a call log there (backlog B-132), and a paper forecast saves its blindspot hints where the live review of the same stock, in the same sector folder, reads them (backlog B-142)."
+  - id: m4-model-calls
+    at: M4
+    q: How often does the learning loop call models?
+    passages:
+      - {text: "The forecast calls models at the start of each month, and again for each re-forecast, at most twice a month for a stock. Every daily review asks a model what the forecast missed. One that cannot skip its re-run also analyses the stock again. A large miss, or a wrong direction blamed on the model, adds a thesis review. The curator runs after every review. Saturdays add ingestion and research, Monday the dossier distill, and 08:45 each weekday one pre-open check.", source: "agents/feedback_agent.py::FeedbackAgent.run · generate_forecast.py::regenerate_envelope · thesis_reviewer.py::ThesisReviewer.should_review · rl_monthly_forecast · rl_daily_review · event_ingest_weekly · research_loop_weekly · ledger_cleanup_weekly · preopen_shock_check"}
+
+  - id: price-feed
+    at: M4.1
+    q: What happens if the price feed is down on the 1st?
+    passages:
+      - {text: "The day-0 close has two sources, Yahoo and NSE's official end-of-day close. One answer is enough. If both answer and differ by more than 1%, NSE's is used.", source: "close_verifier.py::_compare · rl.close_verify_tolerance_pct = 1.0"}
+      - {text: "If neither answers, the forecast waits 15 s and tries once more. That second try asks only Yahoo again, because NSE's failed answer is remembered for the day (story FIX-037). If there is still no close, that stock gets no forecast, and the monthly job goes on with the others.", source: "generate_forecast.py::generate_forecast · close_verifier.py::_fetch_nse_session · scheduler.py::_monthly_forecast_job"}
+      - {text: "By itself, nothing tries again before the next monthly run, except a restart, which rebuilds the missing forecast of a stock on the managed list. An operator can also start one, from the owner's forecast route or the command line.", source: "server.py::_self_heal_rl · scheduler_api.py::trigger_forecast"}
+      - {text: "Until then the daily review uses last month's forecast while it still has a row for that day (30 trading days reach about six weeks), and skips the day when it has none.", source: "daily_review.py::_resolve_cycle_and_forecast"}
+      - {text: "The advisor reads only the forecast of the reviewed day's month. With none it reads a flat path: no ADD, and no sale that needs a falling path. The price stops still apply.", source: "advisor.py::build_signals · advisor.py::decide"}
+    note: "Before any of this: if the analysis itself lacks data, the decision gate (enforce in production, KT section 1) writes no forecast."
+  - id: forecast-confidence
+    at: M4.1
+    q: How is a row's confidence worked out?
+    passages:
+      - {text: "It starts from the analysis's final score, kept between 0.1 and 1, and shrinks a little each day further out, with a penalty that grows with the width of that day's range.", source: "generate_forecast.py::_build_daily_forecasts · price_interpolator.py::PriceInterpolator.build_monte_carlo_paths"}
+      - {text: "The seasonal calendar can then lower or raise it on some days.", source: "seasonal/calendar.py::SeasonalCalendar.get_context"}
+  - id: forecast-history
+    at: M4.1
+    q: The calibration prompt asks about the stock's history. What number is sent?
+    passages:
+      - {text: "Not a market return. It is the middle value of past forecast errors on reviews with the same verdict, which the prompt calls a historical average return (backlog B-139).", source: "price_interpolator.py::compute_historical_avg_return · price_interpolator.py::PriceInterpolator._build_prompt"}
+  - id: forecast-profile-fail
+    at: M4.1
+    q: The calibration call fails. Is there still a forecast?
+    passages:
+      - {text: "Yes. A fixed profile for the verdict, scaled by the stock's recent daily range, is used instead.", source: "price_interpolator.py::PriceInterpolator.get_profile"}
+  - id: forecast-redo
+    at: M4.1
+    q: Can a forecast be redrawn during the month?
+    passages:
+      - {text: "Yes, at most twice a month. The old one is archived first, past days stay as they were, and only later rows are redrawn from that session's close.", source: "generate_forecast.py::regenerate_envelope"}
+      - {text: "A re-forecast comes from an external shock on a wrong direction, a broken thesis, a turn into crisis, the 08:45 check or an operator's manual run.", source: "daily_review.py::run_daily_review · workflows/preopen_check.py::run_preopen_check · run_schedule.py::cmd_reforecast · rl.reforecast_enabled"}
+
+  - id: review-direction
+    at: M4.2
+    q: What does direction right mean?
+    passages:
+      - {text: "It compares the actual close with the predicted close. UP means it ended above the forecast by more than 0.3%, DOWN below by more than 0.3%, and FLAT in between. A BUY is right only on UP.", source: "agents/feedback_agent.py::classify_direction · agents/feedback_agent.py::is_direction_correct"}
+    note: "The audit calls this the wrong unit for the grade; the technical design records it as a known fault."
+  - id: review-first-session
+    at: M4.2
+    q: How is the month's first session graded, before this month has a forecast row for it?
+    passages:
+      - {text: "The review looks in this month's forecast first, then in last month's, because 30 trading days reach into the next month.", source: "daily_review.py::_resolve_cycle_and_forecast"}
+  - id: review-reforecast
+    at: M4.2
+    q: What can make a daily review redraw the forecast?
+    passages:
+      - {text: "In order: an external shock with the direction wrong, a thesis review whose multiplier is at or below the threshold, or the sticky regime turning into MACRO_CRISIS. Only the live month, never paper.", source: "daily_review.py::run_daily_review · rl.reforecast_thesis_mult_threshold"}
+      - {text: "If more than a fifth of the days already in the month's log, with at least five, were blamed on external shocks, a new shock with the direction wrong is changed to a direction flip.", source: "daily_review.py::run_daily_review"}
+  - id: review-thesis-cut
+    at: M4.2
+    q: The thesis reviewer's answer is cut off. What does the review conclude?
+    passages:
+      - {text: "That the thesis is intact, with no confidence cut. An answer that cannot be read counts the same as a good one saying all is well (backlog B-133).", source: "thesis_reviewer.py::ThesisReviewer._parse"}
+  - id: review-twice
+    at: M4.2
+    q: What if a session is reviewed twice?
+    passages:
+      - {text: "The day's entry is replaced, but the rest happens again: lesson counts rise, the conviction streak counts the day twice, the remaining rows' confidence is revised again and the models are paid again (backlog B-138).", source: "daily_review.py::run_daily_review"}
+
+  - id: weights-moves
+    at: M4.3
+    q: What moves a weight, and by how much?
+    passages:
+      - {text: "A hit rate of 70% or more earns a small step up, 40% or less a step down, and a repeatedly blamed dimension also takes a bias penalty. The steps are scaled by the dimension's weight.", source: "rl.weight_boost_hit_rate · rl.weight_penalty_hit_rate · rl.bias_trigger · agents/weight_adapter.py::WeightAdapter"}
+      - {text: "A step is limited, and so is the drift from the starting weight, and the weights are then re-normalised to sum to 1.", source: "rl.weight_max_step · rl.weight_max_drift · agents/weight_adapter.py::WeightAdapter"}
+  - id: weights-min
+    at: M4.3
+    q: When does the adapter do nothing?
+    passages:
+      - {text: "Until the month's log has at least three graded days.", source: "agents/weight_adapter.py::WeightAdapter.update"}
+  - id: weights-stored
+    at: M4.3
+    q: Some stocks hold learned weights from before. Do they affect anything in observe mode?
+    passages:
+      - {text: "No. In observe mode the decision weights are the sector's defaults, whatever the stored file says.", source: "learning_mode.py::decision_weights"}
+  - id: weights-switch
+    at: M4.3
+    q: What would switching to adapt change?
+    passages:
+      - {text: "Analyses would use the stock's stored weights, the adapter's results would be saved as new versions, and lessons could nudge dimension scores.", source: "learning_mode.py::decision_weights · lesson_emphasis.py::apply_lesson_emphasis · rl.learning_mode"}
+    note: "Switching it is a change to what decides money, which needs the owner's word."
+  - id: weights-regime
+    at: M4.3
+    q: Does the market regime change the weights?
+    passages:
+      - {text: "The review applies the regime's multipliers to that day's weights only. They are never saved.", source: "detector.py::apply_regime_multipliers · daily_review.py::run_daily_review"}
+
+  - id: lesson-read
+    at: M4.4
+    q: Which lessons does a review read?
+    passages:
+      - {text: "The stock's top six, the sector's top three and the market's top two, leaving out faded ones.", source: "ledger_propagator.py::build_tiered_lessons_summary · KT section 5"}
+  - id: dossier-writers
+    at: M4.4
+    q: Who writes to the dossier, and when?
+    passages:
+      - {text: "The curator after each daily review, ingestion on Saturdays at 10:00 and on the day of a qualifying new filing, and research on Saturdays at 11:00.", source: "agents/dossier_curator.py::DossierCurator · event_ingest_weekly · research_loop_weekly"}
+  - id: dossier-cut
+    at: M4.4
+    q: Do recent observations reach the analyst?
+    passages:
+      - {text: "Not when the earlier sections are long: the digest ends at the first section that does not fit, and the long response-pattern section comes before the observations (story FIX-045).", source: "dossier.py::TickerDossier.to_digest"}
+  - id: dossier-distill
+    at: M4.4
+    q: Does the Monday distill see the whole dossier?
+    passages:
+      - {text: "No. It sends only the first part of the dossier's text to the model, and observations sit after the long patterns, so a long dossier can show it none (backlog B-134).", source: "agents/dossier_curator.py::DossierCurator"}
+  - id: blindspot
+    at: M4.4
+    q: What are the blindspot hints?
+    passages:
+      - {text: "Lines for the month made from past misses and added to the miss analysis's prompt. No research step reads them.", source: "enhancer.py::PromptEnhancer · daily_review.py::run_daily_review"}
+    note: "Backlog B-137: no code records the miss events the ranking would use, so it ranks by count."
+
+  - id: regime-who
+    at: M4.5
+    q: Who reads the sticky regime label?
+    passages:
+      - {text: "The day's weight multipliers; the trigger that redraws a forecast when the label turns into a crisis; the advisor, which blocks ADD in risk off or crisis and sells on a crisis with a falling path; the deployment target; and the brief's wording.", source: "daily_review.py::run_daily_review · advisor.py::decide · deployment.py::target · delivery/brief.py::_read_regime · KT section 6"}
+  - id: regime-older
+    at: M4.5
+    q: Can reviewing an old day change today's regime?
+    passages:
+      - {text: "Yes. The update checks only whether the stored day equals the reviewed one, so a review of an older day can lift a severe label early or put back a crisis (story FIX-044).", source: "state.py::update_sticky_regime · state.py::_established_for"}
+    note: "A whole walk of days in order, oldest first, ends with the right label."
+  - id: regime-global
+    at: M4.5
+    q: Do global signals count?
+    passages:
+      - {text: "Two of three make the label one step more severe: Brent up 8% in five days, the rupee down 1.5% in five days against the dollar, the S&P 500 down 2%. One signal alone never does.", source: "detector.py::RegimeDetector._escalate_label · detector.py::RegimeDetector._global_stress_signals · regime.global_stress_min_signals"}
+  - id: regime-preopen
+    at: M4.5
+    q: What does the 08:45 shock check do?
+    passages:
+      - {text: "One search and one fast model call rate the overnight news. Below the severity threshold, nothing happens. Above it, a forecast for today that contradicts the shock is redrawn.", source: "workflows/preopen_check.py::run_preopen_check · rl.preopen_shock_severity · llm.model_fast"}
+    note: "It checks only four sector configs' own ticker lists (backlog B-49)."
+  - id: regime-off
+    at: M4.5
+    q: What does the portfolio do when no regime is known for a day?
+    passages:
+      - {text: "It holds ADD and makes no new deployment for that day.", source: "state.py::unrecorded_reason · deployment.py::target · KT section 5"}
+checked: {by: "an Opus reviewer (every answer; the Sonnet build then applied its fixes)", date: "2026-12-01", revision: "9bea9d7"}

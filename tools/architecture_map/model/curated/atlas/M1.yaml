@@ -1,0 +1,358 @@
+# The written parts of M1 Platform and runtime (ATLAS-4). Format: ATLAS-SPEC.md section 5.
+chapters:
+  M1:
+    why:
+      - Every other module needs one place that starts it, runs it on time, keeps its files and calls the models. Without it, each part would need its own clock, its own storage rules and its own model client.
+      - Two copies of the web app run at once, so M1 also decides which copy does the background work.
+    example:
+      title: A redeploy, from the push to the 16:30 run
+      note: A made-up Monday with made-up times. The order comes from the code; no step was timed.
+      steps:
+        - {step: Boot, text: "A push to main redeploys. The server starts 2 web workers, and each runs the same start-up: the log, the self-checks and the holiday file."}
+        - {step: Lock, text: "Both try to take one port on the machine. Worker A gets it and starts the self-heal and the scheduler. Worker B only answers requests."}
+        - {step: Self-heal, text: "After about 10 s, worker A makes this month's forecast for a stock that lacks one, then reviews each trading day of the month that has no review."}
+        - {step: Schedule, text: "At 16:30 worker A's scheduler starts the daily review job. Worker B has no scheduler, so the job runs once."}
+        - {step: Record, text: "When the job returns, one row goes into the run history in telemetry.db, and the job's last run is written to a small file that either worker can read."}
+    check:
+      - q: Why do the jobs not run twice when two workers start?
+        a: Only the worker that takes the lock port starts the scheduler and the self-heal. The other one answers requests only.
+        source: "server.py::lifespan · server.py::_acquire_singleton_lock"
+      - q: You change config.yaml in production. When does the app use the new value?
+        a: At the next start. Settings are read once, when the program loads them.
+        source: "loader.py::cfg · loader.py::load_yaml"
+      - q: Which of these survive a redeploy, the scheduler's list of next run times or the data folder on the volume?
+        a: The volume's data folder survives. The scheduler keeps its jobs in memory, so a new process plans from the moment it starts.
+        source: "scheduler.py::AutomobileScheduler · KT section 3"
+  M1.1:
+    why:
+      - The app has to come up safely every time, because every deploy is a restart. Boot checks the volume and the calendar before anything else runs.
+      - It also picks one worker to run background work and repairs this month's learning data. Without that, jobs would run twice and a stock could sit without a forecast.
+    example:
+      title: Three stocks on a start in the middle of a month
+      note: Made-up stocks. The branches are the ones the self-heal takes; the checkpoint decides what it skips.
+      steps:
+        - {step: "AAA", text: "The checkpoint says AAA was already done this month. Boot skips it."}
+        - {step: "BBB", text: "BBB has no forecast for this month. Boot makes one, which calls the models. It then reviews each trading day of the month that has no review, and marks BBB done."}
+        - {step: "CCC", text: "CCC has no forecast for this month, and making one fails. Boot logs the error and does not mark CCC done, so the next start tries again."}
+        - {step: After, text: "The worker records the reviews it ran as manual runs of the daily review job, one for each session."}
+    check:
+      - q: A forecast fails for a stock during the self-heal. What happens on the next deploy?
+        a: The stock is not marked done, so the next start tries again.
+        source: "server.py::_self_heal_rl"
+      - q: A review of an older day fails during the backfill. Is the stock tried again at the next start?
+        a: No. The stock is still marked done for the month (backlog B-104).
+        source: "server.py::_self_heal_rl"
+      - q: Which worker runs the self-heal and the scheduler?
+        a: Only the one that holds the lock port.
+        source: "server.py::lifespan · server.py::_acquire_singleton_lock"
+  M1.2:
+    why:
+      - Forecasts, daily grades, the brief and the backups must happen on time with nobody watching. The scheduler is the app's clock.
+      - Every run must leave a record. Without it, a job that quietly produced nothing would look like a quiet day.
+    example:
+      title: A review day that comes out partial
+      note: Four made-up stocks. The counts and the final status come from running the review's own outcome code on these four results.
+      steps:
+        - {step: AAA, text: "The review writes its entry. Outcome: completed."}
+        - {step: BBB, text: "The review writes its entry on input the data gate flagged. Outcome: degraded. It still counts as output."}
+        - {step: CCC, text: "No forecast row exists for the session. Outcome: skipped."}
+        - {step: DDD, text: "The review was still running when the time budget ran out. Outcome: failed, with the reason timeout. It may still write later."}
+        - {step: Result, text: "2 of 4 produced output. With the portfolio step completed, the job's status is partial. If none had written, it would be failed."}
+      table:
+        head: [Stock, Outcome, Counts as output]
+        rows:
+          - [AAA, completed, "yes"]
+          - [BBB, degraded, "yes"]
+          - [CCC, "skipped: no_forecast_row", "no"]
+          - [DDD, "failed: timeout", "no"]
+    check:
+      - q: A job's time passes while the app restarts. Is it run when the app comes back?
+        a: No. The new process has an empty job list and plans from the moment it starts, so no row is written either (story SA-037).
+        source: "scheduler.py::AutomobileScheduler"
+      - q: What does the 16:30 job on a Tuesday review?
+        a: The previous trading session, normally Monday. After a weekday holiday it reviews the last real session.
+        source: "scheduler.py::_daily_review_job"
+      - q: Does a failed portfolio step make the stock reviews count as failed?
+        a: No. The reviews stand. The job's status reads partial.
+        source: "review_outcomes.py::with_pipeline · review_outcomes.py::pipeline_status"
+  M1.3:
+    why:
+      - Every tunable value must be in one place, with one clear rule for which value wins. Otherwise the same setting could mean different things in different files.
+      - A wrong value should fail loudly at start, not change behaviour quietly later.
+    example:
+      title: The decision gate's mode
+      note: The rows come from running the real settings function on the repository's own config.yaml. The environment values are made up.
+      steps:
+        - {step: File only, text: "No variable is set. The value comes from config.yaml."}
+        - {step: Variable set, text: "The variable is set to enforce. The variable wins."}
+        - {step: Empty variable, text: "The variable is set to an empty string. It is ignored, so the file's value applies again."}
+        - {step: Bad value, text: "A true or false setting is given the word enabled. The app raises an error as the module loads, so it does not start."}
+      table:
+        head: [What is set, Result]
+        rows:
+          - [nothing, record]
+          - ["DECISION_GATE_MODE = enforce", enforce]
+          - ["DECISION_GATE_MODE = (empty)", record]
+          - ["SCHEDULER_ENABLED = enabled", "error: cannot parse bool"]
+    check:
+      - q: A variable is set to an empty string. Which value does the app use?
+        a: The one from config.yaml, or the code's fallback if the file has no key.
+        source: "loader.py::cfg"
+      - q: What happens if config.yaml is missing?
+        a: One warning is logged and every fallback applies, though a set variable still wins.
+        source: "loader.py::load_yaml"
+      - q: Which learning mode does production run?
+        a: observe, set by a Railway variable.
+        source: "KT section 1 · rl.learning_mode"
+  M1.4:
+    why:
+      - All state is files and small databases on one volume. Rules about how they are written keep a crash or a trim from losing money records.
+      - A record that has left the live file must still be findable, so what a trim drops is copied first.
+    example:
+      title: Value history past its cap
+      note: A made-up account. The cap and the order of the steps come from the retention code.
+      steps:
+        - {step: Over the cap, text: "An account's value history grows past 400 points. The nightly retention job runs at 23:20."}
+        - {step: Copy first, text: "The lines the cap drops are appended, as they were, to the account's own archive folder."}
+        - {step: Then trim, text: "Only after that copy succeeds is the live file rewritten. If the copy fails, nothing is removed."}
+        - {step: Account deletion, text: "The archive folder is inside the account's folder, so deleting the account erases it too."}
+    check:
+      - q: The nightly retention cannot write its archive copy. What happens to the live file?
+        a: It is not trimmed.
+        source: "retention.py::_prune_value_history · record_archive.py::append_lines"
+      - q: Which file is the authority on what was traded, portfolio.json or the transaction ledger?
+        a: The transaction ledger, transactions.jsonl. The snapshot is checked against it each trading day and never repaired from it.
+        source: "reconcile.py::reconcile"
+      - q: How is a file written so that a reader never sees half of it?
+        a: To a temporary file first, which is then renamed over the old one.
+        source: "atomic_io.py::atomic_write_text"
+  M1.5:
+    why:
+      - Almost every part asks a model something, so one client keeps the keys, the model tiers and the records in one place.
+      - A failed call has to say why. Empty credits, a bad key and a slow network need different fixes.
+    example:
+      title: Naming a failed call
+      note: Made-up status codes and messages, run through the real classification function.
+      steps:
+        - {step: Call, text: "A caller asks for a model by tier: fast, reasoning or bulk."}
+        - {step: Failure, text: "The provider refuses or the network breaks. The client gives the failure a class and logs one labelled line."}
+        - {step: Same result, text: "The caller still gets the same answer or error it would have had."}
+      table:
+        head: [Status and message, Class]
+        rows:
+          - ["402, insufficient credits", credits]
+          - ["403, naming a spent key limit", credits]
+          - ["403, a moderation refusal with its details", other]
+          - ["403, nothing more", auth]
+          - ["429", rate_limit]
+          - ["408 or 504", network]
+          - ["500", other]
+      after:
+        - Ten failed calls in a row raise one owner alert, at most every 6 hours. The first empty-credits refusal of a day alerts at once.
+    check:
+      - q: How many requests can one call by the feedback agent turn into, at most?
+        a: Nine. The agent tries up to 3 times, and inside each try the SDK sends up to 3 requests. The agent tries again only when a try ends in a timeout or a rate limit.
+        source: "agents/feedback_agent.py::FeedbackAgent._call_llm · services/clients/llm_client.py::get_llm_client"
+      - q: Does the record of a model call keep the prompt or the answer?
+        a: No. It keeps the caller, the model, the token counts, the time and how it failed.
+        source: "services/clients/llm_client.py::record_llm_call"
+      - q: A key is refused with status 403 and a message about a spent limit. What class is it?
+        a: credits.
+        source: "llm_failures.py::class_for"
+asked:
+  - id: m1-two-workers
+    at: M1
+    q: Why does the server run two workers, and which one does the background work?
+    passages:
+      - {text: "Both workers answer web requests. Each runs the same start-up code, and the worker that takes a port on the machine becomes the owner of the background work.", source: "server.py::lifespan · server.py::_acquire_singleton_lock"}
+      - {text: "The owner starts the self-heal, the scheduler, the chat and login sweeps and the outbox drainer. The other one only serves requests.", source: "server.py::lifespan"}
+    note: Before this lock, every job ran twice and paid the models twice.
+  - id: m1-where-state
+    at: M1
+    q: Where does the app keep its state, and what is lost at a restart?
+    passages:
+      - {text: "State is on one Railway volume under data/: files per stock and per account, plus small SQLite databases. The volume survives a redeploy.", source: "KT section 3"}
+      - {text: "Lost at a restart: the scheduler's job list, the in-memory log view of each worker, the lock itself and every setting, which is read again at start.", source: "log_buffer.py::RingBufferHandler · server.py::_acquire_singleton_lock · scheduler.py::AutomobileScheduler · loader.py::load_yaml"}
+  - id: m1-did-job-run
+    at: M1
+    q: How can I tell whether a scheduled job ran, and what it produced?
+    passages:
+      - {text: "Each run that finishes writes a row to telemetry.db with when it was due, when it ran, its status and its counts. The row is written after the job returns, so a process killed mid-run leaves none.", source: "job_runs.py::run_recorded"}
+      - {text: "The status page shows each job's last run, read from a small file that either worker can read.", source: "job_outcomes.py::record_job_run · job_outcomes.py::load_job_outcomes"}
+  - id: m1-model-down
+    at: M1
+    q: What happens across the app when the model provider fails?
+    passages:
+      - {text: "Each failed call is classified and logged with one labelled line. The caller still gets the error and decides what to do, so one part skips a stock while another keeps its old value.", source: "llm_failures.py::classify_exception"}
+      - {text: "The owner is alerted when credits are refused, and after ten failed calls in a row. The alerts layer sends one alert of each kind a day, so a second outage the same day sends no second alert of that kind.", source: "ops_alerts.py::alert_llm_credits · ops_alerts.py::record_llm_result · alerts.py::emit_alerts"}
+  - id: m1-new-switch
+    at: M1
+    q: How do I add or change a setting without breaking start-up?
+    passages:
+      - {text: "A setting is read with one function. The environment variable it names wins, if it names one and it is set and not empty. Then config.yaml, then the fallback written in the code.", source: "loader.py::cfg"}
+      - {text: "A variable that cannot be read as the setting's type raises an error when the module loads, so the app refuses to start. A broken config.yaml does the same.", source: "loader.py::cfg · loader.py::load_yaml"}
+    note: A change takes effect only at the next start.
+
+  - id: boot-order
+    at: M1.1
+    q: What does each worker do at start, and in what order?
+    passages:
+      - {text: "First the log, then checks of the volume, the search-call counter, the run history and the industry lens files, then the holiday file.", source: "server.py::lifespan"}
+      - {text: "Only then does it try for the lock. The winner starts the self-heal thread, the scheduler, the sweeps and the outbox drainer.", source: "server.py::lifespan"}
+  - id: boot-self-heal-cost
+    at: M1.1
+    q: Can a restart spend money?
+    passages:
+      - {text: "Yes. Ten seconds after start, the self-heal makes this month's forecast for a stock that has none, and reviews trading days of the month that have no review. Both call the models.", source: "server.py::_self_heal_rl"}
+      - {text: "A checkpoint file for the month stops it from checking a finished stock again.", source: "server.py::_self_heal_rl"}
+  - id: boot-holidays
+    at: M1.1
+    q: When does boot fetch the holiday list?
+    passages:
+      - {text: "Only when the holiday file is missing, unreadable or has no entry for the current year. It does not judge what a year's entry holds.", source: "server.py::_ensure_calendar_file"}
+      - {text: "A yearly job at 23:00 on 31 December fetches the next year.", source: "rl_calendar_update · calendar_updater.py::update_calendar"}
+    note: Backlog B-103 records that the next year's list can come back with only the fixed national dates.
+  - id: boot-loser
+    at: M1.1
+    q: What can the worker that loses the lock do?
+    passages:
+      - {text: "It serves requests only. It starts no scheduler and no self-heal, and it logs that another worker holds the lock.", source: "server.py::lifespan"}
+      - {text: "It does not try the lock again. If the owner worker dies, a new worker that boots takes the free port.", source: "server.py::_acquire_singleton_lock"}
+  - id: boot-no-volume
+    at: M1.1
+    q: What happens if the volume is not mounted?
+    passages:
+      - {text: "The line that says whether the volume is mounted is only INFO, not a warning. Other start-up lines warn that files are missing, but the app goes on writing to the container's own disk, which the next deploy loses.", source: "server.py::_log_volume_check"}
+      - {text: "A missing stock list is then re-created from the list in the settings.", source: "log_buffer.py::load_managed_tickers"}
+    note: Backlog B-109 and B-110.
+
+  - id: sched-missed
+    at: M1.2
+    q: A deploy lands at 16:29. Is the 16:30 review lost?
+    passages:
+      - {text: "It can be. The scheduler keeps its jobs in memory, and a new process plans from the moment it starts, so a time that passed while no process ran is not run and not recorded.", source: "scheduler.py::AutomobileScheduler"}
+      - {text: "The grace period of each job only helps a late start inside a process that is still running, such as a busy pool.", source: "scheduler.py::AutomobileScheduler"}
+    note: Story SA-037 is the fix. This is why the project pushes only in a quiet window overnight.
+  - id: sched-statuses
+    at: M1.2
+    q: What do ok, partial, failed and skipped_by_gate mean for a job?
+    passages:
+      - {text: "ok: it did what it was due to do. partial: it finished but produced less than expected. failed: it raised, or produced nothing it owed.", source: "job_outcomes.py::record_job_run · job_runs.py::outcome"}
+      - {text: "skipped_by_gate: a switch, the trading calendar or an empty list told it to do nothing.", source: "job_runs.py::skipped"}
+      - {text: "A job that raises is recorded as failed with the error's class, and the error is raised again.", source: "job_runs.py::run_recorded"}
+  - id: sched-one-fails
+    at: M1.2
+    q: One stock's review raises an error. What happens to the others and to the portfolio step?
+    passages:
+      - {text: "Each review is caught on its own. The failed one gets the outcome failed with the error's type, and the others go on.", source: "scheduler.py::_daily_review_job · review_outcomes.py::classify"}
+      - {text: "The portfolio step still runs after the reviews, and its own failure never marks the reviews as failed.", source: "scheduler.py::_daily_review_job"}
+  - id: sched-budget
+    at: M1.2
+    q: What if the reviews take far too long?
+    passages:
+      - {text: "The whole batch shares one time budget: 300 seconds times the number of stocks. When it runs out, finished reviews are kept, a running one reads timeout and may still write, and one that had not started is cancelled and never runs.", source: "scheduler.py::_daily_review_job · review_outcomes.py::timed_out · review_outcomes.py::not_started"}
+      - {text: "The portfolio step then runs on what finished.", source: "scheduler.py::_daily_review_job"}
+  - id: sched-manual
+    at: M1.2
+    q: I ran a review by hand. Does it show in the job's record?
+    passages:
+      - {text: "Yes, if it ran through the daily-review or backfill route, or the startup self-heal: as a run of the daily review job for the session it reviewed, with no scheduled time and a note saying who ran it. A review run from the command-line script is not recorded.", source: "review_runs.py::record_manual_reviews · KT section 9"}
+      - {text: "If the last-run view already holds that session, the stocks you ran are counted again and the others keep their outcome. A run of an older session adds history only.", source: "review_runs.py::record_manual_reviews · review_outcomes.py::summarize"}
+
+  - id: cfg-order
+    at: M1.3
+    q: Which wins, the environment variable, config.yaml or the code's fallback?
+    passages:
+      - {text: "A variable, if the setting names one, that is set and not empty. Otherwise config.yaml. Otherwise the fallback in the code.", source: "loader.py::cfg"}
+      - {text: "The variable's text is turned into the type of the file's value, or of the fallback.", source: "loader.py::cfg"}
+  - id: cfg-find-value
+    at: M1.3
+    q: I see a value in config.yaml. Is that what production uses?
+    passages:
+      - {text: "Not always. A Railway variable can replace it. The technical design records the production values it knows about.", source: "loader.py::cfg · KT section 1"}
+      - {text: "Examples: the data gate is record in the repository and enforce in production.", source: "decision_gate.mode · KT section 1"}
+  - id: cfg-switches
+    at: M1.3
+    q: Which settings change what the app does with money?
+    passages:
+      - {text: "The learning mode: observe keeps default weights, adapt would use learned ones.", source: "rl.learning_mode"}
+      - {text: "The data gate: record mostly only writes down what it would stop, and enforce stops it.", source: "decision_gate.mode"}
+      - {text: "The exit rule that decides a sale, and idle-cash deployment, which is off in general and turned on for the owner's paper portfolio.", source: "advisor.exit_rule · autopilot.deploy_idle_cash · portfolio.overrides.primary.deploy_idle_cash"}
+  - id: cfg-sectors
+    at: M1.3
+    q: How is a sector switched on or off?
+    passages:
+      - {text: "A separate file, config/sector_toggles.json, says which sectors have their own analysis path. Any other known sector runs on the general path.", source: "sectors/registry.py::_load_toggles · sectors/registry.py::_SectorRegistry.get_graph_sector"}
+      - {text: "The settings flag for the general path only affects a name or sector key that nothing recognises.", source: "sectors/registry.py::_generic_fallback_enabled · sectors.generic_fallback_enabled"}
+  - id: cfg-login
+    at: M1.3
+    q: Is a login required by default?
+    passages:
+      - {text: "No. The code's default is off, and then a request with no sign-in acts as the owner. A deploy can turn it on with the variable AUTH_REQUIRED.", source: "auth.py::get_current_user_optional · auth.required"}
+
+  - id: store-atomic
+    at: M1.4
+    q: Can a reader see a half-written file?
+    passages:
+      - {text: "Files written through the shared helper cannot: the new text goes to a temporary file, which then replaces the old one in one step.", source: "atomic_io.py::atomic_write_text"}
+      - {text: "Not every writer uses it. The self-heal's checkpoint, for one, is written directly.", source: "server.py::_save_self_heal_checkpoint"}
+    note: Backlog B-104.
+  - id: store-delete
+    at: M1.4
+    q: When does the app delete data?
+    passages:
+      - {text: "Retention rules for records move rows or lines into an archive first, and remove nothing if the copy fails. Some things are deleted outright: expired logins, backups beyond the newest 7, daily price files older than 550 sessions, and a deleted account's data.", source: "retention.py::run_retention · record_archive.py::move_rows · backup.py::prune_backups · eod_store.py::EodStore.prune"}
+      - {text: "Most saves that write over a record first append what the old version held and the new one lacks to an archive that no screen reads.", source: "record_archive.py::keep_previous · record_archive.py::keep_dropped"}
+    note: The full list of deletes, trims and overwrites is docs/modules/DELETIONS.md, and a check fails when a new one is not listed.
+  - id: store-account
+    at: M1.4
+    q: What is erased when a user's account is deleted?
+    passages:
+      - {text: "Their user row and what hangs from it, their portfolio folder, their chat turns and the archived rows that name them.", source: "atlas_store.py::delete_user_completely · chat_session_store.py::delete_user_turns"}
+      - {text: "Their model-call rows stay, with the user id cleared.", source: "log_store.py::anonymize_user"}
+  - id: store-plane
+    at: M1.4
+    q: Does the portfolio code read the learning stores directly?
+    passages:
+      - {text: "Mostly not. The advisor and the pipeline read stored forecasts and reviews through one class, so the two planes meet in one place. The other way round, the learning code under core/intelligence never imports the user stores, and a test checks it.", source: "verdict_store.py::VerdictStore"}
+      - {text: "Two things are read straight from the learning store: the investment case reads a stock's dossier, and the advisor and idle-cash deployment read the saved market regime label.", source: "core/portfolio/cases.py::read_inputs · regime/state.py::label_recorded_for · deployment.py::recorded_regime"}
+  - id: store-backup
+    at: M1.4
+    q: What does the nightly backup leave out?
+    passages:
+      - {text: "Caches that can be fetched again, such as the price files and page texts, and a few other folders. The databases are copied through SQLite so the copy is consistent.", source: "backup.py::_snapshot_sqlite · data_backup_nightly"}
+      - {text: "The news feed is also left out, though it cannot be fetched again.", source: "backup.py::create_backup_archive"}
+    note: Backlog B-118.
+
+  - id: llm-tiers
+    at: M1.5
+    q: Which model tier does what?
+    passages:
+      - {text: "fast: the chat's tool loop and the pre-open shock rating.", source: "llm.model_fast"}
+      - {text: "reasoning: the analyst and the aggregator, the review's feedback, the thesis review, the investment case.", source: "llm.model_reasoning"}
+      - {text: "bulk: ticker lookup, narration, headlines, event typing, forecast helpers, the dossier, ingestion, research and IPO extraction.", source: "llm.model_bulk"}
+  - id: llm-retries
+    at: M1.5
+    q: Can one model call quietly become many requests?
+    passages:
+      - {text: "Yes. Some agents try up to 3 times, and the SDK underneath tries each attempt again on timeouts, connection errors, rate limits and server errors.", source: "unified_analyst.py::UnifiedAnalyst._call_llm · services/clients/llm_client.py::get_llm_client"}
+      - {text: "The hidden tries are not counted: the analyst writes one record for its whole loop.", source: "unified_analyst.py::_call_llm"}
+    note: Backlog B-105.
+  - id: llm-timeout
+    at: M1.5
+    q: Is the 120-second timeout a limit on a whole call?
+    passages:
+      - {text: "No. It applies to each step of a request, such as a wait for data, so a slow call can run much longer.", source: "services/clients/llm_client.py::get_llm_client"}
+  - id: llm-record
+    at: M1.5
+    q: Where can I see what a model call cost or how it failed?
+    passages:
+      - {text: "In telemetry.db: the caller, model, token counts, time and the failure class and status.", source: "services/clients/llm_client.py::record_llm_call"}
+      - {text: "A nightly job totals the cost by user.", source: "atlas_cost_rollup"}
+  - id: llm-unobserved
+    at: M1.5
+    q: Is every model call watched?
+    passages:
+      - {text: "Every client made by the two client factories is. One path posts to the model endpoint directly: the search shadow, which runs after an analysis. It has no failure class and no call record.", source: "services/clients/llm_client.py::get_llm_client · search_shadow.py::search_web"}
+    note: Backlog B-111.
+checked: {by: "an Opus reviewer (every answer; the Sonnet build then applied its fixes)", date: "2026-12-01", revision: "9bea9d7"}

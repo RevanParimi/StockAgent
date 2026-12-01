@@ -748,6 +748,25 @@ test('a source is split at its middle dots', () => {
   assert.deepEqual(filesNamed(MODEL, 'services/api/server.py'), ['services/api/server.py']);
 });
 
+test('ATLAS-4: M1 to M4 and each of their parts have all four written parts', () => {
+  // the card's acceptance, held on the built page: why, a worked example, three checks and
+  // five to ten asked questions, each chapter checked against a commit
+  const held = embedded('written');
+  const wanted = ['M1', 'M2', 'M3', 'M4']
+    .flatMap((id) => [id, ...MODEL.modules.find((m) => m.id === id).submodules.map((s) => s.id)]);
+  assert.equal(wanted.length, 23);
+  for (const id of wanted) {
+    const chapter = held.chapters[id];
+    assert.ok(chapter, `${id} is written`);
+    assert.ok(chapter.why?.length >= 2 && chapter.why.length <= 3, `${id}: two or three reasons`);
+    assert.ok(chapter.example?.steps?.length > 0, `${id}: a worked example with steps`);
+    assert.equal(chapter.check?.length, 3, `${id}: three questions to check yourself`);
+    const asked = held.asked.filter((q) => q.at === id);
+    assert.ok(asked.length >= 5 && asked.length <= 10, `${id}: ${asked.length} asked questions`);
+    assert.match(chapter.checked.revision, /^[0-9a-f]{7,40}$/, id);
+  }
+});
+
 test('the page’s written parts still name only what the code and the model have', () => {
   // after a rename this fails until the writing, and then the page, are put right
   assert.deepEqual(checkWritten(MODEL, embedded('written'), READING), []);

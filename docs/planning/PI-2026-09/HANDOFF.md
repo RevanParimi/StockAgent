@@ -1,13 +1,11 @@
-# Current handoff - 2026-12-01 (MOD-4 done; next ATLAS-4)
+# Current handoff - 2026-12-01 (ATLAS-4 done; next MOD-5)
 
 ## Now
 
-- **Next: [ATLAS-4](stories/ATLAS-4.md)** (light: the Atlas's writing, M1 to M4).
-- **MOD-4 done** ([deep dive](../../modules/M4-learning.md), [receipt](evidence/MOD-4.md);
-  light, documents only): Opus: accept after fixes, fixed. [FIX-044](stories/FIX-044.md) (an
-  older day read after a newer one moves the regime; rare, none seen) and
-  [FIX-045](stories/FIX-045.md) (the analyst's dossier digest drops guidance and recent
-  observations). B-131 to B-140. December's first start re-reviews 1 Dec (B-138).
+- **Next: [MOD-5](stories/MOD-5.md)** (light: the M5 Portfolio deep dive).
+- **ATLAS-4 done** ([receipt](evidence/ATLAS-4.md); light): M1 to M4's chapters written in the
+  Atlas. Opus checks: accept after fixes, fixed; every rewritten answer re-checked. B-141 to
+  B-143; **B-142**: a paper forecast's hints reach the live review's prompt.
 - **FIX-038 done** ([review](evidence/FIX-038-review.md); merged as `998f50c`, **not
   deployed**: push pending). Stops become 3 × ATR within 12–18%, the trailing stop can fire
   (its peak restarts after a bonus or split), cases get their price. Replay: **no first-run
@@ -33,7 +31,7 @@
 - **Watches not yet read:** `LOG-2-W1`, `W2`, `W3`'s last line and `SA-035-W1` are ready after
   06:30 on 1 Dec (read-only, your standing word). `PR-014-D1` is ready too, but its probe is not
   on this box: its own phase, before PR-019 (deadline 15 Dec).
-- **Order:** [ATLAS-4](stories/ATLAS-4.md); to ATLAS-8, each [deep dive](../../modules/README.md) before
+- **Order:** MOD-5 to ATLAS-8, each [deep dive](../../modules/README.md) before
   the writing that draws on it; ATLAS-9 at your word; then FIX-037, FIX-039 to FIX-045 and the
   queue to PR-010. PR-019 (once `PR-014-D1` is read) and SA-036 step B come before PR-010;
   PR-044 after `PR-043-W2` (4 Dec). Left of your 28 Nov order: `PR-032-B1`, after `PR-043-W2`
@@ -44,7 +42,7 @@
   threads and processes; after a redeploy check `~/devbox/boot.log`.
 - **Git:** CI green on `a1fab4c` (run 46397978645; Railway `e394416a` SUCCESS, `/health` 200).
   Unpushed on `main`: from `22095a8` (LOG-2 C2's records) through the merges `eb659b3` (LOG-2)
-  and `998f50c` (FIX-038) to FIX-038's acceptance records, MOD-3 and MOD-4: push pending, next window **2 Dec
+  and `998f50c` (FIX-038) to FIX-038's acceptance records, MOD-3, MOD-4 and ATLAS-4: push pending, next window **2 Dec
   00:10 IST** (none on 1 Dec, the 1st), after the full suite on that commit. The next session runs `check_github_ci.py` after a push.
 
 ## Waits for you
@@ -57,8 +55,8 @@
   keeps chat turns past 7 days and a dead message's text (account deletion erases both); C1
   lets working memory and model proposals a cap refuses go, and keeps every trim; C2 lets push
   subscriptions, bookkeeping and caches be written over (B-99). Say if any should change. Price files past 550 sessions stay deleted unless you want them (4 MB a month).
-- **The Atlas:** open [atlas.html](../../architecture-map/atlas.html), or look at ATLAS-3's phone
-  screenshots sent to your app; the cards go on unless you redirect. ATLAS-9 waits for "retire the
+- **The Atlas:** open [atlas.html](../../architecture-map/atlas.html): M1 to M4 are written (two
+  chapter screenshots are in your app); the cards go on unless you redirect. ATLAS-9 waits for "retire the
   3D map".
 - **[FIX-037](stories/FIX-037.md)** (a failed NSE close kept for the day) stays after the
   Atlas; say "FIX-037 first" to move it up.

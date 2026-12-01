@@ -1,0 +1,361 @@
+# The written parts of M3 Research engine (ATLAS-4). Format: ATLAS-SPEC.md section 5.
+chapters:
+  M3:
+    why:
+      - This module turns one stock's data into one verdict. Buying, the shelf, forecasts and the daily review all start from what it says.
+      - A verdict built on missing data could buy a stock for no reason, so a gate stands between the verdict and the money.
+    example:
+      title: From scores to a verdict, one made-up stock
+      note: Made-up stock XYZ on the general path. The composite is the aggregator's weighted average over the general path's default weights, and the band comes from the real band function. No model was called.
+      steps:
+        - {step: Route, text: "The sector key picks the analysis path. XYZ is on the general path."}
+        - {step: Analyst, text: "One reasoning call scores eight dimensions from 0 to 1."}
+        - {step: Composite, text: "Code takes the weighted average of the scored dimensions: 0.5775."}
+        - {step: Aggregator, text: "A second reasoning call writes the words, its own conviction score and its own verdict."}
+        - {step: Bound verdict, text: "The report's verdict is the band of the composite: BUY, because 0.5775 is at least 0.55."}
+        - {step: Gate, text: "If an essential section had not arrived, the verdict would read INSUFFICIENT DATA under enforce."}
+      table:
+        head: [Dimension, Weight, Score]
+        rows:
+          - [business, "0.14", "0.70"]
+          - [fundamentals, "0.18", "0.65"]
+          - [valuation, "0.14", "0.50"]
+          - [technical, "0.12", "0.55"]
+          - [macro, "0.12", "0.45"]
+          - [risk, "0.12", "0.50"]
+          - [management, "0.09", "0.65"]
+          - [earnings, "0.09", "0.60"]
+      after:
+        - "If the macro dimension had errored, it would be left out and the others re-weighted: 0.5235 over 0.88, or 0.595."
+    check:
+      - q: How many reasoning-model calls does one analysis make, besides any retries and any lookup of what the user typed?
+        a: Two. The analyst scores every dimension, and the aggregator writes the final report.
+        source: "unified_analyst.py::UnifiedAnalyst.run · shared/pipeline/signal_aggregator.py::SignalAggregator.run"
+      - q: Which number picks the report's verdict, the model's final score or the composite?
+        a: The composite, when hard binding is on, which is the default. The model's own verdict is kept beside it.
+        source: "rl.hard_bind_verdict_enabled · shared/pipeline/signal_aggregator.py::SignalAggregator.run"
+      - q: An essential section did not arrive and the gate is enforcing. What does the report read?
+        a: INSUFFICIENT DATA. The old verdict is kept aside as the withheld one.
+        source: "decision_gate.py::apply_gate"
+  M3.1:
+    why:
+      - One path has to run the steps of an analysis in order and record the result, whoever asks. Without it, each caller would build its own half of an analysis.
+      - It also stops a run that produced nothing from turning into a verdict.
+    example:
+      title: One run for a managed stock
+      note: A made-up run of the scheduled path for a managed stock XYZ. The steps and their order are the code's.
+      steps:
+        - {step: Resolve, text: "XYZ is a managed ticker, so it is used as itself and no model is asked."}
+        - {step: Weights, text: "In observe mode, the sector's default weights."}
+        - {step: Prefetch, text: "The exchange's data is fetched once."}
+        - {step: Bundle and analyst, text: "The bundle is built and one reasoning call scores it. A data-health row records what arrived."}
+        - {step: Nothing scored, text: "If no dimension is scored, the run raises an error: no verdict, no score row, and the caller skips the stock today."}
+        - {step: "Aggregate, gate, record", text: "Otherwise the aggregator writes the report, the gate checks it, and the run is saved to the score history."}
+    check:
+      - q: What does the orchestrator do when no dimension is scored?
+        a: It records the failure and raises an error. No verdict or score row is written.
+        source: "base_orchestrator.py::BaseSectorOrchestrator.analyse · no_analysis.py::AnalysisUnavailable"
+      - q: How can you pick out one run's warnings in the logs?
+        a: By one run id. Every warning inside the run carries it.
+        source: "base_orchestrator.py::BaseSectorOrchestrator.analyse · KT section 4"
+      - q: Is a model asked which company a symbol is when the daily review re-runs an analysis?
+        a: No. The jobs pass an exact NSE symbol.
+        source: "base_orchestrator.py::BaseSectorOrchestrator._resolve_ticker"
+  M3.2:
+    why:
+      - One call reads the whole bundle and scores every dimension, so the dimensions are judged from the same facts at one price.
+      - Reading its answer must never crash, so a bad or cut-off answer becomes missing dimensions. Only when none is left does the run stop as no analysis.
+    example:
+      title: What the parser makes of an odd answer
+      note: A made-up general-path answer with a different odd shape in each block, run through the real parser. None of these shapes is expected from a good answer.
+      steps:
+        - {step: Good blocks, text: "A number or a number written as text is used."}
+        - {step: No score, text: "A score of null errors the dimension, and an absent block does too."}
+        - {step: Traps, text: "An empty block counts as 0.5. A score of NaN or true, or one on a ten-point scale, is clamped to 1.0 (backlog B-124). A word such as high errors the dimension."}
+      table:
+        head: [Dimension, What the model sent, Parsed]
+        rows:
+          - [business, "score 0.72", "0.72"]
+          - [fundamentals, "score as the text 0.65", "0.65"]
+          - [valuation, "score null", "errored"]
+          - [technical, "an empty block", "0.5, counted as real"]
+          - [macro, "score NaN", "1.0"]
+          - [risk, "score 7", "1.0"]
+          - [management, "score 0.6", "0.6"]
+          - [earnings, "no block", "errored"]
+    check:
+      - q: The answer is cut off partway. What happens to the dimensions that were complete?
+        a: They are kept. The rest are marked errored and left out of the composite.
+        source: "unified_analyst.py::UnifiedAnalyst.run · unified_analyst.py::UnifiedAnalyst._parse_all"
+      - q: The answer is not readable JSON, or the call fails. What comes back?
+        a: No dimensions, with a reason. The orchestrator then raises, so this run gives the stock no verdict.
+        source: "unified_analyst.py::UnifiedAnalyst.run · no_analysis.py::AnalysisUnavailable"
+      - q: How many dimensions does the general path score?
+        a: Eight.
+        source: "unified_analyst.py::DIMENSIONS · KT section 4"
+  M3.3:
+    why:
+      - The dimension scores must become one verdict by the same arithmetic every time, so a verdict can be checked by hand.
+      - A second call then explains the verdict and gives the model's own view, which the buy checks also read.
+    example:
+      title: Two scores, two verdicts
+      note: Made-up scores and a made-up model answer, combined by the code's own rules. The composite was computed with the real band function.
+      steps:
+        - {step: Weighted average, text: "The composite of XYZ's scored dimensions is 0.5775."}
+        - {step: Conflicts, text: "Any two dimensions 0.30 or more apart are listed for the model."}
+        - {step: Model call, text: "Say it answers final score 0.62 and verdict NEUTRAL."}
+        - {step: Bind, text: "The report's verdict is BUY, from the composite. The model's own verdict, NEUTRAL, is kept beside it. The final score stays 0.62."}
+        - {step: Effect, text: "A new position would be refused, because the buy check needs both the band and the model's verdict to be a BUY."}
+      table:
+        head: [Composite, Verdict]
+        rows:
+          - ["0.75 or more", STRONG BUY]
+          - ["0.55 to under 0.75", BUY]
+          - ["0.40 to under 0.55", NEUTRAL]
+          - ["0.20 to under 0.40", SELL]
+          - ["under 0.20", STRONG SELL]
+    check:
+      - q: A dimension errored. Is it counted as 0.5 in the composite?
+        a: No. It is left out and the other weights are re-normalised.
+        source: "shared/pipeline/signal_aggregator.py::SignalAggregator.run"
+      - q: The model's second answer cannot be read. What does the report carry?
+        a: A final score of 0.5 and a model verdict of NEUTRAL, with the composite's band as the verdict (backlog B-123).
+        source: "shared/pipeline/signal_aggregator.py::SignalAggregator._parse · shared/pipeline/signal_aggregator.py::SignalAggregator.run"
+      - q: What does the model's final score feed, besides the shelf?
+        a: The starting confidence of a new forecast, so it also touches stocks already held.
+        source: "generate_forecast.py::_build_daily_forecasts"
+  M3.4:
+    why:
+      - A verdict must not be acted on when the facts it needed did not arrive. Without this gate, one surviving dimension could become the whole verdict.
+      - A missing source must never trap a position, so for missing data the gate stops buying and leaves sells free.
+    example:
+      title: Six runs through the gate
+      note: Made-up section statuses for a general-path run, assessed by the real gate function. The setting for the smallest share of dimensions is 0.5.
+      steps:
+        - {step: All present, text: "Every section is usable: actionable."}
+        - {step: Enrichment missing, text: "News failed: degraded, still usable."}
+        - {step: Essential missing, text: "Technicals failed, or peers only fell back: abstain."}
+        - {step: Too few dimensions, text: "3 of 8 scored is under half: abstain. 4 of 8 is degraded."}
+      table:
+        head: [Case, Result, "Reason, in short"]
+        rows:
+          - [all sections usable, actionable, none]
+          - [company news failed, degraded, "section company_news failed"]
+          - [technicals failed, abstain, "essential technicals failed"]
+          - [peers fallback, abstain, "essential peers_valuation=fallback"]
+          - [3 of 8 dimensions, abstain, "under 50%"]
+          - [4 of 8 dimensions, degraded, "dimensions missing 4/8"]
+    check:
+      - q: Is a degraded analysis allowed to act?
+        a: Yes. Both actionable and degraded may act. Abstain and a missing gate may not.
+        source: "decision_gate.py::is_actionable"
+      - q: Under enforce, can an abstention block a sale?
+        a: "Missing data never blocks an EXIT or a TRIM that has fired, and the price stops still work. An unresolved identity is different: that holding is held, exits and stops included, until it is reconciled. Also, an abstained analysis writes no forecast and is no research verdict, so a sale that needs a falling path or a SELL verdict cannot come from it."
+        source: "decision_gate.py::apply_gate · core/portfolio/pipeline.py::gated_decide · advisor.py::decide · generate_forecast.py::generate_forecast"
+      - q: What happens if the mode setting holds an unknown word?
+        a: The gate fails closed to enforce.
+        source: "decision_gate.py::gate_mode_state"
+  M3.5:
+    why:
+      - Different industries are judged on different dimensions, so some sectors have their own path, and every entry point must agree which path a stock gets.
+      - Two maps once disagreed and made duplicate stores, so one function decides.
+    example:
+      title: Five sector keys
+      note: The answers come from running the real routing function on the repository's own sector toggles.
+      steps:
+        - {step: Native sector, text: "A sector with its own path, switched on, runs it."}
+        - {step: "Known, not native", text: "A known sector without its own path runs the general one."}
+        - {step: Unknown, text: "An unrecognised key also runs the general path, unless a setting sends it to automobile."}
+      table:
+        head: [Sector key, Path that runs]
+        rows:
+          - [automobile, automobile]
+          - [banking_bfsi, banking_bfsi]
+          - [pharma, generic]
+          - [metals, generic]
+          - [a made-up key, generic]
+    check:
+      - q: Which sectors have their own analysis path?
+        a: automobile, banking_bfsi, it_sector and renewable_energy. Every other known sector runs the general path.
+        source: "sectors/registry.py::_SectorRegistry.get_graph_sector"
+      - q: Does the fallback flag move a known but switched-off sector to automobile?
+        a: No. It only affects a name or key that cannot be placed at all.
+        source: "sectors/registry.py::_generic_fallback_enabled · sectors.generic_fallback_enabled"
+      - q: Does the on-demand analysis read the managed list to choose the path?
+        a: No. It looks the typed text up in the ticker map, then for a known name fragment, else the general path. The analyse route also takes a sector named in the request (backlog B-128).
+        source: "sectors/registry.py::_SectorRegistry.resolve · routes/analyse.py::analyse · KT section 4"
+asked:
+  - id: m3-two-verdicts
+    at: M3
+    q: Why does a report have two scores and two verdicts?
+    passages:
+      - {text: "The composite is plain arithmetic over the analyst's scores, and it sets the report's verdict. The model's second call writes its own final score and verdict.", source: "shared/pipeline/signal_aggregator.py::SignalAggregator.run · rl.hard_bind_verdict_enabled"}
+      - {text: "A new position needs the band and the model's own verdict to both be a BUY. Topping up a holding reads neither.", source: "shelf.py::verdict_wait · autopilot.py::_execute_buys"}
+    note: Backlog B-42 records the top-up.
+  - id: m3-final-score
+    at: M3
+    q: What reads the model's final score?
+    passages:
+      - {text: "The shelf requires a floor of 0.55 and ranks ideas by it. The watchlist has the same floor.", source: "discovery.min_conviction · shelf.py::ShelfStore · candidates.py::watchlist_idea"}
+      - {text: "A new forecast starts its confidence from it.", source: "generate_forecast.py::_build_daily_forecasts"}
+  - id: m3-who-asks
+    at: M3
+    q: What triggers an analysis?
+    passages:
+      - {text: "Scheduled work: a daily review that re-runs it unless the day was right and under 0.5% off, the monthly forecast, the self-heal, re-forecasts, Saturday deep dives and the paper lane.", source: "daily_review.py::run_daily_review · generate_forecast.py::generate_forecast · server.py::_self_heal_rl"}
+      - {text: "People: the analyse route, the live stream and the chat's analysis tool.", source: "base_orchestrator.py::BaseSectorOrchestrator.analyse_async · KT section 4"}
+  - id: m3-faults
+    at: M3
+    q: Are there known faults a reader of a verdict should know about?
+    passages:
+      - {text: "The aggregator's prompt tells the model every stock is an Indian automobile stock with nine automobile analysts, whichever path ran (story FIX-042). Its effect on scores is not measured.", source: "shared/prompts/signal_aggregator.py::SYSTEM_PROMPT"}
+      - {text: "A dimension the model says it has no data for is still scored and counted (story FIX-043).", source: "unified_analyst.py::UnifiedAnalyst.run · shared/pipeline/signal_aggregator.py::SignalAggregator.run"}
+  - id: m3-replay
+    at: M3
+    q: Can I replay an old verdict to see why it was reached?
+    passages:
+      - {text: "Only partly. The score history keeps the whole report, with each dimension's score and text. The bundle and prompts that produced it are not stored.", source: "services/data/stores/score_store.py::ScoreStore · services/data/stores/analysis_logger.py::log_analysis"}
+
+  - id: orch-steps
+    at: M3.1
+    q: What does the orchestrator record after a run?
+    passages:
+      - {text: "A run summary, a row in the score history with the whole report, the analysis logs and the counts of outside-service calls (searches and the exchange). Before that, it writes one data-health row for what arrived.", source: "base_orchestrator.py::BaseSectorOrchestrator.analyse · services/data/stores/run_logger.py::log_run_summary"}
+  - id: orch-history
+    at: M3.1
+    q: How much score history is kept?
+    passages:
+      - {text: "A stock's newest 90 analyses stay in the live table. Older ones move to an archive table after each save.", source: "services/data/stores/score_store.py::ScoreStore.prune_old_records · KT section 3"}
+  - id: orch-two-doors
+    at: M3.1
+    q: Do jobs and people run the same analysis?
+    passages:
+      - {text: "The steps are the same, but jobs use a blocking version and people use an async one that does the data and analyst steps on a worker thread.", source: "base_orchestrator.py::BaseSectorOrchestrator.analyse · base_orchestrator.py::BaseSectorOrchestrator.analyse_async"}
+      - {text: "In the async version the second model call runs on the web server's event loop, so that worker answers nothing else meanwhile (backlog B-127).", source: "base_orchestrator.py::BaseSectorOrchestrator.analyse_async"}
+  - id: orch-chat-limit
+    at: M3.1
+    q: The chat asks for a new analysis and gives up. Is the work wasted?
+    passages:
+      - {text: "The chat's tool first returns any saved score, and analyses only a stock with none. It waits 45 seconds.", source: "ui_data.py::_chat_tool_run_agent_analysis · KT section 10"}
+      - {text: "A cancel cannot stop a data or analyst step that is already running: it finishes and is paid for, and no score is saved (backlog B-126).", source: "base_orchestrator.py::BaseSectorOrchestrator.analyse_async"}
+  - id: orch-failures
+    at: M3.1
+    q: Where do I look when an analysis failed?
+    passages:
+      - {text: "An analysis that scored nothing leaves a row in the failures file, and the status page counts today's.", source: "analysis_failures.py::record_analysis_failure"}
+      - {text: "Every warning inside a run is stored with the run id, so one run can be followed.", source: "log_store.py::SQLiteLogHandler · log_store.py::run_context"}
+
+  - id: analyst-dimensions
+    at: M3.2
+    q: Which dimensions does each path score?
+    passages:
+      - {text: "Automobile scores nine, banking six, IT eight, renewable energy six and the general path eight. Each path has its own prompt.", source: "unified_analyst.py::DIMENSIONS · KT section 4"}
+  - id: analyst-retries
+    at: M3.2
+    q: What does the analyst do when its call fails?
+    passages:
+      - {text: "It tries up to 3 times after a timeout, a rate limit or an unexpected error that is not from the API. Any other API error ends its loop at once. The SDK retries inside each try.", source: "unified_analyst.py::UnifiedAnalyst._call_llm"}
+    note: A failure message saying after 3 attempts can appear when it stopped after one (backlog B-27).
+  - id: analyst-limits
+    at: M3.2
+    q: How long can the analyst's answer be?
+    passages:
+      - {text: "It is capped by a setting of 6,000 tokens.", source: "unified_analyst.max_tokens"}
+      - {text: "What the parser keeps is capped too: a summary at 1,200 characters, other text fields at 400 and lists at 5 items.", source: "unified_analyst.py::UnifiedAnalyst._parse_dimension"}
+  - id: analyst-no-data
+    at: M3.2
+    q: What should the model do for a dimension with no data?
+    passages:
+      - {text: "The prompts ask it to score 0.5 and to say there is no real-time data for that dimension among its risks. The score is then counted like any other, and the gate sees a scored dimension (story FIX-043).", source: "sectors/generic/prompts/unified.py::SYSTEM_PROMPT · shared/pipeline/signal_aggregator.py::SignalAggregator.run"}
+  - id: analyst-sector-question
+    at: M3.2
+    q: Can discovery ask the analyst something extra?
+    passages:
+      - {text: "Yes. A deep dive can add one sector question, answered in the same call.", source: "unified_analyst.py::UnifiedAnalyst.run · core/discovery/deep_dive.py::run_deep_dives"}
+
+  - id: agg-weights
+    at: M3.3
+    q: Where do the weights come from?
+    passages:
+      - {text: "In observe mode, the sector's default weights. In adapt mode they would be the stock's learned weights.", source: "learning_mode.py::decision_weights · rl.learning_mode"}
+      - {text: "The general path's largest weight is fundamentals at 0.18.", source: "sector_router.py::get_sector_weights"}
+  - id: agg-conflicts
+    at: M3.3
+    q: What happens when two dimensions disagree strongly?
+    passages:
+      - {text: "Every pair of scored dimensions 0.30 or more apart is listed in the second call's prompt, for the model to resolve in words.", source: "shared/pipeline/signal_aggregator.py::SignalAggregator._detect_conflicts"}
+  - id: agg-fail
+    at: M3.3
+    q: What if the aggregator call itself fails?
+    passages:
+      - {text: "The error reaches the caller as a plain exception, not as no analysis. The call is recorded as failed first.", source: "shared/pipeline/signal_aggregator.py::SignalAggregator.run"}
+      - {text: "The daily review then grades with the forecast's stored scores and verdict, without a gate check on a re-run (backlog B-130).", source: "daily_review.py::_run_todays_agent_scores"}
+  - id: agg-prompt
+    at: M3.3
+    q: Does the aggregator's prompt change with the sector?
+    passages:
+      - {text: "No. One prompt serves all five paths, and it says every stock is an Indian automobile stock judged by nine automobile analysts (story FIX-042).", source: "shared/prompts/signal_aggregator.py::SYSTEM_PROMPT"}
+      - {text: "The code ignores the repeated scores the model is asked to send back, and keeps its own.", source: "shared/pipeline/signal_aggregator.py::SignalAggregator._parse"}
+  - id: agg-shadow
+    at: M3.3
+    q: Can I compare the model's verdict with the composite's over time?
+    passages:
+      - {text: "Yes. Each run logs the composite, its band, the model's verdict and score to a shadow file.", source: "verdict_shadow.py::log_verdict_shadow"}
+
+  - id: gate-reasons
+    at: M3.4
+    q: What makes a run abstain?
+    passages:
+      - {text: "An essential section that is not usable, fewer than half the sector's dimensions scored, a hollow run, no record of the bundle, or a gate that crashes.", source: "decision_gate.py::gate_from_health_row · decision_gate.min_dimensions_fraction"}
+      - {text: "An identity that is unresolved, or prices from another symbol.", source: "decision_gate.py::apply_identity"}
+  - id: gate-modes
+    at: M3.4
+    q: What is the difference between record and enforce?
+    passages:
+      - {text: "record works out the gate and logs it, and changes nothing apart from the two things at the end. enforce withholds an abstained analysis: it reads INSUFFICIENT DATA, and no forecast, shelf idea, lesson or new buy comes from it. Two things happen in either mode: a shelf idea whose re-dive abstains leaves the shelf, and the watchlist does not offer a stock whose latest analysis abstained.", source: "decision_gate.py::apply_gate · shelf.py::ShelfStore · candidates.py::watchlist_idea · KT section 4"}
+      - {text: "The repository's default is record. Production is on enforce.", source: "decision_gate.mode · KT section 1"}
+  - id: gate-scores-stay
+    at: M3.4
+    q: Does a withheld report still show scores?
+    passages:
+      - {text: "Yes. The final score and the dimension scores stay for diagnosis, and every reader that acts on them must check the gate first.", source: "decision_gate.py::apply_gate"}
+  - id: gate-old
+    at: M3.4
+    q: What about rows made before the gate existed?
+    passages:
+      - {text: "They carry no gate. Their status is unknown, which does not count as actionable.", source: "decision_gate.py::is_actionable · decision_gate.py::row_gate_reason"}
+  - id: gate-where-log
+    at: M3.4
+    q: Where can I see what the gate stopped?
+    passages:
+      - {text: "In a log file with one row for each stopped, or would-be-stopped, action, with its reason and the source run id. It holds tickers only, never a user.", source: "decision_gate.py::record_gate_decision"}
+
+  - id: routing-who
+    at: M3.5
+    q: Where does each caller get the sector from?
+    passages:
+      - {text: "The review and the forecasts use the managed record's sector. A paper forecast uses the shelf idea's. A deep dive works out its own.", source: "sector_router.py::get_orchestrator · core/discovery/deep_dive.py::run_deep_dives"}
+      - {text: "The analyse route and chat guess from the typed text, and the route also accepts a sector named in the request.", source: "routes/analyse.py::analyse · sectors/registry.py::_SectorRegistry.resolve"}
+  - id: routing-disabled
+    at: M3.5
+    q: What happens to a switched-off sector?
+    passages:
+      - {text: "It runs on the general path, whatever the fallback setting says.", source: "sectors/registry.py::_SectorRegistry.get_graph_sector"}
+    note: A comment in the toggles file says such sectors fall back to automobile; they do not (backlog B-129).
+  - id: routing-two
+    at: M3.5
+    q: Can one stock be scored two ways?
+    passages:
+      - {text: "Yes, if one entry point knows its sector and another does not. The score history then mixes two sets of dimensions, and readers take the newest row (backlog B-128).", source: "services/data/stores/score_store.py::ScoreStore · sectors/registry.py::_SectorRegistry.resolve"}
+  - id: routing-unknown
+    at: M3.5
+    q: How does the app place a ticker it does not know?
+    passages:
+      - {text: "It looks in a ticker map, then for a name fragment, and otherwise uses the general path.", source: "sectors/registry.py::_SectorRegistry.resolve"}
+  - id: routing-new-sector
+    at: M3.5
+    q: A new industry appears. Does it need new code?
+    passages:
+      - {text: "Not to be analysed: an unknown sector key or ticker runs on the general path, or on automobile if the fallback setting is off.", source: "sectors/registry.py::_SectorRegistry.get_graph_sector · sectors/registry.py::_generic_fallback_enabled"}
+      - {text: "Its own path would need dimensions, a prompt, weights, an orchestrator class and entries in the registry and the sector toggles.", source: "unified_analyst.py::DIMENSIONS · sectors/registry.py::_SectorRegistry.get_handler"}
+checked: {by: "an Opus reviewer (every answer; the Sonnet build then applied its fixes)", date: "2026-12-01", revision: "9bea9d7"}

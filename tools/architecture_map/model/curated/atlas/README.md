@@ -14,4 +14,8 @@ page is read from `model.json`.
 - After a change here, rebuild the page: `cd tools/architecture_map/atlas && npm ci && npm run build`.
 - `golden.yaml` is kept for ATLAS-7's golden questions.
 
-No chapter is written yet: ATLAS-4 to ATLAS-6 write them.
+Written: M1 to M4 and their parts (ATLAS-4, `M1.yaml` to `M4.yaml`). ATLAS-5 and ATLAS-6
+write M5 to M12.
+
+A header that holds a `?` inside a `[...]` list is quoted: this build's YAML reader takes it,
+Python's does not.

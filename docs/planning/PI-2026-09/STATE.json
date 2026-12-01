@@ -3397,7 +3397,7 @@
       "review_receipt": "docs/planning/PI-2026-09/evidence/YARD-1-review.md",
       "reviewed_revision": "8abdd4e (merged to main as de77014)",
       "routed_findings": ["F1 low (latent): a session the NSE calendar counts but NSE never traded leaves each row needing it unsized for good (one NSE call a night; a FLOOR-2 window holding such a pick cannot step up); BACKLOG B-150 (a)", "F2 low (latent, inference): a provisional close read in the trading day (the owner-only /audit/backfill) would stay cached for later rows; BACKLOG B-150 (b); YARD-1-W1 re-derives closes against NSE's", "N1 nit: the config.yaml and schema comments left out the advice lane; fixed in the records commit"],
-      "production_verification": {"status": "pending_deployment", "evidence": "Accepted 2 Dec 2026 by its fresh review; merged as de77014, not deployed: it goes out with the runner's next push of main in a job-free window (the full suite first). The first 23:45 IST grading after it sizes every row already graded (about 30 NSE calls). Nothing trades on it; FLOOR-2's shadow rule reads it. Check YARD-1-W1 from Mon 7 Dec if deployed on 2 Dec."},
+      "production_verification": {"status": "pending_observation", "evidence": "Accepted 2 Dec 2026 by its fresh review; merged as de77014. Deployed 2 Dec 2026 04:12 IST with 040f217 (the runner's push of 3 commits; Railway b8643fd5 SUCCESS, /health 200 at 04:44 IST; CI run 46762605977 green). The first 23:45 IST grading after it sizes every row already graded (about 30 NSE calls). Nothing trades on it; FLOOR-2's shadow rule reads it. Check YARD-1-W1 from Mon 7 Dec."},
       "blocked_reason": null,
       "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
@@ -6339,6 +6339,10 @@
     {
       "date": "2026-12-02",
       "event": "YARD-1 ACCEPTED by its fresh review -> done (autopilot 1202-0333-p4, code-server, Opus 5.5 at xhigh, from about 03:33 IST; evidence/YARD-1-review.md). Reviewed 8abdd4e (digest 9f00476d and manifest 900c8a4f verified); merged to main as de77014 (no code differs from the tested revision). 23 story tests; guards OK; focused 692 passed after the merge; the reviewer's cases: the sessions against a hand reference over the real 2026 calendar (990 idea and 990 advice rows, 0 mismatches), NSE's real rows end to end, two gradings at once, 6 of 6 planted bugs caught. F1 and F2 low, latent (a session NSE never traded leaves a row unsized; a provisional close cached) to BACKLOG B-150; N1 (two comments) fixed. Watch YARD-1-W1 from Mon 7 Dec. Also recorded: the runner's 03:33 IST push of 1184223 is live (Railway 65bc90f2 SUCCESS, /health 200): FIX-038, FLOOR-1, FIX-046, FLOOR-2 and LOG-2 C2 pending_observation; SA-035's record corrected (deployed 30 Nov with a1fab4c). Next SHADOW-1."
+    },
+    {
+      "date": "2026-12-02",
+      "event": "The runner's 04:12 IST push of 040f217 (3 commits: YARD-1's merge de77014 and its records, the full suite first) is live: Railway b8643fd5 SUCCESS, /health 200 at 04:44 IST (read by autopilot 1202-0412-p5 at the owner's standing word). YARD-1 -> pending_observation (watch YARD-1-W1 from Mon 7 Dec); B-149 due before FLOOR-2's 1 Jan 2027 read. GitHub CI: 1184223 green (run 46755630433), 040f217 green (run 46762605977)."
     }
   ]
 }

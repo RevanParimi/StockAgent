@@ -5,15 +5,16 @@
 - **Next: [SHADOW-1](stories/SHADOW-1.md)** (decision path, Opus): two shadow shelves beside the
   live one (the dive as a veto; a size-balanced cut); switching needs your word. Then the three
   queued runs, [MOD-5](stories/MOD-5.md).
-- **Live since Wed 2 Dec 03:33 IST:** the runner pushed `1184223` (38 commits; Railway
-  `65bc90f2` SUCCESS, `/health` 200 at 03:43): FIX-038, FLOOR-1, FIX-046, FLOOR-2, LOG-2 C2.
-- **YARD-1 done** ([review](evidence/YARD-1-review.md); `de77014`, **not deployed**): each idea
-  and holding against the index of companies its size, beside the NIFTY 50; the line "Against
-  their size"; FLOOR-2 reads it; nothing trades on it. Watch `YARD-1-W1` from Mon 7 Dec. B-150.
+- **Live since Wed 2 Dec** (the runner's pushes): `1184223` at 03:33 IST (FIX-038, FLOOR-1,
+  FIX-046, FLOOR-2, LOG-2 C2); `040f217` at 04:12 (YARD-1; Railway `b8643fd5`, `/health` 200).
+- **YARD-1 done** ([review](evidence/YARD-1-review.md); `de77014`, **live since 04:12**): each
+  idea and holding against the index of companies its size, beside the NIFTY 50; the line
+  "Against their size"; FLOOR-2 reads it; nothing trades on it. Watch `YARD-1-W1` from Mon 7
+  Dec. B-150.
 - **FLOOR-2 done** ([review](evidence/FLOOR-2-review.md); `0c83f15`, live), shadow only: a
   rule sets the share in stocks (40% to 80%, monthly, from the BUY dives' lead over both
-  yardsticks); nothing traded. **B-149** is due before the first read after YARD-1's deploy
-  (1 Jan if deployed in December). `FLOOR-2-S1` from 1 Jan; switching on needs your word.
+  yardsticks); nothing traded. **B-149** is due before its 1 Jan 2027 read (YARD-1 deployed
+  2 Dec). `FLOOR-2-S1` from 1 Jan; switching on needs your word.
 - **FIX-046 done** ([receipt](evidence/FIX-046.md); live): the brief never reads an
   index sale as the day's exit. Watch `FIX-046-W1` from Tue 8 Dec. B-148.
 - **FLOOR-1 done** ([review](evidence/FLOOR-1-review.md); `c4e00ac`, **live**). Cash above
@@ -43,10 +44,7 @@
 - **Production reads:** read-only at your standing word; spending or writing needs yours.
   **Box:** full suite only via `guarded_suite.py`; thread tests under 100; after a redeploy
   check `~/devbox/boot.log`.
-- **Git:** CI green on `a1fab4c` (run 46397978645). `1184223` pushed 03:33 IST by the runner
-  (full suite first): its CI run 46755630433 was still running at 03:46, so **read it again**
-  (`check_github_ci.py`). Unpushed on `main`: `de77014` (YARD-1's merge) and its records: push
-  pending (the runner, in the window, after the full suite).
+- **Git:** CI green on `040f217` (run 46762605977) and `1184223` (run 46755630433).
 
 ## Waits for you
 

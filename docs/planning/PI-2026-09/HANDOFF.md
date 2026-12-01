@@ -2,6 +2,8 @@
 
 ## Now
 
+- **FIX-038 in progress** on `story/FIX-038` (autopilot 1201-0620-p2, Opus, from 06:20 IST
+  on 1 Dec): implementation, then a fresh-session review.
 - **Next: [FIX-038](stories/FIX-038.md), P0, on selling.** In production **every stop is the 12%
   floor, the trailing stop cannot fire and no investment case has a price level** (Yahoo's
   two-level columns; pandas 3.1.1). I put it ahead of MOD-3 and the Atlas. Decision path

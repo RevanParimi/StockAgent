@@ -1,16 +1,18 @@
-# Current handoff - 2026-12-01 (FLOOR-2 accepted; next YARD-1)
+# Current handoff - 2026-12-02 (YARD-1 implemented; next its fresh review)
 
 ## Now
 
-- **Next: [YARD-1](stories/YARD-1.md)** (decision path, Opus; it may fix B-149 too). Then
-  [SHADOW-1](stories/SHADOW-1.md), the three queued runs, [MOD-5](stories/MOD-5.md).
-- **FLOOR-2 done** ([review](evidence/FLOOR-2-review.md); merged as `0c83f15`, **not
-  deployed**), shadow only: each review day one row for your book: a rule fixed in advance sets
-  the share in stocks (40% to 80%, from 40%, read monthly from the BUY dives' lead over the NIFTY
-  50 and the size-matched index) beside the regime's 80%; nothing traded; a scorecard line. The
-  first row reads 0 picks (older grades lack a verdict); no step up before YARD-1. **B-149:** a
-  dive the shelf refuses (7 of 21 since 28 Nov) and a stock's re-dives count as picks; fix before
-  YARD-1's figure can step the share. `FLOOR-2-S1` from 1 Jan; switching on needs your word.
+- **Next: YARD-1's fresh review** (decision path, Opus) of `8abdd4e` on
+  `story/YARD-1` ([receipt](evidence/YARD-1-implementation.md), full suite PASS): each idea and
+  holding against the index of companies its size, beside the NIFTY 50; a scorecard line;
+  FLOOR-2 reads it; nothing trades on it. Then [SHADOW-1](stories/SHADOW-1.md), the three
+  queued runs, [MOD-5](stories/MOD-5.md).
+- **FLOOR-2 done** ([review](evidence/FLOOR-2-review.md); `0c83f15`, **not deployed**),
+  shadow only: a rule sets the share in stocks (40% to 80%, read monthly from the BUY dives'
+  lead over the NIFTY 50 and the size-matched index) beside the regime's 80%; nothing traded; a
+  scorecard line. **B-149** (refused dives and re-dives count as picks) is due before the first
+  read after YARD-1's deploy, which sizes every past grade (1 Jan if deployed in December).
+  `FLOOR-2-S1` from 1 Jan; switching on needs your word.
 - **FIX-046 done** ([receipt](evidence/FIX-046.md); **not deployed**): the brief never reads an
   index sale as the day's exit. Watch `FIX-046-W1` from Tue 8 Dec. B-148.
 - **FLOOR-1 done** ([review](evidence/FLOOR-1-review.md); merged as `c4e00ac`, **not
@@ -23,9 +25,8 @@
   Watch `FIX-038-W1` after the deploy.
 - **LOG-2 done** ([C2 review](evidence/LOG-2-C2-review.md); `eb659b3`, C2 **not deployed**):
   watches `LOG-2-W1` to `W4` (`W4` after C2's deploy). B-96 to B-100.
-- **LOG-1 done**, deployed; `LOG-1-W1` passed 1 Dec.
-- **Box, 30 Nov 07:03 IST:** the 1,000-task cap was hit (fixed in LOG-1); its incident report
-  reads "open". **Sunday report, 29 Nov:** 0 failed, none overdue.
+- **Box, 30 Nov 07:03:** the 1,000-task cap was hit (fixed in LOG-1; report "open"). **Sunday
+  report, 29 Nov:** 0 failed, none overdue.
 - **28 Nov reads:** `PR-032-C1` passed (PR-032 waits for its bench); `PR-038-R1` an early fail.
 - **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner cannot be switched off
   yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
@@ -43,9 +44,9 @@
   check `~/devbox/boot.log`.
 - **Git:** CI green on `a1fab4c` (run 46397978645; Railway `e394416a` SUCCESS, `/health` 200).
   Unpushed on `main`: from `22095a8` (LOG-2 C2's records) through the merges `eb659b3` (LOG-2),
-  `998f50c` (FIX-038), `f6042fe` (ATTR-1), `c4e00ac` (FLOOR-1) and `0c83f15` (FLOOR-2) to its
-  review's records: push pending, next window **2 Dec 00:10 IST**, after the full suite on that
-  commit. The next session runs `check_github_ci.py` after a push.
+  `998f50c` (FIX-038), `f6042fe` (ATTR-1), `c4e00ac` (FLOOR-1) and `0c83f15` (FLOOR-2) to
+  YARD-1's records: push pending (the runner pushes in the window after the full suite;
+  YARD-1's code waits on its branch). After a push, run `check_github_ci.py`.
 
 ## Waits for you
 

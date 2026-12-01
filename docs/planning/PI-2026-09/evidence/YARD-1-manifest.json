@@ -1,0 +1,123 @@
+{
+  "story": "YARD-1",
+  "baseline": "d469959",
+  "revision": "8abdd4e",
+  "hash_convention": "git blob bytes after .gitattributes normalization (CRLF->LF for text, binary unchanged); verify with scripts/docs/kt_manifest.py verify",
+  "files": [
+    {
+      "path": "config.yaml",
+      "git_blob": "2e127b5fd9443c1bc0344010c0c4ea67319a806b",
+      "sha256": "438f88f9966e6717dd14dcda9d1078452d502d05c91f8a798b1e89131919421b"
+    },
+    {
+      "path": "core/audit/outcomes.py",
+      "git_blob": "f9fbac223034b8b2f4a6539bc98c16be39903fdb",
+      "sha256": "e6fe750987e9e31ad84c80f2a19aa3c644eda8706dd6e31fb5539928bf4a07bb"
+    },
+    {
+      "path": "core/audit/report.py",
+      "git_blob": "3c114d2ddcae84b94e1e96d1822a234c88697cf6",
+      "sha256": "af2b607f7ed7263737d6fe7df3bdbd5ef214eac3ace0194d5e1a57c715ceff0e"
+    },
+    {
+      "path": "core/audit/size_yard.py",
+      "git_blob": "a4c2537111682b40f8b80e09527f3e1f0bc3863f",
+      "sha256": "cb79db11f8abf04ce93bb193929b1560d19db3da4eaaf5dbeb65205207909302"
+    },
+    {
+      "path": "core/audit/store.py",
+      "git_blob": "b5d857f41bec93bf6ccb41e7846570a626d5bf2b",
+      "sha256": "47a8184e76845196aff00818ac2a4eaba0873785b5418a8c773781070af6b9e9"
+    },
+    {
+      "path": "core/portfolio/results.py",
+      "git_blob": "3621bc3e6d06dd19f11e3b2927a67f340146529b",
+      "sha256": "880946410215215240dd257901ca68ce74ca8e09cca916673dcc7b0483052ba4"
+    },
+    {
+      "path": "docs/AUTOPILOT_GUIDE.md",
+      "git_blob": "61085a80d1bc79a7148e869fc2b33c7cf36cf186",
+      "sha256": "19380c838500cf64213bfe6c78a673ad56beb9d8b5cf96b8f02aa76018cfb7e2"
+    },
+    {
+      "path": "docs/PRODUCT_MAP.md",
+      "git_blob": "c9461f509a2a5e838086301e1289f2bbf6ed54cc",
+      "sha256": "a0f76d86eccd8590a0a6622d762c3586afb7c3a8fd094465ee331579dd6c56f5"
+    },
+    {
+      "path": "docs/TEAM_TESTING_GUIDE.md",
+      "git_blob": "84f983ebcacec28eec4306d26d6c077fe0be3fa8",
+      "sha256": "84850374cb9929c86bb335ff9df53448b9d23b832843271018cb98b474dd84d3"
+    },
+    {
+      "path": "docs/TECHNICAL_DESIGN.md",
+      "git_blob": "1db45be1ff6e622fd427cd4ee2f742a46cadf9ab",
+      "sha256": "44420069eb0db42b91d8f397c77a3c9078f878a6522d51c25aee64c06fc11bcb"
+    },
+    {
+      "path": "docs/architecture-map/TREES.md",
+      "git_blob": "e86f8a4c2b11077fffa6107d8288ef6a359268d2",
+      "sha256": "7e2ee38acef0d550dc2a5031ac9a90c8c1f2e803873d8964538c000df836e084"
+    },
+    {
+      "path": "docs/architecture-map/atlas.html",
+      "git_blob": "4c1775475d7a5e90a8bddcbe7aa7351472447d73",
+      "sha256": "7ab72f7fe80cb09cf64dc41ce7b418df0de2999bf0a644ecf4c5561588c74a2d"
+    },
+    {
+      "path": "docs/architecture-map/index.html",
+      "git_blob": "c5fbd642dfe8122db9326dd80e081190644f6e7e",
+      "sha256": "fd5747b17ba56573e98f5f4e8bb241b3563b2a911bb095fb716fa510e7ab77d3"
+    },
+    {
+      "path": "docs/architecture-map/model.json",
+      "git_blob": "2015258776a3d5d2aebaa4c4bfaf7af4437b5b90",
+      "sha256": "eb58ef64018aab23a42c2ac60bc85798f0acf45ec0035629e22be959fbace97c"
+    },
+    {
+      "path": "docs/modules/DELETIONS.md",
+      "git_blob": "3b16bdc5377cc93ce25412e651050e360bf5f115",
+      "sha256": "32a97f2c9d74eaf3273f34a1c9491ac112bbdccdee133bb360784271955f3a7b"
+    },
+    {
+      "path": "scripts/ci/broad_except_baseline.txt",
+      "git_blob": "7b0dd68eae647791d0fbf5f37b9a0827b248154f",
+      "sha256": "facbad21159676b01128bda6a54c6a17987eb1571bd6fff1677a2efe1cb6568f"
+    },
+    {
+      "path": "services/scheduler/python/scheduler.py",
+      "git_blob": "25738293062ba5743f96280fa5e1235ee9692372",
+      "sha256": "0c999aa7267f6959c5c89b6f2a31171b8619616600bcaa6d1b5041f7bda02dd7"
+    },
+    {
+      "path": "src/backend/shared/config/settings/base.py",
+      "git_blob": "9bd751ded2ebdd60b7aa4d2ad1b33b4b6132bbdd",
+      "sha256": "62619ec75f3d5c36865f6b7db467fc88431c47042658a4280c279ec773461145"
+    },
+    {
+      "path": "src/backend/shared/schemas/audit.py",
+      "git_blob": "abb7281ca7c2593f6acdca02a73061d60427f312",
+      "sha256": "ecd871b6ad9bdf67a7455ff9c2340aa5b08cc2df5a1d419ce2bb156f19f7e755"
+    },
+    {
+      "path": "tests/conftest.py",
+      "git_blob": "ff8e6398c548fb3b48f429f01278ed09daac351d",
+      "sha256": "83c11218edf7498e92930ab2bfed248d30647df81173f2823ac341252fd3c592"
+    },
+    {
+      "path": "tests/unit/test_size_yard_yard1.py",
+      "git_blob": "6beffe227c845c1cfc5f7c70754b0870720ba6fe",
+      "sha256": "b65ecc69ef77e3e1bc9763633d8f68b3f8c913344961847afcaf809a43519ecc"
+    },
+    {
+      "path": "tools/architecture_map/model/curated/modules/M11-measurement.yaml",
+      "git_blob": "9b4cdf8628eea7497202df47c549c485d45ccf64",
+      "sha256": "94a3ae60be75c4ce106e42f7e5dcc77555e8d99e5a12d00e4e1af361c304d5f8"
+    },
+    {
+      "path": "tools/architecture_map/model/curated/stores.yaml",
+      "git_blob": "e3b821591fdf1692b26cbcf98cd36b759483bbdd",
+      "sha256": "9040fd2cd1704305914b8d657fdc071975b58266a1a32785894e37723d4e1ce4"
+    }
+  ]
+}

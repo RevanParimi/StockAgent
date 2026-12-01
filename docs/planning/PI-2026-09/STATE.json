@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "pi": "PI-2026-09",
-  "updated_at": "2026-12-01",
+  "updated_at": "2026-12-02",
   "baseline_commit": "9a805878ed19c0cda7833d5b897ac05ee407436d",
   "audit": {
     "status": "complete",
@@ -10,7 +10,7 @@
   },
   "active_task": null,
   "next_task": "YARD-1",
-  "next_phase": "1 Dec 23:50: FLOOR-2 ACCEPTED by its fresh review, merged as 0c83f15 (done, not deployed; evidence/FLOOR-2-review.md; B-149: which dives count as picks, fix before the first read with YARD-1's figure on every pick). NEXT YARD-1 (decision path, Opus); then SHADOW-1, the three queued runs, MOD-5 and the Atlas. Push pending: next window 2 Dec 00:10 IST, full suite first. Watches FLOOR-1-W1, FIX-046-W1 from Tue 8 Dec; FLOOR-2-S1 from 1 Jan. Read HANDOFF.md.",
+  "next_phase": "2 Dec 03:30: YARD-1 implemented on story/YARD-1 (8abdd4e, review_required; each idea and holding against companies its size, beside the NIFTY 50; nothing trades on it; evidence/YARD-1-implementation.md). NEXT its fresh review (decision path, Opus, REVIEW.md). Then SHADOW-1, the three queued runs, MOD-5. B-149 due before the first FLOOR-2 read after YARD-1's deploy. Push pending (the runner, in the window). Read HANDOFF.md.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -3379,13 +3379,13 @@
       "points": 2,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "review_required",
       "origin": "The owner's word of 1 Dec 2026 in a manual session ('act on ATTR-1'), on docs/planning/PI-2026-09/evidence/ATTR-1.md and ATTR-1-review.md; recorded in CLAUDE.md section 9; card written by that session, its STATE row added by autopilot 1201-2044-p3",
       "depends_on": [],
       "lane": "decision path",
       "review_lane": "decision path: how ideas and the book are graded; Opus; fresh-session review (AGENTS.md step 4)",
       "sequencing_note": "Owner, 1 Dec 2026: after FLOOR-2, YARD-1 then SHADOW-1; no live selection change before them.",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/YARD-1-implementation.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
@@ -6324,6 +6324,10 @@
     {
       "date": "2026-12-01",
       "event": "FLOOR-2 ACCEPTED by its fresh review -> done (autopilot 1201-2328-p1, code-server, Opus 5.5 at xhigh, from about 23:28 IST; evidence/FLOOR-2-review.md). Reviewed d67cbd7 (digest 22f5210e and manifest 430c7744 verified); merged to main as 0c83f15 (no code differs from the tested revision). 41 story tests + the review's 5 cases in a focused 679 passed; guards exit 0; 4 planted bugs caught. Read-only production counts (the owner's standing word): all 20 30-session dive grades are seeded rows without a verdict (first row: 0 picks); 7 of 21 band-BUY dives since 28 Nov the model rated NEUTRAL; 2 of 98 stocks with two BUY dives. F1 and F2 low, latent (which dives count as picks) to BACKLOG B-149, B-55 points to it; N1 (KT note) fixed. Watch FLOOR-2-S1 from 1 Jan 2027. Next YARD-1."
+    },
+    {
+      "date": "2026-12-02",
+      "event": "YARD-1 IMPLEMENTED -> review_required (autopilot 1201-2353-p3, code-server, Opus 5.5 at xhigh; part 1 from about 23:53 IST on 1 Dec, stopped on the usage limit; finished from 02:25 IST on 2 Dec; receipt evidence/YARD-1-implementation.md). story/YARD-1 = 8abdd4e on d469959 (one commit, the WIP folded in; diff 9f00476d, manifest 900c8a4f; full suite PASS (main 9,103 passed, browser 62 passed; peak anon 1,963 MB)): core/audit/size_yard.py grades each idea (dive, screen, bare, shelf) and holding (advice), companies only, against the index of companies its size (NIFTY 100, else MIDCAP 150, else SMALLCAP 250 by NSE's lists read weekly; else MICROCAP 250), from NSE's own closes over the same two sessions as its NIFTY 50 leg (a missing close waits), once, in size_grades.jsonl beside the outcomes (never rewritten), joined on load so FLOOR-2 reads it; after the nightly lanes, a failure never touches the NIFTY 50 grades; the report and the weekly scorecard's line 'Against their size'. Nothing buys, sells or sizes on it. 23 tests; 25 of 25 planted bugs caught. B-149 not fixed (due before the first FLOOR-2 read after the deploy). Proposed watch YARD-1-W1. Next its fresh review."
     }
   ]
 }

@@ -20,6 +20,10 @@ IDEA_LANES: tuple[str, ...] = ("dive", "screen", "bare")
 # Written only on idea-lane rows; left out of every other row's line, so the
 # advice, alert, shelf, switch and ipo rows keep the shape they had.
 IDEA_FIELDS: tuple[str, ...] = ("graph", "reference_close", "entry_on", "basis", "composite")
+# YARD-1: the row's figure against its size-matched index. Written by
+# core/audit/size_yard.py to its own file (size_grades.jsonl) and joined on
+# load (AuditOutcomeStore.load_all); never written to the outcome line.
+SIZE_FIELDS: tuple[str, ...] = ("size_index", "size_pct", "size_excess_pct")
 
 
 class AuditOutcome(BaseModel):
@@ -81,6 +85,13 @@ class AuditOutcome(BaseModel):
     entry_on: str = ""                       # ISO session whose open is entry_close
     basis: str = ""                          # ratios applied to the horizon close; "" none
     composite: float | None = None           # screen rows: the screen's composite rank
+
+    # YARD-1, joined on load from size_grades.jsonl (SIZE_FIELDS above); the
+    # writer is core/audit/size_yard.py. The dive, screen, bare and shelf lanes
+    # only, companies only; None where not yet measured.
+    size_index: str = ""                     # "NIFTY 100" | "NIFTY MIDCAP 150" | ... by size
+    size_pct: float | None = None            # that index over the NIFTY 50 leg's two sessions
+    size_excess_pct: float | None = None     # return_pct - size_pct
 
     def key(self) -> tuple[str, int]:
         return (self.ref, self.horizon_td)

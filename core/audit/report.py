@@ -109,6 +109,17 @@ def _ideas(everything: list) -> dict:
     return block
 
 
+def _size(everything: list) -> dict | None:
+    """YARD-1's block at the report's horizons; None (and said so) when it
+    cannot be built: the report never fails on it."""
+    from core.audit.size_yard import size_record
+    try:
+        return size_record(everything, sorted(set(_HORIZONS) | set(idea_horizons())))
+    except Exception as exc:
+        logger.warning("[audit] size-matched block unbuilt (non-fatal): %s", exc)
+        return None
+
+
 def build_report(user_id: str | None = None, *, store=None, min_n: int | None = None) -> dict:
     """The payload every surface shares: nightly alerts, monthly email, API."""
     from core.audit.store import AuditOutcomeStore
@@ -175,6 +186,9 @@ def build_report(user_id: str | None = None, *, store=None, min_n: int | None = 
         # PR-017: every deep dive, the screen's other candidates and the bare
         # model, at each idea horizon (core/audit/ideas.py).
         "ideas": _ideas(everything),
+        # YARD-1: the ideas and holdings against companies their size, beside
+        # the NIFTY 50 over the same rows (core/audit/size_yard.py).
+        "size": _size(everything),
     }
 
 
@@ -235,5 +249,13 @@ def render_section(report: dict) -> str:
             lines.append("  " + horizon_text(ideas, int(horizon)))
         if ideas.get("conviction"):
             lines.append("  Conviction check. " + table_text(ideas["conviction"]))
+        lines.append("")
+    size = report.get("size") or {}
+    if size.get("horizons"):
+        from core.audit.size_yard import horizon_text as size_text
+        lines.append("Against companies their size (skill; the NIFTY 50 stays the bar), "
+                     "ideas and holdings:")
+        for horizon in size["horizons"]:
+            lines.append("  " + size_text(size, int(horizon)))
         lines.append("")
     return "\n".join(lines)

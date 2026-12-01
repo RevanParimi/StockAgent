@@ -880,6 +880,9 @@ PORTFOLIO_PARK_MIN_TRADE_INR: float = float(cfg("portfolio.park_min_trade_inr", 
 # FLOOR-2: the active-share rule's daily shadow row (core/portfolio/active_share.py),
 # for a portfolio that parks its idle cash; it trades nothing. Off stops the rows.
 PORTFOLIO_ACTIVE_SHARE_SHADOW: bool = bool(cfg("portfolio.active_share_shadow", fallback=True))
+# YARD-1: each idea against its size-matched index (core/audit/size_yard.py).
+AUDIT_SIZE_YARD_ENABLED: bool = bool(cfg("audit.size_yard_enabled", fallback=True))
+AUDIT_SIZE_YARD_DIR: str = cfg("audit.size_yard_dir", fallback="data/market_cache/size_yard")
 
 ADVISOR_ENABLED: bool = bool(cfg("advisor.enabled", env="ADVISOR_ENABLED", fallback=True))
 ADVISOR_NARRATE: bool = bool(cfg("advisor.narrate", fallback=True))

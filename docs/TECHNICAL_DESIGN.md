@@ -309,10 +309,11 @@ evidence.
 | `data/managed_tickers.json` | The managed list: each scheduled ticker's sector and enabled flag. Disabling a ticker keeps its history in place; removing it moves the history to `data/archive/removed_tickers/` (section 10). |
 | `data/peer_profiles.json` | Yahoo industry and market cap per listing, with its date, for the valuation peers (section 4). Both workers write it: each save takes `peer_profiles.json.lock`, merges with the file and replaces it atomically. A cache: deleting it costs only lookups. |
 | `data/prediction_quarantine/<migration>/` | Stores moved out of the live tree by the ownership quarantine, with their `lineage.json`. Inside `data/`, so the nightly backup keeps them; outside the tree the evaluators walk. |
-| `data/portfolio/<user>/` | PortfolioStore: holdings/cash, advice and transaction JSONL, value history, dated digests, briefs and weekly reviews, `weekly_scorecard.jsonl` (one results row per ISO week, written once; section 7), `executable_prices.jsonl` (each autopilot trade's two real opens, one row per transaction, written once; section 7) and `exit_shadow.jsonl` (both exit rules' verdicts, one row per holding per review day, written once; section 6) and `cases/<SYMBOL>.jsonl` (each holding's investment case, every version appended, never edited; section 6). The nightly auditor's `advice_outcomes.jsonl` sits beside them. `explanations.jsonl` holds each trade's and review's plain words (section 6), beside the audit text. |
+| `data/portfolio/<user>/` | PortfolioStore: holdings/cash, advice and transaction JSONL, value history, dated digests, briefs and weekly reviews, `weekly_scorecard.jsonl` (one results row per ISO week, written once; section 7), `executable_prices.jsonl` (each autopilot trade's two real opens, one row per transaction, written once; section 7) and `exit_shadow.jsonl` (both exit rules' verdicts, one row per holding per review day, written once; section 6) and `cases/<SYMBOL>.jsonl` (each holding's investment case, every version appended, never edited; section 6). The nightly auditor's `advice_outcomes.jsonl` and `size_grades.jsonl` (each graded idea and holding against the index of companies its size, written once; section 7) sit beside them. `explanations.jsonl` holds each trade's and review's plain words (section 6), beside the audit text. |
 | `data/discovery/` | The weekly funnel (section 8): `shelf.json`, `shelf_events.jsonl`, the dive memo `dives.json` (each stock's latest dive for 30 days), `screens/<date>_screen.json`, and two append-only records the auditor's idea lanes grade (section 7): `dives.jsonl` (every dive as issued, one run row per run) and `bare_judgements.jsonl` (the bare model's answers). `corporate_actions.json` is NSE's corporate-action list for every mainboard equity since the store's first session, refreshed by the weekday 19:00 bhavcopy job and the Saturday run, which the price view converts splits and bonuses with (FIX-034; a cache: a failed read keeps it). |
 | `data/ipo/` | Historical issue facts and captured demand snapshots; reports derive from these records. |
 | `data/market_cache/ipo.json` and EOD parquet | Cached IPO information and exchange price history; date, source and stale state matter. |
+| `data/market_cache/size_yard/` | The auditor's size yardstick (section 7): `members.json`, NSE's NIFTY 100, MIDCAP 150 and SMALLCAP 250 lists with the day read (read again after a week; a short answer keeps the lists before), and `closes.json`, the four size indices' closes by session (past closes never change, so it only grows). A cache: the size rows keep their own bucket and closes. |
 | `data/events/` | The company-event feed (section 4): `<SYMBOL>.jsonl`, one event per source item, append-only; `state.json`, the day's news-search count and the items judged not about their company; `runs.jsonl`, one line per run; `ownership/<SYMBOL>.json`, each quarter's FII, DII and mutual-fund share read from its shareholding XBRL. Market facts only, with no user in them. The feed writes; `GET /events/{symbol}` reads. |
 | `data/logs/data_health.jsonl`; `data/logs/decision_gate.jsonl` | One data-health row per analysis run, also written to `telemetry.db`; one gate row per consumer decision. The gate log never holds a user id. |
 | `data/logs/search_shadow.jsonl`; `data/logs/search_shadow_budget.json` | The search shadow (section 4): one row per analysis with Serper's company-search results beside each engine's, each result dated from its page; and this week's call count per engine. Market facts and excerpts only: no key, no page text, no user. Nothing in the product reads them. |
@@ -2710,8 +2711,8 @@ matured in the last 60 sessions. It steps down with fewer than 10 of them or a
 mean more than a point behind the NIFTY 50, and up only when the mean and the
 median lead both the NIFTY 50 and a size-matched index by more than a point
 (ATTR-1: against the NIFTY 50 alone the share would follow the small-company
-cycle). The size-matched figure comes from YARD-1; until it exists the share
-cannot grow. What the book would hold keeps the regime's de-risking: stocks
+cycle). The size-matched figure is the auditor's (section 7, "Against
+companies their size"); a pick without one blocks a step up. What the book would hold keeps the regime's de-risking: stocks
 never above the regime's own share, the index as FLOOR-1 allows. The weekly
 scorecard's line "Active share (shadow)" shows the target, the book and the
 last read.
@@ -3067,6 +3068,53 @@ screen counts its candidates as "screen only" only where a run row names the
 dives of that week; older screens are graded as "dived unknown". The bare
 lane cannot be backfilled: it starts with its first Saturday.
 
+### Against companies their size
+
+About three in four stocks the screen can pick are small or micro companies,
+so against the NIFTY 50 alone an idea's skill and the size cycle are mixed. The
+NIFTY 50 stays the bar; each idea and holding is also graded against the index
+of companies its size (`core/audit/size_yard.py`), the yardstick for skill.
+Nothing buys, sells or sizes on it; the active-share rule reads it (section 6).
+
+- **Which rows:** the dive, screen and bare lanes, the shelf lane and the
+  advice lane (each day's advice on a held stock), companies only by NSE's
+  listing (a fund, a trust or a symbol the listing does not know is never
+  sized, and is counted). The alert, switch and IPO lanes keep the NIFTY 50
+  alone.
+- **The bucket:** NSE's index lists as last read (once a week): in the NIFTY
+  100 a stock is large, else in the NIFTY MIDCAP 150 mid, else in the NIFTY
+  SMALLCAP 250 small; any other company is micro. Each bucket is graded
+  against its own index: the NIFTY 100, MIDCAP 150, SMALLCAP 250 and MICROCAP
+  250. The lists are today's, not those of the call's day; each row keeps the
+  day they were read and its bucket. A list that comes back short (under 90%
+  of the index) is never stored: the lists read before stand.
+- **The figure:** the row's own return as graded less its index's move over
+  the same two sessions as its NIFTY 50 leg (the idea lanes from the close of
+  the session before the entry open, the shelf and advice lanes from the close
+  of the call's day, each to the horizon close), from NSE's own index closes,
+  each session's exactly: a close not yet published leaves the row waiting,
+  never another day's close.
+- **Once, beside the grade:** `size_grades.jsonl` beside the user's
+  `advice_outcomes.jsonl`, one line per reference and horizon, written once by
+  the nightly grading after the lanes; the outcome lines are never rewritten.
+  Every reader of the grades sees the figure joined onto its row
+  (`size_index`, `size_pct`, `size_excess_pct`); a size file that cannot be
+  read joins nothing. A failure here never touches the NIFTY 50 grades. The
+  first night sizes every row already graded. `audit.size_yard_enabled` (on)
+  stops it; NSE's lists and closes are cached in `audit.size_yard_dir`.
+
+The audit report and the weekly scorecard (line "Against their size") give,
+for each group (BUY dives, rejected dives, screen only, the bare model's BUYs,
+shelf ideas, holdings), the same rows against both yardsticks: the mean
+against the NIFTY 50, the mean and median against their size and the share
+ahead of it, with how many of the graded rows have a size figure ("too few to
+judge" under 30).
+
+**Example:** a BUY dive on Saturday enters at Monday's open, ₹100, and closes
+at ₹110 at 30 sessions: +10%. From Friday's close the NIFTY 50 rose 5% and the
+SMALLCAP 250 (the stock is small) 12%: +5 points against the bar, −2 against
+its size. The idea beat the market only because small companies rose.
+
 ### Weekly results scorecard
 
 [results.py](../core/portfolio/results.py) answers, once a week and in plain
@@ -3087,6 +3135,7 @@ week whose sessions are not over is never stored.
 | Breadth | Holdings (for the latest week) and the invested share at the week's last valuation. |
 | Holding period | Median exchange sessions held by the positions closed this week. |
 | Idea quality | From the auditor's shelf lane: how many shelf ideas beat the Nifty 10 and 30 sessions after they were shelved, whether bought or not, with the median gap in points. Only grades matured by the week's end count. It measures the idea supply, not the portfolio, and it is a line, not a flag. |
+| Against their size | From the same grades ("Against companies their size", above): at 30 sessions, BUY dives, rejected dives, screen-only candidates, the bare model's BUYs, shelf ideas and holdings (each day's advice), each over its rows with a size figure: the mean against the Nifty, the mean and median against the index of companies their size and the share ahead of it, and how many of its graded rows have that figure ("too few to judge" under 30). Only grades matured by the week's end count. A line, not a flag. |
 | Every deep dive | From the auditor's idea lanes (above): at 30 sessions from the next session's open, BUY dives, rejected dives, screen-only candidates and the bare model's BUYs against the Nifty, each with its mean and median gap in points, the share that beat it and its n ("too few to judge" under 30), and BUY dives by graph. Only grades matured by the week's end count. Paper research: it is a line, not a flag. |
 | Conviction check | Only on the scorecard of a month's first Sunday (a week whose Sunday is the 1st to the 7th), and only the default user's, whose store holds the dive grades: the four conviction groups over every dive graded at 30 sessions by the week's end, each with its n ("too few to judge" under 30), the rule, this month's look or why there is none, whether the rule has passed and, after 300 graded dives, a flat or negative gap ("Every deep dive graded", above). The row stores this month's look with the dives it read, so a later month never reads them again; a week not yet over is not stored and spends none. Paper research: it is a line, not a flag, and it changes no size or trade. |
 | By exit reason | The same round trips over the last 13 weeks and since the start, each under exactly one reason: the one its closing sale was made for. A SWITCH is "SWITCH sale" and a TRIM that sold the last share "TRIM", whatever their triggers. An EXIT is its first trigger in the order the advisor checks them: another company's analysis, stop, case broken, price-path exit, shock, crisis, trailing stop (a trade sold on two is counted once, under the first, and the line says how many were); an EXIT on a code with no name here shows that code; one with no code is "other (no reason recorded)", never dropped. Your own sales are "sold by you". For each reason and in total: count, wins and average win, losses and average loss, and the mean result a trade, before costs. |
@@ -3887,7 +3936,7 @@ All times are **Asia/Kolkata (IST)** defaults.
 | `atlas_cost_rollup` | Daily 23:15 | Cost aggregation; Atlas gate in handler. |
 | `atlas_retention` | Daily 23:20 | Retention; Atlas gate in handler. |
 | `data_backup_nightly` | Daily 23:30 | Archive with manifest, restore drill, local rotation, encrypted off-site copy when configured; nothing is emailed; the status feeds the watchdog (section 10). |
-| `audit_nightly` | Daily 23:45 | Matured outcome grading/breach reports; audit gate. |
+| `audit_nightly` | Daily 23:45 | Matured outcome grading/breach reports; audit gate. Then each idea and holding graded so far against the index of companies its size (NSE's index lists weekly and the closes it lacks, about a call per index a night; section 7). |
 | `ledger_cleanup_weekly` | Monday 03:30 | Stale-lesson cleanup. |
 | `event_ingest_weekly` | Saturday 10:00 | Dossier events; event-ingest gate. |
 | `research_loop_weekly` | Saturday 11:00 | Open company questions; research-loop gate. |

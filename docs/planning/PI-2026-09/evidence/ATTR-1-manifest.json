@@ -1,0 +1,58 @@
+{
+  "story": "ATTR-1",
+  "baseline": "7ba0d52",
+  "revision": "f2cc957",
+  "hash_convention": "git blob bytes after .gitattributes normalization (CRLF->LF for text, binary unchanged); verify with scripts/docs/kt_manifest.py verify",
+  "files": [
+    {
+      "path": "docs/PRODUCT_MAP.md",
+      "git_blob": "f48f4c6826b904ce20b52261a452fb446bc8aba6",
+      "sha256": "5aa936403a11a6d67a9e8b39d501e2eb90893774e6db248bff550d939cec0cb0"
+    },
+    {
+      "path": "docs/TEAM_TESTING_GUIDE.md",
+      "git_blob": "12f29941b830efcd45d7627a6f241d2a9aa85845",
+      "sha256": "3effed3dd8e3351b807e5a627f31c36a2c95b90be90687c58b3f8bd86b51ebc9"
+    },
+    {
+      "path": "docs/TECHNICAL_DESIGN.md",
+      "git_blob": "98216361c6d9e9dc3647e6a774f60e20203fc093",
+      "sha256": "75c44fb6b43ad25ceb48cceed607193f052a8b5276b7d4a7e54c48ddb4c0ff00"
+    },
+    {
+      "path": "docs/architecture-map/TREES.md",
+      "git_blob": "f6bd988bee1c686a994ccf86f67c4b75f4d99b8e",
+      "sha256": "124b5f555c4eacda8660ecd98756141f6e3915a2c090a46dd91a9a267b4c7c65"
+    },
+    {
+      "path": "docs/architecture-map/atlas.html",
+      "git_blob": "94c42b4496109ef67050cf9dc6952ead75d59dcf",
+      "sha256": "cefba926c9e46dcf138f51603c9b208d9cd13cc4bbbb73ea6b783e2f89753485"
+    },
+    {
+      "path": "docs/architecture-map/index.html",
+      "git_blob": "4c9f2c67dda32aad64552255af20bfaa4e78450c",
+      "sha256": "d54a886a2a65e97993f699e37ce4d37173134d99db72b47762f0263698b844d2"
+    },
+    {
+      "path": "docs/architecture-map/model.json",
+      "git_blob": "59a16de3a3785c49df4786e4ece0b74a23d3eabb",
+      "sha256": "bb611042f67f26734143b16aba219b597bd1c71c1d360eaecf33aa39a9ea607a"
+    },
+    {
+      "path": "scripts/attribution.py",
+      "git_blob": "6126e1dd4d5b5ee1f5682acfb1b507bf65be9339",
+      "sha256": "bd435678299b6e50c014f7f95c2c600d97c4ac66c1cfd11d0d2e21d6865297c5"
+    },
+    {
+      "path": "tests/unit/test_attribution_attr1.py",
+      "git_blob": "8d00e103608eb1c91a48d35dc4c5abe5288a7307",
+      "sha256": "2f286baf0e3d95ce9e6a5e1df52d1d54d3114cfe4376a2c6427e0f81bc3a562c"
+    },
+    {
+      "path": "tools/architecture_map/model/curated/modules/M11-measurement.yaml",
+      "git_blob": "ea264e5cbf421234b2bf478ec872f3399d7e9746",
+      "sha256": "0ba0f4ad198bc703b4e757cb194edef1328404e3cf929f9661ad51cd2b915eba"
+    }
+  ]
+}

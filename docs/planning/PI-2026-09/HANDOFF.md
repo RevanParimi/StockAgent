@@ -1,29 +1,30 @@
-# Current handoff - 2026-12-01 (ATLAS-4 done; next ATTR-1, at the owner's word)
+# Current handoff - 2026-12-01 (ATTR-1 implemented; next its fresh review)
 
 ## Now
 
-- **Next: [ATTR-1](stories/ATTR-1.md)** (Opus: where the Sep-Nov gap to the Nifty came from), then [FLOOR-1](stories/FLOOR-1.md) (idle cash in a NIFTY 50 ETF) and [FLOOR-2](stories/FLOOR-2.md) (shadow); then the three queued runs; then [MOD-5](stories/MOD-5.md). Why: [the decision-path audit](../../audit/2026-12-01-decision-path-audit.md).
-- **ATLAS-4 done** ([receipt](evidence/ATLAS-4.md); light): M1 to M4's chapters written in the
-  Atlas. Opus checks: accept after fixes, fixed; every rewritten answer re-checked. B-141 to
-  B-143; **B-142**: a paper forecast's hints reach the live review's prompt.
+- **Next: ATTR-1's fresh-session review** (Opus; [receipt](evidence/ATTR-1.md); code on
+  `story/ATTR-1`, `f2cc957`): re-derive the headline numbers from `analysis_data/attr1/`.
+  Then [FLOOR-1](stories/FLOOR-1.md), [FLOOR-2](stories/FLOOR-2.md) (shadow), the three queued
+  runs, [MOD-5](stories/MOD-5.md). Why: [the audit](../../audit/2026-12-01-decision-path-audit.md).
+- **ATTR-1's answer** (1 Dec evening, read-only at your word): the ideas' gap to the NIFTY 50 is
+  **size**. From 29 Aug the screen's universe (about 77% small and micro) trailed it by 7.7 points
+  at 30 sessions, 7.1 of them its size-matched index; the screen added +2.2; the dive's picks
+  trailed the screen's own top ranks (-3.6, 26 stocks: weak). The book's -7.9 points since 28 Aug
+  is idle cash (-7.5). Recommendations for FLOOR-2 and the audit's step 4 in the receipt.
+- **ATLAS-4 done** ([receipt](evidence/ATLAS-4.md)): M1 to M4 in the Atlas; B-141 to B-143.
 - **FIX-038 done** ([review](evidence/FIX-038-review.md); merged as `998f50c`, **not
   deployed**: push pending). Stops become 3 × ATR within 12–18%, the trailing stop can fire
   (its peak restarts after a bonus or split), cases get their price. Replay: **no first-run
-  sale or trim**. Low: B-121, B-122. Watch `FIX-038-W1` after the deploy. Market-cap stops:
+  sale or trim**. Watch `FIX-038-W1` after the deploy. Market-cap stops:
   [FIX-041](stories/FIX-041.md).
 - **LOG-2 done** ([C2 review](evidence/LOG-2-C2-review.md); `eb659b3`, **not deployed**: push
   pending). Production keeps step B's records and C1's trims since 30 Nov; it writes over C2's
   files until the push. Watches `LOG-2-W1` to `W4` (`W4` after C2's deploy). B-96 to B-100.
-- **LOG-1 done** ([receipt](evidence/LOG-1.md)), deployed (console kept on the volume);
-  `LOG-1-W1` passed 1 Dec. B-91 to B-95.
-- **Deployed:** `e354050` (30 Nov 10:12 IST: SA-035, the 29 Nov cards, LOG-1; Railway
-  `78fee709` SUCCESS, `/health` 200, CI green, run 46354937059). `SA-035-W1` to `W3` run from
-  their dates; B-84 to B-90.
-- **Box, 30 Nov 07:03 IST:** a thread test filled the 1,000-task cap (fixed in LOG-1); a task
-  guard ends a runaway command at 700. `incidents/20261130-0703-root-cause.md` reads "open".
+- **LOG-1 done**, deployed; `LOG-1-W1` passed 1 Dec. `SA-035-W1` to `W3` run from their dates.
+- **Box, 30 Nov 07:03 IST:** the 1,000-task cap was hit (fixed in LOG-1; a guard ends a runaway
+  at 700). `incidents/20261130-0703-root-cause.md` reads "open".
 - **Sunday report, 29 Nov:** 0 failed, none overdue.
-- **28 Nov reads:** `PR-032-C1` passed (PR-032 waits for its bench, `lenses.enabled` off);
-  `PR-038-R1` an early fail, the band stays.
+- **28 Nov reads:** `PR-032-C1` passed (PR-032 waits for its bench); `PR-038-R1` an early fail.
 - **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner cannot be switched off
   yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
 - **SA-036** (A, C, D done and deployed): `W3` passed 1 Dec; `W1` from 2 Dec; `W2` after a week
@@ -36,14 +37,14 @@
   queue to PR-010. PR-019 (once `PR-014-D1` is read) and SA-036 step B come before PR-010;
   PR-044 after `PR-043-W2` (4 Dec). Left of your 28 Nov order: `PR-032-B1`, after `PR-043-W2`
   and the deploy with B-62.
-- **Production reads:** your standing word of 28 Nov (read-only, in their card's times);
-  spending, writing or switching still needs your word.
+- **Production reads:** read-only at your standing word (28 Nov); spending or writing needs yours.
 - **Box:** full suite only via `scripts/ci/guarded_suite.py`; a thread test stays under 100
   threads and processes; after a redeploy check `~/devbox/boot.log`.
 - **Git:** CI green on `a1fab4c` (run 46397978645; Railway `e394416a` SUCCESS, `/health` 200).
   Unpushed on `main`: from `22095a8` (LOG-2 C2's records) through the merges `eb659b3` (LOG-2)
-  and `998f50c` (FIX-038) to FIX-038's acceptance records, MOD-3, MOD-4 and ATLAS-4: push pending, next window **2 Dec
-  00:10 IST** (none on 1 Dec, the 1st), after the full suite on that commit. The next session runs `check_github_ci.py` after a push.
+  and `998f50c` (FIX-038) to ATTR-1's records: push pending, next window **2 Dec 00:10 IST**,
+  after the full suite on that commit. `story/ATTR-1` stays local until its review. The next
+  session runs `check_github_ci.py` after a push.
 
 ## Waits for you
 

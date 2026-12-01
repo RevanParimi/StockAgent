@@ -212,6 +212,11 @@ reconciliation writes a backup and a log first. `scripts/clean_ledger_errors.py`
 - **Before logging is set up** (MOD-1, 1 Dec): the config loader's `[config] loaded` line never
   reaches the archive (0 in 30 Nov's file for 12 starts), and by the code its warnings would
   reach only Railway's log.
+- **An analysis's inputs and the model's raw answers are never written** (MOD-3, 1 Dec): the
+  bundle text and both prompts, and the answers before parsing (only the first 500 characters of
+  an unreadable aggregator answer reach the console). The parser also cuts what it keeps: a
+  summary at 1,200 characters, other text fields at 400, lists at 5. Not a delete, but what a
+  model was shown cannot be read back.
 - **The Dockerfile** removes only the build's package lists. No Railway setting or CI job that
   deletes volume data was found in the repository; Railway's own settings were not read.
 

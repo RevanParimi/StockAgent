@@ -7,6 +7,13 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+- **Moved 1 Dec 2026 by MOD-3** (from the current section):
+
+- **MOD-2 done** ([deep dive](../../modules/M2-data.md), [receipt](evidence/MOD-2.md); light,
+  documents only): Opus: accept after fixes, fixed. Also [FIX-039](stories/FIX-039.md)
+  (bulk/block deals cut at 70 rows) and [FIX-040](stories/FIX-040.md) (repo rate and rubber
+  from search snippets), after FIX-037. B-112 to B-118; B-18's trigger seen.
+
 - **Moved 1 Dec 2026 by MOD-2** (from the current section):
 
 - **MOD-1 done** ([deep dive](../../modules/M1-platform.md), [receipt](evidence/MOD-1.md); light,

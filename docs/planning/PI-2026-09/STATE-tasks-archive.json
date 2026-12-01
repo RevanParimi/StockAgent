@@ -2801,6 +2801,13 @@
       "fields": {
         "sequencing_note": "Autopilot 1201-0154-p1: next, ahead of MOD-3 and the Atlas, because it is on the sell step every trading day. As of 30 Nov's closes neither rule would sell on a first run. The owner may put the Atlas back first. If the replay shows a first-run sale or trim, the push waits for the owner's word. Implemented 1 Dec 2026 (autopilot 1201-0620-p2, Opus 5.5): story/FIX-038 aae4a93 on 0eac9b9, review_required; receipt evidence/FIX-038-implementation.md. The replay (read-only, 30 Nov closes) shows no first-run sale or trim. The market-cap bucket is carded apart as FIX-041. Fresh review 1 Dec 2026 (autopilot 1201-0703-p3, Opus 5.5): ACCEPTED, merged as 998f50c; low findings L1 -> B-121, L2 -> B-122; testing case 07-X added."
       }
+    },
+    {
+      "id": "MOD-3",
+      "moved": "2026-12-01",
+      "fields": {
+        "sequencing_note": "Owner, 29 Nov 2026: LOG-1 and LOG-2 first (every redeploy erases logs); each module's deep dive before the Atlas writing that draws on it; dated production checks keep their dates."
+      }
     }
   ]
 }

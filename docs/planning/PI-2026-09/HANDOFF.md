@@ -1,17 +1,18 @@
-# Current handoff - 2026-12-01 (FIX-038 accepted; next MOD-3)
+# Current handoff - 2026-12-01 (MOD-3 done; next MOD-4)
 
 ## Now
 
-- **Next: [MOD-3](stories/MOD-3.md)** (light, documents), then MOD-4 and the Atlas.
+- **Next: [MOD-4](stories/MOD-4.md)** (light, documents), then the Atlas.
+- **MOD-3 done** ([deep dive](../../modules/M3-research.md), [receipt](evidence/MOD-3.md); light,
+  documents only): Opus: accept after fixes, fixed. On the buy path:
+  [FIX-042](stories/FIX-042.md) (the second model call is told every stock is an automobile
+  stock; effect not measured) and [FIX-043](stories/FIX-043.md) (dimensions the model flags
+  "no data" still count; 5 generic BUY bands rested on them in 30 days). B-123 to B-130.
 - **FIX-038 done** ([review](evidence/FIX-038-review.md); merged as `998f50c`, **not
   deployed**: push pending). Stops become 3 × ATR within 12–18%, the trailing stop can fire
   (its peak restarts after a bonus or split), cases get their price. Replay: **no first-run
   sale or trim**. Low: B-121, B-122. Watch `FIX-038-W1` after the deploy. Market-cap stops:
   [FIX-041](stories/FIX-041.md).
-- **MOD-2 done** ([deep dive](../../modules/M2-data.md), [receipt](evidence/MOD-2.md); light,
-  documents only): Opus: accept after fixes, fixed. Also [FIX-039](stories/FIX-039.md)
-  (bulk/block deals cut at 70 rows) and [FIX-040](stories/FIX-040.md) (repo rate and rubber
-  from search snippets), after FIX-037. B-112 to B-118; B-18's trigger seen.
 - **LOG-2 done** ([C2 review](evidence/LOG-2-C2-review.md); `eb659b3`, **not deployed**: push
   pending). Production keeps step B's records and C1's trims since 30 Nov; it writes over C2's
   files until the push. Watches `LOG-2-W1` to `W4` (`W4` after C2's deploy). B-96 to B-100.
@@ -32,9 +33,9 @@
 - **Watches not yet read:** `LOG-2-W1`, `W2`, `W3`'s last line and `SA-035-W1` are ready after
   06:30 on 1 Dec (read-only, your standing word). `PR-014-D1` is ready too, but its probe is not
   on this box: its own phase, before PR-019 (deadline 15 Dec).
-- **Order:** [MOD-3](stories/MOD-3.md), MOD-4,
+- **Order:** [MOD-4](stories/MOD-4.md),
   [ATLAS-4](stories/ATLAS-4.md); to ATLAS-8, each [deep dive](../../modules/README.md) before
-  the writing that draws on it; ATLAS-9 at your word; then FIX-037, FIX-039 to FIX-041 and the
+  the writing that draws on it; ATLAS-9 at your word; then FIX-037, FIX-039 to FIX-043 and the
   queue to PR-010. PR-019 (once `PR-014-D1` is read) and SA-036 step B come before PR-010;
   PR-044 after `PR-043-W2` (4 Dec). Left of your 28 Nov order: `PR-032-B1`, after `PR-043-W2`
   and the deploy with B-62.
@@ -44,7 +45,7 @@
   threads and processes; after a redeploy check `~/devbox/boot.log`.
 - **Git:** CI green on `a1fab4c` (run 46397978645; Railway `e394416a` SUCCESS, `/health` 200).
   Unpushed on `main`: from `22095a8` (LOG-2 C2's records) through the merges `eb659b3` (LOG-2)
-  and `998f50c` (FIX-038) to FIX-038's acceptance records: push pending, next window **2 Dec
+  and `998f50c` (FIX-038) to FIX-038's acceptance records and MOD-3: push pending, next window **2 Dec
   00:10 IST** (none on 1 Dec, the 1st), after the full suite on that commit. The next session runs `check_github_ci.py` after a push.
 
 ## Waits for you

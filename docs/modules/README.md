@@ -56,7 +56,7 @@ M<n> <Name>: deep dive
 |---|---|---|
 | M1 Platform and runtime | [M1-platform.md](M1-platform.md) (1 Dec 2026) | MOD-1 |
 | M2 Data layer | [M2-data.md](M2-data.md) (1 Dec 2026) | MOD-2 |
-| M3 Research engine | `M3-research.md` | MOD-3 |
+| M3 Research engine | [M3-research.md](M3-research.md) (1 Dec 2026) | MOD-3 |
 | M4 Learning loop | `M4-learning.md` | MOD-4 |
 | M5 Portfolio | `M5-portfolio.md` | MOD-5 |
 | M6 Discovery | `M6-discovery.md` | MOD-6 |

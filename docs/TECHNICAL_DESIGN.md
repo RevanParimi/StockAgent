@@ -276,7 +276,7 @@ resolved at import, so editing a file does not imply live reconfiguration.
 |---|---|
 | `scheduler.enabled: false` | Local startup default; production overrides are separate. |
 | `scheduler.feedback_cron: "30 16 * * mon-fri"` | Daily review default, interpreted in Asia/Kolkata. |
-| `rl.hard_bind_verdict_enabled: true` | Research category follows the composite; model `final_score` remains separate, and so does the model's own verdict (`model_verdict`), which every buy also needs to be a BUY (section 6). |
+| `rl.hard_bind_verdict_enabled: true` | Research category follows the composite; model `final_score` remains separate, and so does the model's own verdict (`model_verdict`), which a buy that opens a position also needs to be a BUY (a top-up reads neither verdict; section 6). |
 | `rl.learning_mode: observe` | Learning switch, env `RL_LEARNING_MODE`. `adapt` lets learned weights and lesson emphasis move decisions; `observe` contains them (section 5). A missing or unrecognised value is `observe` too. Production's variable says `observe` as well; `adapt` is the owner's decision. |
 | `decision_gate.mode: record` | Essential-data gate switch, env `DECISION_GATE_MODE`. `record` computes and records the gate everywhere and changes nothing; `enforce` withholds verdicts, forecasts, learning and new-risk buys that rest on unverified data or an unresolved identity (sections 4–6). Any other value fails closed to `enforce`. |
 | `peers.count: 5`, `peers.minimum: 3` | Valuation peers: at most 5 same-industry peers, none with fewer than 3 (section 4). `peers.cache_days: 30` and `peers.max_lookups: 25` bound the Yahoo lookups behind them. |
@@ -483,9 +483,10 @@ section 1.
 6. With hard-bind enabled, configured score bands determine the categorical
    verdict. The raw model verdict is logged for comparison
    (`verdict_shadow.jsonl`) and kept on the report as `model_verdict`, bound
-   or not; its numeric `final_score` remains separate. A buy needs both
-   verdicts to be a BUY (section 6): the band re-weighs the analysts with
-   fixed weights and may not overrule the conclusion the analysis reached.
+   or not; its numeric `final_score` remains separate. A buy that opens a
+   position needs both verdicts to be a BUY (section 6; a top-up reads
+   neither): the band re-weighs the analysts with fixed weights and may not
+   overrule the conclusion the analysis reached.
 7. The decision gate labels the report actionable, degraded or abstain before
    anything logs or returns its verdict.
 8. Score history, run summaries, logs and the data-health row support the

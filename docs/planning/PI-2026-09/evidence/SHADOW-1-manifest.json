@@ -1,0 +1,98 @@
+{
+  "story": "SHADOW-1",
+  "baseline": "589b248",
+  "revision": "c088ea4",
+  "hash_convention": "git blob bytes after .gitattributes normalization (CRLF->LF for text, binary unchanged); verify with scripts/docs/kt_manifest.py verify",
+  "files": [
+    {
+      "path": "config.yaml",
+      "git_blob": "eb057aed9a55d3aa4df6394760ad964077475361",
+      "sha256": "2b254db14fb9c95d4cc1f149d479ec4cece69c78b1d8952f1d07e83e4c73dc80"
+    },
+    {
+      "path": "core/discovery/__init__.py",
+      "git_blob": "167c96f9ef02cbf71f717d538e82afc935ac99f0",
+      "sha256": "a3c4ee704c5579461e0d34d81a577003849b08eeb53371b9d5c063193031e4ed"
+    },
+    {
+      "path": "core/discovery/shadow_shelves.py",
+      "git_blob": "4b6457e488bc9a3e5cf4e2680752764a06a30e5b",
+      "sha256": "93457cfd07086590d84bfa72135f9198f71ffee886a416b4cebdea42dc9a597b"
+    },
+    {
+      "path": "core/portfolio/results.py",
+      "git_blob": "5a16b4256fef331de7225df5b837a8b4c3c806b7",
+      "sha256": "781ea4b142571de238a14167004be6b923a80e491abdb972fe0b565c29fffbf4"
+    },
+    {
+      "path": "docs/PRODUCT_MAP.md",
+      "git_blob": "a842d88bf323442cff12b88f197a1847616d39fd",
+      "sha256": "4905d0c381f3aa3a294f97dd8984188787c2e823ca33ccf697bb4bcb1ac618e8"
+    },
+    {
+      "path": "docs/TEAM_TESTING_GUIDE.md",
+      "git_blob": "7d182f9b2e32fe8432e8c202d87efe706dbacee8",
+      "sha256": "2dd81293721b184cf4f628988a37dd23af41db25395bb30f5c1c39cf52c92a8a"
+    },
+    {
+      "path": "docs/TECHNICAL_DESIGN.md",
+      "git_blob": "e5580eca8f353a66b9f3583df803b31d0e8b14d0",
+      "sha256": "a9567f644ea423f6748e696eb5e586ba5d40ea8e5adb4feeb966ae28306a4bdb"
+    },
+    {
+      "path": "docs/architecture-map/TREES.md",
+      "git_blob": "98bc4876788e2d5e5d5f30cbc8cbe800ae65c73d",
+      "sha256": "2d98cd62d78c9ff4ed07aa0e4e9a5023e01e404afce89576f37665d3ff5addf7"
+    },
+    {
+      "path": "docs/architecture-map/atlas.html",
+      "git_blob": "294a99ac2860052e18a6e0ff23c6d1a8d5e54c61",
+      "sha256": "937eebbe338121e1349ab6f73a97c5c5dffeb3a3bad4f22b752e3296464f1905"
+    },
+    {
+      "path": "docs/architecture-map/index.html",
+      "git_blob": "a0e38ecfdb2693d22a2fc847258fdceca57c12c9",
+      "sha256": "b04a2bf040b951a83d86f4d821ab7e822791a276dd1b8fb465b45a635a3c87d5"
+    },
+    {
+      "path": "docs/architecture-map/model.json",
+      "git_blob": "c7f32837d7da0be2646b04195a88e764e24bb28a",
+      "sha256": "d998a238da54361b6e109774fa8d9f2721315019b2afca73cb19b44d4aafb9d7"
+    },
+    {
+      "path": "src/backend/shared/config/settings/base.py",
+      "git_blob": "30dc2c241c674d6a69ecc09afa2ac552d6d83e8a",
+      "sha256": "7611e21c35d712e5db5e7244fc2a43a99c98aac5f5bb338191b0da86cfa7d49d"
+    },
+    {
+      "path": "tests/conftest.py",
+      "git_blob": "b3eec8e715867a269e1b20fb011a345dd85a95a8",
+      "sha256": "4ba3462f43783b496d8fab6c325d0ab28a08b5d86bb35ce347f0545b5f5ddf31"
+    },
+    {
+      "path": "tests/frontend/architecture_map_logic.test.mjs",
+      "git_blob": "6dbf6b77bb3cabc36679d68aac6f6017eff70602",
+      "sha256": "a4bbe05c73ab005eedce9646445ce3bd00d7c0b692a2b03e1018556eb0467a00"
+    },
+    {
+      "path": "tests/unit/test_shadow_shelves_shadow1.py",
+      "git_blob": "fd64383b169fca5b450793755483befaf1a00bdf",
+      "sha256": "c5a44017faa1d85cd79317945c3f7556cb7c1685e11fdce702406624cb7da17d"
+    },
+    {
+      "path": "tools/architecture_map/model/curated/modules/M06-discovery.yaml",
+      "git_blob": "700e94d2b60be235a8e2014a51264512c8dc73b7",
+      "sha256": "d32f5db341643da4090c4cd3d9554c2ad4b48a6bf63d9c53884324a316432e7b"
+    },
+    {
+      "path": "tools/architecture_map/model/curated/modules/M11-measurement.yaml",
+      "git_blob": "7a1b1e85848e129b810843f759a8493da60f04b7",
+      "sha256": "9f8020a54359cc532ee637df86d84d0f2d59559b19ad75b3997ff77b5ab50df0"
+    },
+    {
+      "path": "tools/architecture_map/model/curated/stores.yaml",
+      "git_blob": "57c69eb8a6418bb5d557440ab34182ac0148afc5",
+      "sha256": "6d8ab78df1e0784721c7c6cc46eedf71450e9c513801492a49e9b94a8d2ab53c"
+    }
+  ]
+}

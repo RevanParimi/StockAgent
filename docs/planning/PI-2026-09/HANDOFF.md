@@ -1,10 +1,12 @@
-# Current handoff - 2026-12-02 (YARD-1 accepted; next SHADOW-1)
+# Current handoff - 2026-12-02 (SHADOW-1 implemented; next its fresh review)
 
 ## Now
 
-- **Next: [SHADOW-1](stories/SHADOW-1.md)** (decision path, Opus): two shadow shelves beside the
-  live one (the dive as a veto; a size-balanced cut); switching needs your word. Then the three
-  queued runs, [MOD-5](stories/MOD-5.md).
+- **Next: [SHADOW-1](stories/SHADOW-1.md)'s fresh review** (decision path, Opus, `REVIEW.md`)
+  of `story/SHADOW-1` (`c088ea4`, [receipt](evidence/SHADOW-1-implementation.md)): each
+  discovery run records beside the shelf's additions the cut's best ranks the dive did not
+  refuse, and the same with at most one micro company in three; nothing bought; first deciding
+  read 4 Apr 2027 at the earliest. Then the three queued runs, [MOD-5](stories/MOD-5.md).
 - **Live since Wed 2 Dec** (the runner's pushes): `1184223` at 03:33 IST (FIX-038, FLOOR-1,
   FIX-046, FLOOR-2, LOG-2 C2); `040f217` at 04:12 (YARD-1; Railway `b8643fd5`, `/health` 200).
 - **YARD-1 done** ([review](evidence/YARD-1-review.md); `de77014`, **live since 04:12**): each
@@ -19,16 +21,15 @@
   index sale as the day's exit. Watch `FIX-046-W1` from Tue 8 Dec. B-148.
 - **FLOOR-1 done** ([review](evidence/FLOOR-1-review.md); `c4e00ac`, **live**). Cash above
   the ₹10,000 floor held in NIFTYBEES beside the
-  holdings; buys sell units first; RISK_OFF and MACRO_CRISIS keep their share. On for your book:
-  **today's 16:30 review parks about ₹18.8 L** (30 Nov's figures). Watch `FLOOR-1-W1`
+  holdings; buys sell units first. On for your book: **today's 16:30 review parks about
+  ₹18.8 L** (30 Nov's figures). Watch `FLOOR-1-W1`
   from Tue 8 Dec; B-145 to B-147. Rollback: switch off, one review, then the code.
 - **FIX-038 done** ([review](evidence/FIX-038-review.md); `998f50c`, live): stops
   3 × ATR within 12–18%, the trailing stop can fire; replay: **no first-run sale or trim**.
   Watch `FIX-038-W1` from today's 16:30 review.
 - **LOG-2 done** ([C2 review](evidence/LOG-2-C2-review.md); `eb659b3`, C2 live):
   watches `LOG-2-W1` to `W4` (`W4` from today's 16:30 review). B-96 to B-100.
-- **Box, 30 Nov 07:03:** the 1,000-task cap was hit (fixed in LOG-1; report "open"). **Sunday
-  report, 29 Nov:** 0 failed, none overdue.
+- **Box, 30 Nov:** the task cap was hit (fixed in LOG-1). **Sunday report, 29 Nov:** 0 failed.
 - **28 Nov reads:** `PR-032-C1` passed (PR-032 waits for its bench); `PR-038-R1` an early fail.
 - **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner cannot be switched off
   yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
@@ -45,6 +46,7 @@
   **Box:** full suite only via `guarded_suite.py`; thread tests under 100; after a redeploy
   check `~/devbox/boot.log`.
 - **Git:** CI green on `040f217` (run 46762605977) and `1184223` (run 46755630433).
+  Unpushed on `main`: the records commits since (push pending: the runner, in the window).
 
 ## Waits for you
 

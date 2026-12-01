@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "SHADOW-1",
+  "active_task": null,
   "next_task": "SHADOW-1",
-  "next_phase": "2 Dec 03:46: YARD-1 accepted by its fresh review, merged as de77014, not deployed (evidence/YARD-1-review.md; F1, F2 low to B-150). 1184223 is live since 03:33 IST (FLOOR-1 parks at today's 16:30 review). NEXT SHADOW-1 (decision path, Opus): two shadow shelves; switching needs the owner's word. Then the three queued runs, MOD-5. B-149 due before the first FLOOR-2 read after YARD-1's deploy. Push pending (the runner, in the window). Read HANDOFF.md.",
+  "next_phase": "2 Dec 05:25: SHADOW-1 implemented on story/SHADOW-1 (c088ea4, review_required; two shadow shelves beside each discovery run's additions: the dive as a veto, and the same with at most one micro company in three; graded from the auditor's 30-session rows; monthly line 'Shadow shelves'; nothing bought; evidence/SHADOW-1-implementation.md). NEXT its fresh review (decision path, Opus, REVIEW.md). Then the three queued runs, MOD-5. YARD-1 live since 04:12. B-149 due before 1 Jan 2027. Read HANDOFF.md.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -3409,7 +3409,7 @@
       "points": 3,
       "priority": "P1",
       "scope": "planned",
-      "status": "in_progress",
+      "status": "review_required",
       "origin": "The owner's word of 1 Dec 2026 in a manual session ('act on ATTR-1'), on docs/planning/PI-2026-09/evidence/ATTR-1.md and ATTR-1-review.md; recorded in CLAUDE.md section 9; card written by that session, its STATE row added by autopilot 1201-2044-p3",
       "depends_on": [
         "YARD-1"
@@ -3417,7 +3417,7 @@
       "lane": "decision path",
       "review_lane": "decision path: alternative selections and their grading, nothing live changes; Opus; fresh-session review (AGENTS.md step 4)",
       "sequencing_note": "Owner, 1 Dec 2026: after FLOOR-2, YARD-1 then SHADOW-1; no live selection change before them.",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/SHADOW-1-implementation.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
@@ -6343,6 +6343,10 @@
     {
       "date": "2026-12-02",
       "event": "The runner's 04:12 IST push of 040f217 (3 commits: YARD-1's merge de77014 and its records, the full suite first) is live: Railway b8643fd5 SUCCESS, /health 200 at 04:44 IST (read by autopilot 1202-0412-p5 at the owner's standing word). YARD-1 -> pending_observation (watch YARD-1-W1 from Mon 7 Dec); B-149 due before FLOOR-2's 1 Jan 2027 read. GitHub CI: 1184223 green (run 46755630433), 040f217 green (run 46762605977)."
+    },
+    {
+      "date": "2026-12-02",
+      "event": "SHADOW-1 IMPLEMENTED -> review_required (autopilot 1202-0412-p5, code-server, Opus 5.5 at xhigh, from about 04:12 IST; receipt evidence/SHADOW-1-implementation.md). story/SHADOW-1 = c088ea4 on 589b248 (one commit; diff 7a7c66dc, manifest a3cb5813; full suite PASS: the main step 9,147 passed on 166efa2, whose Python c088ea4 keeps; the browser step 62 passed on c088ea4 after the map's plain-list test was updated for M11.4): core/discovery/shadow_shelves.py records, once a discovery run's shelf has taken its dives, the run's additions (N) and two shadow shelves from the same cut and dives (the cut's top N by screen rank unless the dive rated it under the floor or abstained; the same with at most N // 3 micro companies by YARD-1's buckets), companies only, one row a run day; graded from the auditor's 30-session screen-lane rows of the same run (an IPO idea from its dive row; another entry session not used); the scorecard of each month's first Sunday (default user) reads screens 10 sessions past their 30th: the line 'Shadow shelves' and the card's rule (8 screens; mean and median lead above +1 point over the live shelf and the NIFTY 50; ahead in 60%). Nothing bought; switching needs the owner's word. 44 tests; 37 of 37 planted bugs caught. Proposed watches SHADOW-1-W1 (from 3 Jan 2027) and SHADOW-1-R1 (first deciding read, 4 Apr 2027 at the earliest). Next its fresh review."
     }
   ]
 }

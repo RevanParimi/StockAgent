@@ -1,8 +1,8 @@
-# Current handoff - 2026-12-01 (ATLAS-4 done; next MOD-5)
+# Current handoff - 2026-12-01 (ATLAS-4 done; next ATTR-1, at the owner's word)
 
 ## Now
 
-- **Next: [MOD-5](stories/MOD-5.md)** (light: the M5 Portfolio deep dive).
+- **Next: [ATTR-1](stories/ATTR-1.md)** (Opus: where the Sep-Nov gap to the Nifty came from), then [FLOOR-1](stories/FLOOR-1.md) (idle cash in a NIFTY 50 ETF) and [FLOOR-2](stories/FLOOR-2.md) (shadow); then the three queued runs; then [MOD-5](stories/MOD-5.md). Why: [the decision-path audit](../../audit/2026-12-01-decision-path-audit.md).
 - **ATLAS-4 done** ([receipt](evidence/ATLAS-4.md); light): M1 to M4's chapters written in the
   Atlas. Opus checks: accept after fixes, fixed; every rewritten answer re-checked. B-141 to
   B-143; **B-142**: a paper forecast's hints reach the live review's prompt.

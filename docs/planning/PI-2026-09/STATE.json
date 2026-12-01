@@ -10,7 +10,7 @@
   },
   "active_task": null,
   "next_task": "ATTR-1",
-  "next_phase": "1 Dec: the owner approved the attribution study and the benchmark floor (docs/audit/2026-12-01-decision-path-audit.md). NEXT ATTR-1, then FLOOR-1, then FLOOR-2 (shadow), then the three queued runs (CLAUDE.md s9), then the rest. Before: 1 Dec: ATLAS-4 done (light: the Atlas's writing for M1 to M4, 23 chapters, Opus-checked; B-141 to B-143). NEXT MOD-5 (light, the M5 Portfolio deep dive), then MOD-6 to MOD-8 and ATLAS-5; after the Atlas, FIX-037, FIX-039..045. PR-014-D1 before PR-019. SA-036 step B's awaited 1 Dec forecast ran (42/42). FIX-038 and later commits unpushed: next window 2 Dec 00:10 after the full suite. Read HANDOFF.md.",
+  "next_phase": "1 Dec: the owner approved the attribution study and the benchmark floor (docs/audit/2026-12-01-decision-path-audit.md). NEXT ATTR-1 (Opus), then FLOOR-1, then FLOOR-2 (shadow), then the three queued runs (CLAUDE.md s9: PR-005 and PR-007 backfills, PR-037 catch-up), then MOD-5 and the Atlas. Push pending: next window 2 Dec 00:10 IST. Read HANDOFF.md.",
 
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [

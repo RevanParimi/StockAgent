@@ -9,8 +9,8 @@
     "production_modified": false
   },
   "active_task": null,
-  "next_task": "FLOOR-2",
-  "next_phase": "1 Dec 23:05: FLOOR-2 implemented on story/FLOOR-2 (d67cbd7, review_required; shadow only; evidence/FLOOR-2-implementation.md). NEXT its fresh review (decision path, Opus, REVIEW.md). Then YARD-1, SHADOW-1, the three queued runs, MOD-5 and the Atlas. Push pending: next window 2 Dec 00:10 IST, full suite first; FLOOR-2 only after acceptance. Watches FLOOR-1-W1 and FIX-046-W1 from Tue 8 Dec. Read HANDOFF.md.",
+  "next_task": "YARD-1",
+  "next_phase": "1 Dec 23:50: FLOOR-2 ACCEPTED by its fresh review, merged as 0c83f15 (done, not deployed; evidence/FLOOR-2-review.md; B-149: which dives count as picks, fix before the first read with YARD-1's figure on every pick). NEXT YARD-1 (decision path, Opus); then SHADOW-1, the three queued runs, MOD-5 and the Atlas. Push pending: next window 2 Dec 00:10 IST, full suite first. Watches FLOOR-1-W1, FIX-046-W1 from Tue 8 Dec; FLOOR-2-S1 from 1 Jan. Read HANDOFF.md.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -457,6 +457,15 @@
       "check": "Read-only: railway ssh from StockAgent, in FLOOR-1-W1's session, a probe that opens nothing for writing and prints dates, symbols and counts only: the primary book's saved digests and morning briefs since the deploy. For each brief whose latest earlier digest has an UNPARK row: its portfolio.last_exit is absent when that digest has no stock sale, else it names that digest's last stock sale; no brief since the deploy has NIFTYBEES as last_exit. Pass: both hold, with at least one such brief. No digest with an UNPARK row yet is not a result: extend with a dated reason. Fail: any brief naming NIFTYBEES or dropping a stock sale; a miss becomes a BACKLOG entry or a card.",
       "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).",
       "record_in": "docs/planning/PI-2026-09/evidence/FIX-046.md (a 'Production' section) and STATE/HANDOFF"
+    },
+    {
+      "id": "FLOOR-2-S1",
+      "story": "FLOOR-2",
+      "due_ist": "after the later of the 20th weekday 16:30 IST review that follows the deploy carrying FLOOR-2 (the merge 0c83f15) and the first review of January 2027, the rule's first monthly read after its start: from 17:15 IST Fri 1 Jan 2027 if the runner pushes in the 2 Dec 00:10 window (the 20th review day is then Wed 30 Dec); deadline Fri 22 Jan 2027",
+      "status": "pending",
+      "check": "Read-only (evidence/FLOOR-2-implementation.md, 'Production check'; evidence/FLOOR-2-review.md, 'Production'): railway ssh from StockAgent, a probe that opens nothing for writing and prints dates, counts and amounts only, from the primary book's active_share_shadow.jsonl, ledger, value points and weekly scorecards since the deploy, and the auditor's dive rows of each read's window. Pass: one row per review day; the first row 'start' at 40%; every target within 40% and 80% in steps of 10; a read only at the start or a month's first review; each read's step re-derived by hand from its recorded measure by the pre-registered rule; no ledger row from the rule; each weekly scorecard since carries the line 'Active share (shadow)'. Report beside it, for BACKLOG B-149: each read window's distinct stocks against its picks, and its band-BUY dives the model rated other than BUY (dives.jsonl). The read prices the difference between the target and the book over the period. Fail: any of these missed; a miss becomes a BACKLOG entry or a card. Then the owner decides whether to switch the rule on.",
+      "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).",
+      "record_in": "docs/planning/PI-2026-09/evidence/FLOOR-2-review.md (its 'Production' section) and STATE/HANDOFF"
     }
   ],
   "status_definitions": {
@@ -3349,23 +3358,18 @@
       "points": 3,
       "priority": "P1",
       "scope": "planned",
-      "status": "review_required",
+      "status": "done",
       "origin": "The owner's word of 1 Dec 2026 in a manual session ('run the attribution and approve the benchmark floor'), on docs/audit/2026-12-01-decision-path-audit.md",
-      "depends_on": [
-        "ATTR-1",
-        "FLOOR-1"
-      ],
+      "depends_on": ["ATTR-1", "FLOOR-1"],
       "lane": "decision path",
       "review_lane": "decision path: what is bought, sold or held, and how the book's money is held; Opus; fresh-session review (AGENTS.md step 4)",
-      "sequencing_note": "Owner, 1 Dec 2026: first in the queue, before the three queued runs and the Atlas; dated production checks keep their dates.",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/FLOOR-2-implementation.md",
-      "review_receipt": null,
-      "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_started",
-        "evidence": null
-      },
-      "blocked_reason": null
+      "review_receipt": "docs/planning/PI-2026-09/evidence/FLOOR-2-review.md",
+      "reviewed_revision": "d67cbd7 (merged to main as 0c83f15)",
+      "routed_findings": ["F1 low (latent): a band-BUY dive the model rated NEUTRAL, which the shelf refuses since PR-047, counts as a pick (7 of 21 band-BUY dives since 28 Nov; from the 1 Feb 2027 read); BACKLOG B-149 (a), B-55 points to it", "F2 low (latent): a stock's monthly re-dives count as separate picks, so the 10-pick minimum and the median count dives, not stocks (rare today: 2 of 98 stocks with two BUY dives); BACKLOG B-149 (b). Both before the first read whose window has YARD-1's figure on every pick", "N1 nit: the KT's version note said 'on its review branch'; fixed in the records commit"],
+      "production_verification": {"status": "pending_deployment", "evidence": "Accepted 1 Dec 2026 by its fresh review; merged as 0c83f15, not deployed: it goes out with the runner's next push of main (window from 2 Dec 00:10 IST, the full suite first), with FLOOR-1 and FIX-046. From the first 16:30 review after it, the primary book (the one that parks) gets one shadow row a review day; the first starts at 40% with 0 graded picks (every 30-session dive grade so far is a seeded row without a verdict). Nothing is traded on it. Check FLOOR-2-S1 from 1 Jan 2027; switching on needs the owner's word."},
+      "blocked_reason": null,
+      "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
     {
       "id": "YARD-1",
@@ -6316,6 +6320,10 @@
     {
       "date": "2026-12-01",
       "event": "FLOOR-2 IMPLEMENTED -> review_required (autopilot 1201-2219-p6, code-server, Opus 5.5 at xhigh, about 22:19-23:05 IST; receipt evidence/FLOOR-2-implementation.md). story/FLOOR-2 = d67cbd7 on a28b467 (one commit; diff 22f5210e, manifest 430c7744; full suite PASS (main 9,080 passed, browser 62 passed; peak anon 1,838 MB)): core/portfolio/active_share.py records, each review day for a book that parks its idle cash, a pre-registered rule's target share in stocks (40% to 80%, from 40%, steps of 10, read on a month's first review: BUY dives at the shelf floor, companies only, 30-session grades matured in the last 60 sessions; down under 10 picks or a mean below -1 vs the NIFTY 50; up only when mean and median lead the NIFTY 50 and the size-matched index (YARD-1's figure) by more than 1) beside the regime's target; nothing traded; the weekly scorecard's line 'Active share (shadow)'. 41 tests; planted bugs 30 of 30 after two added tests. Rule fixed in the receipt before any shadow row. Next: its fresh review."
+    },
+    {
+      "date": "2026-12-01",
+      "event": "FLOOR-2 ACCEPTED by its fresh review -> done (autopilot 1201-2328-p1, code-server, Opus 5.5 at xhigh, from about 23:28 IST; evidence/FLOOR-2-review.md). Reviewed d67cbd7 (digest 22f5210e and manifest 430c7744 verified); merged to main as 0c83f15 (no code differs from the tested revision). 41 story tests + the review's 5 cases in a focused 679 passed; guards exit 0; 4 planted bugs caught. Read-only production counts (the owner's standing word): all 20 30-session dive grades are seeded rows without a verdict (first row: 0 picks); 7 of 21 band-BUY dives since 28 Nov the model rated NEUTRAL; 2 of 98 stocks with two BUY dives. F1 and F2 low, latent (which dives count as picks) to BACKLOG B-149, B-55 points to it; N1 (KT note) fixed. Watch FLOOR-2-S1 from 1 Jan 2027. Next YARD-1."
     }
   ]
 }

@@ -2843,6 +2843,13 @@
       "fields": {
         "sequencing_note": "First, before FLOOR-2 (the review's routine order choice, 1 Dec 2026): it should land with FLOOR-1's deploy or soon after; the first brief it can reach is 4 Dec's."
       }
+    },
+    {
+      "id": "FLOOR-2",
+      "moved": "2026-12-01",
+      "fields": {
+        "sequencing_note": "Owner, 1 Dec 2026: first in the queue, before the three queued runs and the Atlas; dated production checks keep their dates."
+      }
     }
   ]
 }

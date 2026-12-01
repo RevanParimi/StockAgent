@@ -39,7 +39,7 @@ Nov 2026), added section 10's records written over that keep their old
 version, with section 3's data-table row, written against the code committed
 with it. FLOOR-1 (1 Dec 2026) added section 6's idle cash parked in the index,
 written against the code committed with it. FLOOR-2 (1 Dec 2026) added section
-6's active share in shadow, written against the code on its review branch.
+6's active share in shadow, written against the code committed with it.
 
 **PDF:** [StockAgent-Three-Loops.pdf](StockAgent-Three-Loops.pdf), generated from this Markdown.
 

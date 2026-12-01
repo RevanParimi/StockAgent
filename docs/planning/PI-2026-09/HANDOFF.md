@@ -1,20 +1,20 @@
-# Current handoff - 2026-12-01 (FLOOR-2 implemented; next its fresh review)
+# Current handoff - 2026-12-01 (FLOOR-2 accepted; next YARD-1)
 
 ## Now
 
-- **Next: [FLOOR-2](stories/FLOOR-2.md)'s fresh review** (decision path, Opus, REVIEW.md) of
-  `d67cbd7` on `story/FLOOR-2` (local; [receipt](evidence/FLOOR-2-implementation.md), full
-  suite PASS). Then [YARD-1](stories/YARD-1.md), [SHADOW-1](stories/SHADOW-1.md), the three
-  queued runs, [MOD-5](stories/MOD-5.md).
-- **FLOOR-2 implemented, shadow only** (not merged): each review day one row for your book: a
-  rule fixed in the receipt sets the share in stocks (40% to 80%, from 40%, read monthly from the
-  BUY dives' lead over the NIFTY 50 and the size-matched index) beside the regime's 80%; nothing
-  traded; a scorecard line. No step up before YARD-1. `FLOOR-2-S1` (proposed) after four weeks;
-  switching on needs your word.
+- **Next: [YARD-1](stories/YARD-1.md)** (decision path, Opus; it may fix B-149 too). Then
+  [SHADOW-1](stories/SHADOW-1.md), the three queued runs, [MOD-5](stories/MOD-5.md).
+- **FLOOR-2 done** ([review](evidence/FLOOR-2-review.md); merged as `0c83f15`, **not
+  deployed**), shadow only: each review day one row for your book: a rule fixed in advance sets
+  the share in stocks (40% to 80%, from 40%, read monthly from the BUY dives' lead over the NIFTY
+  50 and the size-matched index) beside the regime's 80%; nothing traded; a scorecard line. The
+  first row reads 0 picks (older grades lack a verdict); no step up before YARD-1. **B-149:** a
+  dive the shelf refuses (7 of 21 since 28 Nov) and a stock's re-dives count as picks; fix before
+  YARD-1's figure can step the share. `FLOOR-2-S1` from 1 Jan; switching on needs your word.
 - **FIX-046 done** ([receipt](evidence/FIX-046.md); **not deployed**): the brief never reads an
   index sale as the day's exit. Watch `FIX-046-W1` from Tue 8 Dec. B-148.
 - **FLOOR-1 done** ([review](evidence/FLOOR-1-review.md); merged as `c4e00ac`, **not
-  deployed**: push pending). Cash above the ₹10,000 floor held in NIFTYBEES beside the
+  deployed**). Cash above the ₹10,000 floor held in NIFTYBEES beside the
   holdings; buys sell units first; RISK_OFF and MACRO_CRISIS keep their share. On for your book
   at its deploy: the first run parks about **₹18.8 L** (30 Nov's figures). Watch `FLOOR-1-W1`
   from Tue 8 Dec; B-145 to B-147. Rollback: switch off, one review, then the code.
@@ -43,9 +43,9 @@
   check `~/devbox/boot.log`.
 - **Git:** CI green on `a1fab4c` (run 46397978645; Railway `e394416a` SUCCESS, `/health` 200).
   Unpushed on `main`: from `22095a8` (LOG-2 C2's records) through the merges `eb659b3` (LOG-2),
-  `998f50c` (FIX-038), `f6042fe` (ATTR-1) and `c4e00ac` (FLOOR-1) to FLOOR-2's records:
-  push pending, next window **2 Dec 00:10 IST**, after the full suite on that commit. The next
-  session runs `check_github_ci.py` after a push. `story/FLOOR-2` stays local until accepted.
+  `998f50c` (FIX-038), `f6042fe` (ATTR-1), `c4e00ac` (FLOOR-1) and `0c83f15` (FLOOR-2) to its
+  review's records: push pending, next window **2 Dec 00:10 IST**, after the full suite on that
+  commit. The next session runs `check_github_ci.py` after a push.
 
 ## Waits for you
 

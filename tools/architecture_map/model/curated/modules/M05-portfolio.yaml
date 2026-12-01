@@ -137,19 +137,22 @@ submodules:
           a new holding joins it
   - id: M5.4
     name: Money rules
-    summary: sizing, deployment, idle cash in the index, costs
+    summary: sizing, deployment, idle cash in the index, the active share (shadow), costs
     files:
       - core/portfolio/sizing.py
       - core/portfolio/deployment.py
       - core/portfolio/parking.py
+      - core/portfolio/active_share.py
       - core/portfolio/costs.py
     code: ["core/portfolio/sizing.py::surveillance_issue", "core/portfolio/deployment.py::run_record",
-           "core/portfolio/parking.py::rebalance", "core/portfolio/parking.py::fund"]
+           "core/portfolio/parking.py::rebalance", "core/portfolio/parking.py::fund",
+           "core/portfolio/active_share.py::step", "core/portfolio/active_share.py::write_day"]
     config: [autopilot.deploy_idle_cash, portfolio.overrides.primary.deploy_idle_cash,
              autopilot.deploy_max_new_per_day, autopilot.deploy_target_invested_pct,
              portfolio.target_holdings, portfolio.max_holdings, portfolio.min_holdings,
              portfolio.park_idle_cash_in_index,
-             portfolio.overrides.primary.park_idle_cash_in_index, portfolio.park_min_trade_inr]
+             portfolio.overrides.primary.park_idle_cash_in_index, portfolio.park_min_trade_inr,
+             portfolio.active_share_shadow]
     logic: |
       Deployment (idle cash ─► new positions)
         target invested share from the sticky regime: calm 80% | RISK_OFF 50% |
@@ -172,6 +175,16 @@ submodules:
         | the rest in cash | no regime ─► units kept | switch off ─► units sold
         ?! under ₹25,000 to trade, no close, the data gate (enforce) or NSE
         | surveillance (purchases) ─► no index trade today
+      The active share, in shadow (FLOOR-2; portfolio.active_share_shadow; trades nothing)
+        target share of equity in stocks: 40% to 80%, starts at 40%
+        > first review of each month reads the window: BUY dives at the shelf's floor,
+        | companies only, graded at 30 sessions, matured in the last 60 sessions
+        > ? fewer than 10, or mean < -1 point vs the NIFTY 50 ─► down 10 points
+        | ? mean and median > +1 vs the NIFTY 50 AND vs the size-matched index
+        | (YARD-1's figure, every pick) ─► up 10 points | else hold
+        > one row a review day beside the regime's target; the weekly scorecard shows
+        | what the book would have held
+        ?! the window cannot be read (no listing) ─► no row; read again next review
       Sizing: every weight is a share of TOTAL equity (holdings at market + the
       | parked units + cash)
       Costs: dated rates in config.yaml; older rows without costs are estimated and

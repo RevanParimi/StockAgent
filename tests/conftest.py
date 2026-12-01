@@ -214,9 +214,12 @@ def _no_index_parking(monkeypatch):
     a NIFTY 50 ETF, whose close is a network read. The suite runs with
     parking off for every portfolio unless a test switches it on itself, as
     test_park_idle_cash_floor1.py does; the shipped values are pinned there
-    and in test_deploy_idle_cash_sa049.py from the config file."""
+    and in test_deploy_idle_cash_sa049.py from the config file. FLOOR-2: the
+    active-share shadow, which reads the box's NSE listing and the auditor's
+    rows, is off too unless a test switches it on (test_active_share_floor2.py)."""
     from core.config import settings as _settings
     monkeypatch.setattr(_settings, "PORTFOLIO_PARK_IDLE_CASH_IN_INDEX", False)
+    monkeypatch.setattr(_settings, "PORTFOLIO_ACTIVE_SHARE_SHADOW", False)
     monkeypatch.setattr(_settings, "PORTFOLIO_OVERRIDES", {
         user: ({k: v for k, v in own.items() if k != "park_idle_cash_in_index"}
                if isinstance(own, dict) else own)

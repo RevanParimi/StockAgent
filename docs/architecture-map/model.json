@@ -1623,6 +1623,22 @@
   },
   {
    "imports": [
+    "core/audit/ideas.py",
+    "core/audit/store.py",
+    "core/config/settings/__init__.py",
+    "core/discovery/universe.py",
+    "core/intelligence/rl/nse_calendar.py",
+    "core/portfolio/deployment.py",
+    "core/portfolio/parking.py",
+    "core/portfolio/sizing.py",
+    "services/data/fetchers/bhavcopy.py"
+   ],
+   "lines": 410,
+   "owner": "M5.4",
+   "path": "core/portfolio/active_share.py"
+  },
+  {
+   "imports": [
     "core/config/settings/__init__.py",
     "core/discovery/candidates.py",
     "core/discovery/shelf.py",
@@ -1840,6 +1856,7 @@
     "core/events/store.py",
     "core/intelligence/algorithms/indicators/fetcher.py",
     "core/intelligence/rl/nse_calendar.py",
+    "core/portfolio/active_share.py",
     "core/portfolio/advisor.py",
     "core/portfolio/autopilot.py",
     "core/portfolio/cases.py",
@@ -1862,7 +1879,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 697,
+   "lines": 705,
    "owner": "M5.1",
    "path": "core/portfolio/pipeline.py"
   },
@@ -1916,6 +1933,7 @@
     "core/config/settings/__init__.py",
     "core/intelligence/algorithms/indicators/fetcher.py",
     "core/intelligence/rl/nse_calendar.py",
+    "core/portfolio/active_share.py",
     "core/portfolio/advisor.py",
     "core/portfolio/corp_actions.py",
     "core/portfolio/executable.py",
@@ -1928,7 +1946,7 @@
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py"
    ],
-   "lines": 1618,
+   "lines": 1634,
    "owner": "M5.7",
    "path": "core/portfolio/results.py"
   },
@@ -1964,7 +1982,7 @@
     "services/data/stores/record_archive.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 701,
+   "lines": 738,
    "owner": "M5",
    "path": "core/portfolio/store.py"
   },
@@ -3481,7 +3499,7 @@
    "imports": [
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 1233,
+   "lines": 1236,
    "owner": "M1.3",
    "path": "src/backend/shared/config/settings/base.py"
   },
@@ -7796,7 +7814,9 @@
       "core/portfolio/sizing.py::surveillance_issue",
       "core/portfolio/deployment.py::run_record",
       "core/portfolio/parking.py::rebalance",
-      "core/portfolio/parking.py::fund"
+      "core/portfolio/parking.py::fund",
+      "core/portfolio/active_share.py::step",
+      "core/portfolio/active_share.py::write_day"
      ],
      "config": [
       "autopilot.deploy_idle_cash",
@@ -7808,12 +7828,14 @@
       "portfolio.min_holdings",
       "portfolio.park_idle_cash_in_index",
       "portfolio.overrides.primary.park_idle_cash_in_index",
-      "portfolio.park_min_trade_inr"
+      "portfolio.park_min_trade_inr",
+      "portfolio.active_share_shadow"
      ],
      "files": [
       "core/portfolio/sizing.py",
       "core/portfolio/deployment.py",
       "core/portfolio/parking.py",
+      "core/portfolio/active_share.py",
       "core/portfolio/costs.py"
      ],
      "id": "M5.4",
@@ -7883,6 +7905,37 @@
        "text": "Idle cash in the index (FLOOR-1; portfolio.park_idle_cash_in_index, on for primary)"
       },
       {
+       "children": [
+        {
+         "children": [],
+         "text": "target share of equity in stocks: 40% to 80%, starts at 40%"
+        },
+        {
+         "children": [],
+         "text": "first review of each month reads the window: BUY dives at the shelf's floor,\ncompanies only, graded at 30 sessions, matured in the last 60 sessions",
+         "then": true
+        },
+        {
+         "children": [],
+         "kind": "decision",
+         "text": "fewer than 10, or mean < -1 point vs the NIFTY 50 ─► down 10 points\n? mean and median > +1 vs the NIFTY 50 AND vs the size-matched index\n(YARD-1's figure, every pick) ─► up 10 points | else hold",
+         "then": true
+        },
+        {
+         "children": [],
+         "text": "one row a review day beside the regime's target; the weekly scorecard shows\nwhat the book would have held",
+         "then": true
+        },
+        {
+         "children": [],
+         "ends": true,
+         "kind": "decision",
+         "text": "the window cannot be read (no listing) ─► no row; read again next review"
+        }
+       ],
+       "text": "The active share, in shadow (FLOOR-2; portfolio.active_share_shadow; trades nothing)"
+      },
+      {
        "children": [],
        "text": "Sizing: every weight is a share of TOTAL equity (holdings at market + the\nparked units + cash)"
       },
@@ -7893,12 +7946,13 @@
      ],
      "name": "Money rules",
      "python_files": [
+      "core/portfolio/active_share.py",
       "core/portfolio/costs.py",
       "core/portfolio/deployment.py",
       "core/portfolio/parking.py",
       "core/portfolio/sizing.py"
      ],
-     "summary": "sizing, deployment, idle cash in the index, costs"
+     "summary": "sizing, deployment, idle cash in the index, the active share (shadow), costs"
     },
     {
      "code": [
@@ -11094,7 +11148,7 @@
   ]
  },
  "stamp": {
-  "commit": "85f481a3a1a99f1947d70b46a639b0557cfc5078",
+  "commit": "a28b46747b12fee1c01e5532cc4e4931512580cc",
   "uncommitted_code": true
  },
  "stores": [
@@ -11268,6 +11322,21 @@
    ],
    "writers": [
     "M5.5"
+   ]
+  },
+  {
+   "code": [
+    "core/portfolio/store.py::PortfolioStore.load_active_share"
+   ],
+   "holds": "the active-share rule's target beside the regime's, and the book, per review day",
+   "id": "S.active_share",
+   "name": "Active-share shadow",
+   "path": "data/portfolio/<user>/active_share_shadow.jsonl",
+   "readers": [
+    "M5.7"
+   ],
+   "writers": [
+    "M5.4"
    ]
   },
   {
@@ -12064,6 +12133,12 @@
    "default_source": "config.yaml",
    "env": null,
    "key": "observability.data_health_essential_sections"
+  },
+  {
+   "default": true,
+   "default_source": "config.yaml",
+   "env": null,
+   "key": "portfolio.active_share_shadow"
   },
   {
    "default": 30,

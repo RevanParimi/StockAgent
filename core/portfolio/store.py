@@ -386,6 +386,43 @@ class PortfolioStore:
                 rows.append(row)
         return rows
 
+    def _active_share_path(self) -> Path:
+        return self._dir / "active_share_shadow.jsonl"
+
+    def append_active_share_once(self, row: dict) -> bool:
+        """FLOOR-2: append the day's shadow row unless a row for its date is
+        stored; a stored row wins, so a re-run adds nothing. The check and the
+        append share one lock. Returns whether it was appended."""
+        day = str(row.get("date") or "")[:10]
+        if not day:
+            return False
+        with FileLock(str(self._dir / "active_share_shadow.lock"), timeout=30):
+            if any(str(r.get("date") or "")[:10] == day for r in self.load_active_share()):
+                return False
+            with open(self._active_share_path(), "a", encoding="utf-8") as fh:
+                fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+            return True
+
+    def load_active_share(self) -> list[dict]:
+        """Every stored active-share shadow row (FLOOR-2), file order. A
+        corrupt line is skipped and logged."""
+        path = self._active_share_path()
+        if not path.exists():
+            return []
+        rows: list[dict] = []
+        for line in path.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                row = json.loads(line)
+            except ValueError as exc:
+                logger.warning("[PortfolioStore] skipping bad active-share line: %s", exc)
+                continue
+            if isinstance(row, dict):
+                rows.append(row)
+        return rows
+
     def append_advice(self, rec: AdviceRecord) -> None:
         with open(self._ledger_path(), "a", encoding="utf-8") as fh:
             fh.write(json.dumps(rec.model_dump(), ensure_ascii=False) + "\n")

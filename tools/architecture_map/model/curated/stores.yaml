@@ -64,6 +64,13 @@
   holds: both exit rules' verdicts, per holding and review day
   writers: [M5.5]
   readers: [M5.7, M11.4]
+- id: S.active_share
+  name: Active-share shadow
+  path: data/portfolio/<user>/active_share_shadow.jsonl
+  holds: the active-share rule's target beside the regime's, and the book, per review day
+  writers: [M5.4]
+  readers: [M5.7]
+  code: ["core/portfolio/store.py::PortfolioStore.load_active_share"]
 - id: S.shelf
   name: The shelf
   path: data/discovery/shelf.json and shelf_events.jsonl

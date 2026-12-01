@@ -989,7 +989,8 @@ def build_row(*, week: Week, txns: Iterable, points: Iterable[dict],
               corp_actions: Callable[[str], object] | None = None,
               stock_series_on: Callable[[str, date], object] | None = None,
               executable_rows: Iterable[dict] | None = None,
-              conviction_scorecards: Iterable[dict] | None = None) -> dict:
+              conviction_scorecards: Iterable[dict] | None = None,
+              active_share_rows: Iterable[dict] | None = None) -> dict:
     """The scorecard row for `week` from the user's own ledgers. Facts dated
     after the week are ignored, so a late rebuild describes the week as it was.
     `stock_close_on(symbol, day)` values the holdings that arrived without
@@ -1017,7 +1018,12 @@ def build_row(*, week: Week, txns: Iterable, points: Iterable[dict],
     ending on the month's first Sunday, the row gains `conviction_check`: the
     dives graded by the week's end, grouped by the conviction each was issued
     with, and this month's look, if any, on the dives no stored look has read.
-    A report: it sizes and changes nothing."""
+    A report: it sizes and changes nothing.
+
+    FLOOR-2: with `active_share_rows` (the user's shadow rows), the row gains
+    `active_share`: the rule's target on the week's last review day, the book
+    as it was and as the target would hold it, and the last read's evidence
+    (core/portfolio/active_share.py). In shadow: it trades nothing."""
     end = week.sunday
     txns = [t for t in txns if (_day(t.date) or date.max) <= end]
     points = [p for p in points if (_day(p.get("date")) or date.max) <= end]
@@ -1117,6 +1123,11 @@ def build_row(*, week: Week, txns: Iterable, points: Iterable[dict],
             exit_shadow_rows, as_of=end, stock_series=stock_series_on,
             corp_actions=corp_actions)
         row["gate_pace"] = gate_pace(exit_shadow_rows, week_monday=week.monday, as_of=end)
+    if active_share_rows is not None:
+        from core.portfolio.active_share import scorecard_block as share_block
+        block = share_block(active_share_rows, week.monday, end)
+        if block is not None:
+            row["active_share"] = block
     row = _rounded(row)
     row["lines"] = scorecard_lines(row)
     return row
@@ -1369,6 +1380,10 @@ def scorecard_lines(row: dict) -> list[dict]:
         from core.portfolio.executable import line_text
         lines.append({"kind": "line", "label": "At prices that could be had",
                       "text": line_text(row["executable"])})
+    if row.get("active_share"):              # FLOOR-2, in shadow
+        from core.portfolio.active_share import line_text as share_line
+        lines.append({"kind": "line", "label": "Active share (shadow)",
+                      "text": share_line(row["active_share"])})
     b = row["breadth"]
     parts = []
     if b["holdings"] is not None:
@@ -1605,6 +1620,7 @@ def weekly_scorecard(user_id: str, on: date, *, store=None, audit_store=None,
         corp_actions=corp_actions,
         stock_series_on=stock_series_on or stock_series_fn(),
         executable_rows=executable_rows,
+        active_share_rows=store.load_active_share(),
         # PR-018: the dive grades are kept for the default user alone
         # (idea_lanes), so only that user's rows carry the conviction check.
         conviction_scorecards=(scorecards

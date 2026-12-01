@@ -38,7 +38,8 @@ data-table row, written against the code committed with it. Its fourth, C2 (30
 Nov 2026), added section 10's records written over that keep their old
 version, with section 3's data-table row, written against the code committed
 with it. FLOOR-1 (1 Dec 2026) added section 6's idle cash parked in the index,
-written against the code committed with it.
+written against the code committed with it. FLOOR-2 (1 Dec 2026) added section
+6's active share in shadow, written against the code on its review branch.
 
 **PDF:** [StockAgent-Three-Loops.pdf](StockAgent-Three-Loops.pdf), generated from this Markdown.
 
@@ -2695,6 +2696,25 @@ idea (about 0.25% of it each round trip at the configured rates), and on a day
 the ETF has no close the buys are paid from cash alone. What it does not do:
 make the picks better. It bounds how far idle money trails the index; FLOOR-2
 sizes the active share by measured edge.
+
+### The active share, in shadow (FLOOR-2)
+
+`core/portfolio/active_share.py` records each review day the share of the book
+a rule fixed in advance would hold in stocks, beside the regime's target; it
+trades nothing, and switching it on needs the owner's word after four weeks of
+rows. The target moves between 40% and 80% of equity in 10-point steps, from
+40%, once a month (the month's first review). Its evidence is the product's own
+ideas: the deep dives rated BUY at the shelf's floor, companies only, graded at
+30 sessions against the NIFTY 50 (the auditor's `dive` lane), whose grade
+matured in the last 60 sessions. It steps down with fewer than 10 of them or a
+mean more than a point behind the NIFTY 50, and up only when the mean and the
+median lead both the NIFTY 50 and a size-matched index by more than a point
+(ATTR-1: against the NIFTY 50 alone the share would follow the small-company
+cycle). The size-matched figure comes from YARD-1; until it exists the share
+cannot grow. What the book would hold keeps the regime's de-risking: stocks
+never above the regime's own share, the index as FLOOR-1 allows. The weekly
+scorecard's line "Active share (shadow)" shows the target, the book and the
+last read.
 
 ## 7. Profit/loss and the different marksheets
 

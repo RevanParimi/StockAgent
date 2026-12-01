@@ -602,6 +602,45 @@ units are bought (₹2,90,000) and ₹10,000 stays. Next day at ₹260 (equity
 258 units are sold first (257 bring only ₹66,820), cash ₹77,080, then ₹10,080.
 The share in stocks reads 69.2% → 75.8%, not 99%. (`test_park_idle_cash_floor1.py`.)
 
+### The active share, in shadow (FLOOR-2)
+
+[active_share.py](../core/portfolio/active_share.py). The owner approved it on 1 Dec
+2026 with the benchmark floor: the picks should hold a bigger share of the book
+only when a rule fixed in advance says they beat the index. **In shadow: nothing
+is traded on it.** Each review day, for a portfolio that parks its idle cash
+(`parking.active`) while `portfolio.active_share_shadow` is on (default true),
+the pipeline writes one row to `data/portfolio/<user>/active_share_shadow.jsonl`
+after the value point. Switching the rule on needs the owner's word after at
+least four weeks of rows (production check `FLOOR-2-S1`).
+
+- **The rule** (pre-registered in the receipt, fixed in the code, not a
+  setting): the target share of equity in stocks moves between 40% and 80% in
+  steps of 10 points and starts at 40%. The first review of each calendar month
+  reads the window once: the deep dives rated BUY or STRONG BUY at or above the
+  shelf's conviction floor (the auditor's `dive` lane), companies only by NSE's
+  listing (a fund, NIFTYBEES among them, never counts), graded at 30 sessions
+  against the NIFTY 50, whose grade matured in the last 60 sessions. **Down** a
+  step with fewer than 10 such picks or a mean more than 1 point behind the
+  NIFTY 50; **up** a step when the mean and the median are both more than 1
+  point ahead of the NIFTY 50 and of the size-matched index (YARD-1's figure,
+  on every pick); otherwise **hold**. Until YARD-1 writes the size-matched
+  figure the share cannot step up. Other days carry the target.
+- **The row:** the rule's block (target, previous, step `start`, `up`, `down`,
+  `hold` or `carried`, the read's date, why, and the window's measure: picks,
+  left out by kind, mean and median against each yardstick), the current target
+  (the regime's share), the book (equity, stocks, index, cash in rupees and
+  shares) and what the book would hold at the target (stocks never above the
+  regime's own share; the index as FLOOR-1's rule allows above them; cash the
+  rest). A re-run of a day adds nothing; a read whose inputs fail (no NSE
+  listing) writes no row, and the next review reads again.
+- **The weekly scorecard** shows the week's last row as the line "Active share
+  (shadow)": the target, the book's split, the rupees in stocks and in the index
+  at the target, and the last read's evidence.
+
+**Example.** Stocks ₹7,00,000, units ₹2,90,000, cash ₹10,000, NORMAL, first
+row: the target starts at 40%; at it the book would hold ₹4,00,000 in stocks,
+₹5,90,000 in the index and ₹10,000 in cash. (`test_active_share_floor2.py`.)
+
 ## 8. Idempotency, locking and crash safety
 
 **Gating.** The autopilot does nothing unless all three hold:
@@ -905,6 +944,7 @@ give it envelopes, reviews and a dossier.
 | `PORTFOLIO_OVERRIDES` (`portfolio.overrides`) | `{primary: {deploy_idle_cash: true, park_idle_cash_in_index: true}}` | Per portfolio (user id): any of the three keys above, `deploy_idle_cash`, `park_idle_cash_in_index`, and `deploy_target_invested_pct`, whose regimes replace those it names |
 | `PORTFOLIO_PARK_IDLE_CASH_IN_INDEX` (`portfolio.park_idle_cash_in_index`) | false | Idle cash above the floor held in NIFTYBEES (section 7, FLOOR-1) |
 | `PORTFOLIO_PARK_MIN_TRADE_INR` (`portfolio.park_min_trade_inr`) | 25000 | The least index purchase or partial sale |
+| `PORTFOLIO_ACTIVE_SHARE_SHADOW` (`portfolio.active_share_shadow`) | true | The active-share rule's daily shadow row for a portfolio that parks its idle cash; trades nothing (section 7, FLOOR-2) |
 | `advisor.max_position_pct` | 10.0 | ADD eligibility, the `POSITION_LARGE` note and every buy's post-trade position cap, of total equity |
 | `advisor.max_sector_pct` | 30.0 | The `SECTOR_CONCENTRATION_HIGH` note, the weekly flag and every buy's post-trade sector cap, of total equity |
 | `advisor.atr_period`, `advisor.stop_atr_mult`, `advisor.stop_buckets` | 20, 3.0, large [8, 12] · mid [12, 18] · small [15, 22] | Stops |

@@ -223,6 +223,8 @@ def run_post_review_pipeline(review_date: date) -> dict:
         except Exception as exc:
             logger.warning("[portfolio_pipeline] corp-action sync failed for %s: %s",
                            user_id, exc)
+        # FIX-038: the trailing stop's peak starts after any change of basis NSE lists.
+        corp_by_symbol = {str(k).strip().upper(): v for k, v in corp_records.items()}
         portfolio = store.load()
         # SA-049: a portfolio that deploys idle cash runs with no holdings too.
         deploying = deployment.active(portfolio)
@@ -365,12 +367,14 @@ def run_post_review_pipeline(review_date: date) -> dict:
                 try:
                     ohlcv = get_price_history(holding.symbol, years=1)
                 except Exception as exc:
-                    logger.debug("[portfolio_pipeline] OHLCV fetch failed for %s: %s",
-                                 holding.symbol, exc)
+                    logger.warning("[portfolio_pipeline] OHLCV fetch failed for %s, its stop "
+                                   "is the floor and the trailing stop is off: %s",
+                                   holding.symbol, exc)
                 pred_store = VerdictStore(holding.symbol, sector=holding.sector)
                 signals = build_signals(
                     holding, portfolio, review_date, pred_store, calendar, close,
                     ohlcv_df=ohlcv, marks=marks,
+                    corp_record=corp_by_symbol.get(holding.symbol.strip().upper()),
                 )
                 # SA-003: the price freshness the gate needs.
                 signals.price_fresh = quote.fresh_for(session)

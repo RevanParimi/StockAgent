@@ -41,26 +41,64 @@ def _nse_ticker(ticker: str) -> str:
 # Price history
 # ---------------------------------------------------------------------------
 
-def get_price_history(ticker: str, years: int = settings.PRICE_HISTORY_YEARS) -> pd.DataFrame:
+def get_price_history(ticker: str, years: int = settings.PRICE_HISTORY_YEARS, *,
+                      through: date | None = None) -> pd.DataFrame:
     """
     Fetch daily OHLCV data for `years` years.
 
     Returns
     -------
-    pd.DataFrame with columns: Open, High, Low, Close, Volume
+    pd.DataFrame with one level of columns: Open, High, Low, Close, Volume
+    (FIX-038: yfinance 1.3.0 returns two levels, field and ticker, even for
+    one ticker; on them `df["Close"]` is a one-column table, and every reader
+    that took it for a list of closes returned nothing).
     Empty DataFrame on failure.
+
+    The last session is the day before today, as Yahoo's `end` is exclusive;
+    `through` names another last day (the daily review's session).
 
     SA-008: `df.attrs["symbol"]` names the provider symbol the frame was
     downloaded for (the resolved one, or a self-healed one), so a consumer can
     check the prices belong to the instrument it meant.
     """
-    df, symbol = _price_history(ticker, years)
+    df, symbol = _price_history(ticker, years, through)
     df.attrs["symbol"] = symbol
     return df
 
 
-def _price_history(ticker: str, years: int) -> tuple[pd.DataFrame, str]:
-    end = date.today()
+def one_ticker_columns(df: pd.DataFrame, symbol: str) -> pd.DataFrame:
+    """FIX-038: the frame with one level of columns (Close, High, ...).
+
+    yfinance names each column (field, ticker). With one ticker the ticker
+    level is dropped; with several, `symbol`'s columns are kept, and a frame
+    without them is empty (another instrument's prices are never read as
+    `symbol`'s). A frame with one level already is returned unchanged."""
+    if not isinstance(df.columns, pd.MultiIndex):
+        return df
+    fields = next((n for n in range(df.columns.nlevels)
+                   if "Close" in df.columns.get_level_values(n)), None)
+    if fields is None or df.columns.nlevels != 2:
+        logger.warning("[yfinance] %s: columns of an unknown shape %s; no prices read",
+                       symbol, list(df.columns)[:6])
+        return pd.DataFrame()
+    other = 1 - fields
+    tickers = list(dict.fromkeys(df.columns.get_level_values(other)))
+    if len(tickers) == 1:
+        keep = tickers[0]
+    elif symbol in tickers:
+        keep = symbol
+    else:
+        logger.warning("[yfinance] %s: the download holds %s, not this symbol; no prices read",
+                       symbol, tickers)
+        return pd.DataFrame()
+    out = df.xs(keep, axis=1, level=other)
+    out.columns = list(out.columns)
+    return out
+
+
+def _price_history(ticker: str, years: int,
+                   through: date | None = None) -> tuple[pd.DataFrame, str]:
+    end = date.today() if through is None else through + timedelta(days=1)
     start = end - timedelta(days=years * 365)
 
     def _download(sym: str) -> tuple[pd.DataFrame, Exception | None]:
@@ -73,6 +111,8 @@ def _price_history(ticker: str, years: int) -> tuple[pd.DataFrame, str]:
                     sym, start=start.isoformat(), end=end.isoformat(),
                     progress=False, auto_adjust=True,
                 )
+                if not df.empty:
+                    df = one_ticker_columns(df, sym)
                 if not df.empty:
                     return df, None
                 logger.warning("[yfinance] No price data for %s (attempt %d/3)", sym, attempt + 1)
@@ -201,6 +241,10 @@ def compute_technicals(df: pd.DataFrame) -> dict:
     close = df["Close"].squeeze()
     if isinstance(close, pd.DataFrame):
         close = close.iloc[:, 0]
+    # FIX-038: complete sessions only; Yahoo sends the newest one without prices for hours.
+    close = close.dropna()
+    if len(close) < 30:
+        return {"error": "Insufficient price data for technical analysis"}
 
     yr_high = float(close.tail(252).max())
     yr_low = float(close.tail(252).min())
@@ -230,7 +274,12 @@ def get_seasonal_pattern(df: pd.DataFrame) -> dict:
     """
     if df.empty:
         return {}
-    close = df["Close"].squeeze().resample("ME").last()
+    # FIX-038: no squeeze(): on one day of history it gave a number, and the
+    # technicals and the valuation of a stock listed that day both failed (B-18).
+    close = df["Close"]
+    if isinstance(close, pd.DataFrame):
+        close = close.iloc[:, 0]
+    close = close.resample("ME").last()
     monthly_returns = close.pct_change().dropna()
     avg_by_month = monthly_returns.groupby(monthly_returns.index.month).mean()
     return {
@@ -402,7 +451,8 @@ def get_valuation_result(ticker: str, peer_tickers: list[str] | None = None, *,
     # --- 2-year price history for trend analysis ---
     df = get_price_history(ticker, years=2)
     lines: list[str] = [f"=== Self-Derived Valuation Data: {ticker} ==="]
-    price_history_available = not df.empty and len(df) >= 30
+    price_history_available = (not df.empty and "Close" in df.columns
+                               and int(df["Close"].notna().sum()) >= 30)   # FIX-038
 
     if not price_history_available:
         lines.append("[yfinance] Price history unavailable — falling back to Serper for price data.")
@@ -420,8 +470,9 @@ def get_valuation_result(ticker: str, peer_tickers: list[str] | None = None, *,
             lines.append(f"Serper price fallback also failed: {exc}")
             notes.append(f"price history unavailable; Serper fallback failed ({type(exc).__name__})")
     else:
-        close = df["Close"].squeeze()
-        volume = df["Volume"].squeeze() if "Volume" in df.columns else None
+        # FIX-038: complete sessions only (Yahoo's newest row comes without prices).
+        close = df["Close"].squeeze().dropna()
+        volume = df["Volume"].squeeze().dropna() if "Volume" in df.columns else None
 
         current = float(close.iloc[-1])
         ath_2yr = float(close.max())
@@ -659,8 +710,11 @@ def get_valuation_result(ticker: str, peer_tickers: list[str] | None = None, *,
 # ---------------------------------------------------------------------------
 
 def _last_bar_date(df: pd.DataFrame) -> str | None:
-    """ISO date of a price frame's newest bar; None when it cannot be read."""
+    """ISO date of a price frame's newest bar with a close; None when it cannot
+    be read (FIX-038: a newest row without prices is not the as-of)."""
     try:
+        if "Close" in df.columns:
+            df = df.dropna(subset=["Close"])
         return pd.Timestamp(df.index[-1]).date().isoformat()
     except Exception:
         return None

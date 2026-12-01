@@ -779,7 +779,7 @@
     "services/data/fetchers/news.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py"
    ],
-   "lines": 768,
+   "lines": 822,
    "owner": "M2.1",
    "path": "core/intelligence/algorithms/indicators/fetcher.py"
   },
@@ -925,14 +925,14 @@
   },
   {
    "imports": [
-    "core/__init__.py",
     "core/config/settings/__init__.py",
+    "core/intelligence/algorithms/indicators/fetcher.py",
     "core/intelligence/rl/algorithms/price_interpolator.py",
     "core/schemas/feedback.py",
     "services/clients/llm_client.py",
     "services/clients/llm_failures.py"
    ],
-   "lines": 322,
+   "lines": 331,
    "owner": "M4.2",
    "path": "core/intelligence/rl/agents/thesis_reviewer.py"
   },
@@ -975,7 +975,7 @@
     "core/config/settings/__init__.py",
     "services/clients/llm_client.py"
    ],
-   "lines": 623,
+   "lines": 629,
    "owner": "M4.1",
    "path": "core/intelligence/rl/algorithms/price_interpolator.py"
   },
@@ -1183,6 +1183,7 @@
     "core/intelligence/rl/agents/weight_adapter.py",
     "core/intelligence/rl/algorithms/factor_regime.py",
     "core/intelligence/rl/algorithms/lesson_emphasis.py",
+    "core/intelligence/rl/algorithms/price_interpolator.py",
     "core/intelligence/rl/conviction/tracker.py",
     "core/intelligence/rl/learning_mode.py",
     "core/intelligence/rl/nse_calendar.py",
@@ -1206,7 +1207,7 @@
     "src/backend/shared/schemas/dossier.py",
     "src/backend/shared/schemas/feedback.py"
    ],
-   "lines": 1878,
+   "lines": 1904,
    "owner": "M4.2",
    "path": "core/intelligence/rl/workflows/daily_review.py"
   },
@@ -1233,7 +1234,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/pipeline/no_analysis.py"
    ],
-   "lines": 896,
+   "lines": 897,
    "owner": "M4.1",
    "path": "core/intelligence/rl/workflows/generate_forecast.py"
   },
@@ -1631,7 +1632,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 912,
+   "lines": 960,
    "owner": "M5.2",
    "path": "core/portfolio/advisor.py"
   },
@@ -1841,7 +1842,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 686,
+   "lines": 690,
    "owner": "M5.1",
    "path": "core/portfolio/pipeline.py"
   },
@@ -11027,7 +11028,7 @@
   ]
  },
  "stamp": {
-  "commit": "22095a8aae5546df0c58a09067f0367decf24ba7",
+  "commit": "0eac9b932049bfead8ae86b219fb958f3aaa463f",
   "uncommitted_code": true
  },
  "stores": [

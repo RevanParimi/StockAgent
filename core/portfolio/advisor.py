@@ -140,7 +140,15 @@ def atr_pct(ohlcv_df, period: int) -> float:
     the bucket floor via compute_stop_pct's clamp)."""
     try:
         import pandas as pd
-        if ohlcv_df is None or len(ohlcv_df) < period + 1:
+        if ohlcv_df is None or len(ohlcv_df) == 0:
+            return 0.0
+        # FIX-038: complete sessions only. Yahoo sends the newest session as a
+        # row without prices for hours (all 12 held symbols read at 06:33 IST
+        # on 1 Dec), and a last close of NaN made every ATR 0.
+        ohlcv_df = ohlcv_df.dropna(subset=["High", "Low", "Close"])
+        if len(ohlcv_df) < period + 1:
+            logger.warning("[advisor] ATR(%d) needs %d complete sessions, the history has %d; "
+                           "the stop is the bucket's floor", period, period + 1, len(ohlcv_df))
             return 0.0
         high, low, close = ohlcv_df["High"], ohlcv_df["Low"], ohlcv_df["Close"]
         prev_close = close.shift(1)
@@ -151,22 +159,59 @@ def atr_pct(ohlcv_df, period: int) -> float:
         last = float(close.iloc[-1])
         return round(float(atr) / last * 100, 4) if last > 0 else 0.0
     except Exception as exc:
-        logger.debug("[advisor] ATR computation failed: %s", exc)
+        # FIX-038: a WARNING, so it reaches app_logs (at DEBUG every stop was
+        # the floor for five months and nothing said so).
+        logger.warning("[advisor] ATR computation failed, the stop is the bucket's floor: %s",
+                       exc)
         return 0.0
+
+
+# A corporate action after which the closes before its ex-date are in another
+# price basis (the holding's own applied kinds; NSE's list is read as well).
+_BASIS_KINDS = ("bonus", "split", "demerger", "relisting")
+
+
+def trail_window_start(holding: Holding, record=None,
+                       review_date: date | None = None) -> date:
+    """FIX-038: the first session the trailing stop's peak is read from.
+
+    The buy day, or the ex-date of the latest bonus, split or other change of
+    price basis after it, on or before `review_date`: in the holding's
+    applied actions, or on NSE's list `record` (an `ActionRecord`: its
+    ratios, the share-count rows it could not read, and the changes no ratio
+    converts). Yahoo restates a split some days late, and the holding's cost
+    is in the new rupees from the ex-date, so a peak from before it could be
+    in the old rupees and fire the stop at once. Example: bought at ₹100, a
+    peak of ₹140, a 1:1 bonus ex 10 Nov; Yahoo has not yet halved the old
+    closes, the cost reads ₹50 and the close ₹68: read from 10 Nov, the peak
+    is a new-rupee close and the stop does not fire. The peak before the
+    ex-date is given up: the stop re-arms on the new closes."""
+    buy = date.fromisoformat(str(holding.buy_date)[:10])
+    last = (review_date or date.today()).isoformat()
+    days = [a.ex_date for a in holding.applied_actions if a.kind in _BASIS_KINDS]
+    if record is not None:
+        days += [a.ex_date for a in getattr(record, "actions", ())
+                 if a.kind in ("bonus", "split")]
+        days += list(getattr(record, "unparsed", ()))
+        days += [ex for ex, _ in getattr(record, "basis_changes", ())]
+    after = [d for d in (str(x)[:10] for x in days) if buy.isoformat() < d <= last]
+    return date.fromisoformat(max(after)) if after else buy
 
 
 def peak_close_since(ohlcv_df, buy_date: date) -> float | None:
     """Highest close on/after buy_date from the already-fetched OHLCV frame.
     None (rule inactive) when the frame is missing or has no in-window rows —
-    conservative, like every other non-fatal signal read."""
+    conservative, like every other non-fatal signal read. The pipeline passes
+    `trail_window_start`, not the buy day itself (FIX-038)."""
     try:
         if ohlcv_df is None or len(ohlcv_df) == 0:
             return None
         closes = [float(c) for d, c in zip(ohlcv_df.index, ohlcv_df["Close"])
-                  if d.date() >= buy_date]
+                  if d.date() >= buy_date and c == c]
         return round(max(closes), 4) if closes else None
     except Exception as exc:
-        logger.debug("[advisor] peak_close_since failed: %s", exc)
+        logger.warning("[advisor] peak close unread, the trailing stop is off for the day: %s",
+                       exc)
         return None
 
 
@@ -361,13 +406,16 @@ def build_signals(
     ohlcv_df=None,
     market_cap_inr: float | None = None,
     marks: dict[str, float] | None = None,
+    corp_record=None,
 ) -> AdvisorSignals:
     """Assemble the advisor's inputs from PredictionStore artifacts + the
     events calendar. Every sub-read is non-fatal — missing artifacts leave
     conservative defaults in place.
 
     `marks` are the review's closes for every holding; the weights are shares
-    of total equity at those marks (a holding without one at its cost)."""
+    of total equity at those marks (a holding without one at its cost).
+    `corp_record` is NSE's list for the holding from the day's sync (FIX-038:
+    the trailing stop's peak is read from after any change of price basis)."""
     sig = AdvisorSignals(
         symbol=holding.symbol,
         sector=holding.sector,
@@ -381,7 +429,7 @@ def build_signals(
         holding_age_days=holding.age_days(review_date),
     )
     sig.peak_close_since_entry = peak_close_since(
-        ohlcv_df, date.fromisoformat(holding.buy_date))
+        ohlcv_df, trail_window_start(holding, corp_record, review_date))
     # SA-050: position and sector weight against total equity
     try:
         # unrounded, so the notes compare exactly what the caps compare

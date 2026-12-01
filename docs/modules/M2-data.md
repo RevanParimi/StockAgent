@@ -14,7 +14,7 @@ Production runs pandas 3.1.1, yfinance 1.3.0 and numpy 2.4.6 **[M]**.
 
 | Card | In one line | Step |
 |---|---|---|
-| [**FIX-038**](../planning/PI-2026-09/stories/FIX-038.md) (next) | Readers of Yahoo's price history return nothing: every stop is the 12% floor, **the trailing stop cannot fire**, no investment case has a price level | sell |
+| [**FIX-038**](../planning/PI-2026-09/stories/FIX-038.md) (fixed in the code, in review) | Readers of Yahoo's price history return nothing: every stop is the 12% floor, **the trailing stop cannot fire**, no investment case has a price level | sell |
 | [FIX-039](../planning/PI-2026-09/stories/FIX-039.md) | The bulk and block deal cache is cut at 70 rows a kind: 15% of the weekly screen's rank told its 60 candidates nothing apart | invest |
 | [FIX-040](../planning/PI-2026-09/stories/FIX-040.md) | The analyst's RBI repo rate (four different values in a month) and rubber figure come from search snippets | invest |
 
@@ -69,7 +69,10 @@ Each compares Yahoo with NSE (close_verifier._compare):
   is a DEBUG line only (B-116).
 
 **The shape of Yahoo's history (FIX-038).** yfinance returns **two-level columns** (field,
-ticker) even for one ticker, and `get_price_history` passes them on **[C]**.
+ticker) even for one ticker. Since FIX-038 `get_price_history` returns one level (Close, High,
+...), and the readers below use complete sessions only: Yahoo sends the newest session as a row
+without prices for hours (28 of 28 held symbols at 06:33 IST on 1 Dec) **[C] [M]**. Before it,
+the frame was passed on as it came:
 
 ```
 get_price_history(X)  ─►  frame["Close"] is a one-column TABLE, not a list

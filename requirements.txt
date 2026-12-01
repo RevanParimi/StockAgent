@@ -10,7 +10,10 @@ httpx>=0.27.0             # Async HTTP client + TestClient for FastAPI tests
 
 # Data fetching
 beautifulsoup4>=4.12.0    # HTML parsing for web scraping
-pandas>=2.2.0             # Tabular data handling
+pandas==3.1.1             # Tabular data handling. FIX-038: pinned to what production installs; the
+                          # suite checks the installed version against this pin. On 3.x float() of a
+                          # one-item row raises, and the price readers on yfinance's two-level columns
+                          # failed in production unseen (pandas 3.1.1 there, 3.0.6 on the build box).
 yfinance==1.3.0           # Yahoo Finance OHLCV data (pattern analysis)
 requests>=2.31.0          # Serper + NewsAPI HTTP calls
 nse>=2.0.0,<4.0           # NseIndiaApi (BennyThadikaran) — announcements / board meetings / actions

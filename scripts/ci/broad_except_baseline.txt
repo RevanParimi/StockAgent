@@ -33,7 +33,6 @@ core/intelligence/algorithms/indicators/fetcher.py | _last_bar_date | #0
 core/intelligence/fno/fetcher.py | FnOFetcher.get_underlying_price | #0
 core/intelligence/rl/agents/event_ingestor.py | _parse_item_date | #0
 core/intelligence/rl/agents/question_researcher.py | QuestionResearcher.run | #0
-core/intelligence/rl/agents/thesis_reviewer.py | ThesisReviewer._compute_atr_pct | #0
 core/intelligence/rl/agents/thesis_reviewer.py | ThesisReviewer.review | #0
 core/intelligence/rl/agents/thesis_reviewer.py | ThesisReviewer.should_review | #0
 core/intelligence/rl/agents/weight_adapter.py | WeightAdapter._compute_deltas | #0
@@ -46,7 +45,6 @@ core/intelligence/rl/stores/ledger_propagator.py | downgrade_stale_lessons | #0
 core/intelligence/rl/stores/prediction_store.py | PredictionStore.load_offmarket_signals | #0
 core/intelligence/rl/workflows/generate_forecast.py | _apply_ledger_micro_adjustments | #0
 core/intelligence/rl/workflows/generate_forecast.py | _compute_forecast_profile | #0
-core/intelligence/rl/workflows/generate_forecast.py | _compute_forecast_profile | #1
 core/intelligence/rl/workflows/month_end_validation.py | _is_last_trading_day_of_month | #0
 core/ipo/extract.py | extract_document | #0
 core/ipo/history.py | IpoHistoryStore._read_rows | #0

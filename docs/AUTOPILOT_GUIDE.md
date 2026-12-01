@@ -124,7 +124,7 @@ a missing artifact leaves a conservative default.
 | Signal | Source and rule |
 |---|---|
 | Close | `session_close`: the session's own close and the date of its bar; a carried-forward close is marked not fresh |
-| Stop | 3 × ATR(20) as % of price, clamped to the market-cap bucket: large 8–12%, mid 12–18%, small 15–22%. Unknown market cap reads as mid; a conservative profile tightens one bucket |
+| Stop | 3 × ATR(20) as % of price, from Yahoo's complete sessions, clamped to the market-cap bucket: large 8–12%, mid 12–18%, small 15–22%. Unknown market cap reads as mid, and the pipeline passes none, so every holding is mid (FIX-041); a conservative profile tightens one bucket. An ATR that cannot be read (a short history) gives the bucket's floor and a WARNING |
 | Unrealised P/L | Against `adj_avg_price`, dividends included |
 | Envelope direction | The last remaining forecast close against today's close: UP above +1%, DOWN below −1%, else FLAT |
 | Confidence, trend | Mean confidence of the remaining rows, each as it stood at the review session's close (a daily-review revision made after it is undone, `confidence_at`); last minus first |
@@ -134,7 +134,7 @@ a missing artifact leaves a conservative default.
 | Position weight | The holding's share of **total equity**: every holding at the review's close (at cost when it has none) plus cash ([sizing.py](../core/portfolio/sizing.py)) |
 | Sector weight | The same share for all holdings with the holding's sector label |
 | Earnings distance | Trading days to the next results event |
-| Peak close | The highest close since the buy date |
+| Peak close | The highest complete Yahoo close from the buy date, or from the latest bonus, split or other change of price basis after it (the holding's applied actions and NSE's list), so a close in the old rupees is never the peak (FIX-038) |
 | Forecast gate | The worst gate among the remaining rows, and their source run ids |
 
 The envelope and feedback log are read from `<holding sector>/<TICKER>`

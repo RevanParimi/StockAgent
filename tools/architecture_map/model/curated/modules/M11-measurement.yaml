@@ -41,6 +41,7 @@ submodules:
       - src/backend/shared/schemas/scorecard.py
       - scripts/missed_risers.py
       - scripts/screen_cut.py
+      - scripts/attribution.py
     code: ["core/intelligence/rl/eval/scorecard.py::build_scorecard"]
     config: [rl.scorecard_enabled]
     logic: |
@@ -49,8 +50,10 @@ submodules:
         | (persistence, always-up): the "baseline duel"
         > learning-evidence report (did the learned weights beat the base weights?) with
         | the auditor's money section, emailed to the owner
-      Two screen reports run by hand (read only): missed risers (hindsight), and
-      | whether the screen's cut chooses, graded forward from each stored screen
+      Three reports run by hand (read only): missed risers (hindsight), whether
+      | the screen's cut chooses, graded forward from each stored screen, and the
+      | attribution by stage (universe, screen, deep dive, conviction, book)
+      | against the NIFTY 50 and a size-matched index
   - id: M11.3
     name: Weekly results
     summary: the money line, on Sunday (M5.7)

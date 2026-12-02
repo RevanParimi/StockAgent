@@ -179,6 +179,7 @@ time>`. Readers read only the live file, so what each sees is unchanged.
 | Push subscriptions | `core/delivery/channels.py` `PushStore.remove` | a browser's delivery address and keys, not a record: removed when the person unsubscribes, or when a send answers 400, 403, 404 or 410. A wrong push key would answer 403 for all of them and remove every one (BACKLOG B-99). An account's deletion does not remove its entry from this file, the one the sender reads (BACKLOG B-175; [M9](M9-delivery.md) section 4) |
 | Bookkeeping of what was already sent or checked | the watchdog's state (`runner.py`), the watch report's `watch_report_state.json`, the ops alerts' state (`ops_alerts.py`), the event feed's `state.json`, the Atlas prep marker, the self-heal checkpoint, the nightly audit summary | each says only what was already done; the notices sent are in the outbox and its archive, each run in `job_runs`, each grade in the audit store |
 | The job outcomes view | `job_outcomes.py` | every run is in telemetry's `job_runs` |
+| The last backup's status (`backup_status.json`) and an archive sidecar's drill mark (added by MOD-12, 3 Dec) | `backup.py` `_write_status`, `mark_drill` | each night's summary is also a console line, kept in the archive |
 | The search shadow's weekly call counters (`search_shadow_budget.json`, restarted each Saturday) | `search_shadow.py` `reserve_call` | a counter; each row of `search_shadow.jsonl` carries the count as it stood (added by MOD-2, 1 Dec) |
 | NSE's field names for each ticker (`data/nse/key_registry.json`) and the learned company names (`data/company_names.json`), each merged and written over | `nse_key_registry.py` `update_registry`; `symbol_resolver.py` `learn_company_name` | caches: found again from the next answer (added by MOD-2, 1 Dec) |
 | Caches of public or fetched data | the market, search, company-profile, symbol, surveillance, corporate-event, corporate-action, bulk and block deal, listing, index-watch and IPO calendar files; the insider filings cache (`insider.py`); the IPO research and extraction caches (`ipo/research.py`, `ipo/deep_dive.py`); the holiday calendar; the auditor's size-index lists and closes (`core/audit/size_yard.py`; the closes are only added to) | fetched again; what a decision took from them is in its own record (an IPO's verdict, a dive, an envelope; each size-matched grade keeps its bucket, the day its lists were read and both closes). For the holiday calendar a refetch of a coming year can write fewer dates than before (BACKLOG B-103). For the IPO calendar, a closed issue's final bid ladder is not fetched again (the refresh asks only for open issues and NSE's past list carries none): the capture ledger keeps the last reading ([M8](M8-ipo.md) section 4) |
@@ -206,6 +207,12 @@ reconciliation writes a backup and a log first. `scripts/clean_ledger_errors.py`
 - **Redeploys** replace the container. Only `/app/data` (the volume) survives. Written outside
   it: the report of a hand-run learning evaluation (`outputs/eval/`, `run_eval.py:90`) and a
   factor-data cache (`core/data/cache/iima_ff`, downloaded again).
+- **A background thread's own crash** is never stored (MOD-12, 3 Dec, reproduced): Python prints
+  it to the error stream, not through logging, so neither the console archive nor `app_logs` holds
+  it; only Railway's log, for about 30 days (BACKLOG B-95).
+- **The warning store keeps less than the console** (MOD-12, 3 Dec): `app_logs` holds the first
+  4,000 characters of a message (the console archive keeps it whole), and drops the store's own
+  warnings, which reach the console and its archive only.
 - **Boot** moves expired chat turns to their archive (from step B) and deletes expired login
   tokens (rows above).
 - **Railway** keeps its own logs about 30 days (measured, LOG-1); the console archive is ours.

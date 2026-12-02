@@ -7,6 +7,66 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+- **Moved 3 Dec 2026 by MOD-12** (from the current section):
+
+- **Next: [MOD-12](stories/MOD-12.md)** (the M12 Operations deep dive), then
+  [ATLAS-6](stories/ATLAS-6.md). **MOD-11 done, not pushed** ([receipt](evidence/MOD-11.md); Opus
+  checked): [M11](../../modules/M11-measurement.md). **The audit report's headline is not the
+  advisor's record:** 39% on 505 at 60 sessions, advice calls alone 32% on 280 (**B-188**). The
+  monthly scorecard misses the month's last session, and a 1st-of-month one (B-189). The forecast's
+  direction label, off the market on 4 rows in 10, still gates ADD buys (B-190; PR-048's). **About 1
+  matured deep dive in 4 gets no grade:** new card [FIX-049](stories/FIX-049.md) (P2, decision path,
+  after FIX-048). B-191 to B-193. No product code changed.
+- **Earlier deep dives:** 30 of 91 handlers answer with no sign-in and two name the book (**B-178**,
+  below); email dead since 26 Nov (B-156); no alert when a feed or channel dies (B-164, B-167,
+  B-172). MOD-5 to MOD-10: B-152 to B-187. No NSE label has sold a holding yet.
+- **PR-037's catch-up ran 2 Dec** ([receipt](evidence/PR-037-implementation.md)): 24 dives, 9 added, **the
+  shelf 39 to 45, full**; 27 of the 45 are held, about 18 wait to be bought (from 3 Dec); 3 re-dives
+  skipped as held (B-162); paper stage graded before the close ([FIX-048](stories/FIX-048.md)). `PR-037-W2`: shelf side passes.
+- **FIX-047 and SHADOW-1 deployed 3 Dec** ([FIX-047](evidence/FIX-047.md)): watch `FIX-047-W1`
+  from Sat 5 Dec 16:00 (no row yet is not a fail).
+- **SHADOW-1 done** ([review](evidence/SHADOW-1-review.md); `df86e92`): two shadow shelves beside
+  each run's additions; nothing bought. `SHADOW-1-W1` from Mon 7 Dec; `SHADOW-1-R1` from 4 Apr 2027;
+  switching needs your word. B-151.
+- **YARD-1 done** ([review](evidence/YARD-1-review.md); `de77014`, live): ideas and holdings against
+  companies their size. Watch `YARD-1-W1` from Mon 7 Dec. B-150.
+- **FLOOR-2 done** ([review](evidence/FLOOR-2-review.md); `0c83f15`, live), shadow only: nothing
+  traded. **B-149** before its 1 Jan 2027 read; `FLOOR-2-S1` from 1 Jan; switching on needs your word.
+- **FLOOR-1 done** ([review](evidence/FLOOR-1-review.md); `c4e00ac`, **live**): cash above
+  the ₹10,000 floor held in NIFTYBEES. The 16:30 review parks about ₹18.8 L (30 Nov's
+  figures). Watch `FLOOR-1-W1` from Tue 8 Dec; B-145 to B-147.
+- **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner cannot be switched off
+  yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
+- **SA-036** (A, C, D done and deployed): `W3` passed 1 Dec; `W1` from 2 Dec; `W2` after a week
+  of 16:30 runs. B-80, B-82. Step B: 1 Dec's 09:00 forecast built 42 of 42 (`ok`, 09:59).
+- **Watches not yet read:** `LOG-2-W1`, `W2`, `W3`'s last line, `SA-035-W1`; `PR-014-D1` needs its
+  own phase, before PR-019 (deadline 15 Dec).
+- **Order:** MOD-12, then ATLAS-6 (each [deep dive](../../modules/README.md) before the writing
+  that draws on it), ATLAS-7 and ATLAS-8; ATLAS-9 at your word; then FIX-037, FIX-039 to FIX-045,
+  FIX-048, FIX-049 and the queue to PR-010 (PR-019 once `PR-014-D1` is read, and SA-036 step B,
+  come first); PR-044 and `PR-032-B1` after `PR-043-W2` (4 Dec; B-62 deploys first).
+- **Production reads:** read-only at your standing word; spending or writing needs yours. **Box:** full
+  suite only via `guarded_suite.py`; thread tests under 100; after a redeploy read `~/devbox/boot.log`.
+- **Git:** the runner pushed 17 commits (`92037b7`) at 00:56 IST 3 Dec; deployed (Railway
+  `517fdf26`, `/health` 200 at 01:04), CI green (run 46951940948). Unpushed on `main`: MOD-11's
+  commit (documents only; the runner pushes in a window).
+
+- **Moved 3 Dec 2026 by MOD-12** (PR-038's two earlier dated entries, from the current section; the 28 Nov one stays):
+
+## 18 Nov, morning (autopilot): PR-038's rule predeclared; its read waits for your word
+
+- **Autopilot `1118-0848-p5`**, code-server, from about 08:48 IST; no code changed.
+- **The receipt** fixes the rule before any data (above the band to 10% against inside it, mean
+  30-session return against the Nifty, 15 a side) and holds the read, dry-run on a fixture.
+
+## 19 Nov, morning (autopilot): the PR-038 read, not yet decidable
+
+- **Autopilot `1119-0745-p2`**, from about 07:45 IST, read-only, at your word. Against the NIFTY
+  50 at 10 sessions: inside the band −7.9% (n 19), above it to 10% −12.1% (n 14 of 15); likely an
+  early fail. A 10% limit adds 5 of 43 BUY dives (about ₹16 L).
+- **For `PR-014-R1`:** these Sep-Nov ideas trailed the Nifty wherever the price stood
+  (inside the band, 30 sessions: −13.0%) while it rose 12.7% from 9 Oct.
+
 - **Moved 3 Dec 2026 by MOD-11** (from the current section):
 
 - **Next: [MOD-11](stories/MOD-11.md)** (the M11 Measurement deep dive), then MOD-12 and

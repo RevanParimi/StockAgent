@@ -65,4 +65,4 @@ M<n> <Name>: deep dive
 | M9 Delivery | [M9-delivery.md](M9-delivery.md) (2 Dec 2026) | MOD-9 |
 | M10 Interface | [M10-interface.md](M10-interface.md) (2 Dec 2026) | MOD-10 |
 | M11 Measurement | [M11-measurement.md](M11-measurement.md) (3 Dec 2026) | MOD-11 |
-| M12 Operations | `M12-operations.md` | MOD-12 |
+| M12 Operations | [M12-operations.md](M12-operations.md) (3 Dec 2026) | MOD-12 |

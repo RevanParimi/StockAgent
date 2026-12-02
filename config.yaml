@@ -709,6 +709,7 @@ discovery:
   stale_days: 60                 # latest deep dive older than this -> rotate out
   min_conviction: 0.55           # deep-dive final_score floor to reach the shelf (= BUY threshold)
   include_sme: false             # SME platform excluded by default (spec §6.2)
+  shadow_shelves: true           # SHADOW-1: two shadow shelves beside the live one each run (the dive as a veto; size-balanced); nothing bought from them
   signal_weights:                # composite rank blend; renormalized over AVAILABLE signals
     momentum: 0.30               # 6m+12m vol-adjusted (NSE Momentum-50 style)
     delivery_surge: 0.15         # 5d delivery% vs prior 20d

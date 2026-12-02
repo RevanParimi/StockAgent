@@ -67,7 +67,8 @@ submodules:
       Built by the portfolio (M5.7) and sent by the weekly review (M9.2)
         the book against the Nifty, closed trades and exit reasons, red flags,
         | every deep dive against the Nifty, the ideas and holdings against
-        | companies their size, the exit-rule disagreements
+        | companies their size, the exit-rule disagreements, and monthly the
+        | shadow shelves against the live one
   - id: M11.4
     name: Shadows
     summary: side-by-side records, never acted on
@@ -75,11 +76,14 @@ submodules:
       - src/backend/shared/pipeline/verdict_shadow.py
       - services/data/fetchers/search_shadow.py
       - core/discovery/bare_judge.py
+      - core/discovery/shadow_shelves.py
     code: ["src/backend/shared/pipeline/verdict_shadow.py::log_verdict_shadow",
            "services/data/fetchers/search_shadow.py::submit_shadow",
-           "core/discovery/bare_judge.py::judge"]
+           "core/discovery/bare_judge.py::judge",
+           "core/discovery/shadow_shelves.py::record_run",
+           "core/discovery/shadow_shelves.py::read"]
     config: [discovery.bare_judge_enabled, discovery.bare_judge_max_per_week,
-             search_shadow.enabled]
+             discovery.shadow_shelves, search_shadow.enabled]
     logic: |
       Shadows
         verdict shadow ........ the model's verdict vs the composite band (every analysis)
@@ -89,5 +93,10 @@ submodules:
         search shadow ......... other search engines beside Serper for company news
         bare judge ............ a plain model asked BUY or SKIP on each new dive's
         | evidence (capped per week)
+        shadow shelves ........ beside each discovery run's additions (N): the cut's top
+        | N unless the dive rated it under the floor or abstained, and the same with at
+        | most 1 micro company in 3; read on each month's first Sunday at 30 sessions
+          ? 8 screens, mean and median lead > +1 point over the live shelf and the
+          | NIFTY 50, ahead in 60% ─► may replace the live choice, at the owner's word
         weight observations ... what adapt mode WOULD have done (while in observe)
         decision_gate.jsonl ... what enforce stops (or, in record mode, would stop)

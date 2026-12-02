@@ -22,6 +22,11 @@ PR-017: every dive is appended as issued to `dives.jsonl` (dive_record.py)
 before the memo and the shelf change, with one run row naming the screen it
 read; then the bare judge asks a plain model about the new ones
 (bare_judge.py, `bare_judge` in the summary). The auditor grades both.
+
+SHADOW-1: once the shelf has taken the run's dives, two shadow shelves are
+recorded beside its additions (shadow_shelves.py, `shadow_shelves` in the
+summary): the cut's top ranks with the dive as a veto, and the same with micro
+companies capped. Nothing is bought from them; a failure costs only the row.
 """
 from __future__ import annotations
 
@@ -36,6 +41,7 @@ from core.discovery.dive_record import DiveRecord
 from core.discovery.guards import GUARD_SOURCES
 from core.discovery.paper_lane import run_paper_reviews
 from core.discovery.screen import load_latest_screen, run_screen
+from core.discovery.shadow_shelves import record_run as record_shadow_shelves
 from core.discovery.sector_naming import summarise as summarise_sectors
 from core.discovery.shelf import ShelfStore, autopilot_sales, no_longer_held, sold_since_dive
 from services.data.fetchers.bhavcopy import load_listing, refresh_listing, sync_recent
@@ -51,7 +57,8 @@ logger = logging.getLogger(__name__)
 
 __all__ = [
     "run_discovery_cycle", "run_deep_dives", "run_paper_reviews", "DiveRecord", "judge_bare",
-    "run_screen", "load_latest_screen", "ShelfStore", "autopilot_sales", "no_longer_held",
+    "run_screen", "load_latest_screen", "record_shadow_shelves", "ShelfStore", "autopilot_sales",
+    "no_longer_held",
     "sync_recent", "refresh_bulk_block", "refresh_listing", "load_listing", "refresh_action_list",
     "market_classification", "refresh_insider_trades",
     "refresh_ipo_cache", "build_ipo_candidates", "upcoming_lockin_alerts",
@@ -261,6 +268,7 @@ def run_discovery_cycle(on: date | None = None) -> dict:
         lenses = {}
 
     redived: dict = {"refreshed": [], "dropped": {}, "capped": []}
+    shelf_ok = True
     try:
         new_dives = dives
         if redive_symbols:
@@ -273,6 +281,19 @@ def run_discovery_cycle(on: date | None = None) -> dict:
         logger.warning("[discovery] shelf update failed (non-fatal): %s", exc)
         errors.append(f"shelf failed: {exc}")
         shelf_summary, rotated = {"added": [], "displaced": [], "skipped": []}, []
+        shelf_ok = False
+
+    # SHADOW-1: the two shadow shelves beside the run's additions; nothing is
+    # bought from them. Not when the shelf failed: its additions are unknown.
+    shadow: dict = {"skipped": "the shelf update failed"}
+    if shelf_ok:
+        try:
+            shadow = record_shadow_shelves(on=on, screen=screen, dives=dives,
+                                           added=shelf_summary.get("added") or [],
+                                           listing=listing)
+        except Exception as exc:
+            logger.warning("[discovery] shadow shelves not recorded (non-fatal): %s", exc)
+            shadow = {"error": str(exc)}
 
     try:
         if shelf_summary.get("added"):
@@ -326,6 +347,7 @@ def run_discovery_cycle(on: date | None = None) -> dict:
         "lenses": lenses,
         "redived": redived,
         "shelf": shelf_summary,
+        "shadow_shelves": shadow,
         "rotated_stale": rotated,
         "paper": paper,
         "errors": errors,

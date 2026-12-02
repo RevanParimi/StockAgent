@@ -1,13 +1,14 @@
-# Current handoff - 2026-12-02 (ATLAS-5 done; FIX-047 done, push by 5 Dec; email dead since 26 Nov; IPO gate 31 Dec; next MOD-9)
+# Current handoff - 2026-12-02 (MOD-9 done; FIX-047 done, push by 5 Dec; email dead since 26 Nov; IPO gate 31 Dec; next MOD-10)
 
 ## Now
 
-- **Next: [MOD-9](stories/MOD-9.md)** (the M9 Delivery deep dive), then MOD-10 to MOD-12 and
-  [ATLAS-6](stories/ATLAS-6.md). **ATLAS-5 done, not pushed** ([receipt](evidence/ATLAS-5.md); three Opus
-  checks): the Atlas now writes **M1 to M8** (107 more asked questions); M9 to M12 show empty slots. No
-  BACKLOG entry; the one money fact, no company size reaching a stop, is [FIX-041](stories/FIX-041.md).
-  MOD-5 to MOD-8 done: B-152 to B-171; **B-164, B-167** (no alert when the event or IPO feed degrades);
-  **no email since 26 Nov (B-156)**. No NSE label has sold a holding yet.
+- **Next: [MOD-10](stories/MOD-10.md)** (the M10 Interface deep dive), then MOD-11, MOD-12 and
+  [ATLAS-6](stories/ATLAS-6.md). **MOD-9 done, not pushed** ([receipt](evidence/MOD-9.md); an Opus
+  check): B-172 to B-177, and B-156 narrowed (Gmail takes the connection and STARTTLS, then closes it
+  at the login). **"Delivered" means queued** (B-173); **nobody is told a channel is dead**
+  (B-172); account B has no push subscription (B-174). ATLAS-5 done: the Atlas writes M1 to M8.
+  MOD-5 to MOD-9: B-152 to B-177; **B-164, B-167, B-172** (no alert when a feed or channel dies).
+  No NSE label has sold a holding yet.
 - **PR-037's catch-up ran 2 Dec** ([receipt](evidence/PR-037-implementation.md)): 24 dives, 9 added, **the
   shelf 39 to 45, full**; 27 of the 45 are held, about 18 wait to be bought (from 3 Dec); 3 re-dives
   skipped as held (B-162); paper stage graded before the close ([FIX-048](stories/FIX-048.md)). `PR-037-W2`: shelf side passes.
@@ -38,14 +39,15 @@
 - **Production reads:** read-only at your standing word; spending or writing needs yours. **Box:** full
   suite only via `guarded_suite.py`; thread tests under 100; after a redeploy read `~/devbox/boot.log`.
 - **Git:** live since 2 Dec: `040f217` (Railway `b8643fd5`, `/health` 200 at 11:45), CI green (run
-  46762605977). Unpushed on `main`: SHADOW-1's merge `df86e92`, the backfills, MOD-5 to MOD-8, PR-037's
+  46762605977). Unpushed on `main`: SHADOW-1's merge `df86e92`, the backfills, MOD-5 to MOD-9, PR-037's
   run, FIX-047 and ATLAS-5 (the runner pushes in the window).
 
 ## Waits for you
 
-- **Email (B-156):** every email since 26 Nov 11:52 UTC is dead (`SMTPServerDisconnected`, 31 rows;
-  the 27 and 30 Nov and 1 Dec digests came by push only). Look at the SMTP account and the Railway
-  plan, or say "look at the mail" and MOD-9 reads the channel.
+- **Email (B-156):** every email since 26 Nov 11:52 UTC is dead (37 rows, 7 a weekday, both accounts;
+  the digests came by push only). MOD-9 read the channel: the drop is at the Gmail
+  login. Check the Google account's security alerts, try a new app password (a silent close
+  is not the bad-password sign) or set `RESEND_API_KEY` (account B needs a verified sender).
 - **Before 31 Dec, 2027's NSE holidays (B-103):** production's 2027 list has only the six fixed
   dates; if the 31 Dec fetch fails, closed days like Holi would count as trading days (inferred).
   When NSE publishes 2027, say "do the 2027 holidays". On 1 Jan, if still six, it becomes a card.
@@ -55,7 +57,7 @@
 - **Optional, LOG-2's disposable list** ([DELETIONS.md](../../modules/DELETIONS.md), B-99): chat
   turns past 7 days, working memory, refused model proposals, push subscriptions and caches. Say
   if any should change; price files past 550 sessions stay deleted unless you want them.
-- **The Atlas:** open [atlas.html](../../architecture-map/atlas.html): M1 to M4 are written (M5 and M6 are not yet chapters); the cards go on unless you redirect. ATLAS-9 waits for "retire the
+- **The Atlas:** open [atlas.html](../../architecture-map/atlas.html): M1 to M8 are written; the cards go on unless you redirect. ATLAS-9 waits for "retire the
   3D map".
 - **[FIX-037](stories/FIX-037.md)** (a failed NSE close kept for the day) stays after the
   Atlas; say "FIX-037 first" to move it up.

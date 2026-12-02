@@ -176,7 +176,7 @@ time>`. Readers read only the live file, so what each sees is unchanged.
 
 | What | Source | Why it may go |
 |---|---|---|
-| Push subscriptions | `core/delivery/channels.py` `PushStore.remove` | a browser's delivery address and keys, not a record: removed when the person unsubscribes, or when a send answers 400, 403, 404 or 410. A wrong push key would answer 403 for all of them and remove every one (BACKLOG B-99) |
+| Push subscriptions | `core/delivery/channels.py` `PushStore.remove` | a browser's delivery address and keys, not a record: removed when the person unsubscribes, or when a send answers 400, 403, 404 or 410. A wrong push key would answer 403 for all of them and remove every one (BACKLOG B-99). An account's deletion does not remove its entry from this file, the one the sender reads (BACKLOG B-175; [M9](M9-delivery.md) section 4) |
 | Bookkeeping of what was already sent or checked | the watchdog's state (`runner.py`), the watch report's `watch_report_state.json`, the ops alerts' state (`ops_alerts.py`), the event feed's `state.json`, the Atlas prep marker, the self-heal checkpoint, the nightly audit summary | each says only what was already done; the notices sent are in the outbox and its archive, each run in `job_runs`, each grade in the audit store |
 | The job outcomes view | `job_outcomes.py` | every run is in telemetry's `job_runs` |
 | The search shadow's weekly call counters (`search_shadow_budget.json`, restarted each Saturday) | `search_shadow.py` `reserve_call` | a counter; each row of `search_shadow.jsonl` carries the count as it stood (added by MOD-2, 1 Dec) |

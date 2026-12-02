@@ -1,21 +1,19 @@
-# Current handoff - 2026-12-02 (FIX-047 done, push by 5 Dec; PR-037's run made; email dead since 26 Nov; next MOD-7)
+# Current handoff - 2026-12-02 (MOD-7 done; FIX-047 done, push by 5 Dec; email dead since 26 Nov; next MOD-8)
 
 ## Now
 
-- **Next: [MOD-7](stories/MOD-7.md)**. **PR-037's catch-up ran today** (receipt
-  [rollout of 2 Dec](evidence/PR-037-implementation.md)): `POST /discovery/run` 202 at 09:47 IST, ended
-  11:40; 24 dives, 9 added, **the shelf 39 to 45 active, full**; no error; the insider read complete.
-  27 of the 45 ideas are held stocks; about 18 wait to be bought (offered from 3 Dec's 16:30
-  review). 3 due re-dives were skipped because the stocks are held (B-162). The paper stage graded
-  2 Dec before the close (B-161, now [FIX-048](stories/FIX-048.md), P3). `PR-037-W2`: shelf side passes.
+- **Next: [MOD-8](stories/MOD-8.md)**. **MOD-7 done** ([receipt](evidence/MOD-7.md); [deep
+  dive](../../modules/M7-events.md); Opus checked): B-163 (news: first 30 stocks only), **B-164 (no alert when the event feed degrades: 18 `partial` runs, 16 to
+  27 Nov, unnoticed)**, B-165 (what the 18:30 run is for: your choice), B-166. No NSE label has sold a holding yet.
+- **PR-037's catch-up ran 2 Dec** ([receipt](evidence/PR-037-implementation.md)): 24 dives, 9 added, **the
+  shelf 39 to 45 active, full**; no error; 27 of the 45 are held, about 18 wait to be bought (from 3 Dec); 3 re-dives
+  skipped as held (B-162); its paper stage graded before the close ([FIX-048](stories/FIX-048.md)). `PR-037-W2`: shelf side passes.
 - **FIX-047 done, not deployed** ([receipt](evidence/FIX-047.md); Opus checked): the weekly
   discovery job's record took `int()` of two lists. **Push it in a window on 3, 4 or 5 Dec** (the
   runner's 3 Dec 00:10 push), or **Sat 5 Dec 12:30's run is recorded `failed` with a false "job
   crashed" alert** (every stage still runs). Watch `FIX-047-W1` from 5 Dec 16:00 (no row yet is not a fail).
-- **MOD-6 done** ([receipt](evidence/MOD-6.md); [deep dive](../../modules/M6-discovery.md)): B-157 to
-  B-161 (the shelf held in memory; nothing reads the paper lane). **MOD-5 done**
-  ([receipt](evidence/MOD-5.md)): **no email since 26 Nov** (B-156); B-152 to B-155.
-- **Ran 2 Dec** (your word of 1 Dec): PR-005's backfill, 11 cases; PR-007's, 64 trades worded.
+- **MOD-6, MOD-5 done** ([M6](../../modules/M6-discovery.md), [M5](../../modules/M5-portfolio.md)): B-157 to
+  B-161; **no email since 26 Nov** (B-156), B-152 to B-155.
 - **SHADOW-1 done** ([review](evidence/SHADOW-1-review.md); `df86e92`, **not deployed**): two
   shadow shelves beside each run's additions; nothing bought. `SHADOW-1-W1` from Mon 7 Dec (if
   deployed by 4 Dec); `SHADOW-1-R1` from 4 Apr 2027; switching needs your word. B-151.
@@ -37,14 +35,14 @@
   of 16:30 runs. B-80, B-82. Step B: 1 Dec's 09:00 forecast built 42 of 42 (`ok`, 09:59).
 - **Watches not yet read:** `LOG-2-W1`, `W2`, `W3`'s last line, `SA-035-W1`; `PR-014-D1` needs its
   own phase, before PR-019 (deadline 15 Dec).
-- **Order:** MOD-7 to ATLAS-8, each [deep dive](../../modules/README.md) before the writing that
+- **Order:** MOD-8 to ATLAS-8, each [deep dive](../../modules/README.md) before the writing that
   draws on it; ATLAS-9 at your word; then FIX-037, FIX-039 to FIX-045 and the queue to PR-010
   (PR-019 once `PR-014-D1` is read, and SA-036 step B, come first); PR-044 and `PR-032-B1` after
   `PR-043-W2` (4 Dec; B-62 deploys first).
 - **Production reads:** read-only at your standing word; spending or writing needs yours. **Box:**
   full suite only via `guarded_suite.py`; thread tests under 100; after a redeploy check `~/devbox/boot.log`.
 - **Git:** live since 2 Dec: `040f217` (04:12 IST; Railway `b8643fd5`, `/health` 200 at 11:45), CI green
-  (run 46762605977). Unpushed on `main`: SHADOW-1's merge `df86e92`, the backfills, MOD-5, MOD-6,
+  (run 46762605977). Unpushed on `main`: SHADOW-1's merge `df86e92`, the backfills, MOD-5 to MOD-7,
   PR-037's run and FIX-047 (push pending: the runner, in the window).
 
 ## Waits for you
@@ -70,7 +68,7 @@
 - **On a phone:** guide 11-M (`PR-040-W1`), 11-N, 11-O, 11-H to 11-J (`PR-001-E1`).
 - **Your re-run of FIX-032's probe** (`FIX-032-W1`); [the map](../../architecture-map/index.html)'s
   walk-through (guide 11-P).
-- **PR-007:** read the reasons (guide 11-Q) and keep three examples; earlier trades are worded now.
+- **PR-007:** read the reasons (guide 11-Q) and keep three examples; its 64 earlier trades were worded 2 Dec.
 - **Lenses** go on only at your word after the bench (B-61). **Optional:** remove the weekly
   off-site-copy watchdog line.
 - **Serper's credits may lapse about 13 Dec** (inferred; B-88): check the expiry on serper.dev and

@@ -60,7 +60,7 @@ M<n> <Name>: deep dive
 | M4 Learning loop | [M4-learning.md](M4-learning.md) (1 Dec 2026) | MOD-4 |
 | M5 Portfolio | [M5-portfolio.md](M5-portfolio.md) (2 Dec 2026) | MOD-5 |
 | M6 Discovery | [M6-discovery.md](M6-discovery.md) (2 Dec 2026) | MOD-6 |
-| M7 Company events | `M7-events.md` | MOD-7 |
+| M7 Company events | [M7-events.md](M7-events.md) (2 Dec 2026) | MOD-7 |
 | M8 IPO | `M8-ipo.md` | MOD-8 |
 | M9 Delivery | `M9-delivery.md` | MOD-9 |
 | M10 Interface | `M10-interface.md` | MOD-10 |

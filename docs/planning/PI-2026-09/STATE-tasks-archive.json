@@ -2857,6 +2857,13 @@
       "fields": {
         "sequencing_note": "Owner, 1 Dec 2026: after FLOOR-2, YARD-1 then SHADOW-1; no live selection change before them."
       }
+    },
+    {
+      "id": "SHADOW-1",
+      "moved": "2026-12-02",
+      "fields": {
+        "sequencing_note": "Owner, 1 Dec 2026: after FLOOR-2, YARD-1 then SHADOW-1; no live selection change before them."
+      }
     }
   ]
 }

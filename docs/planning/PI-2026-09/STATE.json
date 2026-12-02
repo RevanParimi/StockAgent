@@ -9,8 +9,8 @@
     "production_modified": false
   },
   "active_task": null,
-  "next_task": "SHADOW-1",
-  "next_phase": "2 Dec 05:25: SHADOW-1 implemented on story/SHADOW-1 (c088ea4, review_required; two shadow shelves beside each discovery run's additions: the dive as a veto, and the same with at most one micro company in three; graded from the auditor's 30-session rows; monthly line 'Shadow shelves'; nothing bought; evidence/SHADOW-1-implementation.md). NEXT its fresh review (decision path, Opus, REVIEW.md). Then the three queued runs, MOD-5. YARD-1 live since 04:12. B-149 due before 1 Jan 2027. Read HANDOFF.md.",
+  "next_task": "MOD-5",
+  "next_phase": "2 Dec 06:05: SHADOW-1 accepted by its fresh review, merged as df86e92, not deployed (evidence/SHADOW-1-review.md; L2 low to B-151; watch SHADOW-1-W1 from Mon 7 Dec, read R1 from 4 Apr 2027). NEXT the three queued runs at the owner's word of 1 Dec (CLAUDE.md section 9: PR-005 and PR-007 backfills, dry run then --apply; PR-037's catch-up on a weekday 09:30-14:00 IST), then MOD-5. Push pending (the runner, in the window). Read HANDOFF.md.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -475,6 +475,24 @@
       "check": "Read-only (evidence/YARD-1-implementation.md, 'Production check'; evidence/YARD-1-review.md, 'Production'): railway ssh from StockAgent, a probe that opens nothing for writing and prints dates and counts only, from the default user's size_grades.jsonl and advice_outcomes.jsonl and the nightly job's log line. Pass: the size summary ('size-matched:') is logged each night since the deploy; at least 95% of the company rows of the dive, screen, bare, shelf and advice lanes graded two nights before carry a size row, and none is a fund; no key has two lines; for three size rows picked at random both index closes equal NSE's published closes for their sessions (public data) and the figure re-derives by hand; the weekly scorecard since carries the line 'Against their size'. Report beside it, for BACKLOG B-150: any size row pending more than five sessions and its session. Fail: any of these missed; with every row pending, NSE is unreachable from production: a FIX card; another miss becomes a BACKLOG entry or a card.",
       "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).",
       "record_in": "docs/planning/PI-2026-09/evidence/YARD-1-review.md (its 'Production' section) and STATE/HANDOFF"
+    },
+    {
+      "id": "SHADOW-1-W1",
+      "story": "SHADOW-1",
+      "due_ist": "the Monday after the first Saturday discovery run that follows the deploy carrying SHADOW-1 (the merge df86e92), after the Sunday 18:00 IST weekly scorecard: Mon 7 Dec if the runner deploys it by Fri 4 Dec; deadline Fri 18 Dec",
+      "status": "pending",
+      "check": "Read-only (evidence/SHADOW-1-implementation.md, 'Production checks'; evidence/SHADOW-1-review.md, 'Production checks'): railway ssh from StockAgent, a probe that opens nothing for writing and prints dates, counts and symbols' sizes only, from data/discovery/shadow_shelves.jsonl, shelf_events.jsonl, dives.jsonl, the run's screen file and the default user's weekly scorecards since the deploy. Pass: one row for each discovery run since the deploy, none twice for a day; each row's n equals that run's 'added' events; every veto and size-balanced pick a company of that run's screen; the veto shelf never holds a stock whose dive that run, or within 30 days before it, was under 0.55 or abstained; the size-balanced shelf never more than n // 3 micro companies; the scorecard of the month's first Sunday after the first row (6 Dec if deployed by 4 Dec) carries the line 'Shadow shelves'. Report beside it, for BACKLOG B-151: any two run rows of dives.jsonl with one screen_date. Fail: any of these missed: a FIX card.",
+      "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).",
+      "record_in": "docs/planning/PI-2026-09/evidence/SHADOW-1-review.md (its 'Production checks' section) and STATE/HANDOFF"
+    },
+    {
+      "id": "SHADOW-1-R1",
+      "story": "SHADOW-1",
+      "due_ist": "the weekly scorecard of the first month's first Sunday with 8 screens read at 30 sessions (each read 40 sessions after its run): Sun 4 Apr 2027 at the earliest if the first row is Sat 5 Dec 2026 (the 8th Saturday, 23 Jan 2027, is read from 19 Mar 2027), a week later for each Saturday that adds nothing; deadline Fri 30 Apr 2027",
+      "status": "pending",
+      "check": "Read-only: the default user's weekly scorecard of that Sunday, its line 'Shadow shelves' and its stored block (screens recorded, read and maturing; each shadow shelf's lead over the live shelf and over the NIFTY 50, mean, median and screens ahead, and against companies its size; met or not). Re-derive one screen's three means by hand from the auditor's 30-session rows. If a shadow shelf meets the predeclared rule (at least 8 screens; mean and median lead above +1.00 point over both; ahead in at least 60%), ask the owner whether to switch (a new card; nothing switches without the owner's word); if not, record where each stands and read again on the next month's first Sunday. B-151 is fixed or judged before it.",
+      "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).",
+      "record_in": "docs/planning/PI-2026-09/evidence/SHADOW-1-review.md and STATE/HANDOFF"
     }
   ],
   "status_definitions": {
@@ -3409,22 +3427,18 @@
       "points": 3,
       "priority": "P1",
       "scope": "planned",
-      "status": "review_required",
+      "status": "done",
       "origin": "The owner's word of 1 Dec 2026 in a manual session ('act on ATTR-1'), on docs/planning/PI-2026-09/evidence/ATTR-1.md and ATTR-1-review.md; recorded in CLAUDE.md section 9; card written by that session, its STATE row added by autopilot 1201-2044-p3",
-      "depends_on": [
-        "YARD-1"
-      ],
+      "depends_on": ["YARD-1"],
       "lane": "decision path",
       "review_lane": "decision path: alternative selections and their grading, nothing live changes; Opus; fresh-session review (AGENTS.md step 4)",
-      "sequencing_note": "Owner, 1 Dec 2026: after FLOOR-2, YARD-1 then SHADOW-1; no live selection change before them.",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/SHADOW-1-implementation.md",
-      "review_receipt": null,
-      "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_started",
-        "evidence": null
-      },
-      "blocked_reason": null
+      "review_receipt": "docs/planning/PI-2026-09/evidence/SHADOW-1-review.md",
+      "reviewed_revision": "c088ea4 (merged to main as df86e92)",
+      "routed_findings": ["L1 low (tests): the story's tests build the auditor's rows by hand, and a swap of the grade lookup's order (the dive lane first) passes all 44; fixed by the review's cases RV1 and RV2 (the real auditor's rows end to end), tests/unit/test_shadow_shelves_shadow1_review.py, committed on main as 7b21a0a", "L2 low (latent): a weekday run that reads the screen an earlier run already read is recorded and never compared (every pick fails the entry check; production 2 Dec: 0 of 6 screens read twice); BACKLOG B-151 (a)", "N1 nit: KT section 8's example needed E not micro; fixed in the records commit. N2 nit: the line's ungraded count and the rule's phrase; BACKLOG B-151 (b)"],
+      "production_verification": {"status": "pending_deployment", "evidence": "Accepted 2 Dec 2026 by its fresh review; merged as df86e92, not deployed: it goes out with the runner's next push of main in a job-free window (the full suite first). From the first Saturday discovery run after the deploy, one shadow row a run day; the 6 Dec scorecard (a month's first Sunday) carries the line 'Shadow shelves' if deployed by Fri 4 Dec. Nothing is bought from the shelves. Check SHADOW-1-W1 from the Monday after that run; the first deciding read SHADOW-1-R1 from Sun 4 Apr 2027; switching needs the owner's word."},
+      "blocked_reason": null,
+      "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
     {
       "id": "MOD-5",
@@ -6347,6 +6361,10 @@
     {
       "date": "2026-12-02",
       "event": "SHADOW-1 IMPLEMENTED -> review_required (autopilot 1202-0412-p5, code-server, Opus 5.5 at xhigh, from about 04:12 IST; receipt evidence/SHADOW-1-implementation.md). story/SHADOW-1 = c088ea4 on 589b248 (one commit; diff 7a7c66dc, manifest a3cb5813; full suite PASS: the main step 9,147 passed on 166efa2, whose Python c088ea4 keeps; the browser step 62 passed on c088ea4 after the map's plain-list test was updated for M11.4): core/discovery/shadow_shelves.py records, once a discovery run's shelf has taken its dives, the run's additions (N) and two shadow shelves from the same cut and dives (the cut's top N by screen rank unless the dive rated it under the floor or abstained; the same with at most N // 3 micro companies by YARD-1's buckets), companies only, one row a run day; graded from the auditor's 30-session screen-lane rows of the same run (an IPO idea from its dive row; another entry session not used); the scorecard of each month's first Sunday (default user) reads screens 10 sessions past their 30th: the line 'Shadow shelves' and the card's rule (8 screens; mean and median lead above +1 point over the live shelf and the NIFTY 50; ahead in 60%). Nothing bought; switching needs the owner's word. 44 tests; 37 of 37 planted bugs caught. Proposed watches SHADOW-1-W1 (from 3 Jan 2027) and SHADOW-1-R1 (first deciding read, 4 Apr 2027 at the earliest). Next its fresh review."
+    },
+    {
+      "date": "2026-12-02",
+      "event": "SHADOW-1 ACCEPTED by its fresh review -> done (autopilot 1202-0547-p6, code-server, Opus 5.5 at xhigh, from about 05:47 IST; evidence/SHADOW-1-review.md). Reviewed c088ea4 (digest 7a7c66dc and manifest a3cb5813 verified); merged to main as df86e92 (no code differs from the reviewed revision). Story 44 + the review's 2 cases (RV1: the real auditor's rows end to end; RV2: a weekday run on the weekend's screen); 5 planted bugs, story 4 of 5, review 5 of 5; focused 3,462 passed after the merge (61 files); guards OK. Read-only production counts (the owner's standing word): 6 runs since 24 Oct, all Saturdays, none sharing a screen; screen and dive grades enter the same Monday; 5 to 25 additions a run. L1 low (tests) fixed by the review's cases on main (7b21a0a); L2 low, latent (a weekday run on a weekend's screen recorded, never compared) and N2 to BACKLOG B-151; N1 fixed (KT example). Watches SHADOW-1-W1 (from Mon 7 Dec) and SHADOW-1-R1 (from Sun 4 Apr 2027) added. Not pushed: push pending (the runner, in the window). Next: the three queued runs, then MOD-5."
     }
   ]
 }

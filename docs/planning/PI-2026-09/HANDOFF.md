@@ -1,29 +1,28 @@
-# Current handoff - 2026-12-02 (SHADOW-1 implemented; next its fresh review)
+# Current handoff - 2026-12-02 (SHADOW-1 accepted; next the three queued runs, then MOD-5)
 
 ## Now
 
-- **Next: [SHADOW-1](stories/SHADOW-1.md)'s fresh review** (decision path, Opus, `REVIEW.md`)
-  of `story/SHADOW-1` (`c088ea4`, [receipt](evidence/SHADOW-1-implementation.md)): each
-  discovery run records beside the shelf's additions the cut's best ranks the dive did not
-  refuse, and the same with at most one micro company in three; nothing bought; first deciding
-  read 4 Apr 2027 at the earliest. Then the three queued runs, [MOD-5](stories/MOD-5.md).
-- **Live since Wed 2 Dec** (the runner's pushes): `1184223` at 03:33 IST (FIX-038, FLOOR-1,
-  FIX-046, FLOOR-2, LOG-2 C2); `040f217` at 04:12 (YARD-1; Railway `b8643fd5`, `/health` 200).
-- **YARD-1 done** ([review](evidence/YARD-1-review.md); `de77014`, **live since 04:12**): each
-  idea and holding against the index of companies its size, beside the NIFTY 50; the line
-  "Against their size"; FLOOR-2 reads it; nothing trades on it. Watch `YARD-1-W1` from Mon 7
-  Dec. B-150.
+- **Next: the three queued runs** at your word of 1 Dec: PR-005's and PR-007's backfills (each
+  a dry run, then `--apply`), PR-037's catch-up (a weekday, 09:30–14:00 IST); then
+  [MOD-5](stories/MOD-5.md). If an unattended session's permission check refuses them (as on
+  20 Nov), they wait for an attended one and MOD-5 goes on.
+- **SHADOW-1 done** ([review](evidence/SHADOW-1-review.md); `df86e92`, **not deployed**): two
+  shadow shelves beside each discovery run's additions (the dive as a veto; at most one micro
+  company in three); nothing bought. `SHADOW-1-W1` from Mon 7 Dec (if deployed by 4 Dec);
+  deciding read `SHADOW-1-R1` from 4 Apr 2027; switching needs your word. B-151.
+- **Live since Wed 2 Dec** (the runner's pushes): `1184223` (03:33 IST) and `040f217` (04:12;
+  Railway `b8643fd5`, `/health` 200).
+- **YARD-1 done** ([review](evidence/YARD-1-review.md); `de77014`, live): ideas and holdings
+  against companies their size, beside the NIFTY 50. Watch `YARD-1-W1` from Mon 7 Dec. B-150.
 - **FLOOR-2 done** ([review](evidence/FLOOR-2-review.md); `0c83f15`, live), shadow only: a
-  rule sets the share in stocks (40% to 80%, monthly, from the BUY dives' lead over both
-  yardsticks); nothing traded. **B-149** is due before its 1 Jan 2027 read (YARD-1 deployed
-  2 Dec). `FLOOR-2-S1` from 1 Jan; switching on needs your word.
+  rule sets the share in stocks (40% to 80%, monthly); nothing traded. **B-149** before its
+  1 Jan 2027 read; `FLOOR-2-S1` from 1 Jan; switching on needs your word.
 - **FIX-046 done** ([receipt](evidence/FIX-046.md); live): the brief never reads an
   index sale as the day's exit. Watch `FIX-046-W1` from Tue 8 Dec. B-148.
-- **FLOOR-1 done** ([review](evidence/FLOOR-1-review.md); `c4e00ac`, **live**). Cash above
-  the ₹10,000 floor held in NIFTYBEES beside the
-  holdings; buys sell units first. On for your book: **today's 16:30 review parks about
-  ₹18.8 L** (30 Nov's figures). Watch `FLOOR-1-W1`
-  from Tue 8 Dec; B-145 to B-147. Rollback: switch off, one review, then the code.
+- **FLOOR-1 done** ([review](evidence/FLOOR-1-review.md); `c4e00ac`, **live**): cash above
+  the ₹10,000 floor held in NIFTYBEES; buys sell units first. **Today's 16:30 review parks
+  about ₹18.8 L** (30 Nov's figures). Watch `FLOOR-1-W1` from Tue 8 Dec; B-145 to B-147.
+  Rollback: switch off, one review, then the code.
 - **FIX-038 done** ([review](evidence/FIX-038-review.md); `998f50c`, live): stops
   3 × ATR within 12–18%, the trailing stop can fire; replay: **no first-run sale or trim**.
   Watch `FIX-038-W1` from today's 16:30 review.
@@ -46,7 +45,8 @@
   **Box:** full suite only via `guarded_suite.py`; thread tests under 100; after a redeploy
   check `~/devbox/boot.log`.
 - **Git:** CI green on `040f217` (run 46762605977) and `1184223` (run 46755630433).
-  Unpushed on `main`: the records commits since (push pending: the runner, in the window).
+  Unpushed on `main`: the records commits since, SHADOW-1's merge `df86e92` and its review's
+  tests (push pending: the runner, in the window).
 
 ## Waits for you
 

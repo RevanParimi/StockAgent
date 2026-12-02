@@ -743,3 +743,23 @@ watches:
     due: 2026-12-07
     deadline: 2026-12-18
     action: "STATE pending_production_checks, row YARD-1-W1, has the command and the pass rule."
+
+  - id: SHADOW-1-W1
+    story: SHADOW-1
+    title: "Each discovery run records its two shadow shelves by the rule, and the month's first scorecard reads them"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-07
+    due: 2026-12-07
+    deadline: 2026-12-18
+    action: "STATE pending_production_checks, row SHADOW-1-W1, has the command and the pass rule."
+
+  - id: SHADOW-1-R1
+    story: SHADOW-1
+    title: "The first deciding read of the shadow shelves: eight screens read at 30 sessions"
+    check: manual_confirmation
+    needs: read
+    since: 2027-04-04
+    due: 2027-04-04
+    deadline: 2027-04-30
+    action: "STATE pending_production_checks, row SHADOW-1-R1, has the command and the pass rule."

@@ -3437,8 +3437,8 @@ the size mix, and the veto shelf against the live shelf reads the dive's role.
 Companies only. One row a run day (a second run that day adds nothing); none
 when the shelf update failed; `discovery.shadow_shelves` (on) stops it.
 Example: a cut ranked A to E, the shelf adds two; the run dived A at 0.50 and
-C at 0.62, B was never dived. Veto shelf: B, C. If B and C are micro and D is
-small, the size-balanced shelf is D and E.
+C at 0.62, B was never dived. Veto shelf: B, C. If B and C are micro and D and
+E are not, the size-balanced shelf is D and E (no micro company at two picks).
 
 **Graded and read monthly.** Every pick, live or shadow, takes the auditor's
 30-session grade of the same run (section 7): the screen lane's row of that

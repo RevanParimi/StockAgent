@@ -9,8 +9,8 @@
     "production_modified": false
   },
   "active_task": null,
-  "next_task": "FIX-047",
-  "next_phase": "2 Dec 11:45: PR-037's catch-up run made (shelf 39 to 45 active, 9 added; receipt 'Rollout, Wed 2 Dec'; BACKLOG B-162; B-161 became FIX-048). NEXT FIX-047: it must be pushed in a window on 3, 4 or 5 Dec or Sat 5 Dec's weekly job is recorded failed with a false crash alert; then MOD-7. Records unpushed: push pending (the runner, in the window). Read HANDOFF.md.",
+  "next_task": "MOD-7",
+  "next_phase": "2 Dec 13:30: FIX-047 done (light; Sonnet built, Opus checked; receipt evidence/FIX-047.md). NOT DEPLOYED: it must be pushed in a window on 3, 4 or 5 Dec (the runner's 3 Dec 00:10 push), else Sat 5 Dec 12:30's job is recorded failed with a false crash alert. Watch FIX-047-W1 from 5 Dec 16:00. NEXT MOD-7 (the M7 company events deep dive). Records unpushed. Read HANDOFF.md.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -458,6 +458,15 @@
       "check": "Read-only: railway ssh from StockAgent, in FLOOR-1-W1's session, a probe that opens nothing for writing and prints dates, symbols and counts only: the primary book's saved digests and morning briefs since the deploy. For each brief whose latest earlier digest has an UNPARK row: its portfolio.last_exit is absent when that digest has no stock sale, else it names that digest's last stock sale; no brief since the deploy has NIFTYBEES as last_exit. Pass: both hold, with at least one such brief. No digest with an UNPARK row yet is not a result: extend with a dated reason. Fail: any brief naming NIFTYBEES or dropping a stock sale; a miss becomes a BACKLOG entry or a card.",
       "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).",
       "record_in": "docs/planning/PI-2026-09/evidence/FIX-046.md (a 'Production' section) and STATE/HANDOFF"
+    },
+    {
+      "id": "FIX-047-W1",
+      "story": "FIX-047",
+      "due_ist": "from 16:00 IST Sat 5 Dec 2026 (the weekly discovery job starts 12:30 and writes its row only when it ends; the 2 Dec catch-up took about 1 h 53 min, so 14:30 can be too early; FIX-047 must be deployed by 12:30), deadline Sat 12 Dec 2026",
+      "status": "pending",
+      "check": "Read-only: railway ssh from StockAgent, as the M6 deep dive's section 8 (docs/modules/M6-discovery.md; command 2, the job record, in analysis_data/mod6-reads-1202/m6_checks.sh, or write it again) and a count of the console archive's lines for that Saturday. Pass: job_runs has one row for discovery_weekly for the 5 Dec run with status ok or partial and no error_type (never failed with TypeError), its produced shelf_added and paper_reviewed are integers, and the console archive of 5 Dec has no '[Scheduler] Job discovery_weekly CRASHED' line (so no 'job crashed' alert went out for it). No row for 5 Dec and no 'DONE: Weekly Discovery Funnel' banner in the console archive yet is not a result: the run may still be going, read again later (not a fail). Fail: a failed row with TypeError, or a CRASHED line; a miss becomes a FIX card. If the fix was not deployed by 12:30 on 5 Dec, the failed row is expected: record that, extend with a dated reason and read the next Saturday's run (12 Dec).",
+      "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).",
+      "record_in": "docs/planning/PI-2026-09/evidence/FIX-047.md (a 'Production' section) and STATE/HANDOFF"
     },
     {
       "id": "FLOOR-2-S1",
@@ -3386,15 +3395,15 @@
       "points": 1,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "done",
       "origin": "MOD-6's Opus check (autopilot 1202-0850-p3, 2 Dec 2026): scheduler.py:819-820 takes int() of shelf.added and paper.reviewed, which are lists of symbols; reproduced twice with the real job method and the funnel stubbed: TypeError, so Saturday 5 Dec (the first scheduled run the job table records) would be written failed and a false crashed alert sent",
       "depends_on": [],
       "lane": "light",
       "review_lane": "light: the job's own record and an ops alert, no buy, sell, size or grade; accepted in its own conversation on the full suite and the guards (AGENTS.md step 4); an Opus check of the diff when Sonnet builds",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-047.md",
       "review_receipt": null,
       "reviewed_revision": null,
-      "production_verification": {"status": "pending_observation", "evidence": "Before Sat 5 Dec 12:30 IST the fix must be pushed in a window on 3, 4 or 5 Dec; the watch FIX-047-W1 (card step 4) reads the 5 Dec row of discovery_weekly in job_runs."},
+      "production_verification": {"status": "pending_observation", "evidence": "Accepted 2 Dec 2026 in its own conversation (autopilot 1202-1220-p5, light, accepted without a fresh-session review; Sonnet built, Opus checked: accept with fixes, all fixed or recorded); one commit on main with these records, base 3a8da60. NOT DEPLOYED: push pending (the runner, window 00:10 IST on 3 Dec). It must be live before Sat 5 Dec 12:30 IST, else that run is recorded failed (TypeError) with a false job-crashed alert. Watch FIX-047-W1 from Sat 5 Dec 16:00 IST."},
       "blocked_reason": null
     },
     {
@@ -6419,6 +6428,7 @@
     {
       "date": "2026-12-02",
       "event": "PR-037's CATCH-UP RUN MADE (autopilot 1202-0945-p4, code-server, Sonnet 5.5, 09:45 to about 12:00 IST; light, documents only; base 9de14a4), at the owner's word of 1 Dec (CLAUDE.md section 9): POST /discovery/run 202 at 09:47 IST, ended 11:40 (113 minutes; dives 32, paper stage 81). 24 dives (BUY 17, NEUTRAL 5, INSUFFICIENT DATA 2), 9 added, 3 displaced: the active shelf 39 to 45 (the cap), at most 6 a sector key, every added idea a BUY at 0.60 or more; 38% yield, as PR-035 measured; no dark signal and the insider read complete (FIX-036 works); no error. 3 re-dives due, 0 made: all three ideas are held stocks, which the loop skips (B-162). 27 of the 45 active ideas are on the managed list. The paper stage reviewed 2 Dec itself, before the close (B-161's trigger): card FIX-048. PR-037-W2's shelf side passes, its digest half stays open. First offered at the 16:30 review of Thu 3 Dec [I]. Receipt: evidence/PR-037-implementation.md, 'Rollout, Wed 2 Dec'. next_task FIX-047."
-    }
+    },
+    {"date": "2026-12-02", "event": "FIX-047 DONE (autopilot 1202-1220-p5, code-server, Sonnet 5.5 at xhigh, from about 12:20 IST; light, accepted without a fresh-session review; Opus checked: accept with fixes, the watch's start moved to 16:00 and a no-row rule added, the deep dive's wording and the test's row assertion fixed, one latent input class left as is and recorded; evidence/FIX-047.md; base 3a8da60). The weekly discovery job's record counts shelf.added and paper.reviewed (lists of symbols) with a _count helper instead of int(): the real-shape case failed before with the reproduced TypeError, and the other ~25 int(get) in the scheduler were read at their producers (all integers). NOT DEPLOYED: it must be pushed in a window on 3, 4 or 5 Dec, else Sat 5 Dec's run is recorded failed with a false crash alert. Watch FIX-047-W1 from Sat 5 Dec 16:00 IST. Next MOD-7."}
   ]
 }

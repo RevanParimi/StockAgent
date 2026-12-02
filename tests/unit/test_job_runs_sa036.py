@@ -625,6 +625,42 @@ def test_discovery(monkeypatch, result, status):
     assert _run("discovery_weekly", "_discovery_weekly_job")["status"] == status
 
 
+# FIX-047: the funnel's `shelf.added` and `paper.reviewed` are lists of symbols (shelf.py,
+# paper_lane.py); the job once took int() of them and raised on every run that added an idea.
+_FUNNEL = {"candidates": 12, "deep_dives": 12, "errors": [], "universe_size": 900}
+
+
+@pytest.mark.parametrize("shelf, paper, added, reviewed", [
+    ({"added": ["AAA", "BBB"], "displaced": [], "skipped": []},
+     {"reviewed": ["CCC"], "failed": [], "skipped": []}, 2, 1),       # the real shape
+    ({"added": 2}, {"reviewed": 1}, 2, 1),                           # a number still counts
+    ({"added": [], "displaced": [], "skipped": []},
+     {"reviewed": [], "failed": [], "skipped": []}, 0, 0),           # a quiet week
+    (None, None, 0, 0),                                              # no stage reported
+    ({"added": None}, {"reviewed": None}, 0, 0),
+    # Defensive only: no producer returns a dict or a tuple here today.
+    ({"added": {"AAA": 0.7, "BBB": 0.6, "CCC": 0.8}}, {"reviewed": ("DDD", "EEE")}, 3, 2),
+])
+def test_discovery_counts_what_the_funnel_returns(monkeypatch, db, shelf, paper, added, reviewed):
+    """Run through the wrapper, with no swallowing: a raise here is the false "job crashed"
+    alert (the scheduler's error listener pages on an exception) and a `failed` row."""
+    import core.delivery.ops_alerts as oa
+    import core.discovery as disc
+    monkeypatch.setattr(oa, "alert_job_zero_output", lambda *a, **kw: None)
+    result = dict(_FUNNEL, shelf=shelf, paper=paper)
+    monkeypatch.setattr(disc, "run_discovery_cycle", lambda: result)
+    jr.run_recorded("discovery_weekly", _host()._discovery_weekly_job)     # must not raise
+    produced = {"candidates": 12, "deep_dives": 12, "shelf_added": added,
+                "paper_reviewed": reviewed}
+    entry = _entry("discovery_weekly")                                # the last-run view
+    assert entry["status"] == "ok" and entry["error_type"] in (None, "")
+    assert entry["produced"] == produced
+    assert all(type(v) is int for v in entry["produced"].values())
+    (row,) = [r for r in _rows(db) if r["job_id"] == "discovery_weekly"]   # the job table
+    assert row["status"] == "ok" and not row["error_type"]
+    assert json.loads(row["produced"]) == produced
+
+
 _SWEEP = {"on": "2026-09-23", "enabled": True, "candidates": 2, "analysed": 2, "written": 1,
           "deduped": 1, "unread": 0, "errors": 0, "over_cap": [], "skipped": {}, "pruned": 0}
 

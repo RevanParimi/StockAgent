@@ -15,8 +15,8 @@ Nov) and the first on FIX-036's insider reads (all 591 filings read, `complete` 
 added, the shelf 39 to 45; no `job_runs` row. Every figure below is the state before it
 ([receipt](../planning/PI-2026-09/evidence/PR-037-implementation.md), "Rollout, Wed 2 Dec"). The
 next scheduled run is Saturday 5 Dec, 12:30 IST: the first in `job_runs` (starts 29 Nov) and, if
-SHADOW-1 is deployed by then, the first shadow-shelf row. **As the code stands it would be recorded
-`failed` and raise a false "crashed" alert (FIX-047, section 1.1).** Section 8 says what each should show.
+SHADOW-1 is deployed by then, the first shadow-shelf row. **As production stands (`040f217`) it would be
+recorded `failed` and raise a false "crashed" alert (FIX-047, section 1.1).** FIX-047 fixed it on `main` on 2 Dec; it is live once the push in a window on 3, 4 or 5 Dec has deployed. Section 8 says what each should show.
 
 ## Read this first
 

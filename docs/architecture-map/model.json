@@ -3181,7 +3181,7 @@
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/pipeline/no_analysis.py"
    ],
-   "lines": 2060,
+   "lines": 2072,
    "owner": "M1.2",
    "path": "services/scheduler/python/scheduler.py"
   },
@@ -11214,7 +11214,7 @@
   ]
  },
  "stamp": {
-  "commit": "589b248c714c8c92d30ec8cfbe36527387311c2d",
+  "commit": "3a8da60ec6ed696f1f6a24de345bccc559da3b8c",
   "uncommitted_code": true
  },
  "stores": [

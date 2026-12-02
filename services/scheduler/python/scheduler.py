@@ -86,6 +86,18 @@ def _job_banner(label: str, done: bool = False) -> None:
         logger.info(_SEP)
 
 
+def _count(value) -> int:
+    """How many a funnel stage reports, as an integer (FIX-047). A stage may give its
+    symbols as a list, tuple, set or dict (shelf `added`, paper `reviewed`) or a plain
+    number; `None` is none. int() of a list raises, and the job's record then said
+    `failed` and paged "job crashed" for a run that had finished."""
+    if value is None:
+        return 0
+    if isinstance(value, (list, tuple, set, frozenset, dict)):
+        return len(value)
+    return int(value or 0)
+
+
 def _active_tickers() -> list[str]:
     """Read enabled tickers from managed_tickers.json; fall back to settings."""
     try:
@@ -769,8 +781,8 @@ class AutomobileScheduler:
                 "shelf_added=%s paper_reviewed=%s dark=%s dark_checks=%s "
                 "sectors=[%s] errors=%s",
                 result.get("universe_size"), result.get("candidates"),
-                result.get("deep_dives"), result.get("shelf", {}).get("added"),
-                result.get("paper", {}).get("reviewed"),
+                result.get("deep_dives"), (result.get("shelf") or {}).get("added"),
+                (result.get("paper") or {}).get("reviewed"),
                 result.get("dark_signals"), result.get("dark_checks"),
                 counts_line(result.get("sectors")), result.get("errors"),
             )
@@ -816,8 +828,8 @@ class AutomobileScheduler:
         return outcome(
             status,
             produced={"candidates": candidates, "deep_dives": dives,
-                      "shelf_added": int((result.get("shelf") or {}).get("added") or 0),
-                      "paper_reviewed": int((result.get("paper") or {}).get("reviewed") or 0)},
+                      "shelf_added": _count((result.get("shelf") or {}).get("added")),
+                      "paper_reviewed": _count((result.get("paper") or {}).get("reviewed"))},
             note=("no deep dive of the week's candidates" if status == FAILED
                   else "; ".join(errors) or None),
             universe_size=result.get("universe_size"), errors=errors,

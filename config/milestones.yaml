@@ -724,6 +724,16 @@ watches:
     deadline: 2026-12-22
     action: "STATE pending_production_checks, row FIX-046-W1, has the command and the pass rule."
 
+  - id: FIX-047-W1
+    story: FIX-047
+    title: "The weekly discovery job is recorded ok or partial, with no false crash alert"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-05
+    due: 2026-12-05
+    deadline: 2026-12-12
+    action: "STATE pending_production_checks, row FIX-047-W1, has the command and the pass rule."
+
   - id: FLOOR-2-S1
     story: FLOOR-2
     title: "The active share's shadow rows keep the pre-registered rule, and the owner can decide on it"

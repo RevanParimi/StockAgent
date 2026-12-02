@@ -1,21 +1,21 @@
-# Current handoff - 2026-12-02 (PR-037's catch-up made; FIX-047 before Sat 5 Dec; email dead since 26 Nov; next FIX-047)
+# Current handoff - 2026-12-02 (FIX-047 done, push by 5 Dec; PR-037's run made; email dead since 26 Nov; next MOD-7)
 
 ## Now
 
-- **Next: [FIX-047](stories/FIX-047.md)**, then MOD-7. **PR-037's catch-up ran today** (receipt
+- **Next: [MOD-7](stories/MOD-7.md)**. **PR-037's catch-up ran today** (receipt
   [rollout of 2 Dec](evidence/PR-037-implementation.md)): `POST /discovery/run` 202 at 09:47 IST, ended
   11:40; 24 dives, 9 added, **the shelf 39 to 45 active, full**; no error; the insider read complete.
-  27 of the 45 ideas are held stocks, so about 18 wait to be bought (first offered at 3 Dec's 16:30
+  27 of the 45 ideas are held stocks; about 18 wait to be bought (offered from 3 Dec's 16:30
   review). 3 due re-dives were skipped because the stocks are held (B-162). The paper stage graded
   2 Dec before the close (B-161, now [FIX-048](stories/FIX-048.md), P3). `PR-037-W2`: shelf side passes.
-- **FIX-047** (MOD-6's Opus check, reproduced): the weekly discovery job's record takes `int()` of
-  two lists (`scheduler.py:819-820`): **Sat 5 Dec 12:30 would be recorded `failed` with a false "job
-  crashed" alert** (every stage still runs). **Push the fix in a window on 3, 4 or 5 Dec**, or expect
-  it. Watch `FIX-047-W1` from 5 Dec 14:30.
+- **FIX-047 done, not deployed** ([receipt](evidence/FIX-047.md); Opus checked): the weekly
+  discovery job's record took `int()` of two lists. **Push it in a window on 3, 4 or 5 Dec** (the
+  runner's 3 Dec 00:10 push), or **Sat 5 Dec 12:30's run is recorded `failed` with a false "job
+  crashed" alert** (every stage still runs). Watch `FIX-047-W1` from 5 Dec 16:00 (no row yet is not a fail).
 - **MOD-6 done** ([receipt](evidence/MOD-6.md); [deep dive](../../modules/M6-discovery.md)): B-157 to
   B-161 (the shelf held in memory; nothing reads the paper lane). **MOD-5 done**
   ([receipt](evidence/MOD-5.md)): **no email since 26 Nov** (B-156); B-152 to B-155.
-- **Ran 2 Dec** (your word of 1 Dec): PR-005's backfill wrote 11 cases, PR-007's worded 64 trades.
+- **Ran 2 Dec** (your word of 1 Dec): PR-005's backfill, 11 cases; PR-007's, 64 trades worded.
 - **SHADOW-1 done** ([review](evidence/SHADOW-1-review.md); `df86e92`, **not deployed**): two
   shadow shelves beside each run's additions; nothing bought. `SHADOW-1-W1` from Mon 7 Dec (if
   deployed by 4 Dec); `SHADOW-1-R1` from 4 Apr 2027; switching needs your word. B-151.
@@ -44,8 +44,8 @@
 - **Production reads:** read-only at your standing word; spending or writing needs yours. **Box:**
   full suite only via `guarded_suite.py`; thread tests under 100; after a redeploy check `~/devbox/boot.log`.
 - **Git:** live since 2 Dec: `040f217` (04:12 IST; Railway `b8643fd5`, `/health` 200 at 11:45), CI green
-  (run 46762605977). Unpushed on `main`: the records commits since, SHADOW-1's merge `df86e92`, MOD-5,
-  MOD-6 and this one (push pending: the runner, in the window).
+  (run 46762605977). Unpushed on `main`: SHADOW-1's merge `df86e92`, the backfills, MOD-5, MOD-6,
+  PR-037's run and FIX-047 (push pending: the runner, in the window).
 
 ## Waits for you
 

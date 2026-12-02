@@ -10,7 +10,7 @@
   },
   "active_task": null,
   "next_task": "MOD-5",
-  "next_phase": "2 Dec 06:05: SHADOW-1 accepted by its fresh review, merged as df86e92, not deployed (evidence/SHADOW-1-review.md; L2 low to B-151; watch SHADOW-1-W1 from Mon 7 Dec, read R1 from 4 Apr 2027). NEXT the three queued runs at the owner's word of 1 Dec (CLAUDE.md section 9: PR-005 and PR-007 backfills, dry run then --apply; PR-037's catch-up on a weekday 09:30-14:00 IST), then MOD-5. Push pending (the runner, in the window). Read HANDOFF.md.",
+  "next_phase": "2 Dec 07:50: the PR-005 backfill (11 cases written) and the PR-007 backfill (64 trades worded) ran at the owner's word of 1 Dec (rollout sections of their receipts). NEXT PR-037's catch-up run (POST /discovery/run, a weekday 09:30-14:00 IST, CLAUDE.md section 9; a session that starts before 09:30 takes MOD-5, and the catch-up goes to the first session inside the window), then MOD-5. SHADOW-1 and these records are unpushed: push pending (the runner, in the window). Read HANDOFF.md.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -2502,7 +2502,7 @@
       "reviewed_revision": null,
       "production_verification": {
         "status": "pending_observation",
-        "evidence": "Deployed with 2b5cc4c (pushed 06:08 IST Sat 28 Nov 2026; Railway 4ea51815 SUCCESS, /health 200; its code 5d83226/fc01cb4 is an ancestor of 2b5cc4c, checked 29 Nov by autopilot 1129-0052-p5; this record was left at pending_deployment until then). Committed to main on the code-server on 27 Nov 2026, evening, outside the push window. Watch: PR-007-W1 (the first 16:30 review after the deploy that trades) and guide case 11-Q."
+        "evidence": "Deployed with 2b5cc4c (pushed 06:08 IST Sat 28 Nov 2026; Railway 4ea51815 SUCCESS, /health 200; its code 5d83226/fc01cb4 is an ancestor of 2b5cc4c, checked 29 Nov by autopilot 1129-0052-p5; this record was left at pending_deployment until then). Committed to main on the code-server on 27 Nov 2026, evening, outside the push window. Watch: PR-007-W1 (the first 16:30 review after the deploy that trades) and guide case 11-Q. The backfill ran on 2 Dec 2026 at the owner's word of 1 Dec (autopilot 1202-0736-p1, CLAUDE.md section 9): 64 earlier autopilot trades worded (43 purchases, 29 with the model's company sentence; 21 sales, no call); a second dry run finds 0 to draft (receipt, 'Rollout: the backfill ran on production')."
       },
       "blocked_reason": null,
       "review_lane": "light (decided 21 Nov 2026 from the owner's request to keep the reasons as they are and draft a plain version for display): the ledger's reason, the advisor and the executor stay as they are; the plain text is drafted beside them for display, so no buy, sell, size or grade reads it",
@@ -2591,7 +2591,7 @@
       "reviewed_revision": "bc82a06",
       "production_verification": {
         "status": "pending_observation",
-        "evidence": "Deployed with 03debc1 (the runner's push at about 00:17 IST Fri 20 Nov 2026 after the full suite on that commit; Railway 0ac3c914 SUCCESS; /health 200 at 10:47 IST, read by autopilot 1120-1045-p1). Accepted 19 Nov (second fresh review of bc82a06) and merged into main as 40d04d5; ships with the next push. PR-005-W1 reads the first cases written at purchase after the deploy; the backfill runs once at the owner's word."
+        "evidence": "Deployed with 03debc1 (the runner's push at about 00:17 IST Fri 20 Nov 2026 after the full suite on that commit; Railway 0ac3c914 SUCCESS; /health 200 at 10:47 IST, read by autopilot 1120-1045-p1). Accepted 19 Nov (second fresh review of bc82a06) and merged into main as 40d04d5; ships with the next push. PR-005-W1 reads the first cases written at purchase after the deploy. The backfill ran on 2 Dec 2026 at the owner's word of 1 Dec (autopilot 1202-0736-p1, 07:37 IST, CLAUDE.md section 9): 11 holdings bought 30 Oct to 18 Nov got an after_purchase case (10 by the model, 1 deterministic; 8 with an invalidation price, 3 without), 19 already had one; for the 8 with a level the close at the latest review is above it (the nearest about 5%), the 3 without have none to break, so no sale follows (receipt, 'Rollout: the backfill ran on production')."
       },
       "blocked_reason": null,
       "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
@@ -6365,6 +6365,10 @@
     {
       "date": "2026-12-02",
       "event": "SHADOW-1 ACCEPTED by its fresh review -> done (autopilot 1202-0547-p6, code-server, Opus 5.5 at xhigh, from about 05:47 IST; evidence/SHADOW-1-review.md). Reviewed c088ea4 (digest 7a7c66dc and manifest a3cb5813 verified); merged to main as df86e92 (no code differs from the reviewed revision). Story 44 + the review's 2 cases (RV1: the real auditor's rows end to end; RV2: a weekday run on the weekend's screen); 5 planted bugs, story 4 of 5, review 5 of 5; focused 3,462 passed after the merge (61 files); guards OK. Read-only production counts (the owner's standing word): 6 runs since 24 Oct, all Saturdays, none sharing a screen; screen and dive grades enter the same Monday; 5 to 25 additions a run. L1 low (tests) fixed by the review's cases on main (7b21a0a); L2 low, latent (a weekday run on a weekend's screen recorded, never compared) and N2 to BACKLOG B-151; N1 fixed (KT example). Watches SHADOW-1-W1 (from Mon 7 Dec) and SHADOW-1-R1 (from Sun 4 Apr 2027) added. Not pushed: push pending (the runner, in the window). Next: the three queued runs, then MOD-5."
+    },
+    {
+      "date": "2026-12-02",
+      "event": "THE PR-005 AND PR-007 BACKFILLS RAN on production (autopilot 1202-0736-p1, code-server, Sonnet 5.5, from about 07:36 IST, at the owner's word of 1 Dec, CLAUDE.md section 9; no code changed, nothing pushed). PR-005: dry run 30 holdings (11 to write, 19 had a case), --apply wrote 11 after_purchase cases (10 model, 1 deterministic; 11 OpenRouter calls); read-only probe: 8 carry an invalidation price (5.3 to 14.2% below entry), 3 none (1 refused, 2 read gaps retried each review); for the 8 with a level the close at the latest review is above it (the nearest about 5%), the 3 without have none to break, and all 11 read HOLD under the evidence rule there, so no sale follows. PR-007: dry run 64 of 68 autopilot trades to draft, --apply wrote 64 of 64 (29 purchases with the model's sentence, 14 template, 21 sales without a call; 29 calls), a second dry run finds 0 to draft. Receipts: a 'Rollout: the backfill ran on production' section in each. PR-037's catch-up (a weekday 09:30-14:00 IST) is next, then MOD-5."
     }
   ]
 }

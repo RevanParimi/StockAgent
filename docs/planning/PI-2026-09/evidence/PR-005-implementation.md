@@ -275,3 +275,28 @@ settle from here: whether NSE's list reaching back to the buy day is usual for a
 limits paragraph of KT section 6 says it reaches back years for large companies; for a small
 one the retry may never settle, which leaves that holding on the stop alone, as today when the
 shelf rule's own reach falls short).
+
+## Rollout: the backfill ran on production, Wed 2 Dec 2026
+
+Autopilot `1202-0736-p1`, code-server, from about 07:36 IST (outside a push window; nothing
+was pushed). At the owner's word of 1 Dec ("queue the three runs", CLAUDE.md section 9), the
+command from "Rollout and rollback" above, from the StockAgent folder through the Railway CLI.
+Raw output is under the ignored `analysis_data/queued_runs/`.
+
+1. **Dry run** [measured]: 30 holdings of `primary` (the second user has none): 11 would get a
+   case, 19 already had one (written at purchase since the deploy).
+2. **`--apply`** [measured]: 11 cases written as `after_purchase`, version 1 each: 10 by the
+   model, 1 deterministic (FEDERALBNK); 11 model calls to OpenRouter, no error or retry in the
+   output; about 3 min 24 s. Exit 0. Bought 30 Oct to 18 Nov.
+3. **What the new cases say, counts only** [measured, read-only probe]: 8 of the 11 carry an
+   invalidation price, 5.3% to 14.2% below the entry and above the stop on the buy day; 3 carry
+   none (NITINSPIN: the window refused the shelf's level; UNIMECH and KROSS: a read gap, which
+   `retry_invalidation` retries at each review). For the 8 with a level, the holding's close at
+   its latest review in `exit_shadow.jsonl` is above it, the nearest SOUTHBANK at about 5% above
+   (₹57.97 against ₹55.25); the 3 without one have no level to break. All 11 read HOLD under the
+   evidence rule at that review.
+   So the new cases cause no sale at the next review on their own price; the rule now reads the
+   case's level instead of the shelf's for these 11 (for 8 the same number: the case takes the
+   shelf's level in the buy day's rupees; NITINSPIN's shelf level, ₹578.99, is no longer read).
+4. **Not done:** `PR-005-W1` is a separate read (its row is unchanged). A second `--apply` would
+   write nothing: all 30 holdings now have a case.

@@ -152,3 +152,23 @@ still measured, all at 39% to 44%.
   dry run `python scripts/explain_trades.py --user primary` inside the container, then `--apply`.
 - The owner reads the first week's reasons and records three examples here (guide 11-Q).
 - Rollback: `advisor.plain_reasons: false` (the audit text shows again), or revert.
+
+## Rollout: the backfill ran on production, Wed 2 Dec 2026
+
+Autopilot `1202-0736-p1`, code-server, from about 07:36 IST (outside a push window; nothing
+was pushed). At the owner's word of 1 Dec ("queue the three runs", CLAUDE.md section 9), the
+two commands from "Rollout and rollback" above, run through the Railway CLI from the StockAgent
+folder. Raw output is under the ignored `analysis_data/queued_runs/`.
+
+1. **Dry run** [measured]: 68 autopilot trades in the ledger, 4 already worded, **64 to draft**:
+   BUY/ADD 7, BUY/DEPLOY 25, BUY/SWITCH 11, SELL/EXIT 10, SELL/SWITCH 11. No model call.
+2. **`--apply`** [measured]: **64 of 64 written**, exit 0, about 4 minutes. 43 were purchases, one
+   model call each at most: **29 got the model's company sentence**, so 14 purchases are the
+   template (the card's checks refuse a sentence with a banned word or a figure the facts do not
+   hold; the reasons per row are for `PR-007-W1` to read). The 21 sales cost no call. 29 calls to
+   OpenRouter in all; no error or warning in the output.
+3. **A second dry run** [measured]: 68 autopilot trades in the ledger, 68 worded, 0 to draft, so a
+   second `--apply` would write nothing. The script writes only `explanations.jsonl` and never
+   changes the ledger, the advice or the cases (its docstring; not checked again here).
+4. **Not done:** the owner's guide 11-Q read and the three examples (still waiting for the owner,
+   now over earlier trades too); `PR-007-W1` is a separate read, its row unchanged.

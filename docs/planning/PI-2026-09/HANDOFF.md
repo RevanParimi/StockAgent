@@ -1,11 +1,12 @@
-# Current handoff - 2026-12-02 (SHADOW-1 accepted; next the three queued runs, then MOD-5)
+# Current handoff - 2026-12-02 (the PR-005 and PR-007 backfills ran; next PR-037's catch-up, then MOD-5)
 
 ## Now
 
-- **Next: the three queued runs** at your word of 1 Dec: PR-005's and PR-007's backfills (each
-  a dry run, then `--apply`), PR-037's catch-up (a weekday, 09:30–14:00 IST); then
-  [MOD-5](stories/MOD-5.md). If an unattended session's permission check refuses them (as on
-  20 Nov), they wait for an attended one and MOD-5 goes on.
+- **Next: PR-037's catch-up** (`POST /discovery/run`, a weekday 09:30–14:00 IST, your word of
+  1 Dec); a session that starts before 09:30 takes [MOD-5](stories/MOD-5.md) first. If the
+  permission check refuses it (as on 20 Nov), it waits for an attended session.
+- **Ran 2 Dec** (your word of 1 Dec): PR-005's backfill wrote 11 cases (no sale follows; [receipt](evidence/PR-005-implementation.md));
+  PR-007's worded 64 earlier trades, 29 with a model sentence ([receipt](evidence/PR-007-implementation.md)).
 - **SHADOW-1 done** ([review](evidence/SHADOW-1-review.md); `df86e92`, **not deployed**): two
   shadow shelves beside each discovery run's additions (the dive as a veto; at most one micro
   company in three); nothing bought. `SHADOW-1-W1` from Mon 7 Dec (if deployed by 4 Dec);
@@ -71,10 +72,7 @@
 - **On a phone:** guide 11-M (`PR-040-W1`), 11-N, 11-O, 11-H to 11-J (`PR-001-E1`).
 - **Your re-run of FIX-032's probe** (`FIX-032-W1`); [the map](../../architecture-map/index.html)'s
   walk-through (guide 11-P).
-- **PR-007:** after its first review, read the reasons (guide 11-Q) and keep three examples; for
-  earlier trades say "run the PR-007 backfill" (dry run, then `--apply`).
-- **Runs at your word:** "run the PR-037 catch-up" (weekday 09:30–14:00 IST;
-  [receipt](evidence/PR-037-implementation.md)) and "run the PR-005 backfill".
+- **PR-007:** read the reasons (guide 11-Q) and keep three examples; earlier trades are worded now.
 - **Lenses** go on only at your word after the bench (B-61). **Optional:** remove the weekly
   off-site-copy watchdog line.
 - **Serper's credits may lapse about 13 Dec** (inferred from a repository note; B-88): check the

@@ -1,0 +1,358 @@
+# The written parts of M6 Discovery (ATLAS-5). Format: ATLAS-SPEC.md section 5.
+# Built from docs/modules/M6-discovery.md (MOD-6, checked) and the code at the revision below.
+# Examples that show numbers ran the real functions in a clean copy of the repository (no .env,
+# no data, sockets made to raise): the notes of those examples say which.
+chapters:
+  M6:
+    why:
+      - "The book can only hold what it already knows about. This module goes looking each week: it screens every NSE company on six signals, has the analyst study the best new ones, and keeps those rated BUY on a list called the shelf."
+      - "It buys nothing. The autopilot buys from the shelf's fresh ideas at the 16:30 review, so a wrong idea here still has to pass every buy check there."
+    example:
+      title: One made-up Saturday
+      note: The order of the stages and the counts are the code's and the repository's settings (shortlist 120, candidates 60, 45 analyst calls a week); nothing is measured from production.
+      steps:
+        - {step: "12:30", text: "The job starts. It syncs the end-of-day prices, NSE's corporate-action list, bulk and block deals and the insider filings, and loads NSE's listing of companies."}
+        - {step: Upkeep, text: "The shelf's own checks run first: an idea whose analysis was of another company is dropped, and the ideas due a second look are listed."}
+        - {step: Screen, text: "Every company is ranked on six signals. The top 120 get the guards, and the best 60 that pass become the week's candidates."}
+        - {step: Dives, text: "The analyst is called at most 45 times: first the re-dives, then the IPO slots, then new companies in rank order. A new candidate dived in the last 30 days is not dived again; a shelf idea due a re-dive can be."}
+        - {step: Shelf, text: "A BUY by the band and by the model, with conviction of at least 0.55, joins the shelf, up to 45 active ideas and 6 to a sector."}
+        - {step: After, text: "An alert goes to every user who gets market notices (each user with a push subscription, and the default account) and says which ideas were added, as tracking only and not a buy. Then every active idea gets a paper review (M6.5)."}
+      table:
+        head: [Stage, "How many", "The setting"]
+        rows:
+          - ["Companies screened", "every NSE company in the EQ series above the price floor", "discovery.min_price"]
+          - ["Shortlist, given the guards", "120", "discovery.shortlist_size"]
+          - ["Candidates", "60", "discovery.max_candidates"]
+          - ["Analyst calls a week", "45", "discovery.deep_dive_count"]
+          - ["Active ideas on the shelf", "45, at most 6 to a sector", "discovery.shelf_size"]
+      after:
+        - "The shelf upkeep and the screen file are saved before the dives. The dive record, the memo and the shelf's new ideas, re-dives and rotations are written only after the last dive, so a restart before the dives end loses those, and the job leaves no record of that run."
+    check:
+      - q: Does discovery buy anything?
+        a: No. The shelf is a list. The autopilot buys from it at the 16:30 review, and only an idea dived in the last 30 days that passes the band, the model's verdict, the sector key (a managed stock takes its managed sector) and the resale wait.
+        source: "core/discovery/candidates.py::buy_candidates · core/discovery/__init__.py::run_discovery_cycle"
+      - q: A restart happens at 13:00 on a Saturday, in the middle of the dives. What is lost?
+        a: The week's dives. The dive record, the memo and the shelf's new ideas, re-dives and rotations are written after the last dive, so none of them has the week's work; the upkeep's drops and the screen file were saved before. The next Saturday repeats the work.
+        source: "core/discovery/__init__.py::run_discovery_cycle"
+      - q: How are the 45 weekly analyst calls shared?
+        a: IPO candidates take their slots, 15 are kept for new companies, and re-dives take up to what is left, 28 when two IPO slots are used. Leftover room goes to new companies.
+        source: "core/discovery/__init__.py::budget_split · discovery.new_dive_floor"
+  M6.1:
+    why:
+      - "The weekly job must do its work in one fixed order, spend no more than a fixed number of analyst calls, and say what it did. This is that order."
+      - "Without a budget the cost of a week would depend on how many stocks looked good, and without the order a dive could run on yesterday's shelf."
+    example:
+      title: Sharing one week's 45 calls
+      note: The shares come from running the real budget_split with the repository's settings. The rest is the order of the code's stages.
+      steps:
+        - {step: "1 Data", text: "End-of-day prices for 7 days back, NSE's corporate-action list, four weeks of bulk and block deals, insider filings, and the listing of companies. With no listing, no stock can be confirmed as a company and no dive runs."}
+        - {step: "2 IPO slots", text: "Up to two recent listings are taken as candidates."}
+        - {step: "3 Upkeep", text: "The shelf's analyses and the model's own verdicts are verified. A non-company is dropped; the re-dives are picked: sold by the autopilot first, then unverified or unnamed, then older than 30 days."}
+        - {step: "4 Screen", text: "M6.2 returns the ranked candidates, less any dived in the last month."}
+        - {step: "5 Dives", text: "At most 45 calls, shared as in the table."}
+        - {step: "6 Record", text: "Each dive is written as issued, and a plain model judges the new ones, at most 20 in 7 days."}
+        - {step: "7 Shelf", text: "Re-dived ideas are refreshed or dropped, new ones added, stale ones rotated out; then the alert and the paper reviews."}
+      table:
+        head: [Week, IPO slots, "Kept for new companies", "Room for re-dives"]
+        rows:
+          - ["Two IPO candidates", "2", "15", "28"]
+          - ["No IPO candidate", "0", "15", "30"]
+      after:
+        - "Every call counts against the 45, a failed one included, so the budget bounds the dives' model spend. The plain-model judge and the paper reviews are counted outside it. A re-dive that does not fit waits a week."
+    check:
+      - q: A week has 45 calls, 2 IPO slots and a floor of 15 for new companies. How many re-dives fit ahead of the new companies?
+        a: 28. The floor is a minimum, so if fewer re-dives are due the new companies take the rest.
+        source: "core/discovery/__init__.py::budget_split"
+      - q: NSE's listing cannot be refreshed. Do the dives stop?
+        a: Not while a cached listing exists, because it is used. With no listing at all no dive runs, and the job reads failed if it screened candidates and dived none.
+        source: "core/discovery/__init__.py::run_discovery_cycle · services/data/fetchers/bhavcopy.py::refresh_listing"
+      - q: One stage fails, such as the corporate-action list. Does the cycle stop?
+        a: No. Most stages are guarded and a failure is added to the run's errors, so the job reads partial. The screen and the listing load are not guarded, and a raise there stops the cycle.
+        source: "core/discovery/__init__.py::run_discovery_cycle"
+  M6.2:
+    why:
+      - "Several thousand companies cannot all be analysed, so a cheap screen from end-of-day data picks the few worth a model call. It uses no model, so it costs nothing and gives the same list for the same data."
+      - "Without the guards a thinly traded, pledged or surveillance-listed stock could win on momentum alone and be dived and shelved."
+    example:
+      title: One made-up stock through the screen
+      note: A made-up stock with these percentile ranks on the six signals. The composite comes from the screen's own formula with the repository's signal weights (momentum 0.30, the next three 0.15, the last two 0.10, renormalised); the guard outcomes are from reading the rules.
+      steps:
+        - {step: Ranks, text: "Each signal is turned into a percentile among all companies: momentum 0.96, delivery surge 0.80, volume breakout 0.70, bulk and block deals 0.50, 52-week high 0.90, insider buying 0.60."}
+        - {step: Composite, text: "The weights are scaled to sum to one over the signals that have data, so the composite is 0.777."}
+        - {step: Dark signal, text: "If the insider signal had no data, it is left out, the other five share its weight, and the composite is 0.798. The result names the signal as dark."}
+        - {step: Shortlist, text: "The top 120 by composite are kept and go to the guards."}
+        - {step: Guards, text: "A surveillance stage or a suspension rejects the stock. So does a pledge above 25% of the promoters' shares, a market value of free float under the floor, or more than three upper-circuit days in a row. If a guard's source is down, the stock is kept and the check is marked degraded."}
+        - {step: Candidates, text: "The best 60 that pass are written to the screen file."}
+      after:
+        - "A bonus or split whose ex-date is on or before the last session adjusts the earlier prices, so a stock is not ranked on a fake crash. One whose ex-date is later changes nothing."
+        - "A change no ratio converts, such as a demerger, names the stock. When the price moved 10% or more that session, the sessions before it are hidden; a smaller move is read through."
+    check:
+      - q: One of the six signals has no data this week. What happens?
+        a: It is left out, the other weights are scaled up to fill its share, and the result names it as dark. A dark signal adds no error by itself, so the job can read ok with a signal dark; only an unreadable insider list adds one.
+        source: "core/discovery/screen.py::run_screen · core/discovery/signals.py::compute_signals"
+      - q: The surveillance report cannot be read. Are stocks rejected?
+        a: No. The guard passes every stock and records one degraded check. The watchdog warns when that lasts through two weekly screens.
+        source: "core/discovery/guards.py::apply_guards · core/ops/watchdog/checks.py::discovery_guard_sources"
+      - q: A bonus has an ex-date after the last stored session. Are the earlier prices changed?
+        a: No. Only an ex-date on or before the last session adjusts them, so the screen never looks ahead.
+        source: "core/discovery/price_view.py::read_view"
+  M6.3:
+    why:
+      - "The screen only suggests; the analyst decides. This part makes one analysis for each new candidate, sets the buy band in code, and shelves the ones that pass every check."
+      - "Without the checks a vague BUY, an analysis of the wrong company or an unreliable one could join the shelf and then be bought."
+    example:
+      title: The entry band and the invalidation level of three made-up stocks
+      note: The band and the level come from running the real entry_levels on made-up sessions with a close of ₹100 and the same daily range for 21 sessions. The repository's stop multiple is 3.
+      steps:
+        - {step: Before the call, text: "A stock that is not a company, is managed (unless the autopilot sold it and no portfolio holds it now), is on the shelf (unless it is a re-dive) or, as a new candidate, was dived in the last 30 days is skipped before any model call."}
+        - {step: Analysis, text: "The analyst analyses the exact NSE symbol, and the sector question comes in the same call. A report of another company gives no idea, though the call still counts."}
+        - {step: Band, text: "Code, not the model, sets the entry band from the close: 3% below to 2% above."}
+        - {step: Level, text: "Code also sets the invalidation level: three times the 20-day daily range, held between 8% and 22% below the close."}
+        - {step: Shelf, text: "The idea is shelved only if the conviction is at least 0.55, the verdict is BUY by the band and by the model, the analysis is of this company, and with the gate enforcing it is actionable."}
+      table:
+        head: [Daily range, Entry band, Invalidation level]
+        rows:
+          - ["1%, a calm stock", "₹97.00 to ₹102.00", "₹92.00 (the 8% floor)"]
+          - ["3.6%", "₹97.00 to ₹102.00", "₹89.20 (10.8% below)"]
+          - ["16%, a wild stock", "₹97.00 to ₹102.00", "₹78.00 (the 22% cap)"]
+      after:
+        - "A full sector replaces its weakest idea only if the new conviction is higher. A full shelf lets a stronger idea displace the weakest. A re-dive refreshes the idea in place or drops it."
+    check:
+      - q: Who sets the entry band and the invalidation level, the model or the code?
+        a: The code. The band is the close minus 3% to plus 2%, and the level is three times the range, kept between 8% and 22% below the close.
+        source: "core/discovery/deep_dive.py::entry_levels · advisor.stop_atr_mult"
+      - q: The analyst returns a report about a different company. Is it shelved?
+        a: No. There is no idea and no memo entry, and the call still counts against the budget.
+        source: "core/discovery/deep_dive.py::run_deep_dives"
+      - q: A dive is BUY by the band but not by the model's own verdict. Is it shelved?
+        a: No. Both must say BUY, and a re-dive of an idea that no longer passes drops it.
+        source: "core/discovery/shelf.py::ShelfStore.apply_deep_dives"
+  M6.4:
+    why:
+      - "The shelf is what the weekly run keeps, not what may be bought. This is the filter between the two: it says which ideas the autopilot may use on a given review day."
+      - "Without it a stale idea, or a stock the book has just sold, could be bought straight back on an old analysis."
+    example:
+      title: A made-up stock sold and offered again
+      note: The dates are those in the code's own docstring, run through the real resale_wait on a made-up idea.
+      steps:
+        - {step: Dived, text: "Idea WWW is dived on Saturday 31 October: BUY by the band and by the model, sector named, dive made before the review day's close and under 30 days old. It is on the buy list."}
+        - {step: Sold, text: "The autopilot sells WWW on Tuesday 3 November."}
+        - {step: Wait, text: "WWW is not offered. Its sale came after its deep dive, so it waits for a new one."}
+        - {step: Again, text: "Saturday 7 November's re-dive is a new deep dive, so the idea is offered again."}
+      table:
+        head: [The idea, A sale on 3 Nov, Offered again]
+        rows:
+          - ["A shelf idea dived 31 Oct", "waits for a new deep dive", "after the dive of 7 Nov"]
+          - ["A watchlist stock the user added, analysed 4 Nov", "does not count: before the Saturday after the sale", "no"]
+          - ["A watchlist stock the user added, analysed 9 Nov", "counts: after Saturday 7 Nov", "yes"]
+      after:
+        - "A watchlist idea also needs an NSE company, a BUY by the band and the model, conviction at or above the floor, an entry band and an invalidation level from the close that analysis read."
+    check:
+      - q: A shelf idea's deep dive is 31 days old. Is it offered?
+        a: No. Only a dive made in the last 30 days, before the review day's close, counts as fresh.
+        source: "core/discovery/candidates.py::buy_candidates"
+      - q: A stock the book sold after its deep dive. When is it offered again?
+        a: After a new deep dive. For a watchlist stock, after an autopilot sale only an analysis made on or after the Saturday after the exit counts, and only for an entry a user made; the autopilot's own exit entry never qualifies. After a hand sale any newer analysis counts.
+        source: "core/discovery/shelf.py::resale_wait"
+      - q: An idea whose sector key was never named. Is it offered?
+        a: Not unless the stock is managed, and then it is offered under its managed record's sector. Otherwise it waits for the re-dive that names a key, so the sector caps can be checked.
+        source: "core/discovery/candidates.py::buy_candidates"
+  M6.5:
+    why:
+      - "A new idea's forecast could be wrong before any money is in it. The paper lane runs the same forecast and review on each idea in a separate store, so the idea's forecast record can build up beside the live one."
+      - "Today nothing reads its results back, so it is a record kept for a purpose not yet used."
+    example:
+      title: A made-up new idea's first Saturday
+      note: A made-up idea added on a Saturday. The order of the steps is the code's; nothing numeric is computed.
+      steps:
+        - {step: Envelope, text: "The paper stage makes a forecast envelope for the idea in the separate paper tree, if one for the month is missing."}
+        - {step: Review, text: "It then runs a paper daily review: graded in the paper tree, though some learning records reach the live tree (B-132, B-142), and the analysis is run again unless the forecast was close enough."}
+        - {step: Failed, text: "For a brand-new idea the review finds no forecast row for the review day, because the envelope was made a minute ago. The run counts it as failed."}
+        - {step: Next week, text: "From the next review the idea has rows to grade."}
+      after:
+        - "Nothing reads the paper results back except the weekly review's list of paper ideas, The failed count includes every new idea's first review, because its envelope is made in the same run (backlog B-158)."
+        - "A folder is never removed when an idea is dropped, so the paper tree only grows."
+    check:
+      - q: Does the paper lane decide anything that is bought?
+        a: No. Its results are not read by the advisor, the autopilot or the shelf. Only the weekly review lists the paper ideas.
+        source: "core/discovery/paper_lane.py::run_paper_reviews"
+      - q: Why does a new idea's first paper review say failed?
+        a: The idea's forecast was made in the same run, so the review has no forecast row for that day yet.
+        source: "core/discovery/paper_lane.py::run_paper_reviews"
+      - q: Does the paper lane change the live forecast files?
+        a: It writes to its own tree, but it also writes some records into the live tree, noted as a fault in the backlog.
+        source: "core/discovery/paper_lane.py::run_paper_reviews · core/intelligence/rl/agents/thesis_reviewer.py::ThesisReviewer"
+asked:
+  - id: m6-buys
+    at: M6
+    q: Does this module buy anything?
+    passages:
+      - {text: "No. It keeps a list. The autopilot buys from the shelf's fresh ideas at the 16:30 review and applies its own checks.", source: "core/discovery/candidates.py::buy_candidates"}
+  - id: m6-shelf-or-list
+    at: M6
+    q: What is the difference between the shelf and the buy list?
+    passages:
+      - {text: "The shelf is every active idea the weekly run keeps. The buy list is built at each review and holds only ideas dived in the last 30 days and before the day's close, BUY by the band and by the model, with a named sector (a managed stock takes its managed sector) and no sale since.", source: "core/discovery/candidates.py::buy_candidates · core/discovery/shelf.py::resale_wait"}
+  - id: m6-one-job
+    at: M6
+    q: Is the weekly run one job?
+    passages:
+      - {text: "Yes, one process and one job on Saturdays at 12:30. It writes the dive record, the memo and the shelf's new ideas, re-dives and rotations only after the last dive.", source: "discovery_weekly · core/discovery/__init__.py::run_discovery_cycle"}
+    note: "A manual run through the API has no job record and no lock (backlog B-157)."
+  - id: m6-paper
+    at: M6
+    q: Is the paper lane used?
+    passages:
+      - {text: "Only to list paper ideas in the weekly review. No code reads its results back.", source: "core/discovery/paper_lane.py::run_paper_reviews"}
+  - id: m6-cap
+    at: M6
+    q: Why does the screen cut to 60 before it takes out stocks already dived?
+    passages:
+      - {text: "The screen keeps its top 60 that pass the guards, and only after that are stocks dived in the last 30 days taken out. So a week in which many top-ranked stocks were dived lately offers fewer new companies to the budget; the code gives no reason for the order.", source: "core/discovery/screen.py::run_screen · core/discovery/__init__.py::run_discovery_cycle"}
+    note: "Backlog B-159."
+  - id: m61-order
+    at: M6.1
+    q: In what order does the weekly job work?
+    passages:
+      - {text: "Data sync, IPO candidates, shelf upkeep, the screen, the dives, the dive record and the plain-model judge, the shelf update, the alert, then the paper reviews.", source: "core/discovery/__init__.py::run_discovery_cycle"}
+  - id: m61-budget
+    at: M6.1
+    q: What does the 45-call budget count?
+    passages:
+      - {text: "Every analyst call of the dives, a failed one included, so it is a bound on the dives' model spend. A dive of another company, or one the gate stops, still counts. The plain-model judge and the paper reviews are outside it.", source: "core/discovery/deep_dive.py::run_deep_dives · discovery.deep_dive_count"}
+  - id: m61-redive
+    at: M6.1
+    q: Which ideas are re-dived first?
+    passages:
+      - {text: "Those the autopilot sold, then those with an unverified analysis or no sector key, then those whose dive is more than 30 days old.", source: "core/discovery/shelf.py::ShelfStore.redive_due · discovery.redive_after_days"}
+  - id: m61-status
+    at: M6.1
+    q: What do the job's three status words mean?
+    passages:
+      - {text: "failed: the run raised, or it screened candidates and dived none. partial: otherwise, when its error list is not empty. ok: otherwise; a quiet week with no candidates and no error reads ok.", source: "discovery_weekly"}
+    note: "FIX-047 fixed on 2 December 2026 the scheduler's count of the shelf and paper lists, which would otherwise have recorded Saturday 5 December as failed."
+  - id: m61-manual
+    at: M6.1
+    q: Can the run be started by hand?
+    passages:
+      - {text: "Yes, through the discovery run route. It answers at once and runs in the background of the web process, with no job record, no lock and no scheduler line.", source: "services/api/routes/discovery_api.py::trigger_run"}
+    note: "On a weekday its paper stage reviews that day before its close (backlog B-161)."
+  - id: m61-restart
+    at: M6.1
+    q: What if the server restarts during the run?
+    passages:
+      - {text: "Before the dives end, the week's dive record, memo and the shelf's new ideas, re-dives and rotations are lost, because they are written after the last dive; the upkeep's drops and the screen file are already saved. The analyses stay in the score history. The next Saturday repeats the work.", source: "core/discovery/__init__.py::run_discovery_cycle"}
+  - id: m62-signals
+    at: M6.2
+    q: What are the six signals?
+    passages:
+      - {text: "Momentum (6 and 12 month return over volatility), delivery surge, volume breakout, bulk and block deals, nearness to the 52-week high with relative strength, and insider net buying.", source: "core/discovery/signals.py::compute_signals · discovery.signal_weights"}
+  - id: m62-model
+    at: M6.2
+    q: Does the screen use a model?
+    passages:
+      - {text: "No model. The signals are pandas over stored end-of-day prices and the cached deal and insider files; the guards read NSE's surveillance report, the float value and the pledge rows. The same data gives the same list.", source: "core/discovery/screen.py::run_screen"}
+  - id: m62-universe
+    at: M6.2
+    q: Which stocks are in the screen?
+    passages:
+      - {text: "EQ-series stocks above the price floor that NSE's listing marks as companies. With no listing the screen keeps every EQ stock and says so, and the dive then refuses any it cannot verify.", source: "core/discovery/screen.py::run_screen · discovery.min_price"}
+  - id: m62-dark
+    at: M6.2
+    q: What happens when a signal or a guard goes dark?
+    passages:
+      - {text: "A signal with no data is left out and named. A guard whose source is down passes every stock and records a degraded check. Neither adds an error by itself, so the job can read ok with a signal dark or a guard degraded. Only failing to read the insider filings' list adds an error, and then the job reads partial; a failed bulk and block fetch keeps the stale file and adds none.", source: "core/discovery/screen.py::run_screen · core/discovery/guards.py::apply_guards"}
+    note: "Backlog B-160: nothing tells the owner."
+  - id: m62-pledge
+    at: M6.2
+    q: What does the pledge guard do?
+    passages:
+      - {text: "It rejects a stock whose promoters have pledged more than 25% of their shares. A stock with no readable pledge row is kept as unknown.", source: "core/discovery/guards.py::apply_guards · discovery.max_promoter_pledge_pct"}
+  - id: m62-basis
+    at: M6.2
+    q: How does the screen handle splits and bonuses?
+    passages:
+      - {text: "A split or bonus on NSE's list with an ex-date on or before the last session divides earlier prices by the ratio and multiplies share volume. Anything no ratio converts is named, and the sessions before it are hidden when the price moved 10% or more that session.", source: "core/discovery/price_view.py::read_view"}
+  - id: m63-admit
+    at: M6.3
+    q: What must an idea pass to join the shelf?
+    passages:
+      - {text: "Conviction of at least 0.55, a verdict of BUY or STRONG BUY by the band and by the model, an analysis of this company, and with the gate enforced an actionable analysis.", source: "core/discovery/shelf.py::ShelfStore.apply_deep_dives · discovery.min_conviction"}
+  - id: m63-sector
+    at: M6.3
+    q: What caps the shelf?
+    passages:
+      - {text: "At most 45 active ideas and 6 to a sector key. A stronger idea displaces the weakest. An unnamed or generic key is not capped.", source: "core/discovery/shelf.py::ShelfStore.apply_deep_dives · discovery.max_ideas_per_sector"}
+  - id: m63-redive
+    at: M6.3
+    q: What happens to an idea at a re-dive?
+    passages:
+      - {text: "It is refreshed in place, or dropped if it is no longer actionable, falls below the conviction floor or is no longer BUY. An idea whose latest dive is older than 60 days is rotated out.", source: "core/discovery/shelf.py::ShelfStore.apply_deep_dives · discovery.stale_days"}
+  - id: m63-memo
+    at: M6.3
+    q: How does the run avoid diving a stock twice in a month?
+    passages:
+      - {text: "A dive memo holds each stock's latest dive for 30 days, and a new candidate in it is not dived again; a re-dive is not held back by it. Every dive stays in the dive record.", source: "core/discovery/shelf.py::ShelfStore.recently_dived · core/discovery/dive_record.py::DiveRecord"}
+  - id: m63-abstain
+    at: M6.3
+    q: What if the analyst abstains because its data was bad?
+    passages:
+      - {text: "With the decision gate enforcing, as in production, the dive is returned and remembered but never shelved.", source: "core/discovery/deep_dive.py::run_deep_dives · KT section 1"}
+  - id: m63-dropped
+    at: M6.3
+    q: Is a dropped idea removed?
+    passages:
+      - {text: "No. It stays in the shelf file with the status dropped, and every load parses it. Only the memo is trimmed: entries older than 30 days, and the entry of a dive found to be of another company.", source: "core/discovery/shelf.py::ShelfStore"}
+  - id: m64-sources
+    at: M6.4
+    q: Where do buy candidates come from?
+    passages:
+      - {text: "Two sources: the shelf's fresh ideas, and the account's own watchlist BUYs when discovery.watchlist_buys is on. Neither may be an analysis of another company.", source: "core/discovery/candidates.py::buy_candidates · core/discovery/candidates.py::watchlist_idea"}
+  - id: m64-fresh
+    at: M6.4
+    q: What counts as fresh?
+    passages:
+      - {text: "A dive of at most 30 days, made before the review day's close.", source: "core/discovery/candidates.py::buy_candidates"}
+  - id: m64-held
+    at: M6.4
+    q: What if the stock is already held?
+    passages:
+      - {text: "A held stock's idea skips the resale and BUY-verdict checks, since it is held; it must still be fresh and of this company. Each buy door has its own already-held check, so it is not bought again as a new position.", source: "core/discovery/candidates.py::buy_candidates"}
+  - id: m64-resale
+    at: M6.4
+    q: Why will the book not buy a stock back?
+    passages:
+      - {text: "A sale since the idea was decided overrules it. The idea waits for a new deep dive. For a watchlist stock, after an autopilot sale only an analysis on or after the Saturday after the exit counts, and only for an entry a user made; after a hand sale any newer analysis counts.", source: "core/discovery/shelf.py::resale_wait"}
+  - id: m64-band
+    at: M6.4
+    q: Where does a watchlist idea's band come from?
+    passages:
+      - {text: "From the close that its analysis read, using the same entry_levels as a deep dive.", source: "core/discovery/candidates.py::watchlist_idea · core/discovery/deep_dive.py::entry_levels"}
+  - id: m65-why
+    at: M6.5
+    q: Why is there a paper lane?
+    passages:
+      - {text: "To see how an idea's forecast performs before any money goes into it, in a separate store beside the live one.", source: "core/discovery/paper_lane.py::run_paper_reviews"}
+  - id: m65-cost
+    at: M6.5
+    q: What does it cost?
+    passages:
+      - {text: "Up to one analysis for each active idea each Saturday and one more for each new envelope (a new idea, or every idea at a month's first run), outside the weekly budget, and a growing folder for every idea ever shelved.", source: "core/discovery/paper_lane.py::run_paper_reviews"}
+    note: "Backlog B-158."
+  - id: m65-failed
+    at: M6.5
+    q: Why do so many paper reviews say failed?
+    passages:
+      - {text: "A new idea's envelope is made in the same run, so its first review has no forecast row. A paper review that cannot get a close is also counted failed.", source: "core/discovery/paper_lane.py::run_paper_reviews"}
+  - id: m65-read
+    at: M6.5
+    q: Does anything read the paper results?
+    passages:
+      - {text: "No. A search of the code finds only the paper lane, the forecast and review code that take its store path, and the weekly review's list of paper ideas.", source: "core/discovery/paper_lane.py::run_paper_reviews · core/intelligence/rl/workflows/generate_forecast.py::generate_forecast"}
+  - id: m65-weekday
+    at: M6.5
+    q: What happens when the run is started by hand on a weekday?
+    passages:
+      - {text: "The paper stage reviews the run day itself when it is a trading day, even if that day's session has not closed yet.", source: "core/discovery/paper_lane.py::run_paper_reviews"}
+    note: "Backlog B-161, and the card FIX-048."
+checked: {by: "the writer, Sonnet 5.5 (the Opus check follows)", date: "2026-12-02", revision: "0f85ec2"}

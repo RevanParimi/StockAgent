@@ -1,0 +1,134 @@
+# The written parts of M8 IPO (ATLAS-5). Format: ATLAS-SPEC.md section 5.
+# Built from docs/modules/M8-ipo.md (MOD-8, checked) and the code at the revision below.
+# The M8.1 example ran the real score_index and decide_verdict with the repository's demand
+# weights and anchors in a clean copy of the repository (no .env, no data, sockets made to raise).
+chapters:
+  M8:
+    why:
+      - "India's mainboard IPOs open and close within days, and the bids NSE shows are overwritten as the book fills. This module copies NSE's lists twice a day, keeps each distinct reading of a bid book, and each evening writes a research verdict about the issues closing tomorrow or just closed."
+      - "It buys nothing, and no verdict reaches a screen. Three things leave the module: a demand label in the morning brief and the Sunday review, the lock-in flags in the brief, and the list of recent listings that M6 dives on."
+    example:
+      title: One made-up issue from its window to its grade
+      note: A made-up issue ZZZ. The order and the times are the code's schedule; the numbers of the verdict itself are in M8.1's example.
+      steps:
+        - {step: "08:00 and 17:45", text: "Each day the cache of NSE's three lists is refreshed. For every open issue the bid book is read, and a changed book is appended to the ledger. NSE updates the book at about 17:00, so the 17:45 pass is the one that catches the day's final numbers."}
+        - {step: "The evening before it closes", text: "The 19:00 sweep researches ZZZ with a few searches, has a model read each page, and writes a first verdict from the interim book."}
+        - {step: "The evenings after it closes", text: "From the cached research and the final book, while NSE's current list still shows the issue with its dates, the sweep writes the verdict that counts: its demand-only lean is marked as evidenced."}
+        - {step: "Listing", text: "ZZZ moves to NSE's past list and gets a listing date."}
+        - {step: "Each night, 23:45", text: "The audit grades the issue's newest verdict against the issue price on trading days 1 (the listing day), 5, 21 and 63 counted from listing, and at 126 and 252 only if the listing is in the history file, which only a manual script writes (backlog B-169); only the first day can mark a lean right or wrong."}
+      after:
+        - "The calendar and the ledger are live and do their job. The research verdict half is dark: nothing shows it to a person, and the lane that grades it is dropped from the audit's report."
+    check:
+      - q: Can an IPO verdict make the book buy a stock?
+        a: No. Nothing buys from it and no screen shows it. What reaches the book is M6's use of the recent listings, which still pass every buy check.
+        source: "core/ipo/deep_dive.py::run_deep_dive_sweep · core/discovery/ipo_tracker.py::build_ipo_candidates"
+      - q: Which half of the module is perishable?
+        a: The ledger of bid readings. The refresh reads the book of open issues only, so a reading not captured is gone, and the ledger is the only keeper of them.
+        source: "services/data/fetchers/ipo.py::refresh_ipo_cache · core/ipo/signals.py::IpoSignalStore"
+      - q: Does the module run on weekends and NSE holidays?
+        a: Yes. The three jobs run every day and read what NSE shows, with no calendar skip.
+        source: "ipo_refresh_am · ipo_refresh_pm · ipo_deep_dive"
+  M8.1:
+    why:
+      - The only thing the module can honestly say is a lean for the listing day, and only from how the book was bid. This part reads the bids, scores them, and says what that does and does not support, with the sources a person could check.
+      - Without the rules that decide what may be asserted, a thin or interim book could be quoted as if it were evidence.
+    example:
+      title: Four made-up books and what each may claim
+      note: A made-up issue ZZZ with these bids, as times subscribed by the QIBs, in total and by retail. The demand index and the lean come from running the real score_index and decide_verdict with the repository's demand weights, anchors and cuts (strong from 70, weak up to 30).
+      steps:
+        - {step: Index, text: "The three bids are scored on a log scale against anchors fitted on 188 past listings, weighted QIB 0.5, total 0.3 and retail 0.2, to give a demand index from 0 to 100."}
+        - {step: Lean, text: "70 or more reads strong, 30 or less weak, between them mixed. A dark index gives no lean, never a defaulted mixed."}
+        - {step: Evidenced, text: "The lean counts as evidence only once the book has closed. The history behind the cuts holds final books, so a lean from an open book is marked not evidenced."}
+        - {step: Band, text: "The expected listing-day range is that cohort's quartiles on the history, for example −8.7% to +3.2% for weak."}
+      table:
+        head: [QIB x, Total x, Retail x, Demand index, Lean, Evidenced]
+        rows:
+          - ["150", "90", "40", "88.2", "strong", "yes: closed"]
+          - ["100", "60", "25", "75.6", "strong", "yes: closed"]
+          - ["85", "40", "12", "65.5", "mixed", "yes: closed"]
+          - ["1.5", "1.8", "2.5", "5.0", "weak", "yes: closed"]
+          - ["1.5", "1.8", "2.5", "5.0", "weak", "no: still open"]
+      after:
+        - "The long view is hard-wired off: its lean is always empty, and only its reasoning is kept, for when more history exists."
+        - "The research half adds a substance reading from pages the model reads, and a number is kept only if at least two different websites agree within 25%."
+    check:
+      - q: A book is still open when the 19:00 sweep runs. Does the verdict count as evidence?
+        a: No. The lean is computed but marked not evidenced, because the history behind the cuts holds final books. The verdict gate counts only evidenced rows.
+        source: "core/ipo/verdict.py::decide_verdict"
+      - q: A scored index rests on too little data. What does it give?
+        a: Nothing. Below half the weight present the index is empty, and an empty demand index gives no lean.
+        source: "core/ipo/hype.py::score_index · core/ipo/verdict.py::lean_of"
+      - q: The model reads a page and states a revenue number. When does it reach the verdict?
+        a: Only if at least two domains give figures that agree within 25%. Otherwise the number is left empty.
+        source: "core/ipo/extract.py::corroborate"
+asked:
+  - id: m8-money
+    at: M8
+    q: Does any of this move money?
+    passages:
+      - {text: "The verdict half reaches no money: no screen shows a verdict and nothing buys from it. The calendar half feeds M6, whose recent-listings list can give a dive slot to a listing, and that dive still has to pass the shelf and every buy check.", source: "core/ipo/deep_dive.py::run_deep_dive_sweep · core/discovery/__init__.py::run_discovery_cycle"}
+  - id: m8-brief
+    at: M8
+    q: What does the brief's IPO watch show?
+    passages:
+      - {text: "Each issue's window, its bids and a demand label such as STRONG, MODERATE or SOFT DEMAND, cut by issue size. It is not the research verdict, and it is labelled as a research view and not advice.", source: "core/delivery/brief.py::_ipo_watch · core/delivery/brief.py::_ipo_lean"}
+  - id: m8-gate
+    at: M8
+    q: What is the verdict gate?
+    passages:
+      - {text: "A milestone entry, ipo_verdicts_visible_gate, that stays pending until someone removes it from the milestones file. Its deadline is 31 December 2026; from then a critical alert is sent every 7 days until the entry is removed or re-dated.", source: "core/ops/watchdog/checks.py::manual_confirmation · KT section 8"}
+    note: "Judging it, extending it or fixing the missing post-close rows first is the owner's call."
+  - id: m8-when
+    at: M8
+    q: When do the three jobs run?
+    passages:
+      - {text: "The two refreshes of NSE's lists at 08:00 and 17:45, and the research sweep at 19:00, every day of the week.", source: "ipo_refresh_am · ipo_refresh_pm · ipo_deep_dive"}
+  - id: m8-listing
+    at: M8
+    q: What happens to an issue when it lists?
+    passages:
+      - {text: "It moves from NSE's current list to its past list and gets a listing date. The nightly audit then grades the issue's newest verdict against the issue price, and M6 may dive on the recent listing.", source: "services/data/fetchers/ipo.py::refresh_ipo_cache · core/audit/outcomes.py::grade_ipo_lane · core/discovery/ipo_tracker.py::build_ipo_candidates"}
+  - id: m81-lists
+    at: M8.1
+    q: What are NSE's three lists?
+    passages:
+      - {text: "Current issues, upcoming issues and past listings of the last 120 days, all read the same way. What each row carries is NSE's: as the module's deep dive measured on 2 December, current and upcoming rows carry issue dates, only current rows carry bids, and past rows carry neither, and a listing date once the issue has listed.", source: "services/data/fetchers/ipo.py::refresh_ipo_cache"}
+  - id: m81-ledger
+    at: M8.1
+    q: What does the ledger keep?
+    passages:
+      - {text: "One snapshot of an open issue's bid book each time it changes: the combined and the NSE-only ladders, the cut-off share, the issue dates and the calendar state. It is read whole on every append.", source: "core/ipo/signals.py::IpoSignalStore"}
+  - id: m81-slots
+    at: M8.1
+    q: What are the sweep's slots?
+    passages:
+      - {text: "At 19:00 for an issue closing tomorrow, research and an interim verdict. On each evening after the close until it lists, a post-close verdict from the cached research: no new search when the dossier is cached, one model call for the note when the book turns final, and repeats free.", source: "core/ipo/deep_dive.py::candidates · ipo.deep_dive_lead_days"}
+    note: "An issue that leaves NSE's current list with its dates before the next evening gets no post-close row (backlog B-168)."
+  - id: m81-model
+    at: M8.1
+    q: Where does a model write in this module?
+    passages:
+      - {text: "It reads each researched page to pull out figures, and it words the final note. A figure not in the facts, an empty reply or advice words reject the note, and a template from the same facts is stored.", source: "core/ipo/extract.py::corroborate · core/ipo/narrate.py::check_narration"}
+  - id: m81-gmp
+    at: M8.1
+    q: Is the grey market premium used?
+    passages:
+      - {text: "No. The fetcher has no caller, so the GMP setting does nothing, and its weight in the froth index is never filled.", source: "services/data/fetchers/ipo_gmp.py::fetch_gmp · ipo.gmp_enabled"}
+  - id: m81-alert
+    at: M8.1
+    q: Would anyone be told if NSE's feed died?
+    passages:
+      - {text: "Not by an IPO alert. The refresh stamps a fresh time on the cache even when all three lists failed, and the watchdog's cache check passes on that time. Only the generic error notice carries the warning.", source: "services/data/fetchers/ipo.py::refresh_ipo_cache · core/ops/watchdog/checks.py::ipo_cache_fresh"}
+    note: "Backlog B-167."
+  - id: m81-grade
+    at: M8.1
+    q: How is a verdict graded?
+    passages:
+      - {text: "The nightly audit grades the newest verdict of each issue against the issue price at up to six horizons: trading days 1 (the listing day), 5, 21 and 63, and 126 and 252 only if the listing is in the history file, which only a manual script writes (backlog B-169). Only day 1 on an evidenced strong or weak lean can mark it right or wrong, and the lane is dropped from the audit's report.", source: "core/audit/outcomes.py::grade_ipo_lane"}
+  - id: m81-lockin
+    at: M8.1
+    q: Does the lock-in flag work?
+    passages:
+      - {text: "The 90-day and shorter windows can. The 180-day flag looks back 200 days, but the cache holds listings of the last 120 days only, so it cannot fire.", source: "core/discovery/ipo_tracker.py::upcoming_lockin_alerts"}
+    note: "Backlog B-171. The dates count from listing; the regulation counts from allotment, a few days earlier."
+checked: {by: "the writer, Sonnet 5.5 (the Opus check follows)", date: "2026-12-02", revision: "0f85ec2"}

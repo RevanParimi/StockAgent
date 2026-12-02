@@ -9,8 +9,8 @@
     "production_modified": false
   },
   "active_task": null,
-  "next_task": "ATLAS-5",
-  "next_phase": "2 Dec 15:50: MOD-8 done (light; Sonnet built, Opus checked: accept after fixes, 12 points all fixed; evidence/MOD-8.md; M8-ipo.md). BACKLOG B-167 to B-171: no IPO alert when the feed or sweep fails, 10 of 31 issues never get the post-close verdict (none of the 3 closes since 3 Nov did), no 126 or 252-day grade, index legs never filled, the 180-day lock-in flag cannot fire. The IPO verdict gate (31 Dec) is the owner's call. NOT DEPLOYED: push FIX-047 in a window on 3, 4 or 5 Dec. NEXT ATLAS-5. Read HANDOFF.md.",
+  "next_task": "MOD-9",
+  "next_phase": "2 Dec 18:45: ATLAS-5 done (light; Sonnet built, three Opus checks; evidence/ATLAS-5.md): the Atlas writes M1 to M8, 19 more chapters and 107 asked questions; M9 to M12 wait for ATLAS-6. No new BACKLOG entry. NOT DEPLOYED (outside the window): push FIX-047 in a window on 3, 4 or 5 Dec. NEXT MOD-9 (the M9 Delivery deep dive, light), then MOD-10 to MOD-12 and ATLAS-6. Read HANDOFF.md.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -3561,26 +3561,18 @@
       "points": 3,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "done",
       "origin": "The owner's word of 29 Nov 2026 in a manual session: the 3D map 'looks more artificial', 'put planning and design as priority and then code'; on the brainstorm docs/architecture-map/ATLAS-BRAINSTORM.md: 'your recommendation looks good, go ahead and create tasks, approved' (every recommendation of its section 11)",
-      "depends_on": [
-        "ATLAS-3",
-        "MOD-5",
-        "MOD-6",
-        "MOD-7",
-        "MOD-8"
-      ],
+      "depends_on": ["ATLAS-3", "MOD-5", "MOD-6", "MOD-7", "MOD-8"],
       "lane": "light",
       "review_lane": "light: a developer documentation page (docs/architecture-map, tools/architecture_map); nothing the app runs, ships or reads; no buy, sell, size or grade; Sonnet builds, an Opus subagent checks; accepted in its own conversation on the full suite and the guards (AGENTS.md step 4)",
-      "sequencing_note": "Owner, 29 Nov 2026: design first, and the Atlas ahead of the rest of the planned queue; dated production checks keep their dates.",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/ATLAS-5.md",
+      "routed_findings": "The three Opus checks: wording fixes only, no BACKLOG entry; the one money fact (no company size reaches a holding's stop, so every stop uses the mid band) is FIX-041's card; B-158 and B-169 hold the others the text cites",
       "review_receipt": null,
       "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_applicable",
-        "evidence": "A developer documentation page (docs/architecture-map); nothing the app runs or ships."
-      },
-      "blocked_reason": null
+      "production_verification": {"status": "not_applicable", "evidence": "A developer documentation page (docs/architecture-map); nothing the app runs or ships."},
+      "blocked_reason": null,
+      "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
     {
       "id": "MOD-9",
@@ -6427,6 +6419,7 @@
     },
     {"date": "2026-12-02", "event": "FIX-047 DONE (autopilot 1202-1220-p5, code-server, Sonnet 5.5 at xhigh, from about 12:20 IST; light, accepted without a fresh-session review; Opus checked: accept with fixes, the watch's start moved to 16:00 and a no-row rule added, the deep dive's wording and the test's row assertion fixed, one latent input class left as is and recorded; evidence/FIX-047.md; base 3a8da60). The weekly discovery job's record counts shelf.added and paper.reviewed (lists of symbols) with a _count helper instead of int(): the real-shape case failed before with the reproduced TypeError, and the other ~25 int(get) in the scheduler were read at their producers (all integers). NOT DEPLOYED: it must be pushed in a window on 3, 4 or 5 Dec, else Sat 5 Dec's run is recorded failed with a false crash alert. Watch FIX-047-W1 from Sat 5 Dec 16:00 IST. Next MOD-7."},
     {"date": "2026-12-02", "event": "MOD-7 DONE (autopilot 1202-1324-p6, code-server, Sonnet 5.5 at xhigh, from about 13:25 IST; light, accepted without a fresh-session review; an Opus subagent checked the claims: accept after fixes, all of its 12 points fixed or recorded; evidence/MOD-7.md; base 1b25060). The M7 company events deep dive (docs/modules/M7-events.md) from the code and 13 read-only production probes at the owner's standing word (CLAUDE.md section 9): 54 feed runs in 28 days (34 ok, 20 partial), 1,326 events, the 18 runs of 16 to 27 Nov partial and unnoticed (host check refused 330 documents), news reaching only the first 30 stocks since 1 Dec, and no NSE label has sold a holding yet (the 8 SWITCH rows were shadow mode). BACKLOG B-163 to B-166; two stale DELETIONS cites corrected; no code changed. Nothing pushed. Next MOD-8."},
-    {"date": "2026-12-02", "event": "MOD-8 DONE (autopilot 1202-1447-p1, code-server, Sonnet 5.5 at xhigh, from about 14:47 IST; light, accepted without a fresh-session review; an Opus subagent checked the claims: accept after fixes, all of its 12 points fixed; evidence/MOD-8.md; base 9d9f14f). The M8 IPO deep dive (docs/modules/M8-ipo.md) from the code and 5 read-only production probes plus 9 checks at the owner's standing word (CLAUDE.md section 9), counts only: 267 ledger readings of 68 issues, 51 verdict rows for 31 issues (21 with the post-close row the gate counts), 10 job rows all ok since 29 Nov. Found: a degraded refresh stamps a fresh fetched_at so the watchdog passes (reproduced) and no IPO alert exists (B-167); the last post-close verdict was written 3 Nov and none of the 3 closes since got one (B-168); the 126 and 252-day grades cannot be reached once the cache forgets a listing (B-169); the QIB sub-rows are dark by construction (B-170); the 180-day lock-in flag cannot fire (B-171). The verdict half reaches no money; the calendar half feeds M6's IPO slots. Next ATLAS-5."}
+    {"date": "2026-12-02", "event": "MOD-8 DONE (autopilot 1202-1447-p1, code-server, Sonnet 5.5 at xhigh, from about 14:47 IST; light, accepted without a fresh-session review; an Opus subagent checked the claims: accept after fixes, all of its 12 points fixed; evidence/MOD-8.md; base 9d9f14f). The M8 IPO deep dive (docs/modules/M8-ipo.md) from the code and 5 read-only production probes plus 9 checks at the owner's standing word (CLAUDE.md section 9), counts only: 267 ledger readings of 68 issues, 51 verdict rows for 31 issues (21 with the post-close row the gate counts), 10 job rows all ok since 29 Nov. Found: a degraded refresh stamps a fresh fetched_at so the watchdog passes (reproduced) and no IPO alert exists (B-167); the last post-close verdict was written 3 Nov and none of the 3 closes since got one (B-168); the 126 and 252-day grades cannot be reached once the cache forgets a listing (B-169); the QIB sub-rows are dark by construction (B-170); the 180-day lock-in flag cannot fire (B-171). The verdict half reaches no money; the calendar half feeds M6's IPO slots. Next ATLAS-5."},
+    {"date": "2026-12-02", "event": "ATLAS-5 DONE (autopilot 1202-1553-p2, code-server, Sonnet 5.5 at xhigh, from about 15:53 IST; light, accepted without a fresh-session review; base 0f85ec2). The Atlas's written parts for M5 to M8: 19 chapters (4 modules, 15 parts) with a why, a worked example run on the real code with made-up inputs, three checks and five or more asked questions each (107 in all). Three Opus checks (xhigh; the first two resumed after the 5-hour limit): 188 + 221 items judged, 83 flagged, all fixed; a re-check of the 102 rewritten passages flagged 23 (6 wrong), fixed, and those 26 texts were not checked a fourth time. The test floor stays five asked questions for every chapter (four added to M7 and M8). No BACKLOG entry. Evidence: evidence/ATLAS-5.md. next_task MOD-9."}
   ]
 }

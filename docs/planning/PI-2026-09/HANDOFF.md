@@ -1,13 +1,12 @@
-# Current handoff - 2026-12-02 (MOD-8 done; FIX-047 done, push by 5 Dec; email dead since 26 Nov; IPO gate 31 Dec; next ATLAS-5)
+# Current handoff - 2026-12-02 (ATLAS-5 done; FIX-047 done, push by 5 Dec; email dead since 26 Nov; IPO gate 31 Dec; next MOD-9)
 
 ## Now
 
-- **Next: [ATLAS-5](stories/ATLAS-5.md)** (M5 to M8's writing; MOD-5 to MOD-8 are done). **MOD-8 done**
-  ([receipt](evidence/MOD-8.md); [deep dive](../../modules/M8-ipo.md); Opus checked): the verdict half reaches no money.
-  **B-167** (a dead NSE feed raises no IPO alert; a fresh stamp on a stale cache), **B-168** (10 of 31 issues
-  never get the post-close verdict the gate counts; none of the 3 closes since 3 Nov did), B-169 to B-171.
-  MOD-5 to MOD-7 done ([M5](../../modules/M5-portfolio.md), [M6](../../modules/M6-discovery.md),
-  [M7](../../modules/M7-events.md)): B-152 to B-166, **B-164 (no alert when the event feed degrades)**;
+- **Next: [MOD-9](stories/MOD-9.md)** (the M9 Delivery deep dive), then MOD-10 to MOD-12 and
+  [ATLAS-6](stories/ATLAS-6.md). **ATLAS-5 done, not pushed** ([receipt](evidence/ATLAS-5.md); three Opus
+  checks): the Atlas now writes **M1 to M8** (107 more asked questions); M9 to M12 show empty slots. No
+  BACKLOG entry; the one money fact, no company size reaching a stop, is [FIX-041](stories/FIX-041.md).
+  MOD-5 to MOD-8 done: B-152 to B-171; **B-164, B-167** (no alert when the event or IPO feed degrades);
   **no email since 26 Nov (B-156)**. No NSE label has sold a holding yet.
 - **PR-037's catch-up ran 2 Dec** ([receipt](evidence/PR-037-implementation.md)): 24 dives, 9 added, **the
   shelf 39 to 45, full**; 27 of the 45 are held, about 18 wait to be bought (from 3 Dec); 3 re-dives
@@ -32,15 +31,15 @@
   of 16:30 runs. B-80, B-82. Step B: 1 Dec's 09:00 forecast built 42 of 42 (`ok`, 09:59).
 - **Watches not yet read:** `LOG-2-W1`, `W2`, `W3`'s last line, `SA-035-W1`; `PR-014-D1` needs its
   own phase, before PR-019 (deadline 15 Dec).
-- **Order:** ATLAS-5 to ATLAS-8 and MOD-9 to MOD-12, each [deep dive](../../modules/README.md) before the writing that
-  draws on it; ATLAS-9 at your word; then FIX-037, FIX-039 to FIX-045 and the queue to PR-010
+- **Order:** MOD-9 to MOD-12, each [deep dive](../../modules/README.md) before the writing that
+  draws on it (ATLAS-6; then ATLAS-7 and ATLAS-8); ATLAS-9 at your word; then FIX-037, FIX-039 to FIX-045 and the queue to PR-010
   (PR-019 once `PR-014-D1` is read, and SA-036 step B, come first); PR-044 and `PR-032-B1` after
   `PR-043-W2` (4 Dec; B-62 deploys first).
 - **Production reads:** read-only at your standing word; spending or writing needs yours. **Box:** full
   suite only via `guarded_suite.py`; thread tests under 100; after a redeploy read `~/devbox/boot.log`.
 - **Git:** live since 2 Dec: `040f217` (Railway `b8643fd5`, `/health` 200 at 11:45), CI green (run
   46762605977). Unpushed on `main`: SHADOW-1's merge `df86e92`, the backfills, MOD-5 to MOD-8, PR-037's
-  run and FIX-047 (the runner pushes in the window).
+  run, FIX-047 and ATLAS-5 (the runner pushes in the window).
 
 ## Waits for you
 

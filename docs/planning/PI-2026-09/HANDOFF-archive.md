@@ -7,6 +7,16 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+- **Moved 2 Dec 2026 by ATLAS-5** (from the current section):
+
+- **Next: [ATLAS-5](stories/ATLAS-5.md)** (M5 to M8's writing; MOD-5 to MOD-8 are done). **MOD-8 done**
+  ([receipt](evidence/MOD-8.md); [deep dive](../../modules/M8-ipo.md); Opus checked): the verdict half reaches no money.
+  **B-167** (a dead NSE feed raises no IPO alert; a fresh stamp on a stale cache), **B-168** (10 of 31 issues
+  never get the post-close verdict the gate counts; none of the 3 closes since 3 Nov did), B-169 to B-171.
+  MOD-5 to MOD-7 done ([M5](../../modules/M5-portfolio.md), [M6](../../modules/M6-discovery.md),
+  [M7](../../modules/M7-events.md)): B-152 to B-166, **B-164 (no alert when the event feed degrades)**;
+  **no email since 26 Nov (B-156)**. No NSE label has sold a holding yet.
+
 - **Moved 2 Dec 2026 by MOD-8** (from the current section):
 
 - **FIX-046 done** ([receipt](evidence/FIX-046.md); live). Watch `FIX-046-W1` from Tue 8 Dec. B-148.

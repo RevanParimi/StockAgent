@@ -69,7 +69,7 @@ const sorted = (list) => [...list].sort();
 const partsOf = (inside) => inside.modules.flatMap((m) => m.submodules);
 const chaptersOf = (inside) => [...inside.modules.map((m) => m.id), ...partsOf(inside).map((s) => s.id)];
 const writtenOf = (page) => page.evaluate(() => JSON.parse(document.getElementById('written').textContent));
-/** The chapters nothing is written for yet (ATLAS-5 and ATLAS-6 write M5 to M12). */
+/** The chapters nothing is written for yet (ATLAS-6 writes M9 to M12). */
 async function unwrittenChapters(page) {
   const [inside, written] = [await model(page), await writtenOf(page)];
   return chaptersOf(inside).filter((id) => !written.chapters[id] && !written.asked.some((q) => q.at === id));

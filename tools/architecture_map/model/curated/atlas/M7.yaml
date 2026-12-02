@@ -1,0 +1,127 @@
+# The written parts of M7 Company events (ATLAS-5). Format: ATLAS-SPEC.md section 5.
+# Built from docs/modules/M7-events.md (MOD-7, checked) and the code at the revision below.
+# The M7.1 example ran the real recent_negative_events and ungrounded_figures in a clean copy of
+# the repository (no .env, no data, sockets made to raise).
+chapters:
+  M7:
+    why:
+      - "A sale or a challenge to an investment case should rest on dated, sourced facts, not on a feeling. This module keeps a record of what happened to each company the product tracks: results, orders, rating changes, regulatory action, insider trades, big stake changes, pledges and shareholding."
+      - "It buys nothing. The exit rule, the case review and the morning brief read it, so a wrong label here can end up as a sale there."
+    example:
+      title: One made-up trading day around the feed
+      note: The times are the code's schedule; nothing numeric is computed.
+      steps:
+        - {step: "08:15", text: "The morning run visits the stocks held first, then watched, then the shelf's active ideas, up to 90. For each it reads NSE's announcements and board meetings, four NSE disclosure lists and, while the run's 30 searches last, one news search. New announcements, board meetings and news go to a bulk model, which types them; the disclosures are typed by fixed rules."}
+        - {step: "08:50", text: "The morning brief shows the medium and high events published since the previous brief and not shown before, up to 8 lines, under Your stocks."}
+        - {step: "16:30", text: "The review of the previous session runs, and the exit rule reads the stored high-materiality negative events published in the five sessions before that session's close."}
+        - {step: "18:30", text: "The evening run repeats the visit, stores the day's new filings, and is the backup if the morning run missed a source."}
+      after:
+        - "Nothing in the store holds a user. The same record serves every account."
+    check:
+      - q: Can an event sell a holding?
+        a: Yes, but only a high-materiality negative NSE event of the last 5 sessions, once the stock has been held 10 sessions, with the evidence rule on. News never sells.
+        source: "core/portfolio/advisor.py::case_broken_reasons · advisor.exit_rule"
+      - q: Does the feed run on a weekend or an NSE holiday?
+        a: No. On a day that is not an NSE trading day the job is skipped. Monday's run reaches Friday's filings by the 7-day window, but news only looks back a day.
+        source: "company_events_am · events.enabled"
+      - q: Who reads what this module stores?
+        a: The exit rule and the investment case (M5), the morning brief (M9) and the events route. The weekly screen (M6) borrows its parsers but reads no stored event.
+        source: "core/portfolio/exit_shadow.py::recent_negative_events · core/events/feed.py::run_event_feed"
+  M7.1:
+    why:
+      - The exit rule must not act on an item the owner could not have known. So every event is typed once, dated by when it was published, and counts only for the closes after it.
+      - Without the grounding checks a model's invented number could end up as the reason for a sale.
+    example:
+      title: A made-up filing and the decision clock
+      note: A made-up held stock XYZ with a high, negative show-cause notice published on Monday 9 November 2026, and Tuesday 10 November an NSE holiday. The table comes from running the real recent_negative_events; the grounding result from the real ungrounded_figures.
+      steps:
+        - {step: Published, text: "The notice is published at 18:45 on Monday 9 November, after that day's 15:30 close."}
+        - {step: Stored, text: "The next run reads it. Tuesday is a holiday, so Wednesday 11 November's 08:15 run does, within its 7-day window. The model types it as regulatory, negative, high. It is dated 9 November 18:45, when NSE published it, not when it was fetched."}
+        - {step: Counts, text: "An event counts for a review once published before that session's close, and for five closes. The first close after 18:45 on Monday is Wednesday's."}
+        - {step: Grounding, text: "If the model had written a 540 crore order for an item that says 450 crore, the figure is not in the item, the answer is dropped, and the item is asked again next run."}
+      table:
+        head: [Session reviewed, "Published 18:45 on Mon 9 Nov", "Published 15:29 on Mon 9 Nov"]
+        rows:
+          - ["Mon 9 Nov", "does not count", "counts"]
+          - ["Wed 11 Nov", "counts", "counts"]
+          - ["Mon 16 Nov", "counts", "counts"]
+          - ["Tue 17 Nov", "counts", "no longer counts"]
+          - ["Wed 18 Nov", "no longer counts", "no longer counts"]
+      after:
+        - "To sell, the stock must also have been held 10 sessions, and the label must come from an announcement, a board meeting or an NSE disclosure."
+    check:
+      - q: A filing is published at 18:45 on Monday. Does it count for the review of Monday's session?
+        a: No. It counts from the first close after it, and for five closes. One published at 15:29 counts for Monday too.
+        source: "core/portfolio/exit_shadow.py::recent_negative_events · core/portfolio/exit_shadow.py::published_time"
+      - q: The model's sentence has a figure that is not in the item. What happens?
+        a: The answer is dropped and counted as ungrounded, the item is asked again while its source still returns it (a filing for 7 days, a news article only the next day), and nothing is stored.
+        source: "core/events/classify.py::ungrounded_figures · core/events/classify.py::classify_items"
+      - q: A news article is typed high and negative. Can it sell a holding?
+        a: No. Only NSE announcements, board meetings and disclosures count. News feeds the brief and the pillar challenges.
+        source: "core/portfolio/advisor.py::case_broken_reasons"
+asked:
+  - id: m7-sell
+    at: M7
+    q: Has the label that can sell been tested?
+    passages:
+      - {text: "Not yet. The bench of how accurate the model's reading of an NSE filing is, PR-012, has not run, while the evidence rule that reads that label is live.", source: "core/portfolio/exit_shadow.py::recent_negative_events · KT section 1 · KT section 6"}
+    note: "The model that types the items is the bulk one, so a change of model changes what the exit rule reads."
+  - id: m7-who-reads
+    at: M7
+    q: Which parts of the product read the events?
+    passages:
+      - {text: "The exit rule and the investment case's pillar review in M5, the morning brief in M9 and the events route in M10. M6's weekly screen imports M7's parsers for insider trades and pledges and reads no stored event.", source: "core/portfolio/cases.py::review_pillars · core/discovery/insider.py::load_insider_trades"}
+  - id: m7-user
+    at: M7
+    q: Is any user's data in the store?
+    passages:
+      - {text: "No. It holds market facts only, in one file for each stock under the events folder, so one record serves every account.", source: "core/events/store.py::EventStore"}
+  - id: m7-sources
+    at: M7
+    q: What does the module read?
+    passages:
+      - {text: "NSE's announcements and board meetings, four NSE disclosure lists and, while a run's search allowance lasts, a news search for each stock.", source: "core/events/feed.py::run_event_feed · events.news_queries_per_day"}
+  - id: m7-when
+    at: M7
+    q: When does the feed run?
+    passages:
+      - {text: "Twice a day, in the morning at 08:15 and in the evening at 18:30, and only on NSE trading days.", source: "company_events_am · company_events_pm · events.enabled"}
+  - id: m71-stocks
+    at: M7.1
+    q: Which stocks does a run visit?
+    passages:
+      - {text: "Every active user's holdings, then watchlists, then the shelf's active ideas, each stock once, up to 90. A stock whose identity does not resolve is named in the run's record and left out.", source: "core/events/feed.py::tracked_symbols · events.max_symbols"}
+  - id: m71-two-runs
+    at: M7.1
+    q: Why are there two runs a day?
+    passages:
+      - {text: "The evening run was set after the close and the 16:30 review. By the decision-clock rule the scheduled exit rule does not need it, and the brief does not, because the morning run comes before it. It is the backup when the morning run or one source fails.", source: "company_events_pm · core/portfolio/exit_shadow.py::recent_negative_events"}
+    note: "Backlog B-165 asks what the evening run is for."
+  - id: m71-news
+    at: M7.1
+    q: Does every tracked stock get a news search?
+    passages:
+      - {text: "No. A run may use at most half of the day's 60 searches, 30, in the order held, watched, shelf. With 30 holdings every search goes to a holding and the others get filings and disclosures but no news.", source: "core/events/feed.py::run_event_feed · events.news_queries_per_day"}
+    note: "Backlog B-163. News cannot sell, so no decision changes."
+  - id: m71-degraded
+    at: M7.1
+    q: Would anyone be told if the feed stopped working?
+    passages:
+      - {text: "Only weakly. The run never raises, so the scheduler's crash alert cannot fire, and no watchdog check reads the feed. A warning reaches the owner through the daily error notice, and the brief adds one line after a partial run.", source: "core/events/feed.py::run_event_feed"}
+    note: "Backlog B-164. A host check once refused insider documents for 12 days with no alarm, fixed by FIX-036."
+  - id: m71-model
+    at: M7.1
+    q: How are items typed?
+    passages:
+      - {text: "Announcements, board meetings and news go to the bulk model, one call for each stock's new items, up to 12 a call. Each answer must cite an item it was given, use a known category, direction and materiality, and keep every figure of two or more digits from its item. Disclosures are typed by fixed rules, with no model.", source: "core/events/classify.py::classify_items · core/events/classify.py::ungrounded_figures"}
+  - id: m71-date
+    at: M7.1
+    q: What date does an event carry?
+    passages:
+      - {text: "When NSE published it, never when the app fetched it. A news article carries a date from the search, not a time, and counts as made at its day's close.", source: "core/portfolio/exit_shadow.py::published_time"}
+  - id: m71-weekend
+    at: M7.1
+    q: What is missed over a weekend?
+    passages:
+      - {text: "NSE filings are caught by the 7-day window on Monday. News is not: the search looks back one day, so weekend news is missed.", source: "core/events/feed.py::run_event_feed"}
+checked: {by: "the writer, Sonnet 5.5 (the Opus check follows)", date: "2026-12-02", revision: "0f85ec2"}

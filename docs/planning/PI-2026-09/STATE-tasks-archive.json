@@ -2864,6 +2864,13 @@
       "fields": {
         "sequencing_note": "Owner, 1 Dec 2026: after FLOOR-2, YARD-1 then SHADOW-1; no live selection change before them."
       }
+    },
+    {
+      "id": "MOD-5",
+      "moved": "2026-12-02",
+      "fields": {
+        "sequencing_note": "Owner, 29 Nov 2026: LOG-1 and LOG-2 first (every redeploy erases logs); each module's deep dive before the Atlas writing that draws on it; dated production checks keep their dates."
+      }
     }
   ]
 }

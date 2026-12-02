@@ -58,7 +58,7 @@ M<n> <Name>: deep dive
 | M2 Data layer | [M2-data.md](M2-data.md) (1 Dec 2026) | MOD-2 |
 | M3 Research engine | [M3-research.md](M3-research.md) (1 Dec 2026) | MOD-3 |
 | M4 Learning loop | [M4-learning.md](M4-learning.md) (1 Dec 2026) | MOD-4 |
-| M5 Portfolio | `M5-portfolio.md` | MOD-5 |
+| M5 Portfolio | [M5-portfolio.md](M5-portfolio.md) (2 Dec 2026) | MOD-5 |
 | M6 Discovery | `M6-discovery.md` | MOD-6 |
 | M7 Company events | `M7-events.md` | MOD-7 |
 | M8 IPO | `M8-ipo.md` | MOD-8 |

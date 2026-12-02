@@ -9,8 +9,8 @@
     "production_modified": false
   },
   "active_task": null,
-  "next_task": "MOD-5",
-  "next_phase": "2 Dec 07:50: the PR-005 backfill (11 cases written) and the PR-007 backfill (64 trades worded) ran at the owner's word of 1 Dec (rollout sections of their receipts). NEXT PR-037's catch-up run (POST /discovery/run, a weekday 09:30-14:00 IST, CLAUDE.md section 9; a session that starts before 09:30 takes MOD-5, and the catch-up goes to the first session inside the window), then MOD-5. SHADOW-1 and these records are unpushed: push pending (the runner, in the window). Read HANDOFF.md.",
+  "next_task": "MOD-6",
+  "next_phase": "2 Dec 08:40: MOD-5 done (docs/modules/M5-portfolio.md; BACKLOG B-152 to B-156; no email has been delivered since 26 Nov, B-156, needs the owner). NEXT PR-037's catch-up run (POST /discovery/run, a weekday 09:30-14:00 IST, CLAUDE.md section 9; a session that starts before 09:30 takes MOD-6, and the catch-up goes to the first session inside the window), then MOD-6. SHADOW-1 and these records are unpushed: push pending (the runner, in the window). Read HANDOFF.md.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -3448,20 +3448,18 @@
       "points": 2,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "done",
       "origin": "The owner's word of 29 Nov 2026 in a manual session: 'lets create new folder, lets add details of each modules there like this logs etc, put them as new task(s), so that we can dig deep on complex understandings in each module seperately' (folder docs/modules/, template in its README)",
       "depends_on": [],
       "lane": "light",
       "review_lane": "light: documentation only (docs/modules/); production read-only at the owner's standing word (CLAUDE.md section 9); an Opus subagent checks the claims; accepted in its own conversation on the doc guards",
-      "sequencing_note": "Owner, 29 Nov 2026: LOG-1 and LOG-2 first (every redeploy erases logs); each module's deep dive before the Atlas writing that draws on it; dated production checks keep their dates.",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/MOD-5.md",
+      "routed_findings": "BACKLOG B-152 to B-156 (holiday re-run writes a session twice; the 5,000-row switch window; a percent dividend skipped; 2,000-row ledger reads; email dead since 26 Nov, routed to MOD-9 and the owner); no card",
       "review_receipt": null,
       "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_applicable",
-        "evidence": "Documentation (docs/modules); nothing the app runs or ships."
-      },
-      "blocked_reason": null
+      "production_verification": {"status": "not_applicable", "evidence": "Documentation (docs/modules); nothing the app runs or ships."},
+      "blocked_reason": null,
+      "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
     {
       "id": "MOD-6",
@@ -6369,6 +6367,10 @@
     {
       "date": "2026-12-02",
       "event": "THE PR-005 AND PR-007 BACKFILLS RAN on production (autopilot 1202-0736-p1, code-server, Sonnet 5.5, from about 07:36 IST, at the owner's word of 1 Dec, CLAUDE.md section 9; no code changed, nothing pushed). PR-005: dry run 30 holdings (11 to write, 19 had a case), --apply wrote 11 after_purchase cases (10 model, 1 deterministic; 11 OpenRouter calls); read-only probe: 8 carry an invalidation price (5.3 to 14.2% below entry), 3 none (1 refused, 2 read gaps retried each review); for the 8 with a level the close at the latest review is above it (the nearest about 5%), the 3 without have none to break, and all 11 read HOLD under the evidence rule there, so no sale follows. PR-007: dry run 64 of 68 autopilot trades to draft, --apply wrote 64 of 64 (29 purchases with the model's sentence, 14 template, 21 sales without a call; 29 calls), a second dry run finds 0 to draft. Receipts: a 'Rollout: the backfill ran on production' section in each. PR-037's catch-up (a weekday 09:30-14:00 IST) is next, then MOD-5."
+    },
+    {
+      "date": "2026-12-02",
+      "event": "MOD-5 accepted without a fresh-session review (autopilot 1202-0747-p2, light; base a43f77f): docs/modules/M5-portfolio.md, the deep dive into M5, the portfolio, with read-only production counts at the owner's standing word (deploy b8643fd5, the morning of 2 Dec) and a live NSE read of the 30 held stocks' corporate actions. An Opus check: accept after fixes, fixed; it caught a wrong fix key for B-152 (a switch row is one of five pairs a holding a day), the mislabelled cause of the 91 percent-dividend warnings (59 are the 23:45 audit, five callers parse), a wrong claim that the managed-list cap stops a sale, an over-strong 'every step is non-fatal', and the job status words. BACKLOG B-152 to B-156: a weekday NSE holiday makes the next run review the same session again and write its advice and switch rows twice (20 and 98 rows on 5 dates); the auditor reads the newest 5,000 switch rows (the 60-session grade of rows from about mid-October is lost from about 7 January); a percent-of-face-value dividend is skipped (nothing missed yet); six 2,000-row ledger reads; and no email delivered since 26 Nov (31 dead, push works; needs the owner). No card, no code changed. next_task MOD-6."
     }
   ]
 }

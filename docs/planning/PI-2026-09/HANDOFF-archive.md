@@ -7,6 +7,35 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+- **Moved 3 Dec 2026 by MOD-11** (from the current section):
+
+- **Next: [MOD-11](stories/MOD-11.md)** (the M11 Measurement deep dive), then MOD-12 and
+  [ATLAS-6](stories/ATLAS-6.md). **MOD-10 done, not pushed** ([receipt](evidence/MOD-10.md); an Opus
+  check): [M10](../../modules/M10-interface.md), B-178 to B-187, no product code changed (one flaky test fixed: a 1-in-4 failure that would have held the runner's push). **Production demands a
+  sign-in, yet 30 of 91 handlers answer anyone, and two name the book**: the owner's 21-stock
+  watchlist and the managed list's `held` origin with dates (**B-178**; SA-032 is the stretch
+  card). Also: the service worker serves `/auth/me` and `/auth/invites` stale (B-179); no throttle
+  or log for wrong passwords, and the first signup on an empty `users.db` is the owner (B-180); a
+  failed chat turn shows canned text as the answer (B-181). No signed-in use since 27 Nov.
+  MOD-9 done too: email dead since 26 Nov (B-156, at the Gmail login); "delivered" means queued (B-173);
+  nobody is told a channel is dead (B-172). ATLAS-5 done: the Atlas writes M1 to M8.
+  MOD-5 to MOD-10: B-152 to B-187; **B-164, B-167, B-172** (no alert when a feed or channel dies).
+  No NSE label has sold a holding yet.
+- **FIX-047 done, not deployed** ([receipt](evidence/FIX-047.md); Opus checked): the weekly discovery
+  job's record took `int()` of two lists. **Push it in a window on 3, 4 or 5 Dec** (the runner's 3 Dec
+  00:10 push), or **Sat 5 Dec's run is recorded `failed` with a false "job crashed" alert**. Watch
+  `FIX-047-W1` from 5 Dec 16:00 (no row yet is not a fail).
+- **SHADOW-1 done** ([review](evidence/SHADOW-1-review.md); `df86e92`, **not deployed**): two
+  shadow shelves beside each run's additions; nothing bought. `SHADOW-1-W1` from Mon 7 Dec (if
+  deployed by 4 Dec); `SHADOW-1-R1` from 4 Apr 2027; switching needs your word. B-151.
+- **Order:** MOD-11 and MOD-12, each [deep dive](../../modules/README.md) before the writing that
+  draws on it (ATLAS-6; then ATLAS-7 and ATLAS-8); ATLAS-9 at your word; then FIX-037, FIX-039 to FIX-045 and the queue to PR-010
+  (PR-019 once `PR-014-D1` is read, and SA-036 step B, come first); PR-044 and `PR-032-B1` after
+  `PR-043-W2` (4 Dec; B-62 deploys first).
+- **Git:** live since 2 Dec: `040f217` (Railway `b8643fd5`, `/health` 200 at 11:45), CI green (run
+  46762605977). Unpushed on `main`: SHADOW-1's merge `df86e92`, the backfills, MOD-5 to MOD-10, PR-037's
+  run, FIX-047 and ATLAS-5 (the runner pushes in the window).
+
 - **Moved 2 Dec 2026 by ATLAS-5** (from the current section):
 
 - **Next: [ATLAS-5](stories/ATLAS-5.md)** (M5 to M8's writing; MOD-5 to MOD-8 are done). **MOD-8 done**

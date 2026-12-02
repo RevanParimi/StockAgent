@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "pi": "PI-2026-09",
-  "updated_at": "2026-12-02",
+  "updated_at": "2026-12-03",
   "baseline_commit": "9a805878ed19c0cda7833d5b897ac05ee407436d",
   "audit": {
     "status": "complete",
@@ -9,8 +9,8 @@
     "production_modified": false
   },
   "active_task": null,
-  "next_task": "MOD-11",
-  "next_phase": "2 Dec 23:50: MOD-10 done (light; Sonnet built, an Opus check of 15 points, all fixed or recorded; evidence/MOD-10.md): the M10 Interface deep dive. 30 of 91 handlers answer with no sign-in and two name the book (the owner's 21-stock watchlist; 33 held stocks with dates): B-178, SA-032's, the owner's call (HANDOFF). B-179 to B-187. No product code changed; one flaky test made deterministic. NOT DEPLOYED (outside the window): push FIX-047 in a window on 3, 4 or 5 Dec. NEXT MOD-11 (the M11 Measurement deep dive, light), then MOD-12 and ATLAS-6. Read HANDOFF.md.",
+  "next_task": "MOD-12",
+  "next_phase": "3 Dec 01:35: MOD-11 done (light; Sonnet built, an Opus check, all fixed; evidence/MOD-11.md): the M11 Measurement deep dive. The audit headline mixes switch pairs into the advisor's record (39% vs 32%, B-188); the monthly scorecard misses sessions (B-189); about 1 in 4 matured idea grades never made: new card FIX-049 (decision path, after FIX-048). 92037b7 live, CI green. NOT DEPLOYED: this commit (docs). NEXT MOD-12 (the M12 Operations deep dive, light), then ATLAS-6. Read HANDOFF.md.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -3624,20 +3624,18 @@
       "points": 2,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "done",
       "origin": "The owner's word of 29 Nov 2026 in a manual session: 'lets create new folder, lets add details of each modules there like this logs etc, put them as new task(s), so that we can dig deep on complex understandings in each module seperately' (folder docs/modules/, template in its README)",
       "depends_on": [],
       "lane": "light",
       "review_lane": "light: documentation only (docs/modules/); production read-only at the owner's standing word (CLAUDE.md section 9); an Opus subagent checks the claims; accepted in its own conversation on the doc guards",
-      "sequencing_note": "Owner, 29 Nov 2026: LOG-1 and LOG-2 first (every redeploy erases logs); each module's deep dive before the Atlas writing that draws on it; dated production checks keep their dates.",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/MOD-11.md",
       "review_receipt": null,
       "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_applicable",
-        "evidence": "Documentation (docs/modules); nothing the app runs or ships."
-      },
-      "blocked_reason": null
+      "production_verification": {"status": "not_applicable", "evidence": "Documentation (docs/modules); nothing the app runs or ships."},
+      "blocked_reason": null,
+      "routed_findings": "BACKLOG B-188 (the audit report's headline, per-trigger table and breach alert mix switch pairs into the advisor's record; recommended for promotion), B-189 (the monthly scorecard misses the month's last session, and a 1st-of-month session reaches none), B-190 (the forecast-direction label and price band, measured; the label still gates ADD buys, PR-048's), B-191 (the switch rule's sample counts calendar days), B-192 (two breach rules and two miss reasons never fire), B-193 (nightly repeat alert and smaller labels), B-20 (measured size), B-34 (trigger seen: card FIX-049, decision path)",
+      "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
     {
       "id": "MOD-12",
@@ -3974,6 +3972,28 @@
       "production_verification": {
         "status": "pending_observation",
         "evidence": "Not built. After the fix, a weekday manual run's paper.review_date is the day before its run day until the close; the card's step 1 reads what the 2 Dec paper reviews wrote."
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "FIX-049",
+      "title": "A stock NSE lists no corporate action for still gets its idea grade",
+      "story": "docs/planning/PI-2026-09/stories/FIX-049.md",
+      "sprint": "routed",
+      "points": 3,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "BACKLOG B-34's trigger, seen by MOD-11 (autopilot 1203-0056-p5, 3 Dec 2026): 22 matured deep dives of 21 stocks have no grade at any horizon (20%, 29% and 24% of dives that reached 10, 30 and 60 sessions); NSE lists no corporate action at all for 20 of the 21; the 2 Dec log shows no_exit_price 37 (dive) and 318 (screen)",
+      "depends_on": [],
+      "lane": "decision path",
+      "review_lane": "decision path: how a deep dive, a screen candidate and a plain-model answer are graded; implementation stops at review_required for a fresh-session review (AGENTS.md step 4)",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
       },
       "blocked_reason": null
     },
@@ -6418,6 +6438,7 @@
     {"date": "2026-12-02", "event": "MOD-8 DONE (autopilot 1202-1447-p1, code-server, Sonnet 5.5 at xhigh, from about 14:47 IST; light, accepted without a fresh-session review; an Opus subagent checked the claims: accept after fixes, all of its 12 points fixed; evidence/MOD-8.md; base 9d9f14f). The M8 IPO deep dive (docs/modules/M8-ipo.md) from the code and 5 read-only production probes plus 9 checks at the owner's standing word (CLAUDE.md section 9), counts only: 267 ledger readings of 68 issues, 51 verdict rows for 31 issues (21 with the post-close row the gate counts), 10 job rows all ok since 29 Nov. Found: a degraded refresh stamps a fresh fetched_at so the watchdog passes (reproduced) and no IPO alert exists (B-167); the last post-close verdict was written 3 Nov and none of the 3 closes since got one (B-168); the 126 and 252-day grades cannot be reached once the cache forgets a listing (B-169); the QIB sub-rows are dark by construction (B-170); the 180-day lock-in flag cannot fire (B-171). The verdict half reaches no money; the calendar half feeds M6's IPO slots. Next ATLAS-5."},
     {"date": "2026-12-02", "event": "ATLAS-5 DONE (autopilot 1202-1553-p2, code-server, Sonnet 5.5 at xhigh, from about 15:53 IST; light, accepted without a fresh-session review; base 0f85ec2). The Atlas's written parts for M5 to M8: 19 chapters (4 modules, 15 parts) with a why, a worked example run on the real code with made-up inputs, three checks and five or more asked questions each (107 in all). Three Opus checks (xhigh; the first two resumed after the 5-hour limit): 188 + 221 items judged, 83 flagged, all fixed; a re-check of the 102 rewritten passages flagged 23 (6 wrong), fixed, and those 26 texts were not checked a fourth time. The test floor stays five asked questions for every chapter (four added to M7 and M8). No BACKLOG entry. Evidence: evidence/ATLAS-5.md. next_task MOD-9."},
     {"date": "2026-12-02", "event": "MOD-9 DONE (autopilot 1202-1903-p3, code-server, Sonnet 5.5 at xhigh, from about 19:03 IST; light, accepted without a fresh-session review; an Opus subagent checked the claims: accept after fixes, 15 points, all fixed or recorded; evidence/MOD-9.md; base a4704a6). The M9 Delivery deep dive (docs/modules/M9-delivery.md) from the code and 9 read-only production probes plus checks at the owner's standing word (CLAUDE.md section 9), counts only, and one connection-only test of the mail host (no login, no message). Found: email dead since 26 Nov, the drop at the Gmail login (B-156); a queued message is recorded as delivered, so a dead row is never tried again (B-173); nothing tells the owner a channel is dead (B-172); account B has no push subscription and gets a dead push row per brief (B-174); account deletion leaves the push entry (B-175); the weekly headline is unchecked (B-176); the index watch has no size check (B-177). No code changed. Evidence: evidence/MOD-9.md. next_task MOD-10."},
-    {"date": "2026-12-02", "event": "MOD-10 DONE (autopilot 1202-2003-p4, code-server, Sonnet 5.5 at xhigh, from about 20:03 IST; light, accepted without a fresh-session review; an Opus subagent checked the claims: accept after fixes, 15 points, all fixed or recorded; evidence/MOD-10.md; base 995c101). The M10 Interface deep dive (docs/modules/M10-interface.md) from the code, six local reproductions, a real-Chromium service-worker test, and read-only production probes plus 34 anonymous GETs at the owner's standing word (CLAUDE.md section 9), counts only. Found: 30 of 91 handlers answer with no sign-in although AUTH_REQUIRED is true, and two name the book (the owner's 21-stock watchlist, 33 held stocks with dates), B-178, SA-032's, the owner's call; the service worker serves /auth/me and /auth/invites stale (B-179); no throttle or log for wrong passwords, signup names registered emails, the first signup on an empty users.db is the owner (B-180); a failed chat turn shows canned text (B-181); chat runs outside the analysis quota (B-182); B-183 to B-187. No product code changed. One test (test_daily_review_outcomes_sa004, a timed-out review) failed 5 runs in 20 alone because the test did not wait for the slow review to start; fixed (0 in 60), Opus reviewed: accept. Evidence: evidence/MOD-10.md. next_task MOD-11."}
+    {"date": "2026-12-02", "event": "MOD-10 DONE (autopilot 1202-2003-p4, code-server, Sonnet 5.5 at xhigh, from about 20:03 IST; light, accepted without a fresh-session review; an Opus subagent checked the claims: accept after fixes, 15 points, all fixed or recorded; evidence/MOD-10.md; base 995c101). The M10 Interface deep dive (docs/modules/M10-interface.md) from the code, six local reproductions, a real-Chromium service-worker test, and read-only production probes plus 34 anonymous GETs at the owner's standing word (CLAUDE.md section 9), counts only. Found: 30 of 91 handlers answer with no sign-in although AUTH_REQUIRED is true, and two name the book (the owner's 21-stock watchlist, 33 held stocks with dates), B-178, SA-032's, the owner's call; the service worker serves /auth/me and /auth/invites stale (B-179); no throttle or log for wrong passwords, signup names registered emails, the first signup on an empty users.db is the owner (B-180); a failed chat turn shows canned text (B-181); chat runs outside the analysis quota (B-182); B-183 to B-187. No product code changed. One test (test_daily_review_outcomes_sa004, a timed-out review) failed 5 runs in 20 alone because the test did not wait for the slow review to start; fixed (0 in 60), Opus reviewed: accept. Evidence: evidence/MOD-10.md. next_task MOD-11."},
+    {"date": "2026-12-03", "event": "MOD-11 DONE (autopilot 1203-0056-p5, code-server, Sonnet 5.5 at xhigh, from about 00:56 IST; light, accepted without a fresh-session review; an Opus subagent checked the claims: accept after fixes, all fixed or recorded; evidence/MOD-11.md; base 92037b7). The M11 Measurement deep dive (docs/modules/M11-measurement.md) from the code, offline reproductions, read-only production probes at the owner's standing word (CLAUDE.md section 9) and NSE's public corporate-action list read from the build box. Found: the audit report's headline and breach alert mix switch pairs into the advisor's record (39.0% on 505 against 31.8% on 280 advice calls, B-188); the monthly scorecard misses the month's last session and a 1st-of-month session (165 of 1,551 reviews Aug to Nov, B-189); the forecast-direction label, measured, still gates ADD buys (B-190, PR-048's); B-34's trigger seen, so new card FIX-049 (decision path: a stock NSE lists no action for gets no idea grade, about 1 in 4 matured dives); B-191 to B-193; B-20's growth measured. The 00:56 IST push of 92037b7 deployed (Railway 517fdf26, /health 200) and CI passed (run 46951940948). No product code changed. next_task MOD-12."}
   ]
 }

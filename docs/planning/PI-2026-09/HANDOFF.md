@@ -1,29 +1,26 @@
-# Current handoff - 2026-12-02 (MOD-10 done; anonymous reads of the book, B-178; FIX-047 push by 5 Dec; email dead since 26 Nov; IPO gate 31 Dec; next MOD-11)
+# Current handoff - 2026-12-03 (MOD-11 done; audit headline mixes switch pairs, B-188; new card FIX-049; anonymous reads, B-178; email dead since 26 Nov; IPO gate 31 Dec; next MOD-12)
 
 ## Now
 
-- **Next: [MOD-11](stories/MOD-11.md)** (the M11 Measurement deep dive), then MOD-12 and
-  [ATLAS-6](stories/ATLAS-6.md). **MOD-10 done, not pushed** ([receipt](evidence/MOD-10.md); an Opus
-  check): [M10](../../modules/M10-interface.md), B-178 to B-187, no product code changed (one flaky test fixed: a 1-in-4 failure that would have held the runner's push). **Production demands a
-  sign-in, yet 30 of 91 handlers answer anyone, and two name the book**: the owner's 21-stock
-  watchlist and the managed list's `held` origin with dates (**B-178**; SA-032 is the stretch
-  card). Also: the service worker serves `/auth/me` and `/auth/invites` stale (B-179); no throttle
-  or log for wrong passwords, and the first signup on an empty `users.db` is the owner (B-180); a
-  failed chat turn shows canned text as the answer (B-181). No signed-in use since 27 Nov.
-  MOD-9 done too: email dead since 26 Nov (B-156, at the Gmail login); "delivered" means queued (B-173);
-  nobody is told a channel is dead (B-172). ATLAS-5 done: the Atlas writes M1 to M8.
-  MOD-5 to MOD-10: B-152 to B-187; **B-164, B-167, B-172** (no alert when a feed or channel dies).
-  No NSE label has sold a holding yet.
+- **Next: [MOD-12](stories/MOD-12.md)** (the M12 Operations deep dive), then
+  [ATLAS-6](stories/ATLAS-6.md). **MOD-11 done, not pushed** ([receipt](evidence/MOD-11.md); Opus
+  checked): [M11](../../modules/M11-measurement.md). **The audit report's headline is not the
+  advisor's record:** 39% on 505 at 60 sessions, advice calls alone 32% on 280 (**B-188**). The
+  monthly scorecard misses the month's last session, and a 1st-of-month one (B-189). The forecast's
+  direction label, off the market on 4 rows in 10, still gates ADD buys (B-190; PR-048's). **About 1
+  matured deep dive in 4 gets no grade:** new card [FIX-049](stories/FIX-049.md) (P2, decision path,
+  after FIX-048). B-191 to B-193. No product code changed.
+- **Earlier deep dives:** 30 of 91 handlers answer with no sign-in and two name the book (**B-178**,
+  below); email dead since 26 Nov (B-156); no alert when a feed or channel dies (B-164, B-167,
+  B-172). MOD-5 to MOD-10: B-152 to B-187. No NSE label has sold a holding yet.
 - **PR-037's catch-up ran 2 Dec** ([receipt](evidence/PR-037-implementation.md)): 24 dives, 9 added, **the
   shelf 39 to 45, full**; 27 of the 45 are held, about 18 wait to be bought (from 3 Dec); 3 re-dives
   skipped as held (B-162); paper stage graded before the close ([FIX-048](stories/FIX-048.md)). `PR-037-W2`: shelf side passes.
-- **FIX-047 done, not deployed** ([receipt](evidence/FIX-047.md); Opus checked): the weekly discovery
-  job's record took `int()` of two lists. **Push it in a window on 3, 4 or 5 Dec** (the runner's 3 Dec
-  00:10 push), or **Sat 5 Dec's run is recorded `failed` with a false "job crashed" alert**. Watch
-  `FIX-047-W1` from 5 Dec 16:00 (no row yet is not a fail).
-- **SHADOW-1 done** ([review](evidence/SHADOW-1-review.md); `df86e92`, **not deployed**): two
-  shadow shelves beside each run's additions; nothing bought. `SHADOW-1-W1` from Mon 7 Dec (if
-  deployed by 4 Dec); `SHADOW-1-R1` from 4 Apr 2027; switching needs your word. B-151.
+- **FIX-047 and SHADOW-1 deployed 3 Dec** ([FIX-047](evidence/FIX-047.md)): watch `FIX-047-W1`
+  from Sat 5 Dec 16:00 (no row yet is not a fail).
+- **SHADOW-1 done** ([review](evidence/SHADOW-1-review.md); `df86e92`): two shadow shelves beside
+  each run's additions; nothing bought. `SHADOW-1-W1` from Mon 7 Dec; `SHADOW-1-R1` from 4 Apr 2027;
+  switching needs your word. B-151.
 - **YARD-1 done** ([review](evidence/YARD-1-review.md); `de77014`, live): ideas and holdings against
   companies their size. Watch `YARD-1-W1` from Mon 7 Dec. B-150.
 - **FLOOR-2 done** ([review](evidence/FLOOR-2-review.md); `0c83f15`, live), shadow only: nothing
@@ -37,18 +34,20 @@
   of 16:30 runs. B-80, B-82. Step B: 1 Dec's 09:00 forecast built 42 of 42 (`ok`, 09:59).
 - **Watches not yet read:** `LOG-2-W1`, `W2`, `W3`'s last line, `SA-035-W1`; `PR-014-D1` needs its
   own phase, before PR-019 (deadline 15 Dec).
-- **Order:** MOD-11 and MOD-12, each [deep dive](../../modules/README.md) before the writing that
-  draws on it (ATLAS-6; then ATLAS-7 and ATLAS-8); ATLAS-9 at your word; then FIX-037, FIX-039 to FIX-045 and the queue to PR-010
-  (PR-019 once `PR-014-D1` is read, and SA-036 step B, come first); PR-044 and `PR-032-B1` after
-  `PR-043-W2` (4 Dec; B-62 deploys first).
+- **Order:** MOD-12, then ATLAS-6 (each [deep dive](../../modules/README.md) before the writing
+  that draws on it), ATLAS-7 and ATLAS-8; ATLAS-9 at your word; then FIX-037, FIX-039 to FIX-045,
+  FIX-048, FIX-049 and the queue to PR-010 (PR-019 once `PR-014-D1` is read, and SA-036 step B,
+  come first); PR-044 and `PR-032-B1` after `PR-043-W2` (4 Dec; B-62 deploys first).
 - **Production reads:** read-only at your standing word; spending or writing needs yours. **Box:** full
   suite only via `guarded_suite.py`; thread tests under 100; after a redeploy read `~/devbox/boot.log`.
-- **Git:** live since 2 Dec: `040f217` (Railway `b8643fd5`, `/health` 200 at 11:45), CI green (run
-  46762605977). Unpushed on `main`: SHADOW-1's merge `df86e92`, the backfills, MOD-5 to MOD-10, PR-037's
-  run, FIX-047 and ATLAS-5 (the runner pushes in the window).
+- **Git:** the runner pushed 17 commits (`92037b7`) at 00:56 IST 3 Dec; deployed (Railway
+  `517fdf26`, `/health` 200 at 01:04), CI green (run 46951940948). Unpushed on `main`: MOD-11's
+  commit (documents only; the runner pushes in a window).
 
 ## Waits for you
 
+- **The audit headline (B-188), optional:** say **"fix the audit headline"** and it becomes a
+  small card (the advisor's record apart from the switch pairs). Silence leaves it in the backlog.
 - **The anonymous reads (B-178), your scope:** anyone can read your 21-stock watchlist
   (`GET /ui/watchlist`, no sign-in) and the managed list with 33 `held` origins and their dates
   (`GET /ui/tickers/managed`). The fix is small and is [SA-032](stories/SA-032.md)'s, a stretch

@@ -10,7 +10,7 @@
   },
   "active_task": null,
   "next_task": "FIX-047",
-  "next_phase": "2 Dec 09:30: MOD-6 done (docs/modules/M6-discovery.md; BACKLOG B-157 to B-161). FOUND FIX-047: the weekly discovery job's record raises TypeError on every normal run (int of a list), so Sat 5 Dec would record failed and send a false crash alert; push it in a window on 3, 4 or 5 Dec. NEXT PR-037's catch-up run (POST /discovery/run, a weekday 09:30-14:00 IST) if the clock is inside it, else FIX-047; then MOD-7. Records unpushed: push pending (the runner, in the window). Read HANDOFF.md.",
+  "next_phase": "2 Dec 11:45: PR-037's catch-up run made (shelf 39 to 45 active, 9 added; receipt 'Rollout, Wed 2 Dec'; BACKLOG B-162; B-161 became FIX-048). NEXT FIX-047: it must be pushed in a window on 3, 4 or 5 Dec or Sat 5 Dec's weekly job is recorded failed with a false crash alert; then MOD-7. Records unpushed: push pending (the runner, in the window). Read HANDOFF.md.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -95,7 +95,8 @@
       "status": "pending",
       "check": "Read-only, numbers only. From each of the two Saturday runs' 'weekly cycle complete' log lines: budget (made at most 45, redive_calls, room 28 with two IPO candidates), hygiene.redive_deferred and redive_late, deep_dives, paper.reviewed; the score_history rows on those Saturdays from 12:25 IST (BACKLOG B-14: they should equal the deep dives plus the paper re-runs and envelopes). From data/discovery/shelf.json and shelf_events.jsonl: active ideas after each run (pass: at most 45, at most 6 a sector key; the receipt expects about 40 to 45 after the second), and every idea added dived that day as a BUY or STRONG BUY at 0.55 or more. From the digests since the deploy: ideas offered a day and holdings. Under 35 active ideas after two Saturdays: say which limited it, the screen's new companies past the 30-day memo (then max_candidates is the setting to read), the yield, or the cap.",
       "trigger": "The first 'continue' conversation that starts after that review runs it before its own phase; railway ssh at the owner's word in that conversation, else the owner runs the command.",
-      "record_in": "docs/planning/PI-2026-09/evidence/PR-037-implementation.md (a rollout section) and STATE/HANDOFF"
+      "record_in": "docs/planning/PI-2026-09/evidence/PR-037-implementation.md (a rollout section) and STATE/HANDOFF",
+      "note": "2 Dec 2026: the shelf side was read (receipt 'Rollout, Wed 2 Dec', item 5): 39 active after two Saturdays, at most 6 a key, every added idea a BUY at 0.55 or more: pass. The score-history rows and the digests (ideas offered a day, holdings) are not read; the row stays open for them."
     },
     {
       "id": "PR-038-R1",
@@ -2065,7 +2066,7 @@
       "reviewed_revision": "d6e5777 (git diff 3a59155..d6e5777 | sha256sum = d24636e5197168de7cfa8bc564306fcef0a57763edc928c34b403df6fe87fd23); merged into main as ab18c77 on 19 Nov 2026 at the owner's word",
       "production_verification": {
         "status": "pending_observation",
-        "evidence": "Deployed with 03debc1 (the runner's push at about 00:17 IST Fri 20 Nov 2026 after the full suite on that commit; Railway 0ac3c914 SUCCESS; /health 200 at 10:47 IST, read by autopilot 1120-1045-p1). The catch-up run (POST /discovery/run, the owner's word of 19 Nov) was refused by this session's permission check at about 10:50 IST, a production trigger from an unattended session; it waits for the owner on a weekday 09:30-14:00 IST (HANDOFF). Accepted 18 Nov 2026 (fresh review, autopilot 1118-0834-p4). Merged into main as ab18c77 on 19 Nov at the owner's word (autopilot 1119-0734-p1; reviewed digest verified, no conflict); full suite on ab18c77: 6,822 passed / 12 skipped / 1 xfailed / 0 failed (7m55s, 07:35-07:43 IST, a detached worktree). Not deployed: push pending to Fri 20 Nov 00:10 IST (the runner, after the full suite on the tip). Then: the deploy and /health checked; the one catch-up run (POST /discovery/run) on a weekday 09:30-14:00 IST, first chance Fri 20 Nov; then PR-037-W2 after the second Saturday run (receipt, 'Rollout')."
+        "evidence": "THE CATCH-UP RUN WAS MADE Wed 2 Dec 2026: POST /discovery/run 202 at 09:47 IST (autopilot 1202-0945-p4, the owner's word of 1 Dec), ended 11:40 IST; 24 dives, 9 added, the active shelf 39 to 45 (the cap), no error, no dark signal (receipt, 'Rollout, Wed 2 Dec'). PR-037-W2's shelf side passes; its digest half is still open. Earlier: Deployed with 03debc1 (the runner's push at about 00:17 IST Fri 20 Nov 2026 after the full suite on that commit; Railway 0ac3c914 SUCCESS; /health 200 at 10:47 IST, read by autopilot 1120-1045-p1). The catch-up run (POST /discovery/run, the owner's word of 19 Nov) was refused by this session's permission check at about 10:50 IST, a production trigger from an unattended session; it waits for the owner on a weekday 09:30-14:00 IST (HANDOFF). Accepted 18 Nov 2026 (fresh review, autopilot 1118-0834-p4). Merged into main as ab18c77 on 19 Nov at the owner's word (autopilot 1119-0734-p1; reviewed digest verified, no conflict); full suite on ab18c77: 6,822 passed / 12 skipped / 1 xfailed / 0 failed (7m55s, 07:35-07:43 IST, a detached worktree). Not deployed: push pending to Fri 20 Nov 00:10 IST (the runner, after the full suite on the tip). Then: the deploy and /health checked; the one catch-up run (POST /discovery/run) on a weekday 09:30-14:00 IST, first chance Fri 20 Nov; then PR-037-W2 after the second Saturday run (receipt, 'Rollout')."
       },
       "blocked_reason": null,
       "owner_word": "19 Nov 2026 about 07:25 IST, a manual session on the code-server: 'go ahead on pr 37, then the pr 38, 39 - run them along with the next 6 phases' (to HANDOFF's ask: ship with a push in a job-free window, then one catch-up discovery run). A session merges story/PR-037 (d6e5777) into main and runs the full suite on the exact commit; the push waits for a job-free window (the runner pushes waiting commits from Fri 20 Nov 00:10 IST). After the deploy is SUCCESS, the first 'continue' on a weekday 09:30-14:00 IST makes the one catch-up run (POST /discovery/run) before its own phase.",
@@ -3958,6 +3959,28 @@
       "production_verification": {
         "status": "not_started",
         "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "FIX-048",
+      "title": "A weekday run's paper stage reviews the last closed session",
+      "story": "docs/planning/PI-2026-09/stories/FIX-048.md",
+      "sprint": "routed",
+      "points": 1,
+      "priority": "P3",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "BACKLOG B-161's trigger, seen by PR-037's catch-up (autopilot 1202-0945-p4, 2 Dec 2026): the run's result line shows paper.review_date 2026-12-02, the run day, with 20 ideas reviewed and 25 failed, so the paper stage graded a session that had not closed",
+      "depends_on": [],
+      "lane": "light",
+      "review_lane": "light: the paper lane only, nothing reads it (B-158), no buy, sell, size or grade; accepted in its own conversation on the full suite and the guards (AGENTS.md step 4); an Opus check of the diff when Sonnet builds",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "pending_observation",
+        "evidence": "Not built. After the fix, a weekday manual run's paper.review_date is the day before its run day until the close; the card's step 1 reads what the 2 Dec paper reviews wrote."
       },
       "blocked_reason": null
     },
@@ -6392,6 +6415,10 @@
     {
       "date": "2026-12-02",
       "event": "MOD-6 accepted without a fresh-session review (autopilot 1202-0850-p3, light; base e83c523): docs/modules/M6-discovery.md, the deep dive into M6, discovery, with read-only production counts at the owner's standing word (deploy b8643fd5, the morning of 2 Dec), Railway's saved logs of the five Saturdays 31 Oct to 28 Nov and a local reproduction of the shelf overwrite. An Opus check: accept after fixes, fixed; it found FIX-047 (the scheduler's record of the weekly job calls int() on two lists, scheduler.py:819-820, so any run that adds an idea or reviews a paper idea is recorded failed and sends a false crashed alert; reproduced; Sat 5 Dec would be the first), a wrong claim about a missing config.yaml (the weekly job would not be scheduled at all), the listing-failure row, the paper stage's length (26 to 52 minutes, not 10 to 52), the pledge counts (80, not 120, before 20 Nov) and eight missing failure rows. BACKLOG B-157 to B-161: the shelf held in memory (a drop or promote during the paper stage is written over, reproduced; a restart before the dives end loses them); nothing reads the paper lane; the screen cuts to 60 before the memo filter (15 of 45 calls unused on 28 Nov); a dark signal and a third of the shortlist unchecked for pledge tell nobody; a weekday run's paper stage reviews before the close. DELETIONS.md: the dive memo's other-company forget added. No code changed. next_task FIX-047."
+    },
+    {
+      "date": "2026-12-02",
+      "event": "PR-037's CATCH-UP RUN MADE (autopilot 1202-0945-p4, code-server, Sonnet 5.5, 09:45 to about 12:00 IST; light, documents only; base 9de14a4), at the owner's word of 1 Dec (CLAUDE.md section 9): POST /discovery/run 202 at 09:47 IST, ended 11:40 (113 minutes; dives 32, paper stage 81). 24 dives (BUY 17, NEUTRAL 5, INSUFFICIENT DATA 2), 9 added, 3 displaced: the active shelf 39 to 45 (the cap), at most 6 a sector key, every added idea a BUY at 0.60 or more; 38% yield, as PR-035 measured; no dark signal and the insider read complete (FIX-036 works); no error. 3 re-dives due, 0 made: all three ideas are held stocks, which the loop skips (B-162). 27 of the 45 active ideas are on the managed list. The paper stage reviewed 2 Dec itself, before the close (B-161's trigger): card FIX-048. PR-037-W2's shelf side passes, its digest half stays open. First offered at the 16:30 review of Thu 3 Dec [I]. Receipt: evidence/PR-037-implementation.md, 'Rollout, Wed 2 Dec'. next_task FIX-047."
     }
   ]
 }

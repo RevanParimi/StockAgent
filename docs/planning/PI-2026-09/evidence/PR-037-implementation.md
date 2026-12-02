@@ -249,3 +249,76 @@ Autopilot `1120-1045-p1`, code-server, from about 10:46 IST (a weekday, inside 0
    another route. It waits for the owner on a weekday 09:30–14:00 IST: the command is in
    HANDOFF "Waits for you". Saturday's 12:30 run goes ahead either way; without the catch-up the
    shelf is about one Saturday behind (the table above).
+
+## Rollout, Wed 2 Dec: the catch-up run was made
+
+Autopilot `1202-0945-p4`, code-server, Sonnet 5.5, from 09:45 IST (a Wednesday, inside 09:30 to
+14:00). At the owner's word of 1 Dec ("queue the three runs", CLAUDE.md section 9). Production
+ran `040f217` (Railway `b8643fd5`). Nothing in the repository changed; the evidence is read-only
+counts, no symbol, price or thesis text (`analysis_data/pr037-catchup-1202/`, git-ignored).
+
+1. **The call** [measured]: `POST /discovery/run` from inside the container, the machine key read
+   there and never printed, at 09:47:03 IST: **202 accepted**. The 20 Nov refusal did not repeat.
+   One call, no retry. The run ended at **11:40:41 IST (113 minutes)**: the dives and the memo
+   were written at 10:19 (32 minutes in), the paper stage then took 81 minutes (Saturdays: 26 to
+   52). `/health` 200 at 11:45; box check "nothing new" before and after; no job record was
+   written (by design, M6 section 5), so FIX-047's false alert could not fire.
+2. **What the run did** (its own result line, counts only):
+
+   | | |
+   |---|---|
+   | Screen | universe 2,163; 60 candidates and 2 IPO; 37 already dived in 30 days; 3 sold stocks eligible again |
+   | Budget (`calls` 45, floor 15, room 28) | **24 dives made**, 0 of them re-dives; 21 calls unused (B-159) |
+   | Dives | BUY 17, NEUTRAL 5, INSUFFICIENT DATA 2; actionable 22, abstain 2 |
+   | Shelf | **9 added**, 3 displaced, 15 skipped, 1 capped by sector, 2 gated, 7 not a BUY (7 by the model's own verdict) |
+   | Yield | 9 of 24 new dives = 38%, the same as PR-035's measured 38% |
+   | Signals | no dark signal; insider filings read: 591 listed, 406 read now, 0 failed, `complete` true (FIX-036 works; the first run since it) |
+   | Bare judge | asked 0, skipped 24: the 7-day cap still counts Saturday's rows, as M6 section 5 said |
+   | Paper | review date **2 Dec, the run day**, 20 reviewed, 25 failed, 0 skipped (B-161's trigger, below) |
+   | Errors | none; the price sync listed one failure (not read; probably today's bhavcopy, which is out after the close [I]) |
+
+3. **The shelf, before and after** [measured, `shelf.json`]:
+
+   | | 28 Nov (before) | 2 Dec (after) |
+   |---|---|---|
+   | Active ideas | 39 | **45** (the cap; 99 ever, 54 dropped) |
+   | Sector keys; most in one | 14; 6 (3 keys at 6) | 15; 6 (4 keys at 6, none over) |
+   | Latest dive over 30 days | 3 | 3 |
+   | Added that day: all BUY, lowest conviction | 21 Nov: 25, 0.55; 28 Nov: 9, 0.62 | 2 Dec: 9, 0.60 |
+
+   The shelf is full: next Saturday a new BUY idea can only displace a weaker one. **27 of the 45
+   active ideas are on the managed list** (held or promoted), so about 18 are ideas waiting.
+4. **The three re-dives that were due were not made** (`redive_calls` 0, also 2 of 3 on 28 Nov):
+   all three ideas are on the managed list, and the re-dive loop skips a managed stock unless it
+   was sold (`deep_dive.py:185`, a debug line only). A held stock's dive therefore ages and the
+   idea rotates out at the stale limit. It changes no buy (a held stock is not bought again):
+   BACKLOG **B-162**.
+5. **PR-037-W2, the shelf side** (the row stays open for its digest half): after two Saturdays the
+   shelf held 39 active ideas (pass: at most 45, at least 35), at most 6 to a sector key (pass),
+   and every idea added on 21 and 28 Nov was a BUY at 0.55 or more that its own dive rated (24 of
+   the 25 added on 21 Nov show that day; the 25th is probably the idea re-dived on 28 Nov, which moves its date [I]).
+   The score-history and digest halves ("ideas offered a day", holdings) are not read.
+6. **Cost** [inferred]: 24 dives at PR-035's mean $0.0108 is about $0.26. The paper stage ran 45
+   reviews; its cost is not read.
+7. **First offered** [inferred from the rule]: the nine new ideas were dived on 2 Dec, so the
+   16:30 review of Thu 3 Dec is their first.
+8. **B-161's trigger is seen:** `paper.review_date` equals the run day with 20 ideas reviewed.
+   It became card **FIX-048** (paper only).
+
+**Lane:** light (a read-only production trigger the owner named, and records); no code changed, so
+no Opus check of a diff. **Accepted without a fresh-session review.** Base revision `9de14a4`.
+
+**Tests and guards.** No code changed and no test was written. `.stockai/bin/python
+scripts/ci/guarded_suite.py`, 11:52 to 12:19 IST, on the staged tree: **PASS.** Main step 9,149
+passed, 5 skipped, 1 xfailed (390 s); browser step 62 passed (844 s). Peak anon 1,409 MB in the
+main step and 2,035 MB in the browser step (limit 2,400); no process left behind. Box check
+"nothing new" before the run, before the suite and after it. Guards on the staged tree: watches OK
+(53 open, each with its STATE row), deletions OK (44 listed), broad-except OK (132 grandfathered),
+KT docs check no errors. HANDOFF's current section is 8,162 bytes (limit 8 KB); `next_phase` 361
+characters (limit 600). This section was written after the suite ran; it is the only difference
+from the tree the suite tested.
+
+**Manifest** (documents only): `docs/planning/PI-2026-09/` `BACKLOG.md` (B-161's trigger seen, B-162),
+`HANDOFF.md`, `STATE.json`, this receipt, `stories/FIX-048.md` (new); `docs/modules/M6-discovery.md`
+(the catch-up's facts). Raw reads stay in `analysis_data/pr037-catchup-1202/` (git-ignored): the probe
+scripts, `before.txt`, `after.txt`, `after-shelf.txt`, `result_more.txt`.

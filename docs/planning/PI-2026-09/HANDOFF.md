@@ -1,19 +1,20 @@
-# Current handoff - 2026-12-02 (MOD-6 done; FIX-047 before Sat 5 Dec; email dead since 26 Nov; next PR-037's catch-up)
+# Current handoff - 2026-12-02 (PR-037's catch-up made; FIX-047 before Sat 5 Dec; email dead since 26 Nov; next FIX-047)
 
 ## Now
 
-- **Next: PR-037's catch-up** (`POST /discovery/run`, a weekday 09:30–14:00 IST, your word of
-  1 Dec) when the clock is inside it; then **[FIX-047](stories/FIX-047.md)**, then MOD-7. If the
-  permission check refuses the run (as on 20 Nov), it waits for an attended session.
+- **Next: [FIX-047](stories/FIX-047.md)**, then MOD-7. **PR-037's catch-up ran today** (receipt
+  [rollout of 2 Dec](evidence/PR-037-implementation.md)): `POST /discovery/run` 202 at 09:47 IST, ended
+  11:40; 24 dives, 9 added, **the shelf 39 to 45 active, full**; no error; the insider read complete.
+  27 of the 45 ideas are held stocks, so about 18 wait to be bought (first offered at 3 Dec's 16:30
+  review). 3 due re-dives were skipped because the stocks are held (B-162). The paper stage graded
+  2 Dec before the close (B-161, now [FIX-048](stories/FIX-048.md), P3). `PR-037-W2`: shelf side passes.
 - **FIX-047** (MOD-6's Opus check, reproduced): the weekly discovery job's record takes `int()` of
   two lists (`scheduler.py:819-820`): **Sat 5 Dec 12:30 would be recorded `failed` with a false "job
   crashed" alert** (every stage still runs). **Push the fix in a window on 3, 4 or 5 Dec**, or expect
   it. Watch `FIX-047-W1` from 5 Dec 14:30.
-- **MOD-6 done** ([receipt](evidence/MOD-6.md); [deep dive](../../modules/M6-discovery.md); documents
-  only, an Opus check). B-157: the shelf is held in memory (a drop or promote during the paper stage
-  is written over; a restart loses the dives); B-158: nothing reads the paper lane; B-159: top 60 cut
-  before the memo filter; B-160: a dark signal and an unchecked third of the shortlist tell nobody;
-  B-161. **MOD-5 done** ([receipt](evidence/MOD-5.md)): **no email since 26 Nov** (B-156); B-152 to B-155.
+- **MOD-6 done** ([receipt](evidence/MOD-6.md); [deep dive](../../modules/M6-discovery.md)): B-157 to
+  B-161 (the shelf held in memory; nothing reads the paper lane). **MOD-5 done**
+  ([receipt](evidence/MOD-5.md)): **no email since 26 Nov** (B-156); B-152 to B-155.
 - **Ran 2 Dec** (your word of 1 Dec): PR-005's backfill wrote 11 cases, PR-007's worded 64 trades.
 - **SHADOW-1 done** ([review](evidence/SHADOW-1-review.md); `df86e92`, **not deployed**): two
   shadow shelves beside each run's additions; nothing bought. `SHADOW-1-W1` from Mon 7 Dec (if
@@ -25,11 +26,11 @@
 - **FIX-046 done** ([receipt](evidence/FIX-046.md); live). Watch `FIX-046-W1` from Tue 8 Dec. B-148.
 - **FLOOR-1 done** ([review](evidence/FLOOR-1-review.md); `c4e00ac`, **live**): cash above
   the ₹10,000 floor held in NIFTYBEES. The 16:30 review parks about ₹18.8 L (30 Nov's
-  figures). Watch `FLOOR-1-W1` from Tue 8 Dec; B-145 to B-147. Rollback: switch off, one review, then the code.
+  figures). Watch `FLOOR-1-W1` from Tue 8 Dec; B-145 to B-147.
 - **FIX-038 done** ([review](evidence/FIX-038-review.md); `998f50c`, live): stops 3 × ATR within
-  12–18%; replay: **no first-run sale or trim**. Watch `FIX-038-W1` from today's 16:30 review.
+  12–18%; replay: **no first-run sale or trim**. Watch `FIX-038-W1`.
 - **LOG-2 done** ([C2 review](evidence/LOG-2-C2-review.md); `eb659b3`, C2 live): watches
-  `LOG-2-W1` to `W4` (`W4` from today's 16:30). B-96 to B-100.
+  `LOG-2-W1` to `W4`. B-96 to B-100.
 - **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner cannot be switched off
   yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
 - **SA-036** (A, C, D done and deployed): `W3` passed 1 Dec; `W1` from 2 Dec; `W2` after a week
@@ -42,10 +43,9 @@
   `PR-043-W2` (4 Dec; B-62 deploys first).
 - **Production reads:** read-only at your standing word; spending or writing needs yours. **Box:**
   full suite only via `guarded_suite.py`; thread tests under 100; after a redeploy check `~/devbox/boot.log`.
-- **Git:** live since 2 Dec: `040f217` (04:12 IST; Railway `b8643fd5`, `/health` 200), CI green
-  (run 46762605977).
-  Unpushed on `main`: the records commits since, SHADOW-1's merge `df86e92`, MOD-5 and
-  MOD-6 (push pending: the runner, in the window).
+- **Git:** live since 2 Dec: `040f217` (04:12 IST; Railway `b8643fd5`, `/health` 200 at 11:45), CI green
+  (run 46762605977). Unpushed on `main`: the records commits since, SHADOW-1's merge `df86e92`, MOD-5,
+  MOD-6 and this one (push pending: the runner, in the window).
 
 ## Waits for you
 

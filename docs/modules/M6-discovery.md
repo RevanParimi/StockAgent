@@ -9,9 +9,11 @@ Card [MOD-6](../planning/PI-2026-09/stories/MOD-6.md). How each fact was found:
 | **[L]** | Reproduced on the build box with the real classes in a temporary folder; no model or network call |
 | **[I]** | Inferred from [C] or [M]. Not seen happen |
 
-**The last run measured is Saturday 28 Nov.** The next planned run is PR-037's catch-up
-(`POST /discovery/run`, a weekday 09:30 to 14:00 IST, STATE `next_phase`): the first run in the console
-archive (it starts 30 Nov) and the first on FIX-036's insider reads, but it writes no `job_runs` row. The
+**The last Saturday run measured is 28 Nov.** PR-037's catch-up (`POST /discovery/run`) ran after these
+figures were read, on Wed 2 Dec, 09:47 to 11:40 IST: the first run in the console archive (it starts 30
+Nov) and the first on FIX-036's insider reads (all 591 filings read, `complete` true); 24 dives, 9
+added, the shelf 39 to 45; no `job_runs` row. Every figure below is the state before it
+([receipt](../planning/PI-2026-09/evidence/PR-037-implementation.md), "Rollout, Wed 2 Dec"). The
 next scheduled run is Saturday 5 Dec, 12:30 IST: the first in `job_runs` (starts 29 Nov) and, if
 SHADOW-1 is deployed by then, the first shadow-shelf row. **As the code stands it would be recorded
 `failed` and raise a false "crashed" alert (FIX-047, section 1.1).** Section 8 says what each should show.
@@ -55,7 +57,7 @@ from the shelf's fresh ideas at each 16:30 review. Four things hold the rest tog
 | **B-158** | Nothing reads the paper lane's results; "failed" mostly means a new idea's first review; 47 of its 86 stock folders belong to ideas long dropped and are never removed; it costs up to 45 analyses a Saturday outside the budget | no (cost and noise) |
 | **B-159** | The screen cuts to 60 before taking out stocks dived in the last 30 days: 8, 12, 15, 22, 32 of the 42 to 62 candidates on the last five Saturdays **[M]**; the budget of 45 bought 30 dives (29 new) on 28 Nov | latent (how many ideas) |
 | **B-160** | A signal can go dark and nothing says so: the insider signal was dark in the 20 and 27 Nov screens while the job read `ok` (errors empty) and no watchdog check covers it; 29 to 43 of the shortlist (43 of 120 on 27 Nov) had no readable pledge row in each screen since 23 Oct **[M]** | latent (ranking) |
-| **B-161** | A weekday manual run (the PR-037 catch-up is one) reviews "today" in the paper stage, before today's close; what a paper review does with it is not known | no (paper) |
+| **B-161** | A weekday manual run (the PR-037 catch-up is one) reviews "today" in the paper stage, before today's close; confirmed on 2 Dec (`paper.review_date` the run day, 20 reviewed, 25 failed), now FIX-048; what a paper review does with it is not read | no (paper) |
 
 Also measured and recorded below: all five Saturdays completed with no entry in the run's `errors`; the
 insider signal read all 148, 201 and 293 filings on 31 Oct, 7 and 14 Nov, and left 188 of 458 and 341 of 567 unread
@@ -242,7 +244,7 @@ A **manual run on a weekday** (the PR-037 catch-up is one) differs from Saturday
 of the Friday before (the earlier version is kept, C2), where a Saturday's is the Friday's too; the
 paper stage reviews `on` itself when it is a trading day (`paper_lane.py:31-35`, B-161); and the bare
 judge's 20-in-7-days cap counts the Saturday's rows still inside the window (`bare_judge.py:116-124`),
-so a catch-up on the Wednesday after a Saturday that asked 20 gets none. It writes no `job_runs` row.
+so a catch-up on the Wednesday after a Saturday that asked 20 gets none (2 Dec: asked 0, skipped 24). It writes no `job_runs` row.
 
 ## 6. Settings
 
@@ -310,7 +312,7 @@ to 8 on production, command 1 on the 28 Nov result line from Railway's saved log
 holds no Saturday run yet). The script is `analysis_data/mod6-reads-1202/m6_checks.sh`, its output
 `out/m6_checks.txt`. What each should show:
 
-1. **The last run's counts**: one line a run in the console archive (the catch-up's, then 5 Dec's); compare to the
+1. **The last run's counts**: one line a run in the console archive (the catch-up's is in the receipt; then 5 Dec's); compare to the
    table in 1.2. After 5 Dec expect `insider complete True`, `dark []` if FIX-036 works; `paper` with a
    large `failed` is normal (new ideas).
 2. **The job record**: `0 rows` today. From 5 Dec one row: **`failed` with `TypeError` until FIX-047 is deployed**, then `ok` or `partial`.
@@ -350,4 +352,4 @@ days after its latest dive, `shelf.py:1055-1072`; a stock sold and bought back n
 | 2 | Is the paper lane worth keeping, and if so what reads it? Nothing does today; it costs analyses, 20.6 MB and live-tree writes | B-158 |
 | 3 | Should the screen skip stocks dived in the last 30 days (and the managed and the shelved) before it cuts to 60, so the budget buys new companies? | B-159 |
 | 4 | Should a dark signal, and a guard that cannot read a third of the shortlist, mark the run `partial` or reach the watchdog? | B-160 |
-| 5 | What does the paper stage do when run before today's close? The catch-up on a weekday will show | B-161 |
+| 5 | What does the paper stage do when run before today's close? It reviewed the run day itself (2 Dec: 20 reviewed, 25 failed); what its rows hold is FIX-048's step 1 | B-161 |

@@ -1,51 +1,51 @@
-# Current handoff - 2026-12-02 (MOD-5 done; email dead since 26 Nov; next PR-037's catch-up, then MOD-6)
+# Current handoff - 2026-12-02 (MOD-6 done; FIX-047 before Sat 5 Dec; email dead since 26 Nov; next PR-037's catch-up)
 
 ## Now
 
 - **Next: PR-037's catch-up** (`POST /discovery/run`, a weekday 09:30–14:00 IST, your word of
-  1 Dec); a session that starts before 09:30 takes [MOD-6](stories/MOD-6.md) first. If the
-  permission check refuses it (as on 20 Nov), it waits for an attended session.
-- **MOD-5 done** ([receipt](evidence/MOD-5.md); [deep dive](../../modules/M5-portfolio.md); documents
-  only, an Opus check, no fresh-session review). Found: **no email since 26 Nov** (B-156; push works);
-  holiday re-runs write advice and switch rows twice (B-152); a 5,000-row auditor window (B-153); a
-  percent dividend skipped, nothing missed yet (B-154); a 2,000-row ledger read (B-155).
-- **Ran 2 Dec** (your word of 1 Dec): PR-005's backfill wrote 11 cases, PR-007's worded 64 trades
-  (their receipts).
+  1 Dec) when the clock is inside it; then **[FIX-047](stories/FIX-047.md)**, then MOD-7. If the
+  permission check refuses the run (as on 20 Nov), it waits for an attended session.
+- **FIX-047** (MOD-6's Opus check, reproduced): the weekly discovery job's record takes `int()` of
+  two lists (`scheduler.py:819-820`): **Sat 5 Dec 12:30 would be recorded `failed` with a false "job
+  crashed" alert** (every stage still runs). **Push the fix in a window on 3, 4 or 5 Dec**, or expect
+  it. Watch `FIX-047-W1` from 5 Dec 14:30.
+- **MOD-6 done** ([receipt](evidence/MOD-6.md); [deep dive](../../modules/M6-discovery.md); documents
+  only, an Opus check). B-157: the shelf is held in memory (a drop or promote during the paper stage
+  is written over; a restart loses the dives); B-158: nothing reads the paper lane; B-159: top 60 cut
+  before the memo filter; B-160: a dark signal and an unchecked third of the shortlist tell nobody;
+  B-161. **MOD-5 done** ([receipt](evidence/MOD-5.md)): **no email since 26 Nov** (B-156); B-152 to B-155.
+- **Ran 2 Dec** (your word of 1 Dec): PR-005's backfill wrote 11 cases, PR-007's worded 64 trades.
 - **SHADOW-1 done** ([review](evidence/SHADOW-1-review.md); `df86e92`, **not deployed**): two
-  shadow shelves beside each discovery run's additions; nothing bought. `SHADOW-1-W1` from Mon 7 Dec
-  (if deployed by 4 Dec); `SHADOW-1-R1` from 4 Apr 2027; switching needs your word. B-151.
-- **Live since Wed 2 Dec** (the runner's pushes): `1184223` (03:33 IST) and `040f217` (04:12;
-  Railway `b8643fd5`, `/health` 200).
+  shadow shelves beside each run's additions; nothing bought. `SHADOW-1-W1` from Mon 7 Dec (if
+  deployed by 4 Dec); `SHADOW-1-R1` from 4 Apr 2027; switching needs your word. B-151.
 - **YARD-1 done** ([review](evidence/YARD-1-review.md); `de77014`, live): ideas and holdings against
   companies their size. Watch `YARD-1-W1` from Mon 7 Dec. B-150.
 - **FLOOR-2 done** ([review](evidence/FLOOR-2-review.md); `0c83f15`, live), shadow only: nothing
   traded. **B-149** before its 1 Jan 2027 read; `FLOOR-2-S1` from 1 Jan; switching on needs your word.
 - **FIX-046 done** ([receipt](evidence/FIX-046.md); live). Watch `FIX-046-W1` from Tue 8 Dec. B-148.
 - **FLOOR-1 done** ([review](evidence/FLOOR-1-review.md); `c4e00ac`, **live**): cash above
-  the ₹10,000 floor held in NIFTYBEES. **Today's 16:30 review parks about ₹18.8 L** (30 Nov's
+  the ₹10,000 floor held in NIFTYBEES. The 16:30 review parks about ₹18.8 L (30 Nov's
   figures). Watch `FLOOR-1-W1` from Tue 8 Dec; B-145 to B-147. Rollback: switch off, one review, then the code.
 - **FIX-038 done** ([review](evidence/FIX-038-review.md); `998f50c`, live): stops 3 × ATR within
   12–18%; replay: **no first-run sale or trim**. Watch `FIX-038-W1` from today's 16:30 review.
 - **LOG-2 done** ([C2 review](evidence/LOG-2-C2-review.md); `eb659b3`, C2 live): watches
   `LOG-2-W1` to `W4` (`W4` from today's 16:30). B-96 to B-100.
-- **Box, 30 Nov:** the task cap was hit (fixed in LOG-1). **28 Nov reads:** `PR-032-C1` passed
-  (PR-032 waits for its bench); `PR-038-R1` an early fail.
 - **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner cannot be switched off
   yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
 - **SA-036** (A, C, D done and deployed): `W3` passed 1 Dec; `W1` from 2 Dec; `W2` after a week
   of 16:30 runs. B-80, B-82. Step B: 1 Dec's 09:00 forecast built 42 of 42 (`ok`, 09:59).
 - **Watches not yet read:** `LOG-2-W1`, `W2`, `W3`'s last line, `SA-035-W1`; `PR-014-D1` needs its
   own phase, before PR-019 (deadline 15 Dec).
-- **Order:** MOD-6 to ATLAS-8, each [deep dive](../../modules/README.md) before
-  the writing that draws on it; ATLAS-9 at your word; then FIX-037, FIX-039 to FIX-045 and the
-  queue to PR-010. PR-019 (once `PR-014-D1` is read) and SA-036 step B come before PR-010;
-  PR-044 after `PR-043-W2` (4 Dec). Left of your 28 Nov order: `PR-032-B1`, after `PR-043-W2`
-  and the deploy with B-62.
+- **Order:** MOD-7 to ATLAS-8, each [deep dive](../../modules/README.md) before the writing that
+  draws on it; ATLAS-9 at your word; then FIX-037, FIX-039 to FIX-045 and the queue to PR-010
+  (PR-019 once `PR-014-D1` is read, and SA-036 step B, come first); PR-044 and `PR-032-B1` after
+  `PR-043-W2` (4 Dec; B-62 deploys first).
 - **Production reads:** read-only at your standing word; spending or writing needs yours. **Box:**
   full suite only via `guarded_suite.py`; thread tests under 100; after a redeploy check `~/devbox/boot.log`.
-- **Git:** CI green on `040f217` (run 46762605977) and `1184223` (run 46755630433).
-  Unpushed on `main`: the records commits since, SHADOW-1's merge `df86e92`, its review's tests
-  and MOD-5 (push pending: the runner, in the window).
+- **Git:** live since 2 Dec: `040f217` (04:12 IST; Railway `b8643fd5`, `/health` 200), CI green
+  (run 46762605977).
+  Unpushed on `main`: the records commits since, SHADOW-1's merge `df86e92`, MOD-5 and
+  MOD-6 (push pending: the runner, in the window).
 
 ## Waits for you
 
@@ -53,14 +53,12 @@
   the 27 and 30 Nov and 1 Dec digests came by push only). Look at the SMTP account and the Railway
   plan, or say "look at the mail" and MOD-9 reads the channel.
 - **Before 31 Dec, 2027's NSE holidays (B-103):** production's 2027 list has only the six fixed
-  national dates. If the 31 Dec fetch from NSE fails, closed days like Holi would count as trading
-  days (inferred). The fix goes in the code's built-in list; when NSE publishes 2027, say "do the
-  2027 holidays". On 1 Jan, if the six are still all, it becomes a card.
+  dates; if the 31 Dec fetch fails, closed days like Holi would count as trading days (inferred).
+  When NSE publishes 2027, say "do the 2027 holidays". On 1 Jan, if still six, it becomes a card.
 - **Optional, LOG-2's disposable list** ([DELETIONS.md](../../modules/DELETIONS.md), B-99): chat
-  turns kept past 7 days, working memory and refused model proposals dropped, push subscriptions
-  and caches written over. Say if any should change. Price files past 550 sessions stay deleted
-  unless you want them (4 MB a month).
-- **The Atlas:** open [atlas.html](../../architecture-map/atlas.html): M1 to M4 are written (M5's deep dive is not yet a chapter); the cards go on unless you redirect. ATLAS-9 waits for "retire the
+  turns past 7 days, working memory, refused model proposals, push subscriptions and caches. Say
+  if any should change; price files past 550 sessions stay deleted unless you want them.
+- **The Atlas:** open [atlas.html](../../architecture-map/atlas.html): M1 to M4 are written (M5 and M6 are not yet chapters); the cards go on unless you redirect. ATLAS-9 waits for "retire the
   3D map".
 - **[FIX-037](stories/FIX-037.md)** (a failed NSE close kept for the day) stays after the
   Atlas; say "FIX-037 first" to move it up.
@@ -75,8 +73,8 @@
 - **PR-007:** read the reasons (guide 11-Q) and keep three examples; earlier trades are worded now.
 - **Lenses** go on only at your word after the bench (B-61). **Optional:** remove the weekly
   off-site-copy watchdog line.
-- **Serper's credits may lapse about 13 Dec** (inferred; B-88): check the expiry on the
-  serper.dev dashboard and buy before it (29,054 left on 29 Nov, about 146 a day).
+- **Serper's credits may lapse about 13 Dec** (inferred; B-88): check the expiry on serper.dev and
+  buy before it (29,054 left on 29 Nov, about 146 a day).
 - **SA-035 A is deployed:** set a monthly credit limit on the production OpenRouter key (decision
   D3, openrouter.ai/settings/keys), or the 06:25 read cannot warn (guide 12-O).
 

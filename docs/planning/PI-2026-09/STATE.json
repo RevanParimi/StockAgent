@@ -9,8 +9,8 @@
     "production_modified": false
   },
   "active_task": null,
-  "next_task": "MOD-6",
-  "next_phase": "2 Dec 08:40: MOD-5 done (docs/modules/M5-portfolio.md; BACKLOG B-152 to B-156; no email has been delivered since 26 Nov, B-156, needs the owner). NEXT PR-037's catch-up run (POST /discovery/run, a weekday 09:30-14:00 IST, CLAUDE.md section 9; a session that starts before 09:30 takes MOD-6, and the catch-up goes to the first session inside the window), then MOD-6. SHADOW-1 and these records are unpushed: push pending (the runner, in the window). Read HANDOFF.md.",
+  "next_task": "FIX-047",
+  "next_phase": "2 Dec 09:30: MOD-6 done (docs/modules/M6-discovery.md; BACKLOG B-157 to B-161). FOUND FIX-047: the weekly discovery job's record raises TypeError on every normal run (int of a list), so Sat 5 Dec would record failed and send a false crash alert; push it in a window on 3, 4 or 5 Dec. NEXT PR-037's catch-up run (POST /discovery/run, a weekday 09:30-14:00 IST) if the clock is inside it, else FIX-047; then MOD-7. Records unpushed: push pending (the runner, in the window). Read HANDOFF.md.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -3378,6 +3378,25 @@
       "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
     {
+      "id": "FIX-047",
+      "title": "The weekly discovery job's record no longer crashes on a normal run",
+      "story": "docs/planning/PI-2026-09/stories/FIX-047.md",
+      "sprint": "routed",
+      "points": 1,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "MOD-6's Opus check (autopilot 1202-0850-p3, 2 Dec 2026): scheduler.py:819-820 takes int() of shelf.added and paper.reviewed, which are lists of symbols; reproduced twice with the real job method and the funnel stubbed: TypeError, so Saturday 5 Dec (the first scheduled run the job table records) would be written failed and a false crashed alert sent",
+      "depends_on": [],
+      "lane": "light",
+      "review_lane": "light: the job's own record and an ops alert, no buy, sell, size or grade; accepted in its own conversation on the full suite and the guards (AGENTS.md step 4); an Opus check of the diff when Sonnet builds",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {"status": "pending_observation", "evidence": "Before Sat 5 Dec 12:30 IST the fix must be pushed in a window on 3, 4 or 5 Dec; the watch FIX-047-W1 (card step 4) reads the 5 Dec row of discovery_weekly in job_runs."},
+      "blocked_reason": null
+    },
+    {
       "id": "FLOOR-2",
       "title": "The active share grows only on measured edge (in shadow first)",
       "story": "docs/planning/PI-2026-09/stories/FLOOR-2.md",
@@ -3469,20 +3488,18 @@
       "points": 2,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "done",
       "origin": "The owner's word of 29 Nov 2026 in a manual session: 'lets create new folder, lets add details of each modules there like this logs etc, put them as new task(s), so that we can dig deep on complex understandings in each module seperately' (folder docs/modules/, template in its README)",
       "depends_on": [],
       "lane": "light",
       "review_lane": "light: documentation only (docs/modules/); production read-only at the owner's standing word (CLAUDE.md section 9); an Opus subagent checks the claims; accepted in its own conversation on the doc guards",
-      "sequencing_note": "Owner, 29 Nov 2026: LOG-1 and LOG-2 first (every redeploy erases logs); each module's deep dive before the Atlas writing that draws on it; dated production checks keep their dates.",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/MOD-6.md",
+      "routed_findings": "FIX-047 (the weekly job's record raises TypeError on every normal run: int() of a list, scheduler.py:819-820); BACKLOG B-157 to B-161 (the shelf held in memory overwrites a drop or promote and a restart loses the dives; nothing reads the paper lane; the screen cuts to 60 before the memo filter; a dark signal and a third of the shortlist unchecked for pledge tell nobody; a weekday run's paper stage reviews before the close)",
       "review_receipt": null,
       "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_applicable",
-        "evidence": "Documentation (docs/modules); nothing the app runs or ships."
-      },
-      "blocked_reason": null
+      "production_verification": {"status": "not_applicable", "evidence": "Documentation (docs/modules); nothing the app runs or ships."},
+      "blocked_reason": null,
+      "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
     {
       "id": "MOD-7",
@@ -6371,6 +6388,10 @@
     {
       "date": "2026-12-02",
       "event": "MOD-5 accepted without a fresh-session review (autopilot 1202-0747-p2, light; base a43f77f): docs/modules/M5-portfolio.md, the deep dive into M5, the portfolio, with read-only production counts at the owner's standing word (deploy b8643fd5, the morning of 2 Dec) and a live NSE read of the 30 held stocks' corporate actions. An Opus check: accept after fixes, fixed; it caught a wrong fix key for B-152 (a switch row is one of five pairs a holding a day), the mislabelled cause of the 91 percent-dividend warnings (59 are the 23:45 audit, five callers parse), a wrong claim that the managed-list cap stops a sale, an over-strong 'every step is non-fatal', and the job status words. BACKLOG B-152 to B-156: a weekday NSE holiday makes the next run review the same session again and write its advice and switch rows twice (20 and 98 rows on 5 dates); the auditor reads the newest 5,000 switch rows (the 60-session grade of rows from about mid-October is lost from about 7 January); a percent-of-face-value dividend is skipped (nothing missed yet); six 2,000-row ledger reads; and no email delivered since 26 Nov (31 dead, push works; needs the owner). No card, no code changed. next_task MOD-6."
+    },
+    {
+      "date": "2026-12-02",
+      "event": "MOD-6 accepted without a fresh-session review (autopilot 1202-0850-p3, light; base e83c523): docs/modules/M6-discovery.md, the deep dive into M6, discovery, with read-only production counts at the owner's standing word (deploy b8643fd5, the morning of 2 Dec), Railway's saved logs of the five Saturdays 31 Oct to 28 Nov and a local reproduction of the shelf overwrite. An Opus check: accept after fixes, fixed; it found FIX-047 (the scheduler's record of the weekly job calls int() on two lists, scheduler.py:819-820, so any run that adds an idea or reviews a paper idea is recorded failed and sends a false crashed alert; reproduced; Sat 5 Dec would be the first), a wrong claim about a missing config.yaml (the weekly job would not be scheduled at all), the listing-failure row, the paper stage's length (26 to 52 minutes, not 10 to 52), the pledge counts (80, not 120, before 20 Nov) and eight missing failure rows. BACKLOG B-157 to B-161: the shelf held in memory (a drop or promote during the paper stage is written over, reproduced; a restart before the dives end loses them); nothing reads the paper lane; the screen cuts to 60 before the memo filter (15 of 45 calls unused on 28 Nov); a dark signal and a third of the shortlist unchecked for pledge tell nobody; a weekday run's paper stage reviews before the close. DELETIONS.md: the dive memo's other-company forget added. No code changed. next_task FIX-047."
     }
   ]
 }

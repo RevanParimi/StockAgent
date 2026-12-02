@@ -7,6 +7,16 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+- **Moved 2 Dec 2026 by MOD-8** (from the current section):
+
+- **FIX-046 done** ([receipt](evidence/FIX-046.md); live). Watch `FIX-046-W1` from Tue 8 Dec. B-148.
+
+- **FIX-038 done** ([review](evidence/FIX-038-review.md); `998f50c`, live): stops 3 × ATR within
+  12–18%; replay: **no first-run sale or trim**. Watch `FIX-038-W1`.
+
+- **LOG-2 done** ([C2 review](evidence/LOG-2-C2-review.md); `eb659b3`, C2 live): watches
+  `LOG-2-W1` to `W4`. B-96 to B-100.
+
 - **Moved 1 Dec 2026 by FIX-046** (from the current section):
 
 - **ATTR-1 done** (`f6042fe`): the ideas' gap to the NIFTY 50 is size; the book's is idle cash.

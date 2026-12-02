@@ -1,19 +1,21 @@
-# Current handoff - 2026-12-02 (MOD-7 done; FIX-047 done, push by 5 Dec; email dead since 26 Nov; next MOD-8)
+# Current handoff - 2026-12-02 (MOD-8 done; FIX-047 done, push by 5 Dec; email dead since 26 Nov; IPO gate 31 Dec; next ATLAS-5)
 
 ## Now
 
-- **Next: [MOD-8](stories/MOD-8.md)**. **MOD-7 done** ([receipt](evidence/MOD-7.md); [deep
-  dive](../../modules/M7-events.md); Opus checked): B-163 (news: first 30 stocks only), **B-164 (no alert when the event feed degrades: 18 `partial` runs, 16 to
-  27 Nov, unnoticed)**, B-165 (what the 18:30 run is for: your choice), B-166. No NSE label has sold a holding yet.
+- **Next: [ATLAS-5](stories/ATLAS-5.md)** (M5 to M8's writing; MOD-5 to MOD-8 are done). **MOD-8 done**
+  ([receipt](evidence/MOD-8.md); [deep dive](../../modules/M8-ipo.md); Opus checked): the verdict half reaches no money.
+  **B-167** (a dead NSE feed raises no IPO alert; a fresh stamp on a stale cache), **B-168** (10 of 31 issues
+  never get the post-close verdict the gate counts; none of the 3 closes since 3 Nov did), B-169 to B-171.
+  MOD-5 to MOD-7 done ([M5](../../modules/M5-portfolio.md), [M6](../../modules/M6-discovery.md),
+  [M7](../../modules/M7-events.md)): B-152 to B-166, **B-164 (no alert when the event feed degrades)**;
+  **no email since 26 Nov (B-156)**. No NSE label has sold a holding yet.
 - **PR-037's catch-up ran 2 Dec** ([receipt](evidence/PR-037-implementation.md)): 24 dives, 9 added, **the
-  shelf 39 to 45 active, full**; no error; 27 of the 45 are held, about 18 wait to be bought (from 3 Dec); 3 re-dives
-  skipped as held (B-162); its paper stage graded before the close ([FIX-048](stories/FIX-048.md)). `PR-037-W2`: shelf side passes.
-- **FIX-047 done, not deployed** ([receipt](evidence/FIX-047.md); Opus checked): the weekly
-  discovery job's record took `int()` of two lists. **Push it in a window on 3, 4 or 5 Dec** (the
-  runner's 3 Dec 00:10 push), or **Sat 5 Dec 12:30's run is recorded `failed` with a false "job
-  crashed" alert** (every stage still runs). Watch `FIX-047-W1` from 5 Dec 16:00 (no row yet is not a fail).
-- **MOD-6, MOD-5 done** ([M6](../../modules/M6-discovery.md), [M5](../../modules/M5-portfolio.md)): B-157 to
-  B-161; **no email since 26 Nov** (B-156), B-152 to B-155.
+  shelf 39 to 45, full**; 27 of the 45 are held, about 18 wait to be bought (from 3 Dec); 3 re-dives
+  skipped as held (B-162); paper stage graded before the close ([FIX-048](stories/FIX-048.md)). `PR-037-W2`: shelf side passes.
+- **FIX-047 done, not deployed** ([receipt](evidence/FIX-047.md); Opus checked): the weekly discovery
+  job's record took `int()` of two lists. **Push it in a window on 3, 4 or 5 Dec** (the runner's 3 Dec
+  00:10 push), or **Sat 5 Dec's run is recorded `failed` with a false "job crashed" alert**. Watch
+  `FIX-047-W1` from 5 Dec 16:00 (no row yet is not a fail).
 - **SHADOW-1 done** ([review](evidence/SHADOW-1-review.md); `df86e92`, **not deployed**): two
   shadow shelves beside each run's additions; nothing bought. `SHADOW-1-W1` from Mon 7 Dec (if
   deployed by 4 Dec); `SHADOW-1-R1` from 4 Apr 2027; switching needs your word. B-151.
@@ -21,29 +23,24 @@
   companies their size. Watch `YARD-1-W1` from Mon 7 Dec. B-150.
 - **FLOOR-2 done** ([review](evidence/FLOOR-2-review.md); `0c83f15`, live), shadow only: nothing
   traded. **B-149** before its 1 Jan 2027 read; `FLOOR-2-S1` from 1 Jan; switching on needs your word.
-- **FIX-046 done** ([receipt](evidence/FIX-046.md); live). Watch `FIX-046-W1` from Tue 8 Dec. B-148.
 - **FLOOR-1 done** ([review](evidence/FLOOR-1-review.md); `c4e00ac`, **live**): cash above
   the ₹10,000 floor held in NIFTYBEES. The 16:30 review parks about ₹18.8 L (30 Nov's
   figures). Watch `FLOOR-1-W1` from Tue 8 Dec; B-145 to B-147.
-- **FIX-038 done** ([review](evidence/FIX-038-review.md); `998f50c`, live): stops 3 × ATR within
-  12–18%; replay: **no first-run sale or trim**. Watch `FIX-038-W1`.
-- **LOG-2 done** ([C2 review](evidence/LOG-2-C2-review.md); `eb659b3`, C2 live): watches
-  `LOG-2-W1` to `W4`. B-96 to B-100.
 - **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner cannot be switched off
   yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
 - **SA-036** (A, C, D done and deployed): `W3` passed 1 Dec; `W1` from 2 Dec; `W2` after a week
   of 16:30 runs. B-80, B-82. Step B: 1 Dec's 09:00 forecast built 42 of 42 (`ok`, 09:59).
 - **Watches not yet read:** `LOG-2-W1`, `W2`, `W3`'s last line, `SA-035-W1`; `PR-014-D1` needs its
   own phase, before PR-019 (deadline 15 Dec).
-- **Order:** MOD-8 to ATLAS-8, each [deep dive](../../modules/README.md) before the writing that
+- **Order:** ATLAS-5 to ATLAS-8 and MOD-9 to MOD-12, each [deep dive](../../modules/README.md) before the writing that
   draws on it; ATLAS-9 at your word; then FIX-037, FIX-039 to FIX-045 and the queue to PR-010
   (PR-019 once `PR-014-D1` is read, and SA-036 step B, come first); PR-044 and `PR-032-B1` after
   `PR-043-W2` (4 Dec; B-62 deploys first).
-- **Production reads:** read-only at your standing word; spending or writing needs yours. **Box:**
-  full suite only via `guarded_suite.py`; thread tests under 100; after a redeploy check `~/devbox/boot.log`.
-- **Git:** live since 2 Dec: `040f217` (04:12 IST; Railway `b8643fd5`, `/health` 200 at 11:45), CI green
-  (run 46762605977). Unpushed on `main`: SHADOW-1's merge `df86e92`, the backfills, MOD-5 to MOD-7,
-  PR-037's run and FIX-047 (push pending: the runner, in the window).
+- **Production reads:** read-only at your standing word; spending or writing needs yours. **Box:** full
+  suite only via `guarded_suite.py`; thread tests under 100; after a redeploy read `~/devbox/boot.log`.
+- **Git:** live since 2 Dec: `040f217` (Railway `b8643fd5`, `/health` 200 at 11:45), CI green (run
+  46762605977). Unpushed on `main`: SHADOW-1's merge `df86e92`, the backfills, MOD-5 to MOD-8, PR-037's
+  run and FIX-047 (the runner pushes in the window).
 
 ## Waits for you
 
@@ -53,6 +50,9 @@
 - **Before 31 Dec, 2027's NSE holidays (B-103):** production's 2027 list has only the six fixed
   dates; if the 31 Dec fetch fails, closed days like Holi would count as trading days (inferred).
   When NSE publishes 2027, say "do the 2027 holidays". On 1 Jan, if still six, it becomes a card.
+- **The IPO verdict gate (31 Dec)** is yours: 14 gradable claims (strong 4 of 4, weak 5 of 10 right);
+  a third of the issues are missing and the sample has not grown since 3 Nov (B-168). Judge it, extend it with a dated reason, or fix B-168
+  first; it alerts weekly after its deadline.
 - **Optional, LOG-2's disposable list** ([DELETIONS.md](../../modules/DELETIONS.md), B-99): chat
   turns past 7 days, working memory, refused model proposals, push subscriptions and caches. Say
   if any should change; price files past 550 sessions stay deleted unless you want them.

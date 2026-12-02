@@ -9,8 +9,8 @@
     "production_modified": false
   },
   "active_task": null,
-  "next_task": "MOD-8",
-  "next_phase": "2 Dec 14:15: MOD-7 done (light; Sonnet built, Opus checked: accept after fixes, all fixed; evidence/MOD-7.md; M7-events.md). BACKLOG B-163 to B-166: news reaches the first 30 stocks only, no alarm when the event feed degrades (B-164), what the 18:30 run is for (owner's choice), an unreadable quarter lost for good. NOT DEPLOYED: push FIX-047 in a window on 3, 4 or 5 Dec (runner's 3 Dec 00:10). NEXT MOD-8 (the M8 IPO deep dive). Read HANDOFF.md.",
+  "next_task": "ATLAS-5",
+  "next_phase": "2 Dec 15:50: MOD-8 done (light; Sonnet built, Opus checked: accept after fixes, 12 points all fixed; evidence/MOD-8.md; M8-ipo.md). BACKLOG B-167 to B-171: no IPO alert when the feed or sweep fails, 10 of 31 issues never get the post-close verdict (none of the 3 closes since 3 Nov did), no 126 or 252-day grade, index legs never filled, the 180-day lock-in flag cannot fire. The IPO verdict gate (31 Dec) is the owner's call. NOT DEPLOYED: push FIX-047 in a window on 3, 4 or 5 Dec. NEXT ATLAS-5. Read HANDOFF.md.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -3540,20 +3540,18 @@
       "points": 2,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "done",
       "origin": "The owner's word of 29 Nov 2026 in a manual session: 'lets create new folder, lets add details of each modules there like this logs etc, put them as new task(s), so that we can dig deep on complex understandings in each module seperately' (folder docs/modules/, template in its README)",
       "depends_on": [],
       "lane": "light",
       "review_lane": "light: documentation only (docs/modules/); production read-only at the owner's standing word (CLAUDE.md section 9); an Opus subagent checks the claims; accepted in its own conversation on the doc guards",
-      "sequencing_note": "Owner, 29 Nov 2026: LOG-1 and LOG-2 first (every redeploy erases logs); each module's deep dive before the Atlas writing that draws on it; dated production checks keep their dates.",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/MOD-8.md",
+      "routed_findings": "BACKLOG B-167 (a dead NSE feed, a failed sweep or a lost bid ladder raises no IPO alert; a degraded refresh stamps a fresh fetched_at), B-168 (10 of 31 issues never get the post-close verdict the gate counts; the last was written 3 Nov), B-169 (no 126 or 252-day grade on production), B-170 (index legs production never fills), B-171 (the 180-day lock-in flag cannot fire); the verdict gate (31 Dec) is the owner's call, with the forward counts",
       "review_receipt": null,
       "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_applicable",
-        "evidence": "Documentation (docs/modules); nothing the app runs or ships."
-      },
-      "blocked_reason": null
+      "production_verification": {"status": "not_applicable", "evidence": "Documentation (docs/modules); nothing the app runs or ships."},
+      "blocked_reason": null,
+      "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
     {
       "id": "ATLAS-5",
@@ -6428,6 +6426,7 @@
       "event": "PR-037's CATCH-UP RUN MADE (autopilot 1202-0945-p4, code-server, Sonnet 5.5, 09:45 to about 12:00 IST; light, documents only; base 9de14a4), at the owner's word of 1 Dec (CLAUDE.md section 9): POST /discovery/run 202 at 09:47 IST, ended 11:40 (113 minutes; dives 32, paper stage 81). 24 dives (BUY 17, NEUTRAL 5, INSUFFICIENT DATA 2), 9 added, 3 displaced: the active shelf 39 to 45 (the cap), at most 6 a sector key, every added idea a BUY at 0.60 or more; 38% yield, as PR-035 measured; no dark signal and the insider read complete (FIX-036 works); no error. 3 re-dives due, 0 made: all three ideas are held stocks, which the loop skips (B-162). 27 of the 45 active ideas are on the managed list. The paper stage reviewed 2 Dec itself, before the close (B-161's trigger): card FIX-048. PR-037-W2's shelf side passes, its digest half stays open. First offered at the 16:30 review of Thu 3 Dec [I]. Receipt: evidence/PR-037-implementation.md, 'Rollout, Wed 2 Dec'. next_task FIX-047."
     },
     {"date": "2026-12-02", "event": "FIX-047 DONE (autopilot 1202-1220-p5, code-server, Sonnet 5.5 at xhigh, from about 12:20 IST; light, accepted without a fresh-session review; Opus checked: accept with fixes, the watch's start moved to 16:00 and a no-row rule added, the deep dive's wording and the test's row assertion fixed, one latent input class left as is and recorded; evidence/FIX-047.md; base 3a8da60). The weekly discovery job's record counts shelf.added and paper.reviewed (lists of symbols) with a _count helper instead of int(): the real-shape case failed before with the reproduced TypeError, and the other ~25 int(get) in the scheduler were read at their producers (all integers). NOT DEPLOYED: it must be pushed in a window on 3, 4 or 5 Dec, else Sat 5 Dec's run is recorded failed with a false crash alert. Watch FIX-047-W1 from Sat 5 Dec 16:00 IST. Next MOD-7."},
-    {"date": "2026-12-02", "event": "MOD-7 DONE (autopilot 1202-1324-p6, code-server, Sonnet 5.5 at xhigh, from about 13:25 IST; light, accepted without a fresh-session review; an Opus subagent checked the claims: accept after fixes, all of its 12 points fixed or recorded; evidence/MOD-7.md; base 1b25060). The M7 company events deep dive (docs/modules/M7-events.md) from the code and 13 read-only production probes at the owner's standing word (CLAUDE.md section 9): 54 feed runs in 28 days (34 ok, 20 partial), 1,326 events, the 18 runs of 16 to 27 Nov partial and unnoticed (host check refused 330 documents), news reaching only the first 30 stocks since 1 Dec, and no NSE label has sold a holding yet (the 8 SWITCH rows were shadow mode). BACKLOG B-163 to B-166; two stale DELETIONS cites corrected; no code changed. Nothing pushed. Next MOD-8."}
+    {"date": "2026-12-02", "event": "MOD-7 DONE (autopilot 1202-1324-p6, code-server, Sonnet 5.5 at xhigh, from about 13:25 IST; light, accepted without a fresh-session review; an Opus subagent checked the claims: accept after fixes, all of its 12 points fixed or recorded; evidence/MOD-7.md; base 1b25060). The M7 company events deep dive (docs/modules/M7-events.md) from the code and 13 read-only production probes at the owner's standing word (CLAUDE.md section 9): 54 feed runs in 28 days (34 ok, 20 partial), 1,326 events, the 18 runs of 16 to 27 Nov partial and unnoticed (host check refused 330 documents), news reaching only the first 30 stocks since 1 Dec, and no NSE label has sold a holding yet (the 8 SWITCH rows were shadow mode). BACKLOG B-163 to B-166; two stale DELETIONS cites corrected; no code changed. Nothing pushed. Next MOD-8."},
+    {"date": "2026-12-02", "event": "MOD-8 DONE (autopilot 1202-1447-p1, code-server, Sonnet 5.5 at xhigh, from about 14:47 IST; light, accepted without a fresh-session review; an Opus subagent checked the claims: accept after fixes, all of its 12 points fixed; evidence/MOD-8.md; base 9d9f14f). The M8 IPO deep dive (docs/modules/M8-ipo.md) from the code and 5 read-only production probes plus 9 checks at the owner's standing word (CLAUDE.md section 9), counts only: 267 ledger readings of 68 issues, 51 verdict rows for 31 issues (21 with the post-close row the gate counts), 10 job rows all ok since 29 Nov. Found: a degraded refresh stamps a fresh fetched_at so the watchdog passes (reproduced) and no IPO alert exists (B-167); the last post-close verdict was written 3 Nov and none of the 3 closes since got one (B-168); the 126 and 252-day grades cannot be reached once the cache forgets a listing (B-169); the QIB sub-rows are dark by construction (B-170); the 180-day lock-in flag cannot fire (B-171). The verdict half reaches no money; the calendar half feeds M6's IPO slots. Next ATLAS-5."}
   ]
 }

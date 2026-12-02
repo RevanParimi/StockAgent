@@ -1,13 +1,18 @@
-# Current handoff - 2026-12-02 (MOD-9 done; FIX-047 done, push by 5 Dec; email dead since 26 Nov; IPO gate 31 Dec; next MOD-10)
+# Current handoff - 2026-12-02 (MOD-10 done; anonymous reads of the book, B-178; FIX-047 push by 5 Dec; email dead since 26 Nov; IPO gate 31 Dec; next MOD-11)
 
 ## Now
 
-- **Next: [MOD-10](stories/MOD-10.md)** (the M10 Interface deep dive), then MOD-11, MOD-12 and
-  [ATLAS-6](stories/ATLAS-6.md). **MOD-9 done, not pushed** ([receipt](evidence/MOD-9.md); an Opus
-  check): B-172 to B-177, and B-156 narrowed (Gmail takes the connection and STARTTLS, then closes it
-  at the login). **"Delivered" means queued** (B-173); **nobody is told a channel is dead**
-  (B-172); account B has no push subscription (B-174). ATLAS-5 done: the Atlas writes M1 to M8.
-  MOD-5 to MOD-9: B-152 to B-177; **B-164, B-167, B-172** (no alert when a feed or channel dies).
+- **Next: [MOD-11](stories/MOD-11.md)** (the M11 Measurement deep dive), then MOD-12 and
+  [ATLAS-6](stories/ATLAS-6.md). **MOD-10 done, not pushed** ([receipt](evidence/MOD-10.md); an Opus
+  check): [M10](../../modules/M10-interface.md), B-178 to B-187, no product code changed (one flaky test fixed: a 1-in-4 failure that would have held the runner's push). **Production demands a
+  sign-in, yet 30 of 91 handlers answer anyone, and two name the book**: the owner's 21-stock
+  watchlist and the managed list's `held` origin with dates (**B-178**; SA-032 is the stretch
+  card). Also: the service worker serves `/auth/me` and `/auth/invites` stale (B-179); no throttle
+  or log for wrong passwords, and the first signup on an empty `users.db` is the owner (B-180); a
+  failed chat turn shows canned text as the answer (B-181). No signed-in use since 27 Nov.
+  MOD-9 done too: email dead since 26 Nov (B-156, at the Gmail login); "delivered" means queued (B-173);
+  nobody is told a channel is dead (B-172). ATLAS-5 done: the Atlas writes M1 to M8.
+  MOD-5 to MOD-10: B-152 to B-187; **B-164, B-167, B-172** (no alert when a feed or channel dies).
   No NSE label has sold a holding yet.
 - **PR-037's catch-up ran 2 Dec** ([receipt](evidence/PR-037-implementation.md)): 24 dives, 9 added, **the
   shelf 39 to 45, full**; 27 of the 45 are held, about 18 wait to be bought (from 3 Dec); 3 re-dives
@@ -32,18 +37,24 @@
   of 16:30 runs. B-80, B-82. Step B: 1 Dec's 09:00 forecast built 42 of 42 (`ok`, 09:59).
 - **Watches not yet read:** `LOG-2-W1`, `W2`, `W3`'s last line, `SA-035-W1`; `PR-014-D1` needs its
   own phase, before PR-019 (deadline 15 Dec).
-- **Order:** MOD-9 to MOD-12, each [deep dive](../../modules/README.md) before the writing that
+- **Order:** MOD-11 and MOD-12, each [deep dive](../../modules/README.md) before the writing that
   draws on it (ATLAS-6; then ATLAS-7 and ATLAS-8); ATLAS-9 at your word; then FIX-037, FIX-039 to FIX-045 and the queue to PR-010
   (PR-019 once `PR-014-D1` is read, and SA-036 step B, come first); PR-044 and `PR-032-B1` after
   `PR-043-W2` (4 Dec; B-62 deploys first).
 - **Production reads:** read-only at your standing word; spending or writing needs yours. **Box:** full
   suite only via `guarded_suite.py`; thread tests under 100; after a redeploy read `~/devbox/boot.log`.
 - **Git:** live since 2 Dec: `040f217` (Railway `b8643fd5`, `/health` 200 at 11:45), CI green (run
-  46762605977). Unpushed on `main`: SHADOW-1's merge `df86e92`, the backfills, MOD-5 to MOD-9, PR-037's
+  46762605977). Unpushed on `main`: SHADOW-1's merge `df86e92`, the backfills, MOD-5 to MOD-10, PR-037's
   run, FIX-047 and ATLAS-5 (the runner pushes in the window).
 
 ## Waits for you
 
+- **The anonymous reads (B-178), your scope:** anyone can read your 21-stock watchlist
+  (`GET /ui/watchlist`, no sign-in) and the managed list with 33 `held` origins and their dates
+  (`GET /ui/tickers/managed`). The fix is small and is [SA-032](stories/SA-032.md)'s, a stretch
+  card only you promote. Say **"promote SA-032"**, or **"fix the anonymous reads first"** (a narrow
+  FIX: no user means an empty watchlist; the managed list without `origin` and dates for a member);
+  silence leaves it open. (The `/analytics` feed's public answer is the one you deferred on 28 Nov.)
 - **Email (B-156):** every email since 26 Nov 11:52 UTC is dead (37 rows, 7 a weekday, both accounts;
   the digests came by push only). MOD-9 read the channel: the drop is at the Gmail
   login. Check the Google account's security alerts, try a new app password (a silent close

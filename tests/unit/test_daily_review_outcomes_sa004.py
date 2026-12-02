@@ -461,14 +461,20 @@ def test_a_timed_out_review_is_failed_and_a_finished_one_still_counts(job, monke
     import concurrent.futures as cf
     import services.scheduler.python.scheduler as sch
     release = threading.Event()
+    b_running = threading.Event()
 
     def slow(t, d):
+        b_running.set()
         release.wait(10)                        # still running at the budget
         return done(t, d)
 
     def fake_as_completed(fs, timeout=None):
         fs = list(fs)                           # submission order: A, B, C
         cf.wait([fs[0], fs[2]])                 # A and C finish...
+        # ...and B has really started: a worker that has taken B off the queue
+        # but not yet marked it running would be cancelled as "not started",
+        # which is a different outcome (the test failed about 1 run in 4).
+        assert b_running.wait(10), "B never started"
         yield fs[0]                             # ...only A is yielded...
         raise cf.TimeoutError()                 # ...then the budget expires
 

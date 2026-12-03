@@ -342,6 +342,11 @@ def _fetch_sector_policy_news(query: StockQuery, sector: str, serper_key: str,
     return fetch_news_result(queries, max_queries=1, api_key=serper_key)
 
 
+# FIX-040: macro statuses whose text is still usable (every core indicator
+# came back; the repo rate is not told).
+_MACRO_PARTIAL = frozenset({STATUS_STALE, STATUS_FALLBACK})
+
+
 def _fetch_macro_context(sector: str, serper_key: str, lens=None) -> FetchResult:
     """
     yfinance INR/USD + crude + factor regime, plus Serper search #3.
@@ -349,7 +354,8 @@ def _fetch_macro_context(sector: str, serper_key: str, lens=None) -> FetchResult
     Status: the macro indicators decide it. With a core indicator missing the
     section is `unavailable` and no news is fetched, exactly as when
     `get_macro_context` raised here before SA-002. News that found nothing is
-    named in `reason`.
+    named in `reason`. FIX-040: a repo rate that is not told keeps the text,
+    and the section takes the macro result's `stale` or `fallback` status.
 
     PR-032: with a lens the news search names the lens's macro drivers, or
     the default lens's economy wording; it never names the graph.
@@ -357,7 +363,7 @@ def _fetch_macro_context(sector: str, serper_key: str, lens=None) -> FetchResult
     from services.data.fetchers.macro import get_macro_result
 
     macro = get_macro_result()
-    if macro.status not in LIVE_STATUSES:
+    if macro.status not in LIVE_STATUSES and macro.status not in _MACRO_PARTIAL:
         return FetchResult(UNAVAILABLE, macro.status, macro.source, reason=macro.reason)
 
     from services.data.fetchers.news import fetch_news_result
@@ -372,7 +378,9 @@ def _fetch_macro_context(sector: str, serper_key: str, lens=None) -> FetchResult
         ]
     news = fetch_news_result(queries, max_queries=1, api_key=serper_key)
     return FetchResult(
-        f"{macro.text}\n\n{news.text}", STATUS_OK, "yfinance+serper", as_of=news.as_of,
+        f"{macro.text}\n\n{news.text}",
+        STATUS_OK if macro.status in LIVE_STATUSES else macro.status,
+        "yfinance+serper", as_of=news.as_of,
         reason=join_reasons([
             macro.reason,
             "macro news: no results" if news.status not in LIVE_STATUSES else None,

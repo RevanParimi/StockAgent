@@ -212,10 +212,15 @@ class TestMacroFetcher:
         assert "crude_oil_usd" in result
 
     def test_get_rbi_repo_rate_static(self):
-        from services.data.fetchers.macro import get_rbi_repo_rate
-        result = get_rbi_repo_rate()
-        assert "repo_rate_pct" in result
+        """FIX-040: the shipped reviewed figure is told, with its date, on its
+        own decision day (whatever day the suite runs on)."""
+        from datetime import date
+        from core.config import settings
+        from services.data.fetchers.macro import RBI_CURRENT, get_rbi_repo_rate
+        result = get_rbi_repo_rate(today=date.fromisoformat(settings.RBI_REPO_RATE_DATE))
+        assert result["status"] == RBI_CURRENT
         assert float(result["repo_rate_pct"]) > 0
+        assert result["as_of"] == settings.RBI_REPO_RATE_DATE
 
 
 # ---------------------------------------------------------------------------

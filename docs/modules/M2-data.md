@@ -16,7 +16,7 @@ Production runs pandas 3.1.1, yfinance 1.3.0 and numpy 2.4.6 **[M]**.
 |---|---|---|
 | [**FIX-038**](../planning/PI-2026-09/stories/FIX-038.md) (fixed in the code, accepted 1 Dec; not deployed) | Readers of Yahoo's price history return nothing: every stop is the 12% floor, **the trailing stop cannot fire**, no investment case has a price level | sell |
 | [FIX-039](../planning/PI-2026-09/stories/FIX-039.md) (fixed in the code on `story/FIX-039`, 3 Dec; waits for its review) | The bulk and block deal cache is cut at 70 rows a kind: 15% of the weekly screen's rank told its 60 candidates nothing apart | invest |
-| [FIX-040](../planning/PI-2026-09/stories/FIX-040.md) | The analyst's RBI repo rate (four different values in a month) and rubber figure come from search snippets | invest |
+| [FIX-040](../planning/PI-2026-09/stories/FIX-040.md) (fixed in the code on `story/FIX-040`, 3 Dec; waits for its review) | The analyst's RBI repo rate (four different values in a month) and rubber figure come from search snippets | invest |
 
 ## 1. In one tree
 
@@ -165,7 +165,8 @@ to M7.
 
 **Kept in memory only, so gone at a restart [C]:** NSE closes for the day (a failed ask is not kept: it is asked again, twice at most a day for each ticker and date, FIX-037),
 NSE market flows for the day (an empty answer included), fund momentum for the week, commodity
-prices for the day, the repo rate for up to 60 days and the rubber figure for 4 hours.
+prices for the day, the repo rate for up to 60 days and the rubber figure for 4 hours (FIX-040, not
+deployed: neither is kept; the rate is a reviewed setting and there is no rubber figure).
 
 ## 3. Logs it writes
 
@@ -223,7 +224,7 @@ left as it was **[C]**.
 | Mon-Fri 19:00 `bhavcopy_daily_sync` | price files for the last 7 days, prune, then NSE's action list. `partial` if a day or the list failed |
 | Sat 12:30 `discovery_weekly` (M6) | the same sync and action list, bulk/block deals, the listing; surveillance when the guards read it |
 | 16:30 review and portfolio run (M4, M5) | the session close of each stock, `/news` per reviewed stock, board meetings for held stocks |
-| Every analysis (M3) | NSE prefetch, then the bundle: 3 news searches and 1 Tavily page, up to 25 peer lookups; after it, the search shadow. More searches when the repo-rate or rubber lookup is not cached (a miss is never cached, so each one searches again), and 3 when a stock has under 30 days of prices |
+| Every analysis (M3) | NSE prefetch, then the bundle: 3 news searches and 1 Tavily page, up to 25 peer lookups; after it, the search shadow. More searches when the repo-rate or rubber lookup is not cached (a miss is never cached, so each one searches again; FIX-040, not deployed: neither searches), and 3 when a stock has under 30 days of prices |
 | Every price | identity (registry, learned cache) |
 
 On 29 Nov to 1 Dec 04:00 each of M2's three jobs' recorded runs was `ok` (5 runs) **[M]**.
@@ -239,7 +240,7 @@ On 29 Nov to 1 Dec 04:00 each of M2's three jobs' recorded runs was `ok` (5 runs
 | `rl.close_verify_enabled` | true | off: Yahoo alone, NSE never asked |
 | `rl.close_verify_tolerance_pct` | 1.0 | how far apart still "agrees" |
 | `data_fetch.price_history_years` | 10 | history behind technicals |
-| `data_fetch.news_search_recency` / `news_context_recency` | `qdr:m` / `qdr:w` | recency of bundle searches / the review's. **The repo-rate and rubber searches set none [C]** |
+| `data_fetch.news_search_recency` / `news_context_recency` | `qdr:m` / `qdr:w` | recency of bundle searches / the review's. **The repo-rate and rubber searches set none [C]** (FIX-040, not deployed: both removed) |
 | `data_fetch.news_context_fallback_search` | true | one extra search when `/news` has nothing recent |
 | `unified_analyst.section_max_chars` / `bundle_max_chars` | 2,500 / 18,000 | where text is cut |
 | `observability.data_health_essential_sections` | fundamentals, technicals, peers_valuation | what the gate needs |
@@ -249,7 +250,7 @@ On 29 Nov to 1 Dec 04:00 each of M2's three jobs' recorded runs was `ok` (5 runs
 | `macro_news.enabled` / `retain_days` | true / 90 | the macro feed |
 | `search_shadow.enabled` / `weekly_budget` | true / 200 | the second search |
 | `discovery.history_days` | 550 | price files kept (0 deletes all: B-96) |
-| `RBI_REPO_RATE_PCT` (a code constant, no setting) | "5.25", dated 7 Feb 2026 | the repo rate's fallback |
+| `RBI_REPO_RATE_PCT` (a code constant, no setting) | "5.25", dated 7 Feb 2026 | the repo rate's fallback (FIX-040, not deployed: `RBI_REPO_RATE_*` hold RBI's 7 Oct 2026 decision, 5.50%, calibrated tightening, the only rate told; `RBI_MPC_DECISION_DATES` is RBI's 2026-27 calendar; update both from RBI's press release) |
 
 ## 7. How it fails
 
@@ -266,7 +267,7 @@ On 29 Nov to 1 Dec 04:00 each of M2's three jobs' recorded runs was `ok` (5 runs
 | Serper fails | a `[serper]` line with its class; sections read empty | the 06:25 balance read warns on low credits | the macro jobs still record `ok` (B-115) |
 | The macro reviewer fails | every headline saved as LOW: the brief and the chat's automatic context read HIGH only, the review's fallback HIGH and MEDIUM; only the chat's news tool lists them (corrected 1 Dec, ATLAS-4) | a warning line | the job records `ok` (B-115) |
 | Tavily returns nothing | the empty answer is cached for the month; read as `empty` | the health row | B-117; 0 such entries since October **[M]** |
-| The repo-rate parse misses or hits an old article | a constant, or a wrong rate, told as fact | a warning only on the constant | FIX-040 |
+| The repo-rate parse misses or hits an old article | a constant, or a wrong rate, told as fact (FIX-040, not deployed: from the next MPC decision day until the figure is updated, "unavailable" and the section `stale`) | a warning only on the constant (FIX-040: a warning on every analysis) | FIX-040 |
 | A one-day price history | technicals and peers raise | a warning; the gate abstains | FIX-038 |
 | The instrument registry cannot be read | every identity unresolved | one ERROR line | |
 | A lens file is broken | today's wording | an ERROR at start | |

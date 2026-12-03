@@ -250,17 +250,32 @@ CRUDE_OIL_TICKER: str = "CL=F"          # WTI Crude Oil Futures
 INR_USD_TICKER: str = "INR=X"           # INR per USD
 STEEL_TICKER: str = "SLX"               # Steel ETF (proxy)
 ALUMINIUM_TICKER: str = "AA"            # Alcoa (proxy for aluminium price)
-RUBBER_TICKER: str = "^TOCOM_RUBBER"    # Tokyo Commodity Exchange rubber (may be delisted; macro.py falls back gracefully)
-RUBBER_TICKER_FALLBACKS: list[str] = ["RUBR.L", "SGX:SIR1!", "TOCOM:RSS3"]  # alternatives tried in order
 PLATINUM_TICKER: str = "PPLT"           # Aberdeen Platinum ETF (catalytic converters)
 PALLADIUM_TICKER: str = "PALL"          # Aberdeen Palladium ETF (catalytic converters)
 BRENT_TICKER: str = "BZ=F"             # Brent Crude Futures (polymer cost proxy)
 
-# RBI policy rate — algorithm constant (not an API secret, not in .env)
-# Update here when RBI changes rates; the live-fetch redesign (dynamic Serper) will replace this.
-RBI_REPO_RATE_PCT: str = "5.25"        # Updated: live Serper fetch confirmed 5.25% (2026); fallback if Serper fails
-RBI_REPO_RATE_DATE: str = "2026-02-07"
-RBI_REPO_RATE_STANCE: str = "neutral"
+# RBI policy repo rate (FIX-040): a reviewed figure, the only one the analyst is told; nothing
+# is parsed from search results. After each MPC decision, copy the rate, the stance and the
+# decision day from RBI's own press release (rbi.org.in) and name it in RBI_REPO_RATE_SOURCE.
+# The figure is told, with its date, only until the next scheduled decision day below (or for
+# RBI_REPO_RATE_MAX_AGE_DAYS when the calendar lists none after it); then the analyst reads
+# "unavailable", the macro section is `stale` and a "[macro] RBI repo rate not told" warning
+# is logged on every analysis until the figure is updated.
+RBI_REPO_RATE_PCT: str = "5.50"
+RBI_REPO_RATE_STANCE: str = "calibrated tightening"
+RBI_REPO_RATE_DATE: str = "2026-10-07"   # the MPC decision day that set the two lines above
+RBI_REPO_RATE_SOURCE: str = (
+    "RBI, Minutes of the MPC meeting of 5 to 7 Oct 2026 (press release 2026-2027/1361, "
+    "21 Oct 2026): repo rate raised by 25 bps to 5.50 per cent, stance changed to "
+    "calibrated tightening"
+)
+# The last day of each scheduled MPC meeting, its decision day: RBI's schedule for 2026-27,
+# press release of 23 Mar 2026 (RBI Act, Section 45ZI). Add the next year's when RBI
+# publishes it.
+RBI_MPC_DECISION_DATES: tuple[str, ...] = (
+    "2026-04-08", "2026-06-05", "2026-08-05", "2026-10-07", "2026-12-04", "2027-02-05",
+)
+RBI_REPO_RATE_MAX_AGE_DAYS: int = 70     # the MPC's longest scheduled gap is about 65 days
 
 # Peer OEM tickers for correlation (NSE .NS suffix applied automatically)
 PEER_TICKERS: list[str] = [

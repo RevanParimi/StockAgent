@@ -205,9 +205,12 @@ def market(tmp_path):
         patch.object(news_mod, "search_newsapi", return_value=[]),
         patch.object(tav, "_TAVILY_CACHE_DIR", tmp_path / "tavily"),
         patch.object(tav, "search_tavily", side_effect=lambda q, **k: list(m.tavily_results)),
-        patch.object(macro_mod, "_fetch_rubber_price_via_news", return_value={}),
         patch.dict(macro_mod._COMMODITY_CACHE, {}, clear=True),
-        patch.dict(macro_mod._RBI_CACHE, {}, clear=True),
+        # FIX-040: a reviewed repo rate that is current on the day the suite runs.
+        patch.object(macro_mod.settings, "RBI_REPO_RATE_DATE",
+                     (date.today() - timedelta(days=10)).isoformat()),
+        patch.object(macro_mod.settings, "RBI_MPC_DECISION_DATES",
+                     ((date.today() + timedelta(days=30)).isoformat(),)),
         patch("services.data.fetchers.nse_market.get_nse_market_data", return_value={
             "fetched_at": TODAY.isoformat(), "fii_net_cr": 1200.0, "dii_net_cr": -300.0,
             "bulk_deal_net_buyers": ["ABC"], "bulk_deal_net_sellers": [],

@@ -2,12 +2,14 @@
 tools/macro_fetcher.py
 ======================
 Macro-economic data via yfinance (no API key needed).
-Covers INR/USD, crude oil, steel, aluminium, and rubber prices.
+Covers INR/USD, crude oil, steel and aluminium prices, and the RBI policy
+repo rate from a reviewed setting (FIX-040).
 
 Public API
 ----------
 get_commodity_prices()      → dict
 get_inr_usd_rate()          → float
+get_rbi_repo_rate()         → dict  (the reviewed figure, or why it is not told)
 get_macro_context()         → str   (formatted for prompt injection)
 get_macro_result() / get_raw_materials_result() → FetchResult (SA-002)
 get_overnight_markets(on)   → list[dict]  (the brief's "Before the open", PR-003)
@@ -17,25 +19,13 @@ from __future__ import annotations
 
 import logging
 import math
-import threading
-from datetime import date, datetime as _dt, timedelta
+from datetime import date, timedelta
 
 import yfinance as yf
 
 from core.config import settings
 
 logger = logging.getLogger(__name__)
-
-# ---------------------------------------------------------------------------
-# In-memory cache for RBI repo rate (60-day TTL — MPC meets every ~45 days)
-# ---------------------------------------------------------------------------
-_RBI_CACHE: dict = {}  # {"rbi": {"repo_rate_pct": str, "stance": str, "fetched_at": str, ...}}
-_RBI_CACHE_LOCK = threading.Lock()  # FIX 2: prevents duplicate Serper calls under concurrency
-
-# ---------------------------------------------------------------------------
-# In-memory cache for rubber price (4-hour TTL — market-level, same for all tickers)
-# ---------------------------------------------------------------------------
-_RUBBER_CACHE: dict = {}  # {"rubber": {"change_3m_pct": float, "source": str, "fetched_at": str}}
 
 # ---------------------------------------------------------------------------
 # In-memory daily cache for shared commodity tickers (avoids duplicate yfinance calls)
@@ -133,18 +123,12 @@ def get_commodity_prices() -> dict[str, dict[str, float]]:
     Note on proxies:
       - Steel: uses SLX (VanEck Steel ETF, USD)
       - Aluminium: uses AA (Alcoa stock, USD) as a price-direction proxy
-      - Rubber: TOCOM rubber not available on yfinance freely;
-                uses MCX rubber futures via yfinance if available, else skipped
+      - Rubber: none. FIX-040 removed the figure taken from the first
+                percentage in a search snippet; no price series is read.
     """
     result: dict[str, dict[str, float]] = {}
     for name, ticker in _MACRO_TICKERS.items():
         result[name] = _fetch_latest_cached(ticker)
-
-    # Rubber — yfinance tickers are delisted; use Serper news proxy instead
-    rubber = _fetch_rubber_price_via_news()
-    if rubber.get("change_3m_pct") is not None:
-        result["rubber_futures"] = rubber
-
     return result
 
 
@@ -160,60 +144,6 @@ def get_raw_material_prices() -> dict[str, dict[str, float]]:
     for name, ticker in _RAW_MATERIAL_TICKERS.items():
         result[name] = _fetch_latest_cached(ticker)
     return result
-
-
-def _fetch_rubber_price_via_news() -> dict[str, float]:
-    """
-    Fetch natural rubber price direction via Serper news search.
-    Returns {"current": 0, "change_3m_pct": <direction>} — direction derived from news.
-    Falls back to empty dict if no data.
-
-    Result is cached for 4 hours (same as macro cache TTL) because rubber is
-    a market-level indicator — the same for all tickers in a batch, so we only
-    need one Serper call per 4-hour window regardless of batch size.
-    """
-    # FIX 1: Check 4-hour in-memory cache before firing a Serper call
-    cached = _RUBBER_CACHE.get("rubber")
-    if cached:
-        try:
-            age_hours = (_dt.now() - _dt.fromisoformat(cached["fetched_at"])).seconds / 3600
-            if age_hours < 4:
-                return cached
-        except Exception:
-            pass  # corrupt cache entry — re-fetch
-
-    try:
-        from services.data.fetchers.news import search_serper
-        import re as _re
-        results = search_serper(
-            "natural rubber price India MCX today 2026",
-            n=3,
-            api_key=settings.SERPER_API_KEY,
-        )
-        for r in results:
-            text = r.get("snippet", "") + " " + r.get("title", "")
-            # Look for percentage change
-            m = _re.search(r"(\d+\.?\d*)\s*%", text)
-            direction = 1.0
-            tl = text.lower()
-            if any(w in tl for w in ["fall", "drop", "down", "decline", "lower"]):
-                direction = -1.0
-            elif any(w in tl for w in ["rise", "gain", "up", "rally", "higher"]):
-                direction = 1.0
-            if m:
-                try:
-                    pct = float(m.group(1).replace(",", "")) * direction
-                except (ValueError, AttributeError) as exc:
-                    logger.warning("[macro] Failed to parse rubber price from %r: %s",
-                                   m.group(1) if m else None, exc)
-                    continue
-                result = {"current": 0, "change_3m_pct": round(pct, 2), "source": "serper_news",
-                          "fetched_at": _dt.now().isoformat()}
-                _RUBBER_CACHE["rubber"] = result
-                return result
-    except Exception as exc:
-        logger.debug("[macro] Rubber news fetch failed: %s", exc)
-    return {}
 
 
 def get_raw_materials_context() -> str:
@@ -251,79 +181,69 @@ def _format_raw_materials(prices: dict) -> str:
     )
 
 
-def get_rbi_repo_rate() -> dict[str, str]:
+# What get_rbi_repo_rate says about the reviewed figure (FIX-040).
+RBI_CURRENT = "current"        # told, with its decision date
+RBI_OLD = "old"                # a scheduled MPC decision has passed since, or too old
+RBI_UNREADABLE = "unreadable"  # the setting is missing, malformed or dated ahead
+
+
+def _rbi_setting_problem(today: date) -> tuple[str, str] | None:
+    """(kind, reason) when the reviewed repo-rate setting may not be told on
+    `today`, else None. Pure: reads only the settings and `today`.
+
+    The figure stands from its MPC decision day until the next scheduled
+    decision day, which already counts as old: the decision is announced that
+    morning. With no scheduled decision after it in the calendar, it stands for
+    at most RBI_REPO_RATE_MAX_AGE_DAYS. An off-cycle decision is not seen.
     """
-    Live RBI repo rate from Serper, cached in-memory for 60 days.
-    Fallback chain: Serper → settings.RBI_REPO_RATE_PCT → log warning.
+    try:
+        as_of = date.fromisoformat(str(settings.RBI_REPO_RATE_DATE))
+        rate = float(str(settings.RBI_REPO_RATE_PCT))
+        stance = str(settings.RBI_REPO_RATE_STANCE).strip()
+        decisions = sorted(date.fromisoformat(str(d)) for d in settings.RBI_MPC_DECISION_DATES)
+        max_age = int(settings.RBI_REPO_RATE_MAX_AGE_DAYS)
+    except (AttributeError, TypeError, ValueError) as exc:
+        return RBI_UNREADABLE, f"the reviewed setting cannot be read ({type(exc).__name__})"
+    if not (math.isfinite(rate) and 0 < rate < 20) or not stance:
+        return RBI_UNREADABLE, "the reviewed setting holds no usable rate and stance"
+    if as_of > today:
+        return RBI_UNREADABLE, f"the reviewed setting is dated {as_of}, after today"
+    passed = [d for d in decisions if as_of < d <= today]
+    if passed:
+        return RBI_OLD, (f"the reviewed setting holds the MPC decision of {as_of}; "
+                         f"the MPC decided again on {passed[-1]}")
+    age = (today - as_of).days
+    if not any(d > as_of for d in decisions) and age > max_age:
+        return RBI_OLD, (f"the reviewed setting holds the MPC decision of {as_of}, {age} days "
+                         f"old, and the calendar lists no MPC decision after it")
+    return None
 
-    The entire function body runs under _RBI_CACHE_LOCK to prevent concurrent
-    orchestrator threads from each hitting the cache miss simultaneously and
-    firing parallel Serper calls for the same rate (FIX 2).
+
+def get_rbi_repo_rate(today: date | None = None) -> dict[str, str]:
     """
-    from datetime import date as _date
-    import re as _re
+    The RBI policy repo rate the analyst is told (FIX-040).
 
-    with _RBI_CACHE_LOCK:
-        # Cache check (60-day TTL — MPC meets every ~45 days)
-        cached = _RBI_CACHE.get("rbi")
-        if cached:
-            try:
-                fetched = _date.fromisoformat(cached["fetched_at"])
-                if (_date.today() - fetched).days < 60:
-                    return cached
-            except Exception:
-                pass  # corrupt cache entry — re-fetch
+    The figure is a reviewed setting (`RBI_REPO_RATE_*`), updated from RBI's
+    own press release after each MPC decision; nothing is parsed from search
+    results and the stance is the one RBI states, never guessed from words.
+    It is told only while it is current (see `_rbi_setting_problem`); after
+    that the analyst reads "unavailable" and the section names why.
 
-        # Live fetch via Serper
-        try:
-            from services.data.fetchers.news import search_serper
-            results = search_serper(
-                "RBI Monetary Policy Committee repo rate India latest decision 2026",
-                n=3,
-                api_key=settings.SERPER_API_KEY,
-            )
-            for r in results:
-                text = (r.get("snippet", "") + " " + r.get("title", "")).lower()
-                # Match "repo rate [at/to/of/unchanged at] X.XX%"
-                m = _re.search(r"repo rate[^\d]*(\d+\.?\d*)\s*%", text)
-                if m:
-                    rate = m.group(1)
-                    # Detect stance
-                    stance = "neutral"
-                    if any(w in text for w in ["cut", "reduce", "lower", "dovish", "accommodative"]):
-                        stance = "accommodative"
-                    elif any(w in text for w in ["hike", "raise", "increase", "hawkish", "withdrawal"]):
-                        stance = "withdrawal of accommodation"
-                    result = {
-                        "repo_rate_pct": rate,
-                        "last_change": r.get("date", settings.RBI_REPO_RATE_DATE),
-                        "stance": stance,
-                        "note": f"Source: Serper live fetch ({_date.today()})",
-                        "fetched_at": _date.today().isoformat(),
-                    }
-                    _RBI_CACHE["rbi"] = result
-                    logger.info("[macro] RBI rate fetched live: %s%% (%s)", rate, stance)
-                    return result
-        except Exception as exc:
-            logger.warning("[macro] RBI live fetch failed: %s — using settings fallback", exc)
-
-        # Fallback to settings
-        fallback = {
-            "repo_rate_pct": settings.RBI_REPO_RATE_PCT,
-            "last_change": settings.RBI_REPO_RATE_DATE,
-            "stance": settings.RBI_REPO_RATE_STANCE,
-            "note": f"Source: settings fallback (live fetch failed; update settings.RBI_REPO_RATE_PCT)",
-            "fetched_at": _date.today().isoformat(),
-            "fallback": True,   # SA-002: a configured value, not a fetched one
+    Returns {"status": RBI_CURRENT, "repo_rate_pct", "stance", "as_of",
+    "source"} or {"status": RBI_OLD | RBI_UNREADABLE, "reason"}.
+    """
+    problem = _rbi_setting_problem(today or date.today())
+    if problem is None:
+        return {
+            "status": RBI_CURRENT,
+            "repo_rate_pct": f"{float(str(settings.RBI_REPO_RATE_PCT)):.2f}",
+            "stance": str(settings.RBI_REPO_RATE_STANCE).strip(),
+            "as_of": str(settings.RBI_REPO_RATE_DATE),
+            "source": str(getattr(settings, "RBI_REPO_RATE_SOURCE", "") or ""),
         }
-        # Log staleness warning
-        try:
-            staleness = (_date.today() - _date.fromisoformat(settings.RBI_REPO_RATE_DATE)).days
-            if staleness > 90:
-                logger.warning("[macro] RBI settings fallback is %d days stale", staleness)
-        except Exception:
-            pass
-        return fallback
+    kind, reason = problem
+    logger.warning("[macro] RBI repo rate not told: %s", reason)
+    return {"status": kind, "reason": reason}
 
 
 # ---------------------------------------------------------------------------
@@ -336,6 +256,7 @@ def get_macro_context() -> str:
 
     Raises (TypeError/ValueError from the format specs) when a core indicator
     has no value — callers rely on that; `get_macro_result` reports it instead.
+    No caller in production (BACKLOG B-8).
     """
     inr = get_inr_usd_rate()
     crude = get_crude_oil_price()
@@ -348,23 +269,27 @@ _MACRO_CORE = (("INR/USD", "inr"), ("crude WTI", "crude"),
                ("steel", "steel_etf"), ("aluminium", "aluminium_stock"))
 
 
-def get_macro_result():
+def get_macro_result(today: date | None = None):
     """
     `get_macro_context` as a `FetchResult` (SA-002). A core indicator without
     a value is reported as `empty`, naming it, instead of surfacing as a
     format-spec TypeError; the bundle then renders the section `unavailable`,
-    as it did when this raised. A missing rubber proxy or the RBI settings
-    fallback is named in `reason` without changing the status: neither is a
-    core indicator.
+    as it did when this raised.
+
+    FIX-040: when the repo rate is not told, the text keeps every other figure
+    and says "unavailable" for the rate; the status is `stale` (a scheduled MPC
+    decision has passed since the reviewed figure) or `fallback` (the setting
+    cannot be used), with the reason. The repo rate is not a core indicator,
+    so the bundle keeps the section's text either way.
     """
     from services.data.context.fetch_result import (
-        STATUS_EMPTY, STATUS_OK, FetchResult, join_reasons,
+        STATUS_EMPTY, STATUS_FALLBACK, STATUS_OK, STATUS_STALE, FetchResult,
     )
 
     inr = get_inr_usd_rate()
     crude = get_crude_oil_price()
     commodities = get_commodity_prices()
-    rbi = get_rbi_repo_rate()
+    rbi = get_rbi_repo_rate(today)
 
     core = {"inr": inr, "crude": crude, **commodities}
     missing = [label for label, key in _MACRO_CORE
@@ -373,13 +298,12 @@ def get_macro_result():
     if missing:
         return FetchResult("", STATUS_EMPTY, "yfinance",
                            reason="no value for " + ", ".join(missing))
-    return FetchResult(
-        _format_macro(inr, crude, commodities, rbi), STATUS_OK, "yfinance",
-        reason=join_reasons([
-            "rubber proxy unavailable" if "rubber_futures" not in commodities else None,
-            "RBI repo rate from settings fallback" if rbi.get("fallback") else None,
-        ]),
-    )
+    text = _format_macro(inr, crude, commodities, rbi)
+    if rbi.get("status") == RBI_CURRENT:
+        return FetchResult(text, STATUS_OK, "yfinance")
+    status = STATUS_STALE if rbi.get("status") == RBI_OLD else STATUS_FALLBACK
+    return FetchResult(text, status, "yfinance",
+                       reason=f"RBI repo rate unavailable: {rbi.get('reason')}")
 
 
 def get_raw_materials_result():
@@ -400,16 +324,19 @@ def get_raw_materials_result():
                        reason=("no price for " + ", ".join(missing)) if missing else None)
 
 
+def _rbi_line(rbi: dict) -> str:
+    """The repo-rate line: the reviewed figure with its decision date, or
+    "unavailable" with no figure at all (FIX-040)."""
+    if rbi.get("status") == RBI_CURRENT:
+        return (f"RBI Repo Rate: {rbi['repo_rate_pct']}% | Stance: {rbi['stance']} | "
+                f"as of the MPC decision of {rbi['as_of']}")
+    return "RBI Repo Rate: unavailable (no current reviewed figure)"
+
+
 def _format_macro(inr: dict, crude: dict, commodities: dict, rbi: dict) -> str:
-    """The prompt text, byte-identical to the pre-SA-002 context string."""
+    """The prompt text. FIX-040 removed the rubber line and dated the repo rate."""
     steel = commodities.get("steel_etf", {})
     aluminium = commodities.get("aluminium_stock", {})
-    rubber = commodities.get("rubber_futures", {})
-
-    rubber_str = (
-        f"{rubber.get('change_3m_pct', 'N/A'):+.2f}% (news-based)"
-        if rubber.get("change_3m_pct") is not None else "N/A (no data)"
-    )
 
     return (
         f"=== Macro & Commodity Data ===\n"
@@ -418,8 +345,7 @@ def _format_macro(inr: dict, crude: dict, commodities: dict, rbi: dict) -> str:
         f"Steel (SLX ETF): ${steel.get('current', 'N/A')} (3m: {steel.get('change_3m_pct', 'N/A'):+.2f}%)\n"
         f"Aluminium (Alcoa proxy): ${aluminium.get('current', 'N/A')} "
         f"(3m: {aluminium.get('change_3m_pct', 'N/A'):+.2f}%)\n"
-        f"Rubber (MCX, news proxy): {rubber_str}\n"
-        f"RBI Repo Rate: {rbi['repo_rate_pct']}% | Stance: {rbi['stance']}"
+        f"{_rbi_line(rbi)}"
     )
 
 

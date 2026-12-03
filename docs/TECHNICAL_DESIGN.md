@@ -149,7 +149,7 @@ operational control.
 | Ticker resolution and bank statements | Managed tickers resolve to themselves, and the four banks' fundamentals read `ok`. TATAELXSI's October envelope, built on a wrong resolution, was regenerated on 2026-10-05. | Verified 2026-10-02 from review logs |
 | Sector benchmarks | Each sector's technicals are measured against its own index. Yahoo returns no data for `^CNXAUTO` or `^CNXENERGY`, so automobile and renewable-energy correlations read "unavailable". | Verified 2026-10-10 from the 7–9 Oct review logs |
 | Listing-day closes | The nightly audit grades listing-day IPO rows: 4 graded and none skipped on 2026-10-01. | Verified 2026-10-01 |
-| Price-history readers, deal cache, macro figures | **Three things do not work as sections 4, 5, 6 and 8 describe (found 1 Dec 2026).** (1) Yahoo's history comes with two-level columns, which these readers do not handle: every stop on the 536 advice rows from July to November is the 12% floor, no trailing-stop sale has fired, none of 17 investment cases has a price level, and the thesis-review trigger is 1.5% for every stock ([FIX-038](planning/PI-2026-09/stories/FIX-038.md), which fixes it in the code; production keeps the floor until it is deployed). (2) The bulk and block deal cache is cut at 70 rows a kind (NSE's JSON answer stops at 70 rows, oldest first; measured 3 Dec): the 27 Nov screen gave all 60 candidates the same bulk/block rank ([FIX-039](planning/PI-2026-09/stories/FIX-039.md), which fixes it in the code, waiting for its review; production keeps the cut cache until it is deployed). (3) The analyst's repo rate came out as four different values from 31 Oct to 30 Nov ([FIX-040](planning/PI-2026-09/stories/FIX-040.md)). | Read-only production reads, 1 Dec, and the saved Railway logs ([M2 deep dive](modules/M2-data.md)) |
+| Price-history readers, deal cache, macro figures | **Three things do not work as sections 4, 5, 6 and 8 describe (found 1 Dec 2026).** (1) Yahoo's history comes with two-level columns, which these readers do not handle: every stop on the 536 advice rows from July to November is the 12% floor, no trailing-stop sale has fired, none of 17 investment cases has a price level, and the thesis-review trigger is 1.5% for every stock ([FIX-038](planning/PI-2026-09/stories/FIX-038.md), which fixes it in the code; production keeps the floor until it is deployed). (2) The bulk and block deal cache is cut at 70 rows a kind (NSE's JSON answer stops at 70 rows, oldest first; measured 3 Dec): the 27 Nov screen gave all 60 candidates the same bulk/block rank ([FIX-039](planning/PI-2026-09/stories/FIX-039.md), which fixes it in the code, waiting for its review; production keeps the cut cache until it is deployed). (3) The analyst's repo rate came out as four different values from 31 Oct to 30 Nov ([FIX-040](planning/PI-2026-09/stories/FIX-040.md), which fixes it in the code, waiting for its review: a reviewed figure with its decision date, and no rubber line; production keeps the search-snippet figures until it is deployed). | Read-only production reads, 1 Dec, and the saved Railway logs ([M2 deep dive](modules/M2-data.md)) |
 | Chat brief scope | Chat's brief tool reads only the caller's portfolio. The owner gets the owner's brief; a member account with no holdings is told there is no brief yet and sees none of the owner's. | Verified 2026-10-11, the owner's check with a member account |
 | Score history | Nothing wrote it from 21 Apr 2026 (`ce1eeb5`) to 15 Oct, while 1,082 analyses with a verdict were logged in `run_summaries`. On 2026-10-16 at 08:24 IST the owner ran the backfill: 1,082 rows, 83 stocks, runs 26 Aug to 15 Oct, each marked as copied and removable, with a backup next to `scores.db`. No live row existed then. Rows written by live analyses await the probe after the 16 Oct 16:30 review. | Owner's backfill run, 2026-10-16 (counts only); read-only probe, 2026-10-15 ([PR-001 review](planning/PI-2026-09/evidence/PR-001-review.md)) |
 | Delivery | Outbound SMTP has worked since a plan upgrade on 2026-09-21. The outbox records transport acceptance; user receipt is not observable. Whether `RESEND_API_KEY` is set was not inspected. | Section 10 |
@@ -550,11 +550,13 @@ a price source answering HTTP 404 as `ok`, with 10 live sections and 9/9
 dimensions (2026-08-26).
 
 - `ok` and `cache_hit` mean verified data. `stale` means older than the
-  freshness bound: a newest price bar over 7 days old, or a newest reported
-  quarter over 200 days old. `fallback` means a core figure was replaced by
+  freshness bound: a newest price bar over 7 days old, a newest reported
+  quarter over 200 days old, or a repo rate past the next MPC decision (below).
+  `fallback` means a core figure was replaced by
   search snippets or substituted zeros, or the newest listed quarter has no
   figure (yfinance lists an announced quarter as NaN before its results are
-  filled in; `as_of` is then the newest quarter with figures). An older
+  filled in; `as_of` is then the newest quarter with figures), or the repo
+  rate's setting cannot be read. An older
   quarter without a figure is named in the reason only. `empty` means
   nothing came back; `n/a` means deliberately not fetched; `failed:<Type>`
   means an exception. `unverified` means plain text with no typed result.
@@ -564,6 +566,16 @@ dimensions (2026-08-26).
   also listed in `essential_unusable`, which the decision gate reads.
 - A Tavily month-cache entry records how many results it held, so a cached
   "no results" stays `empty` for the rest of the month.
+- The macro context's repo rate (FIX-040, `services/data/fetchers/macro.py`)
+  is a reviewed figure in the code (`RBI_REPO_RATE_*`), copied from RBI's own
+  press release after each MPC decision, and told with its date: "RBI Repo
+  Rate: 5.50% | Stance: calibrated tightening | as of the MPC decision of
+  2026-10-07". No search result is read for it and the stance is RBI's word.
+  From the next decision day in RBI's published calendar
+  (`RBI_MPC_DECISION_DATES`), or 70 days on when the calendar lists none, the
+  line reads "unavailable", the section is `stale` with the reason, and each
+  analysis logs a warning until the figure is updated; the other macro figures
+  stay. The section has no rubber figure.
 - Rows carry `contract_version: 2`. Older rows stay as written and are read as
   version 1 with unknown provenance, not upgraded.
 

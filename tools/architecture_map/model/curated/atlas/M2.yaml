@@ -21,7 +21,7 @@ chapters:
         source: "observability.data_health_essential_sections"
       - q: A section says ok. Does that mean its content is right?
         a: No. It means the producer got data. A web search can still return an old or wrong figure.
-        source: "fetch_result.py::FetchResult · services/data/fetchers/macro.py::get_rbi_repo_rate"
+        source: "fetch_result.py::FetchResult · services/data/fetchers/news.py::fetch_news_result"
   M2.1:
     why:
       - The close decides how a forecast is graded and the price every paper trade is booked at, so it must be right.
@@ -110,7 +110,7 @@ chapters:
   M2.4:
     why:
       - News, filings, market data and deal records add context a price cannot. Each source can fail on its own, so each sits behind one reader that never stops a run.
-      - A source that fails should read empty or failed, not filled in. Where a stand-in value is used, as with the repo rate, the section's record should say so.
+      - A source that fails should read empty or failed, not filled in. A figure with no current source reads unavailable, as the repo rate does once a newer RBI decision is due, and the section's record says so.
     example:
       title: A news search with no credits left
       note: A made-up failure. The class and the log line come from the search error code.
@@ -123,12 +123,12 @@ chapters:
       - q: Which readers use the macro news cache?
         a: The brief, the daily review and the chat. The analysis bundle does not read it.
         source: "macro_news_cache.py::MacroNewsCache · KT section 10"
-      - q: A search for the repo rate finds nothing usable. What is the analyst told?
-        a: The rate written in the code, shown as if it were current. Only the section's recorded reason says it is a fallback; the text the analyst reads does not (story FIX-040).
-        source: "services/data/fetchers/macro.py::_format_macro · services/data/fetchers/macro.py::get_macro_result"
-      - q: Is a failed source ever replaced by a stand-in value?
-        a: Yes, in places. The repo rate falls back to a constant from the code, and the section's reason says it is a fallback.
-        source: "services/data/fetchers/macro.py::get_rbi_repo_rate · bundle_builder.py::build_sector_bundle"
+      - q: Where does the analyst's repo rate come from?
+        a: From a figure in the code, copied from RBI's own press release after each policy decision, and told with that decision's date. No search result is read for it (story FIX-040).
+        source: "services/data/fetchers/macro.py::get_rbi_repo_rate · services/data/fetchers/macro.py::_format_macro"
+      - q: RBI's next scheduled decision day comes before the figure is updated. What is the analyst told?
+        a: That the repo rate is unavailable, with no number. The macro section is marked stale with the reason, and each analysis logs a warning until the figure is updated.
+        source: "services/data/fetchers/macro.py::get_rbi_repo_rate · services/data/fetchers/macro.py::get_macro_result"
 asked:
   - id: m2-source-fails
     at: M2

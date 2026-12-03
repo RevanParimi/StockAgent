@@ -2716,7 +2716,7 @@
     "services/data/fetchers/nse_announcements.py",
     "services/data/fetchers/nse_market.py"
    ],
-   "lines": 668,
+   "lines": 676,
    "owner": "M2.2",
    "path": "services/data/context/bundle_builder.py"
   },
@@ -2852,10 +2852,9 @@
   {
    "imports": [
     "core/config/settings/__init__.py",
-    "services/data/context/fetch_result.py",
-    "services/data/fetchers/news.py"
+    "services/data/context/fetch_result.py"
    ],
-   "lines": 503,
+   "lines": 429,
    "owner": "M2.4",
    "path": "services/data/fetchers/macro.py"
   },
@@ -3536,7 +3535,7 @@
    "imports": [
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 1242,
+   "lines": 1257,
    "owner": "M1.3",
    "path": "src/backend/shared/config/settings/base.py"
   },
@@ -11214,7 +11213,7 @@
   ]
  },
  "stamp": {
-  "commit": "91d7e1bf53a44aba05b8e09b1cd071ef9c1e7ff1",
+  "commit": "8556240bd830c1190e4901d7236b2be35e58a6c9",
   "uncommitted_code": true
  },
  "stores": [

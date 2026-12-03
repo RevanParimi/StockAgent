@@ -490,6 +490,14 @@ export function checkWritten(model, written, reading) {
   ];
 }
 
+/** The same hold for a list of claims written elsewhere (the glossary): each `{label, words,
+ *  source}`. */
+export function checkClaims(model, claims, reading) {
+  const guard = guardFor(model, reading);
+  return claims.flatMap(({ label, words, source }) => [...guard.mentionProblems(words),
+    ...guard.sourceProblems(source)].map((problem) => `${label}: ${problem}`));
+}
+
 /** The build's whole step: the files merged, then held to the model. */
 export function loadWritten(model, files, reading) {
   const { written, problems } = mergeWritten(model, files);

@@ -33,7 +33,7 @@ atlas.html
 ├── Book ....................... #/book/M4  (module)  ·  #/book/M4.1  (sub-module)
 │   ├── a section .............. #/book/M4.1/why | how | example | when | io | settings | code | check | ask
 │   └── files of no module ..... #/book/shared
-├── Stories .................... #/story/<id>/<stop>   (one-stocks-life · day-on-the-clock · money)
+├── Stories .................... #/story  ·  #/story/<id>/<stop>   (one-stocks-life · day-on-the-clock · money)
 ├── Ask ........................ #/ask/<scope>  ·  #/ask/<scope>/<question id>  ·  ...?q=<typed>
 └── Search (Ctrl-K) ............ a dialog over any part; it ends on one of the addresses above
 ```
@@ -49,8 +49,8 @@ atlas.html
 - **No dead ends:** an unknown address shows the Tree and says the address was not found; a
   chapter with no written content shows its generated sections and a labelled empty slot for each
   written one ("Not written yet. This is where …"). A stop past a Story's end shows the last stop
-  and corrects the address.
-  Until ATLAS-8 draws them, a `story` address shows the Tree and says that part is not built yet.
+  and corrects the address; so does an overlay's stop or time the page cannot read (a time is taken
+  to its half hour). An unknown Story or overlay is an unknown address.
   A scope of `ask` is `all`, a module or a sub-module; another one is an unknown address, and an
   unknown question id opens the scope's guide and says so. A module has no logic tree: its `how`
   address opens the chapter and says to open a part.
@@ -348,6 +348,55 @@ only hook is the guide's answer function taking the passages as its input.
   ringed and labelled), "The day" (a time slider; leaves whose jobs run then light up) and
   "Follow a stock" (the trace, stop by stop). A **glossary** (`curated/atlas.yaml`: conviction,
   envelope, shelf, regime, band, invalidation) shows a definition on focus as well as hover.
+
+### As built (ATLAS-8)
+
+- **A Story** is a list of stops beside the compact tree on a wide screen and under it on a narrow
+  one; the tree and **Back** / **Next** stay under the top bar where they fit (beside the stops,
+  within the screen's height; above them, within three quarters of it), else they scroll away. A
+  low, wide screen draws the tree lower. The stop reached by scrolling is the last whose top has
+  come up to that line, and the last of all at the foot of the page. Back and Next jump without
+  gliding and keep the focus. The stop goes into the address once it has settled, without history.
+- **A day on the clock** has a stop for every time of every job: the daily ones in clock order (a
+  job with three times is there three times), then the weekly ones through the week, then the
+  monthly and yearly ones.
+- **Where money is decided** is `money` in `curated/atlas.yaml`: 70 rules of 25 parts in six
+  groups (buys; add, trim and sell; sizes; the books; forecasts and grades; whose account data),
+  "decision-path" as AGENTS.md means it. A rule names one line of a part's tree by how it begins
+  and takes the lines under it, shown word for word. The build refuses the list unless every branch
+  of a ruled part is a rule or `aside` with why, every other part says in `none` why it holds none,
+  and each says how many lines it passes over (`under` an aside's line, the `lines` of a part in
+  `none`), so a line new in any tree stops the build; only one new under a rule joins it unasked.
+  **Limits:** which line is decision-path was judged by hand, and a line reworded in place (after a
+  rule's or an aside's first words, or anywhere in a part in `none`) is not noticed.
+- **Overlays:** four links on the home tree (Plain tree, Where money is decided, The day, Follow a
+  stock). *Money* lights the whole tree and lists the parts with their rule counts. *The day* is a
+  range input of 48 half hours (arrows, Home, End or drag), at 16:30 unless the address says
+  (`t=HH:MM`); lit are the parts whose own jobs start in that half hour, whatever day, and the jobs
+  are listed; **Earlier start** and **Later start** find the next half hour with one. *Follow a
+  stock* steps through the trace; the seed stands on the leaf of the step's first part, on a
+  branch's row of leaves when the step names the branch alone, and nowhere when it names only a
+  store or a person.
+- **Glossary:** six words, each with a source the build holds to the repository as it does the
+  written parts. The first use in each section of a chapter or branch page, in each Story stop and
+  on the follow card is a button: its definition shows on hover, focus or a tap, until the reader
+  leaves it, presses Escape or presses elsewhere. Not in links, code, headings, logic trees,
+  flowcharts or tables, and not in a phrase the entry lists under `not` ("veto shelf"). A word is
+  marked by its letters: another sense nobody listed is marked too.
+- **Found in passing:** a logic tree's line under a decision carried the class of the unfolded
+  branch's view (`.branch`), which spaced those lines 16 px apart in every "How it decides". The
+  view's rules now name `div.branch`.
+
+### Tests (ATLAS-8)
+
+- Node: each Story's stops against its source in the model (the trace's steps; every time of every
+  job, in the clock's, the week's and the calendar's order; every rule against the model's own
+  line), the money list's refusals, the addresses, the half hours and the glossary.
+- Browser (offline): what each stop and overlay lights, against the model; Back, Next, scrolling,
+  the browser's Back and the address; the keyboard, with nothing focused under the sticky tree at
+  320, 390, 740 × 400 and 1280 px, in a wider font too; a tall screen and two low ones; motion with
+  Pause, and none with "reduce motion"; the glossary on focus, hover and a tap that focuses
+  nothing; every Story and overlay in the fit tests, in a wider font too.
 
 ## 8. Toolchain
 

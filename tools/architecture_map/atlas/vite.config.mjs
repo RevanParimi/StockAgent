@@ -5,8 +5,10 @@ import { defineConfig } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 import { parse } from 'yaml';
 import { CURATED, sourceHash } from './scripts/source-hash.mjs';
-import { writtenParts } from './scripts/written-parts.mjs';
+import { readingOf, writtenParts } from './scripts/written-parts.mjs';
 import { checkTiers } from './src/lib/atlas.js';
+import { checkGlossary } from './src/lib/glossary.js';
+import { checkMoney } from './src/lib/money.js';
 import { citedSections, cutKt } from './src/lib/kt.js';
 import { checkSynonyms } from './src/lib/words.js';
 
@@ -17,14 +19,16 @@ const DESIGN = path.resolve(REPO, 'docs/TECHNICAL_DESIGN.md');
 
 /** The model, the curated tiers, the written parts and the technical design's cited passages go
  *  into the page as data (a page opened from disk cannot fetch a file). The build stops when
- *  the tiers cannot draw the model, the synonyms cannot be read, or a written part names what
- *  the model lacks. */
+ *  the tiers cannot draw the model, the synonyms cannot be read, the money rules do not cover
+ *  the model's trees, or the glossary or a written part names what the model lacks. */
 const embedData = () => ({
   name: 'embed-atlas-data',
   transformIndexHtml() {
     const model = JSON.parse(readFileSync(MODEL, 'utf8'));
     const curated = parse(readFileSync(path.resolve(here, CURATED), 'utf8'));
-    const problems = [...checkTiers(model, curated), ...checkSynonyms(curated.synonyms)];
+    const problems = [...checkTiers(model, curated), ...checkSynonyms(curated.synonyms),
+      ...checkMoney(model, curated.money),
+      ...checkGlossary(model, curated.glossary, readingOf(REPO))];
     if (problems.length) throw new Error(`curated/atlas.yaml: ${problems.join('; ')}`);
     const written = writtenParts({ atlasDir: here, repo: REPO, model, parse });
     const kt = cutKt(readFileSync(DESIGN, 'utf8'), citedSections(written));

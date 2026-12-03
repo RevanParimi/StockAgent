@@ -35,7 +35,7 @@ export function branchView(ctx, id, lit) {
   const module = ctx.index.modules.get(id);
   const tier = ctx.curated.tiers.find((t) => t.modules.includes(id));
   const flows = ctx.model.flows.filter((f) => f.from === id || f.to === id);
-  return h('section', {},
+  return h('section', { 'data-gloss': 'page' },
     h('a', { class: 'back', href: '#/tree' }, '← The whole tree'),
     h('div', { class: 'unfold-top' },
       // first, so that on a narrow screen it floats at the top right and the text runs beside it

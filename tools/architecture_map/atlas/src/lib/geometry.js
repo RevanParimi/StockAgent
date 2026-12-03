@@ -13,6 +13,19 @@ export function edgeOf(a, b) {
 
 /** Of four curves from p to q, the one that runs behind the fewest of the other boxes. */
 export function bestCurve(p, q, others) {
+  return bentCurve(p, q, others).d;
+}
+
+/** The three points of an arrowhead at the end of a curve whose control point is `c`: its tip
+ *  on `q`, opening back along the way it came. */
+export function arrowAt(c, q, size = 9) {
+  const angle = Math.atan2(q.y - c.y, q.x - c.x);
+  const back = (turn) => ({ x: q.x - size * Math.cos(angle + turn), y: q.y - size * Math.sin(angle + turn) });
+  return [{ x: q.x, y: q.y }, back(0.5), back(-0.5)];
+}
+
+/** The same choice, with the curve's control point. */
+export function bentCurve(p, q, others) {
   const length = Math.hypot(q.x - p.x, q.y - p.y) || 1;
   const bend = Math.min(36, length * 0.22);
   const tries = [bend, -bend, bend * 2, -bend * 2].map((b) => {
@@ -25,7 +38,7 @@ export function bestCurve(p, q, others) {
       const y = (1 - t) ** 2 * p.y + 2 * (1 - t) * t * my + t ** 2 * q.y;
       if (others.some((o) => x > o.l && x < o.r && y > o.t && y < o.b)) hidden += 1;
     }
-    return { hidden, d: `M ${p.x} ${p.y} Q ${mx} ${my} ${q.x} ${q.y}` };
+    return { hidden, d: `M ${p.x} ${p.y} Q ${mx} ${my} ${q.x} ${q.y}`, c: { x: mx, y: my } };
   });
-  return tries.reduce((best, next) => (next.hidden < best.hidden ? next : best)).d;
+  return tries.reduce((best, next) => (next.hidden < best.hidden ? next : best));
 }

@@ -1,9 +1,10 @@
-# Current handoff - 2026-12-03 (ATLAS-7 built, not closed: its search finds 30 of 40 against your 34; email dead since 26 Nov; anonymous reads B-178; IPO gate 31 Dec; next ATLAS-8)
+# Current handoff - 2026-12-03 (ATLAS-8 done; ATLAS-7 waits for your word on its search bar; email dead since 26 Nov; anonymous reads B-178; IPO gate 31 Dec; next FIX-037)
 
 ## Now
 
-- **Next: [ATLAS-8](stories/ATLAS-8.md).** [ATLAS-7](stories/ATLAS-7.md) is built and committed,
-  **blocked on your search bar** (entry below). ATLAS-6 is done.
+- **Next: [FIX-037](stories/FIX-037.md)** (decision path: an Opus session). **ATLAS-8 is done**
+  ([receipt](evidence/ATLAS-8.md); Opus checked): the Atlas has three Stories, overlays on the
+  tree and a glossary. [ATLAS-7](stories/ATLAS-7.md) is built, **blocked on your search bar**.
 - **MOD-12 deployed 3 Dec 05:37** (`125b673`, `/health` 200, CI green run 47000559473): a daily
   fault is raised for two days only (B-194); B-95, B-195 to B-199.
 - **Earlier deep dives (B-152 to B-193):** 30 of 91 handlers answer with no sign-in and two name
@@ -27,13 +28,13 @@
 - **Watches not yet read:** `LOG-2-W1`, `W2`, `W3`'s last line. `SA-035-W1`: MOD-12 read its first
   two mornings (`ok`, no key limit, job `ok`), passing so far; not closed. `PR-014-D1` needs its own
   phase, before PR-019 (deadline 15 Dec).
-- **Order:** ATLAS-8; ATLAS-9 at your word (it waits for ATLAS-7 too); then FIX-037, FIX-039 to FIX-045, FIX-048,
-  FIX-049 and the queue to PR-010 (PR-019 once `PR-014-D1` is read, and SA-036 step B, come first);
-  PR-044 and `PR-032-B1` after `PR-043-W2` (4 Dec; B-62 deploys first).
+- **Order:** FIX-037, FIX-039 to FIX-045, FIX-048, FIX-049 and the queue to PR-010 (PR-019 once
+  `PR-014-D1` is read, and SA-036 step B, come first); ATLAS-9 at your word (it waits for ATLAS-7
+  too); PR-044 and `PR-032-B1` after `PR-043-W2` (4 Dec; B-62 deploys first).
 - **Box:** full suite only via `guarded_suite.py`; thread tests under 100; after a redeploy read
   `~/devbox/boot.log`. Production reads at your standing word are read-only.
-- **Git:** unpushed on `main`: ATLAS-6's and ATLAS-7's commits (the developer page, documents and
-  tests; the runner pushes in the next window, 4 Dec 00:10).
+- **Git:** unpushed on `main`: ATLAS-6's, ATLAS-7's and ATLAS-8's commits (the developer page,
+  documents and tests; the runner pushes in the next window, 4 Dec 00:10; then check CI).
 
 ## Waits for you
 
@@ -61,10 +62,8 @@
   first; after its deadline it alerts weekly, the first on 7 Jan (B-200).
 - **Optional, LOG-2's disposable list** ([DELETIONS.md](../../modules/DELETIONS.md), B-99): say if
   anything on it should be kept.
-- **The Atlas:** [atlas.html](../../architecture-map/atlas.html) has all 12 modules written, and
-  **Ask** searches them offline. ATLAS-9 waits for "retire the 3D map".
-- **[FIX-037](stories/FIX-037.md)** (a failed NSE close kept for the day): say "FIX-037 first"
-  to move it ahead of the Atlas.
+- **The Atlas:** [atlas.html](../../architecture-map/atlas.html) has all 12 modules, **Ask**,
+  **Stories** and the tree's overlays. ATLAS-9 waits for "retire the 3D map".
 - **Deferred by you, 28 Nov** (not asked again until you raise them): PR-048's five choices;
   removing the `/analytics` feed with the RL Monitor (it answers without sign-in, SA-032).
 - **PR-018, before its first look** (6 Dec at the earliest): its rule counts dives, not stocks,

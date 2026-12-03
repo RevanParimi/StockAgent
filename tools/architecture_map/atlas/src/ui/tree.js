@@ -1,6 +1,6 @@
 // The Tree: the home view and the thumbnail. ATLAS-SPEC.md section 3 and DESIGN.md 11.4.
-import { FAMILY } from '../lib/atlas.js';
-import { bestCurve, edgeOf } from '../lib/geometry.js';
+import { FAMILY, moduleOf } from '../lib/atlas.js';
+import { arrowAt, bentCurve, bestCurve, edgeOf } from '../lib/geometry.js';
 import { h, s, text } from './dom.js';
 import { applyPause, sapAlong } from './motion.js';
 
@@ -19,20 +19,25 @@ function pill(ctx, id, tier) {
   },
   h('span', { class: 'pid' }, id),
   h('span', { class: 'pnm' }, module.short),
-  h('span', { class: 'dots', 'aria-hidden': 'true' }, module.submodules.map(() => h('i')))));
+  h('span', { class: 'dots', 'aria-hidden': 'true' },
+    module.submodules.map((part) => h('i', { 'data-part': part.id }))),
+  h('span', { class: 'litids', 'aria-hidden': 'true' })));
 }
 
-/** The whole product as one tree. Heights: fruit, the tiers, the ground, the roots. */
-export function treeView(ctx) {
+/** The whole product as one tree. Heights: fruit, the tiers, the ground, the roots. A compact
+ *  tree (a Story's, and the two moving overlays') is the branches alone, one row a tier. */
+export function treeView(ctx, { compact = false } = {}) {
   const { tiers, fruit } = ctx.curated;
   const roots = tiers.find((tier) => tier.id === 'roots').modules[0];
   const tree = h('div', {
-    class: 'tree', 'data-vine': fruit[0].split('.')[0],
+    class: compact ? 'tree compact' : 'tree', 'data-vine': fruit[0].split('.')[0],
     'data-drift': JSON.stringify(ctx.model.flows.map((f) => [f.from, f.to])),
   });
-  tree.append(h('ul', { class: 'tier fruit', 'aria-label': 'What people receive' },
-    fruit.map((id) => h('li', {}, h('a', { class: 'chip', href: `#/book/${id}`, 'data-fruit': id },
-      ctx.index.parts.get(id).name)))));
+  if (!compact) {
+    tree.append(h('ul', { class: 'tier fruit', 'aria-label': 'What people receive' },
+      fruit.map((id) => h('li', {}, h('a', { class: 'chip', href: `#/book/${id}`, 'data-fruit': id },
+        ctx.index.parts.get(id).name)))));
+  }
   for (const tier of tiers) {
     if (tier.id === 'roots') {
       tree.append(h('div', { class: 'ground' }, h('span', {}, 'data rises from the roots')));
@@ -44,10 +49,12 @@ export function treeView(ctx) {
       h('ul', { class: `tier ${across}`, 'aria-label': tier.label },
         modules.map((id) => pill(ctx, id, tier)))));
   }
-  tree.append(h('ul', { class: 'tier roottips', 'aria-label': 'The data branch’s leaves' },
-    ctx.index.modules.get(roots).submodules.map((part) => h('li', {},
-      h('a', { class: `chip ${FAMILY.roots}`, href: `#/book/${part.id}`, 'data-root': part.id },
-        part.name)))));
+  if (!compact) {
+    tree.append(h('ul', { class: 'tier roottips', 'aria-label': 'The data branch’s leaves' },
+      ctx.index.modules.get(roots).submodules.map((part) => h('li', {},
+        h('a', { class: `chip ${FAMILY.roots}`, href: `#/book/${part.id}`, 'data-root': part.id },
+          part.name)))));
+  }
   tree.prepend(s('svg', { class: 'wood', 'aria-hidden': 'true' }),
     s('svg', { class: 'flows', 'aria-hidden': 'true' }));
   return tree;
@@ -80,22 +87,64 @@ function drift(tree, box) {
   });
 }
 
+/** What is lit on a tree: a dashed line with an arrowhead and a dot of sap for each flow
+ *  between two drawn branches. */
+function litFlows(tree, box, lines) {
+  return lines.flatMap(([from, to]) => {
+    const a = tree.querySelector(`.pill[data-id="${from}"]`);
+    const b = tree.querySelector(`.pill[data-id="${to}"]`);
+    if (!a || !b || !shown(a) || !shown(b)) return [];
+    const ra = rectIn(a, box);
+    const rb = rectIn(b, box);
+    const others = [...tree.querySelectorAll('.pill, .chip')]
+      .filter((node) => node !== a && node !== b && shown(node)).map((node) => rectIn(node, box));
+    const p = edgeOf(ra, rb);
+    const q = edgeOf(rb, ra);
+    const curve = bentCurve(p, q, others);
+    const head = arrowAt(curve.c, q).map((point) => `${point.x},${point.y}`).join(' ');
+    return [
+      s('path', { class: 'flowline', d: curve.d, 'data-flow': `${from}>${to}`, fill: 'none',
+        stroke: 'var(--litline)', 'stroke-width': 2.5, 'stroke-dasharray': '7 4' }),
+      s('polygon', { class: 'arrow', points: head, fill: 'var(--litline)' }),
+      sapAlong(curve.d, { class: 'sap', r: 4.5, fill: 'var(--litline)', stroke: 'var(--sheet)', 'stroke-width': 1.5 }),
+    ].filter(Boolean);
+  });
+}
+
+/** The seed of "Follow a stock" stands on the leaf of the part its stop is at (the branch
+ *  itself when the stop names no one part), and moves there when the stop changes. */
+function placeSeed(tree, box) {
+  const seed = tree.querySelector(':scope > .seed');
+  if (!seed) return;
+  const at = seed.dataset.at ?? '';
+  const leaf = tree.querySelector(`.pill i[data-part="${at}"]`)
+    ?? tree.querySelector(`.pill[data-id="${moduleOf(at)}"] .dots`);
+  seed.hidden = !leaf || !shown(leaf);
+  if (seed.hidden) return;
+  const r = rectIn(leaf, box);
+  seed.style.transform = `translate(${r.cx}px, ${r.cy}px)`;
+  // the first placing is a jump: only a later one is a journey
+  if (!seed.classList.contains('settled')) requestAnimationFrame(() => seed.classList.add('settled'));
+}
+
 /* Every branch is drawn from where flex put the labels, so a wider font moves the wood with them. */
 export function drawWood(tree) {
   const wood = tree.querySelector(':scope > svg.wood');
   const box = tree.getBoundingClientRect();
   const cx = tree.clientWidth / 2;
+  const thin = tree.classList.contains('compact') ? 0.6 : 1;
   const ground = rectIn(tree.querySelector('.ground'), box).t + 1.5;
   const above = [...tree.querySelectorAll('.pill')].filter((p) => p.dataset.tier !== 'roots')
     .map((p) => ({ tier: p.dataset.tier, ...rectIn(p, box) }));
   const crown = Math.min(...above.map((p) => p.cy));
   const bough = (d, width) => s('path', {
-    d, fill: 'none', stroke: 'var(--bark)', 'stroke-width': width, 'stroke-linecap': 'round',
+    d, fill: 'none', stroke: 'var(--bark)', 'stroke-width': width * thin, 'stroke-linecap': 'round',
   });
   // the trunk tapers from 26 px at the ground to 6 px at the canopy
+  const w = (offset) => offset * thin;
   const paths = [s('path', {
-    d: `M ${cx - 13} ${ground} C ${cx - 9} ${(ground + crown) / 2}, ${cx - 5} ${crown + 60}, ${cx - 3} ${crown} `
-      + `L ${cx + 3} ${crown} C ${cx + 5} ${crown + 60}, ${cx + 9} ${(ground + crown) / 2}, ${cx + 13} ${ground} Z`,
+    d: `M ${cx - w(13)} ${ground} C ${cx - w(9)} ${(ground + crown) / 2}, ${cx - w(5)} ${crown + 60}, ${cx - w(3)} ${crown} `
+      + `L ${cx + w(3)} ${crown} C ${cx + w(5)} ${crown + 60}, ${cx + w(9)} ${(ground + crown) / 2}, ${cx + w(13)} ${ground} Z`,
     fill: 'var(--bark)',
   })];
   const width = { base: 9, trunk: 9, branches: 6, canopy: 5 };
@@ -124,8 +173,34 @@ export function drawWood(tree) {
   }
   wood.replaceChildren(...paths);
   const flows = tree.querySelector(':scope > svg.flows');
-  flows.replaceChildren(...drift(tree, box));
+  // a tree that is lit shows what is lit, and nothing drifts on it
+  flows.replaceChildren(...(tree.dataset.lines === undefined ? drift(tree, box)
+    : litFlows(tree, box, JSON.parse(tree.dataset.lines))));
+  placeSeed(tree, box);
   applyPause(flows);
+}
+
+/** Lights some branches of a tree and the parts on them, and sets the flows it draws. The rest
+ *  is faded. `drawWood` draws what this sets. */
+export function lightTree(ctx, tree, { modules = [], parts = [], flows = [] }) {
+  const branches = new Set(modules);
+  const lit = new Set(parts);
+  tree.classList.toggle('lighting', branches.size > 0 || lit.size > 0);
+  tree.dataset.lines = JSON.stringify(flows.filter(([from, to]) => ctx.index.modules.has(from)
+    && ctx.index.modules.has(to)));
+  for (const pill of tree.querySelectorAll('.pill')) {
+    const module = ctx.index.modules.get(pill.dataset.id);
+    const mine = module.submodules.map((part) => part.id).filter((id) => lit.has(id));
+    const on = branches.has(module.id) || mine.length > 0;
+    pill.classList.toggle('lit', on);
+    pill.querySelector('.litids').textContent = mine.map((id) => id.slice(1)).join(' ');
+    for (const leaf of pill.querySelectorAll('.dots i')) leaf.classList.toggle('on', lit.has(leaf.dataset.part));
+    pill.setAttribute('aria-label', `${module.id} ${module.short}: ${module.submodules.length} parts${
+      on ? `. Lit${mine.length ? `: ${mine.join(', ')}` : ''}` : ''}`);
+  }
+  for (const chip of tree.querySelectorAll('[data-fruit], [data-root]')) {
+    chip.classList.toggle('lit', lit.has(chip.dataset.fruit ?? chip.dataset.root));
+  }
 }
 
 /** The thumbnail: where you are, as the tree in miniature. The rest is faded. */

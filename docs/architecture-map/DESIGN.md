@@ -336,6 +336,8 @@ The layout rule is [ATLAS-SPEC.md section 3](ATLAS-SPEC.md#3-the-tree-layout-rul
   the lit stop, and the one of four curves that runs behind the fewest other labels. A 9 px dot of
   sap runs along it. In an unfolded branch's list each flow is a straight dashed `litline` line
   with an arrowhead, so its direction is said without motion; sap runs along it.
+- **Overlay on the home tree:** "Where money is decided" lights the whole tree, fruit and roots
+  too; "The day", "Follow a stock" and the Stories use the compact tree.
 - **Thumbnail:** the tree as dots on a stem, the current branch a bigger `lit` dot with its ID; it
   is an image with a text name ("Where you are in the tree: M4 Learning").
 
@@ -343,7 +345,7 @@ The layout rule is [ATLAS-SPEC.md section 3](ATLAS-SPEC.md#3-the-tree-layout-rul
 
 | Component | Look | States |
 |---|---|---|
-| Top bar | `paper`, a `rule` under it, the page's name in the serif, the ways in that exist (Tree and Book; Stories and Ask join with ATLAS-8 and ATLAS-7), Search, theme and motion | the current way in has a 3 px `litline` underline and `aria-current` |
+| Top bar | `paper`, a `rule` under it, the page's name in the serif, the ways in (Tree, Book, Stories, Ask), Search, theme and motion | the current way in has a 3 px `litline` underline and `aria-current` |
 | Button | `sheet`, 1 px `line`, 8 px radius, 44 px high | hover `sunk`; active `lit`; pressed `lit` with a `litline` border and `aria-pressed` |
 | Voice switch | two joined buttons, Manager and Developer, 40 px | the chosen one is filled `lit`, `aria-pressed` |
 | Leaf card | `sheet`, 6 px family bar, 14 px radius: ID, name, one line | hover `sunk`; a leaf on a twig of the branch's stem |
@@ -360,7 +362,12 @@ The layout rule is [ATLAS-SPEC.md section 3](ATLAS-SPEC.md#3-the-tree-layout-rul
 | Page focus | the page takes focus after a move, shown by a 3 px `focus` bar at its top, not a ring round it | |
 | Question chip | `sunk`, 18 px radius, 44 px | pressed: `lit` |
 | Answer | numbered passages, each with its source in the code face; a note in a callout; when it was checked | "not covered" says so and offers the next step |
-| Story stop | `sheet`, 14 px radius: "Stop n · when", the words in the serif, what it touches as chips | the current stop has the `litline` ring |
+| Story stop | `sheet`, 14 px radius: "Stop n · when", the words in the serif (a money stop shows its rule as a logic tree row), what it touches as chips, its flows in words | the current stop has the `litline` ring and `aria-current="step"` |
+| Compact tree | the branches alone, one row a tier at every width (the tier labels are for a screen reader), 12 px names; a lit branch lists its lit parts' numbers | a part's leaf is gold and larger when lit |
+| Overlay bar | four chips over the home tree, real links | the one shown is filled `lit`, `aria-current="true"` |
+| Sun | a range input of 48 half hours on a 4 px `line` track, a 32 px `lit` thumb with a `litline` rim, a small `litline` dot over each half hour with a start, 00:00 06:00 12:00 18:00 below | the time in words beside its label |
+| Seed | a 14 px ring: `lit` inside, 3 px `litline`, 2 px `sheet` around; the leaf rows make room, so it covers no word | moves 0.6 s when the reader changes the stop |
+| Glossary word | the text's own face with a dotted `litline` underline, at least 24 px each way; one tooltip, `sheet` with a `line` border | hover `sunk`, active `lit`; the tooltip stays while pointed at or focused |
 
 Targets are at least 24 px everywhere (UI-CHECKLIST P1); the main controls are 44 px.
 
@@ -378,7 +385,9 @@ Targets are at least 24 px everywhere (UI-CHECKLIST P1); the main controls are 4
 - **Motion means data:** only the dots of sap move, along flows, one pass in 4 s: soft and
   unlined on the home tree, on drawn lines in the open branch or the lit stop.
 - No entrance animation, no hover lift or zoom, no parallax, no scroll-jacking. Hover changes
-  colour only, in at most 120 ms. Scrolling a Story only picks which stop is lit.
+  colour only, in at most 120 ms. Scrolling a Story only picks which stop is lit. The one other
+  movement is the seed of "Follow a stock", which the reader moves: once, 0.6 s, and not at all
+  with "reduce motion".
 - Anything moving longer than five seconds has a visible **Pause** (UI-CHECKLIST M2). With
   "reduce motion" set, there are no dots and no transitions, jumps replace smooth scrolling.
   Pause shows only on a view where something moves, and so never with reduced motion. A toggle

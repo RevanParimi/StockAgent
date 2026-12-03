@@ -2934,6 +2934,13 @@
       "fields": {
         "sequencing_note": "Owner, 29 Nov 2026: design first, and the Atlas ahead of the rest of the planned queue; dated production checks keep their dates."
       }
+    },
+    {
+      "id": "ATLAS-8",
+      "moved": "2026-12-03",
+      "fields": {
+        "sequencing_note": "Owner, 29 Nov 2026: design first, and the Atlas ahead of the rest of the planned queue; dated production checks keep their dates."
+      }
     }
   ]
 }

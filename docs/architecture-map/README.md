@@ -33,7 +33,14 @@ is [ATLAS-SPEC.md](ATLAS-SPEC.md) and DESIGN.md section 11. What it holds today:
 - **The written parts** (why a part exists, a worked example, questions to check yourself,
   asked questions) are written for all 12 modules and their 52 parts (ATLAS-4 to ATLAS-6), in
   `tools/architecture_map/model/curated/atlas/<module>.yaml`; a part added later shows a
-  labelled empty slot until it is written. The Stories come with ATLAS-8.
+  labelled empty slot until it is written.
+- **Stories** (the header's link): one made-up stock's life, a day on the clock, and the rules
+  that decide money. Scroll, or use Back and Next: the tree beside the stops lights what each is
+  about.
+- **Overlays** on the Tree: where money is decided; the day (move the sun, and the parts whose
+  jobs start then light up); follow a stock, with a seed that moves from part to part.
+- **Glossary:** conviction, envelope, shelf, regime, band and invalidation show their one
+  definition on hover, focus or a tap.
 - **Ask** (the header's link, and each chapter's section 7): a part's asked questions as chips,
   and your own question. A written question typed word for word gets its checked answer; anything
   else gets the three best passages with their sources, labelled as passages, or "not covered".
@@ -46,7 +53,10 @@ is [ATLAS-SPEC.md](ATLAS-SPEC.md) and DESIGN.md section 11. What it holds today:
 
 Every view has an address (`atlas.html#/book/M4.1/settings`; `?v=dev` for the developer voice),
 so a document or a chat can point into it. Its tiers (which branch stands at what height, and
-which parts are the fruit) are `tools/architecture_map/model/curated/atlas.yaml`.
+which parts are the fruit), the money rules and the glossary are
+`tools/architecture_map/model/curated/atlas.yaml`: a line new in any part's logic tree stops the
+build until the money list takes account of it (only one new under a listed rule passes: it joins
+that rule in the Story).
 
 **Rebuild it** after a change to the model's curated files, a setting's default or a job (the
 same changes that rebuild the map below), after a Python file moves or goes (the Atlas links to

@@ -125,6 +125,18 @@ function arrowKeys(tree, event) {
   to?.focus();
 }
 
+/** One line of a part's tree with what is under it, drawn as the chapter draws it: a rule of
+ *  "Where money is decided". */
+export function ruleTree(ctx, partId, node) {
+  hearEscape();
+  const own = ctx.index.parts.get(partId).code ?? [];
+  const all = allCodeRefs(ctx.model);
+  const tree = h('ul', { class: 'ltree', 'aria-label': `A rule of ${partId}` },
+    treeItem(node, false, (words) => namedCode(words, own, all)));
+  tree.addEventListener('keydown', (event) => arrowKeys(tree, event));
+  return h('div', { class: 'ltreebox' }, tree);
+}
+
 const legend = () => h('p', { class: 'legend meta' },
   Object.entries({ then: 'follows the line above it', if: 'a decision',
     stop: 'a decision that ends the path', outcome: 'what comes of it' })

@@ -185,7 +185,9 @@ test('every module and sub-module has a chapter, and no link in the Atlas leads 
     assert.equal(await page.locator('.thumb').count(), 1, id);
     await gather();
   }
-  for (const hash of ['#/book/shared', ...inside.modules.map((m) => `#/tree/${m.id}`)]) {
+  for (const hash of ['#/book/shared', ...inside.modules.map((m) => `#/tree/${m.id}`), '#/story',
+    '#/story/one-stocks-life', '#/story/day-on-the-clock', '#/story/money', '#/tree?overlay=money',
+    '#/tree?overlay=day', '#/tree?overlay=follow']) {
     await go(page, hash);
     await gather();
   }
@@ -208,7 +210,7 @@ test('every module and sub-module has a chapter, and no link in the Atlas leads 
   for (const hash of addresses) {
     if (hash === (await hashNow(page)).replace('?v=dev', '')) continue;
     await go(page, hash);
-    assert.ok(['tree', 'branch', 'chapter', 'shared', 'ask'].includes(await view(page)), hash);
+    assert.ok(['tree', 'branch', 'chapter', 'shared', 'ask', 'stories', 'story'].includes(await view(page)), hash);
     // an address of one question shows that question's answer
     const question = /^#\/ask\/[^/?]+\/([^?]+)/.exec(hash)?.[1];
     if (question) assert.equal(await page.locator('[data-kind="asked"]').getAttribute('data-answered'), question, hash);
@@ -366,7 +368,7 @@ test('a blocked store loses only the choice', SLOW, async (t) => {
   assert.deepEqual(wrong, []);
 });
 
-test('there is no dead end: an unknown address or an unbuilt part shows the tree and says so', SLOW, async (t) => {
+test('there is no dead end: an unknown address shows the tree and says so', SLOW, async (t) => {
   const { page, clean } = await open(t, { hash: '#/nowhere' });
   for (const hash of ['#/nowhere', '#/tree/M99', '#/book/M99.9', '#/book/M4.1/bogus']) {
     if (hash !== '#/nowhere') await go(page, hash);
@@ -374,8 +376,10 @@ test('there is no dead end: an unknown address or an unbuilt part shows the tree
     assert.equal(await page.locator('.tree .pill').count(), 12, `${hash} still offers the tree`);
     assert.equal(await page.title(), 'Not found · StockAgent Atlas', hash);
   }
-  await go(page, '#/story/one-stocks-life/3');
-  assert.match(await page.locator('main [role="status"]').textContent(), /Stories are not built yet/);
+  for (const hash of ['#/story/no-such-story', '#/tree?overlay=nonsense']) {
+    await go(page, hash);
+    assert.match(await page.locator('main [role="status"]').textContent(), /was not found/, hash);
+  }
   await go(page, '#/ask/M99');
   assert.match(await page.locator('main [role="status"]').textContent(), /was not found/);
   await go(page, '#/ask/M4.1/no-such-question');
@@ -664,13 +668,13 @@ const fits = (page) => page.evaluate(() => {
   const bad = [];
   const width = document.documentElement.clientWidth;
   if (document.documentElement.scrollWidth > width) bad.push(`page is ${document.documentElement.scrollWidth} px wide in ${width}`);
-  for (const el of document.querySelectorAll('.pill, .chip, .leafcard, .btn, .voice button, .seg button, .cards > li, .whenbox, .results a, .uses a, .ltreebox, .lrow, .slot, .asked-question, .askchip, .found, .askform')) {
+  for (const el of document.querySelectorAll('.pill, .chip, .leafcard, .btn, .voice button, .seg button, .cards > li, .whenbox, .results a, .uses a, .ltreebox, .lrow, .slot, .asked-question, .askchip, .found, .askform, .stop, .storycard, .storynav, .starting li, .moneyparts li, .sunline, .hops, .glosstip')) {
     if (el.getClientRects().length && el.scrollWidth > el.clientWidth + 1) {
       bad.push(`${el.className}: "${el.textContent.slice(0, 40)}" overflows by ${el.scrollWidth - el.clientWidth}`);
     }
   }
   // and no name breaks inside a word (a hyphen or a slash is a place a line may break)
-  for (const el of document.querySelectorAll('h1, .pill .pnm, .leafcard .nm, .chip, .outline a, .cards strong, .voice button, .seg button, .mark, .nav a, .btn, table.worked th, table.worked td')) {
+  for (const el of document.querySelectorAll('h1, .pill .pnm, .leafcard .nm, .chip, .outline a, .cards strong, .voice button, .seg button, .mark, .nav a, .btn, .pill .litids, .eyebrow, .sunsays, table.worked th, table.worked td')) {
     if (!el.getClientRects().length) continue;
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
@@ -696,7 +700,10 @@ const small = (page) => page.evaluate(() => [...document.querySelectorAll(
 
 const everyView = (inside) => ['#/tree', ...inside.modules.map((m) => `#/tree/${m.id}`),
   ...chaptersOf(inside).map((id) => `#/book/${id}`), '#/book/shared', '#/ask/all', '#/ask/M4', '#/ask/M4.1',
-  '#/ask/M4.1/price-feed', '#/ask/M2.1?q=Yahoo+and+NSE+closes+differ', '#/ask/all?q=How+do+I+bake+sourdough+bread%3F'];
+  '#/ask/M4.1/price-feed', '#/ask/M2.1?q=Yahoo+and+NSE+closes+differ', '#/ask/all?q=How+do+I+bake+sourdough+bread%3F',
+  '#/story', '#/story/one-stocks-life', '#/story/one-stocks-life/6', '#/story/day-on-the-clock/11', '#/story/money',
+  '#/story/money/40', '#/tree?overlay=money', '#/tree?overlay=day&t=16:30', '#/tree?overlay=day&t=00:00',
+  '#/tree?overlay=follow&n=6'];
 
 for (const [size, theme] of [[NARROW, 'light'], [PHONE, 'dark'], [WIDE, 'light'], [WIDEST, 'dark']]) {
   test(`every view fits ${size[0]} px in ${theme}, and in a wider font`, SLOW, async (t) => {
@@ -1448,4 +1455,658 @@ test('the guide by keyboard: the box, Ask, the answer and a chip', SLOW, async (
   await drawnAfter(page, count);
   assert.equal((await focused(page)).cls, 'answer-title');
   clean();
+});
+
+// -- ATLAS-8: Stories, overlays and the glossary ------------------------------------------------
+
+const embeddedAtlas = (page) => page.evaluate(() => JSON.parse(document.getElementById('atlas').textContent));
+const once = (list) => [...new Set(list)];
+/** What a stop's references and flows stand on, from the model, in the test's own words. */
+function standsOn(inside, refs, flows = []) {
+  const parts = new Set(partsOf(inside).map((p) => p.id));
+  const modules = new Set(inside.modules.map((m) => m.id));
+  const jobs = new Map(inside.jobs.map((j) => [j.id, j.module]));
+  const places = refs.map((ref) => (parts.has(ref) || modules.has(ref) ? ref : jobs.get(ref))).filter(Boolean);
+  const ends = flows.flatMap((flow) => flow.split('>')).filter((end) => modules.has(end));
+  return {
+    modules: sorted(once([...places.map((id) => id.split('.')[0]), ...ends])),
+    parts: sorted(once(places.filter((id) => parts.has(id)))),
+    first: places[0] ?? null,
+  };
+}
+const litOn = (page, tree = '.tree') => page.evaluate((sel) => ({
+  modules: [...document.querySelectorAll(`${sel} .pill.lit`)].map((p) => p.dataset.id).sort(),
+  parts: [...document.querySelectorAll(`${sel} .dots i.on`)].map((i) => i.dataset.part).sort(),
+}), tree);
+const same = (got, want) => assert.deepEqual(got, { modules: want.modules, parts: want.parts });
+const stopNow = (page) => page.evaluate(() => ({
+  stop: Number(document.querySelector('.story').dataset.stop),
+  marked: [...document.querySelectorAll('.stop[aria-current="step"]')].map((li) => Number(li.dataset.stop)),
+  where: document.querySelector('.storynav [role="status"]').textContent,
+}));
+const atStop = (page, n) => page.waitForFunction(
+  (want) => document.querySelector('.story')?.dataset.stop === String(want), n, { timeout: 15_000 });
+const hashIs = (page, hash) => page.waitForFunction(
+  (want) => window.location.hash === want, hash, { timeout: 15_000 });
+/** Scrolls as a reader does, until stop n's top stands just under what stays on the screen. */
+const scrollToStop = (page, n) => page.evaluate((want) => {
+  const side = document.querySelector('.storyside').getBoundingClientRect();
+  const list = document.querySelector('.stops').getBoundingClientRect();
+  const bar = document.querySelector('.top').getBoundingClientRect().bottom;
+  // stacked, the tree sticks under the top bar once the page is scrolled to a stop
+  const under = list.left >= side.right - 1 ? bar : bar + side.height;
+  const item = document.getElementById(`stop-${want}`).getBoundingClientRect();
+  window.scrollBy(0, item.top - under - 8);
+}, n);
+
+test('the Stories are listed, and each stop of “One stock’s life” lights what the map’s step names', SLOW, async (t) => {
+  const { page, clean } = await open(t, { hash: '#/story', size: PHONE });
+  const inside = await model(page);
+  const trace = inside.traces.find((one) => one.id === 'one-stocks-life');
+  assert.equal(await page.locator('.storycard').count(), 3);
+  assert.equal(await page.locator('[data-nav="stories"]').getAttribute('aria-current'), 'page');
+  await go(page, '#/story/one-stocks-life');
+  assert.equal(await page.title(), `${trace.title} · StockAgent Atlas`);
+  assert.equal(await page.locator('.stop').count(), trace.steps.length);
+  for (const [i, step] of trace.steps.entries()) {
+    const n = i + 1;
+    await go(page, `#/story/one-stocks-life/${n}`);
+    await atStop(page, n);
+    assert.deepEqual(await stopNow(page), { stop: n, marked: [n], where: `Stop ${n} of ${trace.steps.length}` });
+    const want = standsOn(inside, step.refs, step.flows ?? []);
+    same(await litOn(page, '.storytree .tree'), want);
+    const card = page.locator(`#stop-${n}`);
+    assert.ok(squash(await card.textContent()).includes(squash(step.text)), `stop ${n} says the step’s words`);
+    assert.deepEqual(await card.locator('.touches li').evaluateAll((els) => els.map((el) => el.dataset.touch)),
+      once(step.refs), `stop ${n}`);
+    // only a flow between two branches can be drawn; every flow is told
+    const modules = new Set(inside.modules.map((m) => m.id));
+    assert.deepEqual(sorted(await page.locator('.storytree path.flowline').evaluateAll((els) => els.map((el) => el.dataset.flow))),
+      sorted((step.flows ?? []).filter((f) => f.split('>').every((end) => modules.has(end)))), `stop ${n}`);
+    assert.equal(await card.locator('.told li').count(), (step.flows ?? []).length, `stop ${n}`);
+  }
+  clean();
+});
+
+test('“A day on the clock” and “Where money is decided” have a stop for each job time and each rule', SLOW, async (t) => {
+  const { page, clean } = await open(t, { hash: '#/story/day-on-the-clock', size: WIDE });
+  const inside = await model(page);
+  const { money } = await embeddedAtlas(page);
+  const times = inside.jobs.flatMap((job) => job.schedule.time.split(',').map((time) => ({ job, time: time.trim() })));
+  assert.equal(await page.locator('.stop').count(), times.length);
+  const third = await page.locator('#stop-3').textContent();
+  const daily = times.filter((x) => x.job.schedule.group === 'daily').sort((a, b) => a.time.localeCompare(b.time)
+    || a.job.name.localeCompare(b.job.name));
+  assert.ok(third.includes(daily[2].job.name) && third.includes(`${daily[2].time} IST`), third);
+  await go(page, '#/story/day-on-the-clock/3');
+  same(await litOn(page, '.storytree .tree'),
+    standsOn(inside, [daily[2].job.module, ...daily[2].job.lights], daily[2].job.flows));
+
+  await go(page, '#/story/money');
+  assert.equal(await page.locator('.stop').count(), money.rules.length);
+  const order = money.groups.flatMap((g) => money.rules.filter((r) => r.group === g.id));
+  const rows = await page.locator('.stop').evaluateAll((items) => items.map((li) => li.querySelector('.ltree .lrow .lbody').textContent));
+  rows.forEach((words, i) => assert.ok(squash(words).includes(squash(order[i].line)), `stop ${i + 1}: ${words}`));
+  // each group is headed and can be jumped to
+  assert.deepEqual(await page.locator('.stop h2').allTextContents(), money.groups.map((g) => g.label));
+  const second = money.groups[1];
+  const at = order.findIndex((r) => r.group === second.id) + 1;
+  const count = await renders(page);
+  await page.locator('.askchip', { hasText: second.label }).click();
+  await drawnAfter(page, count);
+  await atStop(page, at);
+  same(await litOn(page, '.storytree .tree'), standsOn(inside, [order[at - 1].part]));
+  // a stop past the end is the last one, and the address says so
+  await go(page, '#/story/money/9999');
+  await atStop(page, money.rules.length);
+  await hashIs(page, `#/story/money/${money.rules.length}`);
+  clean();
+});
+
+for (const size of [PHONE, WIDE]) {
+  test(`Back, Next and the reader’s own scrolling pick the stop, kept in the address (${size[0]} px)`, SLOW, async (t) => {
+    const { page, clean } = await open(t, { hash: '#/story/one-stocks-life', size });
+    const total = await page.locator('.stop').count();
+    const way = (name) => page.locator('.storynav button', { hasText: name });
+    assert.equal(await way('Back').getAttribute('aria-disabled'), 'true');
+    const history_ = await page.evaluate(() => window.history.length);
+    const count = await renders(page);
+    await way('Next').click();
+    assert.equal((await stopNow(page)).stop, 2);
+    await hashIs(page, '#/story/one-stocks-life/2');
+    await way('Next').click();
+    await way('Next').click();
+    assert.equal((await stopNow(page)).stop, 4);
+    await way('Back').click();
+    assert.equal((await stopNow(page)).stop, 3);
+    await hashIs(page, '#/story/one-stocks-life/3');
+    // the stop chosen holds while the page rests
+    await page.waitForTimeout(500);
+    assert.equal((await stopNow(page)).stop, 3);
+    // scrolling picks the stop, and the page is left where the reader put it
+    for (const n of [6, 9, 2]) {
+      await scrollToStop(page, n);
+      await atStop(page, n);
+      await hashIs(page, `#/story/one-stocks-life/${n}`);
+      const here = await page.evaluate(() => window.scrollY);
+      await page.waitForTimeout(400);
+      assert.equal(await page.evaluate(() => window.scrollY), here, `the page moved by itself at stop ${n}`);
+    }
+    await page.evaluate(() => window.scrollTo(0, document.scrollingElement.scrollHeight));
+    await atStop(page, total);
+    assert.equal(await way('Next').getAttribute('aria-disabled'), 'true');
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await atStop(page, 1);
+    // the tree stays on the screen at every stop
+    await scrollToStop(page, 7);
+    await atStop(page, 7);
+    const tree = await page.locator('.storytree').boundingBox();
+    assert.ok(tree.y >= 0 && tree.y + tree.height <= size[1] + 1, `the tree is on the screen: ${JSON.stringify(tree)}`);
+    // a scroll draws nothing again and makes no history
+    assert.equal(await renders(page), count);
+    assert.equal(await page.evaluate(() => window.history.length), history_);
+    clean();
+  });
+}
+
+test('the tree beside a Story keeps one height from stop to stop, in a narrow and a wider font', SLOW, async (t) => {
+  const { page, clean } = await open(t, { hash: '#/story/one-stocks-life', size: NARROW });
+  for (const label of ['own font', 'wider font']) {
+    if (label === 'wider font') {
+      await page.addStyleTag({ content: '* { letter-spacing: 0.06em !important; }' });
+      await go(page, '#/story');
+      await go(page, '#/story/one-stocks-life');
+    }
+    const heights = new Set();
+    for (let i = 0; i < 11; i += 1) {
+      heights.add(await page.locator('.storytree').evaluate((el) => Math.round(el.getBoundingClientRect().height)));
+      await page.locator('.storynav button', { hasText: 'Next' }).click();
+      assert.deepEqual(await fits(page), [], `${label} stop ${i + 2}`);
+    }
+    assert.equal(heights.size, 1, `${label}: ${[...heights]}`);
+  }
+  clean();
+});
+
+test('a Story by keyboard: Next and Back keep the focus, and a deep link starts at its stop', SLOW, async (t) => {
+  const { page, clean } = await open(t, { hash: '#/story/one-stocks-life', size: WIDE });
+  const total = await page.locator('.stop').count();
+  await tabTo(page, (now) => now.tag === 'BUTTON' && now.text === 'Next');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Space');
+  assert.equal((await stopNow(page)).stop, 3);
+  assert.equal((await focused(page)).text, 'Next', 'the button keeps the focus');
+  await page.keyboard.press('Shift+Tab');
+  assert.equal((await focused(page)).text, 'Back');
+  for (let i = 0; i < 5; i += 1) await page.keyboard.press('Enter');
+  assert.equal((await stopNow(page)).stop, 1, 'Back stops at the first');
+  assert.equal((await focused(page)).text, 'Back');
+  await go(page, `#/story/one-stocks-life/${total - 1}`);
+  await atStop(page, total - 1);
+  assert.equal(await page.evaluate(() => document.activeElement.id), `stop-${total - 1}`);
+  await page.keyboard.press('Tab');
+  assert.ok(await page.evaluate((id) => Boolean(document.activeElement.closest(`#${id}`)
+    || document.getElementById(id).compareDocumentPosition(document.activeElement) & Node.DOCUMENT_POSITION_FOLLOWING), `stop-${total - 1}`),
+  'the next Tab goes on from the stop');
+  clean();
+});
+
+for (const [size, story, font] of [[PHONE, 'one-stocks-life'], [WIDE, 'one-stocks-life'], [NARROW, 'money'],
+  [[740, 400], 'one-stocks-life'], [PHONE, 'money', 'wider'], [[844, 390], 'one-stocks-life', 'wider']]) {
+  test(`what stays on the screen never hides what the keyboard focuses in a Story (${size.join('×')}, ${story}${font ? `, ${font} font` : ''})`, SLOW, async (t) => {
+    const { page, clean } = await open(t, { hash: `#/story/${story}`, size });
+    if (font) {
+      await page.addStyleTag({ content: '* { letter-spacing: 0.06em !important; }' });
+      await go(page, '#/story');
+      await go(page, `#/story/${story}`);
+    }
+    const hidden = () => page.evaluate(() => {
+      const el = document.activeElement;
+      if (!el.closest('.stops')) return { inStops: false };
+      const side = document.querySelector('.storyside');
+      const list = document.querySelector('.stops').getBoundingClientRect();
+      const box = side.getBoundingClientRect();
+      const stacked = list.left < box.right - 1 && getComputedStyle(side).position === 'sticky';
+      const under = stacked ? box.bottom : document.querySelector('.top').getBoundingClientRect().bottom;
+      const r = el.getBoundingClientRect();
+      return { inStops: true, over: under - r.top, below: r.top - window.innerHeight,
+        what: el.textContent.trim().slice(0, 40) };
+    });
+    let seen = 0;
+    const walk = async (key, presses) => {
+      for (let i = 0; i < presses; i += 1) {
+        await page.keyboard.press(key);
+        const at = await hidden();
+        if (!at.inStops) continue;
+        seen += 1;
+        assert.ok(at.over <= 1, `${key}: "${at.what}" is under what stays on the screen by ${at.over}`);
+        assert.ok(at.below < 0, `${key}: "${at.what}" is off the screen`);
+      }
+    };
+    await walk('Tab', 34);
+    await page.evaluate(() => window.scrollTo(0, document.scrollingElement.scrollHeight));
+    await page.locator('.stamp').click();
+    await walk('Shift+Tab', 26);
+    assert.ok(seen > 20, `only ${seen} stops`);
+    clean();
+  });
+}
+
+test('the overlays are real links, one marked, and the keyboard goes between them', SLOW, async (t) => {
+  const { page, clean } = await open(t, { size: WIDE });
+  const bar = page.locator('.overlaybar a');
+  assert.equal(await bar.count(), 4);
+  const marked = () => page.locator('.overlaybar [aria-current="true"]').allTextContents();
+  assert.deepEqual(await marked(), ['Plain tree']);
+  for (const [name, hash] of [['The day', '#/tree?overlay=day'], ['Follow a stock', '#/tree?overlay=follow'],
+    ['Where money is decided', '#/tree?overlay=money'], ['Plain tree', '#/tree']]) {
+    const count = await renders(page);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.locator('#main').focus();
+    await tabTo(page, (now) => now.cls.includes('askchip') && now.text === name);
+    await page.keyboard.press('Enter');
+    await drawnAfter(page, count);
+    assert.equal(await hashNow(page), hash);
+    assert.deepEqual(await marked(), [name]);
+    assert.equal(await page.locator('[data-nav="tree"]').getAttribute('aria-current'), 'page');
+  }
+  clean();
+});
+
+test('“Where money is decided” on the tree lights exactly the parts that hold a rule', SLOW, async (t) => {
+  const { page, clean } = await open(t, { hash: '#/tree?overlay=money', size: WIDE });
+  const inside = await model(page);
+  const { money } = await embeddedAtlas(page);
+  const ruled = sorted(once(money.rules.map((r) => r.part)));
+  same(await litOn(page), standsOn(inside, ruled));
+  const listed = await page.locator('.moneyparts li').evaluateAll((els) => els.map((el) => [el.dataset.part, el.textContent]));
+  assert.deepEqual(sorted(listed.map(([id]) => id)), ruled);
+  for (const [id, words] of listed) {
+    const n = money.rules.filter((r) => r.part === id).length;
+    assert.match(words, new RegExp(` ${n} rules?$`), id);
+  }
+  // what is not lit is faded, and a lit branch says its parts in words and to a screen reader
+  const unlit = inside.modules.map((m) => m.id).filter((id) => !ruled.some((p) => p.startsWith(`${id}.`)));
+  assert.ok(unlit.length > 0);
+  for (const id of unlit) {
+    assert.ok(Number(await page.locator(`.pill[data-id="${id}"] .pnm`).evaluate((el) => getComputedStyle(el).opacity)) < 0.5, id);
+  }
+  assert.match(await page.locator('.pill[data-id="M5"]').getAttribute('aria-label'), /Lit: .*M5\.2/);
+  const count = await renders(page);
+  await page.locator('a', { hasText: 'Walk every rule' }).click();
+  await drawnAfter(page, count);
+  assert.equal(await hashNow(page), '#/story/money');
+  clean();
+});
+
+test('“The day”: the sun moves by keyboard and the leaves whose jobs start then light up', SLOW, async (t) => {
+  const { page, clean } = await open(t, { hash: '#/tree?overlay=day', size: PHONE });
+  const inside = await model(page);
+  const times = inside.jobs.flatMap((job) => job.schedule.time.split(',').map((time) => {
+    const [hours, minutes] = time.trim().split(':').map(Number);
+    return { job, minute: hours * 60 + minutes };
+  }));
+  const clock = (minute) => `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`;
+  const shows = async (from, label) => {
+    const mine = times.filter((x) => x.minute >= from && x.minute < from + 30);
+    assert.equal(await page.locator('#sun').getAttribute('aria-valuetext'), `${clock(from)} to ${clock(from + 29)}`, label);
+    assert.equal(await page.locator('.sunsays').textContent(), `${clock(from)} to ${clock(from + 29)}`, label);
+    assert.deepEqual(sorted(await page.locator('.starting li').evaluateAll((els) => els.map((el) => el.dataset.job))),
+      sorted(mine.map((x) => x.job.id)), label);
+    same(await litOn(page), standsOn(inside, mine.map((x) => x.job.module)));
+    const says = await page.locator('.startcount').textContent();
+    if (mine.length) assert.match(says, new RegExp(`^${mine.length} jobs? starts? from`), label);
+    else assert.match(says, /^Nothing starts from .* The next start is at \d\d:\d\d\./, label);
+  };
+  await shows(16 * 60 + 30, 'at first, the half hour of the daily review');
+  assert.equal(await hashNow(page), '#/tree?overlay=day', 'an address that asked no time is left as it is');
+  await tabTo(page, (now) => now.id === 'sun');
+  await page.keyboard.press('ArrowRight');
+  await shows(17 * 60, 'one to the right');
+  await hashIs(page, '#/tree?overlay=day&t=17:00');
+  await page.keyboard.press('Home');
+  await shows(0, 'Home');
+  await page.keyboard.press('End');
+  await shows(23 * 60 + 30, 'End');
+  await hashIs(page, '#/tree?overlay=day&t=23:30');
+  await tabTo(page, (now) => now.tag === 'BUTTON' && now.text === 'Later start');
+  await page.keyboard.press('Enter');
+  const busy = once(times.map((x) => x.minute - (x.minute % 30))).sort((a, b) => a - b);
+  await shows(busy.find((m) => m > 23 * 60 + 30) ?? busy[0], 'Later start goes round midnight');
+  await go(page, '#/tree?overlay=day&t=09:07');
+  await shows(9 * 60, 'an address inside a half hour');
+  await hashIs(page, '#/tree?overlay=day&t=09:00');
+  await go(page, '#/tree?overlay=day&t=nonsense');
+  await shows(16 * 60 + 30, 'a time the address gets wrong');
+  await hashIs(page, '#/tree?overlay=day&t=16:30');
+  clean();
+});
+
+test('“Follow a stock”: the seed stands on each step’s part, by keyboard', SLOW, async (t) => {
+  const { page, clean } = await open(t, { hash: '#/tree?overlay=follow', size: PHONE });
+  const inside = await model(page);
+  const steps = inside.traces.find((one) => one.id === 'one-stocks-life').steps;
+  const shows = async (n) => {
+    const step = steps[n - 1];
+    const want = standsOn(inside, step.refs, step.flows ?? []);
+    assert.equal(await page.locator('.storynav [role="status"]').textContent(), `Stop ${n} of ${steps.length}`);
+    assert.ok(squash(await page.locator('.followcard').textContent()).includes(squash(step.text)), `stop ${n}`);
+    same(await litOn(page), want);
+    assert.equal(await page.locator('.seed').getAttribute('data-at'), want.first ?? '');
+    assert.equal(await page.locator('.readstory').getAttribute('href'), `#/story/one-stocks-life/${n}`);
+    const on = await page.evaluate((at) => {
+      const seed = document.querySelector('.seed');
+      if (seed.hidden) return null;
+      const target = at.includes('.') ? document.querySelector(`.tree .dots i[data-part="${at}"]`)
+        : document.querySelector(`.tree .pill[data-id="${at}"] .dots`);
+      const a = seed.getBoundingClientRect();
+      const b = target.getBoundingClientRect();
+      // and it covers no word of the tree
+      const words = [...document.querySelectorAll('.tree .pid, .tree .pnm, .tree .litids')]
+        .filter((el) => el.textContent).filter((el) => {
+          const r = el.getBoundingClientRect();
+          return Math.min(r.right, a.right) - Math.max(r.left, a.left) > 1
+            && Math.min(r.bottom, a.bottom) - Math.max(r.top, a.top) > 2;
+        }).map((el) => el.textContent);
+      return { off: Math.hypot((a.left + a.right - b.left - b.right) / 2, (a.top + a.bottom - b.top - b.bottom) / 2), words };
+    }, want.first ?? '');
+    if (want.first) {
+      assert.ok(on !== null && on.off < 1.5, `stop ${n}: the seed is ${on?.off} px from ${want.first}`);
+      assert.deepEqual(on.words, [], `stop ${n}: under the seed`);
+    } else {
+      assert.equal(on, null, `stop ${n}`);
+    }
+  };
+  await shows(1);
+  assert.equal(await page.locator('.storynav button', { hasText: 'Back' }).getAttribute('aria-disabled'), 'true');
+  await tabTo(page, (now) => now.tag === 'BUTTON' && now.text === 'Next');
+  for (let n = 2; n <= steps.length; n += 1) {
+    await page.keyboard.press('Enter');
+    await shows(n);
+  }
+  assert.equal((await focused(page)).text, 'Next');
+  assert.equal(await page.locator('.storynav button', { hasText: 'Next' }).getAttribute('aria-disabled'), 'true');
+  await hashIs(page, `#/tree?overlay=follow&n=${steps.length}`);
+  await go(page, '#/tree?overlay=follow&n=4');
+  await shows(4);
+  await go(page, '#/tree?overlay=follow&n=999');
+  await shows(steps.length);
+  await hashIs(page, `#/tree?overlay=follow&n=${steps.length}`);
+  clean();
+});
+
+test('in a Story and an overlay, only sap and the reader’s own seed move, and Pause stops the sap', SLOW, async (t) => {
+  const { page, clean } = await open(t, { hash: '#/tree?overlay=follow&n=6', size: WIDE, motion: true });
+  assert.ok(await page.locator('.tree circle.sap').count() > 0, 'sap along the lit flows');
+  assert.equal(await page.locator('.tree circle.drift').count(), 0, 'and none along the others');
+  assert.equal(await page.locator('#motion').isVisible(), true);
+  await page.waitForFunction(() => document.querySelector('.seed').classList.contains('settled'));
+  assert.equal(await page.locator('.seed').evaluate((el) => getComputedStyle(el).transitionDuration), '0.6s');
+  // the seed rests until the reader moves it
+  const at = () => page.locator('.seed').evaluate((el) => el.getBoundingClientRect().x + el.getBoundingClientRect().y);
+  const rest = await at();
+  await page.waitForTimeout(900);
+  assert.equal(await at(), rest);
+  await page.click('#motion');
+  const stilled = () => page.evaluate(() => {
+    const moving = [...document.querySelectorAll('main svg')].filter((s) => s.querySelector('animateMotion'));
+    return [moving.length > 0, moving.every((s) => s.animationsPaused())];
+  });
+  // paused holds on another stop; where nothing there could move, Pause is not offered
+  for (const name of ['Next', 'Back']) {
+    await page.locator('.storynav button', { hasText: name }).click();
+    const [moving, held] = await stilled();
+    assert.ok(held, `paused after ${name}`);
+    assert.equal(await page.locator('#motion').isVisible(), moving, name);
+  }
+  assert.deepEqual(await stilled(), [true, true], 'back on a stop with sap, still paused');
+  await page.click('#motion');
+  assert.deepEqual(await stilled(), [true, false]);
+  await go(page, '#/story/one-stocks-life/6');
+  await atStop(page, 6);
+  assert.ok(await page.locator('.storytree circle.sap').count() > 0);
+  assert.equal(await page.locator('#motion').isVisible(), true);
+  // "reduce motion", asked while the Story is open
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.waitForFunction(() => !document.querySelector('circle.sap, animate, animateMotion'));
+  assert.equal(await page.locator('#motion').isVisible(), false);
+  assert.ok(await page.locator('.storytree path.flowline').count() > 0, 'the flows are still drawn');
+  await go(page, '#/tree?overlay=follow&n=3');
+  assert.equal(await page.locator('circle.sap, animate, animateMotion').count(), 0);
+  assert.equal(await page.locator('.seed').evaluate((el) => getComputedStyle(el).transitionDuration), '0s');
+  await go(page, '#/tree?overlay=day&t=16:30');
+  assert.equal(await page.locator('circle.sap, animate, animateMotion').count(), 0);
+  clean();
+});
+
+test('with “reduce motion” a Story’s buttons and the keyboard still pick its stops, at once', SLOW, async (t) => {
+  const { page, clean } = await open(t, { hash: '#/story/money', size: PHONE, motion: false });
+  const next = page.locator('.storynav button', { hasText: 'Next' });
+  await next.click();
+  const here = await page.evaluate(() => window.scrollY);
+  await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(() => window.scrollY), here, 'no gliding');
+  assert.equal((await stopNow(page)).stop, 2);
+  assert.equal(await page.locator('circle.sap, animate, animateMotion').count(), 0);
+  clean();
+});
+
+test('a Story’s tree stays only where it fits, and follows the window as it is resized', SLOW, async (t) => {
+  const { page, clean } = await open(t, { hash: '#/story/one-stocks-life', size: PHONE });
+  const side = () => page.evaluate(() => {
+    const el = document.querySelector('.storyside');
+    const r = el.getBoundingClientRect();
+    return { stays: getComputedStyle(el).position === 'sticky', top: r.top, bottom: r.bottom,
+      bar: document.querySelector('.top').getBoundingClientRect().bottom, tall: window.innerHeight };
+  });
+  // a phone upright, on its side, the older small ones, and a desktop
+  for (const [width, height, stays] of [[390, 844, true], [844, 390, true], [740, 400, true], [667, 375, false],
+    [320, 568, false], [1280, 800, true], [390, 844, true]]) {
+    await page.setViewportSize({ width, height });
+    await page.waitForFunction((want) => (getComputedStyle(document.querySelector('.storyside')).position === 'sticky') === want,
+      stays, { timeout: 15_000 });
+    await go(page, '#/story');
+    await go(page, '#/story/one-stocks-life/7');
+    await atStop(page, 7);
+    const at = await side();
+    assert.equal(at.stays, stays, `${width}×${height}`);
+    if (stays) {
+      assert.ok(at.top >= at.bar - 1 && at.bottom <= at.tall + 1, `${width}×${height}: the whole tree is on the screen ${JSON.stringify(at)}`);
+    } else {
+      assert.ok(at.bottom < 0, `${width}×${height}: it scrolls away with the page ${JSON.stringify(at)}`);
+    }
+    const stop = await page.locator('#stop-7').boundingBox();
+    assert.ok(stop.y < height - 40, `${width}×${height}: the stop is in sight (${stop.y})`);
+  }
+  clean();
+});
+
+for (const size of [[1080, 1920], [1280, 2400]]) {
+  test(`scrolled to the foot of a tall screen, a Story is at its last stop (${size.join('×')})`, SLOW, async (t) => {
+    const { page, clean } = await open(t, { hash: '#/story/money', size });
+    const total = await page.locator('.stop').count();
+    await page.evaluate(() => window.scrollTo(0, document.scrollingElement.scrollHeight));
+    await atStop(page, total);
+    // and the stop before it can be reached by scrolling too
+    await scrollToStop(page, total - 1);
+    await atStop(page, total - 1);
+    clean();
+  });
+}
+
+test('the browser’s Back returns a Story to its stop, and leaving at once writes no stale address', SLOW, async (t) => {
+  const { page, clean } = await open(t, { hash: '#/story/one-stocks-life', size: PHONE });
+  await scrollToStop(page, 6);
+  await hashIs(page, '#/story/one-stocks-life/6');
+  await go(page, '#/book/M6.1');
+  let count = await renders(page);
+  await page.evaluate(() => window.history.back());
+  await drawnAfter(page, count);
+  assert.equal(await hashNow(page), '#/story/one-stocks-life/6');
+  await atStop(page, 6);
+  // Next, and away before the stop is written into the address
+  for (const [from, name] of [['#/story/one-stocks-life/2', 'Next'], ['#/tree?overlay=follow&n=2', 'Next']]) {
+    await go(page, from);
+    count = await renders(page);
+    await page.evaluate((words) => {
+      [...document.querySelectorAll('.storynav button')].find((b) => b.textContent === words).click();
+      window.location.hash = '#/book/M5.2';
+    }, name);
+    await drawnAfter(page, count);
+    await page.waitForTimeout(400);
+    assert.equal(await hashNow(page), '#/book/M5.2', from);
+  }
+  // in the developer voice a time stays readable in the address
+  await go(page, '#/tree?overlay=day&t=16:30&v=dev');
+  await page.locator('#sun').focus();
+  await page.keyboard.press('ArrowRight');
+  await hashIs(page, '#/tree?overlay=day&t=17:00&v=dev');
+  clean();
+});
+
+test('a money stop shows its rule with every line under it', SLOW, async (t) => {
+  const { page, clean } = await open(t, { hash: '#/story/money', size: WIDE });
+  const inside = await model(page);
+  const { money } = await embeddedAtlas(page);
+  const order = money.groups.flatMap((g) => money.rules.filter((r) => r.group === g.id));
+  const parts = new Map(partsOf(inside).map((p) => [p.id, p]));
+  const lines = (node) => [node, ...node.children.flatMap(lines)];
+  const want = order.map((rule) => {
+    const node = parts.get(rule.part).logic.flatMap((root) => [root, ...root.children])
+      .find((n) => n.text.startsWith(rule.line));
+    return lines(node).length;
+  });
+  assert.ok(want.some((n) => n > 3), 'some rules have lines under them');
+  assert.deepEqual(await page.locator('.stop').evaluateAll((items) => items.map((li) => [...li.querySelectorAll('.ltree .lrow')]
+    .filter((row) => row.getClientRects().length).length)), want);
+  clean();
+});
+
+const glossShown = (page) => page.evaluate(() => {
+  const tip = document.getElementById('glosstip');
+  if (tip.hidden) return null;
+  const r = tip.getBoundingClientRect();
+  return { words: tip.textContent, l: r.left, r: r.right, t: r.top, b: r.bottom,
+    wide: document.documentElement.clientWidth, tall: window.innerHeight };
+});
+
+test('the product’s words show their one definition on focus and on hover', SLOW, async (t) => {
+  const { page, clean } = await open(t, { hash: '#/book/M6', size: NARROW });
+  const { glossary } = await embeddedAtlas(page);
+  const says = new Map(glossary.map((e) => [e.word, e.says]));
+  const first = await tabTo(page, (now) => now.cls === 'gloss', 80);
+  const word = await page.evaluate(() => document.activeElement.dataset.term);
+  assert.ok(first.text.toLowerCase().startsWith(word.slice(0, 4)), first.text);
+  let tip = await glossShown(page);
+  assert.ok(tip && tip.words.endsWith(says.get(word)), `focus shows it: ${tip?.words}`);
+  assert.ok(tip.l >= 0 && tip.r <= tip.wide && tip.t >= 0 && tip.b <= tip.tall, `on the screen: ${JSON.stringify(tip)}`);
+  assert.equal(await page.evaluate(() => document.getElementById(
+    document.activeElement.getAttribute('aria-describedby')).textContent), says.get(word), 'and a screen reader is told');
+  await page.keyboard.press('Escape');
+  assert.equal(await glossShown(page), null, 'Escape closes it');
+  await page.keyboard.press('Enter');
+  assert.ok(await glossShown(page), 'Enter asks again');
+  await page.keyboard.press('Tab');
+  assert.ok(!(await glossShown(page))?.words.endsWith(says.get(word)), 'leaving the word leaves its definition');
+  await page.evaluate(() => document.activeElement.blur());
+  // by pointer: over the word, across to the definition, and away
+  const target = page.locator('.reading .gloss:visible').nth(1);
+  await target.scrollIntoViewIfNeeded();
+  await target.hover();
+  tip = await glossShown(page);
+  assert.ok(tip.words.endsWith(says.get(await target.getAttribute('data-term'))));
+  await page.mouse.move((tip.l + tip.r) / 2, (tip.t + tip.b) / 2);
+  await page.waitForTimeout(350);
+  assert.ok(await glossShown(page), 'the definition can be pointed at');
+  await page.mouse.move(2, 400, { steps: 3 });
+  await page.waitForFunction(() => document.getElementById('glosstip').hidden);
+  // a tap, and the next page
+  await target.click();
+  assert.ok(await glossShown(page));
+  await go(page, '#/tree');
+  assert.equal(await glossShown(page), null);
+  clean();
+});
+
+test('a definition opened by a tap that focuses nothing is closed by a press elsewhere', SLOW, async (t) => {
+  const { page, clean } = await open(t, { hash: '#/book/M6', size: PHONE });
+  // as some phone browsers do: a tapped button is not given the focus, so no blur will follow
+  await page.evaluate(() => document.addEventListener('mousedown', (event) => {
+    if (event.target.closest('.gloss')) event.preventDefault();
+  }, true));
+  const word = page.locator('.reading .gloss:visible').first();
+  await word.dispatchEvent('click');
+  assert.ok(await glossShown(page), 'the tap shows it');
+  assert.equal(await page.evaluate(() => document.activeElement.classList.contains('gloss')), false);
+  await page.locator('#glosstip').dispatchEvent('pointerdown');
+  assert.ok(await glossShown(page), 'a press on the definition keeps it');
+  await page.locator('main h1').dispatchEvent('pointerdown');
+  assert.equal(await glossShown(page), null, 'a press elsewhere closes it');
+  clean();
+});
+
+test('a word is marked once a section, in the text alone', SLOW, async (t) => {
+  const { page, clean } = await open(t, { hash: '#/book/M6', size: WIDE });
+  const { glossary } = await embeddedAtlas(page);
+  const seen = new Set();
+  for (const hash of ['#/book/M6', '#/book/M5.4', '#/book/M4.5', '#/tree/M6', '#/story/one-stocks-life', '#/tree?overlay=follow&n=2']) {
+    if (hash !== '#/book/M6') await go(page, hash);
+    const marks = await page.evaluate(() => {
+      const bad = [];
+      let used = new Set();
+      const found = [];
+      for (const el of document.querySelectorAll('main h2, main .stop, main .gloss')) {
+        if (!el.classList.contains('gloss')) { used = new Set(); continue; }
+        if (!el.getClientRects().length) continue;
+        const inside = el.parentElement.closest('a, button, code, h1, h2, h3, summary, svg, table, .ltree, .flow');
+        if (inside) bad.push(`${el.textContent} inside ${inside.tagName}.${inside.className}`);
+        if (used.has(el.dataset.term)) bad.push(`${el.dataset.term} marked twice in a section`);
+        used.add(el.dataset.term);
+        found.push([el.dataset.term, el.textContent.toLowerCase()]);
+      }
+      return { bad, found };
+    });
+    assert.deepEqual(marks.bad, [], hash);
+    for (const [term, words] of marks.found) {
+      const entry = glossary.find((e) => e.word === term);
+      assert.ok([entry.word, ...(entry.also ?? [])].includes(words), `${hash}: ${words}`);
+      seen.add(term);
+    }
+  }
+  assert.deepEqual(sorted(seen), sorted(glossary.map((e) => e.word)), 'each word is met somewhere');
+  clean();
+});
+
+test('a marked word stands on its sentence’s line, with the quote or stop against it', SLOW, async (t) => {
+  for (const size of [NARROW, WIDE]) {
+    const { page, clean } = await open(t, { hash: '#/book/M6', size });
+    for (const hash of ['#/book/M6', '#/book/M5.4', '#/story/one-stocks-life', '#/story/day-on-the-clock']) {
+      if (hash !== '#/book/M6') await go(page, hash);
+      const wrong = await page.evaluate(() => {
+        const bad = [];
+        const middle = (r) => (r.top + r.bottom) / 2;
+        for (const button of document.querySelectorAll('main .gloss')) {
+          if (!button.getClientRects().length) continue;
+          const holder = button.parentElement.classList.contains('nowrap') ? button.parentElement : button;
+          const mine = button.getBoundingClientRect();
+          for (const [side, node] of [['before', holder.previousSibling], ['after', holder.nextSibling]]) {
+            if (node?.nodeType !== Node.TEXT_NODE || !node.textContent) continue;
+            const at = side === 'before' ? node.textContent.length - 1 : 0;
+            // a character against the word, with no space between, may not leave its line
+            if (/[\s\u2013\u2014/-]/.test(node.textContent[at])) continue;
+            bad.push(`"${node.textContent[at]}" ${side} ${button.textContent} is not held with it`);
+          }
+          for (const node of holder === button ? [] : [...holder.childNodes].filter((n) => n !== button)) {
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            const r = range.getBoundingClientRect();
+            if (Math.abs(middle(r) - middle(mine)) > 4) bad.push(`"${node.textContent}" sits ${middle(r) - middle(mine)} px off ${button.textContent}`);
+          }
+        }
+        return bad;
+      });
+      assert.deepEqual(wrong, [], `${hash} ${size[0]}`);
+    }
+    clean();
+  }
 });

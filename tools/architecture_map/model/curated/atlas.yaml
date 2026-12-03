@@ -34,3 +34,181 @@ synonyms:
   - [receive, received, delivered]
   - [analysis, analyse, analyses]
   - [trade, transaction]
+# "Where money is decided" (ATLAS-8): every decision-path rule of the logic trees, as the Story's
+# stops and the overlay's gold leaves. "Decision path" is AGENTS.md's: what is bought, sold or
+# sized, how a forecast or an exit is graded, the ledger's money arithmetic, and who may read or
+# change an account's data. A rule names one line of a part's tree (a heading or a line under one)
+# by how it begins; the lines under it come with it. For a part with rules, every line under a
+# heading, and every heading with nothing under it, is in a rule or in `aside` with why not; every
+# other part says in `none` why it holds none. The build stops when a tree or a part says
+# something this list does not cover (atlas/src/lib/money.js).
+money:
+  groups:
+    - {id: buy, label: What may be bought}
+    - {id: sell, label: "When a holding is added to, trimmed or sold"}
+    - {id: size, label: "How much, and what a trade costs"}
+    - {id: books, label: "Prices, identity and the books"}
+    - {id: grade, label: How forecasts are made and calls are graded}
+    - {id: access, label: Who may read or change an account}
+  rules:
+    - {group: buy, part: M6.1, line: "run_discovery_cycle()"}
+    - {group: buy, part: M6.2, line: "run_screen()"}
+    - {group: buy, part: M3.1, line: "5 no dimension scored?"}
+    - {group: buy, part: M3.3, line: "SignalAggregator.run"}
+    - {group: buy, part: M3.4, line: "assess_analysis("}
+    - {group: buy, part: M3.4, line: "Then, by mode"}
+    - {group: buy, part: M6.3, line: "Deep dive (one candidate)"}
+    - {group: buy, part: M6.3, line: "Shelf (at most"}
+    - {group: buy, part: M6.4, line: "buy_candidates("}
+    - {group: sell, part: M5.1, line: "run_post_review_pipeline("}
+    - {group: sell, part: M5.2, line: "identity changed or unresolved"}
+    - {group: sell, part: M5.2, line: "EXIT if any trigger fires"}
+    - {group: sell, part: M5.2, line: "else TRIM if"}
+    - {group: sell, part: M5.2, line: "else ADD if all of"}
+    - {group: sell, part: M5.2, line: "else HOLD"}
+    - {group: sell, part: M5.2, line: "After the verdict, before it is recorded"}
+    - {group: sell, part: M5.2, line: "Precedence:"}
+    - {group: sell, part: M5.5, line: "Investment case (written"}
+    - {group: sell, part: M5.5, line: "Exit rule mode"}
+    - {group: sell, part: M7.1, line: "typing"}
+    - {group: sell, part: M7.1, line: "the date is when"}
+    - {group: sell, part: M4.5, line: "RegimeDetector"}
+    - {group: sell, part: M4.5, line: "Global stress"}
+    - {group: sell, part: M4.5, line: "Sticky label"}
+    - {group: sell, part: M4.5, line: "Who reads the sticky label"}
+    - {group: sell, part: M4.5, line: "Pre-open check"}
+    - {group: size, part: M5.3, line: "fixed order"}
+    - {group: size, part: M5.3, line: "every buy must pass"}
+    - {group: size, part: M5.3, line: "a new position (SWITCH buy leg"}
+    - {group: size, part: M5.3, line: "any check fails"}
+    - {group: size, part: M5.3, line: "every trade, sells too"}
+    - {group: size, part: M5.3, line: "a top-up (ADD)"}
+    - {group: size, part: M5.3, line: "txn_id ="}
+    - {group: size, part: M5.4, line: "Deployment (idle cash"}
+    - {group: size, part: M5.4, line: "Idle cash in the index"}
+    - {group: size, part: M5.4, line: "The active share"}
+    - {group: size, part: M5.4, line: "Sizing:"}
+    - {group: size, part: M5.4, line: "Costs:"}
+    - {group: books, part: M2.1, line: "the two closes"}
+    - {group: books, part: M2.1, line: "The portfolio's session close"}
+    - {group: books, part: M2.3, line: "Is TICKER on date D"}
+    - {group: books, part: M2.3, line: "What UNRESOLVED stops"}
+    - {group: books, part: M2.3, line: "Prices that came from a different symbol"}
+    - {group: books, part: M2.3, line: "An exact NSE symbol"}
+    - {group: books, part: M5.6, line: "corporate actions"}
+    - {group: books, part: M5.6, line: "reconcile (daily)"}
+    - {group: books, part: M5.6, line: "identity reconcile"}
+    - {group: books, part: M5.6, line: "corrupt portfolio.json"}
+    - {group: grade, part: M4.1, line: "generate_forecast("}
+    - {group: grade, part: M4.2, line: "Step 1   find"}
+    - {group: grade, part: M4.2, line: "Step 2   actual"}
+    - {group: grade, part: M4.2, line: "Step 3   error"}
+    - {group: grade, part: M4.2, line: "Step 4   why"}
+    - {group: grade, part: M4.2, line: "Step 5   WeightAdapter"}
+    - {group: grade, part: M4.2, line: "Step 6.5 conviction"}
+    - {group: grade, part: M4.2, line: "Step 7a  big"}
+    - {group: grade, part: M4.2, line: "Re-forecast (live"}
+    - {group: grade, part: M4.2, line: "Step 7b  revise"}
+    - {group: grade, part: M4.2, line: "Step 8   append"}
+    - {group: grade, part: M4.3, line: "WeightAdapter (one weight"}
+    - {group: grade, part: M4.3, line: "learning_mode:"}
+    - {group: grade, part: M11.1, line: "grade_due("}
+    - {group: grade, part: M11.2, line: "1st of the month 02:00"}
+    - {group: access, part: M10.2, line: "get_current_user("}
+    - {group: access, part: M10.2, line: "owner-only routes"}
+    - {group: access, part: M10.2, line: "machine routes"}
+    - {group: access, part: M10.4, line: "not signed in"}
+    - {group: access, part: M10.4, line: "prompt = system"}
+    - {group: access, part: M10.4, line: "tool loop"}
+    - {group: access, part: M9.3, line: "who gets what"}
+  aside:
+    - {part: M3.1, line: "1 resolve the ticker", why: whose symbol it is, is Identity's rule (M2.3)}
+    - {part: M3.1, line: "2 choose weights", under: 2, why: which weights apply is learning_mode's rule (M4.3)}
+    - {part: M3.1, line: "3 prefetch", why: fetches the exchange data once}
+    - {part: M3.1, line: "4 bundle", under: 2, why: gathers the evidence and records what arrived}
+    - {part: M3.1, line: "6 aggregator", why: the verdict's own rule (M3.3)}
+    - {part: M3.1, line: "7 decision gate", why: the gate's own rule (M3.4)}
+    - {part: M3.1, line: "8 record", under: 1, why: writes the records; what reads the score history to buy is M6.4's rule}
+    - {part: M3.1, line: "Who asks for an analysis", under: 5, why: names who calls it}
+    - {part: M2.1, line: "which symbol?", why: the registry's rules are Identity's (M2.3)}
+    - {part: M2.1, line: "yfinance close + NSE official close", why: says where the two closes come from; which one stands is the next line}
+    - {part: M2.1, line: "three readers", why: names the readers of the close}
+    - {part: M2.1, line: "Prices for every NSE stock", under: 6, why: how the end-of-day files arrive; the screen that reads them is a rule (M6.2)}
+    - {part: M2.3, line: "The user typed a name", under: 5, why: reading a typed name; the buy doors check that an analysis is of its symbol (M5.3, M6.4)}
+    - {part: M4.2, line: "Step 0   regime", why: the regime's own rules are M4.5's}
+    - {part: M4.2, line: "Step 6   lessons", why: files lessons; whether one moves a score is learning_mode's rule (M4.3)}
+    - {part: M4.2, line: "Step 8.5", why: updates the company dossier; grades nothing}
+    - {part: M4.2, line: "off-market signals", why: records what else was seen}
+    - {part: M4.2, line: "Step 9", why: checks the seasonal calendar; it grades no forecast row}
+    - {part: M4.2, line: "Outcome:", why: names how a review ends}
+    - {part: M4.2, line: "paper=True", why: the paper lane writes no learning and buys nothing}
+    - {part: M5.3, line: "a new position ─►", why: the case's own rules are M5.5's}
+    - {part: M5.3, line: "the managed list follows", under: 2, why: keeps the review's list in step; it books no trade}
+    - {part: M5.6, line: "promotion:", why: keeps the review's list in step; it books no trade}
+    - {part: M7.1, line: "which stocks:", under: 1, why: which stocks the feed reads}
+    - {part: M7.1, line: "which items", under: 3, why: which items it collects}
+    - {part: M7.1, line: "new items only", why: keeps an item from being typed twice}
+    - {part: M7.1, line: "stored in", why: where the items are kept}
+    - {part: M7.1, line: "a new qualifying announcement", why: feeds the dossier}
+    - {part: M7.1, line: "Read by:", why: names who reads the events; the exit rule that does is M5.2's}
+    - {part: M9.3, line: "dedupe key", under: 3, why: keeps one notice from being sent twice}
+    - {part: M10.2, line: "quotas:", why: limits what an account may spend, not whose data it sees}
+    - {part: M10.4, line: "pre-router", why: chooses which searches run first}
+    - {part: M10.4, line: "rounds or budget spent", why: ends the loop}
+    - {part: M10.4, line: "strip <think>", why: cleans the answer}
+    - {part: M10.4, line: "errors:", why: retries a failed call}
+    - {part: M11.2, line: "Three reports run by hand", why: read-only reports run by hand; no rule reads them}
+  none:
+    M1.1: {lines: 18, why: "starts the app; the forecasts it heals follow M4.1's rule"}
+    M1.2: {lines: 46, why: "runs the jobs; the rules are in the parts they run"}
+    M1.3: {lines: 15, why: "reads the settings; each switch's rule is in its own part"}
+    M1.4: {lines: 20, why: "how the files are kept; the money arithmetic is in M5 and access in M10.2"}
+    M1.5: {lines: 9, why: "calls the model and names its failures"}
+    M2.2: {lines: 30, why: "gathers the evidence and marks what arrived; the rule that judges it is the gate (M3.4)"}
+    M2.4: {lines: 10, why: "reads outside sources; the rules that use them are in other parts"}
+    M3.2: {lines: 12, why: "the model's own scoring call; code turns the scores into a verdict in M3.3"}
+    M3.5: {lines: 6, why: "picks the analysis path; the verdict rules are M3.3's and M3.4's"}
+    M4.4: {lines: 12, why: "keeps lessons and company knowledge; whether a lesson moves a score is M4.3's rule"}
+    M5.7: {lines: 9, why: "reports the money; it decides none"}
+    M5.8: {lines: 13, why: "words for the reader; no buy, sell, size or grade reads them"}
+    M6.5: {lines: 5, why: "forecasts ideas on paper; it buys nothing"}
+    M8.1: {lines: 20, why: "no IPO verdict buys or sells; the auditor grades the verdicts (M11.1)"}
+    M9.1: {lines: 9, why: "writes the morning brief; who receives a notice is M9.3's rule"}
+    M9.2: {lines: 6, why: "writes the weekly review; who receives a notice is M9.3's rule"}
+    M9.4: {lines: 8, why: "carries a notice that is already addressed"}
+    M9.5: {lines: 9, why: "queues and retries a notice"}
+    M10.1: {lines: 15, why: "lists the routes; who may call them is M10.2's rule"}
+    M10.3: {lines: 9, why: "draws the screens; the server decides what each account gets (M10.2)"}
+    M11.3: {lines: 2, why: "sends the results M5.7 builds; reads decisions, changes none"}
+    M11.4: {lines: 10, why: "records what other rules would have done; the one record a buy reads (an old idea's model verdict) is the buy door's rule (M6.4)"}
+    M12.1: {lines: 15, why: "watches the system and tells the owner"}
+    M12.2: {lines: 4, why: "keeps the error backlog"}
+    M12.3: {lines: 11, why: "warns about providers and failures"}
+    M12.4: {lines: 7, why: "copies the data and tests the copy"}
+    M12.5: {lines: 10, why: "keeps the logs"}
+# The product's own words (ATLAS-8): shown where a text first uses one, on hover and on focus.
+# The build checks each source against the model as it does the written parts.
+glossary:
+  - word: conviction
+    not: [conviction streak]          # days in a row with one direction, not the score
+    says: "The research model’s own score of a stock, from 0 to 1 (a report’s final score). A weekly idea reaches the shelf only at 0.55 or more with a BUY or STRONG BUY verdict, by the band and by the model, and idle cash goes to the highest conviction first."
+    source: "core/discovery/deep_dive.py::run_deep_dives · discovery.min_conviction = 0.55"
+  - word: envelope
+    also: [envelopes]
+    says: "A stock’s forecast for the month: 30 trading-day rows, each with a predicted close, a verdict and a confidence. The daily review grades each day’s row against the real close."
+    source: "generate_forecast.py::generate_forecast · rl.forecast_horizon_days = 30"
+  - word: shelf
+    not: [veto shelf]                 # a shadow list (SHADOW-1), not the live one
+    says: "The list of at most 45 active ideas from the weekly deep dives, each with an entry price band and an invalidation level. An idea on the shelf may be bought later; being on it is not a buy."
+    source: "shelf.py::ShelfStore.apply_deep_dives · discovery.shelf_size = 45"
+  - word: regime
+    also: [regimes]
+    says: "The market’s mood, labelled by code from India VIX, a stand-in for foreign investors’ flows and a sector’s RSI, then made one notch more severe under global stress: for example NORMAL, RISK_OFF or MACRO_CRISIS. Decisions read the sticky label, which enters a severe mood at once and leaves it only after 3 calm days."
+    source: "detector.py::RegimeDetector · regime.calm_days = 3"
+  - word: band
+    also: [bands]
+    says: "A range. The entry band is the price range of a buy idea, set by code from 3% under to 2% over the close its analysis read; a new position is not bought above it. The composite’s band is the score range that names a verdict. Other ranges (a forecast’s daily band, a stop’s limits, an IPO’s expected listing day) are named where they stand."
+    source: "core/discovery/deep_dive.py::entry_levels · score_thresholds"
+  - word: invalidation
+    says: "A price level set by code, at or under which the reason to own a stock counts as broken. A deep dive sets it under the close it read, by 3 times the stock’s daily range (ATR) held between 8% and 22%. Under the evidence exit rule, a close at or under the level in force can sell a holding kept for 10 sessions."
+    source: "core/discovery/deep_dive.py::entry_levels · advisor.py::case_broken_fires · advisor.min_hold_sessions = 10 · advisor.stop_atr_mult = 3.0"

@@ -22,6 +22,11 @@ import {
   jobsReaching, nameOf, otherPaths, repoHref, routesOf, settingKeys, settingRows, storeRows,
 } from '../../tools/architecture_map/atlas/src/lib/atlas.js';
 import { QUESTION, askAddress, pageTitle, parseAddress, withVoice } from '../../tools/architecture_map/atlas/src/lib/route.js';
+import {
+  STORY_IDS, busyHalf, halfOf, halfWords, jobStarts, lightOf, startsIn, stopsOf, storyList,
+} from '../../tools/architecture_map/atlas/src/lib/story.js';
+import { checkMoney, moneyParts, moneyRules } from '../../tools/architecture_map/atlas/src/lib/money.js';
+import { ASKED_WORDS, checkGlossary, splitTerms } from '../../tools/architecture_map/atlas/src/lib/glossary.js';
 import { buildIndex, search } from '../../tools/architecture_map/atlas/src/lib/search.js';
 import { askedKinds, buildGuide, scopeRank } from '../../tools/architecture_map/atlas/src/lib/ask.js';
 import { citedSections, cutKt, pieces } from '../../tools/architecture_map/atlas/src/lib/kt.js';
@@ -118,9 +123,32 @@ test('addresses say what is shown, with the spec’s own title', () => {
   for (const name of ['why', 'how', 'example', 'when', 'io', 'settings', 'code', 'check', 'ask']) {
     assert.equal(at(`#/book/M4.1/${name}`).section, name);
   }
-  for (const hash of ['#/story/one-stocks-life/3', '#/story/x/y/z/w']) {
-    assert.equal(at(hash).view, 'later', hash);
+  assert.equal(at('#/story').view, 'stories');
+  assert.deepEqual([at('#/story/one-stocks-life/3').view, at('#/story/one-stocks-life/3').id,
+    at('#/story/one-stocks-life/3').stop], ['story', 'one-stocks-life', 3]);
+  assert.equal(at('#/story/money').stop, 1);
+  // a stop past the end is asked as it is: the page, which knows the end, corrects it
+  assert.equal(at('#/story/day-on-the-clock/9999').stop, 9999);
+  for (const hash of ['#/story/nowhere', '#/story/money/0', '#/story/money/-1', '#/story/money/x',
+    '#/story/money/1/2', '#/story/money/10000', '#/story/x/y/z/w', '#/tree?overlay=nonsense']) {
+    assert.equal(at(hash).view, 'lost', hash);
   }
+  const overlay = (hash) => [at(hash).view, at(hash).overlay, at(hash).t, at(hash).n];
+  assert.deepEqual(overlay('#/tree?overlay=money'), ['tree', 'money', null, null]);
+  assert.deepEqual(overlay('#/tree?overlay=day&t=16:30'), ['tree', 'day', 990, null]);
+  assert.deepEqual(overlay('#/tree?overlay=day&t=00:00&v=dev'), ['tree', 'day', 0, null]);
+  assert.deepEqual(overlay('#/tree?overlay=follow&n=3'), ['tree', 'follow', null, 3]);
+  // a time or a stop the address gets wrong is left for the page to pick
+  for (const bad of ['t=24:00', 't=7:30', 't=1630', 't=', 't=16:60']) {
+    assert.deepEqual(overlay(`#/tree?overlay=day&${bad}`), ['tree', 'day', null, null], bad);
+  }
+  for (const bad of ['n=0', 'n=-2', 'n=1.5', 'n=three', 'n=']) {
+    assert.deepEqual(overlay(`#/tree?overlay=follow&${bad}`), ['tree', 'follow', null, null], bad);
+  }
+  assert.equal(at('#/tree/M4?overlay=money').view, 'branch', 'an overlay is of the home tree');
+  assert.equal(pageTitle(at('#/story'), INDEX), 'Stories · StockAgent Atlas');
+  assert.equal(pageTitle(at('#/story/money'), INDEX), 'Where money is decided · StockAgent Atlas');
+  assert.equal(pageTitle(at('#/tree?overlay=day'), INDEX), 'Tree: the day · StockAgent Atlas');
   assert.deepEqual([at('#/ask').view, at('#/ask').id], ['ask', 'all']);
   assert.deepEqual([at('#/ask/M4').view, at('#/ask/M4').id], ['ask', 'M4']);
   assert.deepEqual([at('#/ask/M4.1/price-feed').id, at('#/ask/M4.1/price-feed').question],
@@ -150,6 +178,7 @@ test('?v=dev chooses the developer voice, and nothing else in an address does', 
   assert.equal(withVoice('#/book/M4.1?v=dev', false), '#/book/M4.1');
   assert.equal(withVoice('#/book/M4.1?v=dev', true), '#/book/M4.1?v=dev');
   assert.equal(withVoice('#/tree?overlay=money', true), '#/tree?overlay=money&v=dev');
+  assert.equal(withVoice('#/tree?overlay=day&t=17:00', true), '#/tree?overlay=day&t=17:00&v=dev');
   assert.equal(withVoice('', true), '#/tree?v=dev');
 });
 
@@ -1122,4 +1151,248 @@ test('the guide’s addresses round trip', () => {
   const typed = 'Why is ₹1,000 & 2% “odd”?';
   assert.equal(parseAddress(askAddress('all', { typed }), INDEX).typed, typed);
   assert.equal(parseAddress(withVoice(askAddress('M4', { typed }), true), INDEX).typed, typed);
+});
+
+// -- ATLAS-8: Stories, overlays and the glossary ----------------------------------------------
+
+const PARTS = new Map(SUBS.map((part) => [part.id, part]));
+const MODULE_IDS = new Set(MODEL.modules.map((m) => m.id));
+const JOBS = new Map(MODEL.jobs.map((job) => [job.id, job]));
+const once = (list) => [...new Set(list)];
+/** What the model's references and flows stand on, in the test's own words: a part and its
+ *  branch, a branch, the part a job runs in; a store or a person has no branch. */
+function standsOn(refs, flows) {
+  const places = refs.map((ref) => (PARTS.has(ref) || MODULE_IDS.has(ref) ? ref : JOBS.get(ref)?.module))
+    .filter(Boolean);
+  const ends = flows.flatMap((flow) => flow.split('>')).filter((end) => MODULE_IDS.has(end));
+  return {
+    modules: sorted(once([...places.map((id) => id.split('.')[0]), ...ends])),
+    parts: sorted(once(places.filter((id) => PARTS.has(id)))),
+  };
+}
+const lit = (stop) => ({ modules: sorted(stop.modules), parts: sorted(stop.parts) });
+const asPairs = (stop) => stop.flows.map(([from, to]) => `${from}>${to}`);
+
+test('the stops of “One stock’s life” are the map’s own steps, each lighting what it names', () => {
+  const trace = MODEL.traces.find((t) => t.id === 'one-stocks-life');
+  const stops = stopsOf(INDEX, CURATED, 'one-stocks-life');
+  assert.ok(trace.steps.length > 5);
+  assert.deepEqual(stops.map((s) => [s.n, s.when, s.words]),
+    trace.steps.map((step, i) => [i + 1, step.when, step.text]));
+  stops.forEach((stop, i) => {
+    const step = trace.steps[i];
+    assert.deepEqual(asPairs(stop), step.flows ?? [], `stop ${i + 1}`);
+    assert.deepEqual(stop.touches.map((t) => t.id), once(step.refs), `stop ${i + 1}`);
+    assert.deepEqual(lit(stop), standsOn(step.refs, step.flows ?? []), `stop ${i + 1}`);
+    for (const touch of stop.touches) assert.ok(touch.label && touch.label !== 'undefined', touch.id);
+  });
+  assert.equal(storyList(MODEL)[0].title, trace.title);
+});
+
+/** Every time of every job as `[minute, id]`, read from the model's own words for it. */
+const TIMES = MODEL.jobs.flatMap((job) => job.schedule.time.split(',').map((time) => {
+  const [, hours, minutes] = /^\s*(\d\d):(\d\d)\s*$/.exec(time);
+  return { job, time: time.trim(), minute: Number(hours) * 60 + Number(minutes) };
+}));
+
+test('the stops of “A day on the clock” are every time of every job, daily ones first by the clock', () => {
+  const stops = stopsOf(INDEX, CURATED, 'day-on-the-clock');
+  assert.ok(TIMES.length > MODEL.jobs.length, 'a job with several times is in the model');
+  assert.deepEqual(sorted(stops.map((s) => `${s.time} ${s.job.id}`)),
+    sorted(TIMES.map((t) => `${t.time} ${t.job.id}`)));
+  const groups = stops.map((s) => ['daily', 'weekly', 'calendar'].indexOf(s.job.schedule.group));
+  assert.deepEqual(groups, [...groups].sort(), 'daily, then weekly, then the calendar ones');
+  const clock = stops.filter((s) => s.job.schedule.group === 'daily').map((s) => s.time);
+  assert.deepEqual(clock, [...clock].sort(), 'the daily ones as the clock reaches them');
+  // the model's own sort keys: weekday, hour, minute; then year's turn, month, day, hour, minute
+  const inOrder = (group) => {
+    const keys = stops.filter((s) => s.job.schedule.group === group)
+      .map((s) => s.job.schedule.sort.map((n) => String(n).padStart(2, '0')).join(':'));
+    assert.ok(keys.length > 1, group);
+    assert.deepEqual(keys, [...keys].sort(), `the ${group} ones in order`);
+  };
+  inOrder('weekly');
+  inOrder('calendar');
+  for (const stop of stops) {
+    const { job } = stop;
+    assert.ok(stop.when.includes(stop.time) && stop.when.includes(job.schedule.when), stop.when);
+    assert.ok(stop.words.includes(job.name) && stop.words.includes(job.does), stop.words);
+    assert.deepEqual(asPairs(stop), job.flows, job.id);
+    assert.deepEqual(stop.touches.map((t) => t.id), once([job.module, ...job.lights]), job.id);
+    assert.deepEqual(lit(stop), standsOn([job.module, ...job.lights], job.flows), job.id);
+  }
+});
+
+const everyLine = (node) => [node, ...node.children.flatMap(everyLine)];
+
+test('“Where money is decided” holds a part’s every branch as a rule or says why it is none', () => {
+  const { money } = CURATED;
+  assert.deepEqual(checkMoney(MODEL, money), []);
+  const stops = stopsOf(INDEX, CURATED, 'money');
+  assert.equal(stops.length, money.rules.length, 'a stop a rule');
+  const order = money.groups.flatMap((g) => money.rules.filter((r) => r.group === g.id));
+  stops.forEach((stop, i) => {
+    const rule = order[i];
+    assert.equal(stop.part, rule.part);
+    assert.ok(stop.node.text.startsWith(rule.line), `${rule.part}: ${stop.node.text}`);
+    assert.ok(PARTS.get(rule.part).logic.flatMap(everyLine).includes(stop.node), 'the model’s own line');
+    assert.deepEqual(lit(stop), standsOn([rule.part], []), rule.part);
+    assert.ok(stop.when.includes(money.groups.find((g) => g.id === rule.group).label));
+  });
+  // walked here, not by the page's code: no line of a ruled part is left unspoken for, and
+  // every other part says why it holds none
+  const ruled = new Set(money.rules.map((r) => r.part));
+  const listed = [...money.rules, ...money.aside];
+  for (const [id, part] of PARTS) {
+    if (!ruled.has(id)) {
+      assert.ok(money.none[id]?.why.trim(), `${id} says why it has no rule`);
+      assert.equal(money.none[id].lines, part.logic.flatMap(everyLine).length, `${id}: its lines, counted`);
+      continue;
+    }
+    const named = (node) => listed.some((r) => r.part === id && node.text.startsWith(r.line));
+    for (const root of part.logic) {
+      if (named(root)) continue;
+      assert.ok(root.children.length, `${id}: ${root.text}`);
+      for (const child of root.children) assert.ok(named(child), `${id}: ${child.text}`);
+    }
+  }
+  assert.deepEqual(sorted(moneyParts(MODEL, money).map((p) => p.id)), sorted(ruled));
+  assert.equal(moneyParts(MODEL, money).reduce((n, p) => n + p.rules, 0), money.rules.length);
+  assert.equal(moneyRules(MODEL, money).length, money.rules.length);
+});
+
+test('the money list cannot fall behind the map: a new branch or part stops the build', () => {
+  const grown = (id, pick) => {
+    const model = structuredClone(MODEL);
+    const part = model.modules.flatMap((m) => m.submodules).find((p) => p.id === id);
+    const heading = pick(part.logic);
+    heading.children.push({ ...structuredClone(heading), text: 'a new rule nobody listed', children: [] });
+    return { model, heading };
+  };
+  const listed = [...CURATED.money.rules, ...CURATED.money.aside];
+  const takes = (id, node) => listed.some((r) => r.part === id && node.text.startsWith(r.line));
+  // under a heading listed line by line, a new branch is in nothing
+  const open_ = CURATED.money.rules.map((r) => r.part)
+    .find((id) => PARTS.get(id).logic.some((root) => root.children.length && !takes(id, root)));
+  const loose = grown(open_, (logic) => logic.find((root) => root.children.length && !takes(open_, root)));
+  assert.match(checkMoney(loose.model, CURATED.money).join(),
+    /"a new rule nobody listed" is in no rule and not aside/);
+  // under a heading that is a rule, it comes with the rule into the Story
+  const rule = CURATED.money.rules.find((r) => PARTS.get(r.part).logic
+    .some((root) => root.children.length && root.text.startsWith(r.line)));
+  const held = grown(rule.part, (logic) => logic.find((root) => root.text.startsWith(rule.line)));
+  assert.deepEqual(checkMoney(held.model, CURATED.money), []);
+  const stop = stopsOf(indexModel(held.model), CURATED, 'money')
+    .find((s) => s.part === rule.part && s.node.text.startsWith(rule.line));
+  assert.equal(stop.node.children.at(-1).text, 'a new rule nobody listed');
+  // a line new under one set aside, at any depth, is not set aside unread
+  for (const aside of CURATED.money.aside.filter((a) => PARTS.get(a.part).logic
+    .some((root) => [root, ...root.children].some((n) => n.text.startsWith(a.line))))) {
+    const unread = grown(aside.part, (logic) => logic.flatMap((root) => [root, ...root.children])
+      .find((n) => n.text.startsWith(aside.line)));
+    assert.match(checkMoney(unread.model, CURATED.money).join(), /lines stand under it.*read them for a rule/, aside.line);
+  }
+  // nor is a line new anywhere in a part that holds no rule
+  for (const id of Object.keys(CURATED.money.none)) {
+    const unread = grown(id, (logic) => logic.at(-1).children.at(-1) ?? logic.at(-1));
+    assert.match(checkMoney(unread.model, CURATED.money).join(), new RegExp(`money none ${id.replace('.', '\\.')}: its tree has`), id);
+  }
+  const added = structuredClone(MODEL);
+  added.modules[0].submodules.push({ id: 'M1.99', name: 'new', logic: [] });
+  assert.match(checkMoney(added, CURATED.money).join(), /M1\.99 has no rule and "none" does not say why/);
+
+  const broken = (change) => {
+    const money = structuredClone(CURATED.money);
+    change(money);
+    return checkMoney(MODEL, money).join('; ');
+  };
+  const some = CURATED.money.rules[0];
+  assert.match(broken((m) => { m.rules[0].line = 'no line begins like this'; }), /no heading or line under one begins so/);
+  assert.match(broken((m) => { m.rules.push({ ...some }); }), /already listed/);
+  assert.match(broken((m) => { m.rules[0].part = 'M99.1'; }), /not a part of the model/);
+  assert.match(broken((m) => { m.rules[0].group = 'nowhere'; }), /no group nowhere/);
+  assert.match(broken((m) => { m.groups.push({ id: 'empty', label: 'Empty' }); }), /group empty has no rule/);
+  assert.match(broken((m) => { m.aside[0].why = ' '; }), /say why it is not a rule/);
+  assert.match(broken((m) => { delete m.none['M1.1']; }), /M1\.1 has no rule/);
+  assert.match(broken((m) => { m.none[some.part] = { lines: 1, why: 'why' }; }), /it has rules/);
+  assert.match(broken((m) => { m.none['M99.9'] = { lines: 1, why: 'why' }; }), /not a part of the model/);
+  assert.match(broken((m) => { m.none['M1.1'].why = ' '; }), /say why it holds no rule/);
+  assert.match(broken((m) => { m.none['M1.1'].lines -= 1; }), /its tree has \d+ lines/);
+  assert.match(broken((m) => { m.rules.splice(0, 1); }), /is in no rule and not aside|has no rule/);
+  assert.deepEqual(checkMoney(MODEL, undefined), ['money needs a list of groups and a list of rules']);
+});
+
+test('the day moves by half hours: what starts in one, and the next that has a start', () => {
+  assert.equal(halfOf(0), 0);
+  assert.equal(halfOf(16 * 60 + 59), 16 * 60 + 30);
+  assert.equal(halfWords(16 * 60 + 30), '16:30 to 16:59');
+  for (let from = 0; from < 24 * 60; from += 30) {
+    const want = TIMES.filter((t) => t.minute >= from && t.minute < from + 30);
+    const got = startsIn(MODEL, from);
+    assert.deepEqual(sorted(got.map((s) => `${s.time} ${s.job.id}`)), sorted(want.map((t) => `${t.time} ${t.job.id}`)), `${from}`);
+    assert.deepEqual(got.map((s) => s.minute), got.map((s) => s.minute).sort((a, b) => a - b));
+  }
+  const busy = sorted(once(TIMES.map((t) => t.minute - (t.minute % 30)))).sort((a, b) => a - b);
+  assert.ok(busy.length > 3 && busy.length < 48);
+  assert.equal(busyHalf(MODEL, busy.at(-1)), busy[0], 'past the last start, round to the first');
+  assert.equal(busyHalf(MODEL, busy[0], -1), busy.at(-1));
+  busy.forEach((from, i) => assert.equal(busyHalf(MODEL, from), busy[(i + 1) % busy.length]));
+  assert.equal(jobStarts(MODEL).length, TIMES.length);
+  assert.deepEqual(lightOf(INDEX, ['S.shelf', 'ext.user']), { modules: [], parts: [] });
+});
+
+test('the glossary holds the card’s six words, each with a source the repository has', () => {
+  const reading = readingOf(REPO);
+  assert.deepEqual(checkGlossary(MODEL, CURATED.glossary, reading), []);
+  for (const word of ['conviction', 'envelope', 'shelf', 'regime', 'band', 'invalidation']) {
+    assert.ok(CURATED.glossary.some((e) => e.word === word), word);
+    assert.ok(ASKED_WORDS.includes(word), word);
+  }
+  const broken = (change) => {
+    const glossary = structuredClone(CURATED.glossary);
+    change(glossary);
+    return checkGlossary(MODEL, glossary, reading).join('; ');
+  };
+  assert.match(broken((g) => { g.splice(g.findIndex((e) => e.word === 'shelf'), 1); }), /lacks shelf/);
+  assert.match(broken((g) => { g.push({ ...g[0] }); }), /listed twice/);
+  assert.match(broken((g) => { g[0].also = [g[1].word]; }), /listed twice/);
+  assert.match(broken((g) => { g[0].word = 'Two Words'; }), /one lower-case word/);
+  assert.match(broken((g) => { g[0].not = [g[0].word]; }), /must be the word among others/);
+  assert.match(broken((g) => { g[0].not = ['something else']; }), /must be the word among others/);
+  assert.match(broken((g) => { g[0].not = 'a phrase'; }), /only as lists/);
+  assert.match(broken((g) => { g[0].says = ''; }), /needs a word/);
+  assert.match(broken((g) => { delete g[0].source; }), /needs a word/);
+  assert.match(broken((g) => { g[0].source = 'core/no/such_file.py::nothing'; }), /no_such_file|no such_file|such_file/);
+  assert.deepEqual(checkGlossary(MODEL, [], reading), ['glossary must be a list']);
+});
+
+test('a text is marked at a word’s first use only, and never inside a name of the code', () => {
+  const glossary = [{ word: 'band', also: ['bands'] }, { word: 'regime' }];
+  const marked = (words, used) => splitTerms(words, glossary, used).filter((p) => p.entry).map((p) => p.text);
+  const words = 'Bands move; the band and the regime, REGIME again.';
+  assert.deepEqual(marked(words), ['Bands', 'regime']);
+  assert.equal(splitTerms(words, glossary).map((p) => p.text).join(''), words, 'no letter lost or added');
+  for (const code of ['regime.py', 'core/regime', 'market_regime', 'regime_state', 'husband',
+    'bandwidth', 'sector-regime', 'regime-aware', 'S.regime']) {
+    assert.deepEqual(marked(code), [], code);
+  }
+  for (const [text_, found] of [['the regime.', 'regime'], ['(band)', 'band'], ['regime: calm', 'regime'], ['band’s edge', 'band']]) {
+    assert.deepEqual(marked(text_), [found], text_);
+  }
+  // in a phrase that means something else it is not marked, and the next true use still is
+  const apart = [{ word: 'shelf', not: ['veto shelf'] }];
+  const said = splitTerms('The Veto shelf drops one; the shelf keeps it.', apart);
+  assert.deepEqual(said.filter((p) => p.entry).map((p) => p.text), ['shelf']);
+  assert.ok(said[0].text.startsWith('The Veto shelf drops one'), said[0].text);
+  assert.deepEqual(splitTerms('a veto shelf, a veto shelf', apart).filter((p) => p.entry), []);
+  const used = new Set();
+  assert.deepEqual(marked('a band', used), ['band']);
+  assert.deepEqual(marked('the bands and a regime', used), ['regime'], 'used spans the pieces');
+  assert.deepEqual(splitTerms('', glossary), []);
+});
+
+test('the three Stories are listed and each has stops', () => {
+  assert.deepEqual(STORY_IDS, ['one-stocks-life', 'day-on-the-clock', 'money']);
+  assert.deepEqual(storyList(MODEL).map((s) => s.id), STORY_IDS);
+  for (const id of STORY_IDS) assert.ok(stopsOf(INDEX, CURATED, id).length > 0, id);
 });

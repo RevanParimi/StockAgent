@@ -7,6 +7,16 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+- **Moved 3 Dec 2026 by ATLAS-8** (from the current section):
+
+- **Next: [ATLAS-8](stories/ATLAS-8.md).** [ATLAS-7](stories/ATLAS-7.md) is built and committed,
+  **blocked on your search bar** (entry below). ATLAS-6 is done.
+- **Order:** ATLAS-8; ATLAS-9 at your word (it waits for ATLAS-7 too); then FIX-037, FIX-039 to FIX-045, FIX-048,
+  FIX-049 and the queue to PR-010 (PR-019 once `PR-014-D1` is read, and SA-036 step B, come first);
+  PR-044 and `PR-032-B1` after `PR-043-W2` (4 Dec; B-62 deploys first).
+- **[FIX-037](stories/FIX-037.md)** (a failed NSE close kept for the day): say "FIX-037 first"
+  to move it ahead of the Atlas.
+
 - **Moved 3 Dec 2026 by ATLAS-6** (from the current section):
 
 - **Next: [ATLAS-6](stories/ATLAS-6.md)**, then ATLAS-7 and ATLAS-8. **The twelve deep dives are

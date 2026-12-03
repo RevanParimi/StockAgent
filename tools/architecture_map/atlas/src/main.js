@@ -10,6 +10,9 @@ import { branchView, drawStem } from './ui/branch.js';
 import { chapterView, sharedView } from './ui/chapter.js';
 import { setupSearch } from './ui/search.js';
 import { askView } from './ui/ask.js';
+import { storiesView, storyView } from './ui/story.js';
+import { overlayBar, overlayView } from './ui/overlay.js';
+import { setupGlossary } from './ui/glossary.js';
 
 const embedded = (id) => JSON.parse(document.getElementById(id).textContent);
 const model = embedded('model');
@@ -51,6 +54,13 @@ const ctx = {
     root.dataset.rendered = window.location.hash;
   },
   render: () => render(),
+  /** The address follows what is shown on the same page, without drawing it again. */
+  replace(hash) {
+    noteAddress(ctx.isDev() ? withVoice(hash, true) : hash);
+    root.dataset.rendered = window.location.hash;
+  },
+  offerPause: () => offerPause(motionButton),
+  gloss: (element) => words.mark(element),
   /** To an address: the same one again changes no hash, so it is drawn again by hand. */
   go(hash) {
     if (withVoice(window.location.hash, false) === hash) render();
@@ -58,9 +68,13 @@ const ctx = {
   },
 };
 
+const words = setupGlossary(ctx);
+
 /** The address of the page shown, marked as shown, so Back and Forward restore its voice. */
 function noteAddress(hash) {
-  history.replaceState({ shown: true }, '', hash || window.location.href);
+  try {
+    history.replaceState({ shown: true }, '', hash || window.location.href);
+  } catch { /* a browser that limits how often: the next one carries the address */ }
 }
 
 function viewFor(address) {
@@ -72,25 +86,29 @@ function viewFor(address) {
         h('p', { class: 'eyebrow' }, `${model.modules.length} branches · ${ctx.index.parts.size} leaves`),
         h('h1', {}, 'One product, one tree'),
         h('p', { class: 'lead' }, model.product)),
+      overlayBar(null),
       treeView(ctx),
       h('p', { class: 'hint' }, 'Choose a branch to unfold it. Each small leaf on a branch is one chapter of the Book.',
         REDUCED.matches ? null : ' The moving dots show which way data flows.')),
   });
   switch (address.view) {
-    case 'tree': return treeSection();
+    case 'tree': return address.overlay ? { nav: 'tree', ...overlayView(ctx, address) } : treeSection();
     case 'branch': return { nav: 'tree', node: branchView(ctx, address.id, address.leaf) };
     case 'chapter': return { nav: 'book', node: chapterView(ctx, address.id, address.section) };
     case 'shared': return { nav: 'book', node: sharedView(ctx) };
     case 'ask': return { nav: 'ask', ...askView(ctx, address) };
-    case 'later': return treeSection('The Stories are not built yet. Here is the whole tree.');
+    case 'stories': return { nav: 'stories', node: storiesView(ctx) };
+    case 'story': return { nav: 'stories', ...storyView(ctx, address) };
     default: return treeSection('That address was not found. Here is the whole tree.');
   }
 }
 
+let shown = null; // the view on the screen
 function redraw() {
   root.style.setProperty('--top-h', `${document.querySelector('.top').offsetHeight}px`);
   document.querySelectorAll('.tree').forEach(drawWood);
-  document.querySelectorAll('.branch').forEach(drawStem);
+  document.querySelectorAll('div.branch').forEach(drawStem);
+  shown?.settle?.();
   applyPause();
 }
 
@@ -113,9 +131,13 @@ function render() {
   showVoice(dev);
   // the address says what is shown, so that it can be shared
   noteAddress(dev && !address.dev ? withVoice(window.location.hash, true) : window.location.hash);
+  shown?.dispose?.();
+  shown = null;
+  words.hide();
   const view = viewFor(address);
   document.getElementById('search').close();
   main.replaceChildren(view.node);
+  words.mark(main);
   document.title = pageTitle(address, ctx.index);
   // Ask is asked of where the reader stands
   const here = { branch: address.id, chapter: address.id, ask: address.id }[address.view] ?? 'all';
@@ -126,7 +148,7 @@ function render() {
   }
   window.scrollTo(0, 0);
   redraw();
-  watch(main.querySelectorAll('.tree, .branch'));
+  watch(main.querySelectorAll('.tree, div.branch'));
   offerPause(motionButton);
   // a deep link's section or leaf takes the focus, so the next Tab goes on from there
   const heading = address.section && document.getElementById(`sec-${address.section}`);
@@ -139,6 +161,9 @@ function render() {
     main.focus({ preventScroll: true });
   }
   first = false;
+  // after the page's own focus and scroll: a Story and an overlay place themselves
+  shown = view;
+  view.mount?.();
   renders += 1;
   root.dataset.view = address.view;
   root.dataset.rendered = window.location.hash;

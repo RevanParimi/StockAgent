@@ -215,7 +215,7 @@ export function chapterView(ctx, id, asked) {
   reading.push(section('check', 'Check yourself', checkBody(ctx, id)),
     section('ask', 'Ask about this part', askBody(ctx, id)));
   return h('article', { class: 'chapter' }, crumbs, outline(ctx, id),
-    h('div', { class: 'reading' }, reading), miniTree(ctx, module.id));
+    h('div', { class: 'reading', 'data-gloss': 'page' }, reading), miniTree(ctx, module.id));
 }
 
 export function sharedView(ctx) {

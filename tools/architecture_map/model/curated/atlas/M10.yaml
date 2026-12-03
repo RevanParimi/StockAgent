@@ -1,0 +1,304 @@
+# The written parts of M10 Interface (ATLAS-6). Format: ATLAS-SPEC.md section 5.
+# Built from docs/modules/M10-interface.md (MOD-10, checked) and the code at the revision below.
+# The examples of M10 to M10.4 ran the real app, through its test client, and the real service
+# worker, in Node, in a clean copy of the repository (no .env, no data, sockets made to raise)
+# with made-up accounts, stocks, keys and a stand-in model.
+chapters:
+  M10:
+    why:
+      - "Apart from the email and push that delivery sends, what the other modules know reaches a person through one web app and one API, and everything a person can start goes through the same door."
+      - "Without it there would be no sign-in keeping one account's book from another, and no way to look at the system except the files on the server."
+      - "It decides nothing about what to buy or sell. Through it a person can start research, a review or a discovery run, and change their own paper book, watchlist and account."
+    example:
+      title: Five routes and four kinds of caller
+      note: A scratch copy with sign-in required, a made-up owner, member and machine key, and a made-up watchlist of AAA, BBB and CCC for the owner, with the per-account store switched on. Run on the real app through its test client.
+      steps:
+        - {step: Arrive, text: "A request comes with no token, a member's token, the owner's token or the machine key."}
+        - {step: Identify, text: "A valid token names its user, a bad or expired one is refused, and with no token while sign-in is required nobody is identified."}
+        - {step: Decide, text: "Each route asks for its own check: none, signed in, or owner or machine key."}
+      table:
+        head: [Route, No token, Member, Owner, Machine key only]
+        rows:
+          - ["GET /ui/watchlist", "200", "200, own list", "200", "200, as with no token"]
+          - ["GET /portfolio", "401", "200", "200", "401"]
+          - ["GET /delivery/outbox", "401", "403", "200", "200"]
+          - ["GET /auth/invites", "401", "403", "200", "401"]
+          - ["GET /scheduler/status", "401", "403", "200", "200"]
+      after:
+        - "The first row is a fault: with no token the watchlist route answers with the owner's own list, AAA, BBB and CCC here, while the member sees an empty list of their own (backlog B-178)."
+        - "The machine key counts only on the routes that ask for it; elsewhere it is ignored."
+    check:
+      - q: Is a green health answer enough to say the product works?
+        a: No. It says the web process answers. It says nothing of jobs that ran or data that is fresh.
+        source: "services/api/server.py::health"
+      - q: Is the owner limited by the daily quotas?
+        a: No. Members have a daily limit on chat turns and on analyses; the owner has none.
+        source: "services/api/routes/ui_data.py::check_chat_quota · services/api/auth.py::check_analyse_quota"
+      - q: The app hides the operator screens from members. Is hiding the protection?
+        a: No. Anyone can fetch the screens' source files; what protects the system is that the server refuses every tuning change and log read from anyone but the owner or the machine key.
+        source: "services/api/auth.py::require_owner · KT section 10"
+  M10.1:
+    why:
+      - "The web app, scripts and any other caller reach the system through about ninety routes, and each decides for itself who may call it."
+      - "Without a list of them, nobody can say what a stranger can see or what a member can start."
+    example:
+      title: Four paths that are not routes
+      note: The same scratch copy. Run on the real app through its test client.
+      steps:
+        - {step: Route, text: "A request that matches a route is handled by that route."}
+        - {step: Listed namespace, text: "Asked with GET, a path that begins like one of the listed API groups but matches no route answers 404 as data."}
+        - {step: Anything else, text: "Asked with GET, any other path gets the file of that name if the web folder has one, else the app's page with a 200."}
+      table:
+        head: [Path, Answer]
+        rows:
+          - ["/ui/nope", "404, JSON"]
+          - ["/portfolio/nope", "404, JSON"]
+          - ["/auth/nope", "200, the app's HTML page"]
+          - ["/some/screen", "200, the app's HTML page"]
+      after:
+        - "The sign-in and audit groups are not on the namespace list, so a script that reads a mistyped route there with GET gets the app's page and a 200."
+    check:
+      - q: A script calls a route under /auth that does not exist. What status comes back?
+        a: For a GET, 200 with the app's page, because only the listed API groups answer 404 to an unknown path. A mistyped POST, such as a sign-in, gets 405.
+        source: "services/api/server.py::spa"
+      - q: What can a member start that spends model money?
+        a: An on-demand analysis, by page or live socket, and a chat turn, each with its own daily limit. Adding a holding or a watched stock also costs; a new holding with research behind it gets one model call for its investment case, and both join the managed list that the scheduled jobs analyse, limited only by that list's size.
+        source: "services/api/auth.py::check_analyse_quota · services/api/routes/ui_data.py::check_chat_quota · services/api/routes/portfolio_api.py::add_holding · services/api/routes/portfolio_api.py::add_watchlist · core/portfolio/promotion.py::promote_symbol"
+      - q: A script holds only the machine key. May it start the morning brief?
+        a: Yes. The manual run routes take the owner or the machine key.
+        source: "services/api/auth.py::require_owner · services/api/routes/delivery_api.py::run_brief_now"
+  M10.2:
+    why:
+      - "One server holds more than one person's book, so a request has to show who it is before it sees an account's data."
+      - "This part is the sign-up and sign-in, the two roles, the machine key and the daily quotas."
+    example:
+      title: Two made-up people sign up
+      note: A scratch copy with sign-in required and an empty account file. Run on the real routes.
+      steps:
+        - {step: First sign-up, text: "No invite is asked: the first account becomes the owner, with the default account id primary."}
+        - {step: Second sign-up, text: "With no invite it is refused: an invite code is required."}
+        - {step: Invite, text: "The owner makes a code, and with it the second person becomes a member."}
+        - {step: Code again, text: "The same code a second time is refused, and no account is left behind: there are still two."}
+        - {step: Wrong password, text: "401, invalid email or password."}
+        - {step: Sign out, text: "The session is removed; the old token then gets 401."}
+      after:
+        - "If the account file were ever lost, the next person to sign up would become the owner of the book kept under primary (backlog B-180)."
+        - "With sign-in switched off, a request with no token acts as the owner and owner routes open to it."
+    check:
+      - q: Sign-in is switched off and someone sends an expired token. Do they get in as the owner?
+        a: No. A bearer token that is presented and is invalid or expired is always refused; only a request with no bearer token is let through as the owner.
+        source: "services/api/auth.py::get_current_user_optional"
+      - q: The machine key's variable is not set. Is that door open?
+        a: No. With no key set, no header can match, and the request is treated like any other.
+        source: "services/api/auth.py::require_owner · services/api/auth.py::get_current_user_or_machine"
+      - q: A member sends one wrong password after another. What slows them?
+        a: Nothing in the app. There is no limit, no lock-out and no log line (backlog B-180).
+        source: "services/api/routes/auth_api.py::login"
+  M10.3:
+    why:
+      - "People see the product through a web app of plain files that the server hands out and the browser turns into pages, with no build step."
+      - "This part decides which screens each role gets, what is kept on the device and how a model's reply is shown safely."
+    example:
+      title: What the app's cache answers
+      note: Made-up requests given to the app's real service worker code in Node, at its version 14.
+      steps:
+        - {step: API path, text: "A path on the worker's list of API paths goes to the network every time."}
+        - {step: Opening a page, text: "A page is fetched from the network; the stored copy of the app's page is used only when offline."}
+        - {step: Other files, text: "Any other file of the app, such as a screen's script, is answered from the cache first and refreshed behind."}
+        - {step: Libraries, text: "The libraries from two public hosts are served from the cache first."}
+        - {step: Sending, text: "A request that sends something, such as a chat turn, is not touched."}
+      table:
+        head: [Request, Answered]
+        rows:
+          - ["/ui/watchlist, /portfolio, /delivery/brief/latest", "from the network, never cached"]
+          - ["/auth/me and /auth/invites", "from the cache first (backlog B-179)"]
+          - ["/events/AAA and /audit/summary", "from the cache first"]
+          - ["/home.jsx", "from the cache first"]
+          - ["opening a page", "from the network; the stored page only when offline"]
+          - ["the React file from the public host", "from the cache first"]
+          - ["POST /ui/chat/stream", "not intercepted"]
+      after:
+        - "Because who-am-I sits on the cached side, a page can see the answer before the latest: after a sign-out and another sign-in on one browser it may show the earlier person's email."
+    check:
+      - q: What does a person see on the first open after a deploy?
+        a: The new page with the previous version's scripts, since scripts come from the cache first; a screen it does not know shows as Today.
+        source: "KT section 10"
+      - q: A chat reply quotes a web page that holds a hidden script. Can it run?
+        a: No. Raw markup in a reply shows as text, a sanitiser keeps only Markdown's own elements, and if either library fails to load the reply is shown as plain text.
+        source: "KT section 10"
+      - q: Which screens does a member's browser load?
+        a: Only the member screens. The operator screens' code is asked for once the owner role is known.
+        source: "KT section 10"
+  M10.4:
+    why:
+      - "A person can ask in words about a stock, a sector or their own book, and get an answer built on live tools instead of the model's memory."
+      - "This part runs the tools, keeps the conversation short and limits what a member can spend."
+    example:
+      title: Three turns of one made-up member
+      note: A scratch copy with a made-up member, a daily limit of 2 and stand-ins for the model and the price tool. Run on the real streaming chat route.
+      steps:
+        - {step: Turn 1, text: "The member asks how AAA is doing. The model asks for the live-price tool, the result goes back and the model answers. Its hidden reasoning is stripped and the answer is sent in small pieces. Two model calls."}
+        - {step: Turn 2, text: "The member asks about Maruti and the model call fails with an invalid key. The member reads a ready-made sentence about Maruti's sales and costs, which is saved as the assistant's turn."}
+        - {step: Turn 3, text: "Over the limit of 2: the reply is the quota sentence and no model is called."}
+      table:
+        head: [Turn, The member reads, Model calls, Saved to the conversation]
+        rows:
+          - ["1", "the model's answer", "2", "yes"]
+          - ["2", "a ready-made sentence about Maruti", "1, failed", "yes"]
+          - ["3", "You've used your 2 assistant questions for today", "0", "no"]
+      after:
+        - "The second turn is the fault that matters: nothing the reader saw came from any tool, and it counted against the quota (backlog B-181)."
+    check:
+      - q: The model is rate-limited instead. What does the streaming chat say?
+        a: That the model is briefly rate-limited and to retry in a few seconds, after retries and the fallback model. The older route that does not stream shows the ready-made sentence even then.
+        source: "services/api/routes/ui_data.py::chat_stream · services/api/routes/ui_data.py::chat · services/api/routes/ui_data.py::_is_transient_llm_error"
+      - q: Whose book can the chat's brief tool read?
+        a: Only the signed-in caller's. With no valid account it refuses and never falls back to another account.
+        source: "services/api/routes/ui_data.py::_chat_tool_portfolio_brief"
+      - q: How far can one question's tool loop run?
+        a: At most four rounds of tools, with a 45-second budget checked before each round, and then one last call without tools that has no deadline.
+        source: "services/api/routes/ui_data.py::chat_stream · services/api/routes/ui_data.py::_chat_completion"
+asked:
+  - id: m10-money
+    at: M10
+    q: Can anything in the interface change a book by hand?
+    passages:
+      - {text: "Yes, on mock money. A signed-in account can add or remove a virtual holding of its own or import a list of holdings; there is no broker behind it.", source: "services/api/routes/portfolio_api.py::add_holding · services/api/routes/portfolio_api.py::delete_holding · services/api/routes/portfolio_api.py::import_csv_endpoint"}
+      - {text: "The owner alone can add paper capital or start the advisor run.", source: "services/api/routes/portfolio_api.py::deposit · services/api/routes/portfolio_api.py::run_advisor · services/api/auth.py::require_owner"}
+  - id: m10-who
+    at: M10
+    q: What kinds of caller are there?
+    passages:
+      - {text: "Nobody identified, a member, the owner, and the machine key, which acts as the owner on the routes that accept it.", source: "services/api/auth.py::get_current_user_optional · services/api/auth.py::require_owner · auth.required"}
+  - id: m10-process
+    at: M10
+    q: What serves all of it?
+    passages:
+      - {text: "One web application, which answers the routes, hands out the app's files and falls back to the app's page for a path that is neither.", source: "services/api/server.py::spa · services/api/server.py::health"}
+  - id: m10-spend
+    at: M10
+    q: What can cost model money from outside?
+    passages:
+      - {text: "An analysis run and a chat turn by a signed-in account, a member adding a holding or a watched stock, and the owner's manual job runs. Members are limited to 10 analyses and 30 chat turns a day by default; adds have no daily limit.", source: "analyse.daily_quota = 10 · chat.daily_quota = 30 · services/api/auth.py::check_analyse_quota · services/api/routes/ui_data.py::check_chat_quota · services/api/routes/portfolio_api.py::add_holding"}
+  - id: m10-log
+    at: M10
+    q: What does the interface write to the log?
+    passages:
+      - {text: "Very little of its own: of the sign-in events only the owner account being created and an account being deleted. A wrong password, a member signing up or a chat turn write no line of their own.", source: "services/api/routes/auth_api.py::signup · services/api/routes/auth_api.py::delete_account · services/api/routes/auth_api.py::login"}
+    note: "The web server's own access line records the path and status of every request."
+  - id: m101-anon
+    at: M10.1
+    q: What can a stranger read without signing in?
+    passages:
+      - {text: "Sign-up and sign-in, the health answer, the app's files, the public push key, and a set of research screens: analytics, the learning monitor, score history and several market panels.", source: "services/api/server.py::health · services/api/routes/delivery_api.py::push_public_key"}
+      - {text: "Two of the open reads name an account's stocks: the watchlist and the managed list.", source: "services/api/routes/ui_data.py::get_watchlist · services/api/routes/ui_data.py::get_managed_tickers"}
+    note: "Backlog B-178; fixing it is the owner's call."
+  - id: m101-owner
+    at: M10.1
+    q: How is an owner-only route guarded?
+    passages:
+      - {text: "The request must carry the machine key, equal to the one set on the server, or a valid session of the owner. A member gets 403. With no token the outcome follows the sign-in switch.", source: "services/api/auth.py::require_owner · auth.required"}
+  - id: m101-events
+    at: M10.1
+    q: Can a member read any company's events?
+    passages:
+      - {text: "No. A member can read only their own holdings and watchlist and the active shelf; for any other stock the answer is 404.", source: "services/api/routes/events_api.py::get_events · services/api/routes/events_api.py::_visible_symbols"}
+  - id: m101-socket
+    at: M10.1
+    q: How does the live analysis socket check who is calling?
+    passages:
+      - {text: "The web app sends the token in the socket's protocol field rather than in the address, so it does not land in access logs; a script may also send it in the address. The same daily analysis limit applies.", source: "services/api/auth.py::get_ws_user · services/api/auth.py::ws_token · services/api/auth.py::check_analyse_quota"}
+  - id: m101-prices
+    at: M10.1
+    q: Do the public market panels cache the prices they show?
+    passages:
+      - {text: "No. A public route asks the price source again on every request, with no cache and no limit, and shows a dash when it fails.", source: "services/api/routes/ui_data.py::_fetch_yf_price"}
+    note: "Backlog B-183."
+  - id: m102-password
+    at: M10.2
+    q: How are passwords and sessions kept?
+    passages:
+      - {text: "A password is stored as a salted scrypt hash and compared in constant time. A session token is stored only as its SHA-256 hash.", source: "services/data/stores/user_store.py::_hash_password · services/data/stores/user_store.py::_check_password · services/data/stores/user_store.py::_token_hash"}
+  - id: m102-session
+    at: M10.2
+    q: How long does a sign-in last?
+    passages:
+      - {text: "24 hours, or 30 days when the person asks to be remembered. Signing out removes that session at once.", source: "services/data/stores/user_store.py::create_session · services/data/stores/user_store.py::revoke_session"}
+  - id: m102-invite
+    at: M10.2
+    q: How does a new member join?
+    passages:
+      - {text: "The owner makes a code, and sign-up with it creates a member. A code works once; a bad or used one leaves no account behind.", source: "services/api/routes/auth_api.py::signup · services/data/stores/user_store.py::consume_invite"}
+    note: "A code does not expire."
+  - id: m102-enum
+    at: M10.2
+    q: Can a stranger find out whether an email has an account?
+    passages:
+      - {text: "Yes. Signing up with a registered email answers 409, while a new one with a made-up invite code answers 403.", source: "services/api/routes/auth_api.py::signup"}
+    note: "Backlog B-180."
+  - id: m102-delete
+    at: M10.2
+    q: What happens when a member deletes the account?
+    passages:
+      - {text: "The sign-in rows, the account's portfolio folder, its chat turns and its other records are erased. The owner account cannot delete itself.", source: "services/api/routes/auth_api.py::delete_account · services/data/stores/atlas_store.py::delete_user_completely"}
+    note: "The analysis counters, the id on a used invite and the push subscription stay behind (backlog B-184 and B-175)."
+  - id: m102-count
+    at: M10.2
+    q: What counts as one chat turn against the quota?
+    passages:
+      - {text: "Each message that is let through, counted before any model call, so a turn that later fails still counts.", source: "services/api/routes/ui_data.py::check_chat_quota"}
+  - id: m103-build
+    at: M10.3
+    q: Is there a build step for the app?
+    passages:
+      - {text: "No. The browser turns the screen files into scripts as it loads them, using libraries from public hosts that are pinned to exact versions.", source: "KT section 10"}
+    note: "Backlog B-186."
+  - id: m103-roles
+    at: M10.3
+    q: What does a member see?
+    passages:
+      - {text: "Today, Portfolio and Ask, with settings and sign out. Agents, analytics, logs and the learning monitor are the owner's.", source: "KT section 10"}
+  - id: m103-watchlist
+    at: M10.3
+    q: Which stocks can a list on the screen name?
+    passages:
+      - {text: "Only the shared stocks and the viewer's own holdings and watchlist.", source: "KT section 10"}
+    note: "The watchlist route's fall back to the owner is the exception (backlog B-178)."
+  - id: m103-logs
+    at: M10.3
+    q: What does the owner's logs screen show?
+    passages:
+      - {text: "The last 1,000 records held in the memory of whichever web process answers. It is lost at a restart, so older lines are in the log files on the volume.", source: "services/api/routes/ui_data.py::get_logs · services/api/log_buffer.py::snapshot"}
+  - id: m103-demo
+    at: M10.3
+    q: Does the operator's chart prove the data is live?
+    passages:
+      - {text: "Not by itself. The learning monitor's client still has paths that show fallback data when the server fails.", source: "KT section 10"}
+  - id: m104-tools
+    at: M10.4
+    q: What can the chat actually do?
+    passages:
+      - {text: "It has 13 tools: live and past prices, market and macro news, a sector screen and snapshot, a stock's stored analysis and history, a new analysis run, the learning forecast and what the learning loop has learned, the stock's notes and the caller's own brief.", source: "services/api/routes/ui_data.py::_dispatch_chat_tool"}
+  - id: m104-router
+    at: M10.4
+    q: What happens when a question names a sector and asks what to buy?
+    passages:
+      - {text: "In the streaming chat, for autos, IT, banks and renewable energy, code runs a screen of that sector and a news search itself before the model is asked, and gives the model both.", source: "services/api/routes/ui_data.py::_detect_invest_intent · services/api/routes/ui_data.py::chat_stream"}
+  - id: m104-analysis
+    at: M10.4
+    q: Can the chat start a research run?
+    passages:
+      - {text: "Yes, through one of its tools, and those runs do not count against the separate analysis limit.", source: "services/api/routes/ui_data.py::_dispatch_chat_tool · services/api/auth.py::check_analyse_quota"}
+    note: "Backlog B-182. There is also no limit on the length of a message."
+  - id: m104-memory
+    at: M10.4
+    q: What does the chat remember?
+    passages:
+      - {text: "The last 12 messages of the conversation, kept per account. Turns older than 7 days are moved to an archive at a start of the server.", source: "services/api/routes/ui_data.py::_session_history_get · services/data/stores/chat_session_store.py::append_turns · services/data/stores/chat_session_store.py::sweep_expired"}
+  - id: m104-checked
+    at: M10.4
+    q: Are the chat's words checked as the brief's are?
+    passages:
+      - {text: "No. Code only removes disclaimer blocks and flattens wide tables; the stream's answer may name picks and a lean for tomorrow.", source: "services/api/routes/ui_data.py::_sanitize_answer · services/api/routes/ui_data.py::chat_stream"}
+    note: "Backlog B-187. The older route that does not stream sends the model's reply as it is."
+checked: {by: "an Opus reviewer (every item; the Sonnet build then applied its fixes)", date: "2026-12-03", revision: "125b673"}

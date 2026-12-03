@@ -1,0 +1,351 @@
+# The written parts of M12 Operations (ATLAS-6). Format: ATLAS-SPEC.md section 5.
+# Built from docs/modules/M12-operations.md (MOD-12, checked) and the code at the revision below.
+# The examples of M12 to M12.5 ran the real watchdog ladder, error backlog, ops alerts, balance
+# judgement, backup job and log setup in a clean copy of the repository (no .env, no data, sockets
+# made to raise, delivery stubbed) on made-up problems, balances and files. At most one extra
+# thread was started.
+chapters:
+  M12:
+    why:
+      - "Nobody sits watching the product. When something breaks, it has to find out by itself, tell the owner and keep enough to see why."
+      - "This module does the checking, the grouping of warnings, the alerts, the nightly backup and the logs."
+      - "It places no order and sizes nothing."
+    example:
+      title: Two errors, one of them invisible
+      note: The real log setup in a scratch folder. One ordinary error is logged, and one background thread is made to crash.
+      steps:
+        - {step: Log, text: "The ordinary error passes through the log setup."}
+        - {step: Store, text: "It reaches the warning store, which the backlog reads, and the console archive."}
+        - {step: Crash, text: "The thread's crash is printed by Python itself, never through logging."}
+        - {step: Result, text: "Neither store holds it; only the host's own log does."}
+      table:
+        head: [What happened, Warning store, Console archive]
+        rows:
+          - ["an ordinary logged error", "yes", "yes"]
+          - ["a background thread crashes", "no", "no"]
+      after:
+        - "So a clean backlog does not prove that nothing crashed (backlog B-95)."
+    check:
+      - q: The health address answers. Did last night's jobs run?
+        a: It does not say. It answers that the web process is up.
+        source: "services/api/server.py::health · KT section 3"
+      - q: Who receives a watchdog notice or an ops alert?
+        a: The owner alone.
+        source: "core/delivery/alerts.py::owner_audience · core/ops/watchdog/runner.py::run_watchdog"
+      - q: Is there anything outside the product that notices if all of this stops?
+        a: No. Silence therefore does not mean healthy.
+        source: "core/ops/watchdog/runner.py::build_heartbeat · KT section 10"
+  M12.1:
+    why:
+      - "A failure that nobody looks for can stand for weeks, and a promise to check something later is easily forgotten."
+      - "The watchdog asks a list of questions every morning and speaks only when an answer needs someone."
+    example:
+      title: A deadline passes
+      note: A made-up entry with a deadline of 31 December and a five-day lead, given to the real ladder day by day, never satisfied.
+      steps:
+        - {step: Far off, text: "Before the lead window the entry is silent."}
+        - {step: Window, text: "From 26 December to the deadline it warns every day."}
+        - {step: Lapsed, text: "After the deadline it is critical, but only once 7 days have passed since the last notice."}
+      table:
+        head: [Day, What the owner hears]
+        rows:
+          - ["25 Dec", "nothing"]
+          - ["26 to 31 Dec", "a warning each day"]
+          - ["1 to 6 Jan", "nothing"]
+          - ["7 Jan", "critical: lapsed"]
+          - ["14 Jan", "critical again"]
+      after:
+        - "The six silent days just after the deadline are a fault (backlog B-200)."
+        - "A standing check behaves differently: it warned on both days it was pending, said resolved once when satisfied, then stayed silent; when it could not answer it warned and treated the question as open."
+    check:
+      - q: A check crashes. Is that a pass?
+        a: No. It warns every day and treats the question as unresolved.
+        source: "core/ops/watchdog/engine.py::evaluate"
+      - q: A production watch has no violation but has not passed yet. Does the daily run speak?
+        a: No. The daily run speaks only for a violation; the rest waits for the Sunday report.
+        source: "core/ops/watchdog/engine.py::evaluate_watches"
+      - q: A watchdog notice cannot be delivered. Is it sent again tomorrow?
+        a: No. The code means to retry, but the sender never raises, so the notice is recorded as told (backlog B-195).
+        source: "core/ops/watchdog/runner.py::run_watchdog · core/delivery/alerts.py::emit_alerts"
+  M12.2:
+    why:
+      - "The product logs thousands of warnings. Read one by one they are noise."
+      - "The backlog groups the ones with the same cause into one problem and raises the ones that are new or suddenly worse."
+    example:
+      title: One warning a day, then a burst
+      note: A made-up warning logged once a day and read each morning, then a quiet gap and a burst of 30, given to the real backlog.
+      steps:
+        - {step: Group, text: "The text is stripped of numbers, symbols and ids, so the same fault on two stocks is one problem."}
+        - {step: New, text: "On its first two days it is new and raised."}
+        - {step: Ongoing, text: "From the third day it is ongoing and no longer raised."}
+        - {step: Back, text: "Quiet for a week and back again, it is raised as regressed."}
+        - {step: Burst, text: "Far more than usual in a day, it is raised as spiking."}
+      table:
+        head: [Day, State, "Raised?"]
+        rows:
+          - ["1 and 2", "new", "yes"]
+          - ["3 to 5", "ongoing", "no"]
+          - ["15, after a gap", "regressed", "yes"]
+          - ["20, 30 more", "ongoing, spiking", "yes"]
+      after:
+        - "A fault that keeps happening every day is therefore named for two days only (backlog B-194)."
+    check:
+      - q: Two warnings differ only in the stock's symbol. One problem or two?
+        a: One. Symbols, numbers and ids are masked before the problem is identified.
+        source: "core/ops/error_backlog.py::normalize · core/ops/error_backlog.py::fingerprint"
+      - q: An owner marks a problem fixed and it happens again. What then?
+        a: It is raised again; fixed is only believed when later data shows no repeat.
+        source: "core/ops/error_backlog.py::apply_occurrence · core/ops/error_backlog.py::classify"
+      - q: Does reading the backlog change anything?
+        a: Yes. A read folds the new log rows into the stored problems, so it is not a read-only action.
+        source: "core/ops/error_backlog.py::refresh · core/ops/error_backlog.py::report"
+  M12.3:
+    why:
+      - "Some failures cannot wait for tomorrow morning: a job crashes, the model provider refuses every call, or the money for it runs out."
+      - "These send an alert as they happen, and one morning read warns before a provider runs dry."
+    example:
+      title: Ten failures, twice in one day
+      note: The real ops-alert code with a made-up clock and delivery stubbed.
+      steps:
+        - {step: Count, text: "Failed model calls in a row are counted; a success sets the count back to zero."}
+        - {step: Alert, text: "The tenth in a row sends one critical alert."}
+        - {step: Throttle, text: "Further failures send nothing for six hours."}
+        - {step: Same day, text: "A second run of ten, seven hours later, passes the six-hour limit and still sends nothing: one alert of a kind is delivered a day."}
+      table:
+        head: [Failures, Alerts sent in total]
+        rows:
+          - ["9 in a row", "0"]
+          - ["10th", "1"]
+          - ["5 more", "1"]
+          - ["a success, then 10 more 7 hours later", "1"]
+      after:
+        - "The second outage of the day goes unannounced (backlog B-196)."
+        - "On made-up balances: 1.50 dollars left, spending 0.10 a day, warned although it would last 15 days, being under the 2 dollar floor; 8 dollars at 2 a day warned at about 4 days; zero was critical; a key with no limit and a failed read gave no warning."
+    check:
+      - q: The balance read fails. Is the balance treated as zero?
+        a: No. It is unknown, and unknown raises no low-balance warning.
+        source: "core/ops/provider_budget.py::read_openrouter · core/ops/provider_budget.py::assess"
+      - q: The model key has no spending limit. Will a low-balance warning come?
+        a: No. There is nothing left to judge (backlog B-197). The refused-for-credits alert still works.
+        source: "core/ops/provider_budget.py::parse_key_payload · core/delivery/ops_alerts.py::alert_llm_credits"
+      - q: Serper has 900 credits and spends 20 a day. Is that a warning?
+        a: Yes. It is under 1,000 credits, though it would last 45 days.
+        source: "core/ops/provider_budget.py::assess_serper · provider_budget.serper.warn_below_credits = 1000"
+  M12.4:
+    why:
+      - "The records are the product's memory: the ledgers, the accounts, the grades. A broken file or a bad deploy could lose them."
+      - "Each night a copy is made and then proved by restoring it."
+    example:
+      title: A bad file and a shortened ledger
+      note: The real backup job on a made-up data folder with a broken database, a cache folder and a settings file.
+      steps:
+        - {step: Copy, text: "Databases are copied through the database's own backup call and files are zipped. Five files are in the manifest."}
+        - {step: Leave out, text: "The market cache and the settings file are not copied; the broken database cannot be read and is named as not archived."}
+        - {step: Drill, text: "The archive is unpacked in a scratch folder and checked: passed, with one warning."}
+        - {step: Off-site, text: "No target is set, so nothing leaves the machine."}
+        - {step: Next night, text: "After a ledger lost a line, the drill passes but warns that the ledger shrank from 68 to 34 bytes."}
+      table:
+        head: [Night, Drill, Warning]
+        rows:
+          - ["first", "passed", "the unreadable database"]
+          - ["second", "passed", "the unreadable database, and the ledger shrank"]
+      after:
+        - "Rotation never removes the newest archive that passed its drill, nor the newest that passed with nothing left out. Both nights here left the broken database out, so no archive counts as whole, and the newer one is held back as the newest that passed."
+    check:
+      - q: The restore drill fails. Does the copy still go off-site?
+        a: No. A failed drill never leaves the machine, and the job fails loudly.
+        source: "services/data/backup.py::run_backup_job"
+      - q: No off-site target is set and the disk is lost. What survives?
+        a: Nothing of the copies; they sit on the disk they protect.
+        source: "services/data/offsite.py::config_from_settings · KT section 10"
+      - q: Is the backup emailed?
+        a: No. It is never emailed.
+        source: "services/data/backup.py::run_backup_job"
+  M12.5:
+    why:
+      - "When something went wrong last week, the log is all that is left to say why."
+      - "This part decides what is written, where it is kept, for how long and what is hidden first."
+    example:
+      title: A line is masked before it is kept
+      note: A made-up line carrying an address, a configured secret, a password in a web address and a login token, given to the console archive's real masking.
+      steps:
+        - {step: Mask, text: "Secrets, tokens and email addresses are replaced before a line is written to the archive."}
+        - {step: Keep, text: "A plain line passes unchanged."}
+      table:
+        head: [In the line, In the archive]
+        rows:
+          - ["an email address", "a placeholder for an email"]
+          - ["a configured secret", "three stars"]
+          - ["user and password in a web address", "three stars"]
+          - ["a token after Bearer", "three stars"]
+          - ["an ordinary sentence", "unchanged"]
+      after:
+        - "The warning store in the database is not masked; only the care taken in what is logged keeps a secret out of it."
+    check:
+      - q: Which store is read by the backlog, the console archive or the warning store?
+        a: The warning store, which holds warnings and errors.
+        source: "services/data/stores/log_store.py::SQLiteLogHandler · core/ops/error_backlog.py::refresh"
+      - q: Is something printed with print() kept?
+        a: No, not by the product's own stores.
+        source: "services/data/stores/console_archive.py::attach · KT section 10"
+      - q: Does anything delete the console archive?
+        a: No. Days are compressed, and the watchdog warns when the archive passes 250 MB.
+        source: "services/data/stores/console_archive.py::compress_finished_days · logging.console_archive.warn_above_mb = 250"
+asked:
+  - id: m12-ways
+    at: M12
+    q: How does a problem reach the owner?
+    passages:
+      - {text: "A crashed job, an empty or half-done run of the deep dives, the daily review, the nightly grading or the event intake, a run of failed model calls and a refusal for credits alert at once; the 06:25 balance read warns when a balance is low. Registry checks and deployed stories are read at 06:30. Other warnings and errors are grouped in the backlog, whose daily notice counts those that are new, back or spiking.", source: "core/delivery/ops_alerts.py::alert_job_crashed · core/delivery/ops_alerts.py::record_llm_result · core/delivery/ops_alerts.py::alert_llm_credits · provider_budget_read · ops_watchdog · core/ops/watchdog/checks.py::error_backlog"}
+  - id: m12-quiet
+    at: M12
+    q: Which failures raise no alert of their own?
+    passages:
+      - {text: "A job that catches its own error and records itself as failed raises no crash alert. Only a few jobs, among them the nightly grading, the backup and the monthly scorecard, have a check that notices they did not run.", source: "services/scheduler/python/scheduler.py::_on_job_error · services/scheduler/python/job_runs.py::RecordedJob · core/ops/watchdog/checks.py::audit_graded_when_due · core/ops/watchdog/checks.py::backup_recoverable · core/ops/watchdog/checks.py::monthly_scorecard_written"}
+    note: "Card SA-034 covers part of it."
+  - id: m12-times
+    at: M12
+    q: When do the operations jobs run?
+    passages:
+      - {text: "The provider balance read at 06:25, the watchdog at 06:30, the watch report on Sunday at 20:00 and the backup at 23:30.", source: "provider_budget_read · ops_watchdog · watch_report · data_backup_nightly · KT section 9"}
+  - id: m12-redeploy
+    at: M12
+    q: What if the app is being redeployed at a job's time?
+    passages:
+      - {text: "That day's run is missed: the list of jobs is held in memory, and a restart does not run what was due while it was down.", source: "services/scheduler/python/scheduler.py::_build_scheduler · KT section 9"}
+  - id: m12-trade
+    at: M12
+    q: Can operations stop a trade?
+    passages:
+      - {text: "No. It reports and keeps records; it places no order and sizes nothing.", source: "core/ops/watchdog/runner.py::run_watchdog · KT section 10"}
+  - id: m121-registry
+    at: M12.1
+    q: What is on the watchdog's list?
+    passages:
+      - {text: "A registry file in the repository: dated milestones, standing checks and one production watch for each deployed story still to be seen working.", source: "core/ops/watchdog/registry.py::load_registry · core/ops/watchdog/engine.py::evaluate"}
+  - id: m121-watch
+    at: M12.1
+    q: What happens when a watch sees a violation?
+    passages:
+      - {text: "A critical notice at the next 06:30, again if there are more or another stock, and every 7 days while it stands.", source: "core/ops/watchdog/engine.py::evaluate_watches"}
+  - id: m121-sunday
+    at: M12.1
+    q: What comes on Sunday?
+    passages:
+      - {text: "A heartbeat by email saying the watchdog ran, and in the evening the watch report: each open watch once.", source: "core/ops/watchdog/runner.py::build_heartbeat · core/ops/watchdog/report.py::run_watch_report"}
+    note: "The heartbeat goes by email only, so a dead mailbox also silences it (backlog B-172)."
+  - id: m121-guard
+    at: M12.1
+    q: What stops a story being closed without a watch?
+    passages:
+      - {text: "A check in the build fails when a finished story has neither a production watch nor a recorded final result.", source: "scripts/ci/check_watches.py::problems"}
+  - id: m121-volume
+    at: M12.1
+    q: Which disk and log sizes does it watch?
+    passages:
+      - {text: "A warning when free space on the data volume falls under 500 MB, and when the console archive passes 250 MB.", source: "watchdog.volume_free_warn_mb = 500 · logging.console_archive.warn_above_mb = 250 · core/ops/watchdog/checks.py::volume_free_space · core/ops/watchdog/checks.py::log_archive_size"}
+  - id: m122-in
+    at: M12.2
+    q: What goes into the backlog?
+    passages:
+      - {text: "Every warning and error in the warning store, read from where the last read stopped.", source: "core/ops/error_backlog.py::refresh · core/ops/error_backlog.py::ingest"}
+    note: "A web request that crashes, a thread that crashes and Python's own warnings do not reach it."
+  - id: m122-raise
+    at: M12.2
+    q: Which problems are raised?
+    passages:
+      - {text: "Open ones that are new or back after a quiet week, open or acknowledged ones that are spiking, and ones marked fixed that came back.", source: "core/ops/error_backlog.py::classify"}
+  - id: m122-triage
+    at: M12.2
+    q: What can an owner mark a problem as?
+    passages:
+      - {text: "Open, acknowledged, fixed or will not fix, optionally with a person's name, a task and a note.", source: "core/ops/error_backlog.py::STATUSES · core/ops/error_backlog.py::triage"}
+  - id: m122-old
+    at: M12.2
+    q: Do old problems pile up for ever?
+    passages:
+      - {text: "A problem unseen for long enough is moved to an archive table; an active one is never dropped.", source: "core/ops/error_backlog.py::prune · core/ops/error_backlog.py::is_protected"}
+  - id: m122-notice
+    at: M12.2
+    q: Does the daily triage notice mean something new happened?
+    passages:
+      - {text: "Only that some problem is raised that morning. It repeats while any is, so its arrival says little; the list does.", source: "core/ops/watchdog/checks.py::error_backlog"}
+  - id: m123-kinds
+    at: M12.3
+    q: Which alerts exist?
+    passages:
+      - {text: "A crashed job, a job with no output or part of it, ten failed model calls in a row, a call refused for credits, and a provider balance running low.", source: "core/delivery/ops_alerts.py::alert_job_crashed · core/delivery/ops_alerts.py::alert_job_zero_output · core/delivery/ops_alerts.py::alert_job_partial_output · core/delivery/ops_alerts.py::record_llm_result · core/delivery/ops_alerts.py::alert_llm_credits · core/ops/provider_budget.py::assess"}
+  - id: m123-once
+    at: M12.3
+    q: How often can the same alert arrive?
+    passages:
+      - {text: "Once a day: an alert of one kind that was delivered is not sent again the same day.", source: "core/delivery/alerts.py::emit_alerts"}
+  - id: m123-credits
+    at: M12.3
+    q: What does the credits alert tell the owner?
+    passages:
+      - {text: "That a model call was refused for credits, with the last balance reading; an unknown balance is said as unknown, never as zero.", source: "core/delivery/ops_alerts.py::alert_llm_credits"}
+  - id: m123-thresholds
+    at: M12.3
+    q: How low is low?
+    passages:
+      - {text: "Under 2 dollars or 5 days for the model provider; under 1,000 credits or 7 days for the search provider. Nothing left is critical.", source: "provider_budget.openrouter.warn_below_usd = 2.0 · provider_budget.openrouter.warn_below_days = 5 · provider_budget.serper.warn_below_credits = 1000 · provider_budget.serper.warn_below_days = 7"}
+  - id: m123-read
+    at: M12.3
+    q: Can the morning balance read slow an analysis down?
+    passages:
+      - {text: "No. It is a separate job with one try per provider and a short time limit.", source: "core/ops/provider_budget.py::run_budget_read · core/ops/provider_budget.py::run_serper_read · provider_budget_read"}
+  - id: m124-what
+    at: M12.4
+    q: What is in the nightly copy?
+    passages:
+      - {text: "The data folder, except caches and folders that can be fetched or built again, with a manifest of checksums.", source: "services/data/backup.py::create_backup_archive · KT section 10"}
+    note: "The macro news and the monthly scorecards are left out (backlog B-118 and B-193)."
+  - id: m124-proof
+    at: M12.4
+    q: How is a copy proven good?
+    passages:
+      - {text: "It is restored into a scratch folder, each file checked against the manifest, each database checked, and each ledger compared with the night before.", source: "services/data/restore.py::verify_archive"}
+  - id: m124-keep
+    at: M12.4
+    q: How many copies are kept?
+    passages:
+      - {text: "The newest seven, plus the newest that passed its drill and the newest that passed with nothing left out.", source: "services/data/backup.py::prune_backups · services/data/backup.py::BACKUP_KEEP"}
+  - id: m124-offsite
+    at: M12.4
+    q: Is anything copied elsewhere?
+    passages:
+      - {text: "When a target is set, an archive that passed is encrypted and copied there. The watchdog says when no copy is confirmed.", source: "services/data/offsite.py::push · services/data/offsite.py::encrypt_file · core/ops/watchdog/checks.py::backup_recoverable"}
+  - id: m124-restore
+    at: M12.4
+    q: How would the data be brought back?
+    passages:
+      - {text: "By hand, with the restore tool, into an empty folder; it refuses to write over the live data.", source: "services/data/restore.py::main · services/data/restore.py::check_isolated"}
+  - id: m125-where
+    at: M12.5
+    q: Where do the logs go?
+    passages:
+      - {text: "The console, a daily archive file on the volume, the warning store in the database and the last records held for the web page.", source: "services/data/stores/log_store.py::configure_logging · services/data/stores/console_archive.py::attach · services/api/log_buffer.py::snapshot"}
+  - id: m125-restart
+    at: M12.5
+    q: What is lost at a restart?
+    passages:
+      - {text: "The lines held for the web page. The archive and the database stay on the volume.", source: "services/api/log_buffer.py::snapshot · KT section 10"}
+  - id: m125-people
+    at: M12.5
+    q: What happens to a deleted account's records here?
+    passages:
+      - {text: "The account id on model calls is cleared. Warning rows that name the account are not.", source: "services/data/stores/log_store.py::anonymize_user"}
+    note: "Backlog B-175."
+  - id: m125-run
+    at: M12.5
+    q: Can a warning be tied to the run that caused it?
+    passages:
+      - {text: "Yes. A warning logged inside a run carries the run's id and, where known, the stock.", source: "services/data/stores/log_store.py::run_context · services/data/stores/log_store.py::SQLiteLogHandler"}
+  - id: m125-cost
+    at: M12.5
+    q: Is the daily cost per account complete?
+    passages:
+      - {text: "Not quite. At 23:15 it rebuilds the day by UTC time, so calls from 23:15 until 05:30 the next morning are never counted; nothing reads it yet.", source: "services/data/stores/log_store.py::rollup_cost_by_user_day · atlas_cost_rollup"}
+    note: "Backlog B-199."
+checked: {by: "an Opus reviewer (every item; the Sonnet build then applied its fixes)", date: "2026-12-03", revision: "125b673"}

@@ -31,10 +31,10 @@ is [ATLAS-SPEC.md](ATLAS-SPEC.md) and DESIGN.md section 11. What it holds today 
   A line or box that names code shows `file::function` on hover and on focus; the line's
   **‹/› code** button opens it in the tree.
 - **The written parts** (why a part exists, a worked example, questions to check yourself,
-  asked questions) are written for M1 to M8 and their parts (ATLAS-4, ATLAS-5); M9 to M12 show
-  labelled empty slots until ATLAS-6 writes them, in
-  `tools/architecture_map/model/curated/atlas/<module>.yaml`. The Stories and the guide come
-  with ATLAS-7 and ATLAS-8.
+  asked questions) are written for all 12 modules and their 52 parts (ATLAS-4 to ATLAS-6), in
+  `tools/architecture_map/model/curated/atlas/<module>.yaml`; a part added later shows a
+  labelled empty slot until it is written. The Stories and the guide come with ATLAS-7 and
+  ATLAS-8.
 - **Search** (`Ctrl K`, or the Search button): modules, parts, settings, jobs, routes and files.
   `Enter` opens the first result; the arrows move through them.
 

@@ -53,7 +53,7 @@ submodules:
       - services/api/routes/auth_api.py
       - services/data/stores/user_store.py
     code: ["services/api/auth.py::get_current_user", "services/api/auth.py::require_owner",
-           "services/api/auth.py::check_scheduler_key"]
+           "services/api/auth.py::get_current_user_or_machine"]
     config: [auth.required, analyse.daily_quota]
     logic: |
       get_current_user(request)
@@ -63,7 +63,8 @@ submodules:
         | ("primary")
         > ! else 401
       owner-only routes: deposit, outbox, error backlog, audit backfill ...
-      machine routes: X-Scheduler-Key (open, with a warning, while SCHEDULER_KEY is unset)
+      machine routes: an X-Scheduler-Key equal to SCHEDULER_KEY acts as the owner; with
+      | it unset no key matches
       quotas: chat questions a day per member; on-demand analyses a day; the owner is
       | exempt
   - id: M10.3

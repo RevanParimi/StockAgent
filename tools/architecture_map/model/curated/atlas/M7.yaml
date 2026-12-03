@@ -124,4 +124,4 @@ asked:
     q: What is missed over a weekend?
     passages:
       - {text: "NSE filings are caught by the 7-day window on Monday. News is not: the search looks back one day, so weekend news is missed.", source: "core/events/feed.py::run_event_feed"}
-checked: {by: "the writer, Sonnet 5.5 (the Opus check follows)", date: "2026-12-02", revision: "0f85ec2"}
+checked: {by: "an Opus reviewer (every answer; the Sonnet build then applied its fixes)", date: "2026-12-02", revision: "0f85ec2"}

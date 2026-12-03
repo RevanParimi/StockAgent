@@ -355,4 +355,4 @@ asked:
     passages:
       - {text: "The paper stage reviews the run day itself when it is a trading day, even if that day's session has not closed yet.", source: "core/discovery/paper_lane.py::run_paper_reviews"}
     note: "Backlog B-161, and the card FIX-048."
-checked: {by: "the writer, Sonnet 5.5 (the Opus check follows)", date: "2026-12-02", revision: "0f85ec2"}
+checked: {by: "an Opus reviewer (every answer; the Sonnet build then applied its fixes)", date: "2026-12-02", revision: "0f85ec2"}

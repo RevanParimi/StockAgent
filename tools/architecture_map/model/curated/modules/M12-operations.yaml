@@ -18,7 +18,8 @@ submodules:
         ?! satisfied ─► "resolved" once if it was not before, then silent
         > ?! else unknown (the check crashed) ─► warning every day (a silent watchdog is
         | worse than none)
-        > ?! else past its deadline ─► critical every 7 days, indefinitely
+        > ?! else past its deadline ─► critical 7 days or more after the last notice,
+        | then every 7 days, indefinitely
         > ?! else window open, or no window ─► warning every day (a check may ask for
         | slower; a monthly one warns once a month)
         > ?! else window near ─► info once

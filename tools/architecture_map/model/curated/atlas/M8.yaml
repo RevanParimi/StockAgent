@@ -76,7 +76,7 @@ asked:
     at: M8
     q: What is the verdict gate?
     passages:
-      - {text: "A milestone entry, ipo_verdicts_visible_gate, that stays pending until someone removes it from the milestones file. Its deadline is 31 December 2026; from then a critical alert is sent every 7 days until the entry is removed or re-dated.", source: "core/ops/watchdog/checks.py::manual_confirmation · KT section 8"}
+      - {text: "A milestone entry, ipo_verdicts_visible_gate, that stays pending until someone removes it from the milestones file. Its deadline is 31 December 2026. It warns daily from 26 December; the first critical alert comes on 7 January, 7 days after the last warning, and then every 7 days until the entry is removed or re-dated.", source: "core/ops/watchdog/checks.py::manual_confirmation · core/ops/watchdog/engine.py::evaluate · KT section 8"}
     note: "Judging it, extending it or fixing the missing post-close rows first is the owner's call."
   - id: m8-when
     at: M8
@@ -131,4 +131,4 @@ asked:
     passages:
       - {text: "The 90-day and shorter windows can. The 180-day flag looks back 200 days, but the cache holds listings of the last 120 days only, so it cannot fire.", source: "core/discovery/ipo_tracker.py::upcoming_lockin_alerts"}
     note: "Backlog B-171. The dates count from listing; the regulation counts from allotment, a few days earlier."
-checked: {by: "the writer, Sonnet 5.5 (the Opus check follows)", date: "2026-12-02", revision: "0f85ec2"}
+checked: {by: "an Opus reviewer (every answer; the Sonnet build then applied its fixes; the IPO-gate answer again on 3 Dec, against 125b673)", date: "2026-12-02", revision: "0f85ec2"}

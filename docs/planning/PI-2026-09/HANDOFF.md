@@ -1,20 +1,20 @@
-# Current handoff - 2026-12-03 (MOD-12 done; standing faults raised only 2 days, B-194; OpenRouter key has no limit, B-197; anonymous reads, B-178; email dead since 26 Nov; IPO gate 31 Dec; next ATLAS-6)
+# Current handoff - 2026-12-03 (ATLAS-6 done: the Atlas's writing is complete; B-200 watchdog silent 6 days after a deadline; standing faults B-194; anonymous reads B-178; email dead since 26 Nov; IPO gate 31 Dec; next ATLAS-7)
 
 ## Now
 
-- **Next: [ATLAS-6](stories/ATLAS-6.md)**, then ATLAS-7 and ATLAS-8. **The twelve deep dives are
-  written.** **MOD-12 done, not pushed** ([receipt](evidence/MOD-12.md); Opus checked):
-  [M12](../../modules/M12-operations.md). **A fault that happens every day is raised for two days,
-  then never** (B-194: 62 standing, none of 432 ever triaged; the email warnings are among them). A
-  crashed web request or thread misses the warning store (B-95, reproduced; none seen). A refused
-  watchdog notice is not resent (B-195); the OpenRouter low-balance warning cannot fire (B-197,
-  yours below). B-196, B-198 (volume growth), B-199. No product code changed.
-- **MOD-11 deployed 3 Dec 02:17** (`bf9d2d5`, `/health` 200, CI green run 46967168064). **The audit
-  report's headline is not the advisor's record** (39% against 32%, B-188); about 1 matured deep
-  dive in 4 gets no grade ([FIX-049](stories/FIX-049.md)). B-189 to B-193.
-- **Earlier deep dives (B-152 to B-187):** 30 of 91 handlers answer with no sign-in and two name
+- **Next: [ATLAS-7](stories/ATLAS-7.md)**, then ATLAS-8. **ATLAS-6 done, not pushed**
+  ([receipt](evidence/ATLAS-6.md); Opus checked, then re-checked): the Atlas's writing is complete,
+  all 12 modules. **A lapsed watchdog deadline is silent for six days** (B-200: the IPO gate's first
+  critical would be 7 Jan). Three map sentences corrected. No product code changed.
+- **MOD-12 deployed 3 Dec 05:37** (`125b673`, `/health` 200, CI green run 47000559473). A fault that
+  happens every day is raised for two days, then never (B-194); a crashed web request or thread
+  misses the warning store (B-95); a refused watchdog notice is not resent (B-195); the OpenRouter
+  low-balance warning cannot fire (B-197, yours below). B-196, B-198, B-199.
+- **Earlier deep dives (B-152 to B-193):** 30 of 91 handlers answer with no sign-in and two name
   the book (**B-178**, below); email dead since 26 Nov (B-156); no alert when a feed or channel dies
-  (B-164, B-167, B-172). No NSE label has sold a holding yet.
+  (B-164, B-167, B-172); the audit report's headline is not the advisor's record (39% against 32%,
+  B-188); about 1 matured deep dive in 4 gets no grade ([FIX-049](stories/FIX-049.md)). No NSE label
+  has sold a holding yet.
 - **PR-037's catch-up ran 2 Dec** ([receipt](evidence/PR-037-implementation.md)): the shelf is full
   at 45, about 18 wait to be bought (from 3 Dec); [FIX-048](stories/FIX-048.md), B-162.
 - **Deployed 3 Dec:** [FIX-047](evidence/FIX-047.md) (watch `FIX-047-W1` from Sat 5 Dec 16:00; no
@@ -31,12 +31,13 @@
 - **Watches not yet read:** `LOG-2-W1`, `W2`, `W3`'s last line. `SA-035-W1`: MOD-12 read its first
   two mornings (`ok`, no key limit, job `ok`), passing so far; not closed. `PR-014-D1` needs its own
   phase, before PR-019 (deadline 15 Dec).
-- **Order:** ATLAS-6 to ATLAS-8; ATLAS-9 at your word; then FIX-037, FIX-039 to FIX-045, FIX-048,
+- **Order:** ATLAS-7 and ATLAS-8; ATLAS-9 at your word; then FIX-037, FIX-039 to FIX-045, FIX-048,
   FIX-049 and the queue to PR-010 (PR-019 once `PR-014-D1` is read, and SA-036 step B, come first);
   PR-044 and `PR-032-B1` after `PR-043-W2` (4 Dec; B-62 deploys first).
 - **Production reads:** read-only at your standing word; spending or writing needs yours. **Box:** full
   suite only via `guarded_suite.py`; thread tests under 100; after a redeploy read `~/devbox/boot.log`.
-- **Git:** unpushed on `main`: MOD-12's commit (documents only; the runner pushes in a window).
+- **Git:** unpushed on `main`: ATLAS-6's commit (documents, the map's text and tests; the runner
+  pushes in the next window, 4 Dec 00:10).
 
 ## Waits for you
 
@@ -59,11 +60,11 @@
   When NSE publishes 2027, say "do the 2027 holidays". On 1 Jan, if still six, it becomes a card.
 - **The IPO verdict gate (31 Dec)** is yours: 14 gradable claims (strong 4 of 4, weak 5 of 10 right);
   a third of the issues are missing and the sample has not grown since 3 Nov (B-168). Judge it, extend it with a dated reason, or fix B-168
-  first; it alerts weekly after its deadline.
+  first; after its deadline it alerts weekly, the first on 7 Jan (B-200).
 - **Optional, LOG-2's disposable list** ([DELETIONS.md](../../modules/DELETIONS.md), B-99): chat
   turns past 7 days, working memory, refused model proposals, push subscriptions and caches. Say
   if any should change; price files past 550 sessions stay deleted unless you want them.
-- **The Atlas:** open [atlas.html](../../architecture-map/atlas.html): M1 to M8 are written; the cards go on unless you redirect. ATLAS-9 waits for "retire the
+- **The Atlas:** open [atlas.html](../../architecture-map/atlas.html): all 12 modules are written; the cards go on unless you redirect. ATLAS-9 waits for "retire the
   3D map".
 - **[FIX-037](stories/FIX-037.md)** (a failed NSE close kept for the day) stays after the
   Atlas; say "FIX-037 first" to move it up.

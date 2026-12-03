@@ -7,6 +7,22 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+- **Moved 3 Dec 2026 by ATLAS-6** (from the current section):
+
+- **Next: [ATLAS-6](stories/ATLAS-6.md)**, then ATLAS-7 and ATLAS-8. **The twelve deep dives are
+  written.** **MOD-12 done, not pushed** ([receipt](evidence/MOD-12.md); Opus checked):
+  [M12](../../modules/M12-operations.md). **A fault that happens every day is raised for two days,
+  then never** (B-194: 62 standing, none of 432 ever triaged; the email warnings are among them). A
+  crashed web request or thread misses the warning store (B-95, reproduced; none seen). A refused
+  watchdog notice is not resent (B-195); the OpenRouter low-balance warning cannot fire (B-197,
+  yours below). B-196, B-198 (volume growth), B-199. No product code changed.
+- **MOD-11 deployed 3 Dec 02:17** (`bf9d2d5`, `/health` 200, CI green run 46967168064). **The audit
+  report's headline is not the advisor's record** (39% against 32%, B-188); about 1 matured deep
+  dive in 4 gets no grade ([FIX-049](stories/FIX-049.md)). B-189 to B-193.
+- **Earlier deep dives (B-152 to B-187):** 30 of 91 handlers answer with no sign-in and two name
+  the book (**B-178**, below); email dead since 26 Nov (B-156); no alert when a feed or channel dies
+  (B-164, B-167, B-172). No NSE label has sold a holding yet.
+
 - **Moved 3 Dec 2026 by MOD-12** (from the current section):
 
 - **Next: [MOD-12](stories/MOD-12.md)** (the M12 Operations deep dive), then

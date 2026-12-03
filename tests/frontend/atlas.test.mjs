@@ -69,11 +69,6 @@ const sorted = (list) => [...list].sort();
 const partsOf = (inside) => inside.modules.flatMap((m) => m.submodules);
 const chaptersOf = (inside) => [...inside.modules.map((m) => m.id), ...partsOf(inside).map((s) => s.id)];
 const writtenOf = (page) => page.evaluate(() => JSON.parse(document.getElementById('written').textContent));
-/** The chapters nothing is written for yet (ATLAS-6 writes M9 to M12). */
-async function unwrittenChapters(page) {
-  const [inside, written] = [await model(page), await writtenOf(page)];
-  return chaptersOf(inside).filter((id) => !written.chapters[id] && !written.asked.some((q) => q.at === id));
-}
 
 // -- the tree ---------------------------------------------------------------------------------
 
@@ -303,11 +298,6 @@ test('a deep link opens its section, and the voice follows the address and is ke
   assert.match(await page.locator('.reading').textContent(), /belongs to one of its parts: open a part/);
   await go(page, '#/book/M4.1/why');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'sec-why');
-  // a part nothing is written for yet says so
-  const bare = (await unwrittenChapters(page))[0];
-  assert.ok(bare, 'once every chapter is written (ATLAS-6), drop this slot check');
-  await go(page, `#/book/${bare}/why`);
-  assert.match(await page.locator('.slot[data-slot="why"]').textContent(), /Not written yet/, bare);
   await go(page, '#/book/M4/how');
   assert.match(await page.locator('.reading .callout').first().textContent(),
     /A module has no logic tree of its own/);
@@ -1265,5 +1255,10 @@ test('written parts are drawn: both voices, a table, hidden answers, sources and
   await go(page, '#/book/M4');
   assert.deepEqual(await page.$$eval('.asked-question', (els) => els.map((e) => e.dataset.question)), ['module-question']);
   assert.deepEqual(await page.$$eval('.slot', (els) => els.map((e) => e.dataset.slot)), ['why', 'example', 'check']);
+  // a part nothing is written for says so in each of its four places
+  await go(page, '#/book/M4.2');
+  const empty = await page.$$eval('.slot', (els) => els.map((e) => [e.dataset.slot, e.textContent]));
+  assert.deepEqual(empty.map(([name]) => name), ['why', 'example', 'check', 'ask']);
+  for (const [name, words] of empty) assert.match(words, /^Not written yet\. This is where /, name);
   clean();
 });

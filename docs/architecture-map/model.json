@@ -9546,7 +9546,7 @@
      "code": [
       "services/api/auth.py::get_current_user",
       "services/api/auth.py::require_owner",
-      "services/api/auth.py::check_scheduler_key"
+      "services/api/auth.py::get_current_user_or_machine"
      ],
      "config": [
       "auth.required",
@@ -9596,7 +9596,7 @@
       },
       {
        "children": [],
-       "text": "machine routes: X-Scheduler-Key (open, with a warning, while SCHEDULER_KEY is unset)"
+       "text": "machine routes: an X-Scheduler-Key equal to SCHEDULER_KEY acts as the owner; with\nit unset no key matches"
       },
       {
        "children": [],
@@ -10060,7 +10060,7 @@
          "children": [],
          "ends": true,
          "kind": "decision",
-         "text": "else past its deadline ─► critical every 7 days, indefinitely",
+         "text": "else past its deadline ─► critical 7 days or more after the last notice,\nthen every 7 days, indefinitely",
          "then": true
         },
         {
@@ -11214,8 +11214,8 @@
   ]
  },
  "stamp": {
-  "commit": "3a8da60ec6ed696f1f6a24de345bccc559da3b8c",
-  "uncommitted_code": true
+  "commit": "125b6737c948db865922e28dbd5527256cf3261d",
+  "uncommitted_code": false
  },
  "stores": [
   {

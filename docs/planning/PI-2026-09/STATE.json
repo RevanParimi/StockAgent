@@ -9,8 +9,8 @@
     "production_modified": false
   },
   "active_task": null,
-  "next_task": "ATLAS-6",
-  "next_phase": "3 Dec 05:10: MOD-12 done (light; Sonnet built, an Opus check, all fixed; evidence/MOD-12.md): the M12 Operations deep dive; all twelve are written. A fault that happens daily is raised for 2 days only (B-194); web and thread crashes miss the warning store (B-95); the OpenRouter low-balance warning cannot fire, no key limit (B-197, the owner's). B-195, B-196, B-198, B-199. bf9d2d5 live, CI green. NOT PUSHED: this commit (docs). NEXT ATLAS-6. Read HANDOFF.md.",
+  "next_task": "ATLAS-7",
+  "next_phase": "3 Dec 07:10: ATLAS-6 done (light; Sonnet built, two Opus passes, all fixed; evidence/ATLAS-6.md): the Atlas's writing for M9 to M12; all 12 modules are written. New B-200: a lapsed watchdog deadline is silent for 6 days (the IPO gate, 31 Dec). MOD-12 (125b673) is live, CI green. NOT PUSHED: this commit (docs, the map's text, tests); the runner pushes in the next window, 4 Dec 00:10. NEXT ATLAS-7. Read HANDOFF.md.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -3666,26 +3666,18 @@
       "points": 3,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "done",
       "origin": "The owner's word of 29 Nov 2026 in a manual session: the 3D map 'looks more artificial', 'put planning and design as priority and then code'; on the brainstorm docs/architecture-map/ATLAS-BRAINSTORM.md: 'your recommendation looks good, go ahead and create tasks, approved' (every recommendation of its section 11)",
-      "depends_on": [
-        "ATLAS-3",
-        "MOD-9",
-        "MOD-10",
-        "MOD-11",
-        "MOD-12"
-      ],
+      "depends_on": ["ATLAS-3", "MOD-9", "MOD-10", "MOD-11", "MOD-12"],
       "lane": "light",
       "review_lane": "light: a developer documentation page (docs/architecture-map, tools/architecture_map); nothing the app runs, ships or reads; no buy, sell, size or grade; Sonnet builds, an Opus subagent checks; accepted in its own conversation on the full suite and the guards (AGENTS.md step 4)",
-      "sequencing_note": "Owner, 29 Nov 2026: design first, and the Atlas ahead of the rest of the planned queue; dated production checks keep their dates.",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/ATLAS-6.md",
+      "routed_findings": "BACKLOG B-200 (new: a lapsed watchdog deadline is silent for up to six days after it; reaches the IPO verdict gate of 31 Dec); B-185 annotated (the map's M10.2 line is corrected). The two Opus passes: wording and source fixes only",
       "review_receipt": null,
       "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_applicable",
-        "evidence": "A developer documentation page (docs/architecture-map); nothing the app runs or ships."
-      },
-      "blocked_reason": null
+      "production_verification": {"status": "not_applicable", "evidence": "A developer documentation page (docs/architecture-map); nothing the app runs or ships."},
+      "blocked_reason": null,
+      "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
     {
       "id": "ATLAS-7",
@@ -6438,6 +6430,7 @@
     {"date": "2026-12-02", "event": "MOD-9 DONE (autopilot 1202-1903-p3, code-server, Sonnet 5.5 at xhigh, from about 19:03 IST; light, accepted without a fresh-session review; an Opus subagent checked the claims: accept after fixes, 15 points, all fixed or recorded; evidence/MOD-9.md; base a4704a6). The M9 Delivery deep dive (docs/modules/M9-delivery.md) from the code and 9 read-only production probes plus checks at the owner's standing word (CLAUDE.md section 9), counts only, and one connection-only test of the mail host (no login, no message). Found: email dead since 26 Nov, the drop at the Gmail login (B-156); a queued message is recorded as delivered, so a dead row is never tried again (B-173); nothing tells the owner a channel is dead (B-172); account B has no push subscription and gets a dead push row per brief (B-174); account deletion leaves the push entry (B-175); the weekly headline is unchecked (B-176); the index watch has no size check (B-177). No code changed. Evidence: evidence/MOD-9.md. next_task MOD-10."},
     {"date": "2026-12-02", "event": "MOD-10 DONE (autopilot 1202-2003-p4, code-server, Sonnet 5.5 at xhigh, from about 20:03 IST; light, accepted without a fresh-session review; an Opus subagent checked the claims: accept after fixes, 15 points, all fixed or recorded; evidence/MOD-10.md; base 995c101). The M10 Interface deep dive (docs/modules/M10-interface.md) from the code, six local reproductions, a real-Chromium service-worker test, and read-only production probes plus 34 anonymous GETs at the owner's standing word (CLAUDE.md section 9), counts only. Found: 30 of 91 handlers answer with no sign-in although AUTH_REQUIRED is true, and two name the book (the owner's 21-stock watchlist, 33 held stocks with dates), B-178, SA-032's, the owner's call; the service worker serves /auth/me and /auth/invites stale (B-179); no throttle or log for wrong passwords, signup names registered emails, the first signup on an empty users.db is the owner (B-180); a failed chat turn shows canned text (B-181); chat runs outside the analysis quota (B-182); B-183 to B-187. No product code changed. One test (test_daily_review_outcomes_sa004, a timed-out review) failed 5 runs in 20 alone because the test did not wait for the slow review to start; fixed (0 in 60), Opus reviewed: accept. Evidence: evidence/MOD-10.md. next_task MOD-11."},
     {"date": "2026-12-03", "event": "MOD-11 DONE (autopilot 1203-0056-p5, code-server, Sonnet 5.5 at xhigh, from about 00:56 IST; light, accepted without a fresh-session review; an Opus subagent checked the claims: accept after fixes, all fixed or recorded; evidence/MOD-11.md; base 92037b7). The M11 Measurement deep dive (docs/modules/M11-measurement.md) from the code, offline reproductions, read-only production probes at the owner's standing word (CLAUDE.md section 9) and NSE's public corporate-action list read from the build box. Found: the audit report's headline and breach alert mix switch pairs into the advisor's record (39.0% on 505 against 31.8% on 280 advice calls, B-188); the monthly scorecard misses the month's last session and a 1st-of-month session (165 of 1,551 reviews Aug to Nov, B-189); the forecast-direction label, measured, still gates ADD buys (B-190, PR-048's); B-34's trigger seen, so new card FIX-049 (decision path: a stock NSE lists no action for gets no idea grade, about 1 in 4 matured dives); B-191 to B-193; B-20's growth measured. The 00:56 IST push of 92037b7 deployed (Railway 517fdf26, /health 200) and CI passed (run 46951940948). No product code changed. next_task MOD-12."},
-    {"date": "2026-12-03", "event": "MOD-12 DONE (autopilot 1203-0217-p6, code-server, Sonnet 5.5 at xhigh, from about 02:17 IST; light, accepted without a fresh-session review; an Opus subagent checked the claims: accept after fixes, all fixed or recorded; evidence/MOD-12.md; base bf9d2d5). The M12 Operations deep dive (docs/modules/M12-operations.md) from the code, offline reproductions and read-only production probes at the owner's standing word (CLAUDE.md section 9). Found: a problem that keeps happening is raised by the operations backlog for two days only (B-194: 62 standing, none of 432 ever triaged); a crashed web request or thread never reaches the warning store (B-95, reproduced; none seen); a watchdog notice that is not delivered is not resent (B-195); a second model-failure streak the same day sends nothing (B-196); the OpenRouter low-balance warning cannot fire with no key limit (B-197, the owner's step); the volume grows faster than estimated (B-198); the cost rollup misses the night's calls (B-199). bf9d2d5 deployed 02:17 IST (/health 200) and CI green (run 46967168064). No product code changed. Not pushed by this phase. next ATLAS-6."}
+    {"date": "2026-12-03", "event": "MOD-12 DONE (autopilot 1203-0217-p6, code-server, Sonnet 5.5 at xhigh, from about 02:17 IST; light, accepted without a fresh-session review; an Opus subagent checked the claims: accept after fixes, all fixed or recorded; evidence/MOD-12.md; base bf9d2d5). The M12 Operations deep dive (docs/modules/M12-operations.md) from the code, offline reproductions and read-only production probes at the owner's standing word (CLAUDE.md section 9). Found: a problem that keeps happening is raised by the operations backlog for two days only (B-194: 62 standing, none of 432 ever triaged); a crashed web request or thread never reaches the warning store (B-95, reproduced; none seen); a watchdog notice that is not delivered is not resent (B-195); a second model-failure streak the same day sends nothing (B-196); the OpenRouter low-balance warning cannot fire with no key limit (B-197, the owner's step); the volume grows faster than estimated (B-198); the cost rollup misses the night's calls (B-199). bf9d2d5 deployed 02:17 IST (/health 200) and CI green (run 46967168064). No product code changed. Not pushed by this phase. next ATLAS-6."},
+    {"date": "2026-12-03", "event": "ATLAS-6 DONE (autopilot 1203-0537-p1, code-server, Sonnet 5.5 at xhigh, from 05:37 IST; light, accepted without a fresh-session review; an Opus subagent checked every item twice: accept after fixes, all fixed; evidence/ATLAS-6.md; base 125b673). The Atlas's writing for M9 to M12 (22 chapters, 116 asked questions); all 12 modules and 52 parts are written. Two wrong map sentences corrected (M10.2 machine routes; M12.1 lapse) and M8's IPO-gate answer. New BACKLOG B-200: a lapsed watchdog deadline is silent for up to six days (reproduced offline). 125b673 deployed (Railway acbb48f2 SUCCESS, /health 200 at 05:45 IST) and CI passed (run 47000559473). No product code changed. Not pushed by this phase (outside the window). next_task ATLAS-7."}
   ]
 }

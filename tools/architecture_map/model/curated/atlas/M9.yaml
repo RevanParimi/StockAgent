@@ -1,0 +1,371 @@
+# The written parts of M9 Delivery (ATLAS-6). Format: ATLAS-SPEC.md section 5.
+# Built from docs/modules/M9-delivery.md (MOD-9, checked) and the code at the revision below.
+# The worked examples of M9, M9.1 to M9.5 ran the real code in a clean copy of the repository
+# (no .env, no data, sockets made to raise) with made-up accounts, stocks and events and with
+# stand-ins for the mail server, the push service and NSE.
+chapters:
+  M9:
+    why:
+      - "The rest of the system decides and measures; this module is how any of it reaches a person. Without it a verdict, a lock-in date or a crashed job would sit in files that nobody opens."
+      - "It reads and sends. It changes no buy, sell, size, grade or ledger row, and it keeps a record of what it tried to send."
+    example:
+      title: One made-up notice, from the emit to a dead letter
+      note: A made-up account with push and email on, no push subscription, and a stand-in mail server that drops the connection at the login. Run on the real emit, outbox and sender code, with the sender's clock moved forward by hand.
+      steps:
+        - {step: Emit, text: "One notice, a shelf add for the made-up stock ZZZ, reaches the alerts layer. Its key of account, date, kind and symbol has not been delivered today, so it goes on."}
+        - {step: Queue, text: "The outbox is on, so the notice becomes two rows, one for push and one for email, and the sent-log records it as delivered. Nothing has been sent yet."}
+        - {step: First pass, text: "The push row dies at once: the account has no push subscription. The email row fails at the login, which counts as a passing fault: next try in 1 minute."}
+        - {step: Second pass, text: "At +1 minute the email fails the same way; next try in 5 minutes."}
+        - {step: Third pass, text: "At +6.5 minutes the third try fails and the row is dead."}
+        - {step: Same notice again, text: "Emitted again the same day, nothing happens: the sent-log already holds the key as delivered."}
+      table:
+        head: [Row, Ends as, Reason kept]
+        rows:
+          - ["push", "dead on the first pass", "no push subscriptions registered"]
+          - ["email", "dead after 3 tries", "retries exhausted (3/3): transient: SMTPServerDisconnected"]
+      after:
+        - "The message reached nobody and the sent-log still says delivered, because there delivered means queued (backlog B-173)."
+        - "A dead row writes a warning and nothing more: no check reads the outbox and says a channel is dead (backlog B-172)."
+    check:
+      - q: The sent-log says delivered. What does that promise?
+        a: Only that the message was queued, with the outbox on, or that a transport accepted it, when sending directly. Neither says that a person saw it.
+        source: "core/delivery/channels.py::deliver · core/delivery/outbox.py::drain_once"
+      - q: This module makes two model calls, for the morning brief and for the Sunday review. Is what they write checked?
+        a: No. The morning brief's summary and notes are checked; a failing summary is replaced by a code-written line and a failing note is left out. The Sunday review's headline is sent as the model wrote it (backlog B-176).
+        source: "core/delivery/brief.py::_check_narration · core/delivery/weekly.py::_narrate_weekly"
+      - q: The process stops in the middle of a send. Is the message sent again after the restart?
+        a: No. A row still marked sending after 60 minutes is marked dead as an unknown outcome and is never re-sent, because the transport may already have taken it.
+        source: "core/delivery/outbox.py::recover_interrupted"
+  M9.1:
+    why:
+      - "Between the evening review and the market open, news lands on the stocks a person holds. The brief puts that, the book's flags and the morning's markets on one page at 08:50."
+      - "Without it the person would have to look for news stock by stock, and a quiet day would look the same as a day when the news feed had failed."
+    example:
+      title: Two mornings of one made-up portfolio
+      note: Made-up holdings AAA, BBB and DDD, a watched stock CCC and six made-up company events. The lines, counts and notes come from running the real "Your stocks" code with the event store replaced.
+      steps:
+        - {step: Gather, text: "Events dated since the previous brief's floor, here yesterday: two copies of AAA's results (a filing and a news item), a routine filing of AAA, an order and a rating change of BBB, and a notice to CCC dated two days back."}
+        - {step: Filter, text: "The routine filing is below the lowest materiality that takes a line. CCC's notice is older than the floor. The two copies of AAA's results become one line."}
+        - {step: Order, text: "Holdings come first, by materiality: AAA's high item, then BBB's two medium items, the newer one first."}
+        - {step: Lead, text: "Code writes the headline's opening from the first line: \"AAA: AAA reported quarterly results.\" The model's summary follows it."}
+        - {step: Next morning, text: "Nothing new: yesterday's lines are repeats or older than the floor. The page counts the quiet holdings and says the feed's last run was partial."}
+      table:
+        head: [Morning, Lines shown, Notes under them]
+        rows:
+          - ["first", "AAA results (high, 1 related); BBB rating; BBB order", "No news on your other holding."]
+          - ["second", "none", "No news on your 3 holdings. Some company sources did not answer in the last check."]
+      after:
+        - "The same run checked four made-up headlines against the facts: one with a true figure passed, one with a figure no input had was rejected, so was one using the word advice, and \"You should buy more today.\" passed."
+        - "With the company-event feed switched off, the section says it is unavailable and why, never that there is no news."
+    check:
+      - q: The company-event feed has not run since the last brief. What does the person read?
+        a: That company news is unavailable today, with the reason. It never says there is no news.
+        source: "core/delivery/brief.py::_your_stocks · core/delivery/brief.py::_your_stocks_notes"
+      - q: Who writes the first words of the headline?
+        a: Code. The first company line, holdings before other stocks and then the most material, is put first, so no model can drop or move it; the model's summary follows.
+        source: "core/delivery/brief.py::_lead_sentence · core/delivery/brief.py::build_morning_brief"
+      - q: Does the brief run on an NSE holiday?
+        a: No. The job runs on weekdays, and the run ends at once on a day that is not a trading day.
+        source: "core/delivery/brief.py::run_morning_brief · morning_brief"
+  M9.2:
+    why:
+      - "Once a week someone should look at the whole book: how it did against the Nifty, where it is concentrated, what the advisor proposed to swap and whether an index changed."
+      - "Without it those facts would stay in files, and a stock leaving an index would be noticed only by reading NSE."
+    example:
+      title: Three Sundays of the index watch, with a made-up index
+      note: "A made-up list of 50 symbols for NIFTY 50: on the second Sunday NSE's answer carries only 30 of them, on the third the full list again. The shelf holds S45, the owner holds or watches S40 and S41, a member holds S35. Run on the real index watch with the NSE client replaced and nothing sent."
+      steps:
+        - {step: First Sunday, text: "There is no earlier snapshot, so nothing is reported; the list is saved."}
+        - {step: Second Sunday, text: "The short list is believed. Of the 20 missing symbols, the four that are on the shelf or in an account read as excluded: S45 goes to everyone who gets market notices, S40 and S41 to the owner, S35 to the member."}
+        - {step: Third Sunday, text: "The full list returns, and the same four read as included."}
+        - {step: Reviews, text: "After the watch, one review per account is built, saved and sent; its headline is one model call, with a code-written line if that call fails."}
+      table:
+        head: [Sunday, NSE's list, Notices]
+        rows:
+          - ["1", "50 of 50", "none: the first snapshot"]
+          - ["2", "30 of 50", "4 exclusions"]
+          - ["3", "50 of 50", "4 inclusions"]
+      after:
+        - "Only an empty list is refused, so a short answer from NSE reads as many exclusions and, a week later, as many inclusions (backlog B-177)."
+    check:
+      - q: A shelf stock leaves an index. Who hears of it?
+        a: Everyone who gets market notices, because the shelf is shared. An account outside that audience that also holds the stock gets its own notice.
+        source: "core/delivery/index_watch.py::run_index_watch · core/delivery/alerts.py::alert_audience"
+      - q: The review's headline call fails. What does the reader get?
+        a: "A code-written line: the week's fired red flags and any sector over the sector cap, or the plain words Weekly review generated."
+        source: "core/delivery/weekly.py::_fallback_headline"
+      - q: The review lists switches twice. How do the two lists differ?
+        a: The switch calls are the advisor's own, from the last four weeks, each with why to leave and why to go there. The shelf ideas are research candidates in any sector the book holds less of than its heaviest one, tied to no holding.
+        source: "core/delivery/weekly.py::build_weekly_review"
+  M9.3:
+    why:
+      - "Many parts of the system need to say something once. Without one door each would send its own mail, repeat itself and sometimes tell one person about another's holdings."
+      - "This part decides who gets a notice and remembers what has already gone out."
+    example:
+      title: One market notice, while sending fails and then works
+      note: "Made-up accounts: primary, the owner, with no push subscription, and member1 with one. Run on the real audience and emit functions, with sending replaced by a stand-in."
+      steps:
+        - {step: Audiences, text: "An operator notice goes to the owner only. A market notice goes to every push-subscribed account and the default user: here member1 and primary."}
+        - {step: Sending fails, text: "Each account's copy is recorded as not delivered."}
+        - {step: Same notice again, text: "It is sent again, because a record that says not delivered does not block the next try."}
+        - {step: Sending works, text: "Both copies are accepted and recorded delivered."}
+        - {step: Once more, text: "Nothing goes out."}
+      table:
+        head: [Emit, Sending, Sent to]
+        rows:
+          - ["1st", "fails", "member1, primary"]
+          - ["2nd", "fails", "member1, primary"]
+          - ["3rd", "works", "member1, primary"]
+          - ["4th", "works", "nobody: already delivered"]
+      after:
+        - "With the outbox on, queueing a row counts as delivery, so this second chance only comes when no row could be queued (backlog B-173)."
+    check:
+      - q: Two accounts hold the same stock and each gets a notice about it. Does one suppress the other?
+        a: No. The key includes the account, so each copy is deduplicated on its own.
+        source: "core/delivery/alerts.py::emit_alerts"
+      - q: The lookup of the owner's account fails. Who gets an operator notice?
+        a: The default user only. A failed lookup narrows to the owner and never widens to everyone.
+        source: "core/delivery/alerts.py::owner_audience"
+      - q: A second event of the same kind, for the same stock, on the same day, with other words. Is it sent?
+        a: No, once the first went out. The key is account, date, kind and symbol; the words are not part of it.
+        source: "core/delivery/alerts.py::emit_alerts · core/delivery/alerts.py::AlertEvent.key"
+  M9.4:
+    why:
+      - "Push and email fail in different ways, and a retry can either rescue a message or send it twice."
+      - "This part turns each answer into accepted, try again later, or stop, and writes the reason with addresses masked."
+    example:
+      title: How nine failures are read
+      note: Made-up errors given to the real classifiers. No message left the machine.
+      steps:
+        - {step: Email, text: "A reply code from the mail server decides first: a 4xx means later, a 5xx means no. With no code, the place of the failure decides: before the send it is worth retrying, during the send it may already have gone."}
+        - {step: Push, text: "Each subscription's answer is read. A 400, 403, 404 or 410 removes the subscription. A 429 or a server error waits. A failure to connect at all waits. Any other status code stops the row. A failure after the request went out, with no answer, may have arrived and is not tried again."}
+      table:
+        head: [Failure, Read as, Tried again]
+        rows:
+          - ["Email: login rejected (535)", "permanent", "no"]
+          - ["Email: server drops at the login", "transient", "yes"]
+          - ["Email: server drops during the send", "unknown outcome", "no"]
+          - ["Email: SMTP 451, try later", "transient", "yes"]
+          - ["Email: SMTP 550, refused", "permanent", "no"]
+          - ["Push: 410, gone", "permanent; subscription removed", "no"]
+          - ["Push: 429, wait 120 s", "transient", "yes, after at least that wait"]
+          - ["Push: connection refused", "transient", "yes"]
+          - ["Push: no reply after sending", "unknown outcome", "no"]
+      after:
+        - "The reason strings are what the owner later reads in the dead-letter view, so they carry no address and no push endpoint."
+    check:
+      - q: The mail server closes the connection during the login. Is the message tried again?
+        a: Yes, because nothing was sent yet. The same drop during the send is not tried again, since the server may already have taken the message.
+        source: "core/delivery/channels.py::_smtp_failure"
+      - q: What does accepted prove?
+        a: Only that the transport took the message, an SMTP server, Resend or a push service. Nothing records that a device showed it.
+        source: "core/delivery/channels.py::send_email_result · core/delivery/channels.py::send_push_result"
+      - q: An account has no push subscription. What happens to its push message?
+        a: It stops at once with that reason; with the outbox on it becomes a dead row (backlog B-174).
+        source: "core/delivery/channels.py::send_push_result · core/delivery/outbox.py::drain_once"
+  M9.5:
+    why:
+      - "Without a queue, a mail server hiccup at 08:50 would lose the brief with no trace, and two processes could send the same message twice."
+      - "The outbox keeps a row per message and channel, lets one sender claim it, retries passing faults and keeps the dead ones with a reason."
+    example:
+      title: One brief, queued twice and then cut off in mid-send
+      note: A made-up account with email on. Run on the real outbox code with a made-up database; the rows were marked sending by hand to stand for a process that stopped.
+      steps:
+        - {step: Queue, text: "The brief queues one email row. Queued again with the same words, nothing is added; with a changed word it is a second message."}
+        - {step: Back-off, text: "After the first failed try the next one waits 1 minute, after the second 5. A provider that asks for 120 seconds gets 2 minutes; one that asks for a day gets 6 hours at most."}
+        - {step: Cut off, text: "Two rows are left marked sending: one claimed 61 minutes ago, one 5 minutes ago."}
+        - {step: Recovery, text: "The old row is marked dead as an unknown outcome. The new one is left alone: it may belong to a sender still at work, for example the old container during a deploy."}
+      table:
+        head: [Row, Marked sending, After recovery]
+        rows:
+          - ["first", "61 minutes ago", "dead: unknown outcome, not re-sent"]
+          - ["second", "5 minutes ago", "still sending"]
+      after:
+        - "The owner's dead-letter view counts each status per channel and lists the newest dead rows and rows waiting to retry after an error, with their masked reasons, never a message's text."
+    check:
+      - q: Two senders find the same waiting row. Can both send it?
+        a: No. Claiming is one update that succeeds only while the row is still waiting, so one wins and the other skips it. Only the primary worker runs a sender.
+        source: "core/delivery/outbox.py::drain_once · core/delivery/outbox.py::start_outbox_drainer"
+      - q: The same brief is built twice in a day with the same text. Two emails?
+        a: No. A row's key holds the account, the kind, the day, a hash of the text and the channel, and a repeat is ignored.
+        source: "core/delivery/outbox.py::enqueue_message · core/delivery/outbox.py::enqueue"
+      - q: A mail provider asks the sender to wait a whole day. How long does the outbox wait?
+        a: At most six hours. The wait is the longer of the back-off step and the provider's request, capped at 360 minutes.
+        source: "core/delivery/outbox.py::_retry_delay_minutes"
+asked:
+  - id: m9-money
+    at: M9
+    q: Can a message change what the book buys or sells?
+    passages:
+      - {text: "No. The module reads what other modules know, saves briefs and reviews, writes its own logs and sends. No buy, sell, size or ledger step reads them back.", source: "core/delivery/brief.py::run_morning_brief · core/delivery/weekly.py::run_weekly_review"}
+      - {text: "One measurement does read the alert log: the nightly audit grades alerts that point at an advice row.", source: "core/audit/outcomes.py::grade_alert_lane"}
+  - id: m9-when
+    at: M9
+    q: When does the product speak?
+    passages:
+      - {text: "A brief at 08:50 on trading days and a review on Sunday at 18:00.", source: "morning_brief · weekly_review"}
+      - {text: "Besides those, a notice goes out whenever a part of the system raises one, at any hour.", source: "core/delivery/alerts.py::emit_alerts"}
+  - id: m9-who
+    at: M9
+    q: Who gets what?
+    passages:
+      - {text: "An operator notice goes to the owner only. A market notice, such as a new shelf idea, goes to every push-subscribed account and the default user. An account notice goes to that account.", source: "core/delivery/alerts.py::owner_audience · core/delivery/alerts.py::alert_audience · core/delivery/alerts.py::emit_alerts"}
+      - {text: "Each account's brief and review are built from its own portfolio.", source: "core/delivery/brief.py::run_morning_brief · core/delivery/weekly.py::run_weekly_review"}
+  - id: m9-missed
+    at: M9
+    q: If the 08:50 job does not run, is anyone told?
+    passages:
+      - {text: "No. A run is recorded only when the job runs, and no check looks for a missing brief.", source: "morning_brief · core/delivery/brief.py::run_morning_brief"}
+    note: "Backlog B-172."
+  - id: m9-direct
+    at: M9
+    q: Does every message go through the outbox?
+    passages:
+      - {text: "No. The watchdog's Sunday heartbeat and the monthly learning-evidence email are sent straight to the mail transport: no queue row, no retry, no dead letter. A refused monthly email marks that night's job partial and logs a warning. A refused heartbeat leaves at most the sender's warning, and nothing when email is switched off.", source: "core/ops/watchdog/runner.py::_maybe_heartbeat · services/scheduler/python/scheduler.py::_scorecard_monthly_job · core/delivery/channels.py::send_email"}
+  - id: m9-reads
+    at: M9
+    q: What does the module read to write its two products?
+    passages:
+      - {text: "The brief reads the latest daily digest, the account's portfolio, cases and recent briefs, the shelf, the company events, the news caches, the IPO cache and ledger, the market-mood file and the earnings calendar.", source: "core/delivery/brief.py::build_morning_brief"}
+      - {text: "The review reads the weekly results row, the portfolio, the day's closes, the shelf and the advice ledger.", source: "core/delivery/weekly.py::build_weekly_review"}
+  - id: m91-order
+    at: M9.1
+    q: What is on the page, and in what order?
+    passages:
+      - {text: "The headline and the portfolio line, then the person's own companies, then holdings needing attention, the markets before the open, market news, the market mood, new shelf ideas, IPOs and lock-in expiries. A section with nothing to show is hidden.", source: "core/delivery/brief.py::render_brief_text"}
+  - id: m91-stocks
+    at: M9.1
+    q: Which company events get a line?
+    passages:
+      - {text: "Events published since the previous brief that no recent brief showed, holdings first, by materiality and then the size of the holding, then the watchlist, then the shelf.", source: "core/delivery/brief.py::_your_stocks"}
+      - {text: "At most 8 lines, and by default only medium and high events take one.", source: "delivery.brief_max_company_items = 8 · delivery.brief_company_min_materiality = medium"}
+  - id: m91-empty
+    at: M9.1
+    q: Can an empty section hide a failed source?
+    passages:
+      - {text: "Yes, in some sections. If the market news, market mood, IPO, discovery, earnings or lock-in reads fail, the section is just empty or gone, with a warning in the log; on the page that looks like nothing today.", source: "core/delivery/brief.py::_overnight_items · core/delivery/brief.py::_read_regime · core/delivery/brief.py::_ipo_watch · core/delivery/brief.py::_shelf_events_since · core/delivery/brief.py::_earnings_soon"}
+      - {text: "The two that say when they could not read are the company news and the markets before the open.", source: "core/delivery/brief.py::_your_stocks_notes · core/delivery/brief.py::_before_the_open"}
+  - id: m91-model
+    at: M9.1
+    q: What does the model write?
+    passages:
+      - {text: "One call writes a summary of one to three sentences and a short note for each market-news item. The portfolio figures, the company lines and the headline's opening are written by code.", source: "core/delivery/brief.py::_narrate_brief · core/delivery/brief.py::_lead_sentence"}
+  - id: m91-check
+    at: M9.1
+    q: What can the check on the model's text not catch?
+    passages:
+      - {text: "It rejects a missing or too long summary, banned words, the word advice and any number the facts do not carry. It cannot tell whether a true number is used truthfully, and a sentence that tells the reader to act passes if it has no banned word and no new figure.", source: "core/delivery/brief.py::_check_narration"}
+    note: "The research tone rests on the instructions given to the model; the code check is a floor under them."
+  - id: m91-fail
+    at: M9.1
+    q: What does the brief say when the model call fails?
+    passages:
+      - {text: "A code-written headline: the portfolio's value and return, the holdings flagged for review and, when it is not normal, the market mood. The notes under the news are dropped.", source: "core/delivery/brief.py::_fallback_headline · core/delivery/brief.py::_narrate_brief"}
+  - id: m92-contents
+    at: M9.2
+    q: What is in the Sunday review?
+    passages:
+      - {text: "The week's results first, then the headline, the book's weight by sector with a flag over the sector cap, any share parked in a NIFTY 50 fund, cash, the three weakest holdings, the advisor's switch calls of four weeks, up to three shelf ideas in sectors the book holds less of than its heaviest one, and the IPOs.", source: "core/delivery/weekly.py::build_weekly_review · core/delivery/weekly.py::render_weekly_text"}
+    note: "The stored review also keeps the paper shelf, which the sent text leaves out."
+  - id: m92-scorecard
+    at: M9.2
+    q: What if the results row cannot be built?
+    passages:
+      - {text: "The review still goes out, and its text says the row could not be built this week instead of showing figures.", source: "core/delivery/weekly.py::_safe_scorecard · core/delivery/weekly.py::render_weekly_text"}
+  - id: m92-cap
+    at: M9.2
+    q: What does the sector flag measure against?
+    passages:
+      - {text: "Each sector's share of the whole equity, holdings at the market price or at cost when there is no close, plus cash, compared with the same sector cap the autopilot sizes against.", source: "core/delivery/weekly.py::build_weekly_review"}
+  - id: m92-order
+    at: M9.2
+    q: What happens first on Sunday evening?
+    passages:
+      - {text: "The index watch compares NSE's constituent lists with last week's, then the reviews are built and sent.", source: "weekly_review · core/delivery/index_watch.py::run_index_watch"}
+  - id: m92-feed
+    at: M9.2
+    q: What if NSE does not answer for one index?
+    passages:
+      - {text: "That index keeps last week's snapshot and is reported as degraded; the others are compared as usual.", source: "core/delivery/index_watch.py::run_index_watch"}
+  - id: m93-bundle
+    at: M9.3
+    q: Does a batch of events become many messages?
+    passages:
+      - {text: "No. The new ones are bundled into one message per account, and repeats inside the batch are removed.", source: "core/delivery/alerts.py::emit_alerts"}
+  - id: m93-log
+    at: M9.3
+    q: Where is the record of notices, and does it grow for ever?
+    passages:
+      - {text: "In the sent-log file. Past 4,000 lines it is cut to the newest 2,000, and the lines cut are appended to an archive first; if that fails, nothing is cut.", source: "core/delivery/alerts.py::_rotate_sent_log"}
+  - id: m93-unreadable
+    at: M9.3
+    q: What if the sent-log cannot be read?
+    passages:
+      - {text: "Nothing is treated as already sent, so the day's notices can go out again. The cost is a duplicate, not a lost notice.", source: "core/delivery/alerts.py::_seen_keys"}
+  - id: m93-operator
+    at: M9.3
+    q: Which notices are about the system itself?
+    passages:
+      - {text: "A run of failed model calls, a refusal for lack of credit, a job with no or partial output, a crashed job, the watchdog's findings and Sunday watch report, the balance read, the auditor's breach alerts, a ledger that does not reconcile, a quarantined portfolio and the daily analyses nearing their budget. They go to the owner only.", source: "core/delivery/ops_alerts.py::record_llm_result · core/delivery/ops_alerts.py::alert_llm_credits · core/delivery/ops_alerts.py::alert_job_crashed · core/ops/watchdog/report.py::run_watch_report · core/audit/thresholds.py::emit_breaches · core/delivery/alerts.py::emit_owner_alerts"}
+  - id: m93-inbox
+    at: M9.3
+    q: Can a member read the owner's notices?
+    passages:
+      - {text: "No. The route that lists recent notices returns only the signed-in account's own lines of the log.", source: "services/api/routes/delivery_api.py::alerts_tail"}
+  - id: m94-transport
+    at: M9.4
+    q: Is email sent by SMTP or by Resend?
+    passages:
+      - {text: "On the automatic setting, Resend whenever its key is set, otherwise SMTP. Either can be forced.", source: "core/delivery/channels.py::_resolve_transport"}
+  - id: m94-address
+    at: M9.4
+    q: Whose address does a member's email go to?
+    passages:
+      - {text: "The member's own account address. There is no fallback to the owner's address for another account: with the outbox on a failed lookup is retried, and an account without an address stops.", source: "core/delivery/channels.py::resolve_recipient"}
+  - id: m94-redact
+    at: M9.4
+    q: What is hidden in a failure reason?
+    passages:
+      - {text: "The configured mail and push secrets, email addresses and the paths of web addresses, since a push endpoint's path is what lets someone push to that browser. Hosts and status codes stay.", source: "core/delivery/channels.py::redact"}
+  - id: m94-offline
+    at: M9.4
+    q: A phone is offline when a push is sent. Is it lost?
+    passages:
+      - {text: "The push service is asked to hold it for 12 hours by default.", source: "core/delivery/channels.py::_push_ttl_s · core/delivery/channels.py::send_push_result"}
+  - id: m94-off
+    at: M9.4
+    q: What happens with delivery switched off?
+    passages:
+      - {text: "No notice is queued or sent; each is recorded as not delivered, and the morning brief and weekly review are not scheduled. The Sunday heartbeat and the monthly email still go while email itself is on, and rows already queued are still sent.", source: "core/delivery/channels.py::deliver · core/delivery/channels.py::send_email_result · core/delivery/outbox.py::drain_once · delivery.enabled"}
+  - id: m94-length
+    at: M9.4
+    q: Is a long message cut?
+    passages:
+      - {text: "The push body is cut to 1,500 characters when it is sent. The email keeps the full text and its HTML form.", source: "core/delivery/channels.py::send_push_result · core/delivery/outbox.py::enqueue_message"}
+  - id: m95-tries
+    at: M9.5
+    q: How often is a passing fault retried?
+    passages:
+      - {text: "Three tries in all, with waits of 1 and then 5 minutes. A third, longer step in the settings is never reached.", source: "core/delivery/outbox.py::drain_once · delivery.outbox_max_attempts = 3"}
+  - id: m95-keep
+    at: M9.5
+    q: How long are rows kept?
+    passages:
+      - {text: "At 30 days a delivered row moves to an archive. A dead row's text is copied there and cleared at 30 days, and the row itself moves at 180 days.", source: "core/portfolio/retention.py::_prune_outbox · atlas_retention"}
+  - id: m95-view
+    at: M9.5
+    q: How would the owner see what failed?
+    passages:
+      - {text: "An owner-only route gives counts per channel and status, the newest dead and retrying rows with their reasons, and the last accepted message per channel. It carries no text and no recipient.", source: "services/api/routes/delivery_api.py::outbox_status · core/delivery/outbox.py::outbox_report"}
+    note: "Nothing calls it by itself."
+  - id: m95-off
+    at: M9.5
+    q: What if the account database is switched off?
+    passages:
+      - {text: "There is no outbox: the message is sent at once, in line, with no retry and no row.", source: "core/delivery/channels.py::deliver · atlas.enabled"}
+  - id: m95-where
+    at: M9.5
+    q: Which process sends?
+    passages:
+      - {text: "A background sender in the primary web worker only, which looks for waiting rows every 30 seconds.", source: "core/delivery/outbox.py::start_outbox_drainer · core/delivery/outbox.py::_drain_loop"}
+checked: {by: "an Opus reviewer (every item; the Sonnet build then applied its fixes)", date: "2026-12-03", revision: "125b673"}

@@ -519,4 +519,4 @@ asked:
     q: How long is the value history kept?
     passages:
       - {text: "Each night, with the Atlas on, the file is cut to the last 400 points plus every older point where the money put in changed. The lines it drops go to an archive first.", source: "atlas_retention · core/portfolio/retention.py::_prune_value_history · KT section 6"}
-checked: {by: "the writer, Sonnet 5.5 (the Opus check follows)", date: "2026-12-02", revision: "0f85ec2"}
+checked: {by: "an Opus reviewer (every answer; the Sonnet build then applied its fixes)", date: "2026-12-02", revision: "0f85ec2"}

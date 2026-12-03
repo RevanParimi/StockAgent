@@ -1,0 +1,310 @@
+# The written parts of M11 Measurement (ATLAS-6). Format: ATLAS-SPEC.md section 5.
+# Built from docs/modules/M11-measurement.md (MOD-11, checked) and the code at the revision below.
+# The examples of M11 to M11.4 ran the real grading, report, conviction-check and shadow-shelf
+# functions in a clean copy of the repository (no .env, no data, sockets made to raise) on made-up
+# stocks, prices, grades and forecasts. Dates are real NSE sessions.
+chapters:
+  M11:
+    why:
+      - "The product makes calls every day. Without something that grades them against what happened, a bad rule or a weak model could look fine for months."
+      - "This module grades what was said and done and reports it to the owner."
+      - "It places no order and sizes nothing; two records beside it, the verdict shadow and the direction label, are read by buy rules."
+    example:
+      title: One headline, two very different records
+      note: Made-up graded rows given to the real report and breach rules, 60 sessions out. 40 calls of the advisor, all right and 5 points ahead of the Nifty; 60 switch pairs, all wrong and 20 points behind.
+      steps:
+        - {step: Collect, text: "The report takes every graded row except the IPO and idea lanes."}
+        - {step: Blend, text: "The advisor's calls and the switch pairs go into one hit rate: 40 right of 100."}
+        - {step: Judge, text: "40 percent on 100 rows, tested against a coin, reads below coin flip, with mean excess minus 10 points."}
+        - {step: Alert, text: "The 60-session rate is under the 45 percent floor, so the owner is alerted."}
+      table:
+        head: [Read, Rows, Right, Verdict word]
+        rows:
+          - ["the report, blended", "100", "40", "below coin flip"]
+          - ["a separate book with 20 right advice calls", "20", "20", "insufficient data"]
+      after:
+        - "Every advisor call here was right, and the headline still says below coin flip (backlog B-188)."
+        - "The second row shows the other guard: under 30 rows no verdict is given at all."
+    check:
+      - q: Can a grade change what is bought?
+        a: No. A grade is written beside the call; the reports built from grades alert and email the owner and change nothing bought, sold or sized.
+        source: "core/audit/outcomes.py::grade_due · core/audit/thresholds.py::emit_breaches"
+      - q: What is a call measured against?
+        a: The Nifty 50 over the same days. A holding that rose less than the index did badly, even though it rose.
+        source: "core/audit/rules.py::excess · KT section 7"
+      - q: A hit rate of 100 percent on 20 rows. What does the report conclude?
+        a: Nothing yet. Below the minimum of 30 rows the verdict word is insufficient data.
+        source: "core/audit/report.py::classify · audit.min_n = 30"
+  M11.1:
+    why:
+      - "A call is only knowable weeks later, and by then nobody remembers to check it."
+      - "The nightly auditor does the checking: each call at each horizon, once, against the Nifty."
+    example:
+      title: Three made-up calls graded
+      note: Issued 3 August 2026 on made-up stocks and prices; the matured dates are 10, 30 and 60 NSE sessions on. The auditor was run on 15 September, again that night, and at 60 sessions.
+      steps:
+        - {step: Mature, text: "On 15 September the 10 and 30 session results have matured: six grades."}
+        - {step: Compare, text: "Each is the stock's return less the Nifty's over the same days."}
+        - {step: Judge, text: "A hold is right if the excess is zero or more; an exit or switch is right if it is below zero."}
+        - {step: Again, text: "Run again the same night, it grades nothing: six are already present."}
+        - {step: Later, text: "At 60 sessions, three more grades."}
+      table:
+        head: [Call, Sessions, Stock, Nifty, Excess, "Right?"]
+        rows:
+          - ["AAA hold", "10", "+4.00", "+2.00", "+2.00", "yes"]
+          - ["AAA hold", "30", "-1.00", "0.00", "-1.00", "no"]
+          - ["BBB exit", "10", "-5.00", "+2.00", "-7.00", "yes"]
+          - ["BBB exit", "30", "+7.50", "0.00", "+7.50", "no"]
+          - ["CCC switch to AAA", "10", "+4.00", "+2.00", "+2.00", "no"]
+          - ["CCC switch to AAA", "30", "+10.00", "0.00", "+10.00", "no"]
+      after:
+        - "At 60 sessions AAA's excess was +7 and right, BBB's +3 and wrong, CCC's +2 and wrong."
+        - "A switch row also keeps the excess of the stock switched to, over the same days: AAA's, 2.0 points at 10 sessions and minus 1.0 at 30."
+    check:
+      - q: A holding rose 3 percent and the Nifty rose 5. Was the hold right?
+        a: No. The excess is minus 2 points, and a hold needs zero or more.
+        source: "core/audit/rules.py::is_correct"
+      - q: The auditor is run twice on one night. Are there two grades?
+        a: No. There is one grade per call and horizon; a second run counts them as already present.
+        source: "core/audit/outcomes.py::grade_due"
+      - q: A switch's two stocks did exactly as well as each other. Was switching right?
+        a: No. A tie counts as wrong, since switching has costs this grading does not model.
+        source: "core/audit/rules.py::is_switch_correct"
+  M11.2:
+    why:
+      - "A month of daily reviews can be read many ways, and activity can look like skill."
+      - "The scorecard sets the forecasting beside a plain model and two simple rules, so it has something to beat."
+    example:
+      title: A week where every forecast sat under the price
+      note: Made-up closes and forecasts for the week of 2 to 6 November 2026, previous close 101, graded by the real direction label.
+      steps:
+        - {step: Label, text: "The direction label compares each day's close with that day's forecast, not with yesterday's close."}
+        - {step: Count, text: "Every close was above its forecast, so every day reads up."}
+        - {step: Compare, text: "An agent that always says up, the yesterday rule and the always-up rule all score 100 percent."}
+      table:
+        head: [Day, Forecast, Close, Label, The market's own move]
+        rows:
+          - ["2 Nov", "98.0", "100.0", "up", "down"]
+          - ["3 Nov", "98.0", "99.0", "up", "down"]
+          - ["4 Nov", "97.0", "98.2", "up", "down"]
+          - ["5 Nov", "96.5", "97.5", "up", "down"]
+          - ["6 Nov", "96.0", "98.0", "up", "up"]
+      after:
+        - "The market fell four days of five and the label read up on all five. The scorecard's direction lines measure the forecast's error, not the market (backlog B-190)."
+    check:
+      - q: The scorecard says up. Did the share rise?
+        a: Not necessarily. It says the close was above the forecast.
+        source: "core/intelligence/rl/agents/feedback_agent.py::classify_direction"
+      - q: Does the scorecard cover the month's last session?
+        a: No. It is built at 2 am on the 1st; the last session is reviewed later, so it is left out (backlog B-189).
+        source: "scorecard_monthly · core/intelligence/rl/eval/scorecard.py::build_scorecard · KT section 9"
+      - q: What are the two simple rules it must beat?
+        a: Yesterday's direction repeated, and always up.
+        source: "core/intelligence/rl/eval/baselines.py::persistence_accuracy · core/intelligence/rl/eval/baselines.py::always_up_accuracy"
+  M11.3:
+    why:
+      - "The owner needs one place, once a week, to read how the money did: the book against the Nifty, what was closed and why, and whether the research is any good."
+      - "The portfolio module builds it and the delivery module sends it; this part is the measurement it reads."
+    example:
+      title: Does conviction predict anything?
+      note: Made-up graded deep dives, 30 sessions out, given to the real conviction check. The check runs on a month's first Sunday and its rule was written before any look.
+      steps:
+        - {step: Group, text: "Buy dives at 0.75 and above are compared with buy dives from 0.55 to under 0.65."}
+        - {step: Fill, text: "A look needs 30 graded dives in each group that no earlier look has used."}
+        - {step: Judge, text: "The higher group must be ahead by 2 points or more."}
+        - {step: Repeat, text: "It must pass two monthly looks in a row."}
+      table:
+        head: [First Sunday, New dives in each group, Gap in points, Look, Passes in a row]
+        rows:
+          - ["4 Oct", "30", "2.5", "passed", "1"]
+          - ["1 Nov", "12", "not read", "no look", "1"]
+          - ["6 Dec", "30", "2.0", "passed", "2: the check passes"]
+      after:
+        - "A thin month neither counts nor breaks the run. Passing reports; it sizes and changes nothing."
+    check:
+      - q: The check passes. Does the product now put more money on high-conviction ideas?
+        a: No. The check reports. Sizing by conviction would be a separate change.
+        source: "core/audit/ideas.py::conviction_check"
+      - q: A dive was counted in October's look. Can it count again in December's?
+        a: No. A look uses its dives up.
+        source: "core/audit/ideas.py::conviction_check"
+      - q: Who builds the weekly results, and who sends them?
+        a: The portfolio module builds them and the weekly review sends them.
+        source: "core/portfolio/results.py::weekly_scorecard · weekly_review · KT section 7"
+  M11.4:
+    why:
+      - "Trying a different rule on the live book risks money."
+      - "A shadow records what the other choice would have done, beside the live one, so that it can be judged later from the record."
+    example:
+      title: A second shelf beside the live one
+      note: Six made-up candidates in the cut's order, a run that adds 3, and a conviction floor of 0.55, given to the real shadow-shelf functions. The micro-company cap is 1 in 3.
+      steps:
+        - {step: Veto shelf, text: "Take the cut's order, dropping a candidate whose deep dive rated it under the floor or could not judge it."}
+        - {step: Size-balanced shelf, text: "The same, with at most 1 micro company of the 3."}
+        - {step: Read, text: "On each month's first Sunday, the screens old enough are graded 30 sessions on and compared with the live shelf and the Nifty."}
+      table:
+        head: [Candidate, Size, Deep dive, Veto shelf, Size-balanced]
+        rows:
+          - ["R1", "micro", "buy, 0.70", "taken", "taken"]
+          - ["R2", "small", "0.40, under the floor", "no", "no"]
+          - ["R3", "small", "could not judge, 0.80", "no", "no"]
+          - ["R4", "micro", "buy, 0.62", "taken", "no, micro cap"]
+          - ["R5", "micro", "not dived", "taken", "no, micro cap"]
+          - ["R6", "mid", "not dived", "no, shelf full", "taken"]
+      after:
+        - "The size-balanced shelf ends with two picks, R1 and R6, because the candidates ran out."
+        - "Fed made-up lead figures, the rule said: 5 screens, fewer than 8; 8 screens with a mean lead of 1.4 and a median of 0.8, not ahead; 10 screens ahead on mean and median and on at least 6 of the 10 against each, ahead by the rule."
+        - "Even then it may replace the live choice only at the owner's word."
+    check:
+      - q: A shadow rule wins. Does it switch itself on?
+        a: No. It reports that the rule is met; replacing the live choice waits for the owner.
+        source: "core/discovery/shadow_shelves.py::verdict"
+      - q: Is any shadow read by a live decision?
+        a: Yes, one. For an idea shelved before the model's own verdict was kept on it, the shelf's buy door reads the verdict shadow's log.
+        source: "core/discovery/shelf.py::model_verdict_from_shadow · core/discovery/shelf.py::shadow_rows"
+      - q: The search shadow's other engine fails. Is the analysis affected?
+        a: No. The shadow runs apart from the analysis and records the failure in its own row or the log.
+        source: "services/data/fetchers/search_shadow.py::submit_shadow · services/data/fetchers/search_shadow.py::record_shadow · search_shadow.enabled"
+asked:
+  - id: m11-where
+    at: M11
+    q: Where are the grades kept, and can they be changed?
+    passages:
+      - {text: "In one file per account, added to one line at a time and never rewritten.", source: "core/audit/store.py::AuditOutcomeStore"}
+  - id: m11-when
+    at: M11
+    q: When does measurement run?
+    passages:
+      - {text: "The auditor every night at 23:45, the monthly scorecard at 2 am on the 1st, the weekly results with Sunday's review, and the shadows alongside each analysis, review and discovery run.", source: "audit_nightly · scorecard_monthly · weekly_review · KT section 9"}
+  - id: m11-who
+    at: M11
+    q: Where does the owner see it?
+    passages:
+      - {text: "In the weekly results, in the breach alerts and in the monthly email. There is a route for the audit report, which no screen reads.", source: "core/audit/thresholds.py::emit_breaches · core/audit/report.py::render_section · core/portfolio/results.py::render_scorecard_text · KT section 7"}
+  - id: m11-ipo
+    at: M11
+    q: Are the IPO verdicts in the headline figure?
+    passages:
+      - {text: "No. IPO grades and the research lanes are kept out of the headline. The research lanes have their own reading in the weekly results; nothing reads the IPO grades yet.", source: "core/audit/report.py::build_report · core/portfolio/results.py::build_row"}
+  - id: m11-size
+    at: M11
+    q: Is a small company judged only against the Nifty 50?
+    passages:
+      - {text: "The Nifty 50 stays the bar. A second figure beside each idea and holding compares it with the index of companies its size.", source: "core/audit/size_yard.py::grade_size · audit.size_yard_enabled · KT section 7"}
+  - id: m111-lanes
+    at: M11.1
+    q: What exactly is graded?
+    passages:
+      - {text: "Eight kinds of call: the advisor's verdicts, alerts, shelf additions, switch pairs, IPO verdicts, every deep dive, the screen's candidates and the bare model's answers.", source: "core/audit/outcomes.py::grade_due · core/audit/idea_lanes.py::grade_idea_lanes · KT section 7"}
+    note: "Alerts and shelf additions get a return but are never marked right or wrong."
+  - id: m111-horizons
+    at: M11.1
+    q: How far ahead is a call judged?
+    passages:
+      - {text: "Advice at 10, 30 and 60 sessions; the research lanes at 10, 30, 60, 90 and 180; IPO verdicts at 1, 5, 21, 63, 126 and 252 sessions from listing.", source: "audit.horizons_td = [10,30,60] · audit.idea_horizons_td = [10,30,60,90,180] · core/audit/outcomes.py::grade_ipo_lane"}
+  - id: m111-entry
+    at: M11.1
+    q: What price does a research idea start from?
+    passages:
+      - {text: "The opening price of the next session after the idea, since that is the first price anyone could have acted on.", source: "core/audit/idea_lanes.py::grade_calls"}
+  - id: m111-missing
+    at: M11.1
+    q: What if a price cannot be had?
+    passages:
+      - {text: "A matured advice call is counted as unpriceable and tried again the next night. A research idea with no usable exit price is counted and gets no grade.", source: "core/audit/outcomes.py::grade_advice_lane · core/audit/idea_lanes.py::grade_calls"}
+    note: "Stocks for which the exchange lists no corporate action get no idea grade at all; that is card FIX-049."
+  - id: m111-breach
+    at: M11.1
+    q: What makes the auditor alert the owner?
+    passages:
+      - {text: "A 60-session hit rate under 45 percent on at least 30 rows, or high-conviction shelf ideas not beating low ones by a set spread.", source: "core/audit/thresholds.py::evaluate_breaches · audit.min_n = 30 · KT section 7"}
+    note: "Two further rules are in the code and can never fire, and a standing breach alerts again every night (backlog B-192 and B-193)."
+  - id: m111-overlap
+    at: M11.1
+    q: Are 500 graded rows 500 separate tests?
+    passages:
+      - {text: "No. The same stock is called day after day, so the windows overlap, and the test against a coin treats them as separate.", source: "core/audit/metrics.py::coin_flip_p"}
+    note: "Backlog B-188."
+  - id: m111-watch
+    at: M11.1
+    q: Who notices if the auditor stops?
+    passages:
+      - {text: "Each run saves a summary. The daily watchdog warns if the last run is more than two days old, or if a run came up with nothing while grades are on file.", source: "services/scheduler/python/scheduler.py::_audit_nightly_job · core/ops/watchdog/checks.py::audit_graded_when_due · ops_watchdog"}
+  - id: m112-duel
+    at: M11.2
+    q: What is the baseline duel?
+    passages:
+      - {text: "The agents' direction calls against a plain model's and against the two simple rules, over the same month.", source: "core/intelligence/rl/eval/scorecard.py::build_scorecard · core/intelligence/rl/eval/baselines.py::persistence_accuracy"}
+  - id: m112-evidence
+    at: M11.2
+    q: Did learning help this month?
+    passages:
+      - {text: "The learning-evidence report replays the month with the adjusted weights and with the starting weights and gives one verdict: too little data, learning not changing decisions, better, worse or unproven.", source: "core/intelligence/rl/eval/learning_evidence.py::build_learning_evidence · core/intelligence/rl/eval/learning_evidence.py::decide_verdict"}
+    note: "The verdict changes nothing by itself."
+  - id: m112-sent
+    at: M11.2
+    q: How does it reach the owner?
+    passages:
+      - {text: "By an email sent directly, with the auditor's money section added. If the mail is not accepted there is no retry; the job is marked partial.", source: "services/scheduler/python/scheduler.py::_scorecard_monthly_job · core/audit/report.py::render_section"}
+  - id: m112-kept
+    at: M11.2
+    q: Are old scorecards safe?
+    passages:
+      - {text: "A re-run keeps what only the old file held. The nightly backup leaves their folder out.", source: "core/intelligence/rl/eval/scorecard.py::save_scorecard · services/data/backup.py::run_backup_job"}
+    note: "Backlog B-193."
+  - id: m112-hand
+    at: M11.2
+    q: Which reports are run by hand?
+    passages:
+      - {text: "Three that only read: the risers that were missed, whether the screen's cut chooses well, and which stage of the pipeline adds or loses against the Nifty and companies of the same size.", source: "scripts/missed_risers.py::build_report · scripts/screen_cut.py::build_report · scripts/attribution.py::build_report"}
+  - id: m113-contents
+    at: M11.3
+    q: What measurement is in the Sunday results?
+    passages:
+      - {text: "The advisor's sales graded afterwards, the record of every deep dive and the other ideas against the Nifty, and the same against companies their size.", source: "core/portfolio/results.py::build_row · core/portfolio/results.py::idea_quality"}
+  - id: m113-monthly
+    at: M11.3
+    q: What is added once a month?
+    passages:
+      - {text: "On the first Sunday, for the default account, the conviction check and the reading of the shadow shelves.", source: "core/portfolio/results.py::build_row"}
+  - id: m113-groups
+    at: M11.3
+    q: What are the conviction groups?
+    passages:
+      - {text: "Rejected dives under 0.55, and buy dives from 0.55, 0.65 and 0.75. The edges are fixed in code, so a setting cannot move a group after results are seen.", source: "core/audit/ideas.py::conviction_group · discovery.min_conviction = 0.55"}
+  - id: m113-flat
+    at: M11.3
+    q: What if conviction never predicts?
+    passages:
+      - {text: "After 300 graded dives without a pass, a gap under 2 points over all of them is said plainly. The check draws no further conclusion and changes nothing.", source: "core/audit/ideas.py::conviction_check · core/audit/ideas.py::conviction_line"}
+  - id: m113-ungraded
+    at: M11.3
+    q: What happens to a dive that never gets a grade?
+    passages:
+      - {text: "It is in neither group, so the check reads only the dives that could be priced.", source: "core/audit/ideas.py::conviction_check · core/audit/idea_lanes.py::grade_calls"}
+  - id: m114-list
+    at: M11.4
+    q: What other shadows are there?
+    passages:
+      - {text: "The model's verdict beside the score band, both exit rules for each holding, every switch considered, other search engines beside the live one, and a plain model asked buy or skip on a new dive's evidence.", source: "src/backend/shared/pipeline/verdict_shadow.py::log_verdict_shadow · services/data/fetchers/search_shadow.py::record_shadow · core/discovery/bare_judge.py::judge · KT section 6"}
+  - id: m114-bare
+    at: M11.4
+    q: What is the bare judge for?
+    passages:
+      - {text: "To see whether the research adds anything over simply asking a model. It is capped per week and graded in its own lane.", source: "core/discovery/bare_judge.py::judge · discovery.bare_judge_max_per_week · core/audit/idea_lanes.py::bare_calls"}
+  - id: m114-budget
+    at: M11.4
+    q: Can the search shadow run up a bill?
+    passages:
+      - {text: "Each engine has a weekly count of calls; once it is used, further ones are refused and recorded.", source: "services/data/fetchers/search_shadow.py::reserve_call"}
+  - id: m114-learning
+    at: M11.4
+    q: Is learning also shadowed?
+    passages:
+      - {text: "Yes. While learning only observes, what it would have done to the weights is recorded and nothing moves.", source: "core/intelligence/rl/learning_mode.py::weight_observation · rl.learning_mode"}
+  - id: m114-gate
+    at: M11.4
+    q: And the decision gate?
+    passages:
+      - {text: "Each decision it skips, or would skip while only recording, is written to its own log.", source: "src/backend/shared/pipeline/decision_gate.py::record_gate_decision · decision_gate.mode"}
+checked: {by: "an Opus reviewer (every item; the Sonnet build then applied its fixes)", date: "2026-12-03", revision: "125b673"}

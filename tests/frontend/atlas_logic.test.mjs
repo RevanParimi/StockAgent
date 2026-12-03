@@ -791,6 +791,31 @@ test('ATLAS-5: M5 to M8 and each of their parts have all four written parts', ()
   assert.equal(new Set(ids).size, ids.length, 'asked ids are unique across the whole Atlas');
 });
 
+test('ATLAS-6: M9 to M12 and each of their parts have all four written parts', () => {
+  // the card's acceptance, held on the built page: why, a worked example, three checks and
+  // five to ten asked questions, every passage with its source
+  const held = embedded('written');
+  const modules = ['M9', 'M10', 'M11', 'M12'];
+  const parts = modules.flatMap((id) => MODEL.modules.find((m) => m.id === id).submodules.map((s) => s.id));
+  assert.equal(parts.length, 18, 'the 18 sub-modules of the card');
+  for (const id of [...modules, ...parts]) {
+    const chapter = held.chapters[id];
+    assert.ok(chapter, `${id} is written`);
+    assert.ok(chapter.why?.length >= 2 && chapter.why.length <= 3, `${id}: two or three reasons`);
+    assert.ok(chapter.example?.steps?.length > 0, `${id}: a worked example with steps`);
+    assert.equal(chapter.check?.length, 3, `${id}: three questions to check yourself`);
+    for (const one of chapter.check) assert.ok(one.q && one.a && one.source, `${id}: a question, an answer, a source`);
+    const asked = held.asked.filter((q) => q.at === id);
+    assert.ok(asked.length >= 5 && asked.length <= 10, `${id}: ${asked.length} asked questions`);
+    for (const q of asked) {
+      assert.ok(q.passages.length > 0 && q.passages.every((p) => p.source), `${q.id}: a source for every passage`);
+    }
+    assert.match(chapter.checked.revision, /^[0-9a-f]{7,40}$/, id);
+  }
+  const ids = held.asked.map((q) => q.id);
+  assert.equal(new Set(ids).size, ids.length, 'asked ids are unique across the whole Atlas');
+});
+
 test('the page’s written parts still name only what the code and the model have', () => {
   // after a rename this fails until the writing, and then the page, are put right
   assert.deepEqual(checkWritten(MODEL, embedded('written'), READING), []);

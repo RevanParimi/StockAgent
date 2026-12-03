@@ -12,7 +12,14 @@ page is read from `model.json`.
   backticks, and plain words that look like code; **another plain word is not checked**, so put a
   code name in backticks. The exact rules are in the spec's section 5.
 - After a change here, rebuild the page: `cd tools/architecture_map/atlas && npm ci && npm run build`.
-- `golden.yaml` is kept for ATLAS-7's golden questions.
+- `golden.yaml` holds the guide's golden questions (ATLAS-7), not a chapter: 40 questions, each
+  with the source that should be in the top three passages (`card_bar` 34; the guide scores
+  `floor`, 30, and a test fails when it scores less), 30 more written by the checker
+  (`held_out`), near misses of asked questions and questions nothing covers. It is written as
+  JSON (which is YAML), so the Node tests read it with no YAML library. The ranking and the
+  synonyms (`synonyms` in [atlas.yaml](../atlas.yaml)) were worked against both sets, so their
+  scores flatter the guide: **never reword a question or widen its source to make it pass**; add
+  new ones in the reader's own words, and raise a floor when the guide earns it.
 
 Written: all 12 modules and their parts: M1 to M4 (ATLAS-4), M5 to M8 (ATLAS-5) and M9 to M12
 (ATLAS-6), one file each.

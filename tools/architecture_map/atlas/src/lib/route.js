@@ -3,6 +3,8 @@ import { moduleOf, nameOf } from './atlas.js';
 
 // The sections an address may name, in the chapter's order. A module has no `how` of its own.
 export const SECTIONS = ['why', 'how', 'example', 'when', 'io', 'settings', 'code', 'check', 'ask'];
+/** The longest typed question an address keeps. */
+export const QUESTION = 300;
 
 const split = (hash) => {
   const text = String(hash ?? '');
@@ -22,9 +24,15 @@ export function parseAddress(hash, index) {
     return lost;
   }
   const [first, second, third, ...rest] = steps;
-  // Stories and the guide are drawn by later cards (ATLAS-7, ATLAS-8)
-  if (first === 'story' || first === 'ask') return { view: 'later', what: first, dev };
+  // the Stories are drawn by a later card (ATLAS-8)
+  if (first === 'story') return { view: 'later', what: first, dev };
   if (rest.length) return lost;
+  if (first === 'ask') {
+    const scope = second ?? 'all';
+    if (scope !== 'all' && !index.modules.has(scope) && !index.parts.has(scope)) return lost;
+    const typed = (new URLSearchParams(query).get('q') ?? '').slice(0, QUESTION).trim();
+    return { view: 'ask', id: scope, question: third ?? null, typed, dev };
+  }
   if (first === undefined) return { view: 'tree', dev };
   if (first === 'tree') {
     if (third !== undefined) return lost;
@@ -41,6 +49,13 @@ export function parseAddress(hash, index) {
     return { view: 'chapter', id: second, section: third ?? null, dev };
   }
   return lost;
+}
+
+/** The guide's address: a chapter (or `all`), with an asked question's id or a typed one. */
+export function askAddress(scope, { question = null, typed = '' } = {}) {
+  const path = `#/ask/${scope}${question ? `/${encodeURIComponent(question)}` : ''}`;
+  const words = typed.trim().slice(0, QUESTION);
+  return words ? `${path}?${new URLSearchParams({ q: words })}` : path;
 }
 
 /** The same address in the developer voice or without it (`?v=dev` follows the address). */
@@ -60,6 +75,7 @@ export function pageTitle(address, index) {
     chapter: () => (index.modules.has(address.id)
       ? `${address.id} ${index.modules.get(address.id).name}` : nameOf(index, address.id)),
     shared: () => 'Files of no module',
+    ask: () => (address.id === 'all' ? 'Ask the Atlas' : `Ask about ${nameOf(index, address.id)}`),
     later: () => 'Not built yet',
     lost: () => 'Not found',
   }[address.view]();

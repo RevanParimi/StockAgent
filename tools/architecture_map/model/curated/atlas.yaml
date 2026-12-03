@@ -10,3 +10,27 @@ tiers:              # top of the tree first
   - {id: base, label: The platform, modules: [M1, M12]}
   - {id: roots, label: Data, modules: [M2]}
 fruit: [M9.1, M9.2, M9.3]   # what people receive; sub-module ids of one module (the vine grows from it)
+# Words the guide treats as one (ATLAS-7, ATLAS-SPEC.md section 6): each list is one word to
+# its ranking, so a question may say either. A word is in one list only. List only words that
+# mean the same in this product: `add` (a top-up) is not `buy`, a `deploy` is of cash or of the
+# app, a warning in a log is not an alert to the owner.
+synonyms:
+  - [stop, invalidation]
+  - [buy, purchase]
+  - [sell, sale, exit]
+  - [stock, share, ticker]
+  - [holding, position]
+  - [email, mail]
+  - [forecast, prediction, predict, envelope]
+  - [verdict, recommendation, rating]
+  - [restart, redeploy, reboot]
+  - [news, article]
+  - [filing, announcement, disclosure]
+  - [delete, remove, prune]
+  - [index, nifty, benchmark]
+  - [idle, spare, unused]
+  - [cash, money]
+  - [credit, balance]
+  - [receive, received, delivered]
+  - [analysis, analyse, analyses]
+  - [trade, transaction]

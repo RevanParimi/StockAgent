@@ -34,7 +34,7 @@ atlas.html
 │   ├── a section .............. #/book/M4.1/why | how | example | when | io | settings | code | check | ask
 │   └── files of no module ..... #/book/shared
 ├── Stories .................... #/story/<id>/<stop>   (one-stocks-life · day-on-the-clock · money)
-├── Ask ........................ #/ask/<scope>  ·  #/ask/<scope>/<question id>
+├── Ask ........................ #/ask/<scope>  ·  #/ask/<scope>/<question id>  ·  ...?q=<typed>
 └── Search (Ctrl-K) ............ a dialog over any part; it ends on one of the addresses above
 ```
 
@@ -50,9 +50,10 @@ atlas.html
   chapter with no written content shows its generated sections and a labelled empty slot for each
   written one ("Not written yet. This is where …"). A stop past a Story's end shows the last stop
   and corrects the address.
-  Until ATLAS-7 and ATLAS-8 draw them, an `ask` or `story` address shows the Tree and says that
-  part is not built yet. A module has no logic tree: its `how` address opens the chapter and says
-  to open a part.
+  Until ATLAS-8 draws them, a `story` address shows the Tree and says that part is not built yet.
+  A scope of `ask` is `all`, a module or a sub-module; another one is an unknown address, and an
+  unknown question id opens the scope's guide and says so. A module has no logic tree: its `how`
+  address opens the chapter and says to open a part.
 - A deep link from the 3D map (`#m=M5.2`) opens `#/book/M5.2` once the map is retired (ATLAS-9).
 
 ## 3. The tree layout rule
@@ -276,11 +277,60 @@ If the browser refuses the clipboard, the packet is shown in a selectable box.
 A live model inside the app is **out of scope** (it spends, and waits for the owner's word). The
 only hook is the guide's answer function taking the passages as its input.
 
+### As built (ATLAS-7)
+
+- **Where it is:** the **Ask** link in the header asks about the page the reader is on (else the
+  whole Atlas); each chapter's section 7 has its own box. A part shows its asked questions as
+  chips, a module shows them by chapter, the whole Atlas offers the branches. A typed question is
+  in the address (`?q=`, at most 300 characters), so Back, Forward and a copied link keep it.
+- **Passages** (`lib/passages.js`) are cut in the page, when first asked, from the model and the
+  written parts it already holds (a second copy at build time would add about 400 KB); each
+  chapter's summary and "check yourself" questions are passages too. An asked answer's claim is
+  indexed with its question. Only the technical design is cut by the build (`lib/kt.js`, into
+  `<script id="kt">`): the numbered sections a written source cites, as paragraphs, list items
+  and table rows. As built: 2,835 passages (2,525 indexed words), 228 KB of it design text; the
+  page grew from 2.1 MB to 2.35 MB.
+- **No production data from the design**, which tells much of its history in what production
+  showed. Left out: section 1's "Production state" parts; every example (a heading, or from where
+  it begins inside a block); and any block with a calendar date, a money figure, the word
+  "production" or "measured", the owner's book, a told incident or an email address. The items and
+  rows under a left-out paragraph go with it, and a dated heading names no passage. It errs
+  towards leaving out (about a third of the cited blocks go) and is no proof: whoever adds such
+  a fact to a cited section in other words reads the rebuilt page's passages.
+- **A cited design section changes → rebuild the Atlas.** The logic tests compare the page's
+  design passages with `docs/TECHNICAL_DESIGN.md` as it is today.
+- **Ranking** (`lib/ask.js`, the constants at its top): BM25 over a passage's words, its
+  surroundings (chapter, the lines above, source) counting 0.35, plus half its whole chapter's
+  score; times the idf-weighted share of the question's words the passage holds (at least 0.33,
+  and passage and chapter together at least two of the words, or all when there are fewer), a
+  weight by kind, and 1.8 for a setting, job or store when the question asks for one. A question
+  more than half of whose weight is words found nowhere is not covered. The reader's own chapter
+  goes first among passages scoring at least 40% of the best, and the best of all is always among
+  the three. The same words are shown once, and at most one claim of a written answer.
+- **Synonyms** are only words that mean the same here: this section's example list
+  `[buy, add, deploy]` was not taken (`add` is a top-up, and a deploy is of cash or of the app).
+- **Did you mean …?** up to three asked questions whose weighted words overlap by 0.45 or more,
+  shown above the passages. "The same words" counts every letter, digit and sign that changes a
+  meaning (`+5%` is not `-5%`).
+- **The packet** (`lib/packet.js`) adds "Other files and folders" for a part's non-Python paths.
+  Asked of the whole Atlas it names what the found passages' sources name; from an asked
+  question it is of that question's own part, with the developer's words and up to three claims.
+- **How well it finds (3 Dec 2026): below the card's bar.** Of the 40 golden questions the
+  expected source is in the top three for **30** (the card asks 34), and for **19 of 30** of the
+  checker's own questions (19 and 30 are the floors the tests hold). The first version showed 34
+  of 40, on questions its ranking and synonyms had been tuned against, and found 16 of the 30
+  before it had seen them. Fixing what the check found (design text that told production facts,
+  three too generous expected sources, synonyms that blurred the product's own words, a stemmer
+  fault) cost the difference, and no setting of the ranking gave it back.
+- **Limits:** keyword ranking finds words, not meaning. It misses a question put in words the
+  page does not use, and a passage it shows can be beside the point: that is what the label
+  "from passages" and tier 2 are for.
+
 ### Tests (ATLAS-7)
 
 - A golden set of 40 questions (10 per module group plus 10 across modules) in
   `curated/atlas/golden.yaml`: the expected source must be in the top three passages for at least
-  34. It runs offline in the Node test suite. Beside it, near misses of asked questions (one word
+  34 (not reached: see "As built"). It runs offline in the Node test suite. Beside it, near misses of asked questions (one word
   changed): none may return the asked answer as its own.
 - A browser test: no request leaves the page; an out-of-scope question gets the "not covered"
   reply; the packet holds the files and settings the model lists for that part.

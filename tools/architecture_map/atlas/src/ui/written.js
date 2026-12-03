@@ -2,6 +2,7 @@
 // from curated/atlas/<module>.yaml, or as a labelled empty slot while it is not written.
 import { filesNamed, splitSource } from '../lib/written.js';
 import { repoHref } from '../lib/atlas.js';
+import { QUESTION, askAddress } from '../lib/route.js';
 import { code, h } from './dom.js';
 
 /** Words with `code names` in backticks. */
@@ -14,7 +15,7 @@ export const voiced = (value) => (typeof value === 'string' ? inline(value) : [
 ]);
 
 /** A source: a function links to its file; a setting, a job or a KT section is named. */
-function sourceLine(ctx, line) {
+export function sourceLine(ctx, line) {
   const parts = splitSource(line).map((segment) => {
     const [file, symbol] = segment.split('::');
     const found = symbol === undefined ? [] : filesNamed(ctx.model, file);
@@ -26,7 +27,7 @@ function sourceLine(ctx, line) {
     parts.flatMap((part, i) => (i ? [' · ', part] : [part])));
 }
 
-const checkedLine = (checked) => h('p', { class: 'meta checked' },
+export const checkedLine = (checked) => h('p', { class: 'meta checked' },
   `Checked by ${checked.by} on ${checked.date}, against ${checked.revision}.`);
 
 /** A part that is not written yet, said in words. */
@@ -73,15 +74,38 @@ export function checkBody(ctx, id) {
 
 export function askBody(ctx, id) {
   const asked = ctx.written.asked.filter((item) => item.at === id);
-  const later = h('p', { class: 'meta' }, 'Asking a question of your own comes later.');
+  const own = askForm(ctx, id, { label: `Ask a question about ${id}`, inputId: 'ask-here' });
+  const more = h('p', {}, h('a', { href: askAddress(id) },
+    'Open the guide for this part: its questions as chips, and Ask Claude Code'));
   if (!asked.length) {
-    return [slot('ask', 'This is where checked answers to the questions people ask about this part will be.'), later];
+    return [slot('ask', 'This is where checked answers to the questions people ask about this part will be.'), own, more];
   }
-  return [asked.map((item) => h('details', { class: 'asked-question', 'data-question': item.id },
+  return [own, asked.map((item) => h('details', { class: 'asked-question', 'data-question': item.id },
     h('summary', {}, voiced(item.q)),
-    h('ol', { class: 'passages' }, item.passages.map((passage) => h('li', {},
-      h('p', {}, voiced(passage.text)), sourceLine(ctx, passage.source)))),
-    item.note ? h('p', { class: 'callout' }, voiced(item.note)) : null,
-    checkedLine(item.checked))),
-  later];
+    answerBody(ctx, item))),
+  more];
+}
+
+/** A written answer: its claims, each with its source, then its note and who checked it. */
+export const answerBody = (ctx, item) => [
+  h('ol', { class: 'passages' }, item.passages.map((passage) => h('li', {},
+    h('p', {}, voiced(passage.text)), sourceLine(ctx, passage.source)))),
+  item.note ? h('p', { class: 'callout' }, voiced(item.note)) : null,
+  checkedLine(item.checked),
+];
+
+/** A question typed anywhere is answered at its own address, so Back returns to it. */
+export function askForm(ctx, scope, { label, inputId, value = '' }) {
+  const input = h('input', { id: inputId, type: 'text', name: 'q', maxlength: String(QUESTION),
+    autocomplete: 'off', value });
+  return h('form', { class: 'askform', onsubmit: (event) => {
+    event.preventDefault();
+    if (!input.value.trim()) {
+      input.focus();
+      return;
+    }
+    ctx.go(askAddress(scope, { typed: input.value }));
+  } },
+  h('label', { for: inputId }, label),
+  h('div', { class: 'askrow' }, input, h('button', { type: 'submit', class: 'btn' }, 'Ask')));
 }

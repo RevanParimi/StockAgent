@@ -208,8 +208,12 @@ test('every module and sub-module has a chapter, and no link in the Atlas leads 
   for (const hash of addresses) {
     if (hash === (await hashNow(page)).replace('?v=dev', '')) continue;
     await go(page, hash);
-    assert.ok(['tree', 'branch', 'chapter', 'shared'].includes(await view(page)), hash);
+    assert.ok(['tree', 'branch', 'chapter', 'shared', 'ask'].includes(await view(page)), hash);
+    // an address of one question shows that question's answer
+    const question = /^#\/ask\/[^/?]+\/([^?]+)/.exec(hash)?.[1];
+    if (question) assert.equal(await page.locator('[data-kind="asked"]').getAttribute('data-answered'), question, hash);
   }
+  assert.ok(addresses.some((h) => h.startsWith('#/ask/')), 'the chapters lead to the guide');
   clean();
 });
 
@@ -372,9 +376,11 @@ test('there is no dead end: an unknown address or an unbuilt part shows the tree
   }
   await go(page, '#/story/one-stocks-life/3');
   assert.match(await page.locator('main [role="status"]').textContent(), /Stories are not built yet/);
-  await go(page, '#/ask/M4.1');
-  assert.match(await page.locator('main [role="status"]').textContent(), /guide is not built yet/);
-  assert.equal(await page.locator('.tree .pill').count(), 12);
+  await go(page, '#/ask/M99');
+  assert.match(await page.locator('main [role="status"]').textContent(), /was not found/);
+  await go(page, '#/ask/M4.1/no-such-question');
+  assert.match(await page.locator('main [role="status"]').textContent(), /question was not found/);
+  assert.ok(await page.locator('.askchip').count() > 0, 'the part’s questions are still offered');
   clean();
 });
 
@@ -658,7 +664,7 @@ const fits = (page) => page.evaluate(() => {
   const bad = [];
   const width = document.documentElement.clientWidth;
   if (document.documentElement.scrollWidth > width) bad.push(`page is ${document.documentElement.scrollWidth} px wide in ${width}`);
-  for (const el of document.querySelectorAll('.pill, .chip, .leafcard, .btn, .voice button, .seg button, .cards > li, .whenbox, .results a, .uses a, .ltreebox, .lrow, .slot, .asked-question')) {
+  for (const el of document.querySelectorAll('.pill, .chip, .leafcard, .btn, .voice button, .seg button, .cards > li, .whenbox, .results a, .uses a, .ltreebox, .lrow, .slot, .asked-question, .askchip, .found, .askform')) {
     if (el.getClientRects().length && el.scrollWidth > el.clientWidth + 1) {
       bad.push(`${el.className}: "${el.textContent.slice(0, 40)}" overflows by ${el.scrollWidth - el.clientWidth}`);
     }
@@ -682,14 +688,15 @@ const fits = (page) => page.evaluate(() => {
 
 /** WCAG 2.2's 24 px, for every control that is not a link inside a line of text. */
 const small = (page) => page.evaluate(() => [...document.querySelectorAll(
-  '.top a, .top button, main button, main summary, .pill, .chip, .leafcard, .outline a, .uses a, .files a, .reach a, .whenbox .about a, .results a, dialog button, .btn')]
+  '.top a, .top button, main button, main summary, main input, .pill, .chip, .leafcard, .outline a, .uses a, .files a, .reach a, .whenbox .about a, .results a, dialog button, .btn, .askchip, .found .where a, .ask .scope a')]
   .filter((el) => el.getClientRects().length && !el.classList.contains('skip'))
   .map((el) => ({ what: el.textContent.slice(0, 30), r: el.getBoundingClientRect() }))
   .filter(({ r }) => r.width < 24 || r.height < 24)
   .map(({ what, r }) => `${what} ${Math.round(r.width)}x${Math.round(r.height)}`));
 
 const everyView = (inside) => ['#/tree', ...inside.modules.map((m) => `#/tree/${m.id}`),
-  ...chaptersOf(inside).map((id) => `#/book/${id}`), '#/book/shared'];
+  ...chaptersOf(inside).map((id) => `#/book/${id}`), '#/book/shared', '#/ask/all', '#/ask/M4', '#/ask/M4.1',
+  '#/ask/M4.1/price-feed', '#/ask/M2.1?q=Yahoo+and+NSE+closes+differ', '#/ask/all?q=How+do+I+bake+sourdough+bread%3F'];
 
 for (const [size, theme] of [[NARROW, 'light'], [PHONE, 'dark'], [WIDE, 'light'], [WIDEST, 'dark']]) {
   test(`every view fits ${size[0]} px in ${theme}, and in a wider font`, SLOW, async (t) => {
@@ -1260,5 +1267,185 @@ test('written parts are drawn: both voices, a table, hidden answers, sources and
   const empty = await page.$$eval('.slot', (els) => els.map((e) => [e.dataset.slot, e.textContent]));
   assert.deepEqual(empty.map(([name]) => name), ['why', 'example', 'check', 'ask']);
   for (const [name, words] of empty) assert.match(words, /^Not written yet\. This is where /, name);
+  clean();
+});
+
+// -- ATLAS-7: Ask the Atlas ---------------------------------------------------------------------
+
+const askedOf = (written, id) => written.asked.filter((q) => q.at === id);
+const developerWords = (value) => (typeof value === 'string' ? value : value.developer);
+const shownWords = (value) => (typeof value === 'string' ? value : value.manager);
+/** Backticks are drawn as code, so the text on the page has none. */
+const unticked = (words) => squash(words.replace(/`/g, ''));
+
+test('a part’s questions are chips; tapping one shows its checked answer whole, offline', SLOW, async (t) => {
+  const { page, clean } = await open(t, { hash: '#/book/M4.1' });
+  const written = await writtenOf(page);
+  const own = askedOf(written, 'M4.1');
+  // the header's Ask is asked of where the reader stands
+  assert.equal(await page.locator('[data-nav="ask"]').getAttribute('href'), '#/ask/M4.1');
+  let count = await renders(page);
+  await page.click('[data-nav="ask"]');
+  await drawnAfter(page, count);
+  assert.equal(await page.title(), 'Ask about M4.1 Monthly forecast · StockAgent Atlas');
+  assert.equal(await page.locator('[data-nav="ask"]').getAttribute('aria-current'), 'page');
+  assert.deepEqual(await page.$$eval('.askchip', (els) => els.map((e) => [e.dataset.asked, e.getAttribute('href')])),
+    own.map((q) => [q.id, `#/ask/M4.1/${q.id}`]));
+  const picked = own[0];
+  count = await renders(page);
+  await page.click(`.askchip[data-asked="${picked.id}"]`);
+  await drawnAfter(page, count);
+  assert.equal(await hashNow(page), `#/ask/M4.1/${picked.id}`);
+  assert.equal(await page.locator('[data-kind="asked"]').getAttribute('data-answered'), picked.id);
+  assert.equal(await page.locator('[data-kind="asked"] .passages li').count(), picked.passages.length);
+  const shown = await page.$$eval('[data-kind="asked"] .passages li > p:first-child', (els) => els.map((e) => e.textContent));
+  assert.deepEqual(shown.map(squash), picked.passages.map((p) => unticked(shownWords(p.text))));
+  assert.equal(await page.evaluate(() => document.activeElement.className), 'answer-title', 'the answer takes the focus');
+  // a module asks about its parts, grouped, and the whole Atlas about its branches
+  await go(page, '#/ask/M4');
+  const m4 = (await model(page)).modules.find((m) => m.id === 'M4');
+  const ids = ['M4', ...m4.submodules.map((s) => s.id)];
+  assert.deepEqual(sorted(await page.$$eval('.askchip', (els) => els.map((e) => e.dataset.asked))),
+    sorted(ids.flatMap((id) => askedOf(written, id).map((q) => q.id))));
+  await go(page, '#/ask/all');
+  assert.deepEqual(await page.$$eval('.askchip', (els) => els.map((e) => e.getAttribute('href'))),
+    (await model(page)).modules.map((m) => `#/ask/${m.id}`));
+  assert.equal(await page.locator('[data-kind]').count(), 0, 'nothing is answered before a question');
+  clean();
+});
+
+test('a typed question: its own written answer, a near miss only offered, an unknown one said uncovered', SLOW, async (t) => {
+  const { page, clean } = await open(t, { hash: '#/ask/M4.1', size: WIDE });
+  const written = await writtenOf(page);
+  const feed = written.asked.find((q) => q.id === 'price-feed');
+  const type = async (words) => {
+    const count = await renders(page);
+    await page.fill('#ask-input', words);
+    await page.press('#ask-input', 'Enter');
+    await drawnAfter(page, count);
+  };
+  // word for word, in capitals and without its mark: the checked answer, whole
+  await type(shownWords(feed.q).toUpperCase().replace(/\?/g, ''));
+  assert.equal(await page.locator('[data-kind="asked"]').getAttribute('data-answered'), 'price-feed');
+  assert.equal(await page.locator('[data-kind="asked"] .passages li').count(), feed.passages.length);
+  assert.match(await page.locator('main').textContent(), /This is a written question, answered whole\./);
+  // one word changed: never the answer, only the offer of it
+  await type('What happens if the price feed is wrong on the 1st?');
+  assert.equal(await page.locator('[data-kind="asked"]').count(), 0);
+  assert.equal(await page.locator('[data-kind="passages"] .found').count(), 3);
+  assert.match(await page.locator('.answer-title').textContent(), /From passages, not a written answer/);
+  assert.match(await page.locator('main').textContent(), /Did you mean/);
+  assert.equal(await page.locator('.askchip[data-asked="price-feed"]').count() >= 1, true);
+  // every passage shown says where it stands, links there, and names its source or its place
+  for (const item of await page.locator('.found').all()) {
+    assert.ok((await item.locator('.where a').getAttribute('href')).length > 1);
+    assert.ok((await item.locator('p').count()) >= 2);
+  }
+  // Back returns to the earlier question, still typed and answered
+  let count = await renders(page);
+  await page.goBack();
+  await drawnAfter(page, count);
+  assert.equal(await page.locator('[data-kind="asked"]').getAttribute('data-answered'), 'price-feed');
+  assert.match(await page.locator('#ask-input').inputValue(), /PRICE FEED/);
+  // nothing covers this
+  await type('How do I bake sourdough bread?');
+  assert.equal(await page.locator('[data-kind="none"]').count(), 1);
+  assert.match(await page.locator('[data-kind="none"]').textContent(), /No passage in the Atlas covers this/);
+  assert.equal(await page.locator('[data-kind="none"]').getAttribute('role'), 'status');
+  assert.equal(await page.locator('.tier2 button').count(), 1, 'and Ask Claude Code is offered');
+  // an empty question asks nothing and keeps the focus on the box
+  const before = await hashNow(page);
+  await page.fill('#ask-input', '   ');
+  await page.press('#ask-input', 'Enter');
+  assert.equal(await hashNow(page), before);
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'ask-input');
+  // a typed question is only ever text
+  await type('<img src=x onerror=alert(1)> price feed');
+  assert.equal(await page.locator('main img').count(), 0);
+  clean();
+});
+
+test('a chapter’s own box asks about that part, and the same question again is answered again', SLOW, async (t) => {
+  const { page, clean } = await open(t, { hash: '#/book/M4.2' });
+  let count = await renders(page);
+  await page.fill('#ask-here', 'How is the previous session graded?');
+  await page.press('#ask-here', 'Enter');
+  await drawnAfter(page, count);
+  assert.match(await hashNow(page), /^#\/ask\/M4\.2\?q=How\+is\+the/);
+  assert.equal(await page.locator('.ask').getAttribute('data-scope'), 'M4.2');
+  assert.ok(await page.locator('.found').count() > 0);
+  count = await renders(page);
+  await page.click('.askform button');
+  await drawnAfter(page, count);
+  assert.ok(await page.locator('.found').count() > 0);
+  // the developer voice follows the question's address
+  await page.click('.voice button:has-text("Developer")');
+  assert.match(await hashNow(page), /v=dev/);
+  count = await renders(page);
+  await page.click('.askform button');
+  await drawnAfter(page, count);
+  assert.match(await hashNow(page), /v=dev/);
+  clean();
+});
+
+test('Ask Claude Code copies the files and settings the model lists for the part, or hands the packet over', SLOW, async (t) => {
+  const { page, clean } = await open(t, { hash: '#/ask/M4.1?q=What+if+the+price+feed+is+wrong%3F', size: WIDE });
+  const part = partsOf(await model(page)).find((s) => s.id === 'M4.1');
+  await page.evaluate(() => {
+    window.copied = [];
+    Object.defineProperty(navigator, 'clipboard', { configurable: true,
+      value: { writeText: async (words) => { window.copied.push(words); } } });
+  });
+  await page.click('.tier2 button');
+  await page.waitForFunction(() => window.copied.length === 1);
+  const packet = await page.evaluate(() => window.copied[0]);
+  assert.match(packet, /^Answer from this repository and cite file:line\.\nQuestion: What if the price feed is wrong\?\nPart: M4\.1 Monthly forecast/);
+  for (const file of part.python_files) assert.ok(packet.includes(file), file);
+  for (const key of part.config) assert.ok(packet.includes(key), key);
+  assert.match(packet, /\nJobs: rl_monthly_forecast\n/);
+  assert.match(packet, /Passages the Atlas found \(may be incomplete or stale\):\n1\. /);
+  assert.match(await page.locator('.tier2 [role="status"]').textContent(), /Copied/);
+  // a chip's packet carries the question in the developer's words and the answer's claims
+  const written = await writtenOf(page);
+  const feed = written.asked.find((q) => q.id === 'price-feed');
+  await go(page, '#/ask/M4.1/price-feed');
+  await page.click('.tier2 button');
+  await page.waitForFunction(() => window.copied.length === 2);
+  const asked = await page.evaluate(() => window.copied[1]);
+  assert.ok(asked.includes(`Question: ${developerWords(feed.q)}`), asked.slice(0, 200));
+  assert.ok(asked.includes(developerWords(feed.passages[0].text).slice(0, 40)));
+  // tapped on the module's page, the packet is still of the question's own part; the box stays the
+  // reader's own
+  await go(page, '#/ask/M4/price-feed?q=hello');
+  assert.equal(await page.locator('#ask-input').inputValue(), '');
+  await page.click('.tier2 button');
+  await page.waitForFunction(() => window.copied.length === 3);
+  assert.match(await page.evaluate(() => window.copied[2]), /\nPart: M4\.1 Monthly forecast/);
+  // where the clipboard is refused the packet is selected in a box
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true,
+    value: { writeText: async () => { throw new Error('refused'); } } }));
+  await go(page, '#/ask/M4.1?q=again');
+  await page.click('.tier2 button');
+  await page.waitForSelector('.tier2 textarea', { state: 'visible' });
+  const box = await page.locator('.tier2 textarea').evaluate((el) => [el.value, el.selectionStart, el.selectionEnd]);
+  assert.match(box[0], /^Answer from this repository/);
+  assert.deepEqual(box.slice(1), [0, box[0].length], 'selected, ready to copy');
+  assert.match(await page.locator('.tier2 [role="status"]').textContent(), /did not allow copying/);
+  clean();
+});
+
+test('the guide by keyboard: the box, Ask, the answer and a chip', SLOW, async (t) => {
+  const { page, clean } = await open(t, { hash: '#/ask/M4.1', size: WIDE });
+  await tabTo(page, (now) => now.id === 'ask-input');
+  let count = await renders(page);
+  await page.keyboard.type('Can a forecast be redrawn during the month?');
+  await page.keyboard.press('Enter');
+  await drawnAfter(page, count);
+  assert.equal((await focused(page)).cls, 'answer-title');
+  await tabTo(page, (now) => now.cls === 'askchip');
+  count = await renders(page);
+  await page.keyboard.press('Enter');
+  await drawnAfter(page, count);
+  assert.equal((await focused(page)).cls, 'answer-title');
   clean();
 });

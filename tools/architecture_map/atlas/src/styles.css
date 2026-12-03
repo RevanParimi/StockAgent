@@ -65,7 +65,7 @@ a:hover { text-decoration-thickness: 2px; }
 a:active { background-color: var(--lit); color: var(--ink); }
 summary:hover { background-color: var(--sunk); }
 summary:active { background-color: var(--lit); }
-.outline a:active, .uses a:active, .results a:active, .voice button:active, .seg button:active { background: var(--lit); }
+.outline a:active, .uses a:active, .results a:active, .voice button:active, .seg button:active, .askchip:active { background: var(--lit); }
 code { font-family: var(--mono); font-size: 14px; overflow-wrap: anywhere; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 /* the page takes focus after a move, so a bar at its top says where focus is: a ring round
@@ -309,6 +309,26 @@ td:first-child { min-width: 0; }
 .steps li, .checks li, .passages li { margin: 6px 0; }
 .checked, .source { font-size: 13px; }
 .asked-question { background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 6px 12px; margin: 8px 0; }
+
+/* the guide */
+.askform { margin: 12px 0; max-width: 720px; }
+.askform label { display: block; font-size: 14px; color: var(--ink2); }
+.askrow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.askrow input { flex: 1 1 200px; min-width: 0; min-height: 44px; padding: 8px 12px; background: var(--sheet); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; }
+.ask .scope { color: var(--ink2); }
+.ask .scope a { display: inline-block; padding: 4px 0; }
+.askchips { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.askchips li { display: flex; max-width: 100%; }
+.askchip { display: inline-flex; align-items: center; min-height: 44px; min-width: 0; padding: 8px 14px; background: var(--sheet); border: 1px solid var(--line); border-radius: 18px; color: var(--ink); text-decoration: none; font-size: 14px; overflow-wrap: anywhere; }
+.askchip:hover { background: var(--sunk); }
+.askchip:active { background: var(--lit); }
+.answer-title { scroll-margin-top: 4px; }
+.found-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; max-width: 720px; }
+.found { padding: 10px 12px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; overflow-wrap: anywhere; }
+.found .where { font: 600 14px/1.4 var(--sans); margin-top: 0; }
+.found .where a { display: inline-block; padding: 3px 0; }
+.tier2 { margin: 16px 0; max-width: 720px; }
+.tier2 .copybox textarea { max-width: 100%; }
 
 /* search */
 dialog { width: min(640px, calc(100% - 24px)); max-height: min(85vh, calc(100% - 24px)); padding: 16px; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; margin: 8vh auto auto; }

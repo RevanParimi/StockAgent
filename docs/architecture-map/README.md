@@ -17,7 +17,7 @@ Developer documentation: nothing here ships in the app, and the app reads none o
 
 Open `docs/architecture-map/atlas.html` in any current browser. It works offline, asks for
 nothing from the network and keeps only your theme and reading voice, in that browser. Its design
-is [ATLAS-SPEC.md](ATLAS-SPEC.md) and DESIGN.md section 11. What it holds today (ATLAS-3):
+is [ATLAS-SPEC.md](ATLAS-SPEC.md) and DESIGN.md section 11. What it holds today:
 
 - **The Tree:** the 12 modules as branches and their 52 parts as leaves, with data moving along
   the flows. Choose a branch to unfold it; choose a leaf to read its chapter.
@@ -33,8 +33,14 @@ is [ATLAS-SPEC.md](ATLAS-SPEC.md) and DESIGN.md section 11. What it holds today 
 - **The written parts** (why a part exists, a worked example, questions to check yourself,
   asked questions) are written for all 12 modules and their 52 parts (ATLAS-4 to ATLAS-6), in
   `tools/architecture_map/model/curated/atlas/<module>.yaml`; a part added later shows a
-  labelled empty slot until it is written. The Stories and the guide come with ATLAS-7 and
-  ATLAS-8.
+  labelled empty slot until it is written. The Stories come with ATLAS-8.
+- **Ask** (the header's link, and each chapter's section 7): a part's asked questions as chips,
+  and your own question. A written question typed word for word gets its checked answer; anything
+  else gets the three best passages with their sources, labelled as passages, or "not covered".
+  It finds words, not meaning, and often misses ([how often](ATLAS-SPEC.md#as-built-atlas-7)).
+  No model writes an answer and nothing is sent. **Ask Claude Code** copies the part's files,
+  functions, settings and jobs with your question, to paste into Claude Code in the repository
+  ([how it works](ATLAS-SPEC.md#as-built-atlas-7)).
 - **Search** (`Ctrl K`, or the Search button): modules, parts, settings, jobs, routes and files.
   `Enter` opens the first result; the arrows move through them.
 
@@ -45,8 +51,9 @@ which parts are the fruit) are `tools/architecture_map/model/curated/atlas.yaml`
 **Rebuild it** after a change to the model's curated files, a setting's default or a job (the
 same changes that rebuild the map below), after a Python file moves or goes (the Atlas links to
 files, and a test fails on a link that leads nowhere), or after a change to
-`tools/architecture_map/atlas/`, `atlas.yaml`, a written file of `curated/atlas/` or the
-viewer's `lib/flow.js` (the Atlas draws its flowcharts with it):
+`tools/architecture_map/atlas/`, `atlas.yaml`, a written file of `curated/atlas/`, a section of
+the [technical design](../TECHNICAL_DESIGN.md) that a written source cites (the guide searches
+it) or the viewer's `lib/flow.js` (the Atlas draws its flowcharts with it):
 
 ```text
 cd tools/architecture_map/atlas
@@ -66,7 +73,8 @@ against the model, every link, search, deep links, keyboard, both themes, reduce
 part's logic tree and flowchart, the written sections empty and filled, and no overflow at 320,
 390, 1280 and 2200 px in a wider font) and `atlas_logic.test.mjs` (addresses, search, what a
 chapter holds, the tiers, the trees against TREES.md, the written parts' guard, colours and
-contrast, and the rebuild check; no build packages).
+contrast, the rebuild check, and the guide: its 40 golden questions, near misses and packet; no
+build packages).
 
 ## Open the map
 

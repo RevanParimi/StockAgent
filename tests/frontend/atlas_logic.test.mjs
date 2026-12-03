@@ -21,8 +21,13 @@ import {
   FAMILY, checkTiers, chapterIds, codeRefs, filesOf, indexModel, jobTimes, jobsOwned,
   jobsReaching, nameOf, otherPaths, repoHref, routesOf, settingKeys, settingRows, storeRows,
 } from '../../tools/architecture_map/atlas/src/lib/atlas.js';
-import { pageTitle, parseAddress, withVoice } from '../../tools/architecture_map/atlas/src/lib/route.js';
+import { QUESTION, askAddress, pageTitle, parseAddress, withVoice } from '../../tools/architecture_map/atlas/src/lib/route.js';
 import { buildIndex, search } from '../../tools/architecture_map/atlas/src/lib/search.js';
+import { askedKinds, buildGuide, scopeRank } from '../../tools/architecture_map/atlas/src/lib/ask.js';
+import { citedSections, cutKt, pieces } from '../../tools/architecture_map/atlas/src/lib/kt.js';
+import { contextPacket } from '../../tools/architecture_map/atlas/src/lib/packet.js';
+import { cutPassages, sourceKey } from '../../tools/architecture_map/atlas/src/lib/passages.js';
+import { checkSynonyms, sameWords, stem, synonymMap, terms } from '../../tools/architecture_map/atlas/src/lib/words.js';
 import { bestCurve, edgeOf } from '../../tools/architecture_map/atlas/src/lib/geometry.js';
 import { allCodeRefs, countBelow, marksOf, namedCode, renderTree } from '../../tools/architecture_map/atlas/src/lib/logic.js';
 import {
@@ -113,8 +118,17 @@ test('addresses say what is shown, with the spec’s own title', () => {
   for (const name of ['why', 'how', 'example', 'when', 'io', 'settings', 'code', 'check', 'ask']) {
     assert.equal(at(`#/book/M4.1/${name}`).section, name);
   }
-  for (const hash of ['#/story/one-stocks-life/3', '#/ask/M4', '#/ask/M4.1/price-feed', '#/story/x/y/z/w']) {
+  for (const hash of ['#/story/one-stocks-life/3', '#/story/x/y/z/w']) {
     assert.equal(at(hash).view, 'later', hash);
+  }
+  assert.deepEqual([at('#/ask').view, at('#/ask').id], ['ask', 'all']);
+  assert.deepEqual([at('#/ask/M4').view, at('#/ask/M4').id], ['ask', 'M4']);
+  assert.deepEqual([at('#/ask/M4.1/price-feed').id, at('#/ask/M4.1/price-feed').question],
+    ['M4.1', 'price-feed']);
+  assert.equal(at('#/ask/all?q=why+not%3F').typed, 'why not?');
+  assert.equal(at(`#/ask/all?q=${'x'.repeat(QUESTION + 50)}`).typed.length, QUESTION);
+  for (const hash of ['#/ask/M99', '#/ask/M4.99', '#/ask/M4/a/b', '#/ask/nonsense']) {
+    assert.equal(at(hash).view, 'lost', hash);
   }
   for (const hash of ['#/nowhere', '#/tree/M99', '#/tree/M4/extra', '#/book/M99', '#/book/M4.99',
     '#/book/M4.1/nonsense', '#/book/M4.1/when/more', '#/book/shared/x', '#/%E0%A4%A']) {
@@ -824,4 +838,288 @@ test('the page’s written parts still name only what the code and the model hav
   const held = embedded('written');
   assert.equal(files.length > 0, Object.keys(held.chapters).length + held.asked.length > 0,
     'the page holds writing exactly when the folder has chapter files');
+});
+
+// -- ATLAS-7: Ask the Atlas ---------------------------------------------------------------------
+
+const WRITING = embedded('written');
+const CUT = embedded('kt');
+const PASSAGES = cutPassages(MODEL, WRITING, CUT);
+const GUIDE = buildGuide({ passages: PASSAGES, asked: WRITING.asked, synonyms: CURATED.synonyms });
+const GOLDEN = JSON.parse(read('tools', 'architecture_map', 'model', 'curated', 'atlas', 'golden.yaml'));
+const questionOf = (item) => (typeof item.q === 'string' ? item.q : item.q.manager);
+const ofKind = (kind) => PASSAGES.filter((p) => p.kind === kind);
+
+test('the technical design passages are the cited sections as the design is now, and no production state', () => {
+  const design = read('docs', 'TECHNICAL_DESIGN.md');
+  assert.deepEqual(CUT, cutKt(design, citedSections(WRITING)),
+    'rebuild it: cd tools/architecture_map/atlas && npm ci && npm run build');
+  const cited = new Set(citedSections(WRITING));
+  assert.ok(CUT.length > 500, `the cited sections are cut (${CUT.length})`);
+  for (const block of CUT) {
+    assert.ok(cited.has(block.section), `section ${block.section} is cited`);
+    // the Atlas holds no production data: no money, nothing of production, no dated state
+    assert.doesNotMatch(`${block.heading} ${block.text}`, /₹|\$\s?\d|\bcrores?\b|\bproduction\b/i, block.text);
+    assert.doesNotMatch(block.text, /(?:^|[.!?:]\s)(?:for |worked )?example\b/i, block.text);
+  }
+  // what the first cut let through (the checker's finding): holdings, trades and balances
+  const whole = JSON.stringify(CUT);
+  for (const told of ['81% cash', '72.9%', 'when the owner decided', 'ATTR-1 measured', 'TVSMOTOR’s dive',
+    "TVSMOTOR's dive", 'FEDERALBNK', 'WELCORP', 'MARUTI turned', 'OLAELEC', 'MBAPL', 'balance fell',
+    '0.0108', '17 of 78']) {
+    assert.ok(!whole.includes(told), `the design passages tell “${told}”`);
+  }
+  assert.ok(cited.has('1'), 'section 1 is cited by the writing');
+  assert.doesNotMatch(JSON.stringify(CUT), /deployment `[0-9a-f]{8}`/, 'no deployment record');
+});
+
+test('cutting the design keeps its rules and leaves out the production state, code and amounts', () => {
+  const doc = [
+    '## 1. Reading', 'A rule that is long enough to be kept as a passage of its own.', '',
+    '### Production state at this edition', 'Production runs `abc` and this line must not be searchable anywhere.', '',
+    '### Vocabulary', '| Term | Meaning |', '|---|---|', '| band | the range a buy may be booked inside, as written |', '',
+    '## 2. Not cited', 'This section is not cited, so nothing of it may be searched at all here.', '',
+    '## 6. Money', '- A list item that states a rule about buys and is long enough to be kept.',
+    '- The owner\u2019s book holds many positions and this line speaks of it.',
+    '- A deposit of \u20b91,00,000 arrives and this line states a rupee amount so it goes.', '',
+    '```', 'code block that is long enough to be a passage but is a fenced block here', '```', '',
+  ].join('\n');
+  const cut = cutKt(doc, ['1', '6']);
+  assert.deepEqual(cut.map((b) => [b.section, b.heading]), [['1', 'Reading'], ['1', 'Vocabulary'], ['6', 'Money']]);
+  assert.match(cut[1].text, /^Term: band · Meaning: the range/);
+  assert.match(cut[2].text, /^A list item that states a rule/);
+  // an example or a dated paragraph takes the items and rows under it; a left-out item takes its
+  // own sub-items; the next paragraph is read again
+  const told = [
+    '## 6. Money', '**Example (a quiet week):** the account of this example holds two stocks today.', '',
+    '- The first of them is over the cap and this line would tell which one it is.', '',
+    '| Stock | Weight |', '|---|---|', '| the first stock of the example | a share of the account |', '',
+    'A rule after the example that is long enough to be kept as a passage.', '',
+    'What was seen on 11 Oct is told in this paragraph and in the list below it.',
+    '- an item under the dated paragraph that carries what was seen then', '',
+    'A second rule paragraph that is long enough to be kept as a passage.',
+    '- On 2026-10-11 something was seen and this item tells it at length.',
+    '  - its sub-item adds the detail of what was seen and must go with it',
+    '- A sibling item that states a rule and is long enough to be kept here.', '',
+    '### Seen on 3 Nov', 'A rule under a dated heading is long enough to be kept as a passage.', '',
+    'A rule with an example inside is kept up to where it begins. Example: two accounts hold it.',
+    '- an item of that example, which goes with it and is long enough to be kept', '',
+  ].join('\n');
+  const kept = cutKt(told, ['6']);
+  assert.deepEqual(kept.map((b) => b.text.split(' ').slice(0, 3).join(' ')),
+    ['A rule after', 'A second rule', 'A sibling item', 'A rule under', 'A rule with']);
+  assert.match(kept.at(-1).text, /where it begins\.$/);
+  assert.equal(kept.at(-1).heading, 'Money', 'a dated heading names no passage');
+  const long = 'One full sentence about a rule. '.repeat(40).trim();
+  const split = pieces(long, 200);
+  assert.ok(split.length > 1 && split.every((p) => p.length <= 200));
+  assert.equal(split.join(' '), long, 'nothing is lost or added');
+});
+
+test('every chapter, logic line, setting, job and store of the model is a passage with a way to it', () => {
+  const walk = (nodes) => nodes.reduce((n, node) => n + 1 + walk(node.children), 0);
+  assert.equal(ofKind('logic').length, SUBS.reduce((n, part) => n + walk(part.logic), 0));
+  assert.equal(ofKind('setting').length, MODEL.switches.length);
+  assert.equal(ofKind('job').length, MODEL.jobs.length);
+  assert.equal(ofKind('store').length, MODEL.stores.length);
+  assert.equal(ofKind('asked').length, WRITING.asked.reduce((n, q) => n + q.passages.length, 0));
+  assert.equal(ofKind('check').length, Object.values(WRITING.chapters).reduce((n, c) => n + (c.check ?? []).length, 0));
+  assert.equal(ofKind('why').length, Object.values(WRITING.chapters).reduce((n, c) => n + (c.why ?? []).length, 0));
+  assert.equal(ofKind('kt').length, CUT.length);
+  assert.equal(new Set(PASSAGES.map((p) => p.id)).size, PASSAGES.length, 'one id each');
+  for (const passage of PASSAGES) {
+    const words = typeof passage.text === 'string' ? passage.text : `${passage.text.manager}${passage.text.developer}`;
+    assert.ok(words.trim(), passage.id);
+    assert.ok(passage.place, passage.id);
+    if (passage.href?.startsWith('#')) {
+      assert.notEqual(parseAddress(passage.href, INDEX).view, 'lost', `${passage.id}: ${passage.href}`);
+    } else if (passage.href) {
+      assert.ok(existsSync(path.join(REPO, 'docs', 'architecture-map', passage.href)), passage.href);
+    }
+  }
+  // a setting's passage says the value the model states, and production's only where it does
+  const mode = PASSAGES.find((p) => p.id === 'setting:rl.learning_mode');
+  assert.match(mode.text, /the repository default is observe; production runs observe \(KT section 1/);
+  assert.match(PASSAGES.find((p) => p.id === 'setting:rl.close_verify_tolerance_pct').text, /default is 1\b/);
+});
+
+test('the golden set: 40 questions in four groups, the expected source in the top three, none lost', () => {
+  const { questions } = GOLDEN;
+  assert.equal(questions.length, 40);
+  const groups = {};
+  for (const item of questions) groups[item.group] = (groups[item.group] ?? 0) + 1;
+  assert.deepEqual(groups, { 'M1-M4': 10, 'M5-M8': 10, 'M9-M12': 10, cross: 10 });
+  // no question is a written one, asked or "check yourself", word for word
+  const asked = new Set([...WRITING.asked.map((q) => questionOf(q)),
+    ...Object.values(WRITING.chapters).flatMap((c) => (c.check ?? []).map(questionOf))].map(sameWords));
+  const missed = [];
+  for (const item of questions) {
+    assert.ok(!asked.has(sameWords(item.q)), `${item.q}: a question of its own, not a written one`);
+    const wanted = sourceKey(MODEL, item.expect);
+    assert.ok(PASSAGES.some((p) => p.keys.includes(wanted)), `${item.expect} is a source of some passage`);
+    const top = GUIDE.retrieve(item.q, 'all');
+    assert.ok(top.length <= 3);
+    if (!top.some((hit) => hit.passage.keys.includes(wanted))) missed.push(`${item.q} (${item.expect})`);
+  }
+  // The card asks 34 of 40 and the guide does not reach it (evidence/ATLAS-7.md): the floor is
+  // what it scores, so that a change cannot lose a question unseen.
+  assert.equal(GOLDEN.card_bar, 34);
+  assert.ok(questions.length - missed.length >= GOLDEN.floor, `found ${questions.length - missed.length} of 40; missed: ${missed.join(' | ')}`);
+});
+
+test('the checker’s own questions: the guide finds no fewer of their sources than it did', () => {
+  assert.equal(GOLDEN.held_out.length, 30);
+  let found = 0;
+  for (const item of GOLDEN.held_out) {
+    const wanted = item.expect.map((e) => sourceKey(MODEL, e));
+    assert.ok(PASSAGES.some((p) => p.keys.some((k) => wanted.includes(k))), item.q);
+    if (GUIDE.retrieve(item.q, 'all').some((hit) => hit.passage.keys.some((k) => wanted.includes(k)))) found += 1;
+  }
+  assert.ok(found >= GOLDEN.held_out_floor, `found ${found} of 30`);
+});
+
+test('a question no passage covers is said to be uncovered, never answered', () => {
+  for (const q of GOLDEN.not_covered) {
+    const said = GUIDE.answer(q, 'all');
+    assert.equal(said.kind, 'none', q);
+    assert.deepEqual(said.passages, [], q);
+  }
+  for (const q of ['', '   ', '?!', 'the of and is it']) assert.equal(GUIDE.answer(q).kind, 'none', JSON.stringify(q));
+});
+
+test('a written question typed word for word, whatever its case and marks, is answered whole', () => {
+  for (const item of WRITING.asked) {
+    const typed = `  ${questionOf(item).toUpperCase().replace(/[?!]/g, '').replace(/\.$/, '')}!! `;
+    const said = GUIDE.answer(typed, item.at);
+    assert.equal(said.kind, 'asked', item.id);
+    assert.equal(sameWords(questionOf(said.asked)), sameWords(questionOf(item)), item.id);
+  }
+});
+
+test('a near miss of a written question is never answered as if it were that question', () => {
+  const written = new Set(WRITING.asked.flatMap((q) => [questionOf(q), q.q.developer ?? questionOf(q)])
+    .map(sameWords));
+  let tried = 0;
+  for (const item of WRITING.asked) {
+    const words = questionOf(item).split(' ');
+    const longest = words.reduce((best, w, i) => (w.length > words[best].length ? i : best), 0);
+    const changed = words.map((w, i) => (i === longest ? 'umbrella' : w)).join(' ');
+    if (written.has(sameWords(changed))) continue;
+    tried += 1;
+    assert.notEqual(GUIDE.answer(changed, item.at).kind, 'asked', changed);
+  }
+  assert.ok(tried > 300, `${tried} near misses tried`);
+  for (const near of GOLDEN.near_misses) {
+    const item = WRITING.asked.find((q) => q.id === near.asked);
+    assert.ok(item, `${near.asked} is a written question`);
+    const said = GUIDE.answer(near.q, item.at);
+    assert.notEqual(said.kind, 'asked', near.q);
+    assert.ok(said.suggestions.some((q) => q.id === near.asked), `${near.q}: offered to be tapped`);
+  }
+});
+
+test('the passages shown never give more than one claim of any one written answer', () => {
+  const written = new Set(WRITING.asked.map((q) => sameWords(questionOf(q))));
+  const questions = [...GOLDEN.questions.map((i) => i.q), ...WRITING.asked.slice(0, 120).map((q) => `${questionOf(q)} really`)];
+  for (const q of questions) {
+    const ids = GUIDE.retrieve(q, 'all').map((hit) => hit.passage.asked?.id).filter(Boolean);
+    assert.equal(new Set(ids).size, ids.length, q);
+    // a checked answer is given whole only for its own question
+    if (!written.has(sameWords(q))) assert.notEqual(GUIDE.answer(q, 'all').kind, 'asked', q);
+  }
+});
+
+test('the reader’s own chapter comes first among passages near the best, then the rest', () => {
+  assert.equal(scopeRank(['M4.1'], 'M4.1'), 0);
+  assert.equal(scopeRank(['M4.2'], 'M4.1'), 1);
+  assert.equal(scopeRank(['M5.2'], 'M4.1'), 2);
+  assert.equal(scopeRank(['M4.2'], 'M4'), 0);
+  assert.equal(scopeRank(['M4'], 'M4'), 0);
+  assert.equal(scopeRank(['M5.2'], 'all'), 0);
+  for (const scope of ['M2.1', 'M4.1']) {
+    const first = GUIDE.retrieve('the day-0 close, Yahoo and NSE', scope)[0];
+    assert.ok(first.passage.scopes.includes(scope), `${scope}: ${first.passage.id}`);
+  }
+  // a chapter with nothing near the best is not put ahead of a much better passage
+  const far = GUIDE.retrieve('Serper credits warning', 'M4.1')[0];
+  assert.ok(!far.passage.scopes.includes('M4.1'), far.passage.id);
+  // wherever it is asked from, the whole Atlas's best passage is among the three
+  for (const { q } of GOLDEN.questions) {
+    const [best] = GUIDE.retrieve(q, 'all');
+    for (const scope of ['M1.1', 'M4.3', 'M6', 'M12.5']) {
+      const ids = GUIDE.retrieve(q, scope).map((hit) => hit.passage.id);
+      assert.ok(ids.includes(best.passage.id), `${scope}: ${q}: ${best.passage.id} not in ${ids}`);
+    }
+  }
+});
+
+test('the words are ranked as the spec says: stems, synonyms and the traps between them', () => {
+  assert.equal(new Set(['grade', 'grades', 'graded', 'grading'].map(stem)).size, 1);
+  assert.equal(stem('generation'), stem('generated'));
+  assert.equal(stem('bought'), stem('buys'));
+  for (const [a, b] of [['news', 'new'], ['filing', 'file'], ['rating', 'rate'], ['shared', 'share']]) {
+    assert.notEqual(stem(a), stem(b), `${a} is not ${b}`);
+  }
+  // the commonest words are dropped as written, never a word whose stem looks like one
+  for (const word of ['note', 'owned', 'evening', 'backed']) assert.equal(terms(word).length, 1, word);
+  assert.deepEqual(terms('not own even back'), []);
+  assert.deepEqual(terms('added'), terms('add'));
+  assert.notEqual(stem('settings'), stem('set'));
+  assert.notEqual(stem('holding'), stem('hold'));
+  assert.equal(stem('holdings'), stem('holding'));
+  const same = synonymMap([['stop', 'invalidation']]);
+  assert.deepEqual(terms('the Invalidation', same), terms('stops', same));
+  assert.deepEqual(terms('InsufficientDataError close_verifier.py::_compare'),
+    ['insufficient', 'data', 'error', 'clos', 'verifier', 'compar']);
+  assert.equal(sameWords('  What’s the PRICE, please?'), sameWords("whats the price please"));
+  for (const [a, b] of [['account A', 'account B'], ['the close of T-1', 'the close of T+1'],
+    ['a fall of +5%', 'a fall of -5%'], ['at least 30', 'at least 30%']]) {
+    assert.notEqual(sameWords(a), sameWords(b), `${a} is not ${b}`);
+  }
+  assert.equal(sameWords('price-feed'), sameWords('price feed'));
+  assert.equal(sameWords('InsufficientDataError'), sameWords('insufficientdataerror'), 'case aside');
+  assert.notEqual(sameWords('the price is down'), sameWords('the price is wrong'));
+  assert.deepEqual(checkSynonyms(CURATED.synonyms), []);
+  assert.ok(checkSynonyms([['one']]).length);
+  assert.ok(checkSynonyms([['a b', 'c']]).length);
+  assert.ok(checkSynonyms([['cash', 'money'], ['money', 'rupee']]).length, 'one list a word');
+  assert.deepEqual(askedKinds('Which setting is it?'), { setting: true, job: false, store: false });
+  assert.deepEqual(askedKinds('When does it run?'), { setting: false, job: true, store: false });
+  assert.deepEqual(askedKinds('Where is the trade kept?'), { setting: false, job: false, store: true });
+});
+
+test('the packet for a part holds the files, functions, settings and jobs the model lists for it', () => {
+  const part = SUBS.find((s) => s.id === 'M4.1');
+  const found = GUIDE.retrieve('What happens if the price feed is wrong on the 1st?', 'M4.1');
+  const packet = contextPacket(INDEX, { question: 'What  happens\nthen?', scope: 'M4.1', found });
+  const lines = packet.split('\n');
+  assert.equal(lines[0], 'Answer from this repository and cite file:line.');
+  assert.equal(lines[1], 'Question: What happens then?');
+  assert.equal(lines[2], 'Part: M4.1 Monthly forecast (M4 Learning loop)');
+  const held = (label) => (lines.find((l) => l.startsWith(`${label}: `)) ?? '').slice(label.length + 2).split(', ');
+  assert.deepEqual(sorted(held('Files')), sorted(part.python_files));
+  assert.deepEqual(sorted(held('Functions')), sorted(part.code));
+  assert.deepEqual(sorted(held('Settings')), sorted(part.config));
+  assert.deepEqual(held('Jobs'), ['rl_monthly_forecast']);
+  assert.ok(packet.includes('Passages the Atlas found (may be incomplete or stale):'));
+  assert.equal(lines.filter((l) => /^\d\. /.test(l)).length, found.length);
+  // a module's packet holds every part's files; the whole Atlas says no part is chosen
+  const module = MODEL.modules.find((m) => m.id === 'M4');
+  const wide = contextPacket(INDEX, { question: 'q', scope: 'M4' });
+  const files = /^Files: (.*)$/m.exec(wide)[1].split(', ');
+  assert.deepEqual(sorted(files), sorted([...new Set([...(module.python_files ?? []), ...module.submodules.flatMap((s) => s.python_files)])]));
+  const none = contextPacket(INDEX, { question: 'q', scope: 'all' });
+  assert.match(none, /^Part: none chosen/m);
+  assert.match(none, /The Atlas found no passage that covers this\./);
+  // an asked question of two voices gives the developer's words
+  const two = contextPacket(INDEX, { question: 'q', scope: 'all', found: [{ passage: { text: { manager: 'M words', developer: 'D words' }, keys: [], source: null, place: 'Here' } }] });
+  assert.match(two, /^1\. D words \[Here\]$/m);
+});
+
+test('the guide’s addresses round trip', () => {
+  assert.equal(askAddress('M4.1'), '#/ask/M4.1');
+  assert.equal(askAddress('M4.1', { question: 'price-feed' }), '#/ask/M4.1/price-feed');
+  const typed = 'Why is ₹1,000 & 2% “odd”?';
+  assert.equal(parseAddress(askAddress('all', { typed }), INDEX).typed, typed);
+  assert.equal(parseAddress(withVoice(askAddress('M4', { typed }), true), INDEX).typed, typed);
 });

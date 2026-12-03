@@ -2,18 +2,20 @@
 // ATLAS-SPEC.md is its design. Nothing here ships in the app, and the app reads none of it.
 import './styles.css';
 import { checkTiers, indexModel } from './lib/atlas.js';
-import { pageTitle, parseAddress, withVoice } from './lib/route.js';
+import { askAddress, pageTitle, parseAddress, withVoice } from './lib/route.js';
 import { h } from './ui/dom.js';
 import { REDUCED, applyPause, offerPause, togglePause } from './ui/motion.js';
 import { drawWood, treeView } from './ui/tree.js';
 import { branchView, drawStem } from './ui/branch.js';
 import { chapterView, sharedView } from './ui/chapter.js';
 import { setupSearch } from './ui/search.js';
+import { askView } from './ui/ask.js';
 
 const embedded = (id) => JSON.parse(document.getElementById(id).textContent);
 const model = embedded('model');
 const curated = embedded('atlas');
 const written = embedded('written');
+const kt = embedded('kt');
 const problems = checkTiers(model, curated);
 if (problems.length) throw new Error(`curated/atlas.yaml cannot draw this model: ${problems.join('; ')}`);
 
@@ -21,6 +23,7 @@ const root = document.documentElement;
 const main = document.getElementById('main');
 const motionButton = document.getElementById('motion');
 const themeButton = document.getElementById('theme');
+const askLink = document.querySelector('[data-nav="ask"]');
 
 // what the reader chose is kept for them; a blocked store only loses the choice
 const keep = (name, value) => { try { localStorage.setItem(name, value); } catch { /* blocked */ } };
@@ -37,6 +40,7 @@ const ctx = {
   model,
   curated,
   written,
+  kt,
   index: indexModel(model),
   isDev: () => root.dataset.voice === 'developer',
   // the reader's own switch: the one thing about the voice that is kept
@@ -47,6 +51,11 @@ const ctx = {
     root.dataset.rendered = window.location.hash;
   },
   render: () => render(),
+  /** To an address: the same one again changes no hash, so it is drawn again by hand. */
+  go(hash) {
+    if (withVoice(window.location.hash, false) === hash) render();
+    else window.location.hash = hash;
+  },
 };
 
 /** The address of the page shown, marked as shown, so Back and Forward restore its voice. */
@@ -72,7 +81,8 @@ function viewFor(address) {
     case 'branch': return { nav: 'tree', node: branchView(ctx, address.id, address.leaf) };
     case 'chapter': return { nav: 'book', node: chapterView(ctx, address.id, address.section) };
     case 'shared': return { nav: 'book', node: sharedView(ctx) };
-    case 'later': return treeSection(`${address.what === 'story' ? 'The Stories are' : 'The guide is'} not built yet. Here is the whole tree.`);
+    case 'ask': return { nav: 'ask', ...askView(ctx, address) };
+    case 'later': return treeSection('The Stories are not built yet. Here is the whole tree.');
     default: return treeSection('That address was not found. Here is the whole tree.');
   }
 }
@@ -107,6 +117,9 @@ function render() {
   document.getElementById('search').close();
   main.replaceChildren(view.node);
   document.title = pageTitle(address, ctx.index);
+  // Ask is asked of where the reader stands
+  const here = { branch: address.id, chapter: address.id, ask: address.id }[address.view] ?? 'all';
+  askLink.href = askAddress(here);
   for (const way of document.querySelectorAll('[data-nav]')) {
     if (way.dataset.nav === view.nav) way.setAttribute('aria-current', 'page');
     else way.removeAttribute('aria-current');
@@ -117,10 +130,10 @@ function render() {
   offerPause(motionButton);
   // a deep link's section or leaf takes the focus, so the next Tab goes on from there
   const heading = address.section && document.getElementById(`sec-${address.section}`);
-  const target = heading || (address.leaf && main.querySelector('.leafcard.lit'));
+  const target = view.focus || heading || (address.leaf && main.querySelector('.leafcard.lit'));
   if (target && target.getClientRects().length) {
     if (heading) heading.setAttribute('tabindex', '-1');
-    target.scrollIntoView({ block: heading ? 'start' : 'center' });
+    target.scrollIntoView({ block: heading || view.focus ? 'start' : 'center' });
     target.focus({ preventScroll: true });
   } else if (!first) {
     main.focus({ preventScroll: true });

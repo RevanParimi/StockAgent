@@ -273,6 +273,8 @@ StockAgent-main/
 │       │                          #  docs/architecture-map/atlas.html from model.json,
 │       │                          #  model/curated/atlas.yaml and model/curated/atlas/*.yaml
 │       │                          #  (the written parts, held to the model by src/lib/written.js)
+│       │                          #  and cited sections of docs/TECHNICAL_DESIGN.md; "Ask the
+│       │                          #  Atlas" (ATLAS-7): src/lib/{passages,kt,words,ask,packet}.js
 │       └── viewer/                # The map's page (MAP-002): its own npm project (React,
 │                                  #  three.js, ELK): the world, the panel, the day on the
 │                                  #  clock, one stock's trace, the tour, the code galaxy and

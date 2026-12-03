@@ -153,7 +153,7 @@ function codeBody(ctx, id) {
 
 // -- the page ---------------------------------------------------------------------------
 
-function voiceSwitch(ctx) {
+export function voiceSwitch(ctx) {
   const make = (dev, words) => h('button', {
     type: 'button', 'aria-pressed': String(ctx.isDev() === dev), 'data-dev': String(dev),
     onclick: () => ctx.setVoice(dev),

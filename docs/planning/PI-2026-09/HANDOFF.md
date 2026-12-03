@@ -1,15 +1,11 @@
-# Current handoff - 2026-12-03 (ATLAS-6 done: the Atlas's writing is complete; B-200 watchdog silent 6 days after a deadline; standing faults B-194; anonymous reads B-178; email dead since 26 Nov; IPO gate 31 Dec; next ATLAS-7)
+# Current handoff - 2026-12-03 (ATLAS-7 built, not closed: its search finds 30 of 40 against your 34; email dead since 26 Nov; anonymous reads B-178; IPO gate 31 Dec; next ATLAS-8)
 
 ## Now
 
-- **Next: [ATLAS-7](stories/ATLAS-7.md)**, then ATLAS-8. **ATLAS-6 done, not pushed**
-  ([receipt](evidence/ATLAS-6.md); Opus checked, then re-checked): the Atlas's writing is complete,
-  all 12 modules. **A lapsed watchdog deadline is silent for six days** (B-200: the IPO gate's first
-  critical would be 7 Jan). Three map sentences corrected. No product code changed.
-- **MOD-12 deployed 3 Dec 05:37** (`125b673`, `/health` 200, CI green run 47000559473). A fault that
-  happens every day is raised for two days, then never (B-194); a crashed web request or thread
-  misses the warning store (B-95); a refused watchdog notice is not resent (B-195); the OpenRouter
-  low-balance warning cannot fire (B-197, yours below). B-196, B-198, B-199.
+- **Next: [ATLAS-8](stories/ATLAS-8.md).** [ATLAS-7](stories/ATLAS-7.md) is built and committed,
+  **blocked on your search bar** (entry below). ATLAS-6 is done.
+- **MOD-12 deployed 3 Dec 05:37** (`125b673`, `/health` 200, CI green run 47000559473): a daily
+  fault is raised for two days only (B-194); B-95, B-195 to B-199.
 - **Earlier deep dives (B-152 to B-193):** 30 of 91 handlers answer with no sign-in and two name
   the book (**B-178**, below); email dead since 26 Nov (B-156); no alert when a feed or channel dies
   (B-164, B-167, B-172); the audit report's headline is not the advisor's record (39% against 32%,
@@ -31,16 +27,18 @@
 - **Watches not yet read:** `LOG-2-W1`, `W2`, `W3`'s last line. `SA-035-W1`: MOD-12 read its first
   two mornings (`ok`, no key limit, job `ok`), passing so far; not closed. `PR-014-D1` needs its own
   phase, before PR-019 (deadline 15 Dec).
-- **Order:** ATLAS-7 and ATLAS-8; ATLAS-9 at your word; then FIX-037, FIX-039 to FIX-045, FIX-048,
+- **Order:** ATLAS-8; ATLAS-9 at your word (it waits for ATLAS-7 too); then FIX-037, FIX-039 to FIX-045, FIX-048,
   FIX-049 and the queue to PR-010 (PR-019 once `PR-014-D1` is read, and SA-036 step B, come first);
   PR-044 and `PR-032-B1` after `PR-043-W2` (4 Dec; B-62 deploys first).
-- **Production reads:** read-only at your standing word; spending or writing needs yours. **Box:** full
-  suite only via `guarded_suite.py`; thread tests under 100; after a redeploy read `~/devbox/boot.log`.
-- **Git:** unpushed on `main`: ATLAS-6's commit (documents, the map's text and tests; the runner
-  pushes in the next window, 4 Dec 00:10).
+- **Box:** full suite only via `guarded_suite.py`; thread tests under 100; after a redeploy read
+  `~/devbox/boot.log`. Production reads at your standing word are read-only.
+- **Git:** unpushed on `main`: ATLAS-6's and ATLAS-7's commits (the developer page, documents and
+  tests; the runner pushes in the next window, 4 Dec 00:10).
 
 ## Waits for you
 
+- **ATLAS-7's search bar (your target):** say **"accept ATLAS-7 at 30"** (recommended) or **"keep
+  34"** (needs search by meaning, which takes a model: a new card). Silence leaves it blocked.
 - **Standing faults (B-194), optional:** say **"raise standing faults"** and it becomes a small
   card (a fault still happening is named again each week). Silence leaves it in the backlog.
 - **The audit headline (B-188), optional:** say **"fix the audit headline"** and it becomes a
@@ -61,13 +59,12 @@
 - **The IPO verdict gate (31 Dec)** is yours: 14 gradable claims (strong 4 of 4, weak 5 of 10 right);
   a third of the issues are missing and the sample has not grown since 3 Nov (B-168). Judge it, extend it with a dated reason, or fix B-168
   first; after its deadline it alerts weekly, the first on 7 Jan (B-200).
-- **Optional, LOG-2's disposable list** ([DELETIONS.md](../../modules/DELETIONS.md), B-99): chat
-  turns past 7 days, working memory, refused model proposals, push subscriptions and caches. Say
-  if any should change; price files past 550 sessions stay deleted unless you want them.
-- **The Atlas:** open [atlas.html](../../architecture-map/atlas.html): all 12 modules are written; the cards go on unless you redirect. ATLAS-9 waits for "retire the
-  3D map".
-- **[FIX-037](stories/FIX-037.md)** (a failed NSE close kept for the day) stays after the
-  Atlas; say "FIX-037 first" to move it up.
+- **Optional, LOG-2's disposable list** ([DELETIONS.md](../../modules/DELETIONS.md), B-99): say if
+  anything on it should be kept.
+- **The Atlas:** [atlas.html](../../architecture-map/atlas.html) has all 12 modules written, and
+  **Ask** searches them offline. ATLAS-9 waits for "retire the 3D map".
+- **[FIX-037](stories/FIX-037.md)** (a failed NSE close kept for the day): say "FIX-037 first"
+  to move it ahead of the Atlas.
 - **Deferred by you, 28 Nov** (not asked again until you raise them): PR-048's five choices;
   removing the `/analytics` feed with the RL Monitor (it answers without sign-in, SA-032).
 - **PR-018, before its first look** (6 Dec at the earliest): its rule counts dives, not stocks,
@@ -92,6 +89,15 @@ date and deadline are in `config/milestones.yaml`. **14 reads were ready** on 29
 deadline is **4 Dec** (`CLEAN-004-W1`, `FIX-017-W1`, `PR-042-W0`), and a watch past it
 asks you to extend or close. `PR-014-D1`, `R1`, `R2` keep their dates; their baseline note says
 capital changes on the deposit day.
+
+## 3 Dec, morning (autopilot): ATLAS-7 built, its search bar not met
+
+- **Autopilot `1203-0708-p2`** ([receipt](evidence/ATLAS-7.md)). Ask is in the page, with a packet
+  for Claude Code. The right source is in the top three for **30 of 40** golden questions (card:
+  34) and 19 of 30 the Opus check wrote. It read 34 before the check, which found design text
+  telling production facts (cut), sources too broad and synonyms tuned to the questions.
+- **A change to a technical-design section the writing cites needs the Atlas rebuilt** (a test
+  fails until then).
 
 ## 28 Nov, afternoon (autopilot): PR-038's re-read, an early fail
 

@@ -1,8 +1,9 @@
-# Current handoff - 2026-12-03 (FIX-041 done; FIX-042 next, FIX-050 from 10:30 IST 4 Dec; ATLAS-7 waits for your word; email dead since 26 Nov; anonymous reads B-178; IPO gate 31 Dec)
+# Current handoff - 2026-12-03 (FIX-042 built, its replay waits for your word; TOKEN-1 next; FIX-050 from 10:30 IST 4 Dec; ATLAS-7 waits for your word; email dead since 26 Nov; anonymous reads B-178; IPO gate 31 Dec)
 
 ## Now
 
-- **Next: [FIX-042](stories/FIX-042.md)** (its step 1 spends model calls: your word first).
+- **Next: [TOKEN-1](stories/TOKEN-1.md)** (your card of 3 Dec, light). **[FIX-042](stories/FIX-042.md)
+  is built** on `story/FIX-042` (`1024edf`); its replay waits for your word (below).
   **From 10:30 IST Fri 4 Dec, [FIX-050](stories/FIX-050.md) goes first** (RBI's 4 Dec decision;
   until it deploys the rate reads "unavailable"). FIX-040 and FIX-041 are done (`5dc6eeb`,
   `c7509c1`; not deployed; `W1`s 7 Dec). [ATLAS-7](stories/ATLAS-7.md) is **blocked on your search bar**.
@@ -22,17 +23,23 @@
   runs. B-80, B-82.
 - **Watches not yet read:** `LOG-2-W1`, `W2`, `W3`'s last line. `SA-035-W1` passes so far, not
   closed. `PR-014-D1` needs its own phase, before PR-019 (deadline 15 Dec).
-- **Order:** FIX-050 (4 Dec), FIX-042 to FIX-045, FIX-048, FIX-049 and the queue to PR-010 (PR-019 once
+- **Order:** TOKEN-1, FIX-050 (4 Dec), FIX-043 to FIX-045, FIX-048, FIX-049 (FIX-042 once its
+  replay has run) and the queue to PR-010 (PR-019 once
   `PR-014-D1` is read, and SA-036 step B, come first); ATLAS-9 at your word (it waits for ATLAS-7
   too); PR-044 and `PR-032-B1` after `PR-043-W2` (4 Dec; B-62 deploys first).
 - **Box:** suites only via `guarded_suite.py`; thread tests under 100; after a redeploy read
   `boot.log`.
 - **Git:** unpushed on `main`: ATLAS-6 to ATLAS-8, FIX-037 (`6822e26`), FIX-039 (`45852b9`),
   FIX-040 (`5dc6eeb`), FIX-041 (`c7509c1`), records (the runner pushes at 4 Dec 00:10; then
-  check CI and the deploy).
+  check CI and the deploy). FIX-042's code stays on `story/FIX-042` until its review.
 
 ## Waits for you
 
+- **FIX-042's replay (300 model calls, about $0.70):** say **"run the FIX-042 replay"**. It
+  sends the old aggregator prompt, the same again (the model's noise) and each path's own
+  prompt on 20 stored reports a path, and counts how many scores cross the 0.55 floor and how
+  many verdicts leave or join BUY ([receipt](evidence/FIX-042-implementation.md)). A weekday
+  10:00-16:00 or 19:00-23:30 IST, about 45 minutes. Silence leaves FIX-042 waiting.
 - **FIX-037, optional:** refusing a trade on Yahoo's close alone (`close_source`) is a rule only
   you can ask for (recommended no). Silence keeps today's trading.
 - **ATLAS-7's search bar (your target):** say **"accept ATLAS-7 at 30"** (recommended) or **"keep
@@ -85,6 +92,14 @@ date and deadline are in `config/milestones.yaml`. **14 reads were ready** on 29
 deadline is **4 Dec** (`CLEAN-004-W1`, `FIX-017-W1`, `PR-042-W0`), and a watch past it
 asks you to extend or close. `PR-014-D1`, `R1`, `R2` keep their dates; their baseline note says
 capital changes on the deposit day.
+
+## 3 Dec, late night (autopilot): FIX-042 built, its replay waits
+
+- **Autopilot `1203-2201-p5`** ([receipt](evidence/FIX-042-implementation.md)): each path's
+  aggregator prompt names its own stocks and dimensions; the automobile wording stays on the
+  automobile path; the unused weighted-score repeat is gone. 20 of the 32 story tests fail on
+  the old code. The card's step 1 replay is built, not run (your word). TOKEN-1's card and
+  STATE row added.
 
 ## 3 Dec, night (autopilot): FIX-041 accepted
 

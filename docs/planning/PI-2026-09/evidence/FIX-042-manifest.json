@@ -1,0 +1,78 @@
+{
+  "story": "FIX-042",
+  "baseline": "e507553",
+  "revision": "1024edf",
+  "hash_convention": "git blob bytes after .gitattributes normalization (CRLF->LF for text, binary unchanged); verify with scripts/docs/kt_manifest.py verify",
+  "files": [
+    {
+      "path": "docs/TECHNICAL_DESIGN.md",
+      "git_blob": "bd2273f0295bb7180f85079d99a51c95f82cef5e",
+      "sha256": "ebb8eaa3373a072d0cbf3973e2d870ddecd4243001523eb5edd8a49d6fa4a99f"
+    },
+    {
+      "path": "docs/architecture-map/TREES.md",
+      "git_blob": "108a08105a5d3c5114d7b5daeb7e7e938ef09c90",
+      "sha256": "5129b46fe018ce12a7f699760588173dff9339b1aa86dd748944ce8619bb2195"
+    },
+    {
+      "path": "docs/architecture-map/atlas.html",
+      "git_blob": "a21ca71ddfe344064e89bb9c8821dd217c1f56e7",
+      "sha256": "a61f9d131c14e7594bcf90f2dc18947080fc0a4d56b1b13a6dd3ae77a4489a43"
+    },
+    {
+      "path": "docs/architecture-map/index.html",
+      "git_blob": "a0b252f8e07bba7902308b0fea3ca4b0b1af5d35",
+      "sha256": "0ea0537033717d9c3342b9b2382f52e1402c40f32afe89a5ec4d918b963770ef"
+    },
+    {
+      "path": "docs/architecture-map/model.json",
+      "git_blob": "e990ecbe18d4a655eac745ec98141ba1f6853055",
+      "sha256": "1ec6413336741f5c8c04e5e5e6017e173986142d8594697f7568fead8dc522e5"
+    },
+    {
+      "path": "docs/modules/M3-research.md",
+      "git_blob": "8a85516d9abe66008f005ac8bfc4a7ff9d7fce1d",
+      "sha256": "e231565207dd8d948538bebc324a52fec7b55416c7205106a1ee4dfab8dff8c9"
+    },
+    {
+      "path": "scripts/fix042_replay.py",
+      "git_blob": "b0cafd565d054ed4f3021f54c03d1d7c3edb6aee",
+      "sha256": "8d42b4e5a1b8d9e1b822a8a41a61988e84d0edea6e88c255cd92401d811d4288"
+    },
+    {
+      "path": "src/backend/shared/pipeline/signal_aggregator.py",
+      "git_blob": "18347051dd7bbb256591333026215784d4f27da7",
+      "sha256": "04cd4dbee0da4a5c86e57c890729fc28cb3b2c3d21d790cc70fb93475245380a"
+    },
+    {
+      "path": "src/backend/shared/prompts/signal_aggregator.py",
+      "git_blob": "d92963830e9185104934a538b576b5b903cd89e4",
+      "sha256": "89ac71d1181d6ea65ebf6dad6e2ddfad746990b6c5f5086ddfab94363fa49317"
+    },
+    {
+      "path": "tests/unit/sectors/automobile/test_prompts.py",
+      "git_blob": "0bbed16ca7c004ac4d1b7df8531de44977e42ee7",
+      "sha256": "6437a21601178f01f9bd4db146c09e61a0fa6a8eb7ea458f23648efc0f4390b1"
+    },
+    {
+      "path": "tests/unit/test_aggregator_prompt_paths_fix042.py",
+      "git_blob": "2b1110271fa7cee94445823c049d504ccae6ac1d",
+      "sha256": "6403bfd625bed25bed408862167c327455a07c06f78261b21979b4bedb216a35"
+    },
+    {
+      "path": "tests/unit/test_fix042_replay.py",
+      "git_blob": "6439e5f43949d375f4dc98f6c3e27e071495cd63",
+      "sha256": "b3827cc1653403b4bc60417d8ea00c852da394cb4215657c839e8a7b11930d03"
+    },
+    {
+      "path": "tools/architecture_map/model/curated/atlas/M3.yaml",
+      "git_blob": "c3377ea3e45516b95c1c798e074ce300fac698c6",
+      "sha256": "cf9668e1d7cb84561a91337aa9b4700223f1aeb85a6d5a24ee9097a8bc893629"
+    },
+    {
+      "path": "tools/architecture_map/model/curated/modules/M03-research.yaml",
+      "git_blob": "4bbbc54077db0a09bcbaecbf59eb8eb0a69a187f",
+      "sha256": "ba4ae4f04f2869a63ccf3729ea318fa7e42e44c29c9badeec24d003f81d05c68"
+    }
+  ]
+}

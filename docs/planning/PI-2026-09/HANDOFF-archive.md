@@ -7,6 +7,18 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+- **Moved 3 Dec 2026 by FIX-037's review** (from the current section):
+
+- **Next: the fresh-session review of [FIX-037](stories/FIX-037.md)** (Opus), built on
+  `story/FIX-037` ([receipt](evidence/FIX-037-implementation.md)). **ATLAS-8 is done**;
+  [ATLAS-7](stories/ATLAS-7.md) is **blocked on your search bar**.
+
+## 3 Dec, midday (autopilot): FIX-037 built, waits for its review
+
+- **Autopilot `1203-1150-p2`**: NSE fails the review's call, Yahoo ₹131, NSE ₹13,000: sold 5 at
+  ₹131 before, held now. At most 2 NSE asks a day per ticker and date (about 37 min more in an
+  all-day hang). B-202 (low).
+
 - **Moved 3 Dec 2026 by ATLAS-8** (from the current section):
 
 - **Next: [ATLAS-8](stories/ATLAS-8.md).** [ATLAS-7](stories/ATLAS-7.md) is built and committed,

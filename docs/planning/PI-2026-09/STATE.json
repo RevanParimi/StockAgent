@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "FIX-037",
-  "next_task": "FIX-037",
-  "next_phase": "3 Dec: FIX-037 IMPLEMENTED -> review_required on story/FIX-037 (495c522 on 722a8cf; diff 03023e87, manifest 288be721; evidence/FIX-037-implementation.md). NEXT: the fresh-session review of FIX-037 (Opus, REVIEW.md). NOT PUSHED (outside the window): ATLAS-6 to ATLAS-8 and this record; the runner pushes at 4 Dec 00:10, then check CI. ATLAS-7 BLOCKED on the owner ('accept ATLAS-7 at 30'). 4 Dec: CLEAN-004-W1, FIX-017-W1, PR-042-W0 deadlines; PR-043-W2. Read HANDOFF.md.",
+  "active_task": null,
+  "next_task": "FIX-039",
+  "next_phase": "3 Dec: FIX-037 ACCEPTED by its fresh review, merged to main as 6822e26 (evidence/FIX-037-review.md); done, not deployed; watch FIX-037-W1 from 18 Dec. NEXT: FIX-039 (decision path, Opus; stories/FIX-039.md). NOT PUSHED: ATLAS-6 to ATLAS-8, FIX-037 and these records; the runner pushes at 4 Dec 00:10, then check CI. ATLAS-7 BLOCKED on the owner. 4 Dec: CLEAN-004-W1, FIX-017-W1, PR-042-W0 deadlines; PR-043-W2. Read HANDOFF.md.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -503,6 +503,15 @@
       "check": "Read-only: the default user's weekly scorecard of that Sunday, its line 'Shadow shelves' and its stored block (screens recorded, read and maturing; each shadow shelf's lead over the live shelf and over the NIFTY 50, mean, median and screens ahead, and against companies its size; met or not). Re-derive one screen's three means by hand from the auditor's 30-session rows. If a shadow shelf meets the predeclared rule (at least 8 screens; mean and median lead above +1.00 point over both; ahead in at least 60%), ask the owner whether to switch (a new card; nothing switches without the owner's word); if not, record where each stands and read again on the next month's first Sunday. B-151 is fixed or judged before it.",
       "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).",
       "record_in": "docs/planning/PI-2026-09/evidence/SHADOW-1-review.md and STATE/HANDOFF"
+    },
+    {
+      "id": "FIX-037-W1",
+      "story": "FIX-037",
+      "due_ist": "after the tenth weekday 16:30 IST run from the deploy carrying FIX-037 (the merge 6822e26): from Fri 18 Dec 2026 if the runner deploys it on Fri 4 Dec before 16:00 (runs of 4, 7 to 11 and 14 to 17 Dec); deadline Thu 24 Dec. If the deploy is later, the ten runs count from it and the read moves with a dated reason",
+      "status": "pending",
+      "check": "Read-only (evidence/FIX-037-implementation.md, 'Production watch'; evidence/FIX-037-review.md, 'Production check'): railway ssh from StockAgent, a probe that opens nothing for writing and prints counts only, from the default user's advice rows and app_logs. Pass: every advice row written since the deploy has close_source, one of agree, nse or yfinance (counted by value); the '[close_verifier] ... NSE gave no close' lines, counted by day, by ticker and date and by the ask number each names: no line names an ask above 2, and no ticker and date has more than 4 such lines in a day (2 asks in each of the 2 app processes; app_logs has no process column). Counted, not pass rules: for a ticker and date whose ask 1 failed, the advice row's close_source that day (nse or agree means a later ask answered); the 16:30 job's run time on any day with such lines against the day before. A fail becomes a FIX card.",
+      "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).",
+      "record_in": "docs/planning/PI-2026-09/evidence/FIX-037-review.md (a 'Production' section) and STATE/HANDOFF"
     }
   ],
   "status_definitions": {
@@ -3762,20 +3771,19 @@
       "points": 2,
       "priority": "P1",
       "scope": "planned",
-      "status": "review_required",
+      "status": "done",
       "origin": "ATLAS-1's Opus check, 30 Nov 2026 (finding M3), confirmed by the builder by code reading: close_verifier.py::_fetch_nse_session caches a failed fetch for the day, and the post-review portfolio pipeline reads the same key, so a sale or ADD can be judged and booked on a yfinance-only close. Needs NSE failing once and Yahoo wrong on the same day; not reproduced against NSE, not seen in production. Made-up cost example: a Rs 65,420 position sold at about 1% of its price.",
       "depends_on": [],
       "lane": "decision path",
       "review_lane": "decision path: the close a sale or an ADD is judged on and booked at; a fresh-session review (AGENTS.md step 4)",
-      "sequencing_note": "Autopilot 1130-1917-p3, 30 Nov: placed after the Atlas cards and before PR-044, keeping the owner's 29 Nov order (the Atlas ahead of the rest of the queue). The owner may move it up.",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-037-implementation.md",
-      "review_receipt": null,
-      "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_started",
-        "evidence": null
-      },
-      "blocked_reason": null
+      "review_receipt": "docs/planning/PI-2026-09/evidence/FIX-037-review.md",
+      "reviewed_revision": "495c522 (merged to main as 6822e26)",
+      "routed_findings": ["N1 to N3, nits in the implementation receipt and one code comment (concurrent successes: the later one stays; 295 tests, not 296; 'two asks: the review's and the portfolio run's' holds without a re-forecast between them): recorded in the review receipt, no change", "O3: the proposed watch's per-process pass rule cannot be read from app_logs (no process column); FIX-037-W1 reads the ask number each line names instead"],
+      "owner_decision_open": "Optional: refusing a sale or an ADD priced on Yahoo's close alone (NSE gave none) is a rule only the owner can ask for; recommended no; silence keeps today's trading, marked by close_source.",
+      "production_verification": {"status": "pending_deployment", "evidence": "Accepted 3 Dec 2026 by its fresh review; merged as 6822e26, not deployed: it goes out with the runner's next push of main in a job-free window (the full suite first). FIX-037-W1 reads it from Fri 18 Dec, after ten weekday 16:30 IST runs from the deploy."},
+      "blocked_reason": null,
+      "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
     {
       "id": "FIX-039",
@@ -6431,6 +6439,7 @@
     {"date": "2026-12-03", "event": "ATLAS-6 DONE (autopilot 1203-0537-p1, code-server, Sonnet 5.5 at xhigh, from 05:37 IST; light, accepted without a fresh-session review; an Opus subagent checked every item twice: accept after fixes, all fixed; evidence/ATLAS-6.md; base 125b673). The Atlas's writing for M9 to M12 (22 chapters, 116 asked questions); all 12 modules and 52 parts are written. Two wrong map sentences corrected (M10.2 machine routes; M12.1 lapse) and M8's IPO-gate answer. New BACKLOG B-200: a lapsed watchdog deadline is silent for up to six days (reproduced offline). 125b673 deployed (Railway acbb48f2 SUCCESS, /health 200 at 05:45 IST) and CI passed (run 47000559473). No product code changed. Not pushed by this phase (outside the window). next_task ATLAS-7."},
     {"date": "2026-12-03", "event": "ATLAS-7 BUILT, BLOCKED (autopilot 1203-0708-p2, code-server, Sonnet 5.5 at xhigh, from 07:08 IST; light; evidence/ATLAS-7.md; base 96b3a48). Ask the Atlas is in the developer page: asked questions as chips and answered whole, near misses only offered, else three passages or 'not covered', and a context packet for Claude Code; offline. An Opus subagent checked the diff and golden set: accept after fixes (design text embedded in the page told production facts; golden sources too broad and synonyms tuned to the questions; a stemmer fault; off-topic questions shown passages), all fixed. After the fixes the card's bar (34 of 40) is not met: 30 of 40, and 19 of 30 of the checker's own questions. Blocked for the owner's word. No product code changed. Not pushed (outside the window). next_task ATLAS-8."},
     {"date": "2026-12-03", "event": "ATLAS-8 DONE (autopilot 1203-1021-p3, code-server, Sonnet 5.5 at xhigh, from 10:21 IST; light, accepted without a fresh-session review; an Opus subagent checked the diff: accept after fixes; evidence/ATLAS-8.md; base a940e8f). The Atlas has three Stories (one stock's life, a day on the clock, 70 hand-picked money rules), overlays on the tree (money, the day, follow a stock) and a glossary of six words. Fixed: the check's findings (the money list now counts every line it passes over; tooltip, tall and low screens, wording) and a spacing fault of every chapter's logic tree. B-201 routed. Cut at 11:25 at the account's limit before its checks; autopilot 1203-1125-p1 (Opus) ran the guards and the full suite (PASS, 9,155 + 62 browser) and committed. No product code changed. Not pushed by this phase. next FIX-037."},
-    {"date": "2026-12-03", "event": "FIX-037 IMPLEMENTED -> review_required (autopilot 1203-1150-p2, code-server, Opus 5.5 at xhigh, about 11:50-12:30 IST; receipt evidence/FIX-037-implementation.md). story/FIX-037 = 495c522 on 722a8cf (one commit; diff 03023e87, manifest 288be721, 11 files, mismatches []). The NSE close day-cache keeps only an answer with a close; a failed ask is logged at WARNING and asked again, at most 2 asks a day for each ticker and date, counted under a lock before the ask; the advice row records close_source (agree, nse, yfinance = unchecked). The card's example reproduced on 722a8cf through the real pipeline (NSE fails the review's ask: EXIT, 5 sold at Rs 131 = Rs 655) and fixed (HOLD at Rs 13,000), in record and enforce. 12 new tests, 10 fail on 722a8cf; full suite PASS on 495c522 (9,167 passed, 5 skipped, 1 xfailed + 62 browser). Worst case: one more NSE ask per ticker and date, up to about 37 min in an all-day hang. B-116's close part done; new B-202 (low). Refusing Yahoo-only trades is the owner's (recommended no; silence keeps today). Box check exit 0; origin/main 125b673, CI green."}
+    {"date": "2026-12-03", "event": "FIX-037 IMPLEMENTED -> review_required (autopilot 1203-1150-p2, code-server, Opus 5.5 at xhigh, about 11:50-12:30 IST; receipt evidence/FIX-037-implementation.md). story/FIX-037 = 495c522 on 722a8cf (one commit; diff 03023e87, manifest 288be721, 11 files, mismatches []). The NSE close day-cache keeps only an answer with a close; a failed ask is logged at WARNING and asked again, at most 2 asks a day for each ticker and date, counted under a lock before the ask; the advice row records close_source (agree, nse, yfinance = unchecked). The card's example reproduced on 722a8cf through the real pipeline (NSE fails the review's ask: EXIT, 5 sold at Rs 131 = Rs 655) and fixed (HOLD at Rs 13,000), in record and enforce. 12 new tests, 10 fail on 722a8cf; full suite PASS on 495c522 (9,167 passed, 5 skipped, 1 xfailed + 62 browser). Worst case: one more NSE ask per ticker and date, up to about 37 min in an all-day hang. B-116's close part done; new B-202 (low). Refusing Yahoo-only trades is the owner's (recommended no; silence keeps today). Box check exit 0; origin/main 125b673, CI green."},
+    {"date": "2026-12-03", "event": "FIX-037 ACCEPTED by its fresh review -> done (autopilot 1203-1227-p3, code-server, Opus 5.5 at xhigh, from about 12:27 IST; evidence/FIX-037-review.md). Reviewed 495c522 (digest 03023e87 and manifest 288be721 verified); merged to main as 6822e26 (no code differs from the reviewed revision). Nine nearby files 295 passed at 495c522 and on main after the merge; the story's tests fail on 722a8cf on the price itself ((131, EXIT) against (13,000, HOLD)); 7 scratch adversarial cases passed (a client that fails to start is counted; a 0, NaN or negative close is not kept; a third caller after two failures gets Yahoo's close as before). Guards OK. No critical, high or medium finding; N1 to N3 nits recorded; O1 a re-forecast can take the second ask; O3 the watch's per-process rule replaced by the ask number each line names. Watch FIX-037-W1 added (from 18 Dec). Production verification pending_deployment (the runner's next window). Next FIX-039."}
   ]
 }

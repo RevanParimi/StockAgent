@@ -1,10 +1,11 @@
-# Current handoff - 2026-12-03 (FIX-037 waits for its fresh review; ATLAS-7 for your word; email dead since 26 Nov; anonymous reads B-178; IPO gate 31 Dec)
+# Current handoff - 2026-12-03 (FIX-037 accepted; next FIX-039; ATLAS-7 for your word; email dead since 26 Nov; anonymous reads B-178; IPO gate 31 Dec)
 
 ## Now
 
-- **Next: the fresh-session review of [FIX-037](stories/FIX-037.md)** (Opus), built on
-  `story/FIX-037` ([receipt](evidence/FIX-037-implementation.md)). **ATLAS-8 is done**;
-  [ATLAS-7](stories/ATLAS-7.md) is **blocked on your search bar**.
+- **Next: [FIX-039](stories/FIX-039.md)** (decision path, Opus). **FIX-037 is done**
+  ([review](evidence/FIX-037-review.md); `6822e26`, **not deployed**): a failed NSE close is asked
+  again, at most twice a day for each ticker and date; every advice row says where its close came
+  from. `FIX-037-W1` from 18 Dec. [ATLAS-7](stories/ATLAS-7.md) is **blocked on your search bar**.
 - **MOD-12 deployed 3 Dec 05:37** (`125b673`, `/health` 200, CI green run 47000559473): a daily
   fault is raised for two days only (B-194); B-95, B-195 to B-199.
 - **Earlier deep dives (B-152 to B-193):** anonymous reads (**B-178**, below); email dead since
@@ -23,18 +24,19 @@
   runs. B-80, B-82.
 - **Watches not yet read:** `LOG-2-W1`, `W2`, `W3`'s last line. `SA-035-W1` passes so far, not
   closed. `PR-014-D1` needs its own phase, before PR-019 (deadline 15 Dec).
-- **Order:** FIX-037's review, FIX-039 to FIX-045, FIX-048, FIX-049 and the queue to PR-010 (PR-019 once
+- **Order:** FIX-039 to FIX-045, FIX-048, FIX-049 and the queue to PR-010 (PR-019 once
   `PR-014-D1` is read, and SA-036 step B, come first); ATLAS-9 at your word (it waits for ATLAS-7
   too); PR-044 and `PR-032-B1` after `PR-043-W2` (4 Dec; B-62 deploys first).
 - **Box:** full suite only via `guarded_suite.py`; thread tests under 100; after a redeploy read
   `~/devbox/boot.log`. Production reads at your standing word are read-only.
-- **Git:** unpushed on `main`: ATLAS-6 to ATLAS-8 and FIX-037's record (the runner pushes in the
-  next window, 4 Dec 00:10; then check CI). FIX-037's code waits on `story/FIX-037` (local).
+- **Git:** unpushed on `main`: ATLAS-6 to ATLAS-8 and FIX-037 (the merge `6822e26`) with its
+  records (the runner pushes in the next window, 4 Dec 00:10; then check CI and FIX-037's deploy).
 
 ## Waits for you
 
-- **FIX-037, optional:** a trade on Yahoo's close alone (NSE gave none) is now marked; refusing
-  such trades is a rule only you can ask for (recommended no). Silence keeps today's trading.
+- **FIX-037, optional:** a trade on Yahoo's close alone (NSE gave none) is now marked
+  (`close_source`); refusing such trades is a rule only you can ask for (recommended no). Silence
+  keeps today's trading.
 - **ATLAS-7's search bar (your target):** say **"accept ATLAS-7 at 30"** (recommended) or **"keep
   34"** (needs search by meaning, which takes a model: a new card). Silence leaves it blocked.
 - **Standing faults (B-194), optional:** say **"raise standing faults"** and it becomes a small
@@ -85,12 +87,6 @@ date and deadline are in `config/milestones.yaml`. **14 reads were ready** on 29
 deadline is **4 Dec** (`CLEAN-004-W1`, `FIX-017-W1`, `PR-042-W0`), and a watch past it
 asks you to extend or close. `PR-014-D1`, `R1`, `R2` keep their dates; their baseline note says
 capital changes on the deposit day.
-
-## 3 Dec, midday (autopilot): FIX-037 built, waits for its review
-
-- **Autopilot `1203-1150-p2`**: NSE fails the review's call, Yahoo ₹131, NSE ₹13,000: sold 5 at
-  ₹131 before, held now. At most 2 NSE asks a day per ticker and date (about 37 min more in an
-  all-day hang). B-202 (low).
 
 ## 3 Dec, morning (autopilot): ATLAS-7 built, its search bar not met
 

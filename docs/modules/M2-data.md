@@ -163,7 +163,7 @@ out** the top-level folders `market_cache/`, `tavily_cache/`, `nse/`, `macro_new
 `ipo.json` and `index_constituents.json` in `market_cache/` belong to M8 and M6; `data/events/`
 to M7.
 
-**Kept in memory only, so gone at a restart [C]:** NSE closes for the day (failures included),
+**Kept in memory only, so gone at a restart [C]:** NSE closes for the day (a failed ask is not kept: it is asked again, twice at most a day for each ticker and date, FIX-037),
 NSE market flows for the day (an empty answer included), fund momentum for the week, commodity
 prices for the day, the repo rate for up to 60 days and the rubber figure for 4 hours.
 
@@ -176,7 +176,7 @@ prices for the day, the repo rate for up to 60 days and the rubber figure for 4 
 | `data_health` (file and table) | each section's status, source, date and reason | yes |
 | `decision_gate.jsonl` (M3) | `stale_price` and identity reasons | yes |
 | `llm_calls` | the macro news reviewer's calls (`macro_reviewer`) | yes |
-| **DEBUG lines** | NSE close fetch failed; NSE FII/DII, bulk and event fetch failed; ATR, peak-close and volume-ratio failures | **never written** (B-116) |
+| **DEBUG lines** | NSE FII/DII, bulk and event fetch failed; ATR, peak-close and volume-ratio failures (a failed NSE close is a WARNING since FIX-037) | **never written** (B-116) |
 
 **Line prefixes:** `[close_verifier]`, `[yfinance]`, `[bundle_builder]`, `[serper]`, `[tavily]`,
 `[NseIndiaApi]`, `[NseKeyRegistry]`, `[bhavcopy]`, `[corporate_action_list]`,
@@ -297,7 +297,7 @@ railway ssh "cd /app && zgrep -h -o '\[macro\] RBI .*' data/logs/console/<day>.l
 
 Cards, on the money path: **FIX-038**, **FIX-039**, **FIX-040** (above).
 [FIX-037](../planning/PI-2026-09/stories/FIX-037.md) (a failed NSE close kept for the day)
-was already queued.
+is done: a failure is asked again.
 
 Each other question is a [BACKLOG](../planning/PI-2026-09/BACKLOG.md) entry:
 

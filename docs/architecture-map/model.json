@@ -1914,7 +1914,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 705,
+   "lines": 706,
    "owner": "M5.1",
    "path": "core/portfolio/pipeline.py"
   },
@@ -1934,7 +1934,7 @@
     "core/intelligence/rl/nse_calendar.py",
     "core/intelligence/rl/workflows/daily_review.py"
    ],
-   "lines": 70,
+   "lines": 72,
    "owner": "M2.1",
    "path": "core/portfolio/pricing.py"
   },
@@ -2781,7 +2781,7 @@
     "services/data/fetchers/nse_client.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py"
    ],
-   "lines": 246,
+   "lines": 281,
    "owner": "M2.1",
    "path": "services/data/fetchers/close_verifier.py"
   },
@@ -3808,7 +3808,7 @@
   },
   {
    "imports": [],
-   "lines": 283,
+   "lines": 289,
    "owner": "M5",
    "path": "src/backend/shared/schemas/portfolio.py"
   },
@@ -11214,8 +11214,8 @@
   ]
  },
  "stamp": {
-  "commit": "125b6737c948db865922e28dbd5527256cf3261d",
-  "uncommitted_code": false
+  "commit": "722a8cf05492438499bdb62d384413e6c3166352",
+  "uncommitted_code": true
  },
  "stores": [
   {

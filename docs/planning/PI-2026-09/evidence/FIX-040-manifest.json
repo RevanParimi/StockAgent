@@ -1,0 +1,73 @@
+{
+  "story": "FIX-040",
+  "baseline": "8556240",
+  "revision": "005452f",
+  "hash_convention": "git blob bytes after .gitattributes normalization (CRLF->LF for text, binary unchanged); verify with scripts/docs/kt_manifest.py verify",
+  "files": [
+    {
+      "path": "docs/TECHNICAL_DESIGN.md",
+      "git_blob": "b017a0f7b560ee57edf96479cefe1080a105ffda",
+      "sha256": "0727ed50bbbba3d57fdcb2aedfe92b329136b6e6859a7c941e002b2f3f7780c5"
+    },
+    {
+      "path": "docs/architecture-map/TREES.md",
+      "git_blob": "6aa02c24420eef7bfa3cd97256e33e1b239aaadc",
+      "sha256": "8911dabf406f095fc1c42eb0821d7a7f13a94d48ccfd4af3650da5169de4a1c0"
+    },
+    {
+      "path": "docs/architecture-map/atlas.html",
+      "git_blob": "84de2a64bd729c9b5fe3f5747414cbd414f26e0a",
+      "sha256": "b4992c3768c0e33f4a52a1b4707e16751b53bb388a0f16981ca78639183eb829"
+    },
+    {
+      "path": "docs/architecture-map/model.json",
+      "git_blob": "3870c6876bc7ab2860f695043d27555709f6251b",
+      "sha256": "f517cf04311641854077194e50c6279dc7e52952a2dcacc13abac8ff389eee1f"
+    },
+    {
+      "path": "docs/modules/M2-data.md",
+      "git_blob": "6a125f3872998e6670e9b88819e95a6f772c3b0f",
+      "sha256": "6c5a67ed405382e4a0acd1e0962e7c47627cbf2efd777569b49fd9e7fd0bea1d"
+    },
+    {
+      "path": "scripts/ci/broad_except_baseline.txt",
+      "git_blob": "117abbbc1d2f6410982f571c7e05daf414aa5624",
+      "sha256": "f63fa04c09d8189fd98b3f3277fd1e620f6fafec7f846633b59c8733d139f101"
+    },
+    {
+      "path": "services/data/context/bundle_builder.py",
+      "git_blob": "0c7a859168ede204fdd45a11ef47f034df24ec4f",
+      "sha256": "3601b6a3b2e8716301db3240597a725f874be9cf25128a177c4497b550f813b4"
+    },
+    {
+      "path": "services/data/fetchers/macro.py",
+      "git_blob": "2197b80ddc630d66a0bf485e5d297b200babf79f",
+      "sha256": "730c702586ce6945b39058c79b72fd6d18fb4c5bd1b90c857c1c0aa1574e30b0"
+    },
+    {
+      "path": "src/backend/shared/config/settings/base.py",
+      "git_blob": "f0d95fda4864f23be4ddf1663bf39bfeb05274be",
+      "sha256": "1981d3e82b03ddd9f788f501471f3b985fa3c28dafc9b66790f7fcc27f0d979c"
+    },
+    {
+      "path": "tests/integration/test_data_fetchers.py",
+      "git_blob": "5bf07f177c139f6d24c1eb2a366d22f005489632",
+      "sha256": "df53533c207ff90cc6ce6961baeb279366083a5637b754854336d94a04d8b7ac"
+    },
+    {
+      "path": "tests/unit/shared/test_data_health_contract.py",
+      "git_blob": "3572939293662f7d9f4c042ee0e8354a4b8ff92f",
+      "sha256": "692f1ff8afb03fd3ce48c418b862e7d444095eef89ffedf12dc4f4d0b5d3f999"
+    },
+    {
+      "path": "tests/unit/test_macro_rate_fix040.py",
+      "git_blob": "f2b28e8b33ddc8868ec87aad2f481aa647b032b6",
+      "sha256": "2afa76de912e57d9d2987a25d77f2af547da0f7d9706016aed30a5d58f210ac1"
+    },
+    {
+      "path": "tools/architecture_map/model/curated/atlas/M2.yaml",
+      "git_blob": "a71b969cd69fb072bab59af44b8842df6bfed49f",
+      "sha256": "93e23a25062db713ea749eb25688dad549b632c298f37bcbfc5396928187feb8"
+    }
+  ]
+}

@@ -14,6 +14,11 @@ a missing or old corporate-action list (`corporate_actions: ...`) and each
 company of the universe marked inside the signals' 252 sessions
 (`price_basis:<SYMBOL> <why>`).
 
+FIX-039: the bulk and block deal cache is read through `usable_bulk_block`:
+`bulk_block: ...` checks name a cache that does not say what it covers, a
+kind not shown whole for its window, and a failed refresh; with less than
+three quarters of the window covered the signal is dark.
+
 Persistence: {DISCOVERY_DATA_DIR}/screens/{screen_date}_screen.json
 (screen_date = the EOD store's latest session, not the wall-clock date).
 """
@@ -35,7 +40,7 @@ from core.discovery.price_view import latest_session_since, read_view
 from core.discovery.signals import compute_signals
 from core.discovery.universe import build_universe, companies_only
 from services.data.fetchers.bhavcopy import load_listing
-from services.data.fetchers.bulk_block import load_bulk_block
+from services.data.fetchers.bulk_block import load_bulk_block, usable_bulk_block
 from services.data.fetchers.corporate_action_list import load_action_list
 from services.data.stores import record_archive
 from services.data.stores.eod_store import EodStore
@@ -81,9 +86,10 @@ def run_screen(on: date | None = None) -> ScreenResult:
         logger.info("[discovery.screen] %d EQ symbols excluded as not companies (%s)",
                     len(excluded), dict(Counter(excluded.values())))
 
-    bulk_cache = load_bulk_block()
-    if bulk_cache.get("degraded") and not bulk_cache.get("deals"):
-        bulk_cache = None            # fully dark, not just stale
+    # FIX-039: the deal cache is read only while it says it covers enough of
+    # its window; what it lacks is named either way.
+    bulk_cache, bulk_checks = usable_bulk_block(load_bulk_block())
+    screen_checks += bulk_checks
     bulk_cache = view.deals_in_basis(bulk_cache)
     # FIX-034: each company whose prices the view marked inside the signals' window.
     screen_checks += view.named(universe, latest_session_since(window, _SIGNAL_SESSIONS))

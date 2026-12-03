@@ -616,7 +616,7 @@
     "services/data/stores/eod_store.py",
     "src/backend/shared/schemas/discovery.py"
    ],
-   "lines": 185,
+   "lines": 194,
    "owner": "M6.1",
    "path": "core/discovery/ipo_tracker.py"
   },
@@ -658,7 +658,7 @@
     "services/data/stores/record_archive.py",
     "src/backend/shared/schemas/discovery.py"
    ],
-   "lines": 179,
+   "lines": 185,
    "owner": "M6.2",
    "path": "core/discovery/screen.py"
   },
@@ -2770,7 +2770,7 @@
    "imports": [
     "services/data/fetchers/nse_client.py"
    ],
-   "lines": 127,
+   "lines": 297,
    "owner": "M2.4",
    "path": "services/data/fetchers/bulk_block.py"
   },
@@ -11214,7 +11214,7 @@
   ]
  },
  "stamp": {
-  "commit": "722a8cf05492438499bdb62d384413e6c3166352",
+  "commit": "91d7e1bf53a44aba05b8e09b1cd071ef9c1e7ff1",
   "uncommitted_code": true
  },
  "stores": [

@@ -7,7 +7,9 @@ over what's available — dark-signal pattern):
 
   listing_evidence 0.40  last close vs issue price (fallback: first cached close)
   delivery_trend   0.20  mean delivery% last 5 sessions vs prior sessions
-  bulk_accum       0.15  net same-side bulk/block accumulation > 0
+  bulk_accum       0.15  net same-side bulk/block accumulation > 0 (dark, flag
+                         `bulk_dark`, when the deal cache does not cover enough
+                         of its window: FIX-039)
   subscription     0.25  (qib_weight*qib_x + retail_x)/(qib_weight+1), capped at 50x
 
 Guards (before scoring): >=5 sessions on the tape, close >= DISCOVERY_MIN_PRICE,
@@ -24,7 +26,8 @@ import pandas as pd
 
 from core.config import settings
 from backend.shared.schemas.discovery import DiscoveryCandidate, LockinEvent
-from services.data.fetchers.bulk_block import load_bulk_block, net_accumulation
+from services.data.fetchers.bulk_block import (load_bulk_block, net_accumulation,
+                                                 usable_bulk_block)
 from services.data.fetchers.ipo import load_ipo_cache
 
 logger = logging.getLogger(__name__)
@@ -82,10 +85,13 @@ def build_ipo_candidates(
         if window is None:
             from services.data.stores.eod_store import EodStore
             window = EodStore().load_window(end=on, sessions=90)
+        # FIX-039: a deal cache that does not cover enough of its window
+        # leaves bulk_accum out (renormalised over the rest), as a dark signal.
         try:
-            bulk_net = net_accumulation(load_bulk_block())
+            bulk_cache, _ = usable_bulk_block(load_bulk_block())
+            bulk_net = None if bulk_cache is None else net_accumulation(bulk_cache)
         except Exception:
-            bulk_net = {}
+            bulk_net = None
 
         out: list[DiscoveryCandidate] = []
         for rec in listings:
@@ -117,7 +123,10 @@ def build_ipo_candidates(
                 scores["delivery_trend"] = _clip01(0.5 + (last5 - prior) / 20.0)
 
             # institutional adds via bulk/block net accumulation
-            scores["bulk_accum"] = 1.0 if bulk_net.get(sym, 0.0) > 0 else 0.0
+            if bulk_net is None:
+                flags.append("bulk_dark")
+            else:
+                scores["bulk_accum"] = 1.0 if bulk_net.get(sym, 0.0) > 0 else 0.0
 
             # subscription: QIB weighted 3x retail (spec §6.2); optional
             qib, retail = rec.get("qib_x"), rec.get("retail_x")

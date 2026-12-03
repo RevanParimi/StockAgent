@@ -156,7 +156,7 @@ is `data/discovery` (`base.py:968`, `config.yaml:681`).
 | `shadow_shelves.jsonl` | one row a run day: the live shelf's additions and the two shadow shelves. **Absent in production** (SHADOW-1 not deployed) | none | `shadow_shelves.record_run` (`shadow_shelves.py:250-322`) | the monthly scorecard (`results.py:1133`) |
 | `screens/<screen date>_screen.json` | one screen: universe size, shortlist size, up to 60 candidates (close, composite, signal ranks), every rejection with its gates, `dark_signals`, `degraded_checks`. 21 files, 10 Jul to 27 Nov, never pruned | 0.31 MB | `screen._persist` (`screen.py:155-168`); a second run on the same session keeps what the first held in `data/archive/discovery/screens/` | the auditor's screen lane, the watchdog (`checks.py:773`), `GET /discovery/screen/latest`, the dive record, `scripts/screen_cut.py` |
 
-**Caches of public data it fills** (listed as caches in DELETIONS.md; a failed fetch keeps the old file, except two: a failed insider run writes `complete: false` and no nets, and a failed bulk-deal fetch writes the old deals again with `degraded: true` and a new `fetched_at`):
+**Caches of public data it fills** (listed as caches in DELETIONS.md; a failed fetch keeps the old file, except two: a failed insider run writes `complete: false` and no nets, and a failed bulk-deal fetch writes the old deals again with `degraded: true` and a new `fetched_at`; since FIX-039, not deployed, with their own `fetched_at` and a `refresh_error`):
 
 | File | What | Size | Written | Also read by |
 |---|---|---|---|---|
@@ -164,7 +164,7 @@ is `data/discovery` (`base.py:968`, `config.yaml:681`).
 | `insider_trades.json` | each filing in the 28-day window with its trades (no names), each company's net, and the run's counts (`complete`, `unread`, `failed`) | 0.11 MB | each run (`insider.py:249`); written over whole, filings outside the window drop | the screen's insider signal only |
 | `corporate_actions.json` | NSE's corporate-action list for every mainboard equity since the store's first session: 5,021 rows, 11 Sep 2024 to 1 Dec 2026 | 0.54 MB | the weekday 19:00 job and each run (`corporate_action_list.py:91-136`) | the price view: the screen, the deep dive, buy candidates |
 | `surveillance.json` | the newest NSE surveillance report: 3,599 securities, as of 30 Nov | 0.15 MB | the screen's guards **and the autopilot at each buy** (`autopilot.py:120`; its write at 17:47 IST on 1 Dec is not a discovery run's) | the guards; `autopilot.surveillance_issue` (M5.3) |
-| `data/market_cache/bulk_block.json` | four weeks of bulk and block deals: 140 | 18 KB | each run (`bulk_block.py:83-116`; the path is relative to `/app`, which puts it on the volume) | the screen's bulk signal, the IPO tracker |
+| `data/market_cache/bulk_block.json` | four weeks of bulk and block deals: 140 | 18 KB | each run (`bulk_block.py:195-244`; the path is relative to `/app`, which puts it on the volume) | the screen's bulk signal, the IPO tracker |
 
 **Also read, kept by others:** the EOD price files (`data/market_cache/bhavcopy/`, 550 files, 104.7 MB, M2;
 `EodStore().load_window`), the IPO calendar cache (`ipo.json`, M8), the score history (verdict shadow, M3), the
@@ -218,7 +218,7 @@ Checked against [DELETIONS.md](DELETIONS.md) at `e83c523`. The guard sees one de
 | An idea's fields before a re-dive, and ideas that left | `shelf.py:578-592` (`save`) | kept in `shelf.dropped.jsonl` first, by symbol | listed (C2); **the archive folder does not exist yet in production** **[M]**: no write since the 2 Dec deploy |
 | A second run's screen over the first (same session) | `screen.py:155-168` | what the first held that the second lacks, kept in `…/screens/<date>_screen.dropped.jsonl` | listed (C2) |
 | The insider cache, whole, each run: filings outside the 28-day window; the earlier nets when a run is not complete | `insider.py:188-253` | a cache; a failed run writes `complete: false` and no nets (so the signal is dark until a complete one) **[C]** | listed ("the insider filings cache") |
-| The listing, surveillance report, corporate-action list and bulk-deal cache | `bhavcopy.py:212-216`, `surveillance.py:139-147`, `corporate_action_list.py:130-136`, `bulk_block.py:112-116` | each written over by a newer fetch; a failed fetch keeps the old file | listed ("caches of public or fetched data") |
+| The listing, surveillance report, corporate-action list and bulk-deal cache | `bhavcopy.py:212-216`, `surveillance.py:139-147`, `corporate_action_list.py:130-136`, `bulk_block.py:237-243` | each written over by a newer fetch; a failed fetch keeps the old file | listed ("caches of public or fetched data") |
 | Price files beyond 550 sessions | `bhavcopy.py::sync_recent` calls `EodStore.prune` (`eod_store.py:111`) at the end of each sync | the oldest day's file, once a day | listed; **a setting of `discovery.history_days: 0` would delete them all** (B-96) |
 | The paper tree's files, overwritten in place by paper reviews | `prediction_store.py` (M4) | the earlier version, kept in `data/rl/paper/archive/predictions/` (C2) | listed; the folders of dropped ideas are **never removed** |
 | `.tmp` files, replaced atomically | every writer above | none | not records |

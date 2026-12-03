@@ -803,3 +803,13 @@ watches:
     due: 2026-12-07
     deadline: 2026-12-10
     action: "STATE pending_production_checks, row FIX-040-W1, has the command and the pass rule."
+
+  - id: FIX-041-W1
+    story: FIX-041
+    title: "Each advice row names its stop's market-cap bucket, each stop inside its bucket's range, few caps unread"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-07
+    due: 2026-12-07
+    deadline: 2026-12-10
+    action: "STATE pending_production_checks, row FIX-041-W1, has the command and the pass rule."

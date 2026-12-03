@@ -7,6 +7,15 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+- **Moved 3 Dec 2026 by FIX-041's review** (from the current section):
+
+## 3 Dec, night (autopilot): FIX-041 built, its review next
+
+- **Autopilot `1203-2108-p3`** ([receipt](evidence/FIX-041-implementation.md)): each stop is
+  clamped to its holding's free-float bucket (unread: mid, with a WARNING); the advice row names it.
+- **The replay** (read-only): 30 holdings, 5 large, 12 mid, 13 small; **no first-run sale**, so
+  the merge needs no word from you. B-206.
+
 - **Moved 3 Dec 2026 by FIX-040's review** (from the current section):
 
 - **Next: [FIX-040](stories/FIX-040.md)'s fresh review** (Opus;

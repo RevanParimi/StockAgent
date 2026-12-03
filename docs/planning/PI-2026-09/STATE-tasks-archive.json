@@ -2962,6 +2962,13 @@
       "fields": {
         "sequencing_note": "Autopilot 1201-0154-p1: after FIX-039, keeping the owner's 29 Nov order. The owner may move it up."
       }
+    },
+    {
+      "id": "FIX-041",
+      "moved": "2026-12-03",
+      "fields": {
+        "sequencing_note": "After FIX-040. A first-run sale in its replay waits for the owner's word."
+      }
     }
   ]
 }

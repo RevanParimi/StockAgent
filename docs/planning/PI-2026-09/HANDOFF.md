@@ -1,11 +1,11 @@
-# Current handoff - 2026-12-03 (FIX-041's review next; FIX-050 from 10:30 IST 4 Dec; ATLAS-7 waits for your word; email dead since 26 Nov; anonymous reads B-178; IPO gate 31 Dec)
+# Current handoff - 2026-12-03 (FIX-041 done; FIX-042 next, FIX-050 from 10:30 IST 4 Dec; ATLAS-7 waits for your word; email dead since 26 Nov; anonymous reads B-178; IPO gate 31 Dec)
 
 ## Now
 
-- **Next: [FIX-041](stories/FIX-041.md)'s fresh review** (`47bb5fe` on `story/FIX-041`). **From
-  10:30 IST Fri 4 Dec, [FIX-050](stories/FIX-050.md)** is the next new story (RBI's 4 Dec
-  decision; until it deploys the rate reads "unavailable"). FIX-040 is done (`5dc6eeb`, not
-  deployed; `W1` 7 Dec). [ATLAS-7](stories/ATLAS-7.md) is **blocked on your search bar**.
+- **Next: [FIX-042](stories/FIX-042.md)** (its step 1 spends model calls: your word first).
+  **From 10:30 IST Fri 4 Dec, [FIX-050](stories/FIX-050.md) goes first** (RBI's 4 Dec decision;
+  until it deploys the rate reads "unavailable"). FIX-040 and FIX-041 are done (`5dc6eeb`,
+  `c7509c1`; not deployed; `W1`s 7 Dec). [ATLAS-7](stories/ATLAS-7.md) is **blocked on your search bar**.
 - **MOD-12 deployed 3 Dec** (`125b673`, CI green run 47000559473): B-194 to B-199.
 - **Deep dives (B-152 to B-193):** B-178 and B-156 (below); no alert when a feed or channel dies
   (B-164, B-167, B-172); B-188; 1 matured dive in 4 ungraded ([FIX-049](stories/FIX-049.md)).
@@ -22,13 +22,14 @@
   runs. B-80, B-82.
 - **Watches not yet read:** `LOG-2-W1`, `W2`, `W3`'s last line. `SA-035-W1` passes so far, not
   closed. `PR-014-D1` needs its own phase, before PR-019 (deadline 15 Dec).
-- **Order:** FIX-041's review, FIX-050 (4 Dec), FIX-042 to FIX-045, FIX-048, FIX-049 and the queue to PR-010 (PR-019 once
+- **Order:** FIX-050 (4 Dec), FIX-042 to FIX-045, FIX-048, FIX-049 and the queue to PR-010 (PR-019 once
   `PR-014-D1` is read, and SA-036 step B, come first); ATLAS-9 at your word (it waits for ATLAS-7
   too); PR-044 and `PR-032-B1` after `PR-043-W2` (4 Dec; B-62 deploys first).
 - **Box:** suites only via `guarded_suite.py`; thread tests under 100; after a redeploy read
   `boot.log`.
 - **Git:** unpushed on `main`: ATLAS-6 to ATLAS-8, FIX-037 (`6822e26`), FIX-039 (`45852b9`),
-  FIX-040 (`5dc6eeb`), records (the runner pushes at 4 Dec 00:10; then check CI and the deploy).
+  FIX-040 (`5dc6eeb`), FIX-041 (`c7509c1`), records (the runner pushes at 4 Dec 00:10; then
+  check CI and the deploy).
 
 ## Waits for you
 
@@ -85,12 +86,11 @@ deadline is **4 Dec** (`CLEAN-004-W1`, `FIX-017-W1`, `PR-042-W0`), and a watch p
 asks you to extend or close. `PR-014-D1`, `R1`, `R2` keep their dates; their baseline note says
 capital changes on the deposit day.
 
-## 3 Dec, night (autopilot): FIX-041 built, its review next
+## 3 Dec, night (autopilot): FIX-041 accepted
 
-- **Autopilot `1203-2108-p3`** ([receipt](evidence/FIX-041-implementation.md)): each stop is
-  clamped to its holding's free-float bucket (unread: mid, with a WARNING); the advice row names it.
-- **The replay** (read-only): 30 holdings, 5 large, 12 mid, 13 small; **no first-run sale**, so
-  the merge needs no word from you. B-206.
+- **Autopilot `1203-2148-p4`** ([review](evidence/FIX-041-review.md)): no critical, high or
+  medium finding; merged as `c7509c1`. Low F1: the bucket follows the day's price, so a fall
+  widens the stop before it fires (2 of 5 large holdings); B-206 has the trigger and the fix.
 
 ## 3 Dec, morning (autopilot): ATLAS-7 built, its search bar not met
 

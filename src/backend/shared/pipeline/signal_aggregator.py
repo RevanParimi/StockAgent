@@ -1,7 +1,8 @@
 ﻿"""
 agents/signal_aggregator.py
 ============================
-Signal Aggregator — the final stage of the Automobile Agent pipeline.
+Signal Aggregator — the final stage of every analysis path (FIX-042: its prompt
+names the path's own stocks and dimensions).
 
 Responsibilities:
   1. Apply configured weights to each sub-agent's score
@@ -70,6 +71,19 @@ def extract_valuation_fields(agent_outputs: dict[str, AgentOutput]) -> dict:
         "discount_reason": str(discount_reason) if discount_reason else None,
         "recovery_catalysts": recovery_catalysts,
     }
+
+
+def path_dimensions(sector: str, agent_outputs: dict) -> tuple[list[str], bool]:
+    """FIX-042: the dimensions the aggregator's prompt names for `sector`'s
+    path, in its spec's order, and whether the path asks the valuation
+    extras. A sector without a spec (none reaches here in production: it gets
+    no analysis first) names the dimensions it was handed, with no extras."""
+    from backend.shared.pipeline.unified_analyst import SECTOR_SPECS
+
+    spec = SECTOR_SPECS.get(sector)
+    if spec is None:
+        return list(agent_outputs), False
+    return list(spec.classes), bool(spec.has_valuation_extras)
 
 
 class SignalAggregator:
@@ -163,8 +177,13 @@ class SignalAggregator:
         # Build narrative block from agent outputs (new: enables cross-agent synthesis)
         narrative_block = self._build_narrative_block(agent_outputs)
 
-        system_prompt = P.SYSTEM_PROMPT
-        user_prompt = P.AGGREGATION_PROMPT.format(
+        # FIX-042: the prompt names this path's stocks and dimensions (its
+        # spec in SECTOR_SPECS, the one list), never another path's.
+        dimensions, valuation_extras = path_dimensions(sector, agent_outputs)
+        system_prompt, user_prompt = P.build_prompts(
+            sector=sector,
+            dimensions=dimensions,
+            valuation_extras=valuation_extras,
             ticker=ticker,
             company_name=company_name,
             agent_scores_block=agent_scores_block,

@@ -208,7 +208,7 @@ asked:
     at: M3
     q: Are there known faults a reader of a verdict should know about?
     passages:
-      - {text: "The aggregator's prompt tells the model every stock is an Indian automobile stock with nine automobile analysts, whichever path ran (story FIX-042). Its effect on scores is not measured.", source: "shared/prompts/signal_aggregator.py::SYSTEM_PROMPT"}
+      - {text: "The aggregator's prompt names the path's own stocks and dimensions; before story FIX-042 every path was told it judged an Indian automobile stock with nine automobile analysts. How far that moved scores is measured by the story's replay.", source: "shared/prompts/signal_aggregator.py::build_prompts"}
       - {text: "A dimension the model says it has no data for is still scored and counted (story FIX-043).", source: "unified_analyst.py::UnifiedAnalyst.run · shared/pipeline/signal_aggregator.py::SignalAggregator.run"}
   - id: m3-replay
     at: M3

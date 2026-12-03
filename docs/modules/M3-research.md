@@ -13,7 +13,7 @@ Card [MOD-3](../planning/PI-2026-09/stories/MOD-3.md). How each fact was found:
 
 | Card | In one line | Step |
 |---|---|---|
-| [**FIX-042**](../planning/PI-2026-09/stories/FIX-042.md) | The second model call, which writes the conviction score and the model's own verdict that every new position needs, tells the model every stock is an Indian automobile stock with nine automobile analysts. 640 of 770 analyses were not | invest |
+| [**FIX-042**](../planning/PI-2026-09/stories/FIX-042.md) | The second model call, which writes the conviction score and the model's own verdict that every new position needs, told the model every stock is an Indian automobile stock with nine automobile analysts. 640 of 770 analyses were not. Its prompt now names each path's own stocks and dimensions (1.5) | invest |
 | [**FIX-043**](../planning/PI-2026-09/stories/FIX-043.md) | A dimension the model says it has no data for is still scored, mostly above neutral, and counted. On the generic path 5 reports in 30 days (all older than the kept model verdict) read BUY only because of such dimensions | invest |
 
 ## 1. In one tree
@@ -216,18 +216,20 @@ path's weights name exactly its dimensions and add to 1 **[L]**.
 | renewable_energy | fundamentals .25, business .25, valuation .15, sentiment_policy .15, technical .10, risk .10 |
 | generic | fundamentals .18, business .14, valuation .14, technical .12, macro .12, risk .12, management .09, earnings .09 |
 
-**One prompt for all five paths (FIX-042)** (`backend/shared/prompts/signal_aggregator.py`) **[C]**:
+**Each path's own prompt (FIX-042)** (`backend/shared/prompts/signal_aggregator.py::build_prompts`)
+**[C]**: the system prompt names the path's stocks (`SECTOR_LABELS`) and lists the path's own
+dimensions from `SECTOR_SPECS`, with their count. The automobile example (`sales_demand` against
+`raw_materials`) and the `valuation_catalyst` extras are asked on the automobile path only. The
+answer's shape no longer asks for the weighted scores the code ignored; it keeps every key the
+parser reads.
 
-- the system prompt says "for **Indian automobile stocks**" and "**nine specialist agents**"
-  (`:8`), and lists them;
-- the instructions reason with `sales_demand` and `raw_materials` (`:45`);
-- the answer's shape asks the model to repeat those nine keys with scores (from `:65`). The
-  code ignores the repeat and uses its own weighted scores.
-
-A banking run really is sent this **[L]**. In 30 days, **11 of 640 non-automobile reports**
-name an automobile-only dimension (`sales_demand`, `raw_materials`, ...) in their resolved
-conflicts or top risks: banking 3, IT 5, generic 3 **[M]**. How far the framing moves
-`final_score` or `model_verdict` is **not measured**: that needs a paired run, which spends.
+**Before FIX-042, one prompt served all five paths:** "for **Indian automobile stocks**", "**nine
+specialist agents**" listed, instructions reasoning with `sales_demand` and `raw_materials`, and an
+answer shape repeating the nine keys with scores. A banking run really was sent this **[L]**.
+In 30 days, **11 of 640 non-automobile reports** name an automobile-only dimension
+(`sales_demand`, `raw_materials`, ...) in their resolved conflicts or top risks: banking 3, IT 5,
+generic 3 **[M]**. How far the framing moved `final_score` or `model_verdict` is **not measured**
+yet: FIX-042's paired replay (`scripts/fix042_replay.py`) measures it, and it spends.
 
 **The two verdicts disagree often.** Reports that kept a model verdict (since PR-047), 30
 days **[M]**:
@@ -392,7 +394,7 @@ Production: no environment variable overrides any model, token or timeout settin
 | A re-forecast's analysis raises | the current envelope is kept (`generate_forecast.py::regenerate_envelope`) | an ERROR, unless it was "no analysis" | |
 | The analysis log fails to be built or its folder made | it is not guarded and runs after the score row is saved, so the caller gets a plain exception (`analysis_logger.py::log_analysis`) **[C]**, not seen | the caller's line | |
 | The chat tool's run raises | the exception's text is handed to the chat model (`ui_data.py:2162`) | nothing | B-126 |
-| The framing of call 2 | not measured | nothing | FIX-042 |
+| The framing of call 2 before FIX-042 | not measured | nothing | FIX-042's replay |
 | The score row cannot be written | the analysis still returns | a WARNING | readers see the older row |
 | The gate cannot be computed | abstain | an ERROR | |
 | A person gives up while data is fetched or the analyst runs | the analyst is paid for; nothing saved | nothing | B-126 |

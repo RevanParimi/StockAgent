@@ -1,17 +1,14 @@
-# Current handoff - 2026-12-03 (FIX-041 next; FIX-050 from 10:30 IST 4 Dec; ATLAS-7 waits for your word; email dead since 26 Nov; anonymous reads B-178; IPO gate 31 Dec)
+# Current handoff - 2026-12-03 (FIX-041's review next; FIX-050 from 10:30 IST 4 Dec; ATLAS-7 waits for your word; email dead since 26 Nov; anonymous reads B-178; IPO gate 31 Dec)
 
 ## Now
 
-- **Next: [FIX-041](stories/FIX-041.md)** (decision path). **From 10:30 IST Fri 4 Dec,
-  [FIX-050](stories/FIX-050.md) comes first** (after a review that waits): RBI's 4 Dec decision
-  into `RBI_REPO_RATE_*`; until it deploys the analyst reads the rate as "unavailable". **FIX-040
-  is done** ([review](evidence/FIX-040-review.md); `5dc6eeb`, not deployed; `FIX-040-W1` 7 Dec).
-  [ATLAS-7](stories/ATLAS-7.md) is **blocked on your search bar**.
-- **MOD-12 deployed 3 Dec 05:37** (`125b673`, `/health` 200, CI green run 47000559473): a daily
-  fault is raised for two days only (B-194); B-95, B-195 to B-199.
-- **Earlier deep dives (B-152 to B-193):** anonymous reads (**B-178**, below); email dead since
-  26 Nov (B-156); no alert when a feed or channel dies (B-164, B-167, B-172); the audit headline
-  (B-188); about 1 matured dive in 4 gets no grade ([FIX-049](stories/FIX-049.md)).
+- **Next: [FIX-041](stories/FIX-041.md)'s fresh review** (`47bb5fe` on `story/FIX-041`). **From
+  10:30 IST Fri 4 Dec, [FIX-050](stories/FIX-050.md)** is the next new story (RBI's 4 Dec
+  decision; until it deploys the rate reads "unavailable"). FIX-040 is done (`5dc6eeb`, not
+  deployed; `W1` 7 Dec). [ATLAS-7](stories/ATLAS-7.md) is **blocked on your search bar**.
+- **MOD-12 deployed 3 Dec** (`125b673`, CI green run 47000559473): B-194 to B-199.
+- **Deep dives (B-152 to B-193):** B-178 and B-156 (below); no alert when a feed or channel dies
+  (B-164, B-167, B-172); B-188; 1 matured dive in 4 ungraded ([FIX-049](stories/FIX-049.md)).
 - **PR-037's catch-up ran 2 Dec** ([receipt](evidence/PR-037-implementation.md)): the shelf is full
   at 45, about 18 wait to be bought; [FIX-048](stories/FIX-048.md), B-162.
 - **Deployed 3 Dec:** [FIX-047](evidence/FIX-047.md) (`W1` from Sat 5 Dec 16:00; no row yet is
@@ -25,19 +22,18 @@
   runs. B-80, B-82.
 - **Watches not yet read:** `LOG-2-W1`, `W2`, `W3`'s last line. `SA-035-W1` passes so far, not
   closed. `PR-014-D1` needs its own phase, before PR-019 (deadline 15 Dec).
-- **Order:** FIX-041, FIX-050 (4 Dec), FIX-042 to FIX-045, FIX-048, FIX-049 and the queue to PR-010 (PR-019 once
+- **Order:** FIX-041's review, FIX-050 (4 Dec), FIX-042 to FIX-045, FIX-048, FIX-049 and the queue to PR-010 (PR-019 once
   `PR-014-D1` is read, and SA-036 step B, come first); ATLAS-9 at your word (it waits for ATLAS-7
   too); PR-044 and `PR-032-B1` after `PR-043-W2` (4 Dec; B-62 deploys first).
-- **Box:** full suite only via `guarded_suite.py`; thread tests under 100; after a redeploy read
-  `~/devbox/boot.log`.
+- **Box:** suites only via `guarded_suite.py`; thread tests under 100; after a redeploy read
+  `boot.log`.
 - **Git:** unpushed on `main`: ATLAS-6 to ATLAS-8, FIX-037 (`6822e26`), FIX-039 (`45852b9`),
   FIX-040 (`5dc6eeb`), records (the runner pushes at 4 Dec 00:10; then check CI and the deploy).
 
 ## Waits for you
 
-- **FIX-037, optional:** a trade on Yahoo's close alone (NSE gave none) is now marked
-  (`close_source`); refusing such trades is a rule only you can ask for (recommended no). Silence
-  keeps today's trading.
+- **FIX-037, optional:** refusing a trade on Yahoo's close alone (`close_source`) is a rule only
+  you can ask for (recommended no). Silence keeps today's trading.
 - **ATLAS-7's search bar (your target):** say **"accept ATLAS-7 at 30"** (recommended) or **"keep
   34"** (needs search by meaning, which takes a model: a new card). Silence leaves it blocked.
 - **Standing faults (B-194), optional:** say **"raise standing faults"** and it becomes a small
@@ -88,6 +84,13 @@ date and deadline are in `config/milestones.yaml`. **14 reads were ready** on 29
 deadline is **4 Dec** (`CLEAN-004-W1`, `FIX-017-W1`, `PR-042-W0`), and a watch past it
 asks you to extend or close. `PR-014-D1`, `R1`, `R2` keep their dates; their baseline note says
 capital changes on the deposit day.
+
+## 3 Dec, night (autopilot): FIX-041 built, its review next
+
+- **Autopilot `1203-2108-p3`** ([receipt](evidence/FIX-041-implementation.md)): each stop is
+  clamped to its holding's free-float bucket (unread: mid, with a WARNING); the advice row names it.
+- **The replay** (read-only): 30 holdings, 5 large, 12 mid, 13 small; **no first-run sale**, so
+  the merge needs no word from you. B-206.
 
 ## 3 Dec, morning (autopilot): ATLAS-7 built, its search bar not met
 

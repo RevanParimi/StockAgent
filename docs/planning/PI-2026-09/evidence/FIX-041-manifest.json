@@ -1,0 +1,73 @@
+{
+  "story": "FIX-041",
+  "baseline": "b1eecdb",
+  "revision": "47bb5fe",
+  "hash_convention": "git blob bytes after .gitattributes normalization (CRLF->LF for text, binary unchanged); verify with scripts/docs/kt_manifest.py verify",
+  "files": [
+    {
+      "path": "core/portfolio/advisor.py",
+      "git_blob": "042cc7341220d5e83191f7c5a513bb9b2be432e3",
+      "sha256": "f25c2f983c27cab10092ce89c28655c65d4b7f7891b917bf60ad29e1ea03a211"
+    },
+    {
+      "path": "core/portfolio/cases.py",
+      "git_blob": "e2045bf5a74247f25e173142aded570692389e6e",
+      "sha256": "09454dff3aa86c8a3ef34ca5608abda9b32b711be71182a0821b7434bea2301a"
+    },
+    {
+      "path": "core/portfolio/narrator.py",
+      "git_blob": "a620dde22cab21a335e3f75255c94feaddfc9fea",
+      "sha256": "2962cb3b7a8cc21d1897b4402f763ac16a9d41101a9af24ecc20c755e9cf3767"
+    },
+    {
+      "path": "core/portfolio/pipeline.py",
+      "git_blob": "d0523f775213522614363c11a92ac87346ecc14d",
+      "sha256": "b19f089ebfb1d78361a6411ab00ab1926b3665564c810c4ea4b0e956f4df776b"
+    },
+    {
+      "path": "docs/AUTOPILOT_GUIDE.md",
+      "git_blob": "d5306ea7b9b9255af46fd5f6658fe6eb9190308e",
+      "sha256": "370449535ae3feb72af11dc6ee86f9d314fa498307a5cec8d87c6acfe4d5adff"
+    },
+    {
+      "path": "docs/TEAM_TESTING_GUIDE.md",
+      "git_blob": "bfb71633bff062a7b271e61670b5b72f0531a420",
+      "sha256": "21f2086538c6d450cae41ccc283474393eda46f343a11938d1bd04206dd926a4"
+    },
+    {
+      "path": "docs/architecture-map/TREES.md",
+      "git_blob": "72f5463c21b1781e561ab72c08761895bb118e0e",
+      "sha256": "6b741f396596eb140a0a129ad4924ea63446467faa9739eae4855a5bb437beff"
+    },
+    {
+      "path": "docs/architecture-map/model.json",
+      "git_blob": "86822b97cdbe92eb3dcecbd0dee248423f673bee",
+      "sha256": "0e2f5d34ab274f87a87709218e6bcfcb2e57e1843846ef117796da26cdea48fb"
+    },
+    {
+      "path": "services/data/fetchers/surveillance.py",
+      "git_blob": "771b7a9367198260b33b63ff771ce76f0a44e9f0",
+      "sha256": "c6666822cfc366775a225505fb060df264341e2d29b4fca03d9218211147ca72"
+    },
+    {
+      "path": "src/backend/shared/schemas/portfolio.py",
+      "git_blob": "452290670f0d305127914eccd1bc4f7af3f3c9af",
+      "sha256": "1fae07b388cb10fb2baf7f670f52f7259ea8d1bcb2e8a766966afe5702af8df2"
+    },
+    {
+      "path": "tests/conftest.py",
+      "git_blob": "03acd75e6f6f1e25f818335aa8912dd8f82b3792",
+      "sha256": "7e6faf77dc26b58f87aeb0fada654c3d665fed53785b1a438e4afadae125e07d"
+    },
+    {
+      "path": "tests/unit/test_portfolio_advisor.py",
+      "git_blob": "9848980ce182a694b1f535999311aab582ae25f6",
+      "sha256": "da4f133e7a247dd9b0e0417b1dca09013913dddfca41fd96579815962b08c958"
+    },
+    {
+      "path": "tests/unit/test_stop_bucket_fix041.py",
+      "git_blob": "75329f6175a8f77ec4efbaa204606c8920581f9a",
+      "sha256": "6015ea71da21700e9222231df49815a660b4fc5ac43cf275c9d813eca4480140"
+    }
+  ]
+}

@@ -149,7 +149,7 @@ operational control.
 | Ticker resolution and bank statements | Managed tickers resolve to themselves, and the four banks' fundamentals read `ok`. TATAELXSI's October envelope, built on a wrong resolution, was regenerated on 2026-10-05. | Verified 2026-10-02 from review logs |
 | Sector benchmarks | Each sector's technicals are measured against its own index. Yahoo returns no data for `^CNXAUTO` or `^CNXENERGY`, so automobile and renewable-energy correlations read "unavailable". | Verified 2026-10-10 from the 7–9 Oct review logs |
 | Listing-day closes | The nightly audit grades listing-day IPO rows: 4 graded and none skipped on 2026-10-01. | Verified 2026-10-01 |
-| Price-history readers, deal cache, macro figures | **Three things do not work as sections 4, 5, 6 and 8 describe (found 1 Dec 2026).** (1) Yahoo's history comes with two-level columns, which these readers do not handle: every stop on the 536 advice rows from July to November is the 12% floor, no trailing-stop sale has fired, none of 17 investment cases has a price level, and the thesis-review trigger is 1.5% for every stock ([FIX-038](planning/PI-2026-09/stories/FIX-038.md), which fixes it in the code; production keeps the floor until it is deployed). (2) The bulk and block deal cache is cut at 70 rows a kind (inferred from the rows): the 27 Nov screen gave all 60 candidates the same bulk/block rank ([FIX-039](planning/PI-2026-09/stories/FIX-039.md)). (3) The analyst's repo rate came out as four different values from 31 Oct to 30 Nov ([FIX-040](planning/PI-2026-09/stories/FIX-040.md)). | Read-only production reads, 1 Dec, and the saved Railway logs ([M2 deep dive](modules/M2-data.md)) |
+| Price-history readers, deal cache, macro figures | **Three things do not work as sections 4, 5, 6 and 8 describe (found 1 Dec 2026).** (1) Yahoo's history comes with two-level columns, which these readers do not handle: every stop on the 536 advice rows from July to November is the 12% floor, no trailing-stop sale has fired, none of 17 investment cases has a price level, and the thesis-review trigger is 1.5% for every stock ([FIX-038](planning/PI-2026-09/stories/FIX-038.md), which fixes it in the code; production keeps the floor until it is deployed). (2) The bulk and block deal cache is cut at 70 rows a kind (NSE's JSON answer stops at 70 rows, oldest first; measured 3 Dec): the 27 Nov screen gave all 60 candidates the same bulk/block rank ([FIX-039](planning/PI-2026-09/stories/FIX-039.md), which fixes it in the code, waiting for its review; production keeps the cut cache until it is deployed). (3) The analyst's repo rate came out as four different values from 31 Oct to 30 Nov ([FIX-040](planning/PI-2026-09/stories/FIX-040.md)). | Read-only production reads, 1 Dec, and the saved Railway logs ([M2 deep dive](modules/M2-data.md)) |
 | Chat brief scope | Chat's brief tool reads only the caller's portfolio. The owner gets the owner's brief; a member account with no holdings is told there is no brief yet and sees none of the owner's. | Verified 2026-10-11, the owner's check with a member account |
 | Score history | Nothing wrote it from 21 Apr 2026 (`ce1eeb5`) to 15 Oct, while 1,082 analyses with a verdict were logged in `run_summaries`. On 2026-10-16 at 08:24 IST the owner ran the backfill: 1,082 rows, 83 stocks, runs 26 Aug to 15 Oct, each marked as copied and removable, with a backup next to `scores.db`. No live row existed then. Rows written by live analyses await the probe after the 16 Oct 16:30 review. | Owner's backfill run, 2026-10-16 (counts only); read-only probe, 2026-10-15 ([PR-001 review](planning/PI-2026-09/evidence/PR-001-review.md)) |
 | Delivery | Outbound SMTP has worked since a plan upgrade on 2026-09-21. The outbox records transport acceptance; user receipt is not observable. Whether `RESEND_API_KEY` is set was not inspected. | Section 10 |
@@ -3471,7 +3471,19 @@ breakout 0.15, bulk and block buying 0.15, nearness to the 52-week high with
 relative strength 0.10, and insider buying 0.10. The weights are relative:
 the blend is renormalised over the signals available that week. An
 unavailable signal is left out and named in the screen's `dark_signals`, with
-its reason in `degraded_checks`; it is never scored neutral. The
+its reason in `degraded_checks`; it is never scored neutral. The bulk and
+block deals (FIX-039, `services/data/fetchers/bulk_block.py`) are read from the
+CSV download of NSE's deal report, which its JSON answer is not: that one
+stops at 70 rows, oldest first. A kind's four weeks count as whole only when
+asking again from the window's start to the first day present, and from the
+last day present to the window's end, finds no more rows there; an answer cut
+at either end by a row limit of any size shows there, and an answer of one day
+cannot be shown whole at all. A kind not shown whole keeps only the deals of
+the days it does show whole and says which those are. The signal reads the
+cache while each kind covers at least three quarters of its window
+(`MIN_COVERED_SHARE`), and names what a kind lacks in `degraded_checks`
+(`bulk_block: ...`); below that, and for a cache that does not say what it
+covers, it is dark. The
 `discovery.shortlist_size` (120) best-ranked companies take the per-symbol
 checks below, and the `discovery.max_candidates` (60) best-ranked that pass
 are the week's candidates. There is no
@@ -3941,7 +3953,8 @@ report bucket means below a sample count of ten are suppressed.
 The recent-listing tracker is a separate heuristic. It needs at least five EQ
 sessions and configured price/liquidity guards. Component weights are 40%
 listing evidence, 20% delivery trend, 15% bulk accumulation and 25% subscription,
-renormalized over available components. It can fall back to first cached close
+renormalized over available components; bulk accumulation is left out (flag
+`bulk_dark`) when the deal cache would leave the screen's signal dark (FIX-039). It can fall back to first cached close
 when issue price is absent; that differs from historical-outcome calculation.
 
 GMP fetching exists behind a separate disabled-by-default gate. Missing GMP

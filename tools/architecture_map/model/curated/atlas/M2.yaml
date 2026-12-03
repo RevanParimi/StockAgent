@@ -271,7 +271,8 @@ asked:
     at: M2.4
     q: Is the bulk and block deal list complete?
     passages:
-      - {text: "Not for now. The cache probably holds a cut-off list, and the screen that ranks stocks reads it as complete.", source: "bulk_block.py::refresh_bulk_block · KT section 1"}
+      - {text: "Only when it can show it. The deals are read from the CSV download of NSE's deal report, not its answer cut at 70 rows. A kind is whole only when asking again at both ends of its answer finds no more rows; otherwise it keeps the days it shows whole and says which.", source: "bulk_block.py::refresh_bulk_block · KT section 8"}
+      - {text: "The screen names what a kind lacks, and leaves the signal out when less than three quarters of the four weeks is covered.", source: "bulk_block.py::usable_bulk_block · core/discovery/screen.py::run_screen"}
     note: Story FIX-039.
   - id: feeds-macro-failure
     at: M2.4

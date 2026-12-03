@@ -15,7 +15,7 @@ Production runs pandas 3.1.1, yfinance 1.3.0 and numpy 2.4.6 **[M]**.
 | Card | In one line | Step |
 |---|---|---|
 | [**FIX-038**](../planning/PI-2026-09/stories/FIX-038.md) (fixed in the code, accepted 1 Dec; not deployed) | Readers of Yahoo's price history return nothing: every stop is the 12% floor, **the trailing stop cannot fire**, no investment case has a price level | sell |
-| [FIX-039](../planning/PI-2026-09/stories/FIX-039.md) | The bulk and block deal cache is cut at 70 rows a kind: 15% of the weekly screen's rank told its 60 candidates nothing apart | invest |
+| [FIX-039](../planning/PI-2026-09/stories/FIX-039.md) (fixed in the code on `story/FIX-039`, 3 Dec; waits for its review) | The bulk and block deal cache is cut at 70 rows a kind: 15% of the weekly screen's rank told its 60 candidates nothing apart | invest |
 | [FIX-040](../planning/PI-2026-09/stories/FIX-040.md) | The analyst's RBI repo rate (four different values in a month) and rubber figure come from search snippets | invest |
 
 ## 1. In one tree
@@ -259,7 +259,7 @@ On 29 Nov to 1 Dec 04:00 each of M2's three jobs' recorded runs was `ok` (5 runs
 | Yahoo has no prices | 3 tries, one symbol self-heal, then empty; technicals unusable, the gate abstains | the gate's rows | |
 | Yahoo a session behind | trap 1 | the gate's `stale_price` row | no alert |
 | NSE's close fetch fails | Yahoo alone, for the rest of that day | nothing stored | FIX-037, B-116 |
-| NSE's deal list is cut at 70 | saved as whole, `degraded: false` | nothing | FIX-039 |
+| NSE's deal list is cut at 70 | saved as whole, `degraded: false` (FIX-039, not deployed: read from the CSV download; a kind not shown whole keeps its whole days and the screen names it) | nothing | FIX-039 |
 | A price day or the action list fails | retried by the next sync; the old list stands | the job is `partial` | no message to the owner |
 | No surveillance report from the last 7 days | the screen's ASM/GSM and suspension guards pass everything; **buying refuses every new position** (`sizing.surveillance_issue`) | the watchdog, after 7 days of dark screens | the first week |
 | NSE market flows fail | an empty answer is kept for the day | nothing stored | B-116 |

@@ -1,0 +1,63 @@
+{
+  "story": "FIX-037",
+  "baseline": "722a8cf",
+  "revision": "495c522",
+  "hash_convention": "git blob bytes after .gitattributes normalization (CRLF->LF for text, binary unchanged); verify with scripts/docs/kt_manifest.py verify",
+  "files": [
+    {
+      "path": "core/portfolio/pipeline.py",
+      "git_blob": "311978b5bd67fe27d6150bf810d317857b6cd04c",
+      "sha256": "fa48221cd2020ae35b952aa3733030eeb70405c5dad3076848a2a1fa3a4b21b3"
+    },
+    {
+      "path": "core/portfolio/pricing.py",
+      "git_blob": "836a43e5857707cdc1d59300279c8dfc51b3f706",
+      "sha256": "764a6ec0fad65ae6ec2c6652127e84c4d23eaa849f3be24123ae0930c9ae7dfa"
+    },
+    {
+      "path": "docs/RL_DESIGN.md",
+      "git_blob": "f292c490765bc9a8e947c5b664b4309c07154633",
+      "sha256": "0e06d85c9ab0aa383d2c5e03e4761d067ad4574b6eeef537608e780c9dd3cc1a"
+    },
+    {
+      "path": "docs/TECHNICAL_DESIGN.md",
+      "git_blob": "c71770dde3f9a1192aac022e043a35fc12a8a36a",
+      "sha256": "11b111a84fa66a768700c51a5c68bbaaa8deaf3a7eaffdd9e1b3d29a22875de4"
+    },
+    {
+      "path": "docs/architecture-map/TREES.md",
+      "git_blob": "ab7e99a17a2d230c36ba0d04185f00575435c94f",
+      "sha256": "623cd1e35701f5353254fc09e3123448f9c51a489c74662e6fd5736075be7b8b"
+    },
+    {
+      "path": "docs/architecture-map/model.json",
+      "git_blob": "c758b5b79b4f013ac3ce4f2aab8d023091464a02",
+      "sha256": "82d29f046187d8d0173c9f81c74ee1bc073e99ff336f6c16f8e3fb03c45fe48a"
+    },
+    {
+      "path": "docs/modules/M2-data.md",
+      "git_blob": "8861060c83b183279dbd6f782a46da29a6e0af2d",
+      "sha256": "09e5d6c5f8ca4c500108ec8314f554939999badd623b16223d9d50e1556b2dba"
+    },
+    {
+      "path": "docs/planning/PI-2026-09/BACKLOG.md",
+      "git_blob": "0664aa102ed4e7df44cbf58e90c8ea6cdd81612e",
+      "sha256": "a9488f57a96e4d1e9177d2a00bd5ca478aa9bcd4dddeeeefd862d39720959811"
+    },
+    {
+      "path": "services/data/fetchers/close_verifier.py",
+      "git_blob": "7755ee425beee7df9de8995492edb1f002d10988",
+      "sha256": "a3e9bafe00c36aa7c4f2f8cd0dbc888d79459ace1161531d8e918f5989420bff"
+    },
+    {
+      "path": "src/backend/shared/schemas/portfolio.py",
+      "git_blob": "4651b286cb8633e5e593ab1047cbb1a802770027",
+      "sha256": "3a0717733e76ac0a98b2258daa9aad103b9acc6e33a166996a4b82c5692b8919"
+    },
+    {
+      "path": "tests/unit/test_nse_close_reasked_fix037.py",
+      "git_blob": "790fd1298ef36fe8c5752ba634c8fc286177a1a9",
+      "sha256": "7eeee228c23848069364b6b2f76bd2efded9d925c356404dca39cd349d8ccd97"
+    }
+  ]
+}

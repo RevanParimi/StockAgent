@@ -1,43 +1,40 @@
-# Current handoff - 2026-12-03 (ATLAS-8 done; ATLAS-7 waits for your word on its search bar; email dead since 26 Nov; anonymous reads B-178; IPO gate 31 Dec; next FIX-037)
+# Current handoff - 2026-12-03 (FIX-037 waits for its fresh review; ATLAS-7 for your word; email dead since 26 Nov; anonymous reads B-178; IPO gate 31 Dec)
 
 ## Now
 
-- **Next: [FIX-037](stories/FIX-037.md)** (decision path: an Opus session). **ATLAS-8 is done**
-  ([receipt](evidence/ATLAS-8.md); Opus checked): the Atlas has three Stories, overlays on the
-  tree and a glossary. [ATLAS-7](stories/ATLAS-7.md) is built, **blocked on your search bar**.
+- **Next: the fresh-session review of [FIX-037](stories/FIX-037.md)** (Opus), built on
+  `story/FIX-037` ([receipt](evidence/FIX-037-implementation.md)). **ATLAS-8 is done**;
+  [ATLAS-7](stories/ATLAS-7.md) is **blocked on your search bar**.
 - **MOD-12 deployed 3 Dec 05:37** (`125b673`, `/health` 200, CI green run 47000559473): a daily
   fault is raised for two days only (B-194); B-95, B-195 to B-199.
-- **Earlier deep dives (B-152 to B-193):** 30 of 91 handlers answer with no sign-in and two name
-  the book (**B-178**, below); email dead since 26 Nov (B-156); no alert when a feed or channel dies
-  (B-164, B-167, B-172); the audit report's headline is not the advisor's record (39% against 32%,
-  B-188); about 1 matured deep dive in 4 gets no grade ([FIX-049](stories/FIX-049.md)). No NSE label
-  has sold a holding yet.
+- **Earlier deep dives (B-152 to B-193):** anonymous reads (**B-178**, below); email dead since
+  26 Nov (B-156); no alert when a feed or channel dies (B-164, B-167, B-172); the audit headline
+  (B-188); about 1 matured dive in 4 gets no grade ([FIX-049](stories/FIX-049.md)).
 - **PR-037's catch-up ran 2 Dec** ([receipt](evidence/PR-037-implementation.md)): the shelf is full
-  at 45, about 18 wait to be bought (from 3 Dec); [FIX-048](stories/FIX-048.md), B-162.
-- **Deployed 3 Dec:** [FIX-047](evidence/FIX-047.md) (watch `FIX-047-W1` from Sat 5 Dec 16:00; no
-  row yet is not a fail) and [SHADOW-1](evidence/SHADOW-1-review.md) (nothing bought; `W1` from
-  7 Dec, `R1` from 4 Apr 2027; switching needs your word; B-151).
-- **YARD-1** ([review](evidence/YARD-1-review.md), live; `W1` from 7 Dec; B-150). **FLOOR-2**
-  ([review](evidence/FLOOR-2-review.md)), shadow only: B-149 before its 1 Jan 2027 read; `S1` from
-  1 Jan; switching on needs your word. **FLOOR-1** ([review](evidence/FLOOR-1-review.md), **live**):
-  cash above ₹10,000 held in NIFTYBEES; `W1` from 8 Dec; B-145 to B-147.
+  at 45, about 18 wait to be bought; [FIX-048](stories/FIX-048.md), B-162.
+- **Deployed 3 Dec:** [FIX-047](evidence/FIX-047.md) (`W1` from Sat 5 Dec 16:00; no row yet is
+  not a fail), [SHADOW-1](evidence/SHADOW-1-review.md) (nothing bought; `W1` 7 Dec, `R1` 4 Apr
+  2027; B-151). **Live:** YARD-1 (`W1` 7 Dec; B-150), FLOOR-1 (cash above ₹10,000 in NIFTYBEES;
+  `W1` 8 Dec; B-145 to B-147). **FLOOR-2** in shadow (B-149 before its 1 Jan read; `S1` 1 Jan).
+  Switching SHADOW-1 or FLOOR-2 on needs your word.
 - **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner cannot be switched off
   yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
 - **SA-036** (A, C, D deployed): `W3` passed 1 Dec; `W1` from 2 Dec; `W2` after a week of 16:30
   runs. B-80, B-82.
-- **Watches not yet read:** `LOG-2-W1`, `W2`, `W3`'s last line. `SA-035-W1`: MOD-12 read its first
-  two mornings (`ok`, no key limit, job `ok`), passing so far; not closed. `PR-014-D1` needs its own
-  phase, before PR-019 (deadline 15 Dec).
-- **Order:** FIX-037, FIX-039 to FIX-045, FIX-048, FIX-049 and the queue to PR-010 (PR-019 once
+- **Watches not yet read:** `LOG-2-W1`, `W2`, `W3`'s last line. `SA-035-W1` passes so far, not
+  closed. `PR-014-D1` needs its own phase, before PR-019 (deadline 15 Dec).
+- **Order:** FIX-037's review, FIX-039 to FIX-045, FIX-048, FIX-049 and the queue to PR-010 (PR-019 once
   `PR-014-D1` is read, and SA-036 step B, come first); ATLAS-9 at your word (it waits for ATLAS-7
   too); PR-044 and `PR-032-B1` after `PR-043-W2` (4 Dec; B-62 deploys first).
 - **Box:** full suite only via `guarded_suite.py`; thread tests under 100; after a redeploy read
   `~/devbox/boot.log`. Production reads at your standing word are read-only.
-- **Git:** unpushed on `main`: ATLAS-6's, ATLAS-7's and ATLAS-8's commits (the developer page,
-  documents and tests; the runner pushes in the next window, 4 Dec 00:10; then check CI).
+- **Git:** unpushed on `main`: ATLAS-6 to ATLAS-8 and FIX-037's record (the runner pushes in the
+  next window, 4 Dec 00:10; then check CI). FIX-037's code waits on `story/FIX-037` (local).
 
 ## Waits for you
 
+- **FIX-037, optional:** a trade on Yahoo's close alone (NSE gave none) is now marked; refusing
+  such trades is a rule only you can ask for (recommended no). Silence keeps today's trading.
 - **ATLAS-7's search bar (your target):** say **"accept ATLAS-7 at 30"** (recommended) or **"keep
   34"** (needs search by meaning, which takes a model: a new card). Silence leaves it blocked.
 - **Standing faults (B-194), optional:** say **"raise standing faults"** and it becomes a small
@@ -50,8 +47,8 @@
   card only you promote. Say **"promote SA-032"**, or **"fix the anonymous reads first"** (a narrow
   FIX: no user means an empty watchlist; the managed list without `origin` and dates for a member);
   silence leaves it open. (The `/analytics` feed's public answer is the one you deferred on 28 Nov.)
-- **Email (B-156):** every email since 26 Nov 11:52 UTC is dead (37 rows, 7 a weekday, both accounts;
-  the digests came by push only). MOD-9 read the channel: the drop is at the Gmail
+- **Email (B-156):** every email since 26 Nov 11:52 UTC is dead (37 rows, both accounts; the
+  digests came by push only). MOD-9 read the channel: the drop is at the Gmail
   login. Check the Google account's security alerts, try a new app password (a silent close
   is not the bad-password sign) or set `RESEND_API_KEY` (account B needs a verified sender).
 - **Before 31 Dec, 2027's NSE holidays (B-103):** production's 2027 list has only the six fixed
@@ -88,6 +85,12 @@ date and deadline are in `config/milestones.yaml`. **14 reads were ready** on 29
 deadline is **4 Dec** (`CLEAN-004-W1`, `FIX-017-W1`, `PR-042-W0`), and a watch past it
 asks you to extend or close. `PR-014-D1`, `R1`, `R2` keep their dates; their baseline note says
 capital changes on the deposit day.
+
+## 3 Dec, midday (autopilot): FIX-037 built, waits for its review
+
+- **Autopilot `1203-1150-p2`**: NSE fails the review's call, Yahoo ₹131, NSE ₹13,000: sold 5 at
+  ₹131 before, held now. At most 2 NSE asks a day per ticker and date (about 37 min more in an
+  all-day hang). B-202 (low).
 
 ## 3 Dec, morning (autopilot): ATLAS-7 built, its search bar not met
 

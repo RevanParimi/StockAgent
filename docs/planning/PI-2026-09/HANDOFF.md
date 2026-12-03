@@ -1,11 +1,11 @@
-# Current handoff - 2026-12-03 (FIX-037 accepted; next FIX-039; ATLAS-7 for your word; email dead since 26 Nov; anonymous reads B-178; IPO gate 31 Dec)
+# Current handoff - 2026-12-03 (FIX-039 waits for its fresh review; ATLAS-7 for your word; email dead since 26 Nov; anonymous reads B-178; IPO gate 31 Dec)
 
 ## Now
 
-- **Next: [FIX-039](stories/FIX-039.md)** (decision path, Opus). **FIX-037 is done**
-  ([review](evidence/FIX-037-review.md); `6822e26`, **not deployed**): a failed NSE close is asked
-  again, at most twice a day for each ticker and date; every advice row says where its close came
-  from. `FIX-037-W1` from 18 Dec. [ATLAS-7](stories/ATLAS-7.md) is **blocked on your search bar**.
+- **Next: the fresh-session review of [FIX-039](stories/FIX-039.md)** (Opus;
+  [receipt](evidence/FIX-039-implementation.md)). **FIX-037 is done**
+  ([review](evidence/FIX-037-review.md); `6822e26`, **not deployed**; `FIX-037-W1` from 18 Dec).
+  [ATLAS-7](stories/ATLAS-7.md) is **blocked on your search bar**.
 - **MOD-12 deployed 3 Dec 05:37** (`125b673`, `/health` 200, CI green run 47000559473): a daily
   fault is raised for two days only (B-194); B-95, B-195 to B-199.
 - **Earlier deep dives (B-152 to B-193):** anonymous reads (**B-178**, below); email dead since
@@ -24,13 +24,13 @@
   runs. B-80, B-82.
 - **Watches not yet read:** `LOG-2-W1`, `W2`, `W3`'s last line. `SA-035-W1` passes so far, not
   closed. `PR-014-D1` needs its own phase, before PR-019 (deadline 15 Dec).
-- **Order:** FIX-039 to FIX-045, FIX-048, FIX-049 and the queue to PR-010 (PR-019 once
+- **Order:** FIX-039's review, FIX-040 to FIX-045, FIX-048, FIX-049 and the queue to PR-010 (PR-019 once
   `PR-014-D1` is read, and SA-036 step B, come first); ATLAS-9 at your word (it waits for ATLAS-7
   too); PR-044 and `PR-032-B1` after `PR-043-W2` (4 Dec; B-62 deploys first).
 - **Box:** full suite only via `guarded_suite.py`; thread tests under 100; after a redeploy read
-  `~/devbox/boot.log`. Production reads at your standing word are read-only.
-- **Git:** unpushed on `main`: ATLAS-6 to ATLAS-8 and FIX-037 (the merge `6822e26`) with its
-  records (the runner pushes in the next window, 4 Dec 00:10; then check CI and FIX-037's deploy).
+  `~/devbox/boot.log`.
+- **Git:** unpushed on `main`: ATLAS-6 to ATLAS-8, FIX-037 (`6822e26`), records (the runner
+  pushes at 4 Dec 00:10; then check CI and the deploy). FIX-039 waits on `story/FIX-039`.
 
 ## Waits for you
 
@@ -87,6 +87,12 @@ date and deadline are in `config/milestones.yaml`. **14 reads were ready** on 29
 deadline is **4 Dec** (`CLEAN-004-W1`, `FIX-017-W1`, `PR-042-W0`), and a watch past it
 asks you to extend or close. `PR-014-D1`, `R1`, `R2` keep their dates; their baseline note says
 capital changes on the deposit day.
+
+## 3 Dec, afternoon (autopilot): FIX-039 built
+
+- **Autopilot `1203-1240-p4`**: NSE's JSON deal answer stops at 70 rows; its CSV download gave
+  all 2,134 bulk rows of four weeks. Days not shown whole are dropped and named; under 3/4 of
+  the window the signal is dark. B-203.
 
 ## 3 Dec, morning (autopilot): ATLAS-7 built, its search bar not met
 

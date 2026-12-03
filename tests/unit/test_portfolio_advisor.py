@@ -47,9 +47,10 @@ def test_conservative_tightens_one_notch():
 
 
 def test_cap_bucket_resolution():
-    assert resolve_cap_bucket(70000 * 1e7) == "large"     # ₹70,000 cr
-    assert resolve_cap_bucket(30000 * 1e7) == "mid"
-    assert resolve_cap_bucket(5000 * 1e7) == "small"
+    # FIX-041: free-float market cap in ₹ crore, as the thresholds are
+    assert resolve_cap_bucket(70000) == "large"     # ₹70,000 cr
+    assert resolve_cap_bucket(30000) == "mid"
+    assert resolve_cap_bucket(5000) == "small"
     assert resolve_cap_bucket(None) == "mid"
 
 

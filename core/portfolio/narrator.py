@@ -75,7 +75,12 @@ def fallback_narrative(rec: AdviceRecord) -> str:
 
 
 def _user_suffix(rec: AdviceRecord) -> str:
-    return f" Your position: {rec.unrealised_pnl_pct:+.1f}% vs a {rec.stop_pct:.1f}% stop."
+    """The position against its stop, and the stop's market-cap bucket
+    (FIX-041), e.g. " Your position: -3.2% vs a 8.0% stop (large-cap
+    bucket).". A record without a bucket (a test's) leaves it out."""
+    bucket = getattr(rec, "stop_bucket", "")
+    named = f" ({bucket}-cap bucket)" if bucket else ""
+    return f" Your position: {rec.unrealised_pnl_pct:+.1f}% vs a {rec.stop_pct:.1f}% stop{named}."
 
 
 def narrate(rec: AdviceRecord, signals: AdvisorSignals) -> str:

@@ -152,6 +152,12 @@ class AdviceRecord(BaseModel):
     # checked it). "" = written before FIX-037. A record only: nothing reads it
     # into a decision.
     close_source: str = ""
+    # FIX-041: the market-cap bucket `stop_pct` is clamped to ("large", "mid"
+    # or "small") and why, e.g. "free-float ₹200,000 crore: large (8-12%)" or
+    # "market cap unread (Yahoo gave no price): mid (12-18%)". "" = written
+    # before FIX-041, when every stop was mid. A record only.
+    stop_bucket: str = ""
+    stop_bucket_basis: str = ""
     # DEPRECATED — never written by anything. See the class docstring.
     outcome_10td: float | None = None
     outcome_30td: float | None = None

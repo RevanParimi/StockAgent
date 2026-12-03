@@ -1685,7 +1685,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 960,
+   "lines": 1003,
    "owner": "M5.2",
    "path": "core/portfolio/advisor.py"
   },
@@ -1727,13 +1727,14 @@
     "core/portfolio/exit_shadow.py",
     "services/clients/llm_client.py",
     "services/data/fetchers/corporate_events.py",
+    "services/data/fetchers/surveillance.py",
     "services/data/stores/score_store.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py",
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/cases.py",
     "src/backend/shared/schemas/events.py"
    ],
-   "lines": 1124,
+   "lines": 1139,
    "owner": "M5.5",
    "path": "core/portfolio/cases.py"
   },
@@ -1862,7 +1863,7 @@
     "services/clients/llm_client.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 144,
+   "lines": 149,
    "owner": "M5.2",
    "path": "core/portfolio/narrator.py"
   },
@@ -1908,13 +1909,14 @@
     "core/portfolio/sizing.py",
     "core/portfolio/store.py",
     "services/data/fetchers/corporate_events.py",
+    "services/data/fetchers/surveillance.py",
     "services/data/verdict_store.py",
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py",
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 706,
+   "lines": 721,
    "owner": "M5.1",
    "path": "core/portfolio/pipeline.py"
   },
@@ -2937,7 +2939,7 @@
     "services/data/fetchers/nse_client.py",
     "src/backend/shared/data/instruments.py"
    ],
-   "lines": 214,
+   "lines": 229,
    "owner": "M2.4",
    "path": "services/data/fetchers/surveillance.py"
   },
@@ -3807,7 +3809,7 @@
   },
   {
    "imports": [],
-   "lines": 289,
+   "lines": 295,
    "owner": "M5",
    "path": "src/backend/shared/schemas/portfolio.py"
   },
@@ -11213,7 +11215,7 @@
   ]
  },
  "stamp": {
-  "commit": "8556240bd830c1190e4901d7236b2be35e58a6c9",
+  "commit": "b1eecdb1b000d20a605aa47af87d9928efb5a056",
   "uncommitted_code": true
  },
  "stores": [

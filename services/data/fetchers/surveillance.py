@@ -20,6 +20,7 @@ from __future__ import annotations
 import io
 import json
 import logging
+import math
 import pathlib
 import time
 from datetime import date, timedelta
@@ -203,12 +204,26 @@ def market_classification(symbol: str) -> dict:
             "industry": str(info.get("industry") or "").strip()}
 
 
+def float_mcap_read(symbol: str) -> tuple[float | None, str]:
+    """(free-float market cap in ₹ crore, "") via yfinance, or (None, why it
+    could not be read). Example: 25 crore floating shares at ₹1,000 give
+    ₹25,000 crore. Never raises."""
+    info = _yf_info(symbol)
+    if not info:
+        return None, "Yahoo's company details could not be read"
+    try:
+        shares = float(info.get("floatShares") or 0.0)
+        price = float(info.get("currentPrice") or info.get("regularMarketPrice")
+                      or info.get("previousClose") or 0.0)
+    except (TypeError, ValueError):
+        return None, "Yahoo's free-float shares or price is not a number"
+    if not (shares > 0 and math.isfinite(shares)):
+        return None, "Yahoo gave no free-float share count"
+    if not (price > 0 and math.isfinite(price)):
+        return None, "Yahoo gave no price"
+    return shares * price / 1e7, ""
+
+
 def float_mcap_cr(symbol: str) -> float | None:
     """Free-float market cap in ₹ crore via yfinance; None when unknown."""
-    info = _yf_info(symbol)
-    shares = info.get("floatShares")
-    price = info.get("currentPrice") or info.get("regularMarketPrice") \
-        or info.get("previousClose")
-    if not shares or not price:
-        return None
-    return float(shares) * float(price) / 1e7
+    return float_mcap_read(symbol)[0]

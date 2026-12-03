@@ -420,6 +420,7 @@ def run_post_review_pipeline(review_date: date) -> dict:
                 # SA-008: the advice keeps the instrument its close priced.
                 rec.instrument = resolve_identity(holding.symbol, review_date).stamp()
                 rec.narrative = narrate(rec, signals)
+                rec.close_source = quote.source   # FIX-037: "yfinance" = NSE unchecked
                 store.append_advice(rec)
                 advice.append(rec)
                 try:

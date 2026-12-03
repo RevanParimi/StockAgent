@@ -1324,6 +1324,16 @@ and yfinance's session close differs from NSE's latest row by more than 1%,
 the cross-check prefers NSE's earlier close. That close is marked stale, not
 graded.
 
+**NSE's answer is kept for the day; a failure is not.** The review and the
+portfolio run share one process and its day-cache of NSE closes. An ask that
+brings no close is asked again by the next caller, at most twice a day for
+each ticker and date, so an error during the review leaves the portfolio run
+its own try. Example: Yahoo answers ₹131 for a ₹13,000 stock and NSE's call
+during the review times out; the portfolio run gets ₹13,000, and no stop fires
+on a −99% that never happened. With NSE down all day, Yahoo's close is used as
+before, and the advice row's `close_source` says `yfinance`: nothing checked
+it (otherwise `agree` or `nse`).
+
 ### Grading defect: an example everyone can follow
 
 Suppose the issue-time close was 100, the predicted close 110 and the observed

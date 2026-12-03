@@ -146,6 +146,12 @@ class AdviceRecord(BaseModel):
     # was bought on another symbol's analysis (trigger
     # bought_on_other_analysis); "" otherwise.
     bought_on_other: str = ""
+    # FIX-037: where `close` came from (pricing.session_close's source):
+    # "agree" (Yahoo, within 1% of NSE's close), "nse" (NSE's, Yahoo missing or
+    # further apart), "yfinance" (Yahoo alone: NSE gave no close, so nothing
+    # checked it). "" = written before FIX-037. A record only: nothing reads it
+    # into a decision.
+    close_source: str = ""
     # DEPRECATED — never written by anything. See the class docstring.
     outcome_10td: float | None = None
     outcome_30td: float | None = None

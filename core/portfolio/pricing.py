@@ -3,7 +3,9 @@ Compass Phase A — real-price lookups for the virtual portfolio.
 
 Entry price = actual NSE close on the entry date; mark-to-market happens on
 trading days only (spec §4.1). Reuses daily_review's NSE-cross-checked close
-fetcher so the portfolio and the RL loop can never disagree about a close.
+fetcher, so the portfolio and the RL loop read a close the same way. They can
+differ on one day only when NSE failed the review's ask and answered the
+portfolio's (FIX-037: a failed NSE ask is asked again, not kept for the day).
 """
 from __future__ import annotations
 

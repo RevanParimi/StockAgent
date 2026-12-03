@@ -15,7 +15,9 @@ endpoint, which remains reliable even when NSE's quote-equity endpoint 403s).
 
 Logic (gated by settings.CLOSE_VERIFY_ENABLED):
   1. Fetch yfinance close (via get_price_history — same helper callers use today).
-  2. Fetch NSE official close (day-cached in-process, like nse_market.py).
+  2. Fetch NSE official close (an answer with a close is day-cached
+     in-process; a failed ask is asked again, at most _NSE_ASKS_PER_DAY
+     asks for each ticker and date in a day: FIX-037).
   3. Both present, within CLOSE_VERIFY_TOLERANCE_PCT  -> (yfinance_close, "agree")
      Both present, beyond tolerance                   -> (nse_close, "nse") + WARNING
   4. yfinance missing, NSE present  -> (nse_close, "nse")
@@ -30,6 +32,7 @@ from __future__ import annotations
 
 import logging
 import math
+import threading
 from datetime import date, timedelta
 
 from core.config import settings
@@ -41,10 +44,23 @@ logger = logging.getLogger(__name__)
 # ticker on every call within the same process/day.
 # ---------------------------------------------------------------------------
 
-# { "YYYY-MM-DD": { "TICKER:target": (close, bar_date) } } — bar_date is the
-# session of the NSE row the close came from (SA-003: a close carried forward
-# from an earlier session must be recognisable as such).
-_NSE_CLOSE_CACHE: dict[str, dict[str, tuple[float | None, date | None]]] = {}
+# { "YYYY-MM-DD": { "TICKER:target": (close, bar_date) | asks } }
+#   (close, bar_date)  the day's answer: a close, and the session of the NSE
+#                      row it came from (SA-003: a close carried forward from
+#                      an earlier session must be recognisable as such).
+#   asks               FIX-037: the asks made so far that brought no close. A
+#                      failure is not the day's answer: a later caller asks
+#                      NSE again, up to _NSE_ASKS_PER_DAY asks in all for the
+#                      ticker and date that day, then gets (None, None).
+# Example: the 16:30 review's ask times out; the portfolio run minutes later,
+# in the same process, asks again and prices the holding on NSE's close.
+_NSE_CLOSE_CACHE: dict[str, dict[str, tuple[float | None, date | None] | int]] = {}
+# Two asks: the review's, and the portfolio run's after it. An ask is one or two
+# NSE requests (cookies, then the history) with the client's 15 s timeout, so
+# an NSE that hangs all day adds at most one ask, 15 to 30 s, for each ticker
+# and date a process prices; one that refuses at once adds about a second.
+_NSE_ASKS_PER_DAY = 2
+_NSE_CACHE_LOCK = threading.Lock()   # an ask is counted before it is made
 
 
 def _today_key() -> str:
@@ -88,15 +104,17 @@ def _fetch_nse_close(ticker: str, target_date: date | None = None) -> float | No
     back to the most recent prior trading day within the lookback window).
 
     Uses the "Next API" historical endpoint, which has remained reliable even
-    when NSE's quote-equity endpoint returns 403. Day-cached in-process per
-    (ticker, target_date). Never raises.
+    when NSE's quote-equity endpoint returns 403. An answer with a close is
+    day-cached in-process per (ticker, target_date); a failure is not (FIX-037,
+    `_fetch_nse_session`). Never raises.
     """
     return _fetch_nse_session(ticker, target_date)[0]
 
 
 def nse_session_close(ticker: str, target_date: date | None = None) -> tuple[float | None, date | None]:
     """(close, bar_date) of the NSE row `_fetch_nse_close` uses — the same
-    cached fetch, so asking for the date costs no extra NSE call. Never raises."""
+    cached fetch, so after an answer with a close, asking for the date costs
+    no extra NSE call (after a failure it is another ask). Never raises."""
     return _safe_call(_fetch_nse_session, ticker, target_date,
                       default=(None, None), label="NSE session close")
 
@@ -107,18 +125,31 @@ def _fetch_nse_session(ticker: str, target_date: date | None = None) -> tuple[fl
     SA-008: NSE is asked for the code of the instrument the ticker resolves to
     (a registry alias or successor: TVSMOTORS -> TVSMOTOR), so the two close
     sources price the same security; the cache is keyed by that code.
+
+    FIX-037: only an answer with a close is kept for the day. A failed ask
+    (an error, no row, no valid price) is logged at WARNING and asked again by
+    the next caller, up to `_NSE_ASKS_PER_DAY` asks for the ticker and date
+    that day; past that, (None, None) with no call, as before.
     """
     from datetime import datetime as _dt
     from backend.shared.data.fetchers.symbol_resolver import nse_symbol
 
     ticker = nse_symbol(ticker, target_date)
-    cache = _NSE_CLOSE_CACHE.setdefault(_today_key(), {})
-    cache_key = f"{ticker}:{target_date.isoformat() if target_date else 'latest'}"
-    if cache_key in cache:
-        return cache[cache_key]
+    asked_for = target_date.isoformat() if target_date else "latest"
+    cache_key = f"{ticker}:{asked_for}"
+    with _NSE_CACHE_LOCK:
+        cache = _NSE_CLOSE_CACHE.setdefault(_today_key(), {})
+        entry = cache.get(cache_key)
+        if isinstance(entry, tuple):
+            return entry
+        ask = (entry or 0) + 1
+        if ask > _NSE_ASKS_PER_DAY:
+            return None, None
+        cache[cache_key] = ask       # counted before it is made: the bound holds across threads
 
     close: float | None = None
     bar_date: date | None = None
+    failure = "no row"
     try:
         from nse import NSE
         import pathlib
@@ -138,6 +169,7 @@ def _fetch_nse_session(ticker: str, target_date: date | None = None) -> tuple[fl
                     row = match or data[-1]
                 else:
                     row = data[-1]
+                failure = "no valid price"
                 close = _sanitize(float(row["chClosingPrice"]))
                 try:
                     bar_date = _dt.strptime(str(row.get("mtimestamp")), "%d-%b-%Y").date()
@@ -147,13 +179,16 @@ def _fetch_nse_session(ticker: str, target_date: date | None = None) -> tuple[fl
             from services.data.fetchers.nse_client import close_nse
             close_nse(nse)  # exit() + rmtree(download_folder) — AUD-017
     except Exception as exc:
-        logger.debug("[close_verifier] NSE close fetch failed for %s: %s", ticker, exc)
+        failure = f"{type(exc).__name__}: {exc}"
         close = None
-        bar_date = None
 
     if close is None:
-        bar_date = None
-    cache[cache_key] = (close, bar_date)
+        # B-116: at WARNING, so app_logs keeps it; at most _NSE_ASKS_PER_DAY a day.
+        logger.warning("[close_verifier] %s: NSE gave no close for %s (ask %d of %d today): %s",
+                       ticker, asked_for, ask, _NSE_ASKS_PER_DAY, failure[:200])
+        return None, None
+    with _NSE_CACHE_LOCK:
+        cache[cache_key] = (close, bar_date)
     return close, bar_date
 
 

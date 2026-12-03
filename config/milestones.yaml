@@ -783,3 +783,13 @@ watches:
     due: 2026-12-18
     deadline: 2026-12-24
     action: "STATE pending_production_checks, row FIX-037-W1, has the command and the pass rule."
+
+  - id: FIX-039-W1
+    story: FIX-039
+    title: "The deal cache says what it covers, and a live bulk_block signal tells the candidates apart"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-12
+    due: 2026-12-12
+    deadline: 2026-12-16
+    action: "STATE pending_production_checks, row FIX-039-W1, has the command and the pass rule."

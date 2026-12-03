@@ -2948,6 +2948,13 @@
       "fields": {
         "sequencing_note": "Autopilot 1130-1917-p3, 30 Nov: placed after the Atlas cards and before PR-044, keeping the owner's 29 Nov order (the Atlas ahead of the rest of the queue). The owner may move it up."
       }
+    },
+    {
+      "id": "FIX-039",
+      "moved": "2026-12-03",
+      "fields": {
+        "sequencing_note": "Autopilot 1201-0154-p1: after FIX-037, keeping the owner's 29 Nov order (the Atlas ahead of the rest of the queue). The owner may move it up."
+      }
     }
   ]
 }

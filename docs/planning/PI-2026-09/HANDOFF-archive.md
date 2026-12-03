@@ -7,6 +7,19 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+- **Moved 3 Dec 2026 by FIX-039's review** (from the current section):
+
+- **Next: the fresh-session review of [FIX-039](stories/FIX-039.md)** (Opus;
+  [receipt](evidence/FIX-039-implementation.md)). **FIX-037 is done**
+  ([review](evidence/FIX-037-review.md); `6822e26`, **not deployed**; `FIX-037-W1` from 18 Dec).
+  [ATLAS-7](stories/ATLAS-7.md) is **blocked on your search bar**.
+
+## 3 Dec, afternoon (autopilot): FIX-039 built
+
+- **Autopilot `1203-1240-p4`**: NSE's JSON deal answer stops at 70 rows; its CSV download gave
+  all 2,134 bulk rows of four weeks. Days not shown whole are dropped and named; under 3/4 of
+  the window the signal is dark. B-203.
+
 - **Moved 3 Dec 2026 by FIX-037's review** (from the current section):
 
 - **Next: the fresh-session review of [FIX-037](stories/FIX-037.md)** (Opus), built on

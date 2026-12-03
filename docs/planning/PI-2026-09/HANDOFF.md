@@ -1,12 +1,12 @@
-# Current handoff - 2026-12-03 (FIX-040 waits for its fresh review; ATLAS-7 waits for your word; email dead since 26 Nov; anonymous reads B-178; IPO gate 31 Dec)
+# Current handoff - 2026-12-03 (FIX-041 next; FIX-050 from 10:30 IST 4 Dec; ATLAS-7 waits for your word; email dead since 26 Nov; anonymous reads B-178; IPO gate 31 Dec)
 
 ## Now
 
-- **Next: [FIX-040](stories/FIX-040.md)'s fresh review** (Opus;
-  [receipt](evidence/FIX-040-implementation.md); `005452f`): the repo rate only from a reviewed
-  setting with its date, else "unavailable"; no rubber line. **RBI decides Fri 4 Dec:** once
-  announced, copy it in before merging (B-205). **FIX-039 is done** (`45852b9`, not deployed;
-  `FIX-039-W1` from 12 Dec). [ATLAS-7](stories/ATLAS-7.md) is **blocked on your search bar**.
+- **Next: [FIX-041](stories/FIX-041.md)** (decision path). **From 10:30 IST Fri 4 Dec,
+  [FIX-050](stories/FIX-050.md) comes first** (after a review that waits): RBI's 4 Dec decision
+  into `RBI_REPO_RATE_*`; until it deploys the analyst reads the rate as "unavailable". **FIX-040
+  is done** ([review](evidence/FIX-040-review.md); `5dc6eeb`, not deployed; `FIX-040-W1` 7 Dec).
+  [ATLAS-7](stories/ATLAS-7.md) is **blocked on your search bar**.
 - **MOD-12 deployed 3 Dec 05:37** (`125b673`, `/health` 200, CI green run 47000559473): a daily
   fault is raised for two days only (B-194); B-95, B-195 to B-199.
 - **Earlier deep dives (B-152 to B-193):** anonymous reads (**B-178**, below); email dead since
@@ -25,14 +25,13 @@
   runs. B-80, B-82.
 - **Watches not yet read:** `LOG-2-W1`, `W2`, `W3`'s last line. `SA-035-W1` passes so far, not
   closed. `PR-014-D1` needs its own phase, before PR-019 (deadline 15 Dec).
-- **Order:** FIX-040's review, FIX-041 to FIX-045, FIX-048, FIX-049 and the queue to PR-010 (PR-019 once
+- **Order:** FIX-041, FIX-050 (4 Dec), FIX-042 to FIX-045, FIX-048, FIX-049 and the queue to PR-010 (PR-019 once
   `PR-014-D1` is read, and SA-036 step B, come first); ATLAS-9 at your word (it waits for ATLAS-7
   too); PR-044 and `PR-032-B1` after `PR-043-W2` (4 Dec; B-62 deploys first).
 - **Box:** full suite only via `guarded_suite.py`; thread tests under 100; after a redeploy read
   `~/devbox/boot.log`.
 - **Git:** unpushed on `main`: ATLAS-6 to ATLAS-8, FIX-037 (`6822e26`), FIX-039 (`45852b9`),
-  records (the runner pushes at 4 Dec 00:10; then check CI and the deploy). FIX-040 waits on
-  its branch.
+  FIX-040 (`5dc6eeb`), records (the runner pushes at 4 Dec 00:10; then check CI and the deploy).
 
 ## Waits for you
 

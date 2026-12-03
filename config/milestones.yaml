@@ -793,3 +793,13 @@ watches:
     due: 2026-12-12
     deadline: 2026-12-16
     action: "STATE pending_production_checks, row FIX-039-W1, has the command and the pass rule."
+
+  - id: FIX-040-W1
+    story: FIX-040
+    title: "The analyst's repo rate is RBI's reviewed figure with its date, or unavailable; never a search snippet"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-07
+    due: 2026-12-07
+    deadline: 2026-12-10
+    action: "STATE pending_production_checks, row FIX-040-W1, has the command and the pass rule."

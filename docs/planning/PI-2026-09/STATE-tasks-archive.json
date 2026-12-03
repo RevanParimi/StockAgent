@@ -2955,6 +2955,13 @@
       "fields": {
         "sequencing_note": "Autopilot 1201-0154-p1: after FIX-037, keeping the owner's 29 Nov order (the Atlas ahead of the rest of the queue). The owner may move it up."
       }
+    },
+    {
+      "id": "FIX-040",
+      "moved": "2026-12-03",
+      "fields": {
+        "sequencing_note": "Autopilot 1201-0154-p1: after FIX-039, keeping the owner's 29 Nov order. The owner may move it up."
+      }
     }
   ]
 }

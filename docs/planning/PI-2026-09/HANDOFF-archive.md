@@ -7,6 +7,14 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+- **Moved 3 Dec 2026 by FIX-040's review** (from the current section):
+
+- **Next: [FIX-040](stories/FIX-040.md)'s fresh review** (Opus;
+  [receipt](evidence/FIX-040-implementation.md); `005452f`): the repo rate only from a reviewed
+  setting with its date, else "unavailable"; no rubber line. **RBI decides Fri 4 Dec:** once
+  announced, copy it in before merging (B-205). **FIX-039 is done** (`45852b9`, not deployed;
+  `FIX-039-W1` from 12 Dec). [ATLAS-7](stories/ATLAS-7.md) is **blocked on your search bar**.
+
 - **Moved 3 Dec 2026 by FIX-039's review** (from the current section):
 
 - **Next: the fresh-session review of [FIX-039](stories/FIX-039.md)** (Opus;

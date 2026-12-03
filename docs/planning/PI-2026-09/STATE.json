@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "FIX-040",
-  "next_task": "FIX-040",
-  "next_phase": "3 Dec: FIX-040 IMPLEMENTED -> review_required on story/FIX-040 (005452f on 8556240; diff 464b15fb, manifest d5d81dd9; evidence/FIX-040-implementation.md). NEXT: the fresh-session review of FIX-040 (Opus, REVIEW.md); RBI decides Fri 4 Dec: once announced, copy it into RBI_REPO_RATE_* before merging (receipt, B-205). NOT PUSHED: ATLAS-6 to ATLAS-8, FIX-037, FIX-039 and records; the runner pushes at 4 Dec 00:10, then check CI and the deploy. ATLAS-7 BLOCKED on the owner. Read HANDOFF.md.",
+  "active_task": "FIX-041",
+  "next_task": "FIX-041",
+  "next_phase": "3 Dec: FIX-040 ACCEPTED by its fresh review -> done, merged as 5dc6eeb (evidence/FIX-040-review.md; watch FIX-040-W1 from Mon 7 Dec 18:00 IST). NEXT: FIX-041's implementation (decision path, Opus). From 10:30 IST Fri 4 Dec, FIX-050 (copy RBI's 4 Dec decision into RBI_REPO_RATE_*) is the first new story (a story awaiting review is resumed first). NOT PUSHED: ATLAS-6 to ATLAS-8, FIX-037, FIX-039, FIX-040 and records; the runner pushes at 4 Dec 00:10, then check CI and the deploy. ATLAS-7 BLOCKED. Read HANDOFF.md.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -521,6 +521,15 @@
       "check": "Read-only (evidence/FIX-039-implementation.md, 'Production watch'; evidence/FIX-039-review.md, 'Production check'): railway ssh from StockAgent, a probe that opens nothing for writing and prints counts and dates only. From data/market_cache/bulk_block.json, per kind: whole, rows, kept, requests, covered_from, covered_to. From each run's screen file: bulk_block in dark_signals or not, the bulk_block: checks, and the number of distinct bulk_block ranks among the candidates. From app_logs, the [bulk_block] WARNING lines (counted). Pass: both kinds whole, or a kind's why names a cut and that run's screen names it; when the signal is live, more than one distinct bulk_block rank (the 27 Nov screen had one for 60). A fail becomes a FIX card. Can share FIX-047-W1's probe on 5 Dec.",
       "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).",
       "record_in": "docs/planning/PI-2026-09/evidence/FIX-039-review.md (a 'Production' section) and STATE/HANDOFF"
+    },
+    {
+      "id": "FIX-040-W1",
+      "story": "FIX-040",
+      "due_ist": "after the first two weekday 16:30 IST review runs from the deploy carrying FIX-040 (the merge 5dc6eeb): from 18:00 IST Mon 7 Dec 2026 if the runner deploys it on Fri 4 Dec (runs of 4 and 7 Dec); deadline Thu 10 Dec. If the deploy is later, the two runs count from it and the read moves with a dated reason",
+      "status": "pending",
+      "check": "Read-only (evidence/FIX-040-implementation.md, 'Production watch'; evidence/FIX-040-review.md, 'Production check'): railway ssh from StockAgent, a probe that opens nothing for writing and prints counts only. From telemetry.db (mode=ro), the data_health rows since the deploy: macro_context statuses counted, and the reasons naming 'RBI repo rate' (counted by text). From the day's console logs (M2 deep dive, probe 5): '[macro] RBI rate fetched live' lines (pass: none) and '[macro] RBI repo rate not told' lines (counted). Pass: no live fetch and no 'settings fallback' reason; before FIX-050's deploy each macro_context row ok or stale naming 2026-12-04, after it ok. Fail: a rate from a search, a row ok whose rate is past a decision day, or stale after FIX-050's deploy. A fail becomes a FIX card.",
+      "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).",
+      "record_in": "docs/planning/PI-2026-09/evidence/FIX-040-review.md (a 'Production' section) and STATE/HANDOFF"
     }
   ],
   "status_definitions": {
@@ -3823,20 +3832,41 @@
       "points": 2,
       "priority": "P1",
       "scope": "planned",
-      "status": "review_required",
+      "status": "done",
       "origin": "MOD-2, 1 Dec 2026: macro_context's repo rate is the first matching web snippet (no recency limit) or a constant dated 7 Feb 2026, and its rubber line the first percentage in a snippet; the section reads ok either way. Saved logs, 31 Oct to 30 Nov: 27 live fetches gave four rates (5.25, 5.5, 5.75, 6); 96 of 770 analyses since 1 Nov got the constant. No verdict has been shown to turn on it.",
       "depends_on": [],
       "lane": "decision path",
       "review_lane": "decision path: facts in the input of every verdict; a fresh-session review (AGENTS.md step 4)",
-      "sequencing_note": "Autopilot 1201-0154-p1: after FIX-039, keeping the owner's 29 Nov order. The owner may move it up.",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-040-implementation.md",
+      "review_receipt": "docs/planning/PI-2026-09/evidence/FIX-040-review.md",
+      "reviewed_revision": "005452f (merged to main as 5dc6eeb)",
+      "routed_findings": ["N1 (nit: a half-done update, the date moved but not the rate or stance, would tell the old figure under the new date): folded into FIX-050's step 3 (the shipped-setting test checks that the source quotes the rate and the stance)", "N2 (nit: a decision day reads old from 05:30 IST, before RBI's 10:00 IST announcement) and O1 (the dated macro news block can quote a rate an article reports; news, not a stated figure): recorded in the review receipt, no change", "The 4 Dec 2026 MPC decision makes the shipped 7 Oct figure old: FIX-050 copies it in; B-205 (the update is by hand) stands as written"],
+      "production_verification": {"status": "pending_deployment", "evidence": "Accepted 3 Dec 2026 by its fresh review; merged as 5dc6eeb, not deployed: it goes out with the runner's next push of main in a job-free window (the full suite first). From Fri 4 Dec the shipped figure is old, so until FIX-050 deploys the analyst reads 'unavailable' and macro_context is stale. FIX-040-W1 reads it from Mon 7 Dec 18:00 IST."},
+      "blocked_reason": null,
+      "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
+    },
+    {
+      "id": "FIX-050",
+      "title": "The analyst's repo rate carries RBI's 4 Dec 2026 decision",
+      "story": "docs/planning/PI-2026-09/stories/FIX-050.md",
+      "sprint": "routed",
+      "points": 1,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "FIX-040's review, 3 Dec 2026: the shipped repo-rate setting is RBI's 7 Oct decision (5.50%, calibrated tightening); RBI decides again on Fri 4 Dec, after which every analysis reads 'unavailable' and macro_context is stale until the new decision is copied in and deployed (BACKLOG B-205).",
+      "depends_on": ["FIX-040"],
+      "lane": "decision path",
+      "review_lane": "decision path: the fact told before every verdict; a fresh-session review checks the copied figure against RBI's page (AGENTS.md step 4)",
+      "sequencing_note": "Autopilot 1203-2056-p2 (FIX-040's review): the first new story from 10:30 IST Fri 4 Dec, before FIX-041 if FIX-041 has not started (a story awaiting review is resumed first). Both phases on 4 Dec reach the 5 Dec 00:10 push window.",
+      "implementation_receipt": null,
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
         "status": "not_started",
         "evidence": null
       },
-      "blocked_reason": null
+      "blocked_reason": "Starts from 10:30 IST Fri 4 Dec 2026, once RBI has announced the decision of its 2 to 4 Dec MPC meeting (about 10:00 IST). Another ready card may proceed meanwhile."
     },
     {
       "id": "FIX-041",
@@ -6450,6 +6480,7 @@
     {"date": "2026-12-03", "event": "FIX-037 ACCEPTED by its fresh review -> done (autopilot 1203-1227-p3, code-server, Opus 5.5 at xhigh, from about 12:27 IST; evidence/FIX-037-review.md). Reviewed 495c522 (digest 03023e87 and manifest 288be721 verified); merged to main as 6822e26 (no code differs from the reviewed revision). Nine nearby files 295 passed at 495c522 and on main after the merge; the story's tests fail on 722a8cf on the price itself ((131, EXIT) against (13,000, HOLD)); 7 scratch adversarial cases passed (a client that fails to start is counted; a 0, NaN or negative close is not kept; a third caller after two failures gets Yahoo's close as before). Guards OK. No critical, high or medium finding; N1 to N3 nits recorded; O1 a re-forecast can take the second ask; O3 the watch's per-process rule replaced by the ask number each line names. Watch FIX-037-W1 added (from 18 Dec). Production verification pending_deployment (the runner's next window). Next FIX-039."},
     {"date": "2026-12-03", "event": "FIX-039 IMPLEMENTED -> review_required (autopilot 1203-1240-p4, code-server, Opus 5.5 at xhigh, from 12:40 IST; receipt evidence/FIX-039-implementation.md). story/FIX-039 = e653979 on 91d7e1b (one commit; diff 88b9b97f, manifest 9fab7ade, 13 files, mismatches []). Step 1 measured on NSE's public report: its JSON answer stops at 70 rows, oldest first, even for one day (115 on 27 Nov); the CSV download answered all 2,134 bulk and 366 block rows of 5 Nov to 3 Dec. The fetch reads the CSV and calls a kind whole only when asking again from the window's start to the first day present and from the last day present to the end finds no more rows; a kind not shown whole keeps its whole days and records which; the screen and the IPO tracker read it through usable_bulk_block (no record, as every cache written before: dark; a kind not whole: named; under 3/4 of the window: dark, IPO bulk_accum left out with flag bulk_dark). At most 6 asks a run (2 before), 3.9 s measured live. 19 new tests, all fail on 91d7e1b (a last-day buyer ranks 0.5 as a non-buyer); 347 nearby passed, map 204, Atlas 65; guards OK; full suite through the memory guard on e653979: PASS, 9,186 passed, 5 skipped, 1 xfailed + 62 browser. New BACKLOG B-203 (low: a one-day answer cannot be shown whole; no paging past a cut). Production not read or changed. Next: the fresh-session review."},
     {"date": "2026-12-03", "event": "FIX-039 ACCEPTED by its fresh review -> done (autopilot 1203-1336-p5, code-server, Opus 5.5 at xhigh, from about 13:36 IST; evidence/FIX-039-review.md). Reviewed e653979 (digest 88b9b97f and manifest 9fab7ade verified); merged to main as 45852b9 (no code differs from the reviewed revision). One run of the reviewed fetch against NSE's public report (6 requests): bulk 2,134 rows on 19 days and block 366 on 15, both whole, date-ordered oldest first, as the implementer measured. 12 nearby files 150 passed at e653979 and on main after the merge; the story's 19 tests fail on 91d7e1b (the last-session buyer ranks 0.5 against 0.5); 9 scratch adversarial cases passed (a limit over rows in symbol order, deals published between the asks, a smaller limit on the edge ask, a body cut inside a row, a footer line: none called whole). Guards OK; Atlas logic 65 passed. No critical, high or medium finding; N1, N2 nits; O2 (a whole cache read however old) is BACKLOG B-204. Watch FIX-039-W1 added (from Sat 12 Dec). Production verification pending_deployment (the runner's next window). Next FIX-040."},
-    {"date": "2026-12-03", "event": "FIX-040 IMPLEMENTED -> review_required (autopilot 1203-1349-p6, code-server, Opus 5.5 at xhigh, from 13:49 IST, cut at the usage limit after the commit; records finished by autopilot 1203-2028-p1 from 20:28 IST; receipt evidence/FIX-040-implementation.md). story/FIX-040 = 005452f on 8556240 (one commit; diff 464b15fb, manifest d5d81dd9, 13 files, mismatches [], both re-verified). The analyst's repo rate is a reviewed setting copied from RBI's own press release (5.50%, calibrated tightening, decided 7 Oct 2026), told with its date until RBI's next scheduled decision day (or 70 days when the calendar lists none); then the line reads 'unavailable' with no number, the macro section is stale (an unusable setting: fallback), a warning is logged, and the gate stays actionable. No search is read for it, no stance from keywords; the rubber line and its search are removed (two fewer Serper searches a cache window). 28 new tests, 25 fail on 8556240 (it tells '6.00% | accommodative' from a 2025 snippet); 467 nearby and 65 Atlas tests passed; guards OK; map regenerated, Atlas rebuilt. Full suite through the memory guard on 005452f: PASS, 9,214 passed, 5 skipped, 1 xfailed + 62 browser (peak anon 1,918 MB). New BACKLOG B-205 (the figure is updated by hand after each MPC decision; off-cycle decisions unseen). RBI decides 4 Dec: copy it in before merging once announced. Production not read or changed. Next: the fresh-session review."}
+    {"date": "2026-12-03", "event": "FIX-040 IMPLEMENTED -> review_required (autopilot 1203-1349-p6, code-server, Opus 5.5 at xhigh, from 13:49 IST, cut at the usage limit after the commit; records finished by autopilot 1203-2028-p1 from 20:28 IST; receipt evidence/FIX-040-implementation.md). story/FIX-040 = 005452f on 8556240 (one commit; diff 464b15fb, manifest d5d81dd9, 13 files, mismatches [], both re-verified). The analyst's repo rate is a reviewed setting copied from RBI's own press release (5.50%, calibrated tightening, decided 7 Oct 2026), told with its date until RBI's next scheduled decision day (or 70 days when the calendar lists none); then the line reads 'unavailable' with no number, the macro section is stale (an unusable setting: fallback), a warning is logged, and the gate stays actionable. No search is read for it, no stance from keywords; the rubber line and its search are removed (two fewer Serper searches a cache window). 28 new tests, 25 fail on 8556240 (it tells '6.00% | accommodative' from a 2025 snippet); 467 nearby and 65 Atlas tests passed; guards OK; map regenerated, Atlas rebuilt. Full suite through the memory guard on 005452f: PASS, 9,214 passed, 5 skipped, 1 xfailed + 62 browser (peak anon 1,918 MB). New BACKLOG B-205 (the figure is updated by hand after each MPC decision; off-cycle decisions unseen). RBI decides 4 Dec: copy it in before merging once announced. Production not read or changed. Next: the fresh-session review."},
+    {"date": "2026-12-03", "event": "FIX-040 ACCEPTED by its fresh review -> done (autopilot 1203-2056-p2, code-server, Opus 5.5 at xhigh, from 20:56 IST; evidence/FIX-040-review.md). Reviewed 005452f (digest 464b15fb and manifest d5d81dd9 verified); merged to main as 5dc6eeb (no code differs from the reviewed revision). The shipped figure checked against RBI's own pages: 5.50%, calibrated tightening, decided 7 Oct 2026 (MPC minutes prid 63839), and RBI's 2026-27 calendar (prid 62422); settings are plain constants, no env override. Traced: a stale macro moves a run from ok to degraded only (hollow needs no live section; the three essential sections decide abstention), the gate stays actionable; no open watch counts ok rows. The story's 28 tests: 25 fail on 8556240 (it tells '6.00% | accommodative' from a 2025 snippet); 208 nearby passed at 005452f and on main after the merge; 9 scratch adversarial cases passed (a decision-day run end to end through the orchestrator, health row, telemetry row and gate; operator mistakes: date not moved fails safe, '5.50%' or one date string unreadable). Guards OK; Atlas logic 65. No critical, high or medium finding; N1 (folded into FIX-050), N2, O1 recorded. Status words of FIX-039 and FIX-040 in KT section 1 and M2-data updated. New FIX-050 (1 point, decision path): copy RBI's 4 Dec decision in, from 10:30 IST Fri 4 Dec. Watch FIX-040-W1 added (from Mon 7 Dec 18:00 IST). Production verification pending_deployment. Nothing pushed. Next: FIX-041; FIX-050 from 10:30 IST 4 Dec."}
   ]
 }

@@ -15,8 +15,8 @@ Production runs pandas 3.1.1, yfinance 1.3.0 and numpy 2.4.6 **[M]**.
 | Card | In one line | Step |
 |---|---|---|
 | [**FIX-038**](../planning/PI-2026-09/stories/FIX-038.md) (fixed in the code, accepted 1 Dec; not deployed) | Readers of Yahoo's price history return nothing: every stop is the 12% floor, **the trailing stop cannot fire**, no investment case has a price level | sell |
-| [FIX-039](../planning/PI-2026-09/stories/FIX-039.md) (fixed in the code on `story/FIX-039`, 3 Dec; waits for its review) | The bulk and block deal cache is cut at 70 rows a kind: 15% of the weekly screen's rank told its 60 candidates nothing apart | invest |
-| [FIX-040](../planning/PI-2026-09/stories/FIX-040.md) (fixed in the code on `story/FIX-040`, 3 Dec; waits for its review) | The analyst's RBI repo rate (four different values in a month) and rubber figure come from search snippets | invest |
+| [FIX-039](../planning/PI-2026-09/stories/FIX-039.md) (fixed in the code, accepted 3 Dec; not deployed) | The bulk and block deal cache is cut at 70 rows a kind: 15% of the weekly screen's rank told its 60 candidates nothing apart | invest |
+| [FIX-040](../planning/PI-2026-09/stories/FIX-040.md) (fixed in the code, accepted 3 Dec; not deployed) | The analyst's RBI repo rate (four different values in a month) and rubber figure come from search snippets | invest |
 
 ## 1. In one tree
 

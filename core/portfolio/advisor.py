@@ -54,6 +54,11 @@ class AdvisorSignals(BaseModel):
     sector: str
     close: float
     atr_stop_pct: float                    # volatility-scaled stop, already clamped
+    # FIX-041: the bucket the stop is clamped to (large, mid or small, after a
+    # conservative profile's notch) and why: the free-float market cap read
+    # for the review, or why none was ("" = not given, as in a test).
+    stop_bucket: str = ""
+    stop_bucket_basis: str = ""
     unrealised_pnl_pct: float              # vs adj_avg_price, dividend-inclusive
     holding_age_days: int
     regime_label: str = "NORMAL"
@@ -215,27 +220,55 @@ def peak_close_since(ohlcv_df, buy_date: date) -> float | None:
         return None
 
 
-def resolve_cap_bucket(market_cap_inr: float | None) -> str:
-    """large/mid/small from free-float mcap in INR; unknown -> mid."""
-    if market_cap_inr is None or market_cap_inr <= 0:
+def resolve_cap_bucket(float_mcap_cr: float | None) -> str:
+    """large/mid/small from the free-float market cap in ₹ crore
+    (`advisor.large_cap_floor_cr`, `advisor.mid_cap_floor_cr`); unknown
+    (None, zero, negative or not a number) -> mid. FIX-041: in crore, as the
+    thresholds and `float_mcap_read` are (it took rupees before, and no
+    caller passed any)."""
+    if float_mcap_cr is None or not float_mcap_cr > 0:
         return "mid"
-    crores = market_cap_inr / 1e7
-    if crores >= settings.ADVISOR_LARGE_CAP_FLOOR_CR:
+    if float_mcap_cr >= settings.ADVISOR_LARGE_CAP_FLOOR_CR:
         return "large"
-    if crores >= settings.ADVISOR_MID_CAP_FLOOR_CR:
+    if float_mcap_cr >= settings.ADVISOR_MID_CAP_FLOOR_CR:
         return "mid"
     return "small"
 
 
+def stop_bucket(cap_bucket: str, risk_profile: str) -> str:
+    """The bucket whose floor and cap clamp the stop: `cap_bucket` (an
+    unknown name reads mid), one notch tighter for a conservative profile."""
+    bucket = cap_bucket if cap_bucket in settings.ADVISOR_STOP_BUCKETS else "mid"
+    return _BUCKET_TIGHTEN[bucket] if risk_profile == "conservative" else bucket
+
+
 def compute_stop_pct(atr_pct_value: float, cap_bucket: str, risk_profile: str) -> float:
     """clamp(stop_atr_mult × ATR%, bucket floor, bucket cap); conservative
-    profiles tighten one bucket notch."""
-    bucket = cap_bucket if cap_bucket in settings.ADVISOR_STOP_BUCKETS else "mid"
-    if risk_profile == "conservative":
-        bucket = _BUCKET_TIGHTEN[bucket]
-    floor, cap = settings.ADVISOR_STOP_BUCKETS[bucket]
+    profiles tighten one bucket notch (`stop_bucket`)."""
+    floor, cap = settings.ADVISOR_STOP_BUCKETS[stop_bucket(cap_bucket, risk_profile)]
     raw = settings.ADVISOR_STOP_ATR_MULT * atr_pct_value
     return round(min(max(raw, floor), cap), 2)
+
+
+def stop_bucket_basis(symbol: str, float_mcap_cr: float | None, gap: str,
+                      risk_profile: str) -> tuple[str, str]:
+    """FIX-041: (the bucket the stop is clamped to, why), for the advice
+    record. A market cap that could not be read is the mid bucket, with the
+    reason (`gap`) and a WARNING. Examples: ₹2,00,000 crore -> ("large",
+    "free-float ₹200,000 crore: large (8-12%)"); unread -> ("mid", "market cap
+    unread (Yahoo gave no free-float share count): mid (12-18%)")."""
+    cap = resolve_cap_bucket(float_mcap_cr)
+    used = stop_bucket(cap, risk_profile)
+    floor, top = settings.ADVISOR_STOP_BUCKETS[used]
+    if float_mcap_cr is None or not float_mcap_cr > 0:
+        why = gap or "not read"
+        logger.warning("[advisor] %s: free-float market cap unread (%s); its stop uses the "
+                       "%s bucket", symbol, why, used)
+        basis = f"market cap unread ({why})"
+    else:
+        basis = f"free-float ₹{float_mcap_cr:,.0f} crore"
+    tighter = f", one notch tighter than {cap} for a conservative profile" if used != cap else ""
+    return used, f"{basis}: {used} ({floor:g}-{top:g}%){tighter}"
 
 
 # ---------------------------------------------------------------------------
@@ -404,9 +437,10 @@ def build_signals(
     calendar: dict,
     close: float,
     ohlcv_df=None,
-    market_cap_inr: float | None = None,
+    float_mcap_cr: float | None = None,
     marks: dict[str, float] | None = None,
     corp_record=None,
+    mcap_gap: str = "",
 ) -> AdvisorSignals:
     """Assemble the advisor's inputs from PredictionStore artifacts + the
     events calendar. Every sub-read is non-fatal — missing artifacts leave
@@ -415,16 +449,22 @@ def build_signals(
     `marks` are the review's closes for every holding; the weights are shares
     of total equity at those marks (a holding without one at its cost).
     `corp_record` is NSE's list for the holding from the day's sync (FIX-038:
-    the trailing stop's peak is read from after any change of price basis)."""
+    the trailing stop's peak is read from after any change of price basis).
+    `float_mcap_cr` is the holding's free-float market cap in ₹ crore, read
+    once a review (FIX-041); None is the mid bucket, `mcap_gap` saying why."""
+    bucket, basis = stop_bucket_basis(holding.symbol, float_mcap_cr, mcap_gap,
+                                      portfolio.risk_profile)
     sig = AdvisorSignals(
         symbol=holding.symbol,
         sector=holding.sector,
         close=close,
         atr_stop_pct=compute_stop_pct(
             atr_pct(ohlcv_df, settings.ADVISOR_ATR_PERIOD),
-            resolve_cap_bucket(market_cap_inr),
+            resolve_cap_bucket(float_mcap_cr),
             portfolio.risk_profile,
         ),
+        stop_bucket=bucket,
+        stop_bucket_basis=basis,
         unrealised_pnl_pct=holding.unrealised_pnl_pct(close),
         holding_age_days=holding.age_days(review_date),
     )
@@ -825,6 +865,7 @@ def decide(
             stop_pct=signals.atr_stop_pct, triggers=[], notes=["IDENTITY"],
             confidence=signals.confidence, switch_candidate="",
             rationale_hash=hashlib.sha256(b"IDENTITY").hexdigest()[:16],
+            stop_bucket=signals.stop_bucket, stop_bucket_basis=signals.stop_bucket_basis,
         )
     triggers: list[str] = []
     notes: list[str] = []
@@ -948,6 +989,8 @@ def decide(
         close=signals.close,
         unrealised_pnl_pct=round(signals.unrealised_pnl_pct, 2),
         stop_pct=signals.atr_stop_pct,
+        stop_bucket=signals.stop_bucket,
+        stop_bucket_basis=signals.stop_bucket_basis,
         triggers=triggers,
         notes=notes,
         confidence=signals.confidence,

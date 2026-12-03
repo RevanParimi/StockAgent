@@ -30,6 +30,7 @@ from services.data.fetchers.corporate_events import (
     load_events_calendar,
     refresh_events_calendar,
 )
+from services.data.fetchers.surveillance import float_mcap_read
 
 logger = logging.getLogger(__name__)
 
@@ -211,6 +212,17 @@ def run_post_review_pipeline(review_date: date) -> dict:
             report_held.append(autopilot.surveillance_report(review_date))
         return report_held[0]
 
+    # FIX-041: each held symbol's free-float market cap, read once a run (a
+    # symbol two users hold is read once), sets its stop's bucket in the
+    # advice and in the case upkeep; unread is the mid bucket, with the reason.
+    mcaps: dict[str, tuple[float | None, str]] = {}
+
+    def mcap_of(symbol: str) -> tuple[float | None, str]:
+        key = symbol.strip().upper()
+        if key not in mcaps:
+            mcaps[key] = float_mcap_read(symbol)
+        return mcaps[key]
+
     for user_id in users:
         store = PortfolioStore(user_id=user_id)
         # Step 1 — corp-action sync BEFORE any advisor rule (invariant).
@@ -372,10 +384,12 @@ def run_post_review_pipeline(review_date: date) -> dict:
                                    "is the floor and the trailing stop is off: %s",
                                    holding.symbol, exc)
                 pred_store = VerdictStore(holding.symbol, sector=holding.sector)
+                float_cr, mcap_gap = mcap_of(holding.symbol)
                 signals = build_signals(
                     holding, portfolio, review_date, pred_store, calendar, close,
                     ohlcv_df=ohlcv, marks=marks,
                     corp_record=corp_by_symbol.get(holding.symbol.strip().upper()),
+                    float_mcap_cr=float_cr, mcap_gap=mcap_gap,
                 )
                 # SA-003: the price freshness the gate needs.
                 signals.price_fresh = quote.fresh_for(session)
@@ -505,7 +519,8 @@ def run_post_review_pipeline(review_date: date) -> dict:
                     try:
                         retry_invalidation(case_store, holding,
                                            records.get(holding.symbol.strip().upper()),
-                                           review_date, risk_profile=current.risk_profile)
+                                           review_date, risk_profile=current.risk_profile,
+                                           mcap=mcap_of)
                     except Exception as exc:
                         logger.warning("[portfolio_pipeline] invalidation retry failed for "
                                        "%s/%s (non-fatal): %s", user_id, holding.symbol, exc)

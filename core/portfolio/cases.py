@@ -952,7 +952,8 @@ def review_pillars(store: CaseStore, holding, events: Iterable, on: date,
 
 def retry_invalidation(store: CaseStore, holding, record, on: date, *,
                        risk_profile: str = "balanced", history: Callable | None = None,
-                       now: datetime | None = None) -> InvestmentCase | None:
+                       now: datetime | None = None,
+                       mcap: Callable | None = None) -> InvestmentCase | None:
     """A case whose invalidation price is missing for a read that failed or
     fell short (`read_gap`: NSE's list at the buy, or the price history) is
     worked again from this review day's reads, exactly as at purchase: the
@@ -973,7 +974,7 @@ def retry_invalidation(store: CaseStore, holding, record, on: date, *,
     if not old.price_at_dive or not old.dived:
         return None
     buy_day = date.fromisoformat(opened)
-    atr, stop = purchase_stop(symbol, buy_day, risk_profile, history)
+    atr, stop = purchase_stop(symbol, buy_day, risk_profile, history, mcap)
     inv = invalidation_from(symbol, float(old.price_at_dive), date.fromisoformat(old.dived),
                             buy_day, case.entry_price, record, atr, stop,
                             holding.applied_actions)
@@ -1015,14 +1016,25 @@ def _corp_record(symbol: str):
     return action_record(fetch_corp_actions(nse_symbol(symbol)), symbol)
 
 
+def _float_mcap(symbol: str) -> tuple[float | None, str]:
+    from services.data.fetchers.surveillance import float_mcap_read
+    return float_mcap_read(symbol)
+
+
 def purchase_stop(symbol: str, buy_day: date, risk_profile: str,
-                  history: Callable | None = None) -> tuple[float, float]:
+                  history: Callable | None = None,
+                  mcap: Callable | None = None) -> tuple[float, float]:
     """(ATR %, stop %) on the purchase day, as the advisor computes them
     (`advisor.atr_pct` over `advisor.atr_period`, `compute_stop_pct` with
-    the market-cap bucket the pipeline resolves, which reads no market cap):
-    from the price history up to and including the buy day. (0.0, 0.0) when
-    it cannot be read."""
-    from core.portfolio.advisor import atr_pct, compute_stop_pct, resolve_cap_bucket
+    the holding's market-cap bucket): from the price history up to and
+    including the buy day. (0.0, 0.0) when it cannot be read.
+
+    FIX-041: the bucket is from the free-float market cap `mcap(symbol)`
+    gives, (₹ crore or None, why), read when the stop is set (Yahoo keeps no
+    past figure, so a retry or a backfill reads today's); None is the mid
+    bucket, with a WARNING. The pipeline passes the review's own read."""
+    from core.portfolio.advisor import (atr_pct, compute_stop_pct, resolve_cap_bucket,
+                                        stop_bucket_basis)
     try:
         df = (history or _price_history)(symbol)
         if df is None or len(df) == 0:
@@ -1034,7 +1046,9 @@ def purchase_stop(symbol: str, buy_day: date, risk_profile: str,
         return 0.0, 0.0
     if atr <= 0:
         return 0.0, 0.0
-    return atr, compute_stop_pct(atr, resolve_cap_bucket(None), risk_profile)
+    float_cr, gap = (mcap or _float_mcap)(symbol)
+    stop_bucket_basis(symbol, float_cr, gap, risk_profile)     # the WARNING when unread
+    return atr, compute_stop_pct(atr, resolve_cap_bucket(float_cr), risk_profile)
 
 
 def write_for_buy(user_id: str, *, symbol: str, opened_on: date, entry_price: float,
@@ -1043,6 +1057,7 @@ def write_for_buy(user_id: str, *, symbol: str, opened_on: date, entry_price: fl
                   history: Callable | None = None, corp_record: Callable | None = None,
                   bundle_reader: Callable | None = None, model: Callable | None = None,
                   now: datetime | None = None, applied: Iterable = (),
+                  mcap: Callable | None = None,
                   ) -> tuple[InvestmentCase | None, str]:
     """Write the case of a buy that opened a position. Never raises: a case
     is never a reason a trade fails. `as_of` defaults to the time it is
@@ -1060,7 +1075,7 @@ def write_for_buy(user_id: str, *, symbol: str, opened_on: date, entry_price: fl
         bundle = (bundle_reader or read_inputs)(symbol, as_of, ideas=ideas, sector=sector)
         if record is None:
             record = (corp_record or _corp_record)(symbol)
-        atr, stop = purchase_stop(symbol, opened_on, risk_profile, history)
+        atr, stop = purchase_stop(symbol, opened_on, risk_profile, history, mcap)
         return write_case(store, symbol=symbol, opened_on=opened_on, entry_price=entry_price,
                           buy_path=buy_path, bundle=bundle, record=record, atr_pct=atr,
                           stop_pct=stop, model=model, now=now, applied=applied)

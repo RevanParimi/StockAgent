@@ -196,6 +196,24 @@ def _no_corporate_action_list(monkeypatch, tmp_path):
 
 
 @pytest.fixture(autouse=True)
+def _no_market_cap_read(monkeypatch):
+    """FIX-041: the portfolio run and the investment case read each holding's
+    free-float market cap from Yahoo, a network read, for the stop's bucket.
+    The suite's reads answer unread (the mid bucket, every stop's bucket before
+    FIX-041) unless a test answers `core.portfolio.pipeline.float_mcap_read`
+    or `core.portfolio.cases._float_mcap` itself, as
+    test_stop_bucket_fix041.py does."""
+    from core.portfolio import cases as _cases
+    from core.portfolio import pipeline as _pipeline
+
+    def _unread(symbol):
+        return None, "no market cap read in the test suite"
+
+    monkeypatch.setattr(_pipeline, "float_mcap_read", _unread)
+    monkeypatch.setattr(_cases, "_float_mcap", _unread)
+
+
+@pytest.fixture(autouse=True)
 def _surveillance_all_clear(monkeypatch):
     """SA-049: every autopilot buy that opens a position (a SWITCH buy leg, an
     idle-cash buy) reads NSE's surveillance report, which is the NSE archive

@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "pi": "PI-2026-09",
-  "updated_at": "2026-12-03",
+  "updated_at": "2026-12-04",
   "baseline_commit": "9a805878ed19c0cda7833d5b897ac05ee407436d",
   "audit": {
     "status": "complete",
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "TOKEN-1",
-  "next_task": "TOKEN-1",
-  "next_phase": "3 Dec: FIX-042 built on story/FIX-042 (1024edf; evidence/FIX-042-implementation.md), BLOCKED: its step 1 replay (300 model calls, about $0.70) waits for the owner's word 'run the FIX-042 replay'; then its counts go in the receipt -> review_required. NEXT: TOKEN-1 (the owner's queue of 3 Dec, light). From 10:30 IST Fri 4 Dec, FIX-050 goes first. NOT PUSHED: ATLAS-6 to ATLAS-8, FIX-037, FIX-039 to FIX-041 and records; the runner pushes at 4 Dec 00:10, then check CI and the deploy. ATLAS-7 BLOCKED. Read HANDOFF.md.",
+  "active_task": "FIX-050",
+  "next_task": "FIX-050",
+  "next_phase": "4 Dec: TOKEN-1 done (evidence/TOKEN-1.md; start with scripts/docs/phase_brief.py). NEXT: FIX-050 from 10:30 IST Fri 4 Dec (RBI's decision); before then the next ready card in order. FIX-042 BLOCKED on the owner's word 'run the FIX-042 replay' (story/FIX-042 1024edf). ATLAS-7 BLOCKED. NOT PUSHED: ATLAS-6 to ATLAS-8, FIX-037, FIX-039 to FIX-041, TOKEN-1, records; the 4 Dec 00:10 push was missed, so the runner pushes at 5 Dec 00:10, then check CI and the deploy. Read HANDOFF.md.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -539,6 +539,24 @@
       "check": "Read-only (evidence/FIX-041-implementation.md, 'Production watch'; evidence/FIX-041-review.md, F1): railway ssh from StockAgent, a probe that opens nothing for writing and prints counts only. From each portfolio's advice ledger, the rows of each run since the deploy: how many carry a stop_bucket, counted by bucket and by 'market cap unread'; each row's stop_pct against its bucket's floor and cap. From data/logs/console/<day>.log.gz: 'free-float market cap unread' lines, counted. Listed by number only (B-206): a holding whose stop_bucket differs from its previous row, and whether it was sold, or held below the stop of its previous row. Pass: every row of the day names a bucket, each stop inside its bucket's range, at most 3 holdings unread a day. Fail: a row without a bucket after the deploy, a stop outside its range, or most holdings unread (Yahoo's details not reaching production). A fail becomes a FIX card; a listed holding is B-206's trigger.",
       "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).",
       "record_in": "docs/planning/PI-2026-09/evidence/FIX-041-review.md (a 'Production' section) and STATE/HANDOFF"
+    },
+    {
+      "id": "TOKEN-1-W1",
+      "story": "TOKEN-1",
+      "due_ist": "after five autopilot phases that began after TOKEN-1's commit with its effort and protocol (from the next autopilot.sh start): from Mon 7 Dec 2026; deadline Thu 17 Dec",
+      "status": "pending",
+      "check": "Read-only, on the build box: python3 -I /home/coder/project/autopilot/token_report.py --since \"<IST time of the first autopilot.sh start after TOKEN-1's commit, YYYY-MM-DD HH:MM>\", once it reports five phases or more. Pass: the median tokens re-read per phase is 27.5M or less (the card's target, 2 to 3 times below its 55M baseline). Record the median calls, peak context and re-read beside both baselines: the card's (43 phases: 259 / 355K / 55M) and the 9 phases of 3 Dec 12:00-23:15 before the change (178 / 233K / 28.4M). Meeting 27.5M while staying near the second baseline shows little effect; say so. A miss is recorded with the figures and a BACKLOG entry.",
+      "trigger": "The first continue from that date that finds five such phases.",
+      "record_in": "docs/planning/PI-2026-09/evidence/TOKEN-1.md (a 'Measured' section) and STATE/HANDOFF"
+    },
+    {
+      "id": "TOKEN-1-E1",
+      "story": "TOKEN-1",
+      "due_ist": "any time from Fri 4 Dec 2026, when the owner opens it; deadline Thu 17 Dec",
+      "status": "pending",
+      "check": "Needs eyes, the owner (guide 12-W): open <code-server address>/proxy/8766/ on the phone and log in as for code-server. Pass: it shows what autopilot.sh status prints (running or not, account, box, last phases, log) and reloads by itself.",
+      "trigger": "The owner's word that it loads, or does not.",
+      "record_in": "docs/planning/PI-2026-09/evidence/TOKEN-1.md and STATE/HANDOFF"
     }
   ],
   "status_definitions": {
@@ -3929,20 +3947,17 @@
       "points": 3,
       "priority": "P2",
       "scope": "planned",
-      "status": "todo",
+      "status": "done",
       "origin": "The owner, 3 Dec 2026 ('All a b c d e are good to go'; project CLAUDE.md section 9): card autopilot/cards/TOKEN-1.md, copied to stories/TOKEN-1.md by autopilot 1203-2201-p5. Measured 3 Dec: a phase's median 259 model calls, 355K peak context, 55M tokens re-read.",
       "depends_on": [],
       "lane": "light",
       "review_lane": "light: operations (no buy, sell, size, grade, ledger or access change); accepted in its own conversation on the full suite and the guards (AGENTS.md step 4); an Opus check of the diff when Sonnet builds",
-      "sequencing_note": "The owner's queue: next after FIX-042 (3 Dec). Step A may add one line to ~/devbox/boot.sh (the owner's word of 3 Dec); nothing else in ~/devbox changes.",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/TOKEN-1.md",
       "review_receipt": null,
       "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_applicable",
-        "evidence": "Operations on the code-server; nothing reaches production. Its acceptance reads token_report.py after 5 phases on the new setup."
-      },
-      "blocked_reason": null
+      "production_verification": {"status": "pending_observation", "evidence": "Operations on the code-server and the planning records. TOKEN-1-W1 (tokens a phase after five phases) and TOKEN-1-E1 (the status page on the owner's phone); evidence/TOKEN-1.md."},
+      "blocked_reason": null,
+      "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
     {
       "id": "FIX-043",
@@ -6512,6 +6527,7 @@
     {"date": "2026-12-03", "event": "FIX-040 ACCEPTED by its fresh review -> done (autopilot 1203-2056-p2, code-server, Opus 5.5 at xhigh, from 20:56 IST; evidence/FIX-040-review.md). Reviewed 005452f (digest 464b15fb and manifest d5d81dd9 verified); merged to main as 5dc6eeb (no code differs from the reviewed revision). The shipped figure checked against RBI's own pages: 5.50%, calibrated tightening, decided 7 Oct 2026 (MPC minutes prid 63839), and RBI's 2026-27 calendar (prid 62422); settings are plain constants, no env override. Traced: a stale macro moves a run from ok to degraded only (hollow needs no live section; the three essential sections decide abstention), the gate stays actionable; no open watch counts ok rows. The story's 28 tests: 25 fail on 8556240 (it tells '6.00% | accommodative' from a 2025 snippet); 208 nearby passed at 005452f and on main after the merge; 9 scratch adversarial cases passed (a decision-day run end to end through the orchestrator, health row, telemetry row and gate; operator mistakes: date not moved fails safe, '5.50%' or one date string unreadable). Guards OK; Atlas logic 65. No critical, high or medium finding; N1 (folded into FIX-050), N2, O1 recorded. Status words of FIX-039 and FIX-040 in KT section 1 and M2-data updated. New FIX-050 (1 point, decision path): copy RBI's 4 Dec decision in, from 10:30 IST Fri 4 Dec. Watch FIX-040-W1 added (from Mon 7 Dec 18:00 IST). Production verification pending_deployment. Nothing pushed. Next: FIX-041; FIX-050 from 10:30 IST 4 Dec."},
     {"date": "2026-12-03", "event": "FIX-041 IMPLEMENTED -> review_required (autopilot 1203-2108-p3, code-server, Opus 5.5 at xhigh, from 21:08 IST; receipt evidence/FIX-041-implementation.md). story/FIX-041 = 47bb5fe on b1eecdb (one commit; diff 4be5967d, manifest 1ab95a15, 13 files, mismatches []). The portfolio run reads each held symbol's free-float market cap from Yahoo once a run (float_mcap_read, crore) and clamps its stop to that bucket (large from 65,000 crore 8-12%, mid from 20,000 crore 12-18%, small 15-22%); unread stays mid with a WARNING naming why; each advice row names its bucket and why (stop_bucket, stop_bucket_basis) and the narrative says '(large-cap bucket)'; the case's purchase stop uses the same read. resolve_cap_bucket takes crore. Read-only replay on production at the owner's standing word (3 Dec 21:17 IST): 30 holdings, every cap read, 5 large / 12 mid / 13 small; 5 stops tighter, 13 wider; no first-run sale, so the merge need not wait for the owner; 3 retry cases get a price either way. 30 new tests (3 fail with the old two lines put back); 3,015 nearby passed; guards OK; full suite PASS on 47bb5fe (9,244 + 62 browser). New BACKLOG B-206 (a bucket can change on price alone). Watch FIX-041-W1 proposed. Next: FIX-041's fresh review."},
     {"date": "2026-12-03", "event": "FIX-041 ACCEPTED by its fresh review -> done (autopilot 1203-2148-p4, code-server, Opus 5.5 at xhigh, from 21:48 IST; evidence/FIX-041-review.md). Reviewed 47bb5fe (digest 4be5967d and manifest 1ab95a15 verified); merged to main as c7509c1 (no code differs from the reviewed revision). Traced from Yahoo's details to stop_breach, the trailing stop, the PR-009 shadow verdict, the case's window (the bucket decides whether a level is used, never which), explain, the digest and the narrative; no caller left on rupees; JSONL rows and a rollback read cleanly. The story's 30 tests use the card's literals; 3 fail with the old two lines; 7 scratch cases through the real read and the real run passed (4 fail on the old lines). 391 nearby passed at 47bb5fe, 384 on main after the merge; guards OK. No critical, high or medium finding. F1 (low): the bucket follows the day's price, so a fall widens the stop before it fires (2 of 5 large holdings on the replay cannot reach their new stop; no mid holding in the band worse than before): B-206 extended. N1, O1 to O3 recorded. Watch FIX-041-W1 added. Production verification pending_deployment. Nothing pushed. Next: FIX-042; FIX-050 from 10:30 IST Fri 4 Dec."},
-    {"date": "2026-12-03", "event": "FIX-042 IMPLEMENTED, step 1 waits -> blocked (autopilot 1203-2201-p5, code-server, Opus 5.5 at xhigh, from 22:01 IST; receipt evidence/FIX-042-implementation.md). story/FIX-042 = 1024edf on e507553 (one commit; diff e57c3aa6, manifest b5314527, 14 files, mismatches []). Each path's aggregator prompt is built from its spec: its stocks' words (SECTOR_LABELS), its own dimensions from SECTOR_SPECS and their count; the automobile example and the valuation_catalyst extras on the automobile path only; the answer's shape drops the weighted-score repeat and keeps every key the parser reads. 32 story tests (per-path literals; 20 fail on e507553), 27 replay tests (a piped run on scratch stores found and fixed a path bug), 677 nearby passed; guards OK; full suite PASS on 68e27ce and on 1024edf (main 9,303 passed, browser 62). Step 1's paired replay (scripts/fix042_replay.py: old, old again, new on 20 stored reports a path) is built, not run: 300 calls, about $0.70 at MOD-3's median call; it waits for the owner's word ('run the FIX-042 replay'), then its counts go in the receipt and the story is review_required. TOKEN-1 added (the owner's card of 3 Dec, next after FIX-042): stories/TOKEN-1.md and its STATE row. Nothing pushed. Next: TOKEN-1; FIX-050 from 10:30 IST Fri 4 Dec."}
+    {"date": "2026-12-03", "event": "FIX-042 IMPLEMENTED, step 1 waits -> blocked (autopilot 1203-2201-p5, code-server, Opus 5.5 at xhigh, from 22:01 IST; receipt evidence/FIX-042-implementation.md). story/FIX-042 = 1024edf on e507553 (one commit; diff e57c3aa6, manifest b5314527, 14 files, mismatches []). Each path's aggregator prompt is built from its spec: its stocks' words (SECTOR_LABELS), its own dimensions from SECTOR_SPECS and their count; the automobile example and the valuation_catalyst extras on the automobile path only; the answer's shape drops the weighted-score repeat and keeps every key the parser reads. 32 story tests (per-path literals; 20 fail on e507553), 27 replay tests (a piped run on scratch stores found and fixed a path bug), 677 nearby passed; guards OK; full suite PASS on 68e27ce and on 1024edf (main 9,303 passed, browser 62). Step 1's paired replay (scripts/fix042_replay.py: old, old again, new on 20 stored reports a path) is built, not run: 300 calls, about $0.70 at MOD-3's median call; it waits for the owner's word ('run the FIX-042 replay'), then its counts go in the receipt and the story is review_required. TOKEN-1 added (the owner's card of 3 Dec, next after FIX-042): stories/TOKEN-1.md and its STATE row. Nothing pushed. Next: TOKEN-1; FIX-050 from 10:30 IST Fri 4 Dec."},
+    {"date": "2026-12-04", "event": "TOKEN-1 built and accepted in its conversation -> done (autopilot 1203-2320-p6, code-server, Sonnet 5.5 at xhigh, Opus 5.5 check at xhigh; 3 Dec 23:20 to 4 Dec IST; evidence/TOKEN-1.md; base b63d720). The phase brief (scripts/docs/phase_brief.py), batch reads, light phases at high (fresh reviews keep xhigh), the phone's status page (autopilot/status_page.py, port 8766, one line in ~/devbox/boot.sh), HANDOFF's current section held to 8 KB (scripts/ci/check_handoff_size.py, in CI). Opus check: accept after fixes (3 medium, 8 low), fixed. The phase waited about 7 hours on a permission prompt (inferred: a file read of ~/devbox/boot.sh), so the 4 Dec 00:10 push window passed. Watches TOKEN-1-W1 and E1. Nothing pushed. Next: FIX-050 from 10:30 IST."}
   ]
 }

@@ -5602,10 +5602,12 @@ three jobs on Linux with Python 3.11 and no secrets:
   ([scripts/ci/check_broad_except.py](../scripts/ci/check_broad_except.py)),
   `check_kt_docs.py`, the architecture map's guard
   (`tools/architecture_map/model/check.py`), the production-watch guard
-  (`scripts/ci/check_watches.py`) and the deletions guard
+  (`scripts/ci/check_watches.py`), the deletions guard
   (`scripts/ci/check_deletions.py`: a new delete of a file or table fails
   until it is listed with its reason; `docs/modules/DELETIONS.md` is the
-  inventory, and says what the guard cannot see);
+  inventory, and says what the guard cannot see) and the handoff-size guard
+  (`scripts/ci/check_handoff_size.py`: the planning handoff's current section
+  stays within 8 KB);
 - the browser suites in Chromium (`npm run test:frontend`): chat rendering, the
   member screens, no invented figures and the architecture map's page. It runs
   one test file at a time, in four steps (the app's screens, the map's page and

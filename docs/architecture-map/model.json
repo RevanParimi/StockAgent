@@ -2130,6 +2130,12 @@
    "path": "scripts/ci/check_github_ci.py"
   },
   {
+   "imports": [],
+   "lines": 60,
+   "owner": "shared",
+   "path": "scripts/ci/check_handoff_size.py"
+  },
+  {
    "imports": [
     "core/ops/watchdog/registry.py",
     "core/ops/watchdog/watches.py"
@@ -2182,6 +2188,14 @@
    "lines": 111,
    "owner": "shared",
    "path": "scripts/docs/kt_manifest.py"
+  },
+  {
+   "imports": [
+    "core/ops/watchdog/registry.py"
+   ],
+   "lines": 322,
+   "owner": "shared",
+   "path": "scripts/docs/phase_brief.py"
   },
   {
    "imports": [],
@@ -11200,6 +11214,7 @@
    "scripts/ci/check_broad_except.py",
    "scripts/ci/check_deletions.py",
    "scripts/ci/check_github_ci.py",
+   "scripts/ci/check_handoff_size.py",
    "scripts/ci/check_watches.py",
    "scripts/ci/guard_forced_memory.py",
    "scripts/ci/guarded_suite.py",
@@ -11207,6 +11222,7 @@
    "scripts/docs/build_kt_pdf.py",
    "scripts/docs/check_kt_docs.py",
    "scripts/docs/kt_manifest.py",
+   "scripts/docs/phase_brief.py",
    "scripts/docs/run_kt_checks.py",
    "services/__init__.py",
    "src/backend/__init__.py",
@@ -11215,7 +11231,7 @@
   ]
  },
  "stamp": {
-  "commit": "b1eecdb1b000d20a605aa47af87d9928efb5a056",
+  "commit": "b63d720c0666a6af6dcb41a542d35576ab7500cf",
   "uncommitted_code": true
  },
  "stores": [

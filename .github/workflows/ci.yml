@@ -68,6 +68,8 @@ jobs:
         run: python scripts/ci/check_watches.py
       - name: No new delete of logs or data without a listed reason (LOG-2)
         run: python scripts/ci/check_deletions.py
+      - name: HANDOFF's current section stays within 8 KB (TOKEN-1)
+        run: python scripts/ci/check_handoff_size.py
 
   # FIX-035: one test file at a time, in five steps. A red run says which group failed, each
   # group runs even after another failed, and each failed test is an annotation, which

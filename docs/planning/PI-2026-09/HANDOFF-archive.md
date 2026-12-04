@@ -7,6 +7,116 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+- **Moved 3 Dec 2026 by TOKEN-1** (light; accepted in its own conversation):
+
+## 3-4 Dec, night (autopilot): TOKEN-1, fewer tokens a phase and a status question
+
+- **Autopilot `1203-2320-p6`** ([receipt](evidence/TOKEN-1.md)): the phase brief and the batch-read
+  rule, light phases at `high`, the phone's status page on port 8766, HANDOFF's current section
+  held to 8 KB by a guard. The current section was cut: its title, "Now", "Waits for you" and
+  "Watched" as they stood before follow, word for word, with FIX-041's entry.
+
+Title before the cut: Current handoff - 2026-12-03 (FIX-042 built, its replay waits for your word; TOKEN-1 next; FIX-050 from 10:30 IST 4 Dec; ATLAS-7 waits for your word; email dead since 26 Nov; anonymous reads B-178; IPO gate 31 Dec)
+
+## Now
+
+- **Next: [TOKEN-1](stories/TOKEN-1.md)** (your card of 3 Dec, light). **[FIX-042](stories/FIX-042.md)
+  is built** on `story/FIX-042` (`1024edf`); its replay waits for your word (below).
+  **From 10:30 IST Fri 4 Dec, [FIX-050](stories/FIX-050.md) goes first** (RBI's 4 Dec decision;
+  until it deploys the rate reads "unavailable"). FIX-040 and FIX-041 are done (`5dc6eeb`,
+  `c7509c1`; not deployed; `W1`s 7 Dec). [ATLAS-7](stories/ATLAS-7.md) is **blocked on your search bar**.
+- **MOD-12 deployed 3 Dec** (`125b673`, CI green run 47000559473): B-194 to B-199.
+- **Deep dives (B-152 to B-193):** B-178 and B-156 (below); no alert when a feed or channel dies
+  (B-164, B-167, B-172); B-188; 1 matured dive in 4 ungraded ([FIX-049](stories/FIX-049.md)).
+- **PR-037's catch-up ran 2 Dec** ([receipt](evidence/PR-037-implementation.md)): the shelf is full
+  at 45, about 18 wait to be bought; [FIX-048](stories/FIX-048.md), B-162.
+- **Deployed 3 Dec:** [FIX-047](evidence/FIX-047.md) (`W1` from Sat 5 Dec 16:00; no row yet is
+  not a fail), [SHADOW-1](evidence/SHADOW-1-review.md) (nothing bought; `W1` 7 Dec, `R1` 4 Apr
+  2027; B-151). **Live:** YARD-1 (`W1` 7 Dec; B-150), FLOOR-1 (cash above ₹10,000 in NIFTYBEES;
+  `W1` 8 Dec; B-145 to B-147). **FLOOR-2** in shadow (B-149 before its 1 Jan read; `S1` 1 Jan).
+  Switching SHADOW-1 or FLOOR-2 on needs your word.
+- **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner cannot be switched off
+  yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
+- **SA-036** (A, C, D deployed): `W3` passed 1 Dec; `W1` from 2 Dec; `W2` after a week of 16:30
+  runs. B-80, B-82.
+- **Watches not yet read:** `LOG-2-W1`, `W2`, `W3`'s last line. `SA-035-W1` passes so far, not
+  closed. `PR-014-D1` needs its own phase, before PR-019 (deadline 15 Dec).
+- **Order:** TOKEN-1, FIX-050 (4 Dec), FIX-043 to FIX-045, FIX-048, FIX-049 (FIX-042 once its
+  replay has run) and the queue to PR-010 (PR-019 once
+  `PR-014-D1` is read, and SA-036 step B, come first); ATLAS-9 at your word (it waits for ATLAS-7
+  too); PR-044 and `PR-032-B1` after `PR-043-W2` (4 Dec; B-62 deploys first).
+- **Box:** suites only via `guarded_suite.py`; thread tests under 100; after a redeploy read
+  `boot.log`.
+- **Git:** unpushed on `main`: ATLAS-6 to ATLAS-8, FIX-037 (`6822e26`), FIX-039 (`45852b9`),
+  FIX-040 (`5dc6eeb`), FIX-041 (`c7509c1`), records (the runner pushes at 4 Dec 00:10; then
+  check CI and the deploy). FIX-042's code stays on `story/FIX-042` until its review.
+
+## Waits for you
+
+- **FIX-042's replay (300 model calls, about $0.70):** say **"run the FIX-042 replay"**. It
+  sends the old aggregator prompt, the same again (the model's noise) and each path's own
+  prompt on 20 stored reports a path, and counts how many scores cross the 0.55 floor and how
+  many verdicts leave or join BUY ([receipt](evidence/FIX-042-implementation.md)). A weekday
+  10:00-16:00 or 19:00-23:30 IST, about 45 minutes. Silence leaves FIX-042 waiting.
+- **FIX-037, optional:** refusing a trade on Yahoo's close alone (`close_source`) is a rule only
+  you can ask for (recommended no). Silence keeps today's trading.
+- **ATLAS-7's search bar (your target):** say **"accept ATLAS-7 at 30"** (recommended) or **"keep
+  34"** (needs search by meaning, which takes a model: a new card). Silence leaves it blocked.
+- **Standing faults (B-194), optional:** say **"raise standing faults"** and it becomes a small
+  card (a fault still happening is named again each week). Silence leaves it in the backlog.
+- **The audit headline (B-188), optional:** say **"fix the audit headline"** and it becomes a
+  small card (the advisor's record apart from the switch pairs). Silence leaves it in the backlog.
+- **The anonymous reads (B-178), your scope:** anyone can read your 21-stock watchlist
+  (`GET /ui/watchlist`, no sign-in) and the managed list with 33 `held` origins and their dates
+  (`GET /ui/tickers/managed`). The fix is small and is [SA-032](stories/SA-032.md)'s, a stretch
+  card only you promote. Say **"promote SA-032"**, or **"fix the anonymous reads first"** (a narrow
+  FIX: no user means an empty watchlist; the managed list without `origin` and dates for a member);
+  silence leaves it open. (The `/analytics` feed's public answer is the one you deferred on 28 Nov.)
+- **Email (B-156):** every email since 26 Nov 11:52 UTC is dead (37 rows, both accounts; the
+  digests came by push only). MOD-9 read the channel: the drop is at the Gmail
+  login. Check the Google account's security alerts, try a new app password (a silent close
+  is not the bad-password sign) or set `RESEND_API_KEY` (account B needs a verified sender).
+- **Before 31 Dec, 2027's NSE holidays (B-103):** production's 2027 list has only the six fixed
+  dates; if the 31 Dec fetch fails, closed days like Holi would count as trading days (inferred).
+  When NSE publishes 2027, say "do the 2027 holidays". On 1 Jan, if still six, it becomes a card.
+- **The IPO verdict gate (31 Dec)** is yours: 14 gradable claims (strong 4 of 4, weak 5 of 10 right);
+  a third of the issues are missing and the sample has not grown since 3 Nov (B-168). Judge it, extend it with a dated reason, or fix B-168
+  first; after its deadline it alerts weekly, the first on 7 Jan (B-200).
+- **Optional, LOG-2's disposable list** ([DELETIONS.md](../../modules/DELETIONS.md), B-99): say if
+  anything on it should be kept.
+- **The Atlas:** [atlas.html](../../architecture-map/atlas.html) has all 12 modules, **Ask**,
+  **Stories** and the tree's overlays. ATLAS-9 waits for "retire the 3D map".
+- **Deferred by you, 28 Nov** (not asked again until you raise them): PR-048's five choices;
+  removing the `/analytics` feed with the RL Monitor (it answers without sign-in, SA-032).
+- **PR-018, before its first look** (6 Dec at the earliest): its rule counts dives, not stocks,
+  and looks never stop. Keep it, count one dive per stock a look, or also cap the looks (B-54,
+  B-55); silence keeps it.
+- **On a phone:** guide 11-M (`PR-040-W1`), 11-N, 11-O, 11-H to 11-J (`PR-001-E1`).
+- **Your re-run of FIX-032's probe** (`FIX-032-W1`); [the map](../../architecture-map/index.html)'s
+  walk-through (guide 11-P).
+- **PR-007:** read the reasons (guide 11-Q) and keep three examples; its 64 earlier trades were worded 2 Dec.
+- **Lenses** go on only at your word after the bench (B-61). **Optional:** remove the weekly
+  off-site-copy watchdog line.
+- **Serper's credits may lapse about 13 Dec** (inferred; B-88): check the expiry on serper.dev and
+  buy before it (29,054 left on 29 Nov, about 146 a day).
+- **The OpenRouter key limit (B-197):** set a monthly credit limit on the production key
+  (decision D3, openrouter.ai/settings/keys). Both reads, 1 and 2 Dec, found none, so the low-balance
+  warning cannot fire (guide 12-O).
+
+## 3 Dec, night (autopilot): FIX-041 accepted
+
+- **Autopilot `1203-2148-p4`** ([review](evidence/FIX-041-review.md)): no critical, high or
+  medium finding; merged as `c7509c1`. Low F1: the bucket follows the day's price, so a fall
+  widens the stop before it fires (2 of 5 large holdings); B-206 has the trigger and the fix.
+
+## Watched, and from when
+
+Each open watch's command and pass rule are in STATE `pending_production_checks`; its `since`
+date and deadline are in `config/milestones.yaml`. **14 reads were ready** on 29 Nov; the first
+deadline is **4 Dec** (`CLEAN-004-W1`, `FIX-017-W1`, `PR-042-W0`), and a watch past it
+asks you to extend or close. `PR-014-D1`, `R1`, `R2` keep their dates; their baseline note says
+capital changes on the deposit day.
+
 - **Moved 3 Dec 2026 by FIX-041's review** (from the current section):
 
 ## 3 Dec, night (autopilot): FIX-041 built, its review next

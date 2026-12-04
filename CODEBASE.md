@@ -250,6 +250,10 @@ StockAgent-main/
 │   │                              #  (Linux): stops over 2,400 MB anon, ends what tests leave
 │   ├── ci/guard_forced_memory.py  # The guard's proof: grows to 3.5 GB; skips without the guard
 │   ├── ci/check_github_ci.py      # What GitHub's CI says about a pushed commit (no token)
+│   ├── ci/check_handoff_size.py   # CI guard: HANDOFF.md's current section stays within 8 KB
+│   ├── docs/phase_brief.py        # One call under 6 KB for the start of a planning phase: box
+│   │                              #  check, git, STATE's top fields and one story's row, watches
+│   │                              #  due, the handoff's "Now"; never STATE whole
 │   └── ci/gha_test_annotations.mjs # CI's failed browser tests as GitHub annotations
 ├── tests/                         # Test suite (how to run: tests/TEST_DOCUMENTATION.md)
 │   ├── conftest.py                # Shared fixtures; imports hermetic.py before any app code

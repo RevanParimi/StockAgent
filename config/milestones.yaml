@@ -813,3 +813,23 @@ watches:
     due: 2026-12-07
     deadline: 2026-12-10
     action: "STATE pending_production_checks, row FIX-041-W1, has the command and the pass rule."
+
+  - id: TOKEN-1-W1
+    story: TOKEN-1
+    title: "A phase on the new setup re-reads 27.5M tokens or fewer at the median"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-04
+    due: 2026-12-07
+    deadline: 2026-12-17
+    action: "STATE pending_production_checks, row TOKEN-1-W1, has the command and the pass rule."
+
+  - id: TOKEN-1-E1
+    story: TOKEN-1
+    title: "The autopilot's status page opens on the owner's phone"
+    check: manual_confirmation
+    needs: eyes
+    since: 2026-12-04
+    due: 2026-12-04
+    deadline: 2026-12-17
+    action: "Guide 12-W. STATE pending_production_checks, row TOKEN-1-E1, has the address and the pass rule."

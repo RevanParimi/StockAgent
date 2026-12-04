@@ -2969,6 +2969,13 @@
       "fields": {
         "sequencing_note": "After FIX-040. A first-run sale in its replay waits for the owner's word."
       }
+    },
+    {
+      "id": "TOKEN-1",
+      "moved": "2026-12-04",
+      "fields": {
+        "sequencing_note": "The owner's queue: next after FIX-042 (3 Dec). Step A may add one line to ~/devbox/boot.sh (the owner's word of 3 Dec); nothing else in ~/devbox changes."
+      }
     }
   ]
 }

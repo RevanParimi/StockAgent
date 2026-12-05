@@ -1,0 +1,73 @@
+{
+  "story": "FIX-044",
+  "baseline": "1bc2ace",
+  "revision": "100f444",
+  "hash_convention": "git blob bytes after .gitattributes normalization (CRLF->LF for text, binary unchanged); verify with scripts/docs/kt_manifest.py verify",
+  "files": [
+    {
+      "path": "CODEBASE.md",
+      "git_blob": "f19236d78304f8de4f43844e4190efa469518da4",
+      "sha256": "154a12bcf494739f6c1c694bf0ba9a49c2a2277cf34f378a3842b259c7d00dd8"
+    },
+    {
+      "path": "core/intelligence/regime/state.py",
+      "git_blob": "5c22c78bba480a13e03855c083df909231ac63c5",
+      "sha256": "9ffc32a9743395c058438260315cfa82c53586bdcbf34ad44e49331882565cf2"
+    },
+    {
+      "path": "core/intelligence/rl/workflows/daily_review.py",
+      "git_blob": "e4327b931a818b42f98d2f394085eefb49554411",
+      "sha256": "919bd837d8af4f894c94e56f382e9d36300192712d5138d1432af9d29b754723"
+    },
+    {
+      "path": "docs/RL_DESIGN.md",
+      "git_blob": "b59d6b58def9c42dfc5204fa0ef360e46e7603e5",
+      "sha256": "30787c4e95bf9d60c720756486500a862849d11f3eaeb9256aae17e0087d2fe0"
+    },
+    {
+      "path": "docs/TEAM_TESTING_GUIDE.md",
+      "git_blob": "421a30e0cd0860e962d223db0a8e19ae610b66a3",
+      "sha256": "d554cc2d2a3b73166049b655ddd5d484f478371faafc47d999a25f62d8d0c400"
+    },
+    {
+      "path": "docs/TECHNICAL_DESIGN.md",
+      "git_blob": "f85d4b38aa9bd8a204c21a47f87587e22e20e4fc",
+      "sha256": "578e28762899e7512239d8a32f83c4988769c4100cf1a7eb8d1be7d617ac580f"
+    },
+    {
+      "path": "docs/architecture-map/TREES.md",
+      "git_blob": "ab52408a3336260c3e149916fc968b1707ede7e3",
+      "sha256": "99d9b4e258c75436b9b88ab91e24e6e439663c62e449670b4ce549571a33b53e"
+    },
+    {
+      "path": "docs/architecture-map/atlas.html",
+      "git_blob": "ab3293bb4f1a4d68f2c6f470ac07eda03a510064",
+      "sha256": "8df293929d5391ac61ff85ef8691b3b783f63fa561051ad31190c198e4b9ab30"
+    },
+    {
+      "path": "docs/architecture-map/index.html",
+      "git_blob": "36d4188b80d63c020b8442b0183428f65afe4625",
+      "sha256": "dbab7a672ec898714765f624ae0e36ec58d9a38803bf2fc4757f7cc05b1e8cce"
+    },
+    {
+      "path": "docs/architecture-map/model.json",
+      "git_blob": "30fe76a8891e26214c7e78177a4320d055a7001a",
+      "sha256": "6c019e5bc83a18dda14390839d8b99bef72bd2f86a399e34e965d81f5a66654e"
+    },
+    {
+      "path": "docs/modules/M4-learning.md",
+      "git_blob": "463ab6fff88570c282852274678cd337a7995d34",
+      "sha256": "83e363ed991dd5c8a7f473cac410b9ed25176a6a608ac06fa34a0f4eab0cb57c"
+    },
+    {
+      "path": "tests/unit/intelligence/regime/test_older_day_fix044.py",
+      "git_blob": "8bddbf7c79e34c03c1c6a8ab2234f1a0a8097282",
+      "sha256": "09e9be5d5aad78f13fb8c1520f436e635c4c67fc7b8174dd7bdbca23f62124c1"
+    },
+    {
+      "path": "tests/unit/test_analysis_time_fix024.py",
+      "git_blob": "a4a753c70deeee00565598c69be73b0d2667b20f",
+      "sha256": "694a4b62731532cf9511a688e08cf73ecb684c987dbccf349efb205a15f6dd8d"
+    }
+  ]
+}

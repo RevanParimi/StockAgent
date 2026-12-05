@@ -2218,6 +2218,12 @@
   },
   {
    "imports": [],
+   "lines": 219,
+   "owner": "M3.2",
+   "path": "scripts/fix043_replay.py"
+  },
+  {
+   "imports": [],
    "lines": 30,
    "owner": "M9.4",
    "path": "scripts/gen_vapid_keys.py"
@@ -3270,7 +3276,7 @@
   },
   {
    "imports": [],
-   "lines": 226,
+   "lines": 237,
    "owner": "M3.2",
    "path": "src/backend/sectors/automobile/prompts/unified.py"
   },
@@ -3315,7 +3321,7 @@
   },
   {
    "imports": [],
-   "lines": 169,
+   "lines": 177,
    "owner": "M3.2",
    "path": "src/backend/sectors/banking_bfsi/prompts/unified.py"
   },
@@ -3374,7 +3380,7 @@
   },
   {
    "imports": [],
-   "lines": 108,
+   "lines": 109,
    "owner": "M3.2",
    "path": "src/backend/sectors/generic/prompts/unified.py"
   },
@@ -3419,7 +3425,7 @@
   },
   {
    "imports": [],
-   "lines": 207,
+   "lines": 217,
    "owner": "M3.2",
    "path": "src/backend/sectors/it_sector/prompts/unified.py"
   },
@@ -3489,7 +3495,7 @@
   },
   {
    "imports": [],
-   "lines": 178,
+   "lines": 186,
    "owner": "M3.2",
    "path": "src/backend/sectors/renewable_energy/prompts/unified.py"
   },
@@ -3735,7 +3741,7 @@
     "src/backend/shared/config/settings/__init__.py",
     "src/backend/shared/schemas/pipeline.py"
    ],
-   "lines": 640,
+   "lines": 717,
    "owner": "M3.2",
    "path": "src/backend/shared/pipeline/unified_analyst.py"
   },
@@ -3817,7 +3823,7 @@
   },
   {
    "imports": [],
-   "lines": 314,
+   "lines": 318,
    "owner": "M3.1",
    "path": "src/backend/shared/schemas/pipeline.py"
   },
@@ -6344,6 +6350,7 @@
       "src/backend/sectors/*/prompts/*.py",
       "src/backend/sectors/*/schemas/*.py",
       "src/backend/sectors/*/config/*.py",
+      "scripts/fix043_replay.py",
       "src/backend/sectors/*/data/*.py"
      ],
      "id": "M3.2",
@@ -6406,6 +6413,7 @@
      ],
      "name": "Unified analyst",
      "python_files": [
+      "scripts/fix043_replay.py",
       "src/backend/sectors/automobile/config/__init__.py",
       "src/backend/sectors/automobile/config/settings.py",
       "src/backend/sectors/automobile/prompts/__init__.py",
@@ -11231,7 +11239,7 @@
   ]
  },
  "stamp": {
-  "commit": "8484caca913aaa6bec5e864db2e87b182ec9839b",
+  "commit": "fe73c869468fcc0d75e23fcee123f0d514259207",
   "uncommitted_code": true
  },
  "stores": [

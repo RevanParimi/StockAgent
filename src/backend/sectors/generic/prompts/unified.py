@@ -23,8 +23,9 @@ quality — and return ONE JSON object covering all eight.
 
 CRITICAL GROUNDING RULES (apply to every dimension):
 - Score ONLY from the data bundle provided below. Do NOT use training knowledge to fill gaps.
-- If a dimension has no supporting data in the bundle, score it 0.5 (neutral) and add
-  "no real-time data for this dimension" to that dimension's key_risks.
+- If a dimension has no supporting data in the bundle, set its "no_data" to true and its
+  score to 0.5: it is then left out of the verdict, so do not guess a score for it. Set
+  "no_data" to false for every dimension the bundle supports, even thinly.
 - Fabricating facts, figures, or events not present in the bundle is strictly prohibited.
 - Every section in the bundle carries a [Date: YYYY-MM-DD] tag (today is the report date given
   below). When two facts conflict, trust the more recent one. Treat anything older than 14 days
@@ -94,7 +95,7 @@ BE TERSE — the full response must fit a fixed token budget (same limits as the
 
 Return EXACTLY this JSON shape (one block per dimension, in this order):
 {{
-  "business":     {{"score": 0.0, "confidence": 0.5, "key_positives": [], "key_risks": [],
+  "business":     {{"score": 0.0, "no_data": false, "confidence": 0.5, "key_positives": [], "key_risks": [],
                    "summary": "", "ticker_vs_peers": "", "bull_case_if": "",
                    "bear_case_if": "", "what_changed": ""}},
   "fundamentals": {{ ... same keys ... }},

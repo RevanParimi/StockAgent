@@ -26,8 +26,10 @@ all six.
 
 CRITICAL GROUNDING RULES (apply to every dimension):
 - Score ONLY from the data bundle provided below. Do NOT use training knowledge to fill gaps.
-- If a dimension or sub-score has no supporting data in the bundle, score it 0.5 (neutral) and
-  add "no real-time data for this dimension" to that dimension's key_risks.
+- If a sub-score has no supporting data in the bundle, give it 0.5 and name it in that
+  dimension's "no_data_sub_scores" list (else the list is empty). Score the dimension from
+  the sub-scores that have data. A dimension whose every sub-score is named has no data: it
+  is left out of the verdict, so do not guess a score for it.
 - Fabricating facts, figures, or events not present in the bundle is strictly prohibited.
 - Every section in the bundle carries a [Date: YYYY-MM-DD] tag (today is the report date given
   below). When two facts conflict, trust the more recent one. Treat anything older than 14 days
@@ -129,6 +131,7 @@ Return ONLY this JSON object (no markdown fences):
   "fundamentals": {{
     "score": <float 0.0-1.0>, "confidence": <float 0.3-1.0>, "summary": "<=2 short sentences, terse>",
     "key_positives": [<string>, ...], "key_risks": [<string>, ...],
+    "no_data_sub_scores": [<sub-score name>, ...],
     "sub_scores": {{"capacity_utilisation": <float>, "ebitda_quality": <float>,
       "debt_serviceability": <float>, "receivables": <float>, "leverage": <float>}},
     "ticker_vs_peers": "<string>", "bull_case_if": "<string>", "bear_case_if": "<string>",
@@ -137,6 +140,7 @@ Return ONLY this JSON object (no markdown fences):
   "business": {{
     "score": <float 0.0-1.0>, "confidence": <float 0.3-1.0>, "summary": "<=2 short sentences, terse>",
     "key_positives": [<string>, ...], "key_risks": [<string>, ...],
+    "no_data_sub_scores": [<sub-score name>, ...],
     "sub_scores": {{"subsector_mix": <float>, "ppa_quality": <float>, "pipeline_cred": <float>,
       "customer_divers": <float>, "geography_spread": <float>}},
     "ticker_vs_peers": "<string>", "bull_case_if": "<string>", "bear_case_if": "<string>",
@@ -145,6 +149,7 @@ Return ONLY this JSON object (no markdown fences):
   "valuation": {{
     "score": <float 0.0-1.0>, "confidence": <float 0.3-1.0>, "summary": "<=2 short sentences, terse>",
     "key_positives": [<string>, ...], "key_risks": [<string>, ...],
+    "no_data_sub_scores": [<sub-score name>, ...],
     "sub_scores": {{"ev_per_mw": <float>, "ev_ebitda": <float>, "tariff_vs_auction": <float>,
       "pipeline_dcf": <float>, "implied_irr": <float>}},
     "ticker_vs_peers": "<string>", "bull_case_if": "<string>", "bear_case_if": "<string>",
@@ -153,6 +158,7 @@ Return ONLY this JSON object (no markdown fences):
   "sentiment_policy": {{
     "score": <float 0.0-1.0>, "confidence": <float 0.3-1.0>, "summary": "<=2 short sentences, terse>",
     "key_positives": [<string>, ...], "key_risks": [<string>, ...],
+    "no_data_sub_scores": [<sub-score name>, ...],
     "sub_scores": {{"mnre_auction_health": <float>, "budget_allocation": <float>,
       "policy_tailwinds": <float>, "rbi_rate_impact": <float>, "module_price": <float>}},
     "ticker_vs_peers": "<string>", "bull_case_if": "<string>", "bear_case_if": "<string>",
@@ -161,6 +167,7 @@ Return ONLY this JSON object (no markdown fences):
   "technical": {{
     "score": <float 0.0-1.0>, "confidence": <float 0.3-1.0>, "summary": "<=2 short sentences, terse>",
     "key_positives": [<string>, ...], "key_risks": [<string>, ...],
+    "no_data_sub_scores": [<sub-score name>, ...],
     "sub_scores": {{"moving_averages": <float>, "rsi_signal": <float>, "macd_weekly": <float>,
       "volume_catalyst": <float>, "accumulation_zone": <float>}},
     "ticker_vs_peers": "<string>", "bull_case_if": "<string>", "bear_case_if": "<string>",
@@ -169,6 +176,7 @@ Return ONLY this JSON object (no markdown fences):
   "risk": {{
     "score": <float 0.0-1.0>, "confidence": <float 0.3-1.0>, "summary": "<=2 short sentences, terse>",
     "key_positives": [<string>, ...], "key_risks": [<string>, ...],
+    "no_data_sub_scores": [<sub-score name>, ...],
     "sub_scores": {{"discom_credit": <float>, "curtailment_risk": <float>,
       "ppa_protection": <float>, "execution_risk": <float>, "promoter_pledge": <float>}},
     "ticker_vs_peers": "<string>", "bull_case_if": "<string>", "bear_case_if": "<string>",

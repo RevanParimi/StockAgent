@@ -62,6 +62,7 @@ submodules:
       - src/backend/sectors/*/prompts/*.py
       - src/backend/sectors/*/schemas/*.py
       - src/backend/sectors/*/config/*.py
+      - scripts/fix043_replay.py
       - src/backend/sectors/*/data/*.py
     code: ["src/backend/shared/pipeline/unified_analyst.py::UnifiedAnalyst.run",
            "src/backend/shared/pipeline/unified_analyst.py::DIMENSIONS"]

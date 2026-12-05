@@ -213,24 +213,33 @@ class TestNonJsonResponse:
         assert outs == {}
 
 
-class TestScoreClamping:
-    def test_score_above_one_is_clamped(self, analyst):
-        payload = _full_payload(score=1.0)
-        # Manually set one dimension's score to an out-of-range value.
+class TestScoreOutOfRange:
+    # FIX-043 (B-124) replaced the clamp: 1.7 is not a score from 0 to 1, so
+    # it is errored, never read as 1.0. A sub-score out of range takes the
+    # dimension's score.
+    def test_score_above_one_is_errored_not_clamped(self, analyst):
+        payload = _full_payload(score=0.8)
         payload["sales_demand"]["score"] = 1.7
-        # sub_scores also out of range to verify clamping there too
+        _set_llm_response(analyst, json.dumps(payload))
+
+        outs = analyst.run(_make_query(), _make_bundle(), "automobile")
+
+        assert outs["sales_demand"].error.startswith("parse_error")
+        assert outs["raw_materials"].error is None
+
+    def test_sub_score_above_one_takes_the_dimension_score(self, analyst):
+        payload = _full_payload(score=0.8)
         payload["sales_demand"]["sub_scores"] = {
             field: 1.7 for field in SUB_SCORE_FIELDS["sales_demand"]
         }
         _set_llm_response(analyst, json.dumps(payload))
 
-        outs = analyst.run(_make_query(), _make_bundle(), "automobile")
+        sales = analyst.run(_make_query(), _make_bundle(), "automobile")["sales_demand"]
 
-        sales = outs["sales_demand"]
-        assert sales.overall_score == 1.0
-        assert sales.sub_scores is not None
+        assert sales.error is None
+        assert sales.overall_score == pytest.approx(0.8)
         for field in SUB_SCORE_FIELDS["sales_demand"]:
-            assert getattr(sales.sub_scores, field) == 1.0
+            assert getattr(sales.sub_scores, field) == pytest.approx(0.8)
 
 
 class TestUnknownSector:

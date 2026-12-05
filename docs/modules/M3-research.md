@@ -156,22 +156,27 @@ days was 3,356 of 6,000.
 | `"score": "0.7"` | 0.7 |
 | `"score": null` | errored, left out of the composite |
 | no block for the dimension | errored, left out |
-| a block with **no `score` key**, even `{}` | **0.5, counted as real** |
-| `"score": "NaN"`, `true`, or 7 on a ten-point scale | **1.0** |
-| a sub-score `null` | that sub-score takes the dimension's score |
-| a sub-score that is not a number (`"N/A"`), beside a good score | **the whole dimension is errored** |
+| a block with **no `score` key**, even `{}` | errored, left out (FIX-043) |
+| `"score": "NaN"`, `true`, `"high"`, or 7 on a ten-point scale | errored, left out (FIX-043) |
+| `"no_data": true`, or every sub-score named in `"no_data_sub_scores"` | errored `no_data`, left out (FIX-043) |
+| a sub-score `null`, or not a number from 0 to 1 (`"N/A"`, 1.7) | that sub-score takes the dimension's score |
 
-Eight empty blocks therefore pass as a scored analysis. None of these shapes was seen: in all
-1,070 saved full reports no scored dimension is exactly 1.0, and none is 0.5 with an empty
-summary **[M]**. B-124.
+Eight empty blocks are therefore no analysis. Before FIX-043 they read 0.5 each and `NaN`,
+`true` or 7 read 1.0; none of these shapes was seen: in all 1,070 saved full reports no
+scored dimension is exactly 1.0, and none is 0.5 with an empty summary **[M]**. B-124.
 
 A cut-off answer keeps the blocks that closed; the rest are errored. The warning says they
 "degrade to neutral", but errored dimensions are left out, not counted as neutral **[C]**.
 
-**"No data" is scored, and counted (FIX-043).** Every prompt says: with no supporting data,
-score 0.5 and add "no real-time data for this dimension" to its risks. The four sector
-prompts say this of a dimension **or a sub-score**; the generic prompt, which has no
-sub-scores, only of a dimension (`generic/prompts/unified.py:26`) **[C]**.
+**"No data" is a field, and such a dimension is left out (FIX-043) [C].** The generic prompt
+asks for `"no_data": true` on a dimension the bundle does not support; the four sector prompts
+ask for the names of the sub-scores without data in `"no_data_sub_scores"`, and the dimension
+is scored from the rest. A dimension so marked (generic), or whose every sub-score is named
+(sector paths), is errored `no_data`: left out of the composite and counted missing by the
+gate; the model's score for it is not kept. A part-named one keeps the model's score.
+
+**Before FIX-043** every prompt said: with no supporting data, score 0.5 and add "no real-time
+data for this dimension" to its risks, and the score was counted. What that did:
 
 - **Generic, 30 days [M]:** 36 of 267 reports carried that exact phrase, on 72 dimensions.
   **68 were scored above 0.5** and 4 at 0.5. In **5 reports the composite reads BUY only with
@@ -384,8 +389,8 @@ Production: no environment variable overrides any model, token or timeout settin
 |---|---|---|---|
 | The analyst call fails, or scores nothing | **no analysis:** no verdict, score or summary; the caller skips the stock | an `analysis_failures` row; 10 failed model calls in a row | |
 | The analyst's answer is cut off | the closed blocks are kept; the rest are left out | a WARNING | the gate abstains only under half |
-| A block has no score; `NaN`; a 0 to 10 scale | counted as 0.5 or 1.0 | nothing | B-124 |
-| No data, but scored | counted in the composite | nothing | FIX-043 |
+| A block has no score; `NaN`; a 0 to 10 scale | errored, left out | a parse-error line | |
+| The model marks a dimension as having no data | errored `no_data`, left out; the gate counts it missing | the aggregator's WARNING naming the left-out dimensions | |
 | The aggregator call raises | a plain exception: no score row and no `analysis_failures` row. `/analyse` answers 503; the monthly job records the stock as failed; **the daily review grades with the forecast's stored scores and verdict, with no gate check on a re-run** (`daily_review.py:408`, `:857`) **[C]** | a WARNING or ERROR line; the failed `llm_calls` row | no "no analysis" count; B-130. None seen in 30 days (every health row has a summary) **[M]**. Failed calls have rows only since 30 Nov (SA-035) |
 | The aggregator's answer is unusable | a report with 0.5 and NEUTRAL | at most one ERROR line from the aggregator | nothing marks the report; B-123 |
 | A deep dive's analysis raises | the stock is skipped, and the call still counts against the week's budget (`deep_dive.py:287`) | a WARNING | |

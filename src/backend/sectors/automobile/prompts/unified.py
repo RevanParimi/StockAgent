@@ -26,8 +26,10 @@ macro, and valuation & catalysts — and return ONE JSON object covering all nin
 
 CRITICAL GROUNDING RULES (apply to every dimension):
 - Score ONLY from the data bundle provided below. Do NOT use training knowledge to fill gaps.
-- If a dimension or sub-score has no supporting data in the bundle, score it 0.5 (neutral) and
-  add "no real-time data for this dimension" to that dimension's key_risks.
+- If a sub-score has no supporting data in the bundle, give it 0.5 and name it in that
+  dimension's "no_data_sub_scores" list (else the list is empty). Score the dimension from
+  the sub-scores that have data. A dimension whose every sub-score is named has no data: it
+  is left out of the verdict, so do not guess a score for it.
 - Fabricating facts, figures, or events not present in the bundle is strictly prohibited.
 - Every section in the bundle carries a [Date: YYYY-MM-DD] tag (today is the report date given
   below). When two facts conflict, trust the more recent one. Treat anything older than 14 days
@@ -144,6 +146,7 @@ Return ONLY this JSON object (no markdown fences):
   "sales_demand": {{
     "score": <float 0.0-1.0>, "confidence": <float 0.3-1.0>, "summary": "<=2 short sentences, terse>",
     "key_positives": [<string>, ...], "key_risks": [<string>, ...],
+    "no_data_sub_scores": [<sub-score name>, ...],
     "sub_scores": {{"fada_siam_dispatch": <float>, "ev_segment_vahan": <float>,
       "dealer_inventory": <float>, "export_import": <float>, "used_car_price_index": <float>}},
     "ticker_vs_peers": "<string>", "bull_case_if": "<string>", "bear_case_if": "<string>",
@@ -152,6 +155,7 @@ Return ONLY this JSON object (no markdown fences):
   "raw_materials": {{
     "score": <float 0.0-1.0>, "confidence": <float 0.3-1.0>, "summary": "<=2 short sentences, terse>",
     "key_positives": [<string>, ...], "key_risks": [<string>, ...],
+    "no_data_sub_scores": [<sub-score name>, ...],
     "sub_scores": {{"steel_aluminium": <float>, "platinum_palladium": <float>,
       "crude_oil_polymer": <float>, "power_tariff": <float>, "commodities_trend": <float>}},
     "ticker_vs_peers": "<string>", "bull_case_if": "<string>", "bear_case_if": "<string>",
@@ -160,6 +164,7 @@ Return ONLY this JSON object (no markdown fences):
   "fundamentals": {{
     "score": <float 0.0-1.0>, "confidence": <float 0.3-1.0>, "summary": "<=2 short sentences, terse>",
     "key_positives": [<string>, ...], "key_risks": [<string>, ...],
+    "no_data_sub_scores": [<sub-score name>, ...],
     "sub_scores": {{"revenue_ebitda_delta": <float>, "margin_vs_peers": <float>,
       "order_book_pipeline": <float>, "attrition_headcount": <float>,
       "promoter_fii_dii_flow": <float>}},
@@ -169,6 +174,7 @@ Return ONLY this JSON object (no markdown fences):
   "pattern_analysis": {{
     "score": <float 0.0-1.0>, "confidence": <float 0.3-1.0>, "summary": "<=2 short sentences, terse>",
     "key_positives": [<string>, ...], "key_risks": [<string>, ...],
+    "no_data_sub_scores": [<sub-score name>, ...],
     "sub_scores": {{"price_cycle_position": <float>, "seasonal_pattern": <float>,
       "rsi_macd_bb": <float>, "breakout_support_zone": <float>, "peer_correlation": <float>}},
     "ticker_vs_peers": "<string>", "bull_case_if": "<string>", "bear_case_if": "<string>",
@@ -177,6 +183,7 @@ Return ONLY this JSON object (no markdown fences):
   "sentiment": {{
     "score": <float 0.0-1.0>, "confidence": <float 0.3-1.0>, "summary": "<=2 short sentences, terse>",
     "key_positives": [<string>, ...], "key_risks": [<string>, ...],
+    "no_data_sub_scores": [<sub-score name>, ...],
     "sub_scores": {{"news_nlp": <float>, "management_tone": <float>,
       "twitter_reddit_sentiment": <float>, "youtube_view_spikes": <float>,
       "dealer_consumer_feedback": <float>}},
@@ -186,6 +193,7 @@ Return ONLY this JSON object (no markdown fences):
   "policy_regulatory": {{
     "score": <float 0.0-1.0>, "confidence": <float 0.3-1.0>, "summary": "<=2 short sentences, terse>",
     "key_positives": [<string>, ...], "key_risks": [<string>, ...],
+    "no_data_sub_scores": [<sub-score name>, ...],
     "sub_scores": {{"fame_ev_subsidy": <float>, "emission_norms": <float>,
       "union_budget_duties": <float>, "pli_scheme": <float>, "state_ev_incentives": <float>}},
     "ticker_vs_peers": "<string>", "bull_case_if": "<string>", "bear_case_if": "<string>",
@@ -194,6 +202,7 @@ Return ONLY this JSON object (no markdown fences):
   "competitive_intel": {{
     "score": <float 0.0-1.0>, "confidence": <float 0.3-1.0>, "summary": "<=2 short sentences, terse>",
     "key_positives": [<string>, ...], "key_risks": [<string>, ...],
+    "no_data_sub_scores": [<sub-score name>, ...],
     "sub_scores": {{"ev_market_share": <float>, "new_model_pipeline": <float>,
       "jv_acquisitions": <float>, "adas_safety_ratings": <float>,
       "competitive_position": <float>}},
@@ -203,6 +212,7 @@ Return ONLY this JSON object (no markdown fences):
   "risk_macro": {{
     "score": <float 0.0-1.0>, "confidence": <float 0.3-1.0>, "summary": "<=2 short sentences, terse>",
     "key_positives": [<string>, ...], "key_risks": [<string>, ...],
+    "no_data_sub_scores": [<sub-score name>, ...],
     "sub_scores": {{"inr_usd_crude_exposure": <float>, "commodity_prices": <float>,
       "rbi_repo_emi_impact": <float>, "emission_policy_risk": <float>,
       "global_geopolitical_risk": <float>}},
@@ -212,6 +222,7 @@ Return ONLY this JSON object (no markdown fences):
   "valuation_catalyst": {{
     "score": <float 0.0-1.0>, "confidence": <float 0.3-1.0>, "summary": "<=2 short sentences, terse>",
     "key_positives": [<string>, ...], "key_risks": [<string>, ...],
+    "no_data_sub_scores": [<sub-score name>, ...],
     "sub_scores": {{"pe_discount_vs_peers": <float>, "technical_trend": <float>,
       "mean_reversion_potential": <float>, "support_zone_strength": <float>,
       "recovery_signal_confidence": <float>}},

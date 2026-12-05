@@ -1,0 +1,38 @@
+{
+  "story": "FIX-050",
+  "baseline": "8484cac",
+  "revision": "f2fc7b2",
+  "hash_convention": "git blob bytes after .gitattributes normalization (CRLF->LF for text, binary unchanged); verify with scripts/docs/kt_manifest.py verify",
+  "files": [
+    {
+      "path": "docs/TECHNICAL_DESIGN.md",
+      "git_blob": "4b44b1529b00a43610289974be39f81eaa72d1ea",
+      "sha256": "6202ba54fd98f1937b6896c858114ced63913f2d4a8b8035fc2c748d87d00ac8"
+    },
+    {
+      "path": "docs/architecture-map/TREES.md",
+      "git_blob": "4c9b82355f8aea8851c48f5bafefdf8060d10db7",
+      "sha256": "1f22e2ac39a9024f0010b5b9924224ed8f9a282a9e6cf40c994aee9fabfa31a8"
+    },
+    {
+      "path": "docs/architecture-map/model.json",
+      "git_blob": "9347443225b7cc65e19e7e6db33021055ebf9e43",
+      "sha256": "e7426a51e983dafc3abefa1df30854330acbe9bd238602c9af0543957e7901f4"
+    },
+    {
+      "path": "docs/modules/M2-data.md",
+      "git_blob": "19e00234e90559ad04ae252f00d8b3d7da832a6c",
+      "sha256": "c947d16ad484d1cd8aa98f14ad35b080c3e7a0e593b80006265596a6f4859861"
+    },
+    {
+      "path": "src/backend/shared/config/settings/base.py",
+      "git_blob": "e6eff8a26329a7cf96e56771daad6572991c4a22",
+      "sha256": "779062915bff764e94ad14c0592f005515145852a3f98a34162fa770468b6488"
+    },
+    {
+      "path": "tests/unit/test_macro_rate_fix040.py",
+      "git_blob": "4b6f7746bcf579547e88cb1975088edc4c197896",
+      "sha256": "07b73b6627b0d42b1fe2d0f4dc87c6a7b3d0c296980a5cb484152c7ab3a37e14"
+    }
+  ]
+}

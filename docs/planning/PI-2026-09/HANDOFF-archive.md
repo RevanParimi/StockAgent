@@ -7,6 +7,11 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+- **Moved 5 Dec 2026 by FIX-050's implementation** (to keep the current section under 8 KB; the rules stand in the owner's machine instructions), from "Now":
+
+- **Box:** suites only via `guarded_suite.py`; thread tests under 100; after a redeploy read
+  `boot.log`.
+
 - **Moved 5 Dec 2026 by FIX-051** (light; accepted in its own conversation):
 
 ## 5 Dec, midday (autopilot): FIX-051, a red Python job names what failed

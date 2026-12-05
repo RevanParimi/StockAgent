@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "FIX-044",
-  "next_task": "FIX-044",
-  "next_phase": "5 Dec: FIX-044 built on story/FIX-044 (100f444 on 1bc2ace), review_required: a day older than the market regime's last update, or after today, moves nothing; its review takes the day's raw reading and fires no regime_flip. NEXT: FIX-044's fresh review (REVIEW.md; evidence/FIX-044-implementation.md). Then FIX-049, FIX-048 (FIX-042 at its replay word), SA-036, SA-042; PR-020, PR-019 after the 14 Dec review. Account a's sign-in ends 7 to 10 Dec. Push pending (next window 00:10 Sun 6 Dec). Read HANDOFF.md.",
+  "active_task": "FIX-049",
+  "next_task": "FIX-049",
+  "next_phase": "5 Dec: FIX-044 accepted by its fresh review, merged as 3b080d8 (done, not deployed): an older day's review no longer moves the market regime. NEXT: FIX-049 (decision path; card stories/FIX-049.md). Then FIX-048 (FIX-042 at its replay word), SA-036, SA-042; PR-020, PR-019 after the 14 Dec review. Account a's sign-in ends 7 to 10 Dec. Push pending (next window 00:10 Sun 6 Dec). Read HANDOFF.md.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -602,6 +602,15 @@
       "check": "Read-only (evidence/FIX-045-implementation.md, 'Production watch'; evidence/FIX-045-review.md): railway ssh from StockAgent, piped probes that import no product module and print counts only (no ticker, no dossier or model text). (1) scripts/fix045_replay.py with the deployed dossier.py as NEW_SRC and d820597's as OLD_SRC, plus the review's count of the latest-dated open guidance item (analysis_data/fix045/r1_review.py): every dossier in a folder an analysis path reads, at 1,500. (2) telemetry.db (mode=ro): the analyst's median input tokens by path, the seven days from the deploy against the seven before. Pass: the latest-learned open guidance item and the newest observation are in the digest of every read dossier holding them, no digest is over 1,500, and each path's median input tokens rise by under 600 (FIX-045's digest about 170 at the median, plus FIX-043's prompt text deployed with it, 112 to 620 characters a path; another prompt change deployed inside the 14 days is allowed for the same way). Fail: a read dossier whose digest lacks either, a digest over its budget, or a path rising by 600 or more, each named by number; it becomes a FIX card. More than 3 read dossiers whose latest-dated open guidance item is missing promote B-209.",
       "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).",
       "record_in": "docs/planning/PI-2026-09/evidence/FIX-045-review.md (a 'Production' section) and STATE/HANDOFF"
+    },
+    {
+      "id": "FIX-044-W1",
+      "story": "FIX-044",
+      "due_ist": "from Tue 5 Jan 2027, after January's first start (the deploy carrying FIX-044, the merge 3b080d8, is expected in the Sun 6 Dec 00:10 window); deadline Fri 8 Jan. If the deploy is later, the read still waits for the first start of the month after it",
+      "status": "pending",
+      "check": "Read-only (evidence/FIX-044-review.md, 'Decision and follow-up'): railway ssh from StockAgent, the piped probe analysis_data/fix044/prod_state_probe.py (imports no product module; fields, dates and counts only): data/predictions/_regime_state.json and data/archive/predictions/_regime_state.dropped.jsonl. Pass: no backward step in the archive's dropped last updates after the deploy, and the state's last update is the newest reviewed session, never a day after the read. Information only: how many 'older than the market regime's last update' lines the starts logged, where the logs reach. Fail: a backward step or a future last update, named by date; it becomes a FIX card. Held days found in a severe spell promote B-210.",
+      "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).",
+      "record_in": "docs/planning/PI-2026-09/evidence/FIX-044-review.md (a 'Production' section) and STATE/HANDOFF"
     }
   ],
   "status_definitions": {
@@ -4094,20 +4103,17 @@
       "points": 2,
       "priority": "P1",
       "scope": "planned",
-      "status": "review_required",
+      "status": "done",
       "origin": "MOD-4, 1 Dec 2026 (autopilot 1201-0946-p5): every non-paper review moves the market-wide regime with its own day. A whole oldest-first walk ends right; an older day read after a newer one (the month's first session at the first start, walks stock by stock, hand runs) can lift RISK_OFF sessions early or re-enter a crisis. Reproduced. In production older days were reviewed after 7 starts in 10 to 28 Nov, all calm: no label seen to move. Rare.",
       "depends_on": [],
       "lane": "decision path",
       "review_lane": "decision path: the regime sets the deployment target, holds ADD and feeds the crisis exit; a fresh-session review (AGENTS.md step 4)",
-      "sequencing_note": "After FIX-043 in the queue (the owner's 29 Nov order is kept).",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-044-implementation.md",
-      "review_receipt": null,
-      "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_started",
-        "evidence": null
-      },
-      "blocked_reason": null
+      "review_receipt": "docs/planning/PI-2026-09/evidence/FIX-044-review.md",
+      "reviewed_revision": "100f444 (merged to main as 3b080d8)",
+      "production_verification": {"status": "pending_deployment", "evidence": "Accepted 5 Dec 2026 by its fresh review; merged as 3b080d8, not deployed: it goes out with the runner's next push of main in a job-free window (the full suite first; next 00:10 IST Sun 6 Dec). Production's state read 5 Dec: RISK_ON since 28 Oct, last update 3 Dec, no future date. FIX-044-W1 reads the state and its archive from Tue 5 Jan 2027."},
+      "blocked_reason": null,
+      "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
     {
       "id": "FIX-049",
@@ -6620,6 +6626,7 @@
     {"date": "2026-12-05", "event": "FIX-045 IMPLEMENTED -> review_required (autopilot 1205-1810-p2, code-server, Opus 5.5 at xhigh, from 18:10 IST, finishing 1205-1756-p1's handover; receipt evidence/FIX-045-implementation.md). story/FIX-045 = 0ef1285 on d820597 (one commit; diff 3fca784a, manifest 0a4f4945, 19 files, mismatches []). Self-review of the whole diff: a negative budget now clamps the header cut; 2 more story tests and 4 for the replay script; 16 of 22 story tests fail on the old code; focused 749 passed; guards OK; docs (M4 1.5, RL_DESIGN, AGENTIC_DESIGN, M2, M3, CODEBASE), Atlas M2 and the map rebuilt; full suite PASS through the memory guard (9,358 + 62 passed, peak anon 2,037 MB). BACKLOG B-208 (the curator's signature ids are not in the digest), B-134 noted. FIX-045-W1 proposed."},
     {"date": "2026-12-05", "event": "FIX-045 ACCEPTED by its fresh review -> done (autopilot 1205-1844-p3, code-server, Opus 5.5 at xhigh, from 18:44 IST; receipt evidence/FIX-045-review.md). Reviewed story/FIX-045 = 0ef1285 on d820597: digest 3fca784a and manifest 0a4f4945 verified, mismatches []. Every reader of the digest traced to the analyst's final prompt on all five paths; an adversarial dossier at the writers' caps through the real store and prompt modules; 3,000 random dossiers against the old rule; the replay reproduced read-only on production, every count equal. 16 story tests fail on the old code; focused 1,682 passed; guards OK; the map matches on the merge. No critical, high or medium finding: L1 (the guidance offered first is the latest learned, not the newest by date; 2 of 25 read dossiers; B-209), L2 (no human test case; 04-I added), O1-O3 recorded. Merged as 425727e, not deployed; watch FIX-045-W1 from 14 Dec. Nothing pushed. Next FIX-044."},
     {"date": "2026-12-05", "event": "FIX-044 built in part by autopilot 1205-1916-p4 (code-server, Opus 5.5 at xhigh, from 19:16 IST) and handed over at the context budget (TOKEN-2), in_progress; receipt evidence/FIX-044-implementation.md. A day older than the market regime's last update, or after today (IST), moves nothing (why_not_moved); its review takes the day's own raw reading and fires no regime_flip; a stored future last update is replaced by the next real day. 14 story tests, 11 fail on the old code; near the change 2,113 passed before the last two fixes (map regenerated; FIX-024's next-day helper pins the clock). Code uncommitted on story/FIX-044; next: self-review, guards, full suite, commit, review_required."},
-    {"date": "2026-12-05", "event": "FIX-044 IMPLEMENTED -> review_required (autopilot 1205-1939-p5, code-server, Opus 5.5 at xhigh, from 19:39 IST, finishing 1205-1916-p4's handover; receipt evidence/FIX-044-implementation.md). story/FIX-044 = 100f444 on 1bc2ace (one commit; diff 6fc29a97, manifest 5ed13cde, 13 files, mismatches []). Whole-diff self-review: the advisor reads an older day's entry only for its own day, so no ADD or crisis-exit effect; O1, in a catch-up after a gap the later stocks record the day's raw reading where the first records the sticky label; TECHNICAL_DESIGN names both held cases. 11 of 14 story tests fail on the old code; regime and FIX-024 tests 55 passed; guards OK; the map matches, pages rebuilt; full suite PASS through the memory guard (9,372 + 62 passed, peak anon 2,104 MB). FIX-044-W1 proposed. Nothing pushed. Next FIX-044's fresh review."}
+    {"date": "2026-12-05", "event": "FIX-044 IMPLEMENTED -> review_required (autopilot 1205-1939-p5, code-server, Opus 5.5 at xhigh, from 19:39 IST, finishing 1205-1916-p4's handover; receipt evidence/FIX-044-implementation.md). story/FIX-044 = 100f444 on 1bc2ace (one commit; diff 6fc29a97, manifest 5ed13cde, 13 files, mismatches []). Whole-diff self-review: the advisor reads an older day's entry only for its own day, so no ADD or crisis-exit effect; O1, in a catch-up after a gap the later stocks record the day's raw reading where the first records the sticky label; TECHNICAL_DESIGN names both held cases. 11 of 14 story tests fail on the old code; regime and FIX-024 tests 55 passed; guards OK; the map matches, pages rebuilt; full suite PASS through the memory guard (9,372 + 62 passed, peak anon 2,104 MB). FIX-044-W1 proposed. Nothing pushed. Next FIX-044's fresh review."},
+    {"date": "2026-12-05", "event": "FIX-044 ACCEPTED by its fresh review -> done (autopilot 1205-2010-p6, code-server, Opus 5.5 at xhigh, from 20:10 IST; receipt evidence/FIX-044-review.md). Reviewed story/FIX-044 = 100f444 on 1bc2ace: digest 6fc29a97 and manifest 5ed13cde verified, mismatches []. An independent model of the rule agrees with the code on 9,000 random out-of-order sequences (117,347 calls, 86,948 held; held calls never write) and fails the old code at once; a bounded 7-thread race; trace 1 through the real review and the advisor (an older calm day in RISK_OFF: state unchanged, the advisor for the newer day reads RISK_OFF, no ADD); every caller's date at or before today; production's state read-only (RISK_ON since 28 Oct, last update 3 Dec, no backward step). 11 of 14 story tests fail on the old code; focused 2,643 passed; guards OK; the map matches on the merge. No critical, high or medium finding: L1 (a held day revises the remaining rows with its own raw multipliers, confidence only, at most 0.024; B-210), O1-O4 recorded. Merged as 3b080d8, not deployed; watch FIX-044-W1 from 5 Jan 2027. Handed over at the context budget after the records (TOKEN-2). Nothing pushed. Next FIX-049."}
   ]
 }

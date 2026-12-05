@@ -2997,6 +2997,13 @@
       "fields": {
         "sequencing_note": "After FIX-043 (FIX-042, FIX-043 and this change what a verdict is made of; replay one at a time)."
       }
+    },
+    {
+      "id": "FIX-044",
+      "moved": "2026-12-05",
+      "fields": {
+        "sequencing_note": "After FIX-043 in the queue (the owner's 29 Nov order is kept)."
+      }
     }
   ]
 }

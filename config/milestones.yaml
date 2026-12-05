@@ -883,3 +883,13 @@ watches:
     due: 2026-12-14
     deadline: 2026-12-17
     action: "STATE pending_production_checks, row FIX-045-W1, has the command and the pass rule."
+
+  - id: FIX-044-W1
+    story: FIX-044
+    title: "The market regime's last update never moves back to an older day, and never past today"
+    check: manual_confirmation
+    needs: read
+    since: 2027-01-05
+    due: 2027-01-05
+    deadline: 2027-01-08
+    action: "STATE pending_production_checks, row FIX-044-W1, has the command and the pass rule."

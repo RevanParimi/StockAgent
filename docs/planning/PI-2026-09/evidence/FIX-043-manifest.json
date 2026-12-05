@@ -1,0 +1,98 @@
+{
+  "story": "FIX-043",
+  "baseline": "fe73c86",
+  "revision": "df6f9fa",
+  "hash_convention": "git blob bytes after .gitattributes normalization (CRLF->LF for text, binary unchanged); verify with scripts/docs/kt_manifest.py verify",
+  "files": [
+    {
+      "path": "docs/architecture-map/TREES.md",
+      "git_blob": "cdcd0702832a30f7fee0856c7fb9302f8fa77e52",
+      "sha256": "77f3ce4db9907ff09cbbbe87f62266d0c725606d8e2e9b50965e857aad9e9b94"
+    },
+    {
+      "path": "docs/architecture-map/atlas.html",
+      "git_blob": "cc35af32a7554695eee691de7c22aa7f5a56ec3e",
+      "sha256": "48db9ab9392bac0777b91109c1b20f2333c1c7499c37e8408d74e98800e1fd6e"
+    },
+    {
+      "path": "docs/architecture-map/index.html",
+      "git_blob": "975aaaa4f82bccf280a727c6dcd8053bfd9bfc4f",
+      "sha256": "5a0b31cec9b51bd972c9213789c4541dfea3680be7ddc18cd1b3cfd9d99bab91"
+    },
+    {
+      "path": "docs/architecture-map/model.json",
+      "git_blob": "3b5d313b8dae4d39155eb7a743b2f2d7993a91df",
+      "sha256": "b0ec8018fd2e8a76f1624ff9482367d8c741d81c95ceea86926d02038a6757d3"
+    },
+    {
+      "path": "docs/modules/M3-research.md",
+      "git_blob": "82e6c6510eace0660b30feb286dbbd25d2457701",
+      "sha256": "4395f233dbb88bb193df009a2eca5f85102571ec1492ce382b83d777d0180840"
+    },
+    {
+      "path": "scripts/fix043_replay.py",
+      "git_blob": "33adac821cd95d6ecfce554b840434561b676153",
+      "sha256": "2b8452edc926612b61b85bc0b48cbef8c8c20d78556b849fd5039099bd18d9f6"
+    },
+    {
+      "path": "src/backend/sectors/automobile/prompts/unified.py",
+      "git_blob": "6bb3259c66d2c1975e1bda7b5123498999f701cc",
+      "sha256": "0267242f6f616ef71399fc33a9b2f71bb3ca220666b57b224fe876e885c3dc37"
+    },
+    {
+      "path": "src/backend/sectors/banking_bfsi/prompts/unified.py",
+      "git_blob": "15847e811e0efd3446ec2fcfed8a88f7b5a7709a",
+      "sha256": "4cbcaedd59eb462c8c08f48b836c024892bc7f8f71061aac614709f6f3cf0080"
+    },
+    {
+      "path": "src/backend/sectors/generic/prompts/unified.py",
+      "git_blob": "34225a4ba67739821afac2831fd50eadbae8dc48",
+      "sha256": "e58a7c03ef5265c8aa3073c29ba0a6d3d2e22739fb3782abe2c7ea79133038f0"
+    },
+    {
+      "path": "src/backend/sectors/it_sector/prompts/unified.py",
+      "git_blob": "827e86b20a43ff56cf09d752da26d3223d33aecb",
+      "sha256": "20454c0b23abb5b15716e8208816f7551b56bee74f337b6c2f0f57444172ae8c"
+    },
+    {
+      "path": "src/backend/sectors/renewable_energy/prompts/unified.py",
+      "git_blob": "b2e04e22bb965b7af795f5352ec6c6c437e04c0d",
+      "sha256": "3663a1b8a145d0939bd91d7b023dfc24c9bc8a579e722d37a28716062b4b0972"
+    },
+    {
+      "path": "src/backend/shared/pipeline/unified_analyst.py",
+      "git_blob": "b008e3165a558902c6d26d33e9d167ded4a65c0d",
+      "sha256": "722036563c57ded448f9ec07a3751b4a1402c317cbbfe8615f1a52410d33c1ad"
+    },
+    {
+      "path": "src/backend/shared/schemas/pipeline.py",
+      "git_blob": "8310e79cb8984d3a76e4664559b6ee61ab18adce",
+      "sha256": "3cfeff7ecd00f0e87e1a4096a04401a039bbe740f291f7b757626b46ed6133e4"
+    },
+    {
+      "path": "tests/unit/test_fix043_replay.py",
+      "git_blob": "22c569b8e867598082be928959438c8d8421bd6a",
+      "sha256": "d525126ed7fbf656d1e0b4fac07e1d2df917908d8189f947ed4890533906f502"
+    },
+    {
+      "path": "tests/unit/test_no_data_dimension_fix043.py",
+      "git_blob": "3094f318e9b204af7f33ecebb98a0b520764d537",
+      "sha256": "c34fe85aa0a048e81b17c7137cedbd12eefda0b315622828e994cc046e6dca76"
+    },
+    {
+      "path": "tests/unit/test_unified_analyst.py",
+      "git_blob": "2b7685ff82e2db4f5955a8e267f7a293d0bf3d0b",
+      "sha256": "f2a72674d0196854ce44c88c1b9d7d28cbc0625f3bead0e9c19f3b705ff6a5f2"
+    },
+    {
+      "path": "tools/architecture_map/model/curated/atlas/M3.yaml",
+      "git_blob": "9498839ae5f0d20358562d2ccaebe2bfd0066b8c",
+      "sha256": "3ca5dceecde5d1a7641d67c2073744fff12a006702674387ea412811bcab3b56"
+    },
+    {
+      "path": "tools/architecture_map/model/curated/modules/M03-research.yaml",
+      "git_blob": "68e19ec21e39d901c1e1974b2a539bfb5414718d",
+      "sha256": "e84f3f6bc0e399952dcacd57447219c79d8312ad549dbc8d1d0a9fdfa2b90a3c"
+    }
+  ]
+}

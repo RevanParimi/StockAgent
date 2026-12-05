@@ -7,6 +7,24 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## 5 Dec, afternoon (autopilot): four 'Now' bullets as they stood before FIX-043's build
+
+- **Next: [FIX-043](stories/FIX-043.md)**, then the order below. **[TOKEN-2](evidence/TOKEN-2.md)
+  done:** past 200,000 tokens a phase hands over, and each phase is metered, from your next "start
+  autopilot" (`TOKEN-2-W1` from 7 Dec). Old token counts were about double.
+  **FIX-050 accepted** ([review](evidence/FIX-050-review.md), `adae3d7`): production reads the repo
+  rate "unavailable" until it deploys. [FIX-042](stories/FIX-042.md) (`1024edf`) waits for its
+  replay, [ATLAS-7](stories/ATLAS-7.md) for your search bar.
+- **Deployed 5 Dec 00:36** (`45927ab`: ATLAS-6 to 8, FIX-037, FIX-039 to FIX-041, TOKEN-1; `/health`
+  200). **CI red** (run 47404832535), not reproduced here ([FIX-051](evidence/FIX-051.md)): the job
+  now names each failure; `FIX-051-W1` reads CI after the next push. `W1`s of FIX-040/041: 7 Dec;
+  FIX-050's: 8 Dec.
+- **Deep dives (B-152 to B-193):** B-178 and B-156 (below); no alert when a feed or channel dies
+  (B-164, B-167, B-172); B-188; 1 matured dive in 4 ungraded ([FIX-049](stories/FIX-049.md)).
+- **Git:** `main` is `origin/main` plus FIX-051, FIX-050 and TOKEN-2: push pending
+  (next window 00:10 Sun 6 Dec), then `check_github_ci.py` (`FIX-051-W1`) and the deploy.
+  FIX-042's code waits on `story/FIX-042`.
+
 ## 5 Dec, afternoon (autopilot): the first two 'Now' bullets as they stood before TOKEN-2
 
 - **Next: [TOKEN-2](stories/TOKEN-2.md)**, then the order below. **FIX-050 accepted**

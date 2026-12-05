@@ -19,7 +19,7 @@ agent score **[C]**. Four things the learning loop writes **still reach money**:
 | The **30-day forecast** and its daily revisions | ADD needs a rising path; the shock and crisis exits need a falling one; TRIM reads its confidence and the conviction streak (`advisor.py:455-470`, `:843-888`) | sell |
 | The **daily grades** | ADD needs enough right directions in the last 7 (`advisor.py:483`) | invest |
 | The **market regime** label | idle-cash deployment's target (80%, 50% or 0% invested), the crisis exit, the ADD gate (`deployment.py:142`) | invest, sell |
-| The **company dossier** | a digest of it is the last section of the analyst's input (`bundle_builder.py:541-563`), so it reaches the verdict a buy needs, and a SELL verdict, which the sell rule reads | invest, sell |
+| The **company dossier** | a digest of it is the last section of the analyst's input, after the 18,000 cut (`bundle_builder.py::_fetch_dossier`), so it reaches the verdict a buy needs, and a SELL verdict, which the sell rule reads | invest, sell |
 
 **Two faults on these paths, each with a card:**
 
@@ -172,37 +172,51 @@ validated, 1 invalidated; renewable energy 1 invalidated **[M]**.
 **What the analyst gets of a dossier (FIX-045).**
 
 ```
-to_digest(1,500 characters)                         dossier.py:98-155
-header ─► business ─► thesis ─► signatures ─► guidance ─► catalysts ─► flows
-      ─► open questions ─► recent observations
-whole sections only; the FIRST one that does not fit ENDS the digest (:153)
+to_digest(1,500 characters)                         dossier.py::TickerDossier.to_digest
+? the whole digest fits
+  ! yes ─► header, business, thesis, signatures, guidance, catalysts, flows,
+           open questions, recent observations: the text as before
+  ! no  ─► the sections share the budget, line by line (_SHARED_FILL):
+           newest open guidance ─► newest observation ─► business ─► thesis
+           ─► 2nd guidance, 2nd observation ─► top signature
+           ─► 3rd guidance, 3rd observation ─► the rest in print order
+           > a line that does not fit is passed over; the next one is offered
+           > sections and lines print in the usual order; no line is cut
+           > never over the budget
+to_prompt_text()                                    bundle_builder.py
+  the nine sections before the dossier ─► cut together at 18,000
+  the dossier's block ─► after them, outside the cut
 ```
 
-The top-8 signature section alone has a median of **1,802 characters**, more than the whole
-budget. Replayed on the **34 dossiers in folders an analysis path reads** **[M]**; the rule
-reproduced with the real class **[L]**:
+Before FIX-045 the first section that did not fit ended the digest, and the top-8 signature
+section (median about 1,800 characters) ended most of them after the thesis. Both rules
+replayed on production's stored dossiers, 5 Dec, the **37 in folders an analysis path
+reads**, at 1,500 characters **[M]**:
 
-| Section | Dossiers holding it | Fits the digest |
-|---|---|---|
-| business summary | 29 | 29 |
-| thesis | 21 | 21 |
-| response signatures | 32 | 11 |
-| **open guidance** | 24 | **3** |
-| recurring catalysts | 23 | 1 |
-| institutional flows | 27 | 3 |
-| open questions | 23 | 2 |
-| **recent observations** | 32 | **4** |
+| Section | Dossiers holding it | Reached before | Reached after |
+|---|---|---|---|
+| business summary | 29 | 29 | 29 |
+| thesis | 22 | 22 | **19** |
+| response signatures | 37 | 13 | 17 |
+| **open guidance** | 25 | **2** | **25** |
+| recurring catalysts | 28 | 3 | 3 |
+| institutional flows | 34 | 7 | 7 |
+| open questions | 29 | 5 | 3 |
+| **recent observations** | 37 | **3** | **37** |
 
-- The median digest is **886** of 1,500 characters: much of the budget goes unused.
-- The signatures section was the first not to fit in 21 of them.
-- **These are upper limits.** The dossier is the **last** of the bundle's ten sections, and
-  the whole bundle is cut at 18,000 characters (`bundle_builder.py:204-224`) **[C]**: when
-  the nine before it fill that, the digest is cut too. How often was not measured.
-- So what the Saturday ingestion and research add (results, guidance, answers) mostly does
-  not reach the analysis **[I]**. What it would change in a score is not measured.
-- **9 more dossiers are never read** **[M]**: the analyst reads `<analysis path>/<TICKER>`,
-  and 12 of 42 enabled stocks are filed under a sector with no path of its own (KT section
-  3; SA-026, paused).
+- The newest open guidance item is in the digest for **25 of 25** (was 2), the newest
+  observation for **37 of 37** (was 3). What gives way: the thesis in 3 of 22, and some
+  catalyst and open-question lines.
+- The median digest is 1,464 of 1,500 characters (was 920); none is over its budget.
+- At the curator's 2,500 every thesis stays; guidance reaches 25 (was 5), observations 37
+  (was 8).
+- The 18,000 cut: the bundle's text is not stored. From the analyst's input tokens (30 days)
+  the median bundle is about **10,500 characters** on every path **[I]**, so the cut rarely
+  binds; when it does, it cuts the nine sections and the dossier still follows.
+- What it changes in a score is not measured (that needs paired runs, which spend).
+- **17 dossiers are filed in folders no path reads** **[M]**: the analyst reads
+  `<analysis path>/<TICKER>`, and stocks filed under a sector with no path of its own are
+  never read (KT section 3; SA-026, paused).
 - The investment case written at a buy reads open guidance in full (`cases.py:378-397`).
   Its invalidation price is set by code from the shelf idea, not from the dossier **[C]**.
 

@@ -64,8 +64,8 @@ chapters:
       steps:
         - {step: Each section, text: "Each section's text is cut at 2,500 characters."}
         - {step: Join, text: "The ten sections are joined in a fixed order, each under its own heading."}
-        - {step: Whole cap, text: "The joined text is cut at 18,000 characters. The cut is at the end, so the last sections go first."}
-        - {step: Effect, text: "If the nine earlier sections each fill 2,000 characters, the last one, the company dossier, is cut off entirely."}
+        - {step: Whole cap, text: "The nine sections before the company dossier are joined and cut at 18,000 characters. The cut is at the end, so the last of them go first."}
+        - {step: Effect, text: "If the nine each fill 2,000 characters, the last 174 characters of the ninth, peers and valuation, are cut off. The dossier's digest follows them, outside the cap, so it is kept whole."}
     check:
       - q: A section's fetcher raises. What does the bundle record?
         a: The status failed with the error's type, and the section's text says it is unavailable.
@@ -74,7 +74,7 @@ chapters:
         a: unverified. Only a producer that says its data arrived can read ok.
         source: "bundle_builder.py::_classify_section"
       - q: Which section is dropped first when the bundle is too long?
-        a: The dossier, the last section in the fixed order.
+        a: Peers and valuation, the last of the nine sections the cap covers. The dossier follows outside it.
         source: "bundle_builder.py::SectorDataBundle.to_prompt_text · unified_analyst.bundle_max_chars"
   M2.3:
     why:
@@ -212,8 +212,8 @@ asked:
     at: M2.2
     q: Does the analyst see everything the learning loop knows about a company?
     passages:
-      - {text: "No. It gets a short digest of the dossier of at most 1,500 characters, made of whole sections, and the first section that does not fit ends it.", source: "dossier.py::TickerDossier.to_digest · bundle_builder.py::_fetch_dossier"}
-      - {text: "The dossier is also the last section, so the 18,000 character cap on the whole bundle can cut it.", source: "bundle_builder.py::SectorDataBundle.to_prompt_text · unified_analyst.bundle_max_chars"}
+      - {text: "No. It gets a short digest of the dossier of at most 1,500 characters. When the whole dossier does not fit, the sections share the room line by line: the newest open guidance and the newest observation first, then the business and the thesis, then the rest.", source: "dossier.py::TickerDossier.to_digest · bundle_builder.py::_fetch_dossier"}
+      - {text: "The dossier comes last, after the 18,000 character cap on the other nine sections, so a long bundle does not cut it.", source: "bundle_builder.py::SectorDataBundle.to_prompt_text · unified_analyst.bundle_max_chars"}
     note: Story FIX-045.
   - id: bundle-repeats
     at: M2.2

@@ -2224,6 +2224,12 @@
   },
   {
    "imports": [],
+   "lines": 164,
+   "owner": "M4.4",
+   "path": "scripts/fix045_replay.py"
+  },
+  {
+   "imports": [],
    "lines": 30,
    "owner": "M9.4",
    "path": "scripts/gen_vapid_keys.py"
@@ -2738,7 +2744,7 @@
     "services/data/fetchers/nse_announcements.py",
     "services/data/fetchers/nse_market.py"
    ],
-   "lines": 676,
+   "lines": 688,
    "owner": "M2.2",
    "path": "services/data/context/bundle_builder.py"
   },
@@ -3803,7 +3809,7 @@
   },
   {
    "imports": [],
-   "lines": 155,
+   "lines": 227,
    "owner": "M4.4",
    "path": "src/backend/shared/schemas/dossier.py"
   },
@@ -7184,7 +7190,8 @@
       "core/config/prompts/shared/event_ingestor.py",
       "core/config/prompts/shared/question_researcher.py",
       "src/backend/shared/schemas/dossier.py",
-      "scripts/clean_ledger_errors.py"
+      "scripts/clean_ledger_errors.py",
+      "scripts/fix045_replay.py"
      ],
      "id": "M4.4",
      "logic": [
@@ -7252,6 +7259,7 @@
       "core/intelligence/rl/algorithms/lesson_emphasis.py",
       "core/intelligence/rl/stores/ledger_propagator.py",
       "scripts/clean_ledger_errors.py",
+      "scripts/fix045_replay.py",
       "src/backend/shared/schemas/dossier.py"
      ],
      "summary": "ledgers, dossier, event ingestion, research"
@@ -11239,7 +11247,7 @@
   ]
  },
  "stamp": {
-  "commit": "fe73c869468fcc0d75e23fcee123f0d514259207",
+  "commit": "d8205978cd4c5559771f69ee834d5bd3e45fca81",
   "uncommitted_code": true
  },
  "stores": [

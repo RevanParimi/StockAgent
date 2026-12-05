@@ -154,6 +154,7 @@ submodules:
       - core/config/prompts/shared/question_researcher.py
       - src/backend/shared/schemas/dossier.py
       - scripts/clean_ledger_errors.py
+      - scripts/fix045_replay.py
     code: ["core/intelligence/rl/agents/dossier_curator.py::DossierCurator",
            "core/intelligence/rl/agents/event_ingestor.py::EventIngestor",
            "core/intelligence/rl/agents/question_researcher.py::QuestionResearcher"]

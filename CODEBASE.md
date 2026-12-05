@@ -697,7 +697,7 @@ tier, and `config.yaml` is the only place models are chosen.
 |------|---------|-------------|
 | `UNIFIED_ANALYST_MAX_TOKENS` | `6000` | Max output tokens for the single Unified Analyst LLM call. Every path runs this one call; no setting selects another method, and a call that scores nothing is "no analysis" |
 | `UNIFIED_SECTION_MAX_CHARS` | `2500` | Per-section cap in `SectorDataBundle` |
-| `UNIFIED_BUNDLE_MAX_CHARS` | `18000` | Total cap on the rendered bundle text passed to the analyst prompt |
+| `UNIFIED_BUNDLE_MAX_CHARS` | `18000` | Cap on the nine bundle sections before the dossier; the dossier's digest follows outside it |
 
 **Data health (`config.yaml` → `observability.*`).** Every unified run writes one `data_health` row describing what it actually received — see the module table below. Every `_fetch_<section>` returns a `FetchResult` (`services/data/context/fetch_result.py`) whose producer states the status — `ok` / `cache_hit` / `stale` / `fallback` / `empty` / `n/a` / `failed:<Type>`, or `unverified` for untyped text — plus source, as-of and reason; a status is never read from the section's text. The row is `ok` only with every dimension scored and every applicable section verified and fresh; `essential_unusable` lists the unusable essential sections (`observability.data_health_essential_sections`), and `health_reasons` says why. Freshness bounds: `data_health_price_max_age_days` (7), `data_health_fundamentals_max_age_days` (200). A newest listed quarter without figures (NaN) makes fundamentals `fallback`, dated by the newest quarter with figures (`get_financials` `missing_values`). A bank-format statement (interest income and net interest income, no operating row) reads net interest income in the operating line's place. Rows carry `contract_version: 2`; older rows stay as written, and `normalize_health_row` labels them unknown provenance. `SectorDataBundle.has_real_data` (`live >= 3` of 10 sections, counting `n/a` as live) only feeds a log line and is not evidence. Rollback: `observability.data_health_enabled: false`.
 
@@ -875,7 +875,7 @@ the plane and flag-off is the instant-rollback lever.
 | `RL_DOSSIER_ENABLED` | `true` | Daily dossier curator (Step 8.5) + agent prompt digest injection |
 | `DOSSIER_MAX_OBSERVATIONS` | `30` | Episodic observation buffer cap per dossier |
 | `DOSSIER_DIGEST_MAX_CHARS` | `2500` | Full digest budget (chat tool, curator input) |
-| `DOSSIER_AGENT_DIGEST_CHARS` | `1500` | Digest budget inside agent system prompts |
+| `DOSSIER_AGENT_DIGEST_CHARS` | `1500` | Digest budget in the analyst's bundle (`dossier` section) |
 | `DOSSIER_MAX_NEW_OBS_PER_DAY` | `3` | Max curator observations merged per day |
 | `DOSSIER_DISTILL_INPUT_MAX_CHARS` | `20000` | Weekly distillation LLM input bound |
 | `RL_CLAIMS_ENABLED` | `true` | Executable claims: tagged lessons fire on matching event days |

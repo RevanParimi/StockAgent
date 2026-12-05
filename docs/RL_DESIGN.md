@@ -1200,11 +1200,17 @@ stored rows are not rewritten. So every reader filters by date instead:
 
 - `open_guidance(as_of)` returns open items dated on or before `as_of`, in
   stored order, the latest learned last;
-- `to_digest(max_chars, as_of)` renders, in priority order and whole sections
-  only: business, thesis, the 8 most confident live signatures, the last 5 of
-  `open_guidance(as_of)`, up to 6 catalysts, flows, up to 4 open questions,
-  and the last 5 observations dated on or before `as_of`. `as_of` defaults to
-  today.
+- `to_digest(max_chars, as_of)` renders business, thesis, the 8 most
+  confident live signatures, the last 5 of `open_guidance(as_of)`, up to 6
+  catalysts, flows, up to 4 open questions, and the last 5 observations dated
+  on or before `as_of`. `as_of` defaults to today. A dossier that fits prints
+  whole. One that does not shares the budget line by line: the newest open
+  guidance item and the newest observation first, then business and thesis,
+  then the second and third guidance and observation with the top signature
+  between, then the rest in print order. A line that does not fit is passed
+  over and the next is offered, so one long section cannot remove the ones
+  after it. Sections and lines print in the usual order, no line is cut, and
+  no digest is over `max_chars`.
 
 **The morning brief.** Its earnings-watch line for a holding with results in
 the next 3 trading days is the last item of `open_guidance` as of the day

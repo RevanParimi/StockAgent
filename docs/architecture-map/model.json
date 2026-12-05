@@ -174,7 +174,7 @@
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/schemas/audit.py"
    ],
-   "lines": 376,
+   "lines": 476,
    "owner": "M11.1",
    "path": "core/audit/idea_lanes.py"
   },
@@ -183,7 +183,7 @@
     "core/config/settings/__init__.py",
     "core/intelligence/rl/nse_calendar.py"
    ],
-   "lines": 469,
+   "lines": 498,
    "owner": "M11.1",
    "path": "core/audit/ideas.py"
   },
@@ -226,11 +226,13 @@
     "core/audit/metrics.py",
     "core/audit/size_yard.py",
     "core/audit/store.py",
+    "core/config/settings/__init__.py",
+    "core/discovery/bare_judge.py",
     "core/discovery/dive_record.py",
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/schemas/audit.py"
    ],
-   "lines": 261,
+   "lines": 276,
    "owner": "M11.1",
    "path": "core/audit/report.py"
   },
@@ -11248,7 +11250,7 @@
   ]
  },
  "stamp": {
-  "commit": "485c81a1ca674f0ec0ba8c10605bff27d1a5af30",
+  "commit": "b8ab73425a9ee3324c4551bbcc13994e6a9bc058",
   "uncommitted_code": true
  },
  "stores": [

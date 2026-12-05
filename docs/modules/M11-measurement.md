@@ -40,7 +40,9 @@ direction label the scorecard rests on (1.4). Six things hold the rest together.
    grade at any horizon: of dives that reached 10, 30 and 60 sessions, 20%, 29% and 24%. For 20 of
    the 21 stocks NSE lists no corporate action at all **[M]**, and the grading's fail-closed rule then
    never grades a stock (`horizon_in_basis`, LASTING) **[C]**. This was B-34; its trigger is met, so it is now card
-   [FIX-049](../planning/PI-2026-09/stories/FIX-049.md).
+   [FIX-049](../planning/PI-2026-09/stories/FIX-049.md). FIX-049 reads such a stretch from the stock's own closes
+   (no move over 21%, a close every session; trigger `basis:closes`), for the idea lanes only: on 5 Dec it
+   would grade all 38 such dive pairs and 323 screen pairs **[M, inferred for the rule]**.
 6. **Parts of the auditor are written and never run:** two of its four breach rules and two of its
    five miss reasons can never fire, and a standing breach alerts again every night (55 times for
    the hit-rate floor) **[C][M]**. **B-192, B-193.**
@@ -307,7 +309,7 @@ names is set in production except `RL_LEARNING_MODE=observe` **[M]**.
 | Failure | What happens | Who is told |
 |---|---|---|
 | A price cannot be read for a matured call (advice, alert, shelf, switch, IPO) | `skipped_unpriceable`, retried nightly | partial-output ops alert; job `partial` |
-| An idea horizon has no basis (NSE lists nothing, list starts late, demerger) | `no_exit_price`, never written, counted again every night (B-30). 2 Dec: dive 37, screen 318, against 124 and 1,442 graded **[M]** | only the audit report's dive coverage (`report.py:105`): the monthly email (not sent since 26 Nov, B-156) and `GET /audit/summary` (no screen reads it). The weekly line has none (`results.py:1117`); **nothing for screen or bare** (FIX-049) |
+| An idea horizon has no basis (a demerger; NSE lists nothing or starts late and the stock's closes do not settle the stretch: a move over 21%, a session with no close, a late list of 20 rows; FIX-049) | `no_exit_price`, never written, counted again every night (B-30). 2 Dec, before FIX-049: dive 37, screen 318, against 124 and 1,442 graded **[M]** | only the audit report's coverage per idea lane (`report.py::_ideas`: `coverage` for dives, `lane_coverage` for screen and bare): the monthly email (not sent since 26 Nov, B-156) and `GET /audit/summary` (no screen reads it). The weekly line has none (`results.py:1117`) |
 | The Nifty has no close for a grade's day | the latest close of the 7 days before stands in, silently (`benchmark.py::_pick`; B-19) | no one |
 | The size list or an index close cannot be read | the size grade waits; Nifty grades unaffected | log |
 | A breach stands | the same alert every night: the dedupe key holds the date (`AlertEvent.key`) | the owner, nightly |

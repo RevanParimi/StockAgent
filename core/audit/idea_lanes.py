@@ -38,6 +38,32 @@ entry's shares, +4%, not -48%. When the basis cannot be established and no
 later read can change that, the horizon is skipped and counted
 (`no_exit_price`); while it may still change, it is `pending`.
 
+**NSE lists nothing (FIX-049).** The exit rule's grading leaves a horizon
+ungraded when NSE's list for the stock is empty, or starts after the entry:
+a bonus or split in the stretch it does not cover could be missing. Here,
+and only here, the stock's own closes may settle that stretch: when it has a
+close on every session from the entry session to the horizon's (or to the
+session before the list's first ex-date, when that is earlier), and none is
+more than 21% (`SILENT_MAX_MOVE`) from the one before, the stretch is read as
+having no bonus or split, and the rest of the rule applies unchanged (a ratio
+the list gives after its start is applied; a demerger, an unread row or the
+registry still leave it ungraded). 21% is NSE's widest daily band, 20%, and a
+tick's rounding of the band's price: a stock cannot trade beyond its band, so
+a larger move is a change of basis (or a stock with no band), and the
+horizon stays ungraded. Every split (a ratio of 2 or more) and every bonus of
+1:2 or more halves or cuts the price by a third, past the band. What it
+cannot see: a bonus of 1:3 or smaller (1:4 is -20%, 1:5 -16.7%) moves less
+than the band, and then the grade rests on NSE's empty list being complete.
+A late list of `LIST_CUT_ROWS` (20) rows or more is not read this way: NSE's
+per-stock list seems to hold only its newest 20 rows, so older ones may be
+missing. The row says so: trigger `basis:closes`, and its `basis` names the
+stretch. Example: entered at Rs 100 on Monday, NSE lists nothing, closes of
+Rs 100 to Rs 96 on every session after, Rs 90 at 10 sessions: -10%, graded;
+the same stock with a session at Rs 48 after Rs 96 (a 1:1 bonus NSE did not
+list) is not graded from that session on. A session's file not yet on disk
+keeps it `pending`; a session with no close for the stock (not traded) leaves
+it ungraded.
+
 **The Nifty** runs from the close of the session before the entry open to
 the horizon close (BenchmarkSeries holds closes only), so the benchmark
 includes one overnight move the stock's return does not. Its index level
@@ -55,6 +81,7 @@ from __future__ import annotations
 
 import json
 import logging
+from dataclasses import replace
 from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import NamedTuple
@@ -70,6 +97,9 @@ logger = logging.getLogger(__name__)
 IDEA_HORIZONS: tuple[int, ...] = (10, 30, 60, 90, 180)
 MAX_SYMBOL_READS = 200
 NOT_DIVED, DIVED, DIVED_UNKNOWN = "not_dived", "dived", "dived_unknown"
+SILENT_MAX_MOVE = 0.21     # FIX-049: NSE's widest daily band (20%) and a tick's rounding
+LIST_CUT_ROWS = 20         # FIX-049: NSE's per-stock list seems to hold only its newest 20 rows
+ON_CLOSES = "basis:closes"  # FIX-049: the trigger of a grade whose basis the closes settled
 
 
 def idea_horizons() -> tuple[int, ...]:
@@ -149,9 +179,58 @@ def _summary() -> dict:
     """`no_entry_price` counts calls (no bar for the entry session, for good);
     `no_exit_price` and `skipped_unpriceable` count (call, horizon) pairs;
     `pending` counts waits of either kind (a file within the panel's retry
-    days, a temporary basis gap, the night's reads spent)."""
+    days, a temporary basis gap, the night's reads spent); `graded_on_closes`
+    counts the night's grades, of `graded`, whose basis the closes settled."""
     return {"graded": 0, "skipped_unpriceable": 0, "already_present": 0,
-            "pending": 0, "no_entry_price": 0, "no_exit_price": 0}
+            "pending": 0, "no_entry_price": 0, "no_exit_price": 0, "graded_on_closes": 0}
+
+
+def _silent_since(record, entry_on: date) -> str | None:
+    """Where NSE's list of the stock's corporate actions starts when it says
+    nothing from the entry session on: "" for an empty list (NSE answered,
+    with no row), its first ex-date for a list starting after the entry
+    session. None when it is not silent there (not read, rows with no date,
+    a list reaching back to the entry) or may have been cut (a late list of
+    `LIST_CUT_ROWS` rows or more)."""
+    if record is None:
+        return None
+    rows = int(getattr(record, "rows", 0) or 0)
+    covers = str(getattr(record, "covers_from", "") or "")
+    if not covers:
+        return "" if rows == 0 else None
+    if covers > entry_on.isoformat() and rows < LIST_CUT_ROWS:
+        return covers
+    return None
+
+
+def _closes_unbroken(prices: Prices, symbol: str, entry_on: date, matured: date,
+                     listed_from: str, on: date) -> str:
+    """"" when the stock has a close on every session from `entry_on` to
+    `matured`, stopping before `listed_from` (the list's first ex-date, ""
+    for none), and no close is more than SILENT_MAX_MOVE from the one before;
+    "pending" while a session's file may still come; otherwise why not."""
+    prev: float | None = None
+    day = entry_on
+    while day <= matured and (not listed_from or day.isoformat() < listed_from):
+        bar, status = _bar(prices, symbol, day, on)
+        if status == "pending":
+            return "pending"
+        if status or bar.close is None:
+            return f"no close for it on {day.isoformat()}"
+        close = float(bar.close)
+        if prev is not None and abs(close / prev - 1.0) > SILENT_MAX_MOVE:
+            return f"its close moved {close / prev - 1.0:+.0%} on {day.isoformat()}"
+        prev, day = close, next_trading_day(day)
+    return ""
+
+
+def _closes_note(listed_from: str, matured: date) -> str:
+    """The `basis` of a grade the closes settled: which stretch, and how."""
+    what = ("NSE lists no corporate action for it" if not listed_from
+            else f"NSE's list of its corporate actions starts {listed_from}")
+    end = listed_from if listed_from and listed_from <= matured.isoformat() else "the horizon"
+    return (f"{what}; no close from the entry until {end} moved more than "
+            f"{SILENT_MAX_MOVE:.0%} from the one before")
 
 
 def grade_calls(calls: list[Call], on: date, user_id: str, *, store, prices: Prices,
@@ -199,9 +278,28 @@ def grade_calls(calls: list[Call], on: date, user_id: str, *, store, prices: Pri
                 if hstatus or hbar.close is None:
                     summary["no_exit_price"] += 1
                     continue
-                value, note, _gap, kind = horizon_in_basis(
-                    _Open(float(hbar.close), matured, "nse"), prices.record(call.symbol),
-                    entry_on, entry_on)
+                record = prices.record(call.symbol)
+                quote = _Open(float(hbar.close), matured, "nse")
+                value, note, _gap, kind = horizon_in_basis(quote, record, entry_on, entry_on)
+                on_closes = False
+                listed_from = (_silent_since(record, entry_on)
+                               if value is None and kind == LASTING else None)
+                if listed_from is not None:
+                    why = _closes_unbroken(prices, call.symbol, entry_on, matured,
+                                           listed_from, on)
+                    if why == "pending":
+                        summary["pending"] += 1
+                        continue
+                    if not why:
+                        # The stretch NSE's list is silent on holds no bonus or
+                        # split: read the list as starting at the entry.
+                        value, note, _gap, kind = horizon_in_basis(
+                            quote, replace(record, covers_from=entry_on.isoformat()),
+                            entry_on, entry_on)
+                        on_closes = value is not None
+                        if on_closes:
+                            note = "; ".join(p for p in (_closes_note(listed_from, matured),
+                                                         note) if p)
                 if value is None:
                     summary["no_exit_price" if kind == LASTING else "pending"] += 1
                     continue
@@ -225,7 +323,8 @@ def grade_calls(calls: list[Call], on: date, user_id: str, *, store, prices: Pri
             ret = pct_change(entry, value)
             store.append(AuditOutcome(
                 ref=call.ref, lane=call.lane, user_id=user_id, symbol=call.symbol,
-                verdict=call.verdict, triggers=list(call.triggers),
+                verdict=call.verdict,
+                triggers=list(call.triggers) + ([ON_CLOSES] if on_closes else []),
                 issued_on=call.issued.isoformat(), horizon_td=h,
                 graded_on=matured.isoformat(), entry_close=entry, exit_close=value,
                 return_pct=ret, bench_entry=bench_entry, bench_exit=bench_exit,
@@ -236,6 +335,7 @@ def grade_calls(calls: list[Call], on: date, user_id: str, *, store, prices: Pri
                 basis=note, composite=call.composite))
             seen.add((call.ref, h))
             summary["graded"] += 1
+            summary["graded_on_closes"] += on_closes
     return summary
 
 

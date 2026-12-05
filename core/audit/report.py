@@ -14,9 +14,9 @@ from core.audit.metrics import (
     mean_excess, per_trigger_precision,
 )
 from backend.shared.schemas.audit import IDEA_LANES
-from core.audit.idea_lanes import idea_horizons
+from core.audit.idea_lanes import bare_calls, idea_horizons, screen_calls
 from core.audit.ideas import (
-    conviction_table, dive_coverage, horizon_text, idea_block, table_text)
+    call_coverage, conviction_table, dive_coverage, horizon_text, idea_block, table_text)
 
 logger = logging.getLogger(__name__)
 
@@ -94,18 +94,33 @@ def classify(
 
 def _ideas(everything: list) -> dict:
     """The idea lanes' block, with how many recorded dives reached each
-    horizon and are not graded (PR-017). A dive record that cannot be read
-    leaves the coverage out, never the block."""
+    horizon and are not graded (PR-017), and the same for the screen's
+    candidates and the bare model's answers (`lane_coverage`, FIX-049). A
+    record that cannot be read leaves its coverage out, never the block."""
+    from datetime import date
     rows = [r for r in everything if r.lane in IDEA_LANES]
     block = idea_block(rows, idea_horizons())
     block["conviction"] = conviction_table(rows)      # PR-018: the scorecard's groups
     try:
-        from datetime import date
         from core.discovery.dive_record import DiveRecord
         block["coverage"] = dive_coverage(DiveRecord().dive_rows(), rows, idea_horizons(),
                                           today=date.today())
     except Exception as exc:
         logger.warning("[audit] dive coverage unread (non-fatal): %s", exc)
+    try:
+        from pathlib import Path
+        from core.config import settings
+        from core.discovery import bare_judge
+        from core.discovery.dive_record import DiveRecord
+        folder = Path(settings.DISCOVERY_DATA_DIR)
+        record = DiveRecord(str(folder))
+        calls = {"screen": screen_calls(folder / "screens", record),
+                 "bare": bare_calls(bare_judge.load(str(folder)), record)}
+        block["lane_coverage"] = {
+            lane: call_coverage(found, rows, idea_horizons(), lane=lane, today=date.today())
+            for lane, found in calls.items()}
+    except Exception as exc:
+        logger.warning("[audit] screen and bare coverage unread (non-fatal): %s", exc)
     return block
 
 

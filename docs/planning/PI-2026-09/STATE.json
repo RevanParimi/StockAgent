@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "pi": "PI-2026-09",
-  "updated_at": "2026-12-04",
+  "updated_at": "2026-12-05",
   "baseline_commit": "9a805878ed19c0cda7833d5b897ac05ee407436d",
   "audit": {
     "status": "complete",
@@ -10,7 +10,7 @@
   },
   "active_task": "FIX-050",
   "next_task": "FIX-050",
-  "next_phase": "4 Dec: TOKEN-1 done (evidence/TOKEN-1.md; start with scripts/docs/phase_brief.py). NEXT: FIX-050 from 10:30 IST Fri 4 Dec (RBI's decision); before then the next ready card in order. FIX-042 BLOCKED on the owner's word 'run the FIX-042 replay' (story/FIX-042 1024edf). ATLAS-7 BLOCKED. NOT PUSHED: ATLAS-6 to ATLAS-8, FIX-037, FIX-039 to FIX-041, TOKEN-1, records; the 4 Dec 00:10 push was missed, so the runner pushes at 5 Dec 00:10, then check CI and the deploy. Read HANDOFF.md.",
+  "next_phase": "5 Dec: FIX-051 done (CI red on 45927ab, not reproduced here; the Python job now names each failure as an annotation; FIX-051-W1 reads CI after the next push). NEXT: FIX-050 (RBI's 4 Dec decision; production reads the rate 'unavailable' since the 00:36 deploy), then TOKEN-2, then the owner's 5 Dec order as STATE's rows stand: FIX-043, FIX-045, FIX-044, FIX-049, FIX-048 (FIX-042 at its replay word), SA-036, SA-042; PR-020, PR-019 after the 14 Dec review. ATLAS-7 BLOCKED. Push pending (next window 00:10 Sun 6 Dec). Read HANDOFF.md.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -557,6 +557,15 @@
       "check": "Needs eyes, the owner (guide 12-W): open <code-server address>/proxy/8766/ on the phone and log in as for code-server. Pass: it shows what autopilot.sh status prints (running or not, account, box, last phases, log) and reloads by itself.",
       "trigger": "The owner's word that it loads, or does not.",
       "record_in": "docs/planning/PI-2026-09/evidence/TOKEN-1.md and STATE/HANDOFF"
+    },
+    {
+      "id": "FIX-051-W1",
+      "story": "FIX-051",
+      "due_ist": "after the first push that carries FIX-051 (the runner's push in the Sun 6 Dec 00:10 window, if it makes one), once CI has finished (about 20 minutes); deadline Tue 8 Dec 2026",
+      "status": "pending",
+      "check": "Read-only, no token: python scripts/ci/check_github_ci.py (the commit at origin/main). Pass: exit 0, GREEN, for the pushed commit. Red: record every annotation it prints (each failed test, errored setup or teardown, uncollectable file, or network call or checkout write outside any test, now named) and make the fix the next work (AGENTS.md). Exit 2: no verdict yet, read again later.",
+      "trigger": "The first continue after that push.",
+      "record_in": "docs/planning/PI-2026-09/evidence/FIX-051.md (a 'Measured' section) and STATE/HANDOFF"
     }
   ],
   "status_definitions": {
@@ -3873,6 +3882,28 @@
       "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
     {
+      "id": "FIX-051",
+      "title": "CI's Python tests are red on 45927ab and name no test",
+      "story": "docs/planning/PI-2026-09/stories/FIX-051.md",
+      "sprint": "routed",
+      "points": 1,
+      "priority": "P0",
+      "scope": "planned",
+      "status": "done",
+      "origin": "Autopilot 1205-1158-p1, 5 Dec 2026: scripts/ci/check_github_ci.py read GitHub CI red on origin/main 45927ab, the runner's push of 21 commits at 00:36 IST (run 47404832535: job 'Python tests (Linux, 3.11)', step 'Run the suite', only annotation 'Process completed with exit code 1'; the browser job and the guards green). Last green: 125b673 (run 47000559473). AGENTS.md: a red run is recorded and fixing it is the next work.",
+      "depends_on": [],
+      "lane": "light",
+      "review_lane": "light: CI and the test runner (no buy, sell, size, grade, ledger or access change); accepted in its own conversation on the full suite and the guards",
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-051.md",
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "pending_observation",
+        "evidence": "Accepted 5 Dec 2026 (autopilot 1205-1158-p1), not pushed. Only GitHub Actions runs this code: FIX-051-W1 reads CI after the push that carries it. Nothing the app runs changes."
+      },
+      "blocked_reason": null
+    },
+    {
       "id": "FIX-050",
       "title": "The analyst's repo rate carries RBI's 4 Dec 2026 decision",
       "story": "docs/planning/PI-2026-09/stories/FIX-050.md",
@@ -3894,6 +3925,28 @@
         "evidence": null
       },
       "blocked_reason": "Starts from 10:30 IST Fri 4 Dec 2026, once RBI has announced the decision of its 2 to 4 Dec MPC meeting (about 10:00 IST). Another ready card may proceed meanwhile."
+    },
+    {
+      "id": "TOKEN-2",
+      "title": "Hand over at a context budget, and meter every phase",
+      "story": "docs/planning/PI-2026-09/stories/TOKEN-2.md",
+      "sprint": "routed",
+      "points": 3,
+      "priority": "P0",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner, 5 Dec 2026 ('Yes go ahead' after the TOKEN-2 proposal; 'go ahead on the order', project CLAUDE.md section 9: P0b, right after FIX-050): card autopilot/cards/TOKEN-2.md, copied to stories/TOKEN-2.md by autopilot 1205-1158-p1.",
+      "depends_on": [],
+      "lane": "light",
+      "review_lane": "light: operations (no buy, sell, size, grade, ledger or access change); accepted in its own conversation on the full suite and the guards",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
     },
     {
       "id": "FIX-041",
@@ -3983,6 +4036,29 @@
       "blocked_reason": null
     },
     {
+      "id": "FIX-045",
+      "title": "The analyst gets the dossier's guidance and recent observations",
+      "story": "docs/planning/PI-2026-09/stories/FIX-045.md",
+      "sprint": "routed",
+      "points": 2,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "MOD-4, 1 Dec 2026 (autopilot 1201-0946-p5): the analyst's 1,500-character dossier digest stops at the first section that does not fit; replayed on the 34 readable production dossiers, recent observations fit for 4 of 32 and open guidance for 3 of 24; the 18,000-character bundle cap can cut the dossier too (not measured). The effect on scores is not measured.",
+      "depends_on": [],
+      "lane": "decision path",
+      "review_lane": "decision path: what the analyst reads when it scores a stock; a fresh-session review (AGENTS.md step 4)",
+      "sequencing_note": "After FIX-043 (FIX-042, FIX-043 and this change what a verdict is made of; replay one at a time).",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
       "id": "FIX-044",
       "title": "A review of an older day does not move the market regime",
       "story": "docs/planning/PI-2026-09/stories/FIX-044.md",
@@ -4006,19 +4082,18 @@
       "blocked_reason": null
     },
     {
-      "id": "FIX-045",
-      "title": "The analyst gets the dossier's guidance and recent observations",
-      "story": "docs/planning/PI-2026-09/stories/FIX-045.md",
+      "id": "FIX-049",
+      "title": "A stock NSE lists no corporate action for still gets its idea grade",
+      "story": "docs/planning/PI-2026-09/stories/FIX-049.md",
       "sprint": "routed",
-      "points": 2,
-      "priority": "P1",
+      "points": 3,
+      "priority": "P2",
       "scope": "planned",
       "status": "todo",
-      "origin": "MOD-4, 1 Dec 2026 (autopilot 1201-0946-p5): the analyst's 1,500-character dossier digest stops at the first section that does not fit; replayed on the 34 readable production dossiers, recent observations fit for 4 of 32 and open guidance for 3 of 24; the 18,000-character bundle cap can cut the dossier too (not measured). The effect on scores is not measured.",
+      "origin": "BACKLOG B-34's trigger, seen by MOD-11 (autopilot 1203-0056-p5, 3 Dec 2026): 22 matured deep dives of 21 stocks have no grade at any horizon (20%, 29% and 24% of dives that reached 10, 30 and 60 sessions); NSE lists no corporate action at all for 20 of the 21; the 2 Dec log shows no_exit_price 37 (dive) and 318 (screen)",
       "depends_on": [],
       "lane": "decision path",
-      "review_lane": "decision path: what the analyst reads when it scores a stock; a fresh-session review (AGENTS.md step 4)",
-      "sequencing_note": "After FIX-043 (FIX-042, FIX-043 and this change what a verdict is made of; replay one at a time).",
+      "review_lane": "decision path: how a deep dive, a screen candidate and a plain-model answer are graded; implementation stops at review_required for a fresh-session review (AGENTS.md step 4)",
       "implementation_receipt": null,
       "review_receipt": null,
       "reviewed_revision": null,
@@ -4051,18 +4126,52 @@
       "blocked_reason": null
     },
     {
-      "id": "FIX-049",
-      "title": "A stock NSE lists no corporate action for still gets its idea grade",
-      "story": "docs/planning/PI-2026-09/stories/FIX-049.md",
-      "sprint": "routed",
-      "points": 3,
-      "priority": "P2",
+      "id": "SA-036",
+      "title": "Record durable outcomes for every critical job",
+      "story": "docs/planning/PI-2026-09/stories/SA-036.md",
+      "sprint": 1,
+      "points": 4,
+      "priority": "P1",
       "scope": "planned",
       "status": "todo",
-      "origin": "BACKLOG B-34's trigger, seen by MOD-11 (autopilot 1203-0056-p5, 3 Dec 2026): 22 matured deep dives of 21 stocks have no grade at any horizon (20%, 29% and 24% of dives that reached 10, 30 and 60 sessions); NSE lists no corporate action at all for 20 of the 21; the 2 Dec log shows no_exit_price 37 (dive) and 318 (screen)",
+      "review_lane": "decision path, in doubt (AGENTS.md step 4): the wrapper runs around the 16:30 review, whose tail is the advisor and the autopilot (buys and sells), and step A edits the code between the reviews and that tail; a mistake there stops a trading day's trades. The card also asks for the fresh-session review.",
+      "sequencing_note": "Split 28 Nov 2026 (autopilot 1128-2242-p3; the card: 'record a split with acceptance criteria before taking on another scope'). Step A, the one contract on every job: record_job_run() writes a job_runs row in telemetry.db (job_id, scheduled_for, started_at, finished_at, status ok/partial/failed/skipped_by_gate, expected and produced as small JSON counts, error_type, deploy_id and git_sha from RAILWAY_DEPLOYMENT_ID and RAILWAY_GIT_COMMIT_SHA) and keeps scheduler_job_outcomes.json as the last-run view; one wrapper, applied where each job is registered, on all 26 job ids: a job that raises records failed and still raises (the crash alert stays), a failed outcome write never breaks the job, two hook points that do nothing yet (SA-042's witness, SA-034's evaluation); each job returns its status and counts (IPO refresh with 0 of 5 ladders: partial; a job stopped by its gate: skipped_by_gate; the daily review's empty: skipped_by_gate; the monthly forecast names its withheld tickers, and its 'Will retry on the next scheduled run' log text is corrected); GET /scheduler/status lists every job's last outcome; an inventory test fails for a registered job id without the wrapper; the view and the table survive a restart; the SA-004 review's F1 (the bookkeeping block guarded, falling back to summarize(previous=None), probe R1 as a test). Step B: the monthly forecast's bounded same-month retry of a withheld envelope (SA-003 F1). Step C: the nightly backup archives every other file when one SQLite file is bad (that file a failed manifest entry, the job partial; decide whether such an archive goes off-site) and never prunes the newest archive that passed its drill (SA-007 F2, I1). Step D: the daily review records partial when holdings fail inside the portfolio pipeline; manual reruns (POST /scheduler/daily-review, the startup self-heal) are recorded; SA-004 I1 (excluded vs an enabled duplicate) and I2 (timeout vs not started); and the step A review's L1 (keep the earlier detail when a failed run has none, with a test). Step A accepted 29 Nov (merged as e5326e1). Order of the rest, chosen 29 Nov by the step A review: D (the trading tail's), then C, then B (1 Dec's monthly-forecast outcome, which names any withheld ticker once deployed, shows whether B is needed). Step D implemented 29 Nov (autopilot 1129-0052-p5) on story/SA-036, revision 4e3ca2c on 4a6dbf1 (receipt evidence/SA-036-D-implementation.md; step A's receipts stay evidence/SA-036-A-*.md): review_required. Step D accepted 29 Nov by its fresh review (autopilot 1129-0228-p6; evidence/SA-036-D-review.md) for 4e3ca2c, merged into main as fdd0171; its low L1 is BACKLOG B-80. Left: C, then B. Step C implemented 29 Nov (autopilot 1129-0339-p1) on story/SA-036, revision b09c8ae on 625cd49 (receipt evidence/SA-036-C-implementation.md; steps A and D keep theirs): review_required. Its decision: an archive with a file left out passed its drill, so it goes off-site; off-site retention by count is BACKLOG B-81. Step C accepted 29 Nov by its fresh review (autopilot 1129-0453-p2; evidence/SA-036-C-review.md) for b09c8ae, merged into main as 3f7303a; its low L1 is BACKLOG B-82. Left: B, which starts once 1 Dec's 09:00 monthly-forecast outcome has been read (it names any withheld ticker; the step A review's order).",
       "depends_on": [],
-      "lane": "decision path",
-      "review_lane": "decision path: how a deep dive, a screen candidate and a plain-model answer are graded; implementation stops at review_required for a fresh-session review (AGENTS.md step 4)",
+      "branch": "story/SA-036",
+      "commits": [
+        "55a634f",
+        "79275ab",
+        "927407f",
+        "e5326e1",
+        "1e232b8",
+        "4e3ca2c",
+        "fdd0171",
+        "4c5cfca",
+        "b09c8ae",
+        "3f7303a"
+      ],
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/SA-036-C-implementation.md",
+      "review_receipt": "docs/planning/PI-2026-09/evidence/SA-036-C-review.md",
+      "reviewed_revision": "b09c8ae (step C; merged as 3f7303a); 4e3ca2c (step D; merged as fdd0171; review evidence/SA-036-D-review.md); 927407f (step A; merged as e5326e1; review evidence/SA-036-A-review.md)",
+      "production_verification": {
+        "status": "pending_observation",
+        "evidence": "Deployed with 37c72a0 (the autopilot runner's push at 00:52 IST Sun 29 Nov 2026 after the full suite on that commit; Railway 7c201dcf SUCCESS; /health 200 at 01:46 IST; GitHub CI GREEN, run 46180814228; read by autopilot 1129-0052-p5). Step A accepted 29 Nov 2026 by its fresh review (autopilot 1128-2359-p4) for 927407f; merged into main as e5326e1, not pushed (the autopilot pushes in this window after its suite). After the deploy: SA-036-W1 (from Wed 2 Dec). Steps B to D are verified with their own changes. Step D accepted 29 Nov 2026 by its fresh review (autopilot 1129-0228-p6) for 4e3ca2c; merged into main as fdd0171, deployed with the push that carries it; after that deploy SA-036-W2 (from the first weekday 16:30 run). Step D deployed with 70d991f (this phase's push at 02:58 IST Sun 29 Nov after the full suite on it; Railway acaec13c SUCCESS; /health 200 at 02:59; GitHub CI GREEN (run 46191780423, read 03:09 IST)). Step C accepted 29 Nov 2026 by its fresh review (autopilot 1129-0453-p2) for b09c8ae; merged into main as 3f7303a, deployed with 6315c4e (this phase's push at 05:58 IST Sun 29 Nov after the full suite on it, PASS on the rerun; Railway 9246a6af SUCCESS; /health 200 at 05:59; GitHub CI GREEN, run 46206560062, read 06:07 IST); SA-036-W3 reads the 23:30 backups of Sun 29 and Mon 30 Nov from Tue 1 Dec. SA-036-W3 PASSED on 1 Dec (both nights' backups; evidence/SA-036-C-review.md, 'Production'); W1 and W2 pending."
+      },
+      "routed_findings": "Step A fresh review: low L1 (a crashed daily-review run replaces its session's earlier record in the last-run view with an empty detail, so a later run of that session counts alone and can raise a false partial alert) to step D (sequencing_note; the card's routed input of 29 Nov). No critical, high or medium finding. Step D fresh review: low L1 (the view holds one session's record, so a hand review of today's own session between 15:30 and 16:30 IST on the day after a weekday holiday displaces the record that day's 16:30 run merges with, and can raise a false partial alert; counts and alerts only) to BACKLOG B-80. No critical, high or medium finding. Step C fresh review: low L1 (while a file is left out, a ledger left out one night is not checked for continuity the next, and the 06:30 notice names only the file left out, not a rewritten ledger the same night; detection only) to BACKLOG B-82. No critical, high or medium finding.",
+      "blocked_reason": "Step B starts when the 1 Dec 2026 09:00 IST monthly forecast's outcome has been read (its job_runs row names any withheld ticker; a read-only railway ssh read at the owner's standing word): it shows whether the bounded same-month retry is needed. Another ready card may proceed meanwhile."
+    },
+    {
+      "id": "SA-042",
+      "title": "Add an outside witness for missed jobs (Healthchecks.io → Telegram)",
+      "story": "docs/planning/PI-2026-09/stories/SA-042.md",
+      "sprint": 1,
+      "points": 2,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "depends_on": [
+        "SA-036"
+      ],
       "implementation_receipt": null,
       "review_receipt": null,
       "reviewed_revision": null,
@@ -4071,6 +4180,56 @@
         "evidence": null
       },
       "blocked_reason": null
+    },
+    {
+      "id": "PR-020",
+      "title": "One page that shows the record",
+      "story": "docs/planning/PI-2026-09/stories/PR-020.md",
+      "sprint": "edge_roadmap",
+      "points": 3,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "owner decision 2026-11-15 (session stockagent-main-c5 [7eec65]): every gap on the edge roadmap becomes a card (docs/planning/PI-2026-09/EDGE-ROADMAP.md)",
+      "depends_on": [
+        "PR-013",
+        "PR-016"
+      ],
+      "review_lane": "light: accepted in its own conversation on the full suite and the guards (AGENTS.md step 4)",
+      "sequencing_note": "Edge roadmap, stage 2. The page the owner shows to someone else.",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": "Starts when the pending check PR-014-R1 has been read (4 weeks with deployment on). Another ready card may proceed meanwhile. Owner's order of 5 Dec 2026 (CLAUDE.md section 9, 'go ahead on the order'): P3, not before the 14 Dec review."
+    },
+    {
+      "id": "PR-019",
+      "title": "What each refusal rule cost",
+      "story": "docs/planning/PI-2026-09/stories/PR-019.md",
+      "sprint": "edge_roadmap",
+      "points": 2,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "owner decision 2026-11-15 (session stockagent-main-c5 [7eec65]): every gap on the edge roadmap becomes a card (docs/planning/PI-2026-09/EDGE-ROADMAP.md)",
+      "depends_on": [
+        "PR-014",
+        "PR-017"
+      ],
+      "review_lane": "light: accepted in its own conversation on the full suite and the guards (AGENTS.md step 4)",
+      "sequencing_note": "Edge roadmap, stage 2. Gives PR-014-D1's refusal counts their value in money.",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": "Starts when the pending check PR-014-D1 has been read (10 review sessions with deployment on). Another ready card may proceed meanwhile. Owner's order of 5 Dec 2026 (CLAUDE.md section 9, 'go ahead on the order'): P3, not before the 14 Dec review."
     },
     {
       "id": "PR-044",
@@ -4153,31 +4312,6 @@
         "code_and_records": "the PR-046 commit on main (base 02a342e; code diff digest in the receipt)"
       },
       "owner_decisions": "Taken as recommended (CLAUDE.md section 2): the card's question is sent as if typed (the chat's quota and session rules apply); the stock tool returns two theses at 700 characters each rather than the full reports; the service worker moves to v12 so phones drop the pre-PR-045 screens; the model-drafted plain reasons the owner asked for go to PR-007, reshaped and moved up, not into this card"
-    },
-    {
-      "id": "PR-019",
-      "title": "What each refusal rule cost",
-      "story": "docs/planning/PI-2026-09/stories/PR-019.md",
-      "sprint": "edge_roadmap",
-      "points": 2,
-      "priority": "P2",
-      "scope": "planned",
-      "status": "todo",
-      "origin": "owner decision 2026-11-15 (session stockagent-main-c5 [7eec65]): every gap on the edge roadmap becomes a card (docs/planning/PI-2026-09/EDGE-ROADMAP.md)",
-      "depends_on": [
-        "PR-014",
-        "PR-017"
-      ],
-      "review_lane": "light: accepted in its own conversation on the full suite and the guards (AGENTS.md step 4)",
-      "sequencing_note": "Edge roadmap, stage 2. Gives PR-014-D1's refusal counts their value in money.",
-      "implementation_receipt": null,
-      "review_receipt": null,
-      "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_started",
-        "evidence": null
-      },
-      "blocked_reason": "Starts when the pending check PR-014-D1 has been read (10 review sessions with deployment on). Another ready card may proceed meanwhile."
     },
     {
       "id": "PR-008",
@@ -4285,87 +4419,6 @@
         "evidence": null
       },
       "blocked_reason": "Waits for the owner's five choices (card, 'Five choices'). The owner deferred them on 28 Nov 2026 ('let's decide later'): do not ask again until the owner raises them. Another ready card may proceed meanwhile."
-    },
-    {
-      "id": "PR-020",
-      "title": "One page that shows the record",
-      "story": "docs/planning/PI-2026-09/stories/PR-020.md",
-      "sprint": "edge_roadmap",
-      "points": 3,
-      "priority": "P1",
-      "scope": "planned",
-      "status": "todo",
-      "origin": "owner decision 2026-11-15 (session stockagent-main-c5 [7eec65]): every gap on the edge roadmap becomes a card (docs/planning/PI-2026-09/EDGE-ROADMAP.md)",
-      "depends_on": [
-        "PR-013",
-        "PR-016"
-      ],
-      "review_lane": "light: accepted in its own conversation on the full suite and the guards (AGENTS.md step 4)",
-      "sequencing_note": "Edge roadmap, stage 2. The page the owner shows to someone else.",
-      "implementation_receipt": null,
-      "review_receipt": null,
-      "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_started",
-        "evidence": null
-      },
-      "blocked_reason": "Starts when the pending check PR-014-R1 has been read (4 weeks with deployment on). Another ready card may proceed meanwhile."
-    },
-    {
-      "id": "SA-036",
-      "title": "Record durable outcomes for every critical job",
-      "story": "docs/planning/PI-2026-09/stories/SA-036.md",
-      "sprint": 1,
-      "points": 4,
-      "priority": "P1",
-      "scope": "planned",
-      "status": "todo",
-      "review_lane": "decision path, in doubt (AGENTS.md step 4): the wrapper runs around the 16:30 review, whose tail is the advisor and the autopilot (buys and sells), and step A edits the code between the reviews and that tail; a mistake there stops a trading day's trades. The card also asks for the fresh-session review.",
-      "sequencing_note": "Split 28 Nov 2026 (autopilot 1128-2242-p3; the card: 'record a split with acceptance criteria before taking on another scope'). Step A, the one contract on every job: record_job_run() writes a job_runs row in telemetry.db (job_id, scheduled_for, started_at, finished_at, status ok/partial/failed/skipped_by_gate, expected and produced as small JSON counts, error_type, deploy_id and git_sha from RAILWAY_DEPLOYMENT_ID and RAILWAY_GIT_COMMIT_SHA) and keeps scheduler_job_outcomes.json as the last-run view; one wrapper, applied where each job is registered, on all 26 job ids: a job that raises records failed and still raises (the crash alert stays), a failed outcome write never breaks the job, two hook points that do nothing yet (SA-042's witness, SA-034's evaluation); each job returns its status and counts (IPO refresh with 0 of 5 ladders: partial; a job stopped by its gate: skipped_by_gate; the daily review's empty: skipped_by_gate; the monthly forecast names its withheld tickers, and its 'Will retry on the next scheduled run' log text is corrected); GET /scheduler/status lists every job's last outcome; an inventory test fails for a registered job id without the wrapper; the view and the table survive a restart; the SA-004 review's F1 (the bookkeeping block guarded, falling back to summarize(previous=None), probe R1 as a test). Step B: the monthly forecast's bounded same-month retry of a withheld envelope (SA-003 F1). Step C: the nightly backup archives every other file when one SQLite file is bad (that file a failed manifest entry, the job partial; decide whether such an archive goes off-site) and never prunes the newest archive that passed its drill (SA-007 F2, I1). Step D: the daily review records partial when holdings fail inside the portfolio pipeline; manual reruns (POST /scheduler/daily-review, the startup self-heal) are recorded; SA-004 I1 (excluded vs an enabled duplicate) and I2 (timeout vs not started); and the step A review's L1 (keep the earlier detail when a failed run has none, with a test). Step A accepted 29 Nov (merged as e5326e1). Order of the rest, chosen 29 Nov by the step A review: D (the trading tail's), then C, then B (1 Dec's monthly-forecast outcome, which names any withheld ticker once deployed, shows whether B is needed). Step D implemented 29 Nov (autopilot 1129-0052-p5) on story/SA-036, revision 4e3ca2c on 4a6dbf1 (receipt evidence/SA-036-D-implementation.md; step A's receipts stay evidence/SA-036-A-*.md): review_required. Step D accepted 29 Nov by its fresh review (autopilot 1129-0228-p6; evidence/SA-036-D-review.md) for 4e3ca2c, merged into main as fdd0171; its low L1 is BACKLOG B-80. Left: C, then B. Step C implemented 29 Nov (autopilot 1129-0339-p1) on story/SA-036, revision b09c8ae on 625cd49 (receipt evidence/SA-036-C-implementation.md; steps A and D keep theirs): review_required. Its decision: an archive with a file left out passed its drill, so it goes off-site; off-site retention by count is BACKLOG B-81. Step C accepted 29 Nov by its fresh review (autopilot 1129-0453-p2; evidence/SA-036-C-review.md) for b09c8ae, merged into main as 3f7303a; its low L1 is BACKLOG B-82. Left: B, which starts once 1 Dec's 09:00 monthly-forecast outcome has been read (it names any withheld ticker; the step A review's order).",
-      "depends_on": [],
-      "branch": "story/SA-036",
-      "commits": [
-        "55a634f",
-        "79275ab",
-        "927407f",
-        "e5326e1",
-        "1e232b8",
-        "4e3ca2c",
-        "fdd0171",
-        "4c5cfca",
-        "b09c8ae",
-        "3f7303a"
-      ],
-      "implementation_receipt": "docs/planning/PI-2026-09/evidence/SA-036-C-implementation.md",
-      "review_receipt": "docs/planning/PI-2026-09/evidence/SA-036-C-review.md",
-      "reviewed_revision": "b09c8ae (step C; merged as 3f7303a); 4e3ca2c (step D; merged as fdd0171; review evidence/SA-036-D-review.md); 927407f (step A; merged as e5326e1; review evidence/SA-036-A-review.md)",
-      "production_verification": {
-        "status": "pending_observation",
-        "evidence": "Deployed with 37c72a0 (the autopilot runner's push at 00:52 IST Sun 29 Nov 2026 after the full suite on that commit; Railway 7c201dcf SUCCESS; /health 200 at 01:46 IST; GitHub CI GREEN, run 46180814228; read by autopilot 1129-0052-p5). Step A accepted 29 Nov 2026 by its fresh review (autopilot 1128-2359-p4) for 927407f; merged into main as e5326e1, not pushed (the autopilot pushes in this window after its suite). After the deploy: SA-036-W1 (from Wed 2 Dec). Steps B to D are verified with their own changes. Step D accepted 29 Nov 2026 by its fresh review (autopilot 1129-0228-p6) for 4e3ca2c; merged into main as fdd0171, deployed with the push that carries it; after that deploy SA-036-W2 (from the first weekday 16:30 run). Step D deployed with 70d991f (this phase's push at 02:58 IST Sun 29 Nov after the full suite on it; Railway acaec13c SUCCESS; /health 200 at 02:59; GitHub CI GREEN (run 46191780423, read 03:09 IST)). Step C accepted 29 Nov 2026 by its fresh review (autopilot 1129-0453-p2) for b09c8ae; merged into main as 3f7303a, deployed with 6315c4e (this phase's push at 05:58 IST Sun 29 Nov after the full suite on it, PASS on the rerun; Railway 9246a6af SUCCESS; /health 200 at 05:59; GitHub CI GREEN, run 46206560062, read 06:07 IST); SA-036-W3 reads the 23:30 backups of Sun 29 and Mon 30 Nov from Tue 1 Dec. SA-036-W3 PASSED on 1 Dec (both nights' backups; evidence/SA-036-C-review.md, 'Production'); W1 and W2 pending."
-      },
-      "routed_findings": "Step A fresh review: low L1 (a crashed daily-review run replaces its session's earlier record in the last-run view with an empty detail, so a later run of that session counts alone and can raise a false partial alert) to step D (sequencing_note; the card's routed input of 29 Nov). No critical, high or medium finding. Step D fresh review: low L1 (the view holds one session's record, so a hand review of today's own session between 15:30 and 16:30 IST on the day after a weekday holiday displaces the record that day's 16:30 run merges with, and can raise a false partial alert; counts and alerts only) to BACKLOG B-80. No critical, high or medium finding. Step C fresh review: low L1 (while a file is left out, a ledger left out one night is not checked for continuity the next, and the 06:30 notice names only the file left out, not a rewritten ledger the same night; detection only) to BACKLOG B-82. No critical, high or medium finding.",
-      "blocked_reason": "Step B starts when the 1 Dec 2026 09:00 IST monthly forecast's outcome has been read (its job_runs row names any withheld ticker; a read-only railway ssh read at the owner's standing word): it shows whether the bounded same-month retry is needed. Another ready card may proceed meanwhile."
-    },
-    {
-      "id": "SA-042",
-      "title": "Add an outside witness for missed jobs (Healthchecks.io → Telegram)",
-      "story": "docs/planning/PI-2026-09/stories/SA-042.md",
-      "sprint": 1,
-      "points": 2,
-      "priority": "P1",
-      "scope": "planned",
-      "status": "todo",
-      "depends_on": [
-        "SA-036"
-      ],
-      "implementation_receipt": null,
-      "review_receipt": null,
-      "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_started",
-        "evidence": null
-      },
-      "blocked_reason": null
     },
     {
       "id": "SA-035",
@@ -6528,6 +6581,7 @@
     {"date": "2026-12-03", "event": "FIX-041 IMPLEMENTED -> review_required (autopilot 1203-2108-p3, code-server, Opus 5.5 at xhigh, from 21:08 IST; receipt evidence/FIX-041-implementation.md). story/FIX-041 = 47bb5fe on b1eecdb (one commit; diff 4be5967d, manifest 1ab95a15, 13 files, mismatches []). The portfolio run reads each held symbol's free-float market cap from Yahoo once a run (float_mcap_read, crore) and clamps its stop to that bucket (large from 65,000 crore 8-12%, mid from 20,000 crore 12-18%, small 15-22%); unread stays mid with a WARNING naming why; each advice row names its bucket and why (stop_bucket, stop_bucket_basis) and the narrative says '(large-cap bucket)'; the case's purchase stop uses the same read. resolve_cap_bucket takes crore. Read-only replay on production at the owner's standing word (3 Dec 21:17 IST): 30 holdings, every cap read, 5 large / 12 mid / 13 small; 5 stops tighter, 13 wider; no first-run sale, so the merge need not wait for the owner; 3 retry cases get a price either way. 30 new tests (3 fail with the old two lines put back); 3,015 nearby passed; guards OK; full suite PASS on 47bb5fe (9,244 + 62 browser). New BACKLOG B-206 (a bucket can change on price alone). Watch FIX-041-W1 proposed. Next: FIX-041's fresh review."},
     {"date": "2026-12-03", "event": "FIX-041 ACCEPTED by its fresh review -> done (autopilot 1203-2148-p4, code-server, Opus 5.5 at xhigh, from 21:48 IST; evidence/FIX-041-review.md). Reviewed 47bb5fe (digest 4be5967d and manifest 1ab95a15 verified); merged to main as c7509c1 (no code differs from the reviewed revision). Traced from Yahoo's details to stop_breach, the trailing stop, the PR-009 shadow verdict, the case's window (the bucket decides whether a level is used, never which), explain, the digest and the narrative; no caller left on rupees; JSONL rows and a rollback read cleanly. The story's 30 tests use the card's literals; 3 fail with the old two lines; 7 scratch cases through the real read and the real run passed (4 fail on the old lines). 391 nearby passed at 47bb5fe, 384 on main after the merge; guards OK. No critical, high or medium finding. F1 (low): the bucket follows the day's price, so a fall widens the stop before it fires (2 of 5 large holdings on the replay cannot reach their new stop; no mid holding in the band worse than before): B-206 extended. N1, O1 to O3 recorded. Watch FIX-041-W1 added. Production verification pending_deployment. Nothing pushed. Next: FIX-042; FIX-050 from 10:30 IST Fri 4 Dec."},
     {"date": "2026-12-03", "event": "FIX-042 IMPLEMENTED, step 1 waits -> blocked (autopilot 1203-2201-p5, code-server, Opus 5.5 at xhigh, from 22:01 IST; receipt evidence/FIX-042-implementation.md). story/FIX-042 = 1024edf on e507553 (one commit; diff e57c3aa6, manifest b5314527, 14 files, mismatches []). Each path's aggregator prompt is built from its spec: its stocks' words (SECTOR_LABELS), its own dimensions from SECTOR_SPECS and their count; the automobile example and the valuation_catalyst extras on the automobile path only; the answer's shape drops the weighted-score repeat and keeps every key the parser reads. 32 story tests (per-path literals; 20 fail on e507553), 27 replay tests (a piped run on scratch stores found and fixed a path bug), 677 nearby passed; guards OK; full suite PASS on 68e27ce and on 1024edf (main 9,303 passed, browser 62). Step 1's paired replay (scripts/fix042_replay.py: old, old again, new on 20 stored reports a path) is built, not run: 300 calls, about $0.70 at MOD-3's median call; it waits for the owner's word ('run the FIX-042 replay'), then its counts go in the receipt and the story is review_required. TOKEN-1 added (the owner's card of 3 Dec, next after FIX-042): stories/TOKEN-1.md and its STATE row. Nothing pushed. Next: TOKEN-1; FIX-050 from 10:30 IST Fri 4 Dec."},
-    {"date": "2026-12-04", "event": "TOKEN-1 built and accepted in its conversation -> done (autopilot 1203-2320-p6, code-server, Sonnet 5.5 at xhigh, Opus 5.5 check at xhigh; 3 Dec 23:20 to 4 Dec IST; evidence/TOKEN-1.md; base b63d720). The phase brief (scripts/docs/phase_brief.py), batch reads, light phases at high (fresh reviews keep xhigh), the phone's status page (autopilot/status_page.py, port 8766, one line in ~/devbox/boot.sh), HANDOFF's current section held to 8 KB (scripts/ci/check_handoff_size.py, in CI). Opus check: accept after fixes (3 medium, 8 low), fixed. The phase waited about 7 hours on a permission prompt (inferred: a file read of ~/devbox/boot.sh), so the 4 Dec 00:10 push window passed. Watches TOKEN-1-W1 and E1. Nothing pushed. Next: FIX-050 from 10:30 IST."}
+    {"date": "2026-12-04", "event": "TOKEN-1 built and accepted in its conversation -> done (autopilot 1203-2320-p6, code-server, Sonnet 5.5 at xhigh, Opus 5.5 check at xhigh; 3 Dec 23:20 to 4 Dec IST; evidence/TOKEN-1.md; base b63d720). The phase brief (scripts/docs/phase_brief.py), batch reads, light phases at high (fresh reviews keep xhigh), the phone's status page (autopilot/status_page.py, port 8766, one line in ~/devbox/boot.sh), HANDOFF's current section held to 8 KB (scripts/ci/check_handoff_size.py, in CI). Opus check: accept after fixes (3 medium, 8 low), fixed. The phase waited about 7 hours on a permission prompt (inferred: a file read of ~/devbox/boot.sh), so the 4 Dec 00:10 push window passed. Watches TOKEN-1-W1 and E1. Nothing pushed. Next: FIX-050 from 10:30 IST."},
+    {"date": "2026-12-05", "event": "FIX-051 built and accepted in its conversation -> done (autopilot 1205-1158-p1, code-server, Opus 5.5 at xhigh, from 11:58 IST; evidence/FIX-051.md; base 45927ab, code diff 46c6fc2e09572860). CI red on 45927ab (run 47404832535, Python tests, only 'exit code 1'; the runner's push of 21 commits at 00:36 IST; Railway 961fccda SUCCESS, /health 200 at 12:03). Not reproduced: box venv on 3.13, a fresh install on 3.13 and CI's exact command on 3.11.18 in a clean worktree all pass. In GitHub Actions the suite now writes each failed test, errored setup or teardown, uncollectable file and network call or checkout write outside any test as an annotation (tests/ci_annotations.py via tests/hermetic.py's summary). 6 tests (2 fail without the hook); guards OK; full suite PASS (main 9,270, browser 62). Watch FIX-051-W1 after the next push. Records: the owner's 5 Dec order put in STATE's rows (FIX-045 before FIX-044, FIX-049 before FIX-048, SA-036 and SA-042 after FIX-048, PR-020 and PR-019 before PR-044 and not before the 14 Dec review); TOKEN-2's card copied and its row added after FIX-050. Next FIX-050."}
   ]
 }

@@ -1,13 +1,15 @@
-# Current handoff - 2026-12-04 (next FIX-050 from 10:30 IST today; FIX-042's replay and ATLAS-7 wait for your word; email dead since 26 Nov)
+# Current handoff - 2026-12-05 (next FIX-050, then TOKEN-2 and your 5 Dec order; CI red on 45927ab, FIX-051 makes the next run name it; FIX-042's replay and ATLAS-7 wait for your word; email dead since 26 Nov)
 
 ## Now
 
-- **Next: [FIX-050](stories/FIX-050.md), from 10:30 IST Fri 4 Dec** (RBI's decision; until it deploys
-  the rate reads "unavailable"); a phase before that takes the next ready card.
+- **Next: [FIX-050](stories/FIX-050.md)** (RBI's 4 Dec decision; production reads the rate
+  "unavailable" since the 00:36 deploy), then [TOKEN-2](stories/TOKEN-2.md), then the order below.
   [FIX-042](stories/FIX-042.md) is built on `story/FIX-042` (`1024edf`) and waits for its replay.
-  [ATLAS-7](stories/ATLAS-7.md) is **blocked on your search bar**. FIX-040 and FIX-041 are done
-  (`5dc6eeb`, `c7509c1`; not deployed; `W1`s read from 7 Dec, later if the deploy slips them).
-- **MOD-12 deployed 3 Dec** (`125b673`, CI green run 47000559473): B-194 to B-199.
+  [ATLAS-7](stories/ATLAS-7.md) is **blocked on your search bar**.
+- **Deployed 5 Dec 00:36** (`45927ab`: ATLAS-6 to 8, FIX-037, FIX-039 to FIX-041, TOKEN-1; Railway
+  `961fccda` SUCCESS, `/health` 200 at 12:03). **CI red** (run 47404832535, Python tests, "exit
+  code 1" only), not reproduced here on Python 3.13 or 3.11 ([FIX-051](evidence/FIX-051.md)): the
+  job now names each failure; `FIX-051-W1` reads CI after the next push. `W1`s of FIX-040/041: 7 Dec.
 - **Deep dives (B-152 to B-193):** B-178 and B-156 (below); no alert when a feed or channel dies
   (B-164, B-167, B-172); B-188; 1 matured dive in 4 ungraded ([FIX-049](stories/FIX-049.md)).
 - **PR-037's catch-up (2 Dec):** the shelf is full at 45, about 18 wait to be bought
@@ -22,16 +24,15 @@
   runs. B-80, B-82.
 - **Watches not yet read:** `LOG-2-W1`, `W2`, `W3`'s last line. `SA-035-W1` passes so far, not
   closed. `PR-014-D1` needs its own phase, before PR-019 (deadline 15 Dec).
-- **Order:** FIX-050, FIX-043 to FIX-045, FIX-048, FIX-049 (FIX-042 once its replay has run) and
-  the queue to PR-010 (PR-019 once `PR-014-D1` is read, and SA-036 step B, come first); ATLAS-9 at
-  your word (it waits for ATLAS-7 too); PR-044 and `PR-032-B1` after `PR-043-W2` (4 Dec; B-62
-  deploys first).
+- **Order (your 5 Dec word; STATE's rows follow it):** FIX-050, TOKEN-2; before the 14 Dec review
+  FIX-042 (at its replay word), FIX-043, FIX-045, FIX-044, FIX-049, FIX-048; SA-036, SA-042 (ask
+  before signing up for its alert channel); after the review PR-020, PR-019, then PR-044 and
+  `PR-032-B1` once `PR-043-W2` is read; then STATE order. ATLAS-9 at your word.
 - **Box:** suites only via `guarded_suite.py`; thread tests under 100; after a redeploy read
   `boot.log`.
-- **Git:** unpushed on `main`: ATLAS-6 to ATLAS-8, FIX-037 (`6822e26`), FIX-039 (`45852b9`),
-  FIX-040 (`5dc6eeb`), FIX-041 (`c7509c1`), TOKEN-1, records. **The 4 Dec 00:10 push did not
-  happen** (this phase waited on a permission prompt past the window): the runner pushes at 5 Dec
-  00:10; then check CI and the deploy. FIX-042's code stays on `story/FIX-042` until its review.
+- **Git:** `main` is `origin/main` plus FIX-051 and its records: push pending (next window 00:10
+  Sun 6 Dec), then `check_github_ci.py` (`FIX-051-W1`) and the deploy. FIX-042's code stays on
+  `story/FIX-042` until its review.
 
 ## Waits for you
 

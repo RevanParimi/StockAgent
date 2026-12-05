@@ -7,6 +7,18 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+- **Moved 5 Dec 2026 by FIX-051** (light; accepted in its own conversation):
+
+## 5 Dec, midday (autopilot): FIX-051, a red Python job names what failed
+
+- **Autopilot `1205-1158-p1`** ([receipt](evidence/FIX-051.md)): CI was red on `45927ab` (run
+  47404832535, Python tests, "exit code 1" only). Not reproduced here: the box's set on Python
+  3.13, a fresh install of the requirements on 3.13, and on 3.11.18 CI's exact command in a clean
+  checkout all pass. In GitHub Actions the suite now writes each failed test, errored setup or
+  teardown, uncollectable file and network call or checkout write outside any test as an
+  annotation. `FIX-051-W1` reads CI after the next push. The owner's 5 Dec order is in STATE's
+  rows; TOKEN-2's card and row added.
+
 - **Moved 3 Dec 2026 by TOKEN-1** (light; accepted in its own conversation):
 
 ## 3-4 Dec, night (autopilot): TOKEN-1, fewer tokens a phase and a status question

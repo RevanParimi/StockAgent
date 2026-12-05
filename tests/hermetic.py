@@ -45,6 +45,8 @@ from urllib.parse import urlsplit
 
 import pytest
 
+from tests import ci_annotations
+
 REPO = Path(__file__).resolve().parents[1]
 
 # ---------------------------------------------------------------------------
@@ -362,6 +364,9 @@ def pytest_sessionfinish(session, exitstatus):
 
 
 def pytest_terminal_summary(terminalreporter):
+    # FIX-051: in GitHub Actions, each failure is also an annotation anyone can read
+    for line in ci_annotations.lines(terminalreporter.stats, _ATTEMPTS, _VIOLATIONS):
+        terminalreporter.write_line(line)
     if not (_ATTEMPTS or _VIOLATIONS):
         return
     terminalreporter.section("hermetic boundary: outside any test", sep="-", red=True)

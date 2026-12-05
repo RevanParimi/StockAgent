@@ -5597,7 +5597,9 @@ Limits, exit codes and the log:
 The CI workflow, [.github/workflows/ci.yml](../.github/workflows/ci.yml), runs
 three jobs on Linux with Python 3.11 and no secrets:
 
-- the whole `tests/` tree;
+- the whole `tests/` tree; in GitHub Actions each failed test, each errored setup or
+  teardown and each network call or checkout write outside any test is also written
+  as an annotation (`tests/ci_annotations.py`), so a red run names what failed;
 - the broad-exception guard
   ([scripts/ci/check_broad_except.py](../scripts/ci/check_broad_except.py)),
   `check_kt_docs.py`, the architecture map's guard

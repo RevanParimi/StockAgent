@@ -262,6 +262,8 @@ StockAgent-main/
 │   ├── hermetic.py                # Hermetic boundary: no .env, no outbound network (sockets,
 │   │                              #  DNS, curl_cffi), each test in an empty working directory,
 │   │                              #  checkout data/ logs/ outputs/ unreachable
+│   ├── ci_annotations.py          # In GitHub Actions, each failure as an annotation (hermetic.py
+│   │                              #  writes them at the run's end)
 │   ├── api/                       # API-level tests
 │   ├── contract/                  # Cross-module contract tests (LLM migration, scheduler wiring)
 │   ├── fixtures/                  # Shared test fixtures

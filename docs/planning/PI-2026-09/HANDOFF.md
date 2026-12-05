@@ -25,7 +25,8 @@
 - **Watches not yet read:** `LOG-2-W1`, `W2`, `W3`'s last line. `SA-035-W1` passes so far, not
   closed. `PR-014-D1` needs its own phase, before PR-019 (deadline 15 Dec).
 - **Order (your 5 Dec word, in STATE's rows):** before the 14 Dec review
-  FIX-042 (at its replay word), FIX-049, FIX-048; SA-036, SA-042 (ask
+  FIX-042 (at its replay word), FIX-049, FIX-048; TOKEN-3, then TOKEN-4 (your 5 Dec word; cards in
+  /home/coder/project/autopilot/cards, CLAUDE.md §9); SA-036, SA-042 (ask
   before signing up for its alert channel); after the review PR-020, PR-019, then PR-044 and
   `PR-032-B1` once `PR-043-W2` is read; then STATE order. ATLAS-9 at your word.
 - **Git:** `main` is `origin/main` plus FIX-051, FIX-050, TOKEN-2, FIX-043, FIX-045, FIX-044:

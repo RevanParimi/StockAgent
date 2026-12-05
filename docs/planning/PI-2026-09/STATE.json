@@ -10,7 +10,7 @@
   },
   "active_task": "FIX-049",
   "next_task": "FIX-049",
-  "next_phase": "5 Dec: FIX-044 accepted by its fresh review, merged as 3b080d8 (done, not deployed): an older day's review no longer moves the market regime. NEXT: FIX-049 (decision path; card stories/FIX-049.md). Then FIX-048 (FIX-042 at its replay word), SA-036, SA-042; PR-020, PR-019 after the 14 Dec review. Account a's sign-in ends 7 to 10 Dec. Push pending (next window 00:10 Sun 6 Dec). Read HANDOFF.md.",
+  "next_phase": "5 Dec: FIX-044 accepted by its fresh review, merged as 3b080d8 (done, not deployed): an older day's review no longer moves the market regime. NEXT: FIX-049 (decision path; card stories/FIX-049.md). Then FIX-048 (FIX-042 at its replay word), TOKEN-3, then TOKEN-4 (owner 5 Dec; cards /home/coder/project/autopilot/cards; copy each to stories/ and add its STATE row when it starts), SA-036, SA-042; PR-020, PR-019 after the 14 Dec review. Account a's sign-in ends 7 to 10 Dec. Push pending (next window 00:10 Sun 6 Dec). Read HANDOFF.md.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {

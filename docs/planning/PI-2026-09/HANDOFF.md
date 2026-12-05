@@ -2,7 +2,8 @@
 
 ## Now
 
-- **Next: FIX-044** (its card), then the order below. **[FIX-045](evidence/FIX-045-review.md)
+- **FIX-044 in progress** ([receipt](evidence/FIX-044-implementation.md)): handed over at the
+  budget, code uncommitted on `story/FIX-044`; next its self-review, guards, suite, commit. **[FIX-045](evidence/FIX-045-review.md)
   accepted** (`425727e`): the analyst's digest holds the latest-learned guidance and newest
   observation (`FIX-045-W1` 14 Dec; B-209). **[FIX-043](evidence/FIX-043-review.md) accepted** (`f414cdd`): a dimension the model marks "no data" leaves the composite and counts
   missing at the gate (`FIX-043-W1` 14 Dec; step 1 at your word). **[TOKEN-2](evidence/TOKEN-2.md) done:** a phase hands over past 200,000 tokens and is metered

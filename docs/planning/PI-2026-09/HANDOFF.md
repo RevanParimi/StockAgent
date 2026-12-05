@@ -3,12 +3,11 @@
 ## Now
 
 - **[FIX-044](evidence/FIX-044-review.md) accepted** (`3b080d8`): an older day's review no longer
-  moves the market regime (`FIX-044-W1` 5 Jan; B-210). Next **FIX-049**. **[FIX-045](evidence/FIX-045-review.md)
+  moves the market regime (`FIX-044-W1` 5 Jan; B-210). **[FIX-049](evidence/FIX-049-implementation.md)** built, uncommitted on `story/FIX-049`; docs, map, guards, suite next. **[FIX-045](evidence/FIX-045-review.md)
   accepted** (`425727e`): the analyst's digest holds the latest-learned guidance and newest
   observation (`FIX-045-W1` 14 Dec; B-209). **[FIX-043](evidence/FIX-043-review.md) accepted** (`f414cdd`): a dimension the model marks "no data" leaves the composite and counts
   missing at the gate (`FIX-043-W1` 14 Dec; step 1 at your word). **[TOKEN-2](evidence/TOKEN-2.md) done:** a phase hands over past 200,000 tokens and is metered
-  (`TOKEN-2-W1` 7 Dec). **FIX-050 accepted** (`adae3d7`): the
-  repo rate reads "unavailable" until it deploys.
+  (`TOKEN-2-W1` 7 Dec).
 - **Deployed 5 Dec 00:36** (`45927ab`: ATLAS-6 to 8, FIX-037, FIX-039 to FIX-041, TOKEN-1; `/health`
   200). **CI red** (run 47404832535), not reproduced here ([FIX-051](evidence/FIX-051.md)): the job
   now names each failure.
@@ -25,7 +24,7 @@
 - **Watches not yet read:** `LOG-2-W1`, `W2`, `W3`'s last line. `SA-035-W1` passes so far, not
   closed. `PR-014-D1` needs its own phase, before PR-019 (deadline 15 Dec).
 - **Order (your 5 Dec word, in STATE's rows):** before the 14 Dec review
-  FIX-042 (at its replay word), FIX-049, FIX-048; TOKEN-3, then TOKEN-4 (your 5 Dec word; cards in
+  FIX-042 (at its replay word), FIX-048; TOKEN-3, then TOKEN-4 (your 5 Dec word; cards in
   /home/coder/project/autopilot/cards, CLAUDE.md §9); SA-036, SA-042 (ask
   before signing up for its alert channel); after the review PR-020, PR-019, then PR-044 and
   `PR-032-B1` once `PR-043-W2` is read; then STATE order. ATLAS-9 at your word.

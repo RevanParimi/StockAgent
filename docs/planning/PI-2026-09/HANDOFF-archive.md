@@ -7,6 +7,11 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## 5 Dec, late evening: from "Now" (moved by autopilot `1205-2138-p1` to keep the current section under 8 KB)
+
+- **FIX-050 accepted** (`adae3d7`): the
+  repo rate reads "unavailable" until it deploys.
+
 ## 5 Dec, evening (autopilot): FIX-045 built, its review next
 
 - **Autopilots `1205-1756-p1`, `1205-1810-p2`** ([receipt](evidence/FIX-045-implementation.md)): the

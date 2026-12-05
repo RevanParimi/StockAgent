@@ -2,7 +2,8 @@
 
 ## Now
 
-- **Next: [FIX-045](stories/FIX-045.md)**, then the order below. **[FIX-043](evidence/FIX-043-review.md)
+- **Next: finish [FIX-045](evidence/FIX-045-implementation.md)** (handed over at the context
+  budget: code uncommitted on `story/FIX-045`; the receipt lists the steps), then the order below. **[FIX-043](evidence/FIX-043-review.md)
   accepted** (`f414cdd`): a dimension the model marks "no data" leaves the composite and counts
   missing at the gate (`FIX-043-W1` 14 Dec; step 1 at your word). **[TOKEN-2](evidence/TOKEN-2.md) done:** a phase hands over past 200,000 tokens and is metered,
   from your next "start autopilot" (`TOKEN-2-W1` 7 Dec). **FIX-050 accepted** (`adae3d7`): the

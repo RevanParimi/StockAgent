@@ -7,6 +7,12 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## 5 Dec, afternoon (autopilot): FIX-043 built, its review next
+
+- **Autopilot `1205-1446-p5`** ([receipt](evidence/FIX-043-implementation.md)): a dimension
+  marked "no data" leaves the composite and counts missing at the gate; B-124 folded in. Replay:
+  13 readings in 30 days move (6 generic BUYs to INSUFFICIENT DATA); step 1 at your word.
+
 ## 5 Dec, afternoon (autopilot): four 'Now' bullets as they stood before FIX-043's build
 
 - **Next: [FIX-043](stories/FIX-043.md)**, then the order below. **[TOKEN-2](evidence/TOKEN-2.md)

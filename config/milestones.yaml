@@ -863,3 +863,13 @@ watches:
     due: 2026-12-07
     deadline: 2026-12-20
     action: "STATE pending_production_checks, row TOKEN-2-W1, has the command and the pass rule."
+
+  - id: FIX-043-W1
+    story: FIX-043
+    title: "Each analysis path marks dimensions without data, and the gate abstains on fewer than half scored in under 5% of its reports"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-14
+    due: 2026-12-14
+    deadline: 2026-12-17
+    action: "STATE pending_production_checks, row FIX-043-W1, has the command and the pass rule."

@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "FIX-043",
-  "next_task": "FIX-043",
-  "next_phase": "5 Dec: FIX-043 built on story/FIX-043 (df6f9fa), review_required: a dimension the model marks as having no data is left out of the composite and counted missing by the gate. NEXT: FIX-043's fresh review (REVIEW.md; evidence/FIX-043-implementation.md). Then the owner's 5 Dec order: FIX-045, FIX-044, FIX-049, FIX-048 (FIX-042 at its replay word), SA-036, SA-042; PR-020, PR-019 after the 14 Dec review. Account a's sign-in ends 7 to 10 Dec. Push pending (next window 00:10 Sun 6 Dec; FIX-051-W1 then). Read HANDOFF.md.",
+  "active_task": "FIX-045",
+  "next_task": "FIX-045",
+  "next_phase": "5 Dec: FIX-043 accepted by its fresh review, merged as f414cdd (not deployed; FIX-043-W1 from 14 Dec). NEXT: FIX-045 (decision path; its card). Then the owner's 5 Dec order: FIX-044, FIX-049, FIX-048 (FIX-042 at its replay word; its branch needs the map rebuilt and M3.yaml merged by hand), SA-036, SA-042; PR-020, PR-019 after the 14 Dec review. Account a's sign-in ends 7 to 10 Dec. Push pending (next window 00:10 Sun 6 Dec; FIX-051-W1 then). Read HANDOFF.md.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -584,6 +584,15 @@
       "check": "Read-only, on the build box: python3 -I /home/coder/project/autopilot/token_report.py --since \"<IST time of that start, YYYY-MM-DD HH:MM>\" once it reports five phases or more, with autopilot.log's 'tokens <id>:', 'asked to hand over', 'not asked yet' and hook-failure lines. Pass (the card): median re-read per phase down a further 25-35% from the card's 40M, counted as the card counted (the report's second line): 30M or less; and first-try acceptance not down (of the decision-path reviews in the span, how many accepted first time). Record also, since 30M can be met with no saving from this story: the first line (once per model call) against 19.4M (the three 3 Dec phases that reproduce the card's figures, inferred) and 7.7M (the three phases of 5 Dec before the budget); re-read totalled per accepted story (a handover makes more, smaller phases); and the handovers asked. A miss is recorded with the figures and a BACKLOG entry.",
       "trigger": "The first continue from that date that finds five such phases.",
       "record_in": "docs/planning/PI-2026-09/evidence/TOKEN-2.md (a 'Measured' section) and STATE/HANDOFF"
+    },
+    {
+      "id": "FIX-043-W1",
+      "story": "FIX-043",
+      "due_ist": "after seven days of analyses from the deploy carrying FIX-043 (the merge f414cdd): from 18:00 IST Mon 14 Dec 2026 if the runner deploys it in the Sun 6 Dec 00:10 window (six weekday 16:30 reviews, 7 to 14 Dec); deadline Thu 17 Dec. If the deploy is later, the seven days count from it and the read moves with a dated reason",
+      "status": "pending",
+      "check": "Read-only (evidence/FIX-043-implementation.md, 'Production watch'; evidence/FIX-043-review.md): railway ssh from StockAgent, a piped probe that opens score_history and the data-health rows with mode=ro and prints counts only (no ticker, no model text). Since the deploy, by path: reports; dimensions errored no_data; dimensions with a non-empty no_data_sub_scores; dimensions errored parse_error, against the 30 days before; reports whose gate abstained on 'dimensions scored'. Pass: each path with 20 or more reports has at least one mark, and abstentions on 'dimensions scored' stay under 5% of a path's reports. Fail: a path with 20 or more reports and no mark, more parse_error dimensions per report than the 30 days before, or abstentions above 5%, each named by number; it becomes a FIX card.",
+      "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).",
+      "record_in": "docs/planning/PI-2026-09/evidence/FIX-043-review.md (a 'Production' section) and STATE/HANDOFF"
     }
   ],
   "status_definitions": {
@@ -4036,18 +4045,18 @@
       "points": 3,
       "priority": "P1",
       "scope": "planned",
-      "status": "review_required",
+      "status": "done",
       "origin": "MOD-3, 1 Dec 2026 (autopilot 1201-0717-p4): dimensions the model flags as having no data are scored and counted; generic path, 30 days: 72 flagged, 68 scored above 0.5, 5 reports a BUY band only with them. Whether the data was truly absent is not checked.",
       "depends_on": [],
       "lane": "decision path",
       "review_lane": "decision path: the composite that decides the verdict and what the data gate counts; a fresh-session review (AGENTS.md step 4)",
       "sequencing_note": "After FIX-042 (both change what the same verdicts are made of). Step 1 spends model calls: the owner's word first.",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-043-implementation.md",
-      "review_receipt": null,
-      "reviewed_revision": null,
+      "review_receipt": "docs/planning/PI-2026-09/evidence/FIX-043-review.md",
+      "reviewed_revision": "df6f9fa (merged to main as f414cdd)",
       "production_verification": {
-        "status": "not_started",
-        "evidence": null
+        "status": "pending_deployment",
+        "evidence": "Accepted 5 Dec 2026 by its fresh review; merged as f414cdd, not deployed: it goes out with the runner's next push of main in a job-free window (the full suite first; next 00:10 IST Sun 6 Dec). FIX-043-W1 reads seven days of analyses from the deploy (no_data and parse_error dimensions, part-named sub-scores, gate abstentions by path), from Mon 14 Dec 18:00 IST. Step 1 (fresh analyses read against their bundles) waits for the owner's word."
       },
       "blocked_reason": null
     },
@@ -6602,6 +6611,7 @@
     {"date": "2026-12-05", "event": "FIX-050 IMPLEMENTED -> review_required (autopilot 1205-1303-p2, code-server, Opus 5.5 at xhigh, from 13:03 IST; receipt evidence/FIX-050-implementation.md). story/FIX-050 = f2fc7b2 on 8484cac (one commit; diff a505a2b9, manifest 5e6394ac, 6 files, mismatches []). RBI's press release 2026-2027/1638 of 4 Dec 2026 read on rbi.org.in: the policy repo rate increased by 50 bps to 6.00 per cent, the stance of calibrated tightening retained; RBI_REPO_RATE_* hold it, told 4 Dec 2026 to 4 Feb 2027 (old on 5 Feb 2027). No 2027-28 calendar published. test_shipped_setting_is_consistent also checks the source quotes the rate, the stance and the day (N1; the day added: a day-only update passes a rate-and-stance check); 9 new tests; docs (TECHNICAL_DESIGN, M2) and the map stamp. Full suite through the memory guard on f2fc7b2: PASS (main 9,279; browser passed; peak anon 1,996 MB). Production not read; nothing pushed. Next: FIX-050's fresh review."},
     {"date": "2026-12-05", "event": "FIX-050 ACCEPTED by its fresh review -> done (autopilot 1205-1347-p3, code-server, Opus 5.5 at xhigh, from 13:47 IST; evidence/FIX-050-review.md). Reviewed f2fc7b2 on 8484cac: diff a505a2b9 and manifest 5e6394ac verified, mismatches []. The figure read on RBI's own page (prid=64116, release 2026-2027/1638, Dec 04, 2026): 'by 50 bps to 6.00 per cent', 'retain the stance of calibrated tightening', next meeting February 3 to 5, 2027: the setting matches. 13 scratch cases through the bundle's macro section on the shipped setting (told 4 Dec 2026 to 4 Feb 2027, stale from 5 Feb 2027, fallback on 3 Dec; half-done updates incl. the MSF or SDF rate copied fail the shipped test) passed; 7 fail on 7 Oct's figure. Focused 206 passed; guards OK. No critical, high or medium finding; O1 and N1 recorded, B-205 names 5 Feb 2027. Merged as adae3d7, not deployed; push pending (00:10 Sun 6 Dec). Watch FIX-050-W1 from 8 Dec. Next TOKEN-2."},
     {"date": "2026-12-05", "event": "TOKEN-2 built and accepted in its conversation -> done (autopilot 1205-1355-p4, code-server, Sonnet 5.5 at high, Opus 5.5 check at xhigh: accept after fixes, 4 medium and 6 low or nit, fixed; evidence/TOKEN-2.md; base 2b43936). Past 200,000 tokens a PostToolUse hook asks a phase, once, to hand over; every phase is metered (calls, peak context, re-read, output). token_report.py had counted each transcript line as a call: true calls and re-read are about half the recorded figures. Takes effect at the next autopilot.sh start. Watch TOKEN-2-W1. Nothing pushed. Next: FIX-043."},
-    {"date": "2026-12-05", "event": "FIX-043 IMPLEMENTED -> review_required (autopilot 1205-1446-p5, code-server, Opus 5.5 at xhigh, from 14:46 IST; receipt evidence/FIX-043-implementation.md). story/FIX-043 = df6f9fa on fe73c86 (one commit; diff e71c970f, manifest 3746828e, 18 files, mismatches []). 'No data' is a field: generic no_data, sector paths no_data_sub_scores (missing only when all are named); such a dimension is errored no_data, outside the composite, missing to the gate. B-124 folded in: no score, NaN, true, 7 errored, never 0.5 or 1.0; one unreadable sub-score takes the dimension's score. Step 4 replay read-only on production at the standing word (14:54 IST, 1,059 reports, 30 days): exact phrase, 13 readings change (6 generic BUY to INSUFFICIENT DATA, 3 BUY to NEUTRAL, 3 NEUTRAL to SELL, 1 NEUTRAL to BUY); broad wording 26. Step 1 (model calls) not built: owner's word. 31 of 40 story tests fail on the old code; full suite PASS through the memory guard; guards OK. BACKLOG B-207. Nothing pushed. Next FIX-043's fresh review."}
+    {"date": "2026-12-05", "event": "FIX-043 IMPLEMENTED -> review_required (autopilot 1205-1446-p5, code-server, Opus 5.5 at xhigh, from 14:46 IST; receipt evidence/FIX-043-implementation.md). story/FIX-043 = df6f9fa on fe73c86 (one commit; diff e71c970f, manifest 3746828e, 18 files, mismatches []). 'No data' is a field: generic no_data, sector paths no_data_sub_scores (missing only when all are named); such a dimension is errored no_data, outside the composite, missing to the gate. B-124 folded in: no score, NaN, true, 7 errored, never 0.5 or 1.0; one unreadable sub-score takes the dimension's score. Step 4 replay read-only on production at the standing word (14:54 IST, 1,059 reports, 30 days): exact phrase, 13 readings change (6 generic BUY to INSUFFICIENT DATA, 3 BUY to NEUTRAL, 3 NEUTRAL to SELL, 1 NEUTRAL to BUY); broad wording 26. Step 1 (model calls) not built: owner's word. 31 of 40 story tests fail on the old code; full suite PASS through the memory guard; guards OK. BACKLOG B-207. Nothing pushed. Next FIX-043's fresh review."},
+    {"date": "2026-12-05", "event": "FIX-043 ACCEPTED by its fresh review -> done (autopilot 1205-1522-p6, code-server, Opus 5.5 at xhigh, from 15:22 IST; receipt evidence/FIX-043-review.md). Reviewed story/FIX-043 = df6f9fa on fe73c86: digest e71c970f and manifest 3746828e verified, mismatches []. Consumers traced (aggregator composite and prompt, narrative, conflicts, the orchestrator's missing count, the gate, no analysis, score history, the learner); adversarial blocks through the real parser; sub-score names match on all 30 sector dimensions. 30 of 44 story tests fail on the old code; focused 656 passed; guards OK; the map matches on the merge. No critical, high or medium finding; L1 (receipt's old count), O1 (out-of-range scores now logged as parse errors), O2 (B-207, no live effect while learning is observe). Merged as f414cdd, not deployed; watch FIX-043-W1 from 14 Dec. Nothing pushed. Next FIX-045."}
   ]
 }

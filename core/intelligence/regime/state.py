@@ -37,6 +37,17 @@ anything from NORMAL to MACRO_CRISIS: the state stays NORMAL, marked "India VIX
 did not answer", and deployment reads "market regime unavailable for
 2026-10-30: India VIX did not answer".
 
+**Only a day not older than the last update moves the state** (FIX-044,
+`why_not_moved`). A day older than the stored last update, read after it (the
+month's first session again at the month's first start, the self-heal going
+stock by stock, a hand run), changes nothing: neither function writes, and
+both return the stored state. A day after today (IST) is never stored, so a
+hand run for a future date cannot freeze the label. A last update already
+stored for a day after today (written before FIX-044) holds nothing back: the
+first real day's review moves the state as a newer day would and replaces it.
+Example: RISK_OFF since 8 Dec, last updated 9 Dec with one calm day; a calm
+review of 1 Dec leaves it RISK_OFF, one calm day, last updated 9 Dec.
+
 Persisted market-wide (NOT per ticker): data/predictions/_regime_state.json
 (path follows PredictionStore's PREDICTION_DATA_DIR convention).
 
@@ -57,6 +68,7 @@ from __future__ import annotations
 import json
 import logging
 from dataclasses import dataclass, asdict
+from datetime import date
 from pathlib import Path
 
 from core.config import settings
@@ -127,6 +139,53 @@ def _kept(path: Path, payload: dict) -> bool:
         return False
 
 
+def _today_ist() -> str:
+    """Today's date in IST, ISO (a seam: tests answer it)."""
+    from core.intelligence.rl.nse_calendar import now_ist
+    return now_ist().date().isoformat()
+
+
+def _iso_day(value: str | None) -> date | None:
+    try:
+        return date.fromisoformat(str(value)) if value else None
+    except ValueError:
+        return None
+
+
+def _why_held(path: Path, current: RegimeState | None, day: str) -> str:
+    """`why_not_moved` for a state already read from `path` (None: none)."""
+    asked, today = _iso_day(day), _iso_day(_today_ist())
+    if asked is None or today is None:
+        return ""
+    if asked > today:
+        return f"{day} is after today ({today.isoformat()})"
+    if current is None:
+        return ""
+    last = _iso_day(_read_last_update(path) or current.since)
+    if last is None or last > today:
+        return ""
+    if asked < last:
+        return (f"{day} is older than the market regime's last update "
+                f"({last.isoformat()})")
+    return ""
+
+
+def why_not_moved(day: str) -> str:
+    """Why a review of `day` (ISO date) leaves the market-wide state as it is
+    (FIX-044), "" when it may move it: "2026-12-01 is older than the market
+    regime's last update (2026-12-09)", or "2026-12-20 is after today
+    (2026-12-05)". A stored last update after today does not count (written
+    before FIX-044 by a hand run; the next real day replaces it). Read-only,
+    never raises: a day or a stored date that does not parse holds nothing
+    back."""
+    try:
+        path = _state_path()
+        return _why_held(path, _read_state(path), day)
+    except Exception as exc:
+        logger.error("[RegimeState] why_not_moved failed for %s: %s", day, exc)
+        return ""
+
+
 def _write_state(path: Path, state: RegimeState) -> None:
     """Atomically persist state. Logs and swallows any error (never raises)."""
     try:
@@ -177,6 +236,9 @@ def update_sticky_regime(detected_label: str, today: str) -> RegimeState:
       was entered (`since`). A day `record_unavailable_day` marked is not yet
       updated: the first call for it applies the transition and clears the
       mark.
+    - FIX-044: a day older than the stored last update, or after today
+      (IST), changes nothing (`why_not_moved`): no write, the stored state
+      returned (with none stored, the detected label, not written).
     """
     try:
         if not getattr(settings, "RL_REGIME_STICKY_ENABLED", True):
@@ -184,6 +246,12 @@ def update_sticky_regime(detected_label: str, today: str) -> RegimeState:
 
         path = _state_path()
         current = _read_state(path)
+
+        held = _why_held(path, current, today)
+        if held:
+            logger.info("[RegimeState] %s: the market regime is not moved", held)
+            return current if current is not None else RegimeState(
+                label=detected_label, since=today, calm_streak=0)
 
         if current is None:
             fresh = RegimeState(label=detected_label, since=today, calm_streak=0)
@@ -245,6 +313,9 @@ def record_unavailable_day(today: str, why: str, floor_label: str = "") -> Regim
     - Otherwise the state is kept, except that a `floor_label` severer than
       the sticky label is entered (since=today, calm_streak=0). calm_streak is
       neither incremented nor reset. The day is marked unavailable with `why`.
+    - FIX-044: a day older than the stored last update, or after today
+      (IST), changes nothing (`why_not_moved`): no write, the stored state
+      returned.
     """
     try:
         if not getattr(settings, "RL_REGIME_STICKY_ENABLED", True):
@@ -253,6 +324,10 @@ def record_unavailable_day(today: str, why: str, floor_label: str = "") -> Regim
         current = _read_state(path)
         if current is None:
             return None
+        held = _why_held(path, current, today)
+        if held:
+            logger.info("[RegimeState] %s: the market regime is not moved", held)
+            return current
         if _established_for(path, current, today):
             return current
         new_state = current

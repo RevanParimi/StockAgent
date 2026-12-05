@@ -2976,6 +2976,13 @@
       "fields": {
         "sequencing_note": "The owner's queue: next after FIX-042 (3 Dec). Step A may add one line to ~/devbox/boot.sh (the owner's word of 3 Dec); nothing else in ~/devbox changes."
       }
+    },
+    {
+      "id": "FIX-050",
+      "moved": "2026-12-05",
+      "fields": {
+        "sequencing_note": "Autopilot 1203-2056-p2 (FIX-040's review): the first new story from 10:30 IST Fri 4 Dec, before FIX-041 if FIX-041 has not started (a story awaiting review is resumed first). Both phases on 4 Dec reach the 5 Dec 00:10 push window."
+      }
     }
   ]
 }

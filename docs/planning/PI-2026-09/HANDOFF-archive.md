@@ -7,6 +7,12 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## 5 Dec, afternoon (autopilot): FIX-050 built, its review next
+
+- **Autopilot `1205-1303-p2`** ([receipt](evidence/FIX-050-implementation.md)): RBI's 4 Dec
+  decision (press release 2026-2027/1638): 6.00 per cent, up 50 bps, calibrated tightening kept.
+  The test checks that the source quotes the rate, the stance and the day.
+
 - **Moved 5 Dec 2026 by FIX-050's implementation** (to keep the current section under 8 KB; the rules stand in the owner's machine instructions), from "Now":
 
 - **Box:** suites only via `guarded_suite.py`; thread tests under 100; after a redeploy read

@@ -814,6 +814,16 @@ watches:
     deadline: 2026-12-10
     action: "STATE pending_production_checks, row FIX-041-W1, has the command and the pass rule."
 
+  - id: FIX-050-W1
+    story: FIX-050
+    title: "The deployed repo rate is RBI's 4 Dec 2026 decision (6.00%, calibrated tightening), and macro_context is ok again"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-08
+    due: 2026-12-08
+    deadline: 2026-12-10
+    action: "STATE pending_production_checks, row FIX-050-W1, has the command and the pass rule."
+
   - id: TOKEN-1-W1
     story: TOKEN-1
     title: "A phase on the new setup re-reads 27.5M tokens or fewer at the median"

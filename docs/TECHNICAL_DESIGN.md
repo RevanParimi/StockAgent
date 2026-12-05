@@ -569,8 +569,8 @@ dimensions (2026-08-26).
 - The macro context's repo rate (FIX-040, `services/data/fetchers/macro.py`)
   is a reviewed figure in the code (`RBI_REPO_RATE_*`), copied from RBI's own
   press release after each MPC decision, and told with its date: "RBI Repo
-  Rate: 5.50% | Stance: calibrated tightening | as of the MPC decision of
-  2026-10-07". No search result is read for it and the stance is RBI's word.
+  Rate: 6.00% | Stance: calibrated tightening | as of the MPC decision of
+  2026-12-04". No search result is read for it and the stance is RBI's word.
   From the next decision day in RBI's published calendar
   (`RBI_MPC_DECISION_DATES`), or 70 days on when the calendar lists none, the
   line reads "unavailable", the section is `stale` with the reason, and each

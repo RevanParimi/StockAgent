@@ -1316,8 +1316,8 @@ In `enforce` mode the first failure ends the review as `data_gated`: no
 grading, FeedbackAgent call, weight update or observe-mode proposal, lesson,
 envelope revision, streak, feedback entry or dossier step. The
 skip is recorded with its stage, reason and source run id. The market-wide
-sticky regime, updated at the start of every review, is the one write that
-still happens. In `record` mode the review runs and its summary lists what
+sticky regime, updated at the start of every review of a day neither older
+than its last update nor after today, is the one write that still happens. In `record` mode the review runs and its summary lists what
 enforcement would have stopped. The scheduler counts a `data_gated` review on
 its own (section 9).
 

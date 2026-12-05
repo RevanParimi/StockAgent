@@ -882,9 +882,10 @@
   {
    "imports": [
     "core/config/settings/__init__.py",
+    "core/intelligence/rl/nse_calendar.py",
     "services/data/stores/record_archive.py"
    ],
-   "lines": 347,
+   "lines": 422,
    "owner": "M4.5",
    "path": "core/intelligence/regime/state.py"
   },
@@ -1244,7 +1245,7 @@
     "src/backend/shared/schemas/dossier.py",
     "src/backend/shared/schemas/feedback.py"
    ],
-   "lines": 1904,
+   "lines": 1931,
    "owner": "M4.2",
    "path": "core/intelligence/rl/workflows/daily_review.py"
   },
@@ -11247,7 +11248,7 @@
   ]
  },
  "stamp": {
-  "commit": "d8205978cd4c5559771f69ee834d5bd3e45fca81",
+  "commit": "485c81a1ca674f0ec0ba8c10605bff27d1a5af30",
   "uncommitted_code": true
  },
  "stores": [

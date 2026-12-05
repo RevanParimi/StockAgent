@@ -1418,6 +1418,14 @@ label in `data/predictions/_regime_state.json`:
 - a second call on the same day changes nothing; a state written fresh
   (the first run, or after a corrupt file) counts as updated for the day it
   was entered, so a later call that day changes nothing either;
+- only a day not older than the last update moves the state
+  (`why_not_moved`): a day older than it, read after it (the month's first
+  session again at the month's first start, the start-up self-heal going
+  stock by stock, a hand run), changes nothing, and a day after today (IST)
+  is never stored. A last update already stored for a day after today holds
+  nothing back: the next real day moves the state as a newer day would and
+  replaces it. Example: RISK_OFF since 8 Dec, 9 Dec read calm (one calm
+  day); a calm review of 1 Dec leaves it RISK_OFF with one calm day;
 - a day whose label the live signals do not establish (section 13), or whose
   detection raised, goes through `record_unavailable_day`: the label and
   calm streak stay, except that a severer label the live signals establish
@@ -1431,7 +1439,11 @@ label in `data/predictions/_regime_state.json`:
   day writes nothing then). Nothing raises.
 
 The daily review uses the sticky label for multipliers, the feedback entry
-and the `regime_flip` trigger; on an unavailable day, the label kept. Its
+and the `regime_flip` trigger; on an unavailable day, the label kept. A
+review of a day the state does not move (older, or after today) takes the
+day's own raw reading for its multipliers and feedback entry, as the paper
+lane does, and fires no `regime_flip`: the state holds a newer day's label
+and cannot say what the sticky label was on the older day. Its
 feedback entry then says why in `regime_unavailable` ("India VIX did not
 answer"; empty when an earlier review established the day), and the
 portfolio advisor holds an ADD on such an entry. A holding whose own review
@@ -1481,7 +1493,7 @@ match wins:
 |---|---|
 | `external_shock` | The miss is `external_shock` on a wrong day, after the 20% cap |
 | `thesis_break` | The thesis review's multiplier is at or below 0.5 |
-| `regime_flip` | The sticky label entered `MACRO_CRISIS` today |
+| `regime_flip` | The sticky label entered `MACRO_CRISIS` on the reviewed day (never on a day older than the state's last update) |
 
 The pre-open check adds `preopen_shock` (section 27.3).
 

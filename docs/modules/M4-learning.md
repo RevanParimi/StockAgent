@@ -44,17 +44,25 @@ TREES.md has each flow. What follows is what it does not show.
 ### 1.1 The market regime (4.5), and two ways it goes wrong
 
 ```
-every non-paper review, first thing (daily_review.py:666-675)
-└── update_sticky_regime(that day's label, THAT DAY)          state.py:143
+every non-paper review, first thing (daily_review.py, step 0)
+├── why_not_moved(THAT DAY)                                   state.py
+│   ├── after today (IST) ───────────────────────────► not stored
+│   └── older than the stored "last update" ─────────► not moved
+│       (a stored last update after today counts for nothing: the next real day replaces it)
+│       └── either way: the review takes the day's own raw reading for its label and
+│           multipliers, as the paper lane does, and fires no regime_flip
+└── update_sticky_regime(that day's label, THAT DAY)          state.py
     ├── is the stored "last update" exactly that day, and established? ─► no change
     ├── severer than stored ───────► enter it at once, "since" = that day
     ├── same severity ─────────────► keep the stored label, calm streak back to 0
     └── milder ────────────────────► calm streak + 1; after 3, take the milder label
-nothing asks whether that day is OLDER than the last update
+record_unavailable_day: the same two checks first
 ```
 
-**Older days (FIX-044).** The same-day test compares for equality only (`state.py:320-327`);
-`record_unavailable_day` uses the same test **[C]**. Reproduced **[L]**:
+**Older days (FIX-044).** Before FIX-044 the same-day test compared for equality only, and
+`record_unavailable_day` used the same test **[C]**, so an older day read after a newer one
+moved the state as if it were the next day. Reproduced **[L]**, 1 Dec (each case is now a
+test, and now changes nothing):
 
 | Stored | Then | Result |
 |---|---|---|
@@ -397,7 +405,7 @@ Production sets `RL_LEARNING_MODE=observe`, `DECISION_GATE_MODE=enforce` and
 | A curator or distill answer is cut | that day's, or week's, knowledge is lost | a WARNING | no count anywhere (B-134) |
 | Off-market fetch fails | an empty file | nothing | B-135 |
 | A regime input does not answer | the sticky label is kept; no ADD, no new position | a WARNING | |
-| A review of an older day, after a newer one | **today's regime can move** | a log line | FIX-044 |
+| A review of an older day, after a newer one | the market regime stays; the review takes the day's own reading | a log line | FIX-044 |
 | A long dossier | **the analyst loses its later sections** | nothing | FIX-045 |
 | A forecast is withheld on the 1st | reviews grade against last month's rows while it has them; the advisor reads only this month's, so no ADD and no falling-path exit | named in the job's record | |
 | A self-heal backfill fails | not retried (B-104) | an ERROR | |

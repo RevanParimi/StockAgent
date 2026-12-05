@@ -412,6 +412,9 @@ def _next_day_signals(tmp_path, monkeypatch, *, mark=None):
                                  nifty=f23._flat(24_000.0, end), **f23._calm_globals(end))
     assert entry.regime_unavailable == ""
     next_day = sp.REVIEW_DATE + timedelta(days=1)
+    # FIX-044: no state is stored for a day after today, so the next day's
+    # mark is made on it.
+    monkeypatch.setattr(state, "_today_ist", lambda: next_day.isoformat())
     if mark:
         mark(next_day.isoformat())
     holding = story._h(sp.TICKER, 100, 100.0, sp.SECTOR)

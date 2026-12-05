@@ -72,7 +72,8 @@ from core.intelligence.algorithms.indicators.fetcher import get_price_history
 from core.intelligence.seasonal.calendar import SeasonalCalendar
 from core.intelligence.regime.detector import RegimeDetector, apply_regime_multipliers
 from core.intelligence.regime.state import (
-    label_recorded_for, record_unavailable_day, update_sticky_regime, _read_state, _state_path)
+    label_recorded_for, record_unavailable_day, update_sticky_regime, why_not_moved,
+    _read_state, _state_path)
 from core.schemas.feedback import RegimeSnapshot, ThesisReview
 from core.intelligence.rl.agents.thesis_reviewer import ThesisReviewer, THESIS_REVIEW_THRESHOLD
 from core.intelligence.rl.workflows.generate_forecast import regenerate_envelope
@@ -653,15 +654,35 @@ def run_daily_review(
     # record_unavailable_day keeps the sticky label (entering only a severer
     # one the live inputs establish) and marks the day, so idle-cash
     # deployment opens nothing on it. Its multipliers come from that kept label.
+    #
+    # FIX-044: a day older than the market regime's last update (read again
+    # after a newer one: the month's first session at the month's first
+    # start, the self-heal going stock by stock, a hand run), or after today,
+    # moves nothing. Its review takes the day's own raw reading as its label
+    # and multipliers, as the paper lane does: the stored state holds a newer
+    # day's label and cannot say what the sticky label was on the older day,
+    # and the raw reading does not depend on the order the days are read in.
+    # It fires no regime_flip (no prior label). Deployment and the advisor
+    # never read it as the market's label: `label_recorded_for` has none for
+    # that day.
     # ------------------------------------------------------------------ #
     sticky_regime_label = regime_snapshot.regime_label
     prior_sticky_label: str | None = None
+    new_regime_state = None
+    regime_held_why = ""
     if paper:
         # PAPER-LANE ISOLATION: sticky regime state is GLOBAL
         # (data/predictions/_regime_state.json) — paper reviews read the raw
         # label and never write hysteresis state.
         pass
     else:
+        regime_held_why = why_not_moved(review_date.isoformat())   # never raises
+        if regime_held_why:
+            logger.info(
+                "[daily_review] %s: %s: the market regime is not moved; this review "
+                "takes the day's own reading, %s", ticker, regime_held_why,
+                regime_snapshot.regime_label)
+    if not paper and not regime_held_why:
         try:
             prior_state = _read_state(_state_path())
             prior_sticky_label = prior_state.label if prior_state else None
@@ -691,7 +712,8 @@ def run_daily_review(
     # advisor holds ADD on such an entry; the crisis exit still reads it.
     regime_kept_why = ""
     if regime_snapshot.unavailable and (
-            paper or label_recorded_for(review_date.isoformat()) is None):
+            paper or regime_held_why
+            or label_recorded_for(review_date.isoformat()) is None):
         regime_kept_why = regime_snapshot.unavailable
 
     # Sticky-label-driven regime multipliers: recompute from settings using the
@@ -1540,7 +1562,10 @@ def run_daily_review(
     #                     horizon_confidence_multiplier <=
     #                     RL_REFORECAST_THESIS_MULT_THRESHOLD.
     #   regime_flip    : sticky regime TRANSITIONED into MACRO_CRISIS today
-    #                     (prior sticky label != MACRO_CRISIS, new == MACRO_CRISIS).
+    #                     (prior sticky label != MACRO_CRISIS, new == MACRO_CRISIS,
+    #                     entered on the reviewed day). FIX-044: a day that
+    #                     moves no market state (older, or after today) has no
+    #                     prior label, so it never fires.
     #
     # On a successful regenerate_envelope(), Step 7b's confidence-only
     # revision is SKIPPED for this run — the fresh envelope already
@@ -1578,6 +1603,8 @@ def run_daily_review(
                 prior_sticky_label is not None
                 and prior_sticky_label != "MACRO_CRISIS"
                 and sticky_regime_label == "MACRO_CRISIS"
+                and new_regime_state is not None
+                and new_regime_state.since == date_str
             ):
                 reforecast_trigger = "regime_flip"
                 reforecast_reason = (

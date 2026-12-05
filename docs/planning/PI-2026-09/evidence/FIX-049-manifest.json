@@ -1,0 +1,53 @@
+{
+  "story": "FIX-049",
+  "baseline": "b8ab734",
+  "revision": "9886013",
+  "hash_convention": "git blob bytes after .gitattributes normalization (CRLF->LF for text, binary unchanged); verify with scripts/docs/kt_manifest.py verify",
+  "files": [
+    {
+      "path": "core/audit/idea_lanes.py",
+      "git_blob": "2027f12030d1609045a3680ce2e77565a520c593",
+      "sha256": "5dabb112c5f2af602eddfc00d9ec9e5a34c6dd1f75334a1e82e7fb76ca7a4349"
+    },
+    {
+      "path": "core/audit/ideas.py",
+      "git_blob": "97e7bcb7af5dabd8c1a2319a22b8115bf79b0d2c",
+      "sha256": "c330aafbd189aad45998bbc43bba8f64d7a7519abd23252d685b1cc3a9526827"
+    },
+    {
+      "path": "core/audit/report.py",
+      "git_blob": "8a518e82835bfb951cfdc74d6ff5f8d181155e30",
+      "sha256": "71c82dad6c69d061f3c9651a0356661dfb87a7a3733b2a594c838539d22b958d"
+    },
+    {
+      "path": "docs/TECHNICAL_DESIGN.md",
+      "git_blob": "5b4702df66e5d0920d489f06c9ad961046c411a1",
+      "sha256": "c597d5ceac19b562c7134b8ec8c74fdc19eee4d9b5fab8dc4d3739487e96d51a"
+    },
+    {
+      "path": "docs/architecture-map/TREES.md",
+      "git_blob": "534e19f5e29ce913ec7888a106a03d4d3d8afeec",
+      "sha256": "1d33a0890d8b9a6c50f44f5c86999f079354a1b02898743fdab21c3484f0d2a3"
+    },
+    {
+      "path": "docs/architecture-map/atlas.html",
+      "git_blob": "746d75548cac2c24916ab4c1919aa77740f7541d",
+      "sha256": "7d7bf6c3f16f77ce10e2fba90759ed2d0df0eb22fbc123b16f1cea6a6c698e93"
+    },
+    {
+      "path": "docs/architecture-map/model.json",
+      "git_blob": "19d6c6b37862e42e406757d68d22bd2a2cd6248b",
+      "sha256": "21e3627ccacfb317c97717ce7c88c557371023d58e8b1e56e1031e4e31cf5e16"
+    },
+    {
+      "path": "docs/modules/M11-measurement.md",
+      "git_blob": "ab10ceb24d4032a8913b168463a47fa9c57e8e94",
+      "sha256": "4c4885383bf7e2ede423b3d156a97a3fe125d60c90225eede378992b03d80da2"
+    },
+    {
+      "path": "tests/unit/test_idea_lanes_fix049.py",
+      "git_blob": "45963d51fd5e43e816601f65ca2f90bd9e4a3e08",
+      "sha256": "6f9b4c346d6ed4d28eceb180780d87f4fb27985ba1587854293274b344456e36"
+    }
+  ]
+}

@@ -1,9 +1,9 @@
-# Current handoff - 2026-12-05 (FIX-044 accepted, FIX-049 next; sign in on account a by 7 Dec)
+# Current handoff - 2026-12-05 (FIX-049 built, its review next; sign in on account a by 7 Dec)
 
 ## Now
 
 - **[FIX-044](evidence/FIX-044-review.md) accepted** (`3b080d8`): an older day's review no longer
-  moves the market regime (`FIX-044-W1` 5 Jan; B-210). **[FIX-049](evidence/FIX-049-implementation.md)** built, uncommitted on `story/FIX-049`; docs, map, guards, suite next. **[FIX-045](evidence/FIX-045-review.md)
+  moves the market regime (`FIX-044-W1` 5 Jan; B-210). **[FIX-049](evidence/FIX-049-implementation.md)** built on `story/FIX-049` (`9886013`); its review next. **[FIX-045](evidence/FIX-045-review.md)
   accepted** (`425727e`): the analyst's digest holds the latest-learned guidance and newest
   observation (`FIX-045-W1` 14 Dec; B-209). **[FIX-043](evidence/FIX-043-review.md) accepted** (`f414cdd`): a dimension the model marks "no data" leaves the composite and counts
   missing at the gate (`FIX-043-W1` 14 Dec; step 1 at your word). **[TOKEN-2](evidence/TOKEN-2.md) done:** a phase hands over past 200,000 tokens and is metered

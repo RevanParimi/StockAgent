@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "FIX-049",
-  "next_task": "FIX-049",
-  "next_phase": "5 Dec: FIX-049 built on story/FIX-049 (9886013 on b8ab734), review_required: an idea horizon NSE's list is silent on (empty, or a short list starting late) is graded when the stock's own closes show no bonus or split (none over 21%; trigger basis:closes). NEXT: FIX-049's fresh review (REVIEW.md; evidence/FIX-049-implementation.md). Then FIX-048, TOKEN-3, TOKEN-4, SA-036, SA-042. Account a's sign-in ends 7 to 10 Dec. Push pending (00:10 Sun 6 Dec). Read HANDOFF.md.",
+  "active_task": "FIX-048",
+  "next_task": "FIX-048",
+  "next_phase": "5 Dec: FIX-049 accepted by its fresh review, merged as 387fa17 (done, not deployed): an idea horizon NSE's list is silent on is graded when the stock's own closes show no move over 21% (trigger basis:closes; B-211). NEXT: FIX-048 (light; card stories/FIX-048.md). Then TOKEN-3, TOKEN-4, SA-036, SA-042 (FIX-042 at its replay word); PR-020, PR-019 after the 14 Dec review. Account a's sign-in ends 7 to 10 Dec. Push pending (00:10 Sun 6 Dec). Read HANDOFF.md.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -611,6 +611,15 @@
       "check": "Read-only (evidence/FIX-044-review.md, 'Decision and follow-up'): railway ssh from StockAgent, the piped probe analysis_data/fix044/prod_state_probe.py (imports no product module; fields, dates and counts only): data/predictions/_regime_state.json and data/archive/predictions/_regime_state.dropped.jsonl. Pass: no backward step in the archive's dropped last updates after the deploy, and the state's last update is the newest reviewed session, never a day after the read. Information only: how many 'older than the market regime's last update' lines the starts logged, where the logs reach. Fail: a backward step or a future last update, named by date; it becomes a FIX card. Held days found in a severe spell promote B-210.",
       "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).",
       "record_in": "docs/planning/PI-2026-09/evidence/FIX-044-review.md (a 'Production' section) and STATE/HANDOFF"
+    },
+    {
+      "id": "FIX-049-W1",
+      "story": "FIX-049",
+      "due_ist": "from Mon 7 Dec 2026, the morning after the first nightly audit that runs the deploy carrying FIX-049 (the merge 387fa17, expected in the Sun 6 Dec 00:10 window); deadline Thu 10 Dec. If the deploy is later, the read waits for the first night after it",
+      "status": "pending",
+      "check": "Read-only (evidence/FIX-049-review.md, 'Decision and follow-up'; evidence/FIX-049-implementation.md, 'Production watch'): railway ssh from StockAgent, a piped probe that imports no product module and prints counts, dates and moves only: data/audit_last_run.json (or the console archive's 'audit graded' line) for the first nightly audit after the deploy and the night before, and the default user's advice_outcomes.jsonl rows with trigger basis:closes against the stored bhavcopy closes. Pass: the dive lane's graded_on_closes is above 0; its no_exit_price falls by at least 30 against the night before, the screen lane's by at least 250; no basis:closes row's stretch holds a close-to-close move over 21%; one newly graded dive's entry_close and exit_close match the bhavcopy's entry open and horizon close to the paisa. Fail: a FIX card. A basis:closes row on a stock whose stored closes show another unlisted move over 21% promotes B-211.",
+      "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).",
+      "record_in": "docs/planning/PI-2026-09/evidence/FIX-049-review.md (a 'Production' section) and STATE/HANDOFF"
     }
   ],
   "status_definitions": {
@@ -4123,18 +4132,15 @@
       "points": 3,
       "priority": "P2",
       "scope": "planned",
-      "status": "review_required",
+      "status": "done",
       "origin": "BACKLOG B-34's trigger, seen by MOD-11 (autopilot 1203-0056-p5, 3 Dec 2026): 22 matured deep dives of 21 stocks have no grade at any horizon (20%, 29% and 24% of dives that reached 10, 30 and 60 sessions); NSE lists no corporate action at all for 20 of the 21; the 2 Dec log shows no_exit_price 37 (dive) and 318 (screen)",
       "depends_on": [],
       "lane": "decision path",
       "review_lane": "decision path: how a deep dive, a screen candidate and a plain-model answer are graded; implementation stops at review_required for a fresh-session review (AGENTS.md step 4)",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-049-implementation.md",
-      "review_receipt": null,
-      "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_started",
-        "evidence": null
-      },
+      "review_receipt": "docs/planning/PI-2026-09/evidence/FIX-049-review.md",
+      "reviewed_revision": "9886013 (merged to main as 387fa17)",
+      "production_verification": {"status": "pending_deployment", "evidence": "Accepted 5 Dec 2026 by its fresh review; merged as 387fa17, not deployed: it goes out with the runner's next push of main in a job-free window (the full suite first; next 00:10 IST Sun 6 Dec). FIX-049-W1 reads the first nightly audit after the deploy."},
       "blocked_reason": null
     },
     {
@@ -6629,6 +6635,7 @@
     {"date": "2026-12-05", "event": "FIX-044 IMPLEMENTED -> review_required (autopilot 1205-1939-p5, code-server, Opus 5.5 at xhigh, from 19:39 IST, finishing 1205-1916-p4's handover; receipt evidence/FIX-044-implementation.md). story/FIX-044 = 100f444 on 1bc2ace (one commit; diff 6fc29a97, manifest 5ed13cde, 13 files, mismatches []). Whole-diff self-review: the advisor reads an older day's entry only for its own day, so no ADD or crisis-exit effect; O1, in a catch-up after a gap the later stocks record the day's raw reading where the first records the sticky label; TECHNICAL_DESIGN names both held cases. 11 of 14 story tests fail on the old code; regime and FIX-024 tests 55 passed; guards OK; the map matches, pages rebuilt; full suite PASS through the memory guard (9,372 + 62 passed, peak anon 2,104 MB). FIX-044-W1 proposed. Nothing pushed. Next FIX-044's fresh review."},
     {"date": "2026-12-05", "event": "FIX-044 ACCEPTED by its fresh review -> done (autopilot 1205-2010-p6, code-server, Opus 5.5 at xhigh, from 20:10 IST; receipt evidence/FIX-044-review.md). Reviewed story/FIX-044 = 100f444 on 1bc2ace: digest 6fc29a97 and manifest 5ed13cde verified, mismatches []. An independent model of the rule agrees with the code on 9,000 random out-of-order sequences (117,347 calls, 86,948 held; held calls never write) and fails the old code at once; a bounded 7-thread race; trace 1 through the real review and the advisor (an older calm day in RISK_OFF: state unchanged, the advisor for the newer day reads RISK_OFF, no ADD); every caller's date at or before today; production's state read-only (RISK_ON since 28 Oct, last update 3 Dec, no backward step). 11 of 14 story tests fail on the old code; focused 2,643 passed; guards OK; the map matches on the merge. No critical, high or medium finding: L1 (a held day revises the remaining rows with its own raw multipliers, confidence only, at most 0.024; B-210), O1-O4 recorded. Merged as 3b080d8, not deployed; watch FIX-044-W1 from 5 Jan 2027. Handed over at the context budget after the records (TOKEN-2). Nothing pushed. Next FIX-049."},
     {"date": "2026-12-05", "event": "FIX-049 started and handed over at the context budget (TOKEN-2) by autopilot 1205-2138-p1 (code-server, Opus 5.5 at xhigh, from 21:38 IST), in_progress; receipt evidence/FIX-049-implementation.md. Measured read-only (standing word): every ungraded idea horizon is NSE's empty or late list (dive 38 pairs, screen 323) or no horizon bar (screen 6); none has a close move over 21%. Built for the idea lanes only: an empty list, or a late one under 20 rows, is read from the entry when the stock closes on every session of the unlisted stretch within 21% of the one before (203 of 211 known bonuses and splits move more); row trigger basis:closes; the report counts the screen's and bare model's ungraded calls. 11 tests (9 fail on the old code), 61 idea-lane tests pass; uncommitted on story/FIX-049; docs, map, guards and the full suite next."},
-    {"date": "2026-12-05", "event": "FIX-049 IMPLEMENTED -> review_required (autopilot 1205-2153-p2, code-server, Opus 5.5 at xhigh, from 21:53 IST, finishing 1205-2138-p1's handover; receipt evidence/FIX-049-implementation.md). story/FIX-049 = 9886013 on b8ab734 (one commit; diff e14baa3b, manifest 79b6ba97, 9 files, mismatches []). Whole-diff self-review, no code change: a failed NSE read stays None (TEMPORARY), only an answered empty list or a dated late list under 20 rows is read from the closes; the trigger is appended last and no positional reader reads idea rows; grade_due sums only graded, skipped and already_present. KT and M11 say the rule; map regenerated, Atlas rebuilt. 9 of 11 story tests fail on the old code (re-run); focused 874 passed; guards OK; full suite PASS (main 9,383 passed, browser 62) through the memory guard. FIX-049-W1 proposed. Nothing pushed. Next FIX-049's fresh review."}
+    {"date": "2026-12-05", "event": "FIX-049 IMPLEMENTED -> review_required (autopilot 1205-2153-p2, code-server, Opus 5.5 at xhigh, from 21:53 IST, finishing 1205-2138-p1's handover; receipt evidence/FIX-049-implementation.md). story/FIX-049 = 9886013 on b8ab734 (one commit; diff e14baa3b, manifest 79b6ba97, 9 files, mismatches []). Whole-diff self-review, no code change: a failed NSE read stays None (TEMPORARY), only an answered empty list or a dated late list under 20 rows is read from the closes; the trigger is appended last and no positional reader reads idea rows; grade_due sums only graded, skipped and already_present. KT and M11 say the rule; map regenerated, Atlas rebuilt. 9 of 11 story tests fail on the old code (re-run); focused 874 passed; guards OK; full suite PASS (main 9,383 passed, browser 62) through the memory guard. FIX-049-W1 proposed. Nothing pushed. Next FIX-049's fresh review."},
+    {"date": "2026-12-05", "event": "FIX-049 ACCEPTED by its fresh review -> done (autopilot 1205-2236-p3, code-server, Opus 5.5 at xhigh, from 22:36 IST; receipt evidence/FIX-049-review.md). Reviewed story/FIX-049 = 9886013 on b8ab734: digest e14baa3b and manifest 79b6ba97 verified, mismatches []. 9 reviewer cases worked by hand through the real grading (a halving on the horizon day refused, on the entry session graded; late lists past the horizon, with an unread row or a demerger, with a listed bonus the day after entry; undated rows wait; a real holiday); the readers of the triggers traced; production read-only: HEG's empty NSE lists hide two raw moves (-80.7%, -62.6%) the closes check refuses. 9 of 11 story tests fail on the old code; focused 606 passed; guards OK; the map matches on the merge. No critical, high or medium finding: L1 (an unlisted 1:2 bonus on an upper-band ex-day passes; an empty list is not always complete; B-211), L2 (human case 09-O added), O1-O3 recorded. Merged as 387fa17, not deployed; watch FIX-049-W1 from 7 Dec. Handed over at the context budget after the records (TOKEN-2). Nothing pushed. Next FIX-048."}
   ]
 }

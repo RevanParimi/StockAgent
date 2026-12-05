@@ -1,11 +1,13 @@
-# Current handoff - 2026-12-05 (FIX-049 built, its review next; sign in on account a by 7 Dec)
+# Current handoff - 2026-12-05 (FIX-049 accepted, FIX-048 next; sign in on account a by 7 Dec)
 
 ## Now
 
-- **[FIX-044](evidence/FIX-044-review.md) accepted** (`3b080d8`): an older day's review no longer
-  moves the market regime (`FIX-044-W1` 5 Jan; B-210). **[FIX-049](evidence/FIX-049-implementation.md)** built on `story/FIX-049` (`9886013`); its review next. **[FIX-045](evidence/FIX-045-review.md)
-  accepted** (`425727e`): the analyst's digest holds the latest-learned guidance and newest
-  observation (`FIX-045-W1` 14 Dec; B-209). **[FIX-043](evidence/FIX-043-review.md) accepted** (`f414cdd`): a dimension the model marks "no data" leaves the composite and counts
+- **[FIX-049](evidence/FIX-049-review.md) accepted** (`387fa17`): an idea horizon NSE lists
+  nothing for is graded from its own closes (`FIX-049-W1` 7 Dec; B-211). Next FIX-048.
+  **[FIX-044](evidence/FIX-044-review.md) accepted** (`3b080d8`): an older day no longer moves the
+  regime (`FIX-044-W1` 5 Jan; B-210). **[FIX-045](evidence/FIX-045-review.md) accepted** (`425727e`):
+  the analyst's digest holds the latest-learned guidance and newest observation (`FIX-045-W1`
+  14 Dec; B-209). **[FIX-043](evidence/FIX-043-review.md) accepted** (`f414cdd`): a dimension the model marks "no data" leaves the composite and counts
   missing at the gate (`FIX-043-W1` 14 Dec; step 1 at your word). **[TOKEN-2](evidence/TOKEN-2.md) done:** a phase hands over past 200,000 tokens and is metered
   (`TOKEN-2-W1` 7 Dec).
 - **Deployed 5 Dec 00:36** (`45927ab`: ATLAS-6 to 8, FIX-037, FIX-039 to FIX-041, TOKEN-1; `/health`
@@ -24,11 +26,11 @@
 - **Watches not yet read:** `LOG-2-W1`, `W2`, `W3`'s last line. `SA-035-W1` passes so far, not
   closed. `PR-014-D1` needs its own phase, before PR-019 (deadline 15 Dec).
 - **Order (your 5 Dec word, in STATE's rows):** before the 14 Dec review
-  FIX-042 (at its replay word), FIX-048; TOKEN-3, then TOKEN-4 (your 5 Dec word; cards in
-  /home/coder/project/autopilot/cards, CLAUDE.md §9); SA-036, SA-042 (ask
+  FIX-042 (at its replay word), FIX-048; TOKEN-3, then TOKEN-4 (cards in autopilot/cards,
+  CLAUDE.md §9); SA-036, SA-042 (ask
   before signing up for its alert channel); after the review PR-020, PR-019, then PR-044 and
   `PR-032-B1` once `PR-043-W2` is read; then STATE order. ATLAS-9 at your word.
-- **Git:** `main` is `origin/main` plus FIX-051, FIX-050, TOKEN-2, FIX-043, FIX-045, FIX-044:
+- **Git:** `main` is `origin/main` plus FIX-051, FIX-050, TOKEN-2, FIX-043 to FIX-045, FIX-049:
   push pending (00:10 Sun 6 Dec), then `check_github_ci.py` (`FIX-051-W1`) and the deploy.
   FIX-042's code waits on `story/FIX-042`.
 

@@ -1,16 +1,17 @@
-# Current handoff - 2026-12-05 (FIX-050 accepted; next TOKEN-2, then your 5 Dec order; email dead since 26 Nov)
+# Current handoff - 2026-12-05 (TOKEN-2 done; next FIX-043, your 5 Dec order; sign in on account a before 7 Dec)
 
 ## Now
 
-- **Next: [TOKEN-2](stories/TOKEN-2.md)**, then the order below. **FIX-050 accepted**
-  ([review](evidence/FIX-050-review.md)): RBI's 4 Dec figure (6.00%, calibrated tightening) checked on
-  RBI's page, merged as `adae3d7`; production reads the rate "unavailable" until it deploys.
-  [FIX-042](stories/FIX-042.md) (`1024edf`) waits for its replay, [ATLAS-7](stories/ATLAS-7.md)
-  for your search bar.
-- **Deployed 5 Dec 00:36** (`45927ab`: ATLAS-6 to 8, FIX-037, FIX-039 to FIX-041, TOKEN-1; Railway
-  `961fccda` OK, `/health` 200). **CI red** (run 47404832535, Python tests, "exit
-  code 1" only), not reproduced here on Python 3.13 or 3.11 ([FIX-051](evidence/FIX-051.md)): the
-  job now names each failure; `FIX-051-W1` reads CI after the next push. `W1`s of FIX-040/041: 7 Dec; FIX-050's: 8 Dec.
+- **Next: [FIX-043](stories/FIX-043.md)**, then the order below. **[TOKEN-2](evidence/TOKEN-2.md)
+  done:** past 200,000 tokens a phase hands over, and each phase is metered, from your next "start
+  autopilot" (`TOKEN-2-W1` from 7 Dec). Old token counts were about double.
+  **FIX-050 accepted** ([review](evidence/FIX-050-review.md), `adae3d7`): production reads the repo
+  rate "unavailable" until it deploys. [FIX-042](stories/FIX-042.md) (`1024edf`) waits for its
+  replay, [ATLAS-7](stories/ATLAS-7.md) for your search bar.
+- **Deployed 5 Dec 00:36** (`45927ab`: ATLAS-6 to 8, FIX-037, FIX-039 to FIX-041, TOKEN-1; `/health`
+  200). **CI red** (run 47404832535), not reproduced here ([FIX-051](evidence/FIX-051.md)): the job
+  now names each failure; `FIX-051-W1` reads CI after the next push. `W1`s of FIX-040/041: 7 Dec;
+  FIX-050's: 8 Dec.
 - **Deep dives (B-152 to B-193):** B-178 and B-156 (below); no alert when a feed or channel dies
   (B-164, B-167, B-172); B-188; 1 matured dive in 4 ungraded ([FIX-049](stories/FIX-049.md)).
 - **PR-037's catch-up (2 Dec):** the shelf is full at 45, about 18 wait to be bought
@@ -25,16 +26,18 @@
   runs. B-80, B-82.
 - **Watches not yet read:** `LOG-2-W1`, `W2`, `W3`'s last line. `SA-035-W1` passes so far, not
   closed. `PR-014-D1` needs its own phase, before PR-019 (deadline 15 Dec).
-- **Order (your 5 Dec word, in STATE's rows):** TOKEN-2; before the 14 Dec review
+- **Order (your 5 Dec word, in STATE's rows):** before the 14 Dec review
   FIX-042 (at its replay word), FIX-043, FIX-045, FIX-044, FIX-049, FIX-048; SA-036, SA-042 (ask
   before signing up for its alert channel); after the review PR-020, PR-019, then PR-044 and
   `PR-032-B1` once `PR-043-W2` is read; then STATE order. ATLAS-9 at your word.
-- **Git:** `main` is `origin/main` plus FIX-051 and FIX-050 (merged `adae3d7`): push pending
+- **Git:** `main` is `origin/main` plus FIX-051, FIX-050 and TOKEN-2: push pending
   (next window 00:10 Sun 6 Dec), then `check_github_ci.py` (`FIX-051-W1`) and the deploy.
   FIX-042's code waits on `story/FIX-042`.
 
 ## Waits for you
 
+- **Sign in again on account a before 7 Dec** (box terminal: `claude auth login`): Claude Code
+  warned on 5 Dec that the sign-in ends 7 to 10 Dec; its autopilot then stops.
 - **FIX-042's replay** (300 model calls, about $0.70, about 45 min, a weekday 10:00-16:00 or
   19:00-23:30 IST): say **"run the FIX-042 replay"**. It counts the scores crossing the 0.55 floor
   and the BUY verdicts that change ([receipt](evidence/FIX-042-implementation.md)). Silence leaves

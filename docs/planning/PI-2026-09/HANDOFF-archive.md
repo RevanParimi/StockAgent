@@ -7,6 +7,18 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## 5 Dec, afternoon (autopilot): the first two 'Now' bullets as they stood before TOKEN-2
+
+- **Next: [TOKEN-2](stories/TOKEN-2.md)**, then the order below. **FIX-050 accepted**
+  ([review](evidence/FIX-050-review.md)): RBI's 4 Dec figure (6.00%, calibrated tightening) checked on
+  RBI's page, merged as `adae3d7`; production reads the rate "unavailable" until it deploys.
+  [FIX-042](stories/FIX-042.md) (`1024edf`) waits for its replay, [ATLAS-7](stories/ATLAS-7.md)
+  for your search bar.
+- **Deployed 5 Dec 00:36** (`45927ab`: ATLAS-6 to 8, FIX-037, FIX-039 to FIX-041, TOKEN-1; Railway
+  `961fccda` OK, `/health` 200). **CI red** (run 47404832535, Python tests, "exit
+  code 1" only), not reproduced here on Python 3.13 or 3.11 ([FIX-051](evidence/FIX-051.md)): the
+  job now names each failure; `FIX-051-W1` reads CI after the next push. `W1`s of FIX-040/041: 7 Dec; FIX-050's: 8 Dec.
+
 ## 5 Dec, afternoon (autopilot): FIX-050 built, its review next
 
 - **Autopilot `1205-1303-p2`** ([receipt](evidence/FIX-050-implementation.md)): RBI's 4 Dec

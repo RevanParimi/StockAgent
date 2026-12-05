@@ -853,3 +853,13 @@ watches:
     due: 2026-12-06
     deadline: 2026-12-08
     action: "STATE pending_production_checks, row FIX-051-W1, has the command and the pass rule."
+
+  - id: TOKEN-2-W1
+    story: TOKEN-2
+    title: "A phase under the context budget re-reads 25-35% fewer tokens, with first-try acceptance not down"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-05
+    due: 2026-12-07
+    deadline: 2026-12-20
+    action: "STATE pending_production_checks, row TOKEN-2-W1, has the command and the pass rule."

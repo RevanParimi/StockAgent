@@ -3008,10 +3008,26 @@ calibration). The `shelf` lane above still runs and its rows are unchanged.
   across every bonus or split ex after the entry session, with the exit
   grading's fail-closed rules (section 6, "Two exit rules"). Example: entered
   at ₹500, a 1:1 bonus ex 20 sessions later, ₹260 at 30 sessions: ₹520 in the
-  entry's shares, +4%. A demerger, a list that could not be read, or a list
-  that is empty or starts after the entry (a recent listing, a company NSE
-  lists no action for) leaves the horizon ungraded (`no_exit_price`, or
-  `pending` while a later read could settle it).
+  entry's shares, +4%. A demerger or a list that could not be read leaves
+  the horizon ungraded (`no_exit_price`, or `pending` while a later read
+  could settle it).
+- **A list that says nothing about the stretch** (empty, as for a recent
+  listing or a company NSE lists no action for; or starting after the entry
+  with fewer than 20 rows, since the per-stock list seems to hold only its
+  newest 20): here, and not in the exit grading, the stock's own closes may
+  settle it. With a close on every session from the entry to the horizon (or
+  to the session before the list's first ex-date), none more than 21% from the
+  one before (NSE's widest daily band, 20%, and a tick's rounding), the
+  stretch is read as holding no bonus or split and the rules above apply
+  from the entry. Every split and every bonus of 1:2 or more moves the price
+  past that. The row says so: trigger `basis:closes`, and its `basis` names
+  the stretch. A larger move, a session with no close, or a late list of 20
+  rows leaves the horizon ungraded; a session's file not yet on disk keeps it
+  `pending`. What it cannot see: a bonus of 1:3 or smaller moves less than
+  the band, and the grade then rests on NSE's empty list being complete.
+  Example: entered at ₹100, NSE lists nothing, closes from ₹100 down to ₹96,
+  then ₹90 at 10 sessions: −10%, graded; a session at ₹48 after ₹96 (a 1:1
+  bonus NSE did not list) leaves every horizon from it on ungraded.
 - **The Nifty** runs from the close of the session before the entry open to the
   horizon close (the series holds closes only), so it includes one overnight
   move the stock's return does not.
@@ -3028,8 +3044,8 @@ other dive with a recorded verdict; an abstained one is only counted),
 skipped because they were dived in the month before) and **the bare
 model's BUYs**, and BUY dives split by graph (native, generic). Under 30 a
 figure reads "too few to judge", and is still shown with its n. It also says
-how many recorded dives reached each horizon and have no grade (no price yet,
-or none to be had).
+how many recorded dives, screen candidates and bare-model answers reached each
+horizon and have no grade (no price yet, or none to be had).
 
 **Example:** ABC dived on Saturday 3 Oct at 0.62 BUY, re-dived on 7 Nov at
 0.80. The 3 Oct dive is graded at 0.62 from Monday 5 Oct's open; the 7 Nov one

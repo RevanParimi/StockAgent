@@ -177,6 +177,28 @@ def dive_coverage(dive_rows: Iterable[dict], graded: Iterable, horizons: Iterabl
     return out
 
 
+def call_coverage(calls: Iterable, graded: Iterable, horizons: Iterable[int], *, lane: str,
+                  today: date) -> dict:
+    """`dive_coverage` for the screen and bare lanes (FIX-049): at each
+    horizon, how many of the lane's calls (idea_lanes.Call, one per
+    reference) have reached it by `today` and how many of those are graded."""
+    from core.intelligence.rl.nse_calendar import trading_days_after
+    have = {(r.ref, int(r.horizon_td)) for r in graded if r.lane == lane}
+    issued: dict[str, date] = {}
+    for call in calls:
+        issued.setdefault(call.ref, call.issued)
+    out: dict[str, dict] = {}
+    for h in horizons:
+        reached = [ref for ref, day in issued.items() if trading_days_after(day, h) <= today]
+        done = sum((ref, h) in have for ref in reached)
+        out[str(h)] = {"reached": len(reached), "graded": done,
+                       "not_graded": len(reached) - done}
+    return out
+
+
+LANE_NOUNS = (("screen", "screen candidates"), ("bare", "bare-model answers"))
+
+
 def _part(label: str, s: dict) -> str:
     if not s["n"]:
         return f"{label}: none graded yet"
@@ -198,6 +220,13 @@ def horizon_text(block: dict, horizon: int) -> str:
     if cover and cover["not_graded"]:
         text += (f" {cover['not_graded']} of {cover['reached']} dives that reached it have "
                  "no grade (no price yet, or none to be had).")
+    others = []
+    for lane, noun in LANE_NOUNS:
+        c = ((block.get("lane_coverage") or {}).get(lane) or {}).get(str(horizon))
+        if c and c["not_graded"]:
+            others.append(f"{c['not_graded']} of {c['reached']} {noun}")
+    if others:
+        text += " " + " and ".join(others) + " that reached it have no grade."
     return text
 
 

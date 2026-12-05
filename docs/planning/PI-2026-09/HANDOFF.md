@@ -2,8 +2,9 @@
 
 ## Now
 
-- **Next: [FIX-045](evidence/FIX-045-implementation.md)'s fresh review** (below), then the
-  order below. **[FIX-043](evidence/FIX-043-review.md) accepted** (`f414cdd`): a dimension the model marks "no data" leaves the composite and counts
+- **Next: FIX-044** (its card), then the order below. **[FIX-045](evidence/FIX-045-review.md)
+  accepted** (`425727e`): the analyst's digest holds the latest-learned guidance and newest
+  observation (`FIX-045-W1` 14 Dec; B-209). **[FIX-043](evidence/FIX-043-review.md) accepted** (`f414cdd`): a dimension the model marks "no data" leaves the composite and counts
   missing at the gate (`FIX-043-W1` 14 Dec; step 1 at your word). **[TOKEN-2](evidence/TOKEN-2.md) done:** a phase hands over past 200,000 tokens and is metered
   (`TOKEN-2-W1` 7 Dec). **FIX-050 accepted** (`adae3d7`): the
   repo rate reads "unavailable" until it deploys.
@@ -23,12 +24,12 @@
 - **Watches not yet read:** `LOG-2-W1`, `W2`, `W3`'s last line. `SA-035-W1` passes so far, not
   closed. `PR-014-D1` needs its own phase, before PR-019 (deadline 15 Dec).
 - **Order (your 5 Dec word, in STATE's rows):** before the 14 Dec review
-  FIX-042 (at its replay word), FIX-045, FIX-044, FIX-049, FIX-048; SA-036, SA-042 (ask
+  FIX-042 (at its replay word), FIX-044, FIX-049, FIX-048; SA-036, SA-042 (ask
   before signing up for its alert channel); after the review PR-020, PR-019, then PR-044 and
   `PR-032-B1` once `PR-043-W2` is read; then STATE order. ATLAS-9 at your word.
-- **Git:** `main` is `origin/main` plus FIX-051, FIX-050, TOKEN-2, FIX-043, FIX-045's records:
+- **Git:** `main` is `origin/main` plus FIX-051, FIX-050, TOKEN-2, FIX-043, FIX-045:
   push pending (00:10 Sun 6 Dec), then `check_github_ci.py` (`FIX-051-W1`) and the deploy.
-  FIX-042's and FIX-045's code wait on `story/` branches.
+  FIX-042's code waits on `story/FIX-042`.
 
 ## Waits for you
 
@@ -83,12 +84,6 @@ Commands and pass rules: STATE `pending_production_checks`; dates: `config/miles
 phase brief lists the due ones. Past their deadline
 since 4 Dec: `CLEAN-004-W1`, `FIX-017-W1`, `PR-042-W0` (extend or close).
 `PR-014-D1`, `R1`, `R2` keep their dates (capital changes on the deposit day: their baseline note).
-
-## 5 Dec, evening (autopilot): FIX-045 built, its review next
-
-- **Autopilots `1205-1756-p1`, `1205-1810-p2`** ([receipt](evidence/FIX-045-implementation.md)): the
-  analyst's digest has the newest guidance (25 of 25, was 2) and observation (37 of 37, was 3);
-  the thesis drops in 3 of 22; the dossier follows the 18,000 cut.
 
 ## 3 Dec, late night (autopilot): FIX-042 built, its replay waits
 

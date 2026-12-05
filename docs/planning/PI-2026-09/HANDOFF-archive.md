@@ -7,6 +7,12 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## 5 Dec, evening (autopilot): FIX-045 built, its review next
+
+- **Autopilots `1205-1756-p1`, `1205-1810-p2`** ([receipt](evidence/FIX-045-implementation.md)): the
+  analyst's digest has the newest guidance (25 of 25, was 2) and observation (37 of 37, was 3);
+  the thesis drops in 3 of 22; the dossier follows the 18,000 cut.
+
 ## 5 Dec, evening (autopilot): three 'Now' bullets as they stood before FIX-045's build
 
 - **Next: finish [FIX-045](evidence/FIX-045-implementation.md)** (handed over at the context

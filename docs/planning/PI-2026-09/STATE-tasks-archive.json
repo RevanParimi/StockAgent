@@ -2983,6 +2983,20 @@
       "fields": {
         "sequencing_note": "Autopilot 1203-2056-p2 (FIX-040's review): the first new story from 10:30 IST Fri 4 Dec, before FIX-041 if FIX-041 has not started (a story awaiting review is resumed first). Both phases on 4 Dec reach the 5 Dec 00:10 push window."
       }
+    },
+    {
+      "id": "FIX-043",
+      "moved": "2026-12-05",
+      "fields": {
+        "sequencing_note": "After FIX-042 (both change what the same verdicts are made of). Step 1 spends model calls: the owner's word first."
+      }
+    },
+    {
+      "id": "FIX-045",
+      "moved": "2026-12-05",
+      "fields": {
+        "sequencing_note": "After FIX-043 (FIX-042, FIX-043 and this change what a verdict is made of; replay one at a time)."
+      }
     }
   ]
 }

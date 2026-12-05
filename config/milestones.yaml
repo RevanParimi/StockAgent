@@ -873,3 +873,13 @@ watches:
     due: 2026-12-14
     deadline: 2026-12-17
     action: "STATE pending_production_checks, row FIX-043-W1, has the command and the pass rule."
+
+  - id: FIX-045-W1
+    story: FIX-045
+    title: "Every read dossier's digest holds its latest-learned open guidance and newest observation, and the analyst's input grows by under 600 tokens a path"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-14
+    due: 2026-12-14
+    deadline: 2026-12-17
+    action: "STATE pending_production_checks, row FIX-045-W1, has the command and the pass rule."

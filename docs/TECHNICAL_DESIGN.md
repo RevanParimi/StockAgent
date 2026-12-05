@@ -3443,7 +3443,11 @@ or more. The weekly run, in order:
    re-dived ages out. Example: an idea shelved on 5 Sep and re-dived on
    24 Oct stays past 4 Nov; without passing another re-dive it rotates out
    after 23 Dec.
-7. **Paper reviews.** Every active idea has a paper envelope and a weekly
+7. **Paper reviews.** The stage reviews the last session, on or before the
+   run's day, whose close has settled: a trading day counts from 19:00 IST,
+   three and a half hours after the close. Saturday's run reviews Friday; a run started
+   by hand on Wednesday at 10:30 reviews Tuesday, at 20:00 Wednesday. Every
+   active idea has a paper envelope and a weekly
    paper review ([paper_lane.py](../core/discovery/paper_lane.py)): the daily
    review in the paper lane (section 5), which runs the analysis again unless
    the forecast's direction was right and its error under

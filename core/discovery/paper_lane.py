@@ -14,13 +14,13 @@ from __future__ import annotations
 
 import logging
 import math
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 from core.config import settings
 from backend.shared.pipeline.no_analysis import AnalysisUnavailable
 from backend.shared.schemas.discovery import ShelfIdea
 from core.discovery.shelf import ShelfStore
-from core.intelligence.rl.nse_calendar import is_trading_day
+from core.intelligence.rl.nse_calendar import is_trading_day, now_ist, session_close_at
 from core.intelligence.rl.stores.prediction_store import PredictionStore
 from core.intelligence.rl.workflows.daily_review import run_daily_review
 from core.intelligence.rl.workflows.generate_forecast import generate_forecast
@@ -28,9 +28,18 @@ from core.intelligence.rl.workflows.generate_forecast import generate_forecast
 logger = logging.getLogger(__name__)
 
 
-def _last_trading_day(on: date) -> date:
+# FIX-048: how long after the 15:30 IST close a session's official close is
+# taken as published: 19:00 IST, when the bhavcopy sync runs (the end-of-day
+# data settles about 18:30). Before that a part-day or unconfirmed price could
+# pass as the close.
+_CLOSE_SETTLES = timedelta(hours=3, minutes=30)
+
+
+def _last_closed_session(on: date, now: datetime) -> date:
+    """The latest trading day, on or before `on`, whose close had settled at
+    `now` (an aware time)."""
     d = on
-    while not is_trading_day(d):
+    while not is_trading_day(d) or now < session_close_at(d) + _CLOSE_SETTLES:
         d -= timedelta(days=1)
     return d
 
@@ -61,12 +70,13 @@ def ensure_paper_envelope(idea: ShelfIdea) -> str:
     return cycle_id
 
 
-def run_paper_reviews(on: date) -> dict:
+def run_paper_reviews(on: date, now: datetime | None = None) -> dict:
     """Weekly paper review of every ACTIVE shelf idea for the most recent
-    trading day. Non-fatal per idea."""
+    session, on or before `on`, that has closed by `now` (default: the IST
+    clock when this stage starts). Non-fatal per idea."""
     store = ShelfStore()
     shelf = store.load()
-    review_date = _last_trading_day(on)
+    review_date = _last_closed_session(on, now or now_ist())
 
     reviewed: list[str] = []
     failed: list[str] = []

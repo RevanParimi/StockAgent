@@ -7,6 +7,34 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## 5 Dec: FIX-048's "Now" entry at its handover, word for word (accepted by autopilot `1205-2310-p5`)
+
+- **[FIX-048](evidence/FIX-048.md) built, uncommitted on `main`** (light): the paper stage reviews
+  the last session settled by 19:00 IST. **Next:** self-review, guards, full suite, done, one
+  commit; then TOKEN-3. On 2 Dec the stage graded 20 paper rows at morning prices and replaced 7
+  live stocks' prompt hints: [FIX-052](stories/FIX-052.md), before 2 Jan.
+
+## 5 Dec: "Now" lines replaced during FIX-048's phase, word for word
+
+- **[FIX-049](evidence/FIX-049-review.md) accepted** (`387fa17`): an idea horizon NSE lists
+  nothing for is graded from its own closes (`FIX-049-W1` 7 Dec; B-211). Next FIX-048.
+  **[FIX-044](evidence/FIX-044-review.md) accepted** (`3b080d8`): an older day no longer moves the
+  regime (`FIX-044-W1` 5 Jan; B-210). **[FIX-045](evidence/FIX-045-review.md) accepted** (`425727e`):
+  the analyst's digest holds the latest-learned guidance and newest observation (`FIX-045-W1`
+  14 Dec; B-209). **[FIX-043](evidence/FIX-043-review.md) accepted** (`f414cdd`): a dimension the model marks "no data" leaves the composite and counts
+  missing at the gate (`FIX-043-W1` 14 Dec; step 1 at your word). **[TOKEN-2](evidence/TOKEN-2.md) done:** a phase hands over past 200,000 tokens and is metered
+  (`TOKEN-2-W1` 7 Dec).
+- **PR-037's catch-up (2 Dec):** the shelf is full at 45, about 18 wait to be bought
+  ([receipt](evidence/PR-037-implementation.md); [FIX-048](stories/FIX-048.md), B-162).
+- **Order (your 5 Dec word, in STATE's rows):** before the 14 Dec review
+  FIX-042 (at its replay word), FIX-048; TOKEN-3, then TOKEN-4 (cards in autopilot/cards,
+  CLAUDE.md §9); SA-036, SA-042 (ask
+  before signing up for its alert channel); after the review PR-020, PR-019, then PR-044 and
+  `PR-032-B1` once `PR-043-W2` is read; then STATE order. ATLAS-9 at your word.
+- **Git:** `main` is `origin/main` plus FIX-051, FIX-050, TOKEN-2, FIX-043 to FIX-045, FIX-049:
+  push pending (00:10 Sun 6 Dec), then `check_github_ci.py` (`FIX-051-W1`) and the deploy.
+  FIX-042's code waits on `story/FIX-042`.
+
 ## 5 Dec, late evening: from "Now" (moved by autopilot `1205-2138-p1` to keep the current section under 8 KB)
 
 - **FIX-050 accepted** (`adae3d7`): the

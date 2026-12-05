@@ -894,6 +894,16 @@ watches:
     deadline: 2027-01-08
     action: "STATE pending_production_checks, row FIX-044-W1, has the command and the pass rule."
 
+  - id: FIX-048-W1
+    story: FIX-048
+    title: "The paper stage reviews the last settled session on the first Saturday run that carries the change"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-12
+    due: 2026-12-12
+    deadline: 2026-12-15
+    action: "STATE pending_production_checks, row FIX-048-W1, has the command and the pass rule."
+
   - id: FIX-049-W1
     story: FIX-049
     title: "An idea horizon NSE's list is silent on is graded from the stock's own closes, and only then"

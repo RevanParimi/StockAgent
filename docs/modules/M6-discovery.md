@@ -57,7 +57,7 @@ from the shelf's fresh ideas at each 16:30 review. Four things hold the rest tog
 | **B-158** | Nothing reads the paper lane's results; "failed" mostly means a new idea's first review; 47 of its 86 stock folders belong to ideas long dropped and are never removed; it costs up to 45 analyses a Saturday outside the budget | no (cost and noise) |
 | **B-159** | The screen cuts to 60 before taking out stocks dived in the last 30 days: 8, 12, 15, 22, 32 of the 42 to 62 candidates on the last five Saturdays **[M]**; the budget of 45 bought 30 dives (29 new) on 28 Nov | latent (how many ideas) |
 | **B-160** | A signal can go dark and nothing says so: the insider signal was dark in the 20 and 27 Nov screens while the job read `ok` (errors empty) and no watchdog check covers it; 29 to 43 of the shortlist (43 of 120 on 27 Nov) had no readable pledge row in each screen since 23 Oct **[M]** | latent (ranking) |
-| **B-161** | A weekday manual run (the PR-037 catch-up is one) reviews "today" in the paper stage, before today's close; confirmed on 2 Dec (`paper.review_date` the run day, 20 reviewed, 25 failed), now FIX-048; what a paper review does with it is not read | no (paper) |
+| **B-161** | A weekday manual run (the PR-037 catch-up is one) reviewed "today" in the paper stage, before today's close (2 Dec: `paper.review_date` the run day, 20 reviewed); fixed on `main` by FIX-048 on 5 Dec, live once deployed | no (paper) |
 
 Also measured and recorded below: all five Saturdays completed with no entry in the run's `errors`; the
 insider signal read all 148, 201 and 293 filings on 31 Oct, 7 and 14 Nov, and left 188 of 458 and 341 of 567 unread
@@ -242,7 +242,8 @@ today). Not deleted either: an idea the shelf rotates out is only flagged.
 A **manual run on a weekday** (the PR-037 catch-up is one) differs from Saturday's in three ways
 **[C]**: the screen's `screen_date` is the newest stored session, so a Monday run rewrites the screen file
 of the Friday before (the earlier version is kept, C2), where a Saturday's is the Friday's too; the
-paper stage reviews `on` itself when it is a trading day (`paper_lane.py:31-35`, B-161); and the bare
+paper stage reviewed `on` itself when it was a trading day, before its close too (B-161; fixed on `main`
+by FIX-048, 5 Dec: it reviews the last session whose close has settled, 19:00 IST on a trading day); and the bare
 judge's 20-in-7-days cap counts the Saturday's rows still inside the window (`bare_judge.py:116-124`),
 so a catch-up on the Wednesday after a Saturday that asked 20 gets none (2 Dec: asked 0, skipped 24). It writes no `job_runs` row.
 
@@ -352,4 +353,4 @@ days after its latest dive, `shelf.py:1055-1072`; a stock sold and bought back n
 | 2 | Is the paper lane worth keeping, and if so what reads it? Nothing does today; it costs analyses, 20.6 MB and live-tree writes | B-158 |
 | 3 | Should the screen skip stocks dived in the last 30 days (and the managed and the shelved) before it cuts to 60, so the budget buys new companies? | B-159 |
 | 4 | Should a dark signal, and a guard that cannot read a third of the shortlist, mark the run `partial` or reach the watchdog? | B-160 |
-| 5 | What does the paper stage do when run before today's close? It reviewed the run day itself (2 Dec: 20 reviewed, 25 failed); what its rows hold is FIX-048's step 1 | B-161 |
+| 5 | Answered and fixed (FIX-048, 5 Dec): the 2 Dec run graded 20 paper rows at prices of 10:22 to 11:27 IST; the stage now waits for a settled close ([receipt](../planning/PI-2026-09/evidence/FIX-048.md)) | B-161 |

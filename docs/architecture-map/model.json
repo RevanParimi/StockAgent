@@ -633,7 +633,7 @@
     "src/backend/shared/pipeline/no_analysis.py",
     "src/backend/shared/schemas/discovery.py"
    ],
-   "lines": 102,
+   "lines": 112,
    "owner": "M6.5",
    "path": "core/discovery/paper_lane.py"
   },
@@ -11250,7 +11250,7 @@
   ]
  },
  "stamp": {
-  "commit": "b8ab73425a9ee3324c4551bbcc13994e6a9bc058",
+  "commit": "7468ad1b563cd836144c03c06d0c7870a1dc51b3",
   "uncommitted_code": true
  },
  "stores": [

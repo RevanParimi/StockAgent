@@ -1,20 +1,16 @@
-# Current handoff - 2026-12-05 (FIX-049 accepted, FIX-048 next; sign in on account a by 7 Dec)
+# Current handoff - 2026-12-05 (FIX-048 done, TOKEN-3 next; sign in on account a by 7 Dec)
 
 ## Now
 
-- **[FIX-049](evidence/FIX-049-review.md) accepted** (`387fa17`): an idea horizon NSE lists
-  nothing for is graded from its own closes (`FIX-049-W1` 7 Dec; B-211). Next FIX-048.
-  **[FIX-044](evidence/FIX-044-review.md) accepted** (`3b080d8`): an older day no longer moves the
-  regime (`FIX-044-W1` 5 Jan; B-210). **[FIX-045](evidence/FIX-045-review.md) accepted** (`425727e`):
-  the analyst's digest holds the latest-learned guidance and newest observation (`FIX-045-W1`
-  14 Dec; B-209). **[FIX-043](evidence/FIX-043-review.md) accepted** (`f414cdd`): a dimension the model marks "no data" leaves the composite and counts
-  missing at the gate (`FIX-043-W1` 14 Dec; step 1 at your word). **[TOKEN-2](evidence/TOKEN-2.md) done:** a phase hands over past 200,000 tokens and is metered
-  (`TOKEN-2-W1` 7 Dec).
+- **Accepted 5 Dec** (receipts in evidence/): FIX-048 (the paper stage reviews the last session
+  settled by 19:00 IST; `W1` 12 Dec; [FIX-052](stories/FIX-052.md) before 2 Jan), FIX-049 (`W1` 7 Dec; B-211), FIX-044 (`W1` 5 Jan;
+  B-210), FIX-045 (`W1` 14 Dec; B-209), FIX-043 (`W1` 14 Dec; step 1 at your word), TOKEN-2 (a
+  phase hands over past 200,000 tokens; `W1` 7 Dec).
 - **Deployed 5 Dec 00:36** (`45927ab`: ATLAS-6 to 8, FIX-037, FIX-039 to FIX-041, TOKEN-1; `/health`
   200). **CI red** (run 47404832535), not reproduced here ([FIX-051](evidence/FIX-051.md)): the job
   now names each failure.
 - **PR-037's catch-up (2 Dec):** the shelf is full at 45, about 18 wait to be bought
-  ([receipt](evidence/PR-037-implementation.md); [FIX-048](stories/FIX-048.md), B-162).
+  ([receipt](evidence/PR-037-implementation.md); B-162).
 - **Deployed 3 Dec:** FIX-047 (`W1` from Sat 5 Dec 16:00; no row yet is not a fail), SHADOW-1
   (nothing bought; `W1` 7 Dec, `R1` 4 Apr 2027; B-151). **Live:** YARD-1 (`W1` 7 Dec; B-150),
   FLOOR-1 (cash above ₹10,000 in NIFTYBEES; `W1` 8 Dec; B-145 to B-147). FLOOR-2 in shadow (B-149
@@ -25,13 +21,12 @@
   runs. B-80, B-82.
 - **Watches not yet read:** `LOG-2-W1`, `W2`, `W3`'s last line. `SA-035-W1` passes so far, not
   closed. `PR-014-D1` needs its own phase, before PR-019 (deadline 15 Dec).
-- **Order (your 5 Dec word, in STATE's rows):** before the 14 Dec review
-  FIX-042 (at its replay word), FIX-048; TOKEN-3, then TOKEN-4 (cards in autopilot/cards,
-  CLAUDE.md §9); SA-036, SA-042 (ask
-  before signing up for its alert channel); after the review PR-020, PR-019, then PR-044 and
-  `PR-032-B1` once `PR-043-W2` is read; then STATE order. ATLAS-9 at your word.
-- **Git:** `main` is `origin/main` plus FIX-051, FIX-050, TOKEN-2, FIX-043 to FIX-045, FIX-049:
-  push pending (00:10 Sun 6 Dec), then `check_github_ci.py` (`FIX-051-W1`) and the deploy.
+- **Order (your 5 Dec word, in STATE's rows):** next TOKEN-3, TOKEN-4 (FIX-042 at its replay word);
+  SA-036, SA-042 (ask before signing up for its alert channel); after the 14 Dec review PR-020,
+  PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order, FIX-052 first.
+  ATLAS-9 at your word.
+- **Git:** `main` is `origin/main` plus FIX-051, FIX-050, TOKEN-2, FIX-043 to FIX-045, FIX-048,
+  FIX-049: push pending (00:10 Sun 6 Dec), then `check_github_ci.py` (`FIX-051-W1`) and the deploy.
   FIX-042's code waits on `story/FIX-042`.
 
 ## Waits for you
@@ -76,6 +71,8 @@
 - **On a phone:** guide 11-M (`PR-040-W1`), 11-N, 11-O, 11-H to 11-J (`PR-001-E1`); PR-007's
   reasons (11-Q: keep three examples; 64 earlier trades worded 2 Dec); the map's walk-through (11-P). Your re-run of FIX-032's
   probe (`FIX-032-W1`). ATLAS-9 waits for "retire the 3D map".
+- **Optional (FIX-052 step 4):** "restore the paper hint files" (7 restored, 6 removed in
+  production); silence leaves them until January's forecast.
 - **Deferred by you, 28 Nov:** PR-048's five choices; removing the `/analytics` feed (SA-032).
 - **Also optional:** lenses after the bench, at your word (B-61); removing the weekly
   off-site-copy watchdog line; anything to keep on LOG-2's

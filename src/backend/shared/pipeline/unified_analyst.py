@@ -277,8 +277,51 @@ _MAX_LIST_ITEMS = 5
 SECTOR_ANSWER_KEY = "sector_key"
 
 
+# FIX-043: "no data" is a field of its own in each dimension's block, not a
+# sentence in its risks. `NO_DATA_KEY: true` says the bundle held nothing for
+# the whole dimension; on the sector paths `NO_DATA_SUB_SCORES_KEY` names the
+# sub-scores that had none, and a dimension is missing only when all of them
+# are named. A missing dimension is errored with `NO_DATA_ERROR`, so the
+# aggregator leaves it out of the composite and the decision gate counts it
+# missing (as for a block the answer lacks).
+NO_DATA_KEY = "no_data"
+NO_DATA_SUB_SCORES_KEY = "no_data_sub_scores"
+NO_DATA_ERROR = "no_data"
+
+
 def _clamp(value: float, lo: float = 0.0, hi: float = 1.0) -> float:
     return max(lo, min(hi, value))
+
+
+def _unit_score(value: object) -> float | None:
+    """FIX-043 (B-124): `value` as a score if it is a number from 0 to 1 (a
+    number written as text, "0.6", is still used), else None. `true`/`false`,
+    "NaN", NaN, infinities, words ("high") and numbers outside [0, 1] (7 on a
+    ten-point scale, 1.7) are not scores: never clamped or defaulted into one."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, str):
+        try:
+            value = float(value)
+        except ValueError:
+            return None
+    if not isinstance(value, (int, float)):
+        return None
+    score = float(value)
+    if score != score or not 0.0 <= score <= 1.0:  # NaN, ±inf, out of range
+        return None
+    return score
+
+
+def _no_data_sub_scores(block: dict, fields: typing.Iterable[str]) -> list[str]:
+    """FIX-043: the sub-score names the block marks as having no data, in the
+    sub-score model's order. Unknown names and a value that is not a list
+    are ignored."""
+    named = block.get(NO_DATA_SUB_SCORES_KEY)
+    if not isinstance(named, list):
+        return []
+    marked = {n for n in named if isinstance(n, str)}
+    return [f for f in fields if f in marked]
 
 
 # _salvage_truncated_json moved to services/clients/llm_client.py (shared with
@@ -588,22 +631,55 @@ class UnifiedAnalyst:
             summary="Dimension failed to parse from unified analyst response — neutral fallback.",
         )
 
+    def _no_data_output(
+        self, output_cls: type[AgentOutput], ticker: str, no_data_sub_scores: list[str]
+    ) -> AgentOutput:
+        """FIX-043: the model said the bundle held no data for this dimension.
+        Errored, so it is left out of the composite and counted missing by
+        the gate; the model's score for it, if any, is not kept."""
+        return output_cls(
+            agent=output_cls.model_fields["agent"].default,
+            ticker=ticker,
+            overall_score=0.5,
+            error=NO_DATA_ERROR,
+            data_freshness="unified_analyst",
+            summary="No data in the bundle for this dimension — not scored.",
+            no_data_sub_scores=no_data_sub_scores,
+        )
+
     def _parse_dimension(
         self, dim: str, block: dict, output_cls: type[AgentOutput], ticker: str, spec: SectorSpec
     ) -> AgentOutput:
-        score = _clamp(float(block.get("score", 0.5)))
+        sub_scores_model = _resolve_sub_scores_model(output_cls)
+        sub_fields = list(sub_scores_model.model_fields) if sub_scores_model is not None else []
+        no_data_subs = _no_data_sub_scores(block, sub_fields)
+
+        # FIX-043: a dimension the model marks as having no data is not scored:
+        # by its own flag, or on a sector path when every sub-score is marked.
+        # A part-marked one keeps the model's dimension score (the prompt asks
+        # it to judge the dimension from the sub-scores that had data).
+        if block.get(NO_DATA_KEY) is True or (sub_fields and len(no_data_subs) == len(sub_fields)):
+            return self._no_data_output(output_cls, ticker, no_data_subs)
+
+        # FIX-043 (B-124): a block with no score, or one that is not a number
+        # from 0 to 1, is errored (the caller's parse_error), never 0.5 or 1.0.
+        score = _unit_score(block.get("score"))
+        if score is None:
+            raise ValueError(
+                f"score is not a number from 0 to 1 ({str(block.get('score'))[:40]!r})")
 
         sub_scores_obj = None
-        sub_scores_model = _resolve_sub_scores_model(output_cls)
         if sub_scores_model is not None:
-            raw_sub_scores = block.get("sub_scores") or {}
+            raw_sub_scores = block.get("sub_scores")
+            if not isinstance(raw_sub_scores, dict):
+                raw_sub_scores = {}
             resolved: dict[str, float] = {}
-            for field_name in sub_scores_model.model_fields:
-                raw_val = raw_sub_scores.get(field_name)
-                if raw_val is None:
-                    resolved[field_name] = score
-                else:
-                    resolved[field_name] = _clamp(float(raw_val))
+            for field_name in sub_fields:
+                # FIX-043 (B-124): a sub-score that is absent or not a number
+                # from 0 to 1 takes the dimension's score; it no longer errors
+                # the whole dimension. Sub-scores are recorded, not composited.
+                sub = _unit_score(raw_sub_scores.get(field_name))
+                resolved[field_name] = score if sub is None else sub
             sub_scores_obj = sub_scores_model(**resolved)
 
         key_positives = list(block.get("key_positives") or [])[:_MAX_LIST_ITEMS]
@@ -630,6 +706,7 @@ class UnifiedAnalyst:
             bear_case_if=str(block.get("bear_case_if", ""))[:_TEXT_FIELD_CAP],
             what_changed=str(block.get("what_changed", ""))[:_TEXT_FIELD_CAP],
             data_confidence=confidence,
+            no_data_sub_scores=no_data_subs,
         )
 
         if spec.has_valuation_extras and dim == _VALUATION_EXTRA_DIMENSION:

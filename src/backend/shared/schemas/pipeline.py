@@ -149,6 +149,10 @@ class AgentOutput(BaseModel):
         default=0.5, ge=0.0, le=1.0,
         description="0.3=sparse data/inference; 0.7=multiple data points; 1.0=direct verified data"
     )
+    # FIX-043: the sub-scores the analyst marked as having no data in the
+    # bundle (sector paths). All of a dimension's marked: the dimension is
+    # errored "no_data" and not scored.
+    no_data_sub_scores: list[str] = Field(default_factory=list)
 
 
 class SalesDemandOutput(AgentOutput):

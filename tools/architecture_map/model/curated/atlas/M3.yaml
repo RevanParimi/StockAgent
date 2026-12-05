@@ -69,18 +69,18 @@ chapters:
       title: What the parser makes of an odd answer
       note: A made-up general-path answer with a different odd shape in each block, run through the real parser. None of these shapes is expected from a good answer.
       steps:
-        - {step: Good blocks, text: "A number or a number written as text is used."}
+        - {step: Good blocks, text: "A number from 0 to 1, or one written as text, is used."}
         - {step: No score, text: "A score of null errors the dimension, and an absent block does too."}
-        - {step: Traps, text: "An empty block counts as 0.5. A score of NaN or true, or one on a ten-point scale, is clamped to 1.0 (backlog B-124). A word such as high errors the dimension."}
+        - {step: Not a score, text: "An empty block, a score of NaN or true, one on a ten-point scale, or a word such as high errors the dimension: it is left out, never read as 0.5 or 1.0 (story FIX-043)."}
       table:
         head: [Dimension, What the model sent, Parsed]
         rows:
           - [business, "score 0.72", "0.72"]
           - [fundamentals, "score as the text 0.65", "0.65"]
           - [valuation, "score null", "errored"]
-          - [technical, "an empty block", "0.5, counted as real"]
-          - [macro, "score NaN", "1.0"]
-          - [risk, "score 7", "1.0"]
+          - [technical, "an empty block", "errored"]
+          - [macro, "score NaN", "errored"]
+          - [risk, "score 7", "errored"]
           - [management, "score 0.6", "0.6"]
           - [earnings, "no block", "errored"]
     check:
@@ -209,7 +209,6 @@ asked:
     q: Are there known faults a reader of a verdict should know about?
     passages:
       - {text: "The aggregator's prompt tells the model every stock is an Indian automobile stock with nine automobile analysts, whichever path ran (story FIX-042). Its effect on scores is not measured.", source: "shared/prompts/signal_aggregator.py::SYSTEM_PROMPT"}
-      - {text: "A dimension the model says it has no data for is still scored and counted (story FIX-043).", source: "unified_analyst.py::UnifiedAnalyst.run · shared/pipeline/signal_aggregator.py::SignalAggregator.run"}
   - id: m3-replay
     at: M3
     q: Can I replay an old verdict to see why it was reached?
@@ -266,7 +265,7 @@ asked:
     at: M3.2
     q: What should the model do for a dimension with no data?
     passages:
-      - {text: "The prompts ask it to score 0.5 and to say there is no real-time data for that dimension among its risks. The score is then counted like any other, and the gate sees a scored dimension (story FIX-043).", source: "sectors/generic/prompts/unified.py::SYSTEM_PROMPT · shared/pipeline/signal_aggregator.py::SignalAggregator.run"}
+      - {text: "Mark it: on the general path no_data is true; on a sector path the sub-scores without data are named, and a dimension whose every sub-score is named has none. Such a dimension is errored, left out of the composite, and the gate counts it missing (story FIX-043).", source: "sectors/generic/prompts/unified.py::SYSTEM_PROMPT · shared/pipeline/unified_analyst.py::UnifiedAnalyst._parse_dimension"}
   - id: analyst-sector-question
     at: M3.2
     q: Can discovery ask the analyst something extra?

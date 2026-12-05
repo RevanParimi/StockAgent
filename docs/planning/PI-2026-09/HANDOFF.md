@@ -1,17 +1,15 @@
-# Current handoff - 2026-12-05 (FIX-043 accepted, FIX-045 next; sign in on account a before 7 Dec)
+# Current handoff - 2026-12-05 (FIX-045 built, review next; sign in on account a by 7 Dec)
 
 ## Now
 
-- **Next: finish [FIX-045](evidence/FIX-045-implementation.md)** (handed over at the context
-  budget: code uncommitted on `story/FIX-045`; the receipt lists the steps), then the order below. **[FIX-043](evidence/FIX-043-review.md)
-  accepted** (`f414cdd`): a dimension the model marks "no data" leaves the composite and counts
-  missing at the gate (`FIX-043-W1` 14 Dec; step 1 at your word). **[TOKEN-2](evidence/TOKEN-2.md) done:** a phase hands over past 200,000 tokens and is metered,
-  from your next "start autopilot" (`TOKEN-2-W1` 7 Dec). **FIX-050 accepted** (`adae3d7`): the
-  repo rate reads "unavailable" until it deploys. [FIX-042](stories/FIX-042.md) (`1024edf`) waits for its
-  replay, [ATLAS-7](stories/ATLAS-7.md) for your search bar.
+- **Next: [FIX-045](evidence/FIX-045-implementation.md)'s fresh review** (below), then the
+  order below. **[FIX-043](evidence/FIX-043-review.md) accepted** (`f414cdd`): a dimension the model marks "no data" leaves the composite and counts
+  missing at the gate (`FIX-043-W1` 14 Dec; step 1 at your word). **[TOKEN-2](evidence/TOKEN-2.md) done:** a phase hands over past 200,000 tokens and is metered
+  (`TOKEN-2-W1` 7 Dec). **FIX-050 accepted** (`adae3d7`): the
+  repo rate reads "unavailable" until it deploys.
 - **Deployed 5 Dec 00:36** (`45927ab`: ATLAS-6 to 8, FIX-037, FIX-039 to FIX-041, TOKEN-1; `/health`
   200). **CI red** (run 47404832535), not reproduced here ([FIX-051](evidence/FIX-051.md)): the job
-  now names each failure; `FIX-051-W1` reads CI after the next push.
+  now names each failure.
 - **PR-037's catch-up (2 Dec):** the shelf is full at 45, about 18 wait to be bought
   ([receipt](evidence/PR-037-implementation.md); [FIX-048](stories/FIX-048.md), B-162).
 - **Deployed 3 Dec:** FIX-047 (`W1` from Sat 5 Dec 16:00; no row yet is not a fail), SHADOW-1
@@ -28,9 +26,9 @@
   FIX-042 (at its replay word), FIX-045, FIX-044, FIX-049, FIX-048; SA-036, SA-042 (ask
   before signing up for its alert channel); after the review PR-020, PR-019, then PR-044 and
   `PR-032-B1` once `PR-043-W2` is read; then STATE order. ATLAS-9 at your word.
-- **Git:** `main` is `origin/main` plus FIX-051, FIX-050, TOKEN-2, FIX-043: push pending
-  (00:10 Sun 6 Dec), then `check_github_ci.py` (`FIX-051-W1`) and the deploy. FIX-042's code
-  waits on its `story/` branch (its merge rebuilds the map and merges `M3.yaml` by hand).
+- **Git:** `main` is `origin/main` plus FIX-051, FIX-050, TOKEN-2, FIX-043, FIX-045's records:
+  push pending (00:10 Sun 6 Dec), then `check_github_ci.py` (`FIX-051-W1`) and the deploy.
+  FIX-042's and FIX-045's code wait on `story/` branches.
 
 ## Waits for you
 
@@ -85,6 +83,12 @@ Commands and pass rules: STATE `pending_production_checks`; dates: `config/miles
 phase brief lists the due ones. Past their deadline
 since 4 Dec: `CLEAN-004-W1`, `FIX-017-W1`, `PR-042-W0` (extend or close).
 `PR-014-D1`, `R1`, `R2` keep their dates (capital changes on the deposit day: their baseline note).
+
+## 5 Dec, evening (autopilot): FIX-045 built, its review next
+
+- **Autopilots `1205-1756-p1`, `1205-1810-p2`** ([receipt](evidence/FIX-045-implementation.md)): the
+  analyst's digest has the newest guidance (25 of 25, was 2) and observation (37 of 37, was 3);
+  the thesis drops in 3 of 22; the dossier follows the 18,000 cut.
 
 ## 3 Dec, late night (autopilot): FIX-042 built, its replay waits
 

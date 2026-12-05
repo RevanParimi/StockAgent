@@ -7,6 +7,22 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## 5 Dec, evening (autopilot): three 'Now' bullets as they stood before FIX-045's build
+
+- **Next: finish [FIX-045](evidence/FIX-045-implementation.md)** (handed over at the context
+  budget: code uncommitted on `story/FIX-045`; the receipt lists the steps), then the order below. **[FIX-043](evidence/FIX-043-review.md)
+  accepted** (`f414cdd`): a dimension the model marks "no data" leaves the composite and counts
+  missing at the gate (`FIX-043-W1` 14 Dec; step 1 at your word). **[TOKEN-2](evidence/TOKEN-2.md) done:** a phase hands over past 200,000 tokens and is metered,
+  from your next "start autopilot" (`TOKEN-2-W1` 7 Dec). **FIX-050 accepted** (`adae3d7`): the
+  repo rate reads "unavailable" until it deploys. [FIX-042](stories/FIX-042.md) (`1024edf`) waits for its
+  replay, [ATLAS-7](stories/ATLAS-7.md) for your search bar.
+- **Deployed 5 Dec 00:36** (`45927ab`: ATLAS-6 to 8, FIX-037, FIX-039 to FIX-041, TOKEN-1; `/health`
+  200). **CI red** (run 47404832535), not reproduced here ([FIX-051](evidence/FIX-051.md)): the job
+  now names each failure; `FIX-051-W1` reads CI after the next push.
+- **Git:** `main` is `origin/main` plus FIX-051, FIX-050, TOKEN-2, FIX-043: push pending
+  (00:10 Sun 6 Dec), then `check_github_ci.py` (`FIX-051-W1`) and the deploy. FIX-042's code
+  waits on its `story/` branch (its merge rebuilds the map and merges `M3.yaml` by hand).
+
 ## 5 Dec, afternoon (autopilot): FIX-043 built, its review next
 
 - **Autopilot `1205-1446-p5`** ([receipt](evidence/FIX-043-implementation.md)): a dimension

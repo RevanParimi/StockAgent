@@ -1,0 +1,103 @@
+{
+  "story": "FIX-045",
+  "baseline": "d820597",
+  "revision": "0ef1285",
+  "hash_convention": "git blob bytes after .gitattributes normalization (CRLF->LF for text, binary unchanged); verify with scripts/docs/kt_manifest.py verify",
+  "files": [
+    {
+      "path": "CODEBASE.md",
+      "git_blob": "315b6df7d51c9d022721f656ef762fd6917f0d4f",
+      "sha256": "46853493b0f638820d49511929c6b883db309b6862225171e802a5f5437d8c03"
+    },
+    {
+      "path": "docs/AGENTIC_DESIGN.md",
+      "git_blob": "7f10cff28827759ce384ef62ea4fd752614a6087",
+      "sha256": "6076af63ef565a6715a2f2d07c62be368b7048f23a9627edc319cfca5a6c238f"
+    },
+    {
+      "path": "docs/RL_DESIGN.md",
+      "git_blob": "24c5e3cf57a3ac4c8a9bc5222846bc0dc2d153b3",
+      "sha256": "4cc3bd054168866b1a31674818d27f5771f7ea138150f80ebeb425abb25333c8"
+    },
+    {
+      "path": "docs/architecture-map/TREES.md",
+      "git_blob": "a3b757e0b6cacbbada150498f9dc2d360337e4e9",
+      "sha256": "e8456dc0b4a38f7e26cde5da6ad14254ec680d4ef7ad94cb7b6d1523774427a0"
+    },
+    {
+      "path": "docs/architecture-map/atlas.html",
+      "git_blob": "4086a3b0a320ed5ec5aa05b59b289da731c04308",
+      "sha256": "c99b7731bda2885950fe8139d55036bf231e687afd2eeb8560fdfd2807777c28"
+    },
+    {
+      "path": "docs/architecture-map/index.html",
+      "git_blob": "e90e3ff5a30d5b4ea7f6dce23182b822c70d982c",
+      "sha256": "8f94aa9377044116d52f28fe821252c1508d4f66a8e1a4605152ebc56bc9bb4c"
+    },
+    {
+      "path": "docs/architecture-map/model.json",
+      "git_blob": "79a8d94cf81afb2549cb7b0689c66ddacb142b8b",
+      "sha256": "f6531e93728ba07736ecbbe6ecd33cb202c1f7626442dcdb1739ea25b5d37154"
+    },
+    {
+      "path": "docs/modules/M2-data.md",
+      "git_blob": "315dbbe9eebaa64adfcc299ff704c972edc4675e",
+      "sha256": "b862fe1adb20e1a981f896b2b33c559cbd6e3c30c348a95acfafa2b117e57d69"
+    },
+    {
+      "path": "docs/modules/M3-research.md",
+      "git_blob": "e5c09918d36691f95ab2877fca9c1233c1491129",
+      "sha256": "9506254ddabb5f64e6ac434f391d5d1654742e3424a1d61d574ebdf1adab753c"
+    },
+    {
+      "path": "docs/modules/M4-learning.md",
+      "git_blob": "3c94fc76a8b1130102b80ff93f7759c39d4dc75d",
+      "sha256": "3bf2b84354e6e05931977f0450d01ae56ef0a6a53c3bae1bd28f944bcf3e897d"
+    },
+    {
+      "path": "scripts/fix045_replay.py",
+      "git_blob": "892af5d281821c56ea19d055f320d5c05d6baaf4",
+      "sha256": "645177778360e7955a0ee2fc13bc2c460fdbb4b50a88d06ccd10072ee4c2f3f2"
+    },
+    {
+      "path": "services/data/context/bundle_builder.py",
+      "git_blob": "8a97b4bac99281bd1eedfe21b079f2ea4bea6b88",
+      "sha256": "c7cc64731714f39e72ff7a0b2f7a1666d7714ffbf7744be5979306fbc13a802e"
+    },
+    {
+      "path": "src/backend/shared/schemas/dossier.py",
+      "git_blob": "4e6e51e5f6064491f249db4e91d9b78e278cadef",
+      "sha256": "d2e049a05d6fd56d75e6fb393de9c47db6578ef1951336003bd6369fe9c9512c"
+    },
+    {
+      "path": "tests/unit/test_bundle_builder.py",
+      "git_blob": "2aa1d8f3757e59a8308a86e028a6bdfd07d6f561",
+      "sha256": "acf4893a0b727c4c425c8870fa5cc772b8f343d58377754be33de02331ef6248"
+    },
+    {
+      "path": "tests/unit/test_dossier_digest_fix045.py",
+      "git_blob": "bf138d881ba4a1d437353a94e09e8f6560795365",
+      "sha256": "670626bb8f0d0a044952ad2d8c98bbb17b0d7ba2131427edcbe8b5455155c0b1"
+    },
+    {
+      "path": "tests/unit/test_fix045_replay.py",
+      "git_blob": "bd55c00347bcfbfcf14ce549fc82ecdf4f2894d6",
+      "sha256": "d3e8f9bcfa0f290145dbd93d340ee8a9c55e1f89ec878d201d4809b832d5e824"
+    },
+    {
+      "path": "tests/unit/test_lenses_pr032.py",
+      "git_blob": "a51863d780afd96684169b7694d634d7b6c70fa7",
+      "sha256": "5068df7f80501d54af83b2ec680723e83d1510fc4d3651f9acba862da9a512d8"
+    },
+    {
+      "path": "tools/architecture_map/model/curated/atlas/M2.yaml",
+      "git_blob": "73ca06f2b6f71546c9168f2f628187c35e9daa5c",
+      "sha256": "5df05783c50af8a95197048d28d7f435de257287b20d15b368359e66f06826e0"
+    },
+    {
+      "path": "tools/architecture_map/model/curated/modules/M04-learning.yaml",
+      "git_blob": "5cd28c42f4c162a72fa7893885d0a5e0a01d77fe",
+      "sha256": "3ec0ee409fec3aec288282601a4bd66bb4bc2796ec87f2111a0d8df249c409f4"
+    }
+  ]
+}

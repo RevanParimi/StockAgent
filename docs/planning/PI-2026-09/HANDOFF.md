@@ -1,7 +1,9 @@
-# Current handoff - 2026-12-05 (FIX-048 done, TOKEN-3 next; sign in on account a by 7 Dec)
+# Current handoff - 2026-12-06 (TOKEN-3 handed over; sign in on account a by 7 Dec)
 
 ## Now
 
+- **TOKEN-3 in progress** ([receipt](evidence/TOKEN-3.md), "Owed"): cost meter and lean-start A/B
+  built in `autopilot/`, **switched off**; the Opus check of that Sonnet code and the suite are owed.
 - **Accepted 5 Dec** (receipts in evidence/): FIX-048 (the paper stage reviews the last session
   settled by 19:00 IST; `W1` 12 Dec; [FIX-052](stories/FIX-052.md) before 2 Jan), FIX-049 (`W1` 7 Dec; B-211), FIX-044 (`W1` 5 Jan;
   B-210), FIX-045 (`W1` 14 Dec; B-209), FIX-043 (`W1` 14 Dec; step 1 at your word), TOKEN-2 (a
@@ -21,12 +23,12 @@
   runs. B-80, B-82.
 - **Watches not yet read:** `LOG-2-W1`, `W2`, `W3`'s last line. `SA-035-W1` passes so far, not
   closed. `PR-014-D1` needs its own phase, before PR-019 (deadline 15 Dec).
-- **Order (your 5 Dec word, in STATE's rows):** next TOKEN-3, TOKEN-4 (FIX-042 at its replay word);
+- **Order (your 5 Dec word, in STATE's rows):** next TOKEN-3, TOKEN-4 once it decides (FIX-042 at its word);
   SA-036, SA-042 (ask before signing up for its alert channel); after the 14 Dec review PR-020,
   PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order, FIX-052 first.
   ATLAS-9 at your word.
 - **Git:** `main` is `origin/main` plus FIX-051, FIX-050, TOKEN-2, FIX-043 to FIX-045, FIX-048,
-  FIX-049: push pending (00:10 Sun 6 Dec), then `check_github_ci.py` (`FIX-051-W1`) and the deploy.
+  FIX-049: the runner pushes in the window (from 00:10 Sun 6 Dec), then `check_github_ci.py` (`FIX-051-W1`) and the deploy.
   FIX-042's code waits on `story/FIX-042`.
 
 ## Waits for you

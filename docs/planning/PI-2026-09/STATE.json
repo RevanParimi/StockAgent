@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "pi": "PI-2026-09",
-  "updated_at": "2026-12-05",
+  "updated_at": "2026-12-06",
   "baseline_commit": "9a805878ed19c0cda7833d5b897ac05ee407436d",
   "audit": {
     "status": "complete",
@@ -10,7 +10,7 @@
   },
   "active_task": "TOKEN-3",
   "next_task": "TOKEN-3",
-  "next_phase": "5 Dec: FIX-048 done (light, accepted without a fresh-session review; not deployed; FIX-048-W1 12 Dec): the paper stage reviews the last session settled by 19:00 IST. NEXT: TOKEN-3 (light; card stories/TOKEN-3.md). Then TOKEN-4, SA-036, SA-042 (FIX-042 at its replay word); PR-020, PR-019 after the 14 Dec review. FIX-052 (B-142) before 2 Jan. Account a's sign-in ends 7 to 10 Dec. Push pending (00:10 Sun 6 Dec). Read HANDOFF.md.",
+  "next_phase": "6 Dec: TOKEN-3 in_progress (handed over, 1205-2337-p6; evidence/TOKEN-3.md 'Owed'): meter and A/B built in autopilot/, LEAN_START off. NEXT (resume TOKEN-3, light): Opus check at xhigh of that diff, autopilot tests, full suite and guards, set LEAN_START ab, add TOKEN-3-W1, block it until --ab is ready. Then SA-036, SA-042 (FIX-042 at its replay word; TOKEN-4 after TOKEN-3 decides); PR-020, PR-019 after 14 Dec. FIX-052 before 2 Jan. Account a's sign-in ends 7 to 10 Dec. Read HANDOFF.md.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -4182,17 +4182,17 @@
       "points": 3,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "in_progress",
       "origin": "The owner, 5 Dec 2026 ('write them in stories'; 'on test, don't wait for me for anything'; project CLAUDE.md section 9): card autopilot/cards/TOKEN-3.md, copied to stories/TOKEN-3.md by autopilot 1205-2250-p4.",
       "depends_on": [],
       "lane": "light",
       "review_lane": "light: autopilot tooling (no buy, sell, size, grade, ledger or access change); accepted in its own conversation on the full suite and the guards; it decides by its card's pass rule without asking",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/TOKEN-3.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
         "status": "pending_observation",
-        "evidence": "Not built."
+        "evidence": "Built in autopilot/ (meter; A/B switched off); Opus check, suite and the A/B owed."
       },
       "blocked_reason": null
     },
@@ -6715,6 +6715,7 @@
     {"date": "2026-12-05", "event": "FIX-049 IMPLEMENTED -> review_required (autopilot 1205-2153-p2, code-server, Opus 5.5 at xhigh, from 21:53 IST, finishing 1205-2138-p1's handover; receipt evidence/FIX-049-implementation.md). story/FIX-049 = 9886013 on b8ab734 (one commit; diff e14baa3b, manifest 79b6ba97, 9 files, mismatches []). Whole-diff self-review, no code change: a failed NSE read stays None (TEMPORARY), only an answered empty list or a dated late list under 20 rows is read from the closes; the trigger is appended last and no positional reader reads idea rows; grade_due sums only graded, skipped and already_present. KT and M11 say the rule; map regenerated, Atlas rebuilt. 9 of 11 story tests fail on the old code (re-run); focused 874 passed; guards OK; full suite PASS (main 9,383 passed, browser 62) through the memory guard. FIX-049-W1 proposed. Nothing pushed. Next FIX-049's fresh review."},
     {"date": "2026-12-05", "event": "FIX-049 ACCEPTED by its fresh review -> done (autopilot 1205-2236-p3, code-server, Opus 5.5 at xhigh, from 22:36 IST; receipt evidence/FIX-049-review.md). Reviewed story/FIX-049 = 9886013 on b8ab734: digest e14baa3b and manifest 79b6ba97 verified, mismatches []. 9 reviewer cases worked by hand through the real grading (a halving on the horizon day refused, on the entry session graded; late lists past the horizon, with an unread row or a demerger, with a listed bonus the day after entry; undated rows wait; a real holiday); the readers of the triggers traced; production read-only: HEG's empty NSE lists hide two raw moves (-80.7%, -62.6%) the closes check refuses. 9 of 11 story tests fail on the old code; focused 606 passed; guards OK; the map matches on the merge. No critical, high or medium finding: L1 (an unlisted 1:2 bonus on an upper-band ex-day passes; an empty list is not always complete; B-211), L2 (human case 09-O added), O1-O3 recorded. Merged as 387fa17, not deployed; watch FIX-049-W1 from 7 Dec. Handed over at the context budget after the records (TOKEN-2). Nothing pushed. Next FIX-048."},
     {"date": "2026-12-05", "event": "FIX-048 built, handed over at the context budget (TOKEN-2), in_progress (autopilot 1205-2250-p4, code-server, Sonnet 5.5 at high, from 22:50 IST; receipt evidence/FIX-048.md). Step 1, production read-only: the 2 Dec catch-up wrote 20 paper rows at 10:22-11:27 IST prices (18 off the final close by over 0.05%, max 3.19%; no direction label differs) and 19 hint files into the live tree, none from a part-day price; 13 sit beside a live December forecast and 7 replaced the 1 Dec live hints: B-142's trigger, card FIX-052. Built: run_paper_reviews reviews the last session settled by 19:00 IST. 9 of 14 new cases fail on the old code; an Opus check of the diff (nothing above low, fixed or recorded). TOKEN-3 and TOKEN-4 cards copied and rows added. Owed: guards, full suite, commit."},
-    {"date": "2026-12-05", "event": "FIX-048 done, accepted without a fresh-session review (light; autopilot 1205-2310-p5, code-server, Sonnet 5.5 at high, from 23:10 IST, finishing 1205-2250-p4's handover): whole-diff self-review, no code change (code and test digest fc360cfb), CI guards OK; full suite through the memory guard (result in evidence/FIX-048.md). Not deployed; FIX-048-W1 from 12 Dec; next TOKEN-3."}
+    {"date": "2026-12-05", "event": "FIX-048 done, accepted without a fresh-session review (light; autopilot 1205-2310-p5, code-server, Sonnet 5.5 at high, from 23:10 IST, finishing 1205-2250-p4's handover): whole-diff self-review, no code change (code and test digest fc360cfb), CI guards OK; full suite through the memory guard (result in evidence/FIX-048.md). Not deployed; FIX-048-W1 from 12 Dec; next TOKEN-3."},
+    {"date": "2026-12-06", "event": "TOKEN-3 in progress, handed over at the context budget (autopilot 1205-2337-p6, Sonnet 5.5 at high): per-story meter built and checked against the card's 5 Dec table (within 0.1M); fixed start measured (lean without the Artifact tool saves 11.3K tokens); the A/B built in autopilot/ and left off until the Opus check; 55 token tests OK; evidence/TOKEN-3.md."}
   ]
 }

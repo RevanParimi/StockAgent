@@ -502,7 +502,10 @@ class TestBlockIsNotASection:
         on, _ = _build(wire, "generic", "Steel")
         text = on.to_prompt_text()
         assert text.startswith(f"## INDUSTRY\n{on.industry_block}\n\n")
-        assert len(text) == len(on.industry_block) + len("## INDUSTRY\n\n\n") + 50
+        # FIX-045: the dossier's block follows the cut sections, outside the cap.
+        dossier = f"\n\n## DOSSIER\n{on.sections['dossier']}"
+        assert text.endswith(dossier)
+        assert len(text) == len(on.industry_block) + len("## INDUSTRY\n\n\n") + 50 + len(dossier)
 
     def test_no_status_no_health_count_never_essential(self, wire, monkeypatch):
         from services.data.stores.data_health import build_record, essential_sections

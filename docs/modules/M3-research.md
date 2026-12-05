@@ -127,8 +127,8 @@ Its verdict was the same at every change of path **[M]**. B-128.
 
 ### 1.4 The unified analyst (M3.2)
 
-**In:** the bundle's text (M2.2): ten sections, each cut at 2,500 characters and the whole at
-18,000; the system and user prompts of the path (`sectors/<sector>/prompts/unified.py`).
+**In:** the bundle's text (M2.2): ten sections, each cut at 2,500 characters, the nine before the
+dossier together at 18,000 and the dossier's digest after them; the system and user prompts of the path (`sectors/<sector>/prompts/unified.py`).
 **Call:** reasoning tier, temperature 0.2, at most 6,000 output tokens, JSON mode with the
 provider's reasoning off (`unified_analyst.py:493-515`) **[C]**.
 

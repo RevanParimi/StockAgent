@@ -25,8 +25,9 @@ Design notes
   is logged, and `section_status[name]` records `failed:<ExceptionType>`.
 - Each section is capped at `settings.UNIFIED_SECTION_MAX_CHARS`.
 - `SectorDataBundle.to_prompt_text()` renders labelled `## SECTION_NAME`
-  blocks in a fixed order, with the overall result capped at
-  `settings.UNIFIED_BUNDLE_MAX_CHARS`.
+  blocks in a fixed order. The nine before the dossier are capped together at
+  `settings.UNIFIED_BUNDLE_MAX_CHARS`; the dossier's digest follows them,
+  outside the cap (FIX-045).
 - NSE data is NEVER refetched here — it comes from `query.nse_data`,
   populated once by the orchestrator's existing prefetch step.
 - PR-032: on the general path ("generic") with `lenses.enabled` on, the four
@@ -76,6 +77,8 @@ SECTION_ORDER: list[str] = [
     "peers_valuation",
     "dossier",
 ]
+# FIX-045: the last section, rendered after the cap on the others.
+DOSSIER_SECTION = "dossier"
 
 UNAVAILABLE = "unavailable"
 NOT_APPLICABLE = "not_applicable"
@@ -204,7 +207,14 @@ class SectorDataBundle:
     def to_prompt_text(self) -> str:
         """
         Render all sections as labelled `## SECTION_NAME` blocks in
-        SECTION_ORDER, capped overall at settings.UNIFIED_BUNDLE_MAX_CHARS.
+        SECTION_ORDER. The sections before the dossier are capped together at
+        settings.UNIFIED_BUNDLE_MAX_CHARS.
+
+        FIX-045: the dossier's block follows them outside that cap (its text
+        is its digest, at most `rl.dossier_agent_digest_chars`, and like every
+        section at most `UNIFIED_SECTION_MAX_CHARS`), so full earlier sections
+        cannot cut it. When they are under the cap the text is as before; when
+        they fill it they are cut as before, and the dossier still follows.
 
         PR-032: an industry block goes above them as `## INDUSTRY`, outside
         the cap (it is at most `lenses.BLOCK_MAX_CHARS`), so the sections
@@ -212,13 +222,15 @@ class SectorDataBundle:
         """
         parts: list[str] = []
         for name in SECTION_ORDER:
-            text = self.sections.get(name, UNAVAILABLE)
-            parts.append(f"## {name.upper()}\n{text}")
+            if name != DOSSIER_SECTION:
+                parts.append(f"## {name.upper()}\n{self.sections.get(name, UNAVAILABLE)}")
         full_text = "\n\n".join(parts)
 
         max_chars = settings.UNIFIED_BUNDLE_MAX_CHARS
         if len(full_text) > max_chars:
             full_text = full_text[:max_chars]
+        dossier = self.sections.get(DOSSIER_SECTION, UNAVAILABLE)
+        full_text += f"\n\n## {DOSSIER_SECTION.upper()}\n{dossier}"
         if self.industry_block:
             full_text = f"## INDUSTRY\n{self.industry_block}\n\n{full_text}"
         return full_text

@@ -242,7 +242,7 @@ On 29 Nov to 1 Dec 04:00 each of M2's three jobs' recorded runs was `ok` (5 runs
 | `data_fetch.price_history_years` | 10 | history behind technicals |
 | `data_fetch.news_search_recency` / `news_context_recency` | `qdr:m` / `qdr:w` | recency of bundle searches / the review's. **The repo-rate and rubber searches set none [C]** (FIX-040, not deployed: both removed) |
 | `data_fetch.news_context_fallback_search` | true | one extra search when `/news` has nothing recent |
-| `unified_analyst.section_max_chars` / `bundle_max_chars` | 2,500 / 18,000 | where text is cut |
+| `unified_analyst.section_max_chars` / `bundle_max_chars` | 2,500 / 18,000 | where text is cut (the 18,000: the nine sections before the dossier, which follows) |
 | `observability.data_health_essential_sections` | fundamentals, technicals, peers_valuation | what the gate needs |
 | `observability.data_health_price_max_age_days` / `…fundamentals…` | 7 / 200 | when a section is `stale` |
 | `peers.count` / `minimum` / `cache_days` / `max_lookups` | 5 / 3 / 30 / 25 | the peer choice |

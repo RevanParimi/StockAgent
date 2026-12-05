@@ -125,8 +125,14 @@ def test_section_and_bundle_size_caps(query):
         assert len(bundle.sections[name]) <= settings.UNIFIED_SECTION_MAX_CHARS
 
     prompt_text = bundle.to_prompt_text()
-    # Allow small header/label slack over the configured bundle cap.
-    assert len(prompt_text) <= settings.UNIFIED_BUNDLE_MAX_CHARS + 2000
+    # FIX-045: the nine sections before the dossier fill the cap and are cut
+    # at it; the dossier's block follows, whole, outside the cap.
+    head, sep, dossier = prompt_text.rpartition("\n\n## DOSSIER\n")
+    assert sep
+    assert len(head) == settings.UNIFIED_BUNDLE_MAX_CHARS
+    assert dossier == bundle.sections["dossier"]
+    assert len(prompt_text) <= (settings.UNIFIED_BUNDLE_MAX_CHARS + len(sep)
+                                + settings.UNIFIED_SECTION_MAX_CHARS)
 
 
 # ---------------------------------------------------------------------------

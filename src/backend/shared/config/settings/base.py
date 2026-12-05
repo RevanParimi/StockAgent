@@ -261,13 +261,13 @@ BRENT_TICKER: str = "BZ=F"             # Brent Crude Futures (polymer cost proxy
 # RBI_REPO_RATE_MAX_AGE_DAYS when the calendar lists none after it); then the analyst reads
 # "unavailable", the macro section is `stale` and a "[macro] RBI repo rate not told" warning
 # is logged on every analysis until the figure is updated.
-RBI_REPO_RATE_PCT: str = "5.50"
+RBI_REPO_RATE_PCT: str = "6.00"
 RBI_REPO_RATE_STANCE: str = "calibrated tightening"
-RBI_REPO_RATE_DATE: str = "2026-10-07"   # the MPC decision day that set the two lines above
+RBI_REPO_RATE_DATE: str = "2026-12-04"   # the MPC decision day that set the two lines above
 RBI_REPO_RATE_SOURCE: str = (
-    "RBI, Minutes of the MPC meeting of 5 to 7 Oct 2026 (press release 2026-2027/1361, "
-    "21 Oct 2026): repo rate raised by 25 bps to 5.50 per cent, stance changed to "
-    "calibrated tightening"
+    "RBI, Monetary Policy Statement, 2026-27: Resolution of the MPC, 2 to 4 Dec 2026 "
+    "(press release 2026-2027/1638, 4 Dec 2026): the policy repo rate increased by 50 bps "
+    "to 6.00 per cent; the MPC decided to retain the stance of calibrated tightening"
 )
 # The last day of each scheduled MPC meeting, its decision day: RBI's schedule for 2026-27,
 # press release of 23 Mar 2026 (RBI Act, Section 45ZI). Add the next year's when RBI

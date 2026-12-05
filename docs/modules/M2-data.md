@@ -250,7 +250,7 @@ On 29 Nov to 1 Dec 04:00 each of M2's three jobs' recorded runs was `ok` (5 runs
 | `macro_news.enabled` / `retain_days` | true / 90 | the macro feed |
 | `search_shadow.enabled` / `weekly_budget` | true / 200 | the second search |
 | `discovery.history_days` | 550 | price files kept (0 deletes all: B-96) |
-| `RBI_REPO_RATE_PCT` (a code constant, no setting) | "5.25", dated 7 Feb 2026 | the repo rate's fallback (FIX-040, not deployed: `RBI_REPO_RATE_*` hold RBI's 7 Oct 2026 decision, 5.50%, calibrated tightening, the only rate told; `RBI_MPC_DECISION_DATES` is RBI's 2026-27 calendar; update both from RBI's press release) |
+| `RBI_REPO_RATE_PCT` (a code constant, no setting) | "5.25", dated 7 Feb 2026 | the repo rate's fallback (FIX-040, deployed 5 Dec: `RBI_REPO_RATE_*` hold RBI's 4 Dec 2026 decision, 6.00%, calibrated tightening, the only rate told (FIX-050, not deployed; before it 7 Oct, 5.50%); `RBI_MPC_DECISION_DATES` is RBI's 2026-27 calendar; update both from RBI's press release) |
 
 ## 7. How it fails
 

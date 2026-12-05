@@ -12,6 +12,7 @@ the expected lines and dates are spelled out by hand.
 """
 from __future__ import annotations
 
+import re
 from datetime import date, timedelta
 from unittest.mock import patch
 
@@ -226,6 +227,78 @@ def test_shipped_setting_is_consistent():
     assert s.RBI_REPO_RATE_SOURCE.strip()
     on_its_day = macro.get_rbi_repo_rate(today=date.fromisoformat(s.RBI_REPO_RATE_DATE))
     assert on_its_day["status"] == CURRENT
+    assert _source_misses(s.RBI_REPO_RATE_PCT, s.RBI_REPO_RATE_STANCE, s.RBI_REPO_RATE_DATE,
+                          s.RBI_REPO_RATE_SOURCE) == []
+
+
+def test_shipped_figure_stands_until_the_next_scheduled_decision():
+    """FIX-050's acceptance in general form: the shipped figure is told from
+    its own decision day to the eve of the next scheduled one and not on it
+    (with no later day listed, for RBI_REPO_RATE_MAX_AGE_DAYS). For the 4 Dec
+    2026 figure: told 4 Dec 2026 to 4 Feb 2027, old on 5 Feb 2027."""
+    s = macro.settings
+    as_of = date.fromisoformat(s.RBI_REPO_RATE_DATE)
+    later = sorted(d for d in map(date.fromisoformat, s.RBI_MPC_DECISION_DATES) if d > as_of)
+    last = (later[0] - timedelta(days=1) if later
+            else as_of + timedelta(days=int(s.RBI_REPO_RATE_MAX_AGE_DAYS)))
+    for day, expected in ((as_of, CURRENT), (last, CURRENT), (last + timedelta(days=1), OLD)):
+        got = macro.get_rbi_repo_rate(today=day)
+        assert got["status"] == expected, day
+        if expected == CURRENT:
+            assert float(got["repo_rate_pct"]) == float(s.RBI_REPO_RATE_PCT)
+            assert (got["stance"], got["as_of"]) == (s.RBI_REPO_RATE_STANCE, s.RBI_REPO_RATE_DATE)
+
+
+# ---------------------------------------------------------------------------
+# FIX-050 (FIX-040's review, N1): the source quotes what is told, so an
+# update that moves one line and forgets another fails the test above
+# ---------------------------------------------------------------------------
+
+_MONTHS = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
+
+
+def _source_misses(rate, stance, as_of, source) -> list[str]:
+    """What RBI_REPO_RATE_SOURCE does not quote of the figure told: the rate
+    as "N.NN per cent" or "N.NN%", the stance in RBI's words, and the
+    decision day as "4 Dec 2026" (or "4 December 2026")."""
+    text = " ".join(str(source).split()).lower()
+    pct = f"{float(rate):.2f}"
+    day = date.fromisoformat(str(as_of))
+    misses = []
+    if not re.search(rf"(?<![\d.]){re.escape(pct)}(?: per cent|%)", text):
+        misses.append("rate")
+    if " ".join(str(stance).split()).lower() not in text:
+        misses.append("stance")
+    if not re.search(rf"(?<!\d){day.day} {_MONTHS[day.month - 1]}\w* {day.year}\b", text):
+        misses.append("day")
+    return misses
+
+
+# RBI's own words, copied by hand from the two press releases.
+OCT_7_SOURCE = ("RBI, Minutes of the MPC meeting of 5 to 7 Oct 2026 (press release 2026-2027/1361, "
+                "21 Oct 2026): repo rate raised by 25 bps to 5.50 per cent, stance changed to "
+                "calibrated tightening")
+DEC_4_SOURCE = ("RBI, Monetary Policy Statement, 2026-27: Resolution of the MPC, 2 to 4 Dec 2026 "
+                "(press release 2026-2027/1638, 4 Dec 2026): the policy repo rate increased by "
+                "50 bps to 6.00 per cent; the MPC decided to retain the stance of calibrated "
+                "tightening")
+
+
+@pytest.mark.parametrize("rate,stance,as_of,source,misses", [
+    ("5.50", "calibrated tightening", "2026-10-07", OCT_7_SOURCE, []),        # FIX-040's, whole
+    ("6.00", "calibrated tightening", "2026-12-04", DEC_4_SOURCE, []),        # FIX-050's, whole
+    ("5.50", "calibrated tightening", "2026-12-04", OCT_7_SOURCE, ["day"]),   # only the day moved
+    ("5.50", "calibrated tightening", "2026-12-04", DEC_4_SOURCE, ["rate"]),  # rate not copied
+    ("6.00", "neutral", "2026-12-04", DEC_4_SOURCE, ["stance"]),              # stance not copied
+    ("6.00", "calibrated tightening", "2026-10-07", DEC_4_SOURCE, ["day"]),   # day not moved
+    ("6.0", "Calibrated  Tightening", "2026-12-04",
+     "repo rate 6.00%, stance of calibrated tightening, 4 December 2026", []),   # other spellings
+    ("6.00", "calibrated tightening", "2026-12-04",
+     "repo rate 16.00 per cent on 14 Dec 2026; stance of calibrated tightening",
+     ["rate", "day"]),                                                     # inside larger numbers
+])
+def test_the_source_check_catches_a_half_done_update(rate, stance, as_of, source, misses):
+    assert _source_misses(rate, stance, as_of, source) == misses
 
 
 # ---------------------------------------------------------------------------

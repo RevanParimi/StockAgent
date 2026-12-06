@@ -276,14 +276,14 @@ Paths are under `/app/data`, **on the volume**, unless said. The live tree
 | `telemetry.db` | `llm_calls`, `app_logs` warnings, `job_runs` | status page, watches |
 | `core/data/cache/iima_ff/` (**not on the volume**, `factor_regime.py:55`) | factor data, downloaded again after a redeploy | weight adapter |
 
-**The paper lane leaks into the live tree** (B-132). The thesis reviewer writes
-`thesis_calls.jsonl` to a fixed `data/predictions/...` path, and the paper lane runs it
-**[C]**. 20 live folders hold nothing else; **17 are unmanaged paper stocks** with their own
-paper folder. All 33 rows in the 20 are dated Saturdays, 25 Jul to 28 Nov **[M]**.
-
-**It leaks a second way too** (B-142, found 1 Dec by
-ATLAS-4's check): a paper forecast saves its blindspot hints, built from the paper ledger, under
-the live tree, where the live review of the same stock reads them **[C]**.
+**A paper run writes only under the paper root** **[C]**: a paper forecast saves its
+blindspot hints, built from the paper ledger, in the paper store, where the paper review reads
+them, and a paper review's thesis review appends `thesis_calls.jsonl` there too. A live run's
+`thesis_calls.jsonl` stays at the fixed `data/predictions/...` path. **What earlier paper runs
+left in the live tree stays there** **[M]**: 20 live folders that hold only
+`thesis_calls.jsonl` (1 Dec; 17 are unmanaged paper stocks, all 33 rows dated Saturdays,
+25 Jul to 28 Nov; B-132), and 19 December hint files from the 2 Dec paper stage, 7 of them over
+the live forecast's (5 Dec; B-142). January's live forecast writes the live hints again on 1 Jan.
 
 ## 3. Logs it writes
 

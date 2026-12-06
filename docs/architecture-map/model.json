@@ -861,7 +861,7 @@
     "services/clients/llm_client.py",
     "services/data/stores/record_archive.py"
    ],
-   "lines": 563,
+   "lines": 570,
    "owner": "M4.1",
    "path": "core/intelligence/prompt_enhancer/enhancer.py"
   },
@@ -972,7 +972,7 @@
     "services/clients/llm_client.py",
     "services/clients/llm_failures.py"
    ],
-   "lines": 331,
+   "lines": 336,
    "owner": "M4.2",
    "path": "core/intelligence/rl/agents/thesis_reviewer.py"
   },
@@ -1247,7 +1247,7 @@
     "src/backend/shared/schemas/dossier.py",
     "src/backend/shared/schemas/feedback.py"
    ],
-   "lines": 1931,
+   "lines": 1930,
    "owner": "M4.2",
    "path": "core/intelligence/rl/workflows/daily_review.py"
   },
@@ -1274,7 +1274,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/pipeline/no_analysis.py"
    ],
-   "lines": 897,
+   "lines": 898,
    "owner": "M4.1",
    "path": "core/intelligence/rl/workflows/generate_forecast.py"
   },
@@ -7069,7 +7069,7 @@
       },
       {
        "children": [],
-       "text": "paper=True (discovery's paper lane) ─► the same steps with every learning write\ndisabled"
+       "text": "paper=True (discovery's paper lane) ─► the same steps in the paper root: its own\nlessons, hints and thesis lines there; no weights, shared ledgers, regime or re-forecast"
       }
      ],
      "name": "Daily review",
@@ -8844,7 +8844,7 @@
         },
         {
          "children": [],
-         "text": "a weekly paper review (run_daily_review paper=True): graded, no learning writes",
+         "text": "a weekly paper review (run_daily_review paper=True): graded; its lessons stay in the paper root",
          "then": true
         },
         {
@@ -11292,7 +11292,7 @@
   ]
  },
  "stamp": {
-  "commit": "e821ac1fad6c1bc6dec4c78efa02233708936117",
+  "commit": "d09a37ddf0708f446d4a75c01ab9b1404e49fd8a",
   "uncommitted_code": true
  },
  "stores": [
@@ -11358,7 +11358,7 @@
    ]
   },
   {
-   "holds": "envelopes and reviews of shelf ideas, with no learning writes",
+   "holds": "envelopes, reviews, lessons and prompt hints of shelf ideas; nothing that trains the live system",
    "id": "S.paper",
    "name": "Paper-lane predictions",
    "path": "data/rl/paper/predictions/",

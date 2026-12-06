@@ -485,10 +485,8 @@ def generate_forecast(
     """
     # Compass Phase B: paper-lane envelopes live under an ISOLATED store root
     # (spec §6.3) — the real RL tree never sees discovery paper artifacts.
-    store = PredictionStore(
-        ticker, sector=sector,
-        base_dir=settings.PAPER_PREDICTION_DATA_DIR if paper else None,
-    )
+    store_root = settings.PAPER_PREDICTION_DATA_DIR if paper else None
+    store = PredictionStore(ticker, sector=sector, base_dir=store_root)
     cycle_id = store.current_cycle_id()
 
     logger.info("[generate_forecast] Starting forecast for %s | cycle=%s", ticker, cycle_id)
@@ -564,13 +562,16 @@ def generate_forecast(
     ledger = store.load_learning_ledger()
 
     # P4: Generate prompt enhancements from miss_counter and cache for the cycle.
-    # Each agent will load these lazily at run() time via PredictionStore.
+    # This store's daily review reads them into its miss analysis. FIX-052:
+    # saved under the store's own root, so a paper forecast's hints (from the
+    # paper ledger) stay in the paper tree.
     # Non-fatal: if ledger is empty or enhancer fails, the cycle proceeds normally.
     try:
         enhancer = PromptEnhancer()
         enhancements = enhancer.enhance(ticker, ledger, sector=sector, top_n=3)
         if enhancements:
-            enhancer.save_enhancements(ticker, sector, enhancements, cycle_id, ledger)
+            enhancer.save_enhancements(ticker, sector, enhancements, cycle_id, ledger,
+                                       base_dir=store_root)
             logger.info(
                 "[generate_forecast] Prompt enhancements saved for %s cycle %s (%d agents)",
                 ticker, cycle_id, len(enhancements),

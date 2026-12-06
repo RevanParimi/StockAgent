@@ -107,8 +107,8 @@ submodules:
         > ? Step 9   last trading day of the month ─► seasonal validation
       Outcome: completed | degraded (written, on data the gate flagged) | data_gated
       | | skipped | failed
-      paper=True (discovery's paper lane) ─► the same steps with every learning write
-      | disabled
+      paper=True (discovery's paper lane) ─► the same steps in the paper root: its own
+      | lessons, hints and thesis lines there; no weights, shared ledgers, regime or re-forecast
   - id: M4.3
     name: Weights and learning mode
     summary: how a miss would change the weights, and whether it does

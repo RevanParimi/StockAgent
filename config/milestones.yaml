@@ -912,4 +912,4 @@ watches:
     since: 2026-12-07
     due: 2026-12-14
     deadline: 2027-01-15
-    action: "Your setup first (docs/modules/M12-witness-runbook.md); then STATE pending_production_checks, row SA-042-W1, has the reads and the pass rule."
+    action: "Guide 12-X, after your setup (docs/modules/M12-witness-runbook.md); STATE pending_production_checks, row SA-042-W1, has the reads and the pass rule."

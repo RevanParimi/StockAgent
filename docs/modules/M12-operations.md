@@ -34,7 +34,9 @@ backup passed its restore drill; the volume is 12% full **[M]**. Six things matt
    **B-195.**
 4. **Silence does not mean healthy.** The Sunday heartbeat goes by email only, and email has failed
    since 26 Nov (B-156). The heartbeat of 29 Nov failed at the mail server **[M][I]** and the
-   watchdog's run reads `ok`. Nothing outside the product watches it (SA-042). **B-172.**
+   watchdog's run reads `ok`. Nothing outside the product watches it yet: the outside witness
+   (SA-042, section 1.4) is built and stays off until you follow its
+   [runbook](M12-witness-runbook.md) **[C]**. **B-172.**
 5. **The low-balance warning for the model provider cannot fire.** The OpenRouter key has no
    spending limit, so what is left reads "unknown" (both readings, 1 and 2 Dec) **[M][C]**.
    **Setting a monthly limit on the key is yours** (SA-035, decision D3). The refusal alert and the
@@ -85,8 +87,12 @@ something goes wrong
 ├── a deployed story acts wrongly ......... its production watch: next 06:30, then every 7 days
 ├── any other warning or error ............ app_logs ─► backlog ─► daily notice, for 2 days (B-194)
 ├── a web request crashes ................. console and its archive only (B-95)
-└── a background thread crashes ........... Railway's log only (B-95)
-every notice goes to the owner alone: Inbox record, push, email (email failing since 26 Nov)
+├── a background thread crashes ........... Railway's log only (B-95)
+└── one of 10 critical jobs does not run,
+    does not finish, or ends partial/failed  Healthchecks.io ─► Telegram (SA-042; off until
+                                             HC_PING_KEY is set)
+every notice goes to the owner alone: Inbox record, push, email (email failing since 26 Nov);
+the witness's messages come from outside the app, by Telegram
 ```
 
 A job that **catches** its own error and returns `failed` raises no crash alert
@@ -188,6 +194,15 @@ review's partial-output alert reports too.
   read is "dark", unknown, never 0. Readings **[M]**: OpenRouter `ok` on 1 and 2 Dec with **no
   limit**, so nothing left to judge (`provider_budget.py:125-146`, `:326-329`); Serper 28,859
   credits, then 28,398.
+- **The outside witness (SA-042)** **[C]**: ten jobs (`config.yaml` `ops.witness.checks`) ping
+  Healthchecks.io at the start and end of each run, through the job wrapper's hooks
+  (`job_runs.py`, `core/ops/witness.py`). `ok` and a gated run ping success (`ok`,
+  `skipped:gate`); `partial` and `failed` ping `/fail` with a status word such as
+  `partial:ladders 0/5`. Healthchecks.io messages Telegram when a ping is missing or says fail,
+  so it works with the app, its scheduler and email all down. Only the check's slug and the
+  word leave the app; one sender thread, one try, 3 s, never retried, never in the job's way.
+  **Off until `HC_PING_KEY` is set**; the account, the Telegram chat and the variable are
+  yours: [runbook](M12-witness-runbook.md).
 
 ### 1.5 Backups (12.4) **[C][M]**
 
@@ -382,6 +397,8 @@ no job store), so a restart or redeploy across a job's time skips that day's run
 | `LOG_LEVEL` | INFO; unset | section 1.6 |
 | `BACKUP_OFFSITE_TARGET`, `BACKUP_ENCRYPTION_KEY`, `BACKUP_S3_BUCKET`, `BACKUP_OFFSITE_DIR` | unset **[M]** (the other `BACKUP_S3_*` were not read) | off-site copies |
 | `BACKUP_OFFSITE_KEEP` | 30 | off-site rotation |
+| `HC_PING_KEY` | unset (environment only, a secret) | the outside witness: unset, off ([runbook](M12-witness-runbook.md)) |
+| `ops.witness.ping_url`, `.timeout_seconds`, `.checks` | `https://hc-ping.com`, 3, ten jobs | where it pings, how long one try waits, which jobs ping which check |
 | In code: 7 local backups; a streak of 10; a 6-hour throttle | `backup.py:54`, `ops_alerts.py:44-45` | |
 
 The comment above `provider_budget` (`config.yaml:187`) says nothing else reads the readings yet;
@@ -391,11 +408,12 @@ the credits alert does (`ops_alerts.py::_last_reading`).
 
 | Failure | What tells you | What does not |
 |---|---|---|
-| The scheduler does not start, or its worker dies | nothing (`/health` stays `ok`) | B-107, SA-029, SA-042 |
+| The scheduler does not start, or its worker dies | the outside witness, once `HC_PING_KEY` is set: its checks go DOWN on Telegram | `/health` stays `ok` (B-107, SA-029) |
 | A job raises | `job_runs` `failed`; a critical alert | |
 | A job catches its error | `job_runs` `failed`; the backlog, for 2 days | no alert of its own (SA-034) |
-| A job does not run at all (a redeploy across its time, say) | nothing until an output ages (backup: two nights) | SA-034 |
-| The watchdog itself fails | an ERROR line; no heartbeat on Sunday | nothing watches it (SA-042) |
+| A job does not run at all (a redeploy across its time, say) | the witness, for its ten jobs and once its key is set; else nothing until an output ages (backup: two nights) | the other jobs (SA-034) |
+| The watchdog itself fails | an ERROR line; no heartbeat on Sunday; the witness's `ops_watchdog` check, once its key is set | |
+| Healthchecks.io cannot be reached | a warning per dropped ping (`[witness]`) | its checks go DOWN, a false alarm about the jobs; when Healthchecks.io itself is down, no witness message that day |
 | A notice cannot be delivered | a console warning | watchdog notices are not retried (B-195); "delivered" means queued (B-173) |
 | Email dies | outbox dead letters; a backlog warning for 2 days | no message that says "email is down" (B-156, B-172) |
 | A standing fault | the first 2 days | after that, only a spike (B-194) |
@@ -434,6 +452,8 @@ select status, count(*) from error_issues group by status;
 5. `data/backups/backup_status.json`: `last_run_at` last night, `drill.ok` true, `not_archived` empty.
 6. `data/logs/console/`: yesterday's file is a `.log.gz`; today's grows.
 7. Free space on `data/`.
+8. Healthchecks.io's dashboard, once the witness is on: every check green, each last ping with
+   its status word.
 
 ## 9. Open questions
 

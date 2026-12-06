@@ -77,7 +77,8 @@ submodules:
             ?! it raises ─► recorded failed with its error class, then raised again
           > one row in telemetry.db job_runs (when due, started, finished, deploy, commit)
           > its entry in the last-run view ─► GET /scheduler/status "last_runs"
-          > after-run hooks: none yet (SA-042's witness, SA-034's checks)
+          > hooks before and after the run: the outside witness's start and result pings
+          | (M12.3; SA-034's checks will join them)
           a failed write or hook never breaks the job
           a failed run with no detail keeps the earlier detail (detail_from)
           a job crashes ─► error listener ─► one critical alert to the owner

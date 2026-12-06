@@ -183,7 +183,7 @@ money:
     M11.4: {lines: 10, why: "records what other rules would have done; the one record a buy reads (an old idea's model verdict) is the buy door's rule (M6.4)"}
     M12.1: {lines: 15, why: "watches the system and tells the owner"}
     M12.2: {lines: 4, why: "keeps the error backlog"}
-    M12.3: {lines: 11, why: "warns about providers and failures"}
+    M12.3: {lines: 16, why: "warns about providers, failures and jobs gone silent"}
     M12.4: {lines: 7, why: "copies the data and tests the copy"}
     M12.5: {lines: 10, why: "keeps the logs"}
 # The product's own words (ATLAS-8): shown where a text first uses one, on hover and on focus.

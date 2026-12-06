@@ -1632,6 +1632,14 @@
    "path": "core/ops/watchdog/watches.py"
   },
   {
+   "imports": [
+    "core/config/settings/__init__.py"
+   ],
+   "lines": 234,
+   "owner": "M12.3",
+   "path": "core/ops/witness.py"
+  },
+  {
    "imports": [],
    "lines": 0,
    "owner": "M3.1",
@@ -3140,9 +3148,10 @@
   },
   {
    "imports": [
+    "core/ops/witness.py",
     "services/data/stores/job_outcomes.py"
    ],
-   "lines": 203,
+   "lines": 220,
    "owner": "M1.2",
    "path": "services/scheduler/python/job_runs.py"
   },
@@ -3566,7 +3575,7 @@
    "imports": [
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 1257,
+   "lines": 1264,
    "owner": "M1.3",
    "path": "src/backend/shared/config/settings/base.py"
   },
@@ -5136,7 +5145,7 @@
           },
           {
            "children": [],
-           "text": "after-run hooks: none yet (SA-042's witness, SA-034's checks)",
+           "text": "hooks before and after the run: the outside witness's start and result pings\n(M12.3; SA-034's checks will join them)",
            "then": true
           },
           {
@@ -10222,7 +10231,9 @@
       "core/delivery/ops_alerts.py::alert_llm_credits",
       "core/ops/provider_budget.py::run_budget_read",
       "core/ops/provider_budget.py::run_serper_read",
-      "core/ops/provider_budget.py::budget_status"
+      "core/ops/provider_budget.py::budget_status",
+      "core/ops/witness.py::status_word",
+      "core/ops/witness.py::job_finished"
      ],
      "config": [
       "provider_budget.enabled",
@@ -10230,11 +10241,15 @@
       "provider_budget.openrouter.warn_below_days",
       "provider_budget.serper.enabled",
       "provider_budget.serper.warn_below_credits",
-      "provider_budget.serper.warn_below_days"
+      "provider_budget.serper.warn_below_days",
+      "ops.witness.ping_url",
+      "ops.witness.timeout_seconds",
+      "ops.witness.checks"
      ],
      "files": [
       "core/delivery/ops_alerts.py",
-      "core/ops/provider_budget.py"
+      "core/ops/provider_budget.py",
+      "core/ops/witness.py"
      ],
      "id": "M12.3",
      "logic": [
@@ -10297,14 +10312,41 @@
         }
        ],
        "text": "06:25 provider balance read (SA-035): OpenRouter GET /key with the normal key and\nSerper GET /account (its credits), one try each, 10 s, never on the pipeline's path"
+      },
+      {
+       "children": [
+        {
+         "children": [],
+         "ends": true,
+         "kind": "decision",
+         "text": "HC_PING_KEY unset ─► off: nothing queued, no thread, no connection"
+        },
+        {
+         "children": [],
+         "text": "start of a run ─► /start; its end ─► success: ok \"ok\", skipped_by_gate\n\"skipped:gate\" (a gated job never pages); partial or failed ─► /fail with the\nreason (\"partial:ladders 0/5\", \"failed:ValueError\")",
+         "then": true
+        },
+        {
+         "children": [],
+         "text": "only the check's slug and the status word leave the process",
+         "then": true
+        },
+        {
+         "children": [],
+         "text": "one sender thread, oldest first; one try, 3 s; queue full ─► dropped; never\ndelays or fails the job",
+         "then": true
+        }
+       ],
+       "text": "the outside witness (SA-042): 10 critical jobs check in with Healthchecks.io, which\nmessages the owner on Telegram when a check-in is missing or says failed; it needs\nnone of the app's own alert paths"
       }
      ],
      "name": "Ops alerts",
      "python_files": [
       "core/delivery/ops_alerts.py",
-      "core/ops/provider_budget.py"
+      "core/ops/provider_budget.py",
+      "core/ops/witness.py"
      ],
-     "summary": "the owner hears of failures at once, and of a provider running low"
+     "summary": "the owner hears of failures at once, of a provider running low, and of a job gone silent"
     },
     {
      "code": [
@@ -11250,7 +11292,7 @@
   ]
  },
  "stamp": {
-  "commit": "7468ad1b563cd836144c03c06d0c7870a1dc51b3",
+  "commit": "e821ac1fad6c1bc6dec4c78efa02233708936117",
   "uncommitted_code": true
  },
  "stores": [
@@ -12297,6 +12339,35 @@
    "default_source": "config.yaml",
    "env": null,
    "key": "observability.data_health_essential_sections"
+  },
+  {
+   "default": {
+    "audit_nightly": "audit_nightly",
+    "bhavcopy_daily_sync": "bhavcopy_daily_sync",
+    "data_backup_nightly": "data_backup_nightly",
+    "ipo_deep_dive": "ipo_deep_dive",
+    "ipo_refresh_am": "ipo_refresh_am",
+    "ipo_refresh_pm": "ipo_refresh_pm",
+    "morning_brief": "morning_brief",
+    "ops_watchdog": "ops_watchdog",
+    "rl_daily_review": "rl_daily_review",
+    "weekly_review": "weekly_review"
+   },
+   "default_source": "config.yaml",
+   "env": null,
+   "key": "ops.witness.checks"
+  },
+  {
+   "default": "https://hc-ping.com",
+   "default_source": "config.yaml",
+   "env": null,
+   "key": "ops.witness.ping_url"
+  },
+  {
+   "default": 3,
+   "default_source": "config.yaml",
+   "env": null,
+   "key": "ops.witness.timeout_seconds"
   },
   {
    "default": true,

@@ -8,8 +8,9 @@ additional context search queries for each agent, targeting the top-N
 factors the system has historically missed.
 
 Called once per month-start (generate_forecast.py). Output is cached in
-a per-ticker JSON file for the cycle and loaded lazily by each agent at
-run() time via PredictionStore.
+a per-ticker JSON file for the cycle, in the forecast's own store root (the
+paper lane's for a paper forecast, FIX-052), and read by that store's daily
+review into the miss analysis's context (PredictionStore.load_enhancements).
 
 Self-regulating behaviour
 --------------------------
@@ -518,10 +519,16 @@ class PromptEnhancer:
         enhancements: dict[str, list[str]],
         cycle_id: str,
         learning_ledger: "LearningLedger | None" = None,
+        base_dir: "str | Path | None" = None,
     ) -> None:
         """
         Persist enhancements to:
-          data/predictions/{sector}/{ticker}/{cycle_id}_prompt_enhancements.json
+          {base_dir}/{sector}/{ticker}/{cycle_id}_prompt_enhancements.json
+
+        `base_dir` is the forecast's store root, None for the live one
+        (settings.PREDICTION_DATA_DIR). FIX-052: a paper forecast passes the
+        paper root, so its hints, built from the paper ledger, never replace
+        a live forecast's in the live tree.
 
         The payload records which queries came from a template vs LLM so the
         miss-reduction loop can be audited: if LLM-generated queries successfully
@@ -533,7 +540,7 @@ class PromptEnhancer:
         <cycle>_prompt_enhancements.dropped.jsonl; when they cannot be, this
         raises (OSError) and the file stays as it was.
         """
-        base_dir = Path(settings.PREDICTION_DATA_DIR)
+        base_dir = Path(base_dir or settings.PREDICTION_DATA_DIR)
         target_dir = base_dir / sector / ticker.upper()
         target_dir.mkdir(parents=True, exist_ok=True)
 

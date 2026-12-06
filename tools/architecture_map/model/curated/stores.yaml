@@ -22,7 +22,7 @@
 - id: S.paper
   name: Paper-lane predictions
   path: data/rl/paper/predictions/
-  holds: envelopes and reviews of shelf ideas, with no learning writes
+  holds: envelopes, reviews, lessons and prompt hints of shelf ideas; nothing that trains the live system
   writers: [M6.5]
   readers: [M6.5]
 - id: S.portfolio

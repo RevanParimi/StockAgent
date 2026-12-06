@@ -200,9 +200,14 @@ class ThesisReviewer:
         fb_output: FeedbackAgentOutput,
         market_context: str,
         price_error_pct: float = 0.0,
+        base_dir: str | None = None,
     ) -> ThesisReview:
         """
         Run the thesis review LLM call.
+
+        `base_dir` is the review's store root for the thesis_calls.jsonl
+        telemetry line; None keeps the live data/predictions. B-132 (FIX-052):
+        a paper review passes the paper root.
 
         Returns a ThesisReview on success.
         On any LLM/parse failure, returns a safe default (thesis_intact=True,
@@ -217,7 +222,7 @@ class ThesisReviewer:
                 import json as _json
                 from datetime import date as _date
                 from pathlib import Path as _Path
-                _cal_dir = _Path("data/predictions") / sector / ticker
+                _cal_dir = _Path(base_dir or "data/predictions") / sector / ticker
                 _cal_dir.mkdir(parents=True, exist_ok=True)
                 _entry = _json.dumps({
                     "date": str(_date.today()),

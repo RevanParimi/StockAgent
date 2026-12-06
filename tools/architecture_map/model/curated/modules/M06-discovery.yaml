@@ -151,6 +151,6 @@ submodules:
     logic: |
       Every active shelf idea
         a PAPER envelope (generate_forecast paper=True) in a separate store root
-        > a weekly paper review (run_daily_review paper=True): graded, no learning writes
+        > a weekly paper review (run_daily_review paper=True): graded; its lessons stay in the paper root
         ? a new month ─► the envelope is remade if missing
       Purpose: see how an idea's forecast performs before any money goes into it.

@@ -599,10 +599,8 @@ def run_daily_review(
         writes and re-forecasts. Per-idea local
         ledger/feedback only.
     """
-    store    = PredictionStore(
-        ticker, sector=sector,
-        base_dir=settings.PAPER_PREDICTION_DATA_DIR if paper else None,
-    )
+    store_root = settings.PAPER_PREDICTION_DATA_DIR if paper else None
+    store    = PredictionStore(ticker, sector=sector, base_dir=store_root)
     cycle_id = store.cycle_id_for(review_date)
     date_str = review_date.isoformat()
     # SA-039: observe mode aggregates with sector defaults and never writes
@@ -1539,6 +1537,7 @@ def run_daily_review(
                 fb_output=fb_output,
                 market_context=market_context or "",
                 price_error_pct=price_error_pct,
+                base_dir=store_root,
             )
             logger.info(
                 "[daily_review] Thesis review: intact=%s multiplier=%.2f invalidated=%s",

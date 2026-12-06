@@ -1268,8 +1268,9 @@ withheld month-start envelope before the next month's run: only a restart's
 self-heal, which checks each ticker's own store, regenerates a missing
 envelope. Until then that ticker's reviews grade against last month's rows while
 that envelope has them, then return `no_envelope`. The advisor reads only this
-month's envelope, so its ADDs stay blocked. **Planned:** a same-month retry (SA-036), and immutable
-issuance identity so that revised knowledge never replaces the earlier
+month's envelope, so its ADDs stay blocked. The monthly run's record names each withheld ticker,
+and the 16:30 review's partial alert names its `no_envelope`; a bounded same-month retry is not
+built (BACKLOG B-213). **Planned:** immutable issuance identity so that revised knowledge never replaces the earlier
 decision's evidence (SA-013).
 
 ### Daily review walkthrough
@@ -5358,9 +5359,7 @@ The planned changes connect the research to the money:
 The [observability design](superpowers/specs/2026-09-24-production-observability-design.md)
 makes failures visible without reading raw logs:
 
-- SA-036's remaining step: a bounded same-month retry of a withheld forecast
-  envelope (B); SA-037
-  keeps deploys from dropping scheduled jobs;
+- SA-037 keeps deploys from dropping scheduled jobs;
 - SA-040 records per-source fetch health and detects new error types;
 - SA-034 detects silent degradation in the watchdog, including a missed backup
   night and the review outcome record;

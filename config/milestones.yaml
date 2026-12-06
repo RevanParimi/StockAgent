@@ -604,26 +604,6 @@ watches:
     deadline: 2026-12-19
     action: "STATE pending_production_checks, row FIX-036-W1, has the command and the pass rule."
 
-  - id: SA-036-W1
-    story: SA-036
-    title: "Every scheduled job records one outcome per run, with the deploy"
-    check: manual_confirmation
-    needs: read
-    since: 2026-11-29
-    due: 2026-12-02
-    deadline: 2026-12-09
-    action: "STATE pending_production_checks, row SA-036-W1, has the command and the pass rule."
-
-  - id: SA-036-W2
-    story: SA-036
-    title: "The 16:30 review reads partial when the pipeline leaves holdings unadvised; hand reruns are recorded"
-    check: manual_confirmation
-    needs: read
-    since: 2026-11-29
-    due: 2026-12-01
-    deadline: 2026-12-08
-    action: "STATE pending_production_checks, row SA-036-W2, has the command and the pass rule."
-
   - id: SA-035-W1
     story: SA-035
     title: "The 06:25 balance read records what the OpenRouter key has left, never a 0 for unknown"

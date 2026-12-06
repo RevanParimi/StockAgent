@@ -182,3 +182,21 @@ scorecard). **Passes** when every job due since the deploy has one row per run w
 review's row matches its log line's counts. **Fails** when a due job has no row, or a row's
 status contradicts its log (for example `ok` beside a logged "FAILED"). The card's
 `production_verification` is `pending_deployment` until the push deploys.
+
+**Read Sun 6 Dec 2026, about 07:45 IST** (autopilot 1206-0732-p2; read-only at the owner's
+standing word, CLAUDE.md section 9; probes and counts in [SA-036-B.md](SA-036-B.md)):
+**`SA-036-W1` passed.**
+- `job_runs` holds 129 rows from 29 Nov 06:30 to 6 Dec 06:30 IST. Every job due in that time has
+  one row per scheduled run: 26 job ids, daily, weekday, weekly and month-start (the 1 Dec 02:00
+  scorecard and 09:00 forecast). `provider_budget_read` starts 1 Dec 06:25, its first due run after
+  the deploy that added it. The 31 Dec calendar update was not due.
+- Every row has `deploy_id` and `git_sha`. They form 9 runs of rows, each a `main` commit made
+  before its first row, in deploy order (`6315c4e` on 29 Nov to `fa45256` on 6 Dec). No row reads
+  `InvalidOutcome`.
+- The 16:30 reviews match their count lines (produced of required): 30 Nov 26/41, 1 Dec 41/42,
+  2 Dec 41/44 (merged with the 03:35 self-heal run), 3 Dec 42/44, 4 Dec 44/44.
+- The 1 Dec monthly forecast reads `ok`, 42 of 42 envelopes; it withheld none.
+- No `ok` row sits beside a logged FAILED; the week's console has no FAILED line. Of the 7 other
+  jobs' rows that are not `ok`, five name their reason: three IPO refreshes "NSE's IPO lists could
+  not be read", the 3 Dec bhavcopy (NSE 403), and the scorecard's email not accepted (BACKLOG
+  B-156). The two partial company-event runs (3 Dec 18:30, 4 Dec 08:15) carry counts only.

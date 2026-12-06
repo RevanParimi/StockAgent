@@ -187,3 +187,15 @@ with `pipeline_shortfall` naming them, where it says otherwise; and any manual r
 the deploy has one row per session with `scheduled_for` null and a `manual:` note. **Fails** when a run
 reads `ok` beside a logged "advisor failed" or "autopilot failed", or a logged manual run has no
 row. `SA-036-W1` stays as it is.
+
+**Read Sun 6 Dec 2026, about 07:45 IST** (autopilot 1206-0732-p2; read-only at the owner's
+standing word, CLAUDE.md section 9; probes and counts in [SA-036-B.md](SA-036-B.md)):
+**`SA-036-W2` passed.** It covers the week's five weekday 16:30 runs (30 Nov to 4 Dec); no 16:30
+run falls on Sat 5 or Sun 6 Dec.
+- Each run's `[portfolio_pipeline] complete` line reads 0 not advised, autopilot failed for 0
+  users and value point for 0 (2 users; 26, 28, 30, 30 and 30 holdings advised), and no row's
+  note names a pipeline shortfall: `completed` each day, as the rule asks.
+- One manual run since the deploy: the startup self-heal of 2 Dec 03:35, one row for its one
+  session (1 Dec), `scheduled_for` null, note "manual: startup self-heal". The other 12 self-heal
+  starts reviewed nothing and wrote no row. No `POST /scheduler/daily-review` run is logged.
+- No "advisor failed" or "autopilot failed" line in the week.

@@ -405,7 +405,9 @@ a stock with a 3.5% ATR gets 4.0 × 2.33 = 9.3%.
 **In `enforce` mode** an abstained analysis builds no envelope and logs
 `InsufficientDataError`. Nothing scheduled retries it before the next
 month's run; only a restart's self-heal does. Until then that ticker's
-reviews return `no_envelope`. **Planned:** a same-month retry (SA-036).
+reviews return `no_envelope`, and the 16:30 review's partial alert names it.
+The monthly run's record names each withheld ticker. A bounded same-month
+retry is not built (BACKLOG B-213).
 
 ## 5. Daily review step by step
 

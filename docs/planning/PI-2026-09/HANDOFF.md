@@ -1,11 +1,12 @@
-# Current handoff - 2026-12-06 (TOKEN-3 waits for its A/B; sign in on account a by 7 Dec)
+# Current handoff - 2026-12-06 (SA-042 awaits review; sign in on account a by 7 Dec)
 
 ## Now
 
-- **SA-042 handed over** ([receipt](evidence/SA-042-implementation.md)): built, not committed.
-  **Asked:** Healthchecks.io + Telegram, or a devops-product channel? Off till then.
+- **SA-042 awaits its fresh review** ([receipt](evidence/SA-042-implementation.md)). **Asked:**
+  Healthchecks.io + Telegram (runbook `M12-witness-runbook.md`), or a
+  devops-product channel? Off till then.
 - **TOKEN-3 blocked only on its A/B** ([receipt](evidence/TOKEN-3.md)): meter and lean start passed
-  the Opus check; the A/B starts at your next "start autopilot" (`TOKEN-3-W1`). TOKEN-4 waits.
+  the Opus check; the A/B starts at your next "start autopilot" (`TOKEN-3-W1`).
 - **Accepted 5 Dec** (receipts in evidence/): FIX-048 (the paper stage reviews the last session
   settled by 19:00 IST; `W1` 12 Dec; [FIX-052](stories/FIX-052.md) before 2 Jan), FIX-049 (`W1` 7 Dec; B-211), FIX-044 (`W1` 5 Jan;
   B-210), FIX-045 (`W1` 14 Dec; B-209), FIX-043 (`W1` 14 Dec; step 1 at your word), TOKEN-2 (a
@@ -24,11 +25,11 @@
   (B-213); `W1`, `W2` passed. B-80, B-82.
 - **Unread watches:** `LOG-2-W1`, `W2`, `W3`'s end. `SA-035-W1` passes, not closed.
   `PR-014-D1` needs its own phase, before PR-019 (by 15 Dec).
-- **Order (your 5 Dec word, in STATE's rows):** SA-042 (above); FIX-042 at its
-  word; TOKEN-4 once TOKEN-3 is decided; after the 14 Dec review
+- **Order (your 5 Dec word, in STATE's rows):** SA-042; FIX-042 at its word; TOKEN-4
+  once TOKEN-3 is decided; after the 14 Dec review
   PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order, FIX-052 first.
-- **Git:** `main` is `origin/main` plus three records commits (TOKEN-3, SA-036,
-  SA-042): push pending (next window 00:10). FIX-042's code waits on `story/FIX-042`.
+- **Git:** `main` is `origin/main` plus four records commits: push pending (next window
+  00:10). FIX-042's and SA-042's code wait on `story/` branches.
 
 ## Waits for you
 

@@ -1,0 +1,93 @@
+{
+  "story": "SA-042",
+  "baseline": "e821ac1",
+  "revision": "539d33b",
+  "hash_convention": "git blob bytes after .gitattributes normalization (CRLF->LF for text, binary unchanged); verify with scripts/docs/kt_manifest.py verify",
+  "files": [
+    {
+      "path": "config.yaml",
+      "git_blob": "b5ef4e148281c20411bcc922e7d4a40a6da6b0cd",
+      "sha256": "1b0893055f4b05d30c6514c27e281dedfc2b321c2ebac76a919356c39e04ba0b"
+    },
+    {
+      "path": "core/ops/witness.py",
+      "git_blob": "7ce3e6773fca9ef5f294cdc4d9c4d7af1b1c5766",
+      "sha256": "99724388b9a0064b11692461fc38414483ad6fe72a8f9d1ffaa36b1683af2305"
+    },
+    {
+      "path": "docs/TEAM_TESTING_GUIDE.md",
+      "git_blob": "8647c6ccbf2578e63d02a903b6624d72beb4a673",
+      "sha256": "3d66327cd40a12c4fe90aaebe23f7c55d2e51d0fae91b0b1b97b7e8cdb478642"
+    },
+    {
+      "path": "docs/TECHNICAL_DESIGN.md",
+      "git_blob": "6eae34376cbe06493690a976bff78c9df88a0478",
+      "sha256": "9d6760683f08077d7d1b239cf46ef5a4a2d986e4df63caaae18ba0c7cc9ab6ec"
+    },
+    {
+      "path": "docs/architecture-map/TREES.md",
+      "git_blob": "5d4a4054d3edac511d17b588f768c96c0131cb45",
+      "sha256": "ecb5410a96b12d9aa9f70d2b764a7db8f623783a5a1ba5402658eb81c6539eed"
+    },
+    {
+      "path": "docs/architecture-map/atlas.html",
+      "git_blob": "6c182af53abaf1887ece5d5b19a98aeb7acedd89",
+      "sha256": "2f460155ed05851b46358fb6c49a42230e89e27a5cf25ec6f3d6d2a40d19e9f5"
+    },
+    {
+      "path": "docs/architecture-map/index.html",
+      "git_blob": "23658375e8f55d45a87f5db7bfad7ba4c734b373",
+      "sha256": "f23891d893e550bfb5c8bc01065272feddcde488d9fe7f37032c68acb6940d48"
+    },
+    {
+      "path": "docs/architecture-map/model.json",
+      "git_blob": "c2b884d6e131e1a64cad65b7de5ea2ae652fa0df",
+      "sha256": "be7da937f320117ba8e38bfdd9bc54b7c1d5a263ada8236903b8828a576032e0"
+    },
+    {
+      "path": "docs/modules/M12-operations.md",
+      "git_blob": "b45de3b86536d9a50daba00e6c3efedb68c92cf1",
+      "sha256": "8f524e5769683c3ed3d10e85ea81fa05e713154c2b0415187cd91355bbe2ff43"
+    },
+    {
+      "path": "docs/modules/M12-witness-runbook.md",
+      "git_blob": "07055e9a3ca6b815f31a4d256654464745612999",
+      "sha256": "0efecb395a63d66b7c065002bd6202d1da0eb16c70465a9462f9008140057d78"
+    },
+    {
+      "path": "services/scheduler/python/job_runs.py",
+      "git_blob": "a22a8f9358ce2058d85a1900673fd13858581764",
+      "sha256": "ceca33171ff588fc5491b1ec3a9c606579c1eef3a008289e18eade3689fd42ce"
+    },
+    {
+      "path": "src/backend/shared/config/settings/base.py",
+      "git_blob": "a192d445c9d2c9342c3c8e2d36fafd983c7840c4",
+      "sha256": "0ec044c834a667f1df12c859d4d436b836ef6709061ca9ea7d85699e0804aa13"
+    },
+    {
+      "path": "tests/unit/test_job_runs_sa036.py",
+      "git_blob": "d8a88efc319f0624669288d8819e864731b36c75",
+      "sha256": "a9792e8c233dcdad7f55e92d741193f07a0c1e29f634ccdadd54d4535c6d3feb"
+    },
+    {
+      "path": "tests/unit/test_witness_sa042.py",
+      "git_blob": "ed484f9a6178a345667c24b55f9cf2b31a7babdd",
+      "sha256": "b8d888aec985c130abc21628116f2bd53951372392db24f24c19c109b9427cd7"
+    },
+    {
+      "path": "tools/architecture_map/model/curated/atlas.yaml",
+      "git_blob": "b3d3f73d5e5b353e9bb54bdc0129b219841bed6d",
+      "sha256": "fce5295555e7fd334a48e93eaa37f25728f2a179809d0bc1df67f45bb0fb9f43"
+    },
+    {
+      "path": "tools/architecture_map/model/curated/modules/M01-platform.yaml",
+      "git_blob": "17b028c9b87dd626fd2d02aba1f2df3b3b8eb274",
+      "sha256": "43ba0c2c5c53ab26a02463bb9647b772335ba35051986cf722930886fae6faf9"
+    },
+    {
+      "path": "tools/architecture_map/model/curated/modules/M12-operations.yaml",
+      "git_blob": "8c74681d9118ba5e246fa2eb44a953fe367de606",
+      "sha256": "f80ab4470019348dd168ee4d51d48c47b93fcdd597436e1f9b4c5182004770fa"
+    }
+  ]
+}

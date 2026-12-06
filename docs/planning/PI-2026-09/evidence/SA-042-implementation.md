@@ -7,50 +7,49 @@ owner decisions D1 (Healthchecks.io) and D2 (Telegram), 24 Sep 2026. Profit-path
 
 **Lane: decision path, in doubt** (AGENTS.md step 4), as SA-036: the hooks run inside the one
 wrapper around every job, the 16:30 review among them, whose tail is the advisor and the
-autopilot (buys and sells); the card also asks for a fresh-session hard review. **Status after
-this phase: `in_progress`, handed over at the context budget (TOKEN-2).** The next session
-finishes the implementation (Handover, below); the fresh review follows in another one.
+autopilot (buys and sells); the card also asks for a fresh-session hard review. **Status:
+`review_required`.** Built across two sessions (TOKEN-2's hand-over): the second finished it,
+self-reviewed the whole story diff and ran the guards and the full suite itself. The fresh review
+follows in another session.
 
-## Handover (6 Dec, 08:06 IST)
+## Hand-over, finished (6 Dec)
 
-**Done, uncommitted, in `main`'s working tree** (the branch `story/SA-042` exists at `57fc969`
-with no commit of its own; the records commit for this handover is on `main`):
+The first session handed over at 08:06 with the code built and uncommitted in `main`'s tree; its
+next steps were (1) the branch, (2) the two KT lines, (3) a long `__all__` line, (4) guards and the
+suite, (5) the commit, the manifest and the records. The second session did all five:
 
-- new, staged: `core/ops/witness.py`, `tests/unit/test_witness_sa042.py`,
-  `docs/modules/M12-witness-runbook.md`;
-- modified: `config.yaml`, `services/scheduler/python/job_runs.py`,
-  `src/backend/shared/config/settings/base.py`, `tests/unit/test_job_runs_sa036.py`,
-  `docs/modules/M12-operations.md`, `docs/TEAM_TESTING_GUIDE.md`,
-  `tools/architecture_map/model/curated/{atlas.yaml,modules/M01-platform.yaml,modules/M12-operations.yaml}`,
-  `docs/architecture-map/{model.json,TREES.md,index.html,atlas.html}` (regenerated and rebuilt).
+- `story/SA-042` reset to `main`'s head `e821ac1` (the hand-over's records commit), which carried
+  the tree; the code is one commit on it, `539d33b`.
+- `docs/TECHNICAL_DESIGN.md` section 9: the wrapper's before- and after-run hooks are the
+  witness's start and result pings, off until `HC_PING_KEY`; SA-034's checks will join them.
+  Section 10: the witness is built and off until the key, with the runbook's link (was "Planned").
+  Map regenerated, the Atlas rebuilt (it cites section 10).
+- `job_runs.py`'s `__all__` wrapped under 100 characters.
+- One line in SA-037's card, on `main`: a catch-up run pings like any late run (DOWN, then UP).
 
-**Checks so far:** the two test files, 148 passed; the six guards exit 0. **The full suite has
-not passed on this diff:** its run was stopped by this session after 94 s (guard log 08:05:31,
-"stopped", not a failure) to take in the KT edit below first.
+**Self-review of the whole diff** (the finishing session's own, not the fresh review):
 
-**Next, in order** (the finishing session self-reviews the whole diff, AGENTS.md step 4):
-
-1. `git checkout -B story/SA-042` from `main`'s head (carries the tree).
-2. `docs/TECHNICAL_DESIGN.md` section 9 (about line 4094): "The wrapper's after-run hooks are
-   empty; the outside witness (SA-042) and the post-job checks (SA-034) register there" is now
-   wrong: the before- and after-run hooks are the witness's start and result pings (ten jobs,
-   off until `HC_PING_KEY`); SA-034's checks will join them. Section 10 (about line 4402):
-   "**Planned:** a witness outside the app" becomes built and off until the key, with the
-   runbook's link. Rebuild the Atlas if a test asks (`npm run build` in
-   `tools/architecture_map/atlas`).
-3. Optional tidy: `job_runs.py`'s `__all__` line runs past 100 characters.
-4. Guards, then the full suite through `scripts/ci/guarded_suite.py` in the background.
-5. Commit on `story/SA-042`; `kt_manifest.py write`, the digest; fill "Review input" and the
-   suite row below; status `review_required`; on `main`, one line in SA-037's card (a catch-up
-   run pings the witness like any late run: DOWN, then UP; see the runbook) and the records.
-
-No Opus check is owed (this session ran on Opus).
+- The job's thread only calls `ping_key()`, a regex, `put_nowait` and, once, `Thread.start()`;
+  both hooks and `_start` catch everything; the send is on the `witness-ping` thread. A job cannot
+  wait on the network. If `record_job_run` itself raised, `_finish` returns before the hooks: the
+  check gets `start` and no result and goes DOWN at its grace, which is the right page.
+- Every log line names a class, an HTTP status, a slug or a count; never the URL or an exception's
+  text (a `requests` error's text holds the URL, so the key).
+- The runbook's ten cron times and days match the code: `FEEDBACK_CRON` `30 16 * * mon-fri`,
+  `IPO_REFRESH_HOUR` 8 and 17:45, `IPO_DEEP_DIVE` 19:00, watchdog 06:30, morning brief 08:50
+  Mon-Fri, bhavcopy 19:00 Mon-Fri, backup 23:30, audit 23:45, weekly review Sunday 18:00.
+- **Residual, for the reviewer (low):** at `LOG_LEVEL=DEBUG`, urllib3's own DEBUG line logs the
+  request path, which holds the key. The default is `INFO` (`base.py`), so nothing is written
+  today; quieting a library's logger for the whole app was left out of this story.
+- `flush()` is for tests and shutdown; nothing in the app calls it. Pings queued at a process's
+  exit are lost with the daemon thread: the check then goes DOWN at its grace, a true page.
 
 ## Phase
 
-- **Implementation** (autopilot `1206-0752-p3`, code-server, Opus 5.5 at xhigh, Sun 6 Dec 2026
-  from 07:53 IST), handed over at 08:06. Baseline **`57fc969`** (`main`). The revision on
-  `story/SA-042` comes with the next session's commit; only a fresh review's acceptance merges it.
+- **Implementation, two sessions** (code-server, Opus 5.5 at xhigh, Sun 6 Dec 2026): autopilot
+  `1206-0752-p3` built it from 07:53 IST and handed over at 08:06 (TOKEN-2); autopilot
+  `1206-0808-p4` finished it from 08:08. Baseline **`e821ac1`** (`main`), revision **`539d33b`**
+  on `story/SA-042`, local only; only a fresh review's acceptance merges it.
 - **Production:** nothing read, written, run, sent or spent. No account was created and no
   variable set: those are the owner's (the card's rollout).
 - Box check "nothing new" at the start; the daily health line for 5 Dec was already written.
@@ -79,7 +78,7 @@ payload stays slug and word); slugs equal to job ids (Healthchecks.io's alphabet
 | Command | Result |
 |---|---|
 | `pytest -q tests/unit/test_witness_sa042.py tests/unit/test_job_runs_sa036.py` | 148 passed (5.5 s) |
-| `scripts/ci/guarded_suite.py` (full suite, memory guard) | not yet passed on this diff (Handover) |
+| `scripts/ci/guarded_suite.py` (full suite, memory guard), on the tree committed as `539d33b` | PASS (exit 0): main 9,429 passed, 5 skipped, 1 xfailed in 7 min 7 s, peak anon 1,589 MB; browser 62 passed in 15 min 3 s, peak anon 2,221 MB; 08:10 to 08:33 IST |
 | Guards: `check_broad_except`, `check_kt_docs`, architecture map `check.py`, `check_watches`, `check_deletions`, `check_handoff_size` | all exit 0 |
 
 What the 31 tests hold, with hand-written expectations from the card:
@@ -126,8 +125,16 @@ Threads: every test starts at most the witness's one sender thread (box rule: un
 
 ## Review input
 
-- Baseline `57fc969`; the revision, digest and manifest are written when the code is committed
-  (Handover, step 5).
+- Baseline `e821ac1`, revision `539d33b` (`story/SA-042`, local only, one commit).
+- `git diff e821ac1 539d33b | sha256sum` =
+  `9b221497fa8aa851ee8dccdc7e43d87e010c0f8e24764325da6ad7c2e5d46a10` (17 files, +940 −49).
+- Manifest [SA-042-manifest.json](SA-042-manifest.json) (17 files, git blob and SHA-256 per
+  file): review-input SHA-256 `6229b64338f4ed954056a637c9f26cdd75a70ea3701f8d127c8b2a145b002c74`;
+  `kt_manifest.py verify … --rev 539d33b`: mismatches [].
+- Read first: `core/ops/witness.py`, the `job_runs.py` hunks, `tests/unit/test_witness_sa042.py`,
+  then the runbook. The card's three hard-review questions are answered above, as built.
+- HANDOFF and SA-037's card name the runbook as a path, not a link, until the merge puts it on
+  `main` (a link to it from `main` fails `check_kt_docs`); the acceptance may make them links.
 
 ## Rollout (the owner's; not authorized here)
 
@@ -147,5 +154,5 @@ dropped ping.
 
 ## Documents
 
-Above. The PDF is not rebuilt (AGENTS.md). `TECHNICAL_DESIGN.md` is not changed: KT section 9
-lists jobs, and the witness adds none.
+Above. The PDF is not rebuilt (AGENTS.md). `TECHNICAL_DESIGN.md` sections 9 (the wrapper's
+hooks) and 10 (the witness, built and off) changed; it adds no job to section 9's list.

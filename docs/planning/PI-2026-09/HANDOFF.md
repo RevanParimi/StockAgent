@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-07 (PR-014-D1 passed; sign in on account a by 7 Dec)
+# Current handoff - 2026-12-07 (watches passed; sign in on account a by 7 Dec)
 
 ## Now
 
@@ -14,7 +14,7 @@
   settled by 19:00 IST; `W1` 12 Dec), FIX-049 (`W1` 7 Dec; B-211), FIX-044 (`W1` 5 Jan;
   B-210), FIX-045 (`W1` 14 Dec; B-209), FIX-043 (`W1` 14 Dec; step 1 at your word), TOKEN-2 (a
   phase hands over past 200,000 tokens; `W1` 7 Dec).
-- **Deployed 6 Dec 00:55** (`fa45256`: those, FIX-050 and FIX-051; `/health` 200). **CI green**
+- **Deployed 6 Dec** (`fa45256`: those, FIX-050 and FIX-051; `/health` 200). **CI green**
   (run 47559563394): `FIX-051-W1` passes, closes with the watch report.
 - **Deployed 3 Dec:** FIX-047 (`W1` from Sat 5 Dec 16:00; no row is no fail), SHADOW-1
   (nothing bought; `W1` 7 Dec, `R1` 4 Apr 2027; B-151). **Live:** YARD-1 (`W1` 7 Dec; B-150),
@@ -22,9 +22,9 @@
   before its 1 Jan read; `S1` 1 Jan). Switching SHADOW-1 or FLOOR-2 on needs your word.
 - **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner cannot be switched off
   yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
-- **Unread:** `LOG-2-W1` to `W3`; `FIX-015-W1` (by 15 Dec); `SA-035-W1` passes, open.
-  **`PR-014-D1` passed 7 Dec** ([read](evidence/PR-014-rollout.md); B-216).
-- **Order (your 5 Dec word, STATE rows):** FIX-042 at its word; TOKEN-4
+- **Unread:** `LOG-2-W1` to `W3`; `SA-035-W1` passes, open. **Passed:** `PR-014-D1`
+  ([read](evidence/PR-014-rollout.md); B-216); `FIX-015-W1` ([read](evidence/FIX-015-review.md)).
+- **Order (your 5 Dec word):** FIX-042 at its word; TOKEN-4
   once TOKEN-3 is decided; after the 14 Dec review
   PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.
 - **Git:** `main` = `origin/main` + records + merges `0a39fc7` (SA-042), `45605aa` (FIX-052):

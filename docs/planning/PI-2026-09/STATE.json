@@ -10,7 +10,7 @@
   },
   "active_task": "PR-010",
   "next_task": "PR-010",
-  "next_phase": "7 Dec: the 6 Dec watch report is recorded and PR-014-D1 passed (evidence/PR-014-rollout.md; B-216). NEXT: FIX-015-W1's read (unread; its deadline in milestones.yaml), then PR-010, the next ready card. FIX-042 at its word; TOKEN-4 once TOKEN-3 is decided; PR-020, PR-019 after the 14 Dec review (R1 reads that day). Read HANDOFF.md.",
+  "next_phase": "7 Dec: PR-014-D1 and FIX-015-W1 passed (evidence/PR-014-rollout.md, FIX-015-review.md; B-216). NEXT: PR-010, the next ready card (light). FIX-042 at its word; TOKEN-4 once TOKEN-3 is decided; PR-020, PR-019 after the 14 Dec review (R1 reads that day). Read HANDOFF.md.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -50,16 +50,6 @@
       "check": "The owner runs, from Git Bash in the repository: railway ssh \"cd /app && echo $(gzip -9c analysis_data/fix032/prod_probe.py | base64 -w0) | base64 -d | python -c 'import sys,zlib;exec(zlib.decompress(sys.stdin.buffer.read(),31))'\" and pastes the output (counts only). Pass: quarantined_not_restored 0; P3 (managed.watchlist_enabled_nobody_holds_or_watches) 0; and against FIX-032-P1's counts no user-added or shelf-promoted watchlist item lost without a removal. A failure becomes a card with what it cost (a buy candidate dropped, or a stock reviewed that nobody holds).",
       "trigger": "The first 'continue' conversation that starts on or after Tue 24 Nov 2026 asks the owner to run it before its own phase.",
       "record_in": "docs/planning/PI-2026-09/evidence/FIX-032-review.md and STATE/HANDOFF"
-    },
-    {
-      "id": "FIX-015-W1",
-      "story": "FIX-015",
-      "due_ist": "from Tue 1 Dec 2026, with PR-014-D1's door read (about two weeks after FIX-015's deploy)",
-      "status": "pending",
-      "progress_note": "7 Dec 2026 (autopilot 1206-2358-p2): not read in PR-014-D1's session (that read took the whole phase); it needs its own read before its deadline in config/milestones.yaml.",
-      "check": "Read-only, counts and symbols only: every advice record since FIX-015's deploy with the trigger shock_reforecast, and for each the re-forecast it read (trigger, at) and the close it sold at; and the external_shock or preopen_shock re-forecasts of held stocks in that time that did not sell, with why (path not falling, outside the two closes, superseded by a later re-forecast). Pass: every shock sale names an external_shock or preopen_shock re-forecast made before one of the two session closes before it. Raise it with the owner if shock sales outnumber the evidence rule's own exits, or one follows a day the NIFTY 50 moved less than 2%. A held stock's shock in a month's last two sessions that did not sell and then hit its stop promotes BACKLOG B-10.",
-      "trigger": "The conversation that runs PR-014-D1 runs it too (the same probe, extended read-only); production is read only at the owner's word.",
-      "record_in": "docs/planning/PI-2026-09/evidence/FIX-015-review.md and STATE/HANDOFF"
     },
     {
       "id": "PR-036-W5",
@@ -2223,8 +2213,9 @@
         "PR-009"
       ],
       "production_verification": {
-        "status": "pending_observation",
-        "evidence": "Accepted 18 Nov 2026 (fresh review); on main as 2e10c9c. Deployed in 8422a23: pushed 18 Nov 00:26:52 IST, Railway deployment SUCCESS by 00:28:08, /health 200 at 00:28:09 (autopilot 1118-0002-p4) and again at 00:32 (1118-0029-p5). Observed with FIX-015-W1 from Tue 1 Dec."
+        "status": "verified",
+        "verified_ist": "2026-12-07 00:11",
+        "evidence": "Accepted 18 Nov 2026 (fresh review); on main as 2e10c9c. Deployed in 8422a23: pushed 18 Nov 00:26:52 IST, Railway deployment SUCCESS by 00:28:08, /health 200 at 00:28:09 (autopilot 1118-0002-p4) and again at 00:32 (1118-0029-p5). Observed with FIX-015-W1, read 7 Dec: passed with no cases (no sale, no shock re-forecast in 16 days; evidence/FIX-015-review.md)."
       },
       "blocked_reason": null,
       "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
@@ -5872,6 +5863,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-07", "event": "FIX-015-W1 read and PASSED, with no cases (autopilot 1207-0009-p3, Sonnet 5.5, light; read-only at the owner's standing word, probes analysis_data/fix015/w1_probe.py and w1_probe2.py): 238 advice records 18 Nov to 3 Dec (201 HOLD, 36 ADD, 1 SWITCH); no sale and no shock_reforecast record; the 23 re-forecasts since the deploy are all thesis_break, none external_shock or preopen_shock. The shock path has not fired in production in 16 days; B-10 not promoted. Row to the history archive, watch removed."},
     {"date": "2026-12-07", "event": "PR-014-D1 read and PASSED (autopilot 1206-2358-p2, Sonnet 5.5, light; read-only at the owner's standing word, probes analysis_data/pr014/d1_probe.py and d1_probe2.py): 13 runs since the switch-on; the band refused 29 of 210 offered ideas (13.8%; 31.2% of those not already held), under a third, so it is not occurring and no card is opened; the most common stop was the daily cap of new positions (5 of 13 runs); no upstream door kept out more than half of the active ideas from 16 Nov (2 of 19 on 13 Nov was the one day over half). Rs 79 lakh sat idle on 19 and 20 Nov for lack of ideas (20 active, none to buy), BACKLOG B-216. Row to the history archive, watch removed; FIX-015-W1, which the same conversation was to run, stays unread. PR-019's start condition is met (its order: not before the 14 Dec review)."},
     {"date": "2026-12-06", "event": "Sunday watch report of 6 Dec recorded (autopilot 1206-2358-p2, the week's first recording, AGENTS.md step 1; read-only at the owner's standing word): 0 passed, 62 waiting, 6 need the owner's eyes, 0 failed, 0 unreadable; 4 past their deadline (CLEAN-004-W1, FIX-017-W1, PR-042-W0, PR-043-W1). PR-042-W0 read in the same session and PASSED (container mode enforce; 68 gate rows since the deploy, all enforce and enforced; /health 200; its row moved to the history archive, its watch removed; PR-042-W1 stays pending). CLEAN-004-W1, FIX-017-W1 and PR-043-W1 extended to 18 Dec 2026 with a dated reason in STATE and milestones.yaml."},
     {

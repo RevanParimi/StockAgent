@@ -166,3 +166,25 @@ Not exercised: a real FeedbackAgent call, a real pre-open run, production data.
 - **State after this review:** FIX-015 `done`; `active_task` none; `next_task` PR-015 (its
   dependencies FIX-015 and PR-014 are done). PR-015 changes one production setting, so it asks
   the owner before switching it.
+
+## `FIX-015-W1` read, 7 Dec 2026: passed, with no cases
+
+Autopilot `1207-0009-p3`, read-only at the owner's standing word (CLAUDE.md section 9): `railway ssh`, piped
+scripts that open files for reading and print counts and symbols (`analysis_data/fix015/w1_probe.py`, `w1_probe2.py`).
+Window: 18 Nov (the deploy, 00:26 IST) to the ledger's last day, 3 Dec.
+
+| Question | Count |
+| --- | --- |
+| Advice ledgers (accounts) | 1 |
+| Advice records, 11 session days | 238: 201 HOLD, 36 ADD, 1 SWITCH |
+| Records with `shock_reforecast` | 0 |
+| Sales of any kind | 0 (the SWITCH is `case_broken`) |
+| Re-forecast events in envelopes since the deploy | 23, all `thesis_break` |
+| `external_shock` or `preopen_shock` events | 0 |
+
+**Verdict: pass.** No shock sale, so every shock sale names its re-forecast; shock sales do not outnumber the evidence
+rule's exits (0 against 0 sales and one `case_broken` switch); none follows a small NIFTY 50 day; no shock re-forecast
+exists, so none went unsold and reached its stop, and BACKLOG B-10 is not promoted. **Limit:** the pass is empty. In 16
+days the daily review classified no wrong-direction day as `external_shock` and the pre-open check found no overnight
+shock for any stock, so production has not exercised this path; the story's 42 tests are the evidence it works. A
+later shock sale is read when it happens (the Sunday report lists any `shock_reforecast` row).

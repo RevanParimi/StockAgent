@@ -334,16 +334,6 @@ watches:
     deadline: 2027-01-25
     action: "STATE pending_production_checks, row PR-014-R2, has the command and the pass rule."
 
-  - id: FIX-015-W1
-    story: FIX-015
-    title: "Every shock sale since the deploy"
-    check: manual_confirmation
-    needs: read
-    since: 2026-11-18
-    due: 2026-12-01
-    deadline: 2026-12-15
-    action: "STATE pending_production_checks, row FIX-015-W1, has the command and the pass rule."
-
   - id: PR-036-W5
     story: PR-036
     title: "Share invested and holdings, 5 sessions after the deposit"

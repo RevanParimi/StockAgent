@@ -1,0 +1,88 @@
+{
+  "story": "FIX-052",
+  "baseline": "26e967a",
+  "revision": "1dffb68",
+  "hash_convention": "git blob bytes after .gitattributes normalization (CRLF->LF for text, binary unchanged); verify with scripts/docs/kt_manifest.py verify",
+  "files": [
+    {
+      "path": "core/intelligence/prompt_enhancer/enhancer.py",
+      "git_blob": "ccf7c41403dc562fc160e59378c9e734625bf424",
+      "sha256": "10c55c770646b560b6dbc07e75e030402abe4871704c5c9cacaff0ee9acf65b7"
+    },
+    {
+      "path": "core/intelligence/rl/agents/thesis_reviewer.py",
+      "git_blob": "b9a4b125d1d8806b48da1c625ff1ecba3f46e5eb",
+      "sha256": "db036c515be62a506e624f595f335f6ee08f9206df5ea51fdabde65f8fa9e253"
+    },
+    {
+      "path": "core/intelligence/rl/workflows/daily_review.py",
+      "git_blob": "223189db9117243f3a22aa45f29a0a601bf68ba5",
+      "sha256": "47a13491d235a292aa0e4257680fdce8dda5ed500fabb1f5bdfe108155a190e3"
+    },
+    {
+      "path": "core/intelligence/rl/workflows/generate_forecast.py",
+      "git_blob": "b384129b18f3a4ad0c8e767d7b85c9ced647e1a1",
+      "sha256": "f75ab9e08fbfcacf2862d05dee6606fd5a37f729330add8ed6befc7e22c8d3b0"
+    },
+    {
+      "path": "docs/PRODUCT_MAP.md",
+      "git_blob": "41457414945636c8f5fcaccfb2ead8bedf689719",
+      "sha256": "3cf175a34af172a9f9eb5d0135fc4be6226bec0583a7e1685dde0a14cf3a2219"
+    },
+    {
+      "path": "docs/TECHNICAL_DESIGN.md",
+      "git_blob": "3a4494a1590567d03fa3791aff75ba4a8de2e67e",
+      "sha256": "a2d48384ec94765b7fde183a40c1a91e132ec60a0d58ea9727a513828096b324"
+    },
+    {
+      "path": "docs/architecture-map/TREES.md",
+      "git_blob": "13b06dfec00f83626cc01e653b1f11997d18bfcb",
+      "sha256": "7245b4a51f4e6c7a96ebcdbd28e32ccdb8609c9ed1bc9bc500c8eb2d684e399e"
+    },
+    {
+      "path": "docs/architecture-map/atlas.html",
+      "git_blob": "e055af44c1c0127876b463ff15de1b7e04e94819",
+      "sha256": "22db10b473f437120760d4be530344e23e55107e97136dafed3ab7f3a9e2ef9f"
+    },
+    {
+      "path": "docs/architecture-map/index.html",
+      "git_blob": "976e7ec4f16197bf735c7883903e606ebcf30216",
+      "sha256": "af79bfe499da702c5311a6ddb299fe2f3d20e4d7bf2d7a68f8f75bbdd55a0352"
+    },
+    {
+      "path": "docs/architecture-map/model.json",
+      "git_blob": "c8c12dd1ee64d812962129203c3c27115987fcd1",
+      "sha256": "8d04374b93c7219bef6362f3877eec6389407c2dabb573f652290ea8333843a7"
+    },
+    {
+      "path": "docs/modules/M4-learning.md",
+      "git_blob": "88abd6d5007c22bc9e375ef2006e7fe64f5a4262",
+      "sha256": "766ee09258e536aa5cc637c6263ab3c7b9034e8c785a3422b6053a99dc7f1ef8"
+    },
+    {
+      "path": "docs/modules/M6-discovery.md",
+      "git_blob": "6d5e859afb54451ebecb43fb2875525beef5ad7f",
+      "sha256": "046ce47af4851f47be61c08fe7a238d0df69196d031ee3d7c9f90145afa5e91b"
+    },
+    {
+      "path": "tests/unit/intelligence/rl/test_paper_hints_fix052.py",
+      "git_blob": "09116310fc5a25b527493891100aa17973dd866e",
+      "sha256": "18a1947a28f060d010b8c2453089514bef76b330183305ce8e19e35012831603"
+    },
+    {
+      "path": "tools/architecture_map/model/curated/modules/M04-learning.yaml",
+      "git_blob": "6035adfe15b5326a10122a3a0e80d69642bef76a",
+      "sha256": "8fb13124d01234a9e940b0900bc6c1335f0dd517d8dd161edddcb1f8e19f693a"
+    },
+    {
+      "path": "tools/architecture_map/model/curated/modules/M06-discovery.yaml",
+      "git_blob": "b9cb256dd9d6bd449ec7092513ae59b47339c6f8",
+      "sha256": "fd26a5002cb1a8aa875cc6571adf23c8130f9db4e25831473152ebc3aaadf4a2"
+    },
+    {
+      "path": "tools/architecture_map/model/curated/stores.yaml",
+      "git_blob": "8c79918ab678890c1cfd921970c1ecd2adb684e4",
+      "sha256": "b90737ff29c6681808a5008b4605a90996f192ca6f8d8d80b79ad770c00b2585"
+    }
+  ]
+}

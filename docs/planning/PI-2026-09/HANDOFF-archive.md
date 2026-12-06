@@ -7,6 +7,13 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved from "Now" on 6 Dec 2026 (autopilot 1206-0848-p6, to keep the current section under 8 KB)
+
+- **PR-037's catch-up (2 Dec):** the shelf is full at 45, about 18 wait to be bought
+  ([receipt](evidence/PR-037-implementation.md); B-162).
+- **SA-036 done** ([receipt](evidence/SA-036-B.md)): 1 Dec withheld no forecast: no retry
+  (B-213); `W1`, `W2` passed. B-80, B-82.
+
 
 ## Left the current section, 6 Dec 2026 (autopilot 1206-0642-p1)
 

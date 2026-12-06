@@ -4194,7 +4194,7 @@
         "status": "pending_observation",
         "evidence": "Code accepted 6 Dec (Opus check; autopilot tests 151 OK; full suite and guards). LEAN_START=ab from the next autopilot start; the lever's decision is TOKEN-3-W1."
       },
-      "blocked_reason": "6 Dec: only the lever's decision is left: it needs 4 accepted stories on each side of the A/B (token_report.py --ab says ready; watch TOKEN-3-W1, deadline 31 Dec)."
+      "blocked_reason": "6 Dec: only the lever's decision is left: it needs 4 accepted stories on each side of the A/B (token_report.py --ab says ready; watch TOKEN-3-W1, deadline 31 Dec). Owner 6 Dec: the cost bar is context at call 2, lean at least 5K below full (stories/TOKEN-3.md pass rule); quality gates unchanged."
     },
     {
       "id": "TOKEN-4",

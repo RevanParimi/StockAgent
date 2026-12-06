@@ -34,7 +34,11 @@ STATE row. Every decision below is pre-agreed: no step waits for the owner.
 
 ## Pass rule (all must hold, or the lever is switched off)
 
-- Cost per accepted story at least 10% lower on the "on" side, compared by size (per file changed).
+- Context at call 2 (the median per side, `token_report.py --ab`) at least 5K tokens lower on the "on"
+  side. Owner, 6 Dec 2026, "I go with your recommendation" ("judge TOKEN-3 by call 2"): this replaces
+  "cost per accepted story at least 10% lower per file changed", which with 4 stories a side passes
+  about 38% of the time with no effect and about 48% with the real 8-9% saving. Cost per accepted story
+  is still reported beside it, not judged.
 - Fresh reviews: acceptance on the first review not lower; no more medium or high findings.
 - The same tests and guards pass; tests added per story not lower; no story reopened.
 - Zero missing-tool errors on the "on" side.

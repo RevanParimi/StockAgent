@@ -11,13 +11,17 @@ grace)`. A run then:
    expected and produced counts, a short note and its own detail;
 3. records the run with `record_job_run` (the telemetry.db history row and
    the last-run view GET /scheduler/status serves);
-4. calls the after-run hooks: none yet; SA-042's outside witness and SA-034's
-   post-job evaluation register here.
+4. calls the after-run hooks: SA-042's outside witness (core/ops/witness.py)
+   pings the run's result; SA-034's post-job evaluation will register here.
+
+Before step 2 the before-run hooks get the job id: the witness queues its
+start ping there.
 
 A job that raises is recorded `failed` with its error class and the
 exception is raised again, so the scheduler's EVENT_JOB_ERROR listener still
 pages (AUD-084 rider). Recording and the hooks never raise: a failed write
-must not break the job it describes.
+must not break the job it describes, and no hook may wait on the network
+(the witness only queues its pings).
 
 JOB_IDS is the inventory: every job id the scheduler can register, whatever
 its switches. tests/unit/test_job_runs_sa036.py fails when a registered job
@@ -29,6 +33,7 @@ import logging
 from datetime import datetime, timedelta, timezone
 from typing import Any, Callable
 
+from core.ops import witness
 from services.data.stores.job_outcomes import (
     FAILED,
     OK,
@@ -70,9 +75,11 @@ JOB_IDS: tuple[str, ...] = (
     "provider_budget_read",
 )
 
+# Called with the job id before the job runs (SA-042's start ping).
+BEFORE_RUN_HOOKS: list[Callable[[str], None]] = [witness.job_started]
 # Called with the run's record (job_id, status, counts, times, deploy) after
-# it is written. SA-042 adds the witness ping, SA-034 the post-job checks.
-AFTER_RUN_HOOKS: list[Callable[[dict], None]] = []
+# it is written: SA-042's result ping; SA-034 will add the post-job checks.
+AFTER_RUN_HOOKS: list[Callable[[dict], None]] = [witness.job_finished]
 
 
 def outcome(status: str, *, expected: dict | None = None, produced: dict | None = None,
@@ -137,6 +144,15 @@ def _normalise(job_id: str, result: object) -> dict:
             "detail": detail if isinstance(detail, dict) else {}}
 
 
+def _start(job_id: str) -> None:
+    for hook in list(BEFORE_RUN_HOOKS):
+        try:
+            hook(job_id)
+        except Exception as exc:
+            logger.warning("[job_runs] before-run hook %r failed for %s (non-fatal): %s",
+                           getattr(hook, "__name__", hook), job_id, exc)
+
+
 def _finish(job_id: str, started_at: str, scheduled_for: str | None, result: dict) -> None:
     try:
         record = record_job_run(
@@ -165,6 +181,7 @@ def run_recorded(job_id: str, func: Callable, *args: Any, trigger: Any = None,
     if trigger is not None:
         due = latest_fire_time(trigger, now, timedelta(seconds=(grace_seconds or 0) + 60))
         scheduled_for = due.isoformat() if due is not None else None
+    _start(job_id)
     try:
         result = func(*args, **kwargs)
     except Exception as exc:
@@ -198,6 +215,6 @@ class RecordedJob:
         return f"RecordedJob({self.job_id!r}, {getattr(self.func, '__name__', self.func)!r})"
 
 
-__all__ = ["AFTER_RUN_HOOKS", "FAILED", "JOB_IDS", "OK", "PARTIAL", "RecordedJob",
-           "SKIPPED_BY_GATE", "by_count", "failed", "latest_fire_time", "outcome",
-           "run_recorded", "skipped"]
+__all__ = ["AFTER_RUN_HOOKS", "BEFORE_RUN_HOOKS", "FAILED", "JOB_IDS", "OK", "PARTIAL",
+           "RecordedJob", "SKIPPED_BY_GATE", "by_count", "failed", "latest_fire_time",
+           "outcome", "run_recorded", "skipped"]

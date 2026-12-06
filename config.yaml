@@ -176,6 +176,28 @@ watchdog:
   # below this many MB (1 MB = 1,000,000 bytes). 4,100 MB were free on 30 Nov 2026.
   volume_free_warn_mb: 500
 
+# SA-042: the outside witness for missed jobs (core/ops/witness.py). Each job
+# named under `checks` pings Healthchecks.io (owner decision D1) at its start
+# and end; Healthchecks.io messages the owner on Telegram (D2) when a ping is
+# missing or says the run failed. Off until HC_PING_KEY is set (a secret: a
+# Railway variable, never this file). Runbook: docs/modules/M12-witness-runbook.md.
+# ROLLBACK LINE: unset HC_PING_KEY. Nothing else reads this block.
+ops:
+  witness:
+    ping_url: "https://hc-ping.com"   # Healthchecks.io's ping host; a self-hosted one works alike
+    timeout_seconds: 3                # one try per ping, on the witness's own thread
+    checks:                           # job id (job_runs.JOB_IDS): its Healthchecks.io check slug
+      ops_watchdog: ops_watchdog
+      ipo_refresh_am: ipo_refresh_am
+      ipo_refresh_pm: ipo_refresh_pm
+      morning_brief: morning_brief
+      rl_daily_review: rl_daily_review
+      ipo_deep_dive: ipo_deep_dive
+      bhavcopy_daily_sync: bhavcopy_daily_sync
+      data_backup_nightly: data_backup_nightly
+      audit_nightly: audit_nightly
+      weekly_review: weekly_review
+
 # SA-035 steps A and C: the daily read of what the model and search providers
 # have left (core/ops/provider_budget.py). Job provider_budget_read reads
 # OpenRouter's GET /key with the normal key (owner decision D3) and Serper's

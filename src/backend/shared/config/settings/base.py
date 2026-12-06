@@ -160,6 +160,13 @@ LOG_ARCHIVE_WARN_MB: int = cfg("logging.console_archive.warn_above_mb", env="LOG
 # LOG-2 step B: nothing deletes records any more, so the watchdog warns when the
 # data volume's free space falls below this (config.yaml `watchdog`).
 VOLUME_FREE_WARN_MB: int = cfg("watchdog.volume_free_warn_mb", env="VOLUME_FREE_WARN_MB", fallback=500)
+# SA-042: the outside witness for missed jobs (core/ops/witness.py; config.yaml
+# `ops.witness`). The ping key is a secret: Railway/.env only, never config.yaml.
+# Unset, the witness is off (the default in tests and local runs).
+HC_PING_KEY: str = os.getenv("HC_PING_KEY", "")
+WITNESS_PING_URL: str = cfg("ops.witness.ping_url", fallback="https://hc-ping.com")
+WITNESS_TIMEOUT_SECONDS: float = float(cfg("ops.witness.timeout_seconds", fallback=3))
+WITNESS_CHECKS: dict = dict(cfg("ops.witness.checks", fallback=None) or {})
 
 # ---------------------------------------------------------------------------
 # Output

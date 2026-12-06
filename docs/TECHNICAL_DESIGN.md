@@ -4091,8 +4091,11 @@ A run's status is one of four words:
 - The view is written under a thread lock and a file lock
   (`scheduler_job_outcomes.json.lock`): a manual review run may write from the
   API-only worker while the scheduler writes from the primary.
-- The wrapper's after-run hooks are empty; the outside witness (SA-042) and
-  the post-job checks (SA-034) register there.
+- The wrapper's before- and after-run hooks are the outside witness's start
+  and result pings (`core/ops/witness.py`): queued for the jobs in
+  `ops.witness.checks`, sent on the witness's own thread, off until
+  `HC_PING_KEY` is set. The post-job checks (SA-034) will join the after-run
+  hooks.
 - The monthly forecast names each ticker it withheld (its analysis abstained
   or scored nothing): it has no envelope until next month's run or a
   restart's self-heal. Its reviews use last month's rows while they last, then
@@ -4401,9 +4404,11 @@ acts on it:
 
 The monthly Learning Evidence email and the watchdog heartbeat are sent
 directly, not through the outbox, so they get no retry and no dead letter; a
-failure is logged with its reason. **Planned:** a witness outside the app for
-missed jobs
-([SA-042](planning/PI-2026-09/stories/SA-042.md)).
+failure is logged with its reason. A witness outside the app for missed
+jobs is built and off until `HC_PING_KEY` is set: each job in
+`ops.witness.checks` pings Healthchecks.io at its start and end, and
+Healthchecks.io messages the owner on Telegram when a ping is missing or says
+the run failed ([runbook](modules/M12-witness-runbook.md)).
 
 **Dated production observation.** The September audit recorded email
 failures. The cause was identified on 2026-09-21: Railway disables outbound

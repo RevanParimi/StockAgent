@@ -49,17 +49,20 @@ submodules:
         > "fixed" is proven by later data; a recurrence reopens the issue
   - id: M12.3
     name: Ops alerts
-    summary: the owner hears of failures at once, and of a provider running low
-    files: [core/delivery/ops_alerts.py, core/ops/provider_budget.py]
+    summary: the owner hears of failures at once, of a provider running low, and of a job gone silent
+    files: [core/delivery/ops_alerts.py, core/ops/provider_budget.py, core/ops/witness.py]
     code: ["core/delivery/ops_alerts.py::alert_job_zero_output",
            "core/delivery/ops_alerts.py::alert_job_crashed",
            "core/delivery/ops_alerts.py::alert_llm_credits",
            "core/ops/provider_budget.py::run_budget_read",
            "core/ops/provider_budget.py::run_serper_read",
-           "core/ops/provider_budget.py::budget_status"]
+           "core/ops/provider_budget.py::budget_status",
+           "core/ops/witness.py::status_word",
+           "core/ops/witness.py::job_finished"]
     config: [provider_budget.enabled, provider_budget.openrouter.warn_below_usd,
              provider_budget.openrouter.warn_below_days, provider_budget.serper.enabled,
-             provider_budget.serper.warn_below_credits, provider_budget.serper.warn_below_days]
+             provider_budget.serper.warn_below_credits, provider_budget.serper.warn_below_days,
+             ops.witness.ping_url, ops.witness.timeout_seconds, ops.witness.checks]
     logic: |
       10 model failures in a row ─► one critical alert (at most every 6 h)
       ?! a model call refused for credits, the first of the day (IST) ─► one critical alert,
@@ -80,6 +83,16 @@ submodules:
         > ?! under $2 or 5 days (OpenRouter), under 1,000 credits or 7 days (Serper)
         | ─► one warning a day each, saying what to do
         > GET /scheduler/status "provider_budget": the latest, and the last ok beside a dark one
+      the outside witness (SA-042): 10 critical jobs check in with Healthchecks.io, which
+      | messages the owner on Telegram when a check-in is missing or says failed; it needs
+      | none of the app's own alert paths
+        ?! HC_PING_KEY unset ─► off: nothing queued, no thread, no connection
+        > start of a run ─► /start; its end ─► success: ok "ok", skipped_by_gate
+        | "skipped:gate" (a gated job never pages); partial or failed ─► /fail with the
+        | reason ("partial:ladders 0/5", "failed:ValueError")
+        > only the check's slug and the status word leave the process
+        > one sender thread, oldest first; one try, 3 s; queue full ─► dropped; never
+        | delays or fails the job
   - id: M12.4
     name: Backups
     summary: a nightly archive that is proven restorable

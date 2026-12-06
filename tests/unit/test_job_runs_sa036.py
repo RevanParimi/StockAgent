@@ -314,8 +314,10 @@ def test_hooks_get_the_record_and_cannot_break_the_job(monkeypatch):
         "ops_watchdog", "ok", {"evaluated": 3})
 
 
-def test_no_hook_is_registered_until_sa042_and_sa034():
-    assert jr.AFTER_RUN_HOOKS == []
+def test_only_the_sa042_witness_hooks_are_registered_until_sa034():
+    from core.ops import witness
+    assert jr.BEFORE_RUN_HOOKS == [witness.job_started]
+    assert jr.AFTER_RUN_HOOKS == [witness.job_finished]
 
 
 @pytest.mark.parametrize("returned, status, error_type", [

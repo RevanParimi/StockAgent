@@ -10,7 +10,7 @@
   },
   "active_task": "SA-042",
   "next_task": "SA-042",
-  "next_phase": "6 Dec: SA-036 done (step B not built, B-213; W1 and W2 passed, verified). NEXT: SA-042, now ready (read its card; ask before signing up for an alert channel, and record the question rather than wait). FIX-042 at its replay word; TOKEN-3 blocked on its A/B (TOKEN-3-W1; LEAN_START=ab from the next autopilot start), TOKEN-4 once it is decided; PR-020, PR-019 after 14 Dec. FIX-052 before 2 Jan. PR-014-D1 needs its own phase (deadline 15 Dec). Account a's sign-in ends 7 to 10 Dec. Read HANDOFF.md.",
+  "next_phase": "6 Dec: SA-042 handed over at the context budget (TOKEN-2), in_progress: the witness is built, uncommitted in main's tree (receipt evidence/SA-042-implementation.md, 'Handover'). NEXT: `git checkout -B story/SA-042`, the two KT lines, the guarded suite (none passed on this diff), commit there, manifest, review_required. Ask recorded: Healthchecks.io + Telegram or the devops product's channel. Then FIX-042 at its word; TOKEN-4 once TOKEN-3 is decided; PR-020, PR-019 after 14 Dec. FIX-052 before 2 Jan. PR-014-D1 by 15 Dec. Read HANDOFF.md.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -4240,11 +4240,13 @@
       "points": 2,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "in_progress",
       "depends_on": [
         "SA-036"
       ],
-      "implementation_receipt": null,
+      "review_lane": "decision path, in doubt (AGENTS.md step 4): the witness hooks run in the one wrapper around every job, the 16:30 review among them, as SA-036; the card asks for a fresh-session hard review",
+      "branch": "story/SA-042",
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/SA-042-implementation.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
@@ -6695,6 +6697,7 @@
     {"date": "2026-12-05", "event": "FIX-048 done, accepted without a fresh-session review (light; autopilot 1205-2310-p5, code-server, Sonnet 5.5 at high, from 23:10 IST, finishing 1205-2250-p4's handover): whole-diff self-review, no code change (code and test digest fc360cfb), CI guards OK; full suite through the memory guard (result in evidence/FIX-048.md). Not deployed; FIX-048-W1 from 12 Dec; next TOKEN-3."},
     {"date": "2026-12-06", "event": "TOKEN-3 in progress, handed over at the context budget (autopilot 1205-2337-p6, Sonnet 5.5 at high): per-story meter built and checked against the card's 5 Dec table (within 0.1M); fixed start measured (lean without the Artifact tool saves 11.3K tokens); the A/B built in autopilot/ and left off until the Opus check; 55 token tests OK; evidence/TOKEN-3.md."},
     {"date": "2026-12-06", "event": "TOKEN-3 code accepted without a fresh-session review (light; autopilot 1206-0642-p1, code-server, Sonnet 5.5 at high, finishing 1205-2337-p6's handover), story blocked on its A/B: Opus check at xhigh, two passes (H1, a phase run with the A/B off counted as its full side, fixed; M1 the card's 10% bar is mostly noise with 4 a side, recorded; M2 missing tools named per side; B-212); autopilot tests 151 OK; LEAN_START=ab from the next autopilot start; TOKEN-3-W1 added. At the start: the 00:55 push of fa45256 deployed (SUCCESS, /health 200) and CI is GREEN (run 47559563394): FIX-051-W1's pass rule is met, the row not yet closed."},
-    {"date": "2026-12-06", "event": "SA-036 DONE (autopilot 1206-0732-p2, code-server, Opus 5.5 at xhigh, from 07:32 IST; receipt evidence/SA-036-B.md). Step B's gate read, read-only at the owner's standing word (CLAUDE.md section 9): 1 Dec's 09:00 monthly forecast built 42 of 42 envelopes under enforce and withheld none, so step B (the bounded same-month retry) is not built: BACKLOG B-213. SA-036-W1 and SA-036-W2 passed (rows to the history archive, registry entries removed); production_verification verified. RL_DESIGN and TECHNICAL_DESIGN no longer call the retry planned. Records only, no code. Next SA-042."}
+    {"date": "2026-12-06", "event": "SA-036 DONE (autopilot 1206-0732-p2, code-server, Opus 5.5 at xhigh, from 07:32 IST; receipt evidence/SA-036-B.md). Step B's gate read, read-only at the owner's standing word (CLAUDE.md section 9): 1 Dec's 09:00 monthly forecast built 42 of 42 envelopes under enforce and withheld none, so step B (the bounded same-month retry) is not built: BACKLOG B-213. SA-036-W1 and SA-036-W2 passed (rows to the history archive, registry entries removed); production_verification verified. RL_DESIGN and TECHNICAL_DESIGN no longer call the retry planned. Records only, no code. Next SA-042."},
+    {"date": "2026-12-06", "event": "SA-042 IN_PROGRESS, handed over at the context budget (TOKEN-2; autopilot 1206-0752-p3, code-server, Opus 5.5 at xhigh, from 07:53 IST). Lane: decision path, in doubt (the hooks run in the wrapper around the 16:30 review, as SA-036). Built, uncommitted in main's tree: core/ops/witness.py (start and result pings to Healthchecks.io for the ten config.yaml ops.witness.checks jobs, one sender thread, 3 s, never retried, off without HC_PING_KEY), the wrapper's before/after hooks, settings, 31 tests (148 passed with SA-036's), runbook docs/modules/M12-witness-runbook.md, M12 deep dive, guide 12-X, map and Atlas rebuilt; guards exit 0. The full suite was stopped by this session (to include a KT edit), not failed: none has passed on this diff. Next steps in the receipt's Handover."}
   ]
 }

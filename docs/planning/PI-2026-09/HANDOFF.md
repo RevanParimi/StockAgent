@@ -2,9 +2,10 @@
 
 ## Now
 
-- **TOKEN-3 blocked only on its A/B** ([receipt](evidence/TOKEN-3.md)): the cost meter and the lean
-  start passed the Opus check (one high finding fixed). The turns start at your next
-  "start autopilot"; `TOKEN-3-W1` then keeps or drops the lean start. TOKEN-4 waits for it.
+- **SA-042 handed over** ([receipt](evidence/SA-042-implementation.md)): built, not committed.
+  **Asked:** Healthchecks.io + Telegram, or a devops-product channel? Off till then.
+- **TOKEN-3 blocked only on its A/B** ([receipt](evidence/TOKEN-3.md)): meter and lean start passed
+  the Opus check; the A/B starts at your next "start autopilot" (`TOKEN-3-W1`). TOKEN-4 waits.
 - **Accepted 5 Dec** (receipts in evidence/): FIX-048 (the paper stage reviews the last session
   settled by 19:00 IST; `W1` 12 Dec; [FIX-052](stories/FIX-052.md) before 2 Jan), FIX-049 (`W1` 7 Dec; B-211), FIX-044 (`W1` 5 Jan;
   B-210), FIX-045 (`W1` 14 Dec; B-209), FIX-043 (`W1` 14 Dec; step 1 at your word), TOKEN-2 (a
@@ -19,20 +20,20 @@
   before its 1 Jan read; `S1` 1 Jan). Switching SHADOW-1 or FLOOR-2 on needs your word.
 - **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner cannot be switched off
   yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
-- **SA-036 done** ([receipt](evidence/SA-036-B.md)): 1 Dec withheld no forecast, so no retry
+- **SA-036 done** ([receipt](evidence/SA-036-B.md)): 1 Dec withheld no forecast: no retry
   (B-213); `W1`, `W2` passed. B-80, B-82.
-- **Watches not yet read:** `LOG-2-W1`, `W2`, `W3`'s last line. `SA-035-W1` passes so far, not
-  closed. `PR-014-D1` needs its own phase, before PR-019 (deadline 15 Dec).
-- **Order (your 5 Dec word, in STATE's rows):** next SA-042 (ask before signing up for its alert
-  channel); FIX-042 at its word; TOKEN-4 once TOKEN-3 is decided; after the 14 Dec review
+- **Unread watches:** `LOG-2-W1`, `W2`, `W3`'s end. `SA-035-W1` passes, not closed.
+  `PR-014-D1` needs its own phase, before PR-019 (by 15 Dec).
+- **Order (your 5 Dec word, in STATE's rows):** SA-042 (above); FIX-042 at its
+  word; TOKEN-4 once TOKEN-3 is decided; after the 14 Dec review
   PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order, FIX-052 first.
-- **Git:** `main` is `origin/main` plus two records commits (TOKEN-3, SA-036): push pending
-  (next window 00:10). FIX-042's code waits on `story/FIX-042`.
+- **Git:** `main` is `origin/main` plus three records commits (TOKEN-3, SA-036,
+  SA-042): push pending (next window 00:10). FIX-042's code waits on `story/FIX-042`.
 
 ## Waits for you
 
-- **Sign in again on account a before 7 Dec** (box terminal: `claude auth login`): Claude Code
-  warned on 5 Dec that the sign-in ends 7 to 10 Dec; its autopilot then stops.
+- **Sign in again on account a before 7 Dec** (`claude auth login` on the box): it ends 7 to
+  10 Dec (5 Dec warning); its autopilot then stops.
 - **FIX-042's replay** (300 model calls, about $0.70, about 45 min, a weekday 10:00-16:00 or
   19:00-23:30 IST): say **"run the FIX-042 replay"**. It counts the scores crossing the 0.55 floor
   and the BUY verdicts that change ([receipt](evidence/FIX-042-implementation.md)). Silence leaves

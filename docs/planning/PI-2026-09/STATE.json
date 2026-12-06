@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "SA-042",
-  "next_task": "SA-042",
-  "next_phase": "6 Dec: SA-042 review_required: the outside witness is built, one commit 539d33b on story/SA-042 (local), off until HC_PING_KEY. NEXT: its fresh-session review (REVIEW.md, the card's hard review; receipt evidence/SA-042-implementation.md, 'Review input'). Asked: Healthchecks.io + Telegram or the devops product's channel. Then FIX-042 at its word; TOKEN-4 once TOKEN-3 is decided; PR-020, PR-019 after 14 Dec. FIX-052 before 2 Jan. PR-014-D1 by 15 Dec. Read HANDOFF.md.",
+  "active_task": "FIX-052",
+  "next_task": "FIX-052",
+  "next_phase": "6 Dec: SA-042 accepted by its fresh review, merged as 0a39fc7 (done, not deployed; off until the owner sets HC_PING_KEY, runbook docs/modules/M12-witness-runbook.md; SA-042-W1; B-214). Asked: Healthchecks.io + Telegram or the devops product's channel. NEXT: FIX-052 (decision path; card stories/FIX-052.md; before 2 Jan). PR-014-D1 needs its own phase by 15 Dec. FIX-042 at its word; TOKEN-4 once TOKEN-3 is decided; PR-020, PR-019 after 14 Dec. Read HANDOFF.md.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -620,6 +620,15 @@
       "check": "Read-only (evidence/FIX-048.md, 'Production watch'): the Saturday run's 'weekly cycle complete' line in the console archive, or data/discovery/shelf.json's last_paper_review on active ideas. Pass: paper.review_date is 2026-12-11 with ideas reviewed (above 0). A weekday manual run, if one was made, shows the session before until 19:00 IST. Fail: a FIX card.",
       "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).",
       "record_in": "docs/planning/PI-2026-09/evidence/FIX-048.md (a 'Production' section) and STATE/HANDOFF"
+    },
+    {
+      "id": "SA-042-W1",
+      "story": "SA-042",
+      "due_ist": "from the day the owner sets HC_PING_KEY in Railway (the runbook's steps 1 to 4, after the owner's answer on the channel), for 7 days; due Mon 14 Dec 2026 for a look at whether it is set; deadline Fri 15 Jan 2027 (not set by then: extend with a dated reason, or close at the owner's word)",
+      "status": "pending",
+      "check": "Needs the owner first: the account, the ten checks, Telegram's Test! message on the phone, and HC_PING_KEY. Then read-only (evidence/SA-042-review.md, 'Decision and follow-up'): the ten checks' pages on Healthchecks.io (the owner), and GET /scheduler/status's last_runs beside them, or a railway ssh probe that prints counts only: telemetry.db job_runs rows of the ten jobs, the console archive's '[witness]' lines, and whether HC_PING_KEY is set (true or false, never the key or a URL). Pass, over 7 days: every recorded run of the ten jobs has a start and a result ping with the matching word (ok, skipped:gate, or /fail with its reason for a partial or failed row); no check DOWN without a job_runs row that is late, missing, partial or failed; no '[witness]' warning (a dropped ping, an HTTP status, a ping not queued). Fail: a false DOWN from a grace too short (lengthen it in Healthchecks.io, no code), a missing ping for a recorded run, or a dropped one: a FIX card or a BACKLOG entry.",
+      "trigger": "The owner's word that the key is set, or the first continue that finds the witness's pings recorded; the reads are read-only (the owner's standing word of 28 Nov, CLAUDE.md section 9).",
+      "record_in": "docs/planning/PI-2026-09/evidence/SA-042-review.md (a 'Production' section) and STATE/HANDOFF"
     }
   ],
   "status_definitions": {
@@ -4240,18 +4249,18 @@
       "points": 2,
       "priority": "P1",
       "scope": "planned",
-      "status": "review_required",
+      "status": "done",
       "depends_on": [
         "SA-036"
       ],
       "review_lane": "decision path, in doubt (AGENTS.md step 4): the witness hooks run in the one wrapper around every job, the 16:30 review among them, as SA-036; the card asks for a fresh-session hard review",
       "branch": "story/SA-042",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/SA-042-implementation.md",
-      "review_receipt": null,
-      "reviewed_revision": null,
+      "review_receipt": "docs/planning/PI-2026-09/evidence/SA-042-review.md",
+      "reviewed_revision": "539d33b (merged to main as 0a39fc7)",
       "production_verification": {
-        "status": "not_started",
-        "evidence": null
+        "status": "pending_deployment",
+        "evidence": "Accepted 6 Dec 2026 by its fresh review; merged as 0a39fc7, not deployed: it goes out with the runner's next push of main in a job-free window (the full suite first; next 00:10 IST Mon 7 Dec). Deployed, it stays off until the owner sets HC_PING_KEY (runbook docs/modules/M12-witness-runbook.md; the owner's answer on the channel first). SA-042-W1 reads the first 7 days after the key is set."
       },
       "blocked_reason": null
     },
@@ -6699,6 +6708,7 @@
     {"date": "2026-12-06", "event": "TOKEN-3 code accepted without a fresh-session review (light; autopilot 1206-0642-p1, code-server, Sonnet 5.5 at high, finishing 1205-2337-p6's handover), story blocked on its A/B: Opus check at xhigh, two passes (H1, a phase run with the A/B off counted as its full side, fixed; M1 the card's 10% bar is mostly noise with 4 a side, recorded; M2 missing tools named per side; B-212); autopilot tests 151 OK; LEAN_START=ab from the next autopilot start; TOKEN-3-W1 added. At the start: the 00:55 push of fa45256 deployed (SUCCESS, /health 200) and CI is GREEN (run 47559563394): FIX-051-W1's pass rule is met, the row not yet closed."},
     {"date": "2026-12-06", "event": "SA-036 DONE (autopilot 1206-0732-p2, code-server, Opus 5.5 at xhigh, from 07:32 IST; receipt evidence/SA-036-B.md). Step B's gate read, read-only at the owner's standing word (CLAUDE.md section 9): 1 Dec's 09:00 monthly forecast built 42 of 42 envelopes under enforce and withheld none, so step B (the bounded same-month retry) is not built: BACKLOG B-213. SA-036-W1 and SA-036-W2 passed (rows to the history archive, registry entries removed); production_verification verified. RL_DESIGN and TECHNICAL_DESIGN no longer call the retry planned. Records only, no code. Next SA-042."},
     {"date": "2026-12-06", "event": "SA-042 IN_PROGRESS, handed over at the context budget (TOKEN-2; autopilot 1206-0752-p3, code-server, Opus 5.5 at xhigh, from 07:53 IST). Lane: decision path, in doubt (the hooks run in the wrapper around the 16:30 review, as SA-036). Built, uncommitted in main's tree: core/ops/witness.py (start and result pings to Healthchecks.io for the ten config.yaml ops.witness.checks jobs, one sender thread, 3 s, never retried, off without HC_PING_KEY), the wrapper's before/after hooks, settings, 31 tests (148 passed with SA-036's), runbook docs/modules/M12-witness-runbook.md, M12 deep dive, guide 12-X, map and Atlas rebuilt; guards exit 0. The full suite was stopped by this session (to include a KT edit), not failed: none has passed on this diff. Next steps in the receipt's Handover."},
-    {"date": "2026-12-06", "event": "SA-042 REVIEW_REQUIRED (autopilot 1206-0808-p4, code-server, Opus 5.5 at xhigh, from 08:08 IST; finished the story 1206-0752-p3 handed over). story/SA-042 reset to main's e821ac1, the code is one commit 539d33b (local). Added: TECHNICAL_DESIGN sections 9 and 10 (the wrapper's hooks are the witness's pings; the witness built, off until HC_PING_KEY), the Atlas rebuilt, job_runs __all__ wrapped; SA-037's card notes the catch-up's DOWN-then-UP. Self-review of the whole diff: no defect; one low residual for the reviewer (urllib3 logs the ping path, which holds the key, at DEBUG; the app runs at INFO). Guards exit 0; full suite PASS (9,429 + 62 browser; peak anon 2,221 MB). Manifest evidence/SA-042-manifest.json. Next: SA-042's fresh review."}
+    {"date": "2026-12-06", "event": "SA-042 REVIEW_REQUIRED (autopilot 1206-0808-p4, code-server, Opus 5.5 at xhigh, from 08:08 IST; finished the story 1206-0752-p3 handed over). story/SA-042 reset to main's e821ac1, the code is one commit 539d33b (local). Added: TECHNICAL_DESIGN sections 9 and 10 (the wrapper's hooks are the witness's pings; the witness built, off until HC_PING_KEY), the Atlas rebuilt, job_runs __all__ wrapped; SA-037's card notes the catch-up's DOWN-then-UP. Self-review of the whole diff: no defect; one low residual for the reviewer (urllib3 logs the ping path, which holds the key, at DEBUG; the app runs at INFO). Guards exit 0; full suite PASS (9,429 + 62 browser; peak anon 2,221 MB). Manifest evidence/SA-042-manifest.json. Next: SA-042's fresh review."},
+    {"date": "2026-12-06", "event": "SA-042 DONE, accepted by its fresh review (autopilot 1206-0836-p5, code-server, Opus 5.5 at xhigh, from 08:36 IST; receipt evidence/SA-042-review.md), merged to main as 0a39fc7, not deployed (push pending, next window 00:10 Mon 7 Dec). Reviewed 539d33b: digest 9b221497, manifest 6229b643, mismatches []. The card's three hard questions answered by the reviewer's 6 own cases: a silent loopback server with the real transport costs the job nothing (two 3 s tries on the sender, no retry, no key logged); on the wire only the slug and the word, requests' own headers; ten jobs in parallel keep each start before its result; a sender that cannot start leaves the job alone; SystemExit sends start only (DOWN at grace). Cron times and status-word inputs checked against scheduler.py. Old code: the story tests fail. Focused 402 passed; guards exit 0; the map matches on the merge. No critical, high or medium finding: L1 low latent (urllib3 DEBUG logs the key) is B-214; O1, O2 observations. Watch SA-042-W1 added (from the day the owner sets HC_PING_KEY). Next: FIX-052."}
   ]
 }

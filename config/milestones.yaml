@@ -903,3 +903,13 @@ watches:
     due: 2026-12-07
     deadline: 2026-12-10
     action: "STATE pending_production_checks, row FIX-049-W1, has the command and the pass rule."
+
+  - id: SA-042-W1
+    story: SA-042
+    title: "Every run of the ten jobs checks in with Healthchecks.io, and no check pages falsely"
+    check: manual_confirmation
+    needs: eyes
+    since: 2026-12-07
+    due: 2026-12-14
+    deadline: 2027-01-15
+    action: "Your setup first (docs/modules/M12-witness-runbook.md); then STATE pending_production_checks, row SA-042-W1, has the reads and the pass rule."

@@ -1,10 +1,10 @@
-# Current handoff - 2026-12-06 (FIX-052 accepted; the watch report next; sign in on account a by 7 Dec)
+# Current handoff - 2026-12-06 (FIX-052 accepted; watch report recorded; sign in on account a by 7 Dec)
 
 ## Now
 
 - **FIX-052 done 6 Dec** ([review](evidence/FIX-052-review.md)): paper hints and thesis lines
-  stay in the paper tree; not deployed (`W1` from 2 Jan 2027). One paper write still reaches the
-  live tree: a month-end paper review moves the sector's seasonal state (B-215).
+  stay in the paper tree; not deployed (`W1` from 2 Jan 2027). One paper write still reaches
+  the live tree: a month-end paper review moves the seasonal state (B-215).
 - **SA-042 done 6 Dec** ([review](evidence/SA-042-review.md); B-214): the witness, off
   until you set `HC_PING_KEY` (`W1`). **Asked:** Healthchecks.io + Telegram
   ([runbook](../../modules/M12-witness-runbook.md)) or a devops-product channel?
@@ -16,14 +16,14 @@
   phase hands over past 200,000 tokens; `W1` 7 Dec).
 - **Deployed 6 Dec 00:55** (`fa45256`: those, FIX-050 and FIX-051; `/health` 200). **CI green**
   (run 47559563394): `FIX-051-W1` passes, closes with the watch report.
-- **Deployed 3 Dec:** FIX-047 (`W1` from Sat 5 Dec 16:00; no row yet is not a fail), SHADOW-1
+- **Deployed 3 Dec:** FIX-047 (`W1` from Sat 5 Dec 16:00; no row is no fail), SHADOW-1
   (nothing bought; `W1` 7 Dec, `R1` 4 Apr 2027; B-151). **Live:** YARD-1 (`W1` 7 Dec; B-150),
   FLOOR-1 (cash above ₹10,000 in NIFTYBEES; `W1` 8 Dec; B-145 to B-147). FLOOR-2 in shadow (B-149
   before its 1 Jan read; `S1` 1 Jan). Switching SHADOW-1 or FLOOR-2 on needs your word.
 - **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner cannot be switched off
   yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
-- **Unread watches:** `LOG-2-W1`, `W2`, `W3`'s end. `SA-035-W1` passes, not closed.
-  `PR-014-D1` needs its own phase, before PR-019 (by 15 Dec).
+- **Unread:** `LOG-2-W1` to `W3`; `SA-035-W1` passes, not closed. `PR-014-D1` needs its own
+  phase, before PR-019 (by 15 Dec).
 - **Order (your 5 Dec word, STATE rows):** FIX-042 at its word; TOKEN-4
   once TOKEN-3 is decided; after the 14 Dec review
   PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.
@@ -85,8 +85,8 @@
 ## Watched, and from when
 
 Commands and pass rules: STATE `pending_production_checks`; dates: `config/milestones.yaml`; the
-phase brief lists the due ones. Past their deadline
-since 4 Dec: `CLEAN-004-W1`, `FIX-017-W1`, `PR-042-W0` (extend or close).
+phase brief lists due ones. 6 Dec report: 0 passed, 62 waiting, 6 eyes, 0 failed; `PR-042-W0`
+passed; `CLEAN-004-W1`, `FIX-017-W1`, `PR-043-W1` to 18 Dec.
 `PR-014-D1`, `R1`, `R2` keep their dates (capital changes on the deposit day: their baseline note).
 
 ## 3 Dec, late night (autopilot): FIX-042 built, its replay waits

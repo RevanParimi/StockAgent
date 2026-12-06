@@ -10,7 +10,7 @@
   },
   "active_task": "PR-010",
   "next_task": "PR-010",
-  "next_phase": "6 Dec: FIX-052 accepted by its fresh review (evidence/FIX-052-review.md), merged as 45605aa; not deployed (runner's next push, before 2 Jan); watch FIX-052-W1 from Sat 2 Jan 2027; B-215 new (a month-end paper review moves the live seasonal state). NEXT: Monday's first continue records the week's watch report (PR-034); PR-014-D1's read (due since 1 Dec, its own phase by 15 Dec); then PR-010, the next ready card. FIX-042 at its word; TOKEN-4 once TOKEN-3 is decided; PR-020, PR-019 after 14 Dec. Read HANDOFF.md.",
+  "next_phase": "6 Dec: FIX-052 accepted by its fresh review (evidence/FIX-052-review.md), merged as 45605aa; not deployed (runner's next push, before 2 Jan); watch FIX-052-W1 from Sat 2 Jan 2027; B-215 new (a month-end paper review moves the live seasonal state). The 6 Dec watch report is recorded. NEXT: PR-014-D1's read (due since 1 Dec, its own phase by 15 Dec); then PR-010, the next ready card. FIX-042 at its word; TOKEN-4 once TOKEN-3 is decided; PR-020, PR-019 after 14 Dec. Read HANDOFF.md.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -117,20 +117,11 @@
       "record_in": "docs/planning/PI-2026-09/evidence/PR-005-review.md (a rollout section) and STATE/HANDOFF"
     },
     {
-      "id": "PR-042-W0",
-      "story": "PR-042",
-      "due_ist": "after the first deploy since 19 Nov 12:41 IST: the runner's push in the Fri 20 Nov 00:10 window",
-      "status": "pending",
-      "progress_note": "20 Nov about 10:47 IST (autopilot 1120-1045-p1): deploy 0ac3c914 SUCCESS and /health 200 read (2 of 3). The mode and the rows need a production read, which this unattended session's permission check refused; the owner's command is in HANDOFF 'Waits for you'.",
-      "check": "Read-only: the container's DECISION_GATE_MODE reads enforce (that name and value only); data/logs/decision_gate.jsonl rows dated after the deploy carry mode enforce; /health 200. Pass: all three. Command (moved here from HANDOFF on 27 Nov): railway ssh 'printenv DECISION_GATE_MODE; python -c \"import json,os,collections;p=os.path.join(os.environ.get(\\\"LOGS_DIR\\\",\\\"data/logs\\\"),\\\"decision_gate.jsonl\\\");print(dict(collections.Counter((r.get(\\\"mode\\\"),r.get(\\\"enforced\\\")) for r in map(json.loads,open(p)) if r.get(\\\"ts\\\",\\\"\\\")>=\\\"2026-11-19T18:47\\\")))\"'",
-      "trigger": "The first 'continue' conversation after that deploy runs it before its own phase.",
-      "record_in": "docs/planning/PI-2026-09/evidence/PR-042.md and STATE/HANDOFF"
-    },
-    {
       "id": "FIX-017-W1",
       "story": "FIX-017",
       "due_ist": "after the first 16:30 review since FIX-017's deploy, from about 17:10 IST: Fri 20 Nov 2026 if the runner pushes in the Fri 20 Nov 00:10 window; a later deploy moves it",
       "status": "pending",
+      "progress_note": "6 Dec 2026 (autopilot 1206-2358-p2): past its deadline in the Sunday report of 6 Dec; extended to 18 Dec 2026 (the read is queued after the 14 Dec review; no phase has had room since 20 Nov). Pass rule unchanged.",
       "check": "Read-only, symbols and counts only, no user data: that review's log lines from the corporate-action sync ('[corp_actions] data health', 'applied', 'already applied under another row', 'sync failed'), and each holding's applied bonus and split actions (symbol, ex-date, kind, ratio). Pass: no 'data health' line, or each one read against NSE's row (an unread split or bonus row for a holding is BACKLOG B-21's trigger; an 'applied under an earlier reading' line is a ledger correction the owner decides); no 'sync failed' line; no applied bonus whose ex-date is also a basis-change day in its record (BACKLOG B-23's trigger).",
       "trigger": "The first 'continue' conversation that starts after that review runs it before its own phase; railway ssh or logs at the owner's word in that conversation, else the owner runs the command.",
       "record_in": "docs/planning/PI-2026-09/evidence/FIX-017-review.md (a rollout section) and STATE/HANDOFF"
@@ -140,6 +131,7 @@
       "story": "CLEAN-004",
       "due_ist": "after the first 16:30 review since CLEAN-004's deploy, from about 17:10 IST: Fri 20 Nov 2026 if the runner pushes in the Fri 20 Nov 00:10 window; a later deploy moves it",
       "status": "pending",
+      "progress_note": "6 Dec 2026 (autopilot 1206-2358-p2): past its deadline in the Sunday report of 6 Dec; extended to 18 Dec 2026 (the read is queued after the 14 Dec review; no phase has had room since 20 Nov). Pass rule unchanged.",
       "check": "Read-only, names and counts only: the scheduler's registered job IDs (no prompt_daily_deploy; 25 possible, as KT section 9 lists); data/predictions control-log files modified after the deploy (none); LLM telemetry rows with caller control_lane after the deploy (none); /health 200. Pass: all four. Otherwise read why in the deployed code before anything else.",
       "trigger": "The first 'continue' conversation that starts after that review runs it before its own phase; railway ssh or logs at the owner's word in that conversation, else the owner runs the command.",
       "record_in": "docs/planning/PI-2026-09/evidence/CLEAN-004.md (a rollout section) and STATE/HANDOFF"
@@ -185,6 +177,7 @@
       "story": "PR-043",
       "due_ist": "from Sat 21 Nov 2026 14:00 IST, after the 12:30 discovery run, if PR-043 deploys in the Fri 20 Nov 00:10 window; a later deploy moves it to the first Saturday after it",
       "status": "pending",
+      "progress_note": "6 Dec 2026 (autopilot 1206-2358-p2): past its deadline in the Sunday report of 6 Dec; extended to 18 Dec 2026 (the read is queued after the 14 Dec review; no phase has had room since 20 Nov). Pass rule unchanged.",
       "check": "Read-only, counts only: that Saturday's rows in data/logs/search_shadow.jsonl and the budget file. Rows against the run's deep dives that produced a verdict; per engine the ok, empty, failed and budget entries, cost a call, seconds, strong/weak/no dates and page answers (html, pdf, http 4xx, timeout, refused); no key and no page text in a row. Pass: a row for each such deep dive, under 10% failed per engine, cost a call within half again of the receipt's ($0.0019 parallel-fast, $0.0075 exa). Otherwise set search_shadow.enabled false in a job-free window and write the cause in the receipt.",
       "trigger": "The first 'continue' conversation after that time runs it before its own phase, at the owner's word in that conversation (a production read); without it, it hands the owner the command.",
       "record_in": "docs/planning/PI-2026-09/evidence/PR-043.md and STATE/HANDOFF"
@@ -5888,6 +5881,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-06", "event": "Sunday watch report of 6 Dec recorded (autopilot 1206-2358-p2, the week's first recording, AGENTS.md step 1; read-only at the owner's standing word): 0 passed, 62 waiting, 6 need the owner's eyes, 0 failed, 0 unreadable; 4 past their deadline (CLEAN-004-W1, FIX-017-W1, PR-042-W0, PR-043-W1). PR-042-W0 read in the same session and PASSED (container mode enforce; 68 gate rows since the deploy, all enforce and enforced; /health 200; its row moved to the history archive, its watch removed; PR-042-W1 stays pending). CLEAN-004-W1, FIX-017-W1 and PR-043-W1 extended to 18 Dec 2026 with a dated reason in STATE and milestones.yaml."},
     {
       "date": "2026-12-01",
       "event": "Decision-path audit (docs/audit/2026-12-01-decision-path-audit.md, commit bdae993): the screen is tested, the deep dive, conviction, shelf thresholds, idle cash and the Nifty-50-only yardstick are not; Sep-Nov BUY ideas trailed the Nifty by about 13 points at 30 sessions. The owner: 'run the attribution and approve the benchmark floor'. Cards ATTR-1, FLOOR-1, FLOOR-2 at the head of the queue (decision path). No code changed."

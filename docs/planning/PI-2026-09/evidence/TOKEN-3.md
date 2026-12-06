@@ -1,7 +1,8 @@
 # TOKEN-3: cost per accepted story, and a smaller fixed start (lever A): receipt
 
-Status: **in progress**, handed over at the context budget (TOKEN-2). Lane: light (autopilot tooling;
-no buy, sell, size, grade, ledger or access change). [Card](../stories/TOKEN-3.md).
+Status: **blocked on its A/B** (`TOKEN-3-W1`). The code is accepted without a fresh-session review
+(light: autopilot tooling, no buy, sell, size, grade, ledger or access change), after the Opus check;
+built across two sessions, 1205-2337-p6 and 1206-0642-p1. [Card](../stories/TOKEN-3.md).
 
 ## Phase 1: autopilot 1205-2337-p6, 5 to 6 Dec 2026, Sonnet 5.5 at high
 
@@ -89,3 +90,60 @@ it, and it is what the dropped artifacts server replaces.
 4. Watch `TOKEN-3-W1` (STATE row and `config/milestones.yaml`): decide when `--ab` says ready. Until
    then the story is `blocked` with that reason, so the queue goes on to TOKEN-4's turn rule
    (TOKEN-4 waits for TOKEN-3's decision) and SA-036.
+
+## Phase 2: autopilot 1206-0642-p1, 6 Dec 2026 from 06:42 IST, Sonnet 5.5 at high
+
+Base: StockAgent `fa45256` (its changes here are records only). The phase read the whole story diff of
+the runner, the meter and the tests itself.
+
+### Opus check (fresh subagent, Opus at xhigh, two passes)
+
+First pass on the files above: the lean phase keeps every tool, hook and permission the protocol
+names; the flags are in `claude --help` 2.1.337 and parse as intended; resume keeps the side;
+replacing `autopilot.sh` under a running runner is safe; its backfill reproduced all eight figures.
+
+| finding | what | done |
+|---|---|---|
+| H1 high | a phase run with `LEAN_START=off` wrote "off" and was counted as the A/B's full side | records only in `on`/`ab`, saying `on` or `full`; the meter ignores any other word |
+| M1 medium | the card's 10% per file with 4 stories a side is mostly noise | each side now shows the median context at call 2, the lever's direct measure; the card's rule and its every-other-story turns are unchanged (the owner's) |
+| M2 medium | the missing-tool count can be tripped by a slip, and cannot see a tool simply absent | names printed per side; the count stays literal, as the card says; the "no phase uses them" wording corrected |
+| L1 | the side follows STATE's story, the meter the summary header: inserted work and sub-IDs go "mixed" | recorded: such stories drop out |
+| L2 | `ab` never stops by itself | `TOKEN-3-W1` sets `on` or `off` |
+| L3 | a run id can repeat (older than this story) | [B-212](../BACKLOG.md) |
+| L4 | `LEAN_START` in the environment of `start` does not reach the runner on a live tmux server | recorded: the value in the file counts |
+| L5 | a failed settings write leaves the story `on` in `lean-ab.tsv`, so it goes "mixed" | recorded |
+
+M1's figures are the reviewer's, from the 8 stories accepted since 5 Dec, not re-run here: expected
+saving 8.1% at 11.3K a call and 9.3% at 13K; per-file cost CV 39% (80% since 1 Dec); in random 4/4
+splits "lean passes" 38% of the time with no effect and 47-49% with the real one. Two further skews:
+decision-path stories' fresh reviews are counted as phases while subagent checks are not, and account
+b has no engineering plugin to drop. Correction to phase 1: the reviewer counted one 28 Nov phase that
+called the claude.ai Railway docs connector 4 times; none has called the Artifact tool.
+
+Tests were added for what the reviewer's 24 mutations missed (6 uncaught): a story not yet accepted,
+the " · lean start" label, the last header standing, `ab` with an unreadable STATE; and for H1.
+
+Second pass, on the final files: **accepted, no blocking finding**. It ran the new missing-tool reading
+over every transcript on the box (4 real errors named, 1 empty search, no false hit); context at call
+2 reads 50-52K or 63-65K on the 19 phases since 4 Dec (median 63.3K, re-run here).
+
+### Checks on the final files
+
+- sha256 (first 16): `autopilot.sh` d65351ae712d5535, `token_report.py` 6aea5e276d722c23,
+  `tests/test_token3.py` 4ece0f515d75b2a1, `README.md` 0d6b617859b2708a. Story diff (runner and meter
+  against `backups/token3-before/`, plus the test file): sha256 9a12f446d061330e.
+- `python3 -B -m unittest discover -s /home/coder/project/autopilot/tests`: **151 OK** (box events,
+  health, task guard, TOKEN-1 to 3).
+- `token_report.py --ab` on the box: no phase on either side yet, "ready to decide: no".
+- Full suite and guards: `guarded_suite.py` **PASS** (9,397 passed, 5 skipped, 1 xfailed; browser step 62 passed;
+  peak anon 2,196 MB); `check_watches.py`, `check_broad_except.py`, `check_kt_docs.py`, the map's
+  `check.py` and `check_handoff_size.py` OK. The suite ran on this tree with this line still empty.
+
+### The A/B from here
+
+`LEAN_START=ab`. The runner that was running this phase loaded the file with `off`, so the turns start
+with the next `autopilot.sh start`. Its "off" records count nowhere; a story it begins and a later
+runner finishes goes "mixed". **Decision (`TOKEN-3-W1`):** when `--ab` says ready, apply the card's
+four conditions; set `LEAN_START` to `on` (all hold) or `off` (any fails), replace the file with `mv`,
+update `test_the_shipped_value_is_the_ab` and the README line, run the autopilot tests, record both
+sides here, and mark the story `done`. TOKEN-4 waits for that.

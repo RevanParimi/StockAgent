@@ -844,6 +844,16 @@ watches:
     deadline: 2026-12-17
     action: "Guide 12-W. STATE pending_production_checks, row TOKEN-1-E1, has the address and the pass rule."
 
+  - id: TOKEN-3-W1
+    story: TOKEN-3
+    title: "The lean start is kept or switched off by its card's pass rule, with 4 accepted stories a side"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-06
+    due: 2026-12-14
+    deadline: 2026-12-31
+    action: "STATE pending_production_checks, row TOKEN-3-W1, has the command, the pass rule and what to change."
+
   - id: FIX-051-W1
     story: FIX-051
     title: "CI is green on the push that carries FIX-051, or its annotations name what failed"

@@ -7,6 +7,13 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+
+## Left the current section, 6 Dec 2026 (autopilot 1206-0642-p1)
+
+- **Deployed 5 Dec 00:36** (`45927ab`: ATLAS-6 to 8, FIX-037, FIX-039 to FIX-041, TOKEN-1; `/health`
+  200). **CI red** (run 47404832535), not reproduced here ([FIX-051](evidence/FIX-051.md)): the job
+  now names each failure.
+
 ## 5 Dec: FIX-048's "Now" entry at its handover, word for word (accepted by autopilot `1205-2310-p5`)
 
 - **[FIX-048](evidence/FIX-048.md) built, uncommitted on `main`** (light): the paper stage reviews

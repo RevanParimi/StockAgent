@@ -399,3 +399,68 @@ Its file passed 5 of 5 alone (22 tests each), and nothing under `core/intelligen
 its tests changed since `2f0c777`. `git status` was the same before and after. The project guards
 ran in it, and `check_kt_docs` gives `errors: []` after this record's KT edit. STATE: PR-014 `done`;
 production `pending_observation` until `PR-014-D1`, `R1` and `R2` are read. Next: PR-033.
+
+### `PR-014-D1`, the door read, Mon 7 Dec 2026 00:10 IST (autopilot `1206-2358-p2`): passed, no card
+
+Read-only at the owner's standing word (CLAUDE.md section 9): `railway ssh` with piped scripts
+(`analysis_data/pr014/d1_probe.py`, `d1_probe2.py`, output beside them), counts and symbols only.
+It reads every digest's `deployment` record since the switch-on, the shelf's current state and the
+shelf's event log. The 17 Nov `step7_probe.py` is not on this device; this probe replaces it.
+
+**Every run since the switch-on** [measured] (13 sessions with a record; 23 Nov has none, its
+digest carries no `deployment` record; 24 Nov is an NSE holiday):
+
+| Session | Offered | Held | Band | Surveillance | Waiting | Bought | Invested | Why it stopped (first reason) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 13 Nov | 2 | 1 | 0 | 0 | 0 | 1 | 15.7→22.3% | no further qualifying idea |
+| 16 Nov | 14 | 2 | 3 | 1 | 6 | 2 | 22.2→35.4% | daily limit, 2 new positions |
+| 17 Nov | 14 | 4 | 2 | 1 | 5 | 2 | 35.6→48.7% | daily limit, 2 |
+| 18 Nov | 14 | 6 | 2 | 1 | 0 | 5 | 4.7→20.7% (deposit day) | daily limit, 5 |
+| 19 Nov | 14 | 11 | 2 | 1 | 0 | 0 | 20.8% | no further qualifying idea |
+| 20 Nov | 13 | 10 | 2 | 1 | 0 | 0 | 20.3% | no further qualifying idea |
+| 25 Nov | 42 | 15 | 7 | 1 | 14 | 5 | 36.2→52.2% | daily limit, 5 |
+| 26 Nov | 31 | 20 | 3 | 1 | 2 | 5 | 52.0→68.0% | daily limit, 5 |
+| 27 Nov | 28 | 23 | 2 | 1 | 0 | 2 | 68.1→74.5% | no further qualifying idea |
+| 30 Nov | 38 | 25 | 6 | 1 | 4 | 2 | 74.8→81.2% | 30 holdings, the maximum |
+| 1 Dec | 0 | | | | | 0 | 81.2% | 30 holdings, the maximum |
+| 2 Dec | 0 | | | | | 0 | 86.1% | 30 holdings, the maximum |
+| 3 Dec | 0 | | | | | 0 | 84.3% | regime RISK_ON, target reached |
+
+(The deposit of 18 Nov moved capital to Rs 1 crore: invested % before it and after it are not one
+series; the counts are per run and are read apart from it.)
+
+**The band rule** [measured]: ideas offered 210 over the ten runs that offered any, 29 refused
+"above entry band" (13.8%). Counting only offered ideas not already held (93), 29 of 93 is 31.2%.
+Either way it is not more than a third, so by the rule the band is **not occurring** and no card
+is opened. The nearer figure, 31.2%, is under the line by 2 points; PR-014-R1 (14 Dec) counts the
+outcomes again.
+
+**The reason that most often stopped a run** [measured]: the daily cap on new positions
+(5 of 13 runs: 16, 17, 18, 25 and 26 Nov), then "no further qualifying idea" (4 runs: 13, 19, 20,
+27 Nov), then the 30-holdings maximum (3 runs: 30 Nov, 1 and 2 Dec).
+
+**The door upstream of the record** [measured counts, partly inferred]: the shelf's event log
+(104 added, 59 dropped, 14 re-dived) gives the active count at each session: 19 on 13 Nov, 20 from
+the 14 Nov dives to 20 Nov, 45 from the 21 Nov dives (25 added), 39 after the 28 Nov drops,
+45 now. Offered against active: 2 of 19 on 13 Nov (the one day over half kept out), 14 of 20
+on 16 to 20 Nov, 42 of 45 on 25 Nov, 31 of 45 on 26 Nov, 28 of 45 on 27 Nov, 38 of 39 on
+30 Nov. From 16 Nov no day kept out more than half. A shelf snapshot today: 45 active, all
+rated BUY by both verdicts, 3 with a deep dive older than 30 days (7%); the watchlist's 22 items are
+all the autopilot's own sales (never offered). So **no upstream door keeps out more than half**,
+and no card is opened for one. (An offered count can include a watchlist idea, so a shelf-only
+share could differ slightly; the watchlist held only sales, so by that its effect is small.)
+
+**What actually held cash back, in rupees** [measured]: on 19 and 20 Nov Rs 79.1 lakh and
+Rs 79.5 lakh sat in cash (target 80% invested, 20.8% and 20.3% invested): the shelf had 20
+active ideas, 10 or 11 already held, 2 above the band, 1 refused by surveillance: none to buy.
+That is the supply of ideas, not a door; it ended when the 21 Nov dives added 25. After that
+the cap of 5 new positions a day and then the 30-holdings maximum paced the build-up to 81.2%
+by 30 Nov. The daily cap is by design (deployment's own text: 25 ideas take five sessions), so
+nothing is changed; BACKLOG B-216 records the thin-shelf case.
+
+**Not read:** why 23 Nov's digest has no `deployment` record (the run may have been skipped;
+not examined), and per-day shelf snapshots (the active counts above come from the event log).
+
+**Result:** `PR-014-D1` passed (read, rule applied: the band is not occurring; no upstream door
+over half). `PR-019`'s start condition (D1 read) is met; its order (not before the 14 Dec
+review) stands.

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "pi": "PI-2026-09",
-  "updated_at": "2026-12-06",
+  "updated_at": "2026-12-07",
   "baseline_commit": "9a805878ed19c0cda7833d5b897ac05ee407436d",
   "audit": {
     "status": "complete",
@@ -10,7 +10,7 @@
   },
   "active_task": "PR-010",
   "next_task": "PR-010",
-  "next_phase": "6 Dec: FIX-052 accepted by its fresh review (evidence/FIX-052-review.md), merged as 45605aa; not deployed (runner's next push, before 2 Jan); watch FIX-052-W1 from Sat 2 Jan 2027; B-215 new (a month-end paper review moves the live seasonal state). The 6 Dec watch report is recorded. NEXT: PR-014-D1's read (due since 1 Dec, its own phase by 15 Dec); then PR-010, the next ready card. FIX-042 at its word; TOKEN-4 once TOKEN-3 is decided; PR-020, PR-019 after 14 Dec. Read HANDOFF.md.",
+  "next_phase": "7 Dec: the 6 Dec watch report is recorded and PR-014-D1 passed (evidence/PR-014-rollout.md; B-216). NEXT: FIX-015-W1's read (unread; its deadline in milestones.yaml), then PR-010, the next ready card. FIX-042 at its word; TOKEN-4 once TOKEN-3 is decided; PR-020, PR-019 after the 14 Dec review (R1 reads that day). Read HANDOFF.md.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -21,16 +21,6 @@
       "check": "Needs eyes, the owner: guide 11-M as the member test account on a phone and a desktop, then as the owner. Pass: the member's navigation is exactly Today, Portfolio and Ask with Settings and Sign out under the initials; no Learn, Inbox, Operator, category or suggestion section, vote bars or Tweaks; the analysis shows no agent breakdown or conflicts; #/inbox/weekly opens Today on Weekly; the member's Network list has none of the five operator .jsx files and the owner's has all five; every Operator entry opens; Agents states the learning mode (observe) and that saved weights reach no analysis; <app URL>/UI_SPEC.md shows the app. Read-only alternative for the last two: GET /sw.js names VERSION v11 and GET /UI_SPEC.md returns index.html. A miss becomes a BACKLOG entry, or a card if it misleads a decision.",
       "trigger": "The owner's next look at the app after the deploy; the first continue after the deploy reads /sw.js and /UI_SPEC.md read-only and records them.",
       "record_in": "docs/planning/PI-2026-09/evidence/PR-040.md (a rollout section) and STATE/HANDOFF"
-    },
-    {
-      "id": "PR-014-D1",
-      "story": "PR-014",
-      "due_ist": "from Tue 1 Dec 2026, after Monday 30 Nov's 16:30 review: the 10th distinct session reviewed with the switch on (13, 16-20, 23 and 25-27 Nov; Tue 24 Nov is an NSE holiday)",
-      "status": "pending",
-      "check": "The door read. Read-only, counts and symbols only: every run's digest 'deployment' record since the switch-on (data/portfolio/primary/digests/<session>.json; analysis_data/pr014/step7_probe.py lists every run since 13 Nov). Per day: ideas offered, bought, and not bought by outcome. Rule: if more than a third of the BUY ideas offered were refused 'above entry band' (outcome 'band', counted per idea per day), open a 2-point card for the band: its top scaled by the stock's own volatility, or an out-of-band BUY takes Saturday's first re-dive slots. Otherwise close it as not occurring. Name the reason that most often stopped the run (the first of the record's reasons). Amended 17 Nov (step 7, delegated): the first run offered only 2 of the shelf's 20 active ideas, and the 'deployment' record lists only offered ideas. So also count, per day, the shelf's active ideas the buy list (core/discovery/candidates.py) did not offer, by the reason it left them out (deep dive older than the re-dive age, dive after the session's close, verdict not a BUY, no sector key named, sold since), and the watchlist BUYs it did not offer, and name the door that kept the most ideas out. step7_probe.py does not read this; extend it read-only (shelf.json and the list's own rules). If one upstream door keeps out more than half the active ideas on most days, open a card for it with an example in rupees of cash left idle.",
-      "baseline_note": "Capital changes on PR-036's deposit day (Rs 90 L; capital_in Rs 1 crore; planned for Thu 19 Nov after the deploy): this row keeps its date; read the share invested and the Nifty comparison across that day with results.capital_flows, and report the counts before and after it apart.",
-      "trigger": "The first 'continue' conversation that starts after Monday 30 Nov 2026 about 17:10 IST runs it before its own phase. PR-019 starts when it has been read.",
-      "record_in": "docs/planning/PI-2026-09/evidence/PR-014-rollout.md and STATE/HANDOFF"
     },
     {
       "id": "PR-014-R1",
@@ -66,6 +56,7 @@
       "story": "FIX-015",
       "due_ist": "from Tue 1 Dec 2026, with PR-014-D1's door read (about two weeks after FIX-015's deploy)",
       "status": "pending",
+      "progress_note": "7 Dec 2026 (autopilot 1206-2358-p2): not read in PR-014-D1's session (that read took the whole phase); it needs its own read before its deadline in config/milestones.yaml.",
       "check": "Read-only, counts and symbols only: every advice record since FIX-015's deploy with the trigger shock_reforecast, and for each the re-forecast it read (trigger, at) and the close it sold at; and the external_shock or preopen_shock re-forecasts of held stocks in that time that did not sell, with why (path not falling, outside the two closes, superseded by a later re-forecast). Pass: every shock sale names an external_shock or preopen_shock re-forecast made before one of the two session closes before it. Raise it with the owner if shock sales outnumber the evidence rule's own exits, or one follows a day the NIFTY 50 moved less than 2%. A held stock's shock in a month's last two sessions that did not sell and then hit its stop promotes BACKLOG B-10.",
       "trigger": "The conversation that runs PR-014-D1 runs it too (the same probe, extended read-only); production is read only at the owner's word.",
       "record_in": "docs/planning/PI-2026-09/evidence/FIX-015-review.md and STATE/HANDOFF"
@@ -2043,7 +2034,7 @@
       "reviewed_revision": null,
       "production_verification": {
         "status": "pending_observation",
-        "evidence": "The switch is deployed: 1913017 (config.yaml portfolio.overrides {primary: {deploy_idle_cash: true}}) pushed 07:16:57 IST Sun 15 Nov, Railway 080913e7 SUCCESS by 07:19:23, /health 200. It acts first in the post-review pipeline after Monday 16 Nov's 16:30 review. Step 7 reads that run's digest 'deployment' record (bought, why the run stopped, ideas by refusal reason; counts and symbols only); step 8 adds PR-014-D1/R1/R2 with dates. Rollback: remove the override and push. 15 Nov 21:10 IST read (step5_probe.py): the first Sunday jobs after the deploy ran on it (17:45, 18:00, 19:00). 17 Nov 06:38 IST read (step7_probe.py, the owner's): the first run with the switch on (Mon 16 Nov 16:30, reviewing 13 Nov) bought COFORGE, Rs 64,896; 3 holdings, 22.3% invested, cash Rs 7,63,937, equity Rs 9,82,897; stopped for lack of qualifying ideas (2 offered, 1 already held). Observation continues through PR-014-D1 (from 1 Dec), R1 (14 Dec), R2 (11 Jan)."
+        "evidence": "The switch is deployed: 1913017 (config.yaml portfolio.overrides {primary: {deploy_idle_cash: true}}) pushed 07:16:57 IST Sun 15 Nov, Railway 080913e7 SUCCESS by 07:19:23, /health 200. It acts first in the post-review pipeline after Monday 16 Nov's 16:30 review. Step 7 reads that run's digest 'deployment' record (bought, why the run stopped, ideas by refusal reason; counts and symbols only); step 8 adds PR-014-D1/R1/R2 with dates. Rollback: remove the override and push. 15 Nov 21:10 IST read (step5_probe.py): the first Sunday jobs after the deploy ran on it (17:45, 18:00, 19:00). 17 Nov 06:38 IST read (step7_probe.py, the owner's): the first run with the switch on (Mon 16 Nov 16:30, reviewing 13 Nov) bought COFORGE, Rs 64,896; 3 holdings, 22.3% invested, cash Rs 7,63,937, equity Rs 9,82,897; stopped for lack of qualifying ideas (2 offered, 1 already held). PR-014-D1 read 7 Dec: passed (band 13.8% of offered, 31.2% of those not held, under a third; no upstream door over half; evidence/PR-014-rollout.md). Observation continues through R1 (14 Dec), R2 (11 Jan)."
       },
       "blocked_reason": null,
       "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
@@ -4314,7 +4305,7 @@
         "status": "not_started",
         "evidence": null
       },
-      "blocked_reason": "Starts when the pending check PR-014-D1 has been read (10 review sessions with deployment on). Another ready card may proceed meanwhile. Owner's order of 5 Dec 2026 (CLAUDE.md section 9, 'go ahead on the order'): P3, not before the 14 Dec review."
+      "blocked_reason": "PR-014-D1 was read 7 Dec 2026 (passed). Its start condition is met; the order still holds it. Another ready card may proceed meanwhile. Owner's order of 5 Dec 2026 (CLAUDE.md section 9, 'go ahead on the order'): P3, not before the 14 Dec review."
     },
     {
       "id": "PR-044",
@@ -5881,6 +5872,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-07", "event": "PR-014-D1 read and PASSED (autopilot 1206-2358-p2, Sonnet 5.5, light; read-only at the owner's standing word, probes analysis_data/pr014/d1_probe.py and d1_probe2.py): 13 runs since the switch-on; the band refused 29 of 210 offered ideas (13.8%; 31.2% of those not already held), under a third, so it is not occurring and no card is opened; the most common stop was the daily cap of new positions (5 of 13 runs); no upstream door kept out more than half of the active ideas from 16 Nov (2 of 19 on 13 Nov was the one day over half). Rs 79 lakh sat idle on 19 and 20 Nov for lack of ideas (20 active, none to buy), BACKLOG B-216. Row to the history archive, watch removed; FIX-015-W1, which the same conversation was to run, stays unread. PR-019's start condition is met (its order: not before the 14 Dec review)."},
     {"date": "2026-12-06", "event": "Sunday watch report of 6 Dec recorded (autopilot 1206-2358-p2, the week's first recording, AGENTS.md step 1; read-only at the owner's standing word): 0 passed, 62 waiting, 6 need the owner's eyes, 0 failed, 0 unreadable; 4 past their deadline (CLEAN-004-W1, FIX-017-W1, PR-042-W0, PR-043-W1). PR-042-W0 read in the same session and PASSED (container mode enforce; 68 gate rows since the deploy, all enforce and enforced; /health 200; its row moved to the history archive, its watch removed; PR-042-W1 stays pending). CLEAN-004-W1, FIX-017-W1 and PR-043-W1 extended to 18 Dec 2026 with a dated reason in STATE and milestones.yaml."},
     {
       "date": "2026-12-01",

@@ -314,16 +314,6 @@ watches:
     deadline: 2026-12-08
     action: "Run FIX-032's probe from your laptop; STATE row FIX-032-W1 has the command."
 
-  - id: PR-014-D1
-    story: PR-014
-    title: "The door read: what the buy list offered and refused"
-    check: manual_confirmation
-    needs: read
-    since: 2026-11-13
-    due: 2026-12-01
-    deadline: 2026-12-15
-    action: "STATE pending_production_checks, row PR-014-D1, has the command and the pass rule."
-
   - id: PR-014-R1
     story: PR-014
     title: "Results at 4 weeks of buying"

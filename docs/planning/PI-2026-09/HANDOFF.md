@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-06 (FIX-052 accepted; watch report recorded; sign in on account a by 7 Dec)
+# Current handoff - 2026-12-07 (PR-014-D1 passed; sign in on account a by 7 Dec)
 
 ## Now
 
@@ -22,8 +22,8 @@
   before its 1 Jan read; `S1` 1 Jan). Switching SHADOW-1 or FLOOR-2 on needs your word.
 - **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner cannot be switched off
   yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
-- **Unread:** `LOG-2-W1` to `W3`; `SA-035-W1` passes, not closed. `PR-014-D1` needs its own
-  phase, before PR-019 (by 15 Dec).
+- **Unread:** `LOG-2-W1` to `W3`; `FIX-015-W1` (by 15 Dec); `SA-035-W1` passes, open.
+  **`PR-014-D1` passed 7 Dec** ([read](evidence/PR-014-rollout.md); B-216).
 - **Order (your 5 Dec word, STATE rows):** FIX-042 at its word; TOKEN-4
   once TOKEN-3 is decided; after the 14 Dec review
   PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.
@@ -87,7 +87,7 @@
 Commands and pass rules: STATE `pending_production_checks`; dates: `config/milestones.yaml`; the
 phase brief lists due ones. 6 Dec report: 0 passed, 62 waiting, 6 eyes, 0 failed; `PR-042-W0`
 passed; `CLEAN-004-W1`, `FIX-017-W1`, `PR-043-W1` to 18 Dec.
-`PR-014-D1`, `R1`, `R2` keep their dates (capital changes on the deposit day: their baseline note).
+`PR-014-R1`, `R2` keep their dates (capital changes on the deposit day: their baseline note).
 
 ## 3 Dec, late night (autopilot): FIX-042 built, its replay waits
 

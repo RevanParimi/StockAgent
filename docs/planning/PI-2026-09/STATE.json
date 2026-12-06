@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "FIX-052",
-  "next_task": "FIX-052",
-  "next_phase": "6 Dec: FIX-052 review_required: one commit 1dffb68 on story/FIX-052 (local), base 26e967a (receipt evidence/FIX-052-implementation.md; a paper forecast's hints and a paper review's thesis line go under the paper root; B-142, B-132). NEXT: FIX-052's fresh review (REVIEW.md), then merge; deploy before 2 Jan. PR-014-D1 needs its own phase by 15 Dec. FIX-042 at its word; TOKEN-4 once TOKEN-3 is decided; PR-020, PR-019 after 14 Dec. SA-042 merged, push pending. Read HANDOFF.md.",
+  "active_task": "PR-010",
+  "next_task": "PR-010",
+  "next_phase": "6 Dec: FIX-052 accepted by its fresh review (evidence/FIX-052-review.md), merged as 45605aa; not deployed (runner's next push, before 2 Jan); watch FIX-052-W1 from Sat 2 Jan 2027; B-215 new (a month-end paper review moves the live seasonal state). NEXT: Monday's first continue records the week's watch report (PR-034); PR-014-D1's read (due since 1 Dec, its own phase by 15 Dec); then PR-010, the next ready card. FIX-042 at its word; TOKEN-4 once TOKEN-3 is decided; PR-020, PR-019 after 14 Dec. Read HANDOFF.md.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -629,6 +629,15 @@
       "check": "Needs the owner first: the account, the ten checks, Telegram's Test! message on the phone, and HC_PING_KEY. Then read-only (evidence/SA-042-review.md, 'Decision and follow-up'): the ten checks' pages on Healthchecks.io (the owner), and GET /scheduler/status's last_runs beside them, or a railway ssh probe that prints counts only: telemetry.db job_runs rows of the ten jobs, the console archive's '[witness]' lines, and whether HC_PING_KEY is set (true or false, never the key or a URL). Pass, over 7 days: every recorded run of the ten jobs has a start and a result ping with the matching word (ok, skipped:gate, or /fail with its reason for a partial or failed row); no check DOWN without a job_runs row that is late, missing, partial or failed; no '[witness]' warning (a dropped ping, an HTTP status, a ping not queued). Fail: a false DOWN from a grace too short (lengthen it in Healthchecks.io, no code), a missing ping for a recorded run, or a dropped one: a FIX card or a BACKLOG entry.",
       "trigger": "The owner's word that the key is set, or the first continue that finds the witness's pings recorded; the reads are read-only (the owner's standing word of 28 Nov, CLAUDE.md section 9).",
       "record_in": "docs/planning/PI-2026-09/evidence/SA-042-review.md (a 'Production' section) and STATE/HANDOFF"
+    },
+    {
+      "id": "FIX-052-W1",
+      "story": "FIX-052",
+      "due_ist": "from Sat 2 Jan 2027 16:00 IST, after the January cycle's first Saturday paper stage (FIX-052 deployed with the first push after 45605aa); deadline Tue 5 Jan 2027",
+      "status": "pending",
+      "check": "Read-only (evidence/FIX-052-review.md, 'Decision and follow-up'), the live tree data/predictions and the paper tree data/rl/paper/predictions: (a) every live <TICKER>_2027-01_prompt_enhancements.json has the same generated_at as the <TICKER>_2027-01 envelope in its folder, and none sits in a folder without one; (b) no live thesis_calls.jsonl row dated a Saturday on or after the deploy day, unless a live review ran that Saturday; (c) the paper tree holds 2027-01 hints files (none is not a fail). Pass: (a) and (b). Fail: a FIX card.",
+      "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).",
+      "record_in": "docs/planning/PI-2026-09/evidence/FIX-052-review.md (a 'Production' section) and STATE/HANDOFF"
     }
   ],
   "status_definitions": {
@@ -4347,18 +4356,18 @@
       "points": 1,
       "priority": "P2",
       "scope": "planned",
-      "status": "review_required",
+      "status": "done",
       "origin": "BACKLOG B-142's trigger, seen in production by FIX-048's step 1 (autopilot 1205-2250-p4, 5 Dec 2026): the 2 Dec paper stage wrote 19 hint files into the live tree, 13 beside a live December forecast, 7 of them over the 1 Dec live forecast's; accept and deploy before Sat 2 Jan 2027",
       "depends_on": [],
       "lane": "decision path",
       "review_lane": "decision path, in doubt (AGENTS.md step 4): the live daily review puts these hints into its miss-analysis prompt; implementation stops at review_required",
       "branch": "story/FIX-052",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-052-implementation.md",
-      "review_receipt": null,
-      "reviewed_revision": null,
+      "review_receipt": "docs/planning/PI-2026-09/evidence/FIX-052-review.md",
+      "reviewed_revision": "1dffb68 (merged to main as 45605aa)",
       "production_verification": {
-        "status": "pending_observation",
-        "evidence": "Built 6 Dec 2026 as 1dffb68 on story/FIX-052 (local), review_required; not deployed. After acceptance and deploy, the receipt's proposed FIX-052-W1 reads the live tree on or after Sat 2 Jan 2027. Card step 4 (the 2 Dec files) only at the owner's word."
+        "status": "pending_deployment",
+        "evidence": "Accepted 6 Dec 2026 (fresh review, autopilot 1206-2345-p1); merged as 45605aa, not deployed: it goes out with the runner's next push of main in a job-free window (the full suite first), before Sat 2 Jan 2027. FIX-052-W1 reads the live and paper trees from Sat 2 Jan 2027 16:00 IST. Card step 4 (the 2 Dec files) only at the owner's word."
       },
       "blocked_reason": null
     },
@@ -6712,6 +6721,7 @@
     {"date": "2026-12-06", "event": "SA-042 REVIEW_REQUIRED (autopilot 1206-0808-p4, code-server, Opus 5.5 at xhigh, from 08:08 IST; finished the story 1206-0752-p3 handed over). story/SA-042 reset to main's e821ac1, the code is one commit 539d33b (local). Added: TECHNICAL_DESIGN sections 9 and 10 (the wrapper's hooks are the witness's pings; the witness built, off until HC_PING_KEY), the Atlas rebuilt, job_runs __all__ wrapped; SA-037's card notes the catch-up's DOWN-then-UP. Self-review of the whole diff: no defect; one low residual for the reviewer (urllib3 logs the ping path, which holds the key, at DEBUG; the app runs at INFO). Guards exit 0; full suite PASS (9,429 + 62 browser; peak anon 2,221 MB). Manifest evidence/SA-042-manifest.json. Next: SA-042's fresh review."},
     {"date": "2026-12-06", "event": "SA-042 DONE, accepted by its fresh review (autopilot 1206-0836-p5, code-server, Opus 5.5 at xhigh, from 08:36 IST; receipt evidence/SA-042-review.md), merged to main as 0a39fc7, not deployed (push pending, next window 00:10 Mon 7 Dec). Reviewed 539d33b: digest 9b221497, manifest 6229b643, mismatches []. The card's three hard questions answered by the reviewer's 6 own cases: a silent loopback server with the real transport costs the job nothing (two 3 s tries on the sender, no retry, no key logged); on the wire only the slug and the word, requests' own headers; ten jobs in parallel keep each start before its result; a sender that cannot start leaves the job alone; SystemExit sends start only (DOWN at grace). Cron times and status-word inputs checked against scheduler.py. Old code: the story tests fail. Focused 402 passed; guards exit 0; the map matches on the merge. No critical, high or medium finding: L1 low latent (urllib3 DEBUG logs the key) is B-214; O1, O2 observations. Watch SA-042-W1 added (from the day the owner sets HC_PING_KEY). Next: FIX-052."},
     {"date": "2026-12-06", "event": "SA-042-W1's registry action names guide 12-X (26e967a, on main; autopilot 1206-0848-p6): the full suite on FIX-052 found its one failure there, test_the_repositorys_watches_load_and_name_real_checks (an eyes watch names its guide case), added by SA-042's review at d09a37d; guide 12-X says SA-042 accepted."},
-    {"date": "2026-12-06", "event": "FIX-052 REVIEW_REQUIRED (autopilot 1206-0848-p6, code-server, Opus 5.5 at xhigh, from 08:48 IST; receipt evidence/FIX-052-implementation.md). Lane: decision path, in doubt (the live review puts the hints into its miss-analysis prompt). One commit 1dffb68 on story/FIX-052 (local), base 26e967a: save_enhancements and the thesis reviewer's thesis_calls.jsonl line take the run's store root, so a paper forecast's hints and a paper review's thesis line stay under the paper root (B-142, B-132 folded in by step 2); live paths unchanged. 5 story tests (the 3 paper ones fail on the old code); focused 1,419 passed. Docs: KT company knowledge, PRODUCT_MAP, M4, M6; the map's paper-lane text corrected, map and Atlas rebuilt. Guards exit 0; full suite PASS on 1dffb68 (9,434 + 62 browser; peak anon 2,104 MB). Step 4 (the 2 Dec files) at the owner's word. Next: FIX-052's fresh review."}
+    {"date": "2026-12-06", "event": "FIX-052 REVIEW_REQUIRED (autopilot 1206-0848-p6, code-server, Opus 5.5 at xhigh, from 08:48 IST; receipt evidence/FIX-052-implementation.md). Lane: decision path, in doubt (the live review puts the hints into its miss-analysis prompt). One commit 1dffb68 on story/FIX-052 (local), base 26e967a: save_enhancements and the thesis reviewer's thesis_calls.jsonl line take the run's store root, so a paper forecast's hints and a paper review's thesis line stay under the paper root (B-142, B-132 folded in by step 2); live paths unchanged. 5 story tests (the 3 paper ones fail on the old code); focused 1,419 passed. Docs: KT company knowledge, PRODUCT_MAP, M4, M6; the map's paper-lane text corrected, map and Atlas rebuilt. Guards exit 0; full suite PASS on 1dffb68 (9,434 + 62 browser; peak anon 2,104 MB). Step 4 (the 2 Dec files) at the owner's word. Next: FIX-052's fresh review."},
+    {"date": "2026-12-06", "event": "FIX-052 ACCEPTED by its fresh review (autopilot 1206-2345-p1, code-server, Opus 5.5 at xhigh, from 23:45 IST; evidence/FIX-052-review.md), a session that built none of it; reviewed 1dffb68 (digest 61ee9080, manifest a71a74bf, mismatches []), merged to main as 45605aa (the 16 reviewed files byte-identical). The three hard questions answered: no paper path writes hints or thesis lines under PREDICTION_DATA_DIR (code and reviewer sweep R1); live paths unchanged; nothing live reads the paper hints. Story tests: 3 fail on the old code; focused 1,419 passed; guards exit 0. No critical, high or medium finding. L1 low, older than the story: a paper review of a month's last session updates the live sector's _seasonal_validation.json (R2: one review invalidated a pattern) -> B-215. L2 low: the story's docs said a paper run writes nothing outside its root; corrected in the records commit (PRODUCT_MAP, KT, M4, M6; Atlas rebuilt). B-132, B-142 closed; B-158 annotated. Watch FIX-052-W1 added (from Sat 2 Jan 2027). Not deployed: the runner's next push. Card step 4 at the owner's word. Next: the week's watch report, PR-014-D1's read, then PR-010."}
   ]
 }

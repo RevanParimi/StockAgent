@@ -176,8 +176,9 @@ per idea, the same shape as the live one. 20.6 MB, 486 files, 18 sector folders,
 86 names (6 stocks have a folder under two sector keys **[M]**, left by a re-dive that named a key **[I]**). File kinds: 165 `offmarket`, 127 envelopes, 80 feedback logs, 57 ledgers, 57 dossiers. **47 of
 the 86 names are ideas no longer active, 0 of them removed**: nothing deletes a paper folder. Its archive
 (`data/rl/paper/archive/`) does not exist yet: the first overwrite after the LOG-2 C2 deploy creates it.
-The paper lane writes nothing into the live tree **[C]**; what it wrote there before stays (B-132,
-B-142; M4's deep dive). No reader of the paper results exists:
+The paper lane keeps its hints and thesis lines in its own tree **[C]**; what it wrote in the live
+tree before stays (B-132, B-142; M4's deep dive), and a paper review of a month's last session
+still updates the live seasonal-validation state (B-215). No reader of the paper results exists:
 `PAPER_PREDICTION_DATA_DIR` is used only by `paper_lane.py`, `generate_forecast.py:488` and
 `daily_review.py:602` **[C]**; the one other use of a paper field is the weekly review's `paper_shelf`
 (symbol, conviction, `last_paper_review`, `weekly.py:312-316`).

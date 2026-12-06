@@ -276,10 +276,13 @@ Paths are under `/app/data`, **on the volume**, unless said. The live tree
 | `telemetry.db` | `llm_calls`, `app_logs` warnings, `job_runs` | status page, watches |
 | `core/data/cache/iima_ff/` (**not on the volume**, `factor_regime.py:55`) | factor data, downloaded again after a redeploy | weight adapter |
 
-**A paper run writes only under the paper root** **[C]**: a paper forecast saves its
+**A paper run keeps its hints and thesis lines under the paper root** **[C]**: a paper forecast saves its
 blindspot hints, built from the paper ledger, in the paper store, where the paper review reads
 them, and a paper review's thesis review appends `thesis_calls.jsonl` there too. A live run's
-`thesis_calls.jsonl` stays at the fixed `data/predictions/...` path. **What earlier paper runs
+`thesis_calls.jsonl` stays at the fixed `data/predictions/...` path. **One paper write still
+reaches the live tree** **[C]**: a paper review of a month's last session runs the month-end
+seasonal validation, which updates the live `data/predictions/<sector>/_seasonal_validation.json`
+(`month_end_validation.py:53-56`; B-215). **What earlier paper runs
 left in the live tree stays there** **[M]**: 20 live folders that hold only
 `thesis_calls.jsonl` (1 Dec; 17 are unmanaged paper stocks, all 33 rows dated Saturdays,
 25 Jul to 28 Nov; B-132), and 19 December hint files from the 2 Dec paper stage, 7 of them over

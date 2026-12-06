@@ -794,6 +794,7 @@ you.*
     points and observation records are keyed so a re-run adds nothing. The
     learning update itself is not yet (**Planned:** SA-015).
 11. **Isolation for anything that must not teach the system.** The paper lane
-    runs real forecasts under its own store root and writes nothing outside it:
-    its lessons and prompt hints stay there, and no weight, shared-ledger,
-    regime or re-forecast write runs.
+    runs real forecasts under its own store root: its lessons and prompt hints
+    stay there, and no weight, shared-ledger, regime or re-forecast write runs.
+    One write still reaches the live tree: a paper review of a month's last
+    session updates the sector's seasonal-validation state (B-215).

@@ -1425,10 +1425,11 @@ return to `adapt` (section 11).
 
 Event ingestion adds company observations; the curator maintains knowledge
 and questions; the research job attempts answers. These are knowledge tasks,
-not trades. Discovery paper tracking keeps everything it writes, its own
-lessons, prompt hints and thesis-review lines included, under a separate store
-root, and trains nothing in the live system: no weights, shared ledgers, regime
-state or re-forecasts. It is not live investor performance.
+not trades. Discovery paper tracking keeps its own lessons, prompt hints and
+thesis-review lines under a separate store root and writes no weights, shared
+ledgers, regime state or re-forecasts; one write still reaches the live tree: a
+paper review of a month's last session updates the sector's seasonal-validation
+state. It is not live investor performance.
 
 **Dates.** No writer dates a dossier row after the run that wrote it. Event
 ingestion dates rows with the event's day, and skips an event dated after the

@@ -1,7 +1,10 @@
-# Current handoff - 2026-12-06 (FIX-052's review next; sign in on account a by 7 Dec)
+# Current handoff - 2026-12-06 (FIX-052 accepted; the watch report next; sign in on account a by 7 Dec)
 
 ## Now
 
+- **FIX-052 done 6 Dec** ([review](evidence/FIX-052-review.md)): paper hints and thesis lines
+  stay in the paper tree; not deployed (`W1` from 2 Jan 2027). One paper write still reaches the
+  live tree: a month-end paper review moves the sector's seasonal state (B-215).
 - **SA-042 done 6 Dec** ([review](evidence/SA-042-review.md); B-214): the witness, off
   until you set `HC_PING_KEY` (`W1`). **Asked:** Healthchecks.io + Telegram
   ([runbook](../../modules/M12-witness-runbook.md)) or a devops-product channel?
@@ -24,8 +27,8 @@
 - **Order (your 5 Dec word, STATE rows):** FIX-042 at its word; TOKEN-4
   once TOKEN-3 is decided; after the 14 Dec review
   PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.
-- **Git:** `main` = `origin/main` + records + SA-042's merge `0a39fc7`: push pending (next
-  window 00:10). FIX-042's, FIX-052's code wait on `story/` branches.
+- **Git:** `main` = `origin/main` + records + merges `0a39fc7` (SA-042), `45605aa` (FIX-052):
+  push pending (the runner, window from 00:10). FIX-042's code waits on `story/FIX-042`.
 
 ## Waits for you
 
@@ -85,12 +88,6 @@ Commands and pass rules: STATE `pending_production_checks`; dates: `config/miles
 phase brief lists the due ones. Past their deadline
 since 4 Dec: `CLEAN-004-W1`, `FIX-017-W1`, `PR-042-W0` (extend or close).
 `PR-014-D1`, `R1`, `R2` keep their dates (capital changes on the deposit day: their baseline note).
-
-## 6 Dec, morning (autopilot): FIX-052 built
-
-- **Autopilot `1206-0848-p6`** ([receipt](evidence/FIX-052-implementation.md)): paper hints and
-  thesis lines stay under the paper root (B-142, B-132); live paths unchanged. `1dffb68` on
-  `story/FIX-052`. `SA-042-W1` named no guide case: fixed on `main` (`26e967a`).
 
 ## 3 Dec, late night (autopilot): FIX-042 built, its replay waits
 

@@ -7,6 +7,12 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## 6 Dec, morning (autopilot): FIX-052 built
+
+- **Autopilot `1206-0848-p6`** ([receipt](evidence/FIX-052-implementation.md)): paper hints and
+  thesis lines stay under the paper root (B-142, B-132); live paths unchanged. `1dffb68` on
+  `story/FIX-052`. `SA-042-W1` named no guide case: fixed on `main` (`26e967a`).
+
 ## Moved from "Now" on 6 Dec 2026 (autopilot 1206-0848-p6, to keep the current section under 8 KB)
 
 - **PR-037's catch-up (2 Dec):** the shelf is full at 45, about 18 wait to be bought

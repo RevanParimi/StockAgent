@@ -913,3 +913,13 @@ watches:
     due: 2026-12-14
     deadline: 2027-01-15
     action: "Guide 12-X, after your setup (docs/modules/M12-witness-runbook.md); STATE pending_production_checks, row SA-042-W1, has the reads and the pass rule."
+
+  - id: FIX-052-W1
+    story: FIX-052
+    title: "The January cycle's first paper stage writes its hints and thesis lines only in the paper tree"
+    check: manual_confirmation
+    needs: read
+    since: 2027-01-02
+    due: 2027-01-02
+    deadline: 2027-01-05
+    action: "STATE pending_production_checks, row FIX-052-W1, has the command and the pass rule."

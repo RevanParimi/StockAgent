@@ -7,6 +7,11 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## 7 Dec, morning (autopilot): FIX-053 built, its review waits
+
+- **Autopilot `1207-0734-p11`** ([receipt](evidence/FIX-053-implementation.md)): only you or the
+  machine key may promote a shelf idea; a member gets 403. Production: none ever promoted.
+
 ## 5 and 6 Dec, "Now" bullets moved or shortened 7 Dec (FIX-053 built)
 
 - **Accepted 5 Dec:** FIX-048 (the paper stage reviews the last session

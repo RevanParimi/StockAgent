@@ -864,6 +864,16 @@ watches:
     deadline: 2027-01-05
     action: "STATE pending_production_checks, row FIX-052-W1, has the command and the pass rule."
 
+  - id: FIX-053-W1
+    story: FIX-053
+    title: "A member still cannot promote a shared shelf idea in production, and none has"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-15
+    due: 2026-12-15
+    deadline: 2026-12-18
+    action: "STATE pending_production_checks, row FIX-053-W1, has the command and the pass rule."
+
   - id: FIX-054-W1
     story: FIX-054
     title: "CI is green again on the push that carries FIX-054, and the app is up"

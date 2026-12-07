@@ -8,11 +8,12 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "FIX-053",
-  "next_task": "FIX-053",
-  "next_phase": "7 Dec: FIX-053 built on story/FIX-053 (9034441), review_required: NEXT its fresh review (REVIEW.md; evidence/FIX-053-implementation.md). Then the CLEAN-005-W1 and FIX-033-W1 reads. FIX-054 done, not pushed (FIX-054-W1). FIX-042 at its word; TOKEN-4 once TOKEN-3 is decided; PR-020, PR-019 after the 14 Dec review. Read HANDOFF.md.",
+  "active_task": null,
+  "next_task": "TOKEN-5",
+  "next_phase": "7 Dec: FIX-053 accepted by its fresh review (evidence/FIX-053-review.md), merged as 576409a; not deployed (the runner's next push, window from 8 Dec 00:10); watch FIX-053-W1 a week after. NEXT: the reads due 8 Dec (FIX-051-W1, LOG-2-W1, PR-015-W1; rules in STATE), then TOKEN-5 (owner, 7 Dec: the replay pilot), then CLEAN-005-W1 and FIX-033-W1 (to 14 Dec), then PR-012. FIX-042 at its word; TOKEN-4 once TOKEN-3 is decided; PR-020, PR-019 after the 14 Dec review. Read HANDOFF.md.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
+    {"id": "FIX-053-W1", "story": "FIX-053", "due_ist": "a week after the first push that carries FIX-053 (576409a; the window from Tue 8 Dec 2026 00:10, so from Tue 15 Dec); deadline Fri 18 Dec 2026", "status": "pending", "check": "Read-only (evidence/FIX-053-review.md, 'Decision and follow-up'): analysis_data/fix053/promote_probe.py piped through railway ssh (counts only; write it again from the receipt if missing), and one anonymous GET /discovery/shelf. Pass: (a) the deployed revision contains 576409a; (b) the anonymous read answers 401 (sign-in still required); (c) shelf_events.jsonl holds no 'promoted' event by a member's account since the deploy. Fail: a FIX card.", "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/FIX-053-review.md (a 'Production' section) and STATE/HANDOFF"},
     {
       "id": "FIX-054-W1",
       "story": "FIX-054",
@@ -4200,6 +4201,28 @@
       "blocked_reason": null
     },
     {
+      "id": "TOKEN-5",
+      "title": "Replay pilot: does a lean start change the agent's work? (H3 of the token study)",
+      "story": "docs/planning/PI-2026-09/stories/TOKEN-5.md",
+      "sprint": "routed",
+      "points": 3,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner, 7 Dec 2026 ('I am okay with replay'; 'go as per recommendation'; project CLAUDE.md section 9): card autopilot/cards/TOKEN-5.md, copied to stories/TOKEN-5.md by autopilot 1207-0818-p1. Queue: after the reads due 8 Dec (FIX-051-W1, LOG-2-W1, PR-015-W1), before CLEAN-005-W1, FIX-033-W1 and PR-012.",
+      "depends_on": [],
+      "lane": "light",
+      "review_lane": "light: autopilot tooling and runs in a scratch copy (no buy, sell, size, grade, ledger, access or production change); accepted in its own conversation on the full suite and the guards; it decides by its card's pass rule without asking",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "Never pushes and never touches production (the card); its result feeds TOKEN-3's decision."
+      },
+      "blocked_reason": null
+    },
+    {
       "id": "SA-036",
       "title": "Record durable outcomes for every critical job",
       "story": "docs/planning/PI-2026-09/stories/SA-036.md",
@@ -4583,19 +4606,19 @@
       "points": 1,
       "priority": "P2",
       "scope": "planned",
-      "status": "review_required",
+      "status": "done",
       "origin": "BACKLOG B-220 (PR-010's review, R11); its trigger is met: production has a member account (account B, MOD-9, 2 Dec 2026)",
       "depends_on": [],
       "lane": "decision path",
       "review_lane": "decision path (AGENTS.md step 4): who may remove an idea from every account's buying; implementation stops at review_required",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-053-implementation.md",
-      "review_receipt": null,
-      "reviewed_revision": null,
+      "review_receipt": "docs/planning/PI-2026-09/evidence/FIX-053-review.md",
+      "reviewed_revision": "9034441 (merged to main as 576409a)",
       "branch": "story/FIX-053",
       "implementation_revision": "9034441",
       "production_verification": {
-        "status": "not_started",
-        "evidence": null
+        "status": "pending_deployment",
+        "evidence": "Accepted 7 Dec 2026 by its fresh review; merged as 576409a, not deployed: it goes out with the runner's next push of main in a job-free window (the full suite first; next 00:10 IST Tue 8 Dec). FIX-053-W1 reads production a week after the deploy."
       },
       "blocked_reason": null
     },
@@ -5899,6 +5922,8 @@
     }
   ],
   "history": [
+    {"date": "2026-12-07", "event": "TOKEN-5 added (the owner, 7 Dec 2026, project CLAUDE.md section 9: the replay pilot, H3 of the token study; light): card copied word for word to stories/TOKEN-5.md, STATE row after TOKEN-4, by autopilot 1207-0818-p1. Queue: after the reads due 8 Dec, before CLEAN-005-W1, FIX-033-W1 and PR-012; it decides by its card's rule without asking."},
+    {"date": "2026-12-07", "event": "FIX-053 ACCEPTED by its fresh review (autopilot 1207-0818-p1, code-server, Opus 5.5 at xhigh, from 08:18 IST; evidence/FIX-053-review.md), a session that built none of it; reviewed 9034441 (digest fa23cbcb, manifest a8f90b0b, mismatches []), merged to main as 576409a (the six reviewed files byte-identical). An earlier review (1207-0807-p12) made that merge, then the runner was stopped before its suite and records; this review re-ran every check. Hard question: no other route, job entry or chat tool writes the shelf for a member; the verdict-shadow lead closed by inspection. 11 reviewer cases pass (8 fail on the old route); full suite on 576409a PASS (9,447 + 62 browser). L1 (docs, M10's handler table) fixed with a dated note. FIX-053 done, B-220 closed, watch FIX-053-W1. Not pushed."},
     {"date": "2026-12-07", "event": "FIX-053 built, review_required (decision path; autopilot 1207-0734-p11, code-server, Opus 5.5 at xhigh, from 07:34 IST; evidence/FIX-053-implementation.md): POST /discovery/shelf/{symbol}/promote takes require_owner as run and drop do; a member gets 403 before the shelf is read and nothing changes; the machine key now promotes onto the owner's watchlist. 13 new tests (6 fail on the old route); full suite PASS on 9034441 (9,447 + 62 browser; peak anon 1,946 MB); guards pass. Revision 9034441 on story/FIX-053 (base c8d3cdd), local only. Step 4, read-only at the owner's standing word: production has 1 owner and 1 member account and no promoted event ever. Not pushed."},
     {"date": "2026-12-07", "event": "FIX-054 done, accepted without a fresh-session review (light; autopilot 1207-0639-p10, code-server, Sonnet 5.5 at high, Opus 5.5 check at xhigh: nothing to change; evidence/FIX-054.md; base a0b19da). Cause: on a phone styles.css gave main 72px under its content while the chat orb covers 84-136px, so a page's last button could stay under it. Now 148px; sw.js v16; one new browser test; screens 74 of 74 in CI's font; responsive audit passed. Not pushed (outside the window): CI stays red until the push; watch FIX-054-W1. BACKLOG B-224. Next FIX-053."},
     {"date": "2026-12-07", "event": "PR-010 deployed (recorded by autopilot 1207-0558-p9): 5289edd, pushed by the runner at 05:58 IST; Railway 1221b2c6 SUCCESS; /health 200 at 06:08 IST; GitHub CI red (the Ideas phone test; card FIX-054) (run 47722638904). PR-010-W1, the owner's walk-through, is open."},

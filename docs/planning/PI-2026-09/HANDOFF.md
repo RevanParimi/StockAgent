@@ -2,7 +2,10 @@
 
 ## Now
 
-- **FIX-053 built 7 Dec, review required** (entry below). **Next:** its fresh review.
+- **FIX-053 accepted 7 Dec** ([review](evidence/FIX-053-review.md)): only you or the machine key
+  may promote a shelf idea; a member gets 403. Merged as `576409a`, not deployed (`W1` 15 Dec).
+  **Next:** the reads due 8 Dec (`FIX-051-W1`, `LOG-2-W1`, `PR-015-W1`), then TOKEN-5 (your 7 Dec
+  word: the replay pilot, [card](stories/TOKEN-5.md)), then PR-012.
 - **FIX-054 done 7 Dec** ([receipt](evidence/FIX-054.md); light): on a phone the chat orb covered a
   page's last button. Not pushed: CI stays red until it is (`W1`). PR-010 is deployed (`W1`).
 - **SA-042 done 6 Dec** ([review](evidence/SA-042-review.md); B-214): the witness, off
@@ -24,8 +27,7 @@
 - **Order (your 5 Dec word):** FIX-042 at its word; TOKEN-4 once TOKEN-3 is decided; after the
   14 Dec review PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.
 - **Git:** `origin/main` = `5289edd` (deploy SUCCESS; `/health` 200; CI red, run 47722638904);
-  four commits await a push (window 8 Dec 00:10). FIX-042's and FIX-053's code wait on their
-  `story/` branches.
+  seven commits await a push (window 8 Dec 00:10). FIX-042's code waits on `story/FIX-042`.
 
 ## Waits for you
 
@@ -85,11 +87,6 @@ Commands and pass rules: STATE `pending_production_checks`; dates: `config/miles
 phase brief lists due ones. 6 Dec report: 0 passed, 62 waiting, 6 eyes, 0 failed; `PR-042-W0`
 passed; `CLEAN-004-W1`, `FIX-017-W1`, `PR-043-W1` to 18 Dec.
 `PR-014-R1`, `R2` keep their dates (capital changes on the deposit day: their baseline note).
-
-## 7 Dec, morning (autopilot): FIX-053 built, its review waits
-
-- **Autopilot `1207-0734-p11`** ([receipt](evidence/FIX-053-implementation.md)): only you or the
-  machine key may promote a shelf idea; a member gets 403. Production: none ever promoted.
 
 ## 3 Dec, late night (autopilot): FIX-042 built, its replay waits
 

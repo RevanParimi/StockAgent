@@ -155,3 +155,9 @@ print("backlog read up to:", eb.coverage(db))
 ```
 
 Pass and fail are the STATE row's. (Tried on a temporary registry here, not on production.)
+
+## `LOG-2-W1`, read 7 Dec 2026: passed
+
+Read-only, at the owner's standing word (CLAUDE.md section 9), autopilot 1207-1717-p6 (Sonnet 5.5, records only). Probe output, counts and symbols only: `analysis_data/watches-2026-12-07.txt` (code-server).
+
+error_issues_archive exists with 14 'pruned' rows (1 to 7 Dec); 467 issues; 0 unprotected and overdue at today's 06:30; the backlog read app_logs up to 2026-12-06 22:01 UTC; /health 200.

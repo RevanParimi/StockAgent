@@ -166,3 +166,9 @@ set, can be removed by the owner at any time.
 
 **ACCEPTED** for `e51b0c7`; status `done`. Merged into `main` as `f6b2055`; push pending to
 the next window (Sat 21 Nov 00:10 IST). Follow-ups: BACKLOG B-27 (R1, N1–N3).
+
+## `CLEAN-005-W1`, read 7 Dec 2026: passed
+
+Read-only, at the owner's standing word (CLAUDE.md section 9), autopilot 1207-1717-p6 (Sonnet 5.5, records only). Probe output, counts and symbols only: `analysis_data/watches-2026-12-07.txt` (code-server).
+
+f6b2055 is in b0d6bca (Railway 8b84845c SUCCESS, /health 200, 21 Nov); /health 200 now; GET /scheduler/status has analyses_failed_today (0) and no fallback_events_today; app_logs 21 to 28 Nov: no ModuleNotFoundError or ImportError and no 'No analysis for' line, so nothing to match.

@@ -1,10 +1,10 @@
-# Current handoff - 2026-12-07 (TOKEN-3 closed: full start kept; TOKEN-4 waits for your word)
+# Current handoff - 2026-12-07 (five watches passed; next PR-012; TOKEN-4 waits for your word)
 
 ## Now
 
 - **TOKEN-3 done 7 Dec** ([receipt](evidence/TOKEN-3.md)): **the lean start stays off** (TOKEN-5: parity
   not proven, 3 of 12 runs counted). TOKEN-4 waits for your word. No code is uncommitted; no Opus
-  check owed. **Next:** the 8 Dec reads, then PR-012.
+  check owed. **Next:** PR-012.
 - **FIX-053 accepted 7 Dec** (`576409a`, not deployed; `W1` 15 Dec). **FIX-054 done** (not pushed; CI
   red until it is).
 - **SA-042 done 6 Dec** ([review](evidence/SA-042-review.md); B-214): the witness, off
@@ -19,8 +19,9 @@
   before its 1 Jan read; `S1` 1 Jan). Switching SHADOW-1 or FLOOR-2 on needs your word.
 - **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner cannot be switched off
   yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
-- **Unread:** `LOG-2-W1` to `W3`; `CLEAN-005-W1`, `FIX-033-W1` (to 14 Dec).
-  **Passed 7 Dec:** `PR-014-D1` (B-216), `FIX-015-W1`, `PR-013-W1`, `PR-016-W1`, `SA-035-W1`.
+- **Unread:** `LOG-2-W2`, `W3`; `PR-005-W1` (9 Dec).
+  **Passed 7 Dec:** `PR-014-D1` (B-216), `FIX-015-W1`, `PR-013-W1`, `PR-016-W1`, `SA-035-W1`,
+  `FIX-051-W1`, `LOG-2-W1`, `PR-015-W1`, `CLEAN-005-W1`, `FIX-033-W1` (B-225).
 - **Order (your 5 Dec word):** FIX-042 at its word; TOKEN-4 at your word; after the
   14 Dec review PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.
 - **Git:** `origin/main` = `5289edd` (deploy SUCCESS; `/health` 200; CI red, run 47722638904);

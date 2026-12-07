@@ -176,3 +176,9 @@ deployment list and `/health` were read. Production reads `advisor.exit_rule: ev
 repository; no variable can override it (`exit_rule_mode()` calls `cfg` without an environment
 name; code inspection).
 Today's 16:30 review is the first the evidence rule decides; `PR-015-W1` reads it.
+
+## `PR-015-W1`, read 7 Dec 2026: passed
+
+Read-only, at the owner's standing word (CLAUDE.md section 9), autopilot 1207-1717-p6 (Sonnet 5.5, records only). Probe output, counts and symbols only: `analysis_data/watches-2026-12-07.txt` (code-server).
+
+Review day 20 Nov (the run of Mon 23 Nov): 11 shadow rows for 11 holdings advised, one each, all evidence, no SELL, no disagreement. Every day to 3 Dec as well: 208 rows, all evidence, none twice; 8 SELLs, none on thesis_break (6 unparkings, 1 operator 'manual delete', 1 SWITCH on case_broken); 2 disagreements (price rule EXIT thesis_break against HOLD; HOLD against SWITCH case_broken), each decided by the evidence rule.

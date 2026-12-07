@@ -193,3 +193,11 @@ first Saturday run after the deploy (Sat 28 Nov).
 
 **ACCEPTED** for `a3a2116`; status `done`. Merged into `main` as `9875e9a`; deployed with
 `aeb38b9` (01:49 IST, 23 Nov); production verification `pending_observation` (`FIX-033-W1`).
+
+## `FIX-033-W1`, read 7 Dec 2026: passed
+
+Read-only, at the owner's standing word (CLAUDE.md section 9), autopilot 1207-1717-p6 (Sonnet 5.5, records only). Probe output, counts and symbols only: `analysis_data/watches-2026-12-07.txt` (code-server).
+
+No idea bought on another company's analysis: the 20 Nov digest bought nothing, and all 19 buys from an idea since the deploy carry analysed_symbol equal to their symbol (the 10 top-ups and 2 parkings rightly none). 28 Nov run: DEEPA dropped with the expected sentence, MARICO too (its 21 Nov dive analysed MARUTI); 44 of 45 active ideas carry analysed_symbol today, none of another company; no 'not shelved' warning and no ticker_resolution call that day. One record miss, no money effect: the buying record never says 'whose analysis is of another company' (B-225).
+
+**The miss (B-225).** The check expected that reason in the buying record if a legacy idea's history showed another company. DEEPA and MARICO were active on the shelf until 28 Nov, yet no digest from 20 to 27 Nov names either. From the code, `buy_candidates` leaves such an idea out before the autopilot's door, and only an INFO line (not kept) says why. Inference, not shown: that this reason and no other left the two out. The 28 Nov run summary itself is not kept (the job view holds the latest run), so `hygiene.other_company` is read from its warnings.

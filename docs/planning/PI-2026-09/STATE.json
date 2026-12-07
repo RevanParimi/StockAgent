@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "TOKEN-3",
+  "active_task": null,
   "next_task": null,
-  "next_phase": "7 Dec: TOKEN-5 done (parity not proven, full start kept). TOKEN-3 (active, light) closes by it: its A/B is replaced by the replay (owner, 7 Dec), so decide lever A as failed, keep LEAN_START=off, fix the stale autopilot test (test_token3 expects 'ab'), close TOKEN-3-W1 (delete no milestones line without the owner's word); a code change needs the Opus check. Then reads due 8 Dec, CLEAN-005-W1, FIX-033-W1, PR-012. Read HANDOFF.md.",
+  "next_phase": "7 Dec: TOKEN-3 closed (lean start off). TOKEN-4 blocked on the owner's word (park or run). Next: the reads with an 8 Dec deadline (FIX-051-W1, LOG-2-W1, PR-015-W1), then CLEAN-005-W1, FIX-033-W1, then PR-012. FIX-042 and ATLAS-7 wait for the owner. After the 14 Dec review: PR-020, PR-019, PR-044, PR-032. Read HANDOFF.md.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-053-W1", "story": "FIX-053", "due_ist": "a week after the first push that carries FIX-053 (576409a; the window from Tue 8 Dec 2026 00:10, so from Tue 15 Dec); deadline Fri 18 Dec 2026", "status": "pending", "check": "Read-only (evidence/FIX-053-review.md, 'Decision and follow-up'): analysis_data/fix053/promote_probe.py piped through railway ssh (counts only; write it again from the receipt if missing), and one anonymous GET /discovery/shelf. Pass: (a) the deployed revision contains 576409a; (b) the anonymous read answers 401 (sign-in still required); (c) shelf_events.jsonl holds no 'promoted' event by a member's account since the deploy. Fail: a FIX card.", "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/FIX-053-review.md (a 'Production' section) and STATE/HANDOFF"},
@@ -520,10 +520,10 @@
     {
       "id": "TOKEN-3-W1",
       "story": "TOKEN-3",
-      "due_ist": "once token_report.py --ab says ready (4 accepted stories a side, from the first autopilot.sh start after 6 Dec): from about Mon 14 Dec 2026; deadline Thu 31 Dec 2026",
+      "due_ist": "at the owner's word 'remove TOKEN-3-W1' (settled 7 Dec 2026, nothing is left to read); deadline Thu 31 Dec 2026",
       "status": "pending",
-      "check": "Read-only, on the build box: python3 -I /home/coder/project/autopilot/token_report.py --ab (and --stories --since \"<IST time of that start>\"). The card's pass rule, all four: (1) lean at least 10% less re-read per file changed; (2) from the receipts of both sides' stories: first-review acceptance not lower on lean, and no more medium or high findings; (3) the same tests and guards pass, tests added per story not lower, no story reopened; (4) missing-tool errors 0 on lean. All hold: LEAN_START=on; any fails: off. Not ready by the deadline: record the counts and extend with a dated reason.",
-      "trigger": "The first continue that finds --ab ready. Then replace autopilot.sh with mv, update test_the_shipped_value_is_the_ab and the README line, run the autopilot tests, mark TOKEN-3 done (TOKEN-4 may start). Record the median context at call 2 of both sides whatever the verdict.",
+      "check": "Nothing to read. TOKEN-3 closed 7 Dec: the owner replaced its A/B with TOKEN-5's replay, parity was not proven, LEAN_START stays off (evidence/TOKEN-3.md, 'Close'). This row and its config/milestones.yaml entry wait only for the owner's word to be removed.",
+      "trigger": "The owner says 'remove TOKEN-3-W1': move this row to STATE-history-archive.json with status closed and remove the registry entry, in one commit.",
       "record_in": "docs/planning/PI-2026-09/evidence/TOKEN-3.md and STATE/HANDOFF"
     },
     {
@@ -4162,7 +4162,7 @@
       "points": 3,
       "priority": "P1",
       "scope": "planned",
-      "status": "in_progress",
+      "status": "done",
       "origin": "The owner, 5 Dec 2026 ('write them in stories'; 'on test, don't wait for me for anything'; project CLAUDE.md section 9): card autopilot/cards/TOKEN-3.md, copied to stories/TOKEN-3.md by autopilot 1205-2250-p4.",
       "depends_on": [],
       "lane": "light",
@@ -4171,8 +4171,8 @@
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
-        "status": "pending_observation",
-        "evidence": "Code accepted 6 Dec (Opus check; autopilot tests 151 OK; full suite and guards). LEAN_START=ab from the next autopilot start; the lever's decision is TOKEN-3-W1."
+        "status": "not_applicable",
+        "evidence": "Box tooling only; nothing deploys. Closed 7 Dec: lever A is off (LEAN_START=off), decided by TOKEN-5 (parity not proven) at the owner's 7 Dec word, not by the card's A/B. TOKEN-3-W1 only waits for the owner's word to be removed."
       },
       "blocked_reason": null
     },
@@ -4184,7 +4184,7 @@
       "points": 2,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "blocked",
       "origin": "The owner, 5 Dec 2026 ('write them in stories'; 'on test, don't wait for me for anything'; project CLAUDE.md section 9): card autopilot/cards/TOKEN-4.md, copied to stories/TOKEN-4.md by autopilot 1205-2250-p4.",
       "depends_on": [
         "TOKEN-3"
@@ -4198,7 +4198,7 @@
         "status": "pending_observation",
         "evidence": "Not built."
       },
-      "blocked_reason": null
+      "blocked_reason": "Waits for the owner's word (7 Dec): its A/B would run live stories at 250K, a setup whose parity is not proven, against the owner's 7 Dec rule 'when parity is not proven, keep the full setup', and 4 stories a side cannot prove it. 'park TOKEN-4' (recommended) or 'run TOKEN-4'. Silence keeps the 200K budget."
     },
     {
       "id": "TOKEN-5",
@@ -5922,6 +5922,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-07", "event": "TOKEN-3 DONE, light lane, accepted without a fresh-session review (autopilot 1207-1607-p5, Sonnet 5.5; evidence/TOKEN-3.md): lever A (the lean start) stays off, decided by TOKEN-5 (parity not proven) at the owner's 7 Dec word; the stale autopilot test now checks that a phase starts full as shipped; Opus check; TOKEN-3-W1 kept until the owner's word. TOKEN-4 blocked on the owner's word. Not pushed by the phase."},
     {"date": "2026-12-07", "event": "TOKEN-5 added (the owner, 7 Dec 2026, project CLAUDE.md section 9: the replay pilot, H3 of the token study; light): card copied word for word to stories/TOKEN-5.md, STATE row after TOKEN-4, by autopilot 1207-0818-p1. Queue: after the reads due 8 Dec, before CLEAN-005-W1, FIX-033-W1 and PR-012; it decides by its card's rule without asking."},
     {"date": "2026-12-07", "event": "FIX-053 ACCEPTED by its fresh review (autopilot 1207-0818-p1, code-server, Opus 5.5 at xhigh, from 08:18 IST; evidence/FIX-053-review.md), a session that built none of it; reviewed 9034441 (digest fa23cbcb, manifest a8f90b0b, mismatches []), merged to main as 576409a (the six reviewed files byte-identical). An earlier review (1207-0807-p12) made that merge, then the runner was stopped before its suite and records; this review re-ran every check. Hard question: no other route, job entry or chat tool writes the shelf for a member; the verdict-shadow lead closed by inspection. 11 reviewer cases pass (8 fail on the old route); full suite on 576409a PASS (9,447 + 62 browser). L1 (docs, M10's handler table) fixed with a dated note. FIX-053 done, B-220 closed, watch FIX-053-W1. Not pushed."},
     {"date": "2026-12-07", "event": "FIX-053 built, review_required (decision path; autopilot 1207-0734-p11, code-server, Opus 5.5 at xhigh, from 07:34 IST; evidence/FIX-053-implementation.md): POST /discovery/shelf/{symbol}/promote takes require_owner as run and drop do; a member gets 403 before the shelf is read and nothing changes; the machine key now promotes onto the owner's watchlist. 13 new tests (6 fail on the old route); full suite PASS on 9034441 (9,447 + 62 browser; peak anon 1,946 MB); guards pass. Revision 9034441 on story/FIX-053 (base c8d3cdd), local only. Step 4, read-only at the owner's standing word: production has 1 owner and 1 member account and no promoted event ever. Not pushed."},

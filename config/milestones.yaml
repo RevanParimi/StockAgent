@@ -766,13 +766,13 @@ watches:
 
   - id: TOKEN-3-W1
     story: TOKEN-3
-    title: "The lean start is kept or switched off by its card's pass rule, with 4 accepted stories a side"
+    title: "Settled 7 Dec: the lean start stays off. This entry waits only for your word to be removed"
     check: manual_confirmation
     needs: read
     since: 2026-12-06
     due: 2026-12-14
     deadline: 2026-12-31
-    action: "STATE pending_production_checks, row TOKEN-3-W1, has the command, the pass rule and what to change."
+    action: "Nothing to read: at your word 'remove TOKEN-3-W1' a session drops this entry and its STATE row."
 
   - id: FIX-051-W1
     story: FIX-051

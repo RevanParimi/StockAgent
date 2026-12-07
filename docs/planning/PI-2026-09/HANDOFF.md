@@ -1,17 +1,15 @@
-# Current handoff - 2026-12-07 (TOKEN-5 done: lean start not proven, full start kept)
+# Current handoff - 2026-12-07 (TOKEN-3 closed: full start kept; TOKEN-4 waits for your word)
 
 ## Now
 
-- **TOKEN-5 done 7 Dec** ([receipt](evidence/TOKEN-5.md)): **parity not proven, the full start stays**
-  (3 of 12 runs counted, none to compare; the pilot did not complete). **Next:** TOKEN-3 closes by it.
-  No code is uncommitted; no Opus check owed.
+- **TOKEN-3 done 7 Dec** ([receipt](evidence/TOKEN-3.md)): **the lean start stays off** (TOKEN-5: parity
+  not proven, 3 of 12 runs counted). TOKEN-4 waits for your word. No code is uncommitted; no Opus
+  check owed. **Next:** the 8 Dec reads, then PR-012.
 - **FIX-053 accepted 7 Dec** (`576409a`, not deployed; `W1` 15 Dec). **FIX-054 done** (not pushed; CI
-  red until it is). **After TOKEN-3:** the 8 Dec reads, PR-012.
+  red until it is).
 - **SA-042 done 6 Dec** ([review](evidence/SA-042-review.md); B-214): the witness, off
   until you set `HC_PING_KEY` (`W1`). **Asked:** Healthchecks.io + Telegram
   ([runbook](../../modules/M12-witness-runbook.md)) or a devops-product channel?
-- **TOKEN-3 active** ([receipt](evidence/TOKEN-3.md)): its A/B is replaced by that replay (your 7 Dec
-  word); lean stays off. Its `W1` text and one autopilot test (expects `ab`) are stale until it closes.
 - **Accepted 5 Dec:** FIX-048 (`W1` 12 Dec), FIX-049 (`W1` 7 Dec; B-211), FIX-044 (`W1` 5 Jan;
   B-210), FIX-045 (`W1` 14 Dec; B-209), FIX-043 (`W1` 14 Dec; step 1 at your word), TOKEN-2
   (`W1` 7 Dec).
@@ -23,7 +21,7 @@
   yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
 - **Unread:** `LOG-2-W1` to `W3`; `CLEAN-005-W1`, `FIX-033-W1` (to 14 Dec).
   **Passed 7 Dec:** `PR-014-D1` (B-216), `FIX-015-W1`, `PR-013-W1`, `PR-016-W1`, `SA-035-W1`.
-- **Order (your 5 Dec word):** FIX-042 at its word; TOKEN-4 once TOKEN-3 is decided; after the
+- **Order (your 5 Dec word):** FIX-042 at its word; TOKEN-4 at your word; after the
   14 Dec review PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.
 - **Git:** `origin/main` = `5289edd` (deploy SUCCESS; `/health` 200; CI red, run 47722638904);
   the commits after it await a push (window 8 Dec 00:10). FIX-042's code waits on `story/FIX-042`.
@@ -36,6 +34,10 @@
   19:00-23:30 IST): say **"run the FIX-042 replay"**. It counts the scores crossing the 0.55 floor
   and the BUY verdicts that change ([receipt](evidence/FIX-042-implementation.md)). Silence leaves
   FIX-042 waiting.
+- **TOKEN-4, the 250K context budget (7 Dec):** say **"park TOKEN-4"** (recommended) or **"run
+  TOKEN-4"**. Its A/B would run live stories on a setup not proven equal, against your 7 Dec parity
+  rule, and 4 stories a side cannot prove it. Silence keeps 200K.
+- **"remove TOKEN-3-W1":** the watch is settled; deleting its `milestones.yaml` entry needs your word.
 - **[TOKEN-1](evidence/TOKEN-1.md)** (done): open the status page once on your phone,
   `<code-server address>/proxy/8766/` (guide 12-W, `TOKEN-1-E1`).
 - **ATLAS-7's search bar (your target):** **"accept ATLAS-7 at 30"** (recommended) or **"keep 34"**

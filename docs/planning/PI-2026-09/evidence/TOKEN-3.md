@@ -1,8 +1,8 @@
 # TOKEN-3: cost per accepted story, and a smaller fixed start (lever A): receipt
 
-Status: **blocked on its A/B** (`TOKEN-3-W1`). The code is accepted without a fresh-session review
-(light: autopilot tooling, no buy, sell, size, grade, ledger or access change), after the Opus check;
-built across two sessions, 1205-2337-p6 and 1206-0642-p1. [Card](../stories/TOKEN-3.md).
+Status: **done, 7 Dec 2026: lever A (the lean start) stays off** (see "Close", at the end). Accepted
+without a fresh-session review (light: autopilot tooling, no buy, sell, size, grade, ledger or access
+change), after the Opus checks; built by 1205-2337-p6 and 1206-0642-p1, closed by 1207-1607-p5. [Card](../stories/TOKEN-3.md).
 
 ## Phase 1: autopilot 1205-2337-p6, 5 to 6 Dec 2026, Sonnet 5.5 at high
 
@@ -147,3 +147,77 @@ runner finishes goes "mixed". **Decision (`TOKEN-3-W1`):** when `--ab` says read
 four conditions; set `LEAN_START` to `on` (all hold) or `off` (any fails), replace the file with `mv`,
 update `test_the_shipped_value_is_the_ab` and the README line, run the autopilot tests, record both
 sides here, and mark the story `done`. TOKEN-4 waits for that.
+
+## Close: autopilot 1207-1607-p5, 7 Dec 2026, Sonnet 5.5 at high
+
+Base: StockAgent `ac003c0`. The code is in `/home/coder/project/autopilot`, outside this repository.
+
+### Decision: lever A is switched off
+
+`LEAN_START` stays `off`. The owner replaced this card's A/B with the replay on 7 Dec (project CLAUDE.md
+section 9: "TOKEN-3's decision now comes from TOKEN-5's replay"), the replay did not prove parity
+([TOKEN-5](TOKEN-5.md): 3 of 12 runs counted, none to compare; the pilot did not complete), and the
+owner's rule then is to keep the full setup. The card's own pass rule was therefore not applied. This
+does not show that a lean start does worse work: nothing showed either.
+
+### The A/B as it stood (`token_report.py --ab`, 7 Dec, about 16:10 IST; not judged)
+
+| | lean | full |
+|---|---|---|
+| phases | 7 | 8 |
+| missing-tool errors | 0 | 0 |
+| median context at call 2 | 38.9K | 63.7K |
+| accepted stories with files (4 needed) | 1 (FIX-053) | 2 (PR-014, PR-010) |
+| re-read per file changed | 3.43M | 2.02M |
+| tests added per story | 6.0 | 7.5 |
+
+In neither side: FIX-015, FIX-052, PR-013, TOKEN-5. The lean start is 24.8K smaller at call 2 (the card
+asked for 5K), so the saving at the start is real; what is not shown is that the work is the same. One and
+two stories say nothing about cost or tests. The per-story meter of step 1 stays in use (`--stories`).
+
+### What changed
+
+- `tests/test_token3.py`: `test_the_shipped_value_is_the_ab` (stale since `off` was shipped; it failed,
+  1 of 20, at the start of this phase) is replaced by a test of the behaviour: with nothing set, two
+  phases start full and no side is recorded.
+- `autopilot.sh`: comment only (why it is off; `on` or `ab` need a new proof and the owner's word).
+  Replaced by rename. `README.md`: the lean-start line.
+- sha256 (first 16), before -> after: `autopilot.sh` a701e4fb21322115 -> acae727894c88710,
+  `README.md` 848eab210250f8e1 -> d6ff7e79aeeb56bc, `tests/test_token3.py` bc51ade93dd967de ->
+  cfa90d76e7039ccb. Before copies: `autopilot/backups/token3-close-before/`.
+
+### Opus check (fresh subagent, Opus at xhigh): accepted, no high or medium finding
+
+The runner's change is comments only and the live runner is safe (it holds the old file; the new one came
+by rename). The new test fails when the shipped value is `ab` or `on`, and passes with `LEAN_START=ab`
+in the caller's shell. Nothing else in the autopilot folder says the A/B is running.
+
+| finding | what | done |
+|---|---|---|
+| L1 low | the test's own tmux server keeps its first environment, so a later `lean=None` run in one test could inherit an earlier value | not changed: the new test calls the helper once, on a fresh server |
+| L2 low | `--ab` still prints "ready to decide" | not changed: it reports past phases |
+
+### Left open
+
+- `TOKEN-3-W1` is settled but not removed: deleting its `config/milestones.yaml` entry needs the owner's
+  word. The entry and its STATE row now say so (`needs: read` kept: an `eyes` watch must name a guide
+  case, and there is nothing to look at).
+- **TOKEN-4 is blocked on the owner's word** (a decision of this phase). Its A/B would run live stories
+  at a 250K budget, a setup not proven equal, against the owner's 7 Dec rule for every token optimization,
+  and 4 stories a side cannot prove it (TOKEN-3's M1 above). Recommended: park it, as TOKEN-6 is.
+- `lean-ab.tsv` and the card's text are kept as records.
+
+### Checks
+
+- `python3 -B -m unittest discover -s /home/coder/project/autopilot/tests`: **239 OK** (201.6 s), on the
+  files above.
+- First full suite under the memory guard, 7 Dec about 16:17 to 16:46 IST: **FAIL**, 1 of 9,447 in the main
+  step (`test_the_repositorys_watches_load_and_name_real_checks`: this phase had set the settled watch to
+  `needs: eyes` with no guide case). Browser step 62 passed; peak anon 1,962 MB. Fixed in the registry, not
+  in the test.
+- Full suite under the memory guard again, on the corrected tree, 7 Dec 16:47 to 17:15 IST: **PASS** (main
+  9,447 passed, 5 skipped, 1 xfailed; browser 62 passed; peak anon 2,323 MB, in the map's galaxy browser
+  test). Guards exit 0: broad-except, deletions, map, handoff size, watches, KT docs. These two lines were
+  added after the run; the guards and the tests that read the planning records ran again on the final tree.
+- Self-review of the whole diff (tests, comment, README line, records): no further change.
+

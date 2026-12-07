@@ -2,16 +2,16 @@
 
 ## Now
 
-- **TOKEN-5 in progress** ([receipt](evidence/TOKEN-5.md); light): harness `autopilot/replay.py`
-  (77 tests); Opus checks 3 and 4 done. **Next:** F2 and F6, one Opus check, then the pilot (receipt
-  Phase 3). Likely result: parity not provable, full start kept (optional: "skip TOKEN-5").
+- **TOKEN-5 in progress** ([receipt](evidence/TOKEN-5.md)): pilot run 7 Dec; **result settled: parity
+  cannot be proven, the full start stays** (3 of 12 counted). **Next:** study section 8, suite and guards,
+  close it; no more replay runs. Then TOKEN-3 closes by it. No code is uncommitted; no Opus check owed.
 - **FIX-053 accepted 7 Dec** (`576409a`, not deployed; `W1` 15 Dec). **FIX-054 done** (not pushed; CI
   red until it is). **After TOKEN-5:** the 8 Dec reads, PR-012.
 - **SA-042 done 6 Dec** ([review](evidence/SA-042-review.md); B-214): the witness, off
   until you set `HC_PING_KEY` (`W1`). **Asked:** Healthchecks.io + Telegram
   ([runbook](../../modules/M12-witness-runbook.md)) or a devops-product channel?
-- **TOKEN-3 blocked only on its A/B** ([receipt](evidence/TOKEN-3.md)): meter and lean start passed
-  the Opus check; the A/B starts at your next "start autopilot" (`TOKEN-3-W1`).
+- **TOKEN-3** ([receipt](evidence/TOKEN-3.md)): its A/B is replaced by TOKEN-5's replay (your 7 Dec
+  word); lean stays off. Its `W1` text and one autopilot test (expects `ab`) are stale until it closes.
 - **Accepted 5 Dec:** FIX-048 (`W1` 12 Dec), FIX-049 (`W1` 7 Dec; B-211), FIX-044 (`W1` 5 Jan;
   B-210), FIX-045 (`W1` 14 Dec; B-209), FIX-043 (`W1` 14 Dec; step 1 at your word), TOKEN-2
   (`W1` 7 Dec).
@@ -26,7 +26,7 @@
 - **Order (your 5 Dec word):** FIX-042 at its word; TOKEN-4 once TOKEN-3 is decided; after the
   14 Dec review PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.
 - **Git:** `origin/main` = `5289edd` (deploy SUCCESS; `/health` 200; CI red, run 47722638904);
-  seven commits await a push (window 8 Dec 00:10). FIX-042's code waits on `story/FIX-042`.
+  the commits after it await a push (window 8 Dec 00:10). FIX-042's code waits on `story/FIX-042`.
 
 ## Waits for you
 
@@ -36,9 +36,6 @@
   19:00-23:30 IST): say **"run the FIX-042 replay"**. It counts the scores crossing the 0.55 floor
   and the BUY verdicts that change ([receipt](evidence/FIX-042-implementation.md)). Silence leaves
   FIX-042 waiting.
-- **Optional, TOKEN-3's bar:** 10% per file with 4 stories a side is near a coin flip (38% pass
-  with no effect, about 48% with the real one). **"judge TOKEN-3 by call 2"** uses the
-  start's own size instead; silence keeps your rule.
 - **[TOKEN-1](evidence/TOKEN-1.md)** (done): open the status page once on your phone,
   `<code-server address>/proxy/8766/` (guide 12-W, `TOKEN-1-E1`).
 - **ATLAS-7's search bar (your target):** **"accept ATLAS-7 at 30"** (recommended) or **"keep 34"**

@@ -366,3 +366,44 @@ edge recorded: a discarded experiment committed on a side branch excludes an oth
 (OK also with `-W error::ResourceWarning`). Hashes: `replay.py` `77cd609b192095a3`, `tests/test_token5.py` `461721175e1c7a8f`; copies in
 `autopilot/backups/token5/`.
 
+### The pilot: 12 sessions, 7 Dec 14:00 to 15:35 IST (account b, Claude Code 2.1.337, all warm starts)
+
+Rows: `autopilot/replay/results.jsonl` (sha256 d5b3b2d73df3033c). First `replay.py next --max 12` (it stopped
+at row 2), then a bounded wrapper in the scratch folder that re-ran `next` after a connector stop only, up to 10
+more sessions: today's cap of 12 sessions, excluded ones included.
+
+| # | slot (attempt) | counted | calls | S | W | seconds | held-back tests | guards |
+|---|---|---|---|---|---|---|---|---|
+| 1 | FIX-046 lean 1 (1) | yes | 16 | 40K | 1,038K | 158 | pass (30) | pass |
+| 2 | FIX-046 full 1 (1) | no: connectors | 16 | 53K | 858K | 164 | pass (30) | pass |
+| 3 | FIX-046 full 1 (2) | no: connectors | 16 | 64K | 625K | 305 | pass (30) | pass |
+| 4 | FIX-046 full 1 (3) | no: connectors | 15 | 70K | 603K | 307 | pass (30) | pass |
+| 5 | FIX-046 full 2 (1) | no: connectors | 16 | 61K | 824K | 162 | pass (30) | pass |
+| 6 | FIX-046 full 2 (2) | no: connectors | 23 | 53K | 1,376K | 201 | pass (30) | pass |
+| 7 | FIX-046 full 2 (3) | no: connectors | 18 | 61K | 658K | 171 | pass (30) | pass |
+| 8 | FIX-046 lean 2 (1) | yes | 11 | 35K | 439K | 134 | pass (30) | pass |
+| 9 | FIX-047 full 1 (1) | no: connectors | 27 | 64K | 6,701K | 749 | pass (115) | pass |
+| 10 | FIX-047 full 1 (2) | no: connectors | 27 | 64K | 7,337K | 648 | pass (115) | pass |
+| 11 | FIX-047 full 1 (3) | no: connectors | 23 | 60K | 7,173K | 1236 | pass (115) | pass |
+| 12 | FIX-047 lean 1 (1) | yes | 26 | 39K | 6,304K | 1306 | pass (115) | pass |
+
+- **Counted: 3 of 12, all lean.** All 9 full sessions were excluded: none was given `claude-artifacts` (7 of the 8
+  connectors). Trial 7 (10:53) lacked it too; the trials at 09:48 and 10:04 had it, and so did this live phase
+  (13:37). The cause is not known. Slots given up after 3 attempts: FIX-046 full 1 and 2, FIX-047 full 1. Runs 7 to
+  12 of the order were not run.
+- No lean run reached for a removed tool; no missing-tool error or failed search in any session; none left
+  commits off its branch or changed the real checkout.
+- **sigma = 0.609** (1 degree of freedom: FIX-046's two lean runs, W 1,038K and 439K), N = 253. No story has both
+  sides, so there is no d.
+- **The result is already settled, so the pilot stops here (a deviation: 3 counted of 12).** Whatever the unrun
+  slots showed, sigma pooled over at most 6 degrees of freedom is at least sqrt(0.3713 / 6) = 0.249, so N is at
+  least 43 (0.305 and 64 with the 4 that are still possible), over the cap of 23. The card's rule for that:
+  **parity cannot be proven; the full start is kept** (`LEAN_START` is already `off`). TOKEN-3's lever fails by this.
+- **Observations only, not evidence (9 of these sessions are excluded):** all 12 built their story with the
+  held-back tests passing and the guards clean. The start S was 35K to 40K lean and 53K to 70K full without
+  claude-artifacts. W for one story and side ranged up to 2.4 times (FIX-046). Full FIX-047 W 6.7M to 7.3M, lean 6.3M,
+  most of it in subagents.
+- Cost: 56.1M tokens re-read over the 12 sessions, 92 minutes of session time.
+
+**Not done yet (handed over at the context budget, 7 Dec):** card step 6 (the study, section 8 and change log), the
+full guarded suite and guards, and closing the story. No harness code changed after check 5's ACCEPT.

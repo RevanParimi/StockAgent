@@ -1,33 +1,35 @@
-# Current handoff - 2026-12-07 (five watches passed; next PR-012; TOKEN-4 waits for your word)
+# Current handoff - 2026-12-07 (a top-up question; reads from 8 Dec)
 
 ## Now
 
 - **PR-012 stage 1 accepted 7 Dec** ([review](evidence/PR-012-review.md)): the role bench, merged
   as `b49a2f9`; nothing run. Stage 2 starts with the card's R1-R5. TOKEN-3 done: the lean
-  start stays off; TOKEN-4 waits on your word.
+  start stays off.
 - **FIX-053 accepted 7 Dec** (`576409a`, not deployed; `W1` 15 Dec). **FIX-054 done** (not pushed; CI
   red until it is).
 - **SA-042 done 6 Dec** ([review](evidence/SA-042-review.md); B-214): the witness, off
   until you set `HC_PING_KEY` (`W1`). **Asked:** Healthchecks.io + Telegram
   ([runbook](../../modules/M12-witness-runbook.md)) or a devops-product channel?
-- **Accepted 5 Dec:** FIX-048 (`W1` 12 Dec), FIX-049 (`W1` 7 Dec; B-211), FIX-044 (`W1` 5 Jan;
+- **Accepted 5 Dec:** FIX-048 (`W1` 12 Dec), FIX-049 (B-211), FIX-044 (`W1` 5 Jan;
   B-210), FIX-045 (`W1` 14 Dec; B-209), FIX-043 (`W1` 14 Dec; step 1 at your word), TOKEN-2
   (`W1` 7 Dec).
-- **Deployed 3 Dec:** FIX-047 (`W1`), SHADOW-1 (nothing bought; `W1` 7 Dec, `R1` 4 Apr 2027;
+- **Deployed 3 Dec:** FIX-047, SHADOW-1 (nothing bought; `W1` 7 Dec, `R1` 4 Apr 2027;
   B-151). **Live:** YARD-1 (`W1` 7 Dec; B-150),
   FLOOR-1 (cash above ₹10,000 in NIFTYBEES; `W1` 8 Dec; B-145 to B-147). FLOOR-2 in shadow (B-149
   before its 1 Jan read; `S1` 1 Jan). Switching SHADOW-1 or FLOOR-2 on needs your word.
 - **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner cannot be switched off
   yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
 - **Unread:** `LOG-2-W2`, `W3`; `FIX-040-W1`, `FIX-041-W1` from 8 Dec 18:00 (due 10 Dec).
-  **Passed 7 Dec:** 14; `PR-005-W1`, `PR-036-W5`, `W10`, `FIX-049-W1` last (B-226-229).
-- **Order (your 5 Dec word):** FIX-042 at its word; TOKEN-4 at your word; after the
+  **Passed 7 Dec:** 18, last `PR-042-W1`, `PR-047-W1`, `PR-017-W1`, `FIX-047-W1`.
+- **Order (your 5 Dec word):** after the
   14 Dec review PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.
 - **Git:** `origin/main` = `5289edd` (deploy SUCCESS; `/health` 200; CI red, run 47722638904);
   later commits wait for the 8 Dec 00:10 window. FIX-042's code waits on `story/FIX-042`.
 
 ## Waits for you
 
+- **Must a top-up need the model's BUY ([B-42](BACKLOG.md))?** 3 of 11 since 2 Dec had it at
+  NEUTRAL. Say **"top-ups need a BUY"** (recommended) or **"keep top-ups"**; silence keeps them.
 - **Sign in again on account a before 7 Dec** (`claude auth login` on the box): it ends 7 to
   10 Dec (5 Dec warning); its autopilot then stops.
 - **FIX-042's replay** (300 model calls, about $0.70, about 45 min, a weekday 10:00-16:00 or
@@ -85,8 +87,7 @@
 ## Watched, and from when
 
 Commands and pass rules: STATE `pending_production_checks`; dates: `config/milestones.yaml`; the
-phase brief lists due ones. 6 Dec report: 0 passed, 62 waiting, 6 eyes, 0 failed; `PR-042-W0`
-passed; `CLEAN-004-W1`, `FIX-017-W1`, `PR-043-W1` to 18 Dec.
+phase brief lists due ones. `CLEAN-004-W1`, `FIX-017-W1`, `PR-043-W1` run to 18 Dec.
 `PR-014-R1`, `R2` keep their dates (capital changes on the deposit day: their baseline note).
 
 ## 3 Dec, late night (autopilot): FIX-042 built, its replay waits

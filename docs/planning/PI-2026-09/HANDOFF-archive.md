@@ -7,6 +7,20 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## 7 Dec, 19:38 (autopilot 1207-1933-p10): moved from the current section, for its size
+
+The watches note as it stood:
+
+Commands and pass rules: STATE `pending_production_checks`; dates: `config/milestones.yaml`; the
+phase brief lists due ones. 6 Dec report: 0 passed, 62 waiting, 6 eyes, 0 failed; `PR-042-W0`
+passed; `CLEAN-004-W1`, `FIX-017-W1`, `PR-043-W1` to 18 Dec.
+`PR-014-R1`, `R2` keep their dates (capital changes on the deposit day: their baseline note).
+
+The unread and passed bullet as it stood:
+
+- **Unread:** `LOG-2-W2`, `W3`; `FIX-040-W1`, `FIX-041-W1` from 8 Dec 18:00 (due 10 Dec).
+  **Passed 7 Dec:** 14; `PR-005-W1`, `PR-036-W5`, `W10`, `FIX-049-W1` last (B-226-229).
+
 ## 7 Dec, morning (autopilot): FIX-053 built, its review waits
 
 - **Autopilot `1207-0734-p11`** ([receipt](evidence/FIX-053-implementation.md)): only you or the

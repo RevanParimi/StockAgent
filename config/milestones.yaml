@@ -354,16 +354,6 @@ watches:
     deadline: 2027-01-05
     action: "STATE pending_production_checks, row PR-038-R1, has the command and the pass rule."
 
-  - id: PR-042-W1
-    story: PR-042
-    title: "A week of the enforcing gate: what it stopped"
-    check: manual_confirmation
-    needs: read
-    since: 2026-11-20
-    due: 2026-11-27
-    deadline: 2026-12-11
-    action: "STATE pending_production_checks, row PR-042-W1, has the command and the pass rule."
-
   - id: FIX-017-W1
     story: FIX-017
     title: "The corporate-action sync after a review"
@@ -403,26 +393,6 @@ watches:
     due: 2026-12-04
     deadline: 2026-12-18
     action: "STATE pending_production_checks, row PR-043-W2, has the command and the pass rule."
-
-  - id: PR-017-W1
-    story: PR-017
-    title: "The first Saturday run and the idea lanes' grades"
-    check: manual_confirmation
-    needs: read
-    since: 2026-11-23
-    due: 2026-11-28
-    deadline: 2026-12-12
-    action: "STATE pending_production_checks, row PR-017-W1, has the command and the pass rule."
-
-  - id: PR-047-W1
-    story: PR-047
-    title: "No buy whose own model did not say BUY"
-    check: manual_confirmation
-    needs: read
-    since: 2026-11-27
-    due: 2026-11-27
-    deadline: 2026-12-11
-    action: "STATE pending_production_checks, row PR-047-W1, has the command and the pass rule."
 
   - id: PR-047-S1
     story: PR-047
@@ -573,16 +543,6 @@ watches:
     due: 2026-12-08
     deadline: 2026-12-22
     action: "STATE pending_production_checks, row FIX-046-W1, has the command and the pass rule."
-
-  - id: FIX-047-W1
-    story: FIX-047
-    title: "The weekly discovery job is recorded ok or partial, with no false crash alert"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-05
-    due: 2026-12-05
-    deadline: 2026-12-12
-    action: "STATE pending_production_checks, row FIX-047-W1, has the command and the pass rule."
 
   - id: FLOOR-2-S1
     story: FLOOR-2

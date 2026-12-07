@@ -135,3 +135,22 @@ is unchanged: at the owner's word from 1 Dec.
 
 **ACCEPTED**: PR-047 is `done` (code); production verification separate. Follow-ups: BACKLOG
 B-42 (L1); L2 in `PR-047-W1`; N1 none. Next ready story: **OPS-005** (light).
+
+### `PR-047-W1` read: passed, with one part unread
+
+Read-only at the owner's standing word (CLAUDE.md section 9), autopilot `1207-1933-p10`, Mon 7 Dec 2026,
+about 19:34-19:38 IST: `railway ssh` with piped scripts (`analysis_data/reads-1207e/`, git-ignored), counts,
+dates, verdicts and symbols only.
+
+- **New positions and deployments** [measured]: 27 Nov SBIN and ADANIGREEN, 30 Nov ADANIPORTS and MARICO.
+  Each idea stores model verdict BUY; for SBIN and ADANIGREEN the dive day's shadow row with the idea's
+  score says BUY too. No buy against the rule. (Later analyses of ADANIGREEN said NEUTRAL; the rule reads
+  the dive's.) No digest of 27 or 30 Nov refused an idea for its verdict.
+- **28 Nov** [measured, shelf events]: the check dropped 11 ideas, TVSMOTOR among them.
+- **2 and 5 Dec runs** [measured]: `model_verdicts` 0 verified, 0 dropped, 0 unverified; `not_buy_model` 7
+  each. All 45 active ideas store BUY or STRONG BUY.
+- **Unread:** the 28 Nov run's own summary (the console archive starts 30 Nov): its unverified count and
+  re-dive slots. No unverified idea is left, so L2 needs no entry.
+- **Top-ups (B-42, not this rule)** [measured, `data/scores.db`]: 3 of 11 ADD fills since 2 Dec had a latest
+  analysis whose model said NEUTRAL under a BUY band: NAVINFLUOR 3 Dec, MOTILALOFS and UNOMINDA 7 Dec.
+  B-42's trigger is seen; whether a top-up needs the model's BUY is the owner's call.

@@ -227,3 +227,21 @@ last discovery run before the deploy made dives, and no seeded dive names a stoc
 `exact_symbol`), the reviewer's tests `d7a6dc4`; deployed with `b9578e5`.
 `production_verification`: `pending_observation`. BACKLOG B-33, B-34, B-35. Next: PR-015's switch in the 04:00–06:20 window,
 else PR-047 (option A).
+
+### `PR-017-W1` read: passed
+
+Read-only at the owner's standing word (CLAUDE.md section 9), autopilot `1207-1933-p10`, Mon 7 Dec 2026,
+about 19:34-19:38 IST: `railway ssh` with piped scripts (`analysis_data/reads-1207e/`, git-ignored), counts,
+dates, verdicts and symbols only. `/audit/report`'s `ideas` block was built in the container by `build_report` with logging off, not
+fetched through the route.
+
+- **Dive record** [measured]: 152 `backfill` and 76 `at_dive` rows; the 28 Nov run row names the 27 Nov screen.
+- **Bare judge** [measured]: 20 rows each for 28 Nov and 5 Dec, 20 + 20 `bare_judge` model calls, all
+  successful. The 2 Dec catch-up asked none (the 20 a rolling week were used).
+- **Audit lanes** [measured, 6 Dec night]: dive graded 38, screen 323, bare 0; `pending` 0 in each;
+  `no_exit_price` dive 0, screen 6, bare 0 (B-34, B-30). Bare is 0 because no bare call has reached 10 sessions.
+- **Report** [measured]: five horizons (10, 30, 60, 90, 180) and coverage for dive, screen and bare. Dive at
+  10 sessions: 152 reached, 108 graded; the 44 left equal the 21 Nov run's 44 dives, due tonight (inferred).
+- **B-33** [measured]: the last run before the deploy (21 Nov) made 44 dives; the shelf events of that day
+  hold no drop and none names another company. **Unread:** that run's `hygiene` lists themselves, and the
+  seed's preview, which was not run before the first write.

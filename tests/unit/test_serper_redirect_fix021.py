@@ -285,6 +285,22 @@ def test_two_articles_of_one_title_with_their_own_links_stay_two():
     assert _rrf_fuse([[a], [b]]) == [a, b]
 
 
+def test_an_article_without_its_link_then_with_it_twice_is_listed_once():
+    """PR-012's routed T1 (FIX-021's review): chat fires 2-3 variants. An
+    article that comes back without its link in the first and with it in the
+    next two is one article, shown with its link."""
+    from services.api.routes.ui_data import _rrf_fuse
+    title = "Maruti Suzuki wins export order"
+    bare = {"title": title, "link": ""}
+    linked = {"title": title, "link": "https://www.livemint.com/companies/maruti-export"}
+    other = {"title": "Tata Motors cuts prices", "link": "https://example.com/tata"}
+    fused = _rrf_fuse([[bare, other], [linked], [dict(linked)]])
+    assert [r["title"] for r in fused].count(title) == 1
+    assert next(r for r in fused if r["title"] == title)["link"] == linked["link"]
+    # The three sightings add up: it ranks above the article seen once.
+    assert fused[0]["title"] == title
+
+
 # ---------------------------------------------------------------------------
 # Macro headlines
 # ---------------------------------------------------------------------------

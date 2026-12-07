@@ -147,7 +147,7 @@ names can still fail them.
   rule ends at "parity cannot be proven; the full start is kept" after the 12 runs. The rule is not changed:
   parity first is the owner's priority; a different measure would need his word and a new plan.
 
-**Revised a fifth time 7 Dec 14:00 IST, still before any counted run** (F2 and F6 of check 4); where these lines
+**Revised a fifth time 7 Dec (before 14:00 IST, commit `eac6893`), still before any counted run** (F2 and F6 of check 4); where these lines
 differ from the text above, these hold:
 - **A run counts only with its side's start, as a phase has it** (F2). The connectors announced before call 2 (so
   inside S) must be exactly: lean `easel`; full `claude-artifacts`, `claude_ai_Claude_Docs`, `claude_ai_Datadog`,
@@ -165,7 +165,7 @@ differ from the text above, these hold:
   Checked in scratch clones: each of the three stories' held-back tests fail on the parent's code and pass on the
   real commit (FIX-046 30, FIX-047 116, FIX-053 13 tests), with the three guards at 0 in both.
 
-From the fifth Opus check (14:15 IST, still before any counted run):
+From the fifth Opus check (also in `eac6893`, still before any counted run; the first pilot run started 14:00 IST):
 - **The pilot runs on account b only** (config folder `~/.claude-b`), so its result holds for b only; a run from
   any other account starts nothing. `next` also stops on "the connectors were not the start's".
 - **One held-back case of FIX-047 is left out** of its check: `test_discovery_counts_what_the_funnel_returns[None-None-0-0]`

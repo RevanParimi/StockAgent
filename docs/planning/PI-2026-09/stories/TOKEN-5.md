@@ -19,8 +19,10 @@ gives TOKEN-3 a fair comparison of the task part.
 ## Steps
 
 1. **Write the plan down before any run.** Hypotheses H3, the margin (log 1.20), the pass rule, the
-   exclusion rules and the random order of runs (seed written down) go into the receipt, with a commit
+   exclusion rules and the balanced order of runs (seed written down) go into the receipt, with a commit
    hash as timestamp. Nothing below changes after the first run.
+   The order is balanced (owner, 7 Dec): each story runs lean, full, full, lean or full, lean, lean,
+   full, alternating between stories, the first drawn at random (study 8.2a).
 2. **Replay harness** (autopilot/, with tests). One replay run = one fresh session, run by the runner in
    a phase slot (one at a time; never with a phase, a suite or a push):
    - a scratch clone outside /home/coder/project at the story's parent commit, its remote removed;
@@ -34,29 +36,35 @@ gives TOKEN-3 a fair comparison of the task part.
      deleted.
    Check the harness once on the smallest story before the pilot; that run does not count.
 3. **Pilot: 3 stories x 4 runs = 12 runs.** FIX-046, FIX-051, FIX-053 (accepted, single-session, with
-   tests of their own); per story 2 lean and 2 full, in the drawn order. If one cannot be replayed
+   tests of their own); per story 2 lean and 2 full, in the balanced order of step 1;
+   each run records whether its start was warm or cold in the cache (call 1: cache read above 0).
+   If one cannot be replayed
    (its parent commit no longer builds), take the next accepted single-session light story with tests
    and say why in the receipt.
 4. **Measure σ and set N** (study section 8.4): σ = the pooled run-to-run standard deviation of log W
-   within a story; N = 6.18 x σ² / 0.033, rounded up. The pilot's 3 stories count toward N.
+   within a story; N = 6.18 x σ² / 0.0091 (margin log 1.10), rounded up. The pilot's 3 stories count toward N.
    - N <= 3: decide now (step 5).
    - N > 3: the further N - 3 stories (chosen the same way) go into the queue as the next TOKEN-5 runs,
-     at most 12 runs a night; decide when they are done. N above 23 (92 runs): stop, record that the
-     agent varies too much to show it this way, and leave the decision to TOKEN-3's own A/B.
+     at most 12 runs a night; decide when they are done. N above 23 (92 runs): stop, record that parity
+     cannot be proven within the cap, and keep the full start (TOKEN-3 switches lean off).
 5. **Decide by the rule below, without waiting,** and pass the result to TOKEN-3's decision as its
    evidence on task work and quality.
 6. **Write the results into the study:** section 8 (σ, N, d per story with its interval, the decision),
    section 6.4 if multi-session runs show hand-overs, and the change log.
 
-## Pass rule (fixed in step 1)
+## Pass rule (fixed in step 1; the owner's priority, 7 Dec: parity first, savings second)
 
-- The upper bound of the one-sided 95% confidence interval of the mean d (log W lean - log W full, per
-  story) is below log 1.20.
-- The held-back tests pass as often for lean as for full; the guards pass in every run that passes for
-  full.
-- Zero missing-tool errors in the lean runs.
-Pass: H3 holds; TOKEN-3 may keep LEAN_START on by its own rule. Fail: say so in the receipt and in the
-study; TOKEN-3 switches it off.
+A run on the lean start must be indistinguishable from a run on the full start. When parity is not
+proven, the full start is kept.
+- Accuracy, hard gates (any one failure fails lean): in every story the held-back tests pass in at
+  least as many lean runs as full runs, with no failure that happens only in lean runs; the guards pass
+  in every lean run where they pass for that story's full runs; zero missing-tool errors and no failed
+  ToolSearch for a removed tool.
+- Efficiency, a 10% margin: the upper bound of the one-sided 95% confidence interval of the mean d
+  (log W lean - log W full, per story) is below log 1.10; the mean calls and wall-clock time per run
+  are not more than 10% above full.
+Pass: H3 holds, and TOKEN-3 may keep LEAN_START on by its own rule. Fail, or σ too large to prove
+within the cap: say so in the receipt and in the study; TOKEN-3 switches it off.
 
 ## Acceptance
 

@@ -1,8 +1,10 @@
 # TOKEN-5: the replay pilot (H3 of the token study): receipt
 
-Status: **in progress.** Light lane (autopilot tooling and runs in a scratch copy; no buy, sell, size,
-grade, ledger, access or production change). [Card](../stories/TOKEN-5.md). Study:
-`/home/coder/project/paper/token-study/TOKEN-STUDY.md`, section 8.
+Status: **done, 7 Dec 2026: parity not proven, the full start is kept.** The pilot did not complete (3 of
+12 sessions counted). Light lane (autopilot tooling and runs in a scratch copy; no buy, sell, size, grade,
+ledger, access or production change); accepted without a fresh-session review. [Card](../stories/TOKEN-5.md).
+Study: `/home/coder/project/paper/token-study/TOKEN-STUDY.md`, section 8. Built and run by autopilots
+1207-0853-p2, 1207-0946-p1, 1207-1032-p2 and 1207-1337-p3; closed by 1207-1537-p4.
 
 ## The plan (step 1), written before any counted run
 
@@ -407,3 +409,46 @@ more sessions: today's cap of 12 sessions, excluded ones included.
 
 **Not done yet (handed over at the context budget, 7 Dec):** card step 6 (the study, section 8 and change log), the
 full guarded suite and guards, and closing the story. No harness code changed after check 5's ACCEPT.
+
+## Phase 5: autopilot 1207-1537-p4, 7 Dec 2026, Sonnet 5.5 at high (closing)
+
+Base: `0bcf7ca`. No code changed, so no Opus check is owed. Harness hashes unchanged since check 5's ACCEPT
+(`replay.py` `77cd609b192095a3`, `tests/test_token5.py` `461721175e1c7a8f`); rows unchanged
+(`d5b3b2d73df3033c`). Study written: section 8.6, summary item 6, H3's row, change log.
+
+### Self-review of the whole story diff (`replay.py`, its tests, the README line)
+
+- No code defect that changes the result. The card's four harness tests are among the 88 (clone without a
+  remote at the parent commit; held-back tests absent, then present; split.py's counting; clone removed).
+- `autopilot/README.md` still said a run is a `claude -p`; corrected to the interactive tmux session.
+- `replay.py report` itself says **undecided** (3 of 12 planned runs counted). The receipt's Phase 4 did not
+  say so; the decision below is this record's, from the card's and the owner's words.
+
+### Correction to Phase 4's "already settled"
+
+Its arithmetic (N at least 43 whatever the unrun slots showed) holds only while FIX-046 stays in the plan.
+The plan's rule for a slot given up replaces the story, and a replaced story's rows do not count, so those two
+lean runs could have left the analysis. The arithmetic alone therefore does not settle it. What does: no story
+has counted runs on both sides, so there is no d and gate 4 cannot pass; lean passes only if all five gates
+hold, and **parity not proven keeps the full start** (the owner, 7 Dec). The outcome is unchanged:
+`LEAN_START` stays `off`.
+
+**Deviations from the card, in one place:** 3 of 12 runs counted; no replacement stories run for the slots
+given up; no d and no interval; sigma has 1 degree of freedom.
+
+### For a later design (not pre-registered, 9 of the 12 rows excluded; a lead, not evidence)
+
+Run-to-run spread of log W by cell: FIX-046 full 0.31 (6 runs), FIX-046 lean 0.61 (2), FIX-047 full 0.05 (3).
+Pooled over all 12 sessions: 0.33, which would still ask for N = 73, over the cap. The larger story was far
+steadier than the small one, on 3 runs only. A new replay would need a new plan that picks larger stories and
+copes with a full start whose connectors are not constant: in this phase's own session `claude-artifacts`
+arrived after the start and replaced the `Artifact` tool. None is queued.
+
+### Checks (this phase)
+
+- Harness tests: 88 of 88 OK with `-W error::ResourceWarning` (47.7 s); 84 of 1,000 tasks afterwards; no
+  scratch copy left.
+- Full suite under the memory guard, 7 Dec 15:40 to 16:06 IST, on `0bcf7ca` plus this phase's records:
+  main 9,447 passed, 5 skipped, 1 xfailed (455 s); browser 62 passed (1,104 s); verdict PASS; peak anon
+  1,965 MB. Guards, all exit 0: broad-except, deletions, map, handoff size, watches. This line was added
+  after the run; the guards and the tests that read the planning records ran again on the final tree.

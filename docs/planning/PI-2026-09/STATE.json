@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "TOKEN-5",
+  "active_task": "TOKEN-3",
   "next_task": null,
-  "next_phase": "7 Dec: TOKEN-5 (in_progress, active): pilot run, result settled: parity cannot be proven, full start kept (evidence/TOKEN-5.md, 'The pilot'). Left: write study section 8 and change log (paper/token-study/TOKEN-STUDY.md), full guarded suite and guards, mark done, archive_done_tasks.py. No more replay runs. Then TOKEN-3 closes by it (own phase; its W1 text is stale). Then reads due 8 Dec, CLEAN-005-W1, FIX-033-W1, PR-012. Read HANDOFF.md.",
+  "next_phase": "7 Dec: TOKEN-5 done (parity not proven, full start kept). TOKEN-3 (active, light) closes by it: its A/B is replaced by the replay (owner, 7 Dec), so decide lever A as failed, keep LEAN_START=off, fix the stale autopilot test (test_token3 expects 'ab'), close TOKEN-3-W1 (delete no milestones line without the owner's word); a code change needs the Opus check. Then reads due 8 Dec, CLEAN-005-W1, FIX-033-W1, PR-012. Read HANDOFF.md.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-053-W1", "story": "FIX-053", "due_ist": "a week after the first push that carries FIX-053 (576409a; the window from Tue 8 Dec 2026 00:10, so from Tue 15 Dec); deadline Fri 18 Dec 2026", "status": "pending", "check": "Read-only (evidence/FIX-053-review.md, 'Decision and follow-up'): analysis_data/fix053/promote_probe.py piped through railway ssh (counts only; write it again from the receipt if missing), and one anonymous GET /discovery/shelf. Pass: (a) the deployed revision contains 576409a; (b) the anonymous read answers 401 (sign-in still required); (c) shelf_events.jsonl holds no 'promoted' event by a member's account since the deploy. Fail: a FIX card.", "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/FIX-053-review.md (a 'Production' section) and STATE/HANDOFF"},
@@ -4162,7 +4162,7 @@
       "points": 3,
       "priority": "P1",
       "scope": "planned",
-      "status": "blocked",
+      "status": "in_progress",
       "origin": "The owner, 5 Dec 2026 ('write them in stories'; 'on test, don't wait for me for anything'; project CLAUDE.md section 9): card autopilot/cards/TOKEN-3.md, copied to stories/TOKEN-3.md by autopilot 1205-2250-p4.",
       "depends_on": [],
       "lane": "light",
@@ -4174,7 +4174,7 @@
         "status": "pending_observation",
         "evidence": "Code accepted 6 Dec (Opus check; autopilot tests 151 OK; full suite and guards). LEAN_START=ab from the next autopilot start; the lever's decision is TOKEN-3-W1."
       },
-      "blocked_reason": "6 Dec: only the lever's decision is left: it needs 4 accepted stories on each side of the A/B (token_report.py --ab says ready; watch TOKEN-3-W1, deadline 31 Dec). Owner 6 Dec: the cost bar is context at call 2, lean at least 5K below full (stories/TOKEN-3.md pass rule); quality gates unchanged."
+      "blocked_reason": null
     },
     {
       "id": "TOKEN-4",
@@ -4208,12 +4208,12 @@
       "points": 3,
       "priority": "P1",
       "scope": "planned",
-      "status": "in_progress",
+      "status": "done",
       "origin": "The owner, 7 Dec 2026 ('I am okay with replay'; 'go as per recommendation'; project CLAUDE.md section 9): card autopilot/cards/TOKEN-5.md, copied to stories/TOKEN-5.md by autopilot 1207-0818-p1. Queue: after the reads due 8 Dec (FIX-051-W1, LOG-2-W1, PR-015-W1), before CLEAN-005-W1, FIX-033-W1 and PR-012.",
       "depends_on": [],
       "lane": "light",
       "review_lane": "light: autopilot tooling and runs in a scratch copy (no buy, sell, size, grade, ledger, access or production change); accepted in its own conversation on the full suite and the guards; it decides by its card's pass rule without asking",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/TOKEN-5.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
@@ -6489,6 +6489,7 @@
     {"date": "2026-12-07", "event": "PR-010 in_progress (autopilots 1207-0038-p4, 1207-0106-p5, 1207-0203-p6, code-server, Sonnet 5.5; light): built, Opus-checked in turns, handed over at the context budget with the code uncommitted on main; the last check's four findings, the screens tests, the responsive audit and the suite are left (evidence/PR-010-implementation.md)."},
     {"date": "2026-12-07", "event": "PR-010 still in_progress (autopilot 1207-0424-p7, Sonnet 5.5): the last four findings fixed, Opus check accept, screens 73 of 73, responsive audit passed; handed over at the context budget before the full suite and the commit (evidence/PR-010-implementation.md)."},
     {"date": "2026-12-07", "event": "PR-010 DONE, light lane, accepted without a fresh-session review (autopilot 1207-0457-p8, code-server, Sonnet 5.5, from 04:57 IST; evidence/PR-010-implementation.md): self-review of the whole story diff, five stale 'three screens' statements fixed (docs and map text), map rebuilt, atlas tests 126 of 126, full suite and guards on the final tree. Watch PR-010-W1 added (eyes, guide 11-R). FIX-053 added from B-220, whose trigger is met (production has a member account). Not pushed by the phase."},
-    {"date": "2026-12-07", "event": "TOKEN-5 pilot run (autopilot 1207-1337-p3, Sonnet 5.5): fifth Opus check accepted (88 harness tests); 12 sessions, 3 counted (all lean; 9 full lacked claude-artifacts); N at least 43 whatever the rest showed, so parity cannot be proven and the full start is kept. Handed over at the context budget before the study update, the suite and closing (evidence/TOKEN-5.md)."}
+    {"date": "2026-12-07", "event": "TOKEN-5 pilot run (autopilot 1207-1337-p3, Sonnet 5.5): fifth Opus check accepted (88 harness tests); 12 sessions, 3 counted (all lean; 9 full lacked claude-artifacts); N at least 43 whatever the rest showed, so parity cannot be proven and the full start is kept. Handed over at the context budget before the study update, the suite and closing (evidence/TOKEN-5.md)."},
+    {"date": "2026-12-07", "event": "TOKEN-5 DONE, light lane, accepted without a fresh-session review (autopilot 1207-1537-p4, Sonnet 5.5; evidence/TOKEN-5.md): parity not proven (3 of 12 runs counted, none to compare; the pilot did not complete), the full start is kept, LEAN_START stays off. Study section 8.6 written. Phase 4's 'N at least 43 whatever the rest showed' corrected: it holds only while FIX-046 stays in the plan. TOKEN-3 set in_progress, to close by this result. Not pushed by the phase."}
   ]
 }

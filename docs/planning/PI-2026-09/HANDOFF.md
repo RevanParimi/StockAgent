@@ -1,16 +1,16 @@
-# Current handoff - 2026-12-07 (TOKEN-5 harness built, fixes owed)
+# Current handoff - 2026-12-07 (TOKEN-5 done: lean start not proven, full start kept)
 
 ## Now
 
-- **TOKEN-5 in progress** ([receipt](evidence/TOKEN-5.md)): pilot run 7 Dec; **result settled: parity
-  cannot be proven, the full start stays** (3 of 12 counted). **Next:** study section 8, suite and guards,
-  close it; no more replay runs. Then TOKEN-3 closes by it. No code is uncommitted; no Opus check owed.
+- **TOKEN-5 done 7 Dec** ([receipt](evidence/TOKEN-5.md)): **parity not proven, the full start stays**
+  (3 of 12 runs counted, none to compare; the pilot did not complete). **Next:** TOKEN-3 closes by it.
+  No code is uncommitted; no Opus check owed.
 - **FIX-053 accepted 7 Dec** (`576409a`, not deployed; `W1` 15 Dec). **FIX-054 done** (not pushed; CI
-  red until it is). **After TOKEN-5:** the 8 Dec reads, PR-012.
+  red until it is). **After TOKEN-3:** the 8 Dec reads, PR-012.
 - **SA-042 done 6 Dec** ([review](evidence/SA-042-review.md); B-214): the witness, off
   until you set `HC_PING_KEY` (`W1`). **Asked:** Healthchecks.io + Telegram
   ([runbook](../../modules/M12-witness-runbook.md)) or a devops-product channel?
-- **TOKEN-3** ([receipt](evidence/TOKEN-3.md)): its A/B is replaced by TOKEN-5's replay (your 7 Dec
+- **TOKEN-3 active** ([receipt](evidence/TOKEN-3.md)): its A/B is replaced by that replay (your 7 Dec
   word); lean stays off. Its `W1` text and one autopilot test (expects `ab`) are stale until it closes.
 - **Accepted 5 Dec:** FIX-048 (`W1` 12 Dec), FIX-049 (`W1` 7 Dec; B-211), FIX-044 (`W1` 5 Jan;
   B-210), FIX-045 (`W1` 14 Dec; B-209), FIX-043 (`W1` 14 Dec; step 1 at your word), TOKEN-2

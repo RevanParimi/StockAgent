@@ -3,9 +3,8 @@
 ## Now
 
 - **TOKEN-5 in progress** ([receipt](evidence/TOKEN-5.md); light): harness `autopilot/replay.py`
-  (69 tests); R1 to R4 and two Opus checks' findings fixed; plan revised a 3rd time (receipt). Real trials
-  show full `full-H`, lean `lean`. **Next:** one more fresh Opus check of the final diff (owed), then
-  `replay.py next --max 4` a phase (`tmux -L replay`).
+  (77 tests); Opus checks 3 and 4 done. **Next:** F2 and F6, one Opus check, then the pilot (receipt
+  Phase 3). Likely result: parity not provable, full start kept (optional: "skip TOKEN-5").
 - **FIX-053 accepted 7 Dec** (`576409a`, not deployed; `W1` 15 Dec). **FIX-054 done** (not pushed; CI
   red until it is). **After TOKEN-5:** the 8 Dec reads, PR-012.
 - **SA-042 done 6 Dec** ([review](evidence/SA-042-review.md); B-214): the witness, off

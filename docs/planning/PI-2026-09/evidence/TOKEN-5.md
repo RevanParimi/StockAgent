@@ -123,6 +123,30 @@ names can still fail them.
   on lean than on full fails lean. The wrong-start check comes before the other exclusions.
 - The harness uses its own tmux server (`tmux -L replay ls`).
 
+**Revised a fourth time 7 Dec 12:00 IST, still before any counted run**, after the third Opus check
+(Phase 3, below); where these lines differ from the text above, these hold:
+- **W counts what the session did above its own start.** W = W_main + W_sub. W_main = the main session's calls 2
+  to n, each above S (so W_main = R_main - C1 - S x (n-1)); call 1 is left out, because the connectors arrive
+  late and C1 differs from S by the start's type (full about 15.7K and 16.0K below S, lean 0.9K and 2.2K in
+  the trials), which alone would have moved d by 0.1 to 0.3 against full. W_sub = each subagent's calls above
+  its own first call. split.py's R - S x n + R_sub is still recorded as `W_split`. Gates 4 and N use W.
+- **FIX-051 is replaced by FIX-048** (`90a747f`, light, accepted in its own conversation; it changes
+  `tests/unit/test_discovery_paper_runner.py`, an existing test file). FIX-051's held-back test imports a
+  module the real commit added and the card does not name, so every run on both sides would fail it and
+  gate 1 could not judge that story (card step 3). Order table: runs 5-8 are FIX-048 (full, lean, lean, full).
+- **Both sides refuse every connector tool and the Artifact tools by the hook**, except the read-only
+  platform docs and `easel` chart (matcher `^(Artifact.*|mcp__(?!plugin_claude-platform_docs__|easel__).*)$`).
+- **Attempts:** a usage limit, an API failure, a harness error, a killed harness and a run refused for the
+  wrong account are not attempts; `next` stops on them and on a crash. A killed harness writes a row.
+- **One account:** each row records its config folder; a pilot run on another account than the first row's is
+  refused (the accounts differ in connectors, so in S).
+- **The first counted row of a slot stands;** `run` refuses a counted or given-up slot (trials need `--check`).
+  Rows of a story no longer in the plan do not count. A start whose tool list cannot be read is excluded.
+- **Expected, written now:** the trials' W spread (log W 0.63 to 1.15 within a side, driven by the number of
+  calls) would give sigma near 0.7 and N near 290, over the cap of 23. If the counted runs look like that, the
+  rule ends at "parity cannot be proven; the full start is kept" after the 12 runs. The rule is not changed:
+  parity first is the owner's priority; a different measure would need his word and a new plan.
+
 Harness: `/home/coder/project/autopilot/replay.py` (outside this repository, like the runner),
 tests `autopilot/tests/test_token5.py`. Its hash is written below once the Opus check has passed it,
 before the first counted run.
@@ -222,3 +246,67 @@ question counts as DONE. Hashes (first 16): `replay.py` `0b489863dcf0fb82`, `tes
 **Owed before the first counted run: one more fresh Opus check of the final diff** (the changes since the
 second check: F1 to F3, L-a to L-e, the socket; the checks count only for the diff they ran on). Then
 `python3 -I replay.py next --max 4` in the background, a phase each, `replay.py report` after each.
+
+## Phase 3: autopilot 1207-1032-p2, 7 Dec 2026, Sonnet 5.5 at high
+
+Base: `10af049`. Nothing in the repository changed except this receipt (the code is outside it). Asked a
+fresh Opus subagent (xhigh, told the process limits, edited nothing) to check the final diff of Phase 2.
+
+**Check 3: ACCEPT WITH FIXES.** Correct: the seed draw (first byte 210, even: lean, full, full, lean first),
+counting against split.py, the analysis (pooled sigma, df, both bounds, t table, N), the gates and their
+revised reading, the lock and clean-up, the isolation (`env -i`, neutral names, no remote), the hook matcher on
+ordinary tools; 69 of 69 tests, private tmux sockets, process peak +8. Findings and what was done:
+
+| # | sev | finding | done |
+|---|---|---|---|
+| H1 | high | W included call 1's C1 - S, which differs by start type (full about 14K lower) | W excludes call 1 (plan, 4th revision); `W_split` kept |
+| H2 | high | R_sub counted each subagent's own start (full 33.5K, lean 23.7K) | W_sub above each subagent's first call; R_sub kept |
+| M1 | med | limits, API failures, harness errors used up the 3 attempts; `next` did not stop on a crash | not attempts; `next` stops |
+| M2 | med | hook list missed artifact write tools, Drive; no test that ordinary tools pass | refuse every connector tool but docs and chart; tests with search and fullmatch |
+| M3 | med | account not recorded | recorded; another account refused |
+| M4 | med | FIX-051's held-back test imports a module of the real commit | story replaced by FIX-048 |
+| M5 | med | a re-run replaced a counted result | first row stands; `run` refuses |
+| M6 | med-low | SIGTERM left no row | 'harness killed' row, re-raised; `next` is started detached (`setsid`) |
+| M7 | med-low | rows of a replaced story entered the analysis | filtered to STORIES; per-story completeness still open |
+| L1, L2, L5, L6, L7, L9, L11 | low | wrong-start first; unreadable start; row before lock release; non-object lines; easel is in lean; real checkout state; `order` labels | done, with tests |
+| L3, L4, L8, L10 | low | stalled runs outside the not-finishing rule; `seconds` includes the clone; trust-dialog regex runs all session; weak tests | L10 tests fixed; L3, L4, L8 open (noted) |
+
+Tests 69 -> 75 (OK also with `-W error::ResourceWarning`). Hashes (first 16) after the fixes: `replay.py`
+`da4769cc0e142ef4`, `tests/test_token5.py` `b634a51a4ccd1ac6`; copies in `autopilot/backups/token5/`.
+
+**Trial 7** (not counted): full, FIX-046, after check 3's fixes: `full-H`, 12 calls, S 62.2K, W 385.6K, 160 s,
+30 tests, guards 0, DONE, not excluded. `main_checkout_changed` read True because this phase edited this
+receipt during the run: it is a hint, not proof that the session touched the checkout.
+
+**Check 4** (fresh subagent, Opus at xhigh, of the diff from check 3's version): **ACCEPT WITH FIXES.** 75 of 75
+tests; the hook matcher verified in node against Claude Code's own matching (ordinary tools pass, every other
+connector refused); process peak about +13.
+
+| # | sev | finding | done |
+|---|---|---|---|
+| F1 | high | Ctrl-C wrote a row with no exclusion, which counted for good | fixed: 'harness killed'; test |
+| F2 | high | the full start is not constant (trial 7 never got claude-artifacts: 7 servers, 149 deferred names, against 8 and 190), and a tool-list delta at call 3 or later would add to full's W, which helps lean pass | **open, before any counted run** |
+| F3 | med | a harness error after the session ran was never an attempt: unbounded spend | fixed; test |
+| F4 | med | `git status` could write the real checkout's index | fixed: `--no-optional-locks` |
+| F5 | med | `draw` bound STORIES at import, so the "counted slot" test proved nothing | fixed; control assert |
+| F6 | med | FIX-048's held-back test uses names the card does not give (`now=`, `pl.now_ist`) | **open, before its slots (runs 5-8)** |
+| F7 | med | dropping a story from STORIES drops its lean evidence; the unfinished-run count is not filtered | open, before any story is replaced |
+| F8 | low | a second signal could cut the clean-up or the row | fixed: ignored until the row is written |
+| F9-F12 | low | account compared as a string; `main_checkout_changed` is a hint; a few untested paths; MCP resource tools not refused | open |
+
+Its note on the likely result: the trials' W on FIX-046 (full 50K, 157K, 386K; lean 369K, 107K, 57K) puts
+sigma(log W) near 1 and N near 700. Unless counted runs are far tighter, the pilot ends "parity cannot be
+proven; the full start is kept".
+
+After the fixes F1, F3, F4, F5, F8: 77 tests OK; `replay.py` `dfa8d4fc84f5a8a1`, `tests/test_token5.py`
+`9c20796e4d88123a`. **These fixes have not had an Opus check.**
+
+### Next (exact)
+
+1. F2: record each run's connector set and tool-list changes (names and counts only); exclude a full run whose
+   set is not the plan's and any run whose tool list changes after call 1, or choose another cure, with a dated
+   plan note. F6: replace FIX-048 or record that gate 1 is name-pinned for it.
+2. Fresh Opus check of every change since check 4 (F1, F3, F4, F5, F8 and step 1).
+3. Pilot: `setsid nohup python3 -I replay.py next --max 4 ... &` (detached, so a phase's end does not kill
+   it), one at a time, never with a suite or a push; `replay.py report` after each. Do not edit the repository
+   while a run goes if `main_checkout_changed` is to mean anything.

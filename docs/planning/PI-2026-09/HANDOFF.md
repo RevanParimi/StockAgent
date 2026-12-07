@@ -3,8 +3,8 @@
 ## Now
 
 - **PR-010 done 7 Dec** ([receipt](evidence/PR-010-implementation.md); light): Ideas screen, plain
-  words, holding cases; not deployed (`W1`). **Next:** overdue `PR-013-W1`, `PR-016-W1`, then
-  [FIX-053](stories/FIX-053.md): a member can promote a shelf idea (B-220).
+  words, holding cases; not deployed (`W1`). **Next:** [FIX-053](stories/FIX-053.md): a member
+  can promote a shelf idea (B-220).
 - **SA-042 done 6 Dec** ([review](evidence/SA-042-review.md); B-214): the witness, off
   until you set `HC_PING_KEY` (`W1`). **Asked:** Healthchecks.io + Telegram
   ([runbook](../../modules/M12-witness-runbook.md)) or a devops-product channel?
@@ -22,8 +22,8 @@
   before its 1 Jan read; `S1` 1 Jan). Switching SHADOW-1 or FLOOR-2 on needs your word.
 - **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner cannot be switched off
   yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
-- **Unread:** `LOG-2-W1` to `W3`; `SA-035-W1` passes, open. **Passed:** `PR-014-D1`
-  ([read](evidence/PR-014-rollout.md); B-216); `FIX-015-W1` ([read](evidence/FIX-015-review.md)).
+- **Unread:** `LOG-2-W1` to `W3`; `CLEAN-005-W1`, `FIX-033-W1` (to 14 Dec, after FIX-053).
+  **Passed 7 Dec:** `PR-014-D1` (B-216), `FIX-015-W1`, `PR-013-W1`, `PR-016-W1`, `SA-035-W1`.
 - **Order (your 5 Dec word):** FIX-042 at its word; TOKEN-4
   once TOKEN-3 is decided; after the 14 Dec review
   PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.

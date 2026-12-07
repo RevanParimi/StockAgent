@@ -169,6 +169,44 @@ receipt's proposal, as written there. On the first Sunday the job reads NSE's li
 symbol the autopilot has traded, so a list NSE does not answer that day leaves its trades
 waiting until a later Sunday, and the W1 read may see such waiting rows.
 
+### `PR-016-W1`, read 7 Dec 2026: passed
+
+Read-only at the owner's standing word (CLAUDE.md section 9), autopilot `1207-0558-p9`, about
+06:00 IST, counts only; probes `analysis_data/watch-reads-1207/probe.py`, `probe2.py` and
+`probe3.py`, output beside them (code-server). It read the owner's files after the 6 Dec Sunday
+review, past the watch's deadline of 6 Dec (no phase had read it since 22 Nov).
+
+- **One row per settled autopilot trade:** the ledger has 85 autopilot trades dated up to Sun 6
+  Dec (57 BUY, 28 SELL; no `txn_id` twice) and `executable_prices.jsonl` 81 rows, no `txn_id`
+  twice and none outside those trades. The 4 without a row are dated 3 Dec and were booked by
+  the run of Fri 4 Dec at 17:45 IST, so their open after the run is Mon 7 Dec's: waiting, as the
+  design says; they settle next Sunday.
+- **Every priced session is after its row's date:** 71 priced at the next open and 71 at the
+  open after the run, none on or before the booked date.
+- **No reason outside the documented ones:** 10 trades have no price at either open, all from
+  the fail-closed basis rule (`exit_shadow.horizon_in_basis`, FIX-018, kind `LASTING`): NSE's list
+  of the stock's corporate actions is empty (9), or starts after the decision's close (1).
+- **The line's n:** 85 trades, equal to the ledger's 85. Its text: "the paper book is -0.6% since
+  the start at the next session's open and -0.3% at the open after the run (-0.2% at the booked
+  closes). At the next open buys cost 0.3% more on average (50) and sells brought 0.1% more
+  (25). 85 trades; 10 with no price at the next open, 10 with no price and 4 waiting at the open
+  after the run, each kept at its booked close."
+- **`paper_prices`:** `not_enough` ("too few to judge (5 round trips and 75 trades priced at the
+  next session's open; the rule needs 30 of each)"); its two lead tests read clear, its
+  round-trip test not enough (mean loss 0.14 points against the 0.5 line).
+- **The job:** `weekly_review` ran `ok` on 6 Dec on `fa45256`; no error in `app_logs` from 12:00
+  to 15:30 UTC (14 warnings, all delivery), none from the executable prices.
+- **B-28, not met:** 47 priced opens moved 1% or more against the booked close (9 at the next
+  open, 7 of them buys that cost more, the opposite of a dividend's pull; 38 at the open after
+  the run). The ledger's two dividends fall in none of their windows, and production keeps no
+  list of ex-dividend dates for the rest. The flag's nearest test is 0.36 points from its line.
+- **B-29, not met:** the flag does not read clear. Near it: both lead tests read clear with 10 of
+  85 trades (12%) without a price at the next open and 14 (16%) without one or waiting at the
+  open after the run; 18 of 23 round trips are left out of the average (the book's 16 seed buys
+  are not autopilot trades, so they have no executable price).
+
+No miss, so no BACKLOG entry or card. `PR-016` is verified in production.
+
 ## Decision
 
 **ACCEPTED** for `31d178e`; status `done`. Merged into `main` as `f0ab71c`; push pending to

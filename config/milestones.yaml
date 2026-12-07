@@ -421,28 +421,8 @@ watches:
     needs: read
     since: 2026-11-21
     due: 2026-11-23
-    deadline: 2026-12-07
-    action: "STATE pending_production_checks, row CLEAN-005-W1, has the command and the pass rule."
-
-  - id: PR-013-W1
-    story: PR-013
-    title: "The weekly scorecard's four new lines"
-    check: manual_confirmation
-    needs: read
-    since: 2026-11-21
-    due: 2026-11-22
-    deadline: 2026-12-06
-    action: "STATE pending_production_checks, row PR-013-W1, has the command and the pass rule."
-
-  - id: PR-016-W1
-    story: PR-016
-    title: "The weekly review's executable prices"
-    check: manual_confirmation
-    needs: read
-    since: 2026-11-21
-    due: 2026-11-22
-    deadline: 2026-12-06
-    action: "STATE pending_production_checks, row PR-016-W1, has the command and the pass rule."
+    deadline: 2026-12-14
+    action: "Extended 7 Dec 2026 from 7 Dec to 14 Dec (unread at its deadline; read in the phase after FIX-053's implementation). STATE pending_production_checks, row CLEAN-005-W1, has the command and the pass rule."
 
   - id: PR-043-W1
     story: PR-043
@@ -471,8 +451,8 @@ watches:
     needs: read
     since: 2026-11-23
     due: 2026-11-23
-    deadline: 2026-12-07
-    action: "STATE pending_production_checks, row FIX-033-W1, has the command and the pass rule."
+    deadline: 2026-12-14
+    action: "Extended 7 Dec 2026 from 7 Dec to 14 Dec (unread at its deadline; read in the phase after FIX-053's implementation). STATE pending_production_checks, row FIX-033-W1, has the command and the pass rule."
 
   - id: PR-017-W1
     story: PR-017
@@ -573,16 +553,6 @@ watches:
     due: 2026-12-05
     deadline: 2026-12-19
     action: "STATE pending_production_checks, row FIX-036-W1, has the command and the pass rule."
-
-  - id: SA-035-W1
-    story: SA-035
-    title: "The 06:25 balance read records what the OpenRouter key has left, never a 0 for unknown"
-    check: manual_confirmation
-    needs: read
-    since: 2026-11-30
-    due: 2026-11-30
-    deadline: 2026-12-07
-    action: "STATE pending_production_checks, row SA-035-W1, has the command and the pass rule."
 
   - id: SA-035-W2
     story: SA-035

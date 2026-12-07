@@ -3,14 +3,15 @@
 ## Now
 
 - **PR-010 done 7 Dec** ([receipt](evidence/PR-010-implementation.md); light): Ideas screen, plain
-  words, holding cases; not deployed (`W1`). **Next:** [FIX-053](stories/FIX-053.md): a member
-  can promote a shelf idea (B-220).
+  words, holding cases; deployed 7 Dec (`W1`); CI red. **Next:** [FIX-054](stories/FIX-054.md)
+  (the Ideas phone test), then [FIX-053](stories/FIX-053.md) (a member can promote a shelf idea;
+  B-220).
 - **SA-042 done 6 Dec** ([review](evidence/SA-042-review.md); B-214): the witness, off
   until you set `HC_PING_KEY` (`W1`). **Asked:** Healthchecks.io + Telegram
   ([runbook](../../modules/M12-witness-runbook.md)) or a devops-product channel?
 - **TOKEN-3 blocked only on its A/B** ([receipt](evidence/TOKEN-3.md)): meter and lean start passed
   the Opus check; the A/B starts at your next "start autopilot" (`TOKEN-3-W1`).
-- **Accepted 5 Dec** (receipts in evidence/): FIX-048 (the paper stage reviews the last session
+- **Accepted 5 Dec:** FIX-048 (the paper stage reviews the last session
   settled by 19:00 IST; `W1` 12 Dec), FIX-049 (`W1` 7 Dec; B-211), FIX-044 (`W1` 5 Jan;
   B-210), FIX-045 (`W1` 14 Dec; B-209), FIX-043 (`W1` 14 Dec; step 1 at your word), TOKEN-2 (a
   phase hands over past 200,000 tokens; `W1` 7 Dec).
@@ -22,13 +23,12 @@
   before its 1 Jan read; `S1` 1 Jan). Switching SHADOW-1 or FLOOR-2 on needs your word.
 - **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner cannot be switched off
   yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
-- **Unread:** `LOG-2-W1` to `W3`; `CLEAN-005-W1`, `FIX-033-W1` (to 14 Dec, after FIX-053).
+- **Unread:** `LOG-2-W1` to `W3`; `CLEAN-005-W1`, `FIX-033-W1` (to 14 Dec).
   **Passed 7 Dec:** `PR-014-D1` (B-216), `FIX-015-W1`, `PR-013-W1`, `PR-016-W1`, `SA-035-W1`.
-- **Order (your 5 Dec word):** FIX-042 at its word; TOKEN-4
-  once TOKEN-3 is decided; after the 14 Dec review
-  PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.
-- **Git:** `origin/main` = `3249b65` (deploy SUCCESS; CI green, run 47689565059; `/health` 200);
-  PR-010 awaits a push. FIX-042's code is on `story/FIX-042`.
+- **Order (your 5 Dec word):** FIX-042 at its word; TOKEN-4 once TOKEN-3 is decided; after the
+  14 Dec review PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.
+- **Git:** `origin/main` = `5289edd` (deploy SUCCESS; `/health` 200; CI red, run 47722638904);
+  two commits await a push. FIX-042's code is on `story/FIX-042`.
 
 ## Waits for you
 

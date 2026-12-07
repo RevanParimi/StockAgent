@@ -9,8 +9,8 @@
     "production_modified": false
   },
   "active_task": null,
-  "next_task": "FIX-053",
-  "next_phase": "7 Dec: PR-013-W1, PR-016-W1 and SA-035-W1 passed (evidence/PR-013.md, PR-016-review.md, SA-035-A.md); CLEAN-005-W1 and FIX-033-W1 extended to 14 Dec. NEXT: FIX-053 (decision path: only the owner may promote a shelf idea; B-220), then the CLEAN-005-W1 and FIX-033-W1 reads. FIX-042 at its word; TOKEN-4 once TOKEN-3 is decided; PR-020, PR-019 after the 14 Dec review (PR-014-R1 reads that day). Read HANDOFF.md.",
+  "next_task": "FIX-054",
+  "next_phase": "7 Dec: PR-013-W1, PR-016-W1, SA-035-W1 passed; CLEAN-005-W1, FIX-033-W1 extended to 14 Dec. PR-010 deployed (5289edd) but GitHub CI is RED on it (the Ideas phone test cannot click Ask why). NEXT: FIX-054 (light; AGENTS.md: a red run's fix is the next work), then FIX-053 (decision path; B-220), then the CLEAN-005-W1 and FIX-033-W1 reads. FIX-042 at its word; TOKEN-4 once TOKEN-3 is decided; PR-020, PR-019 after the 14 Dec review. Read HANDOFF.md.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -4540,9 +4540,31 @@
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/PR-010-implementation.md",
       "review_receipt": null,
       "reviewed_revision": null,
-      "production_verification": {"status": "pending_deployment", "evidence": "Accepted 7 Dec 2026 without a fresh-session review (light lane); committed to main, not deployed: it goes out with the next push in a job-free window. PR-010-W1 is the owner's walk-through (guide 11-R) after that deploy."},
+      "production_verification": {"status": "pending_observation", "evidence": "Accepted 7 Dec 2026 without a fresh-session review (light lane); committed to main, not deployed: it goes out with the next push in a job-free window. PR-010-W1 is the owner's walk-through (guide 11-R) after that deploy. Deployed with 5289edd (the runner's push at 05:58 IST Mon 7 Dec 2026; Railway 1221b2c6 SUCCESS; /health 200 at 06:08 IST; GitHub CI red (the Ideas phone test; card FIX-054), run 47722638904), recorded by autopilot 1207-0558-p9. PR-010-W1 (guide 11-R) is open from now."},
       "blocked_reason": null,
       "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
+    },
+    {
+      "id": "FIX-054",
+      "title": "CI is red on main: the Ideas phone test cannot click \"Ask why\"",
+      "story": "docs/planning/PI-2026-09/stories/FIX-054.md",
+      "sprint": "routed",
+      "points": 1,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "GitHub CI run 47722638904 red on 5289edd (PR-010, deployed 7 Dec 2026 05:58 IST), read 06:11 IST by autopilot 1207-0558-p9; AGENTS.md: a red run's fix is the next work",
+      "depends_on": [],
+      "lane": "light",
+      "review_lane": "light (AGENTS.md step 4): a screen or its browser test; judge again if the cause is in a route or a rule",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
     },
     {
       "id": "FIX-053",
@@ -5866,6 +5888,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-07", "event": "PR-010 deployed (recorded by autopilot 1207-0558-p9): 5289edd, pushed by the runner at 05:58 IST; Railway 1221b2c6 SUCCESS; /health 200 at 06:08 IST; GitHub CI red (the Ideas phone test; card FIX-054) (run 47722638904). PR-010-W1, the owner's walk-through, is open."},
     {"date": "2026-12-07", "event": "PR-013-W1, PR-016-W1 and SA-035-W1 read and PASSED (autopilot 1207-0558-p9, Opus 5.5, light; read-only at the owner's standing word, probes analysis_data/watch-reads-1207/): the 6 Dec scorecard has PR-013's four lines with counts adding up; PR-016's side file has 81 rows for 85 trades (4 waiting for 7 Dec's open), the line's n 85, paper_prices too few to judge, B-28 and B-29 not met; one ok budget reading a morning 1 to 6 Dec, OpenRouter's key still without a limit (B-197). PR-013 and PR-016 verified; rows to the history archive, watches removed. CLEAN-005-W1 and FIX-033-W1, unread at their 7 Dec deadline, extended to 14 Dec."},
     {"date": "2026-12-07", "event": "FIX-015-W1 read and PASSED, with no cases (autopilot 1207-0009-p3, Sonnet 5.5, light; read-only at the owner's standing word, probes analysis_data/fix015/w1_probe.py and w1_probe2.py): 238 advice records 18 Nov to 3 Dec (201 HOLD, 36 ADD, 1 SWITCH); no sale and no shock_reforecast record; the 23 re-forecasts since the deploy are all thesis_break, none external_shock or preopen_shock. The shock path has not fired in production in 16 days; B-10 not promoted. Row to the history archive, watch removed."},
     {"date": "2026-12-07", "event": "PR-014-D1 read and PASSED (autopilot 1206-2358-p2, Sonnet 5.5, light; read-only at the owner's standing word, probes analysis_data/pr014/d1_probe.py and d1_probe2.py): 13 runs since the switch-on; the band refused 29 of 210 offered ideas (13.8%; 31.2% of those not already held), under a third, so it is not occurring and no card is opened; the most common stop was the daily cap of new positions (5 of 13 runs); no upstream door kept out more than half of the active ideas from 16 Nov (2 of 19 on 13 Nov was the one day over half). Rs 79 lakh sat idle on 19 and 20 Nov for lack of ideas (20 active, none to buy), BACKLOG B-216. Row to the history archive, watch removed; FIX-015-W1, which the same conversation was to run, stays unread. PR-019's start condition is met (its order: not before the 14 Dec review)."},

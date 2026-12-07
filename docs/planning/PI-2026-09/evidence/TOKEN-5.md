@@ -147,9 +147,42 @@ names can still fail them.
   rule ends at "parity cannot be proven; the full start is kept" after the 12 runs. The rule is not changed:
   parity first is the owner's priority; a different measure would need his word and a new plan.
 
+**Revised a fifth time 7 Dec 14:00 IST, still before any counted run** (F2 and F6 of check 4); where these lines
+differ from the text above, these hold:
+- **A run counts only with its side's start, as a phase has it** (F2). The connectors announced before call 2 (so
+  inside S) must be exactly: lean `easel`; full `claude-artifacts`, `claude_ai_Claude_Docs`, `claude_ai_Datadog`,
+  `claude_ai_Gmail`, `claude_ai_Google_Calendar`, `claude_ai_Railway`, `easel`, `plugin_claude-platform_docs`.
+  Else it is excluded ("the connectors were not the start's"; trial 7, without claude-artifacts, would be). A name
+  announced or taken away after call 2 excludes the run too ("the tool list changed after the start"): it would sit
+  in W, not S. A compaction's repeat of the list is no change. Both use an attempt. Each row records the names'
+  counts. These eight are account b's: 21 of 24 of its full sessions since 2 Dec had them, 2 lacked
+  claude-artifacts (trial 7 one), 1 had Railway arrive late (the reviewer's count). Account a's start differs.
+  Caveat: a connector reconnecting in mid-run is likelier in a long run, so this exclusion is not wholly blind to
+  size; the report lists exclusions per side.
+- **FIX-048 is replaced by FIX-047** (`1b25060`, light, accepted in its own conversation; it changes
+  `tests/unit/test_job_runs_sa036.py`) (F6): FIX-048's held-back test calls names its card does not give, while
+  FIX-047's calls only what was there before the story. Order table: runs 5-8 are FIX-047 (full, lean, lean, full).
+  Checked in scratch clones: each of the three stories' held-back tests fail on the parent's code and pass on the
+  real commit (FIX-046 30, FIX-047 116, FIX-053 13 tests), with the three guards at 0 in both.
+
+From the fifth Opus check (14:15 IST, still before any counted run):
+- **The pilot runs on account b only** (config folder `~/.claude-b`), so its result holds for b only; a run from
+  any other account starts nothing. `next` also stops on "the connectors were not the start's".
+- **One held-back case of FIX-047 is left out** of its check: `test_discovery_counts_what_the_funnel_returns[None-None-0-0]`
+  passes only if a log line the card does not mention is changed too. With card step 1 alone applied, the rest
+  of the file passes (115) and without the deselect it fails (1). 115 on the real commit's code is the full set.
+- **FIX-053 is decision path, not light** (an error in the plan's "light"; the card names it). It is kept, on Sonnet
+  at high like the others, so it shows the start's effect on Sonnet's work on it, not what a live phase of it
+  (Opus) would do. The replay prompt now says to commit on the checked-out branch and create no other; a run that
+  leaves commits off that branch is excluded ("work committed off the checked-out branch"), uses an attempt and
+  counts with the not-finishing exclusions.
+
 Harness: `/home/coder/project/autopilot/replay.py` (outside this repository, like the runner),
 tests `autopilot/tests/test_token5.py`. Its hash is written below once the Opus check has passed it,
 before the first counted run.
+
+**Harness hash, passed by the fifth Opus check, before the first counted run:** `replay.py` `77cd609b192095a3`,
+`tests/test_token5.py` `461721175e1c7a8f` (7 Dec).
 
 Plan commit: the commit that adds this revision (see `git log -3 -- evidence/TOKEN-5.md`).
 
@@ -310,3 +343,26 @@ After the fixes F1, F3, F4, F5, F8: 77 tests OK; `replay.py` `dfa8d4fc84f5a8a1`,
 3. Pilot: `setsid nohup python3 -I replay.py next --max 4 ... &` (detached, so a phase's end does not kill
    it), one at a time, never with a suite or a push; `replay.py report` after each. Do not edit the repository
    while a run goes if `main_checkout_changed` is to mean anything.
+
+## Phase 4: autopilot 1207-1337-p3, 7 Dec 2026, Sonnet 5.5 at high
+
+Base: `c283cf4`. In the repository only this receipt, STATE and HANDOFF changed (the harness is outside it).
+Built F2 and F6 of check 4 (plan, fifth revision). **Check 5** (fresh subagent, Opus at xhigh; it edited
+nothing): **ACCEPT WITH FIXES**; F1, F3, F4, F5, F8 correct; `tool_list` right on every real transcript read.
+
+| # | sev | finding | done |
+|---|---|---|---|
+| A1 | high | the connector set is account b's; `next` did not stop on a mismatch (up to 18 wasted runs) | pilot pinned to b; `next` stops |
+| A2 | med | F6 moved to FIX-047: one held-back case asks for a log-line change the card does not | that case deselected |
+| A3 | med | FIX-053 is decision path: its build may leave code on a side branch | kept; prompt says one branch; such a run excluded |
+| A4 | low-med | the plan note's counts were wrong | corrected |
+| A5 | low | a late tool change is judged before "did not finish" (leans against lean) | recorded only |
+| A6 | low | a connector removed before call 2 stays in the start's set; only the tool delta is watched | recorded only |
+| A7 | low | a killed harness after the session ran is not an attempt; SIGINT is not ignored in clean-up | recorded only |
+| A8 | low | missing tests | added with A1 |
+
+The same reviewer then checked the A1 to A4 fix diff: **ACCEPT**, nothing to change before a counted run (one
+edge recorded: a discarded experiment committed on a side branch excludes an otherwise good run). Tests 77 -> 88
+(OK also with `-W error::ResourceWarning`). Hashes: `replay.py` `77cd609b192095a3`, `tests/test_token5.py` `461721175e1c7a8f`; copies in
+`autopilot/backups/token5/`.
+

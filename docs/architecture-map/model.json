@@ -2478,7 +2478,7 @@
     "core/discovery/shelf.py",
     "services/api/auth.py"
    ],
-   "lines": 66,
+   "lines": 71,
    "owner": "M10.1",
    "path": "services/api/routes/discovery_api.py"
   },
@@ -11296,7 +11296,7 @@
   ]
  },
  "stamp": {
-  "commit": "3249b657ffc62bc9d161e8838e84c64130b32ffc",
+  "commit": "c8d3cddafbd9838fd3b0afab3ca4fb24d01b5680",
   "uncommitted_code": true
  },
  "stores": [

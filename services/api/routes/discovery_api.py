@@ -2,8 +2,11 @@
 Compass Phase B — /discovery routes (spec §6.3: shelf visibility +
 one-command promote-to-watchlist).
 
-Auth (M0.1): reads need a logged-in user; run/drop are owner-or-machine
-(require_owner). Promote is user-scoped — identity from the bearer session.
+Auth (M0.1): reads need a logged-in user; every write (run, promote,
+drop) is owner-or-machine (require_owner). FIX-053: the shelf is shared, and
+a promoted idea leaves every account's idle-cash buying (buying reads active
+ideas only), so a member may not promote one. A member adds a stock to their
+own watchlist through /portfolio/watchlist.
 """
 from __future__ import annotations
 
@@ -46,8 +49,10 @@ async def trigger_run(
 @router.post("/shelf/{symbol}/promote", summary="Promote a shelf idea to the watchlist")
 async def promote_idea(
     symbol: str,
-    user: dict = Depends(get_current_user),
+    user: dict = Depends(require_owner),
 ) -> dict:
+    """Owner or machine only (FIX-053): the idea's status is every account's.
+    The stock goes on the caller's watchlist, the owner's for the machine key."""
     result = ShelfStore().promote(symbol.strip().upper(), user_id=user["user_id"])
     if result["status"] == "not_on_shelf":
         raise HTTPException(status_code=404, detail=f"{symbol.upper()} is not an active shelf idea.")

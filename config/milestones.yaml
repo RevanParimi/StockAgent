@@ -334,26 +334,6 @@ watches:
     deadline: 2027-01-25
     action: "STATE pending_production_checks, row PR-014-R2, has the command and the pass rule."
 
-  - id: PR-036-W5
-    story: PR-036
-    title: "Share invested and holdings, 5 sessions after the deposit"
-    check: manual_confirmation
-    needs: read
-    since: 2026-11-19
-    due: 2026-11-26
-    deadline: 2026-12-10
-    action: "STATE pending_production_checks, row PR-036-W5, has the command and the pass rule."
-
-  - id: PR-036-W10
-    story: PR-036
-    title: "Share invested and holdings, 10 sessions after the deposit"
-    check: manual_confirmation
-    needs: read
-    since: 2026-11-19
-    due: 2026-12-03
-    deadline: 2026-12-17
-    action: "STATE pending_production_checks, row PR-036-W10, has the command and the pass rule."
-
   - id: PR-037-W2
     story: PR-037
     title: "The idea shelf after two Saturday runs"
@@ -373,16 +353,6 @@ watches:
     due: 2026-12-22
     deadline: 2027-01-05
     action: "STATE pending_production_checks, row PR-038-R1, has the command and the pass rule."
-
-  - id: PR-005-W1
-    story: PR-005
-    title: "The first cases written at purchase"
-    check: manual_confirmation
-    needs: read
-    since: 2026-11-20
-    due: 2026-11-25
-    deadline: 2026-12-09
-    action: "STATE pending_production_checks, row PR-005-W1, has the command and the pass rule."
 
   - id: PR-042-W1
     story: PR-042
@@ -679,8 +649,8 @@ watches:
     title: "The analyst's repo rate is RBI's reviewed figure with its date, or unavailable; never a search snippet"
     check: manual_confirmation
     needs: read
-    since: 2026-12-07
-    due: 2026-12-07
+    since: 2026-12-08
+    due: 2026-12-08
     deadline: 2026-12-10
     action: "STATE pending_production_checks, row FIX-040-W1, has the command and the pass rule."
 
@@ -689,8 +659,8 @@ watches:
     title: "Each advice row names its stop's market-cap bucket, each stop inside its bucket's range, few caps unread"
     check: manual_confirmation
     needs: read
-    since: 2026-12-07
-    due: 2026-12-07
+    since: 2026-12-08
+    due: 2026-12-08
     deadline: 2026-12-10
     action: "STATE pending_production_checks, row FIX-041-W1, has the command and the pass rule."
 
@@ -783,16 +753,6 @@ watches:
     due: 2026-12-12
     deadline: 2026-12-15
     action: "STATE pending_production_checks, row FIX-048-W1, has the command and the pass rule."
-
-  - id: FIX-049-W1
-    story: FIX-049
-    title: "An idea horizon NSE's list is silent on is graded from the stock's own closes, and only then"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-07
-    due: 2026-12-07
-    deadline: 2026-12-10
-    action: "STATE pending_production_checks, row FIX-049-W1, has the command and the pass rule."
 
   - id: SA-042-W1
     story: SA-042

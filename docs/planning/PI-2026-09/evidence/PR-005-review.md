@@ -331,3 +331,33 @@ all in `docs/TECHNICAL_DESIGN.md`. Section 1's table: keep `main`'s "Idle cash" 
 then `main`'s "The investment case reads it to challenge a holding's pillars (section 6)" and
 "**Planned:** PR-007, PR-008". Section 11: `main`'s "Own a stock for a reason" bullet (PR-005 is
 built) and PR-015's "Sell on evidence" bullet.
+
+## Rollout: `PR-005-W1` read, 7 Dec 2026 (passed)
+
+Autopilot `1207-1920-p9`, read-only at the owner's standing word (CLAUDE.md section 9): piped
+probes `analysis_data/watch-reads-1207b/pr005_w1*.py`, outputs beside them. Counts, dates and
+symbols only; no case text was printed (gap and fallback text classified by the code's own phrases).
+
+- **Opening buys since the deploy** (review days 20 Nov to 4 Dec): 20 in the primary book, none in
+  any other. 19 deployment buys, each with exactly one version 1 case (`buy_path` deploy), and one
+  NIFTYBEES parking, which gets none by design (`write_for_trades` writes for SWITCH and DEPLOY buys
+  only). The 14 ADDs (13 top-ups, 1 parking) have none. No version 1 case without its opening buy.
+- **Authors:** 12 model, 7 deterministic (the model's answer broke a rule: 5 on a watch item, 2 on
+  a pillar).
+- **Read gaps:** all 19 version 1 cases had one, the ATR on the purchase day unknown. 18 settled
+  together in the 2 Dec run, the first after the deploy of `1184223` (13 with a price, 5 with a
+  refusal). Before it, the 9 written on 24 and 26 Nov stayed open through 3 or 4 later runs, past
+  the two-review-day line; the cause is not established (B-228). The two written since (1 Dec)
+  settled in the next run.
+- **Still open:** LENSKART (bought 25 Nov, 7 review days): NSE's list of its corporate actions is
+  empty, so the gap cannot settle. The backfill's KROSS and UNIMECH are the same. By the rule, a
+  BACKLOG entry with its count: **B-226** (3 holdings, 1 since the deploy).
+- **The written label:** all 19 cases are `after_purchase`, none `at_purchase`. The daily review
+  runs the next evening for the previous session (each buy's ledger time and its case's
+  `created_at` are the next day, 17:08 to 17:48 IST). `write_case` says `at_purchase` only on the
+  buy's calendar day. Each case's `as_of` is the buy session's 15:30 close, so no later input
+  entered it. A sale's plain words would say "The reason recorded after we bought it was:"
+  (`explain.py`): **B-227**.
+- **Verdict: passed.** One version 1 case per opening buy and none for an ADD. The one open gap is
+  the rule's BACKLOG case. PR-005 is `verified`; the row went to the history archive and its watch
+  was removed.

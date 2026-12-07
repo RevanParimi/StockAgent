@@ -117,3 +117,25 @@ by at least 30 against the night before, and the screen lane's by at least 250. 
 row has a move over 21% into its horizon close. One newly graded dive matches NSE's bhavcopy entry
 open and horizon close to the paisa. A fail becomes a card. A `basis:closes` row found on a stock
 whose closes show another unlisted move over 21% promotes B-211.
+
+## Production: `FIX-049-W1` read, 7 Dec 2026 (passed)
+
+Deployed with `fa45256` (the runner's push of 28 commits at 00:55 IST Sun 6 Dec, after the full
+suite on that commit). Autopilot `1207-1920-p9`, read-only at the owner's standing word (CLAUDE.md
+section 9): `analysis_data/watch-reads-1207b/fix049_w1.py`. It read the console archive's
+`audit graded` lines and checked the primary book's `advice_outcomes.jsonl` against the stored
+bhavcopy.
+
+| Night (23:45 IST) | Dive: graded, on closes, `no_exit_price` | Screen: graded, on closes, `no_exit_price` |
+|---|---|---|
+| 5 Dec, before | 0, -, 38 | 0, -, 329 |
+| 6 Dec, the first after | 38, 38, 0 | 323, 323, 6 |
+
+- **Pass:** dive `graded_on_closes` 38; its `no_exit_price` fell by 38 (rule: at least 30), the
+  screen's by 323 (at least 250).
+- **All 361 `basis:closes` rows** (dive 22, 8, 5, 3 at 10, 30, 60, 90 sessions; screen 323) match
+  the bhavcopy's entry open and horizon close to the paisa, not just the one the rule asks for. The
+  largest close-to-close move inside any of their stretches is 20.0% (rule: none over 21%), so
+  B-211's trigger is not met.
+- `audit_last_run.json`: 6 Dec, 361 graded. FIX-049 is `verified`; the row went to the history
+  archive and its watch was removed.

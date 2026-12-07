@@ -3,8 +3,8 @@
 ## Now
 
 - **PR-012 stage 1 accepted 7 Dec** ([review](evidence/PR-012-review.md)): the role bench, merged
-  as `b49a2f9`; nothing run. Stage 2 starts with the card's R1 to R5. TOKEN-3 done: the lean
-  start stays off; TOKEN-4 waits for your word.
+  as `b49a2f9`; nothing run. Stage 2 starts with the card's R1-R5. TOKEN-3 done: the lean
+  start stays off; TOKEN-4 waits on your word.
 - **FIX-053 accepted 7 Dec** (`576409a`, not deployed; `W1` 15 Dec). **FIX-054 done** (not pushed; CI
   red until it is).
 - **SA-042 done 6 Dec** ([review](evidence/SA-042-review.md); B-214): the witness, off
@@ -19,12 +19,12 @@
   before its 1 Jan read; `S1` 1 Jan). Switching SHADOW-1 or FLOOR-2 on needs your word.
 - **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner cannot be switched off
   yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
-- **Unread:** `LOG-2-W2`, `W3`; `PR-005-W1` (9 Dec).
-  **Passed 7 Dec:** ten watches, `PR-014-D1` among them (STATE history; B-216, B-225).
+- **Unread:** `LOG-2-W2`, `W3`; `FIX-040-W1`, `FIX-041-W1` from 8 Dec 18:00 (due 10 Dec).
+  **Passed 7 Dec:** 14; `PR-005-W1`, `PR-036-W5`, `W10`, `FIX-049-W1` last (B-226-229).
 - **Order (your 5 Dec word):** FIX-042 at its word; TOKEN-4 at your word; after the
   14 Dec review PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.
 - **Git:** `origin/main` = `5289edd` (deploy SUCCESS; `/health` 200; CI red, run 47722638904);
-  the commits after it await a push (window 8 Dec 00:10). FIX-042's code waits on `story/FIX-042`.
+  later commits wait for the 8 Dec 00:10 window. FIX-042's code waits on `story/FIX-042`.
 
 ## Waits for you
 

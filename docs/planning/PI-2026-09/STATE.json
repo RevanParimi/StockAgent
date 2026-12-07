@@ -8,8 +8,8 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": null,
-  "next_task": "TOKEN-5",
+  "active_task": "TOKEN-5",
+  "next_task": null,
   "next_phase": "7 Dec: FIX-053 accepted by its fresh review (evidence/FIX-053-review.md), merged as 576409a; not deployed (the runner's next push, window from 8 Dec 00:10); watch FIX-053-W1 a week after. NEXT: the reads due 8 Dec (FIX-051-W1, LOG-2-W1, PR-015-W1; rules in STATE), then TOKEN-5 (owner, 7 Dec: the replay pilot), then CLEAN-005-W1 and FIX-033-W1 (to 14 Dec), then PR-012. FIX-042 at its word; TOKEN-4 once TOKEN-3 is decided; PR-020, PR-019 after the 14 Dec review. Read HANDOFF.md.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
@@ -4208,7 +4208,7 @@
       "points": 3,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "in_progress",
       "origin": "The owner, 7 Dec 2026 ('I am okay with replay'; 'go as per recommendation'; project CLAUDE.md section 9): card autopilot/cards/TOKEN-5.md, copied to stories/TOKEN-5.md by autopilot 1207-0818-p1. Queue: after the reads due 8 Dec (FIX-051-W1, LOG-2-W1, PR-015-W1), before CLEAN-005-W1, FIX-033-W1 and PR-012.",
       "depends_on": [],
       "lane": "light",

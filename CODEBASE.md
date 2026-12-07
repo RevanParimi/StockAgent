@@ -124,7 +124,7 @@ StockAgent-main/
 │                                  #  chat-markdown.js = the chat reply → HTML boundary;
 │                                  #  demo-fixtures.js = sample data, requested only with
 │                                  #  ?demo=1 (no screen falls back to it); members load the
-│                                  #  Today/Portfolio/Ask screens only, the owner's browser
+│                                  #  Today/Portfolio/Ideas/Ask screens only, the owner's browser
 │                                  #  also loads the operator screens (SA_OPERATOR_FILES);
 │                                  #  browser tests in tests/frontend/ (npm run test:frontend).
 │                                  #  (The old TypeScript/Vite src/frontend/web scaffold was

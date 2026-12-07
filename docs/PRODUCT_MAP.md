@@ -568,8 +568,14 @@ says `owner`. `demo-fixtures.js` (sample data) is requested only with
 `?demo=1`. The internal UI spec is `src/frontend/UI_SPEC.md`, outside the
 served folder.
 
-A member's navigation offers Today, Portfolio and Ask, with Settings and Sign
-out in the account menu. Every figure a member sees comes from an API answer,
+A member's navigation offers Today, Portfolio, Ideas and Ask, with Settings and
+Sign out in the account menu. Ideas lists the discovery shelf's active ideas that
+both the analysis and the model rate a buy (the price we would pay, and the close at or
+below which we do not buy it); it changes nothing. Member copy uses plain words (our view, confidence, ideas,
+market mood; `saPlainWords` words the server's audit text), and each holding in
+Portfolio shows its written case (why, what would change our mind, what next): the investment case
+(PR-005) for why and what would change our mind, the daily review's words for what happens
+next and for any part the case lacks, with a line saying which. Every figure a member sees comes from an API answer,
 with its date, or the screen says it is unavailable; a failed request never
 shows sample data. The owner's Operator menu holds Agents (with agent tuning),
 Analytics, Logs and RL Monitor; a member never sees them, and the server keeps

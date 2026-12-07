@@ -75,22 +75,22 @@ function AlertCard({ a }) {
 
       {!structured ? (
         <div style={{ fontSize: 13, lineHeight: 1.55, color: 'var(--ink-2)',
-          whiteSpace: 'pre-wrap' }}>{a.message}</div>
+          whiteSpace: 'pre-wrap' }}>{window.saPlainWords(a.message)}</div>
       ) : (
         <React.Fragment>
           {a.title ? <div style={{ fontSize: 14, fontWeight: 800,
-            color: 'var(--ink-1)', marginBottom: 4 }}>{a.title}</div> : null}
+            color: 'var(--ink-1)', marginBottom: 4 }}>{window.saPlainWords(a.title)}</div> : null}
           {a.headline ? <div style={{ fontSize: 13, lineHeight: 1.55,
-            color: 'var(--ink-2)' }}>{a.headline}</div> : null}
+            color: 'var(--ink-2)' }}>{window.saPlainWords(a.headline)}</div> : null}
           {a.status ? (
             <div style={{ marginTop: 8, fontSize: 12.5, lineHeight: 1.5,
               color: 'var(--ink-2)', whiteSpace: 'pre-wrap' }}>
               <span style={{ font: '700 10px Inter, sans-serif', letterSpacing: '.09em',
                 textTransform: 'uppercase', color: 'var(--ink-3)' }}>Status </span>
-              {a.status}
+              {window.saPlainWords(a.status)}
             </div>
           ) : null}
-          {a.next_step ? <AlertFold title="Next step">{a.next_step}</AlertFold> : null}
+          {a.next_step ? <AlertFold title="Next step">{window.saPlainWords(a.next_step)}</AlertFold> : null}
           {a.docs ? (
             <div style={{ marginTop: 8, fontSize: 11.5, color: 'var(--ink-3)',
               wordBreak: 'break-all' }}>

@@ -257,7 +257,7 @@ asked:
     at: M10.3
     q: What does a member see?
     passages:
-      - {text: "Today, Portfolio and Ask, with settings and sign out. Agents, analytics, logs and the learning monitor are the owner's.", source: "KT section 10"}
+      - {text: "Today, Portfolio, Ideas and Ask, with settings and sign out. Agents, analytics, logs and the learning monitor are the owner's.", source: "KT section 10"}
   - id: m103-watchlist
     at: M10.3
     q: Which stocks can a list on the screen name?

@@ -451,9 +451,9 @@ This is intentional. Price momentum is a lagging signal. Score changes reflect w
 
 ## Screens
 
-A member's navigation offers three screens: **Today** (the brief, with the digest, the weekly
-review and alerts beside it, then the market tabs and your watchlist), **Portfolio**, and **Ask**
-(the chat). Settings and Sign out are in the account menu behind your initials. The owner also
+A member's navigation offers four screens: **Today** (the brief, with the digest, the weekly
+review and alerts beside it, then the market tabs and your watchlist), **Portfolio** (each holding
+with its written case), **Ideas** (what we would buy next), and **Ask** (the chat). Settings and Sign out are in the account menu behind your initials. The owner also
 gets an **Operator** menu: Agents, Analytics, Logs and the RL Monitor, whose code only the
 owner's browser downloads.
 

@@ -300,6 +300,7 @@
 <script type="text/babel" src="auth.jsx"></script>
 <script type="text/babel" src="home.jsx"></script>
 <script type="text/babel" src="portfolio.jsx"></script>
+<script type="text/babel" src="ideas.jsx"></script>
 <script type="text/babel" src="brief-view.jsx"></script>
 <script type="text/babel" src="digest-view.jsx"></script>
 <script type="text/babel" src="weekly-view.jsx"></script>
@@ -334,6 +335,8 @@ const OPERATOR_SCREENS = { 'agents': 'AgentsPage', 'analytics': 'AnalyticsPage',
 // inside it, and then the old Inbox screen still opens.
 function saShownScreen(screen, isOwner) {
   if (screen === 'auth' || screen === 'home' || screen === 'portfolio' || screen === 'settings') return screen;
+  // PR-010: an older cached script set has no Ideas screen; Today is drawn then.
+  if (screen === 'ideas') return window.IdeasPage ? 'ideas' : 'home';
   if (screen === 'inbox') return !window.saTodayHoldsInbox && window.InboxPage ? 'inbox' : 'home';
   if (OPERATOR_SCREENS[screen]) return isOwner ? screen : 'home';
   return 'home';
@@ -494,6 +497,7 @@ function App() {
     {shown === 'auth' && <AuthScreen onAuthed={onAuthed}/>}
     {shown === 'home' && <Home onNav={nav} openChat={openChat} inboxTab={inboxTab} setInboxTab={setInboxTab}/>}
     {shown === 'portfolio' && <PortfolioPage onNav={nav} openChat={openChat}/>}
+    {shown === 'ideas' && <IdeasPage onNav={nav} openChat={openChat}/>}
     {shown === 'inbox' && <InboxPage onNav={nav} tab={inboxTab} setTab={setInboxTab}/>}
     {shown === 'settings' && <SettingsPage onNav={nav} theme={theme} setTheme={setTheme}/>}
     {OPERATOR_SCREENS[shown] && <OperatorScreen name={shown} onNav={nav} openChat={openChat}/>}

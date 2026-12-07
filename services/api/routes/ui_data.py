@@ -281,7 +281,7 @@ _CHAT_SEEDS = [
     "How is my portfolio doing?",
     "What moved the market today?",
     "What should I watch in my holdings this week?",
-    "Explain the latest verdict on one of my stocks",
+    "Explain our latest view on one of my stocks",
 ]
 
 

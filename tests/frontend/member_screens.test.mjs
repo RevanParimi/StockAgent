@@ -184,11 +184,11 @@ after(async () => { await browser?.close(); });
 
 // -- Navigation ----------------------------------------------------------------
 
-test("a member's navigation offers exactly Today, Portfolio and Ask, and the account menu", async () => {
+test("a member's navigation offers exactly Today, Portfolio, Ideas and Ask, and the account menu", async () => {
   const desk = await openApp(browser, { user: MEMBER, api: liveApi() });
   try {
     await settled(desk.page);
-    assert.deepEqual(await labels(desk.page.locator('.nav-top-pill button')), ['Today', 'Portfolio', 'Ask']);
+    assert.deepEqual(await labels(desk.page.locator('.nav-top-pill button')), ['Today', 'Portfolio', 'Ideas', 'Ask']);
     assert.equal(await desk.page.locator('.sa-operator-menu').count(), 0);
     await desk.page.getByRole('button', { name: 'Account' }).click();
     assert.deepEqual(await labels(desk.page.locator('.sa-account-menu button')), ['Settings', 'Sign out']);
@@ -211,10 +211,10 @@ test("a member's navigation offers exactly Today, Portfolio and Ask, and the acc
   const phone = await openApp(browser, { user: MEMBER, api: liveApi(), viewport: { width: 390, height: 860 } });
   try {
     await settled(phone.page);
-    assert.deepEqual(await labels(phone.page.locator('.mobile-bottom-nav button')), ['Today', 'Portfolio', 'Ask']);
+    assert.deepEqual(await labels(phone.page.locator('.mobile-bottom-nav button')), ['Today', 'Portfolio', 'Ideas', 'Ask']);
     await phone.page.locator('.nav-hamburger button').last().click();
     const menu = await labels(phone.page.locator('.mobile-menu button'));
-    assert.deepEqual(menu, ['Today', 'Portfolio', 'Ask', 'Settings', 'Sign out'], menu.join(' | '));
+    assert.deepEqual(menu, ['Today', 'Portfolio', 'Ideas', 'Ask', 'Settings', 'Sign out'], menu.join(' | '));
     const menuText = await phone.page.locator('.mobile-menu').innerText();
     for (const gone of ['Learn', 'Inbox', ...OPERATOR_LABELS]) assert.ok(!menuText.includes(gone), `menu: ${gone}`);
     assert.deepEqual(phone.errors, []);
@@ -228,7 +228,7 @@ test('the owner also has the Operator menu, and every operator screen opens from
   try {
     await settled(app.page);
     await operatorLoaded(app.page);
-    assert.deepEqual(await labels(app.page.locator('.nav-top-pill > button')), ['Today', 'Portfolio', 'Ask']);
+    assert.deepEqual(await labels(app.page.locator('.nav-top-pill > button')), ['Today', 'Portfolio', 'Ideas', 'Ask']);
     for (const [label, heading] of Object.entries(headings)) {
       await app.page.locator('.sa-operator-menu').getByRole('button', { name: /Operator/ }).click();
       const items = await labels(app.page.locator('.sa-operator-menu [aria-label="Operator"] button'));
@@ -243,10 +243,10 @@ test('the owner also has the Operator menu, and every operator screen opens from
   const phone = await openApp(browser, { user: OWNER, api: liveApi(), viewport: { width: 390, height: 860 } });
   try {
     await settled(phone.page);
-    assert.deepEqual(await labels(phone.page.locator('.mobile-bottom-nav button')), ['Today', 'Portfolio', 'Ask']);
+    assert.deepEqual(await labels(phone.page.locator('.mobile-bottom-nav button')), ['Today', 'Portfolio', 'Ideas', 'Ask']);
     await phone.page.locator('.nav-hamburger button').last().click();
     const menu = await labels(phone.page.locator('.mobile-menu button'));
-    assert.deepEqual(menu, ['Today', 'Portfolio', 'Ask', 'Settings', 'Agents', 'Analytics', 'Logs',
+    assert.deepEqual(menu, ['Today', 'Portfolio', 'Ideas', 'Ask', 'Settings', 'Agents', 'Analytics', 'Logs',
                                      'RL Monitor', 'Sign out'], menu.join(' | '));
     assert.match(await phone.page.locator('.mobile-menu').innerText(), /Operator/i);   // an eyebrow: CSS capitals
   } finally { await phone.context.close(); }
@@ -264,6 +264,7 @@ async function walkMemberScreens(page) {
     await page.waitForTimeout(300);
   }
   await goTo(page, 'portfolio');
+  await goTo(page, 'ideas');
   await goTo(page, 'settings');
   await goTo(page, 'home');
   await goTo(page, 'ask');
@@ -301,7 +302,7 @@ test("the service worker's list holds no operator, removed or demo-only file, an
   const sw = readFileSync(path.join(FRONTEND, 'sw.js'), 'utf8');
   const block = sw.slice(sw.indexOf('const SHELL = ['), sw.indexOf('];', sw.indexOf('const SHELL = [')));
   const listed = [...block.matchAll(/'\/([^']*)'/g)].map(m => m[1]).filter(Boolean);
-  assert.ok(listed.includes('home.jsx') && listed.includes('inbox.jsx'), listed.join(','));
+  assert.ok(listed.includes('home.jsx') && listed.includes('inbox.jsx') && listed.includes('ideas.jsx'), listed.join(','));
   for (const f of [...OPERATOR_FILES, ...REMOVED_FILES, 'demo-fixtures.js']) {
     assert.ok(!listed.includes(f), `sw.js lists ${f}`);
   }
@@ -313,7 +314,8 @@ test("the service worker's list holds no operator, removed or demo-only file, an
 // The scripts a browser may still hold when the new index.html arrives: the
 // version in production before this change (origin/main at its writing) and
 // the commit it was built on.
-const PREVIOUS = { 'production before PR-040': '3f26ae5', 'the base of PR-040': '4fd3396' };
+const PREVIOUS = { 'production before PR-040': '3f26ae5', 'the base of PR-040': '4fd3396',
+                   'the base of PR-010': '3249b65' };
 
 function hasRevision(rev) {
   try {
@@ -329,10 +331,14 @@ const filesAt = (rev) => (name) => {
   } catch { return null; }
 };
 
+// An old revision has no ideas.jsx, but the server that sends the new index.html sends that file
+// too (the service worker's cache does not hold it yet, so it asks the network).
+const withNewIdeas = (older) => (name) => (name === 'ideas.jsx' ? fromCheckout(name) : older(name));
+
 for (const [label, rev] of Object.entries(PREVIOUS)) {
   test(`the new index.html renders over the scripts of ${label} (${rev})`, async (t) => {
     if (!hasRevision(rev)) { t.skip(`revision ${rev} is not in this clone`); return; }
-    const member = await openApp(browser, { user: MEMBER, api: liveApi(), staticFile: filesAt(rev) });
+    const member = await openApp(browser, { user: MEMBER, api: liveApi(), staticFile: withNewIdeas(filesAt(rev)) });
     try {
       await settled(member.page);
       assert.match(await member.page.locator('h1').first().innerText(), /Ravi/);
@@ -345,7 +351,7 @@ for (const [label, rev] of Object.entries(PREVIOUS)) {
       assert.deepEqual(member.errors, []);
     } finally { await member.context.close(); }
 
-    const owner = await openApp(browser, { user: OWNER, api: liveApi(), staticFile: filesAt(rev) });
+    const owner = await openApp(browser, { user: OWNER, api: liveApi(), staticFile: withNewIdeas(filesAt(rev)) });
     try {
       await settled(owner.page);
       await operatorLoaded(owner.page);
@@ -404,6 +410,182 @@ test('removed sections stay removed; the agent breakdown and conflicts are the o
   } finally { await owner.context.close(); }
 });
 
+// -- PR-010: the Ideas screen and plain words ---------------------------------
+
+const INTERNAL_WORDS = /\b(verdicts?|convictions?|agent takes?|agent breakdown|conflicts resolved|shelf|shelved|regimes?)\b/i;
+
+
+const idea = (over) => ({ symbol: 'QIDEAA', sector: 'autos', industry: 'Auto parts', added: '2026-11-14', conviction: 0.81,
+  verdict: 'BUY', model_verdict: 'BUY', thesis: 'Order book covers two years of revenue; margins widening.',
+  entry_low: 410, entry_high: 432.5, invalidation_level: 365, status: 'active', dived: '2026-11-28',
+  source: 'discovery', ...over });
+const SHELF = { updated_at: '2026-12-05T10:00:00+05:30', ideas: [
+  idea({}),
+  idea({ symbol: 'QIDEAB', conviction: 0.92, verdict: 'STRONG BUY', model_verdict: 'BUY', thesis: 'Share of the market is rising and the thesis was cut off mid',
+         entry_low: 0, entry_high: 0, invalidation_level: 0 }),
+  idea({ symbol: 'QNOMODEL', model_verdict: '' }),            // the model has not said BUY: nothing buys it
+  idea({ symbol: 'QNEUTRAL', verdict: 'NEUTRAL' }),
+  idea({ symbol: 'QDROPPED', status: 'dropped' }),
+  idea({ symbol: 'QPROMOTED', status: 'promoted' }),
+] };
+
+test('Ideas lists what we would buy next, in plain words, and changes nothing', async () => {
+  const app = await openApp(browser, { user: MEMBER, api: liveApi({ '/discovery/shelf': json(SHELF) }) });
+  try {
+    await settled(app.page);
+    await goTo(app.page, 'ideas');
+    await shown(app.page, /QIDEAB/);
+    const all = await text(app.page);
+    // only an active idea both the analysis and the model rate a buy, most confident first
+    for (const gone of ['QNOMODEL', 'QNEUTRAL', 'QDROPPED', 'QPROMOTED']) assert.ok(!all.includes(gone), gone);
+    assert.ok(all.indexOf('QIDEAB') < all.indexOf('QIDEAA'), all);
+    const a = await app.page.locator('.sa-idea', { hasText: 'QIDEAA' }).innerText();
+    assert.match(a, /Our view: Buy · confidence 81%/);
+    assert.match(a, /Why: Order book covers two years of revenue; margins widening\./);
+    assert.match(a, /Price we would pay\s*up to ₹432\.5 \(the planned range is ₹410 to ₹432\.5\)/i);
+    assert.match(a, /We do not buy it at or below\s*a close of ₹365 or lower/i);
+    assert.ok(!/we drop it/i.test(all), 'no screen text says the idea is dropped');
+    assert.match(a, /Last researched 28 Nov 2026/);
+    const b = await app.page.locator('.sa-idea', { hasText: 'QIDEAB' }).innerText();
+    assert.match(b, /Our view: Strong buy · confidence 92%/);
+    assert.match(b, /mid…/);                                   // a thesis cut mid-word says so
+    assert.match(b, /Price we would pay\s*not set yet/i);       // no invented price
+    assert.match(b, /We do not buy it at or below\s*no price line set yet/i);
+    assert.match(all, /List updated 5 Dec 2026/);
+    assert.ok(!INTERNAL_WORDS.test(all), all);
+    // display only: nothing but the list was asked for
+    assert.deepEqual(app.calls.filter(c => c.includes('/discovery/')), ['GET /discovery/shelf']);
+    assert.deepEqual(app.errors, []);
+  } finally { await app.context.close(); }
+});
+
+test('Ideas says so when no idea is ready, and when the server did not answer', async () => {
+  const none = await openApp(browser, { user: MEMBER, api: liveApi({ '/discovery/shelf': json({ ideas: [idea({ status: 'dropped' })] }) }) });
+  try {
+    await settled(none.page);
+    await goTo(none.page, 'ideas');
+    await shown(none.page, /No idea is ready to buy right now/);
+  } finally { await none.context.close(); }
+
+  const down = await openApp(browser, { user: MEMBER, api: liveApi({ '/discovery/shelf': json({ detail: 'down' }, 500) }) });
+  try {
+    await settled(down.page);
+    await goTo(down.page, 'ideas');
+    await shown(down.page, /Ideas are unavailable right now/);
+    assert.ok(!(await text(down.page)).includes('QIDEA'));
+  } finally { await down.context.close(); }
+
+  const odd = await openApp(browser, { user: MEMBER, api: liveApi({ '/discovery/shelf': json({ nothing: true }) }) });
+  try {
+    await settled(odd.page);
+    await goTo(odd.page, 'ideas');
+    await shown(odd.page, /Ideas are unavailable right now/);       // an answer without a list is not "no ideas"
+  } finally { await odd.context.close(); }
+});
+
+test('Ideas fits a phone, and Ask why opens the chat with the question', async () => {
+  const phone = await openApp(browser, { user: MEMBER, api: liveApi({ '/discovery/shelf': json(SHELF) }), viewport: { width: 390, height: 860 } });
+  try {
+    await settled(phone.page);
+    await goTo(phone.page, 'ideas');
+    await shown(phone.page, /QIDEAA/);
+    assert.ok(await phone.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'horizontal scroll');
+    await phone.page.locator('.sa-idea', { hasText: 'QIDEAA' }).getByRole('button', { name: 'Ask why' }).click();
+    await phone.page.getByPlaceholder('Ask about a stock or sector…').waitFor({ timeout: 5000 });
+    assert.match(await text(phone.page), /Why is QIDEAA one of the ideas you would buy next\?/);
+  } finally { await phone.context.close(); }
+});
+
+// Real delivery and portfolio answers (PR-010 review F3), each carrying the stored internal words
+// the server still sends: a scorecard line, a brief line about a shelf idea, a review's reasons.
+const WORDY = {
+  '/delivery/weekly/latest': json({ date: '2026-12-05', kind: 'weekly_review', headline: 'A quiet week.',
+    allocation: [], concentration_flags: [], laggards: [],
+    scorecard: { week: '2026-W49', sessions: { count: 5, first: '2026-11-30', last: '2026-12-04' }, lines: [
+      { kind: 'line', label: 'Shelf ideas against the Nifty', text: 'Ideas shelved this year made +4.0% against +3.0%.' },
+      { kind: 'check', status: 'not_enough', text: 'Conviction check: only 2 ideas had a verdict, too few to judge.' },
+      { kind: 'check', status: 'clear', text: 'The shelf\'s ideas kept their verdict.' }] },
+    switch_suggestions: [{ symbol: 'QOLD', switch_candidate: 'QNEW', date: '2026-12-04',
+      reason: 'a stronger shelf idea was available (conviction 0.90); a crisis regime turned the forecast down', candidate: { thesis: 'The shelf idea has a firmer verdict.' } }],
+    switch_candidates: [{ symbol: 'QCAND', sector: 'metals', conviction: 0.8, thesis: 'Shelf ideas with a BUY verdict.', entry_low: 100, entry_high: 120 }] }),
+  '/delivery/brief/latest': json({ date: '2026-12-05', headline: 'Markets steady.', sections: [],
+    advisor_flags: [{ symbol: 'QFLAG', verdict: 'SELL', verdict_plain: 'Sell', reason: 'research verdict SELL (2026-12-04); market regime RISK_OFF' }],
+    discovery_adds: [{ symbol: 'QADD', verdict: 'BUY', conviction: 0.9, reason: 'a shelf idea with conviction 0.90' }],
+    your_stocks: { since_plain: '4 Dec', items: [{ head: 'QSHELF (shelf idea)', what: 'Results beat estimates.', case: 'conviction 90%' }], notes: [], earnings: [] } }),
+  '/portfolio': json({ holdings: [{ symbol: 'QHOLD', sector: 'metals', qty: 10, adj_qty: 10, avg_buy_price: 100, adj_avg_price: 100,
+                                    buy_date: '2026-11-01', last_close: 110, last_close_date: '2026-12-04', pnl_pct: 10 }], watchlist: [] }),
+  '/portfolio/digest/latest': json({ date: '2026-12-04', escalations: [],
+    holdings: [{ symbol: 'QRAW', verdict: 'HOLD', reason: 'a stronger shelf idea was available; market regime RISK_OFF: analysis verdict NEUTRAL' },
+               { symbol: 'QHOLD', verdict: 'HOLD', reason: 'market regime RISK_OFF: analysis verdict NEUTRAL',
+                 plain: { why: 'Our verdict is unchanged.', wrong_if: 'Conviction falls.', next: 'We check the shelf again.' } }] }),
+  '/portfolio/performance': json({}), '/portfolio/transactions': json({ transactions: [] }),
+  // the alerts tab: the discovery broadcast's own words (core/discovery/__init__.py), and a structured one
+  '/delivery/alerts': json({ alerts: [
+    { date: '2026-12-05', symbol: 'QNOTE', severity: 'info', message: 'added to the research shelf — tracking only, not a buy (conviction 0.82)' },
+    { date: '2026-12-05', symbol: 'QCARD', severity: 'warning', title: 'Sell — shelf idea', headline: 'The verdict changed.',
+      status: 'conviction 0.40', next_step: 'QSTEP: read why our shelf verdict moved in this market regime.' }] }),
+};
+
+test('on a phone the watchlist’s meanings follow the cards they explain', async () => {
+  const phone = await openApp(browser, { user: MEMBER, api: liveApi(), viewport: { width: 390, height: 860 } });
+  try {
+    await settled(phone.page);
+    await phone.page.getByRole('button', { name: 'Watchlist' }).first().click();
+    const cards = phone.page.locator('.ticker-cards-wrap');
+    await cards.getByText('QWATCHX').first().waitFor({ timeout: 5000 });
+    const meanings = phone.page.locator('.sa-view-meanings');
+    assert.ok((await meanings.boundingBox()).y >= (await cards.boundingBox()).y + (await cards.boundingBox()).height - 1,
+              'the line sits below the last card');
+    assert.deepEqual(phone.errors, []);
+  } finally { await phone.context.close(); }
+});
+
+test('no member screen shows an internal word', async () => {
+  const app = await openApp(browser, { user: MEMBER, api: liveApi({ '/discovery/shelf': json(SHELF), '/analyse': json(REPORT), ...WORDY }) });
+  try {
+    await settled(app.page);
+    const seen = [await text(app.page)];
+    for (const tab of ['Brief', 'Digest', 'Weekly', 'Alerts']) {
+      await app.page.getByRole('button', { name: tab, exact: true }).click();
+      await app.page.waitForTimeout(300);
+      // open every fold and detail the tab has, as a member would, before reading it
+      // element handles, not locator.all(): each click takes its button out of this selector, so the
+      // positional locators of all() would skip every second fold
+      for (const b of await app.page.$$('button[aria-expanded="false"]:not([aria-label="Account"])')) {
+        if (await b.isVisible()) await b.click({ timeout: 3000 }).catch(() => {});   // the assertions below prove the folds opened
+      }
+      for (const sum of await app.page.locator('summary').all()) {
+        if (await sum.isVisible()) await sum.click({ timeout: 3000 }).catch(() => {});
+      }
+      seen.push(await text(app.page));
+      // the folds really opened: what each carries is on screen, so a closed fold cannot pass silently
+      const mustShow = { Brief: ['QFLAG', 'QADD', 'QSHELF'], Digest: ['QRAW', 'As recorded'], Weekly: ['Why leave', 'QCAND'], Alerts: ['QNOTE', 'QSTEP'] }[tab] || [];
+      for (const w of mustShow) assert.ok(seen[seen.length - 1].toLowerCase().includes(w.toLowerCase()), `${tab}: ${w} not shown after opening every fold`);
+    }
+    for (const tab of ["Today's market", 'This month', 'Watchlist', 'Trending']) {
+      await app.page.getByRole('button', { name: tab }).first().click();
+      await app.page.waitForTimeout(300);
+      seen.push(await text(app.page));
+      // the watchlist shows research views, Neutral among them: each is explained
+      if (tab === 'Watchlist') assert.match(seen[seen.length - 1], /Buy: our research favours owning it\. With autopilot on, a stock on your watchlist rated Buy may be bought.*Neutral: no clear case either way\. Sell: our research is against owning it\./);
+    }
+    seen.push(await analyse(app.page));                      // the analysis drawer, on Today's watchlist
+    await app.page.keyboard.press('Escape');
+    for (const screen of ['portfolio', 'ideas', 'settings']) {
+      await goTo(app.page, screen);
+      seen.push(await text(app.page));
+      // the review's actions carry their meanings where the holdings are, and say which of them trade
+      if (screen === 'portfolio') assert.match(seen[seen.length - 1], /Hold: keep it as it is\..*Trim: sell part.*Exit: sell all of it\..*With autopilot on/);
+    }
+    for (const t of seen) assert.ok(!INTERNAL_WORDS.test(t), t.match(new RegExp(`.{0,60}${INTERNAL_WORDS.source}.{0,60}`, 'i'))?.[0]);
+    assert.deepEqual(app.errors, []);
+  } finally { await app.context.close(); }
+
+  const signedOut = await openApp(browser, { signedOut: true, api: liveApi() });
+  try { assert.ok(!INTERNAL_WORDS.test(await text(signedOut.page)), await text(signedOut.page)); }
+  finally { await signedOut.context.close(); }
+});
+
 // -- Unavailable states --------------------------------------------------------
 
 test('every member screen says unavailable when its API fails', async () => {
@@ -422,6 +604,8 @@ test('every member screen says unavailable when its API fails', async () => {
     await shown(app.page, /Your watchlist is unavailable right now/);
     await goTo(app.page, 'portfolio');
     await shown(app.page, /Your portfolio is unavailable right now/);
+    await goTo(app.page, 'ideas');                  // PR-010: the shelf's route is not in this plan's answers
+    await shown(app.page, /Ideas are unavailable right now/);
     assert.deepEqual(app.errors, []);
   } finally { await app.context.close(); }
 });

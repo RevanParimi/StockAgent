@@ -9677,6 +9677,10 @@
           },
           {
            "children": [],
+           "text": "ideas.jsx ....... what we would buy next (the shelf), display only"
+          },
+          {
+           "children": [],
            "text": "inbox.jsx + brief, digest and weekly views, shown on Today"
           },
           {
@@ -9684,7 +9688,7 @@
            "text": "settings.jsx, auth.jsx"
           }
          ],
-         "text": "every account: Today, Portfolio, Settings, and Ask (the chat)"
+         "text": "every account: Today, Portfolio, Ideas, Settings, and Ask (the chat)"
         },
         {
          "children": [],
@@ -11292,7 +11296,7 @@
   ]
  },
  "stamp": {
-  "commit": "d09a37ddf0708f446d4a75c01ab9b1404e49fd8a",
+  "commit": "3249b657ffc62bc9d161e8838e84c64130b32ffc",
   "uncommitted_code": true
  },
  "stores": [

@@ -62,7 +62,9 @@ const WIDTHS = [360, 390, 768, 1280];
 // the chat overlay); the Inbox is a panel on Today, reached as 'inbox'. The
 // operator screens are the owner's (this script signs in as the dev owner)
 // and their code loads after /auth/me, so the loop waits for it.
-const SCREENS = ['home', 'portfolio',
+// PR-010: Ideas is the fourth member screen; in fixture mode it draws its unavailable state
+// (the sample data holds no shelf), live it draws the shelf.
+const SCREENS = ['home', 'portfolio', 'ideas',
                  // The brief panel defaults to Brief, so the other three tabs —
                  // Alerts above all, whose cards hold unbroken watchdog prose
                  // and doc paths — were never rendered by the screen-level check.

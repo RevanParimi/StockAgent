@@ -80,7 +80,7 @@ function AuthScreen({ onAuthed }) {
           </div>
           <div>
             <div style={{ fontWeight:800, fontSize:18, letterSpacing:'-0.01em' }}>StockAgent</div>
-            <div style={{ fontSize:11, color:'#94a3b8', letterSpacing:'.18em', textTransform:'uppercase' }}>9 specialists · 1 verdict</div>
+            <div style={{ fontSize:11, color:'#94a3b8', letterSpacing:'.18em', textTransform:'uppercase' }}>9 specialists · 1 view</div>
           </div>
         </div>
 
@@ -98,7 +98,7 @@ function AuthScreen({ onAuthed }) {
             </span>
           </h1>
           <p style={{ color:'#cbd5e1', fontSize:15, lineHeight:1.6, margin:'0 0 24px' }}>
-            Built for Indian autos. Fundamentals, technicals, news, policy, macro — fused into a verdict you can act on.
+            Built for Indian autos. Fundamentals, technicals, news, policy, macro — fused into one view you can act on.
           </p>
           <div style={{ display:'flex', gap:24, fontSize:12, color:'#94a3b8' }}>
             <div><div className="mono" style={{ fontSize:22, color:'#fff', fontWeight:700 }}>9</div>agents</div>

@@ -42,6 +42,7 @@ function adaptHolding(h) {
     closeDate: h.last_close_date, // the date of that price's bar (SA-051)
     pnlPct: h.pnl_pct,            // null when mark-to-market failed
     buyDate: h.buy_date,
+    rawAvgPrice: h.avg_buy_price, // before splits and bonuses: the basis a case's price line is in
   };
 }
 
@@ -55,12 +56,12 @@ function digestAlerts(digest) {
     .map(r => ({
       sym:  r.symbol,
       kind: esc.has(r.symbol) ? 'warn' : 'good',
-      text: r.plain?.why || r.reason,
+      text: window.saPlainWords(r.plain?.why || r.reason),
     }));
 }
 
 function usePortfolioLive() {
-  const [state, setState] = useStatePf({ status: 'loading', holdings: [], digest: null, perf: null, txns: [] });
+  const [state, setState] = useStatePf({ status: 'loading', holdings: [], digest: null, perf: null, txns: [], cases: {} });
   const aliveRef = useRefPf(false);
   const wasLiveRef = useRefPf(false); // once true, a later reload failure must not downgrade live -> demo
 
@@ -87,15 +88,21 @@ function usePortfolioLive() {
         const tr = await fetch('/portfolio/transactions?limit=500');
         if (tr.ok) txns = (await tr.json()).transactions || [];
       } catch {}
+      // PR-005: each holding's investment case (newest version); optional, absent for older holdings.
+      let cases = {};
+      try {
+        const cr = await fetch('/portfolio/cases');
+        if (cr.ok) for (const c of ((await cr.json()).cases || [])) if (c && c.symbol) cases[String(c.symbol).toUpperCase()] = c;
+      } catch {}
       wasLiveRef.current = true;
-      if (aliveRef.current) setState({ status: 'live', holdings: (p.holdings || []).map(adaptHolding), digest, perf, txns });
+      if (aliveRef.current) setState({ status: 'live', holdings: (p.holdings || []).map(adaptHolding), digest, perf, txns, cases });
     } catch (e) {
       if (wasLiveRef.current) {
         console.warn('[Portfolio] reload failed — keeping last live data.', e);
         return;
       }
       console.warn('[Portfolio] live fetch failed — shown as unavailable.', e);
-      if (aliveRef.current) setState({ status: 'unavailable', holdings: [], digest: null, perf: null, txns: [] });
+      if (aliveRef.current) setState({ status: 'unavailable', holdings: [], digest: null, perf: null, txns: [], cases: {} });
     }
   };
 
@@ -361,7 +368,7 @@ function PortfolioPage({ onNav, openChat }) {
             </div>
             {isLive && (
               <div className="pf-hero-asof" style={{ fontSize:12, color:'#94a3b8', margin:'-6px 0 12px' }}>
-                {cashLive && perf.as_of ? `Valued as of ${fmtDay(perf.as_of, true)}`
+                {cashLive && perf.as_of ? `Valued as of ${fmtDay(perf.as_of, true)}: the share values. Cash, capital added, realized P&L, tax and the holding count are live`
                   : 'At each holding’s latest price; the table gives each price’s date'}
               </div>
             )}
@@ -429,7 +436,7 @@ function PortfolioPage({ onNav, openChat }) {
             {isLive && holdings.length === 0 ? (
               <EmptyPortfolio onAdd={()=>setAddOpen(true)}/>
             ) : (
-              <HoldingsTable holdings={holdings} digest={live.digest} isLive={isLive}
+              <HoldingsTable holdings={holdings} digest={live.digest} cases={live.cases} isLive={isLive}
                 onAdd={()=>setAddOpen(true)} onRemoved={live.reload}/>
             )}
             {/* PR-045: what the last review bought and why nothing more, then
@@ -670,6 +677,9 @@ const PF_VERDICT_COLORS = {
   'SWITCH':'var(--violet)', 'ADD':'var(--buy)',
 };
 
+const PF_ACTIONS = ['HOLD', 'ADD', 'TRIM', 'EXIT', 'SWITCH', 'NOT REVIEWED'];   // the daily review's
+const PF_RESEARCH_VIEWS = ['STRONG BUY', 'BUY', 'NEUTRAL', 'SELL', 'STRONG SELL'];  // the research's
+
 // Digest advisor verdict first; composite window.TICKERS verdict as fallback.
 // PR-007: the row's plain words. FIX-025 L3, FIX-028 I-1: a top-up that was not
 // made, and a holding with no daily review, say so beside the verdict.
@@ -678,7 +688,7 @@ function agentTake(h, digest) {
     && (r.verdict !== 'NO_DATA' || r.not_reviewed));
   if (drow) {
     return { verdict: drow.verdict === 'NO_DATA' ? 'NOT REVIEWED' : drow.verdict,
-             reason: drow.plain?.why || drow.reason, score: null,
+             reason: window.saPlainWords(drow.plain?.why || drow.reason), score: null, plain: drow.plain || null,
              note: drow.top_up_skipped ? 'No shares bought'
                : drow.not_reviewed ? 'No daily review' : '' };
   }
@@ -688,7 +698,12 @@ function agentTake(h, digest) {
   return null;
 }
 
-function HoldingsTable({ holdings, digest, isLive, onAdd, onRemoved }) {
+function HoldingsTable({ holdings, digest, cases, isLive, onAdd, onRemoved }) {
+  const shown = holdings.map(h => agentTake(h, digest)?.verdict).filter(Boolean);
+  const meanings = [
+    shown.some(v => PF_ACTIONS.includes(v)) ? window.SA_ACTION_MEANINGS : '',
+    shown.some(v => PF_RESEARCH_VIEWS.includes(v)) ? window.SA_VIEW_MEANINGS : '',
+  ].filter(Boolean);
   const [busy, setBusy] = useStatePf('');
   const remove = async (sym) => {
     if (!window.confirm(`Remove ${sym} from your portfolio?`)) return;
@@ -729,7 +744,7 @@ function HoldingsTable({ holdings, digest, isLive, onAdd, onRemoved }) {
             <th style={pfTh}>Current</th>
             <th style={pfTh}>Value</th>
             <th style={pfTh}>P/L</th>
-            <th style={pfTh}>Agent take</th>
+            <th style={pfTh}>Our view</th>
             {isLive && <th style={pfTh}></th>}
           </tr>
         </thead>
@@ -740,9 +755,11 @@ function HoldingsTable({ holdings, digest, isLive, onAdd, onRemoved }) {
             const plPct = h.pnlPct != null ? h.pnlPct
               : (h.currentPrice != null ? ((h.currentPrice - h.avgPrice) / h.avgPrice) * 100 : null);
             const take  = agentTake(h, digest);
+            const hcase = holdingCaseParts(isLive ? (cases || {})[String(h.sym).toUpperCase()] : null, take?.plain, h);
             const verdictColor = take ? (PF_VERDICT_COLORS[take.verdict] || 'var(--neutral)') : null;
             return (
-              <tr key={h.sym} style={{ transition:'background .15s' }}
+              <React.Fragment key={h.sym}>
+              <tr style={{ transition:'background .15s' }}
                 onMouseEnter={e=>e.currentTarget.style.background='var(--bg-tinted)'}
                 onMouseLeave={e=>e.currentTarget.style.background=''}>
                 <td style={pfTd}>
@@ -808,11 +825,29 @@ function HoldingsTable({ holdings, digest, isLive, onAdd, onRemoved }) {
                   </td>
                 )}
               </tr>
+              {/* PR-010: each holding's written case: why we hold it, what would change our
+                  mind, what happens next. The words are the case's (PR-005) or the review's (PR-007), chosen
+                  by holdingCaseParts; no sentence here is made up. The cell is as wide as the screen, not the table. */}
+              {hcase.any && (
+                <tr className="sa-holding-case">
+                  <td colSpan={isLive ? 8 : 7} style={{ padding:'0 24px 14px', borderBottom:'1px solid var(--border)' }}>
+                    <div style={{ position:'sticky', left:24, width:'min(100%, calc(100vw - 96px))' }}>
+                      <PlainParts plain={hcase.parts} keys={['why', 'wrong_if', 'next']}/>
+                      <div style={{ fontSize:11, color:'var(--ink-3)', marginTop:6 }}>
+                        {hcase.caption}</div>
+                    </div>
+                  </td>
+                </tr>
+              )}
+              </React.Fragment>
             );
           })}
         </tbody>
       </table>
       </div>
+      {meanings.map((line, i) => (
+        <div key={i} className="sa-view-meanings" style={{ padding: i ? '0 24px 14px' : '10px 24px 8px', fontSize:11, color:'var(--ink-3)', lineHeight:1.6 }}>{line}</div>
+      ))}
     </div>
   );
 }
@@ -903,7 +938,7 @@ function tradeWhy(t) {
 // The server keeps a thesis to a fixed length (800 characters on an idea, 160 on
 // a verdict card), which can stop mid-word. Say so rather than end abruptly.
 function endsCut(text) {
-  const t = String(text || '').trim();
+  const t = window.saPlainWords(text).trim();
   return t && !/[.!?)"'’”]$/.test(t) ? t.replace(/[\s,;:–—-]+$/, '') + '…' : t;
 }
 
@@ -916,7 +951,7 @@ function askWhyQuestion(it) {
   const change = String(it.title || '').split(': ').slice(1).join(': ');
   const [from, to] = change.split(' → ');
   const moved = from && to ? ` from ${from} to ${to}` : '';
-  return `Why did the analysis change ${it.sym}'s verdict${moved}${day ? ` on ${day}` : ''}? `
+  return `Why did our view of ${it.sym} change${moved}${day ? ` on ${day}` : ''}? `
        + 'Explain in plain words what changed.';
 }
 
@@ -942,6 +977,38 @@ function PlainParts({ plain, keys }) {
       ))}
     </div>
   );
+}
+
+// PR-010 / PR-005: a holding's written case. Why and "what would change our mind" come from the
+// investment case (GET /portfolio/cases: one_line, invalidation) when there is one for this buy; "what
+// happens next" is the daily review's (its words are current; the case's watch_next was written at the
+// buy and carries no dates), the case's list only where the review has none. A part the case lacks is
+// the review's (PR-007). The caption says which. The case's price line is in the buy day's rupees, so it
+// is shown only when no split or bonus has changed the holding's price basis since (the same rule the
+// evidence exit applies); otherwise the review's own sentence stands.
+function holdingCaseParts(c, plain, h) {
+  const out = { why: '', wrong_if: '', next: '' };
+  let fromCase = false, fromReview = false;
+  // one case per buy date: a case of an earlier position in this stock is not this holding's case
+  if (c && h && h.buyDate && c.opened_on && String(c.opened_on).slice(0, 10) !== String(h.buyDate).slice(0, 10)) c = null;
+  if (c) {
+    const inv = c.invalidation || {};
+    const sameBasis = h && Number(h.rawAvgPrice) > 0 && Math.abs(Number(h.rawAvgPrice) - Number(h.avgPrice)) < 0.005;
+    const wrong = [];
+    if (Number(inv.price) > 0 && sameBasis) wrong.push(`it closes at or below ₹${Number(inv.price).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`);
+    for (const x of (inv.business || [])) if (x) wrong.push(String(x));
+    if (c.one_line) { out.why = window.saPlainWords(c.one_line); fromCase = true; }
+    if (wrong.length) { out.wrong_if = window.saPlainWords(wrong.join('; ')); fromCase = true; }
+  }
+  if (plain) for (const k of ['why', 'wrong_if', 'next']) if (!out[k] && plain[k]) { out[k] = window.saPlainWords(plain[k]); fromReview = true; }
+  if (!out.next && c) {
+    const next = (c.watch_next || []).filter(w => w && w.what).slice(0, 2)
+      .map(w => w.what + (w.date ? ` (${fmtDay(w.date, true)})` : '')).join('; ');
+    if (next) { out.next = window.saPlainWords(next); fromCase = true; }
+  }
+  const when = c && c.written === 'at_purchase' ? 'written when we bought it' : 'written after we bought it';
+  const caption = fromCase ? `From the case ${when}${fromReview ? ', and the latest review' : ''}.` : 'From the latest daily review.';
+  return { parts: out, caption, any: !!(out.why || out.wrong_if || out.next) };
 }
 
 function TradeRow({ t, onPick }) {
@@ -976,14 +1043,14 @@ function TradeRow({ t, onPick }) {
     return shell('cash', <>
       <div style={{ fontSize:13, fontWeight:600 }}>Paper capital added <span className="mono">{fmtInr(t.value)}</span>
         {t.date && <span style={{ color:'var(--ink-3)', fontWeight:500 }}> on {fmtDay(t.date, true)}</span>}</div>
-      <div style={{ fontSize:12, color:'var(--ink-3)', marginTop:2 }}>{[t.note, made].filter(Boolean).join(' · ')}</div>
+      <div style={{ fontSize:12, color:'var(--ink-3)', marginTop:2 }}>{[window.saPlainWords(t.note), made].filter(Boolean).join(' · ')}</div>
     </>);
   }
   if (t.side === 'DIV') {
     return shell('cash', <>
       <div style={{ fontSize:13, fontWeight:600 }}>Dividend {symBtn} <span className="mono">{fmtInr(t.value)}</span>
         {t.date && <span style={{ color:'var(--ink-3)', fontWeight:500 }}> on {fmtDay(t.date, true)}</span>}</div>
-      <div style={{ fontSize:12, color:'var(--ink-3)', marginTop:2 }}>{[t.note, made].filter(Boolean).join(' · ')}</div>
+      <div style={{ fontSize:12, color:'var(--ink-3)', marginTop:2 }}>{[window.saPlainWords(t.note), made].filter(Boolean).join(' · ')}</div>
     </>);
   }
 
@@ -1034,11 +1101,11 @@ function TradeRow({ t, onPick }) {
     {open && t.plain && details && (
       <div className="sa-trade-details" style={{ fontSize:11, color:'var(--ink-3)', marginTop:6, lineHeight:1.5 }}>
         <div>As recorded: {why}</div>
-        {t.note && <div style={{ marginTop:4 }}>Rule notes: {t.note}</div>}
+        {t.note && <div style={{ marginTop:4 }}>Rule notes: {window.saPlainWords(t.note)}</div>}
       </div>
     )}
     {open && !t.plain && t.note && (
-      <div style={{ fontSize:11, color:'var(--ink-3)', marginTop:4, lineHeight:1.5 }}>Rule notes: {t.note}</div>
+      <div style={{ fontSize:11, color:'var(--ink-3)', marginTop:4, lineHeight:1.5 }}>Rule notes: {window.saPlainWords(t.note)}</div>
     )}
     <div style={{ display:'flex', gap:14 }}>
       {(long || t.plain) && <button onClick={() => { setOpen(v => !v); setDetails(false); }}
@@ -1118,7 +1185,7 @@ function LastBuysCard({ digest }) {
       {day && <div style={{ fontSize:11, color:'var(--ink-3)', marginBottom:10 }}>
         The review of {day}: its buys are booked at that day's close.</div>}
       {dep.error && !plain ? (
-        <div style={{ fontSize:14, fontWeight:700 }}>Nothing bought: {dep.error}</div>
+        <div style={{ fontSize:14, fontWeight:700 }}>Nothing bought: {window.saPlainWords(dep.error)}</div>
       ) : (
         <>
           <div style={{ fontSize:16, fontWeight:800, marginBottom:6 }}>
@@ -1130,7 +1197,7 @@ function LastBuysCard({ digest }) {
               {details ? 'hide details' : 'details'}</button>
           )}
           {showRecord && dep.error && plain && (
-            <div style={{ fontSize:12, color:'var(--ink-3)', marginTop:6 }}>As recorded: {dep.error}</div>
+            <div style={{ fontSize:12, color:'var(--ink-3)', marginTop:6 }}>As recorded: {window.saPlainWords(dep.error)}</div>
           )}
           {digest.parked && digest.parked.plain && (
             <div className="sa-parked" style={{ fontSize:12, color:'var(--ink-2)', lineHeight:1.5, marginBottom:6 }}>
@@ -1140,7 +1207,7 @@ function LastBuysCard({ digest }) {
           {showRecord && typeof dep.invested_after_pct === 'number' && (
             <div style={{ fontSize:12, color:'var(--ink-2)', lineHeight:1.5 }}>
               In stocks {pct(dep.invested_before_pct)} → {pct(dep.invested_after_pct)} of total equity,
-              against a target of {pct(dep.target_pct)} ({dep.regime ? `market regime ${dep.regime}` : 'no market regime'}).
+              against a target of {pct(dep.target_pct)} ({dep.regime ? `market mood: ${window.SA_MOOD[dep.regime] || String(dep.regime).replace(/_/g, ' ').toLowerCase()}` : 'no market mood recorded'}).
               {typeof dep.holdings_after === 'number' && ` Holdings ${dep.holdings_before} → ${dep.holdings_after}.`}
             </div>
           )}
@@ -1151,14 +1218,14 @@ function LastBuysCard({ digest }) {
           <div style={{ fontSize:11, fontWeight:700, color:'var(--ink-3)', textTransform:'uppercase',
             letterSpacing:'.08em', margin:'12px 0 4px' }}>Why it stopped there</div>
           <ul style={{ margin:0, paddingLeft:18, fontSize:12, color:'var(--ink-2)', lineHeight:1.6 }}>
-            {reasons.map((r, i) => <li key={i}>{r}</li>)}
+            {reasons.map((r, i) => <li key={i}>{window.saPlainWords(r)}</li>)}
           </ul>
         </>
       )}
       {showRecord && ideas.length > 0 && (
         <>
           <div style={{ fontSize:11, fontWeight:700, color:'var(--ink-3)', textTransform:'uppercase',
-            letterSpacing:'.08em', margin:'12px 0 4px' }}>Ideas it looked at, best conviction first</div>
+            letterSpacing:'.08em', margin:'12px 0 4px' }}>Ideas it looked at, most confident first</div>
           <div style={{ display:'flex', flexDirection:'column', gap:6 }}>
             {shownIdeas.map((it, i) => (
               <div key={i} className="sa-last-buys-idea" style={{ fontSize:12, lineHeight:1.5 }}>
@@ -1167,7 +1234,7 @@ function LastBuysCard({ digest }) {
                   background: it.outcome === 'bought' ? 'var(--buy-soft)' : 'var(--neutral-soft)',
                   color: it.outcome === 'bought' ? 'var(--buy-strong)' : 'var(--neutral)' }}>
                   {DEPLOY_OUTCOMES[it.outcome] || it.outcome}</span>
-                {it.why && it.outcome !== 'bought' && <span style={{ color:'var(--ink-3)' }}> {it.why}</span>}
+                {it.why && it.outcome !== 'bought' && <span style={{ color:'var(--ink-3)' }}> {window.saPlainWords(it.why)}</span>}
               </div>
             ))}
           </div>
@@ -1302,7 +1369,7 @@ function LearningsSection({ learnings, openChat }) {
   // With no change, say since when the analyses have been looking (the
   // server's `since`), never a bare "no changes" (FIX-010).
   const since = learnings.since ? fmtLearningsSince(learnings.since) : '';
-  const countLine = n === 0 ? (since ? `No verdict changes since ${since}` : 'No verdict changes recorded yet')
+  const countLine = n === 0 ? (since ? `No changes of view since ${since}` : 'No changes of view recorded yet')
     : n >= LEARNINGS_MAX_CHANGES ? `The ${n} most recent changes in the analysed stocks`
     : `${n} ${n === 1 ? 'change' : 'changes'} in the analysed stocks`;
   return (
@@ -1319,13 +1386,13 @@ function LearningsSection({ learnings, openChat }) {
             color:'var(--violet)', display:'grid', placeItems:'center', flexShrink:0
           }}><Icon.Sparkles size={16}/></span>
           <div style={{ flex:1, minWidth:0 }}>
-            <div className="eyebrow" style={{ marginBottom:2 }}>Recent verdict changes</div>
+            <div className="eyebrow" style={{ marginBottom:2 }}>Recent changes of view</div>
             <div style={{ fontSize:18, fontWeight:700, letterSpacing:'-0.01em' }}>
               {countLine}
             </div>
             {/* PR-045: a BUY here was read as a purchase on 20 Nov 2026. */}
             <div className="sa-learnings-not-trades" style={{ fontSize:12, color:'var(--ink-3)', lineHeight:1.5, marginTop:4 }}>
-              A verdict is the analysis's view of a stock, not a trade: a BUY here buys nothing by itself.
+              Our view of a stock is not a trade: a BUY here buys nothing by itself.
               What was bought or sold, and why, is in the trade history; why a BUY was not bought is under
               "New buys at the last review".
             </div>
@@ -1380,7 +1447,7 @@ function LessonCard({ it, openChat }) {
         </div>
 
         <div style={{ fontSize:14, fontWeight:700, color:'var(--ink-1)', lineHeight:1.4, marginBottom:6 }}>
-          {it.title}
+          {window.saPlainWords(it.title)}
         </div>
 
         <div style={{ fontSize:13, color:'var(--ink-2)', lineHeight:1.55, marginBottom:10 }}>
@@ -1389,7 +1456,7 @@ function LessonCard({ it, openChat }) {
 
         {it.detail && (
           <div className="mono" style={{ fontSize:12, fontWeight:700, color:'var(--ink-2)', marginBottom:12 }}>
-            {it.detail}
+            {window.saPlainWords(it.detail)}
           </div>
         )}
 

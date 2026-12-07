@@ -2,9 +2,9 @@
 
 ## Now
 
-- **FIX-052 done 6 Dec** ([review](evidence/FIX-052-review.md)): paper hints and thesis lines
-  stay in the paper tree; not deployed (`W1` from 2 Jan 2027). One paper write still reaches
-  the live tree: a month-end paper review moves the seasonal state (B-215).
+- **PR-010 done 7 Dec** ([receipt](evidence/PR-010-implementation.md); light): Ideas screen, plain
+  words, holding cases; not deployed (`W1`). **Next:** overdue `PR-013-W1`, `PR-016-W1`, then
+  [FIX-053](stories/FIX-053.md): a member can promote a shelf idea (B-220).
 - **SA-042 done 6 Dec** ([review](evidence/SA-042-review.md); B-214): the witness, off
   until you set `HC_PING_KEY` (`W1`). **Asked:** Healthchecks.io + Telegram
   ([runbook](../../modules/M12-witness-runbook.md)) or a devops-product channel?
@@ -27,8 +27,8 @@
 - **Order (your 5 Dec word):** FIX-042 at its word; TOKEN-4
   once TOKEN-3 is decided; after the 14 Dec review
   PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.
-- **Git:** `main` = `origin/main` + records + merges `0a39fc7` (SA-042), `45605aa` (FIX-052):
-  push pending (the runner, window from 00:10). FIX-042's code waits on `story/FIX-042`.
+- **Git:** `origin/main` = `3249b65` (deploy SUCCESS; CI green, run 47689565059; `/health` 200);
+  PR-010 awaits a push. FIX-042's code is on `story/FIX-042`.
 
 ## Waits for you
 
@@ -72,7 +72,7 @@
 - **PR-018, before its first look** (6 Dec at the earliest): it counts dives, not stocks, and looks
   never stop. Keep it, count one dive per stock a look, or also cap the looks (B-54, B-55); silence
   keeps it.
-- **On a phone:** guide 11-M (`PR-040-W1`), 11-N, 11-O, 11-H to 11-J (`PR-001-E1`); PR-007's
+- **On a phone:** guide 11-M (`PR-040-W1`), 11-N, 11-O, 11-R (`PR-010-W1`), 11-H to 11-J (`PR-001-E1`); PR-007's
   reasons (11-Q: keep three examples; 64 earlier trades worded 2 Dec); the map's walk-through (11-P). Your re-run of FIX-032's
   probe (`FIX-032-W1`). ATLAS-9 waits for "retire the 3D map".
 - **Optional (FIX-052 step 4):** "restore the paper hint files" (7 restored, 6 removed in

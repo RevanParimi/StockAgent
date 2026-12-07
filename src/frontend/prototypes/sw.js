@@ -21,7 +21,9 @@
 // cached screens that show the audit text alone.
 // v14 (PR-008): the brief opens with "Your stocks" and follows the text and
 // HTML briefs' order; drop the cached brief view without it.
-const VERSION = 'v14';
+// v15 (PR-010): the Ideas screen, plain words in member copy and each holding's written
+// case; drop the cached screens without them.
+const VERSION = 'v15';
 const SHELL_CACHE = `sa-shell-${VERSION}`;
 const RUNTIME_CACHE = `sa-runtime-${VERSION}`;
 
@@ -29,7 +31,7 @@ const SHELL = [
   '/', '/index.html', '/styles.css', '/manifest.json',
   '/chat-markdown.js',
   '/data.jsx', '/hooks.jsx', '/icons.jsx', '/sphere.jsx', '/auth.jsx', '/home.jsx',
-  '/portfolio.jsx', '/brief-view.jsx', '/digest-view.jsx', '/weekly-view.jsx',
+  '/portfolio.jsx', '/ideas.jsx', '/brief-view.jsx', '/digest-view.jsx', '/weekly-view.jsx',
   '/inbox.jsx', '/settings.jsx',
   '/icons/pwa-192x192.png', '/icons/pwa-512x512.png', '/icons/pwa-maskable-512x512.png',
   '/icons/apple-touch-icon.png', '/icons/favicon-32x32.png',

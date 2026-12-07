@@ -104,7 +104,7 @@ function BVAttentionRow({ flag, onNav }) {
         </React.Fragment>
       ) : null}
       <BVChip verdict={flag.verdict} label={flag.verdict_plain}/>
-      {flag.reason ? <div style={BV_WHY}>{flag.reason}
+      {flag.reason ? <div style={BV_WHY}>{window.saPlainWords(flag.reason)}
         {onNav ? <span style={{ color: 'var(--cyan)', fontWeight: 700 }}> ›</span> : null}</div> : null}
     </div>
   );
@@ -173,13 +173,13 @@ function BriefView({ data, onNav }) {
           <div style={{ padding: '8px 14px 13px', fontSize: 12.5, color: 'var(--ink-2)' }}>
             {stockItems.map((it, i) => (
               <div key={i} style={BV_ROW}>
-                <b style={{ color: 'var(--ink-1)' }}>{it.head}</b>
+                <b style={{ color: 'var(--ink-1)' }}>{window.saPlainWords(it.head)}</b>
                 {it.what ? <div style={{ marginTop: 3, lineHeight: 1.45 }}>{it.what}</div> : null}
-                {it.case ? <div style={BV_WHY}>{it.case}</div> : null}
+                {it.case ? <div style={BV_WHY}>{window.saPlainWords(it.case)}</div> : null}
               </div>
             ))}
             {stockNotes.map((n, i) => (
-              <div key={'note' + i} style={{ ...BV_ROW, ...BV_WHY, marginTop: 0 }}>{n}</div>
+              <div key={'note' + i} style={{ ...BV_ROW, ...BV_WHY, marginTop: 0 }}>{window.saPlainWords(n)}</div>
             ))}
             {earnings.map((e, i) => (
               <div key={'due' + i} style={BV_ROW}>
@@ -251,7 +251,7 @@ function BriefView({ data, onNav }) {
                   ? a.verdict + ' · ' + Math.round(a.conviction * 100) + '%'
                   : a.verdict
               }/> : null}
-              {a.reason ? <div style={BV_WHY}>{a.reason}</div> : null}
+              {a.reason ? <div style={BV_WHY}>{window.saPlainWords(a.reason)}</div> : null}
             </div>
           ))}
         </BVFold>

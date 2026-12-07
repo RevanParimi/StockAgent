@@ -75,10 +75,11 @@ submodules:
       - scripts/seed_fixture_ui.py
     logic: |
       index.html loads the JSX files; they become JavaScript in the browser (no build step)
-        every account: Today, Portfolio, Settings, and Ask (the chat)
+        every account: Today, Portfolio, Ideas, Settings, and Ask (the chat)
           home.jsx ........ market pulse, scores, trending, watchlist
           portfolio.jsx ... holdings, P/L vs Nifty, trades, why a BUY was not bought,
           | cases
+          ideas.jsx ....... what we would buy next (the shelf), display only
           inbox.jsx + brief, digest and weekly views, shown on Today
           settings.jsx, auth.jsx
         owner only (loaded only for the owner): analytics.jsx, rl-data.jsx,

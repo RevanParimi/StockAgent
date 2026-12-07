@@ -7,6 +7,12 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## 6 Dec, "Now" bullet moved 7 Dec (FIX-052 done)
+
+- **FIX-052 done 6 Dec** ([review](evidence/FIX-052-review.md)): paper hints and thesis lines
+  stay in the paper tree; not deployed (`W1` from 2 Jan 2027). One paper write still reaches
+  the live tree: a month-end paper review moves the seasonal state (B-215).
+
 ## 6 Dec, morning (autopilot): FIX-052 built
 
 - **Autopilot `1206-0848-p6`** ([receipt](evidence/FIX-052-implementation.md)): paper hints and

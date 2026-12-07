@@ -2885,11 +2885,11 @@ functions in [results.py](../core/portfolio/results.py) (`capital_flows`,
   (`deployment`, section 6) in a card under the holdings: what the review
   bought, the share in stocks before and after against the regime's target,
   the holdings before and after, the reasons it stopped, and each idea it
-  looked at, best conviction first, with its outcome and its sentence ("above
+  looked at, most confident first, with its outcome and its sentence ("above
   its entry band: 12.4% above entry band (₹410–₹432); needs a fresh deep
   dive"). For a review that bought nothing it reads "Bought nothing. In stocks
-  46.1% → 46.1% of total equity, against a target of 80.0% (market regime
-  NORMAL). Holdings 9 → 9." and then "9 holdings, below the 20 aimed for: no
+  46.1% → 46.1% of total equity, against a target of 80.0% (market mood:
+  Steady). Holdings 9 → 9." and then "9 holdings, below the 20 aimed for: no
   qualifying idea; 4 ideas above entry band". A failed deployment reads
   "Nothing bought: deployment failed: …". A BUY verdict elsewhere on the page
   is the analysis's view of a stock; this card is what the portfolio did with
@@ -4643,7 +4643,7 @@ chat button opens the chat empty. For example, MARUTI turned BUY on 9 Oct, TATAM
 10 Oct and BOSCHLTD BUY on 13 Oct, and eight other stocks were re-analysed with
 the same verdict. The page reads "3 changes in the analysed stocks", BOSCHLTD
 first. A full list reads "The 10 most recent changes", because older ones may
-have been left out. With no change it reads "No verdict changes since 16 Sept":
+have been left out. With no change it reads "No changes of view since 16 Sept":
 `since` is the date of the oldest kept run among those stocks. If the score
 history cannot be read, the route sends nothing rather than a partial list. A composite-score change is not rupees, so there is no
 gain, loss or agreement figure and no templated lesson; realized trade results
@@ -4683,9 +4683,18 @@ owner holds BEL and a member holds DIXON, and neither is managed or on the
 shelf. The member's Portfolio lists DIXON's verdict changes and never BEL's,
 and the chat answers the member with DIXON's verdict, not BEL's.
 
-**Screens.** A member's navigation offers three screens: **Today**, **Portfolio**
-and **Ask** (the chat, over the current screen), with Settings and Sign out in
-the account menu (the avatar). Today is the hero (greeting, Nifty line), then
+**Screens.** A member's navigation offers four screens: **Today**, **Portfolio**,
+**Ideas** and **Ask** (the chat, over the current screen), with Settings and Sign
+out in the account menu (the avatar). Ideas reads `GET /discovery/shelf` and lists
+the active ideas that both the analysis and the model rate a buy, most confident
+first, each with its thesis, the price we would pay (up to the entry band's top) and
+the close at or below which we do not buy it (`sizing.entry_check` refuses that day's buy; the idea stays active and is bought once a close is back above the line; the line is set from the stock's price swings at the dive); it writes nothing, and an answer without an
+ideas list is "unavailable", never "no ideas". Member copy has none of the internal
+words (verdict, conviction, agent take, shelf, regime): the screens use our view,
+confidence, ideas and market mood, and the server's audit text (a reason, a rule note)
+is reworded on the screen by `window.saPlainWords` (the weekly scorecard's lines, the brief's "Your stocks" and the Alerts tab's cards too) while it stays as stored; the emails and push notices carry the server's words (BACKLOG B-221). Each
+holding in Portfolio shows its written case under its row (why, what would change our mind,
+what happens next): the investment case's `one_line` and `invalidation` from `GET /portfolio/cases` (PR-005; only the case of this buy date; the price line only while no split or bonus has changed the price basis, as it is in the buy day's rupees), the daily review's words (PR-007) for what happens next and for any part the case lacks (the case's `watch_next` only where the review has none); a line under the case says whether the case was written when we bought it or after, and whether the review filled a part. Each table says what its own words mean, in one line under it. The watchlist, and a holding with no daily review, show the research view (`SA_VIEW_MEANINGS`: Buy, Neutral, Sell, Strong; the Buy line says that with autopilot on a watchlist Buy may be bought). The holdings table shows the daily review's actions (`SA_ACTION_MEANINGS`: Hold, Add, Trim, Exit, Switch, Not reviewed), and says that with autopilot on, Add, Trim, Exit and Switch become paper trades. The Portfolio hero's share values are the last valuation's and its line says so: "Valued as of 4 Dec 2026: the share values. Cash, capital added, realized P&L, tax and the holding count are live". Today is the hero (greeting, Nifty line), then
 the brief with the digest, the weekly review and the alerts beside it (the
 former Inbox; a notification link `#/inbox/<tab>` opens Today on that tab),
 then the market tabs (Today's market, This month, Watchlist, Trending) with
@@ -4718,8 +4727,7 @@ which only `/ui/bootstrap` and `GET /ui/agents/tasks` read; no analysis reads
 either (BACKLOG B-25). The RL client still has demo/fallback paths on API
 failure, so populated operator charts alone do not prove live data. The
 internal UI spec is `src/frontend/UI_SPEC.md`, outside the served folder
-(the catch-all serves any file inside it). **Planned:** the fourth member
-screen, Ideas, and plain words in member copy (PR-010); honest unavailable
+(the catch-all serves any file inside it). **Planned:** honest unavailable
 states on the remaining screens (SA-024); a public-read and demo-data policy
 (SA-032).
 
@@ -5357,8 +5365,8 @@ The planned changes connect the research to the money:
   grounded and free of internal words (section 6, "Plain explanations"). The
   brief opens with your stocks (PR-008).
 - **Show only what is real.** On top of section 10's real-figures rule,
-  members see three screens and the owner an Operator menu (done); Ideas
-  makes four (PR-010).
+  members see four screens (Today, Portfolio, Ideas, Ask) and the owner an
+  Operator menu (done, PR-040 and PR-010).
 - **Choose models on evidence.** Models are chosen per role from a bench on
   stored bundles (PR-012).
 
@@ -5518,7 +5526,7 @@ section 10) are part of the current design.
 | [PR-007](planning/PI-2026-09/stories/PR-007.md) | Plain, fact-grounded buy and sell explanations | Done | 6 Portfolio | PR-005, PR-006 |
 | [PR-008](planning/PI-2026-09/stories/PR-008.md) | "Your stocks overnight" at the top of the morning brief | Open | 10 Delivery | PR-003, PR-006 |
 | [PR-009](planning/PI-2026-09/stories/PR-009.md) | Exit on evidence, not on a price-path miss (shadow, then switch) | Done | 6 Portfolio | PR-002, PR-006 |
-| [PR-010](planning/PI-2026-09/stories/PR-010.md) | Four screens for members; an Operator menu for the owner | Open | 10 Interface | PR-001, PR-040 |
+| [PR-010](planning/PI-2026-09/stories/PR-010.md) | Four screens for members; an Operator menu for the owner | Done | 10 Interface | PR-001, PR-040 |
 | [PR-011](planning/PI-2026-09/stories/PR-011.md) | New data: promoter and insider trades, pledges, shareholding changes | Done | 4 Research; 8 Discovery | PR-006 |
 | [PR-012](planning/PI-2026-09/stories/PR-012.md) | Choose models by role, benched on our own data; refresh cost rates | Open | 3 Configuration | PR-007 |
 | [FIX-011](planning/PI-2026-09/stories/FIX-011.md) | NSE's per-symbol meta API is gone: restore the surveillance and suspension guards and an industry source | Done | 4 Research; 8 Discovery | None |

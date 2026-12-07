@@ -526,7 +526,7 @@ test('the learnings section shows dated verdict changes and no money figure, eve
     await page.waitForFunction(() => window.__learningsLive === true);
     await goTo(page, 'portfolio');
     const text = await visibleText(page);       // innerText applies CSS capitals
-    assert.match(text, /Recent verdict changes/i);
+    assert.match(text, /Recent changes of view/i);
     assert.match(text, /QWATCHX: SELL → BUY/);
     assert.match(text, /2026-10-10/);
     for (const gone of ['Missed gain', 'Avoided loss', 'Realized loss', 'agent agreement', 'Your patterns',
@@ -594,12 +594,12 @@ test('the verdict-changes heading counts the change cards it lists, never a fore
   // With no change the heading says since when the analyses have been looking (FIX-010)
   const missesOnly = await learningsSection([fMiss('QDELTA', '2026-10-11'), fMiss('QECHO', '2026-10-08')],
                                             '2026-09-16');
-  assert.match(missesOnly.text, /No verdict changes since 16 Sept?/);
+  assert.match(missesOnly.text, /No changes of view since 16 Sept?/);
   assert.ok(!/in the analysed stocks/.test(missesOnly.text), 'no bare claim about every analysed stock');
   assert.equal(missesOnly.changeCards.length, 0);
   assert.equal(missesOnly.missCards.length, 2);
   const noHistory = await learningsSection([fMiss('QDELTA', '2026-10-11')]);
-  assert.match(noHistory.text, /No verdict changes recorded yet/);
+  assert.match(noHistory.text, /No changes of view recorded yet/);
 });
 
 // The verdict changes depend on the viewer (FIX-010): signed out, the page
@@ -993,11 +993,41 @@ test('the portfolio labels capital, stocks and cash, and draws the same money in
   } finally { await context.close(); }
 });
 
+test('the holdings table explains the words it shows: the review’s actions, or the research view', async () => {
+  // A holding the daily review decided: its actions are explained, with what autopilot does with them.
+  const reviewed = await openPortfolio(PERF);
+  try {
+    const text = await visibleText(reviewed.page);
+    for (const word of [/Hold: keep it/, /Add: buy more/, /Trim: sell part/, /Exit: sell all/, /Switch: sell all of it/,
+                        /Not reviewed:/, /With autopilot on, Add, Trim, Exit and Switch become paper trades/]) assert.match(text, word);
+    assert.ok(!/Neutral: no clear case/.test(text), 'no research view is on screen, so none is explained');
+  } finally { await reviewed.context.close(); }
+  // No review row for the holding: the table shows the research view, so that is what is explained.
+  const app = await openApp(browser, { user: OWNER, api: {
+    '/ui/bootstrap': json({ TICKERS: [{ sym: 'WELCORP', name: 'Welspun Corp', hasData: true, verdict: 'NEUTRAL',
+                                        score: 0.5, price: 2880, change: 0 }] }),
+    '/portfolio': json({ holdings: [HELD], watchlist: [] }),
+    '/portfolio/digest/latest': json({ date: '2026-02-06', escalations: [], holdings: [] }),
+    '/portfolio/performance': json(PERF),
+    '/portfolio/transactions': json({ transactions: [] }),
+  } });
+  try {
+    await settled(app.page);
+    await goTo(app.page, 'portfolio');
+    await app.page.getByText(/Your holdings/i).first().waitFor({ timeout: 10000 });
+    const text = await visibleText(app.page);
+    assert.match(await app.page.locator('tr', { hasText: 'WELCORP' }).first().innerText(), /NEUTRAL/);
+    assert.match(text, /Neutral: no clear case either way\./);
+    assert.ok(!/Trim: sell part/.test(text), 'no review action is on screen, so none is explained');
+  } finally { await app.context.close(); }
+});
+
 test('every price on the portfolio screen shows its date', async () => {
   const { context, page, errors } = await openPortfolio(PERF);
   try {
     const text = await visibleText(page);
-    assert.match(text, /Valued as of 6 Feb 2026/);
+    // two moments, said (PR-010, SA-051 input): the share values are dated, every other hero figure is live
+    assert.match(text, /Valued as of 6 Feb 2026: the share values\. Cash, capital added, realized P&L, tax and the holding count are live/);
     const row = await page.locator('tr', { hasText: 'WELCORP' }).innerText();
     assert.match(row, /₹2,600\.00\s*first bought 19 Jan 2026/);
     assert.match(row, /₹2,880\.00\s*on 6 Feb 2026/);
@@ -1126,13 +1156,14 @@ const VERDICT_BUY = { id: 'bullish-qverd-7', kind: 'bullish', severity: 'low', s
                       detail: 'Score moved +0.02 → now BUY', agentSnapshot: [] };
 
 async function openTrades({ digest = { ...DIGEST, deployment: DEPLOYMENT },
-                            txns = [HAND_SALE, OTHER_BUY, SOLD, DEPLOYED], viewport } = {}) {
+                            txns = [HAND_SALE, OTHER_BUY, SOLD, DEPLOYED], viewport, cases, held = HELD } = {}) {
   const app = await openApp(browser, { user: OWNER, viewport, api: liveApi({
     '/ui/learnings': json({ items: [VERDICT_BUY], since: '2026-10-01' }),
-    '/portfolio': json({ holdings: [HELD], watchlist: [] }),
+    '/portfolio': json({ holdings: [held], watchlist: [] }),
     '/portfolio/digest/latest': json(digest),
     '/portfolio/performance': json(PERF),
     '/portfolio/transactions': json({ transactions: txns }),
+    ...(cases ? { '/portfolio/cases': json({ cases, count: cases.length }) } : {}),
   }) });
   await settled(app.page);
   await app.page.waitForFunction(() => window.__learningsLive === true, null, { timeout: 8000 }).catch(() => {});
@@ -1148,10 +1179,10 @@ test('the last review says what it bought, how far from the target, and why it s
     assert.match(card, /New buys at the last review/i);
     assert.match(card, /The review of 19 Nov 2026: its buys are booked at that day's close\./);
     assert.match(card, /Bought nothing/);
-    assert.match(card, /In stocks 46\.1% → 46\.1% of total equity,\s*against a target of 80\.0% \(market regime NORMAL\)\. Holdings 9 → 9\./);
+    assert.match(card, /In stocks 46\.1% → 46\.1% of total equity,\s*against a target of 80\.0% \(market mood: Steady\)\. Holdings 9 → 9\./);
     for (const r of DEPLOYMENT.reasons) assert.ok(card.includes(r), r);
     assert.match(card, /QALPHA\s*above its entry band\s*12\.4% above entry band \(₹410–₹432\); needs a fresh deep dive/);
-    assert.match(card, /QBETA\s*not rated BUY\s*analysis verdict NEUTRAL/);
+    assert.match(card, /QBETA\s*not rated BUY\s*our view NEUTRAL/);
     // six shown, the seventh behind the button
     assert.ok(!card.includes('QETA'), card);
     await page.getByRole('button', { name: 'Show all 7 ideas' }).click();
@@ -1214,7 +1245,7 @@ test('the trade history shows each trade price, result and reason, ahead of the 
     assert.ok(await y('.sa-last-buys') < await y('.sa-trade-history'));
     assert.ok(await y('.sa-trade-history') < await y('.sa-learnings'));
     const learn = await page.locator('.sa-learnings').innerText();
-    assert.match(learn, /A verdict is the analysis's view of a stock, not a trade: a BUY here buys nothing by itself\./);
+    assert.match(learn, /Our view of a stock is not a trade: a BUY here buys nothing by itself\./);
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
 });
@@ -1233,7 +1264,7 @@ test('tapping a stock in the trade history lists only its trades and what its sa
     // the full reason and the rule note open on "more"
     await page.locator('.sa-trade-history').getByRole('button', { name: 'more' }).first().click();
     assert.match(await page.locator('.sa-trade-history').innerText(),
-                 /Rule notes: deploy_idle_cash: discovery idea, conviction 0\.90/);
+                 /Rule notes: deploy_idle_cash: discovery idea, confidence 0\.90/);
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
 });
@@ -1275,9 +1306,9 @@ test("a verdict card's Ask why opens the chat with that card's question; Open as
     // Ask why sends the card's question once, and the answer streams in
     await page.locator('.sa-ask-why').first().click();
     await page.getByText('The analysis now weighs the slower demand.').waitFor({ timeout: 8000 });
-    assert.deepEqual(asked, ["Why did the analysis change QVERD's verdict from NEUTRAL to BUY on 20 Nov 2026? "
+    assert.deepEqual(asked, ['Why did our view of QVERD change from NEUTRAL to BUY on 20 Nov 2026? '
                              + 'Explain in plain words what changed.']);
-    assert.match(await page.locator('.chat-overlay').innerText(), /Why did the analysis change QVERD's verdict/);
+    assert.match(await page.locator('.chat-overlay').innerText(), /Why did our view of QVERD change from NEUTRAL to BUY/);
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
 });
@@ -1333,7 +1364,150 @@ test('a trade and the last review show plain words, the recorded text only under
     assert.match(await note.innerText(), /No shares bought: why/);
     await note.locator('summary').click();
     assert.ok((await note.innerText()).includes(PLAIN_ROW.why));
+
+    // PR-010: each holding shows its written case: why, what would change our mind, what next
+    const kase = page.locator('.sa-holding-case');
+    assert.equal(await kase.count(), 1);
+    const caseText = await kase.innerText();
+    for (const [label, key] of [['Why', 'why'], ['What would change our mind', 'wrong_if'], ['What happens next', 'next']]) {
+      assert.ok(caseText.includes(`${label}: ${PLAIN_ROW[key]}`), `${label}\n${caseText}`);
+    }
+    assert.ok(!caseText.includes('What we did'), caseText);   // a holding's case is not a trade's line
     assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+// -- PR-010: plain words in member copy ---------------------------------------------
+
+// The internal words of the owner's list, and the plain word each gives way to.
+const INTERNAL_WORDS = /\b(verdicts?|convictions?|agent takes?|agent breakdown|conflicts resolved|shelf|shelved|regimes?)\b/i;
+
+test('a holding whose review has no written case shows none (no invented words)', async () => {
+  const { context, page, errors } = await openTrades();     // DIGEST's row has no `plain`
+  try {
+    assert.equal(await page.locator('.sa-holding-case').count(), 0);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('the portfolio screen has no internal word, with every fold open', async () => {
+  const { context, page, errors } = await openTrades({
+    txns: [{ ...SOLD, plain: PLAIN_SALE }, DEPLOYED, { ...DEPLOYED, txn_id: 'b9', note: 'deploy_idle_cash: discovery idea, conviction 0.90' }],
+    digest: { ...DIGEST, deployment: { ...DEPLOYMENT, error: '', reasons: [...DEPLOYMENT.reasons,
+                'market regime MACRO_CRISIS: no new positions, cash held on purpose'] },
+              holdings: [{ symbol: 'WELCORP', verdict: 'HOLD', reason: 'closed under its verdict band', plain: PLAIN_ROW }] } });
+  try {
+    for (const name of ['more', 'details', 'Show all 7 ideas']) {          // open every fold there is
+      for (const b of await page.getByRole('button', { name, exact: true }).all()) await b.click().catch(() => {});
+    }
+    for (const sum of await page.locator('summary').all()) await sum.click().catch(() => {});
+    const all = await visibleText(page);
+    assert.ok(!INTERNAL_WORDS.test(all), all.match(new RegExp(`.{0,60}${INTERNAL_WORDS.source}.{0,60}`, 'i'))?.[0]);
+    assert.match(all, /Our view/i);                                           // the holdings column's head
+    assert.match(all, /market mood: Steady/);
+    assert.match(all, /Recent changes of view/i);
+    assert.match(all, /our view NEUTRAL/);                                   // a stored reason, in our words
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+// -- PR-010 review F3 to F6: the case's own words, the scorecard's sign, plain-word rules ----------
+
+const WCASE = { symbol: 'WELCORP', user_id: 'primary', opened_on: '2026-01-19', entry_price: 2600, version: 2, written: 'at_purchase',
+  one_line: 'A steel maker with a two-year order book and falling debt.',
+  invalidation: { price: 2310.5, business: ['order book falls below one year of revenue'] },
+  watch_next: [{ what: 'Quarterly results', date: '2026-02-12' }, { what: 'Debt repayment update', date: '' }, { what: 'third not shown', date: '' }] };
+const reviewRow = (plain) => ({ ...DIGEST, deployment: DEPLOYMENT,
+  holdings: [{ symbol: 'WELCORP', verdict: 'HOLD', reason: 'r', plain }] });
+const REVIEW_WORDS = { why: 'REVIEW WHY', wrong_if: 'REVIEW WRONG', next: 'REVIEW NEXT' };
+const caseText = async (opts) => {
+  const app = await openTrades(opts);
+  try { return { text: await app.page.locator('.sa-holding-case').innerText().catch(() => ''), errors: app.errors,
+                 count: await app.page.locator('.sa-holding-case').count() }; }
+  finally { await app.context.close(); }
+};
+
+test("a holding's case: the investment case's why and price line, the review's next, and a caption saying so", async () => {
+  const r = await caseText({ cases: [WCASE], digest: reviewRow(REVIEW_WORDS) });
+  assert.match(r.text, /Why: A steel maker with a two-year order book and falling debt\./);
+  assert.match(r.text, /What would change our mind: it closes at or below ₹2,310\.5; order book falls below one year of revenue/);
+  assert.match(r.text, /What happens next: REVIEW NEXT/);       // the review's words are current; the case's list was written at the buy
+  assert.ok(!/third not shown|REVIEW WHY|REVIEW WRONG|Quarterly results/.test(r.text), r.text);
+  assert.match(r.text, /From the case written when we bought it, and the latest review\./);
+  assert.deepEqual(r.errors, []);
+});
+
+test("a holding's case falls back part by part: the case's list when the review has no next; a later case says so", async () => {
+  const r = await caseText({ cases: [{ ...WCASE, written: 'after_purchase', invalidation: {} }],
+                             digest: reviewRow({ why: 'REVIEW WHY', wrong_if: 'REVIEW WRONG' }) });
+  assert.match(r.text, /Why: A steel maker/);
+  assert.match(r.text, /What would change our mind: REVIEW WRONG/);
+  assert.match(r.text, /What happens next: Quarterly results \(12 Feb 2026\); Debt repayment update/);
+  assert.ok(!/third not shown/.test(r.text), r.text);
+  assert.match(r.text, /From the case written after we bought it, and the latest review\./);
+  // every part from the case: no mention of the review
+  const all = await caseText({ cases: [WCASE], digest: reviewRow(null) });
+  assert.match(all.text, /From the case written when we bought it\.$/);
+  assert.match(all.text, /Quarterly results/);
+});
+
+test("a case's price line is in the buy day's rupees: after a split it is not shown; another buy's case is not used", async () => {
+  // adj_avg_price 2600 against a raw 5200: a 1:1 bonus since the buy; the line would read as past
+  const split = await caseText({ cases: [WCASE], held: { ...HELD, avg_buy_price: 5200.0 }, digest: reviewRow(REVIEW_WORDS) });
+  assert.ok(!/2,310/.test(split.text), split.text);
+  assert.match(split.text, /What would change our mind: order book falls below one year of revenue/);
+  // a case opened on another buy date belongs to an earlier position in the stock
+  const old = await caseText({ cases: [{ ...WCASE, opened_on: '2025-06-02' }], digest: reviewRow(REVIEW_WORDS) });
+  assert.ok(!/steel maker|2,310/.test(old.text), old.text);
+  assert.match(old.text, /Why: REVIEW WHY/);
+  assert.match(old.text, /From the latest daily review\./);
+  // no case for this stock and no review words: no row
+  const none = await caseText({ cases: [{ ...WCASE, symbol: 'OTHERCO' }] });
+  assert.equal(none.count, 0);
+});
+
+test('a check with too few cases reads "Too few to judge", only a clear check keeps its tick; server words are ours', async () => {
+  const { context, page, errors } = await openWeekly({ ...WEEKLY, scorecard: { ...SCORECARD, lines: [
+    ...SCORECARD.lines,
+    { kind: 'check', status: 'not_enough', text: 'Conviction check: only 2 ideas had a shelf verdict, too few to judge.' },
+    { kind: 'line', label: 'Shelf ideas against the Nifty', text: 'Ideas shelved this year made +4.0% against +3.0%.' },
+  ] } });
+  try {
+    const text = await visibleText(page);
+    assert.match(text, /– Too few to judge: Confidence check: only 2 ideas had a view, too few to judge\./);
+    assert.match(text, /✓ Holding period/);
+    assert.ok(!/✓ Confidence|✓ Conviction/.test(text), 'a not-enough check has no tick');
+    assert.match(text, /Ideas against the Nifty/i);        // the label is upper-cased by the page's own style
+    assert.ok(!/\b(shelf|shelved|conviction|verdict)\b/i.test(text), text.match(/.{0,50}\b(shelf|shelved|conviction|verdict)\b.{0,50}/i)?.[0]);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('the brief\'s "Your stocks" has no internal word from the server (a "shelf idea" line)', async () => {
+  const brief = { ...BRIEF_STOCKS, your_stocks: { ...BRIEF_STOCKS.your_stocks, items: [
+    { head: 'QSHELF (shelf idea)', what: 'Results beat estimates.', case: 'conviction 90%' },
+    ...BRIEF_STOCKS.your_stocks.items] } };
+  const { context, page, errors } = await openBrief(brief);
+  try {
+    const text = await visibleText(page);
+    assert.match(text, /QSHELF \(idea\)/);
+    assert.ok(!/\b(shelf|verdict|conviction)\b/i.test(text), text.match(/.{0,50}\b(shelf|verdict|conviction)\b.{0,50}/i)?.[0]);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('the plain-words rules: phrases first, no doubled words, mood codes, case kept', async () => {
+  const { context, page } = await openPortfolio({}, []);
+  try {
+    const words = await page.evaluate(() => [
+      'shelf idea', 'the shelf\'s size', 'Shelf ideas against the Nifty', 'Verdictless call', 'had a shelf verdict', 'two shelf verdicts', 'the new tax regime', 'Regime change at the RBI', 'Supreme Court verdict on AGR', 'Off-the-shelf shelf life', 'a shelf prospectus', 'regime NORMAL', 'Ideas shelved this year', 'a crisis regime turned the forecast down', 'the post-crisis regime of bank capital', 'the market crisis regime', 'added to the research shelf',
+      'market regime MACRO_CRISIS: no new positions', 'Market regime NORMAL', 'market regime changed',
+      'Conviction check', 'analysis verdict NEUTRAL', 'agent take', 'on the shelf', null,
+    ].map(t => window.saPlainWords(t)));
+    assert.deepEqual(words, ['idea', "the idea list's size", 'Ideas against the Nifty', 'Without a view call', 'had a view', 'two views', 'the new tax regime', 'Regime change at the RBI', 'Supreme Court verdict on AGR', 'Off-the-shelf shelf life', 'a shelf prospectus', 'market mood Steady', 'Ideas listed this year', 'a market crisis turned the forecast down', 'the post-crisis regime of bank capital', 'the market crisis', 'added to the idea list',
+      'market mood Crisis: no new positions', 'Market mood Steady', 'market mood changed',
+      'Confidence check', 'our view NEUTRAL', 'why', 'on the idea list', '']);
+    assert.ok(!words.join(' ').includes('ideas idea'), words.join(' | '));
   } finally { await context.close(); }
 });
 
@@ -1341,3 +1515,4 @@ describe('PR-001 screens', { concurrency: 2 }, () => {
   for (const testCase of CASES) it(...testCase);
 });
 suiteBuilt = true;
+

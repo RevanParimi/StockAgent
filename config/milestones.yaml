@@ -893,3 +893,13 @@ watches:
     due: 2027-01-02
     deadline: 2027-01-05
     action: "STATE pending_production_checks, row FIX-052-W1, has the command and the pass rule."
+
+  - id: PR-010-W1
+    story: PR-010
+    title: "The four member screens, in plain words"
+    check: manual_confirmation
+    needs: eyes
+    since: 2026-12-08
+    due: 2026-12-08
+    deadline: 2027-02-01
+    action: "Guide 11-R on a phone and a desktop, as the test member."

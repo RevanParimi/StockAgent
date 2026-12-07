@@ -30,20 +30,23 @@ function WVScorecard({ sc }) {
       </div>
       {of('red_flag').map((l, i) => (
         <div key={'f' + i} style={{ ...WV_FLAG, background: 'rgba(185,28,28,.08)',
-          color: '#b91c1c' }}><b>Red flag · </b>{l.text}</div>
+          color: '#b91c1c' }}><b>Red flag · </b>{window.saPlainWords(l.text)}</div>
       ))}
       {of('unchecked').map((l, i) => (
         <div key={'u' + i} style={{ ...WV_FLAG, background: 'rgba(180,83,9,.08)',
-          color: '#b45309' }}><b>Could not check · </b>{l.text}</div>
+          color: '#b45309' }}><b>Could not check · </b>{window.saPlainWords(l.text)}</div>
       ))}
       {of('line').map((l, i) => (
         <div key={'l' + i} style={{ ...WV_WHY, color: 'var(--ink-1)' }}>
-          <span style={WV_LABEL}>{l.label} </span>{l.text}
+          <span style={WV_LABEL}>{window.saPlainWords(l.label)} </span>{window.saPlainWords(l.text)}
         </div>
       ))}
       {checks.length > 0 && (
         <div style={{ ...WV_WHY, color: 'var(--ink-3)' }}>
-          {checks.map((l, i) => <div key={'c' + i}>✓ {l.text}</div>)}
+          {checks.map((l, i) => <div key={'c' + i}>
+              {/* PR-002 F3: a tick reads as "passed"; a check with too few cases to judge gets a neutral sign. */}
+              {l.status === 'clear' ? <>✓ {window.saPlainWords(l.text)}</> : <>– Too few to judge: {window.saPlainWords(l.text)}</>}
+            </div>)}
         </div>
       )}
       <div style={{ ...WV_NOTE, marginTop: 8 }}>
@@ -138,12 +141,12 @@ function WeeklyView({ data }) {
               </div>
               {s.reason ? (
                 <div style={WV_WHY}>
-                  <span style={WV_LABEL}>Why leave </span>{s.reason}
+                  <span style={WV_LABEL}>Why leave </span>{window.saPlainWords(s.reason)}
                 </div>
               ) : null}
               {s.candidate && s.candidate.thesis ? (
                 <div style={WV_WHY}>
-                  <span style={WV_LABEL}>Why {s.switch_candidate} </span>{s.candidate.thesis}
+                  <span style={WV_LABEL}>Why {s.switch_candidate} </span>{window.saPlainWords(s.candidate.thesis)}
                 </div>
               ) : null}
               <div style={{ ...WV_WHY, color: 'var(--ink-3)',
@@ -152,7 +155,7 @@ function WeeklyView({ data }) {
                   ? `${s.pnl_pct >= 0 ? '+' : ''}${Number(s.pnl_pct).toFixed(1)}% vs a `
                     + `${Number(s.stop_pct || 0).toFixed(1)}% stop` : null}
                 {s.candidate && typeof s.candidate.conviction === 'number'
-                  ? ` · conviction ${Math.round(s.candidate.conviction * 100)}%` : null}
+                  ? ` · confidence ${Math.round(s.candidate.conviction * 100)}%` : null}
               </div>
             </div>
           ))}
@@ -160,7 +163,7 @@ function WeeklyView({ data }) {
       )}
 
       {cands.length > 0 && (
-        <BVFold title="Shelf ideas · underweight sectors" summary={cands.length}>
+        <BVFold title="Ideas · underweight sectors" summary={cands.length}>
           <div style={WV_NOTE}>
             Research candidates, not tied to any holding — and not personal advice.
           </div>
@@ -172,13 +175,13 @@ function WeeklyView({ data }) {
                 <span style={{ float: 'right', font: '700 12px "JetBrains Mono", monospace',
                   color: 'var(--ink-2)' }}>{Math.round(c.conviction * 100)}%</span>
               ) : null}
-              {c.thesis ? <div style={WV_WHY}>{c.thesis}</div> : null}
+              {c.thesis ? <div style={WV_WHY}>{window.saPlainWords(c.thesis)}</div> : null}
               {c.entry_low && c.entry_high ? (
                 <div style={{ ...WV_WHY, color: 'var(--ink-3)',
                   font: '600 11px "JetBrains Mono", monospace' }}>
                   entry {Number(c.entry_low).toFixed(0)}–{Number(c.entry_high).toFixed(0)}
                   {c.invalidation_level
-                    ? ` · invalid below ${Number(c.invalidation_level).toFixed(0)}` : null}
+                    ? ` · not bought at or below ${Number(c.invalidation_level).toFixed(0)}` : null}
                 </div>
               ) : null}
             </div>

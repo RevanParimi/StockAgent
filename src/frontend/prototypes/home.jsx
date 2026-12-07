@@ -248,10 +248,11 @@ function TopNav({ active, onNav, search, setSearch }) {
     }, 350);
   };
 
-  // PR-040: a member's screens are Today, Portfolio and Ask (the chat).
+  // PR-040, PR-010: a member's screens are Today, Portfolio, Ideas and Ask (the chat).
   const navLinks = [
     { screen:'home',       label:'Today',      icon:<Icon.Home size={17}/> },
     { screen:'portfolio',  label:'Portfolio',  icon:<Icon.Briefcase size={17}/> },
+    { screen:'ideas',      label:'Ideas',      icon:<Icon.Compass size={17}/> },
     { screen:'ask',        label:'Ask',        icon:<Icon.Sparkles size={17}/> },
   ];
   // The owner's Operator menu (PR-001 keeps these from members; PR-040 loads
@@ -867,7 +868,7 @@ function WatchlistPane({ onAnalyze }) {
           <thead>
             <tr style={{ fontSize:11, textTransform:'uppercase', color:'var(--ink-3)', letterSpacing:'.1em' }}>
               <th style={th}>Ticker</th><th style={th}>Price</th><th style={th}>Change</th>
-              <th style={th}>Score</th><th style={th}>Verdict</th><th style={{...th, textAlign:'right'}}>Action</th>
+              <th style={th}>Score</th><th style={th}>Our view</th><th style={{...th, textAlign:'right'}}>Action</th>
             </tr>
           </thead>
           <tbody>
@@ -910,6 +911,8 @@ function WatchlistPane({ onAnalyze }) {
           );
         })}
       </div>
+      {/* PR-010: after both the table and the phone's cards, so it follows what it explains. */}
+      <div className="sa-view-meanings" style={{ padding:'10px 24px 4px', fontSize:11, color:'var(--ink-3)', lineHeight:1.6 }}>{window.SA_VIEW_MEANINGS}</div>
     </div>
   );
 }
@@ -989,7 +992,7 @@ function TrendingPane({ onAnalyze }) {
                   </div>
                   {t.verdict && (
                     <div style={{ fontSize:11, color:'var(--ink-3)', marginTop:2 }}>
-                      Verdict: <strong style={{ color:'var(--ink-2)' }}>{t.verdict}</strong>
+                      Our view: <strong style={{ color:'var(--ink-2)' }}>{t.verdict}</strong>
                       {t.runAt && <span style={{ marginLeft:8 }}>· {new Date(t.runAt).toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</span>}
                     </div>
                   )}
@@ -1387,10 +1390,10 @@ function AnalysisResultDrawer({ state, onClose }) {
                 </div>
               )}
 
-              {/* Conviction drivers + top risks */}
+              {/* Confidence drivers + top risks */}
               <div className="analysis-2col" style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:16 }}>
                 <div>
-                  <div className="eyebrow" style={{ marginBottom:8, color:'var(--buy-strong)' }}>Conviction drivers</div>
+                  <div className="eyebrow" style={{ marginBottom:8, color:'var(--buy-strong)' }}>Confidence drivers</div>
                   <div style={{ display:'flex', flexDirection:'column', gap:6 }}>
                     {(report.conviction_drivers||[]).slice(0,4).map((d,i) => (
                       <div key={i} style={{ display:'flex', gap:8, alignItems:'flex-start',

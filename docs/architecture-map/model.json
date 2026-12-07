@@ -2339,6 +2339,38 @@
   },
   {
    "imports": [
+    "core/config/prompts/shared/company_events.py",
+    "core/config/settings/__init__.py",
+    "core/delivery/brief.py",
+    "core/events/classify.py",
+    "core/events/sources.py",
+    "core/portfolio/cases.py",
+    "core/portfolio/explain.py",
+    "core/portfolio/plain_words.py",
+    "services/clients/llm_client.py",
+    "src/backend/shared/schemas/events.py"
+   ],
+   "lines": 670,
+   "owner": "M1.5",
+   "path": "scripts/role_bench.py"
+  },
+  {
+   "imports": [
+    "core/config/settings/__init__.py",
+    "core/delivery/brief.py",
+    "core/events/feed.py",
+    "core/events/sources.py",
+    "core/intelligence/rl/nse_calendar.py",
+    "core/portfolio/cases.py",
+    "core/portfolio/explain.py",
+    "core/portfolio/store.py"
+   ],
+   "lines": 158,
+   "owner": "M1.5",
+   "path": "scripts/role_bench_collect.py"
+  },
+  {
+   "imports": [
     "core/config/settings/__init__.py",
     "core/discovery/price_view.py",
     "core/discovery/shelf.py",
@@ -5537,7 +5569,9 @@
       "src/backend/shared/clients/__init__.py",
       "src/backend/shared/clients/llm_client.py",
       "scripts/model_bench.py",
-      "scripts/reasoning_bench.py"
+      "scripts/reasoning_bench.py",
+      "scripts/role_bench.py",
+      "scripts/role_bench_collect.py"
      ],
      "id": "M1.5",
      "logic": [
@@ -5590,6 +5624,8 @@
      "python_files": [
       "scripts/model_bench.py",
       "scripts/reasoning_bench.py",
+      "scripts/role_bench.py",
+      "scripts/role_bench_collect.py",
       "services/clients/__init__.py",
       "services/clients/llm_client.py",
       "services/clients/llm_failures.py",
@@ -11296,7 +11332,7 @@
   ]
  },
  "stamp": {
-  "commit": "c8d3cddafbd9838fd3b0afab3ca4fb24d01b5680",
+  "commit": "a517cffe2b4dd96b4c381bac75eb7e420991fecb",
   "uncommitted_code": true
  },
  "stores": [

@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "PR-012",
+  "active_task": null,
   "next_task": null,
-  "next_phase": "7 Dec 18:40: PR-012 stage 1, the role bench, built on story/PR-012 (64517c5), review_required. Next: its fresh review (REVIEW.md, a session that did not build it). Stage 2 (collect, label, run, blind score, config) at the owner's word 'run the PR-012 bench'. Reads due soon: PR-005-W1 (9 Dec), FIX-040/041/049-W1, PR-036-W5 (10 Dec). TOKEN-4, FIX-042 and ATLAS-7 wait for the owner. After the 14 Dec review: PR-020, PR-019, PR-044, PR-032. Read HANDOFF.md.",
+  "next_phase": "7 Dec 19:20: PR-012 stage 1 accepted by its fresh review (64517c5, merged as b49a2f9); stage 2 waits for 'run the PR-012 bench' and starts with the card's R1 to R5. Reads due: PR-005-W1 (9 Dec), FIX-040/041/049-W1, PR-036-W5 (10 Dec). FIX-042, TOKEN-4, ATLAS-7 wait for the owner. After the 14 Dec review: PR-020, PR-019, PR-044, PR-032; then STATE order. Read HANDOFF.md.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-053-W1", "story": "FIX-053", "due_ist": "a week after the first push that carries FIX-053 (576409a; the window from Tue 8 Dec 2026 00:10, so from Tue 15 Dec); deadline Fri 18 Dec 2026", "status": "pending", "check": "Read-only (evidence/FIX-053-review.md, 'Decision and follow-up'): analysis_data/fix053/promote_probe.py piped through railway ssh (counts only; write it again from the receipt if missing), and one anonymous GET /discovery/shelf. Pass: (a) the deployed revision contains 576409a; (b) the anonymous read answers 401 (sign-in still required); (c) shelf_events.jsonl holds no 'promoted' event by a member's account since the deploy. Fail: a FIX card.", "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/FIX-053-review.md (a 'Production' section) and STATE/HANDOFF"},
@@ -4587,7 +4587,7 @@
       "points": 3,
       "priority": "P2",
       "scope": "planned",
-      "status": "review_required",
+      "status": "blocked",
       "origin": "docs/audit/2026-10-11-product-results-review.md",
       "depends_on": [
         "PR-007"
@@ -4596,13 +4596,13 @@
       "review_lane": "decision path: role (b)'s model labels company items, and a high negative NSE filing can sell a holding through PR-009; a fresh-session review (AGENTS.md step 4), once for the bench and once for the config the run decides",
       "sequencing_note": "Product results track, owner request 2026-10-11 (review docs/audit/2026-10-11-product-results-review.md): placed right after SA-011 in STATE order so 'continue' selects it ahead of the remaining SA reliability/learning stories. Order: FIX-007, PR-001, PR-002, PR-003, SA-050, SA-051, PR-004, PR-006, PR-011, PR-009, SA-048, SA-049, PR-005, PR-007, PR-008, PR-010, PR-012 (PR-011 moved up to follow PR-006 and made P1 on 2026-10-12, owner: 'I need more data'; order confirmed by the owner 2026-10-12: 'ya continue on the new order').",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/PR-012-implementation.md",
-      "review_receipt": null,
-      "reviewed_revision": null,
+      "review_receipt": "docs/planning/PI-2026-09/evidence/PR-012-review.md",
+      "reviewed_revision": "64517c5 (stage 1, the bench; merged to main as b49a2f9)",
       "production_verification": {
         "status": "not_started",
         "evidence": null
       },
-      "blocked_reason": null
+      "blocked_reason": "Stage 1 (the bench) accepted 7 Dec by its fresh review (merged as b49a2f9). Stage 2 waits for the owner's word ('run the PR-012 bench'): first R1 to R5 of the card's routed input, with tests, on story/PR-012; then the collection, labels by a session that did not build the bench, the run, the owner's blind scores, decide, config, a fresh review. Another ready card may proceed meanwhile."
     },
     {
       "id": "FIX-014",
@@ -6452,6 +6452,7 @@
     {"date": "2026-12-07", "event": "TOKEN-5 pilot run (autopilot 1207-1337-p3, Sonnet 5.5): fifth Opus check accepted (88 harness tests); 12 sessions, 3 counted (all lean; 9 full lacked claude-artifacts); N at least 43 whatever the rest showed, so parity cannot be proven and the full start is kept. Handed over at the context budget before the study update, the suite and closing (evidence/TOKEN-5.md)."},
     {"date": "2026-12-07", "event": "TOKEN-5 DONE, light lane, accepted without a fresh-session review (autopilot 1207-1537-p4, Sonnet 5.5; evidence/TOKEN-5.md): parity not proven (3 of 12 runs counted, none to compare; the pilot did not complete), the full start is kept, LEAN_START stays off. Study section 8.6 written. Phase 4's 'N at least 43 whatever the rest showed' corrected: it holds only while FIX-046 stays in the plan. TOKEN-3 set in_progress, to close by this result. Not pushed by the phase."},
     {"date": "2026-12-07", "event": "FIX-051-W1, LOG-2-W1, PR-015-W1, CLEAN-005-W1 and FIX-033-W1 read and PASSED (autopilot 1207-1717-p6, Sonnet 5.5, light, records only; read-only at the owner's standing word, CLAUDE.md section 9; output analysis_data/watches-2026-12-07.txt). FIX-033: one record miss, no money effect (B-225). FIX-051, PR-015, CLEAN-005 and FIX-033 verified; the five rows to the history archive, their watches removed."},
-    {"date": "2026-12-07", "event": "PR-012 stage 1 implemented (autopilot 1207-1723-p7, Opus 5.5, decision path): scripts/role_bench.py (three roles on the product's own prompts and checks; the card's rule; blind sheet; sanitized report) and scripts/role_bench_collect.py (read-only inputs), FIX-021's T1 test; on story/PR-012 64517c5, nothing run or spent. review_required; the run waits for the owner's word."}
+    {"date": "2026-12-07", "event": "PR-012 stage 1 implemented (autopilot 1207-1723-p7, Opus 5.5, decision path): scripts/role_bench.py (three roles on the product's own prompts and checks; the card's rule; blind sheet; sanitized report) and scripts/role_bench_collect.py (read-only inputs), FIX-021's T1 test; on story/PR-012 64517c5, nothing run or spent. review_required; the run waits for the owner's word."},
+    {"date": "2026-12-07", "event": "PR-012 stage 1 reviewed (autopilot 1207-1905-p8, Opus 5.5, fresh session): accepted at 64517c5, merged to main as b49a2f9 (evidence/PR-012-review.md). One medium (role (b)'s rule can pick a model with more false high negatives) and four low findings, routed to stage 2 as R1 to R5 on the card. Status blocked: stage 2 waits for the owner's word."}
   ]
 }

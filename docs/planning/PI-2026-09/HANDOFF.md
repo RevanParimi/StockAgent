@@ -2,9 +2,9 @@
 
 ## Now
 
-- **PR-012 stage 1 built 7 Dec** ([receipt](evidence/PR-012-implementation.md)): the role bench on
-  `story/PR-012` (`64517c5`); nothing run or spent. **Next:** its fresh review. TOKEN-3 done: the
-  lean start stays off; TOKEN-4 waits for your word.
+- **PR-012 stage 1 accepted 7 Dec** ([review](evidence/PR-012-review.md)): the role bench, merged
+  as `b49a2f9`; nothing run. Stage 2 starts with the card's R1 to R5. TOKEN-3 done: the lean
+  start stays off; TOKEN-4 waits for your word.
 - **FIX-053 accepted 7 Dec** (`576409a`, not deployed; `W1` 15 Dec). **FIX-054 done** (not pushed; CI
   red until it is).
 - **SA-042 done 6 Dec** ([review](evidence/SA-042-review.md); B-214): the witness, off
@@ -34,7 +34,7 @@
   19:00-23:30 IST): say **"run the FIX-042 replay"**. It counts the scores crossing the 0.55 floor
   and the BUY verdicts that change ([receipt](evidence/FIX-042-implementation.md)). Silence leaves
   FIX-042 waiting.
-- **PR-012's bench, after its review:** say **"run the PR-012 bench"**: a read of production for
+- **PR-012's bench (reviewed 7 Dec):** say **"run the PR-012 bench"**: a read of production for
   inputs, up to 20 Serper searches, about 240 model calls (about $0.50, capped at $3); then you
   score 10 explanations blind ([receipt](evidence/PR-012-implementation.md)).
 - **TOKEN-4, the 250K context budget (7 Dec):** say **"park TOKEN-4"** (recommended) or **"run

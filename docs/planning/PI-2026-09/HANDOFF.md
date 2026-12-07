@@ -1,13 +1,13 @@
-# Current handoff - 2026-12-07 (watches passed; sign in on account a by 7 Dec)
+# Current handoff - 2026-12-07 (TOKEN-5 harness built, fixes owed)
 
 ## Now
 
-- **FIX-053 accepted 7 Dec** ([review](evidence/FIX-053-review.md)): only you or the machine key
-  may promote a shelf idea; a member gets 403. Merged as `576409a`, not deployed (`W1` 15 Dec).
-  **Next:** the reads due 8 Dec (`FIX-051-W1`, `LOG-2-W1`, `PR-015-W1`), then TOKEN-5 (your 7 Dec
-  word: the replay pilot, [card](stories/TOKEN-5.md)), then PR-012.
-- **FIX-054 done 7 Dec** ([receipt](evidence/FIX-054.md); light): on a phone the chat orb covered a
-  page's last button. Not pushed: CI stays red until it is (`W1`). PR-010 is deployed (`W1`).
+- **TOKEN-5 in progress** ([receipt](evidence/TOKEN-5.md); light): the harness is built
+  (`autopilot/replay.py`, 52 tests; Opus check: pass 2 accepts with fixes); plan committed. **Next, before a counted run:** R1 add `--remote-control`, prove a full `--check`
+  trial shows the Artifact tools; R2 gate 3 on removed-tool names; R3 DONE check; R4 clean stale
+  sessions; Opus re-check; then `replay.py next --max 4` a phase.
+- **FIX-053 accepted 7 Dec** (`576409a`, not deployed; `W1` 15 Dec). **FIX-054 done** (not pushed; CI
+  red until it is). **After TOKEN-5:** the 8 Dec reads, PR-012.
 - **SA-042 done 6 Dec** ([review](evidence/SA-042-review.md); B-214): the witness, off
   until you set `HC_PING_KEY` (`W1`). **Asked:** Healthchecks.io + Telegram
   ([runbook](../../modules/M12-witness-runbook.md)) or a devops-product channel?

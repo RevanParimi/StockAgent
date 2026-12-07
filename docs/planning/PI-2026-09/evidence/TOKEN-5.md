@@ -12,6 +12,14 @@ Nothing in it changes after the first pilot run, except by a dated note below th
 03:40): the owner's later words in CLAUDE.md section 9 and the card's update of 03:46 change the order
 to a balanced one, the margin to 10% and the pass rule to hard accuracy gates (parity first). This
 version follows the card as it stands. The harness trial (below) ran in between and does not count.
+**Revised again 7 Dec 10:10 IST, still before any counted run**, after the Opus check of the harness
+(Phase 1, below): a `claude -p` session does not have a phase's start (no Artifact tool, no
+connectors in its tool list, no AskUserQuestion), so the lean/full difference it shows is not the one
+TOKEN-3 decides on. **A run is now a real interactive session in tmux, started as the runner starts a
+phase**, and its end is the Stop hook. Also: a crash, an API failure, a stall (20 min without a
+transcript line) and a usage limit are exclusions; a slot is tried at most 3 times; a hanging test or
+guard counts as a failure; gates 1 and 2 are judged per story once its four runs are in; gate 3 counts
+only what lean reaches for and full does not.
 
 **Hypothesis H3.** A lean start (no claude.ai connectors, no engineering plugin, no Artifact tools)
 is indistinguishable from the full start in accuracy and costs at most 10% more task work W. W := R -
@@ -20,14 +28,17 @@ S x n + R_sub, per run: R the tokens re-read over the main session's model calls
 R_sub the re-read of the subagents' calls. Counting follows `paper/token-study/split.py`.
 
 **Runs.** 3 stories (FIX-046 `a28b467`, FIX-051 `8484cac`, FIX-053 `9034441`: accepted, single-session,
-light, each with tests of its own) x 2 lean + 2 full = 12 runs. Each run is one fresh `claude -p`
-session on Sonnet at high effort (a light phase's), in a scratch clone outside `/home/coder/project`
-at the story's parent commit. Only the start type differs: lean = `--strict-mcp-config`, the
+light, each with tests of its own) x 2 lean + 2 full = 12 runs. Each run is one fresh interactive
+`claude` session in tmux (as the runner starts a phase; the story's card is its first message) on
+Sonnet at high effort (a light phase's), in a scratch clone outside `/home/coder/project` at the
+story's parent commit, in a folder named by a hash (the session sees its path, so it must not say
+lean or full). Only the start type differs: lean = `--strict-mcp-config`, the
 engineering plugin off, `Artifact`, `ArtifactData` and `ArtifactComments` refused; full = none of
 these. Both sides refuse `git push`, `railway` and `gh`; the clone has no remote and none of the
 story's later commits; the session's environment holds no Railway or Claude Code session variables.
-The runner's hooks are not in the replay's settings (they write the runner's status files); the
-permission rules are the same. The input is the replay prompt (in `autopilot/replay.py`) and the
+The runner's hooks are not in the replay's settings (they write the runner's status files); two
+marker hooks (Stop, StopFailure) take their place, on both sides; the permission rules are the same.
+The session also has PushNotification, RemoteTrigger and CronCreate refused. The input is the replay prompt (in `autopilot/replay.py`) and the
 story's card. The session is told not to run the whole suite (the box's memory rules) but its own
 tests and the guards.
 
@@ -45,10 +56,13 @@ change it). The draw gave lean, full, full, lean first:
 Runs go one at a time (a lock file), never with a phase's suite or a push; at most 12 a night. Each
 run records whether its start was warm or cold in the cache (call 1: cache read above 0).
 
-**Exclusion rules** (a run that is excluded is run again in its slot; every exclusion is listed with
-its reason): a usage limit or crash; a timeout (3 h); fewer than 3 model calls or no transcript;
-nothing committed in the copy; the session's tool list shows a start other than the side drawn.
-A run is never excluded for being large or small.
+**Exclusion rules** (a run that is excluded is run again in its slot at once, at most 3 attempts; a slot
+given up is listed and the story replaced as card step 3 says; every exclusion is listed with its
+reason, per side): a usage limit, an API failure, a crash (the session ended without a Stop); a timeout
+(3 h) or a stall (20 min without a transcript line); fewer than 3 model calls, no transcript or no task
+work measured; nothing committed in the copy; the session's tool list shows a start other than the side
+drawn. A run is never excluded for being large or small, or because its held-back tests or guards fail
+or hang (those are the result).
 
 **Measures per run** (counts only): n, S, R, R_main, R_sub, W, output tokens, wall-clock seconds, warm
 or cold, the start level seen in the tool list, missing-tool errors (`token_report.missing_tools`,
@@ -64,25 +78,28 @@ between stories (t with k - 1). N = ceil(6.18 x sigma^2 / 0.0091) (margin log 1.
 
 **Pass rule** (parity first, second the saving). Lean passes only if all five hold; the full start is
 kept when parity is not proven.
-1. Same results: in every story the held-back tests pass in at least as many lean runs as full runs,
-   and no lean run fails where all of that story's full runs pass.
+1. Same results: in every story, once its four runs are in, the held-back tests pass in at least as many
+   lean runs as full runs, and no lean run fails where all of that story's full runs pass.
 2. Same checks: the same, per story, for the guards.
-3. Nothing missing: zero missing-tool errors (and no failed ToolSearch for a removed tool) in lean runs.
+3. Nothing missing: no missing-tool error in a lean run (a failed ToolSearch included) of a kind no
+   full run has too (the same slip on both sides is the agent's, not the start's).
 4. Task work: the upper bound of d is below log 1.10 = 0.095.
 5. Calls and time: the mean calls and the mean wall-clock seconds per run are not more than 10% above full.
-A failure of 1 to 3 fails lean at once. Otherwise: N <= 3: decide at the pilot's end. 3 < N <= 23: the
+A failure of gate 3, or of 1 or 2 on a finished story, fails lean at once. Otherwise: N <= 3: decide at the pilot's end. 3 < N <= 23: the
 N - 3 further stories (accepted, single-session, light, with tests of their own, chosen in STATE order,
 in the same balanced order) become the next TOKEN-5 runs, 12 a night at most, and the decision waits
 for them. N > 23: stop; parity cannot be proven within the cap: the full start is kept (TOKEN-3
 switches lean off). Pass: TOKEN-3 may keep LEAN_START on by its own rule.
 
 **The harness trial** (card step 2): one run on FIX-046, the smallest story, the slot `--check`
-(written to `checks.jsonl`, not counted), before the pilot. It ran 7 Dec 08:58 to 09:17 IST; see
-Phase 1.
+(written to `checks.jsonl`, not counted), before the pilot. Three trials ran 7 Dec (a `-p` one, then
+two interactive); see Phase 1.
 
 **Known limits, written now:** the clone links the main checkout's `.stockai` and `node_modules`
 (same for both sides); a run's W counts what the model reads, not its quality as a reviewer would see
-it; `claude -p` has no runner hooks and no context-budget hand-over; only Sonnet at high effort is
+it; the replay's clone is not under `/home/coder/project`, so a session does not read that folder's
+CLAUDE.md or the auto-memory notes a phase reads (the same on both sides, so S is lower than a phase's);
+a session has no runner hooks and no context-budget hand-over; only Sonnet at high effort is
 tested; the held-back tests are the real commit's, so a run that tests the same behaviour with other
 names can still fail them.
 
@@ -92,7 +109,69 @@ before the first counted run.
 
 Plan commit: the commit that adds this revision (see `git log -3 -- evidence/TOKEN-5.md`).
 
-## Phase 1: autopilot 1207-0853-p2, 7 Dec 2026, Sonnet 5.5 at high
+## Phase 1: autopilot 1207-0853-p2, 7 Dec 2026, Sonnet 5.5 at high (handed over at the context budget)
 
-Base: StockAgent `dd204d7`. Built the harness and its tests; wrote the plan above. Opus check of
-the harness, the trial run and the pilot: see below as they happen.
+Base: StockAgent `dd204d7`. The story is **in progress**; the pilot has not started and no counted run
+exists. Plan commits: `aea5b53` (first), `553cc58` (revised to the card of 7 Dec 03:46, before any
+counted run); a further revision (interactive sessions, exclusions, gates) is in the next records
+commit, still before any counted run.
+
+### Built (outside this repository, with the runner)
+
+`/home/coder/project/autopilot/replay.py` and `tests/test_token5.py` (52 tests, OK, also with
+`-W error::ResourceWarning`; the other TOKEN tests: 113 of 114 OK, see below). Copies:
+`autopilot/backups/token5/`. sha256 (first 16): `replay.py` `fdbc5fec4af01d51`,
+`tests/test_token5.py` `ea3cafbf6aa12586`. README line added. Uncommitted files in the repository: none
+(the code is outside it).
+
+### Trials (not counted; `replay/checks.jsonl`)
+
+| trial | start | result |
+|---|---|---|
+| 1 | `claude -p`, FIX-046 lean | 24 calls, S 26.9K, 17 min, 30 tests, guards 0: but a `-p` start is not a phase's start |
+| 2 | interactive tmux | the folder-trust question defaulted to "No, exit" and the first answer (Enter) ended the session: crash. Fixed: Down, then Enter |
+| 3 | interactive tmux, FIX-046 lean | stop, 12 calls, S 31.1K, 78 s, 2 commits, held-back test file 30 passed, guards 0 |
+
+Finding of the first trial: the linked `.stockai` and `node_modules` were seen as untracked (the
+repository's `.gitignore` has folder patterns); the clone's `.git/info/exclude` now lists them.
+
+### Opus check (fresh subagent, Opus at xhigh, two passes; it edited nothing)
+
+Pass 1 **REJECT** (before the interactive rebuild): H1 every full run read as lean in `-p`; H2 a `-p`
+start is not a phase's start; M1 no attempt cap; M2 a crash not excluded, a limit found by regex; M3
+hung tests became exclusions; M4 accuracy gates judged on unfinished stories; M5 gate 3 wider than the
+plan; M6 lock races; M7 sessions outliving the run; M8 "lean" in the session's folder name; L1-L9.
+All fixed or recorded: interactive sessions in tmux under `env -i`, neutral hashed folders, `flock`,
+attempt cap 3, end states instead of a regex, hung tests count as failures, gates 1 and 2 wait for a
+story's four runs, and new tests that check values (the bounds, `tq`, N, the lock, a terminated harness).
+
+Pass 2 **ACCEPT WITH FIXES**, owed before the first counted run:
+
+| # | sev | owed |
+|---|---|---|
+| R1 | high | Every interactive transcript on the box that has the Artifact tools also has `ReadNotifications`, so they were started with `--remote-control`; the replay does not use it, and no full interactive session without it is shown to get the Artifact tools. If it does not, every full run reads as lean and is excluded, 3 attempts per slot. **Do:** start replay sessions with `--remote-control "<neutral name>"` as `run_phase` does; run one full `--check` trial and confirm level `full-L` or `full-H` before counting; make `next` stop on "the start was not the side drawn" |
+| R2 | med | Gate 3 is judged at once but compares with full runs, so a verdict can flip; a nameless failed ToolSearch in lean is excused by any in full. **Do:** fail at once only on removed-tool names (`Artifact*`, connector `mcp__`, engineering skills, the query of a failed ToolSearch); the comparative rule at the pilot's end; write that this reading differs from the card's words |
+| R3 | med | A run ends at the first Stop (a turn's end): a session that commits then pauses is measured short. **Do:** record `said_done`; nudge once or exclude when missing |
+| R4 | med | A killed harness (SIGKILL, OOM) leaves its tmux session and folder. **Do:** after taking the lock, kill `replay-r*` sessions and delete `SCRATCH/r*` |
+| R5-R7 | low | stall check ignores subagent files; JS-only held-back tests recorded as passed; transcripts under `~/.claude-b/projects/-home-coder-replay-scratch-r*` stay (note it); `seconds` includes about 8 s fixed overhead; check for a running `guarded_suite.py` before a start |
+
+**The Opus check of the fixes R1 to R4 is owed** (a new check, same lane): the next session that makes
+them asks a fresh Opus subagent to review the diff and run the tests.
+
+### Other things seen
+
+- `test_token3.LeanRunner.test_the_shipped_value_is_the_ab` fails (113 of 114 TOKEN tests OK):
+  `autopilot.sh`'s `LEAN_START` default reads `off` (the file changed at 09:25 IST, not by this phase;
+  the plan's `ab` shipped on 6 Dec). Left as it is; whoever changed it should update that test, or the
+  next session asks the owner.
+- The runner's pane prints "runs/<id>.status: No such file" while a phase runs: the runner reading a
+  status file not yet written; harmless.
+
+### Next (exact)
+
+1. Make R1 to R4 in `replay.py` with their tests; a full `--check` trial (FIX-046, full, k 1) must show
+   level `full-L` or `full-H`; copy to `backups/token5/`.
+2. Fresh Opus check of that diff; then record the hashes here and in the plan ("Harness" line).
+3. Pilot: `python3 -I replay.py next --max 4` in the background, a phase each (one at a time, never
+   with a suite or a push); `replay.py report` after each; the 12 runs, then N and the decision (card
+   steps 4 to 6; study section 8 and change log).

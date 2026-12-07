@@ -364,8 +364,9 @@ button { font-family: inherit; cursor: pointer; }
   .mobile-bottom-icon { display: flex; align-items: center; }
   .mobile-bottom-label { line-height: 1; }
 
-  /* push page content above the nav bar */
-  main { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)) !important; }
+  /* push page content above the nav bar and the orb: the orb below covers 84px to 136px above
+     the bottom edge, so each page's last button can be scrolled clear of it (FIX-054) */
+  main { padding-bottom: calc(148px + env(safe-area-inset-bottom, 0px)) !important; }
 
   /* move sphere orb above the nav bar */
   .sphere-orb { bottom: 84px !important; }

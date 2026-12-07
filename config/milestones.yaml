@@ -864,6 +864,16 @@ watches:
     deadline: 2027-01-05
     action: "STATE pending_production_checks, row FIX-052-W1, has the command and the pass rule."
 
+  - id: FIX-054-W1
+    story: FIX-054
+    title: "CI is green again on the push that carries FIX-054, and the app is up"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-08
+    due: 2026-12-08
+    deadline: 2026-12-10
+    action: "STATE pending_production_checks, row FIX-054-W1, has the command and the pass rule."
+
   - id: PR-010-W1
     story: PR-010
     title: "The four member screens, in plain words"

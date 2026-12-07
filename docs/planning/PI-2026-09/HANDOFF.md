@@ -2,10 +2,9 @@
 
 ## Now
 
-- **PR-010 done 7 Dec** ([receipt](evidence/PR-010-implementation.md); light): Ideas screen, plain
-  words, holding cases; deployed 7 Dec (`W1`); CI red. **Next:** [FIX-054](stories/FIX-054.md)
-  (the Ideas phone test), then [FIX-053](stories/FIX-053.md) (a member can promote a shelf idea;
-  B-220).
+- **FIX-054 done 7 Dec** ([receipt](evidence/FIX-054.md); light): on a phone the chat orb covered a
+  page's last button. Not pushed: CI stays red until it is (`W1`). PR-010 is deployed (`W1`).
+  **Next:** [FIX-053](stories/FIX-053.md) (a member can promote a shelf idea; B-220).
 - **SA-042 done 6 Dec** ([review](evidence/SA-042-review.md); B-214): the witness, off
   until you set `HC_PING_KEY` (`W1`). **Asked:** Healthchecks.io + Telegram
   ([runbook](../../modules/M12-witness-runbook.md)) or a devops-product channel?
@@ -28,7 +27,7 @@
 - **Order (your 5 Dec word):** FIX-042 at its word; TOKEN-4 once TOKEN-3 is decided; after the
   14 Dec review PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.
 - **Git:** `origin/main` = `5289edd` (deploy SUCCESS; `/health` 200; CI red, run 47722638904);
-  two commits await a push. FIX-042's code is on `story/FIX-042`.
+  three commits await a push (window 8 Dec 00:10). FIX-042's code is on `story/FIX-042`.
 
 ## Waits for you
 

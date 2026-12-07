@@ -540,6 +540,36 @@ test('on a phone the watchlist’s meanings follow the cards they explain', asyn
   } finally { await phone.context.close(); }
 });
 
+// FIX-054: the chat orb floats over the page. At the end of a page nothing a member can tap may lie
+// under it or under the bottom bar, since no further scrolling would bring it out.
+test('on a phone no control at the end of a page lies under the chat orb or the bottom bar', async () => {
+  const api = liveApi({ ...WORDY, '/discovery/shelf': json(SHELF) });
+  const phone = await openApp(browser, { user: MEMBER, api, viewport: { width: 390, height: 860 } });
+  try {
+    await settled(phone.page);
+    for (const [screen, marker] of [['home', /Qwatch guided higher/], ['portfolio', /QHOLD/], ['ideas', /QIDEAA/]]) {
+      await goTo(phone.page, screen);
+      await shown(phone.page, marker);
+      const found = await phone.page.evaluate(() => {
+        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+        const floating = ['.sphere-orb', '.mobile-bottom-nav'].map(s => document.querySelector(s).getBoundingClientRect());
+        const meets = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+        const controls = [...document.querySelectorAll('button, a[href], input, select, textarea, summary')]
+          .filter(el => !el.closest('.sphere-orb, .mobile-bottom-nav') && el.getClientRects().length);
+        return {
+          heights: floating.map(r => r.height),
+          askWhy: document.querySelectorAll('.sa-ask-why').length,
+          covered: controls.filter(el => floating.some(r => meets(el.getBoundingClientRect(), r)))
+            .map(el => (el.innerText || el.getAttribute('aria-label') || el.tagName).trim()),
+        };
+      });
+      assert.ok(found.heights.every(h => h > 0), `${screen}: the orb and the bar are on screen`);
+      if (screen === 'ideas') assert.equal(found.askWhy, 2, 'both ideas offer Ask why');
+      assert.deepEqual(found.covered, [], `${screen}: covered at the end of the page`);
+    }
+  } finally { await phone.context.close(); }
+});
+
 test('no member screen shows an internal word', async () => {
   const app = await openApp(browser, { user: MEMBER, api: liveApi({ '/discovery/shelf': json(SHELF), '/analyse': json(REPORT), ...WORDY }) });
   try {

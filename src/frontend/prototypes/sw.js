@@ -23,7 +23,9 @@
 // HTML briefs' order; drop the cached brief view without it.
 // v15 (PR-010): the Ideas screen, plain words in member copy and each holding's written
 // case; drop the cached screens without them.
-const VERSION = 'v15';
+// v16 (FIX-054): room under each page on a phone, so the chat orb does not cover
+// its last button; drop the cached stylesheet without it.
+const VERSION = 'v16';
 const SHELL_CACHE = `sa-shell-${VERSION}`;
 const RUNTIME_CACHE = `sa-runtime-${VERSION}`;
 

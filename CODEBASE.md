@@ -501,15 +501,15 @@ The pipeline also runs automatically: `scheduler_api._review_task` event-trigger
 
 ### Discovery — Compass Phase B (`/discovery/*`)
 
-Auth mirrors the portfolio pattern (optional `X-Scheduler-Key`; lockdown deferred — user decision 2026-07-06).
+Reads need a session; every write is owner or machine key (`require_owner`). The shelf is one list for every account, so a member may not promote or drop an idea; a member adds a stock to their own watchlist through `/portfolio/watchlist`.
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
-| GET | `/discovery/shelf` | optional key | Discovery Shelf — active/promoted/dropped ideas with conviction, entry zone, invalidation level, paper-review status. |
-| GET | `/discovery/screen/latest` | optional key | Most recent weekly `ScreenResult` (candidates, rejected gates, dark signals, degraded checks). 404 until a screen has run. |
-| POST | `/discovery/run` | optional key | Trigger a full discovery cycle now (sync → screen → dives → shelf → paper reviews). 202, background. |
-| POST | `/discovery/shelf/{symbol}/promote` | optional key | One-command promote a shelf idea to the watchlist (`source="discovery"`, weekly cadence). 404 if not an active idea. |
-| DELETE | `/discovery/shelf/{symbol}` | optional key | Drop a shelf idea (`reason="manual_api"`). 404 if not an active idea. |
+| GET | `/discovery/shelf` | session | Discovery Shelf — active/promoted/dropped ideas with conviction, entry zone, invalidation level, paper-review status. |
+| GET | `/discovery/screen/latest` | session | Most recent weekly `ScreenResult` (candidates, rejected gates, dark signals, degraded checks). 404 until a screen has run. |
+| POST | `/discovery/run` | owner or machine key | Trigger a full discovery cycle now (sync → screen → dives → shelf → paper reviews). 202, background. |
+| POST | `/discovery/shelf/{symbol}/promote` | owner or machine key | One-command promote a shelf idea to the caller's watchlist (the owner's for the key; `source="discovery"`, weekly cadence) and the managed list. The idea leaves every account's idle-cash buying. A member gets 403. 404 if not an active idea. |
+| DELETE | `/discovery/shelf/{symbol}` | owner or machine key | Drop a shelf idea (`reason="manual_api"`). 404 if not an active idea. |
 
 ### Company events (`/events/*`)
 

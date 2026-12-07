@@ -2,9 +2,9 @@
 
 ## Now
 
-- **TOKEN-3 done 7 Dec** ([receipt](evidence/TOKEN-3.md)): **the lean start stays off** (TOKEN-5: parity
-  not proven, 3 of 12 runs counted). TOKEN-4 waits for your word. No code is uncommitted; no Opus
-  check owed. **Next:** PR-012.
+- **PR-012 stage 1 built 7 Dec** ([receipt](evidence/PR-012-implementation.md)): the role bench on
+  `story/PR-012` (`64517c5`); nothing run or spent. **Next:** its fresh review. TOKEN-3 done: the
+  lean start stays off; TOKEN-4 waits for your word.
 - **FIX-053 accepted 7 Dec** (`576409a`, not deployed; `W1` 15 Dec). **FIX-054 done** (not pushed; CI
   red until it is).
 - **SA-042 done 6 Dec** ([review](evidence/SA-042-review.md); B-214): the witness, off
@@ -20,8 +20,7 @@
 - **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner cannot be switched off
   yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
 - **Unread:** `LOG-2-W2`, `W3`; `PR-005-W1` (9 Dec).
-  **Passed 7 Dec:** `PR-014-D1` (B-216), `FIX-015-W1`, `PR-013-W1`, `PR-016-W1`, `SA-035-W1`,
-  `FIX-051-W1`, `LOG-2-W1`, `PR-015-W1`, `CLEAN-005-W1`, `FIX-033-W1` (B-225).
+  **Passed 7 Dec:** ten watches, `PR-014-D1` among them (STATE history; B-216, B-225).
 - **Order (your 5 Dec word):** FIX-042 at its word; TOKEN-4 at your word; after the
   14 Dec review PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.
 - **Git:** `origin/main` = `5289edd` (deploy SUCCESS; `/health` 200; CI red, run 47722638904);
@@ -35,6 +34,9 @@
   19:00-23:30 IST): say **"run the FIX-042 replay"**. It counts the scores crossing the 0.55 floor
   and the BUY verdicts that change ([receipt](evidence/FIX-042-implementation.md)). Silence leaves
   FIX-042 waiting.
+- **PR-012's bench, after its review:** say **"run the PR-012 bench"**: a read of production for
+  inputs, up to 20 Serper searches, about 240 model calls (about $0.50, capped at $3); then you
+  score 10 explanations blind ([receipt](evidence/PR-012-implementation.md)).
 - **TOKEN-4, the 250K context budget (7 Dec):** say **"park TOKEN-4"** (recommended) or **"run
   TOKEN-4"**. Its A/B would run live stories on a setup not proven equal, against your 7 Dec parity
   rule, and 4 stories a side cannot prove it. Silence keeps 200K.

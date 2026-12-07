@@ -1,0 +1,39 @@
+{
+  "story": "FIX-053",
+  "baseline": "c8d3cdd",
+  "revision": "9034441",
+  "branch": "story/FIX-053",
+  "hash_convention": "git blob bytes after .gitattributes normalization (CRLF->LF for text, binary unchanged); verify with scripts/docs/kt_manifest.py verify",
+  "files": [
+    {
+      "path": "CODEBASE.md",
+      "git_blob": "a62660329e16c908436bb662be5cc8a12dddb60e",
+      "sha256": "129f512e7e657cac7faa9c1f7c2027da677240770b5ab4dbb4cfee3f8c17227e"
+    },
+    {
+      "path": "docs/TEAM_TESTING_GUIDE.md",
+      "git_blob": "74c18e13a7dbbab875662141772fa1542fc75ba5",
+      "sha256": "f5aaf0e12c6da200c623215d603e68f270380c4b6d9be0ffc6108948ccae4db0"
+    },
+    {
+      "path": "docs/architecture-map/TREES.md",
+      "git_blob": "c020fc7a93ad8bd4b1089a24e4e52f5bf434764b",
+      "sha256": "0fec4e848ddd90c676d1d6640aae5d3ca33754e4fc4399b4c16632fd93823e0a"
+    },
+    {
+      "path": "docs/architecture-map/model.json",
+      "git_blob": "36f329b61d6246e8e3b10c5ff84e3a4dcc8aa862",
+      "sha256": "73d15b0827dd808b56bf20758993387d43693c872a7207c7654ff6fafdd1ade3"
+    },
+    {
+      "path": "services/api/routes/discovery_api.py",
+      "git_blob": "c6dc43e0b09ee07f21e2ffd0ecdb6e952db12bea",
+      "sha256": "8079814047543c0130e807c02305902f2b10d76869f5737f28fca53301d210e5"
+    },
+    {
+      "path": "tests/unit/test_shelf_promote_owner_only_fix053.py",
+      "git_blob": "5960f6fccd69880a31d21d7b67044303fedb333a",
+      "sha256": "f0163c59350cffac5ac38a5933a5cda4925ab9ec4549cda08873e5912dbd8775"
+    }
+  ]
+}

@@ -7,6 +7,17 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## 5 and 6 Dec, "Now" bullets moved or shortened 7 Dec (FIX-053 built)
+
+- **Accepted 5 Dec:** FIX-048 (the paper stage reviews the last session
+  settled by 19:00 IST; `W1` 12 Dec), FIX-049 (`W1` 7 Dec; B-211), FIX-044 (`W1` 5 Jan;
+  B-210), FIX-045 (`W1` 14 Dec; B-209), FIX-043 (`W1` 14 Dec; step 1 at your word), TOKEN-2 (a
+  phase hands over past 200,000 tokens; `W1` 7 Dec).
+- **Deployed 6 Dec** (`fa45256`: those, FIX-050 and FIX-051; `/health` 200). **CI green**
+  (run 47559563394): `FIX-051-W1` passes, closes with the watch report.
+- **Deployed 3 Dec:** FIX-047 (`W1` from Sat 5 Dec 16:00; no row is no fail), SHADOW-1
+  (nothing bought; `W1` 7 Dec, `R1` 4 Apr 2027; B-151).
+
 ## 6 Dec, "Now" bullet moved 7 Dec (FIX-052 done)
 
 - **FIX-052 done 6 Dec** ([review](evidence/FIX-052-review.md)): paper hints and thesis lines

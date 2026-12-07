@@ -2,22 +2,19 @@
 
 ## Now
 
+- **FIX-053 built 7 Dec, review required** (entry below). **Next:** its fresh review.
 - **FIX-054 done 7 Dec** ([receipt](evidence/FIX-054.md); light): on a phone the chat orb covered a
   page's last button. Not pushed: CI stays red until it is (`W1`). PR-010 is deployed (`W1`).
-  **Next:** [FIX-053](stories/FIX-053.md) (a member can promote a shelf idea; B-220).
 - **SA-042 done 6 Dec** ([review](evidence/SA-042-review.md); B-214): the witness, off
   until you set `HC_PING_KEY` (`W1`). **Asked:** Healthchecks.io + Telegram
   ([runbook](../../modules/M12-witness-runbook.md)) or a devops-product channel?
 - **TOKEN-3 blocked only on its A/B** ([receipt](evidence/TOKEN-3.md)): meter and lean start passed
   the Opus check; the A/B starts at your next "start autopilot" (`TOKEN-3-W1`).
-- **Accepted 5 Dec:** FIX-048 (the paper stage reviews the last session
-  settled by 19:00 IST; `W1` 12 Dec), FIX-049 (`W1` 7 Dec; B-211), FIX-044 (`W1` 5 Jan;
-  B-210), FIX-045 (`W1` 14 Dec; B-209), FIX-043 (`W1` 14 Dec; step 1 at your word), TOKEN-2 (a
-  phase hands over past 200,000 tokens; `W1` 7 Dec).
-- **Deployed 6 Dec** (`fa45256`: those, FIX-050 and FIX-051; `/health` 200). **CI green**
-  (run 47559563394): `FIX-051-W1` passes, closes with the watch report.
-- **Deployed 3 Dec:** FIX-047 (`W1` from Sat 5 Dec 16:00; no row is no fail), SHADOW-1
-  (nothing bought; `W1` 7 Dec, `R1` 4 Apr 2027; B-151). **Live:** YARD-1 (`W1` 7 Dec; B-150),
+- **Accepted 5 Dec:** FIX-048 (`W1` 12 Dec), FIX-049 (`W1` 7 Dec; B-211), FIX-044 (`W1` 5 Jan;
+  B-210), FIX-045 (`W1` 14 Dec; B-209), FIX-043 (`W1` 14 Dec; step 1 at your word), TOKEN-2
+  (`W1` 7 Dec).
+- **Deployed 3 Dec:** FIX-047 (`W1`), SHADOW-1 (nothing bought; `W1` 7 Dec, `R1` 4 Apr 2027;
+  B-151). **Live:** YARD-1 (`W1` 7 Dec; B-150),
   FLOOR-1 (cash above ₹10,000 in NIFTYBEES; `W1` 8 Dec; B-145 to B-147). FLOOR-2 in shadow (B-149
   before its 1 Jan read; `S1` 1 Jan). Switching SHADOW-1 or FLOOR-2 on needs your word.
 - **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner cannot be switched off
@@ -27,7 +24,8 @@
 - **Order (your 5 Dec word):** FIX-042 at its word; TOKEN-4 once TOKEN-3 is decided; after the
   14 Dec review PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.
 - **Git:** `origin/main` = `5289edd` (deploy SUCCESS; `/health` 200; CI red, run 47722638904);
-  three commits await a push (window 8 Dec 00:10). FIX-042's code is on `story/FIX-042`.
+  four commits await a push (window 8 Dec 00:10). FIX-042's and FIX-053's code wait on their
+  `story/` branches.
 
 ## Waits for you
 
@@ -87,6 +85,11 @@ Commands and pass rules: STATE `pending_production_checks`; dates: `config/miles
 phase brief lists due ones. 6 Dec report: 0 passed, 62 waiting, 6 eyes, 0 failed; `PR-042-W0`
 passed; `CLEAN-004-W1`, `FIX-017-W1`, `PR-043-W1` to 18 Dec.
 `PR-014-R1`, `R2` keep their dates (capital changes on the deposit day: their baseline note).
+
+## 7 Dec, morning (autopilot): FIX-053 built, its review waits
+
+- **Autopilot `1207-0734-p11`** ([receipt](evidence/FIX-053-implementation.md)): only you or the
+  machine key may promote a shelf idea; a member gets 403. Production: none ever promoted.
 
 ## 3 Dec, late night (autopilot): FIX-042 built, its replay waits
 

@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": null,
+  "active_task": "FIX-053",
   "next_task": "FIX-053",
-  "next_phase": "7 Dec: FIX-054 done, not pushed (CI stays red until the push; FIX-054-W1 reads it). NEXT: FIX-053 (decision path; B-220), then the CLEAN-005-W1 and FIX-033-W1 reads. FIX-042 at its word; TOKEN-4 once TOKEN-3 is decided; PR-020, PR-019 after the 14 Dec review. Read HANDOFF.md.",
+  "next_phase": "7 Dec: FIX-053 built on story/FIX-053 (9034441), review_required: NEXT its fresh review (REVIEW.md; evidence/FIX-053-implementation.md). Then the CLEAN-005-W1 and FIX-033-W1 reads. FIX-054 done, not pushed (FIX-054-W1). FIX-042 at its word; TOKEN-4 once TOKEN-3 is decided; PR-020, PR-019 after the 14 Dec review. Read HANDOFF.md.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -4583,14 +4583,16 @@
       "points": 1,
       "priority": "P2",
       "scope": "planned",
-      "status": "todo",
+      "status": "review_required",
       "origin": "BACKLOG B-220 (PR-010's review, R11); its trigger is met: production has a member account (account B, MOD-9, 2 Dec 2026)",
       "depends_on": [],
       "lane": "decision path",
       "review_lane": "decision path (AGENTS.md step 4): who may remove an idea from every account's buying; implementation stops at review_required",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-053-implementation.md",
       "review_receipt": null,
       "reviewed_revision": null,
+      "branch": "story/FIX-053",
+      "implementation_revision": "9034441",
       "production_verification": {
         "status": "not_started",
         "evidence": null
@@ -5897,6 +5899,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-07", "event": "FIX-053 built, review_required (decision path; autopilot 1207-0734-p11, code-server, Opus 5.5 at xhigh, from 07:34 IST; evidence/FIX-053-implementation.md): POST /discovery/shelf/{symbol}/promote takes require_owner as run and drop do; a member gets 403 before the shelf is read and nothing changes; the machine key now promotes onto the owner's watchlist. 13 new tests (6 fail on the old route); full suite PASS on 9034441 (9,447 + 62 browser; peak anon 1,946 MB); guards pass. Revision 9034441 on story/FIX-053 (base c8d3cdd), local only. Step 4, read-only at the owner's standing word: production has 1 owner and 1 member account and no promoted event ever. Not pushed."},
     {"date": "2026-12-07", "event": "FIX-054 done, accepted without a fresh-session review (light; autopilot 1207-0639-p10, code-server, Sonnet 5.5 at high, Opus 5.5 check at xhigh: nothing to change; evidence/FIX-054.md; base a0b19da). Cause: on a phone styles.css gave main 72px under its content while the chat orb covers 84-136px, so a page's last button could stay under it. Now 148px; sw.js v16; one new browser test; screens 74 of 74 in CI's font; responsive audit passed. Not pushed (outside the window): CI stays red until the push; watch FIX-054-W1. BACKLOG B-224. Next FIX-053."},
     {"date": "2026-12-07", "event": "PR-010 deployed (recorded by autopilot 1207-0558-p9): 5289edd, pushed by the runner at 05:58 IST; Railway 1221b2c6 SUCCESS; /health 200 at 06:08 IST; GitHub CI red (the Ideas phone test; card FIX-054) (run 47722638904). PR-010-W1, the owner's walk-through, is open."},
     {"date": "2026-12-07", "event": "PR-013-W1, PR-016-W1 and SA-035-W1 read and PASSED (autopilot 1207-0558-p9, Opus 5.5, light; read-only at the owner's standing word, probes analysis_data/watch-reads-1207/): the 6 Dec scorecard has PR-013's four lines with counts adding up; PR-016's side file has 81 rows for 85 trades (4 waiting for 7 Dec's open), the line's n 85, paper_prices too few to judge, B-28 and B-29 not met; one ok budget reading a morning 1 to 6 Dec, OpenRouter's key still without a limit (B-197). PR-013 and PR-016 verified; rows to the history archive, watches removed. CLEAN-005-W1 and FIX-033-W1, unread at their 7 Dec deadline, extended to 14 Dec."},

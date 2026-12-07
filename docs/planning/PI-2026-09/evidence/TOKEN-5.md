@@ -103,6 +103,26 @@ a session has no runner hooks and no context-budget hand-over; only Sonnet at hi
 tested; the held-back tests are the real commit's, so a run that tests the same behaviour with other
 names can still fail them.
 
+**Revised a third time 7 Dec 11:00 IST, still before any counted run**, after the Opus checks of Phase 2
+(below); where these lines differ from the text above, these hold:
+- **Both sides refuse the production connectors by a hook** (PreToolUse, exit 2): the claude.ai Railway,
+  Datadog, Gmail and Calendar tools, the engineering plugin's connectors, and the artifact and doc tools that
+  write outside the copy. A hook, not `--disallowedTools`, so the full tool list (and S) stay the full start's.
+- **Sessions start with `--remote-control`** (a full interactive session has no Artifact tools without it).
+- **A run ends at a Stop whose last reply starts a line with `DONE`** (capitals). A Stop without it is a
+  pause: after 15 min with no activity (no subagent line, no real transcript growth) the session is nudged
+  once, never while a dialog is on screen (that run is "stalled"); a second 15 min ends it. **A nudged run is
+  excluded** ("needed a nudge to finish"; "ended without saying DONE after a nudge" if it still did not), as
+  its wait and turn would sit in W, n and seconds; the slot runs again.
+- **Gate 3 reading (differs from the card's words):** judged at once only on what the lean start removed
+  (names `Artifact*`, `mcp__*`, `engineering:*`, or a failed ToolSearch whose query names a removed tool or
+  connector), over every measured lean run, excluded ones included (not harness errors or a wrong start). The
+  card's wider wording (any missing-tool error of a kind no full run has) compares with the full runs and is
+  judged once the planned runs are in.
+- **New rule at the end:** more runs excluded for not finishing (nothing committed, no DONE, nudged, no work)
+  on lean than on full fails lean. The wrong-start check comes before the other exclusions.
+- The harness uses its own tmux server (`tmux -L replay ls`).
+
 Harness: `/home/coder/project/autopilot/replay.py` (outside this repository, like the runner),
 tests `autopilot/tests/test_token5.py`. Its hash is written below once the Opus check has passed it,
 before the first counted run.
@@ -175,3 +195,30 @@ them asks a fresh Opus subagent to review the diff and run the tests.
 3. Pilot: `python3 -I replay.py next --max 4` in the background, a phase each (one at a time, never
    with a suite or a push); `replay.py report` after each; the 12 runs, then N and the decision (card
    steps 4 to 6; study section 8 and change log).
+
+## Phase 2: autopilot 1207-0946-p1, 7 Dec 2026, Sonnet 5.5 at high
+
+Base: `f5f907b`. Nothing in the repository changed except this receipt (the code is outside it).
+Built R1 to R5 of Phase 1's check in `replay.py` (tests 52 -> 69, OK also with
+`-W error::ResourceWarning`), then the findings of two further Opus checks (fresh subagents, Opus at xhigh,
+each told the process limits; neither edited anything):
+
+| check | verdict | what it found, and what was done |
+|---|---|---|
+| 1 | accept with fixes | H1 the claude.ai Railway connector was reachable in full sessions (fixed: hook refusing it, both sides; no trial had called any connector tool: counted 0 `mcp__` calls in all trial transcripts); M1 `DONE` too loose (fixed: capitals at a line start); M2 nudge came 4 s after a Stop (fixed: 15 min idle, as the runner); M3 tests could kill a live pilot's session (fixed: strict folder match, then a private tmux socket); M4 gate 3 saw only counted rows (fixed); L1 to L5 (fixed, tests added) |
+| 2 | accept with fixes | F1 a nudged run counted with the nudge's cost (fixed: excluded); F2 a dialog on screen could be typed into and the stall check stayed off (fixed: dialog check as the runner's `PROMPT_RE`, pause lifts on real growth); F3 more write tools refused; F4 this plan revision; L-a markers cleared before the read; L-b wrong-start check first; L-c tests (private socket, timeout patched, timing 2 s, gate 3 test); L-e idle clock does not count metadata lines |
+
+Real trials (not counted, `replay/checks.jsonl`): full, FIX-046 (after R1): level `full-H`, 10 calls, S 59.7K,
+30 tests, guards 0; full again after the nudge change: `full-H`, 18 calls, 30 tests, guards 0; lean after
+the last change (socket, hook): level `lean`, 10 calls, S 33.1K, 30 tests, guards 0. Full's start is about
+26K larger at call 2 than lean's (59.7K against 33.1K).
+
+Open and low: R6 transcripts of runs stay under the config folder; R7 no check for a running
+`guarded_suite.py` before a start (the phase must not start a suite meanwhile); JS-only held-back tests are
+counted as passed (none of the three stories has JS tests); L-d a `- DONE: tests` list line followed by a
+question counts as DONE. Hashes (first 16): `replay.py` `0b489863dcf0fb82`, `tests/test_token5.py`
+`6c80f822ed8b2050`; copies in `autopilot/backups/token5/`.
+
+**Owed before the first counted run: one more fresh Opus check of the final diff** (the changes since the
+second check: F1 to F3, L-a to L-e, the socket; the checks count only for the diff they ran on). Then
+`python3 -I replay.py next --max 4` in the background, a phase each, `replay.py report` after each.

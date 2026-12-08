@@ -179,8 +179,10 @@ watchdog:
   # have died since the last one that went out, and stuck while one has waited
   # longer than this many minutes. The morning brief and the Sunday review are
   # called missing when no run is recorded this many hours after their time.
+  # FIX-058: the wait limit sits above the outbox's own retry window (156
+  # minutes), so a message being retried is not called stuck.
   outbox_dead_rows: 2
-  outbox_waiting_minutes: 120
+  outbox_waiting_minutes: 180
   delivery_job_grace_hours: 3
 
 # SA-042: the outside witness for missed jobs (core/ops/witness.py). Each job
@@ -1080,8 +1082,10 @@ delivery:
   # runs in the singleton-lock owner and retries with backoff -> dead-letter.
   # SA-006: only TRANSIENT failures retry; auth/config/rejected-recipient
   # failures dead-letter at once. GET /delivery/outbox shows dead letters.
-  outbox_max_attempts: 3         # sends before a transient failure is dead-lettered
-  outbox_backoff_minutes: [1, 5, 30]   # per-attempt reschedule delay
+  # FIX-058: five sends over about 2.6 hours (at 0, 1, 6, 36 and 156 minutes),
+  # so an ordinary mail outage does not end a message.
+  outbox_max_attempts: 5         # sends before a transient failure is dead-lettered
+  outbox_backoff_minutes: [1, 5, 30, 120]   # wait after attempt 1, 2, 3, 4
   outbox_retry_after_cap_minutes: 360  # longest provider Retry-After honoured
   outbox_sending_stale_minutes: 60     # 'sending' older than this = stopped process -> dead, not re-sent
   outbox_poll_seconds: 30        # drainer loop interval

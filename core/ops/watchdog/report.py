@@ -181,8 +181,10 @@ def _send(events: list, title: str) -> dict:
     return emit_owner_alerts(events, title=title)
 
 
-def _delivered(sent: dict) -> bool:
-    return any(r.get("delivered") for r in (sent.get("users") or {}).values())
+def _any_user(sent: dict, state: str) -> bool:
+    """Whether any owner's notice reached `state`: "delivered" (a transport
+    accepted it) or "queued" (it waits in the outbox, FIX-058)."""
+    return any(r.get(state) for r in (sent.get("users") or {}).values())
 
 
 def _message(report: dict, today: date):
@@ -213,7 +215,7 @@ def run_watch_report(now: datetime | None = None) -> dict:
     """Evaluate every watch, send the owner one report and write it. Never raises."""
     now = now or datetime.now(IST)
     today = now.date()
-    out = {"listed": 0, "delivered": False, "counts": {}}
+    out = {"listed": 0, "delivered": False, "queued": False, "counts": {}}
     try:
         try:
             watches = load_watches(_REGISTRY_PATH)
@@ -225,22 +227,25 @@ def run_watch_report(now: datetime | None = None) -> dict:
         reported = dict(state.get("reported_passed") or {})
         results = {w.id: run_watch(w) for w in watches}
         report = build_report(watches, results, today, reported)
-        delivered = False
+        delivered = queued = False
         if report["watches"] or report["passed_earlier"]:
-            delivered = _delivered(_send([_message(report, today)], _TITLE))
+            sent = _send([_message(report, today)], _TITLE)
+            delivered = _any_user(sent, "delivered")
+            queued = _any_user(sent, "queued")
         _save_json(_REPORT_PATH, {"generated_at": now.isoformat(timespec="seconds"),
-                                  "delivered": delivered, **report}, keep="watch_report")
+                                  "delivered": delivered, "queued": queued, **report},
+                   keep="watch_report")
         # Forget a pass that has failed or whose entry has left the list, so a
         # later pass is reported again. A week that cannot be read keeps it.
         listed = {w.id for w in watches}
         reported = {k: v for k, v in reported.items()
                     if k in listed and results[k].state != "failed"}
-        if delivered:
+        if delivered or queued:
             reported.update({r["id"]: today.isoformat()
                              for r in report["watches"] if r["status"] == "passed"})
         _save_json(_STATE_PATH, {"reported_passed": reported})
         out = {"listed": len(report["watches"]), "delivered": delivered,
-               "counts": report["counts"]}
+               "queued": queued, "counts": report["counts"]}
     except Exception as exc:
         logger.warning("[watch-report] run failed (non-fatal): %s", exc, exc_info=True)
     return out

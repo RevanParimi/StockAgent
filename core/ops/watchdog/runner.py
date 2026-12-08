@@ -154,7 +154,7 @@ def _send_heartbeat(body: str, today: date) -> bool:
                     message=body, severity="info", title="Watchdog heartbeat")],
         title="StockAgent watchdog heartbeat")
     # {"emitted": 0} alone is the day's dedupe: this heartbeat already went.
-    return any(r.get("delivered") or r == {"emitted": 0}
+    return any(r.get("delivered") or r.get("queued") or r == {"emitted": 0}
                for r in out["users"].values())
 
 

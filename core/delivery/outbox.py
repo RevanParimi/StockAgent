@@ -23,12 +23,15 @@ SA-006 delivery policy (the `SendResult` contract is in channels.py):
   - a permanent failure (auth, configuration, disabled channel, rejected
     recipient, unknown outcome) is dead-lettered at once with its reason;
   - a transient failure retries after max(backoff, provider Retry-After),
-    capped, until `outbox_max_attempts`; then it is dead-lettered;
+    capped, until `outbox_max_attempts` (the waits span about 2.6 hours,
+    FIX-058); then it is dead-lettered;
   - a row left in 'sending' by a stopped process is dead-lettered as an
     unknown outcome, never re-sent: at most once, because SMTP and web push
     cannot deduplicate a repeat. Email over Resend carries an Idempotency-Key
     (24 h window at Resend), so its timed-out requests do retry safely;
-  - dead rows are history: nothing here re-queues or deletes them.
+  - dead rows are history: nothing here re-queues or deletes them. An alert
+    whose rows all died unsent may be queued once more, as new rows, by its next
+    emit (`all_failed`, FIX-058).
 
 House rules: hot-path safe (every function logs + degrades, never raises);
 tunables via `cfg()`. The payload is stored inline in `payload_ref` as compact
@@ -49,6 +52,10 @@ from services.data.stores import atlas_store
 
 logger = logging.getLogger(__name__)
 
+# How a dead row's reason begins when the transport may have accepted it.
+UNKNOWN_OUTCOME = "unknown outcome"
+_RETRY_MARK = "|retry"
+
 _stop_event = threading.Event()
 _drainer_thread: threading.Thread | None = None
 
@@ -62,11 +69,11 @@ def _now_iso() -> str:
 
 
 def _max_attempts() -> int:
-    return int(cfg("delivery.outbox_max_attempts", fallback=3))
+    return int(cfg("delivery.outbox_max_attempts", fallback=5))
 
 
 def _backoff_minutes() -> list:
-    return list(cfg("delivery.outbox_backoff_minutes", fallback=[1, 5, 30]))
+    return list(cfg("delivery.outbox_backoff_minutes", fallback=[1, 5, 30, 120]))
 
 
 def _poll_seconds() -> float:
@@ -114,15 +121,18 @@ def enqueue(user_id: str, channel: str, kind: str, payload_ref: str,
 
 
 def enqueue_message(user_id: str, title: str, body: str, *, url: str = "/",
-                    kind: str = "alert", html_body: str | None = None) -> int:
+                    kind: str = "alert", html_body: str | None = None,
+                    retry: bool = False, row_ids: list | None = None) -> int:
     """Fan one logical message into the outbox as per-channel rows, mirroring
     `deliver()`'s push+email fan-out — but only for channels currently enabled
     (so a permanently-disabled channel never accrues dead-letters). The full
     payload is stored inline ({title, body, url, html}); the push length cap is
     applied at *send* time (see `_send_row`) so the email row keeps the full text
     + HTML. The dedupe key carries a content hash so re-running an identical brief
-    dedupes while two distinct alert bundles each deliver. Returns the number of
-    rows enqueued (0 when nothing was queued)."""
+    dedupes while two distinct alert bundles each deliver. `retry` (FIX-058)
+    marks the one second try of a message whose rows all died: its rows get their
+    own keys beside the dead ones. The new rows' ids are appended to `row_ids`.
+    Returns the number of rows enqueued (0 when nothing was queued)."""
     from core.config import settings
     payload = {"title": title, "body": body, "url": url}
     if html_body:
@@ -130,13 +140,47 @@ def enqueue_message(user_id: str, title: str, body: str, *, url: str = "/",
     payload_ref = json.dumps(payload)
     digest = hashlib.sha1(body.encode("utf-8")).hexdigest()[:12]
     base = f"{user_id}|{kind}|{_now().date().isoformat()}|{digest}"
+    if retry:
+        base += _RETRY_MARK
     n = 0
     for channel, enabled in (("push", getattr(settings, "DELIVERY_PUSH_ENABLED", False)),
                              ("email", getattr(settings, "DELIVERY_EMAIL_ENABLED", False))):
-        if enabled and enqueue(user_id, channel, kind, payload_ref,
-                               f"{base}|{channel}") is not None:
+        if not enabled:
+            continue
+        row_id = enqueue(user_id, channel, kind, payload_ref, f"{base}|{channel}")
+        if row_id is not None:
             n += 1
+            if row_ids is not None:
+                row_ids.append(row_id)
     return n
+
+
+def all_failed(row_ids: list) -> bool:
+    """True only when every one of these rows is dead and none of them may have
+    been accepted (FIX-058). A row still queued or sending, an accepted one, one
+    dead as an unknown outcome or after a request that got no answer, one no
+    longer in the table, or a queue that
+    cannot be read all answer False: the message is not sent a second time.
+    Never raises."""
+    if not row_ids or not atlas_store.enabled():
+        return False
+    try:
+        from core.delivery.channels import MAY_HAVE_GONE
+        ids = sorted({int(i) for i in row_ids})
+        marks = ",".join("?" * len(ids))
+        conn = atlas_store._get_conn()
+        with atlas_store._lock:
+            rows = conn.execute(
+                f"SELECT status, last_error FROM outbox WHERE id IN ({marks})",
+                ids).fetchall()
+        return len(rows) == len(ids) and all(
+            r["status"] == "dead"
+            and not (r["last_error"] or "").startswith(UNKNOWN_OUTCOME)
+            and MAY_HAVE_GONE not in (r["last_error"] or "")
+            for r in rows)
+    except Exception as exc:
+        logger.warning("[outbox] row states not read (non-fatal): %s", type(exc).__name__)
+        return False
 
 
 # ---------------------------------------------------------------------------
@@ -146,8 +190,11 @@ def enqueue_message(user_id: str, title: str, body: str, *, url: str = "/",
 def idempotency_key(dedupe_key: str) -> str:
     """The provider-side idempotency key for one row: stable across the row's
     retries, unique per row, and a hash — the dedupe key names an internal user
-    id, which has no business at the provider."""
-    return "stockagent-outbox-" + hashlib.sha256(dedupe_key.encode("utf-8")).hexdigest()[:40]
+    id, which has no business at the provider. The second try of the same
+    message (FIX-058) keeps the first one's key, so Resend drops it if the first
+    was accepted after all."""
+    key = dedupe_key.replace(f"{_RETRY_MARK}|", "|")
+    return "stockagent-outbox-" + hashlib.sha256(key.encode("utf-8")).hexdigest()[:40]
 
 
 def _send_row(row):
@@ -219,7 +266,7 @@ def recover_interrupted() -> int:
         with atlas_store._lock:
             cur = conn.execute(
                 "UPDATE outbox SET status='dead', last_error="
-                " 'unknown outcome: the process stopped during the send (claimed '"
+                f" '{UNKNOWN_OUTCOME}: the process stopped during the send (claimed '"
                 " || COALESCE(claimed_at, next_attempt_at, created_at) ||"
                 " '); the transport may have accepted it, so it is not re-sent'"
                 " WHERE status='sending'"

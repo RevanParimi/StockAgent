@@ -4313,6 +4313,21 @@ each row. Stored, queued, transport-accepted, received and read are separate
 states; the code observes only the first three. A row's stored status
 `delivered` means the transport accepted it.
 
+**Queued is not delivered (FIX-058).** For a queued message `deliver()` answers
+`delivered: false` with the number of rows and their ids. The sent-alerts log
+records such an alert as `delivered: null, queued: true` with those ids, and
+the brief, review and watch-report job rows carry a `queued` count. Whether it
+was sent is the rows' final state. While a row is queued, sending or accepted,
+the same alert (user, date, kind, symbol) is not emitted again. When every row
+died unsent, the next emit of that alert queues it once more, as new rows, and
+never a third time; the Inbox lists it once. A row that died as "unknown
+outcome", or one whose last Resend request got no answer, blocks the second
+try, because the message may have arrived. For
+example, an account with no push subscription and a rejected mail login: both
+rows die; if the same alert is raised again that day it is queued once more,
+and a third raise sends nothing. An alert raised only once is not tried again,
+and neither is a brief, review or EOD digest.
+
 [Alerts](../core/delivery/alerts.py) are sent as one bundled message per user,
 deduplicated by user, date, kind and symbol in one sent-log, and listed in the
 Inbox. Who receives an alert depends on what it is about:
@@ -4364,9 +4379,11 @@ acts on it:
 - **Transient failures retry.** A network error before anything was sent (for
   push, only a connection that was never made: refused, a failed DNS lookup or
   a connect timeout), an SMTP 4xx reply, or HTTP 429 or 5xx: the row retries
-  after 1 and then 5 minutes (the configured backoff), or later if the
-  provider's `Retry-After` asks for more (capped at 6 hours). After 3 attempts
-  it is dead-lettered as "retries exhausted".
+  after 1, 5, 30 and 120 minutes (the configured backoff, FIX-058), or later if
+  the provider's `Retry-After` asks for more (capped at 6 hours). After 5
+  attempts, about 2.6 hours after the first, it is dead-lettered as "retries
+  exhausted". For example, a mail server down from 08:50 to 10:50 still gets
+  the morning brief out at about 11:26.
 - **Permanent failures stop at once.** A rejected login, an SMTP 5xx reply,
   Resend 400/401/403/422, a disabled or unconfigured channel, no push
   subscription, or no address for the account: one attempt, then a dead letter
@@ -4415,7 +4432,7 @@ email); a run whose heartbeat no channel could take is recorded `partial`.
 **The watchdog watches delivery (FIX-057).** At 06:30 it names to the owner, in
 words: an email or push channel with at least `watchdog.outbox_dead_rows` (2)
 messages dead since the last one that went out, or one waiting over
-`watchdog.outbox_waiting_minutes` (120); and a morning brief (trading days) or
+`watchdog.outbox_waiting_minutes` (180, above the retry window); and a morning brief (trading days) or
 Sunday review with no recorded run `watchdog.delivery_job_grace_hours` (3) after
 its time. A channel is told once, then weekly, and "resolved" when it sends
 again. A member with no push subscription or no email on file is not a failing
@@ -4441,8 +4458,9 @@ Remaining limits:
   verified-domain sender, which is an owner configuration step, not code.
 - When several push subscriptions exist, acceptance by one counts as
   accepted; the others are not retried, so they cannot receive a duplicate.
-- Resend deduplicates a key for 24 hours. Retries end well inside that window
-  (two waits, each capped at 6 hours); a policy with longer waits would lose
+- Resend deduplicates a key for 24 hours. Retries normally end about 2.6 hours
+  after the first send; four waits that a `Retry-After` stretched to the 6-hour
+  cap would reach the edge of that window, and a policy with longer waits would lose
   that protection.
 
 ### Backups and recovery

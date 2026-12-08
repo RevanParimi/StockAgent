@@ -207,8 +207,8 @@ StockAgent-main/
 │   │                              #  ownership/<SYMBOL>.json (shareholding XBRL figures)
 │   ├── delivery/                  # Compass Phase C: M4 proactive delivery (see below)
 │   │   ├── channels.py            # web-push (pywebpush+VAPID) + SMTP email; PushStore;
-│   │   │                          #  send-then-record delivered flag; stale-sub pruning
-│   │   ├── alerts.py              # AlertEvent + delivered-aware deduped emit (alerts_sent.jsonl)
+│   │   │                          #  deliver(): queued (outbox) or delivered (inline); stale-sub pruning
+│   │   ├── alerts.py              # AlertEvent + deduped emit, queued vs delivered (alerts_sent.jsonl)
 │   │   │                          #  + emit_owner_alerts (operator notices: the owner only),
 │   │   │                          #  emit_alerts_broadcast (market notices: every subscriber)
 │   │   │                          #  and a per-account Inbox read (load_recent_alerts)
@@ -811,8 +811,8 @@ tier, and `config.yaml` is the only place models are chosen.
 | `advisor.switch_eval_max_candidates` | `5` | Top-N active shelf ideas by conviction evaluated per holding per run |
 | `delivery.alert_html_enabled` | `true` | HTML alert email body; `false` = plain text only (the Inbox card is unaffected) |
 | `delivery.index_watch` | NIFTY 50 / NEXT 50 / MIDCAP 150 / SMALLCAP 250 | Weekly constituent diff → inclusion/exclusion alerts |
-| `delivery.outbox_max_attempts` | `3` | BP2 outbox: sends before a TRANSIENT failure is dead-lettered; permanent failures stop after one (active only when `ATLAS_ENABLED`) |
-| `delivery.outbox_backoff_minutes` | `[1, 5, 30]` | BP2 outbox: per-attempt reschedule delay |
+| `delivery.outbox_max_attempts` | `5` | BP2 outbox: sends before a TRANSIENT failure is dead-lettered; permanent failures stop after one (active only when `ATLAS_ENABLED`) |
+| `delivery.outbox_backoff_minutes` | `[1, 5, 30, 120]` | BP2 outbox: wait after each failed attempt; five attempts span about 2.6 hours (FIX-058) |
 | `delivery.outbox_retry_after_cap_minutes` | `360` | Longest provider `Retry-After` the outbox honours |
 | `delivery.outbox_sending_stale_minutes` | `60` | A `sending` row older than this was left by a stopped process: dead-lettered as unknown outcome, never re-sent |
 | `delivery.outbox_poll_seconds` | `30` | BP2 outbox: drainer loop interval |

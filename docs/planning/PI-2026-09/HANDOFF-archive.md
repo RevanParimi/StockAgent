@@ -7,6 +7,29 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved from "Now" on 8 Dec (autopilot 1208-1736-p9), word for word
+
+- **HARNESS-1 done 8 Dec** ([receipt](evidence/HARNESS-1.md)): one guarded run at a time;
+  `scripts/ci/push_window.py`; your `CLAUDE.md` 3.5 KB shorter (finished grants in
+  `autopilot/CLAUDE-archive.md`). The runner waits out a refused suite from its next start.
+  The next phase's start: call 1 1.5K lower, as measured; call 2 64.0K, not 51.0K: call 2 swings
+  by about 13K between phases (52K or 65-71K, 7 and 8 Dec; receipt).
+- **Your 8 Dec words are recorded** (STATE, receipts, cards). New cards:
+  [FIX-055](stories/FIX-055.md) (top-ups need a BUY; light at your word),
+  [FIX-056](stories/FIX-056.md) (the anonymous reads; decision path), [FIX-057](stories/FIX-057.md)
+  and [FIX-058](stories/FIX-058.md) (B-172, B-173), [HARNESS-1](stories/HARNESS-1.md),
+  [HARNESS-2](stories/HARNESS-2.md). Ideas B-230 (a fault brake, in shadow first) and B-231 (an
+  overfitting checklist). **ATLAS-7 done at 30; TOKEN-4 parked** (200K stays); `TOKEN-3-W1` removed.
+- **SA-042's channel is Discord:** the [runbook](../../modules/M12-witness-runbook.md)'s section 2
+  is rewritten (phone notifications on all messages); guide 12-X says Discord. No code change.
+- **PR-012 stage 1 accepted 7 Dec** ([review](evidence/PR-012-review.md)): the role bench, merged
+  as `b49a2f9`; stage 2 has your word. **FIX-053 accepted 7 Dec** (deployed 8 Dec; `W1` 15 Dec).
+- **SA-042 done 6 Dec** ([review](evidence/SA-042-review.md); B-214): the witness, deployed 7 Dec,
+  off until you set `HC_PING_KEY` (`W1`).
+- **Accepted 5 Dec:** FIX-048 (`W1` 12 Dec), FIX-049 (B-211), FIX-044 (`W1` 5 Jan;
+  B-210), FIX-045 (`W1` 14 Dec; B-209), FIX-043 (`W1` 14 Dec; step 1 at your word), TOKEN-2
+  (`W1` 7 Dec).
+
 ## 3 Dec, late night (autopilot): FIX-042 built, its replay waits
 
 - **Autopilot `1203-2201-p5`** ([receipt](evidence/FIX-042-implementation.md)): each path's

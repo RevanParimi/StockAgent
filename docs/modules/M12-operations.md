@@ -280,7 +280,7 @@ repository.
 | `telemetry.db`: `error_issues` | one problem, normalised | 432 | backlog / watchdog, `/ops/errors` | yes |
 | `telemetry.db`: `error_issues_archive`, `error_backlog_cursor` | a pruned or re-triaged copy; the bookmark | 9; 1 | backlog | yes |
 | `data/ops_alerts_state.json` | the failure streak; last alert times | streak 0 | ops alerts / ops alerts | yes |
-| `data/delivery/alerts_sent.jsonl` | one alert and whether it was queued | 442, 13 Jul on (all kinds) | alerts / Inbox, dedupe | yes |
+| `data/delivery/alerts_sent.jsonl` | one alert and whether it was sent or queued | 442, 13 Jul on (all kinds) | alerts / Inbox, dedupe | yes |
 | `telemetry.db`: `budget_readings` | one provider's balance at one time | 4 | balance job / `/scheduler/status`, the credits alert | yes |
 | `telemetry.db`: `job_runs` | one job run | 74, from 29 Nov | every job (`job_runs.py:181`) / people only: no product code reads it | yes |
 | `data/scheduler_job_outcomes.json` | the latest run per job | 23 | the same wrapper / `/scheduler/status`, the review recorder | yes |

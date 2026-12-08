@@ -10,25 +10,26 @@ chapters:
       - "It reads and sends. It changes no buy, sell, size, grade or ledger row, and it keeps a record of what it tried to send."
     example:
       title: One made-up notice, from the emit to a dead letter
-      note: A made-up account with push and email on, no push subscription, and a stand-in mail server that drops the connection at the login. Run on the real emit, outbox and sender code, with the sender's clock moved forward by hand.
+      note: A made-up account with push and email on, no push subscription, a made-up address and a stand-in mail server that drops the connection at the login. Run on the real emit, outbox and sender code, with the sender's clock moved forward by hand.
       steps:
-        - {step: Emit, text: "One notice, a shelf add for the made-up stock ZZZ, reaches the alerts layer. Its key of account, date, kind and symbol has not been delivered today, so it goes on."}
-        - {step: Queue, text: "The outbox is on, so the notice becomes two rows, one for push and one for email, and the sent-log records it as delivered. Nothing has been sent yet."}
+        - {step: Emit, text: "One notice, a shelf add for the made-up stock ZZZ, reaches the alerts layer. Its key of account, date, kind and symbol has not been sent or queued today, so it goes on."}
+        - {step: Queue, text: "The outbox is on, so the notice becomes two rows, one for push and one for email, and the sent-log records it as queued, not delivered, with the two rows' numbers. Nothing has been sent yet."}
         - {step: First pass, text: "The push row dies at once: the account has no push subscription. The email row fails at the login, which counts as a passing fault: next try in 1 minute."}
         - {step: Second pass, text: "At +1 minute the email fails the same way; next try in 5 minutes."}
-        - {step: Third pass, text: "At +6.5 minutes the third try fails and the row is dead."}
-        - {step: Same notice again, text: "Emitted again the same day, nothing happens: the sent-log already holds the key as delivered."}
+        - {step: Later tries, text: "The third try, at +6 minutes, and the fourth, at +36, fail too. The fifth, at +156 minutes, is the last: the row is dead."}
+        - {step: Same notice again, text: "Emitted again the same day, with every row dead and none sent, it is queued once more as two new rows, marked as a second try."}
+        - {step: And once more, text: "Those rows die the same way. A third emit that day does nothing."}
       table:
         head: [Row, Ends as, Reason kept]
         rows:
           - ["push", "dead on the first pass", "no push subscriptions registered"]
-          - ["email", "dead after 3 tries", "retries exhausted (3/3): transient: SMTPServerDisconnected"]
+          - ["email", "dead after 5 tries", "retries exhausted (5/5): transient: SMTPServerDisconnected"]
       after:
-        - "The message reached nobody and the sent-log still says delivered, because there delivered means queued (backlog B-173)."
-        - "A dead row writes a warning and nothing more: no check reads the outbox and says a channel is dead (backlog B-172)."
+        - "The message reached nobody, and nothing records it as delivered: the sent-log says queued, and the rows say dead."
+        - "A dead row writes a warning. The 06:30 watchdog reads the outbox and says in words that a channel is failing."
     check:
-      - q: The sent-log says delivered. What does that promise?
-        a: Only that the message was queued, with the outbox on, or that a transport accepted it, when sending directly. Neither says that a person saw it.
+      - q: The sent-log says queued, not delivered. How is it known whether the message went?
+        a: By the final state of its outbox rows, sent or dead. Delivered in the log means a transport accepted it when sending directly. Neither says that a person saw it.
         source: "core/delivery/channels.py::deliver · core/delivery/outbox.py::drain_once"
       - q: This module makes two model calls, for the morning brief and for the Sunday review. Is what they write checked?
         a: No. The morning brief's summary and notes are checked; a failing summary is replaced by a code-written line and a failing note is left out. The Sunday review's headline is sent as the model wrote it (backlog B-176).
@@ -118,7 +119,7 @@ chapters:
           - ["3rd", "works", "member1, primary"]
           - ["4th", "works", "nobody: already delivered"]
       after:
-        - "With the outbox on, queueing a row counts as delivery, so this second chance only comes when no row could be queued (backlog B-173)."
+        - "With the outbox on, a queued copy is recorded as queued, not delivered. It is not queued again while a row waits or after one was sent. If every row died and none may have been accepted, the next emit of the same notice that day queues it once more, and only once."
     check:
       - q: Two accounts hold the same stock and each gets a notice about it. Does one suppress the other?
         a: No. The key includes the account, so each copy is deduplicated on its own.
@@ -172,7 +173,7 @@ chapters:
       note: A made-up account with email on. Run on the real outbox code with a made-up database; the rows were marked sending by hand to stand for a process that stopped.
       steps:
         - {step: Queue, text: "The brief queues one email row. Queued again with the same words, nothing is added; with a changed word it is a second message."}
-        - {step: Back-off, text: "After the first failed try the next one waits 1 minute, after the second 5. A provider that asks for 120 seconds gets 2 minutes; one that asks for a day gets 6 hours at most."}
+        - {step: Back-off, text: "After the first failed try the next one waits 1 minute, then 5, 30 and 120 after the next ones; a fifth failure is the end. A provider that asks for 120 seconds gets 2 minutes; one that asks for a day gets 6 hours at most."}
         - {step: Cut off, text: "Two rows are left marked sending: one claimed 61 minutes ago, one 5 minutes ago."}
         - {step: Recovery, text: "The old row is marked dead as an unknown outcome. The new one is left alone: it may belong to a sender still at work, for example the old container during a deploy."}
       table:
@@ -215,13 +216,12 @@ asked:
     at: M9
     q: If the 08:50 job does not run, is anyone told?
     passages:
-      - {text: "No. A run is recorded only when the job runs, and no check looks for a missing brief.", source: "morning_brief · core/delivery/brief.py::run_morning_brief"}
-    note: "Backlog B-172."
+      - {text: "Yes. A run is recorded only when the job runs, and the 06:30 watchdog says when the newest trading day's brief has no recorded run.", source: "morning_brief · core/ops/watchdog/checks.py::morning_brief_ran"}
   - id: m9-direct
     at: M9
     q: Does every message go through the outbox?
     passages:
-      - {text: "No. The watchdog's Sunday heartbeat and the monthly learning-evidence email are sent straight to the mail transport: no queue row, no retry, no dead letter. A refused monthly email marks that night's job partial and logs a warning. A refused heartbeat leaves at most the sender's warning, and nothing when email is switched off.", source: "core/ops/watchdog/runner.py::_maybe_heartbeat · services/scheduler/python/scheduler.py::_scorecard_monthly_job · core/delivery/channels.py::send_email"}
+      - {text: "No. The monthly learning-evidence email is sent straight to the mail transport: no queue row, no retry, no dead letter; a refused one marks that night's job partial and logs a warning. The watchdog's Sunday heartbeat goes the ordinary way, as a notice to the owner.", source: "core/ops/watchdog/runner.py::_send_heartbeat · services/scheduler/python/scheduler.py::_scorecard_monthly_job · core/delivery/channels.py::send_email"}
   - id: m9-reads
     at: M9
     q: What does the module read to write its two products?
@@ -336,7 +336,7 @@ asked:
     at: M9.4
     q: What happens with delivery switched off?
     passages:
-      - {text: "No notice is queued or sent; each is recorded as not delivered, and the morning brief and weekly review are not scheduled. The Sunday heartbeat and the monthly email still go while email itself is on, and rows already queued are still sent.", source: "core/delivery/channels.py::deliver · core/delivery/channels.py::send_email_result · core/delivery/outbox.py::drain_once · delivery.enabled"}
+      - {text: "No notice is queued or sent; each is recorded as not delivered, and the morning brief and weekly review are not scheduled. The Sunday heartbeat is a notice too, so it is not sent. The monthly email still goes while email itself is on, and rows already queued are still sent.", source: "core/delivery/channels.py::deliver · core/delivery/channels.py::send_email_result · core/delivery/outbox.py::drain_once · delivery.enabled"}
   - id: m94-length
     at: M9.4
     q: Is a long message cut?
@@ -346,7 +346,7 @@ asked:
     at: M9.5
     q: How often is a passing fault retried?
     passages:
-      - {text: "Three tries in all, with waits of 1 and then 5 minutes. A third, longer step in the settings is never reached.", source: "core/delivery/outbox.py::drain_once · delivery.outbox_max_attempts = 3"}
+      - {text: "Five tries in all, with waits of 1, 5, 30 and 120 minutes: about two and a half hours from the first to the last.", source: "core/delivery/outbox.py::drain_once · delivery.outbox_max_attempts = 5"}
   - id: m95-keep
     at: M9.5
     q: How long are rows kept?

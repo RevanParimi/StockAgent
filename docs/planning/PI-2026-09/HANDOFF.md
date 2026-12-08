@@ -1,7 +1,16 @@
-# Current handoff - 2026-12-08 (FIX-057 done; next FIX-058)
+# Current handoff - 2026-12-08 (FIX-058 done; next FIX-059, P0)
 
 ## Now
 
+- **Next: [FIX-059](stories/FIX-059.md), P0, ahead of the order (your word, 8 Dec 17:55):** Yahoo
+  dropped "Total Revenue", so 42 of 43 stocks were gated on 7 Dec's session. Decision path (Opus);
+  push at once after its fresh review. A rerun of that review needs your word.
+- **Production triage, 8 Dec** (daily from now): `daily_review` 1/43 = FIX-059; the audit hit-rate
+  37.8% = B-193; the error-backlog notice = B-194; one yfinance "possibly delisted" (GULFOILLUB):
+  noise.
+- **FIX-058 done 8 Dec** ([receipt](evidence/FIX-058.md); light), not deployed: queued is not
+  delivered; an alert whose messages all died is queued once more; five tries over 2.6 hours. Opus
+  check: nothing medium or higher; B-234, B-235; `FIX-058-W1` from 16 Dec.
 - **FIX-057 done 8 Dec** ([receipt](evidence/FIX-057.md); light), not deployed: the 06:30
   watchdog says in words that email or push is failing or stuck, or a morning brief or Sunday
   review did not run; the Sunday heartbeat also comes by push and Inbox. Two Opus checks, nothing
@@ -11,32 +20,12 @@
   prompt names its own stocks and dimensions; answers a quarter shorter. Merged as `f52475c`, not
   deployed; `FIX-042-W1` from 16 Dec. Its replay (your word): scores moved 0.005, none across
   0.55. No medium or higher finding; B-232 (four valuation keys asked, never read).
-- **HARNESS-1 done 8 Dec** ([receipt](evidence/HARNESS-1.md)): one guarded run at a time;
-  `scripts/ci/push_window.py`; your `CLAUDE.md` 3.5 KB shorter (finished grants in
-  `autopilot/CLAUDE-archive.md`). The runner waits out a refused suite from its next start.
-  The next phase's start: call 1 1.5K lower, as measured; call 2 64.0K, not 51.0K: call 2 swings
-  by about 13K between phases (52K or 65-71K, 7 and 8 Dec; receipt).
-- **Your 8 Dec words are recorded** (STATE, receipts, cards). New cards:
-  [FIX-055](stories/FIX-055.md) (top-ups need a BUY; light at your word),
-  [FIX-056](stories/FIX-056.md) (the anonymous reads; decision path), [FIX-057](stories/FIX-057.md)
-  and [FIX-058](stories/FIX-058.md) (B-172, B-173), [HARNESS-1](stories/HARNESS-1.md),
-  [HARNESS-2](stories/HARNESS-2.md). Ideas B-230 (a fault brake, in shadow first) and B-231 (an
-  overfitting checklist). **ATLAS-7 done at 30; TOKEN-4 parked** (200K stays); `TOKEN-3-W1` removed.
-- **SA-042's channel is Discord:** the [runbook](../../modules/M12-witness-runbook.md)'s section 2
-  is rewritten (phone notifications on all messages); guide 12-X says Discord. No code change.
-- **Next:** FIX-058, FIX-055, FIX-056, PR-012 stage 2 (R1-R5 first), HARNESS-2. After the
+- **Then:** FIX-055, FIX-056, PR-012 stage 2 (R1-R5 first), HARNESS-2. After the
   14 Dec review (your 5 Dec order): PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read;
   then STATE order. Parallel phases wait until there is funding (your budget).
 - **Reads from 8 Dec 18:00 IST:** `FIX-040-W1`, `FIX-041-W1`, `FIX-050-W1` (due 10 Dec), and
   whether email is delivered again after your `SMTP_PASSWORD` deploy (B-156). Unread: `LOG-2-W2`,
   `W3`. **Passed 8 Dec:** `FIX-054-W1` (FIX-054 verified).
-- **PR-012 stage 1 accepted 7 Dec** ([review](evidence/PR-012-review.md)): the role bench, merged
-  as `b49a2f9`; stage 2 has your word. **FIX-053 accepted 7 Dec** (deployed 8 Dec; `W1` 15 Dec).
-- **SA-042 done 6 Dec** ([review](evidence/SA-042-review.md); B-214): the witness, deployed 7 Dec,
-  off until you set `HC_PING_KEY` (`W1`).
-- **Accepted 5 Dec:** FIX-048 (`W1` 12 Dec), FIX-049 (B-211), FIX-044 (`W1` 5 Jan;
-  B-210), FIX-045 (`W1` 14 Dec; B-209), FIX-043 (`W1` 14 Dec; step 1 at your word), TOKEN-2
-  (`W1` 7 Dec).
 - **Deployed 3 Dec:** FIX-047, SHADOW-1 (nothing bought; `W1` 7 Dec, `R1` 4 Apr 2027;
   B-151). **Live:** YARD-1 (`W1` 7 Dec; B-150),
   FLOOR-1 (cash above ₹10,000 in NIFTYBEES; `W1` 8 Dec; B-145 to B-147). FLOOR-2 in shadow (B-149

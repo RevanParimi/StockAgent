@@ -12,7 +12,11 @@ default user (""). Emission failures are telemetry, never pipeline errors.
 Each record carries "delivered" (AUD-085): false means no channel accepted
 the batch — such records are ignored by dedupe so the alert retries on the
 next emit; records written before this field existed are treated as
-delivered.
+delivered. A batch the durable outbox only queued (FIX-058) is recorded
+`delivered: null, queued: true` with its rows' ids: whether it was delivered is
+those rows' final state. While one is queued, sending or sent the alert is not
+emitted again; when every row died unsent, the next emit of the same key tries
+it once more, marked `retry`, and then no more.
 
 Presentation (2026-08-20): an event may also carry title/headline/status/
 next_step/docs. The Inbox renders those as a card and the email body is
@@ -244,22 +248,43 @@ def erase_user(user_id: str, sent_log: str | None = None) -> int:
     return removed
 
 
-def _seen_keys(path: Path, tail: int = 2000) -> set[str]:
+def _all_failed(row_ids: list) -> bool:
+    from core.delivery.outbox import all_failed
+    return all_failed(row_ids)
+
+
+def _seen_keys(path: Path, tail: int = 2000, wanted: set[str] | None = None,
+               retrying: set[str] | None = None) -> set[str]:
+    """The keys not to emit again. A key in `wanted` whose only queued message
+    died on every row (FIX-058) is left out and added to `retrying`."""
     if not path.exists():
         return set()
     keys: set[str] = set()
+    queued: dict[str, list] = {}       # key -> the row ids of each queued try
     try:
         for line in path.read_text(encoding="utf-8").splitlines()[-tail:]:
             try:
                 rec = json.loads(line)
                 if rec.get("delivered") is False:   # AUD-085: undelivered → retryable
                     continue
-                keys.add(f"{rec.get('user_id', '')}|{rec.get('date')}|"
-                          f"{rec.get('kind')}|{rec.get('symbol')}")
+                key = (f"{rec.get('user_id', '')}|{rec.get('date')}|"
+                       f"{rec.get('kind')}|{rec.get('symbol')}")
+                if (rec.get("delivered") is None and rec.get("queued")
+                        and rec.get("outbox_ids")):
+                    queued.setdefault(key, []).append(rec["outbox_ids"])
+                else:
+                    keys.add(key)
             except Exception:
                 continue
     except Exception as exc:
         logger.warning("[alerts] sent-log unreadable (non-fatal): %s", exc)
+    for key, tries in queued.items():
+        if (key not in keys and wanted and key in wanted and len(tries) == 1
+                and _all_failed(tries[0])):
+            if retrying is not None:
+                retrying.add(key)
+        else:
+            keys.add(key)
     return keys
 
 
@@ -280,13 +305,15 @@ def load_recent_alerts(limit: int = 50, sent_log: str | None = None,
     `user_id` keeps only that account's records (FIX-008). The log is shared:
     without it, one account would read another's advisor alerts and the
     owner's operator notices. Rotation keeps the file near 2,000 lines, so
-    filtering reads it whole.
+    filtering reads it whole. An alert tried again (FIX-058) is listed once,
+    as its newest record.
     """
     path = _sent_log_path(sent_log)
     if not path.exists():
         return []
     lines = path.read_text(encoding="utf-8").splitlines()
     out: list[dict] = []
+    tried_again: set[tuple] = set()
     for line in reversed(lines if user_id is not None else lines[-limit:]):
         try:
             rec = json.loads(line)
@@ -295,6 +322,12 @@ def load_recent_alerts(limit: int = 50, sent_log: str | None = None,
         if user_id is not None and (not isinstance(rec, dict)
                                     or _record_user(rec) != user_id):
             continue
+        if isinstance(rec, dict):
+            key = (_record_user(rec), rec.get("date"), rec.get("kind"), rec.get("symbol"))
+            if key in tried_again:
+                continue
+            if rec.get("retry"):
+                tried_again.add(key)
         out.append(rec)
         if len(out) >= limit:
             break
@@ -317,7 +350,9 @@ def emit_alerts(
         uid = user_id or ""
         path = _sent_log_path(sent_log)
         _rotate_sent_log(path)   # AUD-013
-        seen = _seen_keys(path)
+        retrying: set[str] = set()
+        seen = _seen_keys(path, wanted={f"{uid}|{e.key()}" for e in events},
+                          retrying=retrying)
         new = [e for e in events if f"{uid}|{e.key()}" not in seen]
         # in-batch dedupe too
         uniq: list[AlertEvent] = []
@@ -345,16 +380,22 @@ def emit_alerts(
         # AUD-085 rider: deliver FIRST, then record the outcome — a record with
         # delivered=false does not dedupe, so the same-day batch retries once a
         # transport (push sub / SMTP) appears. Legacy records lack the key and
-        # are treated as delivered.
+        # are treated as delivered. Queued is not delivered (FIX-058).
         delivered = False
         outcome: dict = {}
+        again = {f"{uid}|{e.key()}" for e in uniq} & retrying
+        if again:
+            logger.warning("[alerts] %d alert(s) tried once more: the first message "
+                           "died on every channel", len(again))
         try:
             outcome = deliver(title, body, url="/#/inbox/alerts", user_id=user_id,
-                              html_body=html_body) or {}
+                              html_body=html_body,
+                              **({"retry": True} if again else {})) or {}
             delivered = bool(outcome.get("delivered"))
         except Exception as exc:
             logger.warning("[alerts] delivery failed (non-fatal): %s", exc)
-        if not delivered:
+        queued = not delivered and bool(outcome.get("queued"))
+        if not delivered and not queued:
             logger.warning(
                 "[alerts] %d alert(s) NOT delivered (%s) — recorded delivered=false, "
                 "will retry on next emit (AUD-085)",
@@ -363,9 +404,14 @@ def emit_alerts(
             for e in uniq:
                 rec = e.model_dump()
                 rec["user_id"] = uid
-                rec["delivered"] = delivered
+                rec["delivered"] = None if queued else delivered
+                if queued:
+                    rec["queued"] = True
+                    rec["outbox_ids"] = list(outcome.get("row_ids") or [])
+                if f"{uid}|{e.key()}" in again:
+                    rec["retry"] = True
                 fh.write(json.dumps(rec) + "\n")
-        return {"emitted": len(uniq), "delivered": delivered,
+        return {"emitted": len(uniq), "delivered": delivered, "queued": queued,
                 "kinds": sorted({e.kind for e in uniq})}
     except Exception as exc:
         logger.warning("[alerts] emit failed (non-fatal): %s", exc)

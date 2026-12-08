@@ -8,11 +8,12 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": null,
-  "next_task": "FIX-058",
-  "next_phase": "8 Dec: FIX-057 done (light, 1208-1247-p7), not deployed; FIX-057-W1 from 16 Dec. Next: FIX-058, FIX-055, FIX-056, PR-012 stage 2 (R1-R5 first), HARNESS-2. Reads from 18:00 IST 8 Dec: FIX-040-W1, FIX-041-W1, FIX-050-W1, the email read (HANDOFF). After the 14 Dec review: PR-020, PR-019, PR-044, PR-032-B1 once PR-043-W2 is read. Push pending (window 00:10 IST Wed 9 Dec).",
+  "active_task": "FIX-059",
+  "next_task": "FIX-059",
+  "next_phase": "8 Dec: next FIX-059 (P0, decision path, Opus; the owner 8 Dec 17:55: ahead of the order; stories/FIX-059.md), branch story/FIX-059; after its fresh review, merge and push at once (card's timing rules). Then FIX-055, FIX-056, PR-012 stage 2, HARNESS-2. Reads due by 10 Dec: FIX-040-W1, FIX-041-W1, FIX-050-W1, the email read. After the 14 Dec review: PR-020, PR-019, PR-044, PR-032-B1 after PR-043-W2. Each phase runs autopilot.sh triage. Push pending (window 00:10 IST 9 Dec).",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
+    {"id": "FIX-058-W1", "story": "FIX-058", "due_ist": "a week after the first push that carries FIX-058, from Wed 16 Dec 2026; deadline Wed 23 Dec 2026", "status": "pending", "check": "Read-only, counts only: for the week's records in data/delivery/alerts_sent.jsonl with queued true, join outbox_ids to the outbox rows (and outbox_archive). Pass: each such record has delivered null and its rows exist and ended delivered or dead; every record marked retry follows a record of the same key whose rows all ended dead and none as unknown outcome or no answer; no key has a third try. Fail: a FIX card."},
     {"id": "FIX-057-W1", "story": "FIX-057", "due_ist": "a week after the first push that carries FIX-057, from Wed 16 Dec 2026; deadline Wed 23 Dec 2026", "status": "pending", "check": "Read-only: ops_watchdog ran each day (job_runs); the delivery_email, delivery_push, morning_brief_ran and weekly_review_ran entries in data/watchdog_state.json against the outbox counts per channel and the morning_brief and weekly_review rows of the week. Pass: each dead or stuck channel and each missed run was named (or none happened) and no notice was false."},
     {"id": "FIX-053-W1", "story": "FIX-053", "due_ist": "a week after the first push that carries FIX-053 (576409a; the window from Tue 8 Dec 2026 00:10, so from Tue 15 Dec); deadline Fri 18 Dec 2026", "status": "pending", "check": "Read-only (evidence/FIX-053-review.md, 'Decision and follow-up'): analysis_data/fix053/promote_probe.py piped through railway ssh (counts only; write it again from the receipt if missing), and one anonymous GET /discovery/shelf. Pass: (a) the deployed revision contains 576409a; (b) the anonymous read answers 401 (sign-in still required); (c) shelf_events.jsonl holds no 'promoted' event by a member's account since the deploy. Fail: a FIX card.", "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/FIX-053-review.md (a 'Production' section) and STATE/HANDOFF"},
     {
@@ -4186,19 +4187,36 @@
       "points": 2,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "done",
       "origin": "BACKLOG B-173 (MOD-9, 2 Dec 2026, reproduced); the owner, 8 Dec 2026 (CLAUDE.md section 9): B-172 and B-173 go next among the light fixes. Card written by autopilot 1208-0908-p1.",
       "depends_on": [],
       "lane": "light",
       "review_lane": "light: delivery records and retries (no buy, sell, size, grade, ledger or access change); accepted in its own conversation on the full suite and the guards (AGENTS.md step 4)",
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-058.md",
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {"status": "pending", "evidence": "FIX-058-W1, a week after the first push that carries it."},
+      "blocked_reason": null,
+      "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
+    },
+    {
+      "id": "FIX-059",
+      "title": "Read Yahoo's \"Operating Revenue\" when \"Total Revenue\" is gone",
+      "story": "docs/planning/PI-2026-09/stories/FIX-059.md",
+      "sprint": "routed",
+      "points": 3,
+      "priority": "P0",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner, 8 Dec 2026 ~17:55 IST (CLAUDE.md section 9): the next phase, ahead of the order. Found by a read-only manual session: 42 of 43 stocks data_gated on 7 Dec's session.",
+      "depends_on": [],
+      "lane": "decision path",
+      "review_lane": "decision path: the fundamentals status feeds the data gate, every verdict and the daily review; branch story/FIX-059 and a fresh review, then merge",
+      "owner_word": "Push at once after its fresh review accepts it, clear of scheduled jobs as the card says; a rerun of 7 Dec's review needs a further word.",
       "implementation_receipt": null,
       "review_receipt": null,
       "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_started",
-        "evidence": null
-      },
-      "sequencing_note": "After FIX-057 (its pair).",
+      "production_verification": {"status": "not_started", "evidence": null},
       "blocked_reason": null
     },
     {
@@ -6472,6 +6490,8 @@
     {"date": "2026-12-08", "event": "HARNESS-1 done, light, accepted without a fresh-session review (autopilot 1208-1001-p3, Sonnet 5.5, with an Opus check; receipt evidence/HARNESS-1.md): in_progress -> done. CLAUDE.md 19,954 -> 16,498 bytes (finished grants to autopilot/CLAUDE-archive.md; 1,480 tokens fewer per call); the runner reads the guard's exit 6 as another run holding the box and waits (from its next start)."},
     {"date": "2026-12-08", "event": "FIX-042 step 1, the paired replay, run at the owner's word (autopilot 1208-1103-p4, code-server, Opus 5.5 at xhigh, 11:03 IST; receipt evidence/FIX-042-implementation.md): todo -> review_required. 74 stored reports (automobile 19, banking 20, IT 11, renewable 4, generic 20), 222 calls of xiaomi/mimo-v2.6-pro, all answered, about $0.49 (522,713 in, 304,859 out), 11:06-11:41 IST, detached on production. final_score: mean |new-old| 0.0054 against the noise run's 0.0019, no direction; no 0.55 crossing in either arm. Model verdicts: 5 of 74 change (3 NEUTRAL to BUY, 2 to SELL), noise 1. Other path's key named: old 2, new 0. Output tokens 1,489 -> 1,134 mean (-24%), largest 1,901 -> 1,485. No unusable answer. Code unchanged (1024edf); story/FIX-042 conflicts with main's generated map (noted for the reviewer). Next: the fresh review."},
     {"date": "2026-12-08", "event": "FIX-042 fresh review (autopilot 1208-1147-p5, code-server, Opus 5.5 at xhigh, 11:47 IST; receipt evidence/FIX-042-review.md): review_required -> done. Reviewed 1024edf (diff digest e57c3aa6... matches the receipt), merged to main as f52475c: M3.yaml resolved (main's FIX-043 removal kept, the FIX-042 line with the replay's result), the map regenerated and both pages rebuilt. The 32 prompt tests: 20 fail on e507553 (re-run); 68 story tests pass on 1024edf; 591 focused on the merge; guards OK. Examples: all five paths rendered from the spec; a banking run with an errored dimension and braces in its narratives; the replay's 74 rows recounted by the reviewer's own script (every figure matches; new verdicts in their own score's band 55 of 74, old 53). No critical, high or medium finding; N1 and N2 fixed in the merge; O1 to B-232; O2 recorded. FIX-042-W1 added (from Wed 16 Dec). Not deployed; push pending (window 00:10 IST Wed 9 Dec). Next FIX-057."},
-    {"date": "2026-12-08", "event": "FIX-057 DONE, light lane, accepted without a fresh-session review (autopilot 1208-1232-p6 built, 1208-1247-p7 finished; Sonnet 5.5; evidence/FIX-057.md): in progress -> done, not deployed. The watchdog names a failing or stuck email or push channel and a missed morning brief or Sunday review; the Sunday heartbeat goes by Inbox, push and email. Two Opus checks: the first one's medium finding fixed; none at medium or higher after. B-233; watch FIX-057-W1. Next FIX-058."}
+    {"date": "2026-12-08", "event": "FIX-057 DONE, light lane, accepted without a fresh-session review (autopilot 1208-1232-p6 built, 1208-1247-p7 finished; Sonnet 5.5; evidence/FIX-057.md): in progress -> done, not deployed. The watchdog names a failing or stuck email or push channel and a missed morning brief or Sunday review; the Sunday heartbeat goes by Inbox, push and email. Two Opus checks: the first one's medium finding fixed; none at medium or higher after. B-233; watch FIX-057-W1. Next FIX-058."},
+    {"date": "2026-12-08", "event": "FIX-058 DONE, light lane, accepted without a fresh-session review (autopilot 1208-1729-p8 built, 1208-1736-p9 finished; Sonnet 5.5; evidence/FIX-058.md): in progress -> done, not deployed. A queued message is recorded queued, not delivered; an alert whose rows all died is queued once more; five tries over 2.6 hours. Opus check: no critical, high or medium finding; one low fixed, the rest B-235. Watch FIX-058-W1."},
+    {"date": "2026-12-08", "event": "The owner's word of 8 Dec ~17:55 IST recorded (autopilot 1208-1736-p9): FIX-059 (P0, decision path) added, next ahead of the order, pushed at once after its fresh review; daily production triage from now (autopilot/prod_triage.py). This phase worked the first list: daily_review 1/43 is FIX-059; audit hit-rate B-193; error-backlog notice B-194; one yfinance ERROR noise."}
   ]
 }

@@ -934,8 +934,11 @@ class AutomobileScheduler:
         if result.get("status") == "not_trading_day":
             return skipped("not a trading day")
         due, built = int(result.get("users_due") or 0), int(result.get("users") or 0)
+        produced = {"briefs": built}
+        if result.get("queued"):          # FIX-058: waiting in the outbox, not sent
+            produced["queued"] = int(result["queued"])
         return outcome(by_count(due, built), expected={"briefs": due},
-                       produced={"briefs": built}, date=result.get("date"))
+                       produced=produced, date=result.get("date"))
 
     def _weekly_review_job(self) -> dict:
         """Weekly review + index-constituent diff (spec §7 / §10 Phase C).
@@ -969,8 +972,11 @@ class AutomobileScheduler:
                       else f"indices not read: {', '.join(degraded)}" if degraded else "")
         if status == OK and index_note:
             status = PARTIAL
+        produced = {"reviews": built}
+        if result.get("queued"):          # FIX-058: waiting in the outbox, not sent
+            produced["queued"] = int(result["queued"])
         return outcome(
-            status, expected={"reviews": due}, produced={"reviews": built},
+            status, expected={"reviews": due}, produced=produced,
             error_type=type(idx_error).__name__ if idx_error else None,
             note=index_note or None, index_watch=idx, date=result.get("date"),
         )
@@ -1689,21 +1695,26 @@ class AutomobileScheduler:
     def _watch_report_job(self) -> dict:
         """PR-034: the Sunday report on every open production watch, to the
         owner only. Never raises, like the watchdog. SA-036: partial when
-        there were watches to report and the report was not delivered."""
+        there were watches to report and the report was neither delivered nor
+        queued (FIX-058: the counts say which)."""
         _job_banner("Production watch report")
         try:
             from core.ops.watchdog.report import run_watch_report
             out = run_watch_report()
-            logger.info("[Scheduler] watch report listed=%s delivered=%s counts=%s",
-                        out["listed"], out["delivered"], out["counts"])
+            logger.info("[Scheduler] watch report listed=%s delivered=%s queued=%s counts=%s",
+                        out["listed"], out["delivered"], out.get("queued"), out["counts"])
         except Exception as exc:
             logger.error("[Scheduler] watch report FAILED: %s", exc, exc_info=True)
             _job_banner("Production watch report", done=True)
             return failed(exc)
         _job_banner("Production watch report", done=True)
         listed, delivered = int(out.get("listed") or 0), bool(out.get("delivered"))
-        status = PARTIAL if listed and not delivered else OK
-        return outcome(status, produced={"watches": listed, "delivered": int(delivered)},
+        queued = bool(out.get("queued"))
+        status = PARTIAL if listed and not (delivered or queued) else OK
+        produced = {"watches": listed, "delivered": int(delivered)}
+        if queued:
+            produced["queued"] = 1
+        return outcome(status, produced=produced,
                        note="the report was not delivered" if status == PARTIAL else None,
                        counts=out.get("counts"))
 

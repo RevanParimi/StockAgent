@@ -110,7 +110,7 @@ chapters:
         - {step: Count, text: "Failed model calls in a row are counted; a success sets the count back to zero."}
         - {step: Alert, text: "The tenth in a row sends one critical alert."}
         - {step: Throttle, text: "Further failures send nothing for six hours."}
-        - {step: Same day, text: "A second run of ten, seven hours later, passes the six-hour limit and still sends nothing: one alert of a kind is delivered a day."}
+        - {step: Same day, text: "A second run of ten, seven hours later, passes the six-hour limit and still sends nothing: one alert of a kind goes out a day."}
       table:
         head: [Failures, Alerts sent in total]
         rows:
@@ -284,7 +284,7 @@ asked:
     at: M12.3
     q: How often can the same alert arrive?
     passages:
-      - {text: "Once a day: an alert of one kind that was delivered is not sent again the same day.", source: "core/delivery/alerts.py::emit_alerts"}
+      - {text: "Once a day: an alert of one kind that was sent, or still waits in the outbox, is not queued again the same day. One whose every message died unsent is queued once more if it is raised again.", source: "core/delivery/alerts.py::emit_alerts"}
   - id: m123-credits
     at: M12.3
     q: What does the credits alert tell the owner?

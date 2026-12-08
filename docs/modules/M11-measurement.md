@@ -250,7 +250,7 @@ message calls them advice rows.
 | `telemetry.db.job_runs` | one row per run of `audit_nightly`, `scorecard_monthly` | yes |
 | `telemetry.db.app_logs` | warnings and above; 57 audit breach warnings, 26 Aug to 2 Dec **[M]** | yes |
 | `telemetry.db.llm_calls` | the bare judge (`bare_judge`, 20 `ok`) **[M]**. The search shadow's model cost is only in its own rows (B-20) | yes |
-| `data/delivery/alerts_sent.jsonl` | breach alerts: 55 `audit_min_hit_rate_60d`, 14 `audit_conviction_flat_spread`, 21 Aug to 2 Dec, 62 dates, the owner only; "delivered" means queued (B-173) **[M]** | yes |
+| `data/delivery/alerts_sent.jsonl` | breach alerts: 55 `audit_min_hit_rate_60d`, 14 `audit_conviction_flat_spread`, 21 Aug to 2 Dec, 62 dates, the owner only; "delivered" meant queued until FIX-058 (B-173) **[M]** | yes |
 
 **What is not logged:** why an idea horizon was not priced (a debug line; only the count is kept), and
 which rows a report blended. The learning evidence email is sent directly, with no outbox row: its

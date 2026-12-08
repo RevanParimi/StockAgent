@@ -393,12 +393,13 @@
     "core/config/settings/__init__.py",
     "core/delivery/brief.py",
     "core/delivery/channels.py",
+    "core/delivery/outbox.py",
     "core/utils/atomic_io.py",
     "services/data/stores/record_archive.py",
     "services/data/stores/user_store.py",
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 454,
+   "lines": 500,
    "owner": "M9.3",
    "path": "core/delivery/alerts.py"
   },
@@ -426,7 +427,7 @@
     "services/data/fetchers/macro.py",
     "src/backend/sectors/registry.py"
    ],
-   "lines": 1935,
+   "lines": 1938,
    "owner": "M9.1",
    "path": "core/delivery/brief.py"
   },
@@ -439,7 +440,7 @@
     "services/data/stores/user_store.py",
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 667,
+   "lines": 680,
    "owner": "M9.4",
    "path": "core/delivery/channels.py"
   },
@@ -473,7 +474,7 @@
     "services/data/stores/atlas_store.py",
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 435,
+   "lines": 482,
    "owner": "M9.5",
    "path": "core/delivery/outbox.py"
   },
@@ -493,7 +494,7 @@
     "services/clients/llm_client.py",
     "services/data/stores/eod_store.py"
    ],
-   "lines": 393,
+   "lines": 394,
    "owner": "M9.2",
    "path": "core/delivery/weekly.py"
   },
@@ -1603,7 +1604,7 @@
     "core/utils/atomic_io.py",
     "services/data/stores/record_archive.py"
    ],
-   "lines": 246,
+   "lines": 251,
    "owner": "M12.1",
    "path": "core/ops/watchdog/report.py"
   },
@@ -3273,7 +3274,7 @@
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/pipeline/no_analysis.py"
    ],
-   "lines": 2077,
+   "lines": 2088,
    "owner": "M1.2",
    "path": "services/scheduler/python/scheduler.py"
   },
@@ -11363,7 +11364,7 @@
   ]
  },
  "stamp": {
-  "commit": "f67f5dfd66a75620509d83bd425c92ea13781add",
+  "commit": "e75485199caf0d712a8ec28dff2b061ba9c3b0b8",
   "uncommitted_code": true
  },
  "stores": [
@@ -12191,7 +12192,7 @@
    "key": "delivery.enabled"
   },
   {
-   "default": 3,
+   "default": 5,
    "default_source": "config.yaml",
    "env": null,
    "key": "delivery.outbox_max_attempts"

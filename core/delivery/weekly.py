@@ -378,16 +378,17 @@ def run_weekly_review(on: date | None = None) -> dict:
     on = on or date.today()
     users = active_user_ids() or [settings.PORTFOLIO_DEFAULT_USER_ID]
     close_on = _benchmark_close_fn()
-    built = 0
+    built = queued = 0
     for user_id in users:
         try:
             store = PortfolioStore(user_id=user_id)
             review = build_weekly_review(user_id, on, store=store, close_on=close_on)
             store.save_weekly(review)
-            deliver(f"Weekly review — {on}", render_weekly_text(review),
-                    url="/#/inbox/weekly", user_id=user_id, kind="weekly")
+            sent = deliver(f"Weekly review — {on}", render_weekly_text(review),
+                           url="/#/inbox/weekly", user_id=user_id, kind="weekly")
+            queued += bool(sent and sent.get("queued"))
             built += 1
         except Exception as exc:
             logger.warning("[weekly] build failed for %s (non-fatal): %s", user_id, exc)
     return {"status": "completed", "users": built, "users_due": len(users),
-            "date": on.isoformat()}
+            "date": on.isoformat(), **({"queued": queued} if queued else {})}

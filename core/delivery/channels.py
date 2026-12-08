@@ -141,6 +141,10 @@ class SendResult:
 # channel. The watchdog's outbox check does not count them as a failing channel.
 NO_PUSH_SUBSCRIPTION = "no push subscriptions registered"
 NO_ACCOUNT_EMAIL = "permanent: no email on file for this account"
+# FIX-058: ends the reason of a Resend request that may have reached Resend and
+# got no answer. Its row retries under the same idempotency key; the outbox gives
+# such a message no second try, whose key could differ.
+MAY_HAVE_GONE = "no answer, so it may have been accepted"
 
 
 def _refuse(reason: str) -> SendResult:
@@ -323,6 +327,9 @@ def _send_via_resend(subject: str, body: str, attachments: list[Path] | None,
                              json=payload, timeout=_SEND_TIMEOUT_S)
     except Exception as exc:
         reason = redact(f"transient: {type(exc).__name__}: {exc}")
+        if not _push_never_connected(exc):
+            # cut first, so the mark survives the row's 500 characters
+            reason = f"{reason[:300]} ({MAY_HAVE_GONE})"
         logger.warning("[delivery] resend request failed (non-fatal): %s", reason)
         return SendResult(reason=reason)
     if 200 <= resp.status_code < 300:
@@ -485,8 +492,8 @@ def _push_ttl_s() -> int:
 
 
 def _push_never_connected(exc: BaseException) -> bool:
-    """True only when a push failed while CONNECTING, so the request never
-    reached the push service: a connect timeout, a refused connection or a
+    """True only when a push (or a Resend request) failed while CONNECTING, so the
+    request never reached the service: a connect timeout, a refused connection or a
     failed DNS lookup. Only then is a retry safe (SA-006 review F1).
 
     Decided by exception type, never message text. requests reports these as
@@ -617,17 +624,20 @@ def send_push(
 
 def deliver(
     title: str, body: str, url: str = "/", user_id: str | None = None,
-    kind: str = "alert", html_body: str | None = None,
+    kind: str = "alert", html_body: str | None = None, retry: bool = False,
 ) -> dict:
     """Fan one message out to all configured channels. Never raises.
 
     Atlas C7 (BP2): when the relational plane is on, hand the message to the
     durable outbox (per-channel rows, atomic-claim drainer) instead of sending
-    inline — `delivered=True` then means *queued for delivery*; the outbox
-    owns retry/dead-letter. `kind` (brief|digest|weekly|alert) tags the queued
-    rows. On the inline path (flag off, or the outbox unreachable)
-    `delivered=True` means a transport accepted it. Neither is proof that a
-    person received it (SA-006).
+    inline. Queued is not delivered (FIX-058): the answer is then
+    `delivered=False`, `queued` the number of rows and `row_ids` their ids, and
+    whether each was sent is the row's final state. The outbox owns
+    retry/dead-letter. `kind` (brief|digest|weekly|alert) tags the queued rows;
+    `retry` marks the second try of a message whose rows all died. On the inline
+    path (flag off, or the outbox unreachable) `delivered=True` means a
+    transport accepted it, which is not proof that a person received it
+    (SA-006).
     """
     if not settings.DELIVERY_ENABLED:
         return {"delivered": False, "reason": "delivery_disabled"}
@@ -636,10 +646,13 @@ def deliver(
         if atlas_store.enabled():
             from core.delivery.outbox import enqueue_message
             uid = user_id or settings.PORTFOLIO_DEFAULT_USER_ID
-            queued = enqueue_message(uid, title, body, url=url, kind=kind, html_body=html_body)
+            row_ids: list = []
+            queued = enqueue_message(uid, title, body, url=url, kind=kind,
+                                     html_body=html_body, retry=retry, row_ids=row_ids)
             if queued:
                 logger.info("[delivery] %s — queued to outbox (%d row(s))", title, queued)
-            return {"delivered": bool(queued), "queued": queued, "push": 0, "email": 0}
+            return {"delivered": False, "queued": queued, "row_ids": row_ids,
+                    "push": 0, "email": 0}
     except Exception as exc:
         logger.warning("[delivery] outbox enqueue failed, falling back to inline "
                        "(non-fatal): %s", exc)

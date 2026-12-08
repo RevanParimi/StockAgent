@@ -3039,6 +3039,13 @@
       "fields": {
         "sequencing_note": "After FIX-041. Step 1's paired replay spends model calls: the owner's word first."
       }
+    },
+    {
+      "id": "FIX-058",
+      "moved": "2026-12-08",
+      "fields": {
+        "sequencing_note": "After FIX-057 (its pair)."
+      }
     }
   ]
 }

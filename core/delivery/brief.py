@@ -1903,7 +1903,7 @@ def run_morning_brief(on: date | None = None) -> dict:
         return {"status": "not_trading_day"}
     users = active_user_ids() or [settings.PORTFOLIO_DEFAULT_USER_ID]
     markets = _before_the_open(on)          # market-wide: fetched once per run
-    built = 0
+    built = queued = 0
     for user_id in users:
         try:
             store = PortfolioStore(user_id=user_id)
@@ -1916,8 +1916,9 @@ def run_morning_brief(on: date | None = None) -> dict:
                     html_body = render_brief_html(brief)
                 except Exception as exc:      # defence in depth (renderer already guards)
                     logger.warning("[brief] html render failed, sending text-only (non-fatal): %s", exc)
-            deliver(f"Morning brief — {on}", text, url="/#/inbox/brief",
-                    user_id=user_id, kind="brief", html_body=html_body)
+            sent = deliver(f"Morning brief — {on}", text, url="/#/inbox/brief",
+                           user_id=user_id, kind="brief", html_body=html_body)
+            queued += bool(sent and sent.get("queued"))
             if brief["lockin_flags"]:
                 emit_alerts(
                     [AlertEvent(date=on.isoformat(), kind="lockin_expiry",
@@ -1931,5 +1932,7 @@ def run_morning_brief(on: date | None = None) -> dict:
             built += 1
         except Exception as exc:
             logger.warning("[brief] build failed for %s (non-fatal): %s", user_id, exc)
+    # FIX-058: "users" counts briefs built; "queued", present when the outbox
+    # only queued some, how many of them wait there.
     return {"status": "completed", "users": built, "users_due": len(users),
-            "date": on.isoformat()}
+            "date": on.isoformat(), **({"queued": queued} if queued else {})}

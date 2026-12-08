@@ -163,7 +163,7 @@ VOLUME_FREE_WARN_MB: int = cfg("watchdog.volume_free_warn_mb", env="VOLUME_FREE_
 # FIX-057: when the watchdog calls a delivery channel failing or stuck, and how
 # long after the morning brief's or Sunday review's time it looks for the run.
 OUTBOX_DEAD_WARN_ROWS: int = cfg("watchdog.outbox_dead_rows", env="OUTBOX_DEAD_WARN_ROWS", fallback=2)
-OUTBOX_WAITING_WARN_MINUTES: int = cfg("watchdog.outbox_waiting_minutes", env="OUTBOX_WAITING_WARN_MINUTES", fallback=120)
+OUTBOX_WAITING_WARN_MINUTES: int = cfg("watchdog.outbox_waiting_minutes", env="OUTBOX_WAITING_WARN_MINUTES", fallback=180)
 DELIVERY_JOB_GRACE_HOURS: float = cfg("watchdog.delivery_job_grace_hours", env="DELIVERY_JOB_GRACE_HOURS", fallback=3)
 # SA-042: the outside witness for missed jobs (core/ops/witness.py; config.yaml
 # `ops.witness`). The ping key is a secret: Railway/.env only, never config.yaml.

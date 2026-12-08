@@ -1,30 +1,27 @@
-# Current handoff - 2026-12-08 (FIX-059 built, review_required; next its fresh review)
+# Current handoff - 2026-12-08 (FIX-059 accepted and pushed; next FIX-055)
 
 ## Now
 
-- **Next: [FIX-059](stories/FIX-059.md)'s fresh review** (decision path, Opus; P0, your word of
-  8 Dec 17:55). Built 8 Dec on `story/FIX-059` (`4734485`;
-  [receipt](evidence/FIX-059-implementation.md)): revenue is read from "Operating Revenue" when
-  Yahoo lists no "Total Revenue" (none does since 7 Dec), and the reason names the row; the prompt
-  text is unchanged. 20 of its 28 tests fail on the old code. On acceptance: merge, then push at
-  once by the card's rule. B-236 (Yahoo gaps seen beside it), B-237 (light: a stopped job's
-  summary at ERROR and naming the source, your 8 Dec rule plus the card's step 4).
+- **FIX-059 accepted 8 Dec** ([review](evidence/FIX-059-review.md)): revenue is read from
+  Yahoo's "Operating Revenue" row, the figure "Total Revenue" held (six listings match exactly).
+  Merged as `dbd6ba2`; Pushed at the owner's word 19:46 IST (cbc00ed..dbd6ba2, carrying FIX-042, FIX-057 and FIX-058 too); Railway 136a1e20 SUCCESS by 19:47, /health 200; CI run 48079398613 in progress at 19:48, read by the next phase. `FIX-059-W1` after the 16:30 review of 9 Dec. No medium or higher
+  finding; B-238 (a partial return of "Total Revenue" would gate again).
 - **Production triage, 8 Dec** (daily from now): `daily_review` 1/43 = FIX-059; the audit hit-rate
   37.8% = B-193; the error-backlog notice = B-194; one yfinance "possibly delisted" (GULFOILLUB):
   noise.
-- **FIX-058 done 8 Dec** ([receipt](evidence/FIX-058.md); light), not deployed: queued is not
+- **FIX-058 done 8 Dec** ([receipt](evidence/FIX-058.md); light), deployed with FIX-059: queued is not
   delivered; an alert whose messages all died is queued once more; five tries over 2.6 hours. Opus
   check: nothing medium or higher; B-234, B-235; `FIX-058-W1` from 16 Dec.
-- **FIX-057 done 8 Dec** ([receipt](evidence/FIX-057.md); light), not deployed: the 06:30
+- **FIX-057 done 8 Dec** ([receipt](evidence/FIX-057.md); light), deployed with FIX-059: the 06:30
   watchdog says in words that email or push is failing or stuck, or a morning brief or Sunday
   review did not run; the Sunday heartbeat also comes by push and Inbox. Two Opus checks, nothing
   left at medium or higher; B-233; `FIX-057-W1` from 16 Dec. If email still fails after the deploy,
   expect "Email is failing" from it.
 - **FIX-042 accepted 8 Dec** ([review](evidence/FIX-042-review.md)): each path's aggregator
-  prompt names its own stocks and dimensions; answers a quarter shorter. Merged as `f52475c`, not
-  deployed; `FIX-042-W1` from 16 Dec. Its replay (your word): scores moved 0.005, none across
+  prompt names its own stocks and dimensions; answers a quarter shorter. Merged as `f52475c`,
+  deployed with FIX-059; `FIX-042-W1` from 16 Dec. Its replay (your word): scores moved 0.005, none across
   0.55. No medium or higher finding; B-232 (four valuation keys asked, never read).
-- **Then:** FIX-055, FIX-056, PR-012 stage 2 (R1-R5 first), HARNESS-2. After the
+- **Next:** FIX-055 (light), FIX-056, PR-012 stage 2 (R1-R5 first), HARNESS-2. After the
   14 Dec review (your 5 Dec order): PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read;
   then STATE order. Parallel phases wait until there is funding (your budget).
 - **Reads from 8 Dec 18:00 IST:** `FIX-040-W1`, `FIX-041-W1`, `FIX-050-W1` (due 10 Dec), and
@@ -36,13 +33,13 @@
   before its 1 Jan read; `S1` 1 Jan). Switching SHADOW-1 or FLOOR-2 on needs your word.
 - **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner cannot be switched off
   yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
-- **Git:** `origin/main` = `cbc00ed`, pushed by the runner 8 Dec 00:40 IST (Railway SUCCESS;
-  `/health` 200; CI **green**, run 47899322754). Later commits wait for the 9 Dec 00:10 window.
-  FIX-042's merge `f52475c` waits for that window too.
+- **Git:** `origin/main` = `dbd6ba2`, pushed 8 Dec at your word for FIX-059 (Railway 136a1e20 SUCCESS 19:47 IST, /health 200; CI run 48079398613 in progress at 19:48, read by the next phase). It
+  carries FIX-042, FIX-057 and FIX-058 too. The records commits after it wait for the 9 Dec
+  00:10 window.
 
 ## Waits for you
 
-- **After FIX-059 deploys:** "rerun the 7 Dec review" (and 8 Dec's, if it was gated too): the
+- **FIX-059 is deployed (8 Dec):** "rerun the 7 Dec review" (and 8 Dec's, if it was gated too): the
   gated stocks were never reviewed; a rerun writes production. Recommended: yes, oldest first.
 - **Email (B-156):** you saved a new `SMTP_PASSWORD` and deploy it after 09:30; a phase then reads,
   read-only, whether email is delivered again.

@@ -7,6 +7,16 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved from "Now" on 8 Dec (autopilot 1208-1911-p1), word for word
+
+- **Next: [FIX-059](stories/FIX-059.md)'s fresh review** (decision path, Opus; P0, your word of
+  8 Dec 17:55). Built 8 Dec on `story/FIX-059` (`4734485`;
+  [receipt](evidence/FIX-059-implementation.md)): revenue is read from "Operating Revenue" when
+  Yahoo lists no "Total Revenue" (none does since 7 Dec), and the reason names the row; the prompt
+  text is unchanged. 20 of its 28 tests fail on the old code. On acceptance: merge, then push at
+  once by the card's rule. B-236 (Yahoo gaps seen beside it), B-237 (light: a stopped job's
+  summary at ERROR and naming the source, your 8 Dec rule plus the card's step 4).
+
 ## Moved from "Now" on 8 Dec (autopilot 1208-1736-p9), word for word
 
 - **HARNESS-1 done 8 Dec** ([receipt](evidence/HARNESS-1.md)): one guarded run at a time;

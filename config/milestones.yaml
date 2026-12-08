@@ -795,6 +795,16 @@ watches:
     deadline: 2026-12-23
     action: "STATE pending_production_checks, row FIX-057-W1, has the command and the pass rule."
 
+  - id: FIX-059-W1
+    story: FIX-059
+    title: "Fundamentals read ok again, and the 16:30 review completes instead of gating on them"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-09
+    due: 2026-12-09
+    deadline: 2026-12-11
+    action: "STATE pending_production_checks, row FIX-059-W1, has the command and the pass rule."
+
   - id: FIX-058-W1
     story: FIX-058
     title: "The sent-alerts log agrees with the outbox rows: queued ones marked queued, one second try at most"

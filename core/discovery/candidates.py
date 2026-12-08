@@ -177,6 +177,53 @@ def watchlist_window_days() -> int:
     return days
 
 
+def buy_rating_wait(record: dict) -> str:
+    """Why the score-history row `record` does not rate its stock a BUY, or ""
+    when it does: both its band (`verdict`, FIX-029) and its own model's
+    `model_verdict` (PR-047) must be a BUY or a STRONG BUY. A watchlist buy
+    (`watchlist_idea`) and a top-up (`top_up_wait`) read the same test."""
+    verdict = str(record.get("verdict") or "").strip().upper()
+    if verdict not in BUY_VERDICTS:
+        return f"latest analysis is {verdict or 'without a verdict'}"
+    model = _model_verdict(record)
+    if not model:
+        return ("latest analysis kept no verdict of the model's own; waits for a new "
+                "analysis")
+    if model not in BUY_VERDICTS:
+        return (f"latest analysis's own verdict is {model}, not a BUY (the composite's "
+                f"band says {verdict})")
+    return ""
+
+
+def top_up_wait(symbol: str, on: date,
+                analysis_before: Callable[[str, datetime], dict | None] | None = None) -> str:
+    """FIX-055: why the review of `on` may not top up the holding `symbol`, or
+    "" when it may: the newest analysis made before that session's close must
+    pass `buy_rating_wait`. No such analysis, an undated one, one from after
+    the close and a score history that cannot be read all hold the top-up
+    (fail closed). Never raises: the holding's sale rules must still run.
+    `analysis_before` is the score history's `get_latest_before`."""
+    symbol = symbol.strip().upper()
+    try:
+        if analysis_before is None:
+            from services.data.stores.score_store import ScoreStore
+            analysis_before = ScoreStore().get_latest_before
+        record = analysis_before(symbol, session_close_at(on))
+        if not record:
+            return f"no analysis in the score history before the close of {on}"
+        analysed_at = _ist_time(record.get("run_at"))
+        if analysed_at is None:
+            return "latest analysis is undated"
+        late = close_before_decision(on, analysed_at, True, "analysis")
+        if late:
+            return late
+        return buy_rating_wait(record)
+    except Exception as exc:
+        logger.warning("[candidates] %s: latest analysis unread, no top-up (non-fatal): %s",
+                       symbol, exc)
+        return "latest analysis could not be read"
+
+
 def watchlist_idea(item, on: date, analysis_before: Callable[[str, datetime], dict | None],
                    window: pd.DataFrame | None, listing: dict | None,
                    managed: dict[str, str] | None = None, actions=None,
@@ -197,17 +244,12 @@ def watchlist_idea(item, on: date, analysis_before: Callable[[str, datetime], di
     record = analysis_before(symbol, close_at)
     if not record:
         return None, f"no analysis in the score history before the close of {on}"
-    verdict = str(record.get("verdict") or "").strip().upper()
-    if verdict not in BUY_VERDICTS:
-        return None, f"latest analysis is {verdict or 'without a verdict'}"
     # PR-047: the analysis's own model must say BUY too, not only the band.
+    not_rated = buy_rating_wait(record)
+    if not_rated:
+        return None, not_rated
+    verdict = str(record.get("verdict") or "").strip().upper()
     model = _model_verdict(record)
-    if not model:
-        return None, ("latest analysis kept no verdict of the model's own; waits for a new "
-                      "analysis")
-    if model not in BUY_VERDICTS:
-        return None, (f"latest analysis's own verdict is {model}, not a BUY (the composite's "
-                      f"band says {verdict})")
     analysed_at = _ist_time(record.get("run_at"))
     if analysed_at is None:
         return None, "latest analysis is undated"

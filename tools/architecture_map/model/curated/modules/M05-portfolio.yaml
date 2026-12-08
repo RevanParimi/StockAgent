@@ -88,6 +88,7 @@ submodules:
           direction accuracy over the last 7 reviews ≥ 60%
           the day's regime is known ........ (else note REGIME_UNAVAILABLE, no ADD)
           data gate: fresh close, actionable forecast .. (else note DATA_GATE, no ADD)
+          latest analysis BUY by band AND model ... (else note ADD_NEEDS_BUY, no ADD)
           ! yes ─► verdict ADD
         > ! else HOLD
       After the verdict, before it is recorded
@@ -128,8 +129,8 @@ submodules:
         > ?! any check fails ─► skipped; the money stays in cash; the reason is recorded
         every trade, sells too, pays its costs (STT, stamp, exchange, SEBI, GST, DP) from
         | cash
-        a top-up (ADD) reads neither verdict: it rests on the advisor's own ADD
-        | conditions (M5.2) and the cooldown
+        a top-up (ADD) rests on the advisor's ADD conditions (M5.2, the latest
+        | analysis's BUY among them) and the cooldown
         txn_id = hash(user, date, symbol, side, ref) ─► a re-run never trades twice
         ? a new position ─► an investment case is written (M5.5)
         the managed list follows the holdings

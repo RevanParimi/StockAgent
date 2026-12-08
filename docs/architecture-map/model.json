@@ -554,7 +554,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/discovery.py"
    ],
-   "lines": 398,
+   "lines": 440,
    "owner": "M6.4",
    "path": "core/discovery/candidates.py"
   },
@@ -1700,7 +1700,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 1003,
+   "lines": 1011,
    "owner": "M5.2",
    "path": "core/portfolio/advisor.py"
   },
@@ -1878,7 +1878,7 @@
     "services/clients/llm_client.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 149,
+   "lines": 153,
    "owner": "M5.2",
    "path": "core/portfolio/narrator.py"
   },
@@ -1931,7 +1931,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 721,
+   "lines": 730,
    "owner": "M5.1",
    "path": "core/portfolio/pipeline.py"
   },
@@ -1942,7 +1942,7 @@
     "core/portfolio/cases.py",
     "core/portfolio/sizing.py"
    ],
-   "lines": 628,
+   "lines": 630,
    "owner": "M5.8",
    "path": "core/portfolio/plain_words.py"
   },
@@ -3902,7 +3902,7 @@
   },
   {
    "imports": [],
-   "lines": 295,
+   "lines": 299,
    "owner": "M5",
    "path": "src/backend/shared/schemas/portfolio.py"
   },
@@ -7775,6 +7775,10 @@
           },
           {
            "children": [],
+           "text": "latest analysis BUY by band AND model ... (else note ADD_NEEDS_BUY, no ADD)"
+          },
+          {
+           "children": [],
            "kind": "end",
            "text": "yes ─► verdict ADD"
           }
@@ -7921,7 +7925,7 @@
         },
         {
          "children": [],
-         "text": "a top-up (ADD) reads neither verdict: it rests on the advisor's own ADD\nconditions (M5.2) and the cooldown"
+         "text": "a top-up (ADD) rests on the advisor's ADD conditions (M5.2, the latest\nanalysis's BUY among them) and the cooldown"
         },
         {
          "children": [],
@@ -11364,7 +11368,7 @@
   ]
  },
  "stamp": {
-  "commit": "66dbfdc359bab86bbcd1146ac2a462d946e81288",
+  "commit": "50ca53cc9eb5cbc0cf52399215e393a28e773b25",
   "uncommitted_code": true
  },
  "stores": [

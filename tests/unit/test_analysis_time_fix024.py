@@ -357,7 +357,7 @@ def _add_ready(ps, sp):
     sig = build_signals(holding, portfolio, sp.REVIEW_DATE, ps, {}, close=100.0)
     return holding, sig.model_copy(update={
         "envelope_direction": "UP", "direction_accuracy_7d": 0.70, "position_weight_pct": 5.0,
-        "price_fresh": True, "forecast_gate": "actionable"})
+        "price_fresh": True, "forecast_gate": "actionable", "top_up_wait": ""})
 
 
 @pytest.mark.parametrize("mode", ["record", "enforce"])
@@ -422,7 +422,7 @@ def _next_day_signals(tmp_path, monkeypatch, *, mark=None):
     sig = build_signals(holding, portfolio, next_day, ps, {}, close=100.0)
     return holding, next_day.isoformat(), sig.model_copy(update={
         "envelope_direction": "UP", "direction_accuracy_7d": 0.70, "position_weight_pct": 5.0,
-        "price_fresh": True, "forecast_gate": "actionable"})
+        "price_fresh": True, "forecast_gate": "actionable", "top_up_wait": ""})
 
 
 def test_no_entry_of_its_own_on_a_dark_day_holds_the_add(tmp_path, monkeypatch):

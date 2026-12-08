@@ -815,6 +815,16 @@ watches:
     deadline: 2026-12-23
     action: "STATE pending_production_checks, row FIX-058-W1, has the command and the pass rule."
 
+  - id: FIX-055-W1
+    story: FIX-055
+    title: "Every top-up since the deploy had a BUY by band and by model; the held ones say why"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-23
+    due: 2026-12-23
+    deadline: 2026-12-31
+    action: "STATE pending_production_checks, row FIX-055-W1, has the command and the pass rule."
+
   - id: PR-010-W1
     story: PR-010
     title: "The four member screens, in plain words"

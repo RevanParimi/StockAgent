@@ -397,6 +397,15 @@ def run_post_review_pipeline(review_date: date) -> dict:
                 # SA-008: is this close the holding's own price basis?
                 signals.identity_issue = holding_identity_issue(holding, review_date)
                 signals.bought_on_other = misfiled.get(holding.symbol, "")
+                # FIX-055: a top-up needs the latest analysis's BUY. If the
+                # check cannot even load, the signals' default holds the
+                # top-up and the holding's sale rules still run.
+                try:
+                    from core.discovery.candidates import top_up_wait
+                    signals.top_up_wait = top_up_wait(holding.symbol, review_date)
+                except Exception as exc:
+                    logger.warning("[portfolio_pipeline] top-up check failed for %s, no "
+                                   "top-up (non-fatal): %s", holding.symbol, exc)
                 evidence = None
                 if evidence_reader is not None:
                     try:

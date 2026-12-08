@@ -95,6 +95,7 @@ def _signals(vs: VerdictStore, review: date = MON, close: float = 1000.0, **over
     # record for the day (FIX-029); these tests take the day's regime as established.
     update = {"direction_accuracy_7d": 0.70, "position_weight_pct": 5.0,
               "price_fresh": True, "forecast_gate": "actionable", "regime_unavailable": "",
+              "top_up_wait": "",     # FIX-055: the latest analysis is a BUY
               **over}
     return holding, sig.model_copy(update=update)
 

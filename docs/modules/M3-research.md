@@ -35,7 +35,7 @@ written by different things, and each decides something else.
 | composite (not a report field) | code: weighted mean of the analyst's scores | the verdict's band; kept only in `verdict_shadow.jsonl`, or recomputed from the report's weighted scores **[C]** |
 | `verdict` | code: the composite's band (hard bind), or `INSUFFICIENT DATA` from the gate | every screen; the doors for a new position; the review's grading **[C]** |
 | `final_score` | **model call 2** | the shelf's floor of 0.55, which ideas rank first or are pushed out (`shelf.py:634`, `:648`); the watchlist's floor (`candidates.py:228`); and the forecast's starting confidence (`generate_forecast.py:212`), so **held stocks** too (below) **[C]** |
-| `model_verdict` | **model call 2** | every **new position** needs it to be BUY too: the shelf, the SWITCH buy, idle-cash deployment (`shelf.py::verdict_wait`). **A top-up of a holding reads neither verdict** (B-42) **[C]** |
+| `model_verdict` | **model call 2** | every **new position** needs it to be BUY too: the shelf, the SWITCH buy, idle-cash deployment (`shelf.py::verdict_wait`). A top-up of a holding needs both too (`candidates.py::top_up_wait`, filled in by the pipeline and applied by `advisor.py::decide`) **[C]** |
 
 **How `final_score` reaches a holding** **[C]**: each forecast day's confidence is the score times a decay, less a
 band penalty (`price_interpolator.py:299`), so the score sets how far confidence falls over the days

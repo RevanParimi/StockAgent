@@ -318,6 +318,7 @@ def test_property_stops_fire_exactly_when_the_legacy_rule_fires_them():
     seen = {"stop_breach": 0, "trailing_stop_breach": 0, "case_broken": 0, "thesis_break": 0}
     for _ in range(4000):
         sig, holding, ev = _random_case(rnd)
+        sig.top_up_wait = ""        # FIX-055: so the ADD branch is exercised too
         legacy, by_evidence = _both(sig, holding, ev)
         for code in ("stop_breach", "trailing_stop_breach", "shock_reforecast",
                      "crisis_regime_bearish"):

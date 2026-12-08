@@ -142,6 +142,10 @@ class AdviceRecord(BaseModel):
     # FIX-027: set when an ADD only a re-forecast made after the review
     # session's close would allow was held; says which re-forecast and when.
     envelope_after_close: str = ""
+    # FIX-055: why an ADD the forecast path allowed was held (note
+    # ADD_NEEDS_BUY): the latest analysis does not rate the stock a BUY by
+    # band and by model, or none could be read; "" otherwise.
+    top_up_wait: str = ""
     # FIX-033: "bought on DEEPAKNTR's analysis, not DEEPA's" when the holding
     # was bought on another symbol's analysis (trigger
     # bought_on_other_analysis); "" otherwise.

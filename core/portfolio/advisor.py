@@ -107,6 +107,11 @@ class AdvisorSignals(BaseModel):
     # open position names another symbol's analysis (`analysed_elsewhere`);
     # "" otherwise. Fires the bought_on_other_analysis EXIT.
     bought_on_other: str = ""
+    # FIX-055: why the newest analysis before the close does not rate this
+    # holding a BUY by its band and by its own model (candidates.top_up_wait);
+    # "" when it does. An ADD needs "". The default holds: signals nobody
+    # read an analysis for top nothing up.
+    top_up_wait: str = "no analysis was read for this holding"
 
 
 class ExitEvidence(BaseModel):
@@ -922,7 +927,9 @@ def decide(
                 notes.append("REGIME_UNAVAILABLE")   # FIX-024: no new risk on a kept label
             if add_blocks:
                 data_gated = True          # SA-003: no new risk on unverified data
-            if not signals.regime_unavailable and not add_blocks:
+            if signals.top_up_wait:
+                notes.append("ADD_NEEDS_BUY")  # FIX-055: no top-up without a BUY
+            if not signals.regime_unavailable and not add_blocks and not signals.top_up_wait:
                 triggers.append("add_bullish_healthy")
                 add_fired = True
         elif (signals.envelope_late_direction == "UP" and signals.envelope_after_close
@@ -997,6 +1004,7 @@ def decide(
         switch_candidate=switch_candidate,
         rationale_hash=hashlib.sha256(rationale.encode()).hexdigest()[:16],
         regime_unavailable=signals.regime_unavailable,
+        top_up_wait=signals.top_up_wait if "ADD_NEEDS_BUY" in notes else "",
         envelope_after_close=signals.envelope_after_close if "ENVELOPE_AFTER_CLOSE" in notes else "",
         bought_on_other=(signals.bought_on_other
                          if "bought_on_other_analysis" in triggers else ""),

@@ -21,6 +21,7 @@ chapters:
         head: [A recommended trade did not happen, Where the reason is written]
         rows:
           - ["A SWITCH's buy leg is refused", "The note on the SELL row in the ledger, and a switch_buy_skipped alert"]
+          - ["The latest analysis is not a BUY, so no ADD is advised", "The advice row: HOLD with the note ADD_NEEDS_BUY and the reason"]
           - ["An ADD is refused by the cooldown", "An INFO line in the console; no ledger row"]
           - ["An ADD is refused by NSE's surveillance report", "The holding's row in the day's digest; no ledger row, so the cooldown does not start"]
           - ["Idle cash was not deployed, or an idea was not bought", "The digest's deployment record, with a reason for each"]
@@ -77,7 +78,7 @@ chapters:
       table:
         head: [The day, What the signals say, Verdict, Rule that fired]
         rows:
-          - ["Close ₹1,020 (+2%)", "forecast path UP, 71% of the last 7 reviews right, 6% of equity, regime NORMAL", "ADD", "add_bullish_healthy"]
+          - ["Close ₹1,020 (+2%)", "forecast path UP, 71% of the last 7 reviews right, 6% of equity, regime NORMAL, latest analysis a BUY", "ADD", "add_bullish_healthy"]
           - ["Same day, regime RISK_OFF", "the same, but the regime blocks an ADD", "HOLD", "none"]
           - ["Close ₹881 (−11.9%)", "nothing else", "HOLD", "none: the stop is 12.0%"]
           - ["Close ₹870 (−13%)", "nothing else", "EXIT", "stop_breach"]
@@ -312,7 +313,7 @@ asked:
     at: M5.1
     q: Where do I read why a recommended trade did not happen?
     passages:
-      - {text: "A refused switch buy: the SELL row's note and an alert. A refused ADD: a console line for a cooldown, or the digest's holding row for NSE's surveillance report. Cash not deployed or an idea not bought: the digest's deployment record. A holding with no daily review: the row's not-reviewed field.", source: "autopilot.py::switch_skip_reason · deployment.py::run_record · digest.py::build_digest"}
+      - {text: "A refused switch buy: the SELL row's note and an alert. A top-up held for want of a BUY: the advice row's note ADD_NEEDS_BUY and reason. A refused ADD: a console line for a cooldown, or the digest's holding row for NSE's surveillance report. Cash not deployed or an idea not bought: the digest's deployment record. A holding with no daily review: the row's not-reviewed field.", source: "autopilot.py::switch_skip_reason · deployment.py::run_record · digest.py::build_digest"}
   - id: m51-candidates
     at: M5.1
     q: What is the buy list the pipeline gives the autopilot?
@@ -344,7 +345,7 @@ asked:
     at: M5.2
     q: Why was an ADD not made?
     passages:
-      - {text: "An ADD needs all of: the remaining forecast path UP, a regime that is not MACRO_CRISIS or RISK_OFF, a position under 10% of equity, at least 60% of the last 7 directions right, a known regime for the day and, when the data gate enforces as production does (KT section 1), a verified close and forecast. A missing regime adds the note REGIME_UNAVAILABLE and a failed data gate adds DATA_GATE.", source: "advisor.py::decide · advisor.add_min_direction_accuracy · advisor.max_position_pct · KT section 1"}
+      - {text: "An ADD needs all of: the remaining forecast path UP, a regime that is not MACRO_CRISIS or RISK_OFF, a position under 10% of equity, at least 60% of the last 7 directions right, a latest analysis that is a BUY by its band and by its own model (else the note ADD_NEEDS_BUY), a known regime for the day and, when the data gate enforces as production does (KT section 1), a verified close and forecast. A missing regime adds the note REGIME_UNAVAILABLE and a failed data gate adds DATA_GATE.", source: "advisor.py::decide · advisor.add_min_direction_accuracy · advisor.max_position_pct · KT section 1"}
   - id: m52-ltcg
     at: M5.2
     q: Does the advisor wait for a long-term gain?
@@ -370,7 +371,7 @@ asked:
     at: M5.3
     q: Does an ADD need a BUY verdict from the research?
     passages:
-      - {text: "No. A top-up rests on the advisor's own ADD conditions, the cooldown of 5 sessions between two buys of one stock, NSE's surveillance report and the caps. It reads neither the band nor the model's verdict.", source: "autopilot.py::_execute_buys · autopilot.py::_buy_into_holding · autopilot.add_cooldown_td"}
+      - {text: "Yes. The holding's latest analysis made before the session's close must be a BUY or STRONG BUY by the composite's band and by its own model; otherwise, or when none can be read, the advice is HOLD with the note ADD_NEEDS_BUY. The cooldown of 5 sessions between two buys of one stock, NSE's surveillance report and the caps still apply.", source: "candidates.py::top_up_wait · advisor.py::decide · autopilot.py::_execute_buys · autopilot.py::_buy_into_holding · autopilot.add_cooldown_td"}
   - id: m53-managed
     at: M5.3
     q: What is the managed list and how does it follow the holdings?

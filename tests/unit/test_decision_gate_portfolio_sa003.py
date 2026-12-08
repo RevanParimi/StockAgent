@@ -64,7 +64,8 @@ def _add_signals(**over) -> AdvisorSignals:
     base = dict(symbol="TATAMOTORS", sector="automobile", close=100.0, atr_stop_pct=8.0,
                 unrealised_pnl_pct=0.0, holding_age_days=100, envelope_direction="UP",
                 direction_accuracy_7d=0.8, position_weight_pct=2.0, confidence=0.6,
-                forecast_gate="actionable", forecast_run_ids=["month-run"])
+                forecast_gate="actionable", forecast_run_ids=["month-run"],
+                top_up_wait="")
     base.update(over)
     return AdvisorSignals(**base)
 
@@ -235,7 +236,7 @@ def test_switch_buy_leg_needs_the_sessions_close(tmp_path, monkeypatch, gate_mod
 BIG = "BIGCO"
 
 
-def _chain(market, monkeypatch, tmp_path, *, tatamotors_bar=None, then_mode=None):
+def _chain(market, monkeypatch, tmp_path, *, tatamotors_bar=None, then_mode=None, analysis_given=True):
     """Analyse TATAMOTORS through the real orchestrator, build its month
     envelope with the real generate_forecast, then run the real post-review
     pipeline and autopilot for one user holding a small TATAMOTORS position
@@ -301,6 +302,10 @@ def _chain(market, monkeypatch, tmp_path, *, tatamotors_bar=None, then_mode=None
     monkeypatch.setattr(pipeline, "refresh_events_calendar", lambda syms: {"events": {}})
     monkeypatch.setattr(pipeline, "get_price_history", lambda t, years=1: None)
     monkeypatch.setattr(pipeline, "narrate", lambda rec, sig: "n")
+    # The data gate is under test here: the latest analysis's BUY a top-up
+    # also needs (FIX-055) is taken as given.
+    if analysis_given:
+        monkeypatch.setattr("core.discovery.candidates.top_up_wait", lambda symbol, on: "")
     monkeypatch.setattr("core.discovery.shelf.ShelfStore.load", lambda self: Shelf())
     monkeypatch.setattr("core.delivery.alerts.emit_alerts", lambda *a, **k: {"emitted": 0})
     monkeypatch.setattr("core.delivery.channels.deliver", lambda *a, **k: {"delivered": False})

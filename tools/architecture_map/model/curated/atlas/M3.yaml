@@ -190,8 +190,7 @@ asked:
     q: Why does a report have two scores and two verdicts?
     passages:
       - {text: "The composite is plain arithmetic over the analyst's scores, and it sets the report's verdict. The model's second call writes its own final score and verdict.", source: "shared/pipeline/signal_aggregator.py::SignalAggregator.run · rl.hard_bind_verdict_enabled"}
-      - {text: "A new position needs the band and the model's own verdict to both be a BUY. Topping up a holding reads neither.", source: "shelf.py::verdict_wait · autopilot.py::_execute_buys"}
-    note: Backlog B-42 records the top-up.
+      - {text: "A new position, and a top-up of a holding, need the band and the model's own verdict to both be a BUY.", source: "shelf.py::verdict_wait · candidates.py::top_up_wait"}
   - id: m3-final-score
     at: M3
     q: What reads the model's final score?

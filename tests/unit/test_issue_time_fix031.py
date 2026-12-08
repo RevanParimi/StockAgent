@@ -31,7 +31,7 @@ from __future__ import annotations
 
 import json
 import random
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from types import SimpleNamespace
 
 import pytest
@@ -44,7 +44,7 @@ from backend.shared.schemas.feedback import (ConfidenceRevision, DailyFeedbackLo
                                              ReforecastEvent, RevisedContext, ThesisReview)
 from backend.shared.schemas.portfolio import Holding, Portfolio
 from core.config import settings
-from core.discovery.candidates import watchlist_idea
+from core.discovery.candidates import top_up_wait, watchlist_idea
 from core.intelligence.rl.nse_calendar import IST, is_trading_day, session_close_at
 from core.intelligence.rl.stores.prediction_store import PredictionStore
 from core.intelligence.rl.workflows import generate_forecast as gf
@@ -317,7 +317,8 @@ def test_f2_filings_at_1810_and_1410_on_monday():
 
 def _record(run_at: str, verdict="SELL", gate="actionable") -> dict:
     return {"ticker": TICKER, "run_at": run_at, "verdict": verdict, "final_score": 0.3,
-            "report_json": json.dumps({"decision_gate": {"status": gate}})}
+            "report_json": json.dumps({"decision_gate": {"status": gate},
+                                       "model_verdict": verdict})}
 
 
 def test_f2_an_analysis_at_2000_on_monday_is_tuesdays_research_verdict():
@@ -484,6 +485,21 @@ def _write_envelope(ps: PredictionStore, issued_end: float, ops: list[tuple]) ->
     _write_json(ps._envelope_path(CYCLE), env)
 
 
+def _history(records: list[dict]):
+    """The score history's `get_latest_before` over `records` (naive UTC)."""
+    def latest_before(symbol, before):
+        cut = before.astimezone(timezone.utc).replace(tzinfo=None).isoformat()
+        older = [r for r in records if r["run_at"] < cut]
+        return max(older, key=lambda r: r["run_at"]) if older else None
+    return latest_before
+
+
+@pytest.mark.parametrize("before, after, waits", [("BUY", "SELL", False), ("SELL", "BUY", True)])
+def test_the_top_up_reads_the_analysis_made_before_the_close(before, after, waits):
+    records = [_record(_utc(MON, 5, 30), before), _record(_utc(MON, 14, 30), after)]
+    assert bool(top_up_wait(TICKER, MON, _history(records))) is waits
+
+
 def _world(tmp_path, monkeypatch, pre: dict, post: dict):
     """Write one world (pre-close inputs + post-close inputs) under `tmp_path`
     and return what the decision at Monday's close produces: the legacy and
@@ -499,6 +515,9 @@ def _world(tmp_path, monkeypatch, pre: dict, post: dict):
     events = [_event(p, n=i, direction=d) for i, (p, d) in enumerate(pre["events"] + post["events"])]
     records = [_record(r, v) for r, v in pre["records"] + post["records"]]
     ideas = [_idea(d, lvl) for d, lvl in pre["ideas"] + post["ideas"]]
+    # FIX-055: the top-up's analysis is read from the same records, post-close
+    # ones included; the reader cuts at the time it is asked for.
+    sig.top_up_wait = top_up_wait(TICKER, MON, _history(records))
     ev = xs.exit_evidence(h, MON, events=events, records=records, ideas=ideas)
     legacy = decide(sig, h, "balanced")
     by_evidence = decide(sig, h, "balanced", exit_rule="evidence", evidence=ev)

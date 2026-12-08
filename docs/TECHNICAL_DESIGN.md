@@ -278,7 +278,7 @@ resolved at import, so editing a file does not imply live reconfiguration.
 |---|---|
 | `scheduler.enabled: false` | Local startup default; production overrides are separate. |
 | `scheduler.feedback_cron: "30 16 * * mon-fri"` | Daily review default, interpreted in Asia/Kolkata. |
-| `rl.hard_bind_verdict_enabled: true` | Research category follows the composite; model `final_score` remains separate, and so does the model's own verdict (`model_verdict`), which a buy that opens a position also needs to be a BUY (a top-up reads neither verdict; section 6). |
+| `rl.hard_bind_verdict_enabled: true` | Research category follows the composite; model `final_score` remains separate, and so does the model's own verdict (`model_verdict`), which a buy that opens a position or tops one up also needs to be a BUY (section 6). |
 | `rl.learning_mode: observe` | Learning switch, env `RL_LEARNING_MODE`. `adapt` lets learned weights and lesson emphasis move decisions; `observe` contains them (section 5). A missing or unrecognised value is `observe` too. Production's variable says `observe` as well; `adapt` is the owner's decision. |
 | `decision_gate.mode: record` | Essential-data gate switch, env `DECISION_GATE_MODE`. `record` computes and records the gate everywhere and changes nothing; `enforce` withholds verdicts, forecasts, learning and new-risk buys that rest on unverified data or an unresolved identity (sections 4–6). Any other value fails closed to `enforce`. |
 | `peers.count: 5`, `peers.minimum: 3` | Valuation peers: at most 5 same-industry peers, none with fewer than 3 (section 4). `peers.cache_days: 30` and `peers.max_lookups: 25` bound the Yahoo lookups behind them. |
@@ -489,8 +489,8 @@ section 1.
    verdict. The raw model verdict is logged for comparison
    (`verdict_shadow.jsonl`) and kept on the report as `model_verdict`, bound
    or not; its numeric `final_score` remains separate. A buy that opens a
-   position needs both verdicts to be a BUY (section 6; a top-up reads
-   neither): the band re-weighs the analysts with fixed weights and may not
+   position, or a top-up of a holding, needs both verdicts to be a BUY
+   (section 6): the band re-weighs the analysts with fixed weights and may not
    overrule the conclusion the analysis reached.
 7. The decision gate labels the report actionable, degraded or abstain before
    anything logs or returns its verdict.
@@ -1525,7 +1525,15 @@ FIX-033 names no analysis and is not judged.
 TRIM considers profit with declining confidence/reversion. ADD requires
 bullish, sufficiently healthy conditions and position headroom: the holding
 below `advisor.max_position_pct` (10%) of total equity (see "Sizing every
-buy" below). ADD also needs a regime label established for the review day.
+buy" below). ADD also needs the holding's latest analysis to be a BUY: the
+newest score-history row made before the session's close must say BUY or
+STRONG BUY by its band and by its own model, as a watchlist buy must. With any
+other verdict, no model verdict on the report, no such row or a history that
+cannot be read, the ADD is held with the note `ADD_NEEDS_BUY`, and the
+record's `top_up_wait` says why: "latest analysis's own verdict is NEUTRAL, not
+a BUY (the composite's band says BUY)". No age limit applies to that analysis.
+EXIT, TRIM and SWITCH read none of this. ADD also needs a regime label
+established for the review day.
 On a day the live inputs left it open (Cash deployment, below), the review's
 feedback entry says why its label was kept, and the advisor holds the ADD
 in either gate mode with the note `REGIME_UNAVAILABLE`. The record's

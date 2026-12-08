@@ -25,6 +25,7 @@ def _signals(**kw) -> AdvisorSignals:
     base = dict(
         symbol="MARUTI", sector="automobile", close=13000.0,
         atr_stop_pct=10.0, unrealised_pnl_pct=8.0, holding_age_days=180,
+        top_up_wait="",          # FIX-055: the latest analysis rates it a BUY
     )
     base.update(kw)
     return AdvisorSignals(**base)

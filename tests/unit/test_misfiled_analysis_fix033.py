@@ -556,7 +556,7 @@ def _held(pnl=5.0, envelope="UP", other=BOUGHT):
     sig = AdvisorSignals(symbol="DEEPA", sector="chemicals", close=222.45, atr_stop_pct=12.0,
                          unrealised_pnl_pct=pnl, holding_age_days=6, envelope_direction=envelope,
                          direction_accuracy_7d=0.9, position_weight_pct=1.0,
-                         bought_on_other=other)
+                         bought_on_other=other, top_up_wait="")
     return holding, sig
 
 

@@ -80,7 +80,7 @@ def _signals(holding: Holding, close: float, **over) -> AdvisorSignals:
     base = dict(symbol=holding.symbol, sector=holding.sector, close=close, atr_stop_pct=8.0,
                 unrealised_pnl_pct=pnl, holding_age_days=147, envelope_direction="FLAT",
                 confidence=0.5, forecast_gate="actionable", forecast_run_ids=["m"],
-                identity_issue=ir.holding_identity_issue(holding, ON))
+                identity_issue=ir.holding_identity_issue(holding, ON), top_up_wait="")
     base.update(over)
     return AdvisorSignals(**base)
 

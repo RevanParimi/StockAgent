@@ -1,10 +1,14 @@
-# Current handoff - 2026-12-08 (FIX-059 accepted and pushed; next FIX-055)
+# Current handoff - 2026-12-08 (FIX-055 done, push pending; next FIX-056)
 
 ## Now
 
+- **FIX-055 done 8 Dec** ([receipt](evidence/FIX-055.md); light at your word), **push pending**
+  (window 00:10): a top-up needs the latest analysis's BUY by band and by model, else HOLD with the
+  reason. Expect holds on 9 Dec (8 Dec's analyses likely gated; inferred). Nothing medium or higher
+  left; B-239; `FIX-055-W1` from 23 Dec. CI for `dbd6ba2` green.
 - **FIX-059 accepted 8 Dec** ([review](evidence/FIX-059-review.md)): revenue is read from
   Yahoo's "Operating Revenue" row, the figure "Total Revenue" held (six listings match exactly).
-  Merged as `dbd6ba2`; Pushed at the owner's word 19:46 IST (cbc00ed..dbd6ba2, carrying FIX-042, FIX-057 and FIX-058 too); Railway 136a1e20 SUCCESS by 19:47, /health 200; CI run 48079398613 in progress at 19:48, read by the next phase. `FIX-059-W1` after the 16:30 review of 9 Dec. No medium or higher
+  Merged as `dbd6ba2`; Pushed at the owner's word 19:46 IST (cbc00ed..dbd6ba2, carrying FIX-042, FIX-057 and FIX-058 too); Railway 136a1e20 SUCCESS by 19:47, /health 200; CI run 48079398613 green. `FIX-059-W1` after the 16:30 review of 9 Dec. No medium or higher
   finding; B-238 (a partial return of "Total Revenue" would gate again).
 - **Production triage, 8 Dec** (daily from now): `daily_review` 1/43 = FIX-059; the audit hit-rate
   37.8% = B-193; the error-backlog notice = B-194; one yfinance "possibly delisted" (GULFOILLUB):
@@ -21,7 +25,7 @@
   prompt names its own stocks and dimensions; answers a quarter shorter. Merged as `f52475c`,
   deployed with FIX-059; `FIX-042-W1` from 16 Dec. Its replay (your word): scores moved 0.005, none across
   0.55. No medium or higher finding; B-232 (four valuation keys asked, never read).
-- **Next:** FIX-055 (light), FIX-056, PR-012 stage 2 (R1-R5 first), HARNESS-2. After the
+- **Next:** FIX-056 (decision path), PR-012 stage 2 (R1-R5 first), HARNESS-2. After the
   14 Dec review (your 5 Dec order): PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read;
   then STATE order. Parallel phases wait until there is funding (your budget).
 - **Reads from 8 Dec 18:00 IST:** `FIX-040-W1`, `FIX-041-W1`, `FIX-050-W1` (due 10 Dec), and
@@ -33,7 +37,7 @@
   before its 1 Jan read; `S1` 1 Jan). Switching SHADOW-1 or FLOOR-2 on needs your word.
 - **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner cannot be switched off
   yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
-- **Git:** `origin/main` = `dbd6ba2`, pushed 8 Dec at your word for FIX-059 (Railway 136a1e20 SUCCESS 19:47 IST, /health 200; CI run 48079398613 in progress at 19:48, read by the next phase). It
+- **Git:** `origin/main` = `dbd6ba2`, pushed 8 Dec at your word for FIX-059 (Railway 136a1e20 SUCCESS 19:47 IST, /health 200; CI run 48079398613 green). It
   carries FIX-042, FIX-057 and FIX-058 too. The records commits after it wait for the 9 Dec
   00:10 window.
 

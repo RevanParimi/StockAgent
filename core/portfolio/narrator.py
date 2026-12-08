@@ -45,6 +45,7 @@ _NOTE_TEXT = {
     "DATA_GATE": "an add or switch was withheld because the price or the forecast behind it is not verified",
     "REGIME_UNAVAILABLE": "an add was withheld because the market regime of the review day is not known: an input it is read from did not answer",
     "ENVELOPE_AFTER_CLOSE": "an add was withheld because only a forecast made after the review session's close would allow it",
+    "ADD_NEEDS_BUY": "an add was withheld because the latest analysis does not rate the stock a buy",
     "IDENTITY": "every action is held because the price is not verified as this holding's own: the listing's identity is unresolved, or it changed (a demerger or relisting) since purchase, and the holding needs reconciling",
 }
 
@@ -65,8 +66,9 @@ def fallback_narrative(rec: AdviceRecord) -> str:
     other = getattr(rec, "bought_on_other", "")
     reasons = [other if t == "bought_on_other_analysis" and other
                else _TRIGGER_TEXT.get(t, t) for t in rec.triggers]
-    notes = [f"an add was withheld: {rec.regime_unavailable}"
-             if n == "REGIME_UNAVAILABLE" and rec.regime_unavailable else _NOTE_TEXT.get(n, n)
+    said = {"REGIME_UNAVAILABLE": rec.regime_unavailable,
+            "ADD_NEEDS_BUY": getattr(rec, "top_up_wait", "")}
+    notes = [f"an add was withheld: {said[n]}" if said.get(n) else _NOTE_TEXT.get(n, n)
              for n in rec.notes]
     parts = [f"{rec.verdict} — " + ("; ".join(reasons) if reasons else "no rule fired, thesis intact")]
     if notes:
@@ -110,7 +112,9 @@ def narrate(rec: AdviceRecord, signals: AdvisorSignals) -> str:
                 verdict=rec.verdict, symbol=rec.symbol, close=rec.close,
                 regime=signals.regime_label,
                 triggers=", ".join(rec.triggers) or "none",
-                notes=", ".join(rec.notes) or "none",
+                # FIX-055: this code alone reads like an order to buy.
+                notes=", ".join(_NOTE_TEXT[n] if n == "ADD_NEEDS_BUY" else n
+                                for n in rec.notes) or "none",
             )}],
             temperature=settings.LLM_TEMPERATURE,
             max_tokens=300,

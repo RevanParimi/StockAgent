@@ -310,7 +310,7 @@ The decision engine is **pure Python — deterministic, testable, cheap**. The L
 |---|---|---|
 | 🟥 **EXIT** | Loss breaches the volatility-scaled stop, **or** the case to own it broke on evidence (a material negative NSE filing, a fresh SELL research verdict, or the invalidation price; from 10 sessions after the buy), **or** a recent market or company shock re-forecast points down, **or** `MACRO_CRISIS` regime + bearish envelope. With `advisor.exit_rule: shadow` or `legacy`, a thesis review's "broken" with a bearish envelope sells in place of the evidence test | `stop_breach`, `case_broken` (or `thesis_break`), `shock_reforecast`, `crisis_regime_bearish` |
 | 🟧 **TRIM** | Profit ≥ 25% **and** envelope confidence is fading or the mean-reversion prior is elevated | `trim_profit_confidence_decline`, `trim_profit_reversion_elevated` |
-| 🟩 **ADD** | Envelope bullish + supportive regime + position under 10% of total equity (holdings at market plus cash) + recent direction accuracy ≥ 60% | `add_bullish_healthy` |
+| 🟩 **ADD** | Envelope bullish + supportive regime + position under 10% of total equity (holdings at market plus cash) + recent direction accuracy ≥ 60% + the latest analysis a BUY by its band and by its own model | `add_bullish_healthy` |
 | ⬜ **HOLD** | Default — thesis intact, nothing above fired | `default_hold` |
 
 Two tax/event refinements ride on top:
@@ -319,6 +319,7 @@ Two tax/event refinements ride on top:
 |---|---|
 | `WAIT_FOR_LTCG` | A TRIM on a position aged 10–12 months with an intact thesis is softened to HOLD — selling a few weeks early would pay 20% STCG instead of 12.5% LTCG. **This never softens an EXIT** — capital protection outranks tax optimisation, always. |
 | `EARNINGS_GAP_PROTECTION` | Profitable position with results due within 3 trading days — flags the profit-protection question before the gap risk, fed by a live NSE corporate-events calendar. |
+| `ADD_NEEDS_BUY` | The forecast would add to a holding, but its latest analysis is not a BUY by both its band and its model (or none could be read), so nothing is bought. |
 | `POSITION_LARGE` | One holding is over the 10% position cap of total equity, so the autopilot will not add to it. |
 | `SECTOR_CONCENTRATION_HIGH` | One sector's holdings together are over the 30% sector cap of total equity, so the autopilot will not buy more in it. |
 

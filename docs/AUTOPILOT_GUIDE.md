@@ -46,6 +46,7 @@ Three rules hold throughout:
            session_close            the session's close and the bar it came from
            build_signals            envelope, feedback log, ATR stop, earnings distance
            identity check           is this close the holding's price basis?
+           top-up check             does the latest analysis rate it a BUY?
            gated_decide             verdict, with the data and identity checks (section 4)
            instrument stamp, narrate, append to advice_ledger.jsonl
            switch evaluations       how every shelf candidate was judged
@@ -155,7 +156,7 @@ The cascade is **EXIT → TRIM → ADD → HOLD**; the first that fires wins.
 |---|---|
 | EXIT | Any of: unrealised loss at or beyond the stop; the acting exit rule's reason test (below); the latest re-forecast a market or company shock (`external_shock` or `preopen_shock`, never `thesis_break`) made before one of the first two closes after it, and envelope DOWN (`shock_reforecast`); `MACRO_CRISIS` and envelope DOWN; or a trailing stop: the peak was at least 10% above cost and the close has since fallen from it by at least the stop |
 | TRIM | Profit of at least 25%, and confidence falling by 0.05 or more, or a reversion prior of 0.20 or more |
-| ADD | Envelope UP, regime not `MACRO_CRISIS` or `RISK_OFF`, position weight below 10% of total equity, and at least 60% of the last 7 reviews correct; and the review day's regime established from live inputs: on a day it was not (India VIX did not answer, say), the ADD is held in either gate mode with the note `REGIME_UNAVAILABLE`; the record's `regime_unavailable` says "market regime unavailable for 2026-10-30: India VIX did not answer". The crisis EXIT still reads the kept label |
+| ADD | Envelope UP, regime not `MACRO_CRISIS` or `RISK_OFF`, position weight below 10% of total equity, and at least 60% of the last 7 reviews correct; the latest analysis made before the session's close a BUY or STRONG BUY by its band and by its own model (else the ADD is held with the note `ADD_NEEDS_BUY`, and the record's `top_up_wait` says why; no age limit); and the review day's regime established from live inputs: on a day it was not (India VIX did not answer, say), the ADD is held in either gate mode with the note `REGIME_UNAVAILABLE`; the record's `regime_unavailable` says "market regime unavailable for 2026-10-30: India VIX did not answer". The crisis EXIT still reads the kept label |
 | HOLD | Nothing above |
 | SWITCH | An EXIT becomes SWITCH when a buy candidate qualifies (below) |
 
@@ -997,7 +998,7 @@ encode the two constraints most likely to fail silently.
 |---|---|
 | Did today's run trade? | `GET /portfolio/digest/latest` → `trades`, or `GET /portfolio/transactions?limit=20` |
 | Is the equity curve moving? | `GET /portfolio/performance` → `history` |
-| Why was an ADD or SWITCH not taken? | The advice ledger's `data_gate` and notes (`DATA_GATE`, `IDENTITY`) |
+| Why was an ADD or SWITCH not taken? | The advice ledger's `data_gate` and notes (`DATA_GATE`, `IDENTITY`; `ADD_NEEDS_BUY`, with the reason in `top_up_wait`) |
 | Was a holding held for identity? | Run `identity_reconcile plan` (read-only) |
 | Divergence warning or reconcile alert | Section 8: repair `portfolio.json` from the ledger, by hand |
 | Turn the autopilot off for one user | Set `"autopilot": false` in that user's `portfolio.json` |

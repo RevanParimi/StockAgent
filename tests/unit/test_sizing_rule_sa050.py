@@ -297,7 +297,7 @@ def test_oct11_weights_are_shares_of_total_equity_and_unlock_add():
     # No feedback entry here, so the advisor asks the market-wide record for
     # the day (FIX-029); this test takes the day's regime as established.
     healthy = dict(envelope_direction="UP", direction_accuracy_7d=0.8, confidence=0.6,
-                   regime_unavailable="")
+                   regime_unavailable="", top_up_wait="")
     welcorp = decide(sig["WELCORP"].model_copy(update=healthy), portfolio.holdings[1],
                      "balanced")
     federal = decide(sig["FEDERALBNK"].model_copy(update=healthy), portfolio.holdings[0],

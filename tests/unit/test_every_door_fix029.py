@@ -132,7 +132,8 @@ def _signals(entries, envelope, unavailable=""):
     # label: a 5% position (cap 10%), 7-day accuracy 0.70 (floor 0.60).
     return holding, sig.model_copy(update={
         "envelope_direction": envelope, "position_weight_pct": 5.0,
-        "direction_accuracy_7d": 0.70, "price_fresh": True, "forecast_gate": "actionable"})
+        "direction_accuracy_7d": 0.70, "price_fresh": True, "forecast_gate": "actionable",
+        "top_up_wait": ""})
 
 
 def test_m1_every_label_with_or_without_an_entry_of_its_own():

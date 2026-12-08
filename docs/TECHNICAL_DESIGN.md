@@ -5623,7 +5623,9 @@ must pass. It stops a run when the container's anonymous memory is over
 2,400 MB (page cache is not counted: it fills the cap in a healthy run), or when
 a test or an idle stretch passes its time limit. Processes a test leaves behind,
 such as a browser whose test timed out, are found by lineage and ended: after
-each browser test and at session end. CI and other machines run pytest itself.
+each browser test and at session end. One guarded run at a time on the box: a
+second start, from any checkout, is refused at once (exit 6), so two full suites
+never share the memory. CI and other machines run pytest itself.
 Limits, exit codes and the log:
 [tests/TEST_DOCUMENTATION.md](../tests/TEST_DOCUMENTATION.md).
 

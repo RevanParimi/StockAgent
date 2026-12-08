@@ -77,6 +77,7 @@ belongs in `BROWSER_FILES` in the script; a test fails if it is missing.
 | No test running (start-up, collection, session end) | 600 s | the run stops, exit 4 |
 | The whole run | 5,400 s | the run stops, exit 4 |
 | SIGTERM, SIGINT or SIGHUP to the guard | | the run stops, exit 5 |
+| A second guarded run while one runs, from any checkout | one at a time | it is not started, exit 6, with one line naming the run that holds the box |
 
 A stopped run ends every process it started and runs no further step. A process
 a test leaves behind, such as a browser whose test timed out, is ended after
@@ -89,7 +90,10 @@ session, or a process that cannot be ended), 2 the guard could not run (it needs
 Linux and a readable `anon`; elsewhere run pytest itself) or failed itself. The
 log warns when the container's cap leaves under 300 MB above the limit. A run
 given after `--` ends leftovers at session end, or after each test when it names
-a browser file.
+a browser file. One at a time: each run holds an `flock` on
+`~/.cache/stockagent-guarded-suite.lock` for its whole length, which the kernel
+frees when the run ends however it ends; pytest and the tests never hold it, and
+the guard's own tests give their own file (`--lock`).
 
 Each stop and each process ended is logged in
 `analysis_data/test-guard/guard.log` (ignored by git; the last 400 lines), with

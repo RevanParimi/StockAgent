@@ -2163,9 +2163,15 @@
   },
   {
    "imports": [],
-   "lines": 421,
+   "lines": 477,
    "owner": "shared",
    "path": "scripts/ci/guarded_suite.py"
+  },
+  {
+   "imports": [],
+   "lines": 94,
+   "owner": "shared",
+   "path": "scripts/ci/push_window.py"
   },
   {
    "imports": [
@@ -2204,7 +2210,7 @@
    "imports": [
     "core/ops/watchdog/registry.py"
    ],
-   "lines": 322,
+   "lines": 329,
    "owner": "shared",
    "path": "scripts/docs/phase_brief.py"
   },
@@ -11319,6 +11325,7 @@
    "scripts/ci/check_watches.py",
    "scripts/ci/guard_forced_memory.py",
    "scripts/ci/guarded_suite.py",
+   "scripts/ci/push_window.py",
    "scripts/docs/archive_done_tasks.py",
    "scripts/docs/build_kt_pdf.py",
    "scripts/docs/check_kt_docs.py",
@@ -11332,7 +11339,7 @@
   ]
  },
  "stamp": {
-  "commit": "a517cffe2b4dd96b4c381bac75eb7e420991fecb",
+  "commit": "5173ff9df29be643ad9033ab0443c656b4f6dcb8",
   "uncommitted_code": true
  },
  "stores": [

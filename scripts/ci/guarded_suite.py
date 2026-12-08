@@ -23,9 +23,16 @@ does. The log, analysis_data/test-guard/guard.log (ignored by git), keeps its
 last 400 lines. Where the memory cannot be read, as on Windows, the guard does
 not run: use ``python -m pytest`` there.
 
+One guarded run at a time on the box (HARNESS-1; the owner, 8 Dec 2026: never
+two full suites at once). Every run holds a lock for its whole length, an
+``flock`` on ~/.cache/stockagent-guarded-suite.lock, which the kernel frees when
+the holder ends however it ends. A second start, from any checkout, exits at once
+with one line naming the run that holds it; it never waits.
+
 Exit codes: 0 passed, 1 a test or step failed, 2 the guard could not run,
-3 stopped for memory, 4 stopped for time, 5 stopped by a signal. A fault in the
-guard itself ends the run's processes and exits 2.
+3 stopped for memory, 4 stopped for time, 5 stopped by a signal, 6 not started:
+another guarded run holds the lock. A fault in the guard itself ends the run's
+processes and exits 2.
 """
 from __future__ import annotations
 
@@ -60,6 +67,7 @@ MAX_LOG_LINES = 400
 MAX_LINE_CHARS = 400
 MAX_PROCESS_LINES = 20       # per event; the count is always given
 DEFAULT_LOG = REPO / "analysis_data" / "test-guard" / "guard.log"
+DEFAULT_LOCK = Path.home() / ".cache" / "stockagent-guarded-suite.lock"   # the box's, not a checkout's
 CGROUP_DIR = "/sys/fs/cgroup"
 MB = 1024 * 1024
 IST = timezone(timedelta(hours=5, minutes=30))
@@ -72,7 +80,7 @@ BROWSER_FILES = (
     "tests/unit/architecture_map/test_viewer_browser_map002.py",
 )
 
-PASSED, FAILED, CANNOT_RUN, STOPPED_MEMORY, STOPPED_TIME, STOPPED_SIGNAL = range(6)
+PASSED, FAILED, CANNOT_RUN, STOPPED_MEMORY, STOPPED_TIME, STOPPED_SIGNAL, LOCKED = range(7)
 
 
 @dataclass(frozen=True)
@@ -197,6 +205,41 @@ class _Leftovers:
             if record["still_running"]:
                 self.still_running += len(record["still_running"])
                 self.log.processes(f"{where}: COULD NOT END", record["still_running"])
+
+
+def what_runs(steps: list[Step]) -> str:
+    names = [step.name for step in steps]
+    return "a full suite" if names == ["main", "browser"] else f"a guarded run ({', '.join(names)})"
+
+
+def take_lock(path: Path, what: str) -> tuple[int | None, str]:
+    """(the lock's descriptor, "") when this run may go on, else (None, why it may not).
+
+    The descriptor is kept open for the whole run and is not inherited by pytest, so the lock
+    ends with this process, however it ends; a test left running holds nothing.
+    """
+    import fcntl                             # Linux only, as the guard is
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o644)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        try:
+            holder = json.loads(os.pread(fd, 4096, 0).decode("utf-8"))
+            since = datetime.fromisoformat(holder["since"]).astimezone(IST)
+            why = (f"{holder['what']} is already running since {since:%H:%M} IST, "
+                   f"pid {holder['pid']} ({holder['repo']})")
+        except (OSError, ValueError, KeyError, TypeError):   # it has only just started
+            why = f"another guarded run holds {path}"
+        os.close(fd)
+        return None, f"not started: {why}. One at a time; start again when it has ended."
+    except BaseException:
+        os.close(fd)
+        raise
+    os.ftruncate(fd, 0)
+    os.pwrite(fd, json.dumps({"what": what, "pid": os.getpid(), "repo": str(REPO),
+                              "since": datetime.now(IST).isoformat(timespec="seconds")}).encode(), 0)
+    return fd, ""
 
 
 def _first_to_die(guard_pid: int) -> None:
@@ -378,6 +421,8 @@ def _parse(argv: list[str]):
                         help="for a run given after --; default: each if it names a browser "
                              "file, else end")
     parser.add_argument("--log", type=Path, default=DEFAULT_LOG)
+    parser.add_argument("--lock", type=Path, default=DEFAULT_LOCK,
+                        help="the one-run-at-a-time lock (tests give their own)")
     parser.add_argument("--cgroup-dir", default=CGROUP_DIR)
     options = parser.parse_args(argv)
     if pytest_args is not None and (not pytest_args or options.only):
@@ -405,6 +450,15 @@ def main(argv: list[str] | None = None, steps: list[Step] | None = None) -> int:
         return CANNOT_RUN
     if steps is None:
         steps = steps_for(options, pytest_args)
+    try:
+        lock, refused = take_lock(options.lock, what_runs(steps))
+    except OSError as exc:
+        print(f"[guard] cannot run: the lock {options.lock} cannot be taken: {exc}", flush=True)
+        return CANNOT_RUN
+    if lock is None:
+        # Printed only: the log belongs to the run that holds the lock.
+        print(f"[guard] {refused}", flush=True)
+        return LOCKED
     proc_tree.become_subreaper()
     stop: list[int] = []
     for signum in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
@@ -415,6 +469,8 @@ def main(argv: list[str] | None = None, steps: list[Step] | None = None) -> int:
         traceback.print_exc()
         log.write(f"guard error, the run is stopped: {exc!r}")
         return CANNOT_RUN
+    finally:
+        os.close(lock)
 
 
 if __name__ == "__main__":

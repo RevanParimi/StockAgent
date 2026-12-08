@@ -247,13 +247,16 @@ StockAgent-main/
 │   ├── ci/check_deletions.py      # CI guard: no new delete of a file or table without a
 │   │                              #  listed reason (deletions_allowlist.txt; docs/modules/DELETIONS.md)
 │   ├── ci/guarded_suite.py        # Runs the tests in two steps under a memory and time guard
-│   │                              #  (Linux): stops over 2,400 MB anon, ends what tests leave
+│   │                              #  (Linux): stops over 2,400 MB anon, ends what tests leave;
+│   │                              #  one guarded run at a time on the box (a second exits 6)
+│   ├── ci/push_window.py          # Is it a job-free window to push main? (00:10-06:20 IST, not
+│   │                              #  the 1st, not Monday 03:00-04:00); the autopilot asks it too
 │   ├── ci/guard_forced_memory.py  # The guard's proof: grows to 3.5 GB; skips without the guard
 │   ├── ci/check_github_ci.py      # What GitHub's CI says about a pushed commit (no token)
 │   ├── ci/check_handoff_size.py   # CI guard: HANDOFF.md's current section stays within 8 KB
 │   ├── docs/phase_brief.py        # One call under 6 KB for the start of a planning phase: box
-│   │                              #  check, git, STATE's top fields and one story's row, watches
-│   │                              #  due, the handoff's "Now"; never STATE whole
+│   │                              #  check, git and the push window, STATE's top fields and one
+│   │                              #  story's row, watches due, the handoff's "Now"; never STATE whole
 │   └── ci/gha_test_annotations.mjs # CI's failed browser tests as GitHub annotations
 ├── tests/                         # Test suite (how to run: tests/TEST_DOCUMENTATION.md)
 │   ├── conftest.py                # Shared fixtures; imports hermetic.py before any app code

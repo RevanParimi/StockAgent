@@ -2,6 +2,10 @@
 
 ## Now
 
+- **HARNESS-1 in progress, handed over** ([receipt](evidence/HARNESS-1.md)): Part B committed (one
+  guarded run at a time, exit 6; `scripts/ci/push_window.py`, also in the phase brief; suite PASS).
+  **Next:** resume it from `analysis_data/harness1/README.md`: Part A, the runner's exit-6 change,
+  Part C, accept. Nothing outside the repository changed yet; no uncommitted files.
 - **Your 8 Dec words are recorded** (STATE, receipts, cards). New cards:
   [FIX-055](stories/FIX-055.md) (top-ups need a BUY; light at your word),
   [FIX-056](stories/FIX-056.md) (the anonymous reads; decision path), [FIX-057](stories/FIX-057.md)
@@ -10,8 +14,8 @@
   overfitting checklist). **ATLAS-7 done at 30; TOKEN-4 parked** (200K stays); `TOKEN-3-W1` removed.
 - **SA-042's channel is Discord:** the [runbook](../../modules/M12-witness-runbook.md)'s section 2
   is rewritten (phone notifications on all messages); guide 12-X says Discord. No code change.
-- **Next:** FIX-042's replay in its window (a weekday 10:00-16:00 or 19:00-23:30 IST), then
-  HARNESS-1, FIX-057, FIX-058, FIX-055, FIX-056, PR-012 stage 2 (R1-R5 first), HARNESS-2. After the
+- **Next:** HARNESS-1's rest, then FIX-042's replay in its window (a weekday 10:00-16:00 or
+  19:00-23:30 IST), FIX-057, FIX-058, FIX-055, FIX-056, PR-012 stage 2 (R1-R5 first), HARNESS-2. After the
   14 Dec review (your 5 Dec order): PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read;
   then STATE order. Parallel phases wait until there is funding (your budget).
 - **Reads from 8 Dec 18:00 IST:** `FIX-040-W1`, `FIX-041-W1`, `FIX-050-W1` (due 10 Dec), and

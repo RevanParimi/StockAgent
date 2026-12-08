@@ -4,7 +4,10 @@ on throwaway pytest files, with a made-up cgroup folder for the memory it reads.
 What must hold: the run is stopped over the anon limit (and never for the page cache
 that fills ``memory.current``), at the time limits and on a signal; the log names the
 running test; whatever a test leaves behind is ended, by lineage only; a failure in
-either step of the full suite fails the whole run.
+either step of the full suite fails the whole run. One guarded run at a time
+(HARNESS-1): a second is refused at once, and a killed holder frees the lock.
+
+Every run here gives its own lock file: the suite running these tests holds the box's.
 """
 from __future__ import annotations
 
@@ -100,9 +103,11 @@ def _pytest_args(path: Path) -> list[str]:
             "-p", "no:cacheprovider", str(path)]
 
 
-def _command(tmp_path: Path, cgroup: Path, test: Path, *options: str) -> list[str]:
-    return [sys.executable, str(GUARD), "--log", str(tmp_path / "guard.log"),
-            "--cgroup-dir", str(cgroup), *options, "--", *_pytest_args(test)]
+def _command(tmp_path: Path, cgroup: Path, test: Path, *options: str,
+             log: str = "guard.log") -> list[str]:
+    return [sys.executable, str(GUARD), "--log", str(tmp_path / log), "--lock",
+            str(tmp_path / "suite.lock"), "--cgroup-dir", str(cgroup), *options, "--",
+            *_pytest_args(test)]
 
 
 def _guard(tmp_path: Path, cgroup: Path, test: Path, *options: str):
@@ -375,7 +380,8 @@ sys.exit(guard.main({argv!r}))
 
 def _patched_guard(tmp_path: Path, patch: str, test: Path):
     log = tmp_path / "guard.log"
-    argv = ["--log", str(log), "--cgroup-dir", str(_cgroup(tmp_path)), "--", *_pytest_args(test)]
+    argv = ["--log", str(log), "--lock", str(tmp_path / "suite.lock"),
+            "--cgroup-dir", str(_cgroup(tmp_path)), "--", *_pytest_args(test)]
     driver = tmp_path / "patched.py"
     driver.write_text(PATCHED.format(ci=str(GUARD.parent), patch=patch, argv=argv))
     done = subprocess.run([sys.executable, str(driver)], cwd=REPO, capture_output=True,
@@ -514,7 +520,8 @@ import sys
 sys.path.insert(0, {ci!r})
 import guarded_suite as guard
 steps = [guard.Step(name, tuple(args), "end", 60) for name, args in {steps!r}]
-sys.exit(guard.main(["--log", {log!r}, "--cgroup-dir", {cgroup!r}], steps=steps))
+sys.exit(guard.main(["--log", {log!r}, "--lock", {lock!r}, "--cgroup-dir", {cgroup!r}],
+                    steps=steps))
 '''
 
 
@@ -532,6 +539,7 @@ def _two_steps(tmp_path: Path, first: str, second: str):
     driver = tmp_path / "driver.py"
     log = tmp_path / "guard.log"
     driver.write_text(DRIVER.format(ci=str(GUARD.parent), steps=steps, log=str(log),
+                                    lock=str(tmp_path / "suite.lock"),
                                     cgroup=str(tmp_path / "cgroup")))
     done = subprocess.run([sys.executable, str(driver)], cwd=REPO, capture_output=True,
                           text=True, timeout=180)
@@ -623,6 +631,111 @@ def test_each_way_of_calling_the_guard_gets_its_steps_and_limits(argv, expected)
     options, pytest_args = guard._parse(argv)
     assert [(s.name, s.cleanup, s.test_timeout_s)
             for s in guard.steps_for(options, pytest_args)] == expected
+
+
+# --------------------------------------------------------------------------- one run at a time
+
+# The holder's test: says it started, whether it holds the lock's file, then waits to be released.
+HOLDER = """
+    def test_holds_the_box():
+        lock = os.path.realpath({lock!r})
+        fds = [os.path.realpath(f"/proc/self/fd/{{n}}") for n in os.listdir("/proc/self/fd")]
+        Path({started!r}).write_text("holds the lock's file" if lock in fds else "free")
+        deadline = time.monotonic() + 120
+        while not os.path.exists({release!r}):
+            assert time.monotonic() < deadline, "never released"
+            time.sleep(0.1)
+"""
+
+
+def _holder(tmp_path: Path, cgroup: Path):
+    """A guarded run that holds the lock until tmp_path/release exists: (process, its stdout file)."""
+    started = tmp_path / "holder.started"
+    test = _stand_in(tmp_path, HOLDER.format(lock=str(tmp_path / "suite.lock"),
+                                             started=str(started),
+                                             release=str(tmp_path / "release")),
+                     name="test_holder.py")
+    out = (tmp_path / "holder.out").open("w")
+    process = subprocess.Popen(_command(tmp_path, cgroup, test, log="holder.log"), cwd=REPO,
+                               stdout=out, stderr=subprocess.STDOUT)
+    out.close()
+    _wait_for(lambda: started.exists() and started.read_text())
+    return process, started
+
+
+def _second(tmp_path: Path, cgroup: Path, name: str):
+    """A second guarded run on the same lock: (finished process, seconds, whether its test ran)."""
+    ran = tmp_path / f"{name}.ran"
+    test = _stand_in(tmp_path, f"""
+        def test_{name}():
+            Path({str(ran)!r}).write_text("ran")
+    """, name=f"test_{name}.py")
+    began = time.monotonic()
+    done = subprocess.run(_command(tmp_path, cgroup, test, log=f"{name}.log"), cwd=REPO,
+                          capture_output=True, text=True, timeout=120)
+    return done, time.monotonic() - began, ran.exists()
+
+
+def test_a_second_run_is_refused_at_once_and_names_the_first_and_none_of_its_tests_run(tmp_path):
+    cgroup = _cgroup(tmp_path)
+    holder, started = _holder(tmp_path, cgroup)
+    try:
+        assert started.read_text() == "free"          # pytest and its tests never hold the lock
+        done, seconds, ran = _second(tmp_path, cgroup, "second")
+        assert done.returncode == 6, done.stdout + done.stderr
+        assert not ran and seconds < 30
+        line = re.search(r"\[guard\] not started: a guarded run \(custom\) is already running "
+                         r"since (\d\d:\d\d) IST, pid (\d+) \(", done.stdout)
+        assert line and int(line.group(2)) == holder.pid, done.stdout
+        assert not (tmp_path / "second.log").exists()   # the refusal starts nothing, not even a log
+        assert holder.poll() is None                  # and leaves the first running
+    finally:
+        (tmp_path / "release").write_text("go")
+        holder.wait(timeout=120)
+    assert holder.returncode == 0, (tmp_path / "holder.out").read_text()
+    done, _, ran = _second(tmp_path, cgroup, "after")     # the lock ends with the run
+    assert done.returncode == 0 and ran, done.stdout + done.stderr
+
+
+def test_a_killed_holder_frees_the_lock(tmp_path):
+    cgroup = _cgroup(tmp_path)
+    holder, _ = _holder(tmp_path, cgroup)
+    try:
+        holder.send_signal(signal.SIGKILL)            # no handler, no clean-up: only the kernel
+        holder.wait(timeout=60)
+    finally:
+        (tmp_path / "release").write_text("go")       # the holder's test ends, should it outlive it
+    done, _, ran = _second(tmp_path, cgroup, "next")
+    assert done.returncode == 0 and ran, done.stdout + done.stderr
+
+
+def test_the_lock_names_a_full_suite_and_says_so_when_the_holder_has_not_written(tmp_path):
+    guard = _load_guard()
+    path = tmp_path / "deep" / "suite.lock"
+    full = guard.what_runs(guard.suite_steps())
+    assert full == "a full suite"
+    assert guard.what_runs(guard.suite_steps()[1:]) == "a guarded run (browser)"
+    first, _ = guard.take_lock(path, full)
+    assert first is not None
+    try:
+        second, why = guard.take_lock(path, full)     # another open of the file: flock refuses it
+        assert second is None
+        assert re.fullmatch(r"not started: a full suite is already running since \d\d:\d\d IST, "
+                            rf"pid {os.getpid()} \(.+\)\. One at a time; start again when it has "
+                            r"ended\.", why), why
+    finally:
+        os.close(first)
+    import fcntl
+    bare = os.open(path, os.O_RDWR | os.O_TRUNC)      # held by something that wrote nothing
+    try:
+        fcntl.flock(bare, fcntl.LOCK_EX)
+        second, why = guard.take_lock(path, full)
+        assert second is None and why.startswith(f"not started: another guarded run holds {path}")
+    finally:
+        os.close(bare)
+    third, why = guard.take_lock(path, full)
+    assert third is not None and why == ""
+    os.close(third)
 
 
 # --------------------------------------------------------------------------- log, proof

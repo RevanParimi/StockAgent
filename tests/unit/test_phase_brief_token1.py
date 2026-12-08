@@ -257,6 +257,8 @@ def test_the_brief_holds_its_parts_and_never_the_whole_state(tmp_path):
     assert "PAST DEADLINE (extend or close): 3 Jan 2020: A-W1" in out
     assert "(current section" in out and "The first line of Now." in out
     assert "HANDOFF's current section names it: NO" in out
+    assert ("push window: closed, outside 00:10-06:20 IST; opens Fri 04 Dec 00:10 IST"
+            in out.split("== git\n", 1)[1].split("\n== ", 1)[0])     # in the git part (HARNESS-1)
     assert "NEVER-PRINTED" not in out and "OLD-HISTORY" not in out and "standing rule" not in out
 
 

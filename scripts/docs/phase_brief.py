@@ -3,7 +3,8 @@ owner, 3 Dec 2026).
 
     .stockai/bin/python scripts/docs/phase_brief.py [--story ID]
 
-In order: the box check (on the code-server, beside the repository), git, STATE.json's top fields,
+In order: the box check (on the code-server, beside the repository), git with the push window
+(scripts/ci/push_window.py, HARNESS-1), STATE.json's top fields,
 the stories in flight and ready (AGENTS.md step 2), one story's row (the hint `next_task`, or the
 story in flight, or --story), the watches due or overdue today, and HANDOFF.md's "Now". STATE.json
 is never printed whole. Anything cut for size is marked, with where to read it.
@@ -34,6 +35,9 @@ _spec = importlib.util.spec_from_file_location(
     "check_handoff_size", ROOT / "scripts/ci/check_handoff_size.py")
 handoff_size = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(handoff_size)
+_spec = importlib.util.spec_from_file_location("push_window", ROOT / "scripts/ci/push_window.py")
+push_window = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(push_window)
 
 PI = "docs/planning/PI-2026-09"
 IST = ZoneInfo("Asia/Kolkata")
@@ -225,7 +229,7 @@ def box_part(autopilot: Path, in_autopilot: bool = False) -> tuple[int, str]:
                             "… more: autopilot.sh check")
 
 
-def git_part(root: Path, handoff: str | None) -> str:
+def git_part(root: Path, handoff: str | None, now: datetime) -> str:
     git = ["git", "-C", str(root)]
     code, status = run([*git, "status", "--short", "--branch"])
     if code != 0:
@@ -243,7 +247,9 @@ def git_part(root: Path, handoff: str | None) -> str:
                 "NO (read CI: scripts/ci/check_github_ci.py)"
         origin_line = (f"HEAD {head} · origin/main {origin} (as last fetched); "
                        f"HANDOFF's current section names it: {named}")
-    return clip_lines("\n".join(["== git", origin_line, *shown]), GIT_BYTES, "… more: git status")
+    window = push_window.describe(now)[1]      # the owner's push rule, as a check (HARNESS-1)
+    return clip_lines("\n".join(["== git", origin_line, window, *shown]), GIT_BYTES,
+                      "… more: git status")
 
 
 # --- the brief ------------------------------------------------------------------------------------
@@ -261,7 +267,8 @@ def build(root: Path, autopilot: Path, now: datetime, story_id: str | None = Non
         handoff = _read(root / PI / "HANDOFF.md")
     except (OSError, UnicodeDecodeError) as exc:
         handoff, unreadable, handoff_error = None, True, str(exc)
-    parts = [f"PHASE BRIEF · {now.astimezone(IST):%a %d %b %Y %H:%M} IST", box, git_part(root, handoff)]
+    parts = [f"PHASE BRIEF · {now.astimezone(IST):%a %d %b %Y %H:%M} IST", box,
+             git_part(root, handoff, now)]
     try:
         state = json.loads(_read(root / PI / "STATE.json"))
         parts += [state_part(state), queue_part(state)]

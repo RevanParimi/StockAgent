@@ -4654,6 +4654,24 @@ request without a valid user id, rather than fall back to the default user
 ([CHAT_ARCHITECTURE](CHAT_ARCHITECTURE.md) section 2). Some intelligence read
 routes remain public.
 
+The three reads that can name an account's stocks follow the same rule: with
+sign-in required, a request with no session owns nothing. `GET /ui/watchlist`
+answers `{"watchlist": [], "tickers": []}`, never the default user's list or
+the legacy `data/watchlist.json`, and `GET /ui/bootstrap` sends an empty
+`WATCHLIST` and leaves no stock out of its suggestions on account of one. An
+invalid or expired token counts as no session in the bootstrap, so the page's
+market data still loads and the boot check sends the browser to the sign-in;
+on the watchlist it is a 401, as before. `GET /ui/tickers/managed` needs a
+session or the machine key, and answers 401 without one. The owner and the
+key read every field; a member reads each entry's `sym`, `name`, `sector` and
+`enabled` only, never `origin`, `cadence` or `promoted_at`, which say which
+stocks a book holds, has held or watches, and since when. For example, a
+visitor with no session gets an empty watchlist where the owner's stocks
+were, and a member sees a stock the book sold as a managed stock switched
+off, but not that it was held or when it joined. The Logs and Analytics
+screens, the two that read the managed list, show an empty list on the 401.
+With `AUTH_REQUIRED` off, no session is the owner, as on every route.
+
 The server-log routes `GET /ui/logs` and `/ui/logs/stream` are owner-only.
 Log lines carry user ids, per-user trade activity and error text, and the
 in-memory ring buffer behind both routes redacts nothing. Both therefore take
@@ -4725,9 +4743,9 @@ runs per stock (older runs move to `score_history_archive`, section 10), and eac
 `/ui/bootstrap`'s month votes average (no screen draws them). Because the store also holds stocks that a member
 asked about by name, a screen that lists stocks out of it names only:
 
-- the shared stocks: the built-in universe, the managed list (which
-  `GET /ui/tickers/managed` serves to every account) and the shelf's active
-  ideas;
+- the shared stocks: the built-in universe, the managed list (whose names
+  `GET /ui/tickers/managed` serves to every signed-in account) and the
+  shelf's active ideas;
 - the viewer's own holdings and watchlist, on the screens that know the
   viewer.
 

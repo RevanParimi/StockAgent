@@ -428,7 +428,7 @@ acts as owner (single-user passthrough).
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
-| GET | `/ui/bootstrap` | None | All UI data in one call: agents, tickers, market summary, trending, categories, watchlist, and `NIFTY50` (last close, its change on the close before, and that close's date; `null` when the fetch failed). Nothing is invented: a failed price is 0 with `hasData` false, a failed sector move is `null`, drivers and agent votes come only from analyses. |
+| GET | `/ui/bootstrap` | session optional | All UI data in one call: agents, tickers, market summary, trending, categories, watchlist, and `NIFTY50` (last close, its change on the close before, and that close's date; `null` when the fetch failed). Nothing is invented: a failed price is 0 with `hasData` false, a failed sector move is `null`, drivers and agent votes come only from analyses. With sign-in required, a caller with no session (an invalid or expired token counts as none here) gets an empty `WATCHLIST`, never the legacy `data/watchlist.json`, and suggestions that leave no stock out on account of a watchlist. |
 | GET | `/ui/agents?sector=automobile` | None | Agent definitions + current weights for a sector. |
 | PUT | `/ui/agents/weights?sector=automobile` | owner or machine key | Persist owner-adjusted agent weights. Weights 0.00–0.30, sum must be 0.95–1.05. |
 | GET | `/ui/agents/tasks` | None | Get persisted agent task enabled/disabled flags. |
@@ -437,7 +437,7 @@ acts as owner (single-user passthrough).
 | GET | `/ui/trending` | None | Tickers ranked by score delta between last two analysis runs. |
 | GET | `/ui/market/summary` | None | Market pulse, driver cards, sector index changes, Nifty Auto sparkline. Built from shared stocks only. |
 | GET | `/ui/nifty-ranges?range=1M` | None | The Nifty 50 over a calendar span (`1W`, `1M`, `3M`, `6M`, `1Y`): closes, last `value`, its date `asOf`, and `change`; `value`/`asOf`/`change` are `null` when the fetch failed. |
-| GET | `/ui/watchlist` | None | User watchlist with live prices. When `ATLAS_ENABLED`, the session user's `Portfolio.watchlist` (per-user); else the global `data/watchlist.json` (Atlas C5). |
+| GET | `/ui/watchlist` | session optional | User watchlist with live prices. When `ATLAS_ENABLED`, the session user's `Portfolio.watchlist` (per-user); else the global `data/watchlist.json` (Atlas C5). With sign-in required, a caller with no session gets `{"watchlist": [], "tickers": []}`, never the default user's list; an invalid token gets 401. |
 | PUT | `/ui/watchlist` | None → owner | Change the watchlist: `add` (stocks from the home page's own list) and `remove` (any stock on it) name only the change; the whole-list form `watchlist` only adds. Answers the whole list after the change. When `ATLAS_ENABLED`, the session user's `Portfolio.watchlist`, and each removed stock is demoted when no portfolio holds it and no user's own watchlist lists it; else owner-only global `data/watchlist.json` (Atlas C5). |
 | GET | `/ui/search?q=<term>` | session optional | Ticker + thesis text search (falls back to yfinance lookup). A thesis match names only stocks the caller may see. |
 | GET | `/ui/categories` | None | Categories (EV, mass-market, etc.) with ticker lists. |
@@ -452,7 +452,7 @@ acts as owner (single-user passthrough).
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
-| GET | `/ui/tickers/managed` | None | The managed-ticker list (the RL scheduling universe). |
+| GET | `/ui/tickers/managed` | session or machine key | The managed-ticker list (the RL scheduling universe). The owner and the machine key get every field; a member gets each entry's `sym`, `name`, `sector` and `enabled` only, never `origin`, `cadence` or `promoted_at`. With sign-in required, no session is a 401. |
 | PUT | `/ui/tickers/managed` | optional key | Replace the whole list (rejects empty/whitespace `sym` entries — whole-list clobber guard). |
 | POST | `/ui/tickers/managed/{sym}` | optional key | Add one ticker. |
 | POST | `/ui/tickers/managed/{sym}/generate-envelope` | optional key | Kick a first 30-day envelope for a newly added ticker (~2 min LLM run, background). |

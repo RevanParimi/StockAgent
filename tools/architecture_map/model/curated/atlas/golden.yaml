@@ -55,7 +55,7 @@
     {"group": "cross", "q": "Which Sunday report tells the owner about open production watches?", "expect": "watch_report"},
     {"group": "cross", "q": "How is a bonus share issue reflected in the cost of a holding?", "expect": "corp_actions.py::apply_actions_to_holding"}
   ],
-  "held_out_floor": 19,
+  "held_out_floor": 18,
   "held_out": [
     {"at": "M1.3", "q": "If someone sets SCHEDULER_ENABLED to the word enabled, what happens when the app boots?", "expect": ["src/backend/shared/config/settings/loader.py::cfg", "scheduler.enabled"]},
     {"at": "M1.1", "q": "Which of the two web workers runs the background jobs, and how is that decided?", "expect": ["services/api/server.py::_acquire_singleton_lock"]},

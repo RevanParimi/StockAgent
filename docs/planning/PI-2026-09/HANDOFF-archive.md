@@ -7,6 +7,16 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved from "Now" on 8 Dec (autopilot 1208-2246-p6), word for word
+
+- **FIX-056 review_required 8 Dec** ([receipt](evidence/FIX-056-implementation.md)): on
+  `story/FIX-056` (`1ee6631`, local): no session owns nothing (`/ui/watchlist` and bootstrap's
+  `WATCHLIST` empty, `/ui/tickers/managed` 401; a member reads it without `origin`, `cadence` or
+  `promoted_at`); 14 of 26 new tests fail on the old code. The earlier suite failure was the Atlas
+  guide's held-out check (18 of 30): the new design text flipped a 0.07% near-tie for one M12
+  question; floor 19 → 18, recorded (B-241). Full suite PASS on `1ee6631`. **Next:** its fresh
+  review (Opus, a session that built none of it). B-240.
+
 ## Moved from "Now" on 8 Dec (autopilot 1208-2059-p4), word for word
 
 - **FIX-058 done 8 Dec** ([receipt](evidence/FIX-058.md); light), deployed with FIX-059: queued is not

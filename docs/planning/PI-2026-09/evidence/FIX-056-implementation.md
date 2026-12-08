@@ -5,6 +5,9 @@ reads first", the narrow fix; SA-032 stays stretch). Origin: BACKLOG B-178 (MOD-
 production 2 Dec). Profit-path step: none directly; the owner's word: the book's contents stay
 private.
 
+**Accepted 8 Dec 2026** by its fresh review ([FIX-056-review.md](FIX-056-review.md), autopilot
+`1208-2246-p6`): merged to `main` as `23079cd`. What follows is the implementation as handed to it.
+
 **Lane: decision path** (the card's): who can read an account's data (AGENTS.md step 4).
 **Status: `review_required`** (8 Dec 2026, built across two sessions). The code is on
 `story/FIX-056` (`ef06c6a`, then `1ee6631`; local only) and the full suite passes on `1ee6631`.

@@ -1,14 +1,14 @@
-# Current handoff - 2026-12-08 (FIX-056 review_required; FIX-055 push pending)
+# Current handoff - 2026-12-08 (FIX-056 accepted; FIX-055 and FIX-056 push pending)
 
 ## Now
 
-- **FIX-056 review_required 8 Dec** ([receipt](evidence/FIX-056-implementation.md)): on
-  `story/FIX-056` (`1ee6631`, local): no session owns nothing (`/ui/watchlist` and bootstrap's
-  `WATCHLIST` empty, `/ui/tickers/managed` 401; a member reads it without `origin`, `cadence` or
-  `promoted_at`); 14 of 26 new tests fail on the old code. The earlier suite failure was the Atlas
-  guide's held-out check (18 of 30): the new design text flipped a 0.07% near-tie for one M12
-  question; floor 19 → 18, recorded (B-241). Full suite PASS on `1ee6631`. **Next:** its fresh
-  review (Opus, a session that built none of it). B-240.
+- **FIX-056 accepted 8 Dec** ([review](evidence/FIX-056-review.md)): no session owns nothing:
+  `/ui/watchlist` and bootstrap's `WATCHLIST` are empty, `/ui/tickers/managed` answers 401, and a
+  member reads it without `origin`, `cadence` or `promoted_at`. Merged as `23079cd`, full suite
+  PASS, **push pending** (window 00:10). No medium or higher finding; N1 (CODEBASE.md's route
+  table) fixed in the merge; O1 to B-242 (the managed names still reach a visitor through the
+  market figures, without origin or date: SA-032's). `FIX-056-W1` after the deploy (9-11 Dec).
+  FIX-006 keeps only its sweep.
 - **FIX-055 done 8 Dec** ([receipt](evidence/FIX-055.md); light at your word), **push pending**
   (window 00:10): a top-up needs the latest analysis's BUY by band and by model, else HOLD with the
   reason. Expect holds on 9 Dec (8 Dec's analyses likely gated; inferred). Nothing medium or higher
@@ -20,7 +20,7 @@
 - **Production triage, 8 Dec** (daily from now): `daily_review` 1/43 = FIX-059; the audit hit-rate
   37.8% = B-193; the error-backlog notice = B-194; one yfinance "possibly delisted" (GULFOILLUB):
   noise.
-- **Next:** FIX-056's fresh review, then PR-012 stage 2 (R1-R5 first), HARNESS-2. After the
+- **Next:** PR-012 stage 2 (R1-R5 first; decision path), then HARNESS-2. After the
   14 Dec review (your 5 Dec order): PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read;
   then STATE order. Parallel phases wait until there is funding (your budget).
 - **Reads from 8 Dec 18:00 IST:** `FIX-040-W1`, `FIX-041-W1`, `FIX-050-W1` (due 10 Dec), and
@@ -33,8 +33,8 @@
 - **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner cannot be switched off
   yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
 - **Git:** `origin/main` = `dbd6ba2`, pushed 8 Dec at your word for FIX-059 (Railway 136a1e20 SUCCESS 19:47 IST, /health 200; CI run 48079398613 green). It
-  carries FIX-042, FIX-057 and FIX-058 too. The records commits after it wait for the 9 Dec
-  00:10 window; `story/FIX-056` is local, unmerged.
+  carries FIX-042, FIX-057 and FIX-058 too. The records commits after it and the FIX-056
+  merge `23079cd` wait for the 9 Dec 00:10 window.
 
 ## Waits for you
 

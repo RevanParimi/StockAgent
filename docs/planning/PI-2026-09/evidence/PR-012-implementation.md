@@ -161,3 +161,53 @@ read of an existing file, keep it in memory in `read_only()` too, with the test.
 files' tests, the guards (broad-except, deletions, map check: `tools/architecture_map/model/
 generate.py` if line counts moved), the full suite through the guard, commit on `story/PR-012`,
 and only then the collection by the card (production, at the owner's 8 Dec word).
+
+## Stage 2, phase 2: R2 finished, R1 to R5 committed
+
+Autopilot `1208-2333-p8` (Opus 5.5, xhigh), 8 Dec 2026, from 23:33 IST. It moved phase 1's
+uncommitted files to `story/PR-012` (fast-forwarded to `0427fb8`), read the whole diff, and
+finished R2. **The story's code is built across two sessions** (`1208-2322-p7`, then this one);
+this session self-reviewed the whole stage 2 diff and ran the suite and the guards itself.
+Nothing was called, spent or read in production.
+
+**Commit:** `89a1892` on `story/PR-012` (base `0427fb8`); diff digest `fefddb2b696a6493`
+(`git diff 0427fb8 89a1892 | sha256sum`, first 16).
+
+**The second write, worked.** The news query's company name reads the managed-ticker registry
+(`news._managed_ticker_names` → `log_buffer.load_managed_tickers`). That loader writes its
+five-ticker seed over a file it finds absent, **empty or malformed**, so in production a torn
+registry read by the collector would have been overwritten. `read_only()` now also keeps that
+seed in memory (`log_buffer.save_managed_tickers` is a no-op inside the guard and put back on
+exit); the seed is still returned, so names, queries and resolution are unchanged.
+
+**Tests** (`tests/unit/test_role_bench_pr012.py`, `test_serper_redirect_fix021.py`): 83 passed.
+- The end-to-end R2 test now also checks the registry: the guarded collection changes only the
+  Serper counter; the bare one changes the counter, the symbol cache (the poisoned entry pruned)
+  and the registry (the seed written where it was absent); both give the same inputs.
+- New: `test_r2_an_empty_managed_ticker_registry_is_not_overwritten_under_the_guard`, the
+  production case: an existing `[]` stays as it is under the guard, the seed is returned, and
+  outside the guard the loader writes as before.
+- **Both R2 tests fail with the guard's registry line removed** (mutant run here, then restored).
+
+**Self-review of the whole stage 2 diff** (R1, R3, R4, R5 by phase 1, read in full): `decide`
+reads today's models from settings at decide time (`advisor.narrate_model` for explain and
+brief, `llm.model_bulk` for events), so R1's comparison and R5's "keep" name production's
+models; a model with no answer has no cost and sorts last; the report prints `-` for it; R5's
+floor for explain is the blind scale's 1, where every unshown answer lands. No finding.
+
+**Guards:** broad-except OK (129 grandfathered), deletions OK, the map's `check.py` OK after
+`generate.py` (line counts of the two scripts; `model.json`, `TREES.md` in the commit; no page
+rebuild: no curated, setting or job change). **Full suite (guarded) on `89a1892`:** PASS, 9,748 passed, 5 skipped, 1 xfailed (526 s, peak anon 1,546 MB); browser step 62 passed (1,219 s, peak 2,084 MB).
+
+**Next: the collection** (production, at the owner's 8 Dec word; up to 20 Serper searches,
+no model call). Production runs stage 1's collector, which has no R2 guard, so the guarded
+one from `story/PR-012` is piped over `railway ssh` (the read-only probe pattern), with
+`__file__` set for its path setup, for example:
+
+    railway ssh "cd /app && python -c \"__file__='/app/scripts/role_bench_collect.py'; exec(open('/dev/stdin').read())\" --user primary --news 20" < scripts/role_bench_collect.py > analysis_data/pr012/inputs.json
+
+The guard fits the deployed code: `git diff origin/main story/PR-012` (`dbd6ba2` against
+`89a1892`) touches none of the modules it patches or reads through (`symbol_resolver`,
+`log_buffer`, `news`, `core/events`); check again if `origin/main` has moved. The count line
+goes to stderr: check that `inputs.json` parses. Then labels by a session that did not build the bench (not
+`1207-1723-p7`, `1208-2322-p7` or `1208-2333-p8`), before any model output exists.

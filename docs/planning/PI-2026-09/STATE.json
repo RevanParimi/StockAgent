@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": null,
+  "active_task": "FIX-056",
   "next_task": "FIX-056",
-  "next_phase": "8 Dec: FIX-055 done (not pushed: next window 9 Dec 00:10). Next: FIX-056 (decision path, Opus), then PR-012 stage 2 and HARNESS-2. Reads: FIX-059-W1 after 9 Dec's 16:30 review; FIX-040-W1, FIX-041-W1, FIX-050-W1 and the email read by 10 Dec. HANDOFF 'Now' has the rest.",
+  "next_phase": "8 Dec: FIX-056 in progress, handed over (1208-2059-p4, context budget). Code on story/FIX-056 ef06c6a; full suite FAIL in test_atlas_browser_suite only (likely this story's Atlas M10 edit). Next (Opus): find the subtest with full node output, fix on the branch, full suite, refresh digest, review_required (evidence/FIX-056-implementation.md). Then its fresh review, PR-012 stage 2, HARNESS-2. FIX-055 push pending (00:10).",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-055-W1", "story": "FIX-055", "due_ist": "after ten weekday review runs from the push that carries FIX-055 (if pushed 9 Dec 00:10: the tenth is Tue 22 Dec), from Wed 23 Dec 2026; deadline Thu 31 Dec 2026", "status": "pending", "check": "Read-only, counts only, no ticker or user: over those runs, every ledger BUY row with verdict ADD, against the holding's newest score_history row run before that session's close (run_at before 10:00 UTC): its band and report_json model_verdict. Then the advice rows with the note ADD_NEEDS_BUY, counted by the kind of top_up_wait reason, and how many of those holdings have had no analysis since before 26 Nov 2026 (B-239). Pass: every ADD fill had BUY or STRONG BUY by both, and each held top-up carries the note and a reason. Not a fault: holds on 9 Dec (analyses made before FIX-059's deploy were likely gated; inferred), and cash a held top-up left being deployed or parked by those paths' own checks. Fail: a FIX card."},
@@ -4253,13 +4253,13 @@
       "points": 2,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "in_progress",
       "origin": "BACKLOG B-178 (MOD-10, 2 Dec 2026, measured on production: 21 watchlist stocks and 33 'held' origins read anonymously); the owner, 8 Dec 2026 (CLAUDE.md section 9): 'fix the anonymous reads first' (the narrow FIX; SA-032 stays stretch). Card written by autopilot 1208-0908-p1.",
       "depends_on": [],
       "lane": "decision path",
       "review_lane": "decision path: who can read an account's data (AGENTS.md step 4); implementation on story/FIX-056 stops at review_required; a fresh-session review",
       "owner_decision": "The owner, 8 Dec 2026: 'fix the anonymous reads first' (B-178), the narrow fix; SA-032 stays stretch.",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-056-implementation.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
@@ -6500,6 +6500,7 @@
     {"date": "2026-12-08", "event": "FIX-059 built (autopilot 1208-1820-p10, code-server, Opus 5.5 at xhigh; receipt evidence/FIX-059-implementation.md): todo -> review_required. story/FIX-059 4734485 on 66dbfdc, local only. Revenue is read from the first of Total Revenue, Revenue, Operating Revenue the statement lists (Yahoo lists no Total Revenue for any company since 7 Dec); get_financials returns revenue_row and the reason names a row other than Total Revenue; the prompt text is unchanged. 28 new tests, 20 fail on the old code. Step 3: the quarterly income statement is the only statement read; two info keys absent (B-236). Step 4 not folded in: B-237. Full suite PASS on 4734485 (9,678 passed; browser step passed)."},
     {"date": "2026-12-08", "event": "The owner's later words of 8 Dec recorded (autopilot 1208-1820-p10, the first phase to read them): never pass whole logs to a model (errors by level and regular expression, at most 30 causes a day to a phase; the harness's triage); a job's stopped output at ERROR, not WARNING, with a check of the other jobs' summary lines: B-237, light. The autopilot's own repository, agent-harness, holds harness changes (local commits; pushed once the owner has created it and added its deploy key)."},
     {"date": "2026-12-08", "event": "FIX-059 accepted by its fresh review (autopilot 1208-1911-p1, code-server, Opus 5.5 at xhigh; evidence/FIX-059-review.md): review_required -> done. Reviewed 4734485 (digest and manifest match); the June 2026 quarter reads the same under Total Revenue (2 Oct) and Operating Revenue (8 Dec) for six listings; 20 of 28 new tests fail on the old code; no critical, high or medium finding; N1 (an unsupported doc example) fixed in the merge dbd6ba2; O1 to B-238. Pushed at the owner's word 19:46 IST (cbc00ed..dbd6ba2, carrying FIX-042, FIX-057 and FIX-058 too); Railway 136a1e20 SUCCESS by 19:47, /health 200; CI run 48079398613 in progress at 19:48, read by the next phase. FIX-059-W1 after the 16:30 review of 9 Dec."},
-    {"date": "2026-12-08", "event": "FIX-055 DONE, light lane at the owner's word, accepted without a fresh-session review (autopilot 1208-1949-p2 built, 1208-2012-p3 finished; Sonnet 5.5; evidence/FIX-055.md): in_progress -> done, not deployed. An ADD now needs the latest analysis before the close to be a BUY by band and by model; otherwise HOLD with the note ADD_NEEDS_BUY and the reason; sales unchanged. Opus checks: two medium fixed after the first; none at medium or higher on the final diff. B-239; watch FIX-055-W1. Next FIX-056."}
+    {"date": "2026-12-08", "event": "FIX-055 DONE, light lane at the owner's word, accepted without a fresh-session review (autopilot 1208-1949-p2 built, 1208-2012-p3 finished; Sonnet 5.5; evidence/FIX-055.md): in_progress -> done, not deployed. An ADD now needs the latest analysis before the close to be a BUY by band and by model; otherwise HOLD with the note ADD_NEEDS_BUY and the reason; sales unchanged. Opus checks: two medium fixed after the first; none at medium or higher on the final diff. B-239; watch FIX-055-W1. Next FIX-056."},
+    {"date": "2026-12-08", "event": "FIX-056 built and handed over (autopilot 1208-2059-p4, code-server, Opus 5.5 at xhigh; receipt evidence/FIX-056-implementation.md): todo -> in_progress. story/FIX-056 ef06c6a on 031c3b2, local only: no session owns nothing (/ui/watchlist and bootstrap's WATCHLIST empty, /ui/tickers/managed 401; a member reads it without origin, cadence or promoted_at). 26 new tests, 14 fail on the old code; guards OK; full suite FAIL in test_atlas_browser_suite (subtest unread). Handed over at the context budget; B-240."}
   ]
 }

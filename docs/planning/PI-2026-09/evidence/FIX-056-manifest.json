@@ -1,0 +1,68 @@
+{
+  "story": "FIX-056",
+  "baseline": "031c3b2",
+  "revision": "ef06c6a",
+  "hash_convention": "git blob bytes after .gitattributes normalization (CRLF->LF for text, binary unchanged); verify with scripts/docs/kt_manifest.py verify",
+  "files": [
+    {
+      "path": "docs/PRODUCT_MAP.md",
+      "git_blob": "dfe4f3693c75d9d057e7e9eb010ac7cf230a14cb",
+      "sha256": "d027913f5d15c9f29ebc7b7a917da926ec8fd88f283bebfdccf4ff47f61d6102"
+    },
+    {
+      "path": "docs/TEAM_TESTING_GUIDE.md",
+      "git_blob": "a142cd79a4489e94e0ca8d7af95690b63652fade",
+      "sha256": "f86918bffb7fb676891e703765186443a11f82743970caa0fc6254bb2c174365"
+    },
+    {
+      "path": "docs/TECHNICAL_DESIGN.md",
+      "git_blob": "7fbe71f6718c9174dad8fac63197b437be1704b3",
+      "sha256": "d569abf39eb3137e81bd2e62cb39a47f43a776f37758ac28140aad315df70988"
+    },
+    {
+      "path": "docs/architecture-map/TREES.md",
+      "git_blob": "fd06efdb9205c9185d05f5e26b6609276c828ea5",
+      "sha256": "5b59e09fd4aceed84b93eca84c0e763d1fa31de196f846a0fe4977f22088023c"
+    },
+    {
+      "path": "docs/architecture-map/atlas.html",
+      "git_blob": "d61fec78136b3cc8db27a39f8defcd95d6ace004",
+      "sha256": "24dbd0d310d5f5a6baa8d31e10f1b5ba114491b87247d241564a4b7f10459633"
+    },
+    {
+      "path": "docs/architecture-map/index.html",
+      "git_blob": "fc94b9fbc24803b267d141979eb9aabcfe9f6495",
+      "sha256": "bf4adb81d85991b11e8fff69ca951e47e3df5ef2df46be9f8df97d3b2596c53d"
+    },
+    {
+      "path": "docs/architecture-map/model.json",
+      "git_blob": "e5a299fba23adf73f89a1053cd1fdaba240952eb",
+      "sha256": "3f6409d0aae987f941be4fcf47522c104f295382856367e39aa4bef887f84ab4"
+    },
+    {
+      "path": "docs/modules/M10-interface.md",
+      "git_blob": "c9b3556ea8d1f767519bcb400bc2ce36b53885a7",
+      "sha256": "a3a009ab10287c06f0bddb054f05048c1bd083d26a84a206d4d2a6e5f21aaa0d"
+    },
+    {
+      "path": "services/api/routes/ui_data.py",
+      "git_blob": "00f4d683f1326d6721e93d4d90278faa25fd1928",
+      "sha256": "64e23612ec1aa5fc4747c79444159784f41611644c20f39376fbfaa9fe69a83d"
+    },
+    {
+      "path": "tests/unit/test_anonymous_reads_fix056.py",
+      "git_blob": "757331e4e9d670ca6cf3618ea4d8047f554721a6",
+      "sha256": "47db2a133507740717b65c7b0c9619807cafe0247962980a00586c5e0aab9784"
+    },
+    {
+      "path": "tests/unit/test_api_auth_lockdown.py",
+      "git_blob": "265a253d1215c31b9849a9cbe2358332e5075ae2",
+      "sha256": "0fdfb48e33c527e2956b17c30e27991a095830175be9c162f30a6d67abaa1b7a"
+    },
+    {
+      "path": "tools/architecture_map/model/curated/atlas/M10.yaml",
+      "git_blob": "159f3f9f4453053d2404083c3198747d271de6db",
+      "sha256": "d9fb0de7bb877b01355826dab7be66cbc626433928bf0a90e17b2e48e396fe41"
+    }
+  ]
+}

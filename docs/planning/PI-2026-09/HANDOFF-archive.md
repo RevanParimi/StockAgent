@@ -7,6 +7,21 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved from "Now" on 8 Dec (autopilot 1208-2059-p4), word for word
+
+- **FIX-058 done 8 Dec** ([receipt](evidence/FIX-058.md); light), deployed with FIX-059: queued is not
+  delivered; an alert whose messages all died is queued once more; five tries over 2.6 hours. Opus
+  check: nothing medium or higher; B-234, B-235; `FIX-058-W1` from 16 Dec.
+- **FIX-057 done 8 Dec** ([receipt](evidence/FIX-057.md); light), deployed with FIX-059: the 06:30
+  watchdog says in words that email or push is failing or stuck, or a morning brief or Sunday
+  review did not run; the Sunday heartbeat also comes by push and Inbox. Two Opus checks, nothing
+  left at medium or higher; B-233; `FIX-057-W1` from 16 Dec. If email still fails after the deploy,
+  expect "Email is failing" from it.
+- **FIX-042 accepted 8 Dec** ([review](evidence/FIX-042-review.md)): each path's aggregator
+  prompt names its own stocks and dimensions; answers a quarter shorter. Merged as `f52475c`,
+  deployed with FIX-059; `FIX-042-W1` from 16 Dec. Its replay (your word): scores moved 0.005, none across
+  0.55. No medium or higher finding; B-232 (four valuation keys asked, never read).
+
 ## Moved from "Now" on 8 Dec (autopilot 1208-1911-p1), word for word
 
 - **Next: [FIX-059](stories/FIX-059.md)'s fresh review** (decision path, Opus; P0, your word of

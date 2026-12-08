@@ -1,7 +1,13 @@
-# Current handoff - 2026-12-08 (FIX-055 done, push pending; next FIX-056)
+# Current handoff - 2026-12-08 (FIX-056 in progress, handed over; FIX-055 push pending)
 
 ## Now
 
+- **FIX-056 in progress, handed over 8 Dec** ([receipt](evidence/FIX-056-implementation.md)): the fix is
+  committed on `story/FIX-056` (`ef06c6a`, local): no session owns nothing (`/ui/watchlist` and
+  bootstrap's `WATCHLIST` empty, `/ui/tickers/managed` 401; a member reads it without `origin`,
+  `cadence` or `promoted_at`); 14 of 26 new tests fail on the old code. **The full suite failed** in
+  `test_atlas_browser_suite` alone (likely this story's Atlas M10 edit). **Next step** (Opus): find
+  the subtest with full node output, fix on the branch, full suite, then `review_required`. B-240.
 - **FIX-055 done 8 Dec** ([receipt](evidence/FIX-055.md); light at your word), **push pending**
   (window 00:10): a top-up needs the latest analysis's BUY by band and by model, else HOLD with the
   reason. Expect holds on 9 Dec (8 Dec's analyses likely gated; inferred). Nothing medium or higher
@@ -13,19 +19,7 @@
 - **Production triage, 8 Dec** (daily from now): `daily_review` 1/43 = FIX-059; the audit hit-rate
   37.8% = B-193; the error-backlog notice = B-194; one yfinance "possibly delisted" (GULFOILLUB):
   noise.
-- **FIX-058 done 8 Dec** ([receipt](evidence/FIX-058.md); light), deployed with FIX-059: queued is not
-  delivered; an alert whose messages all died is queued once more; five tries over 2.6 hours. Opus
-  check: nothing medium or higher; B-234, B-235; `FIX-058-W1` from 16 Dec.
-- **FIX-057 done 8 Dec** ([receipt](evidence/FIX-057.md); light), deployed with FIX-059: the 06:30
-  watchdog says in words that email or push is failing or stuck, or a morning brief or Sunday
-  review did not run; the Sunday heartbeat also comes by push and Inbox. Two Opus checks, nothing
-  left at medium or higher; B-233; `FIX-057-W1` from 16 Dec. If email still fails after the deploy,
-  expect "Email is failing" from it.
-- **FIX-042 accepted 8 Dec** ([review](evidence/FIX-042-review.md)): each path's aggregator
-  prompt names its own stocks and dimensions; answers a quarter shorter. Merged as `f52475c`,
-  deployed with FIX-059; `FIX-042-W1` from 16 Dec. Its replay (your word): scores moved 0.005, none across
-  0.55. No medium or higher finding; B-232 (four valuation keys asked, never read).
-- **Next:** FIX-056 (decision path), PR-012 stage 2 (R1-R5 first), HARNESS-2. After the
+- **Next:** finish FIX-056 (above), its fresh review, then PR-012 stage 2 (R1-R5 first), HARNESS-2. After the
   14 Dec review (your 5 Dec order): PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read;
   then STATE order. Parallel phases wait until there is funding (your budget).
 - **Reads from 8 Dec 18:00 IST:** `FIX-040-W1`, `FIX-041-W1`, `FIX-050-W1` (due 10 Dec), and
@@ -39,7 +33,7 @@
   yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
 - **Git:** `origin/main` = `dbd6ba2`, pushed 8 Dec at your word for FIX-059 (Railway 136a1e20 SUCCESS 19:47 IST, /health 200; CI run 48079398613 green). It
   carries FIX-042, FIX-057 and FIX-058 too. The records commits after it wait for the 9 Dec
-  00:10 window.
+  00:10 window; `story/FIX-056` is local, unmerged.
 
 ## Waits for you
 

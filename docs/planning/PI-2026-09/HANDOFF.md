@@ -1,7 +1,12 @@
-# Current handoff - 2026-12-08 (FIX-042 accepted; FIX-057 next)
+# Current handoff - 2026-12-08 (FIX-057 done; next FIX-058)
 
 ## Now
 
+- **FIX-057 done 8 Dec** ([receipt](evidence/FIX-057.md); light), not deployed: the 06:30
+  watchdog says in words that email or push is failing or stuck, or a morning brief or Sunday
+  review did not run; the Sunday heartbeat also comes by push and Inbox. Two Opus checks, nothing
+  left at medium or higher; B-233; `FIX-057-W1` from 16 Dec. If email still fails after the deploy,
+  expect "Email is failing" from it.
 - **FIX-042 accepted 8 Dec** ([review](evidence/FIX-042-review.md)): each path's aggregator
   prompt names its own stocks and dimensions; answers a quarter shorter. Merged as `f52475c`, not
   deployed; `FIX-042-W1` from 16 Dec. Its replay (your word): scores moved 0.005, none across
@@ -19,7 +24,7 @@
   overfitting checklist). **ATLAS-7 done at 30; TOKEN-4 parked** (200K stays); `TOKEN-3-W1` removed.
 - **SA-042's channel is Discord:** the [runbook](../../modules/M12-witness-runbook.md)'s section 2
   is rewritten (phone notifications on all messages); guide 12-X says Discord. No code change.
-- **Next:** FIX-057, FIX-058, FIX-055, FIX-056, PR-012 stage 2 (R1-R5 first), HARNESS-2. After the
+- **Next:** FIX-058, FIX-055, FIX-056, PR-012 stage 2 (R1-R5 first), HARNESS-2. After the
   14 Dec review (your 5 Dec order): PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read;
   then STATE order. Parallel phases wait until there is funding (your budget).
 - **Reads from 8 Dec 18:00 IST:** `FIX-040-W1`, `FIX-041-W1`, `FIX-050-W1` (due 10 Dec), and

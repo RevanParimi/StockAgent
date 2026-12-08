@@ -1637,9 +1637,14 @@ class AutomobileScheduler:
             _job_banner("Operational watchdog", done=True)
             return failed(exc)
         _job_banner("Operational watchdog", done=True)
-        return outcome(OK, produced={"evaluated": int(out.get("evaluated") or 0),
-                                     "notified": int(out.get("notified") or 0)},
-                       levels=out.get("levels"))
+        produced = {"evaluated": int(out.get("evaluated") or 0),
+                    "notified": int(out.get("notified") or 0)}
+        if out.get("heartbeat") == "failed":      # FIX-057: Sunday's own message
+            return outcome(PARTIAL, expected={"heartbeat": 1},
+                           produced={**produced, "heartbeat": 0},
+                           note="the Sunday heartbeat could not be sent",
+                           levels=out.get("levels"))
+        return outcome(OK, produced=produced, levels=out.get("levels"))
 
     def _provider_budget_job(self) -> dict:
         """SA-035 steps A and C: read what OpenRouter and Serper have left,

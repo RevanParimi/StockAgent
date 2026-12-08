@@ -439,7 +439,7 @@
     "services/data/stores/user_store.py",
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 661,
+   "lines": 667,
    "owner": "M9.4",
    "path": "core/delivery/channels.py"
   },
@@ -468,11 +468,12 @@
   {
    "imports": [
     "core/config/settings/__init__.py",
+    "core/delivery/alerts.py",
     "core/delivery/channels.py",
     "services/data/stores/atlas_store.py",
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 386,
+   "lines": 435,
    "owner": "M9.5",
    "path": "core/delivery/outbox.py"
   },
@@ -1547,9 +1548,11 @@
    "imports": [
     "core/audit/report.py",
     "core/config/settings/__init__.py",
+    "core/delivery/outbox.py",
     "core/discovery/guards.py",
     "core/discovery/sector_naming.py",
     "core/discovery/shelf.py",
+    "core/intelligence/rl/nse_calendar.py",
     "core/ipo/calendar.py",
     "core/ipo/signals.py",
     "core/ops/error_backlog.py",
@@ -1557,9 +1560,10 @@
     "services/data/stores/api_usage.py",
     "services/data/stores/atlas_store.py",
     "services/data/stores/console_archive.py",
+    "services/data/stores/log_store.py",
     "services/data/stores/user_store.py"
    ],
-   "lines": 889,
+   "lines": 1047,
    "owner": "M12.1",
    "path": "core/ops/watchdog/checks.py"
   },
@@ -1568,7 +1572,7 @@
     "core/ops/watchdog/checks.py",
     "core/ops/watchdog/registry.py"
    ],
-   "lines": 244,
+   "lines": 254,
    "owner": "M12.1",
    "path": "core/ops/watchdog/engine.py"
   },
@@ -1606,7 +1610,6 @@
   {
    "imports": [
     "core/delivery/alerts.py",
-    "core/delivery/channels.py",
     "core/ops/watchdog/checks.py",
     "core/ops/watchdog/engine.py",
     "core/ops/watchdog/prep.py",
@@ -1615,7 +1618,7 @@
     "core/utils/atomic_io.py",
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 229,
+   "lines": 247,
    "owner": "M12.1",
    "path": "core/ops/watchdog/runner.py"
   },
@@ -2009,7 +2012,7 @@
     "services/data/stores/user_store.py",
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 242,
+   "lines": 243,
    "owner": "M1.4",
    "path": "core/portfolio/retention.py"
   },
@@ -3270,7 +3273,7 @@
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/pipeline/no_analysis.py"
    ],
-   "lines": 2072,
+   "lines": 2077,
    "owner": "M1.2",
    "path": "services/scheduler/python/scheduler.py"
   },
@@ -3625,7 +3628,7 @@
    "imports": [
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 1264,
+   "lines": 1269,
    "owner": "M1.3",
    "path": "src/backend/shared/config/settings/base.py"
   },
@@ -11360,7 +11363,7 @@
   ]
  },
  "stamp": {
-  "commit": "0c165bc16f9bd21d6a51bfd44ab5ea4bed934f08",
+  "commit": "f67f5dfd66a75620509d83bd425c92ea13781add",
   "uncommitted_code": true
  },
  "stores": [

@@ -75,7 +75,7 @@ def test_first_run_sends_no_critical_even_with_every_check_pending(tmp_path, mon
 
     def _no_mail(*a):
         raise AssertionError("no heartbeat on a Wednesday")
-    monkeypatch.setattr(R, "_send_email", _no_mail)
+    monkeypatch.setattr(R, "_send_heartbeat", _no_mail)
 
     out = R.run_watchdog(now=FIRST_RUN)
 

@@ -11,7 +11,9 @@ Ladder (spec section 7):
     past deadline, not satisfied  -> critical, every 7 days, indefinitely
     window open (or no window)    -> warning, once per day (or once every
                                      `result.repeat_days` days, when the check
-                                     asks for a slower reminder)
+                                     asks for a slower reminder; with
+                                     `speak_when_new`, a fault not yet seen
+                                     since the last `satisfied` is told at once)
     within lead of next window    -> info, once per approach
     otherwise                     -> silent
 
@@ -156,9 +158,15 @@ def evaluate(entries: list[Milestone],
         last_level = prior.get("last_level")
         last_state = prior.get("last_state")
         last_notified = prior.get("last_notified_date")
+        # The last state a check could actually answer: one `unknown` day
+        # must not make a fault that follows `satisfied` look old (FIX-057).
+        known_before = prior.get("last_known_state") or (
+            last_state if last_state != "unknown" else None)
         record = {"last_level": last_level,
                   "last_notified_date": last_notified,
-                  "last_state": result.state}
+                  "last_state": result.state,
+                  "last_known_state": (known_before if result.state == "unknown"
+                                       else result.state)}
 
         def fire(level: Level, headline: str, _rec=record) -> None:
             notes.append(_compose(entry, result, level, headline))
@@ -213,7 +221,9 @@ def evaluate(entries: list[Milestone],
                               last_notified[:7] == today.isoformat()[:7])
                 if not same_month:
                     fire("warning", "Needs attention.")
-            elif _repeat_due(last_notified, today, result.repeat_days, notified_today):
+            elif (_repeat_due(last_notified, today, result.repeat_days, notified_today)
+                  or (result.speak_when_new and known_before in (None, "satisfied")
+                      and not notified_today)):
                 if result.state == "blocked":
                     fire("warning",
                          "BLOCKED — a precondition failed, so investigate "

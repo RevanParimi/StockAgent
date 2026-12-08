@@ -46,7 +46,8 @@ def _wire(monkeypatch, tmp_path):
 def test_heartbeat_sent_on_sunday_only(tmp_path, monkeypatch):
     emails = []
     _wire(monkeypatch, tmp_path)
-    monkeypatch.setattr(R, "_send_email", lambda subject, body: emails.append(subject))
+    monkeypatch.setattr(R, "_send_heartbeat",
+                        lambda body, today: emails.append(body) or True)
 
     R.run_watchdog(now=datetime(2026, 8, 15, 6, 30, tzinfo=IST))   # Saturday
     assert emails == []
@@ -58,17 +59,19 @@ def test_heartbeat_sent_even_when_nothing_is_due(tmp_path, monkeypatch):
     """Its whole job is to prove liveness on a quiet week."""
     emails = []
     _wire(monkeypatch, tmp_path)
-    monkeypatch.setattr(R, "_send_email", lambda s, b: emails.append((s, b)))
+    monkeypatch.setattr(R, "_send_heartbeat",
+                        lambda body, today: emails.append(body) or True)
     out = R.run_watchdog(now=datetime(2026, 8, 16, 6, 30, tzinfo=IST))
     assert out["notified"] == 0 and len(emails) == 1
 
 
 def test_heartbeat_failure_does_not_break_the_run(tmp_path, monkeypatch):
     _wire(monkeypatch, tmp_path)
-    monkeypatch.setattr(R, "_send_email",
-                        lambda s, b: (_ for _ in ()).throw(RuntimeError("smtp")))
+    monkeypatch.setattr(R, "_send_heartbeat",
+                        lambda body, today: (_ for _ in ()).throw(RuntimeError("smtp")))
     out = R.run_watchdog(now=datetime(2026, 8, 16, 6, 30, tzinfo=IST))
     assert out["evaluated"] == 1        # no exception escaped
+    assert out["heartbeat"] == "failed"
 
 
 def test_heartbeat_still_sent_when_registry_is_broken(tmp_path, monkeypatch):
@@ -79,7 +82,8 @@ def test_heartbeat_still_sent_when_registry_is_broken(tmp_path, monkeypatch):
     monkeypatch.setattr(R, "_REGISTRY_PATH", reg)
     monkeypatch.setattr(R, "_STATE_PATH", tmp_path / "s.json")
     monkeypatch.setattr(R, "_broadcast", lambda e, title: None)
-    monkeypatch.setattr(R, "_send_email", lambda s, b: emails.append((s, b)))
+    monkeypatch.setattr(R, "_send_heartbeat",
+                        lambda body, today: emails.append(body) or True)
     R.run_watchdog(now=datetime(2026, 8, 16, 6, 30, tzinfo=IST))
     assert len(emails) == 1
-    assert "could not be loaded" in emails[0][1]
+    assert "could not be loaded" in emails[0]

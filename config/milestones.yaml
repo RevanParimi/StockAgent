@@ -189,6 +189,47 @@ invariants:
       it. Removing anything is your call.
     docs: docs/modules/DELETIONS.md
 
+  - id: email_delivery_working
+    kind: invariant
+    title: "Email delivery"
+    check: delivery_email
+    action: >
+      FIX-057. Read GET /delivery/outbox for the reasons. A refused sign-in
+      means SMTP_PASSWORD (or RESEND_API_KEY) needs renewing in Railway. Dead
+      messages are not sent again.
+    docs: docs/modules/M9-delivery.md
+
+  - id: push_delivery_working
+    kind: invariant
+    title: "Push delivery"
+    check: delivery_push
+    action: >
+      FIX-057. Read GET /delivery/outbox for the reasons. Check the VAPID keys
+      in Railway, then turn alerts on again in the app on the phone. Dead
+      messages are not sent again.
+    docs: docs/modules/M9-delivery.md
+
+  - id: morning_brief_ran
+    kind: invariant
+    title: "Morning brief"
+    check: morning_brief_ran
+    action: >
+      FIX-057. See GET /scheduler/status and the console log around 08:50 IST.
+      A restart or redeploy across that time skips the day. POST
+      /delivery/run-brief sends it by hand; a run by hand leaves no job record,
+      so this stays until the next scheduled brief runs.
+    docs: docs/modules/M9-delivery.md
+
+  - id: weekly_review_ran
+    kind: invariant
+    title: "Sunday review"
+    check: weekly_review_ran
+    action: >
+      FIX-057. See GET /scheduler/status and the console log around Sunday
+      18:00 IST. POST /delivery/run-weekly sends it by hand; a run by hand
+      leaves no job record, so this stays until the next Sunday's review runs.
+    docs: docs/modules/M9-delivery.md
+
   - id: discovery_guard_sources_live
     kind: invariant
     title: "The discovery screen's guard sources answer"
@@ -743,6 +784,16 @@ watches:
     due: 2026-12-15
     deadline: 2026-12-18
     action: "STATE pending_production_checks, row FIX-053-W1, has the command and the pass rule."
+
+  - id: FIX-057-W1
+    story: FIX-057
+    title: "The watchdog named each dead channel and missed brief of the week, and nothing false"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-16
+    due: 2026-12-16
+    deadline: 2026-12-23
+    action: "STATE pending_production_checks, row FIX-057-W1, has the command and the pass rule."
 
   - id: PR-010-W1
     story: PR-010

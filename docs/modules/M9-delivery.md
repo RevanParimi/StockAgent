@@ -16,7 +16,7 @@ M9 is where the product speaks to a person. It reads what the other modules know
 1. **Email has been down since 26 Nov, and the owner has not been told in words (B-156).** The last email the transport accepted was at 26 Nov 11:52 UTC; since 18:16 UTC that evening every email has died after three attempts with `SMTPServerDisconnected: Connection unexpectedly closed` (37 rows: 7 on each weekday, 3 and 5 on the weekend) **[M]**. This deep dive narrowed the cause: the drop comes **before the send**, because the send phase starts only after `login()` returns (`channels.py:396-408`) and a drop inside it reads "unknown outcome" (`channels.py:358-361`; 41 such lines exist, daily 28 Sep to 16 Nov, the backup email that CLEAN-007 stopped); the sending code has not changed since before the fault (`channels.py` 17 Nov, a change that only stopped the backup email; `outbox.py` 28 Sep); and a connection-only test from production on 2 Dec at about 19:08 IST got the greeting, STARTTLS and a clean EHLO, with Gmail offering LOGIN, PLAIN and XOAUTH2 (**[M]**; 3 connections in 2 runs: the first run, from a script I did not keep, had no EHLO after TLS and so showed no login mechanisms, and is not counted). `login()` repeats that EHLO itself, so what is left is the **AUTH command: Gmail takes the connection and closes it when the login starts** **[I]**. The one assumption is that a test at 19:08 IST behaves like the failures, the last of which was at 17:41 IST. A wrong or revoked app password would read "permanent: SMTP login rejected" (`channels.py:348-350`), not a silent close, so a new app password may not be the cure **[I]**. Only the owner can read the Google account's security alerts, try a new app password, or set `RESEND_API_KEY` (a verified sender is needed for account B). The same fault stays hidden from the product itself (point 3).
 2. **Account B receives nothing but the Inbox today.** B has no push subscription (the file holds one, A's), so each of B's briefs and reviews adds a dead push row (43 since 11 Oct), and its email has died with everyone's since 26 Nov. All of A's 95 alert pushes in the outbox (from 1 Nov) were accepted. B gets no market notice, because those go only to push-subscribed accounts and the default user; it could still get an account notice (lock-in expiries from its own brief, `brief.py:1921-1930`, whose scan includes the shared shelf, `:1390-1397`; index changes on its own stocks, `index_watch.py:138-144`), but the sent-log's lock-in notices are all July's and its index notices 4 Oct, before B's first brief (11 Oct) **[M][C]**.
 3. **"Delivered" means "queued".** With the outbox on, `deliver()` answers `delivered = (rows queued) > 0` (`channels.py:633-636`). `emit_alerts` writes that flag into the sent-log; the job rows count a user as built once `deliver()` returns. So 0 of 441 sent-log records are `delivered: false` while 49 alert emails are dead, and the 08:50 job says `ok`, `produced = expected` on days when every email dies **[M][L]**. The retry the flag was made for (AUD-085) fires only when nothing could be queued.
-4. **Nobody watches the channel.** No watchdog check reads the outbox, the brief's freshness or the dead-letter count; a brief that does not run leaves no row at all; the one thing that reached the owner was the daily error-backlog notice, which named `core.delivery.outbox` on 29, 30 Nov and 1 Dec and said nothing about email **[M][C]**. `GET /delivery/outbox` shows the dead letters, but nothing calls it.
+4. **Nobody watched the channel (as read on 2 Dec; FIX-057 added the checks of section 7).** No watchdog check read the outbox, the brief's freshness or the dead-letter count; a brief that does not run leaves no row at all; the one thing that reached the owner was the daily error-backlog notice, which named `core.delivery.outbox` on 29, 30 Nov and 1 Dec and said nothing about email **[M][C]**. `GET /delivery/outbox` shows the dead letters, but nothing calls it.
 5. **The writing half is sound and checked; one part is not.** The brief's model text is checked for banned words, invented figures and length, and falls back to code-written text (`brief.py:1225-1312`); 6 of 6 recorded narrations were accepted. The **weekly review's headline is not checked at all** (`weekly.py:176`): 4 of 29 said "advice" (26 Jul to 23 Aug, none since) **[M]**.
 6. **Deleting an account leaves its push endpoint behind** and its id stays in the alert audience (`delete_user_completely` never touches `push_subscriptions.json`) **[L]**. Only members can delete themselves; none is known to have, which these reads cannot show **[I]**.
 
@@ -104,8 +104,8 @@ B gets no alert, no digest and no market notice. Market notices go to push-subsc
 
 | What | Where | One row is | On the volume? | Others read it |
 |---|---|---|---|---|
-| The outbox | `data/atlas.db` table `outbox` (`atlas_store.py:194-213`) | one message to one account on one channel: payload JSON (title, body, url, html), status, attempts, `accepted_by`, `last_error`, times. Brief rows average 13 KB, alerts 3.9 KB, digests 0.1 KB | yes | `GET /delivery/outbox` (owner); retention |
-| Its archive | `atlas.db` table `outbox_archive` | a row as it stood, with the reason it left | yes | nothing |
+| The outbox | `data/atlas.db` table `outbox` (`atlas_store.py:194-213`) | one message to one account on one channel: payload JSON (title, body, url, html), status, attempts, `accepted_by`, `last_error`, times. Brief rows average 13 KB, alerts 3.9 KB, digests 0.1 KB | yes | `GET /delivery/outbox` (owner); retention; the watchdog's channel checks |
+| Its archive | `atlas.db` table `outbox_archive` | a row as it stood, with the reason it left | yes | the watchdog, for the last delivery time only |
 | The sent-log | `data/delivery/alerts_sent.jsonl` | one alert: date, kind, symbol, message, severity, optional card fields, `user_id`, `delivered` | yes | the Inbox (`GET /delivery/alerts`), the `FIX-009-W1` watch (`watches.py:361`) |
 | Push subscriptions | `data/delivery/push_subscriptions.json`: `{account: [subscription]}` | a browser's endpoint and keys | yes | the audience (`alerts.py:381`), `send_push_result` |
 | A brief | `data/portfolio/<user>/briefs/<date>.json` (`store.py:559`) | the day's brief: sections, headline, `narration`, `overnight_filter`, `your_stocks` | yes | the Inbox, next briefs (repeat check over the last 5), `load_latest_brief` |
@@ -131,7 +131,7 @@ B gets no alert, no digest and no market notice. Market notices go to push-subsc
 | The brief's own `narration`, `overnight_filter`, `your_stocks` | what the model said and why a fallback was used; what the news filter dropped and why; which stocks and what the feed read | yes (in the brief file) | `briefs/<date>.json` (only 6 briefs, since 30 Nov, carry `narration`) |
 
 **Lost, or never written:**
-- **A direct send leaves no row.** The monthly Learning Evidence email (`scheduler.py:1766`), the watchdog heartbeat (`runner.py:147-182`) and `core/intelligence/rl/eval/learning_evidence.py:726` call `send_email` themselves: no outbox row, no retry, no dead letter; the only trace is the console warning (`scheduler.py:1771-1773`).
+- **A direct send leaves no row.** The monthly Learning Evidence email (`scheduler.py:1766`) and `core/intelligence/rl/eval/learning_evidence.py:726` call `send_email` themselves: no outbox row, no retry, no dead letter; the only trace is the console warning (`scheduler.py:1771-1773`).
 - **No receipt, bounce or display is ever recorded.** `accepted` is the transport's word (`channels.py:120-137`, `outbox.py:302-306`).
 - **A dead letter's reason does not say where the connection failed** (connect, STARTTLS or login): "transient: SMTPServerDisconnected" is all it keeps (`channels.py:366`), so the cause above had to be found by a test from production.
 - **Accepted outbox rows older than about 1 Nov.** They were deleted at 30 days with no copy until LOG-2 step B went live on 30 Nov, so every accepted count here starts at 1 Nov (the oldest delivered row left is 1 Nov 18:15 UTC) **[M]**.
@@ -194,14 +194,25 @@ Every row below is in [DELETIONS.md](DELETIONS.md) except where noted.
 | `delivery.brief_max_company_items`, `brief_company_min_materiality` | 8, `medium` | the same | the "Your stocks" lines | 0 items: none |
 | `delivery.brief_html_enabled`, `alert_html_enabled` | true | true | HTML email bodies | off: text only |
 | `delivery.index_watch` | four indices | the same | what the Sunday watch diffs | |
+| `watchdog.outbox_dead_rows`, `outbox_waiting_minutes`, `delivery_job_grace_hours` | 2, 120, 3 | the same (yaml) | when the watchdog names a failing or stuck channel, or a missing brief or review (section 7) | |
 | `advisor.narrate_model` | the reasoning model | `xiaomi/mimo-v2.6-pro` (from the calls) | the brief's narration; the review uses `LLM_MODEL_BULK` | |
 | `APP_PUBLIC_URL` | falls back to Railway's domain, then to a fixed address | unset: the fallback | the link in every email's footer | |
 
 ## 7. How it fails
 
+**What the 06:30 watchdog says, to the owner alone, by the Inbox, push and email (FIX-057):**
+
+| Check | Speaks when | Repeats |
+|---|---|---|
+| `delivery_email`, `delivery_push` | at least `watchdog.outbox_dead_rows` (2) rows of that channel died after the last one a transport accepted, or one has waited over `watchdog.outbox_waiting_minutes` (120). Refusals about one account's own setup (no push subscription, no email on file) are counted for the owner only. "Push (or email) still works" is added only when that channel sent something after this trouble began | the first morning, then weekly; "resolved" once when it sends again; a fault that returns is told at once |
+| `morning_brief_ran` | the newest trading day's 08:50 brief has no `job_runs` row `watchdog.delivery_job_grace_hours` (3) after its time | each morning until a later brief runs |
+| `weekly_review_ran` | the same for the newest Sunday's 18:00 review | the first morning, then weekly |
+
+A run by hand leaves no `job_runs` row. A run that is recorded `failed` counts as run (B-233). The notice says the queue's state, not that anyone read a message.
+
 | Failure | What happens | What tells someone | What does not |
 |---|---|---|---|
-| **Email transport down (now)** | three tries in about 6 minutes, then a dead row | a WARNING per try and per dead row; the error-backlog notice names `core.delivery.outbox` | no alert says "email is down"; the sent-log says delivered; the job says `ok`. An outage that covers a row's three tries (about 6 minutes) kills that row for good (B-172, B-173) |
+| **Email transport down (now)** | three tries in about 6 minutes, then a dead row | a WARNING per try and per dead row; the error-backlog notice names `core.delivery.outbox` | the sent-log says delivered; the job says `ok`. An outage that covers a row's three tries (about 6 minutes) kills that row for good (B-173). The next 06:30 watchdog says "Email is failing" in words (below) |
 | An account without a push subscription | one dead row per brief, review or alert, at once | a WARNING ("enable alerts in the PWA") | nothing tells the person; 43 rows so far (B-174) |
 | A push service refuses | 400/403/404/410 prune the subscription; 429 and 5xx retry; a drop after the request is an "unknown outcome", dead and never re-sent (`channels.py:564-593`) | the dead-letter WARNING | the person loses that message; no push row has died this way yet |
 | The model call fails | the brief falls back to a code-written headline and drops the notes; the review falls back to a short fallback; both recorded in `llm_calls` and the brief's `narration` | a streak of 10 or a credits refusal alerts the owner (`ops_alerts.py`) | one failed call alerts nobody |
@@ -238,7 +249,7 @@ Each is read-only. They are in `analysis_data/mod9-reads-1202/m9_checks.sh` (one
 | # | Question | Entry |
 |---|---|---|
 | 1 | Why does Gmail close the connection at the login since 26 Nov? Only a login attempt, the Google account's security page, or a Resend key and verified sender can say or end it. The owner's call | **B-156** (added to) |
-| 2 | Should the owner be told in words when a channel is dead, when a dead-letter count passes a limit, or when the 08:50 or Sunday job leaves no row? | **B-172** |
+| 2 | Should the owner be told in words when a channel is dead, when a dead-letter count passes a limit, or when the 08:50 or Sunday job leaves no row? | Yes: **FIX-057** (section 7) |
 | 3 | Should "delivered" in the sent-log and the job record mean accepted, or stay "queued"? And should a message that died be tried again on the next emit? | **B-173** |
 | 4 | Should an account with no push subscription get a push row at all? It is the only way B's rows die every day | **B-174** |
 | 5 | Should an account's deletion remove its push entry and keep its id out of the audience? Should the push file be written under a lock? | **B-175** |

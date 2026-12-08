@@ -137,6 +137,12 @@ class SendResult:
         return self.accepted_count > 0
 
 
+# FIX-057: the two refusals that are about one account's setup, not about the
+# channel. The watchdog's outbox check does not count them as a failing channel.
+NO_PUSH_SUBSCRIPTION = "no push subscriptions registered"
+NO_ACCOUNT_EMAIL = "permanent: no email on file for this account"
+
+
 def _refuse(reason: str) -> SendResult:
     """A send that stops here and must not be retried."""
     return SendResult(reason=reason, permanent=True)
@@ -232,7 +238,7 @@ def resolve_recipient(user_id: str | None) -> Recipient:
         return Recipient(fallback, "" if fallback else no_fallback)
     # No user id in the reason: it reaches the owner's report, which carries
     # none (the row id identifies the account's row).
-    return Recipient("", "permanent: no email on file for this account")
+    return Recipient("", NO_ACCOUNT_EMAIL)
 
 
 def _resolve_transport() -> str:
@@ -541,7 +547,7 @@ def send_push_result(
             "[delivery] push enabled but 0 subscriptions registered for user "
             "'%s' — notification dropped (enable alerts in the PWA)",
             user_id or settings.PORTFOLIO_DEFAULT_USER_ID)
-        return _refuse("no push subscriptions registered (enable alerts in the PWA)")
+        return _refuse(f"{NO_PUSH_SUBSCRIPTION} (enable alerts in the PWA)")
     payload = json.dumps({"title": title, "body": body[:1500], "url": url})
     ttl = _push_ttl_s()
     sent = 0

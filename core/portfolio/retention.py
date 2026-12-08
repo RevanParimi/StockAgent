@@ -12,8 +12,9 @@ the nightly lane. Dormant no-op unless ATLAS_ENABLED (wired as scheduler Job 18)
 LOG-2 step B: the verdict and outbox rows a cap removes, and a dead message's
 text before it is cleared, are first copied to `ticker_verdicts_archive` and
 `outbox_archive` in atlas.db, in the same transaction
-(services/data/stores/record_archive.py). No reader opens the archives, so
-every reader sees what it saw before; when a copy fails, nothing is removed.
+(services/data/stores/record_archive.py). No reader of these records opens
+the archives (the watchdog reads only the last delivery time from
+`outbox_archive`, FIX-057), so every reader sees what it saw before; when a copy fails, nothing is removed.
 `outbox_archive` names the account: `delete_user_completely` erases it.
 
 LOG-2 step C: the value-history lines the cap drops (older points, and lines

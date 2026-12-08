@@ -175,6 +175,13 @@ watchdog:
   # grows. The watchdog warns the owner each morning while its free space is
   # below this many MB (1 MB = 1,000,000 bytes). 4,100 MB were free on 30 Nov 2026.
   volume_free_warn_mb: 500
+  # FIX-057: a channel (email, push) is failing once this many of its messages
+  # have died since the last one that went out, and stuck while one has waited
+  # longer than this many minutes. The morning brief and the Sunday review are
+  # called missing when no run is recorded this many hours after their time.
+  outbox_dead_rows: 2
+  outbox_waiting_minutes: 120
+  delivery_job_grace_hours: 3
 
 # SA-042: the outside witness for missed jobs (core/ops/witness.py). Each job
 # named under `checks` pings Healthchecks.io (owner decision D1) at its start

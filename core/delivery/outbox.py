@@ -354,6 +354,55 @@ def outbox_report(limit: int = 20) -> dict:
 
 
 # ---------------------------------------------------------------------------
+# channel health — read by the watchdog (FIX-057)
+# ---------------------------------------------------------------------------
+
+def channel_health(channel: str) -> dict:
+    """What one channel's rows say about it. Unlike the rest of this module it
+    RAISES when the queue cannot be read, so the watchdog reads unknown, never
+    healthy.
+
+    - `last_sent_at`: the newest acceptance, archived rows included (delivered
+      rows leave `outbox` after `outbox_retention_days`);
+    - `failed`, `first_failed_at`: dead rows whose last attempt is newer than
+      that acceptance. A refusal about one account's own setup (no push
+      subscription, no email on file) is counted only for the owner: a member
+      without push is not a failing channel, but an owner whose only
+      subscription was pruned gets nothing from every later row;
+    - `oldest_waiting_at`: the creation time of the oldest row not yet sent or
+      dead.
+    """
+    from core.delivery.alerts import owner_audience
+    from core.delivery.channels import NO_ACCOUNT_EMAIL, NO_PUSH_SUBSCRIPTION
+    owners = owner_audience()
+    marks = ",".join("?" * len(owners))
+    conn = atlas_store._get_conn()
+    with atlas_store._lock:
+        tables = {r[0] for r in conn.execute(
+            "SELECT name FROM sqlite_master WHERE type='table'")}
+        sent = [conn.execute(
+            f"SELECT MAX(delivered_at) FROM {table} WHERE channel=?"
+            " AND status='delivered'", (channel,)).fetchone()[0]
+            for table in ("outbox", "outbox_archive") if table in tables]
+        last_sent = max((s for s in sent if s), default=None)
+        # Every stamp is UTC ISO with the same offset, so text order is time order.
+        failed, first_failed = conn.execute(
+            "SELECT COUNT(*), MIN(COALESCE(claimed_at, created_at)) FROM outbox"
+            " WHERE channel=? AND status='dead'"
+            " AND COALESCE(claimed_at, created_at) > ?"
+            f" AND (user_id IN ({marks}) OR ("
+            "  COALESCE(last_error, '') NOT LIKE ?"
+            "  AND COALESCE(last_error, '') NOT LIKE ?))",
+            (channel, last_sent or "", *owners, f"{NO_PUSH_SUBSCRIPTION}%",
+             f"{NO_ACCOUNT_EMAIL}%")).fetchone()
+        oldest_waiting = conn.execute(
+            "SELECT MIN(created_at) FROM outbox WHERE channel=?"
+            " AND status IN ('queued','sending')", (channel,)).fetchone()[0]
+    return {"last_sent_at": last_sent, "failed": int(failed),
+            "first_failed_at": first_failed, "oldest_waiting_at": oldest_waiting}
+
+
+# ---------------------------------------------------------------------------
 # drainer lifecycle — started only in the singleton-lock owner (server.py)
 # ---------------------------------------------------------------------------
 

@@ -32,11 +32,12 @@ backup passed its restore drill; the volume is 12% full **[M]**. Six things matt
    cannot **[C][L]**. A "resolved" notice that fails is lost; a weekly one waits a week. Not seen:
    all 41 watchdog notices since 1 Nov were queued **[M]** (queued is not received, B-173).
    **B-195.**
-4. **Silence does not mean healthy.** The Sunday heartbeat goes by email only, and email has failed
-   since 26 Nov (B-156). The heartbeat of 29 Nov failed at the mail server **[M][I]** and the
-   watchdog's run reads `ok`. Nothing outside the product watches it yet: the outside witness
+4. **Silence does not mean healthy.** Until FIX-057 the Sunday heartbeat went by email only: the one
+   of 29 Nov failed at the mail server **[M][I]** while the watchdog's run read `ok` (B-156). It now
+   goes to the owner by the Inbox, push and email, and a run whose heartbeat no channel could take is
+   recorded `partial`. Nothing outside the product watches it yet: the outside witness
    (SA-042, section 1.4) is built and stays off until you follow its
-   [runbook](M12-witness-runbook.md) **[C]**. **B-172.**
+   [runbook](M12-witness-runbook.md) **[C]**.
 5. **The low-balance warning for the model provider cannot fire.** The OpenRouter key has no
    spending limit, so what is left reads "unknown" (both readings, 1 and 2 Dec) **[M][C]**.
    **Setting a monthly limit on the key is yours** (SA-035, decision D3). The refusal alert and the
@@ -104,7 +105,8 @@ cost rollup also report `failed` without raising. No check reads `job_runs` to s
 
 ### 1.2 The watchdog (12.1) **[C][M]**
 
-The registry, `config/milestones.yaml`: 1 dated milestone, 14 invariants and 54 production watches
+The registry, `config/milestones.yaml` (counted 2 Dec; FIX-057 added 4 invariants: the two delivery
+channels, the morning brief and the Sunday review, [M9](M9-delivery.md) section 7): 1 dated milestone, 14 invariants and 54 production watches
 (3 checked by code, 51 waiting for a person to confirm). The ladder (`engine.py:142`) is a pure
 function:
 
@@ -365,7 +367,7 @@ the console archive keeps it whole.
 | Job | When (IST) | If missed | Writes |
 |---|---|---|---|
 | `provider_budget_read` | 06:25 daily | runs up to 6 h late | `budget_readings`; maybe a warning |
-| `ops_watchdog` | 06:30 daily | 6 h | state; notices; Sunday heartbeat email |
+| `ops_watchdog` | 06:30 daily | 6 h | state; notices; Sunday heartbeat (Inbox, push, email) |
 | `watch_report` | Sunday 20:00 | 3 h | the report; one message |
 | `atlas_cost_rollup` | 23:15 daily | 1 h | `cost_by_user_day` |
 | `data_backup_nightly` | 23:30 daily | 1 h | the archive, drill, status |
@@ -387,6 +389,7 @@ no job store), so a restart or redeploy across a job's time skips that day's run
 | `watchdog.enabled`, `.hour`, `.minute` | true, 06:30 | the daily watchdog (`config.yaml:169`) |
 | `watchdog.prep_enabled` | true; no entry uses it | safe preparation steps |
 | `watchdog.volume_free_warn_mb` | 500 | warn below this free space |
+| `watchdog.outbox_dead_rows`, `.outbox_waiting_minutes`, `.delivery_job_grace_hours` | 2, 120, 3 | a failing or stuck channel; a missing brief or review (FIX-057) |
 | `provider_budget.enabled`, `.hour`, `.minute`, `.timeout_seconds` | true, 06:25, 10 | the balance read (`config.yaml:189`) |
 | `.openrouter.warn_below_usd`, `.warn_below_days` | 2, 5 | cannot fire without a key limit |
 | `.serper.enabled`, `.warn_below_credits`, `.warn_below_days` | true, 1,000, 7 | Serper's read and warning |
@@ -415,7 +418,8 @@ the credits alert does (`ops_alerts.py::_last_reading`).
 | The watchdog itself fails | an ERROR line; no heartbeat on Sunday; the witness's `ops_watchdog` check, once its key is set | |
 | Healthchecks.io cannot be reached | a warning per dropped ping (`[witness]`) | its checks go DOWN, a false alarm about the jobs; when Healthchecks.io itself is down, no witness message that day |
 | A notice cannot be delivered | a console warning | watchdog notices are not retried (B-195); "delivered" means queued (B-173) |
-| Email dies | outbox dead letters; a backlog warning for 2 days | no message that says "email is down" (B-156, B-172) |
+| Email or push dies | outbox dead letters; the 06:30 watchdog says which channel, how many and since when (FIX-057) | a queued message still reads "delivered" (B-173) |
+| The morning brief or Sunday review does not run | the 06:30 watchdog names the job and the day (FIX-057) | a run recorded `failed` is not named there (B-233) |
 | A standing fault | the first 2 days | after that, only a spike (B-194) |
 | A web request or a thread crashes | the console; Railway's log | the backlog and the watchdog (B-95) |
 | `telemetry.db` cannot be opened | console lines; the archive keeps them | `app_logs`, the backlog |

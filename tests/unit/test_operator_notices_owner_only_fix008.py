@@ -176,6 +176,11 @@ def _watchdog_entry_due(tmp_path, monkeypatch):
     assert out["notified"] == 1
 
 
+def _watchdog_heartbeat(tmp_path, monkeypatch):
+    from core.ops.watchdog import runner as R
+    assert R._send_heartbeat("Watchdog heartbeat", WATCHDOG_DAY.date()) is True
+
+
 def _ops_job_crashed(tmp_path, monkeypatch):
     from core.delivery import ops_alerts
     ops_alerts.alert_job_crashed("daily_review", "RuntimeError: boom")
@@ -294,6 +299,7 @@ OPERATOR_CALLERS = {
     "model call refused for credits": _llm_credits_refused,
     "watchdog registry broken": _watchdog_registry_broken,
     "watchdog entry due": _watchdog_entry_due,
+    "watchdog heartbeat": _watchdog_heartbeat,
     "ops job crashed": _ops_job_crashed,
     "ops partial output": _ops_partial_output,
     "audit breach": _audit_breach,
@@ -576,6 +582,7 @@ def test_the_registry_entry_names_the_triage_steps():
 
 OPERATOR_SITES = {
     ("core/ops/watchdog/runner.py", "_broadcast"),
+    ("core/ops/watchdog/runner.py", "_send_heartbeat"),      # the Sunday heartbeat (FIX-057)
     ("core/ops/watchdog/report.py", "_send"),                # the Sunday watch report (PR-034)
     ("core/ops/provider_budget.py", "_notify"),              # the balance read (SA-035)
     ("core/delivery/ops_alerts.py", "_emit"),
@@ -597,6 +604,9 @@ OWN_ACCOUNT_SITES = {           # an account's alert about its own portfolio
     ("core/delivery/brief.py", "run_morning_brief"),
     ("core/portfolio/pipeline.py", "run_post_review_pipeline"),
     ("core/delivery/index_watch.py", "run_index_watch"),     # held or watched (FIX-009)
+}
+OWNER_READ_SITES = {            # reads who the owner is; sends nothing
+    ("core/delivery/outbox.py", "channel_health"),           # FIX-057
 }
 _ENTRY_POINTS = {"emit_owner_alerts", "emit_alerts_broadcast", "emit_alerts",
                  "owner_audience", "alert_audience", "_emit_to"}
@@ -645,7 +655,8 @@ def test_every_alert_caller_is_classified():
     outside = {s for s in sites if s[0] != "core/delivery/alerts.py"}
     assert outside == ({(p, f, "emit_owner_alerts") for p, f in OPERATOR_SITES}
                        | {(p, f, "emit_alerts_broadcast") for p, f in MARKET_SITES}
-                       | {(p, f, "emit_alerts") for p, f in OWN_ACCOUNT_SITES})
+                       | {(p, f, "emit_alerts") for p, f in OWN_ACCOUNT_SITES}
+                       | {(p, f, "owner_audience") for p, f in OWNER_READ_SITES})
     inside = {(f, c) for p, f, c in sites if p == "core/delivery/alerts.py"}
     assert inside == {("emit_owner_alerts", "_emit_to"), ("emit_owner_alerts", "owner_audience"),
                       ("emit_alerts_broadcast", "_emit_to"),

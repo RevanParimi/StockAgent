@@ -39,6 +39,9 @@ class CheckResult:
     # many days. 1 (the default) is the usual daily warning; a check raises it
     # only for a state the owner has knowingly deferred.
     repeat_days: int = 1
+    # With repeat_days above 1: a fault that follows a satisfied run is told
+    # at once, not held until the earlier notice is repeat_days old (FIX-057).
+    speak_when_new: bool = False
 
 
 CHECKS: dict[str, Callable[[], CheckResult]] = {}
@@ -887,3 +890,158 @@ def sector_keys() -> CheckResult:
                            evidence)
     detail = "; ".join(urgent + look) + "."
     return CheckResult("pending", detail, evidence, repeat_days=_SECTOR_REPEAT_DAYS)
+
+
+# ---------------------------------------------------------------------------
+# FIX-057 — a dead channel, a stuck queue, a brief or review that did not run
+# ---------------------------------------------------------------------------
+
+_DELIVERY_REMIND_DAYS = 7
+# When the scheduler runs the two jobs (IST); a test holds these to its triggers.
+_BRIEF_AT = (8, 50)
+_REVIEW_AT = (18, 0)
+_LOOK_BACK_DAYS = 14
+
+
+def _now_ist() -> datetime:
+    """Seam for tests."""
+    return datetime.now(_IST)
+
+
+def _ist_stamp(iso: str) -> str:
+    """'2026-11-26T12:46:00+00:00' -> '26 Nov 18:16 IST'."""
+    at = datetime.fromisoformat(iso).astimezone(_IST)
+    return f"{at.day} {at:%b %H:%M} IST"
+
+
+def _outbox_in_use() -> bool:
+    from core.config import settings
+    from services.data.stores import atlas_store
+    return bool(settings.DELIVERY_ENABLED) and atlas_store.enabled()
+
+
+def _channel_on(channel: str) -> bool:
+    from core.config import settings
+    return bool(getattr(settings, f"DELIVERY_{channel.upper()}_ENABLED", False))
+
+
+def _channel_fault(channel: str) -> tuple[str, dict, str]:
+    """(the fault in words, or "" when the channel has none; its health; when
+    the trouble named began, or "")."""
+    from core.config import settings
+    from core.delivery.outbox import channel_health
+
+    health = channel_health(channel)
+    name = channel.capitalize()
+    last = health["last_sent_at"]
+    went_out = (f"the last one that went out was {_ist_stamp(last)}" if last
+                else "none is on record as sent")
+    parts: list[str] = []
+    began: list[str] = []
+    if health["failed"] >= int(settings.OUTBOX_DEAD_WARN_ROWS):
+        began.append(health["first_failed_at"])
+        parts.append(f"{name} is failing: {health['failed']} messages could not be sent "
+                     f"since {_ist_stamp(health['first_failed_at'])}; {went_out}.")
+    oldest = health["oldest_waiting_at"]
+    limit = int(settings.OUTBOX_WAITING_WARN_MINUTES)
+    if oldest and _now_ist() - datetime.fromisoformat(oldest) > timedelta(minutes=limit):
+        began.append(oldest)
+        parts.append(f"{name} is stuck: a message has been waiting to be sent since "
+                     f"{_ist_stamp(oldest)}, longer than {limit} minutes.")
+    return " ".join(parts), health, min(began, default="")
+
+
+def _channel_check(channel: str, other: str) -> CheckResult:
+    name = channel.capitalize()
+    if not _outbox_in_use() or not _channel_on(channel):
+        return CheckResult("satisfied", f"{name} messages are not queued: the channel, "
+                           "delivery or the outbox is switched off.")
+    fault, health, began = _channel_fault(channel)
+    if not fault:
+        last = health["last_sent_at"]
+        return CheckResult("satisfied", f"{name} shows no fault" + (
+            f"; the last message went out {_ist_stamp(last)}." if last else "."), health)
+    if _channel_on(other):
+        other_fault, other_health, _ = _channel_fault(other)
+        if other_fault:
+            how = ("is failing" if other_fault.startswith(f"{other.capitalize()} is failing")
+                   else "is stuck")
+            fault += f" {other.capitalize()} {how} too."
+        # Said only on proof: it sent something after this trouble began.
+        elif (other_health["last_sent_at"] or "") > began and not other_health["failed"]:
+            fault += f" {other.capitalize()} still works."
+    return CheckResult("pending", fault, health, repeat_days=_DELIVERY_REMIND_DAYS,
+                       speak_when_new=True)
+
+
+@check("delivery_email")
+def delivery_email() -> CheckResult:
+    """FIX-057. Pending while at least `watchdog.outbox_dead_rows` email rows
+    have died since the last one the mail server accepted, or one has waited
+    longer than `watchdog.outbox_waiting_minutes`. Told the first morning,
+    then weekly; resolved once email goes out again."""
+    return _channel_check("email", "push")
+
+
+@check("delivery_push")
+def delivery_push() -> CheckResult:
+    """FIX-057. As `delivery_email`, for web push."""
+    return _channel_check("push", "email")
+
+
+def _job_history(job_id: str) -> list[dict]:
+    """The job's recorded runs, newest first. Raises when no run of any job
+    can be read: an unreadable history must not read as a missed job."""
+    from services.data.stores.log_store import job_run_rows
+    rows = job_run_rows(job_id, limit=30)
+    if not rows and not job_run_rows(limit=1):
+        raise RuntimeError("the job history could not be read, or holds no run")
+    return rows
+
+
+def _last_due_day(now: datetime, at: tuple[int, int], is_due_day) -> date | None:
+    """The newest day whose run should have been recorded by `now`."""
+    from core.config import settings
+    grace = timedelta(hours=float(settings.DELIVERY_JOB_GRACE_HOURS))
+    for back in range(_LOOK_BACK_DAYS):
+        day = now.date() - timedelta(days=back)
+        due = datetime(day.year, day.month, day.day, at[0], at[1], tzinfo=_IST)
+        if is_due_day(day) and due + grace <= now:
+            return day
+    return None
+
+
+def _job_ran_check(job_id: str, what: str, at: tuple[int, int], is_due_day,
+                   repeat_days: int) -> CheckResult:
+    from core.config import settings
+    if not settings.DELIVERY_ENABLED:
+        return CheckResult("satisfied", "Delivery is switched off: the job is not scheduled.")
+    day = _last_due_day(_now_ist(), at, is_due_day)
+    if day is None:
+        return CheckResult("satisfied", f"No {what} was due in the last {_LOOK_BACK_DAYS} days.")
+    label = f"{day:%a} {day.day} {day:%b}"
+    ran = {datetime.fromisoformat(r["started_at"]).astimezone(_IST).date()
+           for r in _job_history(job_id)}
+    evidence = {"job_id": job_id, "due_day": day.isoformat()}
+    if day in ran:
+        return CheckResult("satisfied", f"The {what} of {label} ran.", evidence)
+    return CheckResult(
+        "pending", f"The {what} did not run on {label} (job {job_id}, due "
+        f"{at[0]:02d}:{at[1]:02d} IST): no run is recorded.", evidence,
+        repeat_days=repeat_days, speak_when_new=True)
+
+
+@check("morning_brief_ran")
+def morning_brief_ran() -> CheckResult:
+    """FIX-057. The newest trading day's 08:50 brief left a `job_runs` row,
+    checked once `watchdog.delivery_job_grace_hours` have passed. It says the
+    job ran, not that a message arrived: the channel checks say that."""
+    from core.intelligence.rl.nse_calendar import is_trading_day
+    return _job_ran_check("morning_brief", "morning brief", _BRIEF_AT, is_trading_day, 1)
+
+
+@check("weekly_review_ran")
+def weekly_review_ran() -> CheckResult:
+    """FIX-057. The newest Sunday's 18:00 review left a `job_runs` row."""
+    return _job_ran_check("weekly_review", "Sunday review", _REVIEW_AT,
+                          lambda day: day.weekday() == 6, _DELIVERY_REMIND_DAYS)

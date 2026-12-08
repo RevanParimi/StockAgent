@@ -9,10 +9,11 @@
     "production_modified": false
   },
   "active_task": null,
-  "next_task": "FIX-057",
-  "next_phase": "8 Dec: FIX-042 accepted by its fresh review (1208-1147-p5), merged as f52475c, not deployed; FIX-042-W1 from 16 Dec. Next: FIX-057, FIX-058, FIX-055, FIX-056, PR-012 stage 2 (R1-R5 first), HARNESS-2. Reads from 18:00 IST 8 Dec: FIX-040-W1, FIX-041-W1, FIX-050-W1, the email read (HANDOFF). After the 14 Dec review: PR-020, PR-019, PR-044, PR-032-B1 once PR-043-W2 is read. Push pending (window 00:10 IST Wed 9 Dec).",
+  "next_task": "FIX-058",
+  "next_phase": "8 Dec: FIX-057 done (light, 1208-1247-p7), not deployed; FIX-057-W1 from 16 Dec. Next: FIX-058, FIX-055, FIX-056, PR-012 stage 2 (R1-R5 first), HARNESS-2. Reads from 18:00 IST 8 Dec: FIX-040-W1, FIX-041-W1, FIX-050-W1, the email read (HANDOFF). After the 14 Dec review: PR-020, PR-019, PR-044, PR-032-B1 once PR-043-W2 is read. Push pending (window 00:10 IST Wed 9 Dec).",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
+    {"id": "FIX-057-W1", "story": "FIX-057", "due_ist": "a week after the first push that carries FIX-057, from Wed 16 Dec 2026; deadline Wed 23 Dec 2026", "status": "pending", "check": "Read-only: ops_watchdog ran each day (job_runs); the delivery_email, delivery_push, morning_brief_ran and weekly_review_ran entries in data/watchdog_state.json against the outbox counts per channel and the morning_brief and weekly_review rows of the week. Pass: each dead or stuck channel and each missed run was named (or none happened) and no notice was false."},
     {"id": "FIX-053-W1", "story": "FIX-053", "due_ist": "a week after the first push that carries FIX-053 (576409a; the window from Tue 8 Dec 2026 00:10, so from Tue 15 Dec); deadline Fri 18 Dec 2026", "status": "pending", "check": "Read-only (evidence/FIX-053-review.md, 'Decision and follow-up'): analysis_data/fix053/promote_probe.py piped through railway ssh (counts only; write it again from the receipt if missing), and one anonymous GET /discovery/shelf. Pass: (a) the deployed revision contains 576409a; (b) the anonymous read answers 401 (sign-in still required); (c) shelf_events.jsonl holds no 'promoted' event by a member's account since the deploy. Fail: a FIX card.", "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/FIX-053-review.md (a 'Production' section) and STATE/HANDOFF"},
     {
       "id": "PR-040-W1",
@@ -4166,18 +4167,15 @@
       "points": 3,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "done",
       "origin": "BACKLOG B-172 (MOD-9, 2 Dec 2026; MOD-12, 3 Dec); the owner, 8 Dec 2026 (CLAUDE.md section 9): B-172 and B-173 go next among the light fixes, without waiting for the mail fix. Card written by autopilot 1208-0908-p1.",
       "depends_on": [],
       "lane": "light",
       "review_lane": "light: delivery and the watchdog's notices (no buy, sell, size, grade, ledger or access change); accepted in its own conversation on the full suite and the guards (AGENTS.md step 4)",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-057.md",
       "review_receipt": null,
       "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_started",
-        "evidence": null
-      },
+      "production_verification": {"status": "pending", "evidence": "FIX-057-W1, a week after the first push that carries it."},
       "blocked_reason": null
     },
     {
@@ -6473,6 +6471,7 @@
     {"date": "2026-12-08", "event": "HARNESS-1 started, light, handed over at the context budget (autopilot 1208-0922-p2, code-server, Opus 5.5 at xhigh, from 09:22 IST; FIX-042's replay window not yet open; receipt evidence/HARNESS-1.md): todo -> in_progress. Part B committed first, as the card orders: guarded_suite.py holds an flock for its whole run and a second start exits 6 at once naming the holder; scripts/ci/push_window.py (the push window as a check, also in the phase brief); 4 lock and 25 window tests; full guarded suite PASS (9,532 + 62). Part A, the runner change and Part C wait, drafted in analysis_data/harness1/; nothing outside the repository changed."},
     {"date": "2026-12-08", "event": "HARNESS-1 done, light, accepted without a fresh-session review (autopilot 1208-1001-p3, Sonnet 5.5, with an Opus check; receipt evidence/HARNESS-1.md): in_progress -> done. CLAUDE.md 19,954 -> 16,498 bytes (finished grants to autopilot/CLAUDE-archive.md; 1,480 tokens fewer per call); the runner reads the guard's exit 6 as another run holding the box and waits (from its next start)."},
     {"date": "2026-12-08", "event": "FIX-042 step 1, the paired replay, run at the owner's word (autopilot 1208-1103-p4, code-server, Opus 5.5 at xhigh, 11:03 IST; receipt evidence/FIX-042-implementation.md): todo -> review_required. 74 stored reports (automobile 19, banking 20, IT 11, renewable 4, generic 20), 222 calls of xiaomi/mimo-v2.6-pro, all answered, about $0.49 (522,713 in, 304,859 out), 11:06-11:41 IST, detached on production. final_score: mean |new-old| 0.0054 against the noise run's 0.0019, no direction; no 0.55 crossing in either arm. Model verdicts: 5 of 74 change (3 NEUTRAL to BUY, 2 to SELL), noise 1. Other path's key named: old 2, new 0. Output tokens 1,489 -> 1,134 mean (-24%), largest 1,901 -> 1,485. No unusable answer. Code unchanged (1024edf); story/FIX-042 conflicts with main's generated map (noted for the reviewer). Next: the fresh review."},
-    {"date": "2026-12-08", "event": "FIX-042 fresh review (autopilot 1208-1147-p5, code-server, Opus 5.5 at xhigh, 11:47 IST; receipt evidence/FIX-042-review.md): review_required -> done. Reviewed 1024edf (diff digest e57c3aa6... matches the receipt), merged to main as f52475c: M3.yaml resolved (main's FIX-043 removal kept, the FIX-042 line with the replay's result), the map regenerated and both pages rebuilt. The 32 prompt tests: 20 fail on e507553 (re-run); 68 story tests pass on 1024edf; 591 focused on the merge; guards OK. Examples: all five paths rendered from the spec; a banking run with an errored dimension and braces in its narratives; the replay's 74 rows recounted by the reviewer's own script (every figure matches; new verdicts in their own score's band 55 of 74, old 53). No critical, high or medium finding; N1 and N2 fixed in the merge; O1 to B-232; O2 recorded. FIX-042-W1 added (from Wed 16 Dec). Not deployed; push pending (window 00:10 IST Wed 9 Dec). Next FIX-057."}
+    {"date": "2026-12-08", "event": "FIX-042 fresh review (autopilot 1208-1147-p5, code-server, Opus 5.5 at xhigh, 11:47 IST; receipt evidence/FIX-042-review.md): review_required -> done. Reviewed 1024edf (diff digest e57c3aa6... matches the receipt), merged to main as f52475c: M3.yaml resolved (main's FIX-043 removal kept, the FIX-042 line with the replay's result), the map regenerated and both pages rebuilt. The 32 prompt tests: 20 fail on e507553 (re-run); 68 story tests pass on 1024edf; 591 focused on the merge; guards OK. Examples: all five paths rendered from the spec; a banking run with an errored dimension and braces in its narratives; the replay's 74 rows recounted by the reviewer's own script (every figure matches; new verdicts in their own score's band 55 of 74, old 53). No critical, high or medium finding; N1 and N2 fixed in the merge; O1 to B-232; O2 recorded. FIX-042-W1 added (from Wed 16 Dec). Not deployed; push pending (window 00:10 IST Wed 9 Dec). Next FIX-057."},
+    {"date": "2026-12-08", "event": "FIX-057 DONE, light lane, accepted without a fresh-session review (autopilot 1208-1232-p6 built, 1208-1247-p7 finished; Sonnet 5.5; evidence/FIX-057.md): in progress -> done, not deployed. The watchdog names a failing or stuck email or push channel and a missed morning brief or Sunday review; the Sunday heartbeat goes by Inbox, push and email. Two Opus checks: the first one's medium finding fixed; none at medium or higher after. B-233; watch FIX-057-W1. Next FIX-058."}
   ]
 }

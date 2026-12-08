@@ -4407,9 +4407,19 @@ acts on it:
 - **History.** Nightly retention deletes accepted rows after 30 days. Dead
   letters stay for 180 days; after 30 days only their payload is cleared.
 
-The monthly Learning Evidence email and the watchdog heartbeat are sent
-directly, not through the outbox, so they get no retry and no dead letter; a
-failure is logged with its reason. A witness outside the app for missed
+The monthly Learning Evidence email is sent directly, not through the outbox,
+so it gets no retry and no dead letter; a failure is logged with its reason.
+The watchdog's Sunday heartbeat is an owner notice like any other (Inbox, push,
+email); a run whose heartbeat no channel could take is recorded `partial`.
+
+**The watchdog watches delivery (FIX-057).** At 06:30 it names to the owner, in
+words: an email or push channel with at least `watchdog.outbox_dead_rows` (2)
+messages dead since the last one that went out, or one waiting over
+`watchdog.outbox_waiting_minutes` (120); and a morning brief (trading days) or
+Sunday review with no recorded run `watchdog.delivery_job_grace_hours` (3) after
+its time. A channel is told once, then weekly, and "resolved" when it sends
+again. A member with no push subscription or no email on file is not a failing
+channel; the owner's own is. A witness outside the app for missed
 jobs is built and off until `HC_PING_KEY` is set: each job in
 `ops.witness.checks` pings Healthchecks.io at its start and end, and
 Healthchecks.io messages the owner on Telegram when a ping is missing or says
@@ -5109,7 +5119,8 @@ that the owner can assign and close.
 
 **Record archives: retention moves, it does not delete (LOG-2).** Each rule
 keeps its limit, so every reader sees what it saw when the records were
-deleted; what it removes goes to an archive no reader opens
+deleted; what it removes goes to an archive those readers do not open (the
+watchdog reads only the last delivery time from `outbox_archive`, FIX-057)
 (`services/data/stores/record_archive.py`; the inventory is
 [docs/modules/DELETIONS.md](modules/DELETIONS.md)).
 

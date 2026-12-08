@@ -144,19 +144,31 @@ def _daily_watches(prior: dict, now: datetime) -> tuple[list[Notification], dict
         return [], {}
 
 
-def _send_email(subject: str, body: str) -> None:
-    from core.delivery.channels import send_email
-    send_email(subject, body)
+def _send_heartbeat(body: str, today: date) -> bool:
+    """To the owner by every live channel: the Inbox, push and email
+    (FIX-057). False when no channel could take it. With the outbox on, True
+    means queued; a row that dies later is the delivery checks' to name."""
+    from core.delivery.alerts import AlertEvent, emit_owner_alerts
+    out = emit_owner_alerts(
+        [AlertEvent(date=today.isoformat(), kind="watchdog_heartbeat", symbol="",
+                    message=body, severity="info", title="Watchdog heartbeat")],
+        title="StockAgent watchdog heartbeat")
+    # {"emitted": 0} alone is the day's dedupe: this heartbeat already went.
+    return any(r.get("delivered") or r == {"emitted": 0}
+               for r in out["users"].values())
 
 
 def build_heartbeat(entries, results, now: datetime) -> str:
     """Liveness digest: everything tracked and its current state.
 
-    Email-only by design. A push notification that says "all clear" trains
-    the reader to dismiss push, and push is how the urgent ones arrive.
+    The count that needs attention comes before the list, because a push
+    shows only the first lines.
     """
+    open_entries = sum(1 for e in entries
+                       if e.id not in results or results[e.id].state != "satisfied")
     lines = [f"Watchdog heartbeat — {now.strftime('%Y-%m-%d %H:%M')} IST",
-             f"{len(entries)} entr{'y' if len(entries) == 1 else 'ies'} tracked.",
+             f"{len(entries)} entr{'y' if len(entries) == 1 else 'ies'} tracked, "
+             f"{open_entries} not yet satisfied.",
              ""]
     for e in entries:
         r = results.get(e.id)
@@ -168,10 +180,11 @@ def build_heartbeat(entries, results, now: datetime) -> str:
 
 
 def _maybe_heartbeat(entries, results, now: datetime,
-                     registry_error: str | None) -> None:
-    """Sunday only. Never raises — a failed heartbeat must not fail the run."""
+                     registry_error: str | None) -> str | None:
+    """Sunday only: "sent", "failed", or None on other days. Never raises — a
+    failed heartbeat must not stop the run."""
     if now.weekday() != 6:
-        return
+        return None
     try:
         if registry_error is None:
             body = build_heartbeat(entries, results, now)
@@ -179,9 +192,12 @@ def _maybe_heartbeat(entries, results, now: datetime,
             body = (f"Watchdog heartbeat — {now.strftime('%Y-%m-%d %H:%M')} IST"
                     f"\n\nThe registry could not be loaded, so NOTHING is being "
                     f"watched:\n  {registry_error}")
-        _send_email("StockAgent watchdog heartbeat", body)
+        if _send_heartbeat(body, now.date()):
+            return "sent"
+        logger.warning("[watchdog] heartbeat send failed: no channel took it")
     except Exception as exc:
         logger.warning("[watchdog] heartbeat send failed: %s", exc)
+    return "failed"
 
 
 def run_watchdog(now: datetime | None = None) -> dict:
@@ -225,5 +241,7 @@ def run_watchdog(now: datetime | None = None) -> dict:
                 out = {"evaluated": len(entries), "notified": len(notes),
                        "levels": [n.level for n in notes]}
 
-    _maybe_heartbeat(entries, results, now, registry_error)
+    heartbeat = _maybe_heartbeat(entries, results, now, registry_error)
+    if heartbeat:
+        out["heartbeat"] = heartbeat
     return out

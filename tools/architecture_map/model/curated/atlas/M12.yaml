@@ -232,8 +232,13 @@ asked:
     at: M12.1
     q: What comes on Sunday?
     passages:
-      - {text: "A heartbeat by email saying the watchdog ran, and in the evening the watch report: each open watch once.", source: "core/ops/watchdog/runner.py::build_heartbeat · core/ops/watchdog/report.py::run_watch_report"}
-    note: "The heartbeat goes by email only, so a dead mailbox also silences it (backlog B-172)."
+      - {text: "A heartbeat to the owner's Inbox, push and email saying the watchdog ran, and in the evening the watch report: each open watch once.", source: "core/ops/watchdog/runner.py::build_heartbeat · core/ops/watchdog/report.py::run_watch_report"}
+  - id: m121-delivery
+    at: M12.1
+    q: What happens when email or push stops working?
+    passages:
+      - {text: "The 06:30 run says which channel is failing or stuck, how many messages could not be sent and since when, and says resolved once it sends again.", source: "core/ops/watchdog/checks.py::delivery_email · core/ops/watchdog/checks.py::delivery_push · core/delivery/outbox.py::channel_health"}
+      - {text: "It also names a morning brief or a Sunday review that has no recorded run.", source: "core/ops/watchdog/checks.py::morning_brief_ran · core/ops/watchdog/checks.py::weekly_review_ran"}
   - id: m121-guard
     at: M12.1
     q: What stops a story being closed without a watch?

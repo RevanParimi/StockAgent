@@ -20,7 +20,13 @@
 - **Production triage, 8 Dec** (daily from now): `daily_review` 1/43 = FIX-059; the audit hit-rate
   37.8% = B-193; the error-backlog notice = B-194; one yfinance "possibly delisted" (GULFOILLUB):
   noise.
-- **Next:** PR-012 stage 2 (R1-R5 first; decision path), then HARNESS-2. After the
+- **PR-012 stage 2, in progress (8 Dec, handed over at the context budget):** R1, R3, R4, R5
+  built with tests; R2's guard built, but its test found a second write
+  (`data/managed_tickers.json`). **Uncommitted, on main's checkout:** `scripts/role_bench.py`,
+  `scripts/role_bench_collect.py`, `tests/unit/test_role_bench_pr012.py`; the next phase moves
+  them to `story/PR-012` first ([receipt](evidence/PR-012-implementation.md), stage 2). The
+  runner's push of the 8 waiting commits waits for a clean tree. Nothing spent.
+- **Next:** finish PR-012's R-work, then the bench by the card; then HARNESS-2. After the
   14 Dec review (your 5 Dec order): PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read;
   then STATE order. Parallel phases wait until there is funding (your budget).
 - **Reads from 8 Dec 18:00 IST:** `FIX-040-W1`, `FIX-041-W1`, `FIX-050-W1` (due 10 Dec), and

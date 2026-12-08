@@ -114,3 +114,50 @@ Not accepted: stage 1 awaits its fresh-session review (AGENTS.md step 4, decisio
 card's rules: stage 2 starts with R1 to R5 on `story/PR-012`, then the collection, labels by a
 session that did not build the bench, and the run. The owner's blind scoring of the 10
 explanations stays the owner's step. Recorded by autopilot `1208-0908-p1`; PR-012 is `todo`.
+
+## Stage 2, phase 1: R1 to R5 (handed over at the context budget)
+
+Autopilot `1208-2322-p7` (Opus 5.5, xhigh), 8 Dec 2026, 23:22 to 23:35 IST. Base `68a7ad8`.
+**Handed over** at the context budget (TOKEN-2) before the code's checks passed, so **nothing
+of the code is committed**. Nothing was called, spent or read in production.
+
+**Uncommitted, in main's checkout** (`story/PR-012` was fast-forwarded to `68a7ad8` and holds
+no commit of its own): `scripts/role_bench.py`, `scripts/role_bench_collect.py`,
+`tests/unit/test_role_bench_pr012.py`. The next phase first runs
+`git checkout story/PR-012 && git merge --ff-only main` (the changes come along), and reads the
+whole diff before adding to it.
+
+**Built (code inspection and the focused tests):**
+
+- **R1** (`decide`): an events model with more false "high negative" labels than today's model
+  (`llm.model_bulk`) is gated; today's model not on the bench gates every events model, so it
+  stays. Reading of "the current model then stays": the gate is one more qualifier, then the
+  card's rule applies, so in RV1 V4 Pro (38/45, no false high negative) is chosen; today's
+  model stays only when no better model qualifies (tested both ways).
+- **R3** (`role_clients`, `CALL[...]["one_try"]`): events keep the client's retries, explain and
+  brief call with `max_retries=0`, as production; `meta.json` records it. One events "call" may
+  now be up to three attempts; only the answer's tokens are costed.
+- **R4** (`summarize`, `decide`, the report): `cost_per_answer_usd` (calls less errors) decides;
+  a model that answered nothing has no cost and is never the cheapest. The report shows $/call
+  and $/answer.
+- **R5** (`QUALITY_FLOOR`): a best quality at the bottom of its role's scale (0 for brief and
+  events, 1 for the blind score, where every answer unshown or "no" lands) keeps today's model.
+  Extending R5's "0" to the blind score's floor is a decision taken here.
+- **R2** (`read_only()` in the collector): no product import at module load; inside the guard,
+  logging off at CRITICAL, Python warnings ignored (the console archive copies warnings past
+  logging), and the symbol cache's prune and learned mapping kept in memory (the memo is dropped
+  on exit). Resolution unchanged: the test compares the guarded and bare runs' inputs.
+
+**Tests:** `tests/unit/test_role_bench_pr012.py` and `test_serper_redirect_fix021.py`: 81 passed,
+**1 failed**: `test_r2_the_collector_writes_nothing_but_the_serper_counter`. One existing test
+now passes today's model (`current`), which R1 needs. No full suite, no guards run.
+
+**The failure (a finding, not yet worked):** the guarded run also writes
+`data/managed_tickers.json`, through the news query's company name
+(`news._managed_ticker_names` → `services.api.log_buffer.load_managed_tickers`), in a sandbox
+where that file was absent. **Next step:** read `load_managed_tickers`: if it only seeds an
+absent file (production has it), seed it in the test's sandbox and say so; if it writes on a
+read of an existing file, keep it in memory in `read_only()` too, with the test. Then the two
+files' tests, the guards (broad-except, deletions, map check: `tools/architecture_map/model/
+generate.py` if line counts moved), the full suite through the guard, commit on `story/PR-012`,
+and only then the collection by the card (production, at the owner's 8 Dec word).

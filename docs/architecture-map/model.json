@@ -2372,7 +2372,7 @@
     "services/clients/llm_client.py",
     "src/backend/shared/schemas/events.py"
    ],
-   "lines": 670,
+   "lines": 712,
    "owner": "M1.5",
    "path": "scripts/role_bench.py"
   },
@@ -2385,9 +2385,11 @@
     "core/intelligence/rl/nse_calendar.py",
     "core/portfolio/cases.py",
     "core/portfolio/explain.py",
-    "core/portfolio/store.py"
+    "core/portfolio/store.py",
+    "services/api/log_buffer.py",
+    "src/backend/shared/data/fetchers/symbol_resolver.py"
    ],
-   "lines": 158,
+   "lines": 216,
    "owner": "M1.5",
    "path": "scripts/role_bench_collect.py"
   },
@@ -11368,7 +11370,7 @@
   ]
  },
  "stamp": {
-  "commit": "031c3b2d39d5eb499588945f8a956be8cb1e5a1f",
+  "commit": "0427fb8ad7631ae613d9ae42f413a9f441c2d947",
   "uncommitted_code": true
  },
  "stores": [

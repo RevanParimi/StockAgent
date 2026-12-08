@@ -22,11 +22,13 @@ items a model calls "high negative" that the set does not, the set's "high negat
 items it misses, routine items it calls "high negative", and label agreement.
 
 The decision rule, fixed by the card before any run, per role: a model qualifies with
-zero grounding violations (and, for events, zero routine items called "high negative");
-of those, the cheapest whose quality is within 10% of the best qualifying model's wins.
-Quality: explain, the owner's blind score (1 to 5, "would I agree with this?") on 10
-inputs; events, agreement with the labelled set; brief, the share of answers shown.
-When no model qualifies, the role keeps its current model.
+zero grounding violations (and, for events, zero routine items called "high negative",
+and no more false "high negative" labels than today's model: each one can sell a
+holding); of those, the cheapest per answered call whose quality is within 10% of the
+best qualifying model's wins. Quality: explain, the owner's blind score (1 to 5, "would
+I agree with this?") on 10 inputs; events, agreement with the labelled set; brief, the
+share of answers shown. When no model qualifies, or the best quality is the bottom of
+its scale, the role keeps its current model. (Stage 1's fresh review, R1 to R5.)
 
 Never part of the hermetic suite: `run` spends money, so it runs at the owner's word
 and makes no further call once its spend reaches --max-usd (one call may cross it).
@@ -83,11 +85,18 @@ HIGH_NEGATIVE = ("negative", "high")
 PRICES_URL = "https://openrouter.ai/api/v1/models"
 
 # The product's own call settings for each role (explain.py, classify.py, brief.py).
+# one_try: explain and brief call with max_retries=0 (explain._call_model,
+# brief._call_narrator); the event classifier keeps the client's retries
+# (classify._call_llm), so a transient error is retried there as in production.
 CALL = {
-    "explain": {"temperature": 0.2, "max_tokens": 400, "timeout": 45},
-    "events": {"temperature": 0.1, "max_tokens": 1800, "timeout": 120},
-    "brief": {"temperature": None, "max_tokens": 400, "timeout": 45},   # None: llm.temperature
+    "explain": {"temperature": 0.2, "max_tokens": 400, "timeout": 45, "one_try": True},
+    "events": {"temperature": 0.1, "max_tokens": 1800, "timeout": 120, "one_try": False},
+    "brief": {"temperature": None, "max_tokens": 400, "timeout": 45,   # None: llm.temperature
+              "one_try": True},
 }
+# The bottom of each role's quality scale: a best quality there tells no model apart
+# (every answer unshown, or every blind score "no"), so the role keeps today's model.
+QUALITY_FLOOR = {"explain": float(UNSHOWN_SCORE), "events": 0.0, "brief": 0.0}
 
 
 # -- Pure scoring ------------------------------------------------------------------------
@@ -366,6 +375,10 @@ def summarize(rows: list[dict]) -> dict:
             s["chars_per_answer"] = s["chars"] / (n - s["errors"]) if n > s["errors"] else 0.0
             s["latency_mean_s"] = s["latency_s"] / n if n else 0.0
             s["cost_per_call_usd"] = s["cost_usd"] / n if n else 0.0
+            # A failed call is not free: it bought no answer. The rule compares the cost
+            # of an answer, so a model is not made cheaper by its failures.
+            s["answered"] = n - s["errors"]
+            s["cost_per_answer_usd"] = s["cost_usd"] / s["answered"] if s["answered"] else None
             s["agreement"] = s["agree"] / s["labelled"] if s["labelled"] else 0.0
     return out
 
@@ -381,34 +394,55 @@ def quality(role: str, measures: dict, blind: dict | None) -> float | None:
 
 
 def decide(summary: dict, blind: dict | None = None, current: dict | None = None) -> dict:
-    """Per role, the card's rule: the gates, then the cheapest model whose
-    quality is within QUALITY_MARGIN of the best gated model's. `blind` is
-    {model: {"mean": ...}}; `current` names each role's model today."""
+    """Per role, the card's rule: the gates, then the cheapest model per answered
+    call whose quality is within QUALITY_MARGIN of the best gated model's.
+    `blind` is {model: {"mean": ...}}; `current` names each role's model today.
+
+    Events also gate a model with more false "high negative" labels than today's
+    model (each can sell a holding through the evidence exit rule): agreement
+    alone cannot tell that error from a low/medium slip. When today's model was
+    not benched there is nothing to compare, so no events model qualifies. A best
+    quality at the bottom of the role's scale tells no model apart: today's
+    model stays."""
     out = {}
     for role, models in summary.items():
+        keep = (current or {}).get(role)
+        today = models.get(keep) if keep else None
         rows = []
         for model, m in models.items():
             q = quality(role, m, (blind or {}).get(model))
             gates = []
             if m["grounding"]:
                 gates.append(f"{m['grounding']} grounding violation(s)")
-            if role == "events" and m["routine_high_negative"]:
-                gates.append(f"{m['routine_high_negative']} routine item(s) called high negative")
+            if role == "events":
+                if m["routine_high_negative"]:
+                    gates.append(f"{m['routine_high_negative']} routine item(s) called high negative")
+                if today is None:
+                    gates.append("today's model was not benched: its false high negatives are unknown")
+                elif m["false_high_negative"] > today["false_high_negative"]:
+                    gates.append(f"{m['false_high_negative']} false high negative(s), more than "
+                                 f"today's model's {today['false_high_negative']}")
             if q is None:
                 gates.append("no quality score")
-            rows.append({"model": model, "quality": q, "cost": m["cost_per_call_usd"],
+            rows.append({"model": model, "quality": q, "cost": m["cost_per_answer_usd"],
                          "gates": gates})
         gated = [r for r in rows if not r["gates"]]
         best = max((r["quality"] for r in gated), default=None)
         bar = best * (1 - QUALITY_MARGIN) if best is not None else None
+        telling = best is not None and best > QUALITY_FLOOR[role] + 1e-12
         for r in rows:
-            r["within_margin"] = bool(not r["gates"] and bar is not None and r["quality"] >= bar - 1e-12)
-        winners = sorted((r for r in rows if r["within_margin"]), key=lambda r: (r["cost"], r["model"]))
-        keep = (current or {}).get(role)
+            r["within_margin"] = bool(telling and not r["gates"] and r["quality"] >= bar - 1e-12)
+        winners = sorted((r for r in rows if r["within_margin"]),
+                         key=lambda r: (float("inf") if r["cost"] is None else r["cost"], r["model"]))
+        if winners:
+            reason = "cheapest per answer within 10% of the best qualifying model"
+        elif best is None:
+            reason = "no model qualifies: the current model stays"
+        else:
+            reason = (f"the best quality is the bottom of its scale ({QUALITY_FLOOR[role]:g}): "
+                      "no model is told apart, the current model stays")
         out[role] = {"best_quality": best, "bar": bar, "models": rows,
-                     "choice": winners[0]["model"] if winners else keep,
-                     "reason": ("cheapest within 10% of the best qualifying model" if winners
-                                else "no model qualifies: the current model stays")}
+                     "choice": winners[0]["model"] if winners else keep, "reason": reason}
     return out
 
 
@@ -518,6 +552,15 @@ def _call(client, model: str, role: str, system: str, user: str) -> tuple[str, i
             getattr(usage, "completion_tokens", 0) or 0, round(time.time() - t0, 2))
 
 
+def role_clients(client) -> dict:
+    """Each role's client with production's retries (CALL's one_try): explain
+    and brief make one try; events keep the client's own retries, so a
+    transient error does not cost a model a whole event set that production
+    would have retried."""
+    one_try = client.with_options(max_retries=0) if hasattr(client, "with_options") else client
+    return {role: one_try if CALL[role]["one_try"] else client for role in ROLES}
+
+
 def run(inputs_path: Path, models: list[str], out_dir: Path, max_usd: float) -> int:
     from services.clients.llm_client import get_llm_client
     inputs = json.loads(inputs_path.read_text(encoding="utf-8"))
@@ -532,9 +575,7 @@ def run(inputs_path: Path, models: list[str], out_dir: Path, max_usd: float) -> 
             "prices": prices, "prices_as_of": as_of, "models": models, "max_usd": max_usd,
             "call_settings": CALL}
     (out_dir / "meta.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
-    client = get_llm_client()
-    if hasattr(client, "with_options"):
-        client = client.with_options(max_retries=0)     # as production: one try per call
+    clients = role_clients(get_llm_client())
     spent, stopped = 0.0, ""
     with open(out_dir / "rows.jsonl", "a", encoding="utf-8", newline="\n") as fh:
         for role in ROLES:
@@ -547,7 +588,7 @@ def run(inputs_path: Path, models: list[str], out_dir: Path, max_usd: float) -> 
                         break
                     row = {"role": role, "case": case["id"], "model": model}
                     try:
-                        raw, tin, tout, lat = _call(client, model, role, system, user)
+                        raw, tin, tout, lat = _call(clients[role], model, role, system, user)
                         row.update(raw=raw, tokens_in=tin, tokens_out=tout, latency_s=lat,
                                    cost_usd=cost(prices, model, tin, tout))
                     except Exception as exc:
@@ -601,16 +642,17 @@ def report(run_dir: Path, inputs: dict, labels: dict, scores: dict | None,
             continue
         lines += [f"## {role}", "",
                   "| model | calls | errors | valid JSON | shown | grounding | banned | facts/ans "
-                  "| chars/ans | latency s | $/call | quality | gates |",
-                  "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+                  "| chars/ans | latency s | $/call | $/answer | quality | gates |",
+                  "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
         for r in decision[role]["models"]:
             m = summary[role][r["model"]]
             q = "-" if r["quality"] is None else f"{r['quality']:.3f}"
+            per_answer = "-" if m["cost_per_answer_usd"] is None else f"{m['cost_per_answer_usd']:.6f}"
             lines.append(f"| {r['model']} | {m['calls']} | {m['errors']} | {m['json_rate']:.0%} | "
                          f"{m['shown_rate']:.0%} | {m['grounding']} | {m['banned_rate']:.0%} | "
                          f"{m['facts_per_answer']:.2f} | {m['chars_per_answer']:.0f} | "
-                         f"{m['latency_mean_s']:.1f} | {m['cost_per_call_usd']:.6f} | {q} | "
-                         f"{'; '.join(r['gates']) or '-'} |")
+                         f"{m['latency_mean_s']:.1f} | {m['cost_per_call_usd']:.6f} | {per_answer} | "
+                         f"{q} | {'; '.join(r['gates']) or '-'} |")
         if role == "events":
             lines += ["", "| model | labelled | agree | false high neg | missed high neg | "
                       "routine high neg |", "|---|---|---|---|---|---|"]

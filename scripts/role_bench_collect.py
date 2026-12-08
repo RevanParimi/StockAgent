@@ -6,8 +6,17 @@ It runs where the records live, so in production, at the owner's word:
 It calls no model and writes no store. It reads the user's ledger, investment
 cases and stored briefs, and fetches public NSE filings, as the event feed
 does; with --news N it also spends one Serper search on each of the first N
-stocks (the feed's own news search). The output names no user, email or
-token: company facts, brief facts and public items, each under a bench id.
+stocks (the feed's own news search), which bumps the Serper quota counter as
+every search does: its one write. The output names no user, email or token:
+company facts, brief facts and public items, each under a bench id.
+
+BACKLOG B-41's guard (`read_only`, around the whole read): logging is off at
+CRITICAL and Python warnings are ignored before any product module is
+imported, since importing one attaches the handlers that store WARNING+ rows
+in telemetry.db and copy warnings into the console archive; and the learned
+symbol cache prunes a poisoned entry, and the managed-ticker registry's loader
+seeds a missing or empty file, in memory only, so the run resolves exactly as
+the feed would while both files stay as they were.
 
   explain  the newest purchases with recorded company facts, one per holding
            opened (the facts production gives the model: explain.company_facts)
@@ -24,6 +33,8 @@ import dataclasses
 import json
 import logging
 import sys
+import warnings
+from contextlib import contextmanager
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -32,11 +43,56 @@ for _p in (str(REPO), str(REPO / "src")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from core.config import settings  # noqa: E402
+# No product module is imported here: each is imported inside `read_only`.
+
+
+@contextmanager
+def read_only():
+    """B-41: the read writes nothing but the Serper counter. Logging off at
+    CRITICAL and warnings ignored first, then the symbol cache's two writers
+    (the poisoned-entry prune and a learned mapping) and the managed-ticker
+    registry's seed kept in memory; all put back on exit, and the symbol memo
+    dropped so it is read from the file again."""
+    previous = logging.root.manager.disable
+    logging.disable(logging.CRITICAL)
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            from backend.shared.data.fetchers import symbol_resolver as sr
+            saved = sr._remove_from_cache_file, sr._persist
+
+            def forget(ticker: str) -> None:        # the prune, in memory only
+                with sr._LOCK:
+                    sr._load_cache().pop(ticker, None)
+
+            def learn(ticker: str, yf_symbol: str) -> None:   # a mapping, in memory only
+                t = sr._norm(ticker)
+                if sr._is_safe_mapping(t, yf_symbol):
+                    with sr._LOCK:
+                        sr._load_cache()[t] = yf_symbol
+
+            # The news query's company name reads the managed-ticker registry, whose
+            # loader writes its five-ticker seed over a file it finds absent, empty
+            # or malformed. The seed is still returned; the registry stays as it was.
+            from services.api import log_buffer as lb
+            saved_registry = lb.save_managed_tickers
+            lb.save_managed_tickers = lambda tickers: None
+
+            sr._remove_from_cache_file, sr._persist = forget, learn
+            try:
+                yield
+            finally:
+                sr._remove_from_cache_file, sr._persist = saved
+                lb.save_managed_tickers = saved_registry
+                with sr._LOCK:
+                    sr._cache = None
+    finally:
+        logging.disable(previous)
 
 
 def explain_inputs(user_id: str, n: int, base_dir: str | None = None) -> list[dict]:
     """The newest autopilot purchases' company facts, one per holding opened."""
+    from core.config import settings
     from core.intelligence.rl.nse_calendar import session_close_at
     from core.portfolio import explain
     from core.portfolio.cases import CaseStore
@@ -71,6 +127,7 @@ def explain_inputs(user_id: str, n: int, base_dir: str | None = None) -> list[di
 def brief_inputs(user_id: str, n: int, base_dir: str | None = None,
                  today: date | None = None) -> list[dict]:
     """The newest stored briefs' facts, newest first."""
+    from core.config import settings
     from core.delivery import brief
     from core.portfolio.store import PortfolioStore
     store = PortfolioStore(user_id=user_id, base_dir=base_dir or settings.PORTFOLIO_DATA_DIR)
@@ -83,6 +140,7 @@ def brief_inputs(user_id: str, n: int, base_dir: str | None = None,
 
 def event_set(symbol: str, on: date, since: date, now: datetime, *, nse, news: bool) -> dict | None:
     """One stock's items as the feed builds them, without its store or model."""
+    from core.config import settings
     from core.events import feed
     from core.events.sources import (announcement_items, board_meeting_items,
                                      mentions_company, name_phrases, news_items)
@@ -143,10 +201,10 @@ def main(argv=None) -> int:
     p.add_argument("--news", type=int, default=0,
                    help="Serper searches to spend: one each for the first N stocks")
     a = p.parse_args(argv)
-    logging.disable(logging.WARNING)
-    doc = {"version": 1, "collected_at": datetime.now().isoformat(timespec="seconds"),
-           "explain": explain_inputs(a.user, a.n), "brief": brief_inputs(a.user, a.n),
-           "events": events_inputs(a.n, a.days, a.news)}
+    with read_only():
+        doc = {"version": 1, "collected_at": datetime.now().isoformat(timespec="seconds"),
+               "explain": explain_inputs(a.user, a.n), "brief": brief_inputs(a.user, a.n),
+               "events": events_inputs(a.n, a.days, a.news)}
     json.dump(doc, sys.stdout, ensure_ascii=False)
     print(f"explain {len(doc['explain'])}, brief {len(doc['brief'])}, events "
           f"{len(doc['events'])} sets, {sum(len(e['items']) for e in doc['events'])} items",

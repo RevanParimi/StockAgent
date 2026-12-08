@@ -12,8 +12,9 @@ of the scheduled jobs (KT section 9). Main is pushed only:
 
 It prints one line, open and until when, or closed, why, and when it next opens, and exits 0 when
 open, 1 when closed, 2 for an --at it cannot read. The clock is read as UTC and turned into IST
-here, so a box whose `date` prints UTC under an IST label cannot mislead it. The autopilot runs
-main's copy of this file with `python3 -I -c`: standard library only, and no file beside it.
+here, so a box whose `date` prints UTC under an IST label cannot mislead it. Standard library only
+and no file beside it, so it also runs from its text alone (`python3 -I -c`). The autopilot's
+runner keeps its own coded window (autopilot.sh `in_window`); a change to the rule goes into both.
 """
 from __future__ import annotations
 

@@ -3,7 +3,7 @@
 The owner's rule (17 and 30 Nov 2026): main is pushed only 00:10-06:20 IST, never on the 1st of
 the month, and on a Monday not 03:00-04:00 IST. What must hold: each edge to the minute, the clock
 read in IST whatever zone it comes in, the next opening named across the 1st, and the file running
-as the autopilot runs it (`python3 -I -c`, nothing beside it).
+from its text alone (`python3 -I -c`, nothing beside it).
 """
 from __future__ import annotations
 
@@ -88,7 +88,7 @@ def test_an_unreadable_time_is_refused_not_guessed(capsys):
     assert "cannot read" in capsys.readouterr().out
 
 
-def test_it_runs_as_the_autopilot_runs_it_from_mains_text_alone(tmp_path):
+def test_it_runs_from_its_text_alone_with_nothing_beside_it(tmp_path):
     source = SCRIPT.read_text(encoding="utf-8")
     for at, code in (("2026-12-09 00:10", 0), ("2026-12-09 06:20", 1)):
         done = subprocess.run([sys.executable, "-I", "-c", source, "--at", at], cwd=tmp_path,

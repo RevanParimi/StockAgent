@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "HARNESS-1",
+  "active_task": null,
   "next_task": "FIX-042",
-  "next_phase": "8 Dec 10:05: HARNESS-1 handed over at the context budget (TOKEN-2), in_progress on main: Part B committed (one guarded run at a time, exit 6; scripts/ci/push_window.py; full guarded suite PASS). Next: resume it from analysis_data/harness1/README.md: Part A (CLAUDE.md to the archive), the runner's exit-6 change and test, Part C, then accept. Then FIX-042's replay (weekday 10:00-16:00 or 19:00-23:30 IST), FIX-057, FIX-058, FIX-055, FIX-056, PR-012 stage 2, HARNESS-2. Reads from 18:00 IST (HANDOFF).",
+  "next_phase": "8 Dec: HARNESS-1 done (1208-1001-p3). Next: FIX-042's replay, the owner's word given (a weekday 10:00-16:00 or 19:00-23:30 IST; Opus), then FIX-057, FIX-058, FIX-055, FIX-056, PR-012 stage 2, HARNESS-2. Reads from 18:00 IST (HANDOFF), with a read of this next phase's context at call 2 (about 51.0K expected).",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-053-W1", "story": "FIX-053", "due_ist": "a week after the first push that carries FIX-053 (576409a; the window from Tue 8 Dec 2026 00:10, so from Tue 15 Dec); deadline Fri 18 Dec 2026", "status": "pending", "check": "Read-only (evidence/FIX-053-review.md, 'Decision and follow-up'): analysis_data/fix053/promote_probe.py piped through railway ssh (counts only; write it again from the receipt if missing), and one anonymous GET /discovery/shelf. Pass: (a) the deployed revision contains 576409a; (b) the anonymous read answers 401 (sign-in still required); (c) shelf_events.jsonl holds no 'promoted' event by a member's account since the deploy. Fail: a FIX card.", "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/FIX-053-review.md (a 'Production' section) and STATE/HANDOFF"},
@@ -4139,20 +4139,17 @@
       "points": 2,
       "priority": "P1",
       "scope": "planned",
-      "status": "in_progress",
+      "status": "done",
       "origin": "The owner, 8 Dec 2026 (CLAUDE.md section 9): 'HARNESS-1 (light): retire the finished grants from this file, and turn prose rules into checks (first: a lock so guarded_suite.py refuses a second full suite). Measure the context at call 2 before and after (parity rule)'; 09:06 IST: 'go ahead'. Card written by autopilot 1208-0908-p1.",
       "depends_on": [],
       "lane": "light",
       "review_lane": "light: the autopilot's harness, the suite's guard and the owner's instruction file (no buy, sell, size, grade, ledger or access change); accepted in its own conversation on the full suite and the guards (AGENTS.md step 4)",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/HARNESS-1.md",
       "review_receipt": null,
       "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_applicable",
-        "evidence": "The code-server's harness and the suite's guard; nothing the app runs or ships."
-      },
-      "sequencing_note": "Owner, 8 Dec 2026: 'go ahead' (09:06 IST). After FIX-042's replay. Edits outside the StockAgent folder go last in the phase (a permission prompt can hold an unattended phase).",
-      "blocked_reason": null
+      "production_verification": {"status": "not_applicable", "evidence": "The code-server's harness and the suite's guard; nothing the app runs or ships."},
+      "blocked_reason": null,
+      "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
     {
       "id": "FIX-057",
@@ -6466,6 +6463,7 @@
     {"date": "2026-12-08", "event": "The owner's words of 8 Dec recorded (autopilot 1208-0908-p1, Opus 5.5, records only; CLAUDE.md section 9): B-42 'top-ups need a BUY' became FIX-055 (light at the owner's word); B-178 'fix the anonymous reads first' became FIX-056 (decision path; SA-032 stays stretch); B-172 and B-173, next among the light fixes, became FIX-057 and FIX-058; HARNESS-1 ('go ahead', 09:06 IST) and HARNESS-2 (research) carded. SA-042's channel is Discord: runbook section 2, guide 12-X and M12 rewritten, no code change. 'run the FIX-042 replay' and 'run the PR-012 bench' given: both to todo. TOKEN-4 parked (scope paused; 200K stays). TOKEN-3-W1 removed. Ideas B-230 (a fault brake measured in shadow) and B-231 (an overfitting checklist). Graphify: a research arm only. Parallel phases wait for funding. Account a's sign-in renewed (to 4 Jan 2027). The owner saved a new SMTP_PASSWORD (deploy after 09:30 IST): a read follows (B-156)."},
     {"date": "2026-12-08", "event": "ATLAS-7 DONE at the owner's word 'accept ATLAS-7 at 30' (8 Dec 2026; autopilot 1208-0908-p1, records only): the golden bar is 30 of 40, met by the guide built and tested 3 Dec (evidence/ATLAS-7.md). Light lane, accepted without a fresh-session review; the full suite last passed on cbc00ed, which carries it. ATLAS-9 still waits for 'retire the 3D map'."},
     {"date": "2026-12-08", "event": "FIX-054-W1 read and PASSED (autopilot 1208-0908-p1, read-only, no token): GitHub CI GREEN on cbc00ed (run 47899322754), which carries FIX-054; the runner pushed 24 commits at 00:40 IST, Railway 446c91e7 SUCCESS, /health 200 at 09:11 IST. FIX-054 verified; the row to the history archive and its watch removed. TOKEN-3-W1 closed at the owner's word, the same way."},
-    {"date": "2026-12-08", "event": "HARNESS-1 started, light, handed over at the context budget (autopilot 1208-0922-p2, code-server, Opus 5.5 at xhigh, from 09:22 IST; FIX-042's replay window not yet open; receipt evidence/HARNESS-1.md): todo -> in_progress. Part B committed first, as the card orders: guarded_suite.py holds an flock for its whole run and a second start exits 6 at once naming the holder; scripts/ci/push_window.py (the push window as a check, also in the phase brief); 4 lock and 25 window tests; full guarded suite PASS (9,532 + 62). Part A, the runner change and Part C wait, drafted in analysis_data/harness1/; nothing outside the repository changed."}
+    {"date": "2026-12-08", "event": "HARNESS-1 started, light, handed over at the context budget (autopilot 1208-0922-p2, code-server, Opus 5.5 at xhigh, from 09:22 IST; FIX-042's replay window not yet open; receipt evidence/HARNESS-1.md): todo -> in_progress. Part B committed first, as the card orders: guarded_suite.py holds an flock for its whole run and a second start exits 6 at once naming the holder; scripts/ci/push_window.py (the push window as a check, also in the phase brief); 4 lock and 25 window tests; full guarded suite PASS (9,532 + 62). Part A, the runner change and Part C wait, drafted in analysis_data/harness1/; nothing outside the repository changed."},
+    {"date": "2026-12-08", "event": "HARNESS-1 done, light, accepted without a fresh-session review (autopilot 1208-1001-p3, Sonnet 5.5, with an Opus check; receipt evidence/HARNESS-1.md): in_progress -> done. CLAUDE.md 19,954 -> 16,498 bytes (finished grants to autopilot/CLAUDE-archive.md; 1,480 tokens fewer per call); the runner reads the guard's exit 6 as another run holding the box and waits (from its next start)."}
   ]
 }

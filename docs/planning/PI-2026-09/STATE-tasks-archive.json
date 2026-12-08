@@ -3025,6 +3025,13 @@
       "fields": {
         "sequencing_note": "Owner, 29 Nov 2026: design first, and the Atlas ahead of the rest of the planned queue; dated production checks keep their dates."
       }
+    },
+    {
+      "id": "HARNESS-1",
+      "moved": "2026-12-08",
+      "fields": {
+        "sequencing_note": "Owner, 8 Dec 2026: 'go ahead' (09:06 IST). After FIX-042's replay. Edits outside the StockAgent folder go last in the phase (a permission prompt can hold an unattended phase)."
+      }
     }
   ]
 }

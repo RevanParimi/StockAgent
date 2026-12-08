@@ -95,8 +95,10 @@ submodules:
       - src/backend/shared/prompts/signal_aggregator.py
       - core/pipeline/signal_aggregator.py
       - core/config/prompts/shared/signal_aggregator.py
+      - scripts/fix042_replay.py
     code: ["src/backend/shared/pipeline/signal_aggregator.py::SignalAggregator.run",
-           "src/backend/shared/pipeline/signal_aggregator.py::CONFLICT_THRESHOLD"]
+           "src/backend/shared/pipeline/signal_aggregator.py::CONFLICT_THRESHOLD",
+           "src/backend/shared/prompts/signal_aggregator.py::build_prompts"]
     config: [rl.hard_bind_verdict_enabled, score_thresholds]
     logic: |
       SignalAggregator.run(outputs, weights)
@@ -104,6 +106,7 @@ submodules:
           errored dimension ─► excluded, weights renormalised (never counted as 0.5)
         > conflicts: two dimensions 0.30 or more apart ─► flagged to the model
         > one reasoning-tier call ─► thesis, drivers, risks, final_score, verdict
+          its prompt names the path's own stocks and dimensions (SECTOR_SPECS)
         > verdict shadow: log the model's verdict beside the composite's verdict
         > the model's own verdict is kept as model_verdict (read by the buy doors, M6)
         > ? hard-bind on (rl.hard_bind_verdict_enabled) ─► verdict = the composite's band

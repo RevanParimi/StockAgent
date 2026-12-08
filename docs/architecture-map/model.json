@@ -2234,6 +2234,18 @@
    "path": "scripts/explain_trades.py"
   },
   {
+   "imports": [
+    "services/data/stores/run_logger.py",
+    "src/backend/shared/config/settings/__init__.py",
+    "src/backend/shared/pipeline/signal_aggregator.py",
+    "src/backend/shared/pipeline/unified_analyst.py",
+    "src/backend/shared/schemas/pipeline.py"
+   ],
+   "lines": 416,
+   "owner": "M3.3",
+   "path": "scripts/fix042_replay.py"
+  },
+  {
    "imports": [],
    "lines": 219,
    "owner": "M3.2",
@@ -3778,11 +3790,12 @@
     "services/clients/llm_client.py",
     "services/data/stores/run_logger.py",
     "src/backend/shared/config/settings/__init__.py",
+    "src/backend/shared/pipeline/unified_analyst.py",
     "src/backend/shared/pipeline/verdict_shadow.py",
     "src/backend/shared/prompts/signal_aggregator.py",
     "src/backend/shared/schemas/pipeline.py"
    ],
-   "lines": 345,
+   "lines": 364,
    "owner": "M3.3",
    "path": "src/backend/shared/pipeline/signal_aggregator.py"
   },
@@ -3829,7 +3842,7 @@
   },
   {
    "imports": [],
-   "lines": 94,
+   "lines": 161,
    "owner": "M3.3",
    "path": "src/backend/shared/prompts/signal_aggregator.py"
   },
@@ -6510,7 +6523,8 @@
     {
      "code": [
       "src/backend/shared/pipeline/signal_aggregator.py::SignalAggregator.run",
-      "src/backend/shared/pipeline/signal_aggregator.py::CONFLICT_THRESHOLD"
+      "src/backend/shared/pipeline/signal_aggregator.py::CONFLICT_THRESHOLD",
+      "src/backend/shared/prompts/signal_aggregator.py::build_prompts"
      ],
      "config": [
       "rl.hard_bind_verdict_enabled",
@@ -6520,7 +6534,8 @@
       "src/backend/shared/pipeline/signal_aggregator.py",
       "src/backend/shared/prompts/signal_aggregator.py",
       "core/pipeline/signal_aggregator.py",
-      "core/config/prompts/shared/signal_aggregator.py"
+      "core/config/prompts/shared/signal_aggregator.py",
+      "scripts/fix042_replay.py"
      ],
      "id": "M3.3",
      "logic": [
@@ -6541,7 +6556,12 @@
          "then": true
         },
         {
-         "children": [],
+         "children": [
+          {
+           "children": [],
+           "text": "its prompt names the path's own stocks and dimensions (SECTOR_SPECS)"
+          }
+         ],
          "text": "one reasoning-tier call ─► thesis, drivers, risks, final_score, verdict",
          "then": true
         },
@@ -6594,6 +6614,7 @@
      "python_files": [
       "core/config/prompts/shared/signal_aggregator.py",
       "core/pipeline/signal_aggregator.py",
+      "scripts/fix042_replay.py",
       "src/backend/shared/pipeline/signal_aggregator.py",
       "src/backend/shared/prompts/signal_aggregator.py"
      ],
@@ -11339,7 +11360,7 @@
   ]
  },
  "stamp": {
-  "commit": "d82cd537bf369426fce9724eb6444b7cba491501",
+  "commit": "0c165bc16f9bd21d6a51bfd44ab5ea4bed934f08",
   "uncommitted_code": true
  },
  "stores": [

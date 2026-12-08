@@ -482,7 +482,9 @@ section 1.
    retries and extra provider calls; it is not necessarily one LLM call.
 5. The aggregator combines weighted scores, excludes errored contributions
    and normalizes surviving weights. With no surviving weight it falls back
-   to a neutral composite. An LLM produces narrative and report fields.
+   to a neutral composite. An LLM produces narrative and report fields; its
+   prompt names the path's own stocks and dimensions (the sector's spec), so
+   no path is told it judges another path's stocks.
 6. With hard-bind enabled, configured score bands determine the categorical
    verdict. The raw model verdict is logged for comparison
    (`verdict_shadow.jsonl`) and kept on the report as `model_verdict`, bound

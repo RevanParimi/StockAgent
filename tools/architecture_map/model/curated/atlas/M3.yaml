@@ -208,7 +208,7 @@ asked:
     at: M3
     q: Are there known faults a reader of a verdict should know about?
     passages:
-      - {text: "The aggregator's prompt tells the model every stock is an Indian automobile stock with nine automobile analysts, whichever path ran (story FIX-042). Its effect on scores is not measured.", source: "shared/prompts/signal_aggregator.py::SYSTEM_PROMPT"}
+      - {text: "The aggregator's prompt names the path's own stocks and dimensions. Before story FIX-042 every path was told it judged an Indian automobile stock with nine automobile analysts; the story's replay of 74 reports (8 Dec 2026) found scores moved by under 0.01 on average and none crossed the 0.55 floor.", source: "shared/prompts/signal_aggregator.py::build_prompts"}
   - id: m3-replay
     at: M3
     q: Can I replay an old verdict to see why it was reached?

@@ -42,7 +42,11 @@ class TestSystemPrompts:
 
 class TestSignalAggregatorPrompts:
     def test_aggregation_prompt_formats(self):
-        result = signal_aggregator.AGGREGATION_PROMPT.format(
+        # FIX-042: the template is filled per path by build_prompts.
+        system, result = signal_aggregator.build_prompts(
+            sector="automobile",
+            dimensions=["sales_demand", "fundamentals"],
+            valuation_extras=False,
             ticker="MARUTI",
             company_name="Maruti Suzuki India Ltd",
             agent_scores_block="  sales_demand: raw=0.72, weight=0.20",
@@ -53,6 +57,7 @@ class TestSignalAggregatorPrompts:
         )
         assert "MARUTI" in result
         assert "0.66" in result
+        assert "Indian automobile stocks" in system
 
 
 class TestOrchestratorPrompts:

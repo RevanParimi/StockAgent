@@ -1,10 +1,14 @@
-# Current handoff - 2026-12-08 (FIX-058 done; next FIX-059, P0)
+# Current handoff - 2026-12-08 (FIX-059 built, review_required; next its fresh review)
 
 ## Now
 
-- **Next: [FIX-059](stories/FIX-059.md), P0, ahead of the order (your word, 8 Dec 17:55):** Yahoo
-  dropped "Total Revenue", so 42 of 43 stocks were gated on 7 Dec's session. Decision path (Opus);
-  push at once after its fresh review. A rerun of that review needs your word.
+- **Next: [FIX-059](stories/FIX-059.md)'s fresh review** (decision path, Opus; P0, your word of
+  8 Dec 17:55). Built 8 Dec on `story/FIX-059` (`4734485`;
+  [receipt](evidence/FIX-059-implementation.md)): revenue is read from "Operating Revenue" when
+  Yahoo lists no "Total Revenue" (none does since 7 Dec), and the reason names the row; the prompt
+  text is unchanged. 20 of its 28 tests fail on the old code. On acceptance: merge, then push at
+  once by the card's rule. B-236 (Yahoo gaps seen beside it), B-237 (light: a stopped job's
+  summary at ERROR and naming the source, your 8 Dec rule plus the card's step 4).
 - **Production triage, 8 Dec** (daily from now): `daily_review` 1/43 = FIX-059; the audit hit-rate
   37.8% = B-193; the error-backlog notice = B-194; one yfinance "possibly delisted" (GULFOILLUB):
   noise.
@@ -38,6 +42,8 @@
 
 ## Waits for you
 
+- **After FIX-059 deploys:** "rerun the 7 Dec review" (and 8 Dec's, if it was gated too): the
+  gated stocks were never reviewed; a rerun writes production. Recommended: yes, oldest first.
 - **Email (B-156):** you saved a new `SMTP_PASSWORD` and deploy it after 09:30; a phase then reads,
   read-only, whether email is delivered again.
 - **The witness on Discord (SA-042):** the Healthchecks.io account, a Discord channel with its phone

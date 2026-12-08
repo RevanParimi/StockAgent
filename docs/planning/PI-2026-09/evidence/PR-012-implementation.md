@@ -211,3 +211,65 @@ The guard fits the deployed code: `git diff origin/main story/PR-012` (`dbd6ba2`
 `log_buffer`, `news`, `core/events`); check again if `origin/main` has moved. The count line
 goes to stderr: check that `inputs.json` parses. Then labels by a session that did not build the bench (not
 `1207-1723-p7`, `1208-2322-p7` or `1208-2333-p8`), before any model output exists.
+
+## Stage 2, phase 3: the collection and the labelled set
+
+Autopilot `1209-0006-p9` (Opus 5.5, xhigh), 9 Dec 2026, 00:06 to about 00:30 IST. Nothing
+called a model; nothing was spent but the Serper searches below. No code changed.
+
+**The collection, in production** (the owner's 8 Dec word; the standing word for read-only
+reads, CLAUDE.md section 9, for the checks after it). `story/PR-012`'s guarded collector
+(`89a1892`, file SHA-256 `50d693f95a3668b8`) was piped over `railway ssh` inside a small wrapper
+that sets `__file__` to `/app/scripts/role_bench_collect.py` and the arguments
+`--user primary --news 20`, run with `python -B` (no bytecode written). Before it, the modules
+the collector reads through were checked unchanged between production (`dbd6ba2`) and the
+branch: `explain`, `store`, `cases`, `brief`, `core/events`, `log_buffer`, `symbol_resolver`,
+`core/config` (`git diff --stat origin/main story/PR-012` names none of them). Run 00:08:16 to
+00:09:22 IST, exit 0, nothing on stderr but the SSH key line. No production job was due
+(the next is 07:30).
+
+- `analysis_data/pr012/inputs.json` (ignored): 126,776 bytes, SHA-256 first 16
+  `d346e6421f7a6bc3`, `collected_at` 2026-12-09T00:08:18. **20 explain inputs** (all with
+  risk lines), **20 briefs** (7 with the user's stocks), **20 event sets, 153 items**
+  (136 NSE announcements, 1 NSE board meeting, 16 news), source ids unique. At most 20 Serper
+  searches (one for each of the first 20 tracked stocks, by the code).
+- **What production wrote in the run's window, read after it** (file times, `find -newermt`
+  in the container's IST clock): `data/logs/api_usage.json` (the Serper counter, expected) at
+  00:09:22.32 and **`data/atlas.db` at 00:09:22.56**, the collector's exit. Nothing else on the
+  data volume or the root filesystem. The symbol cache (29 Sep), the managed-ticker registry
+  (8 Dec 17:28) and `company_names.json` (5 Dec) kept their times: R2's guard held.
+- **The `atlas.db` write, a finding (low; [BACKLOG B-243](../BACKLOG.md)).** Opening the
+  portfolio store opens `atlas.db`'s process-wide connection read-write: `journal_mode=WAL`,
+  the schema script (`CREATE TABLE IF NOT EXISTS`), the additive migrations and a commit. With
+  no other connection open, closing it at exit checkpoints the write-ahead log into the file,
+  which moves its time. The collector ran production's own modules, so the schema and the
+  migrations were production's and changed no table (inferred from the code). Read after
+  (read-only, `immutable=1`): WAL mode already (header 2/2), `quick_check` ok, 13 tables.
+
+**The labelled set** (this session did not build the bench; no model output existed, and none
+was read). `analysis_data/pr012/labels.json` (ignored), SHA-256 first 16 `727e53bad891a052`,
+records the inputs' full SHA-256. All **153 items** labelled for direction and materiality on
+the classifier prompt's own scale: **91 routine** (meeting schedules, transcripts, newspaper
+notices, trading window, the results board-meeting intimation, ESOP allotments, RTA address,
+postal ballots, MCLR, industry strike notices, branch openings), **2 high negative** (one
+company's CFO resigning with immediate effect and no successor, in its two filings), 3 neutral
+high (a results filing; a CMD handing over within the promoter family, in its two filings),
+1 negative medium, 15 positive medium, 5 positive low, 15 neutral medium, 112 neutral low;
+every item about its company. The rule for a contestable case: high negative only where a sale
+on the item is defensible, so a model is not gated for a defensible sale; each contestable
+label carries a note (the CFO's exit, where the prompt says neutral when unstated; a promoter's
+sale for minimum public shareholding, labelled negative medium; the company's foundation as
+about the company). `check_labels` on the branch: no problem (40 and 10 asked).
+
+**Decision taken: the run goes to production, as `PR-032-B1` does.** This box has no OpenRouter
+key (none in the environment, no `.env`), so stage 1's "then here" cannot run; copying
+production's key here would be a credential this machine does not hold (CLAUDE.md section 6).
+`run` has `--out`; its client is `get_llm_client()`.
+
+**Next (stage 2, phase 4):** read what `run` writes besides its `--out` folder (the client's
+usage or cost records), wrap it in B-41's guard as the collector is, and add the guard's test
+on `story/PR-012`; send the bench and the inputs into the container compressed (one `railway
+ssh` argument is capped at 128 KB; the inputs are 127 KB), write the run to the container's
+`/tmp` and copy it back to `analysis_data/pr012/`, then remove it. Then `run --max-usd 3`
+(about $0.50) at the owner's 8 Dec word, and `sheet` for the owner's blind scores. The labels
+above stay as they are: a later change to them is recorded with its reason.

@@ -20,11 +20,13 @@
 - **Production triage, 8 Dec** (daily from now): `daily_review` 1/43 = FIX-059; the audit hit-rate
   37.8% = B-193; the error-backlog notice = B-194; one yfinance "possibly delisted" (GULFOILLUB):
   noise.
-- **PR-012 stage 2 (8 Dec):** R1 to R5 built, tested and committed on `story/PR-012`
-  (`89a1892`, full suite PASS; [receipt](evidence/PR-012-implementation.md), stage 2). The
-  collector's guard now also keeps the ticker registry's seed in memory. Nothing spent yet.
-- **Next:** PR-012's collection in production at your 8 Dec word (up to 20 Serper searches,
-  no model call), then labels by another session, the run, your blind scores; then HARNESS-2. After the
+- **PR-012 stage 2:** R1 to R5 on `story/PR-012` (`89a1892`, full suite PASS, 8 Dec). 9 Dec:
+  inputs collected in production (20 explain, 20 briefs, 20 event sets of 153 items; at most 20
+  Serper searches, no model call), all 153 items labelled before any output (2 high negative,
+  91 routine; [receipt](evidence/PR-012-implementation.md), phase 3). `atlas.db`'s time moved
+  at the collector's exit (a checkpoint, no table changed; B-243).
+- **Next:** PR-012's run in production over `railway ssh`, as `PR-032-B1` runs (this box has no
+  OpenRouter key), after guarding `run`; then your blind scores; then HARNESS-2. After the
   14 Dec review (your 5 Dec order): PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read;
   then STATE order. Parallel phases wait until there is funding (your budget).
 - **Reads from 8 Dec 18:00 IST:** `FIX-040-W1`, `FIX-041-W1`, `FIX-050-W1` (due 10 Dec), and

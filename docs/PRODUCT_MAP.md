@@ -659,9 +659,11 @@ and `scorecard`.
 plane is user-keyed and private; they join only through `verdict_store`.
 User-plane reads take the caller's own user id, chat's tools included: the
 brief tool reads only the caller's portfolio, and refuses a request that
-carries no valid user id (CHAT_ARCHITECTURE section 2). One exception
-remains: with Atlas on and `AUTH_REQUIRED` on, an anonymous
-`GET /ui/watchlist` reads the default user's watchlist.
+carries no valid user id (CHAT_ARCHITECTURE section 2). A request with no
+session while sign-in is required owns nothing: `GET /ui/watchlist` and
+`/ui/bootstrap`'s `WATCHLIST` are empty, and `GET /ui/tickers/managed` needs a
+session, with `origin`, `cadence` and `promoted_at` for the owner only (KT
+section 10).
 
 **Server logs.** Log lines name users and their trade activity, and the ring
 buffer redacts nothing, so `GET /ui/logs` and `/ui/logs/stream` take the

@@ -53,7 +53,9 @@ def test_ui_mutations_locked_when_auth_required(monkeypatch):
 def test_ui_reads_stay_open_when_key_set(monkeypatch):
     monkeypatch.setenv("SCHEDULER_KEY", "sekret")
     c = _ui_client()
-    # GET endpoints stay ungated — read-only, the PWA needs them pre-login
+    # With sign-in off (the code default) a caller with no session is the
+    # owner, so the managed list's read answers; with sign-in on it needs a
+    # session or the key (FIX-056, tests/unit/test_anonymous_reads_fix056.py).
     assert c.get("/ui/tickers/managed").status_code == 200
 
 

@@ -10,7 +10,7 @@ chapters:
       - "Without it there would be no sign-in keeping one account's book from another, and no way to look at the system except the files on the server."
       - "It decides nothing about what to buy or sell. Through it a person can start research, a review or a discovery run, and change their own paper book, watchlist and account."
     example:
-      title: Five routes and four kinds of caller
+      title: Six routes and four kinds of caller
       note: A scratch copy with sign-in required, a made-up owner, member and machine key, and a made-up watchlist of AAA, BBB and CCC for the owner, with the per-account store switched on. Run on the real app through its test client.
       steps:
         - {step: Arrive, text: "A request comes with no token, a member's token, the owner's token or the machine key."}
@@ -19,13 +19,14 @@ chapters:
       table:
         head: [Route, No token, Member, Owner, Machine key only]
         rows:
-          - ["GET /ui/watchlist", "200", "200, own list", "200", "200, as with no token"]
+          - ["GET /ui/watchlist", "200, empty", "200, own list", "200, own list", "200, empty, as with no token"]
+          - ["GET /ui/tickers/managed", "401", "200, names, sectors and switches only", "200, every field", "200, every field"]
           - ["GET /portfolio", "401", "200", "200", "401"]
           - ["GET /delivery/outbox", "401", "403", "200", "200"]
           - ["GET /auth/invites", "401", "403", "200", "401"]
           - ["GET /scheduler/status", "401", "403", "200", "200"]
       after:
-        - "The first row is a fault: with no token the watchlist route answers with the owner's own list, AAA, BBB and CCC here, while the member sees an empty list of their own (backlog B-178)."
+        - "With no token the watchlist route answers an empty list, never the owner's AAA, BBB and CCC (FIX-056). The managed list tells only the owner and the machine key which stocks a book holds or watches and since when; a member sees the names."
         - "The machine key counts only on the routes that ask for it; elsewhere it is ignored."
     check:
       - q: Is a green health answer enough to say the product works?
@@ -191,8 +192,8 @@ asked:
     q: What can a stranger read without signing in?
     passages:
       - {text: "Sign-up and sign-in, the health answer, the app's files, the public push key, and a set of research screens: analytics, the learning monitor, score history and several market panels.", source: "services/api/server.py::health · services/api/routes/delivery_api.py::push_public_key"}
-      - {text: "Two of the open reads name an account's stocks: the watchlist and the managed list.", source: "services/api/routes/ui_data.py::get_watchlist · services/api/routes/ui_data.py::get_managed_tickers"}
-    note: "Backlog B-178; fixing it is the owner's call."
+      - {text: "No account's stocks: with no session the watchlist is empty, and the managed list asks for a sign-in; even then only the owner learns which stocks a book holds or watches, and since when.", source: "services/api/routes/ui_data.py::get_watchlist · services/api/routes/ui_data.py::get_managed_tickers"}
+    note: "FIX-056 closed the two reads that named them (backlog B-178); the public research reads are SA-032's."
   - id: m101-owner
     at: M10.1
     q: How is an owner-only route guarded?
@@ -263,7 +264,7 @@ asked:
     q: Which stocks can a list on the screen name?
     passages:
       - {text: "Only the shared stocks and the viewer's own holdings and watchlist.", source: "KT section 10"}
-    note: "The watchlist route's fall back to the owner is the exception (backlog B-178)."
+    note: "With no session the watchlist is empty: it never falls back to the owner (FIX-056)."
   - id: m103-logs
     at: M10.3
     q: What does the owner's logs screen show?

@@ -2664,7 +2664,7 @@
     "src/backend/shared/schemas/dossier.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 4087,
+   "lines": 4127,
    "owner": "M10.4",
    "path": "services/api/routes/ui_data.py"
   },
@@ -11368,7 +11368,7 @@
   ]
  },
  "stamp": {
-  "commit": "50ca53cc9eb5cbc0cf52399215e393a28e773b25",
+  "commit": "031c3b2d39d5eb499588945f8a956be8cb1e5a1f",
   "uncommitted_code": true
  },
  "stores": [

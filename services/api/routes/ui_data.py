@@ -41,6 +41,7 @@ from services.api.auth import (
     check_scheduler_key,
     get_current_user,
     get_current_user_optional,
+    get_current_user_or_machine,
     require_owner,
 )
 from services.data.stores import atlas_store   # Atlas C5 per-user watchlist gate (flag)
@@ -303,8 +304,9 @@ def _score_store():
 
 def _shared_symbols() -> set[str]:
     """Stocks any account may see named: the built-in universe, the managed
-    tickers (GET /ui/tickers/managed is open to every account) and the shelf's
-    active ideas. A failed read narrows the set; it never widens it."""
+    tickers (GET /ui/tickers/managed serves their names to every signed-in
+    account) and the shelf's active ideas. A failed read narrows the set; it
+    never widens it."""
     syms = {t["sym"] for t in _ALL_TICKERS}
     try:
         syms |= {str(t.get("sym") or "").strip().upper()
@@ -945,13 +947,29 @@ async def get_market_summary() -> dict:
     }
 
 
+async def _bootstrap_viewer(authorization: str | None = Header(None)) -> dict | None:
+    """Who the bootstrap answers (FIX-056). Its only private part is the
+    watchlist, so a token that is invalid or expired reads as no token here,
+    and the page's market data still loads; the boot check (`/auth/me`) is
+    what sends that browser back to the sign-in."""
+    try:
+        return await get_current_user_optional(authorization)
+    except HTTPException:
+        return await get_current_user_optional(None)
+
+
 @router.get("/bootstrap", summary="All UI data in one shot — called on page load")
-async def bootstrap() -> dict:
+async def bootstrap(viewer: dict | None = Depends(_bootstrap_viewer)) -> dict:
     """
     Fetches agents + tickers + market summary concurrently and returns
     a single JSON payload.  The prototype data.jsx calls this once on load
     to populate all window.* variables before React renders.
+
+    FIX-056: an anonymous request while sign-in is required owns nothing, so
+    its `WATCHLIST` is empty and its suggestions leave out no stock on
+    account of a watchlist; it never names a list read from a file.
     """
+    watchlist = _load_watchlist() if viewer else []
     store = _score_store()
     ticker_rows, db_latest = await _gather_ticker_data()
     # Market-wide figures name no account's own stock (FIX-010): shared stocks only
@@ -995,7 +1013,7 @@ async def bootstrap() -> dict:
     trending = delta_rows[:4]
 
     # --- Smarter suggestions: prefer improving tickers not in watchlist ---
-    user_watchlist = set(_load_watchlist())
+    user_watchlist = set(watchlist)
     suggestion_pool = [
         r for r in delta_rows
         if r["sym"] not in user_watchlist
@@ -1049,8 +1067,9 @@ async def bootstrap() -> dict:
         # Tickers — window.TICKERS
         "TICKERS": ticker_rows,
 
-        # Watchlist — window.WATCHLIST (user-persisted or default)
-        "WATCHLIST": _load_watchlist(),
+        # Watchlist — window.WATCHLIST (user-persisted or default; empty
+        # for an anonymous request, FIX-056)
+        "WATCHLIST": watchlist,
 
         # Agent task overrides — window.AGENT_TASK_FLAGS
         "AGENT_TASK_FLAGS": _load_agent_task_flags(),
@@ -1184,12 +1203,17 @@ def _clean_symbols(syms: list[str] | None) -> list[str]:
 @router.get("/watchlist", summary="Get current user watchlist with live ticker prices")
 async def get_watchlist(
         user: dict | None = Depends(get_current_user_optional)) -> dict:
+    # FIX-056: no user (an anonymous request while sign-in is required) owns
+    # nothing: an empty list in the same shape, never the default user's and
+    # never the global file's. With AUTH_REQUIRED off the owner passthrough
+    # has an id, so this is the signed-in path.
+    uid = (user or {}).get("user_id")
+    if not uid:
+        return {"watchlist": [], "tickers": []}
     # Atlas C5: when enabled, the watchlist is per-user (single SoT =
     # Portfolio.watchlist). Dormant path is the legacy global watchlist.json.
     if atlas_store.enabled():
         from core.portfolio.store import PortfolioStore
-        from core.config import settings
-        uid = (user or {}).get("user_id") or settings.PORTFOLIO_DEFAULT_USER_ID
         syms = [w.symbol for w in PortfolioStore(user_id=uid).load().watchlist]
     else:
         syms = _load_watchlist()
@@ -3774,13 +3798,29 @@ def _save_mt(tickers: list[dict]) -> None:
     save_managed_tickers(tickers)
 
 
+# What a member sees of each managed entry (FIX-056): the fields the screens
+# read. `origin`, `cadence` and `promoted_at` say which stocks a book holds or
+# has held, or watches, and when each joined; they, and any field added
+# later, go only to the operator.
+_MANAGED_MEMBER_FIELDS = ("sym", "name", "sector", "enabled")
+
+
 @router.get("/tickers/managed", summary="Get managed ticker list (drives RL scheduling)")
-async def get_managed_tickers() -> dict:
+async def get_managed_tickers(user: dict = Depends(get_current_user_or_machine)) -> dict:
     """
-    Returns the full managed ticker list from data/managed_tickers.json.
+    Returns the managed ticker list from data/managed_tickers.json.
     Bootstrapped from settings.SCHEDULER_TICKERS on first call.
+
+    FIX-056: a sign-in (or the machine key) is required; anonymous gets 401
+    while sign-in is required. The operator role, the one `require_owner`
+    admits (`role == "owner"`; the machine key acts as the owner), gets
+    every field; a member gets `_MANAGED_MEMBER_FIELDS` only.
     """
-    return {"tickers": _load_mt()}
+    tickers = _load_mt()
+    if user.get("role") == "owner":
+        return {"tickers": tickers}
+    return {"tickers": [{k: t[k] for k in _MANAGED_MEMBER_FIELDS if k in t}
+                        for t in tickers if isinstance(t, dict)]}
 
 
 class _ManagedTickerBody(BaseModel):

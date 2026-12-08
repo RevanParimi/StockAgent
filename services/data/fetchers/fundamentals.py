@@ -70,6 +70,15 @@ def _is_bank_format(index: pd.Index) -> bool:
             and not any(k in index for k in _OPERATING_ROWS))
 
 
+# FIX-059: revenue is read from the first of these rows the statement lists.
+# Yahoo's statements stopped listing "Total Revenue" for every company by
+# 7 Dec 2026 (yfinance 1.3.0) and still list "Operating Revenue": the same
+# figure (TCS's June 2026 quarter, ₹72,275 Cr under both, read 2 Oct and
+# 8 Dec). A row read in place of "Total Revenue" is named in the
+# section's reason. Exact names only: "Cost Of Revenue" is never revenue.
+_REVENUE_ROWS = ("Total Revenue", "Revenue", "Operating Revenue")
+
+
 # ---------------------------------------------------------------------------
 # Revenue & EBITDA
 # ---------------------------------------------------------------------------
@@ -106,16 +115,18 @@ def get_financials(ticker: str) -> dict:
         quarters = q_income.columns[:n]
 
         missing_rows: list[str] = []
+        rows_read: dict[str, str] = {}       # FIX-059: label -> the row it was read from
 
         def get_row(df: pd.DataFrame, label: str, *keys: str) -> pd.Series:
             for k in keys:
                 if k in df.index:
+                    rows_read[label] = k
                     return df.loc[k]
             # SA-002: the zeros below are a substitute, not a reported figure.
             missing_rows.append(label)
             return pd.Series([0.0] * len(df.columns), index=df.columns)
 
-        revenue_row = get_row(q_income, "revenue", "Total Revenue", "Revenue")
+        revenue_row = get_row(q_income, "revenue", *_REVENUE_ROWS)
         # FIX-003: a bank's earnings line is its net interest income. It has
         # no operating income, so none is substituted.
         bank = _is_bank_format(q_income.index)
@@ -169,6 +180,9 @@ def get_financials(ticker: str) -> dict:
             "missing_rows": missing_rows,
             "missing_values": missing_values,
             "statement_format": "bank" if bank else "standard",   # FIX-003, additive
+            # FIX-059, additive: the statement row revenue was read from, None
+            # when no revenue row was listed (zeros substituted, above).
+            "revenue_row": rows_read.get("revenue"),
         }
         if bank:
             result["quarterly_net_interest_income_cr"] = core_cr
@@ -286,7 +300,9 @@ def get_fundamentals_result(ticker: str):
     - a revenue or operating-income row absent, so zeros were substituted:
       `fallback`. A bank-format statement (FIX-003) has no operating line by
       format; its net interest income stands in that rule's place, and
-      `reason` names the format;
+      `reason` names the format. Revenue read from a row other than
+      "Total Revenue" (FIX-059: "Operating Revenue" since Yahoo dropped it)
+      is named in `reason` without changing the status;
     - the newest listed quarter without a figure in a present row (NaN, as
       yfinance lists an announced but unpopulated quarter): `fallback`, with
       `as_of` the newest fully reported quarter (review M2);
@@ -328,6 +344,8 @@ def get_fundamentals_result(ticker: str):
     statement = [
         ("bank-format statement (interest income and net interest income, no operating-income"
          " row): operating margin not reported" if fin.get("statement_format") == "bank" else None),
+        (f'revenue read from the "{fin["revenue_row"]}" row (no "{_REVENUE_ROWS[0]}" row)'
+         if fin.get("revenue_row") not in (None, _REVENUE_ROWS[0]) else None),
         ("statement rows absent, zeros substituted: " + ", ".join(fin["missing_rows"])
          if fin.get("missing_rows") else None),
         (f"newest quarter {newest} has no figure for: " + ", ".join(newest_blank)

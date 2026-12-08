@@ -642,8 +642,9 @@ statement's shape decide how it is read, never the ticker or its sector:
   prompt says operating margin is not reported, with no 0.0 figure, and the
   section's reason names the format;
 - revenue is still required, and the 200-day freshness bound still applies.
-  A bank's revenue is yfinance's "Total Revenue", which is not the filing's
-  total income: YES Bank's is below its own interest income;
+  A bank's revenue is yfinance's revenue row (see "Revenue rows" below), which
+  is not the filing's total income: YES Bank's is below its own interest
+  income;
 - PAYTM reports EBIT beside its net interest income, so it stays a standard
   statement. A non-bank statement without an operating row stays `fallback`.
 
@@ -657,6 +658,29 @@ June-quarter figures were on file.
 ₹2,785.48 Cr) reads `ok`, so the gate does not abstain on its fundamentals.
 Envelopes keep the gate they were issued with, so an enforce decision counts
 only rows issued after a reading rule changes.
+
+### Revenue rows
+
+Revenue is read from the first of "Total Revenue", "Revenue" and "Operating
+Revenue" that the quarterly statement lists, by exact name: "Cost Of Revenue"
+is never revenue. A row other than "Total Revenue" is named in the
+fundamentals section's reason ('revenue read from the "Operating Revenue" row
+(no "Total Revenue" row)') without changing its status, and `get_financials`
+returns it as `revenue_row`. No revenue row at all still means zeros and
+`fallback`, so the gate abstains.
+
+By 7 Dec 2026 Yahoo listed no "Total Revenue" for any company and kept
+"Operating Revenue", the same top line: the June 2026 quarter read on 2 Oct
+under "Total Revenue" and on 8 Dec under "Operating Revenue" gives the same
+figure for TCS (₹72,275 Cr), YES Bank, IDFC First Bank, RBL Bank, Federal
+Bank and Paytm, and each non-bank's gross profit is its operating revenue
+less its cost of revenue. Before the third row was read,
+every analysis read fundamentals `fallback` and the 16:30 review gated 42 of
+43 stocks.
+
+**Example:** SUZLON's Sep 2026 quarter lists "Operating Revenue" ₹4,869.05 Cr
+and operating income ₹618.46 Cr: fundamentals read `ok` with a 12.7% EBITDA
+margin, and the prompt text is the same as it was under "Total Revenue".
 
 ### Sector benchmarks
 

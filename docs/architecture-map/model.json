@@ -2902,7 +2902,7 @@
     "core/config/settings/__init__.py",
     "services/data/context/fetch_result.py"
    ],
-   "lines": 400,
+   "lines": 418,
    "owner": "M2.4",
    "path": "services/data/fetchers/fundamentals.py"
   },
@@ -11364,7 +11364,7 @@
   ]
  },
  "stamp": {
-  "commit": "e75485199caf0d712a8ec28dff2b061ba9c3b0b8",
+  "commit": "66dbfdc359bab86bbcd1146ac2a462d946e81288",
   "uncommitted_code": true
  },
  "stores": [

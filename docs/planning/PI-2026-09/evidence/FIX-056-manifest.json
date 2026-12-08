@@ -1,7 +1,7 @@
 {
   "story": "FIX-056",
   "baseline": "031c3b2",
-  "revision": "ef06c6a",
+  "revision": "1ee6631",
   "hash_convention": "git blob bytes after .gitattributes normalization (CRLF->LF for text, binary unchanged); verify with scripts/docs/kt_manifest.py verify",
   "files": [
     {
@@ -50,6 +50,11 @@
       "sha256": "64e23612ec1aa5fc4747c79444159784f41611644c20f39376fbfaa9fe69a83d"
     },
     {
+      "path": "tests/frontend/atlas_logic.test.mjs",
+      "git_blob": "b9d0d08fdf0f73d62b931570cae0f6f15f365336",
+      "sha256": "552d543ac31cc2d4c4525b0ab698700442bf0656276d3d61ea375bface4ba9db"
+    },
+    {
       "path": "tests/unit/test_anonymous_reads_fix056.py",
       "git_blob": "757331e4e9d670ca6cf3618ea4d8047f554721a6",
       "sha256": "47db2a133507740717b65c7b0c9619807cafe0247962980a00586c5e0aab9784"
@@ -63,6 +68,11 @@
       "path": "tools/architecture_map/model/curated/atlas/M10.yaml",
       "git_blob": "159f3f9f4453053d2404083c3198747d271de6db",
       "sha256": "d9fb0de7bb877b01355826dab7be66cbc626433928bf0a90e17b2e48e396fe41"
+    },
+    {
+      "path": "tools/architecture_map/model/curated/atlas/golden.yaml",
+      "git_blob": "985fc1567e292939c873cf855553df38025951df",
+      "sha256": "227b57144a51dbcdceb5f590e412b953526a211028e2bee782f604c99a0ff903"
     }
   ]
 }

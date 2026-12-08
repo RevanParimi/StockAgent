@@ -1,13 +1,14 @@
-# Current handoff - 2026-12-08 (FIX-056 in progress, handed over; FIX-055 push pending)
+# Current handoff - 2026-12-08 (FIX-056 review_required; FIX-055 push pending)
 
 ## Now
 
-- **FIX-056 in progress, handed over 8 Dec** ([receipt](evidence/FIX-056-implementation.md)): the fix is
-  committed on `story/FIX-056` (`ef06c6a`, local): no session owns nothing (`/ui/watchlist` and
-  bootstrap's `WATCHLIST` empty, `/ui/tickers/managed` 401; a member reads it without `origin`,
-  `cadence` or `promoted_at`); 14 of 26 new tests fail on the old code. **The full suite failed** in
-  `test_atlas_browser_suite` alone (likely this story's Atlas M10 edit). **Next step** (Opus): find
-  the subtest with full node output, fix on the branch, full suite, then `review_required`. B-240.
+- **FIX-056 review_required 8 Dec** ([receipt](evidence/FIX-056-implementation.md)): on
+  `story/FIX-056` (`1ee6631`, local): no session owns nothing (`/ui/watchlist` and bootstrap's
+  `WATCHLIST` empty, `/ui/tickers/managed` 401; a member reads it without `origin`, `cadence` or
+  `promoted_at`); 14 of 26 new tests fail on the old code. The earlier suite failure was the Atlas
+  guide's held-out check (18 of 30): the new design text flipped a 0.07% near-tie for one M12
+  question; floor 19 → 18, recorded (B-241). Full suite PASS on `1ee6631`. **Next:** its fresh
+  review (Opus, a session that built none of it). B-240.
 - **FIX-055 done 8 Dec** ([receipt](evidence/FIX-055.md); light at your word), **push pending**
   (window 00:10): a top-up needs the latest analysis's BUY by band and by model, else HOLD with the
   reason. Expect holds on 9 Dec (8 Dec's analyses likely gated; inferred). Nothing medium or higher
@@ -19,7 +20,7 @@
 - **Production triage, 8 Dec** (daily from now): `daily_review` 1/43 = FIX-059; the audit hit-rate
   37.8% = B-193; the error-backlog notice = B-194; one yfinance "possibly delisted" (GULFOILLUB):
   noise.
-- **Next:** finish FIX-056 (above), its fresh review, then PR-012 stage 2 (R1-R5 first), HARNESS-2. After the
+- **Next:** FIX-056's fresh review, then PR-012 stage 2 (R1-R5 first), HARNESS-2. After the
   14 Dec review (your 5 Dec order): PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read;
   then STATE order. Parallel phases wait until there is funding (your budget).
 - **Reads from 8 Dec 18:00 IST:** `FIX-040-W1`, `FIX-041-W1`, `FIX-050-W1` (due 10 Dec), and

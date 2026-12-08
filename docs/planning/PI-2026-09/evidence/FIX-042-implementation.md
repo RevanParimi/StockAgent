@@ -4,7 +4,9 @@
 Profit-path step: **invest** (the call writes `final_score`, the shelf's 0.55 floor, and
 `model_verdict`, the door every new position needs).
 
-**Lane: decision path** (the card's). **Status after this phase: `blocked`.** Steps 2 and 3
+**Lane: decision path** (the card's). **Status: `review_required` since 8 Dec 2026**, when
+step 1's replay ran at the owner's word ([its section](#the-replay-step-1-run-8-dec-2026-at-the-owners-word)).
+**Status after the implementation phase: `blocked`.** Steps 2 and 3
 are built and tested; step 1, the paired replay the card puts before deciding, spends model
 calls and waits for the owner's word (the ask is below). Once it has run, its counts go in this
 receipt and the story becomes `review_required`; the fresh review follows in a new conversation.
@@ -115,7 +117,7 @@ push window (a deploy would cut the session). Say **"run the FIX-042 replay"**.
 | Each path's prompt from its own sector and dimensions (`SECTOR_SPECS`, no second list); automobile wording on the automobile path only | `build_prompts`, `path_dimensions`; the per-path tests |
 | The repeated weighted scores dropped; every key the parser reads kept | the shape test, the parser test |
 | `model_verdict` still kept before the hard bind | the parser test, both flag settings |
-| The replay's counts by path in the receipt, with its noise run | **waits for the owner's word** (above) |
+| The replay's counts by path in the receipt, with its noise run | **run 8 Dec**: the replay's section, at the end |
 | Fresh-session review | after the replay |
 
 ## Self-review [code inspection; not the fresh review]
@@ -165,3 +167,86 @@ prompt; none is added (a person cannot see the prompt).
 its window: a weekday 10:00-16:00 or 19:00-23:30 IST. Recorded by autopilot `1208-0908-p1`; FIX-042
 is `todo` again and STATE's `next_task`. The phase that runs it writes the counts here and sets the
 story to `review_required`.
+
+## The replay (step 1): run 8 Dec 2026, at the owner's word
+
+**Phase:** autopilot `1208-1103-p4`, code-server, Opus 5.5 at xhigh, Tue 8 Dec 2026 from 11:03
+IST, in the card's window (a weekday 10:00-16:00 IST). Box check "nothing new". The code is
+unchanged: `story/FIX-042` is still `1024edf`, and the review input below still holds.
+
+**What ran.**
+
+- `--emit` on `1024edf` (a detached worktree): a program of 30,930 bytes. Checked byte for byte
+  before the run: its old prompt is production's (`origin/main` `cbc00ed`; the prompt and the
+  aggregator are unchanged since `e507553`), its new one `story/FIX-042`'s. Production runs
+  Python 3.11 from `/app`.
+- **The plan first** (no `--yes`, read-only): **74 reports, not 100**: automobile 19, banking 20,
+  IT 11, renewable 4, generic 20. One per stock in the last 30 days (reports of 14 Nov to 7 Dec);
+  IT and renewable had fewer distinct stocks. 222 calls; estimate $0.52 at the 30 days' median
+  aggregator call, $0.61 at the 95th centile, $0.71 at most.
+- **The run, detached** on production instead of the docstring's piped form, so a dropped SSH
+  link could not lose a paid run: the program written to `/tmp` and fed on stdin from `/app`
+  (`setsid nohup sh -c 'python -u -B - --yes < /tmp/fix042_program.py > /tmp/fix042_out.txt'`),
+  so the product is found from the working folder as the tests hold. Progress was read from the
+  call log, read-only. Both `/tmp` files were removed once the output was copied.
+- **Spend, from the call log:** 222 calls as `replay_fix042:<arm>`, 222 succeeded; 522,713 tokens
+  in and 304,859 out, **about $0.49** at $0.435 and $0.87 a million. 11:06 to 11:41 IST (35
+  minutes). No report, score row, verdict-shadow row or data-health row was written.
+- The output (one row per report, no ticker) is raw production data, so it stays out of git
+  (evidence README): `analysis_data/fix042/` on the code-server holds `plan.txt`,
+  `run_output.txt`, `analysis.txt` (the recount below), `spend.txt`, `run_times.txt` and the
+  program.
+
+**The counts by path** [measured]. `old` is production's prompt, `old2` the same again (the
+model's own noise), `new` the per-path prompt. Scores are `final_score`; verdicts are the model's
+own, as `_parse` returns them before the hard bind (`run` binds only `verdict`, after
+`model_verdict` is kept, and never changes `final_score`).
+
+| Path | n | mean \|new−old\| | mean \|old2−old\| | mean new−old | 0.55 crossings new / old2 | BUY in or out new / old2 | other path's key old / new / old2 | output tokens, mean (largest), old → new |
+|---|---|---|---|---|---|---|---|---|
+| automobile | 19 | 0.0068 | 0.0025 | +0.0031 | 0 / 0 | 1 / 0 | 0 / 0 / 0 | 1,573 (1,901) → 1,172 (1,485) |
+| banking | 20 | 0.0051 | 0.0004 | +0.0001 | 0 / 0 | 1 / 1 | 1 / 0 / 1 | 1,450 (1,659) → 1,097 (1,268) |
+| IT | 11 | 0.0044 | 0.0006 | −0.0016 | 0 / 0 | 0 / 0 | 0 / 0 / 0 | 1,383 (1,654) → 1,117 (1,402) |
+| renewable | 4 | 0.0050 | 0.0050 | −0.0050 | 0 / 0 | 0 / 0 | 1 / 0 / 0 | 1,615 (1,717) → 1,286 (1,468) |
+| generic | 20 | 0.0048 | 0.0028 | −0.0043 | 0 / 0 | 1 / 0 | 0 / 0 / 0 | 1,481 (1,758) → 1,116 (1,397) |
+| **all** | **74** | **0.0054** | **0.0019** | **−0.0009** | **0 / 0** | **3 / 1** | **2 / 0 / 1** | **1,489 (1,901) → 1,134 (1,485)** |
+
+No arm had a failed call or an unusable answer (B-123's fallback): 0 of 222.
+
+**What it says** (n = 74; the bootstrap and the verdict table are in `analysis.txt`):
+
+- **The score barely moves** [measured]. The new prompt moves `final_score` by 0.0054 on
+  average, the model's own repeat by 0.0019. The excess is real but small (bootstrap 95%
+  interval 0.0011 to 0.0061) and has no direction (mean −0.0009, interval −0.0036 to +0.0017).
+  The largest single move is 0.050 (noise: 0.023). **No report crosses the 0.55 floor** in
+  either arm, though 37 of the 74 sit within 0.05 of it.
+- **A few verdicts move** [measured]. 5 of 74 change with the new prompt, all from NEUTRAL: 3 to
+  BUY (automobile, banking, generic) and 2 to SELL (banking, generic). The repeat changes 1
+  (banking, BUY to NEUTRAL). NEUTRAL falls from 44 (old) and 45 (old2) to 39. Too few to name a
+  direction [inferred].
+- **The wrong framing reaches the answer rarely** [measured]: 2 of 74 old answers name another
+  path's dimension key (1 banking, 1 renewable), 1 of the repeat's, none of the new. MOD-3 found
+  11 of 640 in production.
+- **The answers are a quarter shorter** [measured]: 1,489 to 1,134 output tokens on average
+  (−24%), the largest 1,901 to 1,485, further from the 2,048 cap at which an answer reads 0.5
+  and NEUTRAL (B-123). The automobile path shrinks as much as the others, so the saving is the
+  dropped repeat's, not the framing's [inferred].
+- **Stored against `old`:** the stored `final_score` differs from the `old` arm by 0.0037 on
+  average (0.0109 on automobile), the size of the noise: the replay rebuilds production's calls
+  faithfully [inferred].
+
+**For the decision.** The card held the change until this measure. It finds no harm: scores move
+within a hundredth, nothing crosses the floor, no answer is unusable, and the few verdict changes
+go both ways. The change removes the wrong framing (2 leaks in 74 to none) and a quarter of every
+answer's tokens. `1024edf` goes to the fresh review unchanged; the story is `review_required`.
+
+**For the reviewer.**
+
+- `story/FIX-042` no longer merges cleanly with `main` (checked with `git merge-tree`): the
+  generated map (`docs/architecture-map/TREES.md`, `atlas.html`, `index.html`, `model.json`) and
+  `tools/architecture_map/model/curated/atlas/M3.yaml` conflict. `TECHNICAL_DESIGN.md`,
+  `M3-research.md` and `M03-research.yaml` merge on their own. Resolve `M3.yaml`, then
+  regenerate the map and rebuild both pages (HANDOFF's standing rules).
+- FIX-043 (on `main`, `df6f9fa`) changed `unified_analyst.py`: a dimension with no data stays in
+  the outputs, errored `no_data`, so the aggregator still writes it EXCLUDED. That is what this
+  story's self-review assumed; `SECTOR_SPECS` is unchanged.

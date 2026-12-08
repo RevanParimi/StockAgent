@@ -63,6 +63,14 @@ standing elsewhere.
   folder's own `CLAUDE.md` measured nothing (a control showed the file was not loaded there) and
   is not used. No phase has started on the new file yet, so there is no live "after" figure; the
   next phase's call 2 should read about 51.0K.
+- **After, live** (autopilot `1208-1103-p4`, the first phase on the new file, read with
+  `autopilot/token_report.py`'s session reader): **call 1 47.5K**, against 48.9K-49.1K in the four
+  8 Dec phases before the cut, about 1.5K lower, as measured above. **Call 2 64.0K**, not the
+  51.0K expected. Account b's `continue` phases: on 7 Dec nine read 52.3K-52.6K at call 2 and
+  three 65.8K-71.3K (two early ones 38.9K-39.3K); all four 8 Dec phases before this one read
+  65.2K-70.2K. Inferred, not measured: about 13K comes from whether the claude.ai connectors'
+  tools (artifacts, docs, Railway) are announced before call 2, which varies by phase. The cut
+  holds; call 1 is the clean comparison.
 - **Parity (the owner's rule):** the cut removes only finished grants; standing rules and live
   grants are unchanged, and a doubtful one stayed.
 

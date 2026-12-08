@@ -1,10 +1,16 @@
-# Current handoff - 2026-12-08 (your 8 Dec words recorded; FIX-042's replay next)
+# Current handoff - 2026-12-08 (FIX-042's replay run; its fresh review next)
 
 ## Now
 
+- **FIX-042's replay ran 8 Dec**, at your word ([receipt](evidence/FIX-042-implementation.md)):
+  74 reports, 222 calls, about $0.49. The per-path prompt moves scores by 0.005 (the model's own
+  repeat: 0.002), nothing crosses the 0.55 floor, 5 of 74 verdicts change (3 to BUY, 2 to SELL),
+  answers are 24% shorter. **`review_required`**; its fresh review is next.
 - **HARNESS-1 done 8 Dec** ([receipt](evidence/HARNESS-1.md)): one guarded run at a time;
   `scripts/ci/push_window.py`; your `CLAUDE.md` 3.5 KB shorter (finished grants in
   `autopilot/CLAUDE-archive.md`). The runner waits out a refused suite from its next start.
+  The next phase's start: call 1 1.5K lower, as measured; call 2 64.0K, not 51.0K: call 2 swings
+  by about 13K between phases (52K or 65-71K, 7 and 8 Dec; receipt).
 - **Your 8 Dec words are recorded** (STATE, receipts, cards). New cards:
   [FIX-055](stories/FIX-055.md) (top-ups need a BUY; light at your word),
   [FIX-056](stories/FIX-056.md) (the anonymous reads; decision path), [FIX-057](stories/FIX-057.md)
@@ -13,8 +19,8 @@
   overfitting checklist). **ATLAS-7 done at 30; TOKEN-4 parked** (200K stays); `TOKEN-3-W1` removed.
 - **SA-042's channel is Discord:** the [runbook](../../modules/M12-witness-runbook.md)'s section 2
   is rewritten (phone notifications on all messages); guide 12-X says Discord. No code change.
-- **Next:** FIX-042's replay in its window (a weekday 10:00-16:00 or
-  19:00-23:30 IST), FIX-057, FIX-058, FIX-055, FIX-056, PR-012 stage 2 (R1-R5 first), HARNESS-2. After the
+- **Next:** FIX-042's fresh review (Opus; its branch conflicts with `main`'s map: receipt),
+  FIX-057, FIX-058, FIX-055, FIX-056, PR-012 stage 2 (R1-R5 first), HARNESS-2. After the
   14 Dec review (your 5 Dec order): PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read;
   then STATE order. Parallel phases wait until there is funding (your budget).
 - **Reads from 8 Dec 18:00 IST:** `FIX-040-W1`, `FIX-041-W1`, `FIX-050-W1` (due 10 Dec), and
@@ -35,7 +41,7 @@
   yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
 - **Git:** `origin/main` = `cbc00ed`, pushed by the runner 8 Dec 00:40 IST (Railway SUCCESS;
   `/health` 200; CI **green**, run 47899322754). Later commits wait for the 9 Dec 00:10 window.
-  FIX-042's code waits on `story/FIX-042`.
+  FIX-042's code waits on `story/FIX-042` (`1024edf`) for its review.
 
 ## Waits for you
 
@@ -91,6 +97,12 @@ phase brief lists due ones. `CLEAN-004-W1`, `FIX-017-W1`, `PR-043-W1` run to 18 
   automobile path; the unused weighted-score repeat is gone. 20 of the 32 story tests fail on
   the old code. The card's step 1 replay is built, not run (your word). TOKEN-1's card and
   STATE row added.
+
+## 8 Dec, late morning (autopilot): FIX-042's replay run
+
+- **Autopilot `1208-1103-p4`** ([receipt](evidence/FIX-042-implementation.md)): step 1 at your word,
+  detached on production, 11:06-11:41 IST. All 222 answers usable; another path's dimension named
+  in 2 of 74 old answers, none new. The code is unchanged; the story is `review_required`.
 
 ## 28 Nov, afternoon (autopilot): PR-038's re-read, an early fail
 

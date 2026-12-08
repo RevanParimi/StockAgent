@@ -7,6 +7,20 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## 3 Dec, late night (autopilot): FIX-042 built, its replay waits
+
+- **Autopilot `1203-2201-p5`** ([receipt](evidence/FIX-042-implementation.md)): each path's
+  aggregator prompt names its own stocks and dimensions; the automobile wording stays on the
+  automobile path; the unused weighted-score repeat is gone. 20 of the 32 story tests fail on
+  the old code. The card's step 1 replay is built, not run (your word). TOKEN-1's card and
+  STATE row added.
+
+## 8 Dec, late morning (autopilot): FIX-042's replay run
+
+- **Autopilot `1208-1103-p4`** ([receipt](evidence/FIX-042-implementation.md)): step 1 at your word,
+  detached on production, 11:06-11:41 IST. All 222 answers usable; another path's dimension named
+  in 2 of 74 old answers, none new. The code is unchanged; the story is `review_required`.
+
 ## 3 Dec, morning (autopilot): ATLAS-7 built, its search bar not met
 
 - **Autopilot `1203-0708-p2`** ([receipt](evidence/ATLAS-7.md)). Ask is in the page, with a packet

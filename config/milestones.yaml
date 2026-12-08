@@ -634,6 +634,16 @@ watches:
     deadline: 2026-12-10
     action: "STATE pending_production_checks, row FIX-050-W1, has the command and the pass rule."
 
+  - id: FIX-042-W1
+    story: FIX-042
+    title: "No non-automobile report names an automobile-only dimension, no aggregator answer at the 2,048 cap, no more unusable reports"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-16
+    due: 2026-12-16
+    deadline: 2026-12-18
+    action: "STATE pending_production_checks, row FIX-042-W1, has the command and the pass rule."
+
   - id: TOKEN-1-W1
     story: TOKEN-1
     title: "A phase on the new setup re-reads 27.5M tokens or fewer at the median"

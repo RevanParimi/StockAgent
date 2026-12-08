@@ -129,3 +129,12 @@ Base **`96b3a48`**. One commit holds the work and these records.
 
 **Diff digest** (sha256 of `git diff --cached --binary 96b3a48` without this receipt):
 `439e36333db3757c5408bd832b2018dafa1f2497d3c34e5b8d82e4131344b948`.
+
+## Accepted at 30 (8 Dec 2026)
+
+The owner's word, 8 Dec 2026 (CLAUDE.md section 9): **"accept ATLAS-7 at 30"**. The card's golden
+bar becomes 30 of 40 questions with the expected source in the top three (was 34); the guide built
+and tested on 3 Dec meets it, and nothing was built or changed for this. Light lane, accepted
+without a fresh-session review, on the full suite that last passed on `cbc00ed`, which carries it
+(the runner's pre-push run, 8 Dec 00:11 IST). Recorded by autopilot `1208-0908-p1`. "Keep 34"
+(search by meaning, a model) was not chosen. ATLAS-9 still waits for "retire the 3D map".

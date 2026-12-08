@@ -30,3 +30,8 @@ long context. Only a test shows which effect wins.
 ## Acceptance
 
 - The A/B table and the decision in the receipt; the full guarded suite and the guards pass.
+
+## Parked (8 Dec 2026)
+
+The owner's word, 8 Dec 2026 (CLAUDE.md section 9): **"park TOKEN-4"**. The 200K context budget
+stays. STATE scope `paused`: only the owner promotes it.

@@ -221,3 +221,9 @@ in the caller's shell. Nothing else in the autopilot folder says the A/B is runn
   added after the run; the guards and the tests that read the planning records ran again on the final tree.
 - Self-review of the whole diff (tests, comment, README line, records): no further change.
 
+
+## TOKEN-3-W1 removed (8 Dec 2026)
+
+The owner's word, 8 Dec 2026 (CLAUDE.md section 9): **"remove TOKEN-3-W1"**. Its STATE row moved to
+`STATE-history-archive.json` with status `closed`, and its `config/milestones.yaml` entry was
+removed in the same commit (autopilot `1208-0908-p1`). Nothing was left to read.

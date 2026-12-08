@@ -7,6 +7,15 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## 3 Dec, morning (autopilot): ATLAS-7 built, its search bar not met
+
+- **Autopilot `1203-0708-p2`** ([receipt](evidence/ATLAS-7.md)). Ask is in the page, with a packet
+  for Claude Code. The right source is in the top three for **30 of 40** golden questions (card:
+  34) and 19 of 30 the Opus check wrote. It read 34 before the check, which found design text
+  telling production facts (cut), sources too broad and synonyms tuned to the questions.
+- **A change to a technical-design section the writing cites needs the Atlas rebuilt** (a test
+  fails until then).
+
 ## 7 Dec, 19:38 (autopilot 1207-1933-p10): moved from the current section, for its size
 
 The watches note as it stood:

@@ -1,15 +1,16 @@
-# Runbook: the outside witness (Healthchecks.io → Telegram)
+# Runbook: the outside witness (Healthchecks.io → Discord)
 
 Card [SA-042](../planning/PI-2026-09/stories/SA-042.md); the operations deep dive is
 [M12-operations.md](M12-operations.md) (section 1.4). Owner decisions D1 (Healthchecks.io, free
-tier) and D2 (Telegram), 24 Sep 2026. **Every step here is yours**: an account, a chat and a
-production variable. No session does them for you.
+tier), 24 Sep 2026, and D2, the channel: **Discord** (owner, 8 Dec 2026; it replaces Telegram of
+24 Sep). **Every step here is yours**: an account, a Discord channel and a production variable. No
+session does them for you.
 
 ## What it is
 
 The watchdog lives inside the app, so it cannot say that the app, its scheduler or its alert path
 is gone. The witness is a machine outside: ten jobs check in with Healthchecks.io at the start and
-end of each run (`core/ops/witness.py`), and Healthchecks.io messages you on Telegram when a
+end of each run (`core/ops/witness.py`), and Healthchecks.io posts to your Discord channel when a
 check-in is **missing** (the job never ran, or never finished) or **says it failed**.
 
 - **What leaves the app:** the check's name and one status word, nothing else: `start`, `ok`,
@@ -25,19 +26,31 @@ check-in is **missing** (the job never ran, or never finished) or **says it fail
 2. Create a project, for example "StockAgent".
 3. Project **Settings** → **Ping key** → **Create**. Copy the key; it goes into Railway in step 4.
 
-## 2. Connect Telegram
+## 2. Connect Discord
 
-1. In the project: **Integrations** → **Telegram** → **Add Integration**.
-2. Follow its link to the Healthchecks.io bot in Telegram, press **Start**, and confirm the chat it
-   offers. A private chat with the bot is enough.
-3. On the integration's row, **Test!** sends a test message: it should reach your phone within a
-   minute. This is the production verification of the Telegram path (the card's first check).
+Healthchecks.io posts to a Discord channel through a channel webhook, its own Discord integration:
+no bot to run and no code here.
+
+1. **A channel of your own.** In Discord (the phone app or discord.com), sign in, then **+** (Add a
+   Server) → **Create My Own** → **For me and my friends**, named for example "StockAgent
+   alerts". Its `#general` channel will do, or add a text channel `#witness`. You need to be able
+   to manage the server's webhooks, which the server's creator can.
+2. In the Healthchecks.io project: **Integrations** → **Discord** → **Add Integration** →
+   **Connect Discord**. Discord asks which server and channel the webhook posts to: choose the
+   channel from step 1 and **Authorize**. Back on Healthchecks.io the integration's row names it.
+3. **Phone notifications for every message.** A webhook's message mentions nobody, so a channel
+   left at "Only @mentions" stays silent on the phone. In the Discord app on the phone, long-press
+   the channel (or open it and tap its name) → **Notification Settings** → **All Messages**. Make
+   sure the server is not muted and the phone's own settings allow Discord's notifications.
+4. On the integration's row, **Test!** sends a test message: it should reach your phone as a
+   notification within a minute, with the screen locked. This is the production verification of the
+   Discord path (the card's first check). Nothing on the phone means step 3 is not set yet.
 
 ## 3. Create the ten checks
 
 For each row: **Add Check**, set **Slug** to the name in the first column (exactly; it is what the
 app pings), choose **Cron**, paste the expression, set the time zone to **Asia/Kolkata**, set the
-grace time, and turn on the Telegram integration for it.
+grace time, and turn on the Discord integration for it.
 
 Cron here is standard cron: the fifth field counts **0 = Sunday, 1-5 = Monday to Friday** (the
 app's own scheduler uses named days; the times below are the same).

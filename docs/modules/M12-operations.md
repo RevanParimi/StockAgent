@@ -89,10 +89,10 @@ something goes wrong
 ├── a web request crashes ................. console and its archive only (B-95)
 ├── a background thread crashes ........... Railway's log only (B-95)
 └── one of 10 critical jobs does not run,
-    does not finish, or ends partial/failed  Healthchecks.io ─► Telegram (SA-042; off until
+    does not finish, or ends partial/failed  Healthchecks.io ─► Discord (SA-042; off until
                                              HC_PING_KEY is set)
 every notice goes to the owner alone: Inbox record, push, email (email failing since 26 Nov);
-the witness's messages come from outside the app, by Telegram
+the witness's messages come from outside the app, in a Discord channel
 ```
 
 A job that **catches** its own error and returns `failed` raises no crash alert
@@ -198,10 +198,10 @@ review's partial-output alert reports too.
   Healthchecks.io at the start and end of each run, through the job wrapper's hooks
   (`job_runs.py`, `core/ops/witness.py`). `ok` and a gated run ping success (`ok`,
   `skipped:gate`); `partial` and `failed` ping `/fail` with a status word such as
-  `partial:ladders 0/5`. Healthchecks.io messages Telegram when a ping is missing or says fail,
+  `partial:ladders 0/5`. Healthchecks.io posts to Discord when a ping is missing or says fail,
   so it works with the app, its scheduler and email all down. Only the check's slug and the
   word leave the app; one sender thread, one try, 3 s, never retried, never in the job's way.
-  **Off until `HC_PING_KEY` is set**; the account, the Telegram chat and the variable are
+  **Off until `HC_PING_KEY` is set**; the account, the Discord channel and the variable are
   yours: [runbook](M12-witness-runbook.md).
 
 ### 1.5 Backups (12.4) **[C][M]**
@@ -408,7 +408,7 @@ the credits alert does (`ops_alerts.py::_last_reading`).
 
 | Failure | What tells you | What does not |
 |---|---|---|
-| The scheduler does not start, or its worker dies | the outside witness, once `HC_PING_KEY` is set: its checks go DOWN on Telegram | `/health` stays `ok` (B-107, SA-029) |
+| The scheduler does not start, or its worker dies | the outside witness, once `HC_PING_KEY` is set: its checks go DOWN in Discord | `/health` stays `ok` (B-107, SA-029) |
 | A job raises | `job_runs` `failed`; a critical alert | |
 | A job catches its error | `job_runs` `failed`; the backlog, for 2 days | no alert of its own (SA-034) |
 | A job does not run at all (a redeploy across its time, say) | the witness, for its ten jobs and once its key is set; else nothing until an output ages (backup: two nights) | the other jobs (SA-034) |

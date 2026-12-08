@@ -107,3 +107,10 @@ Serper searches for news. Commands (production first, then here):
     python scripts/role_bench.py decide --run ... --labels analysis_data/pr012/labels.json --scores ...
 
 Not accepted: stage 1 awaits its fresh-session review (AGENTS.md step 4, decision path).
+
+## The owner's word (8 Dec 2026)
+
+**"run the PR-012 bench"** (CLAUDE.md section 9, given 8 Dec; about $0.50, capped at $3), by the
+card's rules: stage 2 starts with R1 to R5 on `story/PR-012`, then the collection, labels by a
+session that did not build the bench, and the run. The owner's blind scoring of the 10
+explanations stays the owner's step. Recorded by autopilot `1208-0908-p1`; PR-012 is `todo`.

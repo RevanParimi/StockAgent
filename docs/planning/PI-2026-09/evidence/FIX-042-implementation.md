@@ -158,3 +158,10 @@ answers at 2,048 or more. Pass: no non-automobile report names an automobile-onl
 
 Above. The PDF is not rebuilt (AGENTS.md). No human testing case covers the aggregator's
 prompt; none is added (a person cannot see the prompt).
+
+## The owner's word (8 Dec 2026)
+
+**"run the FIX-042 replay"** (CLAUDE.md section 9, given 8 Dec; about $0.70, 300 model calls), in
+its window: a weekday 10:00-16:00 or 19:00-23:30 IST. Recorded by autopilot `1208-0908-p1`; FIX-042
+is `todo` again and STATE's `next_task`. The phase that runs it writes the counts here and sets the
+story to `review_required`.

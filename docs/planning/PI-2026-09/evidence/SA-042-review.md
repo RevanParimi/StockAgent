@@ -151,3 +151,16 @@ and the runner runs it on the exact commit before any push.
   key is set, 7 days; every recorded run of the ten jobs has its start and result ping, no false
   DOWN, no `[witness]` warning.
 - **B-214** (L1).
+
+## The channel: Discord (8 Dec 2026)
+
+The owner, 8 Dec 2026 (CLAUDE.md section 9): **SA-042's channel is Discord, not Telegram** (it
+replaces D2 of 24 Sep). Healthchecks.io stays the witness and posts to a Discord channel webhook,
+its own integration. The [runbook](../../../modules/M12-witness-runbook.md)'s section 2 is
+rewritten for Discord, with the step that sets the channel's phone notifications to all messages;
+guide case 12-X and M12's operations page say Discord. No code change: `core/ops/witness.py`
+sends only to Healthchecks.io. The design text (`TECHNICAL_DESIGN.md`), the architecture map's
+curated M12 text and `witness.py`'s docstring still say Telegram: they change with the next story
+that rebuilds the Atlas or touches the witness (the Atlas embeds the design text). The sign-ups,
+the webhook and `HC_PING_KEY` stay the owner's steps; `SA-042-W1` reads after the key is set.
+Recorded by autopilot `1208-0908-p1`.

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "pi": "PI-2026-09",
-  "updated_at": "2026-12-07",
+  "updated_at": "2026-12-08",
   "baseline_commit": "9a805878ed19c0cda7833d5b897ac05ee407436d",
   "audit": {
     "status": "complete",
@@ -9,20 +9,11 @@
     "production_modified": false
   },
   "active_task": null,
-  "next_task": null,
-  "next_phase": "7 Dec 19:38: PR-042-W1, PR-047-W1, PR-017-W1, FIX-047-W1 read and passed; PR-042, PR-017, FIX-047 verified. Asked the owner: should a top-up need the model's BUY (B-42, trigger seen). Next: FIX-040-W1 and FIX-041-W1 from 18:00 IST Tue 8 Dec (due 10 Dec), then the reads due 14 Dec (LOG-2-W2, W3, PR-007-W1, SA-035-W2, W3), then the next ready story while P3 waits for the 14 Dec review. PR-012 stage 2, FIX-042, TOKEN-4, ATLAS-7 wait for the owner. Read HANDOFF.md.",
+  "next_task": "FIX-042",
+  "next_phase": "8 Dec 09:45: the owner's 8 Dec words recorded (HANDOFF 'Now'). Next: FIX-042's replay, the owner's word given (a weekday 10:00-16:00 or 19:00-23:30 IST; outside it take the next ready card). Then in STATE order: HARNESS-1 (go ahead 09:06), FIX-057 (B-172), FIX-058 (B-173), FIX-055 (top-ups need a BUY), FIX-056 (anonymous reads), PR-012 stage 2 (R1-R5 first), HARNESS-2. Reads from 18:00 IST: FIX-040-W1, FIX-041-W1, FIX-050-W1 (due 10 Dec) and email after the owner's SMTP deploy (B-156). P3 after the 14 Dec review.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-053-W1", "story": "FIX-053", "due_ist": "a week after the first push that carries FIX-053 (576409a; the window from Tue 8 Dec 2026 00:10, so from Tue 15 Dec); deadline Fri 18 Dec 2026", "status": "pending", "check": "Read-only (evidence/FIX-053-review.md, 'Decision and follow-up'): analysis_data/fix053/promote_probe.py piped through railway ssh (counts only; write it again from the receipt if missing), and one anonymous GET /discovery/shelf. Pass: (a) the deployed revision contains 576409a; (b) the anonymous read answers 401 (sign-in still required); (c) shelf_events.jsonl holds no 'promoted' event by a member's account since the deploy. Fail: a FIX card.", "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/FIX-053-review.md (a 'Production' section) and STATE/HANDOFF"},
-    {
-      "id": "FIX-054-W1",
-      "story": "FIX-054",
-      "due_ist": "after the first push that carries FIX-054 (the window from Tue 8 Dec 2026 00:10), once CI has finished (about 20 minutes); deadline Thu 10 Dec 2026",
-      "status": "pending",
-      "check": "Read-only, no token: python scripts/ci/check_github_ci.py (the commit at origin/main). Pass: exit 0, GREEN, for the pushed commit, and /health 200 after its deploy. Red: record every annotation it prints and make the fix the next work (AGENTS.md). Exit 2: no verdict yet, read again later.",
-      "trigger": "The first continue after that push.",
-      "record_in": "docs/planning/PI-2026-09/evidence/FIX-054.md (a 'Measured' section) and STATE/HANDOFF"
-    },
     {
       "id": "PR-040-W1",
       "story": "PR-040",
@@ -410,15 +401,6 @@
       "record_in": "docs/planning/PI-2026-09/evidence/TOKEN-1.md and STATE/HANDOFF"
     },
     {
-      "id": "TOKEN-3-W1",
-      "story": "TOKEN-3",
-      "due_ist": "at the owner's word 'remove TOKEN-3-W1' (settled 7 Dec 2026, nothing is left to read); deadline Thu 31 Dec 2026",
-      "status": "pending",
-      "check": "Nothing to read. TOKEN-3 closed 7 Dec: the owner replaced its A/B with TOKEN-5's replay, parity was not proven, LEAN_START stays off (evidence/TOKEN-3.md, 'Close'). This row and its config/milestones.yaml entry wait only for the owner's word to be removed.",
-      "trigger": "The owner says 'remove TOKEN-3-W1': move this row to STATE-history-archive.json with status closed and remove the registry entry, in one commit.",
-      "record_in": "docs/planning/PI-2026-09/evidence/TOKEN-3.md and STATE/HANDOFF"
-    },
-    {
       "id": "TOKEN-2-W1",
       "story": "TOKEN-2",
       "due_ist": "after five autopilot phases that began from the first autopilot.sh start after TOKEN-2's commit: from Mon 7 Dec 2026; deadline Sun 20 Dec",
@@ -466,9 +448,9 @@
     {
       "id": "SA-042-W1",
       "story": "SA-042",
-      "due_ist": "from the day the owner sets HC_PING_KEY in Railway (the runbook's steps 1 to 4, after the owner's answer on the channel), for 7 days; due Mon 14 Dec 2026 for a look at whether it is set; deadline Fri 15 Jan 2027 (not set by then: extend with a dated reason, or close at the owner's word)",
+      "due_ist": "from the day the owner sets HC_PING_KEY in Railway (the runbook's steps 1 to 4; the channel is Discord, the owner's answer of 8 Dec 2026), for 7 days; due Mon 14 Dec 2026 for a look at whether it is set; deadline Fri 15 Jan 2027 (not set by then: extend with a dated reason, or close at the owner's word)",
       "status": "pending",
-      "check": "Needs the owner first: the account, the ten checks, Telegram's Test! message on the phone, and HC_PING_KEY. Then read-only (evidence/SA-042-review.md, 'Decision and follow-up'): the ten checks' pages on Healthchecks.io (the owner), and GET /scheduler/status's last_runs beside them, or a railway ssh probe that prints counts only: telemetry.db job_runs rows of the ten jobs, the console archive's '[witness]' lines, and whether HC_PING_KEY is set (true or false, never the key or a URL). Pass, over 7 days: every recorded run of the ten jobs has a start and a result ping with the matching word (ok, skipped:gate, or /fail with its reason for a partial or failed row); no check DOWN without a job_runs row that is late, missing, partial or failed; no '[witness]' warning (a dropped ping, an HTTP status, a ping not queued). Fail: a false DOWN from a grace too short (lengthen it in Healthchecks.io, no code), a missing ping for a recorded run, or a dropped one: a FIX card or a BACKLOG entry.",
+      "check": "Needs the owner first: the account, a Discord channel with its phone notifications set to all messages (the owner's channel, 8 Dec 2026), the ten checks, Discord's Test! message on the phone, and HC_PING_KEY. Then read-only (evidence/SA-042-review.md, 'Decision and follow-up'): the ten checks' pages on Healthchecks.io (the owner), and GET /scheduler/status's last_runs beside them, or a railway ssh probe that prints counts only: telemetry.db job_runs rows of the ten jobs, the console archive's '[witness]' lines, and whether HC_PING_KEY is set (true or false, never the key or a URL). Pass, over 7 days: every recorded run of the ten jobs has a start and a result ping with the matching word (ok, skipped:gate, or /fail with its reason for a partial or failed row); no check DOWN without a job_runs row that is late, missing, partial or failed; no '[witness]' warning (a dropped ping, an HTTP status, a ping not queued). Fail: a false DOWN from a grace too short (lengthen it in Healthchecks.io, no code), a missing ping for a recorded run, or a dropped one: a FIX card or a BACKLOG entry.",
       "trigger": "The owner's word that the key is set, or the first continue that finds the witness's pings recorded; the reads are read-only (the owner's standing word of 28 Nov, CLAUDE.md section 9).",
       "record_in": "docs/planning/PI-2026-09/evidence/SA-042-review.md (a 'Production' section) and STATE/HANDOFF"
     },
@@ -3681,25 +3663,19 @@
       "points": 5,
       "priority": "P1",
       "scope": "planned",
-      "status": "blocked",
+      "status": "done",
       "origin": "The owner's word of 29 Nov 2026 in a manual session: the 3D map 'looks more artificial', 'put planning and design as priority and then code'; on the brainstorm docs/architecture-map/ATLAS-BRAINSTORM.md: 'your recommendation looks good, go ahead and create tasks, approved' (every recommendation of its section 11)",
-      "depends_on": [
-        "ATLAS-4",
-        "ATLAS-5",
-        "ATLAS-6"
-      ],
+      "depends_on": ["ATLAS-4", "ATLAS-5", "ATLAS-6"],
       "lane": "light",
       "review_lane": "light: a developer documentation page (docs/architecture-map, tools/architecture_map); nothing the app runs, ships or reads; no buy, sell, size or grade; Sonnet builds, an Opus subagent checks; accepted in its own conversation on the full suite and the guards (AGENTS.md step 4)",
-      "sequencing_note": "Owner, 29 Nov 2026: design first, and the Atlas ahead of the rest of the planned queue; dated production checks keep their dates.",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/ATLAS-7.md",
       "routed_findings": "Opus check of the diff and golden set (3 Dec): accept after fixes; the design text embedded told production facts, three expected sources too broad, synonyms tuned to the questions, a stemmer fault, off-topic questions shown passages: all fixed. After the fixes the card's search bar is not met (30 of 40)",
       "review_receipt": null,
       "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_applicable",
-        "evidence": "A developer documentation page (docs/architecture-map); nothing the app runs or ships."
-      },
-      "blocked_reason": "The card's golden bar is not met: the expected source is in the top three for 30 of 40 questions (card: at least 34) after the Opus check's fixes; the guide is built, tested and committed. Waits for the owner's word: 'accept ATLAS-7 at 30' (recommended) closes it; 'keep 34' needs search by meaning (a model) as a new card. ATLAS-8 and other ready cards proceed meanwhile."
+      "production_verification": {"status": "not_applicable", "evidence": "A developer documentation page (docs/architecture-map); nothing the app runs or ships."},
+      "owner_decision": "The owner, 8 Dec 2026 (CLAUDE.md section 9): 'accept ATLAS-7 at 30'. The card's golden bar becomes 30 of 40 (was 34); the guide built and tested 3 Dec meets it. Accepted on that word, light lane, without a fresh-session review; the full suite last passed on cbc00ed, which carries it (the runner's pre-push run, 8 Dec 00:11 IST).",
+      "blocked_reason": null,
+      "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
     {
       "id": "ATLAS-8",
@@ -3907,7 +3883,7 @@
       "points": 3,
       "priority": "P1",
       "scope": "planned",
-      "status": "blocked",
+      "status": "todo",
       "origin": "MOD-3, 1 Dec 2026 (autopilot 1201-0717-p4): one aggregator prompt says every stock is an Indian automobile stock with nine automobile analysts; that call writes final_score and model_verdict. 640 of 770 analyses in 30 days were not automobile; 11 of their reports name an automobile-only dimension. The effect on scores is not measured.",
       "depends_on": [],
       "lane": "decision path",
@@ -3920,7 +3896,7 @@
         "status": "not_started",
         "evidence": null
       },
-      "blocked_reason": "Step 1's paired replay spends model calls and waits for the owner's word ('run the FIX-042 replay'): 300 calls of the reasoning model on 100 stored reports (20 a path; old, old again, new), about $0.70, about 45 minutes, a weekday 10:00-16:00 or 19:00-23:30 IST. Steps 2 and 3 are built on story/FIX-042 (1024edf). After the run its counts go in the receipt and the story is review_required. Another ready card may proceed meanwhile."
+      "blocked_reason": "The owner's word was given 8 Dec 2026 ('run the FIX-042 replay', CLAUDE.md section 9). Step 1's paired replay (300 calls of the reasoning model on 100 stored reports, about $0.70, about 45 minutes) runs only on a weekday 10:00-16:00 or 19:00-23:30 IST; outside it another ready card proceeds. Steps 2 and 3 are built on story/FIX-042 (1024edf). After the run its counts go in the receipt and the story is review_required."
     },
     {
       "id": "TOKEN-1",
@@ -4072,8 +4048,8 @@
       "sprint": "routed",
       "points": 2,
       "priority": "P1",
-      "scope": "planned",
-      "status": "blocked",
+      "scope": "paused", "scope_note": "Parked at the owner's word, 8 Dec 2026 ('park TOKEN-4'; CLAUDE.md section 9): the 200K context budget stays. Promoted only by the owner.",
+      "status": "todo",
       "origin": "The owner, 5 Dec 2026 ('write them in stories'; 'on test, don't wait for me for anything'; project CLAUDE.md section 9): card autopilot/cards/TOKEN-4.md, copied to stories/TOKEN-4.md by autopilot 1205-2250-p4.",
       "depends_on": [
         "TOKEN-3"
@@ -4087,7 +4063,7 @@
         "status": "pending_observation",
         "evidence": "Not built."
       },
-      "blocked_reason": "Waits for the owner's word (7 Dec): its A/B would run live stories at 250K, a setup whose parity is not proven, against the owner's 7 Dec rule 'when parity is not proven, keep the full setup', and 4 stories a side cannot prove it. 'park TOKEN-4' (recommended) or 'run TOKEN-4'. Silence keeps the 200K budget."
+      "blocked_reason": null
     },
     {
       "id": "TOKEN-5",
@@ -4150,8 +4126,122 @@
       "review_receipt": "docs/planning/PI-2026-09/evidence/SA-042-review.md",
       "reviewed_revision": "539d33b (merged to main as 0a39fc7)",
       "production_verification": {
-        "status": "pending_deployment",
-        "evidence": "Accepted 6 Dec 2026 by its fresh review; merged as 0a39fc7, not deployed: it goes out with the runner's next push of main in a job-free window (the full suite first; next 00:10 IST Mon 7 Dec). Deployed, it stays off until the owner sets HC_PING_KEY (runbook docs/modules/M12-witness-runbook.md; the owner's answer on the channel first). SA-042-W1 reads the first 7 days after the key is set."
+        "status": "pending_observation",
+        "evidence": "Accepted 6 Dec 2026 by its fresh review; merged as 0a39fc7 and deployed with 5289edd (7 Dec 05:58 IST). Off until the owner sets HC_PING_KEY. The channel is Discord (the owner, 8 Dec 2026; it replaces Telegram of 24 Sep): runbook docs/modules/M12-witness-runbook.md section 2, rewritten 8 Dec. SA-042-W1 reads the first 7 days after the key is set."
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "HARNESS-1",
+      "title": "Retire the finished grants, and turn prose rules into checks (first: one full suite at a time)",
+      "story": "docs/planning/PI-2026-09/stories/HARNESS-1.md",
+      "sprint": "routed",
+      "points": 2,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner, 8 Dec 2026 (CLAUDE.md section 9): 'HARNESS-1 (light): retire the finished grants from this file, and turn prose rules into checks (first: a lock so guarded_suite.py refuses a second full suite). Measure the context at call 2 before and after (parity rule)'; 09:06 IST: 'go ahead'. Card written by autopilot 1208-0908-p1.",
+      "depends_on": [],
+      "lane": "light",
+      "review_lane": "light: the autopilot's harness, the suite's guard and the owner's instruction file (no buy, sell, size, grade, ledger or access change); accepted in its own conversation on the full suite and the guards (AGENTS.md step 4)",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "The code-server's harness and the suite's guard; nothing the app runs or ships."
+      },
+      "sequencing_note": "Owner, 8 Dec 2026: 'go ahead' (09:06 IST). After FIX-042's replay. Edits outside the StockAgent folder go last in the phase (a permission prompt can hold an unattended phase).",
+      "blocked_reason": null
+    },
+    {
+      "id": "FIX-057",
+      "title": "A dead channel, a missing brief or a stuck queue is named to the owner in words",
+      "story": "docs/planning/PI-2026-09/stories/FIX-057.md",
+      "sprint": "routed",
+      "points": 3,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "BACKLOG B-172 (MOD-9, 2 Dec 2026; MOD-12, 3 Dec); the owner, 8 Dec 2026 (CLAUDE.md section 9): B-172 and B-173 go next among the light fixes, without waiting for the mail fix. Card written by autopilot 1208-0908-p1.",
+      "depends_on": [],
+      "lane": "light",
+      "review_lane": "light: delivery and the watchdog's notices (no buy, sell, size, grade, ledger or access change); accepted in its own conversation on the full suite and the guards (AGENTS.md step 4)",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "FIX-058",
+      "title": "\"Delivered\" means delivered, and a short outage does not kill a message",
+      "story": "docs/planning/PI-2026-09/stories/FIX-058.md",
+      "sprint": "routed",
+      "points": 2,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "BACKLOG B-173 (MOD-9, 2 Dec 2026, reproduced); the owner, 8 Dec 2026 (CLAUDE.md section 9): B-172 and B-173 go next among the light fixes. Card written by autopilot 1208-0908-p1.",
+      "depends_on": [],
+      "lane": "light",
+      "review_lane": "light: delivery records and retries (no buy, sell, size, grade, ledger or access change); accepted in its own conversation on the full suite and the guards (AGENTS.md step 4)",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "sequencing_note": "After FIX-057 (its pair).",
+      "blocked_reason": null
+    },
+    {
+      "id": "FIX-055",
+      "title": "A top-up needs the model's BUY",
+      "story": "docs/planning/PI-2026-09/stories/FIX-055.md",
+      "sprint": "routed",
+      "points": 2,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "BACKLOG B-42 (PR-047's fresh review, L1, 26 Nov 2026; trigger seen 7 Dec in PR-047-W1: 3 of 11 ADD fills since 2 Dec on a NEUTRAL model verdict); the owner, 8 Dec 2026 (CLAUDE.md section 9): 'top-ups need a BUY' (an ADD of a holding needs the model's BUY); 'A light FIX card; usual gates'. Card written by autopilot 1208-0908-p1.",
+      "depends_on": [],
+      "lane": "light",
+      "review_lane": "light at the owner's word (8 Dec 2026, CLAUDE.md section 9: 'A light FIX card; usual gates'): AGENTS.md would put a change to what is bought on the decision path, and the owner set the lane; the rule only takes buys away. Sonnet builds, an Opus subagent checks; accepted in its own conversation on the full suite and the guards",
+      "owner_decision": "The owner, 8 Dec 2026: 'top-ups need a BUY' (B-42), as a light FIX card with the usual gates.",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "FIX-056",
+      "title": "Anonymous callers cannot read an account's stocks",
+      "story": "docs/planning/PI-2026-09/stories/FIX-056.md",
+      "sprint": "routed",
+      "points": 2,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "BACKLOG B-178 (MOD-10, 2 Dec 2026, measured on production: 21 watchlist stocks and 33 'held' origins read anonymously); the owner, 8 Dec 2026 (CLAUDE.md section 9): 'fix the anonymous reads first' (the narrow FIX; SA-032 stays stretch). Card written by autopilot 1208-0908-p1.",
+      "depends_on": [],
+      "lane": "decision path",
+      "review_lane": "decision path: who can read an account's data (AGENTS.md step 4); implementation on story/FIX-056 stops at review_required; a fresh-session review",
+      "owner_decision": "The owner, 8 Dec 2026: 'fix the anonymous reads first' (B-178), the narrow fix; SA-032 stays stretch.",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
       },
       "blocked_reason": null
     },
@@ -4482,8 +4572,8 @@
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
-        "status": "pending_observation",
-        "evidence": "Accepted 7 Dec 2026 (autopilot 1207-0639-p10), not pushed. FIX-054-W1 reads GitHub CI and /health after the push that carries it."
+        "status": "verified",
+        "evidence": "FIX-054-W1 passed 8 Dec 2026 09:11 IST (autopilot 1208-0908-p1): GitHub CI GREEN on cbc00ed (run 47899322754), which carries c8d3cdd; deployed by the runner's push at 00:40 IST (Railway 446c91e7 SUCCESS); /health 200. The row is in STATE-history-archive.json."
       },
       "blocked_reason": null
     },
@@ -4519,7 +4609,7 @@
       "points": 3,
       "priority": "P2",
       "scope": "planned",
-      "status": "blocked",
+      "status": "todo",
       "origin": "docs/audit/2026-10-11-product-results-review.md",
       "depends_on": [
         "PR-007"
@@ -4534,7 +4624,32 @@
         "status": "not_started",
         "evidence": null
       },
-      "blocked_reason": "Stage 1 (the bench) accepted 7 Dec by its fresh review (merged as b49a2f9). Stage 2 waits for the owner's word ('run the PR-012 bench'): first R1 to R5 of the card's routed input, with tests, on story/PR-012; then the collection, labels by a session that did not build the bench, the run, the owner's blind scores, decide, config, a fresh review. Another ready card may proceed meanwhile."
+      "blocked_reason": "The owner's word was given 8 Dec 2026 ('run the PR-012 bench', CLAUDE.md section 9; about $0.50, capped at $3, by the card's rules). Stage 2: first R1 to R5 of the card's routed input, with tests, on story/PR-012; then the collection, labels by a session that did not build the bench, the run, the owner's blind scores of 10 explanations (the owner's step), decide, config, a fresh review."
+    },
+    {
+      "id": "HARNESS-2",
+      "title": "A frozen set of replay stories that checks the agent's behaviour",
+      "story": "docs/planning/PI-2026-09/stories/HARNESS-2.md",
+      "sprint": "routed",
+      "points": 3,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner, 8 Dec 2026 (CLAUDE.md section 9): 'HARNESS-2 (research): after TOKEN-5, a small frozen set of replay stories with behaviour checks, run whenever the harness changes.' Graphify: no live use, a research arm only, by the parity rule. Card written by autopilot 1208-0908-p1.",
+      "depends_on": [
+        "TOKEN-5"
+      ],
+      "lane": "light",
+      "review_lane": "light, research: the autopilot's harness in scratch copies (never pushes, never production); accepted in its own conversation on the full suite and the guards; results in the token study",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "Research on the code-server's harness, in scratch copies; nothing the app runs or ships."
+      },
+      "sequencing_note": "After HARNESS-1 and PR-012 in the queue.",
+      "blocked_reason": null
     },
     {
       "id": "FIX-014",
@@ -6196,46 +6311,6 @@
       "event": "OWNER REQUEST (a manual session on the code-server, about 05:45-06:00 IST): the architecture walkthrough as one Markdown file, with the map's phases and where the work stands, 'add this into B-12, asking to commit and push this as well'. Committed as docs/architecture-map/walkthrough-2026-11-26.md (the seed's trees word for word, the 22-23 Nov discussion notes, MAP-001 to MAP-005, the 26 Nov status); B-12's phase pushes it with its own work and confirms it on origin/main. MAP-001 keeps it as the owner's dated reading copy. No status, order or points changed."
     },
     {
-      "date": "2026-11-23",
-      "event": "MAP-002 to MAP-005 cards amended (manual session, code-server, about 08:15 IST; Claude under CLAUDE.md section 2, after the owner asked whether two tools judged a fit had been added to the map stories). MAP-002 writes docs/architecture-map/DESIGN.md (the map's own look, DESIGN.md format, no brand copied) and UI-CHECKLIST.md (Vercel's Web Interface Guidelines in our words at a recorded commit, never fetched at build or test time) before drawing; keyboard-only and visible-focus checks join its Playwright test. MAP-003 and MAP-004 follow both for what they add; MAP-005 passes the checklist over the whole map. Design: 'Look and usability'. No status, order or points changed; the owner may drop either file."
-    },
-    {
-      "date": "2026-11-23",
-      "event": "PR-015 PUSHED AND DEPLOYED (autopilot 1123-0344-p4): main b9578e5..4c7f611 (84887d4 PR-017's deploy record, 31521a2 merge, 4c7f611 records) pushed at about 04:07 IST Mon 23 Nov, inside the window and after the Monday 03:00-04:00 hold, after the full suite on 4c7f611 (6,997 passed / 5 skipped / 1 xfailed / 0 failed, 9m45s, worktree); Railway 5f33208f SUCCESS on 4c7f611 (5f69280a removed); /health 200 at 04:07:51 IST. PR-015 reads pending_observation; KT section 1 records it. The 16:30 review of Mon 23 Nov is the first the evidence rule decides; PR-015-W1 from Tue 24 Nov."
-    },
-    {
-      "date": "2026-11-23",
-      "event": "PR-015 MERGED -> ACCEPTED -> done (light rollout, no fresh-session review; autopilot 1123-0344-p4, code-server, from about 03:44 IST, at the owner's word of 18 Nov about 07:05 IST; receipt evidence/PR-015-rollout.md, Conversation 2). Input story/PR-015 = 12b7901, digest 9501379b verified. Merged into main as 31521a2: KT conflicts in sections 1, 3, 4 and 11 (all from stories merged since the branch) kept both sides; one section 6 sentence corrected (2 holdings when the owner decided). Focused 306 passed; full suite on 31521a2 6,997 passed / 5 skipped / 1 xfailed / 0 failed (9m42s, worktree); check_kt_docs errors []. advisor.exit_rule: evidence acts from the first 16:30 review after the deploy. PR-015-W1 added; next_task PR-047, B-12 first (its trigger, this merge, is met). Push in this window after the full suite on the records commit."
-    },
-    {
-      "date": "2026-11-23",
-      "event": "PR-017 PUSHED AND DEPLOYED (autopilot 1123-0159-p3): main 61b7305..b9578e5 (d41c439 merge, d7a6dc4 reviewer's tests, b9578e5 records) pushed at about 02:40 IST Mon 23 Nov, inside the window, after the full suite on b9578e5 (first run 1 failed: tests/unit/test_member_screens_pr040.py::test_member_browser_suite subtest 8 under load, passed alone in 72 s, no frontend file changed since aeb38b9; rerun 6,997 passed / 5 skipped / 1 xfailed / 0 failed, 8m48s); Railway 5f69280a SUCCESS on b9578e5 (53352126 removed); /health 200 at 02:41:34 IST. PR-017 reads pending_observation; KT section 1 records it. Tonight's 23:45 audit is the first to run the idea lanes (stored screens only until Sat 28 Nov)."
-    },
-    {
-      "date": "2026-11-23",
-      "event": "PR-017 fresh review -> ACCEPTED -> done (autopilot 1123-0159-p3, code-server, from about 01:59 IST, inside the push window; receipt evidence/PR-017-review.md). Input 1b01f80 / c735410f, manifest 95e5ccc8 verified. The card's example traced from the dive to the auditor's row and every reader of the store (advice report, breaches, watchdog, the scorecard's shelf and advice lines). Reviewer cases RV1-RV8; 13 mutants, 11 caught (the story tests alone 6). Focused 195 passed at 1b01f80, 339 at the merge; full suite on d7a6dc4 6,994 passed / 8 skipped / 1 xfailed / 0 failed (3m44s, worktree). Findings: five low: L1 test gaps fixed by the reviewer's tests (d7a6dc4); B-33 (L2 the seed's covered days after a dive-less run, L5 seeded dives of another company), B-34 (L3 an empty or late NSE list is never graded), B-35 (L4 'screen only' holds candidates dived the month before). Merged into main as d41c439 (FIX-033's conflicts kept both sides; the end-to-end test's stub takes exact_symbol); KT section 7 names L3 and L4. PR-017-W1 added. Push pending to a window."
-    },
-    {
-      "date": "2026-11-23",
-      "event": "RUNNER PUSH: 61b7305 (FIX-033's deploy record, docs only) pushed by the autopilot runner at 01:59 IST Mon 23 Nov after the full suite on it; Railway 53352126 SUCCESS; /health 200 at 02:18 IST (read and recorded by autopilot 1123-0159-p3)."
-    },
-    {
-      "date": "2026-11-23",
-      "event": "FIX-033 PUSHED AND DEPLOYED (autopilot 1123-0126-p2): main a108ade..aeb38b9 (9875e9a merge + aeb38b9 records) pushed at about 01:49 IST Mon 23 Nov, inside the window, after the full suite on aeb38b9 (6,961 passed / 5 skipped / 1 xfailed / 0 failed, 7m57s; on 9875e9a in a worktree 6,958 / 8 / 1 / 0, 3 more skipped there); Railway 1b5e318b SUCCESS by 01:50 (commit aeb38b9; 92433fa9 replaced); /health 200 at 01:50:12 IST. FIX-033 and PR-046 (live since the runner's 00:29 push, d611ce83) read pending_observation; KT section 1 records it. FIX-033-W1 from today's 16:30 review; Sat 28 Nov for the shelf."
-    },
-    {
-      "date": "2026-11-23",
-      "event": "FIX-033 fresh review -> ACCEPTED -> done (autopilot 1123-0126-p2, code-server, from about 01:26 IST, inside the push window; receipt evidence/FIX-033-review.md). Input a3a2116 / 8f92bf60, manifest 36ce5e97 verified. The 14 Nov path traced again: an exact listed symbol is analysed as itself (no model, no web search), every door reads the stamped candidate list, the ledger is read in file order. Reviewer cases RV1-RV5 (50: a share-count ledger oracle over 3,000 ledgers, 32 resolver shapes, report-ticker and analysed-symbol spellings, a two-session pipeline run selling DEEPA by SWITCH and never buying it back); mutants 9 of 9 with the reviewer cases (the story tests alone 8: N1). Focused 479 passed. Findings: nit N1 only, no follow-up. Merged into main as 9875e9a (code byte-identical to a3a2116). Next: PR-015's switch in a push window, else PR-017's fresh review."
-    },
-    {
-      "date": "2026-11-23",
-      "event": "FIX-033 IMPLEMENTED -> review_required (autopilot 1123-0029-p1, code-server, about 00:30-01:20 IST; receipt evidence/FIX-033-implementation.md). story/FIX-033: dcd17f5 + a3a2116 on 2cf3eee. The deep dive, generate_forecast (monthly forecast, re-forecast, paper lane) and the daily review pass analyse(exact_symbol=True): a listed symbol is itself, an unlisted one stops (UnlistedSymbol), no model asked; free text keeps the resolver. A dive whose report is of another company keeps no idea and no memo entry (hygiene.other_company). analysed_symbol on every idea and BUY row; the shelf, the candidate list (shelf and watchlist), a SWITCH leg and deployment refuse another company's analysis; the advisor EXITs a holding bought on one (bought_on_other_analysis, both rules, fixed words). Legacy ideas read against the score history (ScoreStore.theses_between, named in FIX-010's guard): refused from the first review; the Saturday run drops a misfiled one and forgets its dive. FIX-033 file 40 tests; mutants 21/21; full suite on a3a2116 6,961 passed / 5 skipped / 1 xfailed / 0 failed (10m51s; dcd17f5 had 2 FIX-010 guard failures, fixed). Diff 8f92bf60 (31 files), manifest 36ce5e97. Records on main; nothing pushed, deployed or read in production by this phase."
-    },
-    {
-      "date": "2026-11-23",
-      "event": "OWNER REQUEST -> NEW MAP-001 to MAP-005 (the architecture map; light; scope planned; P2), a manual session on the code-server, about 00:10-01:00 IST, after the owner's 22 Nov architecture walkthrough (read-only; SESSION_LOG 22 Nov 10:00): 'take it like phases that we do and complete all phases of this plan using our autopilot'. Design docs/superpowers/specs/2026-11-23-architecture-map-design.md: a 3D world for the flow, a flat panel for the logic, one model generated from the code plus curated meaning, a CI guard, one self-contained HTML file. Seed: docs/architecture-map/seed-walkthrough-2026-11-22.md. Order taken (CLAUDE.md section 2): after FIX-033, PR-017's fresh review and PR-047, before PR-007; PR-015's switch keeps its push window; the owner may move the map first. Nothing in the app changes. The owner started the autopilot for it."
-    },
-    {
       "date": "2026-11-28",
       "event": "PR-034 accepted without a fresh-session review (autopilot 1128-1807-p3, light; code 0e0cbc7 on main): every open production watch is an entry under watches: in config/milestones.yaml (38: the 37 open rows and PR-034-W1); job watch_report sends the owner one report Sunday 20:00 IST; FIX-009, FIX-019 and FIX-028 are counted; a violation alerts at 06:30; scripts/ci/check_watches.py in CI. An Opus review of the diff found the FIX-019 watch could pass its own bug and smaller gaps, fixed. BACKLOG B-77, B-78. next_task CLEAN-003."
     },
@@ -6387,6 +6462,9 @@
     {"date": "2026-12-07", "event": "PR-012 stage 1 implemented (autopilot 1207-1723-p7, Opus 5.5, decision path): scripts/role_bench.py (three roles on the product's own prompts and checks; the card's rule; blind sheet; sanitized report) and scripts/role_bench_collect.py (read-only inputs), FIX-021's T1 test; on story/PR-012 64517c5, nothing run or spent. review_required; the run waits for the owner's word."},
     {"date": "2026-12-07", "event": "PR-012 stage 1 reviewed (autopilot 1207-1905-p8, Opus 5.5, fresh session): accepted at 64517c5, merged to main as b49a2f9 (evidence/PR-012-review.md). One medium (role (b)'s rule can pick a model with more false high negatives) and four low findings, routed to stage 2 as R1 to R5 on the card. Status blocked: stage 2 waits for the owner's word."},
     {"date": "2026-12-07", "event": "PR-005-W1, PR-036-W5, PR-036-W10 and FIX-049-W1 read and PASSED (autopilot 1207-1920-p9, Opus 5.5, records only; read-only at the owner's standing word, CLAUDE.md section 9; probes and outputs analysis_data/watch-reads-1207b/). PR-005, PR-036 and FIX-049 verified; the four rows to the history archive, their watches removed. Findings, no money effect: B-226 (an empty NSE list keeps a case's read gap open: 3 holdings), B-227 (every deployment case says after_purchase: the review runs the next evening), B-228 (ATR read gaps outlived two review days before 2 Dec), B-229 (the 23 Nov digest has no deployment record). FIX-040 and FIX-041 deployed with 45927ab (Sat 5 Dec 00:36 IST): their W1 reads move to from 18:00 IST Tue 8 Dec, deadline unchanged."},
-    {"date": "2026-12-07", "event": "PR-042-W1, PR-047-W1, PR-017-W1 and FIX-047-W1 read and PASSED (autopilot 1207-1933-p10, Sonnet 5.5, records only; read-only at the owner's standing word, CLAUDE.md section 9). PR-042, PR-017, FIX-047 verified; PR-047 waits on S1. B-42's and B-112's triggers seen; B-42's question put to the owner."}
+    {"date": "2026-12-07", "event": "PR-042-W1, PR-047-W1, PR-017-W1 and FIX-047-W1 read and PASSED (autopilot 1207-1933-p10, Sonnet 5.5, records only; read-only at the owner's standing word, CLAUDE.md section 9). PR-042, PR-017, FIX-047 verified; PR-047 waits on S1. B-42's and B-112's triggers seen; B-42's question put to the owner."},
+    {"date": "2026-12-08", "event": "The owner's words of 8 Dec recorded (autopilot 1208-0908-p1, Opus 5.5, records only; CLAUDE.md section 9): B-42 'top-ups need a BUY' became FIX-055 (light at the owner's word); B-178 'fix the anonymous reads first' became FIX-056 (decision path; SA-032 stays stretch); B-172 and B-173, next among the light fixes, became FIX-057 and FIX-058; HARNESS-1 ('go ahead', 09:06 IST) and HARNESS-2 (research) carded. SA-042's channel is Discord: runbook section 2, guide 12-X and M12 rewritten, no code change. 'run the FIX-042 replay' and 'run the PR-012 bench' given: both to todo. TOKEN-4 parked (scope paused; 200K stays). TOKEN-3-W1 removed. Ideas B-230 (a fault brake measured in shadow) and B-231 (an overfitting checklist). Graphify: a research arm only. Parallel phases wait for funding. Account a's sign-in renewed (to 4 Jan 2027). The owner saved a new SMTP_PASSWORD (deploy after 09:30 IST): a read follows (B-156)."},
+    {"date": "2026-12-08", "event": "ATLAS-7 DONE at the owner's word 'accept ATLAS-7 at 30' (8 Dec 2026; autopilot 1208-0908-p1, records only): the golden bar is 30 of 40, met by the guide built and tested 3 Dec (evidence/ATLAS-7.md). Light lane, accepted without a fresh-session review; the full suite last passed on cbc00ed, which carries it. ATLAS-9 still waits for 'retire the 3D map'."},
+    {"date": "2026-12-08", "event": "FIX-054-W1 read and PASSED (autopilot 1208-0908-p1, read-only, no token): GitHub CI GREEN on cbc00ed (run 47899322754), which carries FIX-054; the runner pushed 24 commits at 00:40 IST, Railway 446c91e7 SUCCESS, /health 200 at 09:11 IST. FIX-054 verified; the row to the history archive and its watch removed. TOKEN-3-W1 closed at the owner's word, the same way."}
   ]
 }

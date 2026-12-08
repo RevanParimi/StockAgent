@@ -1,15 +1,26 @@
-# Current handoff - 2026-12-07 (a top-up question; reads from 8 Dec)
+# Current handoff - 2026-12-08 (your 8 Dec words recorded; FIX-042's replay next)
 
 ## Now
 
+- **Your 8 Dec words are recorded** (STATE, receipts, cards). New cards:
+  [FIX-055](stories/FIX-055.md) (top-ups need a BUY; light at your word),
+  [FIX-056](stories/FIX-056.md) (the anonymous reads; decision path), [FIX-057](stories/FIX-057.md)
+  and [FIX-058](stories/FIX-058.md) (B-172, B-173), [HARNESS-1](stories/HARNESS-1.md),
+  [HARNESS-2](stories/HARNESS-2.md). Ideas B-230 (a fault brake, in shadow first) and B-231 (an
+  overfitting checklist). **ATLAS-7 done at 30; TOKEN-4 parked** (200K stays); `TOKEN-3-W1` removed.
+- **SA-042's channel is Discord:** the [runbook](../../modules/M12-witness-runbook.md)'s section 2
+  is rewritten (phone notifications on all messages); guide 12-X says Discord. No code change.
+- **Next:** FIX-042's replay in its window (a weekday 10:00-16:00 or 19:00-23:30 IST), then
+  HARNESS-1, FIX-057, FIX-058, FIX-055, FIX-056, PR-012 stage 2 (R1-R5 first), HARNESS-2. After the
+  14 Dec review (your 5 Dec order): PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read;
+  then STATE order. Parallel phases wait until there is funding (your budget).
+- **Reads from 8 Dec 18:00 IST:** `FIX-040-W1`, `FIX-041-W1`, `FIX-050-W1` (due 10 Dec), and
+  whether email is delivered again after your `SMTP_PASSWORD` deploy (B-156). Unread: `LOG-2-W2`,
+  `W3`. **Passed 8 Dec:** `FIX-054-W1` (FIX-054 verified).
 - **PR-012 stage 1 accepted 7 Dec** ([review](evidence/PR-012-review.md)): the role bench, merged
-  as `b49a2f9`; nothing run. Stage 2 starts with the card's R1-R5. TOKEN-3 done: the lean
-  start stays off.
-- **FIX-053 accepted 7 Dec** (`576409a`, not deployed; `W1` 15 Dec). **FIX-054 done** (not pushed; CI
-  red until it is).
-- **SA-042 done 6 Dec** ([review](evidence/SA-042-review.md); B-214): the witness, off
-  until you set `HC_PING_KEY` (`W1`). **Asked:** Healthchecks.io + Telegram
-  ([runbook](../../modules/M12-witness-runbook.md)) or a devops-product channel?
+  as `b49a2f9`; stage 2 has your word. **FIX-053 accepted 7 Dec** (deployed 8 Dec; `W1` 15 Dec).
+- **SA-042 done 6 Dec** ([review](evidence/SA-042-review.md); B-214): the witness, deployed 7 Dec,
+  off until you set `HC_PING_KEY` (`W1`).
 - **Accepted 5 Dec:** FIX-048 (`W1` 12 Dec), FIX-049 (B-211), FIX-044 (`W1` 5 Jan;
   B-210), FIX-045 (`W1` 14 Dec; B-209), FIX-043 (`W1` 14 Dec; step 1 at your word), TOKEN-2
   (`W1` 7 Dec).
@@ -19,47 +30,27 @@
   before its 1 Jan read; `S1` 1 Jan). Switching SHADOW-1 or FLOOR-2 on needs your word.
 - **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner cannot be switched off
   yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
-- **Unread:** `LOG-2-W2`, `W3`; `FIX-040-W1`, `FIX-041-W1` from 8 Dec 18:00 (due 10 Dec).
-  **Passed 7 Dec:** 18, last `PR-042-W1`, `PR-047-W1`, `PR-017-W1`, `FIX-047-W1`.
-- **Order (your 5 Dec word):** after the
-  14 Dec review PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.
-- **Git:** `origin/main` = `5289edd` (deploy SUCCESS; `/health` 200; CI red, run 47722638904);
-  later commits wait for the 8 Dec 00:10 window. FIX-042's code waits on `story/FIX-042`.
+- **Git:** `origin/main` = `cbc00ed`, pushed by the runner 8 Dec 00:40 IST (Railway SUCCESS;
+  `/health` 200; CI **green**, run 47899322754). Later commits wait for the 9 Dec 00:10 window.
+  FIX-042's code waits on `story/FIX-042`.
 
 ## Waits for you
 
-- **Must a top-up need the model's BUY ([B-42](BACKLOG.md))?** 3 of 11 since 2 Dec had it at
-  NEUTRAL. Say **"top-ups need a BUY"** (recommended) or **"keep top-ups"**; silence keeps them.
-- **Sign in again on account a before 7 Dec** (`claude auth login` on the box): it ends 7 to
-  10 Dec (5 Dec warning); its autopilot then stops.
-- **FIX-042's replay** (300 model calls, about $0.70, about 45 min, a weekday 10:00-16:00 or
-  19:00-23:30 IST): say **"run the FIX-042 replay"**. It counts the scores crossing the 0.55 floor
-  and the BUY verdicts that change ([receipt](evidence/FIX-042-implementation.md)). Silence leaves
-  FIX-042 waiting.
-- **PR-012's bench (reviewed 7 Dec):** say **"run the PR-012 bench"**: a read of production for
-  inputs, up to 20 Serper searches, about 240 model calls (about $0.50, capped at $3); then you
-  score 10 explanations blind ([receipt](evidence/PR-012-implementation.md)).
-- **TOKEN-4, the 250K context budget (7 Dec):** say **"park TOKEN-4"** (recommended) or **"run
-  TOKEN-4"**. Its A/B would run live stories on a setup not proven equal, against your 7 Dec parity
-  rule, and 4 stories a side cannot prove it. Silence keeps 200K.
-- **"remove TOKEN-3-W1":** the watch is settled; deleting its `milestones.yaml` entry needs your word.
+- **Email (B-156):** you saved a new `SMTP_PASSWORD` and deploy it after 09:30; a phase then reads,
+  read-only, whether email is delivered again.
+- **The witness on Discord (SA-042):** the Healthchecks.io account, a Discord channel with its phone
+  notifications on all messages, the webhook, the ten checks and `HC_PING_KEY` (the
+  [runbook](../../modules/M12-witness-runbook.md); guide 12-X).
+- **Account b's sign-in ends 26 Dec** (a's was renewed to 4 Jan 2027): `claude auth login` on the
+  box before then, or the autopilot on b stops.
+- **PR-012's blind scores:** once its bench has run, you score 10 explanations blind (a phase hands
+  you the sheet).
 - **[TOKEN-1](evidence/TOKEN-1.md)** (done): open the status page once on your phone,
   `<code-server address>/proxy/8766/` (guide 12-W, `TOKEN-1-E1`).
-- **ATLAS-7's search bar (your target):** **"accept ATLAS-7 at 30"** (recommended) or **"keep 34"**
-  (needs search by meaning, a model: a new card). Silence leaves it blocked.
 - **Optional, silence keeps today:** FIX-037, refusing a trade on Yahoo's close alone
   (`close_source`; recommended no). **"raise standing faults"** (B-194: a fault still happening is
   named again each week) and **"fix the audit headline"** (B-188: the advisor's record apart from
   the switch pairs) each become a small card.
-- **The anonymous reads (B-178), your scope:** anyone can read your 21-stock watchlist
-  (`GET /ui/watchlist`) and the managed list with 33 `held` origins and their dates
-  (`GET /ui/tickers/managed`). Say **"promote SA-032"** ([card](stories/SA-032.md), stretch) or
-  **"fix the anonymous reads first"** (a narrow FIX: no user, an empty watchlist; a member, no
-  `origin` or dates); silence leaves it open.
-- **Email (B-156):** every email since 26 Nov 11:52 UTC is dead (37 rows, both accounts; digests
-  came by push only); the drop is at the Gmail login (MOD-9). Check the Google account's security
-  alerts, try a new app password (a silent close is not the bad-password sign), or set
-  `RESEND_API_KEY` (account B needs a verified sender).
 - **Before 31 Dec, 2027's NSE holidays (B-103):** production's list has only the six fixed dates; if
   the 31 Dec fetch fails, closed days like Holi count as trading days (inferred). When NSE publishes
   them, say "do the 2027 holidays"; still six on 1 Jan becomes a card.
@@ -97,15 +88,6 @@ phase brief lists due ones. `CLEAN-004-W1`, `FIX-017-W1`, `PR-043-W1` run to 18 
   automobile path; the unused weighted-score repeat is gone. 20 of the 32 story tests fail on
   the old code. The card's step 1 replay is built, not run (your word). TOKEN-1's card and
   STATE row added.
-
-## 3 Dec, morning (autopilot): ATLAS-7 built, its search bar not met
-
-- **Autopilot `1203-0708-p2`** ([receipt](evidence/ATLAS-7.md)). Ask is in the page, with a packet
-  for Claude Code. The right source is in the top three for **30 of 40** golden questions (card:
-  34) and 19 of 30 the Opus check wrote. It read 34 before the check, which found design text
-  telling production facts (cut), sources too broad and synonyms tuned to the questions.
-- **A change to a technical-design section the writing cites needs the Atlas rebuilt** (a test
-  fails until then).
 
 ## 28 Nov, afternoon (autopilot): PR-038's re-read, an early fail
 

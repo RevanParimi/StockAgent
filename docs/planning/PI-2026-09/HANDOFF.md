@@ -1,12 +1,17 @@
-# Current handoff - 2026-12-09 (PORT-UI-2, the Portfolio period chips, done; next: PERF-1)
+# Current handoff - 2026-12-09 (PERF-1, the triage reads request times, done; next: the safety hook)
 
 ## Now
 
-- **PORT-UI-2 done 9 Dec** ([receipt](evidence/PORT-UI-2.md), light, Opus-checked x2; push pending,
-  next window 00:10): period chips (1W 1M 3M 6M All) on every size; a money-weighted size-index
-  yardstick (same deposits, stored closes only); dated change markers (`config/decision_changes.yaml`);
-  "Did a change work?" fold, "too early to judge" below 10 closed trades a side; `sw.js` v19; guide
-  11-U; B-250 to B-252. **Next: PERF-1** (CLAUDE.md section 9), then the safety hook, FIX-059 rerun, PR-012 judge, EXPIRY-1.
+- **PERF-1 done 9 Dec** ([receipt](evidence/PERF-1.md), light, harness script in the `autopilot` repo,
+  commit `657e67b` there, Opus-checked x3): the daily triage also reads the app's HTTP requests
+  (`railway logs --http`, per deployment, 7 days; read-only): a path with p95 over 3 s or 3x its
+  median, or a 4xx/5xx after over 10 s, is a cause like an error. Live read: it already finds
+  `GET /portfolio` slow (the FIX-061 symptom): mark it `FIX-061` when it appears. A partial read now
+  reaches a phase even with no cause. **Next: the PreToolUse safety hook (card first), then the
+  FIX-059 rerun, PR-012's judge, EXPIRY-1.**
+- **PORT-UI-2 done 9 Dec** ([receipt](evidence/PORT-UI-2.md), Opus-checked x2; push pending, 00:10):
+  period chips, money-weighted yardstick, change markers (`config/decision_changes.yaml`), "Did a
+  change work?" (too early below 10 closed trades a side); `sw.js` v19; guide 11-U; B-250 to B-252.
 - **PORT-UI-1 done 9 Dec** ([receipt](evidence/PORT-UI-1.md)): `sw.js` v18; guide 11-T; B-246 to B-249.
 - **FIX-061 done 9 Dec, the Portfolio-load FIX** ([receipt](evidence/FIX-061.md), light, Opus-checked;
   push pending, next window 00:10): `/portfolio` prices at the last settled session, shares one
@@ -30,7 +35,7 @@
   GMP/subscription snippets for 77 IPOs (76 with a GMP figure). Credits 26,364 to 23,359. Raw data in
   `analysis_data/serp1/` (ignored). A rerun with names for the 29 (812 searches) is yours to say
   before the lapse (about 12 Dec); SERP-2 waits for your word.
-- **Next, in order** (recommended): PORT-UI-2, then PERF-1 (CLAUDE.md s.9); the
+- **Next, in order** (recommended): the
   safety hook (card first); the FIX-059 rerun; PR-012's judge and `decide`; EXPIRY-1. After the
   14 Dec review: PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.
 - **Watches read 9 Dec, passed:** `FIX-040-W1`, `FIX-041-W1`, `FIX-050-W1`, `FIX-056-W1`.

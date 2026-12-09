@@ -32,6 +32,9 @@ its scale, the role keeps its current model. (Stage 1's fresh review, R1 to R5.)
 
 Never part of the hermetic suite: `run` spends money, so it runs at the owner's word
 and makes no further call once its spend reaches --max-usd (one call may cross it).
+It runs where the key is, in production, and writes nothing there but its --out
+folder (BACKLOG B-41's guard, `quiet_run`). `sheet` and `decide` take --inputs when
+the run's inputs file is elsewhere (a run copied back): it must be the same inputs.
 
   python scripts/role_bench.py run --inputs analysis_data/pr012/inputs.json --max-usd 3
   python scripts/role_bench.py sheet --run analysis_data/pr012/run-<date>
@@ -53,10 +56,13 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import logging
 import random
 import re
 import sys
 import time
+import warnings
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -561,8 +567,43 @@ def role_clients(client) -> dict:
     return {role: one_try if CALL[role]["one_try"] else client for role in ROLES}
 
 
+@contextmanager
+def quiet_run():
+    """B-41 for `run`, which runs in production: nothing written but --out, and
+    no one alerted. Logging is off at CRITICAL and Python warnings are ignored
+    before any product module is imported, since importing one attaches the
+    handlers that store WARNING+ rows in telemetry.db and copy warnings into the
+    console archive. The client's observer (SA-035 step B) still classifies each
+    outcome, but production's failure streak (data/ops_alerts_state.json) is
+    neither fed nor reset, and neither the streak alert nor the credits alert
+    reaches the owner: a candidate failing on the bench is the bench's record,
+    in its rows. The calls themselves are production's, unchanged. All put back
+    on exit."""
+    previous = logging.root.manager.disable
+    logging.disable(logging.CRITICAL)
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            from core.delivery import ops_alerts
+            saved = ops_alerts.record_llm_result, ops_alerts.alert_llm_credits
+            ops_alerts.record_llm_result = lambda success: None
+            ops_alerts.alert_llm_credits = lambda failure, now=None: False
+            try:
+                yield
+            finally:
+                ops_alerts.record_llm_result, ops_alerts.alert_llm_credits = saved
+    finally:
+        logging.disable(previous)
+
+
 def run(inputs_path: Path, models: list[str], out_dir: Path, max_usd: float) -> int:
+    with quiet_run():
+        return _run(inputs_path, models, out_dir, max_usd)
+
+
+def _run(inputs_path: Path, models: list[str], out_dir: Path, max_usd: float) -> int:
     from services.clients.llm_client import get_llm_client
+    from services.clients.llm_failures import sanitize
     inputs = json.loads(inputs_path.read_text(encoding="utf-8"))
     prices, as_of = read_prices(models)
     missing = [m for m in models if m not in prices]
@@ -592,7 +633,7 @@ def run(inputs_path: Path, models: list[str], out_dir: Path, max_usd: float) -> 
                         row.update(raw=raw, tokens_in=tin, tokens_out=tout, latency_s=lat,
                                    cost_usd=cost(prices, model, tin, tout))
                     except Exception as exc:
-                        row.update(error=str(exc)[:200], cost_usd=0.0, latency_s=0.0)
+                        row.update(error=sanitize(exc), cost_usd=0.0, latency_s=0.0)
                     spent += row["cost_usd"]
                     fh.write(json.dumps(row, ensure_ascii=False) + "\n")
                     fh.flush()
@@ -676,9 +717,11 @@ def main(argv=None) -> int:
     r.add_argument("--max-usd", type=float, required=True)
     s = sub.add_parser("sheet", help="write the blind sheet and its key")
     s.add_argument("--run", type=Path, required=True)
+    s.add_argument("--inputs", type=Path, help="the run's inputs, if not at its inputs_path")
     s.add_argument("--seed", type=int, default=12)
     d = sub.add_parser("decide", help="the sanitized report and the rule's outcome")
     d.add_argument("--run", type=Path, required=True)
+    d.add_argument("--inputs", type=Path, help="the run's inputs, if not at its inputs_path")
     d.add_argument("--labels", type=Path, required=True)
     d.add_argument("--scores", type=Path)
     a = p.parse_args(argv)
@@ -686,7 +729,10 @@ def main(argv=None) -> int:
         out = a.out or REPO / "analysis_data" / "pr012" / f"run-{datetime.now():%Y-%m-%d-%H%M}"
         return run(a.inputs, a.models, out, a.max_usd)
     meta = json.loads((a.run / "meta.json").read_text(encoding="utf-8"))
-    inputs = json.loads(Path(meta["inputs_path"]).read_text(encoding="utf-8"))
+    inputs = json.loads((a.inputs or Path(meta["inputs_path"])).read_text(encoding="utf-8"))
+    if digest(inputs) != meta["inputs_digest"]:
+        print("the inputs differ from the ones the run used: not read", file=sys.stderr)
+        return 2
     if a.cmd == "sheet":
         rows = _scored_rows(a.run, inputs, {})
         sheet, key = blind_sheet(rows, inputs.get("explain") or [], seed=a.seed)

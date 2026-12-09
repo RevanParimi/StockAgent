@@ -2364,15 +2364,17 @@
     "core/config/prompts/shared/company_events.py",
     "core/config/settings/__init__.py",
     "core/delivery/brief.py",
+    "core/delivery/ops_alerts.py",
     "core/events/classify.py",
     "core/events/sources.py",
     "core/portfolio/cases.py",
     "core/portfolio/explain.py",
     "core/portfolio/plain_words.py",
     "services/clients/llm_client.py",
+    "services/clients/llm_failures.py",
     "src/backend/shared/schemas/events.py"
    ],
-   "lines": 712,
+   "lines": 758,
    "owner": "M1.5",
    "path": "scripts/role_bench.py"
   },
@@ -11370,7 +11372,7 @@
   ]
  },
  "stamp": {
-  "commit": "0427fb8ad7631ae613d9ae42f413a9f441c2d947",
+  "commit": "89a189218e62e4d7f48a1724a1b397b87d649d0c",
   "uncommitted_code": true
  },
  "stores": [

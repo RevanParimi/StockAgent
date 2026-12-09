@@ -3,6 +3,7 @@ No network and no model: every answer is a fixed string."""
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -802,3 +803,125 @@ def test_r2_an_empty_managed_ticker_registry_is_not_overwritten_under_the_guard(
     assert log_buffer.save_managed_tickers.__name__ == "save_managed_tickers"   # put back
     assert log_buffer.load_managed_tickers() == seed
     assert json.loads(path.read_text(encoding="utf-8")) == seed
+
+
+# -- B-41 for `run`: in production it writes nothing but --out and alerts no one -------------
+
+TEST_KEY = "sk-or-v1-benchtestkey0123456789"
+
+
+def _observed_client(answering):
+    """Production's own client class, SA-035's observer included, with its HTTP answered
+    here: a model in `answering` answers; any other is refused for credits (402), the
+    refusal naming the key, and the call raises a Python warning as a product call can."""
+    import warnings
+
+    import httpx
+
+    from services.clients.llm_client import ObservedOpenAI
+
+    def answer(request):
+        warnings.warn("a provider field is deprecated", DeprecationWarning)
+        model = json.loads(request.content)["model"]
+        if model in answering:
+            return httpx.Response(200, json={
+                "id": "c1", "object": "chat.completion", "created": 0, "model": model,
+                "choices": [{"index": 0, "finish_reason": "stop",
+                             "message": {"role": "assistant", "content": "{}"}}],
+                "usage": {"prompt_tokens": 1000, "completion_tokens": 100, "total_tokens": 1100}})
+        return httpx.Response(402, json={"error": {"code": 402, "message":
+                              f"Insufficient credits on key {TEST_KEY}: add more credits"}})
+
+    return ObservedOpenAI(api_key=TEST_KEY, base_url="https://openrouter.test/api/v1",
+                          http_client=httpx.Client(transport=httpx.MockTransport(answer)))
+
+
+def _bench_run(monkeypatch, out):
+    """rb.run as production runs it, with the stored-log handler and a warning-archive spy
+    attached, and the ops alerts' sender replaced by a spy (no thread, nothing sent)."""
+    import logging
+    import warnings
+
+    import services.clients.llm_client as llm_client
+    from core.delivery import ops_alerts
+    from services.data.stores import log_store
+    stored, shown, sent = [], [], []
+    monkeypatch.setattr(llm_client, "get_llm_client", lambda: _observed_client({"m/ok"}))
+    monkeypatch.setattr(rb, "read_prices", lambda models: (
+        {m: (0.5, 1.0) for m in models}, "2026-12-09T00:00:00+00:00"))
+    monkeypatch.setattr(log_store, "log_app_record", lambda *a, **k: stored.append(a[:2]))
+    monkeypatch.setattr(warnings, "showwarning", lambda *a, **k: shown.append(a[1].__name__))
+    monkeypatch.setattr(ops_alerts, "_dispatch", lambda send: sent.append(send))
+    monkeypatch.setattr(ops_alerts, "_credits_alerted_on", None)
+    handler = log_store.SQLiteLogHandler(level=logging.WARNING)
+    logging.getLogger().addHandler(handler)
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("always")
+            assert rb.run(Path("inputs.json"), ["m/ok", "m/refused"], out, max_usd=1.0) == 0
+    finally:
+        logging.getLogger().removeHandler(handler)
+    return stored, shown, sent
+
+
+def test_b41_run_writes_only_its_out_folder_and_leaves_the_streak_and_alerts_alone(monkeypatch):
+    import contextlib
+
+    from core.delivery import ops_alerts
+    root = Path.cwd()
+    inputs = {"version": 1, "explain": [EXPLAIN], "events": [EVENTS], "brief": [_brief_case()]}
+    Path("inputs.json").write_text(json.dumps(inputs), encoding="utf-8")
+    state = root / ops_alerts._STATE_PATH            # production's failure streak, mid-count
+    state.parent.mkdir(parents=True, exist_ok=True)
+    state.write_text(json.dumps({"llm_consecutive_failures": 3}), encoding="utf-8")
+    streak = str(state.relative_to(root))
+
+    before = _files(root)
+    stored, shown, sent = _bench_run(monkeypatch, Path("run-guarded"))
+    after = _files(root)
+    changed = {p for p in before.keys() | after.keys() if before.get(p) != after.get(p)}
+    assert changed == {"run-guarded/meta.json", "run-guarded/rows.jsonl"}
+    assert stored == [] and shown == [] and sent == []
+    assert logging_enabled_again()
+    assert ops_alerts.record_llm_result.__name__ == "record_llm_result"     # put back
+    assert ops_alerts.alert_llm_credits.__name__ == "alert_llm_credits"
+    rows = [json.loads(line) for line in Path("run-guarded/rows.jsonl").read_text().splitlines()]
+    assert [(r["model"], bool(r.get("error"))) for r in rows] == [("m/ok", False), ("m/refused", True)] * 3
+    text = Path("run-guarded/rows.jsonl").read_text()
+    assert "Insufficient credits" in text and TEST_KEY not in text and "[key]" in text
+
+    # The same run without the guard: the test sees the streak reset and fed, the
+    # observer's ERROR line stored, the warning archived and the credits alert sent.
+    monkeypatch.setattr(rb, "quiet_run", contextlib.nullcontext)
+    before = _files(root)
+    stored, shown, sent = _bench_run(monkeypatch, Path("run-bare"))
+    after = _files(root)
+    changed = {p for p in before.keys() | after.keys() if before.get(p) != after.get(p)}
+    assert changed == {streak, "run-bare/meta.json", "run-bare/rows.jsonl"}
+    assert ("ERROR", "services.clients.llm_failures") in stored
+    assert "DeprecationWarning" in shown and len(sent) == 1
+
+
+def test_sheet_and_decide_read_a_copied_run_with_its_inputs_and_refuse_other_inputs(tmp_path, monkeypatch):
+    inputs = {"version": 1, "explain": [EXPLAIN], "events": [], "brief": []}
+    (tmp_path / "inputs.json").write_text(json.dumps(inputs), encoding="utf-8")
+    run = tmp_path / "run"
+    run.mkdir()
+    (run / "meta.json").write_text(json.dumps({          # written in the container
+        "started_at": "s", "prices_as_of": "p", "inputs_digest": rb.digest(inputs),
+        "inputs_path": "/tmp/pr012/inputs.json"}))
+    (run / "rows.jsonl").write_text(json.dumps({
+        "role": "explain", "case": "x01", "model": "m/a", "cost_usd": 0.001, "latency_s": 1.0,
+        "raw": json.dumps({"reason": "A cement maker gaining share in the south.",
+                           "risk": "Volumes fall."})}) + "\n")
+    with pytest.raises(FileNotFoundError):
+        rb.main(["sheet", "--run", str(run)])
+    assert rb.main(["sheet", "--run", str(run), "--inputs", str(tmp_path / "inputs.json")]) == 0
+    assert (run / "blind-sheet.md").exists()
+    other = dict(inputs, explain=[dict(EXPLAIN, symbol="XYZL")])
+    (tmp_path / "other.json").write_text(json.dumps(other), encoding="utf-8")
+    (run / "blind-sheet.md").unlink()
+    assert rb.main(["sheet", "--run", str(run), "--inputs", str(tmp_path / "other.json")]) == 2
+    assert not (run / "blind-sheet.md").exists()
+    assert rb.main(["decide", "--run", str(run), "--inputs", str(tmp_path / "other.json"),
+                    "--labels", str(tmp_path / "inputs.json")]) == 2

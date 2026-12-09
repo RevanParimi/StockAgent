@@ -148,7 +148,9 @@ session). Pull `main` first. Git carries the code, the docs, STATE, this file, e
     Production facts go only in KT section 1.
   - **The owner decides from plain worked examples.** Optional technical calls are delegated: decide, record, tell.
   - **STATE.json is spliced, never re-dumped,** and repository files are written as LF bytes.
-  - **Deleting lines from `milestones.yaml`** needs the owner's approval each time.
+  - **Deleting lines from `milestones.yaml`** needs the owner's approval each time, except a watch's own entry
+    leaving with its recorded result (AGENTS.md step 1: passed becomes `verified`, failed becomes a card or a B-nn;
+    the STATE row and the registry entry leave together). That is a record, not a deletion.
   - **Owner setup waits for rollout:** Railway alerts, the OpenRouter key limit, Healthchecks.io with Telegram, SA-007's
     backup bucket. Remind the owner then.
   - **Run the full suite before any push** (about 26 minutes on the laptop; on the code-server

@@ -21,12 +21,14 @@
   delete without a backup receipt, a paid run stops at 3x); FIX-059's rerun of 7 Dec's review;
   EXPIRY-1 (light). The runner that started this phase still launched `auto`: a restart picks up
   your bypass edit. Words: CLAUDE.md section 9.
-- **HARNESS-2 in progress** ([receipt](evidence/HARNESS-2.md)): built and run once; two stories pass,
-  two fail by the harness's own fault; the Opus check found gaps. **Code uncommitted** in
-  `autopilot/` (`behaviour.py`, its tests, `replay.py`, `.gitignore`); leave your `autopilot.sh`
-  and `settings.json` edits.
-- **Next, in order** (recommended): the safety hook (card first); the FIX-059 rerun; HARNESS-2's
-  findings, a new Opus check (owed), its runs; PR-012's judge and `decide`. After the 14 Dec review:
+- **HARNESS-2 in progress** ([receipt](evidence/HARNESS-2.md), "Phase 2"): the first check's findings are
+  fixed (44 tests OK); a **second Opus check said NOT READY**: its open list and the exact next step are in
+  the receipt (kill timing, a PreToolUse refusal of a bare suite, one failing-case test per judge check,
+  smaller ones). **Code uncommitted** in `autopilot/` (`behaviour.py`, its tests, `replay.py`, `.gitignore`);
+  leave your `autopilot.sh` and `settings.json` edits. A new Opus check is owed after the fixes; no baseline yet.
+- **Next, in order** (recommended): HARNESS-2's open findings, a new Opus check, its runs (in flight
+  first); the safety hook (card first); the FIX-059 rerun; SERP-1 (your 9 Dec word, before 12 Dec 23:59
+  IST) and the Portfolio-load FIX (CLAUDE.md s.9); PR-012's judge and `decide`. After the 14 Dec review:
   PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.
 - **Watches read 9 Dec, passed:** `FIX-040-W1`, `FIX-041-W1`, `FIX-050-W1`, `FIX-056-W1`.
   `FIX-032-W1` (your probe) extended to 31 Dec. Unread: `LOG-2-W2`, `W3`; whether email flows

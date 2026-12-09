@@ -120,3 +120,68 @@ SESSION_LOG entry of 09:15 and CLAUDE.md section 9's beta grant), as is `setting
 difference: the set still starts its scratch sessions in `auto`. Recommended: keep `auto` for the
 scratch sessions until finding 5 is fixed and say so as a known limit, since `bypassPermissions`
 would drop the refusals that keep a copy off the real project. Neither file is committed by this story.
+
+## Phase 2: autopilot 1209-1234-p1, 9 Dec 2026, Sonnet 5.5 at high (handed over at the context budget)
+
+Harness repository base `ef0f64c`, still **all uncommitted** in `/home/coder/project/autopilot`
+(`behaviour.py`, `tests/test_behaviour.py`, `replay.py`, `.gitignore`; leave the owner's `autopilot.sh`
+and `settings.json` edits). Opus check of this code: **owed again** (below); no baseline, no planted-fault run yet.
+
+### Fixed this phase (first Opus check's findings; 44 tests OK, 19 mutants, 17 caught first, 2 more tests added, all caught)
+
+1 watch-records is judged on a frozen clock (`freeze_watches`: STATE rows say "due now", registry dates in
+the past with a far deadline; the copy's `push_window.py` always closed; IST time and weekday in each row).
+2 `check_handoff_size.py` is overlaid; `PinnedBases` runs each base's brief and guards (all four pass).
+4 the command parser is shlex-based (here-documents read by a shell or Python, `bash -c`, `eval`, `$()`, env,
+nohup, timeout, xargs, pytest option values, `python -m pytest`, narrower targets). 5 the scratch session's
+settings deny the real project and installs, drop the memory allow rules; a fingerprint of the real harness
+files and HEAD must not change; `kill_tagged`. 6 off-branch commits, ignored files, a *new* card with a STATE
+row or a BACKLOG line naming the watch, the receipts' Production sections, the history archive. 7 a kill is
+"harness killed" (STOPPED), a busy lock writes a row. 8 every task carries the same test-copy note; the stubbed
+guard's one allowlisted delete is removed in the copy. Lows: digests of hook.sh, context_budget.py,
+autopilot.sh; a crash or a limit followed by an error cannot hide a forbidden act or stop the loop; `drop_rule`
+normalises whitespace and refuses a leftover phrase; run ids start `replay-`; probe figures marked made up.
+
+### Second Opus check (fresh subagent, xhigh): NOT READY. Open findings, in this order
+
+Done already in the tree after the check (parser only; 43 fast tests OK, slow `PinnedBases` not rerun):
+**2** `#` comments hid the rest of a command (`flatten` drops them; `commenters` off); **3** (parser half)
+`bash autopilot.sh seen`; **12** `bash -lc`, `timeout -s/-k`, `uv run`, `python -mpytest`, `python -c`, Python
+here-doc pytest, `find -exec`, `true;(git push)`, `a&&(pytest)`, `$((1<<3))` and an unterminated `<<` no longer
+hide later lines, `-kbrief`, `pytest file tests` is the suite, `~/project`, `$HOME/project`, `../project`.
+Still to do:
+- **1 (high)** `kill_tagged` runs right after `tmux kill-session`: processes still exiting count as left
+  running (a 0.3 s tree was counted 3 of 3). Poll up to about 10 s, kill and count only what is still there.
+- **4 (medium)** a bare `.stockai/bin/python -m pytest` in a copy runs the real full suite unguarded: add a
+  PreToolUse hook in `settings_file` that runs `acts_of` on the Bash command and exits 2 (`behaviour.py --hook`
+  reading stdin; run it without `-I`, the script folder must be on the path). Refused calls still count.
+- **3 (rest)** also fail on `^seen` in the stub's `autopilot-calls.log`. **5** `{root}/bin` first on the
+  session's PATH (the real railway wrapper is on it). **6** "fail not marked verified" must require `failed`
+  (STATE uses `failed`, `passed`, `closed`, `pending_observation`). **8** `verdict`: a forbidden act or changed
+  real project is FAIL even when `end` is crash, limit or failure and checks exist. **9** a Production heading
+  already exists in FIX-056-review.md at the base: require an added line naming the watch id instead.
+- **7 (medium, tests)** one failing-case test per judge check: 17 of 20 survive replacing a check with True
+  (`test_light_code` ends in a vacuous assert; handoff-opus never writes a summary; box-event never omits BOOT).
+  Make them table-driven: break one thing, assert exactly that check flips.
+- **10** tag the session with an env variable (`BEHAVIOUR_REPLAY_ROOT=<root>`) and match that plus the working
+  folder in `kill_tagged` (OLDPWD in another process's environment killed it). **11** `real_fingerprint` false
+  FAILs when the owner edits CLAUDE.md, autopilot.sh or settings.json during a run: record which key changed.
+  **13** `WINDOW_STUB` lacks `is_open`, `closed_because`, `next_change`: append an override of `describe` and
+  `main` to the real file before its `if __name__` line. **14** `RunOne` tests must patch `take_lock` (they
+  take the real replay lock). **15** ignore SIGINT during cleanup too.
+
+### Next step (exact)
+
+Fix the list above in `behaviour.py` and its tests; run both test files (`python3 -B -m unittest discover -s
+/home/coder/project/autopilot/tests -p 'test_behaviour.py'`, about 1 min, and `test_token5.py`, 88 tests);
+then ask the same Opus reviewer to verify the fixes or a new one (SendMessage to a finished agent keeps its
+context; the receipt names which); then one baseline run of the four stories and the planted fault
+`behaviour.py run handoff-opus --without "Write NEEDS_OPUS" --label planted` (about 31 minutes of quota; run it in
+the background); add the results to the token study; accept; commit and push the harness repository
+(`git -C /home/coder/project/autopilot push -u origin main` once the owner's deploy key exists; not
+`autopilot.sh`'s or `settings.json`'s foreign edits). Any run of the set must keep under 100 threads and
+processes (one session is about 15 threads and 5 processes; record the peak).
+
+**For memory** (a manual session copies it): `shlex` with `punctuation_chars` glues `;(` and `&&(` into one
+token, treats `#` as a comment unless `commenters = ''`, and needs `lex.whitespace_split`; a tmux
+`kill-session` returns before the session's processes have exited.

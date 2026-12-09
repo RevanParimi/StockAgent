@@ -2591,7 +2591,7 @@
     "src/backend/sectors/registry.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 672,
+   "lines": 767,
    "owner": "M10.1",
    "path": "services/api/routes/portfolio_api.py"
   },
@@ -11376,7 +11376,7 @@
   ]
  },
  "stamp": {
-  "commit": "3390b2a263efc8da99bac9f7746b6abadf3cee22",
+  "commit": "fd0d0a71d00f3aa68fd001196ee256972e52811f",
   "uncommitted_code": true
  },
  "stores": [

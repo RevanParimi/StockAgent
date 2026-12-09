@@ -28,6 +28,8 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import threading
+import time
 from datetime import date, datetime, timezone
 
 from fastapi import (APIRouter, BackgroundTasks, Depends, HTTPException,
@@ -100,25 +102,118 @@ class DepositIn(BaseModel):
     reference: str = Field(min_length=1, max_length=80)   # the owner's label for it
 
 
+# -- Marking holdings (FIX: the Portfolio screen took minutes to load) ---------------
+# One close per symbol and session, shared by every request, so a screen open does not
+# refetch what the last one just read. A bar that is the session itself is final for it;
+# an older bar carried forward, or a failed fetch, is asked again after a short wait.
+_MARK_STALE_TTL_S = 300.0
+_MARK_FAIL_TTL_S = 60.0
+_MARK_SETTLES_IST = (18, 0)     # a bar dated today is provisional until then (NSE's close lands late)
+_MARK_MAX_PARALLEL = 4          # fetches in flight at once, per request
+_MARK_CACHE_MAX = 512
+_mark_cache: dict[tuple[str, date], tuple[float, object, bool]] = {}   # key -> (stored at, quote|None, final)
+_mark_locks: dict[tuple[str, date], threading.Lock] = {}
+_mark_guard = threading.Lock()
+
+
+def _reset_mark_cache() -> None:
+    with _mark_guard:
+        _mark_cache.clear()
+        _mark_locks.clear()
+
+
+def _is_final(quote, session: date, at=None) -> bool:
+    """Judged when the bar is FETCHED, never when it is read: a bar that IS the session,
+    fetched once that session's close has settled (after 18:00 IST on the day itself;
+    the provider's bar can hold the last trade, not NSE's official close, for a while
+    after 15:30; at any time on a later day)."""
+    if quote is None or quote.bar_date != session:
+        return False
+    from core.intelligence.rl.nse_calendar import now_ist
+    now = at or now_ist()          # `at`: when the fetch STARTED
+    return session < now.date() or (now.hour, now.minute) >= _MARK_SETTLES_IST
+
+
+def _mark_cached(key: tuple[str, date]):
+    """(hit, quote) for a live entry; hit False when absent or past its wait."""
+    entry = _mark_cache.get(key)
+    if entry is None:
+        return False, None
+    stored_at, quote, final = entry
+    if final:
+        return True, quote
+    ttl = _MARK_FAIL_TTL_S if quote is None else _MARK_STALE_TTL_S
+    return (time.monotonic() - stored_at < ttl), quote
+
+
+def _store_mark(key: tuple[str, date], quote, final: bool = False) -> None:
+    with _mark_guard:
+        if len(_mark_cache) >= _MARK_CACHE_MAX:
+            for k in [k for k in _mark_cache if k[1] != key[1]]:
+                _mark_cache.pop(k, None)
+                _mark_locks.pop(k, None)
+            if len(_mark_cache) >= _MARK_CACHE_MAX:
+                _mark_cache.clear()
+                _mark_locks.clear()
+        _mark_cache[key] = (time.monotonic(), quote, final)
+
+
+def _marked_close(symbol: str, session: date):
+    """The close of `symbol` at settled session `session` (SessionClose), cached.
+    Raises what `session_close` raises when there is none. When a refetch fails and an
+    earlier close is known, that close (with its own date) is kept rather than none."""
+    key = (symbol.upper(), session)
+    hit, quote = _mark_cached(key)
+    if not hit:
+        with _mark_guard:
+            lock = _mark_locks.setdefault(key, threading.Lock())
+        with lock:                      # one fetch per key; a second request waits for it
+            hit, quote = _mark_cached(key)
+            if not hit:
+                known = quote           # the expired entry's quote: None, or an older bar
+                from core.intelligence.rl.nse_calendar import now_ist
+                started = now_ist()     # a fetch begun before 18:00 is provisional, however long it takes
+                try:
+                    fresh, _s = session_close(symbol, session)
+                except Exception:
+                    _store_mark(key, known)          # a recent miss is not hammered
+                    if known is None:
+                        raise
+                    return known
+                _store_mark(key, fresh, _is_final(fresh, session, started))
+                return fresh
+    if quote is None:
+        raise PriceUnavailableError(f"No close for {symbol} at session {session} (recent miss)")
+    return quote
+
+
 @router.get("", summary="Portfolio with mark-to-market P&L")
 async def get_portfolio(
     user: dict = Depends(get_current_user),
 ) -> dict:
+    from core.intelligence.rl.nse_calendar import market_session
     store = _store(user["user_id"])
     p = store.load()
-    holdings = []
-    for h in p.holdings:
+    # The last SETTLED session, not today: while the market is open today's bar is not
+    # final and a fetch for it missed, slept and fetched again (the 30 s load). The
+    # bar's date is still shown beside the price (SA-051).
+    session = market_session()["last_close_day"]
+    gate = asyncio.Semaphore(_MARK_MAX_PARALLEL)
+
+    async def _mark(h):
         last_close, last_close_date, pnl = None, None, None
         try:
-            quote, _session = await asyncio.to_thread(session_close, h.symbol, date.today())
+            async with gate:
+                quote = await asyncio.to_thread(_marked_close, h.symbol, session)
             last_close = quote.close
-            # The date of the bar the price came from, shown beside it (SA-051).
             last_close_date = quote.bar_date.isoformat() if quote.bar_date else None
             pnl = round(h.unrealised_pnl_pct(last_close), 2)
         except Exception as exc:
             logger.warning("[portfolio_api] mark failed for %s: %s", h.symbol, exc)
-        holdings.append({**h.model_dump(), "last_close": last_close,
-                         "last_close_date": last_close_date, "pnl_pct": pnl})
+        return {**h.model_dump(), "last_close": last_close,
+                "last_close_date": last_close_date, "pnl_pct": pnl}
+
+    holdings = list(await asyncio.gather(*(_mark(h) for h in p.holdings)))
     return {
         "user_id": p.user_id,
         "risk_profile": p.risk_profile,

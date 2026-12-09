@@ -25,7 +25,9 @@
 // case; drop the cached screens without them.
 // v16 (FIX-054): room under each page on a phone, so the chat orb does not cover
 // its last button; drop the cached stylesheet without it.
-const VERSION = 'v16';
+// v17 (Portfolio-load FIX): the screen's five reads go out together; drop the cached
+// Portfolio screen that waited on them one by one.
+const VERSION = 'v17';
 const SHELL_CACHE = `sa-shell-${VERSION}`;
 const RUNTIME_CACHE = `sa-runtime-${VERSION}`;
 

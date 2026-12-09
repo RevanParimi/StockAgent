@@ -71,29 +71,24 @@ function usePortfolioLive() {
       return;
     }
     try {
-      const res = await fetch('/portfolio');
+      // The five reads go out together (they used to wait on each other: the holdings
+      // first, then four more one by one). Only /portfolio must succeed; the others are
+      // optional and a failed one leaves its part empty. The screen paints once all five
+      // have settled: the headline total needs the cash account, so painting the holdings
+      // alone would show a wrong total for a moment.
+      const optional = (url) => fetch(url).then(r => (r.ok ? r.json() : null)).catch(() => null);
+      const [res, digest, perf, txnBody, caseBody] = await Promise.all([
+        fetch('/portfolio'),
+        optional('/portfolio/digest/latest'),            // 404 until the first advisor run
+        optional('/portfolio/performance'),              // absent until cash accounting is on
+        optional('/portfolio/transactions?limit=500'),
+        optional('/portfolio/cases'),                    // PR-005: each holding's investment case
+      ]);
       if (!res.ok) throw new Error('portfolio HTTP ' + res.status);
       const p = await res.json();
-      let digest = null;
-      try {
-        const dr = await fetch('/portfolio/digest/latest');
-        if (dr.ok) digest = await dr.json();
-      } catch {} // digest is optional — 404 until first advisor run
-      let perf = null, txns = [];
-      try {
-        const pr = await fetch('/portfolio/performance');
-        if (pr.ok) perf = await pr.json();
-      } catch {} // performance is optional — absent until cash accounting is on
-      try {
-        const tr = await fetch('/portfolio/transactions?limit=500');
-        if (tr.ok) txns = (await tr.json()).transactions || [];
-      } catch {}
-      // PR-005: each holding's investment case (newest version); optional, absent for older holdings.
-      let cases = {};
-      try {
-        const cr = await fetch('/portfolio/cases');
-        if (cr.ok) for (const c of ((await cr.json()).cases || [])) if (c && c.symbol) cases[String(c.symbol).toUpperCase()] = c;
-      } catch {}
+      const txns = (txnBody && txnBody.transactions) || [];
+      const cases = {};
+      for (const c of ((caseBody && caseBody.cases) || [])) if (c && c.symbol) cases[String(c.symbol).toUpperCase()] = c;
       wasLiveRef.current = true;
       if (aliveRef.current) setState({ status: 'live', holdings: (p.holdings || []).map(adaptHolding), digest, perf, txns, cases });
     } catch (e) {

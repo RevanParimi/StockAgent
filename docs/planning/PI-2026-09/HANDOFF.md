@@ -1,7 +1,13 @@
-# Current handoff - 2026-12-09 (SERP-1 done; next the Portfolio-load FIX)
+# Current handoff - 2026-12-09 (FIX-061, the Portfolio load, done; next PORT-UI)
 
 ## Now
 
+- **FIX-061 done 9 Dec, the Portfolio-load FIX** ([receipt](evidence/FIX-061.md), light, Opus-checked;
+  push pending, next window 00:10): `/portfolio` prices at the last settled session, shares one
+  close per symbol and session (a same-day bar counts as final after 18:00 IST), marks holdings
+  4 at a time; the screen asks for its five reads together; `sw.js` v17. It paints once, not
+  holdings-first (the headline total needs the cash account). **Not proven on production**:
+  `FIX-061-W1` (p50 under 2 s, from 12 Dec).
 - **FIX-060 done 9 Dec** ([receipt](evidence/FIX-060.md), light, Opus-checked): CI for `9945e10` was
   RED, five question-researcher tests, because the suite crossed 00:00 UTC (the push was 05:28 IST)
   and the test took its date at import. The test file pins the day now; no app code. The Opus check
@@ -27,9 +33,9 @@
   GMP/subscription snippets for 77 IPOs (76 with a GMP figure). Credits 26,364 to 23,359. Raw data in
   `analysis_data/serp1/` (ignored). A rerun with names for the 29 (812 searches) is yours to say
   before the lapse (about 12 Dec); SERP-2 waits for your word.
-- **Next, in order** (recommended): the Portfolio-load FIX (light, P1), then PORT-UI, PERF-1 (CLAUDE.md
-  s.9); the safety hook (card first); the FIX-059 rerun; PR-012's judge and `decide`; EXPIRY-1. After
-  the 14 Dec review: PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.
+- **Next, in order** (recommended): PORT-UI (same file as FIX-061), PERF-1 (CLAUDE.md s.9); the
+  safety hook (card first); the FIX-059 rerun; PR-012's judge and `decide`; EXPIRY-1. After the
+  14 Dec review: PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.
 - **Watches read 9 Dec, passed:** `FIX-040-W1`, `FIX-041-W1`, `FIX-050-W1`, `FIX-056-W1`.
   `FIX-032-W1` (your probe) extended to 31 Dec. Unread: `LOG-2-W2`, `W3`; whether email flows
   again (B-156). `FIX-059-W1` from 17:30 IST today.

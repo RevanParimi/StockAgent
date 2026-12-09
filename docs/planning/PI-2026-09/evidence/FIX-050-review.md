@@ -129,3 +129,7 @@ container `get_rbi_repo_rate()` returns `current`, 6.00, calibrated tightening, 
 `macro_context` row since that deploy is `ok` and none names "RBI repo rate"; no "[macro] RBI
 repo rate not told" line in those days' console logs. Fail: any other result; it becomes a FIX
 card.
+
+## Production
+
+**`FIX-050-W1`: passed.** Read 9 Dec 2026 (autopilot 1209-0832-p1, read-only, at the owner's standing word, CLAUDE.md section 9): get_rbi_repo_rate() in the container: current, 6.00, calibrated tightening, as_of 2026-12-04; macro_context rows of 7 and 8 Dec all ok (48 and 43); no reason names the repo rate; no 'not told' line. Probe output (counts only): `analysis_data/watches-1209/` (git-ignored). Production verification: **verified**.

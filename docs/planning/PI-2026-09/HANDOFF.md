@@ -1,14 +1,7 @@
-# Current handoff - 2026-12-09 (PR-012's bench ran; your blind scores next)
+# Current handoff - 2026-12-09 (HARNESS-2 in progress; four watches passed)
 
 ## Now
 
-- **FIX-056 accepted 8 Dec** ([review](evidence/FIX-056-review.md)): no session owns nothing:
-  `/ui/watchlist` and bootstrap's `WATCHLIST` are empty, `/ui/tickers/managed` answers 401, and a
-  member reads it without `origin`, `cadence` or `promoted_at`. Merged as `23079cd`, full suite
-  PASS, deployed 9 Dec. No medium or higher finding; N1 (CODEBASE.md's route
-  table) fixed in the merge; O1 to B-242 (the managed names still reach a visitor through the
-  market figures, without origin or date: SA-032's). `FIX-056-W1` after the deploy (9-11 Dec).
-  FIX-006 keeps only its sweep.
 - **FIX-055 done 8 Dec** ([receipt](evidence/FIX-055.md); light at your word), deployed 9 Dec: a top-up needs the latest analysis's BUY by band and by model, else HOLD with the
   reason. Expect holds on 9 Dec (8 Dec's analyses likely gated; inferred). Nothing medium or higher
   left; B-239; `FIX-055-W1` from 23 Dec. CI for `dbd6ba2` green.
@@ -23,12 +16,16 @@
   guarded (B-41: no streak, alert or log row; `634f6de` on `story/PR-012`), then run in production
   at your word, 05:42-05:51 IST: 240 calls, 0 errors, **$0.09**; production wrote nothing. Before
   your scores, events and brief point to `v4.1-flash-1017`. **Blocked on your blind scores.**
-- **Next:** HARNESS-2 (light, research). With your scores: PR-012's `decide`, the settings, one
-  fresh review. After the 14 Dec review (your 5 Dec order): PR-020, PR-019, PR-044, `PR-032-B1`
-  once `PR-043-W2` is read; then STATE order. Parallel phases wait for funding (your budget).
-- **Reads from 8 Dec 18:00 IST:** `FIX-040-W1`, `FIX-041-W1`, `FIX-050-W1` (due 10 Dec), and
-  whether email is delivered again after your `SMTP_PASSWORD` deploy (B-156). Unread: `LOG-2-W2`,
-  `W3`. **Passed 8 Dec:** `FIX-054-W1` (FIX-054 verified).
+- **HARNESS-2 in progress** ([receipt](evidence/HARNESS-2.md)): built and run once; two stories pass, two fail by the harness's own fault;
+  the Opus check also found gaps. **Code uncommitted** in
+  `autopilot/` (`behaviour.py`, its tests, `replay.py`, `.gitignore`).
+- **Next:** fix those findings, a new Opus check (owed), the baseline and planted-fault runs. With
+  your scores: PR-012's `decide`, the settings, one fresh review. After the 14 Dec review (your
+  5 Dec order): PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.
+  Parallel phases wait for funding (your budget).
+- **Watches read 9 Dec, all passed:** `FIX-040-W1`, `FIX-041-W1`, `FIX-050-W1`, `FIX-056-W1` (each
+  story verified). `FIX-032-W1` (your probe) extended to 31 Dec. Unread: `LOG-2-W2`, `W3`; whether
+  email flows again (B-156). `FIX-059-W1` from 17:30 IST today.
 - **Deployed 3 Dec:** FIX-047, SHADOW-1 (nothing bought; `W1` 7 Dec, `R1` 4 Apr 2027;
   B-151). **Live:** YARD-1 (`W1` 7 Dec; B-150),
   FLOOR-1 (cash above ₹10,000 in NIFTYBEES; `W1` 8 Dec; B-145 to B-147). FLOOR-2 in shadow (B-149
@@ -40,6 +37,10 @@
 
 ## Waits for you
 
+- **Did you change the autopilot's permission mode?** `autopilot/autopilot.sh` has an uncommitted
+  edit of 9 Dec 08:43 IST: phases would start with `bypassPermissions` (no permission checks)
+  instead of `auto`, your 27 Nov choice. No phase made it knowingly part of its story; it is left
+  uncommitted. Recommended: put `auto` back unless you meant it.
 - **FIX-059 is deployed (8 Dec):** "rerun the 7 Dec review" (and 8 Dec's, if it was gated too): the
   gated stocks were never reviewed; a rerun writes production. Recommended: yes, oldest first.
 - **Email (B-156):** you saved a new `SMTP_PASSWORD` and deploy it after 09:30; a phase then reads,

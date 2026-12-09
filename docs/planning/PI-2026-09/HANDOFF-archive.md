@@ -7,6 +7,16 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 9 Dec 2026 (autopilot 1209-0832-p1): FIX-056
+
+- **FIX-056 accepted 8 Dec** ([review](evidence/FIX-056-review.md)): no session owns nothing:
+  `/ui/watchlist` and bootstrap's `WATCHLIST` are empty, `/ui/tickers/managed` answers 401, and a
+  member reads it without `origin`, `cadence` or `promoted_at`. Merged as `23079cd`, full suite
+  PASS, deployed 9 Dec. No medium or higher finding; N1 (CODEBASE.md's route
+  table) fixed in the merge; O1 to B-242 (the managed names still reach a visitor through the
+  market figures, without origin or date: SA-032's). `FIX-056-W1` after the deploy (9-11 Dec).
+  FIX-006 keeps only its sweep.
+
 ## Moved from "Now" on 8 Dec (autopilot 1208-2246-p6), word for word
 
 - **FIX-056 review_required 8 Dec** ([receipt](evidence/FIX-056-implementation.md)): on

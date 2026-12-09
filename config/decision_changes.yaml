@@ -1,0 +1,43 @@
+# PORT-UI-2: the dated list of decision changes, for the Portfolio screen's
+# markers and its "before vs after". One entry per change that alters what the
+# app buys, sells, holds or how it judges a stock, once it was live in
+# production (IST day of the push). Shadow-only changes (SHADOW-1, FLOOR-2)
+# buy nothing and are left out: SHADOW-1 is not here on purpose. A measurement
+# alone (YARD-1) is left out too.
+# Add a line when a decision-path change goes live; never type a date into the
+# screen. `date` is the first day the change could act. A label is read by members:
+# plain words only (no regime, verdict, conviction, shelf, aggregator, dossier).
+changes:
+  - id: FLOOR-1
+    date: 2026-12-02
+    label: Idle cash held in a NIFTY 50 ETF
+  - id: FIX-040
+    date: 2026-12-05
+    label: The analyst is told a repo rate only from RBI's own word
+  - id: FIX-041
+    date: 2026-12-05
+    label: Each holding's stop uses its own market-cap bucket
+  - id: FIX-043
+    date: 2026-12-06
+    label: A part of the analysis with no data is left out, not scored
+  - id: FIX-045
+    date: 2026-12-06
+    label: The analyst gets the company file's guidance
+  - id: FIX-044
+    date: 2026-12-06
+    label: A review of an older day does not move the market mood
+  - id: FIX-049
+    date: 2026-12-06
+    label: A stock with no corporate action still gets its idea grade
+  - id: FIX-050
+    date: 2026-12-06
+    label: The analyst's repo rate carries RBI's 4 Dec 2026 decision
+  - id: FIX-042
+    date: 2026-12-09
+    label: The step that sums up the analysis is told which kind of stock it judges
+  - id: FIX-059
+    date: 2026-12-09
+    label: Yahoo's Operating Revenue read when Total Revenue is gone
+  - id: FIX-055
+    date: 2026-12-09
+    label: A top-up needs the model's BUY

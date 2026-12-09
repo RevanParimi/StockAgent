@@ -18,7 +18,7 @@ other sections (new buys, trade history, closed trades, recent activity, changes
 allocation) are folded into rows with a count; the alerts stay open. On a PC the page keeps its
 two columns. `sw.js` v18.
 
-## Part 2: PORT-UI-2, period chips and "did the change work" (todo)
+## Part 2: PORT-UI-2, period chips and "did the change work" (done 9 Dec 2026, see evidence/PORT-UI-2.md)
 
 Needs a read from the server, so it is its own story. Read first: `/portfolio/performance`
 (`ranges`, `range_points`, `vs_nifty`), `core/portfolio/active_share.py` (the yardsticks: the NIFTY

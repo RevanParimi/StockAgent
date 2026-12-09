@@ -173,6 +173,7 @@
       '3M': { points: series(60,  3_98_400, PORTFOLIO_NOW, 2800), label:'3 months', change:+21.07 },
       '6M': { points: series(120, 3_72_500, PORTFOLIO_NOW, 3400), label:'6 months', change:+29.49 },
       '1Y': { points: series(180, 3_18_200, PORTFOLIO_NOW, 4200), label:'1 year',   change:+51.59 },
+      'All': { points: series(180, 3_18_200, PORTFOLIO_NOW, 4200), label:'all time', change:+51.59 },
     },
 
     // Same shape as GET /ui/learnings: dated verdict changes newest first, then

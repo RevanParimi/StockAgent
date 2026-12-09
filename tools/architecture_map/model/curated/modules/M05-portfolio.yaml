@@ -284,13 +284,18 @@ submodules:
     summary: is it making money?
     files:
       - core/portfolio/results.py
+      - core/portfolio/period_view.py
       - core/portfolio/executable.py
       - core/portfolio/digest.py
       - core/portfolio/digest_text.py
     code: ["core/portfolio/results.py::build_row", "core/portfolio/results.py::scorecard_lines",
-           "core/portfolio/digest.py::build_digest"]
+           "core/portfolio/period_view.py::build", "core/portfolio/digest.py::build_digest"]
     logic: |
       value history: equity at each review's marks; deposits tracked as capital_in
+      Portfolio period chips (PORT-UI-2, read only; config/decision_changes.yaml)
+        yardstick: the same deposits in the size indices, money-weighted
+        markers: dated decision changes; before vs after: "too early to judge"
+        | below 10 closed trades on each side
       weekly results scorecard (Sunday)
         closed round trips; exit reasons
         sold too early (from the auditor's grades)

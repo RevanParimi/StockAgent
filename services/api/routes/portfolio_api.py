@@ -40,7 +40,7 @@ from core.config import settings
 from services.api.auth import get_current_user, require_owner
 from backend.sectors.registry import SectorRegistry
 from backend.shared.schemas.portfolio import Holding, TransactionRecord, WatchlistItem
-from core.portfolio import costs, explain, parking, results
+from core.portfolio import costs, explain, parking, period_view, results
 from core.portfolio.autopilot import make_txn_id
 from core.portfolio.pipeline import run_post_review_pipeline
 from core.portfolio.pricing import PriceUnavailableError, close_on, session_close
@@ -52,7 +52,8 @@ router = APIRouter(prefix="/portfolio", tags=["Portfolio"])
 
 # The value chart's ranges, in value points (one per review day). The screen
 # slices its chart by these and shows the server's figures for each.
-RANGE_POINTS = {"1W": 5, "1M": 22, "3M": 66, "6M": 132, "1Y": 252}
+RANGE_POINTS = {"1W": 5, "1M": 22, "3M": 66, "6M": 132, "1Y": 252,
+                "All": 1_000_000}      # PORT-UI-2: from the first valuation
 HISTORY_SHOWN = 400          # value points sent for the chart
 
 
@@ -541,17 +542,34 @@ def _stock_closes():
     return results.stock_close_fn()
 
 
-def _nifty_comparison(points: list[dict], txns: list) -> dict:
+def _nifty_comparison(points: list[dict], txns: list, *, holdings=None) -> dict:
     """results.portfolio_vs_nifty with one Nifty download for every value
-    point's date. Never raises: a failure reads as unavailable."""
+    point's date. Never raises: a failure reads as unavailable.
+    PORT-UI-2: with `holdings` it adds `period_view` (the yardstick, the
+    decision-change markers and the before-vs-after rows), built from the same
+    comparison and the same Nifty series; a failure there leaves it out."""
     try:
         days = sorted(d for d in (results._day(p.get("date")) for p in points) if d)
         series = _benchmark()
         if days:
             series.preload(days[0], days[-1])
-        return results.portfolio_vs_nifty(
+        stock_close = _stock_closes()
+        # The flows are valued once and shared by the comparison and the period view.
+        flows = results.capital_flows(points, txns, stock_close)
+        out = results.portfolio_vs_nifty(
             points, txns, close_on=series.close_on,
-            stock_close_on=_stock_closes(), ranges=RANGE_POINTS)
+            stock_close_on=stock_close, ranges=RANGE_POINTS, flows=flows)
+        if holdings is not None:
+            try:
+                lists, closes = period_view.stored_size_data()
+                windows = dict(out.get("ranges", {}))
+                out["period_view"] = period_view.build(
+                    points, txns, results.closed_trades(parking.stock_trades(txns)),
+                    windows, holdings=holdings, lists=lists, closes=closes,
+                    close_on=series.close_on, stock_close_on=stock_close, flows=flows)
+            except Exception as exc:
+                logger.warning("[portfolio_api] period view failed (non-fatal): %s", exc)
+        return out
     except Exception as exc:
         logger.warning("[portfolio_api] Nifty comparison failed: %s", exc)
         return {"line": [], "ranges": {},
@@ -624,7 +642,8 @@ async def get_performance(
         paid = costs.cost_summary(txns)
         tax = costs.tax_estimate(txns)
         if points:
-            comparison = await asyncio.to_thread(_nifty_comparison, points, txns)
+            comparison = await asyncio.to_thread(
+                lambda: _nifty_comparison(points, txns, holdings=list(p.holdings)))
     # Charged costs are already out of cash, so out of total_pnl; adding them
     # back keeps unrealized P&L the open holdings' price gain (SA-048).
     charged = paid["costs"]["charged"] if paid else 0.0
@@ -655,6 +674,7 @@ async def get_performance(
             or {"available": False, "reason": "no valuation recorded yet"},
         "ranges": (comparison or {}).get("ranges", {}),
         "range_points": RANGE_POINTS,
+        "period_view": (comparison or {}).get("period_view"),
         "closed_trades": closed,
     }
 

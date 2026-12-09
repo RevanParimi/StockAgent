@@ -293,11 +293,13 @@ Cash/day-change/range-chart/activity are now live-wired via `/portfolio/performa
     │   day-change badge, Valued as of, Capital added / In stocks / Cash (shares) /
     │   Total return / Realized P&L and <VsNiftyLine/> once /portfolio/performance has
     │   cash accounting on; <ValueChart/> (Sparkline in demo) + <RangeFigure/> +
-    │   DarkRangeTabs render once ≥2 equity points exist)
+    │   DarkRangeTabs render once ≥2 equity points exist; the chips are 1W 1M 3M 6M All on every screen size
+    │   (PORT-UI-2), <YardstickFigure/> under the return, `line.pf-change-mark` marks on the curve)
     └── grid 2fr / 1fr
         ├── LEFT column (flex column, gap:20)
         │   ├── <HoldingsTable/> (or <EmptyPortfolio/> when live with 0 holdings): one <HoldingRow/> per
         │   │   holding, a row that opens on a tap (PORT-UI-1)
+        │   ├── <Fold/> "Did a change work? · before vs after" (PORT-UI-2, <BeforeAfterCard/>, live with period_view)
         │   ├── <Fold/> "New buys at the last review" · "Trade history" · "Closed trades" · "Recent changes of view"
         │   │   · "Recent activity": each one row with its count, the card inside opens on a tap
         │   │   (<LastBuysCard/> and <TradeHistoryCard/> live; <TradeRecordCard/> live with cash accounting;
@@ -334,6 +336,8 @@ Cash/day-change/range-chart/activity are now live-wired via `/portfolio/performa
 | `DarkRangeTabs` | `value, onChange, options?` | — |
 | `Fold` | `title, count?, defaultOpen?, cls?, children` | PORT-UI-1: a folded section row (name, count, chevron) over a card that stays mounted and is `hidden` until tapped; the card's own first `.eyebrow` is hidden by CSS (the row names it) |
 | `HoldingRow` | `h, digest, cases, isLive, busy, onRemove, openChat` | PORT-UI-1: one holding as a compact row (`.pf-hold-row`: name, value, P&L %, our view; `aria-expanded`) over `.pf-hold-detail` (figures with their dates, our view, `.sa-holding-case`, Ask why, Remove), `hidden` until tapped |
+| `YardstickFigure` | `yard` | PORT-UI-2: YARD-1's size-matched index over the chip's dates, money-weighted: the same deposits in today's size mix (stocks only, cash not counted), or "unavailable (reason)" |
+| `BeforeAfterCard` | `rows, benchmark` | PORT-UI-2: pick a decision change; the portfolio against the Nifty and the closed trades either side of its day; "Too early to judge" below `min_trades` on each side (10), else both sides shown with no claim of cause |
 | `Stat2` | `label, value, pct?, share?` | — (`pct` a coloured gain or loss; `share` a plain part of total equity) |
 
 **Live data helpers (module-level functions, not window.*):**
@@ -352,7 +356,7 @@ Cash/day-change/range-chart/activity are now live-wired via `/portfolio/performa
 |---|---|
 | `live.status` ('loading'\|'live'\|'unavailable'\|'demo') | Which layout renders (skeleton / live / unavailable card / demo) |
 | `live.perf` / `live.txns` | `/portfolio/performance` response / `/portfolio/transactions` rows (live mode only) |
-| `range` ('1W'…'1Y') | Range chart selector — demo mode slices `PORTFOLIO_RANGES`, live mode slices `perf.history` to a trading-day window (5/22/66/132/252) |
+| `range` ('1W'…'All') | Range chart selector — demo mode slices `PORTFOLIO_RANGES`, live mode slices `perf.history` to a trading-day window (5/22/66/132/all; PORT-UI-2 swapped the 1Y chip for All, the server still answers 1Y) |
 | `search` (string) | TopNav search input (display only) |
 | `addOpen` (bool) | AddHoldingModal visibility |
 

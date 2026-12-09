@@ -1898,6 +1898,15 @@
   },
   {
    "imports": [
+    "core/audit/size_yard.py",
+    "core/portfolio/results.py"
+   ],
+   "lines": 254,
+   "owner": "M5.7",
+   "path": "core/portfolio/period_view.py"
+  },
+  {
+   "imports": [
     "core/config/settings/__init__.py",
     "core/delivery/alerts.py",
     "core/delivery/brief.py",
@@ -2000,7 +2009,7 @@
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py"
    ],
-   "lines": 1678,
+   "lines": 1679,
    "owner": "M5.7",
    "path": "core/portfolio/results.py"
   },
@@ -2582,6 +2591,7 @@
     "core/portfolio/digest_text.py",
     "core/portfolio/explain.py",
     "core/portfolio/parking.py",
+    "core/portfolio/period_view.py",
     "core/portfolio/pipeline.py",
     "core/portfolio/pricing.py",
     "core/portfolio/promotion.py",
@@ -2591,7 +2601,7 @@
     "src/backend/sectors/registry.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 767,
+   "lines": 787,
    "owner": "M10.1",
    "path": "services/api/routes/portfolio_api.py"
   },
@@ -8360,11 +8370,13 @@
      "code": [
       "core/portfolio/results.py::build_row",
       "core/portfolio/results.py::scorecard_lines",
+      "core/portfolio/period_view.py::build",
       "core/portfolio/digest.py::build_digest"
      ],
      "config": [],
      "files": [
       "core/portfolio/results.py",
+      "core/portfolio/period_view.py",
       "core/portfolio/executable.py",
       "core/portfolio/digest.py",
       "core/portfolio/digest_text.py"
@@ -8374,6 +8386,19 @@
       {
        "children": [],
        "text": "value history: equity at each review's marks; deposits tracked as capital_in"
+      },
+      {
+       "children": [
+        {
+         "children": [],
+         "text": "yardstick: the same deposits in the size indices, money-weighted"
+        },
+        {
+         "children": [],
+         "text": "markers: dated decision changes; before vs after: \"too early to judge\"\nbelow 10 closed trades on each side"
+        }
+       ],
+       "text": "Portfolio period chips (PORT-UI-2, read only; config/decision_changes.yaml)"
       },
       {
        "children": [
@@ -8414,6 +8439,7 @@
       "core/portfolio/digest.py",
       "core/portfolio/digest_text.py",
       "core/portfolio/executable.py",
+      "core/portfolio/period_view.py",
       "core/portfolio/results.py"
      ],
      "summary": "is it making money?"
@@ -11376,7 +11402,7 @@
   ]
  },
  "stamp": {
-  "commit": "fd0d0a71d00f3aa68fd001196ee256972e52811f",
+  "commit": "60d98615d3f920a262f1939dcac7f4bbd0055420",
   "uncommitted_code": true
  },
  "stores": [

@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "PORT-UI-2",
-  "next_task": "PORT-UI-2",
-  "next_phase": "9 Dec (1209-2047-p7): PORT-UI-1 done, committed on main (push pending, 00:10). Next: PORT-UI-2 (period chips, yardstick, change markers; read the card and HANDOFF Now), then PERF-1, the safety hook (card first), the FIX-059 rerun, PR-012 judge, EXPIRY-1.",
+  "active_task": null,
+  "next_task": "PERF-1",
+  "next_phase": "9 Dec (1209-2203-p9): PORT-UI-2 done, committed on main (push pending, 00:10). Next: PERF-1 (CLAUDE.md section 9; add its STATE row, light), then the PreToolUse safety hook (card first), the FIX-059 rerun, PR-012 judge, EXPIRY-1. HANDOFF Now has the detail.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-055-W1", "story": "FIX-055", "due_ist": "after ten weekday review runs from the push that carries FIX-055 (if pushed 9 Dec 00:10: the tenth is Tue 22 Dec), from Wed 23 Dec 2026; deadline Thu 31 Dec 2026", "status": "pending", "check": "Read-only, counts only, no ticker or user: over those runs, every ledger BUY row with verdict ADD, against the holding's newest score_history row run before that session's close (run_at before 10:00 UTC): its band and report_json model_verdict. Then the advice rows with the note ADD_NEEDS_BUY, counted by the kind of top_up_wait reason, and how many of those holdings have had no analysis since before 26 Nov 2026 (B-239). Pass: every ADD fill had BUY or STRONG BUY by both, and each held top-up carries the note and a reason. Not a fault: holds on 9 Dec (analyses made before FIX-059's deploy were likely gated; inferred), and cash a held top-up left being deployed or parked by those paths' own checks. Fail: a FIX card."},
@@ -4272,18 +4272,18 @@
       "points": 5,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "done",
       "origin": "Owner, 9 Dec 2026 (CLAUDE.md section 9): period filters (1W, 1M, 3M, 6M, All) with the return against the NIFTY and YARD-1's yardstick, markers for when each decision change went live, and a before vs after that says 'too early to judge' below a minimum number of trades. Split from PORT-UI on 9 Dec: part 2 needs a server read.",
       "depends_on": ["PORT-UI-1"],
       "lane": "light",
       "review_lane": "light: read-only screen and read-only endpoint; accepted in its own session, after an Opus check of the diff",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/PORT-UI-2.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "routed_findings": [],
       "production_verification": {
-        "status": "not_started",
-        "evidence": null
+        "status": "not_applicable",
+        "evidence": "A read-only screen and a read-only field on /portfolio/performance (period_view); no job or data changed. The owner's walk-through is guide row 11-U; after the deploy a read-only look should show period_view with a yardstick figure (B-250, B-252)."
       },
       "blocked_reason": null
     },
@@ -6591,6 +6591,7 @@
     {"date": "2026-12-09", "event": "HARNESS-2 DONE, light lane, research, accepted without a fresh-session review (autopilot 1209-1356-p3, Sonnet 5.5; evidence/HARNESS-2.md Phase 4): the behaviour set (autopilot/behaviour.py, 4 frozen stories judged by script, 73 tests) has a baseline: box-event, handoff-opus and light-code pass; watch-records passed 1 of 2 (a noisy sensor); a planted fault is caught. The first run found a rule conflict (milestones.yaml deletion), fixed in AGENTS.md and HANDOFF. Opus checks on the harness code (three passes, plus the BEHAVIOUR_KEEP diff), findings fixed. Full suite PASS on ff8b873 (main 473 s, browser 1145 s). Results in the token study 8.7; harness repo pushed (51c82de)."},
     {"date": "2026-12-09", "event": "SERP-1 DONE, light lane, research, accepted without a fresh-session review (autopilot 1209-1754-p4, Sonnet 5.5; evidence/SERP-1.md): scripts/research/serp1.py run on production over railway ssh at the owner's word: 3,010 Serper searches (2,856 weekly news for 51 stocks from 1 Jun, 154 IPO GMP/subscription for 77 issues), credits 26,364 to 23,359, no model call, nothing written in production. Coverage: 88% of stock-weeks have an item, about 52% of items name the stock (29 stocks lack a name), 76 of 77 issues have a GMP figure. Raw data in analysis_data/serp1/ (ignored)."},
     {"date": "2026-12-09", "event": "FIX-061 DONE (Portfolio-load FIX), light lane, accepted without a fresh-session review after an Opus check (autopilot 1209-1931-p5, Sonnet 5.5; evidence/FIX-061.md): GET /portfolio now prices at the last settled session, through a per-process cache (final once the bar is the session and 18:00 IST has passed; 5 minutes for an older or same-day-provisional bar; 1 minute for a miss), marks holdings concurrently (4 in flight per request), and portfolio.jsx asks for its five reads together; sw.js v17. The screen paints once, not holdings-first (the headline total needs the cash account). Opus check: two medium findings fixed (a same-day provisional close pinned for a day; the watch row), four low fixed. Not yet measured on production: FIX-061-W1 (p50 under 2 s, from 12 Dec). Push pending (next window 00:10)."},
-    {"date": "2026-12-09", "event": "PORT-UI-1 built, NOT done (autopilot 1209-2015-p6, Sonnet 5.5, handed over at the context budget): PORT-UI split in two (part 2 is PORT-UI-2, todo). Holdings as tap-to-open rows, sections folded; demo phone page 3,727 px to 1,695 px; sw.js v18. Opus check found 2 medium and 6 low; the code fixes are in the tree, the test and doc fixes and a second Opus check are owed. Uncommitted on main (see evidence/PORT-UI-1.md)."}, {"date": "2026-12-09", "event": "PORT-UI-1 DONE (Portfolio tap-to-open), light lane, accepted without a fresh-session review after three Opus checks of the diff (autopilot 1209-2047-p7, Sonnet 5.5; evidence/PORT-UI-1.md): holdings are rows that open, sections folded with a count (alerts open), a two-line row up to 1023 px, sw.js v18; demo phone page 3,727 px to 1,743 px. Opus checks 1 and 2 said fix first (name cut at 360 px and on a tablet; a test that could not fail; deposits counted as trades): fixed; check 3 accepted. Guarded suite PASS on the final tree (9,763 + 62 browser). BACKLOG B-246 to B-249. Push pending (next window 00:10)."}
+    {"date": "2026-12-09", "event": "PORT-UI-1 built, NOT done (autopilot 1209-2015-p6, Sonnet 5.5, handed over at the context budget): PORT-UI split in two (part 2 is PORT-UI-2, todo). Holdings as tap-to-open rows, sections folded; demo phone page 3,727 px to 1,695 px; sw.js v18. Opus check found 2 medium and 6 low; the code fixes are in the tree, the test and doc fixes and a second Opus check are owed. Uncommitted on main (see evidence/PORT-UI-1.md)."}, {"date": "2026-12-09", "event": "PORT-UI-1 DONE (Portfolio tap-to-open), light lane, accepted without a fresh-session review after three Opus checks of the diff (autopilot 1209-2047-p7, Sonnet 5.5; evidence/PORT-UI-1.md): holdings are rows that open, sections folded with a count (alerts open), a two-line row up to 1023 px, sw.js v18; demo phone page 3,727 px to 1,743 px. Opus checks 1 and 2 said fix first (name cut at 360 px and on a tablet; a test that could not fail; deposits counted as trades): fixed; check 3 accepted. Guarded suite PASS on the final tree (9,763 + 62 browser). BACKLOG B-246 to B-249. Push pending (next window 00:10)."},
+    {"date": "2026-12-09", "event": "PORT-UI-2 DONE (period chips, size-matched yardstick, change markers, before vs after), light lane, accepted without a fresh-session review after two Opus checks of the diff (autopilot 1209-2142-p8 built, 1209-2203-p9 finished; Sonnet 5.5; evidence/PORT-UI-2.md): the first check said fix first (7 items: yardstick not money-weighted, deposits valued twice, before figure only after the change, map, doc link, dates, chip markup), all fixed; the second accepted and its findings (an internal word in a label, a deposits-before-window test, the After start date) applied; B-252. sw.js v19. Guarded suite PASS on the final tree (9,788 + 62 browser). Push pending (next window 00:10)."}
   ]
 }

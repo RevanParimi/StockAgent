@@ -29,7 +29,7 @@
 // Portfolio screen that waited on them one by one.
 // v18 (PORT-UI-1): holdings as compact rows that open, other sections folded; drop the
 // cached stylesheet and screen without them.
-const VERSION = 'v18';
+const VERSION = 'v19';
 const SHELL_CACHE = `sa-shell-${VERSION}`;
 const RUNTIME_CACHE = `sa-runtime-${VERSION}`;
 

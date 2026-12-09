@@ -2897,6 +2897,29 @@ it comes from `/portfolio/performance`, which uses the weekly scorecard's
 functions in [results.py](../core/portfolio/results.py) (`capital_flows`,
 `vs_nifty`, `nifty_line`, `portfolio_vs_nifty`): one implementation.
 
+**Period chips, the yardstick and "did a change work?" (PORT-UI-2).** The chips
+are 1W, 1M, 3M, 6M and All, on every screen size. `/portfolio/performance` adds
+`period_view`, built by `core/portfolio/period_view.py` from
+the same comparison and Nifty series: (1) `changes`, the dated decision changes
+in `config/decision_changes.yaml` (the screen draws a mark where the curve
+covers the day, and names the ids under it); (2) `yardstick`, one figure per
+chip: money-weighted like the Nifty comparison. The same deposits are each put,
+on their own day at that day's close, into YARD-1's four NSE size indices
+(`core/audit/size_yard.py`) in the size mix of today's holdings at cost, and
+the return is worked over the chip's own dates by the same formula as
+`vs_nifty`; stocks only (cash not counted); a deposit that could not be valued
+makes it unavailable. It reads only the closes YARD-1 already stored (never NSE
+on a page load) and a day with no stored close reads "unavailable" with the
+index and the day, never another day's close (B-250); (3) `before_after`, one
+row per change: the portfolio against the Nifty from the first deposit to the
+last valuation before the change's day (told whenever a valuation exists) and
+from that day to the last valuation,
+and the closed trades (the picks' only, the index sleeve left out) closing before
+and on or after it. Below `MIN_TRADES` (10) closed trades with a recorded cost
+on each side the row says "too early to judge" and states the numbers; above
+it both sides are shown and the screen claims no cause. A failure in the
+period view leaves `period_view` null and the rest of the page whole.
+
 - **Example (two deposits).** ₹10,00,000 arrives on 5 Jan with the Nifty at 100
   and buys 10,000 units. ₹2,00,000 arrives on 19 Jan at 125 and buys 1,600. On 6
   Feb the Nifty is 110, so the line reads 11,600 × 110 = ₹12,76,000. The

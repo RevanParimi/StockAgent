@@ -278,10 +278,15 @@ function PortfolioPage({ onNav, openChat }) {
   const showChart = isDemo || liveHist.length > 1;
   // The server's ranges (value points per tab) and each range's money-weighted
   // return beside the Nifty's: a deposit is never read as a gain (SA-051).
-  const rangePoints = perf?.range_points || { '1W': 5, '1M': 22, '3M': 66, '6M': 132, '1Y': 252 };
+  const rangePoints = perf?.range_points || { '1W': 5, '1M': 22, '3M': 66, '6M': 132, '1Y': 252, 'All': 1000000 };
   const histWindow = rangePoints[range] || 22;
   const liveSlice = liveHist.slice(-histWindow);
   const rangeFig = perf?.ranges?.[range];
+  // PORT-UI-2: the size-matched yardstick for this chip, the dated decision changes
+  // (markers) and the before-vs-after rows, all from the server's period_view.
+  const periodView = perf?.period_view || null;
+  const yardFig = periodView?.yardstick?.[range];
+  const changeMarks = periodView?.changes || [];
   const benchmark = perf?.benchmark || 'Nifty 50';
 
   if (live.status === 'loading') {
@@ -418,19 +423,20 @@ function PortfolioPage({ onNav, openChat }) {
             <div className="pf-hero-chart" style={{ position:'relative', zIndex:2 }}>
               <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:10, marginBottom:8 }}>
                 <div>
-                  <div style={{ fontSize:11, color:'#94a3b8' }}>{isDemo ? `Value over ${r.label}` : `Return over ${range}`}</div>
+                  <div style={{ fontSize:11, color:'#94a3b8' }}>{isDemo ? `Value over ${r.label}` : `Return over ${range === 'All' ? 'all time' : range}`}</div>
                   {isDemo ? (
                     <div style={{ fontSize:13, fontWeight:700, color: r.change >= 0 ? '#86efac' : '#fca5a5' }}>
                       {r.change >= 0 ? '+' : ''}{r.change.toFixed(2)}%
                     </div>
-                  ) : <RangeFigure fig={rangeFig} benchmark={benchmark}/>}
+                  ) : <RangeFigure fig={rangeFig} yard={yardFig} benchmark={benchmark}/>}
                 </div>
                 <DarkRangeTabs value={range} onChange={setRange}/>
               </div>
               {isDemo ? <Sparkline values={r.points} height={92} color="#22d3ee"/> : (
                 <ValueChart values={liveSlice.map(pt => pt.total_equity)}
                   nifty={liveSlice.map(pt => (typeof pt.nifty_value === 'number' ? pt.nifty_value : null))}
-                  benchmark={benchmark} height={92}/>
+                  benchmark={benchmark} height={92}
+                  dates={liveSlice.map(pt => pt.date)} changes={changeMarks}/>
               )}
             </div>
           )}
@@ -459,6 +465,12 @@ function PortfolioPage({ onNav, openChat }) {
             {isLive && live.txns.length > 0 && (
               <Fold title="Trade history" count={tradeCountLabel(live.txns)}>
                 <TradeHistoryCard txns={live.txns}/>
+              </Fold>
+            )}
+            {isLive && cashLive && periodView?.before_after?.length > 0 && (
+              <Fold title="Did a change work? · before vs after" count={periodView.before_after.length + ' changes'}
+                    cls="pf-fold-beforeafter">
+                <BeforeAfterCard rows={periodView.before_after} benchmark={benchmark}/>
               </Fold>
             )}
             {isLive && cashLive && perf.closed_trades && (
@@ -523,15 +535,15 @@ function EmptyPortfolio({ onAdd }) {
 }
 
 // Range tabs for the dark hero — same shape as Home's RangeTabs but inverted colors.
-function DarkRangeTabs({ value, onChange, options=['1W','1M','3M','6M','1Y'] }) {
+function DarkRangeTabs({ value, onChange, options=['1W','1M','3M','6M','All'] }) {
   return (
     <div style={{
       display:'flex', gap:2, padding:3, background:'rgba(255,255,255,.08)',
       borderRadius:8, border:'1px solid rgba(255,255,255,.08)'
     }}>
       {options.map(o => (
-        <button key={o} onClick={()=>onChange(o)} style={{
-          padding:'4px 9px', borderRadius:6, border:'none',
+        <button key={o} type="button" aria-pressed={value===o} onClick={()=>onChange(o)} style={{
+          padding:'9px 12px', minHeight:36, borderRadius:6, border:'none',
           fontSize:11, fontWeight:700, letterSpacing:'.02em',
           fontFamily:'var(--font-mono, ui-monospace, monospace)',
           background: value===o ? 'rgba(255,255,255,.16)' : 'transparent',
@@ -569,7 +581,7 @@ function plainReason(reason) {
 }
 
 // One range's money-weighted return beside the Nifty's (results.vs_nifty).
-function RangeFigure({ fig, benchmark }) {
+function RangeFigure({ fig, yard, benchmark }) {
   if (!fig || !fig.available) {
     return (
       <div className="pf-range-figure" style={{ fontSize:13, fontWeight:700, color:'#94a3b8' }}>
@@ -581,6 +593,27 @@ function RangeFigure({ fig, benchmark }) {
     <div className="pf-range-figure" style={{ fontSize:13, fontWeight:700 }}>
       <span style={{ color: fig.portfolio_pct >= 0 ? '#86efac' : '#fca5a5' }}>{fmtSigned(fig.portfolio_pct)}</span>
       <span style={{ color:'#94a3b8', fontWeight:600 }}> · {benchmark} {fmtSigned(fig.nifty_pct)}</span>
+      {yard && <YardstickFigure yard={yard}/>}
+    </div>
+  );
+}
+
+// YARD-1's size-matched index over the same dates, by the size mix of today's holdings.
+// It is the stocks' yardstick (cash not counted), so it is named as such, and a figure
+// the server could not tell reads unavailable with its reason, never a guess.
+function YardstickFigure({ yard }) {
+  if (!yard.available) {
+    return (
+      <div className="pf-yardstick" style={{ fontSize:11, fontWeight:600, color:'#94a3b8', marginTop:2 }}>
+        Size-matched index: unavailable{yard.reason ? ` (${yard.reason})` : ''}
+      </div>
+    );
+  }
+  return (
+    <div className="pf-yardstick" style={{ fontSize:11, fontWeight:600, color:'#94a3b8', marginTop:2 }}
+         title={yard.basis}>
+      Size-matched index <span style={{ color:'#cbd5e1' }}>{fmtSigned(yard.pct)}</span>
+      {' '}(stocks only, same deposits)
     </div>
   );
 }
@@ -620,7 +653,7 @@ function VsNiftyLine({ v, benchmark }) {
 // The value chart: the portfolio's equity and, dashed, the same deposits in
 // the Nifty, on one scale. The Nifty line is drawn only through points with a
 // value; a missing one leaves a gap, never a flat or carried-forward line.
-function ValueChart({ values, nifty, benchmark, height=92 }) {
+function ValueChart({ values, nifty, benchmark, height=92, dates, changes }) {
   if (!values || values.length < 2) return null;
   const known = nifty.filter(v => v != null);
   const all = values.concat(known);
@@ -638,6 +671,20 @@ function ValueChart({ values, nifty, benchmark, height=92 }) {
   });
   if (run.length) runs.push(run);
   const drawn = runs.filter(r => r.length > 1);
+  // The days a decision change went live (config/decision_changes.yaml, from the
+  // server): a mark at the first value point on or after the day, only for a day
+  // the curve covers. One mark per day; the ids are named under the chart.
+  const marks = [];
+  if (dates && dates.length === values.length && changes && changes.length) {
+    const first = String(dates[0]).slice(0, 10), last = String(dates[dates.length - 1]).slice(0, 10);
+    for (const ch of changes) {
+      if (ch.date < first || ch.date > last) continue;
+      const i = dates.findIndex(d => String(d).slice(0, 10) >= ch.date);
+      if (i < 0) continue;
+      const m = marks.find(k => k.date === ch.date);
+      if (m) m.ids.push(ch.id); else marks.push({ date: ch.date, i, ids: [ch.id] });
+    }
+  }
   return (
     <div>
       <svg width="100%" height={height} viewBox={`0 0 ${w} ${height}`} preserveAspectRatio="none">
@@ -647,6 +694,12 @@ function ValueChart({ values, nifty, benchmark, height=92 }) {
         </linearGradient></defs>
         <polygon points={`0,${height} ${pts} ${w},${height}`} fill="url(#pf-value-grad)"/>
         <polyline className="pf-value-line" points={pts} fill="none" stroke="#22d3ee" strokeWidth="1.6" vectorEffect="non-scaling-stroke"/>
+        {marks.map(m => (
+          <line key={m.date} className="pf-change-mark" x1={x(m.i)} x2={x(m.i)} y1="0" y2={height}
+            stroke="#a78bfa" strokeWidth="1" strokeDasharray="2 3" vectorEffect="non-scaling-stroke">
+            <title>{`${fmtDay(m.date, true)}: ${m.ids.join(', ')} went live`}</title>
+          </line>
+        ))}
         {drawn.map((r, k) => (
           <polyline key={k} className="pf-nifty-line" points={r.join(' ')} fill="none" stroke="#fbbf24"
             strokeWidth="1.4" strokeDasharray="4 3" vectorEffect="non-scaling-stroke"/>
@@ -657,7 +710,72 @@ function ValueChart({ values, nifty, benchmark, height=92 }) {
         <span className="pf-nifty-legend">
           <span style={{ color:'#fbbf24' }}>┅</span> {drawn.length ? `Same money in the ${benchmark}` : `${benchmark}: unavailable`}
         </span>
+        {marks.length > 0 && (
+          <span className="pf-change-legend">
+            <span style={{ color:'#a78bfa' }}>┆</span> Went live: {marks.map(m => `${m.ids.join(' + ')} (${fmtDay(m.date)})`).join(', ')}
+          </span>
+        )}
       </div>
+    </div>
+  );
+}
+
+// PORT-UI-2: before vs after a chosen decision change. The server splits the closed
+// trades by closing day and compares the portfolio with the Nifty either side; below
+// its minimum of closed trades on each side the card says "too early to judge" and
+// names the minimum. Both sides' figures are shown either way; a verdict is not
+// a cause (other things change too).
+function BeforeAfterCard({ rows, benchmark }) {
+  const [id, setId] = useStatePf(rows[rows.length - 1].id);
+  const row = rows.find(r => r.id === id) || rows[rows.length - 1];
+  const side = (title, s, from) => {
+    const f = s.portfolio_vs_nifty, t = s.trades;
+    return (
+      <div className="pf-ba-side" style={{ flex:'1 1 200px', minWidth:0 }}>
+        <div style={{ fontSize:10, color:'var(--ink-3)', textTransform:'uppercase', letterSpacing:'.1em', fontWeight:700 }}>{title}</div>
+        <div style={{ fontSize:11, color:'var(--ink-3)', marginBottom:6 }}>{from}</div>
+        {f && f.available ? (
+          <div className="mono pf-ba-return" style={{ fontSize:15, fontWeight:800, color:'var(--ink-1)' }}>
+            {fmtSigned(f.portfolio_pct)}
+            <span style={{ fontSize:12, fontWeight:600, color:'var(--ink-3)' }}> · {benchmark} {fmtSigned(f.nifty_pct)}</span>
+          </div>
+        ) : (
+          <div className="pf-ba-return" style={{ fontSize:13, color:'var(--ink-3)' }}>
+            Return: unavailable{f?.reason ? ` (${plainReason(f.reason)})` : ''}
+          </div>
+        )}
+        <div className="pf-ba-trades" style={{ fontSize:12, color:'var(--ink-2)', marginTop:4 }}>
+          {t.closed} closed trade{t.closed === 1 ? '' : 's'}
+          {t.known > 0 && ` · win rate ${t.win_rate_pct.toFixed(0)}% · expectancy ${fmtSigned(t.expectancy_pct)} per trade`}
+          {t.closed > t.known && ` · ${t.closed - t.known} with no recorded cost not counted`}
+        </div>
+      </div>
+    );
+  };
+  return (
+    <div className="pf-ba">
+      <div role="group" aria-label="Choose a change" style={{ display:'flex', gap:6, flexWrap:'wrap', marginBottom:12 }}>
+        {rows.map(r => (
+          <button key={r.id} type="button" className={`pf-ba-pick${r.id === row.id ? ' on' : ''}`}
+                  aria-pressed={r.id === row.id} onClick={() => setId(r.id)}>
+            {r.id}
+          </button>
+        ))}
+      </div>
+      <div style={{ fontSize:13, color:'var(--ink-1)', marginBottom:10 }}>
+        <b>{row.id}</b>, live from {fmtDay(row.date, true)}: {window.saPlainWords(row.label)}.
+      </div>
+      <div style={{ display:'flex', gap:16, flexWrap:'wrap' }}>
+        {side('Before', row.before, `from the first deposit to the last valuation before ${fmtDay(row.date)}`)}
+        {side('After', row.after, row.after?.portfolio_vs_nifty?.from
+          ? `from ${fmtDay(row.after.portfolio_vs_nifty.from)} (the last valuation before ${fmtDay(row.date)}) to the last valuation`
+          : `from ${fmtDay(row.date)} to the last valuation`)}
+      </div>
+      <p className="pf-ba-note" style={{ fontSize:12, color:'var(--ink-3)', lineHeight:1.55, margin:'12px 0 0' }}>
+        {row.verdict === 'too_early'
+          ? `Too early to judge: it needs ${row.min_trades} closed trades on each side with a recorded cost, there are ${row.before.trades.known} before and ${row.after.trades.known} after.`
+          : `Both sides have at least ${row.min_trades} closed trades. The figures are side by side; the market and other changes moved too, so this is not proof the change caused the difference.`}
+      </p>
     </div>
   );
 }

@@ -238,10 +238,19 @@ button { font-family: inherit; cursor: pointer; }
   .rl-tabs button { padding: 10px 14px !important; font-size: 12px !important; }
 }
 
-/* ── Portfolio hero chart — hide on mobile, keep value + stats visible ─────── */
+/* ── Portfolio hero chart — PORT-UI-2: the period chips and the chart stay on a
+   phone too (the owner reads "did the change work" there); the chart is shorter
+   and the chips + figure stack so nothing is cut at 360 px ───────────────────── */
 @media (max-width: 767px) {
-  .pf-hero-chart { display: none !important; }
+  .pf-hero-chart { margin-top: 14px; }
+  .pf-hero-chart > div:first-child { flex-wrap: wrap; }
 }
+.pf-ba-pick {
+  padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border, #e2e8f0);
+  background: transparent; color: var(--ink-2); font: 700 11px var(--font-mono, ui-monospace, monospace);
+  cursor: pointer;
+}
+.pf-ba-pick.on { background: var(--ink-1); color: var(--bg-base, #fff); border-color: var(--ink-1); }
 
 /* ── Portfolio hero — compact padding + smaller total value on mobile ────── */
 @media (max-width: 767px) {
@@ -476,3 +485,4 @@ button { font-family: inherit; cursor: pointer; }
   .pf-hold-detail { padding: 4px 16px 14px; }
   .pf-fold-head { padding: 14px 16px; }
 }
+.pf-ba { padding: 16px 20px 18px; }

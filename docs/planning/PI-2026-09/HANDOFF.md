@@ -1,33 +1,29 @@
-# Current handoff - 2026-12-09 (PORT-UI-1, the tap-to-open Portfolio, done; next: PORT-UI-2)
+# Current handoff - 2026-12-09 (PORT-UI-2, the Portfolio period chips, done; next: PERF-1)
 
 ## Now
 
-- **PORT-UI-1 done 9 Dec** ([receipt](evidence/PORT-UI-1.md), light, three Opus checks; push pending,
-  next window 00:10): holdings are tap-to-open rows (a two-line row up to 1023 px), sections folded with
-  a count, alerts open; demo phone page 3,727 px to 1,743 px; `sw.js` v18; guide row 11-T is your
-  walk-through. Open: BACKLOG B-246 to B-249 (small). PORT-UI-2 (chips, yardstick, markers) is next.
+- **PORT-UI-2 done 9 Dec** ([receipt](evidence/PORT-UI-2.md), light, Opus-checked x2; push pending,
+  next window 00:10): period chips (1W 1M 3M 6M All) on every size; a money-weighted size-index
+  yardstick (same deposits, stored closes only); dated change markers (`config/decision_changes.yaml`);
+  "Did a change work?" fold, "too early to judge" below 10 closed trades a side; `sw.js` v19; guide
+  11-U; B-250 to B-252. **Next: PERF-1** (CLAUDE.md section 9), then the safety hook, FIX-059 rerun, PR-012 judge, EXPIRY-1.
+- **PORT-UI-1 done 9 Dec** ([receipt](evidence/PORT-UI-1.md)): `sw.js` v18; guide 11-T; B-246 to B-249.
 - **FIX-061 done 9 Dec, the Portfolio-load FIX** ([receipt](evidence/FIX-061.md), light, Opus-checked;
   push pending, next window 00:10): `/portfolio` prices at the last settled session, shares one
   close per symbol and session (a same-day bar counts as final after 18:00 IST), marks holdings
   4 at a time; the screen asks for its five reads together; `sw.js` v17. It paints once, not
   holdings-first (the headline total needs the cash account). **Not proven on production**:
   `FIX-061-W1` (p50 under 2 s, from 12 Dec).
-- **FIX-060 done 9 Dec** ([receipt](evidence/FIX-060.md), light, Opus-checked): CI for `9945e10` was
-  RED, five question-researcher tests, because the suite crossed 00:00 UTC (the push was 05:28 IST)
-  and the test took its date at import. The test file pins the day now; no app code. The Opus check
-  found the same fault at a month's turn in 13 more files: B-244 (about 05:30 IST on the 1st; the
-  runner never pushes then). The next push runs CI again; record its result here.
+- **FIX-060 done 9 Dec** ([receipt](evidence/FIX-060.md)): CI for `9945e10` was red (a test took its
+  date at import, push crossed 00:00 UTC); B-244 holds the month-turn twin. Record the next CI run here.
 - **SA-042's witness, set up 9 Dec 09:23 IST** (your Discord and `HC_PING_KEY`): deploy `c560ca26`
   SUCCESS, `/health` 200. A later phase, after 16:30 IST, checks `rl_daily_review` pinged
   (`SA-042-W1`), then closes your setup step below and the check's first read.
 - **PR-012's bench ran, 9 Dec** ([receipt](evidence/PR-012-implementation.md)): 240 calls, **$0.09**,
   production wrote nothing. **Blocked on the blind scores**: your word of 9 Dec is a blind Opus
   judge (the receipt will say a model judged).
-- **Your 9 Dec words (recorded, none acted on yet):** beta grant; phases in `bypassPermissions` with
-  safety rails as a PreToolUse hook (no force push, no `rm -rf` outside scratch, no production
-  delete without a backup receipt, a paid run stops at 3x); FIX-059's rerun of 7 Dec's review;
-  EXPIRY-1 (light). The runner that started this phase still launched `auto`: a restart picks up
-  your bypass edit. Words: CLAUDE.md section 9.
+- **Your 9 Dec words (recorded, not yet acted on):** beta grant; safety-rail hook (card first); FIX-059's
+  rerun; EXPIRY-1 (light). Words: CLAUDE.md section 9.
 - **SERP-1 done 9 Dec** ([receipt](evidence/SERP-1.md); light, research): 3,010 Serper searches on
   production, no model call, nothing written: weekly news for 51 stocks from 1 Jun (88% of stock-weeks
   have an item; about half the items name the stock: 29 stocks lack a name in the registry) and

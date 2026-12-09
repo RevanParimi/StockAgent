@@ -27,7 +27,9 @@
 // its last button; drop the cached stylesheet without it.
 // v17 (Portfolio-load FIX): the screen's five reads go out together; drop the cached
 // Portfolio screen that waited on them one by one.
-const VERSION = 'v17';
+// v18 (PORT-UI-1): holdings as compact rows that open, other sections folded; drop the
+// cached stylesheet and screen without them.
+const VERSION = 'v18';
 const SHELL_CACHE = `sa-shell-${VERSION}`;
 const RUNTIME_CACHE = `sa-runtime-${VERSION}`;
 

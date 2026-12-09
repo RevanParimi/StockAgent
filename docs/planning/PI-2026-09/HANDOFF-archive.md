@@ -7,6 +7,12 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 9 Dec 2026 (autopilot 1209-2015-p6): FIX-059, production triage of 8 and 9 Dec
+
+- **FIX-059 accepted 8 Dec** ([review](evidence/FIX-059-review.md)); merged `dbd6ba2`, pushed, CI
+  green; `FIX-059-W1` after the 16:30 review of 9 Dec; B-238.
+- **Production triage, 8 and 9 Dec:** all handled (FIX-059; B-193, B-194; GULFOILLUB noise).
+
 ## Moved 9 Dec 2026 (autopilot 1209-1754-p4): HARNESS-2
 
 - **HARNESS-2 done 9 Dec** ([receipt](evidence/HARNESS-2.md), "Phase 4"; light, research, Opus-checked): the

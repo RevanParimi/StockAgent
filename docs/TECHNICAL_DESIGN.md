@@ -2426,7 +2426,7 @@ grade reads the plain words.
   marker stops from executing, keeps the first run's `deployment` record, trades
   and per-row reasons in the digest.
 - **Where they show:** the portfolio screen's trade history and last-review
-  card, the holdings table's note, the Inbox digest, the morning brief's flags,
+  card, a holding's opened row note, the Inbox digest, the morning brief's flags,
   the weekly review's switch calls, the escalation alerts and the chat's
   portfolio tool. A record with no plain words shows its audit text, as before.
 - **Settings:** `advisor.plain_reasons` (on; off, the rollback, drafts and
@@ -2947,7 +2947,7 @@ functions in [results.py](../core/portfolio/results.py) (`capital_flows`,
   Tapping a stock lists only its trades, with what the sales listed there
   made before costs. The closed-trade record follows, then the verdict
   changes (section 10).
-- **Every price has its date.** The holdings table dates the current price by
+- **Every price has its date.** A holding's opened detail dates the current price by
   its bar (`last_close_date` from `GET /portfolio`) and the average cost by the
   first purchase. Each trade's price shows its trade date, and the agents'
   card names the review whose closes its reasons quote.
@@ -4773,7 +4773,7 @@ ideas list is "unavailable", never "no ideas". Member copy has none of the inter
 words (verdict, conviction, agent take, shelf, regime): the screens use our view,
 confidence, ideas and market mood, and the server's audit text (a reason, a rule note)
 is reworded on the screen by `window.saPlainWords` (the weekly scorecard's lines, the brief's "Your stocks" and the Alerts tab's cards too) while it stays as stored; the emails and push notices carry the server's words (BACKLOG B-221). Each
-holding in Portfolio shows its written case under its row (why, what would change our mind,
+holding in Portfolio shows its written case in its opened row (why, what would change our mind,
 what happens next): the investment case's `one_line` and `invalidation` from `GET /portfolio/cases` (PR-005; only the case of this buy date; the price line only while no split or bonus has changed the price basis, as it is in the buy day's rupees), the daily review's words (PR-007) for what happens next and for any part the case lacks (the case's `watch_next` only where the review has none); a line under the case says whether the case was written when we bought it or after, and whether the review filled a part. Each table says what its own words mean, in one line under it. The watchlist, and a holding with no daily review, show the research view (`SA_VIEW_MEANINGS`: Buy, Neutral, Sell, Strong; the Buy line says that with autopilot on a watchlist Buy may be bought). The holdings table shows the daily review's actions (`SA_ACTION_MEANINGS`: Hold, Add, Trim, Exit, Switch, Not reviewed), and says that with autopilot on, Add, Trim, Exit and Switch become paper trades. The Portfolio hero's share values are the last valuation's and its line says so: "Valued as of 4 Dec 2026: the share values. Cash, capital added, realized P&L, tax and the holding count are live". Today is the hero (greeting, Nifty line), then
 the brief with the digest, the weekly review and the alerts beside it (the
 former Inbox; a notification link `#/inbox/<tab>` opens Today on that tab),

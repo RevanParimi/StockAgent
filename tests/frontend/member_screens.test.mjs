@@ -603,6 +603,16 @@ test('no member screen shows an internal word', async () => {
     await app.page.keyboard.press('Escape');
     for (const screen of ['portfolio', 'ideas', 'settings']) {
       await goTo(app.page, screen);
+      if (screen === 'portfolio') {
+        // PORT-UI-1: the holdings and sections load folded; open each, as a member would, so the
+        // written case and every section are read for internal words too
+        for (const b of await app.page.$$('.pf-hold-row[aria-expanded="false"], .pf-fold-head[aria-expanded="false"]')) {
+          if (await b.isVisible()) await b.click({ timeout: 3000 }).catch(() => {});
+        }
+        assert.equal(await app.page.locator('.pf-hold-row[aria-expanded="false"], .pf-fold-head[aria-expanded="false"]').count(), 0,
+                     'every holding and section opened');
+        assert.ok(await app.page.locator('.sa-holding-case').first().isVisible(), 'the written case is on screen');
+      }
       seen.push(await text(app.page));
       // the review's actions carry their meanings where the holdings are, and say which of them trade
       if (screen === 'portfolio') assert.match(seen[seen.length - 1], /Hold: keep it as it is\..*Trim: sell part.*Exit: sell all of it\..*With autopilot on/);

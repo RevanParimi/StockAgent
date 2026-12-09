@@ -46,6 +46,18 @@ function adaptHolding(h) {
   };
 }
 
+// PORT-UI-1: a fold's count says what the card inside lists. The history also holds capital
+// deposits and dividends, which are not trades; the card's own "View all" counts transactions.
+function tradeCountLabel(txns) {
+  const n = txns.filter(t => t.side === 'BUY' || t.side === 'SELL').length;
+  return n + (n === 1 ? ' trade' : ' trades');
+}
+function learningsCountLabel(items) {
+  const misses = items.filter(it => it.kind === 'forecast-miss').length;
+  const changes = items.length - misses;
+  return misses ? `${changes} ${changes === 1 ? 'change' : 'changes'} · ${misses} ${misses === 1 ? 'miss' : 'misses'}` : changes;
+}
+
 function digestAlerts(digest) {
   if (!digest?.holdings?.length) return [];
   const esc = new Set(digest.escalations || []);
@@ -364,7 +376,7 @@ function PortfolioPage({ onNav, openChat }) {
             {isLive && (
               <div className="pf-hero-asof" style={{ fontSize:12, color:'#94a3b8', margin:'-6px 0 12px' }}>
                 {cashLive && perf.as_of ? `Valued as of ${fmtDay(perf.as_of, true)}: the share values. Cash, capital added, realized P&L, tax and the holding count are live`
-                  : 'At each holding’s latest price; the table gives each price’s date'}
+                  : 'At each holding’s latest price; a holding’s detail gives each price’s date'}
               </div>
             )}
             <div className="pf-hero-stats" style={{ display:'flex', gap:24, color:'#cbd5e1', fontSize:13, flexWrap:'wrap' }}>
@@ -432,24 +444,51 @@ function PortfolioPage({ onNav, openChat }) {
               <EmptyPortfolio onAdd={()=>setAddOpen(true)}/>
             ) : (
               <HoldingsTable holdings={holdings} digest={live.digest} cases={live.cases} isLive={isLive}
-                onAdd={()=>setAddOpen(true)} onRemoved={live.reload}/>
+                onAdd={()=>setAddOpen(true)} onRemoved={live.reload} openChat={openChat}/>
             )}
             {/* PR-045: what the last review bought and why nothing more, then
                 every trade with its price, result and reason, ahead of the
-                analysis verdicts, which are not trades. */}
-            {isLive && live.digest?.deployment && <LastBuysCard digest={live.digest}/>}
-            {isLive && live.txns.length > 0 && <TradeHistoryCard txns={live.txns}/>}
-            {isLive && cashLive && perf.closed_trades && <TradeRecordCard stats={perf.closed_trades}/>}
-            {isDemo && <ActivityCard items={demo.recentActivity}/>}
+                analysis verdicts, which are not trades. PORT-UI-1: each is a folded row
+                with its count, opened by a tap. */}
+            {isLive && live.digest?.deployment && (
+              <Fold title="New buys at the last review"
+                    count={((live.digest.deployment.bought || []).length) + ' bought'}>
+                <LastBuysCard digest={live.digest}/>
+              </Fold>
+            )}
+            {isLive && live.txns.length > 0 && (
+              <Fold title="Trade history" count={tradeCountLabel(live.txns)}>
+                <TradeHistoryCard txns={live.txns}/>
+              </Fold>
+            )}
+            {isLive && cashLive && perf.closed_trades && (
+              <Fold title={`Closed trades · ${perf.closed_trades.basis || 'before costs'}`} count={perf.closed_trades.count ?? 0}>
+                <TradeRecordCard stats={perf.closed_trades}/>
+              </Fold>
+            )}
+            {isDemo && <Fold title="Recent activity" count={(demo.recentActivity || []).length}>
+              <ActivityCard items={demo.recentActivity}/>
+            </Fold>}
             {(isDemo || window.__learningsLive) && window.PORTFOLIO_LEARNINGS && (
-              <LearningsSection learnings={window.PORTFOLIO_LEARNINGS} openChat={openChat}/>
+              <Fold title="Recent changes of view" cls="pf-fold-learn"
+                    count={learningsCountLabel(window.PORTFOLIO_LEARNINGS.items || [])}>
+                <LearningsSection learnings={window.PORTFOLIO_LEARNINGS} openChat={openChat}/>
+              </Fold>
             )}
           </div>
 
           {/* Right rail */}
           <div style={{ display:'flex', flexDirection:'column', gap:20, minWidth:0 }}>
-            {alerts.length > 0 && <AlertsCard alerts={alerts} reviewDate={isLive ? live.digest?.date : null}/>}
-            {holdings.length > 0 && <AllocationCard holdings={holdings}/>}
+            {alerts.length > 0 && (
+              <Fold title="What your agents are flagging" count={alerts.length} defaultOpen>
+                <AlertsCard alerts={alerts} reviewDate={isLive ? live.digest?.date : null}/>
+              </Fold>
+            )}
+            {holdings.length > 0 && (
+              <Fold title="Allocation · share of the holdings" count={holdings.length + (holdings.length === 1 ? ' stock' : ' stocks')}>
+                <AllocationCard holdings={holdings}/>
+              </Fold>
+            )}
             <AskAssistantCard openChat={openChat}/>
           </div>
         </div>
@@ -693,7 +732,115 @@ function agentTake(h, digest) {
   return null;
 }
 
-function HoldingsTable({ holdings, digest, cases, isLive, onAdd, onRemoved }) {
+// PORT-UI-1: one holding as a compact row (name, value, P&L %, our view) that opens to its
+// figures, written case, "Why" and Remove. The detail stays mounted and is hidden until the
+// row is tapped, so its words are in the page either way (the tests read them open).
+function HoldingRow({ h, digest, cases, isLive, busy, onRemove, openChat }) {
+  const [open, setOpen] = useStatePf(false);
+  const fmt = (v, digits=2) => v == null ? '—'
+    : '₹' + v.toLocaleString('en-IN', digits === 0 ? {maximumFractionDigits:0} : {minimumFractionDigits:digits});
+  const value = h.currentPrice != null ? h.qty * h.currentPrice : null;
+  const pl    = h.currentPrice != null ? h.qty * (h.currentPrice - h.avgPrice) : null;
+  const plPct = h.pnlPct != null ? h.pnlPct
+    : (h.currentPrice != null ? ((h.currentPrice - h.avgPrice) / h.avgPrice) * 100 : null);
+  const take  = agentTake(h, digest);
+  const hcase = holdingCaseParts(isLive ? (cases || {})[String(h.sym).toUpperCase()] : null, take?.plain, h);
+  const verdictColor = take ? (PF_VERDICT_COLORS[take.verdict] || 'var(--neutral)') : null;
+  const plColor = pl == null ? 'var(--ink-3)' : pl >= 0 ? 'var(--buy-strong)' : 'var(--sell-strong)';
+  const fig = (label, body) => (
+    <div className="pf-hold-fig">
+      <div className="pf-hold-fig-label">{label}</div>
+      <div className="mono" style={{ fontWeight:700 }}>{body}</div>
+    </div>
+  );
+  return (
+    <div className={`pf-hold${open ? ' is-open' : ''}`} data-sym={h.sym}>
+      <button type="button" className="pf-hold-row" aria-expanded={open} onClick={() => setOpen(o => !o)}>
+        <span className="pf-hold-name">
+          <span className="pf-hold-avatar">{h.sym[0]}</span>
+          <span style={{ minWidth:0 }}>
+            <span className="mono pf-hold-sym">{h.sym}</span>
+            {h.sector && <span className="pf-hold-sector">{h.sector.replace(/_/g,' ')}</span>}
+          </span>
+        </span>
+        <span className="mono pf-hold-value">{fmt(value, 0)}</span>
+        <span className="mono pf-hold-pl" style={{ color: plColor }}>
+          {plPct == null ? '—' : `${plPct >= 0 ? '+' : ''}${plPct.toFixed(1)}%`}
+        </span>
+        <span className="pf-hold-view">
+          {take ? (
+            <span className="pf-hold-pill" style={{
+              background:`color-mix(in oklab, ${verdictColor} 14%, transparent)`, color: verdictColor }}>
+              {take.verdict}
+            </span>
+          ) : <span className="mono" style={{ color:'var(--ink-3)' }}>—</span>}
+          {/* FIX-025 L3: an ADD that bought nothing says so on the closed row too. */}
+          {take?.note && <span className="pf-hold-note">{take.note.toLowerCase()}</span>}
+        </span>
+        <span className="pf-fold-chev" aria-hidden="true">{open ? '▴' : '▾'}</span>
+      </button>
+      <div className="pf-hold-detail" hidden={!open}>
+        <div className="pf-hold-title mono">{h.sym}{h.sector && <span className="pf-hold-sector-full"> · {h.sector.replace(/_/g,' ')}</span>}</div>
+        <div className="pf-hold-figs">
+          {fig('Qty', h.qty)}
+          {/* Every price with its date (SA-051): the average cost from the first purchase,
+              the current price from its bar's session. */}
+          {fig('Avg buy', <>{fmt(h.avgPrice)}
+            {isLive && h.buyDate && <div className="pf-price-date" style={pfDate}>first bought {fmtDay(h.buyDate, true)}</div>}</>)}
+          {fig('Current', <>{fmt(h.currentPrice)}
+            {isLive && h.currentPrice != null && (
+              <div className="pf-price-date" style={pfDate}>{h.closeDate ? `on ${fmtDay(h.closeDate, true)}` : 'date not known'}</div>
+            )}</>)}
+          {fig('Profit / loss', pl == null ? '—' : (
+            <span style={{ color: plColor }}>{pl >= 0 ? '+' : '-'}₹{Math.abs(pl).toLocaleString('en-IN', {maximumFractionDigits:0})}</span>
+          ))}
+        </div>
+        {take && (
+          <div className="pf-hold-take" title={take.reason ? (isLive && digest?.date ? `Review of ${fmtDay(digest.date, true)}: ` : '') + take.reason : undefined}>
+            <span className="pf-hold-fig-label">Our view</span>
+            {take.score != null && <span className="mono" style={{ fontWeight:700 }}>{take.score.toFixed(2)}</span>}
+            <span className="pf-hold-pill" style={{
+              background:`color-mix(in oklab, ${verdictColor} 14%, transparent)`, color: verdictColor }}>{take.verdict}</span>
+          </div>
+        )}
+        {take?.note && (
+          <details className="sa-row-note" style={{ fontSize:11, color:'var(--ink-3)', marginTop:4 }}>
+            <summary style={{ cursor:'pointer' }}>{take.note}: why</summary>
+            <div style={{ maxWidth:420, lineHeight:1.5, marginTop:2 }}>{take.reason}</div>
+          </details>
+        )}
+        {/* PR-010: each holding's written case: why we hold it, what would change our
+            mind, what happens next. The words are the case's (PR-005) or the review's (PR-007),
+            chosen by holdingCaseParts; no sentence here is made up. */}
+        {hcase.any && (
+          <div className="sa-holding-case" style={{ marginTop:10 }}>
+            <PlainParts plain={hcase.parts} keys={['why', 'wrong_if', 'next']}/>
+            <div style={{ fontSize:11, color:'var(--ink-3)', marginTop:6 }}>{hcase.caption}</div>
+          </div>
+        )}
+        <div className="pf-hold-actions">
+          {openChat && (
+            <button type="button" className="sa-ask-why" onClick={() => openChat(`Why do we hold ${h.sym}, and what would change our mind?`)}
+              style={{ padding:'7px 12px', borderRadius:8, border:'1px solid var(--border)', background:'transparent',
+                       fontSize:12, fontWeight:600, color:'var(--ink-2)', display:'flex', alignItems:'center', gap:6, cursor:'pointer' }}>
+              <Icon.Sparkles size={13}/> Ask why
+            </button>
+          )}
+          {isLive && (
+            <button type="button" className="pf-hold-remove" onClick={() => onRemove(h.sym)} disabled={busy === h.sym}
+              title={`Remove ${h.sym}`}
+              style={{ padding:'7px 12px', borderRadius:8, border:'1px solid var(--border)', background:'transparent',
+                       fontSize:12, fontWeight:600, color:'var(--ink-3)', cursor:'pointer', opacity: busy === h.sym ? .4 : 1 }}>
+              Remove
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function HoldingsTable({ holdings, digest, cases, isLive, onAdd, onRemoved, openChat }) {
   const shown = holdings.map(h => agentTake(h, digest)?.verdict).filter(Boolean);
   const meanings = [
     shown.some(v => PF_ACTIONS.includes(v)) ? window.SA_ACTION_MEANINGS : '',
@@ -714,11 +861,8 @@ function HoldingsTable({ holdings, digest, cases, isLive, onAdd, onRemoved }) {
     }
   };
 
-  const fmt = (v, digits=2) => v == null ? '—'
-    : '₹' + v.toLocaleString('en-IN', digits === 0 ? {maximumFractionDigits:0} : {minimumFractionDigits:digits});
-
   return (
-    <div className="card">
+    <div className="card pf-holdings">
       <div className="pf-card-header" style={{ padding:'18px 24px', borderBottom:'1px solid var(--border)', display:'flex', alignItems:'center', gap:12 }}>
         <div className="eyebrow">Your holdings · {holdings.length}</div>
         <button onClick={isLive ? onAdd : undefined} disabled={!isLive}
@@ -729,117 +873,13 @@ function HoldingsTable({ holdings, digest, cases, isLive, onAdd, onRemoved }) {
           <Icon.Plus size={13}/> Add holding
         </button>
       </div>
-      <div className="holdings-table-scroll">
-      <table style={{ width:'100%', borderCollapse:'collapse', minWidth:640 }}>
-        <thead>
-          <tr style={{ fontSize:11, textTransform:'uppercase', color:'var(--ink-3)', letterSpacing:'.1em' }}>
-            <th style={pfTh}>Ticker</th>
-            <th style={pfTh}>Qty</th>
-            <th style={pfTh}>Avg buy</th>
-            <th style={pfTh}>Current</th>
-            <th style={pfTh}>Value</th>
-            <th style={pfTh}>P/L</th>
-            <th style={pfTh}>Our view</th>
-            {isLive && <th style={pfTh}></th>}
-          </tr>
-        </thead>
-        <tbody>
-          {holdings.map(h => {
-            const value = h.currentPrice != null ? h.qty * h.currentPrice : null;
-            const pl    = h.currentPrice != null ? h.qty * (h.currentPrice - h.avgPrice) : null;
-            const plPct = h.pnlPct != null ? h.pnlPct
-              : (h.currentPrice != null ? ((h.currentPrice - h.avgPrice) / h.avgPrice) * 100 : null);
-            const take  = agentTake(h, digest);
-            const hcase = holdingCaseParts(isLive ? (cases || {})[String(h.sym).toUpperCase()] : null, take?.plain, h);
-            const verdictColor = take ? (PF_VERDICT_COLORS[take.verdict] || 'var(--neutral)') : null;
-            return (
-              <React.Fragment key={h.sym}>
-              <tr style={{ transition:'background .15s' }}
-                onMouseEnter={e=>e.currentTarget.style.background='var(--bg-tinted)'}
-                onMouseLeave={e=>e.currentTarget.style.background=''}>
-                <td style={pfTd}>
-                  <div style={{ display:'flex', alignItems:'center', gap:10 }}>
-                    <div style={{ width:32, height:32, borderRadius:8,
-                      background:'linear-gradient(135deg, var(--cyan-soft), var(--violet-soft))',
-                      display:'grid', placeItems:'center', fontWeight:800, color:'var(--cyan)', fontSize:13 }}>{h.sym[0]}</div>
-                    <div>
-                      <div className="mono" style={{ fontWeight:700 }}>{h.sym}</div>
-                      {h.sector && <div style={{ fontSize:10, color:'var(--ink-3)', letterSpacing:'.04em' }}>{h.sector.replace(/_/g,' ')}</div>}
-                    </div>
-                  </div>
-                </td>
-                <td style={pfTd}><span className="mono">{h.qty}</span></td>
-                {/* Every price with its date (SA-051): the average cost from the
-                    first purchase, the current price from its bar's session. */}
-                <td style={pfTd}>
-                  <span className="mono">{fmt(h.avgPrice)}</span>
-                  {isLive && h.buyDate && <div className="pf-price-date" style={pfDate}>first bought {fmtDay(h.buyDate, true)}</div>}
-                </td>
-                <td style={pfTd}>
-                  <span className="mono">{fmt(h.currentPrice)}</span>
-                  {isLive && h.currentPrice != null && (
-                    <div className="pf-price-date" style={pfDate}>{h.closeDate ? `on ${fmtDay(h.closeDate, true)}` : 'date not known'}</div>
-                  )}
-                </td>
-                <td style={pfTd}><span className="mono" style={{ fontWeight:700 }}>{fmt(value, 0)}</span></td>
-                <td style={pfTd}>
-                  {pl == null ? <span className="mono" style={{ color:'var(--ink-3)' }}>—</span> : (
-                    <div style={{ color: pl>=0 ? 'var(--buy-strong)':'var(--sell-strong)', fontWeight:700 }}>
-                      <span className="mono">{pl>=0?'+':'-'}₹{Math.abs(pl).toLocaleString('en-IN', {maximumFractionDigits:0})}</span>
-                      <div className="mono" style={{ fontSize:11, fontWeight:600 }}>{plPct>=0?'+':''}{plPct.toFixed(2)}%</div>
-                    </div>
-                  )}
-                </td>
-                <td style={pfTd}>
-                  {take ? (
-                    <div style={{ display:'flex', alignItems:'center', gap:8 }}
-                      title={take.reason ? (isLive && digest?.date ? `Review of ${fmtDay(digest.date, true)}: ` : '') + take.reason : undefined}>
-                      {take.score != null && <span className="mono" style={{ fontWeight:700 }}>{take.score.toFixed(2)}</span>}
-                      <span style={{ display:'inline-block', padding:'3px 8px', borderRadius:999, fontSize:10, fontWeight:700,
-                        background:`color-mix(in oklab, ${verdictColor} 14%, transparent)`, color: verdictColor, letterSpacing:'.04em' }}>
-                        {take.verdict}
-                      </span>
-                    </div>
-                  ) : <span className="mono" style={{ color:'var(--ink-3)' }}>—</span>}
-                  {take?.note && (
-                    <details className="sa-row-note" style={{ fontSize:11, color:'var(--ink-3)', marginTop:4 }}>
-                      <summary style={{ cursor:'pointer' }}>{take.note}: why</summary>
-                      <div style={{ maxWidth:260, lineHeight:1.5, marginTop:2 }}>{take.reason}</div>
-                    </details>
-                  )}
-                </td>
-                {isLive && (
-                  <td style={{ ...pfTd, textAlign:'right' }}>
-                    <button onClick={()=>remove(h.sym)} disabled={busy===h.sym}
-                      title={`Remove ${h.sym}`}
-                      style={{ width:28, height:28, borderRadius:7, border:'1px solid var(--border)',
-                        background:'transparent', color:'var(--ink-3)', cursor:'pointer',
-                        display:'inline-grid', placeItems:'center', opacity: busy===h.sym ? .4 : 1 }}>
-                      <Icon.X size={13}/>
-                    </button>
-                  </td>
-                )}
-              </tr>
-              {/* PR-010: each holding's written case: why we hold it, what would change our
-                  mind, what happens next. The words are the case's (PR-005) or the review's (PR-007), chosen
-                  by holdingCaseParts; no sentence here is made up. The cell is as wide as the screen, not the table. */}
-              {hcase.any && (
-                <tr className="sa-holding-case">
-                  <td colSpan={isLive ? 8 : 7} style={{ padding:'0 24px 14px', borderBottom:'1px solid var(--border)' }}>
-                    <div style={{ position:'sticky', left:24, width:'min(100%, calc(100vw - 96px))' }}>
-                      <PlainParts plain={hcase.parts} keys={['why', 'wrong_if', 'next']}/>
-                      <div style={{ fontSize:11, color:'var(--ink-3)', marginTop:6 }}>
-                        {hcase.caption}</div>
-                    </div>
-                  </td>
-                </tr>
-              )}
-              </React.Fragment>
-            );
-          })}
-        </tbody>
-      </table>
+      <div className="pf-hold-head" aria-hidden="true">
+        <span>Stock</span><span>Value</span><span>P/L</span><span>Our view</span><span/>
       </div>
+      {holdings.map(h => (
+        <HoldingRow key={h.sym} h={h} digest={digest} cases={cases} isLive={isLive}
+          busy={busy} onRemove={remove} openChat={openChat}/>
+      ))}
       {meanings.map((line, i) => (
         <div key={i} className="sa-view-meanings" style={{ padding: i ? '0 24px 14px' : '10px 24px 8px', fontSize:11, color:'var(--ink-3)', lineHeight:1.6 }}>{line}</div>
       ))}
@@ -847,8 +887,22 @@ function HoldingsTable({ holdings, digest, cases, isLive, onAdd, onRemoved }) {
   );
 }
 
-const pfTh = { textAlign:'left', padding:'12px 24px', fontSize:11, fontWeight:600, borderBottom:'1px solid var(--border)' };
-const pfTd = { padding:'14px 24px', fontSize:13, borderBottom:'1px solid var(--border)' };
+// PORT-UI-1: a folded section. One row with the section's name and its count; the card
+// inside stays mounted and is hidden until the row is tapped.
+function Fold({ title, count, defaultOpen = false, cls = '', children }) {
+  const [open, setOpen] = useStatePf(!!defaultOpen);
+  return (
+    <div className={`card pf-fold ${cls}`.trim()}>
+      <button type="button" className="pf-fold-head" aria-expanded={open} onClick={() => setOpen(o => !o)}>
+        <span className="eyebrow">{title}</span>
+        {count != null && <span className="pf-fold-count mono">{count}</span>}
+        <span className="pf-fold-chev" aria-hidden="true">{open ? '▴' : '▾'}</span>
+      </button>
+      <div className="pf-fold-body" hidden={!open}>{children}</div>
+    </div>
+  );
+}
+
 const pfDate = { fontSize:10, color:'var(--ink-3)', marginTop:2, whiteSpace:'nowrap' };
 
 function ActivityCard({ items }) {

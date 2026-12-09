@@ -296,14 +296,16 @@ Cash/day-change/range-chart/activity are now live-wired via `/portfolio/performa
     │   DarkRangeTabs render once ≥2 equity points exist)
     └── grid 2fr / 1fr
         ├── LEFT column (flex column, gap:20)
-        │   ├── <HoldingsTable/> (or <EmptyPortfolio/> when live with 0 holdings)
-        │   ├── <TradeRecordCard/>   — live with cash accounting (perf.closed_trades)
-        │   ├── <LearningsSection/>  — demo only, or window.__learningsLive
-        │   ├── <ActivityCard/>      — demo only (window.PORTFOLIO.recentActivity)
-        │   └── <LiveActivityCard/>  — live only, when live.txns.length > 0 (/portfolio/transactions)
+        │   ├── <HoldingsTable/> (or <EmptyPortfolio/> when live with 0 holdings): one <HoldingRow/> per
+        │   │   holding, a row that opens on a tap (PORT-UI-1)
+        │   ├── <Fold/> "New buys at the last review" · "Trade history" · "Closed trades" · "Recent changes of view"
+        │   │   · "Recent activity": each one row with its count, the card inside opens on a tap
+        │   │   (<LastBuysCard/> and <TradeHistoryCard/> live; <TradeRecordCard/> live with cash accounting;
+        │   │   <LearningsSection/> demo or window.__learningsLive; <ActivityCard/> demo only; the history's count
+        │   │   is buys and sells, not deposits)
         └── RIGHT column (flex column, gap:20)
-            ├── <AlertsCard/>        — rendered only if alerts.length > 0
-            ├── <AllocationCard/>    — rendered only if holdings.length > 0
+            ├── <Fold/> "What your agents are flagging" (open on load) → <AlertsCard/>, only if alerts.length > 0
+            ├── <Fold/> "Allocation" → <AllocationCard/>, only if holdings.length > 0
             └── <AskAssistantCard/>
 {addOpen && <AddHoldingModal/>}      — overlay outside the grid
 ```
@@ -314,7 +316,7 @@ Cash/day-change/range-chart/activity are now live-wired via `/portfolio/performa
 |---|---|---|
 | `AddHoldingModal` | `onClose, onAdded` | — (`GET /ui/search` autocomplete → `POST /portfolio/holdings`) |
 | `EmptyPortfolio` | `onAdd` | — |
-| `HoldingsTable` | `holdings, digest, isLive, onAdd, onRemoved` | — verdict/reason come from `digest`, not window.* |
+| `HoldingsTable` | `holdings, digest, cases, isLive, onAdd, onRemoved, openChat` | — verdict/reason come from `digest`, not window.* |
 | `LearningsSection` | `learnings, openChat` | `PORTFOLIO_LEARNINGS` |
 | `ActivityCard` | `items` | — (demo activity, or fed by `LiveActivityCard`'s mapped `items`) |
 | `LiveActivityCard` | `txns` | — wraps `ActivityCard`; maps `/portfolio/transactions` rows to activity items (BUY→buy, SELL→sell, DEPOSIT→"Paper capital added" with the amount and its note, text = verdict/source + realized P&L + the trade's costs in whole rupees, "(estimated)" for a trade from before costs were charged + note), "View all N" toggle past the first 10 |
@@ -330,6 +332,8 @@ Cash/day-change/range-chart/activity are now live-wired via `/portfolio/performa
 | `FilterTabs` | `value, onChange` | — |
 | `SummaryStat` | `label, value, sub, tone` | — |
 | `DarkRangeTabs` | `value, onChange, options?` | — |
+| `Fold` | `title, count?, defaultOpen?, cls?, children` | PORT-UI-1: a folded section row (name, count, chevron) over a card that stays mounted and is `hidden` until tapped; the card's own first `.eyebrow` is hidden by CSS (the row names it) |
+| `HoldingRow` | `h, digest, cases, isLive, busy, onRemove, openChat` | PORT-UI-1: one holding as a compact row (`.pf-hold-row`: name, value, P&L %, our view; `aria-expanded`) over `.pf-hold-detail` (figures with their dates, our view, `.sa-holding-case`, Ask why, Remove), `hidden` until tapped |
 | `Stat2` | `label, value, pct?, share?` | — (`pct` a coloured gain or loss; `share` a plain part of total equity) |
 
 **Live data helpers (module-level functions, not window.*):**
@@ -337,7 +341,7 @@ Cash/day-change/range-chart/activity are now live-wired via `/portfolio/performa
 | Function | Purpose |
 |---|---|
 | `digestAlerts(digest)` | Digest holdings with a `verdict`+`reason` → up to 4 rows for `AlertsCard`; symbols in `digest.escalations` sorted first with `kind:'warn'`, rest `kind:'good'` |
-| `agentTake(h, digest)` | Per-row "Our view" (PR-010; the holding's written case shows under the row, `.sa-holding-case`: the investment case from `GET /portfolio/cases` first, a digest row's `plain` words for a part it lacks): digest advisor verdict/reason first, else demo `h.verdict`, else `window.TICKERS` composite verdict/score fallback, else `null` (renders `—`) |
+| `agentTake(h, digest)` | Per-row "Our view" (PR-010; the holding's written case shows in the row's detail, `.sa-holding-case`: the investment case from `GET /portfolio/cases` first, a digest row's `plain` words for a part it lacks): digest advisor verdict/reason first, else demo `h.verdict`, else `window.TICKERS` composite verdict/score fallback, else `null` (renders `—`) |
 | `adaptHolding(h)` | Maps a raw `/portfolio` holding to UI shape; uses `adj_qty`/`adj_avg_price` (corp-action-adjusted) |
 
 **window.* reads (PortfolioPage):** `PORTFOLIO`, `PORTFOLIO_RANGES`, `PORTFOLIO_LEARNINGS` — demo mode only. In live mode holdings/verdicts/cash/chart/activity come from `GET /portfolio` + `GET /portfolio/digest/latest` + `GET /portfolio/performance` + `GET /portfolio/transactions`; `window.TICKERS` is read only as the `agentTake` fallback when no digest row matches.
@@ -354,7 +358,7 @@ Cash/day-change/range-chart/activity are now live-wired via `/portfolio/performa
 
 **Add holding:** `AddHoldingModal` debounce-searches `GET /ui/search?q=` for ticker autocomplete, then `POST /portfolio/holdings` with `{symbol, qty, buy_date, price?}` — no `sector` sent; the backend resolves it via `SectorRegistry`. `price` omitted → backend prices at the real NSE close for `buy_date`. Success calls `onAdded()` → `live.reload()`.
 
-**Row delete:** the remove button in each `HoldingsTable` row calls `DELETE /portfolio/holdings/{symbol}` then `onRemoved()` → `live.reload()`.
+**Row delete:** the Remove button in each opened holding (`HoldingRow`) calls `DELETE /portfolio/holdings/{symbol}` then `onRemoved()` → `live.reload()`.
 
 ---
 
@@ -413,7 +417,7 @@ Cash/day-change/range-chart/activity are now live-wired via `/portfolio/performa
 
 | Name | File | Props | Visual |
 |---|---|---|---|
-| `HoldingsTable` | portfolio.jsx:126 | `holdings` | Card with 7-col table: Ticker, Qty, Avg buy, Current, Value, P/L, Our view; live, the average cost is dated "first bought …" and the current price "on …" (its bar's date) |
+| `HoldingsTable` | portfolio.jsx:126 | `holdings` | Card of tap-to-open rows (no table): the closed row shows name, value, P&L % and our view; the opened holding shows Qty, Avg buy, Current, profit or loss, our view and its written case; live, the average cost is dated "first bought …" and the current price "on …" (its bar's date) |
 | `TradeRecordCard` | portfolio.jsx | `stats` | Card "Closed trades · before costs": trades, win rate (won/lost), average win, average loss, expectancy per trade |
 | `LearningsSection` | portfolio.jsx | `learnings, openChat` | Card: "Recent changes of view" header with the number of change cards ("3 changes in the analysed stocks"; "The 10 most recent changes …" at the server's cap; "No changes of view since 16 Sept" from `PORTFOLIO_LEARNINGS.since` when only misses came, "No changes of view recorded yet" without a date), one LessonCard per dated change, then "Latest forecast misses" with one LessonCard per miss (no summary figures, filters or pattern strip) |
 | `LessonCard` | portfolio.jsx:458 | `it, openChat` | 2-col card: ticker avatar left, title+what+impact+agent snapshot+lesson+CTA buttons right |

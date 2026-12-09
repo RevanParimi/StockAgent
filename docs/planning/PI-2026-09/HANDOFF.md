@@ -1,7 +1,11 @@
-# Current handoff - 2026-12-09 (FIX-061, the Portfolio load, done; next PORT-UI)
+# Current handoff - 2026-12-09 (PORT-UI-1, the tap-to-open Portfolio, done; next: PORT-UI-2)
 
 ## Now
 
+- **PORT-UI-1 done 9 Dec** ([receipt](evidence/PORT-UI-1.md), light, three Opus checks; push pending,
+  next window 00:10): holdings are tap-to-open rows (a two-line row up to 1023 px), sections folded with
+  a count, alerts open; demo phone page 3,727 px to 1,743 px; `sw.js` v18; guide row 11-T is your
+  walk-through. Open: BACKLOG B-246 to B-249 (small). PORT-UI-2 (chips, yardstick, markers) is next.
 - **FIX-061 done 9 Dec, the Portfolio-load FIX** ([receipt](evidence/FIX-061.md), light, Opus-checked;
   push pending, next window 00:10): `/portfolio` prices at the last settled session, shares one
   close per symbol and session (a same-day bar counts as final after 18:00 IST), marks holdings
@@ -16,9 +20,6 @@
 - **SA-042's witness, set up 9 Dec 09:23 IST** (your Discord and `HC_PING_KEY`): deploy `c560ca26`
   SUCCESS, `/health` 200. A later phase, after 16:30 IST, checks `rl_daily_review` pinged
   (`SA-042-W1`), then closes your setup step below and the check's first read.
-- **FIX-059 accepted 8 Dec** ([review](evidence/FIX-059-review.md)); merged `dbd6ba2`, pushed, CI
-  green; `FIX-059-W1` after the 16:30 review of 9 Dec; B-238.
-- **Production triage, 8 and 9 Dec:** all handled (FIX-059; B-193, B-194; GULFOILLUB noise).
 - **PR-012's bench ran, 9 Dec** ([receipt](evidence/PR-012-implementation.md)): 240 calls, **$0.09**,
   production wrote nothing. **Blocked on the blind scores**: your word of 9 Dec is a blind Opus
   judge (the receipt will say a model judged).
@@ -33,7 +34,7 @@
   GMP/subscription snippets for 77 IPOs (76 with a GMP figure). Credits 26,364 to 23,359. Raw data in
   `analysis_data/serp1/` (ignored). A rerun with names for the 29 (812 searches) is yours to say
   before the lapse (about 12 Dec); SERP-2 waits for your word.
-- **Next, in order** (recommended): PORT-UI (same file as FIX-061), PERF-1 (CLAUDE.md s.9); the
+- **Next, in order** (recommended): PORT-UI-2, then PERF-1 (CLAUDE.md s.9); the
   safety hook (card first); the FIX-059 rerun; PR-012's judge and `decide`; EXPIRY-1. After the
   14 Dec review: PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.
 - **Watches read 9 Dec, passed:** `FIX-040-W1`, `FIX-041-W1`, `FIX-050-W1`, `FIX-056-W1`.

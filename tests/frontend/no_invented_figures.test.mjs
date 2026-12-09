@@ -120,6 +120,16 @@ async function openApp(browser, plan = {}) {
   if (!plan.signedOut) {
     await context.addInitScript(() => { localStorage.setItem('sa_auth_token', 'test-session'); });
   }
+  // PORT-UI-1: the portfolio's holdings rows and sections are folded until tapped. The older
+  // cases read what those hold, so every fold that appears is opened, as a member would tap it;
+  // `plan.keepFolded` leaves them as they load, for the cases about the folding itself.
+  if (!plan.keepFolded) {
+    await context.addInitScript(() => {
+      const openAll = () => document.querySelectorAll(
+        '.pf-fold-head[aria-expanded="false"], .pf-hold-row[aria-expanded="false"]').forEach(b => b.click());
+      new MutationObserver(openAll).observe(document, { childList: true, subtree: true });
+    });
+  }
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
@@ -1016,7 +1026,7 @@ test('the holdings table explains the words it shows: the review’s actions, or
     await goTo(app.page, 'portfolio');
     await app.page.getByText(/Your holdings/i).first().waitFor({ timeout: 10000 });
     const text = await visibleText(app.page);
-    assert.match(await app.page.locator('tr', { hasText: 'WELCORP' }).first().innerText(), /NEUTRAL/);
+    assert.match(await app.page.locator('.pf-hold', { hasText: 'WELCORP' }).first().innerText(), /NEUTRAL/);
     assert.match(text, /Neutral: no clear case either way\./);
     assert.ok(!/Trim: sell part/.test(text), 'no review action is on screen, so none is explained');
   } finally { await app.context.close(); }
@@ -1028,7 +1038,7 @@ test('every price on the portfolio screen shows its date', async () => {
     const text = await visibleText(page);
     // two moments, said (PR-010, SA-051 input): the share values are dated, every other hero figure is live
     assert.match(text, /Valued as of 6 Feb 2026: the share values\. Cash, capital added, realized P&L, tax and the holding count are live/);
-    const row = await page.locator('tr', { hasText: 'WELCORP' }).innerText();
+    const row = await page.locator('.pf-hold', { hasText: 'WELCORP' }).innerText();
     assert.match(row, /₹2,600\.00\s*first bought 19 Jan 2026/);
     assert.match(row, /₹2,880\.00\s*on 6 Feb 2026/);
     assert.match(text, /From the review of 6 Feb 2026: its prices are that day's closes\./);
@@ -1156,8 +1166,8 @@ const VERDICT_BUY = { id: 'bullish-qverd-7', kind: 'bullish', severity: 'low', s
                       detail: 'Score moved +0.02 → now BUY', agentSnapshot: [] };
 
 async function openTrades({ digest = { ...DIGEST, deployment: DEPLOYMENT },
-                            txns = [HAND_SALE, OTHER_BUY, SOLD, DEPLOYED], viewport, cases, held = HELD } = {}) {
-  const app = await openApp(browser, { user: OWNER, viewport, api: liveApi({
+                            txns = [HAND_SALE, OTHER_BUY, SOLD, DEPLOYED], viewport, cases, held = HELD, keepFolded } = {}) {
+  const app = await openApp(browser, { user: OWNER, viewport, keepFolded, api: liveApi({
     '/ui/learnings': json({ items: [VERDICT_BUY], since: '2026-10-01' }),
     '/portfolio': json({ holdings: [held], watchlist: [] }),
     '/portfolio/digest/latest': json(digest),
@@ -1176,7 +1186,8 @@ test('the last review says what it bought, how far from the target, and why it s
   const { context, page, errors } = await openTrades();
   try {
     const card = await page.locator('.sa-last-buys').innerText();
-    assert.match(card, /New buys at the last review/i);
+    // the section's name is on its fold row (PORT-UI-1), the card holds the rest
+    assert.match(await page.locator('.pf-fold', { has: page.locator('.sa-last-buys') }).innerText(), /New buys at the last review/i);
     assert.match(card, /The review of 19 Nov 2026: its buys are booked at that day's close\./);
     assert.match(card, /Bought nothing/);
     assert.match(card, /In stocks 46\.1% → 46\.1% of total equity,\s*against a target of 80\.0% \(market mood: Steady\)\. Holdings 9 → 9\./);
@@ -1224,7 +1235,7 @@ test('the trade history shows each trade price, result and reason, ahead of the 
   const { context, page, errors } = await openTrades({ viewport: { width: 390, height: 844 } });
   try {
     const hist = await page.locator('.sa-trade-history').innerText();
-    assert.match(hist, /Trade history/i);
+    assert.match(await page.locator('.pf-fold', { has: page.locator('.sa-trade-history') }).innerText(), /Trade history/i);
     // the sale: both prices, the result in rupees and per cent, and why
     assert.match(hist, /Sold WELCORP · 10 @ ₹2,700\.00 on 26 Jan 2026 \(average cost ₹2,600\)/);
     assert.match(hist, /Profit \+₹1,000 \(\+3\.9%\) before costs/);
@@ -1304,7 +1315,7 @@ test("a verdict card's Ask why opens the chat with that card's question; Open as
     await page.locator('.chat-overlay button').first().click();   // close
     await page.waitForTimeout(300);
     // Ask why sends the card's question once, and the answer streams in
-    await page.locator('.sa-ask-why').first().click();
+    await page.locator('.sa-learnings .sa-ask-why').first().click();
     await page.getByText('The analysis now weighs the slower demand.').waitFor({ timeout: 8000 });
     assert.deepEqual(asked, ['Why did our view of QVERD change from NEUTRAL to BUY on 20 Nov 2026? '
                              + 'Explain in plain words what changed.']);
@@ -1386,6 +1397,178 @@ test('a holding whose review has no written case shows none (no invented words)'
   const { context, page, errors } = await openTrades();     // DIGEST's row has no `plain`
   try {
     assert.equal(await page.locator('.sa-holding-case').count(), 0);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+// -- PORT-UI-1: holdings as rows that open; the other sections folded with a count ----------------
+
+test('on a phone the holdings are compact rows and the sections folded; a tap opens each, and nothing scrolls sideways', async () => {
+  const { context, page, errors } = await openTrades({ viewport: { width: 390, height: 844 }, keepFolded: true,
+    digest: { ...DIGEST, deployment: DEPLOYMENT,
+              holdings: [{ symbol: 'WELCORP', verdict: 'HOLD', reason: 'r', plain: PLAIN_ROW }] } });
+  try {
+    // closed as it loads: the row says name, value, P&L % and view; the detail is not on screen
+    const row = page.locator('.pf-hold', { hasText: 'WELCORP' });
+    assert.equal(await row.locator('.pf-hold-row').getAttribute('aria-expanded'), 'false');
+    assert.ok(!(await row.locator('.pf-hold-detail').isVisible()), 'the holding opens only when tapped');
+    assert.ok(!(await row.locator('.sa-holding-case').isVisible()));
+    const heads = await page.locator('.pf-fold-head').evaluateAll(els => els.map(e => ({
+      text: e.innerText.replace(/\s+/g, ' ').trim(), open: e.getAttribute('aria-expanded') })));
+    const trades = heads.find(h => /^TRADE HISTORY/i.test(h.text));
+    assert.ok(trades, JSON.stringify(heads));
+    assert.match(trades.text, /\d+ trades?/i);                       // its count is on the row
+    assert.equal(trades.open, 'false');
+    assert.ok(!(await page.locator('.sa-trade-history').isVisible()));
+    // no sideways scroll: the page is no wider than the phone
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+              'the Portfolio screen scrolls sideways');
+    // a tap opens the holding: its figures, its written case, Ask why and Remove
+    await row.locator('.pf-hold-row').click();
+    assert.equal(await row.locator('.pf-hold-row').getAttribute('aria-expanded'), 'true');
+    const detail = await row.locator('.pf-hold-detail').innerText();
+    for (const label of ['Qty', 'Avg buy', 'Current', 'Profit / loss', 'Our view']) assert.ok(detail.toLowerCase().includes(label.toLowerCase()), `${label}\n${detail}`);   // the CSS capitals the labels
+    assert.match(await row.locator('.sa-holding-case').innerText(), /Why: /);
+    assert.ok(await row.getByRole('button', { name: 'Ask why' }).isVisible());
+    assert.ok(await row.getByRole('button', { name: 'Remove' }).isVisible());
+    // a second tap closes it again
+    await row.locator('.pf-hold-row').click();
+    assert.ok(!(await row.locator('.pf-hold-detail').isVisible()));
+    // a section opens on a tap and shows the card as before
+    await page.locator('.pf-fold-head', { hasText: /Trade history/i }).click();
+    assert.ok(await page.locator('.sa-trade-history').isVisible());
+    assert.match(await page.locator('.sa-trade-history').innerText(), /Sold WELCORP/);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test("a holding's Ask why sends the chat that holding's own question, once", async () => {
+  const asked = [];
+  const stream = async (u, req) => {
+    asked.push(JSON.parse(req.postData() || '{}').message);
+    return { status: 200, contentType: 'text/event-stream',
+             body: 'data: {"event":"token","text":"We hold it for the order book."}\n\ndata: {"event":"done"}\n\n' };
+  };
+  const { context, page, errors } = await openApp(browser, { user: OWNER, keepFolded: true, api: liveApi({
+    '/ui/learnings': json({ items: [VERDICT_BUY], since: '2026-10-01' }),
+    '/ui/chat/stream': stream,
+    '/portfolio': json({ holdings: [HELD], watchlist: [] }),
+    '/portfolio/digest/latest': json({ ...DIGEST, deployment: DEPLOYMENT }),
+    '/portfolio/performance': json(PERF),
+    '/portfolio/transactions': json({ transactions: [SOLD] }),
+  }) });
+  try {
+    await settled(page);
+    await goTo(page, 'portfolio');
+    const row = page.locator('.pf-hold', { hasText: 'WELCORP' });
+    await row.locator('.pf-hold-row').click();
+    await row.getByRole('button', { name: 'Ask why' }).click();
+    await page.getByText('We hold it for the order book.').waitFor({ timeout: 8000 });
+    assert.deepEqual(asked, ['Why do we hold WELCORP, and what would change our mind?']);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('a closed holding row says name, value, P&L % and our view; the alerts load open, the other sections shut', async () => {
+  const { context, page, errors } = await openTrades({ keepFolded: true });
+  try {
+    const row = (await page.locator('.pf-hold', { hasText: 'WELCORP' }).locator('.pf-hold-row').innerText()).replace(/\s+/g, ' ');
+    assert.match(row, /WELCORP/);
+    assert.match(row, /₹2,30,400/);      // 80 shares at the 6 Feb close of 2,880
+    assert.match(row, /\+10\.8%/);
+    assert.match(row, /HOLD/);
+    const heads = await page.locator('.pf-fold-head').evaluateAll(els => els.map(e => ({
+      text: e.innerText.replace(/\s+/g, ' ').trim(), open: e.getAttribute('aria-expanded') })));
+    assert.match(heads.find(h => /^TRADE HISTORY/i.test(h.text)).text, /4 trades/);
+    for (const h of heads) {
+      // the alerts are the one section that stays open; every other one is shut
+      assert.equal(h.open, /flagging/i.test(h.text) ? 'true' : 'false', JSON.stringify(h));
+    }
+    assert.ok(heads.some(h => /flagging/i.test(h.text)), 'the alerts section is on screen');
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('a top-up that bought nothing says so on the closed row', async () => {
+  const { context, page, errors } = await openTrades({ keepFolded: true,
+    digest: { ...DIGEST, deployment: DEPLOYMENT,
+              holdings: [{ symbol: 'WELCORP', verdict: 'ADD', reason: 'ADD code text',
+                           top_up_skipped: 'top-up skipped: under LT-ASM', plain: PLAIN_ROW }] } });
+  try {
+    const row = page.locator('.pf-hold', { hasText: 'WELCORP' }).locator('.pf-hold-row');
+    assert.equal(await row.getAttribute('aria-expanded'), 'false');
+    assert.ok(await row.locator('.pf-hold-note').isVisible());
+    assert.match(await row.innerText(), /ADD[\s\S]*no shares bought/i);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+// Each cell's text must fit inside its own box: the boxes alone cannot overlap, text that is too wide spills out.
+async function cellsFit(row) {
+  return row.evaluate(el => ['.pf-hold-name', '.pf-hold-sym', '.pf-hold-value', '.pf-hold-pl', '.pf-hold-view']
+    .map(s => { const c = el.querySelector(s); return { s, fits: c.scrollWidth <= c.clientWidth + 1, w: c.clientWidth }; }));
+}
+
+for (const width of [360, 768]) {
+  test(`at ${width} px a large holding with a long symbol keeps every cell's text whole and apart`, async () => {
+    const big = { ...HELD, symbol: 'TATAMOTORS', qty: 400, adj_qty: 400, avg_buy_price: 1000, adj_avg_price: 1000,
+                  last_close: 308690.9, pnl_pct: 123.4 };      // 400 x 3,08,690.9 = ₹12,34,76,360
+    const { context, page, errors } = await openTrades({ viewport: { width, height: 900 }, keepFolded: true, held: big,
+      digest: { ...DIGEST, holdings: [{ symbol: 'TATAMOTORS', verdict: 'HOLD', reason: 'r' }] } });
+    try {
+      const row = page.locator('.pf-hold', { hasText: 'TATAMOTORS' }).locator('.pf-hold-row');
+      const text = await row.innerText();
+      assert.match(text, /TATAMOTORS/);                  // the whole symbol, not "TATA…"
+      assert.match(text, /₹12,34,76,360/);
+      assert.match(text, /\+123\.4%/);
+      const cells = await cellsFit(row);
+      for (const c of cells) assert.ok(c.fits, `${c.s} is cut: ${JSON.stringify(cells)}`);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+                `the Portfolio screen scrolls sideways at ${width} px`);
+      // the opened holding names the stock in full as well
+      await row.click();
+      assert.match(await page.locator('.pf-hold-title').innerText(), /^TATAMOTORS/);
+      assert.deepEqual(errors, []);
+    } finally { await context.close(); }
+  });
+}
+
+test('the Trade history row counts trades, not capital deposits', async () => {
+  const deposit = { txn_id: 'd1', date: '2026-01-05', ts: '2026-01-05T09:00:00+00:00', user_id: 'primary',
+                    symbol: '', side: 'DEPOSIT', qty: 0, price: 0, value: 1000000, source: 'owner', note: 'Paper capital' };
+  const { context, page, errors } = await openTrades({ keepFolded: true,
+    txns: [HAND_SALE, OTHER_BUY, SOLD, DEPLOYED, deposit] });
+  try {
+    const heads = await page.locator('.pf-fold-head').evaluateAll(els => els.map(e => e.innerText.replace(/\s+/g, ' ').trim()));
+    assert.match(heads.find(h => /^TRADE HISTORY/i.test(h)), /4 trades/);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('Remove asks first: a no sends nothing, a yes sends one DELETE for that holding', async () => {
+  const deletes = [];
+  const del = async (u, req) => { deletes.push(req.method()); return json({ ok: true }); };
+  const { context, page, errors } = await openApp(browser, { user: OWNER, keepFolded: true, api: liveApi({
+    '/ui/learnings': json({ items: [VERDICT_BUY], since: '2026-10-01' }),
+    '/portfolio': (u, req) => req.method() === 'DELETE' ? json({ ok: true }) : json({ holdings: [HELD], watchlist: [] }),
+    '/portfolio/holdings/WELCORP': del,
+    '/portfolio/digest/latest': json({ ...DIGEST, deployment: DEPLOYMENT }),
+    '/portfolio/performance': json(PERF),
+    '/portfolio/transactions': json({ transactions: [SOLD] }),
+  }) });
+  try {
+    await settled(page);
+    await goTo(page, 'portfolio');
+    const row = page.locator('.pf-hold', { hasText: 'WELCORP' });
+    await row.locator('.pf-hold-row').click();
+    const remove = row.getByRole('button', { name: 'Remove' });
+    await page.evaluate(() => { window.confirm = () => false; });
+    await remove.click();
+    assert.deepEqual(deletes, [], 'a dismissed confirm sends nothing');
+    await page.evaluate(() => { window.confirm = () => true; });
+    await remove.click();
+    await page.waitForTimeout(500);
+    assert.deepEqual(deletes, ['DELETE']);
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
 });

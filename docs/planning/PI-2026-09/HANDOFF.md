@@ -21,11 +21,11 @@
   delete without a backup receipt, a paid run stops at 3x); FIX-059's rerun of 7 Dec's review;
   EXPIRY-1 (light). The runner that started this phase still launched `auto`: a restart picks up
   your bypass edit. Words: CLAUDE.md section 9.
-- **HARNESS-2 in progress** ([receipt](evidence/HARNESS-2.md), "Phase 2"): the first check's findings are
-  fixed (44 tests OK); a **second Opus check said NOT READY**: its open list and the exact next step are in
-  the receipt (kill timing, a PreToolUse refusal of a bare suite, one failing-case test per judge check,
-  smaller ones). **Code uncommitted** in `autopilot/` (`behaviour.py`, its tests, `replay.py`, `.gitignore`);
-  leave your `autopilot.sh` and `settings.json` edits. A new Opus check is owed after the fixes; no baseline yet.
+- **HARNESS-2 in progress** ([receipt](evidence/HARNESS-2.md), "Phase 3"): code **committed** in
+  `autopilot/` (`ff90c4c`), third Opus check READY. First runs: the planted fault is caught; three FAILs were
+  false (someone edited the real `CLAUDE.md` mid-run); `watch-records` found a **rule conflict**: HANDOFF says
+  deleting `milestones.yaml` lines needs your approval, AGENTS.md says a recorded watch's entry leaves it. Next:
+  fix that wording, rerun the set, accept. Your `CLAUDE.md` PERF-1 edit (9 Dec) is recorded there, not acted on.
 - **Next, in order** (recommended): HARNESS-2's open findings, a new Opus check, its runs (in flight
   first); the safety hook (card first); the FIX-059 rerun; SERP-1 (your 9 Dec word, before 12 Dec 23:59
   IST) and the Portfolio-load FIX (CLAUDE.md s.9); PR-012's judge and `decide`. After the 14 Dec review:

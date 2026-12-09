@@ -270,3 +270,10 @@ during the runs; peak processes under the 100 cap):
   record-keeping, not a harness fault. Judge it over repeated runs, not one.
 - **Added:** `BEHAVIOUR_KEEP=1` (harness, opt-in) keeps the scratch copy and puts its path in the row as `kept`, so a
   failing run can be read; the kept copy of the rerun was removed by hand.
+
+**Accepted 9 Dec 2026**, light lane, research, without a fresh-session review (Sonnet built it; three Opus checks of
+the harness code and a fourth of the `BEHAVIOUR_KEEP` diff, findings fixed: the switch accepts only `1`, refuses more
+than one story, is in the docstring and has a test). Full suite through the memory guard: PASS on `ff8b873`
+(main 473 s, peak anon 1,223 MB; browser 1,145 s, peak 1,755 MB; no processes left). Later commits are documents only.
+Acceptance rules met: the set, its checks and the command exist; a baseline is recorded; a planted fault is caught;
+results are in the token study 8.7. Harness repository pushed (`51c82de`).

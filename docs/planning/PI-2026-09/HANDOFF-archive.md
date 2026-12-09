@@ -7,6 +7,17 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 9 Dec 2026 (autopilot 1209-1754-p4): HARNESS-2
+
+- **HARNESS-2 done 9 Dec** ([receipt](evidence/HARNESS-2.md), "Phase 4"; light, research, Opus-checked): the
+  behaviour set (`autopilot/behaviour.py`, 4 frozen stories judged by script) has a baseline: box-event,
+  handoff-opus, light-code pass; watch-records passed 1 of 2 (a noisy sensor, read it over repeats); a planted
+  fault is caught. It found a rule conflict (a watch's registry entry leaving is a record, not a deletion needing
+  your approval): fixed in AGENTS.md and here. Full suite PASS on `ff8b873`. Results in the token study 8.7.
+  Harness repo pushed (`51c82de`). Run the set after any change to CLAUDE.md, AGENTS.md, protocol.md, hooks or
+  settings; nobody edits those or commits to StockAgent during its ~15 minutes. Your `CLAUDE.md` PERF-1 edit
+  (9 Dec) is recorded there, not acted on.
+
 ## Moved 9 Dec 2026 (autopilot 1209-0832-p1): FIX-055
 
 - **FIX-055 done 8 Dec** ([receipt](evidence/FIX-055.md); light at your word), deployed 9 Dec: a top-up needs the latest analysis's BUY by band and by model, else HOLD with the

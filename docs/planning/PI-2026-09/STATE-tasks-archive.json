@@ -3046,6 +3046,20 @@
       "fields": {
         "sequencing_note": "After FIX-057 (its pair)."
       }
+    },
+    {
+      "id": "HARNESS-2",
+      "moved": "2026-12-09",
+      "fields": {
+        "sequencing_note": "After HARNESS-1 and PR-012 in the queue."
+      }
+    },
+    {
+      "id": "SERP-1",
+      "moved": "2026-12-09",
+      "fields": {
+        "sequencing_note": "First in the owner's 9 Dec order, before the lapse (about 12 Dec)."
+      }
     }
   ]
 }

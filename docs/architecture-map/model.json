@@ -2360,6 +2360,12 @@
    "path": "scripts/reasoning_bench.py"
   },
   {
+   "imports": [],
+   "lines": 259,
+   "owner": "M2.2",
+   "path": "scripts/research/serp1.py"
+  },
+  {
    "imports": [
     "core/config/prompts/shared/company_events.py",
     "core/config/settings/__init__.py",
@@ -5816,7 +5822,8 @@
      ],
      "files": [
       "services/data/context/**/*.py",
-      "scripts/lenses/*.py"
+      "scripts/lenses/*.py",
+      "scripts/research/*.py"
      ],
      "id": "M2.2",
      "logic": [
@@ -5959,6 +5966,7 @@
       "scripts/lenses/bench.py",
       "scripts/lenses/coverage_report.py",
       "scripts/lenses/draft_lens.py",
+      "scripts/research/serp1.py",
       "services/data/context/__init__.py",
       "services/data/context/bundle_builder.py",
       "services/data/context/fetch_result.py",
@@ -11368,7 +11376,7 @@
   ]
  },
  "stamp": {
-  "commit": "031c3b2d39d5eb499588945f8a956be8cb1e5a1f",
+  "commit": "3390b2a263efc8da99bac9f7746b6abadf3cee22",
   "uncommitted_code": true
  },
  "stores": [

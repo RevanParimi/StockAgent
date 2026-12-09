@@ -54,6 +54,7 @@ submodules:
     files:
       - services/data/context/**/*.py
       - scripts/lenses/*.py
+      - scripts/research/*.py
     code: ["services/data/context/bundle_builder.py::build_sector_bundle",
            "services/data/context/fetch_result.py::FetchResult",
            "services/data/context/lenses.py::LensSet"]

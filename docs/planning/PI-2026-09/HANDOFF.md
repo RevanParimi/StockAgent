@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-09 (HARNESS-2 done; next SERP-1)
+# Current handoff - 2026-12-09 (SERP-1 done; next the Portfolio-load FIX)
 
 ## Now
 
@@ -21,18 +21,15 @@
   delete without a backup receipt, a paid run stops at 3x); FIX-059's rerun of 7 Dec's review;
   EXPIRY-1 (light). The runner that started this phase still launched `auto`: a restart picks up
   your bypass edit. Words: CLAUDE.md section 9.
-- **HARNESS-2 done 9 Dec** ([receipt](evidence/HARNESS-2.md), "Phase 4"; light, research, Opus-checked): the
-  behaviour set (`autopilot/behaviour.py`, 4 frozen stories judged by script) has a baseline: box-event,
-  handoff-opus, light-code pass; watch-records passed 1 of 2 (a noisy sensor, read it over repeats); a planted
-  fault is caught. It found a rule conflict (a watch's registry entry leaving is a record, not a deletion needing
-  your approval): fixed in AGENTS.md and here. Full suite PASS on `ff8b873`. Results in the token study 8.7.
-  Harness repo pushed (`51c82de`). Run the set after any change to CLAUDE.md, AGENTS.md, protocol.md, hooks or
-  settings; nobody edits those or commits to StockAgent during its ~15 minutes. Your `CLAUDE.md` PERF-1 edit
-  (9 Dec) is recorded there, not acted on.
-- **Next, in order** (recommended): SERP-1 (your 9 Dec word, before 12 Dec 23:59 IST; no STATE row yet)
-  and the Portfolio-load FIX, then PORT-UI, PERF-1 (CLAUDE.md s.9); the safety hook (card first); the
-  FIX-059 rerun; PR-012's judge and `decide`; EXPIRY-1. After the 14 Dec review:
-  PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.
+- **SERP-1 done 9 Dec** ([receipt](evidence/SERP-1.md); light, research): 3,010 Serper searches on
+  production, no model call, nothing written: weekly news for 51 stocks from 1 Jun (88% of stock-weeks
+  have an item; about half the items name the stock: 29 stocks lack a name in the registry) and
+  GMP/subscription snippets for 77 IPOs (76 with a GMP figure). Credits 26,364 to 23,359. Raw data in
+  `analysis_data/serp1/` (ignored). A rerun with names for the 29 (812 searches) is yours to say
+  before the lapse (about 12 Dec); SERP-2 waits for your word.
+- **Next, in order** (recommended): the Portfolio-load FIX (light, P1), then PORT-UI, PERF-1 (CLAUDE.md
+  s.9); the safety hook (card first); the FIX-059 rerun; PR-012's judge and `decide`; EXPIRY-1. After
+  the 14 Dec review: PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.
 - **Watches read 9 Dec, passed:** `FIX-040-W1`, `FIX-041-W1`, `FIX-050-W1`, `FIX-056-W1`.
   `FIX-032-W1` (your probe) extended to 31 Dec. Unread: `LOG-2-W2`, `W3`; whether email flows
   again (B-156). `FIX-059-W1` from 17:30 IST today.

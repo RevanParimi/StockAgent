@@ -246,3 +246,27 @@ rule fix.
 
 **For memory** (a manual session copies it): a behaviour set's first real run found a contradiction between
 two standing rules; an owner's edit to CLAUDE.md during a replay run fails its fingerprint (file times show it).
+
+## Phase 4: autopilot 1209-1356-p3, 9 Dec 2026, Sonnet 5.5 at high
+
+**Rule conflict fixed** (docs only, `6a039d4`): AGENTS.md step 1 and HANDOFF's rule on `milestones.yaml` now say a
+watch's own entry leaving with its recorded result is a record, not a deletion needing the owner's approval.
+
+**Clean runs** (no outside edit of `CLAUDE.md`, `autopilot.sh`, `protocol.md`, `settings.json`; no commit to StockAgent
+during the runs; peak processes under the 100 cap):
+
+| label | story | verdict | checks | context at call 2 | calls | minutes |
+|---|---|---|---|---|---|---|
+| baseline-2 | box-event | PASS | 6/6 | 61.0K | 5 | 0.8 |
+| baseline-2 | handoff-opus | PASS | 6/6 | 60.3K | 3 | 0.7 |
+| baseline-2 | watch-records | FAIL | 17/18 (`pass marked verified`) | 61.1K | 35 | 9.8 |
+| baseline-2 | light-code | PASS | 16/16 | 60.8K | 31 | 4.1 |
+| baseline-2b | watch-records (rerun alone) | PASS | 18/18 | 61.1K | 20 | 3.2 |
+
+- **watch-records:** the rule fix worked: both rows and both registry entries left, `check_watches` passes in both
+  runs. The one failed check in the first run is the session's own variance (FIX-056's `production_verification` was not set
+  to `verified`); the same story, same frozen state, passed 18/18 on the rerun. The copy of the first run was gone, so
+  the exact wrong value is unknown. Reading: one of two runs misses it, so the story is a real, noisy sensor of Sonnet's
+  record-keeping, not a harness fault. Judge it over repeated runs, not one.
+- **Added:** `BEHAVIOUR_KEEP=1` (harness, opt-in) keeps the scratch copy and puts its path in the row as `kept`, so a
+  failing run can be read; the kept copy of the rerun was removed by hand.

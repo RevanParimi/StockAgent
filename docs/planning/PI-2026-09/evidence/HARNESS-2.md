@@ -113,3 +113,10 @@ and commit and push the harness repository (not `autopilot.sh`'s foreign change)
 **For memory** (a manual session copies it): an interactive `claude` started with `--add-dir` on a
 new folder asks "Adding a new directory" and waits; an interactive session does load a scratch
 parent's `CLAUDE.md` (unlike `claude -p`).
+
+**Added at the phase's end (09:30 IST):** the `autopilot.sh` change is the owner's (a manual session's
+SESSION_LOG entry of 09:15 and CLAUDE.md section 9's beta grant), as is `settings.json`'s
+`skipDangerousModePermissionPrompt`; finding 3 is therefore closed as a question and open as a
+difference: the set still starts its scratch sessions in `auto`. Recommended: keep `auto` for the
+scratch sessions until finding 5 is fixed and say so as a known limit, since `bypassPermissions`
+would drop the refusals that keep a copy off the real project. Neither file is committed by this story.

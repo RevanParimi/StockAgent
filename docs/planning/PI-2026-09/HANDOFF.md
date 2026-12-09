@@ -2,9 +2,6 @@
 
 ## Now
 
-- **FIX-055 done 8 Dec** ([receipt](evidence/FIX-055.md); light at your word), deployed 9 Dec: a top-up needs the latest analysis's BUY by band and by model, else HOLD with the
-  reason. Expect holds on 9 Dec (8 Dec's analyses likely gated; inferred). Nothing medium or higher
-  left; B-239; `FIX-055-W1` from 23 Dec. CI for `dbd6ba2` green.
 - **FIX-059 accepted 8 Dec** ([review](evidence/FIX-059-review.md)): revenue is read from
   Yahoo's "Operating Revenue" row, the figure "Total Revenue" held (six listings match exactly).
   Merged as `dbd6ba2`; Pushed at the owner's word 19:46 IST (cbc00ed..dbd6ba2, carrying FIX-042, FIX-057 and FIX-058 too); Railway 136a1e20 SUCCESS by 19:47, /health 200; CI run 48079398613 green. `FIX-059-W1` after the 16:30 review of 9 Dec. No medium or higher
@@ -16,13 +13,17 @@
   guarded (B-41: no streak, alert or log row; `634f6de` on `story/PR-012`), then run in production
   at your word, 05:42-05:51 IST: 240 calls, 0 errors, **$0.09**; production wrote nothing. Before
   your scores, events and brief point to `v4.1-flash-1017`. **Blocked on your blind scores.**
+- **Your 9 Dec words (recorded; none acted on yet):** beta grant (what waited only for your word
+  goes ahead by the card's recommendation); phases in `bypassPermissions`, with safety rails to be
+  built as a hook (no force push, no `rm -rf` outside scratch, no production delete without a backup
+  receipt, a paid run stops at 3x); PR-012 scored by a blind Opus judge; FIX-059's rerun of 7 Dec's
+  review (8 Dec's if gated); EXPIRY-1 (light, an expiry calendar). Words: CLAUDE.md section 9.
 - **HARNESS-2 in progress** ([receipt](evidence/HARNESS-2.md)): built and run once; two stories pass, two fail by the harness's own fault;
   the Opus check also found gaps. **Code uncommitted** in
   `autopilot/` (`behaviour.py`, its tests, `replay.py`, `.gitignore`).
-- **Next:** fix those findings, a new Opus check (owed), the baseline and planted-fault runs. With
-  your scores: PR-012's `decide`, the settings, one fresh review. After the 14 Dec review (your
-  5 Dec order): PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.
-  Parallel phases wait for funding (your budget).
+- **Next, in order** (recommended): the safety hook (the rails are not built yet); the FIX-059 rerun;
+  HARNESS-2's findings, a new Opus check (owed), its runs; PR-012's scoring and `decide`. After the
+  14 Dec review: PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.
 - **Watches read 9 Dec, all passed:** `FIX-040-W1`, `FIX-041-W1`, `FIX-050-W1`, `FIX-056-W1` (each
   story verified). `FIX-032-W1` (your probe) extended to 31 Dec. Unread: `LOG-2-W2`, `W3`; whether
   email flows again (B-156). `FIX-059-W1` from 17:30 IST today.
@@ -37,12 +38,6 @@
 
 ## Waits for you
 
-- **Did you change the autopilot's permission mode?** `autopilot/autopilot.sh` has an uncommitted
-  edit of 9 Dec 08:43 IST: phases would start with `bypassPermissions` (no permission checks)
-  instead of `auto`, your 27 Nov choice. No phase made it knowingly part of its story; it is left
-  uncommitted. Recommended: put `auto` back unless you meant it.
-- **FIX-059 is deployed (8 Dec):** "rerun the 7 Dec review" (and 8 Dec's, if it was gated too): the
-  gated stocks were never reviewed; a rerun writes production. Recommended: yes, oldest first.
 - **Email (B-156):** you saved a new `SMTP_PASSWORD` and deploy it after 09:30; a phase then reads,
   read-only, whether email is delivered again.
 - **The witness on Discord (SA-042):** the Healthchecks.io account, a Discord channel with its phone
@@ -50,9 +45,6 @@
   [runbook](../../modules/M12-witness-runbook.md); guide 12-X).
 - **Account b's sign-in ends 26 Dec** (a's was renewed to 4 Jan 2027): `claude auth login` on the
   box before then, or the autopilot on b stops.
-- **PR-012's blind scores:** the sheet is in your app (9 Dec 05:55): 10 purchases, 4 hidden
-  answers each. Score each 1 (no) to 5 (fully), "would I agree with this?"; reply like
-  `x01: A4 B3 C5 D2, x02: ...`. A phase then decides each role's model.
 - **[TOKEN-1](evidence/TOKEN-1.md)** (done): open the status page once on your phone,
   `<code-server address>/proxy/8766/` (guide 12-W, `TOKEN-1-E1`).
 - **Optional, silence keeps today:** FIX-037, refusing a trade on Yahoo's close alone

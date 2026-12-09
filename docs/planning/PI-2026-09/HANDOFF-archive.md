@@ -7,6 +7,12 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 9 Dec 2026 (autopilot 1209-0832-p1): FIX-055
+
+- **FIX-055 done 8 Dec** ([receipt](evidence/FIX-055.md); light at your word), deployed 9 Dec: a top-up needs the latest analysis's BUY by band and by model, else HOLD with the
+  reason. Expect holds on 9 Dec (8 Dec's analyses likely gated; inferred). Nothing medium or higher
+  left; B-239; `FIX-055-W1` from 23 Dec. CI for `dbd6ba2` green.
+
 ## Moved 9 Dec 2026 (autopilot 1209-0832-p1): FIX-056
 
 - **FIX-056 accepted 8 Dec** ([review](evidence/FIX-056-review.md)): no session owns nothing:

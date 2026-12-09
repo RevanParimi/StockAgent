@@ -1,48 +1,50 @@
-# Current handoff - 2026-12-09 (HARNESS-2 in progress; four watches passed)
+# Current handoff - 2026-12-09 (FIX-060 done; HARNESS-2 in progress)
 
 ## Now
 
-- **FIX-059 accepted 8 Dec** ([review](evidence/FIX-059-review.md)): revenue is read from
-  Yahoo's "Operating Revenue" row, the figure "Total Revenue" held (six listings match exactly).
-  Merged as `dbd6ba2`; Pushed at the owner's word 19:46 IST (cbc00ed..dbd6ba2, carrying FIX-042, FIX-057 and FIX-058 too); Railway 136a1e20 SUCCESS by 19:47, /health 200; CI run 48079398613 green. `FIX-059-W1` after the 16:30 review of 9 Dec. No medium or higher
-  finding; B-238 (a partial return of "Total Revenue" would gate again).
-- **Production triage, 8 Dec** (daily from now): `daily_review` 1/43 = FIX-059; the audit hit-rate
-  37.8% = B-193; the error-backlog notice = B-194; one yfinance "possibly delisted" (GULFOILLUB):
-  noise.
-- **PR-012's bench ran, 9 Dec** ([receipt](evidence/PR-012-implementation.md), phase 4): `run`
-  guarded (B-41: no streak, alert or log row; `634f6de` on `story/PR-012`), then run in production
-  at your word, 05:42-05:51 IST: 240 calls, 0 errors, **$0.09**; production wrote nothing. Before
-  your scores, events and brief point to `v4.1-flash-1017`. **Blocked on your blind scores.**
-- **Your 9 Dec words (recorded; none acted on yet):** beta grant (what waited only for your word
-  goes ahead by the card's recommendation); phases in `bypassPermissions`, with safety rails to be
-  built as a hook (no force push, no `rm -rf` outside scratch, no production delete without a backup
-  receipt, a paid run stops at 3x); PR-012 scored by a blind Opus judge; FIX-059's rerun of 7 Dec's
-  review (8 Dec's if gated); EXPIRY-1 (light, an expiry calendar). Words: CLAUDE.md section 9.
-- **HARNESS-2 in progress** ([receipt](evidence/HARNESS-2.md)): built and run once; two stories pass, two fail by the harness's own fault;
-  the Opus check also found gaps. **Code uncommitted** in
-  `autopilot/` (`behaviour.py`, its tests, `replay.py`, `.gitignore`).
-- **Next, in order** (recommended): the safety hook (the rails are not built yet); the FIX-059 rerun;
-  HARNESS-2's findings, a new Opus check (owed), its runs; PR-012's scoring and `decide`. After the
-  14 Dec review: PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.
-- **Watches read 9 Dec, all passed:** `FIX-040-W1`, `FIX-041-W1`, `FIX-050-W1`, `FIX-056-W1` (each
-  story verified). `FIX-032-W1` (your probe) extended to 31 Dec. Unread: `LOG-2-W2`, `W3`; whether
-  email flows again (B-156). `FIX-059-W1` from 17:30 IST today.
-- **Deployed 3 Dec:** FIX-047, SHADOW-1 (nothing bought; `W1` 7 Dec, `R1` 4 Apr 2027;
-  B-151). **Live:** YARD-1 (`W1` 7 Dec; B-150),
-  FLOOR-1 (cash above ₹10,000 in NIFTYBEES; `W1` 8 Dec; B-145 to B-147). FLOOR-2 in shadow (B-149
-  before its 1 Jan read; `S1` 1 Jan). Switching SHADOW-1 or FLOOR-2 on needs your word.
+- **FIX-060 done 9 Dec** ([receipt](evidence/FIX-060.md), light, Opus-checked): CI for `9945e10` was
+  RED, five question-researcher tests, because the suite crossed 00:00 UTC (the push was 05:28 IST)
+  and the test took its date at import. The test file pins the day now; no app code. The Opus check
+  found the same fault at a month's turn in 13 more files: B-244 (about 05:30 IST on the 1st; the
+  runner never pushes then). The next push runs CI again; record its result here.
+- **SA-042's witness, set up 9 Dec 09:23 IST** (your Discord and `HC_PING_KEY`): deploy `c560ca26`
+  SUCCESS, `/health` 200. A later phase, after 16:30 IST, checks `rl_daily_review` pinged
+  (`SA-042-W1`), then closes your setup step below and the check's first read.
+- **FIX-059 accepted 8 Dec** ([review](evidence/FIX-059-review.md)); merged `dbd6ba2`, pushed, CI
+  green; `FIX-059-W1` after the 16:30 review of 9 Dec; B-238.
+- **Production triage, 8 and 9 Dec:** all handled (FIX-059; B-193, B-194; GULFOILLUB noise).
+- **PR-012's bench ran, 9 Dec** ([receipt](evidence/PR-012-implementation.md)): 240 calls, **$0.09**,
+  production wrote nothing. **Blocked on the blind scores**: your word of 9 Dec is a blind Opus
+  judge (the receipt will say a model judged).
+- **Your 9 Dec words (recorded, none acted on yet):** beta grant; phases in `bypassPermissions` with
+  safety rails as a PreToolUse hook (no force push, no `rm -rf` outside scratch, no production
+  delete without a backup receipt, a paid run stops at 3x); FIX-059's rerun of 7 Dec's review;
+  EXPIRY-1 (light). The runner that started this phase still launched `auto`: a restart picks up
+  your bypass edit. Words: CLAUDE.md section 9.
+- **HARNESS-2 in progress** ([receipt](evidence/HARNESS-2.md)): built and run once; two stories pass,
+  two fail by the harness's own fault; the Opus check found gaps. **Code uncommitted** in
+  `autopilot/` (`behaviour.py`, its tests, `replay.py`, `.gitignore`); leave your `autopilot.sh`
+  and `settings.json` edits.
+- **Next, in order** (recommended): the safety hook (card first); the FIX-059 rerun; HARNESS-2's
+  findings, a new Opus check (owed), its runs; PR-012's judge and `decide`. After the 14 Dec review:
+  PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.
+- **Watches read 9 Dec, passed:** `FIX-040-W1`, `FIX-041-W1`, `FIX-050-W1`, `FIX-056-W1`.
+  `FIX-032-W1` (your probe) extended to 31 Dec. Unread: `LOG-2-W2`, `W3`; whether email flows
+  again (B-156). `FIX-059-W1` from 17:30 IST today.
+- **Deployed 3 Dec:** FIX-047, SHADOW-1 (nothing bought; `W1` 7 Dec, `R1` 4 Apr 2027; B-151).
+  **Live:** YARD-1 (`W1` 7 Dec; B-150), FLOOR-1 (`W1` 8 Dec; B-145 to B-147). FLOOR-2 in shadow
+  (B-149 before its 1 Jan read). Switching SHADOW-1 or FLOOR-2 on needs your word.
 - **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner cannot be switched off
   yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
-- **Git:** `origin/main` = `9945e10`, pushed by the runner 9 Dec (Railway `3e395c49` SUCCESS
-  05:28 IST), with FIX-055 and FIX-056. This phase's records commit waits for the next window.
+- **Git:** `origin/main` = `9945e10` (CI red, fixed above). Commits since wait for the next window
+  (00:10 IST Thu 10 Dec).
 
 ## Waits for you
 
 - **Email (B-156):** you saved a new `SMTP_PASSWORD` and deploy it after 09:30; a phase then reads,
   read-only, whether email is delivered again.
-- **The witness on Discord (SA-042):** the Healthchecks.io account, a Discord channel with its phone
-  notifications on all messages, the webhook, the ten checks and `HC_PING_KEY` (the
-  [runbook](../../modules/M12-witness-runbook.md); guide 12-X).
+- **The witness on Discord (SA-042):** done by you 9 Dec 09:23 IST (see "Now"); this line goes when
+  the 16:30 ping check passes.
 - **Account b's sign-in ends 26 Dec** (a's was renewed to 4 Jan 2027): `claude auth login` on the
   box before then, or the autopilot on b stops.
 - **[TOKEN-1](evidence/TOKEN-1.md)** (done): open the status page once on your phone,

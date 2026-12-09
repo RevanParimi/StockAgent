@@ -10,7 +10,7 @@
   },
   "active_task": "HARNESS-2",
   "next_task": "HARNESS-2",
-  "next_phase": "9 Dec 09:30: read CLAUDE.md section 9 (9 Dec: beta grant, bypass rails, FIX-059 rerun, EXPIRY-1). In order: (1) the PreToolUse safety hook, not built yet (card first); (2) the FIX-059 rerun, clear of jobs; (3) HARNESS-2: evidence/HARNESS-2.md 'Next step' (uncommitted in autopilot/: behaviour.py, tests, replay.py, .gitignore; new Opus check owed; leave the owner's autopilot.sh and settings.json edits); (4) PR-012: blind Opus judge scores, then decide.",
+  "next_phase": "9 Dec: (1) the PreToolUse safety hook (card first; not built; phases run in bypass once the runner restarts); (2) FIX-059 rerun of 7 Dec's review; (3) HARNESS-2: evidence/HARNESS-2.md 'Next step' (uncommitted in autopilot/: behaviour.py, tests, replay.py, .gitignore; Opus check owed; leave the owner's autopilot.sh and settings.json edits); (4) PR-012 blind Opus judge. After 16:30: did rl_daily_review ping (SA-042-W1)? FIX-060 done; B-244.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-055-W1", "story": "FIX-055", "due_ist": "after ten weekday review runs from the push that carries FIX-055 (if pushed 9 Dec 00:10: the tenth is Tue 22 Dec), from Wed 23 Dec 2026; deadline Thu 31 Dec 2026", "status": "pending", "check": "Read-only, counts only, no ticker or user: over those runs, every ledger BUY row with verdict ADD, against the holding's newest score_history row run before that session's close (run_at before 10:00 UTC): its band and report_json model_verdict. Then the advice rows with the note ADD_NEEDS_BUY, counted by the kind of top_up_wait reason, and how many of those holdings have had no analysis since before 26 Nov 2026 (B-239). Pass: every ADD fill had BUY or STRONG BUY by both, and each held top-up carries the note and a reason. Not a fault: holds on 9 Dec (analyses made before FIX-059's deploy were likely gated; inferred), and cash a held top-up left being deployed or parked by those paths' own checks. Fail: a FIX card."},
@@ -4195,6 +4195,29 @@
       "blocked_reason": null
     },
     {
+      "id": "FIX-060",
+      "title": "A suite that crosses a day boundary must not fail",
+      "story": "docs/planning/PI-2026-09/stories/FIX-060.md",
+      "sprint": "routed",
+      "points": 1,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "done",
+      "origin": "GitHub CI run 48191776258 on 9945e10 was red: five question-researcher tests compared a date taken at import with one read at run time, and the suite crossed 00:00 UTC (AGENTS.md: a red run is the next work). Found by autopilot 1209-0912-p2.",
+      "depends_on": [],
+      "lane": "light",
+      "review_lane": "light: test files only; accepted in its own session, after an Opus check of the diff",
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-060.md",
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "routed_findings": ["B-244"],
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "Test files only; CI's next run on the pushed commit is the check (check_github_ci.py)."
+      },
+      "blocked_reason": null
+    },
+    {
       "id": "FIX-055",
       "title": "A top-up needs the model's BUY",
       "story": "docs/planning/PI-2026-09/stories/FIX-055.md",
@@ -6478,6 +6501,7 @@
     {"date": "2026-12-09", "event": "PR-012 stage 2: R1 to R5 committed on story/PR-012 as 89a1892 (autopilot 1208-2333-p8, code-server, Opus 5.5 at xhigh; evidence/PR-012-implementation.md, stage 2 phase 2; built across two sessions, this one self-reviewed the whole diff): in_progress stays. R2's second write worked: the guard keeps the managed-ticker registry's seed in memory (its loader writes over an absent, empty or torn file); 83 tests in the two files pass, both R2 tests fail on the mutant; guards OK; full suite (guarded) PASS on 89a1892: 9,748 passed, 5 skipped, 1 xfailed (526 s, peak anon 1,546 MB); browser 62 passed (1,219 s, peak 2,084 MB) (diff fefddb2b). Nothing called, spent or read in production. Next: the collection."},
     {"date": "2026-12-09", "event": "PR-012 stage 2, phase 3 (autopilot 1209-0006-p9, code-server, Opus 5.5 at xhigh; evidence/PR-012-implementation.md): in_progress stays. The guarded collector (89a1892) piped over railway ssh at the owner's 8 Dec word: 20 explain inputs, 20 briefs, 20 event sets of 153 items (inputs d346e642); at most 20 Serper searches, no model call. Read after: production wrote the Serper counter and moved atlas.db's time at exit (its connection's checkpoint; WAL already, quick_check ok; B-243, low); nothing else. 153 items labelled by this session before any model output (labels 727e53ba; 91 routine, 2 high negative; check_labels clean). Decided: the run goes to production over railway ssh like PR-032-B1 (no OpenRouter key on the box). No code changed."},
     {"date": "2026-12-09", "event": "PR-012 stage 2, phase 4 (autopilot 1209-0528-p10, code-server, Opus 5.5 at xhigh; evidence/PR-012-implementation.md): blocked on the owner's blind scores. B-41's guard for run (quiet_run: logging off, warnings ignored, production's failure streak and the credits and streak alerts left alone; errors sanitized) and --inputs for sheet and decide, committed 634f6de on story/PR-012 with two tests (four mutants fail); full suite main step PASS. The run in production at the owner's 8 Dec word: 05:42-05:51 IST, 240 calls, 0 errors, $0.0927 at list prices; before and after, ops_alerts_state.json unchanged, no file under /app written, no app_logs row; /tmp copy removed. Blind sheet (10 x 4) sent to the owner. Before scores: events and brief point to v4.1-flash-1017; explain waits for the scores."},
-    {"date": "2026-12-09", "event": "Autopilot 1209-0832-p1: FIX-040-W1, FIX-041-W1, FIX-050-W1 and FIX-056-W1 read-only, all passed (stories verified); FIX-032-W1 extended to 31 Dec. HARNESS-2 built and run once; its Opus check's findings are open; handed over at the context budget."}
+    {"date": "2026-12-09", "event": "Autopilot 1209-0832-p1: FIX-040-W1, FIX-041-W1, FIX-050-W1 and FIX-056-W1 read-only, all passed (stories verified); FIX-032-W1 extended to 31 Dec. HARNESS-2 built and run once; its Opus check's findings are open; handed over at the context budget."},
+    {"date": "2026-12-09", "event": "FIX-060 DONE, light lane, accepted without a fresh-session review (autopilot 1209-0912-p2, Sonnet 5.5; evidence/FIX-060.md): CI for 9945e10 was RED (five question-researcher tests; the suite crossed 00:00 UTC); the test file now pins the researcher's day; no app code. Whole suite with a one-day roll: only those five failed. Opus check: accepted, found that a crossing into a new month fails 55 tests in 13 files (B-244, low: window about 05:30 IST on the 1st). SA-042: deploy c560ca26 SUCCESS 09:23 IST, /health 200; the ping check waits for after 16:30."}
   ]
 }

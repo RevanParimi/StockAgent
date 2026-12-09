@@ -273,3 +273,100 @@ ssh` argument is capped at 128 KB; the inputs are 127 KB), write the run to the 
 `/tmp` and copy it back to `analysis_data/pr012/`, then remove it. Then `run --max-usd 3`
 (about $0.50) at the owner's 8 Dec word, and `sheet` for the owner's blind scores. The labels
 above stay as they are: a later change to them is recorded with its reason.
+
+## Stage 2, phase 4: the run's guard, the run in production, the blind sheet
+
+Autopilot `1209-0528-p10` (Opus 5.5, xhigh), 9 Dec 2026, 05:29 to about 06:15 IST.
+
+**What `run` writes in production besides `--out`, read from the code:** production's client
+(`ObservedOpenAI`, SA-035 step B) observes every call. A success resets production's failure
+streak in `data/ops_alerts_state.json` when it is above 0; a failure counts in it, alerts the
+owner at 10 in a row, and a credits refusal sends the owner the day's credits alert. Importing
+product modules attaches the handlers that store WARNING+ rows in `telemetry.db` and archive
+warnings. `record_llm_call` (the `llm_calls` rows and `llm_log`) is not called by the bench.
+
+**The guard** (`634f6de` on `story/PR-012`, base `89a1892`; diff digest `06255a5bba22fbe2`):
+`run` runs under `quiet_run()`. Logging is off at CRITICAL and warnings are ignored before any
+product import. `ops_alerts.record_llm_result` and `alert_llm_credits` are no-ops inside the
+guard and put back on exit, so the streak is neither fed nor reset and no alert is sent. The
+calls themselves are unchanged. A failed call's error is stored through `llm_failures.sanitize`,
+so no key reaches the rows. `sheet` and `decide` take `--inputs` for a run copied back from the
+container, and refuse inputs whose digest is not the run's (exit 2).
+
+**Tests:** two new tests in `tests/unit/test_role_bench_pr012.py`.
+- `test_b41_run_writes_only_its_out_folder_and_leaves_the_streak_and_alerts_alone` builds
+  production's own `ObservedOpenAI` over an httpx `MockTransport`. One model answers. The other
+  is refused for credits (402) with the key in the message, and each call raises a warning.
+  Under the guard, the only files written are `--out`'s two, and nothing is stored, archived or
+  sent. Without the guard, the same run changes the streak file, stores the observer's ERROR
+  row, archives the warning and sends one credits alert.
+- `test_sheet_and_decide_read_a_copied_run_with_its_inputs_and_refuse_other_inputs`.
+- **Four mutants of the guard each fail the first test:** no streak or alert patch, no logging
+  off, the error stored unsanitized, warnings shown. Each was run here and the file restored.
+
+**Guards:** broad-except OK (129 grandfathered), deletions OK, and the map's `check.py` OK after
+`generate.py` (`model.json` and `TREES.md` are in the commit). No page rebuild was needed: no
+curated, setting or job change. **Full suite (guarded) on `634f6de`:** main step 9,750 passed,
+5 skipped, 1 xfailed (533 s, peak anon 1,549 MB); browser step 62 passed (1,238 s, peak 2,112 MB);
+**PASS**.
+
+**The run, in production, at the owner's 8 Dec word** ("run the PR-012 bench", about $0.50,
+capped at $3).
+- Production ran `9945e10` (Railway `3e395c49` SUCCESS). `git diff origin/main story/PR-012 --
+  '*.py' '*.yaml'` names only the two bench scripts and their test, so the product modules
+  imported were the branch's.
+- The payload was `634f6de`'s `role_bench.py` (SHA-256 first 16 `a21c9c02b1f66aed`),
+  `inputs.json` (`d346e6421f7a6bc3`, the labelled inputs) and a three-line `go.py`. `go.py`
+  executes the bench as `/app/scripts/role_bench.py`, so it imports production's modules, with
+  `run --inputs /tmp/pr012/inputs.json --out /tmp/pr012/run --max-usd 3`. All three went into
+  one `railway ssh` argument as a 54 KB tar.gz in base64 and ran detached (`nohup setsid`,
+  `python -B`) from `/app`.
+- The run went from 05:42:36 to 05:51:03 IST: 240 calls, 0 errors, exit 0. It spent
+  **$0.0927** at OpenRouter's list prices, read at the start. Per M tokens in/out: v4-flash
+  0.09/0.18, mimo-v2.6-pro 0.435/0.87, v4.1-flash-1017 0.02/0.2, v4-pro 0.89/1.5169. It used
+  154,884 tokens in and 52,397 out. No job ran in the window (the next was 06:25).
+- **Production wrote nothing** (read-only, before and after, at the owner's standing word,
+  CLAUDE.md section 9). `data/ops_alerts_state.json` kept its SHA-256 (`6fe4d63ba88fbe45`) and
+  its time (23 Oct). `find -newermt '05:42:30'` over `/app` and `/app/data` named no file.
+  `telemetry.db`'s `app_logs` has no row since then (its newest is 8 Dec 23:47 IST).
+  The container's `/tmp/pr012` was removed at 05:53:08 and checked gone.
+- Copied back to `analysis_data/pr012/run-2026-12-09-0542/` (ignored): `rows.jsonl` (240 rows,
+  SHA-256 first 16 `cc0251efb568f2d8`), `meta.json` (`387af21f576b1efa`), `log.txt` and `exit`.
+
+**The blind sheet:** `sheet --seed 12` wrote `blind-sheet.md`: 10 purchases, 4 answers each,
+all shown, and no model name in it. Its key, `blind-key.json`, is beside it, unopened. The sheet
+went to the owner's app at 05:55 IST for scoring 1 to 5, "would I agree with this?".
+
+**The measures before the scores** (`decide` without `--scores`, `report-no-scores.md`; figures
+only, no text):
+
+| role | model | shown | grounding | agree / 153 | false HN | missed HN | $/answer |
+|---|---|---|---|---|---|---|---|
+| events | v4-flash (today) | 100% | 0 | 106 | 5 | 0 | 0.000167 |
+| events | mimo-v2.6-pro | 100% | **1** | 138 | 1 | 1 | 0.000801 |
+| events | v4.1-flash-1017 | 100% | 0 | 124 | 3 | 1 | 0.000112 |
+| events | v4-pro | 100% | 0 | 122 | 0 | 1 | 0.001563 |
+| brief | v4-flash | 100% | 0 | - | - | - | 0.000053 |
+| brief | mimo-v2.6-pro (today) | 95% | **1** | - | - | - | 0.000280 |
+| brief | v4.1-flash-1017 | 100% | 0 | - | - | - | 0.000025 |
+| brief | v4-pro | 80% | 0 | - | - | - | 0.000527 |
+| explain | v4-flash, mimo (today), v4.1-flash, v4-pro | 100, 100, 100, 95% | 0 each | - | - | - | 0.000066, 0.000367, 0.000028, 0.000646 |
+
+No routine item was called high negative by any model. **The rule's outcome so far:**
+- Events: **v4.1-flash-1017**, the cheapest within 10% of the best qualifying (0.810, bar 0.729).
+  mimo's 0.902 is out on one grounding violation.
+- Brief: **v4.1-flash-1017**, all shown, the cheapest.
+- Explain: waits for the owner's scores. Today's model stays until then.
+
+**For the config step and its review.** These are notes, not findings.
+- v4-pro's valid-JSON rate is 80% on events and on brief.
+- Brief's quality is the share of answers shown. v4.1-flash cites 1.15 facts an answer against
+  mimo's 3.00, the card's "verbose" question turned round.
+- On events, v4.1-flash misses one of the two labelled high negatives (the CFO's exit). Today's
+  model misses none.
+- Explain and brief share `advisor.narrate_model`, so brief's pick needs a setting of its own
+  if explain's differs.
+
+**Decision taken:** PR-012 is `blocked` on the owner's blind scores, the owner's step. The config
+for all three roles is one step after the scores: `decide --scores`, the settings, then the
+fresh review of stage 2's code and the config together. Until then the queue goes on (HARNESS-2).

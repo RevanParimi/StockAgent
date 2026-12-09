@@ -1,16 +1,15 @@
-# Current handoff - 2026-12-08 (FIX-056 accepted; FIX-055 and FIX-056 push pending)
+# Current handoff - 2026-12-09 (PR-012's bench ran; your blind scores next)
 
 ## Now
 
 - **FIX-056 accepted 8 Dec** ([review](evidence/FIX-056-review.md)): no session owns nothing:
   `/ui/watchlist` and bootstrap's `WATCHLIST` are empty, `/ui/tickers/managed` answers 401, and a
   member reads it without `origin`, `cadence` or `promoted_at`. Merged as `23079cd`, full suite
-  PASS, **push pending** (window 00:10). No medium or higher finding; N1 (CODEBASE.md's route
+  PASS, deployed 9 Dec. No medium or higher finding; N1 (CODEBASE.md's route
   table) fixed in the merge; O1 to B-242 (the managed names still reach a visitor through the
   market figures, without origin or date: SA-032's). `FIX-056-W1` after the deploy (9-11 Dec).
   FIX-006 keeps only its sweep.
-- **FIX-055 done 8 Dec** ([receipt](evidence/FIX-055.md); light at your word), **push pending**
-  (window 00:10): a top-up needs the latest analysis's BUY by band and by model, else HOLD with the
+- **FIX-055 done 8 Dec** ([receipt](evidence/FIX-055.md); light at your word), deployed 9 Dec: a top-up needs the latest analysis's BUY by band and by model, else HOLD with the
   reason. Expect holds on 9 Dec (8 Dec's analyses likely gated; inferred). Nothing medium or higher
   left; B-239; `FIX-055-W1` from 23 Dec. CI for `dbd6ba2` green.
 - **FIX-059 accepted 8 Dec** ([review](evidence/FIX-059-review.md)): revenue is read from
@@ -20,15 +19,13 @@
 - **Production triage, 8 Dec** (daily from now): `daily_review` 1/43 = FIX-059; the audit hit-rate
   37.8% = B-193; the error-backlog notice = B-194; one yfinance "possibly delisted" (GULFOILLUB):
   noise.
-- **PR-012 stage 2:** R1 to R5 on `story/PR-012` (`89a1892`, full suite PASS, 8 Dec). 9 Dec:
-  inputs collected in production (20 explain, 20 briefs, 20 event sets of 153 items; at most 20
-  Serper searches, no model call), all 153 items labelled before any output (2 high negative,
-  91 routine; [receipt](evidence/PR-012-implementation.md), phase 3). `atlas.db`'s time moved
-  at the collector's exit (a checkpoint, no table changed; B-243).
-- **Next:** PR-012's run in production over `railway ssh`, as `PR-032-B1` runs (this box has no
-  OpenRouter key), after guarding `run`; then your blind scores; then HARNESS-2. After the
-  14 Dec review (your 5 Dec order): PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read;
-  then STATE order. Parallel phases wait until there is funding (your budget).
+- **PR-012's bench ran, 9 Dec** ([receipt](evidence/PR-012-implementation.md), phase 4): `run`
+  guarded (B-41: no streak, alert or log row; `634f6de` on `story/PR-012`), then run in production
+  at your word, 05:42-05:51 IST: 240 calls, 0 errors, **$0.09**; production wrote nothing. Before
+  your scores, events and brief point to `v4.1-flash-1017`. **Blocked on your blind scores.**
+- **Next:** HARNESS-2 (light, research). With your scores: PR-012's `decide`, the settings, one
+  fresh review. After the 14 Dec review (your 5 Dec order): PR-020, PR-019, PR-044, `PR-032-B1`
+  once `PR-043-W2` is read; then STATE order. Parallel phases wait for funding (your budget).
 - **Reads from 8 Dec 18:00 IST:** `FIX-040-W1`, `FIX-041-W1`, `FIX-050-W1` (due 10 Dec), and
   whether email is delivered again after your `SMTP_PASSWORD` deploy (B-156). Unread: `LOG-2-W2`,
   `W3`. **Passed 8 Dec:** `FIX-054-W1` (FIX-054 verified).
@@ -38,9 +35,8 @@
   before its 1 Jan read; `S1` 1 Jan). Switching SHADOW-1 or FLOOR-2 on needs your word.
 - **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner cannot be switched off
   yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
-- **Git:** `origin/main` = `dbd6ba2`, pushed 8 Dec at your word for FIX-059 (Railway 136a1e20 SUCCESS 19:47 IST, /health 200; CI run 48079398613 green). It
-  carries FIX-042, FIX-057 and FIX-058 too. The records commits after it and the FIX-056
-  merge `23079cd` wait for the 9 Dec 00:10 window.
+- **Git:** `origin/main` = `9945e10`, pushed by the runner 9 Dec (Railway `3e395c49` SUCCESS
+  05:28 IST), with FIX-055 and FIX-056. This phase's records commit waits for the next window.
 
 ## Waits for you
 
@@ -53,8 +49,9 @@
   [runbook](../../modules/M12-witness-runbook.md); guide 12-X).
 - **Account b's sign-in ends 26 Dec** (a's was renewed to 4 Jan 2027): `claude auth login` on the
   box before then, or the autopilot on b stops.
-- **PR-012's blind scores:** once its bench has run, you score 10 explanations blind (a phase hands
-  you the sheet).
+- **PR-012's blind scores:** the sheet is in your app (9 Dec 05:55): 10 purchases, 4 hidden
+  answers each. Score each 1 (no) to 5 (fully), "would I agree with this?"; reply like
+  `x01: A4 B3 C5 D2, x02: ...`. A phase then decides each role's model.
 - **[TOKEN-1](evidence/TOKEN-1.md)** (done): open the status page once on your phone,
   `<code-server address>/proxy/8766/` (guide 12-W, `TOKEN-1-E1`).
 - **Optional, silence keeps today:** FIX-037, refusing a trade on Yahoo's close alone

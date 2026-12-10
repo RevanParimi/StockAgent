@@ -10,8 +10,10 @@ submodules:
     summary: milestones and checks 06:30, production watches Sunday
     files:
       - core/ops/__init__.py
+      - core/ops/expiry.py
       - core/ops/watchdog/*.py
-    code: ["core/ops/watchdog/engine.py::evaluate", "core/ops/watchdog/runner.py::run_watchdog"]
+    code: ["core/ops/watchdog/engine.py::evaluate", "core/ops/watchdog/runner.py::run_watchdog",
+           "core/ops/expiry.py::load"]
     config: [watchdog.enabled, watchdog.volume_free_warn_mb]
     logic: |
       06:30: config/milestones.yaml + named checks; the ladder is a pure function
@@ -34,7 +36,8 @@ submodules:
         a CI guard fails a done story with no watch
         examples: backup restorable, audit ran, IPO cache fresh, screen guard sources
         | alive, error backlog needs triage, scorecard written, log archive within size,
-        | data volume free space above 500 MB
+        | data volume free space above 500 MB, nothing lapsing within 7 days (EXPIRY-1:
+        | config/expiries.yaml, and the OpenRouter key's own end date)
   - id: M12.2
     name: Error backlog
     summary: every warning, grouped into issues

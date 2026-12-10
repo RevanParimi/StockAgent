@@ -524,6 +524,53 @@ def volume_free_space() -> CheckResult:
                        f"{total_mb:.0f} MB (warns below {limit_mb} MB).", evidence)
 
 
+def _openrouter_key_expiry() -> dict:
+    from core.ops.expiry import read_openrouter_key_expiry
+    return read_openrouter_key_expiry()
+
+
+_NEW_OPENROUTER_KEY = ("Make a new key at openrouter.ai/settings/keys and put it in Railway "
+                       "as OPENROUTER_API_KEY.")
+_KEY_REFUSED = ("http_401", "http_403")
+
+
+@check("expiries_ahead")
+def expiries_ahead() -> CheckResult:
+    """EXPIRY-1. Pending while anything in config/expiries.yaml, or the
+    OpenRouter key (its end date read live), ends within the calendar's
+    `warn_days` or has ended, or while OpenRouter refuses the key. A calendar
+    that cannot be read raises, and a key date that cannot be read leaves the
+    check unknown: neither passes."""
+    from core.ops import expiry
+
+    warn_days, items = expiry.load()
+    today = _today()
+    key = _openrouter_key_expiry()
+    listed = {i.id for i in items}
+    if key["expires"] is not None:
+        items = items + [expiry.Expiry(
+            "openrouter_key", "The OpenRouter key", key["expires"], _NEW_OPENROUTER_KEY)]
+    soon = expiry.due(items, today, warn_days)
+    evidence = {"warn_days": warn_days, "due": [i.id for i in soon],
+                "openrouter_key": key["status"]}
+    said = [f"{expiry.when(i, today)}. {i.action}" for i in soon]
+    if any(i.id in listed for i in soon):       # the key read live has no line there
+        said.append("After renewing, set the new date in config/expiries.yaml.")
+    unread = ""
+    if key["error_type"] in _KEY_REFUSED:
+        said.append(f"OpenRouter refused the key ({key['error_type']}): it may have ended "
+                    f"or been revoked. {_NEW_OPENROUTER_KEY}")
+    elif key["status"] == "dark":
+        unread = f"The OpenRouter key's end date could not be read ({key['error_type']})."
+    if said:
+        return CheckResult("pending", " ".join(said + ([unread] if unread else [])), evidence)
+    if unread:
+        return CheckResult("unknown", unread, evidence)
+    following = min(items, key=lambda i: i.expires)
+    return CheckResult("satisfied", f"Nothing ends within {warn_days} days. Next: "
+                       f"{expiry.when(following, today)}.", evidence)
+
+
 @check("manual_confirmation")
 def manual_confirmation() -> CheckResult:
     """No programmatic signal exists; stays pending until the entry is removed

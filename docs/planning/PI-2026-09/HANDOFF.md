@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-10 (PR-012 accepted; it and FIX-062 wait for the 00:10 push, then FIX-062's live check)
+# Current handoff - 2026-12-10 (EXPIRY-1 done; PR-012, FIX-062 and EXPIRY-1 wait for the 00:10 push)
 
 ## Now
 
@@ -25,11 +25,13 @@
   "high negative" wrongly (today 5); such a reading of an NSE filing can sell a holding. **On main, not
   pushed.** `PR-012-W1` from Thu 17 Dec. If the push is later than 11 Dec, correct PR-012's date in
   `config/decision_changes.yaml`. Rollback: `events.model: ""`, `advisor.narrate_model: ""`.
-- **Your 9 Dec word still to act on:** EXPIRY-1 (light). CLAUDE.md section 9.
+- **EXPIRY-1 done** ([receipt](evidence/EXPIRY-1.md)): from the next deploy the 06:30 watchdog warns
+  7 days before a Claude sign-in, the Serper credits or the OpenRouter key ends;
+  `autopilot.sh status` shows the next one (live now). `EXPIRY-1-W1` after that deploy.
 - **SERP-1** ([receipt](evidence/SERP-1.md)): a rerun with names for 29 stocks (812 searches) is
-  yours to say before the credits lapse (about 12 Dec); SERP-2 waits for your word.
-- **Next, in order:** `FIX-062-W1` after the deploy; EXPIRY-1 (light; no card yet: write it
-  first); HARNESS-4 before the next paid run. After the 14 Dec review: PR-020, PR-019,
+  yours to say; SERP-2 waits for your word.
+- **Next, in order:** `FIX-062-W1` after the deploy, then `EXPIRY-1-W1`; HARNESS-4 before the next
+  paid run. After the 14 Dec review: PR-020, PR-019,
   PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.
 - **Watches:** `FIX-061-W1` (Portfolio p50 under 2 s) from 12 Dec. `FIX-032-W1` (your probe) to
   31 Dec. Unread: `LOG-2-W2`, `W3`.
@@ -39,7 +41,7 @@
 - **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner cannot be switched off
   yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
 - **Git:** `origin/main` = `9e297e3` (CI green; deploy `739ce18c` SUCCESS 10 Dec 00:45 IST,
-  `/health` 200). FIX-062, PR-012 and today's records wait for the next window (00:10 IST Fri 11 Dec).
+  `/health` 200). FIX-062, PR-012, EXPIRY-1 and today's records wait for the next window (00:10 IST Fri 11 Dec).
 
 ## Waits for you
 
@@ -48,8 +50,8 @@
   the next buys and sells on 28 of your holdings. Silence leaves it; "rerun 7 Dec without the portfolio step"
   runs the safer half (B-256).
 - **Email works again (B-156 closed):** all 9 emails of 9 and 10 Dec were accepted. Nothing to do.
-- **Account b's sign-in ends 26 Dec** (a's was renewed to 4 Jan 2027): `claude auth login` on the
-  box before then, or the autopilot on b stops.
+- **Claude sign-ins:** a ends 4 Jan 2027, b 7 Jan (read 10 Dec; b was renewed). Nothing to do now:
+  you are warned from 28 Dec.
 - **[TOKEN-1](evidence/TOKEN-1.md)** (done): open the status page once on your phone,
   `<code-server address>/proxy/8766/` (guide 12-W, `TOKEN-1-E1`).
 - **Optional, silence keeps today:** FIX-037, refusing a trade on Yahoo's close alone
@@ -62,8 +64,8 @@
 - **The IPO verdict gate (31 Dec):** 14 gradable claims (strong 4 of 4, weak 5 of 10 right); a third
   of the issues are missing, none new since 3 Nov (B-168). Judge it, extend it with a dated reason,
   or fix B-168 first; past the deadline it alerts weekly from 7 Jan (B-200).
-- **Serper's credits may lapse about 13 Dec** (inferred; B-88; 29,054 left on 29 Nov, about 146 a
-  day): check serper.dev and buy before it.
+- **Serper: your top-up shows** (73,285 credits at midday 10 Dec, 23,324 that morning). When you are
+  on serper.dev, read the new pack's expiry date: the calendar assumes 10 Jun 2027 (B-88).
 - **The OpenRouter key limit (B-197):** set a monthly credit limit on the production key (D3,
   openrouter.ai/settings/keys); both reads, 1 and 2 Dec, found none, so the low-balance warning
   cannot fire (guide 12-O).

@@ -1,0 +1,43 @@
+# EXPIRY-1: the one calendar of what lapses. The 06:30 watchdog warns from
+# `warn_days` before an item's date, and every day after it until the date here
+# is changed. The code-server's `autopilot.sh status` shows the same list.
+#
+# After renewing something, set its new date here (the next deploy carries it).
+# Add any new sign-in, key, domain or pack of credits that has an end date.
+# Fields: id, title, expires, action; optional: basis (how the date is known),
+# signin (a Claude sign-in on the code-server, whose own file holds its date).
+#
+# Not listed, because they have no end date today (read 10 Dec 2026): the app's
+# address (a Railway subdomain, no domain bought), the GitHub token (its answer
+# carried no expiry), the Gmail app password, the push keys, the Healthchecks
+# keys. The OpenRouter key is not listed either: the watchdog reads its end
+# date from OpenRouter each morning (none on 10 Dec 2026).
+
+warn_days: 7
+
+items:
+  - id: serper_credits
+    title: Serper search credits
+    expires: 2027-06-10
+    basis: >
+      estimated: the balance rose by about 50,000 on 10 Dec 2026 and a pack
+      is valid for 6 months. Serper's answer gives no date; read it on its site.
+      Credits left from the earlier pack are thought to lapse about 12 Dec 2026.
+    action: >
+      Buy credits at serper.dev before it. Searches are refused at 0.
+
+  - id: claude_signin_a
+    title: Claude sign-in a (the autopilot)
+    expires: 2027-01-04
+    signin: a
+    action: >
+      On the code-server run: claude auth login. The autopilot on account a
+      stops when it ends.
+
+  - id: claude_signin_b
+    title: Claude sign-in b (the autopilot)
+    expires: 2027-01-07
+    signin: b
+    action: >
+      On the code-server run: claude-b auth login. The autopilot on account b
+      stops when it ends.

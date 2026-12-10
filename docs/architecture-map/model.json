@@ -1530,6 +1530,14 @@
   },
   {
    "imports": [
+    "core/config/settings/__init__.py"
+   ],
+   "lines": 156,
+   "owner": "M12.1",
+   "path": "core/ops/expiry.py"
+  },
+  {
+   "imports": [
     "core/config/settings/__init__.py",
     "core/delivery/alerts.py",
     "services/data/stores/log_store.py",
@@ -1557,6 +1565,7 @@
     "core/ipo/calendar.py",
     "core/ipo/signals.py",
     "core/ops/error_backlog.py",
+    "core/ops/expiry.py",
     "core/portfolio/store.py",
     "services/data/stores/api_usage.py",
     "services/data/stores/atlas_store.py",
@@ -1564,7 +1573,7 @@
     "services/data/stores/log_store.py",
     "services/data/stores/user_store.py"
    ],
-   "lines": 1047,
+   "lines": 1094,
    "owner": "M12.1",
    "path": "core/ops/watchdog/checks.py"
   },
@@ -10192,7 +10201,8 @@
     {
      "code": [
       "core/ops/watchdog/engine.py::evaluate",
-      "core/ops/watchdog/runner.py::run_watchdog"
+      "core/ops/watchdog/runner.py::run_watchdog",
+      "core/ops/expiry.py::load"
      ],
      "config": [
       "watchdog.enabled",
@@ -10200,6 +10210,7 @@
      ],
      "files": [
       "core/ops/__init__.py",
+      "core/ops/expiry.py",
       "core/ops/watchdog/*.py"
      ],
      "id": "M12.1",
@@ -10286,7 +10297,7 @@
         },
         {
          "children": [],
-         "text": "examples: backup restorable, audit ran, IPO cache fresh, screen guard sources\nalive, error backlog needs triage, scorecard written, log archive within size,\ndata volume free space above 500 MB"
+         "text": "examples: backup restorable, audit ran, IPO cache fresh, screen guard sources\nalive, error backlog needs triage, scorecard written, log archive within size,\ndata volume free space above 500 MB, nothing lapsing within 7 days (EXPIRY-1:\nconfig/expiries.yaml, and the OpenRouter key's own end date)"
         }
        ],
        "text": "Production watches (PR-034), one per deployed story still to be seen working"
@@ -10295,6 +10306,7 @@
      "name": "Watchdog",
      "python_files": [
       "core/ops/__init__.py",
+      "core/ops/expiry.py",
       "core/ops/watchdog/__init__.py",
       "core/ops/watchdog/checks.py",
       "core/ops/watchdog/engine.py",
@@ -11413,8 +11425,8 @@
   ]
  },
  "stamp": {
-  "commit": "a6a0e8379d58564035b97706f309819216daa823",
-  "uncommitted_code": false
+  "commit": "a0cd0270357dfdf0f56991fc085fedeb786b8cae",
+  "uncommitted_code": true
  },
  "stores": [
   {

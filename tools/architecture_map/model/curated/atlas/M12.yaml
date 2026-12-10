@@ -249,6 +249,12 @@ asked:
     q: Which disk and log sizes does it watch?
     passages:
       - {text: "A warning when free space on the data volume falls under 500 MB, and when the console archive passes 250 MB.", source: "watchdog.volume_free_warn_mb = 500 · logging.console_archive.warn_above_mb = 250 · core/ops/watchdog/checks.py::volume_free_space · core/ops/watchdog/checks.py::log_archive_size"}
+  - id: m121-expiry
+    at: M12.1
+    q: What warns before a sign-in, a key or paid credit runs out?
+    passages:
+      - {text: "One list of what lapses, with its date. The 06:30 run warns every day from 7 days before a date, until the date is changed.", source: "core/ops/watchdog/checks.py::expiries_ahead · core/ops/expiry.py::load"}
+      - {text: "The OpenRouter key's end date is not in the list: it is read from OpenRouter each morning, and a read that fails is said, never passed.", source: "core/ops/expiry.py::read_openrouter_key_expiry"}
   - id: m122-in
     at: M12.2
     q: What goes into the backlog?

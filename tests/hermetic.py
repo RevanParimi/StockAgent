@@ -196,7 +196,8 @@ _guard_curl_cffi()
 
 # Tracked files the application opens relative to the working directory. They
 # are read into memory now, before the checkout guard is armed.
-SEEDED = ("config/milestones.yaml", "config/sector_toggles.json", "data/nse/key_registry.json")
+SEEDED = ("config/expiries.yaml", "config/milestones.yaml", "config/sector_toggles.json",
+          "data/nse/key_registry.json")
 _SEED_BYTES = {rel: (REPO / rel).read_bytes() for rel in SEEDED}
 _SESSION_DIR: list[Path] = []
 _INVOCATION_DIR = os.getcwd()

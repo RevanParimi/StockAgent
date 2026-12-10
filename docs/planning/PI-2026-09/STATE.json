@@ -9,10 +9,11 @@
     "production_modified": false
   },
   "active_task": "HARNESS-4",
-  "next_task": "HARNESS-4",
-  "next_phase": "10 Dec (1210-1157-p8): PR-012 DONE: stage 2 accepted by its fresh review (evidence/PR-012-review.md, 'Stage 2'), merged to main as a6a0e83; production has today's models until the push (window Fri 11 Dec 00:10). After the deploy: FIX-062-W1 first; PR-012-W1 from Thu 17 Dec. If the push is later than 11 Dec, correct PR-012's date in config/decision_changes.yaml. Next: EXPIRY-1 (light, owner 9 Dec, CLAUDE.md section 9; no card or STATE row yet: write them first). Then HARNESS-4 before the next paid run. HANDOFF Now.",
+  "next_task": "PR-020",
+  "next_phase": "10 Dec (autopilot 1210-1321-p10, the last of its run): EXPIRY-1 done and committed, both repos. Next: HARNESS-4 (light; before the next paid run). main is not pushed: the window of Fri 11 Dec 00:10 carries FIX-062, PR-012, EXPIRY-1; after that deploy read FIX-062-W1 first, then EXPIRY-1-W1 (after 06:30). If the push is later than 11 Dec, correct PR-012's date in config/decision_changes.yaml. HANDOFF Now.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
+    {"id": "EXPIRY-1-W1", "story": "EXPIRY-1", "due_ist": "after the first 06:30 IST watchdog run following the deploy that carries EXPIRY-1 (the 00:10 window of Fri 11 Dec at the earliest); deadline Tue 15 Dec 2026", "status": "pending", "check": "Read-only (evidence/EXPIRY-1.md, 'Production watch'): in production, data/watchdog_state.json, entries.nothing_lapses_soon.last_state. Pass: satisfied, and no 'expiries_ahead raised' warning since the deploy. unknown means the calendar or the OpenRouter key's date could not be read there: a FIX card.", "trigger": "The first continue after that run (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/EXPIRY-1.md ('Production watch') and STATE/HANDOFF"},
     {"id": "PR-012-W1", "story": "PR-012", "due_ist": "Thu 17 Dec 2026, after four trading days on the new models (pushed in the 00:10 window of Fri 11 Dec at the earliest; if later, four trading days after the deploy); deadline Mon 21 Dec 2026", "status": "pending", "check": "Read-only (evidence/PR-012-review.md, 'Production watch'), counted from the deploy, in production: (a) data/telemetry.db llm_calls for callers company_events, plain_reasons and morning_brief: model and success; (b) each weekday brief's narration.source, and the classifier counts in data/events/runs.jsonl; (c) every stored event in data/events/*.jsonl with classifier deepseek/deepseek-v4.1-flash-1017, source nse_*, direction negative and materiality high: symbol, title, category, what, and whether it sold a holding. Pass: (a) every call on deepseek/deepseek-v4.1-flash-1017, and at most 5% of company_events calls failed or malformed (3% failed before, 22 of 716); (b) at least three of every four briefs use the model's words; (c) no routine filing (the labelled set's meaning: meet schedules, newspaper notices, trading window, board-meeting intimation, ESOP, postal ballot) read as high and negative. No purchase in the window leaves plain_reasons unread, not failed. Fail: on (c) set events.model to \"\" (the bulk tier) on a FIX card; on (a) or (b) name the host and the error first.", "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/PR-012-review.md ('Production' section) and STATE/HANDOFF"},
     {"id": "FIX-062-W1", "story": "FIX-062", "due_ist": "after the deploy that carries FIX-062 (the 00:10 window of Fri 11 Dec at the earliest); deadline Mon 14 Dec 2026", "status": "pending", "check": "Read-only, anonymous (evidence/FIX-062.md), base https://stockagent-ai.up.railway.app: (a) curl -sD - -o /dev/null <base>/portfolio.jsx has cache-control: no-cache, and the same with If-None-Match set to its etag answers 304; (b) <base>/sw.js names VERSION v20 and its etag is not \"1e54be9b17f4277063bb2129519e7155\" (v19's); (c) on the code-server, once, from StockAgent: node analysis_data/fix062/live_open.mjs (a phone-size profile seeded 10 Dec holding sa-shell-v19; the run upgrades it): moves reach /?app=v20, caches hold sa-shell-v20 and no v19, and its screenshot shows the app, not a blank page. Pass: all three. Fail: a FIX card at P0 if the app is blank.", "trigger": "The first continue after the deploy (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/FIX-062.md ('Production' section) and STATE/HANDOFF"},
     {"id": "FIX-055-W1", "story": "FIX-055", "due_ist": "after ten weekday review runs from the push that carries FIX-055 (if pushed 9 Dec 00:10: the tenth is Tue 22 Dec), from Wed 23 Dec 2026; deadline Thu 31 Dec 2026", "status": "pending", "check": "Read-only, counts only, no ticker or user: over those runs, every ledger BUY row with verdict ADD, against the holding's newest score_history row run before that session's close (run_at before 10:00 UTC): its band and report_json model_verdict. Then the advice rows with the note ADD_NEEDS_BUY, counted by the kind of top_up_wait reason, and how many of those holdings have had no analysis since before 26 Nov 2026 (B-239). Pass: every ADD fill had BUY or STRONG BUY by both, and each held top-up carries the note and a reason. Not a fault: holds on 9 Dec (analyses made before FIX-059's deploy were likely gated; inferred), and cash a held top-up left being deployed or parked by those paths' own checks. Fail: a FIX card."},
@@ -4355,6 +4356,29 @@
       "blocked_reason": null
     },
     {
+      "id": "EXPIRY-1",
+      "title": "One expiry calendar, warning 7 days ahead",
+      "story": "docs/planning/PI-2026-09/stories/EXPIRY-1.md",
+      "sprint": "routed",
+      "points": 1,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "done",
+      "origin": "The owner, 9 Dec 2026 (CLAUDE.md section 9): one expiry calendar, checked daily, warning 7 days ahead; shown in autopilot.sh status and the app's watchdog.",
+      "depends_on": [],
+      "lane": "light",
+      "review_lane": "light: an operations warning and a status line; no buy, sell, size, grade, ledger or access change. Accepted in its own session after two Opus checks, without a fresh-session review",
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/EXPIRY-1.md",
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "routed_findings": [],
+      "production_verification": {
+        "status": "pending_observation",
+        "evidence": "EXPIRY-1-W1: the first 06:30 watchdog run after the deploy reads the new check as satisfied."
+      },
+      "blocked_reason": null
+    },
+    {
       "id": "HARNESS-4",
       "title": "A paid run stops at three times its estimate",
       "story": "docs/planning/PI-2026-09/stories/HARNESS-4.md",
@@ -6684,6 +6708,8 @@
     {"date": "2026-12-10", "event": "FIX-059-W1 PASSED, FIX-059 verified in production (autopilot 1210-0903-p4, Opus 5.5, read-only; evidence/FIX-059-review.md 'Production'): 43 of 43 rows ok, the 9 Dec review 42 of 43, none gated. The 7 Dec review rerun (owner, 9 Dec) was NOT run: 8 Dec's session has been reviewed since, so 'oldest first' no longer holds, and it would feed the next decisions on 28 held stocks, rewrite 7 Dec's records and send messages; the owner is asked again (B-256). B-156: email is delivered again since 9 Dec."},
     {"date": "2026-12-10", "event": "PR-012 stage 2, phase 5 (autopilot 1210-0909-p5, Opus 5.5; evidence/PR-012-implementation.md, PR-012-bench.md): a blind Opus judge scored the sheet (a model, not the owner, at the owner's 9 Dec word); the rule picks deepseek-v4.1-flash-1017 for explain, events and brief. Settings (events.model new, advisor.narrate_model, cost rates of 10 Dec) and tests built, uncommitted on story/PR-012; handed over at the context budget before the documents, map, guards and full suite. B-257 filed."},
     {"date": "2026-12-10", "event": "PR-012 stage 2 built, review_required (autopilot 1210-0909-p5, 1210-0916-p6 and 1210-0923-p7, Opus 5.5; evidence/PR-012-implementation.md, phases 5 to 7): 5ccc4ae on story/PR-012, diff digest f7a53c48f2d1ba6e. events.model (new) and advisor.narrate_model set to deepseek-v4.1-flash-1017, cost rates of 10 Dec, documents and map. Full suite 9,812 + 62 browser passed; guards pass. Awaits a fresh-session review; production unchanged."},
-    {"date": "2026-12-10", "event": "PR-012 DONE: stage 2 accepted by a fresh review (autopilot 1210-1157-p8, Opus 5.5; evidence/PR-012-review.md 'Stage 2') at 5ccc4ae, merged to main as a6a0e83. The bench's outcome recomputed from the raw answers, 21 mutants caught, no finding above low. events.model and advisor.narrate_model run deepseek-v4.1-flash-1017 from the next deploy; watch PR-012-W1 from 17 Dec; dated line in config/decision_changes.yaml."}
+    {"date": "2026-12-10", "event": "PR-012 DONE: stage 2 accepted by a fresh review (autopilot 1210-1157-p8, Opus 5.5; evidence/PR-012-review.md 'Stage 2') at 5ccc4ae, merged to main as a6a0e83. The bench's outcome recomputed from the raw answers, 21 mutants caught, no finding above low. events.model and advisor.narrate_model run deepseek-v4.1-flash-1017 from the next deploy; watch PR-012-W1 from 17 Dec; dated line in config/decision_changes.yaml."},
+    {"date": "2026-12-10", "event": "EXPIRY-1 built, in_progress (light, autopilot 1210-1233-p9, Sonnet 5.5, Opus check; evidence/EXPIRY-1.md): expiry calendar, daily watchdog check, status line. Full suite: 1 failure (the test sandbox's file list), fixed; handed over at the context budget before the second suite run; nothing committed."},
+    {"date": "2026-12-10", "event": "EXPIRY-1 DONE (light, finished by autopilot 1210-1321-p10, Sonnet 5.5; evidence/EXPIRY-1.md): a second Opus check accepted the later changes; its small findings fixed. Accepted without a fresh-session review. EXPIRY-1-W1 after the deploy."}
   ]
 }

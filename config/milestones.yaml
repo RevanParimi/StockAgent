@@ -189,6 +189,18 @@ invariants:
       it. Removing anything is your call.
     docs: docs/modules/DELETIONS.md
 
+  - id: nothing_lapses_soon
+    kind: invariant
+    title: "No sign-in, key or paid credit is about to end"
+    check: expiries_ahead
+    action: >
+      Renew what the notice names. For an item in config/expiries.yaml, set its
+      new date there (a key read live needs none); the reminder comes each
+      morning until then. A key date that could not be read is read again the
+      next morning: act only if that repeats. A calendar that could not be read
+      stays so until config/expiries.yaml is put right.
+    docs: docs/TECHNICAL_DESIGN.md
+
   - id: email_delivery_working
     kind: invariant
     title: "Email delivery"
@@ -774,6 +786,16 @@ watches:
     due: 2026-12-17
     deadline: 2026-12-21
     action: "STATE pending_production_checks, row PR-012-W1, has the command and the pass rule."
+
+  - id: EXPIRY-1-W1
+    story: EXPIRY-1
+    title: "The expiry check runs in production and reads the calendar and the OpenRouter key"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-11
+    due: 2026-12-11
+    deadline: 2026-12-15
+    action: "STATE pending_production_checks, row EXPIRY-1-W1, has the read and the pass rule."
 
   - id: FIX-062-W1
     story: FIX-062

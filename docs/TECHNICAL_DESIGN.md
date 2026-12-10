@@ -5246,6 +5246,20 @@ watchdog reads only the last delivery time from `outbox_archive`, FIX-057)
   archives were estimated at about 17 MB a month (about 20 MB with step C1's
   trims; an estimate).
 
+**Expiry calendar (EXPIRY-1).** A sign-in, a key or a pack of credits that
+runs out stops something without an error until it has.
+`config/expiries.yaml` is the one list of them: an id, a title, the date, what
+to do, and optionally how the date is known. The watchdog's
+`nothing_lapses_soon` invariant (`expiries_ahead`, 06:30) warns each morning
+from `warn_days` (7) before a date, and after it, until the date is changed.
+The OpenRouter key's end date is not listed: the check reads it from `GET /key`
+(`expires_at`). A key OpenRouter refuses (401 or 403) is warned about as
+refused. A calendar that cannot be read, or a key date that cannot be read for
+any other reason with nothing else due, leaves the check `unknown`, never
+satisfied. The
+code-server's autopilot shows the same list in its status, reading each Claude
+sign-in's date from the sign-in itself.
+
 **Trims keep what they drop (LOG-2 step C1).** A trim rewrites a record file
 with less in it. Before it does, what the new version no longer holds is
 appended to a JSON-lines archive file; when that append fails, the file is not

@@ -27,8 +27,11 @@ trade made in August counts nothing.
 keep 25% public, so the event feed calls such a promoter-group sale neutral
 (core/events/disclosures.py). For each company with a counted promoter-group
 market sale, the run reads the latest promoter share from NSE's shareholding
-list. Above 75%, those sales count nothing; directors' trades still count. A
-share NSE does not give leaves the sale counted, as the event does.
+list. Above 75%, the group's market net (bought minus sold) counts only when
+it is positive: a net sale counts nothing, and a purchase the group offset
+with sales of its own is not read as buying (FIX-014). Directors' trades
+still count. A share NSE does not give leaves the sales counted, as the event
+does.
 
 **Available or not.** The signal is computed only when the list was read,
 every filing on it was read and every needed promoter share was read, and the
@@ -179,10 +182,13 @@ def counted_trades(filings: dict, since: str, until: str) -> dict[str, list[dict
 def symbol_net(trades: list[dict], holding: list | None) -> float:
     """Rupees bought minus sold in the market by the promoter group and
     directors. While promoters hold more than 75% (`holding` = [promoter %,
-    quarter end]), a promoter-group sale counts nothing."""
-    above = bool(holding) and holding[0] is not None and holding[0] > MPS_PROMOTER_CAP
-    return market_net(Trade(category="", mode="", **t) for t in trades
-                      if not (above and _promoter_sale(t)))
+    quarter end]), the promoter group's own net counts only when positive:
+    ₹30 lakh sold and ₹20 lakh bought count nothing, not +₹20 lakh."""
+    rows = [Trade(category="", mode="", **t) for t in trades]
+    if not (holding and holding[0] is not None and holding[0] > MPS_PROMOTER_CAP):
+        return market_net(rows)
+    return (max(0.0, market_net(t for t in rows if t.who == "promoter"))
+            + market_net(t for t in rows if t.who != "promoter"))
 
 
 def refresh_insider_trades(on: date | None = None, path: Path | None = None) -> dict:

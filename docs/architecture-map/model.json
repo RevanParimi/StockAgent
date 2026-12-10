@@ -609,7 +609,7 @@
     "services/data/fetchers/nse_client.py",
     "services/data/fetchers/nse_disclosures.py"
    ],
-   "lines": 328,
+   "lines": 334,
    "owner": "M6.2",
    "path": "core/discovery/insider.py"
   },
@@ -11482,7 +11482,7 @@
   ]
  },
  "stamp": {
-  "commit": "1eac36ce5d45c0b7182f73d528caad86c74a0258",
+  "commit": "1f480e85fe7d3af668874cf5e354a89c81ebdf1f",
   "uncommitted_code": true
  },
  "stores": [

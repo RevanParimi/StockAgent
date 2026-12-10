@@ -3666,9 +3666,12 @@ filed:
 - A company whose promoters hold more than 75% must sell to keep 25%
   public, and section 4's event calls such a sale neutral. So for each
   company with a counted promoter-group market sale, the run reads the
-  latest promoter share from NSE's shareholding list. Above 75%, those
-  sales count nothing; directors' trades still count. When NSE gives no
-  promoter share, the sale counts, as the event's does.
+  latest promoter share from NSE's shareholding list. Above 75%, what the
+  group bought minus what it sold counts only when it is positive: ₹30 lakh
+  sold and ₹20 lakh bought count nothing, and PATINTLOG's two trades at 78%
+  would still count their net, +₹71,214, not the purchase of ₹36.6 lakh.
+  Directors' trades still count. When NSE gives no promoter share, the sale
+  counts, as the event's does.
 
 The signal is used only when every listed filing and every needed promoter
 share was read, the list is at most 7 days old and not newer than the screen

@@ -21,8 +21,9 @@ replaced) and the card, not read back from the code:
   and low and says so, and discovery counts each trade once, only when its
   last trade day is in the window (the live cases the fresh review named,
   recorded 23 Oct 2026: PATINTLOG 3886/3893, HTEL 3945/3922, NAUKRI 3962);
-- discovery counts nothing for a promoter-group sale while promoters hold
-  more than 75%, as the event calls it neutral;
+- discovery counts nothing for a promoter-group net sale while promoters hold
+  more than 75%, as the event calls it neutral, and a purchase there only as
+  far as it exceeds the group's sales (FIX-014: a wash is not buying);
 - the pledge guard rejects more than 25% of the promoter holding pledged, and
   degrades, never passes, a symbol it could not check or whose row is more
   than 200 days old.
@@ -874,11 +875,12 @@ def _rev_doc(app_id: str) -> str:
     return _doc(f"pit_{_revisions()[app_id]['symbol'].lower()}_{app_id}.xml")
 
 
-def _refresh(env, *app_ids, on=date(2026, 10, 23), docs=None):
+def _refresh(env, *app_ids, on=date(2026, 10, 23), docs=None, api=None):
     """A fresh cache over the recorded rows `app_ids` (documents as recorded,
-    or as `docs` gives them): (summary, usable cache, why not)."""
+    or as `docs` gives them; `api` adds NSE's other lists): (summary, usable
+    cache, why not)."""
     rows = [_revisions()[a] for a in app_ids]
-    env["nse"] = FakeNse({("corporates-pit-gg", None): rows},
+    env["nse"] = FakeNse({("corporates-pit-gg", None): rows, **(api or {})},
                          {r["xmlFileName"]: (docs or {}).get(r["appId"]) or _rev_doc(r["appId"])
                           for r in rows})
     ins._path().unlink(missing_ok=True)
@@ -1089,6 +1091,24 @@ def test_a_revision_replaces_each_matching_trade_once_and_adds_the_rest():
     assert len(ins.counted_trades(filings, "2026-09-25", "2026-10-23")["X"]) == 3
 
 
+def test_a_revisions_identical_new_trades_each_count():
+    """One 100-share purchase, then a revision with three identical ones (two
+    persons were left out). One is replaced and two are new: three trades, not
+    one or two. A new trade never takes the place of its own revision's twin."""
+    filings = {"a": _f("10-20T10:00", False, _t(100, 1e6)),
+               "b": _f("10-21T10:00", True, _t(100, 1e6), _t(100, 1e6), _t(100, 1e6))}
+    assert len(ins.counted_trades(filings, "2026-09-25", "2026-10-23")["X"]) == 3
+
+
+@pytest.mark.parametrize("last_day, counted", [
+    ("2026-09-24", 0), ("2026-09-25", 1), ("2026-10-23", 1), ("2026-10-24", 0)])
+def test_a_trade_on_the_windows_first_or_last_day_counts(last_day, counted):
+    """The window 25 Sep to 23 Oct holds both its end days: Saturday's screen
+    must see the purchase made on the day it is run for."""
+    filings = {"a": _f("10-24T10:00", False, _t(100, 1e6, day_=last_day))}
+    assert len(ins.counted_trades(filings, "2026-09-25", "2026-10-23")["X"]) == counted
+
+
 def test_a_revision_replaces_the_closest_earlier_trade_then_the_latest():
     """SARLAPOLY's live figures: two originals of 10,000-share promoter sales on
     25 Sep, for Rs 10,00,000 (26 Sep) and Rs 10,00,003 (28 Sep 11:53); a
@@ -1110,13 +1130,73 @@ def test_a_revision_replaces_the_closest_earlier_trade_then_the_latest():
         filings, "2026-09-25", "2026-10-23")
 
 
-def test_above_the_cap_only_promoter_group_sales_are_left_out():
+def test_above_the_cap_a_promoter_net_sale_counts_nothing_and_directors_count():
+    """The promoter group sold Rs 30 lakh and bought Rs 20 lakh, a director
+    sold Rs 10 lakh. Above the cap the group's net sale of Rs 10 lakh counts
+    nothing and its purchase does not count alone (FIX-014; it scored +Rs 10
+    lakh): the director's -Rs 10 lakh is left. Otherwise all three: -Rs 20 lakh."""
     trades = [_t(100, 3e6, "promoter", "sell"), _t(100, 1e6, "director", "sell"),
               _t(100, 2e6, "promoter", "buy")]
-    assert ins.symbol_net(trades, [78.2, "2026-09-30"]) == -1e6 + 2e6
-    assert ins.symbol_net(trades, [75.0, "2026-09-30"]) == -3e6 - 1e6 + 2e6
+    assert ins.symbol_net(trades, [78.2, "2026-09-30"]) == -1e6
+    assert ins.symbol_net(trades, [75.0, "2026-09-30"]) == -2e6
     assert ins.symbol_net(trades, [None, None]) == -2e6
     assert ins.symbol_net(trades, None) == -2e6
+
+
+@pytest.mark.parametrize("bought, sold, above, otherwise", [
+    (0, 3e6, 0.0, -3e6),                       # a pure sale: nothing, as before
+    (2e6, 0, 2e6, 2e6),                        # a pure purchase: in full, as before
+    (3662165.0, 3590951.0, 71214.0, 71214.0),  # PATINTLOG's wash: its net, not 36,62,165
+    (2e6, 3e6, 0.0, -1e6),                     # a net sale: nothing, not +20 lakh
+    (17e7, 17e7, 0.0, 0.0),                    # DALBHARAT's wash (Rs 17.0 crore each): not +17.0
+])
+def test_above_the_cap_the_promoter_groups_net_counts_only_when_it_is_positive(
+        bought, sold, above, otherwise):
+    """FIX-014's cases. 75.0% is the cap, not above it, and a share NSE does
+    not give leaves everything counted."""
+    trades = [_t(100, value, "promoter", action)
+              for action, value in (("buy", bought), ("sell", sold)) if value]
+    for holding in ([78.0, "2026-09-30"], [75.01, "2026-09-30"]):
+        assert ins.symbol_net(trades, holding) == above
+        # a director's trade is added to it, whichever way it went
+        assert ins.symbol_net(trades + [_t(5, 5e5, "director", "buy")], holding) == above + 5e5
+        assert ins.symbol_net(trades + [_t(5, 5e5, "director", "sell")], holding) == above - 5e5
+    for holding in ([75.0, "2026-09-30"], [58.72, "2026-09-30"], [None, None], None):
+        assert ins.symbol_net(trades, holding) == otherwise
+
+
+@pytest.mark.parametrize("promoter", ["78.0", "75.0", "35.0", None])
+def test_a_recorded_wash_scores_its_net_at_any_promoter_holding(insider_env, promoter):
+    """PATINTLOG's recorded filing, from NSE's list to the signal: the group
+    bought 2,63,832 shares for Rs 36,62,165 and sold 2,63,832 for Rs 35,90,951.
+    The signal reads +Rs 71,214 (0.0071214 crore) whatever the promoters hold;
+    at 78% it read +0.3662165, 51 times the event's figure."""
+    shares = [dict(r, symbol="PATINTLOG") for r in _rec()["shareholding_list"]]
+    shares[0]["pr_and_prgrp"] = promoter                   # the 30 Sep 2026 quarter
+    _, cache, why = _refresh(insider_env, "3886", "3893", api={
+        ("corporate-share-holdings-master", "PATINTLOG"): shares if promoter else []})
+    assert why is None and cache["promoter_holding"]["PATINTLOG"] == (
+        [float(promoter), "2026-09-30"] if promoter else [None, None])
+    assert ins.net_by_symbol(cache, ["PATINTLOG"]).to_dict() == {"PATINTLOG": 0.0071214}
+
+
+@pytest.mark.parametrize("holding", [(78.0, "2026-09-30"), (75.0, "2026-09-30"), None])
+def test_the_promoter_groups_score_is_never_more_confident_than_the_event(holding):
+    """One filing of the group's purchases and sales in every mix: discovery
+    scores it positive only with the event's own net, negative only with the
+    event's own net, and nothing when the event is neutral."""
+    row = {"appId": "1", "broadcastDateTime": "21-Oct-2026 10:00:00"}
+    for bought in (0, 1e6, 2e6, 5e7):
+        for sold in (0, 1e6, 2e6, 5e7):
+            trades = [_t(10, value, "promoter", action)
+                      for action, value in (("buy", bought), ("sell", sold)) if value]
+            filing = dz.PitFiling(
+                symbol="X", filed_on="2026-10-21", regulation="7(2)", revised=False,
+                trades=tuple(dz.Trade(category="Promoter", mode="-", **t) for t in trades))
+            event = dz.insider_event(row, filing, "X", NOW.isoformat(), holding)
+            expected = 0.0 if event.direction == "neutral" else event.facts["market_net_inr"]
+            assert ins.symbol_net(trades, list(holding) if holding else None) == expected, (
+                bought, sold, event.direction)
 
 
 @pytest.mark.parametrize("promoter, net", [

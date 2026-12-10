@@ -1,7 +1,10 @@
-# Current handoff - 2026-12-10 (HARNESS-3 done; next the FIX-059 read and rerun)
+# Current handoff - 2026-12-10 (HARNESS-3 done; next FIX-062, a deploy never reaches phones)
 
 ## Now
 
+- **Next: [FIX-062](stories/FIX-062.md), P1** (your inbox, 10 Dec: the phone still showed the old
+  Portfolio). Fixed on branch `story/FIX-062` (`33ca3ea`), **not yet merged**: Opus check,
+  receipt, Atlas page, suite, merge, push, then a check on the live app.
 - **HARNESS-3 done** ([receipt](evidence/HARNESS-3.md)): phases now refuse a force push, a
   recursive delete outside scratch and a production delete without a backup receipt. A guard
   against mistakes; what it misses is listed in the [card](stories/HARNESS-3.md).
@@ -17,7 +20,7 @@
 - **Your 9 Dec words still to act on:** FIX-059's rerun; EXPIRY-1 (light). CLAUDE.md section 9.
 - **SERP-1** ([receipt](evidence/SERP-1.md)): a rerun with names for 29 stocks (812 searches) is
   yours to say before the credits lapse (about 12 Dec); SERP-2 waits for your word.
-- **Next, in order:** the `FIX-059-W1` read (due, deadline 11 Dec) and the FIX-059 rerun; PR-012's
+- **Next, in order:** FIX-062; the `FIX-059-W1` read (due, deadline 11 Dec) and the FIX-059 rerun; PR-012's
   judge and `decide`; EXPIRY-1; HARNESS-4 before the next paid run. After the 14 Dec review: PR-020, PR-019,
   PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.
 - **Watches:** `FIX-061-W1` (Portfolio p50 under 2 s) from 12 Dec. `FIX-032-W1` (your probe) to

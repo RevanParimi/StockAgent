@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": null,
-  "next_task": "FIX-059",
-  "next_phase": "10 Dec (1210-0652-p2): HARNESS-3 done (autopilot repo ae367c7, pushed; records on main, push pending 00:10). Next: FIX-059-W1's read (deadline 11 Dec) and the owner's 'rerun the 7 Dec review' (8 Dec's too if gated; CLAUDE.md section 9; mind the job windows), then PR-012's blind Opus judge and decide, EXPIRY-1, HARNESS-4 before the next paid run. HANDOFF Now.",
+  "active_task": "FIX-062",
+  "next_task": "FIX-062",
+  "next_phase": "10 Dec (1210-0652-p2): HARNESS-3 done. Next: FIX-062 (P1, inbox: a deploy never reaches phones; code on story/FIX-062, 33ca3ea; card has the steps). Also due: FIX-059-W1's read (deadline 11 Dec) and the 7 Dec review rerun (CLAUDE.md section 9; mind job windows). Then PR-012's judge, EXPIRY-1, HARNESS-4 before the next paid run. HANDOFF Now.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-055-W1", "story": "FIX-055", "due_ist": "after ten weekday review runs from the push that carries FIX-055 (if pushed 9 Dec 00:10: the tenth is Tue 22 Dec), from Wed 23 Dec 2026; deadline Thu 31 Dec 2026", "status": "pending", "check": "Read-only, counts only, no ticker or user: over those runs, every ledger BUY row with verdict ADD, against the holding's newest score_history row run before that session's close (run_at before 10:00 UTC): its band and report_json model_verdict. Then the advice rows with the note ADD_NEEDS_BUY, counted by the kind of top_up_wait reason, and how many of those holdings have had no analysis since before 26 Nov 2026 (B-239). Pass: every ADD fill had BUY or STRONG BUY by both, and each held top-up carries the note and a reason. Not a fault: holds on 9 Dec (analyses made before FIX-059's deploy were likely gated; inferred), and cash a held top-up left being deployed or parked by those paths' own checks. Fail: a FIX card."},
@@ -4334,6 +4334,26 @@
       "blocked_reason": null
     },
     {
+      "id": "FIX-062",
+      "title": "A deploy never reaches phones: cache headers and a network-first service worker",
+      "story": "docs/planning/PI-2026-09/stories/FIX-062.md",
+      "sprint": "routed",
+      "points": 2,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "in_progress",
+      "origin": "The owner's inbox, 10 Dec 2026: the owner reopened the app and still saw the old Portfolio. Fixed on branch story/FIX-062 (33ca3ea) by a manual session; not yet reviewed or merged.",
+      "depends_on": [],
+      "lane": "light",
+      "review_lane": "light: HTTP cache headers and the service worker; accepted in its own session after an Opus check",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "routed_findings": [],
+      "production_verification": {"status": "pending", "evidence": "After the deploy: the live headers and a phone-size first open (card, step 5)."},
+      "blocked_reason": null
+    },
+    {
       "id": "HARNESS-4",
       "title": "A paid run stops at three times its estimate",
       "story": "docs/planning/PI-2026-09/stories/HARNESS-4.md",
@@ -6662,6 +6682,7 @@
     {"date": "2026-12-09", "event": "PORT-UI-1 built, NOT done (autopilot 1209-2015-p6, Sonnet 5.5, handed over at the context budget): PORT-UI split in two (part 2 is PORT-UI-2, todo). Holdings as tap-to-open rows, sections folded; demo phone page 3,727 px to 1,695 px; sw.js v18. Opus check found 2 medium and 6 low; the code fixes are in the tree, the test and doc fixes and a second Opus check are owed. Uncommitted on main (see evidence/PORT-UI-1.md)."}, {"date": "2026-12-09", "event": "PORT-UI-1 DONE (Portfolio tap-to-open), light lane, accepted without a fresh-session review after three Opus checks of the diff (autopilot 1209-2047-p7, Sonnet 5.5; evidence/PORT-UI-1.md): holdings are rows that open, sections folded with a count (alerts open), a two-line row up to 1023 px, sw.js v18; demo phone page 3,727 px to 1,743 px. Opus checks 1 and 2 said fix first (name cut at 360 px and on a tablet; a test that could not fail; deposits counted as trades): fixed; check 3 accepted. Guarded suite PASS on the final tree (9,763 + 62 browser). BACKLOG B-246 to B-249. Push pending (next window 00:10)."},
     {"date": "2026-12-09", "event": "PORT-UI-2 DONE (period chips, size-matched yardstick, change markers, before vs after), light lane, accepted without a fresh-session review after two Opus checks of the diff (autopilot 1209-2142-p8 built, 1209-2203-p9 finished; Sonnet 5.5; evidence/PORT-UI-2.md): the first check said fix first (7 items: yardstick not money-weighted, deposits valued twice, before figure only after the change, map, doc link, dates, chip markup), all fixed; the second accepted and its findings (an internal word in a label, a deposits-before-window test, the After start date) applied; B-252. sw.js v19. Guarded suite PASS on the final tree (9,788 + 62 browser). Push pending (next window 00:10)."},
     {"date": "2026-12-09", "event": "PERF-1 DONE (the daily triage reads HTTP request times), light lane, accepted without a fresh-session review after three Opus checks of the diff (autopilot 1209-2249-p10, Sonnet 5.5; evidence/PERF-1.md; code in the autopilot repo, commit 657e67b): railway logs --http read per deployment over 7 days, read-only; a path with p95 over 3 s or 3x its median, or a 4xx/5xx after over 10 s, becomes a cause like an error; a partial read reaches a phase even with no cause. Check 1 said fix first (8 findings: only 5 deployments read, a cap made every triage partial, the FIX-061 case under the minimum, no deadline, a blind read counted as resolved, window ignored a missed day, encoded tickers, UTC); check 2 narrowly not ready (a failed previous deployment inside the window, window start, REMOVING); check 3 ready. 42 tests in the module pass. Live read finds GET /portfolio slow (FIX-061's symptom; FIX-061-W1 watches it)."},
-    {"date": "2026-12-10", "event": "HARNESS-3 DONE (the safety rails as a PreToolUse hook: no force push, no recursive delete outside scratch, no production delete without a backup receipt), light lane, accepted without a fresh-session review (autopilot 1210-0622-p1 built it, 1210-0652-p2 finished it, Sonnet 5.5; evidence/HARNESS-3.md; code in the autopilot repo, commit ae367c7, pushed). Opus check 1 said not ready (13 findings), check 2 ready, its small gaps fixed and the delta checked ready; 33 tests; 48,107 past commands replayed with no new refusal from the last fixes."}
+    {"date": "2026-12-10", "event": "HARNESS-3 DONE (the safety rails as a PreToolUse hook: no force push, no recursive delete outside scratch, no production delete without a backup receipt), light lane, accepted without a fresh-session review (autopilot 1210-0622-p1 built it, 1210-0652-p2 finished it, Sonnet 5.5; evidence/HARNESS-3.md; code in the autopilot repo, commit ae367c7, pushed). Opus check 1 said not ready (13 findings), check 2 ready, its small gaps fixed and the delta checked ready; 33 tests; 48,107 past commands replayed with no new refusal from the last fixes."},
+    {"date": "2026-12-10", "event": "FIX-062 filed from the owner's inbox (P1, light, next): a deploy never reaches phones; code waits on branch story/FIX-062 (33ca3ea) for its Opus check, suite and merge."}
   ]
 }

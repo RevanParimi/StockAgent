@@ -4022,10 +4022,11 @@ its size. It changes nothing.
   Oct, 9 revision trades replaced an earlier one; 8 agreed on person group,
   market, value and days, and the ninth, an employee's off-market move,
   changed no net.
-- Above 75%, a promoter-group sale counts nothing even when the group also
-  bought in the window, so a purchase and a sale through the market (an
-  inter-se transfer, say) score as the purchase alone. On 23 Oct no company
-  with both was above 75%. **Planned:** FIX-014.
+- The screen ranks this signal, so the smallest net counts almost as much as
+  a large one. In the 28 days to 5 Dec ESTER's promoters bought and sold
+  ₹4.08 crore each: the net, −₹57, ranked the company below all 2,000-odd
+  that had no filing. A net purchase of ₹14,990 ranked 0.96 of 1, and no
+  filing ranks 0.49.
 - A pledge row names the company, not its symbol, so the guard relies on
   NSE's symbol filter.
 
@@ -5659,7 +5660,7 @@ section 10) are part of the current design.
 | [FIX-011](planning/PI-2026-09/stories/FIX-011.md) | NSE's per-symbol meta API is gone: restore the surveillance and suspension guards and an industry source | Done | 4 Research; 8 Discovery | None |
 | [FIX-012](planning/PI-2026-09/stories/FIX-012.md) | CI is red since 13 Oct: make FIX-007's log-route guard work on any FastAPI | Done | 13 Validation | None |
 | [FIX-013](planning/PI-2026-09/stories/FIX-013.md) | Move the fast and reasoning LLM tiers to cheaper current models | Done | 3 Configuration | None |
-| [FIX-014](planning/PI-2026-09/stories/FIX-014.md) | Above the 75% cap, a promoter wash must not score as insider buying | Open | 8 Discovery | PR-011 |
+| [FIX-014](planning/PI-2026-09/stories/FIX-014.md) | Above the 75% cap, a promoter wash must not score as insider buying | Done | 8 Discovery | PR-011 |
 | [FIX-015](planning/PI-2026-09/stories/FIX-015.md) | The shock exit reads the re-forecast's trigger, not its sentence | Done | 6 Portfolio | PR-009 |
 | [FIX-016](planning/PI-2026-09/stories/FIX-016.md) | Fix the evidence exit's inputs and its switch gate before the shadow starts | Done | 6 Portfolio; 7 Marksheets | PR-009 |
 | [PR-013](planning/PI-2026-09/stories/PR-013.md) | Show where losses come from and what waiting costs | Done | 7 Marksheets | PR-002, PR-009 |

@@ -1,23 +1,23 @@
 {
   "schema_version": 1,
   "pi": "PI-2026-09",
-  "updated_at": "2026-12-10",
+  "updated_at": "2026-12-11",
   "baseline_commit": "9a805878ed19c0cda7833d5b897ac05ee407436d",
   "audit": {
     "status": "complete",
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "FIX-014",
-  "next_task": "PR-020",
-  "next_phase": "10 Dec (1210-2047-p10): FIX-014 built, waits for its fresh review (bb4f5936 on story/FIX-014, local; evidence/FIX-014.md); main waits for the 00:10 push. NEXT: once that deploy is live (~00:45 IST 11 Dec): FIX-063-W1's rebuild (dry run, back up, --write), best before 08:00; then FIX-062-W1, EXPIRY-1-W1, FIX-064-W1. Before the deploy: FIX-014's fresh review (Opus, a new session). If pushed later than 11 Dec, correct PR-012's date in config/decision_changes.yaml.",
+  "active_task": null,
+  "next_task": "HARNESS-UI-1",
+  "next_phase": "11 Dec (1210-2359-p1): FIX-014 accepted and merged (963a64af). Main waits for the runner's push, in tonight's window (to 06:20 IST). NEXT: once that deploy is live: FIX-063-W1's rebuild (dry run, back up, --write), best before 08:00 IST 11 Dec; in the same phase FIX-062-W1 and EXPIRY-1-W1 (after 06:30); FIX-064-W1 after 08:00. Then HARNESS-UI-1, slice 1 (the owner's inbox; light; its brief is on the code-server). If the push is later than 11 Dec, correct PR-012's date in config/decision_changes.yaml.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "B-103-W1", "story": "B-103", "due_ist": "Wed 30 Dec 2026 (the owner, 10 Dec 2026: \"check somewhere at 30 or 31st December\"); deadline Thu 31 Dec 2026 18:00 IST, before the 23:00 holiday refetch", "status": "pending", "check": "Read-only, at the owner's standing word (CLAUDE.md section 9): (a) has NSE published its 2027 trading holidays (nseindia.com holiday page or its API); (b) production's data/nse_holidays.json '2027' entry, by count of dates (6 = only the fixed national dates). Pass: the list is published and the decision-path card adding it to the built-in list (B-103's fix) is queued, or the file already holds the moveable dates. Not published by 31 Dec: record it, and B-103's 1 Jan trigger makes the card.", "trigger": "The owner, 10 Dec 2026, answering HANDOFF 'Waits for you'", "record_in": "docs/planning/PI-2026-09/BACKLOG.md (B-103)"},
     {"id": "EXPIRY-1-W1", "story": "EXPIRY-1", "due_ist": "after the first 06:30 IST watchdog run following the deploy that carries EXPIRY-1 (the 00:10 window of Fri 11 Dec at the earliest); deadline Tue 15 Dec 2026", "status": "pending", "check": "Read-only (evidence/EXPIRY-1.md, 'Production watch'): in production, data/watchdog_state.json, entries.nothing_lapses_soon.last_state. Pass: satisfied, and no 'expiries_ahead raised' warning since the deploy. unknown means the calendar or the OpenRouter key's date could not be read there: a FIX card.", "trigger": "The first continue after that run (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/EXPIRY-1.md ('Production watch') and STATE/HANDOFF"},
     {"id": "PR-012-W1", "story": "PR-012", "due_ist": "Thu 17 Dec 2026, after four trading days on the new models (pushed in the 00:10 window of Fri 11 Dec at the earliest; if later, four trading days after the deploy); deadline Mon 21 Dec 2026", "status": "pending", "check": "Read-only (evidence/PR-012-review.md, 'Production watch'), counted from the deploy, in production: (a) data/telemetry.db llm_calls for callers company_events, plain_reasons and morning_brief: model and success; (b) each weekday brief's narration.source, and the classifier counts in data/events/runs.jsonl; (c) every stored event in data/events/*.jsonl with classifier deepseek/deepseek-v4.1-flash-1017, source nse_*, direction negative and materiality high: symbol, title, category, what, and whether it sold a holding. Pass: (a) every call on deepseek/deepseek-v4.1-flash-1017, and at most 5% of company_events calls failed or malformed (3% failed before, 22 of 716); (b) at least three of every four briefs use the model's words; (c) no routine filing (the labelled set's meaning: meet schedules, newspaper notices, trading window, board-meeting intimation, ESOP, postal ballot) read as high and negative. No purchase in the window leaves plain_reasons unread, not failed. Fail: on (c) set events.model to \"\" (the bulk tier) on a FIX card; on (a) or (b) name the host and the error first.", "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/PR-012-review.md ('Production' section) and STATE/HANDOFF"},
     {"id": "FIX-064-W1", "story": "FIX-064", "due_ist": "after the deploy that carries FIX-064 (the 00:10 window of Fri 11 Dec at the earliest) and the 08:00 refresh after it: from Fri 11 Dec; deadline Fri 18 Dec 2026", "status": "pending", "check": "Read-only, in the container (railway ssh from StockAgent, piped script, logging off): (a) `fetched_at` and `degraded` of data/market_cache/ipo.json, and the newest ipo_refresh job row; (b) `core.delivery.brief._ipo_watch(max_items=20)`, and for each row with state `closed` the last ledger reading with a total (`final_demand_snapshot`) and whether `is_final_at` it. Pass: (a) after an `ok` or `partial` refresh `fetched_at` is that run's time and `degraded` False (after a `failed` one it is older than the run; a later time than the newest job row is no fail, since Saturday's discovery run refreshes the cache too); (b) every closed row with a final ledger reading shows that reading's total (if no issue is closed and unlisted that day, read again on a later one). Fail: a FIX card.", "trigger": "The first continue after the deploy (read-only reads: the owner's standing word, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/FIX-064.md"},
-    {"id": "FIX-014-W1", "story": "FIX-014", "due_ist": "after the first Saturday discovery run (12:30 IST) that follows the deploy carrying FIX-014: from Sun 13 Dec 2026 if it is live by Sat 12 Dec 12:00, else Sun 20 Dec; deadline Sun 27 Dec 2026", "status": "pending", "check": "Read-only, counts and public company codes only (evidence/FIX-014.md, 'Production watch'): production's data/discovery/insider_trades.json, copied with analysis_data/fix014/probe.py and read by analysis_data/fix014/measure.py, which nets each company by hand from the cached filings, without symbol_net. Pass: window_to is that Saturday, complete is true, and for every company in promoter_holding above 75% the stored net_inr equals max(0, the promoter group's bought minus sold) plus the directors' bought minus sold; every other company's equals its plain net. Name each company above 75% whose promoters both bought and sold: none on 5 Dec, and with none the rule is live but unexercised, which still passes. complete false: read the next Saturday. Fail: a FIX card.", "trigger": "The first continue after that run (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/FIX-014.md ('Production' section) and STATE/HANDOFF"},
+    {"id": "FIX-014-W1", "story": "FIX-014", "due_ist": "after the first Saturday discovery run (12:30 IST) that follows the deploy carrying FIX-014: from Sun 13 Dec 2026 if it is live by Sat 12 Dec 12:00, else Sun 20 Dec; deadline Sun 27 Dec 2026", "status": "pending", "check": "Read-only, counts and public company codes only (evidence/FIX-014.md, 'Production watch'): production's data/discovery/insider_trades.json, copied with analysis_data/fix014/probe.py and read by analysis_data/fix014/measure.py, which nets each company by hand from the cached filings, without symbol_net. Pass: window_to is that Saturday, complete is true, and for every company in promoter_holding above 75% the stored net_inr equals max(0, the promoter group's bought minus sold) plus the directors' bought minus sold; every other company's equals its plain net. Name each company above 75% whose promoters both bought and sold: none on 5 Dec, and with none the rule is live but unexercised, which still passes. complete false: read the next Saturday. Fail: a FIX card. For B-261, not part of the pass: name each candidate of that Saturday's screen whose net is not zero and is under Rs 1 lakh either way, or under a tenth of what was bought plus sold.", "trigger": "The first continue after that run (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/FIX-014.md ('Production' section) and STATE/HANDOFF"},
     {"id": "FIX-063-W1", "story": "FIX-063", "due_ist": "after the deploy that carries FIX-063 (the 00:10 window of Fri 11 Dec at the earliest) and the 19:00 sweep after it: from Sat 12 Dec; deadline Sat 19 Dec 2026", "status": "pending", "check": "In the container (railway ssh from StockAgent, piped script, logging off), clear of 08:00, 17:45 and 19:00 IST. First the one-off rebuild, as soon as the deploy is live and best before 08:00 IST on Fri 11 Dec, so that INTEGRIS, TMCINDIA, TRAVELPLUS and GUJVICTORY get their rows before they list (a production write: the beta grant, CLAUDE.md section 9): `python -m scripts.ipo_post_close`, read the rows (17 issues and MATANGI expected: state, lean, book, substance; each `listed` issue marked so), back up data/ipo/ipo_signals.jsonl and ipo_verdicts.jsonl beside themselves, then the same with `--write`, and list its rows in the receipt. Then the watch, on a later morning: the dry run again. Pass: (a) `due` names no issue that closed before the day before the read, except one whose `result` is `no_final_book` (name it) or `deduped`; (b) the first issue that closed after the deploy has a row with state `closed` written at 19:xx IST the evening after its close, its `as_of` at or after 17:00 IST of the close day; (c) the 19:00 job rows since the deploy are `ok`, or `partial` with `N without a final book`. Fail: a FIX card.", "trigger": "The first continue after the fresh review's merge is deployed (read-only reads: the owner's standing word of 28 Nov; the `--write`: the beta grant of 9 Dec).", "record_in": "docs/planning/PI-2026-09/evidence/FIX-063.md ('Production' section) and STATE/HANDOFF"},
     {"id": "FIX-062-W1", "story": "FIX-062", "due_ist": "after the deploy that carries FIX-062 (the 00:10 window of Fri 11 Dec at the earliest); deadline Mon 14 Dec 2026", "status": "pending", "check": "Read-only, anonymous (evidence/FIX-062.md), base https://stockagent-ai.up.railway.app: (a) curl -sD - -o /dev/null <base>/portfolio.jsx has cache-control: no-cache, and the same with If-None-Match set to its etag answers 304; (b) <base>/sw.js names VERSION v20 and its etag is not \"1e54be9b17f4277063bb2129519e7155\" (v19's); (c) on the code-server, once, from StockAgent: node analysis_data/fix062/live_open.mjs (a phone-size profile seeded 10 Dec holding sa-shell-v19; the run upgrades it): moves reach /?app=v20, caches hold sa-shell-v20 and no v19, and its screenshot shows the app, not a blank page. Pass: all three. Fail: a FIX card at P0 if the app is blank.", "trigger": "The first continue after the deploy (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/FIX-062.md ('Production' section) and STATE/HANDOFF"},
     {"id": "FIX-055-W1", "story": "FIX-055", "due_ist": "after ten weekday review runs from the push that carries FIX-055 (if pushed 9 Dec 00:10: the tenth is Tue 22 Dec), from Wed 23 Dec 2026; deadline Thu 31 Dec 2026", "status": "pending", "check": "Read-only, counts only, no ticker or user: over those runs, every ledger BUY row with verdict ADD, against the holding's newest score_history row run before that session's close (run_at before 10:00 UTC): its band and report_json model_verdict. Then the advice rows with the note ADD_NEEDS_BUY, counted by the kind of top_up_wait reason, and how many of those holdings have had no analysis since before 26 Nov 2026 (B-239). Pass: every ADD fill had BUY or STRONG BUY by both, and each held top-up carries the note and a reason. Not a fault: holds on 9 Dec (analyses made before FIX-059's deploy were likely gated; inferred), and cash a held top-up left being deployed or parked by those paths' own checks. Fail: a FIX card."},
@@ -4450,6 +4450,28 @@
       "blocked_reason": null
     },
     {
+      "id": "HARNESS-UI-1",
+      "title": "The harness's Tonight page, with real data",
+      "story": "docs/planning/PI-2026-09/stories/HARNESS-UI-1.md",
+      "sprint": "routed",
+      "points": 5,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 10 Dec 2026: build the harness UI's Tonight page with real data, in the locked design; after any P0, due production check or waiting fresh review, then before the other todo cards.",
+      "depends_on": [],
+      "lane": "light",
+      "review_lane": "light: the harness's own page, in the autopilot's public repository (no app code, no buy, sell, size, grade, ledger or access change); accepted in its own conversation after an Opus check and the brief's fresh design review",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "A page on the code-server, behind its login; nothing deploys."
+      },
+      "blocked_reason": null
+    },
+    {
       "id": "PR-020",
       "title": "One page that shows the record",
       "story": "docs/planning/PI-2026-09/stories/PR-020.md",
@@ -4903,17 +4925,18 @@
       "points": 1,
       "priority": "P2",
       "scope": "planned",
-      "status": "review_required",
+      "status": "done",
       "routed_from": "PR-011 fresh re-review 2026-10-23 (session stockagent-main-62), finding RR-L1: above 75% discovery drops promoter-group sales but keeps purchases (core/discovery/insider.py symbol_net), so a market wash scores the purchase alone; latent on 23 Oct (no company with both above 75%)",
-      "depends_on": [
-        "PR-011"
-      ],
-      "sequencing_note": "Routing delegated (owner, 2026-10-13). Placed after PR-012 at the end of the product track, so the owner's product order is unchanged; FIX-006 stays last (owner's call 2026-10-11). Revisit trigger: move it ahead if guide 06-I's export shows a company above 75% with promoter-group market purchases and sales in the window.",
-      "production_verification": {
-        "status": "not_started",
-        "evidence": null
-      },
-      "blocked_reason": null
+      "depends_on": ["PR-011"],
+      "lane": "decision path",
+      "review_lane": "decision path: insider_buying ranks what the weekly screen analyses, and so what can be bought; fresh-session review (AGENTS.md step 4)",
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-014.md",
+      "review_receipt": "docs/planning/PI-2026-09/evidence/FIX-014-review.md",
+      "reviewed_revision": "bb4f5936 (story/FIX-014; digest 197f8fad), plus the review's documents commit 99d10084; merged to main as 963a64af",
+      "routed_findings": ["B-261"],
+      "production_verification": {"status": "pending_deployment", "evidence": "FIX-014-W1: after the first Saturday discovery run that follows the deploy, each company's stored net equals the rule worked by hand."},
+      "blocked_reason": null,
+      "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
     {
       "id": "FIX-020",
@@ -6776,6 +6799,8 @@
     {"date": "2026-12-10", "event": "FIX-064 built (B-167, B-259 b): the IPO cache's time moves only on a good NSE read and a closed issue's brief shows the final book; Opus check accepts the code; full suite not run, uncommitted on main (autopilot 1210-1948-p8, context handover; evidence/FIX-064.md)"},
     {"date": "2026-12-10", "event": "FIX-064 DONE at 1dbab6cb, accepted without a fresh-session review (light): self-review, full suite 10,003 passed, proof passed (autopilot 1210-2013-p9); not pushed"},
     {"date": "2026-12-10", "event": "FIX-014 started (autopilot 1210-2047-p10, Opus 5.5): todo -> in_progress, decision path (the card asks for a fresh review; the signal ranks what is analysed and bought), on story/FIX-014. First ready card: PR-020 and PR-019 wait for the 14 Dec review, PR-044 for PR-043-W2, CLEAN-003 for 23 Dec."},
-    {"date": "2026-12-10", "event": "FIX-014 review_required: bb4f5936 on story/FIX-014; above 75% the promoter group's market net counts only when positive (symbol_net); 6 tests failed before the fix; proof 0 not proven, full suite PASS; production's 220 nets of 5 Dec unchanged, so nothing moves today; watch FIX-014-W1 on the branch (autopilot 1210-2047-p10, Opus 5.5; evidence/FIX-014.md)."}
+    {"date": "2026-12-10", "event": "FIX-014 review_required: bb4f5936 on story/FIX-014; above 75% the promoter group's market net counts only when positive (symbol_net); 6 tests failed before the fix; proof 0 not proven, full suite PASS; production's 220 nets of 5 Dec unchanged, so nothing moves today; watch FIX-014-W1 on the branch (autopilot 1210-2047-p10, Opus 5.5; evidence/FIX-014.md)."},
+    {"date": "2026-12-11", "event": "HARNESS-UI-1 filed from the owner's inbox (P2, light, 5 points): the harness's Tonight page with real data; its brief and design are on the code-server; first in the queue after the post-deploy checks."},
+    {"date": "2026-12-11", "event": "FIX-014 DONE: fresh review accepted bb4f5936 (autopilot 1210-2359-p1, Opus 5.5; evidence/FIX-014-review.md), merged as 963a64af, not pushed yet. A second calculation agrees on 220 of 220 companies; 16 of 16 deliberate faults caught; one stale line in the design corrected (99d10084); full suite PASS. B-261 filed: the screen ranks the net, so a few rupees count almost like crores. FIX-014-W1 from 13 Dec."}
   ]
 }

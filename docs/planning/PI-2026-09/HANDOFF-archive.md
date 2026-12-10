@@ -7,6 +7,12 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 11 Dec 2026 (autopilot 1210-2359-p1): FIX-014
+
+- **FIX-014 built, waits for a fresh review** ([receipt](evidence/FIX-014.md)): `bb4f5936` on
+  `story/FIX-014`, this box only. Above 75%, a promoter's purchase offset by the group's own sales no
+  longer scores as insider buying. Nothing moves today: production's 220 figures stay the same.
+
 ## Moved 10 Dec 2026 (autopilot 1210-1908-p7): FIX-063
 
 - **FIX-063 built, waits for its fresh review** (decision path; [receipt](evidence/FIX-063.md), **Phase 5**,

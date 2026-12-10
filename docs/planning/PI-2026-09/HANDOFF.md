@@ -2,9 +2,10 @@
 
 ## Now
 
-- **FIX-014 built, waits for a fresh review** ([receipt](evidence/FIX-014.md)): `bb4f5936` on
-  `story/FIX-014`, this box only. Above 75%, a promoter's purchase offset by the group's own sales no
-  longer scores as insider buying. Nothing moves today: production's 220 figures stay the same.
+- **FIX-014 done** ([review](evidence/FIX-014-review.md)): above 75%, a promoter's purchase offset by the
+  group's own sales no longer scores as insider buying. No figure in production moves today. **On main,
+  not pushed.** `FIX-014-W1` from Sun 13 Dec. The review found that the screen ranks these nets, so a few
+  rupees count almost like crores (B-261, older than this fix; two companies on 5 Dec).
 - **FIX-063 done** ([review](evidence/FIX-063-review.md)): every closed IPO now gets its post-close
   verdict, on its final book only. Replayed over production's copied files: 39 of 39 issues get one
   row the evening after the close. **On main, not pushed.** **First thing after the deploy,
@@ -45,10 +46,10 @@
   model calls at most.
 - **SERP-1** ([receipt](evidence/SERP-1.md)): a rerun with names for 29 stocks (812 searches) is
   yours to say; SERP-2 waits for your word.
-- **Next, in order:** once the 00:10 deploy is live (~00:45 IST 11 Dec), `FIX-063-W1`'s rebuild
-  (best before 08:00), `FIX-062-W1`, `EXPIRY-1-W1`, `FIX-064-W1`; before then, FIX-014's fresh
-  review, then STATE order. After the 14 Dec review: PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is
-  read.
+- **Next, in order:** once the night's deploy is live, `FIX-063-W1`'s rebuild (best before 08:00 IST
+  Fri 11 Dec), `FIX-062-W1`, `EXPIRY-1-W1`, `FIX-064-W1`; then **[HARNESS-UI-1](stories/HARNESS-UI-1.md)**
+  (your inbox line: the Tonight page on real data), then STATE order. After the 14 Dec review: PR-020,
+  PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read.
 - **Watches:** `FIX-061-W1` (Portfolio p50 under 2 s) from 12 Dec. `FIX-032-W1` (your probe) to
   31 Dec. Unread: `LOG-2-W2`, `W3`.
 - **Deployed 3 Dec:** FIX-047, SHADOW-1 (nothing bought; `W1` 7 Dec, `R1` 4 Apr 2027; B-151).
@@ -58,7 +59,7 @@
   yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
 - **Git:** `origin/main` = `9e297e3` (CI green; deploy `739ce18c` SUCCESS 10 Dec 00:45 IST,
   `/health` 200). FIX-062, PR-012, EXPIRY-1,
-  HARNESS-4, FIX-063, FIX-064 and today's records wait for the next window (00:10 IST Fri 11 Dec).
+  HARNESS-4, FIX-063, FIX-064, FIX-014 and the records wait for the runner's push in tonight's window.
 
 ## Waits for you
 

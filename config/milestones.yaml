@@ -826,6 +826,16 @@ watches:
     deadline: 2026-12-18
     action: "STATE pending_production_checks, row FIX-064-W1, has the check and the pass rule."
 
+  - id: FIX-014-W1
+    story: FIX-014
+    title: "Above 75%, the promoter group's net counts only when it is positive, in a live Saturday screen"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-12
+    due: 2026-12-13
+    deadline: 2026-12-27
+    action: "STATE pending_production_checks, row FIX-014-W1, has the check and the pass rule."
+
   - id: FIX-063-W1
     story: FIX-063
     title: "Every closed IPO has its post-close verdict on a final book; the missed rows are rebuilt"

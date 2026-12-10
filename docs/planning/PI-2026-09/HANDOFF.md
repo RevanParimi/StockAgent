@@ -2,12 +2,12 @@
 
 ## Now
 
-- **FIX-063 in progress: the failing tests are written, the fix is not** ([receipt](evidence/FIX-063.md),
-  **Phase 3: build from it**, it says what not to read again). **Untracked:**
-  `tests/unit/ipo/test_ipo_post_close_fix063.py` (27 fail, 6 pass). **While it is uncommitted, no push goes
-  out**, also not the 00:10 one. **Next:** `git switch story/FIX-063`, build, commit tests and fix there before
-  00:10, stop at `review_required` (decision path). New: the 08:00 refresh would have put the early book
-  back after a re-read; the fix now covers it. 17 closed issues lack their row.
+- **FIX-063 in progress: the code and its tests are committed on `story/FIX-063`, not merged** ([receipt](evidence/FIX-063.md),
+  **Phase 4**: what is left, in order). `71b32edc` the fix, `604150a8` the rebuild script and the tally; 457 related
+  tests pass, **the full suite has not run on the branch.** **Next:** merge `main` into it, self-review the diff,
+  documents, `FIX-063-W1`, map, suite, proof, then `review_required` (decision path). **End on `main`**: the runner pushes
+  only from there. Nothing is uncommitted, so the 00:10 push is free. 17 closed issues lack their row until the
+  rebuild runs in production.
 - **B-167's trigger is met** (the IPO refresh failed 3 times on 3 and 4 Dec, no alert): a card after FIX-063.
 - **FIX-059 works in production** ([receipt](evidence/FIX-059-review.md)): 43 of 43 analyses since the
   deploy read fundamentals `ok`; the 9 Dec review did 42 of 43, none gated. **The 7 Dec rerun was not

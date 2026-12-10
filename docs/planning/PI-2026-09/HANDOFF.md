@@ -1,7 +1,11 @@
-# Current handoff - 2026-12-10 (FIX-062 done, waits for its push; then the live check)
+# Current handoff - 2026-12-10 (FIX-059 verified; FIX-062 waits for its push, then the live check)
 
 ## Now
 
+- **FIX-059 works in production** ([receipt](evidence/FIX-059-review.md)): 43 of 43 analyses since the
+  deploy read fundamentals `ok`; the 9 Dec review did 42 of 43, none gated. **The 7 Dec rerun was not
+  run:** 8 Dec has been reviewed since, so it would now mix days (B-256; "Waits for you"). Do not run
+  it without the owner's new word.
 - **FIX-062 done** ([receipt](evidence/FIX-062.md)): a deploy now reaches phones on the first
   open. Finishing it found the page itself could still stay old; fixed. **On main, not pushed**
   (window 00:10 IST Fri 11 Dec). After the deploy read `FIX-062-W1` first: live headers, and
@@ -18,14 +22,14 @@
 - **PR-012's bench ran, 9 Dec** ([receipt](evidence/PR-012-implementation.md)): 240 calls, **$0.09**,
   production wrote nothing. **Blocked on the blind scores**: your word of 9 Dec is a blind Opus
   judge (the receipt will say a model judged).
-- **Your 9 Dec words still to act on:** FIX-059's rerun; EXPIRY-1 (light). CLAUDE.md section 9.
+- **Your 9 Dec words still to act on:** PR-012's judge; EXPIRY-1 (light). CLAUDE.md section 9.
 - **SERP-1** ([receipt](evidence/SERP-1.md)): a rerun with names for 29 stocks (812 searches) is
   yours to say before the credits lapse (about 12 Dec); SERP-2 waits for your word.
-- **Next, in order:** `FIX-062-W1` after the deploy; the `FIX-059-W1` read (due, deadline 11 Dec) and the FIX-059 rerun; PR-012's
+- **Next, in order:** `FIX-062-W1` after the deploy; PR-012's
   judge and `decide`; EXPIRY-1; HARNESS-4 before the next paid run. After the 14 Dec review: PR-020, PR-019,
   PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.
 - **Watches:** `FIX-061-W1` (Portfolio p50 under 2 s) from 12 Dec. `FIX-032-W1` (your probe) to
-  31 Dec. Unread: `LOG-2-W2`, `W3`; whether email flows again (B-156).
+  31 Dec. Unread: `LOG-2-W2`, `W3`.
 - **Deployed 3 Dec:** FIX-047, SHADOW-1 (nothing bought; `W1` 7 Dec, `R1` 4 Apr 2027; B-151).
   **Live:** YARD-1 (`W1` 7 Dec; B-150), FLOOR-1 (`W1` 8 Dec; B-145 to B-147). FLOOR-2 in shadow
   (B-149 before its 1 Jan read). Switching SHADOW-1 or FLOOR-2 on needs your word.
@@ -36,8 +40,11 @@
 
 ## Waits for you
 
-- **Email (B-156):** you saved a new `SMTP_PASSWORD` and deploy it after 09:30; a phase then reads,
-  read-only, whether email is delivered again.
+- **The 7 Dec review: leave it, or rerun it?** My advice changed to **leave it**: 41 stocks miss one
+  day's grade and one forecast update. A rerun now would judge 7 Dec with later prices and could move
+  the next buys and sells on 28 of your holdings. Silence leaves it; "rerun 7 Dec without the portfolio step"
+  runs the safer half (B-256).
+- **Email works again (B-156 closed):** all 9 emails of 9 and 10 Dec were accepted. Nothing to do.
 - **Account b's sign-in ends 26 Dec** (a's was renewed to 4 Jan 2027): `claude auth login` on the
   box before then, or the autopilot on b stops.
 - **[TOKEN-1](evidence/TOKEN-1.md)** (done): open the status page once on your phone,

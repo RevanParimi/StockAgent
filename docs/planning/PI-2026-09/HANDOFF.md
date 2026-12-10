@@ -1,11 +1,10 @@
-# Current handoff - 2026-12-10 (HARNESS-3 built, its second Opus check owed)
+# Current handoff - 2026-12-10 (HARNESS-3 done; next the FIX-059 read and rerun)
 
 ## Now
 
-- **HARNESS-3, the safety rails, built, not yet accepted** ([receipt](evidence/HARNESS-3.md)): the
-  hook is live in phases; its code is **uncommitted** in the `autopilot` repo (`pretool_bash.py`,
-  its test, `README.md`; 27 tests pass). The Opus check said not ready; its findings are fixed.
-  **Next step: a second Opus check of the diff**, then the receipt's "Owed" list.
+- **HARNESS-3 done** ([receipt](evidence/HARNESS-3.md)): phases now refuse a force push, a
+  recursive delete outside scratch and a production delete without a backup receipt. A guard
+  against mistakes; what it misses is listed in the [card](stories/HARNESS-3.md).
 - **Triage 10 Dec, 12 causes, no P0:** `GET /portfolio` slow x2 (FIX-061, deployed since); SBIN.NS
   no data from Yahoo for 3 minutes x3 (noise); ACE skipped by the 9 Dec review, added the evening
   before, x2 (B-253); one feedback lesson with an unknown category (B-254); sector keys missing
@@ -18,8 +17,8 @@
 - **Your 9 Dec words still to act on:** FIX-059's rerun; EXPIRY-1 (light). CLAUDE.md section 9.
 - **SERP-1** ([receipt](evidence/SERP-1.md)): a rerun with names for 29 stocks (812 searches) is
   yours to say before the credits lapse (about 12 Dec); SERP-2 waits for your word.
-- **Next, in order:** HARNESS-3's second check; the FIX-059 rerun (`FIX-059-W1` is due, deadline 11 Dec); PR-012's judge and
-  `decide`; EXPIRY-1; HARNESS-4 before the next paid run. After the 14 Dec review: PR-020, PR-019,
+- **Next, in order:** the `FIX-059-W1` read (due, deadline 11 Dec) and the FIX-059 rerun; PR-012's
+  judge and `decide`; EXPIRY-1; HARNESS-4 before the next paid run. After the 14 Dec review: PR-020, PR-019,
   PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.
 - **Watches:** `FIX-061-W1` (Portfolio p50 under 2 s) from 12 Dec. `FIX-032-W1` (your probe) to
   31 Dec. Unread: `LOG-2-W2`, `W3`; whether email flows again (B-156).
@@ -29,7 +28,7 @@
 - **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner cannot be switched off
   yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
 - **Git:** `origin/main` = `9e297e3` (CI green; deploy `739ce18c` SUCCESS 10 Dec 00:45 IST,
-  `/health` 200). This phase's records wait for the next window (00:10 IST Fri 11 Dec).
+  `/health` 200). The records of today's two phases wait for the next window (00:10 IST Fri 11 Dec).
 
 ## Waits for you
 

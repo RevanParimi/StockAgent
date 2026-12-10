@@ -390,7 +390,11 @@ def refresh_ipo_cache(cache_path: str | None = None,
             logger.warning("[ipo] signal prune failed (non-fatal): %s", exc)
 
     result = {
-        "fetched_at": datetime.now(timezone.utc).isoformat(),
+        # When NSE's lists were last READ. A failed pass keeps the old lists
+        # and their time (empty if there never was a good one): stamped now,
+        # a dead feed looked fresh to the watchdog for ever (FIX-064).
+        "fetched_at": (previous.get("fetched_at") or "" if degraded
+                       else datetime.now(timezone.utc).isoformat()),
         "degraded": degraded,
         "current": current, "upcoming": upcoming, "past": past,
     }

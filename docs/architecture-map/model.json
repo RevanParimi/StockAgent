@@ -414,6 +414,7 @@
     "core/intelligence/rl/nse_calendar.py",
     "core/intelligence/rl/stores/prediction_store.py",
     "core/ipo/calendar.py",
+    "core/ipo/final_book.py",
     "core/ipo/signals.py",
     "core/ipo/velocity.py",
     "core/portfolio/cases.py",
@@ -427,7 +428,7 @@
     "services/data/fetchers/macro.py",
     "src/backend/sectors/registry.py"
    ],
-   "lines": 1938,
+   "lines": 1966,
    "owner": "M9.1",
    "path": "core/delivery/brief.py"
   },
@@ -1585,7 +1586,7 @@
     "services/data/stores/log_store.py",
     "services/data/stores/user_store.py"
    ],
-   "lines": 1094,
+   "lines": 1100,
    "owner": "M12.1",
    "path": "core/ops/watchdog/checks.py"
   },
@@ -2983,7 +2984,7 @@
     "services/data/fetchers/ipo_bids.py",
     "services/data/fetchers/nse_client.py"
    ],
-   "lines": 406,
+   "lines": 410,
    "owner": "M8.1",
    "path": "services/data/fetchers/ipo.py"
   },
@@ -11481,8 +11482,8 @@
   ]
  },
  "stamp": {
-  "commit": "d78c2801025afc35f3f1f42313194dbbd847a88b",
-  "uncommitted_code": false
+  "commit": "1eac36ce5d45c0b7182f73d528caad86c74a0258",
+  "uncommitted_code": true
  },
  "stores": [
   {

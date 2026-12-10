@@ -1120,6 +1120,32 @@ def _demand_delta_for(symbol: str, ledger: dict | None = None) -> float | None:
         return None
 
 
+def _with_final_book(row: dict, ledger: dict) -> dict:
+    """A closed issue's cache row with the figures of its final book, when the
+    capture ledger holds one; otherwise the row as it is.
+
+    The cache row carries whatever the last good refresh read. When the close
+    day's refresh failed, that is an earlier day's book, and the final one the
+    evening sweep reads again goes to the ledger only (FIX-064). Every figure
+    comes from that one reading: one it lacks stays empty rather than being
+    filled from the older row.
+    """
+    try:
+        from core.ipo.final_book import is_final_at
+        from core.ipo.velocity import final_demand_snapshot
+        last = final_demand_snapshot(ledger.get(row.get("symbol", ""), []))
+        if last is None or not is_final_at(last.captured_at, row.get("issue_end", "")):
+            return row
+        book = last.combined
+        return {**row, "qib_x": book.get("qib"), "retail_x": book.get("retail"),
+                "total_x": book.get("total"), "total_x_nse_only": False,
+                "cutoff_share": last.cutoff_share, "bid_ladder": {"combined": book}}
+    except Exception as exc:
+        logger.warning("[brief] final ipo book unavailable for %s: %s",
+                       row.get("symbol", ""), exc)
+        return row
+
+
 def _ipo_watch(max_items: int | None = None, on: date | None = None) -> list[dict]:
     try:
         from core.ipo.calendar import issue_state
@@ -1133,6 +1159,8 @@ def _ipo_watch(max_items: int | None = None, on: date | None = None) -> list[dic
             state = issue_state(r, on)
             if state == "listed":
                 continue          # it has a tape now; the tracker owns it
+            if state == "closed":
+                r = _with_final_book(r, ledger)
             out.append({
                 "symbol": r.get("symbol", ""), "company": r.get("company", ""),
                 "status": r.get("status", ""), "state": state,

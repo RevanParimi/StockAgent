@@ -65,9 +65,10 @@ invariants:
     title: "IPO calendar cache is being refreshed"
     check: ipo_cache_fresh
     action: >
-      The twice-daily ipo_refresh job has stopped. The brief keeps rendering
-      stale issues with no error, so this is silent without the watchdog.
-      Check the scheduler job ids ipo_refresh_am / ipo_refresh_pm.
+      The twice-daily ipo_refresh job has stopped, or every run since has
+      failed to read NSE. The brief keeps rendering the old issues with no
+      error on it. Check the runs of ipo_refresh_am / ipo_refresh_pm in GET
+      /scheduler/status.
     docs: docs/superpowers/specs/2026-08-11-ipo-intelligence-design.md
 
   - id: ipo_signals_accruing
@@ -814,6 +815,16 @@ watches:
     due: 2026-12-30
     deadline: 2026-12-31
     action: "STATE pending_production_checks, row B-103-W1, has the check and the pass rule (the owner, 10 Dec 2026)."
+
+  - id: FIX-064-W1
+    story: FIX-064
+    title: "The IPO cache's time moves only on a good read; a closed issue's brief shows its final book"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-11
+    due: 2026-12-11
+    deadline: 2026-12-18
+    action: "STATE pending_production_checks, row FIX-064-W1, has the check and the pass rule."
 
   - id: FIX-063-W1
     story: FIX-063

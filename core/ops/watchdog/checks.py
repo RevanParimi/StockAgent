@@ -584,9 +584,10 @@ def manual_confirmation() -> CheckResult:
 
 @check("ipo_cache_fresh")
 def ipo_cache_fresh() -> CheckResult:
-    """The IPO cache is refreshed twice daily by the ipo_refresh jobs. If it
-    goes stale the jobs are dead, and the failure is otherwise SILENT — the
-    brief keeps rendering yesterday's issues with no error anywhere."""
+    """The IPO cache is refreshed twice daily by the ipo_refresh jobs.
+    `fetched_at` is when NSE's lists were last read (FIX-064), so a stale one
+    means the jobs are not running or cannot read NSE. The brief keeps
+    rendering the old issues either way, with no error on it."""
     from core.config import settings
 
     max_age = float(getattr(settings, "IPO_CACHE_MAX_AGE_HOURS", 48))
@@ -596,6 +597,10 @@ def ipo_cache_fresh() -> CheckResult:
                            {"path": str(path)})
     try:
         stamp = json.loads(path.read_text(encoding="utf-8")).get("fetched_at") or ""
+        if not stamp:
+            return CheckResult(
+                "pending", "NSE's IPO lists have never been read: the cache holds "
+                "no good read.", {"path": str(path)})
         fetched = datetime.fromisoformat(stamp)
     except Exception as exc:
         return CheckResult("pending", f"IPO cache timestamp unreadable: {exc}",
@@ -608,8 +613,9 @@ def ipo_cache_fresh() -> CheckResult:
     if age_h > max_age:
         return CheckResult(
             "pending",
-            f"IPO cache is stale — {age_h:.1f}h old (limit {max_age:.0f}h). "
-            f"The twice-daily ipo_refresh job is not running.",
+            f"IPO cache is stale — NSE's IPO lists were last read {age_h:.1f}h "
+            f"ago (limit {max_age:.0f}h). The twice-daily ipo_refresh job is not "
+            f"running, or cannot read NSE.",
             evidence)
     return CheckResult("satisfied", f"IPO cache {age_h:.1f}h old.", evidence)
 

@@ -7,8 +7,11 @@
   row the evening after the close. **On main, not pushed.** **First thing after the deploy,
   `FIX-063-W1`:** the rebuild of the 18 missed rows, best before 08:00 IST Fri 11 Dec, while four of
   those issues are still not listed.
-- **B-167's trigger is met** (the IPO refresh failed 3 times on 3 and 4 Dec, no alert): the next card,
-  with B-259 (b).
+- **FIX-064 built, not yet accepted** ([receipt](evidence/FIX-064.md), "Left to do"): a dead NSE
+  feed no longer looks fresh, and a closed IPO's brief shows its final book. Opus check: code accepted.
+  **Next first step:** self-review, full suite, commit, proof. **Uncommitted, all staged on `main`:**
+  `ipo.py`, `checks.py`, `brief.py`, `milestones.yaml`, map, M8, BACKLOG, STATE, this file, and new:
+  its test, card and receipt. The Opus check is not owed unless code changes.
 - **FIX-059 works in production** ([receipt](evidence/FIX-059-review.md)): 43 of 43 analyses since the
   deploy read fundamentals `ok`; the 9 Dec review did 42 of 43, none gated. **The 7 Dec rerun was not
   run:** 8 Dec has been reviewed since, so it would now mix days (B-256); the owner chose to leave
@@ -41,8 +44,8 @@
   model calls at most.
 - **SERP-1** ([receipt](evidence/SERP-1.md)): a rerun with names for 29 stocks (812 searches) is
   yours to say; SERP-2 waits for your word.
-- **Next, in order, after the deploy:** `FIX-063-W1`'s rebuild, `FIX-062-W1`, `EXPIRY-1-W1`; then
-  B-167's card. After the 14 Dec review: PR-020, PR-019,
+- **Next, in order:** finish FIX-064; after the deploy `FIX-063-W1`'s rebuild, `FIX-062-W1`,
+  `EXPIRY-1-W1`, `FIX-064-W1` (once FIX-064 is pushed). After the 14 Dec review: PR-020, PR-019,
   PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.
 - **Watches:** `FIX-061-W1` (Portfolio p50 under 2 s) from 12 Dec. `FIX-032-W1` (your probe) to
   31 Dec. Unread: `LOG-2-W2`, `W3`.

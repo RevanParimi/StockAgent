@@ -172,7 +172,7 @@ money:
     M5.7: {lines: 12, why: "reports the money (and the Portfolio period chips, read only); it decides none"}
     M5.8: {lines: 13, why: "words for the reader; no buy, sell, size or grade reads them"}
     M6.5: {lines: 5, why: "forecasts ideas on paper; it buys nothing"}
-    M8.1: {lines: 20, why: "no IPO verdict buys or sells; the auditor grades the verdicts (M11.1)"}
+    M8.1: {lines: 22, why: "no IPO verdict buys or sells; the auditor grades the verdicts (M11.1)"}
     M9.1: {lines: 9, why: "writes the morning brief; who receives a notice is M9.3's rule"}
     M9.2: {lines: 6, why: "writes the weekly review; who receives a notice is M9.3's rule"}
     M9.4: {lines: 8, why: "carries a notice that is already addressed"}

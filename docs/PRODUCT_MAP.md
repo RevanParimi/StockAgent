@@ -451,14 +451,15 @@ the aggregator all do this.
 
 ### IPO intelligence
 
-`core/ipo/` (16 modules) collects issue facts and demand snapshots
+`core/ipo/` (17 modules) collects issue facts and demand snapshots
 (`calendar.py`, `signals.py`, `velocity.py`; `ledger.py` refuses any rewrite
 of its JSONL stores that would drop a line it cannot parse), builds the history
 and its report (`history.py`, `outcomes.py`, `report.py`), and runs the dark
 P3 model: browsed research (`research.py`, `extract.py`), deterministic
 indices and the verdict grid (`hype.py`, `substance.py`, `verdict.py`), the
 19:00 deep-dive sweep into the append-only verdict store (`deep_dive.py`,
-`verdicts.py`), a sourced narration (`narrate.py`) and forward grading from
+`verdicts.py`), which judges a closed issue only on its final bid book
+(`final_book.py`), a sourced narration (`narrate.py`) and forward grading from
 the listing day (`listing.py`). None of the P3 output reaches a user until
 its visibility milestone is judged.
 

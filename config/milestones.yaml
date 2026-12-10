@@ -30,8 +30,13 @@ milestones:
     lead_days: 5
     action: >
       EXTENDED 10 Dec 2026 from 2026-12-31, the owner's word: only 14 gradable
-      claims (strong 4 of 4), and B-168 keeps a third of the issues out of the
-      sample; FIX-063 rebuilds them first. Verdicts stay dark until judged.
+      claims (strong 4 of 4), and B-168 kept a third of the issues out of the
+      sample until FIX-063. Verdicts stay dark until judged.
+      THE COUNT: `python -m scripts.ipo_post_close --tally` (read-only) prints,
+      per lean, the issues that listed above their issue price. `forward` rows
+      were written before the listing, `rebuilt` ones after it: judge on
+      forward, and read rebuilt beside it. Rows on a book that was not final
+      are left out and named.
       P3 writes verdicts to data/ipo/ipo_verdicts.jsonl and shows NOTHING.
       Spec section 5 P5 conditions the visible flip on a MEASURED hit-rate, and
       the backtest alone does not qualify: the P1 spine holds FINAL
@@ -809,6 +814,16 @@ watches:
     due: 2026-12-30
     deadline: 2026-12-31
     action: "STATE pending_production_checks, row B-103-W1, has the check and the pass rule (the owner, 10 Dec 2026)."
+
+  - id: FIX-063-W1
+    story: FIX-063
+    title: "Every closed IPO has its post-close verdict on a final book; the missed rows are rebuilt"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-11
+    due: 2026-12-12
+    deadline: 2026-12-19
+    action: "STATE pending_production_checks, row FIX-063-W1, has the commands and the pass rule."
 
   - id: FIX-062-W1
     story: FIX-062

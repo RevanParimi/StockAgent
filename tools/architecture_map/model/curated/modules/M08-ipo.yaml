@@ -17,19 +17,24 @@ submodules:
       - core/config/prompts/shared/ipo_extract.py
       - core/config/prompts/shared/ipo_narrate.py
       - scripts/ipo_backfill.py
+      - scripts/ipo_post_close.py
     code: ["services/data/fetchers/ipo.py::refresh_ipo_cache", "core/ipo/extract.py::corroborate",
-           "core/ipo/hype.py::score_index", "core/ipo/verdicts.py::IpoVerdictStore"]
+           "core/ipo/hype.py::score_index", "core/ipo/verdicts.py::IpoVerdictStore",
+           "core/ipo/final_book.py::ensure_final_book"]
     config: [ipo.enabled, ipo.gmp_enabled, ipo.deep_dive_lead_days]
     logic: |
       08:00 and 17:45 refresh: NSE calendar + bid ladder (QIB, retail, total ×) ─► cache
-      19:00 deep dive sweep (reads the cache; no NSE calls; at most 5 issues a run)
+      19:00 deep dive sweep (reads the cache and the two ledgers; at most 5 issues a run)
         which issues
           closing tomorrow (T-1): full research
             research: Tavily pages (prospectus financials, peers, promoter, anchors,
             | use of proceeds, risks)
             > extract: one model call per page; code stamps the page URL on every claim
             > corroborate: every number needs at least 2 domains that agree, else it is None
-          closed but not listed: re-read from the cache (the post-close row)
+          closed but not listed: judged again from cached research (the post-close row)
+            its dates: the cache row, else the two ledgers, for 14 days after the close
+            > final book: a reading from 17:00 on the close day, else NSE is asked once;
+            | neither ─► no row tonight, asked again tomorrow
         > hype
           demand: fitted on 188 past listings (QIB ≥ total > retail)
           froth: unfitted (retail ×, skew, cut-off share, GMP) ─► only widens the band

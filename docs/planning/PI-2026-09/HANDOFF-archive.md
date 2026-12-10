@@ -7,6 +7,15 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 10 Dec 2026 (autopilot 1210-1157-p8): PR-012
+
+- **PR-012: the blind Opus judge scored, 10 Dec; the rule picks `deepseek-v4.1-flash-1017` for all
+  three roles** ([report](evidence/PR-012-bench.md)): purchase sentences 3.3 of 5 (today's model 2.8),
+  filings read right 124 of 153 (today 106), the brief always usable. **Built, `review_required`:**
+  `5ccc4ae` on `story/PR-012`, full suite and guards pass; production keeps today's models until it is
+  accepted and deployed. Next is its fresh review, on Opus ([receipt](evidence/PR-012-implementation.md),
+  phase 7, "For the fresh review").
+
 ## Moved 10 Dec 2026 (autopilot 1210-0622-p1): PERF-1, PORT-UI-2, PORT-UI-1, FIX-061, FIX-060
 
 - **PERF-1 done 9 Dec** ([receipt](evidence/PERF-1.md), light, harness script in the `autopilot` repo,

@@ -41,3 +41,6 @@ changes:
   - id: FIX-055
     date: 2026-12-09
     label: A top-up needs the model's BUY
+  - id: PR-012
+    date: 2026-12-11
+    label: Company filings are read by a model tested on our own list of real filings

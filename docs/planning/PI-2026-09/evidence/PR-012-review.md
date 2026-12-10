@@ -87,3 +87,91 @@ calls in tests (every answer is a fixed string; the collector's fetchers are stu
 **Decision: accepted** at `64517c5`, merged to `main`. `production_verification`: not started
 (stage 2 changes config). Stage 2 waits for the owner's word "run the PR-012 bench" and starts
 with R1 to R5.
+
+# Stage 2: the run, the rule's choice and the settings
+
+Autopilot `1210-1157-p8` (Opus 5.5, xhigh), 10 Dec 2026. **Fresh session**: it built none of stage 2
+(built by `1208-2322-p7`, `1208-2333-p8`, `1209-0006-p9`, `1209-0528-p10`, `1210-0909-p5`, `1210-0916-p6`
+and `1210-0923-p7`; receipt, "Stage 2").
+
+**Reviewed:** `story/PR-012` at `5ccc4ae`, base `main` `cbd37db`. Digest of the story diff without the
+planning records, recomputed here: `f7a53c48f2d1ba6e`, the receipt's. No drift. Merged to `main` as
+`a6a0e83`; the merged tree differs from `5ccc4ae` only under `docs/planning`.
+
+**Verdict: accepted.** No finding above low. Nothing was called, spent or read in production.
+
+## Contract checked
+
+- **The report follows from the raw answers.** Recomputed without `role_bench.py`: false high negatives
+  5, 1, 3, 0 and missed 0, 1, 1, 1 (v4-flash, mimo, v4.1-flash, v4-pro), 153 labels; blind means 2.5,
+  2.8, 3.3, 2.7 from the scores and the key. `config.yaml` holds the report's three choices.
+- **Only the three roles move.** On `main`, every module but `classify.py` that read
+  `LLM_MODEL_BULK` still does; only the three call sites and the bench read the two settings.
+- **R1 to R5** of stage 1's review are built, each with a test that fails without it (below).
+- **Cost rates** equal OpenRouter's public list, read again today, for the four models dated 10 Dec.
+- **Rollback:** an empty `events.model` is the bulk tier, an empty `advisor.narrate_model` the
+  reasoning tier (tested). Neither has an environment variable, so a rollback is a push, as for other
+  settings of the file.
+
+## Adversarial examples (fixture: `analysis_data/pr012_review2/test_rv2_pr012.py`, ignored; 7 pass)
+
+- **From a filing to a sale.** A CFO's resignation filed 7 Dec 18:10, a holding held over 10 sessions.
+  The chosen model answers "negative, high" and the bulk model the opposite: the event is stored on disk
+  under the chosen model and the evidence rule EXITs. "Negative, medium" holds. The same "negative, high"
+  on a news article holds. With the old wiring put back, two of the three fail.
+- **Changing model mid-way.** A filing already typed by the old model is not typed or stored again.
+- **A host that ignores JSON mode.** A fenced answer is read. One with words around it is a failed call,
+  stores nothing and marks nothing as seen, so the next run asks again.
+- **Mutants:** 21 (the wiring, the fallback, R1 to R5, the run's guard, the key in the rows, other inputs,
+  the rates); the story's tests catch all 21.
+- **The settings reload in a story test** leaves every setting of both modules as it was (checked: a
+  reload that undid the suite's sandbox would reach later tests).
+
+## The points the receipt asked to weigh
+
+1. **The missed high negative: accepted.** It is the form filed beside the CFO's resignation; the model
+   read the other filing, of the same day, as high and negative, so the exit rule would still have fired.
+   Against today's model it has fewer false ones (3 for 5; the same three and two fewer) and reads 9 items as
+   high where today's reads 21 and the labels say 5. All three false ones are management changes at
+   one company. V4 Pro had none, but the card fixed "cheapest within 10%" before the run, and two true
+   cases cannot rank models on misses. `PR-012-W1` reads every new one by eye.
+2. **`provider.require_parameters`: not needed.** Today 3 of the model's 60 or so listed host entries do
+   not list `response_format`, at 5 times the list price or more, and routing prefers the cheap ones. The
+   bench's 60 calls were all valid JSON, and a bad answer is asked again (events) or replaced by words written by code.
+3. **One vendor: accepted.** All three roles have a fallback that needs no model, or are asked again.
+
+## Findings
+
+| # | Severity | Where | Finding | Disposition |
+|---|---|---|---|---|
+| S1 | nit | `docs/TECHNICAL_DESIGN.md`, the story table | Nine other finished stories still read "Open" or "Built" (SA-035, SA-036, SA-042, PR-008, PR-015, PR-037, FIX-017, FIX-033, FIX-034). Not this story's. | SA-031, the final consistency check |
+
+None found on: grounding and the blind sheet, the labels made before any model output, hidden network
+calls in the tests (fixed strings and a mock transport), the documents and the map against the code.
+
+## Commands and results
+
+- Focused, in a detached worktree at `5ccc4ae`: the role, bench, cost, PR-006, PR-007, PR-008 and PR-009
+  files: 676 passed.
+- Guards there: broad except, deletions, map, KT documents, watches, handoff size, whitespace: pass.
+- Full suite on the merged tree: see "Acceptance" below.
+- Not exercised: the new settings in production (the watch).
+
+## Production watch
+
+`PR-012-W1`, from Thu 17 Dec, deadline Mon 21 Dec (STATE has the check and the pass rule): the three
+callers on the chosen model, at most 5% of the classifier's calls failed, three of four briefs in the
+model's words, and no routine filing read as high and negative.
+
+## Acceptance (stage 2)
+
+- The report lists every measure per model and role and the rule's outcome, with the false and missed
+  "high negative" and the labelled set's digest: met.
+- Config matches the report; each cost rate carries its date: met.
+- The hermetic suite passes with no network: met. Full suite (guarded) on
+  the merged tree with these records: main step 9,812 passed, 5 skipped, 1 xfailed (peak anon 1,211 MB);
+  browser step 62 passed (1,722 MB); verdict PASS. Only this line was written after it.
+- The dated line for members is in `config/decision_changes.yaml` (11 Dec, the first window; correct it
+  if the push is later).
+
+**Decision: accepted** at `5ccc4ae`. `production_verification`: `pending_deployment`.

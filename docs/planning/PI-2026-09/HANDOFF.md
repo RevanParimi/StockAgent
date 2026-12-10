@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-10 (PR-012 awaits its fresh review; FIX-062 waits for its push, then the live check)
+# Current handoff - 2026-12-10 (PR-012 accepted; it and FIX-062 wait for the 00:10 push, then FIX-062's live check)
 
 ## Now
 
@@ -19,17 +19,17 @@
   (B-13); weekly reminders (SA-007, B-193, B-194).
 - **SA-042's witness works:** `rl_daily_review` pinged 9 Dec 17:37 IST (a fail ping, 42/43: ACE,
   B-253), which closes your setup step; `SA-042-W1` keeps its 7 days.
-- **PR-012: the blind Opus judge scored, 10 Dec; the rule picks `deepseek-v4.1-flash-1017` for all
-  three roles** ([report](evidence/PR-012-bench.md)): purchase sentences 3.3 of 5 (today's model 2.8),
-  filings read right 124 of 153 (today 106), the brief always usable. **Built, `review_required`:**
-  `5ccc4ae` on `story/PR-012`, full suite and guards pass; production keeps today's models until it is
-  accepted and deployed. Next is its fresh review, on Opus ([receipt](evidence/PR-012-implementation.md),
-  phase 7, "For the fresh review").
+- **PR-012 done** ([review](evidence/PR-012-review.md), "Stage 2"; [bench](evidence/PR-012-bench.md)): from the
+  next deploy, purchase sentences, the morning brief's words and the reading of company filings run on
+  `deepseek-v4.1-flash-1017`. On 153 labelled items it read 124 right (today's model 106) and called 3
+  "high negative" wrongly (today 5); such a reading of an NSE filing can sell a holding. **On main, not
+  pushed.** `PR-012-W1` from Thu 17 Dec. If the push is later than 11 Dec, correct PR-012's date in
+  `config/decision_changes.yaml`. Rollback: `events.model: ""`, `advisor.narrate_model: ""`.
 - **Your 9 Dec word still to act on:** EXPIRY-1 (light). CLAUDE.md section 9.
 - **SERP-1** ([receipt](evidence/SERP-1.md)): a rerun with names for 29 stocks (812 searches) is
   yours to say before the credits lapse (about 12 Dec); SERP-2 waits for your word.
-- **Next, in order:** PR-012's fresh review; `FIX-062-W1` after the deploy;
-  EXPIRY-1; HARNESS-4 before the next paid run. After the 14 Dec review: PR-020, PR-019,
+- **Next, in order:** `FIX-062-W1` after the deploy; EXPIRY-1 (light; no card yet: write it
+  first); HARNESS-4 before the next paid run. After the 14 Dec review: PR-020, PR-019,
   PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.
 - **Watches:** `FIX-061-W1` (Portfolio p50 under 2 s) from 12 Dec. `FIX-032-W1` (your probe) to
   31 Dec. Unread: `LOG-2-W2`, `W3`.
@@ -39,7 +39,7 @@
 - **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner cannot be switched off
   yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
 - **Git:** `origin/main` = `9e297e3` (CI green; deploy `739ce18c` SUCCESS 10 Dec 00:45 IST,
-  `/health` 200). FIX-062 and today's records wait for the next window (00:10 IST Fri 11 Dec).
+  `/health` 200). FIX-062, PR-012 and today's records wait for the next window (00:10 IST Fri 11 Dec).
 
 ## Waits for you
 

@@ -765,6 +765,16 @@ watches:
     deadline: 2026-12-23
     action: "STATE pending_production_checks, row FIX-057-W1, has the command and the pass rule."
 
+  - id: PR-012-W1
+    story: PR-012
+    title: "Purchase sentences, the brief and company filings run on the benched model; no routine filing reads as high and negative"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-11
+    due: 2026-12-17
+    deadline: 2026-12-21
+    action: "STATE pending_production_checks, row PR-012-W1, has the command and the pass rule."
+
   - id: FIX-062-W1
     story: FIX-062
     title: "A deploy reaches phones: no-cache headers, sw.js v20, the first open of an old profile shows it"

@@ -441,3 +441,69 @@ map regenerated). `git diff | sha256sum` first 16: `0bd44ba800eba716`, plus one 
 
 **Found by the judge, not this story's:** some purchase cases name a "would prove it wrong" line
 that was already crossed when it was written ([BACKLOG B-257](../BACKLOG.md)).
+
+## Stage 2, phase 6: the documents and the map (handed over at the usage limit)
+
+Autopilot `1210-0916-p6` (Opus 5.5), 10 Dec 2026, from 09:16 IST. **Handed over** when the account's
+usage limit was reached. Phase 5's "Next, in order", steps 1 and 2, are done; **nothing is
+committed**: code, tests, documents and map are in the checkout on `story/PR-012`.
+
+- **Documents:** M1, M5, M7, M9, AGENTIC_DESIGN, PRODUCT_MAP, ARCHITECTURE, README, CODEBASE,
+  TECHNICAL_DESIGN. Guide 11-Q needed no change: it names no model. M7's measured facts of 2 Dec
+  stay as read, with "Changed by PR-012" beside them.
+- **Map:** curated text of M1, M5, M7, M9; `atlas.yaml`'s count for M1.5 (10 lines, still no money
+  rule); `generate.py`; both pages built.
+- **Self-review:** the uncommitted diff and the two scripts' diff against `main` were read; no defect found.
+  The tests' diff against `main` was not read.
+- **Guards** (map, KT documents, watches, handoff size, deletions, broad except, whitespace) passed
+  once. The last wording edits (config comments, M7's doc and Atlas text) came after, so they run again.
+- **Full suite: no result.** One run was started and stopped after a few minutes to make those edits.
+
+**For the fresh review, from the saved run** (counts only):
+- The two labelled high negatives are two filings of **one** event, 7 minutes apart. All four models
+  read at least one of them as high and negative, so the missed one would not have stopped the exit rule.
+- v4.1-flash's 3 false high negatives are NSE filings, all `management`, all from one event set
+  (labels: two neutral high, one neutral medium). v4-flash gives the same 3 and 2 more.
+- The pre-open check sends `provider.require_parameters` because a host of v4.1-flash ignores
+  `response_format` (FIX-013). These three call sites do not; the bench ran the same way, 60 calls,
+  all valid JSON. Weigh whether they need it; a bad answer here is asked again (events) or falls back.
+- `decide` reads "today's model" from the settings when it runs, so a rerun now compares events with
+  v4.1-flash, not with v4-flash as the report did.
+
+**Next, in order:** 1. the guards again; 2. the full suite through the guard; 3. `autopilot.sh proof
+main..HEAD` after the commit; 4. commit on `story/PR-012`, status `review_required`, records on `main`,
+checkout left on `main`; 5. the fresh review (phase 5's step 4).
+
+## Stage 2, phase 7: built, `review_required`
+
+Autopilot `1210-0923-p7` (Opus 5.5), 10 Dec 2026, from 11:25 IST. This session finished the build that
+`1210-0909-p5` (settings, tests) and `1210-0916-p6` (documents, map) began. Nothing was called, spent
+or read in production.
+
+- **Self-review of the whole story diff** against `main`: code, configuration, the two scripts, the
+  documents, the map's sources, and the tests' diff, which phase 6 had not read. No defect found. Every
+  figure quoted in `config.yaml` and the documents is the [report](PR-012-bench.md)'s. Only
+  the three call sites and the bench read the two settings (searched).
+- **Map:** both pages rebuilt; `index.html` and `atlas.html` came out byte for byte the same, so phase
+  6's last wording edits were already in them.
+- **Guards:** map, KT documents, watches, handoff size, deletions, broad except, whitespace: pass.
+- **Full suite** (guarded) on this tree: PASS. Main step 9,812 passed, 5 skipped,
+  1 xfailed (521 s, peak anon 1,249 MB); browser step 62 passed (1,176 s, peak 1,729 MB). The commit
+  holds the tree it ran on: the digest below was the same before the run and after the commit.
+- **Commit:** `5ccc4ae` on `story/PR-012`, base `main` `cbd37db`. Digest of the story diff without the
+  planning records (`git diff main -- . ':!docs/planning' | sha256sum`, first 16): `f7a53c48f2d1ba6e`.
+- **Proof** (`autopilot.sh proof main..HEAD`): exit 0, with 0 fixes in the range: the story has no `FIX` commit, so it
+  checked nothing. What shows the settings work is phase 5's: seven tests that failed before the change,
+  and four mutants caught.
+
+**For the fresh review** (it reads the whole diff of `story/PR-012` against `main`, and runs the checks
+itself; phases 5 and 6 list more to weigh):
+1. **What the events pick costs.** v4.1-flash misses one of the two labelled high negatives; today's
+   model misses none. V4 Pro gives no false high negative at all and agrees on 122, two fewer than the
+   pick, at 14 times the price ($0.0016 a call). The card's rule takes the cheapest within 10%, so it
+   decided; with two true cases the bench cannot rank models on misses.
+2. **`provider.require_parameters`** is not sent by these three call sites (phase 6's note).
+3. **More on one vendor.** The purchase sentence and the brief move from Xiaomi's model to DeepSeek's, so a
+   DeepSeek outage now takes them too. Both fall back to words written by code; events are asked again.
+4. At acceptance: the dated line in `config/decision_changes.yaml`, the production watch (phase 5,
+   step 4), the merge to `main`, and the full suite on the merged commit.

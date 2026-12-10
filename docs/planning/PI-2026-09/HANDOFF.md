@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-10 (FIX-059 verified; FIX-062 waits for its push, then the live check)
+# Current handoff - 2026-12-10 (PR-012 awaits its fresh review; FIX-062 waits for its push, then the live check)
 
 ## Now
 
@@ -21,15 +21,14 @@
   B-253), which closes your setup step; `SA-042-W1` keeps its 7 days.
 - **PR-012: the blind Opus judge scored, 10 Dec; the rule picks `deepseek-v4.1-flash-1017` for all
   three roles** ([report](evidence/PR-012-bench.md)): purchase sentences 3.3 of 5 (today's model 2.8),
-  filings read right 124 of 153 (today 106), the brief always usable. **In progress, handed over at
-  the context budget:** settings and tests built, **uncommitted in the checkout, on `story/PR-012`**.
-  Left: documents, map, guards, full suite, commit, checkout back to `main`
-  ([receipt](evidence/PR-012-implementation.md), phase 5, "Next, in order"); then a fresh review.
-  **The runner pushes nothing until the checkout is clean on `main`.**
+  filings read right 124 of 153 (today 106), the brief always usable. **Built, `review_required`:**
+  `5ccc4ae` on `story/PR-012`, full suite and guards pass; production keeps today's models until it is
+  accepted and deployed. Next is its fresh review, on Opus ([receipt](evidence/PR-012-implementation.md),
+  phase 7, "For the fresh review").
 - **Your 9 Dec word still to act on:** EXPIRY-1 (light). CLAUDE.md section 9.
 - **SERP-1** ([receipt](evidence/SERP-1.md)): a rerun with names for 29 stocks (812 searches) is
   yours to say before the credits lapse (about 12 Dec); SERP-2 waits for your word.
-- **Next, in order:** finish PR-012's build, then its fresh review; `FIX-062-W1` after the deploy;
+- **Next, in order:** PR-012's fresh review; `FIX-062-W1` after the deploy;
   EXPIRY-1; HARNESS-4 before the next paid run. After the 14 Dec review: PR-020, PR-019,
   PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.
 - **Watches:** `FIX-061-W1` (Portfolio p50 under 2 s) from 12 Dec. `FIX-032-W1` (your probe) to

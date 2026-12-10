@@ -224,6 +224,20 @@ def test_an_extension_only_the_verdict_saw_moves_the_close_day(box):
     assert [(c.symbol, c.close_date) for c in picked] == [("MONOMARK", "2026-12-08")]
 
 
+def test_an_extension_only_the_ledger_saw_moves_the_close_day(box):
+    """The other way round: the last T-1 row is under the old close date, and
+    only the ledger's newest reading carries the new one (its older readings
+    still say the old day)."""
+    box.ledger(_snap(day="2026-12-03", book=EARLY),
+               _snap(day="2026-12-05", book={**EARLY, "total": 9.0}, end="2026-12-08"))
+    _t_minus_1(box.verdicts)                                        # under 4 Dec
+    box.write_cache(past=[_past()])
+    assert box.sweep(NEXT_EVENING)["candidates"] == 0               # still taking bids
+    nse = Nse(MONOMARK={"updated_at": "Updated as on 08-Dec-2026 19:00:00"})
+    assert box.sweep(date(2026, 12, 9), fetch_ladder=nse)["written"] == 1
+    assert box.verdicts.latest("MONOMARK", "2026-12-08").verdict.short.lean == "strong"
+
+
 # ───────────────────── 2. the order under the cap ───────────────────────────
 
 def test_the_cap_serves_t_minus_1_then_the_missing_rows_then_the_re_reads(box):

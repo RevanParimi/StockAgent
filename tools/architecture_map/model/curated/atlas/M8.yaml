@@ -76,8 +76,8 @@ asked:
     at: M8
     q: What is the verdict gate?
     passages:
-      - {text: "A milestone entry, ipo_verdicts_visible_gate, that stays pending until someone removes it from the milestones file. Its deadline is 31 December 2026. It warns daily from 26 December; the first critical alert comes on 7 January, 7 days after the last warning, and then every 7 days until the entry is removed or re-dated.", source: "core/ops/watchdog/checks.py::manual_confirmation · core/ops/watchdog/engine.py::evaluate · KT section 8"}
-    note: "Judging it, extending it or fixing the missing post-close rows first is the owner's call."
+      - {text: "A milestone entry, ipo_verdicts_visible_gate, that stays pending until someone removes it from the milestones file. Its deadline is 31 March 2027. It warns daily from 26 March; the first critical alert comes on 7 April, 7 days after the last warning, and then every 7 days until the entry is removed or re-dated.", source: "core/ops/watchdog/checks.py::manual_confirmation · core/ops/watchdog/engine.py::evaluate · KT section 8"}
+    note: "Judging it is the owner's call. The command scripts.ipo_post_close with --tally prints the count it asks for."
   - id: m8-when
     at: M8
     q: When do the three jobs run?
@@ -103,7 +103,12 @@ asked:
     q: What are the sweep's slots?
     passages:
       - {text: "At 19:00 for an issue closing tomorrow, research and an interim verdict. On each evening after the close until it lists, a post-close verdict from the cached research: no new search when the dossier is cached, one model call for the note when the book turns final, and repeats free.", source: "core/ipo/deep_dive.py::candidates · ipo.deep_dive_lead_days"}
-    note: "An issue that leaves NSE's current list with its dates before the next evening gets no post-close row (backlog B-168)."
+  - id: m81-final-book
+    at: M8.1
+    q: Can a closed issue miss its post-close verdict?
+    passages:
+      - {text: "Not because NSE's lists dropped its dates: the sweep then takes them from the capture ledger and the issue's own verdicts, for 14 days after the close. It waits while only an early book is known. A reading from 17:00 on the close day counts as final; otherwise NSE is asked once, and with no final book nothing is stored and the next evening asks again.", source: "core/ipo/deep_dive.py::candidates · core/ipo/deep_dive.py::row_from_ledgers · core/ipo/final_book.py::ensure_final_book"}
+    note: "A withdrawn issue never lists, so the sweep stops looking for it after 14 days."
   - id: m81-model
     at: M8.1
     q: Where does a model write in this module?

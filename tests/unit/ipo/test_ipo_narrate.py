@@ -483,6 +483,9 @@ def test_the_post_close_re_read_narrates_once_then_stops(tmp_path, research, mon
     dd.analyse(dd.Candidate(symbol="VARMORA", close_date="2026-09-24", slot="t_minus_1",
                             state="open", row=_row()), date(2026, 9, 23), **kw)
     assert client.calls == 1
+    # The close day's 17:45 reading: the final book the post-close row needs (FIX-063).
+    assert signals.append(_snap().model_copy(
+        update={"captured_at": "2026-09-24T12:15:00+00:00", "cutoff_share": 0.31}))
     post = dd.Candidate(symbol="VARMORA", close_date="2026-09-24", slot="post_close",
                         state="closed", row=_row())
     res = dd.analyse(post, date(2026, 9, 25), **kw)

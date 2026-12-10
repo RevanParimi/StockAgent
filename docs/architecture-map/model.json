@@ -1365,6 +1365,7 @@
     "core/config/settings/__init__.py",
     "core/ipo/calendar.py",
     "core/ipo/extract.py",
+    "core/ipo/final_book.py",
     "core/ipo/hype.py",
     "core/ipo/narrate.py",
     "core/ipo/research.py",
@@ -1374,7 +1375,7 @@
     "core/ipo/verdicts.py",
     "services/data/fetchers/ipo.py"
    ],
-   "lines": 372,
+   "lines": 517,
    "owner": "M8.1",
    "path": "core/ipo/deep_dive.py"
   },
@@ -1388,6 +1389,17 @@
    "lines": 496,
    "owner": "M8.1",
    "path": "core/ipo/extract.py"
+  },
+  {
+   "imports": [
+    "core/config/settings/__init__.py",
+    "core/ipo/signals.py",
+    "core/ipo/velocity.py",
+    "services/data/fetchers/ipo_bids.py"
+   ],
+   "lines": 125,
+   "owner": "M8.1",
+   "path": "core/ipo/final_book.py"
   },
   {
    "imports": [
@@ -2303,6 +2315,23 @@
   },
   {
    "imports": [
+    "core/audit/store.py",
+    "core/config/settings/__init__.py",
+    "core/ipo/calendar.py",
+    "core/ipo/deep_dive.py",
+    "core/ipo/final_book.py",
+    "core/ipo/signals.py",
+    "core/ipo/verdict.py",
+    "core/ipo/verdicts.py",
+    "services/data/fetchers/ipo.py",
+    "services/data/stores/log_store.py"
+   ],
+   "lines": 208,
+   "owner": "M8.1",
+   "path": "scripts/ipo_post_close.py"
+  },
+  {
+   "imports": [
     "core/config/settings/__init__.py",
     "core/intelligence/rl/workflows/sector_router.py",
     "scripts/lenses/coverage_report.py",
@@ -2954,7 +2983,7 @@
     "services/data/fetchers/ipo_bids.py",
     "services/data/fetchers/nse_client.py"
    ],
-   "lines": 393,
+   "lines": 406,
    "owner": "M8.1",
    "path": "services/data/fetchers/ipo.py"
   },
@@ -3314,7 +3343,7 @@
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/pipeline/no_analysis.py"
    ],
-   "lines": 2088,
+   "lines": 2095,
    "owner": "M1.2",
    "path": "services/scheduler/python/scheduler.py"
   },
@@ -9147,7 +9176,8 @@
       "services/data/fetchers/ipo.py::refresh_ipo_cache",
       "core/ipo/extract.py::corroborate",
       "core/ipo/hype.py::score_index",
-      "core/ipo/verdicts.py::IpoVerdictStore"
+      "core/ipo/verdicts.py::IpoVerdictStore",
+      "core/ipo/final_book.py::ensure_final_book"
      ],
      "config": [
       "ipo.enabled",
@@ -9162,7 +9192,8 @@
       "services/data/fetchers/ipo_offer.py",
       "core/config/prompts/shared/ipo_extract.py",
       "core/config/prompts/shared/ipo_narrate.py",
-      "scripts/ipo_backfill.py"
+      "scripts/ipo_backfill.py",
+      "scripts/ipo_post_close.py"
      ],
      "id": "M8.1",
      "logic": [
@@ -9194,8 +9225,18 @@
            "text": "closing tomorrow (T-1): full research"
           },
           {
-           "children": [],
-           "text": "closed but not listed: re-read from the cache (the post-close row)"
+           "children": [
+            {
+             "children": [],
+             "text": "its dates: the cache row, else the two ledgers, for 14 days after the close"
+            },
+            {
+             "children": [],
+             "text": "final book: a reading from 17:00 on the close day, else NSE is asked once;\nneither ─► no row tonight, asked again tomorrow",
+             "then": true
+            }
+           ],
+           "text": "closed but not listed: judged again from cached research (the post-close row)"
           }
          ],
          "text": "which issues"
@@ -9244,7 +9285,7 @@
          "then": true
         }
        ],
-       "text": "19:00 deep dive sweep (reads the cache; no NSE calls; at most 5 issues a run)"
+       "text": "19:00 deep dive sweep (reads the cache and the two ledgers; at most 5 issues a run)"
       },
       {
        "children": [
@@ -9268,6 +9309,7 @@
       "core/ipo/calendar.py",
       "core/ipo/deep_dive.py",
       "core/ipo/extract.py",
+      "core/ipo/final_book.py",
       "core/ipo/history.py",
       "core/ipo/hype.py",
       "core/ipo/ledger.py",
@@ -9282,6 +9324,7 @@
       "core/ipo/verdict.py",
       "core/ipo/verdicts.py",
       "scripts/ipo_backfill.py",
+      "scripts/ipo_post_close.py",
       "services/data/fetchers/ipo.py",
       "services/data/fetchers/ipo_bids.py",
       "services/data/fetchers/ipo_gmp.py",
@@ -11438,8 +11481,8 @@
   ]
  },
  "stamp": {
-  "commit": "adc574fe2809e4548882c9d3afb8d6c802c8dca6",
-  "uncommitted_code": true
+  "commit": "d78c2801025afc35f3f1f42313194dbbd847a88b",
+  "uncommitted_code": false
  },
  "stores": [
   {

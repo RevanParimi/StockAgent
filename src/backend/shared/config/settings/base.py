@@ -44,9 +44,9 @@ LLM_OUTPUT_COST_PER_M: float = cfg("llm.output_cost_per_m", env="LLM_OUTPUT_COST
 # fallback. Values: (input_usd_per_m, output_usd_per_m). Source of truth is
 # config.yaml llm.cost_rates; this dict is the shipped default.
 _DEFAULT_COST_RATES = {
-    "deepseek/deepseek-v4.1-flash-1017": (0.15, 0.60),
+    "deepseek/deepseek-v4.1-flash-1017": (0.045, 0.25),
     "xiaomi/mimo-v2.6-pro": (0.435, 0.87),
-    "deepseek/deepseek-v4-flash": (0.091, 0.182),
+    "deepseek/deepseek-v4-flash": (0.09, 0.18),
     "z-ai/glm-5.2": (1.218, 3.828),
     "qwen/qwen3.6-flash": (0.1875, 1.125),
 }
@@ -950,7 +950,8 @@ ADVISOR_CASE_MODEL: bool = bool(cfg("advisor.case_model", fallback=True))
 ADVISOR_CASE_NOISE_ATR_MULT: float = float(cfg("advisor.case_noise_atr_mult", fallback=1.5))
 # PR-007: plain four-part explanations, drafted once per trade and per review and
 # stored beside the audit text (core/portfolio/explain.py). A purchase's company
-# sentence is one call to narrate_model; "" = the reasoning tier. plain_reasons
+# sentence and the morning brief's words are one call each to narrate_model
+# (PR-012's bench chose it); "" = the reasoning tier. plain_reasons
 # false (the rollback) drafts and stores nothing, and the API, the brief and the
 # weekly review show the audit text.
 ADVISOR_PLAIN_REASONS: bool = bool(cfg("advisor.plain_reasons", fallback=True))
@@ -1042,6 +1043,10 @@ DISCOVERY_PLEDGE_GUARD: bool = bool(cfg("discovery.pledge_guard", fallback=False
 # ---------------------------------------------------------------------------
 EVENTS_ENABLED: bool = bool(cfg("events.enabled", env="EVENTS_ENABLED", fallback=False))
 EVENTS_DATA_DIR: str = cfg("events.data_dir", fallback="data/events")
+# PR-012: the classifier's own model, chosen by the role bench; "" = the bulk tier.
+# A "high" plus "negative" reading of an NSE filing can sell a holding (the evidence
+# exit rule), so this changes only with a bench on the labelled set.
+EVENTS_MODEL: str = cfg("events.model", fallback="") or LLM_MODEL_BULK
 EVENTS_MORNING: str = str(cfg("events.morning", fallback="08:15"))
 EVENTS_EVENING: str = str(cfg("events.evening", fallback="18:30"))
 EVENTS_MAX_SYMBOLS: int = int(cfg("events.max_symbols", fallback=60))

@@ -2379,15 +2379,17 @@
     "core/config/prompts/shared/company_events.py",
     "core/config/settings/__init__.py",
     "core/delivery/brief.py",
+    "core/delivery/ops_alerts.py",
     "core/events/classify.py",
     "core/events/sources.py",
     "core/portfolio/cases.py",
     "core/portfolio/explain.py",
     "core/portfolio/plain_words.py",
     "services/clients/llm_client.py",
+    "services/clients/llm_failures.py",
     "src/backend/shared/schemas/events.py"
    ],
-   "lines": 670,
+   "lines": 763,
    "owner": "M1.5",
    "path": "scripts/role_bench.py"
   },
@@ -2400,9 +2402,11 @@
     "core/intelligence/rl/nse_calendar.py",
     "core/portfolio/cases.py",
     "core/portfolio/explain.py",
-    "core/portfolio/store.py"
+    "core/portfolio/store.py",
+    "services/api/log_buffer.py",
+    "src/backend/shared/data/fetchers/symbol_resolver.py"
    ],
-   "lines": 158,
+   "lines": 216,
    "owner": "M1.5",
    "path": "scripts/role_bench_collect.py"
   },
@@ -3645,7 +3649,7 @@
    "imports": [
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 1269,
+   "lines": 1274,
    "owner": "M1.3",
    "path": "src/backend/shared/config/settings/base.py"
   },
@@ -5599,7 +5603,9 @@
      "config": [
       "llm.model_fast",
       "llm.model_reasoning",
-      "llm.model_bulk"
+      "llm.model_bulk",
+      "advisor.narrate_model",
+      "events.model"
      ],
      "files": [
       "services/clients/__init__.py",
@@ -5626,7 +5632,11 @@
         },
         {
          "children": [],
-         "text": "bulk ....... ticker resolution, advice narration, brief and weekly headlines,\nevent typing, forecast profile, forecast blindspot hints, dossier curation,\nevent ingestion, question research, macro news review, IPO extraction and\nnarration"
+         "text": "bulk ....... ticker resolution, advice narration, the weekly headline,\nforecast profile, forecast blindspot hints, dossier curation, event\ningestion, question research, macro news review, IPO extraction and narration"
+        },
+        {
+         "children": [],
+         "text": "own model .. advisor.narrate_model: a purchase's company sentence, the brief's\nwords (empty: reasoning); events.model: event typing (empty: bulk); both\nchosen by scripts/role_bench.py on our own data"
         }
        ],
        "text": "OpenRouter through one client factory; every call logged (tokens, cost) to telemetry.db"
@@ -8316,7 +8326,7 @@
         },
         {
          "children": [],
-         "text": "a PURCHASE: one reasoning call may add one sentence about the company, from its\ninvestment case (else the analysis known when bought), and a warning sign",
+         "text": "a PURCHASE: one model call may add one sentence about the company, from its\ninvestment case (else the analysis known when bought), and a warning sign",
          "then": true
         },
         {
@@ -8990,6 +9000,7 @@
      ],
      "config": [
       "events.enabled",
+      "events.model",
       "events.max_symbols",
       "events.news_queries_per_day"
      ],
@@ -9055,7 +9066,7 @@
              "text": "unknown category, direction or materiality ─► dropped (invalid)"
             }
            ],
-           "text": "announcements + news ─► one bulk model call per batch of a stock's items"
+           "text": "announcements + news ─► one model call per batch of a stock's items"
           }
          ],
          "text": "typing",
@@ -9318,7 +9329,7 @@
         },
         {
          "children": [],
-         "text": "one narrate-tier model call: the summary and a note on each news item, checked\nfor banned words and figures no input has (fallback text on failure); the\nheadline opens with the top company item, written by code",
+         "text": "one model call (advisor.narrate_model): the summary and a note on each news item, checked\nfor banned words and figures no input has (fallback text on failure); the\nheadline opens with the top company item, written by code",
          "then": true
         },
         {
@@ -11402,7 +11413,7 @@
   ]
  },
  "stamp": {
-  "commit": "5434c7c991f0761c355a23b52eadadeb44918037",
+  "commit": "3c65e6cb6f0b18fbfab8474479d5931d63badc77",
   "uncommitted_code": true
  },
  "stores": [
@@ -12020,7 +12031,7 @@
    "key": "advisor.min_hold_sessions"
   },
   {
-   "default": "",
+   "default": "deepseek/deepseek-v4.1-flash-1017",
    "default_source": "config.yaml",
    "env": null,
    "key": "advisor.narrate_model"
@@ -12373,6 +12384,12 @@
    "default_source": "config.yaml",
    "env": null,
    "key": "events.max_symbols"
+  },
+  {
+   "default": "deepseek/deepseek-v4.1-flash-1017",
+   "default_source": "config.yaml",
+   "env": null,
+   "key": "events.model"
   },
   {
    "default": 60,

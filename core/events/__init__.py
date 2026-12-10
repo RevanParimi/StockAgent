@@ -4,7 +4,7 @@ typed, dated and sourced (KT section 4).
 
 - `feed.run_event_feed` — one run (scheduler jobs company_events_am/_pm)
 - `sources` — NSE filings and news results as cited items
-- `classify` — the bulk-tier classifier and its grounding checks
+- `classify` — the model that types the items (`events.model`) and its grounding checks
 - `store.EventStore` — data/events/<SYMBOL>.jsonl, market facts only
 
 Outside the intelligence plane on purpose: the feed reads users' holdings

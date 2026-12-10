@@ -763,8 +763,8 @@ SELL_RESEARCH_VERDICTS = ("SELL", "STRONG SELL")
 # The event sources that can break the case on their own: an NSE filing, or a
 # disclosure typed by fixed rules (core/events/disclosures.py). A news article
 # never can: it is a secondary report of what may have happened. An NSE
-# filing's direction and materiality are the bulk-tier classifier's reading
-# too (core/events/classify.py), as a news article's are; a filing may sell
+# filing's direction and materiality are the event classifier's reading
+# too (`events.model`, core/events/classify.py), as a news article's are; a filing may sell
 # because the item itself is the company's primary disclosure. PR-012's
 # label-accuracy bench measures that reading (no routine filing may read as
 # high negative).

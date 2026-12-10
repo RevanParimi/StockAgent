@@ -27,7 +27,7 @@ borrows its parsers. Four things hold the rest together.
    NSE trading days the feed visits up to 90 stocks, held first, then watched, then the shelf's
    active ideas (`feed.py:92-122`, `:263-281`). A run took 5.8 to 8.1 minutes in the newest 14
    **[M]**. Per stock it reads NSE's announcements and board meetings, four NSE disclosure lists and
-   one news search, sends the **new** items to a bulk model that types them, and stores each item once
+   one news search, sends the **new** items to a model (`events.model`) that types them, and stores each item once
    (`feed.py:333-425`). A source that fails is skipped and asked again next run; the run's own failure
    is caught and written into its record (`feed.py:233-260`).
 2. **The model's reading of an NSE filing is an input to a sale.** An event can count against a
@@ -35,12 +35,13 @@ borrows its parsers. Four things hold the rest together.
    meeting or a disclosure. News never can. The evidence exit rule, live in production
    (`advisor.exit_rule: evidence`, `config.yaml:646`; switched on 14 Nov, PR-015, and recorded in the rows from 20 Nov **[M]**), sells on any **high-materiality negative** NSE
    event of the last 5 sessions once the stock has been held 10 sessions (`exit_shadow.py:107`,
-   `:180-205`; `advisor.py:730-784`). For an announcement, "negative" and "high" are the bulk model's
-   words (`deepseek/deepseek-v4-flash`). 17 announcements and 1 SAST filing read high and negative in
+   `:180-205`; `advisor.py:730-784`). For an announcement, "negative" and "high" are the model's
+   words; each stored event names its model (`classifier`). 17 announcements and 1 SAST filing read high and negative in
    six weeks; 9 events reached the exit shadow, in 24 rows for 7 stocks. The 8 rows that say SWITCH were all
    made in `shadow` mode, where the old rule acts; the 9 rows made in `evidence` mode say HOLD (8) or ADD (1).
-   So no NSE label has sold a holding yet **[M]**. The bench that measures that reading is PR-012, still `todo`
-   (section 7).
+   So no NSE label has sold a holding yet **[M]**. Those labels were the bulk tier's
+   (`deepseek/deepseek-v4-flash`). **Changed by PR-012 (10 Dec):** a bench on 153 labelled items chose
+   `deepseek/deepseek-v4.1-flash-1017` (section 7).
 3. **The news search reaches only the first 30 stocks, the same ones in both runs** (unless the 17:47
    pipeline changed the holdings between them). A run may spend 30 of the day's 60 searches (`feed.py:283-288`), in the order held, watched, shelf (`feed.py:92-122`, `:299`).
    `portfolio.max_holdings` is 30 (`config.yaml:551`): on 1 Dec at 18:30 the held group reached 30, so
@@ -67,7 +68,7 @@ today it did not; no code changed):
 | **B-164** | A degraded or dead feed raises no alarm (a one-line hint in the brief aside): 18 `partial` runs in a row went unnoticed for 12 days; the exit rule cannot tell "no negative event" from "the feed did not run"; the run record counts events stored, not rows read, so "0 pledge events in 54 runs" cannot be told from a dead endpoint | latent (a silent gap in the evidence rule's input; a gap leans toward not selling) |
 | **B-165** | What is the 18:30 run for? It stored 624 of the 1,326 events, but on the scheduled path nothing reads the store between 18:30 and 08:15 except the API, and the 08:15 run would store the same items (two manual paths do read it, section 5); it costs 30 searches and about 14 model calls a trading day | no (cost and a choice) |
 | **B-166** | An unreadable shareholding quarter is cached as unread and never fetched again, so that quarter's FII, DII and fund figures are lost for good; 3 of 145 quarters today | latent (an ownership event can be high and negative, `disclosures.py:663-664`) |
-| PR-012 (card) | The label that can sell has not been benched; the card already exists | latent |
+| PR-012 (card) | As read on 2 Dec, the label that can sell had not been benched; the bench ran on 9 Dec and chose the model (section 7) | latent |
 
 Also measured and recorded below: no run has failed or hit the symbol cap; 0 `nse_failed` rows in 54
 runs; the classifier's 22 failures were one run on 22 Oct (the provider answered "User not found.");
@@ -82,7 +83,7 @@ M7 Company events: record what happened to each tracked company
     ├── stocks ............... held, watched, shelf (feed.py:92-122), cap 90
     ├── sources .............. NSE announcements, board meetings (sources.py), news (Serper),
     │                          four NSE disclosure lists (disclosures.py, nse_disclosures.py)
-    ├── typing ............... one bulk model call per 12 items, grounded (classify.py);
+    ├── typing ............... one model call (events.model) per 12 items, grounded (classify.py);
     │                          disclosures typed by fixed rules, no model
     ├── store ................ data/events/<SYMBOL>.jsonl, state.json, runs.jsonl, ownership/
     └── readers .............. exit rule, case review (M5), brief (M9), GET /events
@@ -216,7 +217,7 @@ What is lost is what the feed never wrote.
 | **Console, WARNING and ERROR** | classifier call failed or not JSON (`classify.py:155`, `:160`); NSE client unavailable (`feed.py:296`); one stock skipped (`:304`, with its traceback); the run failed (`:253`, ERROR); managed list unreadable, ingestion failed (`:553`, `:564`); an unreadable store line or file (`store.py:80`, `:127`, `:160`); the NSE fetchers' failures (`nse_announcements.py:347`, `nse_disclosures.py:67`, `:139`); Serper's (`serper_errors`) | yes | the same; also `telemetry.db` `app_logs`, **WARNING and above only**: 22 rows with the `[events]` prefix ever, all on 22 Oct 18:30 (`classifier call failed ... 'User not found.'`), none since; the 30 Oct SAST list failure logged under `[nse_disclosures]` and was not counted **[M]** |
 | **`runs.jsonl`** | the whole record of a run, 45 keys (counts and lists): which stocks were skipped and why (`identity_skipped`), which failed (`nse_failed`, `disclosures_failed`: stocks named), the groups, searches, calls, what was stored and dropped, the dossier ingestions | yes | `data/events/runs.jsonl` |
 | **`job_runs`** (telemetry) | one row a run: status and `produced {symbols, events}`; `expected` is empty (`scheduler.py:1942-1947`) | yes | `telemetry.db`, from 29 Nov: 5 rows, all `ok` **[M]** |
-| **`llm_calls`** (telemetry) | one row a classifier call, caller `company_events`: tokens, latency, success | yes | 716 rows since 22 Oct (694 ok, 22 failed); 401,318 tokens in, 93,161 out; mean 2.0 s; one model, `deepseek/deepseek-v4-flash`; 157 of 2,070 calls in the last 7 days **[M]** |
+| **`llm_calls`** (telemetry) | one row a classifier call, caller `company_events`: tokens, latency, success | yes | 716 rows since 22 Oct (694 ok, 22 failed); 401,318 tokens in, 93,161 out; mean 2.0 s; one model, `deepseek/deepseek-v4-flash` (the bulk tier, before `events.model`); 157 of 2,070 calls in the last 7 days **[M]** |
 | **`scheduler_job_outcomes.json`** | the last run of each job, with a `detail` of 14 fields | yes (a file on the volume) | `GET /scheduler/status` |
 | **Serper's counter** | `record_call("serper")` after each successful search (`news.py:234`), which the run's line prints | yes (`api_usage`) | the month's count: 30, 366 and 481 in the last three runs (the jump on 1 Dec is the monthly forecast's searches [I]) **[M]** |
 
@@ -297,10 +298,9 @@ environment names, and the variable list by name **[M]**), so production runs th
 | `events.disclosures.insider` / `sast` / `pledge` / `ownership` | true, true, true, true | false | the four disclosure lists; the run's `disclosure_sources` shows all four **[M]** |
 | `events.ownership_move_points` | 1.0 | 1.0 | a promoter, FII, DII or fund share must move this much for an ownership event |
 | `events.max_documents_per_symbol` | 10 | 10 | insider XBRL documents read a stock a run |
-| `llm.model_bulk` | `deepseek/deepseek-v4-flash` | same | the classifier's model: **a change changes what the exit rule reads, and the label bench (PR-012) has not run** |
+| `events.model` | `deepseek/deepseek-v4.1-flash-1017` | "": the bulk tier (`llm.model_bulk`), also the rollback | the classifier's model (PR-012). **A change changes what the exit rule reads: make it only with `scripts/role_bench.py` on the labelled set** |
 | `advisor.exit_rule` / `advisor.min_hold_sessions` | `evidence` / 10 | `shadow` (read in `exit_shadow.py:144`) / 10 | whether the events can sell (M5) |
 | `delivery.brief_max_company_items` / `brief_company_min_materiality` | 8 / medium | same | how many event lines the brief shows, and the lowest materiality |
-| comment | `config.yaml:735-736` says "Store only: nothing reads it yet" | | stale: the exit rule, the case review and the brief read the store; a comment fix for the next code story |
 | code constants | | | `CASE_EVENT_SESSIONS = 5` (`exit_shadow.py:107`); a case's event window 60 days and 10 events (`cases.py:91-92`); an event is also dropped when its sentence cites a figure its item lacks (`classify.py:73-84`) |
 
 ## 7. How it fails
@@ -316,7 +316,7 @@ environment names, and the variable list by name **[M]**), so production runs th
 | The model call fails or answers non-JSON | that batch stores nothing, `llm_failed`, `partial`; its items are asked again next run (`classify.py:152-163`) | WARNING | 22 calls, all in the 22 Oct 18:30 run (the provider's authentication error); none since. The 22 Oct run stored nothing; the next morning's did |
 | The model's answer cites no item, a figure its item lacks, or an unknown category | the answer is dropped and counted (`events_ungrounded`, `events_invalid`); the item is asked again next run, until it leaves the 7-day window (`classify.py:165-203`) | nothing | 37 dropped in 54 runs, 0 invalid, 0 duplicate |
 | The model calls a real filing "not about this company" | it is remembered 30 days and never typed again (`feed.py:412-413`) | nothing | 105 in 54 runs; whether any was wrong is unread |
-| **The label is wrong in the direction that sells** | a routine filing read as high and negative sells a holding once held 10 sessions; the exit rule counts only the label, not who checked it | none; the exit shadow records the verdict | 17 NSE announcements and 1 SAST filing high and negative **[M]**. 9 events were named by 24 shadow rows of 7 stocks, 8 rows SWITCH (all dated 2 to 18 Nov, from two `management` filings of 2 Nov and two `regulatory` ones of 11 Nov); 5 of the 9 events are `management` (a manager appointed or leaving). **PR-012's bench (label accuracy) is still `todo` (STATE)**; whether those labels were right is unread here |
+| **The label is wrong in the direction that sells** | a routine filing read as high and negative sells a holding once held 10 sessions; the exit rule counts only the label, not who checked it | none; the exit shadow records the verdict | 17 NSE announcements and 1 SAST filing high and negative **[M]**. 9 events were named by 24 shadow rows of 7 stocks, 8 rows SWITCH (all dated 2 to 18 Nov, from two `management` filings of 2 Nov and two `regulatory` ones of 11 Nov); 5 of the 9 events are `management` (a manager appointed or leaving). Whether those labels were right is unread here. **The bench (PR-012, 9 Dec, 153 labelled items, 2 of them truly high and negative):** the model now set read 3 items high and negative that the labels do not, none of them routine, and missed 1 of the 2 (filings of one event; it read the other); the bulk tier read 5 wrongly and missed none |
 | A stock's identity does not resolve | skipped and named in `identity_skipped` (`feed.py:273-276`); no events | the run record only | **TATAMOTORS, in 54 of 54 runs [M]**. It is not among the 30 held stocks. Its other code: `NSE_SYMBOL_OVERRIDES` (`nse_announcements.py:62`) is checked against the NSE code, which resolves to `TMPV` and is not on it **[L]**. Were it ever held, the advisor holds any holding with an identity issue (`advisor.py:820`), so its lack of events would sell nothing |
 | **The feed stops, or degrades for days** | the store goes stale; `exit_evidence` reads the stored events and names a gap only when `EventStore.load` raises, never a missing run, a missing file or an unreadable line (`exit_shadow.py:438-455`); the brief says "has not run since the last brief" (`brief.py:733-758`) | **no alarm**: `run_event_feed` never raises, so the scheduler's crash alert (`scheduler.py:696-706`) fires only if the job body itself fails outside it (`test_job_runs_sa036.py:796-802`); `_company_events_job` calls neither `alert_job_zero_output` nor `alert_job_partial_output` (other jobs do); `AFTER_RUN_HOOKS` is empty; no watchdog check reads the feed (`checks.py`, 16 checks). A degradation that logs nothing (a host-check refusal, an empty list, a missed run) reaches no one. A WARNING reaches the owner only through the error backlog's daily notice; the brief shows one line on a `partial` run (`brief.py:986-987`) **[C]** | the 12 days of 16 to 27 Nov: unnoticed; found through M6's insider signal |
 | The scheduler is down at 08:15 or 18:30 | `misfire_grace_time` 1,800 s, `coalesce`; past that the run is missed and no row says so | nothing | not seen: 54 runs on 28 days |
@@ -407,8 +407,8 @@ Each is a BACKLOG entry (or an existing card), so it is not lost.
    searches and about 14 model calls a trading day (370 of the 716 calls). It is also the backup when the
    morning run fails or a source fails for one stock. An owner choice: keep both, move the evening run before the 16:30 review (no gain
    by 1.2), or drop it and let the morning run take the whole day's 60 searches (which would also cover B-163).
-4. **PR-012 (existing card):** the label that can sell, "high and negative" on an NSE filing, has not
-   been benched. PR-009 built the shadow; the owner switched the evidence rule on 14 Nov (PR-015,
+4. **PR-012 (existing card):** as read on 2 Dec, the label that can sell, "high and negative" on an NSE
+   filing, had not been benched (the bench ran on 9 Dec: section 7). PR-009 built the shadow; the owner switched the evidence rule on 14 Nov (PR-015,
    `config.yaml:640-646`) and the rows record `evidence` mode from 20 Nov. The advisor's own comment calls on
    that bench (`advisor.py:719-724`). Nothing new to enter; this deep dive adds the counts: 17
    announcements in 6 weeks, 9 events in the exit shadow's rows (15 rows in `shadow` mode, 9 in `evidence`

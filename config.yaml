@@ -27,8 +27,8 @@ llm:
   #               reasoning-on); JSON 6/6, verdict and top drivers correct with
   #               reasoning off. A different vendor from fast, so the chat fallback
   #               still answers when DeepSeek fails.
-  #   bulk      – high-volume json_object scoring, narration, events, IPO extraction:
-  #               deepseek/deepseek-v4-flash $0.091/$0.182 per M, 1M ctx, ~15 hosts.
+  #   bulk      – high-volume json_object scoring, advice narration, IPO extraction:
+  #               deepseek/deepseek-v4-flash $0.09/$0.18 per M, 1M ctx, ~15 hosts.
   # NB 2026-07: OpenRouter silently rolled several models to thinking-by-default
   # snapshots, truncating json_object output. EVERY json_object call site passes
   # extra_body=JSON_MODE_EXTRA_BODY (llm_client.py) to disable reasoning.
@@ -55,19 +55,20 @@ llm:
   output_cost_per_m: 0.18
   # Per-model cost rates (USD per million tokens) — AUD-105. Keyed on the exact
   # OpenRouter model id each call site logs; models not listed fall back to the
-  # flat input/output_cost_per_m above. OpenRouter list prices 2026-10-22 from
-  # /api/v1/models; each call is routed to one of several hosts whose prices
-  # differ, so these are list prices, not the billed amount.
+  # flat input/output_cost_per_m above. OpenRouter list prices from /api/v1/models on
+  # each line's date. Each call is routed to one of several hosts whose prices differ,
+  # and the list price moves with the cheapest of them (v4.1-flash-1017 read 0.02/0.20
+  # on 2026-12-09, hosts 0.02 to 0.60 in), so these are not the billed amount.
   cost_rates:
-    "deepseek/deepseek-v4.1-flash-1017": [0.15, 0.60]
-    "xiaomi/mimo-v2.6-pro": [0.435, 0.87]
-    "deepseek/deepseek-v4-flash": [0.091, 0.182]
-    # Previous tiers keep their rates, so a rollback through LLM_MODEL_* is still priced:
-    # qwen3.6-flash at its 2026-10-22 list price; glm-5.2 at its last measured rate
-    # (2026-07-17). Its 35 hosts' 2026-10-22 prices vary widely (first party
-    # $1.40/$4.40 per M), so after a rollback run costs are approximate.
-    "z-ai/glm-5.2": [1.218, 3.828]
-    "qwen/qwen3.6-flash": [0.1875, 1.125]
+    "deepseek/deepseek-v4.1-flash-1017": [0.045, 0.25]   # as of 2026-12-10
+    "xiaomi/mimo-v2.6-pro": [0.435, 0.87]                # as of 2026-12-10
+    "deepseek/deepseek-v4-flash": [0.09, 0.18]           # as of 2026-12-10
+    # Previous tiers keep their rates, so a rollback through LLM_MODEL_* is still priced.
+    # glm-5.2 stays at its last measured rate: its hosts' prices vary too widely for the
+    # list price to mean much (2026-12-10: list 0.007/5.80, first party 1.40/4.40), so
+    # after a rollback run costs are approximate.
+    "z-ai/glm-5.2": [1.218, 3.828]                       # measured 2026-07-17
+    "qwen/qwen3.6-flash": [0.1875, 1.125]                # as of 2026-12-10
 
 logging:
   # Permanent log/telemetry archive (services/data/stores/log_store.py).
@@ -695,7 +696,10 @@ advisor:
   # (core/portfolio/explain.py). Sales, holding rows and the review cost no call.
   # Rollback: plain_reasons false (the screens show the audit text again).
   plain_reasons: true
-  narrate_model: ""              # the call's model; "" = the reasoning tier
+  # The model of the purchase sentence and of the morning brief's words; "" = the
+  # reasoning tier (the rollback). Bench of 9 Dec 2026 (PR-012): best blind score of four
+  # models (3.3 of 5; the reasoning tier 2.8) and no figure the facts lack.
+  narrate_model: "deepseek/deepseek-v4.1-flash-1017"
 
 # =============================================================================
 # Compass Phase B — Discovery funnel + generic sector graph (spec 2026-07-06 §6/§8)
@@ -761,13 +765,20 @@ discovery:
 # ── Company-event feed (core/events; KT sections 4 and 9) ──────────────────
 # Twice each trading day, what happened to every stock a user holds or watches
 # and every active shelf idea: NSE filings and one news search per stock, typed
-# by one bulk-tier call, and NSE disclosures (insider trades, substantial
+# by one model call, and NSE disclosures (insider trades, substantial
 # acquisitions, promoter pledges, shareholding changes) typed by fixed rules,
-# stored in data/events/<SYMBOL>.jsonl. Store only: nothing reads it yet
-# except the route and the same-day dossier ingestion.
+# stored in data/events/<SYMBOL>.jsonl. The evidence exit rule (advisor.exit_rule),
+# the case review, the brief, the route and the same-day dossier ingestion read it.
 events:
   enabled: true                  # base.py fallback false; rollback = false (EVENTS_ENABLED)
   data_dir: "data/events"
+  # The model that types filings and news; "" = llm.model_bulk (the rollback). A "high"
+  # plus "negative" reading of an NSE filing can sell a holding, so change it only with
+  # scripts/role_bench.py on the labelled set. Bench of 9 Dec 2026 (PR-012), 153 labelled
+  # items: agrees on 124 (the bulk tier on 106), 3 false "high negative" (bulk 5), 0 of
+  # them routine; it misses 1 of the 2 real ones (bulk 0),
+  # two filings of one event.
+  model: "deepseek/deepseek-v4.1-flash-1017"
   morning: "08:15"               # IST, before the 08:45 pre-open check
   evening: "18:30"               # IST, after the close and the 16:30 review
   max_symbols: 90                # held first, then watched, then shelf: 30 holdings plus the watched stocks and the shelf's ideas (PR-036, 18 Nov 2026; provisional, not yet read in production; rollback 60)

@@ -479,7 +479,7 @@ asked:
     at: M5.8
     q: Where may a model write?
     passages:
-      - {text: "Only for a purchase: one reasoning call may add one sentence about the company and, for a new position, a switch or a top-up, one on what in the business would show the reason wrong, from the case or the analysis known at the time. A weak or unchecked sentence is dropped.", source: "plain_words.py::check_company_sentence · advisor.narrate_model"}
+      - {text: "Only for a purchase: one model call may add one sentence about the company and, for a new position, a switch or a top-up, one on what in the business would show the reason wrong, from the case or the analysis known at the time. A weak or unchecked sentence is dropped.", source: "plain_words.py::check_company_sentence · advisor.narrate_model"}
   - id: m58-off
     at: M5.8
     q: What if the plain words are switched off?

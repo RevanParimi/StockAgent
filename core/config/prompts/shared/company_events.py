@@ -1,7 +1,7 @@
 """
 prompts/company_events.py — the company-event feed's classifier (PR-006).
 
-One bulk-tier call reads one company's new items (NSE filings and news) and
+One `events.model` call reads one company's new items (NSE filings and news) and
 types each one. The model never names the company, the date or the source:
 the feed takes those from the item the entry cites (core/events/classify.py).
 """

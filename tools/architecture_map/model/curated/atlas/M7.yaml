@@ -11,7 +11,7 @@ chapters:
       title: One made-up trading day around the feed
       note: The times are the code's schedule; nothing numeric is computed.
       steps:
-        - {step: "08:15", text: "The morning run visits the stocks held first, then watched, then the shelf's active ideas, up to 90. For each it reads NSE's announcements and board meetings, four NSE disclosure lists and, while the run's 30 searches last, one news search. New announcements, board meetings and news go to a bulk model, which types them; the disclosures are typed by fixed rules."}
+        - {step: "08:15", text: "The morning run visits the stocks held first, then watched, then the shelf's active ideas, up to 90. For each it reads NSE's announcements and board meetings, four NSE disclosure lists and, while the run's 30 searches last, one news search. New announcements, board meetings and news go to a model, which types them; the disclosures are typed by fixed rules."}
         - {step: "08:50", text: "The morning brief shows the medium and high events published since the previous brief and not shown before, up to 8 lines, under Your stocks."}
         - {step: "16:30", text: "The review of the previous session runs, and the exit rule reads the stored high-materiality negative events published in the five sessions before that session's close."}
         - {step: "18:30", text: "The evening run repeats the visit, stores the day's new filings, and is the backup if the morning run missed a source."}
@@ -64,8 +64,9 @@ asked:
     at: M7
     q: Has the label that can sell been tested?
     passages:
-      - {text: "Not yet. The bench of how accurate the model's reading of an NSE filing is, PR-012, has not run, while the evidence rule that reads that label is live.", source: "core/portfolio/exit_shadow.py::recent_negative_events · KT section 1 · KT section 6"}
-    note: "The model that types the items is the bulk one, so a change of model changes what the exit rule reads."
+      - {text: "Yes, on 153 items labelled before the bench ran. The model in use agreed with 124. It read 3 as high and negative that the labels do not, none of them a routine filing, and missed 1 of the 2 that are.", source: "scripts/role_bench.py::label_counts · KT section 6"}
+      - {text: "Those 2 are filings of one event, so they are too few to say how often a real one is missed.", source: "scripts/role_bench.py::label_counts"}
+    note: "A change of model changes what the exit rule reads, so the model has its own setting (events.model) and changes only with that bench."
   - id: m7-who-reads
     at: M7
     q: Which parts of the product read the events?
@@ -113,7 +114,7 @@ asked:
     at: M7.1
     q: How are items typed?
     passages:
-      - {text: "Announcements, board meetings and news go to the bulk model, one call for each stock's new items, up to 12 a call. Each answer must cite an item it was given, use a known category, direction and materiality, and keep every figure of two or more digits from its item. Disclosures are typed by fixed rules, with no model.", source: "core/events/classify.py::classify_items · core/events/classify.py::ungrounded_figures"}
+      - {text: "Announcements, board meetings and news go to the model set in events.model, one call for each stock's new items, up to 12 a call. Each answer must cite an item it was given, use a known category, direction and materiality, and keep every figure of two or more digits from its item. Disclosures are typed by fixed rules, with no model.", source: "core/events/classify.py::classify_items · core/events/classify.py::ungrounded_figures"}
   - id: m71-date
     at: M7.1
     q: What date does an event carry?

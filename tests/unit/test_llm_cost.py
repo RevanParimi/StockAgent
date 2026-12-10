@@ -20,9 +20,9 @@ def test_reasoning_call_costed_at_its_own_rate_not_the_bulk_rate():
 
 
 @pytest.mark.parametrize("model, expected", [
-    # OpenRouter list prices 2026-10-22, worked by hand for a 7,440-in / 2,957-out call
+    # OpenRouter list prices 2026-12-10, worked by hand for a 7,440-in / 2,957-out call
     ("xiaomi/mimo-v2.6-pro", 0.00580899),               # 7440*0.435 + 2957*0.87
-    ("deepseek/deepseek-v4.1-flash-1017", 0.0028902),   # 7440*0.15 + 2957*0.60
+    ("deepseek/deepseek-v4.1-flash-1017", 0.00107405),  # 7440*0.045 + 2957*0.25
 ])
 def test_current_tier_models_cost_their_list_price(model, expected):
     assert settings.llm_cost_usd(model, 7440, 2957) == pytest.approx(expected)

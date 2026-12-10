@@ -22,14 +22,19 @@ items a model calls "high negative" that the set does not, the set's "high negat
 items it misses, routine items it calls "high negative", and label agreement.
 
 The decision rule, fixed by the card before any run, per role: a model qualifies with
-zero grounding violations (and, for events, zero routine items called "high negative");
-of those, the cheapest whose quality is within 10% of the best qualifying model's wins.
-Quality: explain, the owner's blind score (1 to 5, "would I agree with this?") on 10
-inputs; events, agreement with the labelled set; brief, the share of answers shown.
-When no model qualifies, the role keeps its current model.
+zero grounding violations (and, for events, zero routine items called "high negative",
+and no more false "high negative" labels than today's model: each one can sell a
+holding); of those, the cheapest per answered call whose quality is within 10% of the
+best qualifying model's wins. Quality: explain, the owner's blind score (1 to 5, "would
+I agree with this?") on 10 inputs; events, agreement with the labelled set; brief, the
+share of answers shown. When no model qualifies, or the best quality is the bottom of
+its scale, the role keeps its current model. (Stage 1's fresh review, R1 to R5.)
 
 Never part of the hermetic suite: `run` spends money, so it runs at the owner's word
 and makes no further call once its spend reaches --max-usd (one call may cross it).
+It runs where the key is, in production, and writes nothing there but its --out
+folder (BACKLOG B-41's guard, `quiet_run`). `sheet` and `decide` take --inputs when
+the run's inputs file is elsewhere (a run copied back): it must be the same inputs.
 
   python scripts/role_bench.py run --inputs analysis_data/pr012/inputs.json --max-usd 3
   python scripts/role_bench.py sheet --run analysis_data/pr012/run-<date>
@@ -51,10 +56,13 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import logging
 import random
 import re
 import sys
 import time
+import warnings
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -64,13 +72,13 @@ for _p in (str(REPO), str(REPO / "src")):
         sys.path.insert(0, _p)
 
 ROLES = ("explain", "events", "brief")
-# The candidates (card PR-012): the three current tiers and DeepSeek V4 Pro. GLM-5.3 is
+# The candidates (card PR-012): the three tiers and DeepSeek V4 Pro. GLM-5.3 is
 # left out: its reasoning cannot be switched off (config.yaml llm:, 22 Oct 2026), and
 # every call site runs with reasoning off.
 CANDIDATES = (
-    "deepseek/deepseek-v4-flash",          # bulk: events today
-    "xiaomi/mimo-v2.6-pro",                # reasoning: explain and brief today
-    "deepseek/deepseek-v4.1-flash-1017",   # fast
+    "deepseek/deepseek-v4-flash",          # the bulk tier
+    "xiaomi/mimo-v2.6-pro",                # the reasoning tier
+    "deepseek/deepseek-v4.1-flash-1017",   # the fast tier
     "deepseek/deepseek-v4-pro",
 )
 BLIND_INPUTS = 10              # explanations the owner scores, per model
@@ -83,11 +91,18 @@ HIGH_NEGATIVE = ("negative", "high")
 PRICES_URL = "https://openrouter.ai/api/v1/models"
 
 # The product's own call settings for each role (explain.py, classify.py, brief.py).
+# one_try: explain and brief call with max_retries=0 (explain._call_model,
+# brief._call_narrator); the event classifier keeps the client's retries
+# (classify._call_llm), so a transient error is retried there as in production.
 CALL = {
-    "explain": {"temperature": 0.2, "max_tokens": 400, "timeout": 45},
-    "events": {"temperature": 0.1, "max_tokens": 1800, "timeout": 120},
-    "brief": {"temperature": None, "max_tokens": 400, "timeout": 45},   # None: llm.temperature
+    "explain": {"temperature": 0.2, "max_tokens": 400, "timeout": 45, "one_try": True},
+    "events": {"temperature": 0.1, "max_tokens": 1800, "timeout": 120, "one_try": False},
+    "brief": {"temperature": None, "max_tokens": 400, "timeout": 45,   # None: llm.temperature
+              "one_try": True},
 }
+# The bottom of each role's quality scale: a best quality there tells no model apart
+# (every answer unshown, or every blind score "no"), so the role keeps today's model.
+QUALITY_FLOOR = {"explain": float(UNSHOWN_SCORE), "events": 0.0, "brief": 0.0}
 
 
 # -- Pure scoring ------------------------------------------------------------------------
@@ -366,6 +381,10 @@ def summarize(rows: list[dict]) -> dict:
             s["chars_per_answer"] = s["chars"] / (n - s["errors"]) if n > s["errors"] else 0.0
             s["latency_mean_s"] = s["latency_s"] / n if n else 0.0
             s["cost_per_call_usd"] = s["cost_usd"] / n if n else 0.0
+            # A failed call is not free: it bought no answer. The rule compares the cost
+            # of an answer, so a model is not made cheaper by its failures.
+            s["answered"] = n - s["errors"]
+            s["cost_per_answer_usd"] = s["cost_usd"] / s["answered"] if s["answered"] else None
             s["agreement"] = s["agree"] / s["labelled"] if s["labelled"] else 0.0
     return out
 
@@ -381,34 +400,55 @@ def quality(role: str, measures: dict, blind: dict | None) -> float | None:
 
 
 def decide(summary: dict, blind: dict | None = None, current: dict | None = None) -> dict:
-    """Per role, the card's rule: the gates, then the cheapest model whose
-    quality is within QUALITY_MARGIN of the best gated model's. `blind` is
-    {model: {"mean": ...}}; `current` names each role's model today."""
+    """Per role, the card's rule: the gates, then the cheapest model per answered
+    call whose quality is within QUALITY_MARGIN of the best gated model's.
+    `blind` is {model: {"mean": ...}}; `current` names each role's model today.
+
+    Events also gate a model with more false "high negative" labels than today's
+    model (each can sell a holding through the evidence exit rule): agreement
+    alone cannot tell that error from a low/medium slip. When today's model was
+    not benched there is nothing to compare, so no events model qualifies. A best
+    quality at the bottom of the role's scale tells no model apart: today's
+    model stays."""
     out = {}
     for role, models in summary.items():
+        keep = (current or {}).get(role)
+        today = models.get(keep) if keep else None
         rows = []
         for model, m in models.items():
             q = quality(role, m, (blind or {}).get(model))
             gates = []
             if m["grounding"]:
                 gates.append(f"{m['grounding']} grounding violation(s)")
-            if role == "events" and m["routine_high_negative"]:
-                gates.append(f"{m['routine_high_negative']} routine item(s) called high negative")
+            if role == "events":
+                if m["routine_high_negative"]:
+                    gates.append(f"{m['routine_high_negative']} routine item(s) called high negative")
+                if today is None:
+                    gates.append("today's model was not benched: its false high negatives are unknown")
+                elif m["false_high_negative"] > today["false_high_negative"]:
+                    gates.append(f"{m['false_high_negative']} false high negative(s), more than "
+                                 f"today's model's {today['false_high_negative']}")
             if q is None:
                 gates.append("no quality score")
-            rows.append({"model": model, "quality": q, "cost": m["cost_per_call_usd"],
+            rows.append({"model": model, "quality": q, "cost": m["cost_per_answer_usd"],
                          "gates": gates})
         gated = [r for r in rows if not r["gates"]]
         best = max((r["quality"] for r in gated), default=None)
         bar = best * (1 - QUALITY_MARGIN) if best is not None else None
+        telling = best is not None and best > QUALITY_FLOOR[role] + 1e-12
         for r in rows:
-            r["within_margin"] = bool(not r["gates"] and bar is not None and r["quality"] >= bar - 1e-12)
-        winners = sorted((r for r in rows if r["within_margin"]), key=lambda r: (r["cost"], r["model"]))
-        keep = (current or {}).get(role)
+            r["within_margin"] = bool(telling and not r["gates"] and r["quality"] >= bar - 1e-12)
+        winners = sorted((r for r in rows if r["within_margin"]),
+                         key=lambda r: (float("inf") if r["cost"] is None else r["cost"], r["model"]))
+        if winners:
+            reason = "cheapest per answer within 10% of the best qualifying model"
+        elif best is None:
+            reason = "no model qualifies: the current model stays"
+        else:
+            reason = (f"the best quality is the bottom of its scale ({QUALITY_FLOOR[role]:g}): "
+                      "no model is told apart, the current model stays")
         out[role] = {"best_quality": best, "bar": bar, "models": rows,
-                     "choice": winners[0]["model"] if winners else keep,
-                     "reason": ("cheapest within 10% of the best qualifying model" if winners
-                                else "no model qualifies: the current model stays")}
+                     "choice": winners[0]["model"] if winners else keep, "reason": reason}
     return out
 
 
@@ -492,6 +532,14 @@ def check_labels(labels: dict, inputs: dict) -> list[str]:
     return problems
 
 
+def current_models() -> dict:
+    """Each role's model today: what its call site sends (`explain._call_model`,
+    `classify._call_llm`, `brief._call_narrator`)."""
+    from core.config import settings
+    return {"explain": settings.ADVISOR_NARRATE_MODEL, "brief": settings.ADVISOR_NARRATE_MODEL,
+            "events": settings.EVENTS_MODEL}
+
+
 # -- The run (spends money; never in the suite) ---------------------------------------------
 
 def read_prices(models) -> tuple[dict, str]:
@@ -518,8 +566,52 @@ def _call(client, model: str, role: str, system: str, user: str) -> tuple[str, i
             getattr(usage, "completion_tokens", 0) or 0, round(time.time() - t0, 2))
 
 
+def role_clients(client) -> dict:
+    """Each role's client with production's retries (CALL's one_try): explain
+    and brief make one try; events keep the client's own retries, so a
+    transient error does not cost a model a whole event set that production
+    would have retried."""
+    one_try = client.with_options(max_retries=0) if hasattr(client, "with_options") else client
+    return {role: one_try if CALL[role]["one_try"] else client for role in ROLES}
+
+
+@contextmanager
+def quiet_run():
+    """B-41 for `run`, which runs in production: nothing written but --out, and
+    no one alerted. Logging is off at CRITICAL and Python warnings are ignored
+    before any product module is imported, since importing one attaches the
+    handlers that store WARNING+ rows in telemetry.db and copy warnings into the
+    console archive. The client's observer (SA-035 step B) still classifies each
+    outcome, but production's failure streak (data/ops_alerts_state.json) is
+    neither fed nor reset, and neither the streak alert nor the credits alert
+    reaches the owner: a candidate failing on the bench is the bench's record,
+    in its rows. The calls themselves are production's, unchanged. All put back
+    on exit."""
+    previous = logging.root.manager.disable
+    logging.disable(logging.CRITICAL)
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            from core.delivery import ops_alerts
+            saved = ops_alerts.record_llm_result, ops_alerts.alert_llm_credits
+            ops_alerts.record_llm_result = lambda success: None
+            ops_alerts.alert_llm_credits = lambda failure, now=None: False
+            try:
+                yield
+            finally:
+                ops_alerts.record_llm_result, ops_alerts.alert_llm_credits = saved
+    finally:
+        logging.disable(previous)
+
+
 def run(inputs_path: Path, models: list[str], out_dir: Path, max_usd: float) -> int:
+    with quiet_run():
+        return _run(inputs_path, models, out_dir, max_usd)
+
+
+def _run(inputs_path: Path, models: list[str], out_dir: Path, max_usd: float) -> int:
     from services.clients.llm_client import get_llm_client
+    from services.clients.llm_failures import sanitize
     inputs = json.loads(inputs_path.read_text(encoding="utf-8"))
     prices, as_of = read_prices(models)
     missing = [m for m in models if m not in prices]
@@ -532,9 +624,7 @@ def run(inputs_path: Path, models: list[str], out_dir: Path, max_usd: float) -> 
             "prices": prices, "prices_as_of": as_of, "models": models, "max_usd": max_usd,
             "call_settings": CALL}
     (out_dir / "meta.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
-    client = get_llm_client()
-    if hasattr(client, "with_options"):
-        client = client.with_options(max_retries=0)     # as production: one try per call
+    clients = role_clients(get_llm_client())
     spent, stopped = 0.0, ""
     with open(out_dir / "rows.jsonl", "a", encoding="utf-8", newline="\n") as fh:
         for role in ROLES:
@@ -547,11 +637,11 @@ def run(inputs_path: Path, models: list[str], out_dir: Path, max_usd: float) -> 
                         break
                     row = {"role": role, "case": case["id"], "model": model}
                     try:
-                        raw, tin, tout, lat = _call(client, model, role, system, user)
+                        raw, tin, tout, lat = _call(clients[role], model, role, system, user)
                         row.update(raw=raw, tokens_in=tin, tokens_out=tout, latency_s=lat,
                                    cost_usd=cost(prices, model, tin, tout))
                     except Exception as exc:
-                        row.update(error=str(exc)[:200], cost_usd=0.0, latency_s=0.0)
+                        row.update(error=sanitize(exc), cost_usd=0.0, latency_s=0.0)
                     spent += row["cost_usd"]
                     fh.write(json.dumps(row, ensure_ascii=False) + "\n")
                     fh.flush()
@@ -601,16 +691,17 @@ def report(run_dir: Path, inputs: dict, labels: dict, scores: dict | None,
             continue
         lines += [f"## {role}", "",
                   "| model | calls | errors | valid JSON | shown | grounding | banned | facts/ans "
-                  "| chars/ans | latency s | $/call | quality | gates |",
-                  "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+                  "| chars/ans | latency s | $/call | $/answer | quality | gates |",
+                  "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
         for r in decision[role]["models"]:
             m = summary[role][r["model"]]
             q = "-" if r["quality"] is None else f"{r['quality']:.3f}"
+            per_answer = "-" if m["cost_per_answer_usd"] is None else f"{m['cost_per_answer_usd']:.6f}"
             lines.append(f"| {r['model']} | {m['calls']} | {m['errors']} | {m['json_rate']:.0%} | "
                          f"{m['shown_rate']:.0%} | {m['grounding']} | {m['banned_rate']:.0%} | "
                          f"{m['facts_per_answer']:.2f} | {m['chars_per_answer']:.0f} | "
-                         f"{m['latency_mean_s']:.1f} | {m['cost_per_call_usd']:.6f} | {q} | "
-                         f"{'; '.join(r['gates']) or '-'} |")
+                         f"{m['latency_mean_s']:.1f} | {m['cost_per_call_usd']:.6f} | {per_answer} | "
+                         f"{q} | {'; '.join(r['gates']) or '-'} |")
         if role == "events":
             lines += ["", "| model | labelled | agree | false high neg | missed high neg | "
                       "routine high neg |", "|---|---|---|---|---|---|"]
@@ -634,9 +725,11 @@ def main(argv=None) -> int:
     r.add_argument("--max-usd", type=float, required=True)
     s = sub.add_parser("sheet", help="write the blind sheet and its key")
     s.add_argument("--run", type=Path, required=True)
+    s.add_argument("--inputs", type=Path, help="the run's inputs, if not at its inputs_path")
     s.add_argument("--seed", type=int, default=12)
     d = sub.add_parser("decide", help="the sanitized report and the rule's outcome")
     d.add_argument("--run", type=Path, required=True)
+    d.add_argument("--inputs", type=Path, help="the run's inputs, if not at its inputs_path")
     d.add_argument("--labels", type=Path, required=True)
     d.add_argument("--scores", type=Path)
     a = p.parse_args(argv)
@@ -644,7 +737,10 @@ def main(argv=None) -> int:
         out = a.out or REPO / "analysis_data" / "pr012" / f"run-{datetime.now():%Y-%m-%d-%H%M}"
         return run(a.inputs, a.models, out, a.max_usd)
     meta = json.loads((a.run / "meta.json").read_text(encoding="utf-8"))
-    inputs = json.loads(Path(meta["inputs_path"]).read_text(encoding="utf-8"))
+    inputs = json.loads((a.inputs or Path(meta["inputs_path"])).read_text(encoding="utf-8"))
+    if digest(inputs) != meta["inputs_digest"]:
+        print("the inputs differ from the ones the run used: not read", file=sys.stderr)
+        return 2
     if a.cmd == "sheet":
         rows = _scored_rows(a.run, inputs, {})
         sheet, key = blind_sheet(rows, inputs.get("explain") or [], seed=a.seed)
@@ -657,12 +753,9 @@ def main(argv=None) -> int:
     if problems:
         print("the labelled set does not meet the card:\n  " + "\n  ".join(problems[:20]))
         return 2
-    from core.config import settings
-    current = {"explain": settings.ADVISOR_NARRATE_MODEL, "brief": settings.ADVISOR_NARRATE_MODEL,
-               "events": settings.LLM_MODEL_BULK}
     scores = json.loads(a.scores.read_text(encoding="utf-8")) if a.scores else None
     key = json.loads((a.run / "blind-key.json").read_text(encoding="utf-8")) if a.scores else None
-    print(report(a.run, inputs, labels_doc["items"], scores, key, current))
+    print(report(a.run, inputs, labels_doc["items"], scores, key, current_models()))
     return 0
 
 

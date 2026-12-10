@@ -206,16 +206,18 @@ submodules:
     code: ["services/clients/llm_client.py::get_llm_client", "services/clients/llm_client.py::record_llm_call",
            "services/clients/llm_failures.py::classify_exception",
            "services/clients/llm_failures.py::classify_response"]
-    config: [llm.model_fast, llm.model_reasoning, llm.model_bulk]
+    config: [llm.model_fast, llm.model_reasoning, llm.model_bulk, advisor.narrate_model, events.model]
     logic: |
       OpenRouter through one client factory; every call logged (tokens, cost) to telemetry.db
         fast ....... chat tool loop, pre-open shock rating
         reasoning .. unified analyst, aggregator, feedback agent, thesis review,
         | investment case, the bare judge, chat fallback
-        bulk ....... ticker resolution, advice narration, brief and weekly headlines,
-        | event typing, forecast profile, forecast blindspot hints, dossier curation,
-        | event ingestion, question research, macro news review, IPO extraction and
-        | narration
+        bulk ....... ticker resolution, advice narration, the weekly headline,
+        | forecast profile, forecast blindspot hints, dossier curation, event
+        | ingestion, question research, macro news review, IPO extraction and narration
+        own model .. advisor.narrate_model: a purchase's company sentence, the brief's
+        | words (empty: reasoning); events.model: event typing (empty: bulk); both
+        | chosen by scripts/role_bench.py on our own data
       Every call is observed at the factory (SA-035); the caller gets the same answer or error
         ?! a failed call (an HTTP error, no answer, or an error in a 200 body) ─► its class:
         | credits (402; a 403 naming a spent limit), auth (401, 403), rate_limit (429),

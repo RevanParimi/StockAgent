@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "HARNESS-4",
+  "active_task": "FIX-063",
   "next_task": "PR-020",
-  "next_phase": "10 Dec (autopilot 1210-1321-p10, the last of its run): EXPIRY-1 done and committed, both repos. Next: HARNESS-4 (light; before the next paid run). main is not pushed: the window of Fri 11 Dec 00:10 carries FIX-062, PR-012, EXPIRY-1; after that deploy read FIX-062-W1 first, then EXPIRY-1-W1 (after 06:30). If the push is later than 11 Dec, correct PR-012's date in config/decision_changes.yaml. HANDOFF Now.",
+  "next_phase": "10 Dec (autopilot 1210-1708-p1): HARNESS-4 done and committed. Next: FIX-063 (the first ready card; PR-020, PR-019, PR-044 are held; the phase routes its lane). main is not pushed: the window of Fri 11 Dec 00:10 carries FIX-062, PR-012, EXPIRY-1, HARNESS-4; after that deploy read FIX-062-W1 first, then EXPIRY-1-W1 (after 06:30). If the push is later than 11 Dec, correct PR-012's date in config/decision_changes.yaml. HANDOFF Now.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "B-103-W1", "story": "B-103", "due_ist": "Wed 30 Dec 2026 (the owner, 10 Dec 2026: \"check somewhere at 30 or 31st December\"); deadline Thu 31 Dec 2026 18:00 IST, before the 23:00 holiday refetch", "status": "pending", "check": "Read-only, at the owner's standing word (CLAUDE.md section 9): (a) has NSE published its 2027 trading holidays (nseindia.com holiday page or its API); (b) production's data/nse_holidays.json '2027' entry, by count of dates (6 = only the fixed national dates). Pass: the list is published and the decision-path card adding it to the built-in list (B-103's fix) is queued, or the file already holds the moveable dates. Not published by 31 Dec: record it, and B-103's 1 Jan trigger makes the card.", "trigger": "The owner, 10 Dec 2026, answering HANDOFF 'Waits for you'", "record_in": "docs/planning/PI-2026-09/BACKLOG.md (B-103)"},
@@ -4387,17 +4387,18 @@
       "points": 1,
       "priority": "P2",
       "scope": "planned",
-      "status": "todo",
+      "status": "done",
       "origin": "The owner's beta grant, 9 Dec 2026 (CLAUDE.md section 9); split from HARNESS-3, whose hook cannot see spend. Do it before the next paid bench or replay.",
       "depends_on": ["HARNESS-3"],
       "lane": "light",
       "review_lane": "light: research scripts that spend; no buy, sell, size, grade, ledger or access change",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/HARNESS-4.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "routed_findings": [],
       "production_verification": {
-        "status": "not_started"
+        "status": "not_applicable",
+        "evidence": "Research scripts run by hand; no job or route changes. The next paid run (PR-032-B1) is the first to use it."
       },
       "blocked_reason": null
     },
@@ -6734,6 +6735,7 @@
     {"date": "2026-12-10", "event": "PR-012 stage 2 built, review_required (autopilot 1210-0909-p5, 1210-0916-p6 and 1210-0923-p7, Opus 5.5; evidence/PR-012-implementation.md, phases 5 to 7): 5ccc4ae on story/PR-012, diff digest f7a53c48f2d1ba6e. events.model (new) and advisor.narrate_model set to deepseek-v4.1-flash-1017, cost rates of 10 Dec, documents and map. Full suite 9,812 + 62 browser passed; guards pass. Awaits a fresh-session review; production unchanged."},
     {"date": "2026-12-10", "event": "PR-012 DONE: stage 2 accepted by a fresh review (autopilot 1210-1157-p8, Opus 5.5; evidence/PR-012-review.md 'Stage 2') at 5ccc4ae, merged to main as a6a0e83. The bench's outcome recomputed from the raw answers, 21 mutants caught, no finding above low. events.model and advisor.narrate_model run deepseek-v4.1-flash-1017 from the next deploy; watch PR-012-W1 from 17 Dec; dated line in config/decision_changes.yaml."},
     {"date": "2026-12-10", "event": "EXPIRY-1 built, in_progress (light, autopilot 1210-1233-p9, Sonnet 5.5, Opus check; evidence/EXPIRY-1.md): expiry calendar, daily watchdog check, status line. Full suite: 1 failure (the test sandbox's file list), fixed; handed over at the context budget before the second suite run; nothing committed."},
-    {"date": "2026-12-10", "event": "EXPIRY-1 DONE (light, finished by autopilot 1210-1321-p10, Sonnet 5.5; evidence/EXPIRY-1.md): a second Opus check accepted the later changes; its small findings fixed. Accepted without a fresh-session review. EXPIRY-1-W1 after the deploy."}
+    {"date": "2026-12-10", "event": "EXPIRY-1 DONE (light, finished by autopilot 1210-1321-p10, Sonnet 5.5; evidence/EXPIRY-1.md): a second Opus check accepted the later changes; its small findings fixed. Accepted without a fresh-session review. EXPIRY-1-W1 after the deploy."},
+    {"date": "2026-12-10", "event": "HARNESS-4 DONE (light, autopilot 1210-1708-p1, Sonnet 5.5, Opus check, two passes; evidence/HARNESS-4.md): the paid research scripts stop at 3x their estimate and keep what they finished (scripts/spend_cap.py). Accepted without a fresh-session review."}
   ]
 }

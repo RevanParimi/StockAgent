@@ -5,7 +5,8 @@ industry lenses, on the same stocks the same day, before `lenses.enabled` is on.
 It SPENDS MONEY and is run in production only at the owner's word: about 3 Serper
 searches and 1 Tavily page per stock and arm with searches (A and C), and 4 calls
 of the analysis's model per stock. Without --yes it prints the plan and the
-stocks, and calls nothing. It writes no store: no data-health row, no score
+stocks, and calls nothing. A run stops at three times that plan in any of the
+three (scripts/spend_cap.py), keeps the stocks it finished and decides nothing. It writes no store: no data-health row, no score
 history, no verdict-shadow row, no shelf or dive record (it never runs the
 orchestrator's analysis, only its ticker resolution, weights and NSE prefetch).
 The model calls are logged in the LLM call log like any spend, and the Tavily
@@ -423,6 +424,12 @@ def _extract_report(store: dict, search: dict, words: frozenset[str]) -> dict | 
             "words_2000": len(_tokens(content[:EXTRACT_ASKED]) & words)}
 
 
+def estimate(stocks: int) -> dict[str, int]:
+    """What a run of this many stocks should spend: per stock, 3 searches and 1
+    page for each of the two bundles, and 4 arms' model calls."""
+    return {"serper_searches": 6 * stocks, "tavily_pages": 2 * stocks, "model_calls": 4 * stocks}
+
+
 def main(argv: list[str] | None = None) -> int:
     from scripts.lenses import coverage_report as cov
     from core.config import settings
@@ -452,34 +459,57 @@ def main(argv: list[str] | None = None) -> int:
              else f" (the card asks for at least {MIN_INDUSTRIES})"))
     for d in chosen:
         print(f"  {d['symbol']} | {d['industry']} | lens {lens_set.lens_for(d['industry']).record}")
-    print(f"cost: about {len(chosen) * 6} Serper searches, {len(chosen) * 2} Tavily pages "
-          f"at most, {len(chosen) * 4} calls of {settings.LLM_MODEL_REASONING}")
+    plan = estimate(len(chosen))
+    print(f"cost: about {plan['serper_searches']} Serper searches, {plan['tavily_pages']} "
+          f"Tavily pages at most, {plan['model_calls']} calls of "
+          f"{settings.LLM_MODEL_REASONING}; the run stops at 3x any of these")
     if not args.yes:
         print("plan only: nothing was called. Add --yes to run it.")
         return 0
 
     from backend.shared.pipeline.unified_analyst import UnifiedAnalyst
     from core.intelligence.rl.workflows.sector_router import get_orchestrator
+    from scripts.spend_cap import SpendCapReached, spend_cap
 
-    orchestrator = get_orchestrator("generic")
+    def save(summary: dict) -> None:
+        Path(args.out).write_text(json.dumps({"date": today.isoformat(), "summary": summary,
+                                              "rows": rows}, indent=1, default=str),
+                                  encoding="utf-8")
+
     rows: list[dict] = []
-    for d in chosen:
-        t0 = time.time()
-        try:
-            row = bench_stock(d["symbol"], orchestrator=orchestrator,
-                              analyst_cls=UnifiedAnalyst, lens_set=lens_set)
-        except Exception as exc:          # one stock's failure costs only that stock
-            row = {"symbol": d["symbol"], "error": f"{type(exc).__name__}: {exc}"[:300]}
-        row["seconds"] = round(time.time() - t0, 1)
-        rows.append(row)
-        print(f"  done {d['symbol']} in {row['seconds']}s"
-              + (f" ({row['error']})" if row.get("error") else ""), flush=True)
-    summary = summarise(rows)
-    Path(args.out).write_text(json.dumps({"date": today.isoformat(), "summary": summary,
-                                          "rows": rows}, indent=1, default=str),
-                              encoding="utf-8")
+
+    def undecided(why: str) -> dict:
+        """The figures so far, never to be read as the rule's outcome."""
+        return {**summarise(rows), "outcome": f"not decided: {why}",
+                "b_ready": False, "c_goes": False}
+
+    with spend_cap(**estimate(len(chosen))) as cap:
+        orchestrator = get_orchestrator("generic")
+        for d in chosen:
+            t0 = time.time()
+            try:
+                row = bench_stock(d["symbol"], orchestrator=orchestrator,
+                                  analyst_cls=UnifiedAnalyst, lens_set=lens_set)
+            except SpendCapReached:
+                break
+            except Exception as exc:      # one stock's failure costs only that stock
+                row = {"symbol": d["symbol"], "error": f"{type(exc).__name__}: {exc}"[:300]}
+            if cap.stopped:               # reached inside the stock: its row is partial
+                break
+            row["seconds"] = round(time.time() - t0, 1)
+            rows.append(row)
+            # What is done is kept as it is done.
+            save(undecided(f"in progress, {len(rows)} of {len(chosen)} stocks done"))
+            print(f"  done {d['symbol']} in {row['seconds']}s"
+                  + (f" ({row['error']})" if row.get("error") else ""), flush=True)
+    summary = (undecided(f"the run {cap.stopped}, with {len(rows)} of {len(chosen)} stocks done")
+               if cap.stopped else summarise(rows))
+    save(summary)
     print(render(summary, rows))
     print(f"raw rows: {args.out}")
+    if cap.stopped:
+        print(cap.stopped)
+        return 1
     return 0
 
 

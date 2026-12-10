@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-10 (EXPIRY-1 done; PR-012, FIX-062 and EXPIRY-1 wait for the 00:10 push)
+# Current handoff - 2026-12-10 (HARNESS-4 done; FIX-062, PR-012, EXPIRY-1 wait for the 00:10 push)
 
 ## Now
 
@@ -28,10 +28,13 @@
 - **EXPIRY-1 done** ([receipt](evidence/EXPIRY-1.md)): from the next deploy the 06:30 watchdog warns
   7 days before a Claude sign-in, the Serper credits or the OpenRouter key ends;
   `autopilot.sh status` shows the next one (live now). `EXPIRY-1-W1` after that deploy.
+- **HARNESS-4 done** ([receipt](evidence/HARNESS-4.md)): a paid bench or replay now stops at three
+  times its estimate and keeps what it finished. The PR-032 bench: 360 searches, 120 pages, 240
+  model calls at most.
 - **SERP-1** ([receipt](evidence/SERP-1.md)): a rerun with names for 29 stocks (812 searches) is
   yours to say; SERP-2 waits for your word.
-- **Next, in order:** `FIX-062-W1` after the deploy, then `EXPIRY-1-W1`; HARNESS-4 before the next
-  paid run. After the 14 Dec review: PR-020, PR-019,
+- **Next, in order:** `FIX-062-W1` after the deploy, then `EXPIRY-1-W1`. Next card: FIX-063 (the
+  first one not held). After the 14 Dec review: PR-020, PR-019,
   PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.
 - **Watches:** `FIX-061-W1` (Portfolio p50 under 2 s) from 12 Dec. `FIX-032-W1` (your probe) to
   31 Dec. Unread: `LOG-2-W2`, `W3`.
@@ -41,7 +44,8 @@
 - **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner cannot be switched off
   yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
 - **Git:** `origin/main` = `9e297e3` (CI green; deploy `739ce18c` SUCCESS 10 Dec 00:45 IST,
-  `/health` 200). FIX-062, PR-012, EXPIRY-1 and today's records wait for the next window (00:10 IST Fri 11 Dec).
+  `/health` 200). FIX-062, PR-012, EXPIRY-1,
+  HARNESS-4 and today's records wait for the next window (00:10 IST Fri 11 Dec).
 
 ## Waits for you
 

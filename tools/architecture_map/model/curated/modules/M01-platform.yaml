@@ -203,6 +203,7 @@ submodules:
       - scripts/reasoning_bench.py
       - scripts/role_bench.py
       - scripts/role_bench_collect.py
+      - scripts/spend_cap.py
     code: ["services/clients/llm_client.py::get_llm_client", "services/clients/llm_client.py::record_llm_call",
            "services/clients/llm_failures.py::classify_exception",
            "services/clients/llm_failures.py::classify_response"]

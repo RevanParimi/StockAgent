@@ -31,7 +31,8 @@ share of answers shown. When no model qualifies, or the best quality is the bott
 its scale, the role keeps its current model. (Stage 1's fresh review, R1 to R5.)
 
 Never part of the hermetic suite: `run` spends money, so it runs at the owner's word
-and makes no further call once its spend reaches --max-usd (one call may cross it).
+and makes no further call once its spend reaches --max-usd (one call may cross it);
+--estimate-usd sets that cap at three times the estimate instead (HARNESS-4).
 It runs where the key is, in production, and writes nothing there but its --out
 folder (BACKLOG B-41's guard, `quiet_run`). `sheet` and `decide` take --inputs when
 the run's inputs file is elsewhere (a run copied back): it must be the same inputs.
@@ -722,7 +723,10 @@ def main(argv=None) -> int:
     r.add_argument("--inputs", type=Path, required=True)
     r.add_argument("--models", nargs="+", default=list(CANDIDATES))
     r.add_argument("--out", type=Path)
-    r.add_argument("--max-usd", type=float, required=True)
+    spend = r.add_mutually_exclusive_group(required=True)
+    spend.add_argument("--max-usd", type=float, help="the cap itself")
+    spend.add_argument("--estimate-usd", type=float,
+                       help="what the run should cost; it stops at 3x (HARNESS-4)")
     s = sub.add_parser("sheet", help="write the blind sheet and its key")
     s.add_argument("--run", type=Path, required=True)
     s.add_argument("--inputs", type=Path, help="the run's inputs, if not at its inputs_path")
@@ -735,7 +739,9 @@ def main(argv=None) -> int:
     a = p.parse_args(argv)
     if a.cmd == "run":
         out = a.out or REPO / "analysis_data" / "pr012" / f"run-{datetime.now():%Y-%m-%d-%H%M}"
-        return run(a.inputs, a.models, out, a.max_usd)
+        from scripts.spend_cap import FACTOR
+        max_usd = a.max_usd if a.max_usd is not None else FACTOR * a.estimate_usd
+        return run(a.inputs, a.models, out, max_usd)
     meta = json.loads((a.run / "meta.json").read_text(encoding="utf-8"))
     inputs = json.loads((a.inputs or Path(meta["inputs_path"])).read_text(encoding="utf-8"))
     if digest(inputs) != meta["inputs_digest"]:

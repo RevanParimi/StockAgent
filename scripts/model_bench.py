@@ -39,6 +39,7 @@ except Exception:
 
 from services.clients.llm_client import get_async_llm_client
 from services.api.routes import ui_data as U
+from scripts.spend_cap import SpendCapReached, spend_cap
 
 # OpenRouter ids + price ($ per 1M tokens: in, out) — from openrouter.ai/api/v1/models
 PRICES: dict[str, tuple[float, float]] = {
@@ -166,20 +167,33 @@ def score(turn: dict, expects_tools: bool) -> dict:
 async def main():
     client = get_async_llm_client()
     rows = []
-    for model in MODELS:
-        for label, q, expects in BATTERY:
+    turns = [(model, label, q, expects) for model in MODELS for label, q, expects in BATTERY]
+    # HARNESS-4: a turn is about 3 model calls and 4 Serper searches (each news
+    # search sends 2 or 3 wordings), and falls back to about 2 Tavily pages when
+    # Serper gives nothing. The run stops at 3x any of these.
+    with spend_cap(model_calls=3 * len(turns), serper_searches=4 * len(turns),
+                   tavily_pages=2 * len(turns)) as cap:
+        for model, label, q, expects in turns:
             tag = f"{model.split('/')[-1]:24} {label:11}"
             try:
                 turn = await asyncio.wait_for(run_turn(client, model, q), timeout=120)
+                if cap.stopped:                 # reached inside a tool: the turn is partial
+                    break
                 s = score(turn, expects)
                 turn["scores"] = s
                 rows.append(turn)
                 print(f"[ok]  {tag} lat={turn['latency']:5.1f}s tools={turn['tool_calls_made']} "
                       f"broken={s['broken']} fab={s['fabs']} brk={s['bracket']} fmt={s['fmt']} skip={s['skipped']} "
                       f"cost=${s['cost']:.5f}")
+            except SpendCapReached:
+                break                           # the rows so far are written below
             except Exception as exc:
                 rows.append({"model": model, "message": q, "error": str(exc)[:160]})
                 print(f"[ERR] {tag} {str(exc)[:120]}")
+        # A tool's thread that a timed-out turn left behind stays under the cap.
+        await asyncio.get_running_loop().shutdown_default_executor()
+    if cap.stopped:
+        print(cap.stopped)
 
     # Aggregate per model
     print("\n" + "=" * 96)

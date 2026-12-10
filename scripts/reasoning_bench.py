@@ -41,6 +41,7 @@ except Exception:
 
 from services.clients.llm_client import JSON_MODE_EXTRA_BODY, get_async_llm_client
 from core.intelligence.rl.agents.feedback_agent import VALID_MISS_FACTOR_RE
+from scripts.spend_cap import SpendCapReached, spend_cap
 
 # OpenRouter ids + list price ($/1M in, out) — verified 2026-10-22 via /api/v1/models
 PRICES: dict[str, tuple[float, float]] = {
@@ -195,23 +196,28 @@ async def run_one(client, model: str, prompt: str) -> dict:
 async def main() -> None:
     client = get_async_llm_client()
     rows = []
-    for model in MODELS:
-        for task, prompt, scorer in TASKS:
-            for trial in range(TRIALS):
-                tag = f"{model.split('/')[-1]:22} {task:8} #{trial + 1}"
-                try:
-                    r = await asyncio.wait_for(run_one(client, model, prompt), timeout=120)
-                    checks = scorer(r["parsed"]) if r["json_ok"] else {}
-                    all_ok = r["json_ok"] and all(checks.values())
-                    rows.append({"model": model, "task": task, "trial": trial,
-                                 **r, "checks": checks, "all_ok": all_ok})
-                    fails = [k for k, v in checks.items() if not v]
-                    print(f"[{'ok ' if all_ok else 'BAD'}] {tag} lat={r['latency']:5.1f}s "
-                          f"cost=${r['cost']:.5f} json={r['json_ok']} fails={fails or '-'}")
-                except Exception as exc:
-                    rows.append({"model": model, "task": task, "trial": trial,
-                                 "error": str(exc)[:200]})
-                    print(f"[ERR] {tag} {str(exc)[:110]}")
+    jobs = [(model, task, prompt, scorer, trial) for model in MODELS
+            for task, prompt, scorer in TASKS for trial in range(TRIALS)]
+    with spend_cap(model_calls=len(jobs)) as cap:     # HARNESS-4: stops at 3x
+        for model, task, prompt, scorer, trial in jobs:
+            tag = f"{model.split('/')[-1]:22} {task:8} #{trial + 1}"
+            try:
+                r = await asyncio.wait_for(run_one(client, model, prompt), timeout=120)
+                checks = scorer(r["parsed"]) if r["json_ok"] else {}
+                all_ok = r["json_ok"] and all(checks.values())
+                rows.append({"model": model, "task": task, "trial": trial,
+                             **r, "checks": checks, "all_ok": all_ok})
+                fails = [k for k, v in checks.items() if not v]
+                print(f"[{'ok ' if all_ok else 'BAD'}] {tag} lat={r['latency']:5.1f}s "
+                      f"cost=${r['cost']:.5f} json={r['json_ok']} fails={fails or '-'}")
+            except SpendCapReached:
+                break                                 # the rows so far are written below
+            except Exception as exc:
+                rows.append({"model": model, "task": task, "trial": trial,
+                             "error": str(exc)[:200]})
+                print(f"[ERR] {tag} {str(exc)[:110]}")
+    if cap.stopped:
+        print(cap.stopped)
 
     print("\n" + "=" * 100)
     print(f"{'MODEL':26} {'runs':>4} {'errs':>4} {'json%':>6} {'pass%':>6} "

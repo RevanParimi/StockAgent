@@ -371,6 +371,7 @@ def main(argv=None) -> int:
         return 0
 
     from backend.shared.pipeline.signal_aggregator import SignalAggregator
+    from scripts.spend_cap import SpendCapReached, spend_cap
     from services.data.stores.run_logger import log_llm_call
     probe = SignalAggregator.__new__(SignalAggregator)  # no client: blocks only
     jobs = []
@@ -394,13 +395,18 @@ def main(argv=None) -> int:
         try:
             return call_arm(SignalAggregator, log_llm_call, settings, keys, ticker, company,
                             outputs, weights, arm, pairs[arm])
+        except SpendCapReached:  # swallow-ok: not sent; `cap.stopped` is printed below
+            return None
         except Exception:  # swallow-ok: the row's arm is counted as failed (None); the run goes on
             return None
 
-    with ThreadPoolExecutor(max_workers=WORKERS) as pool:
+    # HARNESS-4: the estimate is one call an arm; with the SDK's retries, it stops at 3x.
+    with spend_cap(model_calls=calls) as cap, ThreadPoolExecutor(max_workers=WORKERS) as pool:
         futures = [(job, arm, pool.submit(run_job, job, arm)) for job in jobs for arm in ARMS]
         for job, arm, fut in futures:
             job[0][arm] = fut.result()
+    if cap.stopped:
+        print(f"{cap.stopped}: the arms not sent count as failed below")
 
     floor = float(settings.DISCOVERY_MIN_CONVICTION)
     rows = [job[0] for job in jobs]

@@ -365,6 +365,64 @@ class TestDryRun:
         assert saved["summary"]["stocks"] == 1
         assert "RULE:" in capsys.readouterr().out
 
+    def test_a_run_stops_at_three_times_its_plan_and_keeps_what_it_finished(
+            self, stubbed_world, monkeypatch, tmp_path, capsys):
+        # HARNESS-4. Three stocks plan 12 model calls, so the cap is 36. The
+        # model is a real client on a fake wire; from the second stock on, each
+        # arm retries far past its one call, as a runaway would.
+        import httpx
+        from openai import OpenAI
+
+        sent, out = [], tmp_path / "bench.json"
+        kept_during_the_second_stock = []
+        mid_run_summary = {}
+
+        def wire(request):
+            sent.append(1)
+            return httpx.Response(200, json={
+                "id": "x", "object": "chat.completion", "created": 0, "model": "m",
+                "choices": [{"index": 0, "finish_reason": "stop",
+                             "message": {"role": "assistant", "content": "{}"}}]})
+        client = OpenAI(api_key="k", base_url="http://model.invalid/v1",
+                        http_client=httpx.Client(transport=httpx.MockTransport(wire)))
+
+        class Calls(_Analyst):
+            def run(self, query, bundle, sector, run_id="", sector_question=None):
+                if query.ticker != "ONE" and not kept_during_the_second_stock:
+                    saved_now = json.loads(out.read_text(encoding="utf-8"))
+                    kept_during_the_second_stock.extend(saved_now["rows"])
+                    mid_run_summary.update(saved_now["summary"])
+                for _ in range(1 if query.ticker == "ONE" else 20):
+                    try:
+                        client.chat.completions.create(
+                            model="m", messages=[{"role": "user", "content": "q"}])
+                    except Exception:      # the analyst never raises
+                        return {}
+                return super().run(query, bundle, sector, run_id=run_id)
+
+        monkeypatch.setattr("core.intelligence.rl.workflows.sector_router.get_orchestrator",
+                            lambda key: _Orchestrator())
+        monkeypatch.setattr("backend.shared.pipeline.unified_analyst.UnifiedAnalyst", Calls)
+        assert B.main(["--yes", "--symbols", "ONE,TWO,THREE", "--out", str(out)]) == 1
+
+        assert len(sent) == 36                                # not one past the cap
+        saved = json.loads(out.read_text(encoding="utf-8"))
+        assert [r["symbol"] for r in saved["rows"]] == ["ONE"]   # the cut stock is left out
+        assert set(saved["rows"][0]["arms"]) == {"A", "A2", "B", "C"}
+        assert [r["symbol"] for r in kept_during_the_second_stock] == ["ONE"]
+        assert saved["summary"]["outcome"] == (
+            "not decided: the run stopped at 36 model calls, the cap "
+            "(3x the estimate of 12), with 1 of 3 stocks done")
+        assert "RULE: not decided" in capsys.readouterr().out
+        # Neither file reads as a decision: not the cut one, nor one left behind
+        # by a dropped session half way.
+        assert (saved["summary"]["b_ready"], saved["summary"]["c_goes"]) == (False, False)
+        assert mid_run_summary["outcome"] == "not decided: in progress, 1 of 3 stocks done"
+        assert (mid_run_summary["b_ready"], mid_run_summary["c_goes"]) == (False, False)
+
+    def test_the_plan_s_estimate_is_what_it_prints(self):
+        assert B.estimate(20) == {"serper_searches": 120, "tavily_pages": 40, "model_calls": 80}
+
 
 # ---------------------------------------------------------------------------
 # The coverage read

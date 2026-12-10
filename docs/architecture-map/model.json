@@ -2257,13 +2257,14 @@
   },
   {
    "imports": [
+    "scripts/spend_cap.py",
     "services/data/stores/run_logger.py",
     "src/backend/shared/config/settings/__init__.py",
     "src/backend/shared/pipeline/signal_aggregator.py",
     "src/backend/shared/pipeline/unified_analyst.py",
     "src/backend/shared/schemas/pipeline.py"
    ],
-   "lines": 416,
+   "lines": 422,
    "owner": "M3.3",
    "path": "scripts/fix042_replay.py"
   },
@@ -2305,6 +2306,7 @@
     "core/config/settings/__init__.py",
     "core/intelligence/rl/workflows/sector_router.py",
     "scripts/lenses/coverage_report.py",
+    "scripts/spend_cap.py",
     "services/clients/tavily_fetcher.py",
     "services/data/context/bundle_builder.py",
     "services/data/context/lenses.py",
@@ -2313,7 +2315,7 @@
     "src/backend/shared/pipeline/unified_analyst.py",
     "src/backend/shared/pipeline/verdict_shadow.py"
    ],
-   "lines": 487,
+   "lines": 517,
    "owner": "M2.2",
    "path": "scripts/lenses/bench.py"
   },
@@ -2353,10 +2355,11 @@
   },
   {
    "imports": [
+    "scripts/spend_cap.py",
     "services/api/routes/ui_data.py",
     "services/clients/llm_client.py"
    ],
-   "lines": 215,
+   "lines": 229,
    "owner": "M1.5",
    "path": "scripts/model_bench.py"
   },
@@ -2371,9 +2374,10 @@
   {
    "imports": [
     "core/intelligence/rl/agents/feedback_agent.py",
+    "scripts/spend_cap.py",
     "services/clients/llm_client.py"
    ],
-   "lines": 246,
+   "lines": 252,
    "owner": "M1.5",
    "path": "scripts/reasoning_bench.py"
   },
@@ -2394,11 +2398,12 @@
     "core/portfolio/cases.py",
     "core/portfolio/explain.py",
     "core/portfolio/plain_words.py",
+    "scripts/spend_cap.py",
     "services/clients/llm_client.py",
     "services/clients/llm_failures.py",
     "src/backend/shared/schemas/events.py"
    ],
-   "lines": 763,
+   "lines": 769,
    "owner": "M1.5",
    "path": "scripts/role_bench.py"
   },
@@ -2456,6 +2461,12 @@
    "lines": 182,
    "owner": "M10.3",
    "path": "scripts/seed_fixture_ui.py"
+  },
+  {
+   "imports": [],
+   "lines": 110,
+   "owner": "M1.5",
+   "path": "scripts/spend_cap.py"
   },
   {
    "imports": [],
@@ -5625,7 +5636,8 @@
       "scripts/model_bench.py",
       "scripts/reasoning_bench.py",
       "scripts/role_bench.py",
-      "scripts/role_bench_collect.py"
+      "scripts/role_bench_collect.py",
+      "scripts/spend_cap.py"
      ],
      "id": "M1.5",
      "logic": [
@@ -5684,6 +5696,7 @@
       "scripts/reasoning_bench.py",
       "scripts/role_bench.py",
       "scripts/role_bench_collect.py",
+      "scripts/spend_cap.py",
       "services/clients/__init__.py",
       "services/clients/llm_client.py",
       "services/clients/llm_failures.py",
@@ -11425,7 +11438,7 @@
   ]
  },
  "stamp": {
-  "commit": "a0cd0270357dfdf0f56991fc085fedeb786b8cae",
+  "commit": "adc574fe2809e4548882c9d3afb8d6c802c8dca6",
   "uncommitted_code": true
  },
  "stores": [

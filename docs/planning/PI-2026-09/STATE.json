@@ -10,7 +10,7 @@
   },
   "active_task": "PR-012",
   "next_task": "PR-012",
-  "next_phase": "10 Dec (1210-0903-p4): FIX-059-W1 passed; the 7 Dec rerun was NOT run and must not be without the owner's new word (HANDOFF 'Waits for you', B-256). Next: PR-012's blind Opus judge and decide (owner's word of 9 Dec, CLAUDE.md section 9; the judge must not open the key), then EXPIRY-1 (no STATE task yet), HARNESS-4 before the next paid run. After the Fri 11 Dec 00:10 deploy read FIX-062-W1 first. HANDOFF Now.",
+  "next_phase": "10 Dec (1210-0909-p5): PR-012 HANDED OVER at the context budget, in progress. The blind Opus judge scored; the rule picks v4.1-flash-1017 for all three roles. Code and tests are built, UNCOMMITTED in the checkout on story/PR-012 (11 files and new tests/unit/test_role_models_pr012.py). Next, on Opus: the receipt's phase 5, 'Next, in order': documents, map and both pages, guards, full suite, commit on the branch, review_required, checkout back to main (no push happens until then). Then its fresh review. After the Fri 11 Dec 00:10 deploy: FIX-062-W1. HANDOFF Now.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-062-W1", "story": "FIX-062", "due_ist": "after the deploy that carries FIX-062 (the 00:10 window of Fri 11 Dec at the earliest); deadline Mon 14 Dec 2026", "status": "pending", "check": "Read-only, anonymous (evidence/FIX-062.md), base https://stockagent-ai.up.railway.app: (a) curl -sD - -o /dev/null <base>/portfolio.jsx has cache-control: no-cache, and the same with If-None-Match set to its etag answers 304; (b) <base>/sw.js names VERSION v20 and its etag is not \"1e54be9b17f4277063bb2129519e7155\" (v19's); (c) on the code-server, once, from StockAgent: node analysis_data/fix062/live_open.mjs (a phone-size profile seeded 10 Dec holding sa-shell-v19; the run upgrades it): moves reach /?app=v20, caches hold sa-shell-v20 and no v19, and its screenshot shows the app, not a blank page. Pass: all three. Fail: a FIX card at P0 if the app is blank.", "trigger": "The first continue after the deploy (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/FIX-062.md ('Production' section) and STATE/HANDOFF"},
@@ -4783,7 +4783,7 @@
       "points": 3,
       "priority": "P2",
       "scope": "planned",
-      "status": "blocked",
+      "status": "in_progress",
       "origin": "docs/audit/2026-10-11-product-results-review.md",
       "depends_on": [
         "PR-007"
@@ -4798,7 +4798,7 @@
         "status": "not_started",
         "evidence": null
       },
-      "blocked_reason": "The owner's 10 blind scores (owner's step): the sheet went to the owner's app 9 Dec 05:55 IST (analysis_data/pr012/run-2026-12-09-0542/blind-sheet.md; its key beside it, unopened). The bench ran in production at the owner's 8 Dec word (634f6de on story/PR-012, under B-41's guard for run: 240 calls, 0 errors, $0.0927; production wrote nothing). Next, with the scores: scores.json, decide --scores, each role's setting (events and brief point to v4.1-flash-1017 before scores), then one fresh review of stage 2's code and the config. Receipt: stage 2, phase 4."
+      "blocked_reason": null
     },
     {
       "id": "HARNESS-2",
@@ -6685,6 +6685,7 @@
     {"date": "2026-12-10", "event": "HARNESS-3 DONE (the safety rails as a PreToolUse hook: no force push, no recursive delete outside scratch, no production delete without a backup receipt), light lane, accepted without a fresh-session review (autopilot 1210-0622-p1 built it, 1210-0652-p2 finished it, Sonnet 5.5; evidence/HARNESS-3.md; code in the autopilot repo, commit ae367c7, pushed). Opus check 1 said not ready (13 findings), check 2 ready, its small gaps fixed and the delta checked ready; 33 tests; 48,107 past commands replayed with no new refusal from the last fixes."},
     {"date": "2026-12-10", "event": "FIX-062 filed from the owner's inbox (P1, light, next): a deploy never reaches phones; code waits on branch story/FIX-062 (33ca3ea) for its Opus check, suite and merge."},
     {"date": "2026-12-10", "event": "FIX-062 DONE (a deploy reaches phones on the first open: no-cache headers, network-first sw.js v20; closes B-179), light lane, accepted without a fresh-session review (a manual session built it, autopilot 1210-0742-p3 finished it, Sonnet 5.5; evidence/FIX-062.md). Finishing found three more faults, one that left the page itself old. Opus check: nothing blocking; B-255. FIX-062-W1 after the deploy."},
-    {"date": "2026-12-10", "event": "FIX-059-W1 PASSED, FIX-059 verified in production (autopilot 1210-0903-p4, Opus 5.5, read-only; evidence/FIX-059-review.md 'Production'): 43 of 43 rows ok, the 9 Dec review 42 of 43, none gated. The 7 Dec review rerun (owner, 9 Dec) was NOT run: 8 Dec's session has been reviewed since, so 'oldest first' no longer holds, and it would feed the next decisions on 28 held stocks, rewrite 7 Dec's records and send messages; the owner is asked again (B-256). B-156: email is delivered again since 9 Dec."}
+    {"date": "2026-12-10", "event": "FIX-059-W1 PASSED, FIX-059 verified in production (autopilot 1210-0903-p4, Opus 5.5, read-only; evidence/FIX-059-review.md 'Production'): 43 of 43 rows ok, the 9 Dec review 42 of 43, none gated. The 7 Dec review rerun (owner, 9 Dec) was NOT run: 8 Dec's session has been reviewed since, so 'oldest first' no longer holds, and it would feed the next decisions on 28 held stocks, rewrite 7 Dec's records and send messages; the owner is asked again (B-256). B-156: email is delivered again since 9 Dec."},
+    {"date": "2026-12-10", "event": "PR-012 stage 2, phase 5 (autopilot 1210-0909-p5, Opus 5.5; evidence/PR-012-implementation.md, PR-012-bench.md): a blind Opus judge scored the sheet (a model, not the owner, at the owner's 9 Dec word); the rule picks deepseek-v4.1-flash-1017 for explain, events and brief. Settings (events.model new, advisor.narrate_model, cost rates of 10 Dec) and tests built, uncommitted on story/PR-012; handed over at the context budget before the documents, map, guards and full suite. B-257 filed."}
   ]
 }

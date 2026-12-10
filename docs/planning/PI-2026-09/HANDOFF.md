@@ -19,14 +19,18 @@
   (B-13); weekly reminders (SA-007, B-193, B-194).
 - **SA-042's witness works:** `rl_daily_review` pinged 9 Dec 17:37 IST (a fail ping, 42/43: ACE,
   B-253), which closes your setup step; `SA-042-W1` keeps its 7 days.
-- **PR-012's bench ran, 9 Dec** ([receipt](evidence/PR-012-implementation.md)): 240 calls, **$0.09**,
-  production wrote nothing. **Blocked on the blind scores**: your word of 9 Dec is a blind Opus
-  judge (the receipt will say a model judged).
-- **Your 9 Dec words still to act on:** PR-012's judge; EXPIRY-1 (light). CLAUDE.md section 9.
+- **PR-012: the blind Opus judge scored, 10 Dec; the rule picks `deepseek-v4.1-flash-1017` for all
+  three roles** ([report](evidence/PR-012-bench.md)): purchase sentences 3.3 of 5 (today's model 2.8),
+  filings read right 124 of 153 (today 106), the brief always usable. **In progress, handed over at
+  the context budget:** settings and tests built, **uncommitted in the checkout, on `story/PR-012`**.
+  Left: documents, map, guards, full suite, commit, checkout back to `main`
+  ([receipt](evidence/PR-012-implementation.md), phase 5, "Next, in order"); then a fresh review.
+  **The runner pushes nothing until the checkout is clean on `main`.**
+- **Your 9 Dec word still to act on:** EXPIRY-1 (light). CLAUDE.md section 9.
 - **SERP-1** ([receipt](evidence/SERP-1.md)): a rerun with names for 29 stocks (812 searches) is
   yours to say before the credits lapse (about 12 Dec); SERP-2 waits for your word.
-- **Next, in order:** `FIX-062-W1` after the deploy; PR-012's
-  judge and `decide`; EXPIRY-1; HARNESS-4 before the next paid run. After the 14 Dec review: PR-020, PR-019,
+- **Next, in order:** finish PR-012's build, then its fresh review; `FIX-062-W1` after the deploy;
+  EXPIRY-1; HARNESS-4 before the next paid run. After the 14 Dec review: PR-020, PR-019,
   PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.
 - **Watches:** `FIX-061-W1` (Portfolio p50 under 2 s) from 12 Dec. `FIX-032-W1` (your probe) to
   31 Dec. Unread: `LOG-2-W2`, `W3`.

@@ -7,6 +7,14 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 10 Dec 2026 (autopilot 1210-1908-p7): FIX-063
+
+- **FIX-063 built, waits for its fresh review** (decision path; [receipt](evidence/FIX-063.md), **Phase 5**,
+  "Review input"): `9430a22c` on `story/FIX-063`, not merged; full suite, proof and guards pass. Tried
+  read-only on a copy of production's files: it writes the 17 missing rows and corrects MATANGI (mixed to
+  strong). **Next:** a session that built none of it reviews it, then merges, runs the suite and sets `done`.
+  Nothing is uncommitted, so the 00:10 push is free. After the deploy `FIX-063-W1` runs the rebuild.
+
 ## Moved 10 Dec 2026 (autopilot 1210-1157-p8): PR-012
 
 - **PR-012: the blind Opus judge scored, 10 Dec; the rule picks `deepseek-v4.1-flash-1017` for all

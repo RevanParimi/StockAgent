@@ -1,13 +1,14 @@
-# Current handoff - 2026-12-10 (FIX-063 waits for its review; FIX-062, PR-012, EXPIRY-1 wait for the 00:10 push)
+# Current handoff - 2026-12-10 (FIX-063 done; it, FIX-062, PR-012 and EXPIRY-1 wait for the 00:10 push)
 
 ## Now
 
-- **FIX-063 built, waits for its fresh review** (decision path; [receipt](evidence/FIX-063.md), **Phase 5**,
-  "Review input"): `9430a22c` on `story/FIX-063`, not merged; full suite, proof and guards pass. Tried
-  read-only on a copy of production's files: it writes the 17 missing rows and corrects MATANGI (mixed to
-  strong). **Next:** a session that built none of it reviews it, then merges, runs the suite and sets `done`.
-  Nothing is uncommitted, so the 00:10 push is free. After the deploy `FIX-063-W1` runs the rebuild.
-- **B-167's trigger is met** (the IPO refresh failed 3 times on 3 and 4 Dec, no alert): a card after FIX-063.
+- **FIX-063 done** ([review](evidence/FIX-063-review.md)): every closed IPO now gets its post-close
+  verdict, on its final book only. Replayed over production's copied files: 39 of 39 issues get one
+  row the evening after the close. **On main, not pushed.** **First thing after the deploy,
+  `FIX-063-W1`:** the rebuild of the 18 missed rows, best before 08:00 IST Fri 11 Dec, while four of
+  those issues are still not listed.
+- **B-167's trigger is met** (the IPO refresh failed 3 times on 3 and 4 Dec, no alert): the next card,
+  with B-259 (b).
 - **FIX-059 works in production** ([receipt](evidence/FIX-059-review.md)): 43 of 43 analyses since the
   deploy read fundamentals `ok`; the 9 Dec review did 42 of 43, none gated. **The 7 Dec rerun was not
   run:** 8 Dec has been reviewed since, so it would now mix days (B-256); the owner chose to leave
@@ -22,7 +23,8 @@
 - **Triage 10 Dec, 12 causes, no P0:** `GET /portfolio` slow x2 (FIX-061, deployed since); SBIN.NS
   no data from Yahoo for 3 minutes x3 (noise); ACE skipped by the 9 Dec review, added the evening
   before, x2 (B-253); one feedback lesson with an unknown category (B-254); sector keys missing
-  (B-13); weekly reminders (SA-007, B-193, B-194).
+  (B-13); weekly reminders (SA-007, B-193, B-194). **18:30 read: 1 cause**, the daily error-backlog
+  notice with a new count (B-194 again).
 - **SA-042's witness works:** `rl_daily_review` pinged 9 Dec 17:37 IST (a fail ping, 42/43: ACE,
   B-253), which closes your setup step; `SA-042-W1` keeps its 7 days.
 - **PR-012 done** ([review](evidence/PR-012-review.md), "Stage 2"; [bench](evidence/PR-012-bench.md)): from the
@@ -39,8 +41,8 @@
   model calls at most.
 - **SERP-1** ([receipt](evidence/SERP-1.md)): a rerun with names for 29 stocks (812 searches) is
   yours to say; SERP-2 waits for your word.
-- **Next, in order:** `FIX-062-W1` after the deploy, then `EXPIRY-1-W1`. FIX-063's review
-  comes first. After the 14 Dec review: PR-020, PR-019,
+- **Next, in order, after the deploy:** `FIX-063-W1`'s rebuild, `FIX-062-W1`, `EXPIRY-1-W1`; then
+  B-167's card. After the 14 Dec review: PR-020, PR-019,
   PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.
 - **Watches:** `FIX-061-W1` (Portfolio p50 under 2 s) from 12 Dec. `FIX-032-W1` (your probe) to
   31 Dec. Unread: `LOG-2-W2`, `W3`.
@@ -51,7 +53,7 @@
   yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
 - **Git:** `origin/main` = `9e297e3` (CI green; deploy `739ce18c` SUCCESS 10 Dec 00:45 IST,
   `/health` 200). FIX-062, PR-012, EXPIRY-1,
-  HARNESS-4, `93c128e1` and today's records wait for the next window (00:10 IST Fri 11 Dec).
+  HARNESS-4, FIX-063 and today's records wait for the next window (00:10 IST Fri 11 Dec).
 
 ## Waits for you
 
@@ -59,7 +61,7 @@
   `close_source` refusal **not built** (recommended no); Serper's pack **expires 10 Jun 2027**, your
   date (B-88); the OpenRouter limit **not now** (B-197, parked); the 2027 NSE holidays **checked on
   30 or 31 Dec** (`B-103-W1`); the IPO verdict gate **extended to 31 Mar 2027**, verdicts dark,
-  B-168 fixed first (FIX-063, in hand).
+  B-168 fixed first (FIX-063, done).
 - **Email works again (B-156 closed):** all 9 emails of 9 and 10 Dec were accepted. Nothing to do.
 - **Claude sign-ins:** a ends 4 Jan 2027, b 7 Jan (read 10 Dec; b was renewed). Nothing to do now:
   you are warned from 28 Dec.

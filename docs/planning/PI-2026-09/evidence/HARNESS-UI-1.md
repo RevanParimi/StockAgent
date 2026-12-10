@@ -36,7 +36,50 @@ matched counts and cost on all 26 nights from 16 Nov. Found and fixed, each with
 that starts before 18:00 is on no night; the log has no plain-words task title, so slice 2 shows the task id, the
 step and the first line of what was done; the page must clip a session that runs past 08:00.
 
+## Slice 2 — the page on real data (autopilot `1211-0208-p3`, Sonnet 5.5, 11 Dec 2026)
+
+**Built** (in `/home/coder/project/autopilot`):
+
+- `ui/server.py`: standard library only, 127.0.0.1, one request at a time, fixed list of files, log read-only,
+  nothing loaded from any other site. Running in tmux `tonight-ui` on port **8768** (8767 still serves the
+  mock-up until slice 4). Nothing starts it at boot yet (slice 4).
+- `ui/web/`: the locked design's page. Headline, needs you (opens in full), failed, cost, highest context, the
+  three rings, the night's bars (context, cost, tool calls; coloured by work, result or model), the sessions.
+  All stored text is put on the page as text.
+- `ui/web/logic.js`: the page's sums, with no screen code, so tests run them in node. Rules in `ui/RULES.md`.
+- The font stays outside the public repository (read from `harness-ui/fonts/`).
+
+**On real data:** the nights of 8, 9 and 10 Dec match SQL written separately (sessions, cost, highest context,
+number over budget). Browser at 1440 and 390 px: no console errors, no request to any other site, no sideways
+scroll. An invented night with a failure, two questions, a running session and hostile text: shown as text.
+
+**Found by looking at my own screenshots, fixed with a failing test first** (the housekeeping note and the
+finished rule): "4 of 4 tasks finished" counted "slice 1 of 4 done" as the task done; three cards repeated
+"Box check clear" as their note. And opening a question moved the whole grid (layout, seen fixed in the browser).
+
+**Opus check** (subagent, `opus` at xhigh, thread cap 100 in its brief): "accept after fixes". Its own SQL matched
+the totals. Six faults, each fixed with a test that failed first (number 5 and 6 below also seen in the browser):
+
+1. "triage + X-1" and "X-1" counted as two tasks (9 Dec read 6 of 7; it is 6 of 6).
+2. A session past 08:00 was shown cut at 08:00 (79 minutes read as 18).
+3. "Nothing needs you" covered only that night's questions without saying so; six older ones were open. It now
+   says "new". Older questions are not carried forward: many are answered without a later summary and would
+   stay for ever.
+4. The chart drew a small bar for a figure never recorded. It draws none now and says how many.
+5. "No session running" came from a log up to 30 minutes old: it now says the time of the reading, on phone too.
+6. `?night=20261210` was accepted and showed "Invalid Date". Only `YYYY-MM-DD` now.
+
+Also taken from it: a part named by a letter ("step B") does not finish a task; the security header allows no
+inline style; wording; `INBOX.md` (the owner's requests) is now ignored by the public repository.
+
+**Left for slice 4** (its nits): the "Budget 200K" label can collide with a bar's label; push arrows can sit
+under bars; the glass is redrawn on every width change.
+
+### Slice 2, checks
+Commit `2502d72` in `agent-harness`, pushed. All 532 harness tests pass on it (310 s). The browser checks ran
+on the same code (the commit differs only by test wording). The fixes after the Opus check were not sent back to
+it. No file of this product changed. Accepted without a fresh-session review (light lane).
+
 ## Next
 
-Slice 2: the page on real data (headline, needs you, failed, cost, context, rings, night bars, sessions), in the
-locked design (`/home/coder/project/harness-ui/`), a small standard-library server bound to 127.0.0.1.
+Slice 3: filters, hours, search, earlier nights, session detail.

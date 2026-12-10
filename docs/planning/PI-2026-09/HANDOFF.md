@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-11 (night's deploy live; HARNESS-UI-1 slice 1 done)
+# Current handoff - 2026-12-11 (night's deploy live; the Tonight page can be opened)
 
 ## Now
 
@@ -10,8 +10,10 @@
   A second dry run finds none. `FIX-063-W1` stays open from Sat 12 Dec.
 - **A deploy now reaches phones, seen live** (`FIX-062-W1` passed): an old phone profile upgraded
   itself on first open and showed the app.
-- **HARNESS-UI-1, slice 1 of 4 done** ([receipt](evidence/HARNESS-UI-1.md)): the night's data for the
-  Tonight page, from the harness log, matching SQL. Nothing to open yet: the page is slice 2.
+- **HARNESS-UI-1, slice 2 of 4 done** ([receipt](evidence/HARNESS-UI-1.md)): **the Tonight page is up
+  on real data** at `<code-server address>/proxy/8768/`. Not yet: filters, earlier nights, session
+  detail (slice 3); phone polish, the design review, start at boot (slice 4). Until then a restart
+  of the box stops it. Nothing uncommitted; no check owed.
 - **FIX-059 works in production** ([receipt](evidence/FIX-059-review.md)): 43 of 43 analyses since the
   deploy read fundamentals `ok`; the 9 Dec review did 42 of 43, none gated. **The 7 Dec rerun was not
   run:** 8 Dec has been reviewed since, so it would now mix days (B-256); the owner chose to leave
@@ -29,8 +31,8 @@
 - **SERP-1** ([receipt](evidence/SERP-1.md)): a rerun with names for 29 stocks (812 searches) is
   yours to say; SERP-2 waits for your word.
 - **Next, in order:** `EXPIRY-1-W1` (after 06:30 IST Fri 11 Dec) and `FIX-064-W1` (after 08:00);
-  `FIX-063-W1` from Sat 12; then **[HARNESS-UI-1](stories/HARNESS-UI-1.md)** slice 2, the page on real
-  data. After the 14 Dec review: PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read.
+  `FIX-063-W1` from Sat 12; then **[HARNESS-UI-1](stories/HARNESS-UI-1.md)** slice 3 (filters, hours,
+  search, earlier nights, session detail). After the 14 Dec review: PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read.
 - **Watches:** `FIX-061-W1` (Portfolio p50 under 2 s) from 12 Dec. `FIX-032-W1` (your probe) to
   31 Dec. Unread: `LOG-2-W2`, `W3`.
 - **Deployed 3 Dec:** FIX-047, SHADOW-1 (nothing bought; `W1` 7 Dec, `R1` 4 Apr 2027; B-151).
@@ -38,8 +40,8 @@
   (B-149 before its 1 Jan read). Switching SHADOW-1 or FLOOR-2 on needs your word.
 - **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner cannot be switched off
   yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
-- **Git:** `origin/main` = `8bf4d1b` (CI green, read 11 Dec; deployed). This phase's records are on
-  `main` for the runner's next push.
+- **Git:** `origin/main` = `10cd802`, records only on top of the deployed `8bf4d1b` (CI green, read
+  11 Dec 02:45). This phase's records are on `main` for the runner's next push.
 
 ## Waits for you
 

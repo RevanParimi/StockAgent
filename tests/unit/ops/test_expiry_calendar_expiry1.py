@@ -257,7 +257,9 @@ def test_the_shipped_calendar_holds_what_the_owner_named():
     by_id = {i.id: i for i in items}
     assert {"serper_credits", "claude_signin_a", "claude_signin_b"} <= set(by_id)
     assert by_id["claude_signin_a"].signin == "a" and by_id["claude_signin_b"].signin == "b"
-    assert by_id["serper_credits"].basis.startswith("estimated")
+    # The owner's date (10 Dec 2026: credits bought that day, valid 6 months), not an estimate.
+    assert by_id["serper_credits"].basis.startswith("the owner's date")
+    assert str(by_id["serper_credits"].expires) == "2027-06-10"
 
 
 def test_the_watchdog_runs_it_every_day_and_tells_the_owner():

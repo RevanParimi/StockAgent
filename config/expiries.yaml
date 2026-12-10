@@ -20,9 +20,9 @@ items:
     title: Serper search credits
     expires: 2027-06-10
     basis: >
-      estimated: the balance rose by about 50,000 on 10 Dec 2026 and a pack
-      is valid for 6 months. Serper's answer gives no date; read it on its site.
-      Credits left from the earlier pack are thought to lapse about 12 Dec 2026.
+      the owner's date (10 Dec 2026): credits bought that day, valid 6 months.
+      Serper's answer gives no date. Credits left from the earlier pack are
+      thought to lapse about 12 Dec 2026.
     action: >
       Buy credits at serper.dev before it. Searches are refused at 0.
 

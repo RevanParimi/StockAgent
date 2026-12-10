@@ -4,8 +4,8 @@
 
 - **FIX-059 works in production** ([receipt](evidence/FIX-059-review.md)): 43 of 43 analyses since the
   deploy read fundamentals `ok`; the 9 Dec review did 42 of 43, none gated. **The 7 Dec rerun was not
-  run:** 8 Dec has been reviewed since, so it would now mix days (B-256; "Waits for you"). Do not run
-  it without the owner's new word.
+  run:** 8 Dec has been reviewed since, so it would now mix days (B-256); the owner chose to leave
+  it (10 Dec).
 - **FIX-062 done** ([receipt](evidence/FIX-062.md)): a deploy now reaches phones on the first
   open. Finishing it found the page itself could still stay old; fixed. **On main, not pushed**
   (window 00:10 IST Fri 11 Dec). After the deploy read `FIX-062-W1` first: live headers, and
@@ -45,30 +45,21 @@
 
 ## Waits for you
 
-- **The 7 Dec review: leave it, or rerun it?** My advice changed to **leave it**: 41 stocks miss one
-  day's grade and one forecast update. A rerun now would judge 7 Dec with later prices and could move
-  the next buys and sells on 28 of your holdings. Silence leaves it; "rerun 7 Dec without the portfolio step"
-  runs the safer half (B-256).
+- **Your word, 10 Dec ~17:10 IST:** 7 Dec review **left as is** (B-256; not rerun); FIX-037's
+  `close_source` refusal **not built** (recommended no); Serper's pack **expires 10 Jun 2027**, your
+  date (B-88); the OpenRouter limit **not now** (B-197, parked); the 2027 NSE holidays **checked on
+  30 or 31 Dec** (`B-103-W1`).
 - **Email works again (B-156 closed):** all 9 emails of 9 and 10 Dec were accepted. Nothing to do.
 - **Claude sign-ins:** a ends 4 Jan 2027, b 7 Jan (read 10 Dec; b was renewed). Nothing to do now:
   you are warned from 28 Dec.
 - **[TOKEN-1](evidence/TOKEN-1.md)** (done): open the status page once on your phone,
   `<code-server address>/proxy/8766/` (guide 12-W, `TOKEN-1-E1`).
-- **Optional, silence keeps today:** FIX-037, refusing a trade on Yahoo's close alone
-  (`close_source`; recommended no). **"raise standing faults"** (B-194: a fault still happening is
+- **Optional, silence keeps today:** **"raise standing faults"** (B-194: a fault still happening is
   named again each week) and **"fix the audit headline"** (B-188: the advisor's record apart from
   the switch pairs) each become a small card.
-- **Before 31 Dec, 2027's NSE holidays (B-103):** production's list has only the six fixed dates; if
-  the 31 Dec fetch fails, closed days like Holi count as trading days (inferred). When NSE publishes
-  them, say "do the 2027 holidays"; still six on 1 Jan becomes a card.
 - **The IPO verdict gate (31 Dec):** 14 gradable claims (strong 4 of 4, weak 5 of 10 right); a third
   of the issues are missing, none new since 3 Nov (B-168). Judge it, extend it with a dated reason,
   or fix B-168 first; past the deadline it alerts weekly from 7 Jan (B-200).
-- **Serper: your top-up shows** (73,285 credits at midday 10 Dec, 23,324 that morning). When you are
-  on serper.dev, read the new pack's expiry date: the calendar assumes 10 Jun 2027 (B-88).
-- **The OpenRouter key limit (B-197):** set a monthly credit limit on the production key (D3,
-  openrouter.ai/settings/keys); both reads, 1 and 2 Dec, found none, so the low-balance warning
-  cannot fire (guide 12-O).
 - **PR-018, before its first look** (6 Dec at the earliest): it counts dives, not stocks, and looks
   never stop. Keep it, count one dive per stock a look, or also cap the looks (B-54, B-55); silence
   keeps it.

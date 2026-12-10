@@ -1,60 +1,40 @@
-# Current handoff - 2026-12-09 (PERF-1, the triage reads request times, done; next: the safety hook)
+# Current handoff - 2026-12-10 (HARNESS-3 built, its second Opus check owed)
 
 ## Now
 
-- **PERF-1 done 9 Dec** ([receipt](evidence/PERF-1.md), light, harness script in the `autopilot` repo,
-  commit `657e67b` there, Opus-checked x3): the daily triage also reads the app's HTTP requests
-  (`railway logs --http`, per deployment, 7 days; read-only): a path with p95 over 3 s or 3x its
-  median, or a 4xx/5xx after over 10 s, is a cause like an error. Live read: it already finds
-  `GET /portfolio` slow (the FIX-061 symptom): mark it `FIX-061` when it appears. A partial read now
-  reaches a phase even with no cause. **Next: the PreToolUse safety hook (card first), then the
-  FIX-059 rerun, PR-012's judge, EXPIRY-1.**
-- **PORT-UI-2 done 9 Dec** ([receipt](evidence/PORT-UI-2.md), Opus-checked x2; push pending, 00:10):
-  period chips, money-weighted yardstick, change markers (`config/decision_changes.yaml`), "Did a
-  change work?" (too early below 10 closed trades a side); `sw.js` v19; guide 11-U; B-250 to B-252.
-- **PORT-UI-1 done 9 Dec** ([receipt](evidence/PORT-UI-1.md)): `sw.js` v18; guide 11-T; B-246 to B-249.
-- **FIX-061 done 9 Dec, the Portfolio-load FIX** ([receipt](evidence/FIX-061.md), light, Opus-checked;
-  push pending, next window 00:10): `/portfolio` prices at the last settled session, shares one
-  close per symbol and session (a same-day bar counts as final after 18:00 IST), marks holdings
-  4 at a time; the screen asks for its five reads together; `sw.js` v17. It paints once, not
-  holdings-first (the headline total needs the cash account). **Not proven on production**:
-  `FIX-061-W1` (p50 under 2 s, from 12 Dec).
-- **FIX-060 done 9 Dec** ([receipt](evidence/FIX-060.md)): CI for `9945e10` was red (a test took its
-  date at import, push crossed 00:00 UTC); B-244 holds the month-turn twin. Record the next CI run here.
-- **SA-042's witness, set up 9 Dec 09:23 IST** (your Discord and `HC_PING_KEY`): deploy `c560ca26`
-  SUCCESS, `/health` 200. A later phase, after 16:30 IST, checks `rl_daily_review` pinged
-  (`SA-042-W1`), then closes your setup step below and the check's first read.
+- **HARNESS-3, the safety rails, built, not yet accepted** ([receipt](evidence/HARNESS-3.md)): the
+  hook is live in phases; its code is **uncommitted** in the `autopilot` repo (`pretool_bash.py`,
+  its test, `README.md`; 27 tests pass). The Opus check said not ready; its findings are fixed.
+  **Next step: a second Opus check of the diff**, then the receipt's "Owed" list.
+- **Triage 10 Dec, 12 causes, no P0:** `GET /portfolio` slow x2 (FIX-061, deployed since); SBIN.NS
+  no data from Yahoo for 3 minutes x3 (noise); ACE skipped by the 9 Dec review, added the evening
+  before, x2 (B-253); one feedback lesson with an unknown category (B-254); sector keys missing
+  (B-13); weekly reminders (SA-007, B-193, B-194).
+- **SA-042's witness works:** `rl_daily_review` pinged 9 Dec 17:37 IST (a fail ping, 42/43: ACE,
+  B-253), which closes your setup step; `SA-042-W1` keeps its 7 days.
 - **PR-012's bench ran, 9 Dec** ([receipt](evidence/PR-012-implementation.md)): 240 calls, **$0.09**,
   production wrote nothing. **Blocked on the blind scores**: your word of 9 Dec is a blind Opus
   judge (the receipt will say a model judged).
-- **Your 9 Dec words (recorded, not yet acted on):** beta grant; safety-rail hook (card first); FIX-059's
-  rerun; EXPIRY-1 (light). Words: CLAUDE.md section 9.
-- **SERP-1 done 9 Dec** ([receipt](evidence/SERP-1.md); light, research): 3,010 Serper searches on
-  production, no model call, nothing written: weekly news for 51 stocks from 1 Jun (88% of stock-weeks
-  have an item; about half the items name the stock: 29 stocks lack a name in the registry) and
-  GMP/subscription snippets for 77 IPOs (76 with a GMP figure). Credits 26,364 to 23,359. Raw data in
-  `analysis_data/serp1/` (ignored). A rerun with names for the 29 (812 searches) is yours to say
-  before the lapse (about 12 Dec); SERP-2 waits for your word.
-- **Next, in order** (recommended): the
-  safety hook (card first); the FIX-059 rerun; PR-012's judge and `decide`; EXPIRY-1. After the
-  14 Dec review: PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.
-- **Watches read 9 Dec, passed:** `FIX-040-W1`, `FIX-041-W1`, `FIX-050-W1`, `FIX-056-W1`.
-  `FIX-032-W1` (your probe) extended to 31 Dec. Unread: `LOG-2-W2`, `W3`; whether email flows
-  again (B-156). `FIX-059-W1` from 17:30 IST today.
+- **Your 9 Dec words still to act on:** FIX-059's rerun; EXPIRY-1 (light). CLAUDE.md section 9.
+- **SERP-1** ([receipt](evidence/SERP-1.md)): a rerun with names for 29 stocks (812 searches) is
+  yours to say before the credits lapse (about 12 Dec); SERP-2 waits for your word.
+- **Next, in order:** HARNESS-3's second check; the FIX-059 rerun (`FIX-059-W1` is due, deadline 11 Dec); PR-012's judge and
+  `decide`; EXPIRY-1; HARNESS-4 before the next paid run. After the 14 Dec review: PR-020, PR-019,
+  PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.
+- **Watches:** `FIX-061-W1` (Portfolio p50 under 2 s) from 12 Dec. `FIX-032-W1` (your probe) to
+  31 Dec. Unread: `LOG-2-W2`, `W3`; whether email flows again (B-156).
 - **Deployed 3 Dec:** FIX-047, SHADOW-1 (nothing bought; `W1` 7 Dec, `R1` 4 Apr 2027; B-151).
   **Live:** YARD-1 (`W1` 7 Dec; B-150), FLOOR-1 (`W1` 8 Dec; B-145 to B-147). FLOOR-2 in shadow
   (B-149 before its 1 Jan read). Switching SHADOW-1 or FLOOR-2 on needs your word.
 - **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner cannot be switched off
   yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
-- **Git:** `origin/main` = `9945e10` (CI red, fixed above). Commits since wait for the next window
-  (00:10 IST Thu 10 Dec).
+- **Git:** `origin/main` = `9e297e3` (CI green; deploy `739ce18c` SUCCESS 10 Dec 00:45 IST,
+  `/health` 200). This phase's records wait for the next window (00:10 IST Fri 11 Dec).
 
 ## Waits for you
 
 - **Email (B-156):** you saved a new `SMTP_PASSWORD` and deploy it after 09:30; a phase then reads,
   read-only, whether email is delivered again.
-- **The witness on Discord (SA-042):** done by you 9 Dec 09:23 IST (see "Now"); this line goes when
-  the 16:30 ping check passes.
 - **Account b's sign-in ends 26 Dec** (a's was renewed to 4 Jan 2027): `claude auth login` on the
   box before then, or the autopilot on b stops.
 - **[TOKEN-1](evidence/TOKEN-1.md)** (done): open the status page once on your phone,

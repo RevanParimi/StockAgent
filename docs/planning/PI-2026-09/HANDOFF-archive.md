@@ -7,6 +7,28 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 10 Dec 2026 (autopilot 1210-0622-p1): PERF-1, PORT-UI-2, PORT-UI-1, FIX-061, FIX-060
+
+- **PERF-1 done 9 Dec** ([receipt](evidence/PERF-1.md), light, harness script in the `autopilot` repo,
+  commit `657e67b` there, Opus-checked x3): the daily triage also reads the app's HTTP requests
+  (`railway logs --http`, per deployment, 7 days; read-only): a path with p95 over 3 s or 3x its
+  median, or a 4xx/5xx after over 10 s, is a cause like an error. Live read: it already finds
+  `GET /portfolio` slow (the FIX-061 symptom): mark it `FIX-061` when it appears. A partial read now
+  reaches a phase even with no cause. **Next: the PreToolUse safety hook (card first), then the
+  FIX-059 rerun, PR-012's judge, EXPIRY-1.**
+- **PORT-UI-2 done 9 Dec** ([receipt](evidence/PORT-UI-2.md), Opus-checked x2; push pending, 00:10):
+  period chips, money-weighted yardstick, change markers (`config/decision_changes.yaml`), "Did a
+  change work?" (too early below 10 closed trades a side); `sw.js` v19; guide 11-U; B-250 to B-252.
+- **PORT-UI-1 done 9 Dec** ([receipt](evidence/PORT-UI-1.md)): `sw.js` v18; guide 11-T; B-246 to B-249.
+- **FIX-061 done 9 Dec, the Portfolio-load FIX** ([receipt](evidence/FIX-061.md), light, Opus-checked;
+  push pending, next window 00:10): `/portfolio` prices at the last settled session, shares one
+  close per symbol and session (a same-day bar counts as final after 18:00 IST), marks holdings
+  4 at a time; the screen asks for its five reads together; `sw.js` v17. It paints once, not
+  holdings-first (the headline total needs the cash account). **Not proven on production**:
+  `FIX-061-W1` (p50 under 2 s, from 12 Dec).
+- **FIX-060 done 9 Dec** ([receipt](evidence/FIX-060.md)): CI for `9945e10` was red (a test took its
+  date at import, push crossed 00:00 UTC); B-244 holds the month-turn twin. Record the next CI run here.
+
 ## Moved 9 Dec 2026 (autopilot 1209-2015-p6): FIX-059, production triage of 8 and 9 Dec
 
 - **FIX-059 accepted 8 Dec** ([review](evidence/FIX-059-review.md)); merged `dbd6ba2`, pushed, CI

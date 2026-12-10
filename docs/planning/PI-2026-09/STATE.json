@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "pi": "PI-2026-09",
-  "updated_at": "2026-12-09",
+  "updated_at": "2026-12-10",
   "baseline_commit": "9a805878ed19c0cda7833d5b897ac05ee407436d",
   "audit": {
     "status": "complete",
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": null,
+  "active_task": "HARNESS-3",
   "next_task": "HARNESS-3",
-  "next_phase": "9 Dec (1209-2249-p10): PERF-1 done (autopilot repo 657e67b; records committed on main, push pending 00:10). Next: the PreToolUse safety hook (owner beta grant; card first, id HARNESS-3), then the FIX-059 rerun, PR-012 judge, EXPIRY-1. HANDOFF Now has the detail.",
+  "next_phase": "10 Dec (1210-0622-p1): triage done (no P0). HARNESS-3 built, in_progress, handed over: code uncommitted in the autopilot repo (pretool_bash.py, its test, README.md). Next: a second Opus check of that diff (OWED), then evidence/HARNESS-3.md 'Owed'. Then the FIX-059 rerun (FIX-059-W1 deadline 11 Dec). HANDOFF Now has the detail.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-055-W1", "story": "FIX-055", "due_ist": "after ten weekday review runs from the push that carries FIX-055 (if pushed 9 Dec 00:10: the tenth is Tue 22 Dec), from Wed 23 Dec 2026; deadline Thu 31 Dec 2026", "status": "pending", "check": "Read-only, counts only, no ticker or user: over those runs, every ledger BUY row with verdict ADD, against the holding's newest score_history row run before that session's close (run_at before 10:00 UTC): its band and report_json model_verdict. Then the advice rows with the note ADD_NEEDS_BUY, counted by the kind of top_up_wait reason, and how many of those holdings have had no analysis since before 26 Nov 2026 (B-239). Pass: every ADD fill had BUY or STRONG BUY by both, and each held top-up carries the note and a reason. Not a fault: holds on 9 Dec (analyses made before FIX-059's deploy were likely gated; inferred), and cash a held top-up left being deployed or parked by those paths' own checks. Fail: a FIX card."},
@@ -4307,6 +4307,51 @@
       "production_verification": {
         "status": "not_applicable",
         "evidence": "Read-only sensor; a live read on 9 Dec found the GET /portfolio slow cause FIX-061 fixed (FIX-061-W1 watches it). The first daily triage after it names that cause: mark it FIX-061 with triage --handled."
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "HARNESS-3",
+      "title": "The safety rails become code: a hook refuses a force push, a recursive delete outside scratch, and a production delete without a backup receipt",
+      "story": "docs/planning/PI-2026-09/stories/HARNESS-3.md",
+      "sprint": "routed",
+      "points": 2,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "in_progress",
+      "origin": "The owner's beta grant, 9 Dec 2026 (CLAUDE.md section 9): phases run in bypassPermissions, so the safety rails become code.",
+      "depends_on": [],
+      "lane": "light",
+      "review_lane": "light: a harness hook in the separate autopilot repository (no app code, no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check",
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/HARNESS-3.md",
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "routed_findings": [],
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "A hook on the dev box; nothing deploys."
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "HARNESS-4",
+      "title": "A paid run stops at three times its estimate",
+      "story": "docs/planning/PI-2026-09/stories/HARNESS-4.md",
+      "sprint": "routed",
+      "points": 1,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's beta grant, 9 Dec 2026 (CLAUDE.md section 9); split from HARNESS-3, whose hook cannot see spend. Do it before the next paid bench or replay.",
+      "depends_on": ["HARNESS-3"],
+      "lane": "light",
+      "review_lane": "light: research scripts that spend; no buy, sell, size, grade, ledger or access change",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "routed_findings": [],
+      "production_verification": {
+        "status": "not_started"
       },
       "blocked_reason": null
     },

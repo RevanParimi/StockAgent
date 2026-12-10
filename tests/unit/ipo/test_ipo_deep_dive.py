@@ -212,10 +212,16 @@ def test_the_post_close_re_read_costs_nothing_and_writes_the_evidenced_row(store
     t1_calls, t1_hits = search.calls, client.hits
     assert t1_calls > 0 and t1_hits > 0
 
-    # Two evenings later: closed, not listed. The book did not move (the
-    # capture ledger dedups an identical re-read), only the calendar did.
+    # Two evenings later: closed, not listed. The close day's 17:45 reading is
+    # the final book (FIX-063); the same categories moved only a little, so the
+    # lean is the same and only the calendar changes what the row may claim.
+    assert _seed_ledger(stores, _snap(captured_at="2026-09-24T12:15:00+00:00", qib=40.0, total=30.1,
+                                      retail=9.0, nii=20.0, mutual_fund=5.0)).load_all()[-1].combined["total"] == 30.1
+
+    def nse(*_):
+        pytest.fail("the ledger holds the final book: NSE is not asked")
     second = run_deep_dive_sweep(date(2026, 9, 25), cache_path=str(cache_path),
-                                 search=search, client=client, **stores)
+                                 search=search, client=client, fetch_ladder=nse, **stores)
     assert search.calls == t1_calls and client.hits == t1_hits        # zero network, zero model
     issue = second["issues"][0]
     assert issue["slot"] == "post_close" and issue["state"] == "closed"
@@ -229,7 +235,7 @@ def test_the_post_close_re_read_costs_nothing_and_writes_the_evidenced_row(store
 
     # A third evening with nothing new is the store's dedup, not a third row.
     third = run_deep_dive_sweep(date(2026, 9, 26), cache_path=str(cache_path),
-                                search=search, client=client, **stores)
+                                search=search, client=client, fetch_ladder=nse, **stores)
     assert third["deduped"] == 1 and third["written"] == 0
     assert len(IpoVerdictStore(base_dir=stores["verdicts_dir"]).load_all()) == 2
 

@@ -201,12 +201,14 @@ def _enrich_open_issues(rows: list[dict], on: _date,
     a scheduler job.
 
     Returns the ladders asked for and read (SA-036: the job's partial
-    outcome when an open issue's ladder could not be read).
+    outcome when an open issue's ladder could not be read), and `read`, the
+    symbols whose ladder THIS pass read: the only ones _capture_signals may
+    store (FIX-063).
     """
     from core.config import settings
     from core.ipo.calendar import issue_state
 
-    counts = {"enabled": True, "attempted": 0, "fetched": 0}
+    counts: dict = {"enabled": True, "attempted": 0, "fetched": 0, "read": []}
     if not getattr(settings, "IPO_BID_LADDER_ENABLED", True):
         for rec in rows:
             _carry_forward(rec, previous)
@@ -225,6 +227,7 @@ def _enrich_open_issues(rows: list[dict], on: _date,
             _carry_forward(rec, previous)
             continue
         counts["fetched"] += 1
+        counts["read"].append(rec["symbol"])
         budget -= 1
         combined = ladder.get("combined") or {}
         rec["bid_ladder"] = ladder
@@ -244,7 +247,8 @@ def _enrich_open_issues(rows: list[dict], on: _date,
     return counts
 
 
-def _capture_signals(rows: list[dict], on: _date, store=None) -> int:
+def _capture_signals(rows: list[dict], on: _date, store=None,
+                     read: list[str] | None = None) -> int:
     """Append one capture-ledger snapshot per issue that has a ladder.
 
     Spends NO additional API calls: it persists what _enrich_open_issues
@@ -252,6 +256,12 @@ def _capture_signals(rows: list[dict], on: _date, store=None) -> int:
     skipped rather than written as all-None — a row in the ledger asserts a
     reading was taken, and "we looked and there were no bids yet" is not the
     same claim as "we never looked".
+
+    `read` names the symbols whose ladder this pass read; None means every
+    row. A row can also hold a COPY of an older ladder (_carry_forward, for a
+    closed issue or a failed read). Stamped now, that copy would claim the
+    early book was still the book after the close, and the post-close verdict
+    would take it for the final one (FIX-063).
 
     Never raises: a dead ledger must not break the cache write the morning
     brief depends on.
@@ -272,6 +282,8 @@ def _capture_signals(rows: list[dict], on: _date, store=None) -> int:
         for rec in rows:
             ladder = rec.get("bid_ladder")
             if not isinstance(ladder, dict):
+                continue
+            if read is not None and rec.get("symbol") not in read:
                 continue
             snap = IpoSignalSnapshot(
                 symbol=rec.get("symbol", ""),
@@ -364,7 +376,8 @@ def refresh_ipo_cache(cache_path: str | None = None,
                 logger.warning("[ipo] signal store init failed (non-fatal): %s", exc)
 
         if not skip_capture:
-            captured = _capture_signals(current + upcoming, on, store=signal_store)
+            captured = _capture_signals(current + upcoming, on, store=signal_store,
+                                        read=ladders["read"])
             if captured:
                 logger.info("[ipo] captured %d signal snapshot(s)", captured)
 

@@ -878,7 +878,9 @@ class AutomobileScheduler:
         Never raises: run_deep_dive_sweep() contains every stage failure and
         returns a summary either way. SA-036: an issue is produced when its
         verdict is stored (written now, or already there); an issue over the
-        sweep's cap is not due."""
+        sweep's cap is not due. FIX-063: a closed issue whose final book NSE
+        did not give is asked for again the next evening, so a run with only
+        those left is partial, never failed."""
         from core.ipo.deep_dive import run_deep_dive_sweep
 
         _job_banner("IPO Deep Dive")
@@ -886,10 +888,12 @@ class AutomobileScheduler:
             result = run_deep_dive_sweep()
             logger.info(
                 "[Scheduler] IPO deep dive — on=%s enabled=%s candidates=%d analysed=%d "
-                "written=%d deduped=%d unread=%d errors=%d over_cap=%s skipped=%s pruned=%d",
+                "written=%d deduped=%d unread=%d no_final_book=%d errors=%d over_cap=%s "
+                "skipped=%s pruned=%d",
                 result.get("on"), result.get("enabled"), result.get("candidates", 0),
                 result.get("analysed", 0), result.get("written", 0), result.get("deduped", 0),
-                result.get("unread", 0), result.get("errors", 0), result.get("over_cap"),
+                result.get("unread", 0), result.get("no_final_book", 0),
+                result.get("errors", 0), result.get("over_cap"),
                 result.get("skipped"), result.get("pruned", 0),
             )
         except Exception as exc:
@@ -901,7 +905,8 @@ class AutomobileScheduler:
         # The per-issue detail stays in the log.
         detail = {"on": result.get("on"), "enabled": result.get("enabled"),
                   **{k: int(result.get(k) or 0) for k in
-                     ("candidates", "analysed", "written", "deduped", "unread", "errors")},
+                     ("candidates", "analysed", "written", "deduped", "unread",
+                      "no_final_book", "errors")},
                   "over_cap": list(result.get("over_cap") or [])}
         if result.get("enabled") is False:
             return skipped("IPO_DEEP_DIVE_ENABLED is off", **detail)
@@ -910,10 +915,12 @@ class AutomobileScheduler:
         due = max(detail["candidates"] - len(detail["over_cap"]), 0)
         stored = detail["written"] + detail["deduped"]
         status = by_count(due, stored)
+        if status == FAILED and detail["no_final_book"] == due:
+            status = PARTIAL
         return outcome(
             status, expected={"issues": due}, produced={"issues": stored},
-            note=(f"{detail['errors']} error(s), {detail['unread']} unread"
-                  if status != OK else None),
+            note=(f"{detail['errors']} error(s), {detail['unread']} unread, "
+                  f"{detail['no_final_book']} without a final book" if status != OK else None),
             **detail,
         )
 

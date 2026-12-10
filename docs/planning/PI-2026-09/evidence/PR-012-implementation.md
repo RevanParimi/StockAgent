@@ -370,3 +370,74 @@ No routine item was called high negative by any model. **The rule's outcome so f
 **Decision taken:** PR-012 is `blocked` on the owner's blind scores, the owner's step. The config
 for all three roles is one step after the scores: `decide --scores`, the settings, then the
 fresh review of stage 2's code and the config together. Until then the queue goes on (HARNESS-2).
+
+## Stage 2, phase 5: the blind judge, the rule's choice, the settings (handed over at the context budget)
+
+Autopilot `1210-0909-p5` (Opus 5.5), 10 Dec 2026, from 09:09 IST. **Handed over** at the context
+budget (TOKEN-2) with the code and its focused tests done, before the documents, the map, the
+guards and the full suite, so **the code is not committed**. Nothing called a candidate model or
+touched production.
+
+**The judge** (the owner's word, 9 Dec; CLAUDE.md section 9). A fresh `claude-opus-5-5` subagent got
+a copy of the sheet alone, in a folder outside the repository (SHA-256 first 16 `0d0b2a104c9d27f5`,
+the original's), the question "Would the owner agree with this?", 1 to 5, halves allowed, and the
+rule not to reward length. Its own call record shows it read that one file and wrote its scores;
+`blind-key.json` and `rows.jsonl` still carried their 9 Dec access times when it ended. The scores
+were copied and their digest taken before the key was opened: `analysis_data/pr012/scores.json`
+`7dfa0f34e7f7c63c`, notes `382dc4e4e9438f9c`, key `93e8bd440b17152d` (all ignored).
+
+**The rule's outcome** ([report](PR-012-bench.md)): **`deepseek/deepseek-v4.1-flash-1017` for all
+three roles.**
+
+| role | today | chosen | why |
+|---|---|---|---|
+| explain | mimo-v2.6-pro, 2.8 | v4.1-flash, **3.3** | best score and cheapest; bar 2.97, no other model reaches it |
+| events | v4-flash, 106 of 153 | v4.1-flash, **124** | 3 false "high negative" against 5, none routine; mimo (138) is out on an invented figure |
+| brief | mimo-v2.6-pro, 95% shown, 1 invented figure | v4.1-flash, 100% | cheapest of the two that show every answer |
+
+**How firm it is.**
+- Explain: v4.1-flash stays within 10% of the best in all of 20,000 resamples of the ten cases;
+  mimo in 17%. One judge and ten cases: a ranking, not a measure of how good the sentences are.
+  No answer scored above 4, for jargon left unexplained.
+- Price: the list price moved from 0.02/0.20 (9 Dec, the bench) to 0.045/0.25 (10 Dec). Explain and
+  events do not depend on it, since v4-flash misses the bar on quality. **Brief does:** v4-flash
+  also shows every answer, and at the 22 Oct price (0.15/0.60) it would win. That is one call a
+  morning for each account, under $0.0003. The rule reads the bench day's prices, so v4.1-flash stands.
+- Events, the cost of the choice: it misses one of the two labelled high negatives (the CFO's exit)
+  that today's model catches. Two cases cannot rank models on misses. The fresh review should weigh it.
+
+**Built, uncommitted on `story/PR-012`** (the checkout; `main` merged in first as `59ce971`, the
+map regenerated). `git diff | sha256sum` first 16: `0bd44ba800eba716`, plus one new file,
+`tests/unit/test_role_models_pr012.py`.
+- `events.model` (`settings.EVENTS_MODEL`), new: the classifier's own model, `""` = the bulk tier
+  (the rollback). `llm.model_bulk` and the ten other modules on it do not move. `classify.py`
+  sends, records and stores it.
+- `advisor.narrate_model` is set to v4.1-flash: both its users, the purchase sentence and the
+  brief, got the same pick, so neither needs a setting of its own.
+- `llm.cost_rates` read from OpenRouter's public list on 10 Dec, each with its date; glm-5.2 keeps
+  its 17 Jul measured rate, and says why. The code defaults equal the file (tested).
+- `role_bench.current_models()`: "today's model" is what each call site sends (tested against the
+  three call sites). The stale config comment "nothing reads it yet" on the event store is corrected.
+- **Tests:** the seven new ones failed before the change (no such setting). After it, the new file,
+  the bench's and the cost tests pass (85). Four mutants each fail: the classifier sending the bulk
+  tier, the event stored under the bulk tier, the bench comparing with the bulk tier, no fallback.
+  The PR-006, PR-007 and PR-008 files passed too. **Not run: the guards and the full suite.**
+
+**Next, in order** (a session on Opus; it reads the whole diff first and self-reviews the story):
+1. Documents, current design only: M7 (lines 30, 38, 85 and the `llm.model_bulk` row at 300, which
+   becomes `events.model`), M9 (43, 199), M5 (262), M1 (258 to 260, 290); AGENTIC_DESIGN section 2;
+   PRODUCT_MAP (tiers; "Benches" at 702 lacks `role_bench.py`, review N1); ARCHITECTURE line 22;
+   README's stack table; CODEBASE 645 to 660 ("the only place models are chosen", the v4-flash
+   price); TECHNICAL_DESIGN 1038, 1683, 2434, 4295; TEAM_TESTING_GUIDE 11-Q.
+2. The map's curated text: atlas `M1.yaml:333`, `M7.yaml:14` and `:116`, `M5.yaml:482`; modules
+   `M01-platform.yaml:209` to `:220`, `M05-portfolio.yaml:269`, `M07-events.yaml:16` and `:29`,
+   `M09-delivery.yaml:30`. Then `generate.py`, and `npm run build` in `viewer` and `atlas`.
+3. Guards, the full suite through the guard, commit on `story/PR-012`, status `review_required`, and
+   leave the checkout on `main` (the runner pushes only from a clean `main`).
+4. A later fresh session reviews stage 2 whole. At acceptance it adds the dated line to
+   `config/decision_changes.yaml` (the exit rule reads the classifier) and a production watch: the
+   callers `company_events`, `plain_reasons` and `morning_brief` on v4.1-flash with no failures,
+   briefs using the model's words, and every new NSE "high negative" read by eye.
+
+**Found by the judge, not this story's:** some purchase cases name a "would prove it wrong" line
+that was already crossed when it was written ([BACKLOG B-257](../BACKLOG.md)).

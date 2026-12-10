@@ -2,6 +2,10 @@
 
 ## Now
 
+- **First, before 00:10: the push is held.** `autopilot.sh proof` says `FIX-063` not proven: `adc574f`
+  (records, 10 Dec) changed `config/milestones.yaml` under that id with no test. Commit a test under
+  `FIX-063` that fails without that change (the IPO gate's 31 Mar 2027 deadline, `B-103-W1`), rerun
+  proof. Then build FIX-063. HARNESS-4 is committed (`a180af19`); nothing is uncommitted.
 - **FIX-059 works in production** ([receipt](evidence/FIX-059-review.md)): 43 of 43 analyses since the
   deploy read fundamentals `ok`; the 9 Dec review did 42 of 43, none gated. **The 7 Dec rerun was not
   run:** 8 Dec has been reviewed since, so it would now mix days (B-256); the owner chose to leave

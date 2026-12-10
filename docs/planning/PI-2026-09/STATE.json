@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "FIX-064",
+  "active_task": null,
   "next_task": "PR-020",
-  "next_phase": "10 Dec (1210-1948-p8): FIX-064 built, Opus-checked, NOT yet accepted: staged, uncommitted on main. NEXT (before 00:10 if possible): self-review the diff, full suite, commit, proof, mark done (steps: evidence/FIX-064.md). Then, once the 00:10 deploy is live (~00:45 IST 11 Dec): FIX-063-W1's rebuild (dry run, back up, --write), best before 08:00; then FIX-062-W1, EXPIRY-1-W1, FIX-064-W1. If pushed later than 11 Dec, correct PR-012's date in config/decision_changes.yaml.",
+  "next_phase": "10 Dec (1210-2013-p9): FIX-064 done (1dbab6cb, suite and proof pass); main waits for the 00:10 push. NEXT: once that deploy is live (~00:45 IST 11 Dec): FIX-063-W1's rebuild (dry run, back up, --write), best before 08:00; then FIX-062-W1, EXPIRY-1-W1, FIX-064-W1. Before the deploy: the first ready card in STATE order. If pushed later than 11 Dec, correct PR-012's date in config/decision_changes.yaml.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "B-103-W1", "story": "B-103", "due_ist": "Wed 30 Dec 2026 (the owner, 10 Dec 2026: \"check somewhere at 30 or 31st December\"); deadline Thu 31 Dec 2026 18:00 IST, before the 23:00 holiday refetch", "status": "pending", "check": "Read-only, at the owner's standing word (CLAUDE.md section 9): (a) has NSE published its 2027 trading holidays (nseindia.com holiday page or its API); (b) production's data/nse_holidays.json '2027' entry, by count of dates (6 = only the fixed national dates). Pass: the list is published and the decision-path card adding it to the built-in list (B-103's fix) is queued, or the file already holds the moveable dates. Not published by 31 Dec: record it, and B-103's 1 Jan trigger makes the card.", "trigger": "The owner, 10 Dec 2026, answering HANDOFF 'Waits for you'", "record_in": "docs/planning/PI-2026-09/BACKLOG.md (B-103)"},
@@ -4695,7 +4695,8 @@
       "points": 1,
       "priority": "P2",
       "scope": "planned",
-      "status": "in_progress",
+      "status": "done",
+      "commit": "1dbab6cb",
       "origin": "BACKLOG B-167, trigger met 10 Dec 2026 (three failed IPO refreshes on 3 and 4 Dec, no alert), with B-259 (b).",
       "depends_on": [],
       "lane": "light",
@@ -4707,7 +4708,7 @@
         "B-260"
       ],
       "production_verification": {
-        "status": "not_started"
+        "status": "pending_deployment"
       },
       "blocked_reason": null
     },
@@ -6771,6 +6772,7 @@
     {"date": "2026-12-10", "event": "FIX-063: the fix, the rebuild script and the tally built with their tests, committed on story/FIX-063 (71b32edc, 604150a8; 457 related tests pass; full suite not run) (autopilot 1210-1819-p5, Opus 5.5), handed over at the context budget; documents, map, suite and proof are left (evidence/FIX-063.md, Phase 4)."},
     {"date": "2026-12-10", "event": "FIX-063 review_required: 9430a22c on story/FIX-063 (documents, map, FIX-063-W1 added to the code of 71b32edc and 604150a8); full suite PASS, proof 0 not proven; tried read-only on a copy of production's files: 18 rows, the 17 missing and MATANGI (autopilot 1210-1830-p6, Opus 5.5; evidence/FIX-063.md, Phase 5)."},
     {"date": "2026-12-10", "event": "FIX-063 DONE: fresh review accepted 9430a22c (autopilot 1210-1908-p7, Opus 5.5; evidence/FIX-063-review.md): a replay of 78 evenings on production's copied ledgers gives 39 of 39 issues one row the evening after the close, the lean equal to NSE's final book in 24 of 24; one missing test added (721f373e), B-259 filed; merged to main as cf3464a9, full suite PASS. Not pushed (window 00:10 IST 11 Dec). Triage 18:30: 1 cause, B-194 again."},
-    {"date": "2026-12-10", "event": "FIX-064 built (B-167, B-259 b): the IPO cache's time moves only on a good NSE read and a closed issue's brief shows the final book; Opus check accepts the code; full suite not run, uncommitted on main (autopilot 1210-1948-p8, context handover; evidence/FIX-064.md)"}
+    {"date": "2026-12-10", "event": "FIX-064 built (B-167, B-259 b): the IPO cache's time moves only on a good NSE read and a closed issue's brief shows the final book; Opus check accepts the code; full suite not run, uncommitted on main (autopilot 1210-1948-p8, context handover; evidence/FIX-064.md)"},
+    {"date": "2026-12-10", "event": "FIX-064 DONE at 1dbab6cb, accepted without a fresh-session review (light): self-review, full suite 10,003 passed, proof passed (autopilot 1210-2013-p9); not pushed"}
   ]
 }

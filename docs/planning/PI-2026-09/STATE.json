@@ -10,7 +10,7 @@
   },
   "active_task": "FIX-063",
   "next_task": "PR-020",
-  "next_phase": "10 Dec (1210-1708-p1): HARNESS-4 done, committed a180af19; nothing uncommitted. FIRST STEP: `autopilot.sh proof` says FIX-063 not proven (adc574f changed config/milestones.yaml under that id, no test), so every push is held: commit a test under FIX-063 that fails without that change, rerun proof, before 00:10. Then build FIX-063. The window of 11 Dec carries FIX-062, PR-012, EXPIRY-1, HARNESS-4; after the deploy read FIX-062-W1, then EXPIRY-1-W1. If pushed after 11 Dec, correct PR-012's date in config/decision_changes.yaml.",
+  "next_phase": "10 Dec (1210-1756-p2): FIX-063 analysed and designed, NOT built; nothing uncommitted. NEXT: on a new branch story/FIX-063 build the design in evidence/FIX-063.md, tests first; decision path, so stop at review_required. The push is free (autopilot.sh proof: 0 not proven). The window of 11 Dec carries FIX-062, PR-012, EXPIRY-1, HARNESS-4 and the gate's test; after the deploy read FIX-062-W1, then EXPIRY-1-W1. If pushed after 11 Dec, correct PR-012's date in config/decision_changes.yaml. Then card B-167 (its trigger is met).",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "B-103-W1", "story": "B-103", "due_ist": "Wed 30 Dec 2026 (the owner, 10 Dec 2026: \"check somewhere at 30 or 31st December\"); deadline Thu 31 Dec 2026 18:00 IST, before the 23:00 holiday refetch", "status": "pending", "check": "Read-only, at the owner's standing word (CLAUDE.md section 9): (a) has NSE published its 2027 trading holidays (nseindia.com holiday page or its API); (b) production's data/nse_holidays.json '2027' entry, by count of dates (6 = only the fixed national dates). Pass: the list is published and the decision-path card adding it to the built-in list (B-103's fix) is queued, or the file already holds the moveable dates. Not published by 31 Dec: record it, and B-103's 1 Jan trigger makes the card.", "trigger": "The owner, 10 Dec 2026, answering HANDOFF 'Waits for you'", "record_in": "docs/planning/PI-2026-09/BACKLOG.md (B-103)"},
@@ -4668,12 +4668,12 @@
       "points": 3,
       "priority": "P2",
       "scope": "planned",
-      "status": "todo",
+      "status": "in_progress",
       "origin": "The owner, 10 Dec 2026 ~17:20 IST (\"go as per recommendation\", answering HANDOFF 'Waits for you'): fix B-168 first, extend the IPO verdict gate to 31 Mar 2027, keep the verdicts dark.",
       "depends_on": [],
-      "lane": null,
-      "review_lane": null,
-      "implementation_receipt": null,
+      "lane": "decision path",
+      "review_lane": "decision path: its rows feed the IPO audit lane's correct and the verdict gate, and the rebuild writes rows after the outcome is known; fresh-session review (AGENTS.md step 4)",
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-063.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "routed_findings": [],
@@ -6736,6 +6736,7 @@
     {"date": "2026-12-10", "event": "PR-012 DONE: stage 2 accepted by a fresh review (autopilot 1210-1157-p8, Opus 5.5; evidence/PR-012-review.md 'Stage 2') at 5ccc4ae, merged to main as a6a0e83. The bench's outcome recomputed from the raw answers, 21 mutants caught, no finding above low. events.model and advisor.narrate_model run deepseek-v4.1-flash-1017 from the next deploy; watch PR-012-W1 from 17 Dec; dated line in config/decision_changes.yaml."},
     {"date": "2026-12-10", "event": "EXPIRY-1 built, in_progress (light, autopilot 1210-1233-p9, Sonnet 5.5, Opus check; evidence/EXPIRY-1.md): expiry calendar, daily watchdog check, status line. Full suite: 1 failure (the test sandbox's file list), fixed; handed over at the context budget before the second suite run; nothing committed."},
     {"date": "2026-12-10", "event": "EXPIRY-1 DONE (light, finished by autopilot 1210-1321-p10, Sonnet 5.5; evidence/EXPIRY-1.md): a second Opus check accepted the later changes; its small findings fixed. Accepted without a fresh-session review. EXPIRY-1-W1 after the deploy."},
-    {"date": "2026-12-10", "event": "HARNESS-4 DONE (light, autopilot 1210-1708-p1, Sonnet 5.5, Opus check, two passes; evidence/HARNESS-4.md): the paid research scripts stop at 3x their estimate and keep what they finished (scripts/spend_cap.py). Accepted without a fresh-session review."}
+    {"date": "2026-12-10", "event": "HARNESS-4 DONE (light, autopilot 1210-1708-p1, Sonnet 5.5, Opus check, two passes; evidence/HARNESS-4.md): the paid research scripts stop at 3x their estimate and keep what they finished (scripts/spend_cap.py). Accepted without a fresh-session review."},
+    {"date": "2026-12-10", "event": "FIX-063 analysed and designed (autopilot 1210-1756-p2, Opus 5.5), handed over at the context budget before any code; the gate date's missing proof test committed (93c128e1), the push free again (evidence/FIX-063.md). B-167's trigger met."}
   ]
 }

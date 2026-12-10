@@ -2,10 +2,12 @@
 
 ## Now
 
-- **First, before 00:10: the push is held.** `autopilot.sh proof` says `FIX-063` not proven: `adc574f`
-  (records, 10 Dec) changed `config/milestones.yaml` under that id with no test. Commit a test under
-  `FIX-063` that fails without that change (the IPO gate's 31 Mar 2027 deadline, `B-103-W1`), rerun
-  proof. Then build FIX-063. HARNESS-4 is committed (`a180af19`); nothing is uncommitted.
+- **FIX-063 in progress, analysed, not built** ([receipt](evidence/FIX-063.md): production's counts and
+  the design). The push is free again: `autopilot.sh proof` says 0 not proven (`93c128e1`). **Next:**
+  branch `story/FIX-063`, build the receipt's design, tests first, stop at `review_required` (decision
+  path). 17 closed issues lack their row, and one stored row rests on a book read before the close.
+  Nothing is uncommitted.
+- **B-167's trigger is met** (the IPO refresh failed 3 times on 3 and 4 Dec, no alert): a card after FIX-063.
 - **FIX-059 works in production** ([receipt](evidence/FIX-059-review.md)): 43 of 43 analyses since the
   deploy read fundamentals `ok`; the 9 Dec review did 42 of 43, none gated. **The 7 Dec rerun was not
   run:** 8 Dec has been reviewed since, so it would now mix days (B-256); the owner chose to leave
@@ -37,8 +39,8 @@
   model calls at most.
 - **SERP-1** ([receipt](evidence/SERP-1.md)): a rerun with names for 29 stocks (812 searches) is
   yours to say; SERP-2 waits for your word.
-- **Next, in order:** `FIX-062-W1` after the deploy, then `EXPIRY-1-W1`. Next card: FIX-063 (the
-  first one not held). After the 14 Dec review: PR-020, PR-019,
+- **Next, in order:** `FIX-062-W1` after the deploy, then `EXPIRY-1-W1`. FIX-063 is the
+  story in hand. After the 14 Dec review: PR-020, PR-019,
   PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.
 - **Watches:** `FIX-061-W1` (Portfolio p50 under 2 s) from 12 Dec. `FIX-032-W1` (your probe) to
   31 Dec. Unread: `LOG-2-W2`, `W3`.
@@ -49,7 +51,7 @@
   yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
 - **Git:** `origin/main` = `9e297e3` (CI green; deploy `739ce18c` SUCCESS 10 Dec 00:45 IST,
   `/health` 200). FIX-062, PR-012, EXPIRY-1,
-  HARNESS-4 and today's records wait for the next window (00:10 IST Fri 11 Dec).
+  HARNESS-4, `93c128e1` and today's records wait for the next window (00:10 IST Fri 11 Dec).
 
 ## Waits for you
 
@@ -57,7 +59,7 @@
   `close_source` refusal **not built** (recommended no); Serper's pack **expires 10 Jun 2027**, your
   date (B-88); the OpenRouter limit **not now** (B-197, parked); the 2027 NSE holidays **checked on
   30 or 31 Dec** (`B-103-W1`); the IPO verdict gate **extended to 31 Mar 2027**, verdicts dark,
-  B-168 fixed first (FIX-063, queued after PR-044).
+  B-168 fixed first (FIX-063, in hand).
 - **Email works again (B-156 closed):** all 9 emails of 9 and 10 Dec were accepted. Nothing to do.
 - **Claude sign-ins:** a ends 4 Jan 2027, b 7 Jan (read 10 Dec; b was renewed). Nothing to do now:
   you are warned from 28 Dec.

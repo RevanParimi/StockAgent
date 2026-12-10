@@ -755,14 +755,15 @@ def nifty_line(points: Iterable[dict], flows: Iterable[Flow],
 def portfolio_vs_nifty(points: Iterable[dict], txns: Iterable, *,
                        close_on: Callable[[date], float],
                        stock_close_on: Callable[[str, date], float] | None,
-                       ranges: dict[str, int]) -> dict:
+                       ranges: dict[str, int],
+                       flows: Iterable[Flow] | None = None) -> dict:
     """The portfolio screen's comparison: the Nifty line under each value
     point, the gap at the last one (since the first deposit, in rupees and in
     points of return), and each range's money-weighted return beside the
     Nifty's. A range of n points runs from the n-th last point to the last,
     as the chart shows it. The same functions as the weekly scorecard."""
     pts = _value_points(points)
-    flows = capital_flows(pts, txns, stock_close_on)
+    flows = capital_flows(pts, txns, stock_close_on) if flows is None else list(flows)
     line = nifty_line(pts, flows, close_on)
     first = next((f.day for f in flows if f.amount is None or f.amount > 0), None)
     if not pts:

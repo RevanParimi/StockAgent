@@ -216,9 +216,9 @@
      saSetUser (boot, sign-in, sign-out); screens read it with useSaUser().
      Operator tools render only when saIsOwner(user), so an unknown account
      sees none; the server's guards stay. These live here, not in a .jsx
-     file: navigations are network-first but scripts are served from the
-     service worker's cache first, so the first open after a deploy runs this
-     file with the previous version's .jsx files, which must still render. */
+     file: without a network, or on a slow one, the service worker answers
+     from its cache, so this file can run with an older version's .jsx files,
+     which must still render. */
   window.saUser = null;
   window.saSetUser = function (user) {
     window.saUser = user || null;
@@ -329,8 +329,8 @@ const OPERATOR_SCREENS = { 'agents': 'AgentsPage', 'analytics': 'AnalyticsPage',
                            'logs': 'LogsPage', 'rl-monitor': 'RLMonitorPage' };
 
 // Which screen to draw for `screen`. Anything else (Learn, or a screen an
-// older cached script still offers) is Today. Scripts come from the service
-// worker's cache first, so the first open after a deploy can run this file
+// older cached script still offers) is Today. Without a network, or on a
+// slow one, the service worker answers from its cache, so this file can run
 // with the previous version's .jsx files: an old home.jsx has no Inbox
 // inside it, and then the old Inbox screen still opens.
 function saShownScreen(screen, isOwner) {

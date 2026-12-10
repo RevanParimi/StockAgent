@@ -28,6 +28,8 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import threading
+import time
 from datetime import date, datetime, timezone
 
 from fastapi import (APIRouter, BackgroundTasks, Depends, HTTPException,
@@ -38,7 +40,7 @@ from core.config import settings
 from services.api.auth import get_current_user, require_owner
 from backend.sectors.registry import SectorRegistry
 from backend.shared.schemas.portfolio import Holding, TransactionRecord, WatchlistItem
-from core.portfolio import costs, explain, parking, results
+from core.portfolio import costs, explain, parking, period_view, results
 from core.portfolio.autopilot import make_txn_id
 from core.portfolio.pipeline import run_post_review_pipeline
 from core.portfolio.pricing import PriceUnavailableError, close_on, session_close
@@ -50,7 +52,8 @@ router = APIRouter(prefix="/portfolio", tags=["Portfolio"])
 
 # The value chart's ranges, in value points (one per review day). The screen
 # slices its chart by these and shows the server's figures for each.
-RANGE_POINTS = {"1W": 5, "1M": 22, "3M": 66, "6M": 132, "1Y": 252}
+RANGE_POINTS = {"1W": 5, "1M": 22, "3M": 66, "6M": 132, "1Y": 252,
+                "All": 1_000_000}      # PORT-UI-2: from the first valuation
 HISTORY_SHOWN = 400          # value points sent for the chart
 
 
@@ -100,25 +103,118 @@ class DepositIn(BaseModel):
     reference: str = Field(min_length=1, max_length=80)   # the owner's label for it
 
 
+# -- Marking holdings (FIX: the Portfolio screen took minutes to load) ---------------
+# One close per symbol and session, shared by every request, so a screen open does not
+# refetch what the last one just read. A bar that is the session itself is final for it;
+# an older bar carried forward, or a failed fetch, is asked again after a short wait.
+_MARK_STALE_TTL_S = 300.0
+_MARK_FAIL_TTL_S = 60.0
+_MARK_SETTLES_IST = (18, 0)     # a bar dated today is provisional until then (NSE's close lands late)
+_MARK_MAX_PARALLEL = 4          # fetches in flight at once, per request
+_MARK_CACHE_MAX = 512
+_mark_cache: dict[tuple[str, date], tuple[float, object, bool]] = {}   # key -> (stored at, quote|None, final)
+_mark_locks: dict[tuple[str, date], threading.Lock] = {}
+_mark_guard = threading.Lock()
+
+
+def _reset_mark_cache() -> None:
+    with _mark_guard:
+        _mark_cache.clear()
+        _mark_locks.clear()
+
+
+def _is_final(quote, session: date, at=None) -> bool:
+    """Judged when the bar is FETCHED, never when it is read: a bar that IS the session,
+    fetched once that session's close has settled (after 18:00 IST on the day itself;
+    the provider's bar can hold the last trade, not NSE's official close, for a while
+    after 15:30; at any time on a later day)."""
+    if quote is None or quote.bar_date != session:
+        return False
+    from core.intelligence.rl.nse_calendar import now_ist
+    now = at or now_ist()          # `at`: when the fetch STARTED
+    return session < now.date() or (now.hour, now.minute) >= _MARK_SETTLES_IST
+
+
+def _mark_cached(key: tuple[str, date]):
+    """(hit, quote) for a live entry; hit False when absent or past its wait."""
+    entry = _mark_cache.get(key)
+    if entry is None:
+        return False, None
+    stored_at, quote, final = entry
+    if final:
+        return True, quote
+    ttl = _MARK_FAIL_TTL_S if quote is None else _MARK_STALE_TTL_S
+    return (time.monotonic() - stored_at < ttl), quote
+
+
+def _store_mark(key: tuple[str, date], quote, final: bool = False) -> None:
+    with _mark_guard:
+        if len(_mark_cache) >= _MARK_CACHE_MAX:
+            for k in [k for k in _mark_cache if k[1] != key[1]]:
+                _mark_cache.pop(k, None)
+                _mark_locks.pop(k, None)
+            if len(_mark_cache) >= _MARK_CACHE_MAX:
+                _mark_cache.clear()
+                _mark_locks.clear()
+        _mark_cache[key] = (time.monotonic(), quote, final)
+
+
+def _marked_close(symbol: str, session: date):
+    """The close of `symbol` at settled session `session` (SessionClose), cached.
+    Raises what `session_close` raises when there is none. When a refetch fails and an
+    earlier close is known, that close (with its own date) is kept rather than none."""
+    key = (symbol.upper(), session)
+    hit, quote = _mark_cached(key)
+    if not hit:
+        with _mark_guard:
+            lock = _mark_locks.setdefault(key, threading.Lock())
+        with lock:                      # one fetch per key; a second request waits for it
+            hit, quote = _mark_cached(key)
+            if not hit:
+                known = quote           # the expired entry's quote: None, or an older bar
+                from core.intelligence.rl.nse_calendar import now_ist
+                started = now_ist()     # a fetch begun before 18:00 is provisional, however long it takes
+                try:
+                    fresh, _s = session_close(symbol, session)
+                except Exception:
+                    _store_mark(key, known)          # a recent miss is not hammered
+                    if known is None:
+                        raise
+                    return known
+                _store_mark(key, fresh, _is_final(fresh, session, started))
+                return fresh
+    if quote is None:
+        raise PriceUnavailableError(f"No close for {symbol} at session {session} (recent miss)")
+    return quote
+
+
 @router.get("", summary="Portfolio with mark-to-market P&L")
 async def get_portfolio(
     user: dict = Depends(get_current_user),
 ) -> dict:
+    from core.intelligence.rl.nse_calendar import market_session
     store = _store(user["user_id"])
     p = store.load()
-    holdings = []
-    for h in p.holdings:
+    # The last SETTLED session, not today: while the market is open today's bar is not
+    # final and a fetch for it missed, slept and fetched again (the 30 s load). The
+    # bar's date is still shown beside the price (SA-051).
+    session = market_session()["last_close_day"]
+    gate = asyncio.Semaphore(_MARK_MAX_PARALLEL)
+
+    async def _mark(h):
         last_close, last_close_date, pnl = None, None, None
         try:
-            quote, _session = await asyncio.to_thread(session_close, h.symbol, date.today())
+            async with gate:
+                quote = await asyncio.to_thread(_marked_close, h.symbol, session)
             last_close = quote.close
-            # The date of the bar the price came from, shown beside it (SA-051).
             last_close_date = quote.bar_date.isoformat() if quote.bar_date else None
             pnl = round(h.unrealised_pnl_pct(last_close), 2)
         except Exception as exc:
             logger.warning("[portfolio_api] mark failed for %s: %s", h.symbol, exc)
-        holdings.append({**h.model_dump(), "last_close": last_close,
-                         "last_close_date": last_close_date, "pnl_pct": pnl})
+        return {**h.model_dump(), "last_close": last_close,
+                "last_close_date": last_close_date, "pnl_pct": pnl}
+
+    holdings = list(await asyncio.gather(*(_mark(h) for h in p.holdings)))
     return {
         "user_id": p.user_id,
         "risk_profile": p.risk_profile,
@@ -446,17 +542,34 @@ def _stock_closes():
     return results.stock_close_fn()
 
 
-def _nifty_comparison(points: list[dict], txns: list) -> dict:
+def _nifty_comparison(points: list[dict], txns: list, *, holdings=None) -> dict:
     """results.portfolio_vs_nifty with one Nifty download for every value
-    point's date. Never raises: a failure reads as unavailable."""
+    point's date. Never raises: a failure reads as unavailable.
+    PORT-UI-2: with `holdings` it adds `period_view` (the yardstick, the
+    decision-change markers and the before-vs-after rows), built from the same
+    comparison and the same Nifty series; a failure there leaves it out."""
     try:
         days = sorted(d for d in (results._day(p.get("date")) for p in points) if d)
         series = _benchmark()
         if days:
             series.preload(days[0], days[-1])
-        return results.portfolio_vs_nifty(
+        stock_close = _stock_closes()
+        # The flows are valued once and shared by the comparison and the period view.
+        flows = results.capital_flows(points, txns, stock_close)
+        out = results.portfolio_vs_nifty(
             points, txns, close_on=series.close_on,
-            stock_close_on=_stock_closes(), ranges=RANGE_POINTS)
+            stock_close_on=stock_close, ranges=RANGE_POINTS, flows=flows)
+        if holdings is not None:
+            try:
+                lists, closes = period_view.stored_size_data()
+                windows = dict(out.get("ranges", {}))
+                out["period_view"] = period_view.build(
+                    points, txns, results.closed_trades(parking.stock_trades(txns)),
+                    windows, holdings=holdings, lists=lists, closes=closes,
+                    close_on=series.close_on, stock_close_on=stock_close, flows=flows)
+            except Exception as exc:
+                logger.warning("[portfolio_api] period view failed (non-fatal): %s", exc)
+        return out
     except Exception as exc:
         logger.warning("[portfolio_api] Nifty comparison failed: %s", exc)
         return {"line": [], "ranges": {},
@@ -529,7 +642,8 @@ async def get_performance(
         paid = costs.cost_summary(txns)
         tax = costs.tax_estimate(txns)
         if points:
-            comparison = await asyncio.to_thread(_nifty_comparison, points, txns)
+            comparison = await asyncio.to_thread(
+                lambda: _nifty_comparison(points, txns, holdings=list(p.holdings)))
     # Charged costs are already out of cash, so out of total_pnl; adding them
     # back keeps unrealized P&L the open holdings' price gain (SA-048).
     charged = paid["costs"]["charged"] if paid else 0.0
@@ -560,6 +674,7 @@ async def get_performance(
             or {"available": False, "reason": "no valuation recorded yet"},
         "ranges": (comparison or {}).get("ranges", {}),
         "range_points": RANGE_POINTS,
+        "period_view": (comparison or {}).get("period_view"),
         "closed_trades": closed,
     }
 

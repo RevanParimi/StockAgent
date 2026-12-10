@@ -603,6 +603,16 @@ test('no member screen shows an internal word', async () => {
     await app.page.keyboard.press('Escape');
     for (const screen of ['portfolio', 'ideas', 'settings']) {
       await goTo(app.page, screen);
+      if (screen === 'portfolio') {
+        // PORT-UI-1: the holdings and sections load folded; open each, as a member would, so the
+        // written case and every section are read for internal words too
+        for (const b of await app.page.$$('.pf-hold-row[aria-expanded="false"], .pf-fold-head[aria-expanded="false"]')) {
+          if (await b.isVisible()) await b.click({ timeout: 3000 }).catch(() => {});
+        }
+        assert.equal(await app.page.locator('.pf-hold-row[aria-expanded="false"], .pf-fold-head[aria-expanded="false"]').count(), 0,
+                     'every holding and section opened');
+        assert.ok(await app.page.locator('.sa-holding-case').first().isVisible(), 'the written case is on screen');
+      }
       seen.push(await text(app.page));
       // the review's actions carry their meanings where the holdings are, and say which of them trade
       if (screen === 'portfolio') assert.match(seen[seen.length - 1], /Hold: keep it as it is\..*Trim: sell part.*Exit: sell all of it\..*With autopilot on/);
@@ -666,4 +676,30 @@ test('the Agents page shows the learning mode beside the weight controls', async
     assert.match(await text(down.page), /The agents are unavailable right now/);
     assert.deepEqual(down.errors, []);
   } finally { await down.context.close(); }
+});
+
+test('the Portfolio screen asks for its five reads together, not one after another', async () => {
+  const PATHS = ['/portfolio', '/portfolio/digest/latest', '/portfolio/performance',
+                 '/portfolio/transactions', '/portfolio/cases'];
+  const base = WORDY;                      // answers that carry a holding, QHOLD
+  const arrivals = {};
+  let watching = false;
+  const slow = (p) => async (u) => {
+    if (watching) arrivals[p] = arrivals[p] || Date.now();
+    await new Promise(r => setTimeout(r, 500));                 // each answer takes half a second
+    return base[p] ? base[p] : json(p === '/portfolio/cases' ? { cases: [] } : {});
+  };
+  const api = liveApi(Object.fromEntries(PATHS.map(p => [p, slow(p)])));
+  const app = await openApp(browser, { user: MEMBER, api });
+  try {
+    await settled(app.page);
+    watching = true;
+    await goTo(app.page, 'portfolio');
+    await shown(app.page, /QHOLD/);
+    assert.deepEqual(Object.keys(arrivals).sort(), [...PATHS].sort());
+    const times = Object.values(arrivals);
+    // One after another they would arrive 500 ms apart or more (2 s from first to last).
+    assert.ok(Math.max(...times) - Math.min(...times) < 400, JSON.stringify(arrivals));
+    assert.deepEqual(app.errors, []);
+  } finally { await app.context.close(); }
 });

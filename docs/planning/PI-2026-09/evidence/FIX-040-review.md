@@ -171,3 +171,7 @@ first). **From Fri 4 Dec the shipped figure is old:** once deployed, every analy
 "unavailable" until RBI's 4 Dec decision is copied in and deployed. That is
 [FIX-050](../stories/FIX-050.md) (new, 1 point, decision path), first in the queue from 10:30 IST
 Fri 4 Dec. Follow-ups: `FIX-040-W1`; FIX-050 (with N1); B-205 as written.
+
+## Production
+
+**`FIX-040-W1`: passed.** Read 9 Dec 2026 (autopilot 1209-0832-p1, read-only, at the owner's standing word, CLAUDE.md section 9): data_health macro_context rows since the 5 Dec deploy: 5 Dec stale 56 (before FIX-050's deploy; the 56 'RBI repo rate not told' lines name the setting's 7 Oct decision against 4 Dec), 7 Dec ok 48, 8 Dec ok 43; console logs of 5 to 8 Dec: 'RBI rate fetched live' 0, 'not told' 0 on 6 to 8 Dec; no 'settings fallback' in health_reasons. Probe output (counts only): `analysis_data/watches-1209/` (git-ignored). Production verification: **verified**.

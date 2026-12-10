@@ -161,3 +161,212 @@ read of an existing file, keep it in memory in `read_only()` too, with the test.
 files' tests, the guards (broad-except, deletions, map check: `tools/architecture_map/model/
 generate.py` if line counts moved), the full suite through the guard, commit on `story/PR-012`,
 and only then the collection by the card (production, at the owner's 8 Dec word).
+
+## Stage 2, phase 2: R2 finished, R1 to R5 committed
+
+Autopilot `1208-2333-p8` (Opus 5.5, xhigh), 8 Dec 2026, from 23:33 IST. It moved phase 1's
+uncommitted files to `story/PR-012` (fast-forwarded to `0427fb8`), read the whole diff, and
+finished R2. **The story's code is built across two sessions** (`1208-2322-p7`, then this one);
+this session self-reviewed the whole stage 2 diff and ran the suite and the guards itself.
+Nothing was called, spent or read in production.
+
+**Commit:** `89a1892` on `story/PR-012` (base `0427fb8`); diff digest `fefddb2b696a6493`
+(`git diff 0427fb8 89a1892 | sha256sum`, first 16).
+
+**The second write, worked.** The news query's company name reads the managed-ticker registry
+(`news._managed_ticker_names` → `log_buffer.load_managed_tickers`). That loader writes its
+five-ticker seed over a file it finds absent, **empty or malformed**, so in production a torn
+registry read by the collector would have been overwritten. `read_only()` now also keeps that
+seed in memory (`log_buffer.save_managed_tickers` is a no-op inside the guard and put back on
+exit); the seed is still returned, so names, queries and resolution are unchanged.
+
+**Tests** (`tests/unit/test_role_bench_pr012.py`, `test_serper_redirect_fix021.py`): 83 passed.
+- The end-to-end R2 test now also checks the registry: the guarded collection changes only the
+  Serper counter; the bare one changes the counter, the symbol cache (the poisoned entry pruned)
+  and the registry (the seed written where it was absent); both give the same inputs.
+- New: `test_r2_an_empty_managed_ticker_registry_is_not_overwritten_under_the_guard`, the
+  production case: an existing `[]` stays as it is under the guard, the seed is returned, and
+  outside the guard the loader writes as before.
+- **Both R2 tests fail with the guard's registry line removed** (mutant run here, then restored).
+
+**Self-review of the whole stage 2 diff** (R1, R3, R4, R5 by phase 1, read in full): `decide`
+reads today's models from settings at decide time (`advisor.narrate_model` for explain and
+brief, `llm.model_bulk` for events), so R1's comparison and R5's "keep" name production's
+models; a model with no answer has no cost and sorts last; the report prints `-` for it; R5's
+floor for explain is the blind scale's 1, where every unshown answer lands. No finding.
+
+**Guards:** broad-except OK (129 grandfathered), deletions OK, the map's `check.py` OK after
+`generate.py` (line counts of the two scripts; `model.json`, `TREES.md` in the commit; no page
+rebuild: no curated, setting or job change). **Full suite (guarded) on `89a1892`:** PASS, 9,748 passed, 5 skipped, 1 xfailed (526 s, peak anon 1,546 MB); browser step 62 passed (1,219 s, peak 2,084 MB).
+
+**Next: the collection** (production, at the owner's 8 Dec word; up to 20 Serper searches,
+no model call). Production runs stage 1's collector, which has no R2 guard, so the guarded
+one from `story/PR-012` is piped over `railway ssh` (the read-only probe pattern), with
+`__file__` set for its path setup, for example:
+
+    railway ssh "cd /app && python -c \"__file__='/app/scripts/role_bench_collect.py'; exec(open('/dev/stdin').read())\" --user primary --news 20" < scripts/role_bench_collect.py > analysis_data/pr012/inputs.json
+
+The guard fits the deployed code: `git diff origin/main story/PR-012` (`dbd6ba2` against
+`89a1892`) touches none of the modules it patches or reads through (`symbol_resolver`,
+`log_buffer`, `news`, `core/events`); check again if `origin/main` has moved. The count line
+goes to stderr: check that `inputs.json` parses. Then labels by a session that did not build the bench (not
+`1207-1723-p7`, `1208-2322-p7` or `1208-2333-p8`), before any model output exists.
+
+## Stage 2, phase 3: the collection and the labelled set
+
+Autopilot `1209-0006-p9` (Opus 5.5, xhigh), 9 Dec 2026, 00:06 to about 00:30 IST. Nothing
+called a model; nothing was spent but the Serper searches below. No code changed.
+
+**The collection, in production** (the owner's 8 Dec word; the standing word for read-only
+reads, CLAUDE.md section 9, for the checks after it). `story/PR-012`'s guarded collector
+(`89a1892`, file SHA-256 `50d693f95a3668b8`) was piped over `railway ssh` inside a small wrapper
+that sets `__file__` to `/app/scripts/role_bench_collect.py` and the arguments
+`--user primary --news 20`, run with `python -B` (no bytecode written). Before it, the modules
+the collector reads through were checked unchanged between production (`dbd6ba2`) and the
+branch: `explain`, `store`, `cases`, `brief`, `core/events`, `log_buffer`, `symbol_resolver`,
+`core/config` (`git diff --stat origin/main story/PR-012` names none of them). Run 00:08:16 to
+00:09:22 IST, exit 0, nothing on stderr but the SSH key line. No production job was due
+(the next is 07:30).
+
+- `analysis_data/pr012/inputs.json` (ignored): 126,776 bytes, SHA-256 first 16
+  `d346e6421f7a6bc3`, `collected_at` 2026-12-09T00:08:18. **20 explain inputs** (all with
+  risk lines), **20 briefs** (7 with the user's stocks), **20 event sets, 153 items**
+  (136 NSE announcements, 1 NSE board meeting, 16 news), source ids unique. At most 20 Serper
+  searches (one for each of the first 20 tracked stocks, by the code).
+- **What production wrote in the run's window, read after it** (file times, `find -newermt`
+  in the container's IST clock): `data/logs/api_usage.json` (the Serper counter, expected) at
+  00:09:22.32 and **`data/atlas.db` at 00:09:22.56**, the collector's exit. Nothing else on the
+  data volume or the root filesystem. The symbol cache (29 Sep), the managed-ticker registry
+  (8 Dec 17:28) and `company_names.json` (5 Dec) kept their times: R2's guard held.
+- **The `atlas.db` write, a finding (low; [BACKLOG B-243](../BACKLOG.md)).** Opening the
+  portfolio store opens `atlas.db`'s process-wide connection read-write: `journal_mode=WAL`,
+  the schema script (`CREATE TABLE IF NOT EXISTS`), the additive migrations and a commit. With
+  no other connection open, closing it at exit checkpoints the write-ahead log into the file,
+  which moves its time. The collector ran production's own modules, so the schema and the
+  migrations were production's and changed no table (inferred from the code). Read after
+  (read-only, `immutable=1`): WAL mode already (header 2/2), `quick_check` ok, 13 tables.
+
+**The labelled set** (this session did not build the bench; no model output existed, and none
+was read). `analysis_data/pr012/labels.json` (ignored), SHA-256 first 16 `727e53bad891a052`,
+records the inputs' full SHA-256. All **153 items** labelled for direction and materiality on
+the classifier prompt's own scale: **91 routine** (meeting schedules, transcripts, newspaper
+notices, trading window, the results board-meeting intimation, ESOP allotments, RTA address,
+postal ballots, MCLR, industry strike notices, branch openings), **2 high negative** (one
+company's CFO resigning with immediate effect and no successor, in its two filings), 3 neutral
+high (a results filing; a CMD handing over within the promoter family, in its two filings),
+1 negative medium, 15 positive medium, 5 positive low, 15 neutral medium, 112 neutral low;
+every item about its company. The rule for a contestable case: high negative only where a sale
+on the item is defensible, so a model is not gated for a defensible sale; each contestable
+label carries a note (the CFO's exit, where the prompt says neutral when unstated; a promoter's
+sale for minimum public shareholding, labelled negative medium; the company's foundation as
+about the company). `check_labels` on the branch: no problem (40 and 10 asked).
+
+**Decision taken: the run goes to production, as `PR-032-B1` does.** This box has no OpenRouter
+key (none in the environment, no `.env`), so stage 1's "then here" cannot run; copying
+production's key here would be a credential this machine does not hold (CLAUDE.md section 6).
+`run` has `--out`; its client is `get_llm_client()`.
+
+**Next (stage 2, phase 4):** read what `run` writes besides its `--out` folder (the client's
+usage or cost records), wrap it in B-41's guard as the collector is, and add the guard's test
+on `story/PR-012`; send the bench and the inputs into the container compressed (one `railway
+ssh` argument is capped at 128 KB; the inputs are 127 KB), write the run to the container's
+`/tmp` and copy it back to `analysis_data/pr012/`, then remove it. Then `run --max-usd 3`
+(about $0.50) at the owner's 8 Dec word, and `sheet` for the owner's blind scores. The labels
+above stay as they are: a later change to them is recorded with its reason.
+
+## Stage 2, phase 4: the run's guard, the run in production, the blind sheet
+
+Autopilot `1209-0528-p10` (Opus 5.5, xhigh), 9 Dec 2026, 05:29 to about 06:15 IST.
+
+**What `run` writes in production besides `--out`, read from the code:** production's client
+(`ObservedOpenAI`, SA-035 step B) observes every call. A success resets production's failure
+streak in `data/ops_alerts_state.json` when it is above 0; a failure counts in it, alerts the
+owner at 10 in a row, and a credits refusal sends the owner the day's credits alert. Importing
+product modules attaches the handlers that store WARNING+ rows in `telemetry.db` and archive
+warnings. `record_llm_call` (the `llm_calls` rows and `llm_log`) is not called by the bench.
+
+**The guard** (`634f6de` on `story/PR-012`, base `89a1892`; diff digest `06255a5bba22fbe2`):
+`run` runs under `quiet_run()`. Logging is off at CRITICAL and warnings are ignored before any
+product import. `ops_alerts.record_llm_result` and `alert_llm_credits` are no-ops inside the
+guard and put back on exit, so the streak is neither fed nor reset and no alert is sent. The
+calls themselves are unchanged. A failed call's error is stored through `llm_failures.sanitize`,
+so no key reaches the rows. `sheet` and `decide` take `--inputs` for a run copied back from the
+container, and refuse inputs whose digest is not the run's (exit 2).
+
+**Tests:** two new tests in `tests/unit/test_role_bench_pr012.py`.
+- `test_b41_run_writes_only_its_out_folder_and_leaves_the_streak_and_alerts_alone` builds
+  production's own `ObservedOpenAI` over an httpx `MockTransport`. One model answers. The other
+  is refused for credits (402) with the key in the message, and each call raises a warning.
+  Under the guard, the only files written are `--out`'s two, and nothing is stored, archived or
+  sent. Without the guard, the same run changes the streak file, stores the observer's ERROR
+  row, archives the warning and sends one credits alert.
+- `test_sheet_and_decide_read_a_copied_run_with_its_inputs_and_refuse_other_inputs`.
+- **Four mutants of the guard each fail the first test:** no streak or alert patch, no logging
+  off, the error stored unsanitized, warnings shown. Each was run here and the file restored.
+
+**Guards:** broad-except OK (129 grandfathered), deletions OK, and the map's `check.py` OK after
+`generate.py` (`model.json` and `TREES.md` are in the commit). No page rebuild was needed: no
+curated, setting or job change. **Full suite (guarded) on `634f6de`:** main step 9,750 passed,
+5 skipped, 1 xfailed (533 s, peak anon 1,549 MB); browser step 62 passed (1,238 s, peak 2,112 MB);
+**PASS**.
+
+**The run, in production, at the owner's 8 Dec word** ("run the PR-012 bench", about $0.50,
+capped at $3).
+- Production ran `9945e10` (Railway `3e395c49` SUCCESS). `git diff origin/main story/PR-012 --
+  '*.py' '*.yaml'` names only the two bench scripts and their test, so the product modules
+  imported were the branch's.
+- The payload was `634f6de`'s `role_bench.py` (SHA-256 first 16 `a21c9c02b1f66aed`),
+  `inputs.json` (`d346e6421f7a6bc3`, the labelled inputs) and a three-line `go.py`. `go.py`
+  executes the bench as `/app/scripts/role_bench.py`, so it imports production's modules, with
+  `run --inputs /tmp/pr012/inputs.json --out /tmp/pr012/run --max-usd 3`. All three went into
+  one `railway ssh` argument as a 54 KB tar.gz in base64 and ran detached (`nohup setsid`,
+  `python -B`) from `/app`.
+- The run went from 05:42:36 to 05:51:03 IST: 240 calls, 0 errors, exit 0. It spent
+  **$0.0927** at OpenRouter's list prices, read at the start. Per M tokens in/out: v4-flash
+  0.09/0.18, mimo-v2.6-pro 0.435/0.87, v4.1-flash-1017 0.02/0.2, v4-pro 0.89/1.5169. It used
+  154,884 tokens in and 52,397 out. No job ran in the window (the next was 06:25).
+- **Production wrote nothing** (read-only, before and after, at the owner's standing word,
+  CLAUDE.md section 9). `data/ops_alerts_state.json` kept its SHA-256 (`6fe4d63ba88fbe45`) and
+  its time (23 Oct). `find -newermt '05:42:30'` over `/app` and `/app/data` named no file.
+  `telemetry.db`'s `app_logs` has no row since then (its newest is 8 Dec 23:47 IST).
+  The container's `/tmp/pr012` was removed at 05:53:08 and checked gone.
+- Copied back to `analysis_data/pr012/run-2026-12-09-0542/` (ignored): `rows.jsonl` (240 rows,
+  SHA-256 first 16 `cc0251efb568f2d8`), `meta.json` (`387af21f576b1efa`), `log.txt` and `exit`.
+
+**The blind sheet:** `sheet --seed 12` wrote `blind-sheet.md`: 10 purchases, 4 answers each,
+all shown, and no model name in it. Its key, `blind-key.json`, is beside it, unopened. The sheet
+went to the owner's app at 05:55 IST for scoring 1 to 5, "would I agree with this?".
+
+**The measures before the scores** (`decide` without `--scores`, `report-no-scores.md`; figures
+only, no text):
+
+| role | model | shown | grounding | agree / 153 | false HN | missed HN | $/answer |
+|---|---|---|---|---|---|---|---|
+| events | v4-flash (today) | 100% | 0 | 106 | 5 | 0 | 0.000167 |
+| events | mimo-v2.6-pro | 100% | **1** | 138 | 1 | 1 | 0.000801 |
+| events | v4.1-flash-1017 | 100% | 0 | 124 | 3 | 1 | 0.000112 |
+| events | v4-pro | 100% | 0 | 122 | 0 | 1 | 0.001563 |
+| brief | v4-flash | 100% | 0 | - | - | - | 0.000053 |
+| brief | mimo-v2.6-pro (today) | 95% | **1** | - | - | - | 0.000280 |
+| brief | v4.1-flash-1017 | 100% | 0 | - | - | - | 0.000025 |
+| brief | v4-pro | 80% | 0 | - | - | - | 0.000527 |
+| explain | v4-flash, mimo (today), v4.1-flash, v4-pro | 100, 100, 100, 95% | 0 each | - | - | - | 0.000066, 0.000367, 0.000028, 0.000646 |
+
+No routine item was called high negative by any model. **The rule's outcome so far:**
+- Events: **v4.1-flash-1017**, the cheapest within 10% of the best qualifying (0.810, bar 0.729).
+  mimo's 0.902 is out on one grounding violation.
+- Brief: **v4.1-flash-1017**, all shown, the cheapest.
+- Explain: waits for the owner's scores. Today's model stays until then.
+
+**For the config step and its review.** These are notes, not findings.
+- v4-pro's valid-JSON rate is 80% on events and on brief.
+- Brief's quality is the share of answers shown. v4.1-flash cites 1.15 facts an answer against
+  mimo's 3.00, the card's "verbose" question turned round.
+- On events, v4.1-flash misses one of the two labelled high negatives (the CFO's exit). Today's
+  model misses none.
+- Explain and brief share `advisor.narrate_model`, so brief's pick needs a setting of its own
+  if explain's differs.
+
+**Decision taken:** PR-012 is `blocked` on the owner's blind scores, the owner's step. The config
+for all three roles is one step after the scores: `decide --scores`, the settings, then the
+fresh review of stage 2's code and the config together. Until then the queue goes on (HARNESS-2).

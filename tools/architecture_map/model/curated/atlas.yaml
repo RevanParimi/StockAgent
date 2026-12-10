@@ -169,7 +169,7 @@ money:
     M3.2: {lines: 12, why: "the model's own scoring call; code turns the scores into a verdict in M3.3"}
     M3.5: {lines: 6, why: "picks the analysis path; the verdict rules are M3.3's and M3.4's"}
     M4.4: {lines: 12, why: "keeps lessons and company knowledge; whether a lesson moves a score is M4.3's rule"}
-    M5.7: {lines: 9, why: "reports the money; it decides none"}
+    M5.7: {lines: 12, why: "reports the money (and the Portfolio period chips, read only); it decides none"}
     M5.8: {lines: 13, why: "words for the reader; no buy, sell, size or grade reads them"}
     M6.5: {lines: 5, why: "forecasts ideas on paper; it buys nothing"}
     M8.1: {lines: 20, why: "no IPO verdict buys or sells; the auditor grades the verdicts (M11.1)"}

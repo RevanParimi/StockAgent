@@ -116,3 +116,27 @@ data-health rows and the 8 Dec review record were not read.
 and the 16:30 review after the deploy. The 7 Dec review's 42 gated stocks (and 8 Dec's, if gated)
 were never reviewed: a rerun (`POST /scheduler/daily-review?review_date=<date>`) writes
 production and waits for the owner's word ("Waits for you"; recommended yes, oldest first).
+
+## Production
+
+**`FIX-059-W1`: passed.** Read 10 Dec 2026 (autopilot 1210-0903-p4, read-only, at the owner's standing word, CLAUDE.md section 9): data-health rows since the 8 Dec deploy: fundamentals ok in 43 of 43 (before it, since 7 Dec: 48 ok, 42 fallback); the 43 reasons name the "Operating Revenue" row, 0 fallbacks. The 9 Dec 16:30 review (session 8 Dec): required 43, completed 42, skipped 1 (no forecast row, B-253), data_gated 0; no gate row of any kind since the deploy. PASSED.
+Probes and their output (counts only): `analysis_data/fix059w1/` (git-ignored). Production verification:
+**verified**.
+
+**The 7 Dec rerun (the owner, 9 Dec: "go ahead as per recommendation"): not run, put back to the owner.**
+The recommendation was "oldest first". It was made before the 9 Dec 16:30 run reviewed 8 Dec's session, so
+that order is gone. Measured 10 Dec, read-only: 41 stocks have a review for 8 Dec and none for 7 Dec, and 28
+of them are held (29 holdings). From the code, a rerun now would:
+
+1. grade 7 Dec against a verdict made after 9 Dec's close (the daily job makes it one session after; the
+   gated stocks have no usable verdict from 8 Dec: the gate withheld all 42);
+2. revise the remaining forecasts' confidence, the streak and the 7-day accuracy of those 28 holdings on
+   top of the newer review. The advisor reads the streak and the accuracy at its next run, and the
+   confidence from the run for 10 Dec's session (`confidence_at` undoes revisions made after the close
+   it decides at): buys and sells could move on a review made days late;
+3. through the documented route, add a second set of advice rows for 7 Dec (29 exist), rewrite that day's
+   digest from today's portfolio, and send a digest dated 7 Dec and any sell alerts, none of them traded.
+
+Against that it fills one session's grades, in observe mode, where no weight moves. Not running it can be
+changed later; running it cannot be undone once the 16:30 review builds on it. How large the confidence
+change would be was not measured. The route's faults are B-256. New recommendation: leave 7 Dec unreviewed.

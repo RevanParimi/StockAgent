@@ -1898,6 +1898,15 @@
   },
   {
    "imports": [
+    "core/audit/size_yard.py",
+    "core/portfolio/results.py"
+   ],
+   "lines": 254,
+   "owner": "M5.7",
+   "path": "core/portfolio/period_view.py"
+  },
+  {
+   "imports": [
     "core/config/settings/__init__.py",
     "core/delivery/alerts.py",
     "core/delivery/brief.py",
@@ -2000,7 +2009,7 @@
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py"
    ],
-   "lines": 1678,
+   "lines": 1679,
    "owner": "M5.7",
    "path": "core/portfolio/results.py"
   },
@@ -2360,6 +2369,12 @@
    "path": "scripts/reasoning_bench.py"
   },
   {
+   "imports": [],
+   "lines": 259,
+   "owner": "M2.2",
+   "path": "scripts/research/serp1.py"
+  },
+  {
    "imports": [
     "core/config/prompts/shared/company_events.py",
     "core/config/settings/__init__.py",
@@ -2580,6 +2595,7 @@
     "core/portfolio/digest_text.py",
     "core/portfolio/explain.py",
     "core/portfolio/parking.py",
+    "core/portfolio/period_view.py",
     "core/portfolio/pipeline.py",
     "core/portfolio/pricing.py",
     "core/portfolio/promotion.py",
@@ -2589,7 +2605,7 @@
     "src/backend/sectors/registry.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 672,
+   "lines": 787,
    "owner": "M10.1",
    "path": "services/api/routes/portfolio_api.py"
   },
@@ -2707,7 +2723,7 @@
     "services/scheduler/python/review_runs.py",
     "services/scheduler/python/scheduler.py"
    ],
-   "lines": 596,
+   "lines": 605,
    "owner": "M1.1",
    "path": "services/api/server.py"
   },
@@ -5820,7 +5836,8 @@
      ],
      "files": [
       "services/data/context/**/*.py",
-      "scripts/lenses/*.py"
+      "scripts/lenses/*.py",
+      "scripts/research/*.py"
      ],
      "id": "M2.2",
      "logic": [
@@ -5963,6 +5980,7 @@
       "scripts/lenses/bench.py",
       "scripts/lenses/coverage_report.py",
       "scripts/lenses/draft_lens.py",
+      "scripts/research/serp1.py",
       "services/data/context/__init__.py",
       "services/data/context/bundle_builder.py",
       "services/data/context/fetch_result.py",
@@ -8356,11 +8374,13 @@
      "code": [
       "core/portfolio/results.py::build_row",
       "core/portfolio/results.py::scorecard_lines",
+      "core/portfolio/period_view.py::build",
       "core/portfolio/digest.py::build_digest"
      ],
      "config": [],
      "files": [
       "core/portfolio/results.py",
+      "core/portfolio/period_view.py",
       "core/portfolio/executable.py",
       "core/portfolio/digest.py",
       "core/portfolio/digest_text.py"
@@ -8370,6 +8390,19 @@
       {
        "children": [],
        "text": "value history: equity at each review's marks; deposits tracked as capital_in"
+      },
+      {
+       "children": [
+        {
+         "children": [],
+         "text": "yardstick: the same deposits in the size indices, money-weighted"
+        },
+        {
+         "children": [],
+         "text": "markers: dated decision changes; before vs after: \"too early to judge\"\nbelow 10 closed trades on each side"
+        }
+       ],
+       "text": "Portfolio period chips (PORT-UI-2, read only; config/decision_changes.yaml)"
       },
       {
        "children": [
@@ -8410,6 +8443,7 @@
       "core/portfolio/digest.py",
       "core/portfolio/digest_text.py",
       "core/portfolio/executable.py",
+      "core/portfolio/period_view.py",
       "core/portfolio/results.py"
      ],
      "summary": "is it making money?"
@@ -11372,7 +11406,7 @@
   ]
  },
  "stamp": {
-  "commit": "89a189218e62e4d7f48a1724a1b397b87d649d0c",
+  "commit": "634f6de9e652b878c66e355ac6ba4e71e9e410f8",
   "uncommitted_code": true
  },
  "stores": [

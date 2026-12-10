@@ -37,7 +37,7 @@ if str(_ROOT) not in sys.path:
 if str(_SRC) not in sys.path:
     sys.path.insert(0, str(_SRC))
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
@@ -548,8 +548,6 @@ async def list_tickers() -> dict:
 # Static frontend — the prototype app, served at the site root as an
 # installable PWA (manifest.json + sw.js + icons). See Dockerfile.
 # ---------------------------------------------------------------------------
-from fastapi.responses import FileResponse  # noqa: E402
-
 _DIST_CANDIDATES = [
     _ROOT / "frontend" / "prototypes",              # Docker image layout
     _ROOT / "src" / "frontend" / "prototypes",      # local layout
@@ -571,20 +569,31 @@ if _FRONTEND_DIR is not None:
         "events/", "delivery/", "history/", "ws/", "analyse", "ops/",
     )
 
+    # FIX-062: the app's own files are asked about on every open. Without a
+    # Cache-Control a browser keeps a file for a tenth of its age, so after a
+    # deploy phones went on running the old screens. "no-cache" means "ask
+    # first"; an unchanged file answers 304 with no body.
+    _FRONTEND_FILES = StaticFiles(directory=str(_FRONTEND_DIR))
+
+    def _frontend_file(path, request: Request):
+        response = _FRONTEND_FILES.file_response(path, path.stat(), request.scope)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
     # Catch-all (registered last → all API/docs routes take precedence).
     # Serves real build files (manifest.webmanifest, sw.js, icons,
     # /.well-known/assetlinks.json, etc.) and falls back to index.html.
     @app.get("/{full_path:path}", include_in_schema=False)
-    async def spa(full_path: str):
+    async def spa(full_path: str, request: Request):
         if full_path:
             candidate = (_FRONTEND_DIR / full_path).resolve()
             # Guard against path traversal outside the build dir
             if str(candidate).startswith(str(_FRONTEND_ROOT)) and candidate.is_file():
-                return FileResponse(candidate)
+                return _frontend_file(candidate, request)
             if full_path.startswith(_API_NAMESPACES):
                 from fastapi import HTTPException
                 raise HTTPException(status_code=404, detail="unknown API path")
-        return FileResponse(_FRONTEND_DIR / "index.html")
+        return _frontend_file(_FRONTEND_DIR / "index.html", request)
 
     logger.info("[server] Serving prototype PWA from %s", _FRONTEND_DIR)
 else:

@@ -146,3 +146,7 @@ verification: **pending_deployment**.
 ## Verdict
 
 **Accepted** for `47bb5fe` (merged as `c7509c1`). FIX-041 is done; not deployed.
+
+## Production
+
+**`FIX-041-W1`: passed.** Read 9 Dec 2026 (autopilot 1209-0832-p1, read-only, at the owner's standing word, CLAUDE.md section 9): the advice ledger (1 portfolio file), the runs of 7 and 8 Dec (sessions 4 and 7 Dec): 29 of 29 rows name a bucket each run (13 mid, 5 large, 11 small), 0 stops outside their range, 0 market caps unread, 0 unread log lines, no holding changed bucket. Probe output (counts only): `analysis_data/watches-1209/` (git-ignored). Production verification: **verified**.

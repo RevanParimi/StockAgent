@@ -1,9 +1,9 @@
 /* StockAgent service worker
  * Goals: make the app installable (PWA/TWA) and work offline as a shell,
  * WITHOUT ever serving stale live market data.
- *   - API / streaming paths  -> network only (not intercepted, never cached)
- *   - navigations            -> network-first, fall back to cached shell
- *   - same-origin static GET -> stale-while-revalidate
+ *   - the app's own files    -> network-first, fall back to the newest copy had
+ *   - navigations            -> network-first, fall back to the newest page had
+ *   - every other same-origin GET (API, account, streaming) -> not intercepted
  *   - cross-origin CDN libs  -> cache-first
  */
 // v7: home.jsx now passes the session token as a WebSocket subprotocol, so the
@@ -25,7 +25,16 @@
 // case; drop the cached screens without them.
 // v16 (FIX-054): room under each page on a phone, so the chat orb does not cover
 // its last button; drop the cached stylesheet without it.
-const VERSION = 'v16';
+// v17 (Portfolio-load FIX): the screen's five reads go out together; drop the cached
+// Portfolio screen that waited on them one by one.
+// v18 (PORT-UI-1): holdings as compact rows that open, other sections folded; drop the
+// cached stylesheet and screen without them.
+// v20 (FIX-062): a deploy reaches the phone on the first open. The app's files come
+// from the network first; they were served from this cache, which a new version
+// refilled with the browser's own old copies. Only the app's files are cached now:
+// /auth/me and /auth/invites no longer are (B-179). A server error (a deploy under
+// way) is answered from the cache too.
+const VERSION = 'v20';
 const SHELL_CACHE = `sa-shell-${VERSION}`;
 const RUNTIME_CACHE = `sa-runtime-${VERSION}`;
 
@@ -46,10 +55,27 @@ const API_PREFIXES = [
   '/delivery', '/portfolio', '/discovery',
 ];
 
+// The app's own files, by name: everything else same-origin is data.
+const APP_FILE = /\.(?:jsx?|css|png|svg|ico|woff2?|webmanifest)$|^\/manifest\.json$/;
+const NETWORK_WAIT_MS = 4000; // a slow network: the cached copy after this long
+
+const cachedCopy = (key) => caches.match(key).catch(() => undefined);
+
+// Keep the newest copy of an app file in the one cache they live in, for when the network
+// gives none.
+function keep(key, res) {
+  if (res.status === 200) {
+    const copy = res.clone();
+    safeOpen(SHELL_CACHE).then((cache) => cache && cache.put(key, copy)).catch(() => {});
+  }
+  return res;
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(SHELL_CACHE)
-      .then((cache) => cache.addAll(SHELL))
+      // 'reload': past the browser's own HTTP cache, which may hold the old files.
+      .then((cache) => cache.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
       .catch(() => self.skipWaiting()) // don't block install if an asset 404s
   );
@@ -58,13 +84,29 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(
-        keys.filter((k) => k !== SHELL_CACHE && k !== RUNTIME_CACHE).map((k) => caches.delete(k))
-      ))
-      .catch(() => {}) // a broken CacheStorage must never block activation
-      .then(() => self.clients.claim())
+      .then((keys) => {
+        const old = keys.filter((k) => k !== SHELL_CACHE && k !== RUNTIME_CACHE);
+        return Promise.all(old.map((k) => caches.delete(k)))
+          .then(() => old.some((k) => k.startsWith('sa-shell-')));
+      })
+      .catch(() => false) // a broken CacheStorage must never block activation
+      .then((upgraded) => self.clients.claim().then(() => (upgraded ? reopen() : undefined)))
   );
 });
+
+// An open app that an older version started runs the old files: open it again, once, on
+// the new ones. The query makes it a real load (the same address with a #/inbox link would
+// only scroll), and index.html ignores it.
+function reopen() {
+  return self.clients.matchAll({ type: 'window' }).then((wins) => {
+    wins.forEach((w) => {
+      const url = new URL(w.url);
+      if (url.searchParams.get('app') === VERSION) return;
+      url.searchParams.set('app', VERSION);
+      w.navigate(url.href).catch(() => {}); // not waited for: the load waits for this activation
+    });
+  });
+}
 
 // CacheStorage can fail wholesale at runtime (Android storage corruption /
 // eviction: "UnknownError: Unexpected internal error"). Every cache op below
@@ -91,16 +133,10 @@ self.addEventListener('fetch', (event) => {
   if (isApi(url.pathname)) return; // live data -> default network, never cached
 
   if (req.mode === 'navigate') {
-    event.respondWith(
-      fetch(req).catch(() =>
-        caches.match('/index.html')
-          .catch(() => undefined)
-          .then((cached) => cached || Response.error())
-      )
-    );
+    event.respondWith(openPage(req, url.pathname));
     return;
   }
-  event.respondWith(staleWhileRevalidate(req));
+  if (APP_FILE.test(url.pathname)) event.respondWith(networkFirst(req));
 });
 
 function cacheFirst(req) {
@@ -120,24 +156,30 @@ function cacheFirst(req) {
   });
 }
 
-function staleWhileRevalidate(req) {
-  return safeOpen(RUNTIME_CACHE).then((cache) => {
-    if (!cache) return fetch(req);
-    return cache.match(req)
-      .catch(() => undefined)
-      .then((cached) => {
-        const network = fetch(req)
-          .then((res) => {
-            if (res && res.status === 200) {
-              const copy = res.clone();
-              cache.put(req, copy).catch(() => {});
-            }
-            return res;
-          })
-          .catch(() => cached);
-        return cached || network;
-      });
-  });
+// The app's page: from the network, else the newest one had. By address, not `req`: Chromium
+// answers a navigation's own request from its HTTP cache even with 'no-cache'. 'manual' hands
+// a redirect back to the browser, which a navigation needs.
+function openPage(req, pathname) {
+  return fetch(req.url, { cache: 'no-cache', redirect: 'manual' }).then(
+    (res) => {
+      if (res.status >= 500) return cachedCopy('/index.html').then((hit) => hit || res);
+      return pathname === '/' || pathname === '/index.html' ? keep('/index.html', res) : res;
+    },
+    () => cachedCopy('/index.html').then((hit) => hit || Response.error())
+  );
+}
+
+// The newest file when the network answers in time, else the cached copy; with neither, the
+// network's own answer, however late. 'no-cache' asks the server even when the browser holds
+// a copy it thinks is fresh: an unchanged file costs a 304.
+function networkFirst(req) {
+  const cached = cachedCopy(req);
+  const network = fetch(req, { cache: 'no-cache' }).then((res) => (
+    res.status >= 500 ? cached.then((hit) => hit || res) : keep(req, res)
+  ));
+  const late = new Promise((resolve) => setTimeout(resolve, NETWORK_WAIT_MS))
+    .then(() => cached).then((hit) => hit || network);
+  return Promise.race([network, late]).catch(() => cached.then((hit) => hit || network));
 }
 
 /* Compass Phase C — web-push (M4 proactive delivery).

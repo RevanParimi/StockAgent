@@ -352,7 +352,7 @@ watches:
     needs: eyes
     since: 2026-11-17
     due: 2026-11-24
-    deadline: 2026-12-08
+    deadline: 2026-12-31   # extended 9 Dec 2026: the owner's laptop step, still unread
     action: "Run FIX-032's probe from your laptop; STATE row FIX-032-W1 has the command."
 
   - id: PR-014-R1
@@ -645,36 +645,6 @@ watches:
     deadline: 2026-12-16
     action: "STATE pending_production_checks, row FIX-039-W1, has the command and the pass rule."
 
-  - id: FIX-040-W1
-    story: FIX-040
-    title: "The analyst's repo rate is RBI's reviewed figure with its date, or unavailable; never a search snippet"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-08
-    due: 2026-12-08
-    deadline: 2026-12-10
-    action: "STATE pending_production_checks, row FIX-040-W1, has the command and the pass rule."
-
-  - id: FIX-041-W1
-    story: FIX-041
-    title: "Each advice row names its stop's market-cap bucket, each stop inside its bucket's range, few caps unread"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-08
-    due: 2026-12-08
-    deadline: 2026-12-10
-    action: "STATE pending_production_checks, row FIX-041-W1, has the command and the pass rule."
-
-  - id: FIX-050-W1
-    story: FIX-050
-    title: "The deployed repo rate is RBI's 4 Dec 2026 decision (6.00%, calibrated tightening), and macro_context is ok again"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-08
-    due: 2026-12-08
-    deadline: 2026-12-10
-    action: "STATE pending_production_checks, row FIX-050-W1, has the command and the pass rule."
-
   - id: FIX-042-W1
     story: FIX-042
     title: "No non-automobile report names an automobile-only dimension, no aggregator answer at the 2,048 cap, no more unusable reports"
@@ -795,25 +765,25 @@ watches:
     deadline: 2026-12-23
     action: "STATE pending_production_checks, row FIX-057-W1, has the command and the pass rule."
 
-  - id: FIX-059-W1
-    story: FIX-059
-    title: "Fundamentals read ok again, and the 16:30 review completes instead of gating on them"
+  - id: FIX-062-W1
+    story: FIX-062
+    title: "A deploy reaches phones: no-cache headers, sw.js v20, the first open of an old profile shows it"
     check: manual_confirmation
     needs: read
-    since: 2026-12-09
-    due: 2026-12-09
-    deadline: 2026-12-11
-    action: "STATE pending_production_checks, row FIX-059-W1, has the command and the pass rule."
+    since: 2026-12-11
+    due: 2026-12-11
+    deadline: 2026-12-14
+    action: "STATE pending_production_checks, row FIX-062-W1, has the command and the pass rule."
 
-  - id: FIX-056-W1
-    story: FIX-056
-    title: "No session reads no account's stocks: an empty watchlist and WATCHLIST, a 401 on the managed list"
+  - id: FIX-061-W1
+    story: FIX-061
+    title: "GET /portfolio answers in under 2 s at p50 on Railway's metrics"
     check: manual_confirmation
     needs: read
-    since: 2026-12-09
-    due: 2026-12-09
-    deadline: 2026-12-11
-    action: "STATE pending_production_checks, row FIX-056-W1, has the command and the pass rule."
+    since: 2026-12-11
+    due: 2026-12-12
+    deadline: 2026-12-16
+    action: "STATE pending_production_checks, row FIX-061-W1, has the command and the pass rule."
 
   - id: FIX-058-W1
     story: FIX-058

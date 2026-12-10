@@ -14,8 +14,23 @@ import pytest
 
 from backend.shared.schemas.dossier import OpenQuestion, TickerDossier
 
-TODAY = "2026-06-13"
-_RUN_TODAY = date.today().isoformat()
+TODAY = "2026-06-13"                 # the day handed to the pure helpers
+_RUN_DAY = date(2026, 6, 20)         # the day run() reads from its pinned clock
+_RUN_TODAY = _RUN_DAY.isoformat()
+
+
+class _RunClock(date):
+    @classmethod
+    def today(cls):
+        return _RUN_DAY
+
+
+@pytest.fixture(autouse=True)
+def _pinned_run_day(monkeypatch):
+    """run() reads the day itself. Left to the machine's clock, a suite that
+    crosses midnight stamps a later day than this file expects (FIX-060)."""
+    from core.intelligence.rl.agents import question_researcher as qr
+    monkeypatch.setattr(qr, "_date", _RunClock)
 
 
 def _q(text, raised_on="2026-06-01", **kw):

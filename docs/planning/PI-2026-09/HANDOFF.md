@@ -1,60 +1,52 @@
-# Current handoff - 2026-12-08 (FIX-056 accepted; FIX-055 and FIX-056 push pending)
+# Current handoff - 2026-12-10 (FIX-059 verified; FIX-062 waits for its push, then the live check)
 
 ## Now
 
-- **FIX-056 accepted 8 Dec** ([review](evidence/FIX-056-review.md)): no session owns nothing:
-  `/ui/watchlist` and bootstrap's `WATCHLIST` are empty, `/ui/tickers/managed` answers 401, and a
-  member reads it without `origin`, `cadence` or `promoted_at`. Merged as `23079cd`, full suite
-  PASS, **push pending** (window 00:10). No medium or higher finding; N1 (CODEBASE.md's route
-  table) fixed in the merge; O1 to B-242 (the managed names still reach a visitor through the
-  market figures, without origin or date: SA-032's). `FIX-056-W1` after the deploy (9-11 Dec).
-  FIX-006 keeps only its sweep.
-- **FIX-055 done 8 Dec** ([receipt](evidence/FIX-055.md); light at your word), **push pending**
-  (window 00:10): a top-up needs the latest analysis's BUY by band and by model, else HOLD with the
-  reason. Expect holds on 9 Dec (8 Dec's analyses likely gated; inferred). Nothing medium or higher
-  left; B-239; `FIX-055-W1` from 23 Dec. CI for `dbd6ba2` green.
-- **FIX-059 accepted 8 Dec** ([review](evidence/FIX-059-review.md)): revenue is read from
-  Yahoo's "Operating Revenue" row, the figure "Total Revenue" held (six listings match exactly).
-  Merged as `dbd6ba2`; Pushed at the owner's word 19:46 IST (cbc00ed..dbd6ba2, carrying FIX-042, FIX-057 and FIX-058 too); Railway 136a1e20 SUCCESS by 19:47, /health 200; CI run 48079398613 green. `FIX-059-W1` after the 16:30 review of 9 Dec. No medium or higher
-  finding; B-238 (a partial return of "Total Revenue" would gate again).
-- **Production triage, 8 Dec** (daily from now): `daily_review` 1/43 = FIX-059; the audit hit-rate
-  37.8% = B-193; the error-backlog notice = B-194; one yfinance "possibly delisted" (GULFOILLUB):
-  noise.
-- **PR-012 stage 2, in progress (8 Dec, handed over at the context budget):** R1, R3, R4, R5
-  built with tests; R2's guard built, but its test found a second write
-  (`data/managed_tickers.json`). **Uncommitted, on main's checkout:** `scripts/role_bench.py`,
-  `scripts/role_bench_collect.py`, `tests/unit/test_role_bench_pr012.py`; the next phase moves
-  them to `story/PR-012` first ([receipt](evidence/PR-012-implementation.md), stage 2). The
-  runner's push of the 8 waiting commits waits for a clean tree. Nothing spent.
-- **Next:** finish PR-012's R-work, then the bench by the card; then HARNESS-2. After the
-  14 Dec review (your 5 Dec order): PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read;
-  then STATE order. Parallel phases wait until there is funding (your budget).
-- **Reads from 8 Dec 18:00 IST:** `FIX-040-W1`, `FIX-041-W1`, `FIX-050-W1` (due 10 Dec), and
-  whether email is delivered again after your `SMTP_PASSWORD` deploy (B-156). Unread: `LOG-2-W2`,
-  `W3`. **Passed 8 Dec:** `FIX-054-W1` (FIX-054 verified).
-- **Deployed 3 Dec:** FIX-047, SHADOW-1 (nothing bought; `W1` 7 Dec, `R1` 4 Apr 2027;
-  B-151). **Live:** YARD-1 (`W1` 7 Dec; B-150),
-  FLOOR-1 (cash above ₹10,000 in NIFTYBEES; `W1` 8 Dec; B-145 to B-147). FLOOR-2 in shadow (B-149
-  before its 1 Jan read; `S1` 1 Jan). Switching SHADOW-1 or FLOOR-2 on needs your word.
+- **FIX-059 works in production** ([receipt](evidence/FIX-059-review.md)): 43 of 43 analyses since the
+  deploy read fundamentals `ok`; the 9 Dec review did 42 of 43, none gated. **The 7 Dec rerun was not
+  run:** 8 Dec has been reviewed since, so it would now mix days (B-256; "Waits for you"). Do not run
+  it without the owner's new word.
+- **FIX-062 done** ([receipt](evidence/FIX-062.md)): a deploy now reaches phones on the first
+  open. Finishing it found the page itself could still stay old; fixed. **On main, not pushed**
+  (window 00:10 IST Fri 11 Dec). After the deploy read `FIX-062-W1` first: live headers, and
+  `node analysis_data/fix062/live_open.mjs` (this box; a phone profile holding the old version).
+- **HARNESS-3 done** ([receipt](evidence/HARNESS-3.md)): phases now refuse a force push, a
+  recursive delete outside scratch and a production delete without a backup receipt. A guard
+  against mistakes; what it misses is listed in the [card](stories/HARNESS-3.md).
+- **Triage 10 Dec, 12 causes, no P0:** `GET /portfolio` slow x2 (FIX-061, deployed since); SBIN.NS
+  no data from Yahoo for 3 minutes x3 (noise); ACE skipped by the 9 Dec review, added the evening
+  before, x2 (B-253); one feedback lesson with an unknown category (B-254); sector keys missing
+  (B-13); weekly reminders (SA-007, B-193, B-194).
+- **SA-042's witness works:** `rl_daily_review` pinged 9 Dec 17:37 IST (a fail ping, 42/43: ACE,
+  B-253), which closes your setup step; `SA-042-W1` keeps its 7 days.
+- **PR-012's bench ran, 9 Dec** ([receipt](evidence/PR-012-implementation.md)): 240 calls, **$0.09**,
+  production wrote nothing. **Blocked on the blind scores**: your word of 9 Dec is a blind Opus
+  judge (the receipt will say a model judged).
+- **Your 9 Dec words still to act on:** PR-012's judge; EXPIRY-1 (light). CLAUDE.md section 9.
+- **SERP-1** ([receipt](evidence/SERP-1.md)): a rerun with names for 29 stocks (812 searches) is
+  yours to say before the credits lapse (about 12 Dec); SERP-2 waits for your word.
+- **Next, in order:** `FIX-062-W1` after the deploy; PR-012's
+  judge and `decide`; EXPIRY-1; HARNESS-4 before the next paid run. After the 14 Dec review: PR-020, PR-019,
+  PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.
+- **Watches:** `FIX-061-W1` (Portfolio p50 under 2 s) from 12 Dec. `FIX-032-W1` (your probe) to
+  31 Dec. Unread: `LOG-2-W2`, `W3`.
+- **Deployed 3 Dec:** FIX-047, SHADOW-1 (nothing bought; `W1` 7 Dec, `R1` 4 Apr 2027; B-151).
+  **Live:** YARD-1 (`W1` 7 Dec; B-150), FLOOR-1 (`W1` 8 Dec; B-145 to B-147). FLOOR-2 in shadow
+  (B-149 before its 1 Jan read). Switching SHADOW-1 or FLOOR-2 on needs your word.
 - **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner cannot be switched off
   yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
-- **Git:** `origin/main` = `dbd6ba2`, pushed 8 Dec at your word for FIX-059 (Railway 136a1e20 SUCCESS 19:47 IST, /health 200; CI run 48079398613 green). It
-  carries FIX-042, FIX-057 and FIX-058 too. The records commits after it and the FIX-056
-  merge `23079cd` wait for the 9 Dec 00:10 window.
+- **Git:** `origin/main` = `9e297e3` (CI green; deploy `739ce18c` SUCCESS 10 Dec 00:45 IST,
+  `/health` 200). FIX-062 and today's records wait for the next window (00:10 IST Fri 11 Dec).
 
 ## Waits for you
 
-- **FIX-059 is deployed (8 Dec):** "rerun the 7 Dec review" (and 8 Dec's, if it was gated too): the
-  gated stocks were never reviewed; a rerun writes production. Recommended: yes, oldest first.
-- **Email (B-156):** you saved a new `SMTP_PASSWORD` and deploy it after 09:30; a phase then reads,
-  read-only, whether email is delivered again.
-- **The witness on Discord (SA-042):** the Healthchecks.io account, a Discord channel with its phone
-  notifications on all messages, the webhook, the ten checks and `HC_PING_KEY` (the
-  [runbook](../../modules/M12-witness-runbook.md); guide 12-X).
+- **The 7 Dec review: leave it, or rerun it?** My advice changed to **leave it**: 41 stocks miss one
+  day's grade and one forecast update. A rerun now would judge 7 Dec with later prices and could move
+  the next buys and sells on 28 of your holdings. Silence leaves it; "rerun 7 Dec without the portfolio step"
+  runs the safer half (B-256).
+- **Email works again (B-156 closed):** all 9 emails of 9 and 10 Dec were accepted. Nothing to do.
 - **Account b's sign-in ends 26 Dec** (a's was renewed to 4 Jan 2027): `claude auth login` on the
   box before then, or the autopilot on b stops.
-- **PR-012's blind scores:** once its bench has run, you score 10 explanations blind (a phase hands
-  you the sheet).
 - **[TOKEN-1](evidence/TOKEN-1.md)** (done): open the status page once on your phone,
   `<code-server address>/proxy/8766/` (guide 12-W, `TOKEN-1-E1`).
 - **Optional, silence keeps today:** FIX-037, refusing a trade on Yahoo's close alone
@@ -154,7 +146,9 @@ session). Pull `main` first. Git carries the code, the docs, STATE, this file, e
     Production facts go only in KT section 1.
   - **The owner decides from plain worked examples.** Optional technical calls are delegated: decide, record, tell.
   - **STATE.json is spliced, never re-dumped,** and repository files are written as LF bytes.
-  - **Deleting lines from `milestones.yaml`** needs the owner's approval each time.
+  - **Deleting lines from `milestones.yaml`** needs the owner's approval each time, except a watch's own entry
+    leaving with its recorded result (AGENTS.md step 1: passed becomes `verified`, failed becomes a card or a B-nn;
+    the STATE row and the registry entry leave together). That is a record, not a deletion.
   - **Owner setup waits for rollout:** Railway alerts, the OpenRouter key limit, Healthchecks.io with Telegram, SA-007's
     backup bucket. Remind the owner then.
   - **Run the full suite before any push** (about 26 minutes on the laptop; on the code-server

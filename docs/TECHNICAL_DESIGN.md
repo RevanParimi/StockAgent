@@ -2426,7 +2426,7 @@ grade reads the plain words.
   marker stops from executing, keeps the first run's `deployment` record, trades
   and per-row reasons in the digest.
 - **Where they show:** the portfolio screen's trade history and last-review
-  card, the holdings table's note, the Inbox digest, the morning brief's flags,
+  card, a holding's opened row note, the Inbox digest, the morning brief's flags,
   the weekly review's switch calls, the escalation alerts and the chat's
   portfolio tool. A record with no plain words shows its audit text, as before.
 - **Settings:** `advisor.plain_reasons` (on; off, the rollback, drafts and
@@ -2897,6 +2897,29 @@ it comes from `/portfolio/performance`, which uses the weekly scorecard's
 functions in [results.py](../core/portfolio/results.py) (`capital_flows`,
 `vs_nifty`, `nifty_line`, `portfolio_vs_nifty`): one implementation.
 
+**Period chips, the yardstick and "did a change work?" (PORT-UI-2).** The chips
+are 1W, 1M, 3M, 6M and All, on every screen size. `/portfolio/performance` adds
+`period_view`, built by `core/portfolio/period_view.py` from
+the same comparison and Nifty series: (1) `changes`, the dated decision changes
+in `config/decision_changes.yaml` (the screen draws a mark where the curve
+covers the day, and names the ids under it); (2) `yardstick`, one figure per
+chip: money-weighted like the Nifty comparison. The same deposits are each put,
+on their own day at that day's close, into YARD-1's four NSE size indices
+(`core/audit/size_yard.py`) in the size mix of today's holdings at cost, and
+the return is worked over the chip's own dates by the same formula as
+`vs_nifty`; stocks only (cash not counted); a deposit that could not be valued
+makes it unavailable. It reads only the closes YARD-1 already stored (never NSE
+on a page load) and a day with no stored close reads "unavailable" with the
+index and the day, never another day's close (B-250); (3) `before_after`, one
+row per change: the portfolio against the Nifty from the first deposit to the
+last valuation before the change's day (told whenever a valuation exists) and
+from that day to the last valuation,
+and the closed trades (the picks' only, the index sleeve left out) closing before
+and on or after it. Below `MIN_TRADES` (10) closed trades with a recorded cost
+on each side the row says "too early to judge" and states the numbers; above
+it both sides are shown and the screen claims no cause. A failure in the
+period view leaves `period_view` null and the rest of the page whole.
+
 - **Example (two deposits).** ₹10,00,000 arrives on 5 Jan with the Nifty at 100
   and buys 10,000 units. ₹2,00,000 arrives on 19 Jan at 125 and buys 1,600. On 6
   Feb the Nifty is 110, so the line reads 11,600 × 110 = ₹12,76,000. The
@@ -2947,7 +2970,7 @@ functions in [results.py](../core/portfolio/results.py) (`capital_flows`,
   Tapping a stock lists only its trades, with what the sales listed there
   made before costs. The closed-trade record follows, then the verdict
   changes (section 10).
-- **Every price has its date.** The holdings table dates the current price by
+- **Every price has its date.** A holding's opened detail dates the current price by
   its bar (`last_close_date` from `GET /portfolio`) and the average cost by the
   first purchase. Each trade's price shows its trade date, and the agents'
   card names the review whose closes its reasons quote.
@@ -4773,7 +4796,7 @@ ideas list is "unavailable", never "no ideas". Member copy has none of the inter
 words (verdict, conviction, agent take, shelf, regime): the screens use our view,
 confidence, ideas and market mood, and the server's audit text (a reason, a rule note)
 is reworded on the screen by `window.saPlainWords` (the weekly scorecard's lines, the brief's "Your stocks" and the Alerts tab's cards too) while it stays as stored; the emails and push notices carry the server's words (BACKLOG B-221). Each
-holding in Portfolio shows its written case under its row (why, what would change our mind,
+holding in Portfolio shows its written case in its opened row (why, what would change our mind,
 what happens next): the investment case's `one_line` and `invalidation` from `GET /portfolio/cases` (PR-005; only the case of this buy date; the price line only while no split or bonus has changed the price basis, as it is in the buy day's rupees), the daily review's words (PR-007) for what happens next and for any part the case lacks (the case's `watch_next` only where the review has none); a line under the case says whether the case was written when we bought it or after, and whether the review filled a part. Each table says what its own words mean, in one line under it. The watchlist, and a holding with no daily review, show the research view (`SA_VIEW_MEANINGS`: Buy, Neutral, Sell, Strong; the Buy line says that with autopilot on a watchlist Buy may be bought). The holdings table shows the daily review's actions (`SA_ACTION_MEANINGS`: Hold, Add, Trim, Exit, Switch, Not reviewed), and says that with autopilot on, Add, Trim, Exit and Switch become paper trades. The Portfolio hero's share values are the last valuation's and its line says so: "Valued as of 4 Dec 2026: the share values. Cash, capital added, realized P&L, tax and the holding count are live". Today is the hero (greeting, Nifty line), then
 the brief with the digest, the weekly review and the alerts beside it (the
 former Inbox; a notification link `#/inbox/<tab>` opens Today on that tab),
@@ -4793,10 +4816,13 @@ the owner's too: `index.html` loads only the member screens' scripts, and
 requests `agents-page.jsx`, `analytics.jsx`, `logs.jsx`, `rl-data.jsx` and
 `rl-monitor.jsx` (`SA_OPERATOR_FILES`, through Babel's script loader) once the
 role is `owner`; `sw.js` precaches none of them. The agents' task catalogue
-lives in `agents-page.jsx`. Because scripts come from the service worker's
-cache first, the first open after a deploy runs the new `index.html` with the
-previous version's scripts; it renders any screen it does not know as Today,
-and the old Inbox screen while the cached `home.jsx` has no brief panel.
+lives in `agents-page.jsx`. The app's files come
+from the network first (FIX-062): the server sends them with `Cache-Control:
+no-cache` and answers 304 when unchanged, `sw.js` uses its cached copy (the
+newest it has had) only without a network, on a server error or, for any file
+but the page, after 4 s, and a new `VERSION` reopens an open app once, so a
+deploy shows on the first open. `index.html` still renders any screen it does
+not know as Today, for a cached script of an older version.
 Hiding is not the protection: the server keeps `require_owner` on every
 tuning write and on the log reads. The Agents page states the learning mode
 beside the weight controls (from `/ui/rl/weights/<ticker>`), and that its

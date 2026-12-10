@@ -94,6 +94,21 @@ def _no_real_deliveries(monkeypatch, tmp_path):
 
 
 @pytest.fixture(autouse=True)
+def _fresh_portfolio_mark_cache():
+    """The Portfolio screen's price cache is per process; a test that patches the
+    fetcher must not read another test's cached close."""
+    import sys
+
+    def _reset():
+        _papi = sys.modules.get("services.api.routes.portfolio_api")
+        if _papi is not None:                  # not imported: nothing cached, nothing to load
+            _papi._reset_mark_cache()
+    _reset()
+    yield
+    _reset()
+
+
+@pytest.fixture(autouse=True)
 def _no_real_plain_reasons(monkeypatch):
     """PR-007: the pipeline drafts each trade's plain words with one model call
     and reads the Nifty for a sale. In tests the call fails as an unreachable

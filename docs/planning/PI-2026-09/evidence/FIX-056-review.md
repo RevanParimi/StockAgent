@@ -147,3 +147,7 @@ Watch **`FIX-056-W1`** (STATE `pending_production_checks` and `config/milestones
 anonymous `GET /ui/watchlist` (pass: exactly `{"watchlist": [], "tickers": []}`), `/ui/bootstrap`
 (pass: `WATCHLIST` holds 0 symbols) and `/ui/tickers/managed` (pass: 401). Counts and status codes
 only in this receipt. Fail: a FIX card. The owner's screens: guide case 11-S.
+
+## Production
+
+**`FIX-056-W1`: passed.** Read 9 Dec 2026 (autopilot 1209-0832-p1, read-only, at the owner's standing word, CLAUDE.md section 9): three GETs with no session and no key after the 9 Dec deploy: /ui/watchlist 200, exactly empty; /ui/bootstrap 200, WATCHLIST 0 symbols; /ui/tickers/managed 401. Probe output (counts only): `analysis_data/watches-1209/` (git-ignored). Production verification: **verified**.

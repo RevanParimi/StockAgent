@@ -118,9 +118,61 @@ is not returned (a bar is not a focusable control). The fixes were not sent back
 Commit `f00890b` in `agent-harness`, pushed. All 566 harness tests pass on it (357 s). No file of this product
 changed. Accepted without a fresh-session review (light lane).
 
+## Slice 4 — design review, port, start at boot (autopilot `1211-0416-p5`, Sonnet 5.5, 11 Dec 2026)
+
+**Not finished: handed over at the context budget. The code is uncommitted** in `/home/coder/project/autopilot`
+(branch `main`): `README.md`, `autopilot.sh`, `protocol.md`, `tests/test_ui_browser.py`, `tests/test_ui_night.py`,
+`tests/test_ui_page.py`, new `tests/test_ui_boot.py`, `ui/RULES.md`, `ui/night.py`, `ui/web/` (`index.html`,
+`logic.js`, `page.css`, `page.js`). `tools/` is untracked from before and not part of this.
+
+**Done:**
+
+- The page starts with `autopilot.sh page` (which the box start runs), `start` and each phase; tmux `tonight-ui`.
+- It took port **8767** from the mock-up and is live there on the uncommitted code (8768 is gone).
+- Fresh design review (subagent, `opus` at xhigh, `DESIGN-REVIEWER.md`): first "change", eight findings (an
+  answered question still asked; a loud empty "Needs you"; colliding chart labels; tasks never named; dead ends;
+  the tablet layout; no "now" on a running night; contrast). All fixed, tests failing first. Second pass:
+  **"accept"**, 8 of 10 on all seven points.
+- Speed: the night is drawn in 0.26 s (computer) and 0.13 s (phone); the glass is drawn after it. `night.json`
+  answers in under 0.1 s.
+- New: a summary line `**Settles** <ID>` closes another task's question (`protocol.md`, `ui/RULES.md`).
+
+**Tests so far:** the UI modules passed on the diff the code check read (it ran them too). **Not run:** the whole
+harness suite; `test_token1` and `test_token2` since the `protocol.md` line.
+
+**Opus code check** (subagent, `opus` at xhigh, thread cap 100): "accept after fixes". The runner survives a page
+that cannot start; stored text reaches the page only as text; nothing private in the public files.
+**None of these is fixed yet.** Six real faults:
+
+1. "N sessions have run since" counts from the summary's heading time, which is often minutes late (a real
+   question reads 6 where 8 ran). `ui/night.py:277`: count phases started after the **asking phase's start**;
+   test with a heading later than the next phase's start.
+2. `**Settles**` misses ids with one capital (`B-103-W1`) and tasks named by several ids ("two watches (PR-42,
+   FIX-47)"), keyed by the whole name. `ui/night.py:262`: a wider id pattern for that line; settle such a task
+   when the line names its ids.
+3. The badge beside "Tonight" updates only while tonight is on screen (hidden if the page opens on an earlier
+   night), against `ui/RULES.md:86`. `ui/web/page.js:767`: let `night.json` carry tonight's open count; the
+   browser test must expect that number, not just 0.
+4. Before the night's first log reading, "Log read" is clamped to 18:00 and greys the whole chart.
+   `ui/web/logic.js:235`: no line when `collected_at` is before the night; add the test.
+5. `tests/test_ui_boot.py:51` passes without the runner loop's `ensure_tonight`. Add: kill `tonight-ui` in
+   `phase1.sh`, expect two "Tonight page started"; with the port taken, expect both phases to run.
+6. A newer question in a manual summary (or one with no run id) marks the old one "asked again" though the new
+   one is listed nowhere. `ui/night.py:273`: treat it as settled.
+
+Nits: `ORDER BY ts, rowid`; `ui/RULES.md:61` still says a newer question "settles"; the `page` usage text
+(`autopilot.sh:20`, `README.md:20`) names only the status page; the Budget label should be placed by the peak's
+label, not the hovered one; `logs/tonight-ui.log` never rotates; a push count can clip at the right edge. A run
+with two questions gets one label.
+
+Design polish the reviewer left (not blocking; optional): the running bar passes the "Log read" line; a running
+session reads "Task not recorded"; a settled session still counts as yellow "needs you"; at 360 px a mark
+overlaps; at 1024 the calm Failed panel is tall (`#bad.calm{align-self:start}`).
+
 ## Next
 
-Slice 4: phone polish, empty and running nights, speed; the fresh design review (`DESIGN-REVIEWER.md`) and its
-fixes; start at boot and `autopilot.sh page`; take over port 8767 from the mock-up. From slice 2's check: the
-"Budget 200K" label can collide with a bar's label, push arrows can sit under bars, the glass is redrawn on
-every width change.
+1. Fix the six faults, a failing test first for each; take the cheap nits.
+2. Whole harness suite (`python3 -m unittest discover -s tests`, about 6 min), then a **new Opus check** of the
+   diff (it has changed since the last one). The design "accept" stands unless the screen changes materially.
+3. Restart the page (`tmux kill-session -t tonight-ui`, `autopilot.sh page`), look at last night at 390 px,
+   commit and push `agent-harness`, then mark the story done.

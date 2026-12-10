@@ -26,9 +26,12 @@ milestones:
     kind: milestone
     title: "IPO P3 — decide whether verdicts may be shown to a user"
     check: manual_confirmation
-    deadline: 2026-12-31
+    deadline: 2027-03-31
     lead_days: 5
     action: >
+      EXTENDED 10 Dec 2026 from 2026-12-31, the owner's word: only 14 gradable
+      claims (strong 4 of 4), and B-168 keeps a third of the issues out of the
+      sample; FIX-063 rebuilds them first. Verdicts stay dark until judged.
       P3 writes verdicts to data/ipo/ipo_verdicts.jsonl and shows NOTHING.
       Spec section 5 P5 conditions the visible flip on a MEASURED hit-rate, and
       the backtest alone does not qualify: the P1 spine holds FINAL
@@ -796,6 +799,16 @@ watches:
     due: 2026-12-11
     deadline: 2026-12-15
     action: "STATE pending_production_checks, row EXPIRY-1-W1, has the read and the pass rule."
+
+  - id: B-103-W1
+    story: B-103
+    title: "NSE's 2027 holidays: published, and in the built-in list before the 31 Dec refetch"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-30
+    due: 2026-12-30
+    deadline: 2026-12-31
+    action: "STATE pending_production_checks, row B-103-W1, has the check and the pass rule (the owner, 10 Dec 2026)."
 
   - id: FIX-062-W1
     story: FIX-062

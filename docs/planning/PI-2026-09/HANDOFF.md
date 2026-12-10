@@ -48,7 +48,8 @@
 - **Your word, 10 Dec ~17:10 IST:** 7 Dec review **left as is** (B-256; not rerun); FIX-037's
   `close_source` refusal **not built** (recommended no); Serper's pack **expires 10 Jun 2027**, your
   date (B-88); the OpenRouter limit **not now** (B-197, parked); the 2027 NSE holidays **checked on
-  30 or 31 Dec** (`B-103-W1`).
+  30 or 31 Dec** (`B-103-W1`); the IPO verdict gate **extended to 31 Mar 2027**, verdicts dark,
+  B-168 fixed first (FIX-063, queued after PR-044).
 - **Email works again (B-156 closed):** all 9 emails of 9 and 10 Dec were accepted. Nothing to do.
 - **Claude sign-ins:** a ends 4 Jan 2027, b 7 Jan (read 10 Dec; b was renewed). Nothing to do now:
   you are warned from 28 Dec.
@@ -57,9 +58,6 @@
 - **Optional, silence keeps today:** **"raise standing faults"** (B-194: a fault still happening is
   named again each week) and **"fix the audit headline"** (B-188: the advisor's record apart from
   the switch pairs) each become a small card.
-- **The IPO verdict gate (31 Dec):** 14 gradable claims (strong 4 of 4, weak 5 of 10 right); a third
-  of the issues are missing, none new since 3 Nov (B-168). Judge it, extend it with a dated reason,
-  or fix B-168 first; past the deadline it alerts weekly from 7 Jan (B-200).
 - **PR-018, before its first look** (6 Dec at the earliest): it counts dives, not stocks, and looks
   never stop. Keep it, count one dive per stock a look, or also cap the looks (B-54, B-55); silence
   keeps it.

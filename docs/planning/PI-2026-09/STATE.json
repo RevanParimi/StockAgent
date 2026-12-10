@@ -4660,6 +4660,29 @@
       "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
     {
+      "id": "FIX-063",
+      "title": "Every closed IPO gets its post-close verdict row (B-168)",
+      "story": "docs/planning/PI-2026-09/stories/FIX-063.md",
+      "sprint": "routed",
+      "points": 3,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner, 10 Dec 2026 ~17:20 IST (\"go as per recommendation\", answering HANDOFF 'Waits for you'): fix B-168 first, extend the IPO verdict gate to 31 Mar 2027, keep the verdicts dark.",
+      "depends_on": [],
+      "lane": null,
+      "review_lane": null,
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "routed_findings": [],
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
       "id": "CLEAN-003",
       "title": "Remove the learning writes and the 30-day price forecast; settle the operator extras",
       "story": "docs/planning/PI-2026-09/stories/CLEAN-003.md",

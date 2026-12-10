@@ -469,7 +469,7 @@ def test_an_event_set_is_one_calls_worth_newest_first_and_news_only_when_asked(m
 def test_sheet_then_decide_on_a_recorded_run_reports_measures_and_no_text(tmp_path, monkeypatch):
     from core.config import settings
     monkeypatch.setattr(settings, "ADVISOR_NARRATE_MODEL", "m/a")
-    monkeypatch.setattr(settings, "LLM_MODEL_BULK", "m/a")
+    monkeypatch.setattr(settings, "EVENTS_MODEL", "m/a")
     items = [_item(1, f"Trading window closure {k}") | {"source_id": f"nse:{k}"} for k in range(40)]
     inputs = {"version": 1, "explain": [EXPLAIN], "brief": [_brief_case()],
               "events": [{"id": "e01", "symbol": "ABCL", "company": "ABC", "items": items}]}

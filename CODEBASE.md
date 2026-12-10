@@ -201,7 +201,7 @@ StockAgent-main/
 │   │   │                          #  classifier → store; caps, identity, same-day ingestion
 │   │   ├── sources.py             # NSE rows / Serper results → cited items (id, source date,
 │   │   │                          #  company mention check)
-│   │   ├── classify.py            # One bulk-tier call per batch + grounding (cited item, figures)
+│   │   ├── classify.py            # One events.model call per batch + grounding (cited item, figures)
 │   │   ├── disclosures.py         # NSE insider/SAST/pledge/shareholding rows → events, by rules
 │   │   └── store.py               # EventStore: data/events/<SYMBOL>.jsonl, state.json, runs.jsonl,
 │   │                              #  ownership/<SYMBOL>.json (shareholding XBRL figures)
@@ -235,6 +235,8 @@ StockAgent-main/
 ├── scripts/
 │   ├── model_bench.py             # Chat-tier model comparison harness (fabrication/latency/cost)
 │   ├── reasoning_bench.py         # Reasoning-tier model benchmark
+│   ├── role_bench.py              # One model per role (explain, events, brief) on our own data
+│   ├── role_bench_collect.py      # Its inputs, collected read-only from production's stores
 │   ├── gen_vapid_keys.py          # One-time VAPID keypair generation (web-push)
 │   ├── clean_ledger_errors.py     # One-off ledger repair utility
 │   ├── seed_autopilot.py          # One-time Autopilot seed: equal-weight holdings + autopilot=True
@@ -645,14 +647,18 @@ tier model must work with reasoning off, returning strict JSON where the call as
 OpenRouter must report its reasoning as optional. Candidates are compared with `scripts/reasoning_bench.py` (the JSON battery) and
 `scripts/model_bench.py` (the real chat pipeline). `config.yaml` lists the rejected and retired
 models with the reason for each. There is no single `LLM_MODEL` setting: every call site names a
-tier, and `config.yaml` is the only place models are chosen.
+tier, or a role's own setting (`EVENTS_MODEL`, `ADVISOR_NARRATE_MODEL`; empty gives the role its
+tier again), and `config.yaml` is the only place models are chosen. `scripts/role_bench.py` compares
+candidates for those roles on our own data.
 
 | Name | Default | Description |
 |------|---------|-------------|
 | `OPENROUTER_API_KEY` | `""` (required) | OpenRouter API key (.env only) |
 | `LLM_MODEL_FAST` | `deepseek/deepseek-v4.1-flash-1017` | **FAST tier** — the agentic chat tool-loop and the pre-open shock rating (`json_object`, with `provider.require_parameters` so only a host that honours every parameter sent can serve it); a dated snapshot slug |
 | `LLM_MODEL_REASONING` | `xiaomi/mimo-v2.6-pro` | **REASONING tier** — SignalAggregator verdict, RL FeedbackAgent / ThesisReviewer, the Unified Sector Analyst for all four sectors (JSON-validated), and the chat fallback; a different vendor from FAST, so the fallback survives a provider-wide fault. Candidates are compared with `scripts/reasoning_bench.py` and `scripts/model_bench.py` |
-| `LLM_MODEL_BULK` | `deepseek/deepseek-v4-flash` | **BULK tier** — high-volume `json_object` scoring; $0.091/$0.182 per M, reasoning disabled via `JSON_MODE_EXTRA_BODY` |
+| `LLM_MODEL_BULK` | `deepseek/deepseek-v4-flash` | **BULK tier** — high-volume `json_object` scoring; $0.09/$0.18 per M, reasoning disabled via `JSON_MODE_EXTRA_BODY` |
+| `ADVISOR_NARRATE_MODEL` | `deepseek/deepseek-v4.1-flash-1017` (base.py fallback: the REASONING tier) | `advisor.narrate_model`: a purchase's company sentence and the morning brief's words |
+| `EVENTS_MODEL` | `deepseek/deepseek-v4.1-flash-1017` (base.py fallback: the BULK tier) | `events.model`: types company filings and news. A high, negative NSE filing can sell a holding, so change it only with `scripts/role_bench.py` on the labelled set |
 | `LLM_TEMPERATURE` | `0.2` | LLM sampling temperature |
 | `LLM_MAX_TOKENS` | `2048` | Max output tokens per LLM call |
 | `LLM_TIMEOUT_SECONDS` | `60` | Per-call LLM timeout |
@@ -918,7 +924,7 @@ A results or concall filing found by the company-event feed also runs this inges
 | `EVENTS_NEWS_RECENCY` | `qdr:d` | Serper recency bound (past 24 hours) |
 | `EVENTS_LOOKBACK_DAYS` | `7` | NSE filing window per run |
 | `EVENTS_MAX_ITEMS_PER_SYMBOL` | `24` | New items per stock per run, newest first |
-| `EVENTS_MAX_ITEMS_PER_CALL` | `12` | Items per classifier call (bulk tier) |
+| `EVENTS_MAX_ITEMS_PER_CALL` | `12` | Items per classifier call (`EVENTS_MODEL`) |
 | `EVENTS_SEEN_DAYS` | `30` | How long an item judged "not about this company" is not asked again |
 | `EVENTS_INGEST_ON_RESULTS` | `true` | A new qualifying NSE announcement runs the dossier ingestor that run |
 | `EVENTS_DISCLOSE_INSIDER` / `_SAST` / `_PLEDGE` / `_OWNERSHIP` | `true` (base.py fallbacks `false`) | `events.disclosures.*`: NSE insider trades, SAST Reg 29 filings, Reg 31 pledge events and the quarterly shareholding pattern, typed by rules; `false` switches one off |
@@ -982,7 +988,7 @@ All paths verified to exist. Paths are relative to project root.
 | `services/data/fetchers/serper_errors.py` | Why a Serper call failed (SA-035 step C): `classify()` (credits, auth, rate_limit, network, invalid_output, other) and `log_serper_failure()`, one `[serper] <CLASS> class=... status=... search=web/news/macro` line per failed search, ERROR for credits and auth; only Serper's message is quoted, with the key removed. Used by `news.py` and `macro_news_fetcher.py`; what the searches return is unchanged. Imports only the standard library and `requests` |
 | `core/ops/provider_budget.py` | The daily balance read (SA-035 steps A and C): `run_budget_read()` (OpenRouter `GET /key`) and `run_serper_read()` (Serper `GET /account`, its `balance` of credits), each one try, a dark read never 0; spend and runway from the readings; one owner notice a day per provider below its thresholds; `budget_status()` is `GET /scheduler/status`'s `provider_budget`. Nothing on the pipeline's path imports it |
 | `services/data/fetchers/nse_announcements.py` | Per-analysis NSE prefetch (`prefetch_nse_data`, agent context) and the event feed's lean `fetch_company_filings` (dated announcements + board meetings, no key-registry writes) |
-| `core/events/feed.py` | `run_event_feed()` — the daily company-event feed (08:15 + 18:30 IST): every held, watched and shelf stock, NSE filings and one news search each, typed by the bulk tier, and its NSE disclosures typed by rules, stored once per item; caps, identity skips and same-day dossier ingestion |
+| `core/events/feed.py` | `run_event_feed()` — the daily company-event feed (08:15 + 18:30 IST): every held, watched and shelf stock, NSE filings and one news search each, typed by `EVENTS_MODEL`, and its NSE disclosures typed by rules, stored once per item; caps, identity skips and same-day dossier ingestion |
 | `core/events/disclosures.py` | NSE disclosures as events, by fixed rules: `parse_pit_xml` + `insider_event` (insider trades), `sast_events` (deal), `pledge_events` (pledge), `parse_shareholding_xbrl` + `ownership_event` (quarter-on-quarter ownership); dated by NSE dissemination, trade days in `occurred_*`; a filing NSE lists as a revision (`is_revision`) is neutral and low and says so |
 | `services/data/fetchers/nse_disclosures.py` | NSE disclosure endpoints as raw rows (`corporates-pit-gg`, `corporate-sast-reg29`, `corporate-pledgedata-sast3132`, `corporate-pledgedata`, `corporate-share-holdings-master`) and `fetch_document`, from NSE's two archive hosts only (`.com` and `.in`), whose error starts with its kind (`document_error_kind`: refused, too large, request failed) and names the document's file and host; never raises |
 | `src/backend/shared/schemas/events.py` | `CompanyEvent` — the one event schema (publication time vs fetch time vs a disclosure's `occurred_*` days, cited source, `facts`) |

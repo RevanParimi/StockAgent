@@ -1035,8 +1035,9 @@ A run:
 3. **New items only.** An item already stored, or judged not about the
    company in the last `events.seen_days` (30), is not sent again. At most 24
    per stock per run, newest first.
-4. **Typed** by one bulk-tier call per 12 items. The model answers per item:
-   whether it is about the company, one sentence, a category (results,
+4. **Typed** by one call to `events.model` per 12 items ("" = the bulk tier).
+   `scripts/role_bench.py` chose that model on labelled items, and each stored
+   event names it (`classifier`). The model answers per item: whether it is about the company, one sentence, a category (results,
    guidance, order, rating, management, regulatory, corporate_action, deal,
    other), a direction (positive, negative, neutral) and a materiality (high,
    medium, low). Disclosures are typed by fixed rules instead, and the model
@@ -1680,7 +1681,7 @@ included, is the same code under both
   own: it is a secondary report, and one mislabelled headline would sell a
   holding. A high-negative news event is recorded in the row as a watch item
   instead, and the stops still protect the position. An NSE filing's direction
-  and materiality are the same bulk-tier model's reading (section 4); only the
+  and materiality are the same model's reading (`events.model`, section 4); only the
   disclosures are typed by fixed rules. A filing may sell because it is the
   company's own primary disclosure, so a routine filing the model labels high
   negative still sells, whether or not it contradicts a pillar of the
@@ -1688,8 +1689,9 @@ included, is the same code under both
   the rule to the filings that contradict one waits for what the weekly
   scorecard's "By exit reason" line shows for "case broken" (section 7). A
   news event can mark a pillar challenged, never sell.
-  **Planned:** PR-012's label-accuracy bench measures that reading (no
-  routine filing may read as high negative).
+  `scripts/role_bench.py` measures that reading on labelled items: a model
+  that reads a routine filing as high and negative, or has more false readings
+  of that kind than the model in use, cannot be chosen.
 
 **Example: a fresh verdict.** A stock is added by hand on 8 October although
 its analysis of 24 September said SELL. On 23 October, ten sessions later, the
@@ -2431,8 +2433,8 @@ grade reads the plain words.
   portfolio tool. A record with no plain words shows its audit text, as before.
 - **Settings:** `advisor.plain_reasons` (on; off, the rollback, drafts and
   stores nothing, and the API, the brief and the weekly review show the audit
-  text again) and `advisor.narrate_model` ("" = the reasoning tier). The only
-  calls are one per purchase. `scripts/explain_trades.py` drafts earlier trades:
+  text again) and `advisor.narrate_model`, the model `scripts/role_bench.py`
+  chose ("" = the reasoning tier). The only calls are one per purchase. `scripts/explain_trades.py` drafts earlier trades:
   a dry run first, then `--apply`, at the owner's word in production.
 - **Not covered:** the sector's move since purchase (the product keeps no sector
   index series); news since the last review that did not break a case is not
@@ -5474,8 +5476,9 @@ The planned changes connect the research to the money:
 - **Show only what is real.** On top of section 10's real-figures rule,
   members see four screens (Today, Portfolio, Ideas, Ask) and the owner an
   Operator menu (done, PR-040 and PR-010).
-- **Choose models on evidence.** Models are chosen per role from a bench on
-  stored bundles (PR-012).
+- **Choose models on evidence (built).** The models that explain a purchase,
+  type company events and word the brief come from a bench on our own stored
+  inputs (PR-012).
 
 ### Operations and observability
 
@@ -5635,7 +5638,7 @@ section 10) are part of the current design.
 | [PR-009](planning/PI-2026-09/stories/PR-009.md) | Exit on evidence, not on a price-path miss (shadow, then switch) | Done | 6 Portfolio | PR-002, PR-006 |
 | [PR-010](planning/PI-2026-09/stories/PR-010.md) | Four screens for members; an Operator menu for the owner | Done | 10 Interface | PR-001, PR-040 |
 | [PR-011](planning/PI-2026-09/stories/PR-011.md) | New data: promoter and insider trades, pledges, shareholding changes | Done | 4 Research; 8 Discovery | PR-006 |
-| [PR-012](planning/PI-2026-09/stories/PR-012.md) | Choose models by role, benched on our own data; refresh cost rates | Open | 3 Configuration | PR-007 |
+| [PR-012](planning/PI-2026-09/stories/PR-012.md) | Choose models by role, benched on our own data; refresh cost rates | Built, awaiting its fresh review | 3 Configuration | PR-007 |
 | [FIX-011](planning/PI-2026-09/stories/FIX-011.md) | NSE's per-symbol meta API is gone: restore the surveillance and suspension guards and an industry source | Done | 4 Research; 8 Discovery | None |
 | [FIX-012](planning/PI-2026-09/stories/FIX-012.md) | CI is red since 13 Oct: make FIX-007's log-route guard work on any FastAPI | Done | 13 Validation | None |
 | [FIX-013](planning/PI-2026-09/stories/FIX-013.md) | Move the fast and reasoning LLM tiers to cheaper current models | Done | 3 Configuration | None |

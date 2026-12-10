@@ -500,7 +500,7 @@ def _indent(text: str, width: int = 2) -> str:
                          initial_indent=pad, subsequent_indent=pad)
 
 
-# PR-008: the narration runs on advisor.narrate_model (PR-007's tier) and its
+# PR-008: the narration runs on advisor.narrate_model (PR-007's model) and its
 # answer is checked as PR-007 checks a company sentence: no banned word, and
 # every number, in digits or in words, one of the facts' (`_check_narration`).
 # The facts are the user's own records and shared market facts only.
@@ -1249,7 +1249,7 @@ def _check_narration(text, facts: str, *, max_sentences: int = _HEADLINE_MAX_SEN
 
 
 def _call_narrator(prompt: str) -> str:
-    """One advisor.narrate_model JSON call (PR-007's tier), recorded either way."""
+    """One advisor.narrate_model JSON call (PR-007's model), recorded either way."""
     from services.clients.llm_client import JSON_MODE_EXTRA_BODY, get_llm_client, record_llm_call
     model = settings.ADVISOR_NARRATE_MODEL
     client = get_llm_client()

@@ -58,13 +58,17 @@ every model output passes a parser and bounds before anything stores it.
 
 `llm:` in [config.yaml](../config.yaml); each tier has an environment
 override (`LLM_MODEL_FAST`, `LLM_MODEL_REASONING`, `LLM_MODEL_BULK`), so
-production can differ. All calls go through OpenRouter.
+production can differ. All calls go through OpenRouter. Two roles name a model
+of their own, chosen by `scripts/role_bench.py` on our own data; an empty
+setting gives the role its tier again.
 
 | Tier | Repository model | Used by |
 |---|---|---|
 | Fast | `deepseek/deepseek-v4.1-flash-1017` | Chat tool loop; pre-open shock rating |
 | Reasoning | `xiaomi/mimo-v2.6-pro` | Unified analyst; aggregator narrative; FeedbackAgent; ThesisReviewer; chat retry after a rate limit or server error |
-| Bulk | `deepseek/deepseek-v4-flash` | Ticker resolution; forecast profile; prompt-enhancer fallback; dossier curator and distillation; event ingestion; research loop; macro reviewer; portfolio narrator; brief and weekly headlines; IPO extraction and narration |
+| Bulk | `deepseek/deepseek-v4-flash` | Ticker resolution; forecast profile; prompt-enhancer fallback; dossier curator and distillation; event ingestion; research loop; macro reviewer; portfolio narrator; weekly headline; IPO extraction and narration |
+| `advisor.narrate_model` (else reasoning) | `deepseek/deepseek-v4.1-flash-1017` | A purchase's company sentence; the morning brief's summary and notes |
+| `events.model` (else bulk) | `deepseek/deepseek-v4.1-flash-1017` | The company-event feed's typing of filings and news |
 
 Shared defaults: temperature 0.2 (`llm.temperature`), 2,048 output tokens
 (`llm.max_tokens`) and a 60-second timeout. Components that set their own

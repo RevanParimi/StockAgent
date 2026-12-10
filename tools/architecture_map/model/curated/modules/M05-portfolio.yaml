@@ -266,7 +266,7 @@ submodules:
         | fired, first
         > a SALE then quotes the case recorded when it was bought (no model call), so no
         | model can supply a cause for a sale
-        > a PURCHASE: one reasoning call may add one sentence about the company, from its
+        > a PURCHASE: one model call may add one sentence about the company, from its
         | investment case (else the analysis known when bought), and a warning sign
         > ? the answer keeps every rule: no banned word, no number the facts lack
         | (digits or words), no stop as a percentage, one sentence, nothing about our

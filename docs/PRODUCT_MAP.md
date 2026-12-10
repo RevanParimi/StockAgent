@@ -114,7 +114,13 @@ Railway variable change redeploys).
 |---|---|---|
 | Fast | `deepseek/deepseek-v4.1-flash-1017` | Chat tool loop, pre-open shock rating |
 | Reasoning | `xiaomi/mimo-v2.6-pro` | Unified analyst, aggregator narrative, FeedbackAgent, ThesisReviewer, chat retries |
-| Bulk | `deepseek/deepseek-v4-flash` | Ticker resolution, legacy agents, forecast profile, dossier and event agents, narration, macro reviewer, IPO extraction |
+| Bulk | `deepseek/deepseek-v4-flash` | Ticker resolution, legacy agents, forecast profile, dossier and event-ingestion agents, advice narration, weekly headline, macro reviewer, IPO extraction |
+
+Two roles name a model of their own, chosen by `scripts/role_bench.py`; both
+run `deepseek/deepseek-v4.1-flash-1017`, and an empty setting gives the role
+its tier again: `advisor.narrate_model` (a purchase's company sentence and the
+morning brief's words; else reasoning) and `events.model` (typing company
+filings and news; else bulk).
 
 [AGENTIC_DESIGN](AGENTIC_DESIGN.md) section 2 lists every caller. **Hard
 rule:** every JSON-mode call passes `extra_body=JSON_MODE_EXTRA_BODY`, which
@@ -462,7 +468,7 @@ its visibility milestone is judged.
 
 | Part | Path | Trigger |
 |---|---|---|
-| Morning brief | `core/delivery/brief.py` (1,932 lines) | Mon–Fri 08:50. Opens with "Your stocks": the company events since the previous brief for the account's holdings, then its watchlist, then shelf ideas, each holding's line with a clause from its case; then the overnight market figures from Yahoo and the market news (what was published since the previous brief and not shown in the last 5). One narrate-tier call writes the summary, checked for banned words and figures; HTML, text and the Inbox in one order |
+| Morning brief | `core/delivery/brief.py` (1,932 lines) | Mon–Fri 08:50. Opens with "Your stocks": the company events since the previous brief for the account's holdings, then its watchlist, then shelf ideas, each holding's line with a clause from its case; then the overnight market figures from Yahoo and the market news (what was published since the previous brief and not shown in the last 5). One `advisor.narrate_model` call writes the summary, checked for banned words and figures; HTML, text and the Inbox in one order |
 | Weekly review | `core/delivery/weekly.py` | Sunday 18:00: the results scorecard first (red flags at the top), then allocation, laggards, switch calls and shelf candidates. Text email; the Inbox screen renders the same sentences |
 | Alerts | `core/delivery/alerts.py` | Event-driven, deduplicated per user, date, kind and symbol. Operator notices reach only the owner, market notices every account; the Inbox lists the caller's own |
 | Channels | `core/delivery/channels.py` | Web push and email (SMTP or Resend), one result contract |
@@ -699,7 +705,8 @@ no-op and delivery sends inline.
 - **Cost telemetry** — per-model rates in `llm.cost_rates`, rolled up nightly
   by `atlas_cost_rollup`; provider counts in `api_usage.py`. Bundle counters
   are estimates. **Planned:** actual call counts (SA-025).
-- **Benches** — `scripts/model_bench.py`, `reasoning_bench.py`.
+- **Benches** — `scripts/model_bench.py`, `reasoning_bench.py`, and
+  `role_bench.py` (one model per role, on our own data).
 - **Deploy** — `Dockerfile`, `docker-compose.yml`, Railway. Every push
   redeploys.
 

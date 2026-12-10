@@ -163,7 +163,7 @@ money:
     M1.2: {lines: 46, why: "runs the jobs; the rules are in the parts they run"}
     M1.3: {lines: 15, why: "reads the settings; each switch's rule is in its own part"}
     M1.4: {lines: 20, why: "how the files are kept; the money arithmetic is in M5 and access in M10.2"}
-    M1.5: {lines: 9, why: "calls the model and names its failures"}
+    M1.5: {lines: 10, why: "calls the model, names each role's model and its failures; what a typed event can sell is M7.1's rule"}
     M2.2: {lines: 30, why: "gathers the evidence and marks what arrived; the rule that judges it is the gate (M3.4)"}
     M2.4: {lines: 10, why: "reads outside sources; the rules that use them are in other parts"}
     M3.2: {lines: 12, why: "the model's own scoring call; code turns the scores into a verdict in M3.3"}

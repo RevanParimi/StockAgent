@@ -27,7 +27,7 @@ submodules:
         | ─► not shown again
         > then by code: holdings needing attention, the overnight markets and news, the
         | regime in plain words, new shelf ideas, IPOs and lock-in expiries
-        > one narrate-tier model call: the summary and a note on each news item, checked
+        > one model call (advisor.narrate_model): the summary and a note on each news item, checked
         | for banned words and figures no input has (fallback text on failure); the
         | headline opens with the top company item, written by code
         > sent by push and email; lock-in expiries also go to that account's alerts

@@ -119,7 +119,7 @@ def shown(row: dict) -> dict:
 # -- Seams (tests answer these; no test reaches the model or the network) ----------------
 
 def _call_model(system: str, user: str) -> str:
-    """One reasoning-tier JSON call, recorded like every other."""
+    """One advisor.narrate_model JSON call, recorded like every other."""
     from services.clients.llm_client import JSON_MODE_EXTRA_BODY, get_llm_client, record_llm_call
     client = get_llm_client()
     if hasattr(client, "with_options"):

@@ -1,6 +1,6 @@
 """
-Type one company's new items with one bulk-tier call, and keep only what the
-items support.
+Type one company's new items with one model call (`events.model`), and keep only
+what the items support.
 
 The model answers per item: is it about this company, what happened (one
 sentence), and its category, direction and materiality. Everything else on
@@ -98,13 +98,13 @@ def _item_lines(items: list[SourceItem]) -> str:
 
 
 def _call_llm(system: str, user: str) -> str:
-    """One bulk-tier JSON call, recorded like every other (success or not)."""
+    """One `events.model` JSON call, recorded like every other (success or not)."""
     from services.clients.llm_client import JSON_MODE_EXTRA_BODY, get_llm_client, record_llm_call
     client = get_llm_client()
     t0 = time.time()
     try:
         resp = client.chat.completions.create(
-            model=settings.LLM_MODEL_BULK,
+            model=settings.EVENTS_MODEL,
             temperature=0.1,
             max_tokens=1800,
             response_format={"type": "json_object"},
@@ -113,10 +113,10 @@ def _call_llm(system: str, user: str) -> str:
                       {"role": "user", "content": user}],
         )
     except Exception:
-        record_llm_call(CALLER, settings.LLM_MODEL_BULK, 0, 0, int((time.time() - t0) * 1000), False)
+        record_llm_call(CALLER, settings.EVENTS_MODEL, 0, 0, int((time.time() - t0) * 1000), False)
         raise
     usage = getattr(resp, "usage", None)
-    record_llm_call(CALLER, settings.LLM_MODEL_BULK,
+    record_llm_call(CALLER, settings.EVENTS_MODEL,
                     getattr(usage, "prompt_tokens", 0) or 0,
                     getattr(usage, "completion_tokens", 0) or 0,
                     int((time.time() - t0) * 1000), True)
@@ -199,5 +199,5 @@ def classify_items(symbol: str, company: str, items: list[SourceItem], *,
             source_url=item.url, announcement_id=item.announcement_id, title=item.title,
             publisher=item.publisher, published_at=item.published_at,
             published_raw=item.published_raw, fetched_at=fetched_at,
-            classifier=settings.LLM_MODEL_BULK))
+            classifier=settings.EVENTS_MODEL))
     return out

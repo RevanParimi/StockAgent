@@ -330,7 +330,8 @@ asked:
     passages:
       - {text: "fast: the chat's tool loop and the pre-open shock rating.", source: "llm.model_fast"}
       - {text: "reasoning: the analyst and the aggregator, the review's feedback, the thesis review, the investment case.", source: "llm.model_reasoning"}
-      - {text: "bulk: ticker lookup, narration, headlines, event typing, forecast helpers, the dossier, ingestion, research and IPO extraction.", source: "llm.model_bulk"}
+      - {text: "bulk: ticker lookup, advice narration, the weekly headline, forecast helpers, the dossier, ingestion, research and IPO extraction.", source: "llm.model_bulk"}
+      - {text: "Three jobs have a model of their own, chosen by a bench on our own data: a purchase's company sentence and the morning brief's words share one setting, and typing company filings and news has the other. Left empty, each goes back to its tier.", source: "advisor.narrate_model · events.model"}
   - id: llm-retries
     at: M1.5
     q: Can one model call quietly become many requests?

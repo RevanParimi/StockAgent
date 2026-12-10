@@ -72,13 +72,13 @@ for _p in (str(REPO), str(REPO / "src")):
         sys.path.insert(0, _p)
 
 ROLES = ("explain", "events", "brief")
-# The candidates (card PR-012): the three current tiers and DeepSeek V4 Pro. GLM-5.3 is
+# The candidates (card PR-012): the three tiers and DeepSeek V4 Pro. GLM-5.3 is
 # left out: its reasoning cannot be switched off (config.yaml llm:, 22 Oct 2026), and
 # every call site runs with reasoning off.
 CANDIDATES = (
-    "deepseek/deepseek-v4-flash",          # bulk: events today
-    "xiaomi/mimo-v2.6-pro",                # reasoning: explain and brief today
-    "deepseek/deepseek-v4.1-flash-1017",   # fast
+    "deepseek/deepseek-v4-flash",          # the bulk tier
+    "xiaomi/mimo-v2.6-pro",                # the reasoning tier
+    "deepseek/deepseek-v4.1-flash-1017",   # the fast tier
     "deepseek/deepseek-v4-pro",
 )
 BLIND_INPUTS = 10              # explanations the owner scores, per model
@@ -532,6 +532,14 @@ def check_labels(labels: dict, inputs: dict) -> list[str]:
     return problems
 
 
+def current_models() -> dict:
+    """Each role's model today: what its call site sends (`explain._call_model`,
+    `classify._call_llm`, `brief._call_narrator`)."""
+    from core.config import settings
+    return {"explain": settings.ADVISOR_NARRATE_MODEL, "brief": settings.ADVISOR_NARRATE_MODEL,
+            "events": settings.EVENTS_MODEL}
+
+
 # -- The run (spends money; never in the suite) ---------------------------------------------
 
 def read_prices(models) -> tuple[dict, str]:
@@ -745,12 +753,9 @@ def main(argv=None) -> int:
     if problems:
         print("the labelled set does not meet the card:\n  " + "\n  ".join(problems[:20]))
         return 2
-    from core.config import settings
-    current = {"explain": settings.ADVISOR_NARRATE_MODEL, "brief": settings.ADVISOR_NARRATE_MODEL,
-               "events": settings.LLM_MODEL_BULK}
     scores = json.loads(a.scores.read_text(encoding="utf-8")) if a.scores else None
     key = json.loads((a.run / "blind-key.json").read_text(encoding="utf-8")) if a.scores else None
-    print(report(a.run, inputs, labels_doc["items"], scores, key, current))
+    print(report(a.run, inputs, labels_doc["items"], scores, key, current_models()))
     return 0
 
 

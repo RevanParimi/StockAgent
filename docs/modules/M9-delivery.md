@@ -40,7 +40,7 @@ M9 Delivery: say it to a person, once, and keep the record
 │                         inputs: latest digest, the user's portfolio, cases and last 5 briefs, the shelf,
 │                         the company-event store, the macro-news cache, IPO cache and ledger, regime file,
 │                         earnings calendar, Yahoo bars for "Before the open"
-│                         one model call (narrate tier), checked, with a code-written fallback
+│                         one model call (advisor.narrate_model), checked, with a code-written fallback
 ├── 9.2 Weekly review ... Sun 18:00: the index watch, then one review a user (weekly.py:219-393)
 │                         inputs: results scorecard (M5/M11), portfolio, shelf, advice ledger, EOD parquet
 │                         one model call (bulk tier), NOT checked
@@ -196,7 +196,7 @@ Every row below is in [DELETIONS.md](DELETIONS.md) except where noted.
 | `delivery.brief_html_enabled`, `alert_html_enabled` | true | true | HTML email bodies | off: text only |
 | `delivery.index_watch` | four indices | the same | what the Sunday watch diffs | |
 | `watchdog.outbox_dead_rows`, `outbox_waiting_minutes`, `delivery_job_grace_hours` | 2, 180, 3 (120 before FIX-058) | the same (yaml) | when the watchdog names a failing or stuck channel, or a missing brief or review (section 7) | |
-| `advisor.narrate_model` | the reasoning model | `xiaomi/mimo-v2.6-pro` (from the calls) | the brief's narration; the review uses `LLM_MODEL_BULK` | |
+| `advisor.narrate_model` | `deepseek/deepseek-v4.1-flash-1017` (PR-012's bench) | on 2 Dec the reasoning model, `xiaomi/mimo-v2.6-pro` (from the calls) | the brief's narration; the review uses `LLM_MODEL_BULK` | "": the reasoning model, also the rollback |
 | `APP_PUBLIC_URL` | falls back to Railway's domain, then to a fixed address | unset: the fallback | the link in every email's footer | |
 
 ## 7. How it fails

@@ -1,0 +1,53 @@
+{
+  "story": "FIX-014",
+  "baseline": "1f480e85",
+  "revision": "bb4f5936",
+  "hash_convention": "git blob bytes after .gitattributes normalization (CRLF->LF for text, binary unchanged); verify with scripts/docs/kt_manifest.py verify",
+  "files": [
+    {
+      "path": "config/milestones.yaml",
+      "git_blob": "bb6337d7aeb3021ac32278148bae6ae59f92132f",
+      "sha256": "16808e8c39e68051fe54a24de9a93b774a4c70732e28d670a75d68fa66c1bb1f"
+    },
+    {
+      "path": "core/discovery/insider.py",
+      "git_blob": "921cdd7f89e426463af0d31aebd4601341a08944",
+      "sha256": "f0a95c760430f698c0edbbba708672548d357ddbc92c90732ce9c11a3e30c46d"
+    },
+    {
+      "path": "docs/TEAM_TESTING_GUIDE.md",
+      "git_blob": "d39f123dd1bd8b68f14ce9e78c989ded555ffff6",
+      "sha256": "f1605727ca870fe05a56c149ea3b24c1383e1ebbf86f14e101423faaaeb6238c"
+    },
+    {
+      "path": "docs/TECHNICAL_DESIGN.md",
+      "git_blob": "1bd084483c988d05cc130fbb01cb0c9bf36b0ba5",
+      "sha256": "113cfa6d807a29063e19e57b505f0c0272146b6daee47d509ec5fb227242d593"
+    },
+    {
+      "path": "docs/architecture-map/TREES.md",
+      "git_blob": "8391db86af1722cbe0fe7f6e2a5f6ef33cb50edb",
+      "sha256": "78010b2137d06f3a704c015cc40f6eea8e2f13310303f8bf3e6b5d241a18f8b1"
+    },
+    {
+      "path": "docs/architecture-map/atlas.html",
+      "git_blob": "064e1dc4342b5d905dabd2ff2d3709848581592f",
+      "sha256": "da99dcb0344105a76c53e918205ea6622e44fb191ddd91f33496c2df076cccaf"
+    },
+    {
+      "path": "docs/architecture-map/model.json",
+      "git_blob": "c3a04220c13291e3781fc6da5b7b4c059d34169e",
+      "sha256": "2928102eb914f82d65e2b51e2d67a9f358ce9b81fda839bb524be1f58e5c5231"
+    },
+    {
+      "path": "docs/planning/PI-2026-09/STATE.json",
+      "git_blob": "752dcba67a97ed27d965d5746b769ccfc047847f",
+      "sha256": "c2256698792835ee25ecc71e9acee183723bda6b6657b51985ce29571138a7a3"
+    },
+    {
+      "path": "tests/unit/test_disclosures_pr011.py",
+      "git_blob": "9ec70860bcd8403cacc9e4ce72b54d861ec53fb1",
+      "sha256": "80be5f6bac8755fae0edb9a51daebd96dcae48fbe2b945b353f5e4d5894145ba"
+    }
+  ]
+}

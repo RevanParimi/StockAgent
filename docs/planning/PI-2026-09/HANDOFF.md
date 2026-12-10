@@ -1,7 +1,10 @@
-# Current handoff - 2026-12-10 (FIX-064 done; it, FIX-063, FIX-062, PR-012 and EXPIRY-1 wait for the 00:10 push)
+# Current handoff - 2026-12-10 (FIX-014 waits for its fresh review; FIX-062, 063, 064, PR-012 and EXPIRY-1 for the 00:10 push)
 
 ## Now
 
+- **FIX-014 built, waits for a fresh review** ([receipt](evidence/FIX-014.md)): `bb4f5936` on
+  `story/FIX-014`, this box only. Above 75%, a promoter's purchase offset by the group's own sales no
+  longer scores as insider buying. Nothing moves today: production's 220 figures stay the same.
 - **FIX-063 done** ([review](evidence/FIX-063-review.md)): every closed IPO now gets its post-close
   verdict, on its final book only. Replayed over production's copied files: 39 of 39 issues get one
   row the evening after the close. **On main, not pushed.** **First thing after the deploy,
@@ -43,8 +46,8 @@
 - **SERP-1** ([receipt](evidence/SERP-1.md)): a rerun with names for 29 stocks (812 searches) is
   yours to say; SERP-2 waits for your word.
 - **Next, in order:** once the 00:10 deploy is live (~00:45 IST 11 Dec), `FIX-063-W1`'s rebuild
-  (best before 08:00), `FIX-062-W1`, `EXPIRY-1-W1`, `FIX-064-W1`; before then, the first ready card
-  in STATE order. After the 14 Dec review: PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is
+  (best before 08:00), `FIX-062-W1`, `EXPIRY-1-W1`, `FIX-064-W1`; before then, FIX-014's fresh
+  review, then STATE order. After the 14 Dec review: PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is
   read.
 - **Watches:** `FIX-061-W1` (Portfolio p50 under 2 s) from 12 Dec. `FIX-032-W1` (your probe) to
   31 Dec. Unread: `LOG-2-W2`, `W3`.

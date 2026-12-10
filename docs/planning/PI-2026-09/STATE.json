@@ -10,7 +10,7 @@
   },
   "active_task": "FIX-014",
   "next_task": "PR-020",
-  "next_phase": "10 Dec (1210-2013-p9): FIX-064 done (1dbab6cb, suite and proof pass); main waits for the 00:10 push. NEXT: once that deploy is live (~00:45 IST 11 Dec): FIX-063-W1's rebuild (dry run, back up, --write), best before 08:00; then FIX-062-W1, EXPIRY-1-W1, FIX-064-W1. Before the deploy: the first ready card in STATE order. If pushed later than 11 Dec, correct PR-012's date in config/decision_changes.yaml.",
+  "next_phase": "10 Dec (1210-2047-p10): FIX-014 built, waits for its fresh review (bb4f5936 on story/FIX-014, local; evidence/FIX-014.md); main waits for the 00:10 push. NEXT: once that deploy is live (~00:45 IST 11 Dec): FIX-063-W1's rebuild (dry run, back up, --write), best before 08:00; then FIX-062-W1, EXPIRY-1-W1, FIX-064-W1. Before the deploy: FIX-014's fresh review (Opus, a new session). If pushed later than 11 Dec, correct PR-012's date in config/decision_changes.yaml.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "B-103-W1", "story": "B-103", "due_ist": "Wed 30 Dec 2026 (the owner, 10 Dec 2026: \"check somewhere at 30 or 31st December\"); deadline Thu 31 Dec 2026 18:00 IST, before the 23:00 holiday refetch", "status": "pending", "check": "Read-only, at the owner's standing word (CLAUDE.md section 9): (a) has NSE published its 2027 trading holidays (nseindia.com holiday page or its API); (b) production's data/nse_holidays.json '2027' entry, by count of dates (6 = only the fixed national dates). Pass: the list is published and the decision-path card adding it to the built-in list (B-103's fix) is queued, or the file already holds the moveable dates. Not published by 31 Dec: record it, and B-103's 1 Jan trigger makes the card.", "trigger": "The owner, 10 Dec 2026, answering HANDOFF 'Waits for you'", "record_in": "docs/planning/PI-2026-09/BACKLOG.md (B-103)"},
@@ -4902,7 +4902,7 @@
       "points": 1,
       "priority": "P2",
       "scope": "planned",
-      "status": "in_progress",
+      "status": "review_required",
       "routed_from": "PR-011 fresh re-review 2026-10-23 (session stockagent-main-62), finding RR-L1: above 75% discovery drops promoter-group sales but keeps purchases (core/discovery/insider.py symbol_net), so a market wash scores the purchase alone; latent on 23 Oct (no company with both above 75%)",
       "depends_on": [
         "PR-011"
@@ -6774,6 +6774,7 @@
     {"date": "2026-12-10", "event": "FIX-063 DONE: fresh review accepted 9430a22c (autopilot 1210-1908-p7, Opus 5.5; evidence/FIX-063-review.md): a replay of 78 evenings on production's copied ledgers gives 39 of 39 issues one row the evening after the close, the lean equal to NSE's final book in 24 of 24; one missing test added (721f373e), B-259 filed; merged to main as cf3464a9, full suite PASS. Not pushed (window 00:10 IST 11 Dec). Triage 18:30: 1 cause, B-194 again."},
     {"date": "2026-12-10", "event": "FIX-064 built (B-167, B-259 b): the IPO cache's time moves only on a good NSE read and a closed issue's brief shows the final book; Opus check accepts the code; full suite not run, uncommitted on main (autopilot 1210-1948-p8, context handover; evidence/FIX-064.md)"},
     {"date": "2026-12-10", "event": "FIX-064 DONE at 1dbab6cb, accepted without a fresh-session review (light): self-review, full suite 10,003 passed, proof passed (autopilot 1210-2013-p9); not pushed"},
-    {"date": "2026-12-10", "event": "FIX-014 started (autopilot 1210-2047-p10, Opus 5.5): todo -> in_progress, decision path (the card asks for a fresh review; the signal ranks what is analysed and bought), on story/FIX-014. First ready card: PR-020 and PR-019 wait for the 14 Dec review, PR-044 for PR-043-W2, CLEAN-003 for 23 Dec."}
+    {"date": "2026-12-10", "event": "FIX-014 started (autopilot 1210-2047-p10, Opus 5.5): todo -> in_progress, decision path (the card asks for a fresh review; the signal ranks what is analysed and bought), on story/FIX-014. First ready card: PR-020 and PR-019 wait for the 14 Dec review, PR-044 for PR-043-W2, CLEAN-003 for 23 Dec."},
+    {"date": "2026-12-10", "event": "FIX-014 review_required: bb4f5936 on story/FIX-014; above 75% the promoter group's market net counts only when positive (symbol_net); 6 tests failed before the fix; proof 0 not proven, full suite PASS; production's 220 nets of 5 Dec unchanged, so nothing moves today; watch FIX-014-W1 on the branch (autopilot 1210-2047-p10, Opus 5.5; evidence/FIX-014.md)."}
   ]
 }

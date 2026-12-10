@@ -47,3 +47,15 @@ def test_the_ui_spec_is_not_served():
     assert r.status_code == 200
     assert "text/html" in r.headers["content-type"]
     assert r.text == c.get("/").text
+
+
+def test_the_apps_files_are_asked_about_on_every_open():
+    """FIX-062: without a Cache-Control phones kept the old screens after a deploy. Each file says
+    "ask first", and an unchanged one is answered with a 304 and no body."""
+    for path in ("/", "/index.html", "/portfolio.jsx", "/sw.js", "/styles.css"):
+        first = c.get(path)
+        assert first.headers["cache-control"] == "no-cache", path
+        again = c.get(path, headers={"If-None-Match": first.headers["etag"]})
+        assert (again.status_code, again.content) == (304, b""), path
+        assert again.headers["cache-control"] == "no-cache", path
+        assert c.get(path, headers={"If-None-Match": '"another"'}).content == first.content, path

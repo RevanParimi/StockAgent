@@ -775,6 +775,16 @@ watches:
     deadline: 2026-12-11
     action: "STATE pending_production_checks, row FIX-059-W1, has the command and the pass rule."
 
+  - id: FIX-062-W1
+    story: FIX-062
+    title: "A deploy reaches phones: no-cache headers, sw.js v20, the first open of an old profile shows it"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-11
+    due: 2026-12-11
+    deadline: 2026-12-14
+    action: "STATE pending_production_checks, row FIX-062-W1, has the command and the pass rule."
+
   - id: FIX-061-W1
     story: FIX-061
     title: "GET /portfolio answers in under 2 s at p50 on Railway's metrics"

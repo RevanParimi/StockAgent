@@ -4816,10 +4816,13 @@ the owner's too: `index.html` loads only the member screens' scripts, and
 requests `agents-page.jsx`, `analytics.jsx`, `logs.jsx`, `rl-data.jsx` and
 `rl-monitor.jsx` (`SA_OPERATOR_FILES`, through Babel's script loader) once the
 role is `owner`; `sw.js` precaches none of them. The agents' task catalogue
-lives in `agents-page.jsx`. Because scripts come from the service worker's
-cache first, the first open after a deploy runs the new `index.html` with the
-previous version's scripts; it renders any screen it does not know as Today,
-and the old Inbox screen while the cached `home.jsx` has no brief panel.
+lives in `agents-page.jsx`. The app's files come
+from the network first (FIX-062): the server sends them with `Cache-Control:
+no-cache` and answers 304 when unchanged, `sw.js` uses its cached copy (the
+newest it has had) only without a network, on a server error or, for any file
+but the page, after 4 s, and a new `VERSION` reopens an open app once, so a
+deploy shows on the first open. `index.html` still renders any screen it does
+not know as Today, for a cached script of an older version.
 Hiding is not the protection: the server keeps `require_owner` on every
 tuning write and on the log reads. The Agents page states the learning mode
 beside the weight controls (from `/ui/rl/weights/<ticker>`), and that its

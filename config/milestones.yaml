@@ -333,7 +333,7 @@ watches:
     needs: eyes
     since: 2026-10-15
     due: 2026-11-28
-    deadline: 2026-12-10
+    deadline: 2026-12-31  # extended 11 Dec 2026: not looked at by 10 Dec; no fault is known
     action: "Guide 11-H, 11-I and 11-J as the test member on a phone and a desktop, then 11-H as you."
 
   - id: PR-040-W1
@@ -845,16 +845,6 @@ watches:
     due: 2026-12-12
     deadline: 2026-12-19
     action: "STATE pending_production_checks, row FIX-063-W1, has the commands and the pass rule."
-
-  - id: FIX-062-W1
-    story: FIX-062
-    title: "A deploy reaches phones: no-cache headers, sw.js v20, the first open of an old profile shows it"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-11
-    due: 2026-12-11
-    deadline: 2026-12-14
-    action: "STATE pending_production_checks, row FIX-062-W1, has the command and the pass rule."
 
   - id: FIX-061-W1
     story: FIX-061

@@ -7,6 +7,44 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 11 Dec 2026 (autopilot 1211-0106-p2), after the night's deploy; word for word
+
+- **FIX-014 done** ([review](evidence/FIX-014-review.md)): above 75%, a promoter's purchase offset by the
+  group's own sales no longer scores as insider buying. No figure in production moves today. **On main,
+  not pushed.** `FIX-014-W1` from Sun 13 Dec. The review found that the screen ranks these nets, so a few
+  rupees count almost like crores (B-261, older than this fix; two companies on 5 Dec).
+- **FIX-063 done** ([review](evidence/FIX-063-review.md)): every closed IPO now gets its post-close
+  verdict, on its final book only. Replayed over production's copied files: 39 of 39 issues get one
+  row the evening after the close. **On main, not pushed.** **First thing after the deploy,
+  `FIX-063-W1`:** the rebuild of the 18 missed rows, best before 08:00 IST Fri 11 Dec, while four of
+  those issues are still not listed.
+- **FIX-064 done** ([receipt](evidence/FIX-064.md)): a dead NSE feed no longer looks fresh to the
+  watchdog, and a closed IPO's brief shows its final book. **On main, not pushed.** `FIX-064-W1`
+  after the deploy.
+- **FIX-062 done** ([receipt](evidence/FIX-062.md)): a deploy now reaches phones on the first
+  open. Finishing it found the page itself could still stay old; fixed. **On main, not pushed**
+  (window 00:10 IST Fri 11 Dec). After the deploy read `FIX-062-W1` first: live headers, and
+  `node analysis_data/fix062/live_open.mjs` (this box; a phone profile holding the old version).
+- **PR-012 done** ([review](evidence/PR-012-review.md), "Stage 2"; [bench](evidence/PR-012-bench.md)): from the
+  next deploy, purchase sentences, the morning brief's words and the reading of company filings run on
+  `deepseek-v4.1-flash-1017`. On 153 labelled items it read 124 right (today's model 106) and called 3
+  "high negative" wrongly (today 5); such a reading of an NSE filing can sell a holding. **On main, not
+  pushed.** `PR-012-W1` from Thu 17 Dec. If the push is later than 11 Dec, correct PR-012's date in
+  `config/decision_changes.yaml`. Rollback: `events.model: ""`, `advisor.narrate_model: ""`.
+- **EXPIRY-1 done** ([receipt](evidence/EXPIRY-1.md)): from the next deploy the 06:30 watchdog warns
+  7 days before a Claude sign-in, the Serper credits or the OpenRouter key ends;
+  `autopilot.sh status` shows the next one (live now). `EXPIRY-1-W1` after that deploy.
+- **HARNESS-4 done** ([receipt](evidence/HARNESS-4.md)): a paid bench or replay now stops at three
+  times its estimate and keeps what it finished. The PR-032 bench: 360 searches, 120 pages, 240
+  model calls at most.
+- **Next, in order:** once the night's deploy is live, `FIX-063-W1`'s rebuild (best before 08:00 IST
+  Fri 11 Dec), `FIX-062-W1`, `EXPIRY-1-W1`, `FIX-064-W1`; then **[HARNESS-UI-1](stories/HARNESS-UI-1.md)**
+  (your inbox line: the Tonight page on real data), then STATE order. After the 14 Dec review: PR-020,
+  PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read.
+- **Git:** `origin/main` = `9e297e3` (CI green; deploy `739ce18c` SUCCESS 10 Dec 00:45 IST,
+  `/health` 200). FIX-062, PR-012, EXPIRY-1,
+  HARNESS-4, FIX-063, FIX-064, FIX-014 and the records wait for the runner's push in tonight's window.
+
 ## Moved 11 Dec 2026 (autopilot 1210-2359-p1): FIX-014
 
 - **FIX-014 built, waits for a fresh review** ([receipt](evidence/FIX-014.md)): `bb4f5936` on

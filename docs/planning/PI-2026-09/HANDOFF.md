@@ -1,27 +1,21 @@
-# Current handoff - 2026-12-10 (FIX-014 waits for its fresh review; FIX-062, 063, 064, PR-012 and EXPIRY-1 for the 00:10 push)
+# Current handoff - 2026-12-11 (night's deploy live; HARNESS-UI-1 slice 1 done)
 
 ## Now
 
-- **FIX-014 done** ([review](evidence/FIX-014-review.md)): above 75%, a promoter's purchase offset by the
-  group's own sales no longer scores as insider buying. No figure in production moves today. **On main,
-  not pushed.** `FIX-014-W1` from Sun 13 Dec. The review found that the screen ranks these nets, so a few
-  rupees count almost like crores (B-261, older than this fix; two companies on 5 Dec).
-- **FIX-063 done** ([review](evidence/FIX-063-review.md)): every closed IPO now gets its post-close
-  verdict, on its final book only. Replayed over production's copied files: 39 of 39 issues get one
-  row the evening after the close. **On main, not pushed.** **First thing after the deploy,
-  `FIX-063-W1`:** the rebuild of the 18 missed rows, best before 08:00 IST Fri 11 Dec, while four of
-  those issues are still not listed.
-- **FIX-064 done** ([receipt](evidence/FIX-064.md)): a dead NSE feed no longer looks fresh to the
-  watchdog, and a closed IPO's brief shows its final book. **On main, not pushed.** `FIX-064-W1`
-  after the deploy.
+- **Deployed 11 Dec 01:10 IST** (`8bf4d1b`, Railway `fdf3c450`, `/health` 200, CI green): FIX-014,
+  FIX-062, FIX-063, FIX-064, PR-012, EXPIRY-1, HARNESS-4. Rollback of PR-012: `events.model: ""`,
+  `advisor.narrate_model: ""`. B-261 (the screen ranks tiny insider nets) came from FIX-014's review.
+- **The missed IPO verdicts are rebuilt** ([receipt](evidence/FIX-063.md), "Production"): 20 rows
+  written 01:11 IST after a backup (the 18, and two that closed 10 Dec); six had not listed yet.
+  A second dry run finds none. `FIX-063-W1` stays open from Sat 12 Dec.
+- **A deploy now reaches phones, seen live** (`FIX-062-W1` passed): an old phone profile upgraded
+  itself on first open and showed the app.
+- **HARNESS-UI-1, slice 1 of 4 done** ([receipt](evidence/HARNESS-UI-1.md)): the night's data for the
+  Tonight page, from the harness log, matching SQL. Nothing to open yet: the page is slice 2.
 - **FIX-059 works in production** ([receipt](evidence/FIX-059-review.md)): 43 of 43 analyses since the
   deploy read fundamentals `ok`; the 9 Dec review did 42 of 43, none gated. **The 7 Dec rerun was not
   run:** 8 Dec has been reviewed since, so it would now mix days (B-256); the owner chose to leave
   it (10 Dec).
-- **FIX-062 done** ([receipt](evidence/FIX-062.md)): a deploy now reaches phones on the first
-  open. Finishing it found the page itself could still stay old; fixed. **On main, not pushed**
-  (window 00:10 IST Fri 11 Dec). After the deploy read `FIX-062-W1` first: live headers, and
-  `node analysis_data/fix062/live_open.mjs` (this box; a phone profile holding the old version).
 - **HARNESS-3 done** ([receipt](evidence/HARNESS-3.md)): phases now refuse a force push, a
   recursive delete outside scratch and a production delete without a backup receipt. A guard
   against mistakes; what it misses is listed in the [card](stories/HARNESS-3.md).
@@ -32,24 +26,11 @@
   notice with a new count (B-194 again).
 - **SA-042's witness works:** `rl_daily_review` pinged 9 Dec 17:37 IST (a fail ping, 42/43: ACE,
   B-253), which closes your setup step; `SA-042-W1` keeps its 7 days.
-- **PR-012 done** ([review](evidence/PR-012-review.md), "Stage 2"; [bench](evidence/PR-012-bench.md)): from the
-  next deploy, purchase sentences, the morning brief's words and the reading of company filings run on
-  `deepseek-v4.1-flash-1017`. On 153 labelled items it read 124 right (today's model 106) and called 3
-  "high negative" wrongly (today 5); such a reading of an NSE filing can sell a holding. **On main, not
-  pushed.** `PR-012-W1` from Thu 17 Dec. If the push is later than 11 Dec, correct PR-012's date in
-  `config/decision_changes.yaml`. Rollback: `events.model: ""`, `advisor.narrate_model: ""`.
-- **EXPIRY-1 done** ([receipt](evidence/EXPIRY-1.md)): from the next deploy the 06:30 watchdog warns
-  7 days before a Claude sign-in, the Serper credits or the OpenRouter key ends;
-  `autopilot.sh status` shows the next one (live now). `EXPIRY-1-W1` after that deploy.
-- **HARNESS-4 done** ([receipt](evidence/HARNESS-4.md)): a paid bench or replay now stops at three
-  times its estimate and keeps what it finished. The PR-032 bench: 360 searches, 120 pages, 240
-  model calls at most.
 - **SERP-1** ([receipt](evidence/SERP-1.md)): a rerun with names for 29 stocks (812 searches) is
   yours to say; SERP-2 waits for your word.
-- **Next, in order:** once the night's deploy is live, `FIX-063-W1`'s rebuild (best before 08:00 IST
-  Fri 11 Dec), `FIX-062-W1`, `EXPIRY-1-W1`, `FIX-064-W1`; then **[HARNESS-UI-1](stories/HARNESS-UI-1.md)**
-  (your inbox line: the Tonight page on real data), then STATE order. After the 14 Dec review: PR-020,
-  PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read.
+- **Next, in order:** `EXPIRY-1-W1` (after 06:30 IST Fri 11 Dec) and `FIX-064-W1` (after 08:00);
+  `FIX-063-W1` from Sat 12; then **[HARNESS-UI-1](stories/HARNESS-UI-1.md)** slice 2, the page on real
+  data. After the 14 Dec review: PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read.
 - **Watches:** `FIX-061-W1` (Portfolio p50 under 2 s) from 12 Dec. `FIX-032-W1` (your probe) to
   31 Dec. Unread: `LOG-2-W2`, `W3`.
 - **Deployed 3 Dec:** FIX-047, SHADOW-1 (nothing bought; `W1` 7 Dec, `R1` 4 Apr 2027; B-151).
@@ -57,9 +38,8 @@
   (B-149 before its 1 Jan read). Switching SHADOW-1 or FLOOR-2 on needs your word.
 - **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner cannot be switched off
   yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
-- **Git:** `origin/main` = `9e297e3` (CI green; deploy `739ce18c` SUCCESS 10 Dec 00:45 IST,
-  `/health` 200). FIX-062, PR-012, EXPIRY-1,
-  HARNESS-4, FIX-063, FIX-064, FIX-014 and the records wait for the runner's push in tonight's window.
+- **Git:** `origin/main` = `8bf4d1b` (CI green, read 11 Dec; deployed). This phase's records are on
+  `main` for the runner's next push.
 
 ## Waits for you
 

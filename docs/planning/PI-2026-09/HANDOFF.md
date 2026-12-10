@@ -3,10 +3,11 @@
 ## Now
 
 - **FIX-063 in progress: the failing tests are written, the fix is not** ([receipt](evidence/FIX-063.md),
-  "Phase 2"). **Untracked:** `tests/unit/ipo/test_ipo_post_close_fix063.py` (25 fail, 5 guards pass). **While it
-  is uncommitted, no push goes out**, also not the 00:10 one. **Next:** `git switch story/FIX-063`, build the
-  receipt's "Next step", commit tests and fix there before 00:10, stop at `review_required` (decision path).
-  17 closed issues lack their row, and one stored row rests on a book read before the close.
+  **Phase 3: build from it**, it says what not to read again). **Untracked:**
+  `tests/unit/ipo/test_ipo_post_close_fix063.py` (27 fail, 6 pass). **While it is uncommitted, no push goes
+  out**, also not the 00:10 one. **Next:** `git switch story/FIX-063`, build, commit tests and fix there before
+  00:10, stop at `review_required` (decision path). New: the 08:00 refresh would have put the early book
+  back after a re-read; the fix now covers it. 17 closed issues lack their row.
 - **B-167's trigger is met** (the IPO refresh failed 3 times on 3 and 4 Dec, no alert): a card after FIX-063.
 - **FIX-059 works in production** ([receipt](evidence/FIX-059-review.md)): 43 of 43 analyses since the
   deploy read fundamentals `ok`; the 9 Dec review did 42 of 43, none gated. **The 7 Dec rerun was not

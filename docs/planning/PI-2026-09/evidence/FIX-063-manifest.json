@@ -1,0 +1,118 @@
+{
+  "story": "FIX-063",
+  "baseline": "3570ce6f",
+  "revision": "9430a22c",
+  "hash_convention": "git blob bytes after .gitattributes normalization (CRLF->LF for text, binary unchanged); verify with scripts/docs/kt_manifest.py verify",
+  "files": [
+    {
+      "path": "config/milestones.yaml",
+      "git_blob": "f39f28fd22fa17a3d834864f79d4e10ce45b5489",
+      "sha256": "525157004443dcd9abb7500be5940c34706d8abec993eee10fe9a3c437960059"
+    },
+    {
+      "path": "core/ipo/deep_dive.py",
+      "git_blob": "27136066ea5c63a2ec9043c99d7e327ea41ebc3c",
+      "sha256": "a34eb7b288ba27e41a2cf08a8b415855bb7411bca75217d160f622b6dc7b87fc"
+    },
+    {
+      "path": "core/ipo/final_book.py",
+      "git_blob": "4ee9a1fa6923375eeba46640b49db24c048d8ae4",
+      "sha256": "cfb201dbb0c838eb380e854f5a76f92038e16960da006768e028ab6a13a31e5d"
+    },
+    {
+      "path": "docs/PRODUCT_MAP.md",
+      "git_blob": "e4344c31d0ca0e2881f343b99bd9ce2ae8b28aa3",
+      "sha256": "dd4e608ffeaefc878b488fd360125489a0743daea98d365887d6d6a5d3a65bc3"
+    },
+    {
+      "path": "docs/TEAM_TESTING_GUIDE.md",
+      "git_blob": "9206ee3cbefea881f02b3caa72cfaa1c82dbacb6",
+      "sha256": "6ffad77f62860582ad390d25e32bb52ca823cfc623935a24c679c46199959da6"
+    },
+    {
+      "path": "docs/TECHNICAL_DESIGN.md",
+      "git_blob": "a3e20229ded95dd66595767c6370ce3a8d802d88",
+      "sha256": "dd7e3d378c053ad8cd83876e4d95c867fb1b35d3facb9e39a0fe7dca77bfde61"
+    },
+    {
+      "path": "docs/architecture-map/TREES.md",
+      "git_blob": "8795acd001984696fb1fa3f515abf69b07b59e43",
+      "sha256": "88a34206a603f3ba85d4dd23d20beb35a6fa8b656960ef9d31e4b591d12c363e"
+    },
+    {
+      "path": "docs/architecture-map/atlas.html",
+      "git_blob": "0299ec8d9492a2387b9f4c2502478b71e47b1943",
+      "sha256": "22aab977bb93b45e428d963778dbccfaba47f82a204c97510fef7a596830c478"
+    },
+    {
+      "path": "docs/architecture-map/index.html",
+      "git_blob": "91849ee032044c3683836b1b2b64c9ae07b532bd",
+      "sha256": "e201ab8dbfc74425470dfea75a7bdf474943e0b47b2a215e775aba13e4640608"
+    },
+    {
+      "path": "docs/architecture-map/model.json",
+      "git_blob": "da4a43d3ab5411b74e258c7cee4c1fb11a5bb743",
+      "sha256": "42de137bda3f2c82ca718abefb0ad3a897c8992b070d91f3b283dfc5d347a0be"
+    },
+    {
+      "path": "docs/modules/M8-ipo.md",
+      "git_blob": "6fc4b96f631698b096d82e08146d4b26a373fb9a",
+      "sha256": "88b589f818a8ff729dfcf274fdb8e2a476f393d3635671380ac638f6eabef155"
+    },
+    {
+      "path": "docs/planning/PI-2026-09/STATE.json",
+      "git_blob": "f7da3f6bb3bad7f9ee7e2e86b02cc78419633b06",
+      "sha256": "1aedd0ad8852209f77b1aee845d80dc80639fae38cf8c59dfc020bbf493fcdda"
+    },
+    {
+      "path": "scripts/ipo_post_close.py",
+      "git_blob": "5572ef43e24111e246b59ff0afb759f299d1cb82",
+      "sha256": "141fb0d261f5c6478f05a305494d9966112298b774e9a42556092c318e8bc064"
+    },
+    {
+      "path": "services/data/fetchers/ipo.py",
+      "git_blob": "205ae1f6e29c3f19dfdb8112538e4ed7e1d9107c",
+      "sha256": "c0b8de0289e148470d16bbfc72321349581ad5fb89ae6d15c06ff6d5a8e5fc19"
+    },
+    {
+      "path": "services/scheduler/python/scheduler.py",
+      "git_blob": "2025b3d6be5f72c47ad9519d7cc7ca29f436aae2",
+      "sha256": "3efc47b8011fdb3c58508b60ae2df2f644e5afe9b2ec161ebdb6a523392740a6"
+    },
+    {
+      "path": "tests/unit/ipo/test_ipo_deep_dive.py",
+      "git_blob": "656fb9f92a9f19343a2853cc1fa489504b89a065",
+      "sha256": "24f90e777af139d51fb110a1ad07b1f0839d80093ed696f1b3772feaf0c1b291"
+    },
+    {
+      "path": "tests/unit/ipo/test_ipo_narrate.py",
+      "git_blob": "90f14d5e973068a08674905fe3597de7d08beb41",
+      "sha256": "8ee9f13fc9f734aabfb7301a1eca7cb17291cc0eb1cfaee6fcacdd8ccb86ceb2"
+    },
+    {
+      "path": "tests/unit/ipo/test_ipo_post_close_fix063.py",
+      "git_blob": "97db393717ad0696939417efc220af3b868ead55",
+      "sha256": "a200b00c9074ff646addd71fefb0ea20386a15aabd95c3457d38437efbedd5ab"
+    },
+    {
+      "path": "tests/unit/ipo/test_ipo_post_close_rebuild_fix063.py",
+      "git_blob": "79849523c99c9c53b505287a6f1633051762ca48",
+      "sha256": "8ffd86f036f3d63fce4a95d049275c6964570182362b770e7f4e0b7760ac2429"
+    },
+    {
+      "path": "tools/architecture_map/model/curated/atlas.yaml",
+      "git_blob": "06fd3d6d75be6861148eeead18773e26fb149828",
+      "sha256": "5f5bb6fa78d2f62211875fba71039e98a3c22f3b413377bbf051da9edae01847"
+    },
+    {
+      "path": "tools/architecture_map/model/curated/atlas/M8.yaml",
+      "git_blob": "7f809790df9d7de0352b0383fa73184664508677",
+      "sha256": "b7d4fca87265b655f4ce8724fea0afc82104f76a132fe9d74d93b149c1479a6c"
+    },
+    {
+      "path": "tools/architecture_map/model/curated/modules/M08-ipo.yaml",
+      "git_blob": "3f617dfa1f03e8806077247f31e8dbe8e6897260",
+      "sha256": "8c282687936d782050762743126af8543cfc1ba6266c5abe5838869fffcc7191"
+    }
+  ]
+}

@@ -1,13 +1,12 @@
-# Current handoff - 2026-12-10 (HARNESS-4 done; FIX-062, PR-012, EXPIRY-1 wait for the 00:10 push)
+# Current handoff - 2026-12-10 (FIX-063 waits for its review; FIX-062, PR-012, EXPIRY-1 wait for the 00:10 push)
 
 ## Now
 
-- **FIX-063 in progress: the code and its tests are committed on `story/FIX-063`, not merged** ([receipt](evidence/FIX-063.md),
-  **Phase 4**: what is left, in order). `71b32edc` the fix, `604150a8` the rebuild script and the tally; 457 related
-  tests pass, **the full suite has not run on the branch.** **Next:** merge `main` into it, self-review the diff,
-  documents, `FIX-063-W1`, map, suite, proof, then `review_required` (decision path). **End on `main`**: the runner pushes
-  only from there. Nothing is uncommitted, so the 00:10 push is free. 17 closed issues lack their row until the
-  rebuild runs in production.
+- **FIX-063 built, waits for its fresh review** (decision path; [receipt](evidence/FIX-063.md), **Phase 5**,
+  "Review input"): `9430a22c` on `story/FIX-063`, not merged; full suite, proof and guards pass. Tried
+  read-only on a copy of production's files: it writes the 17 missing rows and corrects MATANGI (mixed to
+  strong). **Next:** a session that built none of it reviews it, then merges, runs the suite and sets `done`.
+  Nothing is uncommitted, so the 00:10 push is free. After the deploy `FIX-063-W1` runs the rebuild.
 - **B-167's trigger is met** (the IPO refresh failed 3 times on 3 and 4 Dec, no alert): a card after FIX-063.
 - **FIX-059 works in production** ([receipt](evidence/FIX-059-review.md)): 43 of 43 analyses since the
   deploy read fundamentals `ok`; the 9 Dec review did 42 of 43, none gated. **The 7 Dec rerun was not
@@ -40,8 +39,8 @@
   model calls at most.
 - **SERP-1** ([receipt](evidence/SERP-1.md)): a rerun with names for 29 stocks (812 searches) is
   yours to say; SERP-2 waits for your word.
-- **Next, in order:** `FIX-062-W1` after the deploy, then `EXPIRY-1-W1`. FIX-063 is the
-  story in hand. After the 14 Dec review: PR-020, PR-019,
+- **Next, in order:** `FIX-062-W1` after the deploy, then `EXPIRY-1-W1`. FIX-063's review
+  comes first. After the 14 Dec review: PR-020, PR-019,
   PR-044, `PR-032-B1` once `PR-043-W2` is read; then STATE order.
 - **Watches:** `FIX-061-W1` (Portfolio p50 under 2 s) from 12 Dec. `FIX-032-W1` (your probe) to
   31 Dec. Unread: `LOG-2-W2`, `W3`.

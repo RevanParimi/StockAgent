@@ -80,6 +80,47 @@ Commit `2502d72` in `agent-harness`, pushed. All 532 harness tests pass on it (3
 on the same code (the commit differs only by test wording). The fixes after the Opus check were not sent back to
 it. No file of this product changed. Accepted without a fresh-session review (light lane).
 
+## Slice 3 — filters, hours, search, earlier nights, session detail (autopilot `1211-0317-p4`, Sonnet 5.5, 11 Dec 2026)
+
+**Built** (in `/home/coder/project/autopilot`), in the locked design:
+
+- Work, Result and Model filters with live counts, a task search, a one-tap Clear; on a phone one sticky
+  Filter button with removable chips.
+- An hours slider (at least one hour). A session the hours cut counts its share of cost and tool calls by time,
+  and its card reads "$4.00 of $8.00". "Needs you" and "Failed" show whatever the filter.
+- Arrows to earlier and later nights (the date is in the address; the browser's Back works).
+- One session in detail (side panel; bottom sheet on a phone): result, who and when, time, cost, highest
+  context, tool calls, its open question, what it did; arrows and keys step through; "show all sessions of
+  this task". The mock-up's step strip stays out: the log does not hold it.
+
+**On real data:** on the nights of 8, 9 and 10 Dec, the Opus and Sonnet filters (sessions, cost, number over
+budget) and the hours 00:00 to 04:00 (sessions, cost) match SQL written separately (cost within a cent). The
+live page, restarted on the new code, opens a session and steps a night at 1440 and 390 px with no errors and
+no sideways scroll. A browser walk-through on an invented log: no outside request, stored markup shown as text.
+
+**Opus check** (subagent, `opus` at xhigh, thread and process cap 100 in its brief): "accept after fixes", five
+real faults and four nits. Fixed, with tests that failed first (nine, six of them in the new browser test
+`tests/test_ui_browser.py`, which borrows this project's Playwright and is skipped without it):
+
+1. An empty night with a filter left on asked to loosen a filter that was not shown (every evening before the
+   first session).
+2. A night that failed to load kept the old date, with dead arrows.
+3. A card showed a cut session's share of the cost as if it were the whole.
+4. A page left open carried a single chosen task into the next night.
+5. The slider knobs were 22 px to grab, not 40.
+6. Nits: Alt+Back was swallowed; "Clear" dropped the keyboard focus; a phone needed one tap per filter.
+
+Not changed: its nit that the filtered headline should also name failures and questions. The locked mock-up's
+does not, and both panels stay on screen. Also left: after closing a panel opened from a chart bar the focus
+is not returned (a bar is not a focusable control). The fixes were not sent back to the reviewer.
+
+### Slice 3, checks
+Commit `f00890b` in `agent-harness`, pushed. All 566 harness tests pass on it (357 s). No file of this product
+changed. Accepted without a fresh-session review (light lane).
+
 ## Next
 
-Slice 3: filters, hours, search, earlier nights, session detail.
+Slice 4: phone polish, empty and running nights, speed; the fresh design review (`DESIGN-REVIEWER.md`) and its
+fixes; start at boot and `autopilot.sh page`; take over port 8767 from the mock-up. From slice 2's check: the
+"Budget 200K" label can collide with a bar's label, push arrows can sit under bars, the glass is redrawn on
+every width change.

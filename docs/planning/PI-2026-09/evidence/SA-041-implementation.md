@@ -158,3 +158,61 @@ A second read showed where briefs, end-of-day files and the search counter are k
 3. Documents: `docs/modules/M12-operations.md`, the witness runbook, TECHNICAL_DESIGN, a runbook in place
    of the `railway ssh` probe, KT section 10, HANDOFF; regenerate the map and both pages. Then the watch
    row, the full suite, the guards, commit to the branch, `review_required`.
+
+## Phase 3, 11 Dec 2026 (autopilot 1211-2227-p8, Opus 5.5): the report, the route and the ping are tested
+
+Handed over at the context budget. Base revision `7cb8554a`. **Everything is uncommitted, on branch
+`story/SA-041`**: eight changed files and three new ones (`core/ops/status.py`,
+`scripts/ops/fetch_status.py`, `tests/unit/ops/test_ops_status_sa041.py`). `git diff` without the new
+files has SHA-256 `ae7746d0ff228deb...`; the new ones, in that order, `f95bdb1501896d97...`,
+`94e27341c4935f29...`, `f5239216e8b73028...`.
+
+### Changed in the code, from reading phase 2's diff
+
+| What | Why |
+|---|---|
+| `build_status(running=...)`; the 06:30 job passes its own id, state `running` | its row is written when it ends, so the ping's verdict could never have been GREEN |
+| `registered_triggers()` logs that no scheduler was started | its 27 "job: ..." lines read like a second scheduler start |
+| The command replaces the token in whatever it prints, and uses no proxy for `http://` on this machine | "never prints the token" then holds even if an answer repeats it |
+| `status.py`'s text names SQLite's own `-shm` and empty `-wal` files | a read-only open leaves them when no part of the app has the database open (tried) |
+| `OPS_READ_TOKEN` added to `tests/hermetic.py` | a developer's own token must not reach a test |
+
+### Tests: 111 in `test_ops_status_sa041.py`, all passing
+
+The ten critical jobs and their times are written by hand and compared with the scheduler's.
+
+- **Never GREEN while a critical job is missing:** Wednesday 00:15 to Sunday 23:55 every half hour. The
+  healthy box is GREEN each time; without any one job's last run it is not, and it is RED from 3 to 24
+  hours after the job was due.
+- **The design's section 6:** every incident and its quiet twin. Unreadable, cut short, empty or missing
+  stores are never GREEN and are named.
+- **Nothing written:** files and rows are the same before and after, on a full and on an empty folder; no
+  scheduler and no thread starts. A write through the report's connection is refused by SQLite.
+- **Nothing private:** an email, a user id, a key, a prompt and a message put in every store appear in
+  neither the answer nor the command's summary. Everything wrong at once is under 20 KB.
+- **Who may read:** 18 combinations with `AUTH_REQUIRED` on and off; unset, blank, short or equal to
+  `SCHEDULER_KEY` is closed; the token is refused by every other guarded route. An outsider gets the
+  same 401 for a bad value, a switched-off route and a busy one.
+- **Cheap:** one report for 10 seconds, the 31st call in a minute is 429, outsiders use none up.
+- **The ping:** GREEN and AMBER ping, RED and a failure do not, and each switch stops it.
+
+420 existing tests of the neighbouring parts pass (test boundary, degradation, after-job, watchdog job,
+witness, job runs, auth, error backlog, log routes). All of these ran on the diff above.
+
+**Settled from phase 2's list:** the job in hand (above); the log lines (above); production's last restore
+drill flagged nothing (read-only, a count, at the owner's standing word, CLAUDE.md section 9), so no AMBER
+stands from it; the short connections stay, since `job_runs` held 240 rows and a report is kept 10 seconds.
+
+### Next step (replaces phase 2's list)
+
+1. On `story/SA-041`, read the whole uncommitted diff. Then write `tests/unit/ops/test_fetch_status_sa041.py`
+   for the command, which has been run only through `summary()`: a stub server on 127.0.0.1, exit 0, 1, 2
+   and 3 (no network, 401, 404, 429, not a report, a bad argument, variables unset, plain http to another
+   host), a redirect not followed and its target never called, `--json`, `--watch-report`, and the token in
+   neither output, also when the answer repeats it.
+2. Shorten `test_no_hour_is_green_while_a_critical_job_is_missing`: it takes 45 seconds of the suite. An
+   hourly step halves it.
+3. Documents: `docs/modules/M12-operations.md`, the witness runbook, TECHNICAL_DESIGN, a runbook in place of
+   the `railway ssh` probe, KT section 10, HANDOFF; regenerate the map and both pages (the Atlas before the
+   suite). Then the watch row (STATE and `config/milestones.yaml` together), the full suite through the
+   guard, the guards, commit to the branch, `review_required`. The fresh review is a later session's.

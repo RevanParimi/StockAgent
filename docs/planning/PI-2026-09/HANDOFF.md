@@ -46,10 +46,10 @@
   Opus checked both steps; its findings are fixed. B-270 to B-273 filed. `SA-034-W1` from Sun 13 Dec.
 - **`FIX-064-W1`:** (a) passed 11 Dec; no IPO was closed, so read (b) from Sat 12 Dec 08:05 IST.
 - **Box restart** 11 Dec 14:03 IST, no OOM kill; the owner marked it as seen.
-- **SA-041 in progress** ([receipt](evidence/SA-041-implementation.md), phase 2): one page that says
-  whether production is healthy. The code is written and **uncommitted on `story/SA-041`**; its tests,
-  documents and suite are not done. Waiting commits are pushed only once the checkout is clean.
-- **Next:** SA-041's tests, from phase 2's "Next step"; `FIX-064-W1` (b), `FIX-063-W1` and
+- **SA-041 in progress** ([receipt](evidence/SA-041-implementation.md), phase 3): one page that says
+  whether production is healthy. Code and 111 tests pass, **uncommitted on `story/SA-041`**; the
+  command's tests, documents and suite are not done. Pushes wait for a clean checkout.
+- **Next:** SA-041, from phase 3's "Next step"; `FIX-064-W1` (b), `FIX-063-W1` and
   `FIX-061-W1` from Sat 12 Dec.
   After the 14 Dec review: PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read.
 - **Watches:** `FIX-061-W1` (Portfolio p50 under 2 s) from 12 Dec. `FIX-032-W1` (your probe) to

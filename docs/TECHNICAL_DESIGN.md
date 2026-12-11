@@ -2277,8 +2277,11 @@ first. For the example it proposes PARENTA 100 @ ₹600 (₹60,000) and PARENTB
   logs `identity_reconciliations.jsonl`;
 - a second apply is refused.
 
-The ledger reconciler treats the successors as `unverifiable`, as after a
-split. Nothing runs this on a schedule.
+The change writes no ledger row. The realized costs and the tax estimate
+(section 7) read it back from that log, so a successor keeps the old
+position's purchase dates, costs and buy charges, shared by cost. The ledger
+reconciler treats the successors as `unverifiable`, as after a split. Nothing
+runs this on a schedule.
 
 **Known limits of `apply`.** Its digest check runs before it takes each
 user's lock, and under the lock it does not look at the holding again. So a
@@ -2857,11 +2860,11 @@ holdings' price gain: `total_pnl − realized_pnl + charged costs`.
 The tax estimate (`portfolio.tax`) is per financial year, April to March, for
 a resident individual:
 
-- a sale's gain is its value less its charges and its shares' cost (the
-  position's adjusted average) and their share of the buy charges; STT is not
-  deductible;
-- shares held 12 months or less, taken oldest purchase first, are short-term
-  (20%); the rest are long-term (12.5% above ₹1,25,000, applied once a year);
+- a sale takes the oldest purchases first. Each lot's gain is its part of the
+  sale's value and charges, less its own cost and its own buy charges; STT is
+  not deductible;
+- a lot held 12 months or less is short-term (20%); the rest are long-term
+  (12.5% above ₹1,25,000, applied once a year);
 - a short-term loss offsets short-term gains, then long-term gains; a
   long-term loss offsets long-term gains only;
 - a 4% cess is added to the tax.
@@ -2869,14 +2872,29 @@ a resident individual:
 So a year that nets to a loss owes nothing, except when a long-term loss
 exceeds a short-term gain: the law still taxes the short-term gain. Losses
 carried to later years, surcharge and the basic-exemption shortfall are not
-modelled. A sale with no purchase on record counts as short-term, the higher
-rate, and is counted. The shares' cost is the position's average, while the
-law takes each lot's own cost, oldest first (section 45(2A) of the 1961 Act).
-So a sale that takes long-term and short-term shares bought at different
-prices can read higher or lower than the law's figure. 200 shares bought at
-₹1,500 more than a year earlier and 50 at ₹1,000 a month earlier, all sold at
-₹1,400, read ₹0 where the law gives ₹4,160. **Planned:** FIX-022 takes each
-lot at its own cost.
+modelled.
+
+First-in-first-out, for both the cost and the period of holding, is section
+67(7)(c) of the Income-tax Act 2025 for shares in demat form (a secondary copy
+of the Act, read 11 Dec 2026). It changes the tax when one sale mixes old and
+new shares. **Example:** 200 shares bought at ₹1,500 on 2 Jun 2025 and 50 at
+₹1,000 on 13 Jul 2026 are all sold at ₹1,400 on 15 Jul 2026. The old lot loses
+₹20,000, long-term; the new one gains ₹20,000, short-term. The loss cannot
+offset the gain, so the tax is ₹4,160. At the position's average cost of
+₹1,400 every share gains nothing, and the estimate would read ₹0.
+
+The ledger is read in the order it was written, since a manual add carries an
+older buy date. A jump in the share count between two rows is read as a split
+or bonus: the lots before it keep their dates and total cost. (The law gives
+bonus shares their own date and no cost; the estimate does not model that.)
+
+At each sale the purchases on record must give the average cost the ledger
+wrote on it, within 0.01%. Where they do not (shares with no purchase row, a
+cost changed by more than a split), or the sale recorded no cost, that sale
+and the rest of the position are priced at the ledger's average, or at the
+realized P&L, and counted in `sales_at_average_cost`. A sale with no purchase
+on record at all counts as short-term, the higher rate, and is counted in
+`sales_without_purchase_date` too.
 
 **Example (ACMESOLAR, the owner's screen of 27 Sep):** 509 shares bought at
 ₹372.88 (₹1,89,795.92) and sold at ₹446.65 (₹2,27,344.85).
@@ -5687,7 +5705,7 @@ section 10) are part of the current design.
 | [FIX-019](planning/PI-2026-09/stories/FIX-019.md) | Find out why NSE lists no corporate action for 14 configured codes, and map the stale ones | Done | 4 Research; 6 Portfolio | None |
 | [FIX-020](planning/PI-2026-09/stories/FIX-020.md) | Correct the configured codes NSE does not list, and AAVAS's sector | Done | 4 Research | None |
 | [FIX-021](planning/PI-2026-09/stories/FIX-021.md) | A Google redirect link is not an article's identity | Done | 4 Research | None |
-| [FIX-022](planning/PI-2026-09/stories/FIX-022.md) | The tax estimate at each lot's own cost, and SA-048's loose ends | Open | 7 Marksheets | None |
+| [FIX-022](planning/PI-2026-09/stories/FIX-022.md) | The tax estimate at each lot's own cost, and SA-048's loose ends | Built, awaiting its fresh review | 7 Marksheets | None |
 | [FIX-033](planning/PI-2026-09/stories/FIX-033.md) | A deep dive's idea is the company it was asked about | Open | 4 Research; 8 Discovery | None |
 | [FIX-034](planning/PI-2026-09/stories/FIX-034.md) | The screen and the dive read each share's own price history | Built, awaiting its fresh review | 8 Discovery | None |
 

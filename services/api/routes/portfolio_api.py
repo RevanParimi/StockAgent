@@ -42,6 +42,7 @@ from backend.sectors.registry import SectorRegistry
 from backend.shared.schemas.portfolio import Holding, TransactionRecord, WatchlistItem
 from core.portfolio import costs, explain, parking, period_view, results
 from core.portfolio.autopilot import make_txn_id
+from core.portfolio.identity_reconcile import applied_moves
 from core.portfolio.pipeline import run_post_review_pipeline
 from core.portfolio.pricing import PriceUnavailableError, close_on, session_close
 from core.portfolio.promotion import demote_symbol, is_valid_sector, promote_symbol
@@ -639,8 +640,9 @@ async def get_performance(
     if cash is not None:
         # FLOOR-1: the index sleeve's trades are not the picks' record.
         closed = results.trade_stats(results.closed_trades(parking.stock_trades(txns)))
-        paid = costs.cost_summary(txns)
-        tax = costs.tax_estimate(txns)
+        moves = applied_moves(store)            # FIX-022: changed codes keep their lots
+        paid = costs.cost_summary(txns, moves=moves)
+        tax = costs.tax_estimate(txns, moves=moves)
         if points:
             comparison = await asyncio.to_thread(
                 lambda: _nifty_comparison(points, txns, holdings=list(p.holdings)))

@@ -551,7 +551,7 @@ portfolio:
     brokerage_max_inr: 0.0       # a per-order cap for a percentage broker; 0 = none
     stt_pct: 0.1                 # buy and sell, delivery, to the nearest rupee (STT Rules 2004, rule 4); Budget 2026 raised only F&O STT
     stamp_duty_buy_pct: 0.015    # buy side only (Indian Stamp Act, collected via the exchange since 1 Jul 2020)
-    exchange_fee_pct: 0.00307    # NSE cash market, each side, from 1 Mar 2026 (NSE/FA/73061, 27 Feb 2026); IPFT ₹0.01/crore left out
+    exchange_fee_pct: 0.00307    # NSE cash market, each side, from 1 Mar 2026: ₹306.99 per crore transaction charge + ₹0.01 NSE IPFT = ₹307 (NSE/FA/73061, 27 Feb 2026)
     sebi_fee_pct: 0.0001         # ₹10 per crore, each side
     gst_pct: 18.0                # on brokerage + exchange fee + SEBI fee
     dp_charge_inr: 15.34         # per scrip per SELL, GST included: ₹3.5 CDSL + ₹9.5 Zerodha + ₹2.34 GST

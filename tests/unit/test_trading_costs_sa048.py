@@ -480,14 +480,15 @@ def test_years_are_april_to_march_and_twelve_months_is_still_short_term():
 
 def test_the_oldest_shares_are_sold_first_and_a_split_keeps_their_date():
     """X: 10 bought 10 Jan 2025 at ₹100, 10 more 1 Mar 2026 at ₹200 (average
-    ₹150). Sell 15 at ₹300 on 16 Mar 2026 (FY 2025-26): gain 15 × 150 = 2,250;
-    the 10 old shares are long-term (1,500), 5 new ones short (750). Sell the
-    last 5 at ₹300 on 4 May 2026 (FY 2026-27): +750, short (the new lot).
-    Sold newest first, FY 2025-26 would read short 1,500 / long 750.
+    ₹150). Sell 15 at ₹300 on 16 Mar 2026 (FY 2025-26): the 10 old shares are
+    long-term at their own ₹100 (2,000), 5 new ones short at ₹200 (500). Sell
+    the last 5 at ₹300 on 4 May 2026 (FY 2026-27): +500, short (the new lot).
+    Sold newest first, FY 2025-26 would read short 1,000 / long 1,000.
     S: 10 bought 10 Jan 2025, split 2:1, 20 sold 2 Mar 2026 at ₹600 against
     ₹500: +2,000, all long (FY 2025-26), the split shares keeping their date.
-    FY 2025-26: short 750; long 1,500 + 2,000 = 3,500, exempt: tax 150, cess 6, ₹156.
-    FY 2026-27: short 750: tax 150, cess 6, ₹156."""
+    FY 2025-26: short 500; long 2,000 + 2,000 = 4,000, exempt: tax 100, cess 4, ₹104.
+    FY 2026-27: short 500: tax 100, cess 4, ₹104. (FIX-022: each lot at its own
+    cost; at the average, each year read short 750 and ₹156.)"""
     rows = [_row("2025-01-10", "X", "BUY", 10, 100.0, after=10),
             _row("2026-03-01", "X", "BUY", 10, 200.0, after=20),
             _row("2026-03-16", "X", "SELL", 15, 300.0, after=5, cost_basis=150.0, realized=2250.0),
@@ -496,12 +497,12 @@ def test_the_oldest_shares_are_sold_first_and_a_split_keeps_their_date():
             _row("2026-03-02", "S", "SELL", 20, 600.0, after=0, cost_basis=500.0, realized=2000.0)]
     est = costs.tax_estimate(rows)
     s = _year(est, "2025-26")
-    assert s["short_term"]["gains"] == 750.0 and s["long_term"]["gains"] == 3_500.0
+    assert s["short_term"]["gains"] == 500.0 and s["long_term"]["gains"] == 4_000.0
     assert (s["long_term_exemption_used"], s["tax"], s["cess"], s["total"]) == (
-        3_500.0, 150.0, 6.0, 156.0)
+        4_000.0, 100.0, 4.0, 104.0)
     y = _year(est, "2026-27")
-    assert y["short_term"]["gains"] == 750.0 and y["long_term"]["gains"] == 0.0
-    assert (y["tax"], y["cess"], y["total"]) == (150.0, 6.0, 156.0)
+    assert y["short_term"]["gains"] == 500.0 and y["long_term"]["gains"] == 0.0
+    assert (y["tax"], y["cess"], y["total"]) == (100.0, 4.0, 104.0)
 
 
 def test_a_sale_with_no_purchase_on_record_counts_as_short_term():

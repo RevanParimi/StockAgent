@@ -35,6 +35,7 @@ from backend.shared.schemas.portfolio import (
     AdviceRecord,
     Holding,
     Portfolio,
+    TradeCosts,
     TransactionRecord,
     WatchlistItem,
 )
@@ -644,14 +645,18 @@ def import_csv(
     price_lookup=None,
 ) -> dict:
     from core.portfolio.autopilot import make_txn_id
-    from core.portfolio.costs import trade_costs
+    from core.portfolio.costs import cost_rates, trade_costs
 
+    # First of all: a missing rate refuses the whole file, with nothing written
+    # (FIX-022; SA-048 charges no trade nothing for want of a rate).
+    rates = cost_rates()
     store = PortfolioStore(user_id=user_id, base_dir=base_dir)
     imported, errors = 0, []
-    rows: list[tuple[int, Holding]] = []
+    rows: list[tuple[int, Holding, float, TradeCosts]] = []
     reader = csv.DictReader(io.StringIO(text))
-    # Parse and price every row first: the price lookup is a network call,
-    # and the user's lock below must stay milliseconds wide (AUD-001/007).
+    # Parse, price and charge every row first: the price lookup is a network
+    # call, and the user's lock below must stay milliseconds wide
+    # (AUD-001/007); a row that cannot be charged is an error, not half saved.
     for i, row in enumerate(reader, start=2):   # row 1 = header
         try:
             symbol = (row["symbol"] or "").strip().upper()
@@ -665,10 +670,11 @@ def import_csv(
                 price = float(price_lookup(symbol, buy_date))
             else:
                 raise ValueError("avg_buy_price blank and no price_lookup available")
+            value = round(qty * price, 2)
             rows.append((i, Holding(
                 symbol=symbol, sector=sector, qty=qty, avg_buy_price=price,
                 adj_avg_price=price, adj_qty=qty, buy_date=buy_date,
-            )))
+            ), value, trade_costs("BUY", value, rates=rates)))
         except Exception as exc:
             errors.append({"row": i, "error": str(exc)})
     # One critical section for the holdings, their ledger rows and the fresh
@@ -683,17 +689,15 @@ def import_csv(
         cash_on = store.load().cash_deployable is not None
         txns: list[TransactionRecord] = []
         fresh_capital = 0.0
-        for i, h in rows:
+        for i, h, value, charges in rows:
             try:
                 p = store.add_holding(h)
             except Exception as exc:
                 errors.append({"row": i, "error": str(exc)})
                 continue
             imported += 1
-            value = round(h.qty * h.avg_buy_price, 2)
             fresh_capital += value
             if cash_on:
-                charges = trade_costs("BUY", value)
                 fresh_capital += charges.total
                 ts = datetime.now(timezone.utc).isoformat()
                 txns.append(TransactionRecord(

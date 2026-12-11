@@ -27,6 +27,11 @@ applied action (kind rename/demerger/relisting, ex_date = the day the new
 basis starts), which moves its basis date past the event and marks it
 `unverifiable` for the ledger reconciler, as a split does. A second apply of
 the same plan is refused: the holdings it was made from are gone.
+
+The change writes no ledger row. `applied_moves` reads it back from the
+user's identity_reconciliations.jsonl, so the realized costs and the tax
+estimate (core/portfolio/costs.py) carry the old position's buy charges and
+purchase dates to its successors (FIX-022).
 """
 from __future__ import annotations
 
@@ -41,11 +46,13 @@ from datetime import date, datetime, timezone
 from backend.shared.data import instruments
 from backend.shared.data.fetchers.symbol_resolver import identity_break, resolve_identity
 from backend.shared.schemas.portfolio import AppliedCorpAction, Holding
+from core.portfolio.costs import IdentityMove, written_at
 from core.portfolio.store import PortfolioStore, list_user_ids
 
 logger = logging.getLogger(__name__)
 
 IDENTITY_KINDS = ("rename", "demerger", "relisting")
+_LOG_NAME = "identity_reconciliations.jsonl"
 
 
 # ---------------------------------------------------------------------------
@@ -207,9 +214,9 @@ def apply(plan_doc: dict, approve: str, base_dir: str | None = None) -> dict:
             new = [_successor_holding(old, item, s, today) for s in item["successors"]]
             portfolio.holdings[idx:idx + 1] = new
             store.save(portfolio)
-            with open(store._dir / "identity_reconciliations.jsonl", "a", encoding="utf-8") as f:
+            with open(store._dir / _LOG_NAME, "a", encoding="utf-8") as f:
                 f.write(json.dumps({
-                    "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                    "ts": datetime.now(timezone.utc).isoformat(),   # ordered against ledger rows
                     "plan_digest": digest, "backup": backup.name,
                     "before": old.model_dump(), "after": [h.model_dump() for h in new],
                 }, default=str) + "\n")
@@ -222,6 +229,34 @@ def apply(plan_doc: dict, approve: str, base_dir: str | None = None) -> dict:
         logger.warning("[identity_reconcile] %s/%s -> %s (plan %s)", item["user_id"],
                        item["symbol"], ", ".join(h.symbol for h in new), digest[:12])
     return {"plan_digest": digest, "applied": applied, "skipped": skipped}
+
+
+def applied_moves(store: PortfolioStore) -> list[IdentityMove]:
+    """The user's applied reconciliations, for the cost and tax functions of
+    core/portfolio/costs.py: each successor's shares per old share and its
+    share of the old cost, from the holdings recorded before and after. A
+    line that cannot be read is named and left out: its successors' sales are
+    then priced at the ledger's average and counted."""
+    path = store._dir / _LOG_NAME
+    if not path.exists():
+        return []
+    moves: list[IdentityMove] = []
+    for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+        if not line.strip():
+            continue
+        try:
+            rec = json.loads(line)
+            old, at = Holding(**rec["before"]), written_at(rec["ts"])
+            if at is None:
+                raise ValueError(f"no readable time ({rec['ts']!r})")
+            cost = old.adj_qty * old.adj_avg_price
+            moves.append(IdentityMove(at, old.symbol, tuple(
+                (h.symbol, h.adj_qty / old.adj_qty, h.adj_qty * h.adj_avg_price / cost)
+                for h in (Holding(**after) for after in rec["after"]))))
+        except Exception as exc:
+            logger.warning("[identity_reconcile] %s: line %d of %s left out: %s",
+                           store.user_id, n, _LOG_NAME, exc)
+    return moves
 
 
 # ---------------------------------------------------------------------------

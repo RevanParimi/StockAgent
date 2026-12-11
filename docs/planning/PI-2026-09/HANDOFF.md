@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-11 (night's deploy live; the Tonight page is done)
+# Current handoff - 2026-12-11 (night's deploy live; FIX-020 waits for its fresh review)
 
 ## Now
 
@@ -32,14 +32,14 @@
 - **Six watches passed 11 Dec:** `LOG-2-W2`, `W3`, `SA-035-W2`, `W3`, `PR-007-W1`, `EXPIRY-1-W1` (results
   in their receipts). SA-035 and EXPIRY-1 are verified. B-257 seen again (a case's warning sign already
   true when bought).
-- **FIX-020 built, not accepted, decision path** ([receipt](evidence/FIX-020.md)): the code, its test
-  (21, seen failing first) and the documents are **uncommitted on branch `story/FIX-020`**. Still owed:
-  the map pages, guards, self-review, full suite, commit, `proof`, then `review_required`. Seven codes
-  now NSE's, MAZDA now MAZDOCK (inference), AAVAS now banking. No stock joins the daily run; cement
-  makers get valuation peers again. Changed: `registry.py`, `peers.py` (a docstring), `CODEBASE.md`,
-  `TECHNICAL_DESIGN.md`, `TEAM_TESTING_GUIDE.md`; new: `tests/unit/test_sector_codes_fix020.py`.
-- **Next, in order:** `FIX-064-W1` (after 08:00 IST Fri 11 Dec), then finish FIX-020 from its receipt's
-  "Next steps"; `FIX-063-W1` and `FIX-061-W1` from Sat 12.
+- **FIX-020 built, waits for a fresh review** ([receipt](evidence/FIX-020.md)): `f0b2c115` on
+  `story/FIX-020`, this box only; suite, proof and guards pass. Seven codes now NSE's, MAZDA now
+  MAZDOCK (inference), AAVAS now banking. No stock joins the daily run; cement makers get valuation
+  peers again. Its watch, `FIX-020-W1`, comes with the merge.
+- **Next, in order:** `FIX-064-W1` (after 08:05 IST Fri 11 Dec; `analysis_data/fix064w1/`, not run
+  yet: `probe.py` copies the IPO cache, ledger and job rows out through `railway ssh` into
+  `probe.out`, `read.py` judges them here), then FIX-020's fresh review (Opus, a new session);
+  `FIX-063-W1` and `FIX-061-W1` from Sat 12.
   After the 14 Dec review: PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read.
 - **Watches:** `FIX-061-W1` (Portfolio p50 under 2 s) from 12 Dec. `FIX-032-W1` (your probe) to
   31 Dec.
@@ -49,7 +49,7 @@
 - **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner cannot be switched off
   yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
 - **Git:** `origin/main` = `0555ea6`, pushed 06:11 IST 11 Dec, records only on top of `8bf4d1b`; CI
-  green. Two records commits wait on `main`, push pending (next window Sat 12 Dec 00:10).
+  green. Three records commits wait on `main`, push pending (next window Sat 12 Dec 00:10).
 
 ## Waits for you
 

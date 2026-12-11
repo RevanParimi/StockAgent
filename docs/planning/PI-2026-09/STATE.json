@@ -10,7 +10,7 @@
   },
   "active_task": "FIX-020",
   "next_task": "FIX-020",
-  "next_phase": "11 Dec (1211-0650-p8): EXPIRY-1-W1 passed. FIX-020 (decision path) BUILT, UNCOMMITTED on branch story/FIX-020: map, test (21, seen failing first), docs; 243 related tests pass. Start at 'Next steps' in evidence/FIX-020.md: map pages, guards, self-review, full suite, commit, proof, then review_required. Read first if due: FIX-064-W1 (after 08:00 IST 11 Dec), FIX-063-W1 and FIX-061-W1 (from Sat 12). PR-020, PR-019, PR-044 wait for the 14 Dec review.",
+  "next_phase": "11 Dec (1211-0701-p9): FIX-020 (decision path) built, waits for its fresh review: f0b2c115 on story/FIX-020, local; suite, proof and guards pass (evidence/FIX-020.md, 'Review input' and 'For the fresh review'). NEXT: FIX-064-W1 (after 08:05 IST 11 Dec; scripts in analysis_data/fix064w1/), then FIX-020's fresh review (Opus, a new session). FIX-063-W1 and FIX-061-W1 from Sat 12. PR-020, PR-019, PR-044 wait for the 14 Dec review.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "B-103-W1", "story": "B-103", "due_ist": "Wed 30 Dec 2026 (the owner, 10 Dec 2026: \"check somewhere at 30 or 31st December\"); deadline Thu 31 Dec 2026 18:00 IST, before the 23:00 holiday refetch", "status": "pending", "check": "Read-only, at the owner's standing word (CLAUDE.md section 9): (a) has NSE published its 2027 trading holidays (nseindia.com holiday page or its API); (b) production's data/nse_holidays.json '2027' entry, by count of dates (6 = only the fixed national dates). Pass: the list is published and the decision-path card adding it to the built-in list (B-103's fix) is queued, or the file already holds the moveable dates. Not published by 31 Dec: record it, and B-103's 1 Jan trigger makes the card.", "trigger": "The owner, 10 Dec 2026, answering HANDOFF 'Waits for you'", "record_in": "docs/planning/PI-2026-09/BACKLOG.md (B-103)"},
@@ -4901,7 +4901,7 @@
       "points": 1,
       "priority": "P2",
       "scope": "planned",
-      "status": "in_progress",
+      "status": "review_required",
       "lane": "decision path",
       "origin": "owner decision 2026-10-30 on FIX-019's question Q2 (session stockagent-main-6e [9d0264]; the owner: 'on the 2 open questions, do as per recommendation')",
       "routed_sa044_review": "2026-11-12 SA-044 fresh review (O3, inference): MAZDA filed under defence is Mazda Ltd (vacuum equipment; Yahoo 'Specialty Industrial Machinery'); Mazagon Dock is MAZDOCK. Check against the configured name and ISIN. Wrong or unlisted codes also thin SA-044's peers (ULTRACEMCO: ACC filed as ACCCEMENT)",
@@ -6171,6 +6171,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-11", "event": "FIX-020 review_required: f0b2c115 on story/FIX-020; seven codes NSE does not list become NSE's, MAZDA becomes MAZDOCK (inference), AAVAS moves to banking_bfsi; 21 tests failed on the old map; proof 0 not proven, full suite PASS; no stock joins the daily run, the cement makers get peers again; watch FIX-020-W1 on the branch (autopilot 1211-0701-p9, Opus 5.5; evidence/FIX-020.md)."},
     {"date": "2026-12-11", "event": "EXPIRY-1-W1 read in production and PASSED, EXPIRY-1 verified (autopilot 1211-0650-p8, Opus 5.5). FIX-020 built, uncommitted on story/FIX-020: seven codes to NSE's, MAZDA to MAZDOCK, AAVAS to banking_bfsi; test seen failing first; B-262 filed (NIITLTD is a training company at Yahoo, with an unrestated demerger). Handed over at the context budget before the map pages and the full suite."},
     {"date": "2026-12-11", "event": "SA-035-W2, SA-035-W3, LOG-2-W2, LOG-2-W3 and PR-007-W1 read in production and PASSED (autopilot 1211-0611-p7b, Opus 5.5); SA-035 verified; PR-007-E1 added (the owner's read of guide 11-Q, split from W1); B-257 seen again. FIX-020 in progress, decision path: NSE's rows and production's records read, no code (evidence/FIX-020.md); handed over at the context budget."},
     {"date": "2026-12-11", "event": "HARNESS-UI-1 DONE, accepted without a fresh-session review (autopilot 1211-0518-p6, Sonnet 5.5, light): the six faults of the code check fixed tests-first; harness suite 600/600; a new Opus check: accept; the Tonight page live at /proxy/8767/, totals match SQL. agent-harness 688e2d9, pushed. next_task FIX-020."},

@@ -1,0 +1,68 @@
+{
+  "story": "FIX-020",
+  "baseline": "fa80d105",
+  "revision": "f0b2c115",
+  "hash_convention": "git blob bytes after .gitattributes normalization (CRLF->LF for text, binary unchanged); verify with scripts/docs/kt_manifest.py verify",
+  "files": [
+    {
+      "path": "CODEBASE.md",
+      "git_blob": "458f3fe118e1d8c04a2ea226c889982b37c8877b",
+      "sha256": "91318f0b3acc832ac3cf5cfad5b2ebf7074916e9eb9488fa182278db86d5d0b1"
+    },
+    {
+      "path": "config/milestones.yaml",
+      "git_blob": "8a3239fe1a4899bc33c04ac84404b2376a4b9dc4",
+      "sha256": "e08b92971ffc829f75c48402670171193fdecdfd8272bececda79b3bdb232814"
+    },
+    {
+      "path": "docs/TEAM_TESTING_GUIDE.md",
+      "git_blob": "17885d2496088ed00e6021efef9b7adc9dc5b8ed",
+      "sha256": "f27b6fbe85057888e1934d12a4a329a00d35f00c953d3e2575f47aab980fbce6"
+    },
+    {
+      "path": "docs/TECHNICAL_DESIGN.md",
+      "git_blob": "d90091f27d7959d2400d96b0c3bb58dc190b8a50",
+      "sha256": "6cc3036b4a7f1431432809a9f1271cb625d57818a65cb8cb5fe3a11c8b41731e"
+    },
+    {
+      "path": "docs/architecture-map/TREES.md",
+      "git_blob": "b6416f8dc5fea88e1eb4784493ea2c651aed6c90",
+      "sha256": "ab7685f68bd8ace8043ee46c1f71e8c5e3ddedeb10e6233159710854c2a24347"
+    },
+    {
+      "path": "docs/architecture-map/atlas.html",
+      "git_blob": "3c70aa73df849ee94751875a0c9c56d21c075784",
+      "sha256": "c130d631bf5a6185a505d56aa7b93e8a40cc97290fed38f94b6f970c28a61dfc"
+    },
+    {
+      "path": "docs/architecture-map/index.html",
+      "git_blob": "42dfb807ed1987c576b454ca6ba8d4625c99097a",
+      "sha256": "9dfbf856a0ab5873cf0b21f7fe38453b88b9d2540e6aa861a00b38ab0d90d89f"
+    },
+    {
+      "path": "docs/architecture-map/model.json",
+      "git_blob": "3522e9a9be6799cbaf09f8c83c6990a99212ba95",
+      "sha256": "21e6b8a35e70c6483ea8f2394d6666ba2c59e62d4a24b1cf8049a36e399bdf6b"
+    },
+    {
+      "path": "docs/planning/PI-2026-09/STATE.json",
+      "git_blob": "2c9728f210de2246b966a56e03bf8be6dd114516",
+      "sha256": "0c4d8766da01fb02c6c9c777ff77eef1b759d42c5ff8cfdd4aa4d5dd6e4810eb"
+    },
+    {
+      "path": "services/data/context/peers.py",
+      "git_blob": "dc87d45fd0e770a443a9b8ae93d7e40ded2f089e",
+      "sha256": "fba56ff0e45ee4e073ea0c420728b27400821e0b8b291dd919ccbfd51e816700"
+    },
+    {
+      "path": "src/backend/sectors/registry.py",
+      "git_blob": "15397d40cd689c2afd3cc4addeac6525fa7e7d98",
+      "sha256": "8b05dbe166ac395b62fcd38e9e326a5865463b9d8f32a5f7e2b4057115d8604b"
+    },
+    {
+      "path": "tests/unit/test_sector_codes_fix020.py",
+      "git_blob": "4bb0330c598c0c2527a4893a3bbed61acfe6718b",
+      "sha256": "d157f4fa62ab2818a5bca5e5b5e89c897c2059fa65374c1cfae7bf9797d34578"
+    }
+  ]
+}

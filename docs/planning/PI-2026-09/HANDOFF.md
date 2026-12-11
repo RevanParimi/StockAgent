@@ -39,10 +39,13 @@
   `FIX-020-W1`, from Sun 13 Dec.
 - **OPS-007 done** ([receipt](evidence/OPS-007.md)), not pushed: a test run clears killed runs' temp
   folders. On the box, the cache sweep also covers `/tmp`.
-- **Next, in order:** `FIX-064-W1` (from 08:05 IST Fri 11 Dec; `analysis_data/fix064w1/`, not run
-  yet: `probe.py` copies the IPO cache, ledger and job rows out through `railway ssh` into
-  `probe.out`, `read.py` judges them here); then [FIX-022](stories/FIX-022.md), the next ready story
-  (the tax estimate at each lot's own cost; name its lane first). `FIX-063-W1` and `FIX-061-W1` from Sat 12.
+- **FIX-022 in progress, decision path** ([receipt](evidence/FIX-022.md)): the tax estimate takes each
+  purchase at its own cost. **Uncommitted, on the branch `story/FIX-022`: `core/portfolio/costs.py`.**
+  No new test yet; one old test fails because it pins the old method. **Next:** the receipt's steps
+  1 to 7, then commit to the branch and stop for the fresh review.
+- **`FIX-064-W1`:** (a) passed 11 Dec; no IPO was closed, so read (b) from Sat 12 Dec 08:05 IST.
+- **Box restart** 11 Dec 14:03 IST, no OOM kill; the owner marked it as seen.
+- **Then:** `FIX-063-W1` and `FIX-061-W1` from Sat 12.
   After the 14 Dec review: PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read.
 - **Watches:** `FIX-061-W1` (Portfolio p50 under 2 s) from 12 Dec. `FIX-032-W1` (your probe) to
   31 Dec.

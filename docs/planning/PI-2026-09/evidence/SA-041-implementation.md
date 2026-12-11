@@ -216,3 +216,59 @@ stands from it; the short connections stay, since `job_runs` held 240 rows and a
    the `railway ssh` probe, KT section 10, HANDOFF; regenerate the map and both pages (the Atlas before the
    suite). Then the watch row (STATE and `config/milestones.yaml` together), the full suite through the
    guard, the guards, commit to the branch, `review_required`. The fresh review is a later session's.
+
+## Phase 4, 11 Dec 2026 (autopilot 1211-2237-p9, Opus 5.5): the command is tested, its runbook written
+
+Handed over at the context budget. Base revision `6f4e1f15`. **Everything is uncommitted, on branch
+`story/SA-041`.** `git diff` without the new files is unchanged from phase 3 (SHA-256 `ae7746d0ff228deb...`).
+The five new files:
+
+| New file | SHA-256, first 16 |
+|---|---|
+| `core/ops/status.py` (not changed in this phase) | `f95bdb1501896d97` |
+| `scripts/ops/fetch_status.py` | `20d2421f8c9a15d4` |
+| `tests/unit/ops/test_ops_status_sa041.py` | `c0a915ec3e2ec983` |
+| `tests/unit/ops/test_fetch_status_sa041.py` (new in this phase) | `e65ae8139b74e049` |
+| `docs/modules/M12-status-runbook.md` (new in this phase) | `971875eba11bd4c4` |
+
+- **Read:** the whole story diff (code and tests). One defect found, in the command: `OPS_BASE_URL` written
+  `HTTP://127.0.0.1...` skipped the rule that plain http to this machine uses no proxy, so a proxy could
+  read the token. The test failed first (the stub proxy was asked), then the one-line fix.
+- **The command's tests: 63**, against a stub server on this machine: exit 0, 1, 2, and 3 for every kind of
+  no answer (refusals 401 to 503 even when the body is a GREEN report, thirteen bodies that are not a report,
+  nobody listening, no reply in time, unset variables, wrong arguments); thirteen addresses the token must not
+  go to, with no network call; five redirects refused and their target never asked; the token in neither
+  output, also when an answer repeats it; and as a real process with the standard library alone.
+- **The hourly test** now steps one hour, at a quarter to: 24 seconds instead of 45.
+- **Ran on this diff:** the two story files, 174 passed. Phase 3's 420 neighbouring tests ran on the same
+  `git diff`, before this phase's changes to the new files. **Not run:** the full suite, the guards.
+- **The runbook** says how to run the command, what each reason means, how to switch it on and off. It is
+  not linked from anywhere yet, and no guard has read it.
+
+### Next step (replaces phase 3's list)
+
+1. On `story/SA-041`, the other documents. The text must say what `core/ops/status.py` does, so read it first.
+   - `docs/TECHNICAL_DESIGN.md` (this is "KT"), section 10: a section on `GET /ops/status` just before
+     "Operations backlog" (colours, nothing written, unreadable is never GREEN, nothing private, who may read,
+     10 seconds and 30 calls a minute, the command, the 06:30 ping). In "Delivery contract", the sentence on
+     the witness still says Telegram: the channel is Discord (owner, 8 Dec). In "Backups and recovery", the
+     last paragraph's "Planned" lists parts that are done (SA-034, SA-035, SA-036, SA-040, SA-042, and this).
+   - `docs/modules/M12-operations.md`: section 1.4 (the status check), section 2's `job_runs` row ("no product
+     code reads it" is no longer true), section 6's settings (`OPS_READ_TOKEN`, `ops.status_enabled`,
+     `ops.status.*`, `ops.witness.status_green`), section 8 (ask the command first, link the runbook).
+   - `docs/modules/M12-witness-runbook.md`: an eleventh check, `ops_status_green`, cron `30 6 * * *`, grace
+     1 hour; step 1 says "this needs 10"; what its DOWN means (RED, no verdict, or the watchdog did not end).
+   - `CODEBASE.md` (the `ops_api.py` row, new rows for `status.py` and `fetch_status.py`),
+     `docs/ARCHITECTURE.md` and `docs/PRODUCT_MAP.md` (one bullet each beside "Operations backlog").
+2. The map's curated files: `modules/M12-operations.yaml` has no entry for `core/ops/status.py` and
+   `scripts/ops/fetch_status.py` (a new M12.6, or M12.2 since `routes.yaml` gives it `/ops`; each submodule
+   also needs a `lines` entry in `atlas.yaml` and a written part in `atlas/M12.yaml`), and `stores.yaml` needs
+   the reader of `telemetry.db`. Then `python tools/architecture_map/model/generate.py` and
+   `npm run build` in `viewer` and `atlas`, before the suite (the Atlas embeds TECHNICAL_DESIGN).
+3. The watch `SA-041-W1`, in STATE and `config/milestones.yaml` together: after the token is set, the command
+   prints a true report from production, a wrong token gets exit 3, and the 06:30 ping arrives.
+4. Stage the new files, then the guards (`check_broad_except.py`, `check_deletions.py`, `check_watches.py`,
+   `check_handoff_size.py`, `check_lock.py`, `check_kt_docs.py`), the full suite through
+   `scripts/ci/guarded_suite.py`, and `autopilot.sh proof`. Commit to the branch, manifest and digest here,
+   status `review_required`. The finishing session reads the whole diff itself first (built across sessions).
+   The fresh review is a later session's.

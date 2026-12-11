@@ -1585,6 +1585,7 @@
     "core/ipo/signals.py",
     "core/ops/error_backlog.py",
     "core/ops/expiry.py",
+    "core/ops/watchdog/degradation.py",
     "core/portfolio/store.py",
     "services/data/stores/api_usage.py",
     "services/data/stores/atlas_store.py",
@@ -1592,16 +1593,33 @@
     "services/data/stores/log_store.py",
     "services/data/stores/user_store.py"
    ],
-   "lines": 1100,
+   "lines": 1110,
    "owner": "M12.1",
    "path": "core/ops/watchdog/checks.py"
+  },
+  {
+   "imports": [
+    "core/config/settings/__init__.py",
+    "core/intelligence/rl/nse_calendar.py",
+    "core/ipo/calendar.py",
+    "core/ipo/signals.py",
+    "core/ops/watchdog/checks.py",
+    "services/data/stores/api_usage.py",
+    "services/data/stores/log_store.py",
+    "services/data/stores/source_health.py",
+    "services/scheduler/python/job_runs.py",
+    "src/backend/shared/config/settings/loader.py"
+   ],
+   "lines": 386,
+   "owner": "M12.1",
+   "path": "core/ops/watchdog/degradation.py"
   },
   {
    "imports": [
     "core/ops/watchdog/checks.py",
     "core/ops/watchdog/registry.py"
    ],
-   "lines": 254,
+   "lines": 268,
    "owner": "M12.1",
    "path": "core/ops/watchdog/engine.py"
   },
@@ -3003,7 +3021,7 @@
     "services/data/fetchers/nse_client.py",
     "services/data/stores/source_health.py"
    ],
-   "lines": 413,
+   "lines": 416,
    "owner": "M8.1",
    "path": "services/data/fetchers/ipo.py"
   },
@@ -10399,6 +10417,7 @@
       "core/ops/expiry.py",
       "core/ops/watchdog/__init__.py",
       "core/ops/watchdog/checks.py",
+      "core/ops/watchdog/degradation.py",
       "core/ops/watchdog/engine.py",
       "core/ops/watchdog/prep.py",
       "core/ops/watchdog/registry.py",
@@ -11530,7 +11549,7 @@
   ]
  },
  "stamp": {
-  "commit": "86b75224a920a1a68d5548c4c79ed216e1c7a36b",
+  "commit": "08b571ff44727e134d19874089a4a3082dbe4f82",
   "uncommitted_code": true
  },
  "stores": [

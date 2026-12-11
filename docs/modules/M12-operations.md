@@ -390,6 +390,7 @@ no job store), so a restart or redeploy across a job's time skips that day's run
 | `watchdog.prep_enabled` | true; no entry uses it | safe preparation steps |
 | `watchdog.volume_free_warn_mb` | 500 | warn below this free space |
 | `watchdog.outbox_dead_rows`, `.outbox_waiting_minutes`, `.delivery_job_grace_hours` | 2, 120, 3 | a failing or stuck channel; a missing brief or review (FIX-057) |
+| `watchdog.degradation.*` | see `config.yaml` | a missed job, unread bid ladders, a stale IPO capture, a failing source, a search budget, an unreadable balance (SA-034) |
 | `provider_budget.enabled`, `.hour`, `.minute`, `.timeout_seconds` | true, 06:25, 10 | the balance read (`config.yaml:189`) |
 | `.openrouter.warn_below_usd`, `.warn_below_days` | 2, 5 | cannot fire without a key limit |
 | `.serper.enabled`, `.warn_below_credits`, `.warn_below_days` | true, 1,000, 7 | Serper's read and warning |

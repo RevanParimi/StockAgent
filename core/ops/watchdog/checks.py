@@ -42,6 +42,9 @@ class CheckResult:
     # With repeat_days above 1: a fault that follows a satisfied run is told
     # at once, not held until the earlier notice is repeat_days old (FIX-057).
     speak_when_new: bool = False
+    # With speak_when_new: what is at fault (job ids, sources, symbols). One
+    # not yet told is told at once, though the entry already stands (SA-034).
+    subjects: tuple[str, ...] = ()
 
 
 CHECKS: dict[str, Callable[[], CheckResult]] = {}
@@ -415,8 +418,10 @@ def backup_recoverable() -> CheckResult:
                 "offsite_age_hours": None if copy_age is None else round(copy_age, 1),
                 "offsite_reason": offsite.get("reason")}
     if run_age is None or run_age > _BACKUP_STALE_HOURS:
-        return CheckResult("pending", f"The nightly backup last ran at "
-                           f"{status.get('last_run_at')} — the job has stopped.", evidence)
+        # SA-007 review F2: a run that raises writes no status either.
+        return CheckResult("pending", f"The nightly backup last wrote its status at "
+                           f"{status.get('last_run_at')}: the job has stopped, or every run "
+                           "since failed before it could write one.", evidence)
     if not drill.get("ok"):
         first = (drill.get("errors") or ["no error recorded"])[0]
         return CheckResult("pending", f"{status.get('archive')} FAILED its restore drill "
@@ -1098,3 +1103,8 @@ def weekly_review_ran() -> CheckResult:
     """FIX-057. The newest Sunday's 18:00 review left a `job_runs` row."""
     return _job_ran_check("weekly_review", "Sunday review", _REVIEW_AT,
                           lambda day: day.weekday() == 6, _DELIVERY_REMIND_DAYS)
+
+
+# SA-034: the degradation checks live in their own module; importing it
+# registers them. At the foot, since it imports the names above.
+from core.ops.watchdog import degradation  # noqa: E402,F401

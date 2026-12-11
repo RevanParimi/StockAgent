@@ -13,7 +13,8 @@ Ladder (spec section 7):
                                      `result.repeat_days` days, when the check
                                      asks for a slower reminder; with
                                      `speak_when_new`, a fault not yet seen
-                                     since the last `satisfied` is told at once)
+                                     since the last `satisfied`, or a subject
+                                     of it not yet told, is told at once)
     within lead of next window    -> info, once per approach
     otherwise                     -> silent
 
@@ -167,11 +168,23 @@ def evaluate(entries: list[Milestone],
                   "last_state": result.state,
                   "last_known_state": (known_before if result.state == "unknown"
                                        else result.state)}
+        # SA-034: what has already been told and is still at fault. One that
+        # recovered drops out, so its return is new; an unknown day keeps all.
+        told = list(prior.get("told_subjects") or [])
+        new_subject = bool(set(result.subjects) - set(told))
+        if result.state != "unknown":
+            told_still = [s for s in told if s in result.subjects]
+        else:
+            told_still = told
+        if told_still:
+            record["told_subjects"] = told_still
 
-        def fire(level: Level, headline: str, _rec=record) -> None:
-            notes.append(_compose(entry, result, level, headline))
+        def fire(level: Level, headline: str, _rec=record, _result=result) -> None:
+            notes.append(_compose(entry, _result, level, headline))
             _rec["last_level"] = level
             _rec["last_notified_date"] = today.isoformat()
+            if _result.subjects:
+                _rec["told_subjects"] = list(_result.subjects)
 
         notified_today = last_notified == today.isoformat()
 
@@ -222,7 +235,8 @@ def evaluate(entries: list[Milestone],
                 if not same_month:
                     fire("warning", "Needs attention.")
             elif (_repeat_due(last_notified, today, result.repeat_days, notified_today)
-                  or (result.speak_when_new and known_before in (None, "satisfied")
+                  or (result.speak_when_new
+                      and (known_before in (None, "satisfied") or new_subject)
                       and not notified_today)):
                 if result.state == "blocked":
                     fire("warning",

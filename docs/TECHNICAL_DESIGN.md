@@ -4537,6 +4537,24 @@ jobs is built and off until `HC_PING_KEY` is set: each job in
 Healthchecks.io messages the owner on Telegram when a ping is missing or says
 the run failed ([runbook](modules/M12-witness-runbook.md)).
 
+**The watchdog watches for silent degradation.** The same 06:30 run, with every
+threshold under `watchdog.degradation` in `config.yaml`, names:
+
+- a daily review, nightly backup, IPO refresh or IPO deep dive that was due and
+  left no run (3 hours' grace);
+- an IPO refresh that read fewer than half the bid ladders it asked for, and an
+  open issue whose book has not been captured for 2 trading-day refreshes (an
+  answer with no bid figures is not a capture);
+- an outside source with at least 5 calls since yesterday of which fewer than
+  half worked (email and push are left to the delivery checks while the outbox
+  runs);
+- Tavily searches at 80% of 500 a month, which is the free plan's 1,000
+  credits at 2 a search (Serper is a prepaid pack, warned by its balance);
+- a paid balance that cannot be read: unknown, never zero.
+
+Each is told the first morning, again at once when another job, source or issue
+joins it, then weekly, and "resolved" when it clears.
+
 **Dated production observation.** The September audit recorded email
 failures. The cause was identified on 2026-09-21: Railway disables outbound
 SMTP on its Hobby plan, and production had logged `[Errno 101] Network is

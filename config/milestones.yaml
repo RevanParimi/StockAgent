@@ -251,6 +251,95 @@ invariants:
       leaves no job record, so this stays until the next Sunday's review runs.
     docs: docs/modules/M9-delivery.md
 
+  - id: daily_review_ran
+    kind: invariant
+    title: "Daily review"
+    check: daily_review_ran
+    action: >
+      SA-034. See GET /scheduler/status and the console log around the review's
+      time. A restart or redeploy across that time skips the day.
+    docs: docs/TECHNICAL_DESIGN.md
+
+  - id: nightly_backup_ran
+    kind: invariant
+    title: "Nightly backup ran"
+    check: backup_ran
+    action: >
+      SA-034. See GET /scheduler/status and the console log around 23:30 IST.
+      A restart or redeploy across that time skips the night; the next night's
+      run closes this.
+    docs: docs/TECHNICAL_DESIGN.md
+
+  - id: ipo_refresh_ran
+    kind: invariant
+    title: "IPO refresh ran"
+    check: ipo_refresh_ran
+    action: >
+      SA-034. See GET /scheduler/status and the console log around the slot
+      named. A restart or redeploy across it skips that refresh.
+    docs: docs/TECHNICAL_DESIGN.md
+
+  - id: ipo_deep_dive_ran
+    kind: invariant
+    title: "IPO deep dive ran"
+    check: ipo_deep_dive_ran
+    action: >
+      SA-034. See GET /scheduler/status and the console log around 19:00 IST.
+      A restart or redeploy across that time skips the evening.
+    docs: docs/TECHNICAL_DESIGN.md
+
+  - id: ipo_ladders_read
+    kind: invariant
+    title: "The IPO refresh reads the bid ladders"
+    check: ipo_ladders_read
+    action: >
+      SA-034. Read the console log of that refresh for lines starting "[ipo]".
+      The demand figures of an open issue cannot be fetched later, so fix it
+      before the issue closes. NSE refusing the server and a changed nse
+      package are the two causes seen so far.
+    docs: docs/TECHNICAL_DESIGN.md
+
+  - id: ipo_capture_current
+    kind: invariant
+    title: "Open IPO issues are being captured"
+    check: ipo_capture_current
+    action: >
+      SA-034. The refresh no longer writes a snapshot for the issue named.
+      Check that its bid ladder is read (console lines starting "[ipo]") and
+      that ipo.max_ladder_fetches is not below the number of open issues.
+    docs: docs/TECHNICAL_DESIGN.md
+
+  - id: outside_sources_working
+    kind: invariant
+    title: "Outside sources answer"
+    check: sources_working
+    action: >
+      SA-034. The error type says where to look: http_401 or http_403 is a key
+      or a block, http_429 a rate limit, a timeout or ConnectionError the
+      network or the provider. telemetry.db's source_health_day has each
+      day's counts.
+    docs: docs/TECHNICAL_DESIGN.md
+
+  - id: search_budget_within
+    kind: invariant
+    title: "Search calls are within the monthly plan"
+    check: api_budget_within
+    action: >
+      SA-034. At 100% the provider refuses calls until the month turns. Buy
+      more, or lower what calls it; the limit is
+      watchdog.degradation.monthly_budget in config.yaml.
+    docs: docs/TECHNICAL_DESIGN.md
+
+  - id: balances_can_be_read
+    kind: invariant
+    title: "Paid balances can be read"
+    check: balances_readable
+    action: >
+      SA-034. A low balance cannot be warned about while it cannot be read.
+      Look at the balance on the provider's own page, and check its key in
+      Railway if the reason is http_401 or http_403.
+    docs: docs/TECHNICAL_DESIGN.md
+
   - id: discovery_guard_sources_live
     kind: invariant
     title: "The discovery screen's guard sources answer"
@@ -805,6 +894,16 @@ watches:
     due: 2026-12-15
     deadline: 2026-12-22
     action: "STATE pending_production_checks, row SA-040-W1, has the check and the pass rule."
+
+  - id: SA-034-W1
+    story: SA-034
+    title: "The nine new morning checks answer in production, and what they say is true"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-12
+    due: 2026-12-13
+    deadline: 2026-12-19
+    action: "STATE pending_production_checks, row SA-034-W1, has the check and the pass rule."
 
   - id: SA-033-W1
     story: SA-033

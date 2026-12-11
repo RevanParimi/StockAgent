@@ -147,7 +147,7 @@ def load_ipo_cache(cache_path: str | None = None) -> dict:
 
 
 _LADDER_FIELDS = ("bid_ladder", "cutoff_share", "qib_x", "retail_x", "total_x",
-                  "issue_size_cr")
+                  "issue_size_cr", "ladder_read_at")
 
 
 def _carry_forward(rec: dict, previous: dict | None, *,
@@ -232,6 +232,9 @@ def _enrich_open_issues(rows: list[dict], on: _date,
         budget -= 1
         combined = ladder.get("combined") or {}
         rec["bid_ladder"] = ladder
+        # SA-034: when it was read. The capture ledger writes no row for an
+        # unchanged ladder, so a row's age alone cannot say the read stopped.
+        rec["ladder_read_at"] = datetime.now(timezone.utc).isoformat()
         rec["cutoff_share"] = ladder.get("cutoff_share")
         # IPO-0b: the issue's scale, for the brief's size-tiered demand lean.
         # Only set when read — an absent size must stay None so the lean falls

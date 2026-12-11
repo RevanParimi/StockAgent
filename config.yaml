@@ -185,6 +185,27 @@ watchdog:
   outbox_dead_rows: 2
   outbox_waiting_minutes: 180
   delivery_job_grace_hours: 3
+  # SA-034: the checks for silent degradation (core/ops/watchdog/degradation.py).
+  # Each tells you the first morning, again when something new joins, then
+  # every repeat_days. ROLLBACK: remove its entry from config/milestones.yaml.
+  degradation:
+    repeat_days: 7
+    job_grace_hours: 3             # a due job is missing this long after its time
+    run_early_minutes: 5           # a run that starts this much before its time counts
+    ladder_min_ratio: 0.5          # the IPO refresh read fewer of its bid ladders than this
+    ipo_capture_missed_refreshes: 2   # trading-day refreshes since an open issue's last capture;
+                                      #   2, so a 3-day issue is told while it is still open
+    refresh_settle_hours: 1        # a refresh this recent may still be running
+    source_window_days: 2          # a source is failing when, over today and yesterday,
+    source_min_attempts: 5         #   it was called at least this often
+    source_min_success_ratio: 0.5  #   and fewer than this share worked
+    budget_warn_pct: 80            # of a provider's monthly budget below
+    monthly_budget:
+      tavily: 500                  # searches a month: the free plan is 1,000 credits and
+                                   #   every search the app makes is "advanced", 2 credits
+      serper: 0                    # 0 = none: a prepaid pack, whose balance provider_budget watches
+    balance_dark_reads: 2          # this many failed balance reads in a row: unknown
+    balance_max_age_hours: 48      # or no reading for this long
 
 # SA-042: the outside witness for missed jobs (core/ops/witness.py). Each job
 # named under `checks` pings Healthchecks.io (owner decision D1) at its start
@@ -195,7 +216,8 @@ watchdog:
 ops:
   # SA-040: telemetry.db counts, per day, each outside source's live calls that
   # worked and failed (source_health_day), and keeps one row per new kind of
-  # warning (error_signatures). Nothing alerts on them yet (SA-034 will).
+  # warning (error_signatures). The watchdog's `sources_working` check alerts on
+  # the counts (SA-034, watchdog.degradation); nothing alerts on the warnings yet.
   # ROLLBACK LINE: source_health_enabled: false. Nothing is then recorded;
   # app_logs and every fetch work as before.
   source_health_enabled: true

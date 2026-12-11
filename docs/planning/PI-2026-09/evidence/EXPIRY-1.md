@@ -63,6 +63,9 @@ notice says where to set it).
 `EXPIRY-1-W1`: after the first 06:30 watchdog run following the deploy, `data/watchdog_state.json`
 `entries.nothing_lapses_soon.last_state` is `satisfied`.
 
+**Passed, 11 Dec 2026 06:51 IST** (autopilot `1211-0650-p8`, read-only): the 06:30:00 run left it
+`satisfied`, no notice was ever raised, and the live deployment's log has no `expiries_ahead` line.
+
 ## The second Opus check (1210-1321-p10)
 
 It checked what had changed after the first: **accept**. It removed each earlier fix in turn and a

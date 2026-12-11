@@ -756,16 +756,6 @@ watches:
     deadline: 2026-12-21
     action: "STATE pending_production_checks, row PR-012-W1, has the command and the pass rule."
 
-  - id: EXPIRY-1-W1
-    story: EXPIRY-1
-    title: "The expiry check runs in production and reads the calendar and the OpenRouter key"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-11
-    due: 2026-12-11
-    deadline: 2026-12-15
-    action: "STATE pending_production_checks, row EXPIRY-1-W1, has the read and the pass rule."
-
   - id: B-103-W1
     story: B-103
     title: "NSE's 2027 holidays: published, and in the built-in list before the 31 Dec refetch"

@@ -29,12 +29,17 @@
   B-253), which closes your setup step; `SA-042-W1` keeps its 7 days.
 - **SERP-1** ([receipt](evidence/SERP-1.md)): a rerun with names for 29 stocks (812 searches) is
   yours to say; SERP-2 waits for your word.
-- **Five watches passed 11 Dec:** `LOG-2-W2`, `W3`, `SA-035-W2`, `W3`, `PR-007-W1` (results in their
-  receipts). SA-035 is verified. B-257 seen again (a case's warning sign already true when bought).
-- **FIX-020 in progress, decision path, no code yet** ([receipt](evidence/FIX-020.md)): NSE's rows and
-  production's records are read; start at its "Next steps". Nothing is uncommitted, no branch yet.
-- **Next, in order:** `EXPIRY-1-W1` (after 06:30 IST Fri 11 Dec) and `FIX-064-W1` (after 08:00);
-  `FIX-063-W1` from Sat 12. Then FIX-020, from its receipt.
+- **Six watches passed 11 Dec:** `LOG-2-W2`, `W3`, `SA-035-W2`, `W3`, `PR-007-W1`, `EXPIRY-1-W1` (results
+  in their receipts). SA-035 and EXPIRY-1 are verified. B-257 seen again (a case's warning sign already
+  true when bought).
+- **FIX-020 built, not accepted, decision path** ([receipt](evidence/FIX-020.md)): the code, its test
+  (21, seen failing first) and the documents are **uncommitted on branch `story/FIX-020`**. Still owed:
+  the map pages, guards, self-review, full suite, commit, `proof`, then `review_required`. Seven codes
+  now NSE's, MAZDA now MAZDOCK (inference), AAVAS now banking. No stock joins the daily run; cement
+  makers get valuation peers again. Changed: `registry.py`, `peers.py` (a docstring), `CODEBASE.md`,
+  `TECHNICAL_DESIGN.md`, `TEAM_TESTING_GUIDE.md`; new: `tests/unit/test_sector_codes_fix020.py`.
+- **Next, in order:** `FIX-064-W1` (after 08:00 IST Fri 11 Dec), then finish FIX-020 from its receipt's
+  "Next steps"; `FIX-063-W1` and `FIX-061-W1` from Sat 12.
   After the 14 Dec review: PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read.
 - **Watches:** `FIX-061-W1` (Portfolio p50 under 2 s) from 12 Dec. `FIX-032-W1` (your probe) to
   31 Dec.
@@ -43,8 +48,8 @@
   (B-149 before its 1 Jan read). Switching SHADOW-1 or FLOOR-2 on needs your word.
 - **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner cannot be switched off
   yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
-- **Git:** `origin/main` = `0555ea6`, pushed 06:11 IST 11 Dec, records only on top of `8bf4d1b`; its CI
-  was still running at 06:12 (read it again). This phase's records are on `main`, push pending.
+- **Git:** `origin/main` = `0555ea6`, pushed 06:11 IST 11 Dec, records only on top of `8bf4d1b`; CI
+  green. Two records commits wait on `main`, push pending (next window Sat 12 Dec 00:10).
 
 ## Waits for you
 

@@ -20,6 +20,9 @@ Ladder (spec section 7):
 
 A lapsed deadline never goes quiet. That is the specific failure this exists
 to prevent.
+
+evaluate_after_job() is the run between two mornings, after one job (SA-034):
+it tells only what is not yet told and leaves everything else to evaluate().
 """
 from __future__ import annotations
 
@@ -189,7 +192,10 @@ def evaluate(entries: list[Milestone],
         notified_today = last_notified == today.isoformat()
 
         if result.state == "satisfied":
-            if last_state is not None and last_state != "satisfied":
+            # A quiet result closes a fault without a word, but a "could not
+            # answer" day still gets its closing notice.
+            silent = result.quiet and last_state in ("pending", "blocked")
+            if last_state is not None and last_state != "satisfied" and not silent:
                 fire("resolved", "Now satisfied — closing.")
             new_entries[entry.id] = record
             continue
@@ -266,3 +272,38 @@ def evaluate(entries: list[Milestone],
         new_entries[entry.id] = record
 
     return notes, {"last_run_ts": now.timestamp(), "entries": new_entries}
+
+
+def evaluate_after_job(entries: list[Milestone], results: dict[str, CheckResult],
+                       now: datetime, prior_state: dict,
+                       after: str = "a job") -> tuple[list[Notification], dict]:
+    """The notices of an evaluation right after a job (SA-034): a fault that
+    follows a satisfied run, or a subject of it not yet told. Pure.
+
+    It records what it told and changes nothing else. Recovery, `unknown`, the
+    repeats and the deadlines are the morning run's, so a subject this run no
+    longer sees stays told and is not new again the next morning. For
+    invariants only: it reads no window and no deadline."""
+    today = now.date().isoformat()
+    records = dict((prior_state or {}).get("entries", {}))
+    notes: list[Notification] = []
+    for entry in entries:
+        result = results.get(entry.id)
+        if result is None or result.state not in ("pending", "blocked"):
+            continue
+        prior = records.get(entry.id, {})
+        known_before = prior.get("last_known_state") or (
+            prior.get("last_state") if prior.get("last_state") != "unknown" else None)
+        told = list(prior.get("told_subjects") or [])
+        new = [s for s in result.subjects if s not in told]
+        if known_before not in (None, "satisfied") and not new:
+            continue
+        blocked = "BLOCKED: a precondition failed. " if result.state == "blocked" else ""
+        notes.append(_compose(entry, result, "warning",
+                              f"{blocked}Seen right after the {after} run."))
+        record = {**prior, "last_level": "warning", "last_notified_date": today,
+                  "last_state": result.state, "last_known_state": result.state}
+        if told or new:
+            record["told_subjects"] = told + new
+        records[entry.id] = record
+    return notes, {**(prior_state or {}), "entries": records}

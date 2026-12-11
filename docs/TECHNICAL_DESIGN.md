@@ -4194,8 +4194,8 @@ A run's status is one of four words:
 - The wrapper's before- and after-run hooks are the outside witness's start
   and result pings (`core/ops/witness.py`): queued for the jobs in
   `ops.witness.checks`, sent on the witness's own thread, off until
-  `HC_PING_KEY` is set. The post-job checks (SA-034) will join the after-run
-  hooks.
+  `HC_PING_KEY` is set. A second after-run hook queues the watchdog's checks
+  for that job (section 10, "silent degradation").
 - The monthly forecast names each ticker it withheld (its analysis abstained
   or scored nothing): it has no envelope until next month's run or a
   restart's self-heal. Its reviews use last month's rows while they last, then
@@ -4283,9 +4283,10 @@ rerun and the 16:30 run of the same session at the same moment can each
 miss the other's merge (the file lock guards the write, not the merge).
 Nothing in the watchdog reads this record, and a pipeline `partial` sends no
 alert; the review's logged failures reach the operations backlog (section 10)
-as log lines. **Planned:** idempotent learning updates (SA-015),
-silent-degradation checks in the watchdog (SA-034), and readiness and
-ownership recovery (SA-029).
+as log lines. The job itself alerts on a session that reviewed none or only
+some of its stocks, and the watchdog on a run that never happened (SA-034).
+**Planned:** idempotent learning updates (SA-015), and readiness and ownership
+recovery (SA-029).
 
 ## 10. Delivery, interface, identity and operations
 
@@ -4550,10 +4551,25 @@ threshold under `watchdog.degradation` in `config.yaml`, names:
   runs);
 - Tavily searches at 80% of 500 a month, which is the free plan's 1,000
   credits at 2 a search (Serper is a prepaid pack, warned by its balance);
-- a paid balance that cannot be read: unknown, never zero.
+- a paid balance that cannot be read: unknown, never zero;
+- a kind of warning logged for the first time in the last 48 hours: the part
+  of the code, the error type and when, never the message. One part of the code
+  with one error type is told once, however its message is worded; the
+  watchdog's own warnings are left out.
 
 Each is told the first morning, again at once when another job, source or issue
-joins it, then weekly, and "resolved" when it clears.
+joins it, then weekly, and "resolved" when it clears (a new kind of warning is
+told once and just ages out).
+
+**Right after a job**, the checks it can affect run again, on a thread of their
+own so the job never waits (`watchdog.degradation.after_job`): after each IPO
+refresh, the bid ladders, the captures, the sources and new kinds of warning;
+after the daily review, the IPO deep dive and the price sync, the sources. So a
+17:45 refresh that reads no ladder is told at about 17:46, while the issue's
+bids are still open. That run tells only a new fault, or a new job, source or
+issue of one already told, and writes it into the same record, so 06:30 does not
+repeat it; a notice no channel took is not recorded, so a later run tells it.
+Recoveries, reminders and checks that cannot answer stay with 06:30.
 
 **Dated production observation.** The September audit recorded email
 failures. The cause was identified on 2026-09-21: Railway disables outbound
@@ -4706,10 +4722,9 @@ deployment is a deliberate human step.
 - Each file is a point-in-time copy, but the archive is not one snapshot
   across files. The job runs at 23:30, when no trading job writes.
 - A night on which the job never runs, for example because the container
-  restarted at 23:30, is not reported: at 06:30 the newest status is 31 hours
-  old, under the 36-hour limit, so the check still reads the previous night's
-  copy as confirmed. Two missed nights in a row are reported. **Planned:**
-  SA-034.
+  restarted at 23:30, leaves the newest status 31 hours old at 06:30, under
+  the backup check's 36-hour limit. The watchdog's missed-job check names it
+  that morning.
 - A database left out is repaired by hand, from the newest archive that holds
   it. Off-site retention counts copies, not whole ones: on the 30th night with
   the same database unrepaired, the last off-site copy of its good version is
@@ -5558,7 +5573,7 @@ makes failures visible without reading raw logs:
 - SA-037 keeps deploys from dropping scheduled jobs;
 - SA-040 records per-source fetch health and detects new error types;
 - SA-034 detects silent degradation in the watchdog, including a missed backup
-  night and the review outcome record;
+  night, at 06:30 and right after the jobs it concerns;
 - SA-041 provides a read-only production status fetcher, and SA-042 adds an
   outside witness for missed jobs (Healthchecks.io → Telegram);
 - SA-029 verifies readiness and recovers background ownership;
@@ -5663,7 +5678,7 @@ section 10) are part of the current design.
 | [SA-031](planning/PI-2026-09/stories/SA-031.md) | Verify final architecture and operator-documentation consistency | Open | All: final consistency check | SA-024, SA-027, SA-029 |
 | [SA-032 (stretch)](planning/PI-2026-09/stories/SA-032.md) | Define and enforce the public-read and demo-data policy | Open | 10 Interface | SA-001, SA-024 |
 | [SA-033](planning/PI-2026-09/stories/SA-033.md) | Lock reproducible runtime dependencies | Done | 3 Runtime; 13 Validation | None |
-| [SA-034](planning/PI-2026-09/stories/SA-034.md) | Detect silent degradation in the watchdog | Open | 9 Jobs; 10 Operations | SA-036, SA-040 |
+| [SA-034](planning/PI-2026-09/stories/SA-034.md) | Detect silent degradation in the watchdog | Done | 9 Jobs; 10 Operations | SA-036, SA-040 |
 | [SA-035](planning/PI-2026-09/stories/SA-035.md) | Surface LLM and search provider credit exhaustion | Step A done; B and C open | 10 Operations; 10 Cost | None |
 | [SA-036](planning/PI-2026-09/stories/SA-036.md) | Record durable outcomes for every critical job | Open | 9 Jobs | None |
 | [SA-037](planning/PI-2026-09/stories/SA-037.md) | Keep deploys from dropping scheduled jobs | Open | 3 Runtime; 9 Jobs | SA-036 |

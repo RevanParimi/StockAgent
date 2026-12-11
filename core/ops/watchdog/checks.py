@@ -45,6 +45,9 @@ class CheckResult:
     # With speak_when_new: what is at fault (job ids, sources, symbols). One
     # not yet told is told at once, though the entry already stands (SA-034).
     subjects: tuple[str, ...] = ()
+    # With `satisfied`: closes with no "now satisfied" notice, for an entry
+    # whose faults end by ageing rather than by being fixed (SA-034).
+    quiet: bool = False
 
 
 CHECKS: dict[str, Callable[[], CheckResult]] = {}

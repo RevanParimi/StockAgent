@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-11 (night's deploy live; FIX-020 and FIX-022 wait for the push)
+# Current handoff - 2026-12-11 (night's deploy live; SA-034 and five more wait for the push)
 
 ## Now
 
@@ -37,16 +37,16 @@
   anything by itself. This box's environment was brought to the same versions. After the deploy:
   `SA-033-W1` (the build log and the container's packages match the lock). B-265 filed.
 - **SA-040 done** ([receipt](evidence/SA-040-implementation.md)), not pushed: the app now counts each
-  day whether its 11 outside sources worked, and notes each new kind of warning. Nothing alerts yet
-  (SA-034). `SA-040-W1` from Tue 15 Dec. B-266 to B-269 filed. `UI-1` and `CTX-1` (your inbox) are
+  day whether its 11 outside sources worked, and notes each new kind of warning. SA-034 now
+  alerts on both. `SA-040-W1` from Tue 15 Dec. B-266 to B-269 filed. `UI-1` and `CTX-1` (your inbox) are
   filed, after the planned work.
-- **SA-034 step A done** ([receipt](evidence/SA-034-implementation.md)), not pushed: nine new
-  morning alerts (a missed job, unread or stale IPO bids, a failing source, the Tavily plan at 80%,
-  an unreadable balance). The Opus check found three real faults, all fixed. B-270 to B-272 filed.
-  `SA-034-W1` from Sun 13 Dec. Step B (alert right after a job; new kinds of warning) is next.
+- **SA-034 done** ([receipt](evidence/SA-034-implementation.md)), not pushed: new alerts for what
+  used to fail silently (a missed job, unread or stale IPO bids, a failing source, the Tavily plan at
+  80%, an unreadable balance, a new kind of warning), at 06:30 and, for some, minutes after the job.
+  Opus checked both steps; its findings are fixed. B-270 to B-273 filed. `SA-034-W1` from Sun 13 Dec.
 - **`FIX-064-W1`:** (a) passed 11 Dec; no IPO was closed, so read (b) from Sat 12 Dec 08:05 IST.
 - **Box restart** 11 Dec 14:03 IST, no OOM kill; the owner marked it as seen.
-- **Next:** `FIX-064-W1` (b), `FIX-063-W1` and `FIX-061-W1` from Sat 12 Dec; SA-034 step B first.
+- **Next:** `FIX-064-W1` (b), `FIX-063-W1` and `FIX-061-W1` from Sat 12 Dec; then FIX-006.
   After the 14 Dec review: PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read.
 - **Watches:** `FIX-061-W1` (Portfolio p50 under 2 s) from 12 Dec. `FIX-032-W1` (your probe) to
   31 Dec.
@@ -56,7 +56,7 @@
 - **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner cannot be switched off
   yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
 - **Git:** `origin/main` = `0555ea6`, pushed 06:11 IST 11 Dec, records only on top of `8bf4d1b`; CI
-  green. FIX-020, FIX-022, OPS-007, SA-033, SA-040, SA-034 step A and the records wait on `main`, push pending (next
+  green. FIX-020, FIX-022, OPS-007, SA-033, SA-040, SA-034 and the records wait on `main`, push pending (next
   window Sat 12 Dec 00:10).
 
 ## Waits for you

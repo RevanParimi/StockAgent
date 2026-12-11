@@ -123,7 +123,7 @@ def test_the_card_checks_are_configured_and_each_names_a_registered_job(monkeypa
 
 def test_the_wrapper_registers_the_witness_hooks():
     assert jr.BEFORE_RUN_HOOKS == [witness.job_started]
-    assert jr.AFTER_RUN_HOOKS == [witness.job_finished]
+    assert jr.AFTER_RUN_HOOKS[0] == witness.job_finished     # SA-034's follows it
 
 
 # --------------------------------------------------------------------------

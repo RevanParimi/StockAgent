@@ -178,6 +178,16 @@ def _isolated_instrument_registry(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _no_watchdog_after_a_job(monkeypatch):
+    """SA-034: a job run through the wrapper starts the watchdog's checks on
+    a background thread, which would outlive the test that ran the job. Off
+    here; its own tests switch it on
+    (tests/unit/ops/test_watchdog_after_job_sa034.py)."""
+    from core.ops.watchdog import after_job
+    monkeypatch.setattr(after_job, "_enabled", lambda: False)
+
+
+@pytest.fixture(autouse=True)
 def _no_real_job_outcome_writes(monkeypatch, tmp_path):
     """Same rule for the scheduler's last-run outcomes: the daily-review job
     tests wrote the repo's real data/scheduler_job_outcomes.json, and since

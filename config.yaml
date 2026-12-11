@@ -206,6 +206,18 @@ watchdog:
       serper: 0                    # 0 = none: a prepaid pack, whose balance provider_budget watches
     balance_dark_reads: 2          # this many failed balance reads in a row: unknown
     balance_max_age_hours: 48      # or no reading for this long
+    new_warning_hours: 48          # a kind of warning is new this long after it is first seen
+    new_warning_listed: 8          # a notice names this many places in the code, then counts
+    # Step B: these entries (ids in config/milestones.yaml) are also evaluated
+    # as soon as the job finishes, and only what is new is told; the 06:30 run
+    # does not repeat it. ROLLBACK LINE: after_job_enabled: false.
+    after_job_enabled: true
+    after_job:
+      ipo_refresh_am: [ipo_ladders_read, ipo_capture_current, outside_sources_working, new_kinds_of_warning]
+      ipo_refresh_pm: [ipo_ladders_read, ipo_capture_current, outside_sources_working, new_kinds_of_warning]
+      rl_daily_review: [outside_sources_working]
+      ipo_deep_dive: [outside_sources_working]
+      bhavcopy_daily_sync: [outside_sources_working]
 
 # SA-042: the outside witness for missed jobs (core/ops/witness.py). Each job
 # named under `checks` pings Healthchecks.io (owner decision D1) at its start
@@ -216,8 +228,8 @@ watchdog:
 ops:
   # SA-040: telemetry.db counts, per day, each outside source's live calls that
   # worked and failed (source_health_day), and keeps one row per new kind of
-  # warning (error_signatures). The watchdog's `sources_working` check alerts on
-  # the counts (SA-034, watchdog.degradation); nothing alerts on the warnings yet.
+  # warning (error_signatures). The watchdog alerts on both (SA-034,
+  # watchdog.degradation): `sources_working` and `new_warning_kinds`.
   # ROLLBACK LINE: source_health_enabled: false. Nothing is then recorded;
   # app_logs and every fetch work as before.
   source_health_enabled: true

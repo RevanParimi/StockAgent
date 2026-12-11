@@ -1574,6 +1574,15 @@
   },
   {
    "imports": [
+    "core/ops/watchdog/runner.py",
+    "src/backend/shared/config/settings/loader.py"
+   ],
+   "lines": 94,
+   "owner": "M12.1",
+   "path": "core/ops/watchdog/after_job.py"
+  },
+  {
+   "imports": [
     "core/audit/report.py",
     "core/config/settings/__init__.py",
     "core/delivery/outbox.py",
@@ -1593,7 +1602,7 @@
     "services/data/stores/log_store.py",
     "services/data/stores/user_store.py"
    ],
-   "lines": 1110,
+   "lines": 1113,
    "owner": "M12.1",
    "path": "core/ops/watchdog/checks.py"
   },
@@ -1610,7 +1619,7 @@
     "services/scheduler/python/job_runs.py",
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 386,
+   "lines": 434,
    "owner": "M12.1",
    "path": "core/ops/watchdog/degradation.py"
   },
@@ -1619,7 +1628,7 @@
     "core/ops/watchdog/checks.py",
     "core/ops/watchdog/registry.py"
    ],
-   "lines": 268,
+   "lines": 309,
    "owner": "M12.1",
    "path": "core/ops/watchdog/engine.py"
   },
@@ -1657,6 +1666,7 @@
   {
    "imports": [
     "core/delivery/alerts.py",
+    "core/ops/watchdog/after_job.py",
     "core/ops/watchdog/checks.py",
     "core/ops/watchdog/engine.py",
     "core/ops/watchdog/prep.py",
@@ -1665,7 +1675,7 @@
     "core/utils/atomic_io.py",
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 247,
+   "lines": 329,
    "owner": "M12.1",
    "path": "core/ops/watchdog/runner.py"
   },
@@ -3289,7 +3299,7 @@
     "core/ops/error_backlog.py",
     "services/data/stores/log_store.py"
    ],
-   "lines": 334,
+   "lines": 339,
    "owner": "M12.5",
    "path": "services/data/stores/source_health.py"
   },
@@ -3323,10 +3333,11 @@
   },
   {
    "imports": [
+    "core/ops/watchdog/after_job.py",
     "core/ops/witness.py",
     "services/data/stores/job_outcomes.py"
    ],
-   "lines": 220,
+   "lines": 223,
    "owner": "M1.2",
    "path": "services/scheduler/python/job_runs.py"
   },
@@ -10416,6 +10427,7 @@
       "core/ops/__init__.py",
       "core/ops/expiry.py",
       "core/ops/watchdog/__init__.py",
+      "core/ops/watchdog/after_job.py",
       "core/ops/watchdog/checks.py",
       "core/ops/watchdog/degradation.py",
       "core/ops/watchdog/engine.py",
@@ -11549,7 +11561,7 @@
   ]
  },
  "stamp": {
-  "commit": "08b571ff44727e134d19874089a4a3082dbe4f82",
+  "commit": "54b4b74d6af07e6ccabf12b07755161b896605b4",
   "uncommitted_code": true
  },
  "stores": [

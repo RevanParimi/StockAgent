@@ -1,6 +1,7 @@
 # SA-034: detect silent degradation in the watchdog (implementation)
 
-Status: **in progress**. Step A (the checks, run at 06:30) is done and committed; step B is open.
+Status: **done**, 11 Dec 2026: steps A (the checks at 06:30) and B (after a job, new warnings),
+accepted without a fresh-session review (light). Step B's finishing is at the end of this file.
 Base revision `08b571ff`, branch `main`. Lane: **light** (alerts and operations: nothing bought,
 sold, sized, graded, or about account access).
 
@@ -84,3 +85,109 @@ under `watchdog.degradation`:
 
 B-266 (reads outside the 11 counted sources) and B-269 (sources judge "failed" differently) are
 untouched.
+
+## Step B, handed over (11 Dec, autopilot `1211-1956-p4`, Sonnet)
+
+**Built, not committed, not accepted.** In the working tree on `main`, base `54b4b74d`. The phase
+reached its context budget when the Opus check returned.
+
+**Built.** `core/ops/watchdog/after_job.py` (new): the job wrapper's second after-run hook queues
+the job's id; one daemon thread runs `runner.run_after_job`. `engine.evaluate_after_job` tells only
+a new fault or a new subject and writes it into the morning run's state, never pruning it.
+`_STATE_LOCK` guards the state file. New check `new_warning_kinds` (entry `new_kinds_of_warning`):
+logger, error type and time, never the message (B-267). `_refreshes_missed` counts a refresh as
+soon as its run is recorded. `new_signatures(strict=True)`; `CheckResult.quiet` (no "resolved"
+notice). Config: `watchdog.degradation.after_job`, `after_job_enabled`, `new_warning_hours`,
+`new_warning_listed`.
+
+**Decisions.** No daily-review output check (the card's routed SA-004 input): the job alerts on zero
+and partial output itself, the witness reports a failed run and `daily_review_ran` a missing one
+(the Opus check agrees). Recoveries, weekly reminders and `unknown` stay with 06:30. A new warning
+kind is listed for 48 h and ages out silently.
+
+**Tests so far.** `tests/unit/ops/test_watchdog_after_job_sa034.py` 25 passed;
+`tests/unit/ops/`, `test_job_runs_sa036.py`, `test_witness_sa042.py` 1,196 passed; broad-except
+guard OK. **Full suite and the other guards not run.** Map regenerated, both pages rebuilt.
+
+**The Opus check** (fresh subagent, opus, xhigh) on this diff: no critical defect, no boundary
+crossed, threading sound, B-267 and B-268 met. To do, each with a test that fails first:
+
+| # | Finding (reproduced by the reviewer unless said) | Recommended |
+|---|---|---|
+| 1 | Medium. A warning's signature keeps company names, web domains and month names, so one lasting cause is "new" again and again, and each notice reads like the last; up to about 3 a day | Make the subject what the notice shows: (logger, error type) |
+| 2 | Medium. A failed delivery is saved as told: `emit_owner_alerts` never raises, so `run_after_job`'s "state not advanced" branch cannot run, and 06:30 stays silent. The test makes `_broadcast` raise, which production never does | `_broadcast` returns the emit result; nothing delivered or queued = failure (as `_send_heartbeat`). Rewrite the test |
+| 3 | Low-medium. The time-stamped kind switches off the sent-log's guard: if the state file cannot be written, every mapped job tells the same fault again | Tag = a short hash of the new subjects |
+| 4 | Low-medium, not live while off-site backup is unset. `backup_recoverable` repeats daily, so it would be told at 23:36 and again at 06:30 | Drop `data_backup_nightly` from `after_job` (and from TECHNICAL_DESIGN's sentence) |
+| 5 | Low. "New" means first seen ever, not "first in 30 days" as the card says | Record it as a decision here, or note a return after 30 quiet days |
+| 6 | Low. The watchdog's own "check X raised" warnings are told a second time as a new kind (likely on the first morning) | Leave `core.ops.watchdog` out of `new_warning_kinds` |
+
+Minor: `_refreshes_missed` should allow `run_early_minutes` on a run's start; two tests use the real
+"tomorrow", which on a Saturday runs the Sunday heartbeat path (use a fixed clock).
+
+**Next, in order:** fix 1 to 6; run the Opus check again (**still owed** on the final diff); add the
+new check and the after-job run to `SA-034-W1` (STATE and `config/milestones.yaml`); rebuild the
+Atlas page if TECHNICAL_DESIGN changed; full suite through the guard and the guards; set SA-034
+done (TECHNICAL_DESIGN's story table already says Done, true only from that commit); one commit.
+
+**Uncommitted files:** `config.yaml`, `config/milestones.yaml`, `core/ops/watchdog/after_job.py`
+(new), `core/ops/watchdog/{checks,degradation,engine,runner}.py`,
+`services/data/stores/source_health.py`, `services/scheduler/python/job_runs.py`,
+`tests/conftest.py`, `tests/unit/ops/test_watchdog_after_job_sa034.py` (new),
+`tests/unit/test_job_runs_sa036.py`, `tests/unit/test_witness_sa042.py`,
+`docs/TECHNICAL_DESIGN.md`, `docs/architecture-map/{TREES.md,atlas.html,index.html,model.json}`,
+and these records (this receipt, STATE.json, HANDOFF.md).
+
+## Step B, finished (11 Dec, autopilot `1211-2119-p5`, Sonnet)
+
+This session read the whole uncommitted step-B diff, fixed the Opus check's findings, had the final
+diff checked by Opus again, and ran the suite and guards.
+
+**The findings, each fixed after its test had failed** (six tests, in
+`tests/unit/ops/test_watchdog_after_job_sa034.py`):
+
+| # | Done |
+|---|---|
+| 1 | What is told once is now a logger with an error type (what the notice shows), not each wording of the message |
+| 2 | `runner._broadcast` returns whether any channel took the notice; if none did, the run after a job saves nothing, so a later run tells it. The test now drives the real emit path, with only the channels replaced |
+| 3 | The kind ends in a hash of what is newly told, so the sent-log still drops a repeat if the state file cannot be written |
+| 4 | The backup job runs nothing afterwards (config and TECHNICAL_DESIGN) |
+| 6 | `core.ops.watchdog`'s own warnings are left out of `new_warning_kinds` |
+| minor | A refresh that started up to `run_early_minutes` before its time counts; the two morning-run tests no longer reach the Sunday heartbeat |
+
+**Finding 5, left as built (decision):** "new" means first seen ever, not "first in 30 days" as the
+card words it. A kind that comes back after a quiet month is not news from this check; the daily
+error-backlog notice is what follows recurring causes.
+
+Added: one INFO line when a run after a job finds nothing new, so `SA-034-W1` can see in production
+that the runs happen. B-273 filed: the 06:30 run still records a notice as told when no channel took
+it (older than this story).
+
+## The second Opus check (11 Dec, fresh subagent, opus, xhigh) on the fixed diff
+
+Nothing had to be fixed before the commit: no critical or high defect, no boundary crossed, earlier
+findings 1 to 4 and 6 closed (it ran the related suites: 1,228 passed). Three new low findings and
+a nit, all fixed anyway, each after its test had failed:
+
+| # | Finding | Done |
+|---|---|---|
+| R1 | A fault told after a job, seen resolved by a late morning run and back the same day was dropped as a repeat, and recorded as told | The mark also holds the last morning run's time |
+| R2 | A new-warning check that "could not answer" never got its closing notice | Only a real fault closes silently |
+| R3 | A run by hand just before 08:00 made that slot count as missed early | A slot still ahead is never counted |
+| nit | A test fixture did not assert the check thread had finished | It does |
+
+Left: when the sent-log drops a notice as a repeat, the log line still says "told" (the log only).
+**For `SA-034-W1`:** the first run after the deploy loads 30 days of logs once (SA-040's design), and
+log writes wait a few seconds for it.
+
+## Step B: tests and manifest (final)
+
+- `tests/unit/ops/test_watchdog_after_job_sa034.py`: 33 passed.
+- Full suite through the memory guard on the committed code: PASS (10,186 passed, 5 skipped,
+  1 xfailed; browser step 62 passed; peak anon 1,247 MB).
+- Guards: broad-except, deletions, watches, handoff size, lock: OK. Map regenerated, both pages rebuilt.
+- Base `54b4b74d`. Digest of the code, config and test diff (sha256, first 16): `68a3bce278b977fa`.
+- Files: `config.yaml`, `config/milestones.yaml`, `core/ops/watchdog/after_job.py` (new),
+  `core/ops/watchdog/{checks,degradation,engine,runner}.py`, `services/data/stores/source_health.py`,
+  `services/scheduler/python/job_runs.py`, `tests/conftest.py`,
+  `tests/unit/ops/test_watchdog_after_job_sa034.py` (new), `tests/unit/test_job_runs_sa036.py`,
+  `tests/unit/test_witness_sa042.py`, `docs/TECHNICAL_DESIGN.md`, the architecture map and the records.

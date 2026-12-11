@@ -320,6 +320,17 @@ invariants:
       day's counts.
     docs: docs/TECHNICAL_DESIGN.md
 
+  - id: new_kinds_of_warning
+    kind: invariant
+    title: "New kinds of warning"
+    check: new_warning_kinds
+    action: >
+      SA-034. Each part of the code named logged something it had not logged
+      before. Read the console log at the time given for that name (the message
+      itself is not sent). A kind that is expected can be listed under
+      ops.source_health.known_noise in config.yaml before it is first seen.
+    docs: docs/TECHNICAL_DESIGN.md
+
   - id: search_budget_within
     kind: invariant
     title: "Search calls are within the monthly plan"
@@ -897,7 +908,7 @@ watches:
 
   - id: SA-034-W1
     story: SA-034
-    title: "The nine new morning checks answer in production, and what they say is true"
+    title: "The new watchdog checks answer in production, at 06:30 and after a job, and are true"
     check: manual_confirmation
     needs: read
     since: 2026-12-12

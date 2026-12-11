@@ -1,4 +1,4 @@
-"""Watchdog checks for silent degradation (SA-034, step A).
+"""Watchdog checks for silent degradation (SA-034).
 
 On 23 Sep 2026 the watchdog said healthy while the IPO refresh had read none
 of its bid ladders, two issues' captures were two days old and the search
@@ -7,8 +7,8 @@ counter was over its budget. These checks read what the app already records
 IPO capture ledger) and make no network call.
 
 Each speaks the first morning it sees a fault, again when something new joins
-it, and then weekly (`watchdog.degradation.repeat_days`). Every threshold is
-in config.yaml.
+it, and then weekly (`watchdog.degradation.repeat_days`). Some are also run as
+soon as their job finishes (after_job.py). Every threshold is in config.yaml.
 
 Registered by the import at the foot of checks.py.
 """
@@ -183,12 +183,20 @@ def ipo_ladders_read() -> CheckResult:
 
 def _refreshes_missed(after: datetime, now: datetime) -> int:
     """The scheduled refreshes on trading days after `after`, leaving out any
-    of the last `refresh_settle_hours`, which may still be running."""
+    of the last `refresh_settle_hours` that may still be running: one with no
+    run recorded since its time."""
     from core.config import settings
     from core.intelligence.rl.nse_calendar import is_trading_day
+    from services.data.stores.log_store import job_run_rows
     slots = ((settings.IPO_REFRESH_HOUR, 0),
              (settings.IPO_REFRESH_HOUR_LIVE, settings.IPO_REFRESH_MINUTE_LIVE))
     settled = now - timedelta(hours=_number("refresh_settle_hours", 1))
+    # A run may start a little before the cron second it is due.
+    early = timedelta(minutes=_number("run_early_minutes", 5))
+    for job_id in ("ipo_refresh_am", "ipo_refresh_pm"):
+        for run in job_run_rows(job_id, limit=1):
+            settled = max(settled, datetime.fromisoformat(run["started_at"]) + early)
+    settled = min(settled, now)                  # a slot still ahead is not missed
     day, missed = after.astimezone(base._IST).date(), 0
     while day <= now.date():
         if is_trading_day(day):
@@ -384,3 +392,43 @@ def balances_readable() -> CheckResult:
         return CheckResult("satisfied", f"Read: {', '.join(providers)}.")
     return _fault("Balance unknown (not zero). " + "; ".join(unknown.values()) + ".",
                   {"unknown": list(unknown)}, list(unknown))
+
+
+# ---------------------------------------------------------------------------
+# A kind of warning never seen before
+# ---------------------------------------------------------------------------
+
+@check("new_warning_kinds")
+def new_warning_kinds() -> CheckResult:
+    """No part of the app has logged a kind of warning for the first time in
+    the last `new_warning_hours` (SA-040's signatures). The notice names the
+    logger, the error type and when; never the message, whose masking has gaps
+    (B-267). What is told once is a logger with an error type, however many
+    ways its message is worded, and nothing is said when it ages out. The
+    watchdog's own warnings are left out: a check that fails says so itself."""
+    from core.config import settings
+    from services.data.stores.source_health import new_signatures
+
+    if not settings.SOURCE_HEALTH_ENABLED:
+        return CheckResult("satisfied", "Warning counting is switched off.", quiet=True)
+    hours = _number("new_warning_hours", 48)
+    found = [r for r in new_signatures(base._now_ist() - timedelta(hours=hours), strict=True)
+             if not f"{r['logger']}.".startswith("core.ops.watchdog.")]
+    if not found:
+        return CheckResult("satisfied",
+                           f"No new kind of warning in the last {hours:.0f} h.", quiet=True)
+    groups: dict[tuple[str, str], list[str]] = {}      # (logger, error): first-seen times
+    for row in reversed(found):                        # newest first
+        key = (row["logger"], row["error_type"] or "no error type")
+        groups.setdefault(key, []).append(row["first_seen"])
+    listed = list(groups.items())[:int(_number("new_warning_listed", 8))]
+    told = "; ".join(
+        f"{name} ({error}, first {base._ist_stamp(min(seen))}"
+        + (f", {len(seen)} kinds)" if len(seen) > 1 else ")")
+        for (name, error), seen in listed)
+    rest = len(found) - sum(len(seen) for _, seen in listed)
+    count = f"{len(found)} new kind{'s' if len(found) > 1 else ''} of warning"
+    subjects = [f"{name} ({error})" for name, error in groups]
+    return _fault(f"{count} in the last {hours:.0f} h: {told}"
+                  + (f"; and {rest} more" if rest else "") + ".",
+                  {"new_kinds": len(found)}, subjects)

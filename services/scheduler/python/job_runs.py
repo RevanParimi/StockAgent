@@ -12,7 +12,8 @@ grace)`. A run then:
 3. records the run with `record_job_run` (the telemetry.db history row and
    the last-run view GET /scheduler/status serves);
 4. calls the after-run hooks: SA-042's outside witness (core/ops/witness.py)
-   pings the run's result; SA-034's post-job evaluation will register here.
+   pings the run's result, and SA-034 queues the watchdog's checks for that
+   job (core/ops/watchdog/after_job.py).
 
 Before step 2 the before-run hooks get the job id: the witness queues its
 start ping there.
@@ -21,7 +22,7 @@ A job that raises is recorded `failed` with its error class and the
 exception is raised again, so the scheduler's EVENT_JOB_ERROR listener still
 pages (AUD-084 rider). Recording and the hooks never raise: a failed write
 must not break the job it describes, and no hook may wait on the network
-(the witness only queues its pings).
+(both hooks only queue).
 
 JOB_IDS is the inventory: every job id the scheduler can register, whatever
 its switches. tests/unit/test_job_runs_sa036.py fails when a registered job
@@ -34,6 +35,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Callable
 
 from core.ops import witness
+from core.ops.watchdog import after_job
 from services.data.stores.job_outcomes import (
     FAILED,
     OK,
@@ -78,8 +80,9 @@ JOB_IDS: tuple[str, ...] = (
 # Called with the job id before the job runs (SA-042's start ping).
 BEFORE_RUN_HOOKS: list[Callable[[str], None]] = [witness.job_started]
 # Called with the run's record (job_id, status, counts, times, deploy) after
-# it is written: SA-042's result ping; SA-034 will add the post-job checks.
-AFTER_RUN_HOOKS: list[Callable[[dict], None]] = [witness.job_finished]
+# it is written: SA-042's result ping, and SA-034's checks for that job.
+AFTER_RUN_HOOKS: list[Callable[[dict], None]] = [witness.job_finished,
+                                                 after_job.job_finished]
 
 
 def outcome(status: str, *, expected: dict | None = None, produced: dict | None = None,

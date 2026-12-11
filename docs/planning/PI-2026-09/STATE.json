@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "SA-034",
-  "next_task": "SA-034",
-  "next_phase": "SA-034 step B (alert right after a job; new kinds of warning): evidence/SA-034-implementation.md, 'Step B'. Step A committed 11 Dec; unpushed with FIX-020, FIX-022, OPS-007, SA-033, SA-040 (window Sat 12 00:10). From Sat 12: FIX-064-W1 (b) after 08:05, FIX-063-W1, FIX-061-W1. After the push: SA-033-W1, FIX-020's line in config/decision_changes.yaml; FIX-020-W1, FIX-022-W1, SA-034-W1 from Sun 13. SA-040-W1 from 15 Dec.",
+  "active_task": null,
+  "next_task": "FIX-006",
+  "next_phase": "SA-034 is done and committed, not pushed (window Sat 12 Dec 00:10, with FIX-020, FIX-022, OPS-007, SA-033, SA-040). Next: from Sat 12 Dec read FIX-064-W1 (b) after 08:05, FIX-063-W1, FIX-061-W1; then FIX-006 (PR-020, PR-019, PR-044 wait for the 14 Dec order, CLEAN-003 for 23 Dec). After the push: SA-033-W1, FIX-020's line in config/decision_changes.yaml. SA-034-W1 from 13 Dec, SA-040-W1 from 15 Dec.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "B-103-W1", "story": "B-103", "due_ist": "Wed 30 Dec 2026 (the owner, 10 Dec 2026: \"check somewhere at 30 or 31st December\"); deadline Thu 31 Dec 2026 18:00 IST, before the 23:00 holiday refetch", "status": "pending", "check": "Read-only, at the owner's standing word (CLAUDE.md section 9): (a) has NSE published its 2027 trading holidays (nseindia.com holiday page or its API); (b) production's data/nse_holidays.json '2027' entry, by count of dates (6 = only the fixed national dates). Pass: the list is published and the decision-path card adding it to the built-in list (B-103's fix) is queued, or the file already holds the moveable dates. Not published by 31 Dec: record it, and B-103's 1 Jan trigger makes the card.", "trigger": "The owner, 10 Dec 2026, answering HANDOFF 'Waits for you'", "record_in": "docs/planning/PI-2026-09/BACKLOG.md (B-103)"},
@@ -433,9 +433,9 @@
     {
       "id": "SA-034-W1",
       "story": "SA-034",
-      "due_ist": "after the deploy that carries SA-034 step A (the 00:10 window of Sat 12 Dec at the earliest) and two 06:30 watchdog runs: from Sun 13 Dec 2026; deadline Sat 19 Dec 2026",
+      "due_ist": "after the deploy that carries SA-034 (the 00:10 window of Sat 12 Dec at the earliest) and two 06:30 watchdog runs: from Sun 13 Dec 2026; deadline Sat 19 Dec 2026",
       "status": "pending",
-      "check": "In the container (railway ssh from StockAgent, piped script, logging off), print data/watchdog_state.json's entries for daily_review_ran, nightly_backup_ran, ipo_refresh_ran, ipo_deep_dive_ran, ipo_ladders_read, ipo_capture_current, outside_sources_working, search_budget_within and balances_can_be_read: last_state, last_notified_date, told_subjects. Pass: all nine are present; every one not `satisfied` is checked against production (job_runs, source_health(), api_usage, budget readings, the IPO cache and ledger) and is true. Expected once: outside_sources_working may read `unknown` on the first 06:30 after the deploy, before any source call has been counted, and clear the next day. Fail: a false alert or a check that stays `unknown` is a FIX card; rollback is removing its entry from config/milestones.yaml.",
+      "check": "In the container (railway ssh from StockAgent, piped script, logging off), print data/watchdog_state.json's entries for daily_review_ran, nightly_backup_ran, ipo_refresh_ran, ipo_deep_dive_ran, ipo_ladders_read, ipo_capture_current, outside_sources_working, search_budget_within and balances_can_be_read (and new_kinds_of_warning, below): last_state, last_notified_date, told_subjects. Pass: all nine are present; every one not `satisfied` is checked against production (job_runs, source_health(), api_usage, budget readings, the IPO cache and ledger) and is true. Step B: print the entry new_kinds_of_warning too (every part of the code it names did log that error type in app_logs); and in the Railway console log since the deploy there is a line \"[watchdog] after ipo_refresh_pm: ...\" for a weekday 17:45 run, no ERROR line holding \"[watchdog] checks after\" or \"no channel took the notice\", and no alert with `_after_` in its kind (data/delivery/alerts_sent.jsonl) is told again by the next 06:30 run for the same thing. Expected once: outside_sources_working may read `unknown` on the first 06:30 after the deploy, before any source call has been counted, and clear the next day. Fail: a false alert or a check that stays `unknown` is a FIX card; rollback is removing its entry from config/milestones.yaml.",
       "trigger": "The first continue on or after 13 Dec that follows the deploy.",
       "record_in": "docs/planning/PI-2026-09/evidence/SA-034-implementation.md (a 'Production' section) and STATE/HANDOFF"
     }
@@ -5044,7 +5044,9 @@
       "points": 6,
       "priority": "P1",
       "scope": "planned",
-      "status": "in_progress",
+      "status": "done",
+      "lane": "light",
+      "review_lane": "light: alerts and operations (no buy, sell, size, grade, ledger or access change); accepted without a fresh-session review on the full suite, the guards and an Opus check of each step, re-checked after its fixes",
       "depends_on": [
         "SA-036",
         "SA-040"
@@ -5053,8 +5055,8 @@
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
-        "status": "not_started",
-        "evidence": null
+        "status": "pending_deployment",
+        "evidence": "SA-034-W1: from 13 Dec, the new checks answer in production and are true, and the runs after a job appear in the log."
       },
       "blocked_reason": null
     },
@@ -6863,6 +6865,8 @@
     {"date": "2026-12-10", "event": "FIX-014 review_required: bb4f5936 on story/FIX-014; above 75% the promoter group's market net counts only when positive (symbol_net); 6 tests failed before the fix; proof 0 not proven, full suite PASS; production's 220 nets of 5 Dec unchanged, so nothing moves today; watch FIX-014-W1 on the branch (autopilot 1210-2047-p10, Opus 5.5; evidence/FIX-014.md)."},
     {"date": "2026-12-11", "event": "HARNESS-UI-1 filed from the owner's inbox (P2, light, 5 points): the harness's Tonight page with real data; its brief and design are on the code-server; first in the queue after the post-deploy checks."},
     {"date": "2026-12-11", "event": "FIX-014 DONE: fresh review accepted bb4f5936 (autopilot 1210-2359-p1, Opus 5.5; evidence/FIX-014-review.md), merged as 963a64af, not pushed yet. A second calculation agrees on 220 of 220 companies; 16 of 16 deliberate faults caught; one stale line in the design corrected (99d10084); full suite PASS. B-261 filed: the screen ranks the net, so a few rupees count almost like crores. FIX-014-W1 from 13 Dec."},
-    {"date": "2026-12-11", "event": "SA-034 step A committed (light; autopilots 1211-1859-p2 and 1211-1909-p3): nine new 06:30 watchdog checks for silent degradation. Opus check found a stale-IPO alert that could not fire for a 3-day issue, a Tavily budget in the wrong unit and blank NSE answers counted as captures; fixed with tests, re-check clean. B-270 to B-272 filed; watch SA-034-W1. Step B open."}
+    {"date": "2026-12-11", "event": "SA-034 step A committed (light; autopilots 1211-1859-p2 and 1211-1909-p3): nine new 06:30 watchdog checks for silent degradation. Opus check found a stale-IPO alert that could not fire for a 3-day issue, a Tavily budget in the wrong unit and blank NSE answers counted as captures; fixed with tests, re-check clean. B-270 to B-272 filed; watch SA-034-W1. Step B open."},
+    {"date": "2026-12-11", "event": "SA-034 step B built, not committed (autopilot 1211-1956-p4, context budget): alerts right after a job and new kinds of warning. Opus check: no critical fault, 6 to fix; recorded in the receipt."},
+    {"date": "2026-12-11", "event": "SA-034 DONE (light; autopilot 1211-2119-p5): step B committed, a job's checks run as soon as it ends and a new kind of warning is told. The six findings fixed with tests, three more from the second Opus check fixed too, re-check clean; B-273 filed; watch SA-034-W1 covers both steps. Not pushed."}
   ]
 }

@@ -309,16 +309,19 @@ def record_signature(record: logging.LogRecord, message: str) -> None:
         pass
 
 
-def new_signatures(since: datetime | str) -> list[dict]:
+def new_signatures(since: datetime | str, *, strict: bool = False) -> list[dict]:
     """Signatures first seen at or after `since` (a datetime or an ISO time with
     its offset), oldest first; seeded and known-noise ones never. [] when
-    unavailable or switched off (the history load writes); never raises."""
+    switched off (the history load writes) or unavailable; never raises, unless
+    `strict`, for a caller that must not read "could not look" as "none"."""
     columns = ("logger", "sig", "error_type", "first_seen", "last_seen", "count")
     try:
         if not _enabled():
             return []
         conn = log_store._get_conn()
         if conn is None:
+            if strict:
+                raise RuntimeError("the warning signatures could not be read")
             return []
         if isinstance(since, str):
             since = datetime.fromisoformat(since)
@@ -330,5 +333,7 @@ def new_signatures(since: datetime | str) -> list[dict]:
                 "WHERE seeded = 0 AND first_seen >= ? ORDER BY first_seen", (stamp,)).fetchall()
         return [dict(zip(columns, r)) for r in rows]
     except Exception as exc:
+        if strict:
+            raise
         logger.warning("[source_health] signature read failed (non-fatal): %s", exc)
         return []

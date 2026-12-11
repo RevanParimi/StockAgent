@@ -176,7 +176,8 @@ def lookup_profile(provider_symbol: str) -> dict:
     raises `ProfileCallFailed` and the next build asks again (FIX-030). A
     symbol Yahoo does not list answers neither a profile nor a cap, and that
     answer is kept. Example: SUNPHARMA.NS answering a cap of ₹4 L Cr and no
-    industry raises; ACCCEMENT.NS answering nothing is stored as no industry."""
+    industry raises; ACCCEMENT.NS, a code Yahoo does not list, answers nothing
+    and is stored as no industry."""
     import yfinance as yf
 
     info = yf.Ticker(provider_symbol).info or {}

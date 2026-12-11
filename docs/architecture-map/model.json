@@ -2908,7 +2908,7 @@
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py"
    ],
-   "lines": 403,
+   "lines": 404,
    "owner": "M2.2",
    "path": "services/data/context/peers.py"
   },
@@ -3592,7 +3592,7 @@
     "src/backend/sectors/renewable_energy/pipeline/orchestrator.py",
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 399,
+   "lines": 403,
    "owner": "M3.5",
    "path": "src/backend/sectors/registry.py"
   },
@@ -11482,7 +11482,7 @@
   ]
  },
  "stamp": {
-  "commit": "1f480e85fe7d3af668874cf5e354a89c81ebdf1f",
+  "commit": "fa80d105cfc04a35e44887dada7543f2d218d78e",
   "uncommitted_code": true
  },
  "stores": [

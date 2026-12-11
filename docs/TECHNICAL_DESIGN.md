@@ -259,6 +259,17 @@ to `/app/backend/`; local tests add `src` to the import path. The served
 frontend is the prototype JSX application. [package.json](../package.json)
 provides development tooling; there is no compiled app frontend build step.
 
+The image, CI and `scripts/setup_dev.sh` install
+[requirements.txt](../requirements.txt) with
+`requirements.lock` as a constraints file: the lock names
+one version of every runtime package, direct or not, and the Dockerfile pins its
+base image by digest. A rebuild therefore installs the same set, and an upgrade
+is a diff of the lock (its header gives the steps).
+`scripts/ci/check_lock.py` fails when the lock and
+the requirements disagree, when an installer skips the lock, or when it admits
+`nse` 4 or APScheduler 4, which both break the app; a test fails when the
+installed environment is not the locked one.
+
 Both workers run startup. One binds a localhost TCP port, default 59321, and
 becomes the background owner. It starts RL self-heal, APScheduler, cleanup and
 the optional Atlas outbox drainer; the other serves API requests. This guard
@@ -5533,8 +5544,7 @@ makes failures visible without reading raw logs:
 - SA-041 provides a read-only production status fetcher, and SA-042 adds an
   outside witness for missed jobs (Healthchecks.io → Telegram);
 - SA-029 verifies readiness and recovers background ownership;
-- SA-025 counts actual provider calls and fallback cost;
-- SA-033 locks reproducible runtime dependencies.
+- SA-025 counts actual provider calls and fallback cost.
 
 ### Interface and data policy
 
@@ -5634,7 +5644,7 @@ section 10) are part of the current design.
 | [SA-030 (stretch)](planning/PI-2026-09/stories/SA-030.md) | Reconcile or retire stale Atlas projections | Open | 3 Storage | SA-009, SA-013 |
 | [SA-031](planning/PI-2026-09/stories/SA-031.md) | Verify final architecture and operator-documentation consistency | Open | All: final consistency check | SA-024, SA-027, SA-029 |
 | [SA-032 (stretch)](planning/PI-2026-09/stories/SA-032.md) | Define and enforce the public-read and demo-data policy | Open | 10 Interface | SA-001, SA-024 |
-| [SA-033](planning/PI-2026-09/stories/SA-033.md) | Lock reproducible runtime dependencies | Open | 3 Runtime; 13 Validation | None |
+| [SA-033](planning/PI-2026-09/stories/SA-033.md) | Lock reproducible runtime dependencies | Done | 3 Runtime; 13 Validation | None |
 | [SA-034](planning/PI-2026-09/stories/SA-034.md) | Detect silent degradation in the watchdog | Open | 9 Jobs; 10 Operations | SA-036, SA-040 |
 | [SA-035](planning/PI-2026-09/stories/SA-035.md) | Surface LLM and search provider credit exhaustion | Step A done; B and C open | 10 Operations; 10 Cost | None |
 | [SA-036](planning/PI-2026-09/stories/SA-036.md) | Record durable outcomes for every critical job | Open | 9 Jobs | None |
@@ -5726,9 +5736,11 @@ documentation.
 The DOC-001 [receipt](planning/PI-2026-09/evidence/DOC-001-implementation.md)
 and [review](planning/PI-2026-09/evidence/DOC-001-review.md) record how this
 document's first current-code edition was checked; each story's receipt
-records its own tests. Local validation uses Python 3.13 on Windows;
-production Docker and CI use Python 3.11 on Linux. Focused checks do not imply
-full-suite or platform-parity acceptance.
+records its own tests. Local validation uses Python 3.13 (the laptop on
+Windows, the build box on Linux); production Docker and CI use Python 3.11 on
+Linux. All of them install the package versions in `requirements.lock`, so the
+interpreter and the operating system are what still differ. Focused checks do
+not imply full-suite or platform-parity acceptance.
 
 ### The test suite's hermetic boundary
 
@@ -5792,7 +5804,7 @@ three jobs on Linux with Python 3.11 and no secrets:
 - the whole `tests/` tree; in GitHub Actions each failed test, each errored setup or
   teardown and each network call or checkout write outside any test is also written
   as an annotation (`tests/ci_annotations.py`), so a red run names what failed;
-- the broad-exception guard
+- the dependency-lock guard (`scripts/ci/check_lock.py`, §3), the broad-exception guard
   ([scripts/ci/check_broad_except.py](../scripts/ci/check_broad_except.py)),
   `check_kt_docs.py`, the architecture map's guard
   (`tools/architecture_map/model/check.py`), the production-watch guard
@@ -5839,8 +5851,8 @@ re-raising or using it. The 154 handlers that already did so are grandfathered
 in a burn-down list; they were not reviewed one by one. The list counts
 handlers per function, so a change that fixes one grandfathered handler and
 adds another in the same function passes. Test-only tools are pinned in
-[requirements-test.txt](../requirements-test.txt). The runtime packages still
-come from the unpinned `requirements.txt`. **Planned:** a lock (SA-033).
+[requirements-test.txt](../requirements-test.txt); the runtime packages come
+from `requirements.txt` at the versions in `requirements.lock` (§3).
 
 ### KT documentation tools
 

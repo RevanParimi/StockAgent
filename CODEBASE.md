@@ -256,6 +256,8 @@ StockAgent-main/
 │   ├── ci/guard_forced_memory.py  # The guard's proof: grows to 3.5 GB; skips without the guard
 │   ├── ci/check_github_ci.py      # What GitHub's CI says about a pushed commit (no token)
 │   ├── ci/check_handoff_size.py   # CI guard: HANDOFF.md's current section stays within 8 KB
+│   ├── ci/check_lock.py           # CI guard: requirements.lock agrees with requirements.txt, and
+│   │                              #  the image, CI and setup_dev.sh install through it
 │   ├── docs/phase_brief.py        # One call under 6 KB for the start of a planning phase: box
 │   │                              #  check, git and the push window, STATE's top fields and one
 │   │                              #  story's row, watches due, the handoff's "Now"; never STATE whole
@@ -313,8 +315,9 @@ StockAgent-main/
 ├── docker-compose.yml
 ├── pyproject.toml
 ├── .github/workflows/ci.yml       # CI: tests, guards and browser suite on Linux 3.11
-├── requirements-test.txt          # Pinned test-only tools (runtime set: requirements.txt)
-└── requirements.txt
+├── requirements-test.txt          # Pinned test-only tools
+├── requirements.lock              # One version of every runtime package: what production runs
+└── requirements.txt               # What the app needs; installed with -c requirements.lock
 ```
 
 > **The architecture map.** After a change to the code (any `.py` under `core/`, `services/`,

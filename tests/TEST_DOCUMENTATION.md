@@ -20,7 +20,7 @@ April 2026 version of this page described a layout that no longer exists.
 ## Running
 
 ```text
-pip install -r requirements.txt -r requirements-test.txt
+pip install -r requirements.txt -c requirements.lock -r requirements-test.txt
 python -m pytest tests                       # the whole tree, as CI runs it
 python -m pytest tests/unit/test_atomic_io.py -q
 npm ci && npx playwright install chromium && npm run test:frontend
@@ -211,8 +211,9 @@ except Exception:  # swallow-ok: best-effort cache warm-up; a miss is harmless
 ```
 
 Test-only tools are pinned in `requirements-test.txt`. The runtime packages
-come from `requirements.txt`, which is still mostly unpinned until SA-033
-adds a lock.
+come from `requirements.txt`, each at the version `requirements.lock` names;
+`python scripts/ci/check_lock.py` checks that the two agree, and a test fails
+when the installed set is not the locked one (`bash scripts/setup_dev.sh`).
 
 ## Windows
 

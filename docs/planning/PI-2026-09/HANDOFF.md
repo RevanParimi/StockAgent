@@ -10,16 +10,6 @@
   A second dry run finds none. `FIX-063-W1` stays open from Sat 12 Dec.
 - **A deploy now reaches phones, seen live** (`FIX-062-W1` passed): an old phone profile upgraded
   itself on first open and showed the app.
-- **HARNESS-UI-1 done** ([receipt](evidence/HARNESS-UI-1.md)): the Tonight page, one night of the
-  autopilot on one screen, is at `<code-server address>/proxy/8767/` and starts by itself. Nothing
-  of the app changed.
-- **FIX-059 works in production** ([receipt](evidence/FIX-059-review.md)): 43 of 43 analyses since the
-  deploy read fundamentals `ok`; the 9 Dec review did 42 of 43, none gated. **The 7 Dec rerun was not
-  run:** 8 Dec has been reviewed since, so it would now mix days (B-256); the owner chose to leave
-  it (10 Dec).
-- **HARNESS-3 done** ([receipt](evidence/HARNESS-3.md)): phases now refuse a force push, a
-  recursive delete outside scratch and a production delete without a backup receipt. A guard
-  against mistakes; what it misses is listed in the [card](stories/HARNESS-3.md).
 - **Triage 10 Dec, 12 causes, no P0:** `GET /portfolio` slow x2 (FIX-061, deployed since); SBIN.NS
   no data from Yahoo for 3 minutes x3 (noise); ACE skipped by the 9 Dec review, added the evening
   before, x2 (B-253); one feedback lesson with an unknown category (B-254); sector keys missing
@@ -42,9 +32,13 @@
 - **FIX-022 done** ([review](evidence/FIX-022-review.md)), merged as `618a3420`, **not pushed**: the tax
   estimate prices each purchase at its own cost, oldest first. No tax is owed in production either way.
   B-264 filed (the weekly report's buy-backs are read by date). `FIX-022-W1` from Sun 13 Dec.
+- **SA-033 done** ([receipt](evidence/SA-033-implementation.md)), **not pushed**: every package is now
+  locked at the version production runs (`requirements.lock`), so a rebuild can no longer upgrade
+  anything by itself. This box's environment was brought to the same versions. After the deploy:
+  `SA-033-W1` (the build log and the container's packages match the lock). B-265 filed.
 - **`FIX-064-W1`:** (a) passed 11 Dec; no IPO was closed, so read (b) from Sat 12 Dec 08:05 IST.
 - **Box restart** 11 Dec 14:03 IST, no OOM kill; the owner marked it as seen.
-- **Next:** SA-033, the first ready card; `FIX-064-W1` (b), `FIX-063-W1` and `FIX-061-W1` from Sat 12.
+- **Next:** `FIX-064-W1` (b), `FIX-063-W1` and `FIX-061-W1` from Sat 12 Dec, then SA-040.
   After the 14 Dec review: PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read.
 - **Watches:** `FIX-061-W1` (Portfolio p50 under 2 s) from 12 Dec. `FIX-032-W1` (your probe) to
   31 Dec.
@@ -54,7 +48,7 @@
 - **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner cannot be switched off
   yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
 - **Git:** `origin/main` = `0555ea6`, pushed 06:11 IST 11 Dec, records only on top of `8bf4d1b`; CI
-  green. FIX-020, FIX-022 and the records since wait on `main`, push pending (next
+  green. FIX-020, FIX-022, OPS-007, SA-033 and the records wait on `main`, push pending (next
   window Sat 12 Dec 00:10).
 
 ## Waits for you

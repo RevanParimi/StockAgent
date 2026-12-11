@@ -2183,6 +2183,12 @@
    "path": "scripts/ci/check_handoff_size.py"
   },
   {
+   "imports": [],
+   "lines": 210,
+   "owner": "shared",
+   "path": "scripts/ci/check_lock.py"
+  },
+  {
    "imports": [
     "core/ops/watchdog/registry.py",
     "core/ops/watchdog/watches.py"
@@ -2252,7 +2258,7 @@
   },
   {
    "imports": [],
-   "lines": 160,
+   "lines": 157,
    "owner": "shared",
    "path": "scripts/docs/run_kt_checks.py"
   },
@@ -11467,6 +11473,7 @@
    "scripts/ci/check_deletions.py",
    "scripts/ci/check_github_ci.py",
    "scripts/ci/check_handoff_size.py",
+   "scripts/ci/check_lock.py",
    "scripts/ci/check_watches.py",
    "scripts/ci/guard_forced_memory.py",
    "scripts/ci/guarded_suite.py",
@@ -11484,7 +11491,7 @@
   ]
  },
  "stamp": {
-  "commit": "6ccab95c564dfff500fe36fbfd68459ee400546d",
+  "commit": "b721e7f2be6f51e5e6c92bd2421d4c383c360103",
   "uncommitted_code": true
  },
  "stores": [

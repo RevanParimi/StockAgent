@@ -1,8 +1,8 @@
 """Run the KT document's existing test selection in an isolated source copy.
 
 No .env, production data, application startup, real transports or subprocesses
-are permitted in the test child. Requires the project's test dependencies.
-Optional --dependency-path adds an existing isolated dependency directory.
+are permitted in the test child. Run it with the checkout's own Python, which
+scripts/setup_dev.sh installs from requirements.lock (SA-033).
 Raw output remains under ignored analysis_data/kt_20260915/.
 """
 from __future__ import annotations
@@ -114,8 +114,7 @@ raise SystemExit(pytest.main(sys.argv[1:]))
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dependency-path", type=Path)
-    args = parser.parse_args()
+    parser.parse_args()
     work = ROOT / "analysis_data/kt_20260915"
     work.mkdir(parents=True, exist_ok=True)
     checkout = Path(tempfile.mkdtemp(prefix="test_checkout_", dir=work))
@@ -137,8 +136,6 @@ def main() -> int:
                OPENROUTER_API_KEY="kt-dummy-key", GROQ_API_KEY="kt-dummy-key",
                DELIVERY_EMAIL_ENABLED="false", DELIVERY_PUSH_ENABLED="false",
                PYTEST_DISABLE_PLUGIN_AUTOLOAD="1")
-    if args.dependency_path:
-        env["PYTHONPATH"] = str(args.dependency_path.resolve())
     xml = work / "pytest.xml"
     command = [sys.executable, str(guard), "-q", "--tb=short", "--disable-warnings",
                "-p", "pytest_asyncio.plugin", "--junitxml=" + str(xml), *TESTS]

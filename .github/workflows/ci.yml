@@ -36,9 +36,10 @@ jobs:
           cache: pip
           cache-dependency-path: |
             requirements.txt
+            requirements.lock
             requirements-test.txt
       - name: Install runtime and test dependencies
-        run: python -m pip install -r requirements.txt -r requirements-test.txt
+        run: python -m pip install -r requirements.txt -c requirements.lock -r requirements-test.txt
       - name: Record the installed set
         run: python -m pip freeze --all | sort
       - name: Run the suite
@@ -56,6 +57,8 @@ jobs:
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97  # v7.0.0
         with:
           python-version: "3.11"
+      - name: The dependency lock agrees with the requirements (SA-033)
+        run: python scripts/ci/check_lock.py
       - name: No new unlogged broad exception swallowing
         run: python scripts/ci/check_broad_except.py
       - name: Install documentation tools

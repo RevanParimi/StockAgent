@@ -1,11 +1,10 @@
 # Test-only tooling, pinned (SA-005). Install alongside the runtime set:
 #
-#   pip install -r requirements.txt -r requirements-test.txt
+#   pip install -r requirements.txt -c requirements.lock -r requirements-test.txt
 #
-# Runtime packages come from requirements.txt, which is still mostly
-# lower-bound only: locking them is SA-033's job, and CI will take its lock
-# as a constraints file when it lands. The production image installs
-# requirements.txt only, so nothing below reaches it.
+# Runtime packages come from requirements.txt, at the versions
+# requirements.lock names (SA-033); CI and scripts/setup_dev.sh pass it with -c.
+# The production image installs the runtime set only, so nothing below reaches it.
 pytest==9.0.3
 pytest-asyncio==1.3.0
 pytest-cov==7.1.0

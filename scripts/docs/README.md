@@ -1,7 +1,7 @@
 # KT documentation tools
 
 These tools read source and documentation without starting StockAgent.
-Use a local environment with [requirements.txt](requirements.txt); the PDF
+Use the checkout's environment (`bash scripts/setup_dev.sh`); the PDF
 builder also uses the repository's installed Playwright and Chromium.
 Keep application/test dependencies separate from these rendering tools.
 
@@ -53,7 +53,8 @@ older Markdown.
   explicitly created local socket pair; TestClient's in-process HTTP transport
   is allowed. This is a controlled harness, not an OS-level network sandbox.
   It runs the 30 existing files listed in the script, not the whole test suite.
-  `--dependency-path PATH` can add an existing isolated test dependency folder.
+  Run it with the checkout's own Python (`scripts/setup_dev.sh` installs it
+  from `requirements.lock`), so it tests the versions production runs.
 
 Logs, intermediate HTML and machine-readable check summaries go to ignored
 `analysis_data/kt_20260915/`. Do not commit those raw diagnostics. The original

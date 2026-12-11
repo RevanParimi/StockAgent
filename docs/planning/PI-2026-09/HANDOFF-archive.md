@@ -7,6 +7,19 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 11 Dec 2026 (autopilot 1211-1545-p5), SA-033 accepted, to make room; word for word
+
+- **HARNESS-UI-1 done** ([receipt](evidence/HARNESS-UI-1.md)): the Tonight page, one night of the
+  autopilot on one screen, is at `<code-server address>/proxy/8767/` and starts by itself. Nothing
+  of the app changed.
+- **FIX-059 works in production** ([receipt](evidence/FIX-059-review.md)): 43 of 43 analyses since the
+  deploy read fundamentals `ok`; the 9 Dec review did 42 of 43, none gated. **The 7 Dec rerun was not
+  run:** 8 Dec has been reviewed since, so it would now mix days (B-256); the owner chose to leave
+  it (10 Dec).
+- **HARNESS-3 done** ([receipt](evidence/HARNESS-3.md)): phases now refuse a force push, a
+  recursive delete outside scratch and a production delete without a backup receipt. A guard
+  against mistakes; what it misses is listed in the [card](stories/HARNESS-3.md).
+
 ## Moved 11 Dec 2026 (autopilot 1211-1502-p4), FIX-022 accepted; word for word
 
 - **FIX-022 built, waits for its fresh review** ([receipt](evidence/FIX-022.md)): `147347a8` on the branch

@@ -796,6 +796,16 @@ watches:
     deadline: 2026-12-21
     action: "STATE pending_production_checks, row FIX-020-W1, has the check and the pass rule."
 
+  - id: SA-033-W1
+    story: SA-033
+    title: "The deployed image installs exactly the locked package versions"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-12
+    due: 2026-12-12
+    deadline: 2026-12-19
+    action: "STATE pending_production_checks, row SA-033-W1, has the check and the pass rule."
+
   - id: FIX-022-W1
     story: FIX-022
     title: "No buy charge stays open on a stock that is no longer held; the tax estimate prices each lot"

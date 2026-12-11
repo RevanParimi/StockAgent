@@ -22,7 +22,7 @@ case "${1:-}" in
   *) echo "usage: bash scripts/setup_dev.sh [--check]" >&2; exit 2 ;;
 esac
 
-REQS=(-r requirements.txt -r requirements-test.txt -r scripts/docs/requirements.txt)
+REQS=(-r requirements.txt -c requirements.lock -r requirements-test.txt -r scripts/docs/requirements.txt)
 CHROMIUM_JS='const fs = require("fs"); process.exit(fs.existsSync(require("playwright").chromium.executablePath()) ? 0 : 1)'
 MISSING=0
 LOCK=""

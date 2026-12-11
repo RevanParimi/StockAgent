@@ -2,7 +2,9 @@
 # StockAgent — Python FastAPI (serves the prototype PWA at root)
 # Single-stage build
 # ============================================================
-FROM python:3.11-slim
+# Pinned by digest (SA-033): the tag moves on Docker Hub, and a moved base rebuilds every
+# layer. This is the image production was built from on 11 Dec 2026. Changing it is a diff.
+FROM python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
 
 WORKDIR /app
 
@@ -10,9 +12,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Python dependencies
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# Install Python dependencies, each at the version requirements.lock names (SA-033)
+COPY requirements.txt requirements.lock ./
+RUN pip install --no-cache-dir -r requirements.txt -c requirements.lock
 
 # Copy application source
 COPY core/       ./core/

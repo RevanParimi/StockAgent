@@ -47,7 +47,7 @@
 - **`FIX-064-W1`:** (a) passed 11 Dec; no IPO was closed, so read (b) from Sat 12 Dec 08:05 IST.
 - **Box restart** 11 Dec 14:03 IST, no OOM kill; the owner marked it as seen.
 - **SA-041 in progress** ([receipt](evidence/SA-041-implementation.md), phase 5): one page that says
-  whether production is healthy. Code, 174 tests and documents, **uncommitted on `story/SA-041`**; the
+  whether production is healthy. Code, 174 tests and documents, **in WIP commit `feae433d` on `story/SA-041`**; the
   map, guards and suite are not done. Pushes wait for a clean checkout.
 - **Next:** SA-041, from phase 5's "Next step"; `FIX-064-W1` (b), `FIX-063-W1` and
   `FIX-061-W1` from Sat 12 Dec.

@@ -7,6 +7,13 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 11 Dec 2026 (autopilot 1211-1502-p4), FIX-022 accepted; word for word
+
+- **FIX-022 built, waits for its fresh review** ([receipt](evidence/FIX-022.md)): `147347a8` on the branch
+  `story/FIX-022`, not on `main`. The tax estimate prices each purchase at its own cost, oldest first.
+  Suite, proof and guards pass. In production no tax is owed either way; 4 stocks no longer held
+  listed open buy charges, and with the new code none does. `FIX-022-W1` arrives with the merge.
+
 ## Moved 11 Dec 2026 (autopilot 1211-0739-p10), FIX-020 accepted; word for word
 
 - **FIX-020 built, waits for a fresh review** ([receipt](evidence/FIX-020.md)): `f0b2c115` on

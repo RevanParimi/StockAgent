@@ -3081,6 +3081,13 @@
       "fields": {
         "sequencing_note": "Routing delegated (owner, 2026-10-13). Placed after FIX-017 at the end of the routed queue, so the owner's product order is unchanged. Revisit trigger: move it ahead if the owner wants NIIT analysed in the IT sector sooner. APL decided 2026-10-30 about 21:10 IST under the owner's delegation ('i trust your expertise, do as per recommendation'): APL Apollo Tubes (APLAPOLLO), by its configured sector (metals, beside WELCORP and RATNAMANI, two steel-pipe makers; Alembic Pharmaceuticals would sit in pharma). The implementation checks NSE's equity-list row for APLAPOLLO and stops to ask if it does not name APL Apollo Tubes."
       }
+    },
+    {
+      "id": "FIX-022",
+      "moved": "2026-12-11",
+      "fields": {
+        "sequencing_note": "Routing delegated (owner, 2026-10-13). Placed after FIX-020 at the end of the routed queue, so the owner's product order is unchanged. Revisit trigger: move it ahead before the first sale of a position whose ledger lots sit on both sides of the 12-month line at different prices (needs a lot over 12 months old; the review read no production ledger)."
+      }
     }
   ]
 }

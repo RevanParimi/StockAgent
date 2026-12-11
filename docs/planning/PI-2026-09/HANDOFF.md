@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-11 (night's deploy live; FIX-020 waits for the push, FIX-022 for its review)
+# Current handoff - 2026-12-11 (night's deploy live; FIX-020 and FIX-022 wait for the push)
 
 ## Now
 
@@ -39,13 +39,12 @@
   `FIX-020-W1`, from Sun 13 Dec.
 - **OPS-007 done** ([receipt](evidence/OPS-007.md)), not pushed: a test run clears killed runs' temp
   folders. On the box, the cache sweep also covers `/tmp`.
-- **FIX-022 built, waits for its fresh review** ([receipt](evidence/FIX-022.md)): `147347a8` on the branch
-  `story/FIX-022`, not on `main`. The tax estimate prices each purchase at its own cost, oldest first.
-  Suite, proof and guards pass. In production no tax is owed either way; 4 stocks no longer held
-  listed open buy charges, and with the new code none does. `FIX-022-W1` arrives with the merge.
+- **FIX-022 done** ([review](evidence/FIX-022-review.md)), merged as `618a3420`, **not pushed**: the tax
+  estimate prices each purchase at its own cost, oldest first. No tax is owed in production either way.
+  B-264 filed (the weekly report's buy-backs are read by date). `FIX-022-W1` from Sun 13 Dec.
 - **`FIX-064-W1`:** (a) passed 11 Dec; no IPO was closed, so read (b) from Sat 12 Dec 08:05 IST.
 - **Box restart** 11 Dec 14:03 IST, no OOM kill; the owner marked it as seen.
-- **Next:** FIX-022's fresh review (Opus, a new session). Then `FIX-063-W1` and `FIX-061-W1` from Sat 12.
+- **Next:** SA-033, the first ready card; `FIX-064-W1` (b), `FIX-063-W1` and `FIX-061-W1` from Sat 12.
   After the 14 Dec review: PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read.
 - **Watches:** `FIX-061-W1` (Portfolio p50 under 2 s) from 12 Dec. `FIX-032-W1` (your probe) to
   31 Dec.
@@ -55,7 +54,7 @@
 - **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner cannot be switched off
   yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
 - **Git:** `origin/main` = `0555ea6`, pushed 06:11 IST 11 Dec, records only on top of `8bf4d1b`; CI
-  green. FIX-020 and the records since wait on `main`, push pending (next
+  green. FIX-020, FIX-022 and the records since wait on `main`, push pending (next
   window Sat 12 Dec 00:10).
 
 ## Waits for you

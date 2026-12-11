@@ -22,6 +22,7 @@ import sqlite3
 import subprocess
 import sys
 import textwrap
+import time
 from pathlib import Path
 
 import pytest
@@ -276,3 +277,56 @@ def test_a_swallowed_refusal_fails_the_test_that_caused_it(tmp_path):
     assert "FAILED test_inner.py::test_swallowed_checkout_write" in out
     assert "write on the checkout's data/sa005-inner-probe.json" in out
     assert not (REPO / "data" / "sa005-inner-probe.json").exists()
+
+
+# ---------------------------------------------------------------------------
+# What killed runs leave behind (OPS-007)
+# ---------------------------------------------------------------------------
+
+def _folder(path: Path, *, hours_old: float, lock: bool = False) -> Path:
+    (path / "cwd-x" / "data").mkdir(parents=True)
+    (path / "cwd-x" / "data" / "f.json").write_text("{}")
+    if lock:
+        (path / ".lock").write_text("1")
+    then = time.time() - hours_old * 3600
+    os.utime(path, (then, then))
+    return path
+
+
+def test_a_new_run_clears_what_killed_runs_left_and_nothing_else(tmp_path):
+    temp = tmp_path / "temp"
+    mine = temp / "pytest-of-someone"
+    dead = [_folder(temp / "stockagent-tests-dead", hours_old=25),
+            _folder(mine / "pytest-7", hours_old=25, lock=True)]
+    kept = [_folder(temp / "stockagent-tests-live", hours_old=23),
+            _folder(mine / "pytest-8", hours_old=23, lock=True),
+            _folder(mine / "pytest-6", hours_old=99),               # ended normally: pytest's to keep
+            _folder(temp / "someone-elses", hours_old=99, lock=True)]
+    outside = _folder(tmp_path / "outside", hours_old=99)
+    link = temp / "stockagent-tests-link"
+    try:
+        link.symlink_to(outside, target_is_directory=True)
+    except OSError:
+        pass                                                        # Windows without the privilege
+    loose = temp / "stockagent-tests-file"
+    loose.write_text("x")
+    os.utime(loose, (0, 0))
+
+    assert sorted(hermetic.clear_leftovers(temp)) == sorted(dead)
+    assert [p for p in dead if p.exists()] == []
+    assert [p for p in [*kept, outside, loose] if not p.exists()] == []
+    assert (outside / "cwd-x" / "data" / "f.json").exists()
+
+
+def test_the_session_start_clears_them(tmp_path):
+    """The real start of a run, in its own process and its own temp folder."""
+    dead = _folder(tmp_path / "stockagent-tests-dead", hours_old=25)
+    live = _folder(tmp_path / "stockagent-tests-live", hours_old=1)
+    env = {**_child_env(), "TMPDIR": str(tmp_path), "TEMP": str(tmp_path), "TMP": str(tmp_path)}
+    run = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--collect-only",
+                          "tests/unit/test_broad_except_guard.py"], cwd=REPO, env=env,
+                         capture_output=True, text=True, timeout=120)
+    assert run.returncode == 0, run.stdout[-2000:] + run.stderr[-2000:]
+    assert not dead.exists()
+    assert live.exists()
+    assert [p.name for p in tmp_path.glob("stockagent-tests-*")] == ["stockagent-tests-live"]

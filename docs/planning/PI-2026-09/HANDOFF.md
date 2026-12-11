@@ -37,6 +37,8 @@
   compared with other companies, and three cement makers have peers again; no stock joins the daily run.
   **After the deploy:** its line in `config/decision_changes.yaml` (the review's last paragraph) and
   `FIX-020-W1`, from Sun 13 Dec.
+- **OPS-007 done** ([receipt](evidence/OPS-007.md)), not pushed: a test run clears killed runs' temp
+  folders. On the box, the cache sweep also covers `/tmp`.
 - **Next, in order:** `FIX-064-W1` (from 08:05 IST Fri 11 Dec; `analysis_data/fix064w1/`, not run
   yet: `probe.py` copies the IPO cache, ledger and job rows out through `railway ssh` into
   `probe.out`, `read.py` judges them here); then [FIX-022](stories/FIX-022.md), the next ready story

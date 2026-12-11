@@ -2178,6 +2178,28 @@
       "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
     {
+      "id": "OPS-007",
+      "title": "A test run clears the folders that killed runs left in /tmp",
+      "story": "docs/planning/PI-2026-09/stories/OPS-007.md",
+      "sprint": "operations",
+      "points": 1,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "done",
+      "origin": "owner request 2026-12-11, a manual session on the code-server, after a question about the box's file cache",
+      "depends_on": [],
+      "lane": "light",
+      "review_lane": "light: the test harness only; no buy, sell, size, grade, ledger or access change; accepted in its own conversation on the full suite (AGENTS.md step 4)",
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/OPS-007.md",
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "Test code and the build box only; the app does not change."
+      },
+      "blocked_reason": null
+    },
+    {
       "id": "PR-047",
       "title": "Buy what the analysis itself would buy, at the price it names",
       "story": "docs/planning/PI-2026-09/stories/PR-047.md",
@@ -6170,6 +6192,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-11", "event": "OPS-007 filed and DONE (owner's request, manual session, light, no fresh review): a test run now clears the temp folders of killed runs that are a day old (45 of them, 2.6 GB, were deleted by hand first); two tests fail without it. On the box, the cache sweep also covers /tmp (owner's word)."},
     {"date": "2026-12-11", "event": "FIX-020 DONE: fresh review accepted f0b2c115 (autopilot 1211-0739-p10, Opus 5.5; evidence/FIX-020-review.md), merged as c8af88f8, not pushed yet. NSE's list read again; peers calculated without the chooser agree (63 of 202 without, 31 stocks changed); 10 of 10 deliberate faults caught; full suite PASS. NIITLTD stays in IT as the owner decided (B-262). FIX-020-W1 from 13 Dec."},
     {"date": "2026-12-11", "event": "FIX-020 review_required: f0b2c115 on story/FIX-020; seven codes NSE does not list become NSE's, MAZDA becomes MAZDOCK (inference), AAVAS moves to banking_bfsi; 21 tests failed on the old map; proof 0 not proven, full suite PASS; no stock joins the daily run, the cement makers get peers again; watch FIX-020-W1 on the branch (autopilot 1211-0701-p9, Opus 5.5; evidence/FIX-020.md)."},
     {"date": "2026-12-11", "event": "EXPIRY-1-W1 read in production and PASSED, EXPIRY-1 verified (autopilot 1211-0650-p8, Opus 5.5). FIX-020 built, uncommitted on story/FIX-020: seven codes to NSE's, MAZDA to MAZDOCK, AAVAS to banking_bfsi; test seen failing first; B-262 filed (NIITLTD is a training company at Yahoo, with an unrestated demerger). Handed over at the context budget before the map pages and the full suite."},

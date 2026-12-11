@@ -5726,6 +5726,10 @@ checkout:
 | An empty working directory | The application keeps runtime state under `data/` and `outputs/` relative to the working directory, as under `/app` on Railway. Each test runs in its own empty temporary directory, seeded only with the three tracked files the application reads by relative path. | A test that toggles a managed ticker changes its sandbox copy, not the checkout's `data/managed_tickers.json`. |
 | The checkout is off limits | An audit hook refuses any access to the checkout's `data/`, `logs/` and `outputs/`, and any write elsewhere in it. | A test reading local MARUTI predictions fails; the discovery test builds its own predictions tree. |
 
+A run deletes its temporary folder when it ends. A run that is killed cannot, so each run also
+starts by deleting the folders of killed runs that have not changed for a day, its own kind and
+pytest's (`clear_leftovers`).
+
 Why it is this strict: on 2026-09-27 a socket guard alone saw 74 blocked
 attempts, while yfinance's `curl_cffi` requests were invisible to it. The full
 boundary then found 286 Yahoo requests, 178 OpenRouter attempts and 124 NSE

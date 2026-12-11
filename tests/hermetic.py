@@ -37,6 +37,7 @@ import socket
 import sys
 import tempfile
 import threading
+import time
 import traceback
 from contextlib import contextmanager
 from pathlib import Path
@@ -213,6 +214,34 @@ def make_sandbox(parent: Path | None = None) -> Path:
     return root
 
 
+# A run that is killed never reaches pytest_sessionfinish, so its folders stay (2.6 GB of them by
+# 11 Dec 2026). pytest does not remove its own either: a killed run leaves its .lock, and pytest
+# takes a lock for dead only when it is 3 days older than the folder that holds it.
+LEFTOVER_AGE_S = 24 * 3600
+_LEFTOVERS = ("stockagent-tests-*", "pytest-of-*/pytest-*/.lock")
+
+
+def clear_leftovers(temp: Path) -> list[Path]:
+    """Remove the folders of killed runs under `temp`; returns them. A live run adds a folder for
+    every test, so one unchanged for a day has no run behind it. A pytest folder without a .lock
+    ended normally: pytest keeps the last three of those on purpose. Never raises."""
+    cleared = []
+    for pattern in _LEFTOVERS:
+        for found in temp.glob(pattern):
+            folder = found.parent if found.name == ".lock" else found
+            try:
+                if folder.is_symlink() or not folder.is_dir():
+                    continue
+                if time.time() - folder.stat().st_mtime < LEFTOVER_AGE_S:
+                    continue
+            except OSError:
+                continue
+            shutil.rmtree(folder, ignore_errors=True)
+            if not folder.exists():
+                cleared.append(folder)
+    return cleared
+
+
 # ---------------------------------------------------------------------------
 # 4. Checkout guard
 # ---------------------------------------------------------------------------
@@ -322,6 +351,9 @@ def pytest_sessionstart(session):
     session_dir = Path(tempfile.mkdtemp(prefix="stockagent-tests-"))
     _SESSION_DIR.append(session_dir)
     os.chdir(make_sandbox(session_dir))
+    # After the chdir: rmtree names files relative to their folder, which the checkout guard would
+    # otherwise read as the checkout's.
+    clear_leftovers(session_dir.parent)
     _CURRENT[0] = "<collection>"
 
 

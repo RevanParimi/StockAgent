@@ -205,3 +205,9 @@ console archive (`data/logs/console/`); `volume_free_space_enough` satisfied; `/
 **Fail:** a rule removed rows with no archive row (a live table under its limit while its
 archive is empty after a run that should have moved rows), an archive warning, or the free-space
 check unknown. A miss becomes a BACKLOG entry or a card.
+
+## `LOG-2-W2`: passed, 11 Dec 2026
+
+Read 11 Dec 2026 06:13 IST (autopilot 1211-0611-p7b, read-only at the owner's standing word, CLAUDE.md section 9): atlas_retention ok every night, 30 Nov to 10 Dec; archives hold only their rules' reasons (chat turns 2 older_than_7d; score history 64 beyond_newest_90; outbox 94 delivered_older_than_30d and 8 dead_text_cleared_after_30d; no verdict archive, the live table is empty); no stock past 90 live analyses; feeds of 1 to 10 Sep in data/archive/macro_news, oldest live 11 Sep (90 days old at the last update, 10 Dec); 0 archive warnings in 218,430 console lines; 4,127 MB free of 4,838; volume_free_space_enough satisfied; /health 200. PASSED.
+
+Probes and raw output: `analysis_data/watches_20261211/` on the code-server (ignored).

@@ -29,18 +29,22 @@
   B-253), which closes your setup step; `SA-042-W1` keeps its 7 days.
 - **SERP-1** ([receipt](evidence/SERP-1.md)): a rerun with names for 29 stocks (812 searches) is
   yours to say; SERP-2 waits for your word.
+- **Five watches passed 11 Dec:** `LOG-2-W2`, `W3`, `SA-035-W2`, `W3`, `PR-007-W1` (results in their
+  receipts). SA-035 is verified. B-257 seen again (a case's warning sign already true when bought).
+- **FIX-020 in progress, decision path, no code yet** ([receipt](evidence/FIX-020.md)): NSE's rows and
+  production's records are read; start at its "Next steps". Nothing is uncommitted, no branch yet.
 - **Next, in order:** `EXPIRY-1-W1` (after 06:30 IST Fri 11 Dec) and `FIX-064-W1` (after 08:00);
-  `LOG-2-W2`, `W3`, `PR-007-W1`, `SA-035-W2`, `W3` by 14 Dec; `FIX-063-W1` from Sat 12. Then FIX-020.
+  `FIX-063-W1` from Sat 12. Then FIX-020, from its receipt.
   After the 14 Dec review: PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read.
 - **Watches:** `FIX-061-W1` (Portfolio p50 under 2 s) from 12 Dec. `FIX-032-W1` (your probe) to
-  31 Dec. Unread: `LOG-2-W2`, `W3`.
+  31 Dec.
 - **Deployed 3 Dec:** FIX-047, SHADOW-1 (nothing bought; `W1` 7 Dec, `R1` 4 Apr 2027; B-151).
   **Live:** YARD-1 (`W1` 7 Dec; B-150), FLOOR-1 (`W1` 8 Dec; B-145 to B-147). FLOOR-2 in shadow
   (B-149 before its 1 Jan read). Switching SHADOW-1 or FLOOR-2 on needs your word.
 - **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner cannot be switched off
   yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
-- **Git:** `origin/main` = `10cd802`, records only on top of the deployed `8bf4d1b` (CI green, read
-  11 Dec 02:45). This phase's records are on `main` for the runner's next push.
+- **Git:** `origin/main` = `0555ea6`, pushed 06:11 IST 11 Dec, records only on top of `8bf4d1b`; its CI
+  was still running at 06:12 (read it again). This phase's records are on `main`, push pending.
 
 ## Waits for you
 
@@ -61,7 +65,7 @@
   never stop. Keep it, count one dive per stock a look, or also cap the looks (B-54, B-55); silence
   keeps it.
 - **On a phone:** guide 11-M (`PR-040-W1`), 11-N, 11-O, 11-R (`PR-010-W1`), 11-H to 11-J (`PR-001-E1`); PR-007's
-  reasons (11-Q: keep three examples; 64 earlier trades worded 2 Dec); the map's walk-through (11-P). Your re-run of FIX-032's
+  reasons (11-Q, `PR-007-E1`: keep three examples); the map's walk-through (11-P). Your re-run of FIX-032's
   probe (`FIX-032-W1`). ATLAS-9 waits for "retire the 3D map".
 - **Optional (FIX-052 step 4):** "restore the paper hint files" (7 restored, 6 removed in
   production); silence leaves them until January's forecast.

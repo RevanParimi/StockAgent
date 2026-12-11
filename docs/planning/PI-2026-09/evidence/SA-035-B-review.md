@@ -196,3 +196,9 @@ refusal is never provoked. Production verification stays `pending_deployment`.
 **ACCEPTED**, `70fc0de`, merged as `482645a`. L1 to BACKLOG B-85, L2 to B-86. SA-035 back to
 `todo` for step C (light). Not pushed (10:00 IST, outside the window): the next window, 00:10
 IST Mon 30 Nov (not 03:00–04:00), after the full suite on the commit pushed.
+
+## `SA-035-W2`: passed, 11 Dec 2026
+
+Read 11 Dec 2026 06:13 IST (autopilot 1211-0611-p7b, read-only at the owner's standing word, CLAUDE.md section 9), all rows since the deploy (30 Nov 15:43 IST): 3,531 model calls, 30 failed, every failed row classed (invalid_output, status none), no success row with a class; 30 [llm] lines, all invalid_output at where=output, none with a key; 0 'NOT observed' lines; no credits row, so no llm_credits_refused alert is expected, and none was sent. PASSED.
+
+Probes and raw output: `analysis_data/watches_20261211/` on the code-server (ignored).

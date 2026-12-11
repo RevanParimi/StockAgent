@@ -466,15 +466,15 @@ watches:
     deadline: 2026-12-15
     action: "STATE pending_production_checks, row PR-047-S1, has the command and the pass rule."
 
-  - id: PR-007-W1
+  - id: PR-007-E1
     story: PR-007
-    title: "The stored trade explanations"
+    title: "The owner reads the trade reasons and keeps three"
     check: manual_confirmation
-    needs: read
-    since: 2026-11-28
-    due: 2026-11-30
-    deadline: 2026-12-14
-    action: "STATE pending_production_checks, row PR-007-W1, has the command and the pass rule."
+    needs: eyes
+    since: 2026-12-11
+    due: 2026-12-11
+    deadline: 2026-12-31
+    action: "Guide 11-Q. STATE pending_production_checks, row PR-007-E1, has the pass rule."
 
   - id: PR-018-W1
     story: PR-018
@@ -525,46 +525,6 @@ watches:
     due: 2026-12-05
     deadline: 2026-12-19
     action: "STATE pending_production_checks, row FIX-036-W1, has the command and the pass rule."
-
-  - id: SA-035-W2
-    story: SA-035
-    title: "Every failed model call after the deploy has its class, no key, and at most one credits alert a day"
-    check: manual_confirmation
-    needs: read
-    since: 2026-11-30
-    due: 2026-12-07
-    deadline: 2026-12-14
-    action: "STATE pending_production_checks, row SA-035-W2, has the command and the pass rule."
-
-  - id: SA-035-W3
-    story: SA-035
-    title: "The 06:25 read records Serper's credits, never a 0 for unknown, and each failed search logs its class"
-    check: manual_confirmation
-    needs: read
-    since: 2026-11-30
-    due: 2026-12-07
-    deadline: 2026-12-14
-    action: "STATE pending_production_checks, row SA-035-W3, has the command and the pass rule."
-
-  - id: LOG-2-W2
-    story: LOG-2
-    title: "Retention keeps what it removes: the archives grow by what each rule moves, and the volume has room"
-    check: manual_confirmation
-    needs: read
-    since: 2026-11-30
-    due: 2026-12-01
-    deadline: 2026-12-14
-    action: "STATE pending_production_checks, row LOG-2-W2, has the command and the pass rule."
-
-  - id: LOG-2-W3
-    story: LOG-2
-    title: "Trims keep what they drop: each full dossier saved has its archive line, and no archive failed"
-    check: manual_confirmation
-    needs: read
-    since: 2026-11-30
-    due: 2026-11-30
-    deadline: 2026-12-14
-    action: "STATE pending_production_checks, row LOG-2-W3, has the command and the pass rule."
 
   - id: LOG-2-W4
     story: LOG-2

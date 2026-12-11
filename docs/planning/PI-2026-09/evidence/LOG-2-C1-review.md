@@ -246,3 +246,9 @@ standing word, CLAUDE.md section 9; deploy time given to the probe: 30 Nov 10:13
   `/health` 200.
 - **Not closed:** the pass rule also asks for the morning's `volume_free_space_enough` line. The
   06:30 watchdog had not run since the deploy. `LOG-2-W3` stays pending for that line only.
+
+## `LOG-2-W3`: passed, 11 Dec 2026
+
+Read 1 Dec 2026 (13 of 13) and again 11 Dec 2026 06:13 IST (autopilot 1211-0611-p7b, read-only at the owner's standing word, CLAUDE.md section 9): 17 full dossiers saved since the deploy, 17 with an archive line since; 0 archive-failure lines in the console since; the line left open on 1 Dec, volume_free_space_enough, reads satisfied; /health 200. PASSED.
+
+Probes and raw output: `analysis_data/watches_20261211/` on the code-server (ignored).

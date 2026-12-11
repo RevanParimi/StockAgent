@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": null,
+  "active_task": "FIX-020",
   "next_task": "FIX-020",
-  "next_phase": "11 Dec (1211-0518-p6): HARNESS-UI-1 done (agent-harness 688e2d9). Read first if due: EXPIRY-1-W1 (after 06:30 IST 11 Dec), FIX-064-W1 (after 08:00), LOG-2-W2/W3, PR-007-W1, SA-035-W2/W3 (deadline 14 Dec), FIX-063-W1 from Sat 12. Then FIX-020 (PR-020, PR-019, PR-044 wait for the owner's order after 14 Dec; HANDOFF 'Now').",
+  "next_phase": "11 Dec (1211-0611-p7b): LOG-2-W2/W3, PR-007-W1, SA-035-W2/W3 passed. FIX-020 in progress, decision path: evidence read, NO code yet; start at 'Next steps' in evidence/FIX-020.md (Yahoo bars and NSE action rows per new code, then branch story/FIX-020: test first, the map, docs, suite, review_required). Read first if due: EXPIRY-1-W1 (after 06:30 IST 11 Dec), FIX-064-W1 (after 08:00), FIX-063-W1 and FIX-061-W1 (from Sat 12). PR-020, PR-019, PR-044 wait for the 14 Dec review.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "B-103-W1", "story": "B-103", "due_ist": "Wed 30 Dec 2026 (the owner, 10 Dec 2026: \"check somewhere at 30 or 31st December\"); deadline Thu 31 Dec 2026 18:00 IST, before the 23:00 holiday refetch", "status": "pending", "check": "Read-only, at the owner's standing word (CLAUDE.md section 9): (a) has NSE published its 2027 trading holidays (nseindia.com holiday page or its API); (b) production's data/nse_holidays.json '2027' entry, by count of dates (6 = only the fixed national dates). Pass: the list is published and the decision-path card adding it to the built-in list (B-103's fix) is queued, or the file already holds the moveable dates. Not published by 31 Dec: record it, and B-103's 1 Jan trigger makes the card.", "trigger": "The owner, 10 Dec 2026, answering HANDOFF 'Waits for you'", "record_in": "docs/planning/PI-2026-09/BACKLOG.md (B-103)"},
@@ -139,15 +139,7 @@
       "trigger": "The owner says 'run the PR-047 measure' (a production read needs the owner's word in the same conversation).",
       "record_in": "docs/planning/PI-2026-09/evidence/PR-047-step1.md and STATE/HANDOFF"
     },
-    {
-      "id": "PR-007-W1",
-      "story": "PR-007",
-      "due_ist": "after the first 16:30 review since PR-007's deploy that trades (a push in the 00:10 window of Sat 28 Nov makes Mon 30 Nov's review the first)",
-      "status": "pending",
-      "check": "Read-only, counts and the owner's own text only: data/portfolio/primary/explanations.jsonl rows since the deploy, one per autopilot trade and one per review; for purchases, the share the model wrote and the fallback reasons (mostly template for 'banned word' or 'figure' means the checks are too strict or the facts too thin: a BACKLOG entry); no row's parts use a banned word; the plain_reasons calls in the LLM log and their tokens against the card's estimate of 0.4 M a month. The owner reads guide 11-Q and records three examples in the receipt. A false statement in any row: set advisor.plain_reasons false in a job-free window and write a card.",
-      "trigger": "The first continue after that review, at the owner's word in the same conversation (a production read), or the owner runs the read.",
-      "record_in": "docs/planning/PI-2026-09/evidence/PR-007-implementation.md (a rollout section) and STATE/HANDOFF"
-    },
+    {"id": "PR-007-E1", "story": "PR-007", "due_ist": "any time; deadline Thu 31 Dec 2026", "status": "pending", "check": "Needs eyes, the owner: guide 11-Q on the live app. Pass: the reasons read plainly and none is wrong; the owner names three to keep as examples in the receipt. A false statement: set advisor.plain_reasons false in a job-free window and write a card. The figures, the ledger match and the wording rules were checked by PR-007-W1 (passed 11 Dec 2026).", "trigger": "The owner's next look at the trade reasons.", "record_in": "docs/planning/PI-2026-09/evidence/PR-007-implementation.md and STATE/HANDOFF"},
     {
       "id": "PR-018-W1",
       "story": "PR-018",
@@ -237,42 +229,6 @@
       "check": "Read-only (evidence/FIX-036-review.md, 'Production'): the weekly cycle's insider_trades line shows failed 0 and complete true, and the screen file does not name insider_buying in dark_signals; or, if any failed, its failures and failure_examples name each kind (a refused address on an allowed NSE host is BACKLOG B-79's trigger). The event feed's runs.jsonl on the first weekday: disclosures_failed names no refused NSE archive document; any insider or ownership event stored more than a day after its published_at that the 16:30 exit review counted is named. A miss becomes a BACKLOG entry, or a card if the screen still ranks without the signal or a filing is read from another host.",
       "trigger": "The first continue after that Saturday run (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9), or the owner reads guide 06-U.",
       "record_in": "docs/planning/PI-2026-09/evidence/FIX-036-review.md (its 'Production' section) and STATE/HANDOFF"
-    },
-    {
-      "id": "SA-035-W2",
-      "story": "SA-035",
-      "due_ist": "the first 7 days after the deploy that carries SA-035 step B (482645a; from Mon 30 Nov if the next window's push carries it), read on the 8th day, deadline a week later",
-      "status": "pending",
-      "check": "Read-only (evidence/SA-035-B-review.md, 'Production'; the command is the implementation receipt's): a railway ssh sqlite3 read of telemetry.db: llm_calls since the deploy counted by success, error_class and status_code; app_logs lines starting '[llm] ' counted by class, and any 'model calls NOT observed'; and the alerts sent-log for kind llm_credits_refused. Pass: every failed row written after the deploy has an error_class and no success row has one; no 'NOT observed' line; no key in any [llm] line or row; llm_credits_refused at most once per IST day, and at least once on a day with a credits row. A '[llm] ... where=body' line whose call stored a success is BACKLOG B-85's (and B-84's) trigger, not a fail. Fail otherwise; a miss becomes a BACKLOG entry or a card. A real refusal is never provoked (guide 12-P).",
-      "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).",
-      "record_in": "docs/planning/PI-2026-09/evidence/SA-035-B-review.md (its 'Production' section) and STATE/HANDOFF"
-    },
-    {
-      "id": "SA-035-W3",
-      "story": "SA-035",
-      "due_ist": "the first 7 days after the deploy that carries SA-035 step C (from Mon 30 Nov if the next window's push carries it), read on the 8th day, deadline a week later",
-      "status": "pending",
-      "check": "Read-only (evidence/SA-035-C.md, 'Production'): a railway ssh sqlite3 read of telemetry.db: SELECT ts, status, remaining, error_type FROM budget_readings WHERE provider='serper' ORDER BY id; the provider_budget_read job_runs since the deploy; and app_logs lines starting '[serper] ' counted by class and search. Pass: one serper row per morning at about 00:55 UTC, status ok with remaining above 0 (a real 0 means no credits left: tell the owner at once), falling by roughly the app counter's calls a day (a larger unexplained drop may be credits lapsing, B-88); the job ok, never partial naming serper two mornings running; no key in a row or a line; no '[serper] ... was not classified' line. Compare one reading with the serper.dev dashboard if the owner shares it. A '[serper] OTHER class=other status=400 search=news' line is BACKLOG B-87's trigger, not a fail; a '[serper] CREDITS' line while the balance reads above 0 becomes an entry with Serper's quoted message. Fail otherwise; a miss becomes a BACKLOG entry or a card. A real refusal is never provoked (guide 12-Q).",
-      "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).",
-      "record_in": "docs/planning/PI-2026-09/evidence/SA-035-C.md (its 'Production' section) and STATE/HANDOFF"
-    },
-    {
-      "id": "LOG-2-W2",
-      "story": "LOG-2",
-      "due_ist": "the first morning after the deploy that carries LOG-2 step B (the merge 27e1da6), after the 23:20 IST retention run and the 06:30 watchdog (Tue 1 Dec if the runner's push after this phase deploys on 30 Nov), deadline Mon 14 Dec",
-      "status": "pending",
-      "check": "Read-only (evidence/LOG-2-B-review.md, 'Production'): railway ssh from StockAgent, the receipt's script in /app, which opens chat_sessions.db, scores.db, atlas.db and telemetry.db read-only and prints counts, reasons and dates of chat_turns_archive, score_history_archive, ticker_verdicts_archive and outbox_archive, the live tables' counts, the files under data/archive/, the oldest live news feed, the last atlas_retention runs and the volume's free space; then GET /health and the morning's volume_free_space_enough line. Pass: the 23:20 run reads ok (skipped with Atlas off is recorded, and then no outbox or verdict archive is expected); each archive holds only its rules' reasons; no stock past 90 live analyses; the oldest live feed within 90 days and, from 1 Dec's feed update, 1 Sep's feed in data/archive/macro_news/; no 'archiving ... failed' or 'Could not archive' warning in data/logs/console/; volume_free_space_enough satisfied; /health 200. Fail: rows gone with no archive row, an archive warning, or the free-space check unknown; a miss becomes a BACKLOG entry or a card.",
-      "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).",
-      "record_in": "docs/planning/PI-2026-09/evidence/LOG-2-B-review.md (its 'Production' section) and STATE/HANDOFF"
-    },
-    {
-      "id": "LOG-2-W3",
-      "story": "LOG-2",
-      "due_ist": "after the first weekday 16:30 IST review that follows the deploy carrying LOG-2 step C1 (the merge 036714e), from 17:15 IST (Mon 30 Nov if the runner's push after this phase deploys before 16:25 IST that day, as expected: a cached build boots about 30 s after a push; else Tue 1 Dec), deadline Mon 14 Dec",
-      "status": "pending",
-      "check": "Read-only (evidence/LOG-2-C1-review.md, 'Production'): railway ssh from StockAgent, the receipt's probe (analysis_data/log2c1-review/w3_probe.py) in /app with the deploy time in UTC; it opens nothing for writing and prints counts only: each data/archive/ group's files and lines, the paper lane's archive, the value-history archives, the full dossiers (30 observations) saved since the deploy and how many have an archive line since, the archive-failure lines in data/logs/console/ since the deploy, and the free space; then GET /health and the morning's volume_free_space_enough line. Pass: every full dossier saved since the deploy has an archive line since; no 'Archive failed', 'could not be archived' or 'sent-log rotation failed' line; volume_free_space_enough satisfied; /health 200. Fail: a full dossier saved with no archive line, or a failure line; a miss becomes a BACKLOG entry or a card.",
-      "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).",
-      "record_in": "docs/planning/PI-2026-09/evidence/LOG-2-C1-review.md (its 'Production' section) and STATE/HANDOFF"
     },
     {
       "id": "LOG-2-W4",
@@ -2475,7 +2431,7 @@
       "reviewed_revision": null,
       "production_verification": {
         "status": "pending_observation",
-        "evidence": "Deployed with 2b5cc4c (pushed 06:08 IST Sat 28 Nov 2026; Railway 4ea51815 SUCCESS, /health 200; its code 5d83226/fc01cb4 is an ancestor of 2b5cc4c, checked 29 Nov by autopilot 1129-0052-p5; this record was left at pending_deployment until then). Committed to main on the code-server on 27 Nov 2026, evening, outside the push window. Watch: PR-007-W1 (the first 16:30 review after the deploy that trades) and guide case 11-Q. The backfill ran on 2 Dec 2026 at the owner's word of 1 Dec (autopilot 1202-0736-p1, CLAUDE.md section 9): 64 earlier autopilot trades worded (43 purchases, 29 with the model's company sentence; 21 sales, no call); a second dry run finds 0 to draft (receipt, 'Rollout: the backfill ran on production')."
+        "evidence": "Deployed with 2b5cc4c (pushed 06:08 IST Sat 28 Nov 2026; Railway 4ea51815 SUCCESS, /health 200; its code 5d83226/fc01cb4 is an ancestor of 2b5cc4c, checked 29 Nov by autopilot 1129-0052-p5; this record was left at pending_deployment until then). Committed to main on the code-server on 27 Nov 2026, evening, outside the push window. Watch: PR-007-W1 (the first 16:30 review after the deploy that trades) and guide case 11-Q. The backfill ran on 2 Dec 2026 at the owner's word of 1 Dec (autopilot 1202-0736-p1, CLAUDE.md section 9): 64 earlier autopilot trades worded (43 purchases, 29 with the model's company sentence; 21 sales, no call); a second dry run finds 0 to draft (receipt, 'Rollout: the backfill ran on production'). PR-007-W1 passed 11 Dec 2026; the owner's read is PR-007-E1."
       },
       "blocked_reason": null,
       "review_lane": "light (decided 21 Nov 2026 from the owner's request to keep the reasons as they are and draft a plain version for display): the ledger's reason, the advisor and the executor stay as they are; the plain text is drafted beside them for display, so no buy, sell, size or grade reads it",
@@ -3058,7 +3014,7 @@
       "reviewed_revision": "e209385277efa8a4be4aa3e111ce0c63c4bf60cb (story/LOG-2, step C2), merged into main as eb659b3; steps B and C1 reviewed as 4caa0b4 (27e1da6) and 74bb70f (036714e)",
       "production_verification": {
         "status": "pending_observation",
-        "evidence": "Step A accepted 30 Nov 2026 (light) and deployed as 403bc8a (Railway 8fdf0c8f SUCCESS, /health 200, CI green run 46367396509); watch LOG-2-W1. Step B accepted 30 Nov by its fresh review, merged as 27e1da6, deployed with 3c75d7e (Railway 285011e7 SUCCESS 13:56 IST, /health 200 at 14:23 IST, CI green run 46381784270); watch LOG-2-W2 from 1 Dec. Step C1 accepted 30 Nov by its fresh review, merged as 036714e, live since a1fab4c (Railway e394416a SUCCESS 15:43 IST, /health 200, CI green run 46397978645); watch LOG-2-W3. Step C2 accepted 30 Nov by its fresh review and merged as eb659b3; Deployed 2 Dec 2026 03:33 IST with 1184223 (the runner's push of 38 commits; Railway 65bc90f2 SUCCESS, /health 200 at 03:43 IST; CI run 46755630433 still running at 03:46 IST). Watch LOG-2-W4 from the first weekday 16:30 review after that deploy."
+        "evidence": "Step A accepted 30 Nov 2026 (light) and deployed as 403bc8a (Railway 8fdf0c8f SUCCESS, /health 200, CI green run 46367396509); watch LOG-2-W1. Step B accepted 30 Nov by its fresh review, merged as 27e1da6, deployed with 3c75d7e (Railway 285011e7 SUCCESS 13:56 IST, /health 200 at 14:23 IST, CI green run 46381784270); watch LOG-2-W2 from 1 Dec. Step C1 accepted 30 Nov by its fresh review, merged as 036714e, live since a1fab4c (Railway e394416a SUCCESS 15:43 IST, /health 200, CI green run 46397978645); watch LOG-2-W3. Step C2 accepted 30 Nov by its fresh review and merged as eb659b3; Deployed 2 Dec 2026 03:33 IST with 1184223 (the runner's push of 38 commits; Railway 65bc90f2 SUCCESS, /health 200 at 03:43 IST; CI run 46755630433 still running at 03:46 IST). Watch LOG-2-W4 from the first weekday 16:30 review after that deploy. LOG-2-W2 and W3 passed 11 Dec 2026."
       },
       "blocked_reason": null,
       "routed_findings": "Opus check of step A: M1, M2 and L3, L4, L6 fixed in the documents and tests; L1, L2 fixed in the guard (a swap between two file removals in one function still passes); L5 by design, in KT. The unreadable lesson cold store is step B item 3; history_days 0 deleting every price file -> BACKLOG B-96. Fresh review of step B (evidence/LOG-2-B-review.md): no critical, high or medium; L1 (an account-deletion step that fails, the new archive erasures included, is never finished by itself; since step B a failed chat-archive erasure could leave the whole chat history) -> BACKLOG B-97. Fresh review of step C1 (evidence/LOG-2-C1-review.md): no critical, high or medium; L1 (the IPO archive holds each row as the model reads it, not as stored; a field removed from either model would be lost from kept and archived rows) -> BACKLOG B-98. Step C2 implementation: push subscriptions listed disposable; a 400/403 prune removing every subscription after a wrong push key -> BACKLOG B-99; the IPO history archives model dumps too (added to B-98). Fresh review of step C2 (evidence/LOG-2-C2-review.md): no critical, high or medium; L1 (DELETIONS.md does not name some writes over: an outbox row's retry reason replaced, the dormant Atlas universe's instrument status, cadence and enabled overwritten, and bookkeeping files) -> BACKLOG B-100.",
@@ -4806,8 +4762,8 @@
       "review_receipt": "docs/planning/PI-2026-09/evidence/SA-035-B-review.md",
       "reviewed_revision": "70fc0de (step B; merged as 482645a). Step A was accepted without a fresh-session review (light; eb980ed, evidence/SA-035-A.md)",
       "production_verification": {
-        "status": "pending_observation",
-        "evidence": "Step A accepted 29 Nov 2026 (light) as eb980ed on main, not pushed (autopilot 1129-0629-p3, outside the push window). After the deploy: SA-035-W1 (the first 06:25 IST read). Step B accepted 29 Nov 2026 by its fresh review (autopilot 1129-0944-p5) for 70fc0de, merged into main as 482645a, not pushed (outside the window); after its deploy SA-035-W2 (7 days of llm_calls rows, [llm] lines and the credits alert). Step C accepted 29 Nov 2026 (light) as 8ef6c9b, not pushed; after its deploy SA-035-W3 (7 days of Serper balance rows and [serper] lines). All three steps deployed with a1fab4c on 30 Nov 2026 (Railway e394416a SUCCESS, /health 200, CI green run 46397978645; found by YARD-1's review, 2 Dec). SA-035-W1 read 7 Dec 2026: passed (one ok reading a morning, 1 to 6 Dec; evidence/SA-035-A.md); W2 and W3 pending."
+        "status": "verified",
+        "evidence": "Step A accepted 29 Nov 2026 (light) as eb980ed on main, not pushed (autopilot 1129-0629-p3, outside the push window). After the deploy: SA-035-W1 (the first 06:25 IST read). Step B accepted 29 Nov 2026 by its fresh review (autopilot 1129-0944-p5) for 70fc0de, merged into main as 482645a, not pushed (outside the window); after its deploy SA-035-W2 (7 days of llm_calls rows, [llm] lines and the credits alert). Step C accepted 29 Nov 2026 (light) as 8ef6c9b, not pushed; after its deploy SA-035-W3 (7 days of Serper balance rows and [serper] lines). All three steps deployed with a1fab4c on 30 Nov 2026 (Railway e394416a SUCCESS, /health 200, CI green run 46397978645; found by YARD-1's review, 2 Dec). SA-035-W1 read 7 Dec 2026: passed (one ok reading a morning, 1 to 6 Dec; evidence/SA-035-A.md); W2 and W3 read 11 Dec 2026: passed (evidence/SA-035-B-review.md, SA-035-C.md)."
       },
       "blocked_reason": null,
       "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
@@ -4946,12 +4902,13 @@
       "points": 1,
       "priority": "P2",
       "scope": "planned",
-      "status": "todo",
+      "status": "in_progress",
+      "lane": "decision path",
       "origin": "owner decision 2026-10-30 on FIX-019's question Q2 (session stockagent-main-6e [9d0264]; the owner: 'on the 2 open questions, do as per recommendation')",
       "routed_sa044_review": "2026-11-12 SA-044 fresh review (O3, inference): MAZDA filed under defence is Mazda Ltd (vacuum equipment; Yahoo 'Specialty Industrial Machinery'); Mazagon Dock is MAZDOCK. Check against the configured name and ISIN. Wrong or unlisted codes also thin SA-044's peers (ULTRACEMCO: ACC filed as ACCCEMENT)",
       "depends_on": [],
       "sequencing_note": "Routing delegated (owner, 2026-10-13). Placed after FIX-017 at the end of the routed queue, so the owner's product order is unchanged. Revisit trigger: move it ahead if the owner wants NIIT analysed in the IT sector sooner. APL decided 2026-10-30 about 21:10 IST under the owner's delegation ('i trust your expertise, do as per recommendation'): APL Apollo Tubes (APLAPOLLO), by its configured sector (metals, beside WELCORP and RATNAMANI, two steel-pipe makers; Alembic Pharmaceuticals would sit in pharma). The implementation checks NSE's equity-list row for APLAPOLLO and stops to ask if it does not name APL Apollo Tubes.",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-020.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
@@ -6215,6 +6172,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-11", "event": "SA-035-W2, SA-035-W3, LOG-2-W2, LOG-2-W3 and PR-007-W1 read in production and PASSED (autopilot 1211-0611-p7b, Opus 5.5); SA-035 verified; PR-007-E1 added (the owner's read of guide 11-Q, split from W1); B-257 seen again. FIX-020 in progress, decision path: NSE's rows and production's records read, no code (evidence/FIX-020.md); handed over at the context budget."},
     {"date": "2026-12-11", "event": "HARNESS-UI-1 DONE, accepted without a fresh-session review (autopilot 1211-0518-p6, Sonnet 5.5, light): the six faults of the code check fixed tests-first; harness suite 600/600; a new Opus check: accept; the Tonight page live at /proxy/8767/, totals match SQL. agent-harness 688e2d9, pushed. next_task FIX-020."},
     {"date": "2026-12-11", "event": "HARNESS-UI-1 slice 2 of 4 done (autopilot 1211-0208-p3, Sonnet 5.5, light; Opus check, 6 faults fixed, each with a failing test first): the Tonight page on the harness log, at the code-server's /proxy/8768/. Code in the autopilot repo (ui/)."},
     {"date": "2026-12-11", "event": "HARNESS-UI-1 slice 4 handed over unfinished (autopilot 1211-0416-p5, Sonnet 5.5, light): page on port 8767 and starting at boot; fresh design review accept after eight fixes; Opus code check accept after fixes, six faults open; harness code uncommitted"},

@@ -172,3 +172,9 @@ folder. Raw output is under the ignored `analysis_data/queued_runs/`.
    changes the ledger, the advice or the cases (its docstring; not checked again here).
 4. **Not done:** the owner's guide 11-Q read and the three examples (still waiting for the owner,
    now over earlier trades too); `PR-007-W1` is a separate read, its row unchanged.
+
+## `PR-007-W1`: passed, 11 Dec 2026
+
+Read 11 Dec 2026 06:13 IST (autopilot 1211-0611-p7b, read-only at the owner's standing word, CLAUDE.md section 9): 95 autopilot trades, 95 rows, each with the ledger's stock, side, date and quantity; 9 reviews since the deploy, 9 rows; no banned word, no missing part. Live purchases: the model wrote 17 of 17 (one more was an index trade, worded by code). The backfill's 14 template purchases all read 'no company facts recorded', none a refused sentence. The 17 company sentences compared with their investment cases: none false. About 13,000 tokens over the nine live reviews, far under the 0.4 M a month estimated. PASSED. The owner's own read (guide 11-Q) goes on as PR-007-E1.
+
+Probes and raw output: `analysis_data/watches_20261211/` on the code-server (ignored).

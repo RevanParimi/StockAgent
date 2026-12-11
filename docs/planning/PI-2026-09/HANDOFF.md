@@ -39,10 +39,10 @@
   `FIX-020-W1`, from Sun 13 Dec.
 - **OPS-007 done** ([receipt](evidence/OPS-007.md)), not pushed: a test run clears killed runs' temp
   folders. On the box, the cache sweep also covers `/tmp`.
-- **FIX-022 in progress, decision path** ([receipt](evidence/FIX-022.md)): the tax estimate takes each
-  purchase at its own cost. **Uncommitted, on the branch `story/FIX-022`: `core/portfolio/costs.py`.**
-  No new test yet; one old test fails because it pins the old method. **Next:** the receipt's steps
-  1 to 7, then commit to the branch and stop for the fresh review.
+- **FIX-022 in progress, decision path** ([receipt](evidence/FIX-022.md)): the code and 23 tests are
+  written, **uncommitted on the branch `story/FIX-022`** (five product files, two test files, one
+  of them new). The full suite and guards have not run. **Next:** the receipt's steps 1 to 6:
+  documents, map, guards, suite, commit to the branch, then stop for the fresh review.
 - **`FIX-064-W1`:** (a) passed 11 Dec; no IPO was closed, so read (b) from Sat 12 Dec 08:05 IST.
 - **Box restart** 11 Dec 14:03 IST, no OOM kill; the owner marked it as seen.
 - **Then:** `FIX-063-W1` and `FIX-061-W1` from Sat 12.

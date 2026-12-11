@@ -346,7 +346,9 @@ runs it on a schedule.
   `identity_reconciliations.jsonl`. A second apply is refused.
 
 The ledger reconciler treats the successors as `unverifiable`, as after a
-split: they arrive without ledger rows.
+split: they arrive without ledger rows. The realized costs and the tax
+estimate read the change from `identity_reconciliations.jsonl`, so a successor
+keeps the old position's purchase dates, costs and buy charges.
 
 **Known limits of `apply`.** Its digest check runs before it takes each
 user's lock, and under the lock it does not look at the holding again. A sale
@@ -738,15 +740,20 @@ the configured rates, and labelled `estimated`; those costs were never taken
 from cash. `realized_pnl` stays the price difference, before costs.
 
 **The tax estimate** (`portfolio.tax`) is shown and never taken from cash. Per
-financial year (April to March), each sale's gain is short-term if its shares
-(oldest first) were held 12 months or less (20%), long-term otherwise (12.5%
-above ₹1,25,000 a year), plus a 4% cess. A short-term loss offsets short-term
-gains, then long-term gains; a long-term loss offsets long-term gains only.
-STT is not deductible; the other charges are. The shares' cost is the
-position's average, not each lot's own cost as the law takes it, so a sale
-that mixes long-term and short-term shares bought at different prices can read
-high or low (**Planned:** FIX-022). Surcharge, the basic-exemption shortfall
-and losses carried to later years are not modelled.
+financial year (April to March), a sale takes the oldest purchases first, each
+at its own cost and with its own buy charges. A lot's gain is short-term if it
+was held 12 months or less (20%), long-term otherwise (12.5% above ₹1,25,000 a
+year), plus a 4% cess. A short-term loss offsets short-term gains, then
+long-term gains; a long-term loss offsets long-term gains only. So 200 shares
+bought at ₹1,500 over a year ago and 50 at ₹1,000 last month, all sold at
+₹1,400, owe ₹4,160 on the new shares' ₹20,000 gain, whatever the old ones lost.
+STT is not deductible; the other charges are.
+
+Where the purchases on record do not give the average cost the ledger wrote on
+a sale, that sale and the rest of its position are priced at that average and
+counted in `sales_at_average_cost` (`GET /portfolio/performance`). Surcharge,
+the basic-exemption shortfall and losses carried to later years are not
+modelled, and a bonus is read as a split.
 
 **Example (ACMESOLAR):** 509 shares bought at ₹372.88 and sold at ₹446.65 pay
 ₹225.57 and ₹250.85. The realized +₹37,548.93 is +₹37,072.51 net of costs,
@@ -837,7 +844,7 @@ has holdings or transactions.
 | `POST /portfolio/holdings` | Manual BUY at the buy date's close. It is fresh capital: `capital_in` rises by its cost and its buy charges, cash does not change, and a `manual` row is written with the charges. An identical same-day resubmit is deduped. The symbol is promoted as held. |
 | `DELETE /portfolio/holdings/{symbol}` | Manual SELL at today's close (cost if no close), cash credited net of the sale's charges, `manual` row written with its `cost_basis`, `pnl_pct` and charges, so the weekly scorecard counts its result. Unless the symbol is on the watchlist, its portfolio-origin managed entry is disabled |
 | `POST`, `DELETE /portfolio/watchlist…` | Watchlist changes; an added symbol is promoted as watchlist, a removed one demoted when no portfolio holds it and no user's own watchlist lists it (section 12) |
-| `POST /portfolio/import-csv` | Bulk import of holdings. Rows are priced first, then added in one locked section; with cash accounting on, each is fresh capital like a manual add: `capital_in` rises by its cost and its buy charges, and a `manual` BUY row is written with the charges and no cash moved |
+| `POST /portfolio/import-csv` | Bulk import of holdings. A rate missing from `portfolio.costs` refuses the whole file, with nothing written. Rows are priced and charged first, then added in one locked section; with cash accounting on, each is fresh capital like a manual add: `capital_in` rises by its cost and its buy charges, and a `manual` BUY row is written with the charges and no cash moved |
 | `GET /portfolio/transactions?limit=N` | The ledger, newest first. A trade written before costs were charged shows them estimated (`estimated: true`); a `DIV` shows none |
 | `GET /portfolio/performance` | Cash, `capital_in`, market value, equity, the in-stocks and cash shares of equity (adding to 100), realised P/L before costs (`realized_pnl`) and split as `realized` (`gross`, `costs`, `net_of_costs`, `estimated_costs`), `costs` (`charged` from cash, `estimated` for old trades, `on_open_positions`, `rates_as_of`), `tax_estimate` (per financial year), unrealised P/L (the open holdings' price gain), total return, day change, the autopilot flag, the last 400 value points each with `nifty_value`, `vs_nifty` (the gap since the first deposit), `ranges` (each chart range's money-weighted return beside the Nifty's) and `closed_trades`. It reads every transaction and value point |
 | `GET /portfolio/advice`, `GET /portfolio/digest/latest` | The advice ledger's tail; the latest digest |
@@ -1025,7 +1032,6 @@ encode the two constraints most likely to fail silently.
 - The evidence exit rule is judged (PR-015): the owner keeps it or rolls it
   back to `shadow` at the eight-week results (PR-014-R2). Retiring the thesis
   review's exit path is a later decision.
-- The tax estimate at each lot's own cost (FIX-022).
 - A safe `identity_reconcile apply` (SA-008 change 1).
 - Learning from executed advice remains future work: every autopilot row
   carries `advice_ref`, which joins its outcome to the advice that caused it,

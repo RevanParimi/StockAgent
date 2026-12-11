@@ -29,7 +29,7 @@ the rest together.
 2. **The ledger is the authority; `portfolio.json` is derived from it** (`autopilot.py` docstring).
    For the autopilot's trades and for dividends, a trade is appended to `transactions.jsonl` first and
    the portfolio saved second (`autopilot.py:889-892`); a manual add, the CSV import and the seeding
-   script save `portfolio.json` first (`portfolio_api.py:192`, `:210-211`; `store.py:688-713`;
+   script save `portfolio.json` first (`portfolio_api.py:192`, `:210-211`; `store.py:688-717`;
    `seed_autopilot.py:92-94`). A crash between the two leaves the ledger ahead; the `txn_id`
    (`autopilot.py:94`) stops a re-run trading twice, and `reconcile` finds the gap and never
    repairs it (`reconcile.py:1-17`). **[M]** `[reconcile] clean` on all 21 weekday runs of 2 to 30
@@ -154,7 +154,7 @@ account on 2 Dec **[M]**; growth is an estimate from rows a day times bytes a ro
   (`services/data/fetchers/corporate_events.py:25`; `pipeline.py:317`), a cache of what was read.
 
 **A second account folder, with no `portfolio.json`.** The pipeline logs `users=2` on every run
-**[M]**, because `active_user_ids` takes the users table when Atlas is on (`store.py:724`;
+**[M]**, because `active_user_ids` takes the users table when Atlas is on (`store.py:728`;
 `atlas.enabled` is true in `config.yaml`) **[C]**. The second is a member account with no holdings: its
 folder holds 34 briefs, 8 weekly reviews and 7 scorecard rows (44 files), and the pipeline skips it
 (`pipeline.py:232`). The Sunday review still writes it a scorecard row of 17 lines.
@@ -190,7 +190,7 @@ console archive it is the only one too: 10 lines on 30 Nov, 2 on 1 Dec, 1 so far
   `ungraded`).
 - **The percent-dividend warning names neither the stock nor the ex-date** (`corp_actions.py:218-221`),
   so it cannot be tied to a holding (B-154).
-- **`print()`**: only the operator command line of `identity_reconcile` (`:248-258`).
+- **`print()`**: only the operator command line of `identity_reconcile` (`:283-293`).
 - A model call's prompt and answer are not logged. The advice narrative and the plain words are
   stored in the ledger and `explanations.jsonl`, which is the only record of what the model said.
 
@@ -209,7 +209,7 @@ is shared with other modules.
 | Managed entries | a sale, a removal, the cap | M5 **disables, never removes**: `enabled = False` (`promotion.py:87`, `:274`). The owner's `DELETE /ui/tickers/managed/{sym}` removes one and moves its prediction folder aside (`ui_data.py:3975-3982`) | `:170`, `:76` |
 | A corrupt `portfolio.json` | on load | **renamed** `portfolio.json.corrupt-<time>`, never removed, and a critical owner alert (`store.py:157-176`) | `:200` |
 | A digest, brief or weekly file that cannot be read when it is about to be written over | every save | **moved** into `archive/` as `<name>.unreadable-<time>`, with an ERROR line (`record_archive.py:304-310`) | `:134`, `:153` |
-| Holdings replaced by successors | operator `identity_reconcile apply` | a copy `portfolio.json.pre-identity-<stamp>` first, then the save, then a before-and-after line (`identity_reconcile.py:204-215`) | `:200` |
+| Holdings replaced by successors | operator `identity_reconcile apply` | a copy `portfolio.json.pre-identity-<stamp>` first, then the save, then a before-and-after line (`identity_reconcile.py:211-222`) | `:200` |
 | Temporary files | every write | `.tmp` renamed or unlinked (`store.py:146-153`) | `:99` |
 
 **Nothing else in M5 removes a line.** `advice_ledger`, `transactions`, `switch_evaluations`,

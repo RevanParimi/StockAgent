@@ -1794,7 +1794,7 @@
     "core/portfolio/results.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 377,
+   "lines": 522,
    "owner": "M5.4",
    "path": "core/portfolio/costs.py"
   },
@@ -1875,12 +1875,13 @@
   },
   {
    "imports": [
+    "core/portfolio/costs.py",
     "core/portfolio/store.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py",
     "src/backend/shared/data/instruments.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 263,
+   "lines": 298,
    "owner": "M5.6",
    "path": "core/portfolio/identity_reconcile.py"
   },
@@ -2067,7 +2068,7 @@
     "services/data/stores/record_archive.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 738,
+   "lines": 742,
    "owner": "M5",
    "path": "core/portfolio/store.py"
   },
@@ -2644,6 +2645,7 @@
     "core/portfolio/costs.py",
     "core/portfolio/digest_text.py",
     "core/portfolio/explain.py",
+    "core/portfolio/identity_reconcile.py",
     "core/portfolio/parking.py",
     "core/portfolio/period_view.py",
     "core/portfolio/pipeline.py",
@@ -2655,7 +2657,7 @@
     "src/backend/sectors/registry.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 787,
+   "lines": 789,
    "owner": "M10.1",
    "path": "services/api/routes/portfolio_api.py"
   },
@@ -11482,8 +11484,8 @@
   ]
  },
  "stamp": {
-  "commit": "ae3296518e8f3be96ac5becc57a444114ea95682",
-  "uncommitted_code": false
+  "commit": "6ccab95c564dfff500fe36fbfd68459ee400546d",
+  "uncommitted_code": true
  },
  "stores": [
   {

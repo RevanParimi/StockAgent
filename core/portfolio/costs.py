@@ -25,9 +25,10 @@ buy and ₹250.85 on the sale: ₹476.42 in all. The realized +₹37,548.93 is
 +₹37,072.51 net of costs, and the short-term tax estimate is ₹7,797.82.
 
 The tax estimate (`tax_estimate`) is shown, never taken from cash. Per
-financial year (April to March), each sale's gain is short-term when its shares
-were held 12 months or less and long-term otherwise, the sold shares taken
-oldest purchase first. Short-term losses offset short-term gains, then
+financial year (April to March), a sale takes the oldest purchases first, each
+at its own cost and with its own buy charges (FIX-022), and each part of the
+gain is short-term when those shares were held 12 months or less and long-term
+otherwise. Short-term losses offset short-term gains, then
 long-term gains; long-term losses offset long-term gains only, as the law has
 it. So a year with a short-term gain and a larger long-term loss still owes
 tax on the short-term gain; that long-term loss would be carried forward,
@@ -35,20 +36,32 @@ which the estimate does not model. The long-term exemption applies once per
 year, then the cess on the tax. STT is not deductible from a gain; every other
 charge is.
 
+**Example (FIX-022):** 200 shares bought at ₹1,500 on 2 Jun 2025 and 50 at
+₹1,000 on 13 Jul 2026, all sold at ₹1,400 on 15 Jul 2026. Lot by lot that is a
+long-term loss of ₹20,000 and a short-term gain of ₹20,000. The loss cannot
+offset the gain, so the tax is ₹4,160. At the position's average cost (₹1,400)
+every share gains nothing and the estimate would read ₹0.
+
+A position whose instrument changed its code (a rename, demerger or relisting
+applied by core/portfolio/identity_reconcile.py) has no ledger row for the
+change. The functions below take those changes as `moves`
+(`identity_reconcile.applied_moves`), so the successor keeps the purchase
+dates, costs and charges of the shares it came from.
+
 Pure apart from reading the rates from settings: no clock, no network, no files.
 """
 from __future__ import annotations
 
 import calendar
 from collections import defaultdict
-from dataclasses import dataclass
-from datetime import date
+from dataclasses import dataclass, field
+from datetime import date, datetime, timezone
 from decimal import ROUND_HALF_UP, Decimal
-from typing import Iterable
+from typing import Iterable, Iterator
 
 from core.config import settings
 from backend.shared.schemas.portfolio import TradeCosts
-from core.portfolio.results import _FLAT_QTY, _day, _in_order
+from core.portfolio.results import _FLAT_QTY, _day
 
 COST_KEYS = ("as_of", "brokerage_pct", "brokerage_max_inr", "stt_pct",
              "stamp_duty_buy_pct", "exchange_fee_pct", "sebi_fee_pct", "gst_pct",
@@ -59,6 +72,10 @@ TAX_KEYS = ("as_of", "short_term_pct", "long_term_pct", "long_term_exemption_inr
 _PAISA = Decimal("0.01")
 _RUPEE = Decimal("1")
 _ZERO = Decimal("0")
+# The ledger rounds a sale's average cost to four decimals, so the lots' own
+# average may differ from it by that step and a hundredth of a percent.
+_AVERAGE_STEP = Decimal("0.0001")
+_AVERAGE_TOL = Decimal("0.0001")
 
 
 def _d(x) -> Decimal:
@@ -154,6 +171,43 @@ def _deductible(c: TradeCosts) -> Decimal:
 
 
 # ---------------------------------------------------------------------------
+# The ledger as it was written
+# ---------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class IdentityMove:
+    """One applied identity reconciliation: `symbol`'s whole position became the
+    successors', each (symbol, shares per old share, share of the old cost)."""
+    at: datetime
+    symbol: str
+    successors: tuple[tuple[str, float, float], ...]
+
+
+def written_at(ts: str) -> datetime | None:
+    """A row's write time (UTC when it names no zone), None when unreadable."""
+    try:
+        at = datetime.fromisoformat(ts)
+    except (TypeError, ValueError):
+        return None
+    return at if at.tzinfo else at.replace(tzinfo=timezone.utc)
+
+
+def _as_written(txns: Iterable, moves: Iterable[IdentityMove] = ()) -> Iterator:
+    """The dated rows in the order they were written, which is the order the
+    holdings changed in, each identity move before the first row written after
+    it. Not by date: a manual add carries its own, older buy date, and a row
+    written before it never saw those shares."""
+    waiting = sorted(moves, key=lambda m: m.at)
+    for t in txns:
+        at = written_at(t.ts) if waiting else None
+        while at is not None and waiting and waiting[0].at < at:
+            yield waiting.pop(0)
+        if _day(t.date) is not None:
+            yield t
+    yield from waiting
+
+
+# ---------------------------------------------------------------------------
 # Realized P&L net of costs
 # ---------------------------------------------------------------------------
 
@@ -186,16 +240,24 @@ def _sold_fraction(t) -> Decimal:
     return qty / (qty + after)
 
 
-def sale_costs(txns: Iterable, rates: dict | None = None) -> tuple[list[SaleCost], dict]:
+def sale_costs(txns: Iterable, rates: dict | None = None, *,
+               moves: Iterable[IdentityMove] = ()) -> tuple[list[SaleCost], dict]:
     """Every SELL with its costs, in ledger order, and the buy charges still
     carried by open positions ({symbol: (total, estimated part)}).
 
     A position's buy charges are pooled; a sale takes the share of the pool
     that its shares are of the position (quantity sold over quantity held
-    before the sale, so a split in between changes nothing)."""
+    before the sale, so a split in between changes nothing). An identity move
+    hands the pool to the successors by their shares of the old cost."""
     pool: dict[str, list[Decimal]] = defaultdict(lambda: [_ZERO, _ZERO])
     out: list[SaleCost] = []
-    for t in _in_order(txns):
+    for t in _as_written(txns, moves):
+        if isinstance(t, IdentityMove):
+            total, est = pool.pop(t.symbol, (_ZERO, _ZERO))
+            for symbol, _, cost_share in t.successors:
+                pool[symbol][0] += total * _d(cost_share)
+                pool[symbol][1] += est * _d(cost_share)
+            continue
         c = costs_of(t, rates)
         if c is None:
             continue
@@ -220,7 +282,8 @@ def sale_costs(txns: Iterable, rates: dict | None = None) -> tuple[list[SaleCost
     return out, still_open
 
 
-def cost_summary(txns: Iterable, rates: dict | None = None) -> dict:
+def cost_summary(txns: Iterable, rates: dict | None = None, *,
+                 moves: Iterable[IdentityMove] = ()) -> dict:
     """Realized P&L before and after costs, and the account's costs.
 
     realized.gross is the ledger's realized P&L (the price difference),
@@ -230,7 +293,7 @@ def cost_summary(txns: Iterable, rates: dict | None = None) -> dict:
     not; costs.on_open_positions are buy charges of shares still held."""
     txns = list(txns)
     r = rates or cost_rates()
-    sales, still_open = sale_costs(txns, r)
+    sales, still_open = sale_costs(txns, r, moves=moves)
     charged = estimated = _ZERO
     for t in txns:
         c = costs_of(t, r)
@@ -268,30 +331,79 @@ def _add_months(d: date, months: int) -> date:
     return date(y, m, min(d.day, calendar.monthrange(y, m)[1]))
 
 
-def _long_term_qty(lots: list[list], qty: Decimal, held_before: Decimal, sold_on: date,
-                   months: int) -> Decimal | None:
-    """Take `qty` shares from `lots` ([bought_on, shares], oldest first) and
-    return how many were held more than `months` months. Lots are first
-    scaled to the shares held before the sale, which carries a split or bonus
-    since they were bought. None when no purchase is on record."""
-    on_record = sum((q for _, q in lots), _ZERO)
-    if on_record <= 0:
-        return None
-    if held_before > 0 and held_before != on_record:
-        scale = held_before / on_record
-        for lot in lots:
-            lot[1] *= scale
-    left, long_qty = qty, _ZERO
-    while left > 0 and lots:
-        bought_on, shares = lots[0]
-        take = min(shares, left)
-        if sold_on > _add_months(bought_on, months):
-            long_qty += take
-        left -= take
-        lots[0][1] = shares - take
-        if lots[0][1] <= 0:
-            lots.pop(0)
-    return long_qty
+def _is_long_term(bought_on: date, sold_on: date, months: int) -> bool:
+    return sold_on > _add_months(bought_on, months)
+
+
+@dataclass
+class _Lot:
+    """What is left of one purchase. A split changes `qty` alone, so the cost
+    per share falls as the shares grow."""
+    on: date
+    qty: Decimal
+    cost: Decimal            # of all of `qty`, before charges
+    charges: Decimal         # the deductible buy charges `qty` carries
+
+
+@dataclass
+class _Position:
+    """One symbol's open position, as its purchases on record give it."""
+    lots: list[_Lot] = field(default_factory=list)
+    book: Decimal = _ZERO    # the shares' cost at the position's average, as the holding keeps it
+    charges: Decimal = _ZERO
+    # False once a sale or a purchase showed shares or a cost the lots do not
+    # explain. The rest of the position is then priced at the ledger's average.
+    by_lot: bool = True
+
+    def fit(self, held: Decimal) -> None:
+        """Bring the lots to the `held` shares the ledger says there were just
+        before a row. The difference is a split or bonus since the last row,
+        or shares the ledger has no purchase of, which `explains` tells apart
+        by their cost."""
+        on_record = sum((lot.qty for lot in self.lots), _ZERO)
+        if abs(held - on_record) <= _d(_FLAT_QTY):
+            return
+        if on_record <= 0:
+            self.by_lot = False
+            return
+        for lot in self.lots:
+            lot.qty *= held / on_record
+
+    def explains(self, average: Decimal, held: Decimal) -> bool:
+        """Whether the purchases on record give the average cost the ledger
+        recorded at the sale. They do not when shares are missing from the
+        record, or their cost changed by more than a split."""
+        tolerance = average * _AVERAGE_TOL + _AVERAGE_STEP
+        return held > 0 and abs(self.book / held - average) <= tolerance
+
+    def take(self, qty: Decimal) -> list[_Lot]:
+        """Remove `qty` shares, oldest purchase first, and return them."""
+        self.lots.sort(key=lambda lot: lot.on)
+        out: list[_Lot] = []
+        while qty > 0 and self.lots:
+            lot = self.lots[0]
+            if lot.qty <= qty:
+                out.append(self.lots.pop(0))
+            else:
+                part = qty / lot.qty
+                out.append(_Lot(lot.on, qty, lot.cost * part, lot.charges * part))
+                lot.cost -= out[-1].cost
+                lot.charges -= out[-1].charges
+                lot.qty -= qty
+            qty -= out[-1].qty
+        return out
+
+    def scaled(self, ratio: Decimal, cost_share: Decimal) -> _Position:
+        """What one successor of an identity move takes over."""
+        return _Position([_Lot(lot.on, lot.qty * ratio, lot.cost * cost_share,
+                               lot.charges * cost_share) for lot in self.lots],
+                         self.book * cost_share, self.charges * cost_share, self.by_lot)
+
+    def merge(self, other: _Position) -> None:
+        self.lots += other.lots
+        self.book += other.book
+        self.charges += other.charges
+        self.by_lot = self.by_lot and other.by_lot
 
 
 def _year_tax(b: dict, r: dict) -> dict:
@@ -315,61 +427,94 @@ def _year_tax(b: dict, r: dict) -> dict:
         "tax": float(tax), "cess": float(cess), "total": float(tax + cess),
         "sales": b["sales"], "sales_without_cost_basis": b["no_basis"],
         "sales_without_purchase_date": b["no_date"],
+        "sales_at_average_cost": b["at_average"],
     }
 
 
 def tax_estimate(txns: Iterable, *, rates: dict | None = None,
-                 charge_rates: dict | None = None) -> dict:
+                 charge_rates: dict | None = None,
+                 moves: Iterable[IdentityMove] = ()) -> dict:
     """The capital-gains tax the paper sales would owe, per financial year.
 
-    A sale's gain is its value less its deductible charges, less its shares'
-    cost (the ledger's `cost_basis`, the position's adjusted average) and
-    their share of the position's deductible buy charges. A sale with no
-    recorded cost basis falls back to its realized P&L, and its shares count
-    as short-term when no purchase of them is on record (the higher rate:
-    the estimate never reads low for want of a date). Both are counted."""
+    A sale takes the oldest purchases first. Each lot's gain is its part of
+    the sale's value and deductible charges, less its own cost and its own
+    deductible buy charges, short- or long-term by its own date.
+
+    Where the purchases on record do not give the average cost the ledger
+    recorded at the sale (shares with no purchase row, a cost changed by more
+    than a split), or the sale recorded none, the sale and the rest of its
+    position are priced as one at that average (or at the realized P&L), with
+    their share of the position's buy charges, split by the dates on record.
+    With no purchase on record at all the shares count as short-term (the
+    higher rate: the estimate never reads low for want of a date). Every such
+    sale is counted in `sales_at_average_cost`, and also in
+    `sales_without_cost_basis` or `sales_without_purchase_date` when that is
+    why."""
     r = rates or tax_rates()
     cr = charge_rates or cost_rates()
     months = int(r["long_term_after_months"])
-    lots: dict[str, list[list]] = defaultdict(list)
-    pool: dict[str, Decimal] = defaultdict(lambda: _ZERO)
+    positions: dict[str, _Position] = defaultdict(_Position)
     years: dict[str, dict] = {}
-    for t in _in_order(txns):
+    for t in _as_written(txns, moves):
+        if isinstance(t, IdentityMove):
+            old = positions.pop(t.symbol, None)
+            for symbol, ratio, cost_share in (t.successors if old else ()):
+                positions[symbol].merge(old.scaled(_d(ratio), _d(cost_share)))
+            continue
         c = costs_of(t, cr)
         if c is None:
             continue
-        day, qty = _day(t.date), _d(t.qty)
+        day, qty, after = _day(t.date), _d(t.qty), _d(t.holding_qty_after)
         if t.side == "BUY":
+            if after - qty <= _d(_FLAT_QTY):     # nothing was held: a new position
+                positions[t.symbol] = _Position()
+            pos = positions[t.symbol]
+            pos.fit(after - qty)
             if qty > 0:
-                lots[t.symbol].append([day, qty])
-            pool[t.symbol] += _deductible(c)
+                pos.lots.append(_Lot(day, qty, qty * _d(t.price), _deductible(c)))
+            pos.book += qty * _d(t.price)
+            pos.charges += _deductible(c)
             continue
-        frac = _sold_fraction(t)
-        carried = pool[t.symbol] * frac
-        pool[t.symbol] -= carried
         b = years.setdefault(financial_year(day), {
             "st_gains": _ZERO, "st_losses": _ZERO, "lt_gains": _ZERO, "lt_losses": _ZERO,
-            "sales": 0, "no_basis": 0, "no_date": 0})
+            "sales": 0, "no_basis": 0, "no_date": 0, "at_average": 0})
         b["sales"] += 1
-        if t.cost_basis and t.cost_basis > 0:
-            gain = _d(t.value) - _deductible(c) - _d(t.cost_basis) * qty - carried
+        pos = positions[t.symbol]
+        held, frac = qty + after, _sold_fraction(t)
+        average = _d(t.cost_basis) if t.cost_basis and t.cost_basis > 0 else None
+        pos.fit(held)
+        pos.by_lot = (pos.by_lot and average is not None and qty > 0
+                      and pos.explains(average, held))
+        sold = pos.take(qty)
+        proceeds = _d(t.value) - _deductible(c)
+        if pos.by_lot:
+            parts = [(proceeds * lot.qty / qty - lot.cost - lot.charges,
+                      _is_long_term(lot.on, day, months)) for lot in sold]
+            carried = sum((lot.charges for lot in sold), _ZERO)
         else:
-            b["no_basis"] += 1
-            gain = _d(t.realized_pnl or 0.0) - _deductible(c) - carried
-        long_qty = _long_term_qty(lots[t.symbol], qty, qty + _d(t.holding_qty_after),
-                                  day, months)
+            b["at_average"] += 1
+            carried = pos.charges * frac
+            if average is not None:
+                gain = proceeds - average * qty - carried
+            else:
+                b["no_basis"] += 1
+                gain = _d(t.realized_pnl or 0.0) - _deductible(c) - carried
+            if not sold:
+                b["no_date"] += 1
+            long_qty = sum((lot.qty for lot in sold if _is_long_term(lot.on, day, months)),
+                           _ZERO)
+            long_gain = gain * long_qty / qty if qty > 0 else _ZERO
+            parts = [(gain - long_gain, False), (long_gain, True)]
+        pos.charges -= carried
+        pos.book -= pos.book * frac
         if frac == 1:
-            lots.pop(t.symbol, None)
-            pool.pop(t.symbol, None)
-        if long_qty is None:
-            b["no_date"] += 1
-            long_qty = _ZERO
-        long_gain = gain * long_qty / qty if qty > 0 else _ZERO
-        for part, key in ((gain - long_gain, "st"), (long_gain, "lt")):
-            if part > 0:
-                b[f"{key}_gains"] += part
-            elif part < 0:
-                b[f"{key}_losses"] -= part
+            del positions[t.symbol]
+        for gain, long_term in parts:
+            key = "lt" if long_term else "st"
+            if gain > 0:
+                b[f"{key}_gains"] += gain
+            elif gain < 0:
+                b[f"{key}_losses"] -= gain
     out = [{"year": fy, **_year_tax(b, r)} for fy, b in sorted(years.items())]
     return {"years": out, "total": _money(sum((_d(y["total"]) for y in out), _ZERO)),
             "rates_as_of": str(r["as_of"]),

@@ -65,6 +65,9 @@ _TOGGLES: dict[str, dict] = _load_toggles()
 # Disabled sectors are mapped here too: resolve() returns the REAL sector
 # (PredictionStore uses it for the directory layout) and only the GRAPH
 # degrades to generic. See get_graph_sector.
+# Each key is NSE's code for the company, or one config/instruments.yaml maps
+# (an alias, a rename, a relisting, a delisting). Any other code has no price,
+# or is another company: NSE's MAZDA is Mazda Ltd, not Mazagon Dock (MAZDOCK).
 # ---------------------------------------------------------------------------
 
 TICKER_SECTOR: dict[str, str] = {
@@ -90,6 +93,7 @@ TICKER_SECTOR: dict[str, str] = {
     "HDFCAMC":      "banking_bfsi", "BAJAJFINSV":   "banking_bfsi",
     "BAJFINANCE":   "banking_bfsi", "MUTHOOTFIN":   "banking_bfsi",
     "CHOLAFIN":     "banking_bfsi", "MANAPPURAM":   "banking_bfsi",
+    "AAVAS":        "banking_bfsi",  # housing finance
 
     # ── it_sector (enabled, tier=backend) ───────────────────────────────────
     "TCS":          "it_sector",    "INFY":         "it_sector",
@@ -98,7 +102,7 @@ TICKER_SECTOR: dict[str, str] = {
     "COFORGE":      "it_sector",    "MPHASIS":      "it_sector",
     "PERSISTENT":   "it_sector",    "LTTS":         "it_sector",
     "KPITTECH":     "it_sector",    "TATAELXSI":    "it_sector",
-    "NIIT":         "it_sector",    "MASTEK":       "it_sector",
+    "NIITLTD":      "it_sector",    "MASTEK":       "it_sector",
     "HEXAWARE":     "it_sector",    "HAPPSTMNDS":   "it_sector",
 
     # ── renewable_energy (enabled, tier=backend) ─────────────────────────────
@@ -134,7 +138,7 @@ TICKER_SECTOR: dict[str, str] = {
     "VEDL":         "metals",       "NATIONALUM":   "metals",
     "NMDC":         "metals",       "COALINDIA":    "metals",
     "HINDCOPPER":   "metals",       "WELCORP":      "metals",
-    "RATNAMANI":    "metals",       "APL":          "metals",
+    "RATNAMANI":    "metals",       "APLAPOLLO":    "metals",
 
     # ── oilgas (disabled) ────────────────────────────────────────────────────
     "RELIANCE":     "oilgas",       "ONGC":         "oilgas",
@@ -157,19 +161,19 @@ TICKER_SECTOR: dict[str, str] = {
     # repeated here (harmlessly, same value) and is now listed once.
 
     # ── chemicals (disabled) ─────────────────────────────────────────────────
-    "PIDILITIND":   "chemicals",    "DEEPAKNITRI":  "chemicals",
-    "FINEORG":      "chemicals",    "AAVAS":        "chemicals",
-    "CLEAN":        "chemicals",    "ATUL":         "chemicals",
-    "NAVINFLUOR":   "chemicals",    "ALKYLAMINE":   "chemicals",
+    "PIDILITIND":   "chemicals",    "DEEPAKNTR":    "chemicals",
+    "FINEORG":      "chemicals",    "CLEAN":        "chemicals",
+    "ATUL":         "chemicals",    "NAVINFLUOR":   "chemicals",
+    "ALKYLAMINE":   "chemicals",
 
     # ── defence (disabled) ───────────────────────────────────────────────────
     "COCHINSHIP":   "defence",      "GRSE":         "defence",
-    "MAZDA":        "defence",      "PARAS":        "defence",
-    "MTAR":         "defence",      "IDEAFORGE":    "defence",
+    "MAZDOCK":      "defence",      "PARAS":        "defence",
+    "MTARTECH":     "defence",      "IDEAFORGE":    "defence",
 
     # ── infra (disabled) ─────────────────────────────────────────────────────
     "ULTRACEMCO":   "infra",        "SHREECEM":     "infra",
-    "AMBUJACEM":    "infra",        "ACCCEMENT":    "infra",
+    "AMBUJACEM":    "infra",        "ACC":          "infra",
     "LODHA":        "infra",        "KNRCON":       "infra",
     "HGINFRA":      "infra",
     # DLF was listed here AND under realestate. Python keeps the last
@@ -203,13 +207,13 @@ TICKER_SECTOR: dict[str, str] = {
 
     # ── agrochem (disabled) ──────────────────────────────────────────────────
     "UPL":          "agrochem",     "PIIND":        "agrochem",
-    "BAYER":        "agrochem",     "RALLIS":       "agrochem",
+    "BAYERCROP":    "agrochem",     "RALLIS":       "agrochem",
     "DHANUKA":      "agrochem",     "COROMANDEL":   "agrochem",
 
     # ── hospitality (disabled) ───────────────────────────────────────────────
     "INDHOTEL":     "hospitality",  "EIHOTEL":      "hospitality",
     "CHALET":       "hospitality",  "LEMONTREE":    "hospitality",
-    "MAHINDHOTEL":  "hospitality",
+    "MHRIL":        "hospitality",
 
     # ── tech hardware (disabled) ─────────────────────────────────────────────
     "DIXON":        "tech",         "AMBER":        "tech",

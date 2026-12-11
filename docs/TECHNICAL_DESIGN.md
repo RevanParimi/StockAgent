@@ -765,8 +765,10 @@ rule, the generic graph compared it with MARUTI, TATAMOTORS, M&M, HEROMOTOCO
 and BAJAJ-AUTO. A local run against Yahoo on 12 Nov gave MARUTI five car
 makers, HDFCBANK five banks, INFY five IT services companies and ADANIGREEN
 three renewable utilities. APOLLOHOSP ("Medical Care Facilities"), LT and
-ITC had fewer than three known peers: 69 of the registry's 202 tickers are
-in such an industry, so they read `peers unavailable`.
+ITC had fewer than three known peers. On 11 December, 59 of the registry's 202
+tickers were in such an industry, so they read `peers unavailable`. A cement
+maker has exactly three: ULTRACEMCO, SHREECEM, AMBUJACEM and ACC are the only
+known ones, so one wrong code among them would leave all of them without peers.
 
 ### Industry lenses
 
@@ -927,12 +929,15 @@ Each keeps its one basis and names no successor: neither has a price, and
 nothing is held. The gate abstains on either.
 
 The registry maps a code only on exchange evidence, never on a company name.
-So it does not map the configured codes NSE does not list: ACCCEMENT, APL,
-BAYER, DEEPAKNITRI, MAHINDHOTEL, MTAR and NIIT. None appears in NSE's equity
-list or its symbol-change history, and Yahoo has no price for any, so none can
-be bought or graded. Five were never NSE codes. BAYER and NIIT once were, for
-Bayer India and NIIT (NSE lists their rows from 2002–2003), under ISINs other
-than those of today's BAYERCROP and NIITLTD. **Planned:** FIX-020 corrects them in the sector list.
+A configured code that is not the company's NSE code, and that the registry does
+not map, has no price, so the stock cannot be bought or graded; or it is another
+company's code. Either is corrected in the sector list, not mapped here: Deepak
+Nitrite is configured as DEEPAKNTR, its code in NSE's equity list, and Mazagon
+Dock as MAZDOCK, since NSE's MAZDA is Mazda Limited, a maker of vacuum
+equipment. Against that list of 11 December 2026, every configured code is
+listed, or the registry maps it. An old code of another security is not a rename
+either: NSE's rows of 2002 and 2003 under NIIT and BAYER carry other ISINs than
+today's NIITLTD and BAYERCROP, so a `rename` would join two securities' prices.
 
 Yahoo moves a renamed code's history over gradually: on 30 October 2026,
 ICICILIFE.NS held only the sessions since 14 October, so ICICIPRULI's
@@ -2048,16 +2053,16 @@ earliest week the gate could pass at it (section 7, "What waiting cost" and
   beyond the cap the gate cannot judge for as long as those decisions stay in
   it. With 15 to 19 decisions past 30 sessions, 2 set aside is already above
   10%. The common lasting gaps: a stock NSE lists no corporate action for at
-  all (on 30 October 2026, 4 of the 202 configured symbols with a price:
-  AAVAS, IDEAFORGE, STARHEALTH and ZOMATO, which is ETERNAL on NSE; 5 codes
-  without a price have an empty list too and carry no decision, section 4),
-  one with a bonus or split ex
+  all (4 of the 202 configured symbols: AAVAS, IDEAFORGE, STARHEALTH and
+  ZOMATO, which is ETERNAL on NSE; their lists were empty on 30 October and
+  again on 11 December 2026), one with a bonus or split ex
   between its close's bar and its review day (a carried-forward close on the
   ex day), or one with a row between its two closes that is a change no ratio
   converts or is not read. An empty list is taken as lasting although NSE
-  could list a row later. NSE's lists for the 202 configured symbols, read under
-  NSE's codes on 29 October 2026 (3,215 rows, each list its latest 20 actions or
-  fewer), held 3,011 neutral rows and 110 ratios; 50 changes no ratio converts
+  could list a row later. NSE's lists for the 202 symbols configured on
+  29 October 2026, read that day under NSE's codes (3,215 rows, each list its
+  latest 20 actions or fewer), held 3,011 neutral rows and 110 ratios; 50
+  changes no ratio converts
   (14 demergers, 27 rights issues, 9 schemes, 5 of those naming a bonus of
   debentures or NCRPS); 8 more bonus or split rows not read as ratios that day
   (NSE's short split words and the row naming a bonus and a split, among
@@ -5680,7 +5685,7 @@ section 10) are part of the current design.
 | [FIX-017](planning/PI-2026-09/stories/FIX-017.md) | The holding sync reads every NSE corporate-action row it is given, under NSE's code | Open | 6 Portfolio | None |
 | [FIX-018](planning/PI-2026-09/stories/FIX-018.md) | The switch gate sets aside a decision whose result can never be known: named, and within a cap | Done | 6 Portfolio; 7 Marksheets | FIX-016 |
 | [FIX-019](planning/PI-2026-09/stories/FIX-019.md) | Find out why NSE lists no corporate action for 14 configured codes, and map the stale ones | Done | 4 Research; 6 Portfolio | None |
-| [FIX-020](planning/PI-2026-09/stories/FIX-020.md) | Correct the configured codes NSE does not list, and AAVAS's sector | Open | 4 Research | None |
+| [FIX-020](planning/PI-2026-09/stories/FIX-020.md) | Correct the configured codes NSE does not list, and AAVAS's sector | Built, awaiting its fresh review | 4 Research | None |
 | [FIX-021](planning/PI-2026-09/stories/FIX-021.md) | A Google redirect link is not an article's identity | Done | 4 Research | None |
 | [FIX-022](planning/PI-2026-09/stories/FIX-022.md) | The tax estimate at each lot's own cost, and SA-048's loose ends | Open | 7 Marksheets | None |
 | [FIX-033](planning/PI-2026-09/stories/FIX-033.md) | A deep dive's idea is the company it was asked about | Open | 4 Research; 8 Discovery | None |

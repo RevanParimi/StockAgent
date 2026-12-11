@@ -35,6 +35,7 @@ import pandas as pd
 from core.config import settings
 from core.intelligence.rl.nse_calendar import is_trading_day
 from services.data.stores.eod_store import COLUMNS, EodStore
+from services.data.stores.source_health import record_source_result
 
 logger = logging.getLogger(__name__)
 
@@ -70,6 +71,7 @@ def fetch_day(day: date) -> pd.DataFrame | None:
     try:
         nse = _make_nse_client()
     except Exception as exc:
+        record_source_result("nse.bhavcopy", False, exc)
         logger.warning("[bhavcopy] NSE client unavailable: %s", exc)
         return None
     try:
@@ -90,8 +92,11 @@ def fetch_day(day: date) -> pd.DataFrame | None:
             )
         df["traded_value_cr"] = df["traded_value_cr"] / 100.0   # lakh -> crore
         df["date"] = day.isoformat()
-        return df[COLUMNS]
+        table = df[COLUMNS]
+        record_source_result("nse.bhavcopy", True)
+        return table
     except Exception as exc:
+        record_source_result("nse.bhavcopy", False, exc)
         logger.warning("[bhavcopy] fetch failed for %s: %s", day, exc)
         return None
     finally:
@@ -152,6 +157,7 @@ def fetch_listing(day: date) -> dict[str, dict] | None:
     try:
         nse = _make_nse_client()
     except Exception as exc:
+        record_source_result("nse.bhavcopy", False, exc)
         logger.warning("[bhavcopy] NSE client unavailable for the listing: %s", exc)
         return None
     try:
@@ -169,8 +175,10 @@ def fetch_listing(day: date) -> dict[str, dict] | None:
             held = out.get(sym)
             if held is None or (rank.get(row["series"], 99) < rank.get(held["series"], 99)):
                 out[sym] = row
+        record_source_result("nse.bhavcopy", bool(out), None if out else "empty")
         return out or None
     except Exception as exc:
+        record_source_result("nse.bhavcopy", False, exc)
         logger.warning("[bhavcopy] listing fetch failed for %s: %s", day, exc)
         return None
     finally:

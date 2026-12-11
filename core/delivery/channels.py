@@ -45,6 +45,7 @@ from typing import NamedTuple
 from backend.shared.config.settings.loader import cfg
 from core.config import settings
 from core.utils.atomic_io import replace_with_retry
+from services.data.stores.source_health import record_source_result
 
 logger = logging.getLogger(__name__)
 
@@ -326,6 +327,7 @@ def _send_via_resend(subject: str, body: str, attachments: list[Path] | None,
         resp = requests.post("https://api.resend.com/emails", headers=headers,
                              json=payload, timeout=_SEND_TIMEOUT_S)
     except Exception as exc:
+        record_source_result("resend", False, exc)
         reason = redact(f"transient: {type(exc).__name__}: {exc}")
         if not _push_never_connected(exc):
             # cut first, so the mark survives the row's 500 characters
@@ -333,8 +335,10 @@ def _send_via_resend(subject: str, body: str, attachments: list[Path] | None,
         logger.warning("[delivery] resend request failed (non-fatal): %s", reason)
         return SendResult(reason=reason)
     if 200 <= resp.status_code < 300:
+        record_source_result("resend", True)
         msg_id = _json_field(resp, "id")
         return SendResult(1, accepted_by=f"resend id={msg_id}" if msg_id else "resend")
+    record_source_result("resend", False, f"http_{resp.status_code}")
     result = _resend_failure(resp)
     logger.warning("[delivery] resend did not accept the message: %s", result.reason)
     return result
@@ -420,11 +424,14 @@ def _send_via_smtp(subject: str, body: str, attachments: list[Path] | None,
             phase = "send"
             s.sendmail(msg["From"], [recipient], msg.as_string())
             phase = "sent"                # only QUIT remains
+        record_source_result("smtp", True)
         return SendResult(1, accepted_by="smtp")
     except Exception as exc:
         if phase == "sent":               # the relay already said 250
+            record_source_result("smtp", True)
             logger.info("[delivery] SMTP QUIT failed after acceptance: %s", redact(exc))
             return SendResult(1, accepted_by="smtp")
+        record_source_result("smtp", False, exc)
         result = _smtp_failure(exc, phase)
         logger.warning("[delivery] email send failed (non-fatal): %s", result.reason)
         return result
@@ -573,9 +580,12 @@ def send_push_result(
                 ttl=ttl,
             )
             sent += 1
+            record_source_result("webpush", True)
         except Exception as exc:
             resp = getattr(exc, "response", None)
             code = getattr(resp, "status_code", None)
+            if code not in (404, 410):    # an expired subscription is not the service failing
+                record_source_result("webpush", False, exc)
             if code in (400, 403, 404, 410):
                 # 404/410 = expired; 400/403 = malformed sub or VAPID-key
                 # mismatch (AUD-085 prod stale sub) — all permanent, prune.

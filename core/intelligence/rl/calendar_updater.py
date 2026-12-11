@@ -22,6 +22,8 @@ import logging
 from datetime import date, timedelta
 from pathlib import Path
 
+from services.data.stores.source_health import observed_download
+
 logger = logging.getLogger(__name__)
 
 _HOLIDAY_FILE = Path("data/nse_holidays.json")
@@ -133,7 +135,8 @@ def _fetch_from_yfinance(year: int) -> list[date] | None:
         # For current year: end = today; for past years: end = Dec 31
         end   = today.isoformat() if year == today.year else f"{year}-12-31"
 
-        df = yf.download("^NSEI", start=start, end=end, progress=False, auto_adjust=True)
+        df = observed_download(yf.download, "^NSEI", start=start, end=end,
+                               progress=False, auto_adjust=True)
         if df.empty:
             logger.warning("[calendar_updater] yfinance returned empty data for ^NSEI %d", year)
             return None

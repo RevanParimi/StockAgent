@@ -32,6 +32,7 @@ import requests
 
 from core.config import settings
 from services.data.stores.api_usage import record_call
+from services.data.stores.source_health import record_source_result
 
 logger = logging.getLogger(__name__)
 
@@ -111,8 +112,10 @@ def search_tavily(
                 "score":          item.get("score", 0.0),
             })
         record_call("tavily")
+        record_source_result("tavily", True)
         return results
     except Exception as exc:
+        record_source_result("tavily", False, exc)
         logger.warning("[tavily] Search failed for '%s': %s", query, exc)
         return []
 

@@ -32,6 +32,7 @@ from backend.shared.data.fetchers.symbol_resolver import resolve_company_name
 from core.config import settings
 from services.data.fetchers.serper_errors import log_serper_failure
 from services.data.stores.api_usage import record_call
+from services.data.stores.source_health import record_source_result
 
 logger = logging.getLogger(__name__)
 
@@ -157,12 +158,15 @@ def search_serper(
         try:
             data = resp.json()
         except ValueError as exc:
+            record_source_result("serper", False, exc)
             log_serper_failure(exc, search="web", query=query, key=key)
             return []
         results = [_serper_row(item) for item in data.get("organic", [])[:n]]
         record_call("serper")
+        record_source_result("serper", True)
         return results
     except Exception as exc:
+        record_source_result("serper", False, exc)
         log_serper_failure(exc, search="web", query=query, key=key)
         return []
 
@@ -232,14 +236,17 @@ def search_serper_news_status(
         # date is relative: "22 hours ago"
         results = [_serper_row(item, "source") for item in data.get("news", [])[:n]]
         record_call("serper")   # counts against same Serper quota as /search calls
+        record_source_result("serper", True)
         return results, ("ok" if results else "empty")
     except requests.HTTPError as exc:
+        record_source_result("serper", False, exc)
         log_serper_failure(exc, search="news", query=query, key=key)
         code = exc.response.status_code if exc.response is not None else "?"
         if code == 400:
             return [], "exhausted"
         return [], f"http_{code}"
     except Exception as exc:
+        record_source_result("serper", False, exc)
         log_serper_failure(exc, search="news", query=query, key=key)
         return [], "error"
 
@@ -276,7 +283,7 @@ def search_newsapi(query: str, n: int = settings.NEWS_ARTICLES_PER_QUERY) -> lis
         )
         resp.raise_for_status()
         articles = resp.json().get("articles", [])[:n]
-        return [
+        found = [
             {
                 "title":       a.get("title", ""),
                 "description": a.get("description", ""),
@@ -286,7 +293,10 @@ def search_newsapi(query: str, n: int = settings.NEWS_ARTICLES_PER_QUERY) -> lis
             }
             for a in articles
         ]
+        record_source_result("newsapi", True)
+        return found
     except Exception as exc:
+        record_source_result("newsapi", False, exc)
         logger.warning("[news] NewsAPI search failed for '%s': %s", query, exc)
         return []
 

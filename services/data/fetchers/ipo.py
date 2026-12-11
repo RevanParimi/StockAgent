@@ -21,6 +21,7 @@ from datetime import date as _date
 from datetime import datetime, timedelta, timezone
 
 from services.data.fetchers.ipo_bids import fetch_bid_ladder
+from services.data.stores.source_health import record_source_result
 
 logger = logging.getLogger(__name__)
 
@@ -333,10 +334,12 @@ def refresh_ipo_cache(cache_path: str | None = None,
             past = _normalise(nse.listPastIPO(fromdate, todate), "past")
             current = _normalise(nse.listCurrentIPO(), "current")
             upcoming = _normalise(nse.listUpcomingIPO(), "upcoming")
+            record_source_result("nse.calendar", True)
         finally:
             from services.data.fetchers.nse_client import close_nse
             close_nse(nse)  # exit() + rmtree(download_folder) — AUD-017
     except Exception as exc:
+        record_source_result("nse.calendar", False, exc)
         logger.warning("[ipo] fetch failed — keeping stale cache: %s", exc)
         degraded = True
         current = list(previous.get("current", []))

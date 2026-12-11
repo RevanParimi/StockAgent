@@ -137,9 +137,10 @@
   {
    "imports": [
     "core/intelligence/rl/nse_calendar.py",
+    "services/data/stores/source_health.py",
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 183,
+   "lines": 185,
    "owner": "M11.1",
    "path": "core/audit/benchmark.py"
   },
@@ -438,10 +439,11 @@
     "core/delivery/outbox.py",
     "core/utils/atomic_io.py",
     "services/data/stores/atlas_store.py",
+    "services/data/stores/source_health.py",
     "services/data/stores/user_store.py",
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 680,
+   "lines": 690,
    "owner": "M9.4",
    "path": "core/delivery/channels.py"
   },
@@ -819,9 +821,10 @@
     "core/config/settings/__init__.py",
     "services/data/context/fetch_result.py",
     "services/data/fetchers/news.py",
+    "services/data/stores/source_health.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py"
    ],
-   "lines": 822,
+   "lines": 823,
    "owner": "M2.1",
    "path": "core/intelligence/algorithms/indicators/fetcher.py"
   },
@@ -878,9 +881,10 @@
    "imports": [
     "core/config/settings/__init__.py",
     "core/intelligence/regime/state.py",
-    "core/schemas/feedback.py"
+    "core/schemas/feedback.py",
+    "services/data/stores/source_health.py"
    ],
-   "lines": 429,
+   "lines": 430,
    "owner": "M4.5",
    "path": "core/intelligence/regime/detector.py"
   },
@@ -1025,9 +1029,10 @@
   {
    "imports": [
     "core/intelligence/rl/nse_calendar.py",
-    "core/utils/atomic_io.py"
+    "core/utils/atomic_io.py",
+    "services/data/stores/source_health.py"
    ],
-   "lines": 267,
+   "lines": 270,
    "owner": "M1.2",
    "path": "core/intelligence/rl/calendar_updater.py"
   },
@@ -1243,6 +1248,7 @@
     "services/data/fetchers/news.py",
     "services/data/fetchers/nse_market.py",
     "services/data/stores/log_store.py",
+    "services/data/stores/source_health.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py",
     "src/backend/shared/data/instruments.py",
     "src/backend/shared/pipeline/decision_gate.py",
@@ -1250,7 +1256,7 @@
     "src/backend/shared/schemas/dossier.py",
     "src/backend/shared/schemas/feedback.py"
    ],
-   "lines": 1930,
+   "lines": 1933,
    "owner": "M4.2",
    "path": "core/intelligence/rl/workflows/daily_review.py"
   },
@@ -2806,9 +2812,10 @@
     "services/clients/llm_client.py",
     "services/data/fetchers/news.py",
     "services/data/fetchers/serper_errors.py",
+    "services/data/stores/source_health.py",
     "src/backend/shared/config/settings/__init__.py"
    ],
-   "lines": 460,
+   "lines": 467,
    "owner": "M2.4",
    "path": "services/background/macro_news_fetcher.py"
   },
@@ -2831,9 +2838,10 @@
   {
    "imports": [
     "core/config/settings/__init__.py",
-    "core/delivery/ops_alerts.py"
+    "core/delivery/ops_alerts.py",
+    "services/data/stores/source_health.py"
    ],
-   "lines": 403,
+   "lines": 414,
    "owner": "M1.5",
    "path": "services/clients/llm_failures.py"
   },
@@ -2842,9 +2850,10 @@
     "core/config/settings/__init__.py",
     "services/data/context/fetch_result.py",
     "services/data/stores/api_usage.py",
+    "services/data/stores/source_health.py",
     "src/backend/shared/config/settings/__init__.py"
    ],
-   "lines": 226,
+   "lines": 229,
    "owner": "M2.4",
    "path": "services/clients/tavily_fetcher.py"
   },
@@ -2931,9 +2940,10 @@
     "core/config/settings/__init__.py",
     "core/intelligence/rl/nse_calendar.py",
     "services/data/fetchers/nse_client.py",
-    "services/data/stores/eod_store.py"
+    "services/data/stores/eod_store.py",
+    "services/data/stores/source_health.py"
    ],
-   "lines": 229,
+   "lines": 237,
    "owner": "M2.1",
    "path": "services/data/fetchers/bhavcopy.py"
   },
@@ -2990,18 +3000,20 @@
     "core/ipo/calendar.py",
     "core/ipo/signals.py",
     "services/data/fetchers/ipo_bids.py",
-    "services/data/fetchers/nse_client.py"
+    "services/data/fetchers/nse_client.py",
+    "services/data/stores/source_health.py"
    ],
-   "lines": 410,
+   "lines": 413,
    "owner": "M8.1",
    "path": "services/data/fetchers/ipo.py"
   },
   {
    "imports": [
     "services/data/fetchers/ipo_offer.py",
-    "services/data/fetchers/nse_client.py"
+    "services/data/fetchers/nse_client.py",
+    "services/data/stores/source_health.py"
    ],
-   "lines": 194,
+   "lines": 201,
    "owner": "M8.1",
    "path": "services/data/fetchers/ipo_bids.py"
   },
@@ -3023,9 +3035,10 @@
   {
    "imports": [
     "core/config/settings/__init__.py",
-    "services/data/context/fetch_result.py"
+    "services/data/context/fetch_result.py",
+    "services/data/stores/source_health.py"
    ],
-   "lines": 429,
+   "lines": 432,
    "owner": "M2.4",
    "path": "services/data/fetchers/macro.py"
   },
@@ -3042,10 +3055,11 @@
     "services/data/context/fetch_result.py",
     "services/data/fetchers/serper_errors.py",
     "services/data/stores/api_usage.py",
+    "services/data/stores/source_health.py",
     "src/backend/shared/config/settings/__init__.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py"
    ],
-   "lines": 558,
+   "lines": 568,
    "owner": "M2.4",
    "path": "services/data/fetchers/news.py"
   },
@@ -3219,9 +3233,10 @@
   {
    "imports": [
     "core/config/settings/__init__.py",
-    "services/data/stores/console_archive.py"
+    "services/data/stores/console_archive.py",
+    "services/data/stores/source_health.py"
    ],
-   "lines": 869,
+   "lines": 906,
    "owner": "M12.5",
    "path": "services/data/stores/log_store.py"
   },
@@ -3249,6 +3264,16 @@
    "lines": 357,
    "owner": "M3.1",
    "path": "services/data/stores/score_store.py"
+  },
+  {
+   "imports": [
+    "core/config/settings/__init__.py",
+    "core/ops/error_backlog.py",
+    "services/data/stores/log_store.py"
+   ],
+   "lines": 334,
+   "owner": "M12.5",
+   "path": "services/data/stores/source_health.py"
   },
   {
    "imports": [],
@@ -3707,7 +3732,7 @@
    "imports": [
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 1274,
+   "lines": 1282,
    "owner": "M1.3",
    "path": "src/backend/shared/config/settings/base.py"
   },
@@ -10603,17 +10628,21 @@
     {
      "code": [
       "services/data/stores/log_store.py::SQLiteLogHandler",
+      "services/data/stores/source_health.py::record_source_result",
+      "services/data/stores/source_health.py::record_signature",
       "services/data/stores/console_archive.py::ConsoleArchiveHandler",
       "services/data/stores/console_archive.py::compress_finished_days",
       "services/data/stores/console_archive.py::mask"
      ],
      "config": [
       "logging.console_archive.enabled",
-      "logging.console_archive.warn_above_mb"
+      "logging.console_archive.warn_above_mb",
+      "ops.source_health_enabled"
      ],
      "files": [
       "services/data/stores/log_store.py",
-      "services/data/stores/console_archive.py"
+      "services/data/stores/console_archive.py",
+      "services/data/stores/source_health.py"
      ],
      "id": "M12.5",
      "logic": [
@@ -10627,6 +10656,15 @@
          "children": [],
          "text": "a run id on warnings logged inside a run",
          "then": true
+        },
+        {
+         "children": [],
+         "text": "each new kind of warning ─► error_signatures; the first run knows the last 30 days",
+         "then": true
+        },
+        {
+         "children": [],
+         "text": "each live call to an outside source ─► source_health_day: worked or failed, per day\n(a cached value is not a call); nothing alerts on either yet"
         },
         {
          "children": [],
@@ -10672,7 +10710,8 @@
      "name": "Logs",
      "python_files": [
       "services/data/stores/console_archive.py",
-      "services/data/stores/log_store.py"
+      "services/data/stores/log_store.py",
+      "services/data/stores/source_health.py"
      ],
      "summary": "what happened, kept"
     }
@@ -11491,7 +11530,7 @@
   ]
  },
  "stamp": {
-  "commit": "b721e7f2be6f51e5e6c92bd2421d4c383c360103",
+  "commit": "86b75224a920a1a68d5548c4c79ed216e1c7a36b",
   "uncommitted_code": true
  },
  "stores": [
@@ -12544,6 +12583,12 @@
    "default_source": "config.yaml",
    "env": null,
    "key": "observability.data_health_essential_sections"
+  },
+  {
+   "default": true,
+   "default_source": "config.yaml",
+   "env": null,
+   "key": "ops.source_health_enabled"
   },
   {
    "default": {

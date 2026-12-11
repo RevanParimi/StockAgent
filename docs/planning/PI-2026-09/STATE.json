@@ -9,8 +9,8 @@
     "production_modified": false
   },
   "active_task": null,
-  "next_task": "SA-040",
-  "next_phase": "11 Dec (1211-1545-p5): SA-033 done (light): production's package versions are locked (requirements.lock; evidence/SA-033-implementation.md), committed, not pushed (next window Sat 12 Dec 00:10, with FIX-020 and FIX-022). NEXT: from Sat 12 Dec first FIX-064-W1 (b) after 08:05, FIX-063-W1, FIX-061-W1; then SA-040. After the push is live: SA-033-W1 (build log and pip freeze against the lock); FIX-020's line in config/decision_changes.yaml (evidence/FIX-020-review.md, end); FIX-020-W1 and FIX-022-W1 from Sun 13.",
+  "next_task": "SA-034",
+  "next_phase": "11 Dec (1211-1811-p1): SA-040 done, committed, not pushed (with FIX-020, FIX-022, OPS-007, SA-033; window Sat 12 00:10). From Sat 12: FIX-064-W1 (b) after 08:05, FIX-063-W1, FIX-061-W1. After that push: SA-033-W1, FIX-020's line in config/decision_changes.yaml; FIX-020-W1 and FIX-022-W1 from Sun 13. SA-040-W1 from 15 Dec. NEXT story: SA-034 (alerts on SA-040's counts; read B-266 to B-269 first).",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "B-103-W1", "story": "B-103", "due_ist": "Wed 30 Dec 2026 (the owner, 10 Dec 2026: \"check somewhere at 30 or 31st December\"); deadline Thu 31 Dec 2026 18:00 IST, before the 23:00 holiday refetch", "status": "pending", "check": "Read-only, at the owner's standing word (CLAUDE.md section 9): (a) has NSE published its 2027 trading holidays (nseindia.com holiday page or its API); (b) production's data/nse_holidays.json '2027' entry, by count of dates (6 = only the fixed national dates). Pass: the list is published and the decision-path card adding it to the built-in list (B-103's fix) is queued, or the file already holds the moveable dates. Not published by 31 Dec: record it, and B-103's 1 Jan trigger makes the card.", "trigger": "The owner, 10 Dec 2026, answering HANDOFF 'Waits for you'", "record_in": "docs/planning/PI-2026-09/BACKLOG.md (B-103)"},
@@ -420,6 +420,15 @@
       "check": "Needs eyes, the owner: guide 11-R on a phone and a desktop as the test member (open the app twice). Pass: the navigation is exactly Today, Portfolio, Ideas and Ask; Ideas lists ideas with a price we would pay and a close at or below which we do not buy, and no button that buys or drops; each holding with a case shows Why, What would change our mind and What happens next; the lines saying what Buy, Hold, Add, Trim, Exit and Switch mean are there; no screen shows verdict, conviction, agent take, shelf or regime. Read-only alternative for the deploy itself: GET /sw.js names VERSION v15 and GET /ideas.jsx is not the HTML page. A miss becomes a BACKLOG entry, or a card if it misleads a decision.",
       "trigger": "The owner's next look at the app after the deploy; the first continue after the deploy reads /sw.js and /ideas.jsx read-only and records them.",
       "record_in": "docs/planning/PI-2026-09/evidence/PR-010-implementation.md (a 'Production' section) and STATE/HANDOFF"
+    },
+    {
+      "id": "SA-040-W1",
+      "story": "SA-040",
+      "due_ist": "after the deploy that carries SA-040 (the 00:10 window of Sat 12 Dec at the earliest) and one trading day after it: from Tue 15 Dec 2026; deadline Tue 22 Dec 2026",
+      "status": "pending",
+      "check": "In the container (railway ssh from StockAgent, piped script, logging off), print counts and types only: (a) `services.data.stores.source_health.source_health(3)`: day, source, ok, fail, last_error_type; (b) `new_signatures(<the deploy's time>)`: how many, then per row logger, error_type, count and the signature. The first call of (b) also loads the 30 days of app_logs as already known (a write to telemetry.db, a few seconds). Pass: (a) a trading day has a row with ok > 0 for yfinance and openrouter, and no source reads all-fail whose fetch the logs show working; (b) the list is short (under 50 for a day), holds no routine warning that was already in the 30 days before, and no stored signature holds an email address, a URL path, a token or a user id. Fail: a FIX card; rollback is `ops.source_health_enabled: false`.",
+      "trigger": "The first continue on or after 15 Dec (the owner's beta grant of 9 Dec covers the one write, CLAUDE.md section 9).",
+      "record_in": "docs/planning/PI-2026-09/evidence/SA-040-implementation.md (a 'Production' section) and STATE/HANDOFF"
     }
   ],
   "status_definitions": {
@@ -5005,14 +5014,16 @@
       "points": 3,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "done",
+      "lane": "light",
+      "review_lane": "light: operations telemetry (no buy, sell, size, grade, ledger or access change); accepted without a fresh-session review on the full suite, the guards and two Opus checks",
       "depends_on": [],
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/SA-040-implementation.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
-        "status": "not_started",
-        "evidence": null
+        "status": "pending_deployment",
+        "evidence": "SA-040-W1: from 15 Dec, a trading day's source rows and a short, clean list of new warning signatures."
       },
       "blocked_reason": null
     },
@@ -6191,9 +6202,55 @@
       "production_verification": {"status": "not_applicable", "evidence": "Read-only research: 3,010 Serper searches (credits 26,364 to 23,359), no model call, nothing written in production."},
       "blocked_reason": null,
       "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
+    },
+    {
+      "id": "UI-1",
+      "title": "Screenshots of every main screen at phone and PC size, with design, Lighthouse and axe-core checks",
+      "story": "docs/planning/PI-2026-09/stories/UI-1.md",
+      "sprint": "routed",
+      "points": 5,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner, 9 Dec 2026 (code-server CLAUDE.md section 9); the owner's inbox, 11 Dec 2026: file it in STATE and queue it after the planned work.",
+      "depends_on": [],
+      "lane": "light",
+      "review_lane": "light: autopilot tooling (no buy, sell, size, grade, ledger or access change)",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "Box tooling; nothing deploys."
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "CTX-1",
+      "title": "Research: fit the context-cost model to the harness log; the square-root reset hypothesis on paper",
+      "story": "docs/planning/PI-2026-09/stories/CTX-1.md",
+      "sprint": "routed",
+      "points": 3,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner, 9 Dec 2026 (code-server CLAUDE.md section 9); the owner's inbox, 11 Dec 2026: file it in STATE and queue it after the planned work.",
+      "depends_on": [],
+      "lane": "light",
+      "review_lane": "light: read-only research (no live change)",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "Read-only research; nothing deploys."
+      },
+      "blocked_reason": null
     }
   ],
   "history": [
+    {"date": "2026-12-11", "event": "SA-040 DONE (light, autopilots 1211-1654-p6 and 1211-1811-p1, Sonnet 5.5 with two Opus checks; evidence/SA-040-implementation.md): daily ok/fail counts for 11 outside sources and one row per new kind of warning, in telemetry.db. Not pushed yet. B-266 to B-269."},
+    {"date": "2026-12-11", "event": "UI-1 and CTX-1 filed from the owner's inbox (P2, light), queued after the planned work (autopilot 1211-1811-p1)."},
     {"date": "2026-12-11", "event": "SA-033 DONE (light, autopilot 1211-1545-p5, Sonnet 5.5 with an Opus check; evidence/SA-033-implementation.md): requirements.lock holds production's versions, read 11 Dec; image, CI and setup install through it; base image pinned by digest; check_lock.py guards it. Full suite passed on Python 3.11 built from the lock. B-265 filed. Not pushed yet; SA-033-W1 after the deploy."},
     {"date": "2026-12-11", "event": "FIX-022 DONE: fresh review accepted 147347a8 (autopilot 1211-1502-p4, Opus 5.5; evidence/FIX-022-review.md), merged as 618a3420, not pushed yet. A second calculation agrees on 3,000 random ledgers; 4,456 damaged results, none wrong and uncounted; 14 of 16 deliberate faults caught, the other two change nothing. B-264 filed: the weekly report's buy-backs read the ledger by date. FIX-022-W1 from 13 Dec."},
     {"date": "2026-12-11", "event": "FIX-022 review_required: 147347a8 on story/FIX-022; the tax estimate prices each purchase at its own cost, oldest first, and falls back to the average, counted, where the purchases on record do not explain it; changed codes keep their lots; a CSV import with a missing rate writes nothing. 24 tests, proof 0 not proven, full suite PASS. Production read: no tax either way; 4 stocks not held listed open buy charges, 0 with the new code; watch FIX-022-W1 on the branch (autopilot 1211-1427-p3, Opus 5.5; evidence/FIX-022.md)."},

@@ -24,6 +24,7 @@ from datetime import date, timedelta
 import yfinance as yf
 
 from core.config import settings
+from services.data.stores.source_health import observed_download
 
 logger = logging.getLogger(__name__)
 
@@ -61,7 +62,8 @@ def _fetch_latest(yf_ticker: str) -> dict[str, float]:
     end = date.today()
     start = end - timedelta(days=_LOOKBACK_DAYS + 10)
     try:
-        df = yf.download(
+        df = observed_download(
+            yf.download,
             yf_ticker,
             start=start.isoformat(),
             end=end.isoformat(),
@@ -355,7 +357,8 @@ def _format_macro(inr: dict, crude: dict, commodities: dict, rbi: dict) -> str:
 
 def _yahoo_daily_bars(ticker: str):
     """About a fortnight of Yahoo daily bars, indexed in the exchange's zone."""
-    return yf.Ticker(ticker).history(period="10d", interval="1d", auto_adjust=False)
+    return observed_download(yf.Ticker(ticker).history,
+                             period="10d", interval="1d", auto_adjust=False)
 
 
 def _closes_by_date(df) -> list[tuple[date, float]]:

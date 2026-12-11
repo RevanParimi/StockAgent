@@ -18,6 +18,7 @@ from datetime import date, timedelta
 
 from backend.shared.config.settings.loader import cfg
 from core.intelligence.rl.nse_calendar import is_trading_day
+from services.data.stores.source_health import observed_download
 
 logger = logging.getLogger(__name__)
 
@@ -49,8 +50,8 @@ def _fetch_index_bars(ticker: str, start: date, end: date) -> dict[date, float] 
     None on any failure."""
     try:
         import yfinance as yf
-        frame = yf.download(ticker, start=start.isoformat(),
-                            end=(end + timedelta(days=1)).isoformat(),
+        frame = observed_download(yf.download, ticker, start=start.isoformat(),
+                                  end=(end + timedelta(days=1)).isoformat(),
                             progress=False, auto_adjust=True)
         return _closes_from_frame(frame)
     except Exception as exc:
@@ -94,7 +95,8 @@ def _fetch_index_close(ticker: str, d: date) -> float | None:
     """
     try:
         import yfinance as yf
-        frame = yf.download(
+        frame = observed_download(
+            yf.download,
             ticker,
             start=(d - timedelta(days=_FETCH_WINDOW_DAYS)).isoformat(),
             end=(d + timedelta(days=1)).isoformat(),

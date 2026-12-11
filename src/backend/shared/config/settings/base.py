@@ -173,6 +173,14 @@ WITNESS_PING_URL: str = cfg("ops.witness.ping_url", fallback="https://hc-ping.co
 WITNESS_TIMEOUT_SECONDS: float = float(cfg("ops.witness.timeout_seconds", fallback=3))
 WITNESS_CHECKS: dict = dict(cfg("ops.witness.checks", fallback=None) or {})
 
+# SA-040: per-source fetch health and new kinds of warning
+# (services/data/stores/source_health.py).
+SOURCE_HEALTH_ENABLED: bool = bool(cfg("ops.source_health_enabled", fallback=True))
+SOURCE_HEALTH_SOURCES: list = list(cfg("ops.source_health.sources", fallback=None) or [])
+SOURCE_HEALTH_LOGGERS: list = list(cfg("ops.source_health.signature_loggers", fallback=None) or [])
+SOURCE_HEALTH_SEED_DAYS: int = int(cfg("ops.source_health.seed_days", fallback=30))
+SOURCE_HEALTH_KNOWN_NOISE: list = list(cfg("ops.source_health.known_noise", fallback=None) or [])
+
 # ---------------------------------------------------------------------------
 # Output
 # ---------------------------------------------------------------------------

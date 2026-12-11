@@ -64,6 +64,7 @@ import logging
 
 from services.data.fetchers.ipo_offer import parse_issue_size_cr
 from services.data.fetchers.nse_client import nse_session
+from services.data.stores.source_health import record_source_result
 
 logger = logging.getLogger(__name__)
 
@@ -188,7 +189,13 @@ def fetch_bid_ladder(symbol: str, issue_price: float | None = None) -> dict | No
                             params={"symbol": symbol, "series": "EQ"})
             out = parse_bid_ladder(resp.json(), issue_price)
             out["symbol"] = symbol          # payload's companyName is unreliable
+            # an answer with no total in it carries yesterday's figures forward:
+            # not a success (SA-040)
+            read = any((out.get(k) or {}).get("total") is not None
+                       for k in ("combined", "nse_only"))
+            record_source_result("nse.bid_ladder", read, None if read else "empty")
             return out
     except Exception as exc:
+        record_source_result("nse.bid_ladder", False, exc)
         logger.warning("[ipo_bids] fetch failed for %s (non-fatal): %s", symbol, exc)
         return None

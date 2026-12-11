@@ -26,6 +26,7 @@ import pandas as pd
 import yfinance as yf
 
 from core.config import settings
+from services.data.stores.source_health import observed_download
 
 logger = logging.getLogger(__name__)
 
@@ -107,8 +108,8 @@ def _price_history(ticker: str, years: int,
         exc: Exception | None = None
         for attempt in range(3):
             try:
-                df = yf.download(
-                    sym, start=start.isoformat(), end=end.isoformat(),
+                df = observed_download(
+                    yf.download, sym, start=start.isoformat(), end=end.isoformat(),
                     progress=False, auto_adjust=True,
                 )
                 if not df.empty:
@@ -331,8 +332,8 @@ def get_peer_correlation(
     start = end - timedelta(days=period_days + 30)
 
     try:
-        data = yf.download(
-            [yf_ticker, index_ticker],
+        data = observed_download(
+            yf.download, [yf_ticker, index_ticker],
             start=start.isoformat(),
             end=end.isoformat(),
             progress=False,

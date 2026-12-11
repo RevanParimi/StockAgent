@@ -185,7 +185,7 @@ money:
     M12.2: {lines: 4, why: "keeps the error backlog"}
     M12.3: {lines: 16, why: "warns about providers, failures and jobs gone silent"}
     M12.4: {lines: 7, why: "copies the data and tests the copy"}
-    M12.5: {lines: 10, why: "keeps the logs"}
+    M12.5: {lines: 12, why: "keeps the logs, and counts which outside sources worked"}
 # The product's own words (ATLAS-8): shown where a text first uses one, on hover and on focus.
 # The build checks each source against the model as it does the written parts.
 glossary:

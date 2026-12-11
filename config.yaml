@@ -193,6 +193,30 @@ watchdog:
 # Railway variable, never this file). Runbook: docs/modules/M12-witness-runbook.md.
 # ROLLBACK LINE: unset HC_PING_KEY. Nothing else reads this block.
 ops:
+  # SA-040: telemetry.db counts, per day, each outside source's live calls that
+  # worked and failed (source_health_day), and keeps one row per new kind of
+  # warning (error_signatures). Nothing alerts on them yet (SA-034 will).
+  # ROLLBACK LINE: source_health_enabled: false. Nothing is then recorded;
+  # app_logs and every fetch work as before.
+  source_health_enabled: true
+  source_health:
+    sources:                          # the fixed list; any other name is not stored
+      - nse.bid_ladder
+      - nse.calendar                  # the IPO lists (past, current, upcoming)
+      - nse.bhavcopy
+      - yfinance                      # price downloads; company-info reads are not counted
+      - openrouter
+      - tavily
+      - serper
+      - newsapi
+      - smtp
+      - resend
+      - webpush
+    signature_loggers: [core, services, src, backend, scripts, tools, __main__, yfinance, apscheduler, uvicorn]
+    seed_days: 30                     # this much of app_logs before the rollout is "already known"
+    known_noise:                      # a message holding every part of one line is never "new"
+      - ["^CNXAUTO", "possibly delisted"]       # Yahoo has no data for these two indices
+      - ["^CNXENERGY", "possibly delisted"]
   witness:
     ping_url: "https://hc-ping.com"   # Healthchecks.io's ping host; a self-hosted one works alike
     timeout_seconds: 3                # one try per ping, on the witness's own thread

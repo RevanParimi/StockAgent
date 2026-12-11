@@ -315,6 +315,15 @@ def _feed_streak(success: bool) -> None:
         logger.debug("[llm] failure streak not fed (non-fatal): %s", type(exc).__name__)
 
 
+def _record_health(ok: bool, error_class: str | None = None) -> None:
+    """SA-040: count this call for `openrouter`. Never raises."""
+    try:
+        from services.data.stores.source_health import record_source_result
+        record_source_result("openrouter", ok, error_class)
+    except Exception as exc:
+        logger.debug("[llm] source health not recorded (non-fatal): %s", type(exc).__name__)
+
+
 def note_failure(failure: LLMFailure) -> None:
     """A failed call, seen by the observer: keep it for the caller's row, log
     its line, count it in the streak, and alert on credits. Never raises."""
@@ -324,6 +333,7 @@ def note_failure(failure: LLMFailure) -> None:
     except Exception as exc:
         logger.debug("[llm] label line failed (non-fatal): %s", type(exc).__name__)
     _feed_streak(False)
+    _record_health(False, failure.error_class)
     if failure.error_class == CREDITS:
         try:
             from core.delivery.ops_alerts import alert_llm_credits
@@ -361,6 +371,7 @@ def _after_response(response: Any, kwargs: dict) -> None:
         failure = classify_response(response, _model_of(kwargs))
         if failure is None:
             _feed_streak(True)
+            _record_health(True)
         else:
             note_failure(failure)
     except Exception as err:

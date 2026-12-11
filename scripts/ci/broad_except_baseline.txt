@@ -114,7 +114,6 @@ services/data/stores/analysis_logger.py | _fetch_price | #0
 services/data/stores/atlas_store.py | _reset_for_tests | #0
 services/data/stores/chat_session_store.py | _reset_for_tests | #0
 services/data/stores/job_outcomes.py | load_job_outcomes | #0
-services/data/stores/log_store.py | SQLiteLogHandler.emit | #0
 services/data/stores/log_store.py | log_app_record | #0
 services/data/stores/user_store.py | _check_password | #0
 services/scheduler/python/scheduler.py | AutomobileScheduler._build_scheduler | #0

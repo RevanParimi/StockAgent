@@ -41,6 +41,7 @@ from zoneinfo import ZoneInfo
 import requests
 
 from services.data.fetchers.serper_errors import log_serper_failure
+from services.data.stores.source_health import record_source_result
 
 logger = logging.getLogger(__name__)
 
@@ -258,7 +259,7 @@ class MacroNewsFetcher:
             if redirects:
                 logger.info("[MacroFetcher] %d of %d results for '%s' left out: Google redirect link",
                             redirects, len(items), query)
-            return [
+            found = [
                 {
                     "source":         "serper_news",
                     "title":          item.get("title", ""),
@@ -271,7 +272,10 @@ class MacroNewsFetcher:
                 for item in items
                 if item.get("title") and not is_google_link(item.get("link"))
             ]
+            record_source_result("serper", True)
+            return found
         except Exception as exc:
+            record_source_result("serper", False, exc)
             log_serper_failure(exc, search="macro", query=query, key=key)
             return []
 
@@ -295,7 +299,7 @@ class MacroNewsFetcher:
             )
             resp.raise_for_status()
             articles = resp.json().get("articles", [])
-            return [
+            found = [
                 {
                     "source":         "newsapi_headlines",
                     "title":          a.get("title", ""),
@@ -308,7 +312,10 @@ class MacroNewsFetcher:
                 for a in articles
                 if a.get("title") and "[Removed]" not in (a.get("title", ""))
             ]
+            record_source_result("newsapi", True)
+            return found
         except Exception as exc:
+            record_source_result("newsapi", False, exc)
             logger.warning("[MacroFetcher] NewsAPI top-headlines failed: %s", exc)
             return []
 

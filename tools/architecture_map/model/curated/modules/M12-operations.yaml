@@ -120,15 +120,22 @@ submodules:
     files:
       - services/data/stores/log_store.py
       - services/data/stores/console_archive.py
+      - services/data/stores/source_health.py
     code: ["services/data/stores/log_store.py::SQLiteLogHandler",
+           "services/data/stores/source_health.py::record_source_result",
+           "services/data/stores/source_health.py::record_signature",
            "services/data/stores/console_archive.py::ConsoleArchiveHandler",
            "services/data/stores/console_archive.py::compress_finished_days",
            "services/data/stores/console_archive.py::mask"]
-    config: [logging.console_archive.enabled, logging.console_archive.warn_above_mb]
+    config: [logging.console_archive.enabled, logging.console_archive.warn_above_mb,
+             ops.source_health_enabled]
     logic: |
       every log record, one setup for every entry point (configure_logging)
         WARNING+ ─► telemetry.db app_logs (beside model calls, run summaries, data health)
         > a run id on warnings logged inside a run
+        > each new kind of warning ─► error_signatures; the first run knows the last 30 days
+        each live call to an outside source ─► source_health_day: worked or failed, per day
+        | (a cached value is not a call); nothing alerts on either yet
         INFO+ ─► data/logs/console/<IST day>.log on the volume (LOG-1), with uvicorn's
         | access log and every Python warning
         > secrets and email addresses masked before a line is written

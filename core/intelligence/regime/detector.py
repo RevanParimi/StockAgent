@@ -61,6 +61,7 @@ import pandas as pd
 from core.config import settings
 from core.intelligence.regime.state import severity
 from core.schemas.feedback import RegimeSnapshot
+from services.data.stores.source_health import observed_download
 
 logger = logging.getLogger(__name__)
 
@@ -202,7 +203,7 @@ class RegimeDetector:
         `last_day`. A close that is not a number is dropped."""
         try:
             import yfinance as yf
-            df = yf.Ticker(ticker).history(period=period)
+            df = observed_download(yf.Ticker(ticker).history, period=period)
         except Exception as exc:
             logger.warning("[RegimeDetector] %s fetch failed: %s", ticker, exc)
             return None

@@ -29,6 +29,7 @@ data_health : one row per run describing what that run actually received —
 job_runs  : one row per scheduled job run (SA-036): when it was due, started
             and finished, its status (ok / partial / failed / skipped_by_gate),
             expected and produced counts, the error class and the deploy.
+source_health_day, error_signatures : SA-040, written by source_health.py.
 budget_readings : one row per read of a provider's balance (SA-035): what
             is left under the key's limit and what it has used; a failed
             read is `dark`, with nothing left recorded as unknown, never 0.
@@ -260,6 +261,31 @@ CREATE TABLE IF NOT EXISTS budget_readings (
     error_type    TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_budget_readings ON budget_readings (provider, ts);
+
+-- SA-040 — per (IST day, source), the live calls that worked and failed.
+CREATE TABLE IF NOT EXISTS source_health_day (
+    day             TEXT NOT NULL,
+    source          TEXT NOT NULL,
+    ok              INTEGER NOT NULL DEFAULT 0,
+    fail            INTEGER NOT NULL DEFAULT 0,
+    last_ok_at      TEXT,
+    last_fail_at    TEXT,
+    last_error_type TEXT,
+    PRIMARY KEY (day, source)
+);
+
+-- SA-040 — one row per shape of WARNING+ message. seeded = 1: already known
+-- (loaded from app_logs on the first run, or configured noise), never "new".
+CREATE TABLE IF NOT EXISTS error_signatures (
+    logger     TEXT NOT NULL,
+    sig        TEXT NOT NULL,
+    error_type TEXT,
+    first_seen TEXT NOT NULL,
+    last_seen  TEXT NOT NULL,
+    count      INTEGER NOT NULL DEFAULT 0,
+    seeded     INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (logger, sig)
+);
 """
 
 
@@ -779,8 +805,19 @@ class SQLiteLogHandler(logging.Handler):
         if record.name == __name__:
             return  # never log our own warnings back into ourselves
         try:
-            log_app_record(record.levelname, record.name, self.format(record))
-        except Exception:
+            message = self.format(record)
+        except Exception:  # swallow-ok: a log handler; logging the failure would recurse
+            return
+        try:
+            # SA-040, first: its history load reads the app_logs rows older
+            # than the first signature, and this record is not one of them.
+            from services.data.stores import source_health
+            source_health.record_signature(record, message)
+        except Exception:  # swallow-ok: the app_logs row below is still written
+            pass
+        try:
+            log_app_record(record.levelname, record.name, message)
+        except Exception:  # swallow-ok: a log handler; logging the failure would recurse
             pass
 
 

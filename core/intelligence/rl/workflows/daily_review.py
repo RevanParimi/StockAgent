@@ -79,6 +79,7 @@ from core.intelligence.rl.agents.thesis_reviewer import ThesisReviewer, THESIS_R
 from core.intelligence.rl.workflows.generate_forecast import regenerate_envelope
 from core.intelligence.rl.workflows.sector_router import get_sector_weights
 from services.data.stores.log_store import configure_logging
+from services.data.stores.source_health import observed_download
 
 # E1: one setup for every entry point. Idempotent, so importing this module
 # from the API server (which has already configured) is a no-op rather than a
@@ -257,7 +258,8 @@ def _fetch_session_close(ticker: str, target_date: date) -> SessionClose:
 
     # Attempt 1: yf.download() — handles crumb refresh automatically
     try:
-        df = yf.download(yf_sym, start=start, end=end, progress=False, auto_adjust=True)
+        df = observed_download(yf.download, yf_sym, start=start, end=end,
+                               progress=False, auto_adjust=True)
         yf_close, yf_date = _extract(df)
         if yf_close is None:
             logger.debug("[daily_review] yf.download() returned empty for %s on %s", yf_sym, target_date)
@@ -269,7 +271,8 @@ def _fetch_session_close(ticker: str, target_date: date) -> SessionClose:
     if yf_close is None:
         bse_sym = f"{symbol_root(yf_sym)}.BO"
         try:
-            df = yf.download(bse_sym, start=start, end=end, progress=False, auto_adjust=True)
+            df = observed_download(yf.download, bse_sym, start=start, end=end,
+                                   progress=False, auto_adjust=True)
             yf_close, yf_date = _extract(df)
             if yf_close is not None:
                 logger.debug("[daily_review] Used .BO fallback price for %s", ticker)

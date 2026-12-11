@@ -10,7 +10,7 @@
   },
   "active_task": "FIX-022",
   "next_task": "FIX-022",
-  "next_phase": "11 Dec (1211-1418-p2): FIX-022 IN PROGRESS, decision path, handed over again at the context budget. Code and 23 tests written, uncommitted on story/FIX-022 (files in evidence/FIX-022.md). NEXT: its 'Next steps' 1 to 6: read the diff, documents, map, guards, full suite, commit to the branch, proof, stop at review_required. FIX-064-W1 (b) from Sat 12 Dec 08:05. After the push is live: FIX-020's line in config/decision_changes.yaml (evidence/FIX-020-review.md, end), FIX-020-W1 from Sun 13. FIX-063-W1, FIX-061-W1 from Sat 12.",
+  "next_phase": "11 Dec (1211-1427-p3): FIX-022 (decision path) built, waits for its fresh review: 147347a8 on story/FIX-022, local; suite, proof and guards pass (evidence/FIX-022.md, 'Review input' and 'For the fresh review'). NEXT: that review (Opus, a new session). FIX-064-W1 (b) from Sat 12 Dec 08:05; FIX-063-W1, FIX-061-W1 from Sat 12. After the push is live: FIX-020's line in config/decision_changes.yaml (evidence/FIX-020-review.md, end), FIX-020-W1 from Sun 13. PR-020, PR-019, PR-044 wait for the 14 Dec review.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "B-103-W1", "story": "B-103", "due_ist": "Wed 30 Dec 2026 (the owner, 10 Dec 2026: \"check somewhere at 30 or 31st December\"); deadline Thu 31 Dec 2026 18:00 IST, before the 23:00 holiday refetch", "status": "pending", "check": "Read-only, at the owner's standing word (CLAUDE.md section 9): (a) has NSE published its 2027 trading holidays (nseindia.com holiday page or its API); (b) production's data/nse_holidays.json '2027' entry, by count of dates (6 = only the fixed national dates). Pass: the list is published and the decision-path card adding it to the built-in list (B-103's fix) is queued, or the file already holds the moveable dates. Not published by 31 Dec: record it, and B-103's 1 Jan trigger makes the card.", "trigger": "The owner, 10 Dec 2026, answering HANDOFF 'Waits for you'", "record_in": "docs/planning/PI-2026-09/BACKLOG.md (B-103)"},
@@ -4945,7 +4945,7 @@
       "points": 2,
       "priority": "P2",
       "scope": "planned",
-      "status": "in_progress",
+      "status": "review_required",
       "origin": "SA-048's fresh review 2026-10-31 (session stockagent-main-23 [ac9d57]; evidence/SA-048-review.md findings M1 medium, L1, L2 and I1)",
       "depends_on": [],
       "sequencing_note": "Routing delegated (owner, 2026-10-13). Placed after FIX-020 at the end of the routed queue, so the owner's product order is unchanged. Revisit trigger: move it ahead before the first sale of a position whose ledger lots sit on both sides of the 12-month line at different prices (needs a lot over 12 months old; the review read no production ledger).",
@@ -6193,6 +6193,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-11", "event": "FIX-022 review_required: 147347a8 on story/FIX-022; the tax estimate prices each purchase at its own cost, oldest first, and falls back to the average, counted, where the purchases on record do not explain it; changed codes keep their lots; a CSV import with a missing rate writes nothing. 24 tests, proof 0 not proven, full suite PASS. Production read: no tax either way; 4 stocks not held listed open buy charges, 0 with the new code; watch FIX-022-W1 on the branch (autopilot 1211-1427-p3, Opus 5.5; evidence/FIX-022.md)."},
     {"date": "2026-12-11", "event": "FIX-022 still in progress (autopilot 1211-1418-p2, Opus 5.5): identity moves, the CSV import, the config comment and 23 tests written (21 of the first 22 fail on main's code), uncommitted on story/FIX-022; documents, guards, full suite and proof not started; handed over at the context budget (evidence/FIX-022.md)."},
     {"date": "2026-12-11", "event": "FIX-022 in progress, decision path (autopilot 1211-1410-p1, Opus 5.5): the tax estimate priced lot by lot, uncommitted on story/FIX-022 (costs.py); no tests yet; handed over at the context budget (evidence/FIX-022.md). FIX-064-W1 read in production: (a) passed; (b) had no closed issue to judge, read again from Sat 12 Dec."},
     {"date": "2026-12-11", "event": "OPS-007 filed and DONE (owner's request, manual session, light, no fresh review): a test run now clears the temp folders of killed runs that are a day old (45 of them, 2.6 GB, were deleted by hand first); two tests fail without it. On the box, the cache sweep also covers /tmp (owner's word)."},

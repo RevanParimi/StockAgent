@@ -1,0 +1,93 @@
+{
+  "story": "FIX-022",
+  "baseline": "6ccab95c",
+  "revision": "147347a8",
+  "hash_convention": "git blob bytes after .gitattributes normalization (CRLF->LF for text, binary unchanged); verify with scripts/docs/kt_manifest.py verify",
+  "files": [
+    {
+      "path": "config.yaml",
+      "git_blob": "b7f4df5dc9fbf294cb8f63c4639ceeaefc082739",
+      "sha256": "848ffe7bdc6fa45d9026ae695d4e2e6f0c8b8d950a57f4bdee58f06bb3e21689"
+    },
+    {
+      "path": "config/milestones.yaml",
+      "git_blob": "2da6251b5fea836534852bea82c2f8a8b429b5a4",
+      "sha256": "d6863113cd1c64b4c8ff63f6faf79c9caf2fdf5cde5c6fa027897c4018d283a6"
+    },
+    {
+      "path": "core/portfolio/costs.py",
+      "git_blob": "c650d750058b9fd4db12e8c9c56777d77e6cdb9f",
+      "sha256": "7adb9e7b9b0b3017e25c4c0cf072d8c0d45a8780c1fcf5d342244b8b61bc477a"
+    },
+    {
+      "path": "core/portfolio/identity_reconcile.py",
+      "git_blob": "501da8dfd8b58a27307c275bf15bc19403ffd3cc",
+      "sha256": "6819adb1588fc7d8e4de814593c41a97bd1d2eedda658618318303d4e89c68be"
+    },
+    {
+      "path": "core/portfolio/store.py",
+      "git_blob": "10579f6e93aaf3ae8313e634205eda22b3a39d11",
+      "sha256": "7a5041d125aa5e95309dc4b6bcb1e46c2fa7f3c8ef22d55810c25935bb4151cc"
+    },
+    {
+      "path": "docs/AUTOPILOT_GUIDE.md",
+      "git_blob": "f0a0c9994e68bf42472a5fd17e4303e5d55898a4",
+      "sha256": "773375d1dfb2afe14961585cc81e39374e83fb1a28dfc79fddab55e792fc2ce2"
+    },
+    {
+      "path": "docs/TEAM_TESTING_GUIDE.md",
+      "git_blob": "100bd1238aab76de6154b95892d77d67698cc49c",
+      "sha256": "ff02234eedac654a9d6cf49274646d02da92b7020fd8635f6cccb9c25359a8e7"
+    },
+    {
+      "path": "docs/TECHNICAL_DESIGN.md",
+      "git_blob": "4f3a77284a163f61338e479fe8d2195982230c4b",
+      "sha256": "78785164c13344ce19f6072a18e692c5a6dd472456768421eca1da0a2c0643e9"
+    },
+    {
+      "path": "docs/architecture-map/TREES.md",
+      "git_blob": "cc216acd883c123a0e2f2d93858a23e88db65d70",
+      "sha256": "5b9c2652ab66a2764f7842d61adbc2a1d06db49249cac43bc124ea9026794ab9"
+    },
+    {
+      "path": "docs/architecture-map/atlas.html",
+      "git_blob": "89e0707c5376f5db962a36908e53e375bc36f9ae",
+      "sha256": "b8e9c5efb93857114d2386740df24c03dd12a82797cf21e74235d05f25d64713"
+    },
+    {
+      "path": "docs/architecture-map/index.html",
+      "git_blob": "644729f38b47aaf02568f76815e331cd2dfa9f20",
+      "sha256": "310adc4a8e0838cc9875513b21cf9527b4fe366c40aa9f9f8cb2ec0e16745b23"
+    },
+    {
+      "path": "docs/architecture-map/model.json",
+      "git_blob": "69732223667b083d7b6bbe71f1be4cd92e1e3792",
+      "sha256": "7694ae4944db0f2f5c363e2c7d56e76cc2f1e0ffd0e86e1699760ce14d3fbace"
+    },
+    {
+      "path": "docs/modules/M5-portfolio.md",
+      "git_blob": "17708ddd97c370403b0f8b4c545be8517c573303",
+      "sha256": "14a9bf4f5f2137873b9c366def01f5a195f6b5a9391fe52502a1099126e3cc38"
+    },
+    {
+      "path": "docs/planning/PI-2026-09/STATE.json",
+      "git_blob": "6e39fa00aaf0c6e66794ba4189c42078e7ec5171",
+      "sha256": "616fd4d5759fcdf81c060f4f77db75e983d56ed68611c320ba6f63c597bfc7ac"
+    },
+    {
+      "path": "services/api/routes/portfolio_api.py",
+      "git_blob": "7e5322a1c3ca410b13e0dce974ad057f59debe8a",
+      "sha256": "20ea030de442e60b38d1c650dd3c464cc6da692c3c97f6610da57119fe1285bf"
+    },
+    {
+      "path": "tests/unit/test_tax_lots_fix022.py",
+      "git_blob": "47778ebbe1c167d0e6e3f011ea065935959c626e",
+      "sha256": "411c11a05571d21da091937f417ed3d72e7b5ec7c7370725271326eb67a9eb87"
+    },
+    {
+      "path": "tests/unit/test_trading_costs_sa048.py",
+      "git_blob": "e79121a54d9e9a3bf0912db825a528a697c69633",
+      "sha256": "59d4e849da3e25876a95caedbd256163c67a174875a6e4fc1e0d128158b153f4"
+    }
+  ]
+}

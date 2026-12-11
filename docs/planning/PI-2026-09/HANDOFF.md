@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-11 (night's deploy live; FIX-020 accepted, waits for the push)
+# Current handoff - 2026-12-11 (night's deploy live; FIX-020 waits for the push, FIX-022 for its review)
 
 ## Now
 
@@ -39,13 +39,13 @@
   `FIX-020-W1`, from Sun 13 Dec.
 - **OPS-007 done** ([receipt](evidence/OPS-007.md)), not pushed: a test run clears killed runs' temp
   folders. On the box, the cache sweep also covers `/tmp`.
-- **FIX-022 in progress, decision path** ([receipt](evidence/FIX-022.md)): the code and 23 tests are
-  written, **uncommitted on the branch `story/FIX-022`** (five product files, two test files, one
-  of them new). The full suite and guards have not run. **Next:** the receipt's steps 1 to 6:
-  documents, map, guards, suite, commit to the branch, then stop for the fresh review.
+- **FIX-022 built, waits for its fresh review** ([receipt](evidence/FIX-022.md)): `147347a8` on the branch
+  `story/FIX-022`, not on `main`. The tax estimate prices each purchase at its own cost, oldest first.
+  Suite, proof and guards pass. In production no tax is owed either way; 4 stocks no longer held
+  listed open buy charges, and with the new code none does. `FIX-022-W1` arrives with the merge.
 - **`FIX-064-W1`:** (a) passed 11 Dec; no IPO was closed, so read (b) from Sat 12 Dec 08:05 IST.
 - **Box restart** 11 Dec 14:03 IST, no OOM kill; the owner marked it as seen.
-- **Then:** `FIX-063-W1` and `FIX-061-W1` from Sat 12.
+- **Next:** FIX-022's fresh review (Opus, a new session). Then `FIX-063-W1` and `FIX-061-W1` from Sat 12.
   After the 14 Dec review: PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read.
 - **Watches:** `FIX-061-W1` (Portfolio p50 under 2 s) from 12 Dec. `FIX-032-W1` (your probe) to
   31 Dec.

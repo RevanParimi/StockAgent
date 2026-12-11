@@ -7,6 +7,13 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 11 Dec 2026 (autopilot 1211-0739-p10), FIX-020 accepted; word for word
+
+- **FIX-020 built, waits for a fresh review** ([receipt](evidence/FIX-020.md)): `f0b2c115` on
+  `story/FIX-020`, this box only; suite, proof and guards pass. Seven codes now NSE's, MAZDA now
+  MAZDOCK (inference), AAVAS now banking. No stock joins the daily run; cement makers get valuation
+  peers again. Its watch, `FIX-020-W1`, comes with the merge.
+
 ## Moved 11 Dec 2026 (autopilot 1211-0106-p2), after the night's deploy; word for word
 
 - **FIX-014 done** ([review](evidence/FIX-014-review.md)): above 75%, a promoter's purchase offset by the

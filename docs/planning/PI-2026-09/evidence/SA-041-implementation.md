@@ -272,3 +272,52 @@ The five new files:
    `scripts/ci/guarded_suite.py`, and `autopilot.sh proof`. Commit to the branch, manifest and digest here,
    status `review_required`. The finishing session reads the whole diff itself first (built across sessions).
    The fresh review is a later session's.
+
+## Phase 5, 11 Dec 2026 (autopilot 1211-2243-p10, Opus 5.5): the documents are written
+
+Handed over at the context budget. Base revision `80910ee6`. **Everything is uncommitted, on branch
+`story/SA-041`.** No code and no test was changed in this phase: the five new files have phase 4's digests.
+`git diff` without them now has 15 files, SHA-256 `5070539d9b83bf82...`.
+
+- **Read:** the whole story diff, code and tests, again. No defect found. One thing for the reviewer to judge:
+  `/openapi.json` is public, as it is for every route, so it shows an outsider that `/ops/status` exists, its
+  one-line summary and the header's name.
+- **Ran:** the 111 report tests pass (with six scratch cases of the example below, since removed). **Not run:** the
+  command's 63 tests (unchanged since phase 4), the full suite, the other guards.
+- **Documents written:** TECHNICAL_DESIGN (section 10, "Production status", before "Operations backlog"; the
+  witness is on Discord; two "planned" lists that named finished parts), `M12-operations.md` (tree, 1.7,
+  sections 2, 6 and 8), `M12-witness-runbook.md` (the eleventh check, `ops_status_green`), `M10-interface.md`
+  (who may ask), `ARCHITECTURE.md`, `PRODUCT_MAP.md`, `CODEBASE.md`.
+- **`scripts/docs/check_kt_docs.py` fails on two links, as expected:** it looks for `core/ops/status.py` and
+  `scripts/ops/fetch_status.py` at the revision TECHNICAL_DESIGN declares (`8ef6c9b21d3a`), and no commit holds
+  them yet.
+
+### Next step (replaces phase 4's list)
+
+1. On `story/SA-041`, the map's curated files (`tools/architecture_map/model/curated/`). Nothing of it is written;
+   the design is decided: **a new part M12.6, "Status"**, since M12.2 is the error backlog.
+   - `modules/M12-operations.yaml`: M12.6 with `core/ops/status.py` and `scripts/ops/fetch_status.py`, its settings
+     (`ops.status_enabled`, `ops.status.*`) and its tree; the module's `summary`. Two lines there are out of date:
+     M12.3 says Telegram (it is Discord), M12.5 says nothing alerts on source counts (SA-034 does).
+   - `routes.yaml`: `/ops/status` to M12.6. `stores.yaml`: M12.6 reads telemetry, backups, ipo and eod.
+   - `atlas.yaml`, under `none`: `M12.6: {lines: N, why: "says whether production is healthy; it alerts nobody"}`;
+     the build says N.
+   - `atlas/M12.yaml`: M12.6's `why`, `example`, exactly three `check` and five to ten `asked`
+     (`docs/architecture-map/ATLAS-SPEC.md` section 5). M12's own third check says nothing outside the product would
+     notice if all of this stopped: the witness does, once its key is set.
+   - The example, run through the real `build_status()` on a made-up box (weekly review due Sunday 13 Dec 18:00, no
+     run): 17:55 GREEN; 18:30 AMBER, "it may still be running"; 21:00 RED, "left no run"; Monday 17:30 RED; 18:30
+     AMBER; run by hand at 19:30, GREEN.
+   - `modules/M10-interface.yaml`, M10.2: who may read the status, inside an existing line of its tree (a new line
+     needs a rule in `atlas.yaml`).
+   - Then `python tools/architecture_map/model/generate.py`, and `npm run build` in `viewer` and in `atlas`.
+2. The watch `SA-041-W1`, in STATE and `config/milestones.yaml` together: after the token is set, the command prints a
+   true report from production, a wrong token gets exit 3, and the 06:30 ping arrives.
+3. Stage the new files; the guards (`check_broad_except.py`, `check_deletions.py`, `check_watches.py`,
+   `check_handoff_size.py`, `check_lock.py`); the full suite through `scripts/ci/guarded_suite.py`. Commit to the
+   branch, then set TECHNICAL_DESIGN's declared revision to that commit and run `check_kt_docs.py`;
+   `autopilot.sh proof`. Manifest and digest here, status `review_required`. The finishing session reads the whole
+   diff itself first. The fresh review is a later session's.
+
+**Rollout, after the fresh review:** as in phase 1. The check `ops_status_green` can be made through
+Healthchecks.io's own API with the key already on this box, so it need not wait for the owner.

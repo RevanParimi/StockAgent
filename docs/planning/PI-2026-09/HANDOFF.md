@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-11 (night's deploy live; the Tonight page can be opened)
+# Current handoff - 2026-12-11 (night's deploy live; the Tonight page is done)
 
 ## Now
 
@@ -10,11 +10,9 @@
   A second dry run finds none. `FIX-063-W1` stays open from Sat 12 Dec.
 - **A deploy now reaches phones, seen live** (`FIX-062-W1` passed): an old phone profile upgraded
   itself on first open and showed the app.
-- **HARNESS-UI-1, slice 4 nearly done, handed over** ([receipt](evidence/HARNESS-UI-1.md)): the Tonight
-  page is now at `<code-server address>/proxy/8767/`, starts by itself after a restart, and a fresh
-  design reviewer accepts it. **Uncommitted** in `/home/coder/project/autopilot` (main): 12 files and
-  the new `tests/test_ui_boot.py`. Left: six faults from the Opus code check, the whole harness suite,
-  a new Opus check, commit and push.
+- **HARNESS-UI-1 done** ([receipt](evidence/HARNESS-UI-1.md)): the Tonight page, one night of the
+  autopilot on one screen, is at `<code-server address>/proxy/8767/` and starts by itself. Nothing
+  of the app changed.
 - **FIX-059 works in production** ([receipt](evidence/FIX-059-review.md)): 43 of 43 analyses since the
   deploy read fundamentals `ok`; the 9 Dec review did 42 of 43, none gated. **The 7 Dec rerun was not
   run:** 8 Dec has been reviewed since, so it would now mix days (B-256); the owner chose to leave
@@ -32,8 +30,8 @@
 - **SERP-1** ([receipt](evidence/SERP-1.md)): a rerun with names for 29 stocks (812 searches) is
   yours to say; SERP-2 waits for your word.
 - **Next, in order:** `EXPIRY-1-W1` (after 06:30 IST Fri 11 Dec) and `FIX-064-W1` (after 08:00);
-  `FIX-063-W1` from Sat 12; first **[HARNESS-UI-1](stories/HARNESS-UI-1.md)** (finish slice 4, the
-  receipt's "Next"). After the 14 Dec review: PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read.
+  `LOG-2-W2`, `W3`, `PR-007-W1`, `SA-035-W2`, `W3` by 14 Dec; `FIX-063-W1` from Sat 12. Then FIX-020.
+  After the 14 Dec review: PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read.
 - **Watches:** `FIX-061-W1` (Portfolio p50 under 2 s) from 12 Dec. `FIX-032-W1` (your probe) to
   31 Dec. Unread: `LOG-2-W2`, `W3`.
 - **Deployed 3 Dec:** FIX-047, SHADOW-1 (nothing bought; `W1` 7 Dec, `R1` 4 Apr 2027; B-151).

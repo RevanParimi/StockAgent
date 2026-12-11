@@ -169,10 +169,38 @@ Design polish the reviewer left (not blocking; optional): the running bar passes
 session reads "Task not recorded"; a settled session still counts as yellow "needs you"; at 360 px a mark
 overlaps; at 1024 the calm Failed panel is tall (`#bad.calm{align-self:start}`).
 
-## Next
+## Slice 4, finished (autopilot `1211-0518-p6`, Sonnet 5.5, 11 Dec 2026)
 
-1. Fix the six faults, a failing test first for each; take the cheap nits.
-2. Whole harness suite (`python3 -m unittest discover -s tests`, about 6 min), then a **new Opus check** of the
-   diff (it has changed since the last one). The design "accept" stands unless the screen changes materially.
-3. Restart the page (`tmux kill-session -t tonight-ui`, `autopilot.sh page`), look at last night at 390 px,
-   commit and push `agent-harness`, then mark the story done.
+Two sessions built slice 4: `1211-0416-p5` (above) and this one, which finished it. **Done.**
+
+**The six faults, fixed.** Each test was seen failing before its fix:
+
+1. "Sessions since" is counted from the asking session's start.
+2. `**Settles**` reaches an id with one capital, and a task named by several ids when the line names all.
+3. `night.json` carries `tonight_asks`, so the badge is right also on an earlier night (browser test: "2").
+4. No "Log read" line before the night's first reading.
+5. The new boot test fails with the runner loop's `ensure_tonight` taken out (run that way: 1 != 2).
+6. A newer question that no night lists settles the old one instead of "asked again".
+
+Nits taken: `ORDER BY ts, rowid`; the wording in `RULES.md`; the `page` usage text. Not taken: the log rotation
+(the server writes only its start line and errors), the Budget label while hovering, a push count that can clip
+at the right edge, one label for a run with two questions, and the design reviewer's optional polish.
+
+**Checks, all on the committed diff:** whole harness suite 600 of 600 (346 s). A new Opus check (subagent,
+`opus` at xhigh, thread and process cap 100 in its brief): **"accept"**, no real fault; it put each fault back
+in a scratch copy and the matching test failed (number 5 by reading). Its nits, left as they are: every id on
+a `Settles` line counts, also one named in passing; one-capital ids are recognised only on that line; `page`
+now exits 1 when only the Tonight page fails, which `boot.sh` words as the status page; the one-second start
+check can be fooled on a slow box; a running bar passes the "Log read" line; "have run since" counts a running
+session. `autopilot.sh proof` reads this product's repository, not the harness's, so it does not apply here.
+
+**Seen live** after a restart of the page on this code: port 8767 at 390 and 1440 px shows the night of 10 Dec
+with no console error, no outside request and no sideways scroll; its 16 sessions and $57.50 match SQL.
+
+Commit `688e2d9` in `agent-harness`, pushed. No file of this product changed. Accepted without a fresh-session
+review (light lane); the fresh design review of the brief said "accept" (above).
+
+**A slip while writing the records:** a search for the tests that read these records matched no file, so
+`pytest` got no argument and ran this product's whole suite bare, without the memory guard, for about five
+minutes (about 05:35 to 05:40 IST). Stopped. Peak anon about 1.9 GB, 1,065 MB after; no process left, no OOM
+kill, box check clear, no file changed. Never pass pytest a file list that was not seen to be non-empty.

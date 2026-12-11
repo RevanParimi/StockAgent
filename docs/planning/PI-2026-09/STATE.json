@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "HARNESS-UI-1",
-  "next_task": "HARNESS-UI-1",
-  "next_phase": "11 Dec (1211-0416-p5): HARNESS-UI-1 slice 4 handed over at the context budget. Live on port 8767, design review: accept. UNCOMMITTED in /home/coder/project/autopilot (main), incl. new tests/test_ui_boot.py. Opus code check: 6 faults NOT fixed yet (evidence/HARNESS-UI-1.md, Next). NEXT: fix them tests-first, whole harness suite, new Opus check, commit+push agent-harness, done. Also read EXPIRY-1-W1 if after 06:30 IST, FIX-064-W1 if after 08:00; FIX-063-W1 from Sat 12.",
+  "active_task": null,
+  "next_task": "FIX-020",
+  "next_phase": "11 Dec (1211-0518-p6): HARNESS-UI-1 done (agent-harness 688e2d9). Read first if due: EXPIRY-1-W1 (after 06:30 IST 11 Dec), FIX-064-W1 (after 08:00), LOG-2-W2/W3, PR-007-W1, SA-035-W2/W3 (deadline 14 Dec), FIX-063-W1 from Sat 12. Then FIX-020 (PR-020, PR-019, PR-044 wait for the owner's order after 14 Dec; HANDOFF 'Now').",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "B-103-W1", "story": "B-103", "due_ist": "Wed 30 Dec 2026 (the owner, 10 Dec 2026: \"check somewhere at 30 or 31st December\"); deadline Thu 31 Dec 2026 18:00 IST, before the 23:00 holiday refetch", "status": "pending", "check": "Read-only, at the owner's standing word (CLAUDE.md section 9): (a) has NSE published its 2027 trading holidays (nseindia.com holiday page or its API); (b) production's data/nse_holidays.json '2027' entry, by count of dates (6 = only the fixed national dates). Pass: the list is published and the decision-path card adding it to the built-in list (B-103's fix) is queued, or the file already holds the moveable dates. Not published by 31 Dec: record it, and B-103's 1 Jan trigger makes the card.", "trigger": "The owner, 10 Dec 2026, answering HANDOFF 'Waits for you'", "record_in": "docs/planning/PI-2026-09/BACKLOG.md (B-103)"},
@@ -4456,14 +4456,15 @@
       "points": 5,
       "priority": "P2",
       "scope": "planned",
-      "status": "in_progress",
+      "status": "done",
       "origin": "The owner's inbox, 10 Dec 2026: build the harness UI's Tonight page with real data, in the locked design; after any P0, due production check or waiting fresh review, then before the other todo cards.",
       "depends_on": [],
       "lane": "light",
       "review_lane": "light: the harness's own page, in the autopilot's public repository (no app code, no buy, sell, size, grade, ledger or access change); accepted in its own conversation after an Opus check and the brief's fresh design review",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/HARNESS-UI-1.md",
       "review_receipt": null,
       "reviewed_revision": null,
+      "commit": "688e2d9 (agent-harness, pushed)",
       "production_verification": {
         "status": "not_applicable",
         "evidence": "A page on the code-server, behind its login; nothing deploys."
@@ -6214,6 +6215,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-11", "event": "HARNESS-UI-1 DONE, accepted without a fresh-session review (autopilot 1211-0518-p6, Sonnet 5.5, light): the six faults of the code check fixed tests-first; harness suite 600/600; a new Opus check: accept; the Tonight page live at /proxy/8767/, totals match SQL. agent-harness 688e2d9, pushed. next_task FIX-020."},
     {"date": "2026-12-11", "event": "HARNESS-UI-1 slice 2 of 4 done (autopilot 1211-0208-p3, Sonnet 5.5, light; Opus check, 6 faults fixed, each with a failing test first): the Tonight page on the harness log, at the code-server's /proxy/8768/. Code in the autopilot repo (ui/)."},
     {"date": "2026-12-11", "event": "HARNESS-UI-1 slice 4 handed over unfinished (autopilot 1211-0416-p5, Sonnet 5.5, light): page on port 8767 and starting at boot; fresh design review accept after eight fixes; Opus code check accept after fixes, six faults open; harness code uncommitted"},
     {"date": "2026-12-11", "event": "HARNESS-UI-1 slice 3 of 4 done (autopilot 1211-0317-p4, Sonnet 5.5, light; Opus check, 5 faults and 3 nits fixed, tests failing first): filters, hours, search, earlier nights and session detail on the Tonight page; 566 harness tests pass (agent-harness f00890b)."},

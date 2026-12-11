@@ -68,7 +68,7 @@ the branch `story/SA-041`; it stops at `review_required`.
 AMBER permanent. Read which are open in production first (`data/watchdog_state.json`, ids and states
 only), then choose: AMBER except for a short configured list, or listed without effect.
 
-### Next step
+### Next step (as written in phase 1; phase 2's list below replaces it)
 
 1. Set the branch `story/SA-041`; settle the open point with that one read.
 2. Tests first: the auth matrix, the design's section 6 fixtures with their quiet twins, a payload
@@ -85,3 +85,76 @@ only), then choose: AMBER except for a short configured list, or listed without 
 grant of 9 Dec covers variables; setting one redeploys, so in the window), and the check
 `ops_status_green` at Healthchecks.io before the first ping, since an unknown check would probably
 answer with an error each morning (not verified).
+
+## Phase 2, 11 Dec 2026 (autopilot 1211-2217-p7, Opus 5.5): the code is written, its tests are not
+
+Handed over at the context budget. Base revision `f379784f`. **The code is uncommitted, on branch
+`story/SA-041`** (which holds no commit of its own): seven changed files and two new ones. `git diff`
+without the new files has SHA-256 `f57b4863efeb63c4...`.
+
+| File | What was added |
+|---|---|
+| `core/ops/status.py` (new) | `build_status()`: the report and its verdict; `watch_report(full=)` |
+| `scripts/ops/fetch_status.py` (new) | the command: standard library only, exit 0, 1, 2, and 3 for no answer |
+| `services/api/routes/ops_api.py` | `GET /ops/status`, kept 10 s, 30 authorized calls a minute per worker |
+| `services/api/auth.py` | `require_status_reader`, `_ops_read_token` |
+| `core/ops/witness.py` | `status_not_red`; `_enqueue` split out of `_queue_ping` |
+| `services/scheduler/python/scheduler.py` | `registered_triggers()`; `_tell_witness_status` at the end of the watchdog job |
+| `core/ops/watchdog/degradation.py` | `open_issues()` split out of the `ipo_capture_current` check, which now uses it |
+| `config.yaml`, `settings/base.py` | `ops.status_enabled`, `ops.status`, `ops.witness.status_green` |
+
+### The open point, settled with one production read (11 Dec, ids and states only)
+
+Four watchdog entries are open. Three have stood for weeks (`backup_recoverable`,
+`error_backlog_triaged`, `sector_keys_named`); the fourth, `ipo_verdicts_visible_gate`, has told nothing
+yet. So an open alert is AMBER except for a short list, `ops.status.standing_alerts`, which is shown
+without a colour. An entry on that list still colours when it is critical or could not be answered.
+A second read showed where briefs, end-of-day files and the search counter are kept.
+
+### Decisions added to phase 1's, or changed
+
+- **A critical job that is not scheduled is AMBER**, not "off" (changes decision 3): a broken
+  `FEEDBACK_CRON` also leaves the daily review unscheduled, and that must not read GREEN.
+- **telemetry.db is opened read-only on its own connection**, so the report cannot write it, and a job's
+  `note` is never selected.
+- **A fault of a job outside the ten colours for 7 days.** Without that, the monthly scorecard's partial
+  run of 1 Dec would keep December AMBER.
+- **A source with no success in 2 to 4 calls is AMBER**; in 5 or more, RED. A call refused today for lack
+  of credit is AMBER even when others worked.
+- **What the restore drill flagged has a line of its own**, since the standing list would hide it. A
+  failed drill already fails the backup job.
+- **A token under 16 characters counts as unset.** New kinds of warning set no colour themselves; the
+  watchdog's open alert about them does.
+
+### What was checked, and what was not
+
+- 353 existing tests of the changed parts pass (degradation, after-job, witness, job runs, watchdog job,
+  auth, error backlog).
+- Run in an empty folder, the report is AMBER with nine reasons, and wrote no file.
+- **Not done:** no test of the new code exists, the route and the command have never been run, and the
+  full suite, the guards, the map and the documents are all still to do. Nothing here is verified beyond
+  the two lines above.
+
+### Next step
+
+1. On `story/SA-041`, read the uncommitted diff, then write `tests/unit/ops/test_ops_status_sa041.py` (and
+   one for the command). `test_watchdog_degradation_sa034.py` has helpers to reuse (`box`, `ran`, `_book`).
+   - A healthy world is GREEN. Then each row of the design's section 6 with its quiet twin.
+   - For every critical job, at every hour of a day, a deleted last run is never GREEN. Each section made
+     unreadable is never GREEN.
+   - The auth matrix: none, wrong, right, blank, short, equal to `SCHEDULER_KEY`, the scheduler key itself,
+     owner, member, all with `AUTH_REQUIRED` on and off. The token must not open `/ops/errors`. A bad
+     `watch_report` value must answer an outsider 401, not 422.
+   - No file or database change; the seeded private values appear nowhere, also with `watch_report=true`.
+   - The command against a stub server: the four exit codes, a redirect not followed, the token in neither
+     output. The witness: RED sends no ping, AMBER and GREEN send one.
+2. Look at these, seen while writing and not settled:
+   - at 06:30 the watchdog job has no row of its own yet, so the verdict it asks for is always at least
+     AMBER. The ping still goes out; decide whether the job in hand should be left out;
+   - `registered_triggers()` logs the scheduler's 27 INFO lines once per process;
+   - whether production's last drill flagged anything (`data/backups/backup_status.json`, a count only):
+     if it did, AMBER would stand;
+   - about 40 short database connections per report.
+3. Documents: `docs/modules/M12-operations.md`, the witness runbook, TECHNICAL_DESIGN, a runbook in place
+   of the `railway ssh` probe, KT section 10, HANDOFF; regenerate the map and both pages. Then the watch
+   row, the full suite, the guards, commit to the branch, `review_required`.

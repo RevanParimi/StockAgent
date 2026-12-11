@@ -15,6 +15,7 @@ Registered by the import at the foot of checks.py.
 from __future__ import annotations
 
 import json
+from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
 from core.ops.watchdog import checks as base
@@ -234,49 +235,71 @@ def _captured_as_of(row: dict, snapshot) -> datetime:
     return max(at, _utc(read_at)) if read_at and unchanged else at
 
 
-@check("ipo_capture_current")
-def ipo_capture_current() -> CheckResult:
-    """Every open issue's capture is current: fewer than
-    `ipo_capture_missed_refreshes` scheduled refreshes have passed since a book
-    with figures in it was last captured (or, if none ever had any, since the
-    first answer). An issue with no capture at all is `ipo_signals_accruing`'s
-    to name."""
+@dataclass(frozen=True)
+class OpenIssue:
+    """An IPO whose book is open, and how current its capture is."""
+    symbol: str
+    current_to: datetime | None      # None: nothing captured yet
+    has_book: bool                   # a book with figures in it was captured
+    stale: bool
+
+
+def ipo_capture_on() -> bool:
     from core.config import settings
+    return bool(getattr(settings, "IPO_SIGNALS_ENABLED", True)) and _ladders_are_read()
+
+
+def open_issues(now: datetime) -> list[OpenIssue] | None:
+    """Every open issue's newest capture, or None when there is no IPO cache
+    yet. Stale: `ipo_capture_missed_refreshes` or more scheduled refreshes have
+    passed since a book with figures in it was last captured (or, if none ever
+    had any, since the first answer). Writes nothing."""
     from core.ipo.calendar import issue_state
     from core.ipo.signals import IpoSignalStore
 
-    if not (getattr(settings, "IPO_SIGNALS_ENABLED", True) and _ladders_are_read()):
-        return CheckResult("satisfied", "IPO capture is switched off.")
     path = base._data_dir() / "market_cache" / "ipo.json"
     if not path.exists():
-        return CheckResult("satisfied", "No IPO cache yet.")
+        return None
     cache = json.loads(path.read_text(encoding="utf-8"))
-    now = base._now_ist()
     limit = int(_number("ipo_capture_missed_refreshes", 2))
-    store = IpoSignalStore(base_dir=str(base._data_dir() / "ipo"))
-    stale: dict[str, str] = {}
+    folder = base._data_dir() / "ipo"
+    store = IpoSignalStore(base_dir=str(folder)) if folder.is_dir() else None
+    issues: list[OpenIssue] = []
     seen: set[str] = set()
     for row in (cache.get("current") or []) + (cache.get("upcoming") or []):
         symbol = row.get("symbol") if isinstance(row, dict) else None
         if not symbol or symbol in seen or issue_state(row, now.date()) != "open":
             continue
         seen.add(symbol)
-        snapshots = store.load_symbol(symbol)
+        snapshots = store.load_symbol(symbol) if store else []
         if not snapshots:
+            issues.append(OpenIssue(symbol, None, has_book=False, stale=False))
             continue
         books = [s for s in snapshots if _has_figures(s)]
-        if books:
-            current_to, since = _captured_as_of(row, books[-1]), "last captured"
-        else:
-            current_to, since = _utc(snapshots[0].captured_at), "no bid figures since"
-        if _refreshes_missed(current_to, now) >= limit:
-            stale[symbol] = f"{since} {_stamp(current_to)}"
+        current_to = (_captured_as_of(row, books[-1]) if books
+                      else _utc(snapshots[0].captured_at))
+        issues.append(OpenIssue(symbol, current_to, has_book=bool(books),
+                                stale=_refreshes_missed(current_to, now) >= limit))
+    return issues
+
+
+@check("ipo_capture_current")
+def ipo_capture_current() -> CheckResult:
+    """No open issue's capture is stale (`open_issues`). An issue with no
+    capture at all is `ipo_signals_accruing`'s to name."""
+    if not ipo_capture_on():
+        return CheckResult("satisfied", "IPO capture is switched off.")
+    issues = open_issues(base._now_ist())
+    if issues is None:
+        return CheckResult("satisfied", "No IPO cache yet.")
+    stale = {i.symbol: ("last captured " if i.has_book else "no bid figures since ")
+             + _stamp(i.current_to) for i in issues if i.stale}
     if not stale:
-        return CheckResult("satisfied", f"No capture is stale ({len(seen)} open issue(s)).",
-                           {"open_issues": len(seen)})
+        return CheckResult("satisfied", f"No capture is stale ({len(issues)} open issue(s)).",
+                           {"open_issues": len(issues)})
     told = ", ".join(f"{s} ({why})" for s, why in stale.items())
     return _fault(f"Open issue(s) with a stale capture: {told}.",
-                  {"open_issues": len(seen), "stale": stale}, list(stale))
+                  {"open_issues": len(issues), "stale": stale}, list(stale))
 
 
 # ---------------------------------------------------------------------------

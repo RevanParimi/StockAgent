@@ -265,6 +265,31 @@ ops:
       data_backup_nightly: data_backup_nightly
       audit_nightly: audit_nightly
       weekly_review: weekly_review
+    # SA-041: pinged at the end of the 06:30 watchdog, only while the status
+    # below is not RED. Silence is the alarm. "" = never pinged.
+    status_green: ops_status_green
+  # SA-041: GET /ops/status (core/ops/status.py), one read-only verdict on
+  # production: GREEN, AMBER or RED, with its evidence. Read with the header
+  # X-Ops-Token (the OPS_READ_TOKEN variable; unset = closed) or an owner's
+  # session. The critical jobs are the ones `witness.checks` names. Limits the
+  # watchdog has too (grace hours, source ratios, budget per cent) are read from
+  # `watchdog.degradation`, so the page and the alerts cannot disagree.
+  # ROLLBACK LINE: status_enabled: false. The route then answers 404, and the
+  # status_green check above is not pinged.
+  status_enabled: true
+  status:
+    cache_seconds: 10                 # one report serves every call this long
+    calls_per_minute: 30              # authorized calls a minute, per worker; more get 429
+    red_hours: 24                     # a critical job's missed or failed run is RED this long, then
+                                      #   AMBER until a good run
+    other_job_amber_days: 7           # a job outside the critical ones is AMBER this long
+    source_quiet_attempts: 2          # AMBER: none of this many calls to a source worked, too few to be
+                                      #   RED (`watchdog.degradation.source_min_attempts`)
+    runway_red_days: 2                # RED: a paid balance that ends sooner than this
+    standing_alerts:                  # open for weeks by the owner's choice: listed, no colour
+      - backup_recoverable            #   the off-site copy (SA-007); a bad backup run shows as its job
+      - error_backlog_triaged         #   B-194
+      - sector_keys_named             #   B-13
 
 # SA-035 steps A and C: the daily read of what the model and search providers
 # have left (core/ops/provider_budget.py). Job provider_budget_read reads

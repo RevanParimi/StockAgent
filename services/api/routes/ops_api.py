@@ -1,6 +1,13 @@
 """
 services/api/routes/ops_api.py
 ==============================
+SA-041 — is production healthy? (core/ops/status.py)
+
+    GET  /ops/status               one verdict with its evidence
+
+Read with X-Ops-Token or an owner's session, and closed to everyone else
+(require_status_reader). It writes nothing and starts nothing.
+
 SA-011 — the durable-error backlog (core/ops/error_backlog.py), owner only.
 
     GET  /ops/errors               ranked issues: attention | active | all
@@ -16,19 +23,80 @@ message.
 from __future__ import annotations
 
 import logging
+import threading
+import time
+from collections import deque
 from datetime import datetime, timezone
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Path, Query
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, Response
 from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
 
 from core.ops import error_backlog as eb
-from services.api.auth import require_owner
+from core.ops import status as ops_status
+from services.api.auth import require_owner, require_status_reader
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/ops", tags=["Ops"])
+
+
+# ---------------------------------------------------------------------------
+# SA-041: the status report. Kept for a few seconds and limited a minute, per
+# worker process, so repeated calls stay cheap.
+# ---------------------------------------------------------------------------
+
+_status_lock = threading.Lock()
+_status_kept: tuple[float, dict] | None = None      # (monotonic time, report)
+_status_calls: deque[float] = deque()
+
+
+def _over_the_limit(now: float) -> bool:
+    """Count this call; True when the last minute already held the limit."""
+    limit = int(ops_status._setting("calls_per_minute", 30))
+    with _status_lock:
+        while _status_calls and now - _status_calls[0] >= 60:
+            _status_calls.popleft()
+        if len(_status_calls) >= limit:
+            return True
+        _status_calls.append(now)
+        return False
+
+
+def _status_report() -> dict:
+    """The report, worked out at most once per `cache_seconds`; callers that
+    arrive together wait for one."""
+    global _status_kept
+    with _status_lock:
+        now = time.monotonic()
+        if _status_kept is None or now - _status_kept[0] >= float(
+                ops_status._setting("cache_seconds", 10)):
+            _status_kept = (time.monotonic(), ops_status.build_status())
+        return _status_kept[1]
+
+
+@router.get("/status", summary="Is production healthy? (read-only token or owner)")
+def status(
+    response: Response,
+    watch_report: bool = Query(default=False, description="Add the whole Sunday watch report"),
+    _reader: None = Depends(require_status_reader),
+) -> dict:
+    if not ops_status.enabled():
+        raise HTTPException(status_code=404, detail="Not Found")
+    if _over_the_limit(time.monotonic()):
+        raise HTTPException(status_code=429, detail="Too many status reads; wait a minute.",
+                            headers={"Retry-After": "60"})
+    response.headers["Cache-Control"] = "no-store"
+    try:
+        report = _status_report()
+        if watch_report:
+            report = {**report, "watch_report": ops_status.watch_report(full=True)}
+        return report
+    except Exception as exc:
+        logger.warning("[ops] status unavailable: %s", type(exc).__name__)
+        raise HTTPException(status_code=503, detail="Status unavailable "
+                            f"({type(exc).__name__}).") from exc
 
 
 def _unavailable(exc: Exception) -> HTTPException:

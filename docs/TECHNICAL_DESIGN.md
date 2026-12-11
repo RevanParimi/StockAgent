@@ -4551,7 +4551,7 @@ again. A member with no push subscription or no email on file is not a failing
 channel; the owner's own is. A witness outside the app for missed
 jobs is built and off until `HC_PING_KEY` is set: each job in
 `ops.witness.checks` pings Healthchecks.io at its start and end, and
-Healthchecks.io messages the owner on Telegram when a ping is missing or says
+Healthchecks.io messages the owner on Discord when a ping is missing or says
 the run failed ([runbook](modules/M12-witness-runbook.md)).
 
 **The watchdog watches for silent degradation.** The same 06:30 run, with every
@@ -5218,6 +5218,58 @@ new workers append to it, and after 00:15 on 4 Dec it becomes
 `2026-12-03.log.gz`, which that night's 23:30 backup includes. To read one:
 `zcat data/logs/console/2026-12-03.log.gz`.
 
+### Production status
+
+`GET /ops/status` ([status.py](../core/ops/status.py)) answers one question: is
+production healthy? It gives one colour and the reasons for it, worked out from
+what the app already records: the job runs, the counts of outside sources, the
+balance readings, the newest end-of-day file, brief and IPO capture, the last
+restore drill and the watchdog's open alerts.
+[fetch_status.py](../scripts/ops/fetch_status.py) asks and prints it
+([runbook](modules/M12-status-runbook.md)).
+
+| Colour | When |
+|---|---|
+| RED | A critical job (the ten in `ops.witness.checks`) missed or failed less than 24 hours after its time; a source with no success in at least 5 calls, today or over two days; a paid balance with nothing left, or that ends within 2 days |
+| AMBER | Anything late, partial or under a warning limit; a watchdog alert that is open; anything that could not be read |
+| GREEN | None of these |
+
+- **A missing run is never GREEN.** From its due time a critical job with no
+  result is AMBER ("it may still be running"), and RED after 3 hours. After 24
+  hours it is AMBER until a good run. A job outside the ten is AMBER at most,
+  for 7 days. A run its gate or a holiday stopped is no fault; a critical job
+  the scheduler does not hold at all is AMBER.
+- **Unreadable is never GREEN.** A part that cannot be read is named, at AMBER.
+  A balance nobody could read is unknown, never 0.
+- **It writes nothing and starts nothing.** `telemetry.db` is opened read-only
+  on a connection of its own, and no folder is made. It never loads the past
+  kinds of warning, which is a write: until the watchdog has, new kinds are
+  "unknown".
+- **Nothing private leaves.** Every value is a number, a time, a colour or a
+  name that fits a strict pattern. A run's note, a warning's message and an
+  alert's text and stocks are not in it.
+- **Who may read.** The exact `OPS_READ_TOKEN`, in the header `X-Ops-Token`, or
+  an owner's session. It is closed by default: with the variable unset, blank,
+  under 16 characters or equal to `SCHEDULER_KEY`, no token opens it; the
+  machine key never does; and an anonymous caller gets 401 also while
+  `AUTH_REQUIRED` is off. The token opens no other route.
+- **Cheap.** One report serves every call for 10 seconds, and each worker
+  answers 30 calls a minute (then 429). An outsider's calls use none of them.
+- **One set of limits.** Those the watchdog has too are read from
+  `watchdog.degradation`, the rest from `ops.status`. The alerts in
+  `ops.status.standing_alerts`, left open by the owner's choice, are listed and
+  set no colour unless they turn critical or cannot be answered.
+- **The 06:30 ping.** When the watchdog's run ends it works the report out and
+  pings the witness's `ops_status_green` check unless the verdict is RED.
+  Silence is the alarm, so a verdict that cannot be worked out is silent too.
+- **The command** exits 0 for GREEN, 1 for AMBER, 2 for RED and 3 for no answer,
+  which says nothing about production. It sends the token to the configured
+  address only, follows no redirect and never prints it.
+
+Example: the weekly review is due on Sunday at 18:00 and leaves no run. At
+18:30 the report is AMBER, at 21:00 RED ("was due 13 Dec 18:00 IST and left no
+run"), on Monday at 18:30 AMBER again, and GREEN once it has been run.
+
 ### Operations backlog
 
 `app_logs` keeps every WARNING+ record, tens of thousands of rows, and logging
@@ -5439,12 +5491,7 @@ revision count, keyed by its date.
 
 Local backup files and healthy HTTP responses do not prove recovery or
 successful jobs. The nightly drill proves that an archive restores; only a
-recorded off-site `fetch` proves recovery without the volume. **Planned:** the
-[observability design](superpowers/specs/2026-09-24-production-observability-design.md)
-adds source-health ledgers, post-job checks, the rest of the provider-credit
-alerts, a read-only status fetcher and an outside witness (section 11); the
-job-run ledger (SA-036) and the daily balance read (SA-035 step A) are in
-place.
+recorded off-site `fetch` proves recovery without the volume.
 
 ## 11. Planned redesign
 
@@ -5587,13 +5634,13 @@ The [observability design](superpowers/specs/2026-09-24-production-observability
 makes failures visible without reading raw logs:
 
 - SA-037 keeps deploys from dropping scheduled jobs;
-- SA-040 records per-source fetch health and detects new error types;
-- SA-034 detects silent degradation in the watchdog, including a missed backup
-  night, at 06:30 and right after the jobs it concerns;
-- SA-041 provides a read-only production status fetcher, and SA-042 adds an
-  outside witness for missed jobs (Healthchecks.io → Telegram);
 - SA-029 verifies readiness and recovers background ownership;
 - SA-025 counts actual provider calls and fallback cost.
+
+Its other parts are built (section 10): the job-run ledger (SA-036), the balance
+reads (SA-035), per-source health and new kinds of warning (SA-040), the
+watchdog's checks for silent degradation (SA-034), the status report (SA-041)
+and the outside witness (SA-042).
 
 ### Interface and data policy
 

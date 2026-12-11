@@ -172,6 +172,8 @@ HC_PING_KEY: str = os.getenv("HC_PING_KEY", "")
 WITNESS_PING_URL: str = cfg("ops.witness.ping_url", fallback="https://hc-ping.com")
 WITNESS_TIMEOUT_SECONDS: float = float(cfg("ops.witness.timeout_seconds", fallback=3))
 WITNESS_CHECKS: dict = dict(cfg("ops.witness.checks", fallback=None) or {})
+# SA-041: the check pinged while GET /ops/status is not RED; "" = none.
+WITNESS_STATUS_GREEN: str = str(cfg("ops.witness.status_green", fallback="") or "")
 
 # SA-040: per-source fetch health and new kinds of warning
 # (services/data/stores/source_health.py).

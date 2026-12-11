@@ -138,6 +138,12 @@ by directory rename, never copying or rewriting bytes
   `data/logs/console/<IST day>.log` on the volume, secrets and email addresses
   masked; a finished day is gzipped and nothing deletes it. The watchdog warns
   the owner above 250 MB.
+- **Production status.** `GET /ops/status` gives one verdict (GREEN, AMBER or
+  RED) with its reasons, from the job runs, source counts, balance readings,
+  file dates and open alerts already on record. It writes nothing, counts what
+  it cannot read as AMBER, and opens only to `OPS_READ_TOKEN` or an owner's
+  session. `scripts/ops/fetch_status.py` prints it, and the 06:30 watchdog
+  pings the outside witness unless it is RED.
 - **Operations backlog.** WARNING+ log records in `telemetry.db` are grouped
   into issues by a deterministic fingerprint, one per cause, with first and
   last seen, counts, runs and a lifecycle (new, regressed, spiking, quiet;

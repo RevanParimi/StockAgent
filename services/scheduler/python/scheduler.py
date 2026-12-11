@@ -1690,6 +1690,7 @@ class AutomobileScheduler:
             logger.error("[Scheduler] watchdog FAILED: %s", exc, exc_info=True)
             _job_banner("Operational watchdog", done=True)
             return failed(exc)
+        self._tell_witness_status()
         _job_banner("Operational watchdog", done=True)
         produced = {"evaluated": int(out.get("evaluated") or 0),
                     "notified": int(out.get("notified") or 0)}
@@ -1699,6 +1700,23 @@ class AutomobileScheduler:
                            note="the Sunday heartbeat could not be sent",
                            levels=out.get("levels"))
         return outcome(OK, produced=produced, levels=out.get("levels"))
+
+    @staticmethod
+    def _tell_witness_status() -> None:
+        """SA-041: ping the witness's status check unless the verdict is RED.
+        A verdict that cannot be worked out is not pinged: silence is what
+        tells the owner. Never raises."""
+        try:
+            from core.ops import status, witness
+            if not (witness.ping_key() and status.enabled()):
+                return
+            verdict = status.build_status(running="ops_watchdog")["verdict"]
+            logger.info("[Scheduler] ops status: %s", verdict)
+            if verdict != status.RED:
+                witness.status_not_red(verdict)
+        except Exception as exc:
+            logger.warning("[Scheduler] ops status not worked out (non-fatal): %s",
+                           type(exc).__name__)
 
     def _provider_budget_job(self) -> dict:
         """SA-035 steps A and C: read what OpenRouter and Serper have left,
@@ -2134,3 +2152,12 @@ class AutomobileScheduler:
                 for j in jobs
             ],
         }
+
+
+def registered_triggers() -> dict[str, object]:
+    """job id -> the trigger the scheduler gives it, for every job this
+    configuration registers; a job its switch leaves out is absent (SA-041).
+    Builds a scheduler and never starts it, so no thread and no job runs."""
+    built = AutomobileScheduler()._scheduler
+    logger.info("[Scheduler] job times read for the status report; no scheduler was started")
+    return {job.id: job.trigger for job in built.get_jobs()}

@@ -69,7 +69,8 @@ M12 Operations: finds out that something broke, and keeps what is needed to see 
 ├── 12.2 Error backlog .... core/ops/error_backlog.py : every warning and error, grouped
 ├── 12.3 Ops alerts ....... core/delivery/ops_alerts.py, core/ops/provider_budget.py (06:25)
 ├── 12.4 Backups .......... services/data/{backup,restore,offsite}.py : 23:30 daily
-└── 12.5 Logs ............. console, console archive, telemetry.db, data/logs/
+├── 12.5 Logs ............. console, console archive, telemetry.db, data/logs/
+└── 12.6 Status ........... core/ops/status.py : GET /ops/status, one verdict; asked at 06:30 too
 ```
 
 TREES.md draws each flow and KT section 10 the rules. What follows is what they do not show.
@@ -101,7 +102,8 @@ A job that **catches** its own error and returns `failed` raises no crash alert
 the morning brief, the weekly review, the calendar update, both macro news jobs, the nightly audit,
 the monthly scorecard, the pre-open check, the balance read, the watchdog and the watch report
 (`scheduler.py`, their `return failed(` lines); the price-file sync, the universe recompute and the
-cost rollup also report `failed` without raising. No check reads `job_runs` to say a due job failed or did not run; SA-034 is the card.
+cost rollup also report `failed` without raising. The 06:30 watchdog names a job that was due and left no run (SA-034), and the status report colours
+one that missed or failed (section 1.7).
 
 ### 1.2 The watchdog (12.1) **[C][M]**
 
@@ -267,6 +269,21 @@ not through logging: print(), uvicorn's supervisor lines, a thread's own crash t
   (`log_store.py:742`). The deletion clears neither `app_logs` nor `cost_by_user_day`, which also
   has a user id column (`log_store.py:212-218`) (B-175).
 
+### 1.7 Status (12.6) **[C]**
+
+Added by SA-041 (11 Dec 2026). KT section 10, "Production status", has the rules; the
+[runbook](M12-status-runbook.md) how to ask and what each reason means.
+
+- **One question, one colour**, from what the parts above already record. Nothing is fetched: a
+  source is judged by the calls the app made anyway.
+- **Asked three ways**: `scripts/ops/fetch_status.py` with `OPS_READ_TOKEN`, an owner's session on
+  `GET /ops/status`, and the 06:30 watchdog as its run ends, which then pings the witness's
+  `ops_status_green` unless the verdict is RED.
+- **It sits beside the watchdog, not on it.** They share limits (`watchdog.degradation`) and the
+  rule for a stale IPO capture (`degradation.open_issues`), but the report reads the stores itself,
+  so a watchdog that died shows as a missed job.
+- **It alerts nobody by itself**; only the missing ping does.
+
 ## 2. Data it keeps
 
 All under `data/` on the volume, and surviving a redeploy, except the registry, which is in the
@@ -282,7 +299,7 @@ repository.
 | `data/ops_alerts_state.json` | the failure streak; last alert times | streak 0 | ops alerts / ops alerts | yes |
 | `data/delivery/alerts_sent.jsonl` | one alert and whether it was sent or queued | 442, 13 Jul on (all kinds) | alerts / Inbox, dedupe | yes |
 | `telemetry.db`: `budget_readings` | one provider's balance at one time | 4 | balance job / `/scheduler/status`, the credits alert | yes |
-| `telemetry.db`: `job_runs` | one job run | 74, from 29 Nov | every job (`job_runs.py:181`) / people only: no product code reads it | yes |
+| `telemetry.db`: `job_runs` | one job run | 74, from 29 Nov | every job (`job_runs.py:181`) / the watchdog's missed-job checks, `/ops/status` | yes |
 | `data/scheduler_job_outcomes.json` | the latest run per job | 23 | the same wrapper / `/scheduler/status`, the review recorder | yes |
 | `data/backups/*.zip` and sidecars; `backup_status.json` | one night's archive; the last run | 7, 200 MB | backup / watchdog, restore | the archives are the backup |
 
@@ -403,6 +420,10 @@ no job store), so a restart or redeploy across a job's time skips that day's run
 | `BACKUP_OFFSITE_KEEP` | 30 | off-site rotation |
 | `HC_PING_KEY` | unset (environment only, a secret) | the outside witness: unset, off ([runbook](M12-witness-runbook.md)) |
 | `ops.witness.ping_url`, `.timeout_seconds`, `.checks` | `https://hc-ping.com`, 3, ten jobs | where it pings, how long one try waits, which jobs ping which check |
+| `ops.witness.status_green` | `ops_status_green` | the check pinged at 06:30 while the status is not RED; empty, none (SA-041) |
+| `OPS_READ_TOKEN` | unset (environment only, a secret) | who but the owner may read `/ops/status`: unset, nobody ([runbook](M12-status-runbook.md)) |
+| `ops.status_enabled` | true | the status route and its ping; off, 404 and no ping |
+| `ops.status.*` | see `config.yaml` | how long a fault is RED, the route's limits, the alerts that stand without a colour |
 | In code: 7 local backups; a streak of 10; a 6-hour throttle | `backup.py:54`, `ops_alerts.py:44-45` | |
 
 The comment above `provider_budget` (`config.yaml:187`) says nothing else reads the readings yet;
@@ -437,6 +458,10 @@ loop's files 9, `scores.db` 6), and each of the seven copies grows with them. If
 estimated. **A short window with one-off additions in it: an inference.** B-198.
 
 ## 8. Check it in production (read-only)
+
+**Ask `python scripts/ops/fetch_status.py` first** ([runbook](M12-status-runbook.md)): it reads only,
+and answers for the jobs, balances, open alerts and the last backup. The steps below are for what it
+does not hold (log rows by level, the backlog's counts, free space), or when it has no answer.
 
 Never call `GET /ops/errors` in a read-only check: it writes.
 

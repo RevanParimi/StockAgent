@@ -61,7 +61,7 @@ ENV_READ = re.compile(r"""(?:getenv\(|environ\.get\(|environ\[|\benv=)\s*["']([A
 # application source and fails when a new name is missing here.
 EXTRA_APP_ENV = frozenset({
     "ATLAS_DB_PATH", "ATLAS_ENABLED", "AUTO_TICKERS", "CONFIG_FILE",
-    "GITHUB_BRANCH", "GITHUB_REPO", "GITHUB_TOKEN", "LOGS_DIR",
+    "GITHUB_BRANCH", "GITHUB_REPO", "GITHUB_TOKEN", "LOGS_DIR", "OPS_READ_TOKEN",
     "RAILWAY_DEPLOYMENT_ID", "RAILWAY_GIT_COMMIT_SHA",
     "SCHEDULER_KEY", "SECTOR_TOGGLES_PATH", "SERPER_MONTHLY_LIMIT", "SINGLETON_LOCK_PORT",
     "TAVILY_MONTHLY_LIMIT", "UNIVERSE_MAX_DAILY_ANALYSES",

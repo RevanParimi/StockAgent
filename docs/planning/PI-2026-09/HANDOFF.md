@@ -2,9 +2,12 @@
 
 ## Now
 
-- **Next: FIX-065 (P0, decision path), ahead of SA-041** ([card](stories/FIX-065.md)). Saturday's paper review of 11 Dec
-  did 14 of 44 shelf ideas: Yahoo had no Friday bar at 13:00 for many, and NSE's answers could not be read for that hour
-  (they can again). Recover 11 Dec before Sat 19 Dec, then fix.
+- **Next: FIX-065 phase 2 (P0, decision path), ahead of SA-041** ([card](stories/FIX-065.md),
+  [receipt](evidence/FIX-065-implementation.md)): build the receipt's "Design chosen", tests first, on a new
+  `story/FIX-065`; no code yet. **11 Dec is recovered** (12 Dec 18:44-19:21 IST, paper only, beta grant): 38 of
+  44 reviewed, the 6 others added 12 Dec and not due; the 4 missing envelopes built. Two causes measured: NSE
+  unreadable (13) and "agree" keeping Yahoo's older date while NSE had Friday (11; 6 to 8 every earlier
+  Saturday). Friday's bhavcopy was on disk for all 28, so it becomes the fallback.
 - **Triage 12 Dec, 4 causes:** new kinds of warning ─► FIX-065 (and B-133, B-266); the daily error-backlog notice ─►
   B-194 again (B-154); "outside sources could not answer" ─► noise, the first morning of counting (`SA-034-W1`); one
   slow `assetlinks.json` ─► noise, two requests in one second on 11 Dec, nothing logged then, 0.2 s since.

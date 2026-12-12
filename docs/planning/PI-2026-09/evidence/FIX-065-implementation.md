@@ -115,3 +115,58 @@ bhavcopy 1,004.00. Fixtures as `tests/unit/test_nse_close_reasked_fix037.py` (fa
 
 Then: `autopilot.sh proof main..HEAD`, the architecture map (`tools/architecture_map/model/generate.py`),
 the guards, the full suite through `scripts/ci/guarded_suite.py`, self-review, `review_required`.
+
+## Phase 2 — autopilot 1212-1921-p3 (Opus 5.5, 12 Dec 2026, evening): built, tests first
+
+Handed over at the context budget (TOKEN-2) right after the commit. **Code and tests are committed
+on `story/FIX-065`, `dd3fd7a2`** (base `main` at `e456a1ad`); nothing is uncommitted. Not yet run:
+`autopilot.sh proof main..story/FIX-065`, the full suite through `scripts/ci/guarded_suite.py`, and
+the fresh-session review. The story stays `in_progress`.
+
+### What was built (the design above, points 1 to 4)
+
+1. `close_verifier.bhavcopy_session_close(ticker, session)`: that session's file only; the folder is
+   not created when missing; `nse_symbol` (SA-008); series EQ, BE, BZ, SM, ST in order (the
+   bhavcopy module's `_SERIES_PREFERENCE`); the row dated the session; volume above 0; `_sanitize`d.
+   Never raises (a WARNING when the file cannot be read).
+2. `daily_review._fetch_session_close`: when the close is not dated the session, **or there is no
+   close at all** (a small widening of the design: the same rule, and the bhavcopy is NSE's official
+   close), `_official_session_close` takes NSE's cached row of the session when NSE answered
+   (`agree`/`nse`, no new ask), else the session's bhavcopy, labelled `nse`, with an INFO line naming
+   which. Otherwise unchanged: no close gives `(None, None, source)`; an older close goes to the gate.
+3. `paper_lane.run_paper_reviews`: `active` (count) and `not_due` (status `no_forecast_row`, out of
+   `failed`).
+4. `scheduler._discovery_weekly_job`: `expected={"paper_reviewed": due}` (due = reviewed + failed);
+   the note "paper review <date>: R of D due reviewed (A active, N not due)" when any was missed;
+   `partial` and an alert (`alert_job_partial_output`, or `alert_job_zero_output` at 0, job
+   `discovery_paper_reviews`) when missed >= 3 and missed x 10 > due. `produced` is unchanged.
+
+### Effects beyond the paper review (to check in the review)
+
+Through `_fetch_session_close`, only when the close found is not dated the session: the weekday
+daily review (16:30 the session's file is not on disk yet, so there only NSE's dated row applies);
+`pricing.close_on` and `pricing.session_close` (the portfolio run); and
+`generate_forecast._review_session_close` (FIX-027: a re-forecast of an earlier session now anchors
+on its official close where it used to be skipped). `get_verified_close` is not changed (B-274).
+
+### Tests
+
+`tests/unit/test_paper_review_close_fix065.py`, 24 tests, the receipt's list of 8: before the fix 14
+failed (Thursday's 1,000.00 kept; no `not_due`; no shortfall in the row) and 10 passed (the
+stays-gated and fresh-close guards); after it, 24 pass. 35 related test files (every one naming the
+session close, the close verifier, the paper lane or `discovery_weekly`): **1,061 passed**. Guards:
+`check_lock`, `check_broad_except`, `check_kt_docs`, the map's `check.py` (map regenerated),
+`check_watches`, `check_deletions`, `check_handoff_size`: all exit 0.
+
+### Documents
+
+RL_DESIGN step 2; M2 section 1.1 (the session-only fallback, trap 1); M1's alert row; M6's job
+record. BACKLOG: B-112 done for the session reads; **B-274** (new): a new idea's envelope fails when
+Yahoo and NSE both fail (`get_verified_close` has no dated fallback).
+
+### Decisions taken
+
+- The no-close case also tries the official close (above): one rule, and it can only replace a
+  missing close with NSE's own close of the session.
+- Shortfall alert under its own job name, `discovery_paper_reviews`, so its daily dedupe key does
+  not collide with the deep-dive zero-output alert.

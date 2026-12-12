@@ -2,9 +2,10 @@
 
 ## Now
 
-- **Next: FIX-065 phase 2 (P0, decision path), ahead of SA-041** ([card](stories/FIX-065.md),
-  [receipt](evidence/FIX-065-implementation.md)): build the receipt's "Design chosen", tests first, on a new
-  `story/FIX-065`; no code yet. **11 Dec is recovered** (12 Dec 18:44-19:21 IST, paper only, beta grant): 38 of
+- **Next: FIX-065 phase 3 (P0, decision path), ahead of SA-041** ([card](stories/FIX-065.md),
+  [receipt](evidence/FIX-065-implementation.md)): code and 24 tests are committed on `story/FIX-065`
+  (`dd3fd7a2`, not on `main`; nothing uncommitted). Next: `autopilot.sh proof main..story/FIX-065`, the full
+  suite on that branch, then the fresh-session review. **11 Dec is recovered** (12 Dec 18:44-19:21 IST, paper only, beta grant): 38 of
   44 reviewed, the 6 others added 12 Dec and not due; the 4 missing envelopes built. Two causes measured: NSE
   unreadable (13) and "agree" keeping Yahoo's older date while NSE had Friday (11; 6 to 8 every earlier
   Saturday). Friday's bhavcopy was on disk for all 28, so it becomes the fallback.

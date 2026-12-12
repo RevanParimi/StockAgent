@@ -7,6 +7,69 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 12 Dec 2026 (autopilot 1212-1831-p1, evening triage): "Now" as of 11 Dec, replaced; word for word
+
+- **Deployed 11 Dec 01:10 IST** (`8bf4d1b`, Railway `fdf3c450`, `/health` 200, CI green): FIX-014,
+  FIX-062, FIX-063, FIX-064, PR-012, EXPIRY-1, HARNESS-4. Rollback of PR-012: `events.model: ""`,
+  `advisor.narrate_model: ""`. B-261 (the screen ranks tiny insider nets) came from FIX-014's review.
+- **The missed IPO verdicts are rebuilt** ([receipt](evidence/FIX-063.md), "Production"): 20 rows
+  written 01:11 IST after a backup (the 18, and two that closed 10 Dec); six had not listed yet.
+  A second dry run finds none. `FIX-063-W1` stays open from Sat 12 Dec.
+- **A deploy now reaches phones, seen live** (`FIX-062-W1` passed): an old phone profile upgraded
+  itself on first open and showed the app.
+- **Triage 10 Dec, 12 causes, no P0:** `GET /portfolio` slow x2 (FIX-061, deployed since); SBIN.NS
+  no data from Yahoo for 3 minutes x3 (noise); ACE skipped by the 9 Dec review, added the evening
+  before, x2 (B-253); one feedback lesson with an unknown category (B-254); sector keys missing
+  (B-13); weekly reminders (SA-007, B-193, B-194). **18:30 read: 1 cause**, the daily error-backlog
+  notice with a new count (B-194 again).
+- **SA-042's witness works:** `rl_daily_review` pinged 9 Dec 17:37 IST (a fail ping, 42/43: ACE,
+  B-253), which closes your setup step; `SA-042-W1` keeps its 7 days.
+- **SERP-1** ([receipt](evidence/SERP-1.md)): a rerun with names for 29 stocks (812 searches) is
+  yours to say; SERP-2 waits for your word.
+- **Six watches passed 11 Dec:** `LOG-2-W2`, `W3`, `SA-035-W2`, `W3`, `PR-007-W1`, `EXPIRY-1-W1` (results
+  in their receipts). SA-035 and EXPIRY-1 are verified. B-257 seen again (a case's warning sign already
+  true when bought).
+- **FIX-020 done** ([review](evidence/FIX-020-review.md)), merged as `c8af88f8`, **not pushed**: seven wrong
+  stock codes are now NSE's, MAZDA is MAZDOCK (inference), AAVAS counts as a lender. 31 stocks are
+  compared with other companies, and three cement makers have peers again; no stock joins the daily run.
+  **After the deploy:** its line in `config/decision_changes.yaml` (the review's last paragraph) and
+  `FIX-020-W1`, from Sun 13 Dec.
+- **OPS-007 done** ([receipt](evidence/OPS-007.md)), not pushed: a test run clears killed runs' temp
+  folders. On the box, the cache sweep also covers `/tmp`.
+- **FIX-022 done** ([review](evidence/FIX-022-review.md)), merged as `618a3420`, **not pushed**: the tax
+  estimate prices each purchase at its own cost, oldest first. No tax is owed in production either way.
+  B-264 filed (the weekly report's buy-backs are read by date). `FIX-022-W1` from Sun 13 Dec.
+- **SA-033 done** ([receipt](evidence/SA-033-implementation.md)), **not pushed**: every package is now
+  locked at the version production runs (`requirements.lock`), so a rebuild can no longer upgrade
+  anything by itself. This box's environment was brought to the same versions. After the deploy:
+  `SA-033-W1` (the build log and the container's packages match the lock). B-265 filed.
+- **SA-040 done** ([receipt](evidence/SA-040-implementation.md)), not pushed: the app now counts each
+  day whether its 11 outside sources worked, and notes each new kind of warning. SA-034 now
+  alerts on both. `SA-040-W1` from Tue 15 Dec. B-266 to B-269 filed. `UI-1` and `CTX-1` (your inbox) are
+  filed, after the planned work.
+- **SA-034 done** ([receipt](evidence/SA-034-implementation.md)), not pushed: new alerts for what
+  used to fail silently (a missed job, unread or stale IPO bids, a failing source, the Tavily plan at
+  80%, an unreadable balance, a new kind of warning), at 06:30 and, for some, minutes after the job.
+  Opus checked both steps; its findings are fixed. B-270 to B-273 filed. `SA-034-W1` from Sun 13 Dec.
+- **`FIX-064-W1`:** (a) passed 11 Dec; no IPO was closed, so read (b) from Sat 12 Dec 08:05 IST.
+- **Box restart** 11 Dec 14:03 IST, no OOM kill; the owner marked it as seen.
+- **SA-041 in progress** ([receipt](evidence/SA-041-implementation.md), phase 5): one page that says
+  whether production is healthy. Code, 174 tests and documents, **in WIP commit `feae433d` on `story/SA-041`**; the
+  map, guards and suite are not done. Pushes wait for a clean checkout.
+- **Next:** SA-041, from phase 5's "Next step"; `FIX-064-W1` (b), `FIX-063-W1` and
+  `FIX-061-W1` from Sat 12 Dec.
+  After the 14 Dec review: PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read.
+- **Watches:** `FIX-061-W1` (Portfolio p50 under 2 s) from 12 Dec. `FIX-032-W1` (your probe) to
+  31 Dec.
+- **Deployed 3 Dec:** FIX-047, SHADOW-1 (nothing bought; `W1` 7 Dec, `R1` 4 Apr 2027; B-151).
+  **Live:** YARD-1 (`W1` 7 Dec; B-150), FLOOR-1 (`W1` 8 Dec; B-145 to B-147). FLOOR-2 in shadow
+  (B-149 before its 1 Jan read). Switching SHADOW-1 or FLOOR-2 on needs your word.
+- **[CLEAN-003](evidence/CLEAN-003.md):** the price forecast and learner cannot be switched off
+  yet; [PR-048](stories/PR-048.md) waits for your choices. Steps B to E not before 23 Dec.
+- **Git:** `origin/main` = `0555ea6`, pushed 06:11 IST 11 Dec, records only on top of `8bf4d1b`; CI
+  green. FIX-020, FIX-022, OPS-007, SA-033, SA-040, SA-034 and the records wait on `main`, push pending (next
+  window Sat 12 Dec 00:10).
+
 ## Moved 11 Dec 2026 (autopilot 1211-1545-p5), SA-033 accepted, to make room; word for word
 
 - **HARNESS-UI-1 done** ([receipt](evidence/HARNESS-UI-1.md)): the Tonight page, one night of the

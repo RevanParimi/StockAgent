@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "pi": "PI-2026-09",
-  "updated_at": "2026-12-11",
+  "updated_at": "2026-12-12",
   "baseline_commit": "9a805878ed19c0cda7833d5b897ac05ee407436d",
   "audit": {
     "status": "complete",
@@ -9,8 +9,8 @@
     "production_modified": false
   },
   "active_task": "SA-041",
-  "next_task": "SA-041",
-  "next_phase": "SA-041 (decision path): code, 174 tests, documents in WIP commit feae433d on story/SA-041. Map, guards, suite next: phase 5's 'Next step' in evidence/SA-041-implementation.md. FIX-006 stays last (owner). Due from Sat 12 Dec: FIX-064-W1 (b) after 08:05, FIX-063-W1, FIX-061-W1. Not pushed (window Sat 12 Dec 00:10): FIX-020, FIX-022, OPS-007, SA-033, SA-040, SA-034. After the push: SA-033-W1, FIX-020's line in config/decision_changes.yaml. SA-034-W1 from 13 Dec, SA-040-W1 from 15 Dec. PR-020, PR-019, PR-044 wait for the 14 Dec order.",
+  "next_task": "FIX-065",
+  "next_phase": "FIX-065 first (P0, decision path): the Saturday paper review left 30 of 44 ideas unreviewed; card stories/FIX-065.md, recover 11 Dec before 19 Dec. Then SA-041 from phase 5's 'Next step' (WIP feae433d on story/SA-041). FIX-006 last (owner). Due: FIX-063-W1, FIX-064-W1 (b), FIX-061-W1; SA-033-W1 and FIX-020's decision_changes.yaml line (pushed 12 Dec 00:46); SA-034-W1 from 13 Dec, SA-040-W1 from 15 Dec. PR-020, PR-019, PR-044 wait for the 14 Dec order.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "B-103-W1", "story": "B-103", "due_ist": "Wed 30 Dec 2026 (the owner, 10 Dec 2026: \"check somewhere at 30 or 31st December\"); deadline Thu 31 Dec 2026 18:00 IST, before the 23:00 holiday refetch", "status": "pending", "check": "Read-only, at the owner's standing word (CLAUDE.md section 9): (a) has NSE published its 2027 trading holidays (nseindia.com holiday page or its API); (b) production's data/nse_holidays.json '2027' entry, by count of dates (6 = only the fixed national dates). Pass: the list is published and the decision-path card adding it to the built-in list (B-103's fix) is queued, or the file already holds the moveable dates. Not published by 31 Dec: record it, and B-103's 1 Jan trigger makes the card.", "trigger": "The owner, 10 Dec 2026, answering HANDOFF 'Waits for you'", "record_in": "docs/planning/PI-2026-09/BACKLOG.md (B-103)"},
@@ -4470,6 +4470,28 @@
       "blocked_reason": null
     },
     {
+      "id": "FIX-065",
+      "title": "The Saturday paper review drops most ideas when a close cannot be read once",
+      "story": "docs/planning/PI-2026-09/stories/FIX-065.md",
+      "sprint": "routed",
+      "points": 2,
+      "priority": "P0",
+      "scope": "planned",
+      "status": "todo",
+      "commit": null,
+      "origin": "Production triage, 12 Dec 2026: 30 of 44 active shelf ideas not reviewed for 11 Dec.",
+      "depends_on": [],
+      "lane": "decision path",
+      "review_lane": "decision path: which close a paper review grades on and an envelope is built from",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started"
+      },
+      "blocked_reason": null
+    },
+    {
       "id": "PR-020",
       "title": "One page that shows the record",
       "story": "docs/planning/PI-2026-09/stories/PR-020.md",
@@ -6873,6 +6895,7 @@
     {"date": "2026-12-11", "event": "SA-041 phase 2 (autopilot 1211-2217-p7, Opus 5.5): code written, uncommitted on story/SA-041; the open point on alerts settled by a read-only production read. No tests, documents or suite yet (context handover); status stays in_progress."},
     {"date": "2026-12-11", "event": "SA-041 phase 3 (autopilot 1211-2227-p8, Opus 5.5): 111 tests of the report, the route and the witness ping pass, five small code changes, uncommitted on story/SA-041. The command's tests, documents and suite remain (context handover); status stays in_progress."},
     {"date": "2026-12-11", "event": "SA-041 phase 4 (autopilot 1211-2237-p9, Opus 5.5): the whole diff read; the command's 63 tests written, one defect found and fixed (a proxy could read the token for an address typed HTTP://), the status runbook written; uncommitted on story/SA-041. The other documents, the map, the guards and the full suite remain (context handover); status stays in_progress."},
-    {"date": "2026-12-11", "event": "SA-041 phase 5 (autopilot 1211-2243-p10, Opus 5.5): the whole diff read again, no defect found; the technical design, the M10 and M12 deep dives, the witness runbook, ARCHITECTURE, PRODUCT_MAP and CODEBASE written; the map's new part M12.6 decided, not written; uncommitted on story/SA-041. The map, the watch, the guards and the full suite remain (context handover); status stays in_progress."}
+    {"date": "2026-12-11", "event": "SA-041 phase 5 (autopilot 1211-2243-p10, Opus 5.5): the whole diff read again, no defect found; the technical design, the M10 and M12 deep dives, the witness runbook, ARCHITECTURE, PRODUCT_MAP and CODEBASE written; the map's new part M12.6 decided, not written; uncommitted on story/SA-041. The map, the watch, the guards and the full suite remain (context handover); status stays in_progress."},
+    {"date": "2026-12-12", "event": "Evening triage (autopilot 1212-1831-p1, Sonnet 5.5, records only): 4 causes; FIX-065 added at P0 (the Saturday paper review left 30 of 44 ideas unreviewed); B-194 again; 2 noise. Recorded too: the runner pushed 23 commits at 00:46 IST (8e4a834, deploy d806e819)."}
   ]
 }

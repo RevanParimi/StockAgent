@@ -44,11 +44,18 @@ Each compares Yahoo with NSE (close_verifier._compare):
   within 1% ──────► Yahoo's value, "agree"      ◄── trap 1: values are compared, not dates
   further apart ──► NSE's value + a warning
   one missing ────► the other
+
+Session D only (the review and the portfolio, FIX-065), when the close found is not dated D:
+  NSE answered with its row of D ──► that row, "nse" (the cached answer, no new ask)
+  else D's bhavcopy is on disk ────► its close, "nse" (close_verifier.bhavcopy_session_close)
+  else ────────────────────────────► the older close stands, and the stale-close gate stops it
 ```
 
 - **Trap 1: "agree" can return an older close** (B-112). When Yahoo's newest bar is a session
   behind and within 1% of NSE's close for D, the result is Yahoo's old value, dated the old
-  session, so it reads as stale **[C]**. Since 1 Nov, **18 paper-lane reviews** on 4 sessions hit
+  session, so it reads as stale **[C]**. For session D the review and the portfolio now take
+  NSE's row of D, or D's bhavcopy (FIX-065) **[C]**; `get_verified_close` ("the latest") still
+  returns the older value. Since 1 Nov, **18 paper-lane reviews** on 4 sessions hit
   it; NSE's daily file had the right close every time. 12 were skipped. 6, from before the gate
   was enforced, were graded on the previous day's close. The live review had no `stale_price`
   row in that time, and none of the portfolio's 148 advice rows had a data-gate note **[M]**.

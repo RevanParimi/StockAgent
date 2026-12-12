@@ -437,7 +437,11 @@ the one-year price history, and cross-checks the result with NSE's official
 close (more than 1% apart, NSE wins). NSE's answer is kept for the day; an
 ask that brings no close is not, and is asked again by the next caller, at
 most twice a day for each ticker and date. The result names the date of the bar
-it came from. No close returns `no_actual_data`; a close from an earlier bar
+it came from. When that bar is not the session's (Yahoo a session behind, NSE
+unreadable, or no close at all), NSE's official close of the session is taken
+instead, from NSE's own answer for that session when it gave one, else from
+the session's bhavcopy once it is on disk (19:00 IST; the Saturday run syncs
+it first), labelled `nse`. No close returns `no_actual_data`; a close from an earlier bar
 fails the stale-close check (section 6). The ratio of the session's volume
 to its 20-day average is computed for context, from the session's own
 complete bar (the history is asked through the review day); without one

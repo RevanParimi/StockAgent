@@ -98,6 +98,42 @@ def _count(value) -> int:
     return int(value or 0)
 
 
+def _paper_review_count(paper: dict | None) -> dict:
+    """FIX-065: the weekly paper review's reviews against the ideas due.
+
+    Due are the ideas reviewed or failed (gated or raised); an idea already
+    reviewed for the session (a re-run) or added after it is not due. The
+    shortfall is large when at least 3 were missed and more than a tenth of
+    those due. Example, 12 Dec 2026: 14 reviewed, 28 failed, 2 not due, 44
+    active: 14 of 42, 28 missed, large."""
+    paper = paper or {}
+    reviewed = _count(paper.get("reviewed"))
+    due = reviewed + _count(paper.get("failed"))
+    missed = due - reviewed
+    return {
+        "reviewed": reviewed, "due": due, "missed": missed,
+        "short": missed >= 3 and missed * 10 > due,
+        "review_date": str(paper.get("review_date") or "?"),
+        "line": (f"paper review {paper.get('review_date') or '?'}: {reviewed} of {due} due "
+                 f"reviewed ({_count(paper.get('active'))} active, "
+                 f"{_count(paper.get('not_due'))} not due)"),
+    }
+
+
+def _alert_paper_shortfall(paper: dict) -> None:
+    """FIX-065: tell the owner when the weekly paper review missed many ideas
+    due (the zero-output alert when it reviewed none). Never raises."""
+    try:
+        from core.delivery.ops_alerts import alert_job_partial_output, alert_job_zero_output
+        detail = (f"{paper['missed']} ideas due for the {paper['review_date']} paper review "
+                  "were gated or failed; see the discovery_weekly job's note")
+        alert = alert_job_zero_output if paper["reviewed"] == 0 else alert_job_partial_output
+        alert("discovery_paper_reviews", produced=paper["reviewed"], expected=paper["due"],
+              detail=detail)
+    except Exception as exc:
+        logger.warning("[Scheduler] paper review shortfall alert failed (non-fatal): %s", exc)
+
+
 def _active_tickers() -> list[str]:
     """Read enabled tickers from managed_tickers.json; fall back to settings."""
     try:
@@ -819,19 +855,24 @@ class AutomobileScheduler:
         candidates = int(result.get("candidates") or 0)
         dives = int(result.get("deep_dives") or 0)
         errors = [str(e) for e in result.get("errors") or []]
+        paper = _paper_review_count(result.get("paper"))
+        notes = errors + ([paper["line"]] if paper["missed"] else [])
+        if paper["short"]:
+            _alert_paper_shortfall(paper)
         if candidates and not dives:
             status = FAILED
-        elif errors:
+        elif errors or paper["short"]:
             status = PARTIAL
         else:
             status = OK
         return outcome(
             status,
+            expected={"paper_reviewed": paper["due"]},
             produced={"candidates": candidates, "deep_dives": dives,
                       "shelf_added": _count((result.get("shelf") or {}).get("added")),
-                      "paper_reviewed": _count((result.get("paper") or {}).get("reviewed"))},
+                      "paper_reviewed": paper["reviewed"]},
             note=("no deep dive of the week's candidates" if status == FAILED
-                  else "; ".join(errors) or None),
+                  else "; ".join(notes) or None),
             universe_size=result.get("universe_size"), errors=errors,
         )
 

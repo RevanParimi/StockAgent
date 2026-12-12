@@ -73,7 +73,13 @@ def ensure_paper_envelope(idea: ShelfIdea) -> str:
 def run_paper_reviews(on: date, now: datetime | None = None) -> dict:
     """Weekly paper review of every ACTIVE shelf idea for the most recent
     session, on or before `on`, that has closed by `now` (default: the IST
-    clock when this stage starts). Non-fatal per idea."""
+    clock when this stage starts). Non-fatal per idea.
+
+    FIX-065: the result also counts the active ideas (`active`) and names
+    those not due (`not_due`: an idea added after the session, whose envelope
+    starts at the next one). The ideas due are `reviewed` + `failed`; the
+    weekly job reports the shortfall. Example, 12 Dec 2026: 44 active, 2
+    added that day (not due), 14 reviewed, 28 failed: 14 of 42 due."""
     store = ShelfStore()
     shelf = store.load()
     review_date = _last_closed_session(on, now or now_ist())
@@ -81,10 +87,13 @@ def run_paper_reviews(on: date, now: datetime | None = None) -> dict:
     reviewed: list[str] = []
     failed: list[str] = []
     skipped: list[str] = []
+    not_due: list[str] = []
+    active = 0
 
     for idea in shelf.ideas:
         if idea.status != "active":
             continue
+        active += 1
         if idea.last_paper_review == review_date.isoformat():
             skipped.append(idea.symbol)
             continue
@@ -93,9 +102,12 @@ def run_paper_reviews(on: date, now: datetime | None = None) -> dict:
             summary = run_daily_review(
                 idea.symbol, review_date, sector=idea.sector, paper=True,
             )
-            if summary.get("status") == "completed":
+            status = summary.get("status")
+            if status == "completed":
                 idea.last_paper_review = review_date.isoformat()
                 reviewed.append(idea.symbol)
+            elif status == "no_forecast_row":
+                not_due.append(idea.symbol)     # its envelope starts after the session
             else:
                 failed.append(idea.symbol)
         except AnalysisUnavailable:
@@ -107,6 +119,7 @@ def run_paper_reviews(on: date, now: datetime | None = None) -> dict:
 
     store.save(shelf)
     result = {"reviewed": reviewed, "failed": failed, "skipped": skipped,
+              "not_due": not_due, "active": active,
               "review_date": review_date.isoformat()}
     logger.info("[paper_lane] weekly paper reviews: %s", result)
     return result

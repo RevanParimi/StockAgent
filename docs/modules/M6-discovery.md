@@ -106,8 +106,12 @@ Most stages are in their own `try`: a failure is added to `errors` and the run g
 the screen (`__init__.py:203`; "never raises" is its docstring, not a `try`) and the listing load
 (`:131`). If either raises, the cycle stops, the job records `failed`, and there are no dives, shelf
 change or paper stage that week. Some failures reach no `errors` at all (section 7). The job's record
-says `failed` when it screened candidates and dived none, `partial` when `errors` is not empty, else `ok`
-(`scheduler.py:810-813`).
+says `failed` when it screened candidates and dived none, `partial` when `errors` is not empty or the
+paper reviews missed at least 3 and over a tenth of the ideas due, else `ok`. Its `expected` is the
+ideas due for the paper review (reviewed or failed; one already reviewed for the session or added
+after it is not due), and its note names any shortfall, e.g. "paper review 2026-12-11: 14 of 42 due
+reviewed (44 active, 2 not due)"; a large one alerts the owner (`job_partial_output_discovery_paper_reviews`,
+or zero output) (FIX-065).
 
 **The record itself breaks (FIX-047).** It then builds its counts with `int()` of `shelf.added` and
 `paper.reviewed` (`scheduler.py:819-820`), and both are lists of symbols (`shelf.py:622`,

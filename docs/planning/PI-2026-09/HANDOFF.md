@@ -17,6 +17,7 @@
   FIX-022, OPS-007, SA-033, SA-040, SA-034. **Owed after it:** `SA-033-W1`, FIX-020's line in
   `config/decision_changes.yaml` ([review](evidence/FIX-020-review.md), last paragraph). `FIX-020-W1`, `FIX-022-W1`,
   `SA-034-W1` from Sun 13 Dec; `SA-040-W1` from 15 Dec.
+- **CI:** `5f83a77` (at `origin/main`) is green (run 49014730673, read 13 Dec 20:00 IST).
 - **SA-041 in progress** ([receipt](evidence/SA-041-implementation.md), phase 5): code, 174 tests and documents in WIP
   commit `feae433d` on `story/SA-041`; the map, guards and suite are not done.
 - **Watches due:** `FIX-063-W1`, `FIX-064-W1` (b), `FIX-061-W1` from 12 Dec. `FIX-032-W1` (your probe) to 31 Dec.

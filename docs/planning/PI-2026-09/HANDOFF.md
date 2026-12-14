@@ -2,10 +2,10 @@
 
 ## Now
 
-- **FRESH-1 in progress, part A of four built; part B read, not written (autopilots `1214-2302-p1`, `1214-2315-p2`, Opus; [receipt](evidence/FRESH-1.md)):**
-  part A is on the branch `story/FRESH-1` (not merged, dormant; `main` merged in), nothing uncommitted. **Next (Opus): write part B** (the guest
-  review lane) from the receipt's build sheet, now exact to the line: its tests first, then the code; **do not read those files whole again**. Then C
-  (the job), D (the script). Owed at the end: the full suite, `autopilot.sh proof main..HEAD`, the Atlas pages, docs, a fresh review.
+- **FRESH-1 in progress: part A and the guest lane (B1) built (autopilots `1214-2302-p1`, `1214-2319-p3`, Opus; [receipt](evidence/FRESH-1.md)):**
+  on the branch `story/FRESH-1` (not merged, dormant), nothing uncommitted. **Next (Opus): B2**, what the pipeline reads for a guest (sheet item 9;
+  the receipt's "Next, B2" names lines and tests; **read no file whole again**). Then C (the job), D (the script). Owed at the end: the full
+  suite, `autopilot.sh proof main..HEAD`, the Atlas pages, docs, a fresh review.
 - **Inbox of 14 Dec filed (autopilot `1214-1819-p9`, docs only, nothing built):** the order is now **FRESH-1** (decision path; the
   owner's "first in the queue"; a second paper book of 1 crore on the existing member account), **PORT-UI-3**, **PORT-UI-4**, **ALERT-1**,
   **FIX-066** (sign-in on in production, one-time owner token, login limit, password change; decision path), **FIX-067** (push hosts, the chat's

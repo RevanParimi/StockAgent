@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "pi": "PI-2026-09",
-  "updated_at": "2026-12-13",
+  "updated_at": "2026-12-14",
   "baseline_commit": "9a805878ed19c0cda7833d5b897ac05ee407436d",
   "audit": {
     "status": "complete",
@@ -6899,6 +6899,7 @@
     {"date": "2026-12-12", "event": "Evening triage (autopilot 1212-1831-p1, Sonnet 5.5, records only): 4 causes; FIX-065 added at P0 (the Saturday paper review left 30 of 44 ideas unreviewed); B-194 again; 2 noise. Recorded too: the runner pushed 23 commits at 00:46 IST (8e4a834, deploy d806e819)."},
     {"date": "2026-12-12", "event": "FIX-065 phase 1 (autopilot 1212-1836-p2, Opus 5.5): cause measured in production (read-only): Friday's bhavcopy was on disk for all 24 gated and 4 failed ideas; 13 gated because NSE was unreadable, 11 because \"agree\" kept Yahoo's Thursday date while NSE had Friday (every earlier Saturday lost 6 to 8 that way). 11 Dec recovered in production under the beta grant: 38 of 44 reviewed (the 6 others added 12 Dec, not due), 4 envelopes built. Design chosen in the receipt; no code yet (context handover); status stays in_progress."},
     {"date": "2026-12-12", "event": "FIX-065 phase 2 (autopilot 1212-1921-p3, Opus 5.5): built the receipt's design tests first on story/FIX-065 (dd3fd7a2): the session close falls back to NSE's cached row of the session, else its bhavcopy; the paper result counts active and not_due; discovery_weekly reports reviewed of due and alerts on a large shortfall. 24 tests (14 failed before the fix); 1,061 related tests and the CI guards pass. Handed over at the context budget before the proof, the full suite and the fresh review."},
-    {"date": "2026-12-13", "event": "Evening triage (autopilot 1213-1831-p1, Sonnet 5.5, records only): 4 causes, no P0, no new task. Hit-rate alert B-193 (36.3% over 691, floor 45%); error-backlog notice B-194 (production's backlog read, read-only: 22 new or back, all B-133, B-154, B-266 or FIX-065); the sources-answer closing notice and the Sunday heartbeat are noise."}
+    {"date": "2026-12-13", "event": "Evening triage (autopilot 1213-1831-p1, Sonnet 5.5, records only): 4 causes, no P0, no new task. Hit-rate alert B-193 (36.3% over 691, floor 45%); error-backlog notice B-194 (production's backlog read, read-only: 22 new or back, all B-133, B-154, B-266 or FIX-065); the sources-answer closing notice and the Sunday heartbeat are noise."},
+    {"date": "2026-12-14", "event": "Sunday watch report of 13 Dec recorded (autopilot 1214-1145-p1, the week's first recording, AGENTS.md step 1; read-only at the owner's standing word, from the 20:00 IST job's log line through the Railway connector, since the Railway CLI on the code-server is logged out): 59 listed, 0 passed, 51 waiting, 8 need the owner's eyes, 0 failed, 0 unreadable, none past its deadline, none passed earlier; the report was queued in the outbox, not yet delivered at 20:00 (FIX-058). No watch changes state, so STATE's rows and milestones.yaml are unchanged."}
   ]
 }

@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-13 (triage: nothing new; FIX-065 still goes first)
+# Current handoff - 2026-12-14 (watch report recorded; FIX-065 still goes first)
 
 ## Now
 
@@ -17,7 +17,9 @@
   FIX-022, OPS-007, SA-033, SA-040, SA-034. **Owed after it:** `SA-033-W1`, FIX-020's line in
   `config/decision_changes.yaml` ([review](evidence/FIX-020-review.md), last paragraph). `FIX-020-W1`, `FIX-022-W1`,
   `SA-034-W1` from Sun 13 Dec; `SA-040-W1` from 15 Dec.
-- **CI:** `5f83a77` (at `origin/main`) is green (run 49014730673, read 13 Dec 20:00 IST).
+- **CI:** `383f4a8` (at `origin/main`) is green (run 49151650653, read 14 Dec 11:50 IST).
+- **Sunday watch report of 13 Dec recorded** (14 Dec, read-only, from the job's log line): 59 listed, 0 passed, 51 waiting,
+  8 for your eyes, 0 failed, none past its deadline; no watch changes state.
 - **SA-041 in progress** ([receipt](evidence/SA-041-implementation.md), phase 5): code, 174 tests and documents in WIP
   commit `feae433d` on `story/SA-041`; the map, guards and suite are not done.
 - **Watches due:** `FIX-063-W1`, `FIX-064-W1` (b), `FIX-061-W1` from 12 Dec. `FIX-032-W1` (your probe) to 31 Dec.
@@ -29,6 +31,9 @@
 
 ## Waits for you
 
+- **Railway CLI login (14 Dec):** the code-server's Railway CLI answers "Unauthorized", so read-only
+  probes (`railway ssh`) and production verification wait. Run `! railway login` here when you are at the
+  keyboard (no device code while away). The Railway connector still reads logs.
 - **Your word, 10 Dec ~17:10 IST:** 7 Dec review **left as is** (B-256; not rerun); FIX-037's
   `close_source` refusal **not built** (recommended no); Serper's pack **expires 10 Jun 2027**, your
   date (B-88); the OpenRouter limit **not now** (B-197, parked); the 2027 NSE holidays **checked on

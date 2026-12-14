@@ -1,8 +1,40 @@
 # FRESH-1 receipt — a second paper book on today's rules
 
-Lane: decision path. Status: **in progress: parts A and B (B1 the lane, B2 the pipeline's reads) built and committed on `story/FRESH-1`; C and D owed** (design: autopilots `1214-1822-p9` and
-`1214-1827-p10`; part A: `1214-2302-p1`; part B's code read: `1214-2315-p2`; B1: `1214-2319-p3`; B2: `1215-0003-p4`; all Opus 5.5, 14 and 15 Dec 2026). **Build the rest from the sheet, do not read it all again.**
+Lane: decision path. Status: **in progress: parts A and B (B1 the lane, B2 the pipeline's reads) built and committed on `story/FRESH-1`; C read and designed, not written; D owed** (design: autopilots `1214-1822-p9` and
+`1214-1827-p10`; part A: `1214-2302-p1`; part B's code read: `1214-2315-p2`; B1: `1214-2319-p3`; B2: `1215-0003-p4`; C's code read: `1215-0101-p5`; all Opus 5.5, 14 and 15 Dec 2026). **Build the rest from the sheet, do not read it all again.**
 Nothing is merged, pushed or switched on, and nothing in production was read or written for this story.
+
+## Next, part C: the job, read and designed, not written (autopilot `1215-0101-p5`)
+
+Every file it touches was read; **write the tests, then the code, from this, and read no file whole.** The branch has main merged in (`4ae13486`); no file changed.
+
+**New `services/scheduler/python/guest_book.py`**, `run_guest_book_day(now=None, clock=time.monotonic) -> dict`, returning `job_runs.outcome(...)` or `skipped(...)`. In `scheduler.py`: a method `_guest_book_job` that calls it, and
+`self._add_job(scheduler, func=..., trigger=CronTrigger(day_of_week="mon-fri", hour=20, minute=0, timezone="Asia/Kolkata"), id="guest_book_daily", name=..., misfire_grace_time=3600, coalesce=True, replace_existing=True)`, no switch (the marker is the switch). Its steps:
+
+1. `books.guests_of(active_user_ids())` empty: `skipped("no guest book")`, nothing opened or written.
+2. `session = trading_days_ago(now_ist().date(), 1)`, the session the 16:30 job reviews.
+3. **Has the main book finished today?** Either (a) `log_store.job_run_rows("rl_daily_review")` has a row whose `scheduled_for` is today in IST, whatever its status (the row is written when the run ends, so a run in progress or killed by a deploy has none);
+   or (b) the view's entry (`job_outcomes.load_job_outcomes()`) has `detail.review_date == session`, `detail.pipeline_status` other than None and `"not_run"`, and `finished_at` today in IST (a rerun by hand that ran the pipeline). Not enough alone: the start-up self-heal's
+   record of the session (`not_run`), and yesterday's record of the same session (after a weekday holiday). **If not finished: `failed`, not `skipped` as the sheet said**, logged at ERROR, nothing run: a lost trading day of the book must not read as a healthy gate.
+4. `feed.run_guest_event_feed()`, only when today is a trading day, as the main feed. Its `failed` or `partial` is a shortfall, never a stop.
+5. **Reviews:** `books.guest_holdings()` less `books.main_reviews_daily()` (read once). Passed over when its own feedback log already has the session (`VerdictStore(sym, sector=, guest=True).load_feedback_log(cycle)`, own month and the month before; the main job does
+   review again after a holiday). Else `run_daily_review(sym, session, sector=, guest=True)`, each in its own try, through `review_outcomes.classify`: `WROTE_FEEDBACK` is reviewed; reasons `no_envelope` and `no_forecast_row` are **not due**; the rest failed, with the reason. Nothing new
+   starts after `portfolio.guest_review_budget_minutes` (new, 120; `settings.GUEST_REVIEW_BUDGET_MINUTES`): those are "not started".
+6. **Then the missing forecasts of the current cycle** (`load_envelope(cycle_id_for(today))` is None): `generate_forecast(sym, sector=, guest=True)`, the same budget, each in its own try (`AnalysisUnavailable` and `InsufficientDataError` are "withheld", retried the next evening). After the reviews, not before as
+   the sheet said: a forecast made tonight starts at the next session (`_trading_dates`), so tonight's review can never use it, and the reviews are what tonight's trades read. It still comes before the pipeline, which reads the new month's envelope.
+7. `run_post_review_pipeline(session, guests=True)` always, also with nothing to review (a new book buys with no holdings); `ro.pipeline_status` and `ro.pipeline_shortfall`, as `_daily_review_job` does.
+8. **Outcome:** `failed` when the pipeline raised or was malformed, or reviews were due and none was written; `partial` on any other shortfall; else `ok`. `expected` and `produced` are {"reviews", "forecasts"}; the note names what is missing; the detail holds the lists. Alerts under its own name
+   `guest_book_daily`, never `daily_review`: `alert_job_zero_output`, and `alert_job_partial_output` only when at least 3 and over a tenth were missed (FIX-065's rule).
+
+**Tests first**, `tests/unit/test_guest_book_job_fresh1.py`: run the registered job itself (`AutomobileScheduler()._scheduler.get_job("guest_book_daily").func()`) and read its record in the view. Reuse `world`, `_book`, `_mark`, `_h`, `_entry`, `_write_managed` of `test_second_book_fresh1.py`, `db` of
+`test_job_runs_sa036.py`, and `review`, `forecast`, `_envelope`, `_files`, `_outside_the_lane` of `test_guest_lane_fresh1.py`. Main's record is written by the real `record_job_run` and `record_manual_reviews` (fix `job_outcomes._now`). Cases: no guest (nothing written); the five states of step 3 (no record, self-heal only, yesterday's after a
+holiday: 14 Sep 2026 is one; a scheduled run today that failed; a hand rerun with the pipeline); the order of the calls; which stocks; a stock already reviewed; a first forecast (not due, then made); the budget (the rest not started, the pipeline still runs); one review raising;
+the pipeline raising and short; none of the due written (the alert's name, main's record unchanged); the feed on a holiday; and one run with the real review and the real forecast, comparing every file outside `data/guest/`. Then take each guard out alone.
+
+**Also:** `JOB_IDS` (28), `EVERY_JOB` and the count in `test_job_runs_sa036.py`; `curated/jobs.yaml` (module M5.6, as the files of `books.py`); `TECHNICAL_DESIGN.md` section 9 (the row and "27" twice), `PRODUCT_MAP.md` section 15, `modules/M1-platform.md` (the tree's 27 and the 1 h grace row; the measured "27 jobs registered" stays), `CODEBASE.md` line 68; the map's generator.
+
+**Learned on the way:** a stock the main book buys gets its first forecast only on the 1st or at a deploy's self-heal, with its first row two sessions after the buy at the
+earliest; the guest's, made the next evening, starts at that same session. A guest's job needs no self-heal of its own.
 
 ## Part B2, built: what the pipeline reads for a guest (autopilot `1215-0003-p4`, commit `6b2e9f07`)
 
@@ -15,10 +47,6 @@ Item 9 of the sheet. `core/portfolio/guest_reads.py` (`GuestReads`: `verdicts`, 
 - **Found by the self-review and fixed:** the first build passed the main book's top-up check a third argument. The main book's calls are now word for word what they were.
 - **Changed from the sheet:** the managed list is read with `read_managed_tickers`, not `get_active_tickers_with_sector`: that one writes a new list when the file is missing. With no readable list a guest reads its own reviews.
 - **Accepted:** a stock the main book buys at 16:30 counts as reviewed daily from that evening, though its first review is the next session's. That one evening the guest reads no forecast for it: no top-up, and its price and filing rules still sell.
-
-**Next, part C (the job; sheet below, not started).** The pieces, all built, in order: `feed.run_guest_event_feed()`; for each `books.guest_holdings()` symbol not in `books.main_reviews_daily()`: `generate_forecast(sym, sector, guest=True)` when the guest's
-store has no envelope for the cycle (`VerdictStore(sym, sector, guest=True).load_envelope(cycle)`), then `run_daily_review(sym, day, sector=sector, guest=True)`; then `run_post_review_pipeline(day, guests=True)`. Still to read for it: `paper_lane.ensure_paper_envelope`, one evening job
-in `services/scheduler/python/scheduler.py` with its `job_runs` record, and how main's review of the session is recorded (no such record means `skipped`).
 
 ## Part B1, built: the guest lane (autopilot `1214-2319-p3`, commit `12ecca4b`)
 
@@ -139,7 +167,7 @@ Harness to copy: `world`, `_portfolio`, `_run`, `_write_managed` of `test_sold_s
    `load(symbol)` both event stores, each id once. For the main book and a member these arguments stay as they are today. A case written at the buy and `explain._company_inputs` stay on main's history (the shelf's dive is there).
 10. Accepted: shared telemetry counts a guest's calls (model cost, data health, failed analyses on `GET /scheduler/status`); nothing there decides a trade. When main sells a stock a guest holds, the guest's own record of it starts that day.
 
-**C. The job.** New `services/scheduler/python/guest_book.py`, 20:00 IST Monday to Friday (after the 18:30 events and the 19:00 bhavcopy, before the 23:00 jobs): no guest, or no record of
+**C. The job** (**"Next, part C" above replaces this** where they differ). New `services/scheduler/python/guest_book.py`, 20:00 IST Monday to Friday (after the 18:30 events and the 19:00 bhavcopy, before the 23:00 jobs): no guest, or no record of
 main's review for the session, means `skipped`. For each guest holding the managed list does not review daily: the current cycle's forecast if missing (as `paper_lane.ensure_paper_envelope`; so no
 monthly job), then the review; `no_forecast_row` is "not due". First of all, `feed.run_guest_event_feed()` (built in part A). One at a time, with a time budget after which the rest are "not started"; then the pipeline with `guests=True`. Add it to
 `job_runs.JOB_IDS`, the architecture map, KT section 9.

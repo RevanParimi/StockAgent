@@ -1,16 +1,29 @@
 # FRESH-1 receipt — a second paper book on today's rules
 
-Lane: decision path. Status: **in progress: parts A to D built and committed on `story/FRESH-1` (`398ca3a9`); half of the closing checks are done, the rest owed** (design: autopilots `1214-1822-p9` and
-`1214-1827-p10`; part A: `1214-2302-p1`; part B's code read: `1214-2315-p2`; B1: `1214-2319-p3`; B2: `1215-0003-p4`; C's code read: `1215-0101-p5`; C: `1215-0137-p6`; D's code read: `1215-0226-p7`; D: `1215-0302-p8`; first closing checks: `1215-0401-p9`; all Opus 5.5, 14 and 15 Dec 2026).
+Lane: decision path. Status: **in progress: parts A to D and the docs are committed on `story/FRESH-1` (`3071b6be`); the map pages, the full suite, the proof and the fresh review are owed** (design: autopilots `1214-1822-p9` and
+`1214-1827-p10`; part A: `1214-2302-p1`; part B's code read: `1214-2315-p2`; B1: `1214-2319-p3`; B2: `1215-0003-p4`; C's code read: `1215-0101-p5`; C: `1215-0137-p6`; D's code read: `1215-0226-p7`; D: `1215-0302-p8`; closing checks: `1215-0401-p9` and `1215-0435-p10`; all Opus 5.5, 14 and 15 Dec 2026).
 Nothing is merged, pushed or switched on, and nothing in production was read or written for this story.
 
 ## Next: close the story (no new feature code)
 
-On `story/FRESH-1` (`398ca3a9`), nothing uncommitted; main was merged in on 15 Dec 04:02 (`532789d7`), merge again if it moved. In this order:
-1. **Docs, not started:** the script in `TECHNICAL_DESIGN.md` (beside `guest_book_daily`, section 9; its persistent-records table in section 3 also lacks the marker and `data/guest/`), `PRODUCT_MAP.md` section 15, and M5's page `docs/modules/M5-portfolio.md`
-   (sections 2, 5 and 6, and the "Operator scripts" row at line 238), with the two ways it is rolled back ("Owed after the build", 4); a testing-guide case for the job and the script (`TEAM_TESTING_GUIDE.md` section 9, HT-07). CODEBASE and the curated map have it.
-2. **Both map pages:** `npm ci && npm run build` in `tools/architecture_map/viewer` and `tools/architecture_map/atlas`, after the docs (the Atlas embeds the technical design). `test_viewer_browser_map002.py` fails until then and takes 8 minutes: run it only after the build.
-3. Self-review of the whole story diff (the notes below are leads, not a substitute), the guarded suite, `autopilot.sh proof main..HEAD`, then `review_required` for a fresh session.
+On `story/FRESH-1` (`3071b6be`), nothing uncommitted; main was merged in on 15 Dec 04:37, merge again if it moved. In this order:
+1. **Both map pages:** `npm ci && npm run build` in `tools/architecture_map/viewer` and `tools/architecture_map/atlas` (the docs are final; the Atlas embeds the technical design, so build again after any change to it). Then the map's browser tests (`tests/unit/architecture_map`, over 10 minutes: in the background).
+2. The finishing session's self-review of the whole diff (the two sets of notes below are leads, not a substitute; **the test files were not read again by either**), the guarded suite, `autopilot.sh proof main..HEAD`, then `review_required` for a fresh session.
+
+## Closing checks, second half (autopilot `1215-0435-p10`, commits `1661c036` and `3071b6be`)
+
+**Docs written:** technical design (section 6, "A guest book": what is shared, what is apart, how one is opened and ended; two rows in section 3's records table; section 9's row; the inspected revision moved to `1661c036`), product map sections 9 and 15, M5's page (sections 2, 5, 6), testing guide case 07-AC. `check_kt_docs.py`: no errors.
+
+**The product code's diff read again whole. One leak found and fixed, test first (an eighth shared file, missed by all earlier byte comparisons because they stub the analysis itself):**
+- Every analysis appends its model's verdict to `data/rl/verdict_shadow.jsonl`, and `shelf.with_model_verdicts` reads it back, by stock, day and score, for a shelf idea that kept no verdict of its own: it decides whether the main book may buy it. A guest's analysis with the same three could have refused such an idea
+  or supplied a verdict it never had. The monthly learning evidence counts the file's rows too. In the lane it now goes to `data/guest/verdict_shadow.jsonl`, which nothing reads. The test in `test_guest_lane_fresh1.py` failed on the old code (the idea's BUY became unknown) and passes now; its control shows the main book's own second analysis still counts.
+- **Every other file a real analysis writes, looked up (grep of `data/` paths in the analysis code), none a decision of the main book's:** `data/rl/analysis_failures.jsonl` (a count on the status page); `peer_profiles.json`, the OEM profiles and the symbol caches (market facts, shared on purpose); `data/logs` and `telemetry.db`.
+  One caution: `scripts/backfill_score_history.py` (one-time, applied 16 Oct) copies `telemetry.db`'s runs into the main score history and cannot tell a guest's; do not apply it again while a guest book exists.
+- The narration cache is shared, keyed by the stock, the verdict, its reasons, the regime and the day: the same words for the same case, as for any two accounts.
+
+**Rollback corrected** ("Owed after the build", 4): switching the guest's autopilot off is not enough before an older build, whose event feed, re-dives and managed list read whatever its folder holds. Move the account's folder out of `data/portfolio/` first. Never delete the marker alone.
+
+**Run:** the 18 test files that name the guest book, the lane or the verdict log, the import boundary, and the map's generators and guard: 1,006 pass; the broad-except guard passes. Not run: the full suite, the map's browser suites (one combined try stopped at 10 minutes, no result), `autopilot.sh proof`.
 
 ## Closing checks, first half (autopilot `1215-0401-p9`, commit `398ca3a9`)
 
@@ -219,5 +232,5 @@ exits, TRIM and every ADD would never fire).
 2. Docs (KT, technical design, testing guide, module page), the map, the guarded suite, `autopilot.sh proof`, self-review, then `review_required` for a fresh session.
 3. After acceptance and a push: dry run, funding, the baseline (day, Nifty 50 and Sensex closes), the watch `FRESH-1-W1` (30 and 60 sessions). The dry run and
    the funding need `railway ssh` (the CLI answered "Unauthorized" on 14 Dec); the connector reads logs but has not been tried for a script.
-4. **Rollback:** switch the guest's autopilot off first, then roll the code back: an older build does not know the marker and would put the guest's
-   holdings on the managed list at its next autopilot run.
+4. **Rollback** (corrected 15 Dec): move the account's folder from `data/portfolio/` to `data/archive/`, then roll the code back (technical design, "A guest book", "Ending one"). An older build does not know the marker and would count the guest's
+   holdings in its event feed, re-dives and managed list, the autopilot off or not.

@@ -2,10 +2,10 @@
 
 ## Now
 
-- **FRESH-1 in progress, part A of four built (autopilot `1214-2302-p1`, Opus; [receipt](evidence/FRESH-1.md)):** committed on the branch
-  `story/FRESH-1` (not merged, dormant), nothing uncommitted. **Next (Opus):** `git checkout story/FRESH-1`, merge `main` into it, then **part B**
-  (the guest review lane) from the receipt's build sheet, tests first; then C (the job) and D (the script). Owed at the end: the full
-  suite, `autopilot.sh proof main..HEAD`, the Atlas pages, docs, a fresh review. Cost: about $10 a month more in reviews (an estimate).
+- **FRESH-1 in progress, part A of four built; part B read, not written (autopilots `1214-2302-p1`, `1214-2315-p2`, Opus; [receipt](evidence/FRESH-1.md)):**
+  part A is on the branch `story/FRESH-1` (not merged, dormant; `main` merged in), nothing uncommitted. **Next (Opus): write part B** (the guest
+  review lane) from the receipt's build sheet, now exact to the line: its tests first, then the code; **do not read those files whole again**. Then C
+  (the job), D (the script). Owed at the end: the full suite, `autopilot.sh proof main..HEAD`, the Atlas pages, docs, a fresh review.
 - **Inbox of 14 Dec filed (autopilot `1214-1819-p9`, docs only, nothing built):** the order is now **FRESH-1** (decision path; the
   owner's "first in the queue"; a second paper book of 1 crore on the existing member account), **PORT-UI-3**, **PORT-UI-4**, **ALERT-1**,
   **FIX-066** (sign-in on in production, one-time owner token, login limit, password change; decision path), **FIX-067** (push hosts, the chat's

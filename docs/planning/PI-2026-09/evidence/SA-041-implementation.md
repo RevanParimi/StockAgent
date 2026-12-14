@@ -395,3 +395,54 @@ became `8e5997fb`). The story was built across six sessions: phases 1 to 5 (auto
 record; the check `ops_status_green` at Healthchecks.io through its API with the key already here, before
 the first ping. The Railway CLI here answers "Unauthorized" since 14 Dec (HANDOFF, "Waits for you"): the
 Railway connector can set the variable instead, under the owner's beta grant of 9 Dec.
+
+## Phase 7, 14 Dec 2026 (autopilot 1214-1259-p3, then 1214-1448-p1; both Opus 5.5 at xhigh): the Atlas's counts fixed, the suite green on `84e20fc4`, one document added after it
+
+The first session met its account's weekly usage limit before it wrote a record; what it did is taken here from
+its commit, its saved suite log and the memory guard's log. The second read the whole story and handed over at
+the context budget. The story has now been built across eight sessions: phases 1 to 6 as listed above, and these two.
+
+**By `1214-1259-p3`:**
+
+- `story/SA-041` rebased onto `main` at `b39dd7cd` without a conflict. The commits are now `a5e6dd54` (the code,
+  tests and documents of phases 2 to 5), `f3b5105e` (the map and the watch), `b1b0cf09` (the declared revision),
+  `485c7222` (SA-035's guard) and `84e20fc4`.
+- **The failing Atlas subtests, named and fixed (`84e20fc4`).** 121 of 126 passed. The five failures were counts
+  written before M12.6 existed: 52 parts, 64 chapters, and ATLAS-6's 18 parts of M9 to M12. They now hold 53, 65
+  and 19, so M12.6's written parts are checked like the others. No product file changed. After it: 126 of 126.
+- `docs/architecture-map/README.md`, `ATLAS-SPEC.md` and `tests/TEST_DOCUMENTATION.md` say 53.
+- TECHNICAL_DESIGN's declared revision moved from `4959c383` (not in the history after the rebase, so
+  `check_kt_docs.py` failed) to `f3b5105e`, the same commit rebased. Map and both pages rebuilt.
+- **Full suite on `84e20fc4`, 13:06 to 13:34 IST: PASS.** Main step 10,386 passed, 5 skipped, 1 xfailed (566 s,
+  peak anon 1,043 MB); browser step 62 passed (1,115 s, peak 1,392 MB). An earlier start was stopped after 36 s,
+  since `main` had been checked out in the same tree; it does not count.
+
+**By `1214-1448-p1`:**
+
+- **Self-review of the whole story diff at `84e20fc4`**, code, tests, documents and curated map (not the generated
+  `model.json`, `TREES.md` and the two pages). No defect found in the code or the tests. The card's acceptance
+  criteria each have a test or a document, except what only production can show (`SA-041-W1`).
+- **One gap found and filled (`ee2190e2`):** the story had no human testing case, which AGENTS.md asks for.
+  `docs/TEAM_TESTING_GUIDE.md` now has case 12-AA. It is the only change since `84e20fc4`.
+- A suite started on `84e20fc4` was stopped after 62 s to add that row first; it does not count.
+- **Guards on `ee2190e2`:** `check_broad_except` OK (128 grandfathered), `check_deletions` OK (44 listed),
+  `check_watches` (61 open, each with its STATE row), `check_handoff_size` OK, `check_lock` OK, `check_kt_docs.py` no
+  errors. `autopilot.sh proof main..HEAD`: 0 fixes, 0 not proven.
+- **Not done: the full suite on `ee2190e2`.** A suite counts only for the diff it ran on, so the status stays
+  `in_progress`.
+- **Manifest at `ee2190e2`:** 39 files, +3,110 −114 against `main` at `b39dd7cd`. `git diff main...story/SA-041`:
+  SHA-256 `fccecac9aacca07c...`; its file list `b07de0db52ba05e8...`. Nothing is uncommitted.
+
+### Next step (replaces phase 6's list)
+
+1. Check out `story/SA-041` at `ee2190e2`. **Do not rebase it:** `main` has moved only by this phase's records, and a
+   rebase renames `f3b5105e`, the declared revision, which then needs the design, the map and both pages again.
+2. Start the full suite first (`scripts/ci/guarded_suite.py`, in the background) and leave the tree alone while it
+   runs. Meanwhile, self-review as the finishing session (AGENTS.md step 4). `84e20fc4..ee2190e2` is one guide row.
+3. Green: the guards again, the result and manifest here, status `review_required`. Any change: the suite again.
+
+**For the fresh review after that** (a later session, Opus at xhigh, one that built none of it): REVIEW.md and the
+card's hard review. Points left to its judgement: (1) the route builds a report under the lock that also counts
+reads, so while one is built (at most one per 10 s) other reads wait; (2) the command exits 3, not by the verdict, if
+a valid report's summary cannot be formatted (`--json` does not format); (3) `/openapi.json` shows that the route
+exists. Merge with a merge commit, which keeps `f3b5105e` an ancestor. The rollout is unchanged from phase 6.

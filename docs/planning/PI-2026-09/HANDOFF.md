@@ -2,12 +2,11 @@
 
 ## Now
 
-- **Next: SA-041 phase 7 (decision path, in doubt)** ([receipt](evidence/SA-041-implementation.md), phase 6):
-  everything is committed on `story/SA-041` at `d72d686d` (rebased onto `06f5d731`). The map's part M12.6, the
-  watch `SA-041-W1` and the guards are done; the full suite on `43ed7607` failed twice: SA-035's import guard
-  (fixed in `d72d686d`, two new tests) and the Atlas browser suite (subtest not named yet). Name and fix it,
-  rebuild, full suite, then `review_required`. Once SA-041 is live, `scripts/ops/fetch_status.py` answers "is
-  production healthy?" (its runbook is on the branch, M12's status runbook); until then, the Railway connector.
+- **Next: SA-041 phase 8 (decision path, in doubt)** ([receipt](evidence/SA-041-implementation.md), phase 7):
+  everything is committed on `story/SA-041` at `ee2190e2`; do not rebase it. The Atlas's counts are fixed and the
+  full suite passed on `84e20fc4`; since then only the testing guide's case 12-AA was added. Run the full suite on
+  `ee2190e2`, self-review, guards, then `review_required`. Once SA-041 is live, `scripts/ops/fetch_status.py` answers
+  "is production healthy?" (its runbook is on the branch, M12's status runbook); until then, the Railway connector.
 - **FIX-065 accepted 14 Dec** ([review](evidence/FIX-065-review.md)) and merged to `main` as `4f57c25e`: the
   Saturday paper review grades on the session's own close (NSE's row of the session, else its bhavcopy) and
   the job's row says reviewed of due, with an alert on a large shortfall. **Not deployed:** push pending

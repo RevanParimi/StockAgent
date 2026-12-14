@@ -446,3 +446,34 @@ card's hard review. Points left to its judgement: (1) the route builds a report 
 reads, so while one is built (at most one per 10 s) other reads wait; (2) the command exits 3, not by the verdict, if
 a valid report's summary cannot be formatted (`--json` does not format); (3) `/openapi.json` shows that the route
 exists. Merge with a merge commit, which keeps `f3b5105e` an ancestor. The rollout is unchanged from phase 6.
+
+## Phase 8, 14 Dec 2026 (autopilot 1214-1452-p2, Opus 5.5 at xhigh): the suite green on `ee2190e2`, `review_required`
+
+The finishing session. It changed nothing on the branch: `story/SA-041` is still `ee2190e2`, not rebased, and the
+story was built across nine sessions (phases 1 to 7 as listed above, and this one).
+
+- **Full suite on `ee2190e2`** through `scripts/ci/guarded_suite.py`, 14:52 to 15:20 IST: **PASS.**
+  Main step 10,386 passed, 5 skipped, 1 xfailed (533 s, peak anon 1,018 MB); browser step 62 passed (1,117 s, peak
+  anon 1,531 MB). Neither step left a process behind.
+- **Self-review of the whole story diff** (AGENTS.md step 4): the product code, the 175 story tests and SA-035's
+  guard tests, the documents and the curated map; not the generated `model.json`, `TREES.md` and the two pages.
+  No defect found. Checked beyond the diff, since the report leans on them:
+  - the day of a source's row is the IST day, and a new warning's `first_seen` is UTC ISO text: both as the report
+    compares them (`source_health.py`);
+  - an entry the watchdog could not answer is stored at level `warning`, so it colours (`engine.py`, `fire`);
+  - a fault that comes back right after its "resolved" notice can stay at level `resolved` until a weekly repeat is
+    due, and the report would then not list it. Only two checks repeat weekly without speaking at once when new,
+    `backup_recoverable` (while it has no off-site target) and `sector_keys_named`; both are standing alerts, which
+    set no colour. So it hides no fault today; a later check of that kind would need `speak_when_new`.
+- **Guards on `ee2190e2`:** `check_broad_except` OK (128 grandfathered), `check_deletions` OK (44 listed),
+  `check_watches` (61 open, each with its STATE row), `check_handoff_size` OK, `check_lock` OK, `check_kt_docs.py` no
+  errors. `autopilot.sh proof main..story/SA-041`: 0 fixes, 0 not proven (a story, no FIX id).
+- **Manifest:** 39 files, +3,110 −114 against `main` at `b39dd7cd` (the merge base). `git diff main...story/SA-041`:
+  SHA-256 `fccecac9aacca07c...`; its file list `b07de0db52ba05e8...`: both as phase 7 recorded them. Nothing is
+  uncommitted.
+
+### Next: the fresh review
+
+A later session that built none of it (Opus at xhigh): [REVIEW.md](../REVIEW.md) and the card's hard review, on the
+branch as it is. Phase 7's three points for its judgement stand, and the `resolved` case above is the fourth. Merge
+with a merge commit (it keeps `f3b5105e`, the declared revision, an ancestor). The rollout is phase 6's.

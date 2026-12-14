@@ -1,16 +1,31 @@
 # FRESH-1 receipt — a second paper book on today's rules
 
-Lane: decision path. Status: **in progress: parts A to D built and committed on `story/FRESH-1` (`27ecf02f`); the story's closing checks are owed** (design: autopilots `1214-1822-p9` and
-`1214-1827-p10`; part A: `1214-2302-p1`; part B's code read: `1214-2315-p2`; B1: `1214-2319-p3`; B2: `1215-0003-p4`; C's code read: `1215-0101-p5`; C: `1215-0137-p6`; D's code read: `1215-0226-p7`; D: `1215-0302-p8`; all Opus 5.5, 14 and 15 Dec 2026).
+Lane: decision path. Status: **in progress: parts A to D built and committed on `story/FRESH-1` (`398ca3a9`); half of the closing checks are done, the rest owed** (design: autopilots `1214-1822-p9` and
+`1214-1827-p10`; part A: `1214-2302-p1`; part B's code read: `1214-2315-p2`; B1: `1214-2319-p3`; B2: `1215-0003-p4`; C's code read: `1215-0101-p5`; C: `1215-0137-p6`; D's code read: `1215-0226-p7`; D: `1215-0302-p8`; first closing checks: `1215-0401-p9`; all Opus 5.5, 14 and 15 Dec 2026).
 Nothing is merged, pushed or switched on, and nothing in production was read or written for this story.
 
 ## Next: close the story (no new feature code)
 
-On `story/FRESH-1`, nothing uncommitted; merge main in first. In this order:
-1. **Docs:** the script in the technical design (beside `guest_book_daily`, section 9), product map and M5's module page, with the two ways it is rolled back ("Owed after the build", 4); a testing-guide case for the job and the script. CODEBASE and the curated map have it.
+On `story/FRESH-1` (`398ca3a9`), nothing uncommitted; main was merged in on 15 Dec 04:02 (`532789d7`), merge again if it moved. In this order:
+1. **Docs, not started:** the script in `TECHNICAL_DESIGN.md` (beside `guest_book_daily`, section 9; its persistent-records table in section 3 also lacks the marker and `data/guest/`), `PRODUCT_MAP.md` section 15, and M5's page `docs/modules/M5-portfolio.md`
+   (sections 2, 5 and 6, and the "Operator scripts" row at line 238), with the two ways it is rolled back ("Owed after the build", 4); a testing-guide case for the job and the script (`TEAM_TESTING_GUIDE.md` section 9, HT-07). CODEBASE and the curated map have it.
 2. **Both map pages:** `npm ci && npm run build` in `tools/architecture_map/viewer` and `tools/architecture_map/atlas`, after the docs (the Atlas embeds the technical design). `test_viewer_browser_map002.py` fails until then and takes 8 minutes: run it only after the build.
-3. The three checks of "Owed after the build", 1: the nightly backup and `data/guest`, `record_archive` with a second scores file, the retention job.
-4. Self-review of the whole story diff (built over several sessions), the guarded suite, `autopilot.sh proof main..HEAD`, then `review_required` for a fresh session.
+3. Self-review of the whole story diff (the notes below are leads, not a substitute), the guarded suite, `autopilot.sh proof main..HEAD`, then `review_required` for a fresh session.
+
+## Closing checks, first half (autopilot `1215-0401-p9`, commit `398ca3a9`)
+
+**The three checks of "Owed after the build", 1: nothing to change.** Read in the code, and run once in a scratch folder with the app's own stores:
+- **Nightly backup:** takes every file under `data/` but six named cache folders, so `data/guest/` and the marker go in. In the run the archive listed `guest/scores.db` as a database (copied and integrity-checked), `guest/events/runs.jsonl` and `portfolio/u/guest_book.json`, and left nothing out.
+- **`record_archive` with a second scores file:** the guest's rows over the cap moved to `score_history_archive` inside `data/guest/scores.db`; the main book's file was untouched. What a guest forecast or ledger trim drops goes to `data/guest/archive/predictions/`, outside
+  the folder its readers walk; its cold lessons go to `data/archive/guest/predictions/`, as the paper lane's do.
+- **The retention job:** trims each account's own `value_history.jsonl`, the guest's too, at 400 points and keeps each point where the capital changed: the reads at 30 and 60 sessions and the deposit stay. It reads nothing in `data/guest/`.
+
+**Self-review of the product code (the whole diff of `core`, `services`, `src`, `scripts`, `config.yaml` read), with every reader of "all accounts" looked up again. One finding, fixed:**
+- The Sunday report's watch `FIX-028-W1` (`sold_out_leaves_managed`) read every account. A guest holding a stock the main book sold would have hidden an entry wrongly left on the managed list, a guest's own sale would have counted as a chance or been blamed, and a guest's broken file
+  would have made the watch unreadable. It now skips guest books. Two tests in `test_production_watches_pr034.py`, both failed first; that file, the story's `test_second_book_fresh1.py` and the import boundary pass (118), and the map's model was regenerated and checks clean.
+- **Read and left as it is:** the `sector_keys` check counts a guest's holdings (a nameless sector matters there too); index notices, the morning brief and the weekly review go to each account by design (its delivery settings are still to be read before funding); `identity_reconcile plan` lists a guest's positions too,
+  as it should; the status page's "newest brief" takes any account's, as it already did.
+- **Not read again in this session:** the test files, except the two-book days.
 
 ## Part D, built: the script and the two-book days (autopilot `1215-0302-p8`, commits `d77d5380` and `27ecf02f`)
 
@@ -200,7 +215,7 @@ exits, TRIM and every ADD would never fire).
 
 ## Owed after the build
 
-1. To check while building: what the nightly backup covers (does it take `data/guest`?), `record_archive` for a second scores file, the retention job.
+1. Checked on 15 Dec ("Closing checks, first half"): the nightly backup, `record_archive` with a second scores file, the retention job.
 2. Docs (KT, technical design, testing guide, module page), the map, the guarded suite, `autopilot.sh proof`, self-review, then `review_required` for a fresh session.
 3. After acceptance and a push: dry run, funding, the baseline (day, Nifty 50 and Sensex closes), the watch `FRESH-1-W1` (30 and 60 sessions). The dry run and
    the funding need `railway ssh` (the CLI answered "Unauthorized" on 14 Dec); the connector reads logs but has not been tried for a script.

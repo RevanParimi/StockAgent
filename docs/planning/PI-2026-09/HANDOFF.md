@@ -2,12 +2,14 @@
 
 ## Now
 
-- **Next: SA-041's fresh review (decision path, in doubt)** ([receipt](evidence/SA-041-implementation.md), phase 8),
-  by a session that built none of it: `review_required` on `story/SA-041` at `ee2190e2`; do not rebase it. The full
-  suite passed on that commit and the guards are OK. Accepted: merge with a merge commit; then the rollout in a push
-  window (the token, the Healthchecks.io check; watch `SA-041-W1`). Once it is live, `scripts/ops/fetch_status.py`
-  answers "is production healthy?" (its runbook is on the branch, M12's status runbook); until then, the Railway
-  connector.
+- **Next: finish SA-041's fresh review (decision path, in doubt)**, by a session that built none of it, on
+  `story/SA-041` at `ee2190e2`; do not rebase it. **Session 1 (14 Dec) read the whole diff and found no defect by
+  reading, but ran no check and gave no verdict**: its [notes](evidence/SA-041-review.md) hold three leads and the
+  exact next step (checks first). Still `review_required`; the suite and guards passed on that commit in the
+  [implementation](evidence/SA-041-implementation.md) (phase 8). Accepted: merge with a merge commit; then the rollout
+  in a push window (the token, the Healthchecks.io check; watch `SA-041-W1`). Once it is live,
+  `scripts/ops/fetch_status.py` answers "is production healthy?" (its runbook is on the branch); until then, the
+  Railway connector.
 - **FIX-065 accepted 14 Dec** ([review](evidence/FIX-065-review.md)) and merged to `main` as `4f57c25e`: the
   Saturday paper review grades on the session's own close (NSE's row of the session, else its bhavcopy) and
   the job's row says reviewed of due, with an alert on a large shortfall. **Not deployed:** push pending

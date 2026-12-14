@@ -1,10 +1,13 @@
 # StockAgent — Technical Design and Knowledge Transfer
 
-**Edition:** 2026-12-14 · **Audience:** engineers and teammates learning the product
+**Edition:** 2026-12-15 · **Audience:** engineers and teammates learning the product
 
-**Code inspected:** `f3b5105e6f3a6890f56e471db014f941adbab636`
+**Code inspected:** `1661c036ac96a7c2ee75ac52eb872296476aef3a`
 
-The revision moved on 14 Dec 2026 for SA-041: section 10's production status,
+The revision moved on 15 Dec 2026 for FRESH-1: section 6's guest book, section
+9's row of its job and section 3's two data-table rows were checked against it.
+Before that it moved on 14 Dec 2026 for SA-041, at
+`f3b5105e6f3a6890f56e471db014f941adbab636`: section 10's production status,
 its delivery contract (the witness messages the owner on Discord) and the
 operations lists that still called finished parts planned were checked against
 it. Before that it moved on 29 Nov 2026 for SA-035's step C: section 3's setting and
@@ -324,6 +327,8 @@ evidence.
 | `data/peer_profiles.json` | Yahoo industry and market cap per listing, with its date, for the valuation peers (section 4). Both workers write it: each save takes `peer_profiles.json.lock`, merges with the file and replaces it atomically. A cache: deleting it costs only lookups. |
 | `data/prediction_quarantine/<migration>/` | Stores moved out of the live tree by the ownership quarantine, with their `lineage.json`. Inside `data/`, so the nightly backup keeps them; outside the tree the evaluators walk. |
 | `data/portfolio/<user>/` | PortfolioStore: holdings/cash, advice and transaction JSONL, value history, dated digests, briefs and weekly reviews, `weekly_scorecard.jsonl` (one results row per ISO week, written once; section 7), `executable_prices.jsonl` (each autopilot trade's two real opens, one row per transaction, written once; section 7) and `exit_shadow.jsonl` (both exit rules' verdicts, one row per holding per review day, written once; section 6) and `cases/<SYMBOL>.jsonl` (each holding's investment case, every version appended, never edited; section 6). The nightly auditor's `advice_outcomes.jsonl` and `size_grades.jsonl` (each graded idea and holding against the index of companies its size, written once; section 7) sit beside them. `explanations.jsonl` holds each trade's and review's plain words (section 6), beside the audit text. |
+| `data/portfolio/<user>/guest_book.json` | The marker of a guest book (section 6): its existence alone makes the account's portfolio one. Written once by `scripts/ops/open_guest_book.py`; inside, for people, the time it was opened, its capital and the baseline (session, Nifty 50 and Sensex closes). |
+| `data/guest/` (`portfolio.guest_data_dir`) | What the product learns about stocks only a guest book holds (section 6), each laid out as the main book's: `predictions/` (its own sector and market ledgers too), `scores.db`, `events/`, and `verdict_shadow.jsonl` (each analysis's own verdict beside its band; nothing reads the guest's). The guest books' evening job writes it and only their pipeline reads it. What its trims drop goes to `data/guest/archive/predictions/` and, for cold lessons, `data/archive/guest/predictions/`. |
 | `data/discovery/` | The weekly funnel (section 8): `shelf.json`, `shelf_events.jsonl`, the dive memo `dives.json` (each stock's latest dive for 30 days), `screens/<date>_screen.json`, and two append-only records the auditor's idea lanes grade (section 7): `dives.jsonl` (every dive as issued, one run row per run) and `bare_judgements.jsonl` (the bare model's answers), and `shadow_shelves.jsonl` (the two shadow shelves recorded beside each run's additions, one row a run day, append-only; section 8). `corporate_actions.json` is NSE's corporate-action list for every mainboard equity since the store's first session, refreshed by the weekday 19:00 bhavcopy job and the Saturday run, which the price view converts splits and bonuses with (FIX-034; a cache: a failed read keeps it). |
 | `data/ipo/` | Historical issue facts and captured demand snapshots; reports derive from these records. |
 | `data/market_cache/ipo.json` and EOD parquet | Cached IPO information and exchange price history; date, source and stale state matter. |
@@ -2812,6 +2817,56 @@ never above the regime's own share, the index as FLOOR-1 allows. The weekly
 scorecard's line "Active share (shadow)" shows the target, the book and the
 last read.
 
+### A guest book
+
+A second paper portfolio, on an account of its own, that trades by the main
+book's rules from a clean start and must not change what the main book buys or
+sells. A portfolio is a guest's when `guest_book.json` lies beside its
+`portfolio.json` ([books.py](../core/portfolio/books.py)); with no such file
+nothing below happens. The main book is never a guest.
+
+- **Same rules.** A guest reads the main book's entry in `portfolio.overrides`,
+  so one set of switches runs both and no account id enters `config.yaml`.
+- **Left out of what the books share.** Saturday's re-dives, the managed list
+  and its cap, the event feed's plan and the 16:30 pipeline see the main book
+  and any ordinary member, never a guest. Adding a stock to a guest's
+  watchlist, or promoting an idea there, changes neither the managed list nor
+  the shelf.
+- **Reviewed apart.** A stock the main book's reviews do not cover every day
+  has its events, reviews, forecasts, lessons, scores and verdict log in `data/guest/`
+  ([guest_lane.py](../services/data/stores/guest_lane.py)). There the market
+  regime is read and never written, and no search-shadow call or news
+  availability is recorded.
+- **What its advice reads** ([guest_reads.py](../core/portfolio/guest_reads.py)):
+  the main book's forecasts and feedback for a stock its reviews cover daily,
+  else the guest's own; the newest analysis, and the company events, of both.
+- **Its day** is the job `guest_book_daily` (section 9), after the main book's
+  run has ended. A stock it just bought has no forecast for its first evenings:
+  no top-up and no forecast-based exit, while its price and filing rules sell.
+
+Shared on purpose: market caches, telemetry (a guest's model calls count in the
+day's cost), and provider limits, which is why the main book always runs first.
+
+**Opening one:** `scripts/ops/open_guest_book.py`, in the app's folder, with the
+account's email in `GUEST_BOOK_EMAIL` or typed at its prompt (never printed). A
+dry run unless `--apply`. It refuses, with every reason and nothing written, an
+account that is the main book's, that the scheduler does not run, or whose book
+holds anything; a main book whose buying rules are off; and a baseline without
+both index closes of the session the first evening values. It writes the marker,
+one DEPOSIT of Rs 1,00,00,000, then the cash with the autopilot on and the main
+book's risk profile. Exit 0 done, 1 a write failed and the book is not open,
+2 refused.
+
+**Ending one.** Never delete the marker alone: the account would become an
+ordinary member, and its holdings would join the managed list.
+
+- *Stop its trades:* set `autopilot` to false in its `portfolio.json`, under the
+  store's lock. It keeps its holdings, its reviews and their cost.
+- *Retire it, and always before an older build is deployed:* move the account's
+  whole folder from `data/portfolio/` to `data/archive/`. An older build does not
+  know the marker: its event feed, re-dives and managed list would read whatever
+  the folder still holds, with the autopilot off too.
+
 ## 7. Profit/loss and the different marksheets
 
 “Marksheet” covers several distinct reports. Each needs its own question,
@@ -4149,7 +4204,7 @@ All times are **Asia/Kolkata (IST)** defaults.
 | `company_events_pm` | Mon–Fri 18:30 | Company-event feed: the day's filings, disclosures and news, after the close and the 16:30 review; events gate; skips NSE holidays. |
 | `ipo_deep_dive` | Daily 19:00 | T−1 IPO research + post-close re-read into the dark verdict store; IPO gate. |
 | `bhavcopy_daily_sync` | Mon–Fri 19:00 | Official EOD cache, then NSE's corporate-action list for every stored session (`data/discovery/corporate_actions.json`, the price view's ratios, section 8); discovery gate. |
-| `guest_book_daily` | Mon–Fri 20:00 | A guest book's day (a second paper portfolio, marked by `guest_book.json` beside it, that trades by the main book's switches and never changes the main book's inputs). It reads `failed` and runs nothing unless the main book's run of that day has ended. Then, for the stocks the main book's reviews do not cover daily, all in stores of their own (`portfolio.guest_data_dir`): company events, the review of the last session, this month's forecast where missing; none starts after `portfolio.guest_review_budget_minutes` (120). Then the portfolio pipeline for the guest books alone ([guest_book.py](../services/scheduler/python/guest_book.py)). No switch: with no guest book it is skipped. |
+| `guest_book_daily` | Mon–Fri 20:00 | A guest book's day (a second paper portfolio, marked by `guest_book.json` beside it, that trades by the main book's switches and never changes the main book's inputs). It reads `failed` and runs nothing unless the main book's run of that day has ended. Then, for the stocks the main book's reviews do not cover daily, all in stores of their own (`portfolio.guest_data_dir`): company events, the review of the last session, this month's forecast where missing; none starts after `portfolio.guest_review_budget_minutes` (120). Then the portfolio pipeline for the guest books alone ([guest_book.py](../services/scheduler/python/guest_book.py)). No switch: with no guest book it is skipped. [open_guest_book.py](../scripts/ops/open_guest_book.py) opens one; how, and how it ends: section 6, "A guest book". |
 | `atlas_universe_recompute` | Daily 23:00 | Demand/cadence; no-op if Atlas disabled. |
 | `atlas_cost_rollup` | Daily 23:15 | Cost aggregation; Atlas gate in handler. |
 | `atlas_retention` | Daily 23:20 | Retention; Atlas gate in handler. |

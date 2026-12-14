@@ -1,11 +1,11 @@
-# Current handoff - 2026-12-15 (FRESH-1 parts A and B built; SA-041, FIX-065, PR-019, HARNESS-5 pushed 15 Dec)
+# Current handoff - 2026-12-15 (FRESH-1 parts A to D built; SA-041, FIX-065, PR-019, HARNESS-5 pushed 15 Dec)
 
 ## Now
 
-- **FRESH-1 in progress: A, B, C built; D designed, not written (last: autopilot `1215-0226-p7`, Opus; [receipt](evidence/FRESH-1.md)):**
-  on the branch `story/FRESH-1` (`dc7e857a`, not merged, dormant), nothing uncommitted. **Next (Opus): write D1**, the script that opens
-  the book, then D2, the two-book day, tests first, from the receipt's "Next, part D". Owed at the end: the map pages, the full suite,
-  `autopilot.sh proof main..HEAD`, docs, a fresh review.
+- **FRESH-1 in progress: A to D built, the closing checks owed (last: autopilot `1215-0302-p8`, Opus; [receipt](evidence/FRESH-1.md)):**
+  on the branch `story/FRESH-1` (`27ecf02f`, not merged, dormant), nothing uncommitted. **Next (Opus), from the receipt's "Next":** merge
+  main in, the docs, both map pages, three small checks, the self-review of the whole diff, the full suite,
+  `autopilot.sh proof main..HEAD`, then a fresh review.
 - **Main was pushed 15 Dec 01:01** (35 commits: SA-041, FIX-065, PR-019, HARNESS-5 and records; where an entry below says "push
   pending", this holds). The deploy of 01:37 (these and one records commit) read `SUCCESS` at 01:52:
   SA-041's rollout can go ahead.

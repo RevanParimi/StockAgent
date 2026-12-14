@@ -1,14 +1,18 @@
-# Current handoff - 2026-12-14 (inbox filed: FRESH-1 first; SA-041, FIX-065, PR-019, HARNESS-5 done, not deployed)
+# Current handoff - 2026-12-14 (FRESH-1 designed, no code yet; SA-041, FIX-065, PR-019, HARNESS-5 done, not deployed)
 
 ## Now
 
+- **FRESH-1 in progress, design only (autopilot `1214-1822-p9`, Opus; [receipt](evidence/FRESH-1.md)):** no code, no branch, nothing
+  uncommitted. The receipt lists six ways a second book would change the main book, the design that closes them, and what is owed.
+  **Next (Opus):** branch `story/FRESH-1`, the two-book tests first (seen failing), then the build. The card's cost leaves out the
+  daily reviews of stocks only the second book holds: estimate them before it is switched on.
 - **Inbox of 14 Dec filed (autopilot `1214-1819-p9`, docs only, nothing built):** the order is now **FRESH-1** (decision path; the
   owner's "first in the queue"; a second paper book of 1 crore on the existing member account), **PORT-UI-3**, **PORT-UI-4**, **ALERT-1**,
   **FIX-066** (sign-in on in production, one-time owner token, login limit, password change; decision path), **FIX-067** (push hosts, the chat's
   reversion prior), then PR-020 and the rest as before; HARNESS-6 to 9 stay in the queue; **HARNESS-10 to 14** (harness package: toml,
   `decide.py`, beside, takeover, SplitFamilia) go last, one after another (brief `devops-product/docs/HARNESS-PACKAGE-BRIEF.md`). The code review's
-  other rows are B-279 to B-282. The Portfolio mock-up is `portfolio-ui/` (outside the repo). **Next: FRESH-1 (needs Opus)**; its production
-  steps need the Railway login or the connector (Waits for you).
+  other rows are B-279 to B-282. The Portfolio mock-up is `portfolio-ui/` (outside the repo). FRESH-1's production
+  steps need the Railway login (Waits for you).
 - **HARNESS-5 done 14 Dec** ([receipt](evidence/HARNESS-5.md); autopilots `1214-1721-p7`, `1214-1800-p8`, light): a phase's push of StockAgent's
   `main` is refused by the hook; committed `d90ad35` in the autopilot repo and pushed there (deploys nothing). Six Opus checks; the low items
   left are named in the receipt. **`PR-014-R1` is due and not read:** it needs a production read and the Railway CLI is logged out (see

@@ -896,7 +896,7 @@
     "core/intelligence/rl/nse_calendar.py",
     "services/data/stores/record_archive.py"
    ],
-   "lines": 422,
+   "lines": 438,
    "owner": "M4.5",
    "path": "core/intelligence/regime/state.py"
   },
@@ -1188,11 +1188,12 @@
    "imports": [
     "core/config/settings/__init__.py",
     "core/schemas/feedback.py",
+    "services/data/stores/guest_lane.py",
     "services/data/stores/record_archive.py",
     "src/backend/shared/schemas/dossier.py",
     "src/backend/shared/schemas/scorecard.py"
    ],
-   "lines": 743,
+   "lines": 745,
    "owner": "M4",
    "path": "core/intelligence/rl/stores/prediction_store.py"
   },
@@ -1249,6 +1250,7 @@
     "services/data/fetchers/close_verifier.py",
     "services/data/fetchers/news.py",
     "services/data/fetchers/nse_market.py",
+    "services/data/stores/guest_lane.py",
     "services/data/stores/log_store.py",
     "services/data/stores/source_health.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py",
@@ -1258,7 +1260,7 @@
     "src/backend/shared/schemas/dossier.py",
     "src/backend/shared/schemas/feedback.py"
    ],
-   "lines": 1973,
+   "lines": 2000,
    "owner": "M4.2",
    "path": "core/intelligence/rl/workflows/daily_review.py"
   },
@@ -1281,19 +1283,20 @@
     "core/schemas/feedback.py",
     "core/schemas/pipeline.py",
     "services/data/fetchers/close_verifier.py",
+    "services/data/stores/guest_lane.py",
     "services/data/stores/log_store.py",
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/pipeline/no_analysis.py"
    ],
-   "lines": 898,
+   "lines": 912,
    "owner": "M4.1",
    "path": "core/intelligence/rl/workflows/generate_forecast.py"
   },
   {
    "imports": [
-    "core/config/settings/__init__.py",
     "core/intelligence/rl/nse_calendar.py",
-    "core/intelligence/seasonal/validator.py"
+    "core/intelligence/seasonal/validator.py",
+    "services/data/stores/guest_lane.py"
    ],
    "lines": 93,
    "owner": "M4.2",
@@ -3311,6 +3314,14 @@
   },
   {
    "imports": [
+    "core/config/settings/__init__.py"
+   ],
+   "lines": 73,
+   "owner": "M4",
+   "path": "services/data/stores/guest_lane.py"
+  },
+  {
+   "imports": [
     "core/utils/atomic_io.py",
     "services/data/stores/log_store.py"
    ],
@@ -3347,9 +3358,10 @@
    "imports": [
     "core/config/settings/__init__.py",
     "core/schemas/pipeline.py",
+    "services/data/stores/guest_lane.py",
     "services/data/stores/record_archive.py"
    ],
-   "lines": 357,
+   "lines": 359,
    "owner": "M3.1",
    "path": "services/data/stores/score_store.py"
   },
@@ -3373,9 +3385,10 @@
    "imports": [
     "core/intelligence/rl/stores/prediction_store.py",
     "services/data/stores/atlas_store.py",
+    "services/data/stores/guest_lane.py",
     "services/data/stores/record_archive.py"
    ],
-   "lines": 160,
+   "lines": 165,
    "owner": "M1.4",
    "path": "services/data/verdict_store.py"
   },
@@ -3944,6 +3957,7 @@
     "services/data/stores/analysis_failures.py",
     "services/data/stores/api_usage.py",
     "services/data/stores/data_health.py",
+    "services/data/stores/guest_lane.py",
     "services/data/stores/log_store.py",
     "services/data/stores/score_store.py",
     "src/backend/shared/clients/llm_client.py",
@@ -3960,7 +3974,7 @@
     "src/backend/shared/prompts/orchestrator.py",
     "src/backend/shared/schemas/pipeline.py"
    ],
-   "lines": 846,
+   "lines": 849,
    "owner": "M3.1",
    "path": "src/backend/shared/pipeline/base_orchestrator.py"
   },
@@ -7013,6 +7027,7 @@
     "core/intelligence/rl/provenance.py",
     "core/intelligence/rl/stores/prediction_store.py",
     "core/intelligence/rl/stores/store_inventory.py",
+    "services/data/stores/guest_lane.py",
     "core/intelligence/rl/stores/store_migration.py",
     "core/schemas/feedback.py",
     "src/backend/shared/schemas/feedback.py"
@@ -7032,6 +7047,7 @@
     "core/intelligence/rl/stores/store_migration.py",
     "core/intelligence/rl/workflows/__init__.py",
     "core/schemas/feedback.py",
+    "services/data/stores/guest_lane.py",
     "src/backend/shared/schemas/feedback.py"
    ],
    "short": "Learning",
@@ -7341,6 +7357,10 @@
       {
        "children": [],
        "text": "paper=True (discovery's paper lane) ─► the same steps in the paper root: its own\nlessons, hints and thesis lines there; no weights, shared ledgers, regime or re-forecast"
+      },
+      {
+       "children": [],
+       "text": "guest=True (a stock only a guest book holds) ─► every step, in data/guest/: its own\nforecasts, weights, ledgers and score history; the market's regime is read, never moved"
       }
      ],
      "name": "Daily review",
@@ -11744,7 +11764,7 @@
   ]
  },
  "stamp": {
-  "commit": "4f09d0affdb5a2b813806e461b43c319297e67db",
+  "commit": "93cdcd268df2c518f77e10d193c99a26efcd8a62",
   "uncommitted_code": true
  },
  "stores": [

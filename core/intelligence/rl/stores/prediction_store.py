@@ -75,7 +75,7 @@ from datetime import date
 from pathlib import Path
 
 from core.config import settings
-from services.data.stores import record_archive
+from services.data.stores import guest_lane, record_archive
 
 # A dossier save changes these without dropping knowledge: the save stamp,
 # two counters and the event-ingestion watermark (working memory, kept out of
@@ -156,7 +156,8 @@ class PredictionStore:
         methods become available. When None, uses flat {base_dir}/{ticker}/ for
         backward compatibility.
     base_dir : str | None
-        Override the predictions root directory (default: settings.PREDICTION_DATA_DIR).
+        Override the predictions root directory (default: settings.PREDICTION_DATA_DIR;
+        inside a guest book's review, the guest's: services/data/stores/guest_lane.py).
     """
 
     def __init__(
@@ -167,7 +168,8 @@ class PredictionStore:
     ) -> None:
         self.ticker   = ticker.strip().upper()
         self._sector  = sector
-        self._base_dir = Path(base_dir or settings.PREDICTION_DATA_DIR)
+        self._base_dir = Path(base_dir or (guest_lane.predictions_root() if guest_lane.active()
+                                           else settings.PREDICTION_DATA_DIR))
 
         if sector:
             self._dir = self._base_dir / sector / self.ticker

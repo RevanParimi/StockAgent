@@ -721,6 +721,9 @@ class BaseSectorOrchestrator(ABC):
         """
         if scored_nothing(outputs):     # CLEAN-005: no analysis is no decision
             return
+        from services.data.stores import guest_lane
+        if guest_lane.active():         # FRESH-1: the weekly budget is the main book's
+            return
         try:
             from services.data.fetchers.search_shadow import submit_shadow
 

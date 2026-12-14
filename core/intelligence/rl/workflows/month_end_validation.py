@@ -48,11 +48,11 @@ def run_month_end_validation(
 
     try:
         from core.intelligence.seasonal.validator import SeasonalValidator
-        from core.config import settings
+        from services.data.stores import guest_lane
 
         validator = SeasonalValidator(
             sector=sector,
-            base_dir=settings.PREDICTION_DATA_DIR,
+            base_dir=guest_lane.predictions_root(),
         )
         active_seeds = seasonal_calendar.active_patterns_on(review_date)
         feedback_log = store.load_feedback_log(cycle_id)

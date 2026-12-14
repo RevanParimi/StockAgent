@@ -42,6 +42,7 @@ from core.intelligence.rl.algorithms.price_interpolator import (
     compute_historical_avg_return,
 )
 from services.data.fetchers.close_verifier import get_verified_close
+from services.data.stores import guest_lane
 from services.data.stores.log_store import configure_logging
 from backend.shared.pipeline import decision_gate as dg
 from backend.shared.pipeline.no_analysis import AnalysisUnavailable
@@ -464,8 +465,9 @@ def _extract_agent_predictions(report: FinalReport) -> dict[str, dict]:
     return agent_predictions
 
 
+@guest_lane.enters_lane
 def generate_forecast(
-    ticker: str, sector: str = "automobile", paper: bool = False
+    ticker: str, sector: str = "automobile", paper: bool = False, *, guest: bool = False
 ) -> PredictionEnvelope:
     """
     Run full analysis + generate 30-day prediction envelope for one ticker.
@@ -482,10 +484,16 @@ def generate_forecast(
     paper : bool
         Write the envelope into the isolated paper-lane store root
         (discovery shelf ideas).
+    guest : bool
+        FRESH-1: the forecast of a stock only a guest book holds, in the
+        guest's own stores (services/data/stores/guest_lane.py).
     """
+    if paper and guest:
+        raise ValueError("a forecast is the paper lane's or a guest book's, not both")
     # Compass Phase B: paper-lane envelopes live under an ISOLATED store root
     # (spec §6.3) — the real RL tree never sees discovery paper artifacts.
-    store_root = settings.PAPER_PREDICTION_DATA_DIR if paper else None
+    store_root = (settings.PAPER_PREDICTION_DATA_DIR if paper
+                  else guest_lane.predictions_root() if guest else None)
     store = PredictionStore(ticker, sector=sector, base_dir=store_root)
     cycle_id = store.current_cycle_id()
 
@@ -531,8 +539,8 @@ def generate_forecast(
 
     # SA-003: no envelope from an abstained analysis. Everything downstream —
     # the daily grading, weight updates, the advisor's ADD — would inherit it.
-    if _forecast_gated(report, ticker, "paper_forecast" if paper else "forecast",
-                       "prediction envelope"):
+    consumer = "paper_forecast" if paper else "guest_forecast" if guest else "forecast"
+    if _forecast_gated(report, ticker, consumer, "prediction envelope"):
         _, run_id, reasons = dg.report_gate(report)
         raise InsufficientDataError(
             f"[generate_forecast] {ticker}: analysis run {run_id or '?'} abstained "
@@ -650,12 +658,15 @@ def _closed_by(day: str, at: datetime) -> bool:
     return session_close_at(date.fromisoformat(day)) <= at
 
 
+@guest_lane.enters_lane
 def regenerate_envelope(
     ticker: str,
     sector: str,
     reason: str,
     trigger: str,
     review_date: date | None = None,
+    *,
+    guest: bool = False,
 ) -> PredictionEnvelope | None:
     """
     Fresh full-pipeline run -> new Monte Carlo paths for the REMAINING trading
@@ -693,6 +704,8 @@ def regenerate_envelope(
               session had closed when it ran, are preserved unchanged; the
               other rows after review_date are regenerated, from that
               session's close.
+    guest : the guest book's envelope of the stock (FRESH-1). Set by itself
+              when a guest's review calls this.
     """
     if not getattr(settings, "RL_REFORECAST_ENABLED", True):
         return None
@@ -752,7 +765,8 @@ def regenerate_envelope(
 
         # SA-003: an abstained analysis regenerates nothing; the current
         # envelope stays as it is (as on the base-close abort below).
-        if _forecast_gated(report, ticker, "reforecast", f"re-forecast ({trigger})"):
+        if _forecast_gated(report, ticker, "guest_reforecast" if guest else "reforecast",
+                           f"re-forecast ({trigger})"):
             logger.warning(
                 "[regenerate_envelope] %s: analysis abstained — re-forecast skipped "
                 "(original envelope intact)", ticker,

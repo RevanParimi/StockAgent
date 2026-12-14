@@ -33,7 +33,7 @@ import logging
 from datetime import date
 
 from core.intelligence.rl.stores.prediction_store import PredictionStore
-from services.data.stores import atlas_store, record_archive
+from services.data.stores import atlas_store, guest_lane, record_archive
 
 logger = logging.getLogger(__name__)
 
@@ -47,14 +47,19 @@ _PROJECTION_FIELDS = (
 
 
 class VerdictStore:
-    """User-plane read seam over ticker-keyed intelligence output."""
+    """User-plane read seam over ticker-keyed intelligence output. With
+    `guest`, of a guest book's own reviews of the stock (FRESH-1)."""
 
-    def __init__(self, ticker: str, sector: str | None = None) -> None:
+    def __init__(self, ticker: str, sector: str | None = None, guest: bool = False) -> None:
         self.ticker = ticker
         self.sector = sector
         # Constructed here (not module-level) so tests can monkeypatch the
         # PredictionStore symbol on this module before instantiation.
-        self._ps = PredictionStore(ticker, sector=sector)
+        if guest:
+            with guest_lane.guest_lane():
+                self._ps = PredictionStore(ticker, sector=sector)
+        else:
+            self._ps = PredictionStore(ticker, sector=sector)
 
     # -- delegated intelligence reads (byte-for-byte advisor surface) --------
 

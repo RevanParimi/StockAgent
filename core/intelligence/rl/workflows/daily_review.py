@@ -72,12 +72,14 @@ from core.intelligence.algorithms.indicators.fetcher import get_price_history
 from core.intelligence.seasonal.calendar import SeasonalCalendar
 from core.intelligence.regime.detector import RegimeDetector, apply_regime_multipliers
 from core.intelligence.regime.state import (
-    label_recorded_for, record_unavailable_day, update_sticky_regime, why_not_moved,
+    label_read_on, label_recorded_for, record_unavailable_day, update_sticky_regime,
+    why_not_moved,
     _read_state, _state_path)
 from core.schemas.feedback import RegimeSnapshot, ThesisReview
 from core.intelligence.rl.agents.thesis_reviewer import ThesisReviewer, THESIS_REVIEW_THRESHOLD
 from core.intelligence.rl.workflows.generate_forecast import regenerate_envelope
 from core.intelligence.rl.workflows.sector_router import get_sector_weights
+from services.data.stores import guest_lane
 from services.data.stores.log_store import configure_logging
 from services.data.stores.source_health import observed_download
 
@@ -349,13 +351,13 @@ _GATED_REVIEW_SKIPS = ("grading, FeedbackAgent, weight update or proposal, lesso
 
 
 def _review_gate(
-    ticker: str, date_str: str, *, paper: bool, stage: str, status: str,
+    ticker: str, date_str: str, *, consumer: str, stage: str, status: str,
     reasons: list[str], run_id: str,
 ) -> dict:
     """SA-003: record a review input that is not actionable. The returned row
     has enforced=True when the gate is enforcing: the caller must stop."""
     return dg.record_gate_decision(
-        consumer="paper_review" if paper else "daily_review", ticker=ticker,
+        consumer=consumer, ticker=ticker,
         skipped=_GATED_REVIEW_SKIPS, status=status, reasons=reasons, run_id=run_id,
         enforced=dg.enforcing(), on_date=date_str, extra={"stage": stage},
     )
@@ -618,11 +620,14 @@ def _revise_remaining_forecasts(
 # Core review function for one ticker + one date
 # ---------------------------------------------------------------------------
 
+@guest_lane.enters_lane
 def run_daily_review(
     ticker: str,
     review_date: date,
     sector: str = "automobile",
     paper: bool = False,
+    *,
+    guest: bool = False,
 ) -> dict:
     """
     Execute the full 8-step feedback loop for one ticker on one date.
@@ -641,8 +646,19 @@ def run_daily_review(
         disables WeightAdapter writes, shared-ledger propagation, sticky-regime
         writes and re-forecasts. Per-idea local
         ledger/feedback only.
+    guest : bool
+        FRESH-1: the review of a stock only a guest book holds. The same
+        review, learning and re-forecast included, in the guest's own stores
+        (services/data/stores/guest_lane.py). It reads the market regime the
+        main book's reviews recorded and never moves it, and records no news
+        availability, which is the main book's index.
     """
-    store_root = settings.PAPER_PREDICTION_DATA_DIR if paper else None
+    if paper and guest:
+        raise ValueError("a review is the paper lane's or a guest book's, not both")
+    # None is the live root; the thesis reviewer reads its root from here too.
+    store_root = (settings.PAPER_PREDICTION_DATA_DIR if paper
+                  else guest_lane.predictions_root() if guest else None)
+    consumer = "paper_review" if paper else "guest_review" if guest else "daily_review"
     store    = PredictionStore(ticker, sector=sector, base_dir=store_root)
     cycle_id = store.cycle_id_for(review_date)
     date_str = review_date.isoformat()
@@ -716,6 +732,13 @@ def run_daily_review(
         # (data/predictions/_regime_state.json) — paper reviews read the raw
         # label and never write hysteresis state.
         pass
+    elif guest:
+        # FRESH-1: the label main's reviews of the day took, read and never
+        # written; the raw one when they recorded none. With no prior label
+        # here, regime_flip never fires for a guest.
+        guest_label = label_read_on(review_date.isoformat())
+        if guest_label is not None:
+            sticky_regime_label = guest_label[0]
     else:
         regime_held_why = why_not_moved(review_date.isoformat())   # never raises
         if regime_held_why:
@@ -723,7 +746,7 @@ def run_daily_review(
                 "[daily_review] %s: %s: the market regime is not moved; this review "
                 "takes the day's own reading, %s", ticker, regime_held_why,
                 regime_snapshot.regime_label)
-    if not paper and not regime_held_why:
+    if not paper and not guest and not regime_held_why:
         try:
             prior_state = _read_state(_state_path())
             prior_sticky_label = prior_state.label if prior_state else None
@@ -752,7 +775,10 @@ def run_daily_review(
     # one (the raw one with no sticky state, or in the paper lane). The
     # advisor holds ADD on such an entry; the crisis exit still reads it.
     regime_kept_why = ""
-    if regime_snapshot.unavailable and (
+    if guest:
+        regime_kept_why = (guest_label[1] if guest_label is not None
+                           else regime_snapshot.unavailable)
+    elif regime_snapshot.unavailable and (
             paper or regime_held_why
             or label_recorded_for(review_date.isoformat()) is None):
         regime_kept_why = regime_snapshot.unavailable
@@ -797,7 +823,7 @@ def run_daily_review(
     # from a forecast issued on missing data teaches the weights noise.
     if not dg.is_actionable(today_forecast.data_gate):
         row = _review_gate(
-            ticker, date_str, paper=paper, stage="forecast_row",
+            ticker, date_str, consumer=consumer, stage="forecast_row",
             status=today_forecast.data_gate,
             reasons=[dg.row_gate_reason(today_forecast.data_gate,
                                         today_forecast.source_run_id)],
@@ -813,7 +839,7 @@ def run_daily_review(
     identity_reasons = _identity_review_reasons(ticker, review_date, envelope, today_forecast)
     if identity_reasons:
         row = _review_gate(
-            ticker, date_str, paper=paper, stage="identity", status="identity",
+            ticker, date_str, consumer=consumer, stage="identity", status="identity",
             reasons=identity_reasons, run_id=today_forecast.source_run_id,
         )
         if row["enforced"]:
@@ -835,7 +861,7 @@ def run_daily_review(
     if not session_close.fresh_for(review_date):
         bar = session_close.bar_date.isoformat() if session_close.bar_date else "undated"
         row = _review_gate(
-            ticker, date_str, paper=paper, stage="actual_close", status="stale_price",
+            ticker, date_str, consumer=consumer, stage="actual_close", status="stale_price",
             reasons=[f"no close dated the session {date_str}: the close found "
                      f"({actual_close:.2f}, source {session_close.source}) is from "
                      f"bar {bar}"],
@@ -910,7 +936,7 @@ def run_daily_review(
             _rerun_status, _rerun_id, _rerun_reasons = dg.report_gate(_rerun_report)
             if not dg.is_actionable(_rerun_status):
                 row = _review_gate(
-                    ticker, date_str, paper=paper, stage="rerun", status=_rerun_status,
+                    ticker, date_str, consumer=consumer, stage="rerun", status=_rerun_status,
                     reasons=_rerun_reasons, run_id=_rerun_id,
                 )
                 if row["enforced"]:
@@ -1832,8 +1858,9 @@ def run_daily_review(
     # so "was this call made blind?" could not be answered afterwards — which
     # silently attributed every such miss to the model's reasoning. Paper-lane
     # reviews are excluded: they run on an isolated store against symbols
-    # nobody holds, and mixing them in would corrupt the real index.
-    if not paper:
+    # nobody holds, and mixing them in would corrupt the real index. So are a
+    # guest book's (FRESH-1): the index grades the main book's calls.
+    if not paper and not guest:
         try:
             from core.audit.evidence import record_news_availability
             record_news_availability(ticker, review_date, news_available,

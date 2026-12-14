@@ -447,6 +447,24 @@ def test_the_openrouter_balance(world, usd, per_day, verdict):
         assert reasons == ["balance openrouter: 0.97 USD left, 2.4 days"]
 
 
+def test_a_report_never_reads_a_balance_from_the_provider(world, monkeypatch):
+    """SA-035's rule: only the 06:25 job asks OpenRouter and Serper. The report
+    judges the recorded readings, also when none is fresh, and asks no one."""
+    from core.ops import provider_budget
+    asked: list[str] = []
+    for name in ("read_openrouter", "read_serper", "run_budget_read", "run_serper_read",
+                 "_request", "_notify", "_record_and_warn"):
+        monkeypatch.setattr(provider_budget, name,
+                            lambda *_a, _name=name, **_k: asked.append(_name))
+    world.healthy().balances(0.79, 0.40)
+    assert status.build_status()["verdict"] == "RED"
+    world.sql("DELETE FROM budget_readings")
+    report = status.build_status()
+    assert [b["state"] for b in report["budgets"]["balances"]] == ["unknown", "unknown"]
+    assert report["verdict"] == "AMBER"
+    assert asked == []
+
+
 def test_quiet_twin_a_dark_balance_read_is_not_zero_dollars(world):
     world.healthy()
     world.sql("DELETE FROM budget_readings WHERE ts >= ?", (utc(NOON.replace(hour=0)),))

@@ -531,10 +531,12 @@ _IMPORTS_READER = re.compile(r"core\.ops\.provider_budget|from core\.ops import[
 
 
 def test_nothing_in_the_pipeline_imports_the_reader():
-    """Only the job and the status route may call it: a balance read must
-    never sit on the path of an analysis, a review or a trade."""
+    """Only the job and the status routes may call it: a balance read must
+    never sit on the path of an analysis, a review or a trade. SA-041's report
+    (GET /ops/status, the 06:30 watchdog's ping) imports it for the arithmetic
+    only, which the next test holds it to."""
     allowed = {"core/ops/provider_budget.py", "services/scheduler/python/scheduler.py",
-               "services/api/routes/scheduler_api.py"}
+               "services/api/routes/scheduler_api.py", "core/ops/status.py"}
     found = set()
     for root in ("core", "services", "src", "scripts"):
         for path in (REPO / root).rglob("*.py"):
@@ -543,3 +545,23 @@ def test_nothing_in_the_pipeline_imports_the_reader():
             if _IMPORTS_READER.search(path.read_text(encoding="utf-8-sig")):
                 found.add(path.relative_to(REPO).as_posix())
     assert found == allowed - {"core/ops/provider_budget.py"}
+
+
+# What SA-041's status report may use of the reader: the recorded reading's
+# status words and the arithmetic on readings it already has. No read, no record,
+# no notice.
+_PURE_FOR_THE_REPORT = {"OK", "PROVIDER", "spend_per_day", "serper_spend_per_day", "assess",
+                        "assess_serper", "runway_days", "_setting"}
+
+
+def test_the_status_report_uses_only_the_readers_arithmetic():
+    import ast
+    tree = ast.parse((REPO / "core/ops/status.py").read_text(encoding="utf-8"))
+    used = {node.attr for node in ast.walk(tree)
+            if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name)
+            and node.value.id == "provider_budget"}
+    imported = {alias.name for node in ast.walk(tree)
+                if isinstance(node, ast.ImportFrom) and node.module == "core.ops.provider_budget"
+                for alias in node.names}
+    assert used, "the report no longer uses the reader: drop it from the list above"
+    assert used | imported <= _PURE_FOR_THE_REPORT, sorted((used | imported) - _PURE_FOR_THE_REPORT)

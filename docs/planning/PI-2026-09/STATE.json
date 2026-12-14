@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "pi": "PI-2026-09",
-  "updated_at": "2026-12-14",
+  "updated_at": "2026-12-15",
   "baseline_commit": "9a805878ed19c0cda7833d5b897ac05ee407436d",
   "audit": {
     "status": "complete",
@@ -10,7 +10,7 @@
   },
   "active_task": "FRESH-1",
   "next_task": "FRESH-1",
-  "next_phase": "FRESH-1 (decision path, needs Opus), in progress: part A and B1 (the guest review lane) committed on branch story/FRESH-1 (not merged), nothing uncommitted. Next B2: what the pipeline reads for a guest (evidence/FRESH-1.md, \"Next, B2\": lines and tests named). Check the branch out, merge main, tests first, commit. Then C, D, suite, proof, docs, fresh review. Then HARNESS-15, 16, 17, PORT-UI-3, PORT-UI-4, ALERT-1, FIX-066 to FIX-068; PR-020 waits on PR-014-R1. Push of main pending 15 Dec 00:10; SA-041 rollout once live.",
+  "next_phase": "FRESH-1 (decision path, needs Opus), in progress: parts A and B (the guest review lane, and what the pipeline reads for a guest) committed on branch story/FRESH-1 (not merged), nothing uncommitted. Next C: the guests' evening job (evidence/FRESH-1.md, \"Next, part C\"). Check the branch out, merge main, tests first, commit. Then D, suite, proof, docs, fresh review. Then HARNESS-15, 16, 17, PORT-UI-3, PORT-UI-4, ALERT-1, FIX-066 to FIX-068; PR-020 waits on PR-014-R1. Push of main pending; SA-041 rollout once live.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "B-103-W1", "story": "B-103", "due_ist": "Wed 30 Dec 2026 (the owner, 10 Dec 2026: \"check somewhere at 30 or 31st December\"); deadline Thu 31 Dec 2026 18:00 IST, before the 23:00 holiday refetch", "status": "pending", "check": "Read-only, at the owner's standing word (CLAUDE.md section 9): (a) has NSE published its 2027 trading holidays (nseindia.com holiday page or its API); (b) production's data/nse_holidays.json '2027' entry, by count of dates (6 = only the fixed national dates). Pass: the list is published and the decision-path card adding it to the built-in list (B-103's fix) is queued, or the file already holds the moveable dates. Not published by 31 Dec: record it, and B-103's 1 Jan trigger makes the card.", "trigger": "The owner, 10 Dec 2026, answering HANDOFF 'Waits for you'", "record_in": "docs/planning/PI-2026-09/BACKLOG.md (B-103)"},
@@ -6783,6 +6783,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-15", "event": "FRESH-1 part B2 BUILT on story/FRESH-1 (autopilot 1215-0003-p4, Opus 5.5, 6b2e9f07): a guest's advice reads the main book's reviews while they cover the stock daily, else its own; the newest analysis and the events of both count; main's calls unchanged. 12 new cases (10 failed first), 13 guards each held by a test, neighbours 5,049 pass; dormant, not merged. C, D, the suite, proof and the fresh review owed. Handed over at the context budget. in_progress."},
     {"date": "2026-12-14", "event": "FRESH-1 part B1 BUILT on story/FRESH-1 (autopilot 1214-2319-p3, Opus 5.5, 12ecca4b): the guest review lane. A guest's review, forecast and re-forecast run in stores of their own; 20 tests, the main one comparing every file on the disk; dormant, not merged. B2 (the pipeline's reads), C, D, the suite, proof and the fresh review owed. Handed over at the context budget. in_progress."},
     {"date": "2026-12-14", "event": "FRESH-1 part B READ, not written (autopilot 1214-2315-p2, Opus 5.5): the review and forecast code read; the build sheet made exact to the line; an eighth leak found (month-end seasonal validation writes one file per sector), the guest's market label on an unavailable day corrected, the search comparison kept to the main book; B-288 filed (the paper lane has that leak today). No code changed. Handed over at the context budget. in_progress."},
     {"date": "2026-12-14", "event": "FRESH-1 part A BUILT on story/FRESH-1 (autopilot 1214-2302-p1, Opus 5.5): a marker file makes a book a guest; it trades by the main book's switches and stays out of the re-dives, the managed list, the event plan and the daily pipeline; a seventh leak closed (a guest promoting a shelf idea took it off the shelf). 16 tests, 13 seen failing first; neighbours 2,885 pass; full suite, parts B to D and the review owed. in_progress."},

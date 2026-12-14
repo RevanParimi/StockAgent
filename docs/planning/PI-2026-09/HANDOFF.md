@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-14 (SA-041 and FIX-065 accepted and merged, not deployed; PR-020 next)
+# Current handoff - 2026-12-14 (SA-041 and FIX-065 accepted and merged, not deployed; PR-019 built, uncommitted)
 
 ## Now
 
@@ -6,7 +6,15 @@
   "Switch it on"): a random `OPS_READ_TOKEN` in Railway (a variable change redeploys) and on this box, never in a record;
   then the check `ops_status_green` at Healthchecks.io before the next 06:30. The Railway connector can set it while the
   CLI is logged out. Then the watch `SA-041-W1` (due 17 Dec).
-- **Next story: PR-020**, once `PR-014-R1` is read (from today, after the 16:30 review); if it cannot be read, PR-019.
+- **PR-019 is BUILT, UNCOMMITTED, on `main`** (autopilot `1214-1607-p5`, Sonnet; handed over at the context budget; PR-020's
+  gate `PR-014-R1` could not yet be read at 16:07). Files (new ones staged): `core/portfolio/refusal_cost.py`,
+  `tests/unit/test_refusal_cost_pr019.py` (28 pass), edits to `core/discovery/candidates.py` (`kinds=`),
+  `core/portfolio/{deployment,pipeline,store,results}.py`, five docs, the map's M11 yaml and regenerated map and pages.
+  **Owed, in this order:** read the Opus check's findings (it was still running; if lost, ask a new one for `git diff HEAD`),
+  fix or record them; run the full suite (`guarded_suite.py`, background) and `autopilot.sh proof`; commit as PR-019;
+  write `evidence/PR-019-implementation.md` (decisions: grades run from the refusal day with `idea_lanes.grade_calls` into a
+  throwaway sink, nothing stored; `not_offered` added to the digest; the flag is a scorecard line, not a red flag); STATE to done.
+  Then **PR-020** if `PR-014-R1` is read. The inbox of 14 Dec is filed as `HARNESS-5` to `HARNESS-9` (cards in `stories/`).
 - **SA-041 accepted 14 Dec** ([review](evidence/SA-041-review.md)), merged to `main` as `bbec9617`; **not deployed**, push
   pending (next window Tue 15 Dec 00:10). Once live with its token, `python scripts/ops/fetch_status.py` answers "is
   production healthy?": exit 0 GREEN, 1 AMBER, 2 RED, 3 no answer. Until then, the Railway connector. Low findings: B-277.

@@ -47,7 +47,10 @@
 
 - **Railway CLI login (14 Dec):** the code-server's Railway CLI answers "Unauthorized", so read-only
   probes (`railway ssh`) and production verification wait. Run `! railway login` here when you are at the
-  keyboard (no device code while away). The Railway connector still reads logs.
+  keyboard (no device code while away). The Railway connector still reads logs. **Triage of 14 Dec
+  (`1214-1851-p1`, records only):** the 18:30 read failed on this login (1 cause, not a P0, no task); production was healthy
+  (/health 200, deploy SUCCESS, the 18:30 jobs done); `evening_triage` at Healthchecks.io stays down until the login is back
+  and `autopilot.sh triage --force` is run; the alerts of 14 Dec stay unread until then (B-284).
 - **Your word, 10 Dec ~17:10 IST:** 7 Dec review **left as is** (B-256; not rerun); FIX-037's
   `close_source` refusal **not built** (recommended no); Serper's pack **expires 10 Jun 2027**, your
   date (B-88); the OpenRouter limit **not now** (B-197, parked); the 2027 NSE holidays **checked on

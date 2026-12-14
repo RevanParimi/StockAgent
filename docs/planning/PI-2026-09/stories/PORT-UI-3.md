@@ -25,6 +25,7 @@ proper UI ... Lets focus here more". The clickable mock-up with simulated figure
   November: never plot value against a deposit as growth.
 - "Size-matched index: unavailable (the NIFTY MIDCAP 150 close for 2026-07-11 is not stored yet)" shows on the owner's phone: 11 Jul is a
   Saturday. Backfill YARD-1's closes from the start, use that day's previous session, or say "from <date>".
+- The first open after a deploy takes 9 to 12 s (BACKLOG B-285, read 14 Dec): fix it before or with this card.
 
 ## Done when
 

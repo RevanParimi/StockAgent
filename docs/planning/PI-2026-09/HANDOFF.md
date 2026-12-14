@@ -15,8 +15,11 @@
 - **HARNESS-15 to 18 filed 14 Dec** (manual session, records only; cards in `stories/`): **15** (secret scan), **16** (unfinished work never
   blocks a push; Opus) and **17** (resume file) come **right after FRESH-1**, before PORT-UI-3; **18** (guards move) before HARNESS-14.
   Order and what waits: the brief, "After HARNESS-14". HARNESS-5 is done (`d90ad35`).
-- **The Railway CLI works again** (owner's login, 14 Dec ~22:00). **`PR-014-R1` is due** and can be read (PR-020 waits on it). The triage of
-  14 Dec was read: **6 causes wait** in `triage-for-handoff.md`, first thing for the next phase.
+- **The Railway CLI works again** (owner's login, 14 Dec ~22:00). **`PR-014-R1` is due** and can be read (PR-020 waits on it).
+- **Triage of 14 Dec worked (autopilot `1214-2302-p1`), no P0:** `GET /portfolio` slow: `FIX-061-W1` **failed**, the first open after a
+  deploy still takes 9 to 12 s (B-285, before or with PORT-UI-3); both "new kinds of warning" alerts and the error-backlog notice:
+  ALERT-1 (learning steps at WARNING, B-194; the cut answers are B-133, B-134); noise: `ALERTS.NS` (the word "alerts" typed in the stock
+  search), the daily watch report. The inbox line of 14 Dec: **FIX-068** (after FIX-067), B-286, B-287, B-8.
 - **Next, in a push window once the 00:10 push is live: SA-041's rollout** ([runbook](../../modules/M12-status-runbook.md),
   "Switch it on"): a random `OPS_READ_TOKEN` in Railway (a variable change redeploys) and on this box, never in a record;
   then the check `ops_status_green` at Healthchecks.io before the next 06:30. The Railway connector can set it while the
@@ -36,7 +39,7 @@
 - **CI:** `383f4a8` (at `origin/main`) is green (run 49151650653, read 14 Dec 11:50 IST).
 - **Sunday watch report of 13 Dec recorded** (14 Dec, read-only, from the job's log line): 59 listed, 0 passed, 51 waiting,
   8 for your eyes, 0 failed, none past its deadline; no watch changes state.
-- **Watches due:** `FIX-063-W1`, `FIX-064-W1` (b), `FIX-061-W1` from 12 Dec. `FIX-032-W1` (your probe) to 31 Dec.
+- **Watches due:** `FIX-063-W1`, `FIX-064-W1` (b). `FIX-032-W1` (your probe) to 31 Dec.
 - **Yours to say:** SERP-1's rerun with names (812 searches, [receipt](evidence/SERP-1.md)); SERP-2.
 - **After the 14 Dec review:** PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read.
 - **Live:** YARD-1 (B-150), FLOOR-1 (B-145 to B-147); SHADOW-1 and FLOOR-2 in shadow (B-149, B-151); switching

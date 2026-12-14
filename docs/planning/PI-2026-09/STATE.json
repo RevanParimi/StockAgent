@@ -24,7 +24,6 @@
     {"id": "PR-019-W1", "story": "PR-019", "due_ist": "the weekly scorecard of Sun 3 Jan 2027 (the month's first Sunday; 18:00 IST job), read from Mon 4 Jan 2027; deadline Sun 10 Jan 2027", "status": "pending", "check": "Read-only, counts only (evidence/PR-019-implementation.md): the 3 Jan scorecard row (GET the scorecard, or railway ssh once logged in; the Railway connector's logs for 'refusal cost not worked out'). Pass: (a) the row has a `refusal_cost` block and the line 'What the refusals cost' (a portfolio with an idle-cash record); (b) no 'refusal cost not worked out' warning for that week; (c) block.dives.bought + refused equals the distinct deep dives the digests of 15 Dec to 3 Jan name as bought or refused; (d) complete_from is the first digest day after the deploy. Fail: a FIX card or a BACKLOG entry.", "trigger": "The first continue from Mon 4 Jan 2027 (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/PR-019-implementation.md and STATE/HANDOFF"},
     {"id": "FIX-063-W1", "story": "FIX-063", "due_ist": "after the deploy that carries FIX-063 (the 00:10 window of Fri 11 Dec at the earliest) and the 19:00 sweep after it: from Sat 12 Dec; deadline Sat 19 Dec 2026", "status": "pending", "check": "In the container (railway ssh from StockAgent, piped script, logging off), clear of 08:00, 17:45 and 19:00 IST. First the one-off rebuild, as soon as the deploy is live and best before 08:00 IST on Fri 11 Dec, so that INTEGRIS, TMCINDIA, TRAVELPLUS and GUJVICTORY get their rows before they list (a production write: the beta grant, CLAUDE.md section 9): `python -m scripts.ipo_post_close`, read the rows (17 issues and MATANGI expected: state, lean, book, substance; each `listed` issue marked so), back up data/ipo/ipo_signals.jsonl and ipo_verdicts.jsonl beside themselves, then the same with `--write`, and list its rows in the receipt. Then the watch, on a later morning: the dry run again. Pass: (a) `due` names no issue that closed before the day before the read, except one whose `result` is `no_final_book` (name it) or `deduped`; (b) the first issue that closed after the deploy has a row with state `closed` written at 19:xx IST the evening after its close, its `as_of` at or after 17:00 IST of the close day; (c) the 19:00 job rows since the deploy are `ok`, or `partial` with `N without a final book`. Fail: a FIX card.", "trigger": "The first continue after the fresh review's merge is deployed (read-only reads: the owner's standing word of 28 Nov; the `--write`: the beta grant of 9 Dec).", "record_in": "docs/planning/PI-2026-09/evidence/FIX-063.md ('Production' section) and STATE/HANDOFF"},
     {"id": "FIX-055-W1", "story": "FIX-055", "due_ist": "after ten weekday review runs from the push that carries FIX-055 (if pushed 9 Dec 00:10: the tenth is Tue 22 Dec), from Wed 23 Dec 2026; deadline Thu 31 Dec 2026", "status": "pending", "check": "Read-only, counts only, no ticker or user: over those runs, every ledger BUY row with verdict ADD, against the holding's newest score_history row run before that session's close (run_at before 10:00 UTC): its band and report_json model_verdict. Then the advice rows with the note ADD_NEEDS_BUY, counted by the kind of top_up_wait reason, and how many of those holdings have had no analysis since before 26 Nov 2026 (B-239). Pass: every ADD fill had BUY or STRONG BUY by both, and each held top-up carries the note and a reason. Not a fault: holds on 9 Dec (analyses made before FIX-059's deploy were likely gated; inferred), and cash a held top-up left being deployed or parked by those paths' own checks. Fail: a FIX card."},
-    {"id": "FIX-061-W1", "story": "FIX-061", "due_ist": "Sat 12 Dec 2026, once a full day of requests follows the deploy that carries FIX-061 (pushed in the 10 Dec window at the earliest); deadline Wed 16 Dec 2026", "status": "pending", "check": "Read-only (evidence/FIX-061.md): Railway HTTP metrics for service StockAgent, path /portfolio (the Railway MCP http-response-time, or the dashboard), the 24 hours after the deploy. Pass: p50 under 2 s, and no request ended 4xx or 5xx after more than 10 s. Before: p50 about 30,000 ms, 3 of 4 ended 4xx (7 to 9 Dec). A fail names whether the first open of a session (a cold cache) or every open is slow; then read the provider calls per symbol (yfinance download, NSE cross-check) before changing the cache.", "trigger": "The first continue from that time (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/FIX-061.md ('Production' section) and STATE/HANDOFF"},
     {"id": "FIX-058-W1", "story": "FIX-058", "due_ist": "a week after the first push that carries FIX-058, from Wed 16 Dec 2026; deadline Wed 23 Dec 2026", "status": "pending", "check": "Read-only, counts only: for the week's records in data/delivery/alerts_sent.jsonl with queued true, join outbox_ids to the outbox rows (and outbox_archive). Pass: each such record has delivered null and its rows exist and ended delivered or dead; every record marked retry follows a record of the same key whose rows all ended dead and none as unknown outcome or no answer; no key has a third try. Fail: a FIX card."},
     {"id": "FIX-057-W1", "story": "FIX-057", "due_ist": "a week after the first push that carries FIX-057, from Wed 16 Dec 2026; deadline Wed 23 Dec 2026", "status": "pending", "check": "Read-only: ops_watchdog ran each day (job_runs); the delivery_email, delivery_push, morning_brief_ran and weekly_review_ran entries in data/watchdog_state.json against the outbox counts per channel and the morning_brief and weekly_review rows of the week. Pass: each dead or stuck channel and each missed run was named (or none happened) and no notice was false."},
     {"id": "FIX-053-W1", "story": "FIX-053", "due_ist": "a week after the first push that carries FIX-053 (576409a; the window from Tue 8 Dec 2026 00:10, so from Tue 15 Dec); deadline Fri 18 Dec 2026", "status": "pending", "check": "Read-only (evidence/FIX-053-review.md, 'Decision and follow-up'): analysis_data/fix053/promote_probe.py piped through railway ssh (counts only; write it again from the receipt if missing), and one anonymous GET /discovery/shelf. Pass: (a) the deployed revision contains 576409a; (b) the anonymous read answers 401 (sign-in still required); (c) shelf_events.jsonl holds no 'promoted' event by a member's account since the deploy. Fail: a FIX card.", "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/FIX-053-review.md (a 'Production' section) and STATE/HANDOFF"},
@@ -4250,8 +4249,8 @@
       "reviewed_revision": null,
       "routed_findings": [],
       "production_verification": {
-        "status": "pending_observation",
-        "evidence": "FIX-061-W1: GET /portfolio p50 under 2 s on Railway's metrics in the day after the deploy (before: about 30 s)."
+        "status": "failed",
+        "evidence": "FIX-061-W1 read 14 Dec 2026: the first open after each deploy still takes 9 to 12 s (7 of 8 opens since 10 Dec; about 30 s before), a warm open 34 ms, no 4xx/5xx; p50 about 11 s against a pass of 2 s. Routed to BACKLOG B-285."
       },
       "blocked_reason": null
     },
@@ -4711,6 +4710,29 @@
       },
       "blocked_reason": null,
       "production_verification_plan": "After the deploy: a subscription with an unknown host is refused; the chat shows a real reversion prior."
+    },
+    {
+      "id": "FIX-068",
+      "title": "A swallowed error on the money, audit, IPO and API paths leaves a warning",
+      "story": "docs/planning/PI-2026-09/stories/FIX-068.md",
+      "sprint": "routed",
+      "points": 2,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 14 Dec 2026 (code review of 13-14 Dec, item 6, missed by part D of the brief), after FIX-067. Filed by autopilot 1214-2302-p1.",
+      "depends_on": [],
+      "lane": "light",
+      "review_lane": "light: log lines only, no changed outcome on any path; a handler whose outcome would have to change leaves this card for the decision path; accepted in its own session after an Opus check",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null,
+      "production_verification_plan": "After the deploy: the new warnings seen in app_logs in the first two days are read once; each is noise or a B-nn."
     },
     {
       "id": "PR-020",
@@ -6761,6 +6783,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-14", "event": "Triage of 14 Dec worked (autopilot 1214-2302-p1, Opus 5.5): 6 causes, no P0. FIX-061-W1 FAILED (the first open after a deploy still 9 to 12 s): B-285; two watchdog alerts and the backlog notice go to ALERT-1; the yfinance error and the daily watch report are noise. Inbox line of 14 Dec filed: FIX-068 (after FIX-067), B-286, B-287, B-8 (named files were already there)."},
     {"date": "2026-12-14", "event": "HARNESS-15 to HARNESS-18 filed (manual session, owner: \"Ya let's finalize\"), records only: 15 to 17 right after FRESH-1, 18 before HARNESS-14; HARNESS-10, 13 and 14 gain details from the reviewed design."},
     {"date": "2026-12-14", "event": "FRESH-1 design final (autopilot 1214-1827-p10, Opus 5.5), still no code: a marker file makes a book a guest, its stocks are reviewed under their own root by a job of its own, shared readers see the main book only; a four-part build sheet and a cost estimate (about $10 a month) in evidence/FRESH-1.md; B-283 filed. Handed over at the context budget. in_progress."},
     {"date": "2026-12-14", "event": "FRESH-1 STARTED (autopilot 1214-1822-p9, Opus 5.5): analysis and design only, no code (evidence/FRESH-1.md): six ways a second book would change the main book; the main list stays the main book's, guest-only stocks are reviewed on the side in their own store. Handed over at the context budget. in_progress."},

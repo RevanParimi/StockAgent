@@ -27,6 +27,10 @@ FIX-032: a removal by a user (`demote_symbol`) asks the same question, so it
 disables an entry only when no portfolio holds the stock and no user's own
 watchlist lists it. A quarantined portfolio not yet restored counts as one
 that cannot be read: nothing is released while it lasts.
+
+FRESH-1: a guest book (core/portfolio/books.py) counts nowhere here. Its
+holdings and watchlist neither keep an entry nor change its cadence, its
+unreadable file holds no release back, and no caller promotes for it.
 """
 from __future__ import annotations
 
@@ -37,6 +41,7 @@ from datetime import date
 from pathlib import Path
 
 from core.config import settings
+from core.portfolio import books
 from services.api.log_buffer import (
     load_managed_tickers, managed_tickers_lock, read_managed_tickers, save_managed_tickers)
 from backend.shared.data.fetchers.symbol_resolver import resolve_company_name
@@ -199,18 +204,19 @@ def demote_symbol(symbol: str) -> bool:
 
 def _quarantined_users(root: Path) -> list[str]:
     """Accounts whose portfolio.json PortfolioStore quarantined
-    (portfolio.json.corrupt-<time>) and no valid file has replaced."""
+    (portfolio.json.corrupt-<time>) and no valid file has replaced. A guest
+    book's is left out: its holdings never counted (FRESH-1)."""
     if not root.exists():
         return []
-    return sorted(d.name for d in root.iterdir() if d.is_dir()
+    return sorted(d.name for d in root.iterdir() if d.is_dir() and not books.is_guest(d.name)
                   and not (d / "portfolio.json").exists()
                   and any(d.glob("portfolio.json.corrupt-*")))
 
 
 def _portfolios_now(current=None) -> tuple[set[str], set[str]]:
     """(every symbol some portfolio holds, every symbol on a user's own
-    watchlist), over every portfolio on disk and `current`, the portfolio a
-    caller has just saved (counted wherever it is stored). Read straight from
+    watchlist), over every portfolio on disk but the guest books' (FRESH-1)
+    and `current`, the portfolio a caller has just saved (counted wherever it is stored). Read straight from
     each portfolio.json, so a corrupt one raises here rather than reading as
     empty (PortfolioStore.load would quarantine it and answer "holds
     nothing"). A quarantined account not yet restored raises too (FIX-032):
@@ -223,7 +229,7 @@ def _portfolios_now(current=None) -> tuple[set[str], set[str]]:
         raise RuntimeError("portfolio.json quarantined and not restored for "
                            + ", ".join(quarantined))
     portfolios = [Portfolio(**json.loads((root / user_id / "portfolio.json").read_text(
-        encoding="utf-8"))) for user_id in list_user_ids()]
+        encoding="utf-8"))) for user_id in books.without_guests(list_user_ids())]
     held: set[str] = set()
     watched: set[str] = set()
     for p in portfolios + ([current] if current is not None else []):

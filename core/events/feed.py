@@ -4,8 +4,8 @@ or have on the shelf, typed, dated and sourced (KT section 4).
 
 A run (08:15 and 18:30 IST on trading days, `run_event_feed`):
 
-1. **Stocks.** Every active user's holdings, then watchlists, then the active
-   shelf ideas, each stock once, at most `events.max_symbols`. A stock whose
+1. **Stocks.** Every active user's holdings, then watchlists (a guest book's
+   aside: `run_guest_event_feed`), then the active shelf ideas, each stock once, at most `events.max_symbols`. A stock whose
    identity the instrument registry does not resolve on the day (a retired or
    demerged ticker, an unreviewed mapping) is skipped and named. NSE is asked
    for the registry's NSE code (TVSMOTORS is filed as TVSMOTOR); events are
@@ -65,6 +65,7 @@ from __future__ import annotations
 import logging
 import math
 from datetime import datetime, timedelta
+from pathlib import Path
 
 from core.config import settings
 from core.events import disclosures as dz
@@ -92,13 +93,16 @@ def _clock() -> datetime:
 def tracked_symbols() -> list[tuple[str, str]]:
     """(symbol, group) for every stock an active user holds, then watches,
     then every active shelf idea; each stock once, in that order, sorted
-    within a group. Reads the user plane; returns market symbols only."""
+    within a group. Reads the user plane; returns market symbols only. A guest
+    book's stocks are not among them (FRESH-1, `run_guest_event_feed`): they
+    would take places under the cap and searches from the main book's."""
     from core.discovery.shelf import ShelfStore
+    from core.portfolio import books
     from core.portfolio.store import PortfolioStore, active_user_ids
 
     held: set[str] = set()
     watched: set[str] = set()
-    for user_id in active_user_ids():
+    for user_id in books.without_guests(active_user_ids()):
         try:
             portfolio = PortfolioStore(user_id=user_id).load()
         except Exception as exc:
@@ -230,14 +234,45 @@ def _new_record(slot: str, now: datetime) -> dict:
     }
 
 
+def guest_symbols() -> list[tuple[str, str]]:
+    """(symbol, "held") for each stock only a guest book follows: its holdings
+    less the stocks the main run's plan has room for."""
+    from core.portfolio import books
+    held = books.guest_holdings()
+    if not held:
+        return []
+    main = {s for s, _group in tracked_symbols()[:max(0, settings.EVENTS_MAX_SYMBOLS)]}
+    return [(s, "held") for s in sorted(held) if s not in main]
+
+
+def run_guest_event_feed(now: datetime | None = None, clock=None) -> dict:
+    """FRESH-1: the events of the stocks only a guest book holds, read by the
+    guest books' own job. The same run over a store of its own
+    (`<portfolio.guest_data_dir>/events`), so the main run's plan, seen items
+    and daily news count stay as they are; and no dossier ingest, whose files
+    are the main book's. No such stock means no run and no folder. Never
+    raises."""
+    try:
+        tracked = guest_symbols()
+    except Exception as exc:
+        logger.warning("[events] guest stocks unread, no guest run: %s", exc)
+        return {"status": "failed", "error": repr(exc)[:300]}
+    if not tracked:
+        return {"status": "no_guest_stocks"}
+    return run_event_feed("guest", now=now, store=EventStore(Path(settings.GUEST_DATA_DIR) / "events"),
+                          clock=clock, tracked=tracked, ingest=False)
+
+
 def run_event_feed(slot: str = "manual", now: datetime | None = None,
-                   store: EventStore | None = None, clock=None) -> dict:
+                   store: EventStore | None = None, clock=None,
+                   tracked: list[tuple[str, str]] | None = None, ingest: bool = True) -> dict:
     """One feed run; returns its record (also appended to runs.jsonl).
     Never raises.
 
     `clock()` is read once per stock, when its fetches return (module
     docstring). It is the wall clock by default; a replay at a fixed `now`
-    reads `now` for every stock unless it passes a clock."""
+    reads `now` for every stock unless it passes a clock. `tracked` and
+    `ingest` are the guest run's (`run_guest_event_feed`)."""
     if clock is None:
         start = now
         clock = _clock if start is None else (lambda: start)
@@ -248,7 +283,7 @@ def run_event_feed(slot: str = "manual", now: datetime | None = None,
         return rec
     store = store or EventStore()
     try:
-        _run(rec, now, clock, store)
+        _run(rec, now, clock, store, tracked, ingest)
     except Exception as exc:
         logger.error("[events] run failed: %s", exc, exc_info=True)
         rec["status"], rec["error"] = "failed", repr(exc)[:300]
@@ -260,9 +295,10 @@ def run_event_feed(slot: str = "manual", now: datetime | None = None,
     return rec
 
 
-def _run(rec: dict, now: datetime, clock, store: EventStore) -> None:
+def _run(rec: dict, now: datetime, clock, store: EventStore,
+         tracked: list[tuple[str, str]] | None = None, ingest: bool = True) -> None:
     on = now.date()
-    tracked = tracked_symbols()
+    tracked = tracked_symbols() if tracked is None else tracked
     rec["symbols_tracked"] = len(tracked)
     plan: list[str] = []
     for symbol, group in tracked:
@@ -309,7 +345,7 @@ def _run(rec: dict, now: datetime, clock, store: EventStore) -> None:
         state["queries"] = {"day": on.isoformat(), "used": before + rec["news_queries_used"]}
         store.save_state(state, on, settings.EVENTS_SEEN_DAYS)
 
-    if trigger and settings.EVENTS_INGEST_ON_RESULTS:
+    if trigger and ingest and settings.EVENTS_INGEST_ON_RESULTS:
         _trigger_ingest(sorted(trigger), rec)
     if rec["nse_failed"] or rec["news_failed"] or rec["llm_failed"] or rec["disclosures_failed"]:
         rec["status"] = "partial"

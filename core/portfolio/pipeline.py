@@ -23,7 +23,7 @@ from core.portfolio.corp_actions import sync_corp_actions
 from core.portfolio.digest import build_digest, keep_day_record
 from core.portfolio.identity_reconcile import holding_identity_issue, symbol_identity_issue
 from core.portfolio.narrator import narrate
-from core.portfolio import deployment, parking, sizing
+from core.portfolio import books, deployment, parking, sizing
 from core.portfolio.pricing import PriceUnavailableError, session_close
 from core.portfolio.store import PortfolioStore, active_user_ids
 from services.data.fetchers.corporate_events import (
@@ -184,7 +184,10 @@ def gated_decide(signals, holding, risk_profile, *, shelf_ideas, sector_weights,
     return rec, (blocked if enforced else None)
 
 
-def run_post_review_pipeline(review_date: date) -> dict:
+def run_post_review_pipeline(review_date: date, guests: bool = False) -> dict:
+    """Corporate actions, advice, trades, value point, digest and alerts for
+    each book, the main one first. FRESH-1: guest books are left out, and
+    `guests=True` runs them alone (their own job, after the main book's)."""
     if not settings.ADVISOR_ENABLED:
         return {"status": "disabled"}
     if not is_trading_day(review_date):
@@ -192,6 +195,7 @@ def run_post_review_pipeline(review_date: date) -> dict:
         return {"status": "not_trading_day"}
 
     users = active_user_ids()          # Atlas C3: users-table when enabled, dir-scan when not
+    users = books.guests_of(users) if guests else books.without_guests(users)
     total_advice, escalations = 0, []
     # SA-036 step D: what the run left undone, which each step below catches
     # and logs. The daily review's record reads `partial` from these

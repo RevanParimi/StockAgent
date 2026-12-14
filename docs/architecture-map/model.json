@@ -699,6 +699,7 @@
     "core/discovery/sector_naming.py",
     "core/discovery/universe.py",
     "core/intelligence/rl/nse_calendar.py",
+    "core/portfolio/books.py",
     "core/portfolio/promotion.py",
     "core/portfolio/store.py",
     "services/data/stores/record_archive.py",
@@ -708,7 +709,7 @@
     "src/backend/shared/schemas/discovery.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 1114,
+   "lines": 1124,
    "owner": "M6.3",
    "path": "core/discovery/shelf.py"
   },
@@ -765,6 +766,7 @@
     "core/events/sources.py",
     "core/events/store.py",
     "core/intelligence/rl/agents/event_ingestor.py",
+    "core/portfolio/books.py",
     "core/portfolio/identity_reconcile.py",
     "core/portfolio/store.py",
     "services/api/log_buffer.py",
@@ -775,7 +777,7 @@
     "services/data/stores/api_usage.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py"
    ],
-   "lines": 567,
+   "lines": 603,
    "owner": "M7.1",
    "path": "core/events/feed.py"
   },
@@ -1786,6 +1788,7 @@
     "core/config/settings/__init__.py",
     "core/discovery/shelf.py",
     "core/intelligence/rl/nse_calendar.py",
+    "core/portfolio/books.py",
     "core/portfolio/cases.py",
     "core/portfolio/costs.py",
     "core/portfolio/deployment.py",
@@ -1800,9 +1803,18 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 968,
+   "lines": 972,
    "owner": "M5.3",
    "path": "core/portfolio/autopilot.py"
+  },
+  {
+   "imports": [
+    "core/config/settings/__init__.py",
+    "core/portfolio/store.py"
+   ],
+   "lines": 82,
+   "owner": "M5.6",
+   "path": "core/portfolio/books.py"
   },
   {
    "imports": [
@@ -1857,9 +1869,10 @@
    "imports": [
     "core/config/settings/__init__.py",
     "core/intelligence/regime/state.py",
+    "core/portfolio/books.py",
     "core/portfolio/sizing.py"
    ],
-   "lines": 288,
+   "lines": 290,
    "owner": "M5.4",
    "path": "core/portfolio/deployment.py"
   },
@@ -1964,6 +1977,7 @@
    "imports": [
     "core/config/settings/__init__.py",
     "core/portfolio/autopilot.py",
+    "core/portfolio/books.py",
     "core/portfolio/costs.py",
     "core/portfolio/deployment.py",
     "core/portfolio/plain_words.py",
@@ -1997,6 +2011,7 @@
     "core/portfolio/active_share.py",
     "core/portfolio/advisor.py",
     "core/portfolio/autopilot.py",
+    "core/portfolio/books.py",
     "core/portfolio/cases.py",
     "core/portfolio/corp_actions.py",
     "core/portfolio/deployment.py",
@@ -2018,7 +2033,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 736,
+   "lines": 740,
    "owner": "M5.1",
    "path": "core/portfolio/pipeline.py"
   },
@@ -2045,13 +2060,14 @@
   {
    "imports": [
     "core/config/settings/__init__.py",
+    "core/portfolio/books.py",
     "core/portfolio/store.py",
     "services/api/log_buffer.py",
     "src/backend/sectors/registry.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 314,
+   "lines": 320,
    "owner": "M5.6",
    "path": "core/portfolio/promotion.py"
   },
@@ -2721,6 +2737,7 @@
     "core/discovery/shelf.py",
     "core/intelligence/rl/nse_calendar.py",
     "core/portfolio/autopilot.py",
+    "core/portfolio/books.py",
     "core/portfolio/cases.py",
     "core/portfolio/costs.py",
     "core/portfolio/digest_text.py",
@@ -2737,7 +2754,7 @@
     "src/backend/sectors/registry.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 789,
+   "lines": 801,
    "owner": "M10.1",
    "path": "services/api/routes/portfolio_api.py"
   },
@@ -2791,6 +2808,7 @@
     "core/intelligence/rl/nse_calendar.py",
     "core/intelligence/rl/stores/prediction_store.py",
     "core/intelligence/rl/workflows/generate_forecast.py",
+    "core/portfolio/books.py",
     "core/portfolio/promotion.py",
     "core/portfolio/store.py",
     "core/schemas/feedback.py",
@@ -2816,7 +2834,7 @@
     "src/backend/shared/schemas/dossier.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 4127,
+   "lines": 4130,
    "owner": "M10.4",
    "path": "services/api/routes/ui_data.py"
   },
@@ -3805,7 +3823,7 @@
    "imports": [
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 1284,
+   "lines": 1286,
    "owner": "M1.3",
    "path": "src/backend/shared/config/settings/base.py"
   },
@@ -8378,16 +8396,19 @@
      "code": [
       "core/portfolio/corp_actions.py::sync_corp_actions",
       "core/portfolio/reconcile.py::reconcile",
-      "core/portfolio/identity_reconcile.py::plan"
+      "core/portfolio/identity_reconcile.py::plan",
+      "core/portfolio/books.py::is_guest"
      ],
      "config": [
-      "portfolio.max_managed_tickers"
+      "portfolio.max_managed_tickers",
+      "portfolio.guest_data_dir"
      ],
      "files": [
       "core/portfolio/corp_actions.py",
       "core/portfolio/reconcile.py",
       "core/portfolio/identity_reconcile.py",
-      "core/portfolio/promotion.py"
+      "core/portfolio/promotion.py",
+      "core/portfolio/books.py"
      ],
      "id": "M5.6",
      "logic": [
@@ -8438,10 +8459,25 @@
       {
        "children": [],
        "text": "promotion: a held or watched stock ─► managed_tickers.json (cap 60; only watchlist\nentries are ever evicted; one nobody holds or lists is switched off)"
+      },
+      {
+       "children": [
+        {
+         "children": [],
+         "text": "yes ─► it trades by the main book's switches, and the managed list, the\nre-dives, the event plan and the daily pipeline never see it"
+        },
+        {
+         "children": [],
+         "text": "no ─► it counts like the main book"
+        }
+       ],
+       "kind": "decision",
+       "text": "Is it a guest book? (guest_book.json lies beside its portfolio.json)"
       }
      ],
      "name": "Integrity guards",
      "python_files": [
+      "core/portfolio/books.py",
       "core/portfolio/corp_actions.py",
       "core/portfolio/identity_reconcile.py",
       "core/portfolio/promotion.py",
@@ -11708,7 +11744,7 @@
   ]
  },
  "stamp": {
-  "commit": "0f2c193f2e04d84366ec50001cd2281112a50e88",
+  "commit": "4f09d0affdb5a2b813806e461b43c319297e67db",
   "uncommitted_code": true
  },
  "stores": [
@@ -12854,6 +12890,12 @@
    "default_source": "config.yaml",
    "env": null,
    "key": "portfolio.active_share_shadow"
+  },
+  {
+   "default": "data/guest",
+   "default_source": "config.yaml",
+   "env": null,
+   "key": "portfolio.guest_data_dir"
   },
   {
    "default": 30,

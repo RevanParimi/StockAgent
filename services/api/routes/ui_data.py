@@ -1261,6 +1261,7 @@ async def update_watchlist(body: _WatchlistBody,
     # watchlist.json, owner-only (mirrors require_owner's human path — the
     # machine-key path never applied to this UI route).
     if atlas_store.enabled():
+        from core.portfolio import books
         from core.portfolio.promotion import demote_symbol
         from core.portfolio.store import PortfolioStore
         from backend.shared.schemas.portfolio import WatchlistItem
@@ -1278,7 +1279,9 @@ async def update_watchlist(body: _WatchlistBody,
             for sym in remove:
                 store.remove_watchlist(sym)
             saved = [w.symbol for w in store.load().watchlist]
-        demoted = [s for s in remove if demote_symbol(s)]
+        # FRESH-1: a guest book's edit leaves the managed list alone.
+        demoted = [] if books.is_guest(store.user_id) else [
+            s for s in remove if demote_symbol(s)]
         logger.info("[ui/watchlist] %s: added %s, removed %s, managed entries disabled %s",
                     user["user_id"], add or "none", remove or "none", demoted or "none")
         return {"watchlist": saved}

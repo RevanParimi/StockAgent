@@ -1,8 +1,24 @@
 # FRESH-1 receipt — a second paper book on today's rules
 
-Lane: decision path. Status: **in progress: part A and the lane half of part B (B1) built and committed on `story/FRESH-1`; B2, C and D owed** (design: autopilots `1214-1822-p9` and
-`1214-1827-p10`; part A: `1214-2302-p1`; part B's code read: `1214-2315-p2`; B1: `1214-2319-p3`; all Opus 5.5, 14 Dec 2026). **Build the rest from the sheet, do not read it all again.**
+Lane: decision path. Status: **in progress: parts A and B (B1 the lane, B2 the pipeline's reads) built and committed on `story/FRESH-1`; C and D owed** (design: autopilots `1214-1822-p9` and
+`1214-1827-p10`; part A: `1214-2302-p1`; part B's code read: `1214-2315-p2`; B1: `1214-2319-p3`; B2: `1215-0003-p4`; all Opus 5.5, 14 and 15 Dec 2026). **Build the rest from the sheet, do not read it all again.**
 Nothing is merged, pushed or switched on, and nothing in production was read or written for this story.
+
+## Part B2, built: what the pipeline reads for a guest (autopilot `1215-0003-p4`, commit `6b2e9f07`)
+
+Item 9 of the sheet. `core/portfolio/guest_reads.py` (`GuestReads`: `verdicts`, `latest_before`, `records`, `load`), `books.main_reviews_daily()` as {symbol: sector}, and the five reads of `pipeline.py`, taken only with
+`guests=True`. `guest_lane.events_root()` now names the guest's events folder once, for the feed and the reader. Dormant: no marker exists and no job passes `guests=True` yet.
+
+- **Tests:** 12 new cases in `tests/unit/test_second_book_fresh1.py` (28 in all), written first. Each runs the real pipeline, the real exit rule and the real trades on files the app's own stores wrote. On the old code 10 failed on what the
+  advice was given; 2 passed, as they should (main's analysis is the newer one; a guest's evening changes no file the main book reads). One of the 12 is the trade itself: a bad filing only the guest's feed read sells the guest's stock, and neither the main book's nor a member's.
+- **Each guard taken out alone, the tests run:** 13 guards, each fails 1 to 5 tests. **Neighbours:** 5,049 pass, 1 expected failure, on the committed code (128 files and the map's generators and guard). The map browser suites were not run (pages owed at the end).
+- **Found by the self-review and fixed:** the first build passed the main book's top-up check a third argument. The main book's calls are now word for word what they were.
+- **Changed from the sheet:** the managed list is read with `read_managed_tickers`, not `get_active_tickers_with_sector`: that one writes a new list when the file is missing. With no readable list a guest reads its own reviews.
+- **Accepted:** a stock the main book buys at 16:30 counts as reviewed daily from that evening, though its first review is the next session's. That one evening the guest reads no forecast for it: no top-up, and its price and filing rules still sell.
+
+**Next, part C (the job; sheet below, not started).** The pieces, all built, in order: `feed.run_guest_event_feed()`; for each `books.guest_holdings()` symbol not in `books.main_reviews_daily()`: `generate_forecast(sym, sector, guest=True)` when the guest's
+store has no envelope for the cycle (`VerdictStore(sym, sector, guest=True).load_envelope(cycle)`), then `run_daily_review(sym, day, sector=sector, guest=True)`; then `run_post_review_pipeline(day, guests=True)`. Still to read for it: `paper_lane.ensure_paper_envelope`, one evening job
+in `services/scheduler/python/scheduler.py` with its `job_runs` record, and how main's review of the session is recorded (no such record means `skipped`).
 
 ## Part B1, built: the guest lane (autopilot `1214-2319-p3`, commit `12ecca4b`)
 
@@ -17,11 +33,6 @@ Items 1 to 8 of part B's sheet: `services/data/stores/guest_lane.py`, the two st
 - **Changed from the sheet:** (1) `label_read_on` gives the stored reason ("India VIX did not answer"), not `unrecorded_reason`'s sentence, because main's entries hold the former and the advisor adds the rest; it gives None
   with the sticky layer off, when main's reviews use the raw label too. (2) `VerdictStore(guest=True)` opens `PredictionStore` inside the lane instead of passing `base_dir`; fakes with two arguments keep working.
 - **Known limit:** a plain thread or a ThreadPoolExecutor does not carry the lane. None is on the analysis path today (grep of 14 Dec: only the search comparison and the log sweep use them).
-
-**Next, B2 (item 9 of the sheet, not started):** what the pipeline reads for a guest. All of it was read by `1214-2319-p3`; open only `pipeline.py` 350, 394, 413, 532 to 545.
-- `books.main_reviews_daily()` should return **{symbol: sector}**, not a set: main writes a managed stock's forecasts under the managed record's sector, which can differ from the guest holding's. Then `VerdictStore(symbol, sector=daily.get(symbol, holding.sector), guest=symbol not in daily)`, for a guest only.
-- `guest_reads.py`: open the guest's `ScoreStore` and `EventStore` (`<GUEST_DATA_DIR>/events`, as `feed.run_guest_event_feed`) beside main's; `run_at` is naive UTC text, so the newer row is the larger string, as the SQL compares it.
-- Tests go in `tests/unit/test_second_book_fresh1.py`: wrap `pl.build_signals` and `pl.gated_decide` to see the envelope, `top_up_wait` and the evidence each book was given. Fixture: main's root, the guest's root and both score files hold different values for one symbol; controls: the main book and a member without the marker read main's only.
 
 ## Part A, built (autopilot `1214-2302-p1`)
 
@@ -101,7 +112,7 @@ Harness to copy: `world`, `_portfolio`, `_run`, `_write_managed` of `test_sold_s
 6. `pipeline.run_post_review_pipeline(review_date, guests=False)`: False runs every book but the guests, True the guests only. The default must leave them out,
    since tests and three callers pass one argument.
 
-**B. The guest lane (leaks 3, 4 and 8)** (ITEMS 1 TO 8 BUILT, see B1 above; ITEM 9 NOT BUILT; every file below was read on 14 Dec by `1214-2315-p2`, so open only the lines named. `DR` is `core/intelligence/rl/workflows/daily_review.py`,
+**B. The guest lane (leaks 3, 4 and 8)** (BUILT, see B1 and B2 above; every file below was read on 14 Dec by `1214-2315-p2`, so open only the lines named. `DR` is `core/intelligence/rl/workflows/daily_review.py`,
 `GF` is `generate_forecast.py` beside it; line numbers are those before B1.)
 0. **Tests first**, in `tests/unit/test_second_book_fresh1.py`. Seams: `_patch_common`, `_make_envelope` of `tests/unit/intelligence/rl/test_paper_lane_isolation.py` (it needs `PREDICTION_DATA_DIR`,
    `GUEST_DATA_DIR`, `SCORE_DB_PATH` set to three temporary folders). The main test: one real `run_daily_review(guest=True)` with lessons, thesis review, dossier and month-end validation left on, then **no file under main's

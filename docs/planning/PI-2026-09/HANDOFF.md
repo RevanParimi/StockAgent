@@ -2,9 +2,9 @@
 
 ## Now
 
-- **FRESH-1 in progress: part A and the guest lane (B1) built (autopilots `1214-2302-p1`, `1214-2319-p3`, Opus; [receipt](evidence/FRESH-1.md)):**
-  on the branch `story/FRESH-1` (not merged, dormant), nothing uncommitted. **Next (Opus): B2**, what the pipeline reads for a guest (sheet item 9;
-  the receipt's "Next, B2" names lines and tests; **read no file whole again**). Then C (the job), D (the script). Owed at the end: the full
+- **FRESH-1 in progress: parts A and B built (autopilots `1214-2302-p1`, `1214-2319-p3`, `1215-0003-p4`, Opus; [receipt](evidence/FRESH-1.md)):**
+  on the branch `story/FRESH-1` (not merged, dormant), nothing uncommitted. **Next (Opus): C**, the guests' own evening job (the receipt's
+  "Next, part C" names the pieces; **read no file whole again**). Then D (the script and the two-book day). Owed at the end: the full
   suite, `autopilot.sh proof main..HEAD`, the Atlas pages, docs, a fresh review.
 - **Inbox of 14 Dec filed (autopilot `1214-1819-p9`, docs only, nothing built):** the order is now **FRESH-1** (decision path; the
   owner's "first in the queue"; a second paper book of 1 crore on the existing member account), **PORT-UI-3**, **PORT-UI-4**, **ALERT-1**,

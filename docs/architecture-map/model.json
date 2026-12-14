@@ -2509,6 +2509,25 @@
   },
   {
    "imports": [
+    "core/audit/benchmark.py",
+    "core/config/settings/__init__.py",
+    "core/intelligence/rl/nse_calendar.py",
+    "core/portfolio/autopilot.py",
+    "core/portfolio/books.py",
+    "core/portfolio/deployment.py",
+    "core/portfolio/parking.py",
+    "core/portfolio/store.py",
+    "core/utils/atomic_io.py",
+    "services/data/stores/atlas_store.py",
+    "services/data/stores/user_store.py",
+    "src/backend/shared/schemas/portfolio.py"
+   ],
+   "lines": 286,
+   "owner": "M5.6",
+   "path": "scripts/ops/open_guest_book.py"
+  },
+  {
+   "imports": [
     "core/ops/error_backlog.py"
    ],
    "lines": 116,
@@ -8509,7 +8528,8 @@
       "core/portfolio/identity_reconcile.py::plan",
       "core/portfolio/books.py::is_guest",
       "core/portfolio/guest_reads.py::GuestReads",
-      "services/scheduler/python/guest_book.py::run_guest_book_day"
+      "services/scheduler/python/guest_book.py::run_guest_book_day",
+      "scripts/ops/open_guest_book.py::open_book"
      ],
      "config": [
       "portfolio.max_managed_tickers",
@@ -8523,7 +8543,8 @@
       "core/portfolio/promotion.py",
       "core/portfolio/books.py",
       "core/portfolio/guest_reads.py",
-      "services/scheduler/python/guest_book.py"
+      "services/scheduler/python/guest_book.py",
+      "scripts/ops/open_guest_book.py"
      ],
      "id": "M5.6",
      "logic": [
@@ -8579,7 +8600,7 @@
        "children": [
         {
          "children": [],
-         "text": "yes ─► it trades by the main book's switches, and the managed list, the\nre-dives, the event plan and the daily pipeline never see it\nits advice reads a stock's forecasts from the main book's reviews when they\ncover it daily, else from its own; the newest analysis and the events of both\nits day is a job of its own at 20:00: events, reviews, missing forecasts, trades;\nit runs only once the main book’s run of the day has ended, else it reads failed"
+         "text": "yes ─► it trades by the main book's switches, and the managed list, the\nre-dives, the event plan and the daily pipeline never see it\nits advice reads a stock's forecasts from the main book's reviews when they\ncover it daily, else from its own; the newest analysis and the events of both\nits day is a job of its own at 20:00: events, reviews, missing forecasts, trades;\nit runs only once the main book’s run of the day has ended, else it reads failed\nopened by the operator with scripts/ops/open_guest_book.py (dry run, then --apply):\n1 crore in cash, the Nifty 50 and Sensex closes kept; refused if the book has anything"
         },
         {
          "children": [],
@@ -8598,6 +8619,7 @@
       "core/portfolio/identity_reconcile.py",
       "core/portfolio/promotion.py",
       "core/portfolio/reconcile.py",
+      "scripts/ops/open_guest_book.py",
       "services/scheduler/python/guest_book.py"
      ],
      "summary": "corporate actions, reconciliation, identity, promotion"
@@ -11861,7 +11883,7 @@
   ]
  },
  "stamp": {
-  "commit": "aba71b72390f0f42e72000ee1e49df56dcf9f2a6",
+  "commit": "7268fd9ccd50b59f4b63baacf482b60b658324bb",
   "uncommitted_code": true
  },
  "stores": [

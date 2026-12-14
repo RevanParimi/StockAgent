@@ -1711,10 +1711,11 @@
     "core/config/settings/__init__.py",
     "core/ops/watchdog/checks.py",
     "core/ops/watchdog/registry.py",
+    "core/portfolio/books.py",
     "core/portfolio/promotion.py",
     "services/api/log_buffer.py"
    ],
-   "lines": 397,
+   "lines": 401,
    "owner": "M12.1",
    "path": "core/ops/watchdog/watches.py"
   },
@@ -11883,7 +11884,7 @@
   ]
  },
  "stamp": {
-  "commit": "7268fd9ccd50b59f4b63baacf482b60b658324bb",
+  "commit": "532789d7cea6b0741ba2f2301c5be7b22009f9fa",
   "uncommitted_code": true
  },
  "stores": [

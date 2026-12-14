@@ -302,6 +302,37 @@ def test_what_may_stay_managed_is_not_a_violation(box):
     assert result.evidence["violations"] == 0
 
 
+def _as_guest(user):
+    from core.portfolio import books
+    books.marker_path(user).parent.mkdir(parents=True, exist_ok=True)
+    books.marker_path(user).write_text("{}", encoding="utf-8")
+
+
+def test_a_guest_books_holding_does_not_excuse_an_entry_left_on(box):
+    """FRESH-1: the managed list is not a guest's, so its holding keeps no
+    entry there, and a sold stock left on fails the watch all the same."""
+    _sale(_portfolio(), "AAA", SINCE + timedelta(days=1))
+    _portfolio("u_guest", holdings=["AAA"], watch=["AAA"])
+    _managed(("AAA", "held", True))
+    assert W.run_watch(_sold_watch()).state == "satisfied"         # a member's holding does excuse it
+    _as_guest("u_guest")
+    result = W.run_watch(_sold_watch())
+    assert result.state == "failed" and result.evidence["symbols"] == ["AAA"]
+
+
+def test_a_guest_books_sale_is_no_chance_for_the_release(box):
+    """FRESH-1: it never releases a managed entry, so it is neither counted
+    nor blamed; and its broken file leaves the main book's reading whole."""
+    _portfolio()
+    _sale(_portfolio("u_guest"), "AAA", SINCE + timedelta(days=1))
+    _as_guest("u_guest")
+    _managed(("AAA", "held", True))
+    result = W.run_watch(_sold_watch())
+    assert (result.state, result.evidence["occasions"]) == ("pending", 0)
+    (Path(settings.PORTFOLIO_DATA_DIR) / "u_guest" / "portfolio.json").write_text("{", encoding="utf-8")
+    assert W.run_watch(_sold_watch()).state == "pending"
+
+
 def test_an_unreadable_portfolio_claims_neither_a_pass_nor_a_violation(box):
     store = _portfolio()
     _sale(store, "AAA", SINCE + timedelta(days=1))

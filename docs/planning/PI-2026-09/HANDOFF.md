@@ -2,6 +2,10 @@
 
 ## Now
 
+- **HARNESS-5 in progress, handed over 14 Dec** ([receipt](evidence/HARNESS-5.md), autopilot `1214-1721-p7`): the hook that refuses a phase's
+  push of `main`. **Uncommitted in `/home/coder/project/autopilot` (branch main):** four files; tests for round 5's items and a 6th Opus
+  check by a session that did not build it are owed, then commit there. **PR-014-R1 is due and not read:** it needs a production read and
+  the Railway CLI is logged out (see Waits for you), so PR-020 waits.
 - **Next, in a push window once the 00:10 push is live: SA-041's rollout** ([runbook](../../modules/M12-status-runbook.md),
   "Switch it on"): a random `OPS_READ_TOKEN` in Railway (a variable change redeploys) and on this box, never in a record;
   then the check `ops_status_green` at Healthchecks.io before the next 06:30. The Railway connector can set it while the

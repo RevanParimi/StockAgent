@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "PR-020",
-  "next_task": "PR-020",
-  "next_phase": "PR-020 (light) if PR-014-R1 has been read (4 weeks with deployment on; the brief shows it), else the next ready story in STATE order. PR-019 is committed on main, not deployed: push pending 15 Dec 00:10 (SA-041, FIX-065 and PR-019 ride it); SA-041's rollout (OPS_READ_TOKEN) after it is live. Watch PR-019-W1 from 4 Jan 2027.",
+  "active_task": "HARNESS-5",
+  "next_task": "HARNESS-5",
+  "next_phase": "HARNESS-5 (light, built, UNCOMMITTED in /home/coder/project/autopilot, branch main): pretool_bash.py, autopilot.sh, tests/test_pretool_bash.py, README.md. Owed: failing-first tests for the 5th Opus round's items 1-5 (evidence/HARNESS-5.md, Handover), a 6th Opus check of the whole diff, the harness suite from autopilot/tests, then commit there and accept. PR-020 waits on PR-014-R1 (production read; Railway CLI login needed). Push of main pending 15 Dec 00:10.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "B-103-W1", "story": "B-103", "due_ist": "Wed 30 Dec 2026 (the owner, 10 Dec 2026: \"check somewhere at 30 or 31st December\"); deadline Thu 31 Dec 2026 18:00 IST, before the 23:00 holiday refetch", "status": "pending", "check": "Read-only, at the owner's standing word (CLAUDE.md section 9): (a) has NSE published its 2027 trading holidays (nseindia.com holiday page or its API); (b) production's data/nse_holidays.json '2027' entry, by count of dates (6 = only the fixed national dates). Pass: the list is published and the decision-path card adding it to the built-in list (B-103's fix) is queued, or the file already holds the moveable dates. Not published by 31 Dec: record it, and B-103's 1 Jan trigger makes the card.", "trigger": "The owner, 10 Dec 2026, answering HANDOFF 'Waits for you'", "record_in": "docs/planning/PI-2026-09/BACKLOG.md (B-103)"},
@@ -6313,12 +6313,12 @@
       "points": 2,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "in_progress",
       "origin": "The owner's inbox, 14 Dec 2026 (1 of 5). Filed from the owner's inbox on 14 Dec 2026; queued after the planned work (autopilot 1214-1607-p5).",
       "depends_on": [],
       "lane": "light",
       "review_lane": "light: a harness hook in the separate autopilot repository (no app code, no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/HARNESS-5.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
@@ -6419,6 +6419,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-14", "event": "HARNESS-5 BUILT, not committed (autopilot 1214-1721-p7, Sonnet 5.5): the hook refuses a phase's push of StockAgent's main (autopilot repo, uncommitted); 5 Opus rounds, fixes mostly done; handed over at the context budget with a 6th check, tests for round 5's items and the suite owed. in_progress."},
     {"date": "2026-12-14", "event": "Inbox of 14 Dec filed as HARNESS-5 to HARNESS-9 (P1 HARNESS-5 and 6, P2 the rest, light, queued after the planned work; HARNESS-7 before HARNESS-8) (autopilot 1214-1607-p5)."},
     {"date": "2026-12-14", "event": "PR-019 BUILT, not committed (autopilot 1214-1607-p5, Sonnet 5.5): core/portfolio/refusal_cost.py, digests gain deployment.not_offered, monthly scorecard line; 28 new tests pass; an Opus check was running at the handover, full suite not yet run. in_progress."},
     {"date": "2026-12-11", "event": "SA-040 DONE (light, autopilots 1211-1654-p6 and 1211-1811-p1, Sonnet 5.5 with two Opus checks; evidence/SA-040-implementation.md): daily ok/fail counts for 11 outside sources and one row per new kind of warning, in telemetry.db. Not pushed yet. B-266 to B-269."},

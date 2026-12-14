@@ -192,6 +192,49 @@ def _fetch_nse_session(ticker: str, target_date: date | None = None) -> tuple[fl
     return close, bar_date
 
 
+def bhavcopy_session_close(ticker: str, session: date) -> float | None:
+    """FIX-065: NSE's official close of `session` from the bhavcopy already on
+    disk (the 19:00 IST sync, and again at the start of the Saturday run), or
+    None. Local: no network, no ask counted against `_NSE_ASKS_PER_DAY`.
+
+    Only that session's own file, and in it only the row of the instrument the
+    ticker resolves to (SA-008: TVSMOTORS reads TVSMOTOR's row, never a row
+    named TVSMOTORS), in its equity series (EQ, BE, BZ, SM, ST, in that order),
+    dated the session, with a trade (a row with no volume carries an older
+    close) and a valid price. A missing folder is not created. Never raises.
+
+    Example: Sat 12 Dec 13:00, Yahoo's last bar is Thursday's 1,000.00 and
+    NSE's answer cannot be read; Friday's file holds the stock's EQ row at
+    1,004.00 with 52,000 shares traded: 1,004.00. Without that row: None.
+    """
+    try:
+        import pathlib
+        from backend.shared.data.fetchers.symbol_resolver import nse_symbol
+        from services.data.fetchers.bhavcopy import _SERIES_PREFERENCE
+        from services.data.stores.eod_store import EodStore
+
+        folder = pathlib.Path(settings.DISCOVERY_BHAVCOPY_DIR)
+        if not folder.is_dir():
+            return None
+        day = EodStore(str(folder)).load_day(session)
+        if day is None or day.empty:
+            return None
+        rows = day[(day["symbol"] == nse_symbol(ticker, session))
+                   & (day["date"].astype(str) == session.isoformat())]
+        for series in _SERIES_PREFERENCE:
+            for _, row in rows[rows["series"] == series].iterrows():
+                volume = float(row["volume"])
+                if math.isfinite(volume) and volume > 0:
+                    close = _sanitize(float(row["close"]))
+                    if close is not None:
+                        return close
+        return None
+    except Exception as exc:
+        logger.warning("[close_verifier] %s: bhavcopy close for %s unread: %s",
+                       ticker, session, exc)
+        return None
+
+
 # ---------------------------------------------------------------------------
 # Shared comparison logic
 # ---------------------------------------------------------------------------

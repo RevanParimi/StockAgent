@@ -331,7 +331,7 @@ calls succeeded and 2 failed, both unreadable answers **[M]**.
 | Failure | What happens | What alerts | What does not |
 |---|---|---|---|
 | A job raises | `failed` row with the error's class | a critical alert to the owner (`job_crashed_<id>`, once a day) | |
-| A job returns `partial` or `failed` | the wrapper writes the row and sends nothing | four jobs send their own: the 16:30 review (zero or partial output), `discovery_weekly` and `event_ingest_weekly` (zero), `audit_nightly` (partial); the watchdog (M12) judges some stores | the wrapper has no alert for the other jobs |
+| A job returns `partial` or `failed` | the wrapper writes the row and sends nothing | four jobs send their own: the 16:30 review (zero or partial output), `discovery_weekly` (zero dives; paper reviews: zero, or partial when at least 3 and over a tenth of those due were missed) and `event_ingest_weekly` (zero), `audit_nightly` (partial); the watchdog (M12) judges some stores | the wrapper has no alert for the other jobs |
 | A job's time passes during a restart | not run, **no row** | nothing in M1 (SA-037, SA-042) | |
 | A job's process is killed while it runs | work stops, **no row**. On a normal stop Python first waits for it, until killed **[I]** | nothing | |
 | `telemetry.db` cannot be written | the row is dropped; the last-run view still updates | nothing: the store's own warnings are kept out of `app_logs` | only the console says so |

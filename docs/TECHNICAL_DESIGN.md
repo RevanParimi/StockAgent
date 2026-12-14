@@ -1352,8 +1352,13 @@ The review checks these inputs, in order, before it writes anything:
 - the actual close is from the bar dated the review session. The close
   fetchers fall back to the newest earlier bar when the session has none (a
   suspended symbol, a provider lag), and the result names the bar it came
-  from. A download that holds a single bar, as on a listing day, is read like
-  any other;
+  from. When that bar is older than the session, or there is no close at all,
+  NSE's official close of the session stands in, labelled `nse`: NSE's own
+  row of the session when the cross-check already holds it (no new ask), else
+  the session's bhavcopy file (written 19:00 IST; the Saturday run syncs it
+  again first), only the instrument's equity row with shares traded. With
+  neither, the older close stays and fails this check. A download that holds
+  a single bar, as on a listing day, is read like any other;
 - the fresh re-run, when one happens, is actionable.
 
 In `enforce` mode the first failure ends the review as `data_gated`: no
@@ -1378,7 +1383,13 @@ day's bar, and enforcement skips the review.
 **Known limit (planned for SA-012):** when NSE has not yet listed the session
 and yfinance's session close differs from NSE's latest row by more than 1%,
 the cross-check prefers NSE's earlier close. That close is marked stale, not
-graded.
+graded, until the session's bhavcopy is on disk (19:00 IST).
+
+**Example (official close):** Saturday 13:00, Yahoo's last bar is Thursday's
+₹1,000.00 and NSE's answer cannot be read. Friday's bhavcopy holds the stock's
+EQ row at ₹1,004.00 with shares traded, so the paper review grades Friday on
+₹1,004.00. A stock missing from Friday's file, or there with no trade, keeps
+Thursday's close and is gated.
 
 **NSE's answer is kept for the day; a failure is not.** The review and the
 portfolio run share one process and its day-cache of NSE closes. An ask that
@@ -3551,7 +3562,12 @@ or more. The weekly run, in order:
    `rl.agent_rerun_threshold_pct` (0.5%); a new month's envelope is one more
    analysis per idea. These analyses are outside the deep-dive budget, so a
    Saturday's analyses number up to the budget plus the active ideas, 90 at
-   45 and 45, and up to 45 more for a month's new envelopes.
+   45 and 45, and up to 45 more for a month's new envelopes. The job's row
+   counts the paper reviews against the ideas due (`expected.paper_reviewed`;
+   an idea added after the session, whose envelope starts at the next one, is
+   not due). Its note names "paper review <date>: R of D due reviewed" when
+   any was missed; 3 or more missed and over a tenth of those due make the
+   run `partial` and alert the owner.
 
 **Two shadow shelves beside the live one** (SHADOW-1,
 `core/discovery/shadow_shelves.py`). Once the shelf has

@@ -292,16 +292,56 @@ def _fetch_session_close(ticker: str, target_date: date) -> SessionClose:
     # NSE call on top of the yfinance close already fetched above.
     close, source = cross_check_close(ticker, yf_close, target_date=target_date)
     if close is None:
-        logger.warning("[daily_review] Could not fetch actual close for %s on %s (source=%s)", ticker, target_date, source)
-        return SessionClose(None, None, source)
-    if source != "agree":
-        logger.info("[daily_review] Actual close for %s on %s sourced from %s: %.2f", ticker, target_date, source, close)
-    if source == "nse":
+        bar_date = None
+    elif source == "nse":
         # The same cached NSE fetch the cross-check just made.
         bar_date = nse_session_close(ticker, target_date)[1]
     else:
         bar_date = yf_date
+    # FIX-065: a close not dated the session (or none) gives way to NSE's
+    # official close of the session when one is in hand; otherwise it stands,
+    # and the caller's freshness gate decides.
+    if bar_date != target_date:
+        official = _official_session_close(ticker, target_date, source)
+        if official is not None:
+            return official
+    if close is None:
+        logger.warning("[daily_review] Could not fetch actual close for %s on %s (source=%s)", ticker, target_date, source)
+        return SessionClose(None, None, source)
+    if source != "agree":
+        logger.info("[daily_review] Actual close for %s on %s sourced from %s: %.2f", ticker, target_date, source, close)
     return SessionClose(close, bar_date, source)
+
+
+def _official_session_close(ticker: str, target_date: date, source: str) -> SessionClose | None:
+    """FIX-065: NSE's official close of the session, when the close found is
+    not dated it (Yahoo a session behind, NSE unreadable, or no close at all).
+
+    First NSE's own row, when NSE answered (source `agree` or `nse`): the same
+    cached fetch, no new ask. Then the session's bhavcopy, once it is on disk
+    (synced 19:00 IST; the Saturday run syncs again first). Labelled `nse`:
+    either is NSE's official close (on 12 Dec they were the same figure for 14
+    of 14 ideas). None when neither holds the session: the caller's freshness
+    gate then stops the grading, never on another day's close.
+
+    Example: Sat 12 Dec, Yahoo's last bar is Thursday's 1,000.00 and NSE
+    answered 1,004.00 for Friday, inside the 1 % tolerance, so the cross-check
+    said "agree" with Yahoo's figure: the review gets 1,004.00 dated Friday.
+    """
+    from services.data.fetchers.close_verifier import bhavcopy_session_close, nse_session_close
+
+    if source in ("agree", "nse"):
+        nse_close, nse_date = nse_session_close(ticker, target_date)
+        if nse_close is not None and nse_date == target_date:
+            logger.info("[daily_review] %s: close for %s from NSE's row (%.2f): the close "
+                        "found was not dated the session", ticker, target_date, nse_close)
+            return SessionClose(nse_close, target_date, "nse")
+    bhav_close = bhavcopy_session_close(ticker, target_date)
+    if bhav_close is not None:
+        logger.info("[daily_review] %s: close for %s from the session's bhavcopy (%.2f): the "
+                    "close found was not dated the session", ticker, target_date, bhav_close)
+        return SessionClose(bhav_close, target_date, "nse")
+    return None
 
 
 _GATED_REVIEW_SKIPS = ("grading, FeedbackAgent, weight update or proposal, lessons, "

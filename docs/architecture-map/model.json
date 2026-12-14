@@ -638,7 +638,7 @@
     "src/backend/shared/pipeline/no_analysis.py",
     "src/backend/shared/schemas/discovery.py"
    ],
-   "lines": 112,
+   "lines": 125,
    "owner": "M6.5",
    "path": "core/discovery/paper_lane.py"
   },
@@ -1256,7 +1256,7 @@
     "src/backend/shared/schemas/dossier.py",
     "src/backend/shared/schemas/feedback.py"
    ],
-   "lines": 1933,
+   "lines": 1973,
    "owner": "M4.2",
    "path": "core/intelligence/rl/workflows/daily_review.py"
   },
@@ -2987,10 +2987,12 @@
    "imports": [
     "core/config/settings/__init__.py",
     "core/intelligence/algorithms/indicators/fetcher.py",
+    "services/data/fetchers/bhavcopy.py",
     "services/data/fetchers/nse_client.py",
+    "services/data/stores/eod_store.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py"
    ],
-   "lines": 281,
+   "lines": 324,
    "owner": "M2.1",
    "path": "services/data/fetchers/close_verifier.py"
   },
@@ -3406,7 +3408,7 @@
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/pipeline/no_analysis.py"
    ],
-   "lines": 2095,
+   "lines": 2136,
    "owner": "M1.2",
    "path": "services/scheduler/python/scheduler.py"
   },
@@ -11561,8 +11563,8 @@
   ]
  },
  "stamp": {
-  "commit": "54b4b74d6af07e6ccabf12b07755161b896605b4",
-  "uncommitted_code": true
+  "commit": "dbe1bee551cebd0d205326d31e0c5a3c4f4bca45",
+  "uncommitted_code": false
  },
  "stores": [
   {

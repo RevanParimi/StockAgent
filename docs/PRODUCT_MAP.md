@@ -545,7 +545,7 @@ error direction (KT [section 5](TECHNICAL_DESIGN.md#grading-defect-an-example-ev
 | discovery | `services/api/routes/discovery_api.py` | 5: shelf, screen, run, promote, drop |
 | rl_monitor | `services/api/routes/rl_monitor.py` | 5: read-only learning views, with the learning mode |
 | scheduler | `services/api/routes/scheduler_api.py` | 4: status and job triggers (owner or machine key) |
-| ops | `services/api/routes/ops_api.py` | 3: the operations backlog, its digest and triage (owner or machine key) |
+| ops | `services/api/routes/ops_api.py` | 4: the production status (read-only token or owner); the operations backlog, its digest and triage (owner or machine key) |
 | audit, history | `services/api/routes/audit_api.py`, `history.py` | 2 each |
 | analyse | `services/api/routes/analyse.py` | 1: an on-demand analysis (member quota) |
 | events | `services/api/routes/events_api.py` | 1: one stock's company events (a member's own stocks and the shelf; the owner any) |
@@ -689,6 +689,10 @@ no-op and delivery sends inline.
   runner) reads `config/milestones.yaml` at 06:30, runs its invariants
   (`backup_recoverable` among them) and mails or pushes the result to the
   owner alone. A sent notice is not completion (KT section 10).
+- **Production status** — `core/ops/status.py`, served by `GET /ops/status`
+  and printed by `scripts/ops/fetch_status.py`: one verdict (GREEN, AMBER or
+  RED) with its reasons, read-only. The 06:30 watchdog pings the outside
+  witness unless it is RED (KT section 10).
 - **Operations backlog** — `core/ops/error_backlog.py` groups the durable
   WARNING+ log rows into issues, one per cause, that the owner reads and
   triages at `/ops/errors` (or `scripts/prod_errors.py`). The watchdog's

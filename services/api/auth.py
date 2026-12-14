@@ -10,6 +10,7 @@ env var in Railway — no code change needed.
 """
 from __future__ import annotations
 
+import hmac
 import logging
 import os
 
@@ -178,3 +179,48 @@ async def require_owner(
     if user.get("role") != "owner":
         raise HTTPException(status_code=403, detail="Owner only.")
     return user
+
+
+# ---------------------------------------------------------------------------
+# SA-041: who may read GET /ops/status.
+# ---------------------------------------------------------------------------
+
+_OPS_TOKEN_MIN_LENGTH = 16
+_ops_token_warned = False
+
+
+def _ops_read_token() -> str:
+    """OPS_READ_TOKEN, or "" when token access is closed: unset, blank, too
+    short to resist guessing, or the same as SCHEDULER_KEY, which can trigger
+    jobs and must never be what a reader holds."""
+    global _ops_token_warned
+    token = os.getenv("OPS_READ_TOKEN", "").strip()
+    if not token:
+        return ""
+    if len(token) < _OPS_TOKEN_MIN_LENGTH or token == os.getenv("SCHEDULER_KEY", "").strip():
+        if not _ops_token_warned:
+            _ops_token_warned = True
+            logger.warning("[ops] OPS_READ_TOKEN is too short or equals SCHEDULER_KEY; "
+                           "token access stays closed.")
+        return ""
+    return token
+
+
+async def require_status_reader(
+        authorization: str | None = Header(None),
+        x_ops_token: str | None = Header(None)) -> None:
+    """The read-only status route's gate: the exact OPS_READ_TOKEN, or an
+    owner's own session. Unlike every gate above it is closed by default: an
+    unset token admits nobody, an anonymous caller is refused also while
+    AUTH_REQUIRED is off, and X-Scheduler-Key is not looked at. The token opens
+    this route and nothing else."""
+    expected = _ops_read_token()
+    if expected and x_ops_token and hmac.compare_digest(
+            x_ops_token.encode("utf-8"), expected.encode("utf-8")):
+        return
+    if authorization and authorization.lower().startswith("bearer "):
+        user = await get_current_user_optional(authorization)   # 401 when invalid
+        if user and user.get("role") == "owner":
+            return
+        raise HTTPException(status_code=403, detail="Owner only.")
+    raise HTTPException(status_code=401, detail="Not authorized.")

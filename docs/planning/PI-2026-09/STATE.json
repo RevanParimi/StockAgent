@@ -432,6 +432,15 @@
       "record_in": "docs/planning/PI-2026-09/evidence/SA-040-implementation.md (a 'Production' section) and STATE/HANDOFF"
     },
     {
+      "id": "SA-041-W1",
+      "story": "SA-041",
+      "due_ist": "after SA-041's fresh review accepts it and a deploy carries it (a 00:10 window, Wed 16 Dec 2026 at the earliest), with OPS_READ_TOKEN set in Railway and on this box; due Thu 17 Dec 2026; deadline Thu 31 Dec 2026 (not deployed by then: extend with a dated reason)",
+      "status": "pending",
+      "check": "Rollout first (evidence/SA-041-implementation.md, 'Rollout'): a random token of 32 or more characters as OPS_READ_TOKEN in Railway (a variable change redeploys, so in a push window) and in this box's environment, never in the repository or a record; the check ops_status_green made at Healthchecks.io through its API (cron 30 6 * * *, Asia/Kolkata, grace 1 h) before the first ping. Then read-only: (a) scripts/ops/fetch_status.py with OPS_BASE_URL and the token prints a report whose deploy id and commit are Railway's latest deploy, and exits 0, 1 or 2 by its verdict; each AMBER or RED line is true against GET /scheduler/status or the logs; (b) a wrong token exits 3 with 'HTTP 401'; (c) the next 06:30 watchdog logs '[Scheduler] ops status: <verdict>', and ops_status_green has a ping that morning unless the verdict was RED. Pass: (a) to (c), and no line of the report holds a user id, an email, a prompt or a log message. Fail: a FIX card; rollback is unsetting OPS_READ_TOKEN, or ops.status_enabled: false.",
+      "trigger": "The first continue after the deploy that carries SA-041; setting the variable and making the check are covered by the owner's beta grant of 9 Dec (CLAUDE.md section 9), the reads by the standing word of 28 Nov.",
+      "record_in": "docs/planning/PI-2026-09/evidence/SA-041-review.md (a 'Production' section) and STATE/HANDOFF"
+    },
+    {
       "id": "SA-034-W1",
       "story": "SA-034",
       "due_ist": "after the deploy that carries SA-034 (the 00:10 window of Sat 12 Dec at the earliest) and two 06:30 watchdog runs: from Sun 13 Dec 2026; deadline Sat 19 Dec 2026",

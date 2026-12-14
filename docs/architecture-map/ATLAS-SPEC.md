@@ -81,7 +81,7 @@ in exactly one of them, the roots hold one module, and every fruit is a sub-modu
 - The **roots** are the data module, with its sub-modules as the root tips. Data rises through
   the ground line.
 - A branch label shows the module's ID, short name and **one small leaf mark for each
-  sub-module** (so the tree itself shows 52 leaves).
+  sub-module** (so the tree itself shows 53 leaves).
 - The **wood** is drawn after layout, from the labels' real boxes: a tapering trunk from the
   ground to the canopy; a bough from the trunk to the inner side of each label that is not on
   it, thicker lower down; roots to the root tips; one vine from M9 to the fruit. It is redrawn

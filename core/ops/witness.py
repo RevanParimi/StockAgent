@@ -153,12 +153,32 @@ def job_finished(record: dict) -> None:
         logger.warning("[witness] result ping not queued: %s", type(exc).__name__)
 
 
+def status_not_red(verdict: str) -> None:
+    """SA-041: ping the status check (`ops.witness.status_green`) with the
+    verdict. The caller calls it only when the verdict is not RED; silence is
+    what makes Healthchecks.io speak. Never raises, never blocks."""
+    try:
+        slug = str(getattr(_settings(), "WITNESS_STATUS_GREEN", "") or "")
+        if not slug or not ping_key():
+            return
+        if not _SLUG.fullmatch(slug):
+            _warn_once("slug:status_green",
+                       "[witness] ops.witness.status_green is not a valid slug; it pings nothing")
+            return
+        _enqueue(slug, SUCCESS, verdict)
+    except Exception as exc:          # swallow-ok: logged; the witness never breaks a job
+        logger.warning("[witness] status ping not queued: %s", type(exc).__name__)
+
+
 def _queue_ping(job_id: str, kind: str, word: str) -> None:
     if not ping_key():
         return                        # the witness is off: no queue, no thread, no network
     slug = slug_for(job_id)
-    if slug is None:
-        return
+    if slug is not None:
+        _enqueue(slug, kind, word)
+
+
+def _enqueue(slug: str, kind: str, word: str) -> None:
     try:
         _queue.put_nowait((slug, kind, word[:WORD_LIMIT]))
     except queue.Full:
@@ -231,4 +251,4 @@ def _warn_once(tag: str, message: str, *args: Any) -> None:
 
 
 __all__ = ["FAIL", "QUEUE_LIMIT", "START", "SUCCESS", "WORD_LIMIT", "flush", "job_finished",
-           "job_started", "ping_key", "slug_for", "status_word"]
+           "job_started", "ping_key", "slug_for", "status_not_red", "status_word"]

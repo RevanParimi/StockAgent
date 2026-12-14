@@ -82,7 +82,7 @@ test('it opens from disk, offline: one tree with every branch, leaf, fruit and r
   assert.deepEqual(sorted(pills.map((p) => p.join('|'))), sorted(inside.modules
     .map((m) => [m.id, m.short, m.submodules.length, `#/tree/${m.id}`].join('|'))));
   assert.equal(await page.locator('.tree .pill .dots i').count(), partsOf(inside).length);
-  assert.equal(partsOf(inside).length, 52, '52 leaves');
+  assert.equal(partsOf(inside).length, 53, '53 leaves');
   assert.equal(inside.modules.length, 12, '12 branches');
   // the fruit and the root tips are leaves: each opens its own chapter
   const curated = await page.evaluate(() => JSON.parse(document.getElementById('atlas').textContent));
@@ -165,7 +165,7 @@ test('every module and sub-module has a chapter, and no link in the Atlas leads 
   const { page, clean } = await open(t, { hash: '#/tree?v=dev' });
   const inside = await model(page);
   const chapters = chaptersOf(inside);
-  assert.equal(chapters.length, 64);
+  assert.equal(chapters.length, 65);
   const hashes = new Set();
   const files = new Set();
   const gather = async () => {

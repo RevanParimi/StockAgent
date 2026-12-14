@@ -1567,6 +1567,27 @@
    "path": "core/ops/provider_budget.py"
   },
   {
+   "imports": [
+    "core/config/settings/__init__.py",
+    "core/intelligence/rl/nse_calendar.py",
+    "core/ops/provider_budget.py",
+    "core/ops/watchdog/checks.py",
+    "core/ops/watchdog/degradation.py",
+    "core/ops/watchdog/report.py",
+    "core/ops/watchdog/runner.py",
+    "core/ops/witness.py",
+    "services/data/stores/api_usage.py",
+    "services/data/stores/job_outcomes.py",
+    "services/data/stores/source_health.py",
+    "services/scheduler/python/job_runs.py",
+    "services/scheduler/python/scheduler.py",
+    "src/backend/shared/config/settings/loader.py"
+   ],
+   "lines": 572,
+   "owner": "M12.6",
+   "path": "core/ops/status.py"
+  },
+  {
    "imports": [],
    "lines": 0,
    "owner": "M12.1",
@@ -1619,7 +1640,7 @@
     "services/scheduler/python/job_runs.py",
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 434,
+   "lines": 457,
    "owner": "M12.1",
    "path": "core/ops/watchdog/degradation.py"
   },
@@ -1695,7 +1716,7 @@
    "imports": [
     "core/config/settings/__init__.py"
    ],
-   "lines": 234,
+   "lines": 254,
    "owner": "M12.3",
    "path": "core/ops/witness.py"
   },
@@ -2435,6 +2456,12 @@
    "path": "scripts/model_bench.py"
   },
   {
+   "imports": [],
+   "lines": 194,
+   "owner": "M12.6",
+   "path": "scripts/ops/fetch_status.py"
+  },
+  {
    "imports": [
     "core/ops/error_backlog.py"
    ],
@@ -2558,7 +2585,7 @@
     "services/data/stores/log_store.py",
     "services/data/stores/user_store.py"
    ],
-   "lines": 180,
+   "lines": 226,
    "owner": "M10.2",
    "path": "services/api/auth.py"
   },
@@ -2668,9 +2695,10 @@
   {
    "imports": [
     "core/ops/error_backlog.py",
+    "core/ops/status.py",
     "services/api/auth.py"
    ],
-   "lines": 89,
+   "lines": 157,
    "owner": "M10.1",
    "path": "services/api/routes/ops_api.py"
   },
@@ -3384,8 +3412,10 @@
     "core/intelligence/rl/workflows/review_outcomes.py",
     "core/ipo/deep_dive.py",
     "core/ops/provider_budget.py",
+    "core/ops/status.py",
     "core/ops/watchdog/report.py",
     "core/ops/watchdog/runner.py",
+    "core/ops/witness.py",
     "core/pipeline/orchestrator.py",
     "core/portfolio/pipeline.py",
     "core/portfolio/retention.py",
@@ -3408,7 +3438,7 @@
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/pipeline/no_analysis.py"
    ],
-   "lines": 2136,
+   "lines": 2163,
    "owner": "M1.2",
    "path": "services/scheduler/python/scheduler.py"
   },
@@ -3763,7 +3793,7 @@
    "imports": [
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 1282,
+   "lines": 1284,
    "owner": "M1.3",
    "path": "src/backend/shared/config/settings/base.py"
   },
@@ -9835,7 +9865,8 @@
      "code": [
       "services/api/auth.py::get_current_user",
       "services/api/auth.py::require_owner",
-      "services/api/auth.py::get_current_user_or_machine"
+      "services/api/auth.py::get_current_user_or_machine",
+      "services/api/auth.py::require_status_reader"
      ],
      "config": [
       "auth.required",
@@ -9885,7 +9916,7 @@
       },
       {
        "children": [],
-       "text": "machine routes: an X-Scheduler-Key equal to SCHEDULER_KEY acts as the owner; with\nit unset no key matches"
+       "text": "machine routes: an X-Scheduler-Key equal to SCHEDULER_KEY acts as the owner; with\nit unset no key matches; /ops/status takes neither it nor an anonymous call: only an\nX-Ops-Token equal to OPS_READ_TOKEN (unset: closed) or an owner's session"
       },
       {
        "children": [],
@@ -10592,7 +10623,7 @@
          "then": true
         }
        ],
-       "text": "the outside witness (SA-042): 10 critical jobs check in with Healthchecks.io, which\nmessages the owner on Telegram when a check-in is missing or says failed; it needs\nnone of the app's own alert paths"
+       "text": "the outside witness (SA-042): 10 critical jobs check in with Healthchecks.io, which\nmessages the owner on Discord when a check-in is missing or says failed; it needs\nnone of the app's own alert paths"
       }
      ],
      "name": "Ops alerts",
@@ -10697,7 +10728,7 @@
         },
         {
          "children": [],
-         "text": "each live call to an outside source ─► source_health_day: worked or failed, per day\n(a cached value is not a call); nothing alerts on either yet"
+         "text": "each live call to an outside source ─► source_health_day: worked or failed, per day\n(a cached value is not a call); the 06:30 watchdog reads both"
         },
         {
          "children": [],
@@ -10747,9 +10778,97 @@
       "services/data/stores/source_health.py"
      ],
      "summary": "what happened, kept"
+    },
+    {
+     "code": [
+      "core/ops/status.py::build_status",
+      "core/ops/status.py::watch_report",
+      "scripts/ops/fetch_status.py::main"
+     ],
+     "config": [
+      "ops.status_enabled",
+      "ops.status.cache_seconds",
+      "ops.status.calls_per_minute",
+      "ops.status.red_hours",
+      "ops.status.other_job_amber_days",
+      "ops.status.source_quiet_attempts",
+      "ops.status.runway_red_days",
+      "ops.witness.status_green"
+     ],
+     "files": [
+      "core/ops/status.py",
+      "scripts/ops/fetch_status.py"
+     ],
+     "id": "M12.6",
+     "logic": [
+      {
+       "children": [
+        {
+         "children": [],
+         "ends": true,
+         "kind": "decision",
+         "text": "no X-Ops-Token equal to OPS_READ_TOKEN and no owner's session ─► 401, a member 403;\na token unset, under 16 characters or equal to SCHEDULER_KEY opens nothing"
+        },
+        {
+         "children": [],
+         "ends": true,
+         "kind": "decision",
+         "text": "ops.status_enabled off ─► 404",
+         "then": true
+        },
+        {
+         "children": [],
+         "ends": true,
+         "kind": "decision",
+         "text": "over 30 reads a minute ─► 429; one report serves every read for 10 s",
+         "then": true
+        },
+        {
+         "children": [],
+         "text": "the report: deploy, jobs, sources, new kinds of warning, freshness, balances,\nsearches, open alerts; telemetry.db opened read-only; no note, message or user id",
+         "then": true
+        }
+       ],
+       "text": "GET /ops/status, or scripts/ops/fetch_status.py (exit 0 GREEN, 1 AMBER, 2 RED, 3 no answer)"
+      },
+      {
+       "children": [
+        {
+         "children": [],
+         "ends": true,
+         "kind": "decision",
+         "text": "a critical job (ops.witness.checks) missed or failed in the last 24 h, a source\nwith no success in 5 or more calls, or a balance gone or under 2 days ─► RED"
+        },
+        {
+         "children": [],
+         "ends": true,
+         "kind": "decision",
+         "text": "else late, partial, stale, under a warning limit, an open alert that is not a\nstanding one, or a section that could not be read ─► AMBER",
+         "then": true
+        },
+        {
+         "children": [],
+         "kind": "end",
+         "text": "else GREEN",
+         "then": true
+        }
+       ],
+       "text": "the verdict"
+      },
+      {
+       "children": [],
+       "text": "06:30 watchdog, at its end ─► the witness's status check is pinged unless RED; silence\nis the alarm"
+      }
+     ],
+     "name": "Status",
+     "python_files": [
+      "core/ops/status.py",
+      "scripts/ops/fetch_status.py"
+     ],
+     "summary": "one read-only verdict on production, GREEN, AMBER or RED, with its evidence"
     }
    ],
-   "summary": "watchdog, error backlog, ops alerts, backups, logs"
+   "summary": "watchdog, error backlog, ops alerts, backups, logs, production status"
   }
  ],
  "product": "StockAgent: an autonomous research-and-trading agent for NSE stocks, on paper money",
@@ -11108,6 +11227,14 @@
    "module": "M12.2",
    "mounted": true,
    "path": "/ops/errors/{fingerprint}"
+  },
+  {
+   "file": "services/api/routes/ops_api.py",
+   "handler": "status",
+   "method": "GET",
+   "module": "M12.6",
+   "mounted": true,
+   "path": "/ops/status"
   },
   {
    "file": "services/api/routes/portfolio_api.py",
@@ -11563,7 +11690,7 @@
   ]
  },
  "stamp": {
-  "commit": "dbe1bee551cebd0d205326d31e0c5a3c4f4bca45",
+  "commit": "485c7222ee4bcd3db3e09f21f721900335ef1eea",
   "uncommitted_code": false
  },
  "stores": [
@@ -11860,7 +11987,8 @@
    "readers": [
     "M6.1",
     "M9.1",
-    "M11.1"
+    "M11.1",
+    "M12.6"
    ],
    "writers": [
     "M8.1"
@@ -11881,7 +12009,8 @@
     "M6.3",
     "M6.4",
     "M9.2",
-    "M11.1"
+    "M11.1",
+    "M12.6"
    ],
    "writers": [
     "M2.1"
@@ -11933,7 +12062,8 @@
    "readers": [
     "M12.2",
     "M12.3",
-    "M12.5"
+    "M12.5",
+    "M12.6"
    ],
    "writers": [
     "M1.5",
@@ -12118,7 +12248,8 @@
    "name": "Backups",
    "path": "data/backups/",
    "readers": [
-    "M12.1"
+    "M12.1",
+    "M12.6"
    ],
    "writers": [
     "M12.4"
@@ -12624,6 +12755,48 @@
    "key": "ops.source_health_enabled"
   },
   {
+   "default": 10,
+   "default_source": "config.yaml",
+   "env": null,
+   "key": "ops.status.cache_seconds"
+  },
+  {
+   "default": 30,
+   "default_source": "config.yaml",
+   "env": null,
+   "key": "ops.status.calls_per_minute"
+  },
+  {
+   "default": 7,
+   "default_source": "config.yaml",
+   "env": null,
+   "key": "ops.status.other_job_amber_days"
+  },
+  {
+   "default": 24,
+   "default_source": "config.yaml",
+   "env": null,
+   "key": "ops.status.red_hours"
+  },
+  {
+   "default": 2,
+   "default_source": "config.yaml",
+   "env": null,
+   "key": "ops.status.runway_red_days"
+  },
+  {
+   "default": 2,
+   "default_source": "config.yaml",
+   "env": null,
+   "key": "ops.status.source_quiet_attempts"
+  },
+  {
+   "default": true,
+   "default_source": "config.yaml",
+   "env": null,
+   "key": "ops.status_enabled"
+  },
+  {
    "default": {
     "audit_nightly": "audit_nightly",
     "bhavcopy_daily_sync": "bhavcopy_daily_sync",
@@ -12645,6 +12818,12 @@
    "default_source": "config.yaml",
    "env": null,
    "key": "ops.witness.ping_url"
+  },
+  {
+   "default": "ops_status_green",
+   "default_source": "config.yaml",
+   "env": null,
+   "key": "ops.witness.status_green"
   },
   {
    "default": 3,

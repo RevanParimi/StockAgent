@@ -19,7 +19,7 @@ Open `docs/architecture-map/atlas.html` in any current browser. It works offline
 nothing from the network and keeps only your theme and reading voice, in that browser. Its design
 is [ATLAS-SPEC.md](ATLAS-SPEC.md) and DESIGN.md section 11. What it holds today:
 
-- **The Tree:** the 12 modules as branches and their 52 parts as leaves, with data moving along
+- **The Tree:** the 12 modules as branches and their 53 parts as leaves, with data moving along
   the flows. Choose a branch to unfold it; choose a leaf to read its chapter.
 - **The Book:** a chapter for each module and part: when it runs (a clock for each time a job
   runs, and the jobs of other parts that reach it), the stores it reads and writes, its settings
@@ -31,8 +31,9 @@ is [ATLAS-SPEC.md](ATLAS-SPEC.md) and DESIGN.md section 11. What it holds today:
   A line or box that names code shows `file::function` on hover and on focus; the line's
   **‹/› code** button opens it in the tree.
 - **The written parts** (why a part exists, a worked example, questions to check yourself,
-  asked questions) are written for all 12 modules and their 52 parts (ATLAS-4 to ATLAS-6), in
-  `tools/architecture_map/model/curated/atlas/<module>.yaml`; a part added later shows a
+  asked questions) are written for all 12 modules and their 53 parts (ATLAS-4 to ATLAS-6, and
+  SA-041 for M12.6), in `tools/architecture_map/model/curated/atlas/<module>.yaml`; a part added
+  later shows a
   labelled empty slot until it is written.
 - **Stories** (the header's link): one made-up stock's life, a day on the clock, and the rules
   that decide money. Scroll, or use Back and Next: the tree beside the stops lights what each is

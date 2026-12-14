@@ -906,6 +906,16 @@ watches:
     deadline: 2026-12-22
     action: "STATE pending_production_checks, row SA-040-W1, has the check and the pass rule."
 
+  - id: SA-041-W1
+    story: SA-041
+    title: "The status command reads a true report from production, refuses a wrong token, and the 06:30 status ping arrives"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-16
+    due: 2026-12-17
+    deadline: 2026-12-31
+    action: "STATE pending_production_checks, row SA-041-W1, has the rollout, the reads and the pass rule."
+
   - id: SA-034-W1
     story: SA-034
     title: "The new watchdog checks answer in production, at 06:30 and after a job, and are true"

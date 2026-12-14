@@ -2,7 +2,7 @@
 
 **Edition:** 2026-12-14 · **Audience:** engineers and teammates learning the product
 
-**Code inspected:** `4959c38324ab196f5571608357861df14c5746ab`
+**Code inspected:** `f3b5105e6f3a6890f56e471db014f941adbab636`
 
 The revision moved on 14 Dec 2026 for SA-041: section 10's production status,
 its delivery contract (the witness messages the owner on Discord) and the

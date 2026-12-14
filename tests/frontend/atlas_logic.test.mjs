@@ -97,7 +97,7 @@ test('a module the model gains cannot be drawn nowhere', () => {
 const EVERY_CHAPTER = [...MODEL.modules.map((m) => m.id), ...SUBS.map((s) => s.id)];
 
 test('every module and sub-module has a chapter with an address of its own', () => {
-  assert.equal(EVERY_CHAPTER.length, 12 + 52);
+  assert.equal(EVERY_CHAPTER.length, 12 + 53);
   assert.deepEqual(sorted(chapterIds(MODEL)), sorted(EVERY_CHAPTER));
   for (const id of EVERY_CHAPTER) {
     const at = parseAddress(`#/book/${id}`, INDEX);
@@ -483,7 +483,7 @@ const treesBlocks = () => {
 
 test('Copy as text gives TREES.md’s own form, for every part', () => {
   const blocks = treesBlocks();
-  assert.equal(blocks.size, 52);
+  assert.equal(blocks.size, 53);
   for (const part of SUBS) {
     assert.equal(renderTree(part.logic).join('\n'), blocks.get(part.id), part.id);
   }
@@ -840,7 +840,7 @@ test('ATLAS-6: M9 to M12 and each of their parts have all four written parts', (
   const held = embedded('written');
   const modules = ['M9', 'M10', 'M11', 'M12'];
   const parts = modules.flatMap((id) => MODEL.modules.find((m) => m.id === id).submodules.map((s) => s.id));
-  assert.equal(parts.length, 18, 'the 18 sub-modules of the card');
+  assert.equal(parts.length, 19, "the card's 18 sub-modules and SA-041's M12.6");
   for (const id of [...modules, ...parts]) {
     const chapter = held.chapters[id];
     assert.ok(chapter, `${id} is written`);

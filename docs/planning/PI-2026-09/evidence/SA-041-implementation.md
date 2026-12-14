@@ -321,3 +321,77 @@ Handed over at the context budget. Base revision `80910ee6`. **Everything is unc
 
 **Rollout, after the fresh review:** as in phase 1. The check `ops_status_green` can be made through
 Healthchecks.io's own API with the key already on this box, so it need not wait for the owner.
+
+## Phase 6, 14 Dec 2026 (autopilot 1214-1221-p2, Opus 5.5 at xhigh): the map, the watch, the guards; the suite is not green
+
+`story/SA-041` rebased onto `main` at `06f5d731` without a conflict (phase 5's parked WIP commit `feae433d`
+became `8e5997fb`). The story was built across six sessions: phases 1 to 5 (autopilot 1211-2212-p6,
+1211-2217-p7, 1211-2227-p8, 1211-2237-p9, 1211-2243-p10) and this one, which finished it.
+
+- **Self-review of the whole story diff, as the finishing session.** Read whole: `core/ops/status.py`,
+  `scripts/ops/fetch_status.py`, the gate `require_status_reader`, the route, the witness ping, the
+  scheduler's hook and `registered_triggers()`, `degradation.open_issues`, the settings. Of the 174 story
+  tests: every name, and the hourly never-GREEN sweep and the auth matrix whole. No defect found. For the
+  reviewer to judge: (1) the route builds a report under the same lock that counts reads, so while a build
+  runs (at most one per 10 s) other reads wait; (2) the command exits 3, not by the verdict, if a valid
+  report's summary cannot be formatted (its shapes come from the same version; `--json` does not format);
+  (3) `/openapi.json` shows that the route exists (phase 5).
+- **The map (MAP-001).** A new part **M12.6, Status** (`core/ops/status.py`, `scripts/ops/fetch_status.py`),
+  its settings and a ten-line tree; `/ops/status` routes to it; it reads telemetry, backups, IPO and
+  end-of-day stores. M10.2's "machine routes" line says who may read the status and lists
+  `require_status_reader`. The Atlas's written part: why, a worked example, three checks, seven asked
+  questions; `none` M12.6 at 10 lines ("it reads, and decides nothing"). M12's third check now names the
+  witness; M12.3 says Discord, M12.5 that the 06:30 watchdog reads the source counts. The example's rows are
+  phase 5's run of the real `build_status()` (above), not run again. Map regenerated, both pages rebuilt
+  (the Atlas again after TECHNICAL_DESIGN's header moved).
+- **The watch `SA-041-W1`**, in STATE and `config/milestones.yaml` together: the rollout (token, the
+  Healthchecks.io check), then a true report from production, a wrong token refused with exit 3, and the
+  06:30 ping; since 16 Dec, due 17 Dec, deadline 31 Dec.
+- **TECHNICAL_DESIGN's declared revision** moved to `4959c383` (the commit with the map), edition
+  2026-12-14; `scripts/docs/check_kt_docs.py`: no errors.
+- **Guards:** `check_broad_except` OK (128 grandfathered), `check_deletions` OK (44 listed), `check_watches`
+  (61 open, each with its STATE row), `check_handoff_size`, `check_lock` OK. `autopilot.sh proof main..HEAD`:
+  0 fixes, 0 not proven (a story, no FIX id).
+- **Full suite** on `43ed7607` through `scripts/ci/guarded_suite.py`: **FAIL**. Main step: 10,383 passed, 5
+  skipped, **1 failed** (621 s, peak anon 1,042 MB). Browser step: 61 passed, **1 failed** (1,168 s, peak
+  anon 1,500 MB).
+  - **`test_provider_budget_sa035.py::test_nothing_in_the_pipeline_imports_the_reader`, fixed.** SA-035's guard
+    allows only the balance job and its route to import `core/ops/provider_budget.py`; `status.py` imports it.
+    It uses only `OK`, `PROVIDER`, `spend_per_day`, `serper_spend_per_day`, `assess`, `assess_serper`,
+    `runway_days` and `_setting` (pure arithmetic and settings, no read, record or notice). So `status.py`
+    joins the allowed list, a new test (`test_the_status_report_uses_only_the_readers_arithmetic`, by `ast`)
+    holds it to those names, and a behaviour test
+    (`test_ops_status_sa041.py::test_a_report_never_reads_a_balance_from_the_provider`) shows a report never
+    calls a reader, a record or a notice, also with no fresh reading. Both fail when `status.py` is made to
+    call `read_openrouter` (tried, reverted); both pass. Committed on the branch as `d72d686d` (WIP).
+  - **`test_viewer_browser_map002.py::test_atlas_browser_suite`, not diagnosed.** The guard keeps only the
+    last 4,000 characters of node's output, which hold passing subtests; the failing one is not named.
+    Likely this phase's Atlas content (M12.6's written part, its seven asked questions, the changed M12
+    check, or the `none` entry), since the Atlas suite passed on `main` at 12:19 IST today.
+- **Manifest:** 32 files, +3,053 −99 against `main` at `06f5d731`. `git diff main...43ed7607`: SHA-256
+  `ef0203bd7105f0fe...`; its file list: `e61a3af223c36fcb...`. Commits on the branch: `8e5997fb` (the code,
+  tests and documents of phases 2 to 5), `4959c383` (the map and the watch), `43ed7607` (the declared
+  revision), `d72d686d` (the guard test above).
+
+**Status stays `in_progress`** (handed over at the context budget). Nothing is uncommitted: the branch
+`story/SA-041` holds every change, at `d72d686d`.
+
+### Next step (replaces phase 5's list)
+
+1. On `story/SA-041` (rebase onto `main` first if it moved), run the Atlas's logic tests bare to name the
+   failing subtest: `node --test tests/frontend/atlas.test.mjs tests/frontend/atlas_logic.test.mjs` from the
+   repository's top (what `test_atlas_browser_suite` runs). Fix it (the curated
+   `atlas/M12.yaml`, `atlas.yaml` or `modules/M12-operations.yaml`), then `generate.py` and `npm run build`
+   in `atlas` and `viewer`.
+2. The full suite through `scripts/ci/guarded_suite.py` on the exact commit, then the guards again
+   (`check_kt_docs.py` too, if TECHNICAL_DESIGN moves). The finishing session reads this phase's diff
+   (`06f5d731..d72d686d` beyond `8e5997fb`, which phases 5 and 6 read whole) and its own.
+3. Manifest and digest here, status `review_required`. The fresh review is a later session's (Opus at xhigh,
+   one that built none of it): REVIEW.md and the card's hard review, the whole diff read and the checks run by
+   the reviewer; then the merge to `main`.
+
+**Rollout, after the review accepts it (phases 1 and 5):** a random token of 32 or more characters as
+`OPS_READ_TOKEN` in Railway, in a push window (a variable change redeploys), and on this box, never in a
+record; the check `ops_status_green` at Healthchecks.io through its API with the key already here, before
+the first ping. The Railway CLI here answers "Unauthorized" since 14 Dec (HANDOFF, "Waits for you"): the
+Railway connector can set the variable instead, under the owner's beta grant of 9 Dec.

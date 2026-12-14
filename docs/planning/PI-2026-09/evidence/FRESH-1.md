@@ -1,6 +1,7 @@
 # FRESH-1 receipt — a second paper book on today's rules
 
-Lane: decision path. Status: **in progress: analysis done, no code written** (autopilot `1214-1822-p9`, Opus 5.5, 14 Dec 2026, base `0cd27c34`).
+Lane: decision path. Status: **in progress: design final, build sheet below, no code written** (autopilots `1214-1822-p9` and `1214-1827-p10`,
+Opus 5.5, 14 Dec 2026; base `4f779550`). Both sessions spent their context on reading: **the next one builds from the sheet, it does not read again.**
 No branch exists yet, no file outside the records changed, nothing in production was read or written.
 How to read it: "read" = read in the code at the base; "to check" = not yet read.
 
@@ -31,38 +32,83 @@ How to read it: "read" = read in the code at the base; "to check" = not yet read
 Read and safe: the forward calendar (`refresh_events_calendar` merges), surveillance and market-cap reads (market facts, once a run), cases, digests,
 ledger, value history, shadow rows and `ledger_sales` (per book), the pipeline's candidate list (built per book).
 
-## The design chosen
+## The design (final, second session)
 
-**The main list and every shared reader see the main book only; a guest-only stock is reviewed on the side.** Main's inputs are then what they
-would be with no second book, by construction rather than by a check at each reader.
+**Every shared reader and the managed list see the main book only; a stock only a guest holds is reviewed in stores of its own.** Main's inputs are
+then what they would be with no second book, by construction. Everything is dormant until the marker below exists, so no other account changes.
 
-1. `autopilot_sales`, `no_longer_held`, `_portfolios_now`, `release_unheld` and the autopilot's promotions: the main book only. A guest's
-   run never writes `managed_tickers.json`. First read FIX-032's two-user tests, which assert the opposite for members' hand edits through
-   `portfolio_api.py` (lines 309, 433, 469) and `ui_data.py` (1264): decide and record what a member's own add or watch does.
-2. Guest reviews are computed, not stored: guest holdings, less enabled managed entries, less what main holds, less main's own watchlist
-   (source not `autopilot`). No file to keep in step. A guest stock left out because main watches it is named in the guest digest's `not_reviewed`.
-3. Those reviews and the monthly forecast run **after** main's, with their own store root (a third mode beside `paper`: no shared ledgers, no weights,
-   no regime writes, but re-forecasts on, which needs a root argument in `regenerate_envelope`). `VerdictStore` takes that root for a guest
-   stock only. Their score rows must not reach main's readers (point 4 above): a lane mark on the row, or no row and a guest reader.
-   Other callers of `get_active_tickers_with_sector` to place: `run_schedule.py` (4), `scheduler_api.py`, `server.py:149`, `feed.py:193`.
-   SA-004's cohort record must count guest reviews apart, so a guest failure never reads as a main shortfall.
-4. `tracked_symbols`: main held, main watched, shelf, then guest stocks. The pipeline runs main first.
-5. **The switch without an account id in the repository:** a field in the book's own `portfolio.json` that says it follows the main book's
-   `portfolio.overrides` entry. `parking.switched_on` and `deployment.breadth` take a user id today and need the portfolio.
-6. **Script** `scripts/ops/` (dry run by default; account by email from the environment or a prompt, never printed): refuses a book with any holding,
-   transaction, value point or cash; one DEPOSIT row of 1,00,00,000, `capital_in`, `cash_deployable`, `autopilot`, the rules field, under the
-   store's lock. Reuse the deposit route's own steps (`portfolio_api.py`, about line 763). `seed_autopilot.py` is not the tool.
+Changed from the first session's draft, and why:
+- **The marker is a file beside the book, `data/portfolio/<user>/guest_book.json`, not a field in `portfolio.json`.** A quarantined `portfolio.json` can
+  then still be told as a guest's (it must not stop main's releases), and an older build cannot drop the field when it saves. Its existence
+  alone makes a book a guest; its content (opened, baseline) is for people. A member without it behaves as today, hand edits included, so FIX-032's
+  two-user tests stay right.
+- **The guest lane is the main path with other roots, not a copy of the paper lane.** Weights, lessons, sector and market ledgers, dossier and
+  re-forecasts all run and land under the guest root. Only what is global is held back: the sticky regime is read, never written; news availability is not recorded.
+- **A job of its own (`guest_book_daily`), not a tail on the 16:30 job:** main's run, record, alerts and end time stay untouched, and a guest failure
+  never reads as a main shortfall.
+- **Events too:** the evidence exit rule is the acting one (`config.yaml` `advisor.exit_rule: evidence`) and it reads company events, so a guest's stock needs them;
+  the feed's news budget is one daily count, so a guest must not draw on it.
+
+## Build sheet (four parts, each tested and committed on `story/FRESH-1`)
+
+Tests go in `tests/unit/test_second_book_fresh1.py`. They write the marker file by hand, so on today's code they fail on behaviour, not on an import.
+Harness to copy: `world`, `_portfolio`, `_run`, `_write_managed` of `test_sold_stock_leaves_review_fix028.py`; `_patch_common` of
+`intelligence/rl/test_paper_lane_isolation.py`; the two-user pipeline run of `test_deploy_idle_cash_sa049.py` (about line 1074).
+
+**A. The marker, the switches, leaks 1, 2, 5, 6**
+1. New `core/portfolio/books.py` (user plane; may not import the intelligence plane, `test_atlas_import_boundary.py`): `is_guest(user_id)`, `rules_id(user_id)` (main's id
+   for a guest, else the id itself), `main_first(user_ids)`, `without_guests(user_ids)`, `guest_holdings()`.
+2. `parking.switched_on` (line 93) and `deployment.breadth` (line 108): look up `PORTFOLIO_OVERRIDES` by `books.rules_id(user_id)`. No signature changes.
+3. `shelf.autopilot_sales` (455) and `no_longer_held` (469): skip guests.
+4. `promotion._portfolios_now` (210) and `_quarantined_users`: skip guests, `current` included. `autopilot._follow_holdings` (703): a guest returns at once with nothing
+   released, promoted or `not_reviewed`. The member routes, `portfolio_api.py` 309, 413, 433, 451, 469 and `ui_data.py` 1281: a guest's edit neither promotes nor demotes.
+5. `feed.tracked_symbols` (92): skip guests. A second pass after main's, `_run(..., tracked=<guest-only stocks>)` with `EventStore(<guest root>/events)`: its own state
+   file, so its own news count. Not in the dossier ingest.
+6. `pipeline.run_post_review_pipeline(review_date, guests=False)`: False runs every book but the guests, True the guests only. The default must leave them out,
+   since tests and three callers pass one argument.
+
+**B. The guest lane (leaks 3 and 4)**
+1. `settings.GUEST_DATA_DIR` (`portfolio.guest_data_dir`, fallback `data/guest`): `predictions/`, `scores.db`, `events/`.
+2. A context variable `guest_lane()` in a small module under `services/data/stores/`: inside it `PredictionStore()` with no `base_dir` and `ScoreStore()` with no path
+   open the guest's. It reaches the nested readers (`bundle_builder.py:573` dossier, `base_orchestrator.py:344` score row). `analyse()` writes that row in the calling
+   thread (read); a worker thread without the variable only reads main's dossier. Assert the row's file in a test through the real `_record_score_history`.
+   `ScoreStore.__init__` binds its default path at import: make it None and read the setting when called.
+3. `run_daily_review`, `generate_forecast`, `regenerate_envelope` take `guest=False` and enter the lane. In `daily_review.py`: `store_root` (645) is the guest root, passed on as
+   the paper root is (the hints and the thesis log fall back to main's folder on None); regime (714 to 750): take `label_recorded_for(day)`, else the raw label, write
+   nothing; gate consumer (358) `guest_review`; news availability (1836) skipped; re-forecast (1624) runs with `guest=True`. `regenerate_envelope` (704) opens
+   its store with no root today.
+4. `VerdictStore(ticker, sector, guest=False)` picks the root. In the pipeline, a guest's holding reads the guest root unless the managed list reviews it daily. For a guest, `top_up_wait`'s
+   `analysis_before` and `EvidenceReader`'s `score_records` and `event_store` (all existing parameters), and `review_pillars`' events, read main's rows and the guest's, newest first.
+   A case written at the buy and `explain._company_inputs` stay on main's history (the shelf's dive is there).
+
+**C. The job.** New `services/scheduler/python/guest_book.py`, 20:00 IST Monday to Friday (after the 18:30 events and the 19:00 bhavcopy, before the 23:00 jobs): no guest, or no record of
+main's review for the session, means `skipped`. For each guest holding the managed list does not review daily: the current cycle's forecast if missing (as `paper_lane.ensure_paper_envelope`; so no
+monthly job), then the review; `no_forecast_row` is "not due". One at a time, with a time budget after which the rest are "not started"; then the pipeline with `guests=True`. Add it to
+`job_runs.JOB_IDS`, the architecture map, KT section 9.
+
+**D. The operator script** `scripts/ops/open_guest_book.py`, dry run by default; the account by email from the environment or a prompt, never printed. Refuses the main book and
+one with any holding, transaction, value point, cash or marker. Under the store's lock: one DEPOSIT of 1,00,00,000 (the deposit route's steps, `portfolio_api.py` 755 to 800),
+`capital_in`, `cash_deployable`, `autopilot`, the marker. **Last, the two-book test of the whole day:** main's ledger, value points, digest, managed file, shelf re-dives and event plan are equal byte for byte
+with and without a funded guest.
+
+## Checked in this session
+
+- **Cost (estimate, not measured):** a review costs a median $0.0189 (`config.yaml`, PR-035's read). Up to 25 guest-only stocks on 21 days is about **$10 a month**, at most $12 at 30 stocks, plus
+  one full analysis per stock bought and per month. Still owed: the searches per review, and the length of one review from production's job record.
+- **Messages:** every run sends the book's own account its alerts and the evening digest (`pipeline.py`, step 5); the morning brief, the weekly review and the index watch loop over every active
+  account. To check before funding: that account's delivery settings.
+- **No guest work needed:** the pre-open shock check reads the four native sectors' lists, not the managed list; the start-up self-heal and the monthly job follow the managed list, which stays main's.
+- **Accepted differences:** market caches are shared (same facts, the first reader sets the time); a guest's lessons come from its own stocks only (learning is observe-only).
+- **Found on the way, not this story:** B-283 (a regime flip re-forecasts one stock only).
 
 Set aside: one managed list for both books (leaks 2 to 4 stay), and no reviews for guest stocks (free, but then it is not today's rules: the envelope-based
 exits, TRIM and every ADD would never fire).
 
-## Owed, in this order
+## Owed after the build
 
-1. Branch `story/FRESH-1`. The two-book test first: main's trades, shelf re-dives, managed list, reviews' inputs and event plan are identical
-   with and without a funded guest, for each of leaks 1 to 6; see each fail, then build the design.
-2. **Cost, before switching on.** The card counts cases and narrations only. The larger part is the guest-only daily reviews (the full analysis on days it is
-   not skipped, plus the feedback calls) for up to 25 stocks less the overlap with main. Read calls per review and the job's length from production.
-3. To check: which emails and pushes a funded member book starts (`deliver` and `emit_alerts` in the pipeline go to that account).
-4. Docs, the architecture map, the guarded suite, `autopilot.sh proof`, self-review, then `review_required` for a fresh session.
-5. After acceptance and a push: dry run, funding, the baseline (day, Nifty 50 and Sensex closes), the watch `FRESH-1-W1` (30 and 60 sessions). The dry run and
+1. To check while building: what the nightly backup covers (does it take `data/guest`?), `record_archive` for a second scores file, the retention job.
+2. Docs (KT, technical design, testing guide, module page), the map, the guarded suite, `autopilot.sh proof`, self-review, then `review_required` for a fresh session.
+3. After acceptance and a push: dry run, funding, the baseline (day, Nifty 50 and Sensex closes), the watch `FRESH-1-W1` (30 and 60 sessions). The dry run and
    the funding need `railway ssh` (the CLI answered "Unauthorized" on 14 Dec); the connector reads logs but has not been tried for a script.
+4. **Rollback:** switch the guest's autopilot off first, then roll the code back: an older build does not know the marker and would put the guest's
+   holdings on the managed list at its next autopilot run.

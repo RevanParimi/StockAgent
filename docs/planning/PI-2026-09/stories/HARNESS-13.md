@@ -16,3 +16,8 @@ The goal (owner, 14 Dec 2026): the autopilot runs any product, not only StockAge
 ## Done when
 
 A dry run with a fake `claude` passes every HARNESS-11 case; then 5 clean nights; switching back is tested. **Needs a fresh review: this code pushes main** (the owner's pushes and the runner's window push must still work, HARNESS-5).
+
+## Added 14 Dec 2026
+
+8 points is too big for one go. Build it in two parts, each with its own commit and check: first the phase loop (start, retry, hold, alerts), then the
+push waiter, which keeps HARNESS-16's clean copy.

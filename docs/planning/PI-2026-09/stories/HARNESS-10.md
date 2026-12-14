@@ -18,3 +18,10 @@ The goal (owner, 14 Dec 2026): the autopilot runs any product, not only StockAge
 ## Done when
 
 The existing tests pass; the generated phase script and prompt are byte-identical to before for the same inputs (a test compares them); a missing or bad file stops the start with a clear message (tests).
+
+## Added 14 Dec 2026 (the reviewed design, `devops-product/docs/harness-package-design-v2.md`)
+
+- The push window carries its exceptions too: never on the 1st of the month, on Mondays not 03:00-04:00.
+- The suite command is the memory guard (`scripts/ci/guarded_suite.py`), never bare `pytest`.
+- A `state` folder is a setting, its value today's folder. Code and live state (`logs/harness.db`, `runs/`, `flags/`, `INBOX.md`) share one folder now;
+  nothing moves in this card.

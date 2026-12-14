@@ -7,6 +7,19 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 14 Dec 2026 (manual session, room for HARNESS-15 to 18): HARNESS-5's entry of "Now" and the Railway login of "Waits for you" (the login is back since ~22:00); word for word
+
+- **HARNESS-5 done 14 Dec** ([receipt](evidence/HARNESS-5.md); autopilots `1214-1721-p7`, `1214-1800-p8`, light): a phase's push of StockAgent's
+  `main` is refused by the hook; committed `d90ad35` in the autopilot repo and pushed there (deploys nothing). Six Opus checks; the low items
+  left are named in the receipt. **`PR-014-R1` is due and not read:** it needs a production read and the Railway CLI is logged out (see
+  Waits for you), so PR-020 waits. **Next: HARNESS-6** (light, harness repo; cards HARNESS-6 to 9 in `stories/`), unless PR-014-R1 is read first.
+- **Railway CLI login (14 Dec):** the code-server's Railway CLI answers "Unauthorized", so read-only
+  probes (`railway ssh`) and production verification wait. Run `! railway login` here when you are at the
+  keyboard (no device code while away). The Railway connector still reads logs. **Triage of 14 Dec
+  (`1214-1851-p1`, records only):** the 18:30 read failed on this login (1 cause, not a P0, no task); production was healthy
+  (/health 200, deploy SUCCESS, the 18:30 jobs done); `evening_triage` at Healthchecks.io stays down until the login is back
+  and `autopilot.sh triage --force` is run; the alerts of 14 Dec stay unread until then (B-284).
+
 ## Moved 14 Dec 2026 (autopilot 1214-1819-p9, room for the inbox's entry): the 13 Dec triage and the 12 Dec deploy entries of "Now"; word for word
 
 - **Triage 13 Dec, 4 causes, no P0, no new task** (0 ERROR rows, no witness check down): the hit-rate alert ─►

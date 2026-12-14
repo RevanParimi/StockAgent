@@ -11,12 +11,12 @@
   **FIX-066** (sign-in on in production, one-time owner token, login limit, password change; decision path), **FIX-067** (push hosts, the chat's
   reversion prior), then PR-020 and the rest as before; HARNESS-6 to 9 stay in the queue; **HARNESS-10 to 14** (harness package: toml,
   `decide.py`, beside, takeover, SplitFamilia) go last, one after another (brief `devops-product/docs/HARNESS-PACKAGE-BRIEF.md`). The code review's
-  other rows are B-279 to B-282. The Portfolio mock-up is `portfolio-ui/` (outside the repo). FRESH-1's production
-  steps need the Railway login (Waits for you).
-- **HARNESS-5 done 14 Dec** ([receipt](evidence/HARNESS-5.md); autopilots `1214-1721-p7`, `1214-1800-p8`, light): a phase's push of StockAgent's
-  `main` is refused by the hook; committed `d90ad35` in the autopilot repo and pushed there (deploys nothing). Six Opus checks; the low items
-  left are named in the receipt. **`PR-014-R1` is due and not read:** it needs a production read and the Railway CLI is logged out (see
-  Waits for you), so PR-020 waits. **Next: HARNESS-6** (light, harness repo; cards HARNESS-6 to 9 in `stories/`), unless PR-014-R1 is read first.
+  other rows are B-279 to B-282. The Portfolio mock-up is `portfolio-ui/` (outside the repo).
+- **HARNESS-15 to 18 filed 14 Dec** (manual session, records only; cards in `stories/`): **15** (secret scan), **16** (unfinished work never
+  blocks a push; Opus) and **17** (resume file) come **right after FRESH-1**, before PORT-UI-3; **18** (guards move) before HARNESS-14.
+  Order and what waits: the brief, "After HARNESS-14". HARNESS-5 is done (`d90ad35`).
+- **The Railway CLI works again** (owner's login, 14 Dec ~22:00). **`PR-014-R1` is due** and can be read (PR-020 waits on it). The triage of
+  14 Dec was read: **6 causes wait** in `triage-for-handoff.md`, first thing for the next phase.
 - **Next, in a push window once the 00:10 push is live: SA-041's rollout** ([runbook](../../modules/M12-status-runbook.md),
   "Switch it on"): a random `OPS_READ_TOKEN` in Railway (a variable change redeploys) and on this box, never in a record;
   then the check `ops_status_green` at Healthchecks.io before the next 06:30. The Railway connector can set it while the
@@ -45,12 +45,6 @@
 
 ## Waits for you
 
-- **Railway CLI login (14 Dec):** the code-server's Railway CLI answers "Unauthorized", so read-only
-  probes (`railway ssh`) and production verification wait. Run `! railway login` here when you are at the
-  keyboard (no device code while away). The Railway connector still reads logs. **Triage of 14 Dec
-  (`1214-1851-p1`, records only):** the 18:30 read failed on this login (1 cause, not a P0, no task); production was healthy
-  (/health 200, deploy SUCCESS, the 18:30 jobs done); `evening_triage` at Healthchecks.io stays down until the login is back
-  and `autopilot.sh triage --force` is run; the alerts of 14 Dec stay unread until then (B-284).
 - **Your word, 10 Dec ~17:10 IST:** 7 Dec review **left as is** (B-256; not rerun); FIX-037's
   `close_source` refusal **not built** (recommended no); Serper's pack **expires 10 Jun 2027**, your
   date (B-88); the OpenRouter limit **not now** (B-197, parked); the 2027 NSE holidays **checked on

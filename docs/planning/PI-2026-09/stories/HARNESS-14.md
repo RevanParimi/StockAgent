@@ -26,3 +26,8 @@ Left out: SF-024 (anyone with the link could delete a group; the owner's call) a
 ## Done when
 
 The five tasks finished on it, with no harness code changed except new adapters; StockAgent's nights unaffected.
+
+## Added 14 Dec 2026
+
+After HARNESS-18 (the guards). 8 points is too big for one go: first the separation of two products on the box and the prompt split, with StockAgent's
+nights unchanged; then the five trial tasks. What comes after this card: "After HARNESS-14" in the brief.

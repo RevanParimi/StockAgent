@@ -10,7 +10,7 @@
   },
   "active_task": "FRESH-1",
   "next_task": "FRESH-1",
-  "next_phase": "FRESH-1 (decision path, needs Opus), in progress: design final, build sheet in evidence/FRESH-1.md, NO code yet, no branch, nothing uncommitted. Make branch story/FRESH-1; write part A's two-book tests, see them fail, build part A, commit; then B, C, D. Do not repeat the reading. Funding needs the Railway login. Then PORT-UI-3, PORT-UI-4, ALERT-1, FIX-066, FIX-067; PR-020 waits on PR-014-R1. Push of main pending 15 Dec 00:10; SA-041's rollout once it is live.",
+  "next_phase": "FRESH-1 (decision path, needs Opus), in progress: design final, build sheet in evidence/FRESH-1.md, NO code yet, no branch, nothing uncommitted. Make branch story/FRESH-1; write part A's two-book tests, see them fail, build part A, commit; then B, C, D. Do not repeat the reading. Triage of 14 Dec: 6 causes wait first. Then HARNESS-15, 16, 17, PORT-UI-3, PORT-UI-4, ALERT-1, FIX-066, FIX-067; PR-020 waits on PR-014-R1. Push of main pending 15 Dec 00:10; SA-041's rollout once it is live.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "B-103-W1", "story": "B-103", "due_ist": "Wed 30 Dec 2026 (the owner, 10 Dec 2026: \"check somewhere at 30 or 31st December\"); deadline Thu 31 Dec 2026 18:00 IST, before the 23:00 holiday refetch", "status": "pending", "check": "Read-only, at the owner's standing word (CLAUDE.md section 9): (a) has NSE published its 2027 trading holidays (nseindia.com holiday page or its API); (b) production's data/nse_holidays.json '2027' entry, by count of dates (6 = only the fixed national dates). Pass: the list is published and the decision-path card adding it to the built-in list (B-103's fix) is queued, or the file already holds the moveable dates. Not published by 31 Dec: record it, and B-103's 1 Jan trigger makes the card.", "trigger": "The owner, 10 Dec 2026, answering HANDOFF 'Waits for you'", "record_in": "docs/planning/PI-2026-09/BACKLOG.md (B-103)"},
@@ -4530,6 +4530,72 @@
       "production_verification_plan": "FRESH-1-W1 (to be set when built): the day it is funded, then the read at 30 and 60 sessions."
     },
     {
+      "id": "HARNESS-15",
+      "title": "No secret leaves the box: a scan before every commit and push, in both public repositories",
+      "story": "docs/planning/PI-2026-09/stories/HARNESS-15.md",
+      "sprint": "routed",
+      "points": 3,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner, 14 Dec 2026: \"Ya let's finalize\" on the harness design reviewed against the live code (devops-product/docs/harness-package-design-v2.md, AH-16a).",
+      "depends_on": [],
+      "lane": "light",
+      "review_lane": "light: a harness check (no app code, no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "Box tooling; nothing deploys."
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "HARNESS-16",
+      "title": "Unfinished work never blocks a push: the runner pushes from its own clean copy",
+      "story": "docs/planning/PI-2026-09/stories/HARNESS-16.md",
+      "sprint": "routed",
+      "points": 3,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner, 14 Dec 2026: \"Ya let's finalize\" on the harness design reviewed against the live code (devops-product/docs/harness-package-design-v2.md, AH-20a).",
+      "depends_on": [],
+      "lane": "decision path",
+      "review_lane": "decision path: this code pushes main, and a push is a production deploy; fresh-session review (AGENTS.md step 4)",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "Box tooling; nothing deploys."
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "HARNESS-17",
+      "title": "A short resume file per unfinished story, so the next phase builds instead of reading again",
+      "story": "docs/planning/PI-2026-09/stories/HARNESS-17.md",
+      "sprint": "routed",
+      "points": 3,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner, 14 Dec 2026: \"Ya let's finalize\" on the harness design reviewed against the live code (devops-product/docs/harness-package-design-v2.md, AH-10).",
+      "depends_on": [],
+      "lane": "light",
+      "review_lane": "light: phase instructions and a record (no app code, no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "Box tooling; nothing deploys."
+      },
+      "blocked_reason": null
+    },
+    {
       "id": "PORT-UI-3",
       "title": "The Portfolio screen answers \"are we beating the Nifty?\" first",
       "story": "docs/planning/PI-2026-09/stories/PORT-UI-3.md",
@@ -6646,6 +6712,30 @@
       "blocked_reason": null
     },
     {
+      "id": "HARNESS-18",
+      "title": "The general guards move into the harness repository; StockAgent keeps a pinned copy",
+      "story": "docs/planning/PI-2026-09/stories/HARNESS-18.md",
+      "sprint": "routed",
+      "points": 5,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner, 14 Dec 2026: \"Ya let's finalize\" on the harness design reviewed against the live code (devops-product/docs/harness-package-design-v2.md, AH-3).",
+      "depends_on": [
+        "HARNESS-13"
+      ],
+      "lane": "light",
+      "review_lane": "light: checks and CI (no app code, no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "Box tooling; nothing deploys."
+      },
+      "blocked_reason": null
+    },
+    {
       "id": "HARNESS-14",
       "title": "A second small product, SplitFamilia, runs on its own `harness.toml`",
       "story": "docs/planning/PI-2026-09/stories/HARNESS-14.md",
@@ -6656,7 +6746,7 @@
       "status": "todo",
       "origin": "The owner's inbox, 14 Dec 2026 (harness package, 5 of 5; brief devops-product/docs/HARNESS-PACKAGE-BRIEF.md). Filed from the owner's inbox on 14 Dec 2026 (autopilot 1214-1819-p9).",
       "depends_on": [
-        "HARNESS-13"
+        "HARNESS-18"
       ],
       "lane": "light",
       "review_lane": "light: a harness change in the separate autopilot repository (no app code, no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check",
@@ -6671,6 +6761,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-14", "event": "HARNESS-15 to HARNESS-18 filed (manual session, owner: \"Ya let's finalize\"), records only: 15 to 17 right after FRESH-1, 18 before HARNESS-14; HARNESS-10, 13 and 14 gain details from the reviewed design."},
     {"date": "2026-12-14", "event": "FRESH-1 design final (autopilot 1214-1827-p10, Opus 5.5), still no code: a marker file makes a book a guest, its stocks are reviewed under their own root by a job of its own, shared readers see the main book only; a four-part build sheet and a cost estimate (about $10 a month) in evidence/FRESH-1.md; B-283 filed. Handed over at the context budget. in_progress."},
     {"date": "2026-12-14", "event": "FRESH-1 STARTED (autopilot 1214-1822-p9, Opus 5.5): analysis and design only, no code (evidence/FRESH-1.md): six ways a second book would change the main book; the main list stays the main book's, guest-only stocks are reviewed on the side in their own store. Handed over at the context budget. in_progress."},
     {"date": "2026-12-14", "event": "HARNESS-5 BUILT, not committed (autopilot 1214-1721-p7, Sonnet 5.5): the hook refuses a phase's push of StockAgent's main (autopilot repo, uncommitted); 5 Opus rounds, fixes mostly done; handed over at the context budget with a 6th check, tests for round 5's items and the suite owed. in_progress."},

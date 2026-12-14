@@ -9,8 +9,8 @@
     "production_modified": false
   },
   "active_task": null,
-  "next_task": "HARNESS-6",
-  "next_phase": "Next: PR-020 only if PR-014-R1 has been read (a production read; the Railway CLI is logged out), else HARNESS-6 (light, harness repo; cards HARNESS-6 to HARNESS-9 in stories/). Then SA-041's rollout (HANDOFF Now) once the 00:10 push of main is live. Push of main pending 15 Dec 00:10.",
+  "next_task": "FRESH-1",
+  "next_phase": "Next: FRESH-1 (decision path, needs Opus; the owner's first in the queue, HANDOFF Now), then PORT-UI-3, PORT-UI-4, ALERT-1, FIX-066, FIX-067; PR-020 still waits on PR-014-R1 (a production read; Railway CLI logged out). HARNESS-6 to 9 stay queued, HARNESS-10 to 14 last. Push of main pending 15 Dec 00:10; SA-041's rollout once it is live.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "B-103-W1", "story": "B-103", "due_ist": "Wed 30 Dec 2026 (the owner, 10 Dec 2026: \"check somewhere at 30 or 31st December\"); deadline Thu 31 Dec 2026 18:00 IST, before the 23:00 holiday refetch", "status": "pending", "check": "Read-only, at the owner's standing word (CLAUDE.md section 9): (a) has NSE published its 2027 trading holidays (nseindia.com holiday page or its API); (b) production's data/nse_holidays.json '2027' entry, by count of dates (6 = only the fixed national dates). Pass: the list is published and the decision-path card adding it to the built-in list (B-103's fix) is queued, or the file already holds the moveable dates. Not published by 31 Dec: record it, and B-103's 1 Jan trigger makes the card.", "trigger": "The owner, 10 Dec 2026, answering HANDOFF 'Waits for you'", "record_in": "docs/planning/PI-2026-09/BACKLOG.md (B-103)"},
@@ -4507,6 +4507,146 @@
       "blocked_reason": null
     },
     {
+      "id": "FRESH-1",
+      "title": "A second paper book of 1 crore on the member account, today's rules from a clean start",
+      "story": "docs/planning/PI-2026-09/stories/FRESH-1.md",
+      "sprint": "routed",
+      "points": 5,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 14 Dec 2026 (first in the queue; brief /home/coder/project/portfolio-ui/BRIEF.md part A, copied here). Filed from the owner's inbox on 14 Dec 2026 (autopilot 1214-1819-p9).",
+      "depends_on": [],
+      "lane": "decision path",
+      "review_lane": "decision path: it funds a book and switches the buying rules on for it, and it must not change what the main book buys or sells; fresh-session review (AGENTS.md step 4)",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null,
+      "production_verification_plan": "FRESH-1-W1 (to be set when built): the day it is funded, then the read at 30 and 60 sessions."
+    },
+    {
+      "id": "PORT-UI-3",
+      "title": "The Portfolio screen answers \"are we beating the Nifty?\" first",
+      "story": "docs/planning/PI-2026-09/stories/PORT-UI-3.md",
+      "sprint": "routed",
+      "points": 5,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 14 Dec 2026 (\"lets focus here more\"; brief /home/coder/project/portfolio-ui/BRIEF.md part B, copied here), after FRESH-1. Filed from the owner's inbox on 14 Dec 2026 (autopilot 1214-1819-p9).",
+      "depends_on": [],
+      "lane": "light",
+      "review_lane": "light: a read-only screen (no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check of the diff, and a fresh reviewer of the design (harness-ui/DESIGN-REVIEWER.md)",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null,
+      "production_verification_plan": "Opened on a phone-size browser after the deploy (UI-1's check, FIX-062)."
+    },
+    {
+      "id": "PORT-UI-4",
+      "title": "\"Are the newer picks better than the Nifty?\": every buy by month, against the index",
+      "story": "docs/planning/PI-2026-09/stories/PORT-UI-4.md",
+      "sprint": "routed",
+      "points": 3,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 14 Dec 2026 (brief part C, copied here), after PORT-UI-3. Filed from the owner's inbox on 14 Dec 2026 (autopilot 1214-1819-p9).",
+      "depends_on": [
+        "PORT-UI-3"
+      ],
+      "lane": "light",
+      "review_lane": "light: a read-only screen over existing grading (no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check of the diff",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null,
+      "production_verification_plan": "Opened on a phone-size browser after the deploy."
+    },
+    {
+      "id": "ALERT-1",
+      "title": "The same alerts stop coming back",
+      "story": "docs/planning/PI-2026-09/stories/ALERT-1.md",
+      "sprint": "routed",
+      "points": 3,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 14 Dec 2026 (\"the same alerts stop coming back\"; brief part E, copied here), after PORT-UI-4; promotes B-193's nightly alert and B-194. Filed from the owner's inbox on 14 Dec 2026 (autopilot 1214-1819-p9).",
+      "depends_on": [],
+      "lane": "light",
+      "review_lane": "light: alert and log handling (no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check of the diff",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null,
+      "production_verification_plan": "The evening triage after the deploy: B-193 and B-194 no longer repeat nightly."
+    },
+    {
+      "id": "FIX-066",
+      "title": "Sign-in must be on in production, the owner account made by a one-time token, a login limit, and a way to change a password",
+      "story": "docs/planning/PI-2026-09/stories/FIX-066.md",
+      "sprint": "routed",
+      "points": 3,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 14 Dec 2026 (code review of 13-14 Dec, items 4 and the missing password change; brief part D), after ALERT-1. Filed from the owner's inbox on 14 Dec 2026 (autopilot 1214-1819-p9).",
+      "depends_on": [],
+      "lane": "decision path",
+      "review_lane": "decision path: who can read or change an account's data; fresh-session review (AGENTS.md step 4)",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null,
+      "production_verification_plan": "After the deploy: the app refuses to start in production without sign-in; a wrong-password burst is limited; a password change works for a signed-in user."
+    },
+    {
+      "id": "FIX-067",
+      "title": "Push subscriptions accept only the push services' hosts, and the chat's reversion prior is not always 0",
+      "story": "docs/planning/PI-2026-09/stories/FIX-067.md",
+      "sprint": "routed",
+      "points": 2,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 14 Dec 2026 (code review of 13-14 Dec, item 8 and the chat's reversion prior; brief part D), after ALERT-1. Filed from the owner's inbox on 14 Dec 2026 (autopilot 1214-1819-p9).",
+      "depends_on": [],
+      "lane": "light",
+      "review_lane": "light: a validation check on a subscription address, and a read-only value on the chat screen (no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check; confirm in the diff that the reversion prior is only displayed, not read by a rule (in doubt, decision path)",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null,
+      "production_verification_plan": "After the deploy: a subscription with an unknown host is refused; the chat shows a real reversion prior."
+    },
+    {
       "id": "PR-020",
       "title": "One page that shows the record",
       "story": "docs/planning/PI-2026-09/stories/PR-020.md",
@@ -6400,6 +6540,126 @@
       "depends_on": [],
       "lane": "light",
       "review_lane": "light: a harness feature in the separate autopilot repository (no app code, no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "Box tooling; nothing deploys."
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "HARNESS-10",
+      "title": "`harness.toml` per product, read by autopilot.sh in place of fixed values",
+      "story": "docs/planning/PI-2026-09/stories/HARNESS-10.md",
+      "sprint": "routed",
+      "points": 3,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 14 Dec 2026 (harness package, 1 of 5; brief devops-product/docs/HARNESS-PACKAGE-BRIEF.md). Filed from the owner's inbox on 14 Dec 2026 (autopilot 1214-1819-p9).",
+      "depends_on": [
+        "HARNESS-9"
+      ],
+      "lane": "light",
+      "review_lane": "light: a harness change in the separate autopilot repository (no app code, no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "Box tooling; nothing deploys."
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "HARNESS-11",
+      "title": "`decide.py`: facts in, one action out, tested on real past cases",
+      "story": "docs/planning/PI-2026-09/stories/HARNESS-11.md",
+      "sprint": "routed",
+      "points": 5,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 14 Dec 2026 (harness package, 2 of 5; brief devops-product/docs/HARNESS-PACKAGE-BRIEF.md). Filed from the owner's inbox on 14 Dec 2026 (autopilot 1214-1819-p9).",
+      "depends_on": [
+        "HARNESS-10"
+      ],
+      "lane": "light",
+      "review_lane": "light: a harness change in the separate autopilot repository (no app code, no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "Box tooling; nothing deploys."
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "HARNESS-12",
+      "title": "`decide.py` runs beside the bash runner and only logs",
+      "story": "docs/planning/PI-2026-09/stories/HARNESS-12.md",
+      "sprint": "routed",
+      "points": 2,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 14 Dec 2026 (harness package, 3 of 5; brief devops-product/docs/HARNESS-PACKAGE-BRIEF.md). Filed from the owner's inbox on 14 Dec 2026 (autopilot 1214-1819-p9).",
+      "depends_on": [
+        "HARNESS-11"
+      ],
+      "lane": "light",
+      "review_lane": "light: a harness change in the separate autopilot repository (no app code, no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "Box tooling; nothing deploys."
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "HARNESS-13",
+      "title": "The Python runner takes over behind one switch, with a fresh review",
+      "story": "docs/planning/PI-2026-09/stories/HARNESS-13.md",
+      "sprint": "routed",
+      "points": 8,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 14 Dec 2026 (harness package, 4 of 5; brief devops-product/docs/HARNESS-PACKAGE-BRIEF.md). Filed from the owner's inbox on 14 Dec 2026 (autopilot 1214-1819-p9).",
+      "depends_on": [
+        "HARNESS-12"
+      ],
+      "lane": "light, with a fresh review (it carries out pushes of main)",
+      "review_lane": "light by the card's scope, but a fresh-session review is required before it is switched on (owner, brief): in doubt, the stricter lane",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "Box tooling; nothing deploys."
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "HARNESS-14",
+      "title": "A second small product, SplitFamilia, runs on its own `harness.toml`",
+      "story": "docs/planning/PI-2026-09/stories/HARNESS-14.md",
+      "sprint": "routed",
+      "points": 8,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 14 Dec 2026 (harness package, 5 of 5; brief devops-product/docs/HARNESS-PACKAGE-BRIEF.md). Filed from the owner's inbox on 14 Dec 2026 (autopilot 1214-1819-p9).",
+      "depends_on": [
+        "HARNESS-13"
+      ],
+      "lane": "light",
+      "review_lane": "light: a harness change in the separate autopilot repository (no app code, no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check",
       "implementation_receipt": null,
       "review_receipt": null,
       "reviewed_revision": null,

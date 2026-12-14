@@ -1,7 +1,14 @@
-# Current handoff - 2026-12-14 (SA-041 and FIX-065 accepted and merged, not deployed; PR-019 done, not deployed)
+# Current handoff - 2026-12-14 (inbox filed: FRESH-1 first; SA-041, FIX-065, PR-019, HARNESS-5 done, not deployed)
 
 ## Now
 
+- **Inbox of 14 Dec filed (autopilot `1214-1819-p9`, docs only, nothing built):** the order is now **FRESH-1** (decision path; the
+  owner's "first in the queue"; a second paper book of 1 crore on the existing member account), **PORT-UI-3**, **PORT-UI-4**, **ALERT-1**,
+  **FIX-066** (sign-in on in production, one-time owner token, login limit, password change; decision path), **FIX-067** (push hosts, the chat's
+  reversion prior), then PR-020 and the rest as before; HARNESS-6 to 9 stay in the queue; **HARNESS-10 to 14** (harness package: toml,
+  `decide.py`, beside, takeover, SplitFamilia) go last, one after another (brief `devops-product/docs/HARNESS-PACKAGE-BRIEF.md`). The code review's
+  other rows are B-279 to B-282. The Portfolio mock-up is `portfolio-ui/` (outside the repo). **Next: FRESH-1 (needs Opus)**; its production
+  steps need the Railway login or the connector (Waits for you).
 - **HARNESS-5 done 14 Dec** ([receipt](evidence/HARNESS-5.md); autopilots `1214-1721-p7`, `1214-1800-p8`, light): a phase's push of StockAgent's
   `main` is refused by the hook; committed `d90ad35` in the autopilot repo and pushed there (deploys nothing). Six Opus checks; the low items
   left are named in the receipt. **`PR-014-R1` is due and not read:** it needs a production read and the Railway CLI is logged out (see
@@ -22,14 +29,6 @@
   Saturday paper review grades on the session's own close (NSE's row of the session, else its bhavcopy) and
   the job's row says reviewed of due, with an alert on a large shortfall. **Not deployed:** push pending
   (next window Tue 15 Dec 00:10). Watch `FIX-065-W1` from Sat 19 Dec. L2 went to B-274.
-- **Triage 13 Dec, 4 causes, no P0, no new task** (0 ERROR rows, no witness check down): the hit-rate alert ─►
-  B-193 again (36.3% over 691, floor 45%; no fix made); the error-backlog notice ─► B-194 again (the 22 new or
-  returned issues are B-133, B-154, B-266 and FIX-065); "outside sources answer" closing itself ─► noise; the
-  Sunday watchdog heartbeat ─► noise (its 5 open entries are known). (12 Dec's triage filed FIX-065.)
-- **Pushed and deployed 12 Dec 00:46 IST** (`8e4a834`, Railway `d806e819`, CI green, `/health` 200 at 18:31): FIX-020,
-  FIX-022, OPS-007, SA-033, SA-040, SA-034. **Owed after it:** `SA-033-W1`, FIX-020's line in
-  `config/decision_changes.yaml` ([review](evidence/FIX-020-review.md), last paragraph). `FIX-020-W1`, `FIX-022-W1`,
-  `SA-034-W1` from Sun 13 Dec; `SA-040-W1` from 15 Dec.
 - **CI:** `383f4a8` (at `origin/main`) is green (run 49151650653, read 14 Dec 11:50 IST).
 - **Sunday watch report of 13 Dec recorded** (14 Dec, read-only, from the job's log line): 59 listed, 0 passed, 51 waiting,
   8 for your eyes, 0 failed, none past its deadline; no watch changes state.

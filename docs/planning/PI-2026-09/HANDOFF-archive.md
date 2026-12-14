@@ -7,6 +7,17 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 14 Dec 2026 (autopilot 1214-1819-p9, room for the inbox's entry): the 13 Dec triage and the 12 Dec deploy entries of "Now"; word for word
+
+- **Triage 13 Dec, 4 causes, no P0, no new task** (0 ERROR rows, no witness check down): the hit-rate alert ─►
+  B-193 again (36.3% over 691, floor 45%; no fix made); the error-backlog notice ─► B-194 again (the 22 new or
+  returned issues are B-133, B-154, B-266 and FIX-065); "outside sources answer" closing itself ─► noise; the
+  Sunday watchdog heartbeat ─► noise (its 5 open entries are known). (12 Dec's triage filed FIX-065.)
+- **Pushed and deployed 12 Dec 00:46 IST** (`8e4a834`, Railway `d806e819`, CI green, `/health` 200 at 18:31): FIX-020,
+  FIX-022, OPS-007, SA-033, SA-040, SA-034. **Owed after it:** `SA-033-W1`, FIX-020's line in
+  `config/decision_changes.yaml` ([review](evidence/FIX-020-review.md), last paragraph). `FIX-020-W1`, `FIX-022-W1`,
+  `SA-034-W1` from Sun 13 Dec; `SA-040-W1` from 15 Dec.
+
 ## Moved 14 Dec 2026 (autopilot 1214-1525-p4, SA-041 accepted): "Now" as of 14 Dec, its SA-041 entry, replaced; word for word
 
 - **Next: finish SA-041's fresh review (decision path, in doubt)**, by a session that built none of it, on

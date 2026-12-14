@@ -1,0 +1,22 @@
+# ALERT-1 — The same alerts stop coming back
+
+Priority: **P1** · Scope: **planned**, after PORT-UI-4 · Estimate: **3 points** (provisional) · Lane: **light**.
+
+Status lives in [STATE.json](../STATE.json), not this card. Origin: the owner's inbox, 14 Dec 2026. The evening triage reads every day, weekends
+too, and each alert from 8 to 13 Dec has a task, a backlog row or "noise". Two come back daily because their rows (B-193, B-194) wait in BACKLOG
+and are in no queue. This card promotes them (and B-193, B-194 stay as the rows it closes).
+
+## What to build
+
+1. The triage marks what it handled in the app (`POST /ops/errors`).
+2. A standing breach is sent when it starts, changes or ends, not every night.
+3. `weight_adapter` logs ordinary learning steps at INFO, not WARNING (most of 14 Dec's "12 new kinds of warning").
+4. Decide the level of `data_health ... degraded` (seen 14 Dec for six small and mid stocks).
+5. With the code review's item 7: log text that reaches a phase is fenced as quoted data, not prose.
+
+The hit rate alert itself (36.3% against a floor of 45%, n=691) is not an alert bug: it is the picks' result, and PORT-UI-3 and PORT-UI-4 show it.
+
+## Done when
+
+Tests for each change (a repeated standing breach sends once; a returned one sends again; learning steps log at INFO; the fence); the suite and
+guards pass; two nights of the evening triage after the deploy show no repeat of B-193 or B-194.

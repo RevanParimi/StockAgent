@@ -7,6 +7,17 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 14 Dec 2026 (autopilot 1214-1525-p4, SA-041 accepted): "Now" as of 14 Dec, its SA-041 entry, replaced; word for word
+
+- **Next: finish SA-041's fresh review (decision path, in doubt)**, by a session that built none of it, on
+  `story/SA-041` at `ee2190e2`; do not rebase it. **Session 1 (14 Dec) read the whole diff and found no defect by
+  reading, but ran no check and gave no verdict**: its [notes](evidence/SA-041-review.md) hold three leads and the
+  exact next step (checks first). Still `review_required`; the suite and guards passed on that commit in the
+  [implementation](evidence/SA-041-implementation.md) (phase 8). Accepted: merge with a merge commit; then the rollout
+  in a push window (the token, the Healthchecks.io check; watch `SA-041-W1`). Once it is live,
+  `scripts/ops/fetch_status.py` answers "is production healthy?" (its runbook is on the branch); until then, the
+  Railway connector.
+
 ## Moved 14 Dec 2026 (autopilot 1214-1145-p1, FIX-065 accepted): "Now" as of 14 Dec, its FIX-065 and SA-041 entries, replaced; word for word
 
 - **Next: FIX-065 phase 3 (P0, decision path), ahead of SA-041** ([card](stories/FIX-065.md),

@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "SA-041",
-  "next_task": "SA-041",
-  "next_phase": "SA-041's fresh review goes on (decision path, in doubt): session 1 read the whole diff and found no defect by reading, but ran no check and gave no verdict. Next: a session that built none of it follows evidence/SA-041-review.md, 'Exact next step' (checks first, three leads, then the verdict), on story/SA-041 at ee2190e2 (do NOT rebase). Accepted: merge commit, suite, then the rollout (OPS_READ_TOKEN, the Healthchecks.io check) in a push window. FIX-065 merged, push pending (next window 00:10). Railway CLI logged out (HANDOFF).",
+  "active_task": "PR-020",
+  "next_task": "PR-020",
+  "next_phase": "SA-041 accepted and merged (bbec9617), FIX-065 too (4f57c25e): push pending, next window Tue 15 Dec 00:10. First, in a window once that push is live: SA-041's rollout (evidence/SA-041-review.md, 'Still to do': OPS_READ_TOKEN, then the Healthchecks.io check, then SA-041-W1). Story: PR-020 (light) after its gate PR-014-R1 is read, from 14 Dec after the 16:30 review; if that cannot be read, PR-019. Railway CLI logged out (HANDOFF); the connector reads logs.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "B-103-W1", "story": "B-103", "due_ist": "Wed 30 Dec 2026 (the owner, 10 Dec 2026: \"check somewhere at 30 or 31st December\"); deadline Thu 31 Dec 2026 18:00 IST, before the 23:00 holiday refetch", "status": "pending", "check": "Read-only, at the owner's standing word (CLAUDE.md section 9): (a) has NSE published its 2027 trading holidays (nseindia.com holiday page or its API); (b) production's data/nse_holidays.json '2027' entry, by count of dates (6 = only the fixed national dates). Pass: the list is published and the decision-path card adding it to the built-in list (B-103's fix) is queued, or the file already holds the moveable dates. Not published by 31 Dec: record it, and B-103's 1 Jan trigger makes the card.", "trigger": "The owner, 10 Dec 2026, answering HANDOFF 'Waits for you'", "record_in": "docs/planning/PI-2026-09/BACKLOG.md (B-103)"},
@@ -5104,18 +5104,22 @@
       "points": 3,
       "priority": "P1",
       "scope": "planned",
-      "status": "review_required",
+      "status": "done",
+      "commit": "ee2190e2 (story/SA-041) and the review's two tests bb1b8ff9; merged to main as bbec9617",
       "review_lane": "decision path, in doubt: a new credential and a route that answers without a login",
       "depends_on": [
         "SA-036",
         "SA-040"
       ],
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/SA-041-implementation.md",
-      "review_receipt": null,
-      "reviewed_revision": null,
+      "review_receipt": "docs/planning/PI-2026-09/evidence/SA-041-review.md",
+      "reviewed_revision": "ee2190e2 (story/SA-041, merge base b39dd7cd; digest fccecac9, manifest b07de0db), plus the review's tests bb1b8ff9; merged to main as bbec9617",
+      "routed_findings": [
+        "B-277"
+      ],
       "production_verification": {
-        "status": "not_started",
-        "evidence": null
+        "status": "pending_deployment",
+        "evidence": "SA-041-W1: after the rollout the command prints a true report from production, a wrong token exits 3, and the 06:30 status ping arrives."
       },
       "blocked_reason": null
     },
@@ -6919,6 +6923,7 @@
     {"date": "2026-12-14", "event": "SA-041 phase 6 (autopilot 1214-1221-p2, Opus 5.5 at xhigh): story/SA-041 rebased onto 06f5d731; the whole code diff self-reviewed (no defect); the map's part M12.6 and the Atlas's written part, watch SA-041-W1 (STATE and milestones), TECHNICAL_DESIGN's revision 4959c383; guards pass. Full suite on 43ed7607 FAILED: SA-035's import guard (status.py imports the reader's arithmetic: allowed and held to it by two new tests, d72d686d) and test_atlas_browser_suite (subtest not kept, not diagnosed). Context handover; status stays in_progress."},
     {"date": "2026-12-14", "event": "SA-041 phase 7 (autopilot 1214-1259-p3, ended by its account's weekly limit before its records, then 1214-1448-p1; both Opus 5.5 at xhigh): the five failing Atlas subtests were counts from before M12.6, now 53, 65 and 19 (84e20fc4); full suite on 84e20fc4 passed (10,386 passed, 5 skipped, 1 xfailed; browser 62 passed). Whole story diff self-reviewed, no code defect; the missing human testing case added (12-AA, ee2190e2); guards pass on it, the suite has not run on it. Context handover; status stays in_progress."},
     {"date": "2026-12-14", "event": "SA-041 phase 8 (autopilot 1214-1452-p2, Opus 5.5 at xhigh): full suite on ee2190e2 passed (10,386 passed, 5 skipped, 1 xfailed; browser 62 passed); the whole story diff self-reviewed, no defect; guards pass; digest fccecac9, manifest b07de0db (39 files). Status review_required; the fresh review is a later session's."},
-    {"date": "2026-12-14", "event": "SA-041 fresh review started (autopilot 1214-1521-p3, Opus 5.5; evidence/SA-041-review.md): digest verified at ee2190e2, whole diff read except the generated map files, no defect found by reading, three leads noted; no check run and no verdict, handed over at the context budget. Still review_required."}
+    {"date": "2026-12-14", "event": "SA-041 fresh review started (autopilot 1214-1521-p3, Opus 5.5; evidence/SA-041-review.md): digest verified at ee2190e2, whole diff read except the generated map files, no defect found by reading, three leads noted; no check run and no verdict, handed over at the context budget. Still review_required."},
+    {"date": "2026-12-14", "event": "SA-041 ACCEPTED by its fresh review (autopilot 1214-1525-p4, Opus 5.5 at xhigh, from 15:25 IST; evidence/SA-041-review.md), a session that built none of it. ee2190e2 as received (digest fccecac9, manifest b07de0db). 232 story tests and 631 neighbours pass; 44 deliberate faults: 41 caught, 1 without effect, 2 gaps in the tests closed by bb1b8ff9 (no product code); the real command against the real app on a local socket; guards pass. No critical, high or medium finding; low ones to B-277. Merged to main as bbec9617; full suite there: **PASS**, 14 Dec 15:39 to 16:06 IST: main step 10,387 passed, 5 skipped, 1 xfailed (506 s, peak anon 1,028 MB); browser step 62 passed (1,111 s, peak 1,384 MB); no process left behind. Not deployed; watch SA-041-W1."}
   ]
 }

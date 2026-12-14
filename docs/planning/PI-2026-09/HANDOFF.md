@@ -1,15 +1,15 @@
-# Current handoff - 2026-12-14 (FIX-065 accepted and merged; SA-041 waits for its fresh review)
+# Current handoff - 2026-12-14 (SA-041 and FIX-065 accepted and merged, not deployed; PR-020 next)
 
 ## Now
 
-- **Next: finish SA-041's fresh review (decision path, in doubt)**, by a session that built none of it, on
-  `story/SA-041` at `ee2190e2`; do not rebase it. **Session 1 (14 Dec) read the whole diff and found no defect by
-  reading, but ran no check and gave no verdict**: its [notes](evidence/SA-041-review.md) hold three leads and the
-  exact next step (checks first). Still `review_required`; the suite and guards passed on that commit in the
-  [implementation](evidence/SA-041-implementation.md) (phase 8). Accepted: merge with a merge commit; then the rollout
-  in a push window (the token, the Healthchecks.io check; watch `SA-041-W1`). Once it is live,
-  `scripts/ops/fetch_status.py` answers "is production healthy?" (its runbook is on the branch); until then, the
-  Railway connector.
+- **Next, in a push window once the 00:10 push is live: SA-041's rollout** ([runbook](../../modules/M12-status-runbook.md),
+  "Switch it on"): a random `OPS_READ_TOKEN` in Railway (a variable change redeploys) and on this box, never in a record;
+  then the check `ops_status_green` at Healthchecks.io before the next 06:30. The Railway connector can set it while the
+  CLI is logged out. Then the watch `SA-041-W1` (due 17 Dec).
+- **Next story: PR-020**, once `PR-014-R1` is read (from today, after the 16:30 review); if it cannot be read, PR-019.
+- **SA-041 accepted 14 Dec** ([review](evidence/SA-041-review.md)), merged to `main` as `bbec9617`; **not deployed**, push
+  pending (next window Tue 15 Dec 00:10). Once live with its token, `python scripts/ops/fetch_status.py` answers "is
+  production healthy?": exit 0 GREEN, 1 AMBER, 2 RED, 3 no answer. Until then, the Railway connector. Low findings: B-277.
 - **FIX-065 accepted 14 Dec** ([review](evidence/FIX-065-review.md)) and merged to `main` as `4f57c25e`: the
   Saturday paper review grades on the session's own close (NSE's row of the session, else its bhavcopy) and
   the job's row says reviewed of due, with an alert on a large shortfall. **Not deployed:** push pending

@@ -33,8 +33,8 @@ chapters:
         a: The owner alone.
         source: "core/delivery/alerts.py::owner_audience · core/ops/watchdog/runner.py::run_watchdog"
       - q: Is there anything outside the product that notices if all of this stops?
-        a: No. Silence therefore does not mean healthy.
-        source: "core/ops/watchdog/runner.py::build_heartbeat · KT section 10"
+        a: Only once its key is set. Then Healthchecks.io messages the owner when a critical job does not check in, or when the 06:30 status check is silent; until then, silence does not mean healthy.
+        source: "core/ops/witness.py::job_finished · core/ops/witness.py::status_not_red · KT section 10"
   M12.1:
     why:
       - "A failure that nobody looks for can stand for weeks, and a promise to check something later is easily forgotten."
@@ -191,6 +191,41 @@ chapters:
       - q: Does anything delete the console archive?
         a: No. Days are compressed, and the watchdog warns when the archive passes 250 MB.
         source: "services/data/stores/console_archive.py::compress_finished_days · logging.console_archive.warn_above_mb = 250"
+  M12.6:
+    why:
+      - "Before this, asking whether production was healthy meant a probe through the host's shell or reading logs that a redeploy wipes."
+      - "This part answers in one read: GREEN, AMBER or RED, and for anything not GREEN, the line that made it so."
+      - "It reads what the other parts already record and writes nothing."
+    example:
+      title: The Sunday review that did not run
+      note: The real report on a made-up box with every job healthy, except the weekly review due on Sunday 13 December at 18:00, which leaves no run until it is run by hand.
+      steps:
+        - {step: Due, text: "Before 18:00 nothing is due, and the report is GREEN."}
+        - {step: Waiting, text: "Within 3 hours of its time a missing result may be a run still going: AMBER."}
+        - {step: Missed, text: "From 3 hours after its time until 24 hours after: RED, the job was due and left no run."}
+        - {step: Standing, text: "After 24 hours it stays AMBER until a run works."}
+        - {step: Settled, text: "A run by hand that ends well makes it GREEN again."}
+      table:
+        head: [When, Verdict, Why]
+        rows:
+          - ["Sun 17:55", "GREEN", "nothing due yet"]
+          - ["Sun 18:30", "AMBER", "no result yet; it may still be running"]
+          - ["Sun 21:00", "RED", "was due 13 Dec 18:00 and left no run"]
+          - ["Mon 17:30", "RED", "the same, still within 24 hours"]
+          - ["Mon 18:30", "AMBER", "the same, past 24 hours"]
+          - ["Mon 19:30, after a run by hand", "GREEN", "the run worked"]
+      after:
+        - "So the report never says GREEN while a critical job is missing; the watchdog, by contrast, names it once at 06:30."
+    check:
+      - q: Can the report say GREEN while a critical job missed its run today?
+        a: No. Missing is AMBER from its time, RED from 3 hours after it for a day, then AMBER until a run works.
+        source: "core/ops/status.py::build_status · ops.status.red_hours = 24"
+      - q: With no read token set, who can read it?
+        a: Only the owner, signed in. The scheduler's key opens nothing here, and neither does an anonymous call, even with sign-in switched off.
+        source: "services/api/auth.py::require_status_reader"
+      - q: Does reading the report change anything?
+        a: No. The telemetry database is opened read-only, files are only read, and no job or thread starts.
+        source: "core/ops/status.py::build_status · KT section 10"
 asked:
   - id: m12-ways
     at: M12
@@ -359,4 +394,40 @@ asked:
     passages:
       - {text: "Not quite. At 23:15 it rebuilds the day by UTC time, so calls from 23:15 until 05:30 the next morning are never counted; nothing reads it yet.", source: "services/data/stores/log_store.py::rollup_cost_by_user_day · atlas_cost_rollup"}
     note: "Backlog B-199."
+  - id: m126-holds
+    at: M12.6
+    q: What does the status report hold?
+    passages:
+      - {text: "The deploy and commit, the verdict with each reason, every job's last run against its due time, each outside source's calls, new kinds of warning, how fresh the prices, the brief and the IPO captures are, balances and search budgets, and the watchdog's open alerts.", source: "core/ops/status.py::build_status"}
+  - id: m126-private
+    at: M12.6
+    q: Can the report show a user's data or a secret?
+    passages:
+      - {text: "No. It holds numbers, times, colours and names that fit a strict pattern; a job's note, a log message and an alert's text are not even read.", source: "core/ops/status.py::build_status · KT section 10"}
+  - id: m126-read
+    at: M12.6
+    q: How does the owner read it?
+    passages:
+      - {text: "With the command `scripts/ops/fetch_status.py` and two variables, the app's address and the read token. It prints a summary, or the whole report with --json.", source: "scripts/ops/fetch_status.py::main"}
+      - {text: "It exits 0 for GREEN, 1 for AMBER, 2 for RED and 3 when there is no answer, which says nothing about production.", source: "scripts/ops/fetch_status.py::main"}
+  - id: m126-witness
+    at: M12.6
+    q: What does it tell the outside witness?
+    passages:
+      - {text: "At the end of the 06:30 watchdog the status check is pinged unless the verdict is RED; a missing ping makes Healthchecks.io message the owner.", source: "scheduler.py::AutomobileScheduler._tell_witness_status · core/ops/witness.py::status_not_red · ops.witness.status_green"}
+  - id: m126-standing
+    at: M12.6
+    q: Why does an open alert not always make it AMBER?
+    passages:
+      - {text: "Alerts the owner keeps open for weeks are listed as standing, without a colour, unless they turn critical or cannot be answered.", source: "core/ops/status.py::build_status · KT section 10"}
+  - id: m126-unreadable
+    at: M12.6
+    q: What if a store cannot be read?
+    passages:
+      - {text: "That section says unreadable and the verdict is at least AMBER: what could not be read is never GREEN.", source: "core/ops/status.py::build_status"}
+  - id: m126-cheap
+    at: M12.6
+    q: What if it is asked again and again?
+    passages:
+      - {text: "One report serves every read for 10 seconds, and each worker answers 30 reads a minute; the rest get 429. A caller without the token is refused first and uses none of them.", source: "ops.status.cache_seconds = 10 · ops.status.calls_per_minute = 30"}
 checked: {by: "an Opus reviewer (every item; the Sonnet build then applied its fixes)", date: "2026-12-03", revision: "125b673"}

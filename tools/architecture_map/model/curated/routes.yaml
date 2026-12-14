@@ -30,6 +30,7 @@
 - {prefix: /analytics, module: M11.2}
 - {prefix: /audit, module: M11.1}
 - {prefix: /ops, module: M12.2}
+- {prefix: /ops/status, module: M12.6}
 - {prefix: /analyse, module: M3.1}
 - {prefix: /ws/stream, module: M3.1}
 - {prefix: /history, module: M3.1}

@@ -10,8 +10,9 @@
   gate `PR-014-R1` could not yet be read at 16:07). Files (new ones staged): `core/portfolio/refusal_cost.py`,
   `tests/unit/test_refusal_cost_pr019.py` (28 pass), edits to `core/discovery/candidates.py` (`kinds=`),
   `core/portfolio/{deployment,pipeline,store,results}.py`, five docs, the map's M11 yaml and regenerated map and pages.
-  **Owed, in this order:** read the Opus check's findings (it was still running; if lost, ask a new one for `git diff HEAD`),
-  fix or record them; run the full suite (`guarded_suite.py`, background) and `autopilot.sh proof`; commit as PR-019;
+  **Opus check done, 4 findings to fix first** (held-and-sold counted as a refusal; SWITCH buys not counted as bought; the
+  reconciliation test; digests after the week not filtered) and 6 smaller: all in [the receipt](evidence/PR-019-implementation.md).
+  **Owed, in this order:** fix them with failing tests first (then an Opus check on the changed diff); run the full suite (`guarded_suite.py`, background) and `autopilot.sh proof`; commit as PR-019;
   write `evidence/PR-019-implementation.md` (decisions: grades run from the refusal day with `idea_lanes.grade_calls` into a
   throwaway sink, nothing stored; `not_offered` added to the digest; the flag is a scorecard line, not a red flag); STATE to done.
   Then **PR-020** if `PR-014-R1` is read. The inbox of 14 Dec is filed as `HARNESS-5` to `HARNESS-9` (cards in `stories/`).

@@ -1,10 +1,13 @@
 # StockAgent — Technical Design and Knowledge Transfer
 
-**Edition:** 2026-11-30 · **Audience:** engineers and teammates learning the product
+**Edition:** 2026-12-14 · **Audience:** engineers and teammates learning the product
 
-**Code inspected:** `8ef6c9b21d3ad719f45288df0065edeb695fbd6c`
+**Code inspected:** `4959c38324ab196f5571608357861df14c5746ab`
 
-The revision moved on 29 Nov 2026 for SA-035's step C: section 3's setting and
+The revision moved on 14 Dec 2026 for SA-041: section 10's production status,
+its delivery contract (the witness messages the owner on Discord) and the
+operations lists that still called finished parts planned were checked against
+it. Before that it moved on 29 Nov 2026 for SA-035's step C: section 3's setting and
 data table rows, section 4's company-event search rule, section 9's job table
 and section 10's provider balance, search failures and planned list were
 checked against it (earlier that day at

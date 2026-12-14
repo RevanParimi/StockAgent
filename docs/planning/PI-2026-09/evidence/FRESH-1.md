@@ -1,35 +1,35 @@
 # FRESH-1 receipt — a second paper book on today's rules
 
-Lane: decision path. Status: **in progress: parts A, B (B1 the lane, B2 the pipeline's reads) and C (the job) built and committed on `story/FRESH-1`; D owed** (design: autopilots `1214-1822-p9` and
-`1214-1827-p10`; part A: `1214-2302-p1`; part B's code read: `1214-2315-p2`; B1: `1214-2319-p3`; B2: `1215-0003-p4`; C's code read: `1215-0101-p5`; C: `1215-0137-p6`; D's code read: `1215-0226-p7`; all Opus 5.5, 14 and 15 Dec 2026). **Build the rest from the sheet, do not read it all again.**
+Lane: decision path. Status: **in progress: parts A to D built and committed on `story/FRESH-1` (`27ecf02f`); the story's closing checks are owed** (design: autopilots `1214-1822-p9` and
+`1214-1827-p10`; part A: `1214-2302-p1`; part B's code read: `1214-2315-p2`; B1: `1214-2319-p3`; B2: `1215-0003-p4`; C's code read: `1215-0101-p5`; C: `1215-0137-p6`; D's code read: `1215-0226-p7`; D: `1215-0302-p8`; all Opus 5.5, 14 and 15 Dec 2026).
 Nothing is merged, pushed or switched on, and nothing in production was read or written for this story.
 
-## Next, part D: the script and the two-book day (read and designed by `1215-0226-p7`, not written)
+## Next: close the story (no new feature code)
 
-On `story/FRESH-1` (main merged in again, `dc7e857a`; nothing uncommitted; merge main in first). Two steps, each tested and committed. Everything below was read in the code unless it says "to check".
+On `story/FRESH-1`, nothing uncommitted; merge main in first. In this order:
+1. **Docs:** the script in the technical design (beside `guest_book_daily`, section 9), product map and M5's module page, with the two ways it is rolled back ("Owed after the build", 4); a testing-guide case for the job and the script. CODEBASE and the curated map have it.
+2. **Both map pages:** `npm ci && npm run build` in `tools/architecture_map/viewer` and `tools/architecture_map/atlas`, after the docs (the Atlas embeds the technical design). `test_viewer_browser_map002.py` fails until then and takes 8 minutes: run it only after the build.
+3. The three checks of "Owed after the build", 1: the nightly backup and `data/guest`, `record_archive` with a second scores file, the retention job.
+4. Self-review of the whole story diff (built over several sessions), the guarded suite, `autopilot.sh proof main..HEAD`, then `review_required` for a fresh session.
 
-**D1. `scripts/ops/open_guest_book.py`**, tests first in `tests/unit/test_open_guest_book_fresh1.py`. Dry run by default, `--apply` writes. `scripts/` is in the image (Dockerfile). Path set-up as `scripts/clean_ledger_errors.py`;
-tests load it by `importlib` (no package there: `tests/unit/ops/test_fetch_status_sa041.py`, line 122) and make accounts with `user_store.create_user` on a `_conn_holder` of their own (`test_shelf_promote_owner_only_fix053.py`, line 59).
-1. **The account:** the email from `GUEST_BOOK_EMAIL` or a prompt. No lookup by email exists, and `user_store._get_conn` creates the file when it is missing, so read `user_store.db_path()` with a read-only SQLite address. Neither the email nor the user id is printed: say "the named account", its role and the day it was made.
-2. **A dry run must write nothing, and the store does:** `PortfolioStore(...)` makes the folder and `load()` renames a corrupt file. The checks read the folder's files directly; the store is opened only with `--apply`, or not at all in a refusal.
-3. **It refuses** (exit 2, every reason named, nothing written): no such account; the main book; with Atlas on, an account not in `active_user_ids()` (the scheduler would never run it); the marker; a `portfolio.json.corrupt-*` or an unreadable `portfolio.json`; any holding, parked units, cash that is not None (0 counts),
-   `capital_in`, `autopilot` on; any line in `transactions.jsonl`, `value_history.jsonl` or `advice_ledger.jsonl`. Also **a watchlist**: once marked, a guest's stocks stop counting for the managed list, so a stock only this account watched would leave main's reviews.
-   Not a reason: briefs and weekly reviews. Those jobs save one in every active account's folder, so refusing on any file would refuse the real account.
-4. **The baseline**, read before anything is written. The session the first evening will value: the first run day is today if it is Monday to Friday before 20:00 IST, else the next weekday; the session is `trading_days_ago(run day, 1)`. Closes of `^NSEI` and `^BSESN` for **that** session: `BenchmarkSeries.close_on` falls back to an older bar without saying so, so take
-   a week of bars (`benchmark._fetch_index_bars`) and require the session's own; none means refused. If that evening's job fails, the first value point is a session later: the watch reads the first value point, the marker is the note.
-5. **Writing**, under `store.locked()`, the checks run again inside: the marker `{"opened", "capital", "baseline": {"session", "nifty50", "sensex"}}`, then the DEPOSIT row (as `portfolio_api.py` 776 to 798: `make_txn_id`, symbol CASH, `cash_before` 0, `source="manual"`, dated today IST), then `save`: cash and `capital_in` 1,00,00,000, `autopilot` on, `risk_profile` the main book's.
-   In this order a failure half way leaves a book with no cash, which the pipeline passes over, and a second run refuses and names what is there.
-6. **Tests:** the dry run and every refusal compare all files on the disk; after `--apply`: the fields, one row, `reconcile` clean, `deployment.active` and `parking.active` true with the override naming `primary` alone, the main book's folder unchanged, a second run refused, no email or id in the output; the baseline session from Tue 10:00 (Mon), Tue 20:00 (Tue),
-   Sat (Fri), Fri 21:00 (Fri), the holiday Mon 14 Sep 10:00 (Fri 11); a provider whose newest bar is older than the session: refused.
+## Part D, built: the script and the two-book days (autopilot `1215-0302-p8`, commits `d77d5380` and `27ecf02f`)
 
-**D2. The two-book day**, in `tests/unit/test_second_book_fresh1.py` or a file of its own. Run the same days twice, each in an empty folder of its own (`monkeypatch.chdir`, the settings' roots moved with it): without a guest, then with one opened by D1's script.
-- **The days:** the real 16:30 pipeline for the main book (holdings, cash, shelf ideas it buys), its record (`_main_ran`), then the real registered `guest_book_daily`, and the next day again, when the guest holds stocks. Then Saturday's inputs (`shelf.autopilot_sales`, `no_longer_held`, `ShelfStore.redive_due`) and the event plan (`feed.tracked_symbols`).
-- **Equal byte for byte:** main's whole folder (ledger, value points, digests), the managed file, the shelf's folder, `data/predictions`, `data/scores.db`, `data/events`. `store.save` stamps `updated_at` from the real clock: fix the clock or drop that one field by name; to check: other stamps. And the guest did trade, or the test proves nothing.
-- **The control:** the same days with an ordinary member (no marker) holding what the guest holds must differ, or the comparison cannot see a leak.
-- **Pieces:** `world`, `_book`, `_write_managed` and the pipeline's fixed outside in `evening` (`test_second_book_fresh1.py`); `_main_ran`, `_at` and the last test (`test_guest_book_job_fresh1.py`); `review` and `forecast` (`test_guest_lane_fresh1.py`; they review the day the test runs on); ideas that qualify, NSE's report, the regime and the sector toggles: `_idea`, `_report`,
-  `_regime`, `_pipeline_world` (`test_deploy_idle_cash_sa049.py`, lines 103 to 157 and 1433). The job's own fixture `job` fakes the pipeline: do not use it here.
+**D1, `scripts/ops/open_guest_book.py`**, as designed by `1215-0226-p7`: the account by `GUEST_BOOK_EMAIL` or a prompt that does not echo; a dry run unless `--apply`; every reason against it named, exit 2 and nothing written; the baseline is each index's own close of the session the first 20:00 run values;
+then, under the book's lock and after the checks run again, the marker, one DEPOSIT row, and the cash with the autopilot on and the main book's risk profile. Exit 1 if a write fails: no cash, and what is left is named.
 
-**Then** "Owed after the build" below, and: rebuild both map pages (`npm ci && npm run build` in `tools/architecture_map/viewer` and `atlas`; the job, module M5.6 and the technical design changed), a testing-guide case for the job, the guarded suite, `autopilot.sh proof main..HEAD`, self-review of the whole story diff, `review_required`.
+- **Tests:** `tests/unit/test_open_guest_book_fresh1.py`, 40, written first (the first failed for want of the script, the rest need it too). Every refusal runs both ways and compares every file on the disk. **Guards taken out alone, 29: 26 caught.** Of the other three: the main book's account under a member role had no case
+  (added, caught now); the step over a weekend changed no answer (removed; a Sunday case added); the third only saved twice, which breaks nothing.
+- **Changed from the design:** it also refuses while the main book's buying rules are off or its file is unreadable (the book would be funded and never buy), and an `owner` under any id. It does not call `reconcile`, whose log line would print the account's id; a test does. An account Atlas does not list is checked by a read-only read of `atlas.db`.
+- **A dry run writes nothing about any account**, but like any process of the app it keeps a console log (`data/logs/console`) and counts its two index reads (`data/telemetry.db`).
+
+**D2, `tests/unit/test_two_book_days_fresh1.py`**, 2 tests, 4 s: Tue 14 to Fri 17 July 2026 lived in two copies of one folder at one frozen clock: the real 16:30 pipeline, the real 18:30 feed, the registered `guest_book_daily` with the real review and forecast, then Saturday's inputs. The guest is opened by D1's script.
+**Every file outside the guest's own is the same, byte for byte**, and so are the sales, the stocks no longer held, the re-dives and the event plan. The guest bought 6 ideas (3 that main never held), sold one main never held, and had 3 stocks forecast on Wednesday and OLD reviewed on Friday.
+
+- **The control:** an ordinary member with three of those stocks changes the managed list, the event record and all four of Saturday's inputs.
+- **Guards of parts A to C taken out alone, 12: 11 caught.** The 12th (the managed list reading every book) needs a guest that already holds what main sells; part A's `test_the_main_books_sale_is_released_while_a_guest_still_holds_it` covers it.
+- **Not in these days:** the main book's own reviews (a leak would show in the files they read, which are compared), opening cases and narration (off: they call the model), Atlas.
+- **Left out of the comparison:** the logs and counts (`data/logs`, `data/telemetry.db`) and the write log of the accounts database, which differs between two runs with no second book too.
+- **Run:** the story's five test files, the map's generators and guard: 327 pass; the broad-except guard passes. Not run: the full suite, the map's browser suite (it fails: pages owed), `autopilot.sh proof`.
 
 ## Part C, built: the guest books' evening job (autopilot `1215-0137-p6`, commit `18e3621b`)
 

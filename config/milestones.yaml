@@ -936,6 +936,16 @@ watches:
     deadline: 2026-12-21
     action: "STATE pending_production_checks, row FIX-022-W1, has the check and the pass rule."
 
+  - id: FIX-065-W1
+    story: FIX-065
+    title: "The Saturday paper review grades every idea due on the session's own close"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-15
+    due: 2026-12-19
+    deadline: 2026-12-26
+    action: "STATE pending_production_checks, row FIX-065-W1, has the commands and the pass rule."
+
   - id: FIX-063-W1
     story: FIX-063
     title: "Every closed IPO has its post-close verdict on a final book; the missed rows are rebuilt"

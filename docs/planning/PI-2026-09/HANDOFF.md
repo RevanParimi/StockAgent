@@ -1,14 +1,14 @@
-# Current handoff - 2026-12-14 (watch report recorded; FIX-065 still goes first)
+# Current handoff - 2026-12-14 (FIX-065 accepted and merged; SA-041 next)
 
 ## Now
 
-- **Next: FIX-065 phase 3 (P0, decision path), ahead of SA-041** ([card](stories/FIX-065.md),
-  [receipt](evidence/FIX-065-implementation.md)): code and 24 tests are committed on `story/FIX-065`
-  (`dd3fd7a2`, not on `main`; nothing uncommitted). Next: `autopilot.sh proof main..story/FIX-065`, the full
-  suite on that branch, then the fresh-session review. **11 Dec is recovered** (12 Dec 18:44-19:21 IST, paper only, beta grant): 38 of
-  44 reviewed, the 6 others added 12 Dec and not due; the 4 missing envelopes built. Two causes measured: NSE
-  unreadable (13) and "agree" keeping Yahoo's older date while NSE had Friday (11; 6 to 8 every earlier
-  Saturday). Friday's bhavcopy was on disk for all 28, so it becomes the fallback.
+- **Next: SA-041 phase 6 (decision path, in doubt)** ([receipt](evidence/SA-041-implementation.md), phase 5):
+  WIP `feae433d` on `story/SA-041`, 10 commits behind `main` (rebase first); the map, guards, suite and
+  self-review are left, then `review_required`.
+- **FIX-065 accepted 14 Dec** ([review](evidence/FIX-065-review.md)) and merged to `main` as `4f57c25e`: the
+  Saturday paper review grades on the session's own close (NSE's row of the session, else its bhavcopy) and
+  the job's row says reviewed of due, with an alert on a large shortfall. **Not deployed:** push pending
+  (next window Tue 15 Dec 00:10). Watch `FIX-065-W1` from Sat 19 Dec. L2 went to B-274.
 - **Triage 13 Dec, 4 causes, no P0, no new task** (0 ERROR rows, no witness check down): the hit-rate alert ─►
   B-193 again (36.3% over 691, floor 45%; no fix made); the error-backlog notice ─► B-194 again (the 22 new or
   returned issues are B-133, B-154, B-266 and FIX-065); "outside sources answer" closing itself ─► noise; the
@@ -20,8 +20,6 @@
 - **CI:** `383f4a8` (at `origin/main`) is green (run 49151650653, read 14 Dec 11:50 IST).
 - **Sunday watch report of 13 Dec recorded** (14 Dec, read-only, from the job's log line): 59 listed, 0 passed, 51 waiting,
   8 for your eyes, 0 failed, none past its deadline; no watch changes state.
-- **SA-041 in progress** ([receipt](evidence/SA-041-implementation.md), phase 5): code, 174 tests and documents in WIP
-  commit `feae433d` on `story/SA-041`; the map, guards and suite are not done.
 - **Watches due:** `FIX-063-W1`, `FIX-064-W1` (b), `FIX-061-W1` from 12 Dec. `FIX-032-W1` (your probe) to 31 Dec.
 - **Yours to say:** SERP-1's rerun with names (812 searches, [receipt](evidence/SERP-1.md)); SERP-2.
 - **After the 14 Dec review:** PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read.

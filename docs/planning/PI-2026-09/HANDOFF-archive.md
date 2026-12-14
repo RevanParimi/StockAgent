@@ -7,6 +7,18 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 14 Dec 2026 (autopilot 1214-1145-p1, FIX-065 accepted): "Now" as of 14 Dec, its FIX-065 and SA-041 entries, replaced; word for word
+
+- **Next: FIX-065 phase 3 (P0, decision path), ahead of SA-041** ([card](stories/FIX-065.md),
+  [receipt](evidence/FIX-065-implementation.md)): code and 24 tests are committed on `story/FIX-065`
+  (`dd3fd7a2`, not on `main`; nothing uncommitted). Next: `autopilot.sh proof main..story/FIX-065`, the full
+  suite on that branch, then the fresh-session review. **11 Dec is recovered** (12 Dec 18:44-19:21 IST, paper only, beta grant): 38 of
+  44 reviewed, the 6 others added 12 Dec and not due; the 4 missing envelopes built. Two causes measured: NSE
+  unreadable (13) and "agree" keeping Yahoo's older date while NSE had Friday (11; 6 to 8 every earlier
+  Saturday). Friday's bhavcopy was on disk for all 28, so it becomes the fallback.
+- **SA-041 in progress** ([receipt](evidence/SA-041-implementation.md), phase 5): code, 174 tests and documents in WIP
+  commit `feae433d` on `story/SA-041`; the map, guards and suite are not done.
+
 ## Moved 12 Dec 2026 (autopilot 1212-1831-p1, evening triage): "Now" as of 11 Dec, replaced; word for word
 
 - **Deployed 11 Dec 01:10 IST** (`8bf4d1b`, Railway `fdf3c450`, `/health` 200, CI green): FIX-014,

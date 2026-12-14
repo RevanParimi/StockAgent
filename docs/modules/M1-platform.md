@@ -16,7 +16,7 @@ Production runs Python 3.11.18, uvicorn 0.54.0, APScheduler 3.11.3 and openai 2.
 M1 Platform and runtime
 ├── 1.1 Boot .......... each of 2 web workers runs the same start-up; one wins the right to run
 │                       background work
-├── 1.2 Scheduler ..... 27 timed jobs in that one worker; each run that finishes leaves a record
+├── 1.2 Scheduler ..... 28 timed jobs in that one worker; each run that finishes leaves a record
 ├── 1.3 Config ........ environment variable > config.yaml > the code's fallback, read at start
 ├── 1.4 Storage ....... one Railway volume at /app/data: files and SQLite
 └── 1.5 LLM access .... two OpenRouter client factories that name each failed call; one other
@@ -216,7 +216,7 @@ not overridden) **[C]**. `rl.scheduler_max_workers: 1` runs the 16:30 review one
 |---|---|
 | 15 min | `preopen_shock_check` Mon-Fri 08:45 |
 | 30 min | `company_events_am` Mon-Fri 08:15, `company_events_pm` Mon-Fri 18:30, `macro_market_news` Mon-Fri 09:00, 12:00, 15:00, `morning_brief` Mon-Fri 08:50 |
-| 1 h | `rl_daily_review` Mon-Fri 16:30, `macro_daily_news` Mon-Fri 07:30, `ipo_refresh_am` 08:00, `ipo_refresh_pm` 17:45, `ipo_deep_dive` 19:00, `bhavcopy_daily_sync` Mon-Fri 19:00, `data_backup_nightly` 23:30, `audit_nightly` 23:45, `atlas_universe_recompute` 23:00, `atlas_cost_rollup` 23:15, `atlas_retention` 23:20, `ledger_cleanup_weekly` Mon 03:30, `event_ingest_weekly` Sat 10:00, `research_loop_weekly` Sat 11:00, `scorecard_monthly` 1st 02:00, `rl_calendar_update` 31 Dec 23:00 |
+| 1 h | `rl_daily_review` Mon-Fri 16:30, `macro_daily_news` Mon-Fri 07:30, `ipo_refresh_am` 08:00, `ipo_refresh_pm` 17:45, `ipo_deep_dive` 19:00, `bhavcopy_daily_sync` Mon-Fri 19:00, `guest_book_daily` Mon-Fri 20:00, `data_backup_nightly` 23:30, `audit_nightly` 23:45, `atlas_universe_recompute` 23:00, `atlas_cost_rollup` 23:15, `atlas_retention` 23:20, `ledger_cleanup_weekly` Mon 03:30, `event_ingest_weekly` Sat 10:00, `research_loop_weekly` Sat 11:00, `scorecard_monthly` 1st 02:00, `rl_calendar_update` 31 Dec 23:00 |
 | 2 h | `rl_monthly_forecast` 1st 09:00, `discovery_weekly` Sat 12:30, `weekly_review` Sun 18:00 |
 | 3 h | `watch_report` Sun 20:00 |
 | 6 h | `ops_watchdog` 06:30, `provider_budget_read` 06:25 |

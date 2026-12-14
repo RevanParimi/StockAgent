@@ -65,11 +65,12 @@ StockAgent-main/
 │   │                              #  price-integrity gate)
 │   └── scheduler/
 │       └── python/
-│           ├── scheduler.py       # APScheduler BackgroundScheduler — all 27 jobs (Jobs 16-18 =
+│           ├── scheduler.py       # APScheduler BackgroundScheduler — all 28 jobs (Jobs 16-18 =
 │           │                      #  Atlas universe/cost-rollup/retention, dormant until ATLAS_ENABLED)
 │           │                      # (see docs/ARCHITECTURE.md §3 for the full schedule table)
 │           ├── job_runs.py        # the wrapper every job runs through: records each run's
 │           │                      #  outcome (ok/partial/failed/skipped_by_gate) · JOB_IDS
+│           ├── guest_book.py      # FRESH-1: the guest books' 20:00 job (reviews, forecasts, trades)
 │           └── review_runs.py     # the daily review's run record, whoever ran it: the 16:30
 │                                  #  job's, and manual reruns (the two routes, the self-heal)
 │                                  #  merged into the session's record

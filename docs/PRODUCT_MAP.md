@@ -37,7 +37,7 @@ PWA, and grades its own advice against the Nifty 50.
 | `tests/` | ~60,700 in 333 test files |
 
 **Surface:** 87 HTTP endpoints and 1 WebSocket across 14 routers, plus 3
-app-level routes · 27 possible scheduled job IDs · 4 native sector graphs and
+app-level routes · 28 possible scheduled job IDs · 4 native sector graphs and
 1 generic graph · 3 LLM tiers · 35 `config.yaml` sections.
 
 **Three switches change what the system may do** (KT section 2): the
@@ -601,7 +601,7 @@ client (SA-028, stretch).
 ## 15. Time Orchestration
 
 `services/scheduler/python/scheduler.py` (1,531 lines): an APScheduler
-background thread in the process that owns the background work. **27 possible
+background thread in the process that owns the background work. **28 possible
 job IDs**; registration depends on feature gates and valid cron settings, and
 registration is not execution. The KT's
 [job table](TECHNICAL_DESIGN.md#9-scheduled-jobs-and-event-hooks) is the
@@ -629,6 +629,7 @@ reference.
 | 18:30 | `company_events_pm` | Mon–Fri trading days |
 | 19:00 | `ipo_deep_dive` | Daily |
 | 19:00 | `bhavcopy_daily_sync` | Mon–Fri |
+| 20:00 | `guest_book_daily` | Mon–Fri (skipped with no guest book) |
 | 23:00 | `atlas_universe_recompute` | Daily |
 | 23:15 | `atlas_cost_rollup` | Daily |
 | 23:20 | `atlas_retention` | Daily |

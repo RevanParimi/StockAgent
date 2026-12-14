@@ -4130,7 +4130,7 @@ established, and is not part of the September remediation scope.
 
 Source: [scheduler.py](../services/scheduler/python/scheduler.py).
 These are in-process APScheduler jobs, not separate OS cron jobs. There are
-**27 possible job IDs**, including three IPO jobs. Registration depends on gates
+**28 possible job IDs**, including three IPO jobs. Registration depends on gates
 and valid cron configuration; registration alone is not execution.
 All times are **Asia/Kolkata (IST)** defaults.
 
@@ -4149,6 +4149,7 @@ All times are **Asia/Kolkata (IST)** defaults.
 | `company_events_pm` | Mon–Fri 18:30 | Company-event feed: the day's filings, disclosures and news, after the close and the 16:30 review; events gate; skips NSE holidays. |
 | `ipo_deep_dive` | Daily 19:00 | T−1 IPO research + post-close re-read into the dark verdict store; IPO gate. |
 | `bhavcopy_daily_sync` | Mon–Fri 19:00 | Official EOD cache, then NSE's corporate-action list for every stored session (`data/discovery/corporate_actions.json`, the price view's ratios, section 8); discovery gate. |
+| `guest_book_daily` | Mon–Fri 20:00 | A guest book's day (a second paper portfolio, marked by `guest_book.json` beside it, that trades by the main book's switches and never changes the main book's inputs). It reads `failed` and runs nothing unless the main book's run of that day has ended. Then, for the stocks the main book's reviews do not cover daily, all in stores of their own (`portfolio.guest_data_dir`): company events, the review of the last session, this month's forecast where missing; none starts after `portfolio.guest_review_budget_minutes` (120). Then the portfolio pipeline for the guest books alone ([guest_book.py](../services/scheduler/python/guest_book.py)). No switch: with no guest book it is skipped. |
 | `atlas_universe_recompute` | Daily 23:00 | Demand/cadence; no-op if Atlas disabled. |
 | `atlas_cost_rollup` | Daily 23:15 | Cost aggregation; Atlas gate in handler. |
 | `atlas_retention` | Daily 23:20 | Retention; Atlas gate in handler. |
@@ -4173,7 +4174,7 @@ an unfinished 08:45 shock check. Close clock times are not dependencies. HTTP
 
 Every job is registered through one wrapper
 ([job_runs.py](../services/scheduler/python/job_runs.py)), so every run is
-recorded, and `JOB_IDS` lists the 27 ids (a test fails for a registered job
+recorded, and `JOB_IDS` lists the 28 ids (a test fails for a registered job
 outside it or not wrapped). The job returns its outcome; the wrapper records
 it with `record_job_run` ([job_outcomes.py](../services/data/stores/job_outcomes.py)):
 

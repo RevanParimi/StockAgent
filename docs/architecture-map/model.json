@@ -3421,11 +3421,34 @@
   },
   {
    "imports": [
+    "core/config/settings/__init__.py",
+    "core/delivery/ops_alerts.py",
+    "core/events/feed.py",
+    "core/intelligence/rl/nse_calendar.py",
+    "core/intelligence/rl/workflows/daily_review.py",
+    "core/intelligence/rl/workflows/generate_forecast.py",
+    "core/intelligence/rl/workflows/review_outcomes.py",
+    "core/portfolio/books.py",
+    "core/portfolio/pipeline.py",
+    "core/portfolio/store.py",
+    "services/data/stores/job_outcomes.py",
+    "services/data/stores/log_store.py",
+    "services/data/verdict_store.py",
+    "services/scheduler/python/job_runs.py",
+    "services/scheduler/python/review_runs.py",
+    "src/backend/shared/pipeline/no_analysis.py"
+   ],
+   "lines": 252,
+   "owner": "M5.6",
+   "path": "services/scheduler/python/guest_book.py"
+  },
+  {
+   "imports": [
     "core/ops/watchdog/after_job.py",
     "core/ops/witness.py",
     "services/data/stores/job_outcomes.py"
    ],
-   "lines": 223,
+   "lines": 224,
    "owner": "M1.2",
    "path": "services/scheduler/python/job_runs.py"
   },
@@ -3490,13 +3513,14 @@
     "services/data/stores/atlas_store.py",
     "services/data/stores/log_store.py",
     "services/data/stores/score_store.py",
+    "services/scheduler/python/guest_book.py",
     "services/scheduler/python/job_runs.py",
     "services/scheduler/python/review_runs.py",
     "src/backend/shared/config/settings/__init__.py",
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/pipeline/no_analysis.py"
    ],
-   "lines": 2163,
+   "lines": 2186,
    "owner": "M1.2",
    "path": "services/scheduler/python/scheduler.py"
   },
@@ -3851,7 +3875,7 @@
    "imports": [
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 1286,
+   "lines": 1288,
    "owner": "M1.3",
    "path": "src/backend/shared/config/settings/base.py"
   },
@@ -4584,6 +4608,57 @@
     ],
     "time": "10:00",
     "when": "Saturday"
+   },
+   "timezone": "Asia/Kolkata"
+  },
+  {
+   "cron": {
+    "day_of_week": "mon-fri",
+    "hour": "20",
+    "minute": "0"
+   },
+   "does": "a guest book’s events, reviews, forecasts and trades, after the main book’s",
+   "flows": [
+    "M7>M5",
+    "M2>M3",
+    "M3>M4",
+    "M4>M5",
+    "M5>M9",
+    "M9>ext.user"
+   ],
+   "gates": [],
+   "handler": "_guest_book_job",
+   "id": "guest_book_daily",
+   "lights": [
+    "M5.6",
+    "M4.2",
+    "M4.1",
+    "M2.2",
+    "M3",
+    "M5.1",
+    "M5.2",
+    "M5.3",
+    "M5.4",
+    "M5.5",
+    "M5.7",
+    "M7.1",
+    "M9.3",
+    "ext.user",
+    "S.portfolio",
+    "S.cases",
+    "S.advice",
+    "S.history"
+   ],
+   "module": "M5.6",
+   "name": "Guest books: reviews and trades (FRESH-1)",
+   "schedule": {
+    "group": "daily",
+    "sort": [
+     20,
+     0
+    ],
+    "time": "20:00",
+    "when": "Mon–Fri"
    },
    "timezone": "Asia/Kolkata"
   },
@@ -8433,11 +8508,13 @@
       "core/portfolio/reconcile.py::reconcile",
       "core/portfolio/identity_reconcile.py::plan",
       "core/portfolio/books.py::is_guest",
-      "core/portfolio/guest_reads.py::GuestReads"
+      "core/portfolio/guest_reads.py::GuestReads",
+      "services/scheduler/python/guest_book.py::run_guest_book_day"
      ],
      "config": [
       "portfolio.max_managed_tickers",
-      "portfolio.guest_data_dir"
+      "portfolio.guest_data_dir",
+      "portfolio.guest_review_budget_minutes"
      ],
      "files": [
       "core/portfolio/corp_actions.py",
@@ -8445,7 +8522,8 @@
       "core/portfolio/identity_reconcile.py",
       "core/portfolio/promotion.py",
       "core/portfolio/books.py",
-      "core/portfolio/guest_reads.py"
+      "core/portfolio/guest_reads.py",
+      "services/scheduler/python/guest_book.py"
      ],
      "id": "M5.6",
      "logic": [
@@ -8501,7 +8579,7 @@
        "children": [
         {
          "children": [],
-         "text": "yes ─► it trades by the main book's switches, and the managed list, the\nre-dives, the event plan and the daily pipeline never see it\nits advice reads a stock's forecasts from the main book's reviews when they\ncover it daily, else from its own; the newest analysis and the events of both"
+         "text": "yes ─► it trades by the main book's switches, and the managed list, the\nre-dives, the event plan and the daily pipeline never see it\nits advice reads a stock's forecasts from the main book's reviews when they\ncover it daily, else from its own; the newest analysis and the events of both\nits day is a job of its own at 20:00: events, reviews, missing forecasts, trades;\nit runs only once the main book’s run of the day has ended, else it reads failed"
         },
         {
          "children": [],
@@ -8519,7 +8597,8 @@
       "core/portfolio/guest_reads.py",
       "core/portfolio/identity_reconcile.py",
       "core/portfolio/promotion.py",
-      "core/portfolio/reconcile.py"
+      "core/portfolio/reconcile.py",
+      "services/scheduler/python/guest_book.py"
      ],
      "summary": "corporate actions, reconciliation, identity, promotion"
     },
@@ -11782,7 +11861,7 @@
   ]
  },
  "stamp": {
-  "commit": "f65f96d03df697166ba6a5f585eb971c62b9eea8",
+  "commit": "aba71b72390f0f42e72000ee1e49df56dcf9f2a6",
   "uncommitted_code": true
  },
  "stores": [
@@ -12934,6 +13013,12 @@
    "default_source": "config.yaml",
    "env": null,
    "key": "portfolio.guest_data_dir"
+  },
+  {
+   "default": 120,
+   "default_source": "config.yaml",
+   "env": null,
+   "key": "portfolio.guest_review_budget_minutes"
   },
   {
    "default": 30,

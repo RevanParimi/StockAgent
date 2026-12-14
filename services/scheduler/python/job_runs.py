@@ -75,6 +75,7 @@ JOB_IDS: tuple[str, ...] = (
     "ops_watchdog",
     "watch_report",
     "provider_budget_read",
+    "guest_book_daily",
 )
 
 # Called with the job id before the job runs (SA-042's start ping).

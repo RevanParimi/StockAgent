@@ -1,8 +1,23 @@
 # FRESH-1 receipt — a second paper book on today's rules
 
-Lane: decision path. Status: **in progress: design final, build sheet below, no code written** (autopilots `1214-1822-p9` and `1214-1827-p10`,
-Opus 5.5, 14 Dec 2026; base `4f779550`). Both sessions spent their context on reading: **the next one builds from the sheet, it does not read again.**
-No branch exists yet, no file outside the records changed, nothing in production was read or written.
+Lane: decision path. Status: **in progress: part A built and committed on `story/FRESH-1`; B, C and D owed** (design: autopilots `1214-1822-p9` and
+`1214-1827-p10`; part A: `1214-2302-p1`; all Opus 5.5, 14 Dec 2026). **Build the rest from the sheet, do not read it all again.**
+Nothing is merged, pushed or switched on, and nothing in production was read or written for this story.
+
+## Part A, built (autopilot `1214-2302-p1`)
+
+`core/portfolio/books.py` (the marker, `is_guest`, `rules_id`, `without_guests` with the main book first, `guests_of`, `guest_holdings`) and its readers: the switches,
+Saturday's re-dives, the managed list, the member routes, the event plan, the pipeline (`guests=False`). Dormant: no marker exists.
+
+- **Tests:** `tests/unit/test_second_book_fresh1.py`, 16. On the old code 13 failed, 3 passed (two controls on an ordinary member, one on a stray
+  marker in the main book's folder, which never makes it a guest); two of the 13 failed because the guest run did not exist yet, and the shelf-promotion test
+  first failed on its fixture, so it was run again on the old `shelf.py` and fails on the leak. Now 16 pass; neighbours 2,885 pass; map guard and generators pass. **Not run: the full suite, `autopilot.sh proof`.**
+- **A seventh leak, found while building and closed:** `ShelfStore.promote` takes an idea off the active shelf for everyone. A guest's promotion now fills its own watchlist only.
+- **Changed from the sheet:** (1) the guest's event pass is `feed.run_guest_event_feed()`, to be called by part C's job before its reviews, once a day, not after each main
+  feed: the 08:15 and 18:30 jobs keep their end time. (2) It reads a guest's holdings less the stocks in the main plan's first `events.max_symbols`.
+- **Checked:** the nightly universe recompute counts every account, but nothing in the code reads its tiers back, so it is no leak.
+- **Accepted:** a guest's own watched stocks get no review (only its holdings will), so a guest buys from the shelf, and from its watchlist only what the main list reviews.
+
 How to read it: "read" = read in the code at the base; "to check" = not yet read.
 
 ## Where a second book would change the main book's buys or sells (read)
@@ -55,7 +70,7 @@ Tests go in `tests/unit/test_second_book_fresh1.py`. They write the marker file 
 Harness to copy: `world`, `_portfolio`, `_run`, `_write_managed` of `test_sold_stock_leaves_review_fix028.py`; `_patch_common` of
 `intelligence/rl/test_paper_lane_isolation.py`; the two-user pipeline run of `test_deploy_idle_cash_sa049.py` (about line 1074).
 
-**A. The marker, the switches, leaks 1, 2, 5, 6**
+**A. The marker, the switches, leaks 1, 2, 5, 6** (BUILT, see above)
 1. New `core/portfolio/books.py` (user plane; may not import the intelligence plane, `test_atlas_import_boundary.py`): `is_guest(user_id)`, `rules_id(user_id)` (main's id
    for a guest, else the id itself), `main_first(user_ids)`, `without_guests(user_ids)`, `guest_holdings()`.
 2. `parking.switched_on` (line 93) and `deployment.breadth` (line 108): look up `PORTFOLIO_OVERRIDES` by `books.rules_id(user_id)`. No signature changes.
@@ -83,7 +98,7 @@ Harness to copy: `world`, `_portfolio`, `_run`, `_write_managed` of `test_sold_s
 
 **C. The job.** New `services/scheduler/python/guest_book.py`, 20:00 IST Monday to Friday (after the 18:30 events and the 19:00 bhavcopy, before the 23:00 jobs): no guest, or no record of
 main's review for the session, means `skipped`. For each guest holding the managed list does not review daily: the current cycle's forecast if missing (as `paper_lane.ensure_paper_envelope`; so no
-monthly job), then the review; `no_forecast_row` is "not due". One at a time, with a time budget after which the rest are "not started"; then the pipeline with `guests=True`. Add it to
+monthly job), then the review; `no_forecast_row` is "not due". First of all, `feed.run_guest_event_feed()` (built in part A). One at a time, with a time budget after which the rest are "not started"; then the pipeline with `guests=True`. Add it to
 `job_runs.JOB_IDS`, the architecture map, KT section 9.
 
 **D. The operator script** `scripts/ops/open_guest_book.py`, dry run by default; the account by email from the environment or a prompt, never printed. Refuses the main book and

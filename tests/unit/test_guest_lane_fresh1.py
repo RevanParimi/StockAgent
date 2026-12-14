@@ -451,3 +451,35 @@ def test_a_guests_analysis_is_not_put_to_the_search_comparison(monkeypatch):
     with guest_lane.guest_lane():
         analysis("guest")
     assert queued == ["main"]
+
+
+def test_a_guests_analysis_does_not_speak_for_a_shelf_ideas_own_dive():
+    """The log of every analysis's own verdict is read back for a shelf idea
+    that kept none, and decides whether the main book may buy it. A guest's
+    analysis of the stock on that day, at the same score, neither contradicts
+    the dive's verdict nor stands in for one that is missing."""
+    from datetime import datetime
+    from backend.shared.pipeline.verdict_shadow import log_verdict_shadow
+    from backend.shared.schemas.discovery import ShelfIdea
+    from core.discovery.shelf import with_model_verdicts
+    from core.intelligence.rl.nse_calendar import IST
+    from services.data.stores import guest_lane
+
+    def analysis(ticker, verdict):
+        log_verdict_shadow(ticker, 0.62, verdict, 0.62, False, sector=SECTOR)
+
+    def read():
+        today = datetime.now(IST).date().isoformat()
+        ideas = [ShelfIdea(symbol=s, sector=SECTOR, added=today, conviction=0.62, verdict="BUY")
+                 for s in ("DIVED", "UNREAD")]
+        return [i.model_verdict for i in with_model_verdicts(ideas)]
+
+    analysis("DIVED", "BUY")
+    assert read() == ["BUY", ""]
+    with guest_lane.guest_lane():
+        analysis("DIVED", "NEUTRAL")
+        analysis("UNREAD", "BUY")
+    assert read() == ["BUY", ""]
+    assert len(Path("data/guest/verdict_shadow.jsonl").read_text(encoding="utf-8").splitlines()) == 2
+    analysis("DIVED", "NEUTRAL")            # the control: the main book's own second run does count
+    assert read() == ["", ""]

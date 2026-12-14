@@ -3351,7 +3351,7 @@
    "imports": [
     "core/config/settings/__init__.py"
    ],
-   "lines": 80,
+   "lines": 86,
    "owner": "M4",
    "path": "services/data/stores/guest_lane.py"
   },
@@ -4087,9 +4087,10 @@
   },
   {
    "imports": [
+    "services/data/stores/guest_lane.py",
     "src/backend/shared/config/settings/__init__.py"
    ],
-   "lines": 87,
+   "lines": 91,
    "owner": "M11.4",
    "path": "src/backend/shared/pipeline/verdict_shadow.py"
   },
@@ -11884,7 +11885,7 @@
   ]
  },
  "stamp": {
-  "commit": "532789d7cea6b0741ba2f2301c5be7b22009f9fa",
+  "commit": "59f24f92a7c04e675206e6de4415082f355ce7b2",
   "uncommitted_code": true
  },
  "stores": [

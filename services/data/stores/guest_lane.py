@@ -7,6 +7,7 @@ every day as the main book's are, but in stores of its own:
     <portfolio.guest_data_dir>/predictions/   forecasts, feedback, weights, lessons, dossier
     <portfolio.guest_data_dir>/scores.db      the score history
     <portfolio.guest_data_dir>/events/        the company events (the feed's guest pass)
+    <portfolio.guest_data_dir>/verdict_shadow.jsonl   each analysis's own verdict beside its band
 
 Inside the lane, a `PredictionStore` or `ScoreStore` opened with no folder
 named opens the guest's, so every nested reader and writer of an analysis
@@ -65,6 +66,11 @@ def events_root() -> Path:
     """The guest feed's EventStore (core/events/feed.py run_guest_event_feed).
     Always named by its reader: an EventStore does not follow the lane."""
     return Path(settings.GUEST_DATA_DIR) / "events"
+
+
+def verdict_log() -> Path:
+    """The verdict-shadow log of the guest's analyses (verdict_shadow.py)."""
+    return Path(settings.GUEST_DATA_DIR) / "verdict_shadow.jsonl"
 
 
 def enters_lane(fn):

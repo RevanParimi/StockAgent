@@ -1,11 +1,13 @@
-# Current handoff - 2026-12-14 (FRESH-1 designed, no code yet; SA-041, FIX-065, PR-019, HARNESS-5 done, not deployed)
+# Current handoff - 2026-12-15 (FRESH-1 parts A and B built; SA-041, FIX-065, PR-019, HARNESS-5 pushed 15 Dec)
 
 ## Now
 
-- **FRESH-1 in progress: parts A and B built (autopilots `1214-2302-p1`, `1214-2319-p3`, `1215-0003-p4`, Opus; [receipt](evidence/FRESH-1.md)):**
-  on the branch `story/FRESH-1` (not merged, dormant), nothing uncommitted. **Next (Opus): C**, the guests' own evening job (the receipt's
-  "Next, part C" names the pieces; **read no file whole again**). Then D (the script and the two-book day). Owed at the end: the full
-  suite, `autopilot.sh proof main..HEAD`, the Atlas pages, docs, a fresh review.
+- **FRESH-1 in progress: parts A and B built, C designed, not written (last: autopilot `1215-0101-p5`, Opus; [receipt](evidence/FRESH-1.md)):**
+  on the branch `story/FRESH-1` (`4ae13486`, not merged, dormant), nothing uncommitted. **Next (Opus): write C**, the guests' own evening
+  job, tests first, from the receipt's "Next, part C" (**read no file whole again**). Then D (the script and the two-book day). Owed at the
+  end: the full suite, `autopilot.sh proof main..HEAD`, the Atlas pages, docs, a fresh review.
+- **Main was pushed 15 Dec 01:01** (35 commits: SA-041, FIX-065, PR-019, HARNESS-5 and records; where an entry below says "push
+  pending", this holds). The deploy read `WAITING` a few minutes later: check it is live before SA-041's rollout.
 - **Inbox of 14 Dec filed (autopilot `1214-1819-p9`, docs only, nothing built):** the order is now **FRESH-1** (decision path; the
   owner's "first in the queue"; a second paper book of 1 crore on the existing member account), **PORT-UI-3**, **PORT-UI-4**, **ALERT-1**,
   **FIX-066** (sign-in on in production, one-time owner token, login limit, password change; decision path), **FIX-067** (push hosts, the chat's

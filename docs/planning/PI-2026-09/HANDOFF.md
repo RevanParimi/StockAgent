@@ -2,9 +2,9 @@
 
 ## Now
 
-- **FRESH-1 in progress: built, docs written, one more leak closed (last: autopilot `1215-0435-p10`, Opus; [receipt](evidence/FRESH-1.md)):**
-  on the branch `story/FRESH-1` (`3071b6be`, not merged, dormant), nothing uncommitted. **Next (Opus), from the receipt's "Next":** both map
-  pages, the self-review of the whole diff, the full suite, `autopilot.sh proof main..HEAD`, then a fresh review.
+- **FRESH-1 in progress: built, docs and map pages done, whole diff self-reviewed, nothing found (last: autopilot `1215-0521-p1`, Opus; [receipt](evidence/FRESH-1.md)):**
+  on the branch `story/FRESH-1` (`54eb398f`, not merged, dormant), nothing uncommitted. **Next (Opus), from the receipt's "Next":** the
+  full suite, `autopilot.sh proof main..HEAD`, then a fresh review.
 - **Main was pushed 15 Dec 01:01** (35 commits: SA-041, FIX-065, PR-019, HARNESS-5 and records; where an entry below says "push
   pending", this holds). The deploy of 01:37 (these and one records commit) read `SUCCESS` at 01:52:
   SA-041's rollout can go ahead.

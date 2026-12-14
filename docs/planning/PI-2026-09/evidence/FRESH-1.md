@@ -1,7 +1,7 @@
 # FRESH-1 receipt — a second paper book on today's rules
 
 Lane: decision path. Status: **in progress: part A built and committed on `story/FRESH-1`; B, C and D owed** (design: autopilots `1214-1822-p9` and
-`1214-1827-p10`; part A: `1214-2302-p1`; all Opus 5.5, 14 Dec 2026). **Build the rest from the sheet, do not read it all again.**
+`1214-1827-p10`; part A: `1214-2302-p1`; part B's code read, none written: `1214-2315-p2`; all Opus 5.5, 14 Dec 2026). **Build the rest from the sheet, do not read it all again.**
 Nothing is merged, pushed or switched on, and nothing in production was read or written for this story.
 
 ## Part A, built (autopilot `1214-2302-p1`)
@@ -82,19 +82,32 @@ Harness to copy: `world`, `_portfolio`, `_run`, `_write_managed` of `test_sold_s
 6. `pipeline.run_post_review_pipeline(review_date, guests=False)`: False runs every book but the guests, True the guests only. The default must leave them out,
    since tests and three callers pass one argument.
 
-**B. The guest lane (leaks 3 and 4)**
-1. `settings.GUEST_DATA_DIR` (`portfolio.guest_data_dir`, fallback `data/guest`): `predictions/`, `scores.db`, `events/`.
-2. A context variable `guest_lane()` in a small module under `services/data/stores/`: inside it `PredictionStore()` with no `base_dir` and `ScoreStore()` with no path
-   open the guest's. It reaches the nested readers (`bundle_builder.py:573` dossier, `base_orchestrator.py:344` score row). `analyse()` writes that row in the calling
-   thread (read); a worker thread without the variable only reads main's dossier. Assert the row's file in a test through the real `_record_score_history`.
-   `ScoreStore.__init__` binds its default path at import: make it None and read the setting when called.
-3. `run_daily_review`, `generate_forecast`, `regenerate_envelope` take `guest=False` and enter the lane. In `daily_review.py`: `store_root` (645) is the guest root, passed on as
-   the paper root is (the hints and the thesis log fall back to main's folder on None); regime (714 to 750): take `label_recorded_for(day)`, else the raw label, write
-   nothing; gate consumer (358) `guest_review`; news availability (1836) skipped; re-forecast (1624) runs with `guest=True`. `regenerate_envelope` (704) opens
-   its store with no root today.
-4. `VerdictStore(ticker, sector, guest=False)` picks the root. In the pipeline, a guest's holding reads the guest root unless the managed list reviews it daily. For a guest, `top_up_wait`'s
-   `analysis_before` and `EvidenceReader`'s `score_records` and `event_store` (all existing parameters), and `review_pillars`' events, read main's rows and the guest's, newest first.
-   A case written at the buy and `explain._company_inputs` stay on main's history (the shelf's dive is there).
+**B. The guest lane (leaks 3, 4 and 8)** (NOT BUILT; every file below was read on 14 Dec by `1214-2315-p2`, so open only the lines named. `DR` is `core/intelligence/rl/workflows/daily_review.py`,
+`GF` is `generate_forecast.py` beside it; part A changed neither, so the line numbers hold on the branch.)
+0. **Tests first**, in `tests/unit/test_second_book_fresh1.py`. Seams: `_patch_common`, `_make_envelope` of `tests/unit/intelligence/rl/test_paper_lane_isolation.py` (it needs `PREDICTION_DATA_DIR`,
+   `GUEST_DATA_DIR`, `SCORE_DB_PATH` set to three temporary folders). The main test: one real `run_daily_review(guest=True)` with lessons, thesis review, dossier and month-end validation left on, then **no file under main's
+   predictions root or score database changed, byte for byte**, and the feedback log, weights, sector and market ledgers are under the guest root. The same for `generate_forecast` and a re-forecast. A control: the same review without the flag writes main's.
+1. New `services/data/stores/guest_lane.py`: a `ContextVar` (default off); `active()`; `guest_lane()` (context manager); `predictions_root()` and `scores_path()` (the guest's inside the lane, else `settings.PREDICTION_DATA_DIR`
+   and `settings.SCORE_DB_PATH`, read when called); a decorator `enters_lane` for functions with a keyword `guest=False`: it runs them inside the lane when the flag is set **or the lane is already on**, so a nested call can never
+   write to main's. A decorator (with `functools.wraps`) saves re-indenting a 1,300-line function. `settings.GUEST_DATA_DIR` exists (part A).
+2. Defaults: `PredictionStore.__init__` (`prediction_store.py:170`) `base_dir or guest_lane.predictions_root()`; `ScoreStore.__init__` (`score_store.py:69`) `db_path: str | None = None`, then `guest_lane.scores_path()`. This reaches the
+   nested readers: the dossier (`bundle_builder.py:573`), the learned weights (`base_orchestrator.py:370`), the score row (`:344`). **Threads are no gap:** `analyse()` and the bundle run in the calling thread, and the async path uses `asyncio.to_thread`,
+   which copies the variable.
+3. **Leak 8, found in this reading:** `month_end_validation.py:55` gives `SeasonalValidator` main's root, one file per sector (`_seasonal_validation.json`), so a guest's month-end review would count in main's. Use `guest_lane.predictions_root()`. (The paper lane
+   leaks there today: B-288, not this story.)
+4. `DR`: `@enters_lane` and `guest` on `run_daily_review` (621). Refuse `paper` with `guest`. `store_root` (645) is `guest_lane.predictions_root()` for a guest (the thesis log, 1583, falls back to main's folder on None). `_review_gate` (351) takes the consumer name:
+   `guest_review`. News availability (1836) `if not paper and not guest`. Weights, ledgers, dossier stay on the main path: their store is the guest's. The re-forecast call (1658) needs no new argument: it is inside the lane.
+5. **The market label for a guest** (`DR` 710 to 758), changed from the first sheet: `label_recorded_for(day)` alone is not what main's reviews used on a day recorded unavailable, when they take the **kept** sticky label. Add a read-only
+   `label_read_on(day) -> (label, why)` to `core/intelligence/regime/state.py`: when the state's last update is `day`, its label, with `why` = `unrecorded_reason(day)` if that day is not established, else "". A guest takes that label and puts `why` in `regime_kept_why`;
+   with no state for the day it takes the raw label, as main does on a held day (`regime_kept_why` = the detector's `unavailable`). It never calls `update_sticky_regime` or `record_unavailable_day`, and its `prior_sticky_label` stays None, so `regime_flip` never fires for it (main fires it for one stock a
+   day at most, B-283). Tests: an established day, an unavailable day (the kept label), an older day (raw), and the state file unchanged in all three.
+6. `GF`: `@enters_lane` and `guest` on `generate_forecast` (467) and `regenerate_envelope` (653); `store_root` (488) as in 4 (the hints, 574); gate consumers `guest_forecast` and `guest_reforecast` (534, 755). Nothing reads consumer names back.
+7. `base_orchestrator.py:725`: no `submit_shadow` inside the lane. The search comparison has one weekly budget an engine (PR-043, read to 18 Dec) and a guest's re-analyses would use main's.
+8. `VerdictStore(ticker, sector, guest=False)`: pass `base_dir` to `PredictionStore` only when `guest` (tests replace that name with fakes that take two arguments).
+9. `core/portfolio/books.py`: `main_reviews_daily() -> set[str]`, the enabled managed symbols whose cadence is not `weekly` (`log_buffer.get_active_tickers_with_sector`, as `promotion.due_for_review`); part C uses it too. In `pipeline.py`, for a guest only: `VerdictStore` (394) with `guest=symbol not in
+   main_reviews_daily()`; `top_up_wait(..., analysis_before=)` (413); `EvidenceReader(score_records=, event_store=)` (350); the events of `review_pillars` (545). Small readers in a new `core/portfolio/guest_reads.py`: `get_latest_before` the newer of main's and the guest's row, `get_records` both, newest first, at most 90, and
+   `load(symbol)` both event stores, each id once. For the main book and a member these arguments stay as they are today. A case written at the buy and `explain._company_inputs` stay on main's history (the shelf's dive is there).
+10. Accepted: shared telemetry counts a guest's calls (model cost, data health, failed analyses on `GET /scheduler/status`); nothing there decides a trade. When main sells a stock a guest holds, the guest's own record of it starts that day.
 
 **C. The job.** New `services/scheduler/python/guest_book.py`, 20:00 IST Monday to Friday (after the 18:30 events and the 19:00 bhavcopy, before the 23:00 jobs): no guest, or no record of
 main's review for the session, means `skipped`. For each guest holding the managed list does not review daily: the current cycle's forecast if missing (as `paper_lane.ensure_paper_envelope`; so no

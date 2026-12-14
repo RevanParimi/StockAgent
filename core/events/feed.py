@@ -65,7 +65,6 @@ from __future__ import annotations
 import logging
 import math
 from datetime import datetime, timedelta
-from pathlib import Path
 
 from core.config import settings
 from core.events import disclosures as dz
@@ -75,6 +74,7 @@ from core.events.sources import (
     name_phrases, news_items,
 )
 from core.events.store import EventStore, valid_symbol
+from services.data.stores import guest_lane
 
 logger = logging.getLogger(__name__)
 
@@ -259,7 +259,7 @@ def run_guest_event_feed(now: datetime | None = None, clock=None) -> dict:
         return {"status": "failed", "error": repr(exc)[:300]}
     if not tracked:
         return {"status": "no_guest_stocks"}
-    return run_event_feed("guest", now=now, store=EventStore(Path(settings.GUEST_DATA_DIR) / "events"),
+    return run_event_feed("guest", now=now, store=EventStore(guest_lane.events_root()),
                           clock=clock, tracked=tracked, ingest=False)
 
 

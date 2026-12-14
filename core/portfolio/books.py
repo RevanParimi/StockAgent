@@ -19,7 +19,9 @@ What follows from it:
   a guest: Saturday's re-dives (core/discovery/shelf.py), the managed list
   (promotion.py), the event feed (core/events/feed.py), the 16:30 pipeline;
 - a guest reads the main book's entry in `portfolio.overrides` (`rules_id`),
-  so both trade by one set of switches and no account id enters config.yaml.
+  so both trade by one set of switches and no account id enters config.yaml;
+- a guest's stock is reviewed apart (services/data/stores/guest_lane.py) unless
+  the main book's reviews cover it every day (`main_reviews_daily`).
 
 User plane: core/intelligence may not import this module.
 """
@@ -80,3 +82,15 @@ def guest_holdings() -> dict[str, str]:
             if h.symbol:
                 out.setdefault(h.symbol.strip().upper(), h.sector)
     return out
+
+
+def main_reviews_daily() -> dict[str, str]:
+    """{symbol: sector} of the managed stocks the 16:30 reviews cover every
+    trading day (enabled, and not on the weekly cadence, as
+    `promotion.due_for_review`), with the sector those reviews write under.
+    Read-only: a list that is missing or cannot be read covers nothing, and is
+    never seeded."""
+    from services.api.log_buffer import read_managed_tickers
+    return {str(t["sym"]).strip().upper(): t.get("sector", "automobile")
+            for t in read_managed_tickers() or []
+            if t.get("sym") and t.get("enabled", True) and t.get("cadence", "daily") != "weekly"}

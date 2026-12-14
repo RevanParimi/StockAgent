@@ -232,8 +232,10 @@ submodules:
       - core/portfolio/identity_reconcile.py
       - core/portfolio/promotion.py
       - core/portfolio/books.py
+      - core/portfolio/guest_reads.py
     code: ["core/portfolio/corp_actions.py::sync_corp_actions", "core/portfolio/reconcile.py::reconcile",
-           "core/portfolio/identity_reconcile.py::plan", "core/portfolio/books.py::is_guest"]
+           "core/portfolio/identity_reconcile.py::plan", "core/portfolio/books.py::is_guest",
+           "core/portfolio/guest_reads.py::GuestReads"]
     config: [portfolio.max_managed_tickers, portfolio.guest_data_dir]
     logic: |
       corporate actions (daily, before any advice)
@@ -252,6 +254,8 @@ submodules:
       ? Is it a guest book? (guest_book.json lies beside its portfolio.json)
         yes ─► it trades by the main book's switches, and the managed list, the
         | re-dives, the event plan and the daily pipeline never see it
+        | its advice reads a stock's forecasts from the main book's reviews when they
+        | cover it daily, else from its own; the newest analysis and the events of both
         no ─► it counts like the main book
   - id: M5.8
     name: Plain words

@@ -15,11 +15,22 @@ Part A, what each test expects (worked by hand from its own fixture):
 - the event feed plans the main book's stocks only; a guest's own stocks are
   read in a pass of their own, into a store and a news count of their own;
 - the daily pipeline leaves guests out unless it is asked for them alone.
+
+Part B2, what the pipeline reads for a guest (the files are written by the
+app's own stores, in the main book's folders and in the guest's):
+- a stock the main book's reviews cover every day is read from them, under the
+  managed record's sector; any other from the guest's own reviews;
+- the newest analysis of either score history decides a guest's top-up and its
+  research verdict, and both event stores count, an event in both once;
+- the main book, and a member without the marker, read the main book's only.
 """
 from __future__ import annotations
 
 import json
+import sqlite3
+from contextlib import closing
 from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
 
 import pytest
 from fastapi import FastAPI
@@ -423,3 +434,227 @@ def test_the_pipeline_runs_the_guests_alone_when_asked(world, monkeypatch):
     _mark(world)
     ran, out = _books_run(monkeypatch, [GUEST, MEMBER, MAIN], guests=True)
     assert ran == [GUEST] and out["users"] == 1
+
+
+# ---------------------------------------------------------------------------
+# What the pipeline reads for a guest (part B2)
+# ---------------------------------------------------------------------------
+
+MAIN_ROOT, GUEST_ROOT = Path("data/predictions"), Path("data/guest/predictions")
+MAIN_SCORES, GUEST_SCORES = Path("data/scores.db"), Path("data/guest/scores.db")
+MAIN_EVENTS, GUEST_EVENTS = Path("data/events"), Path("data/guest/events")
+
+
+def _forecast(root: Path, sector: str, target: float, confidence: float, sym: str = "OWN") -> None:
+    """July's envelope of the stock: from its 100.0 to `target` on 31 July."""
+    from core.intelligence.rl.stores.prediction_store import PredictionStore
+    from core.schemas.feedback import DailyForecast, PredictionEnvelope
+    PredictionStore(sym, sector=sector, base_dir=str(root)).save_envelope(PredictionEnvelope(
+        ticker=sym, sector=sector, cycle_id=f"{sym}_2026-07", generated_at="2026-07-01T04:00:00",
+        base_close=100.0, daily_forecasts=[
+            DailyForecast(day=n, date=day, predicted_close=close, predicted_verdict="HOLD",
+                          predicted_agent_scores={}, confidence=confidence,
+                          data_gate="actionable")
+            for n, day, close in ((9, MON.isoformat(), 100.0), (23, "2026-07-31", target))]))
+
+
+def _analysis(path: Path, verdict: str, run_at: str, sym: str = "OWN") -> None:
+    """One score-history row; `run_at` is naive UTC, as the store keeps it."""
+    from core.schemas.pipeline import FinalReport
+    from services.data.stores.score_store import ScoreStore
+    row = ScoreStore(str(path)).save(FinalReport(
+        ticker=sym, company_name=sym, final_score=0.7, verdict=verdict, model_verdict=verdict,
+        weighted_agent_scores={}, decision_gate={"status": "actionable"}))
+    with closing(sqlite3.connect(path)) as db:
+        db.execute("UPDATE score_history SET run_at = ? WHERE id = ?", (run_at, row))
+        db.commit()
+
+
+def _filing(root: Path, n: int, what: str = "Profit fell 40%.", sym: str = "OWN") -> None:
+    """A bad NSE filing of Friday 10 July, the close before MON's."""
+    from backend.shared.schemas.events import CompanyEvent
+    from core.events.store import EventStore
+    EventStore(root).append_new(sym, [CompanyEvent(
+        id=f"nse-{n}", symbol=sym, what=what, category="results", direction="negative",
+        materiality="high", source="nse_announcement",
+        published_at=f"2026-07-10T1{n}:00:00+05:30", fetched_at="2026-07-10T18:30:00+05:30")])
+
+
+@pytest.fixture
+def evening(world, monkeypatch):
+    """`evening(name)` runs the pipeline for that book on MON, for real: the
+    advice, the evidence exit rule (config.yaml's) and the trades. Prices,
+    NSE's lists and the deliveries are fixed. It returns {symbol: what the
+    stock's decision was given}."""
+    import core.portfolio.cases as cases
+    import core.portfolio.pipeline as pl
+    for name, value in {"ADVISOR_ENABLED": True, "ADVISOR_NARRATE": False,
+                        "ADVISOR_PLAIN_REASONS": False, "ADVISOR_CASE_WRITE": True,
+                        "DISCOVERY_DATA_DIR": str(world / "disc")}.items():
+        monkeypatch.setattr(settings, name, value)
+    monkeypatch.setattr(pl, "is_trading_day", lambda d: True)
+    monkeypatch.setattr(pl, "_switch_eval_enabled", lambda: False)
+    monkeypatch.setattr(pl, "sync_corp_actions", lambda store, d: {})
+    monkeypatch.setattr(pl, "refresh_events_calendar", lambda symbols: {"events": {}})
+    monkeypatch.setattr(pl, "get_price_history", lambda sym, years=1: None)
+    monkeypatch.setattr(pl, "float_mcap_read", lambda sym: (None, "not read"))
+    monkeypatch.setattr(pl, "session_close", lambda sym, d: (SessionClose(100.0, d, "agree"), d))
+    monkeypatch.setattr("core.delivery.alerts.emit_alerts", lambda *a, **k: {"emitted": 0})
+    monkeypatch.setattr("core.delivery.channels.deliver", lambda *a, **k: {"delivered": False})
+    given: dict[str, dict] = {}
+    decide, review_pillars = pl.gated_decide, cases.review_pillars
+
+    def watched(signals, holding, *a, evidence=None, **kw):
+        given.setdefault(holding.symbol, {}).update(
+            forecast=(signals.envelope_direction, signals.confidence),
+            top_up_wait=signals.top_up_wait, research=evidence.research_verdict,
+            events=[e["id"] for e in evidence.negative_events], gaps=evidence.gaps)
+        return decide(signals, holding, *a, evidence=evidence, **kw)
+
+    def pillars(store, holding, events, on, **kw):
+        events = list(events)
+        given.setdefault(holding.symbol, {})["case_events"] = [(e.id, e.what) for e in events]
+        return review_pillars(store, holding, events, on, **kw)
+    monkeypatch.setattr(pl, "gated_decide", watched)
+    monkeypatch.setattr(cases, "review_pillars", pillars)
+
+    def run(name: str) -> dict[str, dict]:
+        given.clear()
+        monkeypatch.setattr(pl, "active_user_ids", lambda: [name])
+        out = pl.run_post_review_pipeline(MON, guests=name == GUEST)
+        assert out["status"] == "completed" and out["users"] == 1 and not out["not_advised"]
+        return dict(given)
+    return run
+
+
+def _three_books(world, *holdings: Holding) -> None:
+    """The main book, a guest and a member without the marker, same holdings."""
+    for name in (MAIN, GUEST, MEMBER):
+        _book(world, name, holdings)
+    _mark(world)
+
+
+def test_a_guests_advice_reads_its_own_reviews_of_a_stock_only_it_holds(world, evening):
+    """The main book's folder still holds an old forecast of OWN (up to 120,
+    80% sure); the guest's own says down to 80, 30% sure."""
+    _three_books(world, _h("OWN"))
+    _write_managed(_entry("OTHER"))
+    _forecast(MAIN_ROOT, "pharma", 120.0, 0.8)
+    _forecast(GUEST_ROOT, "pharma", 80.0, 0.3)
+    assert evening(GUEST)["OWN"]["forecast"] == ("DOWN", 0.3)
+    assert evening(MAIN)["OWN"]["forecast"] == ("UP", 0.8)
+    assert evening(MEMBER)["OWN"]["forecast"] == ("UP", 0.8)
+
+
+@pytest.mark.parametrize("entry, read", [
+    ({"cadence": "daily"}, ("UP", 0.8)),
+    ({"cadence": None}, ("UP", 0.8)),               # no cadence kept means every day
+    ({"cadence": "weekly"}, ("DOWN", 0.3)),         # watched: main reviews it on one weekday
+    ({"cadence": "daily", "enabled": False}, ("DOWN", 0.3)),       # main sold it
+], ids=["daily", "no cadence", "weekly", "switched off"])
+def test_a_guest_reads_the_main_books_reviews_only_while_they_run_daily(world, evening, entry, read):
+    """Main's daily reviews write under the managed record's sector
+    (chemicals), which is not the one the guest's holding keeps (pharma)."""
+    _three_books(world, _h("OWN"))
+    record = {**_entry("OWN"), "sector": "chemicals", **entry}
+    _write_managed(_entry("OTHER"), {k: v for k, v in record.items() if v is not None})
+    _forecast(MAIN_ROOT, "chemicals", 120.0, 0.8)
+    _forecast(MAIN_ROOT, "pharma", 100.0, 0.5)
+    _forecast(GUEST_ROOT, "pharma", 80.0, 0.3)
+    _forecast(GUEST_ROOT, "chemicals", 100.0, 0.6)
+    assert evening(GUEST)["OWN"]["forecast"] == read
+
+
+def test_no_readable_managed_list_sends_a_guest_to_its_own_reviews(world, evening):
+    """A reader must not write: log_buffer's loader would seed a new list."""
+    _three_books(world, _h("OWN"))
+    _forecast(MAIN_ROOT, "pharma", 120.0, 0.8)
+    _forecast(GUEST_ROOT, "pharma", 80.0, 0.3)
+    assert evening(GUEST)["OWN"]["forecast"] == ("DOWN", 0.3)
+    assert not lb._MANAGED_TICKERS_PATH.exists()
+
+
+@pytest.mark.parametrize("main_at, guest_at, newest", [
+    ("2026-07-08T12:00:00", "2026-07-10T12:00:00.250000", "SELL"),
+    ("2026-07-10T12:00:00.250000", "2026-07-08T12:00:00", "BUY"),
+], ids=["the guest's is newer", "main's is newer"])
+def test_the_newest_analysis_of_either_history_speaks_for_a_guest(world, evening, main_at,
+                                                                 guest_at, newest):
+    """Main's row says BUY, the guest's SELL. A third, made after MON's close,
+    is too late for either. The main book and a member read main's BUY."""
+    _three_books(world, _h("OWN"))
+    _write_managed(_entry("OTHER"))
+    _analysis(MAIN_SCORES, "BUY", main_at)
+    _analysis(GUEST_SCORES, "SELL", guest_at)
+    _analysis(GUEST_SCORES, "STRONG BUY", "2026-07-13T12:00:00")
+    own = evening(GUEST)["OWN"]
+    assert own["research"] == newest
+    assert own["top_up_wait"] == ("" if newest == "BUY" else "latest analysis is SELL")
+    for name in (MAIN, MEMBER):
+        read = evening(name)["OWN"]
+        assert (read["research"], read["top_up_wait"]) == ("BUY", "")
+
+
+def test_both_event_stores_count_for_a_guest_each_event_once(world, evening):
+    """Filing 1 is in both stores, read apart by two model calls: main's
+    reading of it stands. The exit evidence and the case upkeep see the same.
+    Bought on 6 July, the stock is inside its minimum holding period, so no
+    filing sells it before the upkeep."""
+    _three_books(world, _h("OWN").model_copy(update={"buy_date": "2026-07-06"}))
+    _write_managed(_entry("OTHER"))
+    _filing(MAIN_EVENTS, 1, "main's words")
+    _filing(GUEST_EVENTS, 1, "the guest's words")
+    _filing(GUEST_EVENTS, 2, "only here")
+    own = evening(GUEST)["OWN"]
+    assert own["events"] == ["nse-1", "nse-2"]
+    assert own["case_events"] == [("nse-1", "main's words"), ("nse-2", "only here")]
+    for name in (MAIN, MEMBER):
+        read = evening(name)["OWN"]
+        assert read["events"] == ["nse-1"] and read["case_events"] == [("nse-1", "main's words")]
+
+
+def test_a_guest_sells_on_the_filing_its_own_feed_read_and_the_main_book_does_not(world, evening):
+    """The trade itself: bought on 1 June, past the minimum holding period,
+    with one bad filing in the guest's store alone."""
+    _three_books(world, _h("OWN"))
+    _write_managed(_entry("OTHER"))
+    _filing(GUEST_EVENTS, 2)
+    for name, sold in ((GUEST, [("SELL", "OWN", 10.0)]), (MAIN, []), (MEMBER, [])):
+        evening(name)
+        ledger = PortfolioStore(user_id=name, base_dir=str(world / "pf")).load_transactions()
+        assert [(t.side, t.symbol, t.qty) for t in ledger] == sold, name
+
+
+def test_a_guests_evening_changes_no_file_the_main_book_reads(world, evening):
+    """Every file outside the guest's own folders and data/telemetry.db (the
+    app's log and call counts) is as it was, byte for byte."""
+    _three_books(world, _h("OWN"), _h("BOTH"))
+    _write_managed(_entry("BOTH"))
+    for sym in ("OWN", "BOTH"):
+        _forecast(MAIN_ROOT, "pharma", 120.0, 0.8, sym)
+        _analysis(MAIN_SCORES, "BUY", "2026-07-08T12:00:00", sym)
+        _filing(MAIN_EVENTS, 1, sym=sym)
+
+    def files() -> dict[str, bytes]:
+        here = {p.as_posix(): p.read_bytes() for p in Path("data").rglob("*") if p.is_file()}
+        there = {str(p): p.read_bytes() for p in (world / "pf").rglob("*") if p.is_file()}
+        return {k: v for k, v in {**here, **there}.items()
+                if not k.startswith(("data/guest/", "data/telemetry.db", str(world / "pf" / GUEST)))}
+    before = files()
+    evening(GUEST)
+    assert files() == before
+
+
+def test_an_unreadable_guest_history_holds_the_top_up_and_says_so(world, evening):
+    """Main's BUY alone must not pass for the newest analysis. The stock is
+    still advised, and the main book never opens the guest's file."""
+    _three_books(world, _h("OWN"))
+    _write_managed(_entry("OTHER"))
+    _analysis(MAIN_SCORES, "BUY", "2026-07-08T12:00:00")
+    GUEST_SCORES.parent.mkdir(parents=True, exist_ok=True)
+    GUEST_SCORES.write_bytes(b"not a database" * 100)
+    own = evening(GUEST)["OWN"]
+    assert own["top_up_wait"] == "latest analysis could not be read"
+    assert own["research"] == "" and any("research verdicts unread" in g for g in own["gaps"])
+    read = evening(MAIN)["OWN"]
+    assert (read["research"], read["top_up_wait"], read["gaps"]) == ("BUY", "", [])

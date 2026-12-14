@@ -775,6 +775,7 @@
     "services/data/fetchers/nse_client.py",
     "services/data/fetchers/nse_disclosures.py",
     "services/data/stores/api_usage.py",
+    "services/data/stores/guest_lane.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py"
    ],
    "lines": 603,
@@ -1813,9 +1814,10 @@
   {
    "imports": [
     "core/config/settings/__init__.py",
-    "core/portfolio/store.py"
+    "core/portfolio/store.py",
+    "services/api/log_buffer.py"
    ],
-   "lines": 82,
+   "lines": 96,
    "owner": "M5.6",
    "path": "core/portfolio/books.py"
   },
@@ -1946,6 +1948,18 @@
   },
   {
    "imports": [
+    "core/events/store.py",
+    "core/portfolio/books.py",
+    "services/data/stores/guest_lane.py",
+    "services/data/stores/score_store.py",
+    "services/data/verdict_store.py"
+   ],
+   "lines": 70,
+   "owner": "M5.6",
+   "path": "core/portfolio/guest_reads.py"
+  },
+  {
+   "imports": [
     "core/portfolio/costs.py",
     "core/portfolio/store.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py",
@@ -2021,6 +2035,7 @@
     "core/portfolio/digest.py",
     "core/portfolio/exit_shadow.py",
     "core/portfolio/explain.py",
+    "core/portfolio/guest_reads.py",
     "core/portfolio/identity_reconcile.py",
     "core/portfolio/narrator.py",
     "core/portfolio/parking.py",
@@ -2036,7 +2051,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 740,
+   "lines": 746,
    "owner": "M5.1",
    "path": "core/portfolio/pipeline.py"
   },
@@ -3316,7 +3331,7 @@
    "imports": [
     "core/config/settings/__init__.py"
    ],
-   "lines": 73,
+   "lines": 80,
    "owner": "M4",
    "path": "services/data/stores/guest_lane.py"
   },
@@ -8417,7 +8432,8 @@
       "core/portfolio/corp_actions.py::sync_corp_actions",
       "core/portfolio/reconcile.py::reconcile",
       "core/portfolio/identity_reconcile.py::plan",
-      "core/portfolio/books.py::is_guest"
+      "core/portfolio/books.py::is_guest",
+      "core/portfolio/guest_reads.py::GuestReads"
      ],
      "config": [
       "portfolio.max_managed_tickers",
@@ -8428,7 +8444,8 @@
       "core/portfolio/reconcile.py",
       "core/portfolio/identity_reconcile.py",
       "core/portfolio/promotion.py",
-      "core/portfolio/books.py"
+      "core/portfolio/books.py",
+      "core/portfolio/guest_reads.py"
      ],
      "id": "M5.6",
      "logic": [
@@ -8484,7 +8501,7 @@
        "children": [
         {
          "children": [],
-         "text": "yes ─► it trades by the main book's switches, and the managed list, the\nre-dives, the event plan and the daily pipeline never see it"
+         "text": "yes ─► it trades by the main book's switches, and the managed list, the\nre-dives, the event plan and the daily pipeline never see it\nits advice reads a stock's forecasts from the main book's reviews when they\ncover it daily, else from its own; the newest analysis and the events of both"
         },
         {
          "children": [],
@@ -8499,6 +8516,7 @@
      "python_files": [
       "core/portfolio/books.py",
       "core/portfolio/corp_actions.py",
+      "core/portfolio/guest_reads.py",
       "core/portfolio/identity_reconcile.py",
       "core/portfolio/promotion.py",
       "core/portfolio/reconcile.py"
@@ -11764,7 +11782,7 @@
   ]
  },
  "stamp": {
-  "commit": "93cdcd268df2c518f77e10d193c99a26efcd8a62",
+  "commit": "f65f96d03df697166ba6a5f585eb971c62b9eea8",
   "uncommitted_code": true
  },
  "stores": [

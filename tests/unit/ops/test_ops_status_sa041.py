@@ -401,6 +401,19 @@ def test_a_capture_three_days_old_on_an_open_issue(world):
     assert reasons == ["ipo SONA: open, and its demand figures stopped at 7 Dec 14:00 IST"]
 
 
+def test_an_open_issue_whose_answers_never_held_a_figure(world):
+    """Judged from the first answer with no total: the fresh ones after it, each
+    different and none with a total, hide nothing."""
+    world.healthy().issue("SONA", None, start="2026-12-04", end="2026-12-14")
+    store = IpoSignalStore(base_dir=str(world.folder / "ipo"))
+    for back in (3, 2, 1, 0):
+        assert store.append(IpoSignalSnapshot(             # an identical one is not stored
+            symbol="SONA", captured_at=utc(NOON - timedelta(days=back, hours=1)), state="open",
+            issue_start="2026-12-04", issue_end="2026-12-14", combined={"qib": float(back)}))
+    assert world.told() == ("AMBER", ["ipo SONA: open, and its demand figures stopped at "
+                                      "7 Dec 11:00 IST"])
+
+
 def test_quiet_twin_an_issues_opening_morning(world):
     world.healthy(ist("2026-12-10T07:30")).issue("SONA", None, start="2026-12-10",
                                                  end="2026-12-14")
@@ -498,6 +511,8 @@ def test_a_balance_last_read_three_days_ago_is_unknown(world):
     verdict, reasons = world.told()
     assert (verdict, reasons) == ("AMBER", ["balance serper: not read in the last 48 h, "
                                             "so unknown"])
+    serper = status.build_status()["budgets"]["balances"][1]     # and the old figure is not shown
+    assert (serper["state"], serper["remaining"], serper["read_at"]) == ("unknown", None, None)
 
 
 def test_a_key_without_a_limit_is_unknown_and_stays_green(world):

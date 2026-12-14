@@ -2,9 +2,9 @@
 
 ## Now
 
-- **FRESH-1 in progress: parts A, B and C built (last: autopilot `1215-0137-p6`, Opus; [receipt](evidence/FRESH-1.md)):**
-  on the branch `story/FRESH-1` (`18e3621b`, not merged, dormant), nothing uncommitted. **Next (Opus): D**, the script that opens the
-  book and the two-book day, tests first, from the receipt's "Next, part D". Owed at the end: the map pages, the full suite,
+- **FRESH-1 in progress: A, B, C built; D designed, not written (last: autopilot `1215-0226-p7`, Opus; [receipt](evidence/FRESH-1.md)):**
+  on the branch `story/FRESH-1` (`dc7e857a`, not merged, dormant), nothing uncommitted. **Next (Opus): write D1**, the script that opens
+  the book, then D2, the two-book day, tests first, from the receipt's "Next, part D". Owed at the end: the map pages, the full suite,
   `autopilot.sh proof main..HEAD`, docs, a fresh review.
 - **Main was pushed 15 Dec 01:01** (35 commits: SA-041, FIX-065, PR-019, HARNESS-5 and records; where an entry below says "push
   pending", this holds). The deploy of 01:37 (these and one records commit) read `SUCCESS` at 01:52:

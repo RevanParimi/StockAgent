@@ -1,7 +1,7 @@
 # HARNESS-5 evidence — only the runner pushes StockAgent's `main`
 
 Card: [HARNESS-5](../stories/HARNESS-5.md). Lane: **light** (a hook in the separate `autopilot`
-repository, no app code). **IN PROGRESS, handed over 14 Dec 2026** (autopilot `1214-1721-p7`, Sonnet 5.5 at high, context budget), five Opus rounds so far (below); not accepted. The code is in the
+repository, no app code). **BUILT, accepted 14 Dec 2026 by its sixth Opus check** (autopilots `1214-1721-p7` and `1214-1800-p8`, Sonnet 5.5 at high); six Opus rounds (below). The code is in the
 `autopilot` repository (public: code and invented data only).
 
 ## Built
@@ -46,7 +46,8 @@ repository, no app code). **IN PROGRESS, handed over 14 Dec 2026** (autopilot `1
 | 2 | saved `push.default`/`remote.*.push`/`mirror` settings; abbreviated `--al`, `--mi`; `$(echo main)`; remote alias; config key case, `GIT_CONFIG_*`; `--no-dry-run` order; xargs; tests not clearing the owner variable | all fixed except `$(echo main)`, `git -C a -C b`, aliases, `env -C` (named in README as not seen) |
 | 3 | checkout/switch earlier on the line changes the branch; `refs/*` patterns; saved settings read as refspecs; `-c` settings count only without a refspec; `--config-env` space form; missing folder; helper errors | fixed, tests first |
 | 4 | a path checkout sets the hint; a folder made on the line; `-on` dry run; saved config after a checkout; remote changed on the line; false refusals of config reads and `story/$ID` | fixed, tests first |
-| 5 | **hint code opens bypasses (code now changed, tests NOT yet written for them):** (1) `git checkout story/A STATE.json && git push` and `checkout -p`; (2) a failed checkout before `;`/`\|\|` (3) `git -C other checkout -b x && git push` (hint not tied to the folder; survives a subshell); (4) `git config --file/-f/--type … push.default matching`; (5) `git config remote.origin.url <StockAgent>`; (6) `bash -c "git checkout main"` (left, named) | code changed after the round: hint kept only for `-b/-c` or main, only in an `&&` chain, only for the same folder, cleared after `( )`; config/url keys matched on any word. Owed: failing-first tests for 1-5, a 6th check |
+| 5 | **hint code opens bypasses (code now changed, tests NOT yet written for them):** (1) `git checkout story/A STATE.json && git push` and `checkout -p`; (2) a failed checkout before `;`/`\|\|` (3) `git -C other checkout -b x && git push` (hint not tied to the folder; survives a subshell); (4) `git config --file/-f/--type … push.default matching`; (5) `git config remote.origin.url <StockAgent>`; (6) `bash -c "git checkout main"` (left, named) | code changed after the round: hint kept only for `-b/-c` or main, only in an `&&` chain, only for the same folder, cleared after `( )`; config/url keys matched on any word. Tests for 1-5 written after the code (so not failing-first, except `cd -`, which failed before its one-line fix); the 6th check proved each fix catches by removing it in a scratch copy |
+| 6 | (1) `)` threw away a `git checkout main` of the line, so `git checkout main && … "$(cat f)" && git push` passed; (2) a main checkout in one folder missed a push from another folder of the worktree; (3) `--m`, `--b`, `--no-dr` one letter short of git's shortest; (4) nested shells do not carry state; (5) a later `;` checkout replaces a main one; (6) `--git-dir` of a worktree, loop variables, `${B:-main}`, `! cmd`; (7) three guards without a test in the allowed direction; (8) `switch --create` falsely refused; (9) README overstated; protocol.md line 98 | 1, 2, 3, 7 fixed, tests first (13 failures before, 77 pass after); 4, 5, 6 named in the README; 8 and `protocol.md` left (below) |
 
 ## Left, named
 
@@ -55,12 +56,18 @@ hook is a guard against mistakes, not against someone trying to get past it (as 
 and a push from a script file are not seen either. Opus's low items: false refusals on the cautious side
 (`git push . HEAD:main`, `-c remote.origin.pushurl=…`).
 
+## Left after round 6
+
+Low, not fixed: `git switch --create` on main is refused when it creates a branch (use `-c`; the message names the way); a push after a checkout of an existing story branch from main is refused by design; `PUSH_COARSE` (the fallback after a parser crash) is quadratic on an 80 KB line and lets `story/X:main` through; `protocol.md` line 98 still says "push only in a job-free window" and CLAUDE.md section 3 (the owner's file) says the same, which a phase can no longer do for `main`. No seventh round: the round-6 fixes are the reviewer's own tested candidate, 77 tests pass, and the code is a guard against mistakes.
+
 ## Rollout
 
 The hook file is live in phases at once (they run it in place); the phase script's `unset` takes effect
 at each phase start. Nothing deploys. This session's own later commands ran under it.
 
-## Handover (autopilot 1214-1721-p7, 14 Dec, at the context budget)
+## Handover (autopilot 1214-1721-p7, 14 Dec, at the context budget) — CLOSED by `1214-1800-p8`
+
+CLOSED: tests for round 5 written, the 6th Opus check done and its fixes made, harness suite and commit in the autopilot repository: see the table and "Left after round 6". What follows is the handover as written.
 
 - **Uncommitted, in `/home/coder/project/autopilot`, branch `main`:** `pretool_bash.py`, `autopilot.sh`
   (one `unset` line), `tests/test_pretool_bash.py` (68 tests pass), `README.md`. `tools/` there is not ours.

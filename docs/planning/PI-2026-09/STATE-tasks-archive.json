@@ -3088,6 +3088,13 @@
       "fields": {
         "sequencing_note": "Routing delegated (owner, 2026-10-13). Placed after FIX-020 at the end of the routed queue, so the owner's product order is unchanged. Revisit trigger: move it ahead before the first sale of a position whose ledger lots sit on both sides of the 12-month line at different prices (needs a lot over 12 months old; the review read no production ledger)."
       }
+    },
+    {
+      "id": "PR-019",
+      "moved": "2026-12-14",
+      "fields": {
+        "sequencing_note": "Edge roadmap, stage 2. Gives PR-014-D1's refusal counts their value in money."
+      }
     }
   ]
 }

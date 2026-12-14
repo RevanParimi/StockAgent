@@ -557,7 +557,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/discovery.py"
    ],
-   "lines": 440,
+   "lines": 465,
    "owner": "M6.4",
    "path": "core/discovery/candidates.py"
   },
@@ -1859,7 +1859,7 @@
     "core/intelligence/regime/state.py",
     "core/portfolio/sizing.py"
    ],
-   "lines": 268,
+   "lines": 288,
    "owner": "M5.4",
    "path": "core/portfolio/deployment.py"
   },
@@ -2018,7 +2018,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 730,
+   "lines": 736,
    "owner": "M5.1",
    "path": "core/portfolio/pipeline.py"
   },
@@ -2066,11 +2066,22 @@
   },
   {
    "imports": [
+    "core/audit/idea_lanes.py",
+    "core/audit/ideas.py",
+    "core/discovery/shelf.py"
+   ],
+   "lines": 310,
+   "owner": "M11.3",
+   "path": "core/portfolio/refusal_cost.py"
+  },
+  {
+   "imports": [
     "core/audit/benchmark.py",
     "core/audit/ideas.py",
     "core/audit/size_yard.py",
     "core/audit/store.py",
     "core/config/settings/__init__.py",
+    "core/discovery/dive_record.py",
     "core/discovery/shadow_shelves.py",
     "core/intelligence/algorithms/indicators/fetcher.py",
     "core/intelligence/rl/nse_calendar.py",
@@ -2081,13 +2092,14 @@
     "core/portfolio/exit_shadow.py",
     "core/portfolio/parking.py",
     "core/portfolio/pricing.py",
+    "core/portfolio/refusal_cost.py",
     "core/portfolio/sizing.py",
     "core/portfolio/store.py",
     "services/data/fetchers/corporate_events.py",
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py"
    ],
-   "lines": 1679,
+   "lines": 1715,
    "owner": "M5.7",
    "path": "core/portfolio/results.py"
   },
@@ -2123,7 +2135,7 @@
     "services/data/stores/record_archive.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 742,
+   "lines": 756,
    "owner": "M5",
    "path": "core/portfolio/store.py"
   },
@@ -10244,23 +10256,29 @@
      "summary": "forecast accuracy against simple baselines"
     },
     {
-     "code": [],
+     "code": [
+      "core/portfolio/refusal_cost.py::scorecard_block"
+     ],
      "config": [],
-     "files": [],
+     "files": [
+      "core/portfolio/refusal_cost.py"
+     ],
      "id": "M11.3",
      "logic": [
       {
        "children": [
         {
          "children": [],
-         "text": "the book against the Nifty, closed trades and exit reasons, red flags,\nevery deep dive against the Nifty, the ideas and holdings against\ncompanies their size, the exit-rule disagreements, and monthly the\nshadow shelves against the live one"
+         "text": "the book against the Nifty, closed trades and exit reasons, red flags,\nevery deep dive against the Nifty, the ideas and holdings against\ncompanies their size, the exit-rule disagreements, and monthly the\nshadow shelves against the live one and what each refusal rule kept out\nof the book (graded from the day of the refusal, beside the ideas bought)"
         }
        ],
        "text": "Built by the portfolio (M5.7) and sent by the weekly review (M9.2)"
       }
      ],
      "name": "Weekly results",
-     "python_files": [],
+     "python_files": [
+      "core/portfolio/refusal_cost.py"
+     ],
      "summary": "the money line, on Sunday (M5.7)"
     },
     {
@@ -11690,8 +11708,8 @@
   ]
  },
  "stamp": {
-  "commit": "485c7222ee4bcd3db3e09f21f721900335ef1eea",
-  "uncommitted_code": false
+  "commit": "0f2c193f2e04d84366ec50001cd2281112a50e88",
+  "uncommitted_code": true
  },
  "stores": [
   {

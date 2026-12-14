@@ -523,6 +523,20 @@ class PortfolioStore:
             logger.error("[PortfolioStore] failed to read digest %s: %s", path, exc)
             return None
 
+    def load_digests(self) -> list[dict]:
+        """Every readable digest, oldest day first. An unreadable file is
+        logged and left out (PR-019 reads the whole record once a month)."""
+        digest_dir = self._dir / "digests"
+        if not digest_dir.exists():
+            return []
+        out: list[dict] = []
+        for path in sorted(digest_dir.glob("*.json")):
+            try:
+                out.append(json.loads(path.read_text(encoding="utf-8")))
+            except (OSError, ValueError) as exc:
+                logger.error("[PortfolioStore] failed to read digest %s: %s", path, exc)
+        return out
+
     def load_latest_digest(self) -> dict | None:
         digest_dir = self._dir / "digests"
         if not digest_dir.exists():

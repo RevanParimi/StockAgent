@@ -946,6 +946,16 @@ watches:
     deadline: 2026-12-21
     action: "STATE pending_production_checks, row FIX-022-W1, has the check and the pass rule."
 
+  - id: PR-019-W1
+    story: PR-019
+    title: "The scorecard of the month's first Sunday carries what the refusals cost"
+    check: manual_confirmation
+    needs: read
+    since: 2027-01-03
+    due: 2027-01-04
+    deadline: 2027-01-10
+    action: "STATE pending_production_checks, row PR-019-W1, has the commands and the pass rule."
+
   - id: FIX-065-W1
     story: FIX-065
     title: "The Saturday paper review grades every idea due on the session's own close"

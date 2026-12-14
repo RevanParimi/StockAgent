@@ -233,6 +233,26 @@ def below_aim(t: Target, *, holdings: int, invested: float, stop: str, outcomes:
             f"aimed for: {why}")
 
 
+def with_not_offered(record: dict | None, kinds: dict[str, str],
+                     whys: dict[str, str]) -> dict | None:
+    """PR-019: the day's record with the shelf ideas the candidate list left
+    off, `not_offered`: [{"symbol", "kind", "why"}], so that what each rule
+    refused can be read back from the digest (core/portfolio/refusal_cost.py).
+    Only ideas with a kind (a shelf idea with a deep dive); the index fund
+    idle cash is parked in is not an idea. None stays None (deployment off);
+    an idea the record already names (it was offered) is not added. The key is
+    always written when a record exists, empty too: its presence marks the day
+    as one whose refusals are all recorded."""
+    if record is None:
+        return None
+    named = {o.get("symbol") for o in record.get("ideas") or []}
+    rows = [{"symbol": str(symbol).strip().upper(), "kind": kind,
+             "why": str(whys.get(symbol, ""))}
+            for symbol, kind in sorted(kinds.items())
+            if kind != "not_an_idea" and str(symbol).strip().upper() not in named]
+    return {**record, "not_offered": rows}
+
+
 def run_record(*, on: date, t: Target, b: Breadth, equity: float, invested_before: float,
                invested_after: float, holdings_before: int, holdings_after: int,
                cash_after: float, outcomes: list[dict], stop: str) -> dict:

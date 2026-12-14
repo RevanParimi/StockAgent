@@ -107,6 +107,11 @@ IST = timezone(timedelta(hours=5, minutes=30))
 # The autopilot's own exits land on the watchlist with this source.
 _NOT_QUALIFYING_SOURCES = ("autopilot",)
 
+# PR-019: the kinds `buy_candidates` writes into its `kinds` argument, one per
+# rule that keeps a shelf idea off the day's candidate list.
+REFUSAL_KINDS = ("not_an_idea", "other_company", "sold", "before_dive", "verdict",
+                 "sector_unnamed", "stale")
+
 
 def _ist_time(stamp) -> datetime | None:
     """A score-history `run_at` (naive UTC ISO) in IST."""
@@ -317,7 +322,8 @@ def buy_candidates(portfolio, on: date, shelf_ideas: list, *,
                    window: pd.DataFrame | None = None,
                    listing: dict | None = None,
                    managed: dict[str, str] | None = None,
-                   sales: Sales | None = None, actions=None) -> tuple[list, dict[str, str]]:
+                   sales: Sales | None = None, actions=None,
+                   kinds: dict[str, str] | None = None) -> tuple[list, dict[str, str]]:
     """(the ideas this portfolio may buy on `on`, {excluded symbol: why}).
 
     `on` is the review session, whose close the trades are booked at: an
@@ -350,10 +356,17 @@ def buy_candidates(portfolio, on: date, shelf_ideas: list, *,
     Readers default to the score history (`get_latest_before`), the EOD
     store and the cached NSE listing, each read only when a watchlist item
     needs it, and the managed file (`managed`), read when there is a fresh
-    shelf idea or a watchlist item to check."""
+    shelf idea or a watchlist item to check.
+
+    PR-019: with `kinds`, each excluded shelf idea's symbol also gets the kind
+    of rule that refused it (`REFUSAL_KINDS`), written where the reason is, so
+    nothing reads the sentence back to learn it. Watchlist items get none (they
+    have no deep dive to grade), nor does a stock already held: if it is sold
+    in the same run it was never a refused idea."""
     from core.portfolio.parking import NOT_AN_IDEA, PARK_SYMBOL
     out: list = []
     excluded: dict[str, str] = {}
+    kinds = {} if kinds is None else kinds
     keys: dict[str, str] | None = None
     sales = sales or Sales()
     held = {h.symbol.strip().upper() for h in portfolio.holdings}
@@ -361,20 +374,30 @@ def buy_candidates(portfolio, on: date, shelf_ideas: list, *,
     for idea in active:
         if idea.symbol.strip().upper() == PARK_SYMBOL:      # FLOOR-1: never a stock idea
             excluded[idea.symbol] = NOT_AN_IDEA
+            kinds[idea.symbol] = "not_an_idea"
             continue
         late = close_before_dive(on, idea)
         is_held = idea.symbol.strip().upper() in held
+
+        def kind(what: str, _symbol=idea.symbol, _held=is_held) -> None:
+            if not _held:       # PR-019: a stock in the book is not a refusal, sold today or not
+                kinds[_symbol] = what
+
         sold = "" if is_held else sales.wait(idea)
         not_a_buy = "" if is_held else verdict_wait(idea)
         wrong = analysis_of_other(idea)
         if wrong:
             excluded[idea.symbol] = wrong
+            kind("other_company")
         elif sold:
             excluded[idea.symbol] = sold
+            kind("sold")
         elif late:
             excluded[idea.symbol] = f"{late}; waits for a review of a later session"
+            kind("before_dive")
         elif not_a_buy:
             excluded[idea.symbol] = not_a_buy
+            kind("verdict")
         elif dive_is_fresh(idea, on):
             if managed is None:
                 managed = _managed_sectors()
@@ -387,6 +410,7 @@ def buy_candidates(portfolio, on: date, shelf_ideas: list, *,
                 if why:
                     excluded[idea.symbol] = (f"sector unnamed: {why}; waits for a re-dive "
                                              "to name it")
+                    kind("sector_unnamed")
                     continue
                 sector = idea.sector
             out.append(idea if sector == idea.sector
@@ -395,6 +419,7 @@ def buy_candidates(portfolio, on: date, shelf_ideas: list, *,
             excluded[idea.symbol] = (
                 f"deep dive of {last_dived(idea)} is older than "
                 f"{settings.DISCOVERY_REDIVE_AFTER_DAYS} days; waits for its re-dive")
+            kind("stale")
     if not settings.DISCOVERY_WATCHLIST_BUYS:
         return out, excluded
 

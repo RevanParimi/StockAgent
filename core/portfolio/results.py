@@ -1003,7 +1003,8 @@ def build_row(*, week: Week, txns: Iterable, points: Iterable[dict],
               executable_rows: Iterable[dict] | None = None,
               conviction_scorecards: Iterable[dict] | None = None,
               active_share_rows: Iterable[dict] | None = None,
-              shadow_shelf_rows: Iterable[dict] | None = None) -> dict:
+              shadow_shelf_rows: Iterable[dict] | None = None,
+              refusal_cost: Callable[[date], dict | None] | None = None) -> dict:
     """The scorecard row for `week` from the user's own ledgers. Facts dated
     after the week are ignored, so a late rebuild describes the week as it was.
     `stock_close_on(symbol, day)` values the holdings that arrived without
@@ -1042,7 +1043,13 @@ def build_row(*, week: Week, txns: Iterable, points: Iterable[dict],
     week ending on the month's first Sunday, the row gains `shadow_shelves`:
     the monthly read of the two shadow shelves against the live shelf and the
     NIFTY 50, from `audit_rows` (core/discovery/shadow_shelves.py). A report:
-    nothing is bought from them."""
+    nothing is bought from them.
+
+    PR-019: with `refusal_cost` (a function of the week's last day) and a week
+    ending on the month's first Sunday, the row gains `refusal_cost`: what
+    each refusal rule kept out of the book did next, beside the ideas bought
+    (core/portfolio/refusal_cost.py). A report: it changes no decision. A
+    failure there leaves the block out and is logged."""
     end = week.sunday
     txns = [t for t in txns if (_day(t.date) or date.max) <= end]
     points = [p for p in points if (_day(p.get("date")) or date.max) <= end]
@@ -1136,6 +1143,15 @@ def build_row(*, week: Week, txns: Iterable, points: Iterable[dict],
                        if str(r["run_date"])[:10] <= end.isoformat()]
         if shadow_rows:
             row["shadow_shelves"] = shadow_read(shadow_rows, audit_rows, as_of=end)
+    if refusal_cost is not None and end.day <= 7:              # the month's first Sunday
+        try:
+            found = refusal_cost(end)
+        except Exception as exc:
+            logger.warning("[results] refusal cost not worked out for %s (non-fatal): %s",
+                           week.key, exc)
+            found = None
+        if found:
+            row["refusal_cost"] = found
     backs = buy_backs(picks)
     row["bought_back"] = {"last_4_weeks": buy_back_summary(
                               backs, week.window_start(BUYBACK_WEEKS), end),
@@ -1373,6 +1389,10 @@ def scorecard_lines(row: dict) -> list[dict]:
     if row.get("size_record"):
         lines.append({"kind": "line", "label": "Against their size",
                       "text": size_line(row["size_record"], IDEA_LINE_TD)})
+    if row.get("refusal_cost"):               # PR-019, monthly
+        from core.portfolio.refusal_cost import line_text as refusal_line
+        lines.append({"kind": "line", "label": "What the refusals cost",
+                      "text": refusal_line(row["refusal_cost"])})
     if row.get("conviction_check"):
         lines.append({"kind": "line", "label": "Conviction check",
                       "text": conviction_line(row["conviction_check"])})
@@ -1599,6 +1619,19 @@ def _shadow_shelf_rows() -> list[dict]:
     return load()
 
 
+def _refusal_cost(store, on: date, panel_on, corp_actions, close_on) -> dict | None:
+    """PR-019's block for `store`'s portfolio: its digests against the deep
+    dives on file, graded from the day of each refusal."""
+    from core.config import settings
+    from core.discovery.dive_record import DiveRecord
+    from core.portfolio import executable
+    from core.portfolio.refusal_cost import scorecard_block
+    return scorecard_block(
+        store.load_digests(), DiveRecord(str(settings.DISCOVERY_DATA_DIR)).dive_rows(),
+        on=on, panel=panel_on or executable.panel_fn(), corp_actions=corp_actions,
+        close_on=close_on)
+
+
 def weekly_scorecard(user_id: str, on: date, *, store=None, audit_store=None,
                      close_on: Callable[[date], float] | None = None,
                      today: date | None = None,
@@ -1671,6 +1704,9 @@ def weekly_scorecard(user_id: str, on: date, *, store=None, audit_store=None,
         shadow_shelf_rows=(_shadow_shelf_rows()
                            if store.user_id == settings.PORTFOLIO_DEFAULT_USER_ID
                            else None),
+        # PR-019: the digests are this portfolio's own; graded here, not stored.
+        refusal_cost=lambda on_day: _refusal_cost(store, on_day, panel_on, corp_actions,
+                                                  close_on),
     )
     if today < week.saturday:
         row["provisional"] = True

@@ -63,12 +63,16 @@ submodules:
   - id: M11.3
     name: Weekly results
     summary: the money line, on Sunday (M5.7)
+    files:
+      - core/portfolio/refusal_cost.py
+    code: ["core/portfolio/refusal_cost.py::scorecard_block"]
     logic: |
       Built by the portfolio (M5.7) and sent by the weekly review (M9.2)
         the book against the Nifty, closed trades and exit reasons, red flags,
         | every deep dive against the Nifty, the ideas and holdings against
         | companies their size, the exit-rule disagreements, and monthly the
-        | shadow shelves against the live one
+        | shadow shelves against the live one and what each refusal rule kept out
+        | of the book (graded from the day of the refusal, beside the ideas bought)
   - id: M11.4
     name: Shadows
     summary: side-by-side records, never acted on

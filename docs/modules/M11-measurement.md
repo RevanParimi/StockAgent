@@ -276,7 +276,7 @@ what the trims drop is archived.
 |---|---|---|
 | `audit_nightly`: grade, size, report, breaches | daily 23:45 (`scheduler.py:544`, `:1547`) | `audit.enabled` |
 | `scorecard_monthly`: scorecard, evidence, email | the 1st, 02:00 (`:312`, `:1705`) | `rl.scorecard_enabled` |
-| Weekly results; conviction check and shadow shelves on the first Sunday | Sunday 18:00 (M9) | the weekly review's |
+| Weekly results; conviction check, shadow shelves and what the refusals cost on the first Sunday | Sunday 18:00 (M9) | the weekly review's |
 | Shadows | with each analysis, review and Saturday discovery run | section 6 |
 | `POST /audit/backfill` (owner, one at a time); `python -m core.audit.cli` | by hand | none |
 | `scripts/missed_risers.py`, `screen_cut.py`, `attribution.py` | by hand, read only | none |

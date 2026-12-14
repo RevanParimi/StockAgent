@@ -249,6 +249,8 @@ def run_post_review_pipeline(review_date: date) -> dict:
         # weights. PR-004: shelf ideas whose deep dive is fresh, plus the
         # user's own watchlist BUYs (core/discovery/candidates.py).
         shelf_ideas: list = []
+        not_offered_kinds: dict[str, str] = {}      # PR-019: why a shelf idea was left off
+        not_offered_why: dict[str, str] = {}
         all_ideas: list = []          # PR-009: any status, for a holding's invalidation level
         try:
             from core.discovery.shelf import (
@@ -278,7 +280,9 @@ def run_post_review_pipeline(review_date: date) -> dict:
             # FIX-029: this portfolio's exits decide what may be bought back.
             shelf_ideas, not_offered = buy_candidates(
                 portfolio, review_date, shelf_ideas,
-                sales=ledger_sales(store.load_transactions(limit=2000)))
+                sales=ledger_sales(store.load_transactions(limit=2000)),
+                kinds=not_offered_kinds)
+            not_offered_why = dict(not_offered)
             if not_offered:
                 logger.info("[portfolio_pipeline] %s: %d buy candidate(s), %d not offered: %s",
                             user_id, len(shelf_ideas), len(not_offered),
@@ -594,7 +598,9 @@ def run_post_review_pipeline(review_date: date) -> dict:
         try:
             digest = build_digest(user_id, review_date, advice, portfolio,
                                   closes, transactions=txns,
-                                  deployment=run_report.get("deployment"),
+                                  deployment=deployment.with_not_offered(
+                                      run_report.get("deployment"), not_offered_kinds,
+                                      not_offered_why),
                                   parking=run_report.get("parking"),
                                   top_ups_skipped=run_report.get("top_ups_skipped"),
                                   not_reviewed=run_report.get("not_reviewed"))

@@ -542,6 +542,15 @@ lock, and marks every exit-rule decision's benchmark `nifty` from the day
 deployment is on (KT section 6), since a plain EXIT's proceeds are then
 reinvested.
 
+**What each rule refused (PR-019).** Besides `ideas` (an outcome for each idea
+the candidate list offered), the day's record carries `not_offered`: each shelf
+idea the candidate list itself left off and the kind of rule that did it
+(`sold`, `before_dive`, `verdict`, `other_company`, `sector_unnamed`,
+`stale`; `core/discovery/candidates.py` fills `kinds` where it writes each
+reason, so nothing reads a sentence back; a stock already held gets none, and
+the key is written, empty too, whenever the day has a record). The monthly scorecard line "What
+the refusals cost" (KT section 7) grades them. Nothing here changes a buy.
+
 ### Idle cash parked in the index (FLOOR-1)
 
 [parking.py](../core/portfolio/parking.py). The owner approved it on 1 Dec 2026

@@ -57,7 +57,8 @@ ideas bought. A report: it changes no buy, sell, size, grade or alert.
   browser step 62 passed (peak 1,461 MB); verdict PASS.
 - `autopilot.sh proof`: see the line below.
 
-Proof: _filled in at the commit_
+Proof: `autopilot.sh proof`: "1 fix(es) in origin/main..HEAD, 0 not proven" (the only fix id in range is FIX-065's; PR-019 is a
+feature, so its tests are proved by the reverts above). Commit `4f7538e4`.
 
 ## Production
 

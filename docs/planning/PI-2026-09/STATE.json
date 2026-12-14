@@ -4521,6 +4521,7 @@
         "PR-016"
       ],
       "review_lane": "light: accepted in its own conversation on the full suite and the guards (AGENTS.md step 4)",
+      "commit": "4f7538e4",
       "sequencing_note": "Edge roadmap, stage 2. The page the owner shows to someone else.",
       "implementation_receipt": null,
       "review_receipt": null,

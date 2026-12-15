@@ -456,10 +456,12 @@ def autopilot_sales() -> dict[str, date]:
     """Each stock's latest exit by the autopilot, across the portfolios the
     scheduler runs. A sale the user made by hand is left out: it says nothing
     about the idea's case. So is a TRIM that leaves shares: the stock is still
-    held, and no re-dive could bring it back."""
+    held, and no re-dive could bring it back. And so is a guest book's sale
+    (FRESH-1): it would put its idea first in the dives the main book buys from."""
+    from core.portfolio import books
     from core.portfolio.store import active_user_ids
     out: dict[str, date] = {}
-    for user_id in active_user_ids():
+    for user_id in books.without_guests(active_user_ids()):
         exits = ledger_sales(PortfolioStore(user_id=user_id).load_transactions(limit=2000))
         for symbol, day in exits.by_autopilot.items():
             out[symbol] = max(day, out.get(symbol, day))
@@ -467,13 +469,15 @@ def autopilot_sales() -> dict[str, date]:
 
 
 def no_longer_held(symbols) -> set[str]:
-    """Those of `symbols` that no portfolio the scheduler runs holds now. No
-    symbols reads no portfolio."""
+    """Those of `symbols` that no portfolio the scheduler runs holds now; a
+    guest book's holding does not count (FRESH-1). No symbols reads no
+    portfolio."""
     symbols = set(symbols)
     if not symbols:
         return set()
+    from core.portfolio import books
     from core.portfolio.store import active_user_ids
-    held = {h.symbol for user_id in active_user_ids()
+    held = {h.symbol for user_id in books.without_guests(active_user_ids())
             for h in PortfolioStore(user_id=user_id).load().holdings}
     return symbols - held
 
@@ -1075,7 +1079,10 @@ class ShelfStore:
         """One-command promote-to-watchlist (spec §6.3): watchlist item with
         source='discovery' + managed-universe promotion (weekly cadence).
         An idea with no sector key named is refused (`sector_unnamed`,
-        FIX-026): the managed record would keep "generic" for good."""
+        FIX-026): the managed record would keep "generic" for good. A guest
+        book's promotion fills its own watchlist only (FRESH-1): the idea stays
+        on the shelf the main book buys from."""
+        from core.portfolio import books
         symbol = symbol.strip().upper()
         shelf = self.load()
         idea = next((i for i in shelf.ideas
@@ -1094,6 +1101,9 @@ class ShelfStore:
             source="discovery",
         )
         PortfolioStore(user_id=user_id).add_watchlist(item)
+        if books.is_guest(user_id):
+            return {"status": "promoted", "symbol": symbol,
+                    "promotion": {**books.NOT_MANAGED, "symbol": symbol}}
         promotion = promote_symbol(symbol, idea.sector, origin="watchlist")
 
         idea.status = "promoted"

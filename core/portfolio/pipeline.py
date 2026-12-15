@@ -23,7 +23,7 @@ from core.portfolio.corp_actions import sync_corp_actions
 from core.portfolio.digest import build_digest, keep_day_record
 from core.portfolio.identity_reconcile import holding_identity_issue, symbol_identity_issue
 from core.portfolio.narrator import narrate
-from core.portfolio import deployment, parking, sizing
+from core.portfolio import books, deployment, guest_reads, parking, sizing
 from core.portfolio.pricing import PriceUnavailableError, session_close
 from core.portfolio.store import PortfolioStore, active_user_ids
 from services.data.fetchers.corporate_events import (
@@ -184,7 +184,11 @@ def gated_decide(signals, holding, risk_profile, *, shelf_ideas, sector_weights,
     return rec, (blocked if enforced else None)
 
 
-def run_post_review_pipeline(review_date: date) -> dict:
+def run_post_review_pipeline(review_date: date, guests: bool = False) -> dict:
+    """Corporate actions, advice, trades, value point, digest and alerts for
+    each book, the main one first. FRESH-1: guest books are left out, and
+    `guests=True` runs them alone (their own job, after the main book's), each
+    stock's reviews, analyses and events read through guest_reads.py."""
     if not settings.ADVISOR_ENABLED:
         return {"status": "disabled"}
     if not is_trading_day(review_date):
@@ -192,6 +196,7 @@ def run_post_review_pipeline(review_date: date) -> dict:
         return {"status": "not_trading_day"}
 
     users = active_user_ids()          # Atlas C3: users-table when enabled, dir-scan when not
+    users = books.guests_of(users) if guests else books.without_guests(users)
     total_advice, escalations = 0, []
     # SA-036 step D: what the run left undone, which each step below catches
     # and logs. The daily review's record reads `partial` from these
@@ -223,6 +228,7 @@ def run_post_review_pipeline(review_date: date) -> dict:
             mcaps[key] = float_mcap_read(symbol)
         return mcaps[key]
 
+    reads = guest_reads.GuestReads() if guests else None      # FRESH-1
     for user_id in users:
         store = PortfolioStore(user_id=user_id)
         # Step 1 — corp-action sync BEFORE any advisor rule (invariant).
@@ -343,9 +349,10 @@ def run_post_review_pipeline(review_date: date) -> dict:
         from core.portfolio.cases import CaseStore
         case_store = (CaseStore(user_id, str(store._dir.parent))
                       if settings.ADVISOR_CASE_WRITE else None)
-        evidence_reader = (exit_shadow.EvidenceReader(all_ideas, corp_actions=corp_records,
-                                                      cases=case_store)
-                           if exit_mode != "legacy" else None)
+        evidence_reader = (exit_shadow.EvidenceReader(
+            all_ideas, corp_actions=corp_records, cases=case_store, event_store=reads,
+            score_records=reads.records if reads else None)
+            if exit_mode != "legacy" else None)
         shadow_rows: list = []
         # PR-007: what the run knew of each holding before it traded, for the
         # plain words. Nothing below reads it back into a decision.
@@ -387,7 +394,8 @@ def run_post_review_pipeline(review_date: date) -> dict:
                     logger.warning("[portfolio_pipeline] OHLCV fetch failed for %s, its stop "
                                    "is the floor and the trailing stop is off: %s",
                                    holding.symbol, exc)
-                pred_store = VerdictStore(holding.symbol, sector=holding.sector)
+                pred_store = (reads.verdicts(holding) if reads else
+                              VerdictStore(holding.symbol, sector=holding.sector))
                 float_cr, mcap_gap = mcap_of(holding.symbol)
                 signals = build_signals(
                     holding, portfolio, review_date, pred_store, calendar, close,
@@ -406,7 +414,9 @@ def run_post_review_pipeline(review_date: date) -> dict:
                 # top-up and the holding's sale rules still run.
                 try:
                     from core.discovery.candidates import top_up_wait
-                    signals.top_up_wait = top_up_wait(holding.symbol, review_date)
+                    signals.top_up_wait = (
+                        top_up_wait(holding.symbol, review_date, reads.latest_before)
+                        if reads else top_up_wait(holding.symbol, review_date))
                 except Exception as exc:
                     logger.warning("[portfolio_pipeline] top-up check failed for %s, no "
                                    "top-up (non-fatal): %s", holding.symbol, exc)
@@ -525,7 +535,7 @@ def run_post_review_pipeline(review_date: date) -> dict:
             try:
                 from core.events.store import EventStore
                 from core.portfolio.cases import retry_invalidation, review_pillars
-                events = EventStore()
+                events = reads or EventStore()
                 records = {str(k).strip().upper(): v for k, v in corp_records.items()}
                 current = store.load()
                 for holding in current.holdings:

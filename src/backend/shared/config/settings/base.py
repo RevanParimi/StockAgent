@@ -909,6 +909,10 @@ PORTFOLIO_MIN_HOLDINGS: int = int(cfg("portfolio.min_holdings", fallback=10))
 PORTFOLIO_TARGET_HOLDINGS: int = int(cfg("portfolio.target_holdings", fallback=12))
 PORTFOLIO_MAX_HOLDINGS: int = int(cfg("portfolio.max_holdings", fallback=15))
 PORTFOLIO_OVERRIDES: dict = dict(cfg("portfolio.overrides", fallback={}) or {})
+# FRESH-1: where the stocks only a guest book holds are read and reviewed.
+GUEST_DATA_DIR: str = cfg("portfolio.guest_data_dir", fallback="data/guest")
+# Minutes into its evening job after which no review or forecast of a guest's stock starts.
+GUEST_REVIEW_BUDGET_MINUTES: int = int(cfg("portfolio.guest_review_budget_minutes", fallback=120))
 # FLOOR-1: idle cash above the floor held in a NIFTY 50 ETF (core/portfolio/parking.py);
 # off unless switched on, per portfolio through portfolio.overrides.
 PORTFOLIO_PARK_IDLE_CASH_IN_INDEX: bool = bool(cfg("portfolio.park_idle_cash_in_index",

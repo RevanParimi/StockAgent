@@ -290,7 +290,9 @@ def sold_out_leaves_managed(watch: Watch) -> Tally:
     whose managed entry follows the holdings (origin held or watchlist).
     Violation: that entry is still enabled while no account holds the stock
     and none lists it on its own watchlist. With any account's file unreadable,
-    who holds what is unknown, so no violation is claimed."""
+    who holds what is unknown, so no violation is claimed. A guest book
+    (FRESH-1) is no account here: the managed list does not follow it."""
+    from core.portfolio import books
     from services.api.log_buffer import read_managed_tickers
     managed = read_managed_tickers()
     if managed is None:
@@ -301,6 +303,8 @@ def sold_out_leaves_managed(watch: Watch) -> Tally:
     sales: list[str] = []
     unreadable: list[str] = []
     for folder in _account_dirs(_portfolio_root()):
+        if books.is_guest(folder.name):
+            continue
         try:
             holds, own, _ = _positions(folder)
             held |= holds

@@ -14,6 +14,7 @@ files:
   - core/intelligence/rl/provenance.py
   - core/intelligence/rl/stores/prediction_store.py
   - core/intelligence/rl/stores/store_inventory.py
+  - services/data/stores/guest_lane.py
   - core/intelligence/rl/stores/store_migration.py
   - core/schemas/feedback.py
   - src/backend/shared/schemas/feedback.py
@@ -109,6 +110,8 @@ submodules:
       | | skipped | failed
       paper=True (discovery's paper lane) ─► the same steps in the paper root: its own
       | lessons, hints and thesis lines there; no weights, shared ledgers, regime or re-forecast
+      guest=True (a stock only a guest book holds) ─► every step, in data/guest/: its own
+      | forecasts, weights, ledgers and score history; the market's regime is read, never moved
   - id: M4.3
     name: Weights and learning mode
     summary: how a miss would change the weights, and whether it does

@@ -231,9 +231,17 @@ submodules:
       - core/portfolio/reconcile.py
       - core/portfolio/identity_reconcile.py
       - core/portfolio/promotion.py
+      - core/portfolio/books.py
+      - core/portfolio/guest_reads.py
+      - services/scheduler/python/guest_book.py
+      - scripts/ops/open_guest_book.py
     code: ["core/portfolio/corp_actions.py::sync_corp_actions", "core/portfolio/reconcile.py::reconcile",
-           "core/portfolio/identity_reconcile.py::plan"]
-    config: [portfolio.max_managed_tickers]
+           "core/portfolio/identity_reconcile.py::plan", "core/portfolio/books.py::is_guest",
+           "core/portfolio/guest_reads.py::GuestReads",
+           "services/scheduler/python/guest_book.py::run_guest_book_day",
+           "scripts/ops/open_guest_book.py::open_book"]
+    config: [portfolio.max_managed_tickers, portfolio.guest_data_dir,
+             portfolio.guest_review_budget_minutes]
     logic: |
       corporate actions (daily, before any advice)
         ? the kind of action
@@ -248,6 +256,16 @@ submodules:
       corrupt portfolio.json ─► quarantined; changes return HTTP 409
       promotion: a held or watched stock ─► managed_tickers.json (cap 60; only watchlist
       | entries are ever evicted; one nobody holds or lists is switched off)
+      ? Is it a guest book? (guest_book.json lies beside its portfolio.json)
+        yes ─► it trades by the main book's switches, and the managed list, the
+        | re-dives, the event plan and the daily pipeline never see it
+        | its advice reads a stock's forecasts from the main book's reviews when they
+        | cover it daily, else from its own; the newest analysis and the events of both
+        | its day is a job of its own at 20:00: events, reviews, missing forecasts, trades;
+        | it runs only once the main book’s run of the day has ended, else it reads failed
+        | opened by the operator with scripts/ops/open_guest_book.py (dry run, then --apply):
+        | 1 crore in cash, the Nifty 50 and Sensex closes kept; refused if the book has anything
+        no ─► it counts like the main book
   - id: M5.8
     name: Plain words
     summary: why each buy, sell and hold, for a reader who is not an expert

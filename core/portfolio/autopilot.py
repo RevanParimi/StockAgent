@@ -76,7 +76,7 @@ from backend.shared.schemas.portfolio import (
     WatchlistItem,
 )
 from backend.shared.pipeline import decision_gate as dg
-from core.portfolio import costs, deployment, parking, sizing
+from core.portfolio import books, costs, deployment, parking, sizing
 from core.portfolio.store import PortfolioStore
 from core.portfolio.identity_reconcile import symbol_identity_issue
 from core.portfolio.pricing import session_close
@@ -713,7 +713,11 @@ def _follow_holdings(portfolio: Portfolio, txns: list[TransactionRecord]) -> dic
     Returns {"released": ..., "to_watchlist": ..., "not_reviewed": [{"symbol",
     "why"}]} (and "error" when the release did not run); a holding named in
     "not_reviewed" has no daily review or monthly forecast. Never raises: the
-    trades stand either way."""
+    trades stand either way. A guest book's run changes nothing here
+    (FRESH-1): the list is the main book's, and a guest's stocks are reviewed
+    apart from it."""
+    if books.is_guest(portfolio.user_id):
+        return {"released": [], "to_watchlist": [], "not_reviewed": []}
     try:
         out = release_unheld(portfolio)
     except Exception as exc:

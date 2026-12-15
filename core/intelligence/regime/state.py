@@ -356,6 +356,22 @@ def label_recorded_for(today: str) -> str | None:
     return state.label
 
 
+def label_read_on(day: str) -> tuple[str, str] | None:
+    """(the sticky label the reviews of `day` took, why it is not established
+    for that day, "" when it is), or None when the state's last update is
+    another day, there is no readable state, or the sticky layer is off: a
+    review then takes its own raw reading. Read-only. A guest book's review
+    (FRESH-1) asks this in place of moving the market's state; a day recorded
+    unavailable gives the label it kept, as the main book's reviews take it."""
+    if not getattr(settings, "RL_REGIME_STICKY_ENABLED", True):
+        return None
+    path = _state_path()
+    state = _read_state(path)
+    if state is None or (_read_last_update(path) or state.since) != day:
+        return None
+    return state.label, _read_unavailable(path)
+
+
 def unrecorded_reason(today: str) -> str:
     """Why `label_recorded_for(today)` is None, as the deployment record
     says it: "market regime unavailable for 2026-10-30: India VIX did not

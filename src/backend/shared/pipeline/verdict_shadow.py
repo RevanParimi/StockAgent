@@ -57,9 +57,12 @@ def log_verdict_shadow(
 
     `sector` enables per-sector threshold calibration in the hard-bind
     analysis; rows written before 2026-07-19 lack it (join those via the
-    managed-ticker registry instead).
+    managed-ticker registry instead). A guest book's analysis (FRESH-1) is
+    logged in the guest's own file: the shelf reads this one back to decide
+    what the main book may buy (`shelf.with_model_verdicts`).
     """
     try:
+        from services.data.stores import guest_lane
         threshold_verdict = verdict_from_composite(composite)
         rec = {
             "ts": datetime.now(timezone.utc).isoformat(),
@@ -72,7 +75,8 @@ def log_verdict_shadow(
             "diverged": threshold_verdict != (llm_verdict or "").strip().upper(),
             "learned_weights_used": learned_weights_used,
         }
-        path = Path(shadow_log) if shadow_log else _SHADOW_LOG
+        path = (Path(shadow_log) if shadow_log
+                else guest_lane.verdict_log() if guest_lane.active() else _SHADOW_LOG)
         path.parent.mkdir(parents=True, exist_ok=True)
         with open(path, "a", encoding="utf-8") as fh:
             fh.write(json.dumps(rec) + "\n")

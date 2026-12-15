@@ -62,6 +62,7 @@ from dataclasses import dataclass
 from datetime import date
 
 from core.config import settings
+from core.portfolio import books
 from core.portfolio.sizing import inr
 
 logger = logging.getLogger(__name__)
@@ -107,8 +108,9 @@ class Breadth:
 def breadth(user_id: str) -> Breadth:
     """`portfolio.*` and `autopilot.deploy_idle_cash`, with any key the
     portfolio's own entry in `portfolio.overrides` sets in their place. Its
-    `deploy_target_invested_pct` replaces only the regimes it names."""
-    own = (settings.PORTFOLIO_OVERRIDES or {}).get(user_id) or {}
+    `deploy_target_invested_pct` replaces only the regimes it names. A guest
+    book reads the main book's entry (FRESH-1)."""
+    own = (settings.PORTFOLIO_OVERRIDES or {}).get(books.rules_id(user_id)) or {}
 
     def pick(key, default):
         value = own.get(key) if isinstance(own, dict) else None

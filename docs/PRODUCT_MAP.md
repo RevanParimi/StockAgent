@@ -37,7 +37,7 @@ PWA, and grades its own advice against the Nifty 50.
 | `tests/` | ~60,700 in 333 test files |
 
 **Surface:** 87 HTTP endpoints and 1 WebSocket across 14 routers, plus 3
-app-level routes · 27 possible scheduled job IDs · 4 native sector graphs and
+app-level routes · 28 possible scheduled job IDs · 4 native sector graphs and
 1 generic graph · 3 LLM tiers · 35 `config.yaml` sections.
 
 **Three switches change what the system may do** (KT section 2): the
@@ -407,6 +407,7 @@ reader filters by date ([RL_DESIGN](RL_DESIGN.md) section 23.1).
 | Idle-cash deployment | `core/portfolio/deployment.py` | Off unless switched on: new positions from the day's buy candidates up to the sticky regime's target invested share (80% calm, 50% RISK_OFF, none in MACRO_CRISIS), a position 3.2% of equity (80% ÷ 25), 20 holdings aimed for and 30 at most, 5 a day; the run's record of what was bought and why the rest was not goes into the digest |
 | Idle cash parked in the index | `core/portfolio/parking.py` | Off unless switched on (on for `primary`, FLOOR-1, 1 Dec 2026): after the day's trades, cash above the ₹10,000 floor is held in NIFTYBEES (a NIFTY 50 ETF) in `Portfolio.parked`, never a holding; every buy sells units first at the same close; RISK_OFF and MACRO_CRISIS keep stocks and the index within the regime's own share; the switch off sells the units. Same close, data gate, surveillance (purchases), costs and dedupe as any trade; the scorecard's trade record leaves its trades out. |
 | The active share, in shadow | `core/portfolio/active_share.py` | FLOOR-2, 1 Dec 2026; trades nothing. For a portfolio that parks its idle cash, one row a review day (`active_share_shadow.jsonl`): a pre-registered rule's target share of equity in stocks (40% to 80%, from 40%, read monthly on the BUY dives' 30-session lead over the NIFTY 50 and the size-matched index, companies only) beside the regime's target, the book, and what it would hold at the target; the weekly scorecard's line "Active share (shadow)". Switching on needs the owner's word. |
+| Guest book | `core/portfolio/books.py`, `guest_reads.py`, `services/data/stores/guest_lane.py`, `services/scheduler/python/guest_book.py` | A second paper portfolio, marked by `guest_book.json` beside it, that trades by the main book's switches and never changes the main book's inputs: its stocks are reviewed in `data/guest/`, its day is the job `guest_book_daily`. Opened by `scripts/ops/open_guest_book.py` (dry run by default) |
 | Sizing | `core/portfolio/sizing.py` | One rule for every autopilot buy: position and sector caps of total equity after the trade and its costs, the cash floor, whole shares counted in paisa, and a new position only inside its shelf idea's entry band and cleared by NSE's surveillance report |
 | Trading costs and tax | `core/portfolio/costs.py` | Each BUY and SELL's charges (STT, stamp, NSE, SEBI, GST, DP) from dated `portfolio.costs` rates, on its ledger row and out of cash; realized P&L gross and net; the per-financial-year capital-gains tax estimate, never taken from cash |
 | Results scorecard | `core/portfolio/results.py` | One row per ISO week from the user's own ledgers: closed round trips, sales graded by the auditor, exit reasons, the money-weighted Nifty comparison (a holding that arrived without cash valued on its arrival day), five predeclared red flags. Stored once per week; `GET /portfolio/scorecard`. The same comparison and closed-trade record feed the portfolio screen through `/portfolio/performance` |
@@ -601,7 +602,7 @@ client (SA-028, stretch).
 ## 15. Time Orchestration
 
 `services/scheduler/python/scheduler.py` (1,531 lines): an APScheduler
-background thread in the process that owns the background work. **27 possible
+background thread in the process that owns the background work. **28 possible
 job IDs**; registration depends on feature gates and valid cron settings, and
 registration is not execution. The KT's
 [job table](TECHNICAL_DESIGN.md#9-scheduled-jobs-and-event-hooks) is the
@@ -629,6 +630,7 @@ reference.
 | 18:30 | `company_events_pm` | Mon–Fri trading days |
 | 19:00 | `ipo_deep_dive` | Daily |
 | 19:00 | `bhavcopy_daily_sync` | Mon–Fri |
+| 20:00 | `guest_book_daily` | Mon–Fri (skipped with no guest book) |
 | 23:00 | `atlas_universe_recompute` | Daily |
 | 23:15 | `atlas_cost_rollup` | Daily |
 | 23:20 | `atlas_retention` | Daily |
@@ -638,6 +640,9 @@ reference.
 
 Not on this list because they are not cron jobs: the startup self-heal, the
 post-review portfolio pipeline and digest, and the outbox drainer.
+
+`guest_book_daily` has no switch in `config.yaml`: it is skipped until an operator opens a
+guest book with `scripts/ops/open_guest_book.py` (section 9).
 
 CLI, `python -m services.scheduler.run_schedule`: `start`, `run-now`,
 `status`, `history`, `latest`, `forecast`, `daily-review`, `feedback-status`,

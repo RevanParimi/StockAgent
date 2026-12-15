@@ -690,6 +690,23 @@ class AutomobileScheduler:
         else:
             logger.info("[Scheduler] Watchdog job disabled (watchdog.enabled=false)")
 
+        # ── Guest books' day (Mon–Fri 20:00 IST, FRESH-1) ───────────────────
+        # After the main book's 16:30 run, the 18:30 events and the 19:00 close
+        # file, before the 23:00 jobs. No switch: with no guest book it is a
+        # gate (services/scheduler/python/guest_book.py).
+        self._add_job(
+            scheduler,
+            func=self._guest_book_job,
+            trigger=CronTrigger(day_of_week="mon-fri", hour=20, minute=0,
+                                timezone="Asia/Kolkata"),
+            id="guest_book_daily",
+            name="Guest books: reviews and trades (FRESH-1)",
+            misfire_grace_time=3600,
+            coalesce=True,
+            replace_existing=True,
+        )
+        logger.info("[Scheduler] Guest book job: Mon-Fri at 8:00 pm IST")
+
         # ── Provider balance read (06:25 IST daily, SA-035 steps A and C) ───
         # OpenRouter's GET /key with the normal key (what is left under the
         # key's limit) and Serper's GET /account (its credits), recorded in
@@ -1280,6 +1297,12 @@ class AutomobileScheduler:
             news_blind=news_blind,
             news_macro_rescued=news_macro_rescued,   # F2 attribution telemetry
         )
+
+    def _guest_book_job(self) -> dict:
+        """FRESH-1: the guest books' reviews, forecasts and trades, apart from
+        the main book's (guest_book.py). Skipped when there is no guest book."""
+        from services.scheduler.python.guest_book import run_guest_book_day
+        return run_guest_book_day()
 
     def _monthly_forecast_job(self) -> dict:
         """

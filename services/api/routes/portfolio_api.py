@@ -40,7 +40,7 @@ from core.config import settings
 from services.api.auth import get_current_user, require_owner
 from backend.sectors.registry import SectorRegistry
 from backend.shared.schemas.portfolio import Holding, TransactionRecord, WatchlistItem
-from core.portfolio import costs, explain, parking, period_view, results
+from core.portfolio import books, costs, explain, parking, period_view, results
 from core.portfolio.autopilot import make_txn_id
 from core.portfolio.identity_reconcile import applied_moves
 from core.portfolio.pipeline import run_post_review_pipeline
@@ -76,6 +76,18 @@ def _explanations(user_id: str, store: PortfolioStore) -> dict[str, dict]:
     except Exception as exc:
         logger.warning("[portfolio_api] explanations unread for a user: %s", exc)
         return {}
+
+
+def _promote(user_id: str, symbol: str, sector: str, origin: str) -> dict:
+    """The managed list follows a user's edit; a guest book's leaves it alone
+    (FRESH-1)."""
+    if books.is_guest(user_id):
+        return {**books.NOT_MANAGED, "symbol": symbol}
+    return promote_symbol(symbol, sector, origin=origin)
+
+
+def _demote(user_id: str, symbol: str) -> bool:
+    return False if books.is_guest(user_id) else demote_symbol(symbol)
 
 
 def _resolve_sector(symbol: str, sector: str | None) -> str:
@@ -306,7 +318,7 @@ async def add_holding(
                 source="manual", note="manual add (fresh capital)", costs=charges)
             store.append_transaction(txn)
             store.save(p)
-    promotion = promote_symbol(symbol, sector, origin="held")
+    promotion = _promote(store.user_id, symbol, sector, origin="held")
     if opens and settings.ADVISOR_CASE_WRITE:
         # PR-005: the investment case, when an analysis or a shelf idea exists,
         # after the response (one reasoning-tier call); never fails the add.
@@ -410,7 +422,7 @@ async def delete_holding(
             raise HTTPException(status_code=404, detail=f"No holding {symbol.upper()}")
     # FIX-032: demote_symbol asks every portfolio, this one included, whether
     # the stock is still held or on a user's own watchlist.
-    demoted = demote_symbol(symbol)
+    demoted = _demote(store.user_id, symbol)
     return {"removed": symbol.upper(), "demoted": demoted,
             "transaction": (txn.model_dump() if txn else None)}
 
@@ -430,7 +442,7 @@ async def add_watchlist(
                 f"'pharma' or 'banking_bfsi' (letters/digits/underscore)."
             ),
         )
-    promotion = promote_symbol(symbol, sector, origin="watchlist")
+    promotion = _promote(user["user_id"], symbol, sector, origin="watchlist")
     item = WatchlistItem(
         symbol=symbol, sector=sector, added=date.today().isoformat(),
         reason=body.reason, source="user",
@@ -448,7 +460,7 @@ async def delete_watchlist(
     if not store.remove_watchlist(symbol):
         raise HTTPException(status_code=404, detail=f"No watchlist entry {symbol.upper()}")
     # FIX-032: demote_symbol asks every portfolio, this one included.
-    return {"removed": symbol.upper(), "demoted": demote_symbol(symbol)}
+    return {"removed": symbol.upper(), "demoted": _demote(store.user_id, symbol)}
 
 
 @router.post("/import-csv", summary="Bulk import holdings from CSV text")
@@ -466,7 +478,7 @@ async def import_csv_endpoint(
     p = _store(user["user_id"]).load()
     for h in p.holdings:
         try:
-            promote_symbol(h.symbol, h.sector, origin="held")
+            _promote(p.user_id, h.symbol, h.sector, origin="held")
         except Exception as exc:
             logger.warning("[portfolio_api] promotion failed for %s: %s", h.symbol, exc)
     return result

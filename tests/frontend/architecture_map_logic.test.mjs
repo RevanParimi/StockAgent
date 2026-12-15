@@ -850,6 +850,31 @@ test('balls touch nothing, every dot stays in its own ball, and no two dots over
   }
 });
 
+test('a file its users pull hard still stays nearer its own ball than any other', () => {
+  // FRESH-1's core/portfolio/books.py, used from beside M8, was drawn past the plane halfway
+  // between M5 and M8. However the model grows, the pull must stop on the file's own side:
+  // each ball gets new files that every file of its nearest neighbour uses.
+  for (const own of GALAXY.balls) {
+    const near = GALAXY.balls.filter((b) => b !== own)
+      .sort((a, b) => apart(a.centre, own.centre) - apart(b.centre, own.centre))[0];
+    const owner = MODEL.files.find((f) => ballOf(f) === own.id).owner;
+    for (const [count, lines] of [[1, 3000], [10, 200]]) {
+      const model = structuredClone(MODEL);
+      const added = Array.from({ length: count }, (_, k) => `pulled/${own.id}_${k}.py`);
+      for (const p of added) model.files.push({ path: p, owner, lines, imports: [] });
+      for (const f of model.files) if (ballOf(f) === near.id) f.imports.push(...added);
+      const galaxy = layoutGalaxy(model);
+      for (const node of galaxy.nodes) {
+        const mine = galaxy.balls.find((b) => b.id === node.cluster);
+        for (const other of galaxy.balls.filter((b) => b !== mine)) {
+          assert.ok(apart(node.pos, mine.centre) < apart(node.pos, other.centre),
+            `${node.path} is nearer ${other.id} (${count} new file(s) in ${own.id} used by ${near.id})`);
+        }
+      }
+    }
+  }
+});
+
 test('balls keep the world’s order: columns left to right, planes top to bottom', () => {
   const flat = MODEL.modules.filter((m) => m.plane !== 'ring' && ball(m.id));
   for (const a of flat) {

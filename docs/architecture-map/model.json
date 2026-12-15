@@ -699,6 +699,7 @@
     "core/discovery/sector_naming.py",
     "core/discovery/universe.py",
     "core/intelligence/rl/nse_calendar.py",
+    "core/portfolio/books.py",
     "core/portfolio/promotion.py",
     "core/portfolio/store.py",
     "services/data/stores/record_archive.py",
@@ -708,7 +709,7 @@
     "src/backend/shared/schemas/discovery.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 1114,
+   "lines": 1124,
    "owner": "M6.3",
    "path": "core/discovery/shelf.py"
   },
@@ -765,6 +766,7 @@
     "core/events/sources.py",
     "core/events/store.py",
     "core/intelligence/rl/agents/event_ingestor.py",
+    "core/portfolio/books.py",
     "core/portfolio/identity_reconcile.py",
     "core/portfolio/store.py",
     "services/api/log_buffer.py",
@@ -773,9 +775,10 @@
     "services/data/fetchers/nse_client.py",
     "services/data/fetchers/nse_disclosures.py",
     "services/data/stores/api_usage.py",
+    "services/data/stores/guest_lane.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py"
    ],
-   "lines": 567,
+   "lines": 603,
    "owner": "M7.1",
    "path": "core/events/feed.py"
   },
@@ -894,7 +897,7 @@
     "core/intelligence/rl/nse_calendar.py",
     "services/data/stores/record_archive.py"
    ],
-   "lines": 422,
+   "lines": 438,
    "owner": "M4.5",
    "path": "core/intelligence/regime/state.py"
   },
@@ -1186,11 +1189,12 @@
    "imports": [
     "core/config/settings/__init__.py",
     "core/schemas/feedback.py",
+    "services/data/stores/guest_lane.py",
     "services/data/stores/record_archive.py",
     "src/backend/shared/schemas/dossier.py",
     "src/backend/shared/schemas/scorecard.py"
    ],
-   "lines": 743,
+   "lines": 745,
    "owner": "M4",
    "path": "core/intelligence/rl/stores/prediction_store.py"
   },
@@ -1247,6 +1251,7 @@
     "services/data/fetchers/close_verifier.py",
     "services/data/fetchers/news.py",
     "services/data/fetchers/nse_market.py",
+    "services/data/stores/guest_lane.py",
     "services/data/stores/log_store.py",
     "services/data/stores/source_health.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py",
@@ -1256,7 +1261,7 @@
     "src/backend/shared/schemas/dossier.py",
     "src/backend/shared/schemas/feedback.py"
    ],
-   "lines": 1973,
+   "lines": 2000,
    "owner": "M4.2",
    "path": "core/intelligence/rl/workflows/daily_review.py"
   },
@@ -1279,19 +1284,20 @@
     "core/schemas/feedback.py",
     "core/schemas/pipeline.py",
     "services/data/fetchers/close_verifier.py",
+    "services/data/stores/guest_lane.py",
     "services/data/stores/log_store.py",
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/pipeline/no_analysis.py"
    ],
-   "lines": 898,
+   "lines": 912,
    "owner": "M4.1",
    "path": "core/intelligence/rl/workflows/generate_forecast.py"
   },
   {
    "imports": [
-    "core/config/settings/__init__.py",
     "core/intelligence/rl/nse_calendar.py",
-    "core/intelligence/seasonal/validator.py"
+    "core/intelligence/seasonal/validator.py",
+    "services/data/stores/guest_lane.py"
    ],
    "lines": 93,
    "owner": "M4.2",
@@ -1705,10 +1711,11 @@
     "core/config/settings/__init__.py",
     "core/ops/watchdog/checks.py",
     "core/ops/watchdog/registry.py",
+    "core/portfolio/books.py",
     "core/portfolio/promotion.py",
     "services/api/log_buffer.py"
    ],
-   "lines": 397,
+   "lines": 401,
    "owner": "M12.1",
    "path": "core/ops/watchdog/watches.py"
   },
@@ -1786,6 +1793,7 @@
     "core/config/settings/__init__.py",
     "core/discovery/shelf.py",
     "core/intelligence/rl/nse_calendar.py",
+    "core/portfolio/books.py",
     "core/portfolio/cases.py",
     "core/portfolio/costs.py",
     "core/portfolio/deployment.py",
@@ -1800,9 +1808,19 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 968,
+   "lines": 972,
    "owner": "M5.3",
    "path": "core/portfolio/autopilot.py"
+  },
+  {
+   "imports": [
+    "core/config/settings/__init__.py",
+    "core/portfolio/store.py",
+    "services/api/log_buffer.py"
+   ],
+   "lines": 96,
+   "owner": "M5.6",
+   "path": "core/portfolio/books.py"
   },
   {
    "imports": [
@@ -1857,9 +1875,10 @@
    "imports": [
     "core/config/settings/__init__.py",
     "core/intelligence/regime/state.py",
+    "core/portfolio/books.py",
     "core/portfolio/sizing.py"
    ],
-   "lines": 288,
+   "lines": 290,
    "owner": "M5.4",
    "path": "core/portfolio/deployment.py"
   },
@@ -1930,6 +1949,18 @@
   },
   {
    "imports": [
+    "core/events/store.py",
+    "core/portfolio/books.py",
+    "services/data/stores/guest_lane.py",
+    "services/data/stores/score_store.py",
+    "services/data/verdict_store.py"
+   ],
+   "lines": 70,
+   "owner": "M5.6",
+   "path": "core/portfolio/guest_reads.py"
+  },
+  {
+   "imports": [
     "core/portfolio/costs.py",
     "core/portfolio/store.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py",
@@ -1964,6 +1995,7 @@
    "imports": [
     "core/config/settings/__init__.py",
     "core/portfolio/autopilot.py",
+    "core/portfolio/books.py",
     "core/portfolio/costs.py",
     "core/portfolio/deployment.py",
     "core/portfolio/plain_words.py",
@@ -1997,12 +2029,14 @@
     "core/portfolio/active_share.py",
     "core/portfolio/advisor.py",
     "core/portfolio/autopilot.py",
+    "core/portfolio/books.py",
     "core/portfolio/cases.py",
     "core/portfolio/corp_actions.py",
     "core/portfolio/deployment.py",
     "core/portfolio/digest.py",
     "core/portfolio/exit_shadow.py",
     "core/portfolio/explain.py",
+    "core/portfolio/guest_reads.py",
     "core/portfolio/identity_reconcile.py",
     "core/portfolio/narrator.py",
     "core/portfolio/parking.py",
@@ -2018,7 +2052,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 736,
+   "lines": 746,
    "owner": "M5.1",
    "path": "core/portfolio/pipeline.py"
   },
@@ -2045,13 +2079,14 @@
   {
    "imports": [
     "core/config/settings/__init__.py",
+    "core/portfolio/books.py",
     "core/portfolio/store.py",
     "services/api/log_buffer.py",
     "src/backend/sectors/registry.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 314,
+   "lines": 320,
    "owner": "M5.6",
    "path": "core/portfolio/promotion.py"
   },
@@ -2475,6 +2510,25 @@
   },
   {
    "imports": [
+    "core/audit/benchmark.py",
+    "core/config/settings/__init__.py",
+    "core/intelligence/rl/nse_calendar.py",
+    "core/portfolio/autopilot.py",
+    "core/portfolio/books.py",
+    "core/portfolio/deployment.py",
+    "core/portfolio/parking.py",
+    "core/portfolio/store.py",
+    "core/utils/atomic_io.py",
+    "services/data/stores/atlas_store.py",
+    "services/data/stores/user_store.py",
+    "src/backend/shared/schemas/portfolio.py"
+   ],
+   "lines": 286,
+   "owner": "M5.6",
+   "path": "scripts/ops/open_guest_book.py"
+  },
+  {
+   "imports": [
     "core/ops/error_backlog.py"
    ],
    "lines": 116,
@@ -2721,6 +2775,7 @@
     "core/discovery/shelf.py",
     "core/intelligence/rl/nse_calendar.py",
     "core/portfolio/autopilot.py",
+    "core/portfolio/books.py",
     "core/portfolio/cases.py",
     "core/portfolio/costs.py",
     "core/portfolio/digest_text.py",
@@ -2737,7 +2792,7 @@
     "src/backend/sectors/registry.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 789,
+   "lines": 801,
    "owner": "M10.1",
    "path": "services/api/routes/portfolio_api.py"
   },
@@ -2791,6 +2846,7 @@
     "core/intelligence/rl/nse_calendar.py",
     "core/intelligence/rl/stores/prediction_store.py",
     "core/intelligence/rl/workflows/generate_forecast.py",
+    "core/portfolio/books.py",
     "core/portfolio/promotion.py",
     "core/portfolio/store.py",
     "core/schemas/feedback.py",
@@ -2816,7 +2872,7 @@
     "src/backend/shared/schemas/dossier.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 4127,
+   "lines": 4130,
    "owner": "M10.4",
    "path": "services/api/routes/ui_data.py"
   },
@@ -3293,6 +3349,14 @@
   },
   {
    "imports": [
+    "core/config/settings/__init__.py"
+   ],
+   "lines": 86,
+   "owner": "M4",
+   "path": "services/data/stores/guest_lane.py"
+  },
+  {
+   "imports": [
     "core/utils/atomic_io.py",
     "services/data/stores/log_store.py"
    ],
@@ -3329,9 +3393,10 @@
    "imports": [
     "core/config/settings/__init__.py",
     "core/schemas/pipeline.py",
+    "services/data/stores/guest_lane.py",
     "services/data/stores/record_archive.py"
    ],
-   "lines": 357,
+   "lines": 359,
    "owner": "M3.1",
    "path": "services/data/stores/score_store.py"
   },
@@ -3355,9 +3420,10 @@
    "imports": [
     "core/intelligence/rl/stores/prediction_store.py",
     "services/data/stores/atlas_store.py",
+    "services/data/stores/guest_lane.py",
     "services/data/stores/record_archive.py"
    ],
-   "lines": 160,
+   "lines": 165,
    "owner": "M1.4",
    "path": "services/data/verdict_store.py"
   },
@@ -3375,11 +3441,34 @@
   },
   {
    "imports": [
+    "core/config/settings/__init__.py",
+    "core/delivery/ops_alerts.py",
+    "core/events/feed.py",
+    "core/intelligence/rl/nse_calendar.py",
+    "core/intelligence/rl/workflows/daily_review.py",
+    "core/intelligence/rl/workflows/generate_forecast.py",
+    "core/intelligence/rl/workflows/review_outcomes.py",
+    "core/portfolio/books.py",
+    "core/portfolio/pipeline.py",
+    "core/portfolio/store.py",
+    "services/data/stores/job_outcomes.py",
+    "services/data/stores/log_store.py",
+    "services/data/verdict_store.py",
+    "services/scheduler/python/job_runs.py",
+    "services/scheduler/python/review_runs.py",
+    "src/backend/shared/pipeline/no_analysis.py"
+   ],
+   "lines": 252,
+   "owner": "M5.6",
+   "path": "services/scheduler/python/guest_book.py"
+  },
+  {
+   "imports": [
     "core/ops/watchdog/after_job.py",
     "core/ops/witness.py",
     "services/data/stores/job_outcomes.py"
    ],
-   "lines": 223,
+   "lines": 224,
    "owner": "M1.2",
    "path": "services/scheduler/python/job_runs.py"
   },
@@ -3444,13 +3533,14 @@
     "services/data/stores/atlas_store.py",
     "services/data/stores/log_store.py",
     "services/data/stores/score_store.py",
+    "services/scheduler/python/guest_book.py",
     "services/scheduler/python/job_runs.py",
     "services/scheduler/python/review_runs.py",
     "src/backend/shared/config/settings/__init__.py",
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/pipeline/no_analysis.py"
    ],
-   "lines": 2163,
+   "lines": 2186,
    "owner": "M1.2",
    "path": "services/scheduler/python/scheduler.py"
   },
@@ -3805,7 +3895,7 @@
    "imports": [
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 1284,
+   "lines": 1288,
    "owner": "M1.3",
    "path": "src/backend/shared/config/settings/base.py"
   },
@@ -3926,6 +4016,7 @@
     "services/data/stores/analysis_failures.py",
     "services/data/stores/api_usage.py",
     "services/data/stores/data_health.py",
+    "services/data/stores/guest_lane.py",
     "services/data/stores/log_store.py",
     "services/data/stores/score_store.py",
     "src/backend/shared/clients/llm_client.py",
@@ -3942,7 +4033,7 @@
     "src/backend/shared/prompts/orchestrator.py",
     "src/backend/shared/schemas/pipeline.py"
    ],
-   "lines": 846,
+   "lines": 849,
    "owner": "M3.1",
    "path": "src/backend/shared/pipeline/base_orchestrator.py"
   },
@@ -3996,9 +4087,10 @@
   },
   {
    "imports": [
+    "services/data/stores/guest_lane.py",
     "src/backend/shared/config/settings/__init__.py"
    ],
-   "lines": 87,
+   "lines": 91,
    "owner": "M11.4",
    "path": "src/backend/shared/pipeline/verdict_shadow.py"
   },
@@ -4537,6 +4629,57 @@
     ],
     "time": "10:00",
     "when": "Saturday"
+   },
+   "timezone": "Asia/Kolkata"
+  },
+  {
+   "cron": {
+    "day_of_week": "mon-fri",
+    "hour": "20",
+    "minute": "0"
+   },
+   "does": "a guest book’s events, reviews, forecasts and trades, after the main book’s",
+   "flows": [
+    "M7>M5",
+    "M2>M3",
+    "M3>M4",
+    "M4>M5",
+    "M5>M9",
+    "M9>ext.user"
+   ],
+   "gates": [],
+   "handler": "_guest_book_job",
+   "id": "guest_book_daily",
+   "lights": [
+    "M5.6",
+    "M4.2",
+    "M4.1",
+    "M2.2",
+    "M3",
+    "M5.1",
+    "M5.2",
+    "M5.3",
+    "M5.4",
+    "M5.5",
+    "M5.7",
+    "M7.1",
+    "M9.3",
+    "ext.user",
+    "S.portfolio",
+    "S.cases",
+    "S.advice",
+    "S.history"
+   ],
+   "module": "M5.6",
+   "name": "Guest books: reviews and trades (FRESH-1)",
+   "schedule": {
+    "group": "daily",
+    "sort": [
+     20,
+     0
+    ],
+    "time": "20:00",
+    "when": "Mon–Fri"
    },
    "timezone": "Asia/Kolkata"
   },
@@ -6995,6 +7138,7 @@
     "core/intelligence/rl/provenance.py",
     "core/intelligence/rl/stores/prediction_store.py",
     "core/intelligence/rl/stores/store_inventory.py",
+    "services/data/stores/guest_lane.py",
     "core/intelligence/rl/stores/store_migration.py",
     "core/schemas/feedback.py",
     "src/backend/shared/schemas/feedback.py"
@@ -7014,6 +7158,7 @@
     "core/intelligence/rl/stores/store_migration.py",
     "core/intelligence/rl/workflows/__init__.py",
     "core/schemas/feedback.py",
+    "services/data/stores/guest_lane.py",
     "src/backend/shared/schemas/feedback.py"
    ],
    "short": "Learning",
@@ -7323,6 +7468,10 @@
       {
        "children": [],
        "text": "paper=True (discovery's paper lane) ─► the same steps in the paper root: its own\nlessons, hints and thesis lines there; no weights, shared ledgers, regime or re-forecast"
+      },
+      {
+       "children": [],
+       "text": "guest=True (a stock only a guest book holds) ─► every step, in data/guest/: its own\nforecasts, weights, ledgers and score history; the market's regime is read, never moved"
       }
      ],
      "name": "Daily review",
@@ -8378,16 +8527,26 @@
      "code": [
       "core/portfolio/corp_actions.py::sync_corp_actions",
       "core/portfolio/reconcile.py::reconcile",
-      "core/portfolio/identity_reconcile.py::plan"
+      "core/portfolio/identity_reconcile.py::plan",
+      "core/portfolio/books.py::is_guest",
+      "core/portfolio/guest_reads.py::GuestReads",
+      "services/scheduler/python/guest_book.py::run_guest_book_day",
+      "scripts/ops/open_guest_book.py::open_book"
      ],
      "config": [
-      "portfolio.max_managed_tickers"
+      "portfolio.max_managed_tickers",
+      "portfolio.guest_data_dir",
+      "portfolio.guest_review_budget_minutes"
      ],
      "files": [
       "core/portfolio/corp_actions.py",
       "core/portfolio/reconcile.py",
       "core/portfolio/identity_reconcile.py",
-      "core/portfolio/promotion.py"
+      "core/portfolio/promotion.py",
+      "core/portfolio/books.py",
+      "core/portfolio/guest_reads.py",
+      "services/scheduler/python/guest_book.py",
+      "scripts/ops/open_guest_book.py"
      ],
      "id": "M5.6",
      "logic": [
@@ -8438,14 +8597,32 @@
       {
        "children": [],
        "text": "promotion: a held or watched stock ─► managed_tickers.json (cap 60; only watchlist\nentries are ever evicted; one nobody holds or lists is switched off)"
+      },
+      {
+       "children": [
+        {
+         "children": [],
+         "text": "yes ─► it trades by the main book's switches, and the managed list, the\nre-dives, the event plan and the daily pipeline never see it\nits advice reads a stock's forecasts from the main book's reviews when they\ncover it daily, else from its own; the newest analysis and the events of both\nits day is a job of its own at 20:00: events, reviews, missing forecasts, trades;\nit runs only once the main book’s run of the day has ended, else it reads failed\nopened by the operator with scripts/ops/open_guest_book.py (dry run, then --apply):\n1 crore in cash, the Nifty 50 and Sensex closes kept; refused if the book has anything"
+        },
+        {
+         "children": [],
+         "text": "no ─► it counts like the main book"
+        }
+       ],
+       "kind": "decision",
+       "text": "Is it a guest book? (guest_book.json lies beside its portfolio.json)"
       }
      ],
      "name": "Integrity guards",
      "python_files": [
+      "core/portfolio/books.py",
       "core/portfolio/corp_actions.py",
+      "core/portfolio/guest_reads.py",
       "core/portfolio/identity_reconcile.py",
       "core/portfolio/promotion.py",
-      "core/portfolio/reconcile.py"
+      "core/portfolio/reconcile.py",
+      "scripts/ops/open_guest_book.py",
+      "services/scheduler/python/guest_book.py"
      ],
      "summary": "corporate actions, reconciliation, identity, promotion"
     },
@@ -11708,8 +11885,8 @@
   ]
  },
  "stamp": {
-  "commit": "0f2c193f2e04d84366ec50001cd2281112a50e88",
-  "uncommitted_code": true
+  "commit": "98417d31a8f82db128f77d77955f7ad9a62c6d25",
+  "uncommitted_code": false
  },
  "stores": [
   {
@@ -12854,6 +13031,18 @@
    "default_source": "config.yaml",
    "env": null,
    "key": "portfolio.active_share_shadow"
+  },
+  {
+   "default": "data/guest",
+   "default_source": "config.yaml",
+   "env": null,
+   "key": "portfolio.guest_data_dir"
+  },
+  {
+   "default": 120,
+   "default_source": "config.yaml",
+   "env": null,
+   "key": "portfolio.guest_review_budget_minutes"
   },
   {
    "default": 30,

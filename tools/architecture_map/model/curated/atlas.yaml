@@ -99,6 +99,7 @@ money:
     - {group: books, part: M5.6, line: "reconcile (daily)"}
     - {group: books, part: M5.6, line: "identity reconcile"}
     - {group: books, part: M5.6, line: "corrupt portfolio.json"}
+    - {group: books, part: M5.6, line: "Is it a guest book?"}
     - {group: grade, part: M4.1, line: "generate_forecast("}
     - {group: grade, part: M4.2, line: "Step 1   find"}
     - {group: grade, part: M4.2, line: "Step 2   actual"}
@@ -142,6 +143,7 @@ money:
     - {part: M4.2, line: "Step 9", why: checks the seasonal calendar; it grades no forecast row}
     - {part: M4.2, line: "Outcome:", why: names how a review ends}
     - {part: M4.2, line: "paper=True", why: the paper lane writes no learning and buys nothing}
+    - {part: M4.2, line: "guest=True", why: "the same steps as above, on files of its own"}
     - {part: M5.3, line: "a new position ─►", why: the case's own rules are M5.5's}
     - {part: M5.3, line: "the managed list follows", under: 2, why: keeps the review's list in step; it books no trade}
     - {part: M5.6, line: "promotion:", why: keeps the review's list in step; it books no trade}

@@ -65,11 +65,12 @@ StockAgent-main/
 │   │                              #  price-integrity gate)
 │   └── scheduler/
 │       └── python/
-│           ├── scheduler.py       # APScheduler BackgroundScheduler — all 27 jobs (Jobs 16-18 =
+│           ├── scheduler.py       # APScheduler BackgroundScheduler — all 28 jobs (Jobs 16-18 =
 │           │                      #  Atlas universe/cost-rollup/retention, dormant until ATLAS_ENABLED)
 │           │                      # (see docs/ARCHITECTURE.md §3 for the full schedule table)
 │           ├── job_runs.py        # the wrapper every job runs through: records each run's
 │           │                      #  outcome (ok/partial/failed/skipped_by_gate) · JOB_IDS
+│           ├── guest_book.py      # FRESH-1: the guest books' 20:00 job (reviews, forecasts, trades)
 │           └── review_runs.py     # the daily review's run record, whoever ran it: the 16:30
 │                                  #  job's, and manual reruns (the two routes, the self-heal)
 │                                  #  merged into the session's record
@@ -1037,6 +1038,7 @@ All paths verified to exist. Paths are relative to project root.
 | `core/ops/watchdog/` | **The watchdog.** Reads `config/milestones.yaml` — the authoritative registry of dated milestones and standing invariants — runs named checks, and notifies the owner alone on transitions (`emit_owner_alerts`). `registry.py` loads/validates, `checks.py` probes state, `prep.py` auto-runs safe idempotent preparation, `engine.py` is the pure escalation ladder, `runner.py` wires it to state + delivery |
 | `core/ops/status.py` | **The production status.** `build_status()`: one verdict (GREEN, AMBER or RED) with its reasons, from the job runs, source counts, balance readings, file dates, the last restore drill and the watchdog's open alerts. Writes nothing (`telemetry.db` read-only), a part it cannot read is AMBER, no private value leaves. Limits: `ops.status` and `watchdog.degradation` |
 | `scripts/ops/fetch_status.py` | Asks `GET /ops/status` with `OPS_BASE_URL` and `OPS_READ_TOKEN` and prints a summary, or `--json`; exit 0 GREEN, 1 AMBER, 2 RED, 3 no answer. Standard library only; runbook `docs/modules/M12-status-runbook.md` |
+| `scripts/ops/open_guest_book.py` | Opens the guest book (FRESH-1): a second paper portfolio of ₹1 crore on an existing empty account, named by `GUEST_BOOK_EMAIL` or a prompt. Dry run by default, `--apply` writes the marker with the index baseline, one DEPOSIT row and the cash; exit 0 done, 1 a write failed, 2 refused with every reason |
 | `core/ops/error_backlog.py` | **The operations backlog.** Groups `telemetry.db` `app_logs` rows into issues by a deterministic fingerprint (normalised template of source, logger, message), keeps first/last seen, counts, run ids and a lifecycle (new/regressed/spiking/quiet; acknowledged/fixed/wontfix, fix verified by archive coverage; a fix time the recorded occurrences already contradict, a future one, or one without a UTC offset is refused) in `error_issues`, with bounded retention; a pruned or re-triaged row is first copied into `error_issues_archive`. Read and triaged at `/ops/errors`; `scripts/prod_errors.py` prints it; the `error_backlog_triaged` watchdog invariant warns the owner daily while an issue needs triage |
 | `services/data/stores/score_store.py` | SQLite score history (read/write/delta/range queries). One row per completed analysis, written only by `BaseSectorOrchestrator._record_score_history`; `agent_scores` holds `{raw, weight, weighted}` per agent. List-shaped readers filter with `ui_data._only_visible` (`_shared_symbols`: built-in universe, managed list, active shelf ideas; `_visible_symbols`: plus the viewer's holdings and watchlist) |
 | `services/background/macro_news_cache.py` | Daily macro news cache read/write |

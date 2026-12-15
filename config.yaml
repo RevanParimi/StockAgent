@@ -615,6 +615,10 @@ lenses:
 # =============================================================================
 portfolio:
   data_dir: "data/portfolio"     # per-user roots: data/portfolio/<user_id>/
+  guest_data_dir: "data/guest"   # FRESH-1: a guest book's own stocks: events, reviews, forecasts, scores
+  # FRESH-1: the guest books' 20:00 job starts no review or forecast after this
+  # many minutes, so its trades are done before the 23:00 jobs.
+  guest_review_budget_minutes: 120
   default_user_id: "primary"     # single-user launch; per-user layout from day one
   # Auto-promotion cap: every holding needs its daily review, and a holding
   # beyond the cap has none, so no sale. 30 holdings and the 16 original

@@ -73,7 +73,7 @@ from typing import Callable
 
 from backend.shared.schemas.portfolio import Holding, TradeCosts, TransactionRecord
 from core.config import settings
-from core.portfolio import costs, sizing
+from core.portfolio import books, costs, sizing
 
 logger = logging.getLogger(__name__)
 
@@ -92,8 +92,8 @@ TRIGGER = "park_idle_cash"
 
 def switched_on(user_id: str) -> bool:
     """`portfolio.park_idle_cash_in_index`, or the portfolio's own entry in
-    `portfolio.overrides`."""
-    own = (settings.PORTFOLIO_OVERRIDES or {}).get(user_id) or {}
+    `portfolio.overrides` (a guest book reads the main book's, FRESH-1)."""
+    own = (settings.PORTFOLIO_OVERRIDES or {}).get(books.rules_id(user_id)) or {}
     value = own.get("park_idle_cash_in_index") if isinstance(own, dict) else None
     return bool(settings.PORTFOLIO_PARK_IDLE_CASH_IN_INDEX if value is None else value)
 

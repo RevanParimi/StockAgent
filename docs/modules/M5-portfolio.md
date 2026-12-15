@@ -153,6 +153,8 @@ account on 2 Dec **[M]**; growth is an estimate from rows a day times bytes a ro
   not from the cache the 19:00 job writes. Each run also rewrites `data/market_cache/corporate_events.json`
   (`services/data/fetchers/corporate_events.py:25`; `pipeline.py:317`), a cache of what was read.
 
+**A guest book (added 15 Dec 2026; no account is one until the opening script is run) [C].** Its folder is like any other, with one file more, `guest_book.json`: its existence makes the book a guest (`core/portfolio/books.py`), and inside are the day it was opened, its capital and the two index closes it is measured from. What the product learns about a stock only a guest holds lies in `data/guest/` (`predictions/`, `scores.db`, `events/`, `verdict_shadow.jsonl`), not in the folders above: [technical design, "A guest book"](../TECHNICAL_DESIGN.md#a-guest-book).
+
 **A second account folder, with no `portfolio.json`.** The pipeline logs `users=2` on every run
 **[M]**, because `active_user_ids` takes the users table when Atlas is on (`store.py:728`;
 `atlas.enabled` is true in `config.yaml`) **[C]**. The second is a member account with no holdings: its
@@ -227,6 +229,7 @@ transactions, advice, switch or value-history files) are never removed and hold 
 | Job or trigger | Time (IST) | What M5 does |
 |---|---|---|
 | `rl_daily_review` | Mon to Fri 16:30 | After the reviews, `run_post_review_pipeline(D)` (`scheduler.py:1179`) for each account: section 1.1 |
+| `guest_book_daily` (15 Dec 2026) | Mon to Fri 20:00 | The same pipeline for guest books alone (`guests=True`), once the 16:30 run of the day has ended, after their own events, reviews and missing forecasts (`services/scheduler/python/guest_book.py`). With no guest book: skipped |
 | `POST /portfolio/run-advisor` | on demand | The same pipeline for a date; refuses a future date and one whose close (15:30) has not come (`portfolio_api.py:579-615`) |
 | `POST /scheduler/daily-review` and the backfill | on demand | The reviews, then the pipeline for the last date (`scheduler_api.py:261`) |
 | Startup self-heal | at a start | Reviews only; the pipeline reads `not_run` (`workflows/review_outcomes.py:65-67`) |
@@ -235,7 +238,7 @@ transactions, advice, switch or value-history files) are never removed and hold 
 | `audit_nightly` | daily 23:45 | The auditor grades advice, switch pairs and alerts from these files (M11) |
 | `morning_brief` | Mon to Fri 08:50 | M9 reads the latest digest and the cases |
 | A manual add or the CSV import | on demand | `POST /portfolio/holdings`, `/import-csv`, `/deposit`: a ledger row each; a manual add with an analysis also writes a case |
-| Operator scripts | on demand | `scripts/backfill_cases.py` (PR-005), `scripts/explain_trades.py` (PR-007), `scripts/seed_autopilot.py`, `identity_reconcile plan` and `apply` |
+| Operator scripts | on demand | `scripts/backfill_cases.py` (PR-005), `scripts/explain_trades.py` (PR-007), `scripts/seed_autopilot.py`, `identity_reconcile plan` and `apply`, `scripts/ops/open_guest_book.py` (opens a guest book; a dry run without `--apply`) |
 
 **There is no separate clock for the money**: a weekday holiday still fires the job, with D the last
 trading day (B-152).
@@ -271,6 +274,8 @@ environment variable (`cfg(..., env=)`: `ADVISOR_ENABLED`, `AUTOPILOT_ENABLED`, 
 | `portfolio.park_min_trade_inr` | 25,000 | 25,000 | a smaller index trade waits |
 | `portfolio.active_share_shadow` | true | true | FLOOR-2 rows, for an account that parks cash; off stops the rows |
 | `portfolio.max_managed_tickers` | 40 | **60** | the cap on enabled entries; a holding the cap keeps out gets no daily review or forecast (`TECHNICAL_DESIGN.md:2283-2287`). The pipeline still advises every holding with a close (`pipeline.py:360-423`), and the stop, the trailing stop and `case_broken` read the price (`advisor.py:837-857`), so a held stock can still be sold; its ADDs stay blocked without a forecast (M4 deep dive) |
+| `portfolio.guest_data_dir` | `data/guest` | the same | where the stocks only a guest book holds are read and reviewed |
+| `portfolio.guest_review_budget_minutes` | 120 | 120 | minutes into the 20:00 job after which no review or forecast of a guest's stock starts; its trades still run |
 | `portfolio.costs`, `portfolio.tax` | `{}` | dated `as_of: 2026-10-31` | the charges taken from cash with each trade; the tax estimate shown, never taken |
 | `atlas.retention.value_history_cap` | 400 | 400 | the trim point |
 | `audit.horizons_td`, `switch_lane_enabled` | 10, 30, 60; true | the same | the auditor's grading of these files (`config.yaml:1150`, `:1162`) |

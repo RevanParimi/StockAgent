@@ -58,6 +58,11 @@ rl_daily_review:
   does: "grades the previous session (T−1), then the portfolio (M5.1)"
   lights: [M4.2, M4.5, M2.1, M2.2, M3, M5.1, M5.2, M5.3, M5.4, M5.5, M5.6, M5.7, M5.8, M6.4, M7.1, M9.3, ext.user, S.predictions, S.regime, S.shelf, S.portfolio, S.managed, S.cases, S.advice, S.exit_shadow, S.history, S.explanations]
   flows: ["M2>M3", "M3>M4", "M4>M5", "M3>M5", "M6>M5", "M7>M5", "M2>M5", "M5>M9", "M9>ext.user"]
+guest_book_daily:
+  module: M5.6
+  does: "a guest book’s events, reviews, forecasts and trades, after the main book’s"
+  lights: [M5.6, M4.2, M4.1, M2.2, M3, M5.1, M5.2, M5.3, M5.4, M5.5, M5.7, M7.1, M9.3, ext.user, S.portfolio, S.cases, S.advice, S.history]
+  flows: ["M7>M5", "M2>M3", "M3>M4", "M4>M5", "M5>M9", "M9>ext.user"]
 bhavcopy_daily_sync:
   module: M2.1
   does: "NSE end-of-day file for all stocks, then NSE's corporate-action list"

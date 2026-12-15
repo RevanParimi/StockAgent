@@ -33,7 +33,7 @@ from pathlib import Path
 
 from core.config import settings
 from core.schemas.pipeline import FinalReport
-from services.data.stores import record_archive
+from services.data.stores import guest_lane, record_archive
 
 logger = logging.getLogger(__name__)
 
@@ -63,11 +63,13 @@ class ScoreStore:
     """
     Thread-safe SQLite wrapper for persisting FinalReport outputs.
 
-    The database file is created automatically if it doesn't exist.
+    The database file is created automatically if it doesn't exist. With no
+    `db_path` it is settings.SCORE_DB_PATH, or the guest's own inside a guest
+    book's review (guest_lane.py).
     """
 
-    def __init__(self, db_path: str = settings.SCORE_DB_PATH) -> None:
-        self._db_path = Path(db_path)
+    def __init__(self, db_path: str | None = None) -> None:
+        self._db_path = Path(db_path or guest_lane.scores_path())
         self._db_path.parent.mkdir(parents=True, exist_ok=True)
         self._init_db()
 

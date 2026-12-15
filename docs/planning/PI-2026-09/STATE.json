@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "pi": "PI-2026-09",
-  "updated_at": "2026-12-15",
+  "updated_at": "2026-12-16",
   "baseline_commit": "9a805878ed19c0cda7833d5b897ac05ee407436d",
   "audit": {
     "status": "complete",
@@ -10,7 +10,7 @@
   },
   "active_task": "PORT-UI-3",
   "next_task": "PORT-UI-3",
-  "next_phase": "PORT-UI-3 in progress (light; Sonnet built part, Opus check owed): read evidence/PORT-UI-3-resume.md first; code is UNCOMMITTED on main. Next: fix the browser test file (no_invented_figures.test.mjs fails to run), screenshots, B-285, docs, Opus check, suite, proof, commit. Then FRESH-1-R1, SA-041 rollout, PORT-UI-4, ALERT-1, FIX-066 to 068.",
+  "next_phase": "PORT-UI-3 in progress (light; Sonnet built, Opus check ran, fixes after it need an Opus re-check): read evidence/PORT-UI-3-resume.md first; ALL code UNCOMMITTED on main (staged). Next: Opus re-check of the post-check fixes, map regenerate, browser file, guarded suite, proof, receipt, watch, commit. Then FRESH-1-R1, SA-041 rollout, PORT-UI-4, ALERT-1, FIX-066 to 068.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "B-103-W1", "story": "B-103", "due_ist": "Wed 30 Dec 2026 (the owner, 10 Dec 2026: \"check somewhere at 30 or 31st December\"); deadline Thu 31 Dec 2026 18:00 IST, before the 23:00 holiday refetch", "status": "pending", "check": "Read-only, at the owner's standing word (CLAUDE.md section 9): (a) has NSE published its 2027 trading holidays (nseindia.com holiday page or its API); (b) production's data/nse_holidays.json '2027' entry, by count of dates (6 = only the fixed national dates). Pass: the list is published and the decision-path card adding it to the built-in list (B-103's fix) is queued, or the file already holds the moveable dates. Not published by 31 Dec: record it, and B-103's 1 Jan trigger makes the card.", "trigger": "The owner, 10 Dec 2026, answering HANDOFF 'Waits for you'", "record_in": "docs/planning/PI-2026-09/BACKLOG.md (B-103)"},

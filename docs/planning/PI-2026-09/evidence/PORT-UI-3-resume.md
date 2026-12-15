@@ -1,22 +1,24 @@
-# PORT-UI-3 resume (autopilot 1216-0112-p4, Sonnet; context budget hit, built part way)
+# PORT-UI-3 resume (autopilot 1216-0122-p5, Sonnet; handover at the context budget)
 
-Branch main, **the code is uncommitted** (15 files in the tree; commit after checks): new `core/portfolio/compare_view.py`
-and `src/frontend/prototypes/portfolio-compare.jsx`; edits to `period_view.py` (size_equivalent, Saturday = Friday close),
-`portfolio_api.py` (`_sensex` seam, `compare` key), `portfolio.jsx` (answer card, chart, matrix, `MoneyCard`, plain labels in
-before/after), `styles.css` (`pf-cmp-*` at the end), `index.html`, `sw.js` v21; unit tests: `test_compare_view_portui3.py`
-(15 pass), +2 Saturday tests (seen failing first), four files patch `papi._sensex`; `no_invented_figures.test.mjs`
-rewritten for the new screen: **it does not run yet** (`node --test` says 1 file-level failure; `node --check` is clean).
+Branch main. **All code uncommitted** (staged; new: `core/portfolio/compare_view.py`,
+`src/frontend/prototypes/portfolio-compare.jsx`, `tests/unit/test_compare_view_portui3.py`,
+`tests/unit/test_settled_closes_b285.py`). Records: commit explicit paths only.
 
-Done: server comparison (4 periods 1W/1M/3M/Start, lines you/nifty/sensex/size, last point = matrix cell =
-`results.vs_nifty`, a test), Saturday close fix, frontend written, unit tests green.
+Done this phase: browser file runs, **57/57 pass** before the fixes below (fixed: test order, phone sideways
+scroll of the matrix, crosshair line swallowing dot taps, wording); screenshots seen (phone/PC, light/dark, fine);
+**B-285** (`settled_closes.json`, portfolio_api.py ~l.120-215, 7 tests seen failing first); docs (TECHNICAL_DESIGN,
+UI_SPEC, guide 11-V, M5.7, stores.yaml S.settled_closes, atlas lines 14, BACKLOG B-292..B-294); map regenerated,
+viewer and Atlas rebuilt; Opus check (xhigh) ran: nothing blocking, 7 findings.
+
+Fixes after the Opus check (each with a test, seen failing first): size line unavailable when any deposit
+unvalued; reason = last gap; file lock for two workers; old hero when `compare` is null; no "level" when
+gap is null; reasons written under the matrix (`.pf-cmp-reasons`). Findings 8-10 are B-292..B-294.
 
 Next, in order:
-1. `node --test --test-concurrency=1 tests/frontend/no_invented_figures.test.mjs 2>&1 | head -60`; read the first
-   error (browser launch? a fixture const used before defined?); fix; make the new and old portfolio cases pass
-   (other cases in that file may have used the dark hero: `pf-hero`, "Capital added").
-2. Screenshots (UI-1 script, phone and PC, light and dark), look at them against DESIGN.md.
-3. Not done: **B-285** (settled closes on disk; failing test first); docs (UI_SPEC, TECHNICAL_DESIGN, KT, guide row,
-   curated map for compare_view.py, regenerate map, rebuild map and Atlas). Demo mode keeps the old hero.
-4. Opus check (Agent, model opus, xhigh) of the whole diff; fix findings; guarded suite; `autopilot.sh proof`;
-   receipt `evidence/PORT-UI-3.md`; commit; open the screen on a phone-size browser after the deploy.
-Owed: the Opus check (Sonnet built this).
+1. Opus re-check (Agent, model opus, xhigh) of **those fixes only** (compare_view.py `figure`/`_line_points`,
+   `_settled_file_lock`, portfolio.jsx `useCompare`, portfolio-compare.jsx `CompareAnswer`/`CompareMatrix`, the 5 new tests).
+2. Regenerate map after any .py change (`tools/architecture_map/model/generate.py`; rebuild viewer + atlas if curated changed).
+3. Browser file once more (about 7 min, background, output to a file): expect 59 pass.
+4. `.stockai/bin/python scripts/ci/guarded_suite.py` (background), then `autopilot.sh proof`.
+5. Receipt `evidence/PORT-UI-3.md` (Opus checks, proof line, decisions), add watch `PORT-UI-3-W1` (STATE row + config/milestones.yaml:
+   phone-size open after deploy; FIX-061-W1 reads the B-285 speed), delete this file, set status done, commit, push in window.

@@ -1,6 +1,6 @@
 # Current handoff - 2026-12-16 (PORT-UI-3 in progress; HARNESS-17 done; main pushed 16 Dec 00:10)
 
-- **PORT-UI-3 in progress 16 Dec** (autopilot `1216-0112-p4`, light; [resume](evidence/PORT-UI-3-resume.md)): server comparison, Saturday-close fix and screen written, unit tests green, **code uncommitted on main**; the browser test file does not run yet; Opus check owed. Next step is in the resume file.
+- **PORT-UI-3 in progress 16 Dec** (autopilot `1216-0122-p5`, light; [resume](evidence/PORT-UI-3-resume.md)): built, browser file 57/57, B-285 fixed, docs and map done, first Opus check run (7 findings, 6 fixed with tests, 3 to B-292 to B-294); **all code uncommitted on main**; owed: Opus re-check of those fixes, suite, proof, receipt, watch.
 - **HARNESS-17 done 15 Dec** ([receipt](evidence/HARNESS-17.md)): resume files per unfinished story; `check_resume.py` in CI; watch `HARNESS-17-W1` (5 Jan 2027).
 - **HARNESS-16 done 15 Dec** ([review](evidence/HARNESS-16-review.md)): merged and pushed in the harness repo (`166fe2b`). The runner keeps the old push path until
   the next `autopilot.sh start`; `HARNESS-16-W1` reads the first night after. Low findings: B-290, B-291.

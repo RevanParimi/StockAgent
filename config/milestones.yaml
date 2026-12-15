@@ -1045,3 +1045,13 @@ watches:
     due: 2026-12-08
     deadline: 2027-02-01
     action: "Guide 11-R on a phone and a desktop, as the test member."
+
+  - id: PORT-UI-3-W1
+    story: PORT-UI-3
+    title: "The Portfolio screen opens on the Nifty sentence, the chart and the matrix, on a phone-size browser"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-17
+    due: 2026-12-17
+    deadline: 2026-12-24
+    action: "STATE pending_production_checks, row PORT-UI-3-W1, has the check and the pass rule."

@@ -177,6 +177,7 @@ const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const times = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
 const length = (a) => Math.hypot(a[0], a[1], a[2]);
+const along = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 // Two points in one place part along x: any fixed direction keeps runs alike.
 const away = (a) => { const n = length(a); return n > 1e-6 ? times(a, 1 / n) : [1, 0, 0]; };
 
@@ -258,10 +259,29 @@ function placeDots(graph, ball, balls) {
   const byPath = new Map(dots.map((d) => [d.file.path, d]));
   const links = dots.flatMap((d) => d.file.imports.filter((to) => byPath.has(to))
     .map((to) => [d, byPath.get(to)]));
+  // The plane halfway to each other ball: a dot stays wholly on its own side of every one, so
+  // a file is always nearer its own ball than any other, however hard its users pull it.
+  const sides = [...balls.values()].filter((other) => other !== ball).map((other) => {
+    const towards = sub(other.centre, ball.centre);
+    return { towards: away(towards), half: length(towards) / 2 };
+  });
   const keepIn = (dot) => {
-    const out = sub(dot.pos, ball.centre);
-    const room = ball.radius - dot.radius;
-    if (length(out) > room) dot.pos = add(ball.centre, times(away(out), room));
+    // Inside the ball first; going back towards a plane only brings a dot nearer its centre,
+    // so it stays inside. A few rounds settle a dot that two planes hold at once.
+    for (let round = 0; round < 8; round += 1) {
+      const out = sub(dot.pos, ball.centre);
+      const room = ball.radius - dot.radius;
+      if (length(out) > room) dot.pos = add(ball.centre, times(away(out), room));
+      let moved = false;
+      for (const side of sides) {
+        const past = along(sub(dot.pos, ball.centre), side.towards) - (side.half - dot.radius);
+        if (past > 0) {
+          dot.pos = sub(dot.pos, times(side.towards, past));
+          moved = true;
+        }
+      }
+      if (!moved) return;
+    }
   };
   /** Push apart every pair closer than `spacing` allows; true when any pair was. */
   const part = (spacing, share) => {

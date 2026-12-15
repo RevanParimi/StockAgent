@@ -956,6 +956,16 @@ watches:
     deadline: 2027-01-10
     action: "STATE pending_production_checks, row PR-019-W1, has the commands and the pass rule."
 
+  - id: HARNESS-16-W1
+    story: HARNESS-16
+    title: "One real night is pushed from the runner's clean copy; unfinished files stay as they were"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-16
+    due: 2026-12-17
+    deadline: 2026-12-30
+    action: "STATE pending_production_checks, row HARNESS-16-W1, has the command and the pass rule."
+
   - id: FRESH-1-R1
     story: FRESH-1
     title: "The guest book is funded, its baseline recorded, and a day's buys seen"

@@ -5,7 +5,7 @@ Fresh session, autopilot `1215-2226-p1`, Opus 5.5 at xhigh, 15 Dec 2026, 22:26 t
 
 **Reviewed:** `git diff main...story/HARNESS-16` in the harness repository, `3f51e09..166fe2b`, sha256 `0f7f88ce271cd5f2eb290c2cd2640cd0369372163b085d933c35d8d02e16eac6`
 (the receipt's digest), 9 files, +504 -38, read whole with `proof.py`, the git hooks, `scan_secrets.py`'s git calls and the readers of the runner's log.
-**Verdict: accepted** for that revision. **Not merged yet** (the phase reached its context budget): see "What is left".
+**Verdict: accepted** for that revision. Merged by the next session: see "After the merge".
 
 ## Acceptance (the card's "Done when")
 
@@ -43,7 +43,14 @@ Fresh session, autopilot `1215-2226-p1`, Opus 5.5 at xhigh, 15 Dec 2026, 22:26 t
 
 Not a finding: a phase can run `pushcopy off`. That only brings back the stricter holds, and `status` shows it.
 
-## What is left (no second review is needed while the branch stays at `166fe2b`)
+## After the merge (autopilot `1215-2321-p2`, Opus 5.5 at xhigh, 15 Dec from 23:21 IST; it reviewed nothing again)
+
+- The branch was still at `166fe2b` with the digest above; `merge --ff-only` into `main` (`3f51e09` before).
+- The whole harness suite in the live folder: 762 tests OK in 402 s, no failure.
+- Pushed to the harness repository. The watch `HARNESS-16-W1` is in STATE and `config/milestones.yaml`.
+- The runner that was going then keeps the old push path for its night; `status` already says "from the runner's clean copy", which holds from the next `start`.
+
+## What was left after the review (done, see above; no second review is needed while the branch stays at `166fe2b`)
 
 1. `git -C /home/coder/project/autopilot merge --ff-only story/HARNESS-16` (`main` there is its parent).
 2. The whole harness suite in the live folder, in the background, with no guarded suite running: `python3 -B -m unittest discover -s /home/coder/project/autopilot/tests`

@@ -1,7 +1,8 @@
-# Current handoff - 2026-12-15 (HARNESS-16 accepted, to merge; FRESH-1 merged, push pending)
+# Current handoff - 2026-12-15 (HARNESS-16 done, next HARNESS-17; FRESH-1 merged, push pending)
 
-- **HARNESS-16 ACCEPTED by its fresh review, not merged** (autopilot `1215-2226-p1`; [review](evidence/HARNESS-16-review.md)): `166fe2b` on `story/HARNESS-16`
-  **in the harness repository**. **Next:** its "What is left" (merge, harness suite in the live folder, push there, watch), no second review. Low findings: B-290, B-291.
+- **HARNESS-16 done 15 Dec** (decision path; [review](evidence/HARNESS-16-review.md), "After the merge"): merged and pushed in the harness repo
+  (`166fe2b`), its whole suite OK in the live folder. The runner that is going keeps the old push path until the next `autopilot.sh start`; the watch
+  `HARNESS-16-W1` reads the first night after it. **Next: HARNESS-17** (light). Low findings: B-290, B-291.
 - **FRESH-1 had no watch, so `main` was red** (`check_watches`) and tonight's push would have been held: `FRESH-1-R1` (rollout, due once the push is live, by 23 Dec) and `FRESH-1-W1` added.
 - **HARNESS-15 done 15 Dec** (light; autopilots `1215-0841-p6`, `1215-1003-p7`; [receipt](evidence/HARNESS-15.md), Phases 6 and 7): the secret scan is
   committed and pushed in the harness repo (`3f51e09`; five Opus checks, suite 734 OK, history scans of both repositories exit 0). **Yours, optional:**

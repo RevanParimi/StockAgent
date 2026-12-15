@@ -1,9 +1,9 @@
 # HARNESS-16 evidence: unfinished work never blocks a push
 
 Card: [HARNESS-16](../stories/HARNESS-16.md). Lane: **decision path** (this code pushes `main`, and a push is a production deploy). Status:
-**accepted by its fresh review, not merged yet** ([review](HARNESS-16-review.md), 15 Dec 2026; built by autopilot `1215-1033-p8`, finished by `1215-1113-p9`, both Opus 5.5 at xhigh).
+**done: accepted by its fresh review, merged and pushed in the harness repository 15 Dec** ([review](HARNESS-16-review.md), 15 Dec 2026; built by autopilot `1215-1033-p8`, finished by `1215-1113-p9`, both Opus 5.5 at xhigh).
 The code is commits `8b1d7f7` and `166fe2b` on the local branch `story/HARNESS-16` of the autopilot repository (`/home/coder/project/autopilot`), on
-`3f51e09`; not merged, not pushed, nothing uncommitted. The live folder still runs the old code.
+`3f51e09`, since 15 Dec also its `main`. A runner takes the new code from its next `start`.
 
 ## Review input
 

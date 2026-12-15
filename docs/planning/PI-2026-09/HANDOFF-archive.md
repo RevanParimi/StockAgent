@@ -7,6 +7,11 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 15 Dec 2026 (autopilot 1215-2321-p2): HARNESS-16's accepted-not-merged entry, merged that day; word for word
+
+- **HARNESS-16 ACCEPTED by its fresh review, not merged** (autopilot `1215-2226-p1`; [review](evidence/HARNESS-16-review.md)): `166fe2b` on `story/HARNESS-16`
+  **in the harness repository**. **Next:** its "What is left" (merge, harness suite in the live folder, push there, watch), no second review. Low findings: B-290, B-291.
+
 ## Moved 15 Dec 2026 (autopilot 1215-1003-p7): HARNESS-15's in-progress entry, accepted that day; word for word
 
 - **HARNESS-15 IN PROGRESS (autopilot `1215-0841-p6`, handed over at the context budget):** four Opus checks run and every finding fixed with failing tests first; whole harness suite

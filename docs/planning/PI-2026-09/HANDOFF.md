@@ -1,7 +1,7 @@
-# Current handoff - 2026-12-15 (HARNESS-16 in progress, built; FRESH-1 merged, push pending)
+# Current handoff - 2026-12-15 (HARNESS-16 waits for its fresh review; FRESH-1 merged, push pending)
 
-- **HARNESS-16 IN PROGRESS** (decision path, Opus; autopilot `1215-1033-p8`, handed over at the context budget; [receipt](evidence/HARNESS-16.md)): built, 26 tests pass, commit `8b1d7f7` on
-  `story/HARNESS-16` **in the harness repository** (local, not merged; nothing uncommitted). **Next:** the receipt's "Next" (the suite in a copy, the whole harness suite, self-review), then a fresh review.
+- **HARNESS-16 REVIEW_REQUIRED** (decision path, Opus; autopilots `1215-1033-p8`, `1215-1113-p9`; [receipt](evidence/HARNESS-16.md)): `8b1d7f7` and `166fe2b` on
+  `story/HARNESS-16` **in the harness repository** (local, not merged; nothing uncommitted). The suite in the copy gives the checkout's counts. **Next:** a fresh review from "Review input", then merge there and the watch.
 - **FRESH-1 had no watch, so `main` was red** (`check_watches`) and tonight's push would have been held: `FRESH-1-R1` (rollout, due once the push is live, by 23 Dec) and `FRESH-1-W1` added.
 - **HARNESS-15 done 15 Dec** (light; autopilots `1215-0841-p6`, `1215-1003-p7`; [receipt](evidence/HARNESS-15.md), Phases 6 and 7): the secret scan is
   committed and pushed in the harness repo (`3f51e09`; five Opus checks, suite 734 OK, history scans of both repositories exit 0). **Yours, optional:**

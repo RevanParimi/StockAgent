@@ -1,33 +1,48 @@
 # HARNESS-16 evidence: unfinished work never blocks a push
 
 Card: [HARNESS-16](../stories/HARNESS-16.md). Lane: **decision path** (this code pushes `main`, and a push is a production deploy). Status:
-**in progress, built and not reviewed** (autopilot `1215-1033-p8`, Opus 5.5 at xhigh, 15 Dec 2026, handed over at the context budget).
-The code is commit `8b1d7f7` on the local branch `story/HARNESS-16` of the autopilot repository (`/home/coder/project/autopilot`), on
-`3f51e09`; not merged, not pushed. The live folder still runs the old code. `git diff main...story/HARNESS-16 | sha256sum`: `f9d9ff4f…4257`.
+**review_required** (built by autopilot `1215-1033-p8`, finished by `1215-1113-p9`, both Opus 5.5 at xhigh, 15 Dec 2026; neither may review it).
+The code is commits `8b1d7f7` and `166fe2b` on the local branch `story/HARNESS-16` of the autopilot repository (`/home/coder/project/autopilot`), on
+`3f51e09`; not merged, not pushed, nothing uncommitted. The live folder still runs the old code.
 
-## Next: finish the build, then a fresh review
+## Review input
 
-1. `git -C /home/coder/project/autopilot worktree add <scratch> story/HARNESS-16`, and read the whole diff (7 files, about 350 lines of it tests).
-2. **The suite's counts in a copy, at `a18bec3e`**, to set beside the baseline below. Make the copy with the story's own function:
-   `REPO=/home/coder/project/StockAgent; PUSH_COPY=/home/coder/autopilot-push/StockAgent; eval "$(sed -n '/^push_copy()/,/^}/p' <scratch>/autopilot.sh)"; push_copy a18bec3e<full hash>`.
-   Then, in the copy, `.stockai/bin/python scripts/ci/guarded_suite.py --log /home/coder/project/StockAgent/analysis_data/test-guard/guard.log`
-   (about 30 minutes, in the background). Expect the same one failure. Afterwards `git -C StockAgent worktree remove --force` the copy: nothing is accepted yet.
-3. The whole harness suite. In a worktree one test fails because it compares `settings.json` with the folder it runs in
-   (`test_the_autopilots_settings_run_this_hook_after_every_tool`); it passes in the live folder.
-4. Self-review, then `review_required`. The fresh session reviews, merges in the harness repository (git replaces the file, so a running runner
-   keeps its old code), and adds the watch for the card's last line: one real night pushes this way. A runner uses the new code from its next `start`.
+- `git -C /home/coder/project/autopilot diff main...story/HARNESS-16 | sha256sum`: `0f7f88ce271cd5f2eb290c2cd2640cd0369372163b085d933c35d8d02e16eac6` (9 files, +504 -38).
+  Blobs: `autopilot.sh` `08486d08`, `prepush-suite.sh` `075ec42b`, `tests/test_push_copy.py` `6f11c25c`.
+- **Where to run the harness suite.** Some tests hold only in the live folder, so no scratch place passes them all. Under `/tmp` 79 entries fail: 78 of them on `main` too
+  (the rails exempt `/tmp`, and `../CLAUDE.md` is missing), and `test_token2`'s comparison of `settings.json` with its folder. A worktree under the home folder, with its own path rewritten in the files and
+  `CLAUDE.md`, `StockAgent` and `harness-ui` linked beside it, fails 6 entries. Do not check the branch out in the live folder: the runner and the hooks read it.
+- **After acceptance:** merge in the harness repository (git replaces the file, so a running runner keeps its old code; `prepush-suite.sh` is read afresh and works
+  with it) and push there (it deploys nothing); run the suite once in the live folder; add the watch for the card's last line: one real night pushes this way.
+  A runner uses the new code from its next `start`.
+
+## Phase 2 (`1215-1113-p9`): the runs owed, and the self-review
+
+- **StockAgent's suite in the copy, at `a18bec3e`** (15 Dec 11:13 to 11:42 IST, guarded): main step 1 failed, 10,560 passed, 5 skipped, 1 xfailed (577 s); browser step 62
+  passed (1,121 s). The counts and the failing test are the baseline's. The copy had no changed file afterwards, and the checkout none. `166fe2b` changed the function that makes
+  the copy after this run began; it makes the same tree (index digest) and the same four links.
+- **Whole harness suite on `166fe2b`: 762 tests.** Under `/tmp` 79 entries fail, outside it 6; three are in both, one test's relative path (`../autopilot/…` for Edit, Write
+  and MultiEdit) that means the live folder. The story's `pretool_files.py`, told it lives there, refuses all three. So each test passed in one place or was shown by hand; a run in the live folder is still to come, after the merge.
+- **The whole diff read. Three faults found, each with a test that failed first:**
+  1. The links followed the checkout's ignore rules. An unfinished edit of `.gitignore` left `node_modules` out, the browser tests would skip, and the push would go out without them.
+     Now: `.stockai`, and the `node_modules` beside each `package.json` of the commit.
+  2. `status` ran a plain `git status` in the checkout, which rewrites the index under `index.lock`. The phone's status page runs it while a phase works, so the phase's commit could fail. Now `--no-optional-locks`.
+  3. A link in the copy's place was followed: git removed the worktree it named, unfinished files too. Now the link is moved aside.
+- **Wording:** the secret scan's two refusals said a file left in the checkout "holds every push", untrue since this story. They now give the reason that holds (the next commit meets
+  the scan again). The text changed, no rule.
+- **Asked of the hook, without pushing:** a phase's push of `main` from the copy's folder is refused (HARNESS-5 covers it), in four spellings; a story branch is not.
 
 ## Built
 
 - `autopilot.sh`: `push_copy` makes `~/autopilot-push/StockAgent` a clean checkout (a git worktree, no branch) of `main`'s exact commit, **new for
-  each push**; `.stockai` and every ignored `node_modules` are links to the checkout's. `maybe_push` runs `prepush-suite.sh` and the push there, and no longer looks at
+  each push**; `.stockai` and the `node_modules` beside each `package.json` are links to the checkout's. `maybe_push` runs `prepush-suite.sh` and the push there, and no longer looks at
   the checkout's branch or files. Window, box gate, `HOLD_STORY`, fast-forward only, exits 6, 7, 8 and 90: as they were.
 - Every hold writes a log line; before, another branch in the checkout and an unreadable `main` returned silently.
 - `left_behind`: the branch and the first five unfinished files, in the log, in `SESSION_LOG.md`, in `runs/last_push`, and in two new lines of `status`.
 - **The switch:** `autopilot.sh pushcopy off` (a flag file, read at each push, no restart) pushes from the checkout under the old rules.
 - `prepush-suite.sh`: the proof and the secret scan name the commit by its hash, not `main`; the guard's log stays in the repository's own
   `analysis_data/test-guard/guard.log`. It works for a runner started before this story too, which reads this file afresh.
-- `README.md`; `tests/test_push_copy.py` (new, 26 tests); three older test files follow the change (TOKEN-2's "an untracked file holds the push" is now the
+- `README.md`; `tests/test_push_copy.py` (new, 29 tests); three older test files follow the change (TOKEN-2's "an untracked file holds the push" is now the
   switched-off case).
 
 ## Decisions
@@ -38,11 +53,11 @@ The code is commit `8b1d7f7` on the local branch `story/HARNESS-16` of the autop
 - **A link that cannot be made holds the push:** without `node_modules` the browser tests only skip, and the suite would pass without them.
 - **No silent way back:** if the copy cannot be made, the push is held and says so; it does not fall back to the checkout by itself.
 
-## Tests so far
+## Tests in phase 1
 
 - New file: 26 pass; on the old `autopilot.sh` and `prepush-suite.sh` 24 of them fail or error (some only on the new log words).
-- `test_box_events` (with the runner's own push tests), `test_proof` and `test_scan_secrets` pass; `test_token2` passes but for the test named in step 3.
-- **Not run: the whole harness suite, and StockAgent's suite in a copy.** `autopilot.sh proof` reads StockAgent's commits only, so the run on the old code stands for it.
+- `test_box_events` (with the runner's own push tests), `test_proof` and `test_scan_secrets` pass; `test_token2` passes but for the one that compares `settings.json` with the folder it runs in.
+- `autopilot.sh proof` reads StockAgent's commits only, so the run on the old code stands for it.
 - **Baseline, StockAgent's checkout, clean, at `a18bec3e` (15 Dec, guarded):** main step 1 failed, 10,560 passed, 5 skipped, 1 xfailed (616 s);
   browser step 62 passed (1,163 s). The failure, `test_production_watches_pr034.py::test_the_repository_passes_the_guard`, is not this story's: FRESH-1 was
   accepted on 15 Dec without its watch. Its two rows were added the same day, or the runner would have held the night's push.

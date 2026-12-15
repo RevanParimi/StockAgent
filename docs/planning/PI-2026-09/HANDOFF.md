@@ -1,9 +1,7 @@
-# Current handoff - 2026-12-15 (HARNESS-17 done, next PORT-UI-3; FRESH-1 merged, push pending)
+# Current handoff - 2026-12-16 (PORT-UI-3 in progress; HARNESS-17 done; main pushed 16 Dec 00:10)
 
-- **HARNESS-17 done 15 Dec** (light; autopilot `1215-2330-p3`; [receipt](evidence/HARNESS-17.md)): a story left unfinished has `evidence/<ID>-resume.md` (at most
-  2 KB); a building phase reads it first, a fresh review never uses it as its source; `check_resume.py` is a CI step and the brief names the file. Two Opus checks,
-  findings fixed. Behaviour set run on the new text: some single checks missed in some runs, as on earlier baselines (receipt). Watch `HARNESS-17-W1` (5 Jan 2027)
-  reads the 40% saving and the quality; **next: PORT-UI-3**. In the harness repo the changes await a commit and push (any session, deploys nothing).
+- **PORT-UI-3 in progress 16 Dec** (autopilot `1216-0112-p4`, light; [resume](evidence/PORT-UI-3-resume.md)): server comparison, Saturday-close fix and screen written, unit tests green, **code uncommitted on main**; the browser test file does not run yet; Opus check owed. Next step is in the resume file.
+- **HARNESS-17 done 15 Dec** ([receipt](evidence/HARNESS-17.md)): resume files per unfinished story; `check_resume.py` in CI; watch `HARNESS-17-W1` (5 Jan 2027).
 - **HARNESS-16 done 15 Dec** ([review](evidence/HARNESS-16-review.md)): merged and pushed in the harness repo (`166fe2b`). The runner keeps the old push path until
   the next `autopilot.sh start`; `HARNESS-16-W1` reads the first night after. Low findings: B-290, B-291.
 - **FRESH-1 had no watch, so `main` was red** (`check_watches`) and tonight's push would have been held: `FRESH-1-R1` (rollout, due once the push is live, by 23 Dec) and `FRESH-1-W1` added.

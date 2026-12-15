@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": null,
+  "active_task": "PORT-UI-3",
   "next_task": "PORT-UI-3",
-  "next_phase": "PORT-UI-3 (light, todo; card stories/PORT-UI-3.md) next. Once the 16 Dec 00:10 push is live: FRESH-1-R1 (guest book rollout; STATE row) and SA-041's rollout (HANDOFF). Then PORT-UI-4, ALERT-1, FIX-066 to 068; MODEL-1 waits for PR-012-W1 (17 Dec); PR-020 waits on PR-014-R1 (due). HARNESS-17 done 15 Dec (resume files; watch HARNESS-17-W1, 5 Jan).",
+  "next_phase": "PORT-UI-3 in progress (light; Sonnet built part, Opus check owed): read evidence/PORT-UI-3-resume.md first; code is UNCOMMITTED on main. Next: fix the browser test file (no_invented_figures.test.mjs fails to run), screenshots, B-285, docs, Opus check, suite, proof, commit. Then FRESH-1-R1, SA-041 rollout, PORT-UI-4, ALERT-1, FIX-066 to 068.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "B-103-W1", "story": "B-103", "due_ist": "Wed 30 Dec 2026 (the owner, 10 Dec 2026: \"check somewhere at 30 or 31st December\"); deadline Thu 31 Dec 2026 18:00 IST, before the 23:00 holiday refetch", "status": "pending", "check": "Read-only, at the owner's standing word (CLAUDE.md section 9): (a) has NSE published its 2027 trading holidays (nseindia.com holiday page or its API); (b) production's data/nse_holidays.json '2027' entry, by count of dates (6 = only the fixed national dates). Pass: the list is published and the decision-path card adding it to the built-in list (B-103's fix) is queued, or the file already holds the moveable dates. Not published by 31 Dec: record it, and B-103's 1 Jan trigger makes the card.", "trigger": "The owner, 10 Dec 2026, answering HANDOFF 'Waits for you'", "record_in": "docs/planning/PI-2026-09/BACKLOG.md (B-103)"},
@@ -4603,7 +4603,7 @@
       "points": 5,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "in_progress",
       "origin": "The owner's inbox, 14 Dec 2026 (\"lets focus here more\"; brief /home/coder/project/portfolio-ui/BRIEF.md part B, copied here), after FRESH-1. Filed from the owner's inbox on 14 Dec 2026 (autopilot 1214-1819-p9).",
       "depends_on": [],
       "lane": "light",

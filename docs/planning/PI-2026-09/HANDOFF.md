@@ -1,10 +1,10 @@
-# Current handoff - 2026-12-15 (FRESH-1 parts A to D built; SA-041, FIX-065, PR-019, HARNESS-5 pushed 15 Dec)
+# Current handoff - 2026-12-15 (FRESH-1 built, review_required; SA-041, FIX-065, PR-019, HARNESS-5 pushed 15 Dec)
 
 ## Now
 
-- **FRESH-1 in progress: built, docs and map pages done, whole diff self-reviewed, nothing found (last: autopilot `1215-0521-p1`, Opus; [receipt](evidence/FRESH-1.md)):**
-  on the branch `story/FRESH-1` (`54eb398f`, not merged, dormant), nothing uncommitted. **Next (Opus), from the receipt's "Next":** the
-  full suite, `autopilot.sh proof main..HEAD`, then a fresh review.
+- **FRESH-1 review_required (autopilot `1215-0555-p2`, Opus; [receipt](evidence/FRESH-1.md), "Review input"):** on `story/FRESH-1`
+  (`54fe00f6`, not merged, dormant), nothing uncommitted. The suite found one failure, the map's galaxy (the new `books.py` drawn to
+  M8's side), fixed with a failing test first; proof holds, suite passed again. **Next (Opus, a session that built none of it): the fresh review.**
 - **Main was pushed 15 Dec 01:01** (35 commits: SA-041, FIX-065, PR-019, HARNESS-5 and records; where an entry below says "push
   pending", this holds). The deploy of 01:37 (these and one records commit) read `SUCCESS` at 01:52:
   SA-041's rollout can go ahead.

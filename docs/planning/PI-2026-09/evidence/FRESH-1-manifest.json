@@ -1,0 +1,274 @@
+{
+  "story": "FRESH-1",
+  "baseline": "309245e8 (main)",
+  "revision": "54fe00f6 (story/FRESH-1)",
+  "diff_sha256": "115eab6c228d3cc04022f3d212d701a8d6db10e2e2e88a76b74e0721b541b113",
+  "hash_convention": "git blob bytes after .gitattributes normalization (CRLF->LF for text, binary unchanged); verify with scripts/docs/kt_manifest.py verify",
+  "files": [
+    {
+      "path": "CODEBASE.md",
+      "git_blob": "dd31395c15a18d7f9982cbe6ab097d4dbf391f95",
+      "sha256": "85a46c26b16bd88fa20dc56d6b9072bedfb3eac117a4613232ce7a6202d34919"
+    },
+    {
+      "path": "config.yaml",
+      "git_blob": "cc2c901d5bf429ee80990669349dce94975df170",
+      "sha256": "5a54286f8b78aa7b46a79ba6b1c43ad0b7406a74d4e6964bca56ade7faa0835b"
+    },
+    {
+      "path": "core/discovery/shelf.py",
+      "git_blob": "805d05dd589d34124ec15140c0435a716c354d2e",
+      "sha256": "c42ae6939e8b082b7abbcb18c2341a10d76f342f6fdc2f0b43faf5e863ffcb13"
+    },
+    {
+      "path": "core/events/feed.py",
+      "git_blob": "903e0df521f7ead1566fafb8df66c641e06f641d",
+      "sha256": "d7d1e3ae4fcfb5ea5c300f915e5bee91ea0156b618bc3f2c665f9a60bf866b1b"
+    },
+    {
+      "path": "core/intelligence/regime/state.py",
+      "git_blob": "8d38f822bac458ce318a2959281c24bca7c718c4",
+      "sha256": "a8383c944e5a6de9a514192f34ed4fbfbfcb9475ff55bfb5c5f9f95b82cadf53"
+    },
+    {
+      "path": "core/intelligence/rl/stores/prediction_store.py",
+      "git_blob": "71e832cd6e2f1b5ac9d988c4ba8727feb36dd7c9",
+      "sha256": "28f0518f1bc9c542da49d7a87d1adefcc876cf40df7864675a1850aed4dd5c44"
+    },
+    {
+      "path": "core/intelligence/rl/workflows/daily_review.py",
+      "git_blob": "6f54e47d60ce1e2d6c4c8c1d3bff9721a51fb064",
+      "sha256": "45324e3960e2af5c1762ee64d3a41296f4fe7473555a62f21eda8416418c53de"
+    },
+    {
+      "path": "core/intelligence/rl/workflows/generate_forecast.py",
+      "git_blob": "520975021be46163b5556465b02356a8c95cba90",
+      "sha256": "ef376f2a3e6599c71229c5aec3538f54293e04e16f61707ddf36734ae819b824"
+    },
+    {
+      "path": "core/intelligence/rl/workflows/month_end_validation.py",
+      "git_blob": "ece194e76c83630441908cdd56c479a7a283e117",
+      "sha256": "4c17288032902a80e2b17e0c9c42fc22f339a4af3a6e412d629df4e05e0cf85e"
+    },
+    {
+      "path": "core/ops/watchdog/watches.py",
+      "git_blob": "2b8602f4541795df6457e2e784450ba3c44ee39d",
+      "sha256": "155bba0e73469200c300472754069f579ef18d55d0819c7cfb744a9b261fc106"
+    },
+    {
+      "path": "core/portfolio/autopilot.py",
+      "git_blob": "8a225755e3a0799daf2a0afafd00788c631ba0ec",
+      "sha256": "cb94faf7f8224a6904f97f9920f5d40db7451a3f33694ba55b94cb0d8aa2df01"
+    },
+    {
+      "path": "core/portfolio/books.py",
+      "git_blob": "ab61471824a1119a8f3eed007caf7fcc21027880",
+      "sha256": "93fad8b2275d822461dd2d0904056388d6c949d99e964cb56052deb6a0742305"
+    },
+    {
+      "path": "core/portfolio/deployment.py",
+      "git_blob": "075325d9ec2b3c1de2fdbcc4b1505e88662f52dc",
+      "sha256": "a4b0bec0052845e4c1ab8cb2912c787b7de1cbfacaddb81b5425ff7c4a6c87ed"
+    },
+    {
+      "path": "core/portfolio/guest_reads.py",
+      "git_blob": "032f87340e98ae1cda3958d339ad3c4f2dd1714e",
+      "sha256": "477a709fd7444f98de480b6f315211e15842bcf0c9dd4d0ab73434b719a90d91"
+    },
+    {
+      "path": "core/portfolio/parking.py",
+      "git_blob": "affd4a4087afee44825ce57f3d1244a92d5863f4",
+      "sha256": "9bcdcc2e5a9b7056ca19285138fd24b0e47b871a8e9114c6081aa9609ae3dbe3"
+    },
+    {
+      "path": "core/portfolio/pipeline.py",
+      "git_blob": "344ef9313471a4a296f63d5e2e55b39009c28b27",
+      "sha256": "b2118fa1a29d64b4194b0754d3cb44a172365b0918ddcfada54cfe473ad4b7e9"
+    },
+    {
+      "path": "core/portfolio/promotion.py",
+      "git_blob": "f40fc4cfe3aed33a129befbba43413c84db09f1f",
+      "sha256": "07849a2a8b78d6dd5ff7c0c105453d25400944fcbc2ae341ff05349691857a72"
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "git_blob": "34446421e022ce190632461cc4990427f7f3da4f",
+      "sha256": "07305d159b2cda0323205406c9038d446b20c2ed7d784385a70bd981d150dfbf"
+    },
+    {
+      "path": "docs/PRODUCT_MAP.md",
+      "git_blob": "669d140a68f889289e1be3bcc364f6bb368ec0da",
+      "sha256": "cf7ba7b7d745f9b53f8bc8a3ba42b64b03b0a6185ab2422a968d4d492bcf0664"
+    },
+    {
+      "path": "docs/TEAM_TESTING_GUIDE.md",
+      "git_blob": "518b39f83aea01eb6451a2fa43457e2bdae71fb5",
+      "sha256": "25f8a7a486598a6750f8ede72d02210913d7911ed1311e1800a16145196613ee"
+    },
+    {
+      "path": "docs/TECHNICAL_DESIGN.md",
+      "git_blob": "dcc930531da26c01c775e66dfe114949aa596581",
+      "sha256": "53175a98673b2f9a7864608e80b7a3a2274f5a1b4ef51e1ef365e86c9bb496d0"
+    },
+    {
+      "path": "docs/architecture-map/TREES.md",
+      "git_blob": "cc2b9d6610d13bac70ab5e70a4c9b41ff3cf65b3",
+      "sha256": "b7f834b6b9f614460be79155a8bed8d151554c286fc6debee1b825a560facc3a"
+    },
+    {
+      "path": "docs/architecture-map/atlas.html",
+      "git_blob": "9dfaf7c4a337250f2e67aa26ccfe1648c788b264",
+      "sha256": "f7215213aaf922a29c7944093b6ac573f590592471e0401466581fdd248f2017"
+    },
+    {
+      "path": "docs/architecture-map/index.html",
+      "git_blob": "77a1e0a8e21c507d8da781d0bc262a45235da04b",
+      "sha256": "a1c25062fbf03bad6a3caa8f9db75e1df0b077decd0046cda9edc6c41d1352bc"
+    },
+    {
+      "path": "docs/architecture-map/model.json",
+      "git_blob": "b671fa3fb646ff42a7f85fea750c5624c119c957",
+      "sha256": "800cf6c50cc53a87e1d85a955aabe3bc6baa5af31ceae85028fe35179465e886"
+    },
+    {
+      "path": "docs/modules/M1-platform.md",
+      "git_blob": "5ca24eabd3b159192802f36b0d5d90085e16d068",
+      "sha256": "d361f6b13559ad0d91f68dfeb3acba368bf5710838ec5bfb40a66dc93ee0e758"
+    },
+    {
+      "path": "docs/modules/M5-portfolio.md",
+      "git_blob": "d3c90495ad5b540ec4f0fb313795c7d45ceeab1b",
+      "sha256": "5ea15d89b7d6d9c0ac7bdd39f3a0f414632633383c63b5d22f1abb21d74c9bab"
+    },
+    {
+      "path": "scripts/ops/open_guest_book.py",
+      "git_blob": "1332d5cb65038931f7d614caf65a3d61ed361653",
+      "sha256": "1e49ad822014de50fce88e577f3825424dff411b8692c7dda72cacd5f5b8763d"
+    },
+    {
+      "path": "services/api/routes/portfolio_api.py",
+      "git_blob": "4a1700dd34b82f7f45d5e1e82cff2cfe545487b9",
+      "sha256": "87751da7d1a7d72096f11115645f554775fd2f9c5461b1cd9be895179647e93c"
+    },
+    {
+      "path": "services/api/routes/ui_data.py",
+      "git_blob": "0a0c062e0496369055c4aa85ead91991e7b7a61c",
+      "sha256": "270fd0b9e9e41da4dac962b7b74a5ccbcbde11ec0c64e037547dd861d97e16de"
+    },
+    {
+      "path": "services/data/stores/guest_lane.py",
+      "git_blob": "01c726fa28aa728c42792cbaae1c1a7e4b3c4b57",
+      "sha256": "de7d14a8620fb7104af5985ce838383312903e138fe9e81c26d23d70806500a7"
+    },
+    {
+      "path": "services/data/stores/score_store.py",
+      "git_blob": "8f435da66656fb79157880fe9fef126ae9dea0cb",
+      "sha256": "ab6060de515ea277bbc0cc5db26f355daddb7deb1f86033610bca1047f5d3a67"
+    },
+    {
+      "path": "services/data/verdict_store.py",
+      "git_blob": "f48c4144fb437a9c5a9799f28ac86fe16198bdf9",
+      "sha256": "76f2ed4ba440b13a51efb611f8924cc8dba7ebe70f00fa55952493255f7c05f6"
+    },
+    {
+      "path": "services/scheduler/python/guest_book.py",
+      "git_blob": "9763f41bc737e17c80a74127d43d6986b261df8d",
+      "sha256": "66e653c4a8cf1c96136466839b1af25411a581d142b119a47442b9aee5b5f3df"
+    },
+    {
+      "path": "services/scheduler/python/job_runs.py",
+      "git_blob": "b7f9066c92793cb0ba2b09c036679b637bb9b6b4",
+      "sha256": "8aee2fe810ff0aea6deaa1bd92a43bfcb2c075e7073b7412f2dd4f9bfecc5e82"
+    },
+    {
+      "path": "services/scheduler/python/scheduler.py",
+      "git_blob": "4fa0c0774edf1457e6efc31dd67474670fa3519f",
+      "sha256": "43a88a687654013c319b1fc1415258afcc9c8694ce4010609f395257d6d984cc"
+    },
+    {
+      "path": "src/backend/shared/config/settings/base.py",
+      "git_blob": "74a3af2342d3a600a62939eb96b1305d835fe9bd",
+      "sha256": "1b01159a70072e3c6bf1faa2b16b22cde88b87da577a1a3dd661475880d67d65"
+    },
+    {
+      "path": "src/backend/shared/pipeline/base_orchestrator.py",
+      "git_blob": "c69ad8eb9459f0962fc344b355b155ef9b1822cd",
+      "sha256": "c955884cb221586da32bfcb9d5a9b79c7c8420e444f225f589ee626f921bb78e"
+    },
+    {
+      "path": "src/backend/shared/pipeline/verdict_shadow.py",
+      "git_blob": "33ced19729e576e58de72d9aae3ca19fb8dd74c2",
+      "sha256": "33b94e0d662317fbc975411d688b36d3c8db69a990c3fe09e1cb5d5f7b126f72"
+    },
+    {
+      "path": "tests/frontend/architecture_map_logic.test.mjs",
+      "git_blob": "b3f0886a6346436143a3d03e3a4932c21d8b52c8",
+      "sha256": "2c83316d1d7eb5987ac898e6ecbfbc1956aeb271af88dce6bf3525dc1aa5252e"
+    },
+    {
+      "path": "tests/unit/architecture_map/test_guard.py",
+      "git_blob": "a144579891462847b394f3afa092867bd6f22180",
+      "sha256": "0d324a5f8092ae3801233efbc258508155e959319027e29a9375ef24324f6280"
+    },
+    {
+      "path": "tests/unit/ops/test_production_watches_pr034.py",
+      "git_blob": "4a06b8a0855883aedcb6887de03f8c1234bf4a1e",
+      "sha256": "6387eb64f31bc90cc2b65a09b685d7fb565ffdc19e516a6028938d4ee4d48c5d"
+    },
+    {
+      "path": "tests/unit/test_guest_book_job_fresh1.py",
+      "git_blob": "a36e220c5a58aa5a5fcd8dba0e82b3d99d621213",
+      "sha256": "c42b1a1b8de30f614be043048797dcccab9174fc60ba57b60d0f7154e8e12c35"
+    },
+    {
+      "path": "tests/unit/test_guest_lane_fresh1.py",
+      "git_blob": "a99a3db51279aaa1f5213d32ddf290a0bc71e46d",
+      "sha256": "b8f60846f644077d62d2accac2fe8d0f615257d7dbbb22829b5a5cc6baee80ac"
+    },
+    {
+      "path": "tests/unit/test_job_runs_sa036.py",
+      "git_blob": "b5475201cbc3a6b52dbc4732aaea00ebb57e25a5",
+      "sha256": "d8611be68de80b9b2cf0e04d87a6abbb2d8ac0c68f4e513bd3e124c630301311"
+    },
+    {
+      "path": "tests/unit/test_open_guest_book_fresh1.py",
+      "git_blob": "20294dd697618f166b04d785dc626e909c9522d0",
+      "sha256": "8bae49a5a7e9518d230130e52f78e409fd26ccf8c8c14fb01bc85a93a1aecb2c"
+    },
+    {
+      "path": "tests/unit/test_second_book_fresh1.py",
+      "git_blob": "da2537eebe4980f13e869b11911d619fae174d8a",
+      "sha256": "61ddb10d65f274ffefa4c97332e4cb775df788f648f420357bd3bf299fc3b857"
+    },
+    {
+      "path": "tests/unit/test_two_book_days_fresh1.py",
+      "git_blob": "750a84c04980729a0d2e505c5d40a17219b2c3bf",
+      "sha256": "8bfcc772638b7ea80df1d29694c653282cba718aa4684dfe7eca1a9c59371a2c"
+    },
+    {
+      "path": "tools/architecture_map/model/curated/atlas.yaml",
+      "git_blob": "288c73a3c38521229ee75b4a21218d9aa2c24efd",
+      "sha256": "0e760ee60d677af2e563763c9dbe2711ff9f8cb4c15ca95993b2f0303fed1de0"
+    },
+    {
+      "path": "tools/architecture_map/model/curated/jobs.yaml",
+      "git_blob": "d0f47738d8245cfc38b047ace42add47f189edb1",
+      "sha256": "83c661db94ca0a99d335b9a2fd01cfc5f0966eec2fc6a4b7f2ae71eff1c05dff"
+    },
+    {
+      "path": "tools/architecture_map/model/curated/modules/M04-learning.yaml",
+      "git_blob": "a462970c299d8659fee97db5721fb01c0dcf622b",
+      "sha256": "72d365dcbb720e3096646fec072635a1152f4e3f08472664b590207ac01cd15f"
+    },
+    {
+      "path": "tools/architecture_map/model/curated/modules/M05-portfolio.yaml",
+      "git_blob": "526e9853e0d212da4e5b3a15c82f536080530cd8",
+      "sha256": "c0da17533e29c7adfbbc79d6f0ccf91725a82ac8aa36f21409e4088440916f1f"
+    },
+    {
+      "path": "tools/architecture_map/viewer/src/lib/galaxy.js",
+      "git_blob": "502d1ac3764f90d4b5aa41e3fbd1677327e6bee8",
+      "sha256": "e33e9e35cb6952267a88218485da4ca32c395fbcd9c6670e795c6142cbc6d453"
+    }
+  ]
+}

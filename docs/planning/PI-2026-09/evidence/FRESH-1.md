@@ -1,15 +1,22 @@
 # FRESH-1 receipt — a second paper book on today's rules
 
-Lane: decision path. Status: **in progress: parts A to D, the docs and the map pages are committed on `story/FRESH-1` (`54eb398f`) and self-reviewed; the full suite, the proof and the fresh review are owed** (design: autopilots `1214-1822-p9` and
-`1214-1827-p10`; part A: `1214-2302-p1`; part B's code read: `1214-2315-p2`; B1: `1214-2319-p3`; B2: `1215-0003-p4`; C's code read: `1215-0101-p5`; C: `1215-0137-p6`; D's code read: `1215-0226-p7`; D: `1215-0302-p8`; closing checks: `1215-0401-p9`, `1215-0435-p10` and `1215-0521-p1`; all Opus 5.5, 14 and 15 Dec 2026).
+Lane: decision path. Status: **review_required: parts A to D, the docs, the map pages and one fix to the map's galaxy are committed on `story/FRESH-1` (`54fe00f6`) and self-reviewed; the full suite passed and the proof holds; the fresh review is owed** (design: autopilots `1214-1822-p9` and
+`1214-1827-p10`; part A: `1214-2302-p1`; part B's code read: `1214-2315-p2`; B1: `1214-2319-p3`; B2: `1215-0003-p4`; C's code read: `1215-0101-p5`; C: `1215-0137-p6`; D's code read: `1215-0226-p7`; D: `1215-0302-p8`; closing checks: `1215-0401-p9`, `1215-0435-p10`, `1215-0521-p1` and `1215-0555-p2`; all Opus 5.5, 14 and 15 Dec 2026).
 Nothing is merged, pushed or switched on, and nothing in production was read or written for this story.
 
-## Next: close the story (no new feature code)
+## Next: the fresh review
 
-On `story/FRESH-1` (`54eb398f`), nothing uncommitted; main was merged in on 15 Dec 05:25, merge again if it moved (records only so far). In this order:
-1. The guarded suite, in the background; then the map's browser tests (`tests/unit/architecture_map/test_viewer_browser_map002.py`) if the suite's log does not show them run.
-2. `autopilot.sh proof main..HEAD`, not while the suite runs.
-3. `review_required`, for a fresh session. The self-review below counts for `54eb398f`; after any change to the code read the changed diff again, regenerate the map, rebuild both pages and run 1 and 2 again.
+A session that built none of FRESH-1 (Opus at xhigh), by [REVIEW.md](../REVIEW.md), on `story/FRESH-1` at `54fe00f6`, against main's `309245e8` (the review input below; diff against that commit, not against `main`, which moves with records). Not merged. On acceptance: merge to main, push in a window, then "Owed after the build", step 3. A finding: fix it on the branch with a failing test first, then the suite, the proof and a fresh review again.
+
+## Review input (autopilot `1215-0555-p2`, Opus 5.5 at xhigh)
+
+- Baseline `309245e8` (main), revision `54fe00f6` (`story/FRESH-1`, local only; main merged in as `dcb67bb7`, records only). `git diff 309245e8 54fe00f6 | sha256sum` = `115eab6c228d3cc04022f3d212d701a8d6db10e2e2e88a76b74e0721b541b113` (53 files, +4109 −326).
+- Manifest [FRESH-1-manifest.json](FRESH-1-manifest.json): 53 files, git blob and SHA-256 per file; review-input SHA-256 `0b162dc208966bbef58c598a53e54331ac09e4af9c5569b34e247bb92cea5aa0`; `kt_manifest.py verify … --rev 54fe00f6`: mismatches [].
+- **The full suite through the guard on `dcb67bb7` found one failure, fixed here.** Main step: 10,561 passed, 5 skipped, 1 xfailed (664 s, peak anon 933 MB). Browser step: 61 passed, 1 failed, the map's logic check "balls touch nothing, every dot stays in its own ball…": the new `core/portfolio/books.py` (M5) was drawn nearer M8's centre than its own (by 0.13; on main the closest file had 1.10 to spare). The galaxy pulls a file towards the modules that use it, and nothing held it on its own side of the plane halfway to a smaller neighbour. Not B-83's unnamed flake: it fails alone, every time.
+- **The fix, `54fe00f6`** (`tools/architecture_map/viewer/src/lib/galaxy.js`, `keepIn`; the page rebuilt): a dot also stays wholly on its own side of every halfway plane. Test first: "a file its users pull hard still stays nearer its own ball than any other" (each ball gets new files used by every file of its nearest neighbour, one of 3,000 lines, then ten of 200) failed, then passed; the closest file now has 0.78 to spare. The developer map only, no product code. `autopilot.sh proof main..HEAD`: `proven 54fe00f66: fails without the fix, passes with it`; 1 fix, 0 not proven.
+- **The full suite through the guard on `54fe00f6`:** **passed.** Main step 10,561 passed, 5 skipped, 1 xfailed (619 s, peak anon 924 MB); browser step 62 passed, the map's browser tests among them (1,192 s, peak anon 1,477 MB); verdict PASS.
+- **Read first:** `core/portfolio/books.py` (the marker and what it answers), `services/data/stores/guest_lane.py`, `core/portfolio/guest_reads.py`, `services/scheduler/python/guest_book.py`, `scripts/ops/open_guest_book.py`; then the readers of every book in `core/discovery/shelf.py`, `core/portfolio/promotion.py`, `core/events/feed.py`, `core/intelligence/rl/workflows/daily_review.py` and `generate_forecast.py`, `core/portfolio/pipeline.py`, `services/api/routes/portfolio_api.py`; then the five `tests/unit/*_fresh1.py`.
+- **Hard questions:** (1) with no marker on any account, is every main-book path as before (the two-book tests' controls)? (2) with a guest book, can anything it does write to or change a store, cap or list that decides the main book's buys, sells or sizes: predictions, scores, the verdict log, the managed list, the event plan, re-dives, the event feed's daily news count? (3) does the opening script refuse a book with any row, and does its dry run write nothing? (4) the API changes: who can read or change the guest book's data? (5) the rollback order (the folder first, then the code): does an older build really leave an archived folder alone?
 
 ## Closing checks, last reading (autopilot `1215-0521-p1`, commit `54eb398f`)
 

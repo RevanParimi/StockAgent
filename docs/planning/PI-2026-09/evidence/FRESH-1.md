@@ -1,14 +1,29 @@
 # FRESH-1 receipt — a second paper book on today's rules
 
-Lane: decision path. Status: **in progress: parts A to D and the docs are committed on `story/FRESH-1` (`3071b6be`); the map pages, the full suite, the proof and the fresh review are owed** (design: autopilots `1214-1822-p9` and
-`1214-1827-p10`; part A: `1214-2302-p1`; part B's code read: `1214-2315-p2`; B1: `1214-2319-p3`; B2: `1215-0003-p4`; C's code read: `1215-0101-p5`; C: `1215-0137-p6`; D's code read: `1215-0226-p7`; D: `1215-0302-p8`; closing checks: `1215-0401-p9` and `1215-0435-p10`; all Opus 5.5, 14 and 15 Dec 2026).
+Lane: decision path. Status: **in progress: parts A to D, the docs and the map pages are committed on `story/FRESH-1` (`54eb398f`) and self-reviewed; the full suite, the proof and the fresh review are owed** (design: autopilots `1214-1822-p9` and
+`1214-1827-p10`; part A: `1214-2302-p1`; part B's code read: `1214-2315-p2`; B1: `1214-2319-p3`; B2: `1215-0003-p4`; C's code read: `1215-0101-p5`; C: `1215-0137-p6`; D's code read: `1215-0226-p7`; D: `1215-0302-p8`; closing checks: `1215-0401-p9`, `1215-0435-p10` and `1215-0521-p1`; all Opus 5.5, 14 and 15 Dec 2026).
 Nothing is merged, pushed or switched on, and nothing in production was read or written for this story.
 
 ## Next: close the story (no new feature code)
 
-On `story/FRESH-1` (`3071b6be`), nothing uncommitted; main was merged in on 15 Dec 04:37, merge again if it moved. In this order:
-1. **Both map pages:** `npm ci && npm run build` in `tools/architecture_map/viewer` and `tools/architecture_map/atlas` (the docs are final; the Atlas embeds the technical design, so build again after any change to it). Then the map's browser tests (`tests/unit/architecture_map`, over 10 minutes: in the background).
-2. The finishing session's self-review of the whole diff (the two sets of notes below are leads, not a substitute; **the test files were not read again by either**), the guarded suite, `autopilot.sh proof main..HEAD`, then `review_required` for a fresh session.
+On `story/FRESH-1` (`54eb398f`), nothing uncommitted; main was merged in on 15 Dec 05:25, merge again if it moved (records only so far). In this order:
+1. The guarded suite, in the background; then the map's browser tests (`tests/unit/architecture_map/test_viewer_browser_map002.py`) if the suite's log does not show them run.
+2. `autopilot.sh proof main..HEAD`, not while the suite runs.
+3. `review_required`, for a fresh session. The self-review below counts for `54eb398f`; after any change to the code read the changed diff again, regenerate the map, rebuild both pages and run 1 and 2 again.
+
+## Closing checks, last reading (autopilot `1215-0521-p1`, commit `54eb398f`)
+
+**Both map pages rebuilt.** The Atlas first refused to build: each new line of a rules tree must be a rule or set aside with a reason. "Is it a guest book?" (M5.6) is now a rule of the books; "guest=True" (M4.2) is aside, the same steps on files of its own. The map's guard and generators pass (200); `check_kt_docs.py`: no errors.
+
+**Self-review of the whole diff, the product code, the five test files, the script and the documents: no finding.** What was asked again, and the answer:
+- **Every reader of "all accounts", and every place that names the main predictions, scores or verdict-log path:** each skips guests, follows the lane, or is the main book's on purpose. The morning brief, weekly review and index watch serve each account, as designed.
+- **A cap that could cut the main book's searches later in a month** (running main first would not help there): none. The monthly figures are only reported; the one count that stops searches is the event feed's daily one, and a guest's is its own.
+- **The status page:** the job is not among the critical ones (`ops.witness.checks`), so a failed evening reads AMBER, never RED.
+- **The tests** run the real stores, pipeline and job and compare files; each group has a control (a member without the marker, or the main book itself) that does change them.
+
+**For the funding step, not in the cost estimate below:** the guest's event pass has a news count of its own, so up to 30 more Serper searches a trading day (half of `events.news_queries_per_day`, 60, as for any one run), one a guest-only stock at most.
+
+**Not run:** the full suite, the map's browser tests, `autopilot.sh proof`.
 
 ## Closing checks, second half (autopilot `1215-0435-p10`, commits `1661c036` and `3071b6be`)
 

@@ -1,6 +1,7 @@
-# Current handoff - 2026-12-16 (PORT-UI-3 done, push pending; HARNESS-17 done; main pushed 16 Dec 00:10)
+# Current handoff - 2026-12-16 (PORT-UI-4 in progress, uncommitted; PORT-UI-3 live)
 
-- **PORT-UI-3 done 16 Dec** (autopilot `1216-0122-p5`, `1216-0203-p6`; [receipt](evidence/PORT-UI-3.md)): the Portfolio screen opens on "N points behind/ahead of the Nifty 50", chart, matrix; B-285 fixed; two Opus checks (B-292 to B-295). **Push pending (next window 00:10)**; then watch `PORT-UI-3-W1`, `FIX-061-W1`. Next: PORT-UI-4.
+- **PORT-UI-4 in progress** (autopilot `1216-0350-p7`): built and uncommitted on `main`; **next step: [its resume file](evidence/PORT-UI-4-resume.md)**; a fresh Opus check of the final diff and the suite are owed.
+- **PORT-UI-3 done 16 Dec** ([receipt](evidence/PORT-UI-3.md)): pushed and deployed 03:50 IST (`SUCCESS`, CI green); watches `PORT-UI-3-W1`, `FIX-061-W1` can be read.
 - **HARNESS-17 done 15 Dec** ([receipt](evidence/HARNESS-17.md)): resume files per unfinished story; `check_resume.py` in CI; watch `HARNESS-17-W1` (5 Jan 2027).
 - **HARNESS-16 done 15 Dec** ([review](evidence/HARNESS-16-review.md)): merged and pushed in the harness repo (`166fe2b`). The runner keeps the old push path until
   the next `autopilot.sh start`; `HARNESS-16-W1` reads the first night after. Low findings: B-290, B-291.

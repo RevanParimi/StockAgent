@@ -10,7 +10,7 @@
   },
   "active_task": "PORT-UI-4",
   "next_task": "PORT-UI-4",
-  "next_phase": "PORT-UI-3 done (light, committed on main, push pending 00:10 window; receipt evidence/PORT-UI-3.md). Next: PORT-UI-4 (light; read its card), then FRESH-1-R1 once the push is deployed, SA-041 rollout, ALERT-1, FIX-066 to 068.",
+  "next_phase": "PORT-UI-4 in progress (handed over 16 Dec): code uncommitted on main; read evidence/PORT-UI-4-resume.md first (screen fixes, then a fresh Opus check, still owed, then the guarded suite, receipt, commit). After it: FRESH-1-R1 (the push is deployed, 16 Dec 03:50 IST), SA-041 rollout, ALERT-1, FIX-066 to 068.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "PORT-UI-3-W1", "story": "PORT-UI-3", "due_ist": "after the deploy that carries PORT-UI-3 (the 00:10 window of Thu 17 Dec at the earliest), from Thu 17 Dec 2026; deadline Thu 24 Dec 2026", "status": "pending", "check": "Read-only: open the live Portfolio screen in a phone-size browser (390 px, UI-1's seed script or the installed phone check of FIX-062) and read GET /portfolio/performance for the `compare` block, counts and figures only. Pass: the first thing on the screen is the sentence \"N points behind/ahead of the Nifty 50\" with a value and the prices' date; the chart draws from 0% with an axis; the matrix shows you / Nifty 50 / Sensex / same size by 1W, 1M, 3M, start, each cell a return with the points, no sideways scroll; the last point of each line equals its matrix cell; no story id on the screen; the same-size row is a number or says why. The first open after the deploy is read by FIX-061-W1 (p50 under 2 s, B-285). Fail: a FIX card.", "trigger": "The first continue after that deploy (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/PORT-UI-3.md (a 'Production' section) and STATE/HANDOFF"},
@@ -4627,7 +4627,7 @@
       "points": 3,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "in_progress",
       "origin": "The owner's inbox, 14 Dec 2026 (brief part C, copied here), after PORT-UI-3. Filed from the owner's inbox on 14 Dec 2026 (autopilot 1214-1819-p9).",
       "depends_on": [
         "PORT-UI-3"

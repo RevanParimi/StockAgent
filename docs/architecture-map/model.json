@@ -1824,6 +1824,16 @@
   },
   {
    "imports": [
+    "core/portfolio/costs.py",
+    "core/portfolio/parking.py",
+    "core/portfolio/results.py"
+   ],
+   "lines": 257,
+   "owner": "M5.7",
+   "path": "core/portfolio/buys_view.py"
+  },
+  {
+   "imports": [
     "core/config/prompts/shared/investment_case.py",
     "core/config/settings/__init__.py",
     "core/discovery/candidates.py",
@@ -2793,6 +2803,7 @@
     "core/intelligence/rl/workflows/daily_review.py",
     "core/portfolio/autopilot.py",
     "core/portfolio/books.py",
+    "core/portfolio/buys_view.py",
     "core/portfolio/cases.py",
     "core/portfolio/compare_view.py",
     "core/portfolio/costs.py",
@@ -2811,7 +2822,7 @@
     "src/backend/sectors/registry.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 902,
+   "lines": 952,
    "owner": "M10.1",
    "path": "services/api/routes/portfolio_api.py"
   },
@@ -8736,6 +8747,7 @@
       "core/portfolio/results.py::scorecard_lines",
       "core/portfolio/period_view.py::build",
       "core/portfolio/compare_view.py::build",
+      "core/portfolio/buys_view.py::build",
       "core/portfolio/digest.py::build_digest"
      ],
      "config": [],
@@ -8743,6 +8755,7 @@
       "core/portfolio/results.py",
       "core/portfolio/period_view.py",
       "core/portfolio/compare_view.py",
+      "core/portfolio/buys_view.py",
       "core/portfolio/executable.py",
       "core/portfolio/digest.py",
       "core/portfolio/digest_text.py"
@@ -8774,6 +8787,15 @@
         }
        ],
        "text": "Portfolio comparison (PORT-UI-3, read only): you, Nifty 50, Sensex, same-size, each from 0% at"
+      },
+      {
+       "children": [
+        {
+         "children": [],
+         "text": "month, sold ones kept, beside the same money in the Nifty over the same days; \"too early\"\nbelow 30 buys of 30 sessions"
+        }
+       ],
+       "text": "Picks against the Nifty (PORT-UI-4, read only; GET /portfolio/buys): each autopilot buy by"
       },
       {
        "children": [
@@ -8811,6 +8833,7 @@
      ],
      "name": "Results",
      "python_files": [
+      "core/portfolio/buys_view.py",
       "core/portfolio/compare_view.py",
       "core/portfolio/digest.py",
       "core/portfolio/digest_text.py",
@@ -11480,6 +11503,14 @@
   },
   {
    "file": "services/api/routes/portfolio_api.py",
+   "handler": "get_buys",
+   "method": "GET",
+   "module": "M5.7",
+   "mounted": true,
+   "path": "/portfolio/buys"
+  },
+  {
+   "file": "services/api/routes/portfolio_api.py",
    "handler": "get_cases",
    "method": "GET",
    "module": "M5.5",
@@ -11917,7 +11948,7 @@
   ]
  },
  "stamp": {
-  "commit": "64043d7e304241828b0d5adc1a1ef7c82b9949a3",
+  "commit": "9f0058b7a08a9d1c2ebbf1f94987cebdba0ef1b9",
   "uncommitted_code": true
  },
  "stores": [

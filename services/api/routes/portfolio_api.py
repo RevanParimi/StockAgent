@@ -34,6 +34,7 @@ import threading
 import time
 from datetime import date, datetime, timezone
 from pathlib import Path
+from typing import Callable
 
 from fastapi import (APIRouter, BackgroundTasks, Depends, HTTPException,
                      Query, Request)
@@ -43,7 +44,7 @@ from core.config import settings
 from services.api.auth import get_current_user, require_owner
 from backend.sectors.registry import SectorRegistry
 from backend.shared.schemas.portfolio import Holding, TransactionRecord, WatchlistItem
-from core.portfolio import books, compare_view, costs, explain, parking, period_view, results
+from core.portfolio import books, buys_view, compare_view, costs, explain, parking, period_view, results
 from core.portfolio.autopilot import make_txn_id
 from core.portfolio.identity_reconcile import applied_moves
 from core.portfolio.pipeline import run_post_review_pipeline
@@ -792,6 +793,55 @@ async def get_performance(
         "compare": (comparison or {}).get("compare"),
         "closed_trades": closed,
     }
+
+
+def _buys_nifty(first: date, last: date) -> Callable[[date], float]:
+    """The Nifty closes the buys are compared with, from one download. A failure answers
+    every day with an error, so each buy reads "no Nifty 50 price" rather than a figure."""
+    try:
+        series = _benchmark()
+        series.preload(first, last)
+        return series.close_on
+    except Exception as exc:
+        logger.warning("[portfolio_api] Nifty series not read for the buys (non-fatal): %s", exc)
+
+        def unread(d: date) -> float:
+            raise LookupError(f"no Nifty series for {d}")
+        return unread
+
+
+@router.get("/buys", summary="Every buy by month, against the Nifty 50 over the same days")
+async def get_buys(
+    user: dict = Depends(get_current_user),
+) -> dict:
+    """PORT-UI-4, read only: the signed-in user's own ledger and holdings."""
+    from core.intelligence.rl.nse_calendar import market_session
+    store = _store(user["user_id"])
+    p = store.load()
+    txns = store.load_transactions(limit=1_000_000)
+    session = market_session()["last_close_day"]
+    picks = [d for t in parking.stock_trades(txns)
+             if t.side == "BUY" and t.source == "autopilot" and (d := results._day(t.date))]
+    held = {h.symbol: float(h.adj_qty) for h in p.holdings}
+    marks: dict = {}
+    close_on_day: Callable[[date], float] = lambda d: 0.0
+    if picks:
+        gate = asyncio.Semaphore(_MARK_MAX_PARALLEL)
+
+        async def _mark(symbol: str):
+            try:
+                async with gate:
+                    quote = await asyncio.to_thread(_marked_close, symbol, session)
+                marks[symbol] = (quote.close, quote.bar_date)
+            except Exception as exc:
+                logger.warning("[portfolio_api] mark failed for %s (buys): %s", symbol, exc)
+
+        await asyncio.gather(*(_mark(s) for s in held))
+        close_on_day = await asyncio.to_thread(_buys_nifty, min(picks), session)
+    moves = applied_moves(store)
+    return await asyncio.to_thread(
+        lambda: buys_view.build(txns, holdings=held, marks=marks, as_of=session,
+                                nifty_close_on=close_on_day, moves=moves))
 
 
 @router.get("/scorecard", summary="Weekly results scorecard rows (newest week first)")

@@ -1043,6 +1043,134 @@ test('the portfolio opens with "are we beating the Nifty?", then says where the 
   } finally { await context.close(); }
 });
 
+// PORT-UI-4: every buy by month against the Nifty 50 (GET /portfolio/buys, asked for on the first tap)
+const BUYS = { as_of: '2026-02-06', benchmark: 'Nifty 50', n: 3, unpriced: 1,
+  verdict: { state: 'too_early', matured: 1, needed: 30, sessions: 30, pct: null, nifty_pct: null, gap: null },
+  months: [
+    { month: '2026-01', n: 2, unpriced: 1, sold: 0, ahead: 1, matured: 0, pct: 18.25, nifty_pct: 6.5, gap: 11.75, buys: [
+      { symbol: 'QHELD', bought: '2026-01-19', status: 'held', sold_on: null, matured: false, pct: 18.25, nifty_pct: 6.5, gap: 11.75, reason: null },
+      { symbol: 'QBLIND', bought: '2026-01-12', status: 'held', sold_on: null, matured: false, pct: null, nifty_pct: null, gap: null, reason: 'no recent price' } ] },
+    { month: '2025-12', n: 1, unpriced: 0, sold: 1, ahead: 0, matured: 1, pct: -12.4, nifty_pct: 2.1, gap: -14.5, buys: [
+      { symbol: 'QSOLD', bought: '2025-12-03', status: 'sold', sold_on: '2026-01-07', matured: true, pct: -12.4, nifty_pct: 2.1, gap: -14.5, reason: null } ] },
+  ] };
+
+async function openBuys(answer) {
+  const asked = [];
+  const { context, page, errors } = await openApp(browser, {
+    user: OWNER, keepFolded: true,
+    api: {
+      '/portfolio': json({ holdings: [HELD], watchlist: [] }),
+      '/portfolio/digest/latest': json(DIGEST),
+      '/portfolio/performance': json(PERF),
+      '/portfolio/transactions': json({ transactions: [BOUGHT] }),
+      '/portfolio/buys': (url) => { asked.push(url); return answer(asked.length); },
+    },
+  });
+  await settled(page);
+  await goTo(page, 'portfolio');
+  await page.getByText(/Your holdings/i).first().waitFor({ timeout: 10000 });
+  return { context, page, errors, asked, fold: page.locator('.pf-fold-buys') };
+}
+
+test('the newer-picks row asks for nothing until it is tapped, then says too early and opens to the stocks', async () => {
+  const { context, page, errors, asked, fold } = await openBuys(() => json(BUYS));
+  try {
+    assert.equal(asked.length, 0);
+    await fold.locator('.pf-fold-head').click();
+    await fold.locator('.pf-buys-verdict').waitFor();
+    const text = await fold.innerText();
+    assert.match(text, /Too early to judge/);
+    assert.match(text, /It takes 30 buys made at least 30 trading days ago\. 1 so far/);
+    assert.match(text, /January 2026/);
+    assert.match(text, /2 buys · 1 not counted/);
+    assert.match(text, /11\.8 points ahead/);
+    assert.match(text, /QHELD/);                                  // the newest month is open
+    assert.match(text, /not counted: no recent price/);
+    assert.doesNotMatch(text, /QSOLD/);                           // the older one waits for a tap
+    assert.match(text, /could not be valued and is in none of the figures/);
+    assert.match(text, /Dividends are added to the stocks; the Nifty 50 figure is without them/);
+    // a buy too young to judge is not coloured as a win or a loss
+    assert.equal(await fold.locator('.pf-buys-row').first().locator('.pf-buys-gap').getAttribute('data-tone'), null);
+    await fold.locator('.pf-buys-head').nth(1).click();
+    const open = await fold.innerText();
+    assert.match(open, /QSOLD/);
+    assert.match(open, /sold 7 Jan/);
+    assert.match(open, /-12\.4%/);
+    assert.match(open, /14\.5 points behind/);
+    assert.equal(await fold.locator('.pf-buys-row', { hasText: 'QSOLD' }).locator('.pf-buys-gap').getAttribute('data-tone'), 'behind');
+    // closing and opening again does not ask twice
+    await fold.locator('.pf-fold-head').click();
+    await fold.locator('.pf-fold-head').click();
+    assert.equal(asked.length, 1);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('the newer-picks verdict speaks in points once the server judged', async () => {
+  const judged = { ...BUYS, verdict: { state: 'behind', matured: 34, needed: 30, sessions: 30, pct: 1.2, nifty_pct: 4.3, gap: -3.1 } };
+  const { context, fold } = await openBuys(() => json(judged));
+  try {
+    await fold.locator('.pf-fold-head').click();
+    await fold.locator('.pf-buys-verdict').waitFor();
+    const text = await fold.locator('.pf-buys-verdict').innerText();
+    assert.match(text, /The picks are 3\.1 points behind the Nifty 50/);
+    assert.match(text, /Over the 34 buys made at least 30 trading days ago: \+1\.2%, the Nifty 50 \+4\.3%/);
+    assert.doesNotMatch(text, /Too early/);
+    assert.doesNotMatch(text, /left out/);
+  } finally { await context.close(); }
+});
+
+test('the newer-picks verdict says how many old enough buys it had to leave out', async () => {
+  const judged = { ...BUYS, verdict: { state: 'ahead', matured: 31, left_out: 2, needed: 30, sessions: 30, pct: 5.2, nifty_pct: 3.1, gap: 2.1 } };
+  const { context, fold } = await openBuys(() => json(judged));
+  try {
+    await fold.locator('.pf-fold-head').click();
+    await fold.locator('.pf-buys-verdict').waitFor();
+    assert.match(await fold.locator('.pf-buys-verdict').innerText(), /2 more could not be valued and are left out/);
+  } finally { await context.close(); }
+});
+
+test('with no Nifty 50 to compare with the newer-picks verdict says so and gives no points', async () => {
+  const none = { ...BUYS, verdict: { state: 'unavailable', matured: 0, left_out: 40, needed: 30, sessions: 30, pct: null, nifty_pct: null, gap: null },
+    months: [{ month: '2026-01', n: 1, unpriced: 1, sold: 0, ahead: 0, matured: 0, pct: null, nifty_pct: null, gap: null, buys: [
+      { symbol: 'QHELD', bought: '2026-01-19', status: 'held', sold_on: null, matured: true, pct: null, nifty_pct: null, gap: null, reason: 'no Nifty 50 price for a needed day' } ] }] };
+  const { context, errors, fold } = await openBuys(() => json(none));
+  try {
+    await fold.locator('.pf-fold-head').click();
+    await fold.locator('.pf-buys-verdict').waitFor();
+    const text = await fold.innerText();
+    assert.match(text, /The Nifty 50 could not be read/);
+    assert.doesNotMatch(text, /Too early|points/);
+    assert.match(text, /not counted: no Nifty 50 price for a needed day/);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('a newer-picks stock valued at an older close says that day, one valued today does not', async () => {
+  const old = JSON.parse(JSON.stringify(BUYS));
+  old.months[0].buys[0].priced_on = '2026-01-27';
+  old.months[0].buys.push({ symbol: 'QFRESH', bought: '2026-01-05', status: 'held', sold_on: null, matured: false, priced_on: null, pct: 2.0, nifty_pct: 1.0, gap: 1.0, reason: null });
+  const { context, fold } = await openBuys(() => json(old));
+  try {
+    await fold.locator('.pf-fold-head').click();
+    await fold.locator('.pf-buys-verdict').waitFor();
+    assert.match(await fold.locator('.pf-buys-row', { hasText: 'QHELD' }).innerText(), /priced at the close of 27 Jan/);
+    assert.doesNotMatch(await fold.locator('.pf-buys-row', { hasText: 'QFRESH' }).innerText(), /priced at/);
+  } finally { await context.close(); }
+});
+
+test('a newer-picks answer that fails shows no figure and can be asked for again', async () => {
+  const { context, fold } = await openBuys((n) => (n === 1 ? json({ detail: 'boom' }, 500) : json(BUYS)));
+  try {
+    await fold.locator('.pf-fold-head').click();
+    await fold.getByRole('button', { name: 'Try again' }).waitFor();
+    assert.doesNotMatch(await fold.innerText(), /%|points|QHELD/);
+    await fold.getByRole('button', { name: 'Try again' }).click();
+    await fold.locator('.pf-buys-verdict').waitFor();
+    assert.match(await fold.innerText(), /QHELD/);
+  } finally { await context.close(); }
+});
+
 test('the side-by-side matrix shows each line, the points ahead or behind, and why a figure is missing', async () => {
   const { context, page, errors } = await openPortfolio(PERF);
   try {

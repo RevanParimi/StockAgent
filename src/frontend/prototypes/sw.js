@@ -36,7 +36,9 @@
 // way) is answered from the cache too.
 // v21 (PORT-UI-3): the Portfolio screen opens with "are we beating the Nifty?" (its own
 // portfolio-compare.jsx); drop the cached screen and stylesheet without it.
-const VERSION = 'v21';
+// v22 (PORT-UI-4): the Portfolio screen's "are the newer picks better than the Nifty?"; drop the
+// cached screen and stylesheet without it.
+const VERSION = 'v22';
 const SHELL_CACHE = `sa-shell-${VERSION}`;
 const RUNTIME_CACHE = `sa-runtime-${VERSION}`;
 

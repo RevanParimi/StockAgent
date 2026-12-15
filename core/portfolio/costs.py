@@ -192,7 +192,7 @@ def written_at(ts: str) -> datetime | None:
     return at if at.tzinfo else at.replace(tzinfo=timezone.utc)
 
 
-def _as_written(txns: Iterable, moves: Iterable[IdentityMove] = ()) -> Iterator:
+def as_written(txns: Iterable, moves: Iterable[IdentityMove] = ()) -> Iterator:
     """The dated rows in the order they were written, which is the order the
     holdings changed in, each identity move before the first row written after
     it. Not by date: a manual add carries its own, older buy date, and a row
@@ -251,7 +251,7 @@ def sale_costs(txns: Iterable, rates: dict | None = None, *,
     hands the pool to the successors by their shares of the old cost."""
     pool: dict[str, list[Decimal]] = defaultdict(lambda: [_ZERO, _ZERO])
     out: list[SaleCost] = []
-    for t in _as_written(txns, moves):
+    for t in as_written(txns, moves):
         if isinstance(t, IdentityMove):
             total, est = pool.pop(t.symbol, (_ZERO, _ZERO))
             for symbol, _, cost_share in t.successors:
@@ -455,7 +455,7 @@ def tax_estimate(txns: Iterable, *, rates: dict | None = None,
     months = int(r["long_term_after_months"])
     positions: dict[str, _Position] = defaultdict(_Position)
     years: dict[str, dict] = {}
-    for t in _as_written(txns, moves):
+    for t in as_written(txns, moves):
         if isinstance(t, IdentityMove):
             old = positions.pop(t.symbol, None)
             for symbol, ratio, cost_share in (t.successors if old else ()):

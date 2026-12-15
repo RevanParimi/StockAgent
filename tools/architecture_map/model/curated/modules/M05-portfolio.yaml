@@ -304,11 +304,13 @@ submodules:
       - core/portfolio/results.py
       - core/portfolio/period_view.py
       - core/portfolio/compare_view.py
+      - core/portfolio/buys_view.py
       - core/portfolio/executable.py
       - core/portfolio/digest.py
       - core/portfolio/digest_text.py
     code: ["core/portfolio/results.py::build_row", "core/portfolio/results.py::scorecard_lines",
            "core/portfolio/period_view.py::build", "core/portfolio/compare_view.py::build",
+           "core/portfolio/buys_view.py::build",
            "core/portfolio/digest.py::build_digest"]
     logic: |
       value history: equity at each review's marks; deposits tracked as capital_in
@@ -318,6 +320,9 @@ submodules:
         | below 10 closed trades on each side
       Portfolio comparison (PORT-UI-3, read only): you, Nifty 50, Sensex, same-size, each from 0% at
         the period's start; last point = matrix cell = results.vs_nifty; a missing day is a gap
+      Picks against the Nifty (PORT-UI-4, read only; GET /portfolio/buys): each autopilot buy by
+        month, sold ones kept, beside the same money in the Nifty over the same days; "too early"
+        | below 30 buys of 30 sessions
       weekly results scorecard (Sunday)
         closed round trips; exit reasons
         sold too early (from the auditor's grades)

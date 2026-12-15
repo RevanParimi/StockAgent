@@ -356,6 +356,139 @@ function CompareMatrix({ compare, st }) {
   );
 }
 
+// PORT-UI-4: every buy, by the month it was made, against the same money in the Nifty 50 over the
+// same days (GET /portfolio/buys, core/portfolio/buys_view.py). Asked for when the row is first
+// opened. The screen only words what the server answered: it works out no figure of its own.
+const cmpMonth = (key) => {
+  const d = new Date(key + '-01T00:00:00Z');
+  return isNaN(d) ? key : d.toLocaleDateString('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+};
+const cmpBuys = (n) => `${n} ${n === 1 ? 'buy' : 'buys'}`;
+
+function buysVerdict(v) {
+  if (v?.state === 'unavailable') {
+    return { head: 'The Nifty 50 could not be read', sub: 'Without it the picks cannot be compared. Try again later.' };
+  }
+  const leftOut = v?.left_out > 0
+    ? ` ${v.left_out} more could not be valued and ${v.left_out === 1 ? 'is' : 'are'} left out.` : '';
+  if (!v || v.state === 'too_early' || v.gap == null) {
+    return { head: 'Too early to judge',
+             sub: `It takes ${v ? v.needed : 30} buys made at least ${v ? v.sessions : 30} trading days ago. ${v ? v.matured : 0} so far.` + leftOut };
+  }
+  const pts = Math.abs(Number(v.gap.toFixed(1))).toFixed(1);
+  const head = v.state === 'level' ? 'Level with the Nifty 50'
+    : `The picks are ${pts} points ${v.state === 'ahead' ? 'ahead of' : 'behind'} the Nifty 50`;
+  return { head, sub: `Over the ${cmpBuys(v.matured)} made at least ${v.sessions} trading days ago: ${cmpPct(v.pct)}, the Nifty 50 ${cmpPct(v.nifty_pct)}.` + leftOut };
+}
+
+// `settled`: only buys old enough to be judged are coloured as ahead or behind.
+function BuysGap({ row, settled }) {
+  const g = Number(row.gap.toFixed(1));
+  return (
+    <span className="pf-buys-fig">
+      <b className="mono">{cmpPct(row.pct)}</b>
+      <small>Nifty 50 {cmpPct(row.nifty_pct)}</small>
+      <small className="pf-buys-gap" data-tone={!settled || g === 0 ? undefined : g > 0 ? 'ahead' : 'behind'}>
+        {g === 0 ? 'level' : `${Math.abs(g).toFixed(1)} points ${g > 0 ? 'ahead' : 'behind'}`}
+      </small>
+    </span>
+  );
+}
+
+function buyWhen(b) {
+  const bought = 'bought ' + cmpDay(b.bought);
+  if (b.status === 'sold') return `${bought} · sold ${cmpDay(b.sold_on)}`;
+  const priced = b.priced_on ? ` · priced at the close of ${cmpDay(b.priced_on)}` : '';
+  if (b.status === 'part sold') return `${bought} · part sold, part held${priced}`;
+  if (b.status === 'held') return `${bought} · still held${priced}`;
+  return bought;
+}
+
+function BuysMonth({ m, first }) {
+  const [open, setOpen] = useStateCmp(!!first);
+  return (
+    <div className="pf-buys-month">
+      <button type="button" className="pf-buys-head" aria-expanded={open} onClick={() => setOpen(o => !o)}>
+        <span className="pf-buys-name">
+          <b>{cmpMonth(m.month)}</b>
+          <small>{cmpBuys(m.n)}{m.sold > 0 ? ` · ${m.sold} sold` : ''}{m.unpriced > 0 ? ` · ${m.unpriced} not counted` : ''}</small>
+        </span>
+        {m.gap == null ? <span className="pf-buys-fig"><small>no figure</small></span> : <BuysGap row={m} settled={m.matured > 0 && m.matured === m.n - m.unpriced}/>}
+        <span className="pf-fold-chev" aria-hidden="true">{open ? '▴' : '▾'}</span>
+      </button>
+      {open && (
+        <ul className="pf-buys-list">
+          {m.buys.map((b, i) => (
+            <li key={b.symbol + b.bought + i} className="pf-buys-row">
+              <span className="pf-buys-name">
+                <b>{String(b.symbol).replace(/\.(NS|BO)$/, '')}</b>
+                <small>{buyWhen(b)}</small>
+              </span>
+              {b.gap == null
+                ? <span className="pf-buys-fig"><small>not counted: {b.reason || 'unavailable'}</small></span>
+                : <BuysGap row={b} settled={b.matured}/>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function BuysFold() {
+  const [open, setOpen] = useStateCmp(false);
+  const [data, setData] = useStateCmp(null);
+  const [state, setState] = useStateCmp('idle');
+  const load = () => {
+    setState('loading');
+    fetch('/portfolio/buys')
+      .then(r => { if (!r.ok) throw new Error('buys HTTP ' + r.status); return r.json(); })
+      .then(body => {
+        if (!body || !Array.isArray(body.months)) throw new Error('buys: unexpected answer');
+        setData(body); setState('ready');
+      })
+      .catch(e => { console.warn('[Portfolio] buys not loaded', e); setState('failed'); });
+  };
+  const toggle = () => {
+    setOpen(o => !o);
+    if (!open && state === 'idle') load();
+  };
+  let body = null;
+  if (state === 'failed') {
+    body = (<div className="pf-buys-note">This could not be loaded. <button type="button" className="btn" onClick={load}>Try again</button></div>);
+  } else if (state !== 'ready') {
+    body = <div className="pf-buys-note">Working it out…</div>;
+  } else if (!data.n) {
+    body = <div className="pf-buys-note">The autopilot has not bought a stock for this portfolio yet.</div>;
+  } else {
+    const v = buysVerdict(data.verdict);
+    body = (<>
+      <div className="pf-buys-verdict">
+        <h3>{v.head}</h3>
+        <p>{v.sub}</p>
+      </div>
+      {data.months.map((m, i) => <BuysMonth key={m.month} m={m} first={i === 0}/>)}
+      <p className="pf-buys-foot">
+        Each buy beside the same money in the Nifty 50 over the same days. Stocks since sold are counted.
+        Trading costs are taken off. Dividends are added to the stocks; the Nifty 50 figure is without them.
+        Shares still held are at the close of {cmpDay(data.as_of, true)}, unless a stock names an older day.
+        {data.unpriced > 0 ? ` ${cmpBuys(data.unpriced)} could not be valued and ${data.unpriced === 1 ? 'is' : 'are'} in none of the figures.` : ''}
+      </p>
+    </>);
+  }
+  return (
+    <div className="card pf-fold pf-fold-buys">
+      <button type="button" className="pf-fold-head" aria-expanded={open} onClick={toggle}>
+        <span className="pf-buys-title">Are the newer picks better than the Nifty?</span>
+        {state === 'ready' && data.n > 0 && <span className="pf-fold-count mono">{cmpBuys(data.n)}</span>}
+        <span className="pf-fold-chev" aria-hidden="true">{open ? '▴' : '▾'}</span>
+      </button>
+      <div className="pf-fold-body" hidden={!open}>{body}</div>
+    </div>
+  );
+}
+
+window.BuysFold = BuysFold;
 window.useCompareState = useCompareState;
 window.cmpUsable = cmpUsable;
 window.CompareAnswer = CompareAnswer;

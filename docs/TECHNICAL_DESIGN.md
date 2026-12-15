@@ -3057,6 +3057,22 @@ file are never read from or written to disk; a failed write only logs. The app
 runs two worker processes, so a save takes a file lock first (`settled_closes.lock`)
 and reads the file again under it.
 
+**"Are the newer picks better than the Nifty?" (PORT-UI-4).** A folded row on the
+Portfolio screen, asked for on its first tap from `GET /portfolio/buys` (the
+signed-in user's own ledger and holdings, read only) and built by
+`core/portfolio/buys_view.py`. A pick is a BUY the autopilot made; the index sleeve
+and holdings added by hand are not. Each pick is followed through the ledger, oldest
+shares first (splits from the quantities, changed company codes from the applied
+identity moves), to its sales after charges, its share of the dividends and the
+shares still held at the last settled close (`_marked_close`; a stock that has not
+traded counts at its older close, which its row names, and the Nifty stops on the
+same day). Beside it stands the buy and its charges in the Nifty 50: each part until the
+day it was sold, the rest until the day of that close. Sold stocks stay in. A pick
+with no close, no Nifty close or no recorded ending is named with its reason and
+left out of both sides of every total. Months and the verdict are money-weighted.
+The verdict reads only picks bought at least 30 sessions ago and says "too early to
+judge" until 30 of them can be valued. PR-020 reads the same `build`.
+
 - **Example (two deposits).** ₹10,00,000 arrives on 5 Jan with the Nifty at 100
   and buys 10,000 units. ₹2,00,000 arrives on 19 Jan at 125 and buys 1,600. On 6
   Feb the Nifty is 110, so the line reads 11,600 × 110 = ₹12,76,000. The

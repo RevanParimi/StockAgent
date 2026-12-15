@@ -7,6 +7,10 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 16 Dec 2026 (autopilot 1216-0418-p8): HARNESS-17's done entry; word for word
+
+- **HARNESS-17 done 15 Dec** ([receipt](evidence/HARNESS-17.md)): resume files per unfinished story; `check_resume.py` in CI; watch `HARNESS-17-W1` (5 Jan 2027).
+
 ## Moved 15 Dec 2026 (autopilot 1215-2330-p3): HARNESS-15's done entry; word for word
 
 - **HARNESS-15 done 15 Dec** (light; autopilots `1215-0841-p6`, `1215-1003-p7`; [receipt](evidence/HARNESS-15.md), Phases 6 and 7): the secret scan is

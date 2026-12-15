@@ -476,6 +476,7 @@ function PortfolioPage({ onNav, openChat }) {
               <HoldingsTable holdings={holdings} digest={live.digest} cases={live.cases} isLive={isLive}
                 onAdd={()=>setAddOpen(true)} onRemoved={live.reload} openChat={openChat}/>
             )}
+            {isLive && cashLive && <window.BuysFold/>}
             {/* PR-045: what the last review bought and why nothing more, then
                 every trade with its price, result and reason, ahead of the
                 analysis verdicts, which are not trades. PORT-UI-1: each is a folded row

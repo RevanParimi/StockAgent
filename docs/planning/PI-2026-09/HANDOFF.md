@@ -1,8 +1,9 @@
-# Current handoff - 2026-12-15 (FRESH-1 accepted and merged, push pending; SA-041, FIX-065, PR-019, HARNESS-5 pushed 15 Dec- **FRESH-1 accepted (fresh review, autopilot `1215-0703-p3`, Opus; [review](evidence/FRESH-1-review.md)):** merged to `main` as
-  `8380acaa` (the reviewed `54fe00f6` plus records), **push pending (next window 00:10)**; dormant until the marker exists. One low
-  finding, B-289 (an alert, not a trade). **Then (receipt "Owed after the build", step 3), after the push is live:** the dry run and
-  the funding, the baseline, a day's buys seen in production, the watch `FRESH-1-W1`. **Next story: HARNESS-15.**
- review.**
+# Current handoff - 2026-12-15 (FRESH-1 accepted and merged, push pending; SA-041, FIX-065, PR-019, HARNESS-5 pushed 15 Dec- **HARNESS-15 IN PROGRESS (autopilot `1215-0713-p4`, handed over at the context budget):** the secret scan is built and tested but **uncommitted** in
+  `/home/coder/project/autopilot` (harness repo, `main`: `scan_secrets.py`, `pretool_files.py`, `githooks/`, `secret-scan-ignore.txt`, 2 test files,
+  edits to `autopilot.sh`, `prepush-suite.sh`, `pretool_bash.py`, `settings.json`, `tests/test_grants.py`). The Opus check found 2 high and several
+  medium findings ([receipt](evidence/HARNESS-15.md), "Opus check"). **Next:** fix L6 first (the new rule is live and refuses ordinary reads), then H1, H2,
+  M1 to M4 with failing tests first; a fresh Opus check of the fixes; commit; accept. **FRESH-1 accepted 15 Dec** ([review](evidence/FRESH-1-review.md)), merged
+  `8380acaa`, **push pending (next window 00:10)**; after the push: its dry run, funding, baseline, `FRESH-1-W1`.
 - **Main was pushed 15 Dec 01:01** (35 commits: SA-041, FIX-065, PR-019, HARNESS-5 and records; where an entry below says "push
   pending", this holds). The deploy of 01:37 (these and one records commit) read `SUCCESS` at 01:52:
   SA-041's rollout can go ahead.
@@ -24,18 +25,6 @@
   "Switch it on"): a random `OPS_READ_TOKEN` in Railway (a variable change redeploys) and on this box, never in a record;
   then the check `ops_status_green` at Healthchecks.io before the next 06:30. The Railway connector can set it while the
   CLI is logged out. Then the watch `SA-041-W1` (due 17 Dec).
-- **PR-019 done 14 Dec** (light, [receipt](evidence/PR-019-implementation.md); autopilots `1214-1607-p5`, `1214-1624-p6`): the monthly
-  scorecard line "What the refusals cost", a report only. Committed on `main`, **not deployed**: push pending (Tue 15 Dec 00:10).
-  Two Opus checks, findings fixed with failing tests first; the rest in B-278. Watch `PR-019-W1` (scorecard of Sun 3 Jan 2027).
-  **Next: PR-020** if `PR-014-R1` is read (its gate; the brief lists it), else the next ready story. The inbox of 14 Dec is filed as
-  `HARNESS-5` to `HARNESS-9` (cards in `stories/`).
-- **SA-041 accepted 14 Dec** ([review](evidence/SA-041-review.md)), merged to `main` as `bbec9617`; **not deployed**, push
-  pending (next window Tue 15 Dec 00:10). Once live with its token, `python scripts/ops/fetch_status.py` answers "is
-  production healthy?": exit 0 GREEN, 1 AMBER, 2 RED, 3 no answer. Until then, the Railway connector. Low findings: B-277.
-- **FIX-065 accepted 14 Dec** ([review](evidence/FIX-065-review.md)) and merged to `main` as `4f57c25e`: the
-  Saturday paper review grades on the session's own close (NSE's row of the session, else its bhavcopy) and
-  the job's row says reviewed of due, with an alert on a large shortfall. **Not deployed:** push pending
-  (next window Tue 15 Dec 00:10). Watch `FIX-065-W1` from Sat 19 Dec. L2 went to B-274.
 - **CI:** `383f4a8` (at `origin/main`) is green (run 49151650653, read 14 Dec 11:50 IST).
 - **Sunday watch report of 13 Dec recorded** (14 Dec, read-only, from the job's log line): 59 listed, 0 passed, 51 waiting,
   8 for your eyes, 0 failed, none past its deadline; no watch changes state.

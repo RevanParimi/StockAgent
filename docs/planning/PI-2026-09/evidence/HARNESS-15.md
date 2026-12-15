@@ -1,0 +1,138 @@
+# HARNESS-15 evidence — no secret leaves the box: a scan before every commit and push
+
+**STATUS: BUILT, NOT ACCEPTED (handed over at the context budget, 15 Dec).** The code and its tests are in the
+`autopilot` working tree, **uncommitted** (branch `main` of the harness repo; nothing is committed or installed).
+The Opus check found 2 high-severity and several medium findings (below); they are fixed by the next phase, which
+then re-runs the tests, a fresh Opus check of the fixes, commits, and accepts. Where "Built" below says what is
+true, read it as the state before those fixes.
+
+Card: [HARNESS-15](../stories/HARNESS-15.md). Lane: **light** (a harness check in the separate `autopilot`
+repository, public: code and invented data only; no app code, no buy, sell, size, grade, ledger or
+access change). Built in autopilot `1215-0713-p4` (Sonnet 5.5 at high). When accepted: "accepted without a
+fresh-session review", after the Opus check (below).
+
+## Built (all in the `autopilot` repository)
+
+- `scan_secrets.py`, standard library only. Rules: private-key headers, AWS, GitHub, Anthropic, OpenAI,
+  OpenRouter, Google, Slack, Telegram, Discord-webhook and Healthchecks-ping shapes, `NAME_KEY = value`
+  (quoted, env style or YAML, the value must look random and not like a placeholder or a code reference,
+  which is how Serper, Tavily and Railway keys are found), and secret files by name (`.env*` but not
+  `.env.example`, `*.pem`, `id_rsa`, the two `~/.hc_*` key files). It prints file, line, rule and a
+  10-hex fingerprint, **never the value**. Modes: `--staged`, `--range REV...`, `--history`, `--switch`.
+  A scan that fails refuses (exit 2) and says how to go on.
+- `githooks/pre-commit`, `pre-merge-commit` (the merge of a story branch: the scan sees the whole story
+  diff) and `pre-push` (each ref's new commits, `new --not --remotes` for a new branch), found beside the
+  script so a copy in a test works the same. Both repositories take them through `core.hooksPath`,
+  installed by `autopilot.sh secretscan install`, which the **runner runs before every phase**
+  (`secret_hooks`); a phase cannot.
+- `prepush-suite.sh`: `scan_secrets.py --inbox --range origin/main..main` before the suite; a hit exits 8,
+  holds the push, writes one INBOX.md line (once) and `maybe_push` logs "held by the secret scan".
+- The ignore file `secret-scan-ignore.txt`: `repo | path glob | rule | fingerprint or * | until | reason`; a
+  line without a reason or with a past date applies to nothing. Seeded with the six entries of the history
+  scan below (until 15 Dec 2027).
+- Phases cannot get round it: `pretool_bash.py` rule 6 refuses `--no-verify` (and its abbreviations,
+  `git commit -n`), any `core.hooksPath`, `--config-env`, `GIT_CONFIG_*`, `git config -e`, a write to the
+  ignore file, the hooks, `.git/hooks`, `.git/config` or the switch, and `autopilot.sh secretscan
+  on|off|install`. New `pretool_files.py`, wired in `settings.json` for Edit, Write, MultiEdit and
+  NotebookEdit, refuses the same files. Backstop whatever tool wrote them: the commit hook refuses a
+  phase's commit that changes or deletes the ignore file or a hook of the harness repository (their first
+  commit as new files is allowed). The owner's own session has no `AUTOPILOT_RUN_ID` and is not held.
+- The way back is one switch: `autopilot.sh secretscan off` (and `on`), a flag file, `flags/secret_scan_off`;
+  it is the owner's (a phase is refused). `secretscan status` shows the switch and both repositories' hooks;
+  `secretscan history` reruns the history scan.
+
+## The first history scan (step 3), 15 Dec 2026
+
+- agent-harness (21 commits): clean.
+- StockAgent (1,535 commits, every branch, 18 s): 14 possible secrets, each read, **all false**; no real key
+  anywhere in the history, so nothing for the owner to replace:
+  - `tests/unit/ops/test_console_archive_log1.py`, `test_error_backlog_sa011.py`, `test_delivery_sa006_invariants.py`:
+    invented strings that the redaction and delivery tests use.
+  - `tests/unit/test_backup_offsite.py`: AWS's own published example key, for a signature test.
+  - `services/data/offsite.py`: a variable name (`self._cfg.s3_secret_access_key`); the rule now skips code
+    references.
+  - `node_modules` (April, since removed): debug's coveralls id and TypeScript's message text.
+  - `.env` in the first commit (4 Apr): a template, every value empty or a placeholder (read by key name
+    and shape, no value printed).
+- After the six ignore entries `scan_secrets.py --history` on StockAgent exits 0.
+
+## GitHub's own secret scanning (step 5)
+
+Both repositories are public (read from GitHub's public API). Whether secret scanning and push protection
+are switched on is not visible without the owner's login (the API shows it to an admin only; no GitHub
+token on this box). GitHub documents both as on by default for public repositories; **Needs you, optional**:
+look once at Settings > Code security for each. Not changed.
+
+## Tests
+
+- `tests/test_scan_secrets.py` (27): every rule on invented keys built from parts, placeholders and code
+  references are clean, a 800 KB line, the ignore file (expiry, no reason, repo, glob, fingerprint), then real
+  git in throwaway repositories: a clean commit under 5 s; a planted key refused at the commit, never
+  printed, nothing recorded; with `--no-verify` the push is refused and the remote got nothing; a key added
+  and removed inside the pushed range is still refused; the commit before a bad one still pushes; a merge
+  that brings a key is refused; `.env` and a PEM refused, `.env.example` allowed; the switch off and on; a
+  scan that cannot run refuses; an ignore entry holds until its date; a false alarm holds its own commit,
+  not the next story's; history finds a removed key; the runner's gate (exit 8 before the suite, one INBOX
+  line, none twice, the switch lets it pass); the phase backstop.
+- `tests/test_pretool_secretscan.py` (11): every refusal and every ordinary command that must pass, the
+  owner not held, both hooks as real processes, `settings.json` wires `pretool_files.py` to the four tools.
+- A live check: this phase's own heredoc, which named `> githooks/...` as text, was refused by the new rule
+  while it was being built; found, fixed, and now a test (`test_text_that_names_a_protected_path_is_not_a_write`).
+- Whole `autopilot/tests`: 683 tests; the one failure, `test_grants` (a date, 14 Dec 2026, hard-coded in the
+  test, which the real clock passed on 15 Dec), was failing before this change and is fixed (dates in 2099).
+- `autopilot.sh proof`: not applicable, the change is in the harness repository (no StockAgent fix commit).
+
+## Left, named
+
+- The hooks are installed by the runner at the **start of the next phase**; this phase could not (its own rule
+  refuses `git config core.hooksPath` and `autopilot.sh secretscan install` to a phase), so this phase's commits
+  were scanned by running `scan_secrets.py --staged` by hand. Watch `HARNESS-15-W1`: the next phase's
+  `autopilot.sh secretscan status` names `autopilot/githooks` for both repositories, and its first commit passes.
+- A guard against mistakes, not against someone trying to get past it (as HARNESS-3 and 5): a command built at
+  run time, a script that writes the files, `env -u AUTOPILOT_RUN_ID`, or `git commit-tree` are not seen;
+  the push hook is the second line for the commits.
+- A secret in a file that is neither a diff line nor named like a key (an image, a database) is not found.
+- Fresh clones elsewhere do not carry `core.hooksPath` (a git config is not cloned); the box is where phases run.
+
+## Opus check
+
+One Opus subagent (xhigh, read only, about 90 probes, 30 git scenarios in throwaway repositories, history scan
+12-17 s, clean commit 0.09 s; the real repositories untouched). Verdict: **accept with fixes**. Never prints a
+value on any path; the old rails (force push, rm, HARNESS-5) still work even if the new rule raises; 119 tests pass.
+**To fix, in this order (the next phase; failing test first for each):**
+
+- **H1** `secret-scan-ignore.txt:7` holds the literal AWS example key, so the harness's own commit/push of that file
+  is refused. Say "AWS's documented example key" in the reason instead.
+- **H2** misses: names such as `HC_PING_KEY`, `SCHEDULER_KEY`, `BACKUP_ENCRYPTION_KEY`, `VAPID_PRIVATE_KEY` (add
+  `[_-]key`, name parts `[\w-]{0,40}`); `os.environ["X_API_KEY"] = "..."`, `os.getenv("X", "...")`, `setenv`; a bare
+  Tavily key `tvly-`; `Bearer <uuid>`; unquoted INI; `scheme://user:pw@host`; a Healthchecks URL with no trailing
+  slash; a Google key ending in `-` (the trailing `\b`). Measured: the wider name rule adds no false alarm on
+  StockAgent's history.
+- **M1** the assignment regex is cubic in line length (3.2 KB of `api_key-` repeated: 8 s; at the 22 KB cap about
+  30 min; hooks have no timeout). The bound in H2 fixes it; the huge-line test must use input that hits the slow path
+  (it passes today for the wrong reason).
+- **M2** unread content that a push publishes: merge commits (add `--remerge-diff` or `--diff-merges=first-parent`)
+  and files git calls binary (NUL, `-diff` in `.gitattributes`; add `--text`); `.gitattributes` and
+  `.git/info/attributes` are writable by a phase.
+- **M3** writes that get past the rails and take effect without a commit: `python3 -c open(...)` on the ignore file
+  or switch, `&>` and `>|`, relative names after `cd githooks` (`sed -i`, `chmod -x pre-commit`: git skips a hook
+  that is not executable), `cd flags && touch secret_scan_off`, `--switch=off`, `python`, `bash autopilot.sh
+  secretscan off`, `export`/`declare -x GIT_CONFIG_COUNT`, `git apply`, `git restore --source`. Fix: read the ignore
+  file from `git show HEAD:`, have the runner and the gate check `git diff --quiet HEAD -- secret-scan-ignore.txt
+  githooks` and that the hooks are executable, then patch the listed forms.
+- **M4** ignore entries too wide: `.env | secret-file | *` and the `*` fingerprints; pin fingerprints (the
+  `secret-file` fingerprint should be the blob id, not the path), or drop entries only `--history` needs.
+- Low: **L1** exit 2 (scan failed, e.g. no origin/main) becomes exit 8 and logs "INBOX.md has the line" with none
+  written; a missing scan_secrets.py skips the gate silently. **L2** an added line starting `++` is skipped.
+  **L3** a long line loses its middle (use overlapping windows once M1 is fixed). **L4** paths with spaces keep
+  git's trailing tab, so ignore globs never match (strip it; pass `--src-prefix=a/ --dst-prefix=b/`). **L5** commit
+  messages, tag messages and commits already on another remote are not scanned (`--not --remotes="$1"`).
+  **L6 (live now, fix first):** the new rule in `pretool_bash.py` is already active for every session and refuses
+  ordinary reads (`sed -n`, `awk`, `find`, `shellcheck`, `sh -n`, `bash githooks/pre-commit`, a bare `git config
+  core.hooksPath`, `git restore --staged`) and any /tmp copy named `githooks/`, `secret-scan-ignore.txt` or `.git/config`.
+  **L7** false alarms: `TOKEN_URL = "https://.../token"`, `token_file: /.../token_v2.json`, `API_KEY_HEADER =
+  "X-Api-Key-For-Service2"`, `credentials_path`. **L8** not caught: `git pull --no-verify`, `git config
+  --remove-section core`, `include.path`, `-c alias.ci='commit --no-verify'`; `scan_secrets.py` and `pretool_*.py`
+  can still be edited by a phase. **L9** the runner now running started before `secret_hooks` existed (bash keeps
+  the old function): only a restarted runner installs the hooks, and `secret_hooks` hides a failed `git config`.
+  **L10** `PhaseBackstop` fails when the switch is off; the "cannot run" test checks only the refusal.

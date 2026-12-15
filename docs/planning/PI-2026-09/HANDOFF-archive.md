@@ -7,6 +7,21 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 15 Dec 2026 (autopilot 1215-0713-p4, room for HARNESS-15's entry): the entries of PR-019, SA-041 and FIX-065, accepted and pushed 15 Dec 01:01; word for word
+
+- **PR-019 done 14 Dec** (light, [receipt](evidence/PR-019-implementation.md); autopilots `1214-1607-p5`, `1214-1624-p6`): the monthly
+  scorecard line "What the refusals cost", a report only. Committed on `main`, **not deployed**: push pending (Tue 15 Dec 00:10).
+  Two Opus checks, findings fixed with failing tests first; the rest in B-278. Watch `PR-019-W1` (scorecard of Sun 3 Jan 2027).
+  **Next: PR-020** if `PR-014-R1` is read (its gate; the brief lists it), else the next ready story. The inbox of 14 Dec is filed as
+  `HARNESS-5` to `HARNESS-9` (cards in `stories/`).
+- **SA-041 accepted 14 Dec** ([review](evidence/SA-041-review.md)), merged to `main` as `bbec9617`; **not deployed**, push
+  pending (next window Tue 15 Dec 00:10). Once live with its token, `python scripts/ops/fetch_status.py` answers "is
+  production healthy?": exit 0 GREEN, 1 AMBER, 2 RED, 3 no answer. Until then, the Railway connector. Low findings: B-277.
+- **FIX-065 accepted 14 Dec** ([review](evidence/FIX-065-review.md)) and merged to `main` as `4f57c25e`: the
+  Saturday paper review grades on the session's own close (NSE's row of the session, else its bhavcopy) and
+  the job's row says reviewed of due, with an alert on a large shortfall. **Not deployed:** push pending
+  (next window Tue 15 Dec 00:10). Watch `FIX-065-W1` from Sat 19 Dec. L2 went to B-274.
+
 ## Moved 14 Dec 2026 (manual session, room for HARNESS-15 to 18): HARNESS-5's entry of "Now" and the Railway login of "Waits for you" (the login is back since ~22:00); word for word
 
 - **HARNESS-5 done 14 Dec** ([receipt](evidence/HARNESS-5.md); autopilots `1214-1721-p7`, `1214-1800-p8`, light): a phase's push of StockAgent's

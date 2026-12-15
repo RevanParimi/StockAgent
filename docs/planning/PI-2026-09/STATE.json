@@ -10,7 +10,7 @@
   },
   "active_task": "HARNESS-15",
   "next_task": "HARNESS-15",
-  "next_phase": "HARNESS-15 (light, todo) next; HARNESS-16 (decision path, Opus), HARNESS-17, PORT-UI-3, PORT-UI-4, ALERT-1, FIX-066 to FIX-068 after; PR-020 waits on PR-014-R1. FRESH-1 done 15 Dec (fresh review accepted, merged as 8380acaa, push pending next window 00:10); after the push is live: its dry run, funding, baseline and FRESH-1-W1 (evidence/FRESH-1.md step 3). SA-041 rollout is due.",
+  "next_phase": "HARNESS-15 (light) IN PROGRESS, not accepted: built and tested but UNCOMMITTED in /home/coder/project/autopilot (harness repo, main); the Opus check found H1, H2, M1-M4, L1-L10 (evidence/HARNESS-15.md, 'Opus check'). Next phase: fix L6 first (live rails refuse ordinary reads), then H1, H2, M1-M4, tests first; fresh Opus check of the fixes; commit there; accept. Then HARNESS-16 (Opus), HARNESS-17, PORT-UI-3 to 4, ALERT-1, FIX-066 to 068. FRESH-1 done, push pending.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "B-103-W1", "story": "B-103", "due_ist": "Wed 30 Dec 2026 (the owner, 10 Dec 2026: \"check somewhere at 30 or 31st December\"); deadline Thu 31 Dec 2026 18:00 IST, before the 23:00 holiday refetch", "status": "pending", "check": "Read-only, at the owner's standing word (CLAUDE.md section 9): (a) has NSE published its 2027 trading holidays (nseindia.com holiday page or its API); (b) production's data/nse_holidays.json '2027' entry, by count of dates (6 = only the fixed national dates). Pass: the list is published and the decision-path card adding it to the built-in list (B-103's fix) is queued, or the file already holds the moveable dates. Not published by 31 Dec: record it, and B-103's 1 Jan trigger makes the card.", "trigger": "The owner, 10 Dec 2026, answering HANDOFF 'Waits for you'", "record_in": "docs/planning/PI-2026-09/BACKLOG.md (B-103)"},
@@ -4533,7 +4533,7 @@
       "points": 3,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "in_progress",
       "origin": "The owner, 14 Dec 2026: \"Ya let's finalize\" on the harness design reviewed against the live code (devops-product/docs/harness-package-design-v2.md, AH-16a).",
       "depends_on": [],
       "lane": "light",

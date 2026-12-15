@@ -956,6 +956,26 @@ watches:
     deadline: 2027-01-10
     action: "STATE pending_production_checks, row PR-019-W1, has the commands and the pass rule."
 
+  - id: FRESH-1-R1
+    story: FRESH-1
+    title: "The guest book is funded, its baseline recorded, and a day's buys seen"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-16
+    due: 2026-12-16
+    deadline: 2026-12-23
+    action: "STATE pending_production_checks, row FRESH-1-R1, has the steps and the pass rule."
+
+  - id: FRESH-1-W1
+    story: FRESH-1
+    title: "The guest book against the Nifty 50 and the Sensex at 30 and 60 sessions"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-16
+    due: 2027-02-01
+    deadline: 2027-03-26
+    action: "STATE pending_production_checks, row FRESH-1-W1, has the rule and the dates."
+
   - id: FIX-065-W1
     story: FIX-065
     title: "The Saturday paper review grades every idea due on the session's own close"

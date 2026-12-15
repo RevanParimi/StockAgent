@@ -1,9 +1,12 @@
-# Current handoff - 2026-12-15 (HARNESS-15 accepted; FRESH-1 accepted and merged, push pending)
+# Current handoff - 2026-12-15 (HARNESS-16 in progress, built; FRESH-1 merged, push pending)
 
+- **HARNESS-16 IN PROGRESS** (decision path, Opus; autopilot `1215-1033-p8`, handed over at the context budget; [receipt](evidence/HARNESS-16.md)): built, 26 tests pass, commit `8b1d7f7` on
+  `story/HARNESS-16` **in the harness repository** (local, not merged; nothing uncommitted). **Next:** the receipt's "Next" (the suite in a copy, the whole harness suite, self-review), then a fresh review.
+- **FRESH-1 had no watch, so `main` was red** (`check_watches`) and tonight's push would have been held: `FRESH-1-R1` (rollout, due once the push is live, by 23 Dec) and `FRESH-1-W1` added.
 - **HARNESS-15 done 15 Dec** (light; autopilots `1215-0841-p6`, `1215-1003-p7`; [receipt](evidence/HARNESS-15.md), Phases 6 and 7): the secret scan is
   committed and pushed in the harness repo (`3f51e09`; five Opus checks, suite 734 OK, history scans of both repositories exit 0). **Yours, optional:**
   `autopilot.sh secretscan install` (or restart the autopilot; the push gate installs the hooks too), and GitHub's own secret scanning for both
-  repositories (Settings > Code security). **Next: HARNESS-16** (decision path, Opus), then HARNESS-17, PORT-UI-3 and 4, ALERT-1, FIX-066 to 068.
+  repositories (Settings > Code security). After HARNESS-16: HARNESS-17, PORT-UI-3 and 4, ALERT-1, FIX-066 to 068.
 - **MODEL-1 filed 15 Dec** from your inbox ([card](stories/MODEL-1.md), [bench](evidence/MODEL-1-bench.md)): explain and the brief to DeepSeek V4.1 Flash 1214;
   blocked until `PR-012-W1` is read (17 Dec); decision path.
 - **FRESH-1 accepted 15 Dec** ([review](evidence/FRESH-1-review.md)), merged

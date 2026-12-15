@@ -7,6 +7,7 @@ The code is commits `8b1d7f7` and `166fe2b` on the local branch `story/HARNESS-1
 
 ## Review input
 
+- A first fresh review was cut off without a verdict on 15 Dec: [its notes](HARNESS-16-review.md), leads only.
 - `git -C /home/coder/project/autopilot diff main...story/HARNESS-16 | sha256sum`: `0f7f88ce271cd5f2eb290c2cd2640cd0369372163b085d933c35d8d02e16eac6` (9 files, +504 -38).
   Blobs: `autopilot.sh` `08486d08`, `prepush-suite.sh` `075ec42b`, `tests/test_push_copy.py` `6f11c25c`.
 - **Where to run the harness suite.** Some tests hold only in the live folder, so no scratch place passes them all. Under `/tmp` 79 entries fail: 78 of them on `main` too

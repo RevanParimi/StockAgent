@@ -331,9 +331,10 @@ const filesAt = (rev) => (name) => {
   } catch { return null; }
 };
 
-// An old revision has no ideas.jsx, but the server that sends the new index.html sends that file
-// too (the service worker's cache does not hold it yet, so it asks the network).
-const withNewIdeas = (older) => (name) => (name === 'ideas.jsx' ? fromCheckout(name) : older(name));
+// An old revision has no ideas.jsx or portfolio-compare.jsx (PORT-UI-3), but the server that sends the new
+// index.html sends those files too (the service worker's cache does not hold them yet, so it asks the network).
+const NEW_FILES = ['ideas.jsx', 'portfolio-compare.jsx'];
+const withNewIdeas = (older) => (name) => (NEW_FILES.includes(name) ? fromCheckout(name) : older(name));
 
 for (const [label, rev] of Object.entries(PREVIOUS)) {
   test(`the new index.html renders over the scripts of ${label} (${rev})`, async (t) => {

@@ -32,6 +32,13 @@
   writers: [M5.3, M5.6]
   readers: [M5.1, M5.7, M6.4, M9.2, M10.1, M10.4]
   code: ["core/portfolio/store.py::PortfolioStore"]
+- id: S.settled_closes
+  name: Settled closes
+  path: data/portfolio/settled_closes.json (beside the user folders; five newest sessions, market data only)
+  holds: the closes of held stocks at sessions that have settled, so a restart of the app downloads none (B-285)
+  writers: [M10.1]
+  readers: [M10.1]
+  code: ["services/api/routes/portfolio_api.py::_marked_close"]
 - id: S.advice
   name: Advice ledger
   path: data/portfolio/<user>/advice_ledger.jsonl and switch_evaluations.jsonl

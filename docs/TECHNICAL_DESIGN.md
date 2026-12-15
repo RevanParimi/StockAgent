@@ -3025,6 +3025,38 @@ on each side the row says "too early to judge" and states the numbers; above
 it both sides are shown and the screen claims no cause. A failure in the
 period view leaves `period_view` null and the rest of the page whole.
 
+**"Are we beating the Nifty?" (PORT-UI-3).** The Portfolio screen opens on one
+sentence, a chart and a matrix, all from `compare`, which `/portfolio/performance`
+builds with `core/portfolio/compare_view.py` from the same flows and closes. For
+each period (1W, 1M, 3M and since the start) it gives four lines, each the
+day-by-day money-weighted return from the period's first valuation, so every line
+starts at 0%: `you` (total equity, cash counted), `nifty` and `sensex` (the same
+deposits put into the index at each day's close, `^BSESN` through the same
+`BenchmarkSeries` class as the Nifty) and `size` (the same deposits in YARD-1's
+size indices, as in `yardstick`). The formula is `vs_nifty`'s, so the last point of
+a line equals the matrix cell and the figure `results.vs_nifty` gives for the same
+dates (a test holds the three together). A day a line cannot be told is a gap
+(`null`), never a carried value; a period longer than the book's history is
+`unavailable` with the reason "younger". `gaps` holds the points ahead or behind
+for each other line. A Saturday or Sunday takes the previous Friday's close
+(`period_view.size_equivalent`, the 11 Jul case). The screen only draws
+`compare`; it adds, carries over and invents no figure. A failure in it leaves
+`compare` null and the old hero, with its own Nifty line, on the page.
+The same-size line is unavailable whenever any deposit up to that day could not
+be valued (the mix weighs every deposit), as in `yardstick`; the reason a line
+shows is the one that stops its last point.
+
+**Settled closes on disk (B-285).** The Portfolio list prices each holding at the
+last settled session through one shared cache (`_marked_close`). A close that has
+settled (its bar is the session, fetched after 18:00 IST on the day or on any later
+day) never changes, so it is also written to `settled_closes.json` beside the
+portfolio files, five sessions kept, and a restarted app reads it back instead of
+downloading one close per holding (9 to 12 s on the first open after each deploy).
+A provisional bar, a bar carried from an earlier session, a miss and a damaged
+file are never read from or written to disk; a failed write only logs. The app
+runs two worker processes, so a save takes a file lock first (`settled_closes.lock`)
+and reads the file again under it.
+
 - **Example (two deposits).** ₹10,00,000 arrives on 5 Jan with the Nifty at 100
   and buys 10,000 units. ₹2,00,000 arrives on 19 Jan at 125 and buys 1,600. On 6
   Feb the Nifty is 110, so the line reads 11,600 × 110 = ₹12,76,000. The

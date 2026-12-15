@@ -31,6 +31,7 @@ def client(tmp_path, monkeypatch):
     # /portfolio/performance compares with the Nifty (SA-051): a flat index
     # and flat stock closes, never the network.
     monkeypatch.setattr(papi, "_benchmark", _FlatNifty)
+    monkeypatch.setattr(papi, "_sensex", _FlatNifty)
     monkeypatch.setattr(papi, "_stock_closes", lambda: (lambda symbol, d: 100.0))
     app = FastAPI()
     app.include_router(papi.router)

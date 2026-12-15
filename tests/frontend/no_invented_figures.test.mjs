@@ -942,6 +942,39 @@ test('the brief opens with "Your stocks", then the market, in the text brief\'s 
 const SINCE = { available: true, from: null, to: '2026-02-06', portfolio_pct: 3.33, nifty_pct: 6.33,
                 gap_points: -3.0, portfolio_value: 1240000.0, nifty_value: 1276000.0, deposits: 1200000.0,
                 first_deposit: '2026-01-05', gap_inr: -36000.0 };
+// PORT-UI-3: the server's comparison (core/portfolio/compare_view.py), figures worked in
+// tests/unit/test_compare_view_portui3.py: since the start you +3.33%, the Nifty 50 +6.33%, the Sensex
+// +19.17%; the same-size line needs lists the server has not stored. The week and the other periods are
+// longer than this book's three valuations.
+const cmpLine = (pct, reason = null) => ({ available: pct != null && pct[pct.length - 1] != null, pct: pct || [], reason });
+const cmpGaps = (you, other) => other.map((v, i) => (v == null || you[i] == null ? null : Number((you[i] - v).toFixed(4))));
+function cmpPeriod(dates, lines) {
+  const out = { available: true, from: dates[0], to: dates[dates.length - 1], dates, lines: {}, gaps: {} };
+  for (const [k, v] of Object.entries(lines)) out.lines[k] = Array.isArray(v) ? cmpLine(v) : v;
+  for (const k of ['nifty', 'sensex', 'size']) out.gaps[k] = cmpGaps(out.lines.you.pct, out.lines[k].pct);
+  return out;
+}
+function cmpMatrix(periods) {
+  const m = { you: {}, nifty: {}, sensex: {}, size: {} };
+  for (const [name, per] of Object.entries(periods)) {
+    for (const k of Object.keys(m)) {
+      if (!per.available) { m[k][name] = { available: false, reason: per.reason }; continue; }
+      const ln = per.lines[k];
+      m[k][name] = ln.available
+        ? { available: true, pct: ln.pct[ln.pct.length - 1], gap_points: k === 'you' ? null : per.gaps[k][per.gaps[k].length - 1] }
+        : { available: false, reason: ln.reason };
+    }
+  }
+  return m;
+}
+const NO_SIZE = { available: false, pct: [0, null, null], reason: 'the size index lists are not stored yet' };
+const YOUNGER = { available: false, reason: 'younger' };
+const COMPARE_PERIODS = {
+  '1W': YOUNGER, '1M': YOUNGER, '3M': YOUNGER,
+  Start: cmpPeriod(['2026-01-05', '2026-01-19', '2026-02-06'], {
+    you: [0, 0.8333, 3.3333], nifty: [0, 20.8333, 6.3333], sensex: [0, 8.3333, 19.1667], size: NO_SIZE }),
+};
+const COMPARE = { lines: ['you', 'nifty', 'sensex', 'size'], periods: COMPARE_PERIODS, matrix: cmpMatrix(COMPARE_PERIODS) };
 const PERF = {
   cash: 1009600.0, capital_in: 1200000.0, market_value: 230400.0, total_equity: 1240000.0,
   in_stocks_pct: 18.6, cash_pct: 81.4, realized_pnl: 0.0, unrealized_pnl: 40000.0, total_return_pct: 3.33,
@@ -952,11 +985,13 @@ const PERF = {
     { date: '2026-02-06', total_equity: 1240000.0, capital_in: 1200000.0, nifty_value: 1276000.0 },
   ],
   vs_nifty: SINCE,
+  compare: COMPARE,
   ranges: Object.fromEntries(['1W', '1M', '3M', '6M', '1Y', 'All'].map(k => [k, { ...SINCE, from: '2026-01-05' }])),
   range_points: { '1W': 5, '1M': 22, '3M': 66, '6M': 132, '1Y': 252, 'All': 1000000 },
   closed_trades: { count: 10, known: 10, unknown: 0, wins: 6, losses: 4, win_rate_pct: 60.0,
                    avg_win_pct: 3.0, avg_loss_pct: -10.0, expectancy_pct: -2.2, basis: 'before costs' },
 };
+
 const HELD = { symbol: 'WELCORP', sector: 'metals', qty: 80, adj_qty: 80, avg_buy_price: 2600.0,
                adj_avg_price: 2600.0, buy_date: '2026-01-19', last_close: 2880.0,
                last_close_date: '2026-02-06', pnl_pct: 10.77 };
@@ -979,26 +1014,46 @@ async function openPortfolio(perf, txns = [BOUGHT]) {
   return app;
 }
 
-test('the portfolio labels capital, stocks and cash, and draws the same money in the Nifty', async () => {
+test('the portfolio opens with "are we beating the Nifty?", then says where the money is', async () => {
   const { context, page, errors } = await openPortfolio(PERF);
   try {
     const text = await visibleText(page);
     assert.ok(!/Invested/i.test(text), 'no "Invested"');
-    assert.match(text, /Capital added\s*₹12,00,000/i);
-    assert.match(text, /In stocks\s*₹2,30,400\s*\(18\.6%\)/i);
-    assert.match(text, /Cash\s*₹10,09,600\s*\(81\.4%\)/i);
-    // the comparison, cash included, in rupees and points
-    assert.match(text, /If this had been in the Nifty 50: ₹12,76,000\. The portfolio: ₹12,40,000, ₹36,000 behind \(3\.0 points\)\./);
-    assert.match(text, /Since 5 Jan 2026: the portfolio \+3\.3%, the Nifty 50 \+6\.3%, for the same deposits on the same days\. Cash counts\./);
-    assert.match(text, /Return over 1M\s*\+3\.3% · Nifty 50 \+6\.3%/i);
-    assert.equal(await page.locator('polyline.pf-nifty-line').count(), 1);
-    assert.match(text, /Same money in the Nifty 50/);
+    // one sentence first (3.3333 - 6.3333 = 3.0 points behind), then the value and the date of the prices
+    assert.match(await page.locator('.pf-cmp-headline').innerText(), /^You are 3\.0 points behind the Nifty 50 since the start\.$/);
+    assert.match(await page.locator('.pf-cmp-value').innerText(), /Worth ₹12,40,000\s+·\s+\+3\.3% for you, \+6\.3% for the Nifty 50\s+·\s+prices of 6 Feb 2026/);
+    // where the money is: shares adding to 100, the profit and costs folded in
+    assert.match(text, /Where the money is/);
+    assert.match(text, /1 stock\s*₹2,30,400 · 18\.6%/);
+    assert.match(text, /Cash\s*₹10,09,600 · 81\.4%/);
+    assert.match(text, /Money put in\s*₹12,00,000/);
+    assert.match(text, /Total return\s*\+₹40,000 \(\+3\.3%\)/);
+    assert.equal(await page.locator('.pf-hero-section').count(), 0, 'the dark hero is gone');
+    // the same money in the Nifty is a line on the chart, and the old sentence is gone
+    assert.equal(await page.locator('polyline.pf-cmp-line-nifty').count(), 1);
+    assert.equal(await page.locator('polyline.pf-cmp-line-you').count(), 1);
+    assert.ok(!/If this had been in the Nifty/.test(text));
     // the closed-trade record: a majority of winners and a negative expectancy
     assert.match(text, /Closed trades · before costs/i);
     assert.match(text, /Win rate\s*60%\s*6 won, 4 lost/i);
     assert.match(text, /Average win\s*\+3\.0%/i);
     assert.match(text, /Average loss\s*-10\.0%/i);
     assert.match(text, /Expectancy\s*-2\.2%\s*per trade/i);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('the side-by-side matrix shows each line, the points ahead or behind, and why a figure is missing', async () => {
+  const { context, page, errors } = await openPortfolio(PERF);
+  try {
+    const rows = await page.locator('.pf-cmp-table tbody tr').evaluateAll(
+      trs => trs.map(tr => [...tr.children].map(c => c.innerText.replace(/\s+/g, ' ').trim())));
+    assert.deepEqual(rows.map(r => r[0]), ['You', 'Nifty 50', 'Sensex', 'Same-size companies']);
+    assert.deepEqual(rows[0].slice(1), ['— too new', '— too new', '— too new', '+3.3%']);
+    assert.equal(rows[1][4], '+6.3% you -3.0');                        // 3.3333 - 6.3333
+    assert.equal(rows[2][4], '+19.2% you -15.8');                      // 3.3333 - 19.1667
+    assert.equal(rows[3][4], '— unavailable');                         // no size lists stored: no figure
+    assert.equal(await page.locator('.pf-cmp-table td.pf-cmp-na').last().getAttribute('title'), 'the size index lists are not stored yet');
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
 });
@@ -1036,8 +1091,8 @@ test('every price on the portfolio screen shows its date', async () => {
   const { context, page, errors } = await openPortfolio(PERF);
   try {
     const text = await visibleText(page);
-    // two moments, said (PR-010, SA-051 input): the share values are dated, every other hero figure is live
-    assert.match(text, /Valued as of 6 Feb 2026: the share values\. Cash, capital added, realized P&L, tax and the holding count are live/);
+    // PORT-UI-3: the answer says the date of the prices it worked from; the cash and the other money figures are live
+    assert.match(text, /prices of 6 Feb 2026/);
     const row = await page.locator('.pf-hold', { hasText: 'WELCORP' }).innerText();
     assert.match(row, /₹2,600\.00\s*first bought 19 Jan 2026/);
     assert.match(row, /₹2,880\.00\s*on 6 Feb 2026/);
@@ -1057,36 +1112,39 @@ test('every price on the portfolio screen shows its date', async () => {
 });
 
 test('an unavailable Nifty reads unavailable: no line, no gap, no figure', async () => {
-  const perf = { ...PERF,
-    history: PERF.history.map(p => ({ ...p, nifty_value: null })),
-    vs_nifty: { available: false, reason: 'no Nifty close for a needed day', first_deposit: '2026-01-05' },
-    ranges: Object.fromEntries(Object.keys(PERF.ranges).map(k => [k,
-      { available: false, reason: 'no Nifty close for a needed day', to: '2026-02-06' }])) };
-  const { context, page, errors } = await openPortfolio(perf);
+  const bad = { available: false, pct: [0, null, null], reason: 'no Nifty 50 close for a needed day' };
+  const periods = { ...COMPARE_PERIODS, Start: cmpPeriod(['2026-01-05', '2026-01-19', '2026-02-06'], {
+    you: [0, 0.8333, 3.3333], nifty: bad, sensex: [0, 8.3333, 19.1667], size: NO_SIZE }) };
+  const { context, page, errors } = await openPortfolio({ ...PERF, compare: { ...COMPARE, periods, matrix: cmpMatrix(periods) } });
   try {
-    const text = await visibleText(page);
-    assert.match(text, /If this had been in the Nifty 50: unavailable \(no Nifty close for a needed day\)\./);
-    assert.match(text, /Return over 1M\s*unavailable \(no Nifty close for a needed day\)/i);
-    assert.match(text, /Nifty 50: unavailable/);
-    assert.equal(await page.locator('polyline.pf-nifty-line').count(), 0);
-    assert.equal(await page.locator('polyline.pf-value-line').count(), 1);
-    assert.ok(!/behind|ahead|level with it|12,76,000|6\.3%/.test(text), text);
+    assert.match(await page.locator('.pf-cmp-headline').innerText(),
+                 /The Nifty 50 comparison since the start is unavailable \(no Nifty 50 close for a needed day\)\./);
+    const value = await page.locator('.pf-cmp-value').innerText();
+    assert.ok(!/for the Nifty 50/.test(value), value);
+    assert.equal(await page.locator('polyline.pf-cmp-line-nifty').count(), 0);
+    assert.equal(await page.locator('polyline.pf-cmp-line-you').count(), 1);
+    const chip = page.locator('.pf-cmp-chip', { hasText: 'Nifty 50' });
+    assert.equal(await chip.isDisabled(), true);
+    assert.match(await chip.innerText(), /unavailable/);
+    assert.ok(!/behind|ahead/.test(await page.locator('.pf-cmp-headline').innerText()));
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
 });
 
 test('a missing Nifty value breaks the line; it is never bridged', async () => {
-  const days = ['2026-01-05', '2026-01-12', '2026-01-19', '2026-01-26', '2026-02-02'];
-  const nifty = [1000000.0, 1010000.0, null, 1030000.0, 1040000.0];
-  const perf = { ...PERF, history: days.map((d, i) => ({ date: d, total_equity: 1000000.0 + i * 1000,
-                                                         capital_in: 1000000.0, nifty_value: nifty[i] })) };
-  const { context, page, errors } = await openPortfolio(perf);
+  const dates = ['2026-01-05', '2026-01-12', '2026-01-19', '2026-01-26', '2026-02-02'];
+  const periods = { ...COMPARE_PERIODS, Start: cmpPeriod(dates, {
+    you: [0, 0.1, 0.2, 0.3, 0.4], nifty: { available: true, pct: [0, 1.0, null, 3.0, 4.0], reason: null },
+    sensex: NO_SIZE, size: NO_SIZE }) };
+  const { context, page, errors } = await openPortfolio({ ...PERF, compare: { ...COMPARE, periods, matrix: cmpMatrix(periods) } });
   try {
-    const lines = page.locator('polyline.pf-nifty-line');
+    const lines = page.locator('polyline.pf-cmp-line-nifty');
     assert.equal(await lines.count(), 2);
     const xs = async (k) => (await lines.nth(k).getAttribute('points')).split(' ').map(p => Number(p.split(',')[0]));
-    assert.deepEqual(await xs(0), [0, 25]);       // up to the 2nd point
-    assert.deepEqual(await xs(1), [75, 100]);     // from the 4th: no segment over the gap
+    const [first, second] = [await xs(0), await xs(1)];
+    const step = first[1] - first[0];
+    assert.ok(step > 10, 'the points are spread over the plot');
+    assert.ok(Math.abs((second[0] - first[1]) - 2 * step) < 0.5, 'the gap spans the missing point: no segment over it');
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
 });
@@ -1111,8 +1169,8 @@ test('realized P&L reads after costs, with the gain before them and the tax esti
   const { context, page, errors } = await openPortfolio(PERF_COSTS, [TRIMMED, bought]);
   try {
     const text = await visibleText(page);
-    assert.match(text, /Realized P&L\s*\+₹37,073\s*\+₹37,549 before ₹476 of costs, partly estimated/i);
-    assert.match(text, /Tax estimate\s*₹7,798\s*FY 2026-27, not taken from cash/i);
+    assert.match(text, /From sold stocks, after costs\s*\+₹37,549 before ₹476 of costs, partly estimated\s*\+₹37,073/i);
+    assert.match(text, /Tax estimate\s*FY 2026-27, not taken from cash\s*₹7,798/i);
     assert.match(text, /costs ₹15 \(estimated\)/);
     assert.match(text, /costs ₹247(?! \(estimated\))/);
     assert.deepEqual(errors, []);
@@ -1734,56 +1792,164 @@ async function openPeriod(perf, opts = {}) {
   return app;
 }
 
-test('on a phone the period chips and the return chart stay, with 1W 1M 3M 6M All, and nothing scrolls sideways', async () => {
-  const { context, page, errors } = await openPeriod({ ...PERF, period_view: PERIOD }, { viewport: { width: 390, height: 844 } });
+// Six valuations, so the week (five points) and the whole life both have a chart. Figures worked by hand:
+// you   0, +1, +2, +1.5, +2.5, +3        (money-weighted, deposits never counted as growth)
+// Nifty 0, +0.5, +1, +2, +2, +2.5
+// Sensex 0, +1, +1, +1, +2, +2
+// the week starts at the second valuation: you  +1 -> +3 = 0, +1, +0.5, +1.5, +2 against the Nifty 0, +0.5, +1.5, +1.5, +2
+const DAYS6 = ['2026-01-05', '2026-01-12', '2026-01-19', '2026-01-26', '2026-02-02', '2026-02-06'];
+const WEEK = cmpPeriod(DAYS6.slice(1), {
+  you: [0, 1, 0.5, 1.5, 2], nifty: [0, 0.5, 1.5, 1.5, 2], sensex: [0, 0, 0, 1, 1], size: NO_SIZE });
+const LIFE = cmpPeriod(DAYS6, {
+  you: [0, 1, 2, 1.5, 2.5, 3], nifty: [0, 0.5, 1, 2, 2, 2.5], sensex: [0, 1, 1, 1, 2, 2], size: NO_SIZE });
+const SIX = { '1W': WEEK, '1M': YOUNGER, '3M': YOUNGER, Start: LIFE };
+const PERF6 = { ...PERF, compare: { ...COMPARE, periods: SIX, matrix: cmpMatrix(SIX) } };
+
+test('on a phone the periods and the lines are buttons, one is pressed, the chart shows, and nothing scrolls sideways', async () => {
+  const { context, page, errors } = await openPeriod({ ...PERF6, period_view: PERIOD }, { viewport: { width: 390, height: 844 } });
   try {
-    const chips = await page.locator('.pf-hero-chart button').allInnerTexts();
-    assert.deepEqual(chips, ['1W', '1M', '3M', '6M', 'All']);
-    const pressed = await page.locator('.pf-hero-chart button').evaluateAll(
-      bs => bs.map(b => [b.type, b.getAttribute('aria-pressed'), b.getBoundingClientRect().height >= 36]));
-    assert.deepEqual(pressed.map(x => x[0]), Array(5).fill('button'));
-    assert.equal(pressed.filter(x => x[1] === 'true').length, 1, 'one chip is pressed');
-    assert.ok(pressed.every(x => x[2]), 'each chip is at least 36 px tall');
-    assert.ok(await page.locator('.pf-hero-chart svg').first().isVisible(), 'the chart is on a phone too');
+    const seg = page.locator('.pf-cmp-chartcard [aria-label="Period"] button');
+    assert.deepEqual(await seg.allInnerTexts(), ['1W', '1M', '3M', 'Start']);
+    const info = await seg.evaluateAll(bs => bs.map(b => [b.type, b.getAttribute('aria-pressed'), b.disabled, b.getBoundingClientRect().height >= 36]));
+    assert.deepEqual(info.map(x => x[0]), Array(4).fill('button'));
+    assert.equal(info.filter(x => x[1] === 'true').length, 1, 'one period is pressed');
+    assert.deepEqual(info.map(x => x[2]), [false, true, true, false], 'a period longer than the book is not offered');
+    assert.ok(info.every(x => x[3]), 'each is at least 36 px tall');
+    assert.ok(await page.locator('.pf-cmp-svg').isVisible(), 'the chart is on a phone too');
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'sideways scroll');
-    await page.locator('.pf-hero-chart button', { hasText: 'All' }).click();
-    assert.match(await visibleText(page), /Return over all time\s*\+3\.3% · Nifty 50 \+6\.3%/i);
+    // the matrix header sets the chart: the week's gap is 2 - 2 = level; the life's is 3 - 2.5 = 0.5 ahead
+    assert.match(await page.locator('.pf-cmp-headline').innerText(), /0\.5 points ahead of the Nifty 50 since the start/);
+    await page.locator('.pf-cmp-table th button', { hasText: '1W' }).click();
+    assert.match(await page.locator('.pf-cmp-headline').innerText(), /level with the Nifty 50 in the last week/);
+    assert.equal(await seg.first().getAttribute('aria-pressed'), 'true');
+    assert.match(await page.locator('.pf-cmp-sub').first().innerText(), /Every line starts from the same money on 12 Jan 2026/);
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
 });
 
-test('the size-matched yardstick shows the server figure, or says why it is unavailable', async () => {
-  const { context, page, errors } = await openPeriod({ ...PERF, period_view: PERIOD });
+test('touching the chart reads one day; the last day is the matrix figure; the gap view is in points', async () => {
+  const { context, page, errors } = await openPeriod(PERF6);
   try {
-    assert.match(await page.locator('.pf-yardstick').innerText(), /Size-matched index \+4\.2% \(stocks only, same deposits\)/);
-    await page.locator('.pf-hero-chart button', { hasText: 'All' }).click();
-    assert.match(await page.locator('.pf-yardstick').innerText(),
-                 /Size-matched index: unavailable \(the NIFTY 100 close for 2026-01-05 is not stored yet\)/);
-    assert.ok(!/4\.2%/.test(await page.locator('.pf-hero-chart').innerText()), 'no carried figure');
-    await page.locator('.pf-hero-chart button', { hasText: '3M' }).click();      // the server sent none for 3M
-    assert.equal(await page.locator('.pf-yardstick').count(), 0);
+    const svg = page.locator('.pf-cmp-svg');
+    const box = await svg.boundingBox();
+    await page.mouse.move(box.x + box.width - 16, box.y + 100);              // the right edge: the last day
+    const tip = page.locator('.pf-cmp-tip');
+    await tip.waitFor();
+    const t = await tip.innerText();
+    assert.match(t, /6 Feb 2026/);
+    assert.match(t, /\+3\.0%\s+You/);
+    assert.match(t, /\+2\.5%\s+Nifty 50/);
+    assert.ok(!/Sensex/.test(t), 'a line that is switched off is not read');
+    await page.mouse.move(box.x + 46, box.y + 100);                           // the left edge: the first day, 0%
+    assert.match(await tip.innerText(), /5 Jan 2026[\s\S]*\+?0\.0%\s/);
+    // the matrix cell for the same line and period is the same figure
+    assert.match(await page.locator('.pf-cmp-table tbody tr').nth(1).innerText(), /\+2\.5%/);
+    // switch the Sensex on, then the gap view: you minus each line, in points; no "you" chip
+    await page.locator('.pf-cmp-chip', { hasText: 'Sensex' }).click();
+    await page.locator('.pf-cmp-seg button', { hasText: 'Gap' }).click();
+    assert.equal(await page.locator('.pf-cmp-chip', { hasText: 'Your portfolio' }).count(), 0);
+    assert.match(await page.locator('.pf-cmp-title').first().innerText(), /How far ahead or behind you are/);
+    await page.mouse.move(box.x + box.width - 16, box.y + 100);
+    const g = await tip.innerText();
+    assert.match(g, /\+0\.5 pts\s+Nifty 50/);         // 3.0 - 2.5
+    assert.match(g, /\+1\.0 pts\s+Sensex/);           // 3.0 - 2.0
+    assert.equal(await page.locator('polyline.pf-cmp-line-you').count(), 0);
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
 });
 
-test('a mark on the curve for the day a change went live, only where the curve covers it, from the server list', async () => {
-  const { context, page, errors } = await openPeriod({ ...PERF, period_view: PERIOD });
+test('the lines switch on and off; the same-size line says why when the server has none', async () => {
+  const size = { available: true, pct: [0, 0.5, 1.5, 1.0, 2.0, 2.25], reason: null };
+  const periods = { ...SIX, Start: cmpPeriod(DAYS6, { you: LIFE.lines.you.pct, nifty: LIFE.lines.nifty.pct, sensex: LIFE.lines.sensex.pct, size }) };
+  const withSize = { ...PERF6, compare: { ...COMPARE, periods, matrix: cmpMatrix(periods) } };
+  const { context, page, errors } = await openPeriod(withSize);
   try {
-    assert.equal(await page.locator('line.pf-change-mark').count(), 1);          // two changes the same day: one mark
-    assert.match(await page.locator('.pf-change-legend').innerText(), /Went live: FLOOR-1 \+ FIX-043 \(19 Jan\)/);
-    assert.ok(!/OLD-1/.test(await page.locator('.pf-hero-chart').innerText()), 'a day before the curve has no mark');
-    const x = await page.locator('line.pf-change-mark').getAttribute('x1');
-    assert.equal(Number(x), 50);                                                 // the 2nd of three points (5 Jan, 19 Jan, 6 Feb): half way along
+    assert.equal(await page.locator('polyline.pf-cmp-line-size').count(), 0, 'off until switched on');
+    await page.locator('.pf-cmp-chip', { hasText: 'Same-size companies' }).click();
+    assert.equal(await page.locator('polyline.pf-cmp-line-size').count(), 1);
+    await page.locator('.pf-cmp-chip', { hasText: 'Nifty 50' }).click();
+    assert.equal(await page.locator('polyline.pf-cmp-line-nifty').count(), 0);
+    assert.equal(await page.locator('.pf-cmp-chip', { hasText: 'Nifty 50' }).getAttribute('aria-pressed'), 'false');
+  } finally { await context.close(); }
+  const none = await openPeriod(PERF6);
+  try {
+    const chip = none.page.locator('.pf-cmp-chip', { hasText: 'Same-size companies' });
+    assert.equal(await chip.isDisabled(), true);
+    assert.equal(await chip.getAttribute('title'), 'the size index lists are not stored yet');
+    assert.equal(await none.page.locator('polyline.pf-cmp-line-size').count(), 0, 'no carried figure');
+    assert.deepEqual(none.errors, []);
+    assert.deepEqual(errors, []);
+  } finally { await none.context.close(); }
+});
+
+test('a number on the chart for the day a change went live, in plain words, only where the period covers it', async () => {
+  const { context, page, errors } = await openPeriod({ ...PERF6, period_view: PERIOD });
+  try {
+    assert.equal(await page.locator('.pf-cmp-mark').count(), 1);                // two changes the same day: one number
+    const ev = await page.locator('.pf-cmp-events').innerText();
+    assert.match(ev, /What we changed/);
+    assert.match(ev, /1\. 19 Jan: Idle cash held in an ETF; A dimension with no data is left out/);
+    assert.ok(!/OLD-1|before the curve starts/.test(ev), 'a day before the period has no number');
+    const text = await visibleText(page);
+    assert.ok(!/FLOOR-1|FIX-043|OLD-1/.test(text.split('Did a change work')[0]), 'no story id outside the before-and-after row');
+    // the dot sits on the third valuation (19 Jan) of six: two fifths along the plot
+    const svg = await page.locator('.pf-cmp-svg').boundingBox();
+    const dot = await page.locator('.pf-cmp-mark circle').boundingBox();
+    const frac = (dot.x + dot.width / 2 - svg.x - 46) / (svg.width - 46 - 16);
+    assert.ok(Math.abs(frac - 0.4) < 0.01, `at ${frac}`);
+    // tapping the dot marks its line in the list
+    await page.locator('.pf-cmp-mark circle').click();
+    assert.equal(await page.locator('.pf-cmp-event.on').count(), 1);
+    // the week starts on 12 Jan: still covers the 19th
+    await page.locator('.pf-cmp-chartcard [aria-label="Period"] button', { hasText: '1W' }).click();
+    assert.equal(await page.locator('.pf-cmp-mark').count(), 1);
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
 });
 
-test('with no period view from the server there are no marks, no yardstick and no before-vs-after row', async () => {
-  const { context, page, errors } = await openPeriod(PERF);
+test('with no period view from the server there are no numbers on the chart and no before-vs-after row', async () => {
+  const { context, page, errors } = await openPeriod(PERF6);
   try {
-    assert.equal(await page.locator('line.pf-change-mark').count(), 0);
-    assert.equal(await page.locator('.pf-yardstick').count(), 0);
+    assert.equal(await page.locator('.pf-cmp-mark').count(), 0);
+    assert.equal(await page.locator('.pf-cmp-events').count(), 0);
     assert.equal(await page.locator('.pf-fold-beforeafter').count(), 0);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('a server with no comparison leaves the old hero and its Nifty line; no comparison figure is invented', async () => {
+  const { context, page, errors } = await openPeriod({ ...PERF, compare: null });
+  try {
+    const text = await visibleText(page);
+    assert.equal(await page.locator('.pf-cmp-headline').count(), 0);
+    assert.equal(await page.locator('.pf-cmp-svg').count(), 0);
+    assert.equal(await page.locator('.pf-cmp-table').count(), 0);
+    // the server's own comparison since the first deposit (vs_nifty) still answers the question
+    assert.match(await page.locator('.pf-vs-nifty').innerText(), /If this had been in the Nifty 50: ₹12,76,000/);
+    assert.match(text, /3\.0 points\)/);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('a Nifty figure with no figure of ours claims no "level" and no gap', async () => {
+  const periods = { ...COMPARE_PERIODS, Start: cmpPeriod(['2026-01-05', '2026-01-19', '2026-02-06'], {
+    you: { available: false, pct: [0, null, null], reason: 'no money invested yet' },
+    nifty: [0, 20.8333, 6.3333], sensex: [0, 8.3333, 19.1667], size: NO_SIZE }) };
+  const { context, page, errors } = await openPeriod({ ...PERF, compare: { ...COMPARE, periods, matrix: cmpMatrix(periods) } });
+  try {
+    const head = await page.locator('.pf-cmp-headline').innerText();
+    assert.ok(!/level with|points ahead|points behind/.test(head), head);
+    assert.match(head, /gap to the Nifty 50 since the start is unavailable \(no money invested yet\)/);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('why a line has no figure is written under the table, where a phone can read it', async () => {
+  const { context, page, errors } = await openPeriod(PERF, { viewport: { width: 390, height: 844 } });
+  try {
+    const why = await page.locator('.pf-cmp-reasons').innerText();
+    assert.match(why, /Same-size companies:\s*the size index lists are not stored yet/);
+    assert.ok(!/too new|younger/.test(why), 'a period the book is too young for is not an unavailable line');
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
 });
@@ -1796,13 +1962,14 @@ test('before vs after is a shut row; a change says too early below the minimum, 
     assert.equal(await head.getAttribute('aria-expanded'), 'false');
     assert.match(await head.innerText(), /DID A CHANGE WORK\? · BEFORE VS AFTER\s*2 changes/i);
     await head.click();
-    // the latest change by order is shown first: FIX-043, with enough trades on both sides
+    // the latest change by order is shown first, with enough trades on both sides
     const card = page.locator('.pf-ba');
-    assert.match(await card.innerText(), /FIX-043, live from 19 Jan 2026/);
+    assert.match(await card.innerText(), /Live from 19 Jan 2026: A dimension with no data is left out\./);
+    assert.ok(!/FIX-043|FLOOR-1/.test(await card.innerText()), 'no story id on the screen');
     assert.match(await card.innerText(), /Both sides have at least 10 closed trades/);
     assert.ok(!/Too early to judge/i.test(await card.innerText()));
-    // pick FLOOR-1: nothing after it yet
-    await card.getByRole('button', { name: 'FLOOR-1' }).click();
+    // pick the idle-cash change: nothing after it yet
+    await card.getByRole('button', { name: 'Idle cash held in an ETF' }).click();
     const t = await card.innerText();
     assert.match(t, /Too early to judge: it needs 10 closed trades on each side with a recorded cost, there are 3 before and 0 after\./);
     assert.match(t, /\+0\.0%\s*· Nifty 50 \+0\.0%/);                                 // before

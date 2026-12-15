@@ -289,7 +289,14 @@ Cash/day-change/range-chart/activity are now live-wired via `/portfolio/performa
 <div> min-height:100vh
 ├── <TopNav active="portfolio" .../>
 └── <main> maxWidth:1280
-    ├── hero strip (dark gradient; SAMPLE DATA (demo mode) / AUTOPILOT pill in the eyebrow;
+    ├── PORT-UI-3 (live, cash accounting on; demo keeps the hero below): <CompareAnswer/> one sentence "You are N points
+    │   behind/ahead of the Nifty 50 <period>" with the value and the date of the prices; <CompareChartCard/> every line from 0%
+    │   (You, Nifty 50, Sensex, Same-size companies; each switches on and off; a second view, the gap in points; axis, dates, a
+    │   touch read-out; numbered dots for the days a decision change went live, their plain words from decision_changes.yaml, no
+    │   story ids); <CompareMatrix/> rows you / Nifty 50 / Sensex / same size by 1W, 1M, 3M, Start (return and points ahead or
+    │   behind; a tap on a column sets the chart; an unavailable cell says why); <MoneyCard/> "Where the money is" with folds
+    │   for profit, costs and tax, trades and holdings. All figures from `perf.compare` (compare_view.py); the screen adds none.
+    ├── hero strip (demo mode only after PORT-UI-3: dark gradient; SAMPLE DATA (demo mode) / AUTOPILOT pill in the eyebrow;
     │   day-change badge, Valued as of, Capital added / In stocks / Cash (shares) /
     │   Total return / Realized P&L and <VsNiftyLine/> once /portfolio/performance has
     │   cash accounting on; <ValueChart/> (Sparkline in demo) + <RangeFigure/> +

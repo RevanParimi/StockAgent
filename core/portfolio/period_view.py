@@ -104,6 +104,63 @@ def size_mix(holdings: Iterable, lists: dict[str, Iterable[str]]) -> dict[str, f
     return {b: v / total for b, v in paid.items()} if total > 0 else {}
 
 
+def _session_day(day: str) -> str:
+    """`day` itself when the exchange was open, else the last session before it (up to
+    10 days back), as the Nifty line does: a Saturday deposit buys at Friday's close."""
+    from core.intelligence.rl.nse_calendar import is_trading_day
+    try:
+        d = date.fromisoformat(day)
+    except ValueError:
+        return day
+    for _ in range(10):
+        if is_trading_day(d):
+            return d.isoformat()
+        d -= timedelta(days=1)
+    return day
+
+
+def _stored_close(closes: dict, name: str, day: str, start: str, end: str):
+    """(close, None) or (None, the unavailable record). A day with no stored close is
+    unavailable, never another session's close; only a day the exchange was shut stands
+    on the session before it."""
+    series = closes.get(name) or {}
+    if day not in series:
+        day = _session_day(day)
+    if day not in series:
+        return None, {"available": False, "from": start, "to": end,
+                      "reason": f"the {name} close for {day} is not stored yet"}
+    try:
+        value = float(series[day])
+    except (TypeError, ValueError):
+        value = 0.0
+    if value <= 0:
+        return None, {"available": False, "from": start, "to": end,
+                      "reason": f"the {name} close is not usable"}
+    return value, None
+
+
+def size_equivalent(mix: dict[str, float], closes: dict[str, dict[str, float]],
+                    deposits: list, day: str, start: str, end: str):
+    """What `deposits` (results.Flow, valued, ascending) made up to `day` are worth that
+    day when each is split by `mix` into the size indices at its own day's stored close:
+    (value, None), or (None, the unavailable record)."""
+    from core.audit.size_yard import SIZE_INDEX
+    total = 0.0
+    for bucket, weight in mix.items():
+        name = SIZE_INDEX[bucket]
+        now, err = _stored_close(closes, name, day, start, end)
+        if err:
+            return None, err
+        for f in deposits:
+            if f.day.isoformat() > day:
+                continue
+            then, err = _stored_close(closes, name, f.day.isoformat(), start, end)
+            if err:
+                return None, err
+            total += f.amount * weight * now / then
+    return total, None
+
+
 def yardstick(window: dict | None, mix: dict[str, float],
               closes: dict[str, dict[str, float]], flows: Iterable) -> dict:
     """The size-matched index's money-weighted return over `window` ({"from",
@@ -112,8 +169,8 @@ def yardstick(window: dict | None, mix: dict[str, float],
     own day's stored close ({index name: {ISO day: close}}), the same formula
     as results.vs_nifty: (end - start - deposits inside) / (start + deposits
     inside). Unavailable when a deposit up to the end could not be valued, or
-    any needed day has no stored close in an index the mix uses."""
-    from core.audit.size_yard import SIZE_INDEX
+    any needed day has no stored close in an index the mix uses (a day the
+    exchange was shut stands on the session before it)."""
     if not window or not window.get("available") or not window.get("from") or not window.get("to"):
         return {"available": False, "reason": "no period to compare yet"}
     if not mix:
@@ -124,42 +181,10 @@ def yardstick(window: dict | None, mix: dict[str, float],
         if f.amount is None:
             return {"available": False, "from": start, "to": end,
                     "reason": f.note or "a deposit could not be valued"}
-
-    def at(name: str, day: str):
-        series = closes.get(name) or {}
-        if day not in series:
-            return None, {"available": False, "from": start, "to": end,
-                          "reason": f"the {name} close for {day} is not stored yet"}
-        try:
-            value = float(series[day])
-        except (TypeError, ValueError):
-            value = 0.0
-        if value <= 0:
-            return None, {"available": False, "from": start, "to": end,
-                          "reason": f"the {name} close is not usable"}
-        return value, None
-
-    def equivalent(day: str):
-        """What the deposits up to `day` are worth that day, or (None, why)."""
-        total = 0.0
-        for bucket, weight in mix.items():
-            name = SIZE_INDEX[bucket]
-            now, err = at(name, day)
-            if err:
-                return None, err
-            for f in deposits:
-                if f.day.isoformat() > day:
-                    continue
-                then, err = at(name, f.day.isoformat())
-                if err:
-                    return None, err
-                total += f.amount * weight * now / then
-        return total, None
-
-    start_equity, err = equivalent(start)
+    start_equity, err = size_equivalent(mix, closes, deposits, start, start, end)
     if err:
         return err
-    end_equity, err = equivalent(end)
+    end_equity, err = size_equivalent(mix, closes, deposits, end, start, end)
     if err:
         return err
     inside = sum(f.amount for f in deposits if start < f.day.isoformat() <= end)

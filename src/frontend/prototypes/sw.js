@@ -34,7 +34,9 @@
 // refilled with the browser's own old copies. Only the app's files are cached now:
 // /auth/me and /auth/invites no longer are (B-179). A server error (a deploy under
 // way) is answered from the cache too.
-const VERSION = 'v20';
+// v21 (PORT-UI-3): the Portfolio screen opens with "are we beating the Nifty?" (its own
+// portfolio-compare.jsx); drop the cached screen and stylesheet without it.
+const VERSION = 'v21';
 const SHELL_CACHE = `sa-shell-${VERSION}`;
 const RUNTIME_CACHE = `sa-runtime-${VERSION}`;
 
@@ -42,7 +44,7 @@ const SHELL = [
   '/', '/index.html', '/styles.css', '/manifest.json',
   '/chat-markdown.js',
   '/data.jsx', '/hooks.jsx', '/icons.jsx', '/sphere.jsx', '/auth.jsx', '/home.jsx',
-  '/portfolio.jsx', '/ideas.jsx', '/brief-view.jsx', '/digest-view.jsx', '/weekly-view.jsx',
+  '/portfolio-compare.jsx', '/portfolio.jsx', '/ideas.jsx', '/brief-view.jsx', '/digest-view.jsx', '/weekly-view.jsx',
   '/inbox.jsx', '/settings.jsx',
   '/icons/pwa-192x192.png', '/icons/pwa-512x512.png', '/icons/pwa-maskable-512x512.png',
   '/icons/apple-touch-icon.png', '/icons/favicon-32x32.png',

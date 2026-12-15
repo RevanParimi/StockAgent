@@ -288,6 +288,12 @@ function PortfolioPage({ onNav, openChat }) {
   const yardFig = periodView?.yardstick?.[range];
   const changeMarks = periodView?.changes || [];
   const benchmark = perf?.benchmark || 'Nifty 50';
+  // PORT-UI-3: with cash accounting on, the screen opens with the comparison (the sentence, the
+  // chart, the side-by-side matrix) and the money moves under "Where the money is".
+  const compare = perf?.compare || null;
+  const cst = window.useCompareState(compare);
+  // no usable `compare` (the server's comparison failed): the old hero and its own Nifty line stand
+  const useCompare = isLive && cashLive && window.cmpUsable(compare);
 
   if (live.status === 'loading') {
     return (
@@ -325,8 +331,22 @@ function PortfolioPage({ onNav, openChat }) {
       <TopNav active="portfolio" onNav={onNav} search={search} setSearch={setSearch}/>
 
       <main style={{ maxWidth:1280, margin:'0 auto', padding:'var(--main-py) var(--main-px) 96px' }}>
+        {useCompare && (
+          <section className="card pf-cmp-card pf-cmp-answercard" aria-label="Are we beating the Nifty 50?">
+            <div className="pf-cmp-top">
+              <span className="eyebrow">Portfolio · Live</span>
+              {perf?.autopilot && <span className="pf-cmp-badge">AUTOPILOT</span>}
+              {perf.day_change_pct != null && (
+                <span className="pf-cmp-badge" style={{ color: perf.day_change_pct >= 0 ? '#15803d' : '#c2410c' }}>
+                  {perf.day_change_pct >= 0 ? '+' : ''}{perf.day_change_pct.toFixed(2)}% today
+                </span>
+              )}
+            </div>
+            <window.CompareAnswer compare={compare} st={cst} perf={perf}/>
+          </section>
+        )}
         {/* Hero strip */}
-        <section className="pf-hero-section" style={{
+        {!useCompare && <section className="pf-hero-section" style={{
           position:'relative', overflow:'hidden', borderRadius:24, marginBottom:24,
           background:'linear-gradient(135deg, #0a1628 0%, #134e5c 50%, #1a4a73 100%)',
           color:'#f1f5f9', padding:'28px var(--main-px)',
@@ -440,12 +460,16 @@ function PortfolioPage({ onNav, openChat }) {
               )}
             </div>
           )}
-        </section>
+        </section>}
 
         <div style={{ display:'grid', gridTemplateColumns:'var(--grid-portfolio)', gap:20 }}>
           {/* Holdings + learnings column. minWidth 0: a grid item's min-width is auto,
               so the holdings table's 640px would otherwise widen the page on a phone. */}
           <div style={{ display:'flex', flexDirection:'column', gap:20, minWidth:0 }}>
+            {useCompare && (<>
+              <window.CompareChartCard compare={compare} st={cst} changes={changeMarks}/>
+              <window.CompareMatrix compare={compare} st={cst}/>
+            </>)}
             {isLive && holdings.length === 0 ? (
               <EmptyPortfolio onAdd={()=>setAddOpen(true)}/>
             ) : (
@@ -491,6 +515,7 @@ function PortfolioPage({ onNav, openChat }) {
 
           {/* Right rail */}
           <div style={{ display:'flex', flexDirection:'column', gap:20, minWidth:0 }}>
+            {useCompare && <MoneyCard perf={perf} holdings={holdings} marked={marked} taxYear={taxYear}/>}
             {alerts.length > 0 && (
               <Fold title="What your agents are flagging" count={alerts.length} defaultOpen>
                 <AlertsCard alerts={alerts} reviewDate={isLive ? live.digest?.date : null}/>
@@ -510,6 +535,54 @@ function PortfolioPage({ onNav, openChat }) {
         onAdded={()=>{ setAddOpen(false); live.reload(); }}/>}
     </div>
   );
+}
+
+// PORT-UI-3: "Where the money is": the shares of total equity as one bar, then the rows that used to
+// be the dark hero's figures (capital, profit, costs, tax), folded. Nothing is removed, it moves in.
+function MoneyCard({ perf, holdings, marked, taxYear }) {
+  const stocks = perf.market_value != null ? perf.market_value - (perf.parked || 0) : null;
+  const parts = [
+    { key: 'stocks', label: `${holdings.length} stock${holdings.length === 1 ? '' : 's'}`, value: stocks, share: perf.in_stocks_pct, color: '#257de0' },
+    ...(perf.parked > 0 ? [{ key: 'parked', label: 'Waiting in an index fund', value: perf.parked, share: perf.parked_pct, color: '#9dc8f7',
+                            note: 'Idle cash sits in a Nifty 50 fund until a good idea comes.' }] : []),
+    { key: 'cash', label: 'Cash', value: perf.cash, share: perf.cash_pct, color: '#94a3b8' },
+  ];
+  const kv = (label, value, sub) => (
+    <div className="pf-kv" key={label}><span>{label}{sub && <small>{sub}</small>}</span><b className="mono">{value}</b></div>
+  );
+  const totalReturn = perf.total_equity != null ? perf.total_equity - perf.capital_in : null;
+  return (<>
+    <section className="card pf-cmp-card pf-money">
+      <h2 className="pf-cmp-title">Where the money is</h2>
+      <div className="pf-stack" role="img" aria-label={parts.map(p => `${p.label} ${p.share != null ? p.share.toFixed(1) + '%' : ''}`).join(', ')}>
+        {parts.filter(p => typeof p.share === 'number' && p.share > 0).map(p => (
+          <i key={p.key} style={{ flex: p.share, background: p.color }}/>
+        ))}
+      </div>
+      {parts.map(p => (
+        <div className="pf-money-row" key={p.key}>
+          <span><i style={{ background: p.color }}/>{p.label}</span>
+          <span className="mono">{p.value != null ? fmtInr(p.value) : '—'}{typeof p.share === 'number' ? ` · ${p.share.toFixed(1)}%` : ''}</span>
+          {p.note && <small>{p.note}</small>}
+        </div>
+      ))}
+      {holdings.length > marked.length && (
+        <div className="pf-money-row"><span>Unpriced</span><span className="mono">{holdings.length - marked.length} awaiting close</span></div>
+      )}
+    </section>
+    <Fold title="Profit, costs and tax" count={totalReturn != null ? fmtSignedInr(totalReturn) : null}>
+      <div className="pf-kvs">
+        {kv('Money put in', fmtInr(perf.capital_in))}
+        {totalReturn != null && kv('Total return', `${fmtSignedInr(totalReturn)}${perf.total_return_pct != null ? ` (${fmtSigned(perf.total_return_pct)})` : ''}`)}
+        {perf.realized_pnl != null && (perf.realized
+          ? kv('From sold stocks, after costs', fmtSignedInr(perf.realized.net_of_costs),
+               `${fmtSignedInr(perf.realized.gross)} before ${fmtInr(perf.realized.costs)} of costs${perf.realized.estimated_costs > 0 ? ', partly estimated' : ''}`)
+          : kv('Realized P&L', fmtSignedInr(perf.realized_pnl)))}
+        {perf.unrealized_pnl != null && kv('From stocks still held', fmtSignedInr(perf.unrealized_pnl))}
+        {taxYear && kv('Tax estimate', fmtInr(taxYear.total), `FY ${taxYear.year}, not taken from cash`)}
+      </div>
+    </Fold>
+  </>);
 }
 
 function EmptyPortfolio({ onAdd }) {
@@ -758,12 +831,12 @@ function BeforeAfterCard({ rows, benchmark }) {
         {rows.map(r => (
           <button key={r.id} type="button" className={`pf-ba-pick${r.id === row.id ? ' on' : ''}`}
                   aria-pressed={r.id === row.id} onClick={() => setId(r.id)}>
-            {r.id}
+            {window.saPlainWords(r.label)}
           </button>
         ))}
       </div>
       <div style={{ fontSize:13, color:'var(--ink-1)', marginBottom:10 }}>
-        <b>{row.id}</b>, live from {fmtDay(row.date, true)}: {window.saPlainWords(row.label)}.
+        Live from {fmtDay(row.date, true)}: <b>{window.saPlainWords(row.label)}</b>.
       </div>
       <div style={{ display:'flex', gap:16, flexWrap:'wrap' }}>
         {side('Before', row.before, `from the first deposit to the last valuation before ${fmtDay(row.date)}`)}

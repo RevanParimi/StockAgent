@@ -1850,6 +1850,15 @@
   },
   {
    "imports": [
+    "core/portfolio/period_view.py",
+    "core/portfolio/results.py"
+   ],
+   "lines": 216,
+   "owner": "M5.7",
+   "path": "core/portfolio/compare_view.py"
+  },
+  {
+   "imports": [
     "core/portfolio/autopilot.py",
     "core/portfolio/parking.py",
     "core/portfolio/store.py",
@@ -2009,9 +2018,10 @@
   {
    "imports": [
     "core/audit/size_yard.py",
+    "core/intelligence/rl/nse_calendar.py",
     "core/portfolio/results.py"
    ],
-   "lines": 254,
+   "lines": 279,
    "owner": "M5.7",
    "path": "core/portfolio/period_view.py"
   },
@@ -2780,9 +2790,11 @@
     "core/config/settings/__init__.py",
     "core/discovery/shelf.py",
     "core/intelligence/rl/nse_calendar.py",
+    "core/intelligence/rl/workflows/daily_review.py",
     "core/portfolio/autopilot.py",
     "core/portfolio/books.py",
     "core/portfolio/cases.py",
+    "core/portfolio/compare_view.py",
     "core/portfolio/costs.py",
     "core/portfolio/digest_text.py",
     "core/portfolio/explain.py",
@@ -2794,11 +2806,12 @@
     "core/portfolio/promotion.py",
     "core/portfolio/results.py",
     "core/portfolio/store.py",
+    "core/utils/atomic_io.py",
     "services/api/auth.py",
     "src/backend/sectors/registry.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 801,
+   "lines": 902,
    "owner": "M10.1",
    "path": "services/api/routes/portfolio_api.py"
   },
@@ -8722,12 +8735,14 @@
       "core/portfolio/results.py::build_row",
       "core/portfolio/results.py::scorecard_lines",
       "core/portfolio/period_view.py::build",
+      "core/portfolio/compare_view.py::build",
       "core/portfolio/digest.py::build_digest"
      ],
      "config": [],
      "files": [
       "core/portfolio/results.py",
       "core/portfolio/period_view.py",
+      "core/portfolio/compare_view.py",
       "core/portfolio/executable.py",
       "core/portfolio/digest.py",
       "core/portfolio/digest_text.py"
@@ -8750,6 +8765,15 @@
         }
        ],
        "text": "Portfolio period chips (PORT-UI-2, read only; config/decision_changes.yaml)"
+      },
+      {
+       "children": [
+        {
+         "children": [],
+         "text": "the period's start; last point = matrix cell = results.vs_nifty; a missing day is a gap"
+        }
+       ],
+       "text": "Portfolio comparison (PORT-UI-3, read only): you, Nifty 50, Sensex, same-size, each from 0% at"
       },
       {
        "children": [
@@ -8787,6 +8811,7 @@
      ],
      "name": "Results",
      "python_files": [
+      "core/portfolio/compare_view.py",
       "core/portfolio/digest.py",
       "core/portfolio/digest_text.py",
       "core/portfolio/executable.py",
@@ -11892,7 +11917,7 @@
   ]
  },
  "stamp": {
-  "commit": "14ba3c96712c8672df5ecf16e4094bce6b839d7a",
+  "commit": "64043d7e304241828b0d5adc1a1ef7c82b9949a3",
   "uncommitted_code": true
  },
  "stores": [
@@ -11988,6 +12013,21 @@
    "writers": [
     "M5.3",
     "M5.6"
+   ]
+  },
+  {
+   "code": [
+    "services/api/routes/portfolio_api.py::_marked_close"
+   ],
+   "holds": "the closes of held stocks at sessions that have settled, so a restart of the app downloads none (B-285)",
+   "id": "S.settled_closes",
+   "name": "Settled closes",
+   "path": "data/portfolio/settled_closes.json (beside the user folders; five newest sessions, market data only)",
+   "readers": [
+    "M10.1"
+   ],
+   "writers": [
+    "M10.1"
    ]
   },
   {

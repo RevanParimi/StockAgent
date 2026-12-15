@@ -27,10 +27,13 @@ All output is research/analysis, never "advice". No auto-trading, ever.
 from __future__ import annotations
 
 import asyncio
+import contextlib
+import json
 import logging
 import threading
 import time
 from datetime import date, datetime, timezone
+from pathlib import Path
 
 from fastapi import (APIRouter, BackgroundTasks, Depends, HTTPException,
                      Query, Request)
@@ -40,13 +43,15 @@ from core.config import settings
 from services.api.auth import get_current_user, require_owner
 from backend.sectors.registry import SectorRegistry
 from backend.shared.schemas.portfolio import Holding, TransactionRecord, WatchlistItem
-from core.portfolio import books, costs, explain, parking, period_view, results
+from core.portfolio import books, compare_view, costs, explain, parking, period_view, results
 from core.portfolio.autopilot import make_txn_id
 from core.portfolio.identity_reconcile import applied_moves
 from core.portfolio.pipeline import run_post_review_pipeline
 from core.portfolio.pricing import PriceUnavailableError, close_on, session_close
 from core.portfolio.promotion import demote_symbol, is_valid_sector, promote_symbol
 from core.portfolio.store import PortfolioStore, import_csv
+from core.intelligence.rl.workflows.daily_review import SessionClose
+from core.utils.atomic_io import atomic_write_text
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/portfolio", tags=["Portfolio"])
@@ -136,6 +141,72 @@ def _reset_mark_cache() -> None:
         _mark_locks.clear()
 
 
+# B-285: a close that has SETTLED never changes, so it also lives on disk and a restart
+# (every push redeploys) does not download one close per holding on the first open.
+_SETTLED_FILE = "settled_closes.json"
+_SETTLED_SESSIONS_KEPT = 5       # newest sessions kept in the file; older ones are dropped
+_settled_lock = threading.Lock()
+
+
+def _settled_path() -> Path:
+    return Path(settings.PORTFOLIO_DATA_DIR) / _SETTLED_FILE
+
+
+@contextlib.contextmanager
+def _settled_file_lock():
+    """An exclusive lock across the app's worker processes (the thread lock reaches only
+    one). Where file locks are unavailable it does nothing; if the lock call itself fails the save is skipped (a close not kept is only fetched again)."""
+    try:
+        import fcntl
+        path = _settled_path().with_suffix(".lock")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        fh = open(path, "a")
+    except (ImportError, OSError):
+        yield
+        return
+    try:
+        fcntl.flock(fh, fcntl.LOCK_EX)
+        yield
+    finally:
+        fh.close()               # closing releases the lock
+
+
+def _settled_read() -> dict:
+    """{"SYMBOL|YYYY-MM-DD": [close, bar_date, source]}; {} when absent or damaged."""
+    try:
+        data = json.loads(_settled_path().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _settled_load(key: tuple[str, date]):
+    """The settled close kept on disk for `key`, or None (never trusts a bad row)."""
+    row = _settled_read().get(f"{key[0]}|{key[1].isoformat()}")
+    try:
+        close, bar_date, source = row
+        if not isinstance(close, (int, float)) or isinstance(close, bool) or close <= 0:
+            return None
+        if date.fromisoformat(bar_date) != key[1]:
+            return None
+        return SessionClose(float(close), key[1], str(source))
+    except (TypeError, ValueError):
+        return None
+
+
+def _settled_save(key: tuple[str, date], quote) -> None:
+    """Keep a FINAL close (its bar is the session, fetched after it settled)."""
+    try:
+        with _settled_lock, _settled_file_lock():
+            data = _settled_read()
+            data[f"{key[0]}|{key[1].isoformat()}"] = [quote.close, key[1].isoformat(), quote.source]
+            keep = sorted({k.split("|", 1)[1] for k in data})[-_SETTLED_SESSIONS_KEPT:]
+            data = {k: v for k, v in data.items() if k.split("|", 1)[1] in keep}
+            atomic_write_text(_settled_path(), json.dumps(data, sort_keys=True))
+    except Exception as exc:           # the disk copy is a speed-up, never a reason to fail an open
+        logger.warning("[portfolio_api] settled close not saved for %s: %s", key[0], exc)
+
+
 def _is_final(quote, session: date, at=None) -> bool:
     """Judged when the bar is FETCHED, never when it is read: a bar that IS the session,
     fetched once that session's close has settled (after 18:00 IST on the day itself;
@@ -184,6 +255,10 @@ def _marked_close(symbol: str, session: date):
         with lock:                      # one fetch per key; a second request waits for it
             hit, quote = _mark_cached(key)
             if not hit:
+                kept = _settled_load(key)
+                if kept is not None:    # settled on an earlier run of the app: no download
+                    _store_mark(key, kept, True)
+                    return kept
                 known = quote           # the expired entry's quote: None, or an older bar
                 from core.intelligence.rl.nse_calendar import now_ist
                 started = now_ist()     # a fetch begun before 18:00 is provisional, however long it takes
@@ -194,7 +269,10 @@ def _marked_close(symbol: str, session: date):
                     if known is None:
                         raise
                     return known
-                _store_mark(key, fresh, _is_final(fresh, session, started))
+                final = _is_final(fresh, session, started)
+                _store_mark(key, fresh, final)
+                if final:
+                    _settled_save(key, fresh)
                 return fresh
     if quote is None:
         raise PriceUnavailableError(f"No close for {symbol} at session {session} (recent miss)")
@@ -550,6 +628,12 @@ def _benchmark():
     return BenchmarkSeries()
 
 
+def _sensex():
+    """The Sensex series, beside the Nifty (a seam, as above)."""
+    from core.audit.benchmark import BenchmarkSeries
+    return BenchmarkSeries("^BSESN")
+
+
 def _stock_closes():
     """The NSE close an added holding is valued at (a seam, as above)."""
     return results.stock_close_fn()
@@ -573,8 +657,8 @@ def _nifty_comparison(points: list[dict], txns: list, *, holdings=None) -> dict:
             points, txns, close_on=series.close_on,
             stock_close_on=stock_close, ranges=RANGE_POINTS, flows=flows)
         if holdings is not None:
+            lists, closes = period_view.stored_size_data()
             try:
-                lists, closes = period_view.stored_size_data()
                 windows = dict(out.get("ranges", {}))
                 out["period_view"] = period_view.build(
                     points, txns, results.closed_trades(parking.stock_trades(txns)),
@@ -582,6 +666,22 @@ def _nifty_comparison(points: list[dict], txns: list, *, holdings=None) -> dict:
                     close_on=series.close_on, stock_close_on=stock_close, flows=flows)
             except Exception as exc:
                 logger.warning("[portfolio_api] period view failed (non-fatal): %s", exc)
+            # PORT-UI-3: the screen's first answer: you, the Nifty 50, the Sensex and the
+            # same-size companies, from the same deposits, one figure per period.
+            try:
+                sensex_close = None
+                try:
+                    sensex = _sensex()
+                    if days:
+                        sensex.preload(days[0], days[-1])
+                    sensex_close = sensex.close_on
+                except Exception as exc:
+                    logger.warning("[portfolio_api] Sensex series not read (non-fatal): %s", exc)
+                out["compare"] = compare_view.build(
+                    points, flows, nifty_close_on=series.close_on, sensex_close_on=sensex_close,
+                    holdings=holdings, lists=lists, closes=closes)
+            except Exception as exc:
+                logger.warning("[portfolio_api] comparison failed (non-fatal): %s", exc)
         return out
     except Exception as exc:
         logger.warning("[portfolio_api] Nifty comparison failed: %s", exc)
@@ -689,6 +789,7 @@ async def get_performance(
         "ranges": (comparison or {}).get("ranges", {}),
         "range_points": RANGE_POINTS,
         "period_view": (comparison or {}).get("period_view"),
+        "compare": (comparison or {}).get("compare"),
         "closed_trades": closed,
     }
 

@@ -276,6 +276,7 @@ def client(tmp_path, monkeypatch):
 
     monkeypatch.setattr(papi.settings, "PORTFOLIO_DATA_DIR", str(tmp_path))
     monkeypatch.setattr(papi, "_benchmark", Nifty)
+    monkeypatch.setattr(papi, "_sensex", Nifty)
     monkeypatch.setattr(papi, "_stock_closes", lambda: (lambda symbol, d: 100.0))
     f = tmp_path / "changes.yaml"
     f.write_text("changes:\n  - {id: X-1, date: 2026-01-19, label: a change}\n")
@@ -332,3 +333,25 @@ def test_a_failing_period_view_leaves_the_rest_of_the_page_whole(client, monkeyp
     d = r.json()
     assert d["period_view"] is None
     assert d["vs_nifty"]["available"] is True and d["ranges"]["1M"]["available"] is True
+
+
+# -- PORT-UI-3: a deposit on a day the exchange was shut ------------------------------
+
+def test_a_deposit_on_a_saturday_stands_on_the_friday_close_not_unavailable():
+    """11 Jul 2026 was a Saturday (the owner's phone said 'the NIFTY MIDCAP 150 close for
+    2026-07-11 is not stored yet'). 10,00,000 put in on Sat 11 Jul buys at Friday 10 Jul's
+    close, 100; worth 110 on Fri 7 Aug: 11,00,000 against 10,00,000 = +10.0%."""
+    closes = {"NIFTY 100": {"2026-07-10": 100.0, "2026-08-07": 110.0}}
+    flows = [R.Flow(date(2026, 7, 11), 1_000_000.0)]
+    window = {"available": True, "from": "2026-07-11", "to": "2026-08-07"}
+    y = PV.yardstick(window, {"large": 1.0}, closes, flows)
+    assert y["available"] is True, y
+    assert y["pct"] == pytest.approx(10.0, abs=1e-6)
+
+
+def test_a_trading_day_with_no_stored_close_is_still_unavailable_after_the_weekend_rule():
+    closes = {"NIFTY 100": {"2026-07-10": 100.0}}          # Fri 7 Aug (a session) is missing
+    flows = [R.Flow(date(2026, 7, 11), 1_000_000.0)]
+    window = {"available": True, "from": "2026-07-11", "to": "2026-08-07"}
+    y = PV.yardstick(window, {"large": 1.0}, closes, flows)
+    assert y["available"] is False and "2026-08-07" in y["reason"]

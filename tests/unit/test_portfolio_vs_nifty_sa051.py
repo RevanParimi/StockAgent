@@ -89,12 +89,23 @@ class FakeNifty:
         return FakeNifty.closes[d]
 
 
+class FakeSensex:
+    """PORT-UI-3: the Sensex beside the Nifty, with no data and no download counted."""
+
+    def preload(self, start, end):
+        return False
+
+    def close_on(self, d):
+        raise B.BenchmarkUnavailableError(f"no Sensex close on {d}")
+
+
 @pytest.fixture
 def client(tmp_path, monkeypatch):
     monkeypatch.setattr(papi.settings, "PORTFOLIO_DATA_DIR", str(tmp_path))
     monkeypatch.setattr(papi, "promote_symbol", lambda *a, **k: {"status": "test"})
     monkeypatch.setattr(papi, "demote_symbol", lambda *a, **k: False)
     monkeypatch.setattr(papi, "_benchmark", FakeNifty)
+    monkeypatch.setattr(papi, "_sensex", FakeSensex)
     monkeypatch.setattr(papi, "_stock_closes", lambda: STOCK.__getitem__)
     FakeNifty.closes, FakeNifty.fail, FakeNifty.preloads = {}, False, []
     STOCK.clear()

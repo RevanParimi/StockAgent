@@ -486,3 +486,87 @@ button { font-family: inherit; cursor: pointer; }
   .pf-fold-head { padding: 14px 16px; }
 }
 .pf-ba { padding: 16px 20px 18px; }
+
+/* ── PORT-UI-3: the Portfolio screen's first answer ─────────────────────────────── */
+.pf-cmp-card { padding: 20px; min-width: 0; }
+.pf-cmp-answercard { margin-bottom: 20px; }
+.pf-cmp-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.pf-cmp-badge { font-size: 10px; font-weight: 700; letter-spacing: .06em; padding: 3px 8px; border-radius: 999px;
+  background: var(--bg-tinted); color: var(--ink-2); }
+.pf-cmp-headline { font-size: 30px; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; margin: 0 0 8px; color: var(--ink-1); }
+.pf-cmp-why { font-size: 15px; font-weight: 600; color: var(--ink-2); }
+.pf-cmp-value { font-size: 15px; color: var(--ink-2); line-height: 1.6; }
+.pf-cmp-value b { color: var(--ink-1); font-size: 17px; }
+.pf-cmp-controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; margin-bottom: 10px; }
+.pf-cmp-seg { display: inline-flex; background: var(--bg-tinted); border-radius: 12px; padding: 3px; }
+.pf-cmp-seg button { border: 0; background: none; min-height: 40px; min-width: 46px; padding: 0 12px; border-radius: 9px;
+  font: 600 14px/1 inherit; color: var(--ink-2); cursor: pointer; }
+.pf-cmp-seg button[aria-pressed="true"] { background: var(--bg-surface); color: var(--ink-1); box-shadow: var(--shadow-sm); }
+.pf-cmp-seg button:disabled { opacity: .45; cursor: default; }
+.pf-cmp-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.pf-cmp-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 13px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--bg-surface); font: 600 13.5px/1 inherit; color: var(--ink-2); cursor: pointer; }
+.pf-cmp-chip i { width: 16px; height: 3px; border-radius: 2px; background: var(--c); opacity: .3; }
+.pf-cmp-chip[aria-pressed="true"] { border-color: var(--border-strong); color: var(--ink-1); }
+.pf-cmp-chip[aria-pressed="true"] i { opacity: 1; }
+.pf-cmp-chip:disabled { cursor: default; opacity: .6; }
+.pf-cmp-title { font-size: 17px; margin: 0 0 2px; color: var(--ink-1); }
+.pf-cmp-sub { color: var(--ink-2); font-size: 13px; margin: 0 0 14px; line-height: 1.5; }
+.pf-cmp-plot { position: relative; width: 100%; min-height: 230px; }
+.pf-cmp-svg { display: block; touch-action: pan-y; }
+.pf-cmp-grid { stroke: var(--border); }
+.pf-cmp-zero { stroke: var(--ink-3); }
+.pf-cmp-tick { font-size: 12px; fill: var(--ink-2); }
+.pf-cmp-cross { stroke: var(--ink-2); pointer-events: none; }
+.pf-cmp-markline { stroke: var(--border-strong); }
+.pf-cmp-mark { cursor: pointer; }
+.pf-cmp-dot { fill: #475569; }
+.pf-cmp-dot.on { fill: var(--ink-1); }
+.pf-cmp-dot-n { font-size: 12px; font-weight: 700; fill: #fff; pointer-events: none; }
+.pf-cmp-tip { position: absolute; pointer-events: none; background: var(--bg-surface); border: 1px solid var(--border);
+  border-radius: 12px; box-shadow: var(--shadow-lg); padding: 9px 12px; font-size: 13px; min-width: 170px; color: var(--ink-1); }
+.pf-cmp-tip div { display: flex; gap: 8px; align-items: center; }
+.pf-cmp-tip i { width: 14px; height: 3px; border-radius: 2px; }
+.pf-cmp-tip-date { color: var(--ink-2); font-weight: 600; }
+.pf-cmp-events { margin-top: 10px; font-size: 13px; color: var(--ink-2); }
+.pf-cmp-event { padding: 2px 0; }
+.pf-cmp-event.on { color: var(--ink-1); font-weight: 700; }
+.pf-cmp-table { width: 100%; border-collapse: separate; border-spacing: 0 6px; }
+.pf-cmp-table th { font-size: 12.5px; color: var(--ink-2); font-weight: 600; text-align: right; padding: 0 8px; }
+.pf-cmp-table th button { border: 0; background: none; font: inherit; color: inherit; min-height: 40px; cursor: pointer; padding: 0 4px; }
+.pf-cmp-table th button[aria-pressed="true"] { color: var(--ink-1); font-weight: 800; text-decoration: underline; text-underline-offset: 5px; }
+.pf-cmp-table td { background: var(--bg-elevated); text-align: right; padding: 9px 8px; font-weight: 700; color: var(--ink-1); }
+.pf-cmp-table td.on { background: var(--bg-tinted); }
+.pf-cmp-table td small { display: block; font-weight: 600; font-size: 12px; color: var(--ink-2); }
+.pf-cmp-table td.pf-cmp-na span { color: var(--ink-3); }
+.pf-cmp-table tbody th { text-align: left; background: var(--bg-elevated); border-radius: 12px 0 0 12px; font-size: 14px;
+  color: var(--ink-1); padding: 9px 8px; white-space: nowrap; }
+.pf-cmp-table tbody th i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; background: var(--c); margin-right: 8px; vertical-align: middle; }
+.pf-cmp-table td:last-child { border-radius: 0 12px 12px 0; }
+.pf-cmp-table tr.me th, .pf-cmp-table tr.me td { font-weight: 800; }
+.pf-cmp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.pf-cmp-reasons { list-style: none; margin: 10px 0 0; padding: 0; font-size: 13px; color: var(--ink-2); }
+.pf-cmp-reasons li { padding: 2px 0; }
+.pf-cmp-reasons b { color: var(--ink-1); }
+.pf-cmp-note { font-size: 13px; color: var(--ink-2); margin: 10px 0 0; }
+.pf-stack { display: flex; gap: 2px; height: 20px; margin: 10px 0; }
+.pf-stack i { border-radius: 4px; }
+.pf-money-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; padding: 8px 0;
+  border-top: 1px solid var(--border); font-size: 14px; color: var(--ink-1); }
+.pf-money-row > span:first-child i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; }
+.pf-money-row small { flex-basis: 100%; color: var(--ink-2); font-size: 12px; }
+.pf-kvs { padding: 6px 24px 14px; font-size: 14px; }
+.pf-kv { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); color: var(--ink-2); }
+.pf-kv small { display: block; font-size: 12px; color: var(--ink-3); }
+.pf-kv b { color: var(--ink-1); text-align: right; }
+@media (max-width: 820px) {
+  .pf-cmp-headline { font-size: 25px; }
+  .pf-cmp-card { padding: 16px; }
+  .pf-cmp-table th, .pf-cmp-table td { padding-left: 5px; padding-right: 5px; }
+  .pf-cmp-table td { font-size: 14px; }
+  .pf-cmp-table tbody th { white-space: normal; font-size: 13px; line-height: 1.2; width: 26%; }
+  .pf-cmp-table tbody th i { display: block; margin: 0 0 4px; }
+  .pf-cmp-table th button { white-space: normal; line-height: 1.15; }
+  .pf-cmp-seg button { min-width: 44px; padding: 0 10px; }
+  .pf-kvs { padding: 6px 16px 14px; }
+}

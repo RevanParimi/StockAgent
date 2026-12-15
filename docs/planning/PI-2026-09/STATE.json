@@ -6782,14 +6782,14 @@
     },
     {
       "id": "MODEL-1",
-      "title": "Explain and the brief move to DeepSeek V4.1 Flash 1214",
+      "title": "Every tier moves to DeepSeek V4.1 Flash 1214 (widened 15 Dec: fast, bulk, reasoning, explain, events; each behind its own gate)",
       "story": "docs/planning/PI-2026-09/stories/MODEL-1.md",
       "sprint": "routed",
-      "points": 2,
+      "points": 5,
       "priority": "P2",
       "scope": "planned",
       "status": "todo",
-      "origin": "The owner's inbox, 15 Dec 2026 (the role bench of 15 Dec; evidence/MODEL-1-bench.md). Filed from the owner's inbox on 15 Dec 2026 (autopilot 1215-1003-p7).",
+      "origin": "The owner's inbox, 15 Dec 2026 (the role bench of 15 Dec; evidence/MODEL-1-bench.md). Filed from the owner's inbox on 15 Dec 2026 (autopilot 1215-1003-p7). Widened to all three tiers by the owner's inbox of 15 Dec (autopilot 1215-1831-p1; card, section \"Widened\").",
       "depends_on": [],
       "lane": "decision path",
       "review_lane": "decision path: it changes what a reader sees; built on story/MODEL-1, accepted by a fresh review, then merged",
@@ -6804,6 +6804,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-15", "event": "Evening triage (autopilot 1215-1831-p1, records only): 3 ops-alert causes, none noise, no P0, all to ALERT-1 (error-backlog notice = B-194; new-kinds-of-warning = ALERT-1 items 3, 4, 6, 7 and B-133); inbox: MODEL-1 widened to all three tiers (5 points)."},
     {"date": "2026-12-15", "event": "FRESH-1 map pages and self-review (autopilot 1215-0521-p1, Opus 5.5, 54eb398f): both map pages rebuilt, the Atlas needed the guest book's rules placed (a rule in M5.6, aside in M4.2); the whole diff read, tests and docs included, no finding. Map guard and generators pass (200). Full suite, map browser tests, proof and the fresh review owed. Handed over at the context budget. in_progress."},
     {"date": "2026-12-15", "event": "FRESH-1 closing checks, second half (autopilot 1215-0435-p10, Opus 5.5): docs written (3071b6be); the diff read again, one leak closed test first (1661c036): a guest's analysis wrote the verdict log the shelf reads back for the main book's buys; the rollback steps corrected (move the folder, not only the autopilot off). Map pages, full suite, proof and the fresh review owed. Handed over at the context budget. in_progress."},
     {"date": "2026-12-15", "event": "FRESH-1 closing checks, first half (autopilot 1215-0401-p9, Opus 5.5, 398ca3a9): the nightly backup, the score archive and the retention job need no change for data/guest; the product code's diff read whole, one finding fixed test first (the watch FIX-028-W1 counted a guest book's holdings and sales). Docs, map pages, full suite, proof and the fresh review owed. Handed over at the context budget. in_progress."},

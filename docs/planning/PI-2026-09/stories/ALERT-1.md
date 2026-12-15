@@ -20,3 +20,11 @@ The hit rate alert itself (36.3% against a floor of 45%, n=691) is not an alert 
 
 Tests for each change (a repeated standing breach sends once; a returned one sends again; learning steps log at INFO; the fence); the suite and
 guards pass; two nights of the evening triage after the deploy show no repeat of B-193 or B-194.
+
+## Seen again 15 Dec (evening triage, autopilot 1215-1831-p1)
+
+The error-backlog notice (B-194) and two "new kinds of warning" alerts came again. Add to the work above:
+
+6. `feedback_agent` "Dropping malformed miss factor" lines are a normal drop of a bad model answer: INFO, counted, with the drop rate in the weekly report (seen 15 Dec, ~5 in 90 minutes).
+7. The 06:30 status ping (`core/ops/witness.py`, `ops.witness.status_green`) first warned on 15 Dec 06:30 IST. Inferred, not read (Railway keeps ~90 minutes of lines): the check `ops_status_green` does not exist at Healthchecks.io until SA-041's rollout, so the ping is answered with an error. It goes away with the rollout (`SA-041-W1`); until then it is one warning a day, expected. Read it again after the rollout; if it stays, fix the witness's wording or level.
+8. `thesis_reviewer` warnings (from 15 Dec 16:32 IST) belong to B-133 (cut answers), not to this card.

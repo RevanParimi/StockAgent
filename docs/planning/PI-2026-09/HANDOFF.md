@@ -7,8 +7,11 @@
   committed and pushed in the harness repo (`3f51e09`; five Opus checks, suite 734 OK, history scans of both repositories exit 0). **Yours, optional:**
   `autopilot.sh secretscan install` (or restart the autopilot; the push gate installs the hooks too), and GitHub's own secret scanning for both
   repositories (Settings > Code security). After HARNESS-16: HARNESS-17, PORT-UI-3 and 4, ALERT-1, FIX-066 to 068.
-- **MODEL-1 filed 15 Dec** from your inbox ([card](stories/MODEL-1.md), [bench](evidence/MODEL-1-bench.md)): explain and the brief to DeepSeek V4.1 Flash 1214;
-  blocked until `PR-012-W1` is read (17 Dec); decision path.
+- **MODEL-1 widened 15 Dec** (your inbox; [card](stories/MODEL-1.md)): all three tiers to DeepSeek 1214, each behind its own gate (replay within mimo's noise);
+  blocked until `PR-012-W1` is read (17 Dec); decision path, 5 points.
+- **Triage of 15 Dec worked (autopilot `1215-1831-p1`), no P0, 3 causes, none noise** (ops alerts only): the error-backlog notice `3e81572b67`
+  is B-194 again; the two "new kinds of warning" `8415ceef29`, `e1904a473d` are ALERT-1 items 3, 4, 6, the 06:30 witness warning (item 7: no
+  `ops_status_green` check until SA-041's rollout; inferred) and `thesis_reviewer` (B-133). All three: ALERT-1.
 - **FRESH-1 accepted 15 Dec** ([review](evidence/FRESH-1-review.md)), merged
   `8380acaa`, **push pending (next window 00:10)**; after the push: its dry run, funding, baseline, `FRESH-1-W1`.
 - **Main was pushed 15 Dec 01:01** (35 commits: SA-041, FIX-065, PR-019, HARNESS-5 and records; where an entry below says "push

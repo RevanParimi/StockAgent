@@ -1,10 +1,8 @@
 # HARNESS-15 evidence — no secret leaves the box: a scan before every commit and push
 
-**STATUS: BUILT, NOT ACCEPTED (handed over at the context budget, 15 Dec).** The code and its tests are in the
-`autopilot` working tree, **uncommitted** (branch `main` of the harness repo; nothing is committed or installed).
-The Opus check found 2 high-severity and several medium findings (below); they are fixed by the next phase, which
-then re-runs the tests, a fresh Opus check of the fixes, commits, and accepts. Where "Built" below says what is
-true, read it as the state before those fixes.
+**STATUS: FIXED AFTER THE OPUS CHECKS, NOT ACCEPTED (handed over at the context budget, 15 Dec, phase `1215-0758-p5`).** The code is in the
+`autopilot` working tree, **uncommitted** (nothing installed). Owed before it is committed: the whole harness suite on the final diff and a fresh Opus check of it.
+Where "Built" below says what is true, read it with "Phase 5" at the end.
 
 Card: [HARNESS-15](../stories/HARNESS-15.md). Lane: **light** (a harness check in the separate `autopilot`
 repository, public: code and invented data only; no app code, no buy, sell, size, grade, ledger or
@@ -136,3 +134,24 @@ value on any path; the old rails (force push, rm, HARNESS-5) still work even if 
   can still be edited by a phase. **L9** the runner now running started before `secret_hooks` existed (bash keeps
   the old function): only a restarted runner installs the hooks, and `secret_hooks` hides a failed `git config`.
   **L10** `PhaseBackstop` fails when the switch is off; the "cannot run" test checks only the refusal.
+
+## Phase 5 (autopilot `1215-0758-p5`, Sonnet 5.5 at high): the fixes
+
+Tests first (they failed before each fix); all in `tests/test_scan_secrets.py` and `tests/test_pretool_secretscan.py` (67 tests, ~6 s).
+- **L6** (live rails refused reads): `secret_rails` now refuses writers only and resolves each path against the working folder (follows `cd`), so a copy in
+  `/tmp` or another folder named `githooks` is not the scan's; `sed -n`, `awk`, `find`, `sh -n`, `bash hook`, `git config core.hooksPath` (read), `git restore --staged` pass.
+- **M3/L8** refused: `python -c` that writes a protected path, `&>`, `>|`, relative names after `cd`, `perl -i`, `--switch=off`, `bash/sh autopilot.sh secretscan off`,
+  `export/declare -x GIT_CONFIG_*`, `git restore --source/--worktree`, `git apply` in the harness folder, `git pull --no-verify`, `-c alias.*`/`include.*`, `git config --remove-section`.
+  A phase's ignore file is the **committed** one (`git show HEAD:`); `--integrity` (the push gate) holds when the hooks or ignore file differ from HEAD, a hook is not executable, or a repository does not take the hooks.
+- **H1**: the scan skips any AWS key ending in `EXAMPLE`; the ignore entry is gone. Second check's High: the test file held a literal bearer UUID: built from parts, and a test now scans the harness's own files.
+- **H2/M1/L7**: wider names (`_KEY`, bounded 60+40 so no blow-up: 1 MB of `api_key-` takes 0.2 s), `os.environ[...] =`, `getenv/environ.get/setenv` defaults, `tvly-`, Bearer, URL passwords, a Healthchecks URL with no slash, a Google key ending in `-`; names ending url/path/file/header/env/name and URL/path values are not keys; a `_key`-only name with a `:` or four separators is an id, not a key.
+- **M2/L2-L5**: `--text`, `--diff-merges=first-parent`, commit messages read, a `++` line is content, paths with spaces, long lines read in overlapping windows, `--remotes=<this remote>` at push, `--full-index` (the `.env` pin is the full blob id).
+- **M4**: every ignore entry pinned to its fingerprint (no `*`); the first history scan, redone: StockAgent and the harness both exit 0 (StockAgent's takes ~70 s).
+- **L1/L9/L10**: the gate holds with exit 8 and "could not run" when the scan fails (no INBOX line then), and when `scan_secrets.py` is missing while the hooks exist; `secret_hooks` logs a failed `git config`; the hooks say how to go on when the scanner is missing; the backstop tests use a copy, so the real switch cannot fail them.
+- **Edit/Write rail** (`pretool_files.py`): a file never committed (`secret-scan-ignore.txt`, `githooks/*`) is still the builder's until tracked (the commit hook allows their first commit as new files); scratch copies are not the scan's; only paths under the harness folder, `.git/hooks` and `.git/config` are guarded.
+- **Second Opus check** (one subagent, xhigh, ~140 Bash and 17 file probes, throwaway repos): all earlier findings fixed; it found the High above (fixed), the `.env` pin growing with the repository (fixed: `--full-index`), the false-alarm names (fixed), the over-wide python and scratch refusals (fixed), `GIT_DIR` in a linked worktree (fixed), `$`/`%` passwords (fixed). **Left, named (Low):** values under 20 characters, camelCase names (`serperKey`), annotated-tag messages, `find githooks -exec chmod -x` (the gate's integrity check catches it before the runner's push), `cd $VAR` hides the folder (refused by name).
+- The Bash rail did not see my own `python3 - <<EOF` writes to `githooks/` (a known M3 hole, a guard against mistakes): the first hook rewrites of this phase went that way, the rest with Edit.
+
+## Left for the next phase
+
+Whole harness suite (708 ran before the last small fixes), a fresh Opus check of the current diff, then commit the story's files only. **Needs you (optional, after acceptance):** the runner started before `secret_hooks` existed, so only a restarted runner installs the hooks (`autopilot.sh secretscan install` is the owner's, or restart the autopilot at the next start); GitHub's own secret scanning for both repositories (Settings > Code security).

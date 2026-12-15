@@ -1,7 +1,7 @@
-# Current handoff - 2026-12-15 (HARNESS-16 waits for its fresh review; FRESH-1 merged, push pending)
+# Current handoff - 2026-12-15 (HARNESS-16 accepted, to merge; FRESH-1 merged, push pending)
 
-- **HARNESS-16 REVIEW_REQUIRED** (decision path, Opus; autopilots `1215-1033-p8`, `1215-1113-p9`; [receipt](evidence/HARNESS-16.md)): `8b1d7f7` and `166fe2b` on
-  `story/HARNESS-16` **in the harness repository** (local, not merged; nothing uncommitted). The suite in the copy gives the checkout's counts. **Next:** a fresh review from "Review input", then merge there and the watch.
+- **HARNESS-16 ACCEPTED by its fresh review, not merged** (autopilot `1215-2226-p1`; [review](evidence/HARNESS-16-review.md)): `166fe2b` on `story/HARNESS-16`
+  **in the harness repository**. **Next:** its "What is left" (merge, harness suite in the live folder, push there, watch), no second review. Low findings: B-290, B-291.
 - **FRESH-1 had no watch, so `main` was red** (`check_watches`) and tonight's push would have been held: `FRESH-1-R1` (rollout, due once the push is live, by 23 Dec) and `FRESH-1-W1` added.
 - **HARNESS-15 done 15 Dec** (light; autopilots `1215-0841-p6`, `1215-1003-p7`; [receipt](evidence/HARNESS-15.md), Phases 6 and 7): the secret scan is
   committed and pushed in the harness repo (`3f51e09`; five Opus checks, suite 734 OK, history scans of both repositories exit 0). **Yours, optional:**
@@ -35,7 +35,7 @@
   "Switch it on"): a random `OPS_READ_TOKEN` in Railway (a variable change redeploys) and on this box, never in a record;
   then the check `ops_status_green` at Healthchecks.io before the next 06:30. The Railway connector can set it while the
   CLI is logged out. Then the watch `SA-041-W1` (due 17 Dec).
-- **CI:** `383f4a8` (at `origin/main`) is green (run 49151650653, read 14 Dec 11:50 IST).
+- **CI:** `309245e` (at `origin/main`) is green (run 49428881707, read 15 Dec 22:27 IST).
 - **Sunday watch report of 13 Dec recorded** (14 Dec, read-only, from the job's log line): 59 listed, 0 passed, 51 waiting,
   8 for your eyes, 0 failed, none past its deadline; no watch changes state.
 - **Watches due:** `FIX-063-W1`, `FIX-064-W1` (b). `FIX-032-W1` (your probe) to 31 Dec.

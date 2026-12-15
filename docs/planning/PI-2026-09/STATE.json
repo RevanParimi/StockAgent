@@ -10,7 +10,7 @@
   },
   "active_task": "HARNESS-16",
   "next_task": "HARNESS-16",
-  "next_phase": "HARNESS-16 REVIEW_REQUIRED (decision path, Opus): 8b1d7f7 and 166fe2b on story/HARNESS-16 in the harness repo, not merged. Next: a fresh-session review from evidence/HARNESS-16.md, 'Review input'; then merge there, the harness suite in the live folder, and the watch (one real night pushes this way). After the 16 Dec 00:10 push: FRESH-1-R1 (rollout). Then HARNESS-17, PORT-UI-3 to 4, ALERT-1, FIX-066 to 068; MODEL-1 waits for PR-012-W1 (17 Dec). Owner may run autopilot.sh secretscan install.",
+  "next_phase": "HARNESS-16: fresh review ACCEPTED (166fe2b; evidence/HARNESS-16-review.md), not merged. Next, from its 'What is left', no second review: merge --ff-only in the harness repo, the whole harness suite in the live folder, push there, watch HARNESS-16-W1 (a night pushed from the copy, after the next autopilot start), done + archive. After the 16 Dec 00:10 push: FRESH-1-R1 (rollout). Then HARNESS-17, PORT-UI-3 to 4, ALERT-1, FIX-066 to 068; MODEL-1 waits for PR-012-W1 (17 Dec).",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "B-103-W1", "story": "B-103", "due_ist": "Wed 30 Dec 2026 (the owner, 10 Dec 2026: \"check somewhere at 30 or 31st December\"); deadline Thu 31 Dec 2026 18:00 IST, before the 23:00 holiday refetch", "status": "pending", "check": "Read-only, at the owner's standing word (CLAUDE.md section 9): (a) has NSE published its 2027 trading holidays (nseindia.com holiday page or its API); (b) production's data/nse_holidays.json '2027' entry, by count of dates (6 = only the fixed national dates). Pass: the list is published and the decision-path card adding it to the built-in list (B-103's fix) is queued, or the file already holds the moveable dates. Not published by 31 Dec: record it, and B-103's 1 Jan trigger makes the card.", "trigger": "The owner, 10 Dec 2026, answering HANDOFF 'Waits for you'", "record_in": "docs/planning/PI-2026-09/BACKLOG.md (B-103)"},
@@ -4557,14 +4557,14 @@
       "points": 3,
       "priority": "P1",
       "scope": "planned",
-      "status": "review_required",
+      "status": "in_progress",
       "origin": "The owner, 14 Dec 2026: \"Ya let's finalize\" on the harness design reviewed against the live code (devops-product/docs/harness-package-design-v2.md, AH-20a).",
       "depends_on": [],
       "lane": "decision path",
       "review_lane": "decision path: this code pushes main, and a push is a production deploy; fresh-session review (AGENTS.md step 4)",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/HARNESS-16.md",
-      "review_receipt": null,
-      "reviewed_revision": null,
+      "review_receipt": "docs/planning/PI-2026-09/evidence/HARNESS-16-review.md",
+      "reviewed_revision": "166fe2b (harness repository, branch story/HARNESS-16; diff sha256 0f7f88ce)",
       "production_verification": {
         "status": "not_applicable",
         "evidence": "Box tooling; nothing deploys."
@@ -6804,6 +6804,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-15", "event": "HARNESS-16 fresh review ACCEPTED (autopilot 1215-2226-p1, Opus 5.5 at xhigh, from 22:26 IST; evidence/HARNESS-16-review.md): digest as in the receipt; full suite in the runner's copy at 525b4088 PASS (10,561 passed, 5 skipped, 1 xfailed; browser 62); about 15 cases end to end; 10 of 12 planted faults caught, 2 are second locks; findings low: B-290, B-291. Not merged: context budget. Left: merge, harness suite in the live folder, watch. review_required -> in_progress."},
     {"date": "2026-12-15", "event": "Evening triage (autopilot 1215-1831-p1, records only): 3 ops-alert causes, none noise, no P0, all to ALERT-1 (error-backlog notice = B-194; new-kinds-of-warning = ALERT-1 items 3, 4, 6, 7 and B-133); inbox: MODEL-1 widened to all three tiers (5 points)."},
     {"date": "2026-12-15", "event": "FRESH-1 map pages and self-review (autopilot 1215-0521-p1, Opus 5.5, 54eb398f): both map pages rebuilt, the Atlas needed the guest book's rules placed (a rule in M5.6, aside in M4.2); the whole diff read, tests and docs included, no finding. Map guard and generators pass (200). Full suite, map browser tests, proof and the fresh review owed. Handed over at the context budget. in_progress."},
     {"date": "2026-12-15", "event": "FRESH-1 closing checks, second half (autopilot 1215-0435-p10, Opus 5.5): docs written (3071b6be); the diff read again, one leak closed test first (1661c036): a guest's analysis wrote the verdict log the shelf reads back for the main book's buys; the rollback steps corrected (move the folder, not only the autopilot off). Map pages, full suite, proof and the fresh review owed. Handed over at the context budget. in_progress."},

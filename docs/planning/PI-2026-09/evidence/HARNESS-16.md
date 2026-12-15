@@ -1,13 +1,12 @@
 # HARNESS-16 evidence: unfinished work never blocks a push
 
 Card: [HARNESS-16](../stories/HARNESS-16.md). Lane: **decision path** (this code pushes `main`, and a push is a production deploy). Status:
-**review_required** (built by autopilot `1215-1033-p8`, finished by `1215-1113-p9`, both Opus 5.5 at xhigh, 15 Dec 2026; neither may review it).
+**accepted by its fresh review, not merged yet** ([review](HARNESS-16-review.md), 15 Dec 2026; built by autopilot `1215-1033-p8`, finished by `1215-1113-p9`, both Opus 5.5 at xhigh).
 The code is commits `8b1d7f7` and `166fe2b` on the local branch `story/HARNESS-16` of the autopilot repository (`/home/coder/project/autopilot`), on
 `3f51e09`; not merged, not pushed, nothing uncommitted. The live folder still runs the old code.
 
 ## Review input
 
-- A first fresh review was cut off without a verdict on 15 Dec: [its notes](HARNESS-16-review.md), leads only.
 - `git -C /home/coder/project/autopilot diff main...story/HARNESS-16 | sha256sum`: `0f7f88ce271cd5f2eb290c2cd2640cd0369372163b085d933c35d8d02e16eac6` (9 files, +504 -38).
   Blobs: `autopilot.sh` `08486d08`, `prepush-suite.sh` `075ec42b`, `tests/test_push_copy.py` `6f11c25c`.
 - **Where to run the harness suite.** Some tests hold only in the live folder, so no scratch place passes them all. Under `/tmp` 79 entries fail: 78 of them on `main` too

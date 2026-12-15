@@ -1,10 +1,8 @@
-# Current handoff - 2026-12-15 (FRESH-1 built, review_required; SA-041, FIX-065, PR-019, HARNESS-5 pushed 15 Dec)
-
-## Now
-
-- **FRESH-1 review_required (autopilot `1215-0555-p2`, Opus; [receipt](evidence/FRESH-1.md), "Review input"):** on `story/FRESH-1`
-  (`54fe00f6`, not merged, dormant), nothing uncommitted. The suite found one failure, the map's galaxy (the new `books.py` drawn to
-  M8's side), fixed with a failing test first; proof holds, suite passed again. **Next (Opus, a session that built none of it): the fresh review.**
+# Current handoff - 2026-12-15 (FRESH-1 accepted and merged, push pending; SA-041, FIX-065, PR-019, HARNESS-5 pushed 15 Dec- **FRESH-1 accepted (fresh review, autopilot `1215-0703-p3`, Opus; [review](evidence/FRESH-1-review.md)):** merged to `main` as
+  `8380acaa` (the reviewed `54fe00f6` plus records), **push pending (next window 00:10)**; dormant until the marker exists. One low
+  finding, B-289 (an alert, not a trade). **Then (receipt "Owed after the build", step 3), after the push is live:** the dry run and
+  the funding, the baseline, a day's buys seen in production, the watch `FRESH-1-W1`. **Next story: HARNESS-15.**
+ review.**
 - **Main was pushed 15 Dec 01:01** (35 commits: SA-041, FIX-065, PR-019, HARNESS-5 and records; where an entry below says "push
   pending", this holds). The deploy of 01:37 (these and one records commit) read `SUCCESS` at 01:52:
   SA-041's rollout can go ahead.

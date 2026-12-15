@@ -1,6 +1,6 @@
 # FRESH-1 receipt — a second paper book on today's rules
 
-Lane: decision path. Status: **review_required: parts A to D, the docs, the map pages and one fix to the map's galaxy are committed on `story/FRESH-1` (`54fe00f6`) and self-reviewed; the full suite passed and the proof holds; the fresh review is owed** (design: autopilots `1214-1822-p9` and
+Lane: decision path. Status: **accepted by the fresh review ([FRESH-1-review.md](FRESH-1-review.md), autopilot `1215-0703-p3`, 15 Dec) and merged to `main` as `8380acaa`; production (step 3 below) after the push** (was: review_required on `story/FRESH-1` at `54fe00f6`) (design: autopilots `1214-1822-p9` and
 `1214-1827-p10`; part A: `1214-2302-p1`; part B's code read: `1214-2315-p2`; B1: `1214-2319-p3`; B2: `1215-0003-p4`; C's code read: `1215-0101-p5`; C: `1215-0137-p6`; D's code read: `1215-0226-p7`; D: `1215-0302-p8`; closing checks: `1215-0401-p9`, `1215-0435-p10`, `1215-0521-p1` and `1215-0555-p2`; all Opus 5.5, 14 and 15 Dec 2026).
 Nothing is merged, pushed or switched on, and nothing in production was read or written for this story.
 

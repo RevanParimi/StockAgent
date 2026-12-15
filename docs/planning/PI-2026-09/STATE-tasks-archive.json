@@ -3095,6 +3095,13 @@
       "fields": {
         "sequencing_note": "Edge roadmap, stage 2. Gives PR-014-D1's refusal counts their value in money."
       }
+    },
+    {
+      "id": "FRESH-1",
+      "moved": "2026-12-15",
+      "fields": {
+        "production_verification_plan": "FRESH-1-W1 (to be set when built): the day it is funded, then the read at 30 and 60 sessions."
+      }
     }
   ]
 }

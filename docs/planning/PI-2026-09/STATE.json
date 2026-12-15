@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "FRESH-1",
-  "next_task": "FRESH-1",
-  "next_phase": "FRESH-1 (decision path, needs Opus) review_required: code, docs, map pages and one map fix committed on story/FRESH-1 (54fe00f6, not merged), suite passed, proof holds, nothing uncommitted. Next: the fresh review by a session that built none of it (REVIEW.md; evidence/FRESH-1.md, 'Review input'). Then HARNESS-15, 16, 17, PORT-UI-3, PORT-UI-4, ALERT-1, FIX-066 to FIX-068; PR-020 waits on PR-014-R1. SA-041 rollout is due.",
+  "active_task": "HARNESS-15",
+  "next_task": "HARNESS-15",
+  "next_phase": "HARNESS-15 (light, todo) next; HARNESS-16 (decision path, Opus), HARNESS-17, PORT-UI-3, PORT-UI-4, ALERT-1, FIX-066 to FIX-068 after; PR-020 waits on PR-014-R1. FRESH-1 done 15 Dec (fresh review accepted, merged as 8380acaa, push pending next window 00:10); after the push is live: its dry run, funding, baseline and FRESH-1-W1 (evidence/FRESH-1.md step 3). SA-041 rollout is due.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "B-103-W1", "story": "B-103", "due_ist": "Wed 30 Dec 2026 (the owner, 10 Dec 2026: \"check somewhere at 30 or 31st December\"); deadline Thu 31 Dec 2026 18:00 IST, before the 23:00 holiday refetch", "status": "pending", "check": "Read-only, at the owner's standing word (CLAUDE.md section 9): (a) has NSE published its 2027 trading holidays (nseindia.com holiday page or its API); (b) production's data/nse_holidays.json '2027' entry, by count of dates (6 = only the fixed national dates). Pass: the list is published and the decision-path card adding it to the built-in list (B-103's fix) is queued, or the file already holds the moveable dates. Not published by 31 Dec: record it, and B-103's 1 Jan trigger makes the card.", "trigger": "The owner, 10 Dec 2026, answering HANDOFF 'Waits for you'", "record_in": "docs/planning/PI-2026-09/BACKLOG.md (B-103)"},
@@ -4513,20 +4513,17 @@
       "points": 5,
       "priority": "P1",
       "scope": "planned",
-      "status": "review_required",
+      "status": "done",
       "origin": "The owner's inbox, 14 Dec 2026 (first in the queue; brief /home/coder/project/portfolio-ui/BRIEF.md part A, copied here). Filed from the owner's inbox on 14 Dec 2026 (autopilot 1214-1819-p9).",
       "depends_on": [],
       "lane": "decision path",
       "review_lane": "decision path: it funds a book and switches the buying rules on for it, and it must not change what the main book buys or sells; fresh-session review (AGENTS.md step 4)",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/FRESH-1.md",
-      "review_receipt": null,
-      "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_started",
-        "evidence": null
-      },
+      "review_receipt": "docs/planning/PI-2026-09/evidence/FRESH-1-review.md",
+      "reviewed_revision": "54fe00f6 (merged to main as 8380acaa)",
+      "production_verification": {"status": "pending_deployment", "evidence": "Accepted 15 Dec, merged as 8380acaa, push pending. Then: dry run, funding, baseline, a day's buys seen, FRESH-1-W1 (receipt step 3)."},
       "blocked_reason": null,
-      "production_verification_plan": "FRESH-1-W1 (to be set when built): the day it is funded, then the read at 30 and 60 sessions."
+      "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
     {
       "id": "HARNESS-15",
@@ -7427,6 +7424,7 @@
     {"date": "2026-12-14", "event": "SA-041 ACCEPTED by its fresh review (autopilot 1214-1525-p4, Opus 5.5 at xhigh, from 15:25 IST; evidence/SA-041-review.md), a session that built none of it. ee2190e2 as received (digest fccecac9, manifest b07de0db). 232 story tests and 631 neighbours pass; 44 deliberate faults: 41 caught, 1 without effect, 2 gaps in the tests closed by bb1b8ff9 (no product code); the real command against the real app on a local socket; guards pass. No critical, high or medium finding; low ones to B-277. Merged to main as bbec9617; full suite there: **PASS**, 14 Dec 15:39 to 16:06 IST: main step 10,387 passed, 5 skipped, 1 xfailed (506 s, peak anon 1,028 MB); browser step 62 passed (1,111 s, peak 1,384 MB); no process left behind. Not deployed; watch SA-041-W1."},
     {"date": "2026-12-14", "event": "PR-019 DONE (light; autopilot 1214-1624-p6, Sonnet 5.5, built in 1214-1607-p5): what each refusal rule cost, a monthly scorecard block graded from the refusal day, a report only. Two Opus checks (xhigh) on the diff: 4 findings + 6 smaller, then 2 medium/low + 4 test gaps, all fixed with failing tests first or routed to B-278. Full suite through the guard passed (10,429 + 62 browser). Accepted without a fresh-session review (light lane). Not deployed: push pending 15 Dec 00:10. Watch PR-019-W1 from 4 Jan 2027."},
     {"date": "2026-12-14", "event": "HARNESS-5 DONE (light; autopilots 1214-1721-p7 and 1214-1800-p8, Sonnet 5.5): the hook refuses a phase's push of StockAgent's main, found by git directory; the runner's window push and the owner's AUTOPILOT_OWNER_PUSH=1 session stay open. Six Opus checks (xhigh); round 6's four findings fixed with failing tests first (13 failures, then 77 pass), the rest named in the README and the receipt. Harness suite 502 passed; committed d90ad35 in the autopilot repo and pushed (it deploys nothing). Accepted without a fresh-session review (light lane)."},
-    {"date": "2026-12-15", "event": "FRESH-1 REVIEW_REQUIRED (autopilot 1215-0555-p2, Opus 5.5 at xhigh, from 05:55 IST; evidence/FRESH-1.md, 'Review input'). The guarded suite on dcb67bb7: main step 10,561 passed; the browser step failed 1, the map galaxy's 'a file nearer its own ball' (the new core/portfolio/books.py drawn to M8's side). Fixed in 54fe00f6 (galaxy.js keepIn holds a dot on its own side of every halfway plane), the test failing first; proof: proven. Suite on 54fe00f6: PASS (10,561 + 62 browser). Baseline 309245e8, diff sha256 115eab6c228d, manifest 0b162dc20896."}
+    {"date": "2026-12-15", "event": "FRESH-1 REVIEW_REQUIRED (autopilot 1215-0555-p2, Opus 5.5 at xhigh, from 05:55 IST; evidence/FRESH-1.md, 'Review input'). The guarded suite on dcb67bb7: main step 10,561 passed; the browser step failed 1, the map galaxy's 'a file nearer its own ball' (the new core/portfolio/books.py drawn to M8's side). Fixed in 54fe00f6 (galaxy.js keepIn holds a dot on its own side of every halfway plane), the test failing first; proof: proven. Suite on 54fe00f6: PASS (10,561 + 62 browser). Baseline 309245e8, diff sha256 115eab6c228d, manifest 0b162dc20896."},
+    {"date": "2026-12-15", "event": "FRESH-1 ACCEPTED by a fresh-session review (autopilot 1215-0703-p3, Opus 5.5 at xhigh; evidence/FRESH-1-review.md). Reviewed 54fe00f6 against 309245e8, diff sha256 115eab6c228d as recorded. Traced every all-accounts reader, every write of a guest's review, forecast and pipeline, threads, Atlas, the audit and the opening script: no critical, high or medium finding; one low (B-289, an alert). Focused tests 327 + 130 passed, guards pass. Merged to main as 8380acaa; push pending (next window 00:10). Status done; production pending_deployment."}
   ]
 }

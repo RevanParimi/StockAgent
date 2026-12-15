@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "HARNESS-15",
-  "next_task": "HARNESS-15",
-  "next_phase": "HARNESS-15 (light) IN PROGRESS, not accepted: 4 Opus checks done and fixed (failing tests first), whole harness suite 726 OK, history scans exit 0, but UNCOMMITTED in /home/coder/project/autopilot (harness repo, main) and the last small fixes have no fresh Opus check. Next phase: read the whole diff, fresh Opus check, fix, suite, commit only the story files (not tools/ui_shots_seed.js), accept (evidence/HARNESS-15.md Phase 6). Then HARNESS-16 (Opus), HARNESS-17, PORT-UI-3 to 4, ALERT-1, FIX-066 to 068. FRESH-1 done, push pending.",
+  "active_task": "HARNESS-16",
+  "next_task": "HARNESS-16",
+  "next_phase": "HARNESS-16 (decision path, Opus): unfinished work never blocks a push (card stories/HARNESS-16.md). Then HARNESS-17, PORT-UI-3 to 4, ALERT-1, FIX-066 to 068; MODEL-1 waits for PR-012-W1 (17 Dec). HARNESS-15 done (agent-harness 3f51e09, pushed); owner may run autopilot.sh secretscan install. FRESH-1 done, push pending.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "B-103-W1", "story": "B-103", "due_ist": "Wed 30 Dec 2026 (the owner, 10 Dec 2026: \"check somewhere at 30 or 31st December\"); deadline Thu 31 Dec 2026 18:00 IST, before the 23:00 holiday refetch", "status": "pending", "check": "Read-only, at the owner's standing word (CLAUDE.md section 9): (a) has NSE published its 2027 trading holidays (nseindia.com holiday page or its API); (b) production's data/nse_holidays.json '2027' entry, by count of dates (6 = only the fixed national dates). Pass: the list is published and the decision-path card adding it to the built-in list (B-103's fix) is queued, or the file already holds the moveable dates. Not published by 31 Dec: record it, and B-103's 1 Jan trigger makes the card.", "trigger": "The owner, 10 Dec 2026, answering HANDOFF 'Waits for you'", "record_in": "docs/planning/PI-2026-09/BACKLOG.md (B-103)"},
@@ -4533,14 +4533,14 @@
       "points": 3,
       "priority": "P1",
       "scope": "planned",
-      "status": "in_progress",
+      "status": "done",
       "origin": "The owner, 14 Dec 2026: \"Ya let's finalize\" on the harness design reviewed against the live code (devops-product/docs/harness-package-design-v2.md, AH-16a).",
       "depends_on": [],
       "lane": "light",
       "review_lane": "light: a harness check (no app code, no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check",
-      "implementation_receipt": null,
-      "review_receipt": null,
-      "reviewed_revision": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/HARNESS-15.md",
+      "review_receipt": "docs/planning/PI-2026-09/evidence/HARNESS-15.md",
+      "reviewed_revision": "agent-harness 3f51e09",
       "production_verification": {
         "status": "not_applicable",
         "evidence": "Box tooling; nothing deploys."
@@ -6777,6 +6777,28 @@
         "evidence": "Box tooling; nothing deploys."
       },
       "blocked_reason": null
+    },
+    {
+      "id": "MODEL-1",
+      "title": "Explain and the brief move to DeepSeek V4.1 Flash 1214",
+      "story": "docs/planning/PI-2026-09/stories/MODEL-1.md",
+      "sprint": "routed",
+      "points": 2,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 15 Dec 2026 (the role bench of 15 Dec; evidence/MODEL-1-bench.md). Filed from the owner's inbox on 15 Dec 2026 (autopilot 1215-1003-p7).",
+      "depends_on": [],
+      "lane": "decision path",
+      "review_lane": "decision path: it changes what a reader sees; built on story/MODEL-1, accepted by a fresh review, then merged",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": "Start only after PR-012-W1 is read (17 Dec): the owner's inbox, 15 Dec. Clear this when it is read."
     }
   ],
   "history": [
@@ -7425,6 +7447,7 @@
     {"date": "2026-12-14", "event": "PR-019 DONE (light; autopilot 1214-1624-p6, Sonnet 5.5, built in 1214-1607-p5): what each refusal rule cost, a monthly scorecard block graded from the refusal day, a report only. Two Opus checks (xhigh) on the diff: 4 findings + 6 smaller, then 2 medium/low + 4 test gaps, all fixed with failing tests first or routed to B-278. Full suite through the guard passed (10,429 + 62 browser). Accepted without a fresh-session review (light lane). Not deployed: push pending 15 Dec 00:10. Watch PR-019-W1 from 4 Jan 2027."},
     {"date": "2026-12-14", "event": "HARNESS-5 DONE (light; autopilots 1214-1721-p7 and 1214-1800-p8, Sonnet 5.5): the hook refuses a phase's push of StockAgent's main, found by git directory; the runner's window push and the owner's AUTOPILOT_OWNER_PUSH=1 session stay open. Six Opus checks (xhigh); round 6's four findings fixed with failing tests first (13 failures, then 77 pass), the rest named in the README and the receipt. Harness suite 502 passed; committed d90ad35 in the autopilot repo and pushed (it deploys nothing). Accepted without a fresh-session review (light lane)."},
     {"date": "2026-12-15", "event": "FRESH-1 REVIEW_REQUIRED (autopilot 1215-0555-p2, Opus 5.5 at xhigh, from 05:55 IST; evidence/FRESH-1.md, 'Review input'). The guarded suite on dcb67bb7: main step 10,561 passed; the browser step failed 1, the map galaxy's 'a file nearer its own ball' (the new core/portfolio/books.py drawn to M8's side). Fixed in 54fe00f6 (galaxy.js keepIn holds a dot on its own side of every halfway plane), the test failing first; proof: proven. Suite on 54fe00f6: PASS (10,561 + 62 browser). Baseline 309245e8, diff sha256 115eab6c228d, manifest 0b162dc20896."},
-    {"date": "2026-12-15", "event": "FRESH-1 ACCEPTED by a fresh-session review (autopilot 1215-0703-p3, Opus 5.5 at xhigh; evidence/FRESH-1-review.md). Reviewed 54fe00f6 against 309245e8, diff sha256 115eab6c228d as recorded. Traced every all-accounts reader, every write of a guest's review, forecast and pipeline, threads, Atlas, the audit and the opening script: no critical, high or medium finding; one low (B-289, an alert). Focused tests 327 + 130 passed, guards pass. Merged to main as 8380acaa; push pending (next window 00:10). Status done; production pending_deployment."}
+    {"date": "2026-12-15", "event": "FRESH-1 ACCEPTED by a fresh-session review (autopilot 1215-0703-p3, Opus 5.5 at xhigh; evidence/FRESH-1-review.md). Reviewed 54fe00f6 against 309245e8, diff sha256 115eab6c228d as recorded. Traced every all-accounts reader, every write of a guest's review, forecast and pipeline, threads, Atlas, the audit and the opening script: no critical, high or medium finding; one low (B-289, an alert). Focused tests 327 + 130 passed, guards pass. Merged to main as 8380acaa; push pending (next window 00:10). Status done; production pending_deployment."},
+    {"date": "2026-12-15", "event": "HARNESS-15 ACCEPTED (autopilot 1215-1003-p7, Sonnet 5.5; light lane). A fifth fresh Opus check (xhigh, accept with fixes, no High): fixed with failing tests first (commit-msg hook and --message, refusal text says git stash, Groq and Resend key shapes, a failing git diff in the integrity check, test gaps, README). Whole harness suite 734 OK; history scans of both repositories exit 0. Committed as agent-harness 3f51e09 and pushed (the harness deploys nothing). The last small fixes have no further Opus check (recorded in evidence/HARNESS-15.md, Phase 7). Also filed MODEL-1 from the inbox (blocked until PR-012-W1 is read)."}
   ]
 }

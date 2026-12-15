@@ -1,7 +1,12 @@
-# Current handoff - 2026-12-15 (FRESH-1 accepted and merged, push pending; SA-041, FIX-065, PR-019, HARNESS-5 pushed 15 Dec- **HARNESS-15 IN PROGRESS (autopilot `1215-0841-p6`, handed over at the context budget):** four Opus checks run and every finding fixed with failing tests first; whole harness suite
-  **726 OK**, history scans of both repositories exit 0. **UNCOMMITTED** in `/home/coder/project/autopilot` (harness repo, `main`); the last small fixes (fourth check) have no fresh Opus check.
-  **Next:** a session that did not build it reads the whole diff, runs a fresh Opus check, fixes with failing tests first, the suite, commits **only the story's files** (not
-  `tools/ui_shots_seed.js`), accepts ([receipt](evidence/HARNESS-15.md), "Phase 6"); then the owner runs `autopilot.sh secretscan install` or restarts the autopilot (the push gate installs the hooks too). **FRESH-1 accepted 15 Dec** ([review](evidence/FRESH-1-review.md)), merged
+# Current handoff - 2026-12-15 (HARNESS-15 accepted; FRESH-1 accepted and merged, push pending)
+
+- **HARNESS-15 done 15 Dec** (light; autopilots `1215-0841-p6`, `1215-1003-p7`; [receipt](evidence/HARNESS-15.md), Phases 6 and 7): the secret scan is
+  committed and pushed in the harness repo (`3f51e09`; five Opus checks, suite 734 OK, history scans of both repositories exit 0). **Yours, optional:**
+  `autopilot.sh secretscan install` (or restart the autopilot; the push gate installs the hooks too), and GitHub's own secret scanning for both
+  repositories (Settings > Code security). **Next: HARNESS-16** (decision path, Opus), then HARNESS-17, PORT-UI-3 and 4, ALERT-1, FIX-066 to 068.
+- **MODEL-1 filed 15 Dec** from your inbox ([card](stories/MODEL-1.md), [bench](evidence/MODEL-1-bench.md)): explain and the brief to DeepSeek V4.1 Flash 1214;
+  blocked until `PR-012-W1` is read (17 Dec); decision path.
+- **FRESH-1 accepted 15 Dec** ([review](evidence/FRESH-1-review.md)), merged
   `8380acaa`, **push pending (next window 00:10)**; after the push: its dry run, funding, baseline, `FRESH-1-W1`.
 - **Main was pushed 15 Dec 01:01** (35 commits: SA-041, FIX-065, PR-019, HARNESS-5 and records; where an entry below says "push
   pending", this holds). The deploy of 01:37 (these and one records commit) read `SUCCESS` at 01:52:

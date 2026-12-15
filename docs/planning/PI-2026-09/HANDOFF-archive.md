@@ -7,6 +7,13 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 15 Dec 2026 (autopilot 1215-1003-p7): HARNESS-15's in-progress entry, accepted that day; word for word
+
+- **HARNESS-15 IN PROGRESS (autopilot `1215-0841-p6`, handed over at the context budget):** four Opus checks run and every finding fixed with failing tests first; whole harness suite
+  **726 OK**, history scans of both repositories exit 0. **UNCOMMITTED** in `/home/coder/project/autopilot` (harness repo, `main`); the last small fixes (fourth check) have no fresh Opus check.
+  **Next:** a session that did not build it reads the whole diff, runs a fresh Opus check, fixes with failing tests first, the suite, commits **only the story's files** (not
+  `tools/ui_shots_seed.js`), accepts ([receipt](evidence/HARNESS-15.md), "Phase 6"); then the owner runs `autopilot.sh secretscan install` or restarts the autopilot (the push gate installs the hooks too).
+
 ## Moved 15 Dec 2026 (autopilot 1215-0713-p4, room for HARNESS-15's entry): the entries of PR-019, SA-041 and FIX-065, accepted and pushed 15 Dec 01:01; word for word
 
 - **PR-019 done 14 Dec** (light, [receipt](evidence/PR-019-implementation.md); autopilots `1214-1607-p5`, `1214-1624-p6`): the monthly

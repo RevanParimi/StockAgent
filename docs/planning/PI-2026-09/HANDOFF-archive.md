@@ -7,6 +7,13 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 15 Dec 2026 (autopilot 1215-2330-p3): HARNESS-15's done entry; word for word
+
+- **HARNESS-15 done 15 Dec** (light; autopilots `1215-0841-p6`, `1215-1003-p7`; [receipt](evidence/HARNESS-15.md), Phases 6 and 7): the secret scan is
+  committed and pushed in the harness repo (`3f51e09`; five Opus checks, suite 734 OK, history scans of both repositories exit 0). **Yours, optional:**
+  `autopilot.sh secretscan install` (or restart the autopilot; the push gate installs the hooks too), and GitHub's own secret scanning for both
+  repositories (Settings > Code security). After HARNESS-16: HARNESS-17, PORT-UI-3 and 4, ALERT-1, FIX-066 to 068.
+
 ## Moved 15 Dec 2026 (autopilot 1215-2321-p2): HARNESS-16's accepted-not-merged entry, merged that day; word for word
 
 - **HARNESS-16 ACCEPTED by its fresh review, not merged** (autopilot `1215-2226-p1`; [review](evidence/HARNESS-16-review.md)): `166fe2b` on `story/HARNESS-16`

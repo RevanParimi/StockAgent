@@ -966,6 +966,16 @@ watches:
     deadline: 2026-12-30
     action: "STATE pending_production_checks, row HARNESS-16-W1, has the command and the pass rule."
 
+  - id: HARNESS-17-W1
+    story: HARNESS-17
+    title: "Stories of three or more phases re-read 40% fewer tokens per follow-on phase with the resume file, at no worse quality"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-16
+    due: 2027-01-05
+    deadline: 2027-01-19
+    action: "STATE pending_production_checks, row HARNESS-17-W1, has the command and the pass rule."
+
   - id: FRESH-1-R1
     story: FRESH-1
     title: "The guest book is funded, its baseline recorded, and a day's buys seen"

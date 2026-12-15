@@ -35,6 +35,9 @@ _spec = importlib.util.spec_from_file_location(
     "check_handoff_size", ROOT / "scripts/ci/check_handoff_size.py")
 handoff_size = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(handoff_size)
+_spec = importlib.util.spec_from_file_location("check_resume", ROOT / "scripts/ci/check_resume.py")
+resume_check = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(resume_check)
 _spec = importlib.util.spec_from_file_location("push_window", ROOT / "scripts/ci/push_window.py")
 push_window = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(push_window)
@@ -157,6 +160,26 @@ def story_part(state: dict, task: dict) -> str:
     return clip_lines("\n".join(lines + fields), STORY_BYTES, "… cut: the story's row in STATE.json")
 
 
+def resume_part(root: Path, task: dict) -> str:
+    """One line naming the story's resume file (HARNESS-17), or saying a story in flight has none.
+    Empty when there is none and none is due. Pure apart from the file's size."""
+    story_id = str(task.get("id"))
+    path = resume_check.resume_path(root, story_id)
+    try:
+        size = path.stat().st_size
+    except OSError:
+        if task.get("status") in IN_FLIGHT:
+            return (f"resume file: MISSING for {story_id} (in flight): write "
+                    f"{path.relative_to(root).as_posix()}, check_resume.py fails without it")
+        return ""
+    rel = path.relative_to(root).as_posix()
+    if task.get("status") == "done":
+        return f"resume file: {rel} still exists for a done story: delete it (check_resume.py fails)"
+    over = f" OVER the {resume_check.LIMIT_BYTES:,}-byte limit, rewrite it shorter;" if size > resume_check.LIMIT_BYTES else ""
+    return (f"resume file: {rel} ({size:,} bytes);{over} a building phase reads it "
+            "first and opens the files it names; a fresh review reads the diff and code itself")
+
+
 # --- watches --------------------------------------------------------------------------------------
 
 def watch_part(watches: list, today: date) -> str:
@@ -275,6 +298,9 @@ def build(root: Path, autopilot: Path, now: datetime, story_id: str | None = Non
         task = selected(state, story_id)
         if task is not None:
             parts.append(story_part(state, task))
+            resume = resume_part(root, task)
+            if resume:
+                parts.append(resume)
         elif story_id:
             parts.append(f"== story {story_id}: no task of that id in STATE.json")
             unreadable = True

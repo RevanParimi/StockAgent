@@ -2291,6 +2291,12 @@
    "path": "scripts/ci/check_lock.py"
   },
   {
+   "imports": [],
+   "lines": 82,
+   "owner": "shared",
+   "path": "scripts/ci/check_resume.py"
+  },
+  {
    "imports": [
     "core/ops/watchdog/registry.py",
     "core/ops/watchdog/watches.py"
@@ -2354,7 +2360,7 @@
    "imports": [
     "core/ops/watchdog/registry.py"
    ],
-   "lines": 329,
+   "lines": 355,
    "owner": "shared",
    "path": "scripts/docs/phase_brief.py"
   },
@@ -11868,6 +11874,7 @@
    "scripts/ci/check_github_ci.py",
    "scripts/ci/check_handoff_size.py",
    "scripts/ci/check_lock.py",
+   "scripts/ci/check_resume.py",
    "scripts/ci/check_watches.py",
    "scripts/ci/guard_forced_memory.py",
    "scripts/ci/guarded_suite.py",
@@ -11885,8 +11892,8 @@
   ]
  },
  "stamp": {
-  "commit": "98417d31a8f82db128f77d77955f7ad9a62c6d25",
-  "uncommitted_code": false
+  "commit": "14ba3c96712c8672df5ecf16e4094bce6b839d7a",
+  "uncommitted_code": true
  },
  "stores": [
   {

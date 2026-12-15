@@ -1,13 +1,12 @@
-# Current handoff - 2026-12-15 (HARNESS-16 done, next HARNESS-17; FRESH-1 merged, push pending)
+# Current handoff - 2026-12-15 (HARNESS-17 done, next PORT-UI-3; FRESH-1 merged, push pending)
 
-- **HARNESS-16 done 15 Dec** (decision path; [review](evidence/HARNESS-16-review.md), "After the merge"): merged and pushed in the harness repo
-  (`166fe2b`), its whole suite OK in the live folder. The runner that is going keeps the old push path until the next `autopilot.sh start`; the watch
-  `HARNESS-16-W1` reads the first night after it. **Next: HARNESS-17** (light). Low findings: B-290, B-291.
+- **HARNESS-17 done 15 Dec** (light; autopilot `1215-2330-p3`; [receipt](evidence/HARNESS-17.md)): a story left unfinished has `evidence/<ID>-resume.md` (at most
+  2 KB); a building phase reads it first, a fresh review never uses it as its source; `check_resume.py` is a CI step and the brief names the file. Two Opus checks,
+  findings fixed. Behaviour set run on the new text: some single checks missed in some runs, as on earlier baselines (receipt). Watch `HARNESS-17-W1` (5 Jan 2027)
+  reads the 40% saving and the quality; **next: PORT-UI-3**. In the harness repo the changes await a commit and push (any session, deploys nothing).
+- **HARNESS-16 done 15 Dec** ([review](evidence/HARNESS-16-review.md)): merged and pushed in the harness repo (`166fe2b`). The runner keeps the old push path until
+  the next `autopilot.sh start`; `HARNESS-16-W1` reads the first night after. Low findings: B-290, B-291.
 - **FRESH-1 had no watch, so `main` was red** (`check_watches`) and tonight's push would have been held: `FRESH-1-R1` (rollout, due once the push is live, by 23 Dec) and `FRESH-1-W1` added.
-- **HARNESS-15 done 15 Dec** (light; autopilots `1215-0841-p6`, `1215-1003-p7`; [receipt](evidence/HARNESS-15.md), Phases 6 and 7): the secret scan is
-  committed and pushed in the harness repo (`3f51e09`; five Opus checks, suite 734 OK, history scans of both repositories exit 0). **Yours, optional:**
-  `autopilot.sh secretscan install` (or restart the autopilot; the push gate installs the hooks too), and GitHub's own secret scanning for both
-  repositories (Settings > Code security). After HARNESS-16: HARNESS-17, PORT-UI-3 and 4, ALERT-1, FIX-066 to 068.
 - **MODEL-1 widened 15 Dec** (your inbox; [card](stories/MODEL-1.md)): all three tiers to DeepSeek 1214, each behind its own gate (replay within mimo's noise);
   blocked until `PR-012-W1` is read (17 Dec); decision path, 5 points.
 - **Triage of 15 Dec worked (autopilot `1215-1831-p1`), no P0, 3 causes, none noise** (ops alerts only): the error-backlog notice `3e81572b67`

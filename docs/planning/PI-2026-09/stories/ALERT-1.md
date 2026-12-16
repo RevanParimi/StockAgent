@@ -28,3 +28,13 @@ The error-backlog notice (B-194) and two "new kinds of warning" alerts came agai
 6. `feedback_agent` "Dropping malformed miss factor" lines are a normal drop of a bad model answer: INFO, counted, with the drop rate in the weekly report (seen 15 Dec, ~5 in 90 minutes).
 7. The 06:30 status ping (`core/ops/witness.py`, `ops.witness.status_green`) first warned on 15 Dec 06:30 IST. Inferred, not read (Railway keeps ~90 minutes of lines): the check `ops_status_green` does not exist at Healthchecks.io until SA-041's rollout, so the ping is answered with an error. It goes away with the rollout (`SA-041-W1`); until then it is one warning a day, expected. Read it again after the rollout; if it stays, fix the witness's wording or level.
 8. `thesis_reviewer` warnings (from 15 Dec 16:32 IST) belong to B-133 (cut answers), not to this card.
+
+## Seen again 16 Dec (evening triage, autopilot 1216-1831-p1)
+
+Nothing new to build; counts for the items above, from production's stored warnings (15 Dec 18:30 to 16 Dec 18:30 IST, 140 rows).
+
+- Item 2: the hit-rate breach was sent again (35.2%, n=727).
+- Items 1 and 3: the error-backlog notice (13 issues, `weight_adapter` on top; 18 `weight_adapter` rows).
+- Item 6: 57 "Dropping malformed miss factor" rows in one daily review, the largest kind (15 Dec's "~5" was a 90-minute window).
+- Item 4: 7 `data_health ... degraded` rows. Decide the same way for a single NSE `ReadTimeout`: one each from `nse_announcements` (falls back to Serper) and `close_verifier` at 16:59 IST raised "new kinds of warning" by themselves.
+- Item 7: the 06:30 ping still got a non-success answer on 16 Dec (SA-041's rollout is not done).

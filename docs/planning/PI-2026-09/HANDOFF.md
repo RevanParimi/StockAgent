@@ -1,5 +1,9 @@
 # Current handoff - 2026-12-16 (PORT-UI-4 done, not yet deployed; PORT-UI-3 live)
 
+- **EFF-50 is first in the queue** (your inbox of 16 Dec; [card](stories/EFF-50.md)): half the cost per accepted story. Nothing built yet.
+- **Triage of 16 Dec worked (autopilot `1216-1831-p1`), no P0, 5 causes, 1 noise:** hit-rate breach `5bc4aee61d`, error-backlog notice `3e81572b67` and
+  new kinds of warning `208c9e1117`: ALERT-1 (not built yet; counts in its card); sector keys `7c508ae6b9`: B-13; noise: `866d9272eb`, the weekly
+  off-site-copy reminder, by design until a bucket is set (B-7). From the same read: B-298 (errored agents left out of the score), B-299 (factor regime).
 - **PORT-UI-4 done 16 Dec** ([receipt](evidence/PORT-UI-4.md)): the runner pushes it in a window; then `PORT-UI-4-W1`. B-296, B-297.
 - **PORT-UI-3 done 16 Dec** ([receipt](evidence/PORT-UI-3.md)): deployed 03:50 IST; watches `PORT-UI-3-W1`, `FIX-061-W1` can be read.
 - **HARNESS-16 done 15 Dec** ([review](evidence/HARNESS-16-review.md)): merged and pushed in the harness repo (`166fe2b`). The runner keeps the old push path until
@@ -7,9 +11,6 @@
 - **FRESH-1 had no watch, so `main` was red** (`check_watches`) and tonight's push would have been held: `FRESH-1-R1` (rollout, due once the push is live, by 23 Dec) and `FRESH-1-W1` added.
 - **MODEL-1 widened 15 Dec** (your inbox; [card](stories/MODEL-1.md)): all three tiers to DeepSeek 1214, each behind its own gate (replay within mimo's noise);
   blocked until `PR-012-W1` is read (17 Dec); decision path, 5 points.
-- **Triage of 15 Dec worked (autopilot `1215-1831-p1`), no P0, 3 causes, none noise** (ops alerts only): the error-backlog notice `3e81572b67`
-  is B-194 again; the two "new kinds of warning" `8415ceef29`, `e1904a473d` are ALERT-1 items 3, 4, 6, the 06:30 witness warning (item 7: no
-  `ops_status_green` check until SA-041's rollout; inferred) and `thesis_reviewer` (B-133). All three: ALERT-1.
 - **FRESH-1 accepted 15 Dec** ([review](evidence/FRESH-1-review.md)), merged
   `8380acaa`, **push pending (next window 00:10)**; after the push: its dry run, funding, baseline, `FRESH-1-W1`.
 - **Main was pushed 15 Dec 01:01** (35 commits: SA-041, FIX-065, PR-019, HARNESS-5 and records; where an entry below says "push
@@ -25,10 +26,6 @@
   blocks a push; Opus) and **17** (resume file) come **right after FRESH-1**, before PORT-UI-3; **18** (guards move) before HARNESS-14.
   Order and what waits: the brief, "After HARNESS-14". HARNESS-5 is done (`d90ad35`).
 - **The Railway CLI works again** (owner's login, 14 Dec ~22:00). **`PR-014-R1` is due** and can be read (PR-020 waits on it).
-- **Triage of 14 Dec worked (autopilot `1214-2302-p1`), no P0:** `GET /portfolio` slow: `FIX-061-W1` **failed**, the first open after a
-  deploy still takes 9 to 12 s (B-285, before or with PORT-UI-3); both "new kinds of warning" alerts and the error-backlog notice:
-  ALERT-1 (learning steps at WARNING, B-194; the cut answers are B-133, B-134); noise: `ALERTS.NS` (the word "alerts" typed in the stock
-  search), the daily watch report. The inbox line of 14 Dec: **FIX-068** (after FIX-067), B-286, B-287, B-8.
 - **Next, in a push window once the 00:10 push is live: SA-041's rollout** ([runbook](../../modules/M12-status-runbook.md),
   "Switch it on"): a random `OPS_READ_TOKEN` in Railway (a variable change redeploys) and on this box, never in a record;
   then the check `ops_status_green` at Healthchecks.io before the next 06:30. The Railway connector can set it while the

@@ -7,6 +7,16 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 16 Dec 2026 (autopilot 1216-1831-p1): the triage entries of 14 and 15 Dec; word for word
+
+- **Triage of 15 Dec worked (autopilot `1215-1831-p1`), no P0, 3 causes, none noise** (ops alerts only): the error-backlog notice `3e81572b67`
+  is B-194 again; the two "new kinds of warning" `8415ceef29`, `e1904a473d` are ALERT-1 items 3, 4, 6, the 06:30 witness warning (item 7: no
+  `ops_status_green` check until SA-041's rollout; inferred) and `thesis_reviewer` (B-133). All three: ALERT-1.
+- **Triage of 14 Dec worked (autopilot `1214-2302-p1`), no P0:** `GET /portfolio` slow: `FIX-061-W1` **failed**, the first open after a
+  deploy still takes 9 to 12 s (B-285, before or with PORT-UI-3); both "new kinds of warning" alerts and the error-backlog notice:
+  ALERT-1 (learning steps at WARNING, B-194; the cut answers are B-133, B-134); noise: `ALERTS.NS` (the word "alerts" typed in the stock
+  search), the daily watch report. The inbox line of 14 Dec: **FIX-068** (after FIX-067), B-286, B-287, B-8.
+
 ## Moved 16 Dec 2026 (autopilot 1216-0418-p8): HARNESS-17's done entry; word for word
 
 - **HARNESS-17 done 15 Dec** ([receipt](evidence/HARNESS-17.md)): resume files per unfinished story; `check_resume.py` in CI; watch `HARNESS-17-W1` (5 Jan 2027).

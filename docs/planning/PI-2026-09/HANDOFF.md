@@ -1,8 +1,14 @@
-# Current handoff - 2026-12-18 (HARNESS-20 and EFF-50 held for your word on the bench estimate)
+# Current handoff - 2026-12-18 (ALERT-1 half built; HARNESS-20 and EFF-50 held for your word)
+
+## Now
+
+- **ALERT-1 is half built** ([resume](evidence/ALERT-1-resume.md), [receipt](evidence/ALERT-1.md)): the product half is in
+  the tree, **uncommitted on `main`** (related tests pass; no full suite yet). Next: the triage half in `autopilot/`, the
+  **Opus check (still owed)**, suite, records. Handed over at the context budget (`1218-0235-p5`).
 
 - **HARNESS-20 waits for your word** ([receipt](evidence/HARNESS-20.md)): a trimmed checker starts at 14.4K tokens
   against 33.2K (measured); whether it catches the same is not known, so the Opus check is unchanged. Proposal for the
-  bench chat: a check-only test with the packet, about $100 (estimate). Next story: **ALERT-1**.
+  bench chat: a check-only test with the packet, about $100 (estimate). Next story: **ALERT-1** (in progress).
 
 - **EFF-50 is blocked on you** ([receipt](evidence/EFF-50.md) part 9, [resume](evidence/EFF-50-resume.md)): no more bench runs until you have
   gone over the about $380 estimate (54 runs) in a chat; the points to settle end part 9. The bench copies now hold the page builds' packages
@@ -36,9 +42,7 @@
   "Switch it on"): a random `OPS_READ_TOKEN` in Railway (a variable change redeploys) and on this box, never in a record;
   then the check `ops_status_green` at Healthchecks.io before the next 06:30. The Railway connector can set it while the
   CLI is logged out. Then the watch `SA-041-W1` (due 17 Dec).
-- **CI:** `a655212` (at `origin/main`, records) is green (read 18 Dec).
-- **Sunday watch report of 13 Dec recorded** (14 Dec, read-only, from the job's log line): 59 listed, 0 passed, 51 waiting,
-  8 for your eyes, 0 failed, none past its deadline; no watch changes state.
+- **CI:** `7027f04` (at `origin/main`, records) was not finished at 02:35 and after (18 Dec): read it again.
 - **Watches due:** `FIX-063-W1`, `FIX-064-W1` (b). `FIX-032-W1` (your probe) to 31 Dec.
 - **Past their deadline, not yet read or extended** (17 Dec): `FIX-048-W1`, `PR-037-W2`, `PR-047-S1`, `FIX-038-W1`, `FIX-039-W1`, `LOG-2-W4`.
 - **Yours to say:** SERP-1's rerun with names (812 searches, [receipt](evidence/SERP-1.md)); SERP-2.

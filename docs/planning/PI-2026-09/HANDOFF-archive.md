@@ -14,6 +14,12 @@ this file, directly below the line that ends this note.
 - **HARNESS-16 done 15 Dec** ([review](evidence/HARNESS-16-review.md)): merged and pushed in the harness repo (`166fe2b`). The runner keeps the old push path until
   the next `autopilot.sh start`; `HARNESS-16-W1` reads the first night after. Low findings: B-290, B-291.
 
+## Moved 18 Dec 2026 (autopilot 1218-0235-p5): the 13 Dec Sunday report and an earlier CI read; word for word
+
+- **Sunday watch report of 13 Dec recorded** (14 Dec, read-only, from the job's log line): 59 listed, 0 passed, 51 waiting,
+  8 for your eyes, 0 failed, none past its deadline; no watch changes state.
+- **CI:** `a655212` (at `origin/main`, records) is green (read 18 Dec).
+
 ## Moved 16 Dec 2026 (autopilot 1216-1831-p1): the triage entries of 14 and 15 Dec; word for word
 
 - **Triage of 15 Dec worked (autopilot `1215-1831-p1`), no P0, 3 causes, none noise** (ops alerts only): the error-backlog notice `3e81572b67`

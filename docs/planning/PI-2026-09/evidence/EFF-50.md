@@ -168,3 +168,44 @@ above is therefore not yet final; every change to it before the first run is dat
 | 7 | med | `verify` runs only the story's test files; other tests may see a fault | also run every test file that imports a changed module; a fault there is replaced |
 | 8 | med | one run a cell: with equal arms at 90% catch, B and C pass "every fault A catches" only 22% of the time | **decided 17 Dec, before any run:** every fault where the arms disagree, either way, is run twice more on both; the majority counts |
 | 9-15 | low | scoring runs the accepted test files whole; one commit for the planted state, unfaulted blobs never added; `git clean -qfdx` with the links excluded; fail on deletions and renames in `built_files`; FIX-041's `tests/conftest.py` fixture at scoring; state fault runs' cost (not counted) and C's check effort (xhigh); three unused constants; `put_built` through `rp.git` | with the driver |
+
+## Step 3, part 2: the check's fixes (autopilot `1217-0816-p4`, 17 Dec 2026, Sonnet 5.5 at high)
+
+Harness repo `8ad9eec` (base `6f6b0b4`, pushed; nothing of the app changed). No bench session has run.
+
+**Changes to the list, 17 Dec, before any run** (the table above is as first written):
+- **FIX-065 out, FIX-014 in** (`bb4f5936`, decision path): FIX-065's receipt at its parent holds the design. FIX-040 was not
+  taken: a builder cannot fetch RBI's figure. Faults 014-a (a director's net sale counts nothing too) and 014-b (a net
+  seller's purchases still read as buying).
+- **Replaced:** 047-a (a list of reviewed stocks still raises), 055-b (a holding with no analysis is topped up), 058-c (one
+  dead channel is enough for a second try). **Rewritten** as honest mistakes: 046-a, 056-b, 058-b, 059-b.
+- **The planted copy** (`plant_copy`): the parent plus one commit, the accepted solution with the fault, the map
+  regenerated, without the story's *new* test functions (changed ones stay, or the copy's tests would fail). Records left
+  out: `docs/planning/`, `config/milestones.yaml` (its watch needs a STATE row, so it named itself). Caught = the story's
+  hidden tests all pass; `cut` and the `catch` lists are gone.
+- **`verify`** now also requires every guard and every test that imports a changed module to pass on the planted copy.
+
+**Tests:** `tests/test_bench.py` 19 OK. `bench.py verify`: all 8 tasks and 16 faults sound, each fault seen by at least
+one hidden test and by no guard or carried test. FIX-047 and FIX-058 were run on the committed code; 041, 056, 059 and 014
+before the watch list was left out and 047-a was replaced, 046 and 055 before that too (neither change touches their
+faults). The full `verify` after the fixes below covers them.
+
+### Second Opus check (fresh subagent, Opus at xhigh, read only): accept with fixes
+
+Findings 3, 6, 11, 12 closed; 1, 4, 5, 7 closed in the main. All 16 faults: a builder's honest mistake and a real defect.
+FIX-014 fits (no record at its parent gives it away; a small build). **Nothing below is fixed yet** (the context budget
+ended the phase), and **no run may start before 1 to 5**.
+
+| # | sev | finding | to do |
+|---|---|---|---|
+| 1 | med | `modules_of` maps `src/backend/shared/x.py` to `shared.x`; the project imports `backend.shared.x`, so those tests are not in the carried set (today's faults are not in `src/`) | map `src/X` to `X`; fix the `Imports` test |
+| 2 | med | 014-b: the `symbol_net` docstring's example is the very input it gets wrong | a docstring edit in the fault |
+| 3 | low-med | `atlas.html` and `index.html` keep the unfaulted `"lines"` of the faulted file (055, 056, 058, 059, 014) | rewrite them from the new `model.json`; `verify` checks |
+| 4 | low | the first `git add -A` in `plant_copy` stores the unfaulted `model.json`; the run driver must also plant into a fresh copy | drop the add |
+| 5 | low | `test_names` counts every class as a test class; a changed `*.test.js` would crash | `Test*` classes only; non-`.py` as added |
+| 6 | low | the map regeneration has no test; `plant`'s docstring still mentions cutting tests | tiny generator and guard in the test repo; reword |
+
+**Known limits, all arms alike (recorded, not changed):** FIX-014 renamed one test, so its copy shows it deleted, with
+the old expectation 014-b still returns; unused leftovers of the removed tests (047 `_FUNNEL`, 055 `analysis_given`, 014
+`_refresh(api=)`); 059-b's rule stays stated in the carried TECHNICAL_DESIGN; 014's accepted design still lists the fixed
+fault (a doc nit every review of it can find).

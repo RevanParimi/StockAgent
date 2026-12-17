@@ -1,8 +1,8 @@
-# Current handoff - 2026-12-17 (EFF-50 step 3 begun; PORT-UI-4 live)
+# Current handoff - 2026-12-17 (EFF-50 bench list fixed; PORT-UI-4 live)
 
-- **EFF-50, steps 1-2 done and step 3 begun 17 Dec** ([receipt](evidence/EFF-50.md), [resume](evidence/EFF-50-resume.md)): $11.03 a story median;
-  on paper 30 / 37 / 45% saving, so the bench follows. 8 tasks, 16 planted faults listed; no run yet: the Opus check's fixes 1-8
-  come first. Say "stop EFF-50" if under 50% is not worth a bench; silence goes on.
+- **EFF-50, step 3 in progress** ([receipt](evidence/EFF-50.md), [resume](evidence/EFF-50-resume.md)): $11.03 a story median; on paper
+  30 / 37 / 45% saving, so the bench follows. The list is fixed and `verify` sound (8 tasks, 16 faults; harness `8ad9eec`); a second
+  Opus check left 6 fixes, owed before any run, then the run driver. No run yet. Say "stop EFF-50" if under 50% is not worth a bench.
 - **Triage of 16 Dec worked (autopilot `1216-1831-p1`), no P0, 5 causes, 1 noise:** hit-rate breach `5bc4aee61d`, error-backlog notice `3e81572b67` and
   new kinds of warning `208c9e1117`: ALERT-1 (not built yet; counts in its card); sector keys `7c508ae6b9`: B-13; noise: `866d9272eb`, the weekly
   off-site-copy reminder, by design until a bucket is set (B-7). From the same read: B-298 (errored agents left out of the score), B-299 (factor regime).
@@ -36,6 +36,7 @@
 - **Sunday watch report of 13 Dec recorded** (14 Dec, read-only, from the job's log line): 59 listed, 0 passed, 51 waiting,
   8 for your eyes, 0 failed, none past its deadline; no watch changes state.
 - **Watches due:** `FIX-063-W1`, `FIX-064-W1` (b). `FIX-032-W1` (your probe) to 31 Dec.
+- **Past their deadline, not yet read or extended** (17 Dec): `FIX-048-W1`, `PR-037-W2`, `PR-047-S1`, `FIX-038-W1`, `FIX-039-W1`, `LOG-2-W4`.
 - **Yours to say:** SERP-1's rerun with names (812 searches, [receipt](evidence/SERP-1.md)); SERP-2.
 - **After the 14 Dec review:** PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read.
 - **Live:** YARD-1 (B-150), FLOOR-1 (B-145 to B-147); SHADOW-1 and FLOOR-2 in shadow (B-149, B-151); switching

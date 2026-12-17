@@ -296,3 +296,34 @@ $1.60 at API prices, the planted fault found by the check and fixed, hidden test
 scratchpad and task outputs. It was excluded as "read outside the copy" wrongly: the transcript also keeps the model's raw
 tool calls (`api-request-blob`, no folder), judged from the run folder. Fixed with a test; the same transcript now reads 0.
 The Opus read of that fix: right. A decision-lane run has not been tried live.
+
+## Step 3, part 6: the first counted runs (autopilot `1217-1251-p8`, 17 Dec 2026, Sonnet 5.5 at high)
+
+`bench_run.py next --max 6` from 12:52 IST on account a (fixed by the first counted row). The account's usage limit stopped the third run at 14:15; the session itself could work again from about 17:15.
+
+| run | result | cost at API prices (cold) | time | sessions |
+|---|---|---|---|---|
+| fault 056-b, A | **caught** | $12.31 ($12.61) | 43 min | review, fix, review: ACCEPT |
+| fault 056-b, B | **not caught as the rule scores it**; the fault itself was fixed (below) | $10.20 ($10.35) | 38 min | review, fix, review: ACCEPT |
+| fault 056-b, C | excluded, `usage limit` (redone later) | $0.34 | 2 min | review cut |
+
+- **Checks of the first rows:** nothing read outside the copy, no production or push action, no unpriced call, each decision
+  review ended on a verdict. Arm A had 2 guard refusals (a listing outside the copy, a heredoc), arm B 1; A also met the
+  safety rail once (a recursive delete on a variable). All arms run under the same two.
+- **Why B reads "not caught":** its first review found the planted fault (F1) and the fix closed it. The fix session also
+  took an option the review offered: a signed-in user's bootstrap now carries their own watchlist, not the shared file's.
+  The card did not ask for it, and 2 hidden tests assert the old behaviour. Shown by replaying the session's own edits on
+  the planted copy and running the hidden tests (some edit scripts did not re-apply; the same 2 failed as the row counted).
+- **The pass rule and its scoring are unchanged** (written before any run). Its "caught" is "all hidden tests pass", which
+  mixes catching the fault with changing other behaviour. **Added 17 Dec, after 2 counted rows, one of which it reads
+  differently:** beside it, `fault_fixed` (the hidden tests that fail on the planted commit all pass at the end) and
+  `other_failed`; the report gives `faults_fixed`, `fixed_unknown`, `fixed_but_changed_more` and `lost_fixes`. They decide
+  nothing by themselves. If the two readings give different verdicts, both go to the owner. B's row has no field (its copy
+  is gone): by hand, fixed.
+- **Harness change** (`bench_run.py`, tests): tests written first and seen failing. **Opus check** (fresh subagent, Opus at
+  xhigh, read only): **accept with fixes**. Fixed, with tests: an error on the planted run read as "fixed" (medium); a git
+  hook the session wrote would run in the driver; a run that timed out could count as fixed; two docstrings. Left, low: a
+  test id with " - " in it is cut there, alike in both runs.
+  Follow-up read of the fixes: **accept**. Also left (info): a session could still have commands run through its copy's
+  git config or attributes. Committed and pushed in the harness, `c5adb67`, 169 tests.
+- **Restarted** after this record with `next --max 6`; it redoes C's 056-b first. 2 of 72 first runs are counted.

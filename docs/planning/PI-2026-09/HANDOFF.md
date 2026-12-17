@@ -1,10 +1,11 @@
-# Current handoff - 2026-12-16 (PORT-UI-4 done, not yet deployed; PORT-UI-3 live)
+# Current handoff - 2026-12-17 (EFF-50 step 1 done; PORT-UI-4 live)
 
-- **EFF-50 is first in the queue** (your inbox of 16 Dec; [card](stories/EFF-50.md)): half the cost per accepted story. Nothing built yet.
+- **EFF-50, step 1 of 5 done 17 Dec** ([receipt](evidence/EFF-50.md), [card](stories/EFF-50.md)): `token_report.py --cost` (harness repo). Since 7 Dec, per accepted
+  story at API prices: $11.03 median, $15.49 with all phase spend. Next: step 2, the bundle on paper and its pass rule.
 - **Triage of 16 Dec worked (autopilot `1216-1831-p1`), no P0, 5 causes, 1 noise:** hit-rate breach `5bc4aee61d`, error-backlog notice `3e81572b67` and
   new kinds of warning `208c9e1117`: ALERT-1 (not built yet; counts in its card); sector keys `7c508ae6b9`: B-13; noise: `866d9272eb`, the weekly
   off-site-copy reminder, by design until a bucket is set (B-7). From the same read: B-298 (errored agents left out of the score), B-299 (factor regime).
-- **PORT-UI-4 done 16 Dec** ([receipt](evidence/PORT-UI-4.md)): the runner pushes it in a window; then `PORT-UI-4-W1`. B-296, B-297.
+- **PORT-UI-4 done 16 Dec** ([receipt](evidence/PORT-UI-4.md)): deployed 17 Dec 00:47 IST with `61bfa88` (CI green); watch `PORT-UI-4-W1`. B-296, B-297.
 - **PORT-UI-3 done 16 Dec** ([receipt](evidence/PORT-UI-3.md)): deployed 03:50 IST; watches `PORT-UI-3-W1`, `FIX-061-W1` can be read.
 - **HARNESS-16 done 15 Dec** ([review](evidence/HARNESS-16-review.md)): merged and pushed in the harness repo (`166fe2b`). The runner keeps the old push path until
   the next `autopilot.sh start`; `HARNESS-16-W1` reads the first night after. Low findings: B-290, B-291.
@@ -12,7 +13,7 @@
 - **MODEL-1 widened 15 Dec** (your inbox; [card](stories/MODEL-1.md)): all three tiers to DeepSeek 1214, each behind its own gate (replay within mimo's noise);
   blocked until `PR-012-W1` is read (17 Dec); decision path, 5 points.
 - **FRESH-1 accepted 15 Dec** ([review](evidence/FRESH-1-review.md)), merged
-  `8380acaa`, **push pending (next window 00:10)**; after the push: its dry run, funding, baseline, `FRESH-1-W1`.
+  `8380acaa`, pushed; now: its dry run, funding, baseline, `FRESH-1-W1`.
 - **Main was pushed 15 Dec 01:01** (35 commits: SA-041, FIX-065, PR-019, HARNESS-5 and records; where an entry below says "push
   pending", this holds). The deploy of 01:37 (these and one records commit) read `SUCCESS` at 01:52:
   SA-041's rollout can go ahead.

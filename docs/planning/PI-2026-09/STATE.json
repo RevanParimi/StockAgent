@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "pi": "PI-2026-09",
-  "updated_at": "2026-12-16",
+  "updated_at": "2026-12-17",
   "baseline_commit": "9a805878ed19c0cda7833d5b897ac05ee407436d",
   "audit": {
     "status": "complete",
@@ -10,7 +10,7 @@
   },
   "active_task": "EFF-50",
   "next_task": "EFF-50",
-  "next_phase": "EFF-50 first (owner's inbox, 16 Dec; stories/EFF-50.md): step 1, the yardstick. Also waiting: FRESH-1-R1 and SA-041's rollout. Then ALERT-1, FIX-066 to 068. Evening triage of 16 Dec worked, no P0 (HANDOFF).",
+  "next_phase": "EFF-50 step 2 (evidence/EFF-50-resume.md): the bundle on paper from the phases since 7 Dec, pass rule written before any run; stop if it cannot come near 50%. Also waiting: FRESH-1-R1 and SA-041's rollout. Then ALERT-1, FIX-066 to 068.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "PORT-UI-4-W1", "story": "PORT-UI-4", "due_ist": "after the deploy that carries PORT-UI-4, from Thu 17 Dec 2026; deadline Thu 24 Dec 2026", "status": "pending", "check": "Read-only: open the live Portfolio screen in a phone-size browser (390 px), tap \"Are the newer picks better than the Nifty?\", open a month, and read GET /portfolio/buys for counts, states and reasons only. Pass: the row opens with no error; the verdict is \"Too early to judge\" with a count while fewer than 30 buys made 30 sessions ago can be valued; each month and stock shows its result, the Nifty 50 and the points, or a named reason; a sold stock is listed with its sale date; no sideways scroll; `unpriced` is under a quarter of `n`, or each reason is read and named. Fail: a FIX card.", "trigger": "The first continue after that deploy (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/PORT-UI-4.md (a 'Production' section) and STATE/HANDOFF"},
@@ -4653,12 +4653,12 @@
       "points": 8,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "in_progress",
       "origin": "The owner's inbox, 16 Dec 2026 (\"EFF-50, one plan\"): goes before the ordinary StockAgent queue, a P0 still first. Filed by the evening triage (autopilot 1216-1831-p1).",
       "depends_on": [],
       "lane": "light",
       "review_lane": "light: harness measurement and benches (no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check of the diff",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/EFF-50.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
@@ -7486,6 +7486,7 @@
     {"date": "2026-12-15", "event": "HARNESS-16 phase 1 (autopilot 1215-1033-p8, Opus 5.5 at xhigh, from 10:33 IST): todo -> in_progress, decision path. The runner pushes main from its own clean copy, made new for each push, with a switch back (pushcopy off); 26 tests, 24 fail on the old code; commit 8b1d7f7 on story/HARNESS-16 in the harness repository, not merged. Owed: the suite in a copy, the whole harness suite, self-review, fresh review (evidence/HARNESS-16.md). Found: FRESH-1 was accepted without a watch, so check_watches failed on main a18bec3e and would have held the push; rows FRESH-1-R1 (rollout) and FRESH-1-W1 added."},
     {"date": "2026-12-15", "event": "HARNESS-16 REVIEW_REQUIRED (autopilot 1215-1113-p9, Opus 5.5 at xhigh, from 11:13 IST; evidence/HARNESS-16.md, 'Review input'). StockAgent's guarded suite in the runner's copy at a18bec3e gives the checkout's counts (10,560 passed and the same 1 failure, fixed since; browser 62 passed). Self-review of the whole diff: three faults fixed, tests failing first (an unfinished .gitignore dropped the browser tests from the gate; status could make a phase's commit fail; a link in the copy's place cost the worktree it named), 166fe2b. Harness suite, 762 tests: no failure but those bound to the folder it runs in; a run in the live folder follows the merge. Diff sha256 0f7f88ce271c."},
     {"date": "2026-12-15", "event": "HARNESS-16 DONE (autopilot 1215-2321-p2, Opus 5.5 at xhigh, from 23:21 IST): accepted by its fresh review (autopilot 1215-2226-p1; 166fe2b), then merged fast-forward to main of the harness repository, the whole harness suite run in the live folder (762 tests OK in 402 s, no failure), pushed there (it deploys nothing). Watch HARNESS-16-W1 added; the runner takes the new push path at its next start. Next HARNESS-17."},
-    {"date": "2026-12-15", "event": "HARNESS-17 DONE (autopilot 1215-2330-p3, Sonnet 5.5 at high; light lane, accepted in its own session after two Opus checks, evidence/HARNESS-17.md): resume files (protocol.md bullet and handover message in the harness repository; AGENTS.md steps 3 and 5; scripts/ci/check_resume.py as a CI step; a line in the phase brief). The behaviour set was run on the new text: box-event and handoff-opus passed, watch-records and light-code each missed one check in some runs, as on earlier baselines (receipt). Watch HARNESS-17-W1 (5 Jan 2027) reads the 40% saving and the quality. Next PORT-UI-3."}
+    {"date": "2026-12-15", "event": "HARNESS-17 DONE (autopilot 1215-2330-p3, Sonnet 5.5 at high; light lane, accepted in its own session after two Opus checks, evidence/HARNESS-17.md): resume files (protocol.md bullet and handover message in the harness repository; AGENTS.md steps 3 and 5; scripts/ci/check_resume.py as a CI step; a line in the phase brief). The behaviour set was run on the new text: box-event and handoff-opus passed, watch-records and light-code each missed one check in some runs, as on earlier baselines (receipt). Watch HARNESS-17-W1 (5 Jan 2027) reads the 40% saving and the quality. Next PORT-UI-3."},
+    {"date": "2026-12-17", "event": "EFF-50 step 1 done (autopilot 1217-0701-p1, Sonnet 5.5 at high; light): token_report.py --cost, the cost per accepted story from the harness log, in the harness repository (6f5e13c, pushed; it deploys nothing); two real faults of the first build found by the Opus check and fixed with tests. Baseline since 7 Dec: 43 accepted stories, $11.03 median, $15.49 loaded (API prices). Story stays in progress: next step 2."}
   ]
 }

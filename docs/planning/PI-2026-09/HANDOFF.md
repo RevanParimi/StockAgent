@@ -2,14 +2,13 @@
 
 - **HARNESS-20 waits for your word** ([receipt](evidence/HARNESS-20.md)): a trimmed checker starts at 14.4K tokens
   against 33.2K (measured); whether it catches the same is not known, so the Opus check is unchanged. Proposal for the
-  bench chat: a check-only test with the packet, about $100 (estimate). Next story: **HARNESS-21**.
+  bench chat: a check-only test with the packet, about $100 (estimate). Next story: **ALERT-1**.
 
 - **EFF-50 is blocked on you** ([receipt](evidence/EFF-50.md) part 9, [resume](evidence/EFF-50-resume.md)): no more bench runs until you have
   gone over the about $380 estimate (54 runs) in a chat; the points to settle end part 9. The bench copies now hold the page builds' packages
   (harness `f2cb7fc`).
 - **At `origin/main`:** `61bfa88`, deployed 17 Dec 00:47 IST, CI green (PORT-UI-4; watch `PORT-UI-4-W1`).
-- **Inbox of 17 Dec filed:** HARNESS-19 (done), HARNESS-20 (Opus check cost, re-scoped to the measured levers; its proof runs
-  share the bench hold), HARNESS-21 (bench tokens in `harness.db`).
+- **[HARNESS-21](evidence/HARNESS-21.md) done:** the trials are in `harness.db` ($72.23 so far); harness `8eb5faf`, pushed.
 - **Triage of 17 Dec worked, no P0:** `1c20c1a842` bid-ladder alert: false (books open 10:00, asked at 08:00), B-300; `3e81572b67`
   error-backlog notice: ALERT-1.
 - **Triage of 16 Dec worked (autopilot `1216-1831-p1`), no P0, 5 causes, 1 noise:** hit-rate breach `5bc4aee61d`, error-backlog notice `3e81572b67` and
@@ -37,7 +36,7 @@
   "Switch it on"): a random `OPS_READ_TOKEN` in Railway (a variable change redeploys) and on this box, never in a record;
   then the check `ops_status_green` at Healthchecks.io before the next 06:30. The Railway connector can set it while the
   CLI is logged out. Then the watch `SA-041-W1` (due 17 Dec).
-- **CI:** `508dd8b` (at `origin/main`, records) was still running at 00:50 IST 18 Dec (run 50136434067): read it again.
+- **CI:** `a655212` (at `origin/main`, records) is green (read 18 Dec).
 - **Sunday watch report of 13 Dec recorded** (14 Dec, read-only, from the job's log line): 59 listed, 0 passed, 51 waiting,
   8 for your eyes, 0 failed, none past its deadline; no watch changes state.
 - **Watches due:** `FIX-063-W1`, `FIX-064-W1` (b). `FIX-032-W1` (your probe) to 31 Dec.

@@ -412,3 +412,30 @@ Sonnet fix by account a's 5-hour limit (20:40 IST, reset 22:10): row excluded `u
 production action, 0 outside reads (`main_checkout_changed` is true: these records were written while it ran). The driver
 stopped as built; 014-a A did not run. **No run has yet reached the grader or `findings`**; both are covered by tests and the
 grader by the 6 calls above, not by a whole live run. 54 runs are left.
+
+## Step 3, part 9: the bench copy gap closed, and the bench held (autopilot `1217-2230-p1`, 17 Dec 2026, Sonnet 5.5 at high)
+
+**Held (the owner's inbox, 17 Dec):** no more bench runs until you have gone over the about $380 estimate (54 runs left) in a
+chat. EFF-50 is `blocked` in STATE; no run was bought in this part.
+
+**Fixed, at no bench cost** (harness `f2cb7fc`, pushed): a run's copy lacked the two page builds' node packages (atlas,
+viewer), so each arm rebuilt the pages by hand (21-37% of a trial's dollars on page work, against 9% in the real phases;
+`autopilot/analysis/bench-cost-2026-12-17.md`). `bench_run.own_venv` now copies both, and both `git clean` calls keep them
+(`bench.clean`). Each test was seen failing first. `python3 -m unittest tests.test_bench_run tests.test_bench`: 98 pass.
+Seen in real copies of FIX-056, 055, 058, 059 and 014 (no model call): both builds exit 0 and `git status` stays clean.
+
+**Opus check** (xhigh, a fresh subagent): accept; each part of the fix undone in a scratch copy made the new test fail; no
+link or cache in the packages lets a session see outside its copy; `verify` runs Python only, so its results are unchanged.
+Its optional findings: the tuple-order dependence (fixed: `PAGE_PACKAGES`); a later `npm link` would copy a link into the
+main checkout (fixed: the run stops, test first; this part was added after the check); the copy takes what the main checkout
+has installed, not the parent's lockfile (not built: the page builds' lockfiles are the same at all 8 parents today, and the
+bench is held; compare them before a restart); the ignore patterns cover the page builds only (left).
+
+**For the chat about the estimate:**
+- The three counted rows (056-b A, B, C) were made **without** these packages: they compare with each other, not with later
+  056-b runs. Redoing them is about $32 (the analysis's figure).
+- At FIX-056's accepted commit `ef06c6ac` the atlas golden-questions test already fails (18 of 30, floor 19); its parent
+  passes. A session on that task may chase it (C's third review did). It is the same for all arms.
+- The analysis's "two thirds on scaffolding, because the fault copy has no tests" is not changed: carrying the story's
+  tests would show the fault.
+- The $380 is not re-estimated: the saving from this fix (analysis: about $75 gross) is not measured.

@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "EFF-50",
-  "next_task": "EFF-50",
-  "next_phase": "EFF-50 step 3, part 9 (evidence/EFF-50-resume.md): re-cost done (harness 7282ce9, about $580 to $380); run and check the 014-a pair (cut by a limit), add the Atlas packages to the run copies before any build run, then go on. Then HARNESS-19 to 21, ALERT-1, FIX-066 to 068. Also waiting: FRESH-1-R1, SA-041's rollout.",
+  "active_task": "HARNESS-19",
+  "next_task": "HARNESS-19",
+  "next_phase": "HARNESS-19 (card). Then HARNESS-20, 21, ALERT-1, FIX-066 to 068. EFF-50 is blocked: no bench runs until the owner has gone over the about $380 estimate in a chat (evidence/EFF-50-resume.md). Also waiting: FRESH-1-R1, SA-041's rollout.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "PORT-UI-4-W1", "story": "PORT-UI-4", "due_ist": "after the deploy that carries PORT-UI-4, from Thu 17 Dec 2026; deadline Thu 24 Dec 2026", "status": "pending", "check": "Read-only: open the live Portfolio screen in a phone-size browser (390 px), tap \"Are the newer picks better than the Nifty?\", open a month, and read GET /portfolio/buys for counts, states and reasons only. Pass: the row opens with no error; the verdict is \"Too early to judge\" with a count while fewer than 30 buys made 30 sessions ago can be valued; each month and stock shows its result, the Nifty 50 and the points, or a named reason; a sold stock is listed with its sale date; no sideways scroll; `unpriced` is under a quarter of `n`, or each reason is read and named. Fail: a FIX card.", "trigger": "The first continue after that deploy (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/PORT-UI-4.md (a 'Production' section) and STATE/HANDOFF"},
@@ -4653,7 +4653,7 @@
       "points": 8,
       "priority": "P1",
       "scope": "planned",
-      "status": "in_progress",
+      "status": "blocked",
       "origin": "The owner's inbox, 16 Dec 2026 (\"EFF-50, one plan\"): goes before the ordinary StockAgent queue, a P0 still first. Filed by the evening triage (autopilot 1216-1831-p1).",
       "depends_on": [],
       "lane": "light",
@@ -4665,7 +4665,7 @@
         "status": "not_applicable",
         "evidence": null
       },
-      "blocked_reason": null,
+      "blocked_reason": "Waits for the owner (inbox, 17 Dec 2026): buy no more EFF-50 bench runs until the owner has gone over the about $380 estimate (54 runs left) in a chat. Work that costs no bench runs goes on; the Atlas build packages are in the run copies (part 9). Other ready stories proceed.",
       "production_verification_plan": "None in the app: it changes the autopilot's workflow."
     },
     {
@@ -6897,6 +6897,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-17", "event": "EFF-50 BLOCKED on the owner (autopilot 1217-2230-p1): the inbox of 17 Dec taken: no more bench runs until the owner has gone over the about $380 estimate in a chat; HARNESS-20 re-scoped to the measured levers, HARNESS-21 given the collector's facts (analysis/ in the harness, the owner's session's); the bench copy gap fixed at no bench cost (the Atlas and viewer packages in each run copy; receipt part 9)."},
     {"date": "2026-12-16", "event": "Evening triage (autopilot 1216-1831-p1, records only): 5 ops-alert causes, no P0: 3 to ALERT-1, 1 to B-13, 1 noise (weekly off-site backup reminder); B-298, B-299 filed from the same read; inbox: EFF-50 filed, first in the queue."},
     {"date": "2026-12-16", "event": "PORT-UI-4 DONE (\"are the newer picks better than the Nifty?\": every buy by month against the index, read only), light lane, accepted without a fresh-session review after two Opus checks of the diff (autopilot 1216-0350-p7 built, 1216-0418-p8 finished; Sonnet 5.5; evidence/PORT-UI-4.md): the final check accepted with nothing must-fix (B-296, B-297). Push by the runner in a window. Watch PORT-UI-4-W1."},
     {"date": "2026-12-16", "event": "PORT-UI-3 DONE (the Portfolio screen answers \"are we beating the Nifty?\" first; B-285 fixed), light lane, accepted without a fresh-session review after two Opus checks of the diff (autopilot 1216-0122-p5 built, 1216-0203-p6 finished; Sonnet 5.5; evidence/PORT-UI-3.md): the first check found nothing blocking and 7 findings (six fixed with tests, B-292 to B-294), the second accepted the fixes (B-295). Guarded suite on the final tree: see receipt. Push pending (next window 00:10). Watch PORT-UI-3-W1."},

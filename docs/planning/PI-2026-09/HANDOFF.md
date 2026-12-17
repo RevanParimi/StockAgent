@@ -1,8 +1,8 @@
-# Current handoff - 2026-12-17 (EFF-50 bench list fixed; PORT-UI-4 live)
+# Current handoff - 2026-12-17 (EFF-50 run driver built; PORT-UI-4 live)
 
-- **EFF-50, step 3 in progress** ([receipt](evidence/EFF-50.md), [resume](evidence/EFF-50-resume.md)): $11.03 a story median; on paper
-  30 / 37 / 45% saving, so the bench follows. The list is fixed and `verify` sound (8 tasks, 16 faults; harness `40b8f4d`, three
-  Opus checks, fixes in). Next the run driver. No run yet. Say "stop EFF-50" if under 50% is not worth a bench.
+- **EFF-50, step 3 in progress** ([receipt](evidence/EFF-50.md), [resume](evidence/EFF-50-resume.md)): the bench's list is verified
+  and its run driver is built (150 tests), **uncommitted in the harness repo**; the Opus check of its latest fixes is owed. Then a
+  trial, then the runs. No counted run yet. Say "stop EFF-50" if under 50% is not worth a bench (on paper: 30 / 37 / 45%).
 - **Triage of 16 Dec worked (autopilot `1216-1831-p1`), no P0, 5 causes, 1 noise:** hit-rate breach `5bc4aee61d`, error-backlog notice `3e81572b67` and
   new kinds of warning `208c9e1117`: ALERT-1 (not built yet; counts in its card); sector keys `7c508ae6b9`: B-13; noise: `866d9272eb`, the weekly
   off-site-copy reminder, by design until a bucket is set (B-7). From the same read: B-298 (errored agents left out of the score), B-299 (factor regime).

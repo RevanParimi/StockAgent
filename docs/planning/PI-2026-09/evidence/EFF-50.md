@@ -234,3 +234,35 @@ call): 8 tasks and 16 faults sound.
 **Next:** the run driver, with the first check's findings 2, 8, 9, 13 and 14 (and 10 to 12, 15 as they apply).
 
 **Left on the box:** `~/bench-verify-vuxa3914` (8 KB, from part 2; the safety hook refused its removal): yours to delete.
+
+## Step 3, part 4: the run driver (autopilot `1217-1020-p6`, 17 Dec 2026, Sonnet 5.5 at high; handed over at the context budget)
+
+Harness repo, base `40b8f4d`, **uncommitted** on its `main`: `bench_run.py` (order, the three arms, sessions, cost, scoring,
+report and pass rule), `bench_packet.py`, `bench_guard.py`, `tests/test_bench_run.py`; `bench.py` (the planted commit's author
+is no longer "bench") and `.gitignore` (`bench-runs/`). Nothing of the app changed. No counted run.
+
+**Tests:** `python3 -m unittest tests.test_bench_run tests.test_bench tests.test_token5`: 150 OK.
+
+**Isolation:** no mount namespaces on this box, so: each run has its own copy of the venv and `node_modules`; a hook refuses
+paths outside the run's folder, its own transcript folder, `/tmp` and system paths; the transcript is scanned for what got
+through; the hook and settings sit in a folder beside the run's, which the session cannot read.
+
+**Opus check** (fresh subagent, Opus at xhigh, read only): **accept with fixes**, 1 to 5 before any counted run. All fixed after
+it, so **a check of the fixed code is still owed**:
+
+| # | sev | finding | fix |
+|---|---|---|---|
+| 1 | high | the guard listed forbidden paths and missed other checkouts on the box and `~/.claude` | a list of what is allowed; other runs' folders in a tool's output count as a breach |
+| 2 | med | files beside the copy said it was a benchmark | hook, settings and prompts in the control folder; the packet script's text neutral |
+| 3 | med-high | a 90-minute cap, not in the plan, could skip the reviews | 3 hours; a run that hits it has failed |
+| 4 | med | B and C could read a warm cache that A wrote | the rule is judged on `usd_cold` (each session's and subagent's first call priced as written); billed cost beside it |
+| 5 | med | the push check matched words, and only calls that succeeded | the program run, refused or not |
+| 6-8 | low | verdict spellings; uncommitted work scored; a hanging hidden test redone | read any spelling, none is a redo ("no verdict"); uncommitted work stashed; a hang fails |
+
+**Changes to the plan, 17 Dec, before any run:** the pass rule's dollars are the cold-cache price over all 8 tasks (dollars per
+accepted task reported beside it). The autopilot's context-budget hook is off in every arm. A slot given up after 3 attempts
+leaves the verdict open: it is looked at by hand and the decision recorded before the report is read.
+
+**Trial (uncounted, fault 046-a, arm C):** it never made a model call: naming the default account folder in
+`CLAUDE_CONFIG_DIR` starts Claude Code's first run, which waits at the theme picker. Ended by hand, clean-up complete, the real
+checkout untouched. Fixed (the variable is left out for account a, as the runner does), with a test; **not yet tried live**.

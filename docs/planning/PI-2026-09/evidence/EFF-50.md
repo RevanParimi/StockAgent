@@ -343,3 +343,72 @@ The Opus read of that fix: right. A decision-lane run has not been tried live.
   and cut tokens per trial or runs by design, and 73 planned runs at about 10-26M tokens each would be bought under the
   plan before that is done. Nothing counted is lost; the order and rule are unchanged.
 - No code changed in this phase (no Opus check owed).
+
+## Step 3, part 8: the plan re-costed, and fault runs cut by design (autopilot `1217-2009-p10`, 17 Dec 2026, Sonnet 5.5 at high)
+
+**Where the tokens went** (measured from the three counted runs' transcripts, API prices):
+
+| arm, fault 056-b | whole run | first review alone | the fix and further review sessions |
+|---|---|---|---|
+| A | $12.31, 25.7M | $2.27, 3.4M | 82% of dollars, 87% of tokens |
+| B | $10.20, 20.6M | $1.83, 2.5M | 82%, 88% |
+| C | $9.34, 21.9M | $1.94, 3.1M | 79%, 86% |
+
+The largest single sessions were the Opus fixes (A $6.18, B $6.40; 92 and 98 calls at a mean context of 150K, re-reading $2.84
+and $2.90 of it). The planted fault was found or missed by the first review; what follows repeats the workflow's fixing, which
+the build runs already measure with hidden tests.
+
+**Changes, written before the next counted run:**
+
+| change | why | what it gives up |
+|---|---|---|
+| no fault runs for arm B (16 runs) | B switches nothing on, and its first decision review is C's (same model, effort and packet) | B's catch rate on faults; B's builds stay, so the harness and LLM savings are still measured apart |
+| a decision-lane fault run stops early: **A** is the first review alone; **C** is that review and one Sonnet fix, no further review | the later sessions are about 80% of the run | a fault missed by review 1 and found by review 2, or fixed only at a second try, now counts missed |
+| **A** caught = its review asks for changes **and** a blind grader finds the fault named; **C** caught = its review names the fault **and** the hidden tests pass after its fix | A fixes nothing, so no hidden test can say; C's cheaper fixer is its own part and is still tested | A's score becomes a judged one (findings kept in `bench-runs/findings`). Uneven on purpose: C must detect and fix, A only detect, so C's bar is never lower than A's |
+| order: decision faults, light faults, builds | the cheap quality evidence comes before the costly runs | nothing: every planned run still finishes |
+
+Unchanged: the arms, the tasks and faults, the pass rule's quality and saving conditions, light fault runs (hidden tests), build
+runs. "Accepted with a follow-up" is still a miss. The three counted rows stay: A and C read "caught" under both readings, B's
+fault row is kept and judges nothing. **Grader check** (6 real calls on the three reviews): the planted fault (056-b) NAMED 3 of 3,
+a fault not reported (056-a) NOT-NAMED 3 of 3; $0.04 a grade.
+
+**The re-costed plan** (dollars at API prices):
+
+| | runs left | dollars | tokens |
+|---|---|---|---|
+| before | 69 | about $580 | about 1.2B |
+| after | 54 (14 decision faults, 16 light faults, 24 builds) | about $380 | about 0.8B |
+
+Only the decision fault figures are measured (A $12.31 to about $2.3 a run, C $9.34 to about $4.2; the three counted runs
+mean $10.6 before). Light faults (about $3, one uncounted trial) and builds (about $12, the log's medians per story) are
+estimates. **The cut is about 35%, not more:** the 24
+builds are now about 80% of what is left, and they are what measures the saving. Seen for later, not changed here (the arms are
+fixed): a fix session starts fresh and re-reads most of its context.
+
+**Opus check** (fresh subagent, Opus at xhigh, read only): **accept with fixes**; fixed with tests first: a failed grade no
+longer redoes (and re-buys) the review, it leaves the row `ungraded` for `regrade`; C's cheaper fixer, untested in the first
+cut, got its one fix and the hidden tests (the reviewer's point: review-only for both favoured C); the grader reads only the
+lines the reviewer added, not the records that were there before; A and C now go first by turns (C went first in 6 of 8);
+grader answer case, usage-limit reading and arm B's report fields. Its read of the fixes: **accept with one fix**: C could
+still be credited with a fault its review never named (A cannot), so C must now name it and pass the tests; applied as
+asked, test first, not read a third time. Its low note: the counted 056-b C row had two fixes where C now gets one; its
+first fix made the only product-code edits (the second wrote documents and the map). Left, low: an uncommitted receipt is not graded (the reply
+carries the findings), A and C `fault_runs_usd` mix the old and new rows (information only), one grade each (6 of 6 in the
+check above).
+
+**Another session's analysis**, read before restarting: `/home/coder/project/autopilot/analysis/bench-cost-2026-12-17.md` (read
+only, 17 Dec 20:10 IST; untracked, not committed). It agrees on where a fault run's cost goes and adds two things. (1) The
+copies lack the Atlas build packages, so each arm rebuilds that page by hand (21-37% of a fault run's dollars; the real
+story: 9%). Same for every arm; to be fixed before any build run. (2) With reruns it puts the old plan at $370 / $650 / $990,
+several weeks of one account's limit; the figures above leave reruns out (unknown until the fault runs are in). It asks for
+your word on running B's fault runs only where A and C disagree; here B's are dropped altogether (B switches nothing on, and
+they can be added later, as the runs are independent).
+
+**Taken after that:** only the next two runs (the 014-a pair, `next --max 2`) are bought now, to see the new path work live;
+the other 52 wait for your start, so you see the price first.
+
+**The two runs: not proven live yet.** 014-a C ran its review (Opus, 4 min, verdict CHANGES) and was cut 3 minutes into its
+Sonnet fix by account a's 5-hour limit (20:40 IST, reset 22:10): row excluded `usage limit`, $1.95, 2.3M tokens, no
+production action, 0 outside reads (`main_checkout_changed` is true: these records were written while it ran). The driver
+stopped as built; 014-a A did not run. **No run has yet reached the grader or `findings`**; both are covered by tests and the
+grader by the 6 calls above, not by a whole live run. 54 runs are left.

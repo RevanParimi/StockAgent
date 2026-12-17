@@ -1,8 +1,8 @@
-# Current handoff - 2026-12-17 (EFF-50 bench stopped to be re-costed)
+# Current handoff - 2026-12-17 (EFF-50 bench re-costed; two runs bought)
 
-- **EFF-50, step 3: the bench is stopped after 3 counted runs** ([receipt](evidence/EFF-50.md), [resume](evidence/EFF-50-resume.md)): fault 056-b
-  caught by today's workflow and by arm C, missed by arm B as scored (fault fixed, other behaviour changed). $9-12 and 21-26M tokens a
-  decision run; 73 planned. Next: re-cost by design (your inbox), then restart.
+- **EFF-50, step 3: the bench re-costed and cut by design** ([receipt](evidence/EFF-50.md) part 8, [resume](evidence/EFF-50-resume.md)):
+  about $580 to $380 (estimate), 54 runs left, harness `7282ce9`. The 014-a pair was cut by the 5-hour limit: no live run has reached the
+  grader yet. Redo it, add the Atlas packages to the copies before any build run, then go on at your start.
 - **At `origin/main`:** `61bfa88`, deployed 17 Dec 00:47 IST, CI green (PORT-UI-4; watch `PORT-UI-4-W1`).
 - **Inbox of 17 Dec filed:** HARNESS-19 (the false "idle" alert), HARNESS-20 (Opus check cost), HARNESS-21 (bench tokens in `harness.db`),
   queued after EFF-50.

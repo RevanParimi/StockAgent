@@ -7,6 +7,11 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+- **PORT-UI-4 done 16 Dec** ([receipt](evidence/PORT-UI-4.md)): deployed 17 Dec 00:47 IST with `61bfa88` (CI green); watch `PORT-UI-4-W1`. B-296, B-297.
+- **PORT-UI-3 done 16 Dec** ([receipt](evidence/PORT-UI-3.md)): deployed 03:50 IST; watches `PORT-UI-3-W1`, `FIX-061-W1` can be read.
+- **HARNESS-16 done 15 Dec** ([review](evidence/HARNESS-16-review.md)): merged and pushed in the harness repo (`166fe2b`). The runner keeps the old push path until
+  the next `autopilot.sh start`; `HARNESS-16-W1` reads the first night after. Low findings: B-290, B-291.
+
 ## Moved 16 Dec 2026 (autopilot 1216-1831-p1): the triage entries of 14 and 15 Dec; word for word
 
 - **Triage of 15 Dec worked (autopilot `1215-1831-p1`), no P0, 3 causes, none noise** (ops alerts only): the error-backlog notice `3e81572b67`

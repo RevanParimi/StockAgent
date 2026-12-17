@@ -38,3 +38,7 @@ Nothing new to build; counts for the items above, from production's stored warni
 - Item 6: 57 "Dropping malformed miss factor" rows in one daily review, the largest kind (15 Dec's "~5" was a 90-minute window).
 - Item 4: 7 `data_health ... degraded` rows. Decide the same way for a single NSE `ReadTimeout`: one each from `nse_announcements` (falls back to Serper) and `close_verifier` at 16:59 IST raised "new kinds of warning" by themselves.
 - Item 7: the 06:30 ping still got a non-success answer on 16 Dec (SA-041's rollout is not done).
+
+## Seen again 17 Dec (evening triage, worked by autopilot 1217-1733-p9)
+
+Nothing new to build: the error-backlog notice again (8 issues; top: the 06:30 status ping, item 7, and `data_health`, item 4). The same day's bid-ladder alert is B-300.

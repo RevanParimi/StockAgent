@@ -327,3 +327,19 @@ The Opus read of that fix: right. A decision-lane run has not been tried live.
   Follow-up read of the fixes: **accept**. Also left (info): a session could still have commands run through its copy's
   git config or attributes. Committed and pushed in the harness, `c5adb67`, 169 tests.
 - **Restarted** after this record with `next --max 6`; it redoes C's 056-b first. 2 of 72 first runs are counted.
+
+## Step 3, part 7: the third counted run, and the bench stopped to be re-costed (autopilot `1217-1733-p9`, 17 Dec 2026, Sonnet 5.5 at high)
+
+| run | result | cost at API prices (cold) | tokens | calls | time | sessions |
+|---|---|---|---|---|---|---|
+| fault 056-b, A (part 6) | caught | $12.31 ($12.61) | 25.7M | 187 | 43 min | 3 |
+| fault 056-b, B (part 6) | not caught as scored; fault fixed | $10.20 ($10.35) | 20.6M | 171 | 38 min | 3 |
+| fault 056-b, C | **caught**, `fault_fixed`, no other test failed | $9.34 ($9.61) | 21.9M | 220 | **2 h 34 min** | 5: review, fix, review, fix, review (Sonnet fixes, 43 and 45 min) |
+
+- C's row: not excluded, 0 outside reads, 0 production actions, 3 guard refusals, verdict ACCEPT, main checkout unchanged.
+  One sample each: no arm is better or cheaper than another on this yet.
+- **The driver was stopped** (`tmux -L replay kill-session -t =bench-driver`) 56 s into fault 014-a B, which is recorded
+  `harness killed` (no tokens recorded; redone later). Why: the owner's inbox of 17 Dec asks to re-cost the 72-run plan
+  and cut tokens per trial or runs by design, and 73 planned runs at about 10-26M tokens each would be bought under the
+  plan before that is done. Nothing counted is lost; the order and rule are unchanged.
+- No code changed in this phase (no Opus check owed).

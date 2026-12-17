@@ -1,15 +1,16 @@
-# Current handoff - 2026-12-17 (EFF-50 bench running; PORT-UI-4 live)
+# Current handoff - 2026-12-17 (EFF-50 bench stopped to be re-costed)
 
-- **EFF-50, step 3: the counted runs have begun** ([receipt](evidence/EFF-50.md), [resume](evidence/EFF-50-resume.md)): 2 of 72; fault 056-b caught by
-  today's workflow, missed by the harness-parts arm as scored (it fixed the fault but changed other behaviour; both readings are now
-  recorded, the pass rule unchanged). A usage limit stopped the third run. Say "stop EFF-50" if under 50% is not worth a bench (on paper 30 / 37 / 45%).
+- **EFF-50, step 3: the bench is stopped after 3 counted runs** ([receipt](evidence/EFF-50.md), [resume](evidence/EFF-50-resume.md)): fault 056-b
+  caught by today's workflow and by arm C, missed by arm B as scored (fault fixed, other behaviour changed). $9-12 and 21-26M tokens a
+  decision run; 73 planned. Next: re-cost by design (your inbox), then restart.
+- **At `origin/main`:** `61bfa88`, deployed 17 Dec 00:47 IST, CI green (PORT-UI-4; watch `PORT-UI-4-W1`).
+- **Inbox of 17 Dec filed:** HARNESS-19 (the false "idle" alert), HARNESS-20 (Opus check cost), HARNESS-21 (bench tokens in `harness.db`),
+  queued after EFF-50.
+- **Triage of 17 Dec worked, no P0:** `1c20c1a842` bid-ladder alert: false (books open 10:00, asked at 08:00), B-300; `3e81572b67`
+  error-backlog notice: ALERT-1.
 - **Triage of 16 Dec worked (autopilot `1216-1831-p1`), no P0, 5 causes, 1 noise:** hit-rate breach `5bc4aee61d`, error-backlog notice `3e81572b67` and
   new kinds of warning `208c9e1117`: ALERT-1 (not built yet; counts in its card); sector keys `7c508ae6b9`: B-13; noise: `866d9272eb`, the weekly
   off-site-copy reminder, by design until a bucket is set (B-7). From the same read: B-298 (errored agents left out of the score), B-299 (factor regime).
-- **PORT-UI-4 done 16 Dec** ([receipt](evidence/PORT-UI-4.md)): deployed 17 Dec 00:47 IST with `61bfa88` (CI green); watch `PORT-UI-4-W1`. B-296, B-297.
-- **PORT-UI-3 done 16 Dec** ([receipt](evidence/PORT-UI-3.md)): deployed 03:50 IST; watches `PORT-UI-3-W1`, `FIX-061-W1` can be read.
-- **HARNESS-16 done 15 Dec** ([review](evidence/HARNESS-16-review.md)): merged and pushed in the harness repo (`166fe2b`). The runner keeps the old push path until
-  the next `autopilot.sh start`; `HARNESS-16-W1` reads the first night after. Low findings: B-290, B-291.
 - **FRESH-1 had no watch, so `main` was red** (`check_watches`) and tonight's push would have been held: `FRESH-1-R1` (rollout, due once the push is live, by 23 Dec) and `FRESH-1-W1` added.
 - **MODEL-1 widened 15 Dec** (your inbox; [card](stories/MODEL-1.md)): all three tiers to DeepSeek 1214, each behind its own gate (replay within mimo's noise);
   blocked until `PR-012-W1` is read (17 Dec); decision path, 5 points.

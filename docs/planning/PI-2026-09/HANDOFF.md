@@ -1,7 +1,8 @@
-# Current handoff - 2026-12-17 (HARNESS-19 done; EFF-50 held for your word on the bench estimate)
+# Current handoff - 2026-12-18 (HARNESS-20 and EFF-50 held for your word on the bench estimate)
 
-- **HARNESS-19 done** ([receipt](evidence/HARNESS-19.md)): a phase waiting on the bench or another live job is no longer
-  called idle (harness `89465fe`, pushed). It applies from the next "start autopilot". Next story: **HARNESS-20**.
+- **HARNESS-20 waits for your word** ([receipt](evidence/HARNESS-20.md)): a trimmed checker starts at 14.4K tokens
+  against 33.2K (measured); whether it catches the same is not known, so the Opus check is unchanged. Proposal for the
+  bench chat: a check-only test with the packet, about $100 (estimate). Next story: **HARNESS-21**.
 
 - **EFF-50 is blocked on you** ([receipt](evidence/EFF-50.md) part 9, [resume](evidence/EFF-50-resume.md)): no more bench runs until you have
   gone over the about $380 estimate (54 runs) in a chat; the points to settle end part 9. The bench copies now hold the page builds' packages
@@ -36,7 +37,7 @@
   "Switch it on"): a random `OPS_READ_TOKEN` in Railway (a variable change redeploys) and on this box, never in a record;
   then the check `ops_status_green` at Healthchecks.io before the next 06:30. The Railway connector can set it while the
   CLI is logged out. Then the watch `SA-041-W1` (due 17 Dec).
-- **CI:** `309245e` (at `origin/main`) is green (run 49428881707, read 15 Dec 22:27 IST).
+- **CI:** `508dd8b` (at `origin/main`, records) was still running at 00:50 IST 18 Dec (run 50136434067): read it again.
 - **Sunday watch report of 13 Dec recorded** (14 Dec, read-only, from the job's log line): 59 listed, 0 passed, 51 waiting,
   8 for your eyes, 0 failed, none past its deadline; no watch changes state.
 - **Watches due:** `FIX-063-W1`, `FIX-064-W1` (b). `FIX-032-W1` (your probe) to 31 Dec.

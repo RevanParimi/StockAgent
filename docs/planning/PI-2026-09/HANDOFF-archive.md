@@ -7,6 +7,8 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+- **HARNESS-19 done** ([receipt](evidence/HARNESS-19.md)): a phase waiting on the bench or another live job is no longer
+  called idle (harness `89465fe`, pushed). It applies from the next "start autopilot". Next story: **HARNESS-20**.
 - **PORT-UI-4 done 16 Dec** ([receipt](evidence/PORT-UI-4.md)): deployed 17 Dec 00:47 IST with `61bfa88` (CI green); watch `PORT-UI-4-W1`. B-296, B-297.
 - **PORT-UI-3 done 16 Dec** ([receipt](evidence/PORT-UI-3.md)): deployed 03:50 IST; watches `PORT-UI-3-W1`, `FIX-061-W1` can be read.
 - **HARNESS-16 done 15 Dec** ([review](evidence/HARNESS-16-review.md)): merged and pushed in the harness repo (`166fe2b`). The runner keeps the old push path until

@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "HARNESS-19",
-  "next_task": "HARNESS-19",
-  "next_phase": "HARNESS-19 (card). Then HARNESS-20, 21, ALERT-1, FIX-066 to 068. EFF-50 is blocked: no bench runs until the owner has gone over the about $380 estimate in a chat (evidence/EFF-50-resume.md). Also waiting: FRESH-1-R1, SA-041's rollout.",
+  "active_task": "HARNESS-20",
+  "next_task": "HARNESS-20",
+  "next_phase": "HARNESS-20 (card; its proof runs share the bench hold). Then 21, ALERT-1, FIX-066 to 068. EFF-50 is blocked: no bench runs until the owner has gone over the about $380 estimate in a chat (evidence/EFF-50-resume.md). Also waiting: FRESH-1-R1, SA-041's rollout.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "PORT-UI-4-W1", "story": "PORT-UI-4", "due_ist": "after the deploy that carries PORT-UI-4, from Thu 17 Dec 2026; deadline Thu 24 Dec 2026", "status": "pending", "check": "Read-only: open the live Portfolio screen in a phone-size browser (390 px), tap \"Are the newer picks better than the Nifty?\", open a month, and read GET /portfolio/buys for counts, states and reasons only. Pass: the row opens with no error; the verdict is \"Too early to judge\" with a count while fewer than 30 buys made 30 sessions ago can be valued; each month and stock shows its result, the Nifty 50 and the points, or a named reason; a sold stock is listed with its sale date; no sideways scroll; `unpriced` is under a quarter of `n`, or each reason is read and named. Fail: a FIX card.", "trigger": "The first continue after that deploy (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/PORT-UI-4.md (a 'Production' section) and STATE/HANDOFF"},
@@ -4613,12 +4613,9 @@
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/PORT-UI-3.md",
       "review_receipt": null,
       "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_started",
-        "evidence": null
-      },
+      "production_verification": {"status": "not_started", "evidence": null},
       "blocked_reason": null,
-      "production_verification_plan": "Opened on a phone-size browser after the deploy (UI-1's check, FIX-062)."
+      "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
     {
       "id": "PORT-UI-4",
@@ -4630,20 +4627,15 @@
       "scope": "planned",
       "status": "done",
       "origin": "The owner's inbox, 14 Dec 2026 (brief part C, copied here), after PORT-UI-3. Filed from the owner's inbox on 14 Dec 2026 (autopilot 1214-1819-p9).",
-      "depends_on": [
-        "PORT-UI-3"
-      ],
+      "depends_on": ["PORT-UI-3"],
       "lane": "light",
       "review_lane": "light: a read-only screen over existing grading (no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check of the diff",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/PORT-UI-4.md",
       "review_receipt": null,
       "reviewed_revision": null,
-      "production_verification": {
-        "status": "pending",
-        "evidence": "PORT-UI-4-W1"
-      },
+      "production_verification": {"status": "pending", "evidence": "PORT-UI-4-W1"},
       "blocked_reason": null,
-      "production_verification_plan": "Opened on a phone-size browser after the deploy."
+      "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
     {
       "id": "EFF-50",
@@ -4676,13 +4668,13 @@
       "points": 2,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "done",
       "origin": "The owner's inbox, 17 Dec 2026 (\"Ya sure\"), filed by autopilot 1217-1733-p9.",
       "depends_on": [],
       "lane": "light",
       "review_lane": "light: a harness change (no app code, no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check",
-      "implementation_receipt": null,
-      "review_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/HARNESS-19.md",
+      "review_receipt": "docs/planning/PI-2026-09/evidence/HARNESS-19.md",
       "reviewed_revision": null,
       "production_verification": {
         "status": "not_applicable",
@@ -7561,6 +7553,7 @@
     {"date": "2026-12-17", "event": "EFF-50 step 3, part 4 (autopilot 1217-1020-p6, Sonnet 5.5 at high; light): the bench's run driver built (harness, uncommitted), 150 tests OK; Opus check accept with fixes, fixed, a check of the fixes owed; one uncounted trial found the default-account start defect (fixed, not tried live). Handed over at the context budget."},
     {"date": "2026-12-17", "event": "EFF-50 step 3, part 5 (autopilot 1217-1045-p7, Sonnet 5.5 at high; light): Opus check of the run driver accept with fixes, fixed, accept (harness 1e20b7b, 188124b, pushed, 162 tests); one uncounted trial ran end to end, fault caught, a wrong exclusion fixed. No counted run."},
     {"date": "2026-12-17", "event": "EFF-50 step 3, part 6 (autopilot 1217-1251-p8, Sonnet 5.5 at high; light): first counted bench runs: fault 056-b A caught ($12.31), B not caught as scored though the fault was fixed ($10.20), C stopped by a usage limit. fault_fixed recorded beside the unchanged pass rule (harness c5adb67, Opus check accept, pushed)."},
-    {"date": "2026-12-17", "event": "EFF-50 step 3, part 7 (autopilot 1217-1733-p9, Sonnet 5.5 at high; light): third counted run, fault 056-b C caught ($9.34, 21.9M tokens, 2h34m); driver stopped before the fourth until the 72-run plan is re-costed (owner's inbox). Inbox filed: HARNESS-19 (false idle alert), HARNESS-20 (Opus check cost), HARNESS-21 (bench tokens in harness.db). Triage of 17 Dec: 1c20c1a842 is B-300 (a false alert), 3e81572b67 is ALERT-1."}
+    {"date": "2026-12-17", "event": "EFF-50 step 3, part 7 (autopilot 1217-1733-p9, Sonnet 5.5 at high; light): third counted run, fault 056-b C caught ($9.34, 21.9M tokens, 2h34m); driver stopped before the fourth until the 72-run plan is re-costed (owner's inbox). Inbox filed: HARNESS-19 (false idle alert), HARNESS-20 (Opus check cost), HARNESS-21 (bench tokens in harness.db). Triage of 17 Dec: 1c20c1a842 is B-300 (a false alert), 3e81572b67 is ALERT-1."},
+    {"date": "2026-12-17", "event": "HARNESS-19 done (autopilot 1217-2258-p2, Sonnet 5.5 at high; light): a phase waiting on live work outside its pane (bench driver, pgrep or PID wait) is neither reminded nor alerted, up to 6h; a woken session is not idle; a busy phase is looked at again. Harness 89465fe, pushed; 910 harness tests OK; Opus check accept with fixes, fixed, accept."}
   ]
 }

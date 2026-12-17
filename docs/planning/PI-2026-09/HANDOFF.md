@@ -1,10 +1,13 @@
-# Current handoff - 2026-12-17 (EFF-50 held for your word on the bench estimate)
+# Current handoff - 2026-12-17 (HARNESS-19 done; EFF-50 held for your word on the bench estimate)
+
+- **HARNESS-19 done** ([receipt](evidence/HARNESS-19.md)): a phase waiting on the bench or another live job is no longer
+  called idle (harness `89465fe`, pushed). It applies from the next "start autopilot". Next story: **HARNESS-20**.
 
 - **EFF-50 is blocked on you** ([receipt](evidence/EFF-50.md) part 9, [resume](evidence/EFF-50-resume.md)): no more bench runs until you have
   gone over the about $380 estimate (54 runs) in a chat; the points to settle end part 9. The bench copies now hold the page builds' packages
-  (harness `f2cb7fc`). Next story: **HARNESS-19**.
+  (harness `f2cb7fc`).
 - **At `origin/main`:** `61bfa88`, deployed 17 Dec 00:47 IST, CI green (PORT-UI-4; watch `PORT-UI-4-W1`).
-- **Inbox of 17 Dec filed:** HARNESS-19 (the false "idle" alert), HARNESS-20 (Opus check cost, re-scoped to the measured levers; its proof runs
+- **Inbox of 17 Dec filed:** HARNESS-19 (done), HARNESS-20 (Opus check cost, re-scoped to the measured levers; its proof runs
   share the bench hold), HARNESS-21 (bench tokens in `harness.db`).
 - **Triage of 17 Dec worked, no P0:** `1c20c1a842` bid-ladder alert: false (books open 10:00, asked at 08:00), B-300; `3e81572b67`
   error-backlog notice: ALERT-1.

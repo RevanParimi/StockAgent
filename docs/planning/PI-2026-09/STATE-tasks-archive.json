@@ -3102,6 +3102,20 @@
       "fields": {
         "production_verification_plan": "FRESH-1-W1 (to be set when built): the day it is funded, then the read at 30 and 60 sessions."
       }
+    },
+    {
+      "id": "PORT-UI-3",
+      "moved": "2026-12-17",
+      "fields": {
+        "production_verification_plan": "Opened on a phone-size browser after the deploy (UI-1's check, FIX-062)."
+      }
+    },
+    {
+      "id": "PORT-UI-4",
+      "moved": "2026-12-17",
+      "fields": {
+        "production_verification_plan": "Opened on a phone-size browser after the deploy."
+      }
     }
   ]
 }

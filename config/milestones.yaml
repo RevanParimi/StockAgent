@@ -1046,6 +1046,16 @@ watches:
     deadline: 2027-02-01
     action: "Guide 11-R on a phone and a desktop, as the test member."
 
+  - id: ALERT-1-W1
+    story: ALERT-1
+    title: "Two evening triages show no repeat of the standing-breach alert or of handled error issues"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-20
+    due: 2026-12-20
+    deadline: 2026-12-27
+    action: "STATE pending_production_checks, row ALERT-1-W1, has the check and the pass rule."
+
   - id: PORT-UI-4-W1
     story: PORT-UI-4
     title: "The newer-picks row opens on a phone-size browser, each buy beside the Nifty 50"

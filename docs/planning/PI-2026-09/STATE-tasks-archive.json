@@ -3116,6 +3116,13 @@
       "fields": {
         "production_verification_plan": "Opened on a phone-size browser after the deploy."
       }
+    },
+    {
+      "id": "ALERT-1",
+      "moved": "2026-12-17",
+      "fields": {
+        "production_verification_plan": "The evening triage after the deploy: B-193 and B-194 no longer repeat nightly."
+      }
     }
   ]
 }

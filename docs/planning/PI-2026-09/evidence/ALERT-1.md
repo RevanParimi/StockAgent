@@ -1,6 +1,6 @@
 # ALERT-1 — receipt
 
-Lane: **light** (alert and log handling; no buy, sell, size, grade, ledger or access change). Status: in progress.
+Lane: **light** (alert and log handling; no buy, sell, size, grade, ledger or access change). Status: done, 18 Dec 2026, accepted without a fresh-session review (light).
 Phase 1: autopilot `1218-0235-p5`, 18 Dec 2026, Sonnet, base `7027f04`; stopped at its context budget (TOKEN-2).
 
 ## Design and decisions
@@ -45,6 +45,13 @@ that file and the two new ones passed (53). **Not run yet:** the full suite, the
   not changed: an alert cut by the 30-cause cap among ERROR causes is not listed again the same day.
 - **Owed:** an Opus follow-up on the fixes, the full suite, the watch and STATE.
 
-## Still to do
+## Phase 3 (autopilot `1218-0419-p7`, 18 Dec, Sonnet 5.5; finishing session)
 
-See [ALERT-1-resume.md](ALERT-1-resume.md).
+- **Self-review of the whole diff:** nothing to change.
+- **Opus follow-up** (xhigh, on the fixes): **accept with fixes**. All 8 findings are fixed in code. One fix asked, tests
+  only: no test caught a production text that is nothing but a fence. Added (harness `d919818`, pushed); it fails with the
+  backtick replacement removed and with the report-failure fence removed. 55 triage tests pass. Low notes: B-303.
+- **Correction to phase 2:** a one-off alert cut by the 30-cause cap is not merely late, it is never listed (B-303).
+- **Full suite** on the product diff (guarded): 10,673 passed, 5 skipped, 1 xfailed; browser step 62 passed; peak anon
+  1,451 MB. Commit `759bdb47`; `autopilot.sh proof`: fails without the fix (1 failed, 1 passed), passes with it (65 passed).
+- **Push:** pending, by the runner in a window. **Watch:** `ALERT-1-W1` (production, 20 Dec).

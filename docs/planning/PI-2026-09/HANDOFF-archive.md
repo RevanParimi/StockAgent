@@ -7,6 +7,15 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 18 Dec 2026 with ALERT-1's acceptance: the triage entries of 16 and 17 Dec
+
+- **Triage of 17 Dec worked, no P0:** `1c20c1a842` bid-ladder alert: false (books open 10:00, asked at 08:00), B-300; `3e81572b67`
+  error-backlog notice: ALERT-1.
+- **Triage of 16 Dec worked (autopilot `1216-1831-p1`), no P0, 5 causes, 1 noise:** hit-rate breach `5bc4aee61d`, error-backlog notice `3e81572b67` and
+  new kinds of warning `208c9e1117`: ALERT-1 (not built yet; counts in its card); sector keys `7c508ae6b9`: B-13; noise: `866d9272eb`, the weekly
+  off-site-copy reminder, by design until a bucket is set (B-7). From the same read: B-298 (errored agents left out of the score), B-299 (factor regime).
+
+
 - **HARNESS-19 done** ([receipt](evidence/HARNESS-19.md)): a phase waiting on the bench or another live job is no longer
   called idle (harness `89465fe`, pushed). It applies from the next "start autopilot". Next story: **HARNESS-20**.
 - **PORT-UI-4 done 16 Dec** ([receipt](evidence/PORT-UI-4.md)): deployed 17 Dec 00:47 IST with `61bfa88` (CI green); watch `PORT-UI-4-W1`. B-296, B-297.

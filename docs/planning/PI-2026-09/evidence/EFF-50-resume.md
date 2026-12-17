@@ -1,16 +1,15 @@
-# EFF-50 resume (after autopilot 1217-0816-p4)
+# EFF-50 resume (after autopilot 1217-0917-p5)
 
-**Done:** steps 1 and 2. Step 3: list and `verify` built, first Opus check's fixes in (harness repo `8ad9eec`, pushed);
-`verify` sound for 8 tasks, 16 faults. No bench session run. Detail: [EFF-50.md](EFF-50.md), "Step 3, part 2".
+**Done:** steps 1 and 2. Step 3: list, faults, planted copy and `verify`; three Opus checks, their fixes in (harness repo
+`40b8f4d`, pushed). `verify` sound for 8 tasks, 16 faults; 25 tests. No bench session run. No check owed on this code.
 
-**Next, in order:**
-1. Fix 1 to 6 of the "Second Opus check" table (014-b's docstring is in `bench_tasks.py`, the rest in `bench.py` and
-   `tests/test_bench.py`); `python3 -m unittest tests.test_bench`; `python3 -I bench.py verify` (all 8; about 50 min,
-   run it in the background and wait on its notification).
-2. A fresh Opus check of that diff (owed: it changes code after the last check).
-3. The run driver (arms A, B, C; packet; names; isolation, first check's finding 2: `.stockai` links to the main
-   checkout; scoring, findings 8, 9, 13, 14), with tests and its own Opus check. Fresh copy per planting.
-4. Runs: 24 builds, 48 fault runs. No production, no push of StockAgent for them.
+**Next: the run driver** (in `autopilot/`, the harness repo), with tests and its own Opus check:
+- arms A, B, C and the pass rule: [EFF-50.md](EFF-50.md), "Step 3" and step 2's rule; the packet, and the names prompt;
+- first check's table there, finding 2: `.stockai` in a copy links to the main checkout (hidden tests, unfaulted code,
+  `story/` branches are readable): copy the venv or deny reads, neutral prompt, scan each transcript;
+- findings 8 (disagreeing faults run twice more), 9 to 15 (scoring, one commit, `git clean`, FIX-041's conftest fixture,
+  fault runs' cost stated, C's check effort xhigh); a fresh copy per planting.
 
-Read first: `autopilot/bench.py`, `bench_tasks.py`, and `replay.py` lines 190-360 (session start and `watch`).
-An 8 KB leftover `~/bench-verify-vuxa3914` is the owner's to delete (the safety hook refused).
+Then the runs: 24 builds, 48 fault runs. No production; no StockAgent push for them.
+
+Read first: `autopilot/bench.py`, `bench_tasks.py`, and `replay.py` lines 130-360 (facts, copy, session start, `watch`).

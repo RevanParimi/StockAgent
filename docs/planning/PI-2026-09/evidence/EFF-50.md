@@ -209,3 +209,28 @@ ended the phase), and **no run may start before 1 to 5**.
 the old expectation 014-b still returns; unused leftovers of the removed tests (047 `_FUNNEL`, 055 `analysis_given`, 014
 `_refresh(api=)`); 059-b's rule stays stated in the carried TECHNICAL_DESIGN; 014's accepted design still lists the fixed
 fault (a doc nit every review of it can find).
+
+## Step 3, part 3: the second check's fixes (autopilot `1217-0917-p5`, 17 Dec 2026, Sonnet 5.5 at high)
+
+Harness repo `40b8f4d` (base `8ad9eec`, pushed; nothing of the app changed). No bench session has run.
+
+| # | fixed by |
+|---|---|
+| 1 | `src/X` is imported as `X`, so `backend.shared...` tests are carried |
+| 2 | 014-b also rewrites `symbol_net`'s docstring: no example of the input it gets wrong |
+| 3 | both map pages get the regenerated model (`write_pages`); `verify` fails a page that keeps another (`stale_pages`) |
+| 4 | nothing is staged before the copy's one commit (the generator lists untracked files), so no unfaulted blob is stored |
+| 5 | only `Test*` classes count; **differs from the check:** a changed test file that is not Python makes the commit "not a task" (keeping it would carry the story's new tests; none of the 8 tasks has one) |
+| 6 | a tiny generator, guard and pages in the test repository; `plant`'s docstring reworded |
+
+**Third Opus check** (fresh subagent, Opus at xhigh, read only): **accept with fixes**, 1 to 6 closed; each new test fails
+with its fix undone, and no planted copy was found to show the unfaulted code. Fixed after it, each with its test: the guard
+fixture was never run and `verify`'s page check had no test (one low and one partial finding); a page now writes `10` for
+`10.0`, as the build does. A comment notes that a `unittest.TestCase` of another name would not be cut (none today).
+
+**Tests:** `python3 -m unittest tests.test_bench` 25 OK. `bench.py verify` on the committed code (about 50 minutes, no model
+call): 8 tasks and 16 faults sound.
+
+**Next:** the run driver, with the first check's findings 2, 8, 9, 13 and 14 (and 10 to 12, 15 as they apply).
+
+**Left on the box:** `~/bench-verify-vuxa3914` (8 KB, from part 2; the safety hook refused its removal): yours to delete.

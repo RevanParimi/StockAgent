@@ -266,3 +266,33 @@ leaves the verdict open: it is looked at by hand and the decision recorded befor
 **Trial (uncounted, fault 046-a, arm C):** it never made a model call: naming the default account folder in
 `CLAUDE_CONFIG_DIR` starts Claude Code's first run, which waits at the theme picker. Ended by hand, clean-up complete, the real
 checkout untouched. Fixed (the variable is left out for account a, as the runner does), with a test; **not yet tried live**.
+
+## Step 3, part 5: the check of the fixes and the first live trial (autopilot `1217-1045-p7`, 17 Dec 2026, Sonnet 5.5 at high)
+
+Harness `1e20b7b` (the driver) and `188124b`, pushed. Nothing of the app changed. No counted run.
+
+**Opus check** (fresh subagent, Opus at xhigh, read only): **accept with fixes**; 1 to 5 before any counted run. Each fix had its
+test first (12 failed, then passed):
+
+| # | finding | fix |
+|---|---|---|
+| 1 | a start stuck at a dialog used up a slot's attempts with no model call | a `crash` or `stalled` run with 0 calls is not an attempt |
+| 2 | a reviewer's bare "DONE" ended the session, and the paid run was redone | review sessions end only on a verdict and are nudged for one |
+| 3 | a failed or hung packet redid the paid build, in B and C only | the packet says it failed; a hung check is written into it; `packet_failed` on the row |
+| 4 | other sessions' `/tmp` records and `/proc` could be read unseen | each run has its own `CLAUDE_CODE_TMPDIR`; all `/tmp/claude-*`, searches from `/tmp` and most of `/proc` refused |
+| 5 | a question or plan dialog stalled a run | those tools are off in every arm |
+| 7-10, 12, 14, 15 | pushes in redone runs, `Monitor`, arm A saw the packet script, unpriced calls, Claude Code's version, a limit with no failure hook, small guard holes | fixed; an arm with an unpriced call does not pass |
+
+Item 6: `next` runs for hours, so it is started in its own tmux session (the docstring has the line). **Follow-up read of the
+fixes: accept.** Left, low: the limit text matched is broad (a stall could read as a limit; `next` stops either way); a `ps` of
+a phase's command lines could exclude a run; `find /tmp/.` passes the guard. Item 11 (the copy is deleted after a harness
+error) as it was.
+
+**Limit of the bench, to say in the report:** a fault the fresh review finds but accepts with a follow-up counts as missed, in
+every arm (the pass rule was fixed before the runs and stays).
+
+**Trial (uncounted, fault 046-a, arm C):** ran end to end on account a: the trust dialog answered, 41 calls on Sonnet, 8 minutes,
+$1.60 at API prices, the planted fault found by the check and fixed, hidden tests pass, `CLAUDE_CODE_TMPDIR` holds the
+scratchpad and task outputs. It was excluded as "read outside the copy" wrongly: the transcript also keeps the model's raw
+tool calls (`api-request-blob`, no folder), judged from the run folder. Fixed with a test; the same transcript now reads 0.
+The Opus read of that fix: right. A decision-lane run has not been tried live.

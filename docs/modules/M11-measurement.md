@@ -44,8 +44,9 @@ direction label the scorecard rests on (1.4). Six things hold the rest together.
    (no move over 21%, a close every session; trigger `basis:closes`), for the idea lanes only: on 5 Dec it
    would grade all 38 such dive pairs and 323 screen pairs **[M, inferred for the rule]**.
 6. **Parts of the auditor are written and never run:** two of its four breach rules and two of its
-   five miss reasons can never fire, and a standing breach alerts again every night (55 times for
-   the hit-rate floor) **[C][M]**. **B-192, B-193.**
+   five miss reasons can never fire **[C]**; a standing breach alerted every night (55 times for
+   the hit-rate floor **[M]**) until ALERT-1, which tells it when it starts, changes or ends.
+   **B-192, B-193.**
 
 **What this deep dive found** (no code changed; of the findings, only B-190's label reaches a buy,
 through a known path that PR-048 removes):
@@ -57,7 +58,7 @@ through a known path that PR-048 removes):
 | **B-190** | The forecast-direction label (F02) and the price band, measured; the label still gates ADD buys (PR-048); the owner removed the cards that fix it |
 | **B-191** | The switch rule's non-overlapping sample counts calendar days against a horizon in sessions, so windows still overlap |
 | **B-192** | Two breach rules and two miss reasons named in config and the report can never fire |
-| **B-193** | Smaller: a standing breach alerts nightly; the alert lane is never scored; two labels say more than they know; scorecards are not in the backup |
+| **B-193** | Smaller: a standing breach alerted nightly (fixed, ALERT-1); the alert lane is never scored; two labels say more than they know; scorecards are not in the backup |
 | **FIX-049** (was B-34) | Stocks NSE lists nothing for get no idea grade |
 | B-20 (updated) | The search shadow's log grew about 9 MB in each of the last two weeks, half again the estimate |
 

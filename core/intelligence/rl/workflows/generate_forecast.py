@@ -728,7 +728,7 @@ def regenerate_envelope(
 
         max_per_month = getattr(settings, "RL_REFORECAST_MAX_PER_MONTH", 2)
         if envelope.reforecast_count >= max_per_month:
-            logger.warning(
+            logger.info(
                 "[regenerate_envelope] %s: reforecast cap reached (%d/%d) — skipping",
                 ticker, envelope.reforecast_count, max_per_month,
             )

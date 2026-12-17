@@ -175,6 +175,16 @@ def _save_json(path: Path, data: dict, *, keep: str = "") -> None:
         logger.warning("[watch-report] %s not written (non-fatal): %s", path.name, exc)
 
 
+def _miss_factors(today: date) -> dict:
+    """ALERT-1: the week's kept and dropped miss factors; {} when unreadable."""
+    try:
+        from core.intelligence.rl.agents.feedback_agent import miss_factor_counts
+        return miss_factor_counts(today)
+    except Exception as exc:
+        logger.warning("[watch-report] miss factor count unread (non-fatal): %s", exc)
+        return {}
+
+
 def _send(events: list, title: str) -> dict:
     """The report is an operator notice: the owner only (FIX-008)."""
     from core.delivery.alerts import emit_owner_alerts
@@ -190,6 +200,11 @@ def _any_user(sent: dict, state: str) -> bool:
 def _message(report: dict, today: date):
     from core.delivery.alerts import AlertEvent
     lines = "\n".join(r["line"] for r in report["watches"]) or "No other watch is open."
+    miss = report.get("miss_factors") or {}
+    total = miss.get("kept", 0) + miss.get("dropped", 0)
+    if total:
+        lines += (f"\nMiss factors dropped in 7 days: {miss['dropped']} of {total} "
+                  f"({miss['dropped'] / total:.0%})")
     counts = report["counts"]
     severity = "warning" if counts["failed"] or counts["past_deadline"] else "info"
     return AlertEvent(
@@ -227,6 +242,7 @@ def run_watch_report(now: datetime | None = None) -> dict:
         reported = dict(state.get("reported_passed") or {})
         results = {w.id: run_watch(w) for w in watches}
         report = build_report(watches, results, today, reported)
+        report["miss_factors"] = _miss_factors(today)
         delivered = queued = False
         if report["watches"] or report["passed_earlier"]:
             sent = _send([_message(report, today)], _TITLE)

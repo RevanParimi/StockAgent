@@ -561,7 +561,8 @@ shows `analyses_failed_today: 1`.
 ### Data health
 
 Every unified run writes one data-health row, to `data/logs/data_health.jsonl`
-and `telemetry.db`. Every section producer returns a typed result
+and `telemetry.db`. Only a hollow run is logged as a warning; a degraded one is
+an ordinary night, logged at INFO and kept in the row. Every section producer returns a typed result
 ([fetch_result.py](../services/data/context/fetch_result.py)): a status, the
 source, the as-of date of its newest datum, and a reason. The producer decides
 the status from its structured data, never from its sentence. A sentence such
@@ -4191,7 +4192,7 @@ its size. It changes nothing.
 
 | Layer | Current source and output |
 |---|---|
-| Calendar, offer and bids | [ipo.py](../services/data/fetchers/ipo.py), [ipo_offer.py](../services/data/fetchers/ipo_offer.py), [ipo_bids.py](../services/data/fetchers/ipo_bids.py): normalize and enrich issues. Failed refresh preserves previous cache with degraded/stale information. |
+| Calendar, offer and bids | [ipo.py](../services/data/fetchers/ipo.py), [ipo_offer.py](../services/data/fetchers/ipo_offer.py), [ipo_bids.py](../services/data/fetchers/ipo_bids.py): normalize and enrich issues. Failed refresh preserves previous cache with degraded/stale information. An issue's book is not asked before 10:00 IST on its first day: NSE answers with no total until it opens. |
 | Captured snapshots | [signals.py](../core/ipo/signals.py): observed refresh facts with hour/content deduplication; only a ladder that pass read itself, never the older copy a cache row carries. [velocity.py](../core/ipo/velocity.py): demand changes derived on read. |
 | Historical evidence | [history.py](../core/ipo/history.py), [outcomes.py](../core/ipo/outcomes.py), [report.py](../core/ipo/report.py): facts, realized curves and subscription-bucket summaries. |
 | P3 model and deep dive (dark) | [research.py](../core/ipo/research.py), [extract.py](../core/ipo/extract.py): browsed, corroborated Substance facts with source URLs. [hype.py](../core/ipo/hype.py), [substance.py](../core/ipo/substance.py), [verdict.py](../core/ipo/verdict.py): deterministic indices and the §3 verdict grid over captured and browsed facts. [deep_dive.py](../core/ipo/deep_dive.py): the 19:00 `ipo_deep_dive` sweep (T−1 research run, post-close re-read from cache) that writes to the append-only store in [verdicts.py](../core/ipo/verdicts.py). A closed issue is found by its cache row or, once NSE's lists drop its dates, by the capture ledger and its own verdicts, for 14 days. `core/ipo/final_book.py`: its row rests on a reading from 17:00 IST on the close day or on NSE's final book, read again once; with neither, nothing is stored and the next evening asks again. [narrate.py](../core/ipo/narrate.py): a sourced research note stored on that row, written by the bulk model from the SAME structured findings the indices read — the verdict is never passed to it, every number in the prose must appear in the findings, an advice/verdict vocabulary rejects it, and a rejected or failed note falls back to a deterministic template. **Writes only:** no verdict, index or quadrant reaches any surface until the `ipo_verdicts_visible_gate` milestone is judged on forward rows. |
@@ -4257,7 +4258,7 @@ All times are **Asia/Kolkata (IST)** defaults.
 | `atlas_cost_rollup` | Daily 23:15 | Cost aggregation; Atlas gate in handler. |
 | `atlas_retention` | Daily 23:20 | Retention; Atlas gate in handler. |
 | `data_backup_nightly` | Daily 23:30 | Archive with manifest, restore drill, local rotation, encrypted off-site copy when configured; nothing is emailed; the status feeds the watchdog (section 10). |
-| `audit_nightly` | Daily 23:45 | Matured outcome grading/breach reports; audit gate. Then each idea and holding graded so far against the index of companies its size (NSE's index lists weekly and the closes it lacks, about a call per index a night; section 7). |
+| `audit_nightly` | Daily 23:45 | Matured outcome grading/breach reports; audit gate. A breach is told when it starts, when it changes (its severity, or its figure moved a step: hit rate 5 points, lag 5pp, news-blind 10 points, spread 1pp) and when it ends (a fifth of a step past its limit), not every night; what was last told is in `data/audit_breach_state.json`, kept only for a message delivered or queued. Then each idea and holding graded so far against the index of companies its size (NSE's index lists weekly and the closes it lacks, about a call per index a night; section 7). |
 | `ledger_cleanup_weekly` | Monday 03:30 | Stale-lesson cleanup. |
 | `event_ingest_weekly` | Saturday 10:00 | Dossier events; event-ingest gate. |
 | `research_loop_weekly` | Saturday 11:00 | Open company questions; research-loop gate. |
@@ -5104,7 +5105,9 @@ its story, its `since` date (the deploy) and a `deadline`.
   eyes, 1 failed` (plus how many could not be read or are past their deadline),
   then one line for each open watch, failures and overdue ones first because a
   push shows only the first 1,500 characters. A passed watch is named in one
-  delivered report and then no more. A watch past its deadline asks for a
+  delivered report and then no more. The message also gives the share of miss
+  factors the last 7 days' daily reviews dropped as malformed
+  (`data/logs/miss_factors.jsonl`). A watch past its deadline asks for a
   decision: extend it with a reason, or close it. The same content is written to
   `data/ops/watch_report.json`. Both hold counts, dates and stock symbols only,
   never an account id, an email address or a line from a data file.

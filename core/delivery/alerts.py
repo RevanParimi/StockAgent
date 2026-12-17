@@ -412,7 +412,8 @@ def emit_alerts(
                     rec["retry"] = True
                 fh.write(json.dumps(rec) + "\n")
         return {"emitted": len(uniq), "delivered": delivered, "queued": queued,
-                "kinds": sorted({e.kind for e in uniq})}
+                "kinds": sorted({e.kind for e in uniq}),
+                **({"outbox_ids": list(outcome.get("row_ids") or [])} if queued else {})}
     except Exception as exc:
         logger.warning("[alerts] emit failed (non-fatal): %s", exc)
         return {"emitted": 0, "error": str(exc)}

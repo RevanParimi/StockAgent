@@ -26,7 +26,7 @@ import json
 import logging
 import re
 import time
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 from openai import APIError, APITimeoutError, RateLimitError
@@ -72,6 +72,47 @@ _FEEDBACK_TEMPERATURE = 0.3
 # drove PromptEnhancer to generate search queries about parse errors.
 # Shared with scripts/clean_ledger_errors.py — keep the two in sync.
 VALID_MISS_FACTOR_RE = re.compile(r"[a-z0-9][a-z0-9_&]{2,39}")
+
+
+# ALERT-1: a dropped factor is a bad model answer handled as it should be, so it is
+# counted, not warned; the Sunday report gives the share.
+_MISS_FACTOR_LOG = Path("data") / "logs" / "miss_factors.jsonl"
+
+
+def record_miss_factors(kept: int, dropped: int) -> None:
+    """One line per review that named any miss factor. Never raises."""
+    if not kept and not dropped:
+        return
+    try:
+        _MISS_FACTOR_LOG.parent.mkdir(parents=True, exist_ok=True)
+        with open(_MISS_FACTOR_LOG, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps({"date": date.today().isoformat(),
+                                 "kept": kept, "dropped": dropped}) + "\n")
+    except OSError as exc:
+        logger.warning("[FeedbackAgent] miss factor count not written (non-fatal): %s", exc)
+
+
+def miss_factor_counts(today: date, days: int = 7) -> dict[str, int]:
+    """Kept and dropped miss factors over the `days` ending `today`."""
+    totals = {"kept": 0, "dropped": 0}
+    first = (today - timedelta(days=days - 1)).isoformat()
+    try:
+        lines = _MISS_FACTOR_LOG.read_text(encoding="utf-8").splitlines()
+    except FileNotFoundError:
+        return totals
+    except (OSError, ValueError) as exc:
+        logger.warning("[FeedbackAgent] miss factor count unread (non-fatal): %s", exc)
+        return totals
+    for line in lines:
+        try:
+            rec = json.loads(line)
+            if first <= rec["date"] <= today.isoformat():
+                kept, dropped = int(rec["kept"]), int(rec["dropped"])
+                totals["kept"] += kept
+                totals["dropped"] += dropped
+        except (ValueError, KeyError, TypeError):
+            continue
+    return totals
 
 
 def classify_direction(actual: float, predicted: float) -> str:
@@ -581,6 +622,7 @@ class FeedbackAgent:
                 new_id, raw.pattern, raw.scope,
             )
 
+        dropped = 0
         for factor in output.missed_factors:
             key = factor.strip().replace(" ", "_").replace("-", "_").lower()[:40]
             if not VALID_MISS_FACTOR_RE.fullmatch(key):
@@ -588,12 +630,14 @@ class FeedbackAgent:
                 # (colons, punctuation, error-shaped strings). Miss factors
                 # must look like real market-factor slugs or they get dropped
                 # loudly instead of poisoning the ledger.
-                logger.warning(
+                logger.info(
                     "[FeedbackAgent] Dropping malformed miss factor %r "
                     "(slug %r fails validation)", factor, key,
                 )
+                dropped += 1
                 continue
             ledger.increment_miss(key)
+        record_miss_factors(len(output.missed_factors) - dropped, dropped)
 
         ledger.last_updated = today_str
         return ledger, lesson_ids

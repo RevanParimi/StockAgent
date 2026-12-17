@@ -371,7 +371,9 @@ def test_no_second_try_after_a_resend_request_that_got_no_answer(
     assert [(r["status"], r["attempts"]) for r in _rows()] == [("dead", 1), ("dead", 5)]
     assert _emit(wire) == ({"emitted": 0} if may_have_gone else
                            {"emitted": 1, "delivered": False, "queued": True,
-                            "kinds": ["advisor_exit"]})
+                            "kinds": ["advisor_exit"],
+                            # ALERT-1: a queued send also names its rows
+                            "outbox_ids": [3, 4]})
 
 
 def test_a_queued_watch_report_names_its_passed_watch_once(tmp_path, monkeypatch):

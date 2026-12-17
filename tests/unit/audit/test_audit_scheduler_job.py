@@ -30,6 +30,18 @@ def test_job_grades_then_evaluates_then_emits():
     assert e.call_count == 1 and m.call_count == 1
 
 
+def test_a_night_with_no_breach_still_tells_what_ended():
+    """ALERT-1: the breach check runs every night, or an ended breach is never told."""
+    s = _scheduler()
+    report = {"verdict": "PROVEN", "min_n": 30, "hit_rate": {"60": {"n": 700, "value": 0.5}}}
+    with patch.object(sched, "grade_due", return_value={"graded": 0, "lanes": {}}), \
+         patch.object(sched, "build_audit_report", return_value=report), \
+         patch.object(sched, "emit_breaches", return_value={"emitted": 1}) as m:
+        s._audit_nightly_job()
+    m.assert_called_once_with([], sched.readings(report))
+    assert "min_hit_rate_60d" in m.call_args.args[1]
+
+
 def test_job_never_raises_when_grading_fails():
     s = _scheduler()
     with patch.object(sched, "grade_due", side_effect=RuntimeError("prices down")), \

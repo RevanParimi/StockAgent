@@ -19,6 +19,7 @@ import re
 import tempfile
 from datetime import date as _date
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 from services.data.fetchers.ipo_bids import fetch_bid_ladder
 from services.data.stores.source_health import record_source_result
@@ -191,6 +192,11 @@ def _carry_forward(rec: dict, previous: dict | None, *,
                 rec["total_x_nse_only"] = bool(prior.get("total_x_nse_only", False))
 
 
+def _ist_now() -> datetime:
+    """Seam for tests."""
+    return datetime.now(ZoneInfo("Asia/Kolkata"))
+
+
 def _enrich_open_issues(rows: list[dict], on: _date,
                         previous: dict | None = None) -> dict:
     """Attach the bid ladder to issues whose window is OPEN, in place.
@@ -216,8 +222,13 @@ def _enrich_open_issues(rows: list[dict], on: _date,
         return {**counts, "enabled": False}
 
     budget = int(getattr(settings, "IPO_MAX_LADDER_FETCHES", 10))
+    now = _ist_now()
+    # B-300: an issue's book opens at 10:00 IST on its first day; asked before,
+    # NSE answers with no total, which counts as a failed source.
+    not_yet = now.date().isoformat() if now.date() == on and now.hour < 10 else None
     for rec in rows:
-        if issue_state(rec, on) != "open" or budget <= 0:
+        if (issue_state(rec, on) != "open" or budget <= 0
+                or (not_yet and rec.get("issue_start") == not_yet)):
             _carry_forward(rec, previous)
             continue
         counts["attempted"] += 1

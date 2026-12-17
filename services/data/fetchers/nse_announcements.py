@@ -202,6 +202,11 @@ def _matches_filter(value: str, keywords: list[str]) -> bool:
 # Pre-fetch
 # ---------------------------------------------------------------------------
 
+# ALERT-1: one NSE timeout is ordinary (Serper stands in); a second in a row warns.
+# A count per process, so a redeploy or a success starts again.
+_timeouts_in_a_row = 0
+
+
 def prefetch_nse_data(ticker: str) -> dict:
     """
     Pre-fetch announcements, board meetings, and corporate actions from NseIndiaApi.
@@ -231,6 +236,7 @@ def prefetch_nse_data(ticker: str) -> dict:
         "error": None,
     }
 
+    global _timeouts_in_a_row
     try:
         from nse import NSE
     except ImportError:
@@ -298,8 +304,15 @@ def prefetch_nse_data(ticker: str) -> dict:
             {k: v for k, v in result["key_mappings"].items() if v},
         )
 
+        _timeouts_in_a_row = 0
+
     except Exception as exc:
-        logger.warning(
+        level = logging.WARNING
+        if isinstance(exc, TimeoutError) or "Timeout" in type(exc).__name__:
+            _timeouts_in_a_row += 1
+            level = logging.INFO if _timeouts_in_a_row == 1 else logging.WARNING
+        logger.log(
+            level,
             "[NseIndiaApi] %s: prefetch failed — agents will use Serper-only: %s", ticker, exc
         )
         result["error"] = str(exc)

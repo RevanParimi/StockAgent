@@ -296,8 +296,8 @@ print) **[C]**.
 
 | Level | Lines worth searching for |
 |---|---|
-| INFO | `[daily_review] === <T> \| sector=... learning_mode=`, `Complete — <T>`, `[RegimeDetector] <day> \| ... →`, `Sticky regime: raw=`, `[preopen_check] severity=`, `[startup] Backfill` |
-| WARNING | `data gate — review skipped`, `[DossierCurator] non-fatal failure`, `[distill_dossier] LLM pass failed`, `[ThesisReviewer] JSON parse error`, `reforecast cap reached`, `did not answer`, `Dropping malformed miss factor` |
+| INFO | `[daily_review] === <T> \| sector=... learning_mode=`, `Complete — <T>`, `[RegimeDetector] <day> \| ... →`, `Sticky regime: raw=`, `[preopen_check] severity=`, `[startup] Backfill`, `reforecast cap reached`, `Dropping malformed miss factor` |
+| WARNING | `data gate — review skipped`, `[DossierCurator] non-fatal failure`, `[distill_dossier] LLM pass failed`, `[ThesisReviewer] JSON parse error`, `did not answer` |
 | ERROR | `[FeedbackAgent] LLM call failed` or `Unparseable`, `exceeds the ... absurd`, `[PredictionStore] Write failed` or `Archive failed` |
 
 **Warnings in 30 days** (`app_logs`) **[M]**:

@@ -45,7 +45,7 @@ from backend.shared.pipeline.no_analysis import AnalysisUnavailable
 from core.audit.outcomes import grade_due
 from core.audit.report import build_report as build_audit_report
 from core.audit.report import render_section as render_audit_section
-from core.audit.thresholds import emit_breaches, evaluate_breaches
+from core.audit.thresholds import emit_breaches, evaluate_breaches, readings
 from core.config import settings
 from services.scheduler.python.job_runs import (
     FAILED,
@@ -1674,10 +1674,11 @@ class AutomobileScheduler:
             if breaches:
                 logger.warning("[Scheduler] audit breaches: %s",
                                [b["rule"] for b in breaches])
-                emit_breaches(breaches)
             else:
                 logger.info("[Scheduler] audit verdict %s — no breaches",
                             report.get("verdict"))
+            # every night, breaches or not: one that ended is told too (ALERT-1)
+            emit_breaches(breaches, readings(report))
         except Exception as exc:
             breach_error = exc
             logger.warning("[Scheduler] audit breach check failed: %s", exc, exc_info=True)

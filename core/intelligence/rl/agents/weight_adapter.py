@@ -499,7 +499,7 @@ class WeightAdapter:
                     bias_penalty  = _MISS_STREAK_PENALTY * scale * penalty_multiplier * prop_scale * regime_scale
                     deltas[agent] += bias_penalty
                     if bias_penalty != 0.0:
-                        logger.warning(
+                        logger.info(
                             "[WeightAdapter] %s: bias_score=%.2f (type=%s, lag=%+d td, "
                             "prop_scale=%.2f, regime_scale=%.2f) → bias Δ%.3f",
                             agent, bias_score, todays_miss_type,

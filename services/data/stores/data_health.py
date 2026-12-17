@@ -364,7 +364,9 @@ def record_data_health(
     if record["essential_unusable"]:
         essential_note = ", essential unusable=" + ",".join(
             f"{n}:{s}" for n, s in record["essential_unusable"].items())
-    log = logger.warning if record["health"] != HEALTH_OK else logger.info
+    # A degraded run (some section not live) is an ordinary night and is kept in
+    # the data_health table; only a hollow one is a warning (ALERT-1).
+    log = logger.warning if record["health"] == HEALTH_HOLLOW else logger.info
     log(
         "[data_health] %s/%s %s — sections live=%d failed=%d empty=%d stale=%d "
         "fallback=%d unverified=%d n/a=%d, dimensions %d/%d%s%s",

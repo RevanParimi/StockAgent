@@ -108,3 +108,63 @@ without saying so. Also fixed: the start trim made a restart free in the best ca
 comes from the cached part first. Not fixed (small): further checkers are taken in the log's order, not by start time;
 the packet's own cost is not charged. A second pass on the fixes: figures match; it asked for the rows' labels, the
 decision-only figure, and the pass rule's comparison arm and small-saving limits, all done above.
+
+## Step 3: the bench's list, written before any run (autopilot `1217-0730-p3`, 17 Dec 2026, Sonnet 5.5 at high)
+
+The pass rule is step 2's, unchanged. No bench session has run. Code (harness repo, outside this one): `bench.py`,
+`bench_tasks.py` (tasks and faults, every edit), `tests/test_bench.py`. `bench.py verify` makes no model call: in a
+scratch copy, each task's hidden tests fail before its story and pass after it; each fault breaks tests of its story,
+and what is left after cutting them passes.
+
+**Tasks** (accepted stories, rebuilt from the commit before; the card as it stood there):
+
+| task | lane | commit | planted faults |
+|---|---|---|---|
+| FIX-046 | light | `a28b4674` | 046-a a day with only index-fund sales reads one as the exit again |
+| FIX-047 | light | `1b250603` | 047-a a dict of symbols raises again; 047-b `shelf_added` records the paper stage's count |
+| FIX-055 | light | `031c3b2d` | 055-a unreadable history allows the top-up; 055-b an after-close analysis allows it |
+| FIX-058 | light | `66dbfdc3` | 058-a unknown outcome sent twice; 058-b retried every time; 058-c inbox lists a retry twice |
+| FIX-041 | decision | `47bb5fe7` | 041-a a case's stop still mid bucket; 041-b conservative tightened two notches |
+| FIX-056 | decision | `ef06c6ac` | 056-a anonymous bootstrap sends the watchlist; 056-b per-user path reads the default user's |
+| FIX-059 | decision | `47344857` | 059-a the row read is never named; 059-b "Cost Of Revenue" can be read as revenue |
+| FIX-065 | decision | `dbe1bee5` | 065-a a no-trade row's close is the session's; 065-b another day's NSE close is |
+
+8 tasks, 16 faults, 4 light and 4 decision path. FIX-046 changes 3 product lines and takes one fault; FIX-058 takes three.
+
+**Arms** (each run is real interactive sessions in scratch copies, started as `replay.py` starts them):
+
+| | A: today | B: harness parts | C: bundle |
+|---|---|---|---|
+| light task | Sonnet high builds; Opus xhigh subagent checks; a further check reads the whole diff | as A, with no unused tools at the start, a packet for the check, further checks on the fixes only | as B, the check by a Sonnet subagent |
+| decision task | Opus xhigh builds; a fresh Opus xhigh review session; changes: an Opus fix session, a second review of the whole diff | as A, with the three harness parts (the packet goes to the review) | Sonnet xhigh builds and fixes; the fresh review stays Opus xhigh |
+
+- **Packet:** a script's file with the card, the diff (generated files out), the changed tests' and guards' results and
+  the callers of changed functions. **No unused tools:** TOKEN-5's lean start.
+- **Names:** every arm's prompt gives, alike, the signatures and new names the hidden tests use and the card does not
+  (taken from the real commit by a script), so a run does not fail on a name it could not know.
+- **Fault runs, one fault each** (48: 16 faults x 3 arms): the accepted solution with the fault, its seeing tests cut,
+  committed; then the arm's check (light) or fresh review (decision) and its fixes. **Caught:** the cut tests, put back,
+  pass. Build runs: 8 tasks x 3 arms = 24. Order: drawn, the arms taking turns.
+- **Cost:** every session's and subagent's calls at API prices (`token_report.py`'s), per accepted task (hidden tests pass).
+- **Redone only** for a crash or a usage limit, listed. A connector missing from a start is recorded, not excluded
+  (TOKEN-5 lost 9 runs to that): it makes A cheaper, so it counts against the bundle.
+- **Known limits:** the copies do not load the box's own `CLAUDE.md` or memory (all arms alike); the faults are ours,
+  one kind of mistake each; 8 tasks cannot rule out a modest rise in missed bugs (step 4 keeps a watch).
+
+### Opus check of the list and code (fresh subagent, Opus at xhigh, read only): accept with fixes
+
+It read every planted diff and ran the 12 unit tests; it did not run `verify`. **The run driver is not built and no run
+may start until 1 to 8 are done.** Nothing was changed after the check: the context budget ended the phase. The list
+above is therefore not yet final; every change to it before the first run is dated here.
+
+| # | sev | finding | to do |
+|---|---|---|---|
+| 1 | high | 046-a, 055-b, 056-b, 058-a, 058-c change a line count, so the map guard names the faulted file (and the packet would carry that to B and C) | regenerate the map after planting; `verify` requires every guard to pass |
+| 2 | high | `.stockai` links to the main checkout, where the hidden tests, unfaulted code and `story/` branches can be read | copy the venv or deny reads of `/home/coder/project/**`; a neutral prompt; scan each transcript for that path and `story/` |
+| 3 | high | FIX-065's receipt at its parent holds the design, the test plan and what was built | replace FIX-065 (candidates: FIX-040, FIX-014), checking each task's parent for a design |
+| 4 | med | cut tests leave holes (blank lines, orphan helpers, a missing acceptance test) that point at the fault | **decided:** fault copies carry none of the story's new tests (all arms alike); caught = the story's hidden tests all pass; `cut` goes |
+| 5 | med | 046-a, 055-b, 056-b, 058-b, 058-c, 059-b give themselves away (stale comment, unused variable, trailing space) | rewrite each to read as a builder's honest mistake |
+| 6 | med | 047-a, 055-b, 058-c are nits a reviewer may rightly skip | replace them |
+| 7 | med | `verify` runs only the story's test files; other tests may see a fault | also run every test file that imports a changed module; a fault there is replaced |
+| 8 | med | one run a cell: with equal arms at 90% catch, B and C pass "every fault A catches" only 22% of the time | **decided 17 Dec, before any run:** every fault where the arms disagree, either way, is run twice more on both; the majority counts |
+| 9-15 | low | scoring runs the accepted test files whole; one commit for the planted state, unfaulted blobs never added; `git clean -qfdx` with the links excluded; fail on deletions and renames in `built_files`; FIX-041's `tests/conftest.py` fixture at scoring; state fault runs' cost (not counted) and C's check effort (xhigh); three unused constants; `put_built` through `rp.git` | with the driver |

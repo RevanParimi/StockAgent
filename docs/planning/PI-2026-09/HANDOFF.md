@@ -1,9 +1,8 @@
-# Current handoff - 2026-12-17 (EFF-50 steps 1-2 done; PORT-UI-4 live)
+# Current handoff - 2026-12-17 (EFF-50 step 3 begun; PORT-UI-4 live)
 
-- **EFF-50, steps 1 and 2 of 5 done 17 Dec** ([receipt](evidence/EFF-50.md), [card](stories/EFF-50.md)): per accepted story at API prices
-  $11.03 median, $15.49 loaded. On paper the bundle saves 30 / 37 / 45% keeping Opus's fresh review (harness alone 10 to 21%):
-  50% is not likely, not ruled out, so the bench (step 3) follows. Mostly the LLM choice (Sonnet builds and checks). Say "stop
-  EFF-50" if under 50% is not worth a bench; silence goes on.
+- **EFF-50, steps 1-2 done and step 3 begun 17 Dec** ([receipt](evidence/EFF-50.md), [resume](evidence/EFF-50-resume.md)): $11.03 a story median;
+  on paper 30 / 37 / 45% saving, so the bench follows. 8 tasks, 16 planted faults listed; no run yet: the Opus check's fixes 1-8
+  come first. Say "stop EFF-50" if under 50% is not worth a bench; silence goes on.
 - **Triage of 16 Dec worked (autopilot `1216-1831-p1`), no P0, 5 causes, 1 noise:** hit-rate breach `5bc4aee61d`, error-backlog notice `3e81572b67` and
   new kinds of warning `208c9e1117`: ALERT-1 (not built yet; counts in its card); sector keys `7c508ae6b9`: B-13; noise: `866d9272eb`, the weekly
   off-site-copy reminder, by design until a bucket is set (B-7). From the same read: B-298 (errored agents left out of the score), B-299 (factor regime).

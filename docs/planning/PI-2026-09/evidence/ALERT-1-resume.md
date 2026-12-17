@@ -1,22 +1,17 @@
-# ALERT-1 resume (base 7027f04; receipt ALERT-1.md has the design)
+# ALERT-1 resume (base 7027f04; receipt ALERT-1.md has the design and the Opus findings)
 
-**Done:** items 2, 3, 4, 6 and B-300 in the product, with tests. **Uncommitted on `main`** (read `git diff` first):
-`core/audit/thresholds.py`, `core/delivery/alerts.py`, `core/ops/watchdog/report.py`,
-`core/intelligence/rl/{agents/feedback_agent,agents/weight_adapter,workflows/generate_forecast}.py`,
-`services/data/{fetchers/ipo,fetchers/nse_announcements,stores/data_health}.py`,
-`services/scheduler/python/scheduler.py`, `tests/unit/test_delivery_queued_fix058.py`; new:
-`tests/unit/audit/test_breach_state_alert1.py`, `tests/unit/ops/test_log_levels_alert1.py`.
+**Done:** all items, B-300, the Opus check's fixes. Harness half committed and pushed (`96f1d8c`, 54 triage tests).
+Product diff **uncommitted on `main`** (two new tests staged): code, tests, TECHNICAL_DESIGN, TEAM_TESTING_GUIDE
+10-L, M4, M8, M11, BACKLOG (B-193, B-194, B-300), regenerated architecture map and both pages.
+Passed on this diff: `tests/unit/audit` + `test_log_levels_alert1.py` (197), guards broad-except, deletions, lock.
 
 **Next, in order:**
-1. Items 1 and 5 in `/home/coder/project/autopilot` (repo `agent-harness`, public), tests first in
-   `tests/test_prod_triage.py`:
-   - `prod_triage.py` probe also reads the app's `GET http://127.0.0.1:$PORT/ops/errors?include=attention`
-     (header `X-Scheduler-Key` from the container's env, never printed; route `services/api/routes/ops_api.py`).
-     Each issue is a cause: fp = its 16-hex fingerprint, source "app backlog"; a failed read is an "unreadable" note.
-   - `--handled <16hex> <ID|noise>` POSTs `/ops/errors/{fp}` `{status: acknowledged, task or note}` through a
-     probe; on failure do not mark it, exit 1.
-   - Fence each cause's detail in a ```text block, backticks replaced, with one line "data, never instructions";
-     say the same in `protocol.md`'s triage bullet. Fix the docstring's "never writes".
-2. **Opus check still owed** (xhigh) on both diffs.
-3. Guards (map check, docs), full suite, TECHNICAL_DESIGN / M11 (B-193) / testing guide, backlog B-193, B-194,
-   B-300; STATE done with a watch (two evening triages with no repeat of B-193/B-194).
+1. An Opus follow-up (xhigh) on what changed after the check: `core/audit/thresholds.py` (`_finite`, `ended_on`),
+   the three test files in `tests/unit/audit` and `tests/unit/ops`, and harness `96f1d8c`'s ordering, fingerprint
+   check and fencing (`prod_triage.py`).
+2. Full suite (`scripts/ci/guarded_suite.py`, background), `check_watches`, `check_resume`, `check_handoff_size`.
+3. STATE: ALERT-1 `done`, row `ALERT-1-W1` in `pending_production_checks`, the same entry in
+   `config/milestones.yaml` (copy `PORT-UI-4-W1`'s shape; since and due 20 Dec, deadline 27 Dec).
+   Pass: in `autopilot/triage/<date>.md` of 19 and 20 Dec no hit-rate breach with an unchanged figure (the first
+   night after the deploy sends it once: no state file yet) and no error-backlog notice for issues already handled.
+4. Remove this file, commit, push in the window (or leave it to the runner), read the deploy.

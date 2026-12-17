@@ -2,9 +2,8 @@
 
 ## Now
 
-- **ALERT-1 is half built** ([resume](evidence/ALERT-1-resume.md), [receipt](evidence/ALERT-1.md)): the product half is in
-  the tree, **uncommitted on `main`** (related tests pass; no full suite yet). Next: the triage half in `autopilot/`, the
-  **Opus check (still owed)**, suite, records. Handed over at the context budget (`1218-0235-p5`).
+- **ALERT-1 is built, not yet accepted** ([resume](evidence/ALERT-1-resume.md), [receipt](evidence/ALERT-1.md)): Opus-checked,
+  fixes in; harness pushed, product diff **uncommitted on `main`**. Owed: Opus follow-up, full suite, watch.
 
 - **HARNESS-20 waits for your word** ([receipt](evidence/HARNESS-20.md)): a trimmed checker starts at 14.4K tokens
   against 33.2K (measured); whether it catches the same is not known, so the Opus check is unchanged. Proposal for the

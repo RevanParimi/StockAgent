@@ -28,6 +28,23 @@ Written first and seen failing: `tests/unit/audit/test_breach_state_alert1.py`,
 the related files; the one was `test_delivery_queued_fix058.py`'s exact return dict, updated for `outbox_ids`, then
 that file and the two new ones passed (53). **Not run yet:** the full suite, the guards, the Opus check.
 
+## Phase 2 (autopilot `1218-0318-p6`, 18 Dec, Sonnet; stopped at its context budget)
+
+- **Triage half (items 1, 5),** harness `96f1d8c`, pushed: the probe reads `GET /ops/errors?include=attention` inside
+  the container; `--handled` of a 16-hex cause acknowledges it in the app first (not marked here if refused, exit 1);
+  production text reaches a phase only in fenced blocks. Tests first (seen failing), 54 pass; evening tests 29 pass.
+- **Production, 18 Dec ~03:30 IST** (the card's item 1, under the beta grant, CLAUDE.md section 9): the read gave 5
+  issues needing attention, no notes; a mark of a made-up fingerprint got 404, so the route and key work and nothing
+  was marked. The read folds new log rows into the app's backlog. A real mark is first made by the next triage phase.
+- **Opus check** (xhigh, both diffs): accept with fixes. Fixed, tests first: backlog issues could push an alert past
+  the 30-cause cap for good; the every-night scheduler call had no test; a queued "ended" notice that died was lost;
+  a NaN figure read as a breach; the app's fingerprint was unchecked; notes and labels were unfenced; the send-path
+  test hid a repeat behind the same-day dedupe; the library's `TimeoutError` was untested.
+- **Not done on purpose:** B-193's other four points and B-194's 7-day re-raise (with its two wrong sentences in
+  `config.yaml` and `milestones.yaml`) stay in their rows; only the two nightly repeats are this card's. Pre-existing,
+  not changed: an alert cut by the 30-cause cap among ERROR causes is not listed again the same day.
+- **Owed:** an Opus follow-up on the fixes, the full suite, the watch and STATE.
+
 ## Still to do
 
 See [ALERT-1-resume.md](ALERT-1-resume.md).

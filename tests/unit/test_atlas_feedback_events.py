@@ -115,7 +115,8 @@ def test_feedback_endpoint_records_for_session_user(env, monkeypatch):
     c = TestClient(app, raise_server_exceptions=False)
     tok = c.post("/auth/signup", json={
         "email": "o@x.com", "password": "hunter2longer", "display_name": "O",
-        "invite_code": None, "remember_me": True, "consent": True}).json()["token"]
+        "invite_code": user_store.create_owner_token(),     # FIX-066
+        "remember_me": True, "consent": True}).json()["token"]
     _mk_user("primary")            # owner's atlas.db row (FK target)
     r = c.post("/ui/feedback",
                json={"symbol": "TCS", "action": "accepted", "verdict_shown": "BUY"},

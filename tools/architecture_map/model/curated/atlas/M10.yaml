@@ -71,19 +71,20 @@ chapters:
   M10.2:
     why:
       - "One server holds more than one person's book, so a request has to show who it is before it sees an account's data."
-      - "This part is the sign-up and sign-in, the two roles, the machine key and the daily quotas."
+      - "This part is the sign-up and sign-in, the two roles, the machine key, the sign-in limit, the password change and the daily quotas."
     example:
       title: Two made-up people sign up
       note: A scratch copy with sign-in required and an empty account file. Run on the real routes.
       steps:
-        - {step: First sign-up, text: "No invite is asked: the first account becomes the owner, with the default account id primary."}
+        - {step: First sign-up, text: "Without a code it is refused, even on an empty account file: being first does not make the owner."}
+        - {step: Owner code, text: "The operator makes a one-time code on the machine; with it the first person becomes the owner, with the default account id primary. The same code again is refused."}
         - {step: Second sign-up, text: "With no invite it is refused: an invite code is required."}
         - {step: Invite, text: "The owner makes a code, and with it the second person becomes a member."}
         - {step: Code again, text: "The same code a second time is refused, and no account is left behind: there are still two."}
-        - {step: Wrong password, text: "401, invalid email or password."}
+        - {step: Wrong password, text: "401, invalid email or password. After five, the next try waits 15 minutes (429), the right password too; then it signs in."}
         - {step: Sign out, text: "The session is removed; the old token then gets 401."}
       after:
-        - "If the account file were ever lost, the next person to sign up would become the owner of the book kept under primary (backlog B-180)."
+        - "If the account file were ever lost, nobody becomes the owner by signing up: the operator makes a new one-time code."
         - "With sign-in switched off, a request with no token acts as the owner and owner routes open to it."
     check:
       - q: Sign-in is switched off and someone sends an expired token. Do they get in as the owner?

@@ -402,7 +402,7 @@
     "services/data/stores/user_store.py",
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 501,
+   "lines": 502,
    "owner": "M9.3",
    "path": "core/delivery/alerts.py"
   },
@@ -2558,6 +2558,14 @@
   },
   {
    "imports": [
+    "services/data/stores/user_store.py"
+   ],
+   "lines": 43,
+   "owner": "M10.2",
+   "path": "scripts/ops/owner_token.py"
+  },
+  {
+   "imports": [
     "core/ops/error_backlog.py"
    ],
    "lines": 116,
@@ -2651,7 +2659,7 @@
     "src/backend/shared/schemas/audit.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 182,
+   "lines": 186,
    "owner": "M10.3",
    "path": "scripts/seed_fixture_ui.py"
   },
@@ -2680,7 +2688,7 @@
     "services/data/stores/log_store.py",
     "services/data/stores/user_store.py"
    ],
-   "lines": 226,
+   "lines": 294,
    "owner": "M10.2",
    "path": "services/api/auth.py"
   },
@@ -2738,7 +2746,7 @@
     "services/data/stores/atlas_store.py",
     "services/data/stores/user_store.py"
    ],
-   "lines": 147,
+   "lines": 199,
    "owner": "M10.2",
    "path": "services/api/routes/auth_api.py"
   },
@@ -2920,6 +2928,7 @@
     "core/intelligence/rl/workflows/generate_forecast.py",
     "core/intelligence/rl/workflows/review_outcomes.py",
     "core/portfolio/store.py",
+    "services/api/auth.py",
     "services/api/log_buffer.py",
     "services/api/routes/analyse.py",
     "services/api/routes/analytics.py",
@@ -2944,7 +2953,7 @@
     "services/scheduler/python/review_runs.py",
     "services/scheduler/python/scheduler.py"
    ],
-   "lines": 605,
+   "lines": 609,
    "owner": "M1.1",
    "path": "services/api/server.py"
   },
@@ -3445,7 +3454,7 @@
   },
   {
    "imports": [],
-   "lines": 318,
+   "lines": 501,
    "owner": "M10.2",
    "path": "services/data/stores/user_store.py"
   },
@@ -10112,7 +10121,10 @@
       "services/api/auth.py::get_current_user",
       "services/api/auth.py::require_owner",
       "services/api/auth.py::get_current_user_or_machine",
-      "services/api/auth.py::require_status_reader"
+      "services/api/auth.py::require_status_reader",
+      "services/api/auth.py::assert_sign_in_posture",
+      "services/data/stores/user_store.py::redeem_owner_token",
+      "services/data/stores/user_store.py::reserve_login_attempt"
      ],
      "config": [
       "auth.required",
@@ -10121,7 +10133,8 @@
      "files": [
       "services/api/auth.py",
       "services/api/routes/auth_api.py",
-      "services/data/stores/user_store.py"
+      "services/data/stores/user_store.py",
+      "scripts/ops/owner_token.py"
      ],
      "id": "M10.2",
      "logic": [
@@ -10167,10 +10180,27 @@
       {
        "children": [],
        "text": "quotas: chat questions a day per member; on-demand analyses a day; the owner is\nexempt"
+      },
+      {
+       "children": [],
+       "text": "start-up: production with auth.required off ─► the app refuses to start"
+      },
+      {
+       "children": [],
+       "text": "owner account: only from a one-time code (scripts/ops/owner_token.py: once, 60 min,\nwhile no owner exists), typed as the invite; the first sign-up is not the owner"
+      },
+      {
+       "children": [],
+       "text": "sign-in limit: 5 wrong passwords an account or 20 an address in 15 min ─► the next\ntry waits (429, Retry-After), the right password too; the wait ends by itself"
+      },
+      {
+       "children": [],
+       "text": "password change: POST /auth/password, a session and the old password; the account's\nother sessions end"
       }
      ],
      "name": "Identity and sign-in",
      "python_files": [
+      "scripts/ops/owner_token.py",
       "services/api/auth.py",
       "services/api/routes/auth_api.py",
       "services/data/stores/user_store.py"
@@ -11306,6 +11336,14 @@
   },
   {
    "file": "services/api/routes/auth_api.py",
+   "handler": "change_password",
+   "method": "POST",
+   "module": "M10.2",
+   "mounted": true,
+   "path": "/auth/password"
+  },
+  {
+   "file": "services/api/routes/auth_api.py",
    "handler": "signup",
    "method": "POST",
    "module": "M10.2",
@@ -11951,7 +11989,7 @@
   ]
  },
  "stamp": {
-  "commit": "d5b16c3acaf49d1b92f167359f43fdbf81821da7",
+  "commit": "3aad163109171c35e35821f94f5ed5e71341cd94",
   "uncommitted_code": true
  },
  "stores": [

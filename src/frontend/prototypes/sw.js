@@ -38,7 +38,9 @@
 // portfolio-compare.jsx); drop the cached screen and stylesheet without it.
 // v22 (PORT-UI-4): the Portfolio screen's "are the newer picks better than the Nifty?"; drop the
 // cached screen and stylesheet without it.
-const VERSION = 'v22';
+// v23 (FIX-066): Settings' "Change password" and the sign-in screen's own reason for a refused
+// code or a sign-in wait; drop the cached screens without them.
+const VERSION = 'v23';
 const SHELL_CACHE = `sa-shell-${VERSION}`;
 const RUNTIME_CACHE = `sa-runtime-${VERSION}`;
 

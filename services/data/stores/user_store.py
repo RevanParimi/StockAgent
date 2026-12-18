@@ -9,6 +9,11 @@ process-wide-connection pattern as chat_session_store. Portable SQL only
 Security notes: passwords are scrypt-hashed (stdlib, per-user salt); session
 tokens are stored SHA-256-hashed so a DB leak does not leak live sessions;
 verification uses constant-time comparison.
+
+FIX-066: the owner account is made only with a one-time token the operator
+mints (scripts/ops/owner_token.py), stored hashed like a session; and a
+sign-in limit counts wrong passwords per account and per address, under
+hashed keys, for a window that ends by itself.
 """
 from __future__ import annotations
 
@@ -16,6 +21,7 @@ import base64
 import hashlib
 import hmac
 import logging
+import math
 import secrets
 import sqlite3
 import threading
@@ -70,7 +76,31 @@ CREATE TABLE IF NOT EXISTS analyse_usage (
   runs      INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (user_id, day)
 );
+CREATE TABLE IF NOT EXISTS owner_tokens (
+  token_hash  TEXT PRIMARY KEY,
+  created_at  REAL NOT NULL,
+  expires_at  REAL NOT NULL,
+  used_by     TEXT,
+  used_at     REAL
+);
+CREATE TABLE IF NOT EXISTS login_failures (
+  scope  TEXT NOT NULL,
+  key    TEXT NOT NULL,
+  at     REAL NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_login_failures ON login_failures (scope, key, at);
 """
+
+# FIX-066: the owner's one-time token, and the sign-in limit.
+OWNER_TOKEN_PREFIX = "own_"
+OWNER_TOKEN_TTL_S = 60 * 60
+LOGIN_WINDOW_S = 15 * 60
+LOGIN_MAX_FAILS_ACCOUNT = 5       # wrong passwords for one account, from anywhere
+LOGIN_MAX_FAILS_ADDRESS = 20      # wrong passwords from one address, for any account
+
+
+class OwnerTokenRefused(Exception):
+    """The owner token is unknown, used or expired, or an owner exists."""
 
 
 def _now_epoch() -> float:
@@ -155,7 +185,10 @@ def create_user(email: str, password: str, display_name: str, *,
                  _now_iso(), _now_iso() if consent else ""))
             conn.commit()
         except sqlite3.IntegrityError as exc:
-            raise ValueError(f"email or user_id already registered") from exc
+            # Close the failed INSERT's transaction: left open on the shared
+            # connection, it would make the next BEGIN IMMEDIATE fail.
+            conn.rollback()
+            raise ValueError("email or user_id already registered") from exc
     row = conn.execute("SELECT * FROM users WHERE user_id=?", (uid,)).fetchone()
     return _row_to_user(row)
 
@@ -169,6 +202,26 @@ def verify_password(email: str, password: str) -> dict | None:
     if _check_password(password, stored) and row:
         return _row_to_user(row)
     return None
+
+
+def password_matches(user_id: str, password: str) -> bool:
+    row = _get_conn().execute("SELECT pw_hash FROM users WHERE user_id=?",
+                              (user_id,)).fetchone()
+    return row is not None and _check_password(password, row["pw_hash"])
+
+
+def set_password(user_id: str, password: str, *, keep_token: str | None) -> None:
+    """Replace the password and end every other session of the account: a
+    changed password signs the other devices out. `keep_token` is the raw
+    token of the session that asked, which stays signed in."""
+    pw_hash = _hash_password(password)
+    keep = _token_hash(keep_token) if keep_token else ""
+    conn = _get_conn()
+    with _lock:
+        conn.execute("UPDATE users SET pw_hash=? WHERE user_id=?", (pw_hash, user_id))
+        conn.execute("DELETE FROM sessions WHERE user_id=? AND token_hash<>?",
+                     (user_id, keep))
+        conn.commit()
 
 
 def count_users() -> int:
@@ -238,10 +291,14 @@ def revoke_session(raw_token: str) -> None:
 
 
 def sweep_expired_sessions() -> int:
+    """Expired sessions go; so do sign-in failures older than their window
+    (not counted: they are not sessions)."""
     conn = _get_conn()
     with _lock:
         cur = conn.execute("DELETE FROM sessions WHERE expires_at < ?",
                            (_now_epoch(),))
+        conn.execute("DELETE FROM login_failures WHERE at <= ?",
+                     (_now_epoch() - LOGIN_WINDOW_S,))
         conn.commit()
     return cur.rowcount
 
@@ -272,6 +329,132 @@ def consume_invite(code: str, used_by: str) -> bool:
             " WHERE code=? AND used_by IS NULL", (used_by, _now_iso(), code))
         conn.commit()
     return cur.rowcount == 1
+
+
+# -- the owner's one-time token (FIX-066) -------------------------------------
+# The owner account is never made by being the first signup: an empty or lost
+# users.db would otherwise hand the owner's id, and the book under it, to the
+# first visitor. The operator mints a token on the machine; it works once,
+# before it expires, and only while no owner exists.
+
+def _has_owner(conn: sqlite3.Connection) -> bool:
+    return conn.execute(
+        "SELECT 1 FROM users WHERE role='owner' LIMIT 1").fetchone() is not None
+
+
+def create_owner_token(ttl_s: float = OWNER_TOKEN_TTL_S) -> str:
+    """Mint a one-time owner token and return it; only its hash is stored.
+    Raises ValueError when an owner account exists."""
+    conn = _get_conn()
+    raw = OWNER_TOKEN_PREFIX + secrets.token_urlsafe(24)
+    now = _now_epoch()
+    with _lock:
+        if _has_owner(conn):
+            raise ValueError("an owner account exists")
+        conn.execute("INSERT INTO owner_tokens (token_hash, created_at, expires_at)"
+                     " VALUES (?,?,?)", (_token_hash(raw), now, now + ttl_s))
+        conn.commit()
+    return raw
+
+
+def redeem_owner_token(raw_token: str, email: str, password: str,
+                       display_name: str, *, user_id: str) -> dict:
+    """Make the owner account with a token, in one transaction: the token is
+    spent, no owner may exist, and the account is written, or nothing is.
+    Raises OwnerTokenRefused, or ValueError when the email or id is taken
+    (the token is then not spent)."""
+    email = email.strip().lower()
+    pw_hash = _hash_password(password)          # scrypt is slow: not under the lock
+    now = _now_epoch()
+    conn = _get_conn()
+    with _lock:
+        try:
+            # The UPDATE opens the write transaction, so a second process
+            # waits here until this one commits or rolls back.
+            spent = conn.execute(
+                "UPDATE owner_tokens SET used_by=?, used_at=? WHERE token_hash=?"
+                " AND used_by IS NULL AND expires_at > ?",
+                (user_id, now, _token_hash(raw_token or ""), now)).rowcount
+            if spent != 1:
+                raise OwnerTokenRefused("unknown, used or expired token")
+            if _has_owner(conn):
+                raise OwnerTokenRefused("an owner account exists")
+            conn.execute(
+                "INSERT INTO users (user_id, email, pw_hash, display_name,"
+                " role, created_at, consent_at) VALUES (?,?,?,?,?,?,?)",
+                (user_id, email, pw_hash, display_name, "owner",
+                 _now_iso(), _now_iso()))
+            conn.commit()
+        except sqlite3.IntegrityError as exc:
+            conn.rollback()
+            raise ValueError("email or user_id already registered") from exc
+        except BaseException:
+            conn.rollback()
+            raise
+    return get_user(user_id)
+
+
+# -- the sign-in limit (FIX-066) ----------------------------------------------
+# Wrong passwords are counted per account and per address over a sliding
+# window. At the cap the next try waits, the right password too, until the
+# oldest counted failure leaves the window: nobody is locked out for good.
+# Each attempt is counted as a failure before its password is checked and
+# released when it is right, so tries sent together cannot pass the cap
+# together. Keys are hashed: the table holds neither emails nor addresses.
+
+def _limit_key(scope: str, value: str) -> str:
+    return hashlib.sha256(f"{scope}:{value}".encode()).hexdigest()
+
+
+def reserve_login_attempt(email: str, address: str | None) -> tuple[int, list[int]]:
+    """Count one sign-in attempt for `email` (and `address`, when known).
+
+    Returns (wait_s, held): wait_s > 0 means the attempt is refused for that
+    many seconds and nothing was counted; otherwise `held` names the rows
+    counted, which release_login_attempt drops when the password is right."""
+    keys = [("account", _limit_key("account", email.strip().lower()),
+             LOGIN_MAX_FAILS_ACCOUNT)]
+    if address:
+        keys.append(("address", _limit_key("address", address), LOGIN_MAX_FAILS_ADDRESS))
+    now = _now_epoch()
+    conn = _get_conn()
+    with _lock:
+        if conn.in_transaction:              # never left open by this module; defensive
+            conn.commit()
+        conn.execute("BEGIN IMMEDIATE")      # one counter across both workers
+        try:
+            wait = 0.0
+            for scope, key, cap in keys:
+                ats = [r["at"] for r in conn.execute(
+                    "SELECT at FROM login_failures WHERE scope=? AND key=? AND at>?"
+                    " ORDER BY at", (scope, key, now - LOGIN_WINDOW_S))]
+                if len(ats) >= cap:
+                    wait = max(wait, ats[len(ats) - cap] + LOGIN_WINDOW_S - now)
+            if wait > 0:
+                conn.rollback()
+                return max(1, math.ceil(wait)), []
+            held = [conn.execute(
+                "INSERT INTO login_failures (scope, key, at) VALUES (?,?,?)",
+                (scope, key, now)).lastrowid for scope, key, _ in keys]
+            conn.execute("DELETE FROM login_failures WHERE at <= ?",
+                         (now - LOGIN_WINDOW_S,))
+            conn.commit()
+            return 0, held
+        except BaseException:
+            conn.rollback()
+            raise
+
+
+def release_login_attempt(email: str, held: list[int]) -> None:
+    """The password was right: the account's count starts again, and the
+    address loses only this attempt."""
+    conn = _get_conn()
+    with _lock:
+        conn.execute("DELETE FROM login_failures WHERE scope='account' AND key=?",
+                     (_limit_key("account", email.strip().lower()),))
+        conn.executemany("DELETE FROM login_failures WHERE rowid=?",
+                         [(rowid,) for rowid in held])
+        conn.commit()
 
 
 # -- chat quota --------------------------------------------------------------

@@ -22,8 +22,11 @@
  *
  * Usage:
  *   python scripts/seed_fixture_ui.py --data-dir .uidev-data
- *   PORTFOLIO_DATA_DIR=.uidev-data python -m uvicorn services.api.server:app --port 8001
+ *   env -u RAILWAY_ENVIRONMENT_NAME -u RAILWAY_ENVIRONMENT \
+ *     PORTFOLIO_DATA_DIR=.uidev-data python -m uvicorn services.api.server:app --port 8001
  *   node scripts/ui_responsive_audit.mjs --out .uidev-data/shots
+ * (`env -u`: the build box's own Railway environment is named production, where
+ * the app refuses to start with sign-in off; a local run is not production.)
  *
  * Fixture mode (PR-001): the app is opened with ?demo=1, so Today, Agents and
  * Portfolio render demo-fixtures.js's sample data whatever the server holds,

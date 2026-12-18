@@ -36,8 +36,14 @@ def _signup(client, email="me@x.com", invite=None, consent=True):
         "invite_code": invite, "remember_me": True, "consent": consent})
 
 
-def test_first_user_becomes_owner_primary_no_invite(client):
-    r = _signup(client)
+def _owner(client):
+    """The owner signs up with the operator's one-time code (FIX-066)."""
+    from services.data.stores import user_store
+    return _signup(client, invite=user_store.create_owner_token())
+
+
+def test_the_owner_code_makes_the_owner_primary(client):
+    r = _owner(client)
     assert r.status_code == 200
     body = r.json()
     assert body["user"]["user_id"] == "primary"
@@ -46,7 +52,7 @@ def test_first_user_becomes_owner_primary_no_invite(client):
 
 
 def test_second_user_needs_valid_invite(client):
-    tok = _signup(client).json()["token"]
+    tok = _owner(client).json()["token"]
     r = _signup(client, email="f@x.com", invite=None)
     assert r.status_code == 403
     inv = client.post("/auth/invites",
@@ -64,7 +70,7 @@ def test_consent_required(client):
 
 
 def test_login_logout_me(client):
-    _signup(client)
+    _owner(client)
     r = client.post("/auth/login", json={
         "email": "ME@x.com", "password": "hunter2longer", "remember_me": False})
     assert r.status_code == 200
@@ -76,7 +82,7 @@ def test_login_logout_me(client):
 
 
 def test_login_generic_401(client):
-    _signup(client)
+    _owner(client)
     for email, pw in [("me@x.com", "wrongpassword"), ("no@x.com", "hunter2longer")]:
         r = client.post("/auth/login", json={
             "email": email, "password": pw, "remember_me": False})
@@ -85,7 +91,7 @@ def test_login_generic_401(client):
 
 
 def test_invites_owner_only(client):
-    tok_owner = _signup(client).json()["token"]
+    tok_owner = _owner(client).json()["token"]
     inv = client.post("/auth/invites",
                       headers={"Authorization": f"Bearer {tok_owner}"}).json()["code"]
     tok_member = _signup(client, email="f@x.com", invite=inv).json()["token"]
@@ -98,7 +104,7 @@ def test_member_can_delete_account_owner_cannot(client, tmp_path, monkeypatch):
     from core.config import settings
     monkeypatch.setattr(settings, "PORTFOLIO_DATA_DIR", str(tmp_path / "pf"),
                         raising=False)
-    tok_owner = _signup(client).json()["token"]
+    tok_owner = _owner(client).json()["token"]
     inv = client.post("/auth/invites",
                       headers={"Authorization": f"Bearer {tok_owner}"}).json()["code"]
     tok_member = _signup(client, email="f@x.com", invite=inv).json()["token"]

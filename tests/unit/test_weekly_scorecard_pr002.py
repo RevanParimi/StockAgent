@@ -701,9 +701,11 @@ def auth_client(tmp_path, monkeypatch):
 
 
 def _signup(client):
+    from services.data.stores import user_store
     owner = client.post("/auth/signup", json={
         "email": "me@x.com", "password": "hunter2longer", "display_name": "O",
-        "invite_code": None, "remember_me": True, "consent": True}).json()["token"]
+        "invite_code": user_store.create_owner_token(),     # FIX-066
+        "remember_me": True, "consent": True}).json()["token"]
     code = client.post("/auth/invites",
                        headers={"Authorization": f"Bearer {owner}"}).json()["code"]
     member = client.post("/auth/signup", json={

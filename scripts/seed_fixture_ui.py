@@ -4,7 +4,11 @@ Writes SAVED artefacts only — nothing is rebuilt, so no LLM or Serper call is
 made (spec 2026-07-31 D8; the Serper counter is under validation). Usage:
 
     python scripts/seed_fixture_ui.py --data-dir .uidev-data
-    PORTFOLIO_DATA_DIR=.uidev-data python -m uvicorn services.api.server:app --port 8001
+    env -u RAILWAY_ENVIRONMENT_NAME -u RAILWAY_ENVIRONMENT \
+      PORTFOLIO_DATA_DIR=.uidev-data python -m uvicorn services.api.server:app --port 8001
+
+(`env -u`: the build box's own Railway environment is named production, where
+the app refuses to start with sign-in off; a local run is not production.)
 """
 from __future__ import annotations
 

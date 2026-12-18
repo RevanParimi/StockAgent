@@ -25,9 +25,11 @@ def client(tmp_path, monkeypatch):
 
 
 def _mk_member(client):
+    from services.data.stores import user_store
     tok_owner = client.post("/auth/signup", json={
         "email": "me@x.com", "password": "hunter2longer", "display_name": "O",
-        "invite_code": None, "remember_me": True, "consent": True}).json()["token"]
+        "invite_code": user_store.create_owner_token(),     # FIX-066
+        "remember_me": True, "consent": True}).json()["token"]
     inv = client.post("/auth/invites",
                       headers={"Authorization": f"Bearer {tok_owner}"}).json()["code"]
     tok_member = client.post("/auth/signup", json={

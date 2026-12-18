@@ -396,6 +396,10 @@ async def lifespan(app: FastAPI):
     # ── Startup ──────────────────────────────────────────────────────────────
     logger.info("[startup] === StockAgent startup sequence ===")
 
+    # FIX-066: production never starts with sign-in off (raises; nothing else runs)
+    from services.api.auth import assert_sign_in_posture
+    assert_sign_in_posture()
+
     # 0. Volume / data directory verification
     _log_volume_check()
     _log_api_usage_check()      # F4: monthly counter must survive redeploys

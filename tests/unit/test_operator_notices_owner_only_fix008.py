@@ -137,8 +137,8 @@ def _subscribe(user_id: str, *endpoints: str) -> None:
 
 @pytest.fixture()
 def accounts(wire):
-    """The production shape: the first signup is the owner under the default
-    portfolio id; an invited member; both with push on."""
+    """The production shape: the owner, made with the one-time code, under the
+    default portfolio id; an invited member; both with push on."""
     owner = user_store.create_user(OWNER_EMAIL, "pw-for-tests-1", "Owner", role="owner",
                                    user_id=settings.PORTFOLIO_DEFAULT_USER_ID)
     member = user_store.create_user(MEMBER_EMAIL, "pw-for-tests-1", "Member")

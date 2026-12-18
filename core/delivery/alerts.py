@@ -448,11 +448,12 @@ def owner_audience() -> list[str]:
     """Who receives OPERATOR notices (FIX-008): the owner account(s), never a
     member, whatever push subscriptions exist.
 
-    The first signup becomes the owner under PORTFOLIO_DEFAULT_USER_ID
-    (auth_api.signup), so this is normally that one id: a push to the owner's
-    devices and one email to the owner's address (resolve_recipient: the
-    account's own, or DELIVERY_EMAIL_TO when no account exists). With no owner
-    account (AUTH off, before the first signup) the default user is the owner.
+    The owner signs up with the operator's one-time code under
+    PORTFOLIO_DEFAULT_USER_ID (auth_api.signup), so this is normally that one
+    id: a push to the owner's devices and one email to the owner's address
+    (resolve_recipient: the account's own, or DELIVERY_EMAIL_TO when no account
+    exists). With no owner account (AUTH off, before the owner signs up) the
+    default user is the owner.
     A failed lookup falls back to the default user too: it narrows to the
     owner, never widens to everyone."""
     try:

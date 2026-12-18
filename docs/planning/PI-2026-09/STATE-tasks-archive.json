@@ -3123,6 +3123,13 @@
       "fields": {
         "production_verification_plan": "The evening triage after the deploy: B-193 and B-194 no longer repeat nightly."
       }
+    },
+    {
+      "id": "FIX-066",
+      "moved": "2026-12-18",
+      "fields": {
+        "production_verification_plan": "After the deploy: the app refuses to start in production without sign-in; a wrong-password burst is limited; a password change works for a signed-in user."
+      }
     }
   ]
 }

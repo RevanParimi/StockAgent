@@ -8,12 +8,13 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "FIX-066",
-  "next_task": "FIX-066",
-  "next_phase": "FIX-066 built and committed on story/FIX-066 (2e8bdde2, one commit on main 3aad1631): suite 10,696 + 62 browser passed, guards and proof pass; review_required. Next: a fresh-session review (Opus, xhigh; decision path) that reads the diff and code itself; on accept merge to main, records to done, push in the window. Then FIX-067, FIX-068. EFF-50 and HARNESS-20 wait on the owner. Push pending (next window Sat 19 Dec 00:10).",
+  "active_task": "FIX-067",
+  "next_task": "FIX-067",
+  "next_phase": "FIX-066 accepted by its fresh review (evidence/FIX-066-review.md), merged to main as fd9d75a1; low findings B-304; watch FIX-066-W1 after the deploy. Push pending (next window Sat 19 Dec 00:10): 3aad1631 to this records commit. Next: FIX-067 (light), then FIX-068. EFF-50 and HARNESS-20 wait on the owner.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "ALERT-1-W1", "story": "ALERT-1", "due_ist": "after two evening triages following the deploy that carries ALERT-1, from Sun 20 Dec 2026; deadline Sun 27 Dec 2026", "status": "pending", "check": "Read-only: autopilot/triage/<date>.md of 19 and 20 Dec (or the first two after the deploy). Pass: no hit-rate or conviction-spread breach alert with an unchanged figure (the first night after the deploy sends each standing breach once: no state file yet), and no error-backlog notice for issues already handled. Fail: a FIX card.", "trigger": "The first continue after 20 Dec 18:30 IST (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/ALERT-1.md (a 'Production' section) and STATE/HANDOFF"},
+    {"id": "FIX-066-W1", "story": "FIX-066", "due_ist": "after the push and deploy that carry FIX-066 (the 00:10 window of Sat 19 Dec at the earliest), clear of the jobs in KT section 9; deadline Sat 26 Dec 2026", "status": "pending", "check": "From the box against the public URL (evidence/FIX-066-review.md, 'Production verification'): /health up; POST /auth/signup with no code -> 403; six wrong sign-ins for a made-up example.invalid email -> the sixth 429; 21 wrong sign-ins on made-up emails -> the 22nd 429 (401: Railway names no visitor, B-304 (b) records the address limit off there); if 429, after 16 min the same 22 each with a made-up X-Forwarded-For changing every time -> the 22nd still 429. The owner signs in as before. Pass: all as written. Fail: a 401 on the spoofed step is a FIX card (B-304 (b)); the app not starting is a rollback and a FIX card.", "trigger": "The first continue after that deploy (writes only self-expiring sign-in failure rows; the owner's beta grant, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/FIX-066.md (a 'Production' section) and STATE/HANDOFF"},
     {"id": "PORT-UI-4-W1", "story": "PORT-UI-4", "due_ist": "after the deploy that carries PORT-UI-4, from Thu 17 Dec 2026; deadline Thu 24 Dec 2026", "status": "pending", "check": "Read-only: open the live Portfolio screen in a phone-size browser (390 px), tap \"Are the newer picks better than the Nifty?\", open a month, and read GET /portfolio/buys for counts, states and reasons only. Pass: the row opens with no error; the verdict is \"Too early to judge\" with a count while fewer than 30 buys made 30 sessions ago can be valued; each month and stock shows its result, the Nifty 50 and the points, or a named reason; a sold stock is listed with its sale date; no sideways scroll; `unpriced` is under a quarter of `n`, or each reason is read and named. Fail: a FIX card.", "trigger": "The first continue after that deploy (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/PORT-UI-4.md (a 'Production' section) and STATE/HANDOFF"},
     {"id": "PORT-UI-3-W1", "story": "PORT-UI-3", "due_ist": "after the deploy that carries PORT-UI-3 (the 00:10 window of Thu 17 Dec at the earliest), from Thu 17 Dec 2026; deadline Thu 24 Dec 2026", "status": "pending", "check": "Read-only: open the live Portfolio screen in a phone-size browser (390 px, UI-1's seed script or the installed phone check of FIX-062) and read GET /portfolio/performance for the `compare` block, counts and figures only. Pass: the first thing on the screen is the sentence \"N points behind/ahead of the Nifty 50\" with a value and the prices' date; the chart draws from 0% with an axis; the matrix shows you / Nifty 50 / Sensex / same size by 1W, 1M, 3M, start, each cell a return with the points, no sideways scroll; the last point of each line equals its matrix cell; no story id on the screen; the same-size row is a number or says why. The first open after the deploy is read by FIX-061-W1 (p50 under 2 s, B-285). Fail: a FIX card.", "trigger": "The first continue after that deploy (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/PORT-UI-3.md (a 'Production' section) and STATE/HANDOFF"},
     {"id": "B-103-W1", "story": "B-103", "due_ist": "Wed 30 Dec 2026 (the owner, 10 Dec 2026: \"check somewhere at 30 or 31st December\"); deadline Thu 31 Dec 2026 18:00 IST, before the 23:00 holiday refetch", "status": "pending", "check": "Read-only, at the owner's standing word (CLAUDE.md section 9): (a) has NSE published its 2027 trading holidays (nseindia.com holiday page or its API); (b) production's data/nse_holidays.json '2027' entry, by count of dates (6 = only the fixed national dates). Pass: the list is published and the decision-path card adding it to the built-in list (B-103's fix) is queued, or the file already holds the moveable dates. Not published by 31 Dec: record it, and B-103's 1 Jan trigger makes the card.", "trigger": "The owner, 10 Dec 2026, answering HANDOFF 'Waits for you'", "record_in": "docs/planning/PI-2026-09/BACKLOG.md (B-103)"},
@@ -4756,20 +4757,19 @@
       "points": 3,
       "priority": "P2",
       "scope": "planned",
-      "status": "review_required",
+      "status": "done",
+      "commit": "2e8bdde2 (story/FIX-066, on 3aad1631); merged to main as fd9d75a1",
       "origin": "The owner's inbox, 14 Dec 2026 (code review of 13-14 Dec, items 4 and the missing password change; brief part D), after ALERT-1. Filed from the owner's inbox on 14 Dec 2026 (autopilot 1214-1819-p9).",
       "depends_on": [],
       "lane": "decision path",
       "review_lane": "decision path: who can read or change an account's data; fresh-session review (AGENTS.md step 4)",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-066.md",
-      "review_receipt": null,
-      "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_started",
-        "evidence": null
-      },
+      "review_receipt": "docs/planning/PI-2026-09/evidence/FIX-066-review.md",
+      "reviewed_revision": "2e8bdde2 (digest c0c2fdbb against 3aad1631); merged to main as fd9d75a1, the code identical",
+      "routed_findings": ["B-304"],
+      "production_verification": {"status": "pending_deployment", "evidence": "Accepted 18 Dec, merged as fd9d75a1, push pending. Then FIX-066-W1: the app up with sign-in on, a signup without a code refused, wrong passwords limited per account and per address."},
       "blocked_reason": null,
-      "production_verification_plan": "After the deploy: the app refuses to start in production without sign-in; a wrong-password burst is limited; a password change works for a signed-in user."
+      "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
     {
       "id": "FIX-067",
@@ -6888,6 +6888,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-18", "event": "FIX-066 fresh review (autopilot 1218-0713-p10, Opus 5.5 at xhigh; decision path): accepted; digest c0c2fdbb verified; 484 focused tests and 2 browser tests passed, guards pass; a two-process probe held the cap (5 of 12) and made one owner of two codes; the real uvicorn refuses to start with sign-in off; production read AUTH_REQUIRED=true. Merged to main as fd9d75a1; low findings B-304; watch FIX-066-W1; resume file removed."},
     {"date": "2026-12-18", "event": "FIX-066 phase 2 (autopilot 1218-0622-p9, Opus 5.5 at xhigh; decision path): finished and self-reviewed the whole story diff; sw.js v23, docs, map and pages, LOG-2 allowlist; tests/hermetic.py drops the Railway environment names (the box is named production); guarded suite 10,696 + 62 browser passed, guards and proof pass; committed 2e8bdde2 on story/FIX-066; review_required."},
     {"date": "2026-12-18", "event": "FIX-066 phase 1 (autopilot 1218-0536-p8, Opus 5.5 at xhigh; decision path): one-time owner code, sign-in limit (5 per account, 20 per address, 15 min), password change, start-up refusal in production with sign-in off; 23 new unit tests and 2 browser tests failed first and pass; handed over at the context budget before docs, map, suite and commit; product diff uncommitted on story/FIX-066."},
     {"date": "2026-12-18", "event": "ALERT-1 DONE (a standing breach is told on start, change and end; ordinary events log at INFO; the triage reads and marks the app's error backlog), light lane, accepted without a fresh-session review after two Opus checks (autopilot 1218-0235-p5, 1218-0318-p6, 1218-0419-p7; Sonnet 5.5; evidence/ALERT-1.md): suite 10,673 + 62 browser passed; product 759bdb47, harness 96f1d8c and d919818; B-300 done, B-303 filed. Watch ALERT-1-W1."},

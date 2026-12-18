@@ -1,11 +1,11 @@
-# Current handoff - 2026-12-18 (FIX-066 waits for its fresh review; HARNESS-20 and EFF-50 held for your word)
+# Current handoff - 2026-12-18 (FIX-066 accepted, next FIX-067; HARNESS-20 and EFF-50 held for your word)
 
 ## Now
 
-- **FIX-066 built, review required** ([receipt](evidence/FIX-066.md) part "Phase 2"): one-time owner code, sign-in
-  limit, password change, start-up refusal; committed `2e8bdde2` on `story/FIX-066` (one commit on `3aad1631`); suite
-  10,696 + 62 browser passed, guards and proof pass. Next: a fresh-session review (Opus), then merge and push.
-- **Push pending** (next window Sat 19 Dec 00:10): `3aad1631` and this phase's records on `main`.
+- **FIX-066 is done** ([review](evidence/FIX-066-review.md), accepted 18 Dec by a fresh session): production refuses
+  to start with sign-in off, the owner only from a one-time code, a sign-in limit, a password change in Settings.
+  Merged `fd9d75a1`. After the deploy: watch `FIX-066-W1` (from Sat 19 Dec). Low findings: B-304. Next story: **FIX-067**.
+- **Push pending** (next window Sat 19 Dec 00:10): `3aad1631` to this phase's records on `main`, with FIX-066's merge.
 - **ALERT-1 is done** ([receipt](evidence/ALERT-1.md), `759bdb47`): a standing breach is told when it starts, changes or
   ends. Watch `ALERT-1-W1` (20 Dec). Low findings: B-303.
 - **At `origin/main`: `c612c3cd`, CI green** (read 18 Dec 05:49 IST).

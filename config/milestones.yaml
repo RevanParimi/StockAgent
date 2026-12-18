@@ -1056,6 +1056,16 @@ watches:
     deadline: 2026-12-27
     action: "STATE pending_production_checks, row ALERT-1-W1, has the check and the pass rule."
 
+  - id: FIX-066-W1
+    story: FIX-066
+    title: "Production starts with sign-in on, refuses a signup without a code, and limits wrong passwords"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-19
+    due: 2026-12-19
+    deadline: 2026-12-26
+    action: "STATE pending_production_checks, row FIX-066-W1, has the steps and the pass rule."
+
   - id: PORT-UI-4-W1
     story: PORT-UI-4
     title: "The newer-picks row opens on a phone-size browser, each buy beside the Nifty 50"

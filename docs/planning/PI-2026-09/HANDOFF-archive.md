@@ -7,6 +7,12 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 18 Dec 2026 with FIX-066's acceptance
+
+- **FIX-066 built, review required** ([receipt](evidence/FIX-066.md) part "Phase 2"): one-time owner code, sign-in
+  limit, password change, start-up refusal; committed `2e8bdde2` on `story/FIX-066` (one commit on `3aad1631`); suite
+  10,696 + 62 browser passed, guards and proof pass. Next: a fresh-session review (Opus), then merge and push.
+
 ## Moved 18 Dec 2026 with ALERT-1's acceptance: the triage entries of 16 and 17 Dec
 
 - **Triage of 17 Dec worked, no P0:** `1c20c1a842` bid-ladder alert: false (books open 10:00, asked at 08:00), B-300; `3e81572b67`

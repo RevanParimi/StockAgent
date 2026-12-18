@@ -10,15 +10,11 @@
   ends. Watch `ALERT-1-W1` (20 Dec). Low findings: B-303.
 - **At `origin/main`: `c612c3cd`, CI green** (read 18 Dec 05:49 IST).
 
-- **HARNESS-20 is running, on your go-ahead of 18 Dec** ([receipt](evidence/HARNESS-20.md) part 2, [resume](evidence/HARNESS-20-resume.md)):
-  `check_bench.py` (harness `7e3d12e`, pushed; Opus check fixed) asks today's check and the lean `checker` with the packet about each of the
-  16 planted faults; 32 runs, a stop at $300, pass rule written first. Its driver is the tmux `check-driver` (about 4 to 5 hours from 18 Dec
-  ~08:46 IST): **no suite and no push while it runs**. Next: wait for it, `check_bench.py report`, write the verdict (part 3); then **FIX-067**.
-  EFF-50's hold stays.
+- **HARNESS-20 is done, K passed** ([receipt](evidence/HARNESS-20.md) part 3): 16 of 16 planted faults both arms, the check 36.2% cheaper
+  ($27.31 against $42.79), $82.58 spent. **HARNESS-22** (adopt the `checker` and packet in the phase text; reviewed) is next after EFF-50.
 
-- **EFF-50 is blocked on you** ([receipt](evidence/EFF-50.md) part 9, [resume](evidence/EFF-50-resume.md)): no more bench runs until you have
-  gone over the about $380 estimate (54 runs) in a chat; the points to settle end part 9. The bench copies now hold the page builds' packages
-  (harness `f2cb7fc`).
+- **EFF-50's hold is lifted** (your word 18 Dec, after HARNESS-20 passed; [resume](evidence/EFF-50-resume.md)): the remaining runs are
+  planned again first, taking the passed brief as known; the next phase does that, then runs them (no suite, no push beside a driver).
 - **[HARNESS-21](evidence/HARNESS-21.md) done:** the trials are in `harness.db` ($72.23 so far); harness `8eb5faf`, pushed.
 - **FRESH-1 had no watch, so `main` was red** (`check_watches`) and tonight's push would have been held: `FRESH-1-R1` (rollout, due once the push is live, by 23 Dec) and `FRESH-1-W1` added.
 - **MODEL-1 widened 15 Dec** (your inbox; [card](stories/MODEL-1.md)): all three tiers to DeepSeek 1214, each behind its own gate (replay within mimo's noise);

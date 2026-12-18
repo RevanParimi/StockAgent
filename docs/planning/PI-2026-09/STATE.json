@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "HARNESS-20",
-  "next_task": "HARNESS-20",
-  "next_phase": "HARNESS-20 (owner's go-ahead 18 Dec): check_bench.py built and checked (harness 7e3d12e); its 32-run driver is running in tmux -L replay session check-driver. No suite, no push meanwhile. Next: read evidence/HARNESS-20-resume.md, wait for it, check_bench.py report, write the verdict (part 3). Then FIX-067, FIX-068. EFF-50 waits on the owner. Push pending (Sat 19 Dec 00:10).",
+  "active_task": "EFF-50",
+  "next_task": "EFF-50",
+  "next_phase": "EFF-50 (hold lifted by the owner 18 Dec; HARNESS-20 passed): read evidence/EFF-50-resume.md, plan the remaining runs again first taking the passed brief as known (fewer than 54, about $380 expected), then run them. Then HARNESS-22 (adopt checker + packet), FIX-067, FIX-068. Push pending (Sat 19 Dec 00:10).",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "ALERT-1-W1", "story": "ALERT-1", "due_ist": "after two evening triages following the deploy that carries ALERT-1, from Sun 20 Dec 2026; deadline Sun 27 Dec 2026", "status": "pending", "check": "Read-only: autopilot/triage/<date>.md of 19 and 20 Dec (or the first two after the deploy). Pass: no hit-rate or conviction-spread breach alert with an unchanged figure (the first night after the deploy sends each standing breach once: no state file yet), and no error-backlog notice for issues already handled. Fail: a FIX card.", "trigger": "The first continue after 20 Dec 18:30 IST (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/ALERT-1.md (a 'Production' section) and STATE/HANDOFF"},
@@ -4647,7 +4647,7 @@
       "points": 8,
       "priority": "P1",
       "scope": "planned",
-      "status": "blocked",
+      "status": "in_progress",
       "origin": "The owner's inbox, 16 Dec 2026 (\"EFF-50, one plan\"): goes before the ordinary StockAgent queue, a P0 still first. Filed by the evening triage (autopilot 1216-1831-p1).",
       "depends_on": [],
       "lane": "light",
@@ -4659,7 +4659,8 @@
         "status": "not_applicable",
         "evidence": null
       },
-      "blocked_reason": "Waits for the owner (inbox, 17 Dec 2026): buy no more EFF-50 bench runs until the owner has gone over the about $380 estimate (54 runs left) in a chat. Work that costs no bench runs goes on; the Atlas build packages are in the run copies (part 9). Other ready stories proceed.",
+      "blocked_reason": null,
+      "owner_go_ahead": "Chat, 18 Dec 2026: \"we can start eff-50 after harness 20 works\" (CLAUDE.md section 9). HARNESS-20 passed its rule (receipt part 3): the 17 Dec hold lifts; the remaining runs are planned again first, taking the passed brief as known.",
       "production_verification_plan": "None in the app: it changes the autopilot's workflow."
     },
     {
@@ -4692,19 +4693,42 @@
       "points": 3,
       "priority": "P1",
       "scope": "planned",
-      "status": "in_progress",
+      "status": "done",
       "origin": "The owner's inbox, 17 Dec 2026 (\"Ya sure\"), filed by autopilot 1217-1733-p9.",
       "depends_on": [],
       "lane": "light",
       "review_lane": "light: a harness change (no app code, no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/HARNESS-20.md",
+      "review_receipt": "docs/planning/PI-2026-09/evidence/HARNESS-20.md",
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "Box tooling; nothing deploys."
+      },
+      "owner_go_ahead": "Inbox, 18 Dec 2026: \"On harness-20 test, ya go ahead\" (check-only test, about $100 estimate, stops at 3x). K passed its rule (receipt part 3).",
+      "blocked_reason": null
+    },
+    {
+      "id": "HARNESS-22",
+      "title": "The Opus check starts from the checker agent and the packet",
+      "story": "docs/planning/PI-2026-09/stories/HARNESS-22.md",
+      "sprint": "routed",
+      "points": 2,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "HARNESS-20's pass (receipt part 3, 18 Dec 2026), filed by autopilot 1218-0848-p2.",
+      "depends_on": [],
+      "lane": "light",
+      "review_lane": "light: a harness rule-text change (no app code, no buy, sell, size, grade, ledger or access change); accepted in its own session after a fresh Opus read",
+      "implementation_receipt": null,
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
         "status": "not_applicable",
         "evidence": "Box tooling; nothing deploys."
       },
-      "owner_go_ahead": "Inbox, 18 Dec 2026: \"On harness-20 test, ya go ahead\" (check-only test, about $100 estimate, stops at 3x). EFF-50's bench hold stays."
+      "blocked_reason": null
     },
     {
       "id": "HARNESS-21",
@@ -6888,6 +6912,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-18", "event": "HARNESS-20 DONE: the check-only test passed its rule (autopilot 1218-0848-p2, Sonnet 5.5 at high; light): 32 runs, T and K each caught 16 of 16 planted faults, K's checks 36.2% cheaper ($27.31 against $42.79; start 9.9K against 42.4K tokens), no breach; $82.58 of the $300 stop. HARNESS-22 filed to adopt the checker and packet. EFF-50's hold lifted by the owner's word (CLAUDE.md section 9); its remaining runs are re-planned first. Receipt part 3."},
     {"date": "2026-12-18", "event": "FIX-066 fresh review (autopilot 1218-0713-p10, Opus 5.5 at xhigh; decision path): accepted; digest c0c2fdbb verified; 484 focused tests and 2 browser tests passed, guards pass; a two-process probe held the cap (5 of 12) and made one owner of two codes; the real uvicorn refuses to start with sign-in off; production read AUTH_REQUIRED=true. Merged to main as fd9d75a1; low findings B-304; watch FIX-066-W1; resume file removed."},
     {"date": "2026-12-18", "event": "FIX-066 phase 2 (autopilot 1218-0622-p9, Opus 5.5 at xhigh; decision path): finished and self-reviewed the whole story diff; sw.js v23, docs, map and pages, LOG-2 allowlist; tests/hermetic.py drops the Railway environment names (the box is named production); guarded suite 10,696 + 62 browser passed, guards and proof pass; committed 2e8bdde2 on story/FIX-066; review_required."},
     {"date": "2026-12-18", "event": "FIX-066 phase 1 (autopilot 1218-0536-p8, Opus 5.5 at xhigh; decision path): one-time owner code, sign-in limit (5 per account, 20 per address, 15 min), password change, start-up refusal in production with sign-in off; 23 new unit tests and 2 browser tests failed first and pass; handed over at the context budget before docs, map, suite and commit; product diff uncommitted on story/FIX-066."},

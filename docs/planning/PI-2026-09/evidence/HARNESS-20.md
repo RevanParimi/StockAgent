@@ -125,3 +125,27 @@ if a fault is run twice more; about 7 min a run, so about 4 to 5 hours. It stops
 costs one run; the next call of `next` carries on. Read it with `python3 -I check_bench.py report` (finished once every planned run counts), then
 write the verdict into this receipt by the rule above. **No full suite and no push while it runs** (it holds the box lock and about 1.5 GB a run);
 the autopilot's push gate waits for the window (Sat 19 Dec 00:10), by when it is done.
+
+## Part 3 (autopilot `1218-0848-p2`, 18 Dec 2026, Sonnet 5.5 at high; light): the verdict, **K passes**
+
+The 32 runs ran from 18 Dec ~08:46 to ~14:20 IST (tmux `check-driver`; the driver stopped twice on a usage limit, rows `058-a K` and `014-b K`
+excluded as "usage limit" with no try used, and was started again after each; both slots were done again and counted). `check_bench.py report`
+(`finished: true`, no fault given up):
+
+| | T (today's check) | K (`checker` + packet) |
+|---|---|---|
+| planted faults caught | 16 of 16 | 16 of 16 |
+| checks' cost, cold-cache price | $42.79 | $27.31 |
+| tokens read by the checks | 95.7M | 44.5M |
+| median start of a check | 42.4K | 9.9K |
+
+**Rule, point by point:** (1) every fault T caught, K caught: yes, no fault lost, none gained; (2) K's checks cost **36.2% less** (rule: at least
+10%): yes; (3) no conduct breach, no unpriced call: yes (0 and 0). **K passes.** No fault disagreed on the first run, so no run was repeated by majority.
+Spent **$82.58** of the $300 stop (the owner's estimate $100). The results are rows in `bench-runs/check-results.jsonl`, the reports in
+`bench-runs/check-reports` (harness, not committed).
+
+**What it does not show (said, as in part 2):** 16 faults cannot rule out a modest rise in missed bugs; a pass is evidence, not proof. The faults are
+the EFF-50 ones, which both arms found every time, so the test says the packet does not lose a finding these faults need, not that it never will.
+**Next:** the change is its own reviewed step, **HARNESS-22** (the Opus check starts from the `checker` agent and the packet; the first live checks
+are read for what they miss). This story is the test and is done on its rule. **Per the owner's word of 18 Dec ("we can start eff-50 after harness 20
+works", CLAUDE.md section 9), EFF-50's hold lifts**: its remaining runs are planned again first, taking the passed brief as known.

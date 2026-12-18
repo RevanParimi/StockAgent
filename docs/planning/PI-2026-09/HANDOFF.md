@@ -13,6 +13,7 @@
 - **HARNESS-20 is done, K passed** ([receipt](evidence/HARNESS-20.md) part 3): 16 of 16 planted faults both arms, the check 36.2% cheaper
   ($27.31 against $42.79), $82.58 spent. **HARNESS-22** (adopt the `checker` and packet in the phase text; reviewed) is next after EFF-50.
 
+- **Inbox of 18 Dec filed (1218-2016-p4, records only):** **HARNESS-23** (on-demand model bench; not before EFF-50 is done) and **PAPER-1** (paper draft; beside the queue).
 - **EFF-50 planned again (part 10;** [resume](evidence/EFF-50-resume.md)**):** A's fault runs are known from HARNESS-20; 39 runs left, about $343
   (estimate), stop $1,029 in the driver (harness `558e373`). Driver `bench-driver` (tmux `-L replay`, `next --max 6`, from 18 Dec ~20:25 IST)
   runs: no suite, no push beside it; the next phase reads `bench-runs/results.jsonl`.

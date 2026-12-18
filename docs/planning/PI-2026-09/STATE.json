@@ -10,7 +10,7 @@
   },
   "active_task": "EFF-50",
   "next_task": "EFF-50",
-  "next_phase": "EFF-50 (planned again, part 10; driver bench-driver running 39 runs, about $343, stop $1,029): read evidence/EFF-50-resume.md, check bench-runs/results.jsonl, then `next --max 6` chunks (no suite, no push beside it). Then HARNESS-22, FIX-067, FIX-068. Push pending (Sat 19 Dec 00:10).",
+  "next_phase": "EFF-50 (planned again, part 10; driver bench-driver running 39 runs, about $343, stop $1,029): read evidence/EFF-50-resume.md, check bench-runs/results.jsonl, then `next --max 6` chunks (no suite, no push beside it). Then HARNESS-22, PAPER-1 (beside), FIX-067, FIX-068; HARNESS-23 only after EFF-50. Push pending (Sat 19 Dec 00:10).",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "ALERT-1-W1", "story": "ALERT-1", "due_ist": "after two evening triages following the deploy that carries ALERT-1, from Sun 20 Dec 2026; deadline Sun 27 Dec 2026", "status": "pending", "check": "Read-only: autopilot/triage/<date>.md of 19 and 20 Dec (or the first two after the deploy). Pass: no hit-rate or conviction-spread breach alert with an unchanged figure (the first night after the deploy sends each standing breach once: no state file yet), and no error-backlog notice for issues already handled. Fail: a FIX card.", "trigger": "The first continue after 20 Dec 18:30 IST (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/ALERT-1.md (a 'Production' section) and STATE/HANDOFF"},
@@ -4731,6 +4731,50 @@
       "blocked_reason": null
     },
     {
+      "id": "HARNESS-23",
+      "title": "The on-demand model bench, built as a harness feature",
+      "story": "docs/planning/PI-2026-09/stories/HARNESS-23.md",
+      "sprint": "routed",
+      "points": 5,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 18 Dec 2026 (\"after eff-50 task complete, can we add this as the new one?\"), filed by autopilot 1218-2016-p4.",
+      "depends_on": ["EFF-50"],
+      "lane": "light",
+      "review_lane": "light: harness tooling (no app code, no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check of the code",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "Box tooling; nothing deploys."
+      },
+      "blocked_reason": "Not before EFF-50 is done (the owner, 18 Dec 2026)."
+    },
+    {
+      "id": "PAPER-1",
+      "title": "The first draft of the paper, and its experiment card",
+      "story": "docs/planning/PI-2026-09/stories/PAPER-1.md",
+      "sprint": "routed",
+      "points": 5,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 18 Dec 2026 (\"we need to start writing initial draft\"), filed by autopilot 1218-2016-p4.",
+      "depends_on": [],
+      "lane": "light",
+      "review_lane": "light: documents under paper/ (no code, no production); accepted in its own session after a fresh read",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "Documents only; nothing deploys."
+      },
+      "blocked_reason": null
+    },
+    {
       "id": "HARNESS-21",
       "title": "Every bench token shows in the harness log",
       "story": "docs/planning/PI-2026-09/stories/HARNESS-21.md",
@@ -7588,6 +7632,7 @@
     {"date": "2026-12-18", "event": "HARNESS-20 blocked on the owner (autopilot 1218-0048-p3, Sonnet 5.5 at high; light): a lean checker starts at 14.4K tokens against 33.2K (measured, probes $0.58); its catch rate is unproven and the proof runs share EFF-50's bench hold, so the check is unchanged. No code changed."},
     {"date": "2026-12-18", "event": "ALERT-1 phase 1 (autopilot 1218-0235-p5, Sonnet 5.5 at high; light): items 2, 3, 4, 6 and B-300 built with tests, uncommitted on main; handed over at the context budget before the triage half (items 1, 5), the Opus check and the suite. B-302 filed."},
     {"date": "2026-12-18", "event": "ALERT-1 phase 2 (autopilot 1218-0318-p6, Sonnet 5.5 at high; light): triage half built (harness 96f1d8c), Opus check accept with fixes, fixed; product diff uncommitted on main, follow-up check and full suite owed"},
-    {"date": "2026-12-18", "event": "HARNESS-20 phase 2 (autopilot 1218-0743-p1, Sonnet 5.5 at high; light): the owner's go-ahead (inbox) recorded; check_bench.py built (harness 7e3d12e, pushed), pass rule written first, Opus check findings fixed with tests first, two real trials ($3.42), the 32-run driver started in tmux (check-driver); verdict waits for it."}
+    {"date": "2026-12-18", "event": "HARNESS-20 phase 2 (autopilot 1218-0743-p1, Sonnet 5.5 at high; light): the owner's go-ahead (inbox) recorded; check_bench.py built (harness 7e3d12e, pushed), pass rule written first, Opus check findings fixed with tests first, two real trials ($3.42), the 32-run driver started in tmux (check-driver); verdict waits for it."},
+    {"date": "2026-12-18", "event": "Inbox of 18 Dec filed (autopilot 1218-2016-p4, records only): HARNESS-23 (the on-demand model bench as a harness feature; after EFF-50) and PAPER-1 (the paper's first draft and experiment card; beside the queue); the EFF-50 line was already taken (hold lifted, runs planned again, part 10)."}
   ]
 }

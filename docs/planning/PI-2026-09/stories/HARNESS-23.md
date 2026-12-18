@@ -1,0 +1,22 @@
+# HARNESS-23 — The on-demand model bench, built as a harness feature
+
+Priority: **P2** · Scope: **planned**, after EFF-50 is done · Estimate: **5 points** (provisional) · Lane: **light** (harness tooling in the
+`agent-harness` repository; no app code, no buy, sell, size, grade, ledger or access change). More than one phase.
+
+Status lives in [STATE.json](../STATE.json), not this card. Origin: the owner's inbox, 18 Dec 2026 ("after eff-50 task complete, can we add
+this as the new one?"), filed by autopilot 1218-2016-p4 (records only; nothing built). CLAUDE.md section 9 holds the order.
+
+## What to build
+
+Per the design in agent-harness `docs/MODEL-BENCH.md` (read it first): arms as data (a model, an effort, a harness setting), one command for
+any job and level (`bench compare --job … --a … --b … --level …`), small-job tasks for Haiku (triage, log grouping, summaries, document checks),
+one report shape, and its own tests. It runs when the owner asks, never on a schedule. The parts that exist (`bench_run.py`, `check_bench.py`,
+`bench_packet.py`, `token_report.py --cost`) are reused, not rewritten.
+
+## Done when
+
+- The pass rule is written before any run, by the design's template; the report says passed or failed against it.
+- A tested replay of HARNESS-20's check-only comparison through the new command gives the same verdict and cost within noise (no new paid
+  runs beyond a pilot; a pilot's cost is estimated and approved by the card's plan before it starts).
+- Every fix has a test that failed first (`autopilot.sh proof`). The harness suite for the touched files passes.
+- Not before EFF-50 is done (owner's order).

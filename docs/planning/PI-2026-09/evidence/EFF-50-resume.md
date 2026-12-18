@@ -8,7 +8,7 @@ finished and passed. One C miss on a fault is final (no rerun: A has no first ru
 
 **State:** no result since part 10: account a hit its 5-hour limit at 20:17 IST on 18 Dec (014-a C cut, resets 23:10).
 tmux `-L replay` session `bench-starter` (`autopilot/bench-runs/start-after.sh`) starts `bench-driver` (`next --max 6`) after the
-reset and after the night's push (at 02:00 without one); its lines are in `driver.log`. It stops by itself at a limit or a
+reset and after the night's push (or once the runner is gone; gives up at 06:00); its lines are in `driver.log`. It stops by itself at a limit or a
 harness fault; nothing restarts it. No suite and no push beside a driver.
 
 **Next:**

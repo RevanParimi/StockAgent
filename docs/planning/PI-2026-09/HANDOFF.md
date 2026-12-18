@@ -16,7 +16,7 @@
 - **Inbox of 18 Dec filed (1218-2016-p4, records only):** **HARNESS-23** (on-demand model bench; not before EFF-50 is done) and **PAPER-1** (paper draft; beside the queue).
 - **EFF-50 planned again (part 10;** [resume](evidence/EFF-50-resume.md)**):** 39 runs left, about $343 (estimate), stop $1,029. The driver
   stopped at account a's limit (18 Dec 20:17 IST); tmux `bench-starter` (`-L replay`) starts it again after 23:10 and tonight's
-  push (02:00 at the latest), `next --max 6`. No suite, no push beside it; the next phase reads `bench-runs/results.jsonl`.
+  push (or once the runner is gone), `next --max 6`. No suite, no push beside it; the next phase reads `bench-runs/results.jsonl`.
 - **Triage 18 Dec, 12 causes handled:** B-285 (fix not live yet: read `FIX-061-W1` after the push), B-253 (BANCOINDIA, 5), B-133, **B-306 new**
   (a cut miss analysis is discarded), ALERT-1, noise.
 - **[HARNESS-21](evidence/HARNESS-21.md) done:** the trials are in `harness.db` ($72.23 so far); harness `8eb5faf`, pushed.

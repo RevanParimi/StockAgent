@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-18 (FIX-066 accepted, next FIX-067; HARNESS-20 and EFF-50 held for your word)
+# Current handoff - 2026-12-18 (FIX-066 accepted; HARNESS-20's test running, then FIX-067; EFF-50 held for your word)
 
 ## Now
 
@@ -10,9 +10,11 @@
   ends. Watch `ALERT-1-W1` (20 Dec). Low findings: B-303.
 - **At `origin/main`: `c612c3cd`, CI green** (read 18 Dec 05:49 IST).
 
-- **HARNESS-20 waits for your word** ([receipt](evidence/HARNESS-20.md)): a trimmed checker starts at 14.4K tokens
-  against 33.2K (measured); whether it catches the same is not known, so the Opus check is unchanged. Proposal for the
-  bench chat: a check-only test with the packet, about $100 (estimate). Next story: **FIX-066**.
+- **HARNESS-20 is running, on your go-ahead of 18 Dec** ([receipt](evidence/HARNESS-20.md) part 2, [resume](evidence/HARNESS-20-resume.md)):
+  `check_bench.py` (harness `7e3d12e`, pushed; Opus check fixed) asks today's check and the lean `checker` with the packet about each of the
+  16 planted faults; 32 runs, a stop at $300, pass rule written first. Its driver is the tmux `check-driver` (about 4 to 5 hours from 18 Dec
+  ~08:46 IST): **no suite and no push while it runs**. Next: wait for it, `check_bench.py report`, write the verdict (part 3); then **FIX-067**.
+  EFF-50's hold stays.
 
 - **EFF-50 is blocked on you** ([receipt](evidence/EFF-50.md) part 9, [resume](evidence/EFF-50-resume.md)): no more bench runs until you have
   gone over the about $380 estimate (54 runs) in a chat; the points to settle end part 9. The bench copies now hold the page builds' packages

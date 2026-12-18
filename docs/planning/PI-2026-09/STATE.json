@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "FIX-067",
-  "next_task": "FIX-067",
-  "next_phase": "FIX-066 accepted by its fresh review (evidence/FIX-066-review.md), merged to main as fd9d75a1; low findings B-304; watch FIX-066-W1 after the deploy. Push pending (next window Sat 19 Dec 00:10): 3aad1631 to this records commit. Next: FIX-067 (light), then FIX-068. EFF-50 and HARNESS-20 wait on the owner.",
+  "active_task": "HARNESS-20",
+  "next_task": "HARNESS-20",
+  "next_phase": "HARNESS-20 (owner's go-ahead 18 Dec): check_bench.py built and checked (harness 7e3d12e); its 32-run driver is running in tmux -L replay session check-driver. No suite, no push meanwhile. Next: read evidence/HARNESS-20-resume.md, wait for it, check_bench.py report, write the verdict (part 3). Then FIX-067, FIX-068. EFF-50 waits on the owner. Push pending (Sat 19 Dec 00:10).",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "ALERT-1-W1", "story": "ALERT-1", "due_ist": "after two evening triages following the deploy that carries ALERT-1, from Sun 20 Dec 2026; deadline Sun 27 Dec 2026", "status": "pending", "check": "Read-only: autopilot/triage/<date>.md of 19 and 20 Dec (or the first two after the deploy). Pass: no hit-rate or conviction-spread breach alert with an unchanged figure (the first night after the deploy sends each standing breach once: no state file yet), and no error-backlog notice for issues already handled. Fail: a FIX card.", "trigger": "The first continue after 20 Dec 18:30 IST (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/ALERT-1.md (a 'Production' section) and STATE/HANDOFF"},
@@ -4692,7 +4692,7 @@
       "points": 3,
       "priority": "P1",
       "scope": "planned",
-      "status": "blocked",
+      "status": "in_progress",
       "origin": "The owner's inbox, 17 Dec 2026 (\"Ya sure\"), filed by autopilot 1217-1733-p9.",
       "depends_on": [],
       "lane": "light",
@@ -4704,7 +4704,7 @@
         "status": "not_applicable",
         "evidence": "Box tooling; nothing deploys."
       },
-      "blocked_reason": "Proof runs wait on the owner: EFF-50's bench hold (inbox, 17 Dec). The candidate check and its measured start are in evidence/HARNESS-20.md; today's check is unchanged."
+      "owner_go_ahead": "Inbox, 18 Dec 2026: \"On harness-20 test, ya go ahead\" (check-only test, about $100 estimate, stops at 3x). EFF-50's bench hold stays."
     },
     {
       "id": "HARNESS-21",
@@ -7561,6 +7561,7 @@
     {"date": "2026-12-17", "event": "HARNESS-19 done (autopilot 1217-2258-p2, Sonnet 5.5 at high; light): a phase waiting on live work outside its pane (bench driver, pgrep or PID wait) is neither reminded nor alerted, up to 6h; a woken session is not idle; a busy phase is looked at again. Harness 89465fe, pushed; 910 harness tests OK; Opus check accept with fixes, fixed, accept."},
     {"date": "2026-12-18", "event": "HARNESS-20 blocked on the owner (autopilot 1218-0048-p3, Sonnet 5.5 at high; light): a lean checker starts at 14.4K tokens against 33.2K (measured, probes $0.58); its catch rate is unproven and the proof runs share EFF-50's bench hold, so the check is unchanged. No code changed."},
     {"date": "2026-12-18", "event": "ALERT-1 phase 1 (autopilot 1218-0235-p5, Sonnet 5.5 at high; light): items 2, 3, 4, 6 and B-300 built with tests, uncommitted on main; handed over at the context budget before the triage half (items 1, 5), the Opus check and the suite. B-302 filed."},
-    {"date": "2026-12-18", "event": "ALERT-1 phase 2 (autopilot 1218-0318-p6, Sonnet 5.5 at high; light): triage half built (harness 96f1d8c), Opus check accept with fixes, fixed; product diff uncommitted on main, follow-up check and full suite owed"}
+    {"date": "2026-12-18", "event": "ALERT-1 phase 2 (autopilot 1218-0318-p6, Sonnet 5.5 at high; light): triage half built (harness 96f1d8c), Opus check accept with fixes, fixed; product diff uncommitted on main, follow-up check and full suite owed"},
+    {"date": "2026-12-18", "event": "HARNESS-20 phase 2 (autopilot 1218-0743-p1, Sonnet 5.5 at high; light): the owner's go-ahead (inbox) recorded; check_bench.py built (harness 7e3d12e, pushed), pass rule written first, Opus check findings fixed with tests first, two real trials ($3.42), the 32-run driver started in tmux (check-driver); verdict waits for it."}
   ]
 }

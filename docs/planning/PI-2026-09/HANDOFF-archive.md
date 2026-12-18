@@ -7,6 +7,11 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+- **HARNESS-20 waits for your word** ([receipt](evidence/HARNESS-20.md)): a trimmed checker starts at 14.4K tokens
+  against 33.2K (measured); whether it catches the same is not known, so the Opus check is unchanged. Proposal for the
+  bench chat: a check-only test with the packet, about $100 (estimate). Next story: **FIX-066**.
+
+
 ## Moved 18 Dec 2026 with FIX-066's acceptance
 
 - **FIX-066 built, review required** ([receipt](evidence/FIX-066.md) part "Phase 2"): one-time owner code, sign-in

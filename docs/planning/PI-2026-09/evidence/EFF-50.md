@@ -442,3 +442,42 @@ a check refusing every link passed (fixed: the run test has them); the error now
 - The analysis's "two thirds on scaffolding, because the fault copy has no tests" is not changed: carrying the story's
   tests would show the fault.
 - The $380 is not re-estimated: the saving from this fix (analysis: about $75 gross) is not measured.
+
+## Step 3, part 10: the remaining runs planned again, the passed brief as known (autopilot `1218-1945-p3`, 18 Dec 2026, Sonnet 5.5 at high)
+
+**Owner, 18 Dec:** "we can start eff-50 after harness 20 works" (CLAUDE.md section 9); HARNESS-20 passed its written rule ([receipt](HARNESS-20.md)
+part 3: 16 of 16 faults both arms, checks 36.2% cheaper). The remaining runs were planned again **before any run**; the rule's quality and saving conditions are unchanged.
+
+**What HARNESS-20 settles, and what it does not.** T (today's Opus check, no packet) is arm A's check; it caught 16 of 16. K (the `checker` agent with the packet) is the
+packet-fed Opus check; it also caught 16 of 16. So A's fault runs are **taken as known** and not bought again: the 16 `A` fault slots leave the plan (7 of them were
+still to run, one, 056-b, was counted). What it does **not** settle stays in the plan: C's Sonnet check on light faults, C's review-then-Sonnet-fix on decision faults, and
+all 24 builds (they measure the saving). B had no fault runs already.
+
+| | runs left | dollars (estimate, API prices) |
+|---|---|---|
+| 17 Dec plan (part 8) | 54 | about $380 |
+| now: 15 C fault runs (7 decision about $4.2, 8 light about $3) + 24 builds (about $12) | **39** | **about $343** |
+
+Only decision fault costs are measured; light faults and builds are estimates (part 8). The stop is 3x: **$1,029** over every paid row of `results.jsonl`
+($34.14 already in it), built into the driver (`ESTIMATE_USD`, `BUDGET_USD`, `run` and `next` exit 3 at the stop; HARNESS-4). Saved against the old plan: 15 runs, about $37 (estimate).
+
+**Built** (harness repo, `bench_run.py`, tests first, each seen failing): `known()` / `plan()` (A's fault slots out; `draw()` still draws all 56); `known_catches()`
+(HARNESS-20's T rows read as A's result, and **only if HARNESS-20 finished and passed on those rows**, `check_bench.verdict`; else nothing is known);
+`verdict(rows, known)` takes A's catch from them, and refuses to judge (`finished: false`, `no_fault_evidence`) if a fault has neither a run nor a known row for A or C;
+A's fix fields and C against A's `lost_fixes` read `null` (A fixed nothing in this plan). 177 tests of `test_bench_run`, `test_bench`, `test_check_bench`, `test_eff50` pass.
+
+**Opus check** (fresh subagent, Opus at xhigh, read only; 19 mutations of the code in a scratch copy, 14 caught): first cut (which also dropped C's decision fault runs, K standing for C's review)
+found: **high** K is not C's setup (the `checker` agent, a subagent of a Sonnet session; C's review is a fresh Opus session, and C's fix was no longer tested) -> **fixed by
+keeping all C fault runs**, so the only thing taken as known is T for A; **medium** `known_catches` did not require HARNESS-20 to have passed or finished, and read every row, not the latest
+per slot -> fixed (`check_bench.verdict` and `counted`), tests for a failed and an unfinished HARNESS-20; **medium** a test mirrored the code (its filters did not decide its result) -> rewritten so each filter decides;
+low `lost_fixes` always empty -> `null`. Left (low): the majority rerun on disagreement cannot fire (A has no first runs), so **one C miss on a fault is final** (and fails the rule, as the conservative side);
+the old excluded 014-a rows still show in `report`'s "done again" line; the parameter `known` shadows the function name. Weaknesses to read the result with: A's bar on decision faults is
+now T's ("named"), not "review asks for CHANGES and names it", which is easier for A and so harder, not easier, for C; HARNESS-20's faults are the same 16, found by both arms every time, so it shows
+the packet loses no finding these faults need, not that it never will; 056-b's three counted rows were made before the page-package fix (part 9) and compare with each other.
+**Second check** (the same reviewer, on the changed diff; 15 mutations, 13 caught): fixes held; **high**: the $1,029 stop was read only when `next` started, not before each
+run of a long `next --max N` (shown: 5 runs of $600 started) -> fixed, the stop is read before every run, test first (seen failing with the check removed); low: a trial's cost
+counted toward the stop (done, `checks.jsonl`); a test read the real trials file (fixed). **Third look** at that last diff: none left that blocks. Left (low): a regraded row's `usd` is counted twice
+(the stop comes early, never late), `grade_usd` is not counted (cents), no margin of one run's cost at the stop (a build is about $12 to $26).
+
+**Started:** the driver (tmux `-L replay`, `bench-driver`, `next --max 6`, 18 Dec ~20:25 IST); first run 014-a C. Nothing had reached the grader when this part was written.
+No StockAgent production; nothing pushed.

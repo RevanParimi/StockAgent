@@ -13,17 +13,17 @@
 - **HARNESS-20 is done, K passed** ([receipt](evidence/HARNESS-20.md) part 3): 16 of 16 planted faults both arms, the check 36.2% cheaper
   ($27.31 against $42.79), $82.58 spent. **HARNESS-22** (adopt the `checker` and packet in the phase text; reviewed) is next after EFF-50.
 
-- **EFF-50's hold is lifted** (your word 18 Dec, after HARNESS-20 passed; [resume](evidence/EFF-50-resume.md)): the remaining runs are
-  planned again first, taking the passed brief as known; the next phase does that, then runs them (no suite, no push beside a driver).
+- **EFF-50 planned again (part 10;** [resume](evidence/EFF-50-resume.md)**):** A's fault runs are known from HARNESS-20; 39 runs left, about $343
+  (estimate), stop $1,029 in the driver (harness `558e373`). Driver `bench-driver` (tmux `-L replay`, `next --max 6`, from 18 Dec ~20:25 IST)
+  runs: no suite, no push beside it; the next phase reads `bench-runs/results.jsonl`.
+- **Triage 18 Dec, 12 causes handled:** B-285 (fix not live yet: read `FIX-061-W1` after the push), B-253 (BANCOINDIA, 5), B-133, **B-306 new**
+  (a cut miss analysis is discarded), ALERT-1, noise.
 - **[HARNESS-21](evidence/HARNESS-21.md) done:** the trials are in `harness.db` ($72.23 so far); harness `8eb5faf`, pushed.
 - **FRESH-1 had no watch, so `main` was red** (`check_watches`) and tonight's push would have been held: `FRESH-1-R1` (rollout, due once the push is live, by 23 Dec) and `FRESH-1-W1` added.
 - **MODEL-1 widened 15 Dec** (your inbox; [card](stories/MODEL-1.md)): all three tiers to DeepSeek 1214, each behind its own gate (replay within mimo's noise);
   blocked until `PR-012-W1` is read (17 Dec); decision path, 5 points.
 - **FRESH-1 accepted 15 Dec** ([review](evidence/FRESH-1-review.md)), merged
   `8380acaa`, pushed; now: its dry run, funding, baseline, `FRESH-1-W1`.
-- **Main was pushed 15 Dec 01:01** (35 commits: SA-041, FIX-065, PR-019, HARNESS-5 and records; where an entry below says "push
-  pending", this holds). The deploy of 01:37 (these and one records commit) read `SUCCESS` at 01:52:
-  SA-041's rollout can go ahead.
 - **Inbox of 14 Dec filed (autopilot `1214-1819-p9`, docs only, nothing built):** the order is now **FRESH-1** (decision path; the
   owner's "first in the queue"; a second paper book of 1 crore on the existing member account), **PORT-UI-3**, **PORT-UI-4**, **ALERT-1**,
   **FIX-066** (sign-in on in production, one-time owner token, login limit, password change; decision path), **FIX-067** (push hosts, the chat's

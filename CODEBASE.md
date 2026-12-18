@@ -406,14 +406,20 @@ Unknown paths under the API prefixes return 404 (the SPA catch-all no longer mas
 
 ### Auth (`/auth/*`) — M0 multi-user identity + DPDP
 
-Bearer-session identity (`services/api/auth.py`). First signup becomes the `owner`
-(`user_id='primary'`); later signups are invite-gated. `AUTH_REQUIRED=false` ⇒ anonymous
-acts as owner (single-user passthrough).
+Bearer-session identity (`services/api/auth.py`). The `owner` (`user_id='primary'`) signs up
+with a one-time code from `scripts/ops/owner_token.py` (once, 60 min, only while no owner
+exists), typed in the invite field; every other signup needs an owner's invite, and the
+first signup is not the owner by being first. `AUTH_REQUIRED=false` ⇒ anonymous acts as
+owner (single-user passthrough); production (`RAILWAY_ENVIRONMENT_NAME=production`) refuses
+to start with it off. Sign-in limit: 5 wrong passwords per account or 20 per visitor address
+in 15 min ⇒ the next try gets 429 with `Retry-After`, the right password too, until the
+oldest failure leaves the window (`user_store.reserve_login_attempt`; keys stored hashed).
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
 | POST | `/auth/signup` · `/auth/login` · `/auth/logout` | mixed | Session lifecycle; returns `{token, user}`. |
 | GET | `/auth/me` | session | Current user. |
+| POST | `/auth/password` | session | Change the password: old (wrong ⇒ 400, counted by the sign-in limit) and new (≥ 10 characters, not the old); ends the account's other sessions. |
 | POST · GET | `/auth/invites` | owner | Create / list invite codes. |
 | DELETE | `/auth/account` | session (not owner) | **DPDP right-to-erasure (Atlas C6)** — runs `user_store.delete_user` + `atlas_store.delete_user_completely` (single atlas.db cascade → 7 PII tables + portfolio dir + chat_turns; telemetry anonymised) + session revoke. Owner cannot self-delete. |
 
@@ -740,7 +746,7 @@ candidates for those roles on our own data.
 |------|---------|-------------|
 | `PORTFOLIO_DATA_DIR` | `data/portfolio` | Per-user roots: `data/portfolio/<user_id>/` (volume-persisted) |
 | `PORTFOLIO_DEFAULT_USER_ID` | `primary` | Single-user launch default; per-user layout from day one |
-| `AUTH_REQUIRED` | `false` | M0: when true, user-scoped routes require a bearer session; false = anonymous acts as owner (single-user compatibility) |
+| `AUTH_REQUIRED` | `false` | M0: when true, user-scoped routes require a bearer session; false = anonymous acts as owner (single-user compatibility). Production refuses to start with it false |
 | `CHAT_DAILY_QUOTA` | `30` | M0: member daily LLM chat turns; owner exempt; 0 = unlimited |
 | `ANALYSE_DAILY_QUOTA` | `10` | Member daily on-demand pipeline runs (`POST /analyse` + `WS /ws/stream`); owner exempt; 0 = unlimited. **`config.yaml` key `analyse.daily_quota` only — no env override.** One run ≈ 8 LLM calls, hence tighter than chat |
 | `watchdog.enabled` | `true` | Master gate for the `ops_watchdog` job (06:30 IST daily). **`config.yaml` only — no env override.** |

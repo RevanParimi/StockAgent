@@ -11,6 +11,7 @@ env var in Railway — no code change needed.
 from __future__ import annotations
 
 import hmac
+import ipaddress
 import logging
 import os
 
@@ -29,6 +30,73 @@ def check_scheduler_key(key: str | None, context: str = "api") -> None:
                             detail="Invalid or missing X-Scheduler-Key header.")
     if not required:
         logger.warning("[%s] SCHEDULER_KEY not set — endpoint is open.", context)
+
+
+# ---------------------------------------------------------------------------
+# FIX-066 — production never runs with sign-in off.
+# AUTH_REQUIRED off makes every anonymous request the owner: right for a laptop,
+# an open door on the internet. Railway names the environment; ours is
+# "production" (the build box's own environment carries the same name, so a
+# local run there sets AUTH_REQUIRED=true).
+# ---------------------------------------------------------------------------
+
+def is_production() -> bool:
+    name = os.getenv("RAILWAY_ENVIRONMENT_NAME") or os.getenv("RAILWAY_ENVIRONMENT") or ""
+    return name.strip().lower() == "production"
+
+
+def assert_sign_in_posture() -> None:
+    """Raise, so the app does not start, when production has sign-in off."""
+    if is_production() and not settings.AUTH_REQUIRED:
+        msg = ("Sign-in is off (AUTH_REQUIRED) in production: refusing to start. "
+               "Set AUTH_REQUIRED=true.")
+        logger.critical("[startup] %s", msg)
+        raise RuntimeError(msg)
+
+
+# The networks a proxy speaks from, never a visitor's own address: private,
+# shared (Railway's internal 100.64/10), loopback and link-local.
+_PROXY_NETS = tuple(ipaddress.ip_network(n) for n in (
+    "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "100.64.0.0/10",
+    "127.0.0.0/8", "169.254.0.0/16", "0.0.0.0/8",
+    "::1/128", "::/128", "fc00::/7", "fe80::/10"))
+
+
+def _visitor_address(text: str) -> str | None:
+    try:
+        ip = ipaddress.ip_address(text.strip())
+    except ValueError:
+        return None
+    if ip.version == 6 and ip.ipv4_mapped:
+        ip = ip.ipv4_mapped
+    if ip.is_multicast or any(ip in net for net in _PROXY_NETS):
+        return None
+    if ip.version == 6:                  # one visitor holds a whole /64
+        return str(ipaddress.ip_network(f"{ip}/64", strict=False))
+    return str(ip)
+
+
+def client_address(request) -> str | None:
+    """The address the sign-in limit counts by (FIX-066).
+
+    The rightmost visitor address in X-Forwarded-For: a client can write the
+    left part, and each proxy adds the address it saw at the right. Else the
+    connection's own address. None when neither names a visitor (a proxy that
+    names no client), and then only the per-account limit applies: one shared
+    address would otherwise stop everybody's sign-in at once."""
+    forwarded = request.headers.get("x-forwarded-for", "")
+    for part in reversed(forwarded.split(",")):
+        address = _visitor_address(part)
+        if address:
+            return address
+    host = request.client.host if request.client else ""
+    return _visitor_address(host or "")
+
+
+def bearer_token(authorization: str | None) -> str | None:
+    if authorization and authorization.lower().startswith("bearer "):
+        return authorization[7:].strip() or None
+    return None
 
 
 # ---------------------------------------------------------------------------

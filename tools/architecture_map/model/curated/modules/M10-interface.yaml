@@ -52,9 +52,13 @@ submodules:
       - services/api/auth.py
       - services/api/routes/auth_api.py
       - services/data/stores/user_store.py
+      - scripts/ops/owner_token.py
     code: ["services/api/auth.py::get_current_user", "services/api/auth.py::require_owner",
            "services/api/auth.py::get_current_user_or_machine",
-           "services/api/auth.py::require_status_reader"]
+           "services/api/auth.py::require_status_reader",
+           "services/api/auth.py::assert_sign_in_posture",
+           "services/data/stores/user_store.py::redeem_owner_token",
+           "services/data/stores/user_store.py::reserve_login_attempt"]
     config: [auth.required, analyse.daily_quota]
     logic: |
       get_current_user(request)
@@ -69,6 +73,13 @@ submodules:
       | X-Ops-Token equal to OPS_READ_TOKEN (unset: closed) or an owner's session
       quotas: chat questions a day per member; on-demand analyses a day; the owner is
       | exempt
+      start-up: production with auth.required off ─► the app refuses to start
+      owner account: only from a one-time code (scripts/ops/owner_token.py: once, 60 min,
+      | while no owner exists), typed as the invite; the first sign-up is not the owner
+      sign-in limit: 5 wrong passwords an account or 20 an address in 15 min ─► the next
+      | try waits (429, Retry-After), the right password too; the wait ends by itself
+      password change: POST /auth/password, a session and the old password; the account's
+      | other sessions end
   - id: M10.3
     name: Screens
     summary: the installable web app

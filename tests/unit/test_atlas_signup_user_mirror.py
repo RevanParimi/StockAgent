@@ -160,9 +160,11 @@ def client(env):
 
 
 def _signup(client, email, invite=None):
+    """No invite: the owner, with the operator's one-time code (FIX-066)."""
+    code = invite if invite is not None else user_store.create_owner_token()
     return client.post("/auth/signup", json={
         "email": email, "password": "hunter2longer", "display_name": "X",
-        "invite_code": invite, "remember_me": True, "consent": True})
+        "invite_code": code, "remember_me": True, "consent": True})
 
 
 def test_signup_mirrors_the_owner(env, client, monkeypatch):

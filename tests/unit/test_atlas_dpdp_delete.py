@@ -227,7 +227,7 @@ def test_delete_account_route_erases_and_revokes(env, monkeypatch):
             "email": email, "password": "hunter2longer", "display_name": "X",
             "invite_code": invite, "remember_me": True, "consent": True}).json()
 
-    owner = _signup("o@x.com", None)
+    owner = _signup("o@x.com", user_store.create_owner_token())     # FIX-066
     owner_h = {"Authorization": f"Bearer {owner['token']}"}
     inv = c.post("/auth/invites", headers=owner_h).json()["code"]
     member = _signup("m@x.com", inv)

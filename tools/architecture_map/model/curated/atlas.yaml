@@ -118,6 +118,10 @@ money:
     - {group: access, part: M10.2, line: "get_current_user("}
     - {group: access, part: M10.2, line: "owner-only routes"}
     - {group: access, part: M10.2, line: "machine routes"}
+    - {group: access, part: M10.2, line: "start-up:"}
+    - {group: access, part: M10.2, line: "owner account:"}
+    - {group: access, part: M10.2, line: "sign-in limit:"}
+    - {group: access, part: M10.2, line: "password change:"}
     - {group: access, part: M10.4, line: "not signed in"}
     - {group: access, part: M10.4, line: "prompt = system"}
     - {group: access, part: M10.4, line: "tool loop"}

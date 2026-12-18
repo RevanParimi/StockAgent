@@ -24,10 +24,13 @@ function AuthScreen({ onAuthed }) {
         ? { email, password: pw, remember_me: remember }
         : { email, password: pw, display_name: name, invite_code: invite || null,
             remember_me: remember, consent: consent };
+      // saNoKeyPrompt (FIX-066): a refused code or a sign-in limit is the
+      // server's reason, shown below; never the API key prompt of a 403.
       const r = await fetch(path, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
+        saNoKeyPrompt: true,
       });
       const data = await r.json().catch(() => ({}));
       if (!r.ok) {

@@ -32,6 +32,10 @@ services/data/stores/console_archive.py | _gzip_day | unlink | 3 | copy | a plai
 # -- logins ------------------------------------------------------------------
 services/data/stores/user_store.py | revoke_session | sql-delete:sessions | 1 | login | the session token of a person who signs out
 services/data/stores/user_store.py | sweep_expired_sessions | sql-delete:sessions | 1 | login | session tokens past their expiry
+services/data/stores/user_store.py | set_password | sql-delete:sessions | 1 | login | a changed password ends the account's other sessions (FIX-066)
+services/data/stores/user_store.py | sweep_expired_sessions | sql-delete:login_failures | 1 | login | sign-in limit counters past their 15-minute window: hashed keys and a time (FIX-066)
+services/data/stores/user_store.py | reserve_login_attempt | sql-delete:login_failures | 1 | login | sign-in limit counters past their 15-minute window: hashed keys and a time (FIX-066)
+services/data/stores/user_store.py | release_login_attempt | sql-delete:login_failures | 2 | login | a right password clears the account's counter and this try's (FIX-066)
 
 # -- erasure the person asked for ---------------------------------------------
 services/data/stores/atlas_store.py | delete_user_completely | rmtree | 1 | privacy | DPDP erasure: the deleted account's own portfolio folder

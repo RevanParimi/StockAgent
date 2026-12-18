@@ -4561,8 +4561,9 @@ Inbox. Who receives an alert depends on what it is about:
   file, the universe budget governor and an Atlas ETL quarantine. Two of them
   name a user's id. They go to the owner alone: every `users.db` account whose
   role is `owner`, or the default user when there is no such account, and a
-  failed lookup also falls back to the default user. The first signup takes
-  the default portfolio id, so that is normally one account. For example, when
+  failed lookup also falls back to the default user. The owner account, made
+  with the operator's one-time code, takes the default portfolio id, so that is
+  normally one account. For example, when
   the 06:30 watchdog finds the backup not confirmed off-site, the owner's phone
   and laptop each get a push and the owner's mailbox gets one email; an invited
   member's phone gets nothing, and the member's Inbox does not list it.
@@ -4874,6 +4875,25 @@ same rule: the brief tool reads only the caller's portfolio and refuses a
 request without a valid user id, rather than fall back to the default user
 ([CHAT_ARCHITECTURE](CHAT_ARCHITECTURE.md) section 2). Some intelligence read
 routes remain public.
+
+Sign-in itself is guarded four ways. Production refuses to start while
+`AUTH_REQUIRED` is off, because that setting makes every anonymous request the
+owner. The owner account is made only with a one-time code that the operator
+mints on the machine (`scripts/ops/owner_token.py`): it works once, for 60
+minutes, and only while no owner exists, and only its hash is stored, so an
+empty or lost `users.db` hands the book to nobody. Wrong passwords are counted
+per account (5) and per visitor address (20) over 15 minutes; at the cap the
+next try waits, the right password too, with a plain message and
+`Retry-After`, until the oldest failure leaves the window. Each try is counted
+before its password is checked, under one write lock, so tries sent together
+to both workers cannot pass the cap together. The address is the rightmost
+public one in `X-Forwarded-For`; with none, only the account limit applies.
+The stored keys are hashes, never an email or an address. A signed-in user
+changes the password in Settings with the old one; that ends the account's
+other sessions. For example, after five wrong passwords for one email from
+five different addresses, the sixth try with the right password is told
+"Too many sign-in attempts. Try again in 15 minutes." and signs in after
+that. There is no reset by email.
 
 The three reads that can name an account's stocks follow the same rule: with
 sign-in required, a request with no session owns nothing. `GET /ui/watchlist`

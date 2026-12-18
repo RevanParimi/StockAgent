@@ -704,3 +704,60 @@ test('the Portfolio screen asks for its five reads together, not one after anoth
     assert.deepEqual(app.errors, []);
   } finally { await app.context.close(); }
 });
+
+// -- FIX-066: changing the password, and sign-in's reasons without a key prompt
+
+test('Settings changes the password with the old one, and says why when it cannot', async () => {
+  const sent = [];
+  let answer = json({ detail: 'The old password is not right.' }, 400);
+  const app = await openApp(browser, { user: MEMBER, api: { ...liveApi(),
+    '/auth/password': async (u, req) => { sent.push(JSON.parse(req.postData() || '{}')); return answer; } } });
+  const dialogs = [];
+  app.page.on('dialog', (d) => dialogs.push(d.type()));
+  try {
+    await settled(app.page);
+    await goTo(app.page, 'settings');
+    await app.page.getByText('Change password', { exact: true }).click();
+    const field = (i) => app.page.locator('input[type="password"]').nth(i);
+    const submit = app.page.getByRole('button', { name: 'Change password' });
+    await field(0).fill('the-old-one-1');
+    await field(1).fill('a-new-password-1');
+    await field(2).fill('a-new-password-2');
+    await submit.click();
+    await shown(app.page, /The two new passwords are not the same/);
+    assert.equal(sent.length, 0, 'nothing is sent while the two new passwords differ');
+    await field(2).fill('a-new-password-1');
+    await submit.click();
+    await shown(app.page, /The old password is not right/);
+    assert.deepEqual(sent, [{ old_password: 'the-old-one-1', new_password: 'a-new-password-1' }]);
+    answer = json({ ok: true });
+    await submit.click();
+    await shown(app.page, /Password changed/);
+    assert.equal(sent.length, 2);
+    assert.deepEqual(dialogs, [], 'no API key prompt');
+    assert.ok(await app.page.evaluate(() => !!window.saGetToken()), 'still signed in');
+    assert.deepEqual(app.errors, []);
+  } finally { await app.context.close(); }
+});
+
+test("sign-in and sign-up show the server's reason and never ask for an API key", async () => {
+  const app = await openApp(browser, { signedOut: true, api: {
+    '/auth/login': json({ detail: 'Too many sign-in attempts. Try again in 15 minutes.' }, 429),
+    '/auth/signup': json({ detail: 'Invalid or used invite code.' }, 403) } });
+  const dialogs = [];
+  app.page.on('dialog', (d) => dialogs.push(d.type()));
+  try {
+    await app.page.getByPlaceholder('you@example.com').fill('someone@example.test');
+    await app.page.locator('input[type="password"]').fill('a-password-long');
+    await app.page.locator('button[type="submit"]').click();
+    await shown(app.page, /Too many sign-in attempts\. Try again in 15 minutes\./);
+    await app.page.getByRole('button', { name: 'Sign up', exact: true }).click();
+    await app.page.getByPlaceholder('Your name').fill('Someone');
+    await app.page.getByPlaceholder(/inv_/).fill('own_not-a-real-code');
+    await app.page.locator('input[type="checkbox"]').first().check();
+    await app.page.locator('button[type="submit"]').click();
+    await shown(app.page, /Invalid or used invite code\./);
+    assert.deepEqual(dialogs, [], 'no API key prompt');
+    assert.deepEqual(app.errors, []);
+  } finally { await app.context.close(); }
+});

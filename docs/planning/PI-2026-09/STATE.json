@@ -10,7 +10,7 @@
   },
   "active_task": "FIX-066",
   "next_task": "FIX-066",
-  "next_phase": "ALERT-1 done (759bdb47; push pending, by the runner in a window; watch ALERT-1-W1, 20 Dec). Next: FIX-066 (decision path, Opus), then FIX-067, FIX-068. EFF-50 and HARNESS-20 are blocked on the owner's chat about the bench estimate. Also waiting: FRESH-1-R1, SA-041's rollout. Read CI and the deploy after the push.",
+  "next_phase": "FIX-066 phase 1 built and tested, handed over at the context budget: product diff uncommitted in the tree (branch story/FIX-066 at c612c3cd, no commits). Next: resume per evidence/FIX-066-resume.md (sw.js bump, docs, map, guards, guarded suite, commit on the branch, proof), then review_required and a fresh review (Opus). Then FIX-067, FIX-068. EFF-50 and HARNESS-20 wait on the owner. c612c3cd CI green.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "ALERT-1-W1", "story": "ALERT-1", "due_ist": "after two evening triages following the deploy that carries ALERT-1, from Sun 20 Dec 2026; deadline Sun 27 Dec 2026", "status": "pending", "check": "Read-only: autopilot/triage/<date>.md of 19 and 20 Dec (or the first two after the deploy). Pass: no hit-rate or conviction-spread breach alert with an unchanged figure (the first night after the deploy sends each standing breach once: no state file yet), and no error-backlog notice for issues already handled. Fail: a FIX card.", "trigger": "The first continue after 20 Dec 18:30 IST (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/ALERT-1.md (a 'Production' section) and STATE/HANDOFF"},
@@ -4756,12 +4756,12 @@
       "points": 3,
       "priority": "P2",
       "scope": "planned",
-      "status": "todo",
+      "status": "in_progress",
       "origin": "The owner's inbox, 14 Dec 2026 (code review of 13-14 Dec, items 4 and the missing password change; brief part D), after ALERT-1. Filed from the owner's inbox on 14 Dec 2026 (autopilot 1214-1819-p9).",
       "depends_on": [],
       "lane": "decision path",
       "review_lane": "decision path: who can read or change an account's data; fresh-session review (AGENTS.md step 4)",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-066.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
@@ -6888,6 +6888,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-18", "event": "FIX-066 phase 1 (autopilot 1218-0536-p8, Opus 5.5 at xhigh; decision path): one-time owner code, sign-in limit (5 per account, 20 per address, 15 min), password change, start-up refusal in production with sign-in off; 23 new unit tests and 2 browser tests failed first and pass; handed over at the context budget before docs, map, suite and commit; product diff uncommitted on story/FIX-066."},
     {"date": "2026-12-18", "event": "ALERT-1 DONE (a standing breach is told on start, change and end; ordinary events log at INFO; the triage reads and marks the app's error backlog), light lane, accepted without a fresh-session review after two Opus checks (autopilot 1218-0235-p5, 1218-0318-p6, 1218-0419-p7; Sonnet 5.5; evidence/ALERT-1.md): suite 10,673 + 62 browser passed; product 759bdb47, harness 96f1d8c and d919818; B-300 done, B-303 filed. Watch ALERT-1-W1."},
     {"date": "2026-12-18", "event": "HARNESS-21 done (autopilot 1218-0126-p4, Sonnet 5.5 at high; light): bench, replay and behaviour trials are in harness.db as kind bench, out of story and manual sums; on the real log 64 sessions, $72.23. Harness 8eb5faf, pushed; 916 harness tests OK, 1 flaky in untouched test_proof (B-301); Opus check accept with fixes, fixed, accept."},
     {"date": "2026-12-17", "event": "EFF-50 BLOCKED on the owner (autopilot 1217-2230-p1): the inbox of 17 Dec taken: no more bench runs until the owner has gone over the about $380 estimate in a chat; HARNESS-20 re-scoped to the measured levers, HARNESS-21 given the collector's facts (analysis/ in the harness, the owner's session's); the bench copy gap fixed at no bench cost (the Atlas and viewer packages in each run copy; receipt part 9)."},

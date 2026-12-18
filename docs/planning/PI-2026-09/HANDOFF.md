@@ -2,8 +2,12 @@
 
 ## Now
 
-- **ALERT-1 is done** ([receipt](evidence/ALERT-1.md), `759bdb47`; push pending, by the runner in a window): a standing
-  breach is told when it starts, changes or ends. Watch `ALERT-1-W1` (20 Dec). Low findings: B-303. Next: **FIX-066**.
+- **FIX-066 phase 1 built, handed over** ([receipt](evidence/FIX-066.md), [resume](evidence/FIX-066-resume.md)):
+  one-time owner code, sign-in limit, password change, start-up refusal; tests green; **product diff uncommitted in the
+  tree** (branch `story/FIX-066` at `c612c3cd`, no commits). Next: finish per the resume file, then a fresh review.
+- **ALERT-1 is done** ([receipt](evidence/ALERT-1.md), `759bdb47`): a standing breach is told when it starts, changes or
+  ends. Watch `ALERT-1-W1` (20 Dec). Low findings: B-303.
+- **At `origin/main`: `c612c3cd`, CI green** (read 18 Dec 05:49 IST).
 
 - **HARNESS-20 waits for your word** ([receipt](evidence/HARNESS-20.md)): a trimmed checker starts at 14.4K tokens
   against 33.2K (measured); whether it catches the same is not known, so the Opus check is unchanged. Proposal for the
@@ -12,7 +16,6 @@
 - **EFF-50 is blocked on you** ([receipt](evidence/EFF-50.md) part 9, [resume](evidence/EFF-50-resume.md)): no more bench runs until you have
   gone over the about $380 estimate (54 runs) in a chat; the points to settle end part 9. The bench copies now hold the page builds' packages
   (harness `f2cb7fc`).
-- **At `origin/main`:** `61bfa88`, deployed 17 Dec 00:47 IST, CI green (PORT-UI-4; watch `PORT-UI-4-W1`).
 - **[HARNESS-21](evidence/HARNESS-21.md) done:** the trials are in `harness.db` ($72.23 so far); harness `8eb5faf`, pushed.
 - **FRESH-1 had no watch, so `main` was red** (`check_watches`) and tonight's push would have been held: `FRESH-1-R1` (rollout, due once the push is live, by 23 Dec) and `FRESH-1-W1` added.
 - **MODEL-1 widened 15 Dec** (your inbox; [card](stories/MODEL-1.md)): all three tiers to DeepSeek 1214, each behind its own gate (replay within mimo's noise);

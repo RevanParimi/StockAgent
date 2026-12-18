@@ -1,23 +1,19 @@
-# FIX-066 resume (phase 1 handed over, 18 Dec 2026 05:50 IST)
+# FIX-066 resume (built, review required, 18 Dec 2026)
 
-**Done:** the whole product change and its tests, green, **uncommitted** in the tree (branch `story/FIX-066` exists at
-`c612c3cd` with no commits; `git switch story/FIX-066` carries the diff). Design and decisions: receipt part "Design".
+**Done:** the whole story, committed on `story/FIX-066` (`2e8bdde2`, one commit on top of main `3aad1631`); guarded full
+suite, screens suite, guards and proof passed on it (receipt, part "Phase 2"). Nothing uncommitted.
 
-**Files:** `services/data/stores/user_store.py` (schema +2 tables ~68-90; constants ~92-104; `password_matches`,
-`set_password` ~200-225; owner code ~340-390; limit ~393-460); `services/api/auth.py` (posture check, `client_address`,
-`bearer_token`, ~31-110); `services/api/routes/auth_api.py` (signup, login, `/auth/password`); `services/api/server.py`
-(lifespan first step); `scripts/ops/owner_token.py` (new); `src/frontend/prototypes/{auth,settings}.jsx`; tests:
-`tests/unit/test_sign_in_fix066.py` (new, 23), 8 older files, `tests/frontend/member_screens.test.mjs` (+2 at the end).
+**Decisions:** receipt part "Design" (1-5) and phase 2's self-review list. The reviewer reads the diff and the code
+itself (`git diff main...story/FIX-066`); this file is not its source.
 
-**Failing tests:** none known (not yet run: full suite, screens suite, guards).
+**Files:** `services/data/stores/user_store.py` (schema 79-91; constants 95-103; `password_matches`, `set_password`
+207-226; owner code 334-396; limit 398-458); `services/api/auth.py` (36-100); `services/api/routes/auth_api.py`
+(signup 85-117, login 120-129, `/auth/password` 132-153); `services/api/server.py` (lifespan, first step);
+`scripts/ops/owner_token.py`; `src/frontend/prototypes/{auth,settings,sw}.*`; `tests/hermetic.py`; tests:
+`tests/unit/test_sign_in_fix066.py`, 8 older unit files, `tests/frontend/member_screens.test.mjs` (last 2 tests).
 
-**Next, in order:**
-1. `git switch story/FIX-066`; read `git diff` and the two new files.
-2. Bump `src/frontend/prototypes/sw.js` VERSION v22 → v23; run the screens suite (`npm run test:frontend:screens`).
-3. Docs: CODEBASE.md ~409 (auth paragraph, table row `POST /auth/password`); TECHNICAL_DESIGN §10 (a sign-in paragraph
-   near 4879; 4564 "first signup takes the default id"); TEAM_TESTING_GUIDE new 11-T; BACKLOG B-180 ((a) and (c) settled,
-   (b) open); docstrings `core/delivery/alerts.py` ~451, `tests/unit/test_operator_notices_owner_only_fix008.py` ~140;
-   `scripts/seed_fixture_ui.py:7` and `scripts/ui_responsive_audit.mjs:25` start with `AUTH_REQUIRED=true`.
-4. Map: curated route + script, Atlas `M10.yaml:79` step; `generate.py`, `check.py`; rebuild the Atlas page.
-5. Stage new files; guards; guarded full suite (background); commit on the branch; `autopilot.sh proof main..HEAD`.
-6. Records on main: `review_required`, this file replaced for the reviewer.
+**Failing tests:** none.
+
+**Next:** fresh-session review (Opus, xhigh; decision path): `git switch story/FIX-066`; review against the card's
+"Done when"; on accept, merge to main, records to done (archive script, this file deleted), push in the window; then
+production verification per the receipt's plan.

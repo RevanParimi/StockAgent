@@ -4907,6 +4907,29 @@
       "production_verification_plan": "After the deploy: the new warnings seen in app_logs in the first two days are read once; each is noise or a B-nn."
     },
     {
+      "id": "FIX-070",
+      "title": "The weekly screen ranks without the insider signal and says nothing",
+      "story": "docs/planning/PI-2026-09/stories/FIX-070.md",
+      "sprint": "routed",
+      "points": 2,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "B-160's promote condition, met (screens of 12 and 19 Dec); evening triage 19 Dec 2026. After FIX-068.",
+      "depends_on": [],
+      "lane": "decision_path",
+      "review_lane": "decision path: what the weekly screen ranks; a fresh session reviews it",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null,
+      "production_verification_plan": "The first Saturday screen after the deploy: insider_buying not in dark_signals, or the run's outcome and one alert name it."
+    },
+    {
       "id": "PR-020",
       "title": "One page that shows the record",
       "story": "docs/planning/PI-2026-09/stories/PR-020.md",
@@ -7658,6 +7681,7 @@
     {"date": "2026-12-18", "event": "HARNESS-20 phase 2 (autopilot 1218-0743-p1, Sonnet 5.5 at high; light): the owner's go-ahead (inbox) recorded; check_bench.py built (harness 7e3d12e, pushed), pass rule written first, Opus check findings fixed with tests first, two real trials ($3.42), the 32-run driver started in tmux (check-driver); verdict waits for it."},
     {"date": "2026-12-18", "event": "Inbox of 18 Dec filed (autopilot 1218-2016-p4, records only): HARNESS-23 (the on-demand model bench as a harness feature; after EFF-50) and PAPER-1 (the paper's first draft and experiment card; beside the queue); the EFF-50 line was already taken (hold lifted, runs planned again, part 10)."},
     {"date": "2026-12-18", "event": "EFF-50 (autopilot 1218-2230-p1): the bench driver had stopped at account a's usage limit (20:17 IST, no new result); a one-off starter (harness bench-runs/start-after.sh) restarts it after the reset and the night's push. Records only."},
-    {"date": "2026-12-19", "event": "HARNESS-22 done (autopilot 1219-1104-p2, Sonnet 5.5 at high; light): the check of Sonnet's code is the `checker` agent (agents.json, passed as --agents) started from bench_packet.py's packet (--live); an Opus check's findings fixed with tests first (the packet left out hand-written HTML). Accepted without a fresh-session review. Watch HARNESS-22-W1."}
+    {"date": "2026-12-19", "event": "HARNESS-22 done (autopilot 1219-1104-p2, Sonnet 5.5 at high; light): the check of Sonnet's code is the `checker` agent (agents.json, passed as --agents) started from bench_packet.py's packet (--live); an Opus check's findings fixed with tests first (the packet left out hand-written HTML). Accepted without a fresh-session review. Watch HARNESS-22-W1."},
+    {"date": "2026-12-19", "event": "Evening triage (autopilot 1219-1831-p1, records only): 12 causes handled, no P0. FIX-070 filed (B-160's condition met: insider signal dark 12 and 19 Dec); B-310 new (NSE unreadable at 08:00 and 12:30 on 19 Dec, recovered 17:45); B-133, B-154, B-253 dated."}
   ]
 }

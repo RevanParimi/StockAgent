@@ -7,6 +7,8 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+- **Triage 18 Dec, 12 causes handled:** B-285, B-253 (BANCOINDIA, 5), B-133, **B-306 new**
+  (a cut miss analysis is discarded), ALERT-1, noise.
 - **FIX-066 is done** ([review](evidence/FIX-066-review.md), accepted 18 Dec by a fresh session): production refuses
   to start with sign-in off, the owner only from a one-time code, a sign-in limit, a password change in Settings.
   Merged `fd9d75a1`. After the deploy: watch `FIX-066-W1` (from Sat 19 Dec). Low findings: B-304. Next story: **FIX-067**.

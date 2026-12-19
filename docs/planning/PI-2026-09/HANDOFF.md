@@ -19,8 +19,11 @@
 - **EFF-50 planned again (part 10;** [resume](evidence/EFF-50-resume.md)**):** 39 runs left, about $343 (estimate), stop $1,029. The driver
   stopped at account a's limit (18 Dec 20:17 IST); tmux `bench-starter` (`-L replay`) starts it again after 23:10 and tonight's
   push (or once the runner is gone), `next --max 6`. No suite, no push beside it; the next phase reads `bench-runs/results.jsonl`.
-- **Triage 18 Dec, 12 causes handled:** B-285, B-253 (BANCOINDIA, 5), B-133, **B-306 new**
-  (a cut miss analysis is discarded), ALERT-1, noise.
+- **Triage 19 Dec, 12 causes handled, no P0:** NSE unreadable at 08:00 and 12:30 IST (**B-310 new**; the 17:45
+  refresh recovered, so `ipo_refresh_am` clears at the next 08:00 ping), B-133 (3 cut thesis answers), B-154, B-253,
+  ALERT-1 (the one hit-rate send on its first night; its push and email show delivered). **[FIX-070](stories/FIX-070.md)
+  filed** (after FIX-068): the weekly screen ran without the insider signal on 12 and 19 Dec and told nobody.
+  For `ALERT-1-W1`: the 19 Dec error-backlog alert named acknowledged lines still spiking (B-303 (4)).
 - **FRESH-1 had no watch, so `main` was red** (`check_watches`) and tonight's push would have been held: `FRESH-1-R1` (rollout, due once the push is live, by 23 Dec) and `FRESH-1-W1` added.
 - **MODEL-1 widened 15 Dec** (your inbox; [card](stories/MODEL-1.md)): all three tiers to DeepSeek 1214, each behind its own gate (replay within mimo's noise);
   blocked until `PR-012-W1` is read (17 Dec); decision path, 5 points.

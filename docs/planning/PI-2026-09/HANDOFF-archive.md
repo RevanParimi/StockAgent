@@ -7,6 +7,16 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+- **FIX-066 is done** ([review](evidence/FIX-066-review.md), accepted 18 Dec by a fresh session): production refuses
+  to start with sign-in off, the owner only from a one-time code, a sign-in limit, a password change in Settings.
+  Merged `fd9d75a1`. After the deploy: watch `FIX-066-W1` (from Sat 19 Dec). Low findings: B-304. Next story: **FIX-067**.
+- **ALERT-1 is done** ([receipt](evidence/ALERT-1.md), `759bdb47`): a standing breach is told when it starts, changes or
+  ends. Watch `ALERT-1-W1` (20 Dec). Low findings: B-303.
+- **HARNESS-20 is done, K passed** ([receipt](evidence/HARNESS-20.md) part 3): 16 of 16 planted faults both arms, the check 36.2% cheaper
+  ($27.31 against $42.79), $82.58 spent. **HARNESS-22** (adopt the `checker` and packet in the phase text; reviewed) is next after EFF-50.
+- **[HARNESS-21](evidence/HARNESS-21.md) done:** the trials are in `harness.db` ($72.23 so far); harness `8eb5faf`, pushed.
+- **FRESH-1 accepted 15 Dec** ([review](evidence/FRESH-1-review.md)), merged
+  `8380acaa`, pushed; now: its dry run, funding, baseline, `FRESH-1-W1`.
 - **HARNESS-20 waits for your word** ([receipt](evidence/HARNESS-20.md)): a trimmed checker starts at 14.4K tokens
   against 33.2K (measured); whether it catches the same is not known, so the Opus check is unchanged. Proposal for the
   bench chat: a check-only test with the packet, about $100 (estimate). Next story: **FIX-066**.

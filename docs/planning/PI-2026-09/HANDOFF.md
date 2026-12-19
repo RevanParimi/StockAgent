@@ -1,33 +1,25 @@
-# Current handoff - 2026-12-18 (FIX-066 accepted; HARNESS-20 done; EFF-50's runs under way, then HARNESS-22)
+# Current handoff - 2026-12-19 (00:49 push checked; FRESH-1 funded; FIX-069 filed; next HARNESS-22)
 
 ## Now
 
-- **19 Dec, owner's chat: EFF-50 blocked; next 3 phases on account b.** Account a is at its weekly limit; the bench's 00:50
-  restart stopped on it. Don't restart it or move it to b; it resumes when a resets (~21 Dec). Next: (1) checks of the 00:49
-  push (`d950456`): CI, /health, `FIX-066-W1`, `FIX-061-W1`, `FRESH-1-R1`; (2) **HARNESS-22**; (3) **FIX-067**.
-- **FIX-066 is done** ([review](evidence/FIX-066-review.md), accepted 18 Dec by a fresh session): production refuses
-  to start with sign-in off, the owner only from a one-time code, a sign-in limit, a password change in Settings.
-  Merged `fd9d75a1`. After the deploy: watch `FIX-066-W1` (from Sat 19 Dec). Low findings: B-304. Next story: **FIX-067**.
-- **Push pending** (next window Sat 19 Dec 00:10): `3aad1631` to this phase's records on `main`, with FIX-066's merge.
-- **ALERT-1 is done** ([receipt](evidence/ALERT-1.md), `759bdb47`): a standing breach is told when it starts, changes or
-  ends. Watch `ALERT-1-W1` (20 Dec). Low findings: B-303.
-- **At `origin/main`: `c612c3cd`, CI green** (read 18 Dec 05:49 IST).
-
-- **HARNESS-20 is done, K passed** ([receipt](evidence/HARNESS-20.md) part 3): 16 of 16 planted faults both arms, the check 36.2% cheaper
-  ($27.31 against $42.79), $82.58 spent. **HARNESS-22** (adopt the `checker` and packet in the phase text; reviewed) is next after EFF-50.
+- **Next: HARNESS-22, then FIX-067, then FIX-069** ([card](stories/FIX-069.md)), on account b (owner's chat, 19 Dec).
+- **EFF-50 is blocked:** account a is at its weekly limit (resets ~21 Dec). Don't restart its bench or move it to b.
+- **The 00:49 push (`d950456`) is healthy** (19 Dec): Railway SUCCESS, CI green, `/health` 200.
+- **FIX-066 in production: the per-address sign-in limit fails** (it counts a changing proxy address); the rest passed.
+- **FRESH-1: the guest book is funded** (19 Dec; [receipt](evidence/FRESH-1.md)). `FRESH-1-R1` waits for its first buys:
+  read from Mon 21 Dec after 20:00 IST.
+- **B-285 still open:** your book's first open after a deploy took 11.3 s on 18 Dec, with the fix live.
+- **Unread watches:** 21 past deadline and five more due 19 Dec, `FIX-063-W1`'s rebuild among them (B-307).
 
 - **Inbox of 18 Dec filed (1218-2016-p4, records only):** **HARNESS-23** (on-demand model bench; not before EFF-50 is done) and **PAPER-1** (paper draft; beside the queue).
 - **EFF-50 planned again (part 10;** [resume](evidence/EFF-50-resume.md)**):** 39 runs left, about $343 (estimate), stop $1,029. The driver
   stopped at account a's limit (18 Dec 20:17 IST); tmux `bench-starter` (`-L replay`) starts it again after 23:10 and tonight's
   push (or once the runner is gone), `next --max 6`. No suite, no push beside it; the next phase reads `bench-runs/results.jsonl`.
-- **Triage 18 Dec, 12 causes handled:** B-285 (fix not live yet: read `FIX-061-W1` after the push), B-253 (BANCOINDIA, 5), B-133, **B-306 new**
+- **Triage 18 Dec, 12 causes handled:** B-285, B-253 (BANCOINDIA, 5), B-133, **B-306 new**
   (a cut miss analysis is discarded), ALERT-1, noise.
-- **[HARNESS-21](evidence/HARNESS-21.md) done:** the trials are in `harness.db` ($72.23 so far); harness `8eb5faf`, pushed.
 - **FRESH-1 had no watch, so `main` was red** (`check_watches`) and tonight's push would have been held: `FRESH-1-R1` (rollout, due once the push is live, by 23 Dec) and `FRESH-1-W1` added.
 - **MODEL-1 widened 15 Dec** (your inbox; [card](stories/MODEL-1.md)): all three tiers to DeepSeek 1214, each behind its own gate (replay within mimo's noise);
   blocked until `PR-012-W1` is read (17 Dec); decision path, 5 points.
-- **FRESH-1 accepted 15 Dec** ([review](evidence/FRESH-1-review.md)), merged
-  `8380acaa`, pushed; now: its dry run, funding, baseline, `FRESH-1-W1`.
 - **Inbox of 14 Dec filed (autopilot `1214-1819-p9`, docs only, nothing built):** the order is now **FRESH-1** (decision path; the
   owner's "first in the queue"; a second paper book of 1 crore on the existing member account), **PORT-UI-3**, **PORT-UI-4**, **ALERT-1**,
   **FIX-066** (sign-in on in production, one-time owner token, login limit, password change; decision path), **FIX-067** (push hosts, the chat's
@@ -42,9 +34,6 @@
   "Switch it on"): a random `OPS_READ_TOKEN` in Railway (a variable change redeploys) and on this box, never in a record;
   then the check `ops_status_green` at Healthchecks.io before the next 06:30. The Railway connector can set it while the
   CLI is logged out. Then the watch `SA-041-W1` (due 17 Dec).
-- **CI:** `e4108db` (at `origin/main`, records) is green (read 18 Dec, ~05:05).
-- **Watches due:** `FIX-063-W1`, `FIX-064-W1` (b). `FIX-032-W1` (your probe) to 31 Dec.
-- **Past their deadline, not yet read or extended** (17 Dec): `FIX-048-W1`, `PR-037-W2`, `PR-047-S1`, `FIX-038-W1`, `FIX-039-W1`, `LOG-2-W4`.
 - **Yours to say:** SERP-1's rerun with names (812 searches, [receipt](evidence/SERP-1.md)); SERP-2.
 - **After the 14 Dec review:** PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read.
 - **Live:** YARD-1 (B-150), FLOOR-1 (B-145 to B-147); SHADOW-1 and FLOOR-2 in shadow (B-149, B-151); switching

@@ -256,3 +256,14 @@ exits, TRIM and every ADD would never fire).
    the funding need `railway ssh` (the CLI answered "Unauthorized" on 14 Dec); the connector reads logs but has not been tried for a script.
 4. **Rollback** (corrected 15 Dec): move the account's folder from `data/portfolio/` to `data/archive/`, then roll the code back (technical design, "A guest book", "Ending one"). An older build does not know the marker and would count the guest's
    holdings in its event feed, re-dives and managed list, the autopilot off or not.
+
+## Production (19 Dec 2026, autopilot `1219-1057-p1`)
+
+- **Delivery settings first:** one member account (made 11 Oct); it has an email on file and no push subscription. The
+  morning brief and weekly review already went to it, so funding adds no recipient; they now carry this book.
+- **Dry run** (in the container, the email looked up there and never printed): the book empty; one deposit of
+  Rs 1,00,00,000 dated 19 Dec, autopilot on, risk profile balanced (the main book's).
+- **Funded** with `--apply` about 11:02 IST at the owner's beta grant (CLAUDE.md section 9): "Opened".
+- **Baseline:** session 18 Dec 2026, Nifty 50 25,728.55, Sensex 83,654.40.
+- **Left (`FRESH-1-R1`):** a day's buys seen, from Mon 21 Dec after the 20:00 IST run, and the main book's as before.
+  `FRESH-1-W1` reads at 30 and 60 sessions from 18 Dec (about early February and mid March).

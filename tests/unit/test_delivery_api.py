@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 
 import services.api.routes.delivery_api as dapi
 
-_SUB = {"endpoint": "https://push.example/abc", "keys": {"p256dh": "k", "auth": "a"}}
+_SUB = {"endpoint": "https://fcm.googleapis.com/fcm/send/abc", "keys": {"p256dh": "k", "auth": "a"}}
 
 
 def _client():
@@ -62,11 +62,11 @@ def test_push_subscribe_caps_store_size(monkeypatch, tmp_path):
     from core.delivery.channels import PushStore
     store = PushStore(path=str(tmp_path / "push_subscriptions.json"))
     for i in range(50):
-        store.add({"endpoint": f"https://push.example/{i}"})
+        store.add({"endpoint": f"https://fcm.googleapis.com/fcm/send/{i}"})
     with patch.object(dapi, "PushStore", lambda: store):
         c = _client()
         resp = c.post("/delivery/push/subscribe",
-                      json={"endpoint": "https://push.example/one-too-many"})
+                      json={"endpoint": "https://fcm.googleapis.com/fcm/send/one-too-many"})
     assert resp.status_code == 429
 
 

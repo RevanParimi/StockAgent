@@ -58,6 +58,32 @@ except ImportError:                      # pragma: no cover — dep is in requir
 _SEND_TIMEOUT_S = 20                     # per network operation, every transport
 
 
+# FIX-067: the browsers' push services. A subscription's endpoint is a URL this
+# server later POSTs to, so only these are stored.
+_PUSH_SERVICE_HOSTS = frozenset({
+    "fcm.googleapis.com", "android.googleapis.com", "jmt17.google.com",  # Chromium
+})
+_PUSH_SERVICE_SUFFIXES = (
+    ".push.services.mozilla.com",   # Firefox
+    ".push.apple.com",              # Safari, iOS
+    ".notify.windows.com",          # Edge on Windows
+)
+# One strict shape, not a URL parser: parsers disagree (urllib3, which sends,
+# ends the host at a backslash; urllib.parse does not). No userinfo, no port
+# but 443, no space or backslash anywhere.
+_PUSH_ENDPOINT = re.compile(r"https://([a-z0-9-]+(?:\.[a-z0-9-]+)+)(?::443)?/[^\s\\]*",
+                            re.IGNORECASE | re.ASCII)
+
+
+def is_push_service_endpoint(endpoint: object) -> bool:
+    """True for an https URL on a browser's push service (FIX-067)."""
+    match = _PUSH_ENDPOINT.fullmatch(endpoint) if isinstance(endpoint, str) else None
+    if not match:
+        return False
+    host = match.group(1).lower()
+    return host in _PUSH_SERVICE_HOSTS or host.endswith(_PUSH_SERVICE_SUFFIXES)
+
+
 class PushStore:
     """data/delivery/push_subscriptions.json — {user_id: [subscription, ...]}"""
 

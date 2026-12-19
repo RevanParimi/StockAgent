@@ -20,7 +20,7 @@ from services.api.auth import get_current_user, require_owner
 from core.config import settings
 from core.delivery.alerts import load_recent_alerts
 from core.delivery.brief import run_morning_brief
-from core.delivery.channels import PushStore
+from core.delivery.channels import PushStore, is_push_service_endpoint
 from core.delivery.weekly import run_weekly_review
 from core.portfolio.store import PortfolioStore
 
@@ -125,16 +125,16 @@ _MAX_PUSH_SUBS_PER_USER = 50   # AUD-012: bound anonymous store growth
 # ignore any client-supplied user identity and use the session's user_id.
 # AUTH_REQUIRED=false keeps the single-user flow (anonymous ⇒ owner). The
 # public-key GET above stays open — it's a public key. AUD-012 hardening:
-# https-only endpoints + per-user cap.
+# a per-user cap; FIX-067: only a browser push service's https endpoint.
 @router.post("/push/subscribe", summary="Store a web-push subscription")
 async def push_subscribe(
     subscription: dict,
     user: dict = Depends(get_current_user),
 ) -> dict:
-    endpoint = subscription.get("endpoint")
-    if not (isinstance(endpoint, str) and endpoint.startswith("https://")):
-        raise HTTPException(status_code=422,
-                            detail="subscription.endpoint must be an https:// URL")
+    if not is_push_service_endpoint(subscription.get("endpoint")):
+        raise HTTPException(
+            status_code=422,
+            detail="subscription.endpoint must be an https URL of a browser push service")
     store = PushStore()
     if len(store.list(user_id=user["user_id"])) >= _MAX_PUSH_SUBS_PER_USER:
         raise HTTPException(status_code=429,

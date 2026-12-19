@@ -4420,6 +4420,12 @@ recovery (SA-029).
 [Briefs](../core/delivery/brief.py), [weekly reviews](../core/delivery/weekly.py)
 and digests persist independently of transport.
 
+A browser turns push on by sending its subscription to `/delivery/push/subscribe`.
+Its `endpoint` is a URL the server will later POST to, so only an https URL on a
+browser's push service is stored (Google's, Mozilla's, Apple's and Windows';
+`core/delivery/channels.py`, FIX-067); any other is refused with 422 and the app
+does not show alerts as on.
+
 The brief opens with the account's own companies, then the market. The text,
 the HTML email and the Inbox show one order (`SECTION_ORDER`): the headline
 and the portfolio, **Your stocks**, holdings needing attention, Before the

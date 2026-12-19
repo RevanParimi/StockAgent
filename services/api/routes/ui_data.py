@@ -2879,7 +2879,7 @@ async def _chat_tool_rl_prediction(ticker: str) -> str:
 
             streak = envelope.get("conviction_streak", {})
             streak_days = streak.get("streak_days", 0)
-            reversion = envelope.get("reversion_prior", 0.0)
+            reversion = streak.get("reversion_prior", 0.0)
             lines = [
                 f"RL PREDICTION — {ticker_upper} ({today}):",
                 (

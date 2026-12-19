@@ -3130,6 +3130,13 @@
       "fields": {
         "production_verification_plan": "After the deploy: the app refuses to start in production without sign-in; a wrong-password burst is limited; a password change works for a signed-in user."
       }
+    },
+    {
+      "id": "FIX-067",
+      "moved": "2026-12-19",
+      "fields": {
+        "production_verification_plan": "After the deploy: a subscription with an unknown host is refused; the chat shows a real reversion prior."
+      }
     }
   ]
 }

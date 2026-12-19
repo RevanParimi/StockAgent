@@ -1016,6 +1016,16 @@ watches:
     deadline: 2026-12-26
     action: "STATE pending_production_checks, row FIX-065-W1, has the commands and the pass rule."
 
+  - id: FIX-067-W1
+    story: FIX-067
+    title: "Push subscribes only to the push services, and the chat shows the stored reversion prior"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-19
+    due: 2026-12-20
+    deadline: 2026-12-27
+    action: "STATE pending_production_checks, row FIX-067-W1, has the commands and the pass rule."
+
   - id: FIX-063-W1
     story: FIX-063
     title: "Every closed IPO has its post-close verdict on a final book; the missed rows are rebuilt"

@@ -9,7 +9,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 
-SUB = {"endpoint": "https://push.example.com/x1", "keys": {"p256dh": "k", "auth": "a"}}
+SUB = {"endpoint": "https://fcm.googleapis.com/fcm/send/x1", "keys": {"p256dh": "k", "auth": "a"}}
 
 
 @pytest.fixture()

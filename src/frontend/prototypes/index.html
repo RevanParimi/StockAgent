@@ -54,7 +54,7 @@
         return sub ? 'on' : 'off';
       } catch (e) { return 'off'; }
     },
-    // Subscribe. Returns 'on' | 'denied' | 'unconfigured' | 'unsupported'.
+    // Subscribe. Returns 'on' | 'off' | 'denied' | 'unconfigured' | 'unsupported'.
     async enable() {
       if (!this.supported()) return 'unsupported';
       const reg = await navigator.serviceWorker.ready;
@@ -67,11 +67,18 @@
         userVisibleOnly: true,
         applicationServerKey: saUrlB64ToUint8Array(public_key),
       });
-      await fetch('/delivery/push/subscribe', {
+      const saved = await fetch('/delivery/push/subscribe', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(sub.toJSON()),
       });
+      // FIX-067: nothing kept means no alerts, so do not say 'on'. 422 is a
+      // browser whose push service the server does not accept.
+      if (!saved.ok) {
+        await sub.unsubscribe();
+        console.warn('push subscribe refused', saved.status);
+        return saved.status === 422 ? 'unsupported' : 'off';
+      }
       return 'on';
     },
     // Unsubscribe locally + on the server. Returns 'off'.

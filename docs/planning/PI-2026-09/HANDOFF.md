@@ -1,8 +1,10 @@
-# Current handoff - 2026-12-19 (00:49 push checked; FRESH-1 funded; FIX-069 filed; HARNESS-22 done; next FIX-067)
+# Current handoff - 2026-12-19 (00:49 push checked; FRESH-1 funded; HARNESS-22 and FIX-067 done; next FIX-069)
 
 ## Now
 
-- **Next: FIX-067, then FIX-069** ([card](stories/FIX-069.md)), on account b (owner's chat, 19 Dec).
+- **Next: FIX-069** ([card](stories/FIX-069.md); decision path), on account b (owner's chat, 19 Dec).
+- **FIX-067 done** (19 Dec; [receipt](evidence/FIX-067.md)): push subscribes only to the browsers' push services, and the
+  chat shows the real reversion prior. Push pending; watch `FIX-067-W1` (production has 2 subscriptions, both accepted).
 - **HARNESS-22 done** (19 Dec; [receipt](evidence/HARNESS-22.md)): Sonnet's code is checked by the `checker` agent from
   a packet, from the next `autopilot.sh start` (the runner now running uses the fallback). Watch `HARNESS-22-W1`.
 - **EFF-50 is blocked:** account a is at its weekly limit (resets ~21 Dec). Don't restart its bench or move it to b.

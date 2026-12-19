@@ -445,7 +445,7 @@
     "services/data/stores/user_store.py",
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 690,
+   "lines": 716,
    "owner": "M9.4",
    "path": "core/delivery/channels.py"
   },
@@ -3367,7 +3367,7 @@
    "imports": [
     "core/config/settings/__init__.py"
    ],
-   "lines": 430,
+   "lines": 431,
    "owner": "M12.5",
    "path": "services/data/stores/console_archive.py"
   },
@@ -11989,7 +11989,7 @@
   ]
  },
  "stamp": {
-  "commit": "3aad163109171c35e35821f94f5ed5e71341cd94",
+  "commit": "17b477f3744d2bb8fb57e90f9f47e9d66ddef56b",
   "uncommitted_code": true
  },
  "stores": [

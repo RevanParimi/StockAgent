@@ -107,8 +107,9 @@ _URL_USERINFO = re.compile(
     r"(?i)(?<![a-z0-9+.\-])([a-z][a-z0-9+.\-]*://)[^/\s:@'\"]*:[^/\s@'\"]+@")
 # A push endpoint's path is the right to send to that browser.
 _PUSH_ENDPOINT = re.compile(
-    r"(?i)(https://(?:fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com"
-    r"|[\w.\-]*notify\.windows\.com|web\.push\.apple\.com)/)[^\s'\"]+")
+    r"(?i)(https://(?:fcm\.googleapis\.com|android\.googleapis\.com|jmt17\.google\.com"
+    r"|[\w.\-]*push\.services\.mozilla\.com|[\w.\-]*notify\.windows\.com"
+    r"|[\w.\-]*push\.apple\.com)(?::443)?/)[^\s'\"]+")
 _QUERY_SECRET = re.compile(
     # `endpoint`: the app unsubscribes a browser with its push endpoint,
     # percent-encoded, in the query.

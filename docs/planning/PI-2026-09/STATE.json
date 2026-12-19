@@ -8,11 +8,12 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "FIX-067",
-  "next_task": "FIX-067",
-  "next_phase": "FIX-067, then FIX-069 (the per-address sign-in limit; decision path), on account b while EFF-50 waits (owner, 19 Dec). EFF-50 runs on account a only, which is at its weekly limit (resets about 21 Dec): do not restart its bench or move it. Then PAPER-1 (beside), FIX-068; HARNESS-23 only after EFF-50. FRESH-1-R1: read the guest book's first buys from Mon 21 Dec after 20:00 IST. Details: HANDOFF 'Now'.",
+  "active_task": "FIX-069",
+  "next_task": "FIX-069",
+  "next_phase": "FIX-069 (the per-address sign-in limit; decision path), on account b while EFF-50 waits (owner, 19 Dec). EFF-50 runs on account a only, which is at its weekly limit (resets about 21 Dec): do not restart its bench or move it. Then PAPER-1 (beside), FIX-068; HARNESS-23 only after EFF-50. FRESH-1-R1: read the guest book's first buys from Mon 21 Dec after 20:00 IST. Details: HANDOFF 'Now'.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
+    {"id": "FIX-067-W1", "story": "FIX-067", "due_ist": "after the push that carries FIX-067 (the 00:10 window of Sun 20 Dec at the earliest): from Sun 20 Dec 2026; deadline Sun 27 Dec 2026", "status": "pending", "check": "Read-only or harmless. (a) In a phone-size browser on the live app, a signed-in test session posts an endpoint on an unknown host to /delivery/push/subscribe: 422, nothing stored (evidence/FIX-067.md). (b) The stored subscriptions still count by host as fcm.googleapis.com only and pushes are accepted. (c) The chat, asked about a followed stock with a streak over four days, quotes a reversion prior above 0%."},
     {"id": "ALERT-1-W1", "story": "ALERT-1", "due_ist": "after two evening triages following the deploy that carries ALERT-1, from Sun 20 Dec 2026; deadline Sun 27 Dec 2026", "status": "pending", "check": "Read-only: autopilot/triage/<date>.md of 19 and 20 Dec (or the first two after the deploy). Pass: no hit-rate or conviction-spread breach alert with an unchanged figure (the first night after the deploy sends each standing breach once: no state file yet), and no error-backlog notice for issues already handled. Fail: a FIX card.", "trigger": "The first continue after 20 Dec 18:30 IST (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/ALERT-1.md (a 'Production' section) and STATE/HANDOFF"},
     {"id": "PORT-UI-4-W1", "story": "PORT-UI-4", "due_ist": "after the deploy that carries PORT-UI-4, from Thu 17 Dec 2026; deadline Thu 24 Dec 2026", "status": "pending", "check": "Read-only: open the live Portfolio screen in a phone-size browser (390 px), tap \"Are the newer picks better than the Nifty?\", open a month, and read GET /portfolio/buys for counts, states and reasons only. Pass: the row opens with no error; the verdict is \"Too early to judge\" with a count while fewer than 30 buys made 30 sessions ago can be valued; each month and stock shows its result, the Nifty 50 and the points, or a named reason; a sold stock is listed with its sale date; no sideways scroll; `unpriced` is under a quarter of `n`, or each reason is read and named. Fail: a FIX card.", "trigger": "The first continue after that deploy (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/PORT-UI-4.md (a 'Production' section) and STATE/HANDOFF"},
     {"id": "PORT-UI-3-W1", "story": "PORT-UI-3", "due_ist": "after the deploy that carries PORT-UI-3 (the 00:10 window of Thu 17 Dec at the earliest), from Thu 17 Dec 2026; deadline Thu 24 Dec 2026", "status": "pending", "check": "Read-only: open the live Portfolio screen in a phone-size browser (390 px, UI-1's seed script or the installed phone check of FIX-062) and read GET /portfolio/performance for the `compare` block, counts and figures only. Pass: the first thing on the screen is the sentence \"N points behind/ahead of the Nifty 50\" with a value and the prices' date; the chart draws from 0% with an axis; the matrix shows you / Nifty 50 / Sensex / same size by 1W, 1M, 3M, start, each cell a return with the points, no sideways scroll; the last point of each line equals its matrix cell; no story id on the screen; the same-size row is a number or says why. The first open after the deploy is read by FIX-061-W1 (p50 under 2 s, B-285). Fail: a FIX card.", "trigger": "The first continue after that deploy (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/PORT-UI-3.md (a 'Production' section) and STATE/HANDOFF"},
@@ -4847,20 +4848,17 @@
       "points": 2,
       "priority": "P2",
       "scope": "planned",
-      "status": "todo",
+      "status": "done",
       "origin": "The owner's inbox, 14 Dec 2026 (code review of 13-14 Dec, item 8 and the chat's reversion prior; brief part D), after ALERT-1. Filed from the owner's inbox on 14 Dec 2026 (autopilot 1214-1819-p9).",
       "depends_on": [],
       "lane": "light",
       "review_lane": "light: a validation check on a subscription address, and a read-only value on the chat screen (no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check; confirm in the diff that the reversion prior is only displayed, not read by a rule (in doubt, decision path)",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-067.md",
       "review_receipt": null,
       "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_started",
-        "evidence": null
-      },
+      "production_verification": {"status": "pending", "evidence": null},
       "blocked_reason": null,
-      "production_verification_plan": "After the deploy: a subscription with an unknown host is refused; the chat shows a real reversion prior."
+      "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
     {
       "id": "FIX-069",
@@ -6979,6 +6977,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-19", "event": "FIX-067 DONE (autopilot 1219-1146-p3, Sonnet 5.5 at high; light, Opus check: nothing to fix): push subscriptions only to the browsers' push services, the chat reads the stored reversion prior (display only), the app no longer says On after a refusal, the console mask covers every accepted host. Push pending. Watch FIX-067-W1. evidence/FIX-067.md."},
     {"date": "2026-12-19", "event": "Post-deploy checks of the 00:49 push d950456 (autopilot 1219-1057-p1, Sonnet 5.5 at high; light, read-only but for FRESH-1's funding and self-expiring sign-in rows): CI green, /health 200. FIX-066-W1 FAILED on the per-address limit (card FIX-069); the rest passed. FRESH-1: dry run clean, the guest book funded with Rs 1 crore. B-285 still open: an 11.3 s first open of the owner's book on 18 Dec with the fix live."},
     {"date": "2026-12-18", "event": "EFF-50 part 10 (autopilot 1218-1945-p3, Sonnet 5.5 at high; light): remaining runs planned again taking HARNESS-20's T as A's known fault result: 39 runs left (was 54), about $343 (estimate), stop $1,029 built into the driver (HARNESS-4); harness 775e754, 558e373; tests first; three Opus checks (high, 2 medium found and fixed: C's own fault runs kept, known only if HARNESS-20 finished and passed, stop checked before every run). Driver started 18 Dec ~20:25 IST (next --max 6). Triage of 18 Dec: 12 causes handled (B-306 new). Receipt part 10."},
     {"date": "2026-12-18", "event": "HARNESS-20 DONE: the check-only test passed its rule (autopilot 1218-0848-p2, Sonnet 5.5 at high; light): 32 runs, T and K each caught 16 of 16 planted faults, K's checks 36.2% cheaper ($27.31 against $42.79; start 9.9K against 42.4K tokens), no breach; $82.58 of the $300 stop. HARNESS-22 filed to adopt the checker and packet. EFF-50's hold lifted by the owner's word (CLAUDE.md section 9); its remaining runs are re-planned first. Receipt part 3."},

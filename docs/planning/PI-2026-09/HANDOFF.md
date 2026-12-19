@@ -1,8 +1,10 @@
-# Current handoff - 2026-12-19 (00:49 push checked; FRESH-1 funded; FIX-069 filed; next HARNESS-22)
+# Current handoff - 2026-12-19 (00:49 push checked; FRESH-1 funded; FIX-069 filed; HARNESS-22 done; next FIX-067)
 
 ## Now
 
-- **Next: HARNESS-22, then FIX-067, then FIX-069** ([card](stories/FIX-069.md)), on account b (owner's chat, 19 Dec).
+- **Next: FIX-067, then FIX-069** ([card](stories/FIX-069.md)), on account b (owner's chat, 19 Dec).
+- **HARNESS-22 done** (19 Dec; [receipt](evidence/HARNESS-22.md)): Sonnet's code is checked by the `checker` agent from
+  a packet, from the next `autopilot.sh start` (the runner now running uses the fallback). Watch `HARNESS-22-W1`.
 - **EFF-50 is blocked:** account a is at its weekly limit (resets ~21 Dec). Don't restart its bench or move it to b.
 - **The 00:49 push (`d950456`) is healthy** (19 Dec): Railway SUCCESS, CI green, `/health` 200.
 - **FIX-066 in production: the per-address sign-in limit fails** (it counts a changing proxy address); the rest passed.

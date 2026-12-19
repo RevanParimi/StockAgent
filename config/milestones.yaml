@@ -976,6 +976,16 @@ watches:
     deadline: 2027-01-19
     action: "STATE pending_production_checks, row HARNESS-17-W1, has the command and the pass rule."
 
+  - id: HARNESS-22-W1
+    story: HARNESS-22
+    title: "The checker agent's live checks miss nothing and cost less than the old check"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-19
+    due: 2026-12-21
+    deadline: 2026-12-31
+    action: "STATE pending_production_checks, row HARNESS-22-W1, has the command and the pass rule."
+
   - id: FRESH-1-R1
     story: FRESH-1
     title: "The guest book is funded, its baseline recorded, and a day's buys seen"

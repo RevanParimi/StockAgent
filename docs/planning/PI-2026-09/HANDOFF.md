@@ -2,6 +2,9 @@
 
 ## Now
 
+- **19 Dec, owner's chat: EFF-50 blocked; next 3 phases on account b.** Account a is at its weekly limit; the bench's 00:50
+  restart stopped on it. Don't restart it or move it to b; it resumes when a resets (~21 Dec). Next: (1) checks of the 00:49
+  push (`d950456`): CI, /health, `FIX-066-W1`, `FIX-061-W1`, `FRESH-1-R1`; (2) **HARNESS-22**; (3) **FIX-067**.
 - **FIX-066 is done** ([review](evidence/FIX-066-review.md), accepted 18 Dec by a fresh session): production refuses
   to start with sign-in off, the owner only from a one-time code, a sign-in limit, a password change in Settings.
   Merged `fd9d75a1`. After the deploy: watch `FIX-066-W1` (from Sat 19 Dec). Low findings: B-304. Next story: **FIX-067**.

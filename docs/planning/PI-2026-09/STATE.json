@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "pi": "PI-2026-09",
-  "updated_at": "2026-12-18",
+  "updated_at": "2026-12-19",
   "baseline_commit": "9a805878ed19c0cda7833d5b897ac05ee407436d",
   "audit": {
     "status": "complete",
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "EFF-50",
-  "next_task": "EFF-50",
-  "next_phase": "EFF-50: the driver stopped at account a's limit (18 Dec 20:17 IST); tmux -L replay bench-starter restarts it after 23:10 and the push (or a gone runner). Read evidence/EFF-50-resume.md and bench-runs/driver.log and results.jsonl (no suite, no push beside a driver). Then HARNESS-22, PAPER-1 (beside), FIX-067, FIX-068; HARNESS-23 only after EFF-50. After the push: CI, /health, FIX-066-W1.",
+  "active_task": "HARNESS-22",
+  "next_task": "HARNESS-22",
+  "next_phase": "First: the post-deploy checks of the 19 Dec 00:49 push (d950456): CI, /health, FIX-066-W1, FIX-061-W1, FRESH-1-R1. Then HARNESS-22, then FIX-067 (owner's chat, 19 Dec: run these on account b while EFF-50 waits). EFF-50 is blocked: its bench runs on account a, which is at its weekly limit (the 19 Dec 00:50 restart stopped on the limit again; owner, 18 Dec: a at 99% weekly). Do not restart the bench, and do not move it to b (its runs must stay on one account to compare). It resumes when a's weekly limit resets (about 21 Dec). Then PAPER-1 (beside), FIX-068; HARNESS-23 only after EFF-50.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "ALERT-1-W1", "story": "ALERT-1", "due_ist": "after two evening triages following the deploy that carries ALERT-1, from Sun 20 Dec 2026; deadline Sun 27 Dec 2026", "status": "pending", "check": "Read-only: autopilot/triage/<date>.md of 19 and 20 Dec (or the first two after the deploy). Pass: no hit-rate or conviction-spread breach alert with an unchanged figure (the first night after the deploy sends each standing breach once: no state file yet), and no error-backlog notice for issues already handled. Fail: a FIX card.", "trigger": "The first continue after 20 Dec 18:30 IST (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/ALERT-1.md (a 'Production' section) and STATE/HANDOFF"},
@@ -4647,7 +4647,7 @@
       "points": 8,
       "priority": "P1",
       "scope": "planned",
-      "status": "in_progress",
+      "status": "blocked",
       "origin": "The owner's inbox, 16 Dec 2026 (\"EFF-50, one plan\"): goes before the ordinary StockAgent queue, a P0 still first. Filed by the evening triage (autopilot 1216-1831-p1).",
       "depends_on": [],
       "lane": "light",
@@ -4659,7 +4659,7 @@
         "status": "not_applicable",
         "evidence": null
       },
-      "blocked_reason": null,
+      "blocked_reason": "Its bench runs on Claude account a, at its weekly limit (owner, 18 Dec: 99%); the 19 Dec 00:50 restart stopped on the limit again, no new result. Resume when a resets (about 21 Dec); never move the runs to b.",
       "owner_go_ahead": "Chat, 18 Dec 2026: \"we can start eff-50 after harness 20 works\" (CLAUDE.md section 9). HARNESS-20 passed its rule (receipt part 3): the 17 Dec hold lifts; the remaining runs are planned again first, taking the passed brief as known.",
       "production_verification_plan": "None in the app: it changes the autopilot's workflow."
     },

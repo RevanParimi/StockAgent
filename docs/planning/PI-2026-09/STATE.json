@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "pi": "PI-2026-09",
-  "updated_at": "2026-12-19",
+  "updated_at": "2026-12-20",
   "baseline_commit": "9a805878ed19c0cda7833d5b897ac05ee407436d",
   "audit": {
     "status": "complete",
@@ -6833,6 +6833,72 @@
       "blocked_reason": null
     },
     {
+      "id": "HARNESS-24",
+      "title": "After each test run, push or deploy, check it really happened and say so",
+      "story": "docs/planning/PI-2026-09/stories/HARNESS-24.md",
+      "sprint": "routed",
+      "points": 3,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 19 Dec 2026 (ideas from the Opensky review), filed by the evening triage (autopilot 1220-1830-p1).",
+      "depends_on": [],
+      "lane": "light",
+      "review_lane": "light: a harness feature in the separate autopilot repository (no app code, no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check of the code",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "Box tooling; nothing deploys."
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "HARNESS-25",
+      "title": "Answer routine requests with a script before any model is called",
+      "story": "docs/planning/PI-2026-09/stories/HARNESS-25.md",
+      "sprint": "routed",
+      "points": 3,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 19 Dec 2026 (ideas from the Opensky review), filed by the evening triage (autopilot 1220-1830-p1).",
+      "depends_on": [],
+      "lane": "light",
+      "review_lane": "light: a harness feature in the separate autopilot repository (no app code, no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check of the code",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "Box tooling; nothing deploys."
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "HARNESS-26",
+      "title": "One event-stream contract for the runner (design only)",
+      "story": "docs/planning/PI-2026-09/stories/HARNESS-26.md",
+      "sprint": "routed",
+      "points": 2,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 19 Dec 2026 (ideas from the Opensky review), filed by the evening triage (autopilot 1220-1830-p1).",
+      "depends_on": [],
+      "lane": "light",
+      "review_lane": "light: a harness feature in the separate autopilot repository (no app code, no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check of the code",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "Box tooling; nothing deploys."
+      },
+      "blocked_reason": null
+    },
+    {
       "id": "HARNESS-10",
       "title": "`harness.toml` per product, read by autopilot.sh in place of fixed values",
       "story": "docs/planning/PI-2026-09/stories/HARNESS-10.md",
@@ -7682,6 +7748,7 @@
     {"date": "2026-12-18", "event": "Inbox of 18 Dec filed (autopilot 1218-2016-p4, records only): HARNESS-23 (the on-demand model bench as a harness feature; after EFF-50) and PAPER-1 (the paper's first draft and experiment card; beside the queue); the EFF-50 line was already taken (hold lifted, runs planned again, part 10)."},
     {"date": "2026-12-18", "event": "EFF-50 (autopilot 1218-2230-p1): the bench driver had stopped at account a's usage limit (20:17 IST, no new result); a one-off starter (harness bench-runs/start-after.sh) restarts it after the reset and the night's push. Records only."},
     {"date": "2026-12-19", "event": "HARNESS-22 done (autopilot 1219-1104-p2, Sonnet 5.5 at high; light): the check of Sonnet's code is the `checker` agent (agents.json, passed as --agents) started from bench_packet.py's packet (--live); an Opus check's findings fixed with tests first (the packet left out hand-written HTML). Accepted without a fresh-session review. Watch HARNESS-22-W1."},
-    {"date": "2026-12-19", "event": "Evening triage (autopilot 1219-1831-p1, records only): 12 causes handled, no P0. FIX-070 filed (B-160's condition met: insider signal dark 12 and 19 Dec); B-310 new (NSE unreadable at 08:00 and 12:30 on 19 Dec, recovered 17:45); B-133, B-154, B-253 dated."}
+    {"date": "2026-12-19", "event": "Evening triage (autopilot 1219-1831-p1, records only): 12 causes handled, no P0. FIX-070 filed (B-160's condition met: insider signal dark 12 and 19 Dec); B-310 new (NSE unreadable at 08:00 and 12:30 on 19 Dec, recovered 17:45); B-133, B-154, B-253 dated."},
+    {"date": "2026-12-20", "event": "Evening triage (autopilot 1220-1830-p1, Sonnet 5.5 at high; records only, read-only production probes at the owner's standing word, CLAUDE.md section 9): 4 causes handled, no P0: B-174 (one member without push, email delivered), 2 cleared checks and the Sunday heartbeat as noise (its open items: the IPO gate, the unset off-site target, B-133, B-306, B-310, B-13). Inbox of 19 Dec: 'unchanged since turn N' added to EFF-50's card; HARNESS-24, 25, 26 filed."}
   ]
 }

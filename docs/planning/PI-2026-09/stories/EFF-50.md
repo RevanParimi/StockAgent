@@ -17,3 +17,10 @@ Status lives in [STATE.json](../STATE.json), not this card. Filed from the owner
 5. The outside comparison (plain Claude Code, our harness, Cline, Emergent). Only after 1 to 4 is the owner asked for the Emergent account and the API keys.
 
 Read the `prove-it` skill first. The harness's code is in the `agent-harness` repository, which is public: no secret, private data or production value goes there.
+
+## Added from the owner's inbox, 19 Dec 2026
+
+A candidate lever for the paper bundle (step 2): **"unchanged since turn N"**, a short note sent instead of a re-read of an unchanged
+file or tool output (idea from the Opensky review; the owner: "rest till 4 are good for us to take"). **First check whether Claude
+Code already does this for file reads**; count only what it does not. Not part of the planned bench runs unless the paper is re-costed
+with it.

@@ -1,10 +1,10 @@
-# Current handoff - 2026-12-19 (00:49 push checked; FRESH-1 funded; HARNESS-22 and FIX-067 done; next FIX-069)
+# Current handoff - 2026-12-20 (evening triage, no P0; inbox of 19 Dec filed; next FIX-069)
 
 ## Now
 
 - **Next: FIX-069** ([card](stories/FIX-069.md); decision path), on account b (owner's chat, 19 Dec).
 - **FIX-067 done** (19 Dec; [receipt](evidence/FIX-067.md)): push subscribes only to the browsers' push services, and the
-  chat shows the real reversion prior. Push pending; watch `FIX-067-W1` (production has 2 subscriptions, both accepted).
+  chat shows the real reversion prior. Pushed (`dae3501`; deploy not yet checked); watch `FIX-067-W1` (2 subscriptions, both accepted).
 - **HARNESS-22 done** (19 Dec; [receipt](evidence/HARNESS-22.md)): Sonnet's code is checked by the `checker` agent from
   a packet, from the next `autopilot.sh start` (the runner now running uses the fallback). Watch `HARNESS-22-W1`.
 - **EFF-50 is blocked:** account a is at its weekly limit (resets ~21 Dec). Don't restart its bench or move it to b.
@@ -19,12 +19,10 @@
 - **EFF-50 planned again (part 10;** [resume](evidence/EFF-50-resume.md)**):** 39 runs left, about $343 (estimate), stop $1,029. The driver
   stopped at account a's limit (18 Dec 20:17 IST); tmux `bench-starter` (`-L replay`) starts it again after 23:10 and tonight's
   push (or once the runner is gone), `next --max 6`. No suite, no push beside it; the next phase reads `bench-runs/results.jsonl`.
-- **Triage 19 Dec, 12 causes handled, no P0:** NSE unreadable at 08:00 and 12:30 IST (**B-310 new**; the 17:45
-  refresh recovered, so `ipo_refresh_am` clears at the next 08:00 ping), B-133 (3 cut thesis answers), B-154, B-253,
-  ALERT-1 (the one hit-rate send on its first night; its push and email show delivered). **[FIX-070](stories/FIX-070.md)
-  filed** (after FIX-068): the weekly screen ran without the insider signal on 12 and 19 Dec and told nobody.
-  For `ALERT-1-W1`: the 19 Dec error-backlog alert named acknowledged lines still spiking (B-303 (4)).
-- **FRESH-1 had no watch, so `main` was red** (`check_watches`) and tonight's push would have been held: `FRESH-1-R1` (rollout, due once the push is live, by 23 Dec) and `FRESH-1-W1` added.
+- **Triage 20 Dec, 4 causes, no P0:** a dead weekly push for one member who never turned alerts on (their email is delivered,
+  your push works; B-174), 2 cleared checks, the Sunday heartbeat (its open items are filed: B-13, B-133, B-306, B-310).
+- **Inbox of 19 Dec filed:** **HARNESS-24** (check an action happened), **25** (routine answers by script), **26** (event
+  stream, design only), after HARNESS-9; "unchanged since turn N" is on [EFF-50's card](stories/EFF-50.md).
 - **MODEL-1 widened 15 Dec** (your inbox; [card](stories/MODEL-1.md)): all three tiers to DeepSeek 1214, each behind its own gate (replay within mimo's noise);
   blocked until `PR-012-W1` is read (17 Dec); decision path, 5 points.
 - **Inbox of 14 Dec filed (autopilot `1214-1819-p9`, docs only, nothing built):** the order is now **FRESH-1** (decision path; the

@@ -7,6 +7,12 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+- **Triage 19 Dec, 12 causes handled, no P0:** NSE unreadable at 08:00 and 12:30 IST (**B-310 new**; the 17:45
+  refresh recovered, so `ipo_refresh_am` clears at the next 08:00 ping), B-133 (3 cut thesis answers), B-154, B-253,
+  ALERT-1 (the one hit-rate send on its first night; its push and email show delivered). **[FIX-070](stories/FIX-070.md)
+  filed** (after FIX-068): the weekly screen ran without the insider signal on 12 and 19 Dec and told nobody.
+  For `ALERT-1-W1`: the 19 Dec error-backlog alert named acknowledged lines still spiking (B-303 (4)).
+- **FRESH-1 had no watch, so `main` was red** (`check_watches`) and tonight's push would have been held: `FRESH-1-R1` (rollout, due once the push is live, by 23 Dec) and `FRESH-1-W1` added.
 - **Triage 18 Dec, 12 causes handled:** B-285, B-253 (BANCOINDIA, 5), B-133, **B-306 new**
   (a cut miss analysis is discarded), ALERT-1, noise.
 - **FIX-066 is done** ([review](evidence/FIX-066-review.md), accepted 18 Dec by a fresh session): production refuses

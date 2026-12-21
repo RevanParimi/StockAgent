@@ -302,3 +302,66 @@ def test_the_script_mints_one_code_and_refuses_once_an_owner_exists(client, stor
     assert _signup(client, "boss@x.com", code).status_code == 200
     assert script.main() == 2
     assert "owner account exists" in capsys.readouterr().err
+
+
+# -- 6. Which address is counted behind Railway (FIX-069) ----------------------
+# Railway's edge names the visitor in X-Real-IP. Its X-Forwarded-For ends in an
+# address that changes from one request to the next (FIX-066-W1: one visitor
+# fell under 8 address keys), so the rightmost public forwarded entry is only
+# the fallback for a run without X-Real-IP.
+
+def _login_h(client, headers, email="me@x.com", pw=PW):
+    """Sign in with headers given as (name, value) pairs: a name may repeat."""
+    return client.post("/auth/login", headers=headers, json={
+        "email": email, "password": pw, "remember_me": False})
+
+
+def _spray(client, headers_for):
+    """Twenty wrong sign-ins on twenty accounts that do not exist."""
+    for i in range(20):
+        assert _login_h(client, headers_for(i), email=f"nobody{i}@x.com").status_code == 401
+
+
+def test_one_x_real_ip_is_one_address_whatever_the_forwarded_tail(client, store):
+    _owner(client, store)
+    _spray(client, lambda i: [("X-Real-IP", "203.0.113.9"),
+                              ("X-Forwarded-For", f"203.0.113.9, 198.51.100.{i + 1}")])
+    assert _login_h(client, [("X-Real-IP", "203.0.113.9"),
+                             ("X-Forwarded-For", "203.0.113.9, 198.51.100.99")]).status_code == 429
+    assert _login_h(client, [("X-Real-IP", "198.51.100.7"),
+                             ("X-Forwarded-For", "198.51.100.7, 198.51.100.99")]).status_code == 200
+
+
+def test_an_ipv6_x_real_ip_counts_its_whole_64(client, store):
+    _owner(client, store)
+    _spray(client, lambda i: [("X-Real-IP", f"2001:db8:1:2::{i + 1:x}")])
+    assert _login_h(client, [("X-Real-IP", "2001:db8:1:2:ffff::1")]).status_code == 429
+    assert _login_h(client, [("X-Real-IP", "2001:db8:1:3::1")]).status_code == 200
+
+
+def test_only_the_last_x_real_ip_counts(client, store):
+    """A client may send its own X-Real-IP; a proxy that adds one adds it last."""
+    _owner(client, store)
+    _spray(client, lambda i: [("X-Real-IP", f"192.0.2.{i}"), ("X-Real-IP", "203.0.113.9")])
+    assert _login_h(client, [("X-Real-IP", "192.0.2.200, 203.0.113.9")]).status_code == 429
+
+
+def test_an_x_real_ip_naming_no_visitor_falls_back_to_the_forwarded_address(client, store):
+    """An earlier X-Real-IP a client wrote is not used when the last names no visitor."""
+    _owner(client, store)
+    _spray(client, lambda i: [("X-Real-IP", f"198.51.100.{i + 1}"), ("X-Real-IP", "10.0.0.5"),
+                              ("X-Forwarded-For", "203.0.113.9")])
+    assert _login_h(client, [("X-Real-IP", "not-an-address"),
+                             ("X-Forwarded-For", "203.0.113.9")]).status_code == 429
+    assert _login_h(client, [("X-Real-IP", ""),
+                             ("X-Forwarded-For", "198.51.100.7")]).status_code == 200
+
+
+def test_every_forwarded_header_line_is_read(client, store):
+    """B-304 (b): a proxy that adds its own X-Forwarded-For line, rather than
+    appending to the client's, still decides the address counted."""
+    _owner(client, store)
+    _spray(client, lambda i: [("X-Forwarded-For", f"192.0.2.{i}"),
+                              ("X-Forwarded-For", "203.0.113.9")])
+    assert _login_h(client, [("X-Forwarded-For", "192.0.2.200"),
+                             ("X-Forwarded-For", "203.0.113.9")]).status_code == 429

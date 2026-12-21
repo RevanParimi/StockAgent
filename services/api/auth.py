@@ -76,16 +76,28 @@ def _visitor_address(text: str) -> str | None:
     return str(ip)
 
 
-def client_address(request) -> str | None:
-    """The address the sign-in limit counts by (FIX-066).
+def _header_entries(request, name: str) -> list[str]:
+    """Every comma-separated entry of every `name` header line, in order: a
+    proxy may add its own line rather than append to the client's (B-304)."""
+    return ",".join(request.headers.getlist(name)).split(",")
 
-    The rightmost visitor address in X-Forwarded-For: a client can write the
-    left part, and each proxy adds the address it saw at the right. Else the
-    connection's own address. None when neither names a visitor (a proxy that
-    names no client), and then only the per-account limit applies: one shared
-    address would otherwise stop everybody's sign-in at once."""
-    forwarded = request.headers.get("x-forwarded-for", "")
-    for part in reversed(forwarded.split(",")):
+
+def client_address(request) -> str | None:
+    """The address the sign-in limit counts by (FIX-066, FIX-069).
+
+    Railway's edge names the visitor in X-Real-IP; the end of its
+    X-Forwarded-For changes from one request to the next. So the last X-Real-IP
+    entry when it names a visitor (a client may send its own; a proxy adds its
+    last). Else, for a run without it, the rightmost visitor address in
+    X-Forwarded-For: a client can write the left part, and each proxy adds the
+    address it saw at the right. Else the connection's own address. None when
+    none names a visitor (a proxy that names no client), and then only the
+    per-account limit applies: one shared address would otherwise stop
+    everybody's sign-in at once."""
+    address = _visitor_address(_header_entries(request, "x-real-ip")[-1])
+    if address:
+        return address
+    for part in reversed(_header_entries(request, "x-forwarded-for")):
         address = _visitor_address(part)
         if address:
             return address

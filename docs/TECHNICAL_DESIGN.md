@@ -4892,8 +4892,10 @@ per account (5) and per visitor address (20) over 15 minutes; at the cap the
 next try waits, the right password too, with a plain message and
 `Retry-After`, until the oldest failure leaves the window. Each try is counted
 before its password is checked, under one write lock, so tries sent together
-to both workers cannot pass the cap together. The address is the rightmost
-public one in `X-Forwarded-For`; with none, only the account limit applies.
+to both workers cannot pass the cap together. The address is the one Railway's
+edge names in `X-Real-IP` (the end of its `X-Forwarded-For` changes from one
+request to the next); without it, the rightmost public entry of every
+`X-Forwarded-For` line; with none, only the account limit applies.
 The stored keys are hashes, never an email or an address. A signed-in user
 changes the password in Settings with the old one; that ends the account's
 other sessions. For example, after five wrong passwords for one email from

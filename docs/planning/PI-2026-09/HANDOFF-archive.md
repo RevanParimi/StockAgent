@@ -7,6 +7,13 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+- **FIX-066 in production: the per-address sign-in limit fails** (it counts a changing proxy address); the rest passed.
+- **Inbox of 14 Dec filed (autopilot `1214-1819-p9`, docs only, nothing built):** the order is now **FRESH-1** (decision path; the
+  owner's "first in the queue"; a second paper book of 1 crore on the existing member account), **PORT-UI-3**, **PORT-UI-4**, **ALERT-1**,
+  **FIX-066** (sign-in on in production, one-time owner token, login limit, password change; decision path), **FIX-067** (push hosts, the chat's
+  reversion prior), then PR-020 and the rest as before; HARNESS-6 to 9 stay in the queue; **HARNESS-10 to 14** (harness package: toml,
+  `decide.py`, beside, takeover, SplitFamilia) go last, one after another (brief `devops-product/docs/HARNESS-PACKAGE-BRIEF.md`). The code review's
+  other rows are B-279 to B-282. The Portfolio mock-up is `portfolio-ui/` (outside the repo).
 - **Triage 19 Dec, 12 causes handled, no P0:** NSE unreadable at 08:00 and 12:30 IST (**B-310 new**; the 17:45
   refresh recovered, so `ipo_refresh_am` clears at the next 08:00 ping), B-133 (3 cut thesis answers), B-154, B-253,
   ALERT-1 (the one hit-rate send on its first night; its push and email show delivered). **[FIX-070](stories/FIX-070.md)

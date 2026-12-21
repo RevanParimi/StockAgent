@@ -1,18 +1,20 @@
-# Current handoff - 2026-12-21 (owner's chat: the paper first, one order for both accounts; next PAPER-1)
+# Current handoff - 2026-12-21 (FIX-069 built, review required; next: its fresh review)
 
 ## Now
 
 - **PAPER-1 done** (21 Dec, `1221-0852-p2`; [receipt](evidence/PAPER-1.md)): the experiment card, scripts (61 tests), brief and a proposed
   amendment text are in `/home/coder/project/paper/` (outside git). Pool 72 changes (reuse of up to 3 plants proposed); nothing drawn or spent.
   **Needs you: file amendment 1 on OSF** (`paper/prereg/AMENDMENT-1-draft.md`, adding its proposed rules 1-7, the pool list and `expt.py`'s SHA-256);
-  PAPER-2 waits. **The order** (owner, 21 Dec): PAPER-2, FIX-069, PAPER-3 (amendments 2 and 3), FIX-068, EFF-50, PAPER-4, FIX-070, HARNESS-23. Next: FIX-069.
+  PAPER-2 waits. **The order** (owner, 21 Dec): PAPER-2, FIX-069, PAPER-3 (amendments 2 and 3), FIX-068, EFF-50, PAPER-4, FIX-070, HARNESS-23. FIX-069: below.
 - **FIX-067 done** (19 Dec; [receipt](evidence/FIX-067.md)): push subscribes only to the browsers' push services, and the
   chat shows the real reversion prior. Pushed (`dae3501`; deploy not yet checked); watch `FIX-067-W1` (2 subscriptions, both accepted).
 - **HARNESS-22 done** (19 Dec; [receipt](evidence/HARNESS-22.md)): Sonnet's code is checked by the `checker` agent from
   a packet, from the next `autopilot.sh start` (the runner now running uses the fallback). Watch `HARNESS-22-W1`.
 - **EFF-50 waits for PAPER-3** (owner, 21 Dec); no longer pinned to account a; a task's arms run on one account.
 - **The 00:49 push (`d950456`) is healthy** (19 Dec): Railway SUCCESS, CI green, `/health` 200.
-- **FIX-066 in production: the per-address sign-in limit fails** (it counts a changing proxy address); the rest passed.
+- **FIX-069 built, review required** (21 Dec, `1221-0945-p3`; [receipt](evidence/FIX-069.md), [resume](evidence/FIX-069-resume.md)): the
+  sign-in address limit counts Railway's `X-Real-IP` (the visitor), not the changing end of `X-Forwarded-For`; every forwarded
+  line is read (B-304 (b)). On `story/FIX-069` (`ce046237`). Next: its fresh review, then merge; the probe after the deploy.
 - **FRESH-1: the guest book is funded** (19 Dec; [receipt](evidence/FRESH-1.md)). `FRESH-1-R1` waits for its first buys:
   read from Mon 21 Dec after 20:00 IST.
 - **B-285 still open:** your book's first open after a deploy took 11.3 s on 18 Dec, with the fix live.
@@ -28,12 +30,6 @@
   stream, design only), after HARNESS-9; "unchanged since turn N" is on [EFF-50's card](stories/EFF-50.md).
 - **MODEL-1 widened 15 Dec** (your inbox; [card](stories/MODEL-1.md)): all three tiers to DeepSeek 1214, each behind its own gate (replay within mimo's noise);
   blocked until `PR-012-W1` is read (17 Dec); decision path, 5 points.
-- **Inbox of 14 Dec filed (autopilot `1214-1819-p9`, docs only, nothing built):** the order is now **FRESH-1** (decision path; the
-  owner's "first in the queue"; a second paper book of 1 crore on the existing member account), **PORT-UI-3**, **PORT-UI-4**, **ALERT-1**,
-  **FIX-066** (sign-in on in production, one-time owner token, login limit, password change; decision path), **FIX-067** (push hosts, the chat's
-  reversion prior), then PR-020 and the rest as before; HARNESS-6 to 9 stay in the queue; **HARNESS-10 to 14** (harness package: toml,
-  `decide.py`, beside, takeover, SplitFamilia) go last, one after another (brief `devops-product/docs/HARNESS-PACKAGE-BRIEF.md`). The code review's
-  other rows are B-279 to B-282. The Portfolio mock-up is `portfolio-ui/` (outside the repo).
 - **HARNESS-15 to 18 filed 14 Dec** (manual session, records only; cards in `stories/`): **15** (secret scan), **16** (unfinished work never
   blocks a push; Opus) and **17** (resume file) come **right after FRESH-1**, before PORT-UI-3; **18** (guards move) before HARNESS-14.
   Order and what waits: the brief, "After HARNESS-14". HARNESS-5 is done (`d90ad35`).

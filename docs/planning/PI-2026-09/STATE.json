@@ -10,7 +10,7 @@
   },
   "active_task": "FIX-069",
   "next_task": "FIX-069",
-  "next_phase": "PAPER-1 done (21 Dec, 1221-0852-p2; evidence/PAPER-1.md). Next FIX-069 (decision path). PAPER-2 waits for the owner filing amendment 1 (paper/prereg/AMENDMENT-1-draft.md); PAPER-3 for amendments 2 and 3. Push pending (next window 22 Dec 00:10).",
+  "next_phase": "FIX-069 built (21 Dec, 1221-0945-p3; story/FIX-069 at ce046237; evidence/FIX-069.md and FIX-069-resume.md): review_required. Next: its fresh-session review (Opus, decision path, REVIEW.md), then merge. PAPER-2 waits for the owner filing amendment 1 (paper/prereg/AMENDMENT-1-draft.md); PAPER-3 for amendments 2 and 3. Push pending (next window 22 Dec 00:10).",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-067-W1", "story": "FIX-067", "due_ist": "after the push that carries FIX-067 (the 00:10 window of Sun 20 Dec at the earliest): from Sun 20 Dec 2026; deadline Sun 27 Dec 2026", "status": "pending", "check": "Read-only or harmless. (a) In a phone-size browser on the live app, a signed-in test session posts an endpoint on an unknown host to /delivery/push/subscribe: 422, nothing stored (evidence/FIX-067.md). (b) The stored subscriptions still count by host as fcm.googleapis.com only and pushes are accepted. (c) The chat, asked about a followed stock with a streak over four days, quotes a reversion prior above 0%."},
@@ -2557,12 +2557,13 @@
       "points": 2,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "review_required",
       "origin": "FIX-066-W1 failed (autopilot 1219-1057-p1, 19 Dec 2026). After FIX-067.",
       "depends_on": [],
       "lane": "decision_path",
       "review_lane": "decision path: who can sign in to an account; a fresh session reviews it",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-069.md",
+      "implementation_commit": "ce046237475d819e81893902e3f8d361e376bd9e",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
@@ -2570,7 +2571,7 @@
         "evidence": null
       },
       "blocked_reason": null,
-      "production_verification_plan": "The FIX-066-W1 probe again: 22 sprayed sign-ins -> 429 by the 21st; after 16 min, with a made-up X-Real-IP and X-Forwarded-For each -> still 429."
+      "production_verification_plan": "The FIX-066-W1 probe again: 22 sprayed sign-ins -> 429 by the 21st, the run's address rows under one key; after 16 min (window cleared), 22 more, each with a different made-up X-Real-IP and X-Forwarded-For -> still 429 by the 21st (else a FIX card). Receipt, 'Production verification plan'."
     },
     {
       "id": "PAPER-3",
@@ -7821,6 +7822,7 @@
     {"date": "2026-12-19", "event": "Evening triage (autopilot 1219-1831-p1, records only): 12 causes handled, no P0. FIX-070 filed (B-160's condition met: insider signal dark 12 and 19 Dec); B-310 new (NSE unreadable at 08:00 and 12:30 on 19 Dec, recovered 17:45); B-133, B-154, B-253 dated."},
     {"date": "2026-12-20", "event": "Evening triage (autopilot 1220-1830-p1, Sonnet 5.5 at high; records only, read-only production probes at the owner's standing word, CLAUDE.md section 9): 4 causes handled, no P0: B-174 (one member without push, email delivered), 2 cleared checks and the Sunday heartbeat as noise (its open items: the IPO gate, the unset off-site target, B-133, B-306, B-310, B-13). Inbox of 19 Dec: 'unchanged since turn N' added to EFF-50's card; HARNESS-24, 25, 26 filed."},
     {"date": "2026-12-21", "event": "Owner's chat (manual session, records only): the paper first, one order for both accounts. PAPER-1 re-scoped to the experiment card and brief; PAPER-2 (pilot, waits for amendment 1), PAPER-3 (main run, waits for amendment 2), PAPER-4 (draft) filed; EFF-50 after PAPER-3, no longer pinned to account a."},
-    {"date": "2026-12-21", "event": "PAPER-1 done (autopilot 1221-0852-p2, Sonnet 5.5; built across 1221-0811-p1 and this phase; seven Opus checks, last edit proven by its test only): experiment card, scripts (61 tests), brief and proposed amendment text in paper/ (outside git); pool 72 changes, nothing drawn or spent. Owner files amendment 1; PAPER-2 waits for it. Next FIX-069."}
+    {"date": "2026-12-21", "event": "PAPER-1 done (autopilot 1221-0852-p2, Sonnet 5.5; built across 1221-0811-p1 and this phase; seven Opus checks, last edit proven by its test only): experiment card, scripts (61 tests), brief and proposed amendment text in paper/ (outside git); pool 72 changes, nothing drawn or spent. Owner files amendment 1; PAPER-2 waits for it. Next FIX-069."},
+    {"date": "2026-12-21", "event": "FIX-069 built (autopilot 1221-0945-p3, Opus 5.5 at xhigh; decision path): the sign-in address limit counts the last X-Real-IP entry when it names a visitor, else the old fallbacks over every X-Forwarded-For line (B-304 b). Railway's request log (read-only) showed one source address for FIX-066-W1's 28 tries. 5 tests, 4 failing first; proof proven. story/FIX-069 ce046237; review_required."}
   ]
 }

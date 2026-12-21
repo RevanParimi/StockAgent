@@ -2688,7 +2688,7 @@
     "services/data/stores/log_store.py",
     "services/data/stores/user_store.py"
    ],
-   "lines": 294,
+   "lines": 306,
    "owner": "M10.2",
    "path": "services/api/auth.py"
   },
@@ -11989,7 +11989,7 @@
   ]
  },
  "stamp": {
-  "commit": "17b477f3744d2bb8fb57e90f9f47e9d66ddef56b",
+  "commit": "c1ce669859bc0d4e02fcf76317e2cd6ac5382f72",
   "uncommitted_code": true
  },
  "stores": [

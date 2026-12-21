@@ -1,13 +1,16 @@
-# Current handoff - 2026-12-20 (evening triage, no P0; inbox of 19 Dec filed; next FIX-069)
+# Current handoff - 2026-12-21 (owner's chat: the paper first, one order for both accounts; next PAPER-1)
 
 ## Now
 
-- **Next: FIX-069** ([card](stories/FIX-069.md); decision path), on account b (owner's chat, 19 Dec).
+- **Next: PAPER-1** ([card](stories/PAPER-1.md): the experiment card and the 2-page brief; no draw). **The order** (owner's chat,
+  21 Dec: the paper first, whichever account the runner is on): PAPER-1, PAPER-2 (pilot; waits for you to file amendment 1 on
+  OSF), FIX-069, PAPER-3 (main run; waits for amendment 2), FIX-068, EFF-50 (after PAPER-3), PAPER-4 (draft), FIX-070, HARNESS-23,
+  then the queue. A story waiting for you is skipped, not waited on. Plan: `paper/OUTLINE-AND-CHECKPOINTS.md`.
 - **FIX-067 done** (19 Dec; [receipt](evidence/FIX-067.md)): push subscribes only to the browsers' push services, and the
   chat shows the real reversion prior. Pushed (`dae3501`; deploy not yet checked); watch `FIX-067-W1` (2 subscriptions, both accepted).
 - **HARNESS-22 done** (19 Dec; [receipt](evidence/HARNESS-22.md)): Sonnet's code is checked by the `checker` agent from
   a packet, from the next `autopilot.sh start` (the runner now running uses the fallback). Watch `HARNESS-22-W1`.
-- **EFF-50 is blocked:** account a is at its weekly limit (resets ~21 Dec). Don't restart its bench or move it to b.
+- **EFF-50 waits for PAPER-3** (owner, 21 Dec); no longer pinned to account a; a task's arms run on one account.
 - **The 00:49 push (`d950456`) is healthy** (19 Dec): Railway SUCCESS, CI green, `/health` 200.
 - **FIX-066 in production: the per-address sign-in limit fails** (it counts a changing proxy address); the rest passed.
 - **FRESH-1: the guest book is funded** (19 Dec; [receipt](evidence/FRESH-1.md)). `FRESH-1-R1` waits for its first buys:

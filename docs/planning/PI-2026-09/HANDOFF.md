@@ -26,8 +26,9 @@
 - **EFF-50 planned again (part 10;** [resume](evidence/EFF-50-resume.md)**):** 39 runs left, about $343 (estimate), stop $1,029. The driver
   stopped at account a's limit (18 Dec 20:17 IST); tmux `bench-starter` (`-L replay`) starts it again after 23:10 and tonight's
   push (or once the runner is gone), `next --max 6`. No suite, no push beside it; the next phase reads `bench-runs/results.jsonl`.
-- **Triage 20 Dec, 4 causes, no P0:** a dead weekly push for one member who never turned alerts on (their email is delivered,
-  your push works; B-174), 2 cleared checks, the Sunday heartbeat (its open items are filed: B-13, B-133, B-306, B-310).
+- **Triage 21 Dec, 11 causes handled, no P0, no new task:** B-253 (BANCOINDIA, added Fri 18 Dec, first forecast row 21 Dec, so two missed reviews;
+  should pass on 22 Dec: read it; trigger met, not promoted), B-133, B-134, **B-312 new** (a feedback answer with a string where an object belongs
+  is discarded), 1 noise (the watch digest). Causes `09505e44f5`, `2fe503bcbd` and the rest are marked.
 - **Inbox of 19 Dec filed:** **HARNESS-24** (check an action happened), **25** (routine answers by script), **26** (event
   stream, design only), after HARNESS-9; "unchanged since turn N" is on [EFF-50's card](stories/EFF-50.md).
 - **MODEL-1 widened 15 Dec** (your inbox; [card](stories/MODEL-1.md)): all three tiers to DeepSeek 1214, each behind its own gate (replay within mimo's noise);

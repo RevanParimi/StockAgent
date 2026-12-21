@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "FIX-068",
+  "active_task": "PAPER-2",
   "next_task": "FIX-068",
-  "next_phase": "FIX-068 in progress (light): packages core/portfolio and core/audit done and checked (21 Dec, 1221-1041-p5, 1221-1129-p6); next package core/ipo (6), then services/api. Resume: evidence/FIX-068-resume.md. Push pending (window 22 Dec 00:10); then watch FIX-069-W1. PAPER-2 waits for amendment 1, PAPER-3 for 2 and 3.",
+  "next_phase": "PAPER-2 in progress (light, autopilot 1221-2228-p1): live review code in paper/experiment half-fixed after an Opus check; finish run_review per evidence/PAPER-2-resume.md, then a second Opus check. Draw waits for the owner to file amendment 1b (paper/prereg/AMENDMENT-1b-draft.md; OSF holds the seed only). Then FIX-068 (core/ipo next; resume file). Push pending (window 22 Dec 00:10).",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-067-W1", "story": "FIX-067", "due_ist": "after the push that carries FIX-067 (the 00:10 window of Sun 20 Dec at the earliest): from Sun 20 Dec 2026; deadline Sun 27 Dec 2026", "status": "pending", "check": "Read-only or harmless. (a) In a phone-size browser on the live app, a signed-in test session posts an endpoint on an unknown host to /delivery/push/subscribe: 422, nothing stored (evidence/FIX-067.md). (b) The stored subscriptions still count by host as fcm.googleapis.com only and pushes are accepted. (c) The chat, asked about a followed stock with a streak over four days, quotes a reversion prior above 0%."},
@@ -2534,21 +2534,20 @@
       "points": 3,
       "priority": "P1",
       "scope": "planned",
-      "status": "blocked",
+      "status": "in_progress",
       "origin": "Owner's chat, 21 Dec 2026: the paper first, one order for both accounts (manual session).",
       "depends_on": [
         "PAPER-1"
       ],
       "lane": "light",
       "review_lane": "light: research in scratch copies (no code on main, no production); accepted in its own session after a fresh read",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/PAPER-2.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
         "status": "not_applicable",
         "evidence": "Research and documents only; nothing deploys."
-      },
-      "blocked_reason": "Waits for the owner to file amendment 1 (the seed; paper/prereg/AMENDMENT-1-draft.md) on OSF before any draw. A phase may check https://osf.io/mdsz8/ read-only; set todo when it shows or on the owner's inbox word."
+      }
     },
     {
       "id": "FIX-069",
@@ -7826,6 +7825,7 @@
     {"date": "2026-12-21", "event": "FIX-069 accepted by its fresh review (autopilot 1221-1027-p4, Opus 5.5 at xhigh; did not build it): no critical, high, medium or low finding; digest c1aae45f verified; 4 new tests fail on the base code, four wrong versions each caught; one domain, no CDN (read-only). Merged to main as b93833b0; B-304 (b) settled; watch FIX-069-W1. Next FIX-068."},
     {"date": "2026-12-21", "event": "Evening triage (autopilot 1221-1831-p1, Sonnet 5.5 at high; records only, one read-only production probe at the owner's standing word, CLAUDE.md section 9): 11 causes handled, no P0, no new task: B-253 (BANCOINDIA added 18 Dec, first forecast row 21 Dec; condition met, not promoted), B-133, B-134, B-312 new (feedback answer with a string where an object belongs), 1 noise."},
     {"date": "2026-12-21", "event": "FIX-068 part 1 (autopilot 1221-1041-p5, Sonnet 5.5 high): the six silent broad handlers in core/portfolio now warn with the error type only (the missing cache file is narrowed, quiet); 9 tests, 6 fail on the old code; baseline 128 to 122; Opus check: two low test gaps, fixed. Next package core/audit."},
-    {"date": "2026-12-21", "event": "FIX-068 part 2 (autopilot 1221-1129-p6, Sonnet 5.5 high): the 15 silent broad handlers in core/audit now warn (error type only; a corrupt row is one line a run with a count; a missing close stays quiet); 21 tests, 15 fail on the old code; baseline 122 to 107; Opus check: 3 low findings, fixed. Next package core/ipo."}
+    {"date": "2026-12-21", "event": "FIX-068 part 2 (autopilot 1221-1129-p6, Sonnet 5.5 high): the 15 silent broad handlers in core/audit now warn (error type only; a corrupt row is one line a run with a count; a missing close stays quiet); 21 tests, 15 fail on the old code; baseline 122 to 107; Opus check: 3 low findings, fixed. Next package core/ipo."},
+    {"date": "2026-12-21", "event": "PAPER-2 phase 1 (autopilot 1221-2228-p1, Sonnet 5.5 high, handed over at the context budget): OSF read-only: version 3 filed the seed only, the pool, reuse and operating rules (draft rules 1-7) are not filed, so AMENDMENT-1-FILED is not created and nothing is drawn; AMENDMENT-1b-draft ready for the owner. Live review session built (paper/experiment/live.py, netguard.py; trials of arms A and D worked, $0.27 and $0.42); Opus check found 16 points, 30 tests written first, fixes half applied (resume file). Next: finish run_review, second Opus check, then the owner files amendment 1b."}
   ]
 }

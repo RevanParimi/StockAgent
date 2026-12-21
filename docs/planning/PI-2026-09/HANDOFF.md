@@ -2,10 +2,9 @@
 
 ## Now
 
-- **PAPER-1 done** (21 Dec, `1221-0852-p2`; [receipt](evidence/PAPER-1.md)): the experiment card, scripts (61 tests), brief and a proposed
-  amendment text are in `/home/coder/project/paper/` (outside git). Pool 72 changes (reuse of up to 3 plants proposed); nothing drawn or spent.
-  **Needs you: file amendment 1 on OSF** (`paper/prereg/AMENDMENT-1-draft.md`, adding its proposed rules 1-7, the pool list and `expt.py`'s SHA-256);
-  PAPER-2 waits. **The order** (owner, 21 Dec): PAPER-2, FIX-069, PAPER-3 (amendments 2 and 3), FIX-068, EFF-50, PAPER-4, FIX-070, HARNESS-23.
+- **PAPER-1 done; PAPER-2 in progress** (21 Dec, `1221-2228-p1`; [receipt](evidence/PAPER-2.md), [resume](evidence/PAPER-2-resume.md)): OSF version 3 holds the **seed only**; the
+  pool, reuse and stop rules are not filed, so no draw. **Needs you: file amendment 1b** (`paper/prereg/AMENDMENT-1b-draft.md`, pool list beside it). Live review code built
+  and tried (A $0.27, D $0.42); Opus check, fixes half done; next phase finishes it. **Order** (owner, 21 Dec): PAPER-2, PAPER-3, FIX-068, EFF-50, PAPER-4, FIX-070, HARNESS-23.
 - **FIX-068 in progress** (21 Dec, `1221-1041-p5`, `1221-1129-p6`, light; [receipt](evidence/FIX-068.md), [resume](evidence/FIX-068-resume.md)): parts 1 and 2 done,
   `core/portfolio` (6) and `core/audit` (15) warn with the error's type only (a corrupt row: one line a run, a count; a missing close stays quiet); 30 tests;
   Opus checks, no finding above low, all fixed. **Next: `core/ipo`** (6), then `services/api`.

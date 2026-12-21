@@ -10,7 +10,7 @@
   },
   "active_task": "FIX-068",
   "next_task": "FIX-068",
-  "next_phase": "FIX-069 accepted (21 Dec, fresh review 1221-1027-p4, evidence/FIX-069-review.md) and merged to main as b93833b0. Next: FIX-068 (light). After the push (next window 22 Dec 00:10) and deploy: watch FIX-069-W1. PAPER-2 waits for the owner filing amendment 1 (paper/prereg/AMENDMENT-1-draft.md); PAPER-3 for amendments 2 and 3. Push pending.",
+  "next_phase": "FIX-068 in progress (light): package core/portfolio done and checked (21 Dec, 1221-1041-p5); next package core/audit (17 handlers), then core/ipo, services/api. Resume: evidence/FIX-068-resume.md. Push pending (window 22 Dec 00:10); then watch FIX-069-W1. PAPER-2 waits for amendment 1, PAPER-3 for 2 and 3.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-067-W1", "story": "FIX-067", "due_ist": "after the push that carries FIX-067 (the 00:10 window of Sun 20 Dec at the earliest): from Sun 20 Dec 2026; deadline Sun 27 Dec 2026", "status": "pending", "check": "Read-only or harmless. (a) In a phone-size browser on the live app, a signed-in test session posts an endpoint on an unknown host to /delivery/push/subscribe: 422, nothing stored (evidence/FIX-067.md). (b) The stored subscriptions still count by host as fcm.googleapis.com only and pushes are accepted. (c) The chat, asked about a followed stock with a streak over four days, quotes a reversion prior above 0%."},
@@ -2604,12 +2604,12 @@
       "points": 2,
       "priority": "P2",
       "scope": "planned",
-      "status": "todo",
+      "status": "in_progress",
       "origin": "The owner's inbox, 14 Dec 2026 (code review of 13-14 Dec, item 6, missed by part D of the brief), after FIX-067. Filed by autopilot 1214-2302-p1.",
       "depends_on": [],
       "lane": "light",
       "review_lane": "light: log lines only, no changed outcome on any path; a handler whose outcome would have to change leaves this card for the decision path; accepted in its own session after an Opus check",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-068.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
@@ -7823,6 +7823,7 @@
     {"date": "2026-12-21", "event": "Owner's chat (manual session, records only): the paper first, one order for both accounts. PAPER-1 re-scoped to the experiment card and brief; PAPER-2 (pilot, waits for amendment 1), PAPER-3 (main run, waits for amendment 2), PAPER-4 (draft) filed; EFF-50 after PAPER-3, no longer pinned to account a."},
     {"date": "2026-12-21", "event": "PAPER-1 done (autopilot 1221-0852-p2, Sonnet 5.5; built across 1221-0811-p1 and this phase; seven Opus checks, last edit proven by its test only): experiment card, scripts (61 tests), brief and proposed amendment text in paper/ (outside git); pool 72 changes, nothing drawn or spent. Owner files amendment 1; PAPER-2 waits for it. Next FIX-069."},
     {"date": "2026-12-21", "event": "FIX-069 built (autopilot 1221-0945-p3, Opus 5.5 at xhigh; decision path): the sign-in address limit counts the last X-Real-IP entry when it names a visitor, else the old fallbacks over every X-Forwarded-For line (B-304 b). Railway's request log (read-only) showed one source address for FIX-066-W1's 28 tries. 5 tests, 4 failing first; proof proven. story/FIX-069 ce046237; review_required."},
-    {"date": "2026-12-21", "event": "FIX-069 accepted by its fresh review (autopilot 1221-1027-p4, Opus 5.5 at xhigh; did not build it): no critical, high, medium or low finding; digest c1aae45f verified; 4 new tests fail on the base code, four wrong versions each caught; one domain, no CDN (read-only). Merged to main as b93833b0; B-304 (b) settled; watch FIX-069-W1. Next FIX-068."}
+    {"date": "2026-12-21", "event": "FIX-069 accepted by its fresh review (autopilot 1221-1027-p4, Opus 5.5 at xhigh; did not build it): no critical, high, medium or low finding; digest c1aae45f verified; 4 new tests fail on the base code, four wrong versions each caught; one domain, no CDN (read-only). Merged to main as b93833b0; B-304 (b) settled; watch FIX-069-W1. Next FIX-068."},
+    {"date": "2026-12-21", "event": "FIX-068 part 1 (autopilot 1221-1041-p5, Sonnet 5.5 high): the six silent broad handlers in core/portfolio now warn with the error type only (the missing cache file is narrowed, quiet); 9 tests, 6 fail on the old code; baseline 128 to 122; Opus check: two low test gaps, fixed. Next package core/audit."}
   ]
 }

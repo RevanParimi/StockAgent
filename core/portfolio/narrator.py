@@ -148,6 +148,7 @@ def narrate(rec: AdviceRecord, signals: AdvisorSignals) -> str:
                 "portfolio_narrator", settings.LLM_MODEL_BULK, 0, 0,
                 int((time.time() - started) * 1000), False,
             )
-        except Exception:
-            pass
+        except Exception as rec_exc:   # FIX-068: the story is the fallback either way
+            logger.warning("[narrator] failed-call record not written for %s (non-fatal): %s",
+                           rec.symbol, type(rec_exc).__name__)
         return fallback_narrative(rec) + _user_suffix(rec)

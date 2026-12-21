@@ -1787,7 +1787,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 1011,
+   "lines": 1013,
    "owner": "M5.2",
    "path": "core/portfolio/advisor.py"
   },
@@ -1997,7 +1997,7 @@
    "imports": [
     "core/utils/atomic_io.py"
    ],
-   "lines": 68,
+   "lines": 72,
    "owner": "M5.2",
    "path": "core/portfolio/narrative_cache.py"
   },
@@ -2009,7 +2009,7 @@
     "services/clients/llm_client.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 153,
+   "lines": 154,
    "owner": "M5.2",
    "path": "core/portfolio/narrator.py"
   },
@@ -2109,7 +2109,7 @@
     "src/backend/shared/data/fetchers/symbol_resolver.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 320,
+   "lines": 322,
    "owner": "M5.6",
    "path": "core/portfolio/promotion.py"
   },
@@ -2204,7 +2204,7 @@
     "services/data/stores/atlas_store.py",
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 169,
+   "lines": 173,
    "owner": "M1.4",
    "path": "core/portfolio/universe.py"
   },
@@ -11989,7 +11989,7 @@
   ]
  },
  "stamp": {
-  "commit": "c1ce669859bc0d4e02fcf76317e2cd6ac5382f72",
+  "commit": "b34f6effa854fea3dd367404cf3480305d9436d3",
   "uncommitted_code": true
  },
  "stores": [

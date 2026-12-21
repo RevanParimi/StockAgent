@@ -45,14 +45,18 @@ def _no_intelligence_history(sym: str) -> bool:
             return True
         target = sym.upper()
         return not any(d.is_dir() and d.name.upper() == target for d in root.rglob(target))
-    except Exception:
+    except Exception as exc:   # FIX-068: still "history exists", so nothing is archived
+        logger.warning("[universe] history check for %s failed, assuming history exists (%s)",
+                       sym, type(exc).__name__)
         return False
 
 
 def _days_since(iso: str, now: datetime) -> float:
     try:
         return (now - datetime.fromisoformat(iso)).total_seconds() / 86400.0
-    except Exception:
+    except Exception as exc:   # FIX-068: an unreadable date counts as "just now", as before
+        logger.warning("[universe] a date could not be read, counted as 0 days (%s)",
+                       type(exc).__name__)
         return 0.0
 
 

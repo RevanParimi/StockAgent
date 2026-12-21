@@ -6,9 +6,10 @@
   amendment text are in `/home/coder/project/paper/` (outside git). Pool 72 changes (reuse of up to 3 plants proposed); nothing drawn or spent.
   **Needs you: file amendment 1 on OSF** (`paper/prereg/AMENDMENT-1-draft.md`, adding its proposed rules 1-7, the pool list and `expt.py`'s SHA-256);
   PAPER-2 waits. **The order** (owner, 21 Dec): PAPER-2, FIX-069, PAPER-3 (amendments 2 and 3), FIX-068, EFF-50, PAPER-4, FIX-070, HARNESS-23.
-- **FIX-069 accepted** (21 Dec, fresh review `1221-1027-p4`; [review](evidence/FIX-069-review.md)): the sign-in address limit
-  counts Railway's `X-Real-IP`, the visitor; no finding. Merged as `b93833b0`; B-304 (b) settled. Push pending (next window 22 Dec
-  00:10); then watch `FIX-069-W1` (made-up public `X-Real-IP` values must not move the count). **Next: FIX-068** (light).
+- **FIX-068 in progress** (21 Dec, `1221-1041-p5`, light; [receipt](evidence/FIX-068.md), [resume](evidence/FIX-068-resume.md)): part 1 done, the six
+  silent handlers in `core/portfolio` warn (error type only); 9 tests; Opus check, 2 low findings fixed. **Next: `core/audit`**, then `core/ipo`, `services/api`.
+- **FIX-069 accepted** (21 Dec, fresh review `1221-1027-p4`; [review](evidence/FIX-069-review.md)): the sign-in limit counts `X-Real-IP`; no finding.
+  Merged `b93833b0`; B-304 (b) settled. Push pending (22 Dec 00:10); then watch `FIX-069-W1` (made-up `X-Real-IP` values must not move the count).
 - **FIX-067 done** (19 Dec; [receipt](evidence/FIX-067.md)): push subscribes only to the browsers' push services, and the
   chat shows the real reversion prior. Pushed (`dae3501`; deploy not yet checked); watch `FIX-067-W1` (2 subscriptions, both accepted).
 - **HARNESS-22 done** (19 Dec; [receipt](evidence/HARNESS-22.md)): Sonnet's code is checked by the `checker` agent from

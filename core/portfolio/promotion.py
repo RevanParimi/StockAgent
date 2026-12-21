@@ -146,7 +146,9 @@ def promote_symbol(symbol: str, sector: str, origin: str) -> dict:
 
         try:
             name = resolve_company_name(symbol) or symbol
-        except Exception:
+        except Exception as exc:   # FIX-068: promoted under the symbol, as before
+            logger.warning("[promotion] company name for %s not resolved, using the symbol (%s)",
+                           symbol, type(exc).__name__)
             name = symbol
         tickers.append({
             "sym": symbol,

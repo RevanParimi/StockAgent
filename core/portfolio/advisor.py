@@ -481,8 +481,10 @@ def build_signals(
         w = sizing.weights(portfolio, {**(marks or {}), holding.symbol: close})
         sig.position_weight_pct = w.position_pct.get(holding.symbol, 0.0)
         sig.sector_weight_pct = w.sector_pct.get(holding.sector, 0.0)
-    except Exception:
-        pass
+    except Exception as exc:
+        # FIX-068: the weights stay at their defaults, as before; the caps read them
+        logger.warning("[advisor] position and sector weights unread for %s (%s); "
+                       "left at their defaults", holding.symbol, type(exc).__name__)
     # Everything below is read as it stood at the review session's close
     # (FIX-027 the path, FIX-031 the confidences and the thesis).
     from core.intelligence.rl.nse_calendar import session_close_at

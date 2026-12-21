@@ -40,7 +40,11 @@ def context_key(symbol: str, verdict: str, triggers: list[str],
 def _load_disk() -> dict:
     try:
         return json.loads(_CACHE_PATH.read_text(encoding="utf-8"))
-    except Exception:
+    except FileNotFoundError:    # no cache yet: normal on a fresh start
+        return {}
+    except Exception as exc:     # FIX-068: a damaged or unreadable file reads as empty, and says so
+        logger.warning("[narrative_cache] cache file unreadable, read as empty (%s)",
+                       type(exc).__name__)
         return {}
 
 

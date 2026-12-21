@@ -55,12 +55,6 @@ core/ipo/verdicts.py | IpoVerdictStore._read_rows | #0
 core/ops/watchdog/checks.py | _atlas_prep_record | #0
 core/ops/watchdog/checks.py | _local_registry_text | #0
 core/ops/watchdog/runner.py | _load_state | #0
-core/portfolio/advisor.py | build_signals | #0
-core/portfolio/narrative_cache.py | _load_disk | #0
-core/portfolio/narrator.py | narrate | #0
-core/portfolio/promotion.py | promote_symbol | #0
-core/portfolio/universe.py | _days_since | #0
-core/portfolio/universe.py | _no_intelligence_history | #0
 scripts/atlas_etl.py | _migrate_advice | #0
 scripts/model_bench.py | <module> | #0
 scripts/model_bench.py | run_turn | #0

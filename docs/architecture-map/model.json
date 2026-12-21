@@ -1401,7 +1401,7 @@
     "core/ipo/research.py",
     "services/clients/llm_client.py"
    ],
-   "lines": 496,
+   "lines": 497,
    "owner": "M8.1",
    "path": "core/ipo/extract.py"
   },
@@ -1421,7 +1421,7 @@
     "core/ipo/ledger.py",
     "services/data/stores/record_archive.py"
    ],
-   "lines": 142,
+   "lines": 147,
    "owner": "M8.1",
    "path": "core/ipo/history.py"
   },
@@ -1459,7 +1459,7 @@
     "core/ipo/substance.py",
     "services/clients/llm_client.py"
    ],
-   "lines": 546,
+   "lines": 547,
    "owner": "M8.1",
    "path": "core/ipo/narrate.py"
   },
@@ -1467,7 +1467,7 @@
    "imports": [
     "core/ipo/history.py"
    ],
-   "lines": 59,
+   "lines": 68,
    "owner": "M8.1",
    "path": "core/ipo/outcomes.py"
   },
@@ -1493,7 +1493,7 @@
     "core/ipo/ledger.py",
     "services/data/stores/record_archive.py"
    ],
-   "lines": 199,
+   "lines": 204,
    "owner": "M8.1",
    "path": "core/ipo/signals.py"
   },
@@ -1536,7 +1536,7 @@
     "core/ipo/verdict.py",
     "services/data/stores/record_archive.py"
    ],
-   "lines": 223,
+   "lines": 228,
    "owner": "M8.1",
    "path": "core/ipo/verdicts.py"
   },
@@ -11989,7 +11989,7 @@
   ]
  },
  "stamp": {
-  "commit": "a5f0e6baf31287d9eff6c352c5d642436a72aeda",
+  "commit": "c49adc410afa8e16db5abbc06306396d9263b2b1",
   "uncommitted_code": true
  },
  "stores": [

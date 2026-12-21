@@ -31,12 +31,6 @@ core/intelligence/rl/stores/prediction_store.py | PredictionStore.load_offmarket
 core/intelligence/rl/workflows/generate_forecast.py | _apply_ledger_micro_adjustments | #0
 core/intelligence/rl/workflows/generate_forecast.py | _compute_forecast_profile | #0
 core/intelligence/rl/workflows/month_end_validation.py | _is_last_trading_day_of_month | #0
-core/ipo/extract.py | extract_document | #0
-core/ipo/history.py | IpoHistoryStore._read_rows | #0
-core/ipo/narrate.py | _llm_narration | #0
-core/ipo/outcomes.py | compute_outcomes | #0
-core/ipo/signals.py | IpoSignalStore._read_rows | #0
-core/ipo/verdicts.py | IpoVerdictStore._read_rows | #0
 core/ops/watchdog/checks.py | _atlas_prep_record | #0
 core/ops/watchdog/checks.py | _local_registry_text | #0
 core/ops/watchdog/runner.py | _load_state | #0

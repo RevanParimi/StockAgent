@@ -5,9 +5,9 @@
 - **PAPER-1 done; PAPER-2 in progress** (21 Dec, `1221-2228-p1`, `1221-2312-p2`; [receipt](evidence/PAPER-2.md), [resume](evidence/PAPER-2-resume.md)): OSF version 3 holds the **seed only**;
   no draw. **Needs you: file amendment 1b** (`paper/prereg/AMENDMENT-1b-draft.md`, pool list beside it). The live review code is finished (two Opus checks; trials A, D clean, advisor
   switched off); a narrow third check is owed before the pilot. **Order** (owner, 21 Dec): PAPER-2, PAPER-3, FIX-068, EFF-50, PAPER-4, FIX-070, HARNESS-23.
-- **FIX-068 in progress** (21 Dec, `1221-1041-p5`, `1221-1129-p6`, light; [receipt](evidence/FIX-068.md), [resume](evidence/FIX-068-resume.md)): parts 1 and 2 done,
-  `core/portfolio` (6) and `core/audit` (15) warn with the error's type only (a corrupt row: one line a run, a count; a missing close stays quiet); 30 tests;
-  Opus checks, no finding above low, all fixed. **Next: `core/ipo`** (6), then `services/api`.
+- **FIX-068 in progress** (21 Dec, `1221-1041-p5`, `1221-1129-p6`, `1222-0003-p3`, light; [receipt](evidence/FIX-068.md), [resume](evidence/FIX-068-resume.md)): parts 1-3 done,
+  `core/portfolio` (6), `core/audit` (15), `core/ipo` (6) warn with the error's type only (a corrupt row: one line a read, a count); 41 tests;
+  Opus checks, nothing above medium (a test gap), fixed. **Next: `services/api`** (about 38; may take two runs).
 - **FIX-069 accepted** (21 Dec, fresh review `1221-1027-p4`; [review](evidence/FIX-069-review.md)): the sign-in limit counts `X-Real-IP`; no finding.
   Merged `b93833b0`; B-304 (b) settled. Push pending (22 Dec 00:10); then watch `FIX-069-W1` (made-up `X-Real-IP` values must not move the count).
 - **FIX-067 done** (19 Dec; [receipt](evidence/FIX-067.md)): push subscribes only to the browsers' push services, and the

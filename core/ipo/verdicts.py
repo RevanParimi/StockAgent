@@ -167,11 +167,16 @@ class IpoVerdictStore:
                                self.path.read_text(encoding="utf-8").splitlines())
                  if ln]
         out: list[IpoVerdictRecord] = []
+        bad, first_type = 0, ""
         for line in lines:
             try:
                 out.append(IpoVerdictRecord(**json.loads(line)))
-            except Exception:
-                continue            # a corrupt line must never break a read
+            except Exception as exc:    # a corrupt line must never break a read
+                bad += 1
+                first_type = first_type or type(exc).__name__
+        if bad:   # FIX-068: one line a read, the count and the first error's type, never a value
+            logger.warning("[ipo_verdicts] %d unreadable row(s) skipped (%s)", bad,
+                           first_type)
         return out, len(lines)
 
     def load_all(self) -> list[IpoVerdictRecord]:

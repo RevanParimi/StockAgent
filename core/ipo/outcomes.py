@@ -7,11 +7,14 @@ that away and turns Ola and Ather into the same kind of animal.
 """
 from __future__ import annotations
 
+import logging
 from typing import Callable
 
 import pandas as pd
 
 from core.ipo.history import HORIZONS_TD
+
+logger = logging.getLogger(__name__)
 
 
 def symbol_sessions(window: pd.DataFrame, symbol: str) -> pd.DataFrame:
@@ -44,6 +47,7 @@ def compute_outcomes(
         return outcomes, excess, n
 
     first_date = str(sessions["date"].iloc[0])
+    no_bench, first_type = 0, ""
     for td in HORIZONS_TD:
         if n < td:
             continue
@@ -53,7 +57,12 @@ def compute_outcomes(
         outcomes[str(td)] = round(pct, 4)
         try:
             bench = index_pct(first_date, str(row["date"]))
-        except Exception:
-            continue          # no benchmark for this date: excess stays absent
+        except Exception as exc:
+            no_bench += 1     # no benchmark for this date: excess stays absent
+            first_type = first_type or type(exc).__name__
+            continue
         excess[str(td)] = round(pct - bench, 4)
+    if no_bench:   # FIX-068: one line a call, the count and the first error's type, never a value
+        logger.warning("[ipo_outcomes] no benchmark for %d horizon(s), excess left out (%s)",
+                       no_bench, first_type)
     return outcomes, excess, n

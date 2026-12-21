@@ -344,8 +344,9 @@ def extract_document(doc: ResearchDoc, company: str, symbol: str, *,
                        _CALLER, symbol, doc.domain, exc)
         try:
             record_llm_call(_CALLER, model, 0, 0, int((time.time() - started) * 1000), False)
-        except Exception:
-            pass
+        except Exception as rec_exc:   # FIX-068: the call stays unrecorded, as before
+            logger.warning("[%s] call record failed for %s (%s)", _CALLER, symbol,
+                           type(rec_exc).__name__)
         return None
 
 

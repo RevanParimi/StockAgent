@@ -482,8 +482,9 @@ def _llm_narration(facts: Mapping[str, Any], *, client: Any, model: str | None,
                        _CALLER, facts.get("symbol", ""), exc)
         try:
             record_llm_call(_CALLER, model, 0, 0, int((time.time() - started) * 1000), False)
-        except Exception:
-            pass
+        except Exception as rec_exc:   # FIX-068: the call stays unrecorded, as before
+            logger.warning("[%s] call record failed for %s (%s)", _CALLER,
+                           facts.get("symbol", ""), type(rec_exc).__name__)
         return "", model, f"llm error: {str(exc)[:160]}"
     if truncated:
         logger.warning("[%s] response TRUNCATED at %d tokens for %s — kept to the last sentence",

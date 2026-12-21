@@ -54,6 +54,8 @@ def news_availability_index(path: str | None = None) -> dict:
         p = _path(path)
         if not p.exists():
             return out
+        bad = 0
+        first: Exception | None = None
         for line in p.read_text(encoding="utf-8").splitlines():
             line = line.strip()
             if not line:
@@ -61,8 +63,11 @@ def news_availability_index(path: str | None = None) -> dict:
             try:
                 rec = json.loads(line)
                 out[(rec["symbol"], rec["date"])] = bool(rec["news_available"])
-            except Exception:
-                continue
+            except Exception as line_exc:   # FIX-068: the line is skipped, as before
+                bad, first = bad + 1, first or line_exc
+        if bad:
+            logger.warning("[audit] %d news-availability lines unreadable, skipped (%s)",
+                           bad, type(first).__name__)
     except Exception as exc:
         logger.warning("[audit] news-availability read failed (non-fatal): %s", exc)
     return out

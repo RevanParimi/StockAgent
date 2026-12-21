@@ -10,10 +10,13 @@ confidence interval is.
 """
 from __future__ import annotations
 
+import logging
 from typing import Iterable, NamedTuple
 
 from backend.shared.schemas.audit import AuditOutcome
 from core.intelligence.rl.eval.learning_evidence import sign_test_p, wilson_interval
+
+logger = logging.getLogger(__name__)
 
 
 class Rate(NamedTuple):
@@ -199,6 +202,8 @@ def stride_subsample(
     honesty.
     """
     from datetime import date as _date
+    bad = 0
+    first: Exception | None = None
     picked: list[AuditOutcome] = []
     last_kept: dict[tuple[str, str], _date] = {}
     for r in sorted((x for x in rows if x.horizon_td == horizon),
@@ -206,10 +211,14 @@ def stride_subsample(
         key = (r.symbol, r.candidate)
         try:
             issued = _date.fromisoformat(r.issued_on)
-        except Exception:
+        except Exception as exc:   # FIX-068: the row is dropped, as before; warned once below
+            bad, first = bad + 1, first or exc
             continue
         prev = last_kept.get(key)
         if prev is None or (issued - prev).days >= horizon:
             picked.append(r)
             last_kept[key] = issued
+    if bad:
+        logger.warning("[audit] %d outcome rows with an unreadable date left out of the "
+                       "subsample (%s)", bad, type(first).__name__)
     return picked

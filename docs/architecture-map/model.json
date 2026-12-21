@@ -156,7 +156,7 @@
   },
   {
    "imports": [],
-   "lines": 68,
+   "lines": 73,
    "owner": "M11.1",
    "path": "core/audit/evidence.py"
   },
@@ -193,7 +193,7 @@
     "core/intelligence/rl/eval/learning_evidence.py",
     "src/backend/shared/schemas/audit.py"
    ],
-   "lines": 215,
+   "lines": 224,
    "owner": "M11.1",
    "path": "core/audit/metrics.py"
   },
@@ -214,7 +214,7 @@
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/schemas/audit.py"
    ],
-   "lines": 634,
+   "lines": 681,
    "owner": "M11.1",
    "path": "core/audit/outcomes.py"
   },
@@ -233,7 +233,7 @@
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/schemas/audit.py"
    ],
-   "lines": 276,
+   "lines": 278,
    "owner": "M11.1",
    "path": "core/audit/report.py"
   },
@@ -266,7 +266,7 @@
     "core/config/settings/__init__.py",
     "src/backend/shared/schemas/audit.py"
    ],
-   "lines": 138,
+   "lines": 143,
    "owner": "M11.1",
    "path": "core/audit/store.py"
   },
@@ -11989,7 +11989,7 @@
   ]
  },
  "stamp": {
-  "commit": "b34f6effa854fea3dd367404cf3480305d9436d3",
+  "commit": "a5f0e6baf31287d9eff6c352c5d642436a72aeda",
   "uncommitted_code": true
  },
  "stores": [

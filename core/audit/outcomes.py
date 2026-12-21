@@ -33,8 +33,25 @@ def _horizons() -> tuple[int, ...]:
     configured = cfg("audit.horizons_td", fallback=list(HORIZONS))
     try:
         return tuple(int(h) for h in configured)
-    except Exception:
+    except Exception as exc:   # FIX-068: the default horizons stand, as before
+        logger.warning("[audit] audit.horizons_td unreadable, using the default (%s)",
+                       type(exc).__name__)
         return HORIZONS
+
+
+def _warn_unreadable(what: str, count: int, first: Exception | None) -> None:
+    """FIX-068: one line per run for the rows a lane could not read (a count and the first
+    error's type, never a value), so a corrupt row leaves a trace without a line per row."""
+    if count:
+        logger.warning("[audit] %d %s unreadable, skipped (%s)", count, what,
+                       type(first).__name__ if first is not None else "unknown")
+
+
+def _unpriceable(exc: Exception) -> bool:
+    """True for the normal 'no close for this symbol' miss (a delisting, a new listing)."""
+    import sys
+    mod = sys.modules.get("core.portfolio.pricing")   # never imports: it cannot raise here
+    return mod is not None and isinstance(exc, mod.PriceUnavailableError)
 
 
 def _default_price_fn(symbol: str, on: date) -> float:
@@ -52,14 +69,16 @@ def _load_advice_rows(user_id: str, base_dir: str | None) -> list[dict]:
     if not path.exists():
         return []
     rows: list[dict] = []
+    bad, first = 0, None
     for line in path.read_text(encoding="utf-8").splitlines():
         line = line.strip()
         if not line:
             continue
         try:
             rows.append(json.loads(line))
-        except Exception:
-            continue
+        except Exception as exc:   # FIX-068: the line is skipped, as before
+            bad, first = bad + 1, first or exc
+    _warn_unreadable("advice ledger lines", bad, first)
     return rows
 
 
@@ -81,7 +100,10 @@ def _switch_excess(
         entry = float(price_fn(candidate, issued))
         exit_close = float(price_fn(candidate, matured))
         return excess(pct_change(entry, exit_close), bench_pct)
-    except Exception:
+    except Exception as exc:   # FIX-068: still None; a missing close is normal and stays quiet
+        if not _unpriceable(exc):
+            logger.warning("[audit] switch candidate %s could not be graded (%s)",
+                           candidate, type(exc).__name__)
         return None
 
 
@@ -104,6 +126,8 @@ def grade_advice_lane(
 
     seen = store.existing_keys()
     graded = skipped = already = 0
+    bad, first = 0, None
+    horizons = _horizons()   # FIX-068: read once, so a bad config warns once
 
     for row in _load_advice_rows(user_id, base_dir):
         try:
@@ -111,11 +135,12 @@ def grade_advice_lane(
             symbol = row["symbol"]
             entry = float(row["close"])
             ref = f"{row['date']}|{symbol}|{row.get('rationale_hash', '')}"
-        except Exception:
+        except Exception as exc:   # FIX-068: counted as skipped, as before; warned once below
+            bad, first = bad + 1, first or exc
             skipped += 1
             continue
 
-        for horizon in _horizons():
+        for horizon in horizons:
             if (ref, horizon) in seen:
                 already += 1
                 continue
@@ -151,6 +176,7 @@ def grade_advice_lane(
             seen.add((ref, horizon))
             graded += 1
 
+    _warn_unreadable("advice ledger rows", bad, first)
     return {"graded": graded, "skipped_unpriceable": skipped,
             "already_present": already}
 
@@ -163,14 +189,16 @@ def _load_alert_rows(sent_log: str | None) -> list[dict]:
     if not path.exists():
         return []
     rows: list[dict] = []
+    bad, first = 0, None
     for line in path.read_text(encoding="utf-8").splitlines():
         line = line.strip()
         if not line:
             continue
         try:
             rows.append(json.loads(line))
-        except Exception:
-            continue
+        except Exception as exc:   # FIX-068: the line is skipped, as before
+            bad, first = bad + 1, first or exc
+    _warn_unreadable("alert log lines", bad, first)
     return rows
 
 
@@ -221,6 +249,8 @@ def grade_alert_lane(
 
     seen = store.existing_keys()
     graded = skipped = already = 0
+    bad, first = 0, None
+    horizons = _horizons()   # FIX-068: read once, so a bad config warns once
 
     for row in _load_alert_rows(sent_log):
         ref = (row.get("advice_ref") or "").strip()
@@ -229,10 +259,11 @@ def grade_alert_lane(
         try:
             issued = date.fromisoformat(row["date"])
             symbol = row["symbol"]
-        except Exception:
+        except Exception as exc:   # FIX-068: counted as skipped, as before; warned once below
+            bad, first = bad + 1, first or exc
             skipped += 1
             continue
-        for horizon in _horizons():
+        for horizon in horizons:
             akey = (f"alert:{ref}", horizon)
             if akey in seen:
                 already += 1
@@ -242,7 +273,10 @@ def grade_alert_lane(
                 continue
             try:
                 entry = float(price_fn(symbol, issued))
-            except Exception:
+            except Exception as exc:   # FIX-068: skipped as before; a missing close stays quiet
+                if not _unpriceable(exc):
+                    logger.warning("[audit] alert entry close for %s failed (%s)",
+                                   symbol, type(exc).__name__)
                 skipped += 1
                 continue
             ok = _grade_one(
@@ -257,6 +291,7 @@ def grade_alert_lane(
             else:
                 skipped += 1
 
+    _warn_unreadable("alert log rows", bad, first)
     return {"graded": graded, "skipped_unpriceable": skipped,
             "already_present": already}
 
@@ -281,11 +316,15 @@ def grade_shelf_lane(
         return {"graded": 0, "skipped_unpriceable": 0, "already_present": 0}
     try:
         ideas = json.loads(path.read_text(encoding="utf-8")).get("ideas", [])
-    except Exception:
+    except Exception as exc:   # FIX-068: nothing graded, as before
+        logger.warning("[audit] shelf file unreadable, shelf lane graded nothing (%s)",
+                       type(exc).__name__)
         return {"graded": 0, "skipped_unpriceable": 0, "already_present": 0}
 
     seen = store.existing_keys()
     graded = skipped = already = 0
+    bad, first = 0, None
+    horizons = _horizons()   # FIX-068: read once, so a bad config warns once
 
     for idea in ideas:
         try:
@@ -293,14 +332,15 @@ def grade_shelf_lane(
             symbol = idea["symbol"]
             entry = float(idea["close_at_add"])
             conviction = float(idea.get("conviction", 0.0))
-        except Exception:
+        except Exception as exc:   # FIX-068: counted as skipped, as before; warned once below
+            bad, first = bad + 1, first or exc
             skipped += 1
             continue
         if entry <= 0:
             skipped += 1
             continue
         ref = f"shelf:{idea['added']}|{symbol}"
-        for horizon in _horizons():
+        for horizon in horizons:
             if (ref, horizon) in seen:
                 already += 1
                 continue
@@ -319,6 +359,7 @@ def grade_shelf_lane(
             else:
                 skipped += 1
 
+    _warn_unreadable("shelf ideas", bad, first)
     return {"graded": graded, "skipped_unpriceable": skipped,
             "already_present": already}
 
@@ -357,17 +398,20 @@ def grade_switch_lane(
                            base_dir=base_dir).load_switch_evaluations()
     seen = store.existing_keys()
 
+    bad, first = 0, None
+    horizons = _horizons()   # FIX-068: read once, so a bad config warns once
     for row in evals:
         if summary["graded"] >= max_rows:
             logger.info("[audit] switch lane hit the per-run cap (%d)", max_rows)
             break
         try:
             issued = date.fromisoformat(row.date)
-        except Exception:
+        except Exception as exc:   # FIX-068: skipped as before; warned once below
+            bad, first = bad + 1, first or exc
             summary["skipped_unpriceable"] += 1
             continue
         ref = f"switch:{row.date}|{row.origin}|{row.candidate}"
-        for horizon in _horizons():
+        for horizon in horizons:
             if (ref, horizon) in seen:
                 summary["already_present"] += 1
                 continue
@@ -404,6 +448,7 @@ def grade_switch_lane(
             store.append(outcome)
             seen.add((ref, horizon))
             summary["graded"] += 1
+    _warn_unreadable("switch evaluation rows", bad, first)
     return summary
 
 
@@ -425,7 +470,9 @@ def _ipo_horizons() -> tuple[int, ...]:
     configured = cfg("audit.ipo_horizons_td", fallback=list(HORIZONS_TD))
     try:
         out = tuple(int(h) for h in configured)
-    except Exception:
+    except Exception as exc:   # FIX-068: the default horizons stand, as before
+        logger.warning("[audit] audit.ipo_horizons_td unreadable, using the default (%s)",
+                       type(exc).__name__)
         return HORIZONS_TD
     return out or HORIZONS_TD
 

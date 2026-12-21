@@ -37,7 +37,9 @@ def _cfg_int(key: str, default: int) -> int:
     """Indirection so tests patch one function, not the loader."""
     try:
         return int(cfg(key, fallback=default))
-    except Exception:
+    except Exception as exc:   # FIX-068: the default stands, as before
+        logger.warning("[audit] config %s unreadable, using the default (%s)",
+                       key, type(exc).__name__)
         return default
 
 

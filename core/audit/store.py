@@ -82,14 +82,19 @@ class AuditOutcomeStore:
         if not path.exists():
             return []
         out: list[AuditOutcome] = []
+        bad = 0
+        first: Exception | None = None
         for line in path.read_text(encoding="utf-8").splitlines():
             line = line.strip()
             if not line:
                 continue
             try:
                 out.append(AuditOutcome(**json.loads(line)))
-            except Exception:
-                continue     # a corrupt line must never break the report
+            except Exception as exc:   # a corrupt line must never break the report
+                bad, first = bad + 1, first or exc
+        if bad:    # FIX-068: one line per read, the count and the first error's type only
+            logger.warning("[audit] %d outcome lines unreadable, skipped (%s)",
+                           bad, type(first).__name__)
         return out
 
     def existing_keys(self) -> set[tuple[str, int]]:

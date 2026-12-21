@@ -6,8 +6,9 @@
   amendment text are in `/home/coder/project/paper/` (outside git). Pool 72 changes (reuse of up to 3 plants proposed); nothing drawn or spent.
   **Needs you: file amendment 1 on OSF** (`paper/prereg/AMENDMENT-1-draft.md`, adding its proposed rules 1-7, the pool list and `expt.py`'s SHA-256);
   PAPER-2 waits. **The order** (owner, 21 Dec): PAPER-2, FIX-069, PAPER-3 (amendments 2 and 3), FIX-068, EFF-50, PAPER-4, FIX-070, HARNESS-23.
-- **FIX-068 in progress** (21 Dec, `1221-1041-p5`, light; [receipt](evidence/FIX-068.md), [resume](evidence/FIX-068-resume.md)): part 1 done, the six
-  silent handlers in `core/portfolio` warn (error type only); 9 tests; Opus check, 2 low findings fixed. **Next: `core/audit`**, then `core/ipo`, `services/api`.
+- **FIX-068 in progress** (21 Dec, `1221-1041-p5`, `1221-1129-p6`, light; [receipt](evidence/FIX-068.md), [resume](evidence/FIX-068-resume.md)): parts 1 and 2 done,
+  `core/portfolio` (6) and `core/audit` (15) warn with the error's type only (a corrupt row: one line a run, a count; a missing close stays quiet); 30 tests;
+  Opus checks, no finding above low, all fixed. **Next: `core/ipo`** (6), then `services/api`.
 - **FIX-069 accepted** (21 Dec, fresh review `1221-1027-p4`; [review](evidence/FIX-069-review.md)): the sign-in limit counts `X-Real-IP`; no finding.
   Merged `b93833b0`; B-304 (b) settled. Push pending (22 Dec 00:10); then watch `FIX-069-W1` (made-up `X-Real-IP` values must not move the count).
 - **FIX-067 done** (19 Dec; [receipt](evidence/FIX-067.md)): push subscribes only to the browsers' push services, and the

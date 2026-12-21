@@ -10,7 +10,7 @@
   },
   "active_task": "PAPER-1",
   "next_task": "PAPER-1",
-  "next_phase": "PAPER-1 (experiment card + 2-page brief; no draw). The order, owner's chat 21 Dec (paper first, any account): PAPER-1, PAPER-2 pilot (waits for amendment 1 on OSF), FIX-069, PAPER-3 main run (waits for amendment 2), FIX-068, EFF-50 (after PAPER-3), PAPER-4, FIX-070, HARNESS-23, then the queue. A story waiting for the owner is skipped, not waited on. FRESH-1-R1: read after 20:00 IST today.",
+  "next_phase": "PAPER-1 in progress (handed over at the context budget, 21 Dec 1221-0811-p1): card, scripts, brief written in paper/; 10 old tests fail from two known causes; exact next steps in evidence/PAPER-1-resume.md. Then third Opus check, receipt, done. Then FIX-069; PAPER-2 waits for amendment 1.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-067-W1", "story": "FIX-067", "due_ist": "after the push that carries FIX-067 (the 00:10 window of Sun 20 Dec at the earliest): from Sun 20 Dec 2026; deadline Sun 27 Dec 2026", "status": "pending", "check": "Read-only or harmless. (a) In a phone-size browser on the live app, a signed-in test session posts an endpoint on an unknown host to /delivery/push/subscribe: 422, nothing stored (evidence/FIX-067.md). (b) The stored subscriptions still count by host as fcm.googleapis.com only and pushes are accepted. (c) The chat, asked about a followed stock with a streak over four days, quotes a reversion prior above 0%."},
@@ -2511,7 +2511,7 @@
       "points": 5,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "in_progress",
       "origin": "The owner's inbox, 18 Dec 2026 (\"we need to start writing initial draft\"), filed by autopilot 1218-2016-p4.",
       "depends_on": [],
       "lane": "light",

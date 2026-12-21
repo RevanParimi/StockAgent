@@ -2,10 +2,10 @@
 
 ## Now
 
-- **Next: PAPER-1** ([card](stories/PAPER-1.md): the experiment card and the 2-page brief; no draw). **The order** (owner's chat,
-  21 Dec: the paper first, whichever account the runner is on): PAPER-1, PAPER-2 (pilot; waits for you to file amendment 1 on
-  OSF), FIX-069, PAPER-3 (main run; waits for amendment 2), FIX-068, EFF-50 (after PAPER-3), PAPER-4 (draft), FIX-070, HARNESS-23,
-  then the queue. A story waiting for you is skipped, not waited on. Plan: `paper/OUTLINE-AND-CHECKPOINTS.md`.
+- **PAPER-1 in progress** (handed over 21 Dec at the context budget; [resume](evidence/PAPER-1-resume.md)). Written in `/home/coder/project/paper/`
+  (outside git): `experiment/EXPERIMENT-CARD.md`, `expt.py` + tests, `BRIEF.md`, a proposed pool addition in `prereg/AMENDMENT-1-draft.md`.
+  Two Opus checks fixed; 10 old tests fail; a third check owed. **The pool is 72-73 changes; the design needs about 130 draws** (reuse rule proposed). **The order** (owner, 21 Dec): PAPER-1, PAPER-2 (waits for amendment 1), FIX-069, PAPER-3 (waits for amendment 2, and a key-hash
+  amendment 3), FIX-068, EFF-50, PAPER-4, FIX-070, HARNESS-23. Plan: `paper/OUTLINE-AND-CHECKPOINTS.md`.
 - **FIX-067 done** (19 Dec; [receipt](evidence/FIX-067.md)): push subscribes only to the browsers' push services, and the
   chat shows the real reversion prior. Pushed (`dae3501`; deploy not yet checked); watch `FIX-067-W1` (2 subscriptions, both accepted).
 - **HARNESS-22 done** (19 Dec; [receipt](evidence/HARNESS-22.md)): Sonnet's code is checked by the `checker` agent from

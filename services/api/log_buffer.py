@@ -29,6 +29,7 @@ from pathlib import Path
 from filelock import FileLock
 
 from core.utils.atomic_io import atomic_write_text
+from services.api.swallow_log import warn_swallowed
 from services.data.stores import record_archive
 
 # ---------------------------------------------------------------------------
@@ -74,15 +75,15 @@ class RingBufferHandler(logging.Handler):
                         q.put_nowait(entry)
                     except _tq.Full:
                         pass
-                    except Exception:
+                    except Exception:  # swallow-ok: a log handler must not log (it would re-enter itself); the broken queue is dropped
                         dead.append(q)
                 for q in dead:
                     try:
                         _SUBSCRIBERS.remove(q)
                     except ValueError:
                         pass
-        except Exception:
-            pass  # never raise from a logging handler
+        except Exception:  # swallow-ok: a log handler must not log (it would re-enter itself) and must never raise
+            pass
 
 
 # Singleton handler — imported and attached in server.py
@@ -180,7 +181,8 @@ def load_managed_tickers() -> list[dict]:
     try:
         from core.config import settings
         seed = settings.SCHEDULER_TICKERS
-    except Exception:
+    except Exception as exc:
+        warn_swallowed(_log, "log_buffer.load_managed_tickers", exc)
         seed = ["MARUTI", "TATAMOTORS", "M&M", "HEROMOTOCO", "BAJAJ-AUTO"]
 
     default = [

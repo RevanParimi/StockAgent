@@ -18,6 +18,7 @@ import os
 from fastapi import Header, HTTPException
 
 from core.config import settings
+from services.api.swallow_log import warn_swallowed
 
 logger = logging.getLogger(__name__)
 
@@ -134,8 +135,8 @@ def _attribute_telemetry(user_id: str | None) -> None:
         from services.data.stores import atlas_store, log_store
         if atlas_store.enabled():
             log_store.current_user_id.set(user_id)
-    except Exception:
-        pass
+    except Exception as exc:
+        warn_swallowed(logger, "auth._attribute_telemetry", exc)
 
 
 async def get_current_user_optional(

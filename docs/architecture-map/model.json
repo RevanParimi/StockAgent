@@ -2684,11 +2684,12 @@
   {
    "imports": [
     "core/config/settings/__init__.py",
+    "services/api/swallow_log.py",
     "services/data/stores/atlas_store.py",
     "services/data/stores/log_store.py",
     "services/data/stores/user_store.py"
    ],
-   "lines": 306,
+   "lines": 307,
    "owner": "M10.2",
    "path": "services/api/auth.py"
   },
@@ -2696,9 +2697,10 @@
    "imports": [
     "core/config/settings/__init__.py",
     "core/utils/atomic_io.py",
+    "services/api/swallow_log.py",
     "services/data/stores/record_archive.py"
    ],
-   "lines": 334,
+   "lines": 336,
    "owner": "M1.4",
    "path": "services/api/log_buffer.py"
   },
@@ -2722,10 +2724,11 @@
    "imports": [
     "core/intelligence/rl/stores/prediction_store.py",
     "services/api/routes/ui_data.py",
+    "services/api/swallow_log.py",
     "services/data/stores/score_store.py",
     "src/backend/sectors/__init__.py"
    ],
-   "lines": 735,
+   "lines": 747,
    "owner": "M10.1",
    "path": "services/api/routes/analytics.py"
   },
@@ -2944,6 +2947,7 @@
     "services/api/routes/scheduler_api.py",
     "services/api/routes/stream.py",
     "services/api/routes/ui_data.py",
+    "services/api/swallow_log.py",
     "services/data/context/lenses.py",
     "services/data/stores/api_usage.py",
     "services/data/stores/chat_session_store.py",
@@ -2953,9 +2957,15 @@
     "services/scheduler/python/review_runs.py",
     "services/scheduler/python/scheduler.py"
    ],
-   "lines": 609,
+   "lines": 611,
    "owner": "M1.1",
    "path": "services/api/server.py"
+  },
+  {
+   "imports": [],
+   "lines": 32,
+   "owner": "M10",
+   "path": "services/api/swallow_log.py"
   },
   {
    "imports": [],
@@ -10004,13 +10014,15 @@
   {
    "column": 2,
    "files": [
-    "services/api/__init__.py"
+    "services/api/__init__.py",
+    "services/api/swallow_log.py"
    ],
    "id": "M10",
    "name": "Interface (API, login, screens, chat)",
    "plane": "top",
    "python_files": [
-    "services/api/__init__.py"
+    "services/api/__init__.py",
+    "services/api/swallow_log.py"
    ],
    "short": "Interface",
    "submodules": [
@@ -11989,7 +12001,7 @@
   ]
  },
  "stamp": {
-  "commit": "c49adc410afa8e16db5abbc06306396d9263b2b1",
+  "commit": "81cdf24e37e5e7005ae1dfeff2aba4c12d4e6935",
   "uncommitted_code": true
  },
  "stores": [

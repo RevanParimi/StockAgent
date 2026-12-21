@@ -71,6 +71,7 @@ logger = logging.getLogger(__name__)
 
 # Register in-memory ring buffer handler so all log records are capturable via /ui/logs
 from services.api.log_buffer import handler as _ring_handler
+from services.api.swallow_log import warn_swallowed
 logging.getLogger().addHandler(_ring_handler)
 
 # ---------------------------------------------------------------------------
@@ -98,7 +99,8 @@ def _load_self_heal_checkpoint(cycle_id: str) -> set[str]:
     if path.exists():
         try:
             return set(_json.loads(path.read_text(encoding="utf-8")).get("completed", []))
-        except Exception:
+        except Exception as exc:
+            warn_swallowed(logger, "server._load_self_heal_checkpoint", exc)
             return set()
     return set()
 
@@ -472,8 +474,8 @@ async def lifespan(app: FastAPI):
     try:                                   # Atlas C7: stop the outbox drainer
         from core.delivery.outbox import stop_outbox_drainer
         stop_outbox_drainer()
-    except Exception:
-        pass
+    except Exception as exc:
+        warn_swallowed(logger, "server.lifespan: outbox drainer stop", exc)
     logger.info("[shutdown] Clean shutdown complete")
 
 

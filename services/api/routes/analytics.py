@@ -39,6 +39,8 @@ from typing import Any
 from fastapi import APIRouter, Query
 from fastapi.responses import StreamingResponse, Response
 
+from services.api.swallow_log import warn_swallowed
+
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/analytics", tags=["Analytics"])
 
@@ -93,7 +95,8 @@ def _try_import_score_store():
     try:
         from services.data.stores.score_store import ScoreStore
         return ScoreStore()
-    except Exception:
+    except Exception as exc:
+        warn_swallowed(logger, "analytics._try_import_score_store", exc)
         return None
 
 
@@ -117,12 +120,17 @@ def _build_score_index() -> dict[str, list[dict]]:
         # Also pull full history for each ticker
         full_index: dict[str, list[dict]] = {}
         seen = set(index.keys())
+        failed, first_type = 0, None
         for ticker in seen:
             try:
                 history = store.get_history(ticker, limit=90)
                 full_index[ticker] = history or []
-            except Exception:
+            except Exception as exc:
+                failed += 1
+                first_type = first_type or type(exc)
                 full_index[ticker] = index.get(ticker, [])
+        if failed:       # one line a call, not one a stock
+            warn_swallowed(logger, "analytics._build_score_index", first_type, count=failed)
         return full_index
     except Exception as exc:
         logger.debug("[analytics] ScoreStore load failed: %s", exc)
@@ -583,6 +591,7 @@ async def sector_comparison():
     rl_sector_accuracy: dict[str, dict] = {}
     PredictionStore = _try_import_prediction_store()
     if PredictionStore:
+        rl_failed, rl_first_type = 0, None
         for ticker, sector in _list_rl_tickers():
             try:
                 ps = PredictionStore(ticker=ticker, sector=sector)
@@ -594,8 +603,11 @@ async def sector_comparison():
                     acc   = rl_sector_accuracy.setdefault(sector, {"hits": 0, "total": 0})
                     acc["hits"]  += hits
                     acc["total"] += total
-            except Exception:
-                pass
+            except Exception as exc:
+                rl_failed += 1
+                rl_first_type = rl_first_type or type(exc)
+        if rl_failed:    # one line a call, not one a stock
+            warn_swallowed(logger, "analytics.sector_comparison", rl_first_type, count=rl_failed)
 
     verdicts = ["STRONG BUY", "BUY", "NEUTRAL", "SELL", "STRONG SELL"]
     result = []

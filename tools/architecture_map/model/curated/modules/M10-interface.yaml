@@ -6,6 +6,7 @@ column: 2
 summary: API routes, login, screens, chat assistant
 files:
   - services/api/__init__.py
+  - services/api/swallow_log.py
 submodules:
   - id: M10.1
     name: API routes

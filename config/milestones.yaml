@@ -1026,6 +1026,16 @@ watches:
     deadline: 2026-12-27
     action: "STATE pending_production_checks, row FIX-067-W1, has the commands and the pass rule."
 
+  - id: FIX-068-W1
+    story: FIX-068
+    title: "The new warnings for errors once swallowed in silence are read, and none floods the log"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-22
+    due: 2026-12-24
+    deadline: 2026-12-29
+    action: "STATE pending_production_checks, row FIX-068-W1, has the check and the pass rule."
+
   - id: FIX-069-W1
     story: FIX-069
     title: "The sign-in address limit counts the visitor (Railway's X-Real-IP), and a client's own value does not move it"

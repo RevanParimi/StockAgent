@@ -7,6 +7,12 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 22 Dec 2026 with FIX-068's acceptance (the resume link is now plain text: the file is deleted on acceptance)
+
+- **FIX-068 in progress** (21-22 Dec, `1221-1041-p5`, `1221-1129-p6`, `1222-0003-p3`, `1222-0140-p4`, light; [receipt](evidence/FIX-068.md), resume file (removed)): parts 1-4 done:
+  `core/portfolio` (6), `core/audit` (15), `core/ipo` (6), `services/api` outside `ui_data` (9; the two `emit` ones silent by design); 54 tests; Opus checks, nothing above medium, fixed.
+  **Next: part 5, `services/api/routes/ui_data.py`** (32; may take two runs).
+
 ## Moved 21 Dec 2026 with FIX-069's acceptance (the resume link is now plain text: the file is deleted on acceptance)
 
 - **FIX-069 built, review required** (21 Dec, `1221-0945-p3`; [receipt](evidence/FIX-069.md), resume `evidence/FIX-069-resume.md`): the

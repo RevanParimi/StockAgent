@@ -1,25 +1,24 @@
-# Current handoff - 2026-12-21 (FIX-069 accepted and merged; next: FIX-068)
+# Current handoff - 2026-12-22 (FIX-068 done; next: PAPER-4)
 
 ## Now
 
 - **PAPER-1 done; PAPER-2 in progress** (21 Dec, `1221-2228-p1`, `1221-2312-p2`; [receipt](evidence/PAPER-2.md), [resume](evidence/PAPER-2-resume.md)): OSF version 3 holds the **seed only**;
   no draw. **Needs you: file amendment 1b** (`paper/prereg/AMENDMENT-1b-draft.md`, pool list beside it). The live review code is finished (two Opus checks; trials A, D clean, advisor
   switched off); a narrow third check is owed before the pilot. **Order** (owner, 21 Dec): PAPER-2, PAPER-3, FIX-068, EFF-50, PAPER-4, FIX-070, HARNESS-23.
-- **FIX-068 in progress** (21-22 Dec, `1221-1041-p5`, `1221-1129-p6`, `1222-0003-p3`, `1222-0140-p4`, light; [receipt](evidence/FIX-068.md), [resume](evidence/FIX-068-resume.md)): parts 1-4 done:
-  `core/portfolio` (6), `core/audit` (15), `core/ipo` (6), `services/api` outside `ui_data` (9; the two `emit` ones silent by design); 54 tests; Opus checks, nothing above medium, fixed.
-  **Next: part 5, `services/api/routes/ui_data.py`** (32; may take two runs).
+- **FIX-068 done** (22 Dec, `1222-0420-p5`; [receipt](evidence/FIX-068.md)): errors once swallowed in silence now warn
+  (type only) on the portfolio, audit, IPO and API paths; watch `FIX-068-W1` (from 24 Dec). Part 5 push pending.
 - **FIX-069 accepted** (21 Dec, fresh review `1221-1027-p4`; [review](evidence/FIX-069-review.md)): the sign-in limit counts `X-Real-IP`; no finding.
-  Merged `b93833b0`; B-304 (b) settled. Push pending (22 Dec 00:10); then watch `FIX-069-W1` (made-up `X-Real-IP` values must not move the count).
+  Merged `b93833b0`; B-304 (b) settled. Deployed 22 Dec; **next session runs watch `FIX-069-W1`** (made-up `X-Real-IP` values must not move the count).
 - **FIX-067 done** (19 Dec; [receipt](evidence/FIX-067.md)): push subscribes only to the browsers' push services, and the
   chat shows the real reversion prior. Pushed (`dae3501`; deploy not yet checked); watch `FIX-067-W1` (2 subscriptions, both accepted).
 - **HARNESS-22 done** (19 Dec; [receipt](evidence/HARNESS-22.md)): Sonnet's code is checked by the `checker` agent from
   a packet, from the next `autopilot.sh start` (the runner now running uses the fallback). Watch `HARNESS-22-W1`.
 - **EFF-50 waits for PAPER-3** (owner, 21 Dec); no longer pinned to account a; a task's arms run on one account.
-- **The 00:48 push of 21 Dec (`187999b`) is healthy:** Railway SUCCESS, CI green, `/health` 200 (read 21 Dec, 10:40 IST).
+- **The 04:20 push of 22 Dec (`e459e7b`) is healthy:** Railway SUCCESS, CI green, `/health` 200 (read 22 Dec, 05:20 IST).
 - **FRESH-1: the guest book is funded** (19 Dec; [receipt](evidence/FRESH-1.md)). `FRESH-1-R1` waits for its first buys:
   read from Mon 21 Dec after 20:00 IST.
 - **B-285 still open:** your book's first open after a deploy took 11.3 s on 18 Dec, with the fix live.
-- **Unread watches:** 21 past deadline and five more due 19 Dec, `FIX-063-W1`'s rebuild among them (B-307).
+- **Unread watches:** 31 past deadline on 22 Dec (B-307); the 20 Dec Sunday report is unread.
 
 - **Inbox of 18 Dec filed (1218-2016-p4, records only):** **HARNESS-23** (on-demand model bench; not before EFF-50 is done) and **PAPER-1** (paper draft; beside the queue).
 - **EFF-50 planned again (part 10;** [resume](evidence/EFF-50-resume.md)**):** 39 runs left, about $343 (estimate), stop $1,029. The driver

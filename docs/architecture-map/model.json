@@ -2896,6 +2896,7 @@
     "core/schemas/feedback.py",
     "services/api/auth.py",
     "services/api/log_buffer.py",
+    "services/api/swallow_log.py",
     "services/background/macro_news_cache.py",
     "services/clients/llm_client.py",
     "services/clients/tavily_fetcher.py",
@@ -2916,7 +2917,7 @@
     "src/backend/shared/schemas/dossier.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 4130,
+   "lines": 4232,
    "owner": "M10.4",
    "path": "services/api/routes/ui_data.py"
   },
@@ -12001,7 +12002,7 @@
   ]
  },
  "stamp": {
-  "commit": "81cdf24e37e5e7005ae1dfeff2aba4c12d4e6935",
+  "commit": "e459e7ba094ddd550f0320e0b46d78baa8f12553",
   "uncommitted_code": true
  },
  "stores": [

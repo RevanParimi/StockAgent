@@ -46,8 +46,25 @@ from services.api.auth import (
 )
 from services.data.stores import atlas_store   # Atlas C5 per-user watchlist gate (flag)
 from services.data.stores import record_archive
+from services.api.swallow_log import warn_swallowed
 
 logger = logging.getLogger(__name__)
+
+_TICKER_SHAPE = re.compile(r"\^?[A-Z0-9&-]{1,20}(\.(NS|BO))?")
+
+
+def _log_symbol(text: str) -> str | None:
+    """`text` upper-cased if it names a stock or index this app knows (MARUTI, M&M.NS, ^NSEI),
+    for a log line. A search word, a name or a number can be shaped like a ticker, so any
+    other text is never logged."""
+    s = str(text or "").upper()
+    if not _TICKER_SHAPE.fullmatch(s):
+        return None
+    base = s[:-3] if s.endswith((".NS", ".BO")) else s
+    indices = {"^NSEI", *_SECTOR_INDEX_YF.values(), *(x["yf"] for x in _SECTOR_INDICES)}
+    known = (s in indices or base in _known_nse_tickers()
+             or any(s in (t["sym"], t["yf"]) or base == t["sym"] for t in _ALL_TICKERS))
+    return s if known else None
 router = APIRouter(prefix="/ui", tags=["UI"])
 
 # User-overridden agent weights persisted between server restarts
@@ -364,7 +381,8 @@ def _agent_score(value) -> float | None:
         return None
 
 
-def _fetch_yf_price(yf_ticker: str) -> tuple[float, float]:
+def _fetch_yf_price(yf_ticker: str,
+                    failed: list[type[BaseException]] | None = None) -> tuple[float, float]:
     """
     Return (current_price, change_pct). Sync — call via asyncio.to_thread.
 
@@ -375,6 +393,9 @@ def _fetch_yf_price(yf_ticker: str) -> tuple[float, float]:
       1. Try .NS with period="1mo"
       2. Try .BO (BSE) — Yahoo Finance sometimes serves BSE data when NSE is stale
       3. Return (0.0, 0.0) — caller handles gracefully
+
+    A try that raises warns. A caller that fetches many prices passes `failed` instead: the
+    error's type is added to it and the caller warns once.
     """
     import yfinance as yf
 
@@ -387,7 +408,11 @@ def _fetch_yf_price(yf_ticker: str) -> tuple[float, float]:
             prev    = float(hist["Close"].iloc[-2]) if len(hist) >= 2 else current
             change  = (current - prev) / prev * 100 if prev else 0.0
             return round(current, 2), round(change, 2)
-        except Exception:
+        except Exception as exc:
+            if failed is None:
+                warn_swallowed(logger, "_fetch_yf_price", type(exc), symbol=_log_symbol(ticker))
+            else:
+                failed.append(type(exc))
             return None
 
     result = _try(yf_ticker)
@@ -427,9 +452,12 @@ def _fetch_sector_changes() -> list[dict]:
     A failed fetch comes back from _fetch_yf_price as (0.0, 0.0); its pct is
     None here, so the UI shows "—" rather than a flat "+0.00%" day."""
     results = []
+    failed: list[type[BaseException]] = []
     for sector in _SECTOR_INDICES:
-        price, pct = _fetch_yf_price(sector["yf"])
+        price, pct = _fetch_yf_price(sector["yf"], failed)
         results.append({"name": sector["name"], "pct": pct if price else None})
+    if failed:
+        warn_swallowed(logger, "_fetch_sector_changes", failed[0], count=len(failed))
     return results
 
 
@@ -576,8 +604,8 @@ def _save_custom_weights(sector: str, overrides: dict[str, float]) -> None:
                 existing = {"automobile": {k: float(v) for k, v in raw.items()}}
             else:
                 existing = raw
-    except Exception:
-        pass
+    except Exception as exc:
+        warn_swallowed(logger, "_save_custom_weights", type(exc))
     existing[sector] = overrides
     _write_setting(_CUSTOM_WEIGHTS_PATH, existing)
 
@@ -671,13 +699,19 @@ def _build_drivers_from_db(rows: list[dict]) -> list[dict]:
     drivers = []
     seen = set()
 
+    parsed: list = []
+    failed: list[type[BaseException]] = []
     for row in rows[:5]:
         raw = row.get("conviction_drivers") or "[]"
         try:
-            items = json.loads(raw) if isinstance(raw, str) else raw
-        except Exception:
-            items = []
+            parsed.append((row, json.loads(raw) if isinstance(raw, str) else raw))
+        except Exception as exc:
+            failed.append(type(exc))
+            parsed.append((row, []))
+    if failed:
+        warn_swallowed(logger, "_build_drivers_from_db", failed[0], count=len(failed))
 
+    for row, items in parsed:
         verdict = row.get("verdict", "NEUTRAL")
         kind = "good" if verdict in ("STRONG BUY", "BUY") else "bad" if verdict in ("STRONG SELL", "SELL") else "mid"
 
@@ -708,16 +742,21 @@ def _build_month_agent_scores(latest_rows: list[dict]) -> list[dict]:
     import json
 
     agg: dict[str, list[float]] = {}
+    failed: list[type[BaseException]] = []
     for row in latest_rows:
         raw = row.get("agent_scores") or "{}"
         try:
             scores = json.loads(raw) if isinstance(raw, str) else raw
-        except Exception:
+        except Exception as exc:
+            failed.append(type(exc))
             scores = {}
         for agent, val in scores.items():
             v = _agent_score(val)
             if v is not None:
                 agg.setdefault(agent, []).append(v)
+
+    if failed:
+        warn_swallowed(logger, "_build_month_agent_scores", failed[0], count=len(failed))
 
     result = []
     for meta in _AGENT_META:
@@ -745,12 +784,16 @@ async def _gather_ticker_data() -> tuple[list[dict], list[dict]]:
     db_map    = {row["ticker"]: row for row in db_latest}
 
     # Fetch live prices concurrently
+    failed: list[type[BaseException]] = []
+
     async def fetch_one(t: dict) -> dict:
-        price, change = await asyncio.to_thread(_fetch_yf_price, t["yf"])
+        price, change = await asyncio.to_thread(_fetch_yf_price, t["yf"], failed)
         db_row = db_map.get(t["sym"])
         return _build_ticker_row(t, db_row, price, change)
 
     ticker_rows = await asyncio.gather(*(fetch_one(t) for t in _BOOTSTRAP_TICKERS))
+    if failed:
+        warn_swallowed(logger, "_gather_ticker_data", failed[0], count=len(failed))
     return list(ticker_rows), db_latest
 
 
@@ -1023,13 +1066,17 @@ async def bootstrap(viewer: dict | None = Depends(_bootstrap_viewer)) -> dict:
     # Sort by score descending so highest-conviction shows first
     suggestion_pool.sort(key=lambda x: x["score"], reverse=True)
 
+    bad_drivers: list[type[BaseException]] = []
+    bad_scores: list[type[BaseException]] = []
+
     def _build_suggestion(r: dict) -> dict:
         ticker_row = next((t for t in ticker_rows if t["sym"] == r["sym"]), {})
         # Pull top conviction driver from DB for the "reason" line
         db_row = store.get_latest(r["sym"]) or {}
         try:
             drivers = json.loads(db_row.get("conviction_drivers") or "[]")
-        except Exception:
+        except Exception as exc:
+            bad_drivers.append(type(exc))
             drivers = []
         reason = drivers[0][:90] if drivers else r["name"]
         # Pull top agent score for the "why" line
@@ -1040,7 +1087,9 @@ async def bootstrap(viewer: dict | None = Depends(_bootstrap_viewer)) -> dict:
             top_agent_name = next((m["name"] for m in _AGENT_META if m["key"] == top_agent_key), top_agent_key)
             top_score = agent_scores[top_agent_key]
             why = f"{top_agent_name} at {top_score:.2f} · score {'+' if r['delta'] >= 0 else ''}{r['delta']:.3f} this run"
-        except Exception:
+        except Exception as exc:
+            if db_row.get("agent_scores") not in (None, "", "{}"):    # no stored scores: normal
+                bad_scores.append(type(exc))
             why = f"Composite score {r['score']:.2f} · {r['verdict']}"
         return {
             "sym": r["sym"], "reason": reason,
@@ -1049,6 +1098,9 @@ async def bootstrap(viewer: dict | None = Depends(_bootstrap_viewer)) -> dict:
 
     suggestions_raw = suggestion_pool[:3]
     suggestions = [_build_suggestion(r) for r in suggestions_raw]
+    for what, failed in (("bootstrap drivers", bad_drivers), ("bootstrap agent scores", bad_scores)):
+        if failed:
+            warn_swallowed(logger, what, failed[0], count=len(failed))
 
     return {
         # Agent array — always automobile on initial bootstrap (sector switching via /ui/agents?sector=)
@@ -1229,10 +1281,13 @@ async def get_watchlist(
             row = db_map.get(str(sym).upper())
             return _build_ticker_row({"sym": sym, "name": (row or {}).get("company_name") or sym},
                                      row, 0.0, 0.0)
-        price, change = await asyncio.to_thread(_fetch_yf_price, ticker_def["yf"])
+        price, change = await asyncio.to_thread(_fetch_yf_price, ticker_def["yf"], failed)
         return _build_ticker_row(ticker_def, db_map.get(sym), price, change)
 
+    failed: list[type[BaseException]] = []
     tickers = await asyncio.gather(*(_fetch_one(s) for s in syms))
+    if failed:
+        warn_swallowed(logger, "get_watchlist", failed[0], count=len(failed))
     return {"watchlist": syms, "tickers": list(tickers)}
 
 
@@ -1380,8 +1435,9 @@ async def _yf_lookup(sym: str) -> dict | None:
         name = info.get("longName") or info.get("shortName")
         if name:
             return {"sym": sym.upper(), "name": name, "type": "unanalyzed"}
-    except Exception:
-        pass
+    except Exception as exc:
+        if _TICKER_SHAPE.fullmatch(sym.upper()):    # Yahoo raises for odd search text: normal use
+            warn_swallowed(logger, "_yf_lookup", type(exc))
     return None
 
 
@@ -1602,7 +1658,8 @@ def _ctx_current_verdicts(user_id: str | None = None) -> str:
             for r in rows
         ]
         return "CURRENT VERDICTS:\n" + "\n".join(lines)
-    except Exception:
+    except Exception as exc:
+        warn_swallowed(logger, "_ctx_current_verdicts", type(exc))
         return ""
 
 
@@ -1619,7 +1676,8 @@ def _ctx_recent_history(days: int = 14, user_id: str | None = None) -> str:
             for r in rows[:30]
         ]
         return f"ANALYSIS HISTORY (last {days} days):\n" + "\n".join(lines)
-    except Exception:
+    except Exception as exc:
+        warn_swallowed(logger, "_ctx_recent_history", type(exc))
         return ""
 
 
@@ -1646,7 +1704,8 @@ def _ctx_ticker_detail(ticker: str) -> str:
                 theses.append(f"{label} THESIS ({r['run_at'][:10]}, {r['verdict']}): {text}")
         return (f"{ticker.upper()} HISTORY{delta_str}:\n" + "\n".join(lines)
                 + ("\n" + "\n".join(theses) if theses else ""))
-    except Exception:
+    except Exception as exc:
+        warn_swallowed(logger, "_ctx_ticker_detail", type(exc), symbol=_log_symbol(ticker))
         return ""
 
 
@@ -1670,14 +1729,16 @@ def _sector_for_ticker(sym: str) -> str:
         for t in _load_mt():
             if t.get("sym", "").upper() == s and t.get("sector"):
                 return t["sector"]
-    except Exception:
-        pass
+    except Exception as exc:
+        warn_swallowed(logger, "_sector_for_ticker", type(exc), symbol=_log_symbol(s))
     try:
         for sector_dir in _PREDICTIONS_DIR.iterdir():
             if sector_dir.is_dir() and (sector_dir / s).is_dir():
                 return sector_dir.name
-    except Exception:
-        pass
+    except FileNotFoundError:
+        pass    # no predictions folder yet
+    except Exception as exc:
+        warn_swallowed(logger, "_sector_for_ticker", type(exc), symbol=_log_symbol(s))
     # Defensive fallback: "automobile" is our most-tracked sector. Real,
     # tracked tickers should always resolve via managed_tickers.json or the
     # directory scan above; this only fires for unknown/untracked symbols.
@@ -1689,6 +1750,7 @@ def _ctx_rl_learning() -> str:
         from core.intelligence.rl.stores.prediction_store import PredictionStore
         from core.config import settings as cfg
         parts = []
+        failed: list[type[BaseException]] = []
         for ticker in (cfg.SCHEDULER_TICKERS or []):
             try:
                 ps = PredictionStore(ticker, sector=_sector_for_ticker(ticker))
@@ -1711,10 +1773,14 @@ def _ctx_rl_learning() -> str:
                     top = sorted(wm.current_weights.items(), key=lambda x: x[1], reverse=True)[:3]
                     top_str = " > ".join(f"{k}({v:.2f})" for k, v in top)
                     parts.append(f"    {ticker} top-weighted agents: {top_str}")
-            except Exception:
+            except Exception as exc:
+                failed.append(type(exc))
                 continue
+        if failed:
+            warn_swallowed(logger, "_ctx_rl_learning", failed[0], count=len(failed))
         return ("RL LEARNING STATE:\n" + "\n".join(parts)) if parts else ""
-    except Exception:
+    except Exception as exc:
+        warn_swallowed(logger, "_ctx_rl_learning", type(exc))
         return ""
 
 
@@ -1723,7 +1789,8 @@ def _session_state() -> dict:
     try:
         from core.intelligence.rl.nse_calendar import market_session
         return market_session()
-    except Exception:
+    except Exception as exc:
+        warn_swallowed(logger, "_session_state", type(exc))
         from datetime import date as _d
         return {"state": "OPEN", "is_live": True, "date": _d.today(),
                 "last_close_day": _d.today(), "opens_at": "09:15 IST", "closes_at": "15:30 IST"}
@@ -1777,7 +1844,8 @@ def _nse_market_context() -> str:
             f"TODAY: {today_str} IST — NSE CLOSED (weekend / holiday). "
             f"Last trading day: {last_str}. Prices shown are the LAST CLOSE ({last_str})."
         )
-    except Exception:
+    except Exception as exc:
+        warn_swallowed(logger, "_nse_market_context", type(exc))
         from core.intelligence.rl.nse_calendar import now_ist
         return f"TODAY: {now_ist().strftime('%Y-%m-%d (%A)')} IST"
 
@@ -1810,7 +1878,10 @@ def _result_age_label(published_date: str) -> str:
         if days_ago == 1:
             return f"{published_date[:10]} (1 day ago)"
         return f"{published_date[:10]} ({days_ago} days ago)"
-    except Exception:
+    except (ValueError, TypeError):    # not an ISO date ("2 days ago"): normal use
+        return published_date[:10] if published_date else "date unknown — treat with caution"
+    except Exception as exc:
+        warn_swallowed(logger, "_result_age_label", type(exc))
         return published_date[:10] if published_date else "date unknown — treat with caution"
 
 
@@ -1834,7 +1905,8 @@ def _get_macro_context_for_intent(intent_type: str) -> str:
         from backend.shared.config import settings as _cfg
         max_items = getattr(_cfg, "MACRO_NEWS_CONTEXT_MAX_ITEMS", 3)
         return MacroNewsCache().get_formatted_context(max_items=max_items)
-    except Exception:
+    except Exception as exc:
+        warn_swallowed(logger, "_get_macro_context_for_intent", type(exc))
         return ""
 
 
@@ -1848,7 +1920,8 @@ async def _chat_tool_get_macro_news() -> str:
     try:
         from services.background.macro_news_cache import MacroNewsCache
         entries = MacroNewsCache().get_all_today()
-    except Exception:
+    except Exception as exc:
+        warn_swallowed(logger, "_chat_tool_get_macro_news", type(exc))
         entries = []
 
     if entries:
@@ -2033,7 +2106,8 @@ async def _chat_tool_get_sector_snapshot(sector: str) -> str:
     freshness = "live" if sess["state"] == "OPEN" else f"last close {sess['last_close_day'].isoformat()}"
 
     # Index level
-    price, change = await asyncio.to_thread(_fetch_yf_price, yf_sym)
+    failed: list[type[BaseException]] = []    # the index and every stock: one warning
+    price, change = await asyncio.to_thread(_fetch_yf_price, yf_sym, failed)
     arrow = "▲" if change >= 0 else "▼"
     header = (
         f"{label} index ({yf_sym}): {price:,.0f}  {arrow}{abs(change):.2f}% ({freshness})"
@@ -2045,12 +2119,15 @@ async def _chat_tool_get_sector_snapshot(sector: str) -> str:
 
     async def _one(sym: str) -> tuple[str, float] | None:
         try:
-            p, ch = await asyncio.to_thread(_fetch_yf_price, _nse_yf(sym))
+            p, ch = await asyncio.to_thread(_fetch_yf_price, _nse_yf(sym), failed)
             return (sym, ch) if p else None
-        except Exception:
+        except Exception as exc:
+            failed.append(type(exc))
             return None
 
     moves = [m for m in await asyncio.gather(*[_one(s) for s in tickers_in_sector]) if m]
+    if failed:
+        warn_swallowed(logger, "_chat_tool_get_sector_snapshot", failed[0], count=len(failed))
     moves.sort(key=lambda x: x[1], reverse=True)
 
     lines = [header]
@@ -2079,11 +2156,12 @@ async def _chat_tool_get_sector_snapshot(sector: str) -> str:
     return "\n".join(lines)
 
 
-def _window_stats(yf_sym: str) -> dict | None:
+def _window_stats(yf_sym: str, failed: list[type[BaseException]]) -> dict | None:
     """
     1-month daily history → multi-window returns + position-in-range. Sync.
     pos: 0.0 = trading at its 1-month low, 1.0 = at its 1-month high. This is the
     cheap proxy for 'oversold/beaten-down' (pos→0) vs 'extended/overbought' (pos→1).
+    A fetch that raises adds its error's type to `failed`; the caller warns once.
     """
     import yfinance as yf
 
@@ -2101,7 +2179,8 @@ def _window_stats(yf_sym: str) -> dict | None:
             pos = (last - lo) / (hi - lo) if hi > lo else 0.5
             return {"last": round(last, 2), "d1": round(d1, 2), "w1": round(w1, 2),
                     "m1": round(m1, 2), "pos": round(pos, 2)}
-        except Exception:
+        except Exception as exc:
+            failed.append(type(exc))
             return None
 
     r = _try(yf_sym)
@@ -2125,7 +2204,10 @@ async def _chat_tool_screen_stocks(sector: str = "", mode: str = "value") -> str
         return (f"No stock universe for sector '{sector}'. "
                 f"Known sectors: {', '.join(list(_SECTOR_INDEX_YF)[:10])} …")
 
-    stats = await asyncio.gather(*[asyncio.to_thread(_window_stats, _nse_yf(t)) for t in tickers])
+    failed: list[type[BaseException]] = []
+    stats = await asyncio.gather(*[asyncio.to_thread(_window_stats, _nse_yf(t), failed) for t in tickers])
+    if failed:
+        warn_swallowed(logger, "_window_stats", failed[0], count=len(failed))
     rows = [(t, s) for t, s in zip(tickers, stats) if s]
     if not rows:
         return f"Could not fetch screen data for {sector} right now — try again shortly."
@@ -2519,8 +2601,8 @@ def _known_nse_tickers() -> frozenset[str]:
     try:
         from backend.sectors.registry import TICKER_SECTOR
         tickers = {t.upper() for t in TICKER_SECTOR}
-    except Exception:
-        pass
+    except Exception as exc:
+        warn_swallowed(logger, "_known_nse_tickers", type(exc))
     result = frozenset(tickers)
     _known_nse_tickers._cache = result  # type: ignore[attr-defined]
     return result
@@ -2747,7 +2829,8 @@ async def _chat_tool_search_news(query: str) -> str:
             more = await asyncio.to_thread(search_serper_news, query, 5, geo=None)
             if isinstance(more, list) and more:
                 raw = _rrf_fuse(result_lists + [more])
-    except Exception:
+    except Exception as exc:
+        warn_swallowed(logger, "_chat_tool_search_news serper", type(exc))
         raw = []
 
     # Drop off-topic noise (market-prediction queries on Serper often surface
@@ -2787,7 +2870,8 @@ async def _chat_tool_search_news(query: str) -> str:
         results  = await asyncio.to_thread(search_tavily, anchored, 3, "advanced")
         if not results:
             results = await asyncio.to_thread(search_tavily, query, 4, "advanced")
-    except Exception:
+    except Exception as exc:
+        warn_swallowed(logger, "_chat_tool_search_news tavily", type(exc))
         results = []
 
     if not results:
@@ -2850,7 +2934,8 @@ async def _chat_tool_historical_prices(symbol: str, days: int = 5) -> str:
                 lines.append(f"Trend: {down_streak} consecutive down days")
 
         return "\n".join(lines)
-    except Exception:
+    except Exception as exc:
+        warn_swallowed(logger, "_chat_tool_historical_prices", type(exc), symbol=_log_symbol(symbol))
         return f"No historical data for {symbol}"
 
 
@@ -2901,7 +2986,10 @@ async def _chat_tool_rl_prediction(ticker: str) -> str:
                     f"Revised: Yes (revision {today_row.get('revision_count', 1)})"
                 )
             return "\n".join(lines)
-    except Exception:
+    except FileNotFoundError:
+        return ""    # no predictions folder yet
+    except Exception as exc:
+        warn_swallowed(logger, "_chat_tool_rl_prediction", type(exc), symbol=_log_symbol(ticker_upper))
         return ""
 
     return ""
@@ -2921,7 +3009,10 @@ async def _chat_tool_ticker_dossier(ticker: str) -> str:
                 from backend.shared.schemas.dossier import TickerDossier
                 d = TickerDossier(**json.loads(f.read_text(encoding="utf-8")))
                 return d.to_digest(2000)
-    except Exception:
+    except FileNotFoundError:
+        return ""    # no predictions folder yet
+    except Exception as exc:
+        warn_swallowed(logger, "_chat_tool_ticker_dossier", type(exc), symbol=_log_symbol(t))
         return ""
     return ""
 
@@ -3371,7 +3462,8 @@ try:
     from backend.shared.config import settings as _chat_cfg
     _CHAT_MODEL = _chat_cfg.LLM_MODEL_FAST            # fast tool-loop model
     _CHAT_FALLBACK_MODEL = _chat_cfg.LLM_MODEL_REASONING  # escalate on rate-limit/5xx
-except Exception:
+except Exception as exc:
+    warn_swallowed(logger, "chat model settings", type(exc))
     _CHAT_MODEL = "deepseek/deepseek-v4.1-flash-1017"
     _CHAT_FALLBACK_MODEL = "xiaomi/mimo-v2.6-pro"
 _CHAT_MAX_TOOL_ROUNDS = 4              # max tool rounds before forcing a final answer
@@ -3722,11 +3814,15 @@ async def chat_stream(body: dict, user: dict = Depends(get_current_user)):
                     ],
                 })
                 parsed_args = []
+                bad_args: list[type[BaseException]] = []
                 for tc in tcs:
                     try:
                         parsed_args.append(_json.loads(tc.function.arguments or "{}"))
-                    except Exception:
+                    except Exception as exc:
+                        bad_args.append(type(exc))
                         parsed_args.append({})
+                if bad_args:
+                    warn_swallowed(logger, "chat_stream", bad_args[0], count=len(bad_args))
                 results = await asyncio.gather(*[
                     _execute_chat_tool(tc.function.name, a, _tool_cache,
                                        user_id=user["user_id"])
@@ -3787,7 +3883,8 @@ def _get_valid_sectors() -> list[str]:
     try:
         from backend.sectors.registry import SectorRegistry
         return SectorRegistry.enabled_sectors()
-    except Exception:
+    except Exception as exc:
+        warn_swallowed(logger, "_get_valid_sectors", type(exc))
         return ["automobile", "banking_bfsi", "it_sector", "renewable_energy"]
 
 
@@ -3928,7 +4025,8 @@ async def add_managed_ticker(sym: str, body: _ManagedTickerBody = _ManagedTicker
     try:
         from backend.sectors.registry import SectorRegistry
         auto_sector = SectorRegistry.resolve(sym_up)
-    except Exception:
+    except Exception as exc:
+        warn_swallowed(logger, "add_managed_ticker", type(exc), symbol=_log_symbol(sym_up))
         auto_sector = "automobile"
 
     user_sector = getattr(body, "sector", "") or ""
@@ -4102,6 +4200,7 @@ async def stream_logs(level: str = "INFO", _owner: dict = Depends(require_owner)
 
     async def generate():
         q = log_buffer.subscribe()
+        warned = False    # one warning a stream: the warning itself arrives on this queue
         try:
             # 1. Flush history snapshot
             for entry in log_buffer.snapshot(level=level, limit=500):
@@ -4114,7 +4213,10 @@ async def stream_logs(level: str = "INFO", _owner: dict = Depends(require_owner)
                         yield f"data: {json.dumps(entry)}\n\n"
                 except _tq.Empty:
                     yield ": keepalive\n\n"
-                except Exception:
+                except Exception as exc:
+                    if not warned:
+                        warned = True
+                        warn_swallowed(logger, "stream_logs", type(exc))
                     yield ": keepalive\n\n"
         finally:
             log_buffer.unsubscribe(q)

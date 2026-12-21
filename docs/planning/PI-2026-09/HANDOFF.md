@@ -1,20 +1,20 @@
-# Current handoff - 2026-12-21 (FIX-069 built, review required; next: its fresh review)
+# Current handoff - 2026-12-21 (FIX-069 accepted and merged; next: FIX-068)
 
 ## Now
 
 - **PAPER-1 done** (21 Dec, `1221-0852-p2`; [receipt](evidence/PAPER-1.md)): the experiment card, scripts (61 tests), brief and a proposed
   amendment text are in `/home/coder/project/paper/` (outside git). Pool 72 changes (reuse of up to 3 plants proposed); nothing drawn or spent.
   **Needs you: file amendment 1 on OSF** (`paper/prereg/AMENDMENT-1-draft.md`, adding its proposed rules 1-7, the pool list and `expt.py`'s SHA-256);
-  PAPER-2 waits. **The order** (owner, 21 Dec): PAPER-2, FIX-069, PAPER-3 (amendments 2 and 3), FIX-068, EFF-50, PAPER-4, FIX-070, HARNESS-23. FIX-069: below.
+  PAPER-2 waits. **The order** (owner, 21 Dec): PAPER-2, FIX-069, PAPER-3 (amendments 2 and 3), FIX-068, EFF-50, PAPER-4, FIX-070, HARNESS-23.
+- **FIX-069 accepted** (21 Dec, fresh review `1221-1027-p4`; [review](evidence/FIX-069-review.md)): the sign-in address limit
+  counts Railway's `X-Real-IP`, the visitor; no finding. Merged as `b93833b0`; B-304 (b) settled. Push pending (next window 22 Dec
+  00:10); then watch `FIX-069-W1` (made-up public `X-Real-IP` values must not move the count). **Next: FIX-068** (light).
 - **FIX-067 done** (19 Dec; [receipt](evidence/FIX-067.md)): push subscribes only to the browsers' push services, and the
   chat shows the real reversion prior. Pushed (`dae3501`; deploy not yet checked); watch `FIX-067-W1` (2 subscriptions, both accepted).
 - **HARNESS-22 done** (19 Dec; [receipt](evidence/HARNESS-22.md)): Sonnet's code is checked by the `checker` agent from
   a packet, from the next `autopilot.sh start` (the runner now running uses the fallback). Watch `HARNESS-22-W1`.
 - **EFF-50 waits for PAPER-3** (owner, 21 Dec); no longer pinned to account a; a task's arms run on one account.
-- **The 00:49 push (`d950456`) is healthy** (19 Dec): Railway SUCCESS, CI green, `/health` 200.
-- **FIX-069 built, review required** (21 Dec, `1221-0945-p3`; [receipt](evidence/FIX-069.md), [resume](evidence/FIX-069-resume.md)): the
-  sign-in address limit counts Railway's `X-Real-IP` (the visitor), not the changing end of `X-Forwarded-For`; every forwarded
-  line is read (B-304 (b)). On `story/FIX-069` (`ce046237`). Next: its fresh review, then merge; the probe after the deploy.
+- **The 00:48 push of 21 Dec (`187999b`) is healthy:** Railway SUCCESS, CI green, `/health` 200 (read 21 Dec, 10:40 IST).
 - **FRESH-1: the guest book is funded** (19 Dec; [receipt](evidence/FRESH-1.md)). `FRESH-1-R1` waits for its first buys:
   read from Mon 21 Dec after 20:00 IST.
 - **B-285 still open:** your book's first open after a deploy took 11.3 s on 18 Dec, with the fix live.

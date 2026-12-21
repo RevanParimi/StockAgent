@@ -8,12 +8,13 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "FIX-069",
-  "next_task": "FIX-069",
-  "next_phase": "FIX-069 built (21 Dec, 1221-0945-p3; story/FIX-069 at ce046237; evidence/FIX-069.md and FIX-069-resume.md): review_required. Next: its fresh-session review (Opus, decision path, REVIEW.md), then merge. PAPER-2 waits for the owner filing amendment 1 (paper/prereg/AMENDMENT-1-draft.md); PAPER-3 for amendments 2 and 3. Push pending (next window 22 Dec 00:10).",
+  "active_task": "FIX-068",
+  "next_task": "FIX-068",
+  "next_phase": "FIX-069 accepted (21 Dec, fresh review 1221-1027-p4, evidence/FIX-069-review.md) and merged to main as b93833b0. Next: FIX-068 (light). After the push (next window 22 Dec 00:10) and deploy: watch FIX-069-W1. PAPER-2 waits for the owner filing amendment 1 (paper/prereg/AMENDMENT-1-draft.md); PAPER-3 for amendments 2 and 3. Push pending.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-067-W1", "story": "FIX-067", "due_ist": "after the push that carries FIX-067 (the 00:10 window of Sun 20 Dec at the earliest): from Sun 20 Dec 2026; deadline Sun 27 Dec 2026", "status": "pending", "check": "Read-only or harmless. (a) In a phone-size browser on the live app, a signed-in test session posts an endpoint on an unknown host to /delivery/push/subscribe: 422, nothing stored (evidence/FIX-067.md). (b) The stored subscriptions still count by host as fcm.googleapis.com only and pushes are accepted. (c) The chat, asked about a followed stock with a streak over four days, quotes a reversion prior above 0%."},
+    {"id": "FIX-069-W1", "story": "FIX-069", "due_ist": "after the push and deploy that carry FIX-069 (the 00:10 window of Tue 22 Dec at the earliest), clear of the jobs in KT section 9 and of 16:25-17:15 IST; deadline Tue 29 Dec 2026", "status": "pending", "check": "From the box against the public URL, made-up example.invalid emails (evidence/FIX-069-review.md, 'Production verification'): 22 wrong sign-ins on 22 emails -> 429 by the 21st; login_failures (read-only, counts only) holds the run's address rows under one key. After 16 min, 22 more, each with a different made-up public X-Real-IP and X-Forwarded-For (documentation ranges such as 198.51.100.x, 203.0.113.x) -> still 429 by the 21st. The owner signs in as before. Pass: all as written. Fail: a FIX card (a client's own X-Real-IP is counted, or Railway's carries no bare address).", "trigger": "The first continue after that deploy (writes only self-expiring sign-in failure rows; the owner's beta grant, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/FIX-069.md (a 'Production' section) and STATE/HANDOFF"},
     {"id": "ALERT-1-W1", "story": "ALERT-1", "due_ist": "after two evening triages following the deploy that carries ALERT-1, from Sun 20 Dec 2026; deadline Sun 27 Dec 2026", "status": "pending", "check": "Read-only: autopilot/triage/<date>.md of 19 and 20 Dec (or the first two after the deploy). Pass: no hit-rate or conviction-spread breach alert with an unchanged figure (the first night after the deploy sends each standing breach once: no state file yet), and no error-backlog notice for issues already handled. Fail: a FIX card.", "trigger": "The first continue after 20 Dec 18:30 IST (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/ALERT-1.md (a 'Production' section) and STATE/HANDOFF"},
     {"id": "PORT-UI-4-W1", "story": "PORT-UI-4", "due_ist": "after the deploy that carries PORT-UI-4, from Thu 17 Dec 2026; deadline Thu 24 Dec 2026", "status": "pending", "check": "Read-only: open the live Portfolio screen in a phone-size browser (390 px), tap \"Are the newer picks better than the Nifty?\", open a month, and read GET /portfolio/buys for counts, states and reasons only. Pass: the row opens with no error; the verdict is \"Too early to judge\" with a count while fewer than 30 buys made 30 sessions ago can be valued; each month and stock shows its result, the Nifty 50 and the points, or a named reason; a sold stock is listed with its sale date; no sideways scroll; `unpriced` is under a quarter of `n`, or each reason is read and named. Fail: a FIX card.", "trigger": "The first continue after that deploy (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/PORT-UI-4.md (a 'Production' section) and STATE/HANDOFF"},
     {"id": "PORT-UI-3-W1", "story": "PORT-UI-3", "due_ist": "after the deploy that carries PORT-UI-3 (the 00:10 window of Thu 17 Dec at the earliest), from Thu 17 Dec 2026; deadline Thu 24 Dec 2026", "status": "pending", "check": "Read-only: open the live Portfolio screen in a phone-size browser (390 px, UI-1's seed script or the installed phone check of FIX-062) and read GET /portfolio/performance for the `compare` block, counts and figures only. Pass: the first thing on the screen is the sentence \"N points behind/ahead of the Nifty 50\" with a value and the prices' date; the chart draws from 0% with an axis; the matrix shows you / Nifty 50 / Sensex / same size by 1W, 1M, 3M, start, each cell a return with the points, no sideways scroll; the last point of each line equals its matrix cell; no story id on the screen; the same-size row is a number or says why. The first open after the deploy is read by FIX-061-W1 (p50 under 2 s, B-285). Fail: a FIX card.", "trigger": "The first continue after that deploy (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/PORT-UI-3.md (a 'Production' section) and STATE/HANDOFF"},
@@ -2557,21 +2558,19 @@
       "points": 2,
       "priority": "P1",
       "scope": "planned",
-      "status": "review_required",
+      "status": "done",
       "origin": "FIX-066-W1 failed (autopilot 1219-1057-p1, 19 Dec 2026). After FIX-067.",
       "depends_on": [],
       "lane": "decision_path",
       "review_lane": "decision path: who can sign in to an account; a fresh session reviews it",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-069.md",
       "implementation_commit": "ce046237475d819e81893902e3f8d361e376bd9e",
-      "review_receipt": null,
-      "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_started",
-        "evidence": null
-      },
+      "commit": "ce046237 (story/FIX-069, on c1ce6698); merged to main as b93833b0",
+      "review_receipt": "docs/planning/PI-2026-09/evidence/FIX-069-review.md",
+      "reviewed_revision": "ce046237 (digest c1aae45f against c1ce6698); merged to main as b93833b0, the code identical",
+      "production_verification": {"status": "pending_deployment", "evidence": "Watch FIX-069-W1, after the push and deploy that carry b93833b0."},
       "blocked_reason": null,
-      "production_verification_plan": "The FIX-066-W1 probe again: 22 sprayed sign-ins -> 429 by the 21st, the run's address rows under one key; after 16 min (window cleared), 22 more, each with a different made-up X-Real-IP and X-Forwarded-For -> still 429 by the 21st (else a FIX card). Receipt, 'Production verification plan'."
+      "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
     {
       "id": "PAPER-3",
@@ -7823,6 +7822,7 @@
     {"date": "2026-12-20", "event": "Evening triage (autopilot 1220-1830-p1, Sonnet 5.5 at high; records only, read-only production probes at the owner's standing word, CLAUDE.md section 9): 4 causes handled, no P0: B-174 (one member without push, email delivered), 2 cleared checks and the Sunday heartbeat as noise (its open items: the IPO gate, the unset off-site target, B-133, B-306, B-310, B-13). Inbox of 19 Dec: 'unchanged since turn N' added to EFF-50's card; HARNESS-24, 25, 26 filed."},
     {"date": "2026-12-21", "event": "Owner's chat (manual session, records only): the paper first, one order for both accounts. PAPER-1 re-scoped to the experiment card and brief; PAPER-2 (pilot, waits for amendment 1), PAPER-3 (main run, waits for amendment 2), PAPER-4 (draft) filed; EFF-50 after PAPER-3, no longer pinned to account a."},
     {"date": "2026-12-21", "event": "PAPER-1 done (autopilot 1221-0852-p2, Sonnet 5.5; built across 1221-0811-p1 and this phase; seven Opus checks, last edit proven by its test only): experiment card, scripts (61 tests), brief and proposed amendment text in paper/ (outside git); pool 72 changes, nothing drawn or spent. Owner files amendment 1; PAPER-2 waits for it. Next FIX-069."},
-    {"date": "2026-12-21", "event": "FIX-069 built (autopilot 1221-0945-p3, Opus 5.5 at xhigh; decision path): the sign-in address limit counts the last X-Real-IP entry when it names a visitor, else the old fallbacks over every X-Forwarded-For line (B-304 b). Railway's request log (read-only) showed one source address for FIX-066-W1's 28 tries. 5 tests, 4 failing first; proof proven. story/FIX-069 ce046237; review_required."}
+    {"date": "2026-12-21", "event": "FIX-069 built (autopilot 1221-0945-p3, Opus 5.5 at xhigh; decision path): the sign-in address limit counts the last X-Real-IP entry when it names a visitor, else the old fallbacks over every X-Forwarded-For line (B-304 b). Railway's request log (read-only) showed one source address for FIX-066-W1's 28 tries. 5 tests, 4 failing first; proof proven. story/FIX-069 ce046237; review_required."},
+    {"date": "2026-12-21", "event": "FIX-069 accepted by its fresh review (autopilot 1221-1027-p4, Opus 5.5 at xhigh; did not build it): no critical, high, medium or low finding; digest c1aae45f verified; 4 new tests fail on the base code, four wrong versions each caught; one domain, no CDN (read-only). Merged to main as b93833b0; B-304 (b) settled; watch FIX-069-W1. Next FIX-068."}
   ]
 }

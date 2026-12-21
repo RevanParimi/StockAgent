@@ -3137,6 +3137,13 @@
       "fields": {
         "production_verification_plan": "After the deploy: a subscription with an unknown host is refused; the chat shows a real reversion prior."
       }
+    },
+    {
+      "id": "FIX-069",
+      "moved": "2026-12-21",
+      "fields": {
+        "production_verification_plan": "The FIX-066-W1 probe again: 22 sprayed sign-ins -> 429 by the 21st, the run's address rows under one key; after 16 min (window cleared), 22 more, each with a different made-up X-Real-IP and X-Forwarded-For -> still 429 by the 21st (else a FIX card). Receipt, 'Production verification plan'."
+      }
     }
   ]
 }

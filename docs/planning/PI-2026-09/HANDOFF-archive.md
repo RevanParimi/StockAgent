@@ -7,6 +7,12 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 21 Dec 2026 with FIX-069's acceptance (the resume link is now plain text: the file is deleted on acceptance)
+
+- **FIX-069 built, review required** (21 Dec, `1221-0945-p3`; [receipt](evidence/FIX-069.md), resume `evidence/FIX-069-resume.md`): the
+  sign-in address limit counts Railway's `X-Real-IP` (the visitor), not the changing end of `X-Forwarded-For`; every forwarded
+  line is read (B-304 (b)). On `story/FIX-069` (`ce046237`). Next: its fresh review, then merge; the probe after the deploy.
+
 - **FIX-066 in production: the per-address sign-in limit fails** (it counts a changing proxy address); the rest passed.
 - **Inbox of 14 Dec filed (autopilot `1214-1819-p9`, docs only, nothing built):** the order is now **FRESH-1** (decision path; the
   owner's "first in the queue"; a second paper book of 1 crore on the existing member account), **PORT-UI-3**, **PORT-UI-4**, **ALERT-1**,

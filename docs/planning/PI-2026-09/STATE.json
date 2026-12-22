@@ -10,7 +10,7 @@
   },
   "active_task": "PR-028",
   "next_task": "PR-028",
-  "next_phase": "PR-027 done (record only). One push of main is pending (00:10-06:20, the runner's: FIX-070, FIX-071, PR-027), wanted live before Sat 26 Dec 12:30 IST; then watches FIX-070-W1, FIX-071-W1, PR-027-W1. FIRST phase after 06:20: set PAPER-2 in_progress and take it first (evidence/PAPER-2-resume.md). Before 06:20: PR-028 (decision path). HANDOFF Now.",
+  "next_phase": "PR-028 in progress (decision path): designed, no code yet; build it from evidence/PR-028-resume.md on story/PR-028, then a fresh review. FIRST phase after 06:20: set PAPER-2 in_progress and take it first (evidence/PAPER-2-resume.md). FIX-070 and FIX-071 are live (01:14 push); PR-027 (cbbb1f5, pushed 04:18) waited for CI at 04:23: read its CI, deploy and /health. Then watches FIX-070-W1, FIX-071-W1, PR-027-W1. HANDOFF Now.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "PR-027-W1", "story": "PR-027", "due_ist": "after the first Sunday scorecard that follows the deploy carrying PR-027: Sun 27 Dec 2026 from 18:00 if it deploys on 23 Dec; deadline Mon 4 Jan 2027", "status": "pending", "check": "Read-only (evidence/PR-027-implementation.md, 'Production verification'): the primary's holdings_together.jsonl, the portfolio_pipeline log and the week's scorecard. Pass: one row per review day since the deploy, checks empty (or only named price gaps), book.measured near the holdings held, nifty_move a number, and the scorecard shows 'Moving together' and 'Moves with the Nifty'. Fail: no row, or 'holdings-together record failed' in the logs.", "trigger": "The first continue after Sun 27 Dec 2026 18:00 IST.", "record_in": "docs/planning/PI-2026-09/evidence/PR-027-implementation.md and STATE/HANDOFF"},
@@ -2715,14 +2715,14 @@
       "priority": "P2",
       "scope": "planned",
       "scope_note": "Promoted by the owner 22 Dec 2026 (\"Yes go ahead\"), after the paper order and EFF-50; PR-027 first. Both only measure and record at first; no rule acts without the owner. Was: Paused until its start condition is met and the owner promotes it (edge roadmap, stage 5). Starts when: the book has held 10 or more stocks for 4 weeks.",
-      "status": "todo",
+      "status": "in_progress",
       "origin": "owner decision 2026-11-15 (session stockagent-main-c5 [7eec65]): every gap on the edge roadmap becomes a card (docs/planning/PI-2026-09/EDGE-ROADMAP.md)",
       "depends_on": [
         "PR-014"
       ],
       "review_lane": "decision path: fresh-session review (AGENTS.md step 4)",
       "sequencing_note": "Edge roadmap, stage 5.",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/PR-028-implementation.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
@@ -7125,6 +7125,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-23", "event": "PR-028 (autopilot 1223-0418-p4): in progress; the design is settled in its receipt (build sheet), no product code written; handed over at the context budget."},
     {"date": "2026-12-23", "event": "PR-027 DONE (autopilot 1223-0114-p3, Sonnet 5.6, light; built in 1223-0009-p2): holdings that fall together, recorded only; Opus 5.6 check's findings fixed and checked again; accepted without a fresh-session review; push pending (00:10 window)."},
     {"date": "2026-12-23", "event": "PR-027 (autopilot 1223-0009-p2, Sonnet 5.6): built, record only; Opus check's 7 findings fixed; handed over at the context budget before the full suite; diff uncommitted on main."},
     {"date": "2026-12-23", "event": "FIX-071 DONE: accepted by its fresh review (autopilot 1222-2153-p1, Opus 5.6 xhigh), merged as cd566d56, push pending (00:10 window, with FIX-070). Suite on the merge passed, both steps (10,918 and 62 passed). 40,000 random caches agree with a day-counting oracle; production's kept cache: 19 Dec would be dark, 12 Dec read less 33 of 122 net buyers; 18 of 18 mutations caught. One low finding (B-326). Watch FIX-071-W1 (Sat 26 Dec)."},

@@ -1,13 +1,9 @@
-# PAPER-2 resume (after autopilot 1222-0856-p10, Sonnet)
+# PAPER-2 resume (after autopilot 1222-1100-p1, Sonnet 5.6)
 
-**Done** (receipt [PAPER-2.md](PAPER-2.md), "Phase 3"), outside git in `/home/coder/project/paper/experiment/`: third and fourth Opus checks accepted `live.py` (183 tests green, `tests/`);
-Opus 5.6 trials of arms A and D clean; `AMENDMENT-1-FILED` created; the draw is in `draw.json` (10 pilot, 20 controls, 42 left).
+**Done** (receipt [PAPER-2.md](PAPER-2.md), "Phase 4"), outside git in `/home/coder/project/paper/experiment/`: review code (`live.py`), the draw (`draw.json`), and the planting driver `plant.py` (258 tests green; two Opus checks, accepted). No paid planting call yet, ledger empty.
 
-**Decisions:** reviews start with the full model ID (`live.MODEL_IDS`, 5.6); every second paid API failure on a slot is a failed try. Amendment 2 names both IDs, says the card's judge (Opus 5.5) and the pool's builder models predate the 5.6 pin.
+**Files:** `plant.py` (`drive`, `check`, `plant_session`, `collect`), `tests/test_plant.py`, `live.py`, `expt.py` (hash filed, do not change).
 
-**Files:** `live.py` (all), `expt.py` (hash filed, do not change: `drive`, `attempts`, `validate_plant`), `EXPERIMENT-CARD.md` sections 2, 3, 6, `draw.json`.
-
-**Exact next step:** (1) write the planting driver: Sonnet session at high effort, one change and one class at a time (`expt.attempts(..., segment='pilot')`), `validate_plant`, a witness script, then the survivor check
-(`--only main`, baseline rerun, `--only browser`), ledger rows of kind `planting`; tests first, Opus check (checker, xhigh) before its first paid run. Own guard: see the receipt's last paragraph.
-(2) Pilot: run `item_copy` on all 10 items, then `expt.drive` with `live.review`, pilot stop $285, one at a time; have the drive call checked. (3) Amendment 2 draft, PAPER-3's estimate.
-No failing tests. Known gap for the paper: raw sockets pass the regex layers (best effort).
+**Exact next step:** (1) with `CLAUDE_CONFIG_DIR` of the account set, run one session: `/home/coder/project/StockAgent/.stockai/bin/python plant.py run --sessions-only --max 1` (06:20-23:00 IST); read its ledger row, `key/<folder>.json` and patch. (2) `plant.py run --max 1` (check, 06:20-20:30, up to 3 h; no other suite meanwhile). (3) Then `plant.py run` in tmux `-L replay` session `planting`, log to `runs/plant.log`; later phases read `plant.py status`. Stop it with one signal only.
+(4) Before the reviews: `live.run_review` takes the box suite lock (test first, Opus check), run `item_copy` on all 10 items; `expt.drive` with `live.review`, stop $285. (5) Amendment 2 draft, PAPER-3's estimate.
+No failing tests. Open Lows: receipt. Known gap for the paper: raw sockets pass the regex layers.

@@ -7,9 +7,9 @@
   signal makes the job `partial` and tells you once. The first 06:30 after the deploy names the 18 Dec screen. Watch `FIX-070-W1`.
 - **PAPER-4 done** (22 Dec, `1222-0601-p6`; [receipt](evidence/PAPER-4.md)): first draft of sections 1-4 and 9 in `paper/draft/` for you to read
   (checkpoint C9). Prior work suggests **H1 may show no difference** (arm B only *says* who wrote it).
-- **PAPER-2 goes on, next** ([receipt](evidence/PAPER-2.md), [resume](evidence/PAPER-2-resume.md)): the review code passed two more Opus
-  checks and two real Opus 5.6 trials; **the pool is drawn** (10 pilot, 20 controls, 42 left; 22 Dec). Next: write the planting and
-  survivor-check driver, 40 pilot reviews, amendment 2. The run's registered end is **11 Jan**; this autopilot run ends at phase 10.
+- **PAPER-2 goes on, next** ([receipt](evidence/PAPER-2.md), [resume](evidence/PAPER-2-resume.md)): pool drawn; **planting driver
+  built** (22 Dec, `1222-1100-p1`; two Opus checks, 258 tests; outside git). Next: one paid planting session, its survivor check, then
+  the rest; 40 pilot reviews; amendment 2. The run's registered end is **11 Jan**.
   **Order** (owner, 21 Dec): PAPER-2, PAPER-3, EFF-50, HARNESS-23, then **MODEL-2** (your inbox 22 Dec: the 5.6 bench; its pass rule
   and cost come to you before any paid run).
 - **FIX-068 done** (22 Dec, `1222-0420-p5`; [receipt](evidence/FIX-068.md)): errors once swallowed in silence now warn

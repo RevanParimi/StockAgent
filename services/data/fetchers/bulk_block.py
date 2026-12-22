@@ -15,8 +15,17 @@ which records it and leaves the signal out when less than three quarters of
 the window is covered. A cache written before FIX-039 has no such record and is
 never read as whole.
 
-Degraded mode (spec §8): on fetch failure the previous cache is kept and
-flagged degraded; the screen uses it while it covers enough, and says so.
+Degraded mode (spec §8): a report that could not be read is asked for once
+more, five minutes later, by a new client (FIX-071; an answer that was read,
+cut or not, is never asked for again). After two failures the previous cache
+is kept and flagged degraded.
+
+FIX-071: a kept cache is not the trailing four weeks. The signal counts only
+the deals of the weeks that end on the run day, and is dark when the cache
+covers under three quarters of those days: a cache more than a week old.
+Example: the read of 5 Dec holds 7 Nov to 5 Dec. A run on 12 Dec asks about
+14 Nov to 12 Dec; the cache covers 22 of those 29 days, so its deals from
+14 Nov are read and the screen says so. A run on 19 Dec finds 15 of 29: dark.
 """
 from __future__ import annotations
 
@@ -26,8 +35,11 @@ import json
 import logging
 import pathlib
 import tempfile
+import time
 from collections import Counter
 from datetime import date, datetime, timedelta, timezone
+
+from services.data.fetchers import nse_client
 
 logger = logging.getLogger(__name__)
 
@@ -46,14 +58,19 @@ _REPORT_PATH = "/historicalOR/bulk-block-short-deals"
 _CSV_COLUMNS = frozenset({"Date", "Symbol", "Buy / Sell", "Quantity Traded"})
 _KINDS = (("bulk_deals", "bulk"), ("block_deals", "block"))
 
-# FIX-039: the share of the window's days a kind must show whole for the
-# bulk_block signal to be read; below it the signal is dark that week.
+# FIX-039: the share of the four weeks' days a kind must show whole for the
+# bulk_block signal to be read; below it the signal is dark that week. FIX-071:
+# of the four weeks that end on the run day, so 22 of 29 days, a cache a week old.
 MIN_COVERED_SHARE = 0.75
 
 
 def _make_nse_client():
     from nse import NSE
     return NSE(download_folder=pathlib.Path(tempfile.mkdtemp()))
+
+
+def _wait(seconds: int) -> None:
+    time.sleep(seconds)
 
 
 def _first(item: dict, keys: tuple[str, ...]) -> str:
@@ -181,6 +198,21 @@ def _fetch_kind(nse, option_type: str, kind: str, start: date, end: date) -> tup
     return deals, record
 
 
+def _fetch_window(start: date, end: date) -> tuple[list[dict], dict[str, dict]]:
+    """Both kinds' deals for the window, and what each covers, from a client of
+    its own. Raises when NSE's answer is not the report."""
+    nse = _make_nse_client()
+    try:
+        deals: list[dict] = []
+        kinds: dict[str, dict] = {}
+        for option_type, kind in _KINDS:
+            kind_deals, kinds[kind] = _fetch_kind(nse, option_type, kind, start, end)
+            deals += kind_deals
+        return deals, kinds
+    finally:
+        nse_client.close_nse(nse)  # exit() + rmtree(download_folder) — AUD-017
+
+
 def load_bulk_block(cache_path: str | None = None) -> dict:
     path = pathlib.Path(cache_path or _DEFAULT_CACHE)
     if not path.exists():
@@ -194,28 +226,30 @@ def load_bulk_block(cache_path: str | None = None) -> dict:
 
 def refresh_bulk_block(weeks: int = 4, cache_path: str | None = None) -> dict:
     """Fetch the trailing `weeks` of bulk + block deals to today, both ends
-    included: at most six requests to NSE. Never raises."""
+    included: at most six requests to NSE, and as many again five minutes
+    later when the report could not be read. `tries` says how often it was asked.
+    Never raises."""
     path = pathlib.Path(cache_path or _DEFAULT_CACHE)
     previous = load_bulk_block(cache_path=str(path))
 
     end = datetime.now().date()
     start = end - timedelta(weeks=weeks)
+    tries = 1
     try:
-        nse = _make_nse_client()
         try:
-            deals: list[dict] = []
-            kinds: dict[str, dict] = {}
-            for option_type, kind in _KINDS:
-                kind_deals, kinds[kind] = _fetch_kind(nse, option_type, kind, start, end)
-                deals += kind_deals
-        finally:
-            from services.data.fetchers.nse_client import close_nse
-            close_nse(nse)  # exit() + rmtree(download_folder) — AUD-017
+            deals, kinds = _fetch_window(start, end)
+        except Exception as exc:
+            logger.warning("[bulk_block] deal report not read, one more try in %d s: %s",
+                           nse_client.RETRY_WAIT_S, exc)
+            _wait(nse_client.RETRY_WAIT_S)
+            tries = 2
+            deals, kinds = _fetch_window(start, end)
         complete = all(k["whole"] for k in kinds.values())
         result = {
             "fetched_at": datetime.now(timezone.utc).isoformat(),
             "degraded": not complete,
             "complete": complete,
+            "tries": tries,
             "window": {"from": _iso(start), "to": _iso(end)},
             "kinds": kinds,
             "deals": deals,
@@ -229,9 +263,9 @@ def refresh_bulk_block(weeks: int = 4, cache_path: str | None = None) -> dict:
                                kind, _iso(start), _iso(end), rec["why"])
     except Exception as exc:
         logger.warning("[bulk_block] fetch failed — keeping stale cache: %s", exc)
-        result = dict(previous, degraded=True,
+        result = dict(previous, degraded=True, tries=tries,
                       refresh_failed_at=datetime.now(timezone.utc).isoformat(),
-                      refresh_error=str(exc)[:200])
+                      refresh_error=(str(exc) or repr(exc))[:200])
         result.setdefault("deals", [])
 
     try:
@@ -251,40 +285,57 @@ def _window_days(lo: str | None, hi: str | None) -> int:
         return 0
 
 
-def usable_bulk_block(cache: dict | None) -> tuple[dict | None, list[str]]:
-    """(the cache, its checks) when the bulk_block signal may read it, else
-    (None, why not). A cache that does not say what it covers (no deal cache,
-    or one written before FIX-039) is never read; a kind not shown whole is
-    read while it covers at least MIN_COVERED_SHARE of the window's days, and
-    named either way."""
+def _days_within(lo: str | None, hi: str | None, first: str, last: str) -> int:
+    """How many days of `lo`..`hi` fall in `first`..`last` (ISO days, both
+    ends included); 0 when `lo` or `hi` is missing."""
+    return _window_days(max(lo, first), min(hi, last)) if lo and hi else 0
+
+
+def usable_bulk_block(cache: dict | None, on: date) -> tuple[dict | None, list[str]]:
+    """(the cache with its deals of the weeks that end on `on`, its checks) when
+    the bulk_block signal may read it for a run on that day, else (None, why
+    not). The weeks are as many days as the cache's own window (29). A cache that
+    does not say what it covers (no deal cache, or one written before FIX-039) is
+    never read. A kind is read while it shows whole at least MIN_COVERED_SHARE of
+    the run's days; a kind not shown whole, a failed refresh and a window that is
+    not the run's are named either way (FIX-071)."""
     if not cache or (cache.get("degraded") and not cache.get("deals")
                      and not cache.get("kinds")):
         return None, ["bulk_block: no deal cache"]
     window = cache.get("window") or {}
+    start, end = window.get("from"), window.get("to")
     kinds = cache.get("kinds")
-    span = _window_days(window.get("from"), window.get("to"))
+    span = _window_days(start, end)
     if not isinstance(kinds, dict) or span == 0 or not all(
             isinstance(kinds.get(kind), dict) for _, kind in _KINDS):
         return None, ["bulk_block: the deal cache does not say what it covers "
                       "(written before FIX-039)"]
+    first, last = _iso(on - timedelta(days=span - 1)), _iso(on)
     checks: list[str] = []
     dark = False
     for _, kind in _KINDS:
         rec = kinds[kind]
+        lo, hi = start, end
         if rec.get("whole") is not True:
-            covered = _window_days(rec.get("covered_from"), rec.get("covered_to"))
-            if covered < MIN_COVERED_SHARE * span:
-                dark = True
-            what = (f"{rec.get('covered_from')} to {rec.get('covered_to')}"
-                    if covered else "no day")
-            checks.append(f"bulk_block: {kind} deals cover {what} of {window.get('from')} "
-                          f"to {window.get('to')} ({rec.get('why') or 'not shown whole'})"[:200])
+            lo, hi = rec.get("covered_from"), rec.get("covered_to")
+            what = f"{lo} to {hi}" if _window_days(lo, hi) else "no day"
+            checks.append(f"bulk_block: {kind} deals cover {what} of {start} "
+                          f"to {end} ({rec.get('why') or 'not shown whole'})"[:200])
+        if _days_within(lo, hi, first, last) < MIN_COVERED_SHARE * span:
+            dark = True
         if rec.get("unparsed"):
             checks.append(f"bulk_block: {rec['unparsed']} {kind} rows unreadable")
-    if cache.get("refresh_error"):
-        checks.append(f"bulk_block: refresh failed, deals of {window.get('from')} to "
-                      f"{window.get('to')} kept"[:200])
-    return (None if dark else cache), checks
+    covered = _days_within(start, end, first, last)
+    if cache.get("refresh_error") or covered < span:
+        failed = "refresh failed, " if cache.get("refresh_error") else ""
+        checks.append(f"bulk_block: {failed}deals of {start} to {end} cover {covered} of the "
+                      f"{span} days to {last}")
+    if dark:
+        return None, checks
+    if covered < span:
+        cache = dict(cache, deals=[d for d in cache.get("deals", [])
+                                   if first <= (d.get("date") or "") <= last])
+    return cache, checks
 
 
 def net_accumulation(cache: dict) -> dict[str, float]:

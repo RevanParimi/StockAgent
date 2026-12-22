@@ -25,9 +25,9 @@ the best new ones, and keeps those rated BUY on **the shelf**. It buys nothing: 
 from the shelf's fresh ideas at each 16:30 review. Four things hold the rest together.
 
 1. **One job, one process, 49 to 101 minutes, and it writes its results at the end.** The Saturday
-   12:30 run does all of section 1.1 in order (`__init__.py:82-355`). It took 68, 80, 49, 101 and 83
+   12:30 run does all of section 1.1 in order (`__init__.py:82-359`). It took 68, 80, 49, 101 and 83
    minutes on the five Saturdays 31 Oct to 28 Nov **[M]**. The dive record, the dive memo and the
-   shelf are written only after the last dive (`__init__.py:239`, `:251`, `:275-279`), and the
+   shelf are written only after the last dive (`__init__.py:243`, `:255`, `:279-283`), and the
    paper stage that follows holds the shelf it loaded at its start for 26 to 52 minutes, then saves the
    whole of it (`paper_lane.py:67-68`, `:98`). A restart before the dives end loses the week's dives
    (the analyses stay in the score history and `run_summaries`; the dive record, the memo and the shelf
@@ -35,7 +35,7 @@ from the shelf's fresh ideas at each 16:30 review. Four things hold the rest tog
    the paper stage is written over **[L]**. Both are B-157.
 2. **The funnel is a list of exclusions, and the cut comes before them.** The screen keeps its top 60
    that pass the guards (`screen.py:115-120`); only then are the stocks dived in the last 30 days, the
-   managed and the shelved taken out (`__init__.py:198-210`, `deep_dive.py:185`). On 28 Nov 32 of the 62
+   managed and the shelved taken out (`__init__.py:202-214`, `deep_dive.py:185`). On 28 Nov 32 of the 62
    candidates (60 and 2 IPO) were known already, so 29 new dives and 1 re-dive were made against a budget
    of 45, and the shelf took 9 against 25 a week earlier **[M]**. B-159.
 3. **The shelf is not the buy list.** The shelf (39 active ideas **[M]**) is what the weekly run keeps. The
@@ -82,30 +82,31 @@ show.
 
 ```
 Sat 12:30 IST   discovery_weekly starts (scheduler.py:408-421)
-├── sync EOD (7 days back), NSE's corporate-action list, bulk and block deals (4 weeks)   __init__.py:91-108
+├── sync EOD (7 days back), NSE's corporate-action list, bulk and block deals (4 weeks;
+│   an unread report once more after 5 minutes)                                          __init__.py:91-115
 ├── insider filings: list the 28-day window (an unread list once more after 5 minutes),
-│   read each new document (at most 600)                                                  __init__.py:117
-├── NSE instrument listing (the latest bhavcopy, up to 5 trading days back)               __init__.py:127
-├── IPO candidates (up to 2 slots)                                                        __init__.py:140
+│   read each new document (at most 600)                                                  __init__.py:121
+├── NSE instrument listing (the latest bhavcopy, up to 5 trading days back)               __init__.py:131
+├── IPO candidates (up to 2 slots)                                                        __init__.py:143
 ├── shelf upkeep: verify analyses, verify model verdicts, drop non-companies,
-│   name sectors, list the re-dives (sold first, then unverified, then older than 30 days)  :171-186
-├── screen -> screens/<date>_screen.json                                                  :203
-├── deep dives: re-dives first (up to 28), IPO slots, the screen's new companies          :222
+│   name sectors, list the re-dives (sold first, then unverified, then older than 30 days)  :175-190
+├── screen -> screens/<date>_screen.json                                                  :207
+├── deep dives: re-dives first (up to 28), IPO slots, the screen's new companies          :226
 │   12:34 to 13:10-13:20 on the last two Saturdays [M]; one analyst call each, the
-│   bare judge asks a plain model about each new dive (at most 20 in 7 days)              :245
-├── dive record + dive memo written; sector summary; lens coverage                        :239-263
-├── shelf: re-dives refreshed or dropped, new dives added, stale ideas rotated out        :275-279
-├── shadow shelves (SHADOW-1; not deployed yet)                                           :291
-├── alert to every account: "added to the research shelf, tracking only, not a buy"       :302
+│   bare judge asks a plain model about each new dive (at most 20 in 7 days)              :249
+├── dive record + dive memo written; sector summary; lens coverage                        :243-267
+├── shelf: re-dives refreshed or dropped, new dives added, stale ideas rotated out        :279-283
+├── shadow shelves (SHADOW-1; not deployed yet)                                           :295
+├── alert to every account: "added to the research shelf, tracking only, not a buy"       :306
 ├── paper reviews: every active idea; a review re-runs the analysis unless its forecast was
-│   close enough (B-14); 26 to 52 minutes [M]                                           :316
-└── "[discovery] weekly cycle complete: {...}" (one INFO line, 355) and the job's record
+│   close enough (B-14); 26 to 52 minutes [M]                                           :320
+└── "[discovery] weekly cycle complete: {...}" (one INFO line, 359) and the job's record
 Sat 13:18 to 14:11 IST   done, on the five Saturdays 31 Oct to 28 Nov [M]
 ```
 
 Most stages are in their own `try`: a failure is added to `errors` and the run goes on. **Two are not:**
-the screen (`__init__.py:203`; "never raises" is its docstring, not a `try`) and the listing load
-(`:131`). If either raises, the cycle stops, the job records `failed`, and there are no dives, shelf
+the screen (`__init__.py:207`; "never raises" is its docstring, not a `try`) and the listing load
+(`:135`). If either raises, the cycle stops, the job records `failed`, and there are no dives, shelf
 change or paper stage that week. Some failures reach no `errors` at all (section 7). The job's record
 says `failed` when it screened candidates and dived none, `partial` when `errors` is not empty or the
 paper reviews missed at least 3 and over a tenth of the ideas due, else `ok`. Its `expected` is the
@@ -161,7 +162,7 @@ is `data/discovery` (`base.py:968`, `config.yaml:681`).
 | `shadow_shelves.jsonl` | one row a run day: the live shelf's additions and the two shadow shelves. **Absent in production** (SHADOW-1 not deployed) | none | `shadow_shelves.record_run` (`shadow_shelves.py:250-322`) | the monthly scorecard (`results.py:1133`) |
 | `screens/<screen date>_screen.json` | one screen: universe size, shortlist size, up to 60 candidates (close, composite, signal ranks), every rejection with its gates, `dark_signals`, `degraded_checks`. 21 files, 10 Jul to 27 Nov, never pruned | 0.31 MB | `screen._persist` (`screen.py:155-168`); a second run on the same session keeps what the first held in `data/archive/discovery/screens/` | the auditor's screen lane, the watchdog (`checks.py:773`), `GET /discovery/screen/latest`, the dive record, `scripts/screen_cut.py` |
 
-**Caches of public data it fills** (listed as caches in DELETIONS.md; a failed fetch keeps the old file, except two: a failed insider run writes `complete: false` and no nets, and a failed bulk-deal fetch writes the old deals again with `degraded: true` and a new `fetched_at`; since FIX-039, not deployed, with their own `fetched_at` and a `refresh_error`):
+**Caches of public data it fills** (listed as caches in DELETIONS.md; a failed fetch keeps the old file, except two: a failed insider run writes `complete: false` and no nets, and a bulk-deal fetch that failed twice, 5 minutes apart, writes the old deals again with `degraded: true`, their own `fetched_at` and a `refresh_error` (FIX-039, FIX-071), which the screen reads for one week at most):
 
 | File | What | Size | Written | Also read by |
 |---|---|---|---|---|
@@ -169,7 +170,7 @@ is `data/discovery` (`base.py:968`, `config.yaml:681`).
 | `insider_trades.json` | each filing in the 28-day window with its trades (no names), each company's net, and the run's counts (`complete`, `unread`, `failed`) | 0.11 MB | each run (`insider.py:249`); written over whole, filings outside the window drop | the screen's insider signal only |
 | `corporate_actions.json` | NSE's corporate-action list for every mainboard equity since the store's first session: 5,021 rows, 11 Sep 2024 to 1 Dec 2026 | 0.54 MB | the weekday 19:00 job and each run (`corporate_action_list.py:91-136`) | the price view: the screen, the deep dive, buy candidates |
 | `surveillance.json` | the newest NSE surveillance report: 3,599 securities, as of 30 Nov | 0.15 MB | the screen's guards **and the autopilot at each buy** (`autopilot.py:120`; its write at 17:47 IST on 1 Dec is not a discovery run's) | the guards; `autopilot.surveillance_issue` (M5.3) |
-| `data/market_cache/bulk_block.json` | four weeks of bulk and block deals: 140 | 18 KB | each run (`bulk_block.py:195-244`; the path is relative to `/app`, which puts it on the volume) | the screen's bulk signal, the IPO tracker |
+| `data/market_cache/bulk_block.json` | four weeks of bulk and block deals: 140 | 18 KB | each run (`bulk_block.py:227-280`; the path is relative to `/app`, which puts it on the volume) | the screen's bulk signal, the IPO tracker |
 
 **Also read, kept by others:** the EOD price files (`data/market_cache/bhavcopy/`, 550 files, 104.7 MB, M2;
 `EodStore().load_window`), the IPO calendar cache (`ipo.json`, M8), the score history (verdict shadow, M3), the
@@ -225,7 +226,7 @@ Checked against [DELETIONS.md](DELETIONS.md) at `e83c523`. The guard sees one de
 | An idea's fields before a re-dive, and ideas that left | `shelf.py:578-592` (`save`) | kept in `shelf.dropped.jsonl` first, by symbol | listed (C2); **the archive folder does not exist yet in production** **[M]**: no write since the 2 Dec deploy |
 | A second run's screen over the first (same session) | `screen.py:155-168` | what the first held that the second lacks, kept in `…/screens/<date>_screen.dropped.jsonl` | listed (C2) |
 | The insider cache, whole, each run: filings outside the 28-day window; the earlier nets when a run is not complete | `insider.py:188-253` | a cache; a failed run writes `complete: false` and no nets (so the signal is dark until a complete one) **[C]** | listed ("the insider filings cache") |
-| The listing, surveillance report, corporate-action list and bulk-deal cache | `bhavcopy.py:212-216`, `surveillance.py:139-147`, `corporate_action_list.py:130-136`, `bulk_block.py:237-243` | each written over by a newer fetch; a failed fetch keeps the old file | listed ("caches of public or fetched data") |
+| The listing, surveillance report, corporate-action list and bulk-deal cache | `bhavcopy.py:212-216`, `surveillance.py:139-147`, `corporate_action_list.py:130-136`, `bulk_block.py:271-279` | each written over by a newer fetch; a failed fetch keeps the old file | listed ("caches of public or fetched data") |
 | Price files beyond 550 sessions | `bhavcopy.py::sync_recent` calls `EodStore.prune` (`eod_store.py:111`) at the end of each sync | the oldest day's file, once a day | listed; **a setting of `discovery.history_days: 0` would delete them all** (B-96) |
 | The paper tree's files, overwritten in place by paper reviews | `prediction_store.py` (M4) | the earlier version, kept in `data/rl/paper/archive/predictions/` (C2) | listed; the folders of dropped ideas are **never removed** |
 | `.tmp` files, replaced atomically | every writer above | none | not records |
@@ -291,9 +292,10 @@ no `DISCOVERY_*` variable set (none is), neither `discovery_weekly` nor the 19:0
 | Failure | What happens | What alerts | What does not |
 |---|---|---|---|
 | NSE's listing cannot be refreshed | the cached `listing.json` is used (`bhavcopy.py:220-229`), the dives go on | a console WARNING `listing not refreshed` | the run's `errors` and the job status |
-| No listing at all (`listing.json` missing or unreadable) | `errors` says so; no deep dive runs (`__init__.py:131-134`) | job `failed` (candidates, no dives); `alert_job_zero_output` | |
+| No listing at all (`listing.json` missing or unreadable) | `errors` says so; no deep dive runs (`__init__.py:135-138`) | job `failed` (candidates, no dives); `alert_job_zero_output` | |
 | The EOD sync misses days | `sync.failed` lists them; the next weekday sync retries | `partial` if the sync raised; M2's checks | a screen on stale data is not marked |
 | Insider list unreadable twice, 5 minutes apart (FIX-070), or documents refused or too many | the signal is dark (`dark_signals`), the composite renormalises; the job is `partial` and its note names the signal. With unread documents the run's `errors` stays empty. 188 of 458 filings unread on 21 Nov, 341 of 567 on 28 Nov (341 refused, KT) **[M]**; FIX-036 allowed the archive host: 5 Dec read all 629. The list itself was unreadable on 12 and 19 Dec **[M]** | one WARNING from `insider.py` per failed try; the run's `dark_checks`; the watchdog's `discovery_signals_lit`, right after the job | nothing (before FIX-070: the job status and the watchdog, B-160) |
+| Bulk and block deal report unreadable twice, 5 minutes apart (FIX-071) | the last deals are kept. The signal reads those of the 29 days to the run while they cover 22 of them (a week), else it is dark and the composite renormalises. The run's `errors` names the failed read, so the job is `partial` either way. Seen on 12 and 19 Dec: both screens ranked on deals ending 5 Dec **[M]** | one WARNING per failed try from `bulk_block.py`; the screen's `bulk_block: refresh failed, ...` check; when dark, `discovery_signals_lit`, right after the job | the first week, when the older deals are still read: the job's note only, no message |
 | Surveillance report, Yahoo's float, NSE's pledge rows dark | the guard passes every stock and records one check (`surveillance`, `float_mcap`, `promoter_pledge`) | the watchdog's `discovery_guard_sources` after two weekly screens in a row (`checks.py:784`) | a partly dark source: 43 of 120 shortlisted stocks had no readable pledge row on 27 Nov, kept as unknown **[M]** (B-160). The autopilot refuses every new position when no report is under 7 days old (`sizing.py:244-262`) |
 | One dive's analysis fails (`AnalysisUnavailable`) | no idea, no memo entry; the call still counts; due again next week | the orchestrator's own log and count (M3); `alert_job_zero_output` only if **none** of the candidates was dived | one failed dive among many |
 | A dive is of another company | no idea, no memo entry; named in `hygiene.other_company` | WARNING `[deep_dive] … not shelved`; for an old idea `[shelf] … dropped` (2 on 28 Nov **[M]**) | |
@@ -302,9 +304,9 @@ no `DISCOVERY_*` variable set (none is), neither `discovery_weekly` nor the 19:0
 | Bare judge fails | a row with decision `""` and "call failed"; counts toward the 20 | a WARNING per call | grading ignores it |
 | A restart or crash before the dives end | **the week's dives are lost**: the dive record, memo and shelf are written after the dive loop **[C]**. `job_runs` is written at the end, so the run leaves no row; the analyses stay in `run_summaries` and the score history | none | the next Saturday repeats the work; Railway restart events (OPS) are the only sign |
 | The scheduler's record of the job (FIX-047) | every run that added an idea or reviewed a paper idea: `int()` of a list raises, the row says `failed` (`TypeError`) **[L]** | a critical "crashed" alert, **false**: every stage ran | the cause: nothing says which line |
-| The dive memo cannot be written (`__init__.py:250-253`) | the week's dives are on the shelf and in the dive record, the memo lacks them; the next run dives the same stocks again | one WARNING `dive memo not written` | `errors`, so the job reads `ok` |
+| The dive memo cannot be written (`__init__.py:254-257`) | the week's dives are on the shelf and in the dive record, the memo lacks them; the next run dives the same stocks again | one WARNING `dive memo not written` | `errors`, so the job reads `ok` |
 | The screen is empty (EOD store empty, `screen.py:63-69`; every signal dark, `:98-105`) | 0 candidates, no dives; the run goes on to the shelf upkeep and the paper stage | one WARNING from the screen | an empty store: the job reads `ok` ("a quiet week", `test_job_runs_sa036.py:615`) and `alert_job_zero_output` is skipped because nothing was expected. Every signal dark: `partial`, and `discovery_signals_lit` tells it (FIX-070) |
-| The screen or the listing load raises (`__init__.py:131`, `:203`) | the cycle stops: no dives, no shelf change, no paper stage that week | job `failed` (the job's own `except`) | |
+| The screen or the listing load raises (`__init__.py:135`, `:207`) | the cycle stops: no dives, no shelf change, no paper stage that week | job `failed` (the job's own `except`) | |
 | A restart during the paper stage | shelf, memo, dive record and events are already written; paper fields and `last_paper_review` are lost | none | |
 | A manual run overlapping the Saturday job, or a drop or promote during the paper stage | the later `save` wins; **[L]** a drop reverted to active while its `dropped` event stays in the log | none | B-157 |
 | `shelf.json` unreadable | `load()` returns an empty shelf and logs ERROR (`shelf.py:569-576`) for **any** exception, a file that is not JSON or JSON that fails the schema. From the 2 Dec deploy the next save moves a file that is not JSON aside (`record_archive.py:302-310`); one that is JSON but fails the schema is written over, its ideas going to `shelf.dropped.jsonl` as removed. Either way the shelf starts empty and the 16:30 buy list has no shelf ideas until the next dives | the ERROR line | before C2 the file would have been overwritten |

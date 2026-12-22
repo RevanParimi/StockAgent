@@ -112,6 +112,7 @@ class _Clock(datetime):
 def _refresh(monkeypatch, tmp_path, report):
     monkeypatch.setattr(bb, "_make_nse_client", lambda: report)
     monkeypatch.setattr(bb, "datetime", _Clock)
+    monkeypatch.setattr(bb, "_wait", lambda s: None)       # FIX-071: one more try
     return bb.refresh_bulk_block(weeks=4, cache_path=str(tmp_path / "bb.json"))
 
 
@@ -161,7 +162,7 @@ def test_a_report_cut_at_70_rows_is_never_saved_as_whole(monkeypatch, tmp_path):
     assert len(report.asked) <= 6
     assert json.loads((tmp_path / "bb.json").read_text()) == cache
 
-    usable, checks = bb.usable_bulk_block(cache)
+    usable, checks = bb.usable_bulk_block(cache, END)
     assert usable is None
     assert any(c.startswith("bulk_block: bulk deals cover no day") for c in checks)
     assert any(c.startswith("bulk_block: block deals cover 2026-10-31 to ") for c in checks)
@@ -177,7 +178,7 @@ def test_an_uncut_report_is_held_whole_in_six_asks(monkeypatch, tmp_path):
     _assert_whole_or_says(cache, book)
     assert all(cache["kinds"][k]["whole"] for k in ("bulk", "block"))
     assert len(report.asked) == 6
-    assert bb.usable_bulk_block(cache) == (cache, [])
+    assert bb.usable_bulk_block(cache, END) == (cache, [])
     net = bb.net_accumulation(cache)
     assert net["AAA"] >= 500_000 and net["BBB"] >= 500_000
 
@@ -222,12 +223,12 @@ def test_enough_covered_is_read_and_named_too_little_is_dark(monkeypatch, tmp_pa
     covered = (date.fromisoformat(rec["covered_to"])
                - date.fromisoformat(rec["covered_from"])).days + 1
     assert covered >= bb.MIN_COVERED_SHARE * span
-    usable, checks = bb.usable_bulk_block(cache)
+    usable, checks = bb.usable_bulk_block(cache, END)
     assert usable is cache
     assert [c for c in checks if c.startswith(f"bulk_block: bulk deals cover {START.isoformat()}")]
 
     cache = _refresh(monkeypatch, tmp_path, _Report(book, cap=800))   # 8 sessions of 20
-    usable, checks = bb.usable_bulk_block(cache)
+    usable, checks = bb.usable_bulk_block(cache, END)
     assert usable is None and checks
 
 
@@ -237,7 +238,7 @@ def test_a_failed_fetch_keeps_the_last_cache_and_says_so(monkeypatch, tmp_path):
     failed = _refresh(monkeypatch, tmp_path, _Report(book, broken="<html>Access Denied</html>"))
     assert failed["degraded"] is True and "refresh_error" in failed
     assert failed["deals"] == good["deals"] and failed["window"] == good["window"]
-    usable, checks = bb.usable_bulk_block(failed)
+    usable, checks = bb.usable_bulk_block(failed, END)
     assert usable is failed
     assert any(c.startswith("bulk_block: refresh failed") for c in checks)
 
@@ -247,11 +248,11 @@ def test_a_cache_written_before_fix039_is_not_read(monkeypatch, tmp_path):
     legacy = {"fetched_at": "2026-11-28T07:00:00+00:00", "degraded": False,
               "deals": [{"symbol": f"S{i}", "side": "BUY", "qty": 1000.0, "kind": "bulk",
                          "date": "2026-11-02"} for i in range(70)]}
-    usable, checks = bb.usable_bulk_block(legacy)
+    usable, checks = bb.usable_bulk_block(legacy, END)
     assert usable is None
     assert checks == ["bulk_block: the deal cache does not say what it covers "
                       "(written before FIX-039)"]
-    assert bb.usable_bulk_block(bb.load_bulk_block(str(tmp_path / "none.json")))[0] is None
+    assert bb.usable_bulk_block(bb.load_bulk_block(str(tmp_path / "none.json")), END)[0] is None
 
 
 # ---------------------------------------------------------------------------

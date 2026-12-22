@@ -3732,11 +3732,17 @@ asking again from the window's start to the first day present, and from the
 last day present to the window's end, finds no more rows there; an answer cut
 at either end by a row limit of any size shows there, and an answer of one day
 cannot be shown whole at all. A kind not shown whole keeps only the deals of
-the days it does show whole and says which those are. The signal reads the
-cache while each kind covers at least three quarters of its window
-(`MIN_COVERED_SHARE`), and names what a kind lacks in `degraded_checks`
-(`bulk_block: ...`); below that, and for a cache that does not say what it
-covers, it is dark. The
+the days it does show whole and says which those are. A report that cannot be
+read is asked for once more, 5 minutes later, by a new client, and never a
+third time in a run (FIX-071; `tries` in the cache); after two failures the
+last deals are kept, the run's errors say so and the job is `partial`. The
+signal counts only the deals of the four weeks (29 days) that end on the run
+day. It reads the cache while each kind covers at least three quarters of those
+days (`MIN_COVERED_SHARE`, so 22), and names what is missing in
+`degraded_checks` (`bulk_block: ...`); below that, and for a cache that does not
+say what it covers, it is dark. So kept deals are read for one week and no
+longer: those of 7 Nov to 5 Dec cover 22 of the 29 days to 12 Dec (read, less
+the deals before 14 Nov) and 15 of the 29 to 19 Dec (dark). The
 `discovery.shortlist_size` (120) best-ranked companies take the per-symbol
 checks below, and the `discovery.max_candidates` (60) best-ranked that pass
 are the week's candidates. There is no
@@ -4228,7 +4234,8 @@ The recent-listing tracker is a separate heuristic. It needs at least five EQ
 sessions and configured price/liquidity guards. Component weights are 40%
 listing evidence, 20% delivery trend, 15% bulk accumulation and 25% subscription,
 renormalized over available components; bulk accumulation is left out (flag
-`bulk_dark`) when the deal cache would leave the screen's signal dark (FIX-039). It can fall back to first cached close
+`bulk_dark`) when the deal cache would leave the screen's signal dark (FIX-039,
+FIX-071: also one kept for more than a week). It can fall back to first cached close
 when issue price is absent; that differs from historical-outcome calculation.
 
 GMP fetching exists behind a separate disabled-by-default gate. Missing GMP

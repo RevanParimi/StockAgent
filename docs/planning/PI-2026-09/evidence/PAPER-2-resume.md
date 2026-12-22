@@ -17,3 +17,7 @@ run **on account a** ("On A", its limit was reset; resets again Thu 24 Dec), "ju
 3. After 40 reviews: scoring (`expt.rule_score`; the judge for undecided has no runner yet), fill amendment 2, PAPER-3's estimate.
 
 No failing tests.
+
+**Also (owner "Go", 22 Dec 19:25):** a read-only bug hunt on account a (tmux `-L audit`, Opus 5.6, $15 now): buy path and position size, report
+`/home/coder/project/audit/money-logic-2026-12-22.md`, session id `audit/session-id`. After 23:10 continue it (`claude -p --resume`), then file
+its findings in BACKLOG.

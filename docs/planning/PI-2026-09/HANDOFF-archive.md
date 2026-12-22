@@ -7,6 +7,12 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+- **HARNESS-22 done** (19 Dec; [receipt](evidence/HARNESS-22.md)): Sonnet's code is checked by the `checker` agent from
+  a packet, from the next `autopilot.sh start` (the runner now running uses the fallback). Watch `HARNESS-22-W1`.
+- **FIX-067 done** (19 Dec; [receipt](evidence/FIX-067.md)): push subscribes only to the browsers' push services, and the
+  chat shows the real reversion prior. Pushed (`dae3501`; deploy not yet checked); watch `FIX-067-W1` (2 subscriptions, both accepted).
+- **Inbox of 18 Dec filed (1218-2016-p4, records only):** **HARNESS-23** (on-demand model bench; not before EFF-50 is done) and **PAPER-1** (paper draft; beside the queue).
+
 ## Moved 22 Dec 2026 with FIX-068's acceptance (the resume link is now plain text: the file is deleted on acceptance)
 
 - **FIX-068 in progress** (21-22 Dec, `1221-1041-p5`, `1221-1129-p6`, `1222-0003-p3`, `1222-0140-p4`, light; [receipt](evidence/FIX-068.md), resume file (removed)): parts 1-4 done:

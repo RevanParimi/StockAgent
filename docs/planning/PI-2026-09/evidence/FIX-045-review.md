@@ -119,3 +119,9 @@ added with this review): read-only, from Mon 14 Dec 18:00 IST if the 6 Dec windo
 The replay's counts with the deployed module, and the analyst's input tokens by path (seven
 days against the seven before). FIX-043's prompt text deploys with it (112 to 620 more
 characters a path), so the token bound allows for both.
+
+## Production read, 22 Dec 2026: FIX-045-W1 (passed)
+
+Pass. 37 dossiers read at 1,500: latest-learned guidance 28 of 28, newest observation 37 of 37; latest-dated guidance missing from 1 (B-209 needs more than 3); median input tokens up at most 402 by path (limit 600).
+
+Read 22 Dec 2026 by a manual session (read-only, the owner's word); filed by autopilot 1222-1947-p5.

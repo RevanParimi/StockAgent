@@ -122,3 +122,9 @@ IST Mon 14 Dec 2026 if the runner deploys `main` in the Sun 6 Dec 00:10 window (
 analyses, six weekday 16:30 reviews); deadline Thu 17 Dec. A later deploy moves it with a dated
 reason. The command and the pass rule are the implementation receipt's "Production watch".
 `production_verification`: `pending_deployment`.
+
+## Production read, 22 Dec 2026: FIX-043-W1 (failed)
+
+Fails its written rule on one path: the generic path has 0 marked dimensions in 292 reports (to 22 Dec), the four other paths pass, parse errors 0. Probably the rule and not the code (inference): that path can only mark a whole dimension, and its sections were nearly always filled. Follow-up B-316.
+
+Read 22 Dec 2026 by a manual session (read-only, the owner's word); filed by autopilot 1222-1947-p5.

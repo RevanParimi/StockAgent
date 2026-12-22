@@ -262,3 +262,9 @@ state, the event feed's watermark, the Atlas prep marker, the self-heal checkpoi
 summary); the job outcomes view; caches of public or fetched data. Steps B and C1's items stand
 (chat turns past 7 days and a dead message's text are kept; working memory and refused model
 proposals may go). DELETIONS.md lists each with its reason.
+
+## Production read, 22 Dec 2026: LOG-2-W4 (passed)
+
+Pass. Since 2 Dec 85 older forecast files saved again, 85 with their archive line, none unreadable; 15 regime archive lines; archive failure lines 0; volume 3,978 MB free of 4,838; /health 200.
+
+Read 22 Dec 2026 by a manual session (read-only, the owner's word); filed by autopilot 1222-1947-p5.

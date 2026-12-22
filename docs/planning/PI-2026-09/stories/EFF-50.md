@@ -24,3 +24,11 @@ A candidate lever for the paper bundle (step 2): **"unchanged since turn N"**, a
 file or tool output (idea from the Opensky review; the owner: "rest till 4 are good for us to take"). **First check whether Claude
 Code already does this for file reads**; count only what it does not. Not part of the planned bench runs unless the paper is re-costed
 with it.
+
+## A third arm, from the owner's inbox, 22 Dec 2026 (fix 3 of 3)
+
+For decision-path stories Opus plans in one session, Sonnet builds from that plan in a clean one, Opus reviews fresh.
+Arm C already has Sonnet building without an Opus plan; this is its own arm. Its pass rule is written before its first
+run; the counted runs are kept; large and small stories are included and reported by size; quality first: one missed
+fault that today's way catches fails it. The changed run count and cost go to the owner before any paid run. HARNESS-27
+and HARNESS-28 change arm A, so they settle first. The same gate as they have (evidence on paper before design).

@@ -322,3 +322,9 @@ from the tree the suite tested.
 `HANDOFF.md`, `STATE.json`, this receipt, `stories/FIX-048.md` (new); `docs/modules/M6-discovery.md`
 (the catch-up's facts). Raw reads stay in `analysis_data/pr037-catchup-1202/` (git-ignored): the probe
 scripts, `before.txt`, `after.txt`, `after-shelf.txt`, `result_more.txt`.
+
+## Production read, 22 Dec 2026: PR-037-W2 (passed)
+
+Pass. Score-history rows are explained in full (21 Nov 83, 28 Nov 63), so B-14 closes; dives stay within 45; active ideas 39 to 45, never under 35; all on file added since 21 Nov are BUY or STRONG BUY at 0.55 or more. Two log lines of 21 and 28 Nov are no longer kept.
+
+Read 22 Dec 2026 by a manual session (read-only, the owner's word); filed by autopilot 1222-1947-p5.

@@ -165,3 +165,9 @@ runs count from it and the read moves with a dated reason. It can share `FIX-047
 **Accepted** at `e653979`; merged into `main` as `45852b9`. FIX-039 is `done`; production
 verification `pending_deployment` (the runner's next push in a job-free window, the full suite
 first). Follow-ups: `FIX-039-W1`; BACKLOG B-203 (from the implementation) and B-204 (O2).
+
+## Production read, 22 Dec 2026: FIX-039-W1 (passed)
+
+Pass. The 5 Dec fetch read bulk and block whole; 6, 9 and 8 different bulk_block ranks on 5, 12 and 19 Dec. Finding: the refresh failed on 12 and 19 Dec, so both screens ranked on deals ending 5 Dec, which is B-204's promote condition (card FIX-071).
+
+Read 22 Dec 2026 by a manual session (read-only, the owner's word); filed by autopilot 1222-1947-p5.

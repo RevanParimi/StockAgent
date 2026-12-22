@@ -186,3 +186,9 @@ after the deploy; the LLM telemetry shows no `control_lane` call after the deplo
 - Kept `save_control_log` and the control-log schemas: the scorecard reads the stored logs.
 - Did not regenerate `docs/StockAgent-Three-Loops.pdf` (AGENTS.md, owner 17 Nov), though the card
   asks for it.
+
+## Production read, 22 Dec 2026: CLEAN-004-W1 (passed)
+
+Pass. No prompt_daily_deploy in code, console archive or job runs since 20 Nov; last control_lane model call and control-log file 19 Nov; /health 200.
+
+Read 22 Dec 2026 by a manual session (read-only, the owner's word); filed by autopilot 1222-1947-p5.

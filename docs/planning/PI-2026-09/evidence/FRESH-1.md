@@ -267,3 +267,9 @@ exits, TRIM and every ADD would never fire).
 - **Baseline:** session 18 Dec 2026, Nifty 50 25,728.55, Sensex 83,654.40.
 - **Left (`FRESH-1-R1`):** a day's buys seen, from Mon 21 Dec after the 20:00 IST run, and the main book's as before.
   `FRESH-1-W1` reads at 30 and 60 sessions from 18 Dec (about early February and mid March).
+
+## Production read, 22 Dec 2026: FRESH-1-R1 (passed)
+
+Pass. Funded once, baseline recorded; the first run (21 Dec 20:00, job ok) bought 5 stocks and the index fund, 50% invested as RISK_OFF asks. The main book made no trade that day, so trading beside a live guest book is seen for one run without a trade only. FRESH-1-W1 goes on.
+
+Read 22 Dec 2026 by a manual session (read-only, the owner's word); filed by autopilot 1222-1947-p5.

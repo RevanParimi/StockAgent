@@ -97,3 +97,9 @@ was the owner's word of 3 Dec.
 - `autopilot/token_report.py` `fb15cd881e0fabfc`
 - `CLAUDE.md` `028abb004f9d7989`
 - Backups from before the change: `autopilot/backups/*.bak-20261203` (and `token_report.py.bak-20261204`).
+
+## Production read, 22 Dec 2026: TOKEN-1-W1 (passed)
+
+Pass. 6 phases of 5 Dec: median 15.4M tokens re-read a phase per transcript line (limit 27.5M), 126 calls, peak context 191K. A pass, not a measure of how much TOKEN-1 alone saved.
+
+Read 22 Dec 2026 by a manual session (read-only, the owner's word); filed by autopilot 1222-1947-p5.

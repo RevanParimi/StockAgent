@@ -10,7 +10,7 @@
   },
   "active_task": "PAPER-2",
   "next_task": "PAPER-2",
-  "next_phase": "PAPER-2 (light) goes on. Read evidence/PAPER-2-resume.md. The 40 pilot reviews run by themselves on account a (tmux -L replay, session q1; 8 done at 19:46 IST): wait on the driver's PID, no full suite beside it. When it pauses at 23:10 set PAPER-2 blocked until 06:20 so stories run; after 40, score, then fill amendment 2. FIX-070 push pending (00:10 window), wanted live before Sat 26 Dec 12:30 IST; then watch FIX-070-W1. HANDOFF Now.",
+  "next_phase": "PAPER-2 (light) goes on. Read evidence/PAPER-2-resume.md. The pilot reviews run by themselves on account a (tmux -L replay, session q1): wait on the driver, no full suite beside it. When it pauses at 23:10 set PAPER-2 blocked until 06:20 so stories run; after 40, score, then fill amendment 2. FIX-070 push pending (00:10 window), wanted live before Sat 26 Dec 12:30 IST; then watch FIX-070-W1. HANDOFF Now.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-068-W1", "story": "FIX-068", "due_ist": "two days after the deploy that carries part 5 (304c31e5; the 00:10 window of Tue 22 Dec at the earliest): from Thu 24 Dec 2026; deadline Tue 29 Dec 2026", "status": "pending", "check": "Read-only, counts only (evidence/FIX-068.md): production's app_logs WARNING rows since that deploy whose message contains 'swallowed' and 'carried on', grouped by the bracketed place and the error type, with a count a day (no other text printed). Pass: each group is read as noise or filed as a B-nn, and no place writes more than 50 a day. Fail (a flood): a FIX card narrowing that handler.", "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/FIX-068.md (a 'Production' section) and STATE/HANDOFF"},
@@ -21,7 +21,6 @@
     {"id": "PORT-UI-4-W1", "story": "PORT-UI-4", "due_ist": "after the deploy that carries PORT-UI-4, from Thu 17 Dec 2026; deadline Thu 24 Dec 2026", "status": "pending", "check": "Read-only: open the live Portfolio screen in a phone-size browser (390 px), tap \"Are the newer picks better than the Nifty?\", open a month, and read GET /portfolio/buys for counts, states and reasons only. Pass: the row opens with no error; the verdict is \"Too early to judge\" with a count while fewer than 30 buys made 30 sessions ago can be valued; each month and stock shows its result, the Nifty 50 and the points, or a named reason; a sold stock is listed with its sale date; no sideways scroll; `unpriced` is under a quarter of `n`, or each reason is read and named. Fail: a FIX card.", "trigger": "The first continue after that deploy (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/PORT-UI-4.md (a 'Production' section) and STATE/HANDOFF"},
     {"id": "PORT-UI-3-W1", "story": "PORT-UI-3", "due_ist": "after the deploy that carries PORT-UI-3 (the 00:10 window of Thu 17 Dec at the earliest), from Thu 17 Dec 2026; deadline Thu 24 Dec 2026", "status": "pending", "check": "Read-only: open the live Portfolio screen in a phone-size browser (390 px, UI-1's seed script or the installed phone check of FIX-062) and read GET /portfolio/performance for the `compare` block, counts and figures only. Pass: the first thing on the screen is the sentence \"N points behind/ahead of the Nifty 50\" with a value and the prices' date; the chart draws from 0% with an axis; the matrix shows you / Nifty 50 / Sensex / same size by 1W, 1M, 3M, start, each cell a return with the points, no sideways scroll; the last point of each line equals its matrix cell; no story id on the screen; the same-size row is a number or says why. The first open after the deploy is read by FIX-061-W1 (p50 under 2 s, B-285). Fail: a FIX card.", "trigger": "The first continue after that deploy (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/PORT-UI-3.md (a 'Production' section) and STATE/HANDOFF"},
     {"id": "B-103-W1", "story": "B-103", "due_ist": "Wed 30 Dec 2026 (the owner, 10 Dec 2026: \"check somewhere at 30 or 31st December\"); deadline Thu 31 Dec 2026 18:00 IST, before the 23:00 holiday refetch", "status": "pending", "check": "Read-only, at the owner's standing word (CLAUDE.md section 9): (a) has NSE published its 2027 trading holidays (nseindia.com holiday page or its API); (b) production's data/nse_holidays.json '2027' entry, by count of dates (6 = only the fixed national dates). Pass: the list is published and the decision-path card adding it to the built-in list (B-103's fix) is queued, or the file already holds the moveable dates. Not published by 31 Dec: record it, and B-103's 1 Jan trigger makes the card.", "trigger": "The owner, 10 Dec 2026, answering HANDOFF 'Waits for you'", "record_in": "docs/planning/PI-2026-09/BACKLOG.md (B-103)"},
-    {"id": "PR-012-W1", "story": "PR-012", "due_ist": "Thu 17 Dec 2026, after four trading days on the new models (pushed in the 00:10 window of Fri 11 Dec at the earliest; if later, four trading days after the deploy); deadline Mon 21 Dec 2026", "status": "pending", "check": "Read-only (evidence/PR-012-review.md, 'Production watch'), counted from the deploy, in production: (a) data/telemetry.db llm_calls for callers company_events, plain_reasons and morning_brief: model and success; (b) each weekday brief's narration.source, and the classifier counts in data/events/runs.jsonl; (c) every stored event in data/events/*.jsonl with classifier deepseek/deepseek-v4.1-flash-1017, source nse_*, direction negative and materiality high: symbol, title, category, what, and whether it sold a holding. Pass: (a) every call on deepseek/deepseek-v4.1-flash-1017, and at most 5% of company_events calls failed or malformed (3% failed before, 22 of 716); (b) at least three of every four briefs use the model's words; (c) no routine filing (the labelled set's meaning: meet schedules, newspaper notices, trading window, board-meeting intimation, ESOP, postal ballot) read as high and negative. No purchase in the window leaves plain_reasons unread, not failed. Fail: on (c) set events.model to \"\" (the bulk tier) on a FIX card; on (a) or (b) name the host and the error first.", "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/PR-012-review.md ('Production' section) and STATE/HANDOFF"},
     {"id": "FIX-064-W1", "story": "FIX-064", "due_ist": "after the deploy that carries FIX-064 (the 00:10 window of Fri 11 Dec at the earliest) and the 08:00 refresh after it: from Fri 11 Dec ((a) passed 11 Dec 14:15 IST; (b) had no closed issue, read it from Sat 12 Dec 08:05 IST); deadline Fri 18 Dec 2026", "status": "pending", "check": "Read-only, in the container (railway ssh from StockAgent, piped script, logging off): (a) `fetched_at` and `degraded` of data/market_cache/ipo.json, and the newest ipo_refresh job row; (b) `core.delivery.brief._ipo_watch(max_items=20)`, and for each row with state `closed` the last ledger reading with a total (`final_demand_snapshot`) and whether `is_final_at` it. Pass: (a) after an `ok` or `partial` refresh `fetched_at` is that run's time and `degraded` False (after a `failed` one it is older than the run; a later time than the newest job row is no fail, since Saturday's discovery run refreshes the cache too); (b) every closed row with a final ledger reading shows that reading's total (if no issue is closed and unlisted that day, read again on a later one). Fail: a FIX card.", "trigger": "The first continue after the deploy (read-only reads: the owner's standing word, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/FIX-064.md"},
     {"id": "FIX-014-W1", "story": "FIX-014", "due_ist": "after the first Saturday discovery run (12:30 IST) that follows the deploy carrying FIX-014: from Sun 13 Dec 2026 if it is live by Sat 12 Dec 12:00, else Sun 20 Dec; deadline Sun 27 Dec 2026", "status": "pending", "check": "Read-only, counts and public company codes only (evidence/FIX-014.md, 'Production watch'): production's data/discovery/insider_trades.json, copied with analysis_data/fix014/probe.py and read by analysis_data/fix014/measure.py, which nets each company by hand from the cached filings, without symbol_net. Pass: window_to is that Saturday, complete is true, and for every company in promoter_holding above 75% the stored net_inr equals max(0, the promoter group's bought minus sold) plus the directors' bought minus sold; every other company's equals its plain net. Name each company above 75% whose promoters both bought and sold: none on 5 Dec, and with none the rule is live but unexercised, which still passes. complete false: read the next Saturday. Fail: a FIX card. For B-261, not part of the pass: name each candidate of that Saturday's screen whose net is not zero and is under Rs 1 lakh either way, or under a tenth of what was bought plus sold.", "trigger": "The first continue after that run (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/FIX-014.md ('Production' section) and STATE/HANDOFF"},
     {"id": "FIX-020-W1", "story": "FIX-020", "due_ist": "after the first Saturday discovery run (12:30 IST) or weekday 16:30 review that follows the deploy carrying FIX-020: from Sun 13 Dec 2026 if it is live by Sat 12 Dec 12:00, else from the evening of that first run; deadline Mon 21 Dec 2026", "status": "pending", "check": "Read-only, public company codes only (evidence/FIX-020.md, 'Production watch'): production's data/peer_profiles.json, its `profiles` map. Pass: (a) NIITLTD, DEEPAKNTR, ACC, MTARTECH, MHRIL, BAYERCROP, APLAPOLLO and MAZDOCK (each with .NS) have an entry with an industry and a market cap; (b) ULTRACEMCO, SHREECEM, AMBUJACEM and ACC share one industry, so each has the three peers a comparison needs; (c) none of NIIT, DEEPAKNITRI, ACCCEMENT, MTAR, MAHINDHOTEL, BAYER and APL has an as_of after the deploy's date. MAZDA is not part of (c): it is a listed company and may be dived. A new code still missing while no stock was analysed on the generic graph since the deploy, or while that day's lookups failed: read again after the next run. Fail: a FIX card.", "trigger": "The first continue after that run (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/FIX-020.md ('Production' section) and STATE/HANDOFF"},
@@ -30,7 +29,6 @@
     {"id": "HARNESS-16-W1", "story": "HARNESS-16", "due_ist": "the morning after the first push window (00:10-06:20 IST) that follows the first autopilot.sh start after 15 Dec 23:21 IST: from Thu 17 Dec 2026; deadline Wed 30 Dec 2026. The autopilot starts only at the owner's word, so with no start by then the read moves with a dated reason", "status": "pending", "check": "Read-only, on the build box: grep -nE 'in the clean copy|pushed [0-9]+ commit|push: ' /home/coder/project/autopilot/autopilot.log from that start, cat /home/coder/project/autopilot/runs/last_push, and git -C StockAgent status --porcelain with its branch. Pass: a line 'full suite on <sha> before pushing N commit(s), in the clean copy' is followed by 'pushed N commit(s) to main (<sha>); stayed behind: ...' for the same commit, origin/main holds it, and the files named as left behind are still in the checkout, unchanged. Record whether something did stay behind that night: if nothing did, say the case itself was seen only in the tests. Fail: a push held for a reason of the copy's (could not be made, a test that passes in the checkout and fails in the copy); then autopilot.sh pushcopy off, recorded, and a FIX card.", "trigger": "The first continue after such a night (a read of this box's own log, nothing in production).", "record_in": "docs/planning/PI-2026-09/evidence/HARNESS-16-review.md (an 'Observed' section) and STATE/HANDOFF"},
     {"id": "HARNESS-17-W1", "story": "HARNESS-17", "due_ist": "Tue 5 Jan 2027, after two or more stories of three or more phases have run with a resume file; deadline Tue 19 Jan 2027 (the autopilot runs only at the owner's word, so with fewer such stories the read moves with a dated reason)", "status": "pending", "check": "Read-only, on the build box: python3 -I /home/coder/project/autopilot/token_report.py --stories --since '2026-12-16 00:00' (cost per story, tokens re-read), compared with the stories of 3 or more phases before it (FRESH-1, SA-041: the same report from 2026-12-01). Per story, the follow-on phases' re-read tokens (every phase after the first) per phase. Quality: those stories' fresh-review findings (count and severity in their review receipts) and `autopilot.sh proof` lines against the earlier stories'. Pass: median re-read per follow-on phase 40% or more below the earlier stories', and no more review findings or unproven fixes per story. Fail: re-read not 40% lower after two such stories, or quality worse: record it, and undo the resume rule (protocol.md bullet, AGENTS.md sentences, check_resume.py step) unless the owner says otherwise. No phase of those stories ended on reading alone.", "trigger": "The first continue on or after the due date.", "record_in": "docs/planning/PI-2026-09/evidence/HARNESS-17.md ('Observed') and STATE/HANDOFF"},
     {"id": "HARNESS-22-W1", "story": "HARNESS-22", "due_ist": "after five checks of Sonnet's code from the next autopilot.sh start: from Mon 21 Dec 2026; deadline Thu 31 Dec 2026 (the autopilot runs only at the owner's word, so with fewer checks the read moves with a dated reason)", "status": "pending", "check": "Read-only, on the build box, after the first autopilot.sh start that follows the HARNESS-22 commit (that runner passes `--agents`): for each check of Sonnet's code by an Opus subagent in Sonnet phases since that start (at least 5), (1) its agentType (`checker`, or `general-purpose` by the fallback: the subagent's .meta.json); (2) every finding the builder or a later review, watch or production failure had to add on that story (a miss); (3) its cost at API prices, with tokens and first context (python3 -I token_report.py --cost, and logs/harness.db as in the receipt). Before the change (92 Opus subagents under Sonnet phases, 5-19 Dec): median $3.03, mean $3.13, 5.46M tokens, first context 35.9K. Pass: no miss that the old check would have found, and the median cost lower (HARNESS-20 measured 36% lower). Fail: a miss sends the story back (the card); no saving: record it and say why.", "trigger": "The first continue on or after the due date.", "record_in": "docs/planning/PI-2026-09/evidence/HARNESS-22.md ('Observed') and STATE/HANDOFF"},
-    {"id": "FRESH-1-R1", "story": "FRESH-1", "due_ist": "after the push that carries FRESH-1 (the 00:10 window of Wed 16 Dec at the earliest): from Wed 16 Dec 2026; deadline Wed 23 Dec 2026", "status": "pending", "check": "The rollout (evidence/FRESH-1.md, 'Owed after the build', step 3; the card's 'Needs'): the account's delivery settings read first; scripts/ops/open_guest_book.py as a dry run in the container, its output recorded without the email or the id; then the funding (a production write, at the owner's beta grant, CLAUDE.md section 9); the baseline in the receipt (day, Nifty 50 and Sensex closes); then one day's buys seen in the book. Pass: the book is funded once, the baseline is recorded, a day's buys are seen, and the main book's buys and sells go on as before. Fail: the receipt's rollback and a FIX card. 19 Dec: dry run clean and the book funded, baseline recorded (receipt 'Production'). Left: one day's buys seen, from Mon 21 Dec after the 20:00 IST run.", "trigger": "The first continue after that deploy, clear of the jobs in KT section 9.", "record_in": "docs/planning/PI-2026-09/evidence/FRESH-1.md (a 'Production' section) and STATE/HANDOFF"},
     {"id": "FRESH-1-W1", "story": "FRESH-1", "due_ist": "30 sessions after the funding (about Mon 1 Feb 2027 if funded by Fri 18 Dec 2026), then 60 sessions (about the middle of March); deadline Fri 26 Mar 2027. A later funding moves both by as many sessions (FRESH-1-R1 records the day)", "status": "pending", "check": "Read-only, aggregates only (stories/FRESH-1.md, 'Baseline'): the guest book's value against the same rupees in the Nifty 50 and the Sensex from the baseline day, at 30 and at 60 sessions; no verdict earlier. The rule was fixed before any data: one book of about 25 stocks can drift several points from the index by luck alone, so a small gap proves nothing; the picks' own record (PORT-UI-4) carries more evidence. Record both readings, whichever way they fall.", "trigger": "The first continue from that session (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/FRESH-1.md (the 'Production' section) and STATE/HANDOFF"},
     {"id": "FIX-065-W1", "story": "FIX-065", "due_ist": "the first Saturday discovery run after the deploy that carries FIX-065 (12:30 IST; Sat 19 Dec at the earliest), read from 14:00 IST; deadline Sat 26 Dec 2026", "status": "pending", "check": "Read-only, counts only (evidence/FIX-065-review.md): that run's discovery_weekly job row and its log lines (the Railway connector's logs for service StockAgent, filters paper_lane, data gate and 'close for'; or railway ssh once logged in). Pass: (a) the row has expected.paper_reviewed; (b) produced.paper_reviewed equals it, or every missed idea has no envelope (B-274) or no traded equity row in that Friday's bhavcopy (count each); (c) no paper-review data-gate skip whose close source was agree while Friday's file held the stock. Count, informational: the INFO lines from NSE's row and from the session's bhavcopy, and the weekday 16:30 data-gate skips per day in the week after the deploy (before: 25, 16 and 44 on 1, 2 and 8 Dec). Fail: a FIX card.", "trigger": "The first continue from that Saturday 14:00 IST (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/FIX-065-review.md ('Production' section) and STATE/HANDOFF"},
     {"id": "PR-019-W1", "story": "PR-019", "due_ist": "the weekly scorecard of Sun 3 Jan 2027 (the month's first Sunday; 18:00 IST job), read from Mon 4 Jan 2027; deadline Sun 10 Jan 2027", "status": "pending", "check": "Read-only, counts only (evidence/PR-019-implementation.md): the 3 Jan scorecard row (GET the scorecard, or railway ssh once logged in; the Railway connector's logs for 'refusal cost not worked out'). Pass: (a) the row has a `refusal_cost` block and the line 'What the refusals cost' (a portfolio with an idle-cash record); (b) no 'refusal cost not worked out' warning for that week; (c) block.dives.bought + refused equals the distinct deep dives the digests of 15 Dec to 3 Jan name as bought or refused; (d) complete_from is the first digest day after the deploy. Fail: a FIX card or a BACKLOG entry.", "trigger": "The first continue from Mon 4 Jan 2027 (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/PR-019-implementation.md and STATE/HANDOFF"},
@@ -47,16 +45,6 @@
       "check": "Needs eyes, the owner: guide 11-M as the member test account on a phone and a desktop, then as the owner. Pass: the member's navigation is exactly Today, Portfolio, Ideas (since PR-010) and Ask with Settings and Sign out under the initials; no Learn, Inbox, Operator, category or suggestion section, vote bars or Tweaks; the analysis shows no agent breakdown or conflicts; #/inbox/weekly opens Today on Weekly; the member's Network list has none of the five operator .jsx files and the owner's has all five; every Operator entry opens; Agents states the learning mode (observe) and that saved weights reach no analysis; <app URL>/UI_SPEC.md shows the app. Read-only alternative for the last two: GET /sw.js names VERSION v11 and GET /UI_SPEC.md returns index.html. A miss becomes a BACKLOG entry, or a card if it misleads a decision.",
       "trigger": "The owner's next look at the app after the deploy; the first continue after the deploy reads /sw.js and /UI_SPEC.md read-only and records them.",
       "record_in": "docs/planning/PI-2026-09/evidence/PR-040.md (a rollout section) and STATE/HANDOFF"
-    },
-    {
-      "id": "PR-014-R1",
-      "story": "PR-014",
-      "due_ist": "from Monday 14 Dec 2026, after its 16:30 review: 4 weeks of runs with the switch on (sessions 13 Nov to 11 Dec)",
-      "status": "pending",
-      "check": "Results at 4 weeks, read-only: the share invested, the holdings, the book against the NIFTY 50 since the switch-on (equity from the 12 Nov value point, Rs 9,82,408, the last before the switch acted, against the NIFTY 50 close of the same dates from the auditor's benchmark series; capital put in Rs 10,00,000 unless a deposit is recorded), closed trades by exit reason (PR-013's line once built, else the transactions' triggers), and the counts of ideas not bought by outcome. The owner reads it and the next design changes are decided from it. At this review list which paused cards' start conditions are met (EDGE-ROADMAP.md, STATE scope_note) and ask the owner which to promote.",
-      "baseline_note": "Capital changes on PR-036's deposit day (Rs 90 L; capital_in Rs 1 crore; planned for Thu 19 Nov after the deploy): this row keeps its date; read the share invested and the Nifty comparison across that day with results.capital_flows, and report the counts before and after it apart.",
-      "trigger": "The first 'continue' conversation that starts after Monday 14 Dec 2026 about 17:10 IST runs it before its own phase. PR-020 starts when it has been read.",
-      "record_in": "docs/planning/PI-2026-09/evidence/PR-014-rollout.md and STATE/HANDOFF"
     },
     {
       "id": "PR-014-R2",
@@ -79,16 +67,6 @@
       "extended": "9 Dec 2026 (autopilot 1209-0832-p1): past its 8 Dec deadline unread; the probe is a file on the owner's laptop and the check is the owner's own step. Extended to Thu 31 Dec 2026; the pass rule is unchanged."
     },
     {
-      "id": "PR-037-W2",
-      "story": "PR-037",
-      "due_ist": "from the 16:30 review after the second Saturday discovery run that follows PR-037's deploy, about 17:10 IST: Tue 1 Dec 2026 if it is deployed and its catch-up run made by Fri 20 Nov (Saturdays 21 and 28 Nov); a later deploy moves it by as many weeks",
-      "status": "pending",
-      "check": "Read-only, numbers only. From each of the two Saturday runs' 'weekly cycle complete' log lines: budget (made at most 45, redive_calls, room 28 with two IPO candidates), hygiene.redive_deferred and redive_late, deep_dives, paper.reviewed; the score_history rows on those Saturdays from 12:25 IST (BACKLOG B-14: they should equal the deep dives plus the paper re-runs and envelopes). From data/discovery/shelf.json and shelf_events.jsonl: active ideas after each run (pass: at most 45, at most 6 a sector key; the receipt expects about 40 to 45 after the second), and every idea added dived that day as a BUY or STRONG BUY at 0.55 or more. From the digests since the deploy: ideas offered a day and holdings. Under 35 active ideas after two Saturdays: say which limited it, the screen's new companies past the 30-day memo (then max_candidates is the setting to read), the yield, or the cap.",
-      "trigger": "The first 'continue' conversation that starts after that review runs it before its own phase; railway ssh at the owner's word in that conversation, else the owner runs the command.",
-      "record_in": "docs/planning/PI-2026-09/evidence/PR-037-implementation.md (a rollout section) and STATE/HANDOFF",
-      "note": "2 Dec 2026: the shelf side was read (receipt 'Rollout, Wed 2 Dec', item 5): 39 active after two Saturdays, at most 6 a key, every added idea a BUY at 0.55 or more: pass. The score-history rows and the digests (ideas offered a day, holdings) are not read; the row stays open for them."
-    },
-    {
       "id": "PR-038-R1",
       "story": "PR-038",
       "due_ist": "from Tue 22 Dec 2026, not 12:00-15:00 IST on a Saturday and not 16:30-17:10 IST on a weekday: the 15th above-side 30-session return matures with the EOD of Mon 21 Dec (19:00 IST)",
@@ -108,16 +86,6 @@
       "record_in": "docs/planning/PI-2026-09/evidence/FIX-017-review.md (a rollout section) and STATE/HANDOFF"
     },
     {
-      "id": "CLEAN-004-W1",
-      "story": "CLEAN-004",
-      "due_ist": "after the first 16:30 review since CLEAN-004's deploy, from about 17:10 IST: Fri 20 Nov 2026 if the runner pushes in the Fri 20 Nov 00:10 window; a later deploy moves it",
-      "status": "pending",
-      "progress_note": "6 Dec 2026 (autopilot 1206-2358-p2): past its deadline in the Sunday report of 6 Dec; extended to 18 Dec 2026 (the read is queued after the 14 Dec review; no phase has had room since 20 Nov). Pass rule unchanged.",
-      "check": "Read-only, names and counts only: the scheduler's registered job IDs (no prompt_daily_deploy; 25 possible, as KT section 9 lists); data/predictions control-log files modified after the deploy (none); LLM telemetry rows with caller control_lane after the deploy (none); /health 200. Pass: all four. Otherwise read why in the deployed code before anything else.",
-      "trigger": "The first 'continue' conversation that starts after that review runs it before its own phase; railway ssh or logs at the owner's word in that conversation, else the owner runs the command.",
-      "record_in": "docs/planning/PI-2026-09/evidence/CLEAN-004.md (a rollout section) and STATE/HANDOFF"
-    },
-    {
       "id": "PR-043-W1",
       "story": "PR-043",
       "due_ist": "from Sat 21 Nov 2026 14:00 IST, after the 12:30 discovery run, if PR-043 deploys in the Fri 20 Nov 00:10 window; a later deploy moves it to the first Saturday after it",
@@ -128,15 +96,6 @@
       "record_in": "docs/planning/PI-2026-09/evidence/PR-043.md and STATE/HANDOFF"
     },
     {
-      "id": "PR-043-W2",
-      "story": "PR-043",
-      "due_ist": "the first weekday 14 days after PR-043's deploy: Fri 4 Dec 2026 if it deploys in the Fri 20 Nov 00:10 window; a later deploy moves it by as many days",
-      "status": "pending",
-      "check": "The read in PR-043's card, with its rule fixed before any data, for each engine (parallel-fast, exa) on the decisions it was called for: share of decisions where it carries a strong-dated, right-company, material item Serper's five did not (pass at 30% or more), its wrong-company rate (at most 5 points above Serper's), its cost (under $10 a month); ten checked by hand. Of the engines that pass, the higher share is kept, within 5 points the cheaper (parallel-fast); the other is removed from search_shadow.engines. None passes: no benefit, the shadow is switched off. Under 30 decisions: too few to judge, extend one week.",
-      "trigger": "The first 'continue' conversation on or after that day runs it before its own phase and sends the owner the result.",
-      "record_in": "docs/planning/PI-2026-09/evidence/PR-043.md and STATE/HANDOFF"
-    },
-    {
       "id": "PR-001-E1",
       "story": "PR-001",
       "due_ist": "any morning; deadline Thu 31 Dec 2026 (extended 11 Dec 2026: it needs the owner's eyes as the test member and was not looked at by 10 Dec; no fault is known)",
@@ -144,15 +103,6 @@
       "check": "Needs eyes, the owner: guide 11-H, 11-I and 11-J as the test member on a phone and a desktop, then 11-H as the owner. Pass: the member sees no operator tools and no API-key prompt; Home's greeting, market line and Nifty 50 box match NSE's last close with its date; a missing figure reads unavailable, never Rs 0.00 or a 0.50 score; Recent changes of view (the heading since PR-010) shows only real changes, newest first; only ?demo=1 shows the sample banner. A miss becomes a BACKLOG entry, or a card if it misleads a decision.",
       "trigger": "The owner's next look at the app as the test member; the first continue after Thu 10 Dec 2026 asks for it if it is still pending.",
       "record_in": "docs/planning/PI-2026-09/evidence/PR-033.md and STATE/HANDOFF"
-    },
-    {
-      "id": "PR-047-S1",
-      "story": "PR-047",
-      "due_ist": "from Tue 1 Dec 2026 (10-session grades up to 14 Nov's dives); best Sat 12 or Sun 13 Dec, before PR-014-R1 on Mon 14 Dec; not 16:30-17:10 IST on a weekday, not 12:00-15:00 IST on a Saturday",
-      "status": "pending",
-      "check": "PR-047 step 1's read, its rules fixed in evidence/PR-047-step1.md: probe.py once through railway ssh (read-only), split.py on its output; read section 6 against its sentences and record any overrides; record the sections and rule 9's recommendation, labelled read, code or inference. It changes nothing: PR-014-R1 decides option B and the staged entry.",
-      "trigger": "The owner says 'run the PR-047 measure' (a production read needs the owner's word in the same conversation).",
-      "record_in": "docs/planning/PI-2026-09/evidence/PR-047-step1.md and STATE/HANDOFF"
     },
     {"id": "PR-007-E1", "story": "PR-007", "due_ist": "any time; deadline Thu 31 Dec 2026", "status": "pending", "check": "Needs eyes, the owner: guide 11-Q on the live app. Pass: the reasons read plainly and none is wrong; the owner names three to keep as examples in the receipt. A false statement: set advisor.plain_reasons false in a job-free window and write a card. The figures, the ledger match and the wording rules were checked by PR-007-W1 (passed 11 Dec 2026).", "trigger": "The owner's next look at the trade reasons.", "record_in": "docs/planning/PI-2026-09/evidence/PR-007-implementation.md and STATE/HANDOFF"},
     {
@@ -237,24 +187,6 @@
       "record_in": "docs/planning/PI-2026-09/evidence/PR-008-review.md (its 'Production' section) and STATE/HANDOFF"
     },
     {
-      "id": "LOG-2-W4",
-      "story": "LOG-2",
-      "due_ist": "after the first weekday 16:30 IST review that follows the deploy carrying LOG-2 step C2 (the merge eb659b3), from 17:15 IST (Wed 2 Dec if the runner pushes in the 2 Dec 00:10 window; never on 1 Dec, the 1st of the month), deadline 14 days after the deploy (Wed 16 Dec if deployed 2 Dec)",
-      "status": "pending",
-      "check": "Read-only (evidence/LOG-2-C2-review.md, 'Production'): railway ssh from StockAgent, the receipt's probe (analysis_data/log2c2-review/w4_probe.py) in /app with the deploy time in UTC; it opens nothing for writing and prints counts only: the forecast envelopes saved since the deploy, how many were issued before it and how many of those have an archive line since, the regime archive's lines and whether it was written after the deploy, the unreadable files moved aside, the account and settings archives, the archive-failure lines in data/logs/console/ since the deploy, and the free space; then GET /health and the morning's volume_free_space_enough line. Pass: every envelope issued before the deploy and saved since has an archive line since; the regime archive written after the deploy; no 'Archive failed', 'could not be archived' or 'persist failed' line; volume_free_space_enough satisfied; /health 200. Fail: an envelope issued before the deploy and saved since with no archive line, or a failure line; a miss becomes a BACKLOG entry or a card.",
-      "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).",
-      "record_in": "docs/planning/PI-2026-09/evidence/LOG-2-C2-review.md (its 'Production' section) and STATE/HANDOFF"
-    },
-    {
-      "id": "FIX-038-W1",
-      "story": "FIX-038",
-      "due_ist": "after the first weekday 16:30 IST review that follows the deploy carrying FIX-038 (the merge 998f50c), from 17:15 IST (Wed 2 Dec if the runner pushes in the 2 Dec 00:10 window; never on 1 Dec, the 1st of the month), deadline 10 sessions later (Wed 16 Dec if deployed 2 Dec)",
-      "status": "pending",
-      "check": "Read-only (evidence/FIX-038-review.md, 'Production'): railway ssh from StockAgent, the review's probe (analysis_data/fix038-review/w1_probe.py) in /app with the deploy day (IST, YYYY-MM-DD); it opens nothing for writing and prints counts only: the advice rows since (the stop's spread; stop_breach, trailing_stop_breach and case_broken rows), the cases opened before the deploy (with a price, a stop price, still marked for a retry), the graded days with a volume ratio, and the readers' WARNING lines in app_logs. Pass: at least one advice row's stop above 12% and none outside 12-18%; 10 or more cases opened before the deploy carry a price and none still says the ATR is unknown; no 'ATR computation failed', 'peak close unread', 'unknown shape' or 'download holds' line; each trailing_stop_breach row checked against NSE's closes (its peak a real close after the buy or the last change of basis; B-122). The volume ratio is counted, not a pass rule (B-120). Fail: any of these missed; a miss becomes a BACKLOG entry or a card.",
-      "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).",
-      "record_in": "docs/planning/PI-2026-09/evidence/FIX-038-review.md (its 'Production' section) and STATE/HANDOFF"
-    },
-    {
       "id": "FLOOR-1-W1",
       "story": "FLOOR-1",
       "due_ist": "after the fifth weekday 16:30 IST review that follows the deploy carrying FLOOR-1 (the merge c4e00ac), from 17:15 IST (Tue 8 Dec if the runner pushes in the 2 Dec 00:10 window), deadline 15 sessions after the deploy (Tue 22 Dec if deployed 2 Dec)",
@@ -318,15 +250,6 @@
       "record_in": "docs/planning/PI-2026-09/evidence/FIX-037-review.md (a 'Production' section) and STATE/HANDOFF"
     },
     {
-      "id": "FIX-039-W1",
-      "story": "FIX-039",
-      "due_ist": "after the second Saturday 12:30 IST discovery_weekly run from the deploy carrying FIX-039 (the merge 45852b9): from 16:00 IST Sat 12 Dec 2026 if the runner deploys it on Fri 4 Dec (runs of 5 and 12 Dec); deadline Wed 16 Dec. If the deploy is later, the two runs count from it and the read moves with a dated reason",
-      "status": "pending",
-      "check": "Read-only (evidence/FIX-039-implementation.md, 'Production watch'; evidence/FIX-039-review.md, 'Production check'): railway ssh from StockAgent, a probe that opens nothing for writing and prints counts and dates only. From data/market_cache/bulk_block.json, per kind: whole, rows, kept, requests, covered_from, covered_to. From each run's screen file: bulk_block in dark_signals or not, the bulk_block: checks, and the number of distinct bulk_block ranks among the candidates. From app_logs, the [bulk_block] WARNING lines (counted). Pass: both kinds whole, or a kind's why names a cut and that run's screen names it; when the signal is live, more than one distinct bulk_block rank (the 27 Nov screen had one for 60). A fail becomes a FIX card. Can share FIX-047-W1's probe on 5 Dec.",
-      "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).",
-      "record_in": "docs/planning/PI-2026-09/evidence/FIX-039-review.md (a 'Production' section) and STATE/HANDOFF"
-    },
-    {
       "id": "FIX-042-W1",
       "story": "FIX-042",
       "due_ist": "7 days of analyses from the deploy carrying FIX-042 (the merge f52475c): from Wed 16 Dec 2026 if the runner deploys it in the window from 00:10 IST Wed 9 Dec; deadline Fri 18 Dec. If the deploy is later, the 7 days count from it and the read moves with a dated reason",
@@ -334,15 +257,6 @@
       "check": "Read-only (evidence/FIX-042-implementation.md, 'Production watch'; evidence/FIX-042-review.md, O1 and O2): railway ssh from StockAgent, a probe that opens nothing for writing and prints counts only, no ticker. From the score history since the deploy: reports by path, and those whose resolved conflicts or top risks name another path's underscore dimension key; reports read as 0.5 and NEUTRAL because the answer was unusable (B-123). From llm_calls, the aggregator's calls (aggregation:%) since the deploy: output tokens, median and largest, by path where it can be told, and answers at 2,048 or more. Pass: no non-automobile report names an automobile-only key (MOD-3: 11 of 640 in 30 days before), no answer at the cap, and no more unusable reports than before (B-123: 2 in 1,070). Fail: any of them, named by number; a fail becomes a FIX card. An automobile answer at the cap or an unusable automobile report is also B-232's trigger.",
       "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).",
       "record_in": "docs/planning/PI-2026-09/evidence/FIX-042-review.md (a 'Production' section) and STATE/HANDOFF"
-    },
-    {
-      "id": "TOKEN-1-W1",
-      "story": "TOKEN-1",
-      "due_ist": "after five autopilot phases that began after TOKEN-1's commit with its effort and protocol (from the next autopilot.sh start): from Mon 7 Dec 2026; deadline Thu 17 Dec",
-      "status": "pending",
-      "check": "Read-only, on the build box: python3 -I /home/coder/project/autopilot/token_report.py --since \"<IST time of the first autopilot.sh start after TOKEN-1's commit, YYYY-MM-DD HH:MM>\", once it reports five phases or more. Pass: the median tokens re-read per phase is 27.5M or less (the card's target, 2 to 3 times below its 55M baseline). Record the median calls, peak context and re-read beside both baselines: the card's (43 phases: 259 / 355K / 55M) and the 9 phases of 3 Dec 12:00-23:15 before the change (178 / 233K / 28.4M). Meeting 27.5M while staying near the second baseline shows little effect; say so. A miss is recorded with the figures and a BACKLOG entry. Since TOKEN-2 (5 Dec) the report prints two lines: both baselines and the 27.5M target are counted per transcript line, so read the second line, and record the first (once per model call, about half) beside it; count only phases that began before TOKEN-2's runner started.",
-      "trigger": "The first continue from that date that finds five such phases.",
-      "record_in": "docs/planning/PI-2026-09/evidence/TOKEN-1.md (a 'Measured' section) and STATE/HANDOFF"
     },
     {
       "id": "TOKEN-1-E1",
@@ -363,24 +277,6 @@
       "record_in": "docs/planning/PI-2026-09/evidence/TOKEN-2.md (a 'Measured' section) and STATE/HANDOFF"
     },
     {
-      "id": "FIX-043-W1",
-      "story": "FIX-043",
-      "due_ist": "after seven days of analyses from the deploy carrying FIX-043 (the merge f414cdd): from 18:00 IST Mon 14 Dec 2026 if the runner deploys it in the Sun 6 Dec 00:10 window (six weekday 16:30 reviews, 7 to 14 Dec); deadline Thu 17 Dec. If the deploy is later, the seven days count from it and the read moves with a dated reason",
-      "status": "pending",
-      "check": "Read-only (evidence/FIX-043-implementation.md, 'Production watch'; evidence/FIX-043-review.md): railway ssh from StockAgent, a piped probe that opens score_history and the data-health rows with mode=ro and prints counts only (no ticker, no model text). Since the deploy, by path: reports; dimensions errored no_data; dimensions with a non-empty no_data_sub_scores; dimensions errored parse_error, against the 30 days before; reports whose gate abstained on 'dimensions scored'. Pass: each path with 20 or more reports has at least one mark, and abstentions on 'dimensions scored' stay under 5% of a path's reports. Fail: a path with 20 or more reports and no mark, more parse_error dimensions per report than the 30 days before, or abstentions above 5%, each named by number; it becomes a FIX card.",
-      "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).",
-      "record_in": "docs/planning/PI-2026-09/evidence/FIX-043-review.md (a 'Production' section) and STATE/HANDOFF"
-    },
-    {
-      "id": "FIX-045-W1",
-      "story": "FIX-045",
-      "due_ist": "after seven days of analyses from the deploy carrying FIX-045 (the merge 425727e): from 18:00 IST Mon 14 Dec 2026 if the runner deploys it in the Sun 6 Dec 00:10 window; deadline Thu 17 Dec. If the deploy is later, the seven days count from it and the read moves with a dated reason",
-      "status": "pending",
-      "check": "Read-only (evidence/FIX-045-implementation.md, 'Production watch'; evidence/FIX-045-review.md): railway ssh from StockAgent, piped probes that import no product module and print counts only (no ticker, no dossier or model text). (1) scripts/fix045_replay.py with the deployed dossier.py as NEW_SRC and d820597's as OLD_SRC, plus the review's count of the latest-dated open guidance item (analysis_data/fix045/r1_review.py): every dossier in a folder an analysis path reads, at 1,500. (2) telemetry.db (mode=ro): the analyst's median input tokens by path, the seven days from the deploy against the seven before. Pass: the latest-learned open guidance item and the newest observation are in the digest of every read dossier holding them, no digest is over 1,500, and each path's median input tokens rise by under 600 (FIX-045's digest about 170 at the median, plus FIX-043's prompt text deployed with it, 112 to 620 characters a path; another prompt change deployed inside the 14 days is allowed for the same way). Fail: a read dossier whose digest lacks either, a digest over its budget, or a path rising by 600 or more, each named by number; it becomes a FIX card. More than 3 read dossiers whose latest-dated open guidance item is missing promote B-209.",
-      "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).",
-      "record_in": "docs/planning/PI-2026-09/evidence/FIX-045-review.md (a 'Production' section) and STATE/HANDOFF"
-    },
-    {
       "id": "FIX-044-W1",
       "story": "FIX-044",
       "due_ist": "from Tue 5 Jan 2027, after January's first start (the deploy carrying FIX-044, the merge 3b080d8, is expected in the Sun 6 Dec 00:10 window); deadline Fri 8 Jan. If the deploy is later, the read still waits for the first start of the month after it",
@@ -388,15 +284,6 @@
       "check": "Read-only (evidence/FIX-044-review.md, 'Decision and follow-up'): railway ssh from StockAgent, the piped probe analysis_data/fix044/prod_state_probe.py (imports no product module; fields, dates and counts only): data/predictions/_regime_state.json and data/archive/predictions/_regime_state.dropped.jsonl. Pass: no backward step in the archive's dropped last updates after the deploy, and the state's last update is the newest reviewed session, never a day after the read. Information only: how many 'older than the market regime's last update' lines the starts logged, where the logs reach. Fail: a backward step or a future last update, named by date; it becomes a FIX card. Held days found in a severe spell promote B-210.",
       "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).",
       "record_in": "docs/planning/PI-2026-09/evidence/FIX-044-review.md (a 'Production' section) and STATE/HANDOFF"
-    },
-    {
-      "id": "FIX-048-W1",
-      "story": "FIX-048",
-      "due_ist": "from Sat 12 Dec 2026 16:00 IST, after the first Saturday discovery run that carries FIX-048 (deployed with the first push after its commit); deadline Tue 15 Dec",
-      "status": "pending",
-      "check": "Read-only (evidence/FIX-048.md, 'Production watch'): the Saturday run's 'weekly cycle complete' line in the console archive, or data/discovery/shelf.json's last_paper_review on active ideas. Pass: paper.review_date is 2026-12-11 with ideas reviewed (above 0). A weekday manual run, if one was made, shows the session before until 19:00 IST. Fail: a FIX card.",
-      "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).",
-      "record_in": "docs/planning/PI-2026-09/evidence/FIX-048.md (a 'Production' section) and STATE/HANDOFF"
     },
     {
       "id": "SA-042-W1",
@@ -2023,8 +1910,8 @@
       "review_receipt": "docs/planning/PI-2026-09/evidence/PR-037-review.md",
       "reviewed_revision": "d6e5777 (git diff 3a59155..d6e5777 | sha256sum = d24636e5197168de7cfa8bc564306fcef0a57763edc928c34b403df6fe87fd23); merged into main as ab18c77 on 19 Nov 2026 at the owner's word",
       "production_verification": {
-        "status": "pending_observation",
-        "evidence": "THE CATCH-UP RUN WAS MADE Wed 2 Dec 2026: POST /discovery/run 202 at 09:47 IST (autopilot 1202-0945-p4, the owner's word of 1 Dec), ended 11:40 IST; 24 dives, 9 added, the active shelf 39 to 45 (the cap), no error, no dark signal (receipt, 'Rollout, Wed 2 Dec'). PR-037-W2's shelf side passes; its digest half is still open. Earlier: Deployed with 03debc1 (the runner's push at about 00:17 IST Fri 20 Nov 2026 after the full suite on that commit; Railway 0ac3c914 SUCCESS; /health 200 at 10:47 IST, read by autopilot 1120-1045-p1). The catch-up run (POST /discovery/run, the owner's word of 19 Nov) was refused by this session's permission check at about 10:50 IST, a production trigger from an unattended session; it waits for the owner on a weekday 09:30-14:00 IST (HANDOFF). Accepted 18 Nov 2026 (fresh review, autopilot 1118-0834-p4). Merged into main as ab18c77 on 19 Nov at the owner's word (autopilot 1119-0734-p1; reviewed digest verified, no conflict); full suite on ab18c77: 6,822 passed / 12 skipped / 1 xfailed / 0 failed (7m55s, 07:35-07:43 IST, a detached worktree). Not deployed: push pending to Fri 20 Nov 00:10 IST (the runner, after the full suite on the tip). Then: the deploy and /health checked; the one catch-up run (POST /discovery/run) on a weekday 09:30-14:00 IST, first chance Fri 20 Nov; then PR-037-W2 after the second Saturday run (receipt, 'Rollout')."
+        "status": "verified",
+        "evidence": "PR-037-W2 passed or read 22 Dec 2026. Pass. Score-history rows are explained in full (21 Nov 83, 28 Nov 63), so B-14 closes; dives stay within 45; active ideas 39 to 45, never under 35; all on file added since 21 Nov are BUY or STRONG BUY at 0.55 or more. Two log lines of 21 and 28 Nov are no longer kept."
       },
       "blocked_reason": null,
       "owner_word": "19 Nov 2026 about 07:25 IST, a manual session on the code-server: 'go ahead on pr 37, then the pr 38, 39 - run them along with the next 6 phases' (to HANDOFF's ask: ship with a push in a job-free window, then one catch-up discovery run). A session merges story/PR-037 (d6e5777) into main and runs the full suite on the exact commit; the push waits for a job-free window (the runner pushes waiting commits from Fri 20 Nov 00:10 IST). After the deploy is SUCCESS, the first 'continue' on a weekday 09:30-14:00 IST makes the one catch-up run (POST /discovery/run) before its own phase.",
@@ -2257,8 +2144,8 @@
       "review_receipt": "docs/planning/PI-2026-09/evidence/PR-047-review.md",
       "reviewed_revision": "8541b37",
       "production_verification": {
-        "status": "pending_observation",
-        "evidence": "Accepted 26 Nov 2026 (fresh review of 8541b37, autopilot 1126-2234-p8) and merged into main as 6eca615, code byte-identical to 8541b37. Deployed with 809a5ea, pushed by the autopilot at 03:59 IST Fri 27 Nov after its guarded suite (Railway dd834a35 SUCCESS; /health 200 at 04:31 IST, read by autopilot 1127-0359-p11). Watch: PR-047-W1 from the 27 Nov 16:30 review. Step 1's read is PR-047-S1. PR-047-W1 passed 7 Dec; PR-047-S1 stays open."
+        "status": "verified",
+        "evidence": "PR-047-S1 passed or read 22 Dec 2026. Read: keep option A alone, provisional. 201 dives, 113 graded at 10 sessions, 2 usable at 30, so rule 9 falls back to 10. Where the named price is below entry (22 ideas), buying as today +1.1% against -2.2% waiting for it (less the Nifty); it is almost never reached (1 of 22). Option A's own evidence is thin. 8 dive days, one market stretch."
       },
       "blocked_reason": null,
       "owner_decisions": "21 Nov 2026: option A (the model's own BUY too), after FIX-033; B and a staged entry measured first (step 1) and decided at PR-014-R1. The owner: 'A now seems good but i want your analysis'; the analysis is in the card, section 'The decision'.",
@@ -2609,6 +2496,54 @@
       "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
     {
+      "id": "HARNESS-27",
+      "title": "A phase writes its records with one short note, filed by a script",
+      "story": "docs/planning/PI-2026-09/stories/HARNESS-27.md",
+      "sprint": "routed",
+      "points": 3,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 22 Dec 2026 (fix 1 of 3), after the paper and before EFF-50. Filed by autopilot 1222-1947-p5.",
+      "depends_on": [
+        "PAPER-3"
+      ],
+      "lane": "light",
+      "review_lane": "light: harness tooling in scratch copies and agent-harness (no app code); accepted in its own session after an Opus check of the code",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "Box tooling; nothing deploys."
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "HARNESS-28",
+      "title": "One lookup command for definition, users and tests of a name",
+      "story": "docs/planning/PI-2026-09/stories/HARNESS-28.md",
+      "sprint": "routed",
+      "points": 2,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 22 Dec 2026 (fix 2 of 3), after the paper and before EFF-50. Filed by autopilot 1222-1947-p5.",
+      "depends_on": [
+        "PAPER-3"
+      ],
+      "lane": "light",
+      "review_lane": "light: harness tooling in scratch copies and agent-harness (no app code); accepted in its own session after an Opus check of the code",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "Box tooling; nothing deploys."
+      },
+      "blocked_reason": null
+    },
+    {
       "id": "EFF-50",
       "title": "Half the cost per accepted story, at equal quality",
       "story": "docs/planning/PI-2026-09/stories/EFF-50.md",
@@ -2618,7 +2553,11 @@
       "scope": "planned",
       "status": "blocked",
       "origin": "The owner's inbox, 16 Dec 2026 (\"EFF-50, one plan\"): goes before the ordinary StockAgent queue, a P0 still first. Filed by the evening triage (autopilot 1216-1831-p1).",
-      "depends_on": ["PAPER-3"],
+      "depends_on": [
+        "PAPER-3",
+        "HARNESS-27",
+        "HARNESS-28"
+      ],
       "lane": "light",
       "review_lane": "light: harness measurement and benches (no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check of the diff",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/EFF-50.md",
@@ -2628,7 +2567,7 @@
         "status": "not_applicable",
         "evidence": null
       },
-      "blocked_reason": "Waits for PAPER-3, the paper's main run (owner's chat, 21 Dec 2026: the paper first). Its resume file stays; the bench restarts on whichever account the runner is on.",
+      "blocked_reason": "Waits for PAPER-3, the paper's main run (owner's chat, 21 Dec 2026: the paper first). Its resume file stays; the bench restarts on whichever account the runner is on. Owner, 22 Dec: harness fixes 1 and 2 (HARNESS-27, HARNESS-28) settle first, since they change arm A; fix 3 (Opus plans, Sonnet builds, Opus reviews) is a new arm (card).",
       "owner_go_ahead": "Chat, 18 Dec 2026: \"we can start eff-50 after harness 20 works\" (CLAUDE.md section 9). HARNESS-20 passed its rule (receipt part 3): the 17 Dec hold lifts; the remaining runs are planned again first, taking the passed brief as known. Owner's chat, 21 Dec 2026: after the paper's main run (PAPER-3), on whichever account the runner is on; a task's arms run back to back on one account.",
       "production_verification_plan": "None in the app: it changes the autopilot's workflow."
     },
@@ -2720,6 +2659,78 @@
         "evidence": "Box tooling; nothing deploys."
       },
       "blocked_reason": "Not before EFF-50 is done (the owner, 22 Dec 2026). The pass rule and the cost estimate go to the owner before any paid run."
+    },
+    {
+      "id": "PR-027",
+      "title": "Holdings that fall together",
+      "story": "docs/planning/PI-2026-09/stories/PR-027.md",
+      "sprint": "edge_roadmap",
+      "points": 2,
+      "priority": "P2",
+      "scope": "planned",
+      "scope_note": "Promoted by the owner 22 Dec 2026 (\"Yes go ahead\"), after the paper order and EFF-50; PR-027 first. Both only measure and record at first; no rule acts without the owner. Was: Paused until its start condition is met and the owner promotes it (edge roadmap, stage 5). Starts when: the book has held 10 or more stocks for 4 weeks.",
+      "status": "todo",
+      "origin": "owner decision 2026-11-15 (session stockagent-main-c5 [7eec65]): every gap on the edge roadmap becomes a card (docs/planning/PI-2026-09/EDGE-ROADMAP.md)",
+      "depends_on": [
+        "PR-014"
+      ],
+      "review_lane": "the report is light; a rule that stops a buy is on the decision path (AGENTS.md step 4)",
+      "sequencing_note": "Edge roadmap, stage 5.",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "PR-028",
+      "title": "A loss limit for the whole book",
+      "story": "docs/planning/PI-2026-09/stories/PR-028.md",
+      "sprint": "edge_roadmap",
+      "points": 2,
+      "priority": "P2",
+      "scope": "planned",
+      "scope_note": "Promoted by the owner 22 Dec 2026 (\"Yes go ahead\"), after the paper order and EFF-50; PR-027 first. Both only measure and record at first; no rule acts without the owner. Was: Paused until its start condition is met and the owner promotes it (edge roadmap, stage 5). Starts when: the book has held 10 or more stocks for 4 weeks.",
+      "status": "todo",
+      "origin": "owner decision 2026-11-15 (session stockagent-main-c5 [7eec65]): every gap on the edge roadmap becomes a card (docs/planning/PI-2026-09/EDGE-ROADMAP.md)",
+      "depends_on": [
+        "PR-014"
+      ],
+      "review_lane": "decision path: fresh-session review (AGENTS.md step 4)",
+      "sequencing_note": "Edge roadmap, stage 5.",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "FIX-071",
+      "title": "A week-old deal cache is not ranked on as current",
+      "story": "docs/planning/PI-2026-09/stories/FIX-071.md",
+      "sprint": "routed",
+      "points": 2,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "B-204, promoted 22 Dec 2026: the bulk-deal refresh failed on 12 and 19 Dec (FIX-039-W1). Filed by autopilot 1222-1947-p5.",
+      "depends_on": [],
+      "lane": "decision path",
+      "review_lane": "decision path: it changes what the screen ranks, and the screen feeds buys; fresh-session review",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
     },
     {
       "id": "PR-038",
@@ -3001,8 +3012,8 @@
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
-        "status": "pending_observation",
-        "evidence": "Deployed with 03debc1 (the runner's push at about 00:17 IST Fri 20 Nov 2026 after the full suite on that commit; Railway 0ac3c914 SUCCESS; /health 200 at 10:47 IST, read by autopilot 1120-1045-p1). Committed to main on 19 Nov 2026 by autopilot 1119-2203-p5; ships with the runner's push in the Fri 20 Nov 00:10 window (rl.control_lane_enabled removed with its setting; prompt_daily_deploy unregistered). Row CLEAN-004-W1."
+        "status": "verified",
+        "evidence": "CLEAN-004-W1 passed or read 22 Dec 2026. Pass. No prompt_daily_deploy in code, console archive or job runs since 20 Nov; last control_lane model call and control-log file 19 Nov; /health 200."
       },
       "blocked_reason": null,
       "commits": {
@@ -3226,7 +3237,7 @@
       "points": 5,
       "priority": "P2",
       "scope": "planned",
-      "status": "blocked",
+      "status": "todo",
       "origin": "owner decision 2026-11-15, evening (session stockagent-main-a5 [16fe2a]): firm keep-or-remove decisions after a read-only production probe (docs/planning/PI-2026-09/evidence/CLEAN-003-production-counts-2026-11-15.md)",
       "depends_on": [
         "PR-017"
@@ -3240,7 +3251,7 @@
         "status": "pending_observation",
         "evidence": "Accepted (code) 28 Nov 2026 by its fresh review of f705a86 (autopilot 1128-0031-p5), merged into main as 2db3347. Deployed with 2b5cc4c (pushed 28 Nov 06:08 IST, 4ea51815 SUCCESS, /health 200); lenses.enabled false, so no query changed. PR-032-C1 passed 28 Nov 12:30 IST: 49 of 53 general-path dives of 8 weeks (92%) have a lens, none to write (evidence/PR-032-implementation.md). Remaining: PR-032-B1, the bench (B-62 done 28 Nov; it needs the deploy), at the owner's word."
       },
-      "blocked_reason": "Waits on its bench, PR-032-B1 (the card's last criterion): BACKLOG B-62 done 28 Nov (it reaches production with the next push), then the bench at the owner's word of 28 Nov (CLAUDE.md section 9), not 16:25-17:15 IST on a weekday or 12:00-15:00 IST on a Saturday, best after PR-043-W2 (Fri 4 Dec; B-61). PR-032-C1 passed 28 Nov (92%, 49 of 53). Lenses go on only at the owner's word after the bench. The code is accepted and merged (2db3347); other ready stories proceed.",
+      "blocked_reason": "Freed 22 Dec 2026 (PR-043-W2 read): run the bench PR-032-B1 at the owner's word of 28 Nov, not 16:25-17:15 IST on a weekday or 12:00-15:00 IST on a Saturday. Lenses go on only at the owner's word after it. The code is accepted and merged.",
       "commits": {
         "code": "f705a86 on story/PR-032 (base eb5da62)",
         "merge": "2db3347 on main, by its fresh review (28 Nov)",
@@ -3292,8 +3303,8 @@
       "review_receipt": "docs/planning/PI-2026-09/evidence/LOG-2-C2-review.md",
       "reviewed_revision": "e209385277efa8a4be4aa3e111ce0c63c4bf60cb (story/LOG-2, step C2), merged into main as eb659b3; steps B and C1 reviewed as 4caa0b4 (27e1da6) and 74bb70f (036714e)",
       "production_verification": {
-        "status": "pending_observation",
-        "evidence": "Step A accepted 30 Nov 2026 (light) and deployed as 403bc8a (Railway 8fdf0c8f SUCCESS, /health 200, CI green run 46367396509); watch LOG-2-W1. Step B accepted 30 Nov by its fresh review, merged as 27e1da6, deployed with 3c75d7e (Railway 285011e7 SUCCESS 13:56 IST, /health 200 at 14:23 IST, CI green run 46381784270); watch LOG-2-W2 from 1 Dec. Step C1 accepted 30 Nov by its fresh review, merged as 036714e, live since a1fab4c (Railway e394416a SUCCESS 15:43 IST, /health 200, CI green run 46397978645); watch LOG-2-W3. Step C2 accepted 30 Nov by its fresh review and merged as eb659b3; Deployed 2 Dec 2026 03:33 IST with 1184223 (the runner's push of 38 commits; Railway 65bc90f2 SUCCESS, /health 200 at 03:43 IST; CI run 46755630433 still running at 03:46 IST). Watch LOG-2-W4 from the first weekday 16:30 review after that deploy. LOG-2-W2 and W3 passed 11 Dec 2026."
+        "status": "verified",
+        "evidence": "LOG-2-W4 passed or read 22 Dec 2026. Pass. Since 2 Dec 85 older forecast files saved again, 85 with their archive line, none unreadable; 15 regime archive lines; archive failure lines 0; volume 3,978 MB free of 4,838; /health 200."
       },
       "blocked_reason": null,
       "routed_findings": "Opus check of step A: M1, M2 and L3, L4, L6 fixed in the documents and tests; L1, L2 fixed in the guard (a swap between two file removals in one function still passes); L5 by design, in KT. The unreadable lesson cold store is step B item 3; history_days 0 deleting every price file -> BACKLOG B-96. Fresh review of step B (evidence/LOG-2-B-review.md): no critical, high or medium; L1 (an account-deletion step that fails, the new archive erasures included, is never finished by itself; since step B a failed chat-archive erasure could leave the whole chat history) -> BACKLOG B-97. Fresh review of step C1 (evidence/LOG-2-C1-review.md): no critical, high or medium; L1 (the IPO archive holds each row as the model reads it, not as stored; a field removed from either model would be lost from kept and archived rows) -> BACKLOG B-98. Step C2 implementation: push subscriptions listed disposable; a 400/403 prune removing every subscription after a wrong push key -> BACKLOG B-99; the IPO history archives model dumps too (added to B-98). Fresh review of step C2 (evidence/LOG-2-C2-review.md): no critical, high or medium; L1 (DELETIONS.md does not name some writes over: an outbox row's retry reason replaced, the dormant Atlas universe's instrument status, cadence and enabled overwritten, and bookkeeping files) -> BACKLOG B-100.",
@@ -3437,8 +3448,8 @@
       "review_receipt": "docs/planning/PI-2026-09/evidence/FIX-038-review.md",
       "reviewed_revision": "aae4a93 (story/FIX-038), merged into main as 998f50c",
       "production_verification": {
-        "status": "pending_observation",
-        "evidence": "Accepted 1 Dec 2026, merged as 998f50c. Deployed 2 Dec 2026 03:33 IST with 1184223 (the runner's push of 38 commits; Railway 65bc90f2 SUCCESS, /health 200 at 03:43 IST; CI run 46755630433 still running at 03:46 IST). Replay at 30 Nov closes (read-only): no first-run sale or trim, so the push does not wait for the owner's word. Watch FIX-038-W1 from the first weekday 16:30 IST review after the deploy."
+        "status": "verified",
+        "evidence": "FIX-038-W1 passed or read 22 Dec 2026. Pass, with the stop range read against FIX-041 (live 5 Dec, large companies 8 to 12%): 0 of the rows outside their size's own range; all five failure lines 0; no trailing stop has fired."
       },
       "blocked_reason": null,
       "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
@@ -3988,8 +3999,15 @@
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-039-implementation.md",
       "review_receipt": "docs/planning/PI-2026-09/evidence/FIX-039-review.md",
       "reviewed_revision": "e653979 (merged to main as 45852b9)",
-      "routed_findings": ["N1, N2 (nits: a failed refresh keeps the last cache's complete: true beside degraded: true; the implementation receipt did not give the reason no human test case changes): recorded in the review receipt, no change", "O2 (pre-existing): a whole deal cache is read however old it is while the weekly fetch keeps failing: BACKLOG B-204", "O1 (a header-only answer is read as whole and empty; no order changes) and O3 (a cut kind covering three quarters is read): covered by FIX-039-W1's rule and B-203's trigger"],
-      "production_verification": {"status": "pending_deployment", "evidence": "Accepted 3 Dec 2026 by its fresh review; merged as 45852b9, not deployed: it goes out with the runner's next push of main in a job-free window (the full suite first). FIX-039-W1 reads it from Sat 12 Dec 16:00 IST, after two Saturday discovery runs from the deploy."},
+      "routed_findings": [
+        "N1, N2 (nits: a failed refresh keeps the last cache's complete: true beside degraded: true; the implementation receipt did not give the reason no human test case changes): recorded in the review receipt, no change",
+        "O2 (pre-existing): a whole deal cache is read however old it is while the weekly fetch keeps failing: BACKLOG B-204",
+        "O1 (a header-only answer is read as whole and empty; no order changes) and O3 (a cut kind covering three quarters is read): covered by FIX-039-W1's rule and B-203's trigger"
+      ],
+      "production_verification": {
+        "status": "verified",
+        "evidence": "FIX-039-W1 passed or read 22 Dec 2026. Pass. The 5 Dec fetch read bulk and block whole; 6, 9 and 8 different bulk_block ranks on 5, 12 and 19 Dec. Finding: the refresh failed on 12 and 19 Dec, so both screens ranked on deals ending 5 Dec, which is B-204's promote condition (card FIX-071)."
+      },
       "blocked_reason": null,
       "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
@@ -4158,7 +4176,10 @@
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-043-implementation.md",
       "review_receipt": "docs/planning/PI-2026-09/evidence/FIX-043-review.md",
       "reviewed_revision": "df6f9fa (merged to main as f414cdd)",
-      "production_verification": {"status": "pending_deployment", "evidence": "Accepted 5 Dec 2026 by its fresh review; merged as f414cdd, not deployed: it goes out with the runner's next push of main in a job-free window (the full suite first; next 00:10 IST Sun 6 Dec). FIX-043-W1 reads seven days of analyses from the deploy (no_data and parse_error dimensions, part-named sub-scores, gate abstentions by path), from Mon 14 Dec 18:00 IST. Step 1 (fresh analyses read against their bundles) waits for the owner's word."},
+      "production_verification": {
+        "status": "failed",
+        "evidence": "FIX-043-W1 failed its written rule; follow-up B-316, 22 Dec 2026. Fails its written rule on one path: the generic path has 0 marked dimensions in 292 reports (to 22 Dec), the four other paths pass, parse errors 0. Probably the rule and not the code (inference): that path can only mark a whole dimension, and its sections were nearly always filled. Follow-up B-316."
+      },
       "blocked_reason": null,
       "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
@@ -4178,7 +4199,10 @@
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-045-implementation.md",
       "review_receipt": "docs/planning/PI-2026-09/evidence/FIX-045-review.md",
       "reviewed_revision": "0ef1285 (merged to main as 425727e)",
-      "production_verification": {"status": "pending_deployment", "evidence": "Accepted 5 Dec 2026 by its fresh review; merged as 425727e, not deployed: it goes out with the runner's next push of main in a job-free window (the full suite first; next 00:10 IST Sun 6 Dec). FIX-045-W1 reads every read dossier's digest with the deployed module and seven days of the analyst's input tokens by path, from Mon 14 Dec 18:00 IST."},
+      "production_verification": {
+        "status": "verified",
+        "evidence": "FIX-045-W1 passed or read 22 Dec 2026. Pass. 37 dossiers read at 1,500: latest-learned guidance 28 of 28, newest observation 37 of 37; latest-dated guidance missing from 1 (B-209 needs more than 3); median input tokens up at most 402 by path (limit 600)."
+      },
       "blocked_reason": null,
       "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
@@ -4238,8 +4262,8 @@
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
-        "status": "pending_deployment",
-        "evidence": "Accepted 5 Dec 2026 without a fresh-session review (light); not deployed. FIX-048-W1 reads the first Saturday run that carries it."
+        "status": "verified",
+        "evidence": "FIX-048-W1 passed or read 22 Dec 2026. Pass. The 12 Dec run reviewed 14 ideas (review date 11 Dec), the 19 Dec run 42 (18 Dec). Seen: failed paper reviews 25, 13, 30 and 0 on 2, 5, 12 and 19 Dec."
       },
       "blocked_reason": null
     },
@@ -5034,7 +5058,7 @@
         "status": "not_started",
         "evidence": null
       },
-      "blocked_reason": "Starts when the pending check PR-014-R1 has been read (4 weeks with deployment on). Another ready card may proceed meanwhile. Owner's order of 5 Dec 2026 (CLAUDE.md section 9, 'go ahead on the order'): P3, not before the 14 Dec review."
+      "blocked_reason": null
     },
     {
       "id": "PR-019",
@@ -5072,7 +5096,7 @@
         "PR-017"
       ],
       "review_lane": "decision path: it changes inputs the conviction is computed from; fresh-session review (AGENTS.md step 4)",
-      "sequencing_note": "Edge roadmap, stage 3, after PR-017 so the dives can be graded before and after. Starts only if PR-043-W2 passes its rule.",
+      "sequencing_note": "Freed 22 Dec 2026: PR-043-W2 passed for Exa (read exa). Its first step: take {engine: parallel, mode: fast} out of search_shadow.engines in config.yaml (that read's rule).",
       "implementation_receipt": null,
       "review_receipt": null,
       "reviewed_revision": null,
@@ -5080,7 +5104,7 @@
         "status": "not_started",
         "evidence": null
       },
-      "blocked_reason": "Starts when the pending check PR-043-W2 has passed its rule; it reads the engine that read keeps (parallel-fast or exa). Another ready card may proceed meanwhile."
+      "blocked_reason": null
     },
     {
       "id": "FIX-052",
@@ -5423,13 +5447,18 @@
       "scope": "planned",
       "status": "done",
       "origin": "docs/audit/2026-10-11-product-results-review.md",
-      "depends_on": ["PR-007"],
+      "depends_on": [
+        "PR-007"
+      ],
       "lane": "decision path",
       "review_lane": "decision path: role (b)'s model labels company items, and a high negative NSE filing can sell a holding through PR-009; a fresh-session review (AGENTS.md step 4), once for the bench and once for the config the run decides",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/PR-012-implementation.md",
       "review_receipt": "docs/planning/PI-2026-09/evidence/PR-012-review.md",
       "reviewed_revision": "5ccc4ae (stage 2, the settings; digest f7a53c48f2d1ba6e; merged to main as a6a0e83); stage 1, the bench: 64517c5 (b49a2f9)",
-      "production_verification": {"status": "pending_deployment", "evidence": "PR-012-W1: the three callers on the chosen model, few failures, and every new NSE high negative read by eye"},
+      "production_verification": {
+        "status": "verified",
+        "evidence": "PR-012-W1 passed or read 22 Dec 2026. Pass. 11 to 22 Dec: 207 calls on the benched model (176 company filings, 16 briefs, 15 purchase sentences), 0 of 176 failed or malformed (limit 5%); briefs used the model's words on 8 of 8 weekdays in both books; 2 NSE events read high and negative, one director's resignation twice, not a routine filing. Finding B-317."
+      },
       "blocked_reason": null,
       "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
@@ -6542,7 +6571,7 @@
       "points": 2,
       "priority": "P2",
       "scope": "paused",
-      "scope_note": "Paused until its start condition is met and the owner promotes it (edge roadmap, stage 4). Starts when: PR-017 is done.",
+      "scope_note": "Paused until its start condition is met and the owner promotes it (edge roadmap, stage 4). Starts when: PR-017 is done. Start condition met (PR-014-R1 read, 22 Dec 2026); stays paused until MODEL-1 is done (it would measure a model about to be replaced); offer it to the owner then (owner, 22 Dec).",
       "status": "todo",
       "origin": "owner decision 2026-11-15 (session stockagent-main-c5 [7eec65]): every gap on the edge roadmap becomes a card (docs/planning/PI-2026-09/EDGE-ROADMAP.md)",
       "depends_on": [
@@ -6575,56 +6604,6 @@
       ],
       "review_lane": "decision path: fresh-session review (AGENTS.md step 4)",
       "sequencing_note": "Edge roadmap, stage 4.",
-      "implementation_receipt": null,
-      "review_receipt": null,
-      "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_started",
-        "evidence": null
-      },
-      "blocked_reason": null
-    },
-    {
-      "id": "PR-027",
-      "title": "Holdings that fall together",
-      "story": "docs/planning/PI-2026-09/stories/PR-027.md",
-      "sprint": "edge_roadmap",
-      "points": 2,
-      "priority": "P2",
-      "scope": "paused",
-      "scope_note": "Paused until its start condition is met and the owner promotes it (edge roadmap, stage 5). Starts when: the book has held 10 or more stocks for 4 weeks.",
-      "status": "todo",
-      "origin": "owner decision 2026-11-15 (session stockagent-main-c5 [7eec65]): every gap on the edge roadmap becomes a card (docs/planning/PI-2026-09/EDGE-ROADMAP.md)",
-      "depends_on": [
-        "PR-014"
-      ],
-      "review_lane": "the report is light; a rule that stops a buy is on the decision path (AGENTS.md step 4)",
-      "sequencing_note": "Edge roadmap, stage 5.",
-      "implementation_receipt": null,
-      "review_receipt": null,
-      "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_started",
-        "evidence": null
-      },
-      "blocked_reason": null
-    },
-    {
-      "id": "PR-028",
-      "title": "A loss limit for the whole book",
-      "story": "docs/planning/PI-2026-09/stories/PR-028.md",
-      "sprint": "edge_roadmap",
-      "points": 2,
-      "priority": "P2",
-      "scope": "paused",
-      "scope_note": "Paused until its start condition is met and the owner promotes it (edge roadmap, stage 5). Starts when: the book has held 10 or more stocks for 4 weeks.",
-      "status": "todo",
-      "origin": "owner decision 2026-11-15 (session stockagent-main-c5 [7eec65]): every gap on the edge roadmap becomes a card (docs/planning/PI-2026-09/EDGE-ROADMAP.md)",
-      "depends_on": [
-        "PR-014"
-      ],
-      "review_lane": "decision path: fresh-session review (AGENTS.md step 4)",
-      "sequencing_note": "Edge roadmap, stage 5.",
       "implementation_receipt": null,
       "review_receipt": null,
       "reviewed_revision": null,
@@ -7143,10 +7122,11 @@
         "status": "not_started",
         "evidence": null
       },
-      "blocked_reason": "Start only after PR-012-W1 is read (17 Dec): the owner's inbox, 15 Dec. Clear this when it is read."
+      "blocked_reason": null
     }
   ],
   "history": [
+    {"date": "2026-12-22", "event": "Records filed (autopilot 1222-1947-p5): B-307 batches 1 and 2 (14 watch rows closed; FIX-043-W1 failed, B-316); MODEL-1, PR-020, PR-044, PR-032 freed; PR-027, PR-028 promoted; HARNESS-27, HARNESS-28, FIX-071 (from B-204) filed; EFF-50 third arm; B-315 to B-325; 7 triage causes handled."},
     {
       "date": "2026-12-22",
       "event": "PAPER-2 phase 7 (autopilot 1222-1320-p4): 10 items planted (14 attempts: 10 survivors, 3 no site, 1 unclear); the 40 pilot reviews started on account a at the owner's word; amendment 2 drafted (reviewers 5.6); a read-only bug hunt of the money code filed as B-314."

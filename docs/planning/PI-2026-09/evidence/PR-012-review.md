@@ -175,3 +175,9 @@ model's words, and no routine filing read as high and negative.
   if the push is later).
 
 **Decision: accepted** at `5ccc4ae`. `production_verification`: `pending_deployment`.
+
+## Production read, 22 Dec 2026: PR-012-W1 (passed)
+
+Pass. 11 to 22 Dec: 207 calls on the benched model (176 company filings, 16 briefs, 15 purchase sentences), 0 of 176 failed or malformed (limit 5%); briefs used the model's words on 8 of 8 weekdays in both books; 2 NSE events read high and negative, one director's resignation twice, not a routine filing. Finding B-317.
+
+Read 22 Dec 2026 by a manual session (read-only, the owner's word); filed by autopilot 1222-1947-p5.

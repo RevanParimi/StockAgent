@@ -491,16 +491,6 @@ watches:
     deadline: 2026-12-31   # extended 9 Dec 2026: the owner's laptop step, still unread
     action: "Run FIX-032's probe from your laptop; STATE row FIX-032-W1 has the command."
 
-  - id: PR-014-R1
-    story: PR-014
-    title: "Results at 4 weeks of buying"
-    check: manual_confirmation
-    needs: read
-    since: 2026-11-13
-    due: 2026-12-14
-    deadline: 2026-12-28
-    action: "STATE pending_production_checks, row PR-014-R1, has the command and the pass rule."
-
   - id: PR-014-R2
     story: PR-014
     title: "Results at 8 weeks of buying"
@@ -510,16 +500,6 @@ watches:
     due: 2027-01-11
     deadline: 2027-01-25
     action: "STATE pending_production_checks, row PR-014-R2, has the command and the pass rule."
-
-  - id: PR-037-W2
-    story: PR-037
-    title: "The idea shelf after two Saturday runs"
-    check: manual_confirmation
-    needs: read
-    since: 2026-11-20
-    due: 2026-12-01
-    deadline: 2026-12-15
-    action: "STATE pending_production_checks, row PR-037-W2, has the command and the pass rule."
 
   - id: PR-038-R1
     story: PR-038
@@ -541,16 +521,6 @@ watches:
     deadline: 2026-12-18
     action: "Extended 6 Dec 2026 from 4 Dec to 18 Dec (past its deadline in the Sunday report; the read is queued after the 14 Dec review). STATE pending_production_checks, row FIX-017-W1, has the command and the pass rule."
 
-  - id: CLEAN-004-W1
-    story: CLEAN-004
-    title: "No prompt job and no control call after the cleanup"
-    check: manual_confirmation
-    needs: read
-    since: 2026-11-20
-    due: 2026-11-20
-    deadline: 2026-12-18
-    action: "Extended 6 Dec 2026 from 4 Dec to 18 Dec (past its deadline in the Sunday report; the read is queued after the 14 Dec review). STATE pending_production_checks, row CLEAN-004-W1, has the command and the pass rule."
-
   - id: PR-043-W1
     story: PR-043
     title: "The first Saturday's shadow search rows"
@@ -560,26 +530,6 @@ watches:
     due: 2026-11-21
     deadline: 2026-12-18
     action: "Extended 6 Dec 2026 from 5 Dec to 18 Dec (past its deadline in the Sunday report; the read is queued after the 14 Dec review). STATE pending_production_checks, row PR-043-W1, has the command and the pass rule."
-
-  - id: PR-043-W2
-    story: PR-043
-    title: "Two search engines against Serper"
-    check: manual_confirmation
-    needs: read
-    since: 2026-11-20
-    due: 2026-12-04
-    deadline: 2026-12-18
-    action: "STATE pending_production_checks, row PR-043-W2, has the command and the pass rule."
-
-  - id: PR-047-S1
-    story: PR-047
-    title: "PR-047's measure of the model-verdict rule"
-    check: manual_confirmation
-    needs: read
-    since: 2026-11-27
-    due: 2026-12-01
-    deadline: 2026-12-15
-    action: "STATE pending_production_checks, row PR-047-S1, has the command and the pass rule."
 
   - id: PR-007-E1
     story: PR-007
@@ -630,26 +580,6 @@ watches:
     due: 2026-12-04
     deadline: 2026-12-18
     action: "STATE pending_production_checks, row PR-008-W1, has the command and the pass rule."
-
-  - id: LOG-2-W4
-    story: LOG-2
-    title: "Records written over keep their old version: each revised envelope has its archive line, and no archive failed"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-02
-    due: 2026-12-02
-    deadline: 2026-12-16
-    action: "STATE pending_production_checks, row LOG-2-W4, has the command and the pass rule."
-
-  - id: FIX-038-W1
-    story: FIX-038
-    title: "The price readers work in production: stops above the floor, cases with a price, no reader failing"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-02
-    due: 2026-12-02
-    deadline: 2026-12-16
-    action: "STATE pending_production_checks, row FIX-038-W1, has the command and the pass rule."
 
   - id: FLOOR-1-W1
     story: FLOOR-1
@@ -721,16 +651,6 @@ watches:
     deadline: 2026-12-24
     action: "STATE pending_production_checks, row FIX-037-W1, has the command and the pass rule."
 
-  - id: FIX-039-W1
-    story: FIX-039
-    title: "The deal cache says what it covers, and a live bulk_block signal tells the candidates apart"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-12
-    due: 2026-12-12
-    deadline: 2026-12-16
-    action: "STATE pending_production_checks, row FIX-039-W1, has the command and the pass rule."
-
   - id: FIX-042-W1
     story: FIX-042
     title: "No non-automobile report names an automobile-only dimension, no aggregator answer at the 2,048 cap, no more unusable reports"
@@ -740,16 +660,6 @@ watches:
     due: 2026-12-16
     deadline: 2026-12-18
     action: "STATE pending_production_checks, row FIX-042-W1, has the command and the pass rule."
-
-  - id: TOKEN-1-W1
-    story: TOKEN-1
-    title: "A phase on the new setup re-reads 27.5M tokens or fewer at the median"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-04
-    due: 2026-12-07
-    deadline: 2026-12-17
-    action: "STATE pending_production_checks, row TOKEN-1-W1, has the command and the pass rule."
 
   - id: TOKEN-1-E1
     story: TOKEN-1
@@ -771,26 +681,6 @@ watches:
     deadline: 2026-12-20
     action: "STATE pending_production_checks, row TOKEN-2-W1, has the command and the pass rule."
 
-  - id: FIX-043-W1
-    story: FIX-043
-    title: "Each analysis path marks dimensions without data, and the gate abstains on fewer than half scored in under 5% of its reports"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-14
-    due: 2026-12-14
-    deadline: 2026-12-17
-    action: "STATE pending_production_checks, row FIX-043-W1, has the command and the pass rule."
-
-  - id: FIX-045-W1
-    story: FIX-045
-    title: "Every read dossier's digest holds its latest-learned open guidance and newest observation, and the analyst's input grows by under 600 tokens a path"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-14
-    due: 2026-12-14
-    deadline: 2026-12-17
-    action: "STATE pending_production_checks, row FIX-045-W1, has the command and the pass rule."
-
   - id: FIX-044-W1
     story: FIX-044
     title: "The market regime's last update never moves back to an older day, and never past today"
@@ -800,16 +690,6 @@ watches:
     due: 2027-01-05
     deadline: 2027-01-08
     action: "STATE pending_production_checks, row FIX-044-W1, has the command and the pass rule."
-
-  - id: FIX-048-W1
-    story: FIX-048
-    title: "The paper stage reviews the last settled session on the first Saturday run that carries the change"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-12
-    due: 2026-12-12
-    deadline: 2026-12-15
-    action: "STATE pending_production_checks, row FIX-048-W1, has the command and the pass rule."
 
   - id: SA-042-W1
     story: SA-042
@@ -850,16 +730,6 @@ watches:
     due: 2026-12-16
     deadline: 2026-12-23
     action: "STATE pending_production_checks, row FIX-057-W1, has the command and the pass rule."
-
-  - id: PR-012-W1
-    story: PR-012
-    title: "Purchase sentences, the brief and company filings run on the benched model; no routine filing reads as high and negative"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-11
-    due: 2026-12-17
-    deadline: 2026-12-21
-    action: "STATE pending_production_checks, row PR-012-W1, has the command and the pass rule."
 
   - id: B-103-W1
     story: B-103
@@ -990,16 +860,6 @@ watches:
     due: 2026-12-21
     deadline: 2026-12-31
     action: "STATE pending_production_checks, row HARNESS-22-W1, has the command and the pass rule."
-
-  - id: FRESH-1-R1
-    story: FRESH-1
-    title: "The guest book is funded, its baseline recorded, and a day's buys seen"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-16
-    due: 2026-12-16
-    deadline: 2026-12-23
-    action: "STATE pending_production_checks, row FRESH-1-R1, has the steps and the pass rule."
 
   - id: FRESH-1-W1
     story: FRESH-1

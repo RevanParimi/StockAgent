@@ -124,8 +124,8 @@ ALONGSIDE: remove what the goal does not need .... CLEAN-004, CLEAN-005, CLEAN-0
 | [PR-024](stories/PR-024.md) | An independent challenge to every BUY | 4 | paused | PR-017 done and 100 ideas graded |
 | [PR-025](stories/PR-025.md) | Two runs must agree | 4 | paused | PR-017 done |
 | [PR-026](stories/PR-026.md) | Replay the fixed rules on past years | 4 | paused | PR-019 names a rule worth changing, or `PR-014-R2` read |
-| [PR-027](stories/PR-027.md) | Holdings that fall together | 5 | paused | 10 or more holdings for 4 weeks |
-| [PR-028](stories/PR-028.md) | A loss limit for the whole book | 5 | paused | as PR-027 |
+| [PR-027](stories/PR-027.md) | Holdings that fall together | 5 | planned (22 Dec) | 10 or more holdings for 4 weeks |
+| [PR-028](stories/PR-028.md) | A loss limit for the whole book | 5 | planned (22 Dec) | as PR-027 |
 | [PR-029](stories/PR-029.md) | Size by conviction, once proven | 5 | paused | PR-018's rule passes |
 | [PR-030](stories/PR-030.md) | Which signal earns the money | 6 | paused | 300 ideas graded at 30 sessions |
 | [PR-031](stories/PR-031.md) | A small real-money mirror on the owner's own account | 7 | paused | `PR-014-R2` read, the book ahead of the Nifty at real prices, the compliance checklist reviewed |

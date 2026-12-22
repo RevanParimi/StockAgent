@@ -167,3 +167,9 @@ passes' sentences, and both dry runs gave the same figures.
 - `scripts/docs/check_kt_docs.py`: errors []. `archive_done_tasks.py --check`: nothing to move.
 - Changed-file manifest (tracked): this receipt (new), STATE.json, HANDOFF.md, HANDOFF-archive.md,
   BACKLOG.md. Base `2c5bdda`; records and nothing else, so no diff digest of code.
+
+## Production read, 22 Dec 2026: PR-047-S1 (closed)
+
+Read: keep option A alone, provisional. 201 dives, 113 graded at 10 sessions, 2 usable at 30, so rule 9 falls back to 10. Where the named price is below entry (22 ideas), buying as today +1.1% against -2.2% waiting for it (less the Nifty); it is almost never reached (1 of 22). Option A's own evidence is thin. 8 dive days, one market stretch.
+
+Read 22 Dec 2026 by a manual session (read-only, the owner's word); filed by autopilot 1222-1947-p5.

@@ -1,49 +1,35 @@
-# Current handoff - 2026-12-22 (FIX-070 accepted: PAPER-2 next)
+# Current handoff - 2026-12-22 (inbox and watch reads filed: PAPER-2 goes on)
 
 ## Now
 
 - **FIX-070 accepted** (22 Dec, `1222-0811-p9`; [review](evidence/FIX-070-review.md)), merged as `16a4f066`; **push pending**
   (00:10 window), wanted live before **Sat 26 Dec 12:30**. NSE's insider list is asked once more after 5 minutes; a screen ranked without a
   signal makes the job `partial` and tells you once. The first 06:30 after the deploy names the 18 Dec screen. Watch `FIX-070-W1`.
-- **PAPER-4 done** (22 Dec, `1222-0601-p6`; [receipt](evidence/PAPER-4.md)): first draft of sections 1-4 and 9 in `paper/draft/` for you to read
-  (checkpoint C9). Prior work suggests **H1 may show no difference** (arm B only *says* who wrote it).
-- **PAPER-2 goes on, next** ([receipt](evidence/PAPER-2.md), [resume](evidence/PAPER-2-resume.md)): **the 40 pilot reviews run**
-  on account a (tmux `q1`; 8 done at 19:46; no full suite beside them; paused 23:10-06:20, when b takes stories). Then scoring and
+- **PAPER-2 goes on** ([receipt](evidence/PAPER-2.md), [resume](evidence/PAPER-2-resume.md)): **the 40 pilot reviews run**
+  on account a (tmux `q1`; no full suite beside them; no review starts 23:10-06:20, when b takes stories). Then scoring and
   amendment 2 (drafted; yours to post). The run's registered end is **11 Jan**. Bug hunt of the money code: B-314, after the paper.
-  **Order** (owner, 21 Dec): PAPER-2, PAPER-3, EFF-50, HARNESS-23, then **MODEL-2** (your inbox 22 Dec: the 5.6 bench; its pass rule
-  and cost come to you before any paid run).
-- **FIX-068 done** (22 Dec, `1222-0420-p5`; [receipt](evidence/FIX-068.md)): errors once swallowed in silence now warn
-  (type only) on the portfolio, audit, IPO and API paths; watch `FIX-068-W1` (from 24 Dec). Part 5 push pending.
-- **FIX-069 accepted** (21 Dec; [review](evidence/FIX-069-review.md)): the sign-in limit counts `X-Real-IP`. **In production it holds** (22 Dec:
-  429 from the 21st try, faked headers or not). `FIX-069-W1` stays open only for one real sign-in in the request log.
-- **FIX-067**, **HARNESS-22** done (19 Dec): watches `FIX-067-W1`, `HARNESS-22-W1`.
-- **EFF-50 waits for PAPER-3** (owner, 21 Dec); no longer pinned to account a; a task's arms run on one account.
+  [PAPER-4](evidence/PAPER-4.md)'s first draft of sections 1-4 and 9 waits for your read (`paper/draft/`, checkpoint C9).
+- **Order:** PAPER-2, PAPER-3, **HARNESS-27** (records by script), **HARNESS-28** (one code lookup), EFF-50 (now with a third arm:
+  Opus plans, Sonnet builds), HARNESS-23, MODEL-2, then **PR-027**, **PR-028** (promoted by you), **FIX-071** (stale deal cache,
+  from B-204), then the older queue.
+- **14 production watches read and filed** (22 Dec; each receipt's last section): 11 passed, PR-014-R1 and PR-047-S1 read
+  (keep option A alone, provisional), **FIX-043-W1 failed** its written rule on the generic path (B-316, probably the rule).
+  Freed: **MODEL-1**, **PR-044** (first step: drop Parallel from the search shadow), **PR-020**, **PR-032** (run its bench
+  PR-032-B1). About 14 past-deadline watches are still unread (B-307); the 20 Dec Sunday report too.
+- **Triage 22 Dec** (7 causes, no P0): 3 thesis answers cut off = B-133 (about 1 call in 8 since 1 Dec reads "thesis
+  intact"); 2 undelivered guest-book pushes = B-315 (no subscription; expected); the 2 summary alerts = the same.
+- **Your review ideas** (buys and sells, 22 Dec) are BACKLOG B-318 to B-325: no story until you pick one (after the paper).
 - **The 04:20 push of 22 Dec (`e459e7b`) is healthy:** Railway SUCCESS, CI green, `/health` 200 (read 22 Dec, 05:20 IST).
-- **FRESH-1: the guest book is funded** (19 Dec; [receipt](evidence/FRESH-1.md)). `FRESH-1-R1` waits for its first buys:
-  read from Mon 21 Dec after 20:00 IST.
 - **B-285 still open:** your book's first open after a deploy took 11.3 s on 18 Dec, with the fix live.
-- **Unread watches:** 30 past deadline on 22 Dec (B-307); the 20 Dec Sunday report is unread.
-
 - **EFF-50 planned again (part 10;** [resume](evidence/EFF-50-resume.md)**):** 39 runs left, about $343 (estimate), stop $1,029. The driver
   stopped at account a's limit (18 Dec 20:17 IST); tmux `bench-starter` (`-L replay`) starts it again after 23:10 and tonight's
   push (or once the runner is gone), `next --max 6`. No suite, no push beside it; the next phase reads `bench-runs/results.jsonl`.
-- **Triage 21 Dec, 11 causes handled, no P0, no new task:** B-253 (BANCOINDIA, added Fri 18 Dec, first forecast row 21 Dec, so two missed reviews;
-  should pass on 22 Dec: read it; trigger met, not promoted), B-133, B-134, **B-312 new** (a feedback answer with a string where an object belongs
-  is discarded), 1 noise (the watch digest). Causes `09505e44f5`, `2fe503bcbd` and the rest are marked.
-- **Inbox of 19 Dec filed:** **HARNESS-24** (check an action happened), **25** (routine answers by script), **26** (event
-  stream, design only), after HARNESS-9; "unchanged since turn N" is on [EFF-50's card](stories/EFF-50.md).
-- **MODEL-1 widened 15 Dec** (your inbox; [card](stories/MODEL-1.md)): all three tiers to DeepSeek 1214, each behind its own gate (replay within mimo's noise);
-  blocked until `PR-012-W1` is read (17 Dec); decision path, 5 points.
-- **HARNESS-15 to 18 filed 14 Dec** (manual session, records only; cards in `stories/`): **15** (secret scan), **16** (unfinished work never
-  blocks a push; Opus) and **17** (resume file) come **right after FRESH-1**, before PORT-UI-3; **18** (guards move) before HARNESS-14.
-  Order and what waits: the brief, "After HARNESS-14". HARNESS-5 is done (`d90ad35`).
-- **The Railway CLI works again** (owner's login, 14 Dec ~22:00). **`PR-014-R1` is due** and can be read (PR-020 waits on it).
+- **EFF-50 waits for PAPER-3** (owner, 21 Dec); no longer pinned to account a; a task's arms run on one account.
 - **Next, in a push window once the 00:10 push is live: SA-041's rollout** ([runbook](../../modules/M12-status-runbook.md),
   "Switch it on"): a random `OPS_READ_TOKEN` in Railway (a variable change redeploys) and on this box, never in a record;
   then the check `ops_status_green` at Healthchecks.io before the next 06:30. The Railway connector can set it while the
   CLI is logged out. Then the watch `SA-041-W1` (due 17 Dec).
 - **Yours to say:** SERP-1's rerun with names (812 searches, [receipt](evidence/SERP-1.md)); SERP-2.
-- **After the 14 Dec review:** PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read.
 - **Live:** YARD-1 (B-150), FLOOR-1 (B-145 to B-147); SHADOW-1 and FLOOR-2 in shadow (B-149, B-151); switching
   either on needs your word. **[CLEAN-003](evidence/CLEAN-003.md):** [PR-048](stories/PR-048.md) waits for your
   choices; steps B to E not before 23 Dec.

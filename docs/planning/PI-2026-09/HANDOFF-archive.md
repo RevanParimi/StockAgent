@@ -7,6 +7,31 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 22 Dec 2026 when the inbox and the watch reads were filed (1222-1947-p5), word for word
+
+- **PAPER-4 done** (22 Dec, `1222-0601-p6`; [receipt](evidence/PAPER-4.md)): first draft of sections 1-4 and 9 in `paper/draft/` for you to read
+  (checkpoint C9). Prior work suggests **H1 may show no difference** (arm B only *says* who wrote it).
+- **FIX-068 done** (22 Dec, `1222-0420-p5`; [receipt](evidence/FIX-068.md)): errors once swallowed in silence now warn
+  (type only) on the portfolio, audit, IPO and API paths; watch `FIX-068-W1` (from 24 Dec). Part 5 push pending.
+- **FIX-069 accepted** (21 Dec; [review](evidence/FIX-069-review.md)): the sign-in limit counts `X-Real-IP`. **In production it holds** (22 Dec:
+  429 from the 21st try, faked headers or not). `FIX-069-W1` stays open only for one real sign-in in the request log.
+- **FIX-067**, **HARNESS-22** done (19 Dec): watches `FIX-067-W1`, `HARNESS-22-W1`.
+- **FRESH-1: the guest book is funded** (19 Dec; [receipt](evidence/FRESH-1.md)). `FRESH-1-R1` waits for its first buys:
+  read from Mon 21 Dec after 20:00 IST.
+- **Unread watches:** 30 past deadline on 22 Dec (B-307); the 20 Dec Sunday report is unread.
+- **Triage 21 Dec, 11 causes handled, no P0, no new task:** B-253 (BANCOINDIA, added Fri 18 Dec, first forecast row 21 Dec, so two missed reviews;
+  should pass on 22 Dec: read it; trigger met, not promoted), B-133, B-134, **B-312 new** (a feedback answer with a string where an object belongs
+  is discarded), 1 noise (the watch digest). Causes `09505e44f5`, `2fe503bcbd` and the rest are marked.
+- **Inbox of 19 Dec filed:** **HARNESS-24** (check an action happened), **25** (routine answers by script), **26** (event
+  stream, design only), after HARNESS-9; "unchanged since turn N" is on [EFF-50's card](stories/EFF-50.md).
+- **MODEL-1 widened 15 Dec** (your inbox; [card](stories/MODEL-1.md)): all three tiers to DeepSeek 1214, each behind its own gate (replay within mimo's noise);
+  blocked until `PR-012-W1` is read (17 Dec); decision path, 5 points.
+- **HARNESS-15 to 18 filed 14 Dec** (manual session, records only; cards in `stories/`): **15** (secret scan), **16** (unfinished work never
+  blocks a push; Opus) and **17** (resume file) come **right after FRESH-1**, before PORT-UI-3; **18** (guards move) before HARNESS-14.
+  Order and what waits: the brief, "After HARNESS-14". HARNESS-5 is done (`d90ad35`).
+- **The Railway CLI works again** (owner's login, 14 Dec ~22:00). **`PR-014-R1` is due** and can be read (PR-020 waits on it).
+- **After the 14 Dec review:** PR-020, PR-019, PR-044, `PR-032-B1` once `PR-043-W2` is read.
+
 - **HARNESS-22 done** (19 Dec; [receipt](evidence/HARNESS-22.md)): Sonnet's code is checked by the `checker` agent from
   a packet, from the next `autopilot.sh start` (the runner now running uses the fallback). Watch `HARNESS-22-W1`.
 - **FIX-067 done** (19 Dec; [receipt](evidence/FIX-067.md)): push subscribes only to the browsers' push services, and the

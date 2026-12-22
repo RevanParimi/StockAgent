@@ -464,3 +464,9 @@ not examined), and per-day shelf snapshots (the active counts above come from th
 **Result:** `PR-014-D1` passed (read, rule applied: the band is not occurring; no upstream door
 over half). `PR-019`'s start condition (D1 read) is met; its order (not before the 14 Dec
 review) stands.
+
+## Production read, 22 Dec 2026: PR-014-R1 (closed)
+
+Read; the row had no pass rule. 12 Nov to 11 Dec, money-weighted: the book +0.65% against the Nifty 50's +2.72% (-2.1 points; +0.3 from 20 Nov, so much of the gap is the first days, about 20% invested). Invested in stocks 15.6% to 85.7% (99.9% with the index fund), 2 to 27 holdings; 5 closed trades, all losses. Since 16 Dec the regime is RISK_OFF: the index fund was sold, stocks stay above the 50% target and are not sold to reach it.
+
+Read 22 Dec 2026 by a manual session (read-only, the owner's word); filed by autopilot 1222-1947-p5.

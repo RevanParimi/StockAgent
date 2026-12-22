@@ -165,3 +165,9 @@ deploy carry a price and none still says the ATR is unknown; no "ATR computation
 checked against NSE's closes (its peak a real close after the buy or the last change of basis;
 B-122). The volume ratio is counted, not a pass rule (B-120). **Fail:** any of these missed; a
 miss becomes a BACKLOG entry or a card.
+
+## Production read, 22 Dec 2026: FIX-038-W1 (passed)
+
+Pass, with the stop range read against FIX-041 (live 5 Dec, large companies 8 to 12%): 0 of the rows outside their size's own range; all five failure lines 0; no trailing stop has fired.
+
+Read 22 Dec 2026 by a manual session (read-only, the owner's word); filed by autopilot 1222-1947-p5.

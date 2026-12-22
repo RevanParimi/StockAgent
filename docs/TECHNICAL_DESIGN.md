@@ -3807,7 +3807,11 @@ filings and reads the XBRL of each filing not read before, at most
 without names, in `data/discovery/insider_trades.json`, and each company's
 net. Each trade counts once, and only when its last trade day falls in the
 window, so a trade counts for 28 days after it was made, not after it was
-filed:
+filed. A list that cannot be read, or that names no filing at all (NSE lists
+hundreds in any 28 days), is asked for once more, 5 minutes later, by a new
+client, and never a third time in a run; `list_tries` in the run's summary says
+which. On 12 and 19 Dec 2026 NSE answered the list at 12:30 with something that
+is not JSON and was back within 4 minutes:
 
 - NSE lists a corrected filing (a revision) as a new filing and rarely says
   which one it corrects. So filings are taken in the order NSE disseminated
@@ -3900,6 +3904,19 @@ screens in a row, and tells the owner which gate has passed every stock. The
 pledge source is not judged while `discovery.pledge_guard` is off. Example:
 `surveillance` dark in the screens of 23 and 30 Oct warns; dark on 30 Oct
 alone does not yet.
+
+**A dark signal is told the same day.** When the screen leaves out a signal it
+cannot compute, the others take its weight and the week's picks change. The
+weekly job is then `partial`, and its note names each dark signal with the
+reason from the screen's checks: "screen ranked without insider_buying (341 of
+567 filings unread)". The watchdog's `discovery_signals_lit` invariant runs as
+soon as the job ends (section 10's "Right after a job") and names the signal, the
+reason, the screen's day and the first screen of its dark run. Every dark screen
+is told once, a second one a week later too; one that no later screen replaces
+is repeated after 14 days, and the 06:30 run after a full screen closes it. A
+screen of an empty price store ranks nothing and is skipped. Example: with this
+check, the screens of 11 and 18 Dec 2026 would each have been told on their
+Saturday, 12 and 19 Dec.
 
 **Sector key.** A stock's sector key decides SA-050's 30% sector cap, the
 shelf's cap of 3, the graph its later analyses run (automobile, banking_bfsi,
@@ -4696,7 +4713,8 @@ told once and just ages out).
 **Right after a job**, the checks it can affect run again, on a thread of their
 own so the job never waits (`watchdog.degradation.after_job`): after each IPO
 refresh, the bid ladders, the captures, the sources and new kinds of warning;
-after the daily review, the IPO deep dive and the price sync, the sources. So a
+after the daily review, the IPO deep dive and the price sync, the sources; after
+the weekly discovery, whether the screen ranked on every signal. So a
 17:45 refresh that reads no ladder is told at about 17:46, while the issue's
 bids are still open. That run tells only a new fault, or a new job, source or
 issue of one already told, and writes it into the same record, so 06:30 does not

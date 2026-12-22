@@ -336,7 +336,7 @@ def run_discovery_cycle(on: date | None = None) -> dict:
         "price_marks": len([c for c in screen.degraded_checks if c.startswith("price_basis:")]),
         "corporate_actions": {k: actions.get(k) for k in ("fresh", "rows", "from", "to")},
         "insider_trades": {k: insider.get(k) for k in (
-            "listed", "read_now", "unread", "failed", "failures", "failure_examples",
+            "list_tries", "listed", "read_now", "unread", "failed", "failures", "failure_examples",
             "complete")},
         "listing": listing_info,
         "hygiene": hygiene,

@@ -104,6 +104,7 @@ def market(tmp_path, monkeypatch):
     env = {"nse": FakeNse([_studds_row()], {STUDDS_URL: _studds_doc()})}
     monkeypatch.setattr(ins, "_make_nse", lambda: env["nse"])
     monkeypatch.setattr(ins, "_close_nse", lambda n: None)
+    monkeypatch.setattr(ins, "_wait", lambda seconds: None)
     return env
 
 

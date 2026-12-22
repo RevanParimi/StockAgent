@@ -613,7 +613,7 @@
     "services/data/fetchers/nse_client.py",
     "services/data/fetchers/nse_disclosures.py"
    ],
-   "lines": 334,
+   "lines": 372,
    "owner": "M6.2",
    "path": "core/discovery/insider.py"
   },
@@ -720,7 +720,7 @@
     "core/discovery/insider.py",
     "services/data/fetchers/bulk_block.py"
    ],
-   "lines": 128,
+   "lines": 139,
    "owner": "M6.2",
    "path": "core/discovery/signals.py"
   },
@@ -1618,6 +1618,7 @@
     "core/discovery/guards.py",
     "core/discovery/sector_naming.py",
     "core/discovery/shelf.py",
+    "core/discovery/signals.py",
     "core/intelligence/rl/nse_calendar.py",
     "core/ipo/calendar.py",
     "core/ipo/signals.py",
@@ -1631,7 +1632,7 @@
     "services/data/stores/log_store.py",
     "services/data/stores/user_store.py"
    ],
-   "lines": 1113,
+   "lines": 1167,
    "owner": "M12.1",
    "path": "core/ops/watchdog/checks.py"
   },
@@ -3550,6 +3551,7 @@
     "core/delivery/weekly.py",
     "core/discovery/__init__.py",
     "core/discovery/sector_naming.py",
+    "core/discovery/signals.py",
     "core/events/feed.py",
     "core/intelligence/rl/agents/dossier_curator.py",
     "core/intelligence/rl/agents/event_ingestor.py",
@@ -3593,7 +3595,7 @@
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/pipeline/no_analysis.py"
    ],
-   "lines": 2187,
+   "lines": 2191,
    "owner": "M1.2",
    "path": "services/scheduler/python/scheduler.py"
   },
@@ -12002,7 +12004,7 @@
   ]
  },
  "stamp": {
-  "commit": "e459e7ba094ddd550f0320e0b46d78baa8f12553",
+  "commit": "31cc15a56377b271bbfe1899c6872fed4ef7bad0",
   "uncommitted_code": true
  },
  "stores": [

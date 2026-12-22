@@ -43,6 +43,13 @@ has probably changed and the signal is unavailable too. Unavailable means
 left out of the composite and named, never a neutral score; the cache keeps
 what was read for the next run.
 
+**One more try for the list (FIX-070).** On 12 and 19 Dec 2026 NSE answered the
+list at 12:30 with something that is not JSON and was back within 4 minutes. So
+a list that could not be read is asked for once more, 5 minutes later, by a new
+client; never a third time in a run. A list with no filing at all counts as not
+read: NSE lists hundreds in any 28 days. `list_tries` in the summary says how
+often it was asked. Only the list is tried again, not a document or a holding.
+
 **Why a filing was not read (FIX-036).** Each document that could not be
 fetched is counted by kind in the run's summary (`failures`: refused, too
 large, request failed) with the first texts of each kind
@@ -61,6 +68,7 @@ from __future__ import annotations
 
 import json
 import logging
+import time
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -80,6 +88,7 @@ logger = logging.getLogger(__name__)
 _MAX_UNREADABLE_SHARE = 0.10
 _EXAMPLES_PER_KIND = 2
 _MAX_AGE_DAYS = 7
+_LIST_RETRY_WAIT_S = 300
 _TRADE_FIELDS = ("who", "action", "market", "shares", "value_inr", "from_day", "to_day")
 # A revision's trade replaces an earlier one with the same action and share
 # count; among several, the one that agrees on most of these fields, then the
@@ -115,6 +124,31 @@ def _fetch_document(nse, url):
 def _shareholding(nse, symbol: str):
     from services.data.fetchers.nse_disclosures import shareholding_quarters
     return shareholding_quarters(nse, symbol)
+
+
+def _wait(seconds: int) -> None:
+    time.sleep(seconds)
+
+
+def _list_market(since: date, on: date):
+    """(client, rows, None) once NSE listed the window's filings, else
+    (None, [], why not) with its client closed. Rows without a symbol are
+    dropped. Never raises."""
+    nse, rows = None, []
+    try:
+        nse = _make_nse()
+        listed, error = _list_filings(nse, since, on)
+        rows = [r for r in listed if str(r.get("symbol") or "").strip()]
+        if not error and not rows:
+            error = f"NSE listed no filing from {since.isoformat()} to {on.isoformat()}"
+    except Exception as exc:
+        logger.warning("[discovery.insider] market list raised: %s", exc)
+        error = repr(exc)[:200]
+    if not error:
+        return nse, rows, None
+    if nse is not None:
+        _close_nse(nse)
+    return None, [], error
 
 
 def load_insider_trades(path: Path | None = None) -> dict:
@@ -202,22 +236,26 @@ def refresh_insider_trades(on: date | None = None, path: Path | None = None) -> 
            if isinstance(f, dict) and isinstance(f.get("trades"), list)}
     summary = {"window_from": since.isoformat(), "window_to": on.isoformat(),
                "fetched_at": datetime.now(IST).isoformat(timespec="seconds"),
-               "listed": 0, "read_now": 0, "failed": 0, "failures": {},
+               "list_tries": 1, "listed": 0, "read_now": 0, "failed": 0, "failures": {},
                "failure_examples": {}, "unread": 0, "unreadable": [],
                "revisions": 0, "holdings_failed": [], "complete": False, "error": None}
     filings = dict(old)
     extra: dict = {}
     nse = None
     try:
-        nse = _make_nse()
-        rows, error = _list_filings(nse, since, on)
+        nse, rows, error = _list_market(since, on)
+        if error:
+            logger.warning("[discovery.insider] market list not read, one more try in %d s: %s",
+                           _LIST_RETRY_WAIT_S, error)
+            _wait(_LIST_RETRY_WAIT_S)
+            summary["list_tries"] = 2
+            nse, rows, error = _list_market(since, on)
         if error:
             summary["error"] = error
         else:
             listed: dict[str, dict] = {}
             for row in rows:
-                if str(row.get("symbol") or "").strip():
-                    listed.setdefault(insider_id(row), row)
+                listed.setdefault(insider_id(row), row)
             summary["listed"] = len(listed)
             filings = {i: old[i] for i in listed if i in old}
             todo = [i for i in listed if i not in filings]

@@ -88,8 +88,8 @@ chapters:
         - "A change no ratio converts, such as a demerger, names the stock. When the price moved 10% or more that session, the sessions before it are hidden; a smaller move is read through."
     check:
       - q: One of the six signals has no data this week. What happens?
-        a: It is left out, the other weights are scaled up to fill its share, and the result names it as dark. A dark signal adds no error by itself, so the job can read ok with a signal dark; only an unreadable insider list adds one.
-        source: "core/discovery/screen.py::run_screen · core/discovery/signals.py::compute_signals"
+        a: It is left out, the other weights are scaled up to fill its share, and the result names it as dark. The job then reads partial, and the watchdog tells the owner which signal and why as soon as the job ends. An insider list that cannot be read is first asked for once more, 5 minutes later.
+        source: "core/discovery/screen.py::run_screen · core/discovery/signals.py::compute_signals · core/ops/watchdog/checks.py::discovery_signals_lit"
       - q: The surveillance report cannot be read. Are stocks rejected?
         a: No. The guard passes every stock and records one degraded check. The watchdog warns when that lasts through two weekly screens.
         source: "core/discovery/guards.py::apply_guards · core/ops/watchdog/checks.py::discovery_guard_sources"
@@ -261,8 +261,8 @@ asked:
     at: M6.2
     q: What happens when a signal or a guard goes dark?
     passages:
-      - {text: "A signal with no data is left out and named. A guard whose source is down passes every stock and records a degraded check. Neither adds an error by itself, so the job can read ok with a signal dark or a guard degraded. Only failing to read the insider filings' list adds an error, and then the job reads partial; a failed bulk and block fetch keeps the stale file and adds none.", source: "core/discovery/screen.py::run_screen · core/discovery/guards.py::apply_guards"}
-    note: "Backlog B-160: nothing tells the owner."
+      - {text: "A signal with no data is left out and named, the job reads partial, and the watchdog tells the owner as soon as it ends. A guard whose source is down passes every stock and records a degraded check: the job can still read ok, and the watchdog warns after two weekly screens. A failed bulk and block fetch keeps the stale file and adds no error.", source: "core/discovery/screen.py::run_screen · core/discovery/guards.py::apply_guards · core/ops/watchdog/checks.py::discovery_signals_lit"}
+    note: "Backlog B-160: a pledge row missing for a third of the shortlist still tells nobody."
   - id: m62-pledge
     at: M6.2
     q: What does the pledge guard do?

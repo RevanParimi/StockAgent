@@ -2,6 +2,8 @@
 
 ## Now
 
+- **PR-027 in progress** (23 Dec, `1223-0009-p2`; light; [resume](evidence/PR-027-resume.md)): holdings that fall together, recorded
+  only, built and Opus-checked (7 findings fixed). **Uncommitted on `main`.** Owed: Opus check of the fixes, full suite, acceptance.
 - **FIX-070 accepted** (22 Dec, `1222-0811-p9`; [review](evidence/FIX-070-review.md)), merged as `16a4f066`; **push pending**
   (00:10 window), wanted live before **Sat 26 Dec 12:30**. NSE's insider list is asked once more after 5 minutes; a screen ranked without a
   signal makes the job `partial` and tells you once. The first 06:30 after the deploy names the 18 Dec screen. Watch `FIX-070-W1`.

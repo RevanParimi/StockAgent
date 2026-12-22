@@ -418,3 +418,8 @@ paused or removed, they wait with it:
   removed the send, so the failed 16 Nov mail has nothing left to repair. What B-7 warned of
   stands and the owner accepted it: with SA-007's bucket not set up, no copy of the paper book
   exists outside the Railway volume.
+
+- **B-327** (23 Dec 2026): a late review run for a past day (`run-advisor?review_date=`, a manual
+  review) writes today's book as that day's active-share row (`active_share.write_day`; the value
+  point and the autopilot refuse such a day). The shadow trades nothing. From PR-027's Opus check.
+  Promote when a past-dated row is seen in production, or before the rule is switched on.

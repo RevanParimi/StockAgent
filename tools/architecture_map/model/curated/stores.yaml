@@ -78,6 +78,13 @@
   writers: [M5.4]
   readers: [M5.7]
   code: ["core/portfolio/store.py::PortfolioStore.load_active_share"]
+- id: S.together
+  name: Holdings that move together
+  path: data/portfolio/<user>/holdings_together.jsonl
+  holds: the book as a set of bets, and each buy candidate's group share, per review day
+  writers: [M5.4]
+  readers: [M5.7]
+  code: ["core/portfolio/store.py::PortfolioStore.load_together"]
 - id: S.shelf
   name: The shelf
   path: data/discovery/shelf.json and shelf_events.jsonl

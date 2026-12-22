@@ -64,7 +64,7 @@ M5 Portfolio: advise, trade on paper, keep the books, show the result
 ├── 5.1 Post-review pipeline ... the second half of the 16:30 run, one pass per account
 ├── 5.2 Advisor ................ decide(): one verdict for one holding, a pure function
 ├── 5.3 Autopilot .............. books the verdicts at the session's close, in a fixed order
-├── 5.4 Money rules ............ sizing, deployment, index parking (FLOOR-1), active share (FLOOR-2), costs
+├── 5.4 Money rules ............ sizing, deployment, index parking (FLOOR-1), active share (FLOOR-2), holdings together (PR-027), costs
 ├── 5.5 Cases and exit rules ... why we own it; the evidence rule and its shadow
 ├── 5.6 Integrity guards ....... corporate actions, reconcile, identity, the managed list
 ├── 5.7 Results ................ value history, weekly scorecard, executable prices
@@ -131,6 +131,7 @@ account on 2 Dec **[M]**; growth is an estimate from rows a day times bytes a ro
 | `exit_shadow.jsonl` | both exit rules' verdicts for a holding on a day | scorecard, results | 167 rows, 21 dates | 5 MB |
 | `value_history.jsonl` | one equity point a review day (value, cash, `capital_in`, optional `parked`, `at_cost`) | performance page, Nifty comparison | 95 points | trimmed at 400 |
 | `executable_prices.jsonl` | a trade's booked close against the next real open (PR-016) | scorecard | 59 rows to 25 Nov; **written only by the Sunday review** | small |
+| `holdings_together.jsonl` (+ `.lock`) | how the holdings move together, one row a review day; recorded only (PR-027) | weekly scorecard | new with PR-027 | about one row a day |
 | `explanations.jsonl` | the plain words of one trade (`txn:<id>`) or one review (`review:<date>`) | screens, alerts | 70 rows | small |
 | `cases/<SYMBOL>.jsonl` (+ `.lock`) | one version of an investment case; never edited | exit evidence, explanations | 30 files, 48 versions (1 version in 19 files, 2 in 6, 3 in 3, 4 in 2) | small |
 | `digests/<date>.json` | the day's digest: holdings with plain words, trades, deployment record | morning brief, screens | 95 files, 0.46 MB | 1 to 3 MB |

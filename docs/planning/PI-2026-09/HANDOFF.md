@@ -2,8 +2,9 @@
 
 ## Now
 
-- **PR-027 in progress** (23 Dec, `1223-0009-p2`; light; [resume](evidence/PR-027-resume.md)): holdings that fall together, recorded
-  only, built and Opus-checked (7 findings fixed). **Uncommitted on `main`.** Owed: Opus check of the fixes, full suite, acceptance.
+- **PR-027 done** (23 Dec, `1223-0114-p3`; light; [receipt](evidence/PR-027-implementation.md)): each review day records how the
+  holdings move together and two Sunday scorecard lines say it; **no rule acts**. Opus-checked twice; **push pending** with FIX-070.
+  Watches `PR-027-W1` (27 Dec), `PR-027-R1` (8 weeks, then you decide on a rule).
 - **FIX-070 accepted** (22 Dec, `1222-0811-p9`; [review](evidence/FIX-070-review.md)), merged as `16a4f066`; **push pending**
   (00:10 window), wanted live before **Sat 26 Dec 12:30**. NSE's insider list is asked once more after 5 minutes; a screen ranked without a
   signal makes the job `partial` and tells you once. The first 06:30 after the deploy names the 18 Dec screen. Watch `FIX-070-W1`.
@@ -15,8 +16,8 @@
   FIX-070 (one deploy). Deals kept from more than a week ago are left out of the ranking, NSE is asked once more after 5 minutes, and a
   failed read is named in the job. On 26 Dec either the deals are fresh or you are told. Watch `FIX-071-W1`, read with `FIX-070-W1`.
 - **Order:** PAPER-2, PAPER-3, **HARNESS-27** (records by script), **HARNESS-28** (one code lookup), EFF-50 (now with a third arm:
-  Opus plans, Sonnet builds), HARNESS-23, MODEL-2, then **PR-027**, **PR-028** (promoted by you), then the older queue. Until 06:20 the paper waits and
-  HARNESS-27 and 28 wait for it, so **PR-027 is next**.
+  Opus plans, Sonnet builds), HARNESS-23, MODEL-2, then **PR-027** (done), **PR-028** (promoted by you), then the older queue. Until 06:20 the paper waits and
+  HARNESS-27 and 28 wait for it, so **PR-028 is next**.
 - **14 production watches read and filed** (22 Dec; each receipt's last section): 11 passed, PR-014-R1 and PR-047-S1 read
   (keep option A alone, provisional), **FIX-043-W1 failed** its written rule on the generic path (B-316, probably the rule).
   Freed: **MODEL-1**, **PR-044** (first step: drop Parallel from the search shadow), **PR-020**, **PR-032** (run its bench

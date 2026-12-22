@@ -239,6 +239,20 @@ def _no_market_cap_read(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _no_index_read_for_holdings_together(monkeypatch):
+    """PR-027: the portfolio run's holdings-together record reads the NIFTY 50's
+    closes from Yahoo, a network read. The suite's runs read no index (the row's
+    `nifty_move` is null) unless a test answers
+    `core.portfolio.together.nifty_returns` itself."""
+    import pandas as pd
+
+    from core.portfolio import together as _together
+
+    monkeypatch.setattr(_together, "nifty_returns",
+                        lambda sessions: pd.Series(float("nan"), index=sessions))
+
+
+@pytest.fixture(autouse=True)
 def _surveillance_all_clear(monkeypatch):
     """SA-049: every autopilot buy that opens a position (a SWITCH buy leg, an
     idle-cash buy) reads NSE's surveillance report, which is the NSE archive

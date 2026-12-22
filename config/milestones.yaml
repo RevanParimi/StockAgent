@@ -902,6 +902,26 @@ watches:
     deadline: 2026-12-29
     action: "STATE pending_production_checks, row FIX-068-W1, has the check and the pass rule."
 
+  - id: PR-027-W1
+    story: PR-027
+    title: "The holdings-together row is written after each review and the Sunday scorecard shows its two lines"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-23
+    due: 2026-12-27
+    deadline: 2027-01-04
+    action: "STATE pending_production_checks, row PR-027-W1, has the check and the pass rule."
+
+  - id: PR-027-R1
+    story: PR-027
+    title: "8 weeks of holdings-together rows: flagged buys beside unflagged, then the owner decides on a rule"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-23
+    due: 2027-02-22
+    deadline: 2027-03-08
+    action: "STATE pending_production_checks, row PR-027-R1, has the check and the pass rule."
+
   - id: FIX-071-W1
     story: FIX-071
     title: "The first Saturday screen after the deploy ranks on fresh bulk and block deals, or the job and one notice name them"

@@ -2818,6 +2818,18 @@ never above the regime's own share, the index as FLOOR-1 allows. The weekly
 scorecard's line "Active share (shadow)" shows the target, the book and the
 last read.
 
+### Holdings that move together (PR-027)
+
+`core/portfolio/together.py` records each review day how the holdings moved
+together over 60 sessions of NSE closes (splits and bonuses converted; a stock
+with under 30 returns left out and named): the number of separate bets (the
+diversification ratio squared), the groups whose average correlation is 0.5 or
+more with their share of total equity, and the book's move for a 1% move of the
+NIFTY 50. Each buy candidate is flagged when its group would pass 40% of equity.
+It is recorded only, in `holdings_together.jsonl`, and shown as two weekly
+scorecard lines; a rule that stops a buy needs the owner's word after 8 weeks of
+rows.
+
 ### A guest book
 
 A second paper portfolio, on an account of its own, that trades by the main

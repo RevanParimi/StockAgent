@@ -655,6 +655,46 @@ least four weeks of rows (production check `FLOOR-2-S1`).
 row: the target starts at 40%; at it the book would hold ₹4,00,000 in stocks,
 ₹5,90,000 in the index and ₹10,000 in cash. (`test_active_share_floor2.py`.)
 
+### Holdings that move together (PR-027)
+
+[together.py](../core/portfolio/together.py). The caps look at one stock and one
+sector at a time, so stocks in different sectors can still fall on the same day.
+**Recorded only: nothing is bought, sold or sized on it.** Each review day,
+after the day's trades, the pipeline writes one row a portfolio with holdings to
+`data/portfolio/<user>/holdings_together.jsonl`; a re-run of a day adds nothing,
+and a day whose prices cannot be read writes no row.
+
+- **Prices:** NSE's daily closes of the last 60 sessions up to the review day,
+  splits and bonuses converted (the screen's price view). A stock with under 30
+  daily returns is left out and named.
+- **Separate bets:** the diversification ratio squared, weighted by value.
+  Identical holdings read 1; unrelated, equal ones read their number.
+- **Groups:** stocks merged while the average correlation between two groups is
+  0.5 or more. A group's share is of total equity, cash and index units included.
+- **Nifty pull:** the stocks' beta to the NIFTY 50 over the same sessions, the
+  index units held at 1 and cash at 0.
+- **Candidates:** each stock bought or topped up that day (the day's autopilot
+  BUY rows in the ledger, so a re-run reads the same), added in ledger order to
+  the book as it was before the day's buys, so two buys that make a group
+  together are seen; then each shelf idea not held, and not sold by the autopilot
+  that day, at one new position's budget, against the book after them (only for a
+  book the autopilot can buy for, section 8). Flagged when the group the candidate itself moves
+  with is above 40% of total equity with it; the row keeps that group's share
+  with and without it.
+- **A late run for a past day writes no row:** the book it would read is today's.
+- **The weekly scorecard** shows two lines from the last row it covers, "Moving
+  together" and "Moves with the Nifty", and names the flagged candidates of the
+  rows it covers. A week's last session is reviewed on the next trading day, after
+  that week's report, so each report starts after the previous week's last row.
+
+A rule that stops a buy needs the owner's word, after 8 weeks of rows with the
+flagged buys' results beside the unflagged ones.
+
+**Example.** ₹10,00,000 of equity, two holdings that move together worth
+₹3,00,000. A third like them bought for ₹80,000 makes their group 38%: not
+flagged. A candidate asking for ₹1,10,000 would make it 41%: flagged.
+(`test_together_pr027.py`.)
+
 ## 8. Idempotency, locking and crash safety
 
 **Gating.** The autopilot does nothing unless all three hold:

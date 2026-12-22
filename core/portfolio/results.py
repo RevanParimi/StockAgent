@@ -1004,7 +1004,9 @@ def build_row(*, week: Week, txns: Iterable, points: Iterable[dict],
               conviction_scorecards: Iterable[dict] | None = None,
               active_share_rows: Iterable[dict] | None = None,
               shadow_shelf_rows: Iterable[dict] | None = None,
-              refusal_cost: Callable[[date], dict | None] | None = None) -> dict:
+              refusal_cost: Callable[[date], dict | None] | None = None,
+              together_rows: Iterable[dict] | None = None,
+              together_after: str | None = None) -> dict:
     """The scorecard row for `week` from the user's own ledgers. Facts dated
     after the week are ignored, so a late rebuild describes the week as it was.
     `stock_close_on(symbol, day)` values the holdings that arrived without
@@ -1049,7 +1051,13 @@ def build_row(*, week: Week, txns: Iterable, points: Iterable[dict],
     ending on the month's first Sunday, the row gains `refusal_cost`: what
     each refusal rule kept out of the book did next, beside the ideas bought
     (core/portfolio/refusal_cost.py). A report: it changes no decision. A
-    failure there leaves the block out and is logged."""
+    failure there leaves the block out and is logged.
+
+    PR-027: with `together_rows` (the user's rows), the row gains `together`:
+    how the holdings moved together on the last row, and the buy candidates of
+    the rows after `together_after` (the previous week's last row) that would
+    have raised a group above the line (core/portfolio/together.py). Recorded
+    only: it changes no decision."""
     end = week.sunday
     txns = [t for t in txns if (_day(t.date) or date.max) <= end]
     points = [p for p in points if (_day(p.get("date")) or date.max) <= end]
@@ -1172,6 +1180,11 @@ def build_row(*, week: Week, txns: Iterable, points: Iterable[dict],
         block = share_block(active_share_rows, week.monday, end)
         if block is not None:
             row["active_share"] = block
+    if together_rows is not None:
+        from core.portfolio.together import scorecard_block as together_block
+        block = together_block(together_rows, week.monday, end, after=together_after)
+        if block is not None:
+            row["together"] = block
     row = _rounded(row)
     row["lines"] = scorecard_lines(row)
     return row
@@ -1455,6 +1468,12 @@ def scorecard_lines(row: dict) -> list[dict]:
     if floor.get("min_holdings"):
         text += f" Aimed for: at least {floor['min_holdings']} holdings."
     lines.append({"kind": "line", "label": "Breadth", "text": text})
+    if row.get("together"):                  # PR-027, recorded only
+        from core.portfolio.together import nifty_text, together_text
+        lines.append({"kind": "line", "label": "Moving together",
+                      "text": together_text(row["together"])})
+        lines.append({"kind": "line", "label": "Moves with the Nifty",
+                      "text": nifty_text(row["together"])})
     hp = row["holding_period"]
     if hp["closed"] and hp["median_sessions"] is not None:
         text = (f"Positions closed this week were held a median of "
@@ -1632,6 +1651,14 @@ def _refusal_cost(store, on: date, panel_on, corp_actions, close_on) -> dict | N
         close_on=close_on)
 
 
+def _together_after(scorecards: list[dict], week: Week) -> str | None:
+    """PR-027: the date of the last holdings-together row the previous week's
+    scorecard showed, None when it showed none."""
+    previous = week_of(week.monday - timedelta(days=7)).key
+    return next(((r.get("together") or {}).get("date") for r in scorecards
+                 if r.get("week") == previous), None)
+
+
 def weekly_scorecard(user_id: str, on: date, *, store=None, audit_store=None,
                      close_on: Callable[[date], float] | None = None,
                      today: date | None = None,
@@ -1695,6 +1722,8 @@ def weekly_scorecard(user_id: str, on: date, *, store=None, audit_store=None,
         stock_series_on=stock_series_on or stock_series_fn(),
         executable_rows=executable_rows,
         active_share_rows=store.load_active_share(),
+        together_rows=store.load_together(),
+        together_after=_together_after(scorecards, week),
         # PR-018: the dive grades are kept for the default user alone
         # (idea_lanes), so only that user's rows carry the conviction check.
         conviction_scorecards=(scorecards

@@ -2068,6 +2068,7 @@
     "core/portfolio/reconcile.py",
     "core/portfolio/sizing.py",
     "core/portfolio/store.py",
+    "core/portfolio/together.py",
     "services/data/fetchers/corporate_events.py",
     "services/data/fetchers/surveillance.py",
     "services/data/verdict_store.py",
@@ -2076,7 +2077,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 746,
+   "lines": 758,
    "owner": "M5.1",
    "path": "core/portfolio/pipeline.py"
   },
@@ -2154,11 +2155,12 @@
     "core/portfolio/refusal_cost.py",
     "core/portfolio/sizing.py",
     "core/portfolio/store.py",
+    "core/portfolio/together.py",
     "services/data/fetchers/corporate_events.py",
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py"
    ],
-   "lines": 1715,
+   "lines": 1744,
    "owner": "M5.7",
    "path": "core/portfolio/results.py"
   },
@@ -2194,9 +2196,25 @@
     "services/data/stores/record_archive.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 756,
+   "lines": 793,
    "owner": "M5",
    "path": "core/portfolio/store.py"
+  },
+  {
+   "imports": [
+    "core/audit/benchmark.py",
+    "core/config/settings/__init__.py",
+    "core/discovery/price_view.py",
+    "core/portfolio/deployment.py",
+    "core/portfolio/parking.py",
+    "core/portfolio/sizing.py",
+    "services/data/fetchers/corporate_action_list.py",
+    "services/data/stores/eod_store.py",
+    "src/backend/shared/data/fetchers/symbol_resolver.py"
+   ],
+   "lines": 415,
+   "owner": "M5.4",
+   "path": "core/portfolio/together.py"
   },
   {
    "imports": [
@@ -8357,7 +8375,8 @@
       "core/portfolio/parking.py::rebalance",
       "core/portfolio/parking.py::fund",
       "core/portfolio/active_share.py::step",
-      "core/portfolio/active_share.py::write_day"
+      "core/portfolio/active_share.py::write_day",
+      "core/portfolio/together.py::write_day"
      ],
      "config": [
       "autopilot.deploy_idle_cash",
@@ -8377,6 +8396,7 @@
       "core/portfolio/deployment.py",
       "core/portfolio/parking.py",
       "core/portfolio/active_share.py",
+      "core/portfolio/together.py",
       "core/portfolio/costs.py"
      ],
      "id": "M5.4",
@@ -8477,6 +8497,30 @@
        "text": "The active share, in shadow (FLOOR-2; portfolio.active_share_shadow; trades nothing)"
       },
       {
+       "children": [
+        {
+         "children": [],
+         "text": "each review day, over 60 sessions of daily returns (splits converted)"
+        },
+        {
+         "children": [],
+         "text": "separate bets (diversification ratio squared); groups whose average\ncorrelation is 0.5 or more; the book's move for a 1% NIFTY 50 move",
+         "then": true
+        },
+        {
+         "children": [],
+         "text": "each buy candidate: would its group pass 40% of total equity?",
+         "then": true
+        },
+        {
+         "children": [],
+         "text": "one row a review day; the weekly scorecard shows two lines",
+         "then": true
+        }
+       ],
+       "text": "Holdings that move together (PR-027; recorded only, no rule acts)"
+      },
+      {
        "children": [],
        "text": "Sizing: every weight is a share of TOTAL equity (holdings at market + the\nparked units + cash)"
       },
@@ -8491,9 +8535,10 @@
       "core/portfolio/costs.py",
       "core/portfolio/deployment.py",
       "core/portfolio/parking.py",
-      "core/portfolio/sizing.py"
+      "core/portfolio/sizing.py",
+      "core/portfolio/together.py"
      ],
-     "summary": "sizing, deployment, idle cash in the index, the active share (shadow), costs"
+     "summary": "sizing, deployment, idle cash in the index, the active share (shadow), holdings that move together (recorded), costs"
     },
     {
      "code": [
@@ -12004,7 +12049,7 @@
   ]
  },
  "stamp": {
-  "commit": "e8996a4aec4754023bff8fe779fd4df846d933f0",
+  "commit": "a7deeb5cc8e4a46b996d8d6b68a2d234e194f4df",
   "uncommitted_code": true
  },
  "stores": [
@@ -12203,6 +12248,21 @@
    "id": "S.active_share",
    "name": "Active-share shadow",
    "path": "data/portfolio/<user>/active_share_shadow.jsonl",
+   "readers": [
+    "M5.7"
+   ],
+   "writers": [
+    "M5.4"
+   ]
+  },
+  {
+   "code": [
+    "core/portfolio/store.py::PortfolioStore.load_together"
+   ],
+   "holds": "the book as a set of bets, and each buy candidate's group share, per review day",
+   "id": "S.together",
+   "name": "Holdings that move together",
+   "path": "data/portfolio/<user>/holdings_together.jsonl",
    "readers": [
     "M5.7"
    ],

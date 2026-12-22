@@ -229,6 +229,7 @@ def run_post_review_pipeline(review_date: date, guests: bool = False) -> dict:
         return mcaps[key]
 
     reads = guest_reads.GuestReads() if guests else None      # FRESH-1
+    together_prices = None            # PR-027: read once, for every portfolio
     for user_id in users:
         store = PortfolioStore(user_id=user_id)
         # Step 1 — corp-action sync BEFORE any advisor rule (invariant).
@@ -590,6 +591,17 @@ def run_post_review_pipeline(review_date: date, guests: bool = False) -> dict:
             active_share.write_day(store, store.load(), closes, review_date)
         except Exception as exc:
             logger.warning("[portfolio_pipeline] active-share shadow failed for %s "
+                           "(non-fatal): %s", user_id, exc)
+
+        # PR-027: how the holdings move together, and which buy candidates would
+        # raise a group above the line. Recorded after the trades; it trades nothing.
+        try:
+            from core.portfolio import together
+            together_prices = together_prices or together.Reader(review_date)
+            together.write_day(store, store.load(), dict(closes), review_date,
+                               reader=together_prices, ideas=shelf_index.values())
+        except Exception as exc:
+            logger.warning("[portfolio_pipeline] holdings-together record failed for %s "
                            "(non-fatal): %s", user_id, exc)
 
         # Step 3.6 — ledger ⇄ portfolio reconciliation (AUD-006, detect+alert).

@@ -3158,6 +3158,14 @@
       "fields": {
         "production_verification_plan": "The first Saturday screen after the deploy: insider_buying not in dark_signals, or the run's outcome and one alert name it."
       }
+    },
+    {
+      "id": "PR-027",
+      "moved": "2026-12-22",
+      "fields": {
+        "scope_note": "Promoted by the owner 22 Dec 2026 (\"Yes go ahead\"), after the paper order and EFF-50; PR-027 first. Both only measure and record at first; no rule acts without the owner. Was: Paused until its start condition is met and the owner promotes it (edge roadmap, stage 5). Starts when: the book has held 10 or more stocks for 4 weeks.",
+        "sequencing_note": "Edge roadmap, stage 5."
+      }
     }
   ]
 }

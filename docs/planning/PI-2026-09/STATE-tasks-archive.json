@@ -3151,6 +3151,13 @@
       "fields": {
         "production_verification_plan": "After the deploy: the new warnings seen in app_logs in the first two days are read once; each is noise or a B-nn."
       }
+    },
+    {
+      "id": "FIX-070",
+      "moved": "2026-12-22",
+      "fields": {
+        "production_verification_plan": "The first Saturday screen after the deploy: insider_buying not in dark_signals, or the run's outcome and one alert name it."
+      }
     }
   ]
 }

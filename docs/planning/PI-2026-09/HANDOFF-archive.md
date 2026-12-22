@@ -13,6 +13,14 @@ this file, directly below the line that ends this note.
   chat shows the real reversion prior. Pushed (`dae3501`; deploy not yet checked); watch `FIX-067-W1` (2 subscriptions, both accepted).
 - **Inbox of 18 Dec filed (1218-2016-p4, records only):** **HARNESS-23** (on-demand model bench; not before EFF-50 is done) and **PAPER-1** (paper draft; beside the queue).
 
+## Moved 22 Dec 2026 with FIX-070's acceptance (the resume link is now plain text: the file is deleted on acceptance)
+
+- **FIX-070 built, review required** (22 Dec, `1222-0712-p8`; [receipt](evidence/FIX-070.md), resume file (removed)): on
+  `story/FIX-070` (`bab12bbd`), not merged. The insider list is asked once more after 5 minutes; a screen ranked without a signal makes
+  the job `partial` and tells you once. Suite: one map browser test failed under load and passes alone (B-83), so a full PASS is owed.
+  Next: a fresh review on Opus, merge, push. Wanted live before **Sat 26 Dec 12:30**.
+- **`FIX-036-W1` passed** (22 Dec; [review](evidence/FIX-036-review.md)), closed.
+
 ## Moved 22 Dec 2026 with FIX-068's acceptance (the resume link is now plain text: the file is deleted on acceptance)
 
 - **FIX-068 in progress** (21-22 Dec, `1221-1041-p5`, `1221-1129-p6`, `1222-0003-p3`, `1222-0140-p4`, light; [receipt](evidence/FIX-068.md), resume file (removed)): parts 1-4 done:

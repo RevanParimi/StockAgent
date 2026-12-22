@@ -1041,6 +1041,16 @@ watches:
     deadline: 2026-12-29
     action: "STATE pending_production_checks, row FIX-068-W1, has the check and the pass rule."
 
+  - id: FIX-070-W1
+    story: FIX-070
+    title: "The first Saturday screen after the deploy ranks insider_buying, or the job and one notice name it"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-23
+    due: 2026-12-26
+    deadline: 2027-01-04
+    action: "STATE pending_production_checks, row FIX-070-W1, has the check and the pass rule."
+
   - id: FIX-069-W1
     story: FIX-069
     title: "The sign-in address limit counts the visitor (Railway's X-Real-IP), and a client's own value does not move it"

@@ -1,17 +1,15 @@
-# Current handoff - 2026-12-22 (FIX-070 built: review it next)
+# Current handoff - 2026-12-22 (FIX-070 accepted: PAPER-2 next)
 
 ## Now
 
-- **FIX-070 built, review required** (22 Dec, `1222-0712-p8`; [receipt](evidence/FIX-070.md), [resume](evidence/FIX-070-resume.md)): on
-  `story/FIX-070` (`bab12bbd`), not merged. The insider list is asked once more after 5 minutes; a screen ranked without a signal makes
-  the job `partial` and tells you once. Suite: one map browser test failed under load and passes alone (B-83), so a full PASS is owed.
-  Next: a fresh review on Opus, merge, push. Wanted live before **Sat 26 Dec 12:30**.
-- **`FIX-036-W1` passed** (22 Dec; [review](evidence/FIX-036-review.md)), closed.
+- **FIX-070 accepted** (22 Dec, `1222-0811-p9`; [review](evidence/FIX-070-review.md)), merged as `16a4f066`; **push pending**
+  (00:10 window), wanted live before **Sat 26 Dec 12:30**. NSE's insider list is asked once more after 5 minutes; a screen ranked without a
+  signal makes the job `partial` and tells you once. The first 06:30 after the deploy names the 18 Dec screen. Watch `FIX-070-W1`.
 - **PAPER-4 done** (22 Dec, `1222-0601-p6`; [receipt](evidence/PAPER-4.md)): first draft of sections 1-4 and 9 in `paper/draft/` for you to read
   (checkpoint C9). Prior work suggests **H1 may show no difference** (arm B only *says* who wrote it).
-- **PAPER-2 in progress** ([receipt](evidence/PAPER-2.md), [resume](evidence/PAPER-2-resume.md)): OSF version 3 holds the **seed only**; no draw.
-  **Needs you: file amendment 1b** (`paper/prereg/AMENDMENT-1b-PASTE.txt`, now with item (8); use this text). A narrow third check is owed
-  before the pilot. **Order** (owner, 21 Dec): PAPER-2, PAPER-3, FIX-068, EFF-50, PAPER-4, FIX-070, HARNESS-23. Next: **FIX-070**.
+- **PAPER-2 goes on, next** ([receipt](evidence/PAPER-2.md), [resume](evidence/PAPER-2-resume.md)): amendment 1b is on OSF (your inbox line,
+  22 Dec). First the narrow third Opus check, then the draw and 40 pilot reviews. **Order** (owner, 21 Dec): PAPER-2, PAPER-3, EFF-50, HARNESS-23,
+  then **MODEL-2** (new, your inbox 22 Dec: the 5.6 bench; its pass rule and cost come to you before any paid run).
 - **FIX-068 done** (22 Dec, `1222-0420-p5`; [receipt](evidence/FIX-068.md)): errors once swallowed in silence now warn
   (type only) on the portfolio, audit, IPO and API paths; watch `FIX-068-W1` (from 24 Dec). Part 5 push pending.
 - **FIX-069 accepted** (21 Dec; [review](evidence/FIX-069-review.md)): the sign-in limit counts `X-Real-IP`. **In production it holds** (22 Dec:

@@ -18,6 +18,6 @@ run **on account a** ("On A", its limit was reset; resets again Thu 24 Dec), "ju
 
 No failing tests.
 
-**Also (owner "Go", 22 Dec 19:25):** a read-only bug hunt on account a (tmux `-L audit`, Opus 5.6, $15 now): buy path and position size, report
-`/home/coder/project/audit/money-logic-2026-12-22.md`, session id `audit/session-id`. After 23:10 continue it (`claude -p --resume`), then file
+**Also (owner "Go", 22 Dec 19:25):** a read-only bug hunt on account a (tmux `-L audit`, Opus 5.6, no cap: owner 22 Dec): all money logic, report
+`/home/coder/project/audit/money-logic-2026-12-22.md`, session id `audit/session-id`. When it ends, check its findings, then file
 its findings in BACKLOG.

@@ -1,22 +1,22 @@
-# FIX-071 resume (autopilot 1222-2118-p6, 22 Dec 21:40 IST)
+# FIX-071 resume
 
-**Done:** code and tests, uncommitted in the checkout on `main`. Decisions and results: [FIX-071.md](FIX-071.md). No failing test.
+**State:** built and committed on `story/FIX-071` (`a2e409c1`, one commit on `e8996a4a`), **review required**. Nothing uncommitted.
+A fresh session (Opus) that did not implement reviews the diff and the code itself: `git diff main...story/FIX-071`.
 
-**Uncommitted:** `services/data/fetchers/bulk_block.py` (docstring, 72, 201-214, 227-280, 288-338), `nse_client.py` (32-35),
-`core/discovery/{__init__ (107-115), insider, screen, ipo_tracker}.py`, `tests/unit/test_deal_cache_age_fix071.py` (new),
-`test_bulk_block_fix039.py`, `test_discovery_fetchers.py`.
+**What it does:** the bulk and block deals are read for the four weeks that end on the run day; kept deals more than a week old leave the
+signal dark; the report is asked once more after 300 s; a refresh that failed twice is in the run's `errors` (job `partial`).
 
-**Next, in order:**
-1. `git switch -c story/FIX-071` (the diff comes along). Read the whole diff.
-2. Living docs, same commit: TECHNICAL_DESIGN about 3727-3740 (screen) and 4229-4231 (IPO tracker); M2-data 270; M6-discovery 164
-   and the failure table about 296; CODEBASE; Atlas `M2.yaml` 274-276 and `M6.yaml` 264 ("a failed bulk and block fetch ... adds no
-   error" is now wrong); `config/milestones.yaml` action of `discovery_signals_lit` (deals asked twice, dark once over a week old);
-   guide 06-Z (add the deals); BACKLOG B-310 (deals now asked twice; action list and IPO lists still once).
-3. `python tools/architecture_map/model/generate.py`, rebuild both map pages (docs/architecture-map/README.md), broad-except guard (stage the
-   new test first), watches, KT docs, handoff size.
-4. Commit on the branch; `autopilot.sh proof main..HEAD`; guarded full suite. The paper reviews (`tmux -L replay`, `q1`) hold the
-   suite lock until 23:10, maybe 23:55; the 00:10 push runs a suite too: not beside either.
-5. Receipt complete, `review_required`, records on `main`. Fresh review next; live before Sat 26 Dec 12:30.
+**Where:** `services/data/fetchers/bulk_block.py` (`_fetch_window`, `refresh_bulk_block`, `usable_bulk_block`);
+`services/data/fetchers/nse_client.py` (`RETRY_WAIT_S`); `core/discovery/{__init__,screen,ipo_tracker,insider}.py`.
+Tests: `tests/unit/test_deal_cache_age_fix071.py`, `test_bulk_block_fix039.py`, `test_discovery_fetchers.py`.
 
-**On acceptance:** watch `FIX-071-W1`, the first Saturday run after the deploy: `tries`, `window` and `refresh_error` in
-`data/market_cache/bulk_block.json`; the deals fresh, or the run and one notice name them.
+**Failing tests:** none. On this commit: the suite's main step (10,918 passed, 5 skipped, 1 xfailed in 14 min; peak anon 1,106 MB, no process left behind), the fix proof and seven guards pass. **The suite's browser
+step has not run** (27 min; the paper reviews hold the suite lock from 21:52 to 23:10, maybe 23:55).
+
+**Next step:** the fresh review now (reading needs no suite). Then both steps, `guarded_suite.py`, once `q1` pauses (23:10 to 23:55) and
+not beside the 00:10 push. Accepted: merge to main, push in the 00:10-06:20 window. Wanted live before **Sat 26 Dec 12:30**.
+
+**To weigh:** a cache exactly 7 days old is read (22 of 29 days), so 12 Dec would still have ranked on it; 8 days is dark.
+
+**On acceptance:** watch `FIX-071-W1` (STATE and `config/milestones.yaml`), the first Saturday run after the deploy: `tries`, `window`,
+`refresh_error` in `data/market_cache/bulk_block.json`; the deals fresh, or the run and one notice name them. Guide 06-AA's last line. Delete this file.

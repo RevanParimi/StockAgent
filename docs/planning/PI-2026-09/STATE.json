@@ -10,7 +10,7 @@
   },
   "active_task": "FIX-071",
   "next_task": "FIX-071",
-  "next_phase": "FIX-071 in progress (decision path; wanted live before Sat 26 Dec 12:30 IST): code and tests are done and uncommitted in the checkout; docs, map, proof and full suite owed (evidence/FIX-071-resume.md), then a fresh review. No suite before the PAPER-2 reviews pause at 23:10, nor beside the 00:10 push. FIRST phase after 06:20: set PAPER-2 in_progress and take it first (evidence/PAPER-2-resume.md). FIX-070 push pending (00:10 window), then watch FIX-070-W1. HANDOFF Now.",
+  "next_phase": "FIX-071 review required (decision path; wanted live before Sat 26 Dec 12:30 IST): fresh review of story/FIX-071 (a2e409c1) now; the full suite, both steps, once the PAPER-2 reviews pause (23:10, maybe 23:55), not beside the 00:10 push; then merge and push in the window. FIRST phase after 06:20: set PAPER-2 in_progress and take it first (evidence/PAPER-2-resume.md). FIX-070 push pending (00:10 window), then watch FIX-070-W1. HANDOFF Now.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-068-W1", "story": "FIX-068", "due_ist": "two days after the deploy that carries part 5 (304c31e5; the 00:10 window of Tue 22 Dec at the earliest): from Thu 24 Dec 2026; deadline Tue 29 Dec 2026", "status": "pending", "check": "Read-only, counts only (evidence/FIX-068.md): production's app_logs WARNING rows since that deploy whose message contains 'swallowed' and 'carried on', grouped by the bracketed place and the error type, with a count a day (no other text printed). Pass: each group is read as noise or filed as a B-nn, and no place writes more than 50 a day. Fail (a flood): a FIX card narrowing that handler.", "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/FIX-068.md (a 'Production' section) and STATE/HANDOFF"},
@@ -2438,7 +2438,7 @@
       "points": 2,
       "priority": "P2",
       "scope": "planned",
-      "status": "in_progress",
+      "status": "review_required",
       "origin": "B-204, promoted 22 Dec 2026: the bulk-deal refresh failed on 12 and 19 Dec (FIX-039-W1). Filed by autopilot 1222-1947-p5. Named the next task, ahead of PR-027, at the owner's word (22 Dec, 'Ya then go ahead'): wanted before Sat 26 Dec 12:30 IST.",
       "depends_on": [],
       "lane": "decision path",
@@ -7127,6 +7127,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-22", "event": "FIX-071 IMPLEMENTED -> review_required (autopilot 1222-2132-p7): story/FIX-071 at a2e409c1; docs, map, guards and proof done, suite main step passed; the browser step is owed to the fresh review (the paper reviews hold the suite lock)."},
     {
       "date": "2026-12-22",
       "event": "FIX-071 (autopilot 1222-2118-p6): code and tests built, handed over at the context budget; the deals must cover three quarters of the four weeks to the run day (a cache over a week old is dark), one more try after 5 minutes, a failed refresh is in the run's errors; diff uncommitted, docs, map, proof and suite owed."

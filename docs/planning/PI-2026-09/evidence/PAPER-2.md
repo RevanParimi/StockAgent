@@ -46,3 +46,15 @@ File amendment 1b (`paper/prereg/AMENDMENT-1b-draft.md`, pool list `pool-list-20
 ## Not done
 Draw, planting, survivor checks, the 40 pilot reviews, amendment 2, spend and minutes per review for the pilot (card "Done when" 1-4).
 Accepted without a fresh-session review once it is finished (light lane); nothing is deployed. Base revision: `e70509a4`.
+
+## Phase 3 (autopilot `1222-0856-p10`, Sonnet 5.6, 22 Dec): third check, fixes, the marker and the draw
+
+**Third narrow Opus check (checker, xhigh)** of `harden`, `run_review`'s limit rule, SIGINT and the new tests: no High. Fixed, each with a test seen failing first: (M1) a review another model ran was `ok`: the session now gets the full ID (`claude-opus-5-6` or `claude-sonnet-5-6`) and fails unless only it ran, with nothing unpriced; (M2) an unreadable cost read as "nothing paid" made a free stop, repeated for ever; (M3) a paid API failure never counted as a try: every second one on a slot is now a failed try (`runs/api_failures.jsonl`); (L2) CLI version and folder in the ledger row; (L3) `Workflow` denied; (L4) a transcript with no tool list is not clean; plus tests for mutations that survived.
+**Fourth narrow check** of that diff: accept, one Medium (both tries of a slot gone in one outage) and three Lows (two untested lines; an unreadable cost on a stop counted $0): all fixed with tests; **the checker accepted the final diff.** 183 tests green.
+Left open: L1 (run `item_copy` on all 10 items before the drive; a patch that never applies would read as a stop), L5, L6 (`killed.jsonl` outside the spend stop); a reviewer that starts a subagent on another model fails M1 after being paid for.
+
+**Trials on CLI 2.1.354, Opus 5.6** [M]: arm A $0.73, 7 calls, 5.9 min with setup; arm D $0.58, 6 calls, 0.7 min. Both "changes requested", `reachable` empty, nothing outside the copy, only `claude-opus-5-6` ran. No Sonnet 5.6 review has run yet.
+
+**Draw** [M]: the regenerated pool list is byte for byte the filed one (72 changes, `502c23dc...`); `expt.py` and `lanes.json` match their filed hashes; the seed is the SHA-256 of the registered PDF (`047120d1...aeb96`). `AMENDMENT-1-FILED` created; `experiment/draw.json` holds 10 pilot changes, 20 controls, 42 left. Pilot: `539d33b7 7e2fc177 e6539794 38eab508 b6744a60 8ef6c9b2 90344418 2455495b 0ef12853 407d8e54`; class cycle: look-ahead, gate-not-binding, swallowed-error, stale-price, boundary-unit, wrong-instrument.
+
+**For the planting step (not written yet):** `b6744a60` and `2455495b` predate the guarded suite; most others' own guard has `--only` but not today's box-wide lock constant. So the driver must hold the box's suite lock itself (or run today's guard on the copy), and no survivor suite may overlap the runner's pre-push suite (00:10-06:20 IST).

@@ -8,8 +8,8 @@
 - **PAPER-4 done** (22 Dec, `1222-0601-p6`; [receipt](evidence/PAPER-4.md)): first draft of sections 1-4 and 9 in `paper/draft/` for you to read
   (checkpoint C9). Prior work suggests **H1 may show no difference** (arm B only *says* who wrote it).
 - **PAPER-2 goes on, next** ([receipt](evidence/PAPER-2.md), [resume](evidence/PAPER-2-resume.md)): **planting is running** (tmux
-  `planting`, account b; no full suite beside it). First item `P01`. A false "caught" (the map guard) was fixed. Next: reviews driver,
-  receipt digests, 40 pilot reviews, amendment 2. The run's registered end is **11 Jan**.
+  `planting`, account b; no full suite beside it; one item, `P01`, at 13:18). The reviews driver is built and Opus-checked. Next: the
+  40 pilot reviews once there are 10 items, then amendment 2 (yours to post). The run's registered end is **11 Jan**.
   **Order** (owner, 21 Dec): PAPER-2, PAPER-3, EFF-50, HARNESS-23, then **MODEL-2** (your inbox 22 Dec: the 5.6 bench; its pass rule
   and cost come to you before any paid run).
 - **FIX-068 done** (22 Dec, `1222-0420-p5`; [receipt](evidence/FIX-068.md)): errors once swallowed in silence now warn

@@ -90,3 +90,25 @@ Opus checks (xhigh): round 1 changes requested (2), round 2 changes requested (c
 **Open before the 40 reviews:** light changes' receipts carry a digest of their own diff, which a plant breaks and a control matches (`7e2fc177` pilot, `08b571ff` main; REVIEW.md step 1 tells a reviewer to verify it). Remove or neutralise it the same way for every item, planted and control.
 
 **For amendment 2, changes since PAPER-1 added by this phase:** the plant's commit carries the regenerated map; reviews hold the suite lock, do not start 23:10-06:20 IST, and are told to run tests with pytest.
+
+## Phase 6 (autopilot `1222-1257-p3`, Sonnet 5.6, 22 Dec 13:00): the reviews driver, and receipts without their digests
+
+**Built** (outside git, `experiment/`): `reviews.py` (`run [--max N]`, `status`): `expt.drive` over `expt.slots(items, SEED)` into the one ledger, stop $285.
+It refuses beside a planting driver, unless all 10 items are the ledger's survivors with their keys, and on another account than a begun item's.
+Before a paid review it copies each item still to run, under the box's locks. `live.py`: `neutral_patch` takes diff digests out of the lines a change adds to
+`docs/planning/` records, for every item and every arm, planted or control; commit hashes and code stay; a killed review carries its cost out.
+
+**Dry run over the 72 pool changes** [M]: 20 changes touched, 38 lines, all patches still apply. Besides diff digests it also takes a few file, data and image
+digests and one deploy id (`86b75224`, `3f9d46d2`), the same for planted and control.
+
+**Opus check (checker, xhigh), two rounds.** First: changes requested. Medium: one record outside the `.md` receipts still quoted a digest (`90a747ff`,
+number 50 of the draw); a killed review's cost never reached the ledger; the preflight copied without the suite lock, on every start, and could leave copies
+behind; arms of one item could split across accounts; the tests passed 17 of 23 wrong versions. All fixed, each with a test seen failing. Second, narrow:
+**accept**, one Low (a stop signal during the preflight's delete left a partial copy), fixed with a test seen failing; the checker said that needs no
+further round. Four tests it named were added after it. **316 experiment tests pass.** No review has been run and nothing was paid by this phase.
+
+**For amendment 2 (changes since PAPER-1, added):** reviewers see planning records with diff digests replaced by `(digest omitted)`; **a finding about an
+omitted digest counts neither as a catch nor as a false alarm** (the project's review rules tell a reviewer to verify the digest: 1 of 10 pilot changes and 6
+of 20 controls are touched). **For PAPER-3:** killed reviews' costs are now ledger rows, so do not add `runs/killed.jsonl` to the spend again.
+
+**Planting at 13:18 IST** [M]: one survivor (`P01`), the second item (`7e2fc177`, gate-not-binding) in its survivor check.

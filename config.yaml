@@ -218,6 +218,7 @@ watchdog:
       rl_daily_review: [outside_sources_working]
       ipo_deep_dive: [outside_sources_working]
       bhavcopy_daily_sync: [outside_sources_working]
+      discovery_weekly: [discovery_signals_lit]
 
 # SA-042: the outside witness for missed jobs (core/ops/witness.py). Each job
 # named under `checks` pings Healthchecks.io (owner decision D1) at its start
@@ -839,7 +840,7 @@ discovery:
     bulk_block: 0.15             # same-side bulk/block net accumulation over 4wks
     high_52wk_rs: 0.10           # 52wk-high proximity + 3m relative strength
     insider_buying: 0.10         # promoter + director open-market net buying, NSE insider filings
-  insider_window_days: 28        # insider_buying reads every company's filings over this window
+  insider_window_days: 28        # insider_buying reads every company's filings over this window; an unread list is asked once more after 5 minutes
   insider_max_documents: 600     # new filing documents read a run; more -> signal unavailable that week
 
   # -- Stage-2 IPO / new-listing tracker (Compass Phase C, spec §6.2) --------

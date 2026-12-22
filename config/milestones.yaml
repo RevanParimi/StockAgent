@@ -367,6 +367,21 @@ invariants:
       name or column fails the same way as an outage.
     docs: docs/TECHNICAL_DESIGN.md
 
+  - id: discovery_signals_lit
+    kind: invariant
+    title: "The weekly screen ranked on every signal"
+    check: discovery_signals_lit
+    action: >
+      The newest weekly screen left out a signal it could not compute and gave
+      its weight to the others, so that week's picks, shelf ideas and paper
+      buys rest on fewer signals. Nothing to do on your side for one screen:
+      the next Saturday run (12:30) reads everything again. insider_buying is
+      NSE's insider-trade list, asked twice, 5 minutes apart; bulk_block is
+      NSE's bulk and block deals; the rest need only the price files. Dark in
+      two screens in a row: open a fix. The job's own record is
+      last_runs.discovery_weekly in GET /scheduler/status.
+    docs: docs/TECHNICAL_DESIGN.md
+
   - id: sector_keys_named
     kind: invariant
     title: "Every shelf idea and holding has a named sector key"

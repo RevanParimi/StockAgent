@@ -829,9 +829,8 @@ _GUARD_DARK_EFFECT = {
 }
 
 
-def _screen_records() -> list[dict]:
-    """Seam for tests — the persisted screens that ran the guards (a
-    non-empty shortlist), oldest first."""
+def _read_screens() -> list[dict]:
+    """Every persisted screen that can be read, oldest first."""
     from core.config import settings
     out = []
     for path in (Path(settings.DISCOVERY_DATA_DIR) / "screens").glob("*_screen.json"):
@@ -840,9 +839,14 @@ def _screen_records() -> list[dict]:
         except (OSError, ValueError) as exc:
             logger.warning("[watchdog] screen %s unreadable: %s", path.name, exc)
             continue
-        if isinstance(rec, dict) and rec.get("shortlist_size") and rec.get("screen_date"):
+        if isinstance(rec, dict) and rec.get("screen_date"):
             out.append(rec)
     return sorted(out, key=lambda r: str(r["screen_date"]))
+
+
+def _screen_records() -> list[dict]:
+    """The screens that ran the guards (a non-empty shortlist), oldest first."""
+    return [r for r in _read_screens() if r.get("shortlist_size")]
 
 
 @check("discovery_guard_sources")
@@ -888,6 +892,56 @@ def discovery_guard_sources() -> CheckResult:
         "; ".join(f"{s} dark in every screen from {d} to {latest}: {_GUARD_DARK_EFFECT[s]}"
                   for s, d in sorted(long_dark.items())) + ".",
         evidence)
+
+
+# ---------------------------------------------------------------------------
+# FIX-070 — the discovery screen ranks on every signal it is built for
+# ---------------------------------------------------------------------------
+
+# Longer than the week between two screens: each dark screen is a new subject
+# and is told at once, so the reminder is only for one that nothing replaced.
+_SIGNAL_REPEAT_DAYS = 14
+
+
+@check("discovery_signals_lit")
+def discovery_signals_lit() -> CheckResult:
+    """Pending while the newest screen ranked without one of its signals: the
+    other signals took its weight, so the week's picks differ and nothing else
+    says why. Each dark signal is named with its reason and the first screen
+    of its dark run. It runs right after the weekly discovery job (config.yaml
+    `watchdog.degradation.after_job`); every dark screen is told once and the
+    first full one closes it. A screen of an empty price store
+    (`universe_size` 0) ranked nothing and names no signal: the one before it
+    is judged. Example: NSE's insider list was unreadable on 12 and 19 Dec
+    2026; the screens of 11 and 18 Dec are each told on their Saturday."""
+    from core.discovery.signals import dark_lines
+
+    screens = [r for r in _read_screens() if r.get("universe_size")]
+    if not screens:
+        return CheckResult("satisfied", "No screen has ranked a stock yet.")
+    newest = screens[-1]
+    day = str(newest["screen_date"])
+    dark = list(newest.get("dark_signals") or [])
+    if not dark:
+        return CheckResult("satisfied", f"The screen of {day} ranked on every signal.",
+                           {"latest_screen": day})
+    dark_since: dict[str, str] = {}
+    for name in dark:
+        for rec in reversed(screens):
+            if name not in (rec.get("dark_signals") or []):
+                break
+            dark_since[name] = str(rec["screen_date"])
+    named = "; ".join(
+        line + (f", as in every screen since {dark_since[name]}" if dark_since[name] != day else "")
+        for name, line in zip(dark, dark_lines(dark, newest.get("degraded_checks"))))
+    if newest.get("shortlist_size"):
+        detail = (f"The screen of {day} ranked without {named}. The other signals took "
+                  f"{'its' if len(dark) == 1 else 'their'} weight.")
+    else:
+        detail = f"The screen of {day} ranked no stock, every signal was dark: {named}."
+    return CheckResult("pending", detail, {"latest_screen": day, "dark_since": dark_since},
+                       repeat_days=_SIGNAL_REPEAT_DAYS, speak_when_new=True,
+                       subjects=tuple(f"{name} {day}" for name in dark))
 
 
 # ---------------------------------------------------------------------------

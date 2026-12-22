@@ -709,6 +709,7 @@ def insider_env(tmp_path, monkeypatch):
     env = {"nse": _market()}
     monkeypatch.setattr(ins, "_make_nse", lambda: env["nse"])
     monkeypatch.setattr(ins, "_close_nse", lambda n: None)
+    monkeypatch.setattr(ins, "_wait", lambda seconds: None)
     return env
 
 

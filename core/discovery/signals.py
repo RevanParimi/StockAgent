@@ -108,6 +108,17 @@ def sig_insider_buying(window: pd.DataFrame, insider_cache: dict | None) -> pd.S
     return net_by_symbol(insider_cache, symbols)
 
 
+def dark_lines(dark_signals: list[str] | None, checks: list[str] | None) -> list[str]:
+    """Each dark signal with why, from the screen's checks (`<signal>: <why>`):
+    "insider_buying (341 of 567 filings unread)". One no check explains (too
+    little price history) is its name alone."""
+    out = []
+    for name in dark_signals or []:
+        why = [c.split(": ", 1)[1] for c in checks or [] if c.startswith(f"{name}: ")]
+        out.append(f"{name} ({'; '.join(why)})" if why else name)
+    return out
+
+
 def compute_signals(
     window: pd.DataFrame, universe: list[str], bulk_cache: dict | None,
     insider_cache: dict | None = None,

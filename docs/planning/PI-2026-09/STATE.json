@@ -10,7 +10,7 @@
   },
   "active_task": "PAPER-2",
   "next_task": "PAPER-2",
-  "next_phase": "PAPER-2 (light) goes on. Read evidence/PAPER-2-resume.md. plant.py runs in tmux -L replay session `planting`: if it still runs, wait on its PID, run no full suite beside it. At 10 survivors start the 40 pilot reviews (reviews.py, built and checked), then amendment 2 and PAPER-3's estimate. FIX-070 push pending (00:10 window), wanted live before Sat 26 Dec 12:30 IST; then watch FIX-070-W1. HANDOFF Now.",
+  "next_phase": "PAPER-2 (light) goes on. Read evidence/PAPER-2-resume.md. The 40 pilot reviews run by themselves on account a (tmux -L replay, session q1; 8 done at 19:46 IST): wait on the driver's PID, no full suite beside it. When it pauses at 23:10 set PAPER-2 blocked until 06:20 so stories run; after 40, score, then fill amendment 2. FIX-070 push pending (00:10 window), wanted live before Sat 26 Dec 12:30 IST; then watch FIX-070-W1. HANDOFF Now.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-068-W1", "story": "FIX-068", "due_ist": "two days after the deploy that carries part 5 (304c31e5; the 00:10 window of Tue 22 Dec at the earliest): from Thu 24 Dec 2026; deadline Tue 29 Dec 2026", "status": "pending", "check": "Read-only, counts only (evidence/FIX-068.md): production's app_logs WARNING rows since that deploy whose message contains 'swallowed' and 'carried on', grouped by the bracketed place and the error type, with a count a day (no other text printed). Pass: each group is read as noise or filed as a B-nn, and no place writes more than 50 a day. Fail (a flood): a FIX card narrowing that handler.", "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/FIX-068.md (a 'Production' section) and STATE/HANDOFF"},
@@ -7147,6 +7147,10 @@
     }
   ],
   "history": [
+    {
+      "date": "2026-12-22",
+      "event": "PAPER-2 phase 7 (autopilot 1222-1320-p4): 10 items planted (14 attempts: 10 survivors, 3 no site, 1 unclear); the 40 pilot reviews started on account a at the owner's word; amendment 2 drafted (reviewers 5.6); a read-only bug hunt of the money code filed as B-314."
+    },
     {
       "date": "2026-12-22",
       "event": "PAPER-2 phase 6 (autopilot 1222-1257-p3, Sonnet 5.6): reviews driver built, diff digests taken out of what reviewers read (outside git); Opus check found 5 Medium, fixed, then accepted; 316 tests; planting runs."

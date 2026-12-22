@@ -112,3 +112,15 @@ omitted digest counts neither as a catch nor as a false alarm** (the project's r
 of 20 controls are touched). **For PAPER-3:** killed reviews' costs are now ledger rows, so do not add `runs/killed.jsonl` to the spend again.
 
 **Planting at 13:18 IST** [M]: one survivor (`P01`), the second item (`7e2fc177`, gate-not-binding) in its survivor check.
+
+## Phase 7 (autopilot `1222-1320-p4`, Sonnet 5.6, then Opus 5.6 from 19:40, 22 Dec 13:20): items ready, the reviews started
+
+**Planting ended 18:48 IST** [M]: 14 attempts, 10 survivors (`P01`-`P10`), 3 no site, 1 unclear, $3.01. No experiment code was changed by this phase, so no Opus check of code is owed.
+
+**Reviews** started 18:48 on **account a** (owner: "On A, but just make sure you are not overstepping on account b autopilot run"). At 19:46: 8 of 40 recorded, all `ok`, 1.0 to 13.9 min. The first Sonnet 5.6 review ran on that model alone.
+
+**Decided by the owner:** reviewers and judge are 5.6 although all 72 changes were built by 5.5 models (49 Opus, 23 Sonnet, from their Co-Authored-By lines); amendment 2 states it as a limitation. Use is reported in tokens by kind and model, dollars only in the final statistics (draft section 4.4 and amendment 2 changed). The split is in `autopilot/logs/harness.db`; the ledger holds one total only.
+
+**Found:** no runner exists for the blind judge (`expt.judge_prompt` only), and the pilot's "each scored" needs one. Review rows carry no `kind`: count them by `arm`.
+
+**Beside it, at the owner's word:** a read-only bug hunt on account a (B-314).

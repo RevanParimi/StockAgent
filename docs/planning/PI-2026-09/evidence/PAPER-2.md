@@ -72,3 +72,21 @@ Left open: L1 (run `item_copy` on all 10 items before the drive; a patch that ne
 
 **For amendment 2 (changes since PAPER-1):** witness before the suites; suites without proxy variables, with an empty HOME; a harness failure is its own outcome `failed`; sessions start 06:20-23:00 IST, checks 06:20-20:30; 38eab508 (PORT-UI-2) has no card, its commit subject is used. For PAPER-3: d82cd537 is in the pool and edits the test guard itself.
 
+
+## Phase 5 (autopilot `1222-1124-p2`, Sonnet 5.6, 22 Dec 11:25): the first planting run, and two faults it showed
+
+**First paid planting session** [M]: 539d33b7, class look-ahead, `planted`, witness differs, $0.27, 6 calls, 2.0 min, Sonnet 5.6 only (account b). The plant: a witness ping carries a later run's status word. **Survivor check:** recorded `caught` at 11:51, after 25 min (two main suites of about 12 min, one baseline rerun).
+
+**Fault 1 (the measurement): the "catch" was the architecture-map guard.** Its only failure was `test_the_real_repository_passes_the_guard`: `model.json` said `witness.py` had 234 lines, not 237. Every plant that added a line would have been "caught" by it, so survivors would have been only plants that keep each file's length. Fixed in `plant.py` (`refresh_map`): the plant's commit carries the regenerated map, as any builder's does. The row is kept as `voided`, not deleted.
+**Opus check of the first version: changes requested, High.** The generator stamps the commit and a clean-or-dirty flag into the map, so only planted items would have carried a stamp pointing at no commit (visible in `diff.patch`, arm D). Also: two main-pool changes where the generator fails with no plant (`eb980ed7`, `eee641d3`) would have become false "no site", and the refusal read stderr while the generator writes to stdout. Now: regenerate only when `check.py` passes on the unplanted change and fails on the plant, at the item's parent (the stamp a builder leaves), with both streams in the refusal.
+
+**Fault 2: a review did not take the box's suite lock** (left open in phase 4). `live.take_locks` now holds it for the whole review, under a neutral name (a reviewer who runs the guard sees it); no review starts 23:10-06:20 IST (the runner's push needs the box) or after the registered cutoff, checked again after any wait; a lock that cannot be taken is a stop at $0, not a try; the CLI version is read after the wait. `SYSTEM` tells the reviewer to run tests with pytest, not the guard.
+Opus checks (xhigh): round 1 changes requested (2), round 2 changes requested (cutoff passed during the wait; tests hung at night), round 3 accept, one Low (CLI version) fixed with a test after it and not seen again by the checker.
+
+**After both fixes** [M]: the same plant, checked again, is a **survivor** (12:56 IST: main and browser steps pass), item `P01`; its patches were rebuilt without a new paid session (`experiment/redo_first_plant_2026-12-22.py`). The item was compared with the unplanted change: the code, and one number in each of the three map files. The page recount was widened after the last check to replace a file's whole row (imports too), with a test seen failing first; the checker said that needs no further round. 288 experiment tests pass. The full planting run started at 12:23 IST (tmux `-L replay`, session `planting`).
+
+**Accepted gap, stated:** the estimate in `EXPERIMENT-CARD.md` section 7 leaves out the quiet hours (30% of a day: about 80 h of reviews is about 4.8 days, not 3.3) [E].
+
+**Open before the 40 reviews:** light changes' receipts carry a digest of their own diff, which a plant breaks and a control matches (`7e2fc177` pilot, `08b571ff` main; REVIEW.md step 1 tells a reviewer to verify it). Remove or neutralise it the same way for every item, planted and control.
+
+**For amendment 2, changes since PAPER-1 added by this phase:** the plant's commit carries the regenerated map; reviews hold the suite lock, do not start 23:10-06:20 IST, and are told to run tests with pytest.

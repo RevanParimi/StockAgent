@@ -10,7 +10,7 @@
   },
   "active_task": "PR-028",
   "next_task": "PR-028",
-  "next_phase": "PR-028 in progress (decision path): designed, no code yet; build it from evidence/PR-028-resume.md on story/PR-028, then a fresh review. FIRST phase after 06:20: set PAPER-2 in_progress and take it first (evidence/PAPER-2-resume.md). FIX-070 and FIX-071 are live (01:14 push); PR-027 (cbbb1f5, pushed 04:18) waited for CI at 04:23: read its CI, deploy and /health. Then watches FIX-070-W1, FIX-071-W1, PR-027-W1. HANDOFF Now.",
+  "next_phase": "PR-028 in progress (decision path): code and 49 tests written, UNCOMMITTED on the main checkout. Finish it from evidence/PR-028-resume.md: git switch -c story/PR-028, self-review, documents and map, evidence for X, full suite, commit, review_required; then a fresh review. FIRST phase after 06:20: set PAPER-2 in_progress and take it first (evidence/PAPER-2-resume.md), leaving PR-028's files alone. PR-027 is live (CI green, health ok). Read c485cb6's CI and deploy. Watches FIX-070-W1, FIX-071-W1, PR-027-W1. HANDOFF Now.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "PR-027-W1", "story": "PR-027", "due_ist": "after the first Sunday scorecard that follows the deploy carrying PR-027: Sun 27 Dec 2026 from 18:00 if it deploys on 23 Dec; deadline Mon 4 Jan 2027", "status": "pending", "check": "Read-only (evidence/PR-027-implementation.md, 'Production verification'): the primary's holdings_together.jsonl, the portfolio_pipeline log and the week's scorecard. Pass: one row per review day since the deploy, checks empty (or only named price gaps), book.measured near the holdings held, nifty_move a number, and the scorecard shows 'Moving together' and 'Moves with the Nifty'. Fail: no row, or 'holdings-together record failed' in the logs.", "trigger": "The first continue after Sun 27 Dec 2026 18:00 IST.", "record_in": "docs/planning/PI-2026-09/evidence/PR-027-implementation.md and STATE/HANDOFF"},
@@ -7125,6 +7125,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-23", "event": "PR-028 (autopilot 1223-0509-p5): code and 49 tests written, uncommitted; handed over at the context budget; documents, map, evidence for X, the full suite and the commit are owed."},
     {"date": "2026-12-23", "event": "PR-028 (autopilot 1223-0418-p4): in progress; the design is settled in its receipt (build sheet), no product code written; handed over at the context budget."},
     {"date": "2026-12-23", "event": "PR-027 DONE (autopilot 1223-0114-p3, Sonnet 5.6, light; built in 1223-0009-p2): holdings that fall together, recorded only; Opus 5.6 check's findings fixed and checked again; accepted without a fresh-session review; push pending (00:10 window)."},
     {"date": "2026-12-23", "event": "PR-027 (autopilot 1223-0009-p2, Sonnet 5.6): built, record only; Opus check's 7 findings fixed; handed over at the context budget before the full suite; diff uncommitted on main."},

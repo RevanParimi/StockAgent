@@ -1,7 +1,8 @@
 # PR-028 — implementation receipt
 
-**Status: in progress.** Designed in autopilot `1223-0418-p4` (23 Dec 2026, Opus 5.6), handed over at the context
-budget with **no product code written**. The build sheet below is what the next session builds.
+**Status: in progress.** Designed in autopilot `1223-0418-p4`, code and tests written in `1223-0509-p5` (both 23 Dec
+2026, Opus 5.6); each handed over at the context budget. The product diff is **uncommitted**; documents, the map, the
+evidence for X and the full suite are owed. The finishing session self-reviews the whole diff.
 
 **Lane: decision path** (card and STATE): once the owner switches it on, it stops purchases. Off by default, so
 nothing it does today changes a trade. Build on `story/PR-028`, stop at `review_required`; a fresh session reviews.
@@ -81,3 +82,30 @@ the book peaks at ₹11.0 L and falls to ₹9.9 L: "book 10.0% below its peak of
 - BACKLOG: the value history keeps 400 points (`retention._split_value_lines`), so a peak older than that is lost and a
   long fall would read shorter. About 110 points now.
 - At acceptance: watches `PR-028-W1` (first review and Sunday line) and `PR-028-R1` (8 weeks of rows, then the owner).
+
+## Built (`1223-0509-p5`, base `c485cb62`)
+
+As the build sheet says, with these settled while building:
+
+- **A second stop counts its own fall.** The fall that must be half recovered is the deepest since that stop began,
+  not since the peak. Otherwise a book that fell 30% and hovers at 10% would start and stop buying each day.
+- **Closes of holdings added earlier are read before the portfolio's lock** (`arrival_closes`), since they may be
+  network reads; under the lock only what was read is used.
+- **`deployment.Breadth` has a second new field**, `loss_limit_error`: a mistyped setting is one ERROR line per book
+  per run, not one per read of the settings.
+- **A shown fall is rounded down:** 9.996% under a 10% limit reads 9.9%, never "10.0%" with buying open.
+- **A point whose equity or `capital_in` is not a finite number is left out whole**, so its deposit is read at the next.
+- **The scorecard reads each day's recorded valuation**, taken after that day's trades; the digest's reading is before
+  them. A day within a trade's charges of the line can differ. Said in the code.
+- **The scorecard line's failure costs only the line.**
+
+**Found by the neighbouring tests and fixed:** a book the autopilot does not run for asked the network for the close of a
+holding added that day, which the run already had (`at_point` now takes the run's closes).
+
+**One existing test changed:** `test_d3_the_cooldown_comes_first_and_is_untouched` (FIX-025) asserted an empty run report;
+every run now carries its `loss_limit` row, so it asserts that this is the only key.
+
+**Tests run on this diff:** `test_loss_limit_pr028.py` 49 passed (the property test: 200 random books, limit on against
+off, every sale, switch purchase and top-up the same); with FIX-025's file 135 passed; SA-049, PR-009, the autopilot and
+pipeline files 157 passed. Before the last fix, on the scorecard, digest, explain, guest, FLOOR-1, FLOOR-2, PR-019 and
+PR-027 files: all passed but the two tests above. **Not run:** the full suite, the guards, the browser tests.

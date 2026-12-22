@@ -2,10 +2,11 @@
 
 ## Now
 
-- **PR-028 in progress** (23 Dec, `1223-0418-p4`; decision path; [resume](evidence/PR-028-resume.md)): a loss limit for the whole book,
-  off by default. Designed, **no code yet**, nothing uncommitted. Build it on `story/PR-028`, then a fresh review.
-- **Pushed 23 Dec:** 01:14 (FIX-070, FIX-071): Railway SUCCESS. 04:18 (`cbbb1f5`, PR-027): CI still running and the deploy waiting
-  for it at 04:23; the next session reads both and `/health`.
+- **PR-028 in progress** (23 Dec, `1223-0509-p5`; decision path; [resume](evidence/PR-028-resume.md)): a loss limit for the whole book,
+  off by default. **Code and 49 tests written, uncommitted in this checkout** (the resume lists the files; other phases leave them
+  alone). Owed: documents and map, the evidence for X, the full suite, the commit to `story/PR-028`, then a fresh review.
+- **Pushed 23 Dec:** 01:14 (FIX-070, FIX-071) and 04:18 (`cbbb1f5`, PR-027): CI green, Railway SUCCESS, `/health` ok at 05:10.
+  05:09 (`c485cb6`, records only): CI still running at 05:20, its deploy waits for it; the next session reads both.
 - **PR-027 done** (23 Dec, `1223-0114-p3`; light; [receipt](evidence/PR-027-implementation.md)): each review day records how the
   holdings move together and two Sunday scorecard lines say it; **no rule acts**. Opus-checked twice; pushed 04:18.
   Watches `PR-027-W1` (27 Dec), `PR-027-R1` (8 weeks, then you decide on a rule).

@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-22 (FIX-071 next; the paper reviews run by themselves)
+# Current handoff - 2026-12-22 (FIX-071 in progress; the paper reviews run by themselves)
 
 ## Now
 
@@ -9,8 +9,10 @@
   reviews by 20:46 (account a's limit, reset 21:50). They now run by themselves (tmux `q1`, from 21:52 on account a, pause 23:10);
   the first phase after 06:20 takes it first, restarts the driver if needed, scores after 40. They hold the one-suite lock while running.
   Run's registered end **11 Jan**. [PAPER-4](evidence/PAPER-4.md)'s draft waits for your read (`paper/draft/`, C9).
-- **Next: FIX-071** ([card](stories/FIX-071.md); your word, 22 Dec), before PR-027: a week-old deal cache is not ranked on. Wanted
-  live before **Sat 26 Dec 12:30** (build, fresh review, merge, then the 00:10 window of Sat 26 at the latest). Full suite after 23:10.
+- **FIX-071 in progress** ([receipt](evidence/FIX-071.md), [resume](evidence/FIX-071-resume.md); your word, 22 Dec), before PR-027. Code and
+  tests are done, **uncommitted in the checkout**; docs, map, proof and full suite owed, then a fresh review. Deals kept from more than a
+  week ago are left out of the ranking, NSE is asked once more after 5 minutes, and a failed read is named in the job. Wanted live before
+  **Sat 26 Dec 12:30** (the 00:10 window of Sat 26 at the latest). No suite before 23:10, nor beside the 00:10 push.
 - **Order:** PAPER-2, PAPER-3, **HARNESS-27** (records by script), **HARNESS-28** (one code lookup), EFF-50 (now with a third arm:
   Opus plans, Sonnet builds), HARNESS-23, MODEL-2, then **PR-027**, **PR-028** (promoted by you), then the older queue. FIX-071 (from B-204) goes first, above.
 - **14 production watches read and filed** (22 Dec; each receipt's last section): 11 passed, PR-014-R1 and PR-047-S1 read

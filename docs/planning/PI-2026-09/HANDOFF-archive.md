@@ -7,6 +7,14 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 23 Dec 2026 with FIX-071's acceptance (the resume link is now plain text: the file is deleted on acceptance)
+
+- **FIX-071 built, review required** ([receipt](evidence/FIX-071.md), resume file (removed); your word, 22 Dec), before
+  PR-027. On `story/FIX-071` (`a2e409c1`), not merged. Deals kept from more than a week ago are left out of the ranking, NSE is asked
+  once more after 5 minutes, and a failed read is named in the job. The suite's main step passes; **its browser step is owed** (the
+  reviews hold the lock until 23:10, maybe 23:55): the fresh review runs both steps, not beside the 00:10 push. Wanted live before
+  **Sat 26 Dec 12:30** (the 00:10 window of Sat 26 at the latest).
+
 ## Moved 22 Dec 2026 when the inbox and the watch reads were filed (1222-1947-p5), word for word
 
 - **PAPER-4 done** (22 Dec, `1222-0601-p6`; [receipt](evidence/PAPER-4.md)): first draft of sections 1-4 and 9 in `paper/draft/` for you to read

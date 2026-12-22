@@ -1,17 +1,18 @@
-# Current handoff - 2026-12-22 (inbox and watch reads filed: PAPER-2 goes on)
+# Current handoff - 2026-12-22 (FIX-071 next; the paper reviews run by themselves)
 
 ## Now
 
 - **FIX-070 accepted** (22 Dec, `1222-0811-p9`; [review](evidence/FIX-070-review.md)), merged as `16a4f066`; **push pending**
   (00:10 window), wanted live before **Sat 26 Dec 12:30**. NSE's insider list is asked once more after 5 minutes; a screen ranked without a
   signal makes the job `partial` and tells you once. The first 06:30 after the deploy names the 18 Dec screen. Watch `FIX-070-W1`.
-- **PAPER-2 goes on** ([receipt](evidence/PAPER-2.md), [resume](evidence/PAPER-2-resume.md)): **the 40 pilot reviews run**
-  on account a (tmux `q1`; no full suite beside them; no review starts 23:10-06:20, when b takes stories). Then scoring and
-  amendment 2 (drafted; yours to post). The run's registered end is **11 Jan**. Bug hunt of the money code: B-314, after the paper.
-  [PAPER-4](evidence/PAPER-4.md)'s first draft of sections 1-4 and 9 waits for your read (`paper/draft/`, checkpoint C9).
+- **PAPER-2 blocked until after 06:20** ([receipt](evidence/PAPER-2.md), [resume](evidence/PAPER-2-resume.md)): 15 of 40 pilot
+  reviews by 20:46 (account a's limit, reset 21:50). They now run by themselves (tmux `q1`, from 21:52 on account a, pause 23:10);
+  the first phase after 06:20 takes it first, restarts the driver if needed, scores after 40. They hold the one-suite lock while running.
+  Run's registered end **11 Jan**. [PAPER-4](evidence/PAPER-4.md)'s draft waits for your read (`paper/draft/`, C9).
+- **Next: FIX-071** ([card](stories/FIX-071.md); your word, 22 Dec), before PR-027: a week-old deal cache is not ranked on. Wanted
+  live before **Sat 26 Dec 12:30** (build, fresh review, merge, then the 00:10 window of Sat 26 at the latest). Full suite after 23:10.
 - **Order:** PAPER-2, PAPER-3, **HARNESS-27** (records by script), **HARNESS-28** (one code lookup), EFF-50 (now with a third arm:
-  Opus plans, Sonnet builds), HARNESS-23, MODEL-2, then **PR-027**, **PR-028** (promoted by you), **FIX-071** (stale deal cache,
-  from B-204), then the older queue.
+  Opus plans, Sonnet builds), HARNESS-23, MODEL-2, then **PR-027**, **PR-028** (promoted by you), then the older queue. FIX-071 (from B-204) goes first, above.
 - **14 production watches read and filed** (22 Dec; each receipt's last section): 11 passed, PR-014-R1 and PR-047-S1 read
   (keep option A alone, provisional), **FIX-043-W1 failed** its written rule on the generic path (B-316, probably the rule).
   Freed: **MODEL-1**, **PR-044** (first step: drop Parallel from the search shadow), **PR-020**, **PR-032** (run its bench

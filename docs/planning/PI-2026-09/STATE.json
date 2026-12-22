@@ -10,7 +10,7 @@
   },
   "active_task": "FIX-070",
   "next_task": "FIX-070",
-  "next_phase": "FIX-070 next (decision path). PAPER-4 done 22 Dec. PAPER-2 waits for the owner to file amendment 1b (now rules 1-8, paper/prereg/AMENDMENT-1b-PASTE.txt), then its third narrow Opus check (evidence/PAPER-2-resume.md). FIX-069-W1: the limit passed; open only for one real sign-in in the request log. HANDOFF 'Now'.",
+  "next_phase": "FIX-070 in progress (decision path, Opus): diagnosis and build sheet done, no code yet. Read evidence/FIX-070-resume.md, then the build sheet in evidence/FIX-070.md: branch story/FIX-070, tests first. Wanted live before Sat 26 Dec 12:30 IST. PAPER-2 waits for the owner to file amendment 1b (paper/prereg/AMENDMENT-1b-PASTE.txt), then its third narrow Opus check. HANDOFF 'Now'.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-068-W1", "story": "FIX-068", "due_ist": "two days after the deploy that carries part 5 (304c31e5; the 00:10 window of Tue 22 Dec at the earliest): from Thu 24 Dec 2026; deadline Tue 29 Dec 2026", "status": "pending", "check": "Read-only, counts only (evidence/FIX-068.md): production's app_logs WARNING rows since that deploy whose message contains 'swallowed' and 'carried on', grouped by the bracketed place and the error type, with a count a day (no other text printed). Pass: each group is read as noise or filed as a B-nn, and no place writes more than 50 a day. Fail (a flood): a FIX card narrowing that handler.", "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/FIX-068.md (a 'Production' section) and STATE/HANDOFF"},
@@ -234,15 +234,6 @@
       "check": "Read-only (evidence/PR-008-review.md, 'Production'): each brief's your_stocks lines against GET /events/{symbol} for its since day; no line repeated, and how many stories read on two mornings (B-75); the owner's and a member's briefs name only their own holdings, watchlist and cases; narration.source and its rejections; any medium or high event of a held stock stored after its brief that no brief showed (B-73); a held stock in a run's identity_skipped counted as no news (B-74). A miss becomes a BACKLOG entry, or a card if one account reads another's data.",
       "trigger": "The first continue after the fifth such brief (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9), or the owner reads guide 10-J.",
       "record_in": "docs/planning/PI-2026-09/evidence/PR-008-review.md (its 'Production' section) and STATE/HANDOFF"
-    },
-    {
-      "id": "FIX-036-W1",
-      "story": "FIX-036",
-      "due_ist": "the first Saturday discovery run after FIX-036's deploy (Sat 5 Dec if it deploys with the Sun 29 Nov 00:10 push), from about 14:00 IST; and the first weekday event feed after the deploy (18:30 IST)",
-      "status": "pending",
-      "check": "Read-only (evidence/FIX-036-review.md, 'Production'): the weekly cycle's insider_trades line shows failed 0 and complete true, and the screen file does not name insider_buying in dark_signals; or, if any failed, its failures and failure_examples name each kind (a refused address on an allowed NSE host is BACKLOG B-79's trigger). The event feed's runs.jsonl on the first weekday: disclosures_failed names no refused NSE archive document; any insider or ownership event stored more than a day after its published_at that the 16:30 exit review counted is named. A miss becomes a BACKLOG entry, or a card if the screen still ranks without the signal or a filing is read from another host.",
-      "trigger": "The first continue after that Saturday run (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9), or the owner reads guide 06-U.",
-      "record_in": "docs/planning/PI-2026-09/evidence/FIX-036-review.md (its 'Production' section) and STATE/HANDOFF"
     },
     {
       "id": "LOG-2-W4",
@@ -2670,12 +2661,12 @@
       "points": 2,
       "priority": "P2",
       "scope": "planned",
-      "status": "todo",
+      "status": "in_progress",
       "origin": "B-160's promote condition, met (screens of 12 and 19 Dec); evening triage 19 Dec 2026. After FIX-068.",
       "depends_on": [],
       "lane": "decision_path",
       "review_lane": "decision path: what the weekly screen ranks; a fresh session reviews it",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-070.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
@@ -5200,8 +5191,8 @@
       "review_receipt": "docs/planning/PI-2026-09/evidence/FIX-036-review.md",
       "reviewed_revision": "407d8e5",
       "production_verification": {
-        "status": "pending_observation",
-        "evidence": "Deployed with 37c72a0 (the autopilot runner's push at 00:52 IST Sun 29 Nov 2026 after the full suite on that commit; Railway 7c201dcf SUCCESS; /health 200 at 01:46 IST; GitHub CI GREEN, run 46180814228; read by autopilot 1129-0052-p5). Accepted 28 Nov 2026 by its fresh review (autopilot 1128-2048-p6) for 407d8e5; merged into main as 92b50d6, not pushed (outside the window; next Sun 29 Nov 00:10 IST). After the deploy: FIX-036-W1, the first Saturday discovery run and the first weekday event feed."
+        "status": "verified",
+        "evidence": "Read 22 Dec 2026 (autopilot 1222-0702-p7, read-only): the run of 5 Dec listed 629 filings, read 102 now, 0 unread, 0 failed, complete; the screens of 1 and 4 Dec do not name insider_buying as dark. Event feed 30 Nov to 11 Dec, 20 runs: disclosures_failed empty, 0 documents failed. Late-stored insider events: KPITTECH, SOUTHBANK, ASAHIINDIA (low, neutral), DIVISLAB (medium, negative): none counted by the exit review. Deployed with 37c72a0 (the autopilot runner's push at 00:52 IST Sun 29 Nov 2026 after the full suite on that commit; Railway 7c201dcf SUCCESS; /health 200 at 01:46 IST; GitHub CI GREEN, run 46180814228; read by autopilot 1129-0052-p5). Accepted 28 Nov 2026 by its fresh review (autopilot 1128-2048-p6) for 407d8e5; merged into main as 92b50d6, not pushed (outside the window; next Sun 29 Nov 00:10 IST). After the deploy: FIX-036-W1, the first Saturday discovery run and the first weekday event feed."
       },
       "routed_findings": "Fresh review: low L1 and L2 to BACKLOG B-79 (a refused address in another form of an allowed host reads as a foreign host; the run warning counts only the documents asked). BACKLOG B-69 closed.",
       "blocked_reason": null,
@@ -7133,6 +7124,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-22", "event": "FIX-070 started (autopilot 1222-0702-p7, Opus 5.6 xhigh), handed over at its context budget with no code: 12 Dec's cause is 19 Dec's (NSE's insider list was not JSON at 12:30; its API answered again within 4 minutes on both days); both runs were recorded partial and nobody was told. Build sheet in evidence/FIX-070.md. FIX-036-W1 PASSED (evidence/FIX-036-review.md)."},
     {"date": "2026-12-22", "event": "PAPER-4 DONE (autopilot 1222-0601-p6, Sonnet 5.6 high; light, documents under paper/): sections 1-4 and 9 drafted, 31 references opened or their records checked; an Opus fresh read, 24 findings, all applied (not re-read). Amendment 1b gained item (8). FIX-069-W1 run: the sign-in limit holds with and without spoofed headers; a real sign-in not yet seen."},
     {"date": "2026-12-22", "event": "FIX-068 DONE (autopilot 1222-0420-p5, Sonnet 5.6 high; light, Opus check: no critical or high; two medium (a rate-limited Yahoo wrote a warning a stock; a test started the real forecast) and seven low, fixed): part 5, the 32 silent broad handlers in ui_data now warn with the error type only, once a call in loops; no outcome changed; baseline 60. Watch FIX-068-W1. Commit 304c31e5; push pending."},
     {"date": "2026-12-19", "event": "FIX-067 DONE (autopilot 1219-1146-p3, Sonnet 5.5 at high; light, Opus check: nothing to fix): push subscriptions only to the browsers' push services, the chat reads the stored reversion prior (display only), the app no longer says On after a refusal, the console mask covers every accepted host. Push pending. Watch FIX-067-W1. evidence/FIX-067.md."},

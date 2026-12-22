@@ -1,7 +1,11 @@
-# Current handoff - 2026-12-22 (PAPER-4 done; next: FIX-070)
+# Current handoff - 2026-12-22 (FIX-070 in progress: build it next)
 
 ## Now
 
+- **FIX-070 in progress** (22 Dec, `1222-0702-p7`; [receipt](evidence/FIX-070.md), [resume](evidence/FIX-070-resume.md)): cause found, **no code
+  yet**, nothing uncommitted. On 12 and 19 Dec NSE's insider list was unreadable at 12:30; its API was back within 4 minutes. Next: branch
+  `story/FIX-070`, tests first, from the receipt's build sheet. Wanted live before **Sat 26 Dec 12:30**.
+- **`FIX-036-W1` passed** (22 Dec; [review](evidence/FIX-036-review.md)), closed.
 - **PAPER-4 done** (22 Dec, `1222-0601-p6`; [receipt](evidence/PAPER-4.md)): first draft of sections 1-4 and 9 in `paper/draft/` for you to read
   (checkpoint C9). Prior work suggests **H1 may show no difference** (arm B only *says* who wrote it).
 - **PAPER-2 in progress** ([receipt](evidence/PAPER-2.md), [resume](evidence/PAPER-2-resume.md)): OSF version 3 holds the **seed only**; no draw.
@@ -17,7 +21,7 @@
 - **FRESH-1: the guest book is funded** (19 Dec; [receipt](evidence/FRESH-1.md)). `FRESH-1-R1` waits for its first buys:
   read from Mon 21 Dec after 20:00 IST.
 - **B-285 still open:** your book's first open after a deploy took 11.3 s on 18 Dec, with the fix live.
-- **Unread watches:** 31 past deadline on 22 Dec (B-307); the 20 Dec Sunday report is unread.
+- **Unread watches:** 30 past deadline on 22 Dec (B-307); the 20 Dec Sunday report is unread.
 
 - **EFF-50 planned again (part 10;** [resume](evidence/EFF-50-resume.md)**):** 39 runs left, about $343 (estimate), stop $1,029. The driver
   stopped at account a's limit (18 Dec 20:17 IST); tmux `bench-starter` (`-L replay`) starts it again after 23:10 and tonight's

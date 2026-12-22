@@ -149,3 +149,6 @@ insider or ownership event stored more than a day after its `published_at` that 
 counted is named.
 
 BACKLOG B-69 is closed by this acceptance.
+
+**`FIX-036-W1` passed.** Read 22 Dec 2026 (autopilot 1222-0702-p7, read-only): the run of 5 Dec listed 629 filings, read 102 now, 0 unread, 0 failed, complete; the screens of 1 and 4 Dec do not name insider_buying as dark. Event feed 30 Nov to 11 Dec, 20 runs: disclosures_failed empty, 0 documents failed. Late-stored insider events: KPITTECH, SOUTHBANK, ASAHIINDIA (low, neutral), DIVISLAB (medium, negative): none counted by the exit review. The screens of 11 and 18 Dec are dark for another reason: NSE's list itself was
+unreadable ([FIX-070](FIX-070.md)).

@@ -292,6 +292,18 @@ def test_a_screen_that_ranked_without_a_signal_is_pending(screens):
     assert res.evidence["dark_since"] == {"insider_buying": "2026-12-11"}
 
 
+def test_a_dark_run_starts_after_the_last_full_screen(screens):
+    """Production's history: dark on 20 and 27 Nov, full on 1 and 4 Dec, dark
+    again on 11 and 18 Dec. The run named is December's, not November's."""
+    for day in ("2026-11-20", "2026-11-27", "2026-12-11", "2026-12-18"):
+        screens(day, INSIDER, WHY)
+    screens("2026-12-01")
+    screens("2026-12-04")
+    res = C.run_check(ENTRY)
+    assert res.evidence["dark_since"] == {"insider_buying": "2026-12-11"}
+    assert "as in every screen since 2026-12-11" in res.detail
+
+
 def test_each_dark_signal_has_its_own_start(screens):
     screens("2026-12-04", ["bulk_block"], ["bulk_block: no deal cache"])
     screens("2026-12-11", ["bulk_block", "insider_buying"], ["bulk_block: no deal cache"])
@@ -372,6 +384,20 @@ def test_every_saturday_that_ranks_without_a_signal_is_told_once(
     assert len(about(hooked, ENTRY)) == 2
     mornings("2027-01-03", "2027-01-04")
     assert [e.kind.rsplit("_", 1)[1] for e in about(hooked, ENTRY)][2:] == ["resolved"]
+
+
+def test_a_notice_lost_after_the_job_is_told_the_next_morning(
+        box, screens, monkeypatch, tmp_path):  # noqa: F811
+    """A restart can lose the run after the job. The second dark screen is then
+    told at the next 06:30, though the first notice is only 7 days old."""
+    registry_of(monkeypatch, tmp_path, ENTRY)
+    screens("2026-12-18", INSIDER, WHY)
+    R.run_watchdog(now=ist("2026-12-20"))
+    screens("2026-12-24", INSIDER, WHY)
+    R.run_watchdog(now=ist("2026-12-27"))
+    R.run_watchdog(now=ist("2026-12-28"))
+    first, second = about(box, ENTRY)
+    assert "2026-12-18" in first.status and "2026-12-24" in second.status
 
 
 def test_a_dark_screen_nobody_replaces_is_repeated_after_two_weeks(

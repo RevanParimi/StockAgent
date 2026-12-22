@@ -1,19 +1,19 @@
-# PAPER-2 resume (after autopilot 1222-1257-p3, Sonnet 5.6)
+# PAPER-2 resume (autopilot 1222-1320-p4, Sonnet 5.6, 22 Dec 17:31 IST)
 
-**Done** ([PAPER-2.md](PAPER-2.md) "Phase 5", "Phase 6"), outside git in `/home/coder/project/paper/experiment/`: planting driver `plant.py`, reviews driver
-`reviews.py`, receipts' digests removed in `live.py`. Opus checks accepted; 316 tests green.
+**Done** ([PAPER-2.md](PAPER-2.md) phases 5, 6): `plant.py`, `reviews.py`, digests removed in `live.py`; 316 tests green. Amendment 2 draft written
+(`paper/prereg/AMENDMENT-2-draft.md`, [FILL] parts wait for the pilot).
 
-**Running:** tmux `-L replay` session `planting` = `plant.py run`, log `runs/plant.log`, account b. It stops itself (10 survivors, $285, checks end 20:30,
-sessions 23:00); after a stop start it again the same way from 06:20. One signal only to stop it. Run no full suite while it checks.
+**Owner, 22 Dec (chat):** "use only 5.6 ... Always prioritize latest versions" (reviewers and judge 5.6; CLAUDE.md section 9, B-313). The reviews
+run **on account a** ("On A", its limit was reset; resets again Thu 24 Dec), "just make sure you are not overstepping on account b autopilot run".
 
-**Read first:** `plant.py status`, the last `ledger.jsonl` rows; for each `caught` read the failing test in `runs/suites/<folder>-*.log`: a housekeeping
-guard is a harness fault, not a catch.
+**Running:** tmux `-L replay` session `planting` = `plant.py run` (account b), 8 of 10 survivors at 17:31. Wait on its PID; no full suite beside it.
 
 **Next:**
-1. Still planting: do not start anything else; wait in the background on the driver's PID (`while kill -0 PID`), not on a pattern.
-2. At 10 survivors, once no `-L replay` session is left: `mkdir -p ~/work/q; ln -sf <experiment>/reviews.py ~/work/q/run.py`, then tmux `-L replay`
-   session `q1`: `cd ~/work/q && CLAUDE_CONFIG_DIR=/home/coder/.claude-b <StockAgent>/.stockai/bin/python run.py run >> q.log 2>&1` (a reviewer can list
-   processes: keep the names neutral). Reviews start 06:20-23:10 IST; `reviews.py status`.
-3. Amendment 2 draft (`paper/prereg/AMENDMENT-2-draft.md`, list in the receipt), PAPER-3's estimate.
+1. At 10 survivors, once no `-L replay` session is left: `mkdir -p ~/work/q; ln -sf <experiment>/reviews.py ~/work/q/run.py`, then tmux `-L replay`
+   session `q1`: `cd ~/work/q && CLAUDE_CONFIG_DIR=/home/coder/.claude <StockAgent>/.stockai/bin/python run.py run >> q.log 2>&1` (neutral names).
+   Wait for it in this phase (reviews 06:20-23:10), so no b story runs beside them.
+2. At 23:10: set PAPER-2 `blocked` ("reviews paused; a phase after 06:20 sets it in_progress and takes it first") and end the phase, so b takes
+   stories overnight. Reviews are only ever started by a PAPER-2 phase.
+3. After 40 reviews: scoring (`expt.rule_score`; the judge for undecided has no runner yet), fill amendment 2, PAPER-3's estimate.
 
 No failing tests.

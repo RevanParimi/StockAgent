@@ -268,6 +268,7 @@ On 29 Nov to 1 Dec 04:00 each of M2's three jobs' recorded runs was `ok` (5 runs
 | Yahoo a session behind | trap 1 | the gate's `stale_price` row | no alert |
 | NSE's close fetch fails | Yahoo alone, for the rest of that day | nothing stored | FIX-037, B-116 |
 | NSE's deal list is cut at 70 | saved as whole, `degraded: false` (FIX-039, not deployed: read from the CSV download; a kind not shown whole keeps its whole days and the screen names it) | nothing | FIX-039 |
+| NSE's deal report cannot be read (12 and 19 Dec **[M]**) | asked once more after 5 minutes (FIX-071), then the last deals are kept; the screen reads only those of the four weeks to the run day, and none once they are more than a week old | the job is `partial` and names it; a dark signal is told once (`discovery_signals_lit`) | before FIX-071: nothing in the job, and the old deals ranked as current |
 | A price day or the action list fails | retried by the next sync; the old list stands | the job is `partial` | no message to the owner |
 | No surveillance report from the last 7 days | the screen's ASM/GSM and suspension guards pass everything; **buying refuses every new position** (`sizing.surveillance_issue`) | the watchdog, after 7 days of dark screens | the first week |
 | NSE market flows fail | an empty answer is kept for the day | nothing stored | B-116 |

@@ -526,7 +526,7 @@
     "services/data/fetchers/surveillance.py",
     "src/backend/shared/schemas/discovery.py"
    ],
-   "lines": 356,
+   "lines": 360,
    "owner": "M6.1",
    "path": "core/discovery/__init__.py"
   },
@@ -667,7 +667,7 @@
     "services/data/stores/record_archive.py",
     "src/backend/shared/schemas/discovery.py"
    ],
-   "lines": 185,
+   "lines": 187,
    "owner": "M6.2",
    "path": "core/discovery/screen.py"
   },
@@ -3129,7 +3129,7 @@
    "imports": [
     "services/data/fetchers/nse_client.py"
    ],
-   "lines": 297,
+   "lines": 348,
    "owner": "M2.4",
    "path": "services/data/fetchers/bulk_block.py"
   },
@@ -3254,7 +3254,7 @@
   },
   {
    "imports": [],
-   "lines": 80,
+   "lines": 85,
    "owner": "M2.4",
    "path": "services/data/fetchers/nse_client.py"
   },
@@ -12004,7 +12004,7 @@
   ]
  },
  "stamp": {
-  "commit": "31cc15a56377b271bbfe1899c6872fed4ef7bad0",
+  "commit": "e8996a4aec4754023bff8fe779fd4df846d933f0",
   "uncommitted_code": true
  },
  "stores": [

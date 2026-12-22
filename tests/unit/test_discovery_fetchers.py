@@ -68,6 +68,7 @@ def test_refresh_degrades_and_keeps_stale(tmp_path, monkeypatch):
                "BD_DT_DATE": "01-Jul-2026"}]))
     assert bb.refresh_bulk_block(weeks=4, cache_path=path)["complete"] is True
 
+    monkeypatch.setattr(bb, "_wait", lambda s: None)       # FIX-071: one more try
     monkeypatch.setattr(bb, "_make_nse_client", lambda: _FakeNSE(boom=True))
     cache = bb.refresh_bulk_block(weeks=4, cache_path=path)
     assert cache["degraded"] is True

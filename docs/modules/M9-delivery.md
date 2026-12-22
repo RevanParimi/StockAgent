@@ -5,7 +5,7 @@ Card [MOD-9](../planning/PI-2026-09/stories/MOD-9.md). How each fact was found:
 | Mark | Meaning |
 |---|---|
 | **[M]** | Measured by read-only reads on 2 Dec 2026, about 19:06 to 19:13 IST: production (commit `040f217`, live since 04:12 IST, Railway deploy `b8643fd5`), the console archive on the volume (30 Nov onward) and `telemetry.db`. Counts, dates, status words, setting names and the flags' values only: no address, user id, push endpoint, company name or price was printed; of product text only a few digit-masked words (the stored weekly headlines' words around "advice", and the error-backlog notice's logger names). Accounts are called A (the owner's: only it receives operator notices [I]) and B (the member's). **A connection-only test** went from production to the mail host (section 8, check 10), 3 connections in 2 runs: greeting, STARTTLS and EHLO; no login, no message |
-| **[C]** | Read from the code at `a4704a6` (main). Production runs `040f217`; the two differ in no file M9 owns or reads: `git diff --stat 040f217 HEAD` over `core/delivery/`, the delivery route, `retention.py`, `store.py`, `atlas_store.py`, the watchdog, `pipeline.py` and `error_backlog.py` is empty; `config.yaml` (one SHADOW-1 line), `base.py` (SHADOW-1 settings), `scheduler.py` (FIX-047) and `core/discovery/__init__.py` (SHADOW-1) differ in nothing M9 reads. **`scheduler.py` cites are at HEAD: production's are 12 lines earlier from line 89 to the end of the file; `core/discovery/__init__.py:296-310` is 275-289 in production** |
+| **[C]** | Read from the code at `a4704a6` (main). Production runs `040f217`; the two differ in no file M9 owns or reads: `git diff --stat 040f217 HEAD` over `core/delivery/`, the delivery route, `retention.py`, `store.py`, `atlas_store.py`, the watchdog, `pipeline.py` and `error_backlog.py` is empty; `config.yaml` (one SHADOW-1 line), `base.py` (SHADOW-1 settings), `scheduler.py` (FIX-047) and `core/discovery/__init__.py` (SHADOW-1) differ in nothing M9 reads. **`scheduler.py` cites are at HEAD: production's are 12 lines earlier from line 89 to the end of the file; `core/discovery/__init__.py:300-314` is 275-289 in production** |
 | **[L]** | Reproduced on the build box with the real functions, a temp folder, no network, no production (`analysis_data/mod9-reads-1202/m9_repro.py`) |
 | **[I]** | Inferred from [C] or [M]. Not seen happen |
 
@@ -169,7 +169,7 @@ Every row below is in [DELETIONS.md](DELETIONS.md) except where noted.
 | 23:20 daily | the outbox prune (`scheduler.py:521-535`) | recorded `ok` 3 days running |
 | after the 16:30 review | the advisor's escalations and the EOD digest (`pipeline.py:676-690`) | A only so far **[M]** |
 | 08:45 weekdays | a shock re-forecast sends a market notice (`scheduler.py:1977-1990`) | 3 records on 2 days (22 Jul, 3 Sep) |
-| Saturday 12:30 | a shelf add sends a market notice (`core/discovery/__init__.py:296-310`) | 99 in the log |
+| Saturday 12:30 | a shelf add sends a market notice (`core/discovery/__init__.py:300-314`) | 99 in the log |
 | 06:30 and others | operator notices from the watchdog, the nightly audit, the budget read, the portfolio, the Atlas ETL (`emit_owner_alerts` callers) | the biggest group in the log |
 | any model call | a streak of 10 failures, or the first credits refusal of a day (`ops_alerts.py:83-263`) | one streak alert (22 Oct); no credits alert yet |
 | 1st of the month 02:00 | the Learning Evidence email, sent directly (`scheduler.py:1766`) | outside the outbox |

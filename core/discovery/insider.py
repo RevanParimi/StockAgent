@@ -81,6 +81,7 @@ from core.events.disclosures import (
 )
 from core.events.sources import IST, nse_stamp
 from core.utils.atomic_io import atomic_write_json
+from services.data.fetchers.nse_client import RETRY_WAIT_S
 from services.data.fetchers.nse_disclosures import document_error_kind
 
 logger = logging.getLogger(__name__)
@@ -88,7 +89,6 @@ logger = logging.getLogger(__name__)
 _MAX_UNREADABLE_SHARE = 0.10
 _EXAMPLES_PER_KIND = 2
 _MAX_AGE_DAYS = 7
-_LIST_RETRY_WAIT_S = 300
 _TRADE_FIELDS = ("who", "action", "market", "shares", "value_inr", "from_day", "to_day")
 # A revision's trade replaces an earlier one with the same action and share
 # count; among several, the one that agrees on most of these fields, then the
@@ -246,8 +246,8 @@ def refresh_insider_trades(on: date | None = None, path: Path | None = None) -> 
         nse, rows, error = _list_market(since, on)
         if error:
             logger.warning("[discovery.insider] market list not read, one more try in %d s: %s",
-                           _LIST_RETRY_WAIT_S, error)
-            _wait(_LIST_RETRY_WAIT_S)
+                           RETRY_WAIT_S, error)
+            _wait(RETRY_WAIT_S)
             summary["list_tries"] = 2
             nse, rows, error = _list_market(since, on)
         if error:

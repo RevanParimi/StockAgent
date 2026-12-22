@@ -376,9 +376,10 @@ invariants:
       its weight to the others, so that week's picks, shelf ideas and paper
       buys rest on fewer signals. Nothing to do on your side for one screen:
       the next Saturday run (12:30) reads everything again. insider_buying is
-      NSE's insider-trade list, asked twice, 5 minutes apart; bulk_block is
-      NSE's bulk and block deals; the rest need only the price files. Dark in
-      two screens in a row: open a fix. The job's own record is
+      NSE's insider-trade list and bulk_block NSE's bulk and block deals, each
+      asked twice, 5 minutes apart (kept deals are read for one week, then
+      bulk_block is dark); the rest need only the price files. Dark in two
+      screens in a row: open a fix. The job's own record is
       last_runs.discovery_weekly in GET /scheduler/status.
     docs: docs/TECHNICAL_DESIGN.md
 

@@ -29,6 +29,11 @@ from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
+# How long the weekly run waits before it asks NSE once more for a list it could
+# not read (FIX-070 insider filings, FIX-071 bulk and block deals): on 12 and
+# 19 Dec 2026 NSE was back within 4 minutes.
+RETRY_WAIT_S = 300
+
 
 def _new_nse(download_folder: Path):
     """Thin seam over the nse package so tests can inject a fake (no network)."""

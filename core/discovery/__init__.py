@@ -104,8 +104,12 @@ def run_discovery_cycle(on: date | None = None) -> dict:
         logger.warning("[discovery] corporate-action list failed (non-fatal): %s", exc)
         errors.append(f"corporate-action list failed: {exc}")
 
+    # FIX-071: a refresh that failed twice keeps the last deals, which the
+    # screen may still rank on for a week: the run says so.
     try:
-        refresh_bulk_block(weeks=4)
+        bulk_deals = refresh_bulk_block(weeks=4)
+        if bulk_deals.get("refresh_error"):
+            errors.append(f"bulk/block deals failed: {bulk_deals['refresh_error']}"[:200])
     except Exception as exc:
         logger.warning("[discovery] bulk/block refresh failed (non-fatal): %s", exc)
         errors.append(f"bulk_block failed: {exc}")

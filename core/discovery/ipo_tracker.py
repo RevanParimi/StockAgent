@@ -9,7 +9,7 @@ over what's available — dark-signal pattern):
   delivery_trend   0.20  mean delivery% last 5 sessions vs prior sessions
   bulk_accum       0.15  net same-side bulk/block accumulation > 0 (dark, flag
                          `bulk_dark`, when the deal cache does not cover enough
-                         of its window: FIX-039)
+                         of the four weeks to the run day: FIX-039, FIX-071)
   subscription     0.25  (qib_weight*qib_x + retail_x)/(qib_weight+1), capped at 50x
 
 Guards (before scoring): >=5 sessions on the tape, close >= DISCOVERY_MIN_PRICE,
@@ -85,10 +85,10 @@ def build_ipo_candidates(
         if window is None:
             from services.data.stores.eod_store import EodStore
             window = EodStore().load_window(end=on, sessions=90)
-        # FIX-039: a deal cache that does not cover enough of its window
-        # leaves bulk_accum out (renormalised over the rest), as a dark signal.
+        # FIX-039: a deal cache that does not cover enough of the four weeks
+        # to `on` leaves bulk_accum out (renormalised over the rest), as a dark signal.
         try:
-            bulk_cache, _ = usable_bulk_block(load_bulk_block())
+            bulk_cache, _ = usable_bulk_block(load_bulk_block(), on)
             bulk_net = None if bulk_cache is None else net_accumulation(bulk_cache)
         except Exception:
             bulk_net = None

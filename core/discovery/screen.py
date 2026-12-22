@@ -17,7 +17,9 @@ company of the universe marked inside the signals' 252 sessions
 FIX-039: the bulk and block deal cache is read through `usable_bulk_block`:
 `bulk_block: ...` checks name a cache that does not say what it covers, a
 kind not shown whole for its window, and a failed refresh; with less than
-three quarters of the window covered the signal is dark.
+three quarters of the window covered the signal is dark. FIX-071: the window
+is the four weeks that end on the run day, so a cache kept from more than a
+week before is dark, and one a week old counts only its deals inside them.
 
 Persistence: {DISCOVERY_DATA_DIR}/screens/{screen_date}_screen.json
 (screen_date = the EOD store's latest session, not the wall-clock date).
@@ -87,8 +89,8 @@ def run_screen(on: date | None = None) -> ScreenResult:
                     len(excluded), dict(Counter(excluded.values())))
 
     # FIX-039: the deal cache is read only while it says it covers enough of
-    # its window; what it lacks is named either way.
-    bulk_cache, bulk_checks = usable_bulk_block(load_bulk_block())
+    # the four weeks to the run day (FIX-071); what it lacks is named either way.
+    bulk_cache, bulk_checks = usable_bulk_block(load_bulk_block(), on)
     screen_checks += bulk_checks
     bulk_cache = view.deals_in_basis(bulk_cache)
     # FIX-034: each company whose prices the view marked inside the signals' window.

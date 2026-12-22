@@ -1,19 +1,18 @@
 # FIX-070 resume
 
-**Done (22 Dec, `1222-0702-p7`):** diagnosis, `FIX-036-W1` closed, build sheet. **No code, no branch, nothing uncommitted.**
+**State:** built and committed on `story/FIX-070` (`bab12bbd`, one commit on `31cc15a5`), **review required**. Nothing
+uncommitted. A fresh session (Opus) that did not implement reviews the diff and the code itself: `git diff main...story/FIX-070`.
 
-**Read:** [receipt](FIX-070.md), "Build sheet" A, B, C and the test list: it is the design; build it as written.
+**What it does:** the insider list is asked once more after 300 s; any dark signal makes `discovery_weekly` `partial`;
+new check `discovery_signals_lit` tells the owner right after the job.
 
-**Decisions:** retry once after 300 s with a new NSE client, for the market list only; an empty market list is an error;
-any dark signal makes the job `partial`; new watchdog check `discovery_signals_lit`, run right after `discovery_weekly`,
-subject = signal and screen day, repeat 14 days.
+**Where:** `core/discovery/insider.py` (`_list_market`, `refresh_insider_trades`); `core/discovery/signals.py`
+(`dark_lines`); `services/scheduler/python/scheduler.py` (`_discovery_weekly_job`); `core/ops/watchdog/checks.py`
+(`_read_screens`, `discovery_signals_lit`); `config.yaml` (`after_job`); `config/milestones.yaml`.
+Tests: `tests/unit/test_insider_signal_fix070.py`.
 
-**Files:** `core/discovery/insider.py:194-275`; `core/discovery/__init__.py` (`insider_trades` keys at the end of
-`run_discovery_cycle`); `core/discovery/signals.py` (new `dark_lines`); `services/scheduler/python/scheduler.py:821-899`;
-`core/ops/watchdog/checks.py:821-895`; `config/milestones.yaml` (`discovery_guard_sources_live`); `config.yaml:215-220`.
+**Failing tests:** none known. The guarded suite's verdict was FAIL on one map browser test under load; its 108 checks
+pass alone on this commit ([receipt](FIX-070.md), B-83). **A full PASS on this commit is still owed: run the suite.**
 
-**Failing tests:** none written yet.
-
-**Next step:** `git checkout -b story/FIX-070`, write `tests/unit/test_insider_signal_fix070.py`, see it fail, then build
-A, B, C. Patch `ins._wait` in the fixtures `insider_env` and `market`, or a failing list sleeps 5 minutes.
-Wanted live before Sat 26 Dec 12:30 IST: fresh review and push by the 26 Dec 00:10 window.
+**Next step:** the fresh review, then merge to main and a push in the 00:10-06:20 window. Wanted live before
+**Sat 26 Dec 12:30 IST**. On acceptance: receipt, "On acceptance" (B-160, the watch), and delete this file.

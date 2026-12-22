@@ -1,10 +1,11 @@
-# Current handoff - 2026-12-22 (FIX-070 in progress: build it next)
+# Current handoff - 2026-12-22 (FIX-070 built: review it next)
 
 ## Now
 
-- **FIX-070 in progress** (22 Dec, `1222-0702-p7`; [receipt](evidence/FIX-070.md), [resume](evidence/FIX-070-resume.md)): cause found, **no code
-  yet**, nothing uncommitted. On 12 and 19 Dec NSE's insider list was unreadable at 12:30; its API was back within 4 minutes. Next: branch
-  `story/FIX-070`, tests first, from the receipt's build sheet. Wanted live before **Sat 26 Dec 12:30**.
+- **FIX-070 built, review required** (22 Dec, `1222-0712-p8`; [receipt](evidence/FIX-070.md), [resume](evidence/FIX-070-resume.md)): on
+  `story/FIX-070` (`bab12bbd`), not merged. The insider list is asked once more after 5 minutes; a screen ranked without a signal makes
+  the job `partial` and tells you once. Suite: one map browser test failed under load and passes alone (B-83), so a full PASS is owed.
+  Next: a fresh review on Opus, merge, push. Wanted live before **Sat 26 Dec 12:30**.
 - **`FIX-036-W1` passed** (22 Dec; [review](evidence/FIX-036-review.md)), closed.
 - **PAPER-4 done** (22 Dec, `1222-0601-p6`; [receipt](evidence/PAPER-4.md)): first draft of sections 1-4 and 9 in `paper/draft/` for you to read
   (checkpoint C9). Prior work suggests **H1 may show no difference** (arm B only *says* who wrote it).

@@ -10,7 +10,7 @@
   },
   "active_task": "FIX-070",
   "next_task": "FIX-070",
-  "next_phase": "FIX-070 in progress (decision path, Opus): diagnosis and build sheet done, no code yet. Read evidence/FIX-070-resume.md, then the build sheet in evidence/FIX-070.md: branch story/FIX-070, tests first. Wanted live before Sat 26 Dec 12:30 IST. PAPER-2 waits for the owner to file amendment 1b (paper/prereg/AMENDMENT-1b-PASTE.txt), then its third narrow Opus check. HANDOFF 'Now'.",
+  "next_phase": "FIX-070 review_required on story/FIX-070 (bab12bbd): a fresh session (decision path, Opus) that did not build it reviews the diff (evidence/FIX-070.md, FIX-070-resume.md), merges to main and leaves the push to the 00:10-06:20 window. Wanted live before Sat 26 Dec 12:30 IST. PAPER-2 waits for the owner to file amendment 1b (paper/prereg/AMENDMENT-1b-PASTE.txt), then its third narrow Opus check. HANDOFF 'Now'.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-068-W1", "story": "FIX-068", "due_ist": "two days after the deploy that carries part 5 (304c31e5; the 00:10 window of Tue 22 Dec at the earliest): from Thu 24 Dec 2026; deadline Tue 29 Dec 2026", "status": "pending", "check": "Read-only, counts only (evidence/FIX-068.md): production's app_logs WARNING rows since that deploy whose message contains 'swallowed' and 'carried on', grouped by the bracketed place and the error type, with a count a day (no other text printed). Pass: each group is read as noise or filed as a B-nn, and no place writes more than 50 a day. Fail (a flood): a FIX card narrowing that handler.", "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/FIX-068.md (a 'Production' section) and STATE/HANDOFF"},
@@ -2661,7 +2661,7 @@
       "points": 2,
       "priority": "P2",
       "scope": "planned",
-      "status": "in_progress",
+      "status": "review_required",
       "origin": "B-160's promote condition, met (screens of 12 and 19 Dec); evening triage 19 Dec 2026. After FIX-068.",
       "depends_on": [],
       "lane": "decision_path",
@@ -7124,6 +7124,10 @@
     }
   ],
   "history": [
+    {
+      "date": "2026-12-22",
+      "event": "FIX-070 built on story/FIX-070 (bab12bbd) by autopilot 1222-0712-p8 (Opus 5.6 xhigh), review required: an unread or empty insider list is asked once more after 300 s; any dark signal makes discovery_weekly partial; new check discovery_signals_lit tells the owner right after the job. 31 tests, 28 fail on the old code; proof holds; guarded suite **verdict FAIL.** Main step passed (10,886 passed, 5 skipped, 1 xfailed); browser step 61 passed, 1 failed: test_architecture_map_browser_suite, 1 of its 108 checks, name cut off by the test's own output limit. Alone on the same commit all 108 pass (25 browser, 83 logic); a repeat of B-83. A full PASS on this commit is still owed. Next: a fresh review, merge, push in the window."
+    },
     {"date": "2026-12-22", "event": "FIX-070 started (autopilot 1222-0702-p7, Opus 5.6 xhigh), handed over at its context budget with no code: 12 Dec's cause is 19 Dec's (NSE's insider list was not JSON at 12:30; its API answered again within 4 minutes on both days); both runs were recorded partial and nobody was told. Build sheet in evidence/FIX-070.md. FIX-036-W1 PASSED (evidence/FIX-036-review.md)."},
     {"date": "2026-12-22", "event": "PAPER-4 DONE (autopilot 1222-0601-p6, Sonnet 5.6 high; light, documents under paper/): sections 1-4 and 9 drafted, 31 references opened or their records checked; an Opus fresh read, 24 findings, all applied (not re-read). Amendment 1b gained item (8). FIX-069-W1 run: the sign-in limit holds with and without spoofed headers; a real sign-in not yet seen."},
     {"date": "2026-12-22", "event": "FIX-068 DONE (autopilot 1222-0420-p5, Sonnet 5.6 high; light, Opus check: no critical or high; two medium (a rate-limited Yahoo wrote a warning a stock; a test started the real forecast) and seven low, fixed): part 5, the 32 silent broad handlers in ui_data now warn with the error type only, once a call in loops; no outcome changed; baseline 60. Watch FIX-068-W1. Commit 304c31e5; push pending."},

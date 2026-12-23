@@ -203,6 +203,7 @@ submodules:
       - scripts/reasoning_bench.py
       - scripts/role_bench.py
       - scripts/role_bench_collect.py
+      - scripts/tier_replay.py
       - scripts/spend_cap.py
     code: ["services/clients/llm_client.py::get_llm_client", "services/clients/llm_client.py::record_llm_call",
            "services/clients/llm_failures.py::classify_exception",
@@ -219,6 +220,7 @@ submodules:
         own model .. advisor.narrate_model: a purchase's company sentence, the brief's
         | words (empty: reasoning); events.model: event typing (empty: bulk); both
         | chosen by scripts/role_bench.py on our own data
+        a tier moves to a new model only on its own calls, by scripts/tier_replay.py
       Every call is observed at the factory (SA-035); the caller gets the same answer or error
         ?! a failed call (an HTTP error, no answer, or an error in a 200 body) ─► its class:
         | credits (402; a 403 naming a spent limit), auth (401, 403), rate_limit (429),

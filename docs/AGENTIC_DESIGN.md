@@ -64,11 +64,11 @@ setting gives the role its tier again.
 
 | Tier | Repository model | Used by |
 |---|---|---|
-| Fast | `deepseek/deepseek-v4.1-flash-1017` | Chat tool loop; pre-open shock rating |
+| Fast | `deepseek/deepseek-v4.1-flash-1214` | Chat tool loop; pre-open shock rating |
 | Reasoning | `xiaomi/mimo-v2.6-pro` | Unified analyst; aggregator narrative; FeedbackAgent; ThesisReviewer; chat retry after a rate limit or server error |
 | Bulk | `deepseek/deepseek-v4-flash` | Ticker resolution; forecast profile; prompt-enhancer fallback; dossier curator and distillation; event ingestion; research loop; macro reviewer; portfolio narrator; weekly headline; IPO extraction and narration |
-| `advisor.narrate_model` (else reasoning) | `deepseek/deepseek-v4.1-flash-1017` | A purchase's company sentence; the morning brief's summary and notes |
-| `events.model` (else bulk) | `deepseek/deepseek-v4.1-flash-1017` | The company-event feed's typing of filings and news |
+| `advisor.narrate_model` (else reasoning) | `deepseek/deepseek-v4.1-flash-1214` | A purchase's company sentence; the morning brief's summary and notes |
+| `events.model` (else bulk) | `deepseek/deepseek-v4.1-flash-1214` | The company-event feed's typing of filings and news |
 
 Shared defaults: temperature 0.2 (`llm.temperature`), 2,048 output tokens
 (`llm.max_tokens`) and a 60-second timeout. Components that set their own

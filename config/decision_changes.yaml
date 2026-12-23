@@ -44,3 +44,6 @@ changes:
   - id: PR-012
     date: 2026-12-11
     label: Company filings are read by a model tested on our own list of real filings
+  - id: MODEL-1
+    date: 2026-12-24
+    label: A newer AI model reads company filings and the news before the market opens

@@ -255,10 +255,10 @@ fallback.
 | `scheduler.feedback_cron` (`FEEDBACK_CRON`) | `30 16 * * mon-fri` | same [M] | the review's time |
 | `auth.required` (`AUTH_REQUIRED`) | not set: false | **true** [M] | whether an anonymous request acts as the owner |
 | `atlas.enabled` (`ATLAS_ENABLED`, a rollback switch) | true | true [M] | the outbox drainer and the three Atlas jobs |
-| `llm.model_fast` (`LLM_MODEL_FAST`) | `deepseek/deepseek-v4.1-flash-1017` | same [M] | fast tier |
+| `llm.model_fast` (`LLM_MODEL_FAST`) | `deepseek/deepseek-v4.1-flash-1214` | `deepseek/deepseek-v4.1-flash-1017` [M], before MODEL-1 | fast tier |
 | `llm.model_reasoning` (`LLM_MODEL_REASONING`) | `xiaomi/mimo-v2.6-pro` | same [M] | reasoning tier |
 | `llm.model_bulk` (`LLM_MODEL_BULK`) | `deepseek/deepseek-v4-flash` | same [M] | bulk tier |
-| `advisor.narrate_model`, `events.model` | `deepseek/deepseek-v4.1-flash-1017` (both) | set after the reads of this page | the two roles with a model of their own (below); "" gives each its tier again |
+| `advisor.narrate_model`, `events.model` | `deepseek/deepseek-v4.1-flash-1214` (both) | set after the reads of this page | the two roles with a model of their own (below); "" gives each its tier again |
 | `llm.timeout_seconds` (`LLM_TIMEOUT_SECONDS`) | 120 | 120 [M] | each HTTP step of a model call |
 | `agent_execution.max_retries` (`MAX_RETRIES`) | 3 | 3 [M], variable not set | three agents' own retries (6.1) |
 | `decision_gate.mode` (`DECISION_GATE_MODE`) | record | **enforce** [M] | M3 |
@@ -293,7 +293,8 @@ only in `search_shadow.jsonl` **[C]** (B-111). Since PR-044 a deep dive's own se
 | `advisor.narrate_model` | a purchase's company sentence, the morning brief's words; empty: the reasoning tier |
 | `events.model` | typing company filings and news; empty: the bulk tier |
 
-The last two were chosen by `scripts/role_bench.py` on our own data (PR-012).
+The last two were chosen by `scripts/role_bench.py` on our own data (PR-012, MODEL-1); the fast tier by
+`scripts/tier_replay.py` (MODEL-1), which also kept the reasoning and bulk tiers where they are.
 
 **Retries stack** (B-105) **[C]**:
 

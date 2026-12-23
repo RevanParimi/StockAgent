@@ -1119,7 +1119,7 @@ shows the live decision weights and the latest observation.
 ## 21. Static versus LLM boundary
 
 Model tiers come from `llm:` in config.yaml, each overridable by environment:
-fast `deepseek/deepseek-v4.1-flash-1017`, reasoning `xiaomi/mimo-v2.6-pro`,
+fast `deepseek/deepseek-v4.1-flash-1214`, reasoning `xiaomi/mimo-v2.6-pro`,
 bulk `deepseek/deepseek-v4-flash`. Production's values are not recorded here.
 
 | Component | File | Kind | Notes |

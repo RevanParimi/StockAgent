@@ -12,23 +12,29 @@ llm:
   # return strict JSON with reasoning off, and OpenRouter must report its
   # reasoning as optional (reasoning.mandatory false).
   #   fast      – chat tool-loop (tools + free text) and the 08:45 pre-open shock
-  #               check (json_object): deepseek/deepseek-v4.1-flash-1017 — chat bench
-  #               0 fabricated sources / skipped tools / broken answers, 14.0 s a turn
-  #               vs 20.6 s and half the cost of qwen3.6-flash; JSON 6/6. Dated
-  #               snapshot slug, so OpenRouter cannot roll it silently. Of its ~30
-  #               hosts, DeepSeek's own doubles its price on weekdays 06:30-09:30
-  #               and 11:30-15:30 IST, and Alibaba's every day 05:30-19:30 IST. One
-  #               host ignores response_format, so the pre-open call sets
-  #               provider.require_parameters (preopen_check.py).
+  #               check (json_object): deepseek/deepseek-v4.1-flash-1214, by MODEL-1's
+  #               gate of 23 Dec 2026 against 1017 (scripts/tier_replay.py). Chat, 12
+  #               turns each: no broken answer or skipped tool, one unsourced name each,
+  #               slowest 10.1 s against 8.8 s. Shock check: 15 of 15 written nights
+  #               right for both. Dated snapshot slug, so OpenRouter cannot roll it
+  #               silently. 4 of its 67 hosts do not promise response_format, so the
+  #               pre-open call sets provider.require_parameters (preopen_check.py).
   #   reasoning – judgment calls (unified analyst, aggregator verdict, RL feedback
   #               and thesis, chat fallback): xiaomi/mimo-v2.6-pro —
   #               $0.435/$0.87 per M vs glm-5.2's $1.218/$3.828 (~72% cheaper for a
   #               7.5k-in/3k-out analyst call), AA index 46 vs 34 (v4.3.2,
   #               reasoning-on); JSON 6/6, verdict and top drivers correct with
   #               reasoning off. A different vendor from fast, so the chat fallback
-  #               still answers when DeepSeek fails.
+  #               still answers when DeepSeek fails. v4.1-flash-1214 failed its gate
+  #               (MODEL-1, 23 Dec 2026): on stored reports the aggregator was level with
+  #               two mimo runs, but as the analyst it scores most parts lower. Through
+  #               the whole chain on 49 stocks, the model's BUY and the 0.55 floor each
+  #               changed on 17% of stocks against mimo's own 6% (allowed: 5 points more).
   #   bulk      – high-volume json_object scoring, advice narration, IPO extraction:
   #               deepseek/deepseek-v4-flash $0.09/$0.18 per M, 1M ctx, ~15 hosts.
+  #               v4.1-flash-1214 failed its gate (MODEL-1, 23 Dec 2026): 28 of 120 company
+  #               names to the right symbol against 56; 69 of 112 dossier distillations cut
+  #               at their 900 tokens against 9. IPO extraction was level.
   # NB 2026-07: OpenRouter silently rolled several models to thinking-by-default
   # snapshots, truncating json_object output. EVERY json_object call site passes
   # extra_body=JSON_MODE_EXTRA_BODY (llm_client.py) to disable reasoning.
@@ -43,7 +49,7 @@ llm:
   # qwen3-235b (broke JSON), qwen-2.5-72b (2-4x cost of deepseek), Gemini 3.5 Flash
   # (broken output + 64x cost), Kimi (empty + 68s), minimax-m3 (non-JSON 3/12),
   # minimax-m2.7 (reasoning cannot be disabled).
-  model_fast: "deepseek/deepseek-v4.1-flash-1017"
+  model_fast: "deepseek/deepseek-v4.1-flash-1214"
   model_reasoning: "xiaomi/mimo-v2.6-pro"
   model_bulk: "deepseek/deepseek-v4-flash"
   temperature: 0.2
@@ -60,13 +66,14 @@ llm:
   # and the list price moves with the cheapest of them (v4.1-flash-1017 read 0.02/0.20
   # on 2026-12-09, hosts 0.02 to 0.60 in), so these are not the billed amount.
   cost_rates:
-    "deepseek/deepseek-v4.1-flash-1017": [0.045, 0.25]   # as of 2026-12-10
+    "deepseek/deepseek-v4.1-flash-1214": [0.019, 0.13]   # as of 2026-12-23
     "xiaomi/mimo-v2.6-pro": [0.435, 0.87]                # as of 2026-12-10
     "deepseek/deepseek-v4-flash": [0.09, 0.18]           # as of 2026-12-10
     # Previous tiers keep their rates, so a rollback through LLM_MODEL_* is still priced.
     # glm-5.2 stays at its last measured rate: its hosts' prices vary too widely for the
     # list price to mean much (2026-12-10: list 0.007/5.80, first party 1.40/4.40), so
     # after a rollback run costs are approximate.
+    "deepseek/deepseek-v4.1-flash-1017": [0.045, 0.25]   # as of 2026-12-10
     "z-ai/glm-5.2": [1.218, 3.828]                       # measured 2026-07-17
     "qwen/qwen3.6-flash": [0.1875, 1.125]                # as of 2026-12-10
 
@@ -791,9 +798,9 @@ advisor:
   # Rollback: plain_reasons false (the screens show the audit text again).
   plain_reasons: true
   # The model of the purchase sentence and of the morning brief's words; "" = the
-  # reasoning tier (the rollback). Bench of 9 Dec 2026 (PR-012): best blind score of four
-  # models (3.3 of 5; the reasoning tier 2.8) and no figure the facts lack.
-  narrate_model: "deepseek/deepseek-v4.1-flash-1017"
+  # reasoning tier (the rollback). Bench of 15 Dec 2026 (MODEL-1): best blind score of four
+  # models (3.4 of 5; mimo-v2.6-pro 3.15, 1017 2.6) and no figure the facts lack.
+  narrate_model: "deepseek/deepseek-v4.1-flash-1214"
 
 # =============================================================================
 # Compass Phase B — Discovery funnel + generic sector graph (spec 2026-07-06 §6/§8)
@@ -882,11 +889,10 @@ events:
   data_dir: "data/events"
   # The model that types filings and news; "" = llm.model_bulk (the rollback). A "high"
   # plus "negative" reading of an NSE filing can sell a holding, so change it only with
-  # scripts/role_bench.py on the labelled set. Bench of 9 Dec 2026 (PR-012), 153 labelled
-  # items: agrees on 124 (the bulk tier on 106), 3 false "high negative" (bulk 5), 0 of
-  # them routine; it misses 1 of the 2 real ones (bulk 0),
-  # two filings of one event.
-  model: "deepseek/deepseek-v4.1-flash-1017"
+  # scripts/role_bench.py on the labelled set. Bench of 15 Dec 2026 (MODEL-1), 153 labelled
+  # items: agrees on 134, as 1017 does (the bulk tier on 108), and reads none of them as
+  # "high negative" wrongly (1017 none, bulk 1).
+  model: "deepseek/deepseek-v4.1-flash-1214"
   morning: "08:15"               # IST, before the 08:45 pre-open check
   evening: "18:30"               # IST, after the close and the 16:30 review
   max_symbols: 90                # held first, then watched, then shelf: 30 holdings plus the watched stocks and the shelf's ideas (PR-036, 18 Nov 2026; provisional, not yet read in production; rollback 60)

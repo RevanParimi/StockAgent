@@ -18,7 +18,7 @@
 - **FIX-070 and FIX-071 are live** (accepted 22 and 23 Dec; [070](evidence/FIX-070-review.md), [071](evidence/FIX-071-review.md)):
   on **Sat 26 Dec 12:30** the deals are fresh or you are told. Watches `FIX-070-W1`, `FIX-071-W1`, read together.
 - **Your order of 23 Dec, 12:20, is in STATE** (until 24 Dec 06:30): PR-044 is done; **UI-1** (only when no suite and none of
-  b's screens uses a browser), PR-020 (begun: [resume](evidence/PR-020-resume.md)), SA-029, SA-037, SA-025; PR-032's bench when its hours allow.
+  b's screens uses a browser), PR-020 (screen built on `story/PR-020`; documents, suite, Opus check left: [resume](evidence/PR-020-resume.md)), SA-029, SA-037, SA-025; PR-032's bench when its hours allow.
   **MODEL-1**: chat and pre-open check may move to 1214, bulk may not; reasoning's replay runs until about 14:00, look at 14:30
   ([resume](evidence/MODEL-1-resume.md); parked on `story/MODEL-1`).
   While these are held: HARNESS-26, then 25 (9, 10, 11 are a second session's until 06:30; 24 waits for 9). Small cards only when

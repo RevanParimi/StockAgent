@@ -330,7 +330,8 @@ _BACKGROUND_DOCS = "docs/modules/M12-operations.md"
 def _background_notice(notice: dict) -> dict:
     """The words for a loss core/ops/background_owner.py tells. The kind
     carries the number of deaths in this deployment up to 3: alerts are sent
-    once a day and kind, and a second death may have cut the review."""
+    once a day and kind, and a second death may have cut the review. So does
+    the end of an outage that was told: that message promised word of it."""
     at = _ist_clock(notice.get("at")) or "an unknown time"
     seen = _ist_clock(notice.get("last_seen"))
     jobs = notice.get("jobs") or {}
@@ -351,7 +352,8 @@ def _background_notice(notice: dict) -> dict:
     running = f" Running then: {cut}." if cut else ""
     if notice.get("back"):
         return {
-            "kind": "scheduler_back", "title": "Scheduled jobs",
+            "kind": "scheduler_back_as_told" if notice.get("told_down") else "scheduler_back",
+            "title": "Scheduled jobs",
             "headline": f"The scheduler had stopped and runs again since {at}.{running}",
             "next_step": "A job that was due in between is not repeated."}
     return {

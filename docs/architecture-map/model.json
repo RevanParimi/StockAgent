@@ -467,7 +467,7 @@
     "core/utils/atomic_io.py",
     "services/data/stores/log_store.py"
    ],
-   "lines": 384,
+   "lines": 386,
    "owner": "M12.3",
    "path": "core/delivery/ops_alerts.py"
   },
@@ -12300,8 +12300,8 @@
   ]
  },
  "stamp": {
-  "commit": "ff7755a064dac4c3e805f6c3c94251bbae978324",
-  "uncommitted_code": false
+  "commit": "3752f0895eb56fb982491ac1b3a698851160ab6a",
+  "uncommitted_code": true
  },
  "stores": [
   {

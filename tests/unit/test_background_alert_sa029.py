@@ -80,6 +80,17 @@ def test_a_scheduler_that_is_down_and_one_that_is_back_read_differently(sent):
     assert "not repeated" in back.next_step
 
 
+def test_a_long_outage_after_a_short_one_is_told_from_start_to_end(sent):
+    """Alerts go out once a day and kind. The "stopped" message promises word
+    when the scheduler runs again, also on a day that had a short outage."""
+    ops_alerts.alert_background_lost(_stopped(back=True))
+    ops_alerts.alert_background_lost(_stopped(back=False))
+    ops_alerts.alert_background_lost({**_stopped(back=True), "told_down": True})
+    assert "tells you when it runs again" in sent[1].next_step
+    assert "runs again since" in sent[2].headline
+    assert len({event.kind for event in sent}) == 3
+
+
 def test_the_worker_does_not_wait_for_the_message(monkeypatch):
     asked, released, sender = threading.Event(), threading.Event(), []
 

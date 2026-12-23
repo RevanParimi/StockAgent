@@ -471,6 +471,25 @@ def test_a_record_that_cannot_be_written_is_said_once_and_stops_nothing(machine,
     assert len(lines(caplog, logging.ERROR)) == 2, "a new outage is said again"
 
 
+@pytest.mark.parametrize("fail", [1, 2])
+def test_a_first_write_that_failed_makes_no_second_container(machine, monkeypatch, caplog, fail):
+    """The record still names the dead owner then. That is not another container."""
+    Worker(machine, host="box-1").starts().dies()
+    after, real, tries = Worker(machine, host="box-2"), bo.atomic_write_json, []
+
+    def write(path, value) -> None:
+        tries.append(1)
+        if len(tries) <= fail:
+            raise OSError(28, "No space left on device")
+        real(path, value)
+    monkeypatch.setattr(bo, "atomic_write_json", write)
+    after.starts()
+    after.looks(after=30)
+    now = record()
+    assert (now["host"], now["second_owner_at"]) == ("box-2", None)
+    assert not any("second container" in line for line in lines(caplog, logging.ERROR))
+
+
 @pytest.mark.parametrize("left", [
     "", "{not json", "[]", "7", '{"jobs": "x", "losses": 5, "beat_at": 7, "stopped_at": []}',
     '{"jobs": {"a": null}, "losses": [1, {"at": "x"}], "deploy": "d1"}'])

@@ -218,7 +218,7 @@ def hanging(monkeypatch):
         released.wait(20)
         return None
     monkeypatch.setattr(readiness, "storage_fault", waits)
-    monkeypatch.setattr(readiness, "WAIT_SECONDS", 0.2)
+    monkeypatch.setattr(readiness, "WAIT_SECONDS", 1.5)
     yield released, held
     released.set()
     for thread in held:
@@ -239,7 +239,7 @@ def test_a_hanging_disk_holds_one_thread_and_no_request(hanging):
     answers, others_took = asyncio.run(many())
     assert {(code, body["status"]) for code, body in answers} == {(503, "starting")}
     assert len(held) == 1, "one thread at the disk, however many ask"
-    assert others_took < 0.15, "only the request that started the look waits"
+    assert others_took < 1.0, "only the request that started the look waits"
     released.set()
     _until(lambda: not ready.looking())
     assert ready.answer()[0] == 200

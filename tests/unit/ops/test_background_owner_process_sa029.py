@@ -56,10 +56,13 @@ class App:
         with urllib.request.urlopen(f"http://127.0.0.1:{self.port}{path}", timeout=timeout) as r:
             return json.load(r)
 
-    def workers(self) -> dict[int, bool]:
-        """{pid: is it the owner}, as the workers themselves say."""
+    def workers(self, seconds: float = 20) -> dict[int, bool]:
+        """{pid: is it the owner}, as the workers themselves say. Asks until both
+        have answered: the system shares connections out as it likes, and 30
+        in a row went to one worker in 6% of samples on a busy box."""
         seen: dict[int, bool] = {}
-        for _ in range(30):
+        deadline = time.monotonic() + seconds
+        while len(seen) < 2 and time.monotonic() < deadline:
             try:
                 answer = self.ask()
             except OSError:
@@ -89,7 +92,7 @@ def _until(check, seconds: float, what: str):
 def _running(folder: Path):
     app = App(folder)
     try:
-        _until(lambda: len(app.workers()) == 2, 40, "both workers answer")
+        assert len(app.workers(40)) == 2, "both workers answer"
         _until(lambda: len(app.ticks()) >= 2, 10, "the background work runs")
         yield app
     except BaseException:
@@ -130,9 +133,9 @@ def test_a_killed_owner_is_followed_by_the_worker_that_is_left(tmp_path):
         assert {pid for _, pid in ticks} == {owner, standby}, "never a third process"
         _no_due_time_twice(ticks)
         # The replacement the supervisor started is a standby like any other.
-        _until(lambda: len(app.workers()) == 2, 20, "the supervisor's replacement answers")
-        assert app.workers()[standby] is True
-        assert sum(app.workers().values()) == 1
+        workers = app.workers()
+        assert len(workers) == 2, "the supervisor's replacement answers"
+        assert workers[standby] is True and sum(workers.values()) == 1
 
 
 def test_stopping_the_app_never_moves_the_work_to_the_worker_left_open(tmp_path):
@@ -145,10 +148,10 @@ def test_stopping_the_app_never_moves_the_work_to_the_worker_left_open(tmp_path)
 
         # Open connections until the standby holds one: the owner answers at once.
         callers = []
-        for _ in range(20):
+        for _ in range(200):
             callers.append(threading.Thread(target=hold, daemon=True))
             callers[-1].start()
-            time.sleep(0.1)
+            callers[-1].join(0.5)
             if callers[-1].is_alive():
                 break
         assert callers[-1].is_alive(), "no connection reached the standby"

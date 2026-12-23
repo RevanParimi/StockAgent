@@ -135,9 +135,8 @@ def test_no_duty_that_fails_keeps_the_next_ones_from_running(duties, monkeypatch
     assert sorted(duties) == ["outbox sender", "scheduler", "self-heal"]
 
 
-def test_a_worker_that_waited_over_new_year_takes_over_with_the_new_holidays(duties, monkeypatch):
+def test_a_worker_that_waited_over_new_year_takes_over_with_the_new_holidays(monkeypatch):
     """The 31 December job reloads the calendar in the owner's memory only."""
-    monkeypatch.undo()                                      # the real reload
     monkeypatch.setattr(nse_calendar, "_NSE_HOLIDAYS", set())
     for name in ("_self_heal_rl", "_start_scheduler"):
         monkeypatch.setattr(server, name, lambda: None)

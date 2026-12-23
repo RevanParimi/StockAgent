@@ -186,7 +186,7 @@ review's partial-output alert reports too.
 | Model failure streak | 10 failed calls in a row (`ops_alerts.py:83-104`) | meant: once per 6 h; real: once a day | 0; the last on 22 Oct |
 | Credits refused | the first call of a day (IST) refused for credits (`:236`) | once a day | 0 |
 | Low balance | the 06:25 read under a threshold (`provider_budget.py:324`) | once a day per provider | 0 |
-| Background work lost | the worker that ran the jobs died, or its scheduler stopped (`ops_alerts.py::alert_background_lost`) | once a day per kind; deaths 1, 2 and 3 are kinds of their own | added later |
+| Background work lost | the worker that ran the jobs died, or its scheduler stopped (`ops_alerts.py::alert_background_lost`) | once a day per kind; deaths 1, 2 and 3 are kinds of their own, and so is the end of an outage you were told of | added later |
 
 - **Once a day is the sent-log's rule**: an alert's key is date, kind and symbol (`alerts.py:76`),
   and a delivered one is not sent again that day. So a second failure streak seven hours after the

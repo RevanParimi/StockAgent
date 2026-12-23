@@ -438,13 +438,13 @@ class BackgroundOwner:
             try:
                 if self._another_wrote() and self._stopped_at:
                     return                  # we stopped and the next owner is there: its record stands
-                self._beat_at = _utc_now().isoformat()
+                beat = _utc_now().isoformat()
                 atomic_write_json(RECORD_PATH, {
                     "schema": 1, "pid": os.getpid(), "host": self._host, "deploy": self._deploy,
-                    "since": self._since, "beat_at": self._beat_at, "scheduler": self._scheduler,
+                    "since": self._since, "beat_at": beat, "scheduler": self._scheduler,
                     "jobs": dict(self._jobs), "losses": self._losses,
                     "second_owner_at": self._second_owner_at, "stopped_at": self._stopped_at})
-                self._write_failed = False
+                self._beat_at, self._write_failed = beat, False     # only now is the record ours
             except Exception as exc:
                 if not self._write_failed:
                     logger.error("[background] the owner's record was not written: %s", exc)

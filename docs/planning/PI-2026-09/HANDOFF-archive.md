@@ -7,6 +7,12 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved from "Now", 23 Dec 2026 (autopilot 1223-1617-p4)
+
+- **CTX-1 done** ([receipt](evidence/CTX-1.md)): keep the 200K hand-over; what a fresh session re-reads is not measured (B-331).
+- **Triage 22 Dec** (7 causes, no P0): 3 thesis answers cut off = B-133 (about 1 call in 8 since 1 Dec reads "thesis
+  intact"); 2 undelivered guest-book pushes = B-315 (no subscription; expected); the 2 summary alerts = the same.
+
 ## Moved from "Now", 23 Dec 2026 (autopilot 1223-1609-p3)
 
 - **HARNESS-30 and FIX-006 done** (23 Dec, `1223-1040-p6`; [030](evidence/HARNESS-30.md), [006](evidence/FIX-006.md)):

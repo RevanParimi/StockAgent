@@ -1,7 +1,10 @@
-# Current handoff - 2026-12-23 (PR-044 and MODEL-1 accepted, push pending; heavy work first until 24 Dec 06:30; next SA-029)
+# Current handoff - 2026-12-23 (PR-044 and MODEL-1 accepted, push pending; heavy work first until 24 Dec 06:30; SA-029 in progress)
 
 ## Now
 
+- **SA-029 in progress** (decision path; [build sheet](evidence/SA-029-implementation.md), [resume](evidence/SA-029-resume.md)): design
+  done, no code. If the worker that runs the jobs dies, the other will take over within seconds and you are told. Railway's
+  healthcheck stays off: it would go on checking and could restart the app during the 16:30 review.
 - **MODEL-1 accepted** (23 Dec; [review](evidence/MODEL-1-review.md)), merged as `0dbd8644`, **push pending**: the chat, pre-open check, brief,
   purchase sentence and filings move to 1214; the analyst, verdict and bulk stay. Watch `MODEL-1-W1` (30 Dec). Not live by
   24 Dec 09:15: correct its date in `config/decision_changes.yaml`.
@@ -25,15 +28,12 @@
   none can go on. A suite runs as soon as it is due; two finished stories may share one where safe. PAPER-3's planting fills only hours no heavy story needs the lock: in the
   background, `plant.py run --max 1`.
   **At 06:30 on the 24th:** delete PAPER-3's `comes_after`; set HARNESS-31 (a suite in a clean copy) and, if unfinished, HARNESS-29 to `todo`.
-- **CTX-1 done** ([receipt](evidence/CTX-1.md)): keep the 200K hand-over; what a fresh session re-reads is not measured (B-331).
 - **HARNESS-27 stopped at its first gate, nothing built** ([receipt](evidence/HARNESS-27.md)): one filing note would save
   1.3% of phase cost by the rule written first, about 3.5 to 5% counting the receipt too (borderline, lower lately).
   Say "reopen HARNESS-27" for a new rule on fresh phases; silence keeps the stop.
 - **14 production watches read and filed** (22 Dec; each receipt's last section): 11 passed, PR-014-R1 and PR-047-S1 read
   (keep option A alone, provisional), **FIX-043-W1 failed** its written rule on the generic path (B-316, probably the rule).
   Freed: **PR-032** (bench PR-032-B1). About 14 past-deadline watches are still unread (B-307); the 20 Dec Sunday report too.
-- **Triage 22 Dec** (7 causes, no P0): 3 thesis answers cut off = B-133 (about 1 call in 8 since 1 Dec reads "thesis
-  intact"); 2 undelivered guest-book pushes = B-315 (no subscription; expected); the 2 summary alerts = the same.
 - **Your review ideas** (buys and sells, 22 Dec) are BACKLOG B-318 to B-325: no story until you pick one (after the paper).
 - **B-285 still open:** your book's first open after a deploy took 11.3 s on 18 Dec, with the fix live.
 - **EFF-50 planned again (part 10;** [resume](evidence/EFF-50-resume.md)**):** 39 runs left, about $343 (estimate), stop $1,029. The driver

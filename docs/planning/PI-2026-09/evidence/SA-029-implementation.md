@@ -1,6 +1,6 @@
 # SA-029 — implementation receipt
 
-Card: [SA-029](../stories/SA-029.md). Status: **in progress; parts A to D are written, wired in and parked; most unit tests, E, F and G are not done**.
+Card: [SA-029](../stories/SA-029.md). Status: **in progress; parts A to D and F are written and parked; E is read and has one fix to make; G and the suite are not done**.
 Phase 1: autopilot `1223-1617-p4`, 23 Dec 2026, Opus 5.6, handed over at its context budget. Base `933e71e3`.
 
 ## Lane
@@ -212,3 +212,43 @@ recorded when an older one was the last loss). Read it as a reviewer before buil
 
 **Limits to state in the documents:** a scheduler thread that hangs but lives is not seen; a job started by hand through the API runs outside
 `run_recorded`, so it is not named in the record.
+
+## Phase 4: part F, and part E read (autopilot `1223-1644-p7`, 23 Dec 2026, Opus 5.6; handed over at its context budget)
+
+`story/SA-029`, `971483bc`, with main `c546fe3e` merged in. Not on main, so production is unchanged. Every test "Phase 3" lists is written:
+
+| File | Tests | What |
+|---|---|---|
+| `tests/unit/ops/test_background_owner_sa029.py` (new) | 56 | the owner on a lock, clock and scheduler the test holds; the job hooks |
+| `tests/unit/ops/test_readiness_sa029.py` (new) | 21 | each status and code, a refusing and a hanging disk, words only |
+| `tests/unit/test_background_alert_sa029.py` (new) | 8 | each message; the worker does not wait for mail |
+| `tests/unit/ops/test_background_owner_server_sa029.py` | 14 | same duties at start-up and takeover, new holidays, a dead scheduler thread replaced, start-up checks |
+| `test_ops_status_sa041.py`, `test_operator_notices_owner_only_fix008.py` | added cases | RED and AMBER; the notice reaches the owner only |
+
+- **Seen red:** 78 protections taken out one at a time in scratch copies; each turns a test red. Two did not at first (told at the first failed
+  try; the worker waiting for mail): both tests were tightened, then red.
+- **Results:** the four SA-029 files above and the process test, 101 passed together; `test_ops_status_sa041.py`, 125 passed; before the last
+  test-only edits, FIX-008's and the job-run tests, 144 passed. Broad-except and deletions guards OK. **The suite has not run.**
+- **One fault found and fixed:** `/ops/status` checked a job name from the owner's record only by its shape, so a value shaped like a user id would
+  have been shown. It now names known jobs (`JOB_IDS`), else "other". `background_owner.time_of` is public (was `_time`).
+
+**Part E, read in production 23 Dec about 16:52 IST** (read-only, at the owner's standing word, CLAUDE.md section 9):
+
+- PID 1 is `/bin/sh -c uvicorn ...`; uvicorn is its child (PID 2), the two workers are children of that.
+- PID 1's caught signals (`SigCgt 0x10002`) are SIGINT and SIGCHLD, not SIGTERM. The kernel drops a SIGTERM that a container's PID 1 does not
+  handle, so if Railway signals PID 1 (not documented; inference), **a stop never reaches the app**: it is killed when the waiting time ends.
+  That fits the missing shutdown lines of the last deploy.
+- **What follows for this story:** `stopped_at` would never be written in production, and a restart from Railway's page (same deployment) would be
+  told as a death.
+
+**Still to do**
+
+1. `Dockerfile` line 43: `CMD exec uvicorn ...`, with a test that reads the line and fails without `exec`. After the deploy, read PID 1 again and look for
+   `[shutdown] Clean shutdown complete` at the next one (part of `SA-029-W1`).
+2. Map: `routes.yaml` (`/ready`, M1.1), `stores.yaml` (the record), `modules/M01-platform.yaml`, `modules/M10-interface.yaml` line 47, `atlas/M1.yaml`,
+   `atlas/golden.yaml`; `generate.py`; both pages.
+3. Documents (line numbers of today): KT line 283 and sections 3 and 10; ARCHITECTURE lines 19 and 25; CODEBASE lines 17, 575 and 985 and the
+   module lists; `docs/modules/M1-platform.md` lines 26 to 54, 341, 342, 344, 380, B-107 and B-109 in section 9, 418; `M12-operations.md` lines 400, 436, the
+   volume row, 468; `M12-status-runbook.md` (the `owner` line, a row for `scheduled jobs:`, part E's Railway text); `UI_SPEC.md` line 593; guide 01-E;
+   BACKLOG B-107 and B-109 closed; the note in SA-037's card. Then watch `SA-029-W1`.
+4. Suite, checks, `autopilot.sh proof main..HEAD`, self-review of the whole diff (four sessions), `review_required`.

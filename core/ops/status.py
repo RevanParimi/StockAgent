@@ -11,8 +11,9 @@ scripts/ops/fetch_status.py, and asked by the 06:30 watchdog before it pings
 the outside witness.
 
     RED    a critical job missed or failed in the last `red_hours`, a source
-           with no success in `source_min_attempts` calls, or a paid balance
-           that ends within `runway_red_days`.
+           with no success in `source_min_attempts` calls, a paid balance
+           that ends within `runway_red_days`, or nobody running the
+           scheduled jobs (or two at once).
     AMBER  anything stale, partial, late, under a warning limit, told by the
            watchdog and still open, or that could not be read.
     GREEN  none of these.
@@ -45,7 +46,7 @@ from pathlib import Path
 from typing import Any, Callable
 from urllib.parse import quote
 
-from core.ops import provider_budget, witness
+from core.ops import background_owner, provider_budget, witness
 from core.ops.watchdog import checks as base
 from core.ops.watchdog import degradation
 
@@ -225,6 +226,48 @@ def _jobs(now: datetime, say: Say, running: str | None = None) -> list[dict]:
         elif is_critical or age < other_for:
             say(AMBER, f"job {job_id}: {told}")
     return out
+
+
+# ---------------------------------------------------------------------------
+# Who runs the jobs
+# ---------------------------------------------------------------------------
+
+def _background(now: datetime, say: Say) -> dict:
+    """The worker that runs the scheduled jobs, from the record it writes every
+    half minute (SA-029, core/ops/background_owner.py). No record, or an old
+    one, is a lost owner, except in a process that has just started."""
+    record = background_owner.read_record() or {}
+    state = background_owner.state_of(record, now, young=background_owner.booting())
+    red_for = timedelta(hours=float(_setting("red_hours", 24)))
+    losses = background_owner.recent_losses(record, now, red_for)
+    second = background_owner._time(record.get("second_owner_at"))
+    beat = background_owner._time(record.get("beat_at"))
+    jobs = record.get("jobs")
+
+    if state == background_owner.STALE:
+        say(RED, "scheduled jobs: no sign of life from the worker that runs them since "
+                 f"{_clock(beat) if beat else 'it started'}")
+    elif state == background_owner.FAILED:
+        say(RED, "scheduled jobs: the scheduler has stopped; no job starts")
+    elif state != background_owner.RUNNING:
+        say(AMBER, "scheduled jobs: " + ("switched off (SCHEDULER_ENABLED)"
+                                         if state == background_owner.OFF else "starting"))
+    if second and now - second <= red_for:
+        say(RED, f"scheduled jobs: a second container ran beside this one, last seen {_clock(second)}; "
+                 "jobs may have run twice")
+    if losses:
+        last = losses[0]
+        what = ("the worker that ran them died" if last.get("kind") == background_owner.OWNER_DIED
+                else "the scheduler stopped")
+        cut = [_name(j) for j in last["jobs"]] if isinstance(last.get("jobs"), list) else []
+        say(AMBER, f"scheduled jobs: {what} at {_clock(background_owner._time(last['at']))}"
+                   + (f" during {', '.join(cut[:5])}" if cut else "")
+                   + (f"; {len(losses)} such losses in {red_for.total_seconds() / 3600:.0f} h"
+                      if len(losses) > 1 else ""))
+    return {"state": state, "since": _iso(_ist(record.get("since") or None)),
+            "last_sign": _iso(beat and beat.astimezone(base._IST)),
+            "running": sorted(_name(j) for j in jobs) if isinstance(jobs, dict) else [],
+            "losses": len(losses), "second_container": bool(second)}
 
 
 # ---------------------------------------------------------------------------
@@ -526,6 +569,7 @@ def build_status(now: datetime | None = None, *, running: str | None = None) -> 
 
     sections = {
         "jobs": _section("jobs", lambda at, tell: _jobs(at, tell, running), now, say),
+        "background": _section("scheduled jobs", _background, now, say),
         "sources": _section("sources", _sources, now, say),
         "new_warnings": _section("new warnings", _new_warnings, now, say),
         "freshness": _section("freshness", _freshness, now, say),

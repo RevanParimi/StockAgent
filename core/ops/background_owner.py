@@ -235,10 +235,12 @@ class BackgroundOwner:
         self._restore_signals()
         if self._thread is not None:
             self._thread.join(timeout=10)
-        self._stop_work()
         if self.is_owner:
-            self._stopped_at = _utc_now().isoformat()
-            self._write()
+            self._note_the_stop()
+        try:
+            self._stop_work()
+        except Exception as exc:
+            logger.warning("[background] the background work did not stop cleanly: %s", exc)
 
     def _note_stop_signals(self) -> None:
         """Know of a stop as early as uvicorn does. The app's own shutdown code
@@ -284,9 +286,19 @@ class BackgroundOwner:
             if not self.stopping and self._acquire():
                 self._own()
             return
-        if not self.stopping:
+        if self.stopping:
+            self._note_the_stop()
+        else:
             self._look_after_scheduler()
         if self._clock() >= self._next_beat:
+            self._write()
+
+    def _note_the_stop(self) -> None:
+        """The record says the app was asked to stop, so that the next owner does
+        not take this for a death. Said as soon as it is seen: an open
+        connection can hold up the app's own shutdown until it is killed."""
+        if self._stopped_at is None:
+            self._stopped_at = _utc_now().isoformat()
             self._write()
 
     # -- becoming the owner ----------------------------------------------------

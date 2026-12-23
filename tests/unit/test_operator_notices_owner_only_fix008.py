@@ -588,6 +588,7 @@ OPERATOR_SITES = {
     ("core/delivery/ops_alerts.py", "_emit"),
     ("core/delivery/ops_alerts.py", "_send_credits_alert"),  # first 402 of a day (SA-035 B)
     ("core/delivery/ops_alerts.py", "alert_job_partial_output"),
+    ("core/delivery/ops_alerts.py", "_send_background_alert"),  # the jobs' worker died (SA-029)
     ("core/audit/thresholds.py", "emit_breaches"),
     ("core/portfolio/reconcile.py", "_alert"),
     ("core/portfolio/store.py", "PortfolioStore._alert_quarantine"),

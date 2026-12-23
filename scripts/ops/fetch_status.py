@@ -111,6 +111,11 @@ def _jobs(rows: list[dict]) -> str:
         f"; last run {last['id']} {_when(last['started'])} {last['result']}" if last else "")
 
 
+def _background(value: dict) -> str:
+    running = f"; now: {', '.join(value['running'])}" if value["running"] else ""
+    return f"scheduler {value['state']} since {_when(value['since'])}{running}"
+
+
 def _freshness(value: dict) -> str:
     ipo = value["ipo"]
     issues = _section(ipo, lambda i: ", ".join(
@@ -139,6 +144,8 @@ def summary(report: dict) -> str:
              f"{report['verdict']}"]
     parts = {
         "jobs": _section(report["jobs"], _jobs),
+        # An app deployed before SA-029 does not say who runs the jobs.
+        "owner": _section(report.get("background", "not said"), _background),
         "sources": _section(report["sources"], lambda s: " · ".join(
             f"{r['source']} {r['today_ok']}/{r['today_calls']}"
             for r in s["sources"] if r["today_calls"]) or "none called yet today"),

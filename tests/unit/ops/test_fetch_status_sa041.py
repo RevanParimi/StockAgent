@@ -44,6 +44,9 @@ def report(verdict: str = "GREEN", **changes) -> dict:
              "result": "ok"},
             {"id": "rl_daily_review", "critical": True, "state": "missed",
              "due": "2026-12-10T16:30:00+05:30", "started": None, "result": None}],
+        "background": {"state": "running", "since": "2026-12-10T05:12:00+05:30",
+                       "last_sign": "2026-12-10T17:49:40+05:30", "running": ["ipo_deep_dive"],
+                       "losses": 0, "second_container": False},
         "sources": {"state": "read", "window_days": 2, "sources": [
             {"source": "nse.bid_ladder", "today_ok": 8, "today_calls": 8},
             {"source": "smtp", "today_ok": 0, "today_calls": 0}]},
@@ -162,6 +165,7 @@ def test_the_summary_says_each_part_and_every_reason(stub, run):
     _code, out, _err = run()
     assert out.splitlines()[1:] == [
         "  jobs     1 of 2 critical jobs are up to date; last run ipo_refresh_pm 12-10 17:45 ok",
+        "  owner    scheduler running since 12-10 05:12; now: ipo_deep_dive",
         "  sources  nse.bid_ladder 8/8",
         "  warnings 2 new kinds in 48 h",
         "  fresh    prices 2026-12-09 · brief 2026-12-10 · IPO captures: VARMORA 12-10 17:45",
@@ -174,7 +178,7 @@ def test_the_summary_says_each_part_and_every_reason(stub, run):
 
 def test_parts_that_are_off_or_unreadable_say_so(stub, run):
     """"unreadable", "off" and "unknown" stand in for any part of the report."""
-    stub.says(report("AMBER", jobs="unreadable", sources={"state": "off"},
+    stub.says(report("AMBER", jobs="unreadable", background="unreadable", sources={"state": "off"},
                      new_warnings={"state": "unknown"}, freshness="unreadable",
                      budgets={"balances": "off", "searches": "unreadable"}, alerts="unreadable",
                      deploy={"id": None, "commit": None}))
@@ -182,8 +186,16 @@ def test_parts_that_are_off_or_unreadable_say_so(stub, run):
     assert code == 1
     assert out.splitlines() == [
         "StockAgent status, 12-10 17:50 IST, deploy unknown @ unknown: AMBER",
-        "  jobs     unreadable", "  sources  off", "  warnings unknown", "  fresh    unreadable",
+        "  jobs     unreadable", "  owner    unreadable", "  sources  off", "  warnings unknown", "  fresh    unreadable",
         "  budget   off · unreadable", "  alerts   unreadable"]
+
+
+def test_an_app_from_before_the_owners_record_still_prints(stub, run):
+    older = report()
+    del older["background"]
+    stub.says(older)
+    code, out, _err = run()
+    assert code == 0 and "  owner    not said" in out.splitlines()
 
 
 def test_json_prints_the_whole_report(stub, run):

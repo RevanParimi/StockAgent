@@ -32,7 +32,7 @@ from fastapi.testclient import TestClient
 
 from core.config import settings
 from core.ipo.signals import IpoSignalSnapshot, IpoSignalStore
-from core.ops import status, witness
+from core.ops import background_owner, status, witness
 from core.ops.watchdog import checks as C
 from core.ops.watchdog import report as watch_report
 from core.ops.watchdog import runner
@@ -81,11 +81,22 @@ class World:
     def __init__(self, folder: Path, monkeypatch) -> None:
         self.folder, self.monkeypatch = folder, monkeypatch
         self.now = NOON
+        self.jobs_run = False           # does a worker run the scheduled jobs? (SA-029)
 
     def at(self, now: datetime) -> "World":
         self.now = now
         self.monkeypatch.setattr(C, "_now_ist", lambda: self.now)
+        if self.jobs_run:
+            self.owner()
         return self
+
+    def owner(self, **changes) -> None:
+        """The record the worker that runs the jobs writes every half minute."""
+        self.write("ops/background_owner.json", {
+            "schema": 1, "pid": 7, "host": "box", "deploy": "d1",
+            "since": utc(self.now - timedelta(days=1)),
+            "beat_at": utc(self.now - timedelta(seconds=20)), "scheduler": "running", "jobs": {},
+            "losses": [], "second_owner_at": None, "stopped_at": None, **changes})
 
     def sql(self, statement: str, args: tuple = ()) -> list:
         conn = log_store._get_conn()
@@ -155,6 +166,7 @@ class World:
             self.write(f"portfolio/primary/briefs/{due:%Y-%m-%d}.json", {})
 
     def healthy(self, now: datetime = NOON) -> "World":
+        self.jobs_run = True
         self.at(now)
         for job_id, trigger in status._triggers().items():
             if job_id in CRITICAL:
@@ -203,6 +215,7 @@ def world(tmp_path, monkeypatch):
     monkeypatch.setattr(C, "_DATA_DIR", folder)
     monkeypatch.setattr(api_usage, "_USAGE_FILE", folder / "api_usage.json")
     monkeypatch.setattr(runner, "_STATE_PATH", folder / "watchdog_state.json")
+    monkeypatch.setattr(background_owner, "RECORD_PATH", folder / "ops" / "background_owner.json")
     monkeypatch.setattr(watch_report, "_REPORT_PATH", folder / "ops" / "watch_report.json")
     monkeypatch.setattr(settings, "DISCOVERY_BHAVCOPY_DIR", str(folder / "bhavcopy"))
     monkeypatch.setattr(settings, "PORTFOLIO_DATA_DIR", str(folder / "portfolio"))

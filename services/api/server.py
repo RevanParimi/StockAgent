@@ -16,6 +16,9 @@ Startup sequence (lifespan)
      - Monthly forecast      (1st of month 9:00 am IST)
      - Dec 31 calendar update (Dec 31 11:00 pm IST)
 
+Steps 2 and 3 run in one worker, the owner of the background work. When it dies,
+the worker that is left does them (SA-029, core/ops/background_owner.py).
+
 Shutdown: BackgroundScheduler stopped cleanly.
 """
 
@@ -39,6 +42,7 @@ if str(_SRC) not in sys.path:
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from services.api.routes.analyse import router as analyse_router
@@ -55,6 +59,9 @@ from services.api.routes.audit_api import router as audit_router
 from services.api.routes.rl_monitor import router as rl_monitor_router
 from services.api.routes.auth_api import router as auth_router
 from services.api.routes.ops_api import router as ops_router
+from core.ops import background_owner
+from core.ops.background_owner import BackgroundOwner, bind_lock
+from core.ops.readiness import Readiness
 from core.portfolio.store import QuarantinedPortfolioError
 
 
@@ -254,6 +261,10 @@ def _log_volume_check() -> None:
     is_mount = os.path.ismount(str(data_dir))
     logger.info("[startup] data/ abs path  : %s", data_dir)
     logger.info("[startup] volume mounted  : %s  (os.path.ismount)", is_mount)
+    from services.api.auth import is_production
+    if is_production() and not is_mount:        # B-109: an INFO line reached nobody
+        logger.error("[startup] production runs without its volume: what the app writes is lost "
+                     "at the next deploy")
 
     if mt_path.exists():
         try:
@@ -340,7 +351,9 @@ def _ensure_calendar_file() -> None:
     import json as _json
     from datetime import date as _date
 
-    holiday_file = _ROOT / "data" / "nse_holidays.json"
+    # The file the updater writes and the calendar reads (SA-029): a path of our
+    # own checked one file and refreshed another where the folder differed.
+    from core.intelligence.rl.calendar_updater import _HOLIDAY_FILE as holiday_file
     if holiday_file.exists():
         try:
             data = _json.loads(holiday_file.read_text(encoding="utf-8"))
@@ -365,32 +378,110 @@ def _ensure_calendar_file() -> None:
 # ---------------------------------------------------------------------------
 
 # ---------------------------------------------------------------------------
-# Singleton lock — uvicorn runs N workers (Dockerfile: --workers 2) and the
+# The background work — uvicorn runs N workers (Dockerfile: --workers 2) and the
 # lifespan executes in EVERY worker process. Without a cross-process guard the
 # scheduler and RL self-heal ran once per worker: every cron job fired twice
 # (2× LLM spend), and concurrent tmp→rename writes raced (2026-07-02 incident:
 # "[RegimeState] Failed to persist … Errno 2"). One worker binds a localhost
-# port and becomes the singleton owner; the OS releases the lock automatically
-# if that process dies. The other workers serve API traffic only.
+# port and owns the background work; the OS releases the lock when that process
+# dies, and the worker that is left takes the work over (SA-029,
+# core/ops/background_owner.py). The other workers serve API traffic only.
 # ---------------------------------------------------------------------------
 
 _singleton_lock_socket = None   # module-level: held for process lifetime
+_background: BackgroundOwner | None = None      # this worker's part, while it serves
 
 
 def _acquire_singleton_lock() -> bool:
     """True if this process now owns the background-work lock."""
     global _singleton_lock_socket
-    import socket
-    port = int(os.getenv("SINGLETON_LOCK_PORT", "59321"))
-    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    try:
-        s.bind(("127.0.0.1", port))
-        s.listen(1)
-        _singleton_lock_socket = s
-        return True
-    except OSError:
-        s.close()
+    held = bind_lock(int(os.getenv("SINGLETON_LOCK_PORT", "59321")))
+    if held is None:
         return False
+    _singleton_lock_socket = held
+    return True
+
+
+def _start_scheduler() -> None:
+    """A new scheduler in this process: at start-up, at a takeover, and in
+    place of one that stopped. It counts from now, so no job runs twice."""
+    global _scheduler_instance
+    old, _scheduler_instance = _scheduler_instance, None
+    if old is not None:
+        old.stop()
+    _get_scheduler().start()
+
+
+def _scheduler_state() -> str:
+    from core.config import settings
+    if not settings.SCHEDULER_ENABLED:
+        return background_owner.OFF
+    alive = _scheduler_instance is not None and _scheduler_instance.alive()
+    return background_owner.RUNNING if alive else background_owner.STOPPED
+
+
+def _start_background_work(self_heal: bool) -> None:
+    """Everything only one worker may run. Called once in a process: when the
+    app starts, or when this worker takes the work over from one that died."""
+    # A worker that waited since before 31 December has last year's holidays.
+    try:
+        from core.intelligence.rl.nse_calendar import reload_holidays
+        reload_holidays()
+    except Exception as exc:
+        logger.warning("[startup] Holiday reload failed (non-fatal): %s", exc)
+
+    # RL self-heal (heavy — 9-agent pipeline per ticker), in a daemon thread so
+    # the server accepts requests immediately.
+    if self_heal:
+        threading.Thread(target=_self_heal_rl, name="rl-self-heal", daemon=True).start()
+        logger.info("[startup] RL self-heal thread started (runs in background)")
+
+    try:
+        _start_scheduler()
+    except Exception as exc:
+        logger.warning("[startup] Scheduler failed to start (non-fatal): %s", exc)
+
+    # Chat session TTL sweep (volume-backed store; only the owner sweeps so the
+    # two workers don't race on it)
+    try:
+        from services.data.stores.chat_session_store import sweep_expired
+        sweep_expired()
+    except Exception as exc:
+        logger.warning("[startup] Chat session sweep failed (non-fatal): %s", exc)
+
+    # M0: session TTL sweep (users.db; same guard as the chat sweep above)
+    try:
+        from services.data.stores.user_store import sweep_expired_sessions
+        swept = sweep_expired_sessions()
+        if swept:
+            logger.info("[startup] Swept %d expired auth sessions", swept)
+    except Exception as exc:
+        logger.warning("[startup] Auth session sweep failed (non-fatal): %s", exc)
+
+    # Atlas C7 (BP2): durable-outbox drainer. Started ONLY here, by the owner,
+    # so --workers 2 can never run two drainers. No-op until ATLAS_ENABLED.
+    try:
+        from core.delivery.outbox import start_outbox_drainer
+        if start_outbox_drainer() is not None:
+            logger.info("[startup] Atlas outbox drainer started")
+    except Exception as exc:
+        logger.warning("[startup] Outbox drainer start failed (non-fatal): %s", exc)
+
+
+def _stop_background_work() -> None:
+    # Only the owner ever started a scheduler; don't lazily create one in
+    # API-only workers just to stop it.
+    if _scheduler_instance is not None:
+        logger.info("[shutdown] Stopping scheduler…")
+        try:
+            _scheduler_instance.stop()
+        except Exception as exc:
+            logger.warning("[shutdown] Scheduler stop error (non-fatal): %s", exc)
+    try:                                   # Atlas C7: stop the outbox drainer
+        from core.delivery.outbox import stop_outbox_drainer
+        stop_outbox_drainer()
+    except Exception as exc:
+        warn_swallowed(logger, "server.lifespan: outbox drainer stop", exc)
 
 
 @asynccontextmanager
@@ -411,71 +502,26 @@ async def lifespan(app: FastAPI):
     # 1. Calendar file (sync, fast — just a file check + possible HTTP call)
     _ensure_calendar_file()
 
-    is_primary = _acquire_singleton_lock()
-    if is_primary:
-        # 2. RL self-heal (heavy — 9-agent pipeline per ticker)
-        #    Run in a daemon thread so the server accepts requests immediately.
-        heal_thread = threading.Thread(target=_self_heal_rl, name="rl-self-heal", daemon=True)
-        heal_thread.start()
-        logger.info("[startup] RL self-heal thread started (runs in background)")
-
-        # 3. Background scheduler
-        try:
-            _get_scheduler().start()
-        except Exception as exc:
-            logger.warning("[startup] Scheduler failed to start (non-fatal): %s", exc)
-
-        # 4. Chat session TTL sweep (volume-backed store; only the singleton
-        #    owner sweeps so the two workers don't race on it)
-        try:
-            from services.data.stores.chat_session_store import sweep_expired
-            sweep_expired()
-        except Exception as exc:
-            logger.warning("[startup] Chat session sweep failed (non-fatal): %s", exc)
-
-        # 5. M0: session TTL sweep (users.db; only the singleton owner sweeps,
-        #    same guard as the chat sweep above)
-        try:
-            from services.data.stores.user_store import sweep_expired_sessions
-            swept = sweep_expired_sessions()
-            if swept:
-                logger.info("[startup] Swept %d expired auth sessions", swept)
-        except Exception as exc:
-            logger.warning("[startup] Auth session sweep failed (non-fatal): %s", exc)
-
-        # 6. Atlas C7 (BP2): durable-outbox drainer. Started ONLY here in the
-        #    singleton owner (reusing this same lock), so --workers 2 can never
-        #    run two drainers. No-op until ATLAS_ENABLED (dormant pre-cutover).
-        try:
-            from core.delivery.outbox import start_outbox_drainer
-            if start_outbox_drainer() is not None:
-                logger.info("[startup] Atlas outbox drainer started")
-        except Exception as exc:
-            logger.warning("[startup] Outbox drainer start failed (non-fatal): %s", exc)
-    else:
-        logger.info(
-            "[startup] Singleton lock held by another worker — "
-            "this worker serves API requests only (no scheduler, no self-heal)"
-        )
+    # 2. The background work: this worker's, or another's that it watches. The
+    #    steps are looked up when they run, so a test can replace them.
+    from core.delivery.ops_alerts import alert_background_lost
+    from services.data.stores.job_outcomes import deploy_identity
+    global _background
+    _background = BackgroundOwner(
+        acquire=lambda: _acquire_singleton_lock(),
+        start_work=lambda self_heal: _start_background_work(self_heal),
+        stop_work=lambda: _stop_background_work(),
+        scheduler_state=lambda: _scheduler_state(),
+        restart_scheduler=lambda: _start_scheduler(),
+        tell=alert_background_lost, deploy=deploy_identity()[0])
+    _background.start()
 
     logger.info("[startup] === Startup complete — accepting requests ===")
 
     yield  # Server is running here
 
     # ── Shutdown ─────────────────────────────────────────────────────────────
-    # Only the singleton owner ever started a scheduler; don't lazily create
-    # one in API-only workers just to stop it.
-    if _scheduler_instance is not None:
-        logger.info("[shutdown] Stopping scheduler…")
-        try:
-            _get_scheduler().stop()
-        except Exception as exc:
-            logger.warning("[shutdown] Scheduler stop error (non-fatal): %s", exc)
-    try:                                   # Atlas C7: stop the outbox drainer
-        from core.delivery.outbox import stop_outbox_drainer
-        stop_outbox_drainer()
-    except Exception as exc:
-        warn_swallowed(logger, "server.lifespan: outbox drainer stop", exc)
+    _background.stop()
     logger.info("[shutdown] Clean shutdown complete")
 
 
@@ -507,7 +553,6 @@ app.add_middleware(
 @app.exception_handler(QuarantinedPortfolioError)
 async def _quarantined_portfolio_handler(request, exc):
     """AUD-050: corrupt portfolio.json blocks mutations — surface as 409, not 500."""
-    from fastapi.responses import JSONResponse
     return JSONResponse(status_code=409, content={"detail": str(exc)})
 
 # ---------------------------------------------------------------------------
@@ -542,6 +587,27 @@ async def health() -> dict:
         "service":   "StockAgent Python API",
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
+
+
+def _is_stopping() -> bool:
+    return _background is not None and _background.stopping
+
+
+def _needs_volume() -> bool:
+    from services.api.auth import is_production
+    return is_production()
+
+
+_readiness = Readiness(stopping=_is_stopping, needs_volume=_needs_volume)
+
+
+@app.get("/ready", tags=["Health"])
+async def ready() -> JSONResponse:
+    """Can this worker serve, and does the background work go on? 200 or 503,
+    in words only (core/ops/readiness.py). While the app starts nothing
+    answers at all: uvicorn accepts no connection before start-up ends."""
+    code, body = await _readiness.ask()
+    return JSONResponse(status_code=code, content=body, headers={"Cache-Control": "no-store"})
 
 
 @app.get("/tickers", tags=["Meta"])

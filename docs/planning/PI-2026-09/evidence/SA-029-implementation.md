@@ -1,6 +1,6 @@
 # SA-029 — implementation receipt
 
-Card: [SA-029](../stories/SA-029.md). Status: **in progress, design done, no code written**.
+Card: [SA-029](../stories/SA-029.md). Status: **in progress; part A is written and parked, parts B to G are not**.
 Phase 1: autopilot `1223-1617-p4`, 23 Dec 2026, Opus 5.6, handed over at its context budget. Base `933e71e3`.
 
 ## Lane
@@ -115,4 +115,48 @@ the record shows as started and cut** (it may have traded). Watch `SA-029-W1` (S
 
 ## Tests, manifest, digest
 
-None yet: no code changed in phase 1.
+Phase 1 changed no code. Phase 2 (part A only) is below. No suite, `proof` or self-review of the story yet, so no digest.
+
+## Phase 2: part A, parked (autopilot `1223-1624-p5`, 23 Dec 2026, Opus 5.6; handed over at its context budget)
+
+`story/SA-029`, `da051706`, on main `50e20a96`. Three new files, nothing wired in, so the app behaves as before:
+
+| File | What it is |
+|---|---|
+| `core/ops/background_owner.py` | `BackgroundOwner`, `bind_lock`, the record and its readers (`read_record`, `state_of`, `recent_losses`, `booting`), `job_started`, `job_ended` |
+| `tests/fixtures/background_owner_app.py` | a small ASGI app with a real APScheduler that is due every second |
+| `tests/unit/ops/test_background_owner_process_sa029.py` | two tests on real `uvicorn --workers 2` |
+
+**Tests seen red, then green** (`.stockai/bin/python -m pytest tests/unit/ops/test_background_owner_process_sa029.py`):
+
+- Before the module existed: failed. With it: 2 passed (13 s).
+- Today's behaviour put back (the lock tried once): the kill test fails, "the worker that was left goes on running it".
+- The stop signal not noted: the stop test fails, two processes ran the work.
+- `check_broad_except.py` and `check_deletions.py`: OK with the new files staged.
+
+**Changes to the build sheet** (these win):
+
+1. **A loss is judged by the deployment id**, by hostname only off Railway. A container that crashed and came back inside one deployment
+   may have a new hostname, and that is a loss too.
+2. The stop signals set a plain flag, not an event: a signal handler that takes a lock can hang the process.
+3. **At a takeover the server must call `nse_calendar.reload_holidays()`.** The 31 December update reloads the calendar only in the owner's
+   memory, so a standby up since before it would run jobs on a new holiday.
+4. In the record the running jobs are `jobs` ({job id: start}). An owner that stopped cleanly but was killed during a job leaves
+   `stopped_at` and the job: a WARNING names it, no message.
+5. A scheduler that stopped is rebuilt at once, then after 5, 30, 60 and 300 s; the waits start over only after 300 s of running, so one that
+   keeps dying is not rebuilt every 5 s. The product's owner is told when it is back, or at the second failed try, and again when it is back
+   after that.
+6. **`tell(notice)`** gets `kind` (`owner_died`, `scheduler_stopped`), `jobs`, `last_seen`, `at`; with `count` (deaths in this deployment)
+   for a death, and `back`, `told_down` for a scheduler. Planned `ops_alerts.alert_background_lost(notice)`: sent on its own thread
+   (`_dispatch`), in plain words, saying that a cut or missed run is not repeated. Alerts are deduplicated by day and kind, so the kind carries
+   the count up to 3 (`background_owner_lost`, `_2`, `_3`), else a second death that cuts the review would go unsaid;
+   `scheduler_down` and `scheduler_back` for the other.
+7. **`/ready` never touches the disk in a request thread.** A probe thread does it, at most every 10 s, and reads the owner's record in the same
+   go; the caller that starts it waits at most 2 s, others get the last answer. New module `core/ops/readiness.py`. The probe writes, syncs and
+   reads back an unnamed temporary file in `data/` (`tempfile.TemporaryFile`), so it leaves nothing and deletes nothing of ours.
+8. `_log_volume_check` logs an ERROR when production has no volume (B-109, whose trigger is this story).
+9. `/ops/status`: a section `background`, read with `status._section`. RED for failed, stale or a second owner; AMBER for starting, off or a loss
+   in the last 24 h. `World.healthy` in the status tests must write a fresh record, or its GREEN days turn RED.
+
+**Not yet looked at:** the module has not been reviewed after it was written, apart from one fault found and fixed (a scheduler outage was not
+recorded when an older one was the last loss). Read it as a reviewer before building on it.

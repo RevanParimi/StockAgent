@@ -2,8 +2,8 @@
 
 ## Now
 
-- **SA-037 in progress** (decision path; [build sheet](evidence/SA-037-implementation.md), [resume](evidence/SA-037-resume.md)): code and process test built, on
-  its branch, full suite not run. A job missed while the app was away runs once if not too late, else you are told. Owed: redeploy list, documents, suite.
+- **SA-037 in progress** (decision path; [build sheet](evidence/SA-037-implementation.md), [resume](evidence/SA-037-resume.md)): all parts built, on
+  its branch (`6b6361c9`). A job missed while the app was away runs once if not too late, else you are told. Owed: full suite, self-review; then its review.
 - **SA-029 accepted** (23 Dec; [review](evidence/SA-029-review.md)), merged as `82d04d7c`, **push pending**: if the worker that runs the jobs
   dies, the other takes over in about 5 seconds and you are told. Watches `SA-029-W1` (after the deploy), `SA-029-W2`.
 - **MODEL-1 accepted** (23 Dec; [review](evidence/MODEL-1-review.md)), merged as `0dbd8644`, **push pending**: the chat, pre-open check, brief,

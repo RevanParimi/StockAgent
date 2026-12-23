@@ -592,6 +592,8 @@ shows sample data. The owner's Operator menu holds Agents (with agent tuning),
 Analytics, Logs and RL Monitor; a member never sees them, and the server keeps
 its own guards ([KT section 10](TECHNICAL_DESIGN.md#10-delivery-interface-identity-and-operations)).
 
+Every main screen at phone and PC size on demo data, with accessibility and
+Lighthouse scores: `npm run ui:screens` (UI-1).
 Responsive check: `node scripts/ui_responsive_audit.mjs` (runs on the
 `?demo=1` samples; `--live` for the server's answers). Browser tests
 (`npm run test:frontend`) cover the chat boundary, the Logs screen, the

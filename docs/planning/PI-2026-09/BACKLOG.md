@@ -494,3 +494,11 @@ paused or removed, they wait with it:
 - **B-343** (23 Dec 2026, SA-025 step B; reproduced with a stub): **`yf.download` rows carry no run id and no retry cause.** yfinance 1.3.0
   downloads on threads of its own, one symbol's included, which do not copy the caller's context (with `threads=False` they do). Yahoo charges nothing, so no run's cost
   is affected; only its count of market requests. Promote if a run's market requests must add up exactly.
+- **B-344** (24 Dec 2026, UI-1; measured on demo data): **the screens fail accessibility checks.** axe-core: `color-contrast` on 940 elements and `button-name` (a button a
+  screen reader cannot name) on 66, over 34 screen images; Lighthouse accessibility 79 to 89 on sign-in and Today (performance 43 to 68, which moves with the box's load).
+  Nothing is wrong with a number shown. **Trigger:** the next UI story (fix the screens it touches), or a tester or member who cannot read or operate a screen.
+- **B-345** (24 Dec 2026, UI-1): **`scripts/ui_responsive_audit.mjs` overlaps `npm run ui:screens`.** The old script still checks what the new one does not: four widths, the
+  RL Monitor's and Analytics' inner tabs, typing in the menu search, the "Next step" fold, and `--live` answers on every screen. **Trigger:** the next change either script
+  needs: move those checks into `scripts/ui/screens.mjs`, then delete the old script and PRODUCT_MAP's line.
+- **B-346** (24 Dec 2026, UI-1's screen images; read in the code): **the chat's header says "9 agents online · live" whatever is running** (`sphere.jsx`, a fixed
+  string), the demo and a failed server included. No figure a buy or sell reads. **Trigger:** the next change of the chat panel, or the owner's word.

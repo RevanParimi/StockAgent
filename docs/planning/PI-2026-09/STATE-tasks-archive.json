@@ -3214,6 +3214,13 @@
           "EFF-50"
         ]
       }
+    },
+    {
+      "id": "UI-1",
+      "moved": "2026-12-24",
+      "fields": {
+        "sequencing_note": "Owner, 23 Dec 2026 12:20 IST: after PR-044, when the browser is free; else MODEL-1 first. It opens no browser beside a suite or beside account b's screens (harness-ui/run/run.sh status)."
+      }
     }
   ]
 }

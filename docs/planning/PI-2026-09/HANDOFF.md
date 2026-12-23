@@ -1,10 +1,11 @@
-# Current handoff - 2026-12-24 (SA-025 done; heavy work first until 24 Dec 06:30)
+# Current handoff - 2026-12-24 (UI-1 done; the paper goes first again)
 
 ## Now
 
-- **UI-1 is not accepted yet** (24 Dec; [resume](evidence/UI-1-resume.md)): built and Opus-checked, commit
-  `f9ab7dee` on branch `story/UI-1`. The suite failed one map browser test under heavy load (cause not
-  confirmed): run it again, then proof and merge. Then HARNESS-32 (your line: merge `chain/harness`).
+- **UI-1 done** (24 Dec, light; [receipt](evidence/UI-1-implementation.md)): `npm run ui:screens` draws every main screen at
+  two sizes with design, speed and accessibility checks; every UI story runs it. Push pending.
+- **Next: PAPER-3** (first again since 06:30), then HARNESS-32. **Before Sat 26 Dec:** PR-044's line in
+  `config/decision_changes.yaml` (B-338), in by the 25 Dec window.
 - **SA-025 done** (24 Dec, light; [receipt](evidence/SA-025-implementation.md)): every model, search and market-data request is one row, and
   `scripts/ops/run_cost.py` reads one run's requests and cost. Steps A, B are live; C waits for the push. Watch `SA-025-W1` (24 Dec 17:00 on).
 - **SA-037 accepted** (23 Dec; [review](evidence/SA-037-review.md)), merged as `37b004ed`: a critical job missed while

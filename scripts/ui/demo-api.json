@@ -1,0 +1,47 @@
+{
+  "/delivery/brief/latest": {
+    "date": "2026-12-05", "headline": "Markets steady; autos lead.", "sections": [],
+    "advisor_flags": [{"symbol": "DEMOMETAL", "verdict": "SELL", "verdict_plain": "Sell", "reason": "Our research is against owning it since 4 Dec."}],
+    "discovery_adds": [{"symbol": "DEMOPARTS", "verdict": "BUY", "conviction": 0.9, "reason": "Order book covers two years of revenue."}],
+    "your_stocks": {"since_plain": "4 Dec", "items": [{"head": "DEMOAUTO", "what": "Results beat estimates.", "case": "The reason to own it holds."}], "notes": [], "earnings": []}
+  },
+  "/portfolio/digest/latest": {
+    "date": "2026-12-04", "escalations": [],
+    "holdings": [
+      {"symbol": "DEMOAUTO", "verdict": "HOLD", "reason": "Nothing changed our view.", "plain": {"why": "Sales and margins are as we expected.", "wrong_if": "Monthly sales fall two months running.", "next": "We check again after the results."}},
+      {"symbol": "DEMOMETAL", "verdict": "SELL", "reason": "Margins are falling.", "plain": {"why": "Input costs rose faster than prices.", "wrong_if": "Margins recover next quarter.", "next": "It is sold at the next session."}}
+    ]
+  },
+  "/delivery/weekly/latest": {
+    "date": "2026-12-05", "kind": "weekly_review", "headline": "A quiet week.",
+    "allocation": [], "concentration_flags": [], "laggards": [],
+    "scorecard": {"week": "2026-W49", "sessions": {"count": 5, "first": "2026-11-30", "last": "2026-12-04"}, "lines": [
+      {"kind": "line", "label": "New ideas against the Nifty", "text": "Ideas added this year made +4.0% against +3.0%."},
+      {"kind": "check", "status": "not_enough", "text": "Only 2 ideas had a view, too few to judge."},
+      {"kind": "check", "status": "clear", "text": "No idea changed its view this week."}]},
+    "switch_suggestions": [{"symbol": "DEMOMETAL", "switch_candidate": "DEMOPARTS", "date": "2026-12-04", "reason": "A stronger idea was available.", "candidate": {"thesis": "Order book covers two years of revenue."}}],
+    "switch_candidates": [{"symbol": "DEMOCHEM", "sector": "chemicals", "conviction": 0.8, "thesis": "New capacity starts next year.", "entry_low": 100, "entry_high": 120}]
+  },
+  "/delivery/alerts": {
+    "alerts": [
+      {"date": "2026-12-05", "symbol": "DEMOMETAL", "severity": "warning", "title": "Sell", "headline": "Our view changed.", "status": "Sold at the next session", "next_step": "Read why the view moved."},
+      {"date": "2026-12-05", "symbol": "DEMOPARTS", "severity": "info", "message": "Added to the ideas list: watched, not bought yet."}
+    ]
+  },
+  "/discovery/shelf": {
+    "updated_at": "2026-12-05T10:00:00+05:30",
+    "ideas": [
+      {"symbol": "DEMOPARTS", "sector": "autos", "industry": "Auto parts", "added": "2026-11-14", "conviction": 0.81, "verdict": "BUY", "model_verdict": "BUY", "thesis": "Order book covers two years of revenue; margins widening.", "entry_low": 410, "entry_high": 432.5, "invalidation_level": 365, "status": "active", "dived": "2026-11-28", "source": "discovery"},
+      {"symbol": "DEMOCHEM", "sector": "chemicals", "industry": "Speciality chemicals", "added": "2026-11-20", "conviction": 0.92, "verdict": "STRONG BUY", "model_verdict": "BUY", "thesis": "New capacity starts next year and is already contracted.", "entry_low": 100, "entry_high": 120, "invalidation_level": 88, "status": "active", "dived": "2026-12-01", "source": "discovery"}
+    ]
+  },
+  "/portfolio": {
+    "holdings": [
+      {"symbol": "DEMOAUTO", "sector": "autos", "qty": 10, "adj_qty": 10, "avg_buy_price": 100, "adj_avg_price": 100, "buy_date": "2026-11-01", "last_close": 112, "last_close_date": "2026-12-04", "pnl_pct": 12},
+      {"symbol": "DEMOMETAL", "sector": "metals", "qty": 5, "adj_qty": 5, "avg_buy_price": 200, "adj_avg_price": 200, "buy_date": "2026-11-09", "last_close": 188, "last_close_date": "2026-12-04", "pnl_pct": -6}
+    ],
+    "watchlist": []
+  },
+  "/portfolio/performance": {},
+  "/portfolio/transactions": {"transactions": []}
+}

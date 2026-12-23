@@ -31,6 +31,9 @@ Since 14 Nov 2026 (the owner's rule, AGENTS.md step 4): stories on the **decisio
 4. Run focused tests and required project checks once. Broaden only for changes/failures/unresolved concerns. Security browser sinks require actual browser execution; persistence changes require failure/concurrency checks; pure prose does not need invented unit tests.
    Verify that the affected living documentation and human test cases describe
    the reviewed behavior and that the PDF matches its source when changed.
+   A change to what a screen shows: run `npm run ui:screens` (UI-1), read the
+   changed screens' images at both sizes, and check their code against
+   [the pinned design guidelines](../../../scripts/ui/web-design-guidelines/command.md).
 5. Record findings with severity, exact file/line, trigger, observed/expected result, impact and a reproducible fixture. Distinguish confirmed bugs, inference and product decisions. Do not manufacture findings to appear rigorous.
 6. Verdict: `changes_requested` for any unresolved critical/high or unmet acceptance criterion; `accepted` only for the reviewed revision with the relevant tests passing. Document medium/low items as explicit follow-ups, not hidden waivers: a story link for a medium or higher finding on the decision path, otherwise one entry in [BACKLOG.md](BACKLOG.md) with the trigger that would promote it.
 

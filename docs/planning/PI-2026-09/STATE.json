@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "UI-1",
-  "next_task": "UI-1",
-  "next_phase": "UI-1 is commit f9ab7dee on branch story/UI-1, Opus-checked, not accepted: its suite failed one architecture-map browser test under load (evidence/UI-1-resume.md). Next: the suite again, proof, merge. Then PR-032's bench, HARNESS-32 (inbox: merge chain/harness), HARNESS-26, 25. SA-037-W1 is due; SA-025 step C waits for the runner's push. Before Sat 26 Dec: PR-044's line in config/decision_changes.yaml (B-338). From 24 Dec 06:30: PAPER-3 first (drop its comes_after); HARNESS-31 is the second session's.",
+  "active_task": "PAPER-3",
+  "next_task": "PAPER-3",
+  "next_phase": "UI-1 is done (24 Dec 07:05 IST), push pending (window 25 Dec 00:10). Next: PAPER-3, first again (planting; main reviews wait for amendment 3). Then HARNESS-32 (merge chain/harness), then 31. Before Sat 26 Dec: PR-044's line in config/decision_changes.yaml (B-338), committed before the 25 Dec window ends. SA-037-W1 is due; SA-025 step C waits for the push.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -2518,16 +2518,7 @@
       "depends_on": [
         "PAPER-2"
       ],
-      "comes_after": [
-        "PR-044",
-        "UI-1",
-        "MODEL-1",
-        "PR-020",
-        "SA-029",
-        "SA-037",
-        "SA-025"
-      ],
-      "sequencing_note": "Free since 23 Dec 2026 12:03 IST (amendment 2 is on OSF, the owner's inbox word): planting first; the main reviews wait for amendment 3, the key's hash. Until 24 Dec 06:30 IST its planting only fills hours in which no heavy story needs the suite lock: in the background, one item at a time (plant.py run --max 1). At 06:30 delete comes_after: the paper goes first again.",
+      "sequencing_note": "Free since 23 Dec 2026 12:03 IST (amendment 2 is on OSF, the owner's inbox word): planting first; the main reviews wait for amendment 3, the key's hash. The paper goes first again since 24 Dec 06:30 IST (owner, 23 Dec).",
       "lane": "light",
       "review_lane": "light: research in scratch copies (no code on main, no production); accepted in its own session after a fresh read",
       "implementation_receipt": null,
@@ -2587,20 +2578,17 @@
       "points": 5,
       "priority": "P2",
       "scope": "planned",
-      "status": "in_progress",
+      "status": "done",
       "origin": "The owner, 9 Dec 2026 (code-server CLAUDE.md section 9); the owner's inbox, 11 Dec 2026: file it in STATE and queue it after the planned work.",
       "depends_on": [],
-      "sequencing_note": "Owner, 23 Dec 2026 12:20 IST: after PR-044, when the browser is free; else MODEL-1 first. It opens no browser beside a suite or beside account b's screens (harness-ui/run/run.sh status).",
       "lane": "light",
       "review_lane": "light: autopilot tooling (no buy, sell, size, grade, ledger or access change)",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/UI-1-implementation.md",
       "review_receipt": null,
       "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_applicable",
-        "evidence": "Box tooling; nothing deploys."
-      },
-      "blocked_reason": null
+      "production_verification": {"status": "not_applicable", "evidence": "Box tooling; nothing deploys."},
+      "blocked_reason": null,
+      "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
     {
       "id": "HARNESS-32",
@@ -8099,6 +8087,7 @@
     {"date": "2026-12-23", "event": "SA-025 todo -> in_progress (autopilot 1223-2031-p19, Sonnet 5.6, light): step A, every model request counted at the HTTP client (request_attempts), the SDK's hidden retries included; Opus check, its two findings fixed, re-checked. A race in SA-037's process test fixed beside it. Search and market requests are step B."},
     {"date": "2026-12-24", "event": "SA-025 still in_progress (autopilot 1223-2236-p21, Sonnet 5.6, light): step B committed (c9cceddf): every search and market-data request counted where it leaves, causes on retries and paid stand-ins; the Opus check's findings fixed and re-checked; full suite 11,425 + 62 passed on the commit; proof 0 not proven. Left: step C. Push pending."},
     {"date": "2026-12-24", "event": "SA-025 done (autopilot 1224-0136-p22, Sonnet 5.6, light): step C committed (f6b62101): scripts/ops/run_cost.py reads one run's requests and cost; Opus check's eight findings fixed and re-checked; full suite 11,433 + 62 passed; proof 0 not proven. Watch SA-025-W1. Steps A and B deployed 24 Dec 01:36 IST (CI green, /health 200)."},
-    {"date": "2026-12-24", "event": "Inbox (autopilot 1224-0608-p1, Sonnet 5.6): HARNESS-33 (session list), 34 (push windows), 35 (rules), 36 (parallel-phase research) filed; HARNESS-31 and 24 unblocked as merges after HARNESS-32."}
+    {"date": "2026-12-24", "event": "Inbox (autopilot 1224-0608-p1, Sonnet 5.6): HARNESS-33 (session list), 34 (push windows), 35 (rules), 36 (parallel-phase research) filed; HARNESS-31 and 24 unblocked as merges after HARNESS-32."},
+    {"date": "2026-12-24", "event": "UI-1 done (autopilot 1224-0608-p1, Sonnet 5.6): the suite passed (11,433 + 62), proof proven, merged; light lane, Opus-checked. PAPER-3's comes_after is deleted (owner, 23 Dec)."}
   ]
 }

@@ -76,7 +76,7 @@ jobs:
       - name: A story in flight has its resume file within 2 KB; an accepted one has none (HARNESS-17)
         run: python scripts/ci/check_resume.py
 
-  # FIX-035: one test file at a time, in five steps. A red run says which group failed, each
+  # FIX-035: one test file at a time, in six steps. A red run says which group failed, each
   # group runs even after another failed, and each failed test is an annotation, which
   # scripts/ci/check_github_ci.py reads without a token (the log needs repository admin).
   # Each step has its own limit, above its longest test's own, so a hang is a failed step
@@ -84,7 +84,7 @@ jobs:
   browser:
     name: Browser security suite (Chromium)
     runs-on: ubuntu-24.04
-    timeout-minutes: 65
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -118,3 +118,8 @@ jobs:
         timeout-minutes: 6
         if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
         run: npm run test:frontend:atlas
+      # UI-1: every screen at two sizes, then the planted failures, is about 7 minutes; its own step
+      - name: Every main screen, with axe-core and Lighthouse (UI-1)
+        timeout-minutes: 15
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        run: npm run test:frontend:ui

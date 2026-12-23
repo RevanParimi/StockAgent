@@ -2,8 +2,8 @@
 
 ## Now
 
-- **SA-037 in progress** (decision path; [build sheet](evidence/SA-037-implementation.md), [resume](evidence/SA-037-resume.md)): design done, no code.
-  A job missed while the app was away will run once if it is not too late, else you are told; a push of documents will not redeploy.
+- **SA-037 in progress** (decision path; [build sheet](evidence/SA-037-implementation.md), [resume](evidence/SA-037-resume.md)): design checked, no code yet.
+  A job missed while the app was away will run once if not too late, else you are told; documents alone will not redeploy.
 - **SA-029 accepted** (23 Dec; [review](evidence/SA-029-review.md)), merged as `82d04d7c`, **push pending**: if the worker that runs the jobs
   dies, the other takes over in about 5 seconds and you are told. Watches `SA-029-W1` (after the deploy), `SA-029-W2`.
 - **MODEL-1 accepted** (23 Dec; [review](evidence/MODEL-1-review.md)), merged as `0dbd8644`, **push pending**: the chat, pre-open check, brief,

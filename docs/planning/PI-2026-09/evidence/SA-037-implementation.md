@@ -1,7 +1,8 @@
 # SA-037 — implementation receipt
 
 Card: [SA-037](../stories/SA-037.md). Status: **in progress**. Phase 1: autopilot `1223-1816-p11b`, 23 Dec 2026, Opus 5.6, handed over at its
-context budget. Base `f2df3faa`. Design only: no code, no branch, nothing uncommitted.
+context budget. Phase 2: autopilot `1223-1824-p12`, 23 Dec 2026, Opus 5.6, handed over at its budget too: the design checked against the code and settled in the
+[last section](#phase-2-what-the-check-settled), which wins where it differs from the build sheet. Base `f2df3faa`. Still no code, no branch, nothing uncommitted.
 
 ## Lane
 
@@ -66,7 +67,7 @@ push of several commits is judged by all of them or by the last. Our pushes usua
 
 **D. `server._self_heal_rl`:** before each stock, wait while `rl_daily_review` or `rl_monthly_forecast` runs (`job_running`), then read the stock's log.
 
-**E. `railway.json` (new):** builder `DOCKERFILE` and `watchPatterns` for the copied paths of point 8 plus `/Dockerfile`, `/.dockerignore`, `/railway.json`. No health check lines (they wait for `SA-029-W2`),
+**E. (Not as written: see phase 2, point 1.) `railway.json` (new):** builder `DOCKERFILE` and `watchPatterns` for the copied paths of point 8 plus `/Dockerfile`, `/.dockerignore`, `/railway.json`. No health check lines (they wait for `SA-029-W2`),
 no draining time (it does not save a running job; `SA-029-W1` says if one is needed). Read first whether settings the file does not name keep their dashboard values.
 
 **F. Tests** (each seen red first; deterministic clock, no network)
@@ -93,3 +94,32 @@ rule that documents wait for code (HARNESS-30) can be looked at again.
 - **A list of all 28 jobs to catch up:** the card says critical; the rest are log lines.
 - **A persistent job store:** it would start late runs too, but knows nothing of a run that was cut, and could repeat it.
 - **Spacing out several caught-up jobs:** few can be due together, and those pairs may overlap today.
+
+## Phase 2: what the check settled
+
+1. **`railway.json` is about to stop working, so part E needs another place.** The search of Railway's own documents returns, from
+   `docs.railway.com/infrastructure-as-code`, "IaC vs Config as Code": Config as Code "is still read ... for existing (legacy) services",
+   "New services cannot opt into Config as Code. Existing Config as Code files stop being read on 2027-01-01 (hard cutoff)". Only this excerpt was seen: the page
+   itself did not open. **Read the page first**, and whether our service counts as existing. Expected choice: the watch paths as a setting of the service itself (a
+   production setting, recorded here, covered by the beta grant), with the list in the M12 runbook and a test that every `COPY` source of the Dockerfile is on
+   it. The health check lines SA-029 prepared for `railway.json` ([runbook](../../../modules/M12-status-runbook.md)) and `SA-029-W2`'s wording meet the same cutoff: correct
+   both here. Do E last; it needs nothing from A to D.
+2. **The start mechanism holds** (run on real APScheduler 3.11.3): `scheduler.get_job(id).modify(next_run_time=due)` works before `start()`; the missed job ran once, at once, and
+   its next run and the others' were the normal ones. No private call is needed.
+3. **Grace against interval:** over 12 fire times from 23 Dec, no one of the 28 jobs has a grace (plus the wrapper's 60 s) as long as the time to its next run. Make it a test: part A rests on it.
+4. **`background_owner.gap()` returns a small frozen `Gap(since, started, cut)`** or None. `since` is `well_until`: the time taken just *before* a look that found the scheduler running, less
+   60 s (it may not have started yet what was due that minute; `started` prevents a double), or with no such minute when it was switched off. Only a look moves it, never a job's write.
+   An unreadable time in either field: None. Our own record not written: None.
+5. **A start that could not be written** (a full disk) would leave no trace for the next owner. Then the record file is removed: no record, nothing caught up. The job still runs.
+6. **No job starts once the app was asked to stop** (`stopping`, set at the signal). It would be cut within a second and, being on record as started, never run again. Refused, it falls in the gap
+   and the next owner runs or tells it. `job_started` logs why it refuses.
+7. **A critical run cut by a deploy is told** in the same notice ("it had started and was cut; it is not repeated"): today it is a log line. `_own` keeps the names in `cut` when the stop was no death (a
+   death's own message names them); the first look that finds the scheduler running empties it.
+8. **By hand, more simply:** any `job_runs` row of the job started since `due` (not `due - grace`: the self-heal writes `rl_daily_review` rows, and an earlier one is no reason to skip the 16:30 run);
+   for the brief and the weekly review, the latest stored one of any active user (`load_latest_brief`, `load_latest_weekly`) dated the due day; for discovery, the newest screen's `run_date` (its
+   `screen_date` is the session, not the day). `job_run_rows` and those loaders swallow errors and answer "none": read `job_runs` with a query that raises, as `core/ops/status.py::_query` does.
+9. **A third barrier exists for the main book:** `autopilot.py` runs no day at or before `last_autopilot_run`. State it in the KT; do not rest on it (the guest book's was not checked).
+10. **Settings:** `SCHEDULER_CATCH_UP_ENABLED` and `SCHEDULER_CATCH_UP_ALSO` in `settings/base.py` beside `SCHEDULER_ENABLED`, from `scheduler.catch_up`. Critical = `settings.WITNESS_CHECKS`. With the
+    switch off, the messages of `_background_notice` keep today's words.
+11. **Tests:** `test_background_owner_sa029.py` has the two-worker machine (`Machine`, `Worker`) to import or copy; its fixture resets `bo._here`. After `owner.stop()` `_here` stays set, so with point 6 a test
+    that runs a wrapped job after a real lifespan needs that reset. The process test's app must run its tick through `run_recorded`.

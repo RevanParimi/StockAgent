@@ -1,26 +1,26 @@
-# SA-037 resume (23 Dec 2026, after phase 1, `1223-1816-p11b`)
+# SA-037 resume (23 Dec 2026, after phase 2, `1223-1824-p12`)
 
-**Done:** lane named (decision path), code and Railway's pages read, design written. **No code, no branch, nothing uncommitted.**
+**Done:** design, checked against the code. **No code, no branch, nothing uncommitted.** Two phases went into reading: do not read it all again.
 
-**Read next:** [the receipt](SA-037-implementation.md), whole. Its build sheet (A to H) stands in for the card.
+**Read:** [the receipt](SA-037-implementation.md), whole. Its phase 2 section wins over the build sheet.
 
-**Decisions**
-- Missed = due inside the gap since the scheduler was last seen running, with no start on record. No record: nothing is run.
-- A due time is started once, checked and set in `background_owner.job_started` before the job runs.
-- The missed run is started by APScheduler itself (`next_run_time` set back before `start()`), not by a second runner.
-- Run: critical jobs, the guest book, discovery; inside their own grace, same IST day. Otherwise the owner is told.
-- The outbox does not stop a second brief (its key hashes the text).
-- `railway.json`: watch patterns only; no health check, no draining time.
+**Decisions:** a due time starts once (`background_owner.job_started`, checked before the job runs); APScheduler itself starts the missed run
+(`get_job(id).modify(next_run_time=due)` before `start()`, proven); no record = nothing run; no start once the app is stopping; a critical run cut
+by a deploy is told; `railway.json` is out (Railway stops reading it on 1 Jan 2027), part E goes last.
 
-**Files to open**
-- `core/ops/background_owner.py`: 150-165 job hooks, 182-222 fields, 306-412 `_own`, `_judge`, scheduler, 426-480 `_job`, `_write`
-- `services/scheduler/python/job_runs.py`: `latest_fire_time`, `run_recorded`
-- `services/scheduler/python/scheduler.py`: 738-747 `_add_job`, 2119-2150 `start`, `alive`
-- `services/api/server.py`: 126-262 self-heal, 405-440 scheduler and background work
-- `core/delivery/ops_alerts.py`: 322-387; `core/delivery/brief.py`: 1927-1975
-- `tests/unit/test_job_runs_sa036.py`, `tests/unit/ops/test_background_owner*_sa029.py`
+**Open only these**
+- `core/ops/background_owner.py`, whole (A)
+- `services/scheduler/python/job_runs.py`: 122-140, 183-212 (A)
+- `services/scheduler/python/scheduler.py`: 2119-2150 `start` (C)
+- `services/api/server.py`: 126-200 self-heal, 405-425 scheduler (C, D)
+- `core/delivery/ops_alerts.py`: 322-387 (C)
+- `src/backend/shared/config/settings/base.py`: 175, 314; `config.yaml`: 156-167
+- `tests/unit/ops/test_background_owner_sa029.py`: 1-110 (helpers)
+- later, for the process test: `tests/fixtures/background_owner_app.py`
+
+Not needed: APScheduler's source, `weekly.py`, `discovery/`, SA-029's other tests.
 
 **Failing tests:** none; none written.
 
-**Exact next step:** `git checkout -b story/SA-037`; write the decision tests of part F, see them fail, build A and B; then C, D, E, the
-process test, G; suite with proof, self-review, `review_required`.
+**Exact next step:** `git checkout -b story/SA-037`; write `tests/unit/test_catch_up_sa037.py` (decision, part F) and the owner's `gap` and `job_started`
+tests, see them fail, build A and B, commit on the branch. Then C, D, the process test, E, G; suite with proof, self-review, `review_required`.

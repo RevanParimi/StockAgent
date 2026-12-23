@@ -103,3 +103,39 @@ bare judge, and the other bulk jobs. The production watch reads their failure co
 the models (CODEBASE, README, PRODUCT_MAP, ARCHITECTURE, AGENTIC_DESIGN, RL_DESIGN,
 CHAT_ARCHITECTURE, modules M1, M3, M5, M7, M9); the map and Atlas rebuilt; a watch.
 A tier that fails stays, with its counts here.
+
+## Phase 2, 23 Dec 2026 (autopilot `1223-1250-p10`, Opus 5.6): the replay script, nothing run
+
+`scripts/tier_replay.py` and its 38 tests are on `story/MODEL-1` (`5e2dc2cc`). No paid call, no
+production write; production was read twice for counts, folder sizes and setting names, at the
+owner's standing word. The gates above are unchanged.
+
+**It runs in a private copy, which replaces build sheet 3 and 4.** `prepare` copies `/app` and the
+data the parts read to `/tmp/model1/app` (databases through SQLite's backup; users, chats, portfolio,
+backups and logs left behind). Every other part refuses to start outside such a copy, with a data
+path that leaves it, or with an email, push or Healthchecks key set. So the product's own
+`UnifiedAnalyst.run` and `SignalAggregator.run` are called as they are, and their log and
+verdict-shadow rows land in the copy. The replay's calls therefore do not show in production's call
+log; each row keeps its tokens, and `judge` adds them up.
+
+**Read into the gates before any run** (the reviewer judges these too):
+
+- A failed call, or an analysis with no scored dimension, is an unusable answer and gives no
+  verdict: its stock is left out of that measure. An aggregator answer the parser falls back on
+  counts as unusable and as what production would store (0.5, NEUTRAL).
+- An analyst answer with one or more missing or unreadable dimensions counts once. "No data" is an
+  answer, not a fault.
+- An answer never asked for (the cap, a crash) means the part is incomplete: no pass.
+- `low` runs once a stock, so it is held to today's unusable answers per arm, not to their sum.
+- **Resolver:** the cached listing holds symbols without names, so symbols are drawn from it (EQ
+  series, fixed seed) and each name is Yahoo's long name. No web search rescues a wrong answer.
+- **Distillation:** the stored dossiers that hold an observation, at most 60 by the fixed seed.
+- **IPO:** 60 documents drawn by the fixed seed from issues with a corroborated number (production:
+  54 issues, 838 documents, 289 such numbers). "Agree as often" is a count over the same documents,
+  within the product's own 25% tolerance, so a number left out counts against a model.
+  The stored numbers came from today's bulk model, which favours it.
+
+**Checked:** the 38 tests pass; so do the 44 of FIX-042's replay and the spend cap, which it uses.
+Nine deliberate breaks of the script were tried: the tests caught eight; the ninth (the 0.05 limit
+removed) got a case of its own, which fails without the limit. Broad-except guard OK. **Not done:**
+the full suite, the proof, the map (`generate.py`, Atlas) and a run in production.

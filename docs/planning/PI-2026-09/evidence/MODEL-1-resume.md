@@ -1,22 +1,20 @@
-# MODEL-1 resume (23 Dec 2026, after phase 1)
+# MODEL-1 resume (23 Dec 2026, after phase 2)
 
-**Done:** design and pass rules only, in [MODEL-1.md](MODEL-1.md) (read "The gates" and "Build sheet"; do not
-change a gate after seeing a result). No code, no branch, no paid run. Explain, brief and events passed on 15 Dec.
+**Done:** `scripts/tier_replay.py` + `tests/unit/test_tier_replay_model1.py` (38 pass), commit `5e2dc2cc` on
+`story/MODEL-1`. Nothing run. Gates and readings: [MODEL-1.md](MODEL-1.md), "The gates" and "Phase 2"; change none after a result.
 
-**Decisions:** reasoning needs two replays, R1 (aggregator, stored reports) and R2 (analyst then aggregator on
-frozen fresh bundles), since the analyst sets the verdict; chat keeps mimo as fallback through a new
-`llm.model_chat_fallback`; each tier moves only on its own pass.
+**Failing tests:** none. Not yet run: full suite, proof, map.
 
-**Files to open:**
-- `scripts/fix042_replay.py` (`select_sample`, `StoredOutput`, `prompt_blocks`, `unusable`, `call_arm`)
-- `scripts/role_bench.py` (`quiet_run`), `scripts/spend_cap.py`, `scripts/model_bench.py` (chat)
-- `src/backend/shared/pipeline/unified_analyst.py:380-620`, `signal_aggregator.py:100-375`
-- `services/data/context/bundle_builder.py:679-756`; `base_orchestrator.py:417-435`, `:525-640`
-- `core/intelligence/rl/workflows/preopen_check.py:62-155`; `core/ipo/extract.py:285-350`;
-  `core/intelligence/rl/agents/dossier_curator.py` (`distill_dossier`)
-- `services/api/routes/ui_data.py:3463-3468`; `config.yaml:9-75`, `:796`, `:889`
+**Next step, 10:00-16:00 or 20:00-22:45 IST** (no redeploy meanwhile: it wipes `/tmp`):
+1. Check out the branch. Send the script: `B=$(gzip -c scripts/tier_replay.py | base64 -w0)`, then `railway ssh
+   "mkdir -p /tmp/model1 && echo $B | base64 -d | gunzip > /tmp/model1/tier_replay.py"`.
+2. `cd /app && python -B /tmp/model1/tier_replay.py prepare --to /tmp/model1/app`: it prints the environment E (about 400 MB copied).
+3. In `/tmp/model1/app`: `env $E python -u -B scripts/tier_replay.py <part> --out /tmp/model1/out`. Every part
+   without `--yes` first (plan), then `reports --per-path 1 --yes` as a trial.
+4. Detached (`setsid nohup`), two chains side by side: `reports`, `bundles`, `chain`; and `shock`, `chat`,
+   `resolver`, `distill`, `ipo`. Guess 1 to 1.5 hours. A part started again asks only what is missing.
+5. A local poller copies `/tmp/model1/out` to `analysis_data/model1/` and writes the `waits_for_run` done file. Then
+   `judge --out analysis_data/model1` here, and delete `/tmp/model1` in production.
 
-**Failing tests:** none written.
-
-**Next step:** branch `story/MODEL-1` from main; tests, then `scripts/tier_replay.py` (build sheet 1-5); run it in
-production 10:00-16:00 or 20:00-22:45 IST. If the run outlasts the phase, use STATE `waits_for_run`.
+**Then, a tier that passes:** the receipt's "Then, for each tier that passes" (config, chat fallback setting, tests, docs, map,
+watch), suite, proof, fresh review. A tier that fails stays, with its counts.

@@ -19,7 +19,8 @@
   on **Sat 26 Dec 12:30** the deals are fresh or you are told. Watches `FIX-070-W1`, `FIX-071-W1`, read together.
 - **Your order of 23 Dec, 12:20, is in STATE** (until 24 Dec 06:30): PR-044 is done; **UI-1** (only when no suite and none of
   b's screens uses a browser), PR-020, SA-029, SA-037, SA-025; PR-032's bench when its hours allow.
-  **MODEL-1 is in progress**: pass rules fixed, nothing built ([resume](evidence/MODEL-1-resume.md)).
+  **MODEL-1 is in progress**: replay script built on `story/MODEL-1`, not run yet; next, run it in production
+  ([resume](evidence/MODEL-1-resume.md)).
   While these are held: HARNESS-26, then 25 (9, 10, 11 are a second session's until 06:30; 24 waits for 9). Small cards only when
   none can go on. A suite runs as soon as it is due; two finished stories may share one where safe. PAPER-3's planting fills only hours no heavy story needs the lock: in the
   background, `plant.py run --max 1`.

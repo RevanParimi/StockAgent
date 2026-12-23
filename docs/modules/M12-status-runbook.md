@@ -153,6 +153,7 @@ stop comes is cut, and is not repeated.** So push when no job is running or abou
 |---|---|
 | 00:10 to 06:20 | **yes**, but not on the 1st of the month, and on a Monday not 03:00 to 04:00 |
 | 06:20 to 09:30 | no: watchdog 06:30, IPO 08:00, pre-open check 08:45, brief 08:50 |
+| 09:30 to 16:00 on a weekday | only at the owner's word: no critical job is due, but the market is open |
 | 16:00 to 22:30 | no: the 16:30 review, which trades, IPO 17:45 and 19:00, prices 19:00, the guest book 20:00 |
 | 22:30 to 00:10 | no: backup 23:30, audit 23:45. They work on the day they run, so they are not caught up after midnight |
 | Saturday 09:30 to 17:00, Sunday 17:30 to 21:00 | no: the discovery run; the weekly review and the watch report |

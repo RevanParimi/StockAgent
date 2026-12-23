@@ -7,6 +7,11 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved from "Now", 23 Dec 2026 (autopilot 1223-2007-p18)
+
+- **SA-037: fresh review begun, no verdict** (decision path; [notes](evidence/SA-037-review.md)): one small fault so far; a new session finishes. On its
+  branch (`c83d039e`), not on main. A job missed while the app was away runs once if not too late, else you are told.
+
 ## Moved from "Now", 23 Dec 2026 (autopilot 1223-1845-p14)
 
 - **14 production watches read and filed** (22 Dec; each receipt's last section): 11 passed, PR-014-R1 and PR-047-S1 read

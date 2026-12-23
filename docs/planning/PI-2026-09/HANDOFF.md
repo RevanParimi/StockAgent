@@ -1,9 +1,9 @@
-# Current handoff - 2026-12-23 (PR-044, MODEL-1 and SA-029 accepted, push pending; heavy work first until 24 Dec 06:30; SA-037 awaits its review)
+# Current handoff - 2026-12-23 (PR-044, MODEL-1, SA-029 and SA-037 accepted, push pending; heavy work first until 24 Dec 06:30)
 
 ## Now
 
-- **SA-037: fresh review begun, no verdict** (decision path; [notes](evidence/SA-037-review.md)): one small fault so far; a new session finishes. On its
-  branch (`c83d039e`), not on main. A job missed while the app was away runs once if not too late, else you are told.
+- **SA-037 accepted** (23 Dec; [review](evidence/SA-037-review.md)), merged as `37b004ed`, **push pending**: a critical job missed while
+  the app was away runs once if not too late, else you are told; one that was cut is never repeated. Watch `SA-037-W1`.
 - **SA-029 accepted** (23 Dec; [review](evidence/SA-029-review.md)), merged as `82d04d7c`, **push pending**: if the worker that runs the jobs
   dies, the other takes over in about 5 seconds and you are told. Watches `SA-029-W1` (after the deploy), `SA-029-W2`.
 - **MODEL-1 accepted** (23 Dec; [review](evidence/MODEL-1-review.md)), merged as `0dbd8644`, **push pending**: the chat, pre-open check, brief,
@@ -23,7 +23,7 @@
 - **FIX-070 and FIX-071 are live** (accepted 22 and 23 Dec; [070](evidence/FIX-070-review.md), [071](evidence/FIX-071-review.md)):
   on **Sat 26 Dec 12:30** the deals are fresh or you are told. Watches `FIX-070-W1`, `FIX-071-W1`, read together.
 - **Your order of 23 Dec, 12:20, is in STATE** (until 24 Dec 06:30): PR-044 is done; **UI-1** (only when no suite and none of
-  b's screens uses a browser), SA-037, SA-025; PR-032's bench when its hours allow.
+  b's screens uses a browser), SA-025 (SA-037 is done); PR-032's bench when its hours allow.
   While these are held: HARNESS-26, then 25 (9, 10, 11 are a second session's until 06:30; 24 waits for 9). Small cards only when
   none can go on. A suite runs as soon as it is due; two finished stories may share one where safe. PAPER-3's planting fills only hours no heavy story needs the lock: in the
   background, `plant.py run --max 1`.

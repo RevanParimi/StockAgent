@@ -481,3 +481,9 @@ paused or removed, they wait with it:
   `daily_review.py` (step 1, "No prediction envelope") writes an ERROR line, which raises an operations alert. No trade, grade or size reads the line. Fix:
   log it at INFO when the caller is the guest book, or when the stock was added after the reviewed session (B-253 is the witness's side of
   that). **Trigger:** the line comes again in a week, or a phase changes either function.
+- **B-341** (23 Dec 2026, SA-037's fresh review): **three small gaps of the catch-up**, none with a trade in it.
+  (a) `catch_up.py::_by_hand` asks `active_user_ids()`, which answers "no users" when `atlas.db` cannot be read. A brief or weekly review the owner sent by hand
+  while the scheduler was down is then not seen and goes out a second time. It needs both at one moment; reproduced with a locked database. Fix: a call that
+  raises, or an empty list with Atlas on taken as "could not be checked". (b) A weekday job missed past its grace on an NSE holiday is told as critical, though it
+  would have done nothing. (c) A run cut by a stop is not told when the next owner dies too before its first look; the log has it.
+  **Trigger:** a second brief or weekly review of one day in the outbox, such a notice on a holiday, or the next change of `catch_up.py`.

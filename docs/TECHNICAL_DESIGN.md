@@ -6128,7 +6128,7 @@ section 10) are part of the current design.
 | [SA-034](planning/PI-2026-09/stories/SA-034.md) | Detect silent degradation in the watchdog | Done | 9 Jobs; 10 Operations | SA-036, SA-040 |
 | [SA-035](planning/PI-2026-09/stories/SA-035.md) | Surface LLM and search provider credit exhaustion | Step A done; B and C open | 10 Operations; 10 Cost | None |
 | [SA-036](planning/PI-2026-09/stories/SA-036.md) | Record durable outcomes for every critical job | Open | 9 Jobs | None |
-| [SA-037](planning/PI-2026-09/stories/SA-037.md) | Keep deploys from dropping scheduled jobs | In review | 3 Runtime; 9 Jobs | SA-036 |
+| [SA-037](planning/PI-2026-09/stories/SA-037.md) | Keep deploys from dropping scheduled jobs | Done | 3 Runtime; 9 Jobs | SA-036 |
 | [SA-038](planning/PI-2026-09/stories/SA-038.md) | Judge and retire lapsed production-verification milestones | Done | 9 Jobs; 10 Operations | None |
 | [SA-039](planning/PI-2026-09/stories/SA-039.md) | Contain adaptive learning: observe-only, live weights back to defaults | Done | 5 Learning | None |
 | [SA-040](planning/PI-2026-09/stories/SA-040.md) | Record per-source fetch health and detect new error types | Open | 9 Jobs; 10 Operations | None |

@@ -139,3 +139,38 @@ log; each row keeps its tokens, and `judge` adds them up.
 Nine deliberate breaks of the script were tried: the tests caught eight; the ninth (the 0.05 limit
 removed) got a case of its own, which fails without the limit. Broad-except guard OK. **Not done:**
 the full suite, the proof, the map (`generate.py`, Atlas) and a run in production.
+
+## Phase 3, 23 Dec 2026 (autopilot `1223-1301-p11`, Opus 5.6): the run started; fast passes, bulk fails
+
+**The run.** Production, in the private copy `/tmp/model1/app`, from 13:04 IST; plans printed first, then a paid trial of
+25 aggregator calls (its rows are in `/tmp/model1/trial`, not in the results). Production's variables pin no model.
+Four chains side by side, each with one maths thread. `shock`, `chat`, `resolver`, `distill` and `ipo` ended with
+exit 0 and no failed job. `reports` (365 answers) and `bundles` then `chain` (490 calls) were **still running** at the hand-over.
+
+**A bug the plan showed:** `distill` found no dossier; they sit one folder deeper than the script looked. Fixed with a
+test that saves one through the product's store (`1beb2bd3`). The part ran on the fixed script (`76feae6d`), the others on `a6400737`;
+only that line differs.
+
+**Results by the gates as written** (`judge`, rows in `analysis_data/model1/`):
+
+| part | today | 1214 | gate |
+|---|---|---|---|
+| shock check, written nights right | 15 of 15 (1017) | 15 of 15; all 20 parse | pass |
+| chat, 12 turns each | 0 broken, 0 skipped tools, 0 bracketed, 1 invented source; slowest 8.8 s | the same counts; slowest 10.1 s | pass |
+| resolver, right of 120 | 56 (v4-flash) | 28 | **fail** |
+| distillation, unusable of 112 | 9; 527 dates or ids the dossier does not hold | 69; none | **fail** |
+| IPO, numbers agreeing (120 answers) | 116; 0 unusable | 117; 0 unusable | pass |
+
+- **Fast passes. Bulk fails two of three, so it stays on v4-flash.** Every unusable distillation of either model
+  ended at the call's 900-token limit: 1214 writes longer. The limit was not raised to make it pass: the gate was fixed first (B-335).
+- The resolver has no web search here, so 56 of 120 is not production's rate; only the comparison counts.
+- `low` was cut at 2,048 tokens in all 5 trial answers, so expect it to fail too.
+- **Reasoning has no result yet.** `judge` on a part still running prints figures; they are not a result.
+
+**Built on `story/MODEL-1` (`6400d4cf`), parked, not finished:** fast, `advisor.narrate_model` and `events.model` on 1214 in
+`config.yaml`, `base.py` and the chat's own literal; 1214's list price of 23 Dec ($0.019 and $0.13); the documents; the
+benches' lists; `tests/unit/test_model_tiers_model1.py`. 197 tests of the files touched pass. 1214 has 67 hosts today (22 on
+15 Dec); 4 do not promise `response_format` (1017: 3 of 61).
+
+**Owed:** the reasoning result; `config/decision_changes.yaml`; the map's sources, `generate.py` and both pages; the
+watch; the full suite; the proof; the fresh review.

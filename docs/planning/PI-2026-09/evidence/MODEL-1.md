@@ -210,3 +210,22 @@ after it (`test_second_search_pr044` failed when run later). A fixture puts it b
   `company_events`, `plain_reasons`, `morning_brief`, the chat): at most 1 failed call in 20 for each; the brief uses the model's words on at
   least 3 of 4 days; no `preopen_check` answer that does not parse; no NSE filing read high and negative that is routine.
 - PR-025 was held until this is done: offer it to the owner then (inbox, 22 Dec).
+
+## Phase 5, 23 Dec 2026 (autopilot `1223-1527-p2`, Opus 5.6): suite, proof, self-review; ready for the fresh review
+
+- **Branch:** `story/MODEL-1` at `410c9940` (main merged in; the merge brought records only). Review `git diff main...story/MODEL-1`: 28 files.
+- **Full suite** on `410c9940`, through the guard, 15:28 to 16:07 IST: 11,158 passed, 5 skipped, 1 expected failure; browser step 62 passed;
+  peak anon 1,907 MB; exit 0.
+- **Proof:** "proven MODEL-1: fails without the change, passes with it (45 passed)"; 0 not proven. That failure is a collection error, so
+  the switch was tested apart: `test_model_tiers_model1.py` on main's code fails 2 of 6 (the model each role runs, 1214's price); the
+  other 4 hold on both sides (code defaults equal the config, the chat's two literals, another vendor as fallback, zero tokens).
+- **Self-review of the whole diff** by the session that finished it (phases 1 to 4 were other sessions): nothing to fix. Checked: the figures
+  in `config.yaml` against the rows and the 15 Dec bench; `judge` run again offline on the stored rows gives phase 4's table; the old
+  model's name is left only in history, notes on rejected models, its rollback price, the walk-through dated 26 Nov and tests' constants.
+- **Looked for because 1214 writes longer** (it lost the bulk gate that way): none of its 12 chat answers was cut (largest turn 476 output
+  tokens; the limit is 700 a call); all 20 shock answers parse within 300 tokens.
+- **Guards:** broad-except, deletions, watches, resume, HANDOFF size: OK.
+- **`/tmp/model1` in production is not deleted by hand** (step 5 of the resume file until now): it lies outside the volume (`/app/data`), so
+  the next deploy replaces it with the container. Until then a reviewer can still use it.
+
+The points under "For the fresh review" (phase 4) stand.

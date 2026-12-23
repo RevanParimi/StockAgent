@@ -10,7 +10,7 @@
   },
   "active_task": "UI-1",
   "next_task": "UI-1",
-  "next_phase": "UI-1 (only while no suite and none of b's screens uses a browser; else PR-032's bench, decision path, then HARNESS-26, 25). SA-025 done 24 Dec (watch SA-025-W1); its step C waits for the runner's push. SA-037-W1 is due: its deploy went out 01:36. Before Sat 26 Dec: PR-044's line in config/decision_changes.yaml (B-338). From 24 Dec 06:30: PAPER-3 first (drop its comes_after), HARNESS-31 to todo. HANDOFF 'Now'.",
+  "next_phase": "Finish UI-1 (evidence/UI-1-resume.md): code is uncommitted on main; Opus check and suite owed. Then PR-032's bench, HARNESS-32 (inbox: merge chain/harness), HARNESS-26, 25. SA-037-W1 is due; SA-025 step C waits for the runner's push. Before Sat 26 Dec: PR-044's line in config/decision_changes.yaml (B-338). From 24 Dec 06:30: PAPER-3 first (drop its comes_after), HARNESS-31 to todo.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -2587,7 +2587,7 @@
       "points": 5,
       "priority": "P2",
       "scope": "planned",
-      "status": "todo",
+      "status": "in_progress",
       "origin": "The owner, 9 Dec 2026 (code-server CLAUDE.md section 9); the owner's inbox, 11 Dec 2026: file it in STATE and queue it after the planned work.",
       "depends_on": [],
       "sequencing_note": "Owner, 23 Dec 2026 12:20 IST: after PR-044, when the browser is free; else MODEL-1 first. It opens no browser beside a suite or beside account b's screens (harness-ui/run/run.sh status).",
@@ -2600,6 +2600,21 @@
         "status": "not_applicable",
         "evidence": "Box tooling; nothing deploys."
       },
+      "blocked_reason": null
+    },
+    {
+      "id": "HARNESS-32",
+      "title": "Merge the harness-chain branch (HARNESS-9, 10, 11) into the live autopilot folder and record the three stories",
+      "sprint": "routed",
+      "points": 2,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "Owner's inbox, 23 Dec 2026: the second session on account a ended; 9, 10, 11 are built and checked on agent-harness branch chain/harness, none unfinished.",
+      "depends_on": [],
+      "sequencing_note": "One harness phase between other work, no StockAgent suite. Read devops-product/harness-chain/MERGE.md and notes/, merge as MERGE.md says, run the harness tests, record the stories (receipts from harness-chain/out/), remove the worktree harness-chain/app.",
+      "lane": "light",
+      "review_lane": "light: autopilot tooling (no buy, sell, size, grade, ledger or access change)",
       "blocked_reason": null
     },
     {
@@ -7210,6 +7225,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-24", "event": "UI-1 (autopilot 1224-0316-p23, Sonnet 5.6): built and handed over at the context budget, not committed. scripts/ui/screens.mjs drew 36 of 36 screens, its 9 tests passed, the deployed app opened (sw v24). Owed: docs, Opus check, suite, commit, proof. HARNESS-32 filed from the inbox."},
     {"date": "2026-12-23", "event": "SA-037 (autopilot 1223-2007-p18, Opus 5.6): fresh review finished, accepted at c83d039e, merged as 37b004ed; no critical, high or medium finding, B-341 new; watch SA-037-W1. Push pending 00:10."},
     {"date": "2026-12-23", "event": "PR-020 (autopilot 1223-1311-p12, Sonnet 5.6): started and handed over at the context budget. The record's server half (core/portfolio/record_page.py, GET /portfolio/record) is parked on story/PR-020 (aeb14eac), untested, Opus check owed; screen, tests and documents next (evidence/PR-020-resume.md)."},
     {"date": "2026-12-23", "event": "PR-044 (autopilot 1223-1002-p2, Opus 5.6): still in progress; its 53 tests written first and parked on story/PR-044 (6ea83050), seven additions to the build sheet, no product code; handed over at the context budget."},

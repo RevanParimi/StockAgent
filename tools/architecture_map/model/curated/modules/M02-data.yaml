@@ -63,7 +63,8 @@ submodules:
     logic: |
       build_sector_bundle(stock, sector)      one fetch pass per analysis; never raises
         10 sections, fixed order
-          company_news ........ Serper search (other engines run beside it, record only)
+          company_news ........ Serper search (another engine runs beside it, record only)
+          | half the deep dives also read a second engine's dated excerpts here (M6.3)
           sector_policy_news .. Serper search
           macro_context ....... INR/USD, crude and factor regime, plus a Serper search
           policy_deep_dive .... one Tavily page

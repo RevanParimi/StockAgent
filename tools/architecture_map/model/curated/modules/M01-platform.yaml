@@ -163,7 +163,7 @@ submodules:
         portfolio/<user>/                 portfolio.json, transactions.jsonl,
         | advice_ledger.jsonl, value history, digests/, cases/, exit_shadow.jsonl
         discovery/                        screens/, shelf.json, dives.json, dives.jsonl,
-        | shelf_events.jsonl, bare_judgements.jsonl
+        | dive_reads.jsonl, shelf_events.jsonl, bare_judgements.jsonl
         events/<SYMBOL>.jsonl             company events
         ipo/, market_cache/               IPO facts; EOD parquet, index constituents
         logs/                             data_health.jsonl, decision_gate.jsonl, console/

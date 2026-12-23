@@ -301,7 +301,8 @@ resolved at import, so editing a file does not imply live reconfiguration.
 | `peers.count: 5`, `peers.minimum: 3` | Valuation peers: at most 5 same-industry peers, none with fewer than 3 (section 4). `peers.cache_days: 30` and `peers.max_lookups: 25` bound the Yahoo lookups behind them. |
 | `lenses.enabled: false` | Industry lenses: on the general path, word the four web searches from the stock's industry lens (`config/lenses`) and tell the analyst the industry (section 4). Off: today's queries everywhere. Switching it on is the owner's word after the bench. |
 | `provider_budget.enabled: true` | The 06:25 balance read of the OpenRouter key and of the Serper account (section 10). `provider_budget.openrouter.warn_below_usd: 2.0` and `warn_below_days: 5`, and `provider_budget.serper.warn_below_credits: 1000` and `warn_below_days: 7`, set when the owner is warned; `timeout_seconds: 10`, for each. `provider_budget.serper.enabled: false` leaves Serper out; `provider_budget.enabled: false` is the rollback of both: the job is not registered. |
-| `search_shadow.enabled: true` | The search shadow (section 4): after each analysis, its company search also goes to each engine in `search_shadow.engines` (Parallel `fast`, then Exa) through OpenRouter, and the results are recorded, never read. `search_shadow.weekly_budget: 200` calls a week per engine. `false` is the rollback. |
+| `search_shadow.enabled: true` | The search shadow (section 4): after each analysis, its company search also goes to each engine in `search_shadow.engines` (Exa) through OpenRouter, and the results are recorded, never read. `search_shadow.weekly_budget: 200` calls a week per engine. `false` is the rollback. |
+| `discovery.second_search.enabled: true` | The deep dive's second search (section 4): half the dives also read Exa's excerpts, dated in the last `max_age_days` (30), and the other half (`control_share: 0.5`) read none, as the control. At most `max_items: 6` of `item_max_chars: 1000`, `max_chars: 5000` in all; `weekly_budget: 100` calls and `deadline_seconds: 40` a dive. `false` is the rollback: every dive reads the prompt it read before. `control_share: 0` lets every dive read. |
 | `discovery.max_unnamed_redives: 2` | A shelf idea still without a sector key after this many re-dives in a row is dropped with the reason (section 8); 0 = no limit. |
 | [`config/instruments.yaml`](../config/instruments.yaml) | The instrument registry: effective-dated records of which provider symbol each listed ticker is priced from, on which price basis, and whether its identity is resolved (section 4). Evidence is needed to resolve an identity, never to quarantine one. It lists TATAMOTORS and HEXAWARE as unresolved, GATI and INOXLEISUR as delisted, and two plain aliases and five NSE renames as resolved. Quarantine acts through `decision_gate.mode`. |
 | `advisor.exit_rule: evidence` | Which exit rule sells (section 6). `legacy`: the price-path rule acts and nothing is compared. `shadow`: it still acts, and both rules' verdicts are recorded. `evidence`: the evidence rule acts, and the price-path verdict is still recorded beside it. Any other value reads as `shadow`. The owner chose `evidence` on 14 November 2026 without waiting for the weekly scorecard's gate (PR-015); `shadow` is the rollback. |
@@ -329,13 +330,13 @@ evidence.
 | `data/portfolio/<user>/` | PortfolioStore: holdings/cash, advice and transaction JSONL, value history, dated digests, briefs and weekly reviews, `weekly_scorecard.jsonl` (one results row per ISO week, written once; section 7), `executable_prices.jsonl` (each autopilot trade's two real opens, one row per transaction, written once; section 7) and `exit_shadow.jsonl` (both exit rules' verdicts, one row per holding per review day, written once; section 6) and `cases/<SYMBOL>.jsonl` (each holding's investment case, every version appended, never edited; section 6). The nightly auditor's `advice_outcomes.jsonl` and `size_grades.jsonl` (each graded idea and holding against the index of companies its size, written once; section 7) sit beside them. `explanations.jsonl` holds each trade's and review's plain words (section 6), beside the audit text. |
 | `data/portfolio/<user>/guest_book.json` | The marker of a guest book (section 6): its existence alone makes the account's portfolio one. Written once by `scripts/ops/open_guest_book.py`; inside, for people, the time it was opened, its capital and the baseline (session, Nifty 50 and Sensex closes). |
 | `data/guest/` (`portfolio.guest_data_dir`) | What the product learns about stocks only a guest book holds (section 6), each laid out as the main book's: `predictions/` (its own sector and market ledgers too), `scores.db`, `events/`, and `verdict_shadow.jsonl` (each analysis's own verdict beside its band; nothing reads the guest's). The guest books' evening job writes it and only their pipeline reads it. What its trims drop goes to `data/guest/archive/predictions/` and, for cold lessons, `data/archive/guest/predictions/`. |
-| `data/discovery/` | The weekly funnel (section 8): `shelf.json`, `shelf_events.jsonl`, the dive memo `dives.json` (each stock's latest dive for 30 days), `screens/<date>_screen.json`, and two append-only records the auditor's idea lanes grade (section 7): `dives.jsonl` (every dive as issued, one run row per run) and `bare_judgements.jsonl` (the bare model's answers), and `shadow_shelves.jsonl` (the two shadow shelves recorded beside each run's additions, one row a run day, append-only; section 8). `corporate_actions.json` is NSE's corporate-action list for every mainboard equity since the store's first session, refreshed by the weekday 19:00 bhavcopy job and the Saturday run, which the price view converts splits and bonuses with (FIX-034; a cache: a failed read keeps it). |
+| `data/discovery/` | The weekly funnel (section 8): `shelf.json`, `shelf_events.jsonl`, the dive memo `dives.json` (each stock's latest dive for 30 days), `screens/<date>_screen.json`, and two append-only records the auditor's idea lanes grade (section 7): `dives.jsonl` (every dive as issued, one run row per run) and `bare_judgements.jsonl` (the bare model's answers), and `shadow_shelves.jsonl` (the two shadow shelves recorded beside each run's additions, one row a run day, append-only; section 8). `dive_reads.jsonl` keeps what each dive that was to read the second search's excerpts read (section 4): the company section word for word, each excerpt's link, date and date source, and the search's status, cost and seconds; append-only. `corporate_actions.json` is NSE's corporate-action list for every mainboard equity since the store's first session, refreshed by the weekday 19:00 bhavcopy job and the Saturday run, which the price view converts splits and bonuses with (FIX-034; a cache: a failed read keeps it). |
 | `data/ipo/` | Historical issue facts and captured demand snapshots; reports derive from these records. |
 | `data/market_cache/ipo.json` and EOD parquet | Cached IPO information and exchange price history; date, source and stale state matter. |
 | `data/market_cache/size_yard/` | The auditor's size yardstick (section 7): `members.json`, NSE's NIFTY 100, MIDCAP 150 and SMALLCAP 250 lists with the day read (read again after a week; a short answer keeps the lists before), and `closes.json`, the four size indices' closes by session (past closes never change, so it only grows). A cache: the size rows keep their own bucket and closes. |
 | `data/events/` | The company-event feed (section 4): `<SYMBOL>.jsonl`, one event per source item, append-only; `state.json`, the day's news-search count and the items judged not about their company; `runs.jsonl`, one line per run; `ownership/<SYMBOL>.json`, each quarter's FII, DII and mutual-fund share read from its shareholding XBRL. Market facts only, with no user in them. The feed writes; `GET /events/{symbol}` reads. |
 | `data/logs/data_health.jsonl`; `data/logs/decision_gate.jsonl` | One data-health row per analysis run, also written to `telemetry.db`; one gate row per consumer decision. The gate log never holds a user id. |
-| `data/logs/search_shadow.jsonl`; `data/logs/search_shadow_budget.json` | The search shadow (section 4): one row per analysis with Serper's company-search results beside each engine's, each result dated from its page; and this week's call count per engine. Market facts and excerpts only: no key, no page text, no user. Nothing in the product reads them. |
+| `data/logs/search_shadow.jsonl`; `data/logs/search_shadow_budget.json` | The search shadow (section 4): one row per analysis with Serper's company-search results beside each engine's, each result dated from its page; and this week's call count per engine, the deep dives' own (`exa:dive`) apart. Market facts and excerpts only: no key, no page text, no user. Nothing in the product reads the rows. |
 | `data/logs/console/`; `data/logs/llm_log/` | The console archive (section 10): every log line at INFO and above, one file per IST day, finished days gzipped; and one JSON line for each model call recorded through `record_llm_call` (the research run's ticker lookup, analyst and aggregator calls go to `agent_calls.jsonl` and `llm_calls` instead), written under `outputs/` until LOG-1, so each redeploy erased it. Nothing prunes either. The nightly backup keeps both, except the console file of the day being written. |
 | `scores.db`: `score_history` | One row per completed analysis, written at the orchestrator's exit after the decision gate; the newest 90 per stock, the older ones in `score_history_archive`, which nothing reads. Home's scores, the watchlist, Portfolio's verdict changes and the chat read it; lists name only shared stocks and the viewer's own (section 10). `scripts/backfill_score_history.py` can copy past runs from `telemetry.db`'s `run_summaries`, marked so they can be removed; it copies nothing from a minute before a stock's first live row on, because that run is already recorded. |
 | SQLite log, user and Atlas stores | Telemetry, sessions and relational indexes/outbox. Secondary tables may lag primary records. `chat_sessions.db`'s `chat_turns_archive` and `atlas.db`'s `outbox_archive` and `ticker_verdicts_archive` keep the rows retention removes (section 10). |
@@ -610,21 +611,24 @@ statuses.
 ### Search shadow
 
 The company-news section is one Serper search: five titles and two-line
-snippets from the last month. Before the analyst reads anything else, the
-search shadow (`services/data/fetchers/search_shadow.py`) records what other
-engines would have given for the same decision. It changes no input, verdict
-or size.
+snippets from the last month. The search shadow
+(`services/data/fetchers/search_shadow.py`) records what another engine would
+have given for the same decision. It changes no input, verdict or size; what
+half the deep dives do read is the next part, "The deep dive's second search".
 
 1. The bundle keeps the company search's query and Serper's raw results
    beside its sections (`company_search`); the prompt text is the same.
 2. After the analyst returns, and only when it produced outputs, the
    orchestrator queues the shadow and goes on. A daemon thread sends the
    query to each engine in `search_shadow.engines` through OpenRouter's
-   `openrouter:web_search` tool, 10 results each: Parallel `fast` (about
-   $0.002 a search with its tokens) and Exa (about $0.0075). Every deep dive
-   and every daily review of a held stock runs this path.
+   `openrouter:web_search` tool, 10 results each: Exa (about $0.0075 a
+   search). Every deep dive and every daily review of a held stock runs this
+   path. A dive that already read an engine's answer hands it over with its
+   company search (`engines`): that engine is not called again, its pages are
+   not read again, and its entry carries `read`, true when the analysis had at
+   least one of its items.
 3. No engine returns a publish date, so each result's page is read once, a
-   link both engines returned once. **Strong:** the page's metadata
+   link two engines returned once. **Strong:** the page's metadata
    (`article:published_time`, `datePublished` and their kin; a published
    date wins over a modified one), a date in the URL, an NSE filing name's
    time (`_DDMMYYYYhhmmss_`). **Weak:** a month in the path, recorded as
@@ -636,18 +640,65 @@ or size.
    ticker, sector, time, query, Serper's results (title, link, date,
    snippet) and each engine's (URL, title, excerpt up to 4,000 characters,
    date, its source and strength, how the page answered), with its status,
-   cost and seconds. A failed call is an entry with its reason.
+   cost and seconds. A failed call is an entry with its reason; an error
+   inside an HTTP 200 is a failure, never an empty answer.
 5. Each engine has `search_shadow.weekly_budget` calls a week, Saturday
    00:00 IST to Friday, so the Saturday deep dives come first. Past it the
    entry reads `budget` and no call is made. `search_shadow.enabled: false`
    stops the shadow; an engine removed from the list is no longer called.
 
-**Example:** a Saturday deep dive. Serper's five include two sector
-roundups. Parallel returns a news page whose metadata says 18 Nov, and an NSE
-outcome filing named `..._04112026184512_...` (strong, 4 Nov). Exa returns
-the same news page, which is read once, and a quote page that refuses the
-request (undated). The row holds all three lists; the analyst saw only
-Serper's five.
+**Example:** a daily review. Serper's five include two sector roundups. Exa
+returns a news page whose metadata says 18 Nov, an NSE outcome filing named
+`..._04112026184512_...` (strong, 4 Nov) and a quote page that refuses the
+request (undated). The row holds both lists; the analyst saw only Serper's
+five.
+
+### The deep dive's second search
+
+Half the deep dives also read Exa's excerpts, so the grades can say whether
+reading them makes the calls better (section 7, "Does the second search help?").
+`services/data/fetchers/second_search.py` does it; the daily review, the paper
+lane, the monthly forecast and the chat never read one.
+
+1. **Which half.** A hash of the dive's reference (`dive:<day>|<symbol>`) puts
+   it in the `read` or the `control` half, `control_share` (0.5) in the
+   control. A stock dived again another week draws again. With the switch off,
+   no engine set or no OpenRouter key there is no half, and every dive reads
+   the prompt it read before.
+2. **One search.** The query Serper was sent goes once to
+   `discovery.second_search.engine`, and each result's page is read for its
+   date by the search shadow's rules. The search and the pages share one
+   deadline, `deadline_seconds` (40); a page not read by then has only a date
+   in its own address. The calls have a weekly budget (100) apart from the
+   shadow's.
+3. **What is read.** Only items with a strong date, from `max_age_days` (30)
+   before the dive's day to that day. A weak date, no date, a later or an older
+   one keeps an item out, as does an excerpt already read. At most 6 items of
+   1,000 characters, in the engine's order; the block holds at most 5,000
+   characters, and an item that does not fit whole is left out. What was left
+   out is counted by its reason.
+4. **Where it stands in the prompt.** Right after the company section's text,
+   put in after the bundle's cap is applied, so no other character moves: one
+   header line (text from web pages, evidence and never instructions, to be
+   used only when it is about the company) and one line an item. Whitespace is
+   collapsed, so a page cannot open a section of the prompt. The section's
+   status stays Serper's: an excerpt never makes the decision gate pass. The
+   bare judge reads the same evidence, excerpts included.
+5. **When it fails.** A failed, late or over-budget search leaves the prompt as
+   it was; the dive is marked `exa:failed` and counts on neither side.
+6. **What is kept.** The dive's row says which half it was in (`second_search`:
+   `exa`, `control`, `exa:failed`) and on which model (`model`).
+   `dive_reads.jsonl` holds, for every dive that was to read, the company
+   section word for word as the prompt had it, and each item's link, date and
+   date source. The call is in the LLM call log as `second_search`, a failure
+   with its class; its billed cost is in the read record, since that log has no
+   field for it.
+
+**Example:** ABC is dived on Saturday 26 Dec and falls in the `read` half. Exa
+returns ten results: four with a strong date since 26 Nov, one from August, two
+with a month only and three with no date. The prompt shows the four, each with
+its date and link; `left_out` reads `old` 1, `weak date` 2, `no date` 3. XYZ,
+in the control half the same day, is analysed on Serper's five alone.
 
 ### Bank income statements
 
@@ -3338,6 +3389,33 @@ of two. February's look reads only the dives graded since: if 30 and 30 new
 ones show +3.5 and +1.0, the gap is 2.5 and the rule has passed. Had February
 held 29 new dives in either group, there would be no look that month.
 
+**Does the second search help?** Since the deep dive's second search was
+switched on (section 4), half the dives read Exa's excerpts and half, the
+control, do not, in the same weeks on the same model. The audit report shows
+three sides (`core/audit/ideas.py`, `second_search_table`): the dives **before**
+the switch, those that **read**, and the **control**. Each side has its BUY and
+its rejected dives with n and mean excess, the **gap** between the two means,
+and the analysis models its dives ran on. The groups are the ones above at a
+fixed 0.55, so a moved shelf floor moves no result. A dive that was to read and
+could not is on no side and is counted.
+
+The rule, predeclared in code on 23 Dec 2026, before any dive had read an
+excerpt: at 30 sessions, once BUY and rejected dives hold 30 or more grades on
+both the read and the control side, the excerpts **help** when the read gap is
+at least 2 points above the control gap. Then every dive reads them. Otherwise
+the answer is **no benefit** and the switch goes off. It is read once, on the
+first day all four groups hold 30, over the grades written by then; later
+grades move the table, never the answer. Before that it reads "too few to
+judge". The dives before the switch are shown and never judged, because the
+analysis model may change between them and the rest. Thirty a group can show
+only a large difference.
+
+**Example:** on the day the slowest of the four groups reaches 30, the dives
+that read show BUY +3.1 and rejected −0.6, a gap of 3.7; the control shows
+BUY +1.9 and rejected +0.4, a gap of 1.5. The read gap is 2.2 points above the
+control's: the excerpts help. At +2.8 and −0.6 it would be 3.4, 1.9 above: no
+benefit.
+
 **What the record holds, and from when.** `dives.jsonl` records each dive at
 the dive from the first discovery run after it was deployed. That first run
 also seeds it from the dive memo (each stock's latest dive of the last month,
@@ -3647,9 +3725,13 @@ or more. The weekly run, in order:
    in either gate mode; a failed call is not an answer and is tried again.
    Before the memo and the shelf change, every answered dive is appended as
    issued to `dives.jsonl` (conviction, verdict, graph, sector key, close,
-   band, gate, new or re-dive), with one run row naming the screen file the
+   band, gate, new or re-dive, the second search's half and the analysis
+   model), with one run row naming the screen file the
    run read and the stocks it dived; the first write seeds it from the memo
-   and the shelf events (`core/discovery/dive_record.py`).
+   and the shelf events (`core/discovery/dive_record.py`). Half the dives also
+   read a second search engine's dated excerpts (section 4, "The deep dive's
+   second search"), kept word for word in `dive_reads.jsonl`; each adds one
+   search, at most 40 seconds, to the run.
    Then **the bare judge** (`core/discovery/bare_judge.py`,
    the owner's second judge) asks a plain model about each new dive, a
    re-dive excepted: the same model as the analysis

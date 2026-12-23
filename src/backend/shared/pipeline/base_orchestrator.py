@@ -97,6 +97,9 @@ class BaseSectorOrchestrator(ABC):
         # the analysis's answer to it (unvalidated). Reset per run.
         self._sector_question: str | None = None
         self._last_sector_answer = None
+        # PR-044: the dive's day when the run in flight reads the second
+        # search's excerpts; None for every other run. Reset per run.
+        self._second_search_on: date | None = None
         # CLEAN-005: why the unified analyst returned nothing, for the run in
         # flight. Reset per run.
         self._last_analyst_failure: str | None = None
@@ -125,6 +128,7 @@ class BaseSectorOrchestrator(ABC):
             self._last_data_health = None
             self._last_gate_inputs = None
             self._sector_question = None
+            self._second_search_on = None
             self._last_sector_answer = None
             self._last_analyst_failure = None
             self._last_bundle = None
@@ -202,6 +206,7 @@ class BaseSectorOrchestrator(ABC):
         *,
         sector_question: str | None = None,
         exact_symbol: bool = False,
+        second_search_on: date | None = None,
     ) -> FinalReport:
         """Sync end-to-end analysis. Used by CLI and scheduler.
 
@@ -212,7 +217,11 @@ class BaseSectorOrchestrator(ABC):
         `exact_symbol` (FIX-033): `user_input` is an NSE symbol, never free
         text, so no model is asked which company it means
         (`_resolve_ticker`). The deep dive, the daily review and the monthly
-        forecast pass it; the chat and the Analyze box do not."""
+        forecast pass it; the chat and the Analyze box do not.
+
+        `second_search_on` (PR-044): the dive's day, passed only by a deep
+        dive that reads the second search's excerpts; without it the prompt
+        is byte for byte what it was."""
         run_id = str(uuid.uuid4())[:8]
         # E1: everything this run logs at WARNING+ is stamped with the run id,
         # so a degradation can be traced back to the verdict it damaged. The
@@ -224,6 +233,7 @@ class BaseSectorOrchestrator(ABC):
             self._last_data_health = None
             self._last_gate_inputs = None
             self._sector_question = sector_question
+            self._second_search_on = second_search_on
             self._last_sector_answer = None
             self._last_analyst_failure = None
             self._last_bundle = None
@@ -665,7 +675,9 @@ class BaseSectorOrchestrator(ABC):
         from services.data.context.bundle_builder import build_sector_bundle
         from backend.shared.pipeline.unified_analyst import UnifiedAnalyst
 
-        bundle = build_sector_bundle(query, self.SECTOR_NAME)
+        second_on = getattr(self, "_second_search_on", None)
+        reads = {} if second_on is None else {"second_search_on": second_on}
+        bundle = build_sector_bundle(query, self.SECTOR_NAME, **reads)
         # PR-017: the evidence this run read, for the deep dive's bare judge
         # (core/discovery/bare_judge.py); reset at the start of every run.
         self._last_bundle = bundle

@@ -14,8 +14,10 @@ month. The auditor grades every dive at the conviction it was issued with
   conviction, verdict (the composite's band), the model's own verdict
   (`model_verdict`, PR-047; absent from older and seeded rows), graph,
   sector key, close, composite, data gate, entry
-  band and invalidation level as the dive returned them, and whether it was a
-  re-dive of a shelf idea (`kind`: "redive" | "new");
+  band and invalidation level as the dive returned them, whether it was a
+  re-dive of a shelf idea (`kind`: "redive" | "new"), and since PR-044 whether
+  it read the second search's excerpts (`second_search`) and the analysis
+  model (`model`);
 - `"row": "run"`, one per discovery run that made dives: its day, the screen
   file it read (`screen_date`) and the symbols it dived. The screen lane counts
   a screen candidate as "not dived" only against a run row.
@@ -45,6 +47,13 @@ Example: ABC shelved on 3 Oct at 0.62 (an `added` event), re-dived on 7 Nov at
 0.80 (`redived`, "conviction 0.62 -> 0.80"). The seed writes two rows,
 `dive:2026-10-03|ABC` at 0.62 and `dive:2026-11-07|ABC` at 0.80; the 3 Oct dive
 is graded at 0.62 whatever followed.
+
+**What a dive read** (PR-044): `dive_reads.jsonl` beside it, append-only, one
+row per dive that was to read the second search's excerpts: its reference, the
+company section word for word as the prompt held it (Serper's text and the
+excerpts), each excerpt's link, title, date and where the date came from, how
+many results were left out and why, the search's status, cost and seconds. A
+later reader can check any of these calls against what it was given.
 """
 from __future__ import annotations
 
@@ -114,6 +123,22 @@ def _dive_row(d, *, kind: str, screen_date: str, at: str) -> dict:
         "entry_high": float(d.entry_high), "invalidation_level": float(d.invalidation_level),
         "market_sector": d.market_sector, "industry": d.industry,
         "kind": kind, "screen_date": screen_date, "recorded": AT_DIVE, "source": "",
+        "second_search": str(getattr(d, "second_search", "") or ""),   # PR-044
+        "model": str(getattr(d, "model", "") or ""),
+        "logged_at": at,
+    }
+
+
+def _read_row(d, bundle, *, at: str) -> dict:
+    """What one dive of the `read` half read, for dive_reads.jsonl."""
+    found = getattr(bundle, "second_search", None) or {}
+    return {
+        "ref": dive_ref(d.dive_date, d.symbol), "symbol": d.symbol, "dive_date": d.dive_date,
+        "second_search": d.second_search, "engine": found.get("engine") or "",
+        "status": found.get("status") or "failed", "reason": found.get("reason"),
+        "cost_usd": found.get("cost_usd"), "seconds": found.get("seconds"),
+        "items": list(found.get("items") or []), "left_out": dict(found.get("left_out") or {}),
+        "company_section": bundle.company_text() if bundle is not None else "",
         "logged_at": at,
     }
 
@@ -124,6 +149,7 @@ class DiveRecord:
     def __init__(self, base_dir: str | None = None) -> None:
         self._dir = Path(base_dir or settings.DISCOVERY_DATA_DIR)
         self.path = self._dir / "dives.jsonl"
+        self.reads_path = self._dir / "dive_reads.jsonl"
 
     # -- reading -------------------------------------------------------------
 
@@ -179,6 +205,25 @@ class DiveRecord:
                     fh.write(json.dumps(row, sort_keys=True) + "\n")
         except OSError as exc:
             logger.warning("[dive_record] write failed (non-fatal): %s", exc)
+            return 0
+        return len(rows)
+
+    def append_reads(self, dives: Iterable, evidence: dict[str, object]) -> int:
+        """Append one row per dive that was to read the second search's
+        excerpts (PR-044), from the run's `evidence` ({symbol: its data
+        bundle}). Returns the rows written; never raises."""
+        at = _now()
+        try:
+            rows = [_read_row(d, evidence.get(d.symbol), at=at) for d in dives
+                    if getattr(d, "second_search", "") not in ("", "control")]
+            if not rows:
+                return 0
+            self._dir.mkdir(parents=True, exist_ok=True)
+            with open(self.reads_path, "a", encoding="utf-8") as fh:
+                for row in rows:
+                    fh.write(json.dumps(row, sort_keys=True, ensure_ascii=False) + "\n")
+        except Exception as exc:
+            logger.warning("[dive_record] what the dives read was not kept (non-fatal): %s", exc)
             return 0
         return len(rows)
 

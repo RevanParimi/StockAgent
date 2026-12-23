@@ -8,14 +8,15 @@ and two-line snippets). Before the analysis reads anything new, this module
 records what other search engines would have given at the moment of each
 decision: after the analysis call returns, the same query goes to each
 configured engine through OpenRouter's server tool (`openrouter:web_search`,
-10 results; Parallel "fast", and Exa beside it for the two weeks), each
+10 results; Exa, and until 23 Dec 2026 Parallel "fast" beside it), each
 result's date is read from its page, and one row per analysis is appended to
 `data/logs/search_shadow.jsonl`:
 
     {"v": 1, "time", "run_id", "ticker", "sector", "query",
      "serper": {"status", "source", "results": [{title, link, date, snippet}]},
      "engines": [{"engine", "params", "status", "reason", "model", "cost_usd",
-                  "seconds", "budget": {"week_start", "used", "limit"},
+                  "seconds", "tokens": {"in", "out"}, "http_status", "read",
+                  "budget": {"week_start", "used", "limit"},
                   "results": [{url, title, excerpt, date, date_source,
                                date_strength, excerpt_date, fetch}]}]}
 
@@ -23,6 +24,13 @@ The analysis reads nothing from here, and nothing here can stop or slow it:
 `submit_shadow` returns at once and the work runs on one daemon thread;
 every failure becomes a row (or an engine entry) with its reason, or a log
 line. No key and no page text beyond the engines' own excerpts is written.
+
+PR-044: half the deep dives do read one engine's excerpts, before the analysis
+(`second_search.py`, built on this module's search and dates). Such a dive's
+answer comes with its company search (`engines`), so its row takes that entry
+as it is: no second call, no page read again. `read` is then on the entry,
+true when the analysis had at least one of its items; an entry this module
+searched for itself has no `read`.
 
 Dates (the card's step 2, the owner's route of 19 Nov 2026). No engine
 returns a publish date through OpenRouter, so each result's page is read
@@ -308,13 +316,30 @@ def engine_label(params: dict) -> str:
     return "-".join(str(params[k]) for k in ("engine", "mode") if params.get(k))
 
 
+def _body_error(data: Any) -> str | None:
+    """Why an HTTP 200 body is no answer, or None when it is one. OpenRouter
+    reports an upstream failure inside a 200: at the top, or on the choice."""
+    if not isinstance(data, dict):
+        return "the answer is not an object"
+    choice = (data.get("choices") or [None])[0]
+    error = data.get("error") or (choice.get("error") if isinstance(choice, dict) else None)
+    if error:
+        return str((error.get("message") if isinstance(error, dict) else error) or "error")
+    if not isinstance(choice, dict):
+        return "the answer has no choices"
+    return "the answer ended in an error" if choice.get("finish_reason") == "error" else None
+
+
 def search_web(query: str, *, engine: dict, n: int, api_key: str, model: str,
-               post: Callable[..., Any] | None = None) -> dict[str, Any]:
+               post: Callable[..., Any] | None = None,
+               timeout: float | None = None) -> dict[str, Any]:
     """One search through OpenRouter's server tool with the engine's
     parameters (e.g. {engine: parallel, mode: fast}). Returns {engine,
     params, status: ok|empty|failed, reason, model, cost_usd, seconds,
-    results: [{url, title, excerpt}]}. Never raises; the key goes only into
-    the request's header."""
+    tokens: {in, out} | None, http_status | None, results: [{url, title,
+    excerpt}]}. An error inside an HTTP 200 is `failed`; `empty` is an answer
+    with no result. `timeout` is the request's (SEARCH_TIMEOUT_SECONDS).
+    Never raises; the key goes only into the request's header."""
     post = post or requests.post
     body = {
         "model": model,
@@ -329,12 +354,15 @@ def search_web(query: str, *, engine: dict, n: int, api_key: str, model: str,
     }
     out: dict[str, Any] = {"engine": engine_label(engine), "params": dict(engine),
                            "status": "failed", "reason": None, "model": model,
-                           "cost_usd": None, "seconds": None, "results": []}
+                           "cost_usd": None, "seconds": None, "tokens": None,
+                           "http_status": None, "results": []}
     t0 = time.monotonic()
     try:
         resp = post(f"{settings.OPENROUTER_BASE_URL}/chat/completions", json=body,
-                    headers={"Authorization": f"Bearer {api_key}"}, timeout=SEARCH_TIMEOUT_SECONDS)
+                    headers={"Authorization": f"Bearer {api_key}"},
+                    timeout=SEARCH_TIMEOUT_SECONDS if timeout is None else timeout)
         out["seconds"] = round(time.monotonic() - t0, 2)
+        out["http_status"] = resp.status_code
         try:
             data = resp.json()
         except ValueError:
@@ -343,9 +371,15 @@ def search_web(query: str, *, engine: dict, n: int, api_key: str, model: str,
             message = ((data.get("error") or {}).get("message") if isinstance(data, dict) else None) or ""
             out["reason"] = f"HTTP {resp.status_code} {message}".strip()[:200]
             return out
-        usage = data.get("usage") or {}
+        usage = (data.get("usage") if isinstance(data, dict) else None) or {}
         out["cost_usd"] = usage.get("cost")
-        message = ((data.get("choices") or [{}])[0] or {}).get("message") or {}
+        out["tokens"] = {"in": int(usage.get("prompt_tokens") or 0),
+                         "out": int(usage.get("completion_tokens") or 0)}
+        error = _body_error(data)
+        if error:
+            out["reason"] = f"HTTP 200, no answer: {error}"[:200]
+            return out
+        message = data["choices"][0].get("message") or {}
         seen: set[str] = set()
         for ann in message.get("annotations") or []:
             cite = ann.get("url_citation") if isinstance(ann, dict) and ann.get("type") == "url_citation" else None
@@ -464,7 +498,9 @@ def record_shadow(*, run_id: str, ticker: str, sector: str, company_search: dict
                   page_date: Callable[[str], dict] | None = None,
                   log_path: Path | None = None, budget_path: Path | None = None) -> dict[str, Any]:
     """Send the company search's query to each engine within its budget,
-    date each result from its page, and append the row. Returns the row."""
+    date each result from its page, and append the row. Returns the row.
+    An engine whose entry came with the company search (PR-044: the dive read
+    it) is not called again, and its dated results are not read again."""
     now = now or datetime.now(IST)
     query = company_search.get("query") or ""
     limit = int(settings.SEARCH_SHADOW_WEEKLY_BUDGET)
@@ -477,8 +513,12 @@ def record_shadow(*, run_id: str, ticker: str, sector: str, company_search: dict
                    "results": _serper_rows(company_search.get("results"))},
         "engines": [],
     }
+    given = {e.get("engine"): e for e in company_search.get("engines") or []}
     for params in (configured_engines() if engines is None else engines):
         label = engine_label(params)
+        if label in given:
+            row["engines"].append(given[label])
+            continue
         allowed, budget = reserve_call(now, limit, label, budget_path)
         if not allowed:
             entry = {"engine": label, "params": dict(params), "status": "budget",
@@ -489,7 +529,8 @@ def record_shadow(*, run_id: str, ticker: str, sector: str, company_search: dict
         entry["budget"] = budget
         row["engines"].append(entry)
 
-    urls = list(dict.fromkeys(item["url"] for e in row["engines"] for item in e.get("results") or []))
+    urls = list(dict.fromkeys(item["url"] for e in row["engines"] for item in e.get("results") or []
+                              if "fetch" not in item))
     reader = page_date or read_page_date
     with ThreadPoolExecutor(max_workers=PAGE_WORKERS, thread_name_prefix="search-shadow-page") as pool:
         dated = dict(zip(urls, pool.map(reader, urls)))

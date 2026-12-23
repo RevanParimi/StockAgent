@@ -100,8 +100,8 @@
   readers: [M6.1, M9.1, M10.1, M11.1]
 - id: S.dives
   name: Dive memo and dive record
-  path: data/discovery/dives.json (memo) and dives.jsonl (every dive, kept for good)
-  holds: what each deep dive said on its day
+  path: data/discovery/dives.json (memo), dives.jsonl (every dive, kept for good) and dive_reads.jsonl (what the reading half read)
+  holds: what each deep dive said on its day, and the company news word for word where a dive read the second search
   writers: [M6.3]
   readers: [M6.1, M11.1]
 - id: S.bare

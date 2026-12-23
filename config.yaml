@@ -135,13 +135,12 @@ data_fetch:
 # unified analysis returns, its company search also goes to each engine below
 # through OpenRouter (10 results), each result's date is read from its page,
 # and one row per analysis goes to data/logs/search_shadow.jsonl. The analysis
-# reads nothing from it. PR-043-W2 keeps the better engine; the other is
-# removed from the list.
+# reads nothing from it. PR-043-W2 kept Exa. A deep dive that already read
+# Exa's answer (discovery.second_search) gives its row that answer: no second call.
 search_shadow:
   enabled: true                  # false is the rollback
   engines:                       # OpenRouter web_search parameters, one call each
-    - {engine: parallel, mode: fast}   # about $0.002 a search with tokens
-    - {engine: exa}                    # about $0.0075; beside, for the two weeks
+    - {engine: exa}              # about $0.0075 a search; kept by PR-043-W2 (Parallel fast left on 23 Dec 2026)
   weekly_budget: 200             # calls a week per engine, Saturday 00:00 IST to Friday
   max_results: 10
   model: ""                      # "" = llm.model_bulk; it only runs the search
@@ -840,6 +839,20 @@ discovery:
   min_conviction: 0.55           # deep-dive final_score floor to reach the shelf (= BUY threshold)
   include_sme: false             # SME platform excluded by default (spec §6.2)
   shadow_shelves: true           # SHADOW-1: two shadow shelves beside the live one each run (the dive as a veto; size-balanced); nothing bought from them
+  # PR-044: the deep dive also reads a second search engine's excerpts, dated
+  # in the last month, after Serper's snippets (services/data/fetchers/
+  # second_search.py). A share of the dives reads none, as the control its
+  # grades are compared with. The daily review never reads them.
+  second_search:
+    enabled: true                # false is the rollback: every dive reads today's prompt
+    engine: {engine: exa}        # OpenRouter web_search parameters
+    control_share: 0.5           # dives that read none, drawn by the dive's reference; 0 = every dive reads
+    max_age_days: 30             # an item dated earlier than this before the dive is not read
+    max_items: 6
+    item_max_chars: 1000
+    max_chars: 5000              # the whole block; it sits outside the bundle's own cap
+    weekly_budget: 100           # calls a week, Saturday 00:00 IST to Friday, apart from the shadow's
+    deadline_seconds: 40         # the search and its pages together
   signal_weights:                # composite rank blend; renormalized over AVAILABLE signals
     momentum: 0.30               # 6m+12m vol-adjusted (NSE Momentum-50 style)
     delivery_surge: 0.15         # 5d delivery% vs prior 20d

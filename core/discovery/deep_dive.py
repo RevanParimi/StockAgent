@@ -34,6 +34,10 @@ configured list (core/discovery/sector_naming.py). Yahoo Finance's
 classification (FIX-011's one industry source: it tells an insurer from a
 bank and a defence maker from other capital goods) goes into the question as
 evidence and is stored beside the key; no fixed table maps it to a key.
+
+PR-044: half the dives also read a second search engine's dated excerpts
+(services/data/fetchers/second_search.py says which half and what), and each
+result says whether it did (`second_search`) and on which model (`model`).
 """
 from __future__ import annotations
 
@@ -54,6 +58,7 @@ from core.discovery.shelf import ShelfStore, other_company, plain_symbol
 from core.discovery.universe import COMPANY, instrument_kind
 from core.intelligence.rl.workflows.sector_router import NATIVE_SECTORS, get_orchestrator
 from services.api.log_buffer import load_managed_tickers
+from services.data.fetchers import second_search
 from services.data.fetchers.bhavcopy import load_listing
 from services.data.fetchers.corporate_action_list import load_action_list
 from services.data.fetchers.surveillance import market_classification
@@ -95,6 +100,17 @@ def _latest_close(sym_win: pd.DataFrame) -> float:
         return 0.0
     close = float(sym_win.sort_values("date")["close"].iloc[-1])
     return close if close > 0 else 0.0
+
+
+def _search_mark(arm: str, bundle) -> str:
+    """The result's `second_search` (PR-044): the dive's arm, but for a `read`
+    dive the engine's name when it answered, else "<engine>:failed"."""
+    if arm != second_search.READ:
+        return arm
+    found = getattr(bundle, "second_search", None) or {}
+    name = found.get("engine") or second_search.engine_name()
+    answered = found.get("status") in (second_search.OK, second_search.EMPTY)
+    return name if answered else f"{name}:failed"
 
 
 def run_deep_dives(
@@ -217,9 +233,12 @@ def run_deep_dives(
             known = known_key(cand.symbol, managed=managed_keys, idea=idea, keys=keys)
             route = known[0] or graph_guess(classified)
             orchestrator = get_orchestrator(route)
+            # PR-044: half the dives read the second search's excerpts.
+            arm = second_search.arm_for(cand.symbol, on)
+            reads = {"second_search_on": on} if arm == second_search.READ else {}
             report = orchestrator.analyse(
                 cand.symbol, sector_question=sector_question(classified, keys),
-                exact_symbol=True)
+                exact_symbol=True, **reads)
             # FIX-033: the analysis must be of the stock asked for. One of
             # another company keeps no idea and no memo entry.
             analysed = plain_symbol(getattr(report, "ticker", ""))
@@ -262,6 +281,8 @@ def run_deep_dives(
                 industry=classified.get("industry", ""),
                 sector_reading=reading,
                 analysed_symbol=analysed,
+                second_search=_search_mark(arm, getattr(orchestrator, "_last_bundle", None)),
+                model=str(settings.LLM_MODEL_REASONING),
             )
             results.append(result)
             if evidence is not None:

@@ -1039,6 +1039,19 @@ DISCOVERY_INCLUDE_SME: bool = bool(cfg("discovery.include_sme", fallback=False))
 # SHADOW-1: two shadow shelves recorded beside the live one each run (the dive as
 # a veto, size-balanced); nothing is bought from them (core/discovery/shadow_shelves.py).
 DISCOVERY_SHADOW_SHELVES: bool = bool(cfg("discovery.shadow_shelves", fallback=True))
+# PR-044: the deep dive reads a second search engine's dated excerpts beside
+# Serper's snippets, but for a control share of the dives
+# (services/data/fetchers/second_search.py). `engine` holds OpenRouter's
+# web_search parameters; none is the same as off.
+DISCOVERY_SECOND_SEARCH_ENABLED: bool = bool(cfg("discovery.second_search.enabled", fallback=False))
+DISCOVERY_SECOND_SEARCH_ENGINE: dict = cfg("discovery.second_search.engine", fallback={})
+DISCOVERY_SECOND_SEARCH_CONTROL_SHARE: float = float(cfg("discovery.second_search.control_share", fallback=0.5))
+DISCOVERY_SECOND_SEARCH_MAX_AGE_DAYS: int = int(cfg("discovery.second_search.max_age_days", fallback=30))
+DISCOVERY_SECOND_SEARCH_MAX_ITEMS: int = int(cfg("discovery.second_search.max_items", fallback=6))
+DISCOVERY_SECOND_SEARCH_ITEM_MAX_CHARS: int = int(cfg("discovery.second_search.item_max_chars", fallback=1000))
+DISCOVERY_SECOND_SEARCH_MAX_CHARS: int = int(cfg("discovery.second_search.max_chars", fallback=5000))
+DISCOVERY_SECOND_SEARCH_WEEKLY_BUDGET: int = int(cfg("discovery.second_search.weekly_budget", fallback=100))
+DISCOVERY_SECOND_SEARCH_DEADLINE_SECONDS: float = float(cfg("discovery.second_search.deadline_seconds", fallback=40))
 
 _DISCOVERY_SIGNAL_WEIGHTS_FALLBACK: dict[str, float] = {
     "momentum": 0.30, "delivery_surge": 0.15, "volume_breakout": 0.15,

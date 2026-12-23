@@ -282,7 +282,8 @@ The caller still gets the same answer or error **[C]**.
 (`services/data/fetchers/search_shadow.py::search_web`, run after analyses, within its weekly
 budget). It has no failure class, is not in the failure streak or the credits alert, and writes no
 `llm_calls` row, so the cost rollup misses it too. An HTTP error or a timeout logs nothing; it is
-only in `search_shadow.jsonl` **[C]** (B-111).
+only in `search_shadow.jsonl` **[C]** (B-111). Since PR-044 a deep dive's own second search is in
+`llm_calls` as `second_search`, with its failure class; the streak and the credits alert still miss it.
 
 | Tier | Used for (see M1.5 in TREES.md) |
 |---|---|

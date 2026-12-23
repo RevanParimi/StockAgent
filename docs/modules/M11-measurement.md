@@ -302,7 +302,7 @@ names is set in production except `RL_LEARNING_MODE=observe` **[M]**.
 | `idea_max_symbol_reads` | 200 | NSE corporate-action reads a night |
 | `size_yard_enabled`, `size_yard_dir` | true | the size grade |
 | `rl.scorecard_enabled` | true | the monthly job |
-| `search_shadow.enabled`, `engines`, `weekly_budget` | true; parallel, exa; 200 each | the search shadow; its end is the owner's call after PR-043-W2 |
+| `search_shadow.enabled`, `engines`, `weekly_budget` | true; exa (Parallel left on 23 Dec, after PR-043-W2); 200 | the search shadow |
 | `discovery.bare_judge_enabled`, `bare_judge_max_per_week`, `shadow_shelves` | true, 20, true | the two discovery shadows |
 
 ## 7. How it fails

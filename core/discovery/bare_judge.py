@@ -9,7 +9,8 @@ product's method beat a plain model asked the same question?
 - **The evidence** is the dive's own data bundle (`services/data/context/
   bundle_builder.py`), every section the analysis read except `dossier`, the
   product's memory of the stock, in the same order and under the same length
-  cap. The dive's day, the stock's code, its Yahoo sector and industry and the
+  cap, with the second search's excerpts when the dive read them (PR-044). The
+  dive's day, the stock's code, its Yahoo sector and industry and the
   close the dive read go with it.
 - **None of the method**: no scoring rubric, dimensions, sector prompt,
   weights, lessons or dossier; one short instruction (`SYSTEM`).
@@ -85,13 +86,13 @@ def evidence_text(bundle) -> str:
     the analysis's own cap. "" when there is no bundle."""
     if bundle is None:
         return ""
-    from services.data.context.bundle_builder import SECTION_ORDER, UNAVAILABLE
+    from services.data.context.bundle_builder import SECTION_ORDER, UNAVAILABLE, with_excerpts
     sections = getattr(bundle, "sections", None)
     if not isinstance(sections, dict) or not sections:
         return ""
     parts = [f"## {name.upper()}\n{sections.get(name, UNAVAILABLE)}"
              for name in SECTION_ORDER if name not in LEFT_OUT]
-    return "\n\n".join(parts)[: int(settings.UNIFIED_BUNDLE_MAX_CHARS)]
+    return with_excerpts("\n\n".join(parts)[: int(settings.UNIFIED_BUNDLE_MAX_CHARS)], bundle)
 
 
 def _path(base_dir: str | None) -> Path:

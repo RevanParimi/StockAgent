@@ -86,6 +86,14 @@ class DeepDiveResult(BaseModel):
     # FIX-033: the symbol the analysis was of (its report's ticker); the dive
     # keeps a result only when it is `symbol`. "" = not recorded.
     analysed_symbol: str = ""
+    # PR-044: whether the analysis read the second search's excerpts: the
+    # engine's name ("exa": it answered, whatever was usable), "control" (the
+    # half that reads none), "exa:failed" (it was to read and could not, so it
+    # is on neither side of the grades), "" (the switch is off).
+    second_search: str = ""
+    # PR-044: the analysis model, so grades are never compared across models
+    # unseen. "" = not recorded.
+    model: str = ""
 
 
 class ShelfIdea(BaseModel):

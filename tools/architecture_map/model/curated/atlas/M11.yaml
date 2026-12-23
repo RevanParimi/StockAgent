@@ -163,8 +163,8 @@ chapters:
         a: Yes, one. For an idea shelved before the model's own verdict was kept on it, the shelf's buy door reads the verdict shadow's log.
         source: "core/discovery/shelf.py::model_verdict_from_shadow · core/discovery/shelf.py::shadow_rows"
       - q: The search shadow's other engine fails. Is the analysis affected?
-        a: No. The shadow runs apart from the analysis and records the failure in its own row or the log.
-        source: "services/data/fetchers/search_shadow.py::submit_shadow · services/data/fetchers/search_shadow.py::record_shadow · search_shadow.enabled"
+        a: No. The shadow runs apart from the analysis and records the failure in its own row or the log. Half the deep dives do read that engine, before the analysis; if it fails there, the dive reads its usual prompt.
+        source: "services/data/fetchers/search_shadow.py::submit_shadow · services/data/fetchers/search_shadow.py::record_shadow · services/data/fetchers/second_search.py::read · search_shadow.enabled"
 asked:
   - id: m11-where
     at: M11
@@ -286,7 +286,7 @@ asked:
     at: M11.4
     q: What other shadows are there?
     passages:
-      - {text: "The model's verdict beside the score band, both exit rules for each holding, every switch considered, other search engines beside the live one, and a plain model asked buy or skip on a new dive's evidence.", source: "src/backend/shared/pipeline/verdict_shadow.py::log_verdict_shadow · services/data/fetchers/search_shadow.py::record_shadow · core/discovery/bare_judge.py::judge · KT section 6"}
+      - {text: "The model's verdict beside the score band, both exit rules for each holding, every switch considered, another search engine beside the live one, and a plain model asked buy or skip on a new dive's evidence.", source: "src/backend/shared/pipeline/verdict_shadow.py::log_verdict_shadow · services/data/fetchers/search_shadow.py::record_shadow · core/discovery/bare_judge.py::judge · KT section 6"}
   - id: m114-bare
     at: M11.4
     q: What is the bare judge for?
@@ -296,7 +296,7 @@ asked:
     at: M11.4
     q: Can the search shadow run up a bill?
     passages:
-      - {text: "Each engine has a weekly count of calls; once it is used, further ones are refused and recorded.", source: "services/data/fetchers/search_shadow.py::reserve_call"}
+      - {text: "Each engine has a weekly count of calls; once it is used, further ones are refused and recorded. The deep dives' own searches have a count of their own.", source: "services/data/fetchers/search_shadow.py::reserve_call · discovery.second_search.weekly_budget"}
   - id: m114-learning
     at: M11.4
     q: Is learning also shadowed?

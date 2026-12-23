@@ -1,19 +1,17 @@
-# SA-037 resume (23 Dec 2026, after phase 5, `1223-1854-p15`)
+# SA-037 resume (23 Dec 2026, after phase 6, `1223-1906-p16`)
 
-**Done, on `story/SA-037` (`6b6361c9`), nothing uncommitted:** all parts: the code, the process test, the watch-path list with its test, the documents, the map and both pages.
-Related tests and guards pass; the undo proof ran. **The full suite has not run.**
+**Done:** everything the implementation owes. `story/SA-037`, `c83d039e`: self-review of the whole diff, full suite, `proof`, manifest and digest.
+Status `review_required`.
 
-**Read:** the receipt's ["Phase 5"](SA-037-implementation.md#phase-5-the-watch-paths-the-documents-and-the-map) (tests, known limits, the watch to add at acceptance). Not the build sheet.
+**Next step: the fresh review**, by a session that built none of it (phases 1 to 6 did: `1223-1816-p11b` to `1223-1906-p16`). It reads the diff and the code itself, not this
+file: `git diff 83020823 c83d039e`. Verdict in `evidence/SA-037-review.md`. Known limits, for it to weigh: receipt, "Phase 5" (4) and "Phase 6" (1).
 
-**Decisions:** a due time starts once; every doubt ends in "not run, told"; no `railway.json`; the watch paths are a setting of the Railway service, set only after acceptance **and** the
-push that carries the story, never in this story's build.
+**At acceptance:** merge to main; KT section 12's row; the watch `SA-037-W1` (receipt, end of "Phase 5") in STATE and `config/milestones.yaml`; this file goes. The watch paths are set in
+Railway only after the push that carries the story is live.
 
-**Files for the self-review:** `git diff main...story/SA-037 -- core services src config.yaml` (about 600 lines): `services/scheduler/python/catch_up.py`, `core/ops/background_owner.py`
-(`_inherit`, `_seen_well`, `_gap`, `_may_start`, `_write`), `scheduler.py::start`, `server.py::_start_background_work`, `ops_alerts.py::_missed_notices`.
+**If changes are requested, open:**
+- `services/scheduler/python/catch_up.py` (whole)
+- `core/ops/background_owner.py`: `_inherit`, `_seen_well`, `_gap`, `_may_start`, `_write`
+- `scheduler.py::start`; `server.py::_start_background_work`, `_wait_for_the_review`; `ops_alerts.py::_missed_notices`; `core/discovery/screen.py::screened_on`
 
-**Failing tests:** none known.
-
-**Exact next step:** `git checkout story/SA-037 && git merge main` (records only), then
-1. start the full suite in the background: `.stockai/bin/python scripts/ci/guarded_suite.py` (about 45 minutes: 16 main, 27 browser);
-2. beside it, reading only: the self-review of the whole story diff;
-3. both clean: `review_required` in STATE, receipt, HANDOFF, on main; the fresh review is the next conversation's. A fix means a new suite run, and `autopilot.sh proof main..HEAD` again.
+**Failing tests:** none. A change to KT needs the Atlas rebuilt (`npm run build` in `tools/architecture_map/atlas`).

@@ -1,11 +1,12 @@
 # SA-037 — implementation receipt
 
-Card: [SA-037](../stories/SA-037.md). Status: **in progress**. Phase 1: autopilot `1223-1816-p11b`, 23 Dec 2026, Opus 5.6, handed over at its
+Card: [SA-037](../stories/SA-037.md). Status: **review required**. Phase 1: autopilot `1223-1816-p11b`, 23 Dec 2026, Opus 5.6, handed over at its
 context budget. Phase 2: autopilot `1223-1824-p12`, 23 Dec 2026, Opus 5.6, handed over at its budget too: the design checked against the code and settled in the
 [last section](#phase-2-what-the-check-settled), which wins where it differs from the build sheet. Base `f2df3faa`. Phase 3: autopilot `1223-1829-p13`, 23 Dec 2026, Opus 5.6: parts A to D built, tests first,
 and parked on `story/SA-037` as `b3ceba31` ([what is built and owed](#phase-3-parts-a-to-d-built)); **the full suite has not run on it**.
 Phase 4: autopilot `1223-1845-p14`, 23 Dec 2026, Opus 5.6: the process test, parked as `e09086dd`; Railway's pages read and part E settled ([phase 4](#phase-4-the-process-test-and-part-e-settled)).
-Phase 5: autopilot `1223-1854-p15`, 23 Dec 2026, Opus 5.6: the watch paths, the documents and the map, on the branch as `6b6361c9` ([last section](#phase-5-the-watch-paths-the-documents-and-the-map)).
+Phase 5: autopilot `1223-1854-p15`, 23 Dec 2026, Opus 5.6: the watch paths, the documents and the map, on the branch as `6b6361c9` ([phase 5](#phase-5-the-watch-paths-the-documents-and-the-map)).
+Phase 6: autopilot `1223-1906-p16`, 23 Dec 2026, Opus 5.6: self-review, two fixes, full suite, proof, digest, on `c83d039e` (last section).
 
 ## Lane
 
@@ -226,3 +227,40 @@ map, deletions and KT checks 259; status 125. All pass. Guards: map, watches, re
 out at once and redeploy; (b) one push of documents alone: no deployment.
 
 **Owed:** the full suite through the guard on the branch's last commit, the finishing session's own self-review of `git diff main...story/SA-037`, then `review_required`.
+
+## Phase 6: self-review, suite, proof (autopilot `1223-1906-p16`, 23 Dec 2026, Opus 5.6). Ready for the fresh review
+
+`story/SA-037`, `c83d039e`, with main `83020823` merged in. Six sessions worked on it; this one read the whole story diff (code, tests, documents, curated map;
+the generated pages only through their guards).
+
+**Found and fixed** (`c83d039e`)
+
+1. **An unreadable discovery screen counted as "nobody ran discovery".** `load_latest_screen()` answers None for a screen it cannot read, also for one from before a change
+   of its model, and `catch_up._by_hand` took that for "no run": a doubt that ended in "run it". Now `core/discovery/screen.py::screened_on` reads the one field it
+   needs and raises when it cannot; the job is then not run, and told. Four test cases seen red first, now on real files instead of a stand-in.
+2. **The process test of the cut review failed once in the full suite**, on the test's own race: it read the scheduler's "due" line right after the job's "start" line, which can be
+   written first. With that line held back half a second in a scratch copy, the old test fails and the new one passes.
+
+**One more known limit** (beside the four of phase 5)
+
+5. The gap begins 60 s before the last good look. A job that waited in the scheduler's pool for longer than that when the app went away counts as "due before the gap": it is neither
+   run nor told by the catch-up, only by the outside witness and `/ops/status`. It needs all 10 threads busy at that minute.
+
+**Checked and found right**
+
+- No two caught-up jobs meet in the wrong order: the guest book (20:00) needs the review of 16:30, and a gap that holds both is past the review's hour of grace.
+- A manual run of the trading step (`/portfolio/run-advisor`) leaves no `job_runs` row; the main book is still not traded twice, by `last_autopilot_run`.
+- `run_schedule.py` starts a scheduler without a gap: as before this story.
+
+**Checks on `c83d039e`**
+
+- Full suite, `scripts/ci/guarded_suite.py`: PASS, exit 0 (19:15 to 19:59 IST). Main step 11,361 passed, 5 skipped, 1 expected failure, 1,007 s; browser step 62 passed, 1,663 s; peak anon 1,925 MB.
+- `autopilot.sh proof main..HEAD`: "proven SA-037: fails without the change (1 error), passes with it (182 passed)"; 0 not proven.
+- Broad-except, deletions, handoff, lock, resume and watch guards: OK. The map was generated again; its tests pass.
+
+**Manifest:** 42 files, `git diff --name-status 83020823 c83d039e`; tree `5ed3ed076260`.
+**Digest:** `git diff 83020823 c83d039e | sha256sum` =
+`b6d076472182a50e326d3a2a6dbd51ccde0704e0ae2a356f206868d7d02611b6`.
+
+**For the reviewer:** at acceptance, the watch `SA-037-W1` ("Phase 5", its last part) in STATE and `config/milestones.yaml`, and KT section 12's row. The watch paths are set in Railway
+only after the push that carries the story.

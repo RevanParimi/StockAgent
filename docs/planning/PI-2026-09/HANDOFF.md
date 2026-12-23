@@ -1,9 +1,9 @@
-# Current handoff - 2026-12-23 (PR-044, MODEL-1 and SA-029 accepted, push pending; heavy work first until 24 Dec 06:30; SA-037 in progress)
+# Current handoff - 2026-12-23 (PR-044, MODEL-1 and SA-029 accepted, push pending; heavy work first until 24 Dec 06:30; SA-037 awaits its review)
 
 ## Now
 
-- **SA-037 in progress** (decision path; [build sheet](evidence/SA-037-implementation.md), [resume](evidence/SA-037-resume.md)): all parts built, on
-  its branch (`6b6361c9`). A job missed while the app was away runs once if not too late, else you are told. Owed: full suite, self-review; then its review.
+- **SA-037 awaits its fresh review** (decision path; [receipt](evidence/SA-037-implementation.md), "Phase 6"): built and tested on its branch
+  (`c83d039e`), not on main. A job missed while the app was away runs once if not too late, else you are told.
 - **SA-029 accepted** (23 Dec; [review](evidence/SA-029-review.md)), merged as `82d04d7c`, **push pending**: if the worker that runs the jobs
   dies, the other takes over in about 5 seconds and you are told. Watches `SA-029-W1` (after the deploy), `SA-029-W2`.
 - **MODEL-1 accepted** (23 Dec; [review](evidence/MODEL-1-review.md)), merged as `0dbd8644`, **push pending**: the chat, pre-open check, brief,

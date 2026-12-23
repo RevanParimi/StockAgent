@@ -1,29 +1,32 @@
-# Current handoff - 2026-12-23 (PAPER-2 goes on; PR-028 accepted, push pending; FIX-070 and FIX-071 are live)
+# Current handoff - 2026-12-23 (your order applied; HARNESS-27 stopped at its first gate; PAPER-2 done, amendment 2 waits for you)
 
 ## Now
 
-- **PR-028 accepted** (23 Dec, `1223-0708-p8`; [review](evidence/PR-028-review.md)), merged as `19cc9944`; **push pending** (00:10). A loss limit for the
-  whole book, **off**: each digest says how far the book is below its highest value (4.8% on 21 Dec, its deepest; no limit from 5% to 15% would have
-  acted). Before you switch it on: a stopped book's idle cash still goes into the index fund. Watches `PR-028-W1` (27 Dec), `PR-028-R1` (8 weeks, then you).
-- **Next:** PAPER-2's step once its reviews are scored (after about 09:30); until then **PR-020** (light), then PR-044 and PR-032.
+- **HARNESS-30 in progress** (23 Dec; your line "cut needless waiting"; [resume](evidence/HARNESS-30-resume.md)):
+  built, Opus-checked, its own tests pass; **the full suite is owed** (the lock is free since 10:26), code on
+  `story/HARNESS-30`. Documents wait for code; the check runs beside the suite; no phase watches a run.
+- **FIX-006 in progress** (23 Dec, `1223-0807-p11`; [receipt](evidence/FIX-006.md), [resume](evidence/FIX-006-resume.md)): no route
+  can fall back to your account, so nothing to fix; a test now holds that for every route. On `story/FIX-006`; **its suite is owed**, one run with HARNESS-30's.
 - **Pushed 23 Dec:** 01:14 (FIX-070, FIX-071) and 04:18 (`cbbb1f5`, PR-027): CI green, Railway SUCCESS, `/health` ok at 05:10.
   05:09 and 06:01 (`39e79be`, records only): CI green, Railway SUCCESS, `/health` ok at 06:50.
-- **PR-027 done** (23 Dec, `1223-0114-p3`; light; [receipt](evidence/PR-027-implementation.md)): each review day records how the
-  holdings move together and two Sunday scorecard lines say it; **no rule acts**. Opus-checked twice; pushed 04:18.
-  Watches `PR-027-W1` (27 Dec), `PR-027-R1` (8 weeks, then you decide on a rule).
-- **FIX-070 accepted** (22 Dec, `1222-0811-p9`; [review](evidence/FIX-070-review.md)), merged as `16a4f066`; **live**
-  (01:14 push), in time for **Sat 26 Dec 12:30**. NSE's insider list is asked once more after 5 minutes; a screen ranked without a
-  signal makes the job `partial` and tells you once. The first 06:30 after the deploy names the 18 Dec screen. Watch `FIX-070-W1`.
-- **PAPER-2 in progress** ([receipt](evidence/PAPER-2.md), [resume](evidence/PAPER-2-resume.md)): 24 of 40 pilot reviews at 07:06, running by
-  themselves (tmux `q1`); the scoring is built (Opus-checked twice) and queued behind them (`q2`). One review (P07-C) was cut short by a usage limit
-  and runs again. Then a phase fills amendment 2 and asks you to post it.
-  Run's registered end **11 Jan**. [PAPER-4](evidence/PAPER-4.md)'s draft waits for your read (`paper/draft/`, C9).
-- **FIX-071 accepted** (23 Dec, `1222-2153-p1`; [review](evidence/FIX-071-review.md); your word, 22 Dec), merged as `cd566d56`; **live** with
-  FIX-070. Deals kept from more than a week ago are left out of the ranking, NSE is asked once more after 5 minutes, and a
-  failed read is named in the job. On 26 Dec either the deals are fresh or you are told. Watch `FIX-071-W1`, read with `FIX-070-W1`.
-- **Order:** PAPER-2, PAPER-3, **HARNESS-27** (records by script), **HARNESS-28** (one code lookup), EFF-50 (now with a third arm:
-  Opus plans, Sonnet builds), HARNESS-23, MODEL-2, then the older queue (PR-027 and PR-028 are done). **HARNESS-29** (parallel autopilots, research only) after MODEL-2. HARNESS-27
-  and 28 wait for the paper.
+- **Push pending (00:10):** PR-028, accepted (a loss limit for the whole book, **off**; watches `PR-028-W1` 27 Dec,
+  `PR-028-R1` 8 weeks; before you switch it on: a stopped book's idle cash still goes into the index fund), and a
+  one-line fix to a test of it that failed about 1 run in 10.
+- **PR-044 in progress** (23 Dec, `1223-1020-p4`; [receipt](evidence/PR-044.md), [resume](evidence/PR-044-resume.md)): **code,
+  documents and map built** on `story/PR-044` (`d67c4b6e`). Half the deep dives read up to 6 of Exa's excerpts, dated in the last
+  30 days; half do not, as a control. **Owed:** self-review with its tests, proof, full suite, then a fresh review.
+- **PAPER-2 done** (23 Dec, [receipt](evidence/PAPER-2.md)): 40 of 40 pilot reviews scored; **amendment 2 is ready for you to
+  post** ("Waits for you"); PAPER-3 (main run) waits for it; ends **11 Jan**.
+  [PAPER-4](evidence/PAPER-4.md)'s draft waits for your read.
+- **FIX-070 and FIX-071 are live** (accepted 22 and 23 Dec; [070](evidence/FIX-070-review.md), [071](evidence/FIX-071-review.md)):
+  on **Sat 26 Dec 12:30** the deals are fresh or you are told. Watches `FIX-070-W1`, `FIX-071-W1`, read together.
+- **Your order of 23 Dec is in STATE** (until 24 Dec 06:30): the paper and HARNESS-30's suite whenever they can run; then
+  **PR-044**, **MODEL-1**, CTX-1, HARNESS-6, 9, 24, 25, PR-020, then the rest. **CTX-1 done** ([receipt](evidence/CTX-1.md)): keep
+  the 200K hand-over; how much a fresh session re-reads decides it and is not measured (B-331). The autopilot is on account a: next **HARNESS-30**.
+  **HARNESS-29** runs in its own sessions on a, blocked here until 06:30 on the 24th.
+- **HARNESS-27 stopped at its first gate, nothing built** ([receipt](evidence/HARNESS-27.md)): one filing note would save
+  1.3% of phase cost by the rule written first, about 3.5 to 5% counting the receipt too (borderline, lower lately).
+  Say "reopen HARNESS-27" for a new rule on fresh phases; silence keeps the stop.
 - **14 production watches read and filed** (22 Dec; each receipt's last section): 11 passed, PR-014-R1 and PR-047-S1 read
   (keep option A alone, provisional), **FIX-043-W1 failed** its written rule on the generic path (B-316, probably the rule).
   Freed: **MODEL-1**, **PR-044** (first step: drop Parallel from the search shadow), **PR-020**, **PR-032** (run its bench
@@ -47,6 +50,8 @@
 
 ## Waits for you
 
+- **Post amendment 2 on OSF** (23 Dec; the paper's next step waits for it): open https://osf.io/mdsz8/, add an update, paste
+  `paper/prereg/AMENDMENT-2-PASTE.txt`, approve it; then write "amendment 2 posted" in the inbox.
 - **Your word, 10 Dec ~17:10 IST:** 7 Dec review **left as is** (B-256; not rerun); FIX-037's
   `close_source` refusal **not built** (recommended no); Serper's pack **expires 10 Jun 2027**, your
   date (B-88); the OpenRouter limit **not now** (B-197, parked); the 2027 NSE holidays **checked on

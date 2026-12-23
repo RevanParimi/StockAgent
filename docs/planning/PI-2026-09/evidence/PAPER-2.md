@@ -1,7 +1,7 @@
-# PAPER-2: the pilot of the planted-defect experiment (in progress; the live review code is finished, the draw waits for the owner)
+# PAPER-2: the pilot of the planted-defect experiment (done 23 Dec 2026; amendment 2 waits for the owner to post it)
 
 Story: [PAPER-2](../stories/PAPER-2.md), P1. Lane **light** (research code and documents in `/home/coder/project/paper/`, outside git; nothing on main, no production).
-Phase 1: autopilot `1221-2228-p1` (Sonnet 5.5, handed over at the context budget). Resume: [PAPER-2-resume.md](PAPER-2-resume.md). Not finished: no draw, no pilot.
+Phase 1: autopilot `1221-2228-p1` (Sonnet 5.5, handed over at the context budget). Its header of 21 Dec said no draw and no pilot; phases 3 to 9 below did both.
 
 ## What I read (read only, 21 Dec 22:30 IST) [M]
 OSF's API for https://osf.io/mdsz8/: three schema responses. Version 3 (approved 21 Dec 16:54 UTC) adds an "Amendment 1" paragraph that fixes **the seed only**
@@ -149,3 +149,32 @@ round. In its first round the checker ran `claude --version` and `--help` agains
 
 **Amendment 2 draft:** section 3 (instructions, word for word from the code), section 4 (judge) and the change (j) are filled; the [FILL]s of
 sections 1, 2, 6 and 7 and `expt.py`'s SHA-256 wait for the report.
+
+## Phase 9 (autopilot `1223-1032-p5`, Sonnet 5.6, 23 Dec 10:33 IST): amendment 2 filled, fresh read, done
+
+**The pilot** [M, `~/work/q/s.report` and the ledger]: 40 of 40 reviews done and scored, none failed or timed out, one (P07-C) set
+aside for a usage-limit note and run again; 38 judge calls, none failed; median 8.9, mean 10.1, longest 33.8 minutes. All arms
+together: 35 caught, 5 missed (no split by arm was made or read by this phase). Planting: 14 attempts, 10 survivors, 3 no site, 1
+unclear, 0 caught by tests.
+
+**Spend, for the log** [M]: $56.21 in the ledger (reviews $52.47, planting $3.01, judge $0.73); trials before the draw are not in it.
+Per review: Opus $1.56, Sonnet $1.03 (means of 20). Main run at these means: about $455 [E] against the stated $800 (stop $2,400,
+unchanged). Tokens and box hours for the main run are in amendment 2 section 6.
+
+**Amendment 2:** `paper/prereg/AMENDMENT-2-draft.md`, and the same text as `AMENDMENT-2-PASTE.txt` (sha256 `18802df13153a9bb`...).
+
+**Fresh read** (checker, Opus, xhigh; the card's light lane), verdict "changes needed", every number and hash confirmed. All 18
+findings applied; the ones it rested on were checked against `plant.py`, `live.py` and the ledger first. High: (1) the draft said the
+witness runs without proxy variables; it keeps the closed proxy; (2) two operating rules dated "after amendment 1b" were already in
+the code when 1b was filed; (3) the preamble did not say that the reasons a review is failed had grown. Also added: the map
+exception to 1b (8), the rules for an outside stop and for refused plants, the appended system prompt, item reuse (10 items on 7
+changes, no clean control in the pilot), when the key was posted, the judge's possible self-preference, and a judge estimate
+corrected from 300 to 230 calls. The amended text had no second read.
+
+**Accepted** in this session under the light lane, without a fresh-session review. Nothing deploys.
+
+**For PAPER-3:** (a) `reviews.py`, `plant.py` and `score.py` are wired to the pilot's segment and stop: check each before the main
+run; (b) controls have no key, so confirm how `score.py` scores a control's false alarm before the first control review; (c) an
+item's arms must run on one account, and account a's sign-in ends 4 Jan 2027; (d) the catch share over all arms is high (35 of 40),
+which leaves less room to tell arms apart: the sample size is registered and does not change; report it; (e) look-ahead had 2 "no
+site" in 3 attempts.

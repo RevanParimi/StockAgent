@@ -7,6 +7,34 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved from "Now", 23 Dec 2026 (autopilot 1223-1032-p5)
+
+- **PAPER-2 in progress** ([receipt](evidence/PAPER-2.md), resume (removed)): all 40 pilot reviews
+  are scored (10:26; `~/work/q/s.report`). **Next phase:** fill
+  amendment 2 and ask you to post it. Run's registered end **11 Jan**. [PAPER-4](evidence/PAPER-4.md)'s draft waits for your read.
+
+## Moved from "Now", 23 Dec 2026 (autopilot 1223-0955-p1)
+
+- **HARNESS-6 done** (23 Dec, [receipt](evidence/HARNESS-6.md)): the push gate now holds an unproven feature as it
+  holds an unproven fix.
+
+- **PR-028 accepted** (23 Dec, `1223-0708-p8`; [review](evidence/PR-028-review.md)), merged as `19cc9944`; **push pending** (00:10). A loss limit for the
+  whole book, **off**: each digest says how far the book is below its highest value (4.8% on 21 Dec, its deepest; no limit from 5% to 15% would have
+  acted). Before you switch it on: a stopped book's idle cash still goes into the index fund. Watches `PR-028-W1` (27 Dec), `PR-028-R1` (8 weeks, then you).
+
+## Moved from "Now", 23 Dec 2026 (autopilot 1223-0752-p10)
+
+- **FIX-070 accepted** (22 Dec, `1222-0811-p9`; [review](evidence/FIX-070-review.md)), merged as `16a4f066`; **live**
+  (01:14 push), in time for **Sat 26 Dec 12:30**. NSE's insider list is asked once more after 5 minutes; a screen ranked without a
+  signal makes the job `partial` and tells you once. The first 06:30 after the deploy names the 18 Dec screen. Watch `FIX-070-W1`.
+- **FIX-071 accepted** (23 Dec, `1222-2153-p1`; [review](evidence/FIX-071-review.md); your word, 22 Dec), merged as `cd566d56`; **live** with
+  FIX-070. Deals kept from more than a week ago are left out of the ranking, NSE is asked once more after 5 minutes, and a
+  failed read is named in the job. On 26 Dec either the deals are fresh or you are told. Watch `FIX-071-W1`, read with `FIX-070-W1`.
+
+- **PR-027 done** (23 Dec, `1223-0114-p3`; light; [receipt](evidence/PR-027-implementation.md)): each review day records how the
+  holdings move together and two Sunday scorecard lines say it; **no rule acts**. Opus-checked twice; pushed 04:18.
+  Watches `PR-027-W1` (27 Dec), `PR-027-R1` (8 weeks, then you decide on a rule).
+
 ## Moved 23 Dec 2026 with PR-028's acceptance (the resume link is now plain text: the file is deleted on acceptance)
 
 - **Next: PR-028's fresh review** (23 Dec; decision path; [receipt](evidence/PR-028-implementation.md), resume file (removed)): a loss

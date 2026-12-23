@@ -5,6 +5,9 @@ Depends on PAPER-2. Status lives in [STATE.json](../STATE.json). Origin: owner's
 
 **Waits for the owner:** amendment 2 on OSF before the first main-run review. Set to `todo` when it shows, or on the owner's inbox word.
 
+**From the pilot** (PAPER-2, 23 Dec 2026): [receipt](../evidence/PAPER-2.md) phase 9 lists five things to settle first; the
+measured estimate (tokens, box hours) is amendment 2 section 6 (`paper/prereg/AMENDMENT-2-draft.md`).
+
 ## Done when
 
 1. Planting until 10 survivors per class (attempts and the share the tests caught, per class, recorded); the key written and hashed

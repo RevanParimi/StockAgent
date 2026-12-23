@@ -1,22 +1,19 @@
-# SA-029 resume (23 Dec 2026, after phase 2, `1223-1624-p5`)
+# SA-029 resume (23 Dec 2026, after phase 3, `1223-1635-p6`)
 
-**Done:** part A, parked on `story/SA-029` (`da051706`): `core/ops/background_owner.py` (whole), its process test and fixture app.
-2 process tests pass; each fails when its protection is taken out. **Nothing calls it yet. The suite has not run.**
+**Done:** parts A to D are written and wired in, parked on `story/SA-029` (`3579427a`, main `ebf6745e` merged in). The touched test
+files pass one by one. **The full suite, map, documents, `proof`, checks and self-review have not run.**
 
-**Read next:** the module, then [the receipt](SA-029-implementation.md): "Phase 2" (it wins over the build sheet), parts B to G.
-
-**Decisions:** the build sheet's, with the changes listed in "Phase 2".
+**Read next:** [the receipt](SA-029-implementation.md), "Phase 3", then "Phase 2" (both win over the build sheet), parts E to G.
 
 **Files to open**
-- `services/api/server.py`: 78-90 scheduler getter, 263-300 volume check, 332-358 calendar, 366-485 lock and lifespan, 537 `/health`
-- `services/scheduler/python/scheduler.py`: 188-190, 2119-2143 start and stop
-- `services/scheduler/python/job_runs.py`: `run_recorded`
-- `core/ops/status.py`: `build_status`; `tests/unit/ops/test_ops_status_sa041.py`: `World`, the `world` fixture
-- `core/delivery/ops_alerts.py`: `_send_credits_alert` (the form of a message), `_dispatch`
+- `core/ops/background_owner.py`, `core/ops/readiness.py` (whole)
+- `services/api/server.py`: from "The background work" to the end of `lifespan`; `/ready`; `_log_volume_check`; `_ensure_calendar_file`
+- `core/ops/status.py` `_background`; `core/delivery/ops_alerts.py` from "SA-029"; `job_runs.py` `run_recorded`
+- `tests/unit/ops/test_background_owner_server_sa029.py`; `World.owner` in `test_ops_status_sa041.py`
 
-**Failing tests:** none. Unwritten: every unit test of part F, the real `server.lifespan` test, `/ready`.
+**Failing tests:** none known. **Unwritten**, listed one by one in "Phase 3".
 
-**Exact next step:** `git checkout story/SA-029`, `git merge main`; read the module once as a reviewer; write its unit tests
-(fake lock, `clock`, calls to `check()`); then B (server, `AutomobileScheduler.alive()`, `start()` returns a bool, the two job
-hooks), the message, C, D, G; suite with the checker's rules, guards, `autopilot.sh proof main..HEAD`, self-review of the whole
-diff, `review_required`.
+**Exact next step:** `git checkout story/SA-029`, `git merge main`; write the listed unit tests (fake lock, `clock`, calls to `check()`),
+each seen red with its protection taken out; `python tools/architecture_map/model/generate.py` and both pages; part E's read of
+`/proc/1/cmdline` in production (read-only); part G's documents; then suite and checks, `autopilot.sh proof main..HEAD`, self-review of
+the whole diff (three sessions), `review_required`.

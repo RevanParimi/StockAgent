@@ -3,7 +3,7 @@
 ## Now
 
 - **SA-029 in progress** (decision path; [receipt](evidence/SA-029-implementation.md), [resume](evidence/SA-029-resume.md)): the takeover is
-  written, tested by killing a worker and parked on `story/SA-029` (`da051706`), **not wired in, suite not run**. If the worker that
+  wired into the app and parked on `story/SA-029` (`3579427a`); **most unit tests and the suite are owed**. If the worker that
   runs the jobs dies, the other will take over in seconds and you are told. Railway's healthcheck stays off.
 - **HARNESS-29 done** ([receipt](evidence/HARNESS-29.md)): several autopilots at once: not yet.
 - **MODEL-1 accepted** (23 Dec; [review](evidence/MODEL-1-review.md)), merged as `0dbd8644`, **push pending**: the chat, pre-open check, brief,

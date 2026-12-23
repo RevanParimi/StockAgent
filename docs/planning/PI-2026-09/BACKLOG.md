@@ -457,3 +457,6 @@ paused or removed, they wait with it:
   9 of 112 answers (56 dossiers, twice): that dossier gets only the static clean-up that week. V4.1 Flash 1214 is cut in 69. Fix: a limit
   of its own in `config.yaml`, set from the measured lengths, then 1214 tried again for bulk with a rule written first (it also got the company
   name to symbol right half as often: 28 of 120 against 56). **Trigger:** the next change to `dossier_curator.py`, or a new bulk candidate.
+- **B-336** (23 Dec 2026, PR-020's Opus check): on the record page, a stock sold out and then added by hand with a buy date before that
+  sale reads "No reason was recorded." instead of "Your own holding." (`record_page.opening_buys` walks in date order). Only that
+  sentence: the date and figures are right. **Trigger:** the next change to `record_page.py`.

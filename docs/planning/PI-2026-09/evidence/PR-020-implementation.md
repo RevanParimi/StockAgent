@@ -58,7 +58,15 @@ print on a fixture that a unit test compares, value for value, with what the ser
 later than its label says from when; a fall below 0.01% reads "No fall", as the scorecard reads "at
 its highest"; a position's buy is the one of the holding's own date, not only the first in the ledger.
 
+**On `ed6c88fa`:** full suite through the memory guard, 11,113 passed, 5 skipped, 1 xfailed, and 62 browser tests (PASS);
+`npm run test:frontend:screens` 111 of 111; `autopilot.sh proof main..HEAD`: proven, 0 not proven. The map matches the code.
+The Opus check's third pass found all fixed and one nit, filed as B-336. An earlier screens run failed 3 upgrade tests (the
+stand-in server did not serve `record-view.jsx`): a real gap too, since the button would have opened a blank screen where
+the file did not load.
+
+Accepted 2026-12-23 without a fresh-session review (light lane).
+
 ## Production
 
-Not deployed. After the deploy: open the live page as a phone and compare one figure with the
-weekly scorecard.
+Not deployed. Watch `PR-020-W1`: the record built by probe on the primary account, compared with the week's
+scorecard, and the screen at phone size on that answer.

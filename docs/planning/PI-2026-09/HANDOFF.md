@@ -3,7 +3,7 @@
 ## Now
 
 - **HARNESS-30 in progress** (23 Dec; your line "cut needless waiting"; [resume](evidence/HARNESS-30-resume.md)):
-  built, Opus-checked, its own tests pass; **the full suite is owed** (the reviews hold the lock), code on
+  built, Opus-checked, its own tests pass; **the full suite is owed** (the lock is free since 10:26), code on
   `story/HARNESS-30`. Documents wait for code; the check runs beside the suite; no phase watches a run.
 - **FIX-006 in progress** (23 Dec, `1223-0807-p11`; [receipt](evidence/FIX-006.md), [resume](evidence/FIX-006-resume.md)): no route
   can fall back to your account, so nothing to fix; a test now holds that for every route. On `story/FIX-006`; **its suite is owed**, one run with HARNESS-30's.
@@ -12,17 +12,17 @@
 - **Push pending (00:10):** PR-028, accepted (a loss limit for the whole book, **off**; watches `PR-028-W1` 27 Dec,
   `PR-028-R1` 8 weeks; before you switch it on: a stopped book's idle cash still goes into the index fund), and a
   one-line fix to a test of it that failed about 1 run in 10.
-- **PR-044 in progress** (23 Dec, `1223-1008-p3`; [receipt](evidence/PR-044.md), [resume](evidence/PR-044-resume.md)): **code built**,
-  its tests pass; parked on `story/PR-044` (`b1a3222e`). Half the deep dives read up to 6 of Exa's excerpts, dated in the last
-  30 days; half do not, as a control. **Owed:** documents and map, proof, full suite, then a fresh review.
-- **PAPER-2 in progress** ([receipt](evidence/PAPER-2.md), [resume](evidence/PAPER-2-resume.md)): the 40 pilot reviews
-  ended at 10:07; the judging and report follow by themselves (`~/work/q/s.report`). Then a phase fills
-  amendment 2 and asks you to post it. Run's registered end **11 Jan**. [PAPER-4](evidence/PAPER-4.md)'s draft waits for your read.
+- **PR-044 in progress** (23 Dec, `1223-1020-p4`; [receipt](evidence/PR-044.md), [resume](evidence/PR-044-resume.md)): **code,
+  documents and map built** on `story/PR-044` (`d67c4b6e`). Half the deep dives read up to 6 of Exa's excerpts, dated in the last
+  30 days; half do not, as a control. **Owed:** self-review with its tests, proof, full suite, then a fresh review.
+- **PAPER-2 in progress** ([receipt](evidence/PAPER-2.md), [resume](evidence/PAPER-2-resume.md)): all 40 pilot reviews
+  are scored (10:26; `~/work/q/s.report`). **Next phase:** fill
+  amendment 2 and ask you to post it. Run's registered end **11 Jan**. [PAPER-4](evidence/PAPER-4.md)'s draft waits for your read.
 - **FIX-070 and FIX-071 are live** (accepted 22 and 23 Dec; [070](evidence/FIX-070-review.md), [071](evidence/FIX-071-review.md)):
   on **Sat 26 Dec 12:30** the deals are fresh or you are told. Watches `FIX-070-W1`, `FIX-071-W1`, read together.
 - **Your order of 23 Dec is in STATE** (until 24 Dec 06:30): the paper and HARNESS-30's suite whenever they can run; then
   **PR-044**, **MODEL-1**, CTX-1, HARNESS-6, 9, 24, 25, PR-020, then the rest. **CTX-1 done** ([receipt](evidence/CTX-1.md)): keep
-  the 200K hand-over; how much a fresh session re-reads decides it and is not measured (B-331). The autopilot moved to account a (34 reviews at 08:53): next **PR-044**.
+  the 200K hand-over; how much a fresh session re-reads decides it and is not measured (B-331). The autopilot is on account a: next **PAPER-2**.
   **HARNESS-29** runs in its own sessions on a, blocked here until 06:30 on the 24th.
 - **HARNESS-27 stopped at its first gate, nothing built** ([receipt](evidence/HARNESS-27.md)): one filing note would save
   1.3% of phase cost by the rule written first, about 3.5 to 5% counting the receipt too (borderline, lower lately).

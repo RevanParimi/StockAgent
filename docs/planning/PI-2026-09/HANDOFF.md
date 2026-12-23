@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-23 (your order applied; HARNESS-27 stopped at its first gate; PAPER-2 running)
+# Current handoff - 2026-12-23 (your order applied; HARNESS-27 stopped at its first gate; PAPER-2 done, amendment 2 waits for you)
 
 ## Now
 
@@ -15,14 +15,14 @@
 - **PR-044 in progress** (23 Dec, `1223-1020-p4`; [receipt](evidence/PR-044.md), [resume](evidence/PR-044-resume.md)): **code,
   documents and map built** on `story/PR-044` (`d67c4b6e`). Half the deep dives read up to 6 of Exa's excerpts, dated in the last
   30 days; half do not, as a control. **Owed:** self-review with its tests, proof, full suite, then a fresh review.
-- **PAPER-2 in progress** ([receipt](evidence/PAPER-2.md), [resume](evidence/PAPER-2-resume.md)): all 40 pilot reviews
-  are scored (10:26; `~/work/q/s.report`). **Next phase:** fill
-  amendment 2 and ask you to post it. Run's registered end **11 Jan**. [PAPER-4](evidence/PAPER-4.md)'s draft waits for your read.
+- **PAPER-2 done** (23 Dec, [receipt](evidence/PAPER-2.md)): 40 of 40 pilot reviews scored; **amendment 2 is ready for you to
+  post** ("Waits for you"); PAPER-3 (main run) waits for it; ends **11 Jan**.
+  [PAPER-4](evidence/PAPER-4.md)'s draft waits for your read.
 - **FIX-070 and FIX-071 are live** (accepted 22 and 23 Dec; [070](evidence/FIX-070-review.md), [071](evidence/FIX-071-review.md)):
   on **Sat 26 Dec 12:30** the deals are fresh or you are told. Watches `FIX-070-W1`, `FIX-071-W1`, read together.
 - **Your order of 23 Dec is in STATE** (until 24 Dec 06:30): the paper and HARNESS-30's suite whenever they can run; then
   **PR-044**, **MODEL-1**, CTX-1, HARNESS-6, 9, 24, 25, PR-020, then the rest. **CTX-1 done** ([receipt](evidence/CTX-1.md)): keep
-  the 200K hand-over; how much a fresh session re-reads decides it and is not measured (B-331). The autopilot is on account a: next **PAPER-2**.
+  the 200K hand-over; how much a fresh session re-reads decides it and is not measured (B-331). The autopilot is on account a: next **HARNESS-30**.
   **HARNESS-29** runs in its own sessions on a, blocked here until 06:30 on the 24th.
 - **HARNESS-27 stopped at its first gate, nothing built** ([receipt](evidence/HARNESS-27.md)): one filing note would save
   1.3% of phase cost by the rule written first, about 3.5 to 5% counting the receipt too (borderline, lower lately).
@@ -50,6 +50,8 @@
 
 ## Waits for you
 
+- **Post amendment 2 on OSF** (23 Dec; the paper's next step waits for it): open https://osf.io/mdsz8/, add an update, paste
+  `paper/prereg/AMENDMENT-2-PASTE.txt`, approve it; then write "amendment 2 posted" in the inbox.
 - **Your word, 10 Dec ~17:10 IST:** 7 Dec review **left as is** (B-256; not rerun); FIX-037's
   `close_source` refusal **not built** (recommended no); Serper's pack **expires 10 Jun 2027**, your
   date (B-88); the OpenRouter limit **not now** (B-197, parked); the 2027 NSE holidays **checked on

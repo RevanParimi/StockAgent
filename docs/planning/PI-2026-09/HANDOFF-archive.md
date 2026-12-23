@@ -7,6 +7,12 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved from "Now", 23 Dec 2026 (autopilot 1223-1032-p5)
+
+- **PAPER-2 in progress** ([receipt](evidence/PAPER-2.md), resume (removed)): all 40 pilot reviews
+  are scored (10:26; `~/work/q/s.report`). **Next phase:** fill
+  amendment 2 and ask you to post it. Run's registered end **11 Jan**. [PAPER-4](evidence/PAPER-4.md)'s draft waits for your read.
+
 ## Moved from "Now", 23 Dec 2026 (autopilot 1223-0955-p1)
 
 - **HARNESS-6 done** (23 Dec, [receipt](evidence/HARNESS-6.md)): the push gate now holds an unproven feature as it

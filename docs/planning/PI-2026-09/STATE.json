@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "PAPER-2",
-  "next_task": "PAPER-2",
-  "next_phase": "Paper first: PAPER-2's report is ready (~/work/q/s.report, done 10:26, 40 of 40 scored): fill amendment 2 (evidence/PAPER-2-resume.md). The suite lock is free: one suite for HARNESS-30 and FIX-006 (evidence/FIX-006-resume.md). Then PR-044: code, documents and map on story/PR-044 (d67c4b6e); next self-review with its tests, proof, full suite, then review_required (evidence/PR-044-resume.md first). Then MODEL-1, then STATE order. HARNESS-29 is not the autopilot's until 24 Dec 06:30 IST; then, if unfinished, set it to todo (devops-product/research29/STEPS.md).",
+  "active_task": "HARNESS-30",
+  "next_task": "HARNESS-30",
+  "next_phase": "One suite for HARNESS-30 and FIX-006 (the lock is free; evidence/FIX-006-resume.md). Then PR-044: code on story/PR-044; self-review with its tests, proof, full suite, then review_required (evidence/PR-044-resume.md first; decision path). Then MODEL-1, then STATE order. PAPER-3 waits for the owner to post amendment 2. HARNESS-29 is not the autopilot's until 24 Dec 06:30 IST; then, if unfinished, set it to todo (devops-product/research29/STEPS.md).",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "PR-028-W1", "story": "PR-028", "due_ist": "after the first 16:30 review and the first Sunday scorecard that follow the deploy carrying 19cc9944: Sun 27 Dec 2026 from 18:00 if it deploys on 24 Dec; deadline Mon 4 Jan 2027", "status": "pending", "check": "Read-only (evidence/PR-028-review.md, 'Production verification'): the primary's first digest after the deploy, value_history.jsonl, the week's scorecard and the log. Pass: loss_limit with on false, the review day's date and a fall near a recount; the scorecard shows 'Below its highest value'. Fail: no row, or 'the book's fall was not read' in the log.", "trigger": "The first continue after Sun 27 Dec 2026 18:00 IST.", "record_in": "docs/planning/PI-2026-09/evidence/PR-028-review.md and STATE/HANDOFF"},
@@ -2419,11 +2419,7 @@
       "points": 3,
       "priority": "P1",
       "scope": "planned",
-      "status": "in_progress",
-      "waits_for_run": {
-        "done_file": "~/work/q/s.report",
-        "look_at": "2026-12-23 10:30"
-      },
+      "status": "done",
       "origin": "Owner's chat, 21 Dec 2026: the paper first, one order for both accounts (manual session).",
       "depends_on": [
         "PAPER-1"
@@ -2432,13 +2428,12 @@
       "review_lane": "light: research in scratch copies (no code on main, no production); accepted in its own session after a fresh read",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/PAPER-2.md",
       "review_receipt": null,
-      "reviewed_revision": null,
+      "reviewed_revision": "paper/prereg/AMENDMENT-2-PASTE.txt sha256 18802df13153a9bb (outside git); fresh read in its own session, light lane",
       "production_verification": {
         "status": "not_applicable",
         "evidence": "Research and documents only; nothing deploys."
       },
-      "blocked_reason": null,
-      "waits_for_run": {"done_file": "/home/coder/work/q/s.report", "look_at": "2026-12-23 14:00"}
+      "blocked_reason": null
     },
     {
       "id": "FIX-071",
@@ -2507,7 +2502,7 @@
         "status": "not_applicable",
         "evidence": "Research and documents only; nothing deploys."
       },
-      "blocked_reason": "Waits for PAPER-2 and for the owner to post amendment 2 (model IDs, time limit, key hash) on OSF before the first review. Set todo when it shows or on the owner's inbox word."
+      "blocked_reason": "PAPER-2 is done. Waits for the owner to post amendment 2 (paper/prereg/AMENDMENT-2-PASTE.txt) on OSF before the first main-run review. Set todo when it shows or on the owner's inbox word."
     },
     {
       "id": "FIX-068",

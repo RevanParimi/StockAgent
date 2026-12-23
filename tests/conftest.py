@@ -304,6 +304,16 @@ def _no_shadow_shelves(monkeypatch):
     monkeypatch.setattr(_settings, "DISCOVERY_SHADOW_SHELVES", False)
 
 
+@pytest.fixture(autouse=True)
+def _no_second_search(monkeypatch):
+    """PR-044: a deep dive in the `read` half searches the web. The suite runs
+    with the switch off, so a machine with an OpenRouter key makes no call,
+    unless a test switches it on itself, as test_second_search_pr044.py does;
+    the shipped value is pinned there from the config file."""
+    from core.config import settings as _settings
+    monkeypatch.setattr(_settings, "DISCOVERY_SECOND_SEARCH_ENABLED", False)
+
+
 @pytest.fixture
 def api_worker_app(monkeypatch):
     """services.api.server's app, whose lifespan starts as an API-only worker.

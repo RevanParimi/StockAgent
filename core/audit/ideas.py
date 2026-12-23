@@ -46,11 +46,30 @@ said plainly, with no conclusion while the latest look passed. The check
 reports; it sizes and changes nothing. The owner may change the 2 points
 before the first look; after it, a change is reviewed code, never a setting
 tuned after a result.
+
+**The second search** (PR-044) asks whether reading Exa's dated excerpts made
+the dives' calls better. Since the switch half the dives read them and half,
+the control, do not, in the same weeks on the same model. Three sides: the
+dives before the switch (the unmarked ones issued before the first marked
+one), those that read, and the control. A dive that was to read and could not
+is on no side and is counted (`not_read`); an unmarked dive issued after the
+switch is in no side. On each side the gap is the mean excess of BUY dives
+less that of rejected dives, in the groups above but at the fixed 0.55, so a
+moved shelf floor never moves a result.
+
+**Its rule**, written on 23 Dec 2026 before any dive had read an excerpt: at 30
+sessions, once BUY and rejected dives hold 30 or more grades on both the read
+and the control side, the excerpts "help" when the read gap is at least 2
+points above the control gap; otherwise "no benefit", and the switch goes off.
+It is read once, on the first day the four cells hold 30, over the grades
+written by then; later grades move the table, never the answer. Before that:
+"too few to judge". The dives before the switch are shown and never judged,
+since the analysis model may change between them and the rest.
 """
 from __future__ import annotations
 
 import statistics
-from datetime import date
+from datetime import date, datetime
 from typing import Iterable
 
 MIN_N = 30
@@ -76,6 +95,16 @@ LOW_GROUP, TOP_GROUP = "buy_055", "buy_075"
 PREDICTS_MARGIN_POINTS = 2.0
 LOOKS_IN_A_ROW = 2
 FLAT_AFTER_DIVES = 300
+
+# The second search's comparison (PR-044; module docstring). Fixed here, as the
+# conviction check's numbers are.
+SEARCH_SIDES = ("before", "read", "control")
+SEARCH_LABELS = {"before": "before the switch", "read": "read the excerpts",
+                 "control": "control, read none"}
+SEARCH_CELLS = tuple((side, group) for side in ("read", "control")
+                     for group in ("buy_dives", "rejected_dives"))
+SEARCH_MARGIN_POINTS = 2.0
+HELPS, NO_BENEFIT = "helps", "no benefit"
 
 
 def _floor() -> float:
@@ -496,3 +525,128 @@ def conviction_line(check: dict) -> str:
         if last and not last["passed"]:
             text += f" The latest look, on {_long_day(last['on'])}, did not pass."
     return text + _long_run_text(check)
+
+
+# -- Do the second search's excerpts help? (PR-044) ------------------------------
+
+def _tagged(row, prefix: str) -> str:
+    """The value of the row's `prefix:` trigger; "" when it has none."""
+    return next((t[len(prefix) + 1:] for t in row.triggers if t.startswith(f"{prefix}:")), "")
+
+
+def _graded_day(row) -> str:
+    """The IST day the grade was written: `graded_at`, else `graded_on`."""
+    from core.intelligence.rl.nse_calendar import IST
+    try:
+        at = datetime.fromisoformat(str(row.graded_at).replace("Z", "+00:00"))
+    except ValueError:
+        return str(row.graded_on)
+    return (at if at.tzinfo is None else at.astimezone(IST)).date().isoformat()
+
+
+def _search_cells(rows: Iterable, first_marked: str) -> tuple[dict[tuple[str, str], list], int]:
+    """({(side, group): rows}, the dives that were to read and could not)."""
+    cells: dict[tuple[str, str], list] = {
+        (side, group): [] for side in SEARCH_SIDES for group in ("buy_dives", "rejected_dives")}
+    not_read = 0
+    for r in rows:
+        mark = _tagged(r, "search")
+        if mark.endswith(":failed"):
+            not_read += 1
+            continue
+        if mark:
+            side = "control" if mark == "control" else "read"
+        elif not first_marked or r.issued_on < first_marked:
+            side = "before"
+        else:
+            continue
+        group = group_of(r, BUY_FROM)
+        if group:
+            cells[(side, group)].append(r)
+    return cells, not_read
+
+
+def _search_side(cells: dict, side: str) -> dict:
+    """One side: its two groups, the gap between them and the models seen."""
+    groups = {g: cells[(side, g)] for g in ("buy_dives", "rejected_dives")}
+    out: dict = {g: _group_stats(rows) for g, rows in groups.items()}
+    out["gap_points"] = (_gap(out["buy_dives"], out["rejected_dives"])
+                         if all(groups.values()) else None)
+    out["models"] = sorted({m for rows in groups.values() for r in rows
+                            if (m := _tagged(r, "model"))})
+    return out
+
+
+def _search_reading(rows: list, first_marked: str) -> dict:
+    """The rule's one reading over the grades at 30 sessions (module
+    docstring): {answer, on, cells, over_control_points}."""
+    def counts(cells: dict) -> dict[str, int]:
+        return {f"{side}_{group.split('_')[0]}": len(cells[(side, group)])
+                for side, group in SEARCH_CELLS}
+
+    by_day = sorted(rows, key=_graded_day)
+    cells, _ = _search_cells(by_day, first_marked)
+    if min(counts(cells).values()) < MIN_N:
+        return {"answer": TOO_FEW, "on": None, "cells": counts(cells), "over_control_points": None}
+    # The day the slowest of the four cells reached 30.
+    on = max(_graded_day(cells[cell][MIN_N - 1]) for cell in SEARCH_CELLS)
+    cells, _ = _search_cells([r for r in by_day if _graded_day(r) <= on], first_marked)
+    over = round(_search_side(cells, "read")["gap_points"]
+                 - _search_side(cells, "control")["gap_points"], 2)
+    return {"answer": HELPS if over >= SEARCH_MARGIN_POINTS else NO_BENEFIT, "on": on,
+            "cells": counts(cells), "over_control_points": over}
+
+
+def second_search_table(rows: Iterable, horizons: Iterable[int]) -> dict:
+    """{"horizons": {h: {before, read, control: {buy_dives, rejected_dives,
+    gap_points, models}, not_read}}, "reading": the rule's, "margin_points"}.
+    One grade a dive and horizon: the first written."""
+    first: dict[tuple[str, int], object] = {}
+    for r in rows:
+        if r.lane == "dive":
+            first.setdefault((r.ref, int(r.horizon_td)), r)
+    first_marked = min((r.issued_on for r in first.values() if _tagged(r, "search")), default="")
+    at = {h: [r for (_, hh), r in first.items() if hh == h]
+          for h in {*horizons, CHECK_HORIZON_TD}}
+    out: dict = {"horizons": {}, "margin_points": SEARCH_MARGIN_POINTS,
+                 "reading": _search_reading(at[CHECK_HORIZON_TD], first_marked)}
+    for h in horizons:
+        cells, not_read = _search_cells(at[h], first_marked)
+        out["horizons"][str(h)] = {**{side: _search_side(cells, side) for side in SEARCH_SIDES},
+                                   "not_read": not_read}
+    return out
+
+
+def _side_text(side: str, s: dict) -> str:
+    buy, rejected = s["buy_dives"], s["rejected_dives"]
+    if not buy["n"] and not rejected["n"]:
+        return f"{SEARCH_LABELS[side]}: none graded yet"
+    gap = "no gap yet" if s["gap_points"] is None else f"{s['gap_points']:+.2f}"
+    parts = [f"{noun} n {g['n']}" + (f" at {g['mean_excess_pct']:+.2f}" if g["n"] else "")
+             for noun, g in (("BUY", buy), ("rejected", rejected))]
+    return (f"{SEARCH_LABELS[side]}: {gap} ({', '.join(parts)}; "
+            f"model {', '.join(s['models']) or 'not recorded'})")
+
+
+def second_search_text(table: dict) -> str:
+    """The audit report's line: each side's gap at 30 sessions with its counts
+    and models, and where the rule stands."""
+    at = table["horizons"].get(str(CHECK_HORIZON_TD))
+    if at is None:
+        return f"Second search: not graded at {CHECK_HORIZON_TD} sessions."
+    if not any(at[side][g]["n"] for side, g in SEARCH_CELLS):
+        return (f"Second search: no dive of either half has reached {CHECK_HORIZON_TD} sessions, "
+                "none graded yet (paper research).")
+    reading = table["reading"]
+    text = (f"Second search. At {CHECK_HORIZON_TD} sessions, BUY dives less rejected dives, "
+            "excess over the Nifty in points (paper research): "
+            + "; ".join(_side_text(side, at[side]) for side in SEARCH_SIDES) + ".")
+    if at["not_read"]:
+        text += f" {at['not_read']} more were to read and could not."
+    rule = (f" Rule: the excerpts help when the gap of the dives that read is "
+            f"{table['margin_points']:g} points or more over the control's, {MIN_N} or more in "
+            "each of the four groups, read once.")
+    if reading["answer"] == TOO_FEW:
+        return text + rule + f" Now: {TOO_FEW}."
+    return (text + rule + f" Read on {_long_day(reading['on'])}: {reading['answer']} "
+            f"({reading['over_control_points']:+.2f} points over the control).")

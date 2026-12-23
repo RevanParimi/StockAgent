@@ -245,6 +245,8 @@ def run_discovery_cycle(on: date | None = None) -> dict:
     except Exception as exc:
         logger.warning("[discovery] dive record not written (non-fatal): %s", exc)
         errors.append(f"dive record failed: {exc}")
+    # PR-044: what each dive of the `read` half read, before the bundles go.
+    DiveRecord().append_reads(dives, evidence)
     try:
         bare = judge_bare(dives, evidence, on=on, redives=redive_symbols)
     except Exception as exc:

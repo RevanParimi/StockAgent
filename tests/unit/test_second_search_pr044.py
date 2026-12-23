@@ -46,10 +46,17 @@ SERPER = [{"title": f"S{i}", "snippet": f"snip {i}", "link": f"https://s.example
            "date": "2 days ago"} for i in range(5)]
 
 
+def set_everywhere(monkeypatch, name, value):
+    """The settings have two names, `core.config` and `backend.shared.config`,
+    each with its own copy; the search shadow reads the second."""
+    for where in (settings, ss.settings):
+        monkeypatch.setattr(where, name, value)
+
+
 @pytest.fixture
 def on_switch(monkeypatch, tmp_path):
     """The switch on with a key, the shipped numbers, and every file in tmp."""
-    monkeypatch.setattr(settings, "OPENROUTER_API_KEY", KEY)
+    set_everywhere(monkeypatch, "OPENROUTER_API_KEY", KEY)
     for name, value in {"ENABLED": True, "ENGINE": {"engine": "exa"}, "CONTROL_SHARE": 0.5,
                         "MAX_AGE_DAYS": 30, "MAX_ITEMS": 6, "ITEM_MAX_CHARS": 1000,
                         "MAX_CHARS": 5000, "WEEKLY_BUDGET": 100, "DEADLINE_SECONDS": 40}.items():
@@ -112,7 +119,7 @@ class TestArm:
                             ("OPENROUTER_API_KEY", ""),
                             ("OPENROUTER_API_KEY", "your-openrouter-api-key-here")):
             with monkeypatch.context() as m:
-                m.setattr(settings, name, value)
+                set_everywhere(m, name, value)
                 assert sec.arm_for("COFORGE", ON) == ""
 
     def test_the_halves_are_fixed_by_the_dives_reference_and_near_even(self, on_switch):
@@ -464,8 +471,8 @@ def pipeline(exa, monkeypatch):
     monkeypatch.setattr(bo, "log_analysis", lambda **k: None)
     monkeypatch.setattr(bo, "log_run_api_usage", lambda *a, **k: None)
     monkeypatch.setattr(ss, "_get_executor", lambda: exa.jobs)
-    monkeypatch.setattr(settings, "SEARCH_SHADOW_ENABLED", True)
-    monkeypatch.setattr(settings, "SEARCH_SHADOW_ENGINES", [{"engine": "exa"}])
+    set_everywhere(monkeypatch, "SEARCH_SHADOW_ENABLED", True)
+    set_everywhere(monkeypatch, "SEARCH_SHADOW_ENGINES", [{"engine": "exa"}])
     for name in _STUBBED:
         monkeypatch.setattr(bb, name, lambda *a, _n=name, **k: fr.FetchResult(
             f"{_n} text", fr.STATUS_OK, "fixture"))

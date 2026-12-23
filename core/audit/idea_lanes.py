@@ -361,9 +361,13 @@ def dive_calls(record) -> list[Call]:
             ref=row["ref"], lane="dive", symbol=str(row["symbol"]), issued=issued,
             verdict=str(row.get("verdict") or ""), conviction=conviction,
             graph=str(row.get("graph") or ""), reference_close=_float(row.get("close")),
-            triggers=tuple(t for t in (f"recorded:{row.get('recorded', '')}",
-                                       f"kind:{row['kind']}" if row.get("kind") else "")
-                           if t)))
+            # PR-044: the second search's half and the analysis model, on the
+            # rows that have them; an older row's grade stays as it was.
+            triggers=tuple(t for t in (
+                f"recorded:{row.get('recorded', '')}",
+                f"kind:{row['kind']}" if row.get("kind") else "",
+                f"search:{row['second_search']}" if row.get("second_search") else "",
+                f"model:{row['model']}" if row.get("model") else "") if t)))
     return out
 
 

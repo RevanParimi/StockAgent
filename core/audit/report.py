@@ -16,7 +16,8 @@ from core.audit.metrics import (
 from backend.shared.schemas.audit import IDEA_LANES
 from core.audit.idea_lanes import bare_calls, idea_horizons, screen_calls
 from core.audit.ideas import (
-    call_coverage, conviction_table, dive_coverage, horizon_text, idea_block, table_text)
+    call_coverage, conviction_table, dive_coverage, horizon_text, idea_block,
+    second_search_table, second_search_text, table_text)
 
 logger = logging.getLogger(__name__)
 
@@ -103,6 +104,7 @@ def _ideas(everything: list) -> dict:
     rows = [r for r in everything if r.lane in IDEA_LANES]
     block = idea_block(rows, idea_horizons())
     block["conviction"] = conviction_table(rows)      # PR-018: the scorecard's groups
+    block["second_search"] = second_search_table(rows, idea_horizons())      # PR-044
     try:
         from core.discovery.dive_record import DiveRecord
         block["coverage"] = dive_coverage(DiveRecord().dive_rows(), rows, idea_horizons(),
@@ -266,6 +268,8 @@ def render_section(report: dict) -> str:
             lines.append("  " + horizon_text(ideas, int(horizon)))
         if ideas.get("conviction"):
             lines.append("  Conviction check. " + table_text(ideas["conviction"]))
+        if ideas.get("second_search"):
+            lines.append("  " + second_search_text(ideas["second_search"]))
         lines.append("")
     size = report.get("size") or {}
     if size.get("horizons"):

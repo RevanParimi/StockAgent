@@ -37,6 +37,11 @@ Design notes
   industry above the sections. The lens comes from the peers step's Yahoo
   label: one peer choice per bundle, shared, so no extra lookup. Off, or on
   a sector path, every query is today's.
+- PR-044: a deep dive in the `read` half also reads a second search engine's
+  dated excerpts (`services/data/fetchers/second_search.py`), placed right
+  after the company section's text and outside every cap, so no other
+  character moves. They are not a section: the company section's status stays
+  Serper's.
 """
 
 from __future__ import annotations
@@ -79,6 +84,8 @@ SECTION_ORDER: list[str] = [
 ]
 # FIX-045: the last section, rendered after the cap on the others.
 DOSSIER_SECTION = "dossier"
+# PR-044: the first section; the second search's excerpts follow its text.
+COMPANY_SECTION = SECTION_ORDER[0]
 
 UNAVAILABLE = "unavailable"
 NOT_APPLICABLE = "not_applicable"
@@ -203,6 +210,15 @@ class SectorDataBundle:
     # count, never essential. `lens` is the lens recorded ("" = not used).
     industry_block: str = ""
     lens: str = ""
+    # PR-044: the second search's excerpts, "" when none was read, and what
+    # was read and left out ({} when the run is not a `read` dive).
+    company_excerpts: str = ""
+    second_search: dict = field(default_factory=dict)
+
+    def company_text(self) -> str:
+        """The company section as the prompt holds it, excerpts included."""
+        text = self.sections.get(COMPANY_SECTION, UNAVAILABLE)
+        return f"{text}\n{self.company_excerpts}" if self.company_excerpts else text
 
     def to_prompt_text(self) -> str:
         """
@@ -219,6 +235,10 @@ class SectorDataBundle:
         PR-032: an industry block goes above them as `## INDUSTRY`, outside
         the cap (it is at most `lenses.BLOCK_MAX_CHARS`), so the sections
         keep every character they had.
+
+        PR-044: the second search's excerpts go in after the cut, right after
+        the company section's text (`with_excerpts`), so they too push
+        nothing out.
         """
         parts: list[str] = []
         for name in SECTION_ORDER:
@@ -229,11 +249,25 @@ class SectorDataBundle:
         max_chars = settings.UNIFIED_BUNDLE_MAX_CHARS
         if len(full_text) > max_chars:
             full_text = full_text[:max_chars]
+        full_text = with_excerpts(full_text, self)
         dossier = self.sections.get(DOSSIER_SECTION, UNAVAILABLE)
         full_text += f"\n\n## {DOSSIER_SECTION.upper()}\n{dossier}"
         if self.industry_block:
             full_text = f"## INDUSTRY\n{self.industry_block}\n\n{full_text}"
         return full_text
+
+
+def with_excerpts(text: str, bundle) -> str:
+    """`text`, a rendering of the bundle that opens with the company section,
+    with the second search's excerpts right after that section's text (PR-044).
+    The prompt and the bare judge's evidence both go through here, so the two
+    read the same. Unchanged when the bundle has none."""
+    excerpts = getattr(bundle, "company_excerpts", "")
+    if not excerpts:
+        return text
+    company = f"## {COMPANY_SECTION.upper()}\n{bundle.sections.get(COMPANY_SECTION, UNAVAILABLE)}"
+    at = min(len(company), len(text))
+    return f"{text[:at]}\n{excerpts}{text[at:]}"
 
 
 # ---------------------------------------------------------------------------
@@ -616,9 +650,39 @@ def _lens_and_peers(query: StockQuery, sector: str):
         return None, None
 
 
-def build_sector_bundle(query: StockQuery, sector: str) -> SectorDataBundle:
+def _second_search(query: StockQuery, company_search: dict, prov: dict[str, dict],
+                   on: date) -> tuple[str, dict]:
+    """PR-044: (the excerpts' block, what was read) for the dive of `on`, from
+    the query Serper was sent. The engine's answer goes into `company_search`
+    for the search shadow, and a short record into the company section's
+    provenance. Never raises: a failure leaves today's prompt."""
+    try:
+        from services.data.fetchers import second_search
+        out = dict(second_search.read(company_search.get("query") or "",
+                                      company=query.company_name, ticker=query.ticker, on=on))
+        block, entry = out.pop("block"), out.pop("entry")
+        if entry:
+            company_search["engines"] = [entry]
+    except Exception as exc:
+        logger.warning("[bundle_builder] second search for %s failed, today's prompt: %s",
+                       query.ticker, exc, exc_info=True)
+        block, out = "", {"status": "failed", "engine": "", "items": [], "left_out": {},
+                          "reason": f"{type(exc).__name__}: {exc}"[:200]}
+    record = {"engine": out["engine"], "status": out["status"], "read": len(out["items"]),
+              "left_out": out["left_out"]}
+    if out.get("reason"):
+        record["reason"] = out["reason"]
+    prov[COMPANY_SECTION] = {**(prov.get(COMPANY_SECTION) or {}), "second_search": record}
+    return block, out
+
+
+def build_sector_bundle(query: StockQuery, sector: str,
+                        second_search_on: date | None = None) -> SectorDataBundle:
     """
     Build the one-pass SectorDataBundle for `sector`.
+
+    `second_search_on` (PR-044) is the dive's day when this run is a deep dive
+    that reads the second search's excerpts; None reads none.
 
     NEVER raises. Every fetcher failure degrades only that section to
     "unavailable"; the run continues.
@@ -641,6 +705,8 @@ def build_sector_bundle(query: StockQuery, sector: str) -> SectorDataBundle:
 
     _safe(sections, status, "company_news", _fetch_company_news, query, sector, serper_key,
           company_search, provenance=prov, **by_lens)
+    excerpts, second = ("", {}) if second_search_on is None else _second_search(
+        query, company_search, prov, second_search_on)
     _safe(sections, status, "sector_policy_news", _fetch_sector_policy_news, query, sector, serper_key,
           provenance=prov, **by_lens)
     _safe(sections, status, "macro_context", _fetch_macro_context, sector, serper_key,
@@ -685,4 +751,6 @@ def build_sector_bundle(query: StockQuery, sector: str) -> SectorDataBundle:
         company_search=company_search,
         industry_block=lens.block() if lens is not None else "",
         lens=lens.record if lens is not None else "",
+        company_excerpts=excerpts,
+        second_search=second,
     )

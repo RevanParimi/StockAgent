@@ -1,8 +1,7 @@
 # PR-028 — implementation receipt
 
-**Status: in progress.** Designed in autopilot `1223-0418-p4`, code and tests written in `1223-0509-p5` (both 23 Dec
-2026, Opus 5.6); each handed over at the context budget. The product diff is **uncommitted**; documents, the map, the
-evidence for X and the full suite are owed. The finishing session self-reviews the whole diff.
+**Status: review required** (branch `story/PR-028`, `e233e0ee`). Designed in autopilot `1223-0418-p4`, code and tests written
+in `1223-0509-p5`, finished in `1223-0601-p6` (all 23 Dec 2026, Opus 5.6). The last section says what the finish changed.
 
 **Lane: decision path** (card and STATE): once the owner switches it on, it stops purchases. Off by default, so
 nothing it does today changes a trade. Build on `story/PR-028`, stop at `review_required`; a fresh session reviews.
@@ -109,3 +108,33 @@ every run now carries its `loss_limit` row, so it asserts that this is the only 
 off, every sale, switch purchase and top-up the same); with FIX-025's file 135 passed; SA-049, PR-009, the autopilot and
 pipeline files 157 passed. Before the last fix, on the scorecard, digest, explain, guest, FLOOR-1, FLOOR-2, PR-019 and
 PR-027 files: all passed but the two tests above. **Not run:** the full suite, the guards, the browser tests.
+
+## Finished (`1223-0601-p6`, 23 Dec 2026, Opus 5.6)
+
+The third session read the whole diff, tests included, and finished it. **Branch `story/PR-028`, e233e0ee; review required.**
+
+**Its self-review found three things, each fixed with a test that failed first:**
+
+- **Wrong words after a fall of over twice the limit.** 30% down, then 14%, the digest said buying waits "until it has
+  won back half of its 30.0% fall", which it had; what it waits for is being less than 10% down. It now says that.
+- **"0.0% below its highest value"** for a fall too small to show: now "less than 0.1%", or "at its peak".
+- **A book the autopilot does not run for was read outside any `try`:** a failure there would have ended the pipeline
+  for the accounts after it. It now costs only the digest's line.
+
+**Evidence for X** (production, read only, at the owner's standing word, CLAUDE.md section 9; amounts left production only
+as shares of the first value). `loss_limit.scorecard_block` and `walk` on the recorded valuations:
+
+| Book | Review days | Deepest fall | Days stopped at 5, 8, 10, 12, 15% | Idle-cash purchases held back |
+|---|---|---|---|---|
+| main (11 Jul to 21 Dec) | 110 | 4.77%, on 21 Dec, from the peak of 21 Sep | 0, 0, 0, 0, 0 | 0 of 29 |
+| guest (18 to 21 Dec) | 2 | 0.41% | 0, 0, 0, 0, 0 | 0 of 10 |
+
+A separate recount without the product's code gives the same 4.77%. No point lacks `capital_in`; money moved on one day
+after the first. **So the book's own history cannot choose X:** none of the five would have acted. It is at its deepest
+now, 0.23 points short of a 5% limit. X stays 10%, recorded, until the 8 weeks or PR-026's replay say more.
+
+**Checks on the committed diff:** the full suite through the guard passed (main step 11,003 passed, 5 skipped, 1 expected failure, 13 min 32 s, peak 1,144 MB; browser step 62 passed, 27 min 45 s, peak 1,726 MB). The broad-except, deletions, watches, resume and
+documents (`check_kt_docs.py`) guards pass. `run_kt_checks.py` cannot start its tests, as before this story (B-311).
+The digest was drawn by the app's own scripts at phone and PC size: the line fits, no sideways scroll, no page error, and a day without the row looks as before.
+
+**Filed:** B-329 (the value history keeps 400 points).

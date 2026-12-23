@@ -429,3 +429,7 @@ paused or removed, they wait with it:
   holdings and 40 ideas, 2.9 s at 60 and 60, 43 s at 150 and 60) and runs before the digest and
   alerts. The autopilot's cap of 30 holdings keeps the main book fast; only a large imported book
   with the autopilot on would notice. Promote when such a book exists.
+- **B-329** (23 Dec 2026): the value history keeps 400 points (`atlas.retention.value_history_cap`; older ones go to
+  `archive/value_history.jsonl`), so the loss limit (PR-028) forgets a peak older than about 19 months and a long fall
+  would read shorter than it is. 110 points on 21 Dec. Promote before 2028, or when the limit is switched on: read the
+  archive too, or store the peak.

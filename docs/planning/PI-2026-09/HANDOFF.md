@@ -1,28 +1,28 @@
-# Current handoff - 2026-12-23 (PR-028 designed, to be built; FIX-070 and FIX-071 are live; the paper reviews run by themselves)
+# Current handoff - 2026-12-23 (PAPER-2 goes on; PR-028 waits for its fresh review; FIX-070 and FIX-071 are live)
 
 ## Now
 
-- **PR-028 in progress** (23 Dec, `1223-0509-p5`; decision path; [resume](evidence/PR-028-resume.md)): a loss limit for the whole book,
-  off by default. **Code and 49 tests written, uncommitted in this checkout** (the resume lists the files; other phases leave them
-  alone). Owed: documents and map, the evidence for X, the full suite, the commit to `story/PR-028`, then a fresh review.
+- **PR-028 waits for its fresh review** (23 Dec, `1223-0601-p6`; decision path; [receipt](evidence/PR-028-implementation.md),
+  [resume](evidence/PR-028-resume.md)): a loss limit for the whole book, off by default; branch `story/PR-028`, `e233e0ee`, suite
+  green. On your real history (110 review days, deepest fall 4.8%) no limit from 5% to 15% would have acted.
 - **Pushed 23 Dec:** 01:14 (FIX-070, FIX-071) and 04:18 (`cbbb1f5`, PR-027): CI green, Railway SUCCESS, `/health` ok at 05:10.
-  05:09 (`c485cb6`, records only): CI still running at 05:20, its deploy waits for it; the next session reads both.
+  05:09 and 06:01 (`39e79be`, records only): CI green, Railway SUCCESS, `/health` ok at 06:50.
 - **PR-027 done** (23 Dec, `1223-0114-p3`; light; [receipt](evidence/PR-027-implementation.md)): each review day records how the
   holdings move together and two Sunday scorecard lines say it; **no rule acts**. Opus-checked twice; pushed 04:18.
   Watches `PR-027-W1` (27 Dec), `PR-027-R1` (8 weeks, then you decide on a rule).
 - **FIX-070 accepted** (22 Dec, `1222-0811-p9`; [review](evidence/FIX-070-review.md)), merged as `16a4f066`; **live**
   (01:14 push), in time for **Sat 26 Dec 12:30**. NSE's insider list is asked once more after 5 minutes; a screen ranked without a
   signal makes the job `partial` and tells you once. The first 06:30 after the deploy names the 18 Dec screen. Watch `FIX-070-W1`.
-- **PAPER-2 blocked until after 06:20** ([receipt](evidence/PAPER-2.md), [resume](evidence/PAPER-2-resume.md)): 15 of 40 pilot
-  reviews by 20:46 (account a's limit, reset 21:50). They now run by themselves (tmux `q1`, from 21:52 on account a, pause 23:10);
-  the first phase after 06:20 takes it first, restarts the driver if needed, scores after 40. They hold the one-suite lock while running.
+- **PAPER-2 in progress, goes first** ([receipt](evidence/PAPER-2.md), [resume](evidence/PAPER-2-resume.md)): 23 of 40 pilot reviews recorded at 06:48; they run
+  by themselves (tmux `q1`, account a; pause 23:10 to 06:20) and hold the one-suite lock while running. The next phase checks
+  the driver, restarts it if needed, and scores after 40.
   Run's registered end **11 Jan**. [PAPER-4](evidence/PAPER-4.md)'s draft waits for your read (`paper/draft/`, C9).
 - **FIX-071 accepted** (23 Dec, `1222-2153-p1`; [review](evidence/FIX-071-review.md); your word, 22 Dec), merged as `cd566d56`; **live** with
   FIX-070. Deals kept from more than a week ago are left out of the ranking, NSE is asked once more after 5 minutes, and a
   failed read is named in the job. On 26 Dec either the deals are fresh or you are told. Watch `FIX-071-W1`, read with `FIX-070-W1`.
 - **Order:** PAPER-2, PAPER-3, **HARNESS-27** (records by script), **HARNESS-28** (one code lookup), EFF-50 (now with a third arm:
-  Opus plans, Sonnet builds), HARNESS-23, MODEL-2, then **PR-027** (done), **PR-028** (promoted by you), then the older queue. Until 06:20 the paper waits and
-  HARNESS-27 and 28 wait for it, so **PR-028 goes on**.
+  Opus plans, Sonnet builds), HARNESS-23, MODEL-2, then **PR-027** (done), **PR-028** (promoted by you), then the older queue. HARNESS-27
+  and 28 wait for the paper; **PR-028's review** comes after PAPER-2's step.
 - **14 production watches read and filed** (22 Dec; each receipt's last section): 11 passed, PR-014-R1 and PR-047-S1 read
   (keep option A alone, provisional), **FIX-043-W1 failed** its written rule on the generic path (B-316, probably the rule).
   Freed: **MODEL-1**, **PR-044** (first step: drop Parallel from the search shadow), **PR-020**, **PR-032** (run its bench

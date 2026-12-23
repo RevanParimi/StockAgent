@@ -1,26 +1,20 @@
-# PR-028 resume (autopilot 1223-0509-p5, 23 Dec 05:20 IST)
+# PR-028 resume (autopilot 1223-0601-p6, 23 Dec 2026)
 
-**Done:** the code and its 49 tests, **uncommitted** on the `main` checkout (no branch yet). Off by default.
-Uncommitted: `config.yaml`, `core/portfolio/{autopilot,deployment,digest,digest_text,explain,pipeline,results}.py`,
-`src/backend/shared/config/settings/base.py`, `src/frontend/prototypes/digest-view.jsx`,
-`tests/unit/test_deployment_follows_money_fix025.py`; new `core/portfolio/loss_limit.py`,
-`tests/unit/test_loss_limit_pr028.py`.
+**Status: review required** (decision path). Everything is on the branch `story/PR-028`, e233e0ee, one commit over `main`.
+Off by default: nothing it does today changes a trade.
 
-**Decisions beyond the build sheet:** the receipt, "Built".
+**Done:** the code (`core/portfolio/loss_limit.py`, new; small changes in `autopilot.py`, `deployment.py`, `pipeline.py`,
+`results.py`, `digest.py`, `digest_text.py`, `explain.py`, `digest-view.jsx`, the setting), 50 tests
+(`tests/unit/test_loss_limit_pr028.py`), the living documents and the map, the evidence for X, the full suite.
 
-**Failing tests:** none in the files run. The full suite was **not** run; the map guard will fail until the map
-is regenerated.
+**Next: a fresh session's review** (one that did not build it): `git diff main...story/PR-028`, the code itself and its
+own checks, not this file. Questions worth its time:
+1. Can the reading, the setting or a failure in either ever cost a day's sale (`execute_advice`, before `_execute_sells`)?
+2. With the limit off, is a run the same as before but for the digest's row?
+3. Money in and out, holdings added without cash, points without `recorded_at` (68 of production's 110).
+4. The two end conditions after a fall of over twice the limit, and the words shown then.
 
-**Next step, in order:**
-1. `git switch -c story/PR-028` (the diff comes along); read the whole diff and self-review it.
-2. Living documents and the map: the receipt's "Then" list. Places: AUTOPILOT_GUIDE 7 (after line 696) and 13
-   (line 1002); TECHNICAL_DESIGN after line 2832; TEAM_TESTING_GUIDE after line 265 (07-AE); M5-portfolio.md 67, 273;
-   PRODUCT_MAP after "Holdings that move together"; `M05-portfolio.yaml` 138-196; `atlas.yaml` near line 90. Then
-   `generate.py`, both viewer builds. The guide says a stopped book's idle cash is still parked in NIFTYBEES.
-3. Evidence for X: `loss_limit.scorecard_block` on production's history at 5, 8, 10, 12, 15%, read only, counts and
-   percentages; check no early point lacks `capital_in` (such points are left out).
-4. BACKLOG: the value history keeps 400 points, so an older peak is lost.
-5. The digest screen at phone size, the full suite through the guard, the guards; commit to `story/PR-028`,
-   `review_required`, records on `main`.
+**On acceptance:** merge to `main`; watches `PR-028-W1` (first review day and Sunday line) and `PR-028-R1` (8 weeks of
+rows, then the owner) in STATE and `config/milestones.yaml`; testing guide 07-AE's status; this file goes.
 
-After 06:20 IST PAPER-2 goes first: it leaves these files alone and commits only its own.
+**Order:** PAPER-2 goes first (it is `in_progress` and running by itself).

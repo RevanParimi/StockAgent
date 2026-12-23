@@ -2,15 +2,16 @@
 
 ## Now
 
+- **HARNESS-30 in progress** (23 Dec, `1223-0721-p9`; your line "cut needless waiting"; [resume](evidence/HARNESS-30-resume.md)):
+  built, Opus-checked, its own tests pass; **the full suite is owed** (the reviews hold the lock), code on
+  `story/HARNESS-30`. Documents wait for code (from the runner's next start); the check runs beside the suite; no phase
+  watches a run; HARNESS-27 and 28 now only come after PAPER-3, so they may go while the paper waits.
 - **PR-028 accepted** (23 Dec, `1223-0708-p8`; [review](evidence/PR-028-review.md)), merged as `19cc9944`; **push pending** (00:10). A loss limit for the
   whole book, **off**: each digest says how far the book is below its highest value (4.8% on 21 Dec, its deepest; no limit from 5% to 15% would have
   acted). Before you switch it on: a stopped book's idle cash still goes into the index fund. Watches `PR-028-W1` (27 Dec), `PR-028-R1` (8 weeks, then you).
-- **Next:** PAPER-2's step once its reviews are scored (after about 09:30); until then **PR-020** (light), then PR-044 and PR-032.
+- **Next:** HARNESS-30's suite once the lock frees; PAPER-2's step when `~/work/q/s.report` is there; else HARNESS-27.
 - **Pushed 23 Dec:** 01:14 (FIX-070, FIX-071) and 04:18 (`cbbb1f5`, PR-027): CI green, Railway SUCCESS, `/health` ok at 05:10.
   05:09 and 06:01 (`39e79be`, records only): CI green, Railway SUCCESS, `/health` ok at 06:50.
-- **PR-027 done** (23 Dec, `1223-0114-p3`; light; [receipt](evidence/PR-027-implementation.md)): each review day records how the
-  holdings move together and two Sunday scorecard lines say it; **no rule acts**. Opus-checked twice; pushed 04:18.
-  Watches `PR-027-W1` (27 Dec), `PR-027-R1` (8 weeks, then you decide on a rule).
 - **FIX-070 accepted** (22 Dec, `1222-0811-p9`; [review](evidence/FIX-070-review.md)), merged as `16a4f066`; **live**
   (01:14 push), in time for **Sat 26 Dec 12:30**. NSE's insider list is asked once more after 5 minutes; a screen ranked without a
   signal makes the job `partial` and tells you once. The first 06:30 after the deploy names the 18 Dec screen. Watch `FIX-070-W1`.

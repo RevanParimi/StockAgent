@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "PR-020",
-  "next_task": "PR-020",
-  "next_phase": "PR-028 is accepted and merged (19cc9944). FIRST, if ~/work/q/s.report exists (the paper reviews end about 09:30 IST, then tmux -L replay q2 judges): PAPER-2's step, amendment 2 (evidence/PAPER-2-resume.md). Otherwise PR-020 (light), first in the owner's order after the 14 Dec review; then PR-044 and PR-032. The reviews hold the suite lock until then (guarded suite: exit 6). Push pending: 00:10 window, the runner's. HANDOFF Now.",
+  "active_task": "HARNESS-30",
+  "next_task": "HARNESS-30",
+  "next_phase": "HARNESS-30 is built and Opus-checked; its full suite is owed: evidence/HARNESS-30-resume.md (code on story/HARNESS-30). FIRST, if the suite lock is free, that. If ~/work/q/s.report exists, PAPER-2's step (amendment 2). Lock still held and no report: HARNESS-27 step 1 (paper only, no suite). Push pending: 00:10 window, the runner's. HANDOFF Now.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "PR-028-W1", "story": "PR-028", "due_ist": "after the first 16:30 review and the first Sunday scorecard that follow the deploy carrying 19cc9944: Sun 27 Dec 2026 from 18:00 if it deploys on 24 Dec; deadline Mon 4 Jan 2027", "status": "pending", "check": "Read-only (evidence/PR-028-review.md, 'Production verification'): the primary's first digest after the deploy, value_history.jsonl, the week's scorecard and the log. Pass: loss_limit with on false, the review day's date and a fall near a recount; the scorecard shows 'Below its highest value'. Fail: no row, or 'the book's fall was not read' in the log.", "trigger": "The first continue after Sun 27 Dec 2026 18:00 IST.", "record_in": "docs/planning/PI-2026-09/evidence/PR-028-review.md and STATE/HANDOFF"},
@@ -2420,6 +2420,10 @@
       "priority": "P1",
       "scope": "planned",
       "status": "in_progress",
+      "waits_for_run": {
+        "done_file": "~/work/q/s.report",
+        "look_at": "2026-12-23 10:30"
+      },
       "origin": "Owner's chat, 21 Dec 2026: the paper first, one order for both accounts (manual session).",
       "depends_on": [
         "PAPER-1"
@@ -2534,7 +2538,8 @@
       "scope": "planned",
       "status": "todo",
       "origin": "The owner's inbox, 22 Dec 2026 (fix 1 of 3), after the paper and before EFF-50. Filed by autopilot 1222-1947-p5.",
-      "depends_on": [
+      "depends_on": [],
+      "comes_after": [
         "PAPER-3"
       ],
       "lane": "light",
@@ -2558,7 +2563,8 @@
       "scope": "planned",
       "status": "todo",
       "origin": "The owner's inbox, 22 Dec 2026 (fix 2 of 3), after the paper and before EFF-50. Filed by autopilot 1222-1947-p5.",
-      "depends_on": [
+      "depends_on": [],
+      "comes_after": [
         "PAPER-3"
       ],
       "lane": "light",
@@ -3248,6 +3254,25 @@
       "blocked_reason": null,
       "follow_ups": "FIX-034 (decision path: the screen and the dive read prices no split, bonus or demerger restates, and other series' rows); BACKLOG B-64, B-65; B-57 promoted into FIX-034",
       "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
+    },
+    {
+      "id": "HARNESS-30",
+      "title": "Cut needless waiting: documents go out with code, the check runs beside the suite, nobody watches a run",
+      "story": "docs/planning/PI-2026-09/stories/HARNESS-30.md",
+      "sprint": "routed",
+      "points": 3,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "in_progress",
+      "origin": "The owner's inbox, 23 Dec 2026 ('Ya go ahead', a manual session on account a): one harness task, before PR-032. Filed and built by autopilot 1223-0721-p9.",
+      "depends_on": [],
+      "review_lane": "light: harness tooling; no buy, sell, size or grade (AGENTS.md step 4)",
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/HARNESS-30.md",
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
     },
     {
       "id": "PR-032",
@@ -7878,6 +7903,7 @@
     {"date": "2026-12-22", "event": "FIX-068 part 3 (autopilot 1221-2356-p3, Sonnet 5.5 high): the 6 silent broad handlers in core/ipo now warn (error type only; a corrupt store row is one line a read with a count; an outcomes run without a benchmark one line with a count); 11 tests, 7 fail on the old code; baseline 107 to 101; Opus check: 1 medium (tests could not see a logged value), 3 low, all fixed. Next package services/api."},
     {"date": "2026-12-21", "event": "PAPER-2 phase 1 (autopilot 1221-2228-p1, Sonnet 5.5 high, handed over at the context budget): OSF read-only: version 3 filed the seed only, the pool, reuse and operating rules (draft rules 1-7) are not filed, so AMENDMENT-1-FILED is not created and nothing is drawn; AMENDMENT-1b-draft ready for the owner. Live review session built (paper/experiment/live.py, netguard.py; trials of arms A and D worked, $0.27 and $0.42); Opus check found 16 points, 30 tests written first, fixes half applied (resume file). Next: finish run_review, second Opus check, then the owner files amendment 1b."}, {"date": "2026-12-21", "event": "PAPER-2 phase 2 (autopilot 1221-2312-p2, Sonnet 5.5 high): run_review finished; second Opus check (xhigh): 1 high (git over SSH), 3 medium, 8 low; fixed the high, the harness-fault and limit rules, SIGINT, the tests (162 green, written first); raw sockets are best effort (not fixed). Live trials found the advisor tool still offered and a lowercase deny rule that blocked the start: both fixed (CLAUDE_CODE_DISABLE_ADVISOR_TOOL=1); trials A $0.29 and D $0.14 clean. Third narrow Opus check owed; the draw waits for the owner to file amendment 1b. Next: FIX-068 core/ipo."}, {"date": "2026-12-22", "event": "FIX-068 part 4 (autopilot 1222-0140-p4, Sonnet 5.5 high): nine silent broad handlers in services/api outside ui_data warn with the error type only (helper swallow_log.warn_swallowed); the two log-handler emit ones stay silent on purpose (swallow-ok: logging from a log handler re-enters it); loops warn once a call with a count; 13 tests, 8 fail on the old code; baseline 101 to 92; Opus check: four low findings, fixed. Next: part 5, ui_data (32)."},
     {"date": "2026-12-22", "event": "PAPER-2 phase 4 (autopilot 1222-1100-p1, Sonnet 5.6): planting driver and survivor check built outside git; two Opus checks (2 High, 8 Medium fixed; accepted); 258 tests; no paid call."},
-    {"date": "2026-12-22", "event": "PAPER-2 phase 5 (autopilot 1222-1124-p2, Sonnet 5.6): first paid planting session ($0.27); its 'caught' was only the architecture-map guard, fixed in the planting step (row voided), re-check: survivor P01; reviews now hold the suite lock and keep off the push window; Opus checks accepted, 288 tests; the planting run goes on in tmux."}
+    {"date": "2026-12-22", "event": "PAPER-2 phase 5 (autopilot 1222-1124-p2, Sonnet 5.6): first paid planting session ($0.27); its 'caught' was only the architecture-map guard, fixed in the planting step (row voided), re-check: survivor P01; reviews now hold the suite lock and keep off the push window; Opus checks accepted, 288 tests; the planting run goes on in tmux."},
+    {"date": "2026-12-23", "event": "HARNESS-30 filed from the inbox and built (autopilot 1223-0721-p9, Sonnet 5.6; Opus check, findings fixed): documents wait for code, the check runs beside the suite, no phase watches a run, comes_after apart from depends_on; the full suite is owed."}
   ]
 }

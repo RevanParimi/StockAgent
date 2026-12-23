@@ -7,6 +7,10 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+- **PR-027 done** (23 Dec, `1223-0114-p3`; light; [receipt](evidence/PR-027-implementation.md)): each review day records how the
+  holdings move together and two Sunday scorecard lines say it; **no rule acts**. Opus-checked twice; pushed 04:18.
+  Watches `PR-027-W1` (27 Dec), `PR-027-R1` (8 weeks, then you decide on a rule).
+
 ## Moved 23 Dec 2026 with PR-028's acceptance (the resume link is now plain text: the file is deleted on acceptance)
 
 - **Next: PR-028's fresh review** (23 Dec; decision path; [receipt](evidence/PR-028-implementation.md), resume file (removed)): a loss

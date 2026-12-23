@@ -7,6 +7,12 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 23 Dec 2026 with PR-028's acceptance (the resume link is now plain text: the file is deleted on acceptance)
+
+- **Next: PR-028's fresh review** (23 Dec; decision path; [receipt](evidence/PR-028-implementation.md), resume file (removed)): a loss
+  limit for the whole book, off by default; branch `story/PR-028`, `e233e0ee`, suite green. On your history (110 review days, deepest fall 4.8%) no
+  limit from 5% to 15% would have acted. The paper reviews hold the suite lock until about 09:30.
+
 ## Moved 23 Dec 2026 with FIX-071's acceptance (the resume link is now plain text: the file is deleted on acceptance)
 
 - **FIX-071 built, review required** ([receipt](evidence/FIX-071.md), resume file (removed); your word, 22 Dec), before

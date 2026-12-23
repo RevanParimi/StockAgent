@@ -902,6 +902,26 @@ watches:
     deadline: 2026-12-29
     action: "STATE pending_production_checks, row FIX-068-W1, has the check and the pass rule."
 
+  - id: PR-028-W1
+    story: PR-028
+    title: "Each review day's digest says how far the book is below its highest value, and the Sunday scorecard shows the line"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-23
+    due: 2026-12-27
+    deadline: 2027-01-04
+    action: "STATE pending_production_checks, row PR-028-W1, has the check and the pass rule."
+
+  - id: PR-028-R1
+    story: PR-028
+    title: "8 weeks of the loss limit's record, then the owner decides whether to switch it on"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-23
+    due: 2027-02-22
+    deadline: 2027-03-08
+    action: "STATE pending_production_checks, row PR-028-R1, has the check and the pass rule."
+
   - id: PR-027-W1
     story: PR-027
     title: "The holdings-together row is written after each review and the Sunday scorecard shows its two lines"

@@ -1,6 +1,6 @@
 # PR-028 — implementation receipt
 
-**Status: review required** (branch `story/PR-028`, `e233e0ee`). Designed in autopilot `1223-0418-p4`, code and tests written
+**Status: accepted** by its fresh review ([PR-028-review.md](PR-028-review.md)), merged as `19cc9944` (built on `story/PR-028`, `e233e0ee`). Designed in autopilot `1223-0418-p4`, code and tests written
 in `1223-0509-p5`, finished in `1223-0601-p6` (all 23 Dec 2026, Opus 5.6). The last section says what the finish changed.
 
 **Lane: decision path** (card and STATE): once the owner switches it on, it stops purchases. Off by default, so

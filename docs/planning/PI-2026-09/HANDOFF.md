@@ -1,10 +1,11 @@
-# Current handoff - 2026-12-23 (PAPER-2 goes on; PR-028 waits for its fresh review; FIX-070 and FIX-071 are live)
+# Current handoff - 2026-12-23 (PAPER-2 goes on; PR-028 accepted, push pending; FIX-070 and FIX-071 are live)
 
 ## Now
 
-- **Next: PR-028's fresh review** (23 Dec; decision path; [receipt](evidence/PR-028-implementation.md), [resume](evidence/PR-028-resume.md)): a loss
-  limit for the whole book, off by default; branch `story/PR-028`, `e233e0ee`, suite green. On your history (110 review days, deepest fall 4.8%) no
-  limit from 5% to 15% would have acted. The paper reviews hold the suite lock until about 09:30.
+- **PR-028 accepted** (23 Dec, `1223-0708-p8`; [review](evidence/PR-028-review.md)), merged as `19cc9944`; **push pending** (00:10). A loss limit for the
+  whole book, **off**: each digest says how far the book is below its highest value (4.8% on 21 Dec, its deepest; no limit from 5% to 15% would have
+  acted). Before you switch it on: a stopped book's idle cash still goes into the index fund. Watches `PR-028-W1` (27 Dec), `PR-028-R1` (8 weeks, then you).
+- **Next:** PAPER-2's step once its reviews are scored (after about 09:30); until then **PR-020** (light), then PR-044 and PR-032.
 - **Pushed 23 Dec:** 01:14 (FIX-070, FIX-071) and 04:18 (`cbbb1f5`, PR-027): CI green, Railway SUCCESS, `/health` ok at 05:10.
   05:09 and 06:01 (`39e79be`, records only): CI green, Railway SUCCESS, `/health` ok at 06:50.
 - **PR-027 done** (23 Dec, `1223-0114-p3`; light; [receipt](evidence/PR-027-implementation.md)): each review day records how the
@@ -21,8 +22,8 @@
   FIX-070. Deals kept from more than a week ago are left out of the ranking, NSE is asked once more after 5 minutes, and a
   failed read is named in the job. On 26 Dec either the deals are fresh or you are told. Watch `FIX-071-W1`, read with `FIX-070-W1`.
 - **Order:** PAPER-2, PAPER-3, **HARNESS-27** (records by script), **HARNESS-28** (one code lookup), EFF-50 (now with a third arm:
-  Opus plans, Sonnet builds), HARNESS-23, MODEL-2, then **PR-027** (done), **PR-028** (promoted by you), then the older queue. **HARNESS-29** (parallel autopilots, research only) after MODEL-2. HARNESS-27
-  and 28 wait for the paper; **PR-028's review** comes after PAPER-2's step.
+  Opus plans, Sonnet builds), HARNESS-23, MODEL-2, then the older queue (PR-027 and PR-028 are done). **HARNESS-29** (parallel autopilots, research only) after MODEL-2. HARNESS-27
+  and 28 wait for the paper.
 - **14 production watches read and filed** (22 Dec; each receipt's last section): 11 passed, PR-014-R1 and PR-047-S1 read
   (keep option A alone, provisional), **FIX-043-W1 failed** its written rule on the generic path (B-316, probably the rule).
   Freed: **MODEL-1**, **PR-044** (first step: drop Parallel from the search shadow), **PR-020**, **PR-032** (run its bench

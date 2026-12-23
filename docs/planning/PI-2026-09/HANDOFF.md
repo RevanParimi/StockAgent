@@ -2,10 +2,9 @@
 
 ## Now
 
-- **UI-1 is built, not committed** (24 Dec, Sonnet, handed over at the budget; [resume](evidence/UI-1-resume.md)): in the
-  tree on main: `scripts/ui/`, `tests/frontend/ui_screens.test.mjs`, `package.json`, the lock file. 36 of 36 screens draw,
-  9 tests pass, the live app opens. **Owed: docs, the Opus check, the suite, the commit and proof.** Then HARNESS-32
-  (your inbox line: merge `chain/harness`).
+- **UI-1 is not accepted yet** (24 Dec; [resume](evidence/UI-1-resume.md)): built and Opus-checked, commit
+  `f9ab7dee` on branch `story/UI-1`. The suite failed one map browser test under heavy load (cause not
+  confirmed): run it again, then proof and merge. Then HARNESS-32 (your line: merge `chain/harness`).
 - **SA-025 done** (24 Dec, light; [receipt](evidence/SA-025-implementation.md)): every model, search and market-data request is one row, and
   `scripts/ops/run_cost.py` reads one run's requests and cost. Steps A, B are live; C waits for the push. Watch `SA-025-W1` (24 Dec 17:00 on).
 - **SA-037 accepted** (23 Dec; [review](evidence/SA-037-review.md)), merged as `37b004ed`: a critical job missed while

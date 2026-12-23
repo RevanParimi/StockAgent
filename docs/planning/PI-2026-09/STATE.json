@@ -10,7 +10,7 @@
   },
   "active_task": "UI-1",
   "next_task": "UI-1",
-  "next_phase": "Finish UI-1 (evidence/UI-1-resume.md): code is uncommitted on main; Opus check and suite owed. Then PR-032's bench, HARNESS-32 (inbox: merge chain/harness), HARNESS-26, 25. SA-037-W1 is due; SA-025 step C waits for the runner's push. Before Sat 26 Dec: PR-044's line in config/decision_changes.yaml (B-338). From 24 Dec 06:30: PAPER-3 first (drop its comes_after), HARNESS-31 to todo.",
+  "next_phase": "UI-1 is commit f9ab7dee on branch story/UI-1, Opus-checked, not accepted: its suite failed one architecture-map browser test under load (evidence/UI-1-resume.md). Next: the suite again, proof, merge. Then PR-032's bench, HARNESS-32 (inbox: merge chain/harness), HARNESS-26, 25. SA-037-W1 is due; SA-025 step C waits for the runner's push. Before Sat 26 Dec: PR-044's line in config/decision_changes.yaml (B-338). From 24 Dec 06:30: PAPER-3 first (drop its comes_after); HARNESS-31 is the second session's.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {

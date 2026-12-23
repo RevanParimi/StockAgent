@@ -793,6 +793,60 @@ def test_the_report_cannot_write_even_if_asked_to(world):
 
 
 # ---------------------------------------------------------------------------
+# Who runs the scheduled jobs (SA-029)
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize("changes, verdict, line", [
+    ({"beat_at": "2026-12-10T06:20:00+00:00"}, "RED",
+     "no sign of life from the worker that runs them since 10 Dec 11:50 IST"),
+    ({"scheduler": "failed"}, "RED", "the scheduler has stopped; no job starts"),
+    ({"second_owner_at": "2026-12-10T00:30:00+00:00"}, "RED",
+     "a second container ran beside this one, last seen 10 Dec 06:00 IST"),
+    ({"second_owner_at": "2026-12-09T05:30:00+00:00"}, "GREEN", ""),
+    ({"scheduler": "off"}, "AMBER", "switched off (SCHEDULER_ENABLED)"),
+    ({"scheduler": "starting"}, "AMBER", "starting"),
+    ({"stopped_at": "2026-12-10T06:29:50+00:00"}, "AMBER", "starting"),
+    ({"losses": [{"at": "2026-12-09T11:05:00+00:00", "kind": "owner_died",
+                  "jobs": ["rl_daily_review"]}]}, "AMBER",
+     "the worker that ran them died at 9 Dec 16:35 IST during rl_daily_review"),
+    ({"losses": [{"at": "2026-12-10T01:00:00+00:00", "kind": "scheduler_stopped", "jobs": []},
+                 {"at": "2026-12-10T02:00:00+00:00", "kind": "scheduler_stopped", "jobs": []}]},
+     "AMBER", "the scheduler stopped at 10 Dec 07:30 IST; 2 such losses in 24 h"),
+    ({"losses": [{"at": "2026-12-09T06:00:00+00:00", "kind": "owner_died", "jobs": []}]},
+     "GREEN", ""),
+])
+def test_who_runs_the_jobs_is_part_of_the_verdict(world, monkeypatch, changes, verdict, line):
+    """It is 10 Dec 12:00 IST, 06:30 UTC."""
+    monkeypatch.setattr(background_owner, "booting", lambda: False)
+    world.healthy().owner(**changes)
+    said, reasons = world.told()
+    assert said == verdict
+    assert [line in r and r.startswith("scheduled jobs: ") for r in reasons] == [True] * bool(line)
+
+
+def test_no_record_is_red_but_not_in_a_process_that_just_started(world, monkeypatch):
+    world.healthy()
+    background_owner.RECORD_PATH.unlink()
+    monkeypatch.setattr(background_owner, "booting", lambda: False)
+    assert world.told() == ("RED", ["scheduled jobs: no sign of life from the worker that runs "
+                                    "them since it started"])
+    monkeypatch.setattr(background_owner, "booting", lambda: True)
+    assert world.told() == ("AMBER", ["scheduled jobs: starting"])
+
+
+def test_the_background_section_names_what_runs_now(world):
+    world.healthy().owner(jobs={"ipo_deep_dive": "2026-12-10T06:29:00+00:00", "<b>": "x"},
+                          losses=[{"at": "2026-12-10T01:00:00+00:00", "kind": "owner_died",
+                                   "jobs": ["<b>"]}])
+    report = status.build_status()
+    assert report["background"] == {
+        "state": "running", "since": "2026-12-09T12:00:00+05:30",
+        "last_sign": "2026-12-10T11:59:40+05:30", "running": ["ipo_deep_dive", "other"],
+        "losses": 1, "second_container": False}
+    assert "<b>" not in json.dumps(report)
+
+
+# ---------------------------------------------------------------------------
 # Nothing private leaves
 # ---------------------------------------------------------------------------
 
@@ -837,6 +891,8 @@ def test_private_values_in_every_store_appear_nowhere(world, caller):
         text: {"last_state": "failed", "last_notified_date": text,
                "told_violations": list(SECRETS)}}})
     world.write("ops/watch_report.json", _WATCHES)
+    world.owner(host=text, deploy=text, jobs={text: text}, second_owner_at=utc(NOON), losses=[
+        {"at": utc(NOON), "kind": text, "jobs": list(SECRETS), "host": text, "deploy": text}])
     world.write(f"portfolio/{SECRETS[0]}/briefs/{SECRETS[1]}.json", {})
     world.write(f"bhavcopy/{SECRETS[1]}.parquet", "x")
 

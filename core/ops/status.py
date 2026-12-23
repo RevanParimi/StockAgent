@@ -232,6 +232,14 @@ def _jobs(now: datetime, say: Say, running: str | None = None) -> list[dict]:
 # Who runs the jobs
 # ---------------------------------------------------------------------------
 
+def _job_names(value: object) -> list[str]:
+    """The jobs in a list or dict, by name; anything that is no job of ours is
+    "other"."""
+    from services.scheduler.python.job_runs import JOB_IDS
+    return sorted(j if j in JOB_IDS else "other" for j in map(str, value)) \
+        if isinstance(value, (list, dict)) else []
+
+
 def _background(now: datetime, say: Say) -> dict:
     """The worker that runs the scheduled jobs, from the record it writes every
     half minute (SA-029, core/ops/background_owner.py). No record, or an old
@@ -240,9 +248,8 @@ def _background(now: datetime, say: Say) -> dict:
     state = background_owner.state_of(record, now, young=background_owner.booting())
     red_for = timedelta(hours=float(_setting("red_hours", 24)))
     losses = background_owner.recent_losses(record, now, red_for)
-    second = background_owner._time(record.get("second_owner_at"))
-    beat = background_owner._time(record.get("beat_at"))
-    jobs = record.get("jobs")
+    second = background_owner.time_of(record.get("second_owner_at"))
+    beat = background_owner.time_of(record.get("beat_at"))
 
     if state == background_owner.STALE:
         say(RED, "scheduled jobs: no sign of life from the worker that runs them since "
@@ -259,14 +266,14 @@ def _background(now: datetime, say: Say) -> dict:
         last = losses[0]
         what = ("the worker that ran them died" if last.get("kind") == background_owner.OWNER_DIED
                 else "the scheduler stopped")
-        cut = [_name(j) for j in last["jobs"]] if isinstance(last.get("jobs"), list) else []
-        say(AMBER, f"scheduled jobs: {what} at {_clock(background_owner._time(last['at']))}"
+        cut = _job_names(last.get("jobs"))
+        say(AMBER, f"scheduled jobs: {what} at {_clock(background_owner.time_of(last['at']))}"
                    + (f" during {', '.join(cut[:5])}" if cut else "")
                    + (f"; {len(losses)} such losses in {red_for.total_seconds() / 3600:.0f} h"
                       if len(losses) > 1 else ""))
     return {"state": state, "since": _iso(_ist(record.get("since") or None)),
             "last_sign": _iso(beat and beat.astimezone(base._IST)),
-            "running": sorted(_name(j) for j in jobs) if isinstance(jobs, dict) else [],
+            "running": _job_names(record.get("jobs")),
             "losses": len(losses), "second_container": bool(second)}
 
 

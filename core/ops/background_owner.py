@@ -95,7 +95,7 @@ def _utc_now() -> datetime:
     return datetime.now(timezone.utc)
 
 
-def _time(value: object) -> datetime | None:
+def time_of(value: object) -> datetime | None:
     try:
         at = datetime.fromisoformat(str(value))
     except ValueError:
@@ -128,7 +128,7 @@ def state_of(record: dict | None, now: datetime, *, young: bool) -> str:
     """One word for the background work: running, starting, failed, stale or
     off. `young` says the asking process has just started: an owner that is not
     there yet is then starting, not lost."""
-    beat = _time((record or {}).get("beat_at"))
+    beat = time_of((record or {}).get("beat_at"))
     if beat is None or (now - beat).total_seconds() > STALE_SECONDS:
         return STARTING if young else STALE
     if record.get("stopped_at"):
@@ -141,7 +141,7 @@ def recent_losses(record: dict | None, now: datetime, within: timedelta) -> list
     """What was lost in the last `within`, newest first."""
     losses = (record or {}).get("losses")
     dated = [(at, loss) for loss in (losses if isinstance(losses, list) else [])
-             if isinstance(loss, dict) and (at := _time(loss.get("at"))) and now - at <= within]
+             if isinstance(loss, dict) and (at := time_of(loss.get("at"))) and now - at <= within]
     return [loss for _, loss in sorted(dated, key=lambda pair: pair[0], reverse=True)]
 
 
@@ -468,4 +468,4 @@ class BackgroundOwner:
 __all__ = ["BEAT_SECONDS", "BackgroundOwner", "CHECK_SECONDS", "FAILED", "OFF", "OWNER_DIED",
            "RECORD_PATH", "RUNNING", "SCHEDULER_STOPPED", "STALE", "STALE_SECONDS", "STARTING",
            "STOPPED", "bind_lock", "booting", "job_ended", "job_started", "read_record",
-           "recent_losses", "state_of"]
+           "recent_losses", "state_of", "time_of"]

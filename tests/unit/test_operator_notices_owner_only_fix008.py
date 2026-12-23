@@ -292,7 +292,17 @@ def _llm_credits_refused(tmp_path, monkeypatch):
         failure, now=datetime(2026, 10, 13, 10, 42, tzinfo=IST)) is True
 
 
+def _background_lost(tmp_path, monkeypatch):
+    """SA-029: the worker that ran the scheduled jobs died. Sent inline here."""
+    from core.delivery import ops_alerts
+    monkeypatch.setattr(ops_alerts, "_dispatch", lambda send, name="": send())
+    ops_alerts.alert_background_lost({
+        "kind": "owner_died", "count": 1, "jobs": {}, "last_seen": "2026-10-13T05:11:30+00:00",
+        "at": "2026-10-13T05:12:00+00:00"})
+
+
 OPERATOR_CALLERS = {
+    "background work lost": _background_lost,
     "production watch report": _production_watch_report,
     "provider balance low": _provider_budget_low,
     "search credits low": _serper_balance_low,

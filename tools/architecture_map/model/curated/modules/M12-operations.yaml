@@ -57,7 +57,7 @@ submodules:
     code: ["core/delivery/ops_alerts.py::alert_job_zero_output",
            "core/delivery/ops_alerts.py::alert_job_crashed",
            "core/delivery/ops_alerts.py::alert_llm_credits",
-           "core/delivery/ops_alerts.py::alert_background_lost",
+           "core/delivery/ops_alerts.py::alert_background_lost", "core/delivery/ops_alerts.py::alert_jobs_not_run",
            "core/ops/provider_budget.py::run_budget_read",
            "core/ops/provider_budget.py::run_serper_read",
            "core/ops/provider_budget.py::budget_status",
@@ -77,6 +77,8 @@ submodules:
       a crashed job ─► one critical alert
       the worker that ran the jobs died, or its scheduler stopped (M1.1) ─► one critical
       | alert naming the job that was cut; deaths 1, 2 and 3 of a day are told apart
+      a critical job fell due while the app was away and is not caught up, or a stop cut it
+      | (M1.2) ─► one critical alert, one a day for each job
       06:25 provider balance read (SA-035): OpenRouter GET /key with the normal key and
       | Serper GET /account (its credits), one try each, 10 s, never on the pipeline's path
         ?! failed, timed out, malformed or no key ─► dark: unknown, never 0; the run is

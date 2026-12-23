@@ -207,7 +207,8 @@ deployed commit]**.
 ## 5. When it runs
 
 **Boot** runs at every deploy, restart and replaced worker. **Every push to `main` redeploys,**
-docs-only pushes included (KT section 3, SA-037).
+docs-only pushes included, until Railway's watch paths are set
+([runbook](M12-status-runbook.md#what-a-push-deploys-and-when-to-push)).
 
 The scheduler (`services/scheduler/python/scheduler.py::_build_scheduler`) uses cron times in
 `Asia/Kolkata` (production's `TZ` too **[M]**), merges missed runs into one (`coalesce`), and
@@ -223,9 +224,26 @@ not overridden) **[C]**. `rl.scheduler_max_workers: 1` runs the 16:30 review one
 | 3 h | `watch_report` Sun 20:00 |
 | 6 h | `ops_watchdog` 06:30, `provider_budget_read` 06:25 |
 
-**Grace helps only inside one running process** (a busy pool, a short stall). After a restart the
-new process has an empty job list and plans from now, so a time that passed while no process ran
-is neither run nor recorded **[C]**. SA-037 is the card; the loss was seen on 22 Sep (its card).
+**A job that fell due while no scheduler ran** (a deploy, a crash, a stopped scheduler) is caught up or told
+**[C]** (`services/scheduler/python/catch_up.py`). The library cannot: the job list is in memory, and a new
+scheduler plans from now. So each new one first reads the background owner's record: until when the last
+one was seen running, and when each job last started.
+
+| What the record shows | What happens |
+|---|---|
+| Due since then, never started, still inside its grace and on the same day | it runs at once, once. Example: a deploy from 16:29 to 16:36, and the 16:30 review runs at 16:36 |
+| Due since then, never started, too late or on another day | not run; one critical notice names it, its time and why |
+| It started, whatever became of it | never run again: it may have traded or sent. One that a stop cut is named in the notice |
+| Someone ran it by hand since: a `job_runs` row, or that day's stored brief, weekly review or discovery screen | not run; told. A run by hand that is still going cannot be seen |
+| No record, one that cannot be read whole, or our own cannot be written | nothing is caught up, and nothing told but a log line |
+
+- **Which jobs:** the ten of `ops.witness.checks`, and `scheduler.catch_up.also` (`guest_book_daily`,
+  `discovery_weekly`), which decide buys. Any other missed job is a WARNING in the log; it waits for its next time.
+- **One due time starts once.** The job's wrapper notes each start in the record before the job does anything, and refuses
+  a due time that has started before. It also refuses to start a job once the app was asked to stop: that run counts as missed.
+- **Not caught up, though it matters:** `rl_monthly_forecast`. The self-heal at a start makes a forecast that is missing.
+- The self-heal waits while a review or a forecast runs, so the two do not review one stock side by side.
+- **Off:** `scheduler.catch_up.enabled: false`. What was missed is then neither run nor told.
 
 **One record per run** (`job_runs.py::run_recorded`): the job returns `ok`, `partial`,
 `failed` or `skipped_by_gate` with counts; a raise is recorded `failed` and raised again. The row
@@ -254,6 +272,7 @@ fallback.
 | Setting (environment variable) | Repository | Production | Changes |
 |---|---|---|---|
 | `scheduler.enabled` (`SCHEDULER_ENABLED`) | false | **true** [M] | any job runs at all |
+| `scheduler.catch_up.enabled` (`SCHEDULER_CATCH_UP_ENABLED`) | true | default | a job missed while the app was away is run late or told (section 5) |
 | `scheduler.feedback_cron` (`FEEDBACK_CRON`) | `30 16 * * mon-fri` | same [M] | the review's time |
 | `auth.required` (`AUTH_REQUIRED`) | not set: false | **true** [M] | whether an anonymous request acts as the owner |
 | `atlas.enabled` (`ATLAS_ENABLED`, a rollback switch) | true | true [M] | the outbox drainer and the three Atlas jobs |
@@ -336,8 +355,8 @@ calls succeeded and 2 failed, both unreadable answers **[M]**.
 |---|---|---|---|
 | A job raises | `failed` row with the error's class | a critical alert to the owner (`job_crashed_<id>`, once a day) | |
 | A job returns `partial` or `failed` | the wrapper writes the row and sends nothing | four jobs send their own: the 16:30 review (zero or partial output), `discovery_weekly` (zero dives; paper reviews: zero, or partial when at least 3 and over a tenth of those due were missed) and `event_ingest_weekly` (zero), `audit_nightly` (partial); the watchdog (M12) judges some stores | the wrapper has no alert for the other jobs |
-| A job's time passes during a restart | not run, **no row** | nothing in M1 (SA-037, SA-042) | |
-| A job's process is killed while it runs | work stops, **no row**, and the run is not repeated. A normal stop cuts it too, within a second **[C]** | the notice of the takeover names the job (next rows); a job cut by a deploy is a WARNING at the next start | |
+| A job's time passes during a restart | the twelve jobs of section 5 run late, once, while inside their grace; else not run, **no row** | a critical notice for one of the twelve that is not run; the outside witness, down and then up | another job: a WARNING only |
+| A job's process is killed while it runs | work stops, **no row**, and the run is not repeated. A normal stop cuts it too, within a second **[C]** | the notice of the takeover names the job (next rows); a job cut by a deploy is told at the next start, when it is one of the twelve | another job: a WARNING only |
 | `telemetry.db` cannot be written | the row is dropped; the last-run view still updates | nothing: the store's own warnings are kept out of `app_logs` | only the console says so |
 | A late start inside a running process, past its grace | skipped; the library logs "was missed by" (WARNING, so it reaches `app_logs`) | via the operations backlog | 0 such rows since 1 Oct **[M]** |
 | The scheduler fails to start | the owner worker builds a new one at once, then after 5, 30, 60 and 300 s **[C]** | a critical notice when it is back, or at the second failed try; `/ops/status` is RED meanwhile | `/health` stays `ok` |
@@ -417,5 +436,5 @@ Each is a [BACKLOG](../planning/PI-2026-09/BACKLOG.md) entry:
 
 Already listed or carded: B-41 (probes can write), B-92 (nothing stops the console archive
 filling the volume), B-94 (the yfinance warning), B-95 (an API crash never reaches the
-operations backlog), SA-037 (deploys drop jobs), SA-042 (an
+operations backlog), SA-042 (an
 outside witness), SA-025 (count real provider calls).

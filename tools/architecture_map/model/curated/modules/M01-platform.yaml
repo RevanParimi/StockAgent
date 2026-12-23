@@ -23,7 +23,7 @@ submodules:
           NSE holiday file lacks this year ─► fetch it (hardcoded list as fallback)
         > ? try to bind 127.0.0.1:59321 (the singleton lock)
           got it ─► PRIMARY worker
-            thread "RL self-heal" (starts after 10 s)
+            thread "RL self-heal" (starts after 10 s; waits while a review or a forecast runs)
               for each managed stock, in its own sector
                 ?! done this month (checkpoint file) ─► skip
                 > ? no envelope this month ─► generate_forecast (M4.1); if it fails, skip
@@ -31,7 +31,7 @@ submodules:
                 > backfill: run_daily_review for each trading day without a review
               > its reviews recorded as rl_daily_review runs, one per session, merged
               | into that session's record (M1.2; no pipeline)
-            > start the scheduler (M1.2)
+            > start the scheduler (M1.2), which first catches up what was missed
             > sweep expired chat sessions and login sessions
             > start the outbox drainer (M9.5)
             > every 5 s: is the scheduler alive?
@@ -39,9 +39,8 @@ submodules:
             > every 30 s, and when a job starts or ends: its record, data/ops/background_owner.json
           lost it ─► API-only worker: serves requests, runs no jobs, tries the lock every 5 s
             ?! got it, so the owner died ─► reads the holidays again, then does what the primary
-            | does; the product's owner is told, with the job that was cut; a run that was cut,
-            | or due in between, is not repeated; from the second death in one deployment on,
-            | the self-heal is left out
+            | does; the product's owner is told, with the job that was cut, which is not repeated;
+            | from the second death in one deployment on, the self-heal is left out
             > ?! the app is stopping ─► takes nothing over
           Why: before this lock every job ran twice (2x LLM cost, racing file writes).
       GET /ready: can this worker serve? (GET /health says only that the process answers)
@@ -55,6 +54,7 @@ submodules:
       - services/scheduler/__init__.py
       - services/scheduler/python/__init__.py
       - services/scheduler/python/scheduler.py
+      - services/scheduler/python/catch_up.py
       - services/scheduler/python/job_runs.py
       - services/scheduler/python/review_runs.py
       - services/scheduler/run_schedule.py
@@ -62,12 +62,14 @@ submodules:
       - core/intelligence/rl/calendar_updater.py
       - services/data/stores/job_outcomes.py
     code: ["services/scheduler/python/scheduler.py::AutomobileScheduler",
+           "services/scheduler/python/catch_up.py::plan", "services/scheduler/python/catch_up.py::prepare",
            "services/scheduler/python/job_runs.py::run_recorded",
            "services/scheduler/python/review_runs.py::record_manual_reviews",
            "services/data/stores/job_outcomes.py::record_job_run",
            "core/intelligence/rl/nse_calendar.py::is_trading_day",
            "core/intelligence/rl/calendar_updater.py::update_calendar"]
-    config: [scheduler.enabled, scheduler.feedback_cron, rl.scheduler_max_workers]
+    config: [scheduler.enabled, scheduler.catch_up.enabled, scheduler.catch_up.also,
+             scheduler.feedback_cron, rl.scheduler_max_workers]
     logic: |
       AutomobileScheduler() registers the timed jobs; start() starts them
         Registration (APScheduler, timezone Asia/Kolkata)
@@ -85,7 +87,17 @@ submodules:
             provider_budget.enabled ─► provider_budget_read (06:25, SA-035)
           every job: coalesce (missed runs fold into one), misfire grace 15 min to 6 h
           every job is wrapped (SA-036) ─► each run records its outcome
-        Each run's outcome (one contract, 27 job ids)
+        What fell due while no scheduler ran (a deploy, a takeover, a stop), looked at once at start
+          the gap = from the last time a scheduler was seen running (the owner's record) to now
+          ?! no such record, or one that cannot be read whole ─► nothing is caught up
+          each job's last due time in the gap
+            ?! it started ─► never again: it may have traded or sent (cut by a stop ─► told)
+            ?! not one of the 10 critical jobs, guest_book_daily or discovery_weekly ─► a log line
+            ?! too late (past its grace), another day, or run by hand since ─► not run, told
+            > ! else it runs now, once, as a late run of its due time
+          every start: noted in the record first; a due time that has started, or a start while
+          | the app stops ─► refused
+        Each run's outcome (one contract, 28 job ids)
           the job returns ok | partial | failed | skipped_by_gate, expected and produced
           | counts, a note
             ?! it raises ─► recorded failed with its error class, then raised again

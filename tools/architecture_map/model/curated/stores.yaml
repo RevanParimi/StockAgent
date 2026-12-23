@@ -228,7 +228,7 @@
 - id: S.background
   name: Background owner's record
   path: data/ops/background_owner.json
-  holds: which web worker runs the background work, its last sign of life, the jobs running now and the last 20 losses
+  holds: which web worker runs the background work, its last sign of life, the jobs running now, the last 20 losses, each job's last start and until when the scheduler was seen running
   writers: [M1.1]
   readers: [M1.1, M12.6]
   code: ["core/ops/background_owner.py::read_record"]

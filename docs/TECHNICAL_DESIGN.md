@@ -287,8 +287,10 @@ the optional Atlas outbox drainer; the other, the standby, serves API requests
   naming a job that was cut. Example: the owner worker is killed at 16:41 during
   the review; within seconds the other one runs the schedule, and one critical
   notice says "Cut while running: rl_daily_review (started 16:30)".
-- **Nothing is run again.** A run that was cut, or was due while nobody owned
-  the port, is told and not repeated (catching up is SA-037's).
+- **No run is repeated, and a missed one is caught up.** A run that was cut is
+  told, never run again: it may have traded. A job that fell due while nobody
+  ran the schedule runs once, late, or is told (section 9, "A job that was
+  missed").
 - **A scheduler that stopped** in a living owner is replaced in the same
   process: at once, then after 5, 30, 60 and 300 seconds. The owner is told when
   it is back, or at the second failed try.
@@ -298,8 +300,9 @@ the optional Atlas outbox drainer; the other, the standby, serves API requests
 - **From the second death in one deployment** the self-heal is left out, so one
   stock whose analysis kills the process cannot kill the workers in turn.
 - **The record**, `data/ops/background_owner.json`, says who owns the work, its
-  last sign of life (every 30 seconds), what runs now and the last 20 losses. It
-  informs; only the port decides.
+  last sign of life (every 30 seconds), what runs now, the last 20 losses, when
+  each job last started and until when the scheduler was seen running. Only the
+  port decides who owns the work; what was missed is decided from the record.
 
 **Limits.** The port belongs to one container, so more than one replica is not
 supported: each would run every job. A second container writing the record is
@@ -334,6 +337,7 @@ resolved at import, so editing a file does not imply live reconfiguration.
 | Checked-in setting | Meaning |
 |---|---|
 | `scheduler.enabled: false` | Local startup default; production overrides are separate. |
+| `scheduler.catch_up.enabled: true` | A critical job that fell due while the app was away runs once, late, or the owner is told (section 9). |
 | `scheduler.feedback_cron: "30 16 * * mon-fri"` | Daily review default, interpreted in Asia/Kolkata. |
 | `rl.hard_bind_verdict_enabled: true` | Research category follows the composite; model `final_score` remains separate, and so does the model's own verdict (`model_verdict`), which a buy that opens a position or tops one up also needs to be a BUY (section 6). |
 | `rl.learning_mode: observe` | Learning switch, env `RL_LEARNING_MODE`. `adapt` lets learned weights and lesson emphasis move decisions; `observe` contains them (section 5). A missing or unrecognised value is `observe` too. Production's variable says `observe` as well; `adapt` is the owner's decision. |
@@ -383,7 +387,7 @@ evidence.
 | `telemetry.db`: `app_logs`; `error_issues`, `error_backlog_cursor`, `error_issues_archive` | Every WARNING+ log record, with its run id and ticker when logged inside an analysis run, kept with no cap; and the operations backlog built from it (section 10). The backlog keeps message templates, never raw text, and prunes itself, copying each pruned or re-triaged row into `error_issues_archive` first; it never changes `app_logs`. |
 | `telemetry.db`: `job_runs` | One row per scheduled job run, and per session a daily review run by hand reviewed (no `scheduled_for`, a `manual:` note), kept with no cap: when it was due, started and finished, its status, its expected and produced counts, its error class, and Railway's deploy id and commit (section 9). |
 | `telemetry.db`: `budget_readings` | One row per provider balance read (SA-035, section 10), kept with no cap: the provider (`openrouter`, `serper`), the time, `ok` or `dark`, what is left (USD for OpenRouter, credits for Serper) and, for OpenRouter, the limit, the UTC day's, week's, month's and all-time usage and the reset period; and a dark read's error class. A dark read, or an OpenRouter key with no limit, has no remaining (NULL), never 0. No key is stored. |
-| `data/ops/background_owner.json` | The background owner's record (section 3, Runtime): which worker runs the scheduled jobs, since when, its last sign of life, the jobs running now, the last 20 losses and when it was asked to stop. Written by the owner alone; read by the standby, `GET /ready` and `GET /ops/status`. |
+| `data/ops/background_owner.json` | The background owner's record (section 3, Runtime): which worker runs the scheduled jobs, since when, its last sign of life, the jobs running now, the last 20 losses, each job's last start, until when the scheduler was seen running, and when it was asked to stop. Written by the owner alone; read by the next owner, the standby, `GET /ready` and `GET /ops/status`. |
 | `data/scheduler_job_outcomes.json`; `data/watchdog_state.json` | Each scheduled job's last run (the `job_runs` fields and the job's own detail, including the daily review's per-ticker outcomes; a failed run without its own detail keeps the earlier one, with `detail_from`), and milestone state. Not proof of financial performance. |
 | `data/archive/` | What a retention rule moves out of a folder the product reads (section 10): `macro_news/` (each day's news feed past 90 days) and `removed_tickers/<sector>/<TICKER>-<UTC time>/` (a removed ticker's prediction folder). What a trim drops when it rewrites a record (section 10): `predictions/` (each dossier's, ledger's and weight-observation file's `<name>.dropped.jsonl`, at the same path as the file), `ipo/` (pruned demand snapshots and verdicts), `delivery/alerts_sent.jsonl`, `events/ownership/<SYMBOL>.dropped.jsonl`, `logs/api_usage_months.jsonl`, and any of those files found unreadable (`<name>.unreadable-<UTC time>`). What a save writing over a record replaces (section 10), at the record's own path with `.dropped.jsonl`: `predictions/` (envelopes, feedback and control logs, weight memory, off-market signals, the cold store, prompt enhancements, `_regime_state`, `<sector>/_seasonal_validation`), `eval/` (scorecards, learning evidence), `discovery/` (`shelf`, `screens/`), `ops/watch_report`, `ipo/ipo_history.dropped.jsonl`, and the owner's settings files at its top. An account's value-history points past the cap, and what a save replaces in its `portfolio.json`, digests, briefs and weekly reviews, are in its own `portfolio/<user>/archive/`. Nothing reads it or prunes it; the nightly backup keeps it; it is outside every folder the evaluators walk. |
 | `data/backups/` | Local rotation of the last 7 archives (and if older, the newest whose drill passed and the newest that passed with every file), each with its manifest, and `backup_status.json` (the last restore drill, any file not archived, and the off-site result). An encrypted copy goes outside the volume once a target is configured (section 10). A local archive is not off-site recovery. |
@@ -4474,6 +4478,48 @@ are **not additional cron jobs**. An 08:50 brief is not guaranteed to wait for
 an unfinished 08:45 shock check. Close clock times are not dependencies. HTTP
 202 from a manual trigger means accepted for background work, not finished.
 
+### A job that was missed
+
+The job list is in memory, so a new scheduler (after a deploy, a takeover or a
+stop) plans from now and knows nothing of a job that fell due before it.
+`services/scheduler/python/catch_up.py` looks once, before that scheduler
+starts, at the time since the last one was seen running:
+
+| The job | What happens |
+|---|---|
+| fell due, never started, is inside its misfire grace and on its own day | runs once, at once, as a late run of its due time |
+| fell due, never started, is too late | is not run; the owner gets one critical notice with its time and the reason |
+| started, whatever became of it | is never run again; one that a stop cut is named in the notice |
+
+Example: a deploy stops the app at 16:29 and it is back at 16:36. The 16:30
+review never started, so it runs at 16:36, and tomorrow's at 16:30 as always. Had
+it been back at 17:45, past the review's hour of grace, the owner would read
+"rl_daily_review was due at 16:30 while the app was away, and is not run".
+
+A second brief, or a second review that trades, is worse than a missed one, so
+every doubt ends in "not run, told":
+
+1. **The record of starts** (section 3). The job's wrapper writes a job's start
+   before the job does anything. When the record is missing, cannot be read whole
+   or cannot be written, nothing is caught up.
+2. **One due time starts once.** The wrapper asks the record again when the run
+   begins, and refuses a due time that has started. It also refuses every start
+   once the app was asked to stop; that run then counts as missed.
+3. **A run by hand** since the due time: a `job_runs` row, or that day's stored
+   brief, weekly review or discovery screen. If this cannot be looked up, the job
+   is not run. A run by hand that is still going cannot be seen.
+
+The outbox does not stop a second brief: its key holds the text, and a brief
+built again has other words. The main portfolio has one more barrier of its own:
+the autopilot runs no day at or before `last_autopilot_run`.
+
+It covers the critical jobs (`ops.witness.checks`) and those of
+`scheduler.catch_up.also` (`guest_book_daily`, `discovery_weekly`), which decide
+buys. Another missed job is a line in the log and waits for its next time; the
+monthly forecast is made by the self-heal. `scheduler.catch_up.enabled: false`
+turns all of this off. When to push, and which changes deploy:
+[the status runbook](modules/M12-status-runbook.md#what-a-push-deploys-and-when-to-push).
+
 ### Job outcomes
 
 Every job is registered through one wrapper
@@ -5972,14 +6018,13 @@ The planned changes connect the research to the money:
 The [observability design](superpowers/specs/2026-09-24-production-observability-design.md)
 makes failures visible without reading raw logs:
 
-- SA-037 keeps deploys from dropping scheduled jobs;
 - SA-025 counts actual provider calls and fallback cost.
 
 Its other parts are built (section 10): the job-run ledger (SA-036), the balance
 reads (SA-035), readiness and the recovery of the background work (SA-029,
-section 3), per-source health and new kinds of warning (SA-040), the
-watchdog's checks for silent degradation (SA-034), the status report (SA-041)
-and the outside witness (SA-042).
+section 3), the catch-up of missed jobs (SA-037, section 9), per-source health
+and new kinds of warning (SA-040), the watchdog's checks for silent degradation
+(SA-034), the status report (SA-041) and the outside witness (SA-042).
 
 ### Interface and data policy
 
@@ -6083,7 +6128,7 @@ section 10) are part of the current design.
 | [SA-034](planning/PI-2026-09/stories/SA-034.md) | Detect silent degradation in the watchdog | Done | 9 Jobs; 10 Operations | SA-036, SA-040 |
 | [SA-035](planning/PI-2026-09/stories/SA-035.md) | Surface LLM and search provider credit exhaustion | Step A done; B and C open | 10 Operations; 10 Cost | None |
 | [SA-036](planning/PI-2026-09/stories/SA-036.md) | Record durable outcomes for every critical job | Open | 9 Jobs | None |
-| [SA-037](planning/PI-2026-09/stories/SA-037.md) | Keep deploys from dropping scheduled jobs | Open | 3 Runtime; 9 Jobs | SA-036 |
+| [SA-037](planning/PI-2026-09/stories/SA-037.md) | Keep deploys from dropping scheduled jobs | In review | 3 Runtime; 9 Jobs | SA-036 |
 | [SA-038](planning/PI-2026-09/stories/SA-038.md) | Judge and retire lapsed production-verification milestones | Done | 9 Jobs; 10 Operations | None |
 | [SA-039](planning/PI-2026-09/stories/SA-039.md) | Contain adaptive learning: observe-only, live weights back to defaults | Done | 5 Learning | None |
 | [SA-040](planning/PI-2026-09/stories/SA-040.md) | Record per-source fetch health and detect new error types | Open | 9 Jobs; 10 Operations | None |

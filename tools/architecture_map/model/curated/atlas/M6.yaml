@@ -293,6 +293,11 @@ asked:
     q: How does the run avoid diving a stock twice in a month?
     passages:
       - {text: "A dive memo holds each stock's latest dive for 30 days, and a new candidate in it is not dived again; a re-dive is not held back by it. Every dive stays in the dive record.", source: "core/discovery/shelf.py::ShelfStore.recently_dived · core/discovery/dive_record.py::DiveRecord"}
+  - id: m63-second
+    at: M6.3
+    q: Do all deep dives read the same news?
+    passages:
+      - {text: "No. Half also read a second search engine's excerpts, only those with a sure date in the last 30 days, and half do not, so the grades can say whether reading them helps.", source: "services/data/fetchers/second_search.py::arm_for · services/data/fetchers/second_search.py::read · core/audit/ideas.py::second_search_table · discovery.second_search.control_share"}
   - id: m63-abstain
     at: M6.3
     q: What if the analyst abstains because its data was bad?

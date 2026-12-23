@@ -354,6 +354,6 @@ asked:
     at: M1.5
     q: Is every model call watched?
     passages:
-      - {text: "Every client made by the two client factories is. One path posts to the model endpoint directly: the search shadow, which runs after an analysis. It has no failure class and no call record.", source: "services/clients/llm_client.py::get_llm_client · search_shadow.py::search_web"}
+      - {text: "Every client made by the two client factories is. One path posts to the model endpoint directly: the search shadow, which runs after an analysis. It has no failure class and no call record. A deep dive's second search takes the same path, and writes its own call record with a failure class.", source: "services/clients/llm_client.py::get_llm_client · search_shadow.py::search_web · services/data/fetchers/second_search.py::read"}
     note: Backlog B-111.
 checked: {by: "an Opus reviewer (every answer; the Sonnet build then applied its fixes)", date: "2026-12-01", revision: "9bea9d7"}

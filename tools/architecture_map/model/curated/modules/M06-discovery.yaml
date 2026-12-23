@@ -34,8 +34,8 @@ submodules:
           > then the IPO candidates, in their slots
           > then the screen's new companies, in rank order
           > leftover re-dives take what remains; the rest wait a week
-        > 6 record every dive as issued (dives.jsonl); the bare judge asks a plain model
-        | about the new ones (M11.4)
+        > 6 record every dive as issued (dives.jsonl) and what the reading half read
+        | (dive_reads.jsonl); the bare judge asks a plain model about the new ones (M11.4)
         > 7 shelf update: refresh or drop re-dived ideas; add new ones; rotate stale
         | (> 60 days)
           then two shadow shelves beside its additions, nothing bought (M11.4)
@@ -95,15 +95,24 @@ submodules:
       - core/discovery/shelf.py
       - core/discovery/sector_naming.py
       - core/discovery/dive_record.py
+      - services/data/fetchers/second_search.py
     code: ["core/discovery/deep_dive.py::run_deep_dives", "core/discovery/deep_dive.py::entry_levels",
+           "services/data/fetchers/second_search.py::arm_for", "services/data/fetchers/second_search.py::read",
            "core/discovery/shelf.py::ShelfStore.apply_deep_dives",
            "core/discovery/shelf.py::verdict_wait", "core/discovery/dive_record.py::DiveRecord"]
     config: [discovery.shelf_size, discovery.max_ideas_per_sector, discovery.min_conviction,
-             discovery.stale_days, discovery.redive_after_days]
+             discovery.stale_days, discovery.redive_after_days,
+             discovery.second_search.enabled, discovery.second_search.control_share,
+             discovery.second_search.weekly_budget]
     logic: |
       Deep dive (one candidate)
         ?! not a company, already managed (unless sold) or already on the shelf (unless
         | due a re-dive) ─► skipped before any model call
+        > second search ─► a hash of day and symbol splits the dives in half
+          read ─► one search on a second engine; up to 6 excerpts with a sure date in the
+          | last 30 days join the company news (5,000 characters, outside the bundle's cap)
+            ? failed, late or over the weekly budget ─► the usual prompt, on neither side
+          control ─► the usual prompt
         > M3 analysis of the exact NSE symbol (native or generic path), with the sector
         | question in the same call
         > ?! a report of another company ─► no result, no idea (the call still counts)

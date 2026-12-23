@@ -94,7 +94,8 @@ submodules:
         | (the buy doors read it for ideas shelved before the model's verdict was kept)
         exit shadow ........... both exit rules' verdicts (every holding, every review day)
         switch evaluations .... every holding vs the top 5 shelf ideas, taken or not
-        search shadow ......... other search engines beside Serper for company news
+        search shadow ......... another search engine beside Serper for company news
+        | (a deep dive that read that engine hands its answer over: no second call)
         bare judge ............ a plain model asked BUY or SKIP on each new dive's
         | evidence (capped per week)
         shadow shelves ........ beside each discovery run's additions (N): the cut's top

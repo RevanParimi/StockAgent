@@ -31,9 +31,8 @@
 - **HARNESS-27 stopped at its first gate, nothing built** ([receipt](evidence/HARNESS-27.md)): one filing note would save
   1.3% of phase cost by the rule written first, about 3.5 to 5% counting the receipt too (borderline, lower lately).
   Say "reopen HARNESS-27" for a new rule on fresh phases; silence keeps the stop.
-- **14 production watches read and filed** (22 Dec; each receipt's last section): 11 passed, PR-014-R1 and PR-047-S1 read
-  (keep option A alone, provisional), **FIX-043-W1 failed** its written rule on the generic path (B-316, probably the rule).
-  Freed: **PR-032** (bench PR-032-B1). About 14 past-deadline watches are still unread (B-307); the 20 Dec Sunday report too.
+- **Triage 23 Dec** (10 causes, no P0): 2 thesis answers cut off = B-133; no insider signal in the 18 Dec screen = FIX-070 (live, read
+  26 Dec); B-13, B-115, B-154 again; a new guest stock logs an error for nothing = B-340 (new); 2 summary reminders = noise.
 - **Your review ideas** (buys and sells, 22 Dec) are BACKLOG B-318 to B-325: no story until you pick one (after the paper).
 - **B-285 still open:** your book's first open after a deploy took 11.3 s on 18 Dec, with the fix live.
 - **EFF-50 planned again (part 10;** [resume](evidence/EFF-50-resume.md)**):** 39 runs left, about $343 (estimate), stop $1,029. The driver

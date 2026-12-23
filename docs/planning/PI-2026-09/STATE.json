@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "CTX-1",
-  "next_task": "CTX-1",
-  "next_phase": "Lock free: one suite for HARNESS-30 and FIX-006 together (evidence/FIX-006-resume.md). ~/work/q/s.report there: PAPER-2's amendment step (PAPER-3 once amendment 2 is posted). Else on account b: CTX-1 (research, needs no suite); on account a the big ones: PR-044, MODEL-1, then CTX-1 and STATE order. HARNESS-29 is not the autopilot's until 24 Dec 06:30 IST; then, if unfinished, set it to todo (devops-product/research29/STEPS.md). HANDOFF Now.",
+  "active_task": "HARNESS-6",
+  "next_task": "HARNESS-6",
+  "next_phase": "Lock free: one suite for HARNESS-30 and FIX-006 together (evidence/FIX-006-resume.md). ~/work/q/s.report there: PAPER-2's amendment step (PAPER-3 once amendment 2 is posted). Else on account b: HARNESS-6 (the autopilot repository, no suite); on account a the big ones: PR-044, MODEL-1, then STATE order. HARNESS-29 is not the autopilot's until 24 Dec 06:30 IST; then, if unfinished, set it to todo (devops-product/research29/STEPS.md). HANDOFF Now.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "PR-028-W1", "story": "PR-028", "due_ist": "after the first 16:30 review and the first Sunday scorecard that follow the deploy carrying 19cc9944: Sun 27 Dec 2026 from 18:00 if it deploys on 24 Dec; deadline Mon 4 Jan 2027", "status": "pending", "check": "Read-only (evidence/PR-028-review.md, 'Production verification'): the primary's first digest after the deploy, value_history.jsonl, the week's scorecard and the log. Pass: loss_limit with on false, the review day's date and a fall near a recount; the scorecard shows 'Below its highest value'. Fail: no row, or 'the book's fall was not read' in the log.", "trigger": "The first continue after Sun 27 Dec 2026 18:00 IST.", "record_in": "docs/planning/PI-2026-09/evidence/PR-028-review.md and STATE/HANDOFF"},
@@ -2584,12 +2584,12 @@
       "points": 3,
       "priority": "P2",
       "scope": "planned",
-      "status": "todo",
+      "status": "done",
       "origin": "The owner, 9 Dec 2026 (code-server CLAUDE.md section 9); the owner's inbox, 11 Dec 2026: file it in STATE and queue it after the planned work.",
       "depends_on": [],
       "lane": "light",
       "review_lane": "light: read-only research (no live change)",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/CTX-1.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
@@ -7907,6 +7907,7 @@
     {"date": "2026-12-22", "event": "PAPER-2 phase 5 (autopilot 1222-1124-p2, Sonnet 5.6): first paid planting session ($0.27); its 'caught' was only the architecture-map guard, fixed in the planting step (row voided), re-check: survivor P01; reviews now hold the suite lock and keep off the push window; Opus checks accepted, 288 tests; the planting run goes on in tmux."},
     {"date": "2026-12-23", "event": "HARNESS-30 filed from the inbox and built (autopilot 1223-0721-p9, Sonnet 5.6; Opus check, findings fixed): documents wait for code, the check runs beside the suite, no phase watches a run, comes_after apart from depends_on; the full suite is owed."},
     {"date": "2026-12-23", "event": "Autopilot 1223-0752-p10: the owner's order of 23 Dec applied (big ready tasks ahead of HARNESS-27; HARNESS-29 blocked until 24 Dec 06:30). HARNESS-27 stopped at gate 1, nothing built (Opus check: borderline counted with the receipt)."},
-    {"date": "2026-12-23", "event": "FIX-006 todo -> in_progress (autopilot 1223-0807-p11, Opus 5.6, light): the sweep found no route that falls back to the owner's account, so no product code; a test over every route (story/FIX-006, 0c1ebbb8; ten planted faults caught); the full suite is owed."}
+    {"date": "2026-12-23", "event": "FIX-006 todo -> in_progress (autopilot 1223-0807-p11, Opus 5.6, light): the sweep found no route that falls back to the owner's account, so no product code; a test over every route (story/FIX-006, 0c1ebbb8; ten planted faults caught); the full suite is owed."},
+    {"date": "2026-12-23", "event": "CTX-1 todo -> done (autopilot 1223-0826-p12, Sonnet 5.6, light): the square-root reset rule holds in form, the curve is flat at 200K if a reset's re-reading is 62K or less; that figure is unknown, so no replay card yet (B-331). Read-only; Opus-checked."}
   ]
 }

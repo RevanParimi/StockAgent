@@ -436,3 +436,8 @@ paused or removed, they wait with it:
 - **B-330** (23 Dec 2026): a test copy of the autopilot from 19 Dec (`/tmp/ops004-fwslzu4z`, `_run 3 a`, tmux
   `-L ops004-…`) is still running on the box; its own log's last line is 19 Dec 11:25 IST. Seen by `1223-0752-p10`, not
   ended. Promote with the next change to the autopilot's tests: a test ends the runner it starts.
+- **B-331** (23 Dec 2026, CTX-1): where an autopilot phase should hand over depends on `R`, the re-reading a
+  fresh session repeats, and the harness log cannot give it (a proxy says 62K to 93K tokens; at 10K to 62K the
+  200K budget is within 4% of the best, at 80K to 93K it is 14% to 17% over). Measure it read-only from the full
+  transcripts (`autopilot/logs/raw`): in handed-over pairs, which files the second phase read again. At 60K or
+  more, write the replay card; near zero, look at a smaller budget; between, 200K stays. Promote with EFF-50's remaining runs, or at the owner's word.

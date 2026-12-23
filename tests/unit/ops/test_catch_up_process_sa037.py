@@ -103,9 +103,16 @@ def test_a_review_due_while_no_worker_ran_the_work_runs_once_in_the_next_owner(t
         _each_due_time_once(app)
         _no_due_time_twice(app.ticks())
         # The history says the same: the late run under the time it was due.
-        rows = sqlite3.connect(tmp_path / "data" / "telemetry.db").execute(
-            "SELECT scheduled_for FROM job_runs ORDER BY id").fetchall()
-        assert [datetime.fromisoformat(due) for (due,) in rows] == [line.at for line in _of(app, "due")]
+        # A row is written after its review ends, and the reviews go on while
+        # this reads: the rows are the first of the due times, in order.
+        def recorded():
+            return [datetime.fromisoformat(due) for (due,) in sqlite3.connect(
+                tmp_path / "data" / "telemetry.db").execute(
+                    "SELECT scheduled_for FROM job_runs ORDER BY id")]
+
+        _until(lambda: len(recorded()) >= len(ran) + 2, EVERY, "both rows are written")
+        rows = recorded()
+        assert rows == [line.at for line in _of(app, "due")][:len(rows)]
 
 
 def test_a_review_that_the_kill_cut_is_never_run_again(tmp_path):

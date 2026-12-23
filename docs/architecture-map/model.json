@@ -2578,7 +2578,7 @@
     "services/api/routes/ui_data.py",
     "services/clients/llm_client.py"
    ],
-   "lines": 229,
+   "lines": 230,
    "owner": "M1.5",
    "path": "scripts/model_bench.py"
   },
@@ -2629,7 +2629,7 @@
     "scripts/spend_cap.py",
     "services/clients/llm_client.py"
    ],
-   "lines": 252,
+   "lines": 253,
    "owner": "M1.5",
    "path": "scripts/reasoning_bench.py"
   },
@@ -2719,6 +2719,32 @@
    "lines": 110,
    "owner": "M1.5",
    "path": "scripts/spend_cap.py"
+  },
+  {
+   "imports": [
+    "core/config/settings/__init__.py",
+    "core/intelligence/rl/agents/dossier_curator.py",
+    "core/intelligence/rl/workflows/preopen_check.py",
+    "core/ipo/extract.py",
+    "core/ipo/research.py",
+    "scripts/fix042_replay.py",
+    "scripts/model_bench.py",
+    "scripts/role_bench.py",
+    "scripts/spend_cap.py",
+    "services/clients/llm_client.py",
+    "services/data/context/bundle_builder.py",
+    "services/data/fetchers/bhavcopy.py",
+    "services/data/fetchers/news.py",
+    "services/data/fetchers/nse_announcements.py",
+    "src/backend/shared/pipeline/base_orchestrator.py",
+    "src/backend/shared/pipeline/signal_aggregator.py",
+    "src/backend/shared/pipeline/unified_analyst.py",
+    "src/backend/shared/schemas/dossier.py",
+    "src/backend/shared/schemas/pipeline.py"
+   ],
+   "lines": 898,
+   "owner": "M1.5",
+   "path": "scripts/tier_replay.py"
   },
   {
    "imports": [],
@@ -4015,7 +4041,7 @@
    "imports": [
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 1304,
+   "lines": 1305,
    "owner": "M1.3",
    "path": "src/backend/shared/config/settings/base.py"
   },
@@ -6036,6 +6062,7 @@
       "scripts/reasoning_bench.py",
       "scripts/role_bench.py",
       "scripts/role_bench_collect.py",
+      "scripts/tier_replay.py",
       "scripts/spend_cap.py"
      ],
      "id": "M1.5",
@@ -6057,6 +6084,10 @@
         {
          "children": [],
          "text": "own model .. advisor.narrate_model: a purchase's company sentence, the brief's\nwords (empty: reasoning); events.model: event typing (empty: bulk); both\nchosen by scripts/role_bench.py on our own data"
+        },
+        {
+         "children": [],
+         "text": "a tier moves to a new model only on its own calls, by scripts/tier_replay.py"
         }
        ],
        "text": "OpenRouter through one client factory; every call logged (tokens, cost) to telemetry.db"
@@ -6096,6 +6127,7 @@
       "scripts/role_bench.py",
       "scripts/role_bench_collect.py",
       "scripts/spend_cap.py",
+      "scripts/tier_replay.py",
       "services/clients/__init__.py",
       "services/clients/llm_client.py",
       "services/clients/llm_failures.py",
@@ -12174,7 +12206,7 @@
   ]
  },
  "stamp": {
-  "commit": "9870ae30a77f3c9fe2b01c97bc4f9c810dafa099",
+  "commit": "5758df7776b2ad4a83158a20104769829d0776cf",
   "uncommitted_code": true
  },
  "stores": [
@@ -12826,7 +12858,7 @@
    "key": "advisor.min_hold_sessions"
   },
   {
-   "default": "deepseek/deepseek-v4.1-flash-1017",
+   "default": "deepseek/deepseek-v4.1-flash-1214",
    "default_source": "config.yaml",
    "env": null,
    "key": "advisor.narrate_model"
@@ -13205,7 +13237,7 @@
    "key": "events.max_symbols"
   },
   {
-   "default": "deepseek/deepseek-v4.1-flash-1017",
+   "default": "deepseek/deepseek-v4.1-flash-1214",
    "default_source": "config.yaml",
    "env": null,
    "key": "events.model"
@@ -13247,7 +13279,7 @@
    "key": "llm.model_bulk"
   },
   {
-   "default": "deepseek/deepseek-v4.1-flash-1017",
+   "default": "deepseek/deepseek-v4.1-flash-1214",
    "default_source": "config.yaml",
    "env": "LLM_MODEL_FAST",
    "key": "llm.model_fast"

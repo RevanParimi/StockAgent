@@ -2,6 +2,7 @@
 arms, what counts as an unusable answer, and that nothing runs outside the copy.
 No model is called: a stub stands where the OpenAI client is."""
 import json
+import logging
 import sqlite3
 from datetime import date
 from types import SimpleNamespace
@@ -10,6 +11,14 @@ from unittest.mock import patch
 import pytest
 
 from scripts import tier_replay as tr
+
+
+@pytest.fixture(autouse=True)
+def logging_stays_on():
+    """`main` turns logging off for its own process; the next test's must be on."""
+    before = logging.root.manager.disable
+    yield
+    logging.disable(before)
 
 
 class FakeInner:

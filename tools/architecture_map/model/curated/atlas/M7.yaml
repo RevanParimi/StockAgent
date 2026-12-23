@@ -64,7 +64,7 @@ asked:
     at: M7
     q: Has the label that can sell been tested?
     passages:
-      - {text: "Yes, on 153 items labelled before the bench ran. The model in use agreed with 124. It read 3 as high and negative that the labels do not, none of them a routine filing, and missed 1 of the 2 that are.", source: "scripts/role_bench.py::label_counts · KT section 6"}
+      - {text: "Yes, on 153 items labelled before the bench ran. In the bench of 15 Dec the model in use agreed with 134. It read none as high and negative that the labels do not, and missed 1 of the 2 that are.", source: "scripts/role_bench.py::label_counts · KT section 6"}
       - {text: "Those 2 are filings of one event, so they are too few to say how often a real one is missed.", source: "scripts/role_bench.py::label_counts"}
     note: "A change of model changes what the exit rule reads, so the model has its own setting (events.model) and changes only with that bench."
   - id: m7-who-reads

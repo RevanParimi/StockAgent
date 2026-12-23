@@ -294,7 +294,7 @@ only in `search_shadow.jsonl` **[C]** (B-111). Since PR-044 a deep dive's own se
 | `events.model` | typing company filings and news; empty: the bulk tier |
 
 The last two were chosen by `scripts/role_bench.py` on our own data (PR-012, MODEL-1); the fast tier by
-`scripts/tier_replay.py` (MODEL-1), which also kept the bulk tier where it is.
+`scripts/tier_replay.py` (MODEL-1), which also kept the reasoning and bulk tiers where they are.
 
 **Retries stack** (B-105) **[C]**:
 

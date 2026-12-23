@@ -25,6 +25,8 @@ def test_each_role_runs_the_model_its_gate_chose():
     assert settings.LLM_MODEL_FAST == NEW                  # shock check and chat
     assert settings.ADVISOR_NARRATE_MODEL == NEW           # role bench of 15 Dec
     assert settings.EVENTS_MODEL == NEW                    # role bench of 15 Dec
+    # Reasoning failed on the whole chain: 1214's analyst scores lower, so other stocks are bought.
+    assert settings.LLM_MODEL_REASONING == "xiaomi/mimo-v2.6-pro"
     # Bulk failed on the weekly distillation: 1214's answers run past its token limit.
     assert settings.LLM_MODEL_BULK == "deepseek/deepseek-v4-flash"
 

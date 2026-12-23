@@ -25,7 +25,11 @@ llm:
   #               7.5k-in/3k-out analyst call), AA index 46 vs 34 (v4.3.2,
   #               reasoning-on); JSON 6/6, verdict and top drivers correct with
   #               reasoning off. A different vendor from fast, so the chat fallback
-  #               still answers when DeepSeek fails.
+  #               still answers when DeepSeek fails. v4.1-flash-1214 failed its gate
+  #               (MODEL-1, 23 Dec 2026): on stored reports the aggregator was level with
+  #               two mimo runs, but as the analyst it scores most parts lower. Through
+  #               the whole chain on 49 stocks, the model's BUY and the 0.55 floor each
+  #               changed on 17% of stocks against mimo's own 6% (allowed: 5 points more).
   #   bulk      – high-volume json_object scoring, advice narration, IPO extraction:
   #               deepseek/deepseek-v4-flash $0.09/$0.18 per M, 1M ctx, ~15 hosts.
   #               v4.1-flash-1214 failed its gate (MODEL-1, 23 Dec 2026): 28 of 120 company

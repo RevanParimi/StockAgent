@@ -22,7 +22,8 @@ or grade). **Not accepted yet:** StockAgent's full suite has not run; the paper 
 
 ## Tests (each part's test seen to fail first)
 
-- agent-harness: `test_harness30` 8 of 8 (parts 1 to 3).
+- agent-harness: the whole test folder, 1,007 tests OK on the final files (`test_harness30` holds parts 1 to 3);
+  committed and pushed as `6f68b53`.
 - StockAgent, this one file only: `test_phase_brief_token1` 29 of 29 (part 4).
 
 ## Opus check (`checker`, xhigh), with the autopilot packet cut to the story's files

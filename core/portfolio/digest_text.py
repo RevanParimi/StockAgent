@@ -12,6 +12,8 @@ def render_digest_text(digest: dict) -> str:
         if pnl is not None:
             row += f" ({pnl:+.1f}% total P&L)"
         lines.append(row)
+    if (digest.get("loss_limit") or {}).get("text"):     # PR-028
+        lines.append(digest["loss_limit"]["text"])
     for h in digest.get("holdings", []):
         row = f"{h.get('verdict', '?')}: {h.get('symbol', '?')}"
         why = (h.get("plain") or {}).get("why")

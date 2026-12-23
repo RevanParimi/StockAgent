@@ -1802,6 +1802,7 @@
     "core/portfolio/costs.py",
     "core/portfolio/deployment.py",
     "core/portfolio/identity_reconcile.py",
+    "core/portfolio/loss_limit.py",
     "core/portfolio/parking.py",
     "core/portfolio/pricing.py",
     "core/portfolio/promotion.py",
@@ -1812,7 +1813,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 972,
+   "lines": 982,
    "owner": "M5.3",
    "path": "core/portfolio/autopilot.py"
   },
@@ -1899,9 +1900,10 @@
     "core/config/settings/__init__.py",
     "core/intelligence/regime/state.py",
     "core/portfolio/books.py",
+    "core/portfolio/loss_limit.py",
     "core/portfolio/sizing.py"
    ],
-   "lines": 290,
+   "lines": 303,
    "owner": "M5.4",
    "path": "core/portfolio/deployment.py"
   },
@@ -1910,13 +1912,13 @@
     "core/portfolio/advisor.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 107,
+   "lines": 114,
    "owner": "M5.7",
    "path": "core/portfolio/digest.py"
   },
   {
    "imports": [],
-   "lines": 45,
+   "lines": 47,
    "owner": "M5.7",
    "path": "core/portfolio/digest_text.py"
   },
@@ -1966,7 +1968,7 @@
     "services/clients/llm_client.py",
     "services/data/stores/score_store.py"
    ],
-   "lines": 844,
+   "lines": 851,
    "owner": "M5.8",
    "path": "core/portfolio/explain.py"
   },
@@ -1993,6 +1995,17 @@
    "lines": 298,
    "owner": "M5.6",
    "path": "core/portfolio/identity_reconcile.py"
+  },
+  {
+   "imports": [
+    "core/portfolio/parking.py",
+    "core/portfolio/plain_words.py",
+    "core/portfolio/results.py",
+    "core/portfolio/sizing.py"
+   ],
+   "lines": 360,
+   "owner": "M5.4",
+   "path": "core/portfolio/loss_limit.py"
   },
   {
    "imports": [
@@ -2062,6 +2075,7 @@
     "core/portfolio/explain.py",
     "core/portfolio/guest_reads.py",
     "core/portfolio/identity_reconcile.py",
+    "core/portfolio/loss_limit.py",
     "core/portfolio/narrator.py",
     "core/portfolio/parking.py",
     "core/portfolio/pricing.py",
@@ -2077,7 +2091,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 758,
+   "lines": 768,
    "owner": "M5.1",
    "path": "core/portfolio/pipeline.py"
   },
@@ -2148,8 +2162,10 @@
     "core/portfolio/active_share.py",
     "core/portfolio/advisor.py",
     "core/portfolio/corp_actions.py",
+    "core/portfolio/deployment.py",
     "core/portfolio/executable.py",
     "core/portfolio/exit_shadow.py",
+    "core/portfolio/loss_limit.py",
     "core/portfolio/parking.py",
     "core/portfolio/pricing.py",
     "core/portfolio/refusal_cost.py",
@@ -2160,7 +2176,7 @@
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py"
    ],
-   "lines": 1744,
+   "lines": 1767,
    "owner": "M5.7",
    "path": "core/portfolio/results.py"
   },
@@ -3968,7 +3984,7 @@
    "imports": [
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 1288,
+   "lines": 1291,
    "owner": "M1.3",
    "path": "src/backend/shared/config/settings/base.py"
   },
@@ -8376,7 +8392,9 @@
       "core/portfolio/parking.py::fund",
       "core/portfolio/active_share.py::step",
       "core/portfolio/active_share.py::write_day",
-      "core/portfolio/together.py::write_day"
+      "core/portfolio/together.py::write_day",
+      "core/portfolio/loss_limit.py::walk",
+      "core/portfolio/loss_limit.py::for_run"
      ],
      "config": [
       "autopilot.deploy_idle_cash",
@@ -8389,7 +8407,8 @@
       "portfolio.park_idle_cash_in_index",
       "portfolio.overrides.primary.park_idle_cash_in_index",
       "portfolio.park_min_trade_inr",
-      "portfolio.active_share_shadow"
+      "portfolio.active_share_shadow",
+      "autopilot.loss_limit_pct"
      ],
      "files": [
       "core/portfolio/sizing.py",
@@ -8397,6 +8416,7 @@
       "core/portfolio/parking.py",
       "core/portfolio/active_share.py",
       "core/portfolio/together.py",
+      "core/portfolio/loss_limit.py",
       "core/portfolio/costs.py"
      ],
      "id": "M5.4",
@@ -8521,6 +8541,32 @@
        "text": "Holdings that move together (PR-027; recorded only, no rule acts)"
       },
       {
+       "children": [
+        {
+         "children": [],
+         "text": "before the day's trades: the book's fall from its highest value, deposits,\nwithdrawals and holdings added without cash left out"
+        },
+        {
+         "children": [],
+         "kind": "decision",
+         "text": "the fall reaches the limit ─► stopped, until half of it is recovered AND\nthe book is less than the limit below its peak",
+         "then": true
+        },
+        {
+         "children": [],
+         "text": "on and stopped ─► no new position opens; sales, switches, top-ups and the\nindex parking go on | off ─► the digest and the weekly scorecard say what\n10% would have done",
+         "then": true
+        },
+        {
+         "children": [],
+         "ends": true,
+         "kind": "decision",
+         "text": "the fall cannot be read ─► off: no line | on: no new position"
+        }
+       ],
+       "text": "The loss limit (PR-028; autopilot.loss_limit_pct, 0 = off, 10% recorded)"
+      },
+      {
        "children": [],
        "text": "Sizing: every weight is a share of TOTAL equity (holdings at market + the\nparked units + cash)"
       },
@@ -8534,11 +8580,12 @@
       "core/portfolio/active_share.py",
       "core/portfolio/costs.py",
       "core/portfolio/deployment.py",
+      "core/portfolio/loss_limit.py",
       "core/portfolio/parking.py",
       "core/portfolio/sizing.py",
       "core/portfolio/together.py"
      ],
-     "summary": "sizing, deployment, idle cash in the index, the active share (shadow), holdings that move together (recorded), costs"
+     "summary": "sizing, deployment, idle cash in the index, the active share (shadow), holdings that move together (recorded), the loss limit (off), costs"
     },
     {
      "code": [
@@ -12049,7 +12096,7 @@
   ]
  },
  "stamp": {
-  "commit": "a7deeb5cc8e4a46b996d8d6b68a2d234e194f4df",
+  "commit": "39e79be335870f1e0b37c24bd9d7ea81516a8f50",
   "uncommitted_code": true
  },
  "stores": [
@@ -12855,6 +12902,12 @@
    "default_source": "config.yaml",
    "env": "AUTOPILOT_ENABLED",
    "key": "autopilot.enabled"
+  },
+  {
+   "default": 0,
+   "default_source": "config.yaml",
+   "env": null,
+   "key": "autopilot.loss_limit_pct"
   },
   {
    "default": 10000.0,

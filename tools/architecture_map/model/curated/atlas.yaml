@@ -88,6 +88,7 @@ money:
     - {group: size, part: M5.4, line: "Idle cash in the index"}
     - {group: size, part: M5.4, line: "The active share"}
     - {group: size, part: M5.4, line: "Holdings that move together"}
+    - {group: size, part: M5.4, line: "The loss limit"}
     - {group: size, part: M5.4, line: "Sizing:"}
     - {group: size, part: M5.4, line: "Costs:"}
     - {group: books, part: M2.1, line: "the two closes"}

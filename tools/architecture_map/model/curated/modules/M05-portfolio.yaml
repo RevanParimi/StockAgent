@@ -138,24 +138,26 @@ submodules:
           a new holding joins it
   - id: M5.4
     name: Money rules
-    summary: sizing, deployment, idle cash in the index, the active share (shadow), holdings that move together (recorded), costs
+    summary: sizing, deployment, idle cash in the index, the active share (shadow), holdings that move together (recorded), the loss limit (off), costs
     files:
       - core/portfolio/sizing.py
       - core/portfolio/deployment.py
       - core/portfolio/parking.py
       - core/portfolio/active_share.py
       - core/portfolio/together.py
+      - core/portfolio/loss_limit.py
       - core/portfolio/costs.py
     code: ["core/portfolio/sizing.py::surveillance_issue", "core/portfolio/deployment.py::run_record",
            "core/portfolio/parking.py::rebalance", "core/portfolio/parking.py::fund",
            "core/portfolio/active_share.py::step", "core/portfolio/active_share.py::write_day",
-           "core/portfolio/together.py::write_day"]
+           "core/portfolio/together.py::write_day", "core/portfolio/loss_limit.py::walk",
+           "core/portfolio/loss_limit.py::for_run"]
     config: [autopilot.deploy_idle_cash, portfolio.overrides.primary.deploy_idle_cash,
              autopilot.deploy_max_new_per_day, autopilot.deploy_target_invested_pct,
              portfolio.target_holdings, portfolio.max_holdings, portfolio.min_holdings,
              portfolio.park_idle_cash_in_index,
              portfolio.overrides.primary.park_idle_cash_in_index, portfolio.park_min_trade_inr,
-             portfolio.active_share_shadow]
+             portfolio.active_share_shadow, autopilot.loss_limit_pct]
     logic: |
       Deployment (idle cash ─► new positions)
         target invested share from the sticky regime: calm 80% | RISK_OFF 50% |
@@ -194,6 +196,15 @@ submodules:
         | correlation is 0.5 or more; the book's move for a 1% NIFTY 50 move
         > each buy candidate: would its group pass 40% of total equity?
         > one row a review day; the weekly scorecard shows two lines
+      The loss limit (PR-028; autopilot.loss_limit_pct, 0 = off, 10% recorded)
+        before the day's trades: the book's fall from its highest value, deposits,
+        | withdrawals and holdings added without cash left out
+        > ? the fall reaches the limit ─► stopped, until half of it is recovered AND
+        | the book is less than the limit below its peak
+        > on and stopped ─► no new position opens; sales, switches, top-ups and the
+        | index parking go on | off ─► the digest and the weekly scorecard say what
+        | 10% would have done
+        ?! the fall cannot be read ─► off: no line | on: no new position
       Sizing: every weight is a share of TOTAL equity (holdings at market + the
       | parked units + cash)
       Costs: dated rates in config.yaml; older rows without costs are estimated and

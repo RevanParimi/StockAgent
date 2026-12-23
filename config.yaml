@@ -688,8 +688,8 @@ portfolio:
   # weekly scorecard shows what the book would have held. Off stops the rows.
   active_share_shadow: true
   # Per portfolio (user id): any of the three keys above, deploy_idle_cash,
-  # park_idle_cash_in_index, and deploy_target_invested_pct, whose regimes
-  # replace those it names.
+  # park_idle_cash_in_index, loss_limit_pct, and deploy_target_invested_pct,
+  # whose regimes replace those it names.
   # Example: {primary: {deploy_idle_cash: true}} switches deployment on for
   # one portfolio only.
   # primary is the owner's paper portfolio (the first signup takes that id).
@@ -725,6 +725,13 @@ autopilot:
     OVERSOLD: 80
     RISK_OFF: 50
     MACRO_CRISIS: 0              # no new positions: cash is held on purpose
+  # PR-028: the whole book's loss limit. A number from 1 to 99: from the day the
+  # book is that many percent below its highest value (deposits aside) no new
+  # position opens, until it has recovered half of the fall. Nothing is sold by it.
+  # 0 = off: the digest and the weekly scorecard record what 10 would have done.
+  # Per portfolio: portfolio.overrides.<id>.loss_limit_pct. The owner switches it
+  # on after 8 weeks of the record (core/portfolio/loss_limit.py).
+  loss_limit_pct: 0
 
 advisor:
   enabled: true

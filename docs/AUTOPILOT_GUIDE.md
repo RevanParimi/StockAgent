@@ -695,6 +695,42 @@ flagged buys' results beside the unflagged ones.
 flagged. A candidate asking for ₹1,10,000 would make it 41%: flagged.
 (`test_together_pr027.py`.)
 
+### The loss limit (PR-028)
+
+[loss_limit.py](../core/portfolio/loss_limit.py). Each stock has its own stop;
+this watches the whole book. **Off by default, and then only recorded:** each
+review day the digest says how far the book is below its highest value and
+whether a 10% limit would have stopped that day's new positions.
+
+- **The fall:** the book's value from one valuation to the next, less the money
+  that arrived, chained from the first one. A deposit, a withdrawal or a holding
+  added without cash is neither a rise nor a fall. A day whose arriving money
+  cannot be valued counts as no move and is named (`unread`).
+- **Stopped** from the day the fall reaches the limit. Buying starts again when
+  half of the fall is recovered **and** the book is less than the limit below its
+  peak (the two differ only after a fall of over twice the limit), or at a new
+  high. A second stop counts its own fall, so a book at the limit does not start
+  and stop each day.
+- **Switched on** (`loss_limit_pct`, a number from 1 to 99; section 13), a
+  stopped day opens no new position, as a MACRO_CRISIS day does; the run's record
+  and the digest say why. A reading that fails also opens none. A value that is
+  no such number acts as 10 and is logged as an error.
+- **What it never does:** sell, or refuse a sale. A switch's purchase and a
+  top-up go on. So does parking in the index: in a calm market a stopped book's
+  idle cash is still held in NIFTYBEES.
+- **When it is read:** at the review session's closes, before the day's trades.
+  Nothing is stored; it is worked out from `value_history.jsonl` each time.
+- **The weekly scorecard's** line "Below its highest value" says the fall, the
+  deepest so far and, since the start, the review days the limit covers and the
+  idle-cash purchases made on them.
+
+Switching it on needs the owner's word, after 8 weeks of the record.
+
+**Example.** The book peaks at ₹11,00,000 on 3 Feb and falls to ₹9,90,000: "book
+10.0% below its peak of 3 Feb: no new positions". At ₹10,44,000 it is still
+stopped; at ₹10,45,000 half of the ₹1,10,000 is back and it may buy again.
+(`test_loss_limit_pr028.py`.)
+
 ## 8. Idempotency, locking and crash safety
 
 **Gating.** The autopilot does nothing unless all three hold:
@@ -1001,7 +1037,8 @@ give it envelopes, reviews and a dossier.
 | `AUTOPILOT_DEPLOY_MAX_NEW_PER_DAY` (`autopilot.deploy_max_new_per_day`) | 5 | New positions a day |
 | `AUTOPILOT_DEPLOY_TARGET_PCT` (`autopilot.deploy_target_invested_pct`) | NORMAL, RISK_ON, MOMENTUM_EXTENDED, OVERSOLD 80 · RISK_OFF 50 · MACRO_CRISIS 0 | Target share of total equity in stocks, by sticky regime; a label not listed opens nothing |
 | `PORTFOLIO_MIN_HOLDINGS`, `PORTFOLIO_TARGET_HOLDINGS`, `PORTFOLIO_MAX_HOLDINGS` (`portfolio.min_holdings`, `.target_holdings`, `.max_holdings`) | 20, 25, 30 | A soft minimum in calm regimes (reported, never forces a buy); sets a new position's size (the NORMAL share of equity ÷ it); the most ever held |
-| `PORTFOLIO_OVERRIDES` (`portfolio.overrides`) | `{primary: {deploy_idle_cash: true, park_idle_cash_in_index: true}}` | Per portfolio (user id): any of the three keys above, `deploy_idle_cash`, `park_idle_cash_in_index`, and `deploy_target_invested_pct`, whose regimes replace those it names |
+| `PORTFOLIO_OVERRIDES` (`portfolio.overrides`) | `{primary: {deploy_idle_cash: true, park_idle_cash_in_index: true}}` | Per portfolio (user id): any of the three keys above, `deploy_idle_cash`, `park_idle_cash_in_index`, `loss_limit_pct`, and `deploy_target_invested_pct`, whose regimes replace those it names |
+| `AUTOPILOT_LOSS_LIMIT_PCT` (`autopilot.loss_limit_pct`) | 0 | The fall from the book's highest value, in percent, at which no new position opens; 0 = off, 10 is recorded (section 7, PR-028) |
 | `PORTFOLIO_PARK_IDLE_CASH_IN_INDEX` (`portfolio.park_idle_cash_in_index`) | false | Idle cash above the floor held in NIFTYBEES (section 7, FLOOR-1) |
 | `PORTFOLIO_PARK_MIN_TRADE_INR` (`portfolio.park_min_trade_inr`) | 25000 | The least index purchase or partial sale |
 | `PORTFOLIO_ACTIVE_SHARE_SHADOW` (`portfolio.active_share_shadow`) | true | The active-share rule's daily shadow row for a portfolio that parks its idle cash; trades nothing (section 7, FLOOR-2) |

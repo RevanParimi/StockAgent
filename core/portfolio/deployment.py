@@ -46,6 +46,11 @@ target. At ₹1,100 it is 290 shares, ₹3,19,000; twenty-five come to ₹79.75 
 past the day's limit; otherwise while invested is below the target. A buy
 therefore passes the target by at most one position, in every regime.
 
+**The loss limit (PR-028; off by default).** With `loss_limit_pct` set, no
+position opens from the day the book is that far below its highest value until
+it has recovered half of the fall (core/portfolio/loss_limit.py). It closes the
+day's target as a crisis does; nothing is sold by it.
+
 **The soft minimum.** `portfolio.min_holdings` is an aim in calm regimes, never
 a reason to buy: the record says when it is not met and why ("8 holdings, below
 the 10 aimed for: only 8 qualifying ideas"; "9 holdings, below the 10 aimed for:
@@ -62,7 +67,7 @@ from dataclasses import dataclass
 from datetime import date
 
 from core.config import settings
-from core.portfolio import books
+from core.portfolio import books, loss_limit
 from core.portfolio.sizing import inr
 
 logger = logging.getLogger(__name__)
@@ -96,6 +101,8 @@ class Breadth:
     target_holdings: int
     max_holdings: int
     shares: dict[str, float]    # target invested share of equity, by regime label
+    loss_limit_pct: float = 0.0  # PR-028: the fall from the peak that stops new positions; 0 = off
+    loss_limit_error: str = ""  # what is wrong with the setting, "" when nothing is
 
     def position_inr(self, equity: float) -> float:
         """What one new position asks for at `equity`: the NORMAL share of it
@@ -116,6 +123,8 @@ def breadth(user_id: str) -> Breadth:
         value = own.get(key) if isinstance(own, dict) else None
         return default if value is None else value
 
+    limit_pct, limit_error = loss_limit.limit(
+        pick("loss_limit_pct", settings.AUTOPILOT_LOSS_LIMIT_PCT))
     b = Breadth(
         deploy=bool(pick("deploy_idle_cash", settings.AUTOPILOT_DEPLOY_IDLE_CASH)),
         min_holdings=int(pick("min_holdings", settings.PORTFOLIO_MIN_HOLDINGS)),
@@ -124,6 +133,7 @@ def breadth(user_id: str) -> Breadth:
         shares={**settings.AUTOPILOT_DEPLOY_TARGET_PCT,
                 **{str(k).strip().upper(): float(v)
                    for k, v in (pick("deploy_target_invested_pct", {}) or {}).items()}},
+        loss_limit_pct=limit_pct, loss_limit_error=limit_error,
     )
     if not b.min_holdings <= b.target_holdings <= b.max_holdings:
         logger.warning("[deployment] %s: holdings settings out of order (min %d, target %d, "
@@ -166,10 +176,11 @@ class Target:
 
 
 def target(regime: str | None, equity: float, b: Breadth, floor_cash: float,
-           gap: str = "") -> Target:
+           gap: str = "", loss: str = "") -> Target:
     """What deployment works toward today, at `equity` (total equity): the
     regime's share, within equity less the cash floor. `gap` says why there
-    is no `regime` (`regime_gap`)."""
+    is no `regime` (`regime_gap`); `loss` why the loss limit opens nothing
+    (`loss_limit.stop_words`, PR-028), "" when it does not."""
     if not regime:
         return Target(None, None, 0.0, 0,
                       f"{gap or 'no market regime recorded for the review day'}; "
@@ -181,6 +192,8 @@ def target(regime: str | None, equity: float, b: Breadth, floor_cash: float,
     if share <= 0:
         return Target(regime, float(share), 0.0, 0,
                       f"market regime {regime}: no new positions, cash held on purpose")
+    if loss:
+        return Target(regime, float(share), 0.0, 0, loss)
     want = min(share / 100.0 * equity, max(0.0, equity - floor_cash))
     return Target(regime, float(share), want, b.min_holdings if regime in CALM else 0, "")
 

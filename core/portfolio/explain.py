@@ -672,6 +672,13 @@ _STOPS = (
      "was bought.", _MARKET_WRONG),
     ("no target set", "No goal is set for the market's current condition, so no new stock was "
      "bought.", _MARKET_WRONG),
+    # PR-028: the loss limit's own words (loss_limit._row, UNREAD_WHY).
+    ("below its peak", "The portfolio has fallen too far below its highest value, so no new "
+     "stock was bought.", "We buy new stocks again once it has won back at least half of that "
+     "fall."),
+    ("fall from its peak", "We could not work out how far the portfolio has fallen, so no new "
+     "stock was bought.", "We buy again once that can be worked out and an idea passes every "
+     "check."),
     ("regime", "We could not read the market's condition for the day, so no new stock was "
      "bought.", _MARKET_WRONG),
     ("cash floor", "No money was free beyond the cash we keep aside.",

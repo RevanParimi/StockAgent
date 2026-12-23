@@ -7,11 +7,13 @@
   `story/HARNESS-30`. Documents wait for code; the check runs beside the suite; no phase watches a run.
 - **FIX-006 in progress** (23 Dec, `1223-0807-p11`; [receipt](evidence/FIX-006.md), [resume](evidence/FIX-006-resume.md)): no route
   can fall back to your account, so nothing to fix; a test now holds that for every route. On `story/FIX-006`; **its suite is owed**, one run with HARNESS-30's.
-- **PR-028 accepted** (23 Dec, `1223-0708-p8`; [review](evidence/PR-028-review.md)), merged as `19cc9944`; **push pending** (00:10). A loss limit for the
-  whole book, **off**: each digest says how far the book is below its highest value (4.8% on 21 Dec, its deepest; no limit from 5% to 15% would have
-  acted). Before you switch it on: a stopped book's idle cash still goes into the index fund. Watches `PR-028-W1` (27 Dec), `PR-028-R1` (8 weeks, then you).
 - **Pushed 23 Dec:** 01:14 (FIX-070, FIX-071) and 04:18 (`cbbb1f5`, PR-027): CI green, Railway SUCCESS, `/health` ok at 05:10.
   05:09 and 06:01 (`39e79be`, records only): CI green, Railway SUCCESS, `/health` ok at 06:50.
+- **Push pending (00:10):** PR-028, accepted (a loss limit for the whole book, **off**; watches `PR-028-W1` 27 Dec,
+  `PR-028-R1` 8 weeks; before you switch it on: a stopped book's idle cash still goes into the index fund), and a
+  one-line fix to a test of it that failed about 1 run in 10.
+- **HARNESS-6 done** (23 Dec, [receipt](evidence/HARNESS-6.md)): the push gate now holds an unproven feature as it
+  holds an unproven fix.
 - **PAPER-2 in progress** ([receipt](evidence/PAPER-2.md), [resume](evidence/PAPER-2-resume.md)): 29 of 40 pilot reviews at
   07:50, running by themselves; the judging and report follow by themselves (`~/work/q/s.report`). Then a phase fills
   amendment 2 and asks you to post it. Run's registered end **11 Jan**. [PAPER-4](evidence/PAPER-4.md)'s draft waits for your read.
@@ -19,7 +21,7 @@
   on **Sat 26 Dec 12:30** the deals are fresh or you are told. Watches `FIX-070-W1`, `FIX-071-W1`, read together.
 - **Your order of 23 Dec is in STATE** (until 24 Dec 06:30): the paper and HARNESS-30's suite whenever they can run; then
   **PR-044**, **MODEL-1**, CTX-1, HARNESS-6, 9, 24, 25, PR-020, then the rest. **CTX-1 done** ([receipt](evidence/CTX-1.md)): keep
-  the 200K hand-over; how much a fresh session re-reads decides it and is not measured (B-331). On account b: next HARNESS-6. The autopilot moves to account a at 34 finished reviews.
+  the 200K hand-over; how much a fresh session re-reads decides it and is not measured (B-331). The autopilot moved to account a (34 reviews at 08:53): next **PR-044**.
   **HARNESS-29** runs in its own sessions on a, blocked here until 06:30 on the 24th.
 - **HARNESS-27 stopped at its first gate, nothing built** ([receipt](evidence/HARNESS-27.md)): one filing note would save
   1.3% of phase cost by the rule written first, about 3.5 to 5% counting the receipt too (borderline, lower lately).

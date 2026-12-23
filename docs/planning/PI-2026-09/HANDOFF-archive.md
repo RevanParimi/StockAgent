@@ -7,6 +7,10 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+- **PR-028 accepted** (23 Dec, `1223-0708-p8`; [review](evidence/PR-028-review.md)), merged as `19cc9944`; **push pending** (00:10). A loss limit for the
+  whole book, **off**: each digest says how far the book is below its highest value (4.8% on 21 Dec, its deepest; no limit from 5% to 15% would have
+  acted). Before you switch it on: a stopped book's idle cash still goes into the index fund. Watches `PR-028-W1` (27 Dec), `PR-028-R1` (8 weeks, then you).
+
 ## Moved from "Now", 23 Dec 2026 (autopilot 1223-0752-p10)
 
 - **FIX-070 accepted** (22 Dec, `1222-0811-p9`; [review](evidence/FIX-070-review.md)), merged as `16a4f066`; **live**

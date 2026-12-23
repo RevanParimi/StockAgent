@@ -441,3 +441,6 @@ paused or removed, they wait with it:
   200K budget is within 4% of the best, at 80K to 93K it is 14% to 17% over). Measure it read-only from the full
   transcripts (`autopilot/logs/raw`): in handed-over pairs, which files the second phase read again. At 60K or
   more, write the replay card; near zero, look at a smaller budget; between, 200K stays. Promote with EFF-50's remaining runs, or at the owner's word.
+- **B-332** (23 Dec 2026, HARNESS-6's check): the proof's fix rule treats `config/` as product, so a records-only
+  commit that names a fix ("docs: FIX-015-W1 read passed", only `config/milestones.yaml`) is held as an unproven
+  fix and holds every push until reworded. Older than HARNESS-6. Let a fix group of registers only through.

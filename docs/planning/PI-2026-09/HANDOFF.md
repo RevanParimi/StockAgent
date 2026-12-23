@@ -2,8 +2,8 @@
 
 ## Now
 
-- **SA-037 awaits its fresh review** (decision path; [receipt](evidence/SA-037-implementation.md), "Phase 6"): built and tested on its branch
-  (`c83d039e`), not on main. A job missed while the app was away runs once if not too late, else you are told.
+- **SA-037: fresh review begun, no verdict** (decision path; [notes](evidence/SA-037-review.md)): one small fault so far; a new session finishes. On its
+  branch (`c83d039e`), not on main. A job missed while the app was away runs once if not too late, else you are told.
 - **SA-029 accepted** (23 Dec; [review](evidence/SA-029-review.md)), merged as `82d04d7c`, **push pending**: if the worker that runs the jobs
   dies, the other takes over in about 5 seconds and you are told. Watches `SA-029-W1` (after the deploy), `SA-029-W2`.
 - **MODEL-1 accepted** (23 Dec; [review](evidence/MODEL-1-review.md)), merged as `0dbd8644`, **push pending**: the chat, pre-open check, brief,

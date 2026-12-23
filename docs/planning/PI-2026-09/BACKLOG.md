@@ -465,3 +465,7 @@ paused or removed, they wait with it:
   so the whole chain changed on 17% of 49 stocks against 6%. It is as steady with itself as mimo (6%) and answers in about a third of the
   time. Two ways on, each a card with its rule written first: the aggregator alone on 1214 (a setting of its own), or 1214 as analyst with
   the bounds and the 0.55 floor set again for its scale. **Trigger:** the owner's word, or the next reasoning candidate.
+- **B-338** (23 Dec 2026, MODEL-1's review): `config/decision_changes.yaml`, the dated list behind the Portfolio marks and "before vs after", lacks
+  accepted changes. PR-044 needs a line (26 Dec, or its first Saturday live); FIX-071, FIX-065, FIX-036, FIX-034 and FIX-014 are to be judged by
+  the file's own rule. Add with it to the note above `events.model` in `config.yaml` that the model misses 1 of the 2 true high negative filings.
+  **Trigger:** the next change of either file, or the next decision-path story accepted.

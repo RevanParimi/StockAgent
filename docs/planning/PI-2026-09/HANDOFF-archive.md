@@ -7,6 +7,14 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved from "Now", 23 Dec 2026 (autopilot 1223-1609-p3)
+
+- **HARNESS-30 and FIX-006 done** (23 Dec, `1223-1040-p6`; [030](evidence/HARNESS-30.md), [006](evidence/FIX-006.md)):
+  documents wait for code, the check runs beside the suite, no phase watches a run (watch `HARNESS-30-W1`, 30 Dec);
+  no route can fall back to your account, and a test now holds that.
+  **MODEL-1** is judged ([receipt](evidence/MODEL-1.md)): the chat, pre-open check, brief, purchase sentence and filings move to
+  1214; the analyst and verdict stay on mimo, bulk on v4-flash. Suite passed; next: its fresh review (`story/MODEL-1`).
+
 ## Moved from "Now", 23 Dec 2026 (autopilot 1223-1233-p8)
 
 - **PR-044 built, waits for its fresh review** (23 Dec, `1223-1141-p7`; [receipt](evidence/PR-044.md), resume (removed)):

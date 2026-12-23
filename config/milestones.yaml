@@ -922,6 +922,16 @@ watches:
     deadline: 2027-05-03
     action: "STATE pending_production_checks, row PR-044-R1, has the check and the pass rule."
 
+  - id: MODEL-1-W1
+    story: MODEL-1
+    title: "Chat, pre-open check, brief, purchase sentence and filings on V4.1 Flash 1214: failures, and what the filings were read as"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-23
+    due: 2026-12-30
+    deadline: 2027-01-06
+    action: "STATE pending_production_checks, row MODEL-1-W1, has the check and the pass rule."
+
   - id: PR-028-W1
     story: PR-028
     title: "Each review day's digest says how far the book is below its highest value, and the Sunday scorecard shows the line"

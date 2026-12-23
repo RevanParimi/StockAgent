@@ -1,22 +1,22 @@
-# PR-044 resume (autopilot 1223-0955-p1, 23 Dec 10:00 IST)
+# PR-044 resume (autopilot 1223-1002-p2, 23 Dec 10:10 IST)
 
-**Done:** the design only. [PR-044.md](PR-044.md) holds the figures, the decisions, the rule fixed before any data and
-the build sheet (10 steps). No code, no branch, no test yet. Failing tests: none.
+**Done:** the design, and the tests, parked as `6ea83050` on `story/PR-044`. No product code. [PR-044.md](PR-044.md): the
+build sheet (10 steps), then "Phase 2" (7 additions, and every name the tests fix).
 
-**Decisions not to reopen:** strong dates only, 30 days; 6 items x 1,000 characters, block 5,000, outside the bundle's
-cap; the section's status stays Serper's; half the dives are a control group (MODEL-1 would spoil a plain before and
-after); one Exa call a dive; on at deploy after the fresh review.
+**Failing:** all of `tests/unit/test_second_search_pr044.py` (the import; none has run, so one may itself be wrong).
 
-**Next step:** `git switch -c story/PR-044`, then build steps 1 to 10 in order, tests first. Step 1 drops Parallel from
-`search_shadow.engines`. Commits led by `PR-044`, `autopilot.sh proof main..HEAD`.
-The full suite waits for `flock -n ~/work/q/l true`; until then park the code as a commit on the branch. Ends at
-`review_required`.
+**Decisions not to reopen:** the receipt's two lists. Half the dives are a control; one Exa call a dive.
 
-**Files (lines on b6579df3):**
-- `services/data/fetchers/search_shadow.py`: `search_web` 311-370, `reserve_call` 401-428, `record_shadow` 460-503
-- `services/data/context/bundle_builder.py`: bundle 187-240, `_fetch_company_news` 310, `build_sector_bundle` 619
-- `src/backend/shared/pipeline/base_orchestrator.py`: resets 98 and 127, `analyse` 198, `_run_unified` 652
-- `core/discovery/deep_dive.py`: 215-270; `core/discovery/dive_record.py`: `_dive_row` 105
-- `core/discovery/__init__.py`: 223-250; `src/backend/shared/schemas/discovery.py`: 61
-- `core/audit/idea_lanes.py`: `dive_calls` 352; `core/audit/ideas.py`: 87-150, 210; `core/audit/report.py`: 97, 212
-- `tests/unit/test_search_shadow_pr043.py`: `_bundle` 467 and `TestAnalysisPath` 504 are the patterns to copy
+**Next step:** `git switch story/PR-044 && git rebase main`, then build steps 1 to 8 in order; run the new tests with
+`test_search_shadow_pr043.py`, `test_bundle_builder.py`, `test_idea_lanes_pr017.py`, `test_discovery_deep_dive.py`. Then
+step 10 (documents, map). Then `autopilot.sh proof main..HEAD` and the full suite once `flock -n ~/work/q/l true`
+succeeds; until then park the code on the branch. Ends at `review_required`.
+
+**Read only these parts** (the last two phases spent their budget on whole files; lines on 50cfe46c):
+- `services/data/fetchers/search_shadow.py` 311-370, 401-428, 460-503
+- `services/data/context/bundle_builder.py` 187-240, 619-690
+- `src/backend/shared/pipeline/base_orchestrator.py` 98-105, 127-130, 198-230, 652-680
+- `core/discovery/deep_dive.py` 205-270; `core/discovery/dive_record.py` 105-175; `core/discovery/__init__.py` 211-240
+- `core/discovery/bare_judge.py` `evidence_text`; `src/backend/shared/schemas/discovery.py` 61-85
+- `core/audit/idea_lanes.py` 352-372; `core/audit/ideas.py` 58-155; `core/audit/report.py` `_ideas`, 280-290
+- `config.yaml` 133-148, 842; `settings/base.py` 1041

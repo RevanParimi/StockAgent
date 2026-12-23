@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "PAPER-2",
-  "next_task": "PAPER-2",
-  "next_phase": "PAPER-2 first (in_progress; evidence/PAPER-2-resume.md): the pilot reviews run by themselves (tmux -L replay, q1; 23 of 40 pilot reviews recorded at 06:48); check the driver goes on after 06:20, score after 40. Then PR-028's fresh review (decision path): branch story/PR-028, e233e0ee, full suite green, off by default; the reviewer reads the diff and code itself. Both pushes of 23 Dec morning are read: green. Watches FIX-070-W1, FIX-071-W1, PR-027-W1. HANDOFF Now.",
+  "active_task": "PR-028",
+  "next_task": "PR-028",
+  "next_phase": "PR-028's fresh review (decision path): branch story/PR-028, e233e0ee; read the diff and code itself. The paper reviews hold the suite lock until about 09:30 IST (guarded suite refuses, exit 6). PAPER-2 needs no phase until then: tmux -L replay q2 runs void, re-run, judge, report after the driver ends; then fill amendment 2 from ~/work/q/s.report (evidence/PAPER-2-resume.md). Push pending: 00:10 window. HANDOFF Now.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "PR-027-W1", "story": "PR-027", "due_ist": "after the first Sunday scorecard that follows the deploy carrying PR-027: Sun 27 Dec 2026 from 18:00 if it deploys on 23 Dec; deadline Mon 4 Jan 2027", "status": "pending", "check": "Read-only (evidence/PR-027-implementation.md, 'Production verification'): the primary's holdings_together.jsonl, the portfolio_pipeline log and the week's scorecard. Pass: one row per review day since the deploy, checks empty (or only named price gaps), book.measured near the holdings held, nifty_move a number, and the scorecard shows 'Moving together' and 'Moves with the Nifty'. Fail: no row, or 'holdings-together record failed' in the logs.", "trigger": "The first continue after Sun 27 Dec 2026 18:00 IST.", "record_in": "docs/planning/PI-2026-09/evidence/PR-027-implementation.md and STATE/HANDOFF"},
@@ -2686,6 +2686,30 @@
         "evidence": "Box tooling; nothing deploys."
       },
       "blocked_reason": "Not before EFF-50 is done (the owner, 22 Dec 2026). The pass rule and the cost estimate go to the owner before any paid run."
+    },
+    {
+      "id": "HARNESS-29",
+      "title": "Several autopilots that work together: deep research, no code",
+      "story": "docs/planning/PI-2026-09/stories/HARNESS-29.md",
+      "sprint": "routed",
+      "points": 5,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 23 Dec 2026: research only, deep, after EFF-50, HARNESS-23 and MODEL-2. Filed by autopilot 1223-0650-p7.",
+      "depends_on": [
+        "EFF-50"
+      ],
+      "lane": "decision path: deep research, no code; fresh-session review",
+      "review_lane": "decision path: R6 is a fresh-session review by a session that wrote none of it",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "Research and documents only; nothing deploys."
+      },
+      "blocked_reason": null
     },
     {
       "id": "PR-027",
@@ -7125,6 +7149,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-23", "event": "PAPER-2 (autopilot 1223-0650-p7, Sonnet 5.6, light): the scoring runner and blind judge built (paper/experiment, outside git), Opus-checked twice; P07-C was steered by a usage limit and will be run again; scoring queued behind the running reviews (24 of 40 at 07:06). HARNESS-29 filed from the inbox."},
     {"date": "2026-12-23", "event": "PR-028 (autopilot 1223-0601-p6): finished and self-reviewed (3 findings fixed, tests first), documents, map, evidence for X (deepest fall 4.77% in 110 review days: no limit from 5 to 15% would have acted), full suite green; branch story/PR-028 e233e0ee, review_required. PAPER-2 back to in_progress: it goes first after 06:20."},
     {"date": "2026-12-23", "event": "PR-028 (autopilot 1223-0509-p5): code and 49 tests written, uncommitted; handed over at the context budget; documents, map, evidence for X, the full suite and the commit are owed."},
     {"date": "2026-12-23", "event": "PR-028 (autopilot 1223-0418-p4): in progress; the design is settled in its receipt (build sheet), no product code written; handed over at the context budget."},

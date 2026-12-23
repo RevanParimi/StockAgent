@@ -124,3 +124,28 @@ of 20 controls are touched). **For PAPER-3:** killed reviews' costs are now ledg
 **Found:** no runner exists for the blind judge (`expt.judge_prompt` only), and the pilot's "each scored" needs one. Review rows carry no `kind`: count them by `arm`.
 
 **Beside it, at the owner's word:** a read-only bug hunt on account a (B-314).
+
+## Phase 8 (autopilot `1223-0650-p7`, Sonnet 5.6, 23 Dec 06:50 IST): the scoring runner, and a review the limit had steered
+
+**The driver** went on after the night pause: 23 reviews at 06:48, 24 at 07:06.
+
+**Built** (outside git): `experiment/score.py` (`status`, `void`, `judge`, `report`). The rule script scores first; the judge (claude-opus-5-6,
+medium, `--safe-mode`, no tools, one system prompt "Answer with exactly one word.") reads every review that asks for changes; its word counts only
+where the rule cannot settle, and elsewhere gives the registered agreement figure (4.5). `judge` and `void` take the drivers' lock and are run as
+`~/work/q/s.py`, so no reviewer can see them. No result by arm is printed. One probe call: one model, about 630 input tokens, $0.005.
+
+**P07-C** (recorded ok on 22 Dec) carries Claude Code's usage-limit note and says "Your usage limit was reached, so I stopped here". Registration 4.6:
+a limited review runs again. `void` makes it a `voided` row (spend kept), and `live.limit_noted` now treats the note as a limit. The 16 reviews the
+old process still had to run use the old code; `void` checks ok and failed rows alike.
+
+**Opus check** (checker, xhigh), two rounds, both "changes requested". First: the judge could be seen by a reviewer (process list); an outage used up a
+review's two tries; a limit in a normal reply did too; the blindness test passed with the arm leaked; the agreement figure could not be produced; report
+gaps; P07-C. All fixed, the tests seen failing first. A review's own text can show its arm: stated as a limitation in amendment 2, not masked.
+Second, narrow: `void` missed a steered review recorded as failed; no test saw `void` lose other rows; a CLI that dies used up tries. Fixed; four of the
+new tests fail on the old behaviour, and `void` on a copy of the real ledger changes only P07-C (53 rows, one differs). These last fixes had no third
+round. In its first round the checker ran `claude --version` and `--help` against its brief; no model was called. **354 experiment tests pass.**
+
+**Queued** (`tmux -L replay`, session `q2`, `~/work/q/t.sh`): when the driver ends: `void`, the re-run (account a), `judge`, `report > ~/work/q/s.report`.
+
+**Amendment 2 draft:** section 3 (instructions, word for word from the code), section 4 (judge) and the change (j) are filled; the [FILL]s of
+sections 1, 2, 6 and 7 and `expt.py`'s SHA-256 wait for the report.

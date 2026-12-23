@@ -58,7 +58,7 @@ const SHELL = [
 
 // Always hit the network for these (live data / docs) — never cache.
 const API_PREFIXES = [
-  '/api', '/ui', '/analyse', '/history', '/health', '/tickers',
+  '/api', '/ui', '/analyse', '/history', '/health', '/ready', '/tickers',
   '/scheduler', '/analytics', '/ws', '/docs', '/redoc', '/openapi.json',
   '/delivery', '/portfolio', '/discovery',
 ];

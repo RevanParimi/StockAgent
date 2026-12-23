@@ -45,6 +45,7 @@ submodules:
         /ops/errors     error backlog (owner)
         /analyse, /ws/stream, /history/{ticker}
         /health         is the process alive? (not jobs, not data)
+        /ready          can it serve? 503 while stopping or when data/ cannot be used
         /{anything}     a screen file, else index.html; an unknown API path ─► 404
   - id: M10.2
     name: Identity and sign-in

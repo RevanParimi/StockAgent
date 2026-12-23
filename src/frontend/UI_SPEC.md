@@ -591,6 +591,7 @@ FastAPI server at `http://localhost:8001`. Frontend served at `/app` via `Static
 | `GET` | `/history/{ticker}` | history.py | `list[{id, ticker, run_at, final_score, verdict, investment_thesis}]` — newest first | Score history chart (not yet wired) |
 | `GET` | `/history/{ticker}/latest` | history.py | Single most-recent record or 404 | — |
 | `GET` | `/health` | server.py | `{status:'ok', timestamp}` | — |
+| `GET` | `/ready` | server.py | `{status, background}`, 200 or 503; never cached by the service worker | — |
 | `GET` | `/tickers` | server.py | `{tickers: [...]}` — scheduler tickers list | — |
 | `GET` | `/portfolio` | portfolio_api.py | `{user_id, risk_profile, holdings[], watchlist[]}` — holdings marked to market (`last_close`, `last_close_date` = the date of the bar the price came from, `pnl_pct`) | `window.PORTFOLIO.holdings` (PortfolioPage live mode) |
 | `GET` | `/portfolio/digest/latest` | portfolio_api.py | Latest EOD digest `{holdings[{symbol,verdict,reason,...}], escalations[]}`; 404 until first advisor run | `window.PORTFOLIO.alerts` (AlertsCard) + Agent-take column |

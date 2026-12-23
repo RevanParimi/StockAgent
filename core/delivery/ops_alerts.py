@@ -23,6 +23,9 @@ was told. Two tiny helpers close that gap:
                                              "completed with 0/N output" alerts
                                              (same-day repeats deduped by the
                                              alerts layer's date|kind key).
+    alert_background_lost(notice)          — the worker that ran the scheduled
+                                             jobs died, or its scheduler stopped
+                                             (SA-029, core/ops/background_owner.py).
 
 They persist minimal state in data/ops_alerts_state.json and NEVER raise —
 telemetry must not take down the pipeline it watches.
@@ -113,10 +116,11 @@ def record_llm_result(success: bool) -> None:
 # SA-035 step B: the first credits refusal of a day
 # ---------------------------------------------------------------------------
 
-def _dispatch(send: Callable[[], None]) -> threading.Thread:
-    """Run `send` on its own thread: the model call that was refused goes on
-    to its caller at once, without waiting for push or mail."""
-    thread = threading.Thread(target=send, name="llm-credits-alert", daemon=True)
+def _dispatch(send: Callable[[], None], name: str = "llm-credits-alert") -> threading.Thread:
+    """Run `send` on its own thread: the model call that was refused, or the
+    worker that took the jobs over, goes on at once, without waiting for push
+    or mail."""
+    thread = threading.Thread(target=send, name=name, daemon=True)
     thread.start()
     return thread
 
@@ -314,3 +318,69 @@ def alert_job_crashed(job: str, error: str) -> None:
               "crash (alerts / portfolio pipeline) did not run. Check logs.")
     except Exception as exc:
         logger.debug("[ops_alerts] alert_job_crashed failed (non-fatal): %s", exc)
+
+
+# ---------------------------------------------------------------------------
+# SA-029: the background work was lost
+# ---------------------------------------------------------------------------
+
+_BACKGROUND_DOCS = "docs/modules/M12-operations.md"
+
+
+def _background_notice(notice: dict) -> dict:
+    """The words for a loss core/ops/background_owner.py tells. The kind
+    carries the number of deaths in this deployment up to 3: alerts are sent
+    once a day and kind, and a second death may have cut the review. So does
+    the end of an outage that was told: that message promised word of it."""
+    at = _ist_clock(notice.get("at")) or "an unknown time"
+    seen = _ist_clock(notice.get("last_seen"))
+    jobs = notice.get("jobs") or {}
+    cut = ", ".join(f"{job} (started {_ist_clock(start) or 'at an unknown time'})"
+                    for job, start in sorted(jobs.items()))
+    if notice["kind"] == "owner_died":
+        count = int(notice.get("count") or 1)
+        number = "" if count <= 1 else f"_{min(count, 3)}"
+        last = f" Its last sign of life was at {seen}." if seen else ""
+        return {
+            "kind": f"background_owner_lost{number}", "title": "Scheduled jobs",
+            "headline": f"The worker that ran the scheduled jobs died. Another took them over at "
+                        f"{at}.{last}" + (f" Cut while running: {cut}." if cut else
+                                          " No job was running.")
+                        + (f" It is death number {count} since the last deploy." if count > 1 else ""),
+            "next_step": "Jobs run again from now on. A run that was cut, or was due in between, is "
+                         "not repeated."}
+    running = f" Running then: {cut}." if cut else ""
+    if notice.get("back"):
+        return {
+            "kind": "scheduler_back_as_told" if notice.get("told_down") else "scheduler_back",
+            "title": "Scheduled jobs",
+            "headline": f"The scheduler had stopped and runs again since {at}.{running}",
+            "next_step": "A job that was due in between is not repeated."}
+    return {
+        "kind": "scheduler_down", "title": "Scheduled jobs",
+        "headline": f"The scheduler stopped and did not start again (tried until {at}). No scheduled "
+                    f"job starts.{running}",
+        "next_step": "The app goes on trying, at least every 5 minutes, and tells you when it runs "
+                     "again. If it does not, restart the app in Railway."}
+
+
+def _send_background_alert(notice: dict) -> None:
+    try:
+        words = _background_notice(notice)
+        from core.delivery.alerts import AlertEvent, emit_owner_alerts
+        out = emit_owner_alerts([AlertEvent(
+            date=datetime.now(IST).date().isoformat(), kind=words["kind"], symbol="",
+            message=f"{words['headline']} {words['next_step']}", severity="critical",
+            title=words["title"], headline=words["headline"], next_step=words["next_step"],
+            docs=_BACKGROUND_DOCS)], title="StockAgent ops alert")
+        if not (isinstance(out, dict) and out.get("emitted")):
+            logger.warning("[ops_alerts] %s not emitted (already sent today, or no owner to "
+                           "send it to)", words["kind"])
+    except Exception as exc:
+        logger.warning("[ops_alerts] background alert failed (non-fatal): %s", type(exc).__name__)
+
+
+def alert_background_lost(notice: dict) -> None:
+    """Tell the owner that the background work was lost, on a thread of its
+    own: the worker that took it over does not wait for push or mail."""
+    _dispatch(lambda: _send_background_alert(notice), name="background-lost-alert")

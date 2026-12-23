@@ -14,7 +14,7 @@ For the system-level map (the three loops, the 25 scheduled job IDs, data layout
 StockAgent-main/
 ├── services/                      # Runtime services layer
 │   ├── api/                       # FastAPI application
-│   │   ├── server.py              # App factory, lifespan, route mounting, RL self-heal
+│   │   ├── server.py              # App factory, lifespan, route mounting, RL self-heal, the background work's start
 │   │   ├── auth.py                # M0 identity: get_current_user / require_owner (bearer session,
 │   │   │                          #  owner-passthrough when AUTH_REQUIRED=false) + check_scheduler_key
 │   │   │                          #  machine gate; Atlas C8 binds the request user to LLM-cost
@@ -572,7 +572,8 @@ pipeline, the 08:45 pre-open check, and the Saturday discovery cycle.
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
-| GET | `/health` | None | Returns `{status: "ok", service, timestamp}`. |
+| GET | `/health` | None | Returns `{status: "ok", service, timestamp}`: the process answers. |
+| GET | `/ready` | None | `{status, background}`: 200 `ready`, or 503 `starting`, `stopping` or `storage_unusable`; `background` is one word on the scheduled jobs and never changes the code. |
 | GET | `/tickers` | None | Returns the `SCHEDULER_TICKERS` list from settings. |
 | GET | `/docs` | None | Swagger UI (FastAPI auto-generated). |
 | GET | `/redoc` | None | ReDoc (FastAPI auto-generated). |
@@ -982,7 +983,7 @@ All paths verified to exist. Paths are relative to project root.
 
 | File | Purpose |
 |------|---------|
-| `services/api/server.py` | FastAPI app factory, lifespan hooks, route mounting, startup RL self-heal (its reviews recorded as `rl_daily_review` runs) |
+| `services/api/server.py` | FastAPI app factory, lifespan hooks, route mounting, startup RL self-heal (its reviews recorded as `rl_daily_review` runs), `_start_background_work()` (everything only one worker may run, at start-up and at a takeover) |
 | `services/api/routes/analyse.py` | POST /analyse — full pipeline entry point |
 | `services/api/routes/stream.py` | WebSocket /ws/stream — real-time agent progress |
 | `services/api/routes/history.py` | GET /history — score history from SQLite |
@@ -1047,7 +1048,9 @@ All paths verified to exist. Paths are relative to project root.
 | `services/api/log_buffer.py` | In-memory ring buffer for real-time log streaming (read only through the owner-only `/ui/logs` routes); the managed-ticker file's readers (`load_managed_tickers`, which seeds a missing file, and the read-only `managed_symbols`, `managed_sectors`) |
 | `services/scheduler/python/scheduler.py` | APScheduler: daily RL review (4:30pm IST), monthly forecast (1st, 9am IST), calendar update (Dec 31), pre-open shock check (`preopen_shock_check`, Mon-Fri 08:45 IST, Living Envelope §27.3), Job 13 morning brief (Mon-Fri 08:50 IST) + Job 14 weekly review (Sun 18:00 IST, Compass Phase C), `ops_watchdog` (06:30 IST daily) |
 | `core/ops/watchdog/` | **The watchdog.** Reads `config/milestones.yaml` — the authoritative registry of dated milestones and standing invariants — runs named checks, and notifies the owner alone on transitions (`emit_owner_alerts`). `registry.py` loads/validates, `checks.py` probes state, `prep.py` auto-runs safe idempotent preparation, `engine.py` is the pure escalation ladder, `runner.py` wires it to state + delivery |
-| `core/ops/status.py` | **The production status.** `build_status()`: one verdict (GREEN, AMBER or RED) with its reasons, from the job runs, source counts, balance readings, file dates, the last restore drill and the watchdog's open alerts. Writes nothing (`telemetry.db` read-only), a part it cannot read is AMBER, no private value leaves. Limits: `ops.status` and `watchdog.degradation` |
+| `core/ops/background_owner.py` | Which web worker runs the background work: `BackgroundOwner` (owner or standby, the takeover, the scheduler's restart), `bind_lock()`, the record `data/ops/background_owner.json` and its readers `read_record()`, `state_of()`, `recent_losses()`; `job_started()` and `job_ended()`, which the job wrapper calls |
+| `core/ops/readiness.py` | `Readiness`, the answer of `GET /ready`: the look at `data/` on its own thread, at most every 10 s, and the codes |
+| `core/ops/status.py` | **The production status.** `build_status()`: one verdict (GREEN, AMBER or RED) with its reasons, from the job runs, who runs the jobs, source counts, balance readings, file dates, the last restore drill and the watchdog's open alerts. Writes nothing (`telemetry.db` read-only), a part it cannot read is AMBER, no private value leaves. Limits: `ops.status` and `watchdog.degradation` |
 | `scripts/ops/fetch_status.py` | Asks `GET /ops/status` with `OPS_BASE_URL` and `OPS_READ_TOKEN` and prints a summary, or `--json`; exit 0 GREEN, 1 AMBER, 2 RED, 3 no answer. Standard library only; runbook `docs/modules/M12-status-runbook.md` |
 | `scripts/ops/open_guest_book.py` | Opens the guest book (FRESH-1): a second paper portfolio of ₹1 crore on an existing empty account, named by `GUEST_BOOK_EMAIL` or a prompt. Dry run by default, `--apply` writes the marker with the index baseline, one DEPOSIT row and the cash; exit 0 done, 1 a write failed, 2 refused with every reason |
 | `core/ops/error_backlog.py` | **The operations backlog.** Groups `telemetry.db` `app_logs` rows into issues by a deterministic fingerprint (normalised template of source, logger, message), keeps first/last seen, counts, run ids and a lifecycle (new/regressed/spiking/quiet; acknowledged/fixed/wontfix, fix verified by archive coverage; a fix time the recorded occurrences already contradict, a future one, or one without a UTC offset is refused) in `error_issues`, with bounded retention; a pruned or re-triaged row is first copied into `error_issues_archive`. Read and triaged at `/ops/errors`; `scripts/prod_errors.py` prints it; the `error_backlog_triaged` watchdog invariant warns the owner daily while an issue needs triage |

@@ -2142,6 +2142,13 @@ class AutomobileScheduler:
         except Exception as exc:
             logger.warning("[Scheduler] Stop error (non-fatal): %s", exc)
 
+    def alive(self) -> bool:
+        """Do jobs still start? The scheduler runs, and so does the one thread
+        that starts them: APScheduler goes on saying "running" when that
+        thread has died (SA-029)."""
+        thread = getattr(self._scheduler, "_thread", None)
+        return bool(self._scheduler.running and thread is not None and thread.is_alive())
+
     def run_now(self, tickers: list[str] | None = None) -> None:
         """Manually trigger an immediate analysis run (testing / ops override)."""
         from core.pipeline.orchestrator import AutomobileAgentOrchestrator

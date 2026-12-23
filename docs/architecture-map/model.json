@@ -467,7 +467,7 @@
     "core/utils/atomic_io.py",
     "services/data/stores/log_store.py"
    ],
-   "lines": 316,
+   "lines": 386,
    "owner": "M12.3",
    "path": "core/delivery/ops_alerts.py"
   },
@@ -1549,6 +1549,14 @@
   },
   {
    "imports": [
+    "core/utils/atomic_io.py"
+   ],
+   "lines": 471,
+   "owner": "M1.1",
+   "path": "core/ops/background_owner.py"
+  },
+  {
+   "imports": [
     "core/config/settings/__init__.py",
     "src/backend/shared/config/settings/loader.py"
    ],
@@ -1577,8 +1585,17 @@
   },
   {
    "imports": [
+    "core/ops/background_owner.py"
+   ],
+   "lines": 139,
+   "owner": "M1.1",
+   "path": "core/ops/readiness.py"
+  },
+  {
+   "imports": [
     "core/config/settings/__init__.py",
     "core/intelligence/rl/nse_calendar.py",
+    "core/ops/background_owner.py",
     "core/ops/provider_budget.py",
     "core/ops/watchdog/checks.py",
     "core/ops/watchdog/degradation.py",
@@ -1592,7 +1609,7 @@
     "services/scheduler/python/scheduler.py",
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 572,
+   "lines": 623,
    "owner": "M12.6",
    "path": "core/ops/status.py"
   },
@@ -2584,7 +2601,7 @@
   },
   {
    "imports": [],
-   "lines": 194,
+   "lines": 201,
    "owner": "M12.6",
    "path": "scripts/ops/fetch_status.py"
   },
@@ -3003,6 +3020,7 @@
   {
    "imports": [
     "core/config/settings/__init__.py",
+    "core/delivery/ops_alerts.py",
     "core/delivery/outbox.py",
     "core/intelligence/rl/calendar_updater.py",
     "core/intelligence/rl/nse_calendar.py",
@@ -3010,6 +3028,8 @@
     "core/intelligence/rl/workflows/daily_review.py",
     "core/intelligence/rl/workflows/generate_forecast.py",
     "core/intelligence/rl/workflows/review_outcomes.py",
+    "core/ops/background_owner.py",
+    "core/ops/readiness.py",
     "core/portfolio/store.py",
     "services/api/auth.py",
     "services/api/log_buffer.py",
@@ -3031,13 +3051,14 @@
     "services/data/context/lenses.py",
     "services/data/stores/api_usage.py",
     "services/data/stores/chat_session_store.py",
+    "services/data/stores/job_outcomes.py",
     "services/data/stores/log_store.py",
     "services/data/stores/run_logger.py",
     "services/data/stores/user_store.py",
     "services/scheduler/python/review_runs.py",
     "services/scheduler/python/scheduler.py"
    ],
-   "lines": 611,
+   "lines": 677,
    "owner": "M1.1",
    "path": "services/api/server.py"
   },
@@ -3609,11 +3630,12 @@
   },
   {
    "imports": [
+    "core/ops/background_owner.py",
     "core/ops/watchdog/after_job.py",
     "core/ops/witness.py",
     "services/data/stores/job_outcomes.py"
    ],
-   "lines": 224,
+   "lines": 230,
    "owner": "M1.2",
    "path": "services/scheduler/python/job_runs.py"
   },
@@ -3686,7 +3708,7 @@
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/pipeline/no_analysis.py"
    ],
-   "lines": 2191,
+   "lines": 2198,
    "owner": "M1.2",
    "path": "services/scheduler/python/scheduler.py"
   },
@@ -5447,13 +5469,18 @@
       "services/api/server.py::lifespan",
       "services/api/server.py::_self_heal_rl",
       "services/api/server.py::_acquire_singleton_lock",
-      "services/api/server.py::_ensure_calendar_file"
+      "services/api/server.py::_ensure_calendar_file",
+      "services/api/server.py::_start_background_work",
+      "core/ops/background_owner.py::BackgroundOwner",
+      "core/ops/readiness.py::Readiness"
      ],
      "config": [
       "scheduler.enabled"
      ],
      "files": [
-      "services/api/server.py"
+      "services/api/server.py",
+      "core/ops/background_owner.py",
+      "core/ops/readiness.py"
      ],
      "id": "M1.1",
      "logic": [
@@ -5526,13 +5553,44 @@
              "children": [],
              "text": "start the outbox drainer (M9.5)",
              "then": true
+            },
+            {
+             "children": [
+              {
+               "children": [],
+               "ends": true,
+               "kind": "decision",
+               "text": "no ─► a new one in the same process, at once, then after 5, 30, 60 and 300 s"
+              }
+             ],
+             "text": "every 5 s: is the scheduler alive?",
+             "then": true
+            },
+            {
+             "children": [],
+             "text": "every 30 s, and when a job starts or ends: its record, data/ops/background_owner.json",
+             "then": true
             }
            ],
            "text": "got it ─► PRIMARY worker"
           },
           {
-           "children": [],
-           "text": "lost it ─► API-only worker: serves requests, runs no jobs"
+           "children": [
+            {
+             "children": [],
+             "ends": true,
+             "kind": "decision",
+             "text": "got it, so the owner died ─► reads the holidays again, then does what the primary\ndoes; the product's owner is told, with the job that was cut; a run that was cut,\nor due in between, is not repeated; from the second death in one deployment on,\nthe self-heal is left out"
+            },
+            {
+             "children": [],
+             "ends": true,
+             "kind": "decision",
+             "text": "the app is stopping ─► takes nothing over",
+             "then": true
+            }
+           ],
+           "text": "lost it ─► API-only worker: serves requests, runs no jobs, tries the lock every 5 s"
           },
           {
            "children": [],
@@ -5545,10 +5603,29 @@
         }
        ],
        "text": "Docker starts uvicorn with 2 workers ── each worker runs lifespan()"
+      },
+      {
+       "children": [
+        {
+         "children": [],
+         "ends": true,
+         "kind": "decision",
+         "text": "not looked yet, stopping, data/ cannot be written and read back, or production\nwithout its volume ─► 503"
+        },
+        {
+         "children": [],
+         "kind": "end",
+         "text": "else 200; one word on the background work goes with it and never changes the code",
+         "then": true
+        }
+       ],
+       "text": "GET /ready: can this worker serve? (GET /health says only that the process answers)"
       }
      ],
      "name": "Boot",
      "python_files": [
+      "core/ops/background_owner.py",
+      "core/ops/readiness.py",
       "services/api/server.py"
      ],
      "summary": "services/api/server.py"
@@ -10301,6 +10378,10 @@
         },
         {
          "children": [],
+         "text": "/ready          can it serve? 503 while stopping or when data/ cannot be used"
+        },
+        {
+         "children": [],
          "text": "/{anything}     a screen file, else index.html; an unknown API path ─► 404"
         }
        ],
@@ -11006,6 +11087,7 @@
       "core/delivery/ops_alerts.py::alert_job_zero_output",
       "core/delivery/ops_alerts.py::alert_job_crashed",
       "core/delivery/ops_alerts.py::alert_llm_credits",
+      "core/delivery/ops_alerts.py::alert_background_lost",
       "core/ops/provider_budget.py::run_budget_read",
       "core/ops/provider_budget.py::run_serper_read",
       "core/ops/provider_budget.py::budget_status",
@@ -11047,6 +11129,10 @@
       {
        "children": [],
        "text": "a crashed job ─► one critical alert"
+      },
+      {
+       "children": [],
+       "text": "the worker that ran the jobs died, or its scheduler stopped (M1.1) ─► one critical\nalert naming the job that was cut; deaths 1, 2 and 3 of a day are told apart"
       },
       {
        "children": [
@@ -11316,7 +11402,7 @@
         },
         {
          "children": [],
-         "text": "the report: deploy, jobs, sources, new kinds of warning, freshness, balances,\nsearches, open alerts; telemetry.db opened read-only; no note, message or user id",
+         "text": "the report: deploy, jobs, who runs them, sources, new kinds of warning, freshness, balances,\nsearches, open alerts; telemetry.db opened read-only; no note, message or user id",
          "then": true
         }
        ],
@@ -11328,7 +11414,7 @@
          "children": [],
          "ends": true,
          "kind": "decision",
-         "text": "a critical job (ops.witness.checks) missed or failed in the last 24 h, a source\nwith no success in 5 or more calls, or a balance gone or under 2 days ─► RED"
+         "text": "a critical job (ops.witness.checks) missed or failed in the last 24 h, a source\nwith no success in 5 or more calls, a balance gone or under 2 days, or nobody\nrunning the scheduled jobs (or two containers at once) ─► RED"
         },
         {
          "children": [],
@@ -11864,6 +11950,14 @@
    "path": "/portfolio/watchlist/{symbol}"
   },
   {
+   "file": "services/api/server.py",
+   "handler": "ready",
+   "method": "GET",
+   "module": "M1.1",
+   "mounted": true,
+   "path": "/ready"
+  },
+  {
    "file": "services/api/routes/scheduler_api.py",
    "handler": "trigger_backfill",
    "method": "POST",
@@ -12206,7 +12300,7 @@
   ]
  },
  "stamp": {
-  "commit": "5758df7776b2ad4a83158a20104769829d0776cf",
+  "commit": "3752f0895eb56fb982491ac1b3a698851160ab6a",
   "uncommitted_code": true
  },
  "stores": [
@@ -12786,6 +12880,22 @@
     "M10.4",
     "M11.2",
     "M12.1"
+   ]
+  },
+  {
+   "code": [
+    "core/ops/background_owner.py::read_record"
+   ],
+   "holds": "which web worker runs the background work, its last sign of life, the jobs running now and the last 20 losses",
+   "id": "S.background",
+   "name": "Background owner's record",
+   "path": "data/ops/background_owner.json",
+   "readers": [
+    "M1.1",
+    "M12.6"
+   ],
+   "writers": [
+    "M1.1"
    ]
   },
   {

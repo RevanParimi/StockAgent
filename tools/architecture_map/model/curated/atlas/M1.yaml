@@ -9,13 +9,13 @@ chapters:
       note: A made-up Monday with made-up times. The order comes from the code; no step was timed.
       steps:
         - {step: Boot, text: "A push to main redeploys. The server starts 2 web workers, and each runs the same start-up: the log, the self-checks and the holiday file."}
-        - {step: Lock, text: "Both try to take one port on the machine. Worker A gets it and starts the self-heal and the scheduler. Worker B only answers requests."}
+        - {step: Lock, text: "Both try to take one port on the machine. Worker A gets it and starts the self-heal and the scheduler. Worker B only answers requests, and looks every 5 s whether the port is free."}
         - {step: Self-heal, text: "After about 10 s, worker A makes this month's forecast for a stock that lacks one, then reviews each trading day of the month that has no review."}
         - {step: Schedule, text: "At 16:30 worker A's scheduler starts the daily review job. Worker B has no scheduler, so the job runs once."}
         - {step: Record, text: "When the job returns, one row goes into the run history in telemetry.db, and the job's last run is written to a small file that either worker can read."}
     check:
       - q: Why do the jobs not run twice when two workers start?
-        a: Only the worker that takes the lock port starts the scheduler and the self-heal. The other one answers requests only.
+        a: Only the worker that takes the lock port starts the scheduler and the self-heal. The other one answers requests, and takes the work over only when it gets the port, which the system frees when the first process is gone.
         source: "server.py::lifespan · server.py::_acquire_singleton_lock"
       - q: You change config.yaml in production. When does the app use the new value?
         a: At the next start. Settings are read once, when the program loads them.
@@ -165,7 +165,7 @@ asked:
     q: Why does the server run two workers, and which one does the background work?
     passages:
       - {text: "Both workers answer web requests. Each runs the same start-up code, and the worker that takes a port on the machine becomes the owner of the background work.", source: "server.py::lifespan · server.py::_acquire_singleton_lock"}
-      - {text: "The owner starts the self-heal, the scheduler, the chat and login sweeps and the outbox drainer. The other one only serves requests.", source: "server.py::lifespan"}
+      - {text: "The owner starts the self-heal, the scheduler, the chat and login sweeps and the outbox drainer. The other one serves requests and tries the port every 5 seconds. It gets it only when the owner's process is gone, and then does the owner's work.", source: "server.py::_start_background_work · background_owner.py::BackgroundOwner"}
     note: Before this lock, every job ran twice and paid the models twice.
   - id: m1-where-state
     at: M1
@@ -177,7 +177,7 @@ asked:
     at: M1
     q: How can I tell whether a scheduled job ran, and what it produced?
     passages:
-      - {text: "Each run that finishes writes a row to telemetry.db with when it was due, when it ran, its status and its counts. The row is written after the job returns, so a process killed mid-run leaves none.", source: "job_runs.py::run_recorded"}
+      - {text: "Each run that finishes writes a row to telemetry.db with when it was due, when it ran, its status and its counts. The row is written after the job returns, so a process killed mid-run leaves none. The background owner's record names the job then, and the worker that takes over tells the product's owner.", source: "job_runs.py::run_recorded · ops_alerts.py::alert_background_lost"}
       - {text: "The status page shows each job's last run, read from a small file that either worker can read.", source: "job_outcomes.py::record_job_run · job_outcomes.py::load_job_outcomes"}
   - id: m1-model-down
     at: M1
@@ -216,15 +216,22 @@ asked:
     at: M1.1
     q: What can the worker that loses the lock do?
     passages:
-      - {text: "It serves requests only. It starts no scheduler and no self-heal, and it logs that another worker holds the lock.", source: "server.py::lifespan"}
-      - {text: "It does not try the lock again. If the owner worker dies, a new worker that boots takes the free port.", source: "server.py::_acquire_singleton_lock"}
+      - {text: "It serves requests only. It starts no scheduler and no self-heal, and it logs that another worker runs the background work.", source: "background_owner.py::BackgroundOwner.start"}
+      - {text: "It tries the lock again every 5 seconds. When the owner worker dies it gets the port, starts the jobs and tells the product's owner. A run that was cut, or was due in between, is not repeated.", source: "background_owner.py::BackgroundOwner.check · server.py::_start_background_work"}
+      - {text: "While the app is being stopped it takes nothing over.", source: "background_owner.py::BackgroundOwner.check"}
+  - id: boot-ready
+    at: M1.1
+    q: What is the difference between the health and the readiness address?
+    passages:
+      - {text: "The health address says only that the web process answers. The readiness address answers 200 when the data folder can be written and read back, and 503 while the worker is stopping, when the folder cannot be used, or when production runs without its volume.", source: "readiness.py::Readiness.answer · readiness.py::storage_fault"}
+      - {text: "It also gives one word on the scheduled jobs. That word never changes the code, because a restart would cut a running job.", source: "background_owner.py::state_of · readiness.py::Readiness.answer"}
   - id: boot-no-volume
     at: M1.1
     q: What happens if the volume is not mounted?
     passages:
-      - {text: "The line that says whether the volume is mounted is only INFO, not a warning. Other start-up lines warn that files are missing, but the app goes on writing to the container's own disk, which the next deploy loses.", source: "server.py::_log_volume_check"}
+      - {text: "In production a start without the volume logs an ERROR, which reaches the operations backlog, and the readiness address answers 503. The app goes on writing to the container's own disk, which the next deploy loses.", source: "server.py::_log_volume_check · readiness.py::storage_fault"}
       - {text: "A missing stock list is then re-created from the list in the settings.", source: "log_buffer.py::load_managed_tickers"}
-    note: Backlog B-109 and B-110.
+    note: Backlog B-110.
 
   - id: sched-missed
     at: M1.2

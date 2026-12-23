@@ -16,7 +16,9 @@ grace)`. A run then:
    job (core/ops/watchdog/after_job.py).
 
 Before step 2 the before-run hooks get the job id: the witness queues its
-start ping there.
+start ping there. From before the hooks until the run is recorded, the
+background owner's record names the job (SA-029), so that a run cut by the
+death of its process is known.
 
 A job that raises is recorded `failed` with its error class and the
 exception is raised again, so the scheduler's EVENT_JOB_ERROR listener still
@@ -34,7 +36,7 @@ import logging
 from datetime import datetime, timedelta, timezone
 from typing import Any, Callable
 
-from core.ops import witness
+from core.ops import background_owner, witness
 from core.ops.watchdog import after_job
 from services.data.stores.job_outcomes import (
     FAILED,
@@ -185,18 +187,22 @@ def run_recorded(job_id: str, func: Callable, *args: Any, trigger: Any = None,
     if trigger is not None:
         due = latest_fire_time(trigger, now, timedelta(seconds=(grace_seconds or 0) + 60))
         scheduled_for = due.isoformat() if due is not None else None
-    _start(job_id)
+    background_owner.job_started(job_id, started_at)
     try:
-        result = func(*args, **kwargs)
-    except Exception as exc:
-        _finish(job_id, started_at, scheduled_for, failed(exc))
-        raise
-    try:
-        normalised = _normalise(job_id, result)
-    except Exception as exc:
-        normalised = outcome(FAILED, error_type="InvalidOutcome", note=str(exc))
-    _finish(job_id, started_at, scheduled_for, normalised)
-    return result
+        _start(job_id)
+        try:
+            result = func(*args, **kwargs)
+        except Exception as exc:
+            _finish(job_id, started_at, scheduled_for, failed(exc))
+            raise
+        try:
+            normalised = _normalise(job_id, result)
+        except Exception as exc:
+            normalised = outcome(FAILED, error_type="InvalidOutcome", note=str(exc))
+        _finish(job_id, started_at, scheduled_for, normalised)
+        return result
+    finally:
+        background_owner.job_ended(job_id)
 
 
 class RecordedJob:

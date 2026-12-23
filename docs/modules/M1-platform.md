@@ -24,8 +24,9 @@ M1 Platform and runtime
 ```
 
 **What makes this module hard to see:** two processes run the same code, and only one does the
-background work. Which one is decided once, by whoever binds a localhost port first
-(`services/api/server.py::_acquire_singleton_lock`) **[C]**.
+background work: the one that holds a localhost port (`services/api/server.py::_acquire_singleton_lock`).
+The other tries the port every 5 seconds and takes the work over when the first one's process is
+gone (`core/ops/background_owner.py`) **[C]**.
 
 ### 1.1 Boot: the self-checks and where their lines go
 
@@ -36,7 +37,7 @@ about 30 days.
 
 | Check | Good line | Bad line |
 |---|---|---|
-| Volume mounted (`server.py::_log_volume_check`) | INFO | **also INFO** (`volume mounted : False`): B-109 |
+| Volume mounted (`server.py::_log_volume_check`) | INFO | in production an ERROR beside it; elsewhere INFO (`volume mounted : False`) |
 | `managed_tickers.json` (same function) | INFO, lists every ticker | WARNING (missing or unreadable) |
 | Search-call counter (`api_usage.py::log_boot_state`) | INFO | WARNING (file absent) |
 | Run history (`run_logger.py::log_boot_state`) | INFO | WARNING (`telemetry.db` holds fewer rows than the file) |
@@ -47,7 +48,8 @@ unreadable or **lacks the current year**; it does not judge what a year holds (s
 Such a fetch also rewrites **next** year's entry **[C]**.
 
 **The owner worker only** then starts: the self-heal thread, the scheduler, the chat-turn and
-login-session sweeps, and the outbox drainer (M9). The other worker serves requests only **[C]**.
+login-session sweeps, and the outbox drainer (M9). The other worker serves requests and watches; at a
+takeover it runs the same steps (`server.py::_start_background_work`) **[C]**.
 
 **Measured, 30 Nov** (the console file, from LOG-1's deploy at 10:13): 12 start-up sequences for
 6 deploys (2 workers each); 12 `volume mounted : True`; 6 `Singleton lock held by another
@@ -335,13 +337,13 @@ calls succeeded and 2 failed, both unreadable answers **[M]**.
 | A job raises | `failed` row with the error's class | a critical alert to the owner (`job_crashed_<id>`, once a day) | |
 | A job returns `partial` or `failed` | the wrapper writes the row and sends nothing | four jobs send their own: the 16:30 review (zero or partial output), `discovery_weekly` (zero dives; paper reviews: zero, or partial when at least 3 and over a tenth of those due were missed) and `event_ingest_weekly` (zero), `audit_nightly` (partial); the watchdog (M12) judges some stores | the wrapper has no alert for the other jobs |
 | A job's time passes during a restart | not run, **no row** | nothing in M1 (SA-037, SA-042) | |
-| A job's process is killed while it runs | work stops, **no row**. On a normal stop Python first waits for it, until killed **[I]** | nothing | |
+| A job's process is killed while it runs | work stops, **no row**, and the run is not repeated. On a normal stop Python first waits for it, until killed **[I]** | the notice of the takeover names the job (next rows); a job cut by a deploy is a WARNING at the next start | |
 | `telemetry.db` cannot be written | the row is dropped; the last-run view still updates | nothing: the store's own warnings are kept out of `app_logs` | only the console says so |
 | A late start inside a running process, past its grace | skipped; the library logs "was missed by" (WARNING, so it reaches `app_logs`) | via the operations backlog | 0 such rows since 1 Oct **[M]** |
-| The scheduler fails to start | one WARNING or ERROR line; the app serves | nothing says so: `/health` stays `ok`, and the watchdog is itself a job | SA-029, SA-042 (B-107) |
-| The owner worker dies (an out-of-memory kill, say) or misses uvicorn's 5 s ping, which a separate thread answers | uvicorn starts another worker, which boots and takes the free lock **[I]**; the surviving worker never retries the lock | only the second start-up sequence, in the console | the supervisor's line reaches only Railway (B-107). Not seen: 30 Nov had 2 starts per deploy **[M]** |
+| The scheduler fails to start | the owner worker builds a new one at once, then after 5, 30, 60 and 300 s **[C]** | a critical notice when it is back, or at the second failed try; `/ops/status` is RED meanwhile | `/health` stays `ok` |
+| The owner worker dies (an out-of-memory kill, say) or misses uvicorn's 5 s ping, which a separate thread answers | the other worker gets the port within seconds and runs the schedule; uvicorn's replacement becomes the standby **[C]** | an ERROR line and one critical notice, with the job that was cut | the supervisor's line reaches only Railway. Not seen: 30 Nov had 2 starts per deploy **[M]** |
 | A bad environment value or malformed `config.yaml` | the new process does not start | Railway's deploy view **[I]** | |
-| The volume is not mounted | the app writes to the container's own disk, lost at the next deploy; the managed list is re-seeded (next row) and the self-heal spends model calls on it **[I]** | warnings only about missing files, stored on that same disk | the mount line is INFO (B-109) |
+| The volume is not mounted | the app writes to the container's own disk, lost at the next deploy; the managed list is re-seeded (next row) and the self-heal spends model calls on it **[I]** | an ERROR at the start; `/ready` answers 503 `storage_unusable` | the ERROR is stored on that same disk; nothing asks `/ready` by itself |
 | `managed_tickers.json` is missing, empty or unreadable | the first reader writes five automobile stocks over it, so the 16:30 review's list becomes those **[C]**. Production keeps no old copy until step C2 deploys | one WARNING | no alert (B-110) |
 | A model provider fails | calls fail by class | the credits alert and the streak alert (once a day each) | a second outage that day; a streak count lost between the two workers (B-108) |
 | **The 2027 holidays stay as they are** | see below (B-103) | two WARNINGs at 31 Dec (NSE gave nothing; the fallback was used) | the job still records `ok`; no check judges the file's contents |
@@ -378,6 +380,8 @@ nothing from the product that sets up logging (B-41). Replace `<day>` with an IS
 ```bash
 # 1. The web process answers (says nothing about the scheduler)
 curl -s https://stockagent-ai.up.railway.app/health
+# 1b. Can the worker that answers use its storage, and do the scheduled jobs have an owner?
+curl -s -w ' %{http_code}\n' https://stockagent-ai.up.railway.app/ready
 
 # 2. The console archive and the model-call files
 railway ssh "ls -l /app/data/logs/console /app/data/logs/llm_log"
@@ -407,13 +411,11 @@ Each is a [BACKLOG](../planning/PI-2026-09/BACKLOG.md) entry:
 | **B-104** | Should a failed backfill review keep the stock open for the next start? |
 | **B-105** | Is up to 9 HTTP tries per call wanted, and should the hidden ones be counted? |
 | **B-106** | Should the cost rollup count calls from 23:15 to 05:30 IST? It missed 379 of 15,005 (2.5%) over 100 days **[M]**; nothing reads the table yet |
-| **B-107** | Should a replaced worker, or a scheduler that never started, tell the owner? |
 | **B-108** | Should a second model outage in a day be told, and the streak be locked across both workers? |
-| **B-109** | Should an unmounted volume warn? |
 | **B-110** | Should a lost or unreadable managed list be re-seeded silently? |
 | **B-111** | Should the search shadow's model calls be observed and recorded? |
 
 Already listed or carded: B-41 (probes can write), B-92 (nothing stops the console archive
 filling the volume), B-94 (the yfinance warning), B-95 (an API crash never reaches the
-operations backlog), SA-029 (readiness, losing the owner), SA-037 (deploys drop jobs), SA-042 (an
+operations backlog), SA-037 (deploys drop jobs), SA-042 (an
 outside witness), SA-025 (count real provider calls).

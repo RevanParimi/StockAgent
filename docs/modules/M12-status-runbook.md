@@ -21,7 +21,7 @@ changes, so it may run at any hour, also while a job runs.
 |---|---|---|
 | 0 | GREEN | nothing known is wrong |
 | 1 | AMBER | something is late, partial, under a warning limit, or could not be read |
-| 2 | RED | a critical job missed or failed, a source is down, or a paid balance is about to end |
+| 2 | RED | a critical job missed or failed, a source is down, a paid balance is about to end, or nobody runs the scheduled jobs |
 | 3 | none | no answer: no network, a refused token, a wrong address. **It says nothing about production** |
 
 An example, made up:
@@ -29,6 +29,7 @@ An example, made up:
 ```
 StockAgent status, 12-10 22:00 IST, deploy d9c459ae @ e8df088a: RED
   jobs     9 of 10 critical jobs are up to date; last run bhavcopy_daily_sync 12-10 19:00 ok
+  owner    scheduler running since 12-10 05:41
   sources  nse.bid_ladder 16/16 · openrouter 131/131 · smtp 0/5
   warnings 1 new kinds in 48 h
   fresh    prices 2026-12-10 · brief 2026-12-10 · IPO captures: VARMORA 12-10 17:45
@@ -48,6 +49,11 @@ The last lines are the reasons, worst first. No reason means GREEN.
 | `job X: no result yet` | a critical job's time has passed and it has not finished | wait; after 3 hours it turns RED |
 | `job X: due ... ended failed:` or `partial:` | it ran; the word says what was short | `GET /scheduler/status`, `last_runs` |
 | `job X: not scheduled` | its switch or its cron setting left it out | `config.yaml`; `FEEDBACK_CRON` |
+| `scheduled jobs: no sign of life` | no worker has shown for 2 minutes that it runs the jobs | `GET /ready`; Railway's log for `[background]`; if it stays, restart the app |
+| `scheduled jobs: the scheduler has stopped` | the worker is there, its scheduler is not; it tries again at least every 5 minutes | the log for `[background]` |
+| `scheduled jobs: the worker that ran them died` | another worker took over. A run that was cut is not repeated | the job it names; Railway's memory graph at that time |
+| `scheduled jobs: a second container` | two containers ran the jobs at once; trades may be doubled | the number of replicas in Railway (it must be 1); the day's transactions |
+| `scheduled jobs: starting`, `switched off` | a restart a moment ago; `SCHEDULER_ENABLED` is false | ask again in 2 minutes; the variable |
 | `source X: 0 of N calls worked` | nothing that source was asked for came back | the error's name; the provider's status page |
 | `source X: a call was refused today for lack of credit` | the provider refused to serve one for money | its balance |
 | `balance X` | under its warning limit, at its end, or not readable | the provider's dashboard |
@@ -90,11 +96,29 @@ Until `OPS_READ_TOKEN` is set, only the owner's own session can read the route.
 **Rollback:** delete the variable (the token way closes), or set `ops.status_enabled: false` (the route
 answers 404 and the `ops_status_green` check is not pinged: pause it).
 
+## Railway's own health check: prepared, not switched on
+
+Railway can ask `GET /ready` before it sends visitors to a new deploy. **It goes on asking afterwards** and
+restarts an app that fails repeatedly, so a slow answer during the 16:30 review could cut that day's
+trades. It stays off until a watch has shown that `/ready` answers 200 and fast through a whole review.
+Then this goes into `railway.json`, which Railway applies at the next push:
+
+```json
+{"$schema": "https://railway.com/railway.schema.json",
+ "deploy": {"healthcheckPath": "/ready", "healthcheckTimeout": 300, "drainingSeconds": 30}}
+```
+
+`/ready` answers 503 only for a worker that stops or cannot use `data/`; a lost scheduler never makes it
+503. **Never raise the replicas above 1:** each container would run every job.
+
+**Rollback:** take the lines out and push.
+
 ## Where it lives
 
 | What | Where |
 |---|---|
 | The report and its colours | `core/ops/status.py` |
+| Who runs the jobs, and the record it is read from | `core/ops/background_owner.py`, `data/ops/background_owner.json` |
 | The route, its 10-second copy and its limit of 30 calls a minute | `services/api/routes/ops_api.py` |
 | Who may read it | `services/api/auth.py`, `require_status_reader` |
 | The command | `scripts/ops/fetch_status.py` |

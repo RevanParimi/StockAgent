@@ -2418,7 +2418,7 @@
    "imports": [
     "core/ops/watchdog/registry.py"
    ],
-   "lines": 355,
+   "lines": 396,
    "owner": "shared",
    "path": "scripts/docs/phase_brief.py"
   },
@@ -12096,7 +12096,7 @@
   ]
  },
  "stamp": {
-  "commit": "39e79be335870f1e0b37c24bd9d7ea81516a8f50",
+  "commit": "55dc5fb1d86c2e374c12bbfb37b3a3e26ad9531e",
   "uncommitted_code": true
  },
  "stores": [

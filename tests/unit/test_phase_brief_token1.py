@@ -316,3 +316,83 @@ def test_an_unknown_story_is_said_and_exits_2(tmp_path):
     root = _repo(tmp_path, _state())
     code, out = brief.build(root, tmp_path / "nowhere", datetime.now(timezone.utc), "GONE-1")
     assert code == 2 and "no task of that id" in out
+
+
+# --- HARNESS-30: a true dependency, the owner's order, and a run nobody watches -------------------
+
+AT = datetime(2026, 12, 23, 8, 0, tzinfo=brief.IST)
+
+
+def paper(status="in_progress", **extra):
+    return task("PAPER-A", status, **extra)
+
+
+def test_a_story_that_only_comes_after_waits_while_the_one_in_front_can_run():
+    after = task("H-1", comes_after=["PAPER-A"])
+    other = task("R-1")
+    for front in (paper(), paper("todo")):
+        ready = brief.queue([front, after, other], AT)[1]
+        assert "H-1" not in ids(ready) and "R-1" in ids(ready), front["status"]
+    for front in (paper("blocked"), paper("todo", deps=["NOPE"]), paper("done")):
+        assert ids(brief.queue([front, after, other], AT)[1]) == ["H-1", "R-1"], front
+
+
+def test_a_true_dependency_holds_however_the_one_in_front_stands():
+    assert brief.queue([paper("blocked"), task("H-1", deps=["PAPER-A"])], AT)[1] == []
+
+
+def test_an_order_that_holds_every_story_holds_none():
+    tasks = [task("A-1", comes_after=["B-1"]), task("B-1", comes_after=["A-1"])]
+    assert ids(brief.queue(tasks, AT)[1]) == ["A-1", "B-1"]
+
+
+def test_a_story_waiting_on_a_run_is_not_in_flight_until_the_file_or_the_time(tmp_path):
+    done = tmp_path / "run.report"
+    waits = paper(waits_for_run={"done_file": str(done), "look_at": "2026-12-23 09:30"})
+    after, other = task("H-1", comes_after=["PAPER-A"]), task("R-1")
+    state = {"tasks": [waits, after, other], "next_task": "PAPER-A", "active_task": "PAPER-A"}
+    in_flight, ready = brief.queue(state["tasks"], AT)
+    assert in_flight == [] and ids(ready) == ["H-1", "R-1"]      # the order behind it goes ahead
+    assert brief.selected(state, now=AT)["id"] == "H-1"
+    said = brief.queue_part(state, AT)
+    assert "waiting on a background run" in said and "PAPER-A" in said and "09:30" in said
+
+    late = datetime(2026, 12, 23, 9, 30, tzinfo=brief.IST)
+    assert ids(brief.queue(state["tasks"], late)[0]) == ["PAPER-A"]  # a run that died is looked at
+    done.write_text("x")
+    in_flight, ready = brief.queue(state["tasks"], AT)
+    assert ids(in_flight) == ["PAPER-A"] and ids(ready) == ["R-1"]
+    assert brief.selected(state, now=AT)["id"] == "PAPER-A"
+
+
+def test_a_todo_story_waiting_on_a_run_is_not_ready_and_holds_nothing():
+    waits = paper("todo", waits_for_run={"done_file": "/nowhere/x", "look_at": "2026-12-23 09:30"})
+    tasks = [waits, task("H-1", comes_after=["PAPER-A"])]
+    assert ids(brief.queue(tasks, AT)[1]) == ["H-1"]
+    assert brief.selected({"tasks": tasks, "next_task": "PAPER-A"}, now=AT)["id"] == "H-1"
+
+
+def test_a_held_story_named_by_the_hint_is_not_selected():
+    state = {"tasks": [paper("todo"), task("H-1", comes_after=["PAPER-A"])], "next_task": "H-1"}
+    assert brief.selected(state, now=AT)["id"] == "PAPER-A"
+
+
+def test_a_run_that_has_ended_is_taken_up_before_the_active_story(tmp_path):
+    done = tmp_path / "run.report"
+    done.write_text("x")
+    ran = paper(waits_for_run={"done_file": str(done), "look_at": "2026-12-23 09:30"})
+    tasks = [task("P-1", "in_progress"), ran]
+    assert brief.selected({"tasks": tasks, "active_task": "P-1"}, now=AT)["id"] == "PAPER-A"
+
+
+def test_a_wait_that_cannot_be_read_is_no_wait():
+    for bad in ("soon", {"look_at": "2026-12-23 09:30"}, {"done_file": "/nowhere", "look_at": "later"}, {},
+                {"done_file": "~no_such_user_here/x", "look_at": "2026-12-23 09:30"}):
+        assert ids(brief.queue([paper(waits_for_run=bad)], AT)[0]) == ["PAPER-A"], bad
+
+
+def test_the_brief_says_which_story_the_order_holds():
+    said = brief.queue_part({"tasks": [paper(), task("H-1", comes_after=["PAPER-A"])]}, AT)
+    assert "H-1 (after PAPER-A)" in said
+    row = brief.story_part({"tasks": [paper()]}, task("H-1", comes_after=["PAPER-A"]))
+    assert "comes_after: PAPER-A" in row

@@ -83,29 +83,57 @@ def clip_lines(text: str, limit: int, note: str) -> str:
 
 # --- STATE.json ---------------------------------------------------------------------------------
 
-def queue(tasks: list[dict]) -> tuple[list[dict], list[dict]]:
-    """The stories to resume, and the planned `todo` stories whose dependencies are done, both in
-    STATE's order (AGENTS.md step 2). A `todo` story's blocked_reason may still time it. Pure."""
+def waits_until(task: dict, now: datetime) -> str | None:
+    """HARNESS-30: the time (IST) until which a story waits on a background run nobody watches, else
+    None. `waits_for_run` is {"done_file": a file the run writes when it ends, "look_at": "YYYY-MM-DD
+    HH:MM", when to look even without it, so a run that died is found}. One that cannot be read is no
+    wait."""
+    wait = task.get("waits_for_run")
+    try:
+        done_file, look_at = Path(wait["done_file"]).expanduser(), wait["look_at"]
+        late = datetime.strptime(look_at, "%Y-%m-%d %H:%M").replace(tzinfo=IST)
+        return None if now >= late or done_file.exists() else look_at
+    except (KeyError, TypeError, ValueError, OSError, RuntimeError):   # RuntimeError: "~nobody/x"
+        return None
+
+
+def queue(tasks: list[dict], now: datetime | None = None) -> tuple[list[dict], list[dict]]:
+    """The stories to resume, and the planned `todo` stories that can start, both in STATE's order
+    (AGENTS.md step 2). `depends_on` is what a story needs done. `comes_after` is only the owner's
+    order: it holds a story while one of those could run now, and lets it go ahead when none can. A
+    story waiting on a background run is in neither list. A `todo` story's blocked_reason may still
+    time it."""
+    now = now or datetime.now(IST)
     done = {t.get("id") for t in tasks if t.get("status") == "done"}
-    in_flight = [t for t in tasks if t.get("status") in IN_FLIGHT]
+    in_flight = [t for t in tasks if t.get("status") in IN_FLIGHT and not waits_until(t, now)]
     ready = [t for t in tasks
              if t.get("status") == "todo" and t.get("scope") == "planned"
-             and all(d in done for d in t.get("depends_on") or [])]
-    return in_flight, ready
+             and all(d in done for d in t.get("depends_on") or []) and not waits_until(t, now)]
+    live = {t.get("id") for t in in_flight + ready}
+    free = [t for t in ready if not live.intersection(t.get("comes_after") or [])]
+    # an order that would leave nothing at all to do (two stories after each other) holds none
+    return in_flight, free or ([] if in_flight else ready)
 
 
-def selected(state: dict, story_id: str | None = None) -> dict | None:
+def selected(state: dict, story_id: str | None = None, now: datetime | None = None) -> dict | None:
     """The row to print: --story, else the first story in flight (the active one first), else the
-    hint next_task, else the first ready one. None when --story names no task. Pure."""
+    hint next_task, else the first ready one. None when --story names no task."""
     tasks = state.get("tasks") or []
     by_id = {t.get("id"): t for t in tasks}
     if story_id:
         return by_id.get(story_id)
-    in_flight, ready = queue(tasks)
+    now = now or datetime.now(IST)
+    in_flight, ready = queue(tasks, now)
     if in_flight:
+        ran = [t for t in in_flight if isinstance(t.get("waits_for_run"), dict)]
+        if ran:                            # its run ended, or it is time to look: that comes first
+            return ran[0]
         active = by_id.get(state.get("active_task"))
         return active if active in in_flight else in_flight[0]
-    return by_id.get(state.get("next_task")) or (ready[0] if ready else None)
+    hint = by_id.get(state.get("next_task"))
+    if hint and (hint not in ready) and (waits_until(hint, now) or hint.get("comes_after")):
+        hint = None                        # not its turn: a run nobody watches, or the owner's order
+    return hint or (ready[0] if ready else None)
 
 
 def state_part(state: dict) -> str:
@@ -116,8 +144,16 @@ def state_part(state: dict) -> str:
     ]), STATE_BYTES, " … (STATE.json next_phase)")
 
 
-def queue_part(state: dict) -> str:
-    in_flight, ready = queue(state.get("tasks") or [])
+def queue_part(state: dict, now: datetime | None = None) -> str:
+    tasks = state.get("tasks") or []
+    now = now or datetime.now(IST)
+    in_flight, ready = queue(tasks, now)
+    waiting = [f"{t.get('id')} (look at {waits_until(t, now)} IST, or when {t['waits_for_run']['done_file']} is there)"
+               for t in tasks if t.get("status") != "done" and waits_until(t, now)]
+    live = {t.get("id") for t in in_flight + ready}
+    held = [f"{t.get('id')} (after {', '.join(sorted(live.intersection(t['comes_after'])))})"
+            for t in tasks if t.get("status") == "todo" and t not in ready
+            and live.intersection(t.get("comes_after") or [])]
 
     def one(t: dict) -> str:
         lane = str(t.get("lane") or t.get("review_lane") or "no lane").split(":")[0]
@@ -127,6 +163,10 @@ def queue_part(state: dict) -> str:
     lines = ["== stories (AGENTS.md step 2)"]
     lines.append("in flight, resume first:" if in_flight else "in flight: none")
     lines += [one(t) for t in in_flight]
+    if waiting:
+        lines.append("waiting on a background run, do not watch it: " + "; ".join(waiting))
+    if held:
+        lines.append("held by the owner's order (comes_after): " + "; ".join(held))
     lines.append(f"ready, in STATE order ({len(ready)}):" if ready else "ready: none")
     lines += [one(t) for t in ready[:4]]
     hint = state.get("next_task")
@@ -140,7 +180,8 @@ def story_part(state: dict, task: dict) -> str:
     deps = ", ".join(f"{d} ({status_of.get(d, 'unknown')})" for d in task.get("depends_on") or [])
     lines = [f"== story {task.get('id')} (its STATE row; read the card)",
              f"status {task.get('status')} · scope {task.get('scope')} · lane {task.get('lane')}"
-             f" · depends_on: {deps or 'nothing'}"]
+             f" · depends_on: {deps or 'nothing'}"
+             + (f" · comes_after: {', '.join(task['comes_after'])}" if task.get("comes_after") else "")]
     fields, cut = [], []
     for name in ROW_FIELDS:
         value = task.get(name)
@@ -151,7 +192,7 @@ def story_part(state: dict, task: dict) -> str:
             fields.append(f"{name}: {clip(str(value), limit)}")
     verification = task.get("production_verification") or {}
     fields.append(f"production_verification: {verification.get('status')}")
-    shown = {*ROW_FIELDS, "id", "status", "scope", "lane", "depends_on", "production_verification"}
+    shown = {*ROW_FIELDS, "id", "status", "scope", "lane", "depends_on", "comes_after", "production_verification"}
     other = sorted(k for k, v in task.items() if k not in shown and v)
     if cut or other:                      # said above the fields, so a cut never takes it away
         said = [f"cut here: {', '.join(cut)}"] if cut else []
@@ -294,8 +335,8 @@ def build(root: Path, autopilot: Path, now: datetime, story_id: str | None = Non
              git_part(root, handoff, now)]
     try:
         state = json.loads(_read(root / PI / "STATE.json"))
-        parts += [state_part(state), queue_part(state)]
-        task = selected(state, story_id)
+        parts += [state_part(state), queue_part(state, now)]
+        task = selected(state, story_id, now)
         if task is not None:
             parts.append(story_part(state, task))
             resume = resume_part(root, task)

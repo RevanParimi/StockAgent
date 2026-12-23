@@ -1,12 +1,12 @@
-# Current handoff - 2026-12-23 (PR-044 accepted, push pending; heavy work first until 24 Dec 06:30; next MODEL-1)
+# Current handoff - 2026-12-23 (PR-044 accepted, push pending; heavy work first until 24 Dec 06:30; next MODEL-1's suite)
 
 ## Now
 
 - **HARNESS-30 and FIX-006 done** (23 Dec, `1223-1040-p6`; [030](evidence/HARNESS-30.md), [006](evidence/FIX-006.md)):
   documents wait for code, the check runs beside the suite, no phase watches a run (watch `HARNESS-30-W1`, 30 Dec);
   no route can fall back to your account, and a test now holds that.
-- **Pushed 23 Dec:** 01:14 (FIX-070, FIX-071) and 04:18 (`cbbb1f5`, PR-027): CI green, Railway SUCCESS, `/health` ok at 05:10.
-  05:09 and 06:01 (`39e79be`, records): the same, `/health` ok at 06:50.
+- **Pushed 23 Dec:** 01:14, 04:18 (`cbbb1f5`, PR-027), 05:09 and 06:01 (`39e79be`): CI green, `/health` ok at 06:50.
+- **Box, 23 Dec 13:43:** 700 of 1,000 tasks, mostly browsers: nothing lost.
 - **Push pending (00:10):** PR-028, accepted (a loss limit for the whole book, **off**; watches `PR-028-W1` 27 Dec,
   `PR-028-R1` 8 weeks; before you switch it on: a stopped book's idle cash still goes into the index fund), and a
   one-line fix to a test of it that failed about 1 run in 10.
@@ -21,8 +21,8 @@
   on **Sat 26 Dec 12:30** the deals are fresh or you are told. Watches `FIX-070-W1`, `FIX-071-W1`, read together.
 - **Your order of 23 Dec, 12:20, is in STATE** (until 24 Dec 06:30): PR-044 is done; **UI-1** (only when no suite and none of
   b's screens uses a browser), SA-029, SA-037, SA-025; PR-032's bench when its hours allow.
-  **MODEL-1**: chat and pre-open check may move to 1214, bulk may not; reasoning's replay has ended (`done` is there): judge it next
-  ([resume](evidence/MODEL-1-resume.md); parked on `story/MODEL-1`).
+  **MODEL-1** is judged ([receipt](evidence/MODEL-1.md)): the chat, pre-open check, brief, purchase sentence and filings move to
+  1214; the analyst and verdict stay on mimo, bulk on v4-flash. On `story/MODEL-1`; next: suite, fresh review.
   While these are held: HARNESS-26, then 25 (9, 10, 11 are a second session's until 06:30; 24 waits for 9). Small cards only when
   none can go on. A suite runs as soon as it is due; two finished stories may share one where safe. PAPER-3's planting fills only hours no heavy story needs the lock: in the
   background, `plant.py run --max 1`.

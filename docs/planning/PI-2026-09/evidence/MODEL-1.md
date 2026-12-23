@@ -174,3 +174,39 @@ benches' lists; `tests/unit/test_model_tiers_model1.py`. 197 tests of the files 
 
 **Owed:** the reasoning result; `config/decision_changes.yaml`; the map's sources, `generate.py` and both pages; the
 watch; the full suite; the proof; the fresh review.
+
+## Phase 4, 23 Dec 2026 (autopilot `1223-1508-p1`, Opus 5.6): reasoning judged, it stays; the build but for the suite
+
+The last three parts ended with exit 0 and no failed job: 365 aggregator answers on 73 stocks, 245 chain answers on 49. No row is missing
+and every arm of a stock got the same prompt. `judge`, by the gates as written (`now` = mimo twice, `new` = 1214 twice):
+
+| part | measure | 1214 against mimo | mimo against itself | D (limit 0.05) | lower bound (limit 0) | |
+|---|---|---|---|---|---|---|
+| R1, aggregator | model's BUY | 5.5% | 4.1% | 0.014 | -0.021 | ok |
+| R1 | over 0.55 | 3.4% | 2.7% | 0.007 | -0.021 | ok |
+| R2, whole chain | bound BUY | 14.3% | 8.2% | 0.061 | -0.010 | **fail** |
+| R2 | model's BUY | 17.3% | 6.1% | 0.112 | 0.031 | **fail** |
+| R2 | over 0.55 | 17.3% | 6.1% | 0.112 | 0.031 | **fail** |
+
+- **Reasoning stays on `xiaomi/mimo-v2.6-pro`.** Neither model gave an unusable answer. `low` fails both parts (42 of 73 answers cut off).
+- **Checked by a second count** written without the judge's code: the same figures.
+- **Why:** 1214's analyst scores 15 of 19 dimensions lower on average, five of them by 0.05 to 0.08; both its runs agree on turning 5
+  stocks' model BUY off and 1 on. The aggregator alone is level (B-337).
+- The chat's fallback follows reasoning, so it is still another vendor and needs no setting of its own.
+
+**Built** (`3f9ac10a`, after main was merged in as `5758df77`): the reasoning result in `config.yaml`'s tier notes and a test that pins the
+tier; `config/decision_changes.yaml` (24 Dec); the map's sources, `model.json`, TREES and both pages; M1 and M7 (the bench of 15 Dec beside that of 9 Dec).
+
+**A defect of this branch, found and fixed:** `tier_replay.main` turns logging off for its process, and its test left it off for every test
+after it (`test_second_search_pr044` failed when run later). A fixture puts it back; without it that test fails, with it 104 pass.
+
+**Checks:** 506 tests of the files that touch the map, models and costs pass; the broad-except, watch, resume and documents checks are OK.
+**Owed: the full suite, the proof, the self-review of the whole diff** (this phase read all of it before the last commit), then the fresh review.
+
+**For the fresh review:**
+- The date in `decision_changes.yaml` is 24 Dec, right only if this is pushed in that night's window. Set it to the first day live.
+- PR-044 also changes half the deep dives from 26 Dec and has no line there. Decide whether it needs one.
+- On acceptance file the watch `MODEL-1-W1`: read-only, two weekdays after the deploy. `llm_calls` by caller on 1214 (`preopen_check`,
+  `company_events`, `plain_reasons`, `morning_brief`, the chat): at most 1 failed call in 20 for each; the brief uses the model's words on at
+  least 3 of 4 days; no `preopen_check` answer that does not parse; no NSE filing read high and negative that is routine.
+- PR-025 was held until this is done: offer it to the owner then (inbox, 22 Dec).

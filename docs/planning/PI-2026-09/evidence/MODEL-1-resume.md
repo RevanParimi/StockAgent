@@ -1,23 +1,18 @@
-# MODEL-1 resume (23 Dec 2026, after phase 3)
+# MODEL-1 resume (23 Dec 2026, after phase 4)
 
-**Done:** fast passed, bulk failed (stays on v4-flash), explain, brief and events passed on 15 Dec: [MODEL-1.md](MODEL-1.md),
-"Phase 3". Their switch to 1214 is on `story/MODEL-1` (`6400d4cf`), parked. Change no gate after a result.
-
-**Running:** `reports`, `bundles`, `chain` in production's `/tmp/model1`. `tmux -L model1` (`~/work/model1_fetch.sh`) copies the rows to
-`analysis_data/model1/` and writes `done` there when both have ended; its log is `fetch.log`.
+**Done:** every part is judged ([MODEL-1.md](MODEL-1.md), "Phase 4"). Fast, `advisor.narrate_model` and `events.model` move to 1214.
+Reasoning (mimo) and bulk (v4-flash) stay. Change no gate after a result. All of it is built and committed on `story/MODEL-1`
+(`3f9ac10a`), map and both pages included. Nothing is uncommitted.
 
 **Next step:**
-1. Remove `waits_for_run` from STATE. No `done` file: read `/tmp/model1/run-*.log` and `.err` in production. A part started
-   again asks only what is missing (`/tmp/model1/go.sh` shows the command; only 10:00-16:00 or 20:00-22:45 IST).
-   A redeploy wipes `/tmp`.
-2. On the branch: `.stockai/bin/python scripts/tier_replay.py judge --out analysis_data/model1`. Reasoning moves only if
-   `reports` and `chain` both pass with no row missing.
-3. **If it passes:** `llm.model_reasoning` to 1214 (config, `base.py:32`), new `llm.model_chat_fallback` = mimo for
-   `ui_data.py:3464-3468` (`test_the_chat_falls_back_to_another_vendor` holds it), the documents. **If not:** its counts go in
-   `config.yaml`'s tier notes and the receipt.
-4. `config/decision_changes.yaml`; the map's sources (`curated/modules/M01-platform.yaml:210-222`, `atlas/M1.yaml:327-334`),
-   `generate.py`, both pages; a watch (calls on 1214 by caller, failures, brief's words).
-5. Merge main into the branch, suite, proof, self-review of the whole diff; then `review_required`.
-6. Delete `/tmp/model1` in production once judged (the safety rail wants a backup receipt: the rows here).
+1. `git checkout story/MODEL-1`, `git merge main` (records only). If the merge brings code, run `generate.py` and build both pages.
+2. The full suite through the guard, in the background. Then `autopilot.sh proof main..HEAD`, not while the suite runs.
+3. Self-review the whole diff, `git diff main...story/MODEL-1`: `scripts/tier_replay.py` (all), `config.yaml:14-52` and `:62-75`,
+   `base.py:31,46-53`, `ui_data.py:3467`, the two `*_model1.py` test files, `config/decision_changes.yaml` (end), M1, M7.
+4. Receipt, STATE `review_required` on main. The branch is merged only after a fresh review.
+5. Delete `/tmp/model1` in production: a copy of the app and its data, all judged. The rows are in `analysis_data/model1/`.
+   The safety rail wants a backup receipt.
 
-**Failing tests:** none known; the map's guards will fail until step 4.
+**Do not run** `pytest tests/unit -k map`: it takes in the browser suite, outside the guard. Pick files by name.
+
+**Failing tests:** none known.

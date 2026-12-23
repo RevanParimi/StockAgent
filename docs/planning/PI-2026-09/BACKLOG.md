@@ -460,3 +460,8 @@ paused or removed, they wait with it:
 - **B-336** (23 Dec 2026, PR-020's Opus check): on the record page, a stock sold out and then added by hand with a buy date before that
   sale reads "No reason was recorded." instead of "Your own holding." (`record_page.opening_buys` walks in date order). Only that
   sentence: the date and figures are right. **Trigger:** the next change to `record_page.py`.
+- **B-337** (23 Dec 2026, MODEL-1's replay): V4.1 Flash 1214 sums up a report as mimo does (model's BUY changed on 5.5% of 73 stocks against
+  mimo's own 4.1%), but as the analyst it scores most parts lower (management, business, policy, sentiment and earnings by 0.05 to 0.08),
+  so the whole chain changed on 17% of 49 stocks against 6%. It is as steady with itself as mimo (6%) and answers in about a third of the
+  time. Two ways on, each a card with its rule written first: the aggregator alone on 1214 (a setting of its own), or 1214 as analyst with
+  the bounds and the 0.55 floor set again for its scale. **Trigger:** the owner's word, or the next reasoning candidate.

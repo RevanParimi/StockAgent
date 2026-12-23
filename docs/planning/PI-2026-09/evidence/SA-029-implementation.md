@@ -1,6 +1,6 @@
 # SA-029 — implementation receipt
 
-Card: [SA-029](../stories/SA-029.md). Status: **in progress; parts A to D and F are written and parked; E is read and has one fix to make; G and the suite are not done**.
+Card: [SA-029](../stories/SA-029.md). Status: **in progress; parts A to G are written and parked; the suite, `proof` and the self-review are not done**.
 Phase 1: autopilot `1223-1617-p4`, 23 Dec 2026, Opus 5.6, handed over at its context budget. Base `933e71e3`.
 
 ## Lane
@@ -252,3 +252,30 @@ recorded when an older one was the last loss). Read it as a reviewer before buil
    volume row, 468; `M12-status-runbook.md` (the `owner` line, a row for `scheduled jobs:`, part E's Railway text); `UI_SPEC.md` line 593; guide 01-E;
    BACKLOG B-107 and B-109 closed; the note in SA-037's card. Then watch `SA-029-W1`.
 4. Suite, checks, `autopilot.sh proof main..HEAD`, self-review of the whole diff (four sessions), `review_required`.
+
+## Phase 5: the stop signal, the map and the documents (autopilot `1223-1658-p8`, 23 Dec 2026, Opus 5.6; handed over at its context budget)
+
+`story/SA-029`, with main `2ff49494` merged in: `ff7755a0` (Dockerfile and its test), `6343e2f9` (map, documents). Not on main, so
+production is unchanged. "Phase 4", "Still to do", points 1 to 3 are done, except the watch (below).
+
+- **Dockerfile:** `CMD exec uvicorn ...`. The test runs the image's own line under `/bin/sh` with a stand-in server and asks whether it is the
+  same process; with `PORT` set and unset. Seen red without `exec` ("the server is a child of the shell"), then green.
+- **Map:** `/ready` and the owner's record (M1.1), the takeover in M1.1's tree, the alert in M12.3, the RED rule in M12.6, one new asked question.
+  "Money none" kept for M1.1, M10.1 and M12.3 after reading their new lines: none decides a buy, a sale, a size or a grade.
+- **Documents:** KT sections 3, 9, 10 and 11, ARCHITECTURE, CODEBASE, M1, M12, the status runbook (with part E's Railway lines, prepared and off), UI_SPEC,
+  guide 01-E; B-107 and B-109 closed; the note in SA-037's card.
+
+**Run in this phase** (not the suite): the process and Dockerfile tests, 4 passed; the other four SA-029 files, 99 passed; the map's generator and guard tests,
+200 passed; both node logic files, 148 passed; `check_kt_docs.py`, broad-except, deletions, watches, handoff and resume checks OK. The map's browser
+tests were left to the suite.
+
+**Still to do**
+
+1. Merge main; the full suite through the guard, in the background; `autopilot.sh proof main..HEAD`; self-review of the whole diff (five sessions) while it runs.
+2. Questions for that self-review, not answered yet: does a self-heal started by a takeover during the 16:30 review meet a review the dead worker cut
+   (B-138 is near it)? Does a document say more than the code does (the KT text is new and was read by its writer only)?
+3. Manifest and digest here, `review_required`, resume file.
+4. **At acceptance, not before** (the reviewer): KT section 12's row for SA-029, and the watch `SA-029-W1` in STATE and `milestones.yaml`. Read-only,
+   after the first deploy that carries it and again after the next one. Pass: PID 1 is uvicorn; `/ready` says 200 `ready`, `running`; the record's beat is
+   under 2 minutes old and `losses` is empty; the next deploy's old container logs `[shutdown] Clean shutdown complete` and leaves `stopped_at`. A second
+   watch, before Railway's health check may go on: `/ready` every 10 s from 16:25 to 17:15 IST on a trading day, every answer 200 and under 2 s.

@@ -1,19 +1,18 @@
-# SA-029 resume (23 Dec 2026, after phase 4, `1223-1644-p7`)
+# SA-029 resume (23 Dec 2026, after phase 5, `1223-1658-p8`)
 
-**Done:** parts A to D and all unit tests (F), parked on `story/SA-029` (`971483bc`, main `c546fe3e` merged in). 78 protections taken out one at a
-time each turn a test red. Part E is read: PID 1 in production is a shell that ignores SIGTERM. **Suite, map, documents, `proof`, self-review have not run.**
+**Done:** all code, tests, the map and the documents, parked on `story/SA-029` (`6343e2f9`, main `2ff49494` merged in). **The full suite, `proof`,
+the self-review of the whole diff and the manifest have not been done.**
 
-**Read next:** [the receipt](SA-029-implementation.md), "Phase 4", "Still to do" (files and line numbers); then "Phase 2" and "Phase 3", which win over the
-build sheet.
+**Read next:** [the receipt](SA-029-implementation.md), "Phase 5"; for the design, "Phase 2" and "Phase 3" win over the build sheet.
 
-**Files to open**
-- `Dockerfile` line 43
-- `core/ops/background_owner.py` (docstring), `core/ops/readiness.py` (docstring): the words the documents need
-- `services/api/server.py`, from "The background work" to the end of `lifespan`
-- the map's and documents' files named in "Phase 4"
+**Files to open for the self-review** (`git diff main...story/SA-029`)
+- `core/ops/background_owner.py`, `core/ops/readiness.py` (whole)
+- `services/api/server.py`, from "The background work" to the end of `lifespan`, and `/ready`
+- `core/ops/status.py` `_background`; `core/delivery/ops_alerts.py` from "SA-029"; `job_runs.py` `run_recorded`; `Dockerfile` last line
+- `docs/TECHNICAL_DESIGN.md` section 3 "Runtime"; `docs/modules/M12-status-runbook.md`
 
-**Failing tests:** none known (touched files pass; the suite has not run).
+**Failing tests:** none known (story, map and node logic files pass; the suite has not run).
 
-**Exact next step:** `git checkout story/SA-029`, `git merge main`; a test that the Dockerfile's `CMD` starts uvicorn with `exec`, seen red, then the fix;
-the map (`python tools/architecture_map/model/generate.py`, both pages), the documents, B-107 and B-109, SA-037's note, watch `SA-029-W1`; then suite,
-checks, `autopilot.sh proof main..HEAD`, self-review of the whole diff (four sessions), `review_required`.
+**Exact next step:** `git checkout story/SA-029`, `git merge main`; start `.stockai/bin/python scripts/ci/guarded_suite.py` in the background and
+self-review the whole diff meanwhile, with the two questions in "Phase 5"; a fix means a new suite run. A change to KT needs the Atlas rebuilt
+(`npm run build` in `tools/architecture_map/atlas`). Then `autopilot.sh proof main..HEAD`, manifest and digest in the receipt, `review_required`.

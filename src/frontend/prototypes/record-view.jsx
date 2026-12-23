@@ -62,10 +62,12 @@ function RecTable({ head, rows, empty }) {
 }
 
 function RecMoney({ money, data }) {
+  // With no valuation before the period the server names none: the money starts at the first deposit.
+  const periodFrom = money.period.from || data.first_deposit;
   const row = (key, label, v) => ({
     key,
     cells: v.available
-      ? [<>{label}{v.from > data.from && <small>valued from {recDay(v.from)}</small>}{v.n < data.min_n && <small>{data.too_few}</small>}</>,
+      ? [<>{label}{key === 'period' && periodFrom > data.from && <small>from {recDay(periodFrom)}</small>}{v.n < data.min_n && <small>{data.too_few}</small>}</>,
          recPct(v.portfolio_pct), recPct(v.nifty_pct), recPoints(v.gap_points), String(v.n)]
       : [label, `Not available: ${v.reason}`, '—', '—', String(v.n)],
   });

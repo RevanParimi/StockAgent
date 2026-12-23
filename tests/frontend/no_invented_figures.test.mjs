@@ -2171,8 +2171,6 @@ test('a record that cannot be loaded shows no figure, and a figure it lacks says
   lacking.ideas = null;
   lacking.positions = [];
   Object.assign(lacking.worst_fall.all, { unread: 2 });
-  lacking.vs_nifty.since_first_deposit = { ...RECORD.vs_nifty.since_first_deposit, from: '2026-11-20' };
-  lacking.from = '2026-11-16';
   lacking.vs_nifty.months = [];
   const { context, page, errors, rec } = await openRecord((n) => (n === 1 ? json({ detail: 'down' }, 503) : json(lacking)));
   try {
@@ -2187,6 +2185,19 @@ test('a record that cannot be loaded shows no figure, and a figure it lacks says
     assert.match(text, /No stock is held\./);
     assert.match(text, /Whole life: the moves of 2 days are left out/);
     assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('a record whose money starts after its first day says from when', async () => {
+  // Nothing valued before 16 Nov: the server's period starts at the first deposit, with no
+  // earlier valuation to name (`from` is null).
+  const later = JSON.parse(JSON.stringify(RECORD));
+  later.first_deposit = '2026-11-20';
+  later.vs_nifty.period.from = null;
+  const { context, rec } = await openRecord(() => json(later));
+  try {
+    await rec.locator('.rec-section').first().waitFor({ timeout: 10000 });
+    assert.match(await rec.innerText(), /Since 16 Nov 2026\s+from 20 Nov 2026\s+too few to judge/);
   } finally { await context.close(); }
 });
 

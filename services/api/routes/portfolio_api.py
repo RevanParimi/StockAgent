@@ -890,15 +890,13 @@ def _record_of(store: PortfolioStore, portfolio, marked: list[dict]) -> dict:
 
     explanations = _explanations(store.user_id, store)
     case_store = CaseStore(store.user_id, str(store._dir.parent))
-    opening = record_page.opening_buys(parking.stock_trades(txns))
+    opening = record_page.opening_buys(parking.stock_trades(txns),
+                                       {h["symbol"]: h["buy_date"] for h in marked})
     positions = []
     for h in marked:
         # The holding's own date ("first bought" on the Portfolio screen) keys its case.
-        # A ledger buy on another day is not the one that opened it (a renamed stock).
         bought_on = h["buy_date"]
         buy = opening.get(h["symbol"])
-        if buy is not None and buy.date != bought_on:
-            buy = None
         try:
             case = explain.case_for(case_store, h["symbol"], bought_on)
         except Exception as exc:

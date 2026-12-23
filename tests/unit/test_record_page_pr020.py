@@ -188,14 +188,15 @@ def test_costs_and_tax_are_the_cost_modules():
 
 # -- as the scorecard prints it ---------------------------------------------------
 
-@pytest.mark.parametrize("low, shown", [(8903.0, "10.9%"), (9996.0, "less than 0.1%")])
+@pytest.mark.parametrize("low, shown", [(8903.0, "10.9%"), (9996.0, "less than 0.1%"),
+                                        (9999.95, None)])
 def test_a_fall_is_printed_as_the_scorecard_prints_it(low, shown):
     # 10000 -> 8903 is 10.97%: the scorecard rounds a fall down, never up to a limit.
     book = [point("2026-11-06", 10000.0, market_value=0.0), point("2026-12-04", low)]
     fall = record(points=book)["worst_fall"]["all"]
     assert (fall["fall_text"], fall["now_text"]) == (shown, shown)
     row = week_row(TODAY, book=book)["loss_limit"]
-    assert shown == loss_limit._show(row["deepest_pct"])
+    assert shown == (loss_limit._show(row["deepest_pct"]) if row["deepest_pct"] else None)
 
 
 def test_the_ideas_line_is_the_scorecards_to_the_last_digit():
@@ -258,10 +259,15 @@ def test_nothing_after_the_day_asked_is_counted():
 def test_a_top_up_keeps_the_first_buy_and_a_rebuy_after_a_sale_takes_the_new_one():
     first = tx("2026-11-02", "AAA", "BUY", 10, 100.0, 10)
     top_up = tx("2026-11-09", "AAA", "BUY", 5, 100.0, 15)
-    assert record_page.opening_buys([top_up, first])["AAA"] is first
+    assert record_page.opening_buys([top_up, first], {"AAA": "2026-11-02"})["AAA"] is first
     again = tx("2026-12-01", "AAA", "BUY", 5, 90.0, 5)
-    assert record_page.opening_buys([first, sell("2026-11-20", "AAA", 90.0), again]) == {
-        "AAA": again}
+    assert record_page.opening_buys([first, sell("2026-11-20", "AAA", 90.0), again],
+                                    {"AAA": "2026-12-01"}) == {"AAA": again}
+    # Bought on 9 Nov, then shares added by hand with an earlier date: the holding
+    # still dates from 9 Nov, and so does its buy. A date no buy carries has none.
+    added = tx("2026-11-02", "AAA", "BUY", 1, 90.0, 16, source="manual")
+    assert record_page.opening_buys([added, top_up], {"AAA": "2026-11-09"}) == {"AAA": top_up}
+    assert record_page.opening_buys([added, top_up], {"AAA": "2026-07-01"}) == {}
 
 
 def test_the_reason_is_the_cases_then_the_plain_words_then_the_ledgers():
@@ -389,6 +395,8 @@ def fixture_record():
 
 
 def test_the_screens_fixture_is_what_the_server_sends():
+    # A changed figure or field: write json.dumps(fixture_record(), indent=1) to FIXTURE
+    # again (a test may not write into the checkout, so print it and paste it).
     stored = json.loads(FIXTURE.read_text(encoding="utf-8"))
     # Values too: the browser test reads its figures from this file.
     assert stored == json.loads(json.dumps(fixture_record()))

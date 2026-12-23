@@ -15,7 +15,7 @@ checks and acceptance (autopilot `1223-1323-p14`, which self-reviewed the whole 
 
 ## Acceptance criteria
 
-| Criterion | Proof (`tests/unit/test_record_page_pr020.py`, 22 tests) |
+| Criterion | Proof (`tests/unit/test_record_page_pr020.py`, 23 tests) |
 |---|---|
 | Every figure equals the scorecard's | the first-deposit, closed-trades, executable, ideas, fall, breadth, costs and tax tests compare with `results.build_row` or the module's own function on one book |
 | A figure that cannot be computed says so | Nifty down, nothing recorded; browser test of a lacking answer and a failed load |
@@ -23,8 +23,8 @@ checks and acceptance (autopilot `1223-1323-p14`, which self-reviewed the whole 
 | A member sees only their own | two accounts through the route; the files on disk are unchanged after both |
 | Living documents | above |
 
-Two browser tests in `tests/frontend/no_invented_figures.test.mjs` run the screen at phone size and in
-print on a fixture that a unit test holds to the server's shape.
+Three browser tests in `tests/frontend/no_invented_figures.test.mjs` run the screen at phone size and in
+print on a fixture that a unit test compares, value for value, with what the server code answers.
 
 ## Decisions
 
@@ -53,6 +53,10 @@ print on a fixture that a unit test holds to the server's shape.
 | Today's holdings count overwrote a stored week's | the stored one stays |
 | A missing close fetched up to three times a request | asked once (`_asked_once`) |
 | Position note ignored dividends; dark theme painted the title bar; unused name; route table; fixture compared by shape only | fixed; the fixture is compared by value |
+
+**Opus check, second pass** (all 11 fixed; three small ones, fixed test-first): a period that starts
+later than its label says from when; a fall below 0.01% reads "No fall", as the scorecard reads "at
+its highest"; a position's buy is the one of the holding's own date, not only the first in the ledger.
 
 ## Production
 

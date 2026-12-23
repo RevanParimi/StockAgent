@@ -2150,7 +2150,7 @@
     "core/portfolio/plain_words.py",
     "core/portfolio/results.py"
    ],
-   "lines": 228,
+   "lines": 230,
    "owner": "M5.7",
    "path": "core/portfolio/record_page.py"
   },
@@ -2889,7 +2889,7 @@
     "src/backend/sectors/registry.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 1041,
+   "lines": 1039,
    "owner": "M10.1",
    "path": "services/api/routes/portfolio_api.py"
   },
@@ -12174,8 +12174,8 @@
   ]
  },
  "stamp": {
-  "commit": "252fa178200d8c1a80bacbb761471a1dba3fb6be",
-  "uncommitted_code": false
+  "commit": "9870ae30a77f3c9fe2b01c97bc4f9c810dafa099",
+  "uncommitted_code": true
  },
  "stores": [
   {

@@ -77,7 +77,8 @@ def _worst(points: list[dict], txns: list, stock_close_on) -> dict:
         return {"available": False, "reason": "fewer than two valuations with money in them"}
     deepest = max(days, key=lambda d: d.fall)
     def printed(fall: float) -> str | None:       # as the scorecard prints it
-        return loss_limit._show(loss_limit._pct(fall)) if fall else None
+        pct = loss_limit._pct(fall)
+        return loss_limit._show(pct) if pct else None
     return {"available": True, "fall_pct": loss_limit._pct(deepest.fall),
             "fall_text": printed(deepest.fall), "now_text": printed(days[-1].fall),
             "peak_day": deepest.peak_day.isoformat() if deepest.fall else None,
@@ -105,12 +106,13 @@ def _breadth_over_time(scorecards: Iterable[dict], points: list[dict], holdings:
              "parked_pct": b.get("parked_pct")} for k, b in sorted(found.items())]
 
 
-def opening_buys(txns: Iterable) -> dict[str, object]:
-    """{symbol: the BUY that opened the position still held}: the first BUY since
-    the symbol was last flat, in date order."""
+def opening_buys(txns: Iterable, bought_on: dict[str, str]) -> dict[str, object]:
+    """{symbol: the BUY that opened the position still held}: since the symbol was
+    last flat, the first BUY dated on the holding's own `bought_on`. None carrying
+    that date (a renamed stock) leaves the symbol out."""
     open_buys: dict[str, object] = {}
     for t in results._in_order(txns):
-        if t.side == "BUY":
+        if t.side == "BUY" and t.date == bought_on.get(t.symbol):
             open_buys.setdefault(t.symbol, t)
         elif t.side == "SELL" and float(t.holding_qty_after or 0.0) <= results._FLAT_QTY:
             open_buys.pop(t.symbol, None)

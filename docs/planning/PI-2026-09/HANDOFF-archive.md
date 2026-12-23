@@ -7,6 +7,11 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## 23 Dec, moved from "Now" when done (autopilot 1223-2031-p19)
+
+- **Triage 23 Dec** (10 causes, no P0): 2 thesis answers cut off = B-133; no insider signal in the 18 Dec screen = FIX-070 (live, read
+  26 Dec); B-13, B-115, B-154 again; a new guest stock logs an error for nothing = B-340 (new); 2 summary reminders = noise.
+
 ## Moved from "Now", 23 Dec 2026 (autopilot 1223-2007-p18)
 
 - **SA-037: fresh review begun, no verdict** (decision path; [notes](evidence/SA-037-review.md)): one small fault so far; a new session finishes. On its

@@ -386,6 +386,7 @@ evidence.
 | SQLite log, user and Atlas stores | Telemetry, sessions and relational indexes/outbox. Secondary tables may lag primary records. `chat_sessions.db`'s `chat_turns_archive` and `atlas.db`'s `outbox_archive` and `ticker_verdicts_archive` keep the rows retention removes (section 10). |
 | `telemetry.db`: `app_logs`; `error_issues`, `error_backlog_cursor`, `error_issues_archive` | Every WARNING+ log record, with its run id and ticker when logged inside an analysis run, kept with no cap; and the operations backlog built from it (section 10). The backlog keeps message templates, never raw text, and prunes itself, copying each pruned or re-triaged row into `error_issues_archive` first; it never changes `app_logs`. |
 | `telemetry.db`: `job_runs` | One row per scheduled job run, and per session a daily review run by hand reviewed (no `scheduled_for`, a `manual:` note), kept with no cap: when it was due, started and finished, its status, its expected and produced counts, its error class, and Railway's deploy id and commit (section 9). |
+| `telemetry.db`: `request_attempts` | One row per model request that left the process, the SDK's own retries included (SA-025, section 10), kept with no cap: the time, the host called, the model, the upstream that served it, the run id, the retry number and what caused it, the outcome, HTTP status, latency, whether streamed, and the tokens and cost the provider reported (NULL when it did not say). No user id, header, prompt or answer. |
 | `telemetry.db`: `budget_readings` | One row per provider balance read (SA-035, section 10), kept with no cap: the provider (`openrouter`, `serper`), the time, `ok` or `dark`, what is left (USD for OpenRouter, credits for Serper) and, for OpenRouter, the limit, the UTC day's, week's, month's and all-time usage and the reset period; and a dark read's error class. A dark read, or an OpenRouter key with no limit, has no remaining (NULL), never 0. No key is stored. |
 | `data/ops/background_owner.json` | The background owner's record (section 3, Runtime): which worker runs the scheduled jobs, since when, its last sign of life, the jobs running now, the last 20 losses, each job's last start, until when the scheduler was seen running, and when it was asked to stop. Written by the owner alone; read by the next owner, the standby, `GET /ready` and `GET /ops/status`. |
 | `data/scheduler_job_outcomes.json`; `data/watchdog_state.json` | Each scheduled job's last run (the `job_runs` fields and the job's own detail, including the daily review's per-ticker outcomes; a failed run without its own detail keeps the earlier one, with `detail_from`), and milestone state. Not proof of financial performance. |
@@ -5529,6 +5530,30 @@ nothing told the owner.
   nothing (the process remembers the day, `data/ops_alerts_state.json` tells
   the other worker, and the alerts layer's date-and-kind dedupe is the last
   guard). Other classes alert only through the streak.
+
+#### Model requests (SA-025 step A)
+
+`llm_calls` has one row for what a caller asked, and the SDK retries a timeout,
+a 429 or a 5xx on its own, so one such row can be several requests. The factory
+also wraps the HTTP client's `send` (`services/clients/llm_attempts.py`): each
+request that leaves is one `request_attempts` row, with the SDK's retry number,
+the previous outcome as its cause, and the run id of an analysis run. The
+request, the answer and the exception pass through unchanged, and a failing
+telemetry write never fails a call.
+
+- **Outcome:** `ok`, `http_<status>`, `body_error` (a 200 that holds an error),
+  `no_choices`, `unreadable` (a 200 the caller cannot use), `timeout`,
+  `network`, `cancelled`, `error`. A streamed answer is `ok` at its headers,
+  and its latency stops there. A redirect followed inside `send` is one row.
+- **Cost is the provider's own figure** (`usage.cost`), never a price list. A
+  request with an HTTP error or no answer, a streamed answer and a provider that says nothing leave
+  tokens and cost NULL: unknown, not zero.
+- **A run's model cost** is the sum over its `run_id`, beside the count of its
+  rows with no cost. An application retry or a model fallback is a new first
+  attempt with its own row.
+- **Not yet counted:** search and market-data requests, and the search
+  shadow's one direct model call (`search_shadow.py`, plain `requests`).
+- **Not yet recorded:** the cause of an application retry or a model fallback.
 
 #### Search failures (SA-035 step C)
 

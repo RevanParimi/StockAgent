@@ -14,6 +14,7 @@ WARNING and above only.
 
 Tables
 ------
+request_attempts : one row per model request sent, retries included (SA-025)
 llm_calls : one row per LLM call (caller, model, tokens, latency, success)
             → permanent cost/reliability analytics across model swaps. A
             failed call also stores error_class (auth / credits / rate_limit /
@@ -286,6 +287,30 @@ CREATE TABLE IF NOT EXISTS error_signatures (
     seeded     INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (logger, sig)
 );
+
+-- SA-025 — one row per request that actually left the process, retries
+-- included (services/clients/llm_attempts.py). NULL = the provider did not say:
+-- no token count or price is assumed. No user id, header, prompt or answer.
+CREATE TABLE IF NOT EXISTS request_attempts (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts            TEXT NOT NULL,
+    kind          TEXT NOT NULL,
+    provider      TEXT NOT NULL,
+    model         TEXT,
+    served_by     TEXT,
+    run_id        TEXT,
+    attempt       INTEGER NOT NULL DEFAULT 0,
+    retry_cause   TEXT,
+    outcome       TEXT NOT NULL,
+    status_code   INTEGER,
+    latency_ms    INTEGER NOT NULL DEFAULT 0,
+    streamed      INTEGER NOT NULL DEFAULT 0,
+    input_tokens  INTEGER,
+    output_tokens INTEGER,
+    cost_usd      REAL
+);
+CREATE INDEX IF NOT EXISTS idx_request_attempts_ts ON request_attempts (ts);
+CREATE INDEX IF NOT EXISTS idx_request_attempts_run ON request_attempts (run_id);
 """
 
 
@@ -452,6 +477,44 @@ def log_llm_call(
             conn.commit()
     except Exception as exc:
         logger.warning("[log_store] llm_call write failed (non-fatal): %s", exc)
+
+
+def log_request_attempt(
+    *,
+    kind: str,
+    provider: str,
+    outcome: str,
+    model: str | None = None,
+    served_by: str | None = None,
+    attempt: int = 0,
+    retry_cause: str | None = None,
+    status_code: int | None = None,
+    latency_ms: int = 0,
+    streamed: bool = False,
+    input_tokens: int | None = None,
+    output_tokens: int | None = None,
+    cost_usd: float | None = None,
+) -> None:
+    """SA-025: one request that left the process, stamped with the run in
+    flight. Never raises."""
+    try:
+        conn = _get_conn()
+        if conn is None:
+            return
+        row = (_now(), kind, provider, model, served_by, current_run_id.get(), attempt,
+               retry_cause, outcome, status_code, latency_ms, 1 if streamed else 0,
+               input_tokens, output_tokens, cost_usd)
+        with _lock:
+            conn.execute(
+                "INSERT INTO request_attempts (ts, kind, provider, model, served_by, "
+                "run_id, attempt, retry_cause, outcome, status_code, latency_ms, "
+                "streamed, input_tokens, output_tokens, cost_usd) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                row,
+            )
+            conn.commit()
+    except Exception as exc:
+        logger.warning("[log_store] request_attempt write failed (non-fatal): %s", exc)
 
 
 def log_run_summary(

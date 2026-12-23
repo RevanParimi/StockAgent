@@ -3105,11 +3105,21 @@
   },
   {
    "imports": [
-    "core/config/settings/__init__.py",
     "services/clients/llm_failures.py",
     "services/data/stores/log_store.py"
    ],
-   "lines": 204,
+   "lines": 188,
+   "owner": "M1.5",
+   "path": "services/clients/llm_attempts.py"
+  },
+  {
+   "imports": [
+    "core/config/settings/__init__.py",
+    "services/clients/llm_attempts.py",
+    "services/clients/llm_failures.py",
+    "services/data/stores/log_store.py"
+   ],
+   "lines": 207,
    "owner": "M1.5",
    "path": "services/clients/llm_client.py"
   },
@@ -3537,7 +3547,7 @@
     "services/data/stores/console_archive.py",
     "services/data/stores/source_health.py"
    ],
-   "lines": 918,
+   "lines": 981,
    "owner": "M12.5",
    "path": "services/data/stores/log_store.py"
   },
@@ -6203,6 +6213,7 @@
      "files": [
       "services/clients/__init__.py",
       "services/clients/llm_client.py",
+      "services/clients/llm_attempts.py",
       "services/clients/llm_failures.py",
       "src/backend/shared/clients/__init__.py",
       "src/backend/shared/clients/llm_client.py",
@@ -6277,6 +6288,7 @@
       "scripts/spend_cap.py",
       "scripts/tier_replay.py",
       "services/clients/__init__.py",
+      "services/clients/llm_attempts.py",
       "services/clients/llm_client.py",
       "services/clients/llm_failures.py",
       "src/backend/shared/clients/__init__.py",
@@ -12376,8 +12388,8 @@
   ]
  },
  "stamp": {
-  "commit": "37b004ed86673e8d95208bcc0d2fda97aec4b0b2",
-  "uncommitted_code": false
+  "commit": "f9a345811a6607662e6725bf19be61683c6d26dd",
+  "uncommitted_code": true
  },
  "stores": [
   {

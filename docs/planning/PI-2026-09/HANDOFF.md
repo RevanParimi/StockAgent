@@ -2,6 +2,8 @@
 
 ## Now
 
+- **SA-025 in progress** ([receipt](evidence/SA-025-implementation.md), [resume](evidence/SA-025-resume.md)), step A on main,
+  **push pending**: every model request sent is counted, the hidden retries too. Search and market requests are next.
 - **SA-037 accepted** (23 Dec; [review](evidence/SA-037-review.md)), merged as `37b004ed`, **push pending**: a critical job missed while
   the app was away runs once if not too late, else you are told; one that was cut is never repeated. Watch `SA-037-W1`.
 - **SA-029 accepted** (23 Dec; [review](evidence/SA-029-review.md)), merged as `82d04d7c`, **push pending**: if the worker that runs the jobs
@@ -31,8 +33,6 @@
 - **HARNESS-27 stopped at its first gate, nothing built** ([receipt](evidence/HARNESS-27.md)): one filing note would save
   1.3% of phase cost by the rule written first, about 3.5 to 5% counting the receipt too (borderline, lower lately).
   Say "reopen HARNESS-27" for a new rule on fresh phases; silence keeps the stop.
-- **Triage 23 Dec** (10 causes, no P0): 2 thesis answers cut off = B-133; no insider signal in the 18 Dec screen = FIX-070 (live, read
-  26 Dec); B-13, B-115, B-154 again; a new guest stock logs an error for nothing = B-340 (new); 2 summary reminders = noise.
 - **Your review ideas** (buys and sells, 22 Dec) are BACKLOG B-318 to B-325: no story until you pick one (after the paper).
 - **B-285 still open:** your book's first open after a deploy took 11.3 s on 18 Dec, with the fix live.
 - **EFF-50 planned again (part 10;** [resume](evidence/EFF-50-resume.md)**):** 39 runs left, about $343 (estimate), stop $1,029. The driver

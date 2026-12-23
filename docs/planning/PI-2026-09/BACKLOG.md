@@ -487,3 +487,7 @@ paused or removed, they wait with it:
   raises, or an empty list with Atlas on taken as "could not be checked". (b) A weekday job missed past its grace on an NSE holiday is told as critical, though it
   would have done nothing. (c) A run cut by a stop is not told when the next owner dies too before its first look; the log has it.
   **Trigger:** a second brief or weekly review of one day in the outbox, such a notice on a holiday, or the next change of `catch_up.py`.
+- **B-342** (23 Dec 2026, SA-025's Opus check; read in the code, not measured): **telemetry is written on the event loop.** `log_request_attempt`,
+  like `log_llm_call` and `data_health` before it, commits to `telemetry.db` inline. While another process holds that file's write lock, each write can
+  wait up to `busy_timeout` (5 s) and the web worker answers nothing meanwhile; SA-025 adds one such write per model request. Proposed: measure it under
+  a held lock; move telemetry writes off the loop only if seen.

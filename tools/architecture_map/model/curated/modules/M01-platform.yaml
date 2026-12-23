@@ -222,6 +222,7 @@ submodules:
     files:
       - services/clients/__init__.py
       - services/clients/llm_client.py
+      - services/clients/llm_attempts.py
       - services/clients/llm_failures.py
       - src/backend/shared/clients/__init__.py
       - src/backend/shared/clients/llm_client.py

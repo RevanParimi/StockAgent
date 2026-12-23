@@ -31,6 +31,8 @@ StockAgent-main/
 │   │   ├── llm_client.py          # OpenRouter LLM wrapper (single factory; per-call telemetry,
 │   │   │                          #  JSON_MODE_EXTRA_BODY, retry/deadline helpers); its clients
 │   │   │                          #  observe every chat completion (SA-035 step B)
+│   │   ├── llm_attempts.py        # SA-025 A: one `request_attempts` row per model request sent,
+│   │   │                          #  the SDK's retries included (cause, latency, reported cost)
 │   │   ├── llm_failures.py        # SA-035 B: a failed call's class (auth/credits/rate_limit/
 │   │   │                          #  network/invalid_output/other), one [llm] line, the class
 │   │   │                          #  kept for its llm_calls row; feeds the streak, alerts credits

@@ -25,6 +25,7 @@ from pathlib import Path
 
 from openai import AsyncOpenAI, OpenAI
 from core.config import settings
+from services.clients.llm_attempts import count_requests
 from services.clients.llm_failures import failure_fields, observe_async, observe_sync
 
 logger = logging.getLogger(__name__)
@@ -124,6 +125,7 @@ class ObservedOpenAI(OpenAI):
     def __init__(self, *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)
         _observe_completions(self, observe_sync)
+        count_requests(self)
 
 
 class ObservedAsyncOpenAI(AsyncOpenAI):
@@ -132,6 +134,7 @@ class ObservedAsyncOpenAI(AsyncOpenAI):
     def __init__(self, *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)
         _observe_completions(self, observe_async)
+        count_requests(self)
 
 
 def get_llm_client() -> OpenAI:

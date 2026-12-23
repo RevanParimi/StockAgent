@@ -52,6 +52,9 @@ function DigestView({ data }) {
         <div style={{ color: 'var(--ink-3)', fontSize: 12, marginTop: 4 }}>
           {holdings.length} holding{holdings.length === 1 ? '' : 's'} · total P&amp;L
         </div>
+        {d.loss_limit && d.loss_limit.text ? (
+          <div style={{ color: 'var(--ink-3)', fontSize: 12, marginTop: 8, lineHeight: 1.5 }}>{d.loss_limit.text}</div>
+        ) : null}
       </div>
 
       {flagged.length > 0 && (

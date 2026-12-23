@@ -23,7 +23,7 @@ from core.portfolio.corp_actions import sync_corp_actions
 from core.portfolio.digest import build_digest, keep_day_record
 from core.portfolio.identity_reconcile import holding_identity_issue, symbol_identity_issue
 from core.portfolio.narrator import narrate
-from core.portfolio import books, deployment, guest_reads, parking, sizing
+from core.portfolio import books, deployment, guest_reads, loss_limit, parking, sizing
 from core.portfolio.pricing import PriceUnavailableError, session_close
 from core.portfolio.store import PortfolioStore, active_user_ids
 from services.data.fetchers.corporate_events import (
@@ -574,16 +574,26 @@ def run_post_review_pipeline(review_date: date, guests: bool = False) -> dict:
         except Exception as exc:
             logger.warning("[portfolio_pipeline] arrival closes failed for %s (non-fatal): %s",
                            user_id, exc)
+        point = None
         try:
             from core.portfolio import autopilot
             # Under the user's lock, as every add is: the point then holds a
             # manual add whole or not at all, and its recorded_at says which.
             with store.locked():
-                autopilot.record_value_point(store, store.load(), closes, review_date)
+                point = autopilot.record_value_point(store, store.load(), closes, review_date)
         except Exception as exc:
             logger.warning("[portfolio_pipeline] value point failed for %s (non-fatal): %s",
                            user_id, exc)
             steps_failed["value_point"] += 1
+        # PR-028: how far the book is below its peak. The run read it before its
+        # trades; a book the autopilot did not run for is read from its new point.
+        loss = run_report.get("loss_limit")
+        if loss is None and point:
+            try:
+                loss = loss_limit.at_point(store, point, closes, deployment.breadth(user_id))
+            except Exception as exc:
+                logger.warning("[portfolio_pipeline] the book's fall was not read for %s "
+                               "(non-fatal): %s", user_id, exc)
         # FLOOR-2: the active-share rule's shadow row, after the day's trades
         # and point; it trades nothing.
         try:
@@ -623,7 +633,7 @@ def run_post_review_pipeline(review_date: date, guests: bool = False) -> dict:
                                   deployment=deployment.with_not_offered(
                                       run_report.get("deployment"), not_offered_kinds,
                                       not_offered_why),
-                                  parking=run_report.get("parking"),
+                                  parking=run_report.get("parking"), loss_limit=loss,
                                   top_ups_skipped=run_report.get("top_ups_skipped"),
                                   not_reviewed=run_report.get("not_reviewed"))
             if not txns and not run_report:      # FIX-025 L2: a same-day re-run

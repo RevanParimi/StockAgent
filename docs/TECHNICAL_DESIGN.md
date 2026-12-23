@@ -2830,6 +2830,21 @@ It is recorded only, in `holdings_together.jsonl`, and shown as two weekly
 scorecard lines; a rule that stops a buy needs the owner's word after 8 weeks of
 rows.
 
+### The loss limit (PR-028)
+
+`core/portfolio/loss_limit.py` works out, before each day's trades, how far the
+book is below its highest value: an index chained over `value_history.jsonl` and
+the day's own valuation, each step net of the money that arrived
+(`results.capital_flows`), so deposits and withdrawals do not count. With
+`autopilot.loss_limit_pct` set (per portfolio in `portfolio.overrides`), no new
+position opens from the day the fall reaches it until half of the fall is
+recovered and the book is less than the limit below its peak. It closes the
+day's deployment target, as MACRO_CRISIS does, and touches no sale, switch,
+top-up or index parking. It ships off: the digest and one weekly scorecard line
+record what 10% would have done, and switching it on needs the owner's word
+after 8 weeks of the record. A reading that fails costs only the record while
+the limit is off; while it is on, nothing new opens.
+
 ### A guest book
 
 A second paper portfolio, on an account of its own, that trades by the main

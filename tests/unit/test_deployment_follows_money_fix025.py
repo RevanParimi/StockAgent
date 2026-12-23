@@ -571,7 +571,7 @@ def test_d3_the_cooldown_comes_first_and_is_untouched(tmp_path, monkeypatch):
     reads = story._report(monkeypatch, measures={"RAILCO": ["LT-ASM"]})
     out: dict = {}
     assert story._run(s, [], {"RAILCO": 800.0}, advice=[_add()], report=out)[0] == []
-    assert out == {} and reads == []
+    assert set(out) == {"loss_limit"} and reads == []      # PR-028: every run's own row
 
     monday = date(2026, 7, 20)
     assert story._run(s, [], {"RAILCO": 800.0}, on=monday, advice=[_add(day=monday)],

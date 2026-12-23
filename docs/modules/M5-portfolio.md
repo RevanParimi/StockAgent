@@ -64,7 +64,7 @@ M5 Portfolio: advise, trade on paper, keep the books, show the result
 ├── 5.1 Post-review pipeline ... the second half of the 16:30 run, one pass per account
 ├── 5.2 Advisor ................ decide(): one verdict for one holding, a pure function
 ├── 5.3 Autopilot .............. books the verdicts at the session's close, in a fixed order
-├── 5.4 Money rules ............ sizing, deployment, index parking (FLOOR-1), active share (FLOOR-2), holdings together (PR-027), costs
+├── 5.4 Money rules ............ sizing, deployment, index parking (FLOOR-1), active share (FLOOR-2), holdings together (PR-027), the loss limit (PR-028, off), costs
 ├── 5.5 Cases and exit rules ... why we own it; the evidence rule and its shadow
 ├── 5.6 Integrity guards ....... corporate actions, reconcile, identity, the managed list
 ├── 5.7 Results ................ value history, weekly scorecard, executable prices
@@ -274,6 +274,7 @@ environment variable (`cfg(..., env=)`: `ADVISOR_ENABLED`, `AUTOPILOT_ENABLED`, 
 | `portfolio.park_idle_cash_in_index` | false | false; **true for `primary`** | FLOOR-1: cash above the floor held in NIFTYBEES |
 | `portfolio.park_min_trade_inr` | 25,000 | 25,000 | a smaller index trade waits |
 | `portfolio.active_share_shadow` | true | true | FLOOR-2 rows, for an account that parks cash; off stops the rows |
+| `autopilot.loss_limit_pct` | 0 | 0 | PR-028: the fall from the book's highest value at which no new position opens; 0 records what 10 would have done |
 | `portfolio.max_managed_tickers` | 40 | **60** | the cap on enabled entries; a holding the cap keeps out gets no daily review or forecast (`TECHNICAL_DESIGN.md:2283-2287`). The pipeline still advises every holding with a close (`pipeline.py:360-423`), and the stop, the trailing stop and `case_broken` read the price (`advisor.py:837-857`), so a held stock can still be sold; its ADDs stay blocked without a forecast (M4 deep dive) |
 | `portfolio.guest_data_dir` | `data/guest` | the same | where the stocks only a guest book holds are read and reviewed |
 | `portfolio.guest_review_budget_minutes` | 120 | 120 | minutes into the 20:00 job after which no review or forecast of a guest's stock starts; its trades still run |

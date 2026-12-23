@@ -903,8 +903,8 @@ PORTFOLIO_COSTS: dict = cfg("portfolio.costs", fallback={})
 PORTFOLIO_TAX: dict = cfg("portfolio.tax", fallback={})
 # SA-049, FIX-025: the holdings idle-cash deployment works with
 # (core/portfolio/deployment.py). `overrides` maps a portfolio's user id to its
-# own values of these three keys, of autopilot.deploy_idle_cash and of
-# autopilot.deploy_target_invested_pct.
+# own values of these three keys, of autopilot.deploy_idle_cash, of
+# autopilot.deploy_target_invested_pct and of autopilot.loss_limit_pct.
 PORTFOLIO_MIN_HOLDINGS: int = int(cfg("portfolio.min_holdings", fallback=10))
 PORTFOLIO_TARGET_HOLDINGS: int = int(cfg("portfolio.target_holdings", fallback=12))
 PORTFOLIO_MAX_HOLDINGS: int = int(cfg("portfolio.max_holdings", fallback=15))
@@ -1005,6 +1005,9 @@ AUTOPILOT_DEPLOY_TARGET_PCT: dict[str, float] = {
     for k, v in (cfg("autopilot.deploy_target_invested_pct",
                      fallback=_DEPLOY_TARGET_FALLBACK) or {}).items()
 }
+# PR-028: kept as written: core/portfolio/loss_limit.py `limit` reads it, and a
+# value it cannot read must not stop the process or the day's sells.
+AUTOPILOT_LOSS_LIMIT_PCT = cfg("autopilot.loss_limit_pct", fallback=0)
 
 DISCOVERY_BHAVCOPY_DIR: str = cfg("discovery.bhavcopy_dir", fallback="data/market_cache/bhavcopy")
 DISCOVERY_DATA_DIR: str = cfg("discovery.data_dir", fallback="data/discovery")

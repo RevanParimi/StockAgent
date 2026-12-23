@@ -76,7 +76,7 @@ from backend.shared.schemas.portfolio import (
     WatchlistItem,
 )
 from backend.shared.pipeline import decision_gate as dg
-from core.portfolio import books, costs, deployment, parking, sizing
+from core.portfolio import books, costs, deployment, loss_limit, parking, sizing
 from core.portfolio.store import PortfolioStore
 from core.portfolio.identity_reconcile import symbol_identity_issue
 from core.portfolio.pricing import session_close
@@ -585,11 +585,12 @@ def _deploy_check(idea, symbol: str, portfolio: Portfolio, sales: Sales,
 def _deploy_idle_cash(portfolio: Portfolio, closes: dict[str, float],
                       existing_ids: set[str], review_date: date, store: PortfolioStore,
                       ideas: list, quotes: dict, surveillance: Callable[[], Report],
-                      sales: Sales, index: _Index | None = None,
+                      sales: Sales, index: _Index | None = None, loss: dict | None = None,
                       ) -> tuple[list[TransactionRecord], dict]:
     """SA-049: open new positions with idle cash, best conviction first, up
-    to the regime's target (core/portfolio/deployment.py). Returns the BUYs
-    and the run's record."""
+    to the regime's target (core/portfolio/deployment.py). `loss` is the
+    day's loss-limit row (PR-028): with the limit on and reached, nothing
+    opens. Returns the BUYs and the run's record."""
     from core.discovery.shelf import plain_symbol
     b = deployment.breadth(portfolio.user_id)
     floor_cash = settings.AUTOPILOT_MIN_CASH_FLOOR
@@ -601,7 +602,8 @@ def _deploy_idle_cash(portfolio: Portfolio, closes: dict[str, float],
     holdings_before = len(portfolio.holdings)
     regime = deployment.recorded_regime(review_date)
     t = deployment.target(regime, equity, b, floor_cash,
-                          gap="" if regime else deployment.regime_gap(review_date))
+                          gap="" if regime else deployment.regime_gap(review_date),
+                          loss=loss_limit.stop_words(loss))
     txns: list[TransactionRecord] = []
     outcomes: list[dict] = []
 
@@ -801,6 +803,7 @@ def execute_advice(store: PortfolioStore, portfolio: Portfolio,
         logger.warning("[autopilot] refusing future review_date %s (today %s)",
                        day, today)
         return []
+    arrival_closes = loss_limit.arrival_closes(store, review_date)   # PR-028: before the lock
     with store.locked():
         portfolio = store.load()               # fresh state — AUD-001
         if not portfolio.autopilot or portfolio.cash_deployable is None:
@@ -822,6 +825,13 @@ def execute_advice(store: PortfolioStore, portfolio: Portfolio,
         quote = index.quote(portfolio)
         if quote is not None and quote.price:
             closes[quote.symbol] = quote.price
+        # PR-028: how far the book is below its peak, before the day's trades.
+        # It never touches a sale; only `_deploy_idle_cash` reads it.
+        loss = loss_limit.for_run(store, portfolio, closes, review_date,
+                                  deployment.breadth(portfolio.user_id),
+                                  taken_at=_now_iso(), close_on=arrival_closes)
+        if report is not None and loss is not None:
+            report["loss_limit"] = loss
 
         sell_txns, switch_proceeds = _execute_sells(portfolio, advice, closes,
                                                     existing_ids)
@@ -845,7 +855,7 @@ def execute_advice(store: PortfolioStore, portfolio: Portfolio,
                 deploy_txns, record = _deploy_idle_cash(
                     trial, trial_closes, set(existing_ids), review_date, store,
                     list((shelf_index or {}).values()), candidate_quotes or {}, surveillance,
-                    sales, index)
+                    sales, index, loss)
             except Exception as exc:
                 logger.error("[autopilot] idle-cash deployment failed for %s, nothing "
                              "bought: %s", portfolio.user_id, exc)

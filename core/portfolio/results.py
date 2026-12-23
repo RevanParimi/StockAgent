@@ -1006,7 +1006,8 @@ def build_row(*, week: Week, txns: Iterable, points: Iterable[dict],
               shadow_shelf_rows: Iterable[dict] | None = None,
               refusal_cost: Callable[[date], dict | None] | None = None,
               together_rows: Iterable[dict] | None = None,
-              together_after: str | None = None) -> dict:
+              together_after: str | None = None,
+              loss_limit_pct: float | None = None) -> dict:
     """The scorecard row for `week` from the user's own ledgers. Facts dated
     after the week are ignored, so a late rebuild describes the week as it was.
     `stock_close_on(symbol, day)` values the holdings that arrived without
@@ -1057,7 +1058,13 @@ def build_row(*, week: Week, txns: Iterable, points: Iterable[dict],
     how the holdings moved together on the last row, and the buy candidates of
     the rows after `together_after` (the previous week's last row) that would
     have raised a group above the line (core/portfolio/together.py). Recorded
-    only: it changes no decision."""
+    only: it changes no decision.
+
+    PR-028: with `loss_limit_pct` (the portfolio's setting, 0 = off), the row
+    gains `loss_limit`: how far the book is below its peak and, since the start,
+    the review days the limit (or the recorded one) covers and the purchases
+    made on them (core/portfolio/loss_limit.py). A failure there leaves the
+    block out and is logged."""
     end = week.sunday
     txns = [t for t in txns if (_day(t.date) or date.max) <= end]
     points = [p for p in points if (_day(p.get("date")) or date.max) <= end]
@@ -1185,6 +1192,16 @@ def build_row(*, week: Week, txns: Iterable, points: Iterable[dict],
         block = together_block(together_rows, week.monday, end, after=together_after)
         if block is not None:
             row["together"] = block
+    if loss_limit_pct is not None:
+        from core.portfolio import loss_limit
+        try:
+            block = loss_limit.scorecard_block(points, txns, stock_close_on, loss_limit_pct)
+        except Exception as exc:
+            logger.warning("[results] loss limit not worked out for %s (non-fatal): %s",
+                           week.key, exc)
+            block = None
+        if block is not None:
+            row["loss_limit"] = block
     row = _rounded(row)
     row["lines"] = scorecard_lines(row)
     return row
@@ -1474,6 +1491,10 @@ def scorecard_lines(row: dict) -> list[dict]:
                       "text": together_text(row["together"])})
         lines.append({"kind": "line", "label": "Moves with the Nifty",
                       "text": nifty_text(row["together"])})
+    if row.get("loss_limit"):                # PR-028
+        from core.portfolio.loss_limit import scorecard_text as loss_text
+        lines.append({"kind": "line", "label": "Below its highest value",
+                      "text": loss_text(row["loss_limit"])})
     hp = row["holding_period"]
     if hp["closed"] and hp["median_sessions"] is not None:
         text = (f"Positions closed this week were held a median of "
@@ -1694,6 +1715,7 @@ def weekly_scorecard(user_id: str, on: date, *, store=None, audit_store=None,
     today = today or _today()
     latest = covered_week(today).key == week.key
     from core.portfolio import executable
+    from core.portfolio.deployment import breadth as breadth_of
     from core.portfolio.exit_shadow import previous_week_look
     corp_actions = corp_actions or corp_actions_fn()
     txns = store.load_transactions(limit=1_000_000)
@@ -1724,6 +1746,7 @@ def weekly_scorecard(user_id: str, on: date, *, store=None, audit_store=None,
         active_share_rows=store.load_active_share(),
         together_rows=store.load_together(),
         together_after=_together_after(scorecards, week),
+        loss_limit_pct=breadth_of(store.user_id).loss_limit_pct,
         # PR-018: the dive grades are kept for the default user alone
         # (idea_lanes), so only that user's rows carry the conviction check.
         conviction_scorecards=(scorecards

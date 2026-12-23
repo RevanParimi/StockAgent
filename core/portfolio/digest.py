@@ -14,7 +14,7 @@ from core.portfolio.advisor import explain_triggers
 def keep_day_record(digest: dict, previous: dict | None) -> None:
     """FIX-025 L2, FIX-028: a same-day re-run stops at the autopilot's run
     marker, so it has no trades and no record of its own. Keep what the day's
-    first run recorded: its idle-cash record, its trades, and each row's
+    first run recorded: its idle-cash record, its loss-limit row, its trades, and each row's
     reason for no top-up or no daily review. Call only when this run's
     execution did not run (no trades and an empty run report)."""
     if not previous or previous.get("date") != digest.get("date"):
@@ -23,6 +23,8 @@ def keep_day_record(digest: dict, previous: dict | None) -> None:
         digest["deployment"] = previous["deployment"]
     if "parked" in previous and "parked" not in digest:      # FLOOR-1
         digest["parked"] = previous["parked"]
+    if "loss_limit" in previous and "loss_limit" not in digest:  # PR-028
+        digest["loss_limit"] = previous["loss_limit"]
     if previous.get("trades") and not digest.get("trades"):
         digest["trades"] = previous["trades"]
     earlier = {r.get("symbol"): r for r in previous.get("holdings", [])}
@@ -47,6 +49,7 @@ def build_digest(
     top_ups_skipped: list[dict] | None = None,
     not_reviewed: list[dict] | None = None,
     parking: dict | None = None,
+    loss_limit: dict | None = None,
 ) -> dict:
     """`deployment` is the autopilot's idle-cash record for the day
     (core/portfolio/deployment.py `run_record`), present only when deployment
@@ -58,7 +61,9 @@ def build_digest(
     daily review or monthly forecast. `parking` is the day's record of the
     units parked in the index (FLOOR-1, core/portfolio/parking.py
     `rebalance`), kept as `parked`: "parked in the index", with its plain
-    words; the holding rows never include those units."""
+    words; the holding rows never include those units. `loss_limit` is how
+    far the book is below its highest value and whether the limit stops new
+    positions (PR-028, core/portfolio/loss_limit.py)."""
     value = 0.0
     cost = 0.0
     rows = []
@@ -104,4 +109,6 @@ def build_digest(
         digest["deployment"] = deployment
     if parking is not None:
         digest["parked"] = parking
+    if loss_limit is not None:
+        digest["loss_limit"] = loss_limit
     return digest

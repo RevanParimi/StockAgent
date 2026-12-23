@@ -8,11 +8,20 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "SA-025",
-  "next_task": "SA-025",
-  "next_phase": "SA-025 step C: one run's requests and cost readable, a TEAM_TESTING_GUIDE case, then accept with a watch (evidence/SA-025-resume.md). Steps A, B on main, push pending. Then HARNESS-26, 25 if held; UI-1 when no browser runs. SA-037 watch SA-037-W1 after the push. Before Sat 26 Dec: PR-044's line in config/decision_changes.yaml (B-338). From 24 Dec 06:30: PAPER-3 first (drop its comes_after), HARNESS-31 to todo.",
+  "active_task": "UI-1",
+  "next_task": "UI-1",
+  "next_phase": "UI-1 (only while no suite and none of b's screens uses a browser; else PR-032's bench, decision path, then HARNESS-26, 25). SA-025 done 24 Dec (watch SA-025-W1); its step C waits for the runner's push. SA-037-W1 is due: its deploy went out 01:36. Before Sat 26 Dec: PR-044's line in config/decision_changes.yaml (B-338). From 24 Dec 06:30: PAPER-3 first (drop its comes_after), HARNESS-31 to todo. HANDOFF 'Now'.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
+    {
+      "id": "SA-025-W1",
+      "story": "SA-025",
+      "due_ist": "after the first day of jobs on a deploy that carries f6b62101 (Thu 24 Dec 2026 17:00 at the earliest); deadline Thu 31 Dec 2026",
+      "status": "pending",
+      "check": "Read-only, counts only (evidence/SA-025-implementation.md, step C). (1) request_attempts holds rows of kind model, search and market; an analysis run's rows carry its run_id; app_logs has no 'NOT counted' or 'request not counted' line. (2) On production, python scripts/ops/run_cost.py lists runs and, with one run id, prints its report. (3) Real repeats or stand-ins (retry_cause set) have been seen with their cause; never provoke one.",
+      "trigger": "The first continue after 24 Dec 2026 17:00 IST.",
+      "record_in": "docs/planning/PI-2026-09/evidence/SA-025-implementation.md and STATE/HANDOFF"
+    },
     {"id": "PR-044-W1", "story": "PR-044", "due_ist": "after the first Saturday discovery run that follows the deploy carrying 4d387976: Sat 26 Dec 2026 from 18:00 if it deploys on 24 Dec; deadline Mon 4 Jan 2027", "status": "pending", "check": "Read-only (evidence/PR-044-review.md, 'Production verification'): that day's rows of dives.jsonl, dive_reads.jsonl and search_shadow.jsonl, the second_search rows of llm_calls and the run's log. Pass: both halves there; one read row for each dive not in the control half; every item read has a strong date within 30 days; exa:failed on at most 1 in 5 of the reading half; no dive lost to UnicodeEncodeError (B-334); one Exa call a reading dive. Record counts, seconds, cost.", "trigger": "The first continue after Sat 26 Dec 2026 18:00 IST.", "record_in": "docs/planning/PI-2026-09/evidence/PR-044-review.md and STATE/HANDOFF"},
     {"id": "PR-044-R1", "story": "PR-044", "due_ist": "first look Mon 1 Mar 2027 (the first dives reach 30 sessions about 9 Feb; when all four groups hold 30 is not known); deadline Mon 3 May 2027", "status": "pending", "check": "Read-only: the audit report's 'Second search' line. The rule was fixed on 23 Dec 2026 (KT section 7). 'helps': every dive reads (control_share 0), and the daily review of held stocks, the card's second step, becomes its own card. 'no benefit': discovery.second_search.enabled goes to false and the card ends. 'too few to judge': extend with a dated reason.", "trigger": "The first continue after 1 Mar 2027.", "record_in": "docs/planning/PI-2026-09/evidence/PR-044-review.md and STATE/HANDOFF"},
     {"id": "SA-029-W1", "story": "SA-029", "due_ist": "after the first deploy that carries 82d04d7c (the 00:10 window of Thu 24 Dec 2026 at the earliest) and again after the next one; deadline Thu 31 Dec 2026", "status": "pending", "check": "Read-only (evidence/SA-029-review.md, 'Production verification'): /proc/1/cmdline, GET /ready, data/ops/background_owner.json, Railway's log of the old container. Pass: PID 1 is uvicorn; 200 ready, running; the beat is under 2 minutes old and losses is empty; after the next deploy the old container left stopped_at and logged 'Clean shutdown complete'. Only the last part fails: Railway leaves no time to stop: set the draining time of the status runbook's health check settings. Any other failure: a FIX card.", "trigger": "The first continue after the deploy that carries 82d04d7c.", "record_in": "docs/planning/PI-2026-09/evidence/SA-029-review.md and STATE/HANDOFF"},
@@ -2688,7 +2697,7 @@
       "points": 3,
       "priority": "P2",
       "scope": "planned",
-      "status": "in_progress",
+      "status": "done",
       "depends_on": [
         "SA-011"
       ],
@@ -2698,8 +2707,8 @@
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
-        "status": "not_started",
-        "evidence": null
+        "status": "pending",
+        "evidence": "watch SA-025-W1"
       },
       "blocked_reason": null
     },
@@ -7972,6 +7981,7 @@
     {"date": "2026-12-23", "event": "SA-037 in_progress -> review_required (autopilot 1223-1906-p16, Opus 5.6): self-review of the whole diff; one fault fixed, tests seen red first (an unreadable discovery screen counted as no run by hand), and a race in the process test that failed once in the suite; full suite (11,361 and 62 passed) and proof pass on c83d039e; a fifth known limit in the receipt. Fresh review next."},
     {"date": "2026-12-23", "event": "SA-037 still review_required (autopilot 1223-2001-p17, Opus 5.6): fresh review begun, digest verified, product code and tests read; one low fault reproduced (a brief sent by hand is planned again when the user list cannot be read), three observations; no verdict. Owed: a random-order check, broken copies, the tests and guards. Handed over at the context budget."},
     {"date": "2026-12-23", "event": "SA-025 todo -> in_progress (autopilot 1223-2031-p19, Sonnet 5.6, light): step A, every model request counted at the HTTP client (request_attempts), the SDK's hidden retries included; Opus check, its two findings fixed, re-checked. A race in SA-037's process test fixed beside it. Search and market requests are step B."},
-    {"date": "2026-12-24", "event": "SA-025 still in_progress (autopilot 1223-2236-p21, Sonnet 5.6, light): step B committed (c9cceddf): every search and market-data request counted where it leaves, causes on retries and paid stand-ins; the Opus check's findings fixed and re-checked; full suite 11,425 + 62 passed on the commit; proof 0 not proven. Left: step C. Push pending."}
+    {"date": "2026-12-24", "event": "SA-025 still in_progress (autopilot 1223-2236-p21, Sonnet 5.6, light): step B committed (c9cceddf): every search and market-data request counted where it leaves, causes on retries and paid stand-ins; the Opus check's findings fixed and re-checked; full suite 11,425 + 62 passed on the commit; proof 0 not proven. Left: step C. Push pending."},
+    {"date": "2026-12-24", "event": "SA-025 done (autopilot 1224-0136-p22, Sonnet 5.6, light): step C committed (f6b62101): scripts/ops/run_cost.py reads one run's requests and cost; Opus check's eight findings fixed and re-checked; full suite 11,433 + 62 passed; proof 0 not proven. Watch SA-025-W1. Steps A and B deployed 24 Dec 01:36 IST (CI green, /health 200)."}
   ]
 }

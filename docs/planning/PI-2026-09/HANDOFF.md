@@ -1,23 +1,21 @@
-# Current handoff - 2026-12-24 (PR-044, MODEL-1, SA-029 and SA-037 accepted, push pending; heavy work first until 24 Dec 06:30)
+# Current handoff - 2026-12-24 (SA-025 done; heavy work first until 24 Dec 06:30)
 
 ## Now
 
-- **SA-025 in progress** ([receipt](evidence/SA-025-implementation.md), [resume](evidence/SA-025-resume.md)): steps A and B on main (24 Dec), **push pending**: every
-  model, search and market-data request is now one row. Left: step C, one run's cost made readable.
-- **SA-037 accepted** (23 Dec; [review](evidence/SA-037-review.md)), merged as `37b004ed`, **push pending**: a critical job missed while
+- **SA-025 done** (24 Dec, light; [receipt](evidence/SA-025-implementation.md)): every model, search and market-data request is one row, and
+  `scripts/ops/run_cost.py` reads one run's requests and cost. Steps A, B are live; C waits for the push. Watch `SA-025-W1` (24 Dec 17:00 on).
+- **SA-037 accepted** (23 Dec; [review](evidence/SA-037-review.md)), merged as `37b004ed`: a critical job missed while
   the app was away runs once if not too late, else you are told; one that was cut is never repeated. Watch `SA-037-W1`.
-- **SA-029 accepted** (23 Dec; [review](evidence/SA-029-review.md)), merged as `82d04d7c`, **push pending**: if the worker that runs the jobs
+- **SA-029 accepted** (23 Dec; [review](evidence/SA-029-review.md)), merged as `82d04d7c`: if the worker that runs the jobs
   dies, the other takes over in about 5 seconds and you are told. Watches `SA-029-W1` (after the deploy), `SA-029-W2`.
-- **MODEL-1 accepted** (23 Dec; [review](evidence/MODEL-1-review.md)), merged as `0dbd8644`, **push pending**: the chat, pre-open check, brief,
-  purchase sentence and filings move to 1214; the analyst, verdict and bulk stay. Watch `MODEL-1-W1` (30 Dec). Not live by
-  24 Dec 09:15: correct its date in `config/decision_changes.yaml`.
-- **Pushed 23 Dec:** 01:14, 04:18 (`cbbb1f5`, PR-027), 05:09 and 06:01 (`39e79be`): CI green, `/health` ok at 06:50.
-- **Push pending (00:10):** PR-028, accepted (a loss limit for the whole book, **off**; watches `PR-028-W1` 27 Dec,
-  `PR-028-R1` 8 weeks; before you switch it on: a stopped book's idle cash still goes into the index fund), and a
-  one-line fix to a test of it that failed about 1 run in 10.
-- **PR-044 accepted** (23 Dec, `1223-1233-p8`; [review](evidence/PR-044-review.md)), merged as `4d387976`, **push pending**: from Sat 26 Dec half
+- **MODEL-1 accepted** (23 Dec; [review](evidence/MODEL-1-review.md)), merged as `0dbd8644`: the chat, pre-open check, brief,
+  purchase sentence and filings move to 1214; the analyst, verdict and bulk stay. Watch `MODEL-1-W1` (30 Dec).
+- **Pushed 24 Dec 01:36** (`a3cd041`, all below that waited): CI green, deploy `063315be` SUCCESS, `/health` 200 at 02:30.
+- **PR-028 accepted** (a loss limit for the whole book, **off**; watches `PR-028-W1` 27 Dec, `PR-028-R1` 8 weeks; before you
+  switch it on: a stopped book's idle cash still goes into the index fund).
+- **PR-044 accepted** (23 Dec, `1223-1233-p8`; [review](evidence/PR-044-review.md)), merged as `4d387976`: from Sat 26 Dec half
   the deep dives also read Exa's excerpts, half do not. Watches `PR-044-W1` (26 Dec), `PR-044-R1` (1 Mar: does it help?).
-- **PR-020 done** ([receipt](evidence/PR-020-implementation.md)), **push pending**: Portfolio has "The record, on one page".
+- **PR-020 done** ([receipt](evidence/PR-020-implementation.md)): Portfolio has "The record, on one page".
   Watch `PR-020-W1`.
 - **PAPER-2 done** (23 Dec, [receipt](evidence/PAPER-2.md)); **amendment 2 is on OSF** (yours, approved 23 Dec 12:03 IST), so
   **PAPER-3 is free**: planting first; its main reviews wait for amendment 3 (the key's hash); ends **11 Jan**.
@@ -39,7 +37,7 @@
   stopped at account a's limit (18 Dec 20:17 IST); tmux `bench-starter` (`-L replay`) starts it again after 23:10 and tonight's
   push (or once the runner is gone), `next --max 6`. No suite, no push beside it; the next phase reads `bench-runs/results.jsonl`.
 - **EFF-50 waits for PAPER-3** (owner, 21 Dec); no longer pinned to account a; a task's arms run on one account.
-- **Next, in a push window once the 00:10 push is live: SA-041's rollout** ([runbook](../../modules/M12-status-runbook.md),
+- **Next, in a push window (its code is live): SA-041's rollout** ([runbook](../../modules/M12-status-runbook.md),
   "Switch it on"): a random `OPS_READ_TOKEN` in Railway (a variable change redeploys) and on this box, never in a record;
   then the check `ops_status_green` at Healthchecks.io before the next 06:30. The Railway connector can set it while the
   CLI is logged out. Then the watch `SA-041-W1` (due 17 Dec).

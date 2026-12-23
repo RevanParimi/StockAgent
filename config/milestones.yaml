@@ -942,6 +942,16 @@ watches:
     deadline: 2027-01-08
     action: "STATE pending_production_checks, row SA-029-W2, has the check and the pass rule."
 
+  - id: SA-025-W1
+    story: SA-025
+    title: "Model, search and market requests are counted on production, and a run's cost can be read"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-24
+    due: 2026-12-24
+    deadline: 2026-12-31
+    action: "STATE pending_production_checks, row SA-025-W1, has the check and the pass rule."
+
   - id: SA-037-W1
     story: SA-037
     title: "No job's due time runs twice after a deploy; then Railway's watch paths: documents alone do not deploy, code does"

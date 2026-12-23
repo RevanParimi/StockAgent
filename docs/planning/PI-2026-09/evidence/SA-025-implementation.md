@@ -84,3 +84,31 @@ lines). All fixed, re-checked: accepted, two trivial notes (one applied: the `db
 through the guard: 11,425 passed, 5 skipped, 1 xfailed (main, peak anon 1,781 MB) and 62 passed (browser, 2,003 MB). `autopilot.sh proof`: SA-025
 proven (without the change 1 error, with it 64 passed); 0 of the unpushed changes unproven.
 
+
+## Step C and acceptance, 24 Dec 2026, autopilot `1224-0136-p22` (Sonnet 5.6): `f6b62101`
+
+**Built.** `scripts/ops/run_cost.py`, read-only on `telemetry.db` (`mode=ro`, creates nothing): without an argument the latest 10 runs; with a
+run id that run's requests by kind, host and model (sent, not ok, the provider's own cost, tokens and Serper credits, each beside the count that
+gave none), the causes of repeats, and the app's price-list estimate apart. Chosen over an ops route: no access change. Docs: TECHNICAL_DESIGN,
+case 12-D of the testing guide (rewritten for the command), the map's M1.5 files.
+
+**Opus check** (`checker`, xhigh): nothing critical or high. Three medium, all fixed: every `yf.download` runs on yfinance's own thread, so the
+stock's own price history is in no run's rows, not only "bulk" downloads (B-343 and TECHNICAL_DESIGN corrected too); unreported tokens printed
+as 0; unreported credits not called unknown. Five low, all fixed: a run without a summary reads as still running or ended with no analysis;
+"newest" means started last; a ticker that is not a symbol's shape (what a user typed) is not printed; the columns are named, so an older table
+is "could not be read", not a crash; the tests group by host and check the printed words. Re-checked: all eight fixed.
+
+**Left, from the re-check** (optional, not worth another suite run): `run_cost.py`'s docstring says "no row" where it means no request row; a
+single typed word of up to 20 characters can still print as the ticker when resolution fails; no test splits a group by model;
+`request_attempts.py`'s docstring still says "bulk download".
+
+**Checks.** Full suite through the guard on the committed diff: 11,433 passed, 5 skipped, 1 xfailed (main, peak anon 1,575 MB) and 62 passed
+(browser, 1,819 MB). Broad-except, deletions and map guards: exit 0. `autopilot.sh proof`: SA-025 proven (without the change 1 error, with it 8
+passed). A first suite run was stopped for the check's findings.
+
+**Production, read-only** (at the owner's standing word, CLAUDE.md section 9): steps A and B (`a3cd041`) were deployed at 01:36 IST (CI green,
+`/health` 200). At 02:30 `request_attempts` held 0 rows: no job had run since. Representative rows, the card's fallback observations and the
+command on a real run are watch `SA-025-W1`.
+
+**Accepted** without a fresh-session review (light lane) on the full suite, the guards and the Opus check. Code complete; production
+verification pending.

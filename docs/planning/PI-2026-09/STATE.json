@@ -10,7 +10,7 @@
   },
   "active_task": "PR-044",
   "next_task": "PR-044",
-  "next_phase": "Paper first: ~/work/q/s.report there: PAPER-2's amendment step (evidence/PAPER-2-resume.md). Suite lock free: one suite for HARNESS-30 and FIX-006 (evidence/FIX-006-resume.md). Else PR-044 on account a (first: drop Parallel from the search shadow; code waiting for its suite is parked on story/PR-044), then MODEL-1, then STATE order. HARNESS-29 is not the autopilot's until 24 Dec 06:30 IST; then, if unfinished, set it to todo (devops-product/research29/STEPS.md). HANDOFF Now.",
+  "next_phase": "Paper first: ~/work/q/s.report there: PAPER-2's amendment step (evidence/PAPER-2-resume.md). Suite lock free: one suite for HARNESS-30 and FIX-006 (evidence/FIX-006-resume.md). Else PR-044 on account a: build from the sheet in evidence/PR-044.md (evidence/PR-044-resume.md; nothing coded yet; code waiting for its suite is parked on story/PR-044), then MODEL-1, then STATE order. HARNESS-29 is not the autopilot's until 24 Dec 06:30 IST; then, if unfinished, set it to todo (devops-product/research29/STEPS.md). HANDOFF Now.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "PR-028-W1", "story": "PR-028", "due_ist": "after the first 16:30 review and the first Sunday scorecard that follow the deploy carrying 19cc9944: Sun 27 Dec 2026 from 18:00 if it deploys on 24 Dec; deadline Mon 4 Jan 2027", "status": "pending", "check": "Read-only (evidence/PR-028-review.md, 'Production verification'): the primary's first digest after the deploy, value_history.jsonl, the week's scorecard and the log. Pass: loss_limit with on false, the review day's date and a fall near a recount; the scorecard shows 'Below its highest value'. Fail: no row, or 'the book's fall was not read' in the log.", "trigger": "The first continue after Sun 27 Dec 2026 18:00 IST.", "record_in": "docs/planning/PI-2026-09/evidence/PR-028-review.md and STATE/HANDOFF"},
@@ -2537,7 +2537,7 @@
       "points": 5,
       "priority": "P2",
       "scope": "planned",
-      "status": "todo",
+      "status": "in_progress",
       "origin": "19 Nov 2026 about 11:35 IST, a manual session on the code-server: with PR-043, at the owner's word",
       "depends_on": [
         "PR-043",
@@ -2545,7 +2545,7 @@
       ],
       "review_lane": "decision path: it changes inputs the conviction is computed from; fresh-session review (AGENTS.md step 4)",
       "sequencing_note": "Freed 22 Dec 2026: PR-043-W2 passed for Exa (read exa). Its first step: take {engine: parallel, mode: fast} out of search_shadow.engines in config.yaml (that read's rule).",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/PR-044.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
@@ -7172,6 +7172,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-23", "event": "PR-044 (autopilot 1223-0955-p1, Opus 5.6): in progress; design settled in its receipt (build sheet, figures from production's 975 Exa answers, the pass rule fixed before any data), no product code written; handed over at the context budget."},
     {"date": "2026-12-23", "event": "PR-028 DONE: accepted by its fresh review (autopilot 1223-0708-p8, Opus 5.6), merged as 19cc9944, push pending (00:10 window). 1,500 random books agree with the reviewer's own model; production recounted: deepest fall 4.77%. Three untested rules got tests; for the owner before switching on: a stopped book's idle cash still goes into the index fund. The full suite was not run by the review (lock held); the runner's push gate runs it. Next: PAPER-2's step when its reviews are scored, else PR-020."},
     {"date": "2026-12-23", "event": "PAPER-2 (autopilot 1223-0650-p7, Sonnet 5.6, light): the scoring runner and blind judge built (paper/experiment, outside git), Opus-checked twice; P07-C was steered by a usage limit and will be run again; scoring queued behind the running reviews (24 of 40 at 07:06). HARNESS-29 filed from the inbox."},
     {"date": "2026-12-23", "event": "PR-028 (autopilot 1223-0601-p6): finished and self-reviewed (3 findings fixed, tests first), documents, map, evidence for X (deepest fall 4.77% in 110 review days: no limit from 5 to 15% would have acted), full suite green; branch story/PR-028 e233e0ee, review_required. PAPER-2 back to in_progress: it goes first after 06:20."},

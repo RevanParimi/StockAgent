@@ -12,8 +12,9 @@
 - **Push pending (00:10):** PR-028, accepted (a loss limit for the whole book, **off**; watches `PR-028-W1` 27 Dec,
   `PR-028-R1` 8 weeks; before you switch it on: a stopped book's idle cash still goes into the index fund), and a
   one-line fix to a test of it that failed about 1 run in 10.
-- **HARNESS-6 done** (23 Dec, [receipt](evidence/HARNESS-6.md)): the push gate now holds an unproven feature as it
-  holds an unproven fix.
+- **PR-044 in progress** (23 Dec, `1223-0955-p1`; [receipt](evidence/PR-044.md), [resume](evidence/PR-044-resume.md)): the design is settled,
+  **no code yet**. Each deep dive reads up to 6 of Exa's excerpts, page-dated in the last 30 days; half the dives do not, as a
+  control, because MODEL-1 will change the model too. Next: build on `story/PR-044`.
 - **PAPER-2 in progress** ([receipt](evidence/PAPER-2.md), [resume](evidence/PAPER-2-resume.md)): 29 of 40 pilot reviews at
   07:50, running by themselves; the judging and report follow by themselves (`~/work/q/s.report`). Then a phase fills
   amendment 2 and asks you to post it. Run's registered end **11 Jan**. [PAPER-4](evidence/PAPER-4.md)'s draft waits for your read.

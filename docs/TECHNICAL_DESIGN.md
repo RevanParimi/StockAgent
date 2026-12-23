@@ -5551,6 +5551,11 @@ telemetry write never fails a call.
 - **A run's model cost** is the sum over its `run_id` of the rows with `kind`
   `model`, beside the count of those with no cost. An application retry or a model fallback is a new first
   attempt with its own row and its cause.
+- **To read it:** `python scripts/ops/run_cost.py` lists the latest runs, and
+  with a run id it prints that run's requests by kind, host and model, the
+  reported cost, tokens and credits with the count that gave none, the causes of
+  repeats, and, apart from them, the app's own price-list estimate
+  (`run_summaries.total_cost_usd`). It opens `telemetry.db` read-only (SA-025 step C).
 
 #### Search and market-data requests (SA-025 step B)
 
@@ -5576,8 +5581,8 @@ counted where it leaves:
   `fallback:yahoo_no_data` (the paid search when Yahoo gives no price history,
   ratios or peer P/E) and `fallback:ticker_unresolved` (the search and the
   second model request when the first answer names no verified ticker).
-- **Limits:** yfinance's bulk download runs on threads of its own, so its rows
-  carry no run id and no cause. The hooks on `curl_cffi` and `nse` are
+- **Limits:** every `yf.download`, one symbol's included, runs on a thread of
+  yfinance's own, so its rows carry no run id and no cause. The hooks on `curl_cffi` and `nse` are
   installed by the app, so a script run outside it does not count them. An NSE
   file download's status is not seen, and an NSE request's latency includes the
   package's own pacing. Reading a search result's page,

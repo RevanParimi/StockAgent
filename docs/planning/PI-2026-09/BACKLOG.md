@@ -492,5 +492,5 @@ paused or removed, they wait with it:
   wait up to `busy_timeout` (5 s) and the web worker answers nothing meanwhile; SA-025 adds one such write per model, search and market-data request. Proposed: measure it under
   a held lock; move telemetry writes off the loop only if seen.
 - **B-343** (23 Dec 2026, SA-025 step B; reproduced with a stub): **`yf.download` rows carry no run id and no retry cause.** yfinance 1.3.0
-  downloads on threads of its own, which do not copy the caller's context (with `threads=False` they do). Yahoo charges nothing, so no run's cost
+  downloads on threads of its own, one symbol's included, which do not copy the caller's context (with `threads=False` they do). Yahoo charges nothing, so no run's cost
   is affected; only its count of market requests. Promote if a run's market requests must add up exactly.

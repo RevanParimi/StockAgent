@@ -2643,6 +2643,14 @@
   },
   {
    "imports": [
+    "core/config/settings/__init__.py"
+   ],
+   "lines": 213,
+   "owner": "M1.5",
+   "path": "scripts/ops/run_cost.py"
+  },
+  {
+   "imports": [
     "core/ops/error_backlog.py"
    ],
    "lines": 116,
@@ -6242,6 +6250,7 @@
       "services/clients/llm_client.py",
       "services/clients/llm_attempts.py",
       "services/clients/request_attempts.py",
+      "scripts/ops/run_cost.py",
       "services/clients/llm_failures.py",
       "src/backend/shared/clients/__init__.py",
       "src/backend/shared/clients/llm_client.py",
@@ -6310,6 +6319,7 @@
      "name": "LLM access",
      "python_files": [
       "scripts/model_bench.py",
+      "scripts/ops/run_cost.py",
       "scripts/reasoning_bench.py",
       "scripts/role_bench.py",
       "scripts/role_bench_collect.py",
@@ -12417,7 +12427,7 @@
   ]
  },
  "stamp": {
-  "commit": "0f59a08bff96f16808fc5e7a942e8e6e1b0229b2",
+  "commit": "a3cd041fc2ef1642ab59b2b60f9b7a744c73d110",
   "uncommitted_code": true
  },
  "stores": [

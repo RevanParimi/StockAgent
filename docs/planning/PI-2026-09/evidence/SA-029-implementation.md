@@ -1,6 +1,6 @@
 # SA-029 — implementation receipt
 
-Card: [SA-029](../stories/SA-029.md). Status: **in progress; part A is written and parked, parts B to G are not**.
+Card: [SA-029](../stories/SA-029.md). Status: **in progress; parts A to D are written, wired in and parked; most unit tests, E, F and G are not done**.
 Phase 1: autopilot `1223-1617-p4`, 23 Dec 2026, Opus 5.6, handed over at its context budget. Base `933e71e3`.
 
 ## Lane
@@ -160,3 +160,55 @@ Phase 1 changed no code. Phase 2 (part A only) is below. No suite, `proof` or se
 
 **Not yet looked at:** the module has not been reviewed after it was written, apart from one fault found and fixed (a scheduler outage was not
 recorded when an older one was the last loss). Read it as a reviewer before building on it.
+
+## Phase 3: parts B, C and D, parked (autopilot `1223-1635-p6`, 23 Dec 2026, Opus 5.6; handed over at its context budget)
+
+`story/SA-029`, `3579427a`, with main `ebf6745e` merged in. Not on main, so production is unchanged.
+
+**The module read as a reviewer** (owed by phase 2). Two changes, no other fault found:
+
+- The owner writes `stopped_at` at its first check after a stop signal, not only in the app's shutdown, which waits for open
+  connections: a container killed while it waited would have read as a death.
+- `stop()` survives a `stop_work` that raises; the stop is on record before the work is stopped.
+
+**What was wired in**
+
+| Part | Where | What |
+|---|---|---|
+| B | `server.py` | `_start_background_work(self_heal)` is used at start-up and at a takeover (holidays read again, self-heal, scheduler, two sweeps, outbox sender); `_start_scheduler`, `_scheduler_state`, `_stop_background_work`; `lifespan` builds the `BackgroundOwner` |
+| B | `scheduler.py`, `job_runs.py` | `AutomobileScheduler.alive()` (it also asks for APScheduler's own thread); `run_recorded` names the job in the record from before its hooks until its row is written |
+| B | `server.py` | production without its volume is an ERROR (B-109); the start-up calendar check uses the updater's own path (the card's routed input) |
+| B | `ops_alerts.py` | `alert_background_lost(notice)`, on its own thread, to the owner only |
+| C | `core/ops/readiness.py`, `GET /ready` | as designed in "Phase 2", point 7 |
+| D | `status.py`, `fetch_status.py` | section `background`, line `owner`; an app from before SA-029 prints "not said" |
+
+**Changes to the design** (these win)
+
+1. `AutomobileScheduler.start()` keeps returning nothing: the owner asks `_scheduler_state()` right after, so a bool would say it twice.
+2. `/ready` is an `async` route that waits for the probe by sleeping in the event loop. It uses no request thread at all.
+3. A second container is RED in `/ops/status` for `red_hours` (24 h), as a failed critical job is: jobs may have run twice.
+
+**Tests run** (file by file; not the suite):
+
+- New: `test_background_owner_server_sa029.py`, 2 passed, the real app as standby and as owner with a real scheduler. The process test: 2 passed.
+- Changed: `test_ops_status_sa041.py`, 113 passed. 30 failures (the run stopped there) before its healthy box had an owner's record, which shows that a missing
+  record is never GREEN. `test_fetch_status_sa041.py`, 64 passed. `test_operator_notices_owner_only_fix008.py` lists the new sender.
+- Unchanged and passing: hermetic boundary, FIX-066, FIX-068 (API), log store, job runs, witness, phase 2 API, scheduler contract, FIX-006.
+- `check_broad_except.py` and `check_deletions.py`: OK.
+
+**Still to write** (each seen red with its protection taken out)
+
+- `BackgroundOwner`, with a fake lock and clock: start-up race; scheduler that fails to start, then heals; dead scheduler thread; the waits 5, 30, 60, 300 s and
+  their reset after 300 s of running; clean stop is not a loss; stop signal seen while connections are open; another deployment's cut job is a WARNING only;
+  second death leaves the self-heal out; switched off; second container; failed write said once; unreadable record.
+- `_start_background_work` at a takeover: the same duties as at start-up, and the holidays read again. `_start_scheduler` replaces a dead one.
+- Job hooks: named while running, gone after success, failure and `SystemExit`; nothing written in a standby.
+- `Readiness`: each status and code; volume missing, read-only and hanging; other callers are answered at once while a probe hangs; one probe per
+  10 s; no private value; no file left behind.
+- `/ops/status`: RED for stale, failed and a second container; AMBER for off, starting and a loss in 24 h; no job id that is not a name.
+- The messages: each kind, the count up to 3, the cut job and its start; the sender added to FIX-008's `OPERATOR_CALLERS`, so that it is seen to reach
+  the owner only.
+- `_log_volume_check` in production; `_ensure_calendar_file` from another working directory.
+
+**Limits to state in the documents:** a scheduler thread that hangs but lives is not seen; a job started by hand through the API runs outside
+`run_recorded`, so it is not named in the record.

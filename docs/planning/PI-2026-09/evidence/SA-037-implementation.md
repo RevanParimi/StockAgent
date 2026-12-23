@@ -4,7 +4,8 @@ Card: [SA-037](../stories/SA-037.md). Status: **in progress**. Phase 1: autopilo
 context budget. Phase 2: autopilot `1223-1824-p12`, 23 Dec 2026, Opus 5.6, handed over at its budget too: the design checked against the code and settled in the
 [last section](#phase-2-what-the-check-settled), which wins where it differs from the build sheet. Base `f2df3faa`. Phase 3: autopilot `1223-1829-p13`, 23 Dec 2026, Opus 5.6: parts A to D built, tests first,
 and parked on `story/SA-037` as `b3ceba31` ([what is built and owed](#phase-3-parts-a-to-d-built)); **the full suite has not run on it**.
-Phase 4: autopilot `1223-1845-p14`, 23 Dec 2026, Opus 5.6: the process test, parked as `e09086dd`; Railway's pages read and part E settled ([last section](#phase-4-the-process-test-and-part-e-settled)).
+Phase 4: autopilot `1223-1845-p14`, 23 Dec 2026, Opus 5.6: the process test, parked as `e09086dd`; Railway's pages read and part E settled ([phase 4](#phase-4-the-process-test-and-part-e-settled)).
+Phase 5: autopilot `1223-1854-p15`, 23 Dec 2026, Opus 5.6: the watch paths, the documents and the map, on the branch as `6b6361c9` ([last section](#phase-5-the-watch-paths-the-documents-and-the-map)).
 
 ## Lane
 
@@ -197,3 +198,31 @@ names `log_job_run` and the fixture). The app never closes that connection. The 
 
 **Read again on the way** (not the self-review, which is owed on the whole diff): only the scheduler goes through `run_recorded`, so a refused run (`None`) reaches no API route. The monthly forecast is
 not caught up; a start's self-heal makes a missing one.
+
+## Phase 5: the watch paths, the documents and the map
+
+Autopilot `1223-1854-p15`, 23 Dec 2026, Opus 5.6, handed over at its context budget. On `story/SA-037`: `6b6361c9` (main merged in first as `dc03d631`).
+
+- **Watch paths:** the list is a `watch-paths` block in the [status runbook](../../../modules/M12-status-runbook.md), with when to set it, the rollback, the health check settings (no longer for
+  `railway.json`) and the times to push. `tests/unit/ops/test_deploy_watch_paths_sa037.py` (2 tests, seen red first) holds it to the Dockerfile over every tracked file, with git as the judge of the
+  patterns: each file that reaches the image deploys, and no other does. Railway's own matcher was not tried.
+- **Documents:** every passage of phase 4's table, KT section 9 "A job that was missed", testing guide 12-AB, B-138's row, the card's `railway.json` lines. The map with `catch_up.py`; both pages built.
+- **Two guards were red and are green:** `_drop_record`'s delete was not listed (now in the allowlist and DELETIONS.md, class cache); the KT linked a file its declared revision does not have (now plain text).
+- **The runner** (`autopilot.sh`) looks for no deployment after a push, so a push that deploys nothing breaks nothing there (searched, 23 Dec).
+
+**Tests run on the committed files** (parts beside each other): owner, gap, server, readiness and watch paths 121; catch-up, self-heal, alerts and job runs 204; the two process files 2 and 4;
+map, deletions and KT checks 259; status 125. All pass. Guards: map, watches, resume, deletions, handoff size, lock, KT, broad-except: pass. **The undo proof:** `main..HEAD` 0 not proven (without the change the tests stop at an import error; with it 180 pass).
+**The full suite has not run.**
+
+**Self-review** (whole product diff read, and the decision, gap, brief and self-heal tests): no defect found. Known limits, for the reviewer to weigh:
+
+1. When a start can be neither written nor the old record removed (a volume that turned read-only), and the volume works again within the job's grace, the next owner could run that job a second time.
+2. A deploy that moves a job to a later time of the same day runs it again at the new time, as a living app would.
+3. The self-heal waits before each stock, so the stock it is on when 16:30 comes can still overlap with the review (B-138).
+4. `preopen_shock_check` is not caught up: a brief caught up at 08:55 can lack it. A log line says so.
+
+**For the acceptance: the watch `SA-037-W1`** (STATE row and `config/milestones.yaml` in one commit, as `SA-029-W1` was added). After the deploy that carries the story: the record holds `started` and
+`well_until`, and no due time is twice in `job_runs`. Then set the watch paths in Railway (beta grant), and read (a) the first push that holds code and ends with records: it did deploy, else take the list
+out at once and redeploy; (b) one push of documents alone: no deployment.
+
+**Owed:** the full suite through the guard on the branch's last commit, the finishing session's own self-review of `git diff main...story/SA-037`, then `review_required`.

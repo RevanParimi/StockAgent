@@ -1,20 +1,19 @@
-# SA-037 resume (23 Dec 2026, after phase 4, `1223-1845-p14`)
+# SA-037 resume (23 Dec 2026, after phase 5, `1223-1854-p15`)
 
-**Done:** parts A to D (`b3ceba31`) and the process test (`e09086dd`), parked on `story/SA-037`; nothing uncommitted. **The full suite has not run on it.**
+**Done, on `story/SA-037` (`6b6361c9`), nothing uncommitted:** all parts: the code, the process test, the watch-path list with its test, the documents, the map and both pages.
+Related tests and guards pass; the undo proof ran. **The full suite has not run.**
 
-**Read:** the receipt's ["Phase 4"](SA-037-implementation.md#phase-4-the-process-test-and-part-e-settled) (the watch paths, when they are set, every passage to change with its lines) and
-"Phase 3" (built, differences). Not the build sheet.
+**Read:** the receipt's ["Phase 5"](SA-037-implementation.md#phase-5-the-watch-paths-the-documents-and-the-map) (tests, known limits, the watch to add at acceptance). Not the build sheet.
 
 **Decisions:** a due time starts once; every doubt ends in "not run, told"; no `railway.json`; the watch paths are a setting of the Railway service, set only after acceptance **and** the
 push that carries the story, never in this story's build.
 
-**Files:** `services/scheduler/python/catch_up.py` and `core/ops/background_owner.py`, for the wording and the self-review; the documents in Phase 4's table.
+**Files for the self-review:** `git diff main...story/SA-037 -- core services src config.yaml` (about 600 lines): `services/scheduler/python/catch_up.py`, `core/ops/background_owner.py`
+(`_inherit`, `_seen_well`, `_gap`, `_may_start`, `_write`), `scheduler.py::start`, `server.py::_start_background_work`, `ops_alerts.py::_missed_notices`.
 
-**Failing tests:** none known. The map's guard and the pages' tests will fail until step 2.
+**Failing tests:** none known.
 
-**Exact next step:** `git checkout story/SA-037 && git merge main`, then
-1. the watch paths and the health check settings in the M12 status runbook, with the test that reads the list (red first);
-2. the documents of the table, the map (`python tools/architecture_map/model/generate.py`), both pages, the watch `SA-037-W1`, `SA-029-W2`'s words;
-3. packet and checks, the full suite through the guard, `autopilot.sh proof main..HEAD`, a self-review of the whole diff, `review_required`.
-
-**Test time:** run beside each other `test_ops_status_sa041.py` (31 s in one test) and the two process files (about 15 and 45 s).
+**Exact next step:** `git checkout story/SA-037 && git merge main` (records only), then
+1. start the full suite in the background: `.stockai/bin/python scripts/ci/guarded_suite.py` (about 45 minutes: 16 main, 27 browser);
+2. beside it, reading only: the self-review of the whole story diff;
+3. both clean: `review_required` in STATE, receipt, HANDOFF, on main; the fresh review is the next conversation's. A fix means a new suite run, and `autopilot.sh proof main..HEAD` again.

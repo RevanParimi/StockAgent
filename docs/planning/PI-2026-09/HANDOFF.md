@@ -13,7 +13,7 @@
   dies, the other takes over in about 5 seconds and you are told. Watches `SA-029-W1` (after the deploy), `SA-029-W2`.
 - **MODEL-1 accepted** (23 Dec; [review](evidence/MODEL-1-review.md)), merged as `0dbd8644`: the chat, pre-open check, brief,
   purchase sentence and filings move to 1214; the analyst, verdict and bulk stay. Watch `MODEL-1-W1` (30 Dec).
-- **Pushed 24 Dec 01:36** (`a3cd041`, all below that waited): CI green, deploy `063315be` SUCCESS, `/health` 200 at 02:30.
+- **Pushed 24 Dec 01:36** (`a3cd041`, all below that waited): CI green, deploy `063315be` SUCCESS, `/health` 200 at 02:30. `6230d0b` went at 03:16: CI green.
 - **PR-028 accepted** (a loss limit for the whole book, **off**; watches `PR-028-W1` 27 Dec, `PR-028-R1` 8 weeks; before you
   switch it on: a stopped book's idle cash still goes into the index fund).
 - **PR-044 accepted** (23 Dec, `1223-1233-p8`; [review](evidence/PR-044-review.md)), merged as `4d387976`: from Sat 26 Dec half

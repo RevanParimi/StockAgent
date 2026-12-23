@@ -44,3 +44,29 @@ forced between the reads the old assertion fails and the new one passes.
 
 **Production.** After the push: one analysis run should leave `request_attempts` rows under its run id, with
 `cost_usd` filled (OpenRouter returns `usage.cost`; not yet seen here). Watch added when the story is accepted.
+
+## Step B, 23 Dec 2026, autopilot `1223-2221-p20` (Sonnet 5.6): built and checked, **not committed**
+
+**Built (in the tree on `main`).** `services/clients/request_attempts.py` (`sent`, `counted_call`, `count_yahoo`, `count_nse`), a `credits`
+column, `log_store.because`/`retry_of`, every Serper, Tavily, NewsAPI, mfapi, NSE-holiday, FRED and nsepython call, causes in the chat and four
+agents' loops, hooks installed in `server.lifespan`, design docs, map and pages, BACKLOG B-343, `tests/unit/test_request_attempts_sa025.py`.
+The 58 SA-025 tests passed. The full suite was **stopped part-way** for finding 1, so step B has no suite result. `proof` has not run.
+
+**Opus check** (subagent `checker`, xhigh, packet from `2f889002`): no critical; pass-through, privacy and startup clean. Open, for the next session:
+
+1. **High, confirmed in the library (`yfinance/multi.py:114-117`, `base.py:84`, `data.py:67-71`):** every `yf.download` and `yf.Ticker` makes a new
+   session and hands it to the singleton, so the hook on one session stops counting after the first. **Fix:** wrap `request` of the class
+   `curl_cffi.requests.Session` (`count_curl_cffi`; `functools.wraps`, mark in the class's `__dict__`). nsepython sends through the same class,
+   so delete `counted_call`, its test and the `nse_market.py` edits, or it is counted twice. Test through real `yf.download(..., threads=False)` and
+   `yf.Ticker(...).history`: `tests/hermetic.py:167-190` already replaces `Session.request`, so the test stubs that attribute with its own
+   transport log, unsets the mark, installs, and requires rows == transport calls (tz cache in a temp folder).
+2. **Medium:** paid fallbacks carry no cause: `indicators/fetcher.py` `_serper_fallback` (price, fundamentals, peer P/E; ~461, ~614, ~667),
+   `core/config/prompts/shared/question_researcher.py:117` (Serper to Tavily), `base_orchestrator.py` ticker resolution (~613 Serper, ~624 second
+   model call). Stamp them with `because("fallback:...")`; name the Yahoo repeats in the docs (download threads lose the context).
+3. **Low:** (3) goes with fix 1. (4) a failed `ALTER` for `credits` would lose rows: no fix, the table first reaches production with the column
+   (step A is not pushed). (5) TECHNICAL_DESIGN "A run's model cost" must say `kind = 'model'`. (6) rename `fallback:serper_empty` to
+   `fallback:serper_no_results` (also no key, spent credit, HTTP error, filtered). (7) docs: an NSE file download's status is not seen and latency
+   includes the package's own pacing. Add to B-342: market rows can now wait on a locked `telemetry.db` too.
+
+The fixes change code, so they need their own check, the suite and `proof`.
+

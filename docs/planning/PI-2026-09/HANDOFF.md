@@ -2,8 +2,8 @@
 
 ## Now
 
-- **SA-025 in progress** ([receipt](evidence/SA-025-implementation.md), [resume](evidence/SA-025-resume.md)), step A on main,
-  **push pending**: every model request sent is counted, the hidden retries too. Search and market requests are next.
+- **SA-025 in progress** ([receipt](evidence/SA-025-implementation.md), [resume](evidence/SA-025-resume.md)): step A on main, **push pending**.
+  Step B is **uncommitted on main**: checked, one high fault to fix first, no suite result yet.
 - **SA-037 accepted** (23 Dec; [review](evidence/SA-037-review.md)), merged as `37b004ed`, **push pending**: a critical job missed while
   the app was away runs once if not too late, else you are told; one that was cut is never repeated. Watch `SA-037-W1`.
 - **SA-029 accepted** (23 Dec; [review](evidence/SA-029-review.md)), merged as `82d04d7c`, **push pending**: if the worker that runs the jobs

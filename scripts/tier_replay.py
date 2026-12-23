@@ -727,7 +727,7 @@ def stored_dossiers(root: Path) -> list:
     """The dossiers that hold something to distil, by file name order."""
     from backend.shared.schemas.dossier import TickerDossier
     out = []
-    for path in sorted(root.glob("*/*_dossier.json")):
+    for path in sorted(root.glob("*/*/*_dossier.json")):   # <sector>/<ticker>/
         dossier = TickerDossier(**json.loads(path.read_text(encoding="utf-8")))
         if dossier.observations:
             out.append(dossier)

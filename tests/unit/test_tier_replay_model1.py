@@ -322,6 +322,15 @@ def test_what_a_distillation_invents():
     assert distilled('{"observations_to_fold": [{"date": "2026-12-01"}]}')["unusable"] == 1
 
 
+def test_the_dossiers_the_product_saved_are_found(tmp_path):
+    """Production: one folder a sector, one a ticker (the first run found none)."""
+    from core.intelligence.rl.stores.prediction_store import PredictionStore
+    PredictionStore("TESTCO", sector="generic", base_dir=str(tmp_path)).save_dossier(dossier())
+    empty = dossier().model_copy(update={"ticker": "BARECO", "observations": []})
+    PredictionStore("BARECO", sector="generic", base_dir=str(tmp_path)).save_dossier(empty)
+    assert [d.ticker for d in tr.stored_dossiers(tmp_path)] == ["TESTCO"]
+
+
 def test_only_corroborated_numbers_are_the_truth_and_the_keys_match():
     from core.ipo.extract import DocExtraction
     known = tr.truths({

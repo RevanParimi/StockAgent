@@ -448,3 +448,8 @@ paused or removed, they wait with it:
   the memory guard on this box. It happened by accident (a file list that matched nothing) for about 10 minutes beside
   another run. Let `tests/conftest.py` refuse a run of every test here unless the guard started it (CI and the laptop
   unaffected). Small; guard tooling.
+- **B-334** (23 Dec 2026, PR-044's fresh review): a web excerpt or title that holds half of an emoji (a lone surrogate, `\ud83d`) goes into the
+  prompt as it is, and the model client refuses to send it, so that analysis is lost; `append_reads` also drops that dive's read row and those
+  after it. Seen in none of 975 Exa answers; Serper's snippets have the same gap. Fix: replace such characters where the text enters
+  (`second_search._one_line`, the bundle's Serper text) and write each read row on its own. **Trigger:** one `UnicodeEncodeError` on a dive
+  or review in production, or the next change to `second_search.py`.

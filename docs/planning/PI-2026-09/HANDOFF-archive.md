@@ -7,6 +7,12 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved from "Now", 23 Dec 2026 (autopilot 1223-1233-p8)
+
+- **PR-044 built, waits for its fresh review** (23 Dec, `1223-1141-p7`; [receipt](evidence/PR-044.md), resume (removed)):
+  on `story/PR-044` (`f0e99100`); self-review, proof and full suite pass. Half the deep dives read up to 6 of Exa's excerpts, dated
+  in the last 30 days; half do not, as a control. **Next:** a fresh session reviews it (Opus), then merge and its two watches.
+
 ## Moved from "Now", 23 Dec 2026 (autopilot 1223-1032-p5)
 
 - **PAPER-2 in progress** ([receipt](evidence/PAPER-2.md), resume (removed)): all 40 pilot reviews

@@ -8,11 +8,13 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "PR-044",
-  "next_task": "PR-044",
-  "next_phase": "PR-044 (decision path, Opus): fresh review from REVIEW.md of story/PR-044 (f0e99100), by a session that built none of it; if accepted, merge and add watches PR-044-W1 and PR-044-R1. Then the owner's order of 23 Dec 12:20 (HANDOFF 'Now'): UI-1 if no browser is in use, else MODEL-1; PR-020, SA-029, SA-037, SA-025; HARNESS-26, then 25, while a story is held (9, 10, 11 are a second session's). PAPER-3's planting only fills hours no heavy story needs the lock. From 24 Dec 06:30: PAPER-3 first (drop its comes_after), HARNESS-31 and HARNESS-29 to todo.",
+  "active_task": "MODEL-1",
+  "next_task": "MODEL-1",
+  "next_phase": "MODEL-1 (decision path, Opus): start it from its card on story/MODEL-1. UI-1 goes first only if account b's screens (harness-ui/run/run.sh status) and every suite leave the browser free; at 12:34 on 23 Dec b was using it. Then, by the owner's order of 23 Dec 12:20: PR-020, SA-029, SA-037, SA-025; HARNESS-26, then 25, while a story is held (9, 10, 11 are a second session's). PAPER-3's planting only fills hours no heavy story needs the lock. From 24 Dec 06:30: PAPER-3 first (drop its comes_after), HARNESS-31 and HARNESS-29 to todo.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
+    {"id": "PR-044-W1", "story": "PR-044", "due_ist": "after the first Saturday discovery run that follows the deploy carrying 4d387976: Sat 26 Dec 2026 from 18:00 if it deploys on 24 Dec; deadline Mon 4 Jan 2027", "status": "pending", "check": "Read-only (evidence/PR-044-review.md, 'Production verification'): that day's rows of dives.jsonl, dive_reads.jsonl and search_shadow.jsonl, the second_search rows of llm_calls and the run's log. Pass: both halves there; one read row for each dive not in the control half; every item read has a strong date within 30 days; exa:failed on at most 1 in 5 of the reading half; no dive lost to UnicodeEncodeError (B-334); one Exa call a reading dive. Record counts, seconds, cost.", "trigger": "The first continue after Sat 26 Dec 2026 18:00 IST.", "record_in": "docs/planning/PI-2026-09/evidence/PR-044-review.md and STATE/HANDOFF"},
+    {"id": "PR-044-R1", "story": "PR-044", "due_ist": "first look Mon 1 Mar 2027 (the first dives reach 30 sessions about 9 Feb; when all four groups hold 30 is not known); deadline Mon 3 May 2027", "status": "pending", "check": "Read-only: the audit report's 'Second search' line. The rule was fixed on 23 Dec 2026 (KT section 7). 'helps': every dive reads (control_share 0), and the daily review of held stocks, the card's second step, becomes its own card. 'no benefit': discovery.second_search.enabled goes to false and the card ends. 'too few to judge': extend with a dated reason.", "trigger": "The first continue after 1 Mar 2027.", "record_in": "docs/planning/PI-2026-09/evidence/PR-044-review.md and STATE/HANDOFF"},
     {"id": "HARNESS-30-W1", "story": "HARNESS-30", "due_ist": "Wed 30 Dec 2026, once 20 or more phases that ran a suite or a checker have started after 24 Dec 00:00 IST; deadline Wed 13 Jan 2027", "status": "pending", "check": "Read-only, on this box: the autopilot's phase transcripts and autopilot.log. Over 20 or more such phases count the hours a phase only waited for its suite or its checker (before: 0.16 h for a test run and 0.10 h for a checker, stories/HARNESS-30.md) and the pushes that held only documents. Pass: the two waits together average under 0.26 h a phase; no push of documents alone went before 04:45 IST unless one of them was 20 h old; no phase sat watching a background bench, pilot or review run. Fail: a BACKLOG entry with the counts, or a FIX card if a rule did not hold."},
     {"id": "PR-028-W1", "story": "PR-028", "due_ist": "after the first 16:30 review and the first Sunday scorecard that follow the deploy carrying 19cc9944: Sun 27 Dec 2026 from 18:00 if it deploys on 24 Dec; deadline Mon 4 Jan 2027", "status": "pending", "check": "Read-only (evidence/PR-028-review.md, 'Production verification'): the primary's first digest after the deploy, value_history.jsonl, the week's scorecard and the log. Pass: loss_limit with on false, the review day's date and a fall near a recount; the scorecard shows 'Below its highest value'. Fail: no row, or 'the book's fall was not read' in the log.", "trigger": "The first continue after Sun 27 Dec 2026 18:00 IST.", "record_in": "docs/planning/PI-2026-09/evidence/PR-028-review.md and STATE/HANDOFF"},
     {"id": "PR-028-R1", "story": "PR-028", "due_ist": "after 8 weeks of rows: from Mon 22 Feb 2027; deadline Mon 8 Mar 2027", "status": "pending", "check": "Read-only: the scorecard's line and the digests' loss_limit rows. Then the owner decides: the limit, and whether to switch it on. Before a yes they need the review's list 'Before it is switched on' (evidence/PR-028-review.md): a stopped book's idle cash still goes into the index fund, and B-329.", "trigger": "The first continue after 22 Feb 2027.", "record_in": "docs/planning/PI-2026-09/evidence/PR-028-review.md and STATE/HANDOFF"},
@@ -2543,22 +2545,17 @@
       "points": 5,
       "priority": "P2",
       "scope": "planned",
-      "status": "review_required",
+      "status": "done",
       "origin": "19 Nov 2026 about 11:35 IST, a manual session on the code-server: with PR-043, at the owner's word",
-      "depends_on": [
-        "PR-043",
-        "PR-017"
-      ],
+      "depends_on": ["PR-043", "PR-017"],
       "review_lane": "decision path: it changes inputs the conviction is computed from; fresh-session review (AGENTS.md step 4)",
-      "sequencing_note": "Freed 22 Dec 2026: PR-043-W2 passed for Exa (read exa). Its first step: take {engine: parallel, mode: fast} out of search_shadow.engines in config.yaml (that read's rule).",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/PR-044.md",
-      "review_receipt": null,
-      "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_started",
-        "evidence": null
-      },
-      "blocked_reason": null
+      "review_receipt": "docs/planning/PI-2026-09/evidence/PR-044-review.md",
+      "reviewed_revision": "f0e99100 (digest 7d7b41bb against d014d04e); merged to main as 4d387976, the code identical",
+      "production_verification": {"status": "pending_deployment", "evidence": "Watch PR-044-W1, after the push and deploy that carry 4d387976."},
+      "blocked_reason": null,
+      "commit": "169af114, 9e8e00a7 and f0e99100 (story/PR-044, on d014d04e); merged to main as 4d387976",
+      "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
     {
       "id": "UI-1",
@@ -7942,6 +7939,7 @@
     {"date": "2026-12-23", "event": "PR-044 stays in_progress (autopilot 1223-1020-p4, Opus 5.6): documents, tester's case and the map done, d67c4b6e on story/PR-044; self-review with its tests, proof and the full suite owed. The paper's pilot is scored (40 of 40, 10:26), so PAPER-2 is next."},
     {"date": "2026-12-23", "event": "HARNESS-30 and FIX-006 done (autopilot 1223-1040-p6, Sonnet 5.6, light): one full suite on story/HARNESS-30 with FIX-006 merged, both merged to main; watch HARNESS-30-W1 (30 Dec). Next PR-044."},
     {"date": "2026-12-23", "event": "PR-044 review_required (autopilot 1223-1141-p7, Opus 5.6): self-review of the whole diff found no defect, proof 0 not proven, full suite passed on f0e99100 (story/PR-044). Next: its fresh review."},
-    {"date": "2026-12-23", "event": "The owner's order of 23 Dec 12:20 IST (inbox) written into STATE (autopilot 1223-1141-p7): heavy stories first until 24 Dec 06:30: PR-044, UI-1, MODEL-1, PR-020, SA-029, SA-037, SA-025, then PR-032's bench; HARNESS-26, then 25, while one is held. HARNESS-9, 10, 11 blocked: a second session builds them (owner, 12:30); HARNESS-24 waits for HARNESS-9. PAPER-3 blocked -> todo (amendment 2 is on OSF), comes_after those stories until then. HARNESS-31 filed, blocked until 06:30."}
+    {"date": "2026-12-23", "event": "The owner's order of 23 Dec 12:20 IST (inbox) written into STATE (autopilot 1223-1141-p7): heavy stories first until 24 Dec 06:30: PR-044, UI-1, MODEL-1, PR-020, SA-029, SA-037, SA-025, then PR-032's bench; HARNESS-26, then 25, while one is held. HARNESS-9, 10, 11 blocked: a second session builds them (owner, 12:30); HARNESS-24 waits for HARNESS-9. PAPER-3 blocked -> todo (amendment 2 is on OSF), comes_after those stories until then. HARNESS-31 filed, blocked until 06:30."},
+    {"date": "2026-12-23", "event": "PR-044 review_required -> done (autopilot 1223-1233-p8, Opus 5.6, fresh review): accepted, no code changed, merged as 4d387976; one low finding (B-334); watches PR-044-W1 (26 Dec) and PR-044-R1 (1 Mar). Next MODEL-1: account b is using the browser UI-1 needs."}
   ]
 }

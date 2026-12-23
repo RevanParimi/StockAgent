@@ -902,6 +902,26 @@ watches:
     deadline: 2026-12-29
     action: "STATE pending_production_checks, row FIX-068-W1, has the check and the pass rule."
 
+  - id: PR-044-W1
+    story: PR-044
+    title: "The first Saturday run with the second search: both halves of the dives, what was read, failures, seconds"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-23
+    due: 2026-12-26
+    deadline: 2027-01-04
+    action: "STATE pending_production_checks, row PR-044-W1, has the check and the pass rule."
+
+  - id: PR-044-R1
+    story: PR-044
+    title: "Do Exa's excerpts make the dives' calls better: the rule's one reading, then every dive reads or the switch goes off"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-23
+    due: 2027-03-01
+    deadline: 2027-05-03
+    action: "STATE pending_production_checks, row PR-044-R1, has the check and the pass rule."
+
   - id: PR-028-W1
     story: PR-028
     title: "Each review day's digest says how far the book is below its highest value, and the Sunday scorecard shows the line"

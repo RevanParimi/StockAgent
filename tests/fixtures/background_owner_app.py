@@ -1,9 +1,15 @@
 """A small web app whose workers share one piece of background work, the way
-services/api/server.py's do (SA-029's process test).
+services/api/server.py's do (the process tests of SA-029 and SA-037).
 
 Run under real `uvicorn --workers 2`. The background work is a real APScheduler
 that is due every second and writes one line per due time to a file:
 `<due time> <pid>`. Two owners at once, or one due time run twice, show there.
+
+With SA037_REVIEW_SECONDS set (a cron field, "*/6") there is a second job, named
+as the daily review and wired as the product's: through run_recorded, on a
+scheduler that catch_up.prepare readies. It works for SA037_REVIEW_WORK seconds
+and leaves three kinds of line in reviews.txt: `due <due time> <pid>` when the
+scheduler hands it over, `start <time> <pid>` and `end <time> <pid>`.
 
     GET /who    {"pid": ..., "owner": true|false}
     GET /hold   a standby worker answers after HOLD_SECONDS, the owner at once
@@ -13,15 +19,22 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 from apscheduler.events import EVENT_JOB_SUBMITTED
 from apscheduler.schedulers.background import BackgroundScheduler
 from apscheduler.triggers.cron import CronTrigger
 
+from core.ops import background_owner
 from core.ops.background_owner import BackgroundOwner, bind_lock
 
-TICKS = Path("ticks.txt")
+TICKS, REVIEWS = Path("ticks.txt"), Path("reviews.txt")
+REVIEW, REVIEW_SECONDS = "rl_daily_review", os.environ.get("SA037_REVIEW_SECONDS", "")
+REVIEW_GRACE = 300
+if REVIEW_SECONDS:          # now, not at the takeover: loading them takes seconds
+    from services.scheduler.python import catch_up, job_runs
 HOLD_SECONDS = 3.0
 
 _held = None                # the lock's socket, kept as long as the process lives
@@ -35,9 +48,30 @@ def _acquire() -> bool:
 
 
 def _write_due(event) -> None:
-    lines = "".join(f"{due.isoformat()} {os.getpid()}\n" for due in event.scheduled_run_times)
-    with TICKS.open("a", encoding="utf-8") as out:
+    path, word = (REVIEWS, "due ") if event.job_id == REVIEW else (TICKS, "")
+    lines = "".join(f"{word}{due.isoformat()} {os.getpid()}\n" for due in event.scheduled_run_times)
+    with path.open("a", encoding="utf-8") as out:
         out.write(lines)
+
+
+def _review() -> dict:
+    def say(word: str) -> None:
+        with REVIEWS.open("a", encoding="utf-8") as out:
+            out.write(f"{word} {datetime.now(timezone.utc).isoformat()} {os.getpid()}\n")
+    say("start")
+    time.sleep(float(os.environ["SA037_REVIEW_WORK"]))
+    say("end")
+    return {"status": "ok"}
+
+
+def _add_review() -> None:
+    job_runs.BEFORE_RUN_HOOKS.clear()       # no witness, no watchdog: only the runs
+    job_runs.AFTER_RUN_HOOKS.clear()
+    trigger = CronTrigger(second=REVIEW_SECONDS, timezone="Asia/Kolkata")
+    _scheduler.add_job(job_runs.RecordedJob(REVIEW, _review, trigger, REVIEW_GRACE), trigger, id=REVIEW,
+                       misfire_grace_time=REVIEW_GRACE, coalesce=True)
+    if (gap := background_owner.gap()) is not None:
+        catch_up.prepare(_scheduler, gap)
 
 
 def _start_work(self_heal: bool) -> None:
@@ -45,6 +79,8 @@ def _start_work(self_heal: bool) -> None:
     _scheduler = BackgroundScheduler(timezone="Asia/Kolkata")
     _scheduler.add_listener(_write_due, EVENT_JOB_SUBMITTED)
     _scheduler.add_job(lambda: None, CronTrigger(second="*", timezone="Asia/Kolkata"), id="tick")
+    if REVIEW_SECONDS:
+        _add_review()
     _scheduler.start()
 
 

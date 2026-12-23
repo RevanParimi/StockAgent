@@ -333,8 +333,25 @@ const filesAt = (rev) => (name) => {
 
 // An old revision has no ideas.jsx or portfolio-compare.jsx (PORT-UI-3), but the server that sends the new
 // index.html sends those files too (the service worker's cache does not hold them yet, so it asks the network).
-const NEW_FILES = ['ideas.jsx', 'portfolio-compare.jsx'];
+const NEW_FILES = ['ideas.jsx', 'portfolio-compare.jsx', 'record-view.jsx'];
 const withNewIdeas = (older) => (name) => (NEW_FILES.includes(name) ? fromCheckout(name) : older(name));
+
+// PR-020: the record's screen is its own file. Where that file did not load, the button that opens it
+// must not show: opening a page that is not there would blank the app.
+test('without record-view.jsx the Portfolio screen offers no record, and still renders', async () => {
+  const held = { symbol: 'QHOLD', sector: 'metals', qty: 10, adj_qty: 10, avg_buy_price: 100, adj_avg_price: 100,
+                 buy_date: '2026-11-01', last_close: 110, last_close_date: '2026-12-04', pnl_pct: 10 };
+  const app = await openApp(browser, { user: MEMBER,
+    api: liveApi({ '/portfolio': json({ holdings: [held], watchlist: [] }) }),
+    staticFile: (name) => (name === 'record-view.jsx' ? null : fromCheckout(name)) });
+  try {
+    await settled(app.page);
+    await goTo(app.page, 'portfolio');
+    await app.page.getByText(/Your holdings/i).first().waitFor({ timeout: 10000 });
+    assert.equal(await app.page.getByRole('button', { name: 'The record, on one page' }).count(), 0);
+    assert.deepEqual(app.errors.filter(e => !/record-view\.jsx/.test(e)), []);
+  } finally { await app.context.close(); }
+});
 
 for (const [label, rev] of Object.entries(PREVIOUS)) {
   test(`the new index.html renders over the scripts of ${label} (${rev})`, async (t) => {

@@ -6,20 +6,23 @@
   documents wait for code, the check runs beside the suite, no phase watches a run (watch `HARNESS-30-W1`, 30 Dec);
   no route can fall back to your account, and a test now holds that.
 - **Pushed 23 Dec:** 01:14 (FIX-070, FIX-071) and 04:18 (`cbbb1f5`, PR-027): CI green, Railway SUCCESS, `/health` ok at 05:10.
-  05:09 and 06:01 (`39e79be`, records only): CI green, Railway SUCCESS, `/health` ok at 06:50.
+  05:09 and 06:01 (`39e79be`, records): the same, `/health` ok at 06:50.
 - **Push pending (00:10):** PR-028, accepted (a loss limit for the whole book, **off**; watches `PR-028-W1` 27 Dec,
   `PR-028-R1` 8 weeks; before you switch it on: a stopped book's idle cash still goes into the index fund), and a
   one-line fix to a test of it that failed about 1 run in 10.
 - **PR-044 accepted** (23 Dec, `1223-1233-p8`; [review](evidence/PR-044-review.md)), merged as `4d387976`, **push pending**: from Sat 26 Dec half
   the deep dives also read Exa's excerpts, half do not. Watches `PR-044-W1` (26 Dec), `PR-044-R1` (1 Mar: does it help?).
+- **PR-020 done** ([receipt](evidence/PR-020-implementation.md)), **push pending**: Portfolio has "The record, on one page".
+  Watch `PR-020-W1`.
 - **PAPER-2 done** (23 Dec, [receipt](evidence/PAPER-2.md)); **amendment 2 is on OSF** (yours, approved 23 Dec 12:03 IST), so
   **PAPER-3 is free**: planting first; its main reviews wait for amendment 3 (the key's hash); ends **11 Jan**.
   [PAPER-4](evidence/PAPER-4.md)'s draft waits for your read.
 - **FIX-070 and FIX-071 are live** (accepted 22 and 23 Dec; [070](evidence/FIX-070-review.md), [071](evidence/FIX-071-review.md)):
   on **Sat 26 Dec 12:30** the deals are fresh or you are told. Watches `FIX-070-W1`, `FIX-071-W1`, read together.
 - **Your order of 23 Dec, 12:20, is in STATE** (until 24 Dec 06:30): PR-044 is done; **UI-1** (only when no suite and none of
-  b's screens uses a browser), PR-020, SA-029, SA-037, SA-025; PR-032's bench when its hours allow.
-  **MODEL-1 is in progress**: pass rules fixed, nothing built ([resume](evidence/MODEL-1-resume.md)).
+  b's screens uses a browser), SA-029, SA-037, SA-025; PR-032's bench when its hours allow.
+  **MODEL-1**: chat and pre-open check may move to 1214, bulk may not; reasoning's replay has ended (`done` is there): judge it next
+  ([resume](evidence/MODEL-1-resume.md); parked on `story/MODEL-1`).
   While these are held: HARNESS-26, then 25 (9, 10, 11 are a second session's until 06:30; 24 waits for 9). Small cards only when
   none can go on. A suite runs as soon as it is due; two finished stories may share one where safe. PAPER-3's planting fills only hours no heavy story needs the lock: in the
   background, `plant.py run --max 1`.
@@ -30,8 +33,7 @@
   Say "reopen HARNESS-27" for a new rule on fresh phases; silence keeps the stop.
 - **14 production watches read and filed** (22 Dec; each receipt's last section): 11 passed, PR-014-R1 and PR-047-S1 read
   (keep option A alone, provisional), **FIX-043-W1 failed** its written rule on the generic path (B-316, probably the rule).
-  Freed: **MODEL-1**, **PR-020**, **PR-032** (run its bench
-  PR-032-B1). About 14 past-deadline watches are still unread (B-307); the 20 Dec Sunday report too.
+  Freed: **MODEL-1**, **PR-032** (bench PR-032-B1). About 14 past-deadline watches are still unread (B-307); the 20 Dec Sunday report too.
 - **Triage 22 Dec** (7 causes, no P0): 3 thesis answers cut off = B-133 (about 1 call in 8 since 1 Dec reads "thesis
   intact"); 2 undelivered guest-book pushes = B-315 (no subscription; expected); the 2 summary alerts = the same.
 - **Your review ideas** (buys and sells, 22 Dec) are BACKLOG B-318 to B-325: no story until you pick one (after the paper).

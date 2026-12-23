@@ -2109,6 +2109,98 @@ test('before vs after is a shut row; a change says too early below the minimum, 
   } finally { await context.close(); }
 });
 
+// PR-020: the record on one page. The fixture is what core/portfolio/record_page.py answers for the
+// book of tests/unit/test_record_page_pr020.py, which also holds the two to one shape.
+const RECORD = JSON.parse(readFileSync(path.join(REPO, 'tests', 'frontend', 'fixtures', 'record_page.json'), 'utf8'));
+
+async function openRecord(answer, viewport) {
+  const asked = [];
+  const { context, page, errors } = await openApp(browser, {
+    user: OWNER, keepFolded: true, ...(viewport ? { viewport } : {}),
+    api: {
+      '/portfolio': json({ holdings: [HELD], watchlist: [] }),
+      '/portfolio/digest/latest': json(DIGEST),
+      '/portfolio/performance': json(PERF),
+      '/portfolio/transactions': json({ transactions: [BOUGHT] }),
+      '/portfolio/record': (url) => { asked.push(url); return answer(asked.length); },
+    },
+  });
+  await settled(page);
+  await goTo(page, 'portfolio');
+  await page.getByText(/Your holdings/i).first().waitFor({ timeout: 10000 });
+  assert.equal(asked.length, 0, 'the record is asked for only when opened');
+  await page.getByRole('button', { name: 'The record, on one page' }).click();
+  return { context, page, errors, rec: page.locator('.rec-page') };
+}
+
+test('the record shows the server figures with their dates and n, fits a phone and prints without the app around it', async () => {
+  const { context, page, errors, rec } = await openRecord(() => json(RECORD), { width: 390, height: 844 });
+  try {
+    await rec.locator('.rec-section').first().waitFor({ timeout: 10000 });
+    const text = await rec.innerText();
+    assert.match(text, /Paper portfolio/i);
+    assert.match(text, /From 16 Nov 2026 to 13 Dec 2026\. Last valued 11 Dec 2026\./);
+    assert.match(text, /Research only, never advice/);
+    assert.match(text, /Since 16 Nov 2026\s+too few to judge\s+\+21\.0%\s+\+10\.0%\s+\+11\.0 points\s+4/);
+    assert.match(text, /Since the first deposit \(6 Nov 2026\)\s+too few to judge\s+\+8\.9%\s+\+10\.0%\s+−1\.1 points/);
+    assert.match(text, /Whole life\s+too few to judge\s+10\.9%\s+6 Nov 2026 to 4 Dec 2026\s+At its peak\s+6/);
+    assert.match(text, /By exit reason, since 16 Nov 2026/);
+    assert.match(text, /Since 16 Nov 2026\s+too few to judge\s+1\s+0\u00a0\/\u00a01/);
+    assert.match(text, /Whole life, from the first deposit on 6 Nov 2026\. n = 2 sales\./);
+    assert.match(text, /CCC\s+bought 1 Dec 2026\s+\+20\.0% at 11 Dec 2026\s+Orders rose\./);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'sideways scroll');
+    await page.emulateMedia({ media: 'print' });
+    for (const hidden of ['.rec-actions', 'header:not(.rec-head)', '.mobile-bottom-nav', '.sa-orb-button']) {
+      assert.equal(await page.locator(hidden).first().isVisible(), false, `${hidden} is printed`);
+    }
+    assert.equal(await rec.locator('.rec-head').isVisible(), true);
+    await page.emulateMedia({ media: 'screen' });
+    await rec.getByRole('button', { name: /Portfolio/ }).click();
+    await page.getByText(/Your holdings/i).first().waitFor({ timeout: 10000 });
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('a record that cannot be loaded shows no figure, and a figure it lacks says why', async () => {
+  const lacking = JSON.parse(JSON.stringify(RECORD));
+  lacking.vs_nifty.period = { available: false, reason: 'no Nifty close for a needed day', n: 4 };
+  lacking.closed_trades = null;
+  lacking.costs = null;
+  lacking.tax_estimate = null;
+  lacking.executable = null;
+  lacking.ideas = null;
+  lacking.positions = [];
+  Object.assign(lacking.worst_fall.all, { unread: 2 });
+  lacking.vs_nifty.months = [];
+  const { context, page, errors, rec } = await openRecord((n) => (n === 1 ? json({ detail: 'down' }, 503) : json(lacking)));
+  try {
+    await rec.getByText('The record could not be loaded.').waitFor({ timeout: 10000 });
+    assert.ok(!/[%₹]/.test(await rec.innerText()), 'a figure with no record behind it');
+    await rec.getByRole('button', { name: 'Try again' }).click();
+    await rec.locator('.rec-section').first().waitFor({ timeout: 10000 });
+    const text = await rec.innerText();
+    assert.match(text, /Since 16 Nov 2026\s+Not available: no Nifty close for a needed day\s+—\s+—\s+4/);
+    assert.match(text, /Not recorded: cash accounting is not on for this account\./);
+    assert.match(text, /Not kept for this account/);
+    assert.match(text, /No stock is held\./);
+    assert.match(text, /Whole life: the moves of 2 days are left out/);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('a record whose money starts after its first day says from when', async () => {
+  // Nothing valued before 16 Nov: the server's period starts at the first deposit, with no
+  // earlier valuation to name (`from` is null).
+  const later = JSON.parse(JSON.stringify(RECORD));
+  later.first_deposit = '2026-11-20';
+  later.vs_nifty.period.from = null;
+  const { context, rec } = await openRecord(() => json(later));
+  try {
+    await rec.locator('.rec-section').first().waitFor({ timeout: 10000 });
+    assert.match(await rec.innerText(), /Since 16 Nov 2026\s+from 20 Nov 2026\s+too few to judge/);
+  } finally { await context.close(); }
+});
+
 describe('PR-001 screens', { concurrency: 2 }, () => {
   for (const testCase of CASES) it(...testCase);
 });

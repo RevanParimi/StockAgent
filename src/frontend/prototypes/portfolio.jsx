@@ -253,6 +253,7 @@ function PortfolioPage({ onNav, openChat }) {
   const [search, setSearch] = useStatePf('');
   const [range, setRange] = useStatePf('1M');
   const [addOpen, setAddOpen] = useStatePf(false);   // modal wired in Task 4
+  const [recordOpen, setRecordOpen] = useStatePf(false);   // PR-020: the record, on its own page
   const live = usePortfolioLive();
   const isDemo = live.status === 'demo';
   const isLive = live.status === 'live';
@@ -326,11 +327,26 @@ function PortfolioPage({ onNav, openChat }) {
     );
   }
 
+  if (isLive && recordOpen) {
+    return (
+      <div style={{ minHeight:'100vh', background:'var(--bg-base)' }}>
+        <TopNav active="portfolio" onNav={onNav} search={search} setSearch={setSearch}/>
+        <window.RecordPage onBack={() => setRecordOpen(false)}/>
+      </div>
+    );
+  }
+
   return (
     <div style={{ minHeight:'100vh', background:'var(--bg-base)' }}>
       <TopNav active="portfolio" onNav={onNav} search={search} setSearch={setSearch}/>
 
       <main style={{ maxWidth:1280, margin:'0 auto', padding:'var(--main-py) var(--main-px) 96px' }}>
+        {/* record-view.jsx is its own file: no button where it did not load. */}
+        {isLive && window.RecordPage && (
+          <div style={{ display:'flex', justifyContent:'flex-end', marginBottom:10 }}>
+            <button type="button" className="rec-btn rec-open" onClick={() => setRecordOpen(true)}>The record, on one page</button>
+          </div>
+        )}
         {useCompare && (
           <section className="card pf-cmp-card pf-cmp-answercard" aria-label="Are we beating the Nifty 50?">
             <div className="pf-cmp-top">

@@ -23,6 +23,7 @@ sphere.jsx          ← window.Sphere, window.SphereOrb, window.ChatOverlay (Ask
 auth.jsx            ← window.AuthScreen
 home.jsx            ← window.Home (Today), window.TopNav, window.RangeTabs, window.Sparkline; saTodayHoldsInbox
 portfolio.jsx       ← window.PortfolioPage
+record-view.jsx     ← window.RecordPage (the record on one page)
 brief-view.jsx, digest-view.jsx, weekly-view.jsx ← the brief panel's views
 inbox.jsx           ← window.InboxPanel (the brief panel on Today)
 settings.jsx        ← window.SettingsPage
@@ -374,6 +375,10 @@ Cash/day-change/range-chart/activity are now live-wired via `/portfolio/performa
 ---
 
 ## 5. Component Reference
+
+### The record (record-view.jsx)
+
+**Entry component:** `RecordPage({ onBack })`, shown in place of the Portfolio screen after its "The record, on one page" button (live only, never in demo mode). It fetches `GET /portfolio/record` when opened and works no figure out itself. Sections in order: the book against the Nifty 50, worst fall, holdings and share invested, closed trades, costs and the tax estimate, executable prices, the ideas' record and confidence check, open positions. Every money and worst-fall row shows its `n`; money, fall and closed-trade rows read "too few to judge" below the server's `min_n`; closed trades split by exit reason appear twice, since the period's start and whole life; a period that starts after its label says from when; a figure the server could not work out shows its reason; a failed load shows no figure and "Try again". "Print or save as PDF" calls the browser's print; the print style sheet (`styles.css`) drops the navigation and buttons and prints black on white. Wide tables scroll inside their own box on a phone.
 
 ### Shared / cross-screen
 

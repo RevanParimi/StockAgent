@@ -15,6 +15,7 @@ POST   /portfolio/import-csv           Raw CSV body: symbol,sector,qty,avg_buy_p
 GET    /portfolio/advice               Advice-ledger tail
 GET    /portfolio/digest/latest
 GET    /portfolio/scorecard            Weekly results scorecard rows (own rows only)
+GET    /portfolio/record               The record on one page (own account, read only)
 POST   /portfolio/run-advisor          Manual pipeline trigger (202, background)
 POST   /portfolio/deposit              Add paper capital: one dated DEPOSIT (owner only)
 
@@ -44,7 +45,8 @@ from core.config import settings
 from services.api.auth import get_current_user, require_owner
 from backend.sectors.registry import SectorRegistry
 from backend.shared.schemas.portfolio import Holding, TransactionRecord, WatchlistItem
-from core.portfolio import books, buys_view, compare_view, costs, explain, parking, period_view, results
+from core.portfolio import (books, buys_view, compare_view, costs, explain, parking, period_view,
+                            record_page, results)
 from core.portfolio.autopilot import make_txn_id
 from core.portfolio.identity_reconcile import applied_moves
 from core.portfolio.pipeline import run_post_review_pipeline
@@ -280,17 +282,10 @@ def _marked_close(symbol: str, session: date):
     return quote
 
 
-@router.get("", summary="Portfolio with mark-to-market P&L")
-async def get_portfolio(
-    user: dict = Depends(get_current_user),
-) -> dict:
-    from core.intelligence.rl.nse_calendar import market_session
-    store = _store(user["user_id"])
-    p = store.load()
-    # The last SETTLED session, not today: while the market is open today's bar is not
-    # final and a fetch for it missed, slept and fetched again (the 30 s load). The
-    # bar's date is still shown beside the price (SA-051).
-    session = market_session()["last_close_day"]
+async def _marked_holdings(held: list, session: date) -> list[dict]:
+    """Each holding as a dict with its last close at `session` (the close's own
+    date beside it) and its P&L % on the shares held; a holding with no price
+    has None for all three."""
     gate = asyncio.Semaphore(_MARK_MAX_PARALLEL)
 
     async def _mark(h):
@@ -306,7 +301,21 @@ async def get_portfolio(
         return {**h.model_dump(), "last_close": last_close,
                 "last_close_date": last_close_date, "pnl_pct": pnl}
 
-    holdings = list(await asyncio.gather(*(_mark(h) for h in p.holdings)))
+    return list(await asyncio.gather(*(_mark(h) for h in held)))
+
+
+@router.get("", summary="Portfolio with mark-to-market P&L")
+async def get_portfolio(
+    user: dict = Depends(get_current_user),
+) -> dict:
+    from core.intelligence.rl.nse_calendar import market_session
+    store = _store(user["user_id"])
+    p = store.load()
+    # The last SETTLED session, not today: while the market is open today's bar is not
+    # final and a fetch for it missed, slept and fetched again (the 30 s load). The
+    # bar's date is still shown beside the price (SA-051).
+    session = market_session()["last_close_day"]
+    holdings = await _marked_holdings(p.holdings, session)
     return {
         "user_id": p.user_id,
         "risk_profile": p.risk_profile,
@@ -842,6 +851,84 @@ async def get_buys(
     return await asyncio.to_thread(
         lambda: buys_view.build(txns, holdings=held, marks=marks, as_of=session,
                                 nifty_close_on=close_on_day, moves=moves))
+
+
+def _asked_once(close_on: Callable[[str, date], float]) -> Callable[[str, date], float]:
+    """`close_on` for one request: a close that cannot be found is not fetched again
+    (each miss costs two downloads and a wait), and fails the same way."""
+    seen: dict[tuple[str, date], tuple] = {}
+
+    def lookup(symbol: str, on: date) -> float:
+        if (symbol, on) not in seen:
+            try:
+                seen[symbol, on] = (close_on(symbol, on), None)
+            except Exception as exc:
+                logger.warning("[portfolio_api] no close for %s on %s (record): %s",
+                               symbol, on, exc)
+                seen[symbol, on] = (None, exc)
+        value, failed = seen[symbol, on]
+        if failed is not None:
+            raise failed
+        return value
+    return lookup
+
+
+def _record_of(store: PortfolioStore, portfolio, marked: list[dict]) -> dict:
+    """PR-020: the record of `store`'s account up to today (IST). Reads only."""
+    from core.audit.store import AuditOutcomeStore
+    from core.portfolio.cases import CaseStore
+
+    txns = store.load_transactions(limit=1_000_000)
+    points = store.load_value_history(limit=1_000_000)
+    today = results._today()
+    days = sorted(d for d in (results._day(p.get("date")) for p in points) if d)
+    close_on = _buys_nifty(min(days[0], record_page.RECORD_FROM) if days else today, today)
+    # The deep dives are graded in the default user's store alone.
+    owner = store.user_id == settings.PORTFOLIO_DEFAULT_USER_ID
+    audit_rows = (AuditOutcomeStore(user_id=store.user_id, base_dir=store.base_dir).load_all()
+                  if owner else None)
+
+    explanations = _explanations(store.user_id, store)
+    case_store = CaseStore(store.user_id, str(store._dir.parent))
+    opening = record_page.opening_buys(parking.stock_trades(txns),
+                                       {h["symbol"]: h["buy_date"] for h in marked})
+    positions = []
+    for h in marked:
+        # The holding's own date ("first bought" on the Portfolio screen) keys its case.
+        bought_on = h["buy_date"]
+        buy = opening.get(h["symbol"])
+        try:
+            case = explain.case_for(case_store, h["symbol"], bought_on)
+        except Exception as exc:
+            logger.warning("[portfolio_api] case unread for %s (record): %s", h["symbol"], exc)
+            case = None
+        plain = explanations.get(explain.txn_key(buy.txn_id)) if buy is not None else None
+        positions.append({
+            "symbol": h["symbol"], "qty": h["adj_qty"], "bought_on": bought_on,
+            "pnl_pct": h["pnl_pct"], "close_date": h["last_close_date"],
+            "reason": record_page.reason_line(
+                case, explain.shown(plain) if plain else None, buy)})
+
+    return record_page.build_record(
+        txns=txns, points=points, audit_rows=audit_rows,
+        scorecards=store.load_scorecards(),
+        executable_rows=store.load_executable_prices(),
+        positions=sorted(positions, key=lambda r: (r["bought_on"], r["symbol"])),
+        close_on=close_on, stock_close_on=_asked_once(_stock_closes()), today=today,
+        record_from=record_page.RECORD_FROM if owner else None,
+        moves=applied_moves(store), cash=portfolio.cash_deployable is not None)
+
+
+@router.get("/record", summary="The record on one page (PR-020)")
+async def get_record(
+    user: dict = Depends(get_current_user),
+) -> dict:
+    """The signed-in user's own record, read only (core/portfolio/record_page.py)."""
+    from core.intelligence.rl.nse_calendar import market_session
+    store = _store(user["user_id"])
+    p = store.load()
+    marked = await _marked_holdings(p.holdings, market_session()["last_close_day"])
+    return await asyncio.to_thread(_record_of, store, p, marked)
 
 
 @router.get("/scorecard", summary="Weekly results scorecard rows (newest week first)")

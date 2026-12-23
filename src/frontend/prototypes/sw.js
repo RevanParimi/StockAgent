@@ -40,7 +40,9 @@
 // cached screen and stylesheet without it.
 // v23 (FIX-066): Settings' "Change password" and the sign-in screen's own reason for a refused
 // code or a sign-in wait; drop the cached screens without them.
-const VERSION = 'v23';
+// v24 (PR-020): the Portfolio screen's "The record, on one page" (its own record-view.jsx); drop
+// the cached screen and stylesheet without it.
+const VERSION = 'v24';
 const SHELL_CACHE = `sa-shell-${VERSION}`;
 const RUNTIME_CACHE = `sa-runtime-${VERSION}`;
 
@@ -48,7 +50,7 @@ const SHELL = [
   '/', '/index.html', '/styles.css', '/manifest.json',
   '/chat-markdown.js',
   '/data.jsx', '/hooks.jsx', '/icons.jsx', '/sphere.jsx', '/auth.jsx', '/home.jsx',
-  '/portfolio-compare.jsx', '/portfolio.jsx', '/ideas.jsx', '/brief-view.jsx', '/digest-view.jsx', '/weekly-view.jsx',
+  '/portfolio-compare.jsx', '/portfolio.jsx', '/record-view.jsx', '/ideas.jsx', '/brief-view.jsx', '/digest-view.jsx', '/weekly-view.jsx',
   '/inbox.jsx', '/settings.jsx',
   '/icons/pwa-192x192.png', '/icons/pwa-512x512.png', '/icons/pwa-maskable-512x512.png',
   '/icons/apple-touch-icon.png', '/icons/favicon-32x32.png',

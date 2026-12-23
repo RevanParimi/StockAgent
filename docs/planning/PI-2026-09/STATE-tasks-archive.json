@@ -3198,6 +3198,13 @@
       "fields": {
         "sequencing_note": "Freed 22 Dec 2026: PR-043-W2 passed for Exa (read exa). Its first step: take {engine: parallel, mode: fast} out of search_shadow.engines in config.yaml (that read's rule)."
       }
+    },
+    {
+      "id": "PR-020",
+      "moved": "2026-12-23",
+      "fields": {
+        "sequencing_note": "Edge roadmap, stage 2. The page the owner shows to someone else."
+      }
     }
   ]
 }

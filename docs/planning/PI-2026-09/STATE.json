@@ -10,7 +10,7 @@
   },
   "active_task": "MODEL-1",
   "next_task": "MODEL-1",
-  "next_phase": "MODEL-1 (in progress, Opus): read evidence/MODEL-1-resume.md, branch story/MODEL-1, write the tests, then scripts/tier_replay.py, then run it in production 10:00-16:00 or 20:00-22:45 IST. The pass rules in evidence/MODEL-1.md were fixed before any run. Then, by the owner's order of 23 Dec 12:20: UI-1 when the browser is free, PR-020, SA-029, SA-037, SA-025; HARNESS-26, then 25, while a story is held. PAPER-3's planting only fills hours no heavy story needs the lock. From 24 Dec 06:30: PAPER-3 first (drop its comes_after), HARNESS-31 and HARNESS-29 to todo.",
+  "next_phase": "MODEL-1 now (Opus): analysis_data/model1/done is there; remove waits_for_run, then evidence/MODEL-1-resume.md (switch parked on story/MODEL-1). PR-020 is done and on main, unpushed (watch PR-020-W1). UI-1 only if no browser runs on the box; then SA-029, SA-037, SA-025; HARNESS-26, then 25, while a story is held. PAPER-3's planting only fills hours no heavy story needs the lock. From 24 Dec 06:30: PAPER-3 first (drop its comes_after), HARNESS-31 and HARNESS-29 to todo.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "PR-044-W1", "story": "PR-044", "due_ist": "after the first Saturday discovery run that follows the deploy carrying 4d387976: Sat 26 Dec 2026 from 18:00 if it deploys on 24 Dec; deadline Mon 4 Jan 2027", "status": "pending", "check": "Read-only (evidence/PR-044-review.md, 'Production verification'): that day's rows of dives.jsonl, dive_reads.jsonl and search_shadow.jsonl, the second_search rows of llm_calls and the run's log. Pass: both halves there; one read row for each dive not in the control half; every item read has a strong date within 30 days; exa:failed on at most 1 in 5 of the reading half; no dive lost to UnicodeEncodeError (B-334); one Exa call a reading dive. Record counts, seconds, cost.", "trigger": "The first continue after Sat 26 Dec 2026 18:00 IST.", "record_in": "docs/planning/PI-2026-09/evidence/PR-044-review.md and STATE/HANDOFF"},
@@ -53,6 +53,15 @@
       "check": "Needs eyes, the owner: guide 11-M as the member test account on a phone and a desktop, then as the owner. Pass: the member's navigation is exactly Today, Portfolio, Ideas (since PR-010) and Ask with Settings and Sign out under the initials; no Learn, Inbox, Operator, category or suggestion section, vote bars or Tweaks; the analysis shows no agent breakdown or conflicts; #/inbox/weekly opens Today on Weekly; the member's Network list has none of the five operator .jsx files and the owner's has all five; every Operator entry opens; Agents states the learning mode (observe) and that saved weights reach no analysis; <app URL>/UI_SPEC.md shows the app. Read-only alternative for the last two: GET /sw.js names VERSION v11 and GET /UI_SPEC.md returns index.html. A miss becomes a BACKLOG entry, or a card if it misleads a decision.",
       "trigger": "The owner's next look at the app after the deploy; the first continue after the deploy reads /sw.js and /UI_SPEC.md read-only and records them.",
       "record_in": "docs/planning/PI-2026-09/evidence/PR-040.md (a rollout section) and STATE/HANDOFF"
+    },
+    {
+      "id": "PR-020-W1",
+      "story": "PR-020",
+      "due_ist": "after the first Sunday scorecard that follows the deploy carrying ed6c88fa: Sun 27 Dec 2026 from 18:00 if it deploys on 24 Dec; deadline Mon 4 Jan 2027",
+      "status": "pending",
+      "check": "Read-only (evidence/PR-020-implementation.md, 'Production'): build the primary account's record by probe (railway ssh, _record_of, nothing written) and read the week's scorecard row. Pass: GET /portfolio/record and record-view.jsx are served, the money since the first deposit, closed trades, costs and the deepest fall equal the scorecard's for that week's end, and the screen at phone size on that answer shows no error. Fail: a figure differs, or the route errors in the log.",
+      "trigger": "The first continue after Sun 27 Dec 2026 18:00 IST.",
+      "record_in": "docs/planning/PI-2026-09/evidence/PR-020-implementation.md and STATE/HANDOFF"
     },
     {
       "id": "PR-014-R2",
@@ -2600,6 +2609,10 @@
         "status": "not_started",
         "evidence": null
       },
+      "waits_for_run": {
+        "done_file": "/home/coder/project/StockAgent/analysis_data/model1/done",
+        "look_at": "2026-12-23 14:30"
+      },
       "blocked_reason": null
     },
     {
@@ -2610,23 +2623,17 @@
       "points": 3,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "done",
       "origin": "owner decision 2026-11-15 (session stockagent-main-c5 [7eec65]): every gap on the edge roadmap becomes a card (docs/planning/PI-2026-09/EDGE-ROADMAP.md)",
-      "depends_on": [
-        "PR-013",
-        "PR-016"
-      ],
+      "depends_on": ["PR-013", "PR-016"],
       "review_lane": "light: accepted in its own conversation on the full suite and the guards (AGENTS.md step 4)",
-      "commit": "4f7538e4",
-      "sequencing_note": "Edge roadmap, stage 2. The page the owner shows to someone else.",
-      "implementation_receipt": null,
+      "commit": "e5937ff4 to ed6c88fa; on main by fast-forward",
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/PR-020-implementation.md",
       "review_receipt": null,
       "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_started",
-        "evidence": null
-      },
-      "blocked_reason": null
+      "production_verification": {"status": "pending_deployment", "evidence": "Watch PR-020-W1, after the push and deploy that carry ed6c88fa."},
+      "blocked_reason": null,
+      "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
     {
       "id": "SA-029",
@@ -7195,6 +7202,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-23", "event": "PR-020 (autopilot 1223-1311-p12, Sonnet 5.6): started and handed over at the context budget. The record's server half (core/portfolio/record_page.py, GET /portfolio/record) is parked on story/PR-020 (aeb14eac), untested, Opus check owed; screen, tests and documents next (evidence/PR-020-resume.md)."},
     {"date": "2026-12-23", "event": "PR-044 (autopilot 1223-1002-p2, Opus 5.6): still in progress; its 53 tests written first and parked on story/PR-044 (6ea83050), seven additions to the build sheet, no product code; handed over at the context budget."},
     {"date": "2026-12-23", "event": "PR-044 (autopilot 1223-0955-p1, Opus 5.6): in progress; design settled in its receipt (build sheet, figures from production's 975 Exa answers, the pass rule fixed before any data), no product code written; handed over at the context budget."},
     {"date": "2026-12-23", "event": "PR-028 DONE: accepted by its fresh review (autopilot 1223-0708-p8, Opus 5.6), merged as 19cc9944, push pending (00:10 window). 1,500 random books agree with the reviewer's own model; production recounted: deepest fall 4.77%. Three untested rules got tests; for the owner before switching on: a stopped book's idle cash still goes into the index fund. The full suite was not run by the review (lock held); the runner's push gate runs it. Next: PAPER-2's step when its reviews are scored, else PR-020."},
@@ -7941,6 +7949,9 @@
     {"date": "2026-12-23", "event": "PR-044 review_required (autopilot 1223-1141-p7, Opus 5.6): self-review of the whole diff found no defect, proof 0 not proven, full suite passed on f0e99100 (story/PR-044). Next: its fresh review."},
     {"date": "2026-12-23", "event": "The owner's order of 23 Dec 12:20 IST (inbox) written into STATE (autopilot 1223-1141-p7): heavy stories first until 24 Dec 06:30: PR-044, UI-1, MODEL-1, PR-020, SA-029, SA-037, SA-025, then PR-032's bench; HARNESS-26, then 25, while one is held. HARNESS-9, 10, 11 blocked: a second session builds them (owner, 12:30); HARNESS-24 waits for HARNESS-9. PAPER-3 blocked -> todo (amendment 2 is on OSF), comes_after those stories until then. HARNESS-31 filed, blocked until 06:30."},
     {"date": "2026-12-23", "event": "PR-044 review_required -> done (autopilot 1223-1233-p8, Opus 5.6, fresh review): accepted, no code changed, merged as 4d387976; one low finding (B-334); watches PR-044-W1 (26 Dec) and PR-044-R1 (1 Mar). Next MODEL-1: account b is using the browser UI-1 needs."},
-    {"date": "2026-12-23", "event": "MODEL-1 todo -> in_progress (autopilot 1223-1245-p9, Opus 5.6): design and pass rules written before any run (evidence/MODEL-1.md); nothing built, no paid call. The reasoning gate gets a second replay, since the card's covers the aggregator only and the analyst sets the verdict; the chat keeps mimo as fallback through its own setting."}
+    {"date": "2026-12-23", "event": "MODEL-1 todo -> in_progress (autopilot 1223-1245-p9, Opus 5.6): design and pass rules written before any run (evidence/MODEL-1.md); nothing built, no paid call. The reasoning gate gets a second replay, since the card's covers the aggregator only and the analyst sets the verdict; the chat keeps mimo as fallback through its own setting."},
+    {"date": "2026-12-23", "event": "MODEL-1 phase 2 (autopilot 1223-1250-p10, Opus 5.6): the replay script and 38 tests on story/MODEL-1 (5e2dc2cc); it runs only in a private copy of the app. Not run: no paid call. Next: the production run, then the judge."},
+    {"date": "2026-12-23", "event": "MODEL-1 phase 3 (autopilot 1223-1301-p11, Opus 5.6): the replay runs in production; fast passed (shock check, chat), bulk failed two of three (stays on v4-flash, B-335), reasoning still running. The switch of fast, narrate_model and events.model is parked on story/MODEL-1 (6400d4cf); suite, map, proof and review owed."},
+    {"date": "2026-12-23", "event": "PR-020 done (autopilot 1223-1323-p14, Sonnet 5.6, Opus check): documents, checks and fixes of 14 findings; full suite 11,113 passed, screens 111/111, proof clean; on main at ed6c88fa, unpushed. Watch PR-020-W1."}
   ]
 }

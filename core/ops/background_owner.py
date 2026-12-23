@@ -1,0 +1,459 @@
+"""
+core/ops/background_owner.py
+============================
+SA-029: which web worker runs the background work, and what happens when it dies.
+
+uvicorn runs two workers and each starts the same code. One of them owns the
+background work (the scheduled jobs, the self-heal, the outbox sender); the
+other only answers web requests. The lock that decides it is a port on this
+machine (`bind_lock`): the system gives it to one process and frees it when
+that process is gone, however it went.
+
+What each worker does, every `check_seconds`:
+
+    standby   tries the lock again. The owner is gone when it gets it: it reads
+              what the owner left behind, starts the work, and tells the owner
+              of the product.
+    owner     looks whether its scheduler still runs, and builds a new one in
+              the same process when it does not (waits of RETRY_SECONDS between
+              tries); writes its record every `beat_seconds`.
+
+Rules, each with a test:
+
+- **The lock is held until the process is gone.** It is never given back by a
+  living process: its job threads or the self-heal may still be working, and a
+  second owner beside them could run the 16:30 review, which buys and sells,
+  twice.
+- **Nothing is taken over while the app stops.** A stop reaches both workers at
+  once, but a worker with an open connection goes on after the owner is gone.
+  The stop signals are therefore noted here before uvicorn's own handler runs.
+- **A job is never run again.** The new scheduler counts from now. What was due
+  while nobody owned the lock, and a run that was cut, are told, not repeated
+  (catching up is SA-037's).
+- **After a second death in one deployment the self-heal is left out**, so a
+  stock whose analysis kills the process cannot kill the workers in turn.
+
+The record (`RECORD_PATH`) says who owns the work, when it last gave a sign of
+life, what runs now and what was lost. It is how the other worker, `GET /ready`
+and `GET /ops/status` know; it decides nothing. A heartbeat alone takes nothing
+over: only the lock does.
+
+One container only. The port is this machine's, so a second container would run
+every job a second time. That is detected (`second_owner_at`), not prevented.
+"""
+from __future__ import annotations
+
+import json
+import logging
+import os
+import signal
+import socket
+import threading
+import time
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any, Callable
+
+from core.utils.atomic_io import atomic_write_json
+
+logger = logging.getLogger(__name__)
+
+RECORD_PATH = Path("data") / "ops" / "background_owner.json"
+
+CHECK_SECONDS = 5.0                     # how often a worker looks
+BEAT_SECONDS = 30.0                     # how often the owner writes its record
+STALE_SECONDS = 120.0                   # a record older than this shows no living owner
+RETRY_SECONDS = (5.0, 30.0, 60.0, 300.0)    # waits between tries to restart the scheduler
+SETTLED_SECONDS = 300.0                 # a scheduler that ran this long is well again
+KEEP_LOSSES = 20
+
+# What a scheduler can be, as the server tells it.
+RUNNING, STOPPED, OFF = "running", "stopped", "off"
+# What the background work can be, as `state_of` tells it.
+STARTING, FAILED, STALE = "starting", "failed", "stale"
+# What can be lost.
+OWNER_DIED, SCHEDULER_STOPPED = "owner_died", "scheduler_stopped"
+
+_process_started = time.monotonic()
+_here: "BackgroundOwner | None" = None      # this process's, once it owns the work
+
+
+def bind_lock(port: int) -> socket.socket | None:
+    """The lock: this machine's `port`, or None when another process holds it.
+    The caller keeps the socket for as long as the process lives."""
+    held = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    try:
+        held.bind(("127.0.0.1", port))
+        held.listen(1)
+        return held
+    except OSError:
+        held.close()
+        return None
+
+
+def _utc_now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _time(value: object) -> datetime | None:
+    try:
+        at = datetime.fromisoformat(str(value))
+    except ValueError:
+        return None
+    return at if at.tzinfo else at.replace(tzinfo=timezone.utc)
+
+
+# ---------------------------------------------------------------------------
+# The record, for its readers
+# ---------------------------------------------------------------------------
+
+def read_record() -> dict | None:
+    """The record, or None when there is none or it cannot be read."""
+    try:
+        record = json.loads(RECORD_PATH.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError) as exc:
+        logger.warning("[background] the owner's record cannot be read: %s", type(exc).__name__)
+        return None
+    return record if isinstance(record, dict) else None
+
+
+def booting() -> bool:
+    """Has this process been up for less time than a silent owner is allowed?"""
+    return time.monotonic() - _process_started < STALE_SECONDS
+
+
+def state_of(record: dict | None, now: datetime, *, young: bool) -> str:
+    """One word for the background work: running, starting, failed, stale or
+    off. `young` says the asking process has just started: an owner that is not
+    there yet is then starting, not lost."""
+    beat = _time((record or {}).get("beat_at"))
+    if beat is None or (now - beat).total_seconds() > STALE_SECONDS:
+        return STARTING if young else STALE
+    if record.get("stopped_at"):
+        return STARTING                     # stopped cleanly a moment ago; the next one follows
+    scheduler = record.get("scheduler")
+    return scheduler if scheduler in (RUNNING, STARTING, FAILED, OFF) else FAILED
+
+
+def recent_losses(record: dict | None, now: datetime, within: timedelta) -> list[dict]:
+    """What was lost in the last `within`, newest first."""
+    losses = (record or {}).get("losses")
+    dated = [(at, loss) for loss in (losses if isinstance(losses, list) else [])
+             if isinstance(loss, dict) and (at := _time(loss.get("at"))) and now - at <= within]
+    return [loss for _, loss in sorted(dated, key=lambda pair: pair[0], reverse=True)]
+
+
+# ---------------------------------------------------------------------------
+# The jobs tell what runs (services/scheduler/python/job_runs.py)
+# ---------------------------------------------------------------------------
+
+def job_started(job_id: str, started_at: str) -> None:
+    """Note a job's start in the record, at once. Nothing happens in a process
+    that does not own the background work. Never raises."""
+    if _here is not None:
+        _here._job(job_id, started_at)
+
+
+def job_ended(job_id: str) -> None:
+    """Note its end, however it ended. Never raises."""
+    if _here is not None:
+        _here._job(job_id, None)
+
+
+# ---------------------------------------------------------------------------
+# The owner
+# ---------------------------------------------------------------------------
+
+class BackgroundOwner:
+    """One worker's part in the background work: owner or standby.
+
+    What it runs is passed in, so this module knows no job and no service:
+
+        acquire             tries the lock once; True when this process has it
+        start_work(heal)    starts the background work; `heal`: the self-heal too
+        stop_work()         stops it, when the app stops
+        scheduler_state()   "running", "stopped" or "off" (switched off)
+        restart_scheduler() builds and starts a new scheduler in this process
+        tell(notice)        tells the product's owner of a loss (`_notice`)
+    """
+
+    def __init__(self, *, acquire: Callable[[], bool], start_work: Callable[[bool], None],
+                 stop_work: Callable[[], None], scheduler_state: Callable[[], str],
+                 restart_scheduler: Callable[[], None],
+                 tell: Callable[[dict], None] | None = None, deploy: str | None = None,
+                 check_seconds: float = CHECK_SECONDS, beat_seconds: float = BEAT_SECONDS,
+                 clock: Callable[[], float] = time.monotonic) -> None:
+        self._acquire, self._start_work, self._stop_work = acquire, start_work, stop_work
+        self._scheduler_state, self._restart_scheduler = scheduler_state, restart_scheduler
+        self._tell, self._deploy, self._host = tell, deploy, socket.gethostname()
+        self._check_seconds, self._beat_seconds, self._clock = check_seconds, beat_seconds, clock
+
+        self.is_owner = False
+        self.stopping = False           # set by a stop signal, before uvicorn's own handler
+        self._stopped = threading.Event()
+        self._thread: threading.Thread | None = None
+        self._handlers: dict[int, tuple[Any, Any]] = {}
+
+        self._record_lock = threading.Lock()    # the record's fields below, and its file
+        self._scheduler = STARTING
+        self._since = self._beat_at = ""
+        self._stopped_at: str | None = None
+        self._second_owner_at: str | None = None
+        self._jobs: dict[str, str] = {}
+        self._losses: list[dict] = []
+        self._write_failed = False
+
+        self._next_beat = 0.0
+        self._down = False                      # the scheduler was found stopped, not yet back
+        self._down_told = False                 # and the product's owner was told so
+        self._tries = 0
+        self._next_try = 0.0
+        self._well_since: float | None = None
+        self._failed_checks = 0
+
+    # -- life ----------------------------------------------------------------
+
+    def start(self) -> None:
+        """Try the lock, run the work when it is ours, and keep looking."""
+        self._note_stop_signals()
+        if self._acquire():
+            self._own()
+        else:
+            logger.info("[background] another worker runs the background work; this one answers "
+                        "web requests and looks every %.0f s whether it is still there",
+                        self._check_seconds)
+        self._thread = threading.Thread(target=self._watch, name="background-owner", daemon=True)
+        self._thread.start()
+
+    def stop(self) -> None:
+        """The app stops: no more looking, the work is stopped, the record says
+        so. The lock stays with the process until it is gone."""
+        self.stopping = True
+        self._stopped.set()
+        self._restore_signals()
+        if self._thread is not None:
+            self._thread.join(timeout=10)
+        self._stop_work()
+        if self.is_owner:
+            self._stopped_at = _utc_now().isoformat()
+            self._write()
+
+    def _note_stop_signals(self) -> None:
+        """Know of a stop as early as uvicorn does. The app's own shutdown code
+        runs only after every open connection has closed; the lock may be free
+        long before that. Only the main thread can do this, and only a handler
+        that is there is wrapped."""
+        if threading.current_thread() is not threading.main_thread():
+            return
+        for number in (signal.SIGTERM, signal.SIGINT):
+            before = signal.getsignal(number)
+            if not callable(before):
+                continue
+
+            def handler(received, frame, _before=before):
+                self.stopping = True            # a plain flag: a handler must take no lock
+                return _before(received, frame)
+
+            signal.signal(number, handler)
+            self._handlers[number] = (before, handler)
+
+    def _restore_signals(self) -> None:
+        if threading.current_thread() is not threading.main_thread():
+            return
+        for number, (before, handler) in self._handlers.items():
+            if signal.getsignal(number) is handler:
+                signal.signal(number, before)
+        self._handlers.clear()
+
+    def _watch(self) -> None:
+        while not self._stopped.wait(self._check_seconds):
+            try:
+                self.check()
+                self._failed_checks = 0
+            except Exception as exc:
+                self._failed_checks += 1
+                if self._failed_checks % 60 == 1:       # at once, then every 5 minutes
+                    logger.error("[background] a check failed (%d in a row): %s",
+                                 self._failed_checks, exc, exc_info=True)
+
+    def check(self) -> None:
+        """One look: a standby tries the lock, an owner looks after its work."""
+        if not self.is_owner:
+            if not self.stopping and self._acquire():
+                self._own()
+            return
+        if not self.stopping:
+            self._look_after_scheduler()
+        if self._clock() >= self._next_beat:
+            self._write()
+
+    # -- becoming the owner ----------------------------------------------------
+
+    def _own(self) -> None:
+        """This process has the lock: read what the last owner left, start the
+        work, then tell. The order matters: the jobs first, the news after."""
+        global _here
+        if self.stopping:
+            return                          # the lock goes with the process, in a moment
+        left = read_record() or {}
+        loss = self._judge(left)
+        kept = left.get("losses")
+        self._losses = [x for x in kept if isinstance(x, dict)] if isinstance(kept, list) else []
+        if loss:
+            self._lost(loss)
+        self._since = _utc_now().isoformat()
+        self.is_owner, _here = True, self
+        self._write()
+
+        deaths = sum(x.get("kind") == OWNER_DIED and self._ours(x) for x in self._losses)
+        heal = deaths <= 1
+        if not heal:
+            logger.warning("[background] the owner died %d times in this deployment: the self-heal "
+                           "is left out until the next deploy", deaths)
+        try:
+            self._start_work(heal)
+        except Exception as exc:
+            logger.error("[background] the background work did not start: %s", exc, exc_info=True)
+        self._scheduler = self._word()
+        self._write()
+        if loss:
+            self._say({**self._notice(loss), "count": deaths})
+
+    def _ours(self, record: dict) -> bool:
+        """Was it written in this deployment? Off Railway: on this machine."""
+        if self._deploy or record.get("deploy"):
+            return record.get("deploy") == self._deploy
+        return record.get("host") == self._host
+
+    def _judge(self, left: dict) -> dict | None:
+        """What the last owner's record says about how it went. A new deploy
+        ends the old container, often without a word, so only a job it cut is
+        worth a line there. An owner of this very deployment that never said it
+        stopped was lost."""
+        cut = {str(k): str(v) for k, v in left["jobs"].items()} \
+            if isinstance(left.get("jobs"), dict) else {}
+        if left and self._ours(left) and not left.get("stopped_at"):
+            return {"kind": OWNER_DIED, "jobs": cut, "last_seen": left.get("beat_at")}
+        if cut:
+            logger.warning("[background] the app was stopped while %s ran; that run was cut and is "
+                           "not repeated", ", ".join(sorted(cut)))
+        return None
+
+    # -- the owner's own scheduler -----------------------------------------------
+
+    def _word(self) -> str:
+        """The scheduler's state in the record's words."""
+        state = self._scheduler_state()
+        return FAILED if state == STOPPED else state
+
+    def _look_after_scheduler(self) -> None:
+        now, before = self._clock(), self._scheduler
+        self._scheduler = self._word()
+        if self._scheduler != FAILED:
+            self._down = False
+            if self._well_since is None:
+                self._well_since = now
+            elif self._tries and now - self._well_since >= SETTLED_SECONDS:
+                self._tries, self._next_try = 0, 0.0
+            if self._scheduler != before:
+                self._write()
+            return
+
+        loss = {"kind": SCHEDULER_STOPPED, "jobs": dict(self._jobs), "last_seen": self._beat_at}
+        if not self._down:
+            self._down, self._well_since = True, None
+            self._lost(loss)
+            self._write()
+        if now < self._next_try:
+            return
+        self._next_try = now + RETRY_SECONDS[min(self._tries, len(RETRY_SECONDS) - 1)]
+        self._tries += 1
+        try:
+            self._restart_scheduler()
+        except Exception as exc:
+            logger.error("[background] the scheduler was not restarted (try %d): %s",
+                         self._tries, exc, exc_info=True)
+        self._scheduler = self._word()
+        self._write()
+        if self._scheduler == RUNNING:
+            self._down, self._well_since = False, now
+            logger.warning("[background] the scheduler runs again (try %d)", self._tries)
+            self._say({**self._notice(loss), "back": True, "told_down": self._down_told})
+            self._down_told = False
+        elif self._tries >= 2 and not self._down_told:
+            self._down_told = True
+            self._say({**self._notice(loss), "back": False, "told_down": False})
+
+    # -- the record ----------------------------------------------------------------
+
+    def _lost(self, loss: dict) -> None:
+        self._losses = [*self._losses, {
+            "at": _utc_now().isoformat(), "kind": loss["kind"], "jobs": sorted(loss["jobs"]),
+            "deploy": self._deploy, "host": self._host}][-KEEP_LOSSES:]
+        what = ("the worker that ran the background work died; this one took it over"
+                if loss["kind"] == OWNER_DIED else "the scheduler has stopped; no job is started")
+        running = f"; running then: {', '.join(sorted(loss['jobs']))}" if loss["jobs"] else ""
+        logger.error("[background] %s%s", what, running)
+
+    @staticmethod
+    def _notice(loss: dict) -> dict:
+        """What the message to the product's owner is written from
+        (core/delivery/ops_alerts.py, alert_background_lost)."""
+        return {**loss, "at": _utc_now().isoformat()}
+
+    def _say(self, notice: dict) -> None:
+        if self._tell is None:
+            return
+        try:
+            self._tell(notice)
+        except Exception as exc:
+            logger.warning("[background] the loss was not told (non-fatal): %s", exc)
+
+    def _job(self, job_id: str, started_at: str | None) -> None:
+        with self._record_lock:
+            if started_at is None:
+                self._jobs.pop(job_id, None)
+            else:
+                self._jobs[job_id] = started_at
+        self._write()
+
+    def _write(self) -> None:
+        """Write the record. A failed write is said once and stops nothing."""
+        with self._record_lock:
+            self._next_beat = self._clock() + self._beat_seconds
+            try:
+                if self._another_wrote() and self._stopped_at:
+                    return                  # we stopped and the next owner is there: its record stands
+                self._beat_at = _utc_now().isoformat()
+                atomic_write_json(RECORD_PATH, {
+                    "schema": 1, "pid": os.getpid(), "host": self._host, "deploy": self._deploy,
+                    "since": self._since, "beat_at": self._beat_at, "scheduler": self._scheduler,
+                    "jobs": dict(self._jobs), "losses": self._losses,
+                    "second_owner_at": self._second_owner_at, "stopped_at": self._stopped_at})
+                self._write_failed = False
+            except Exception as exc:
+                if not self._write_failed:
+                    logger.error("[background] the owner's record was not written: %s", exc)
+                self._write_failed = True
+
+    def _another_wrote(self) -> bool:
+        """Did someone else write the record after we did? On this machine the
+        lock rules it out, so it is another container on the same volume."""
+        if not self._beat_at:
+            return False                    # our first write replaces the last owner's record
+        now = read_record() or {}
+        if not now or (now.get("pid"), now.get("host")) == (os.getpid(), self._host):
+            return False
+        if self._second_owner_at is None and not self._stopped_at:
+            logger.error("[background] a second container writes the owner's record: the jobs may "
+                         "run twice. Only one container may run this app")
+        self._second_owner_at = _utc_now().isoformat()
+        return True
+
+
+__all__ = ["BEAT_SECONDS", "BackgroundOwner", "CHECK_SECONDS", "FAILED", "OFF", "OWNER_DIED",
+           "RECORD_PATH", "RUNNING", "SCHEDULER_STOPPED", "STALE", "STALE_SECONDS", "STARTING",
+           "STOPPED", "bind_lock", "booting", "job_ended", "job_started", "read_record",
+           "recent_losses", "state_of"]

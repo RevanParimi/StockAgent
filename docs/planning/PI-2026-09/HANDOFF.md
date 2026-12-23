@@ -1,15 +1,15 @@
-# Current handoff - 2026-12-23 (PR-044, MODEL-1 and SA-029 accepted, push pending; heavy work first until 24 Dec 06:30; SA-037 next)
+# Current handoff - 2026-12-23 (PR-044, MODEL-1 and SA-029 accepted, push pending; heavy work first until 24 Dec 06:30; SA-037 in progress)
 
 ## Now
 
+- **SA-037 in progress** (decision path; [build sheet](evidence/SA-037-implementation.md), [resume](evidence/SA-037-resume.md)): design done, no code.
+  A job missed while the app was away will run once if it is not too late, else you are told; a push of documents will not redeploy.
 - **SA-029 accepted** (23 Dec; [review](evidence/SA-029-review.md)), merged as `82d04d7c`, **push pending**: if the worker that runs the jobs
   dies, the other takes over in about 5 seconds and you are told. Watches `SA-029-W1` (after the deploy), `SA-029-W2`.
-- **HARNESS-29 done** ([receipt](evidence/HARNESS-29.md)): several autopilots at once: not yet.
 - **MODEL-1 accepted** (23 Dec; [review](evidence/MODEL-1-review.md)), merged as `0dbd8644`, **push pending**: the chat, pre-open check, brief,
   purchase sentence and filings move to 1214; the analyst, verdict and bulk stay. Watch `MODEL-1-W1` (30 Dec). Not live by
   24 Dec 09:15: correct its date in `config/decision_changes.yaml`.
 - **Pushed 23 Dec:** 01:14, 04:18 (`cbbb1f5`, PR-027), 05:09 and 06:01 (`39e79be`): CI green, `/health` ok at 06:50.
-- **Box, 23 Dec 13:43:** 700 of 1,000 tasks, browsers: nothing lost.
 - **Push pending (00:10):** PR-028, accepted (a loss limit for the whole book, **off**; watches `PR-028-W1` 27 Dec,
   `PR-028-R1` 8 weeks; before you switch it on: a stopped book's idle cash still goes into the index fund), and a
   one-line fix to a test of it that failed about 1 run in 10.

@@ -10,7 +10,7 @@
   },
   "active_task": "SA-037",
   "next_task": "SA-037",
-  "next_phase": "SA-037 todo (its session names the lane; the catch-up can run the 16:30 review, so expect decision path): read the card's routed input of 23 Dec from SA-029. Then SA-025; HARNESS-26, then 25, while a story is held. UI-1 only when no browser runs on the box and account b's screens are idle. Before Sat 26 Dec: PR-044's line in config/decision_changes.yaml (B-338). Push pending 00:10 (SA-029 82d04d7c and before). From 24 Dec 06:30: PAPER-3 first (drop its comes_after), HARNESS-31 to todo.",
+  "next_phase": "SA-037 in progress (decision path): design done, no code. Read evidence/SA-037-resume.md, then the receipt's build sheet; create story/SA-037, write the decision tests first. Opus builds. Then SA-025; HARNESS-26, then 25, while a story is held. UI-1 only when no browser runs on the box and account b's screens are idle. Before Sat 26 Dec: PR-044's line in config/decision_changes.yaml (B-338). Push pending 00:10 (SA-029 82d04d7c and before). From 24 Dec 06:30: PAPER-3 first (drop its comes_after), HARNESS-31 to todo.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "PR-044-W1", "story": "PR-044", "due_ist": "after the first Saturday discovery run that follows the deploy carrying 4d387976: Sat 26 Dec 2026 from 18:00 if it deploys on 24 Dec; deadline Mon 4 Jan 2027", "status": "pending", "check": "Read-only (evidence/PR-044-review.md, 'Production verification'): that day's rows of dives.jsonl, dive_reads.jsonl and search_shadow.jsonl, the second_search rows of llm_calls and the run's log. Pass: both halves there; one read row for each dive not in the control half; every item read has a strong date within 30 days; exa:failed on at most 1 in 5 of the reading half; no dive lost to UnicodeEncodeError (B-334); one Exa call a reading dive. Record counts, seconds, cost.", "trigger": "The first continue after Sat 26 Dec 2026 18:00 IST.", "record_in": "docs/planning/PI-2026-09/evidence/PR-044-review.md and STATE/HANDOFF"},
@@ -2665,11 +2665,12 @@
       "points": 3,
       "priority": "P2",
       "scope": "planned",
-      "status": "todo",
+      "status": "in_progress",
+      "lane": "decision path",
       "depends_on": [
         "SA-036"
       ],
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/SA-037-implementation.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
@@ -7958,6 +7959,7 @@
     {"date": "2026-12-23", "event": "SA-029 phase 4 (autopilot 1223-1644-p7, Opus 5.6): every listed unit test written; 78 protections taken out one at a time each turn a test red; one privacy fault in /ops/status fixed; parked on story/SA-029 (971483bc). Read in production: PID 1 is a shell that does not handle SIGTERM, so exec goes into the Dockerfile. Suite not run; that fix, map and documents next; handed over at the context budget."},
     {"date": "2026-12-23", "event": "SA-029 phase 5 (autopilot 1223-1658-p8, Opus 5.6): the Dockerfile starts the server with exec (test seen red first), so a stop reaches the app; map, KT, runbook, guide written; B-107 and B-109 closed; parked on story/SA-029 (6343e2f9). Suite, proof and self-review of the whole diff next; handed over at the context budget."},
     {"date": "2026-12-23", "event": "SA-029 phase 6 (autopilot 1223-1708-p9, Opus 5.6): self-review of the whole diff; two faults fixed, each test seen red first (a false second container after a failed first write; the end of a told outage could go untold), a flaky process test repaired; full suite and proof pass on 3b010ad7; review_required."},
-    {"date": "2026-12-23", "event": "SA-029 accepted by its fresh review (autopilot 1223-1801-p10, Opus 5.6), merged as 82d04d7c, push pending. The real app under two real workers: takeover 4.2 s and 3.1 s after a kill, no due time twice, a clean stop is no loss. Two low findings (B-339, a wrong sentence in M1 corrected); watches SA-029-W1, W2; B-138's and B-338's triggers met."}
+    {"date": "2026-12-23", "event": "SA-029 accepted by its fresh review (autopilot 1223-1801-p10, Opus 5.6), merged as 82d04d7c, push pending. The real app under two real workers: takeover 4.2 s and 3.1 s after a kill, no due time twice, a clean stop is no loss. Two low findings (B-339, a wrong sentence in M1 corrected); watches SA-029-W1, W2; B-138's and B-338's triggers met."},
+    {"date": "2026-12-23", "event": "SA-037 todo -> in_progress (autopilot 1223-1816-p11b, Opus 5.6): lane named, decision path (a catch-up can start the 16:30 review). Code and Railway's pages read; design written as a build sheet in the receipt; no code. Findings: the outbox does not stop a second brief (its key hashes the text), so one start per due time is recorded and checked before a job runs; Railway's pages do not say whether a push of several commits is judged by all of them. Handed over at the context budget."}
   ]
 }

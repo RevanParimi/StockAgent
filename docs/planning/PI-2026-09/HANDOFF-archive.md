@@ -7,6 +7,11 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved from "Now", 23 Dec 2026 (autopilot 1223-1816-p11b)
+
+- **HARNESS-29 done** ([receipt](evidence/HARNESS-29.md)): several autopilots at once: not yet.
+- **Box, 23 Dec 13:43:** 700 of 1,000 tasks, browsers: nothing lost.
+
 ## Moved from "Now", 23 Dec 2026 (autopilot 1223-1801-p10, SA-029 accepted)
 
 - **SA-029: fresh review next** (decision path; [receipt](evidence/SA-029-implementation.md), resume (removed at acceptance)): the takeover is

@@ -8,9 +8,11 @@ submodules:
   - id: M1.1
     name: Boot
     summary: services/api/server.py
-    files: [services/api/server.py]
+    files: [services/api/server.py, core/ops/background_owner.py, core/ops/readiness.py]
     code: ["services/api/server.py::lifespan", "services/api/server.py::_self_heal_rl",
-           "services/api/server.py::_acquire_singleton_lock", "services/api/server.py::_ensure_calendar_file"]
+           "services/api/server.py::_acquire_singleton_lock", "services/api/server.py::_ensure_calendar_file",
+           "services/api/server.py::_start_background_work", "core/ops/background_owner.py::BackgroundOwner",
+           "core/ops/readiness.py::Readiness"]
     config: [scheduler.enabled]
     logic: |
       Docker starts uvicorn with 2 workers ── each worker runs lifespan()
@@ -32,8 +34,20 @@ submodules:
             > start the scheduler (M1.2)
             > sweep expired chat sessions and login sessions
             > start the outbox drainer (M9.5)
-          lost it ─► API-only worker: serves requests, runs no jobs
+            > every 5 s: is the scheduler alive?
+              ?! no ─► a new one in the same process, at once, then after 5, 30, 60 and 300 s
+            > every 30 s, and when a job starts or ends: its record, data/ops/background_owner.json
+          lost it ─► API-only worker: serves requests, runs no jobs, tries the lock every 5 s
+            ?! got it, so the owner died ─► reads the holidays again, then does what the primary
+            | does; the product's owner is told, with the job that was cut; a run that was cut,
+            | or due in between, is not repeated; from the second death in one deployment on,
+            | the self-heal is left out
+            > ?! the app is stopping ─► takes nothing over
           Why: before this lock every job ran twice (2x LLM cost, racing file writes).
+      GET /ready: can this worker serve? (GET /health says only that the process answers)
+        ?! not looked yet, stopping, data/ cannot be written and read back, or production
+        | without its volume ─► 503
+        > ! else 200; one word on the background work goes with it and never changes the code
   - id: M1.2
     name: Scheduler
     summary: every timed job, and the NSE calendar

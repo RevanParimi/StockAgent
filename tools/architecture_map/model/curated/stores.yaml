@@ -225,6 +225,13 @@
   holds: "news feeds past 90 days and removed tickers' prediction folders (LOG-2 step B); what trims drop, as *.dropped.jsonl or the rows themselves: dossiers, ledgers, weight observations, IPO rows, sent alerts, shareholding quarters, a month's search counters (step C1); what a save writing over a record replaces: envelopes, feedback and control logs, weight memory, the whole ledgers, the cold store, prompt enhancements, the regime, seasonal validation, scorecards, the learning evidence, the day's screen, the shelf, the watch report, the IPO history, the owner's settings (step C2); no reader opens it; in the nightly backup"
   writers: [M1.4, M2.4, M4.1, M4.2, M4.3, M4.4, M4.5, M5.6, M6.2, M6.3, M7.1, M8.1, M9.3, M10.4, M11.2, M12.1]
   readers: [M12.4, ext.owner]
+- id: S.background
+  name: Background owner's record
+  path: data/ops/background_owner.json
+  holds: which web worker runs the background work, its last sign of life, the jobs running now and the last 20 losses
+  writers: [M1.1]
+  readers: [M1.1, M12.6]
+  code: ["core/ops/background_owner.py::read_record"]
 - id: S.backups
   name: Backups
   path: data/backups/

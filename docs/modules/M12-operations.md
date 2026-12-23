@@ -81,6 +81,7 @@ TREES.md draws each flow and KT section 10 the rules. What follows is what they 
 something goes wrong
 ├── a scheduled job raises ................ job_runs "failed" + one critical alert
 ├── a job catches its error, says failed .. job_runs "failed"; the ERROR line only, via the backlog
+├── the worker that runs the jobs dies ..... one critical alert, with the job that was cut
 ├── a job writes nothing, or only part .... an alert (daily review, discovery, events, audit)
 ├── 10 model calls fail in a row .......... one critical alert (at most one a day, B-196)
 ├── a model call is refused for credits ... one critical alert, the first of the day
@@ -185,6 +186,7 @@ review's partial-output alert reports too.
 | Model failure streak | 10 failed calls in a row (`ops_alerts.py:83-104`) | meant: once per 6 h; real: once a day | 0; the last on 22 Oct |
 | Credits refused | the first call of a day (IST) refused for credits (`:236`) | once a day | 0 |
 | Low balance | the 06:25 read under a threshold (`provider_budget.py:324`) | once a day per provider | 0 |
+| Background work lost | the worker that ran the jobs died, or its scheduler stopped (`ops_alerts.py::alert_background_lost`) | once a day per kind; deaths 1, 2 and 3 are kinds of their own | added later |
 
 - **Once a day is the sent-log's rule**: an alert's key is date, kind and symbol (`alerts.py:76`),
   and a delivered one is not sent again that day. So a second failure streak seven hours after the
@@ -397,7 +399,8 @@ no job store), so a restart or redeploy across a job's time skips that day's run
 `job_runs` row **[C][I]**.
 
 `scheduler.py:479-483`, `:511-515`, `:626-674`. The jobs run in one of the two web workers only
-(the lock at `server.py:366`); if it is lost, none of these run and nothing says so (B-107).
+(the lock, `server.py::_acquire_singleton_lock`); when that one dies the other takes them over within
+seconds and you are told ([M1](M1-platform.md), section 7).
 
 ## 6. Settings
 
@@ -433,7 +436,7 @@ the credits alert does (`ops_alerts.py::_last_reading`).
 
 | Failure | What tells you | What does not |
 |---|---|---|
-| The scheduler does not start, or its worker dies | the outside witness, once `HC_PING_KEY` is set: its checks go DOWN in Discord | `/health` stays `ok` (B-107, SA-029) |
+| The scheduler does not start, or its worker dies | one critical alert; `/ops/status`, RED while nobody runs the jobs, then AMBER for 24 h; the outside witness for a job that was missed | `/health` stays `ok`; a run that was cut or missed is not repeated (SA-037) |
 | A job raises | `job_runs` `failed`; a critical alert | |
 | A job catches its error | `job_runs` `failed`; the backlog, for 2 days | no alert of its own (SA-034) |
 | A job does not run at all (a redeploy across its time, say) | the witness, for its ten jobs and once its key is set; else nothing until an output ages (backup: two nights) | the other jobs (SA-034) |
@@ -446,7 +449,7 @@ the credits alert does (`ops_alerts.py::_last_reading`).
 | A web request or a thread crashes | the console; Railway's log | the backlog and the watchdog (B-95) |
 | `telemetry.db` cannot be opened | console lines; the archive keeps them | `app_logs`, the backlog |
 | The volume fills | warnings under 500 MB free, or the archive over 250 MB | nothing stops writing (B-92) |
-| The volume is not mounted | one INFO line at start | everything is written to the container's own disk and lost at the next redeploy (B-109) |
+| The volume is not mounted | an ERROR at start; `/ready` answers 503 | everything is written to the container's own disk, that ERROR too, and lost at the next redeploy |
 | The volume is lost | | everything: no off-site copy |
 | OpenRouter runs out | the first refused call; the streak | no early warning while the key has no limit (B-197) |
 
@@ -465,7 +468,8 @@ does not hold (log rows by level, the backlog's counts, free space), or when it 
 
 Never call `GET /ops/errors` in a read-only check: it writes.
 
-1. `GET /health` (no sign-in): the web app answers. It says nothing about jobs.
+1. `GET /health` (no sign-in): the web app answers. It says nothing about jobs. `GET /ready` (no sign-in
+   either): the worker can use its storage, and one word on who runs the jobs.
 2. `GET /scheduler/status` with an owner session or the machine key: each job's last run and
    `provider_budget`.
 3. Through `railway ssh`, with a script that imports no product module and opens SQLite `mode=ro`:

@@ -1,5 +1,6 @@
 # Which part each route belongs to: the longest matching prefix wins. No catch-all.
 - {prefix: /health, module: M1.1}
+- {prefix: /ready, module: M1.1}
 - {prefix: /tickers, module: M1.1}
 - {prefix: "/{full_path:path}", module: M10.3}
 - {prefix: /auth, module: M10.2}

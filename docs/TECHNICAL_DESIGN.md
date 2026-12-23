@@ -278,11 +278,51 @@ installed environment is not the locked one.
 
 Both workers run startup. One binds a localhost TCP port, default 59321, and
 becomes the background owner. It starts RL self-heal, APScheduler, cleanup and
-the optional Atlas outbox drainer; the other serves API requests. This guard
-is container-local, not a distributed lock or continuous standby takeover.
-`GET /health` returns process-level `ok`; it does not verify background
-ownership, storage, jobs, data or delivery. **Planned:** a readiness check and
-background-ownership recovery (SA-029).
+the optional Atlas outbox drainer; the other, the standby, serves API requests
+(`core/ops/background_owner.py`):
+
+- **Takeover.** The system frees the port when the owner's process is gone, and
+  only then. The standby tries it every 5 seconds. When it gets the port it
+  reads the holidays again, starts the same work and tells the product's owner,
+  naming a job that was cut. Example: the owner worker is killed at 16:41 during
+  the review; within seconds the other one runs the schedule, and one critical
+  notice says "Cut while running: rl_daily_review (started 16:30)".
+- **Nothing is run again.** A run that was cut, or was due while nobody owned
+  the port, is told and not repeated (catching up is SA-037's).
+- **A scheduler that stopped** in a living owner is replaced in the same
+  process: at once, then after 5, 30, 60 and 300 seconds. The owner is told when
+  it is back, or at the second failed try.
+- **No takeover while the app stops**, though the owner may be gone first while
+  the standby finishes an open request. The image starts the server with `exec`,
+  so the platform's stop signal reaches it.
+- **From the second death in one deployment** the self-heal is left out, so one
+  stock whose analysis kills the process cannot kill the workers in turn.
+- **The record**, `data/ops/background_owner.json`, says who owns the work, its
+  last sign of life (every 30 seconds), what runs now and the last 20 losses. It
+  informs; only the port decides.
+
+**Limits.** The port belongs to one container, so more than one replica is not
+supported: each would run every job. A second container writing the record is
+detected and shown RED in the production status, not prevented. A scheduler
+thread that hangs but lives is not noticed, and a job started by hand through
+the API is not named in the record.
+
+`GET /health` says only that the process answers. `GET /ready`
+(`core/ops/readiness.py`) says whether this worker can serve:
+
+| Answer | When |
+|---|---|
+| 200 `ready` | `data/` could be written and read back at the last look |
+| 503 `starting`, `stopping` | storage not looked at yet; the worker was asked to stop |
+| 503 `storage_unusable` | `data/` cannot be written and read back, a look hangs over 60 seconds, or production runs without its volume |
+
+Its second word, `background`, is `running`, `starting`, `failed`, `stale` (no
+sign of life for 120 seconds) or `off`. It never changes the code: a platform that
+restarts what is not ready would cut a running job. A thread touches the disk,
+at most every 10 seconds, never a request. While a worker starts, nothing
+answers: uvicorn accepts no connection before start-up ends. No platform health
+check is configured; the prepared setting is in the
+[status runbook](modules/M12-status-runbook.md).
 
 ### Configuration
 
@@ -343,6 +383,7 @@ evidence.
 | `telemetry.db`: `app_logs`; `error_issues`, `error_backlog_cursor`, `error_issues_archive` | Every WARNING+ log record, with its run id and ticker when logged inside an analysis run, kept with no cap; and the operations backlog built from it (section 10). The backlog keeps message templates, never raw text, and prunes itself, copying each pruned or re-triaged row into `error_issues_archive` first; it never changes `app_logs`. |
 | `telemetry.db`: `job_runs` | One row per scheduled job run, and per session a daily review run by hand reviewed (no `scheduled_for`, a `manual:` note), kept with no cap: when it was due, started and finished, its status, its expected and produced counts, its error class, and Railway's deploy id and commit (section 9). |
 | `telemetry.db`: `budget_readings` | One row per provider balance read (SA-035, section 10), kept with no cap: the provider (`openrouter`, `serper`), the time, `ok` or `dark`, what is left (USD for OpenRouter, credits for Serper) and, for OpenRouter, the limit, the UTC day's, week's, month's and all-time usage and the reset period; and a dark read's error class. A dark read, or an OpenRouter key with no limit, has no remaining (NULL), never 0. No key is stored. |
+| `data/ops/background_owner.json` | The background owner's record (section 3, Runtime): which worker runs the scheduled jobs, since when, its last sign of life, the jobs running now, the last 20 losses and when it was asked to stop. Written by the owner alone; read by the standby, `GET /ready` and `GET /ops/status`. |
 | `data/scheduler_job_outcomes.json`; `data/watchdog_state.json` | Each scheduled job's last run (the `job_runs` fields and the job's own detail, including the daily review's per-ticker outcomes; a failed run without its own detail keeps the earlier one, with `detail_from`), and milestone state. Not proof of financial performance. |
 | `data/archive/` | What a retention rule moves out of a folder the product reads (section 10): `macro_news/` (each day's news feed past 90 days) and `removed_tickers/<sector>/<TICKER>-<UTC time>/` (a removed ticker's prediction folder). What a trim drops when it rewrites a record (section 10): `predictions/` (each dossier's, ledger's and weight-observation file's `<name>.dropped.jsonl`, at the same path as the file), `ipo/` (pruned demand snapshots and verdicts), `delivery/alerts_sent.jsonl`, `events/ownership/<SYMBOL>.dropped.jsonl`, `logs/api_usage_months.jsonl`, and any of those files found unreadable (`<name>.unreadable-<UTC time>`). What a save writing over a record replaces (section 10), at the record's own path with `.dropped.jsonl`: `predictions/` (envelopes, feedback and control logs, weight memory, off-market signals, the cold store, prompt enhancements, `_regime_state`, `<sector>/_seasonal_validation`), `eval/` (scorecards, learning evidence), `discovery/` (`shelf`, `screens/`), `ops/watch_report`, `ipo/ipo_history.dropped.jsonl`, and the owner's settings files at its top. An account's value-history points past the cap, and what a save replaces in its `portfolio.json`, digests, briefs and weekly reviews, are in its own `portfolio/<user>/archive/`. Nothing reads it or prunes it; the nightly backup keeps it; it is outside every folder the evaluators walk. |
 | `data/backups/` | Local rotation of the last 7 archives (and if older, the newest whose drill passed and the newest that passed with every file), each with its manifest, and `backup_status.json` (the last restore drill, any file not archived, and the off-site result). An encrypted copy goes outside the volume once a target is configured (section 10). A local archive is not off-site recovery. |
@@ -4569,8 +4610,7 @@ Nothing in the watchdog reads this record, and a pipeline `partial` sends no
 alert; the review's logged failures reach the operations backlog (section 10)
 as log lines. The job itself alerts on a session that reviewed none or only
 some of its stocks, and the watchdog on a run that never happened (SA-034).
-**Planned:** idempotent learning updates (SA-015), and readiness and ownership
-recovery (SA-029).
+**Planned:** idempotent learning updates (SA-015).
 
 ## 10. Delivery, interface, identity and operations
 
@@ -5529,8 +5569,8 @@ restore drill and the watchdog's open alerts.
 
 | Colour | When |
 |---|---|
-| RED | A critical job (the ten in `ops.witness.checks`) missed or failed less than 24 hours after its time; a source with no success in at least 5 calls, today or over two days; a paid balance with nothing left, or that ends within 2 days |
-| AMBER | Anything late, partial or under a warning limit; a watchdog alert that is open; anything that could not be read |
+| RED | A critical job (the ten in `ops.witness.checks`) missed or failed less than 24 hours after its time; a source with no success in at least 5 calls, today or over two days; a paid balance with nothing left, or that ends within 2 days; nobody running the scheduled jobs, a scheduler that stopped, or a second container beside this one in the last 24 hours |
+| AMBER | Anything late, partial or under a warning limit; a watchdog alert that is open; the background work lost and recovered in the last 24 hours, starting, or switched off; anything that could not be read |
 | GREEN | None of these |
 
 - **A missing run is never GREEN.** From its due time a critical job with no
@@ -5933,11 +5973,11 @@ The [observability design](superpowers/specs/2026-09-24-production-observability
 makes failures visible without reading raw logs:
 
 - SA-037 keeps deploys from dropping scheduled jobs;
-- SA-029 verifies readiness and recovers background ownership;
 - SA-025 counts actual provider calls and fallback cost.
 
 Its other parts are built (section 10): the job-run ledger (SA-036), the balance
-reads (SA-035), per-source health and new kinds of warning (SA-040), the
+reads (SA-035), readiness and the recovery of the background work (SA-029,
+section 3), per-source health and new kinds of warning (SA-040), the
 watchdog's checks for silent degradation (SA-034), the status report (SA-041)
 and the outside witness (SA-042).
 

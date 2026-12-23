@@ -4,6 +4,7 @@ Card: [SA-037](../stories/SA-037.md). Status: **in progress**. Phase 1: autopilo
 context budget. Phase 2: autopilot `1223-1824-p12`, 23 Dec 2026, Opus 5.6, handed over at its budget too: the design checked against the code and settled in the
 [last section](#phase-2-what-the-check-settled), which wins where it differs from the build sheet. Base `f2df3faa`. Phase 3: autopilot `1223-1829-p13`, 23 Dec 2026, Opus 5.6: parts A to D built, tests first,
 and parked on `story/SA-037` as `b3ceba31` ([what is built and owed](#phase-3-parts-a-to-d-built)); **the full suite has not run on it**.
+Phase 4: autopilot `1223-1845-p14`, 23 Dec 2026, Opus 5.6: the process test, parked as `e09086dd`; Railway's pages read and part E settled ([last section](#phase-4-the-process-test-and-part-e-settled)).
 
 ## Lane
 
@@ -158,3 +159,41 @@ names `log_job_run` and the fixture). The app never closes that connection. The 
 2. Part E (phase 2, point 1): read Railway's page first.
 3. Part G, the map (`python tools/architecture_map/model/generate.py`; a new module and new settings, so both pages are built again) and `SA-037-W1`.
 4. The full suite through the guard with the undo proof (`proof main..HEAD`), then a self-review of the **whole** story diff, phase 3's part too; then `review_required`.
+
+## Phase 4: the process test, and part E settled
+
+**The process test** (`e09086dd`, tests only): `tests/unit/ops/test_catch_up_process_sa037.py`, two real uvicorn workers and a job named and wired as the daily review, due every 6 s.
+
+- **Missed:** supervisor and standby are held (SIGSTOP), the owner is killed, the review falls due, the standby goes on. It runs that review once, late, and the next one at its own time;
+  `job_runs` holds the late run under the time it was due.
+- **Cut:** the owner is killed in the middle of a review. The other worker never runs that one again, and runs the next.
+- **It can fail** (tried in scratch copies): with the missed time not given to the scheduler, the first fails; with the recorded start ignored in `catch_up._judge`, the second fails.
+- Both pass, and so do SA-029's four process tests, on the committed files. About 45 s together; each file can run beside the others.
+
+**Part E, from Railway's pages** (infrastructure-as-code, config-as-code and its reference, build-configuration, healthchecks; read whole by a helper, 23 Dec):
+
+1. "Config as Code (`railway.json` / `railway.toml`) is **deprecated**"; "Existing Config as Code files stop being read on **2027-01-01** (hard cutoff)"; "New services cannot opt into Config as
+   Code." So no `railway.json`, as expected in phase 2.
+2. Watch paths and the health check are settings of the service. The Railway connector's `update-service` takes `watchPatterns`, `healthcheckPath`, `healthcheckTimeout` and `drainingSeconds` (its
+   schema was read; nothing was called). It says a change applies at the service's next deployment.
+3. **Not stated anywhere read:** whether a push of several commits is judged by all of them or by the last.
+4. The list, one pattern a line, from the Dockerfile's `COPY` lines: `/Dockerfile`, `/.dockerignore`, `/requirements.txt`, `/requirements.lock`, `/config.yaml`, `/config/**`, `/core/**`,
+   `/services/**`, `/src/backend/**`, `/scripts/**`, `/src/frontend/prototypes/**`. It goes into the M12 status runbook as a block a test reads: every `COPY` source is on it; `docs/`, `tests/`,
+   `tools/` and `/*.md` match none.
+5. **When it is set:** after the fresh review accepts the story **and** the push that carries it is live, never before: our pushes end with a records commit, and by point 3 the code under it could be
+   skipped. Then `SA-037-W1` (build sheet, H) reads the first mixed push and one docs-only push. What the runner's check after a push does when no deployment follows was not looked at: look first.
+
+**Passages to change (part G)**, found by search; line numbers of 23 Dec. "KT" is `docs/TECHNICAL_DESIGN.md`.
+
+| File | Lines | Now says |
+|---|---|---|
+| `docs/modules/M1-platform.md` | 209-210; 226-228; 339-340; 418-420 | every push redeploys; a time that passed is neither run nor recorded; not run, no row; SA-037 is open |
+| `docs/modules/M12-operations.md` | 351-352; 396-398; 439; 442 | a job is lost at a redeploy; that day's run is skipped; not repeated; nothing tells |
+| `docs/modules/M12-status-runbook.md` | 48; 54; 97-114 | left no run; the health check goes into `railway.json` (now: service settings); the watch paths and the deploy window go beside it |
+| `docs/modules/M12-witness-runbook.md` | 106-108; 120-122 | a deploy can skip a run; "once that exists" |
+| `docs/TECHNICAL_DESIGN.md` | 290-291; about 4480-4530; 5975; 6086 | catching up is SA-037's; the wrapper (it can refuse a run now); the plan; the status row |
+| `tools/architecture_map/model/curated/` | `atlas/M1.yaml` 168, 180, 220; `modules/M01-platform.yaml` 11, 39, 58-65; `stores.yaml` 230 | a run due in between is not repeated; `catch_up.py` is missing; the record's new fields |
+| STATE `SA-029-W2`; BACKLOG B-138 | | names `railway.json`; the self-heal now waits for a running review |
+
+**Read again on the way** (not the self-review, which is owed on the whole diff): only the scheduler goes through `run_recorded`, so a refused run (`None`) reaches no API route. The monthly forecast is
+not caught up; a start's self-heal makes a missing one.

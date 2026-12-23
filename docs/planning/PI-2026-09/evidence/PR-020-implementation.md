@@ -11,11 +11,11 @@ checks and acceptance (autopilot `1223-1323-p14`, which self-reviewed the whole 
   `_marked_holdings` is the holdings marking moved out of `GET /portfolio`, unchanged, so both use it.
 - `src/frontend/prototypes/record-view.jsx`, opened by a button on the Portfolio screen (live only);
   print rules in `styles.css`; `sw.js` v24.
-- Documents: KT section 10, testing guide 08-J, `UI_SPEC.md`, the map (M5.7) and both built pages.
+- Documents: the KT (beside the picks page), the route table, testing guide 08-J, `UI_SPEC.md`, the map (M5.7) and both built pages.
 
 ## Acceptance criteria
 
-| Criterion | Proof (`tests/unit/test_record_page_pr020.py`, 15 tests) |
+| Criterion | Proof (`tests/unit/test_record_page_pr020.py`, 22 tests) |
 |---|---|
 | Every figure equals the scorecard's | the first-deposit, closed-trades, executable, ideas, fall, breadth, costs and tax tests compare with `results.build_row` or the module's own function on one book |
 | A figure that cannot be computed says so | Nifty down, nothing recorded; browser test of a lacking answer and a failed load |
@@ -39,6 +39,20 @@ print on a fixture that a unit test holds to the server's shape.
   fixed after.
 
 ## Checks
+
+**Opus check, first pass** (changes requested; all fixed test-first, 8 unit tests failed first):
+
+| Finding | Fix |
+|---|---|
+| Whole-life costs and tax under "From 16 Nov" | labelled whole life, with the number of sales |
+| A fall rounded unlike the scorecard (10.97% read 11.0%) | the server sends the scorecard's own text |
+| No "too few to judge" on the period, reason and fall rows | each row below 30 carries it |
+| A renamed holding showed a later add's date, or "Your own holding." | the holding's own date; no buy that day: "No reason was recorded." |
+| The ideas line could differ by 0.1 from the scorecard's | rounded before the line, as the row is |
+| Left-out days of a fall not said; period exit-reason split not shown | both shown |
+| Today's holdings count overwrote a stored week's | the stored one stays |
+| A missing close fetched up to three times a request | asked once (`_asked_once`) |
+| Position note ignored dividends; dark theme painted the title bar; unused name; route table; fixture compared by shape only | fixed; the fixture is compared by value |
 
 ## Production
 

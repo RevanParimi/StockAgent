@@ -2143,7 +2143,10 @@ test('the record shows the server figures with their dates and n, fits a phone a
     assert.match(text, /Research only, never advice/);
     assert.match(text, /Since 16 Nov 2026\s+too few to judge\s+\+21\.0%\s+\+10\.0%\s+\+11\.0 points\s+4/);
     assert.match(text, /Since the first deposit \(6 Nov 2026\)\s+too few to judge\s+\+8\.9%\s+\+10\.0%\s+−1\.1 points/);
-    assert.match(text, /Whole life\s+−10\.9%\s+6 Nov 2026 to 4 Dec 2026\s+At its peak\s+6/);
+    assert.match(text, /Whole life\s+too few to judge\s+10\.9%\s+6 Nov 2026 to 4 Dec 2026\s+At its peak\s+6/);
+    assert.match(text, /By exit reason, since 16 Nov 2026/);
+    assert.match(text, /Since 16 Nov 2026\s+too few to judge\s+1\s+0\u00a0\/\u00a01/);
+    assert.match(text, /Whole life, from the first deposit on 6 Nov 2026\. n = 2 sales\./);
     assert.match(text, /CCC\s+bought 1 Dec 2026\s+\+20\.0% at 11 Dec 2026\s+Orders rose\./);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'sideways scroll');
     await page.emulateMedia({ media: 'print' });
@@ -2167,6 +2170,10 @@ test('a record that cannot be loaded shows no figure, and a figure it lacks says
   lacking.executable = null;
   lacking.ideas = null;
   lacking.positions = [];
+  Object.assign(lacking.worst_fall.all, { unread: 2 });
+  lacking.vs_nifty.since_first_deposit = { ...RECORD.vs_nifty.since_first_deposit, from: '2026-11-20' };
+  lacking.from = '2026-11-16';
+  lacking.vs_nifty.months = [];
   const { context, page, errors, rec } = await openRecord((n) => (n === 1 ? json({ detail: 'down' }, 503) : json(lacking)));
   try {
     await rec.getByText('The record could not be loaded.').waitFor({ timeout: 10000 });
@@ -2178,6 +2185,7 @@ test('a record that cannot be loaded shows no figure, and a figure it lacks says
     assert.match(text, /Not recorded: cash accounting is not on for this account\./);
     assert.match(text, /Not kept for this account/);
     assert.match(text, /No stock is held\./);
+    assert.match(text, /Whole life: the moves of 2 days are left out/);
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
 });

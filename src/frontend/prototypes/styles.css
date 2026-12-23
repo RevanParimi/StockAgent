@@ -607,6 +607,8 @@ button { font-family: inherit; cursor: pointer; }
 .rec-btn { min-height: 40px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border-strong);
   background: var(--bg-surface); color: var(--ink-1); font-size: 13px; font-weight: 700; cursor: pointer; }
 .rec-head { margin-bottom: 16px; }
+/* The dark theme paints every <header> as the top bar; this one is a title. */
+[data-theme="dark"] header.rec-head { background: none !important; }
 .rec-head h1 { font-size: 28px; font-weight: 800; letter-spacing: -.02em; margin: 6px 0; }
 .rec-head p { font-size: 13px; color: var(--ink-2); line-height: 1.55; margin: 0 0 4px; }
 .rec-section { padding: 16px 20px; margin-bottom: 16px; min-width: 0; }

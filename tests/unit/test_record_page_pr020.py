@@ -30,7 +30,7 @@ import services.api.routes.portfolio_api as papi
 from backend.shared.schemas.audit import AuditOutcome
 from backend.shared.schemas.portfolio import Holding, TransactionRecord
 from core.audit.ideas import conviction_line, idea_line
-from core.portfolio import costs, record_page, results
+from core.portfolio import costs, loss_limit, record_page, results
 from core.portfolio.store import PortfolioStore
 
 TODAY = date(2026, 12, 13)
@@ -98,11 +98,11 @@ def audit_rows():
     return [grade("AAA", 4.0), grade("BBB", -2.0, verdict="HOLD", conviction=0.4)]
 
 
-def week_row(sunday, scorecards=()):
+def week_row(sunday, scorecards=(), *, book=None, grades=None):
     """The weekly scorecard's row for the same ledger: what the page must equal."""
     return results.build_row(
-        week=results.covered_week(sunday), txns=ledger(), points=points(),
-        audit_rows=audit_rows(), close_on=nifty, holdings=1, stock_close_on=stock_close,
+        week=results.covered_week(sunday), txns=ledger(), points=book or points(),
+        audit_rows=grades or audit_rows(), close_on=nifty, holdings=1, stock_close_on=stock_close,
         executable_rows=[], conviction_scorecards=list(scorecards), loss_limit_pct=0.0,
         computed_at="2026-12-13T00:00:00+00:00")
 
@@ -186,6 +186,35 @@ def test_costs_and_tax_are_the_cost_modules():
     assert out["tax_estimate"] == results._rounded(costs.tax_estimate(txns))
 
 
+# -- as the scorecard prints it ---------------------------------------------------
+
+@pytest.mark.parametrize("low, shown", [(8903.0, "10.9%"), (9996.0, "less than 0.1%")])
+def test_a_fall_is_printed_as_the_scorecard_prints_it(low, shown):
+    # 10000 -> 8903 is 10.97%: the scorecard rounds a fall down, never up to a limit.
+    book = [point("2026-11-06", 10000.0, market_value=0.0), point("2026-12-04", low)]
+    fall = record(points=book)["worst_fall"]["all"]
+    assert (fall["fall_text"], fall["now_text"]) == (shown, shown)
+    row = week_row(TODAY, book=book)["loss_limit"]
+    assert shown == loss_limit._show(row["deepest_pct"])
+
+
+def test_the_ideas_line_is_the_scorecards_to_the_last_digit():
+    grades = [grade("AAA", 0.446), grade("BBB", 0.446, verdict="HOLD", conviction=0.4)]
+    row = week_row(TODAY, grades=grades)
+    assert record(audit_rows=grades)["ideas"]["line"] == idea_line(row["idea_record"], 30)
+
+
+def test_a_week_keeps_its_stored_holdings_count_on_the_day_it_recorded():
+    stored = {"week_end": "2026-12-13",
+              "breadth": {"as_of": "2026-12-11", "holdings": 8, "invested_pct": 73.0}}
+    out = record(scorecards=[stored])
+    assert [(b["date"], b["holdings"]) for b in out["breadth"]] == [("2026-12-11", 8)]
+
+
+def test_costs_carry_the_number_of_sales_behind_them():
+    assert record()["sales"] == 2
+
+
 # -- little or missing data -------------------------------------------------------
 
 def test_one_week_of_data_works_and_carries_what_the_screen_judges_by():
@@ -242,7 +271,9 @@ def test_the_reason_is_the_cases_then_the_plain_words_then_the_ledgers():
     assert record_page.reason_line(case, plain, buy) == "Order book at a high."
     assert record_page.reason_line(None, plain, buy) == "It makes cables."
     assert record_page.reason_line(None, None, buy) == "Orders rose."
-    for own in (None, tx("2026-12-01", "CCC", "BUY", 1, 1.0, 1, source="manual", reason="x")):
+    # No buy on record for this holding says nothing about who bought it.
+    assert record_page.reason_line(None, None, None) == record_page.NO_REASON
+    for own in (tx("2026-12-01", "CCC", "BUY", 1, 1.0, 1, source="manual", reason="x"),):
         assert record_page.reason_line(None, None, own) == "Your own holding."
     assert record_page.reason_line(None, None, tx("2026-12-01", "CCC", "BUY", 1, 1.0, 1)) \
         == record_page.NO_REASON
@@ -308,6 +339,35 @@ def test_the_route_gives_each_account_its_own_record_and_writes_nothing(tmp_path
     assert _files(tmp_path) == before
 
 
+def test_a_renamed_holding_keeps_its_first_bought_date(tmp_path, monkeypatch):
+    # Bought 1 Jul under the old code (no BUY under the new one), added to on 20 Nov.
+    _book(tmp_path, OWNER, "NEWCO", "2026-11-06")
+    store = PortfolioStore(OWNER, base_dir=str(tmp_path))
+    p = store.load()
+    p.holdings[0].buy_date = "2026-07-01"
+    store.save(p)
+    body = _client(tmp_path, monkeypatch, OWNER).get("/portfolio/record").json()
+    assert [(r["bought_on"], r["reason"]) for r in body["positions"]] == [
+        ("2026-07-01", record_page.NO_REASON)]
+
+
+def test_a_close_that_cannot_be_found_is_asked_for_once_a_request(tmp_path, monkeypatch):
+    _book(tmp_path, OWNER, "MINE", "2026-11-06")
+    store = PortfolioStore(OWNER, base_dir=str(tmp_path))
+    store.append_transaction(tx("2026-12-05", "ADDED", "BUY", 10, 100.0, 10, user=OWNER,
+                                source="manual"))
+    store.append_value_point(point("2026-12-12", 11000.0, capital=11000.0))
+    client = _client(tmp_path, monkeypatch, OWNER)
+    asked = []
+
+    def missing(symbol, on):
+        asked.append((symbol, on))
+        raise LookupError(symbol)
+    monkeypatch.setattr(papi, "_stock_closes", lambda: missing)
+    assert client.get("/portfolio/record").status_code == 200
+    assert asked and len(asked) == len(set(asked))
+
+
 def test_the_route_answers_a_new_account_with_an_empty_record(tmp_path, monkeypatch):
     res = _client(tmp_path, monkeypatch, "new3").get("/portfolio/record")
     assert res.status_code == 200
@@ -328,14 +388,7 @@ def fixture_record():
                     "close_date": "2026-12-11", "reason": "Orders rose."}])
 
 
-def _shape(value):
-    if isinstance(value, dict):
-        return {k: _shape(v) for k, v in value.items()}
-    if isinstance(value, list):
-        return [_shape(value[0])] if value else []
-    return "number" if isinstance(value, (int, float)) and not isinstance(value, bool) else None
-
-
-def test_the_screens_fixture_still_has_the_shape_the_server_sends():
+def test_the_screens_fixture_is_what_the_server_sends():
     stored = json.loads(FIXTURE.read_text(encoding="utf-8"))
-    assert _shape(stored) == _shape(json.loads(json.dumps(fixture_record())))
+    # Values too: the browser test reads its figures from this file.
+    assert stored == json.loads(json.dumps(fixture_record()))

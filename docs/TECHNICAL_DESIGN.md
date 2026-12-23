@@ -3164,8 +3164,14 @@ stored scorecard row recorded. For the same ledger and last day a figure equals 
 scorecard's. The period starts on 16 Nov 2026 for the default account and at the
 first deposit for any other; the whole-life figures stand beside it. The ideas'
 record is shown for the default account only, the one whose dives are graded. Every
-money figure shows `n`, its number of daily valuations, and below 30 (valuations or
-closed trades) reads "too few to judge". A figure that cannot be worked out says why.
+money figure against the Nifty and every worst fall shows `n`, its number of daily
+valuations; closed trades show their count. Below 30 (valuations, or trades with a
+result) a row reads "too few to judge". Costs are the whole ledger's, labelled so, with
+the number of sales; closed trades and their split by exit reason are shown both since
+the period's start and for the whole life. A fall is printed as the scorecard prints it
+(rounded down), and says how many days' moves it left out. A position keeps its
+holding's own "first bought" date; where the ledger has no buy of that day (a renamed
+stock) no reason is taken from another trade. A figure that cannot be worked out says why.
 The browser prints the view as it is (no PDF library).
 
 - **Example.** A book worth ₹9,000 on 13 Nov and ₹10,890 on 11 Dec, with no money

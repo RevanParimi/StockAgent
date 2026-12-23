@@ -32,8 +32,6 @@ logger = logging.getLogger(__name__)
 
 RECORD_FROM = date(2026, 11, 16)       # deployment's first run (PR-014)
 IDEA_HORIZON_TD = results.IDEA_LINE_TD
-NO_CASH = ("Cash accounting is not on for this account, so no deposit or sale is "
-           "recorded.")
 NO_REASON = "No reason was recorded."
 
 
@@ -78,7 +76,10 @@ def _worst(points: list[dict], txns: list, stock_close_on) -> dict:
     if len(days) < 2:
         return {"available": False, "reason": "fewer than two valuations with money in them"}
     deepest = max(days, key=lambda d: d.fall)
+    def printed(fall: float) -> str | None:       # as the scorecard prints it
+        return loss_limit._show(loss_limit._pct(fall)) if fall else None
     return {"available": True, "fall_pct": loss_limit._pct(deepest.fall),
+            "fall_text": printed(deepest.fall), "now_text": printed(days[-1].fall),
             "peak_day": deepest.peak_day.isoformat() if deepest.fall else None,
             "day": deepest.day.isoformat() if deepest.fall else None,
             "now_pct": loss_limit._pct(days[-1].fall),
@@ -89,7 +90,8 @@ def _worst(points: list[dict], txns: list, stock_close_on) -> dict:
 def _breadth_over_time(scorecards: Iterable[dict], points: list[dict], holdings: int | None,
                        start: date, end: date) -> list[dict]:
     """Holdings and the invested share as each week's stored scorecard row recorded
-    them, then the latest valuation's. One row a valuation date."""
+    them, then the latest valuation's where no week recorded that day (today's
+    holdings are not what was held then). One row a valuation date."""
     found: dict[str, dict] = {}
     for row in scorecards:
         b = row.get("breadth") if isinstance(row, dict) else None
@@ -98,7 +100,7 @@ def _breadth_over_time(scorecards: Iterable[dict], points: list[dict], holdings:
             found[day.isoformat()] = b
     now = results.breadth(points, holdings, end)
     if now["as_of"] and _day(now["as_of"]) >= start:
-        found[now["as_of"]] = now
+        found.setdefault(now["as_of"], now)
     return [{"date": k, "holdings": b.get("holdings"), "invested_pct": b.get("invested_pct"),
              "parked_pct": b.get("parked_pct")} for k, b in sorted(found.items())]
 
@@ -118,12 +120,15 @@ def opening_buys(txns: Iterable) -> dict[str, object]:
 def reason_line(case, plain: dict | None, buy) -> str:
     """One line for why a position is held: its investment case's own words
     (PR-005), else the plain "why" of the trade that opened it (PR-007), else
-    the reason the ledger kept with that trade."""
+    the reason the ledger kept with that trade. `buy` is None when the ledger has
+    no buy of this holding: a renamed stock, or one held from before it."""
     if case is not None and (first := explain._plain_first(case.one_line)):
         return first
     if plain and plain.get("why"):
         return plain["why"]
-    if buy is None or buy.source in ("manual", "seed"):
+    if buy is None:
+        return NO_REASON
+    if buy.source in ("manual", "seed"):
         return "Your own holding."
     return plain_words.first_sentence(buy.reason) or NO_REASON
 
@@ -196,7 +201,8 @@ def build_record(*, txns: Iterable, points: Iterable[dict], audit_rows: Iterable
     if audit_rows is not None:
         audit_rows = list(audit_rows)
         block = idea_block(audit_rows, (IDEA_HORIZON_TD,), as_of=today)
-        ideas = {"line": idea_line(block, IDEA_HORIZON_TD),
+        # Rounded first, as the scorecard's row is: the same line to the digit.
+        ideas = {"line": idea_line(results._rounded(block), IDEA_HORIZON_TD),
                  "conviction": _conviction(scorecards, today)}
 
     return results._rounded({
@@ -213,6 +219,7 @@ def build_record(*, txns: Iterable, points: Iterable[dict], audit_rows: Iterable
         "breadth": _breadth_over_time(scorecards, points, len(positions), start, today),
         "closed_trades": closed,
         "costs": costs_paid,
+        "sales": sum(1 for t in txns if t.side == "SELL") if cash else None,
         "tax_estimate": tax,
         "executable": executable,
         "ideas": ideas,

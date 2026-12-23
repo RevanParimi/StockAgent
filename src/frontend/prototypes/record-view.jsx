@@ -65,7 +65,7 @@ function RecMoney({ money, data }) {
   const row = (key, label, v) => ({
     key,
     cells: v.available
-      ? [<>{label}{v.n < data.min_n && <small>{data.too_few}</small>}</>,
+      ? [<>{label}{v.from > data.from && <small>valued from {recDay(v.from)}</small>}{v.n < data.min_n && <small>{data.too_few}</small>}</>,
          recPct(v.portfolio_pct), recPct(v.nifty_pct), recPoints(v.gap_points), String(v.n)]
       : [label, `Not available: ${v.reason}`, '—', '—', String(v.n)],
   });
@@ -87,14 +87,20 @@ function RecFall({ fall, data }) {
   const line = (key, label, f) => ({
     key,
     cells: !f.available ? [label, `Not available: ${f.reason}`, '—', '—', '—']
-      : [label, f.fall_pct ? recPct(-f.fall_pct) : 'No fall',
-         f.fall_pct ? `${recDay(f.peak_day)} to ${recDay(f.day)}` : '—',
-         f.now_pct ? recPct(-f.now_pct) : 'At its peak', String(f.valuations)],
+      : [<>{label}{f.valuations < data.min_n && <small>{data.too_few}</small>}</>,
+         f.fall_text || 'No fall',
+         f.fall_text ? `${recDay(f.peak_day)} to ${recDay(f.day)}` : '—',
+         f.now_text || 'At its peak', String(f.valuations)],
   });
+  const leftOut = (label, f) => f.unread > 0 && (
+    <p className="rec-note">{label}: the moves of {f.unread} day{f.unread === 1 ? ' is' : 's are'} left out: money that arrived could not be valued.</p>
+  );
   return (
     <RecSection title="Worst fall from a peak" note="Money added or taken out is not counted as a rise or a fall.">
       <RecTable head={['Period', 'Deepest fall', 'Peak to low', 'Below peak now', 'n']}
         rows={[line('period', `Since ${recDay(data.from)}`, fall.period), line('all', 'Whole life', fall.all)]}/>
+      {leftOut(`Since ${recDay(data.from)}`, fall.period)}
+      {leftOut('Whole life', fall.all)}
     </RecSection>
   );
 }
@@ -117,29 +123,31 @@ function RecBreadth({ rows }) {
 function RecTrades({ closed, data }) {
   if (!closed) return <RecSection title="Closed trades"><p className="rec-note">Not recorded: cash accounting is not on for this account.</p></RecSection>;
   const cells = (label, s) => [
-    label, String(s.count), s.known ? `${s.wins}\u00a0/\u00a0${s.losses}` : '—',
+    <>{label}{s.unknown > 0 && <small>{s.known} with a result</small>}{s.known < data.min_n && <small>{data.too_few}</small>}</>,
+    String(s.count), s.known ? `${s.wins}\u00a0/\u00a0${s.losses}` : '—',
     recPct(s.avg_win_pct), recPct(s.avg_loss_pct), recPct(s.expectancy_pct)];
   const rows = [
     { key: 'period', cells: cells(`Since ${recDay(data.from)}`, closed.period.all) },
     { key: 'all', cells: cells('Whole life', closed.all.all) },
   ];
-  const reasons = closed.all.reasons.map(r => ({ key: r.code, cells: cells(recPlain(r.label), r) }));
+  const byReason = (block) => block.reasons.map(r => ({ key: r.code, cells: cells(recPlain(r.label), r) }));
   const head = ['Trades', 'n', 'Won / lost', 'Average win', 'Average loss', 'Average per trade'];
   const all = closed.all.all;
   return (
     <RecSection title="Closed trades" note="A trade counts once its last share is sold. Results are before costs.">
       <RecTable head={head} rows={rows}/>
-      {all.known > 0 && all.known < data.min_n && (
-        <p className="rec-note">{all.known} closed trades with a result: {data.too_few}. Fewer than {data.min_n}.</p>
-      )}
+      <p className="rec-note">Below {data.min_n} trades with a result, a figure reads "{data.too_few}".</p>
       {all.unknown > 0 && <p className="rec-note">{all.unknown} with no recorded cost, not in the averages.</p>}
+      <h3>By exit reason, since {recDay(data.from)}</h3>
+      <RecTable head={head} rows={byReason(closed.period)} empty="No trade closed in this period."/>
       <h3>By exit reason, whole life</h3>
-      <RecTable head={head} rows={reasons} empty="No closed trade yet."/>
+      <RecTable head={head} rows={byReason(closed.all)} empty="No closed trade yet."/>
     </RecSection>
   );
 }
 
-function RecCosts({ paid, tax }) {
+function RecCosts({ data }) {
+  const { costs: paid, tax_estimate: tax, sales, first_deposit } = data;
   if (!paid) return <RecSection title="Costs and tax"><p className="rec-note">Not recorded: cash accounting is not on for this account.</p></RecSection>;
   const rows = [
     ['Realized gain before costs', recInr(paid.realized.gross)],
@@ -151,6 +159,7 @@ function RecCosts({ paid, tax }) {
   ];
   return (
     <RecSection title="Costs and the tax estimate" note={tax ? recCap(tax.basis) : null}>
+      <p className="rec-note">Whole life{first_deposit ? `, from the first deposit on ${recDay(first_deposit)}` : ''}. n = {sales} sale{sales === 1 ? '' : 's'}.</p>
       <RecTable head={['Item', 'Amount']} rows={rows.map(([k, v]) => ({ key: k, cells: [k, v] }))}/>
     </RecSection>
   );
@@ -182,7 +191,7 @@ function RecIdeas({ ideas }) {
 // A position is a block, not a table row: its reason is a sentence and a phone has no room beside it.
 function RecPositions({ positions }) {
   return (
-    <RecSection title="Open positions" note={`n = ${positions.length}. Result so far is the change in price on the shares held.`}>
+    <RecSection title="Open positions" note={`n = ${positions.length}. Result so far counts the change in price and any dividends received on the shares held.`}>
       {!positions.length && <p className="rec-note">No stock is held.</p>}
       <ul className="rec-positions">
         {positions.map(p => (
@@ -241,7 +250,7 @@ function RecordPage({ onBack }) {
         <RecFall fall={data.worst_fall} data={data}/>
         <RecBreadth rows={data.breadth}/>
         <RecTrades closed={data.closed_trades} data={data}/>
-        <RecCosts paid={data.costs} tax={data.tax_estimate}/>
+        <RecCosts data={data}/>
         <RecExecutable block={data.executable}/>
         <RecIdeas ideas={data.ideas}/>
         <RecPositions positions={data.positions}/>

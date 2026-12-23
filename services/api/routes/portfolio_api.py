@@ -853,6 +853,26 @@ async def get_buys(
                                 nifty_close_on=close_on_day, moves=moves))
 
 
+def _asked_once(close_on: Callable[[str, date], float]) -> Callable[[str, date], float]:
+    """`close_on` for one request: a close that cannot be found is not fetched again
+    (each miss costs two downloads and a wait), and fails the same way."""
+    seen: dict[tuple[str, date], tuple] = {}
+
+    def lookup(symbol: str, on: date) -> float:
+        if (symbol, on) not in seen:
+            try:
+                seen[symbol, on] = (close_on(symbol, on), None)
+            except Exception as exc:
+                logger.warning("[portfolio_api] no close for %s on %s (record): %s",
+                               symbol, on, exc)
+                seen[symbol, on] = (None, exc)
+        value, failed = seen[symbol, on]
+        if failed is not None:
+            raise failed
+        return value
+    return lookup
+
+
 def _record_of(store: PortfolioStore, portfolio, marked: list[dict]) -> dict:
     """PR-020: the record of `store`'s account up to today (IST). Reads only."""
     from core.audit.store import AuditOutcomeStore
@@ -873,8 +893,12 @@ def _record_of(store: PortfolioStore, portfolio, marked: list[dict]) -> dict:
     opening = record_page.opening_buys(parking.stock_trades(txns))
     positions = []
     for h in marked:
+        # The holding's own date ("first bought" on the Portfolio screen) keys its case.
+        # A ledger buy on another day is not the one that opened it (a renamed stock).
+        bought_on = h["buy_date"]
         buy = opening.get(h["symbol"])
-        bought_on = buy.date if buy is not None else h["buy_date"]
+        if buy is not None and buy.date != bought_on:
+            buy = None
         try:
             case = explain.case_for(case_store, h["symbol"], bought_on)
         except Exception as exc:
@@ -892,7 +916,7 @@ def _record_of(store: PortfolioStore, portfolio, marked: list[dict]) -> dict:
         scorecards=store.load_scorecards(),
         executable_rows=store.load_executable_prices(),
         positions=sorted(positions, key=lambda r: (r["bought_on"], r["symbol"])),
-        close_on=close_on, stock_close_on=_stock_closes(), today=today,
+        close_on=close_on, stock_close_on=_asked_once(_stock_closes()), today=today,
         record_from=record_page.RECORD_FROM if owner else None,
         moves=applied_moves(store), cash=portfolio.cash_deployable is not None)
 

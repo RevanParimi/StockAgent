@@ -72,6 +72,8 @@
   "period": {
    "available": true,
    "fall_pct": 10.0,
+   "fall_text": "10.0%",
+   "now_text": null,
    "peak_day": "2026-11-30",
    "day": "2026-12-04",
    "now_pct": 0.0,
@@ -83,6 +85,8 @@
   "all": {
    "available": true,
    "fall_pct": 10.9,
+   "fall_text": "10.9%",
+   "now_text": null,
    "peak_day": "2026-11-06",
    "day": "2026-12-04",
    "now_pct": 0.0,
@@ -194,6 +198,7 @@
    "rates_as_of": "2026-10-31"
   }
  },
+ "sales": 2,
  "tax_estimate": {
   "years": [
    {

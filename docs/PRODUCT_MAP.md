@@ -112,12 +112,12 @@ Railway variable change redeploys).
 
 | Tier | Repository model | Used for |
 |---|---|---|
-| Fast | `deepseek/deepseek-v4.1-flash-1017` | Chat tool loop, pre-open shock rating |
+| Fast | `deepseek/deepseek-v4.1-flash-1214` | Chat tool loop, pre-open shock rating |
 | Reasoning | `xiaomi/mimo-v2.6-pro` | Unified analyst, aggregator narrative, FeedbackAgent, ThesisReviewer, chat retries |
 | Bulk | `deepseek/deepseek-v4-flash` | Ticker resolution, legacy agents, forecast profile, dossier and event-ingestion agents, advice narration, weekly headline, macro reviewer, IPO extraction |
 
 Two roles name a model of their own, chosen by `scripts/role_bench.py`; both
-run `deepseek/deepseek-v4.1-flash-1017`, and an empty setting gives the role
+run `deepseek/deepseek-v4.1-flash-1214`, and an empty setting gives the role
 its tier again: `advisor.narrate_model` (a purchase's company sentence and the
 morning brief's words; else reasoning) and `events.model` (typing company
 filings and news; else bulk).
@@ -719,7 +719,8 @@ no-op and delivery sends inline.
   by `atlas_cost_rollup`; provider counts in `api_usage.py`. Bundle counters
   are estimates. **Planned:** actual call counts (SA-025).
 - **Benches** — `scripts/model_bench.py`, `reasoning_bench.py`, and
-  `role_bench.py` (one model per role, on our own data).
+  `role_bench.py` (one model per role, on our own data) and `tier_replay.py`
+  (each tier's own calls on stored data, today's model against a new one).
 - **Deploy** — `Dockerfile`, `docker-compose.yml`, Railway. Every push
   redeploys.
 

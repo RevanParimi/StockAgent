@@ -277,15 +277,16 @@ def test_what_a_shock_answer_says(raw, result, expect, parsed, right):
     assert (got["parsed"], got["right"]) == (parsed, right)
 
 
-def test_the_shock_check_runs_on_the_threads_own_arm():
+def test_the_shock_check_runs_on_the_threads_own_arm(monkeypatch):
     from core.intelligence.rl.workflows import preopen_check as pc
+    monkeypatch.setattr(pc.settings, "LLM_MODEL_FAST", "test/today")
     inner = FakeInner(lambda kw: '{"severity": 0.8, "direction": "risk_off", "headline": "x"}')
     with patch("services.clients.llm_client.get_llm_client", lambda: inner), \
          patch("services.clients.llm_client.record_llm_call", lambda *a, **k: None), tr.arm_factory():
         for arm in ("now", "new"):
             result, client = tr._on_arm(arm, lambda: pc._rate_overnight_shock(date(2026, 12, 23), "n"))
             assert result["severity"] == 0.8 and client.arm == arm
-    assert inner.sent[1]["model"] == tr.CANDIDATE != inner.sent[0]["model"]
+    assert [k["model"] for k in inner.sent] == ["test/today", tr.CANDIDATE]
     assert all(k["extra_body"]["provider"] == {"require_parameters": True} for k in inner.sent)
 
 

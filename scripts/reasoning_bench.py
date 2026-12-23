@@ -46,7 +46,8 @@ from scripts.spend_cap import SpendCapReached, spend_cap
 # OpenRouter ids + list price ($/1M in, out) — verified 2026-10-22 via /api/v1/models
 PRICES: dict[str, tuple[float, float]] = {
     "xiaomi/mimo-v2.6-pro":              (0.435, 0.87),   # current REASONING tier
-    "deepseek/deepseek-v4.1-flash-1017": (0.15, 0.60),    # current FAST tier (base list price, as config.yaml)
+    "deepseek/deepseek-v4.1-flash-1214": (0.019, 0.13),   # current FAST tier (list price, as config.yaml)
+    "deepseek/deepseek-v4.1-flash-1017": (0.15, 0.60),    # FAST until 2026-12-23
     "deepseek/deepseek-v4-flash":        (0.091, 0.182),  # BULK tier — floor reference
     "z-ai/glm-5.2":                      (1.218, 3.828),  # REASONING until 2026-10-22
     "qwen/qwen3.6-flash":                (0.1875, 1.125), # FAST until 2026-10-22

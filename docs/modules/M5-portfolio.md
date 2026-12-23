@@ -264,7 +264,7 @@ environment variable (`cfg(..., env=)`: `ADVISOR_ENABLED`, `AUTOPILOT_ENABLED`, 
 | `advisor.switch_conviction_gap` | 0.15 | 0.15 | how much stronger a shelf idea must be to replace an EXIT |
 | `advisor.case_write`, `case_model` | true, true | true, true | a case at each purchase, one model call; false is the rollback |
 | `advisor.plain_reasons`, `narrate` | true, true | the same | the plain words, the bulk-tier narration |
-| `advisor.narrate_model` | `deepseek/deepseek-v4.1-flash-1017` (PR-012's bench) | on 2 Dec "": the reasoning tier, also the rollback | the model of the one purchase sentence and of the morning brief's words (M9) |
+| `advisor.narrate_model` | `deepseek/deepseek-v4.1-flash-1214` (MODEL-1's bench) | on 2 Dec "": the reasoning tier, also the rollback | the model of the one purchase sentence and of the morning brief's words (M9) |
 | `advisor.switch_eval_enabled`, `_max_candidates` | true, 5 | the same | the sample the auditor grades; 5 pairs a holding a day |
 | `autopilot.add_tranche_pct`, `trim_pct`, `min_cash_floor`, `add_cooldown_td` | 25, 25, ₹10,000, 5 | the same | a top-up and a trim's size; cash every buy leaves; sessions between two buys |
 | `autopilot.deploy_idle_cash` | false | false; **true for `primary`** (`portfolio.overrides`) | idle-cash deployment, per account |

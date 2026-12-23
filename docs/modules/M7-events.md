@@ -41,7 +41,8 @@ borrows its parsers. Four things hold the rest together.
    made in `shadow` mode, where the old rule acts; the 9 rows made in `evidence` mode say HOLD (8) or ADD (1).
    So no NSE label has sold a holding yet **[M]**. Those labels were the bulk tier's
    (`deepseek/deepseek-v4-flash`). **Changed by PR-012 (10 Dec):** a bench on 153 labelled items chose
-   `deepseek/deepseek-v4.1-flash-1017` (section 7).
+   `deepseek/deepseek-v4.1-flash-1017`; MODEL-1 (23 Dec) moved it to
+   `deepseek/deepseek-v4.1-flash-1214`, level on the same items (section 7).
 3. **The news search reaches only the first 30 stocks, the same ones in both runs** (unless the 17:47
    pipeline changed the holdings between them). A run may spend 30 of the day's 60 searches (`feed.py:283-288`), in the order held, watched, shelf (`feed.py:92-122`, `:299`).
    `portfolio.max_holdings` is 30 (`config.yaml:551`): on 1 Dec at 18:30 the held group reached 30, so
@@ -298,7 +299,7 @@ environment names, and the variable list by name **[M]**), so production runs th
 | `events.disclosures.insider` / `sast` / `pledge` / `ownership` | true, true, true, true | false | the four disclosure lists; the run's `disclosure_sources` shows all four **[M]** |
 | `events.ownership_move_points` | 1.0 | 1.0 | a promoter, FII, DII or fund share must move this much for an ownership event |
 | `events.max_documents_per_symbol` | 10 | 10 | insider XBRL documents read a stock a run |
-| `events.model` | `deepseek/deepseek-v4.1-flash-1017` | "": the bulk tier (`llm.model_bulk`), also the rollback | the classifier's model (PR-012). **A change changes what the exit rule reads: make it only with `scripts/role_bench.py` on the labelled set** |
+| `events.model` | `deepseek/deepseek-v4.1-flash-1214` | "": the bulk tier (`llm.model_bulk`), also the rollback | the classifier's model (PR-012, MODEL-1). **A change changes what the exit rule reads: make it only with `scripts/role_bench.py` on the labelled set** |
 | `advisor.exit_rule` / `advisor.min_hold_sessions` | `evidence` / 10 | `shadow` (read in `exit_shadow.py:144`) / 10 | whether the events can sell (M5) |
 | `delivery.brief_max_company_items` / `brief_company_min_materiality` | 8 / medium | same | how many event lines the brief shows, and the lowest materiality |
 | code constants | | | `CASE_EVENT_SESSIONS = 5` (`exit_shadow.py:107`); a case's event window 60 days and 10 events (`cases.py:91-92`); an event is also dropped when its sentence cites a figure its item lacks (`classify.py:73-84`) |

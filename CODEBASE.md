@@ -665,11 +665,11 @@ candidates for those roles on our own data.
 | Name | Default | Description |
 |------|---------|-------------|
 | `OPENROUTER_API_KEY` | `""` (required) | OpenRouter API key (.env only) |
-| `LLM_MODEL_FAST` | `deepseek/deepseek-v4.1-flash-1017` | **FAST tier** — the agentic chat tool-loop and the pre-open shock rating (`json_object`, with `provider.require_parameters` so only a host that honours every parameter sent can serve it); a dated snapshot slug |
-| `LLM_MODEL_REASONING` | `xiaomi/mimo-v2.6-pro` | **REASONING tier** — SignalAggregator verdict, RL FeedbackAgent / ThesisReviewer, the Unified Sector Analyst for all four sectors (JSON-validated), and the chat fallback; a different vendor from FAST, so the fallback survives a provider-wide fault. Candidates are compared with `scripts/reasoning_bench.py` and `scripts/model_bench.py` |
+| `LLM_MODEL_FAST` | `deepseek/deepseek-v4.1-flash-1214` | **FAST tier** — the agentic chat tool-loop and the pre-open shock rating (`json_object`, with `provider.require_parameters` so only a host that honours every parameter sent can serve it); a dated snapshot slug |
+| `LLM_MODEL_REASONING` | `xiaomi/mimo-v2.6-pro` | **REASONING tier** — SignalAggregator verdict, RL FeedbackAgent / ThesisReviewer, the Unified Sector Analyst for all four sectors (JSON-validated), and the chat fallback; a different vendor from FAST, so the fallback survives a provider-wide fault. Candidates are compared with `scripts/reasoning_bench.py`, `scripts/model_bench.py` and `scripts/tier_replay.py` (each tier's own calls on stored data, with the rule that decides) |
 | `LLM_MODEL_BULK` | `deepseek/deepseek-v4-flash` | **BULK tier** — high-volume `json_object` scoring; $0.09/$0.18 per M, reasoning disabled via `JSON_MODE_EXTRA_BODY` |
-| `ADVISOR_NARRATE_MODEL` | `deepseek/deepseek-v4.1-flash-1017` (base.py fallback: the REASONING tier) | `advisor.narrate_model`: a purchase's company sentence and the morning brief's words |
-| `EVENTS_MODEL` | `deepseek/deepseek-v4.1-flash-1017` (base.py fallback: the BULK tier) | `events.model`: types company filings and news. A high, negative NSE filing can sell a holding, so change it only with `scripts/role_bench.py` on the labelled set |
+| `ADVISOR_NARRATE_MODEL` | `deepseek/deepseek-v4.1-flash-1214` (base.py fallback: the REASONING tier) | `advisor.narrate_model`: a purchase's company sentence and the morning brief's words |
+| `EVENTS_MODEL` | `deepseek/deepseek-v4.1-flash-1214` (base.py fallback: the BULK tier) | `events.model`: types company filings and news. A high, negative NSE filing can sell a holding, so change it only with `scripts/role_bench.py` on the labelled set |
 | `LLM_TEMPERATURE` | `0.2` | LLM sampling temperature |
 | `LLM_MAX_TOKENS` | `2048` | Max output tokens per LLM call |
 | `LLM_TIMEOUT_SECONDS` | `60` | Per-call LLM timeout |

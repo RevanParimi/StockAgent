@@ -79,7 +79,7 @@ ROLES = ("explain", "events", "brief")
 CANDIDATES = (
     "deepseek/deepseek-v4-flash",          # the bulk tier
     "xiaomi/mimo-v2.6-pro",                # the reasoning tier
-    "deepseek/deepseek-v4.1-flash-1017",   # the fast tier
+    "deepseek/deepseek-v4.1-flash-1214",   # the fast tier
     "deepseek/deepseek-v4-pro",
 )
 BLIND_INPUTS = 10              # explanations the owner scores, per model

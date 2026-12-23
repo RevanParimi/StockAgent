@@ -2,11 +2,9 @@
 
 ## Now
 
-- **HARNESS-30 in progress** (23 Dec; your line "cut needless waiting"; [resume](evidence/HARNESS-30-resume.md)):
-  built, Opus-checked, its own tests pass; **the full suite is owed** (the lock is free since 10:26), code on
-  `story/HARNESS-30`. Documents wait for code; the check runs beside the suite; no phase watches a run.
-- **FIX-006 in progress** (23 Dec, `1223-0807-p11`; [receipt](evidence/FIX-006.md), [resume](evidence/FIX-006-resume.md)): no route
-  can fall back to your account, so nothing to fix; a test now holds that for every route. On `story/FIX-006`; **its suite is owed**, one run with HARNESS-30's.
+- **HARNESS-30 and FIX-006 done** (23 Dec, `1223-1040-p6`; [030](evidence/HARNESS-30.md), [006](evidence/FIX-006.md)):
+  documents wait for code, the check runs beside the suite, no phase watches a run (watch `HARNESS-30-W1`, 30 Dec);
+  no route can fall back to your account, and a test now holds that.
 - **Pushed 23 Dec:** 01:14 (FIX-070, FIX-071) and 04:18 (`cbbb1f5`, PR-027): CI green, Railway SUCCESS, `/health` ok at 05:10.
   05:09 and 06:01 (`39e79be`, records only): CI green, Railway SUCCESS, `/health` ok at 06:50.
 - **Push pending (00:10):** PR-028, accepted (a loss limit for the whole book, **off**; watches `PR-028-W1` 27 Dec,
@@ -22,7 +20,7 @@
   on **Sat 26 Dec 12:30** the deals are fresh or you are told. Watches `FIX-070-W1`, `FIX-071-W1`, read together.
 - **Your order of 23 Dec is in STATE** (until 24 Dec 06:30): the paper and HARNESS-30's suite whenever they can run; then
   **PR-044**, **MODEL-1**, CTX-1, HARNESS-6, 9, 24, 25, PR-020, then the rest. **CTX-1 done** ([receipt](evidence/CTX-1.md)): keep
-  the 200K hand-over; how much a fresh session re-reads decides it and is not measured (B-331). The autopilot is on account a: next **HARNESS-30**.
+  the 200K hand-over; how much a fresh session re-reads decides it and is not measured (B-331). The autopilot is on account a: next **PR-044**.
   **HARNESS-29** runs in its own sessions on a, blocked here until 06:30 on the 24th.
 - **HARNESS-27 stopped at its first gate, nothing built** ([receipt](evidence/HARNESS-27.md)): one filing note would save
   1.3% of phase cost by the rule written first, about 3.5 to 5% counting the receipt too (borderline, lower lately).

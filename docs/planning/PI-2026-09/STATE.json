@@ -8,11 +8,12 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "HARNESS-30",
-  "next_task": "HARNESS-30",
-  "next_phase": "One suite for HARNESS-30 and FIX-006 (the lock is free; evidence/FIX-006-resume.md). Then PR-044: code on story/PR-044; self-review with its tests, proof, full suite, then review_required (evidence/PR-044-resume.md first; decision path). Then MODEL-1, then STATE order. PAPER-3 waits for the owner to post amendment 2. HARNESS-29 is not the autopilot's until 24 Dec 06:30 IST; then, if unfinished, set it to todo (devops-product/research29/STEPS.md).",
+  "active_task": "PR-044",
+  "next_task": "PR-044",
+  "next_phase": "PR-044 (decision path, Opus): code on story/PR-044; merge main, then self-review with its tests, proof, full suite, then review_required (evidence/PR-044-resume.md first). Then MODEL-1, then STATE order. PAPER-3 waits for the owner to post amendment 2. HARNESS-29 is not the autopilot's until 24 Dec 06:30 IST; then, if unfinished, set it to todo (devops-product/research29/STEPS.md).",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
+    {"id": "HARNESS-30-W1", "story": "HARNESS-30", "due_ist": "Wed 30 Dec 2026, once 20 or more phases that ran a suite or a checker have started after 24 Dec 00:00 IST; deadline Wed 13 Jan 2027", "status": "pending", "check": "Read-only, on this box: the autopilot's phase transcripts and autopilot.log. Over 20 or more such phases count the hours a phase only waited for its suite or its checker (before: 0.16 h for a test run and 0.10 h for a checker, stories/HARNESS-30.md) and the pushes that held only documents. Pass: the two waits together average under 0.26 h a phase; no push of documents alone went before 04:45 IST unless one of them was 20 h old; no phase sat watching a background bench, pilot or review run. Fail: a BACKLOG entry with the counts, or a FIX card if a rule did not hold."},
     {"id": "PR-028-W1", "story": "PR-028", "due_ist": "after the first 16:30 review and the first Sunday scorecard that follow the deploy carrying 19cc9944: Sun 27 Dec 2026 from 18:00 if it deploys on 24 Dec; deadline Mon 4 Jan 2027", "status": "pending", "check": "Read-only (evidence/PR-028-review.md, 'Production verification'): the primary's first digest after the deploy, value_history.jsonl, the week's scorecard and the log. Pass: loss_limit with on false, the review day's date and a fall near a recount; the scorecard shows 'Below its highest value'. Fail: no row, or 'the book's fall was not read' in the log.", "trigger": "The first continue after Sun 27 Dec 2026 18:00 IST.", "record_in": "docs/planning/PI-2026-09/evidence/PR-028-review.md and STATE/HANDOFF"},
     {"id": "PR-028-R1", "story": "PR-028", "due_ist": "after 8 weeks of rows: from Mon 22 Feb 2027; deadline Mon 8 Mar 2027", "status": "pending", "check": "Read-only: the scorecard's line and the digests' loss_limit rows. Then the owner decides: the limit, and whether to switch it on. Before a yes they need the review's list 'Before it is switched on' (evidence/PR-028-review.md): a stopped book's idle cash still goes into the index fund, and B-329.", "trigger": "The first continue after 22 Feb 2027.", "record_in": "docs/planning/PI-2026-09/evidence/PR-028-review.md and STATE/HANDOFF"},
     {"id": "PR-027-W1", "story": "PR-027", "due_ist": "after the first Sunday scorecard that follows the deploy carrying PR-027: Sun 27 Dec 2026 from 18:00 if it deploys on 23 Dec; deadline Mon 4 Jan 2027", "status": "pending", "check": "Read-only (evidence/PR-027-implementation.md, 'Production verification'): the primary's holdings_together.jsonl, the portfolio_pipeline log and the week's scorecard. Pass: one row per review day since the deploy, checks empty (or only named price gaps), book.measured near the holdings held, nifty_move a number, and the scorecard shows 'Moving together' and 'Moves with the Nifty'. Fail: no row, or 'holdings-together record failed' in the logs.", "trigger": "The first continue after Sun 27 Dec 2026 18:00 IST.", "record_in": "docs/planning/PI-2026-09/evidence/PR-027-implementation.md and STATE/HANDOFF"},
@@ -3438,17 +3439,16 @@
       "points": 3,
       "priority": "P2",
       "scope": "planned",
-      "status": "in_progress",
+      "status": "done",
       "origin": "The owner's inbox, 23 Dec 2026 ('Ya go ahead', a manual session on account a): one harness task, before PR-032. Filed and built by autopilot 1223-0721-p9.",
       "depends_on": [],
       "review_lane": "light: harness tooling; no buy, sell, size or grade (AGENTS.md step 4)",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/HARNESS-30.md",
       "production_verification": {
-        "status": "not_started",
+        "status": "pending",
         "evidence": null
       },
-      "blocked_reason": null,
-      "waits_for_run": {"done_file": "/home/coder/work/q/s.report", "look_at": "2026-12-23 14:00"}
+      "blocked_reason": null
     },
     {
       "id": "PR-032",
@@ -5722,18 +5722,14 @@
       "points": 1,
       "priority": "P2",
       "scope": "planned",
-      "status": "in_progress",
+      "status": "done",
       "routed_from": "FIX-005 fresh review 2026-10-11, finding L2 (first noted as the FIX-005 implementation's self-review L1): services/api/routes/ui_data.py:1043, get_watchlist (the only get_current_user_optional route) falls back to PORTFOLIO_DEFAULT_USER_ID when there is no user, so with Atlas on (config.yaml) and AUTH_REQUIRED on an anonymous GET /ui/watchlist returns the owner's watchlist symbols",
       "depends_on": [],
-      "sequencing_note": "Owner decision 2026-10-11, about 11:00 IST: 'put that L2 for last'. Do this story LAST: select it only when every other planned story is done (it is placed last in the task list for that reason; its empty depends_on does not make it next). The owner's line of 23 Dec 2026 took it for account b's small work: the sweep is done, the full suite is owed.",
-      "review_lane": "light: the sweep found nothing to fix; one test added, no product code",
+      "review_lane": "light: the sweep found nothing to fix; one test added, no product code; accepted without a fresh-session review (23 Dec)",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-006.md",
-      "waits_for_run": {"done_file": "/home/coder/work/q/s.report", "look_at": "2026-12-23 14:00"},
-      "production_verification": {
-        "status": "not_started",
-        "evidence": null
-      },
-      "blocked_reason": null
+      "production_verification": {"status": "not_applicable", "evidence": null},
+      "blocked_reason": null,
+      "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
     {
       "id": "SA-033",
@@ -7908,6 +7904,7 @@
     {"date": "2026-12-23", "event": "CTX-1 todo -> done (autopilot 1223-0826-p12, Sonnet 5.6, light): the square-root reset rule holds in form, the curve is flat at 200K if a reset's re-reading is 62K or less; that figure is unknown, so no replay card yet (B-331). Read-only; Opus-checked."},
     {"date": "2026-12-23", "event": "HARNESS-6 todo -> done (autopilot 1223-0840-p13, Sonnet 5.6, light; Opus check, three passes): the push gate holds an unproven feature as it holds an unproven fix (harness repo f3293bf); a flaky PR-028 test fixed (1fd7515e); next PR-044, account a."},
     {"date": "2026-12-23", "event": "PR-044 stays in_progress (autopilot 1223-1008-p3, Opus 5.6): build steps 1 to 8 parked as b1a3222e on story/PR-044, its 65 tests and 1,080 of the touched areas pass; documents, map, proof and the full suite owed, then a fresh review."},
-    {"date": "2026-12-23", "event": "PR-044 stays in_progress (autopilot 1223-1020-p4, Opus 5.6): documents, tester's case and the map done, d67c4b6e on story/PR-044; self-review with its tests, proof and the full suite owed. The paper's pilot is scored (40 of 40, 10:26), so PAPER-2 is next."}
+    {"date": "2026-12-23", "event": "PR-044 stays in_progress (autopilot 1223-1020-p4, Opus 5.6): documents, tester's case and the map done, d67c4b6e on story/PR-044; self-review with its tests, proof and the full suite owed. The paper's pilot is scored (40 of 40, 10:26), so PAPER-2 is next."},
+    {"date": "2026-12-23", "event": "HARNESS-30 and FIX-006 done (autopilot 1223-1040-p6, Sonnet 5.6, light): one full suite on story/HARNESS-30 with FIX-006 merged, both merged to main; watch HARNESS-30-W1 (30 Dec). Next PR-044."}
   ]
 }

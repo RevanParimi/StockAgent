@@ -1041,3 +1041,13 @@ watches:
     due: 2026-12-17
     deadline: 2026-12-24
     action: "STATE pending_production_checks, row PORT-UI-3-W1, has the check and the pass rule."
+
+  - id: HARNESS-30-W1
+    story: HARNESS-30
+    title: "Phases wait less: the check runs beside the suite, documents go out with code, nobody watches a run"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-23
+    due: 2026-12-30
+    deadline: 2027-01-13
+    action: "STATE pending_production_checks, row HARNESS-30-W1, has the check and the pass rule."

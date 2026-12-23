@@ -1,7 +1,7 @@
 # HARNESS-30 — receipt
 
 **Phase:** autopilot `1223-0721-p9` (Sonnet 5.6), 23 Dec 2026. **Lane: light** (harness tooling; no buy, sell, size
-or grade). **Not accepted yet:** StockAgent's full suite has not run; the paper reviews hold its lock.
+or grade). **Done**, accepted without a fresh-session review (finished by autopilot `1223-1040-p6`, Sonnet 5.6).
 
 ## Built
 
@@ -37,7 +37,17 @@ story would stay ahead of all others; the protocol and AGENTS.md now say the pha
 (test seen to fail first). Known: the runner may pick the model from the old `active_task` once, and a documents push
 started after about 05:35 can still miss the window, as before.
 
-## Owed before "done"
+## Finishing session (`1223-1040-p6`)
 
-Full suite on `story/HARNESS-30` through the guard, merge to main, watch `HARNESS-30-W1` (STATE and
-`config/milestones.yaml`), a restart for the push rule (the runner that is running has the old `autopilot.sh`).
+- Merged `main` into `story/HARNESS-30`, then `story/FIX-006`. Self-review of the story diff: the code (all but tests and
+  the map) is byte for byte what the Opus check read, sha256 `400dd9a7…`, so that check still holds. Since the base only
+  a one-line test fix of PR-028 came to `main`.
+- `autopilot.sh proof main..HEAD`: `proven  HARNESS-30: fails without the change (1 failed, 20 passed), passes with it
+  (29 passed)`; 0 not proven.
+- The new push rule needs no restart: the runner re-read `autopilot.sh` when the 09:55 start took it over.
+- Watch `HARNESS-30-W1` (STATE and `config/milestones.yaml`), due 30 Dec.
+- Full suite: PASS through the guard on 23 Dec (10:43 to 11:26 IST), on the merged code with these records: main 11,025 passed, 5 skipped, 1 xfailed, peak anon 1,825 MB; browser 62 passed, peak anon 1,934 MB.
+- **Slip, after the suite:** a document-test command matched no file, so `pytest -q` got no path and ran the whole suite
+  bare, outside the memory guard, for about 10 minutes (about 11:27 to 11:38 IST) beside HARNESS-29's own test run. Stopped;
+  peak box anon 2,084 MB, box check clear, no file changed. Then only the 29 test files that read the records, by name:
+  976 passed.

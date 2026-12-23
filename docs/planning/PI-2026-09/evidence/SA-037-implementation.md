@@ -2,7 +2,8 @@
 
 Card: [SA-037](../stories/SA-037.md). Status: **in progress**. Phase 1: autopilot `1223-1816-p11b`, 23 Dec 2026, Opus 5.6, handed over at its
 context budget. Phase 2: autopilot `1223-1824-p12`, 23 Dec 2026, Opus 5.6, handed over at its budget too: the design checked against the code and settled in the
-[last section](#phase-2-what-the-check-settled), which wins where it differs from the build sheet. Base `f2df3faa`. Still no code, no branch, nothing uncommitted.
+[last section](#phase-2-what-the-check-settled), which wins where it differs from the build sheet. Base `f2df3faa`. Phase 3: autopilot `1223-1829-p13`, 23 Dec 2026, Opus 5.6: parts A to D built, tests first,
+and parked on `story/SA-037` as `b3ceba31` ([what is built and owed](#phase-3-parts-a-to-d-built)); **the full suite has not run on it**.
 
 ## Lane
 
@@ -123,3 +124,37 @@ rule that documents wait for code (HARNESS-30) can be looked at again.
     switch off, the messages of `_background_notice` keep today's words.
 11. **Tests:** `test_background_owner_sa029.py` has the two-worker machine (`Machine`, `Worker`) to import or copy; its fixture resets `bo._here`. After `owner.stop()` `_here` stays set, so with point 6 a test
     that runs a wrapped job after a real lifespan needs that reset. The process test's app must run its tick through `run_recorded`.
+
+## Phase 3: parts A to D built
+
+Commit `b3ceba31` on `story/SA-037` (base `6a3b5a61`), 16 files. Each test file was seen red before its part was built.
+
+| Part | Where | Tests |
+|---|---|---|
+| A. The record: `started`, `well_until`, `gap()`, `job_started() -> bool`, `job_running()` | `core/ops/background_owner.py`, `job_runs.py::run_recorded` | `tests/unit/ops/test_background_owner_gap_sa037.py` (26) |
+| B. The decision | `services/scheduler/python/catch_up.py` (new), `log_store.job_ran_since`, `PortfolioStore.saved_on`, settings, `config.yaml` | `tests/unit/test_catch_up_sa037.py` (46) |
+| C. `AutomobileScheduler.start(gap)`, the owner's message `alert_jobs_not_run`, SA-029's words | `scheduler.py`, `server.py`, `ops_alerts.py` | the same file; `test_background_alert_sa029.py`; one row in the FIX-008 list |
+| D. The self-heal waits, and starts after the scheduler | `server.py` | `tests/unit/test_self_heal_waits_sa037.py` (4) |
+
+**Where it differs from the design**
+
+1. "It started" is `started >= due`, the same test as `job_started`, not `due - grace`.
+2. After a record that cannot be read whole, `well_until` begins at the takeover and never goes back. Without that, a job the lost list held would have looked missed to the owner
+   after this one, and run twice. The same rule keeps it out of a time the switch was off.
+3. A run by hand is looked for first and told as the reason, also when it is too late.
+4. A stored brief counts by its file's name, so one that cannot be read still stands for the run.
+5. The self-heal's thread starts after the scheduler; before, a slow scheduler start could have let it begin a stock first.
+
+**Tests run** (23 Dec, 18:35 to 18:50 IST): the new files and the ones that touch the same code (owner, server, process, status, readiness, job runs, review runs, delivery jobs, portfolio hook,
+guest book, watchdog job, owner-only notices): all pass on the parked code. The broad-except guard passes. **Not run: the full suite, the undo proof, the map and document checks.**
+
+**A crash found and explained:** the new catch-up file once ended in a segmentation fault. Its fixture closed telemetry.db while the scheduler's thread still wrote a row (the stack
+names `log_job_run` and the fixture). The app never closes that connection. The fixture now waits for the job; 18 repeats in three loops at once passed.
+
+**Owed, in this order**
+
+1. The process test: `tests/fixtures/background_owner_app.py` runs its tick through `run_recorded` and starts through `catch_up.prepare`. Kill the owner; a job due in the gap runs once in the
+   other worker; a job cut by the kill is not run again.
+2. Part E (phase 2, point 1): read Railway's page first.
+3. Part G, the map (`python tools/architecture_map/model/generate.py`; a new module and new settings, so both pages are built again) and `SA-037-W1`.
+4. The full suite through the guard with the undo proof (`proof main..HEAD`), then a self-review of the **whole** story diff, phase 3's part too; then `review_required`.

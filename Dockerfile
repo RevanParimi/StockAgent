@@ -39,5 +39,6 @@ RUN mkdir -p \
 
 EXPOSE 8000
 
-# Railway injects $PORT — use shell form so the variable is expanded
-CMD uvicorn services.api.server:app --host 0.0.0.0 --port ${PORT:-8000} --workers 2 --log-level info
+# Railway injects $PORT — use shell form so the variable is expanded. `exec` makes the server the
+# container's first process: a shell there keeps the stop signal to itself (SA-029).
+CMD exec uvicorn services.api.server:app --host 0.0.0.0 --port ${PORT:-8000} --workers 2 --log-level info

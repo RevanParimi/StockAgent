@@ -162,3 +162,25 @@ def test_stopping_the_app_never_moves_the_work_to_the_worker_left_open(tmp_path)
         assert any(answer["pid"] != owner for answer in held)
         assert {pid for _, pid in app.ticks()} == {owner}
         _no_due_time_twice(app.ticks())
+
+
+@pytest.mark.parametrize("port, told", [("4321", "4321"), (None, "8000")])
+def test_the_image_starts_the_server_as_the_containers_first_process(tmp_path, port, told):
+    """A container is stopped by a SIGTERM to its first process. A shell there
+    does not pass it on, and the app is killed later without a word: the next
+    owner would take every restart for a death. So the shell that fills in
+    $PORT must become the server. The image's own line runs here, with a
+    server that only says which process it is."""
+    lines = (REPO / "Dockerfile").read_text(encoding="utf-8").splitlines()
+    starts = [line[4:] for line in lines if line.startswith("CMD ")]
+    assert len(starts) == 1 and not starts[0].startswith("["), "one start line, run by a shell"
+    server = tmp_path / "uvicorn"
+    server.write_text('#!/bin/sh\necho "$$ $*"\n', encoding="utf-8")
+    server.chmod(0o755)
+    env = {"PATH": f"{tmp_path}:/usr/bin:/bin", **({"PORT": port} if port else {})}
+    shell = subprocess.Popen(["/bin/sh", "-c", starts[0]], env=env, stdout=subprocess.PIPE,
+                             text=True)
+    pid, _, arguments = shell.communicate(timeout=10)[0].strip().partition(" ")
+    assert int(pid) == shell.pid, "the server is a child of the shell"
+    assert arguments.startswith("services.api.server:app ")
+    assert f"--port {told} " in arguments and "--workers 2" in arguments

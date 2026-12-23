@@ -688,6 +688,18 @@ def job_run_rows(job_id: str | None = None, limit: int = 100) -> list[dict]:
         return []
 
 
+def job_ran_since(job_id: str, since: datetime) -> bool:
+    """Is a run of this job on record that started at `since` or later? Raises
+    when it cannot look, so "no answer" is never read as "no run" (SA-037)."""
+    conn = _get_conn()
+    if conn is None:
+        raise RuntimeError("telemetry.db is not available")
+    with _lock:
+        rows = conn.execute("SELECT started_at FROM job_runs WHERE job_id = ? "
+                            "ORDER BY id DESC LIMIT 200", (job_id,)).fetchall()
+    return any(datetime.fromisoformat(started_at) >= since for (started_at,) in rows)
+
+
 BUDGET_READING_COLUMNS = ("provider", "ts", "status", "remaining", "limit_amount", "unit",
                           "usage_daily", "usage_weekly", "usage_monthly", "usage_total",
                           "limit_reset", "error_type")

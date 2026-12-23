@@ -313,6 +313,12 @@ PEER_TICKERS: list[str] = [
 # Master switch — set to true in .env to activate periodic runs
 SCHEDULER_ENABLED: bool = cfg("scheduler.enabled", env="SCHEDULER_ENABLED", fallback=False)
 
+# SA-037: a critical job that fell due while the app was away runs once when it
+# is back, if it is not too late (services/scheduler/python/catch_up.py). The
+# critical jobs are ops.witness.checks; ALSO names those that decide buys.
+SCHEDULER_CATCH_UP_ENABLED: bool = cfg("scheduler.catch_up.enabled", env="SCHEDULER_CATCH_UP_ENABLED", fallback=True)
+SCHEDULER_CATCH_UP_ALSO: list = list(cfg("scheduler.catch_up.also", fallback=None) or [])
+
 # Cron expression for scheduled runs (default: weekdays at 8:30am IST)
 # Format: "minute hour day-of-month month day-of-week"
 SCHEDULER_CRON: str = cfg("scheduler.cron", env="SCHEDULER_CRON", fallback="30 8 * * 1-5")

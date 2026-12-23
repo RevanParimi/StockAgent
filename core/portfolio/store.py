@@ -595,6 +595,11 @@ class PortfolioStore:
         d.mkdir(parents=True, exist_ok=True)
         return d
 
+    def saved_on(self, name: str, on: date) -> bool:
+        """Is there a file of this day in `name` ("briefs", "weekly")? One that
+        cannot be read counts: it was made (SA-037)."""
+        return (self._dir / name / f"{on.isoformat()}.json").is_file()
+
     def _load_latest_dated(self, name: str) -> dict | None:
         d = self._dir / name
         if not d.exists():

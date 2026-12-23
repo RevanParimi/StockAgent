@@ -27,7 +27,8 @@ Three scheduled jobs
 Public API
 ----------
 AutomobileScheduler()
-    .start()    → starts the BackgroundScheduler (non-blocking)
+    .start(gap) → starts the BackgroundScheduler (non-blocking); a job that fell
+                  due in the gap before it is caught up or told (SA-037)
     .stop()     → graceful shutdown (called from FastAPI lifespan on exit)
     .run_now(tickers?)    → immediate on-demand run (for testing / manual override)
     .status()   → dict with scheduler state and DB stats
@@ -47,6 +48,8 @@ from core.audit.report import build_report as build_audit_report
 from core.audit.report import render_section as render_audit_section
 from core.audit.thresholds import emit_breaches, evaluate_breaches, readings
 from core.config import settings
+from core.ops.background_owner import Gap
+from services.scheduler.python import catch_up
 from services.scheduler.python.job_runs import (
     FAILED,
     OK,
@@ -2116,10 +2119,12 @@ class AutomobileScheduler:
     # Public interface
     # ------------------------------------------------------------------
 
-    def start(self) -> None:
+    def start(self, gap: Gap | None = None) -> None:
         """
         Start the BackgroundScheduler daemon thread.
         Non-blocking — returns immediately; jobs fire at their scheduled times.
+        `gap`: the time before this in which no scheduler ran; None: not known,
+        and the jobs count from now (SA-037, catch_up.py).
         """
         if not settings.SCHEDULER_ENABLED:
             logger.warning(
@@ -2127,11 +2132,26 @@ class AutomobileScheduler:
                 "Jobs will NOT run."
             )
             return
+        if not settings.SCHEDULER_CATCH_UP_ENABLED:
+            gap = None
+        missed = []
+        if gap is not None:
+            try:
+                missed = catch_up.prepare(self._scheduler, gap)
+            except Exception as exc:
+                logger.error("[Scheduler] The catch-up failed, what was missed is not run: %s",
+                             exc, exc_info=True)
         try:
             self._scheduler.start()
             logger.info("[Scheduler] BackgroundScheduler started — %d jobs registered", len(self._scheduler.get_jobs()))
         except Exception as exc:
             logger.error("[Scheduler] Failed to start: %s", exc, exc_info=True)
+            return
+        if gap is not None:
+            try:
+                catch_up.tell(missed, gap)
+            except Exception as exc:
+                logger.error("[Scheduler] What was missed is not told: %s", exc, exc_info=True)
 
     def stop(self) -> None:
         """Gracefully shut down the scheduler (called on server exit)."""

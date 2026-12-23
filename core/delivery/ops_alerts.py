@@ -26,6 +26,9 @@ was told. Two tiny helpers close that gap:
     alert_background_lost(notice)          — the worker that ran the scheduled
                                              jobs died, or its scheduler stopped
                                              (SA-029, core/ops/background_owner.py).
+    alert_jobs_not_run(missed, cut)        — critical jobs that fell due while
+                                             the app was away and are not caught
+                                             up, or that a stop cut (SA-037).
 
 They persist minimal state in data/ops_alerts_state.json and NEVER raise —
 telemetry must not take down the pipeline it watches.
@@ -327,6 +330,14 @@ def alert_job_crashed(job: str, error: str) -> None:
 _BACKGROUND_DOCS = "docs/modules/M12-operations.md"
 
 
+_CAUGHT_UP = "A critical job that was due in between runs now or you are told."
+
+
+def _catches_up() -> bool:
+    from core.config import settings
+    return bool(settings.SCHEDULER_CATCH_UP_ENABLED)
+
+
 def _background_notice(notice: dict) -> dict:
     """The words for a loss core/ops/background_owner.py tells. The kind
     carries the number of deaths in this deployment up to 3: alerts are sent
@@ -347,15 +358,17 @@ def _background_notice(notice: dict) -> dict:
                         f"{at}.{last}" + (f" Cut while running: {cut}." if cut else
                                           " No job was running.")
                         + (f" It is death number {count} since the last deploy." if count > 1 else ""),
-            "next_step": "Jobs run again from now on. A run that was cut, or was due in between, is "
-                         "not repeated."}
+            "next_step": "Jobs run again from now on. " + (
+                f"A run that was cut is not repeated. {_CAUGHT_UP}" if _catches_up() else
+                "A run that was cut, or was due in between, is not repeated.")}
     running = f" Running then: {cut}." if cut else ""
     if notice.get("back"):
         return {
             "kind": "scheduler_back_as_told" if notice.get("told_down") else "scheduler_back",
             "title": "Scheduled jobs",
             "headline": f"The scheduler had stopped and runs again since {at}.{running}",
-            "next_step": "A job that was due in between is not repeated."}
+            "next_step": _CAUGHT_UP if _catches_up() else
+                         "A job that was due in between is not repeated."}
     return {
         "kind": "scheduler_down", "title": "Scheduled jobs",
         "headline": f"The scheduler stopped and did not start again (tried until {at}). No scheduled "
@@ -364,18 +377,33 @@ def _background_notice(notice: dict) -> dict:
                      "again. If it does not, restart the app in Railway."}
 
 
-def _send_background_alert(notice: dict) -> None:
+def _missed_notices(missed: list[dict], cut: dict[str, str]) -> list[dict]:
+    """The words for what services/scheduler/python/catch_up.py did not run."""
+    return [{
+        "kind": f"job_missed_{m['job']}", "title": "Scheduled jobs",
+        "headline": f"{m['job']} was due at {_ist_clock(m['due'])} while the app was away, and is "
+                    f"not run: {m['why']}.",
+        "next_step": "If you need its result before its next run, run it by hand."}
+        for m in missed] + [{
+            "kind": f"job_cut_{job}", "title": "Scheduled jobs",
+            "headline": f"{job} started at {_ist_clock(started)} and was cut when the app was stopped. "
+                        "It is not repeated: part of its work may be done.",
+            "next_step": "Look at what it left before you run it by hand."}
+        for job, started in sorted(cut.items())]
+
+
+def _send_background_alert(notices: Callable[[], list[dict]]) -> None:
     try:
-        words = _background_notice(notice)
         from core.delivery.alerts import AlertEvent, emit_owner_alerts
-        out = emit_owner_alerts([AlertEvent(
+        events = [AlertEvent(
             date=datetime.now(IST).date().isoformat(), kind=words["kind"], symbol="",
             message=f"{words['headline']} {words['next_step']}", severity="critical",
             title=words["title"], headline=words["headline"], next_step=words["next_step"],
-            docs=_BACKGROUND_DOCS)], title="StockAgent ops alert")
+            docs=_BACKGROUND_DOCS) for words in notices()]
+        out = emit_owner_alerts(events, title="StockAgent ops alert")
         if not (isinstance(out, dict) and out.get("emitted")):
             logger.warning("[ops_alerts] %s not emitted (already sent today, or no owner to "
-                           "send it to)", words["kind"])
+                           "send it to)", ", ".join(e.kind for e in events))
     except Exception as exc:
         logger.warning("[ops_alerts] background alert failed (non-fatal): %s", type(exc).__name__)
 
@@ -383,4 +411,13 @@ def _send_background_alert(notice: dict) -> None:
 def alert_background_lost(notice: dict) -> None:
     """Tell the owner that the background work was lost, on a thread of its
     own: the worker that took it over does not wait for push or mail."""
-    _dispatch(lambda: _send_background_alert(notice), name="background-lost-alert")
+    _dispatch(lambda: _send_background_alert(lambda: [_background_notice(notice)]),
+              name="background-lost-alert")
+
+
+def alert_jobs_not_run(missed: list[dict], cut: dict[str, str]) -> None:
+    """Tell the owner of critical jobs that are not caught up (`missed`: job,
+    due, why) and of those a stop cut (`cut`: job, its start), in one message on
+    a thread of its own. One a day for each job, as `job_crashed_<job>`."""
+    _dispatch(lambda: _send_background_alert(lambda: _missed_notices(missed, cut)),
+              name="jobs-not-run-alert")

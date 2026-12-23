@@ -444,3 +444,7 @@ paused or removed, they wait with it:
 - **B-332** (23 Dec 2026, HARNESS-6's check): the proof's fix rule treats `config/` as product, so a records-only
   commit that names a fix ("docs: FIX-015-W1 read passed", only `config/milestones.yaml`) is held as an unproven
   fix and holds every push until reworded. Older than HARNESS-6. Let a fix group of registers only through.
+- **B-333** (23 Dec 2026, HARNESS-30's finishing phase): a bare `pytest -q` with no path runs the whole suite outside
+  the memory guard on this box. It happened by accident (a file list that matched nothing) for about 10 minutes beside
+  another run. Let `tests/conftest.py` refuse a run of every test here unless the guard started it (CI and the laptop
+  unaffected). Small; guard tooling.

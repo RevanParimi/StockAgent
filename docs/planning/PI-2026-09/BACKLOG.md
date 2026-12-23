@@ -433,3 +433,6 @@ paused or removed, they wait with it:
   `archive/value_history.jsonl`), so the loss limit (PR-028) forgets a peak older than about 19 months and a long fall
   would read shorter than it is. 110 points on 21 Dec. Promote before 2028, or when the limit is switched on: read the
   archive too, or store the peak.
+- **B-330** (23 Dec 2026): a test copy of the autopilot from 19 Dec (`/tmp/ops004-fwslzu4z`, `_run 3 a`, tmux
+  `-L ops004-…`) is still running on the box; its own log's last line is 19 Dec 11:25 IST. Seen by `1223-0752-p10`, not
+  ended. Promote with the next change to the autopilot's tests: a test ends the runner it starts.

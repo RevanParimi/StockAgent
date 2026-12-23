@@ -7,6 +7,15 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved from "Now", 23 Dec 2026 (autopilot 1223-0752-p10)
+
+- **FIX-070 accepted** (22 Dec, `1222-0811-p9`; [review](evidence/FIX-070-review.md)), merged as `16a4f066`; **live**
+  (01:14 push), in time for **Sat 26 Dec 12:30**. NSE's insider list is asked once more after 5 minutes; a screen ranked without a
+  signal makes the job `partial` and tells you once. The first 06:30 after the deploy names the 18 Dec screen. Watch `FIX-070-W1`.
+- **FIX-071 accepted** (23 Dec, `1222-2153-p1`; [review](evidence/FIX-071-review.md); your word, 22 Dec), merged as `cd566d56`; **live** with
+  FIX-070. Deals kept from more than a week ago are left out of the ranking, NSE is asked once more after 5 minutes, and a
+  failed read is named in the job. On 26 Dec either the deals are fresh or you are told. Watch `FIX-071-W1`, read with `FIX-070-W1`.
+
 - **PR-027 done** (23 Dec, `1223-0114-p3`; light; [receipt](evidence/PR-027-implementation.md)): each review day records how the
   holdings move together and two Sunday scorecard lines say it; **no rule acts**. Opus-checked twice; pushed 04:18.
   Watches `PR-027-W1` (27 Dec), `PR-027-R1` (8 weeks, then you decide on a rule).

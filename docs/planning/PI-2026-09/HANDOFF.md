@@ -1,30 +1,27 @@
-# Current handoff - 2026-12-23 (PAPER-2 goes on; PR-028 accepted, push pending; FIX-070 and FIX-071 are live)
+# Current handoff - 2026-12-23 (your order applied; HARNESS-27 stopped at its first gate; PAPER-2 running)
 
 ## Now
 
-- **HARNESS-30 in progress** (23 Dec, `1223-0721-p9`; your line "cut needless waiting"; [resume](evidence/HARNESS-30-resume.md)):
+- **HARNESS-30 in progress** (23 Dec; your line "cut needless waiting"; [resume](evidence/HARNESS-30-resume.md)):
   built, Opus-checked, its own tests pass; **the full suite is owed** (the reviews hold the lock), code on
-  `story/HARNESS-30`. Documents wait for code (from the runner's next start); the check runs beside the suite; no phase
-  watches a run; HARNESS-27 and 28 now only come after PAPER-3, so they may go while the paper waits.
+  `story/HARNESS-30`. Documents wait for code; the check runs beside the suite; no phase watches a run.
 - **PR-028 accepted** (23 Dec, `1223-0708-p8`; [review](evidence/PR-028-review.md)), merged as `19cc9944`; **push pending** (00:10). A loss limit for the
   whole book, **off**: each digest says how far the book is below its highest value (4.8% on 21 Dec, its deepest; no limit from 5% to 15% would have
   acted). Before you switch it on: a stopped book's idle cash still goes into the index fund. Watches `PR-028-W1` (27 Dec), `PR-028-R1` (8 weeks, then you).
-- **Next:** apply your order in the autopilot inbox (23 Dec, still in "New"); then the paper, HARNESS-30's suite, that order.
 - **Pushed 23 Dec:** 01:14 (FIX-070, FIX-071) and 04:18 (`cbbb1f5`, PR-027): CI green, Railway SUCCESS, `/health` ok at 05:10.
   05:09 and 06:01 (`39e79be`, records only): CI green, Railway SUCCESS, `/health` ok at 06:50.
-- **FIX-070 accepted** (22 Dec, `1222-0811-p9`; [review](evidence/FIX-070-review.md)), merged as `16a4f066`; **live**
-  (01:14 push), in time for **Sat 26 Dec 12:30**. NSE's insider list is asked once more after 5 minutes; a screen ranked without a
-  signal makes the job `partial` and tells you once. The first 06:30 after the deploy names the 18 Dec screen. Watch `FIX-070-W1`.
-- **PAPER-2 in progress** ([receipt](evidence/PAPER-2.md), [resume](evidence/PAPER-2-resume.md)): 24 of 40 pilot reviews at 07:06, running by
-  themselves (tmux `q1`); the scoring is built (Opus-checked twice) and queued behind them (`q2`). One review (P07-C) was cut short by a usage limit
-  and runs again. Then a phase fills amendment 2 and asks you to post it.
-  Run's registered end **11 Jan**. [PAPER-4](evidence/PAPER-4.md)'s draft waits for your read (`paper/draft/`, C9).
-- **FIX-071 accepted** (23 Dec, `1222-2153-p1`; [review](evidence/FIX-071-review.md); your word, 22 Dec), merged as `cd566d56`; **live** with
-  FIX-070. Deals kept from more than a week ago are left out of the ranking, NSE is asked once more after 5 minutes, and a
-  failed read is named in the job. On 26 Dec either the deals are fresh or you are told. Watch `FIX-071-W1`, read with `FIX-070-W1`.
-- **Order:** PAPER-2, PAPER-3, **HARNESS-27** (records by script), **HARNESS-28** (one code lookup), EFF-50 (now with a third arm:
-  Opus plans, Sonnet builds), HARNESS-23, MODEL-2, then the older queue (PR-027 and PR-028 are done). **HARNESS-29** (parallel autopilots, research only) after MODEL-2. HARNESS-27
-  and 28 wait for the paper.
+- **PAPER-2 in progress** ([receipt](evidence/PAPER-2.md), [resume](evidence/PAPER-2-resume.md)): 29 of 40 pilot reviews at
+  07:50, running by themselves; the judging and report follow by themselves (`~/work/q/s.report`). Then a phase fills
+  amendment 2 and asks you to post it. Run's registered end **11 Jan**. [PAPER-4](evidence/PAPER-4.md)'s draft waits for your read.
+- **FIX-070 and FIX-071 are live** (accepted 22 and 23 Dec; [070](evidence/FIX-070-review.md), [071](evidence/FIX-071-review.md)):
+  on **Sat 26 Dec 12:30** the deals are fresh or you are told. Watches `FIX-070-W1`, `FIX-071-W1`, read together.
+- **Your order of 23 Dec is in STATE** (until 24 Dec 06:30): the paper and HARNESS-30's suite whenever they can run; then
+  **PR-044**, **MODEL-1**, CTX-1, HARNESS-6, 9, 24, 25, PR-020, then the rest. On account b only small work (FIX-006,
+  which you had put last on 11 Oct; your newer line goes first). The autopilot moves to account a at 34 finished reviews.
+  **HARNESS-29** runs in its own sessions on a, blocked here until 06:30 on the 24th.
+- **HARNESS-27 stopped at its first gate, nothing built** ([receipt](evidence/HARNESS-27.md)): one filing note would save
+  1.3% of phase cost by the rule written first, about 3.5 to 5% counting the receipt too (borderline, lower lately).
+  Say "reopen HARNESS-27" for a new rule on fresh phases; silence keeps the stop.
 - **14 production watches read and filed** (22 Dec; each receipt's last section): 11 passed, PR-014-R1 and PR-047-S1 read
   (keep option A alone, provisional), **FIX-043-W1 failed** its written rule on the generic path (B-316, probably the rule).
   Freed: **MODEL-1**, **PR-044** (first step: drop Parallel from the search shadow), **PR-020**, **PR-032** (run its bench

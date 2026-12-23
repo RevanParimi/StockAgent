@@ -123,6 +123,19 @@ def _save_self_heal_checkpoint(cycle_id: str, completed: set[str]) -> None:
         logger.warning("[startup] Could not write self-heal checkpoint: %s", exc)
 
 
+def _wait_for_the_review() -> None:
+    """While the daily review or the monthly forecast runs, the self-heal
+    waits: side by side they would work on one stock twice (B-138). A review
+    that is caught up starts together with the app (SA-037)."""
+    import time
+    said = False
+    while background_owner.job_running("rl_daily_review", "rl_monthly_forecast"):
+        if not said:
+            logger.info("[startup] self-heal waits for the review or forecast that runs now")
+            said = True
+        time.sleep(30)
+
+
 def _self_heal_rl() -> None:
     """
     Check RL state for each ticker and fill in whatever is missing:
@@ -171,6 +184,7 @@ def _self_heal_rl() -> None:
         if ticker in _completed:
             logger.info("[startup] %s — already processed this cycle, skipping (checkpoint)", ticker)
             continue
+        _wait_for_the_review()
         try:
             store    = PredictionStore(ticker, sector=sector)
             cycle_id = store.current_cycle_id()
@@ -404,12 +418,13 @@ def _acquire_singleton_lock() -> bool:
 
 def _start_scheduler() -> None:
     """A new scheduler in this process: at start-up, at a takeover, and in
-    place of one that stopped. It counts from now, so no job runs twice."""
+    place of one that stopped. What fell due since the last one was well is
+    caught up or told; no due time starts twice (SA-037)."""
     global _scheduler_instance
     old, _scheduler_instance = _scheduler_instance, None
     if old is not None:
         old.stop()
-    _get_scheduler().start()
+    _get_scheduler().start(background_owner.gap())
 
 
 def _scheduler_state() -> str:
@@ -430,16 +445,17 @@ def _start_background_work(self_heal: bool) -> None:
     except Exception as exc:
         logger.warning("[startup] Holiday reload failed (non-fatal): %s", exc)
 
-    # RL self-heal (heavy — 9-agent pipeline per ticker), in a daemon thread so
-    # the server accepts requests immediately.
-    if self_heal:
-        threading.Thread(target=_self_heal_rl, name="rl-self-heal", daemon=True).start()
-        logger.info("[startup] RL self-heal thread started (runs in background)")
-
     try:
         _start_scheduler()
     except Exception as exc:
         logger.warning("[startup] Scheduler failed to start (non-fatal): %s", exc)
+
+    # RL self-heal (heavy — 9-agent pipeline per ticker), in a daemon thread so
+    # the server accepts requests immediately. After the scheduler: it waits for
+    # a review that is caught up, which must be running by then (SA-037).
+    if self_heal:
+        threading.Thread(target=_self_heal_rl, name="rl-self-heal", daemon=True).start()
+        logger.info("[startup] RL self-heal thread started (runs in background)")
 
     # Chat session TTL sweep (volume-backed store; only the owner sweeps so the
     # two workers don't race on it)

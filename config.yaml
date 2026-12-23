@@ -164,6 +164,11 @@ scheduler:
   alert_on_verdict_change: true
   alert_channels: ["console", "file"]
   score_history_max_rows: 90     # ~3 months daily
+  # SA-037: a job that fell due while the app was away (a deploy, a crash) runs once
+  # when it is back, if it never started and is inside its grace; else you are told.
+  catch_up:
+    enabled: true                # false: what was missed is not run and not told
+    also: [guest_book_daily, discovery_weekly]   # beside the critical jobs of ops.witness.checks
 
 chat:
   max_review_cycles: 0           # reviewer loop removed in 3-node pipeline redesign

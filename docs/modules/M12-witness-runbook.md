@@ -103,22 +103,21 @@ each with its status word.
   before a long outage. A paused check sends nothing.
 - **The next ping resumes it.** So pause after the last run you expect, and expect it back on its
   own when the job runs again.
-- **A deploy is not maintenance:** a deploy that lands across a job's time can skip that run (B-107;
-  SA-037 is the card that keeps deploys from dropping jobs). The witness telling you about it is
-  the point; do not pause for it.
+- **A deploy is not maintenance:** a job that falls due during a deploy runs late, once, or is not run and you
+  are told ([M1](M1-platform.md), section 5). The witness telling you about it is the point; do not pause for it.
 
 ## What the messages mean
 
 | Message | Means | First look |
 |---|---|---|
-| `<check> is DOWN`, no ping since its time | the job did not run: the app was down or redeploying, or the scheduler was not running | `/health`, Railway's deploy log, `GET /scheduler/status` |
+| `<check> is DOWN`, no ping since its time | the job did not run, or not yet: the app was down or redeploying, or the scheduler was not running | `/health`, Railway's deploy log, `GET /scheduler/status` |
 | `<check> is DOWN` after `start` | the run began and did not finish within the grace | the job's entry in `GET /scheduler/status`; the console archive |
 | `<check> is DOWN` with a `/fail` ping | the run finished `partial` or `failed`; the status word says why | `GET /scheduler/status` "last_runs"; `job_runs` |
 | `ops_status_green is DOWN` | at 06:30 the status was RED, could not be worked out, or the watchdog did not end (then `ops_watchdog` is DOWN too) | `python scripts/ops/fetch_status.py`, or the console archive's `ops status` line; [what each reason means](M12-status-runbook.md) |
 | `<check> is UP` | a ping arrived after DOWN: the job ran (late, or the next run passed) | nothing, if the reason for the DOWN is known |
 
 **Two messages for one late run** are expected: when a missed job runs later inside its misfire
-grace, or through SA-037's catch-up once that exists, its late `start` and result bring the check
+grace, or is caught up after a deploy, its late `start` and result bring the check
 UP again after it said DOWN. The DOWN was true (the job was late), the UP is the recovery.
 
 **Runs that send nothing:** a job not in `ops.witness.checks`, and a manual rerun of the daily

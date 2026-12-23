@@ -11,6 +11,7 @@ chapters:
         - {step: Boot, text: "A push to main redeploys. The server starts 2 web workers, and each runs the same start-up: the log, the self-checks and the holiday file."}
         - {step: Lock, text: "Both try to take one port on the machine. Worker A gets it and starts the self-heal and the scheduler. Worker B only answers requests, and looks every 5 s whether the port is free."}
         - {step: Self-heal, text: "After about 10 s, worker A makes this month's forecast for a stock that lacks one, then reviews each trading day of the month that has no review."}
+        - {step: Catch up, text: "A critical job that fell due while the app was away runs now, once, if it is not too late. Otherwise the owner is told."}
         - {step: Schedule, text: "At 16:30 worker A's scheduler starts the daily review job. Worker B has no scheduler, so the job runs once."}
         - {step: Record, text: "When the job returns, one row goes into the run history in telemetry.db, and the job's last run is written to a small file that either worker can read."}
     check:
@@ -21,7 +22,7 @@ chapters:
         a: At the next start. Settings are read once, when the program loads them.
         source: "loader.py::cfg · loader.py::load_yaml"
       - q: Which of these survive a redeploy, the scheduler's list of next run times or the data folder on the volume?
-        a: The volume's data folder survives. The scheduler keeps its jobs in memory, so a new process plans from the moment it starts.
+        a: The volume's data folder survives. The scheduler keeps its jobs in memory, so a new process builds the list again. What fell due in between it finds in the record on the volume.
         source: "scheduler.py::AutomobileScheduler · KT section 3"
   M1.1:
     why:
@@ -67,8 +68,8 @@ chapters:
           - [DDD, "failed: timeout", "no"]
     check:
       - q: A job's time passes while the app restarts. Is it run when the app comes back?
-        a: No. The new process has an empty job list and plans from the moment it starts, so no row is written either (story SA-037).
-        source: "scheduler.py::AutomobileScheduler"
+        a: A critical job is, once, if it never started and is not too late; otherwise the owner is told. A job that had started is never run again. Any other missed job waits for its next time.
+        source: "catch_up.py::plan · background_owner.py::gap"
       - q: What does the 16:30 job on a Tuesday review?
         a: The previous trading session, normally Monday. After a weekday holiday it reviews the last real session.
         source: "scheduler.py::_daily_review_job"
@@ -172,7 +173,7 @@ asked:
     q: Where does the app keep its state, and what is lost at a restart?
     passages:
       - {text: "State is on one Railway volume under data/: files per stock and per account, plus small SQLite databases. The volume survives a redeploy.", source: "KT section 3"}
-      - {text: "Lost at a restart: the scheduler's job list, the in-memory log view of each worker, the lock itself and every setting, which is read again at start.", source: "log_buffer.py::RingBufferHandler · server.py::_acquire_singleton_lock · scheduler.py::AutomobileScheduler · loader.py::load_yaml"}
+      - {text: "Lost at a restart: the scheduler's job list (built again from the code), the in-memory log view of each worker, the lock itself and every setting, which is read again at start.", source: "log_buffer.py::RingBufferHandler · server.py::_acquire_singleton_lock · scheduler.py::AutomobileScheduler · loader.py::load_yaml"}
   - id: m1-did-job-run
     at: M1
     q: How can I tell whether a scheduled job ran, and what it produced?
@@ -217,7 +218,7 @@ asked:
     q: What can the worker that loses the lock do?
     passages:
       - {text: "It serves requests only. It starts no scheduler and no self-heal, and it logs that another worker runs the background work.", source: "background_owner.py::BackgroundOwner.start"}
-      - {text: "It tries the lock again every 5 seconds. When the owner worker dies it gets the port, starts the jobs and tells the product's owner. A run that was cut, or was due in between, is not repeated.", source: "background_owner.py::BackgroundOwner.check · server.py::_start_background_work"}
+      - {text: "It tries the lock again every 5 seconds. When the owner worker dies it gets the port, starts the jobs and tells the product's owner. A run that was cut is not repeated. A critical job that fell due in between runs late, or the owner is told.", source: "background_owner.py::BackgroundOwner.check · server.py::_start_background_work · catch_up.py::plan"}
       - {text: "While the app is being stopped it takes nothing over.", source: "background_owner.py::BackgroundOwner.check"}
   - id: boot-ready
     at: M1.1
@@ -237,9 +238,16 @@ asked:
     at: M1.2
     q: A deploy lands at 16:29. Is the 16:30 review lost?
     passages:
-      - {text: "It can be. The scheduler keeps its jobs in memory, and a new process plans from the moment it starts, so a time that passed while no process ran is not run and not recorded.", source: "scheduler.py::AutomobileScheduler"}
-      - {text: "The grace period of each job only helps a late start inside a process that is still running, such as a busy pool.", source: "scheduler.py::AutomobileScheduler"}
-    note: Story SA-037 is the fix. This is why the project pushes only in a quiet window overnight.
+      - {text: "No, if the app is back within the job's hour of grace. Before the new scheduler starts, it reads from the owner's record until when the last one was seen running and when each job last started. The review fell due in that gap and never started, so it runs at once, once.", source: "catch_up.py::prepare · background_owner.py::gap"}
+      - {text: "Past the hour it is not run, and the owner gets one critical notice with its time and the reason.", source: "catch_up.py::tell · ops_alerts.py::alert_jobs_not_run"}
+    note: The twelve jobs this covers are the critical ones and two that decide buys. The rest wait for their next time.
+  - id: sched-missed-twice
+    at: M1.2
+    q: Could a job that is caught up run twice, or send a second brief?
+    passages:
+      - {text: "Each job notes its start in the record before it does anything, and a time that has started once is refused. So a run that a stop cut is never repeated, because it may have traded or sent.", source: "background_owner.py::job_started · job_runs.py::run_recorded"}
+      - {text: "A run by hand since then is looked for too. When the record or that search is in doubt, the job is not run.", source: "catch_up.py::plan · background_owner.py::gap"}
+    note: A run by hand that is still going when the app comes back cannot be seen.
   - id: sched-statuses
     at: M1.2
     q: What do ok, partial, failed and skipped_by_gate mean for a job?

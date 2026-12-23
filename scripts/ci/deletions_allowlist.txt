@@ -18,6 +18,7 @@ services/data/stores/chat_session_store.py | sweep_expired | sql-delete:chat_tur
 services/data/stores/score_store.py | ScoreStore.prune_old_records | sql-delete:score_history | 1 | kept | analyses beyond a stock's newest 90 are copied into score_history_archive in the same transaction
 
 # -- caches and derived values -------------------------------------------------
+core/ops/background_owner.py | BackgroundOwner._drop_record | unlink | 1 | cache | the owner's own state, only when a job's start could not be written to it: the stale copy would let the next owner run that job again; the next good write makes it anew from memory
 core/ops/error_backlog.py | refresh | sql-replace:error_backlog_cursor | 1 | cache | the backlog's reading position in app_logs, moved forward as it reads
 services/data/stores/atlas_store.py | remove_user_instrument | sql-delete:user_instruments | 1 | cache | a membership index row; atlas_etl rebuilds it from each portfolio.json, with a new added date
 services/data/stores/eod_store.py | EodStore.prune | unlink | 1 | cache | daily price files older than 550 sessions; NSE publishes them and fetch_day reads any day again

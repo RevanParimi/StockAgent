@@ -77,7 +77,7 @@ def test_a_scheduler_that_is_down_and_one_that_is_back_read_differently(sent):
     assert "No scheduled job starts." in down.headline and "rl_daily_review" in down.headline
     assert "restart the app" in down.next_step
     assert "runs again since 16:42 IST 23 Dec" in back.headline
-    assert "not repeated" in back.next_step
+    assert "due in between runs now or you are told" in back.next_step      # SA-037
 
 
 def test_a_long_outage_after_a_short_one_is_told_from_start_to_end(sent):

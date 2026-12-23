@@ -180,14 +180,17 @@ def _finish(job_id: str, started_at: str, scheduled_for: str | None, result: dic
 def run_recorded(job_id: str, func: Callable, *args: Any, trigger: Any = None,
                  grace_seconds: int | None = None, **kwargs: Any) -> Any:
     """Run one job and record its outcome. Returns what the job returned;
-    raises what the job raised, after recording it as failed."""
+    raises what the job raised, after recording it as failed. A run whose due
+    time has started before, or that comes while the app stops, is refused: no
+    hook, no row, None (SA-037, core/ops/background_owner.py)."""
     now = datetime.now(timezone.utc)
     started_at = now.isoformat()
     scheduled_for = None
     if trigger is not None:
         due = latest_fire_time(trigger, now, timedelta(seconds=(grace_seconds or 0) + 60))
         scheduled_for = due.isoformat() if due is not None else None
-    background_owner.job_started(job_id, started_at)
+    if not background_owner.job_started(job_id, started_at, scheduled_for):
+        return None
     try:
         _start(job_id)
         try:

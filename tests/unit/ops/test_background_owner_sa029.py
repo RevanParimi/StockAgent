@@ -444,7 +444,7 @@ def test_a_stopped_owner_does_not_write_over_the_next_ones_record(machine):
     first.owner.stop()
     first.dies()
     Worker(machine, deploy="d2", host="box-2").starts()
-    first.owner._job(REVIEW, None)                          # its last job ends late
+    first.owner._ended(REVIEW)                             # its last job ends late
     now = record()
     assert (now["deploy"], now["stopped_at"], now["second_owner_at"]) == ("d2", None, None)
 

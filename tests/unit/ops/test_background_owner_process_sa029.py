@@ -41,10 +41,10 @@ def _free_port() -> int:
 
 
 class App:
-    def __init__(self, folder: Path) -> None:
+    def __init__(self, folder: Path, **settings: str) -> None:
         self.folder, self.port = folder, _free_port()
         env = {**os.environ, "SINGLETON_LOCK_PORT": str(_free_port()),
-               "SA029_CHECK_SECONDS": str(CHECK_SECONDS), "PYTHONDONTWRITEBYTECODE": "1"}
+               "SA029_CHECK_SECONDS": str(CHECK_SECONDS), "PYTHONDONTWRITEBYTECODE": "1", **settings}
         self.log = open(folder / "app.log", "w", encoding="utf-8")
         self.process = subprocess.Popen(
             [sys.executable, "-m", "uvicorn", "tests.fixtures.background_owner_app:app",
@@ -89,8 +89,8 @@ def _until(check, seconds: float, what: str):
 
 
 @contextmanager
-def _running(folder: Path):
-    app = App(folder)
+def _running(folder: Path, **settings: str):
+    app = App(folder, **settings)
     try:
         assert len(app.workers(40)) == 2, "both workers answer"
         _until(lambda: len(app.ticks()) >= 2, 10, "the background work runs")

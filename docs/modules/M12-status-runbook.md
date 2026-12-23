@@ -45,13 +45,13 @@ The last lines are the reasons, worst first. No reason means GREEN.
 
 | The line starts with | Means | First look |
 |---|---|---|
-| `job X: was due ... and left no run` | no run on record 3 hours after its time: the app was down or redeploying, or the job hangs | `/health`; Railway's deploy log; `GET /scheduler/status` |
+| `job X: was due ... and left no run` | no run on record 3 hours after its time: the app was away for longer than the job may be late (you were told), or the job hangs | the log for `[catch_up]`; `/health`; Railway's deploy log; `GET /scheduler/status` |
 | `job X: no result yet` | a critical job's time has passed and it has not finished | wait; after 3 hours it turns RED |
 | `job X: due ... ended failed:` or `partial:` | it ran; the word says what was short | `GET /scheduler/status`, `last_runs` |
 | `job X: not scheduled` | its switch or its cron setting left it out | `config.yaml`; `FEEDBACK_CRON` |
 | `scheduled jobs: no sign of life` | no worker has shown for 2 minutes that it runs the jobs | `GET /ready`; Railway's log for `[background]`; if it stays, restart the app |
 | `scheduled jobs: the scheduler has stopped` | the worker is there, its scheduler is not; it tries again at least every 5 minutes | the log for `[background]` |
-| `scheduled jobs: the worker that ran them died` | another worker took over. A run that was cut is not repeated | the job it names; Railway's memory graph at that time |
+| `scheduled jobs: the worker that ran them died` | another worker took over. A run that was cut is not repeated; one that was due in between runs late, or you are told | the job it names; Railway's memory graph at that time |
 | `scheduled jobs: a second container` | two containers ran the jobs at once; trades may be doubled | the number of replicas in Railway (it must be 1); the day's transactions |
 | `scheduled jobs: starting`, `switched off` | a restart a moment ago; `SCHEDULER_ENABLED` is false | ask again in 2 minutes; the variable |
 | `source X: 0 of N calls worked` | nothing that source was asked for came back | the error's name; the provider's status page |
@@ -96,29 +96,75 @@ Until `OPS_READ_TOKEN` is set, only the owner's own session can read the route.
 **Rollback:** delete the variable (the token way closes), or set `ops.status_enabled: false` (the route
 answers 404 and the `ops_status_green` check is not pinged: pause it).
 
-## Railway's own health check: prepared, not switched on
+## What a push deploys, and when to push
+
+**Two settings of the Railway service, prepared and not switched on.** Both are in Railway → project
+**carefree-renewal** → **production** → **StockAgent** → **Settings**. There is no `railway.json`: Railway stops
+reading that file on 1 January 2027. A changed setting applies from the next deploy.
+
+### Watch paths: a push of documents alone does not deploy
+
+Today every push to `main` redeploys the app, also one that changes only documents. With this list under **Watch
+Paths**, a push that touches none of these deploys nothing:
+
+```watch-paths
+/Dockerfile
+/.dockerignore
+/requirements.txt
+/requirements.lock
+/config.yaml
+/config/**
+/core/**
+/services/**
+/src/backend/**
+/scripts/**
+/src/frontend/prototypes/**
+```
+
+It is what the Dockerfile copies, and the two files that change the build. A test
+(`tests/unit/ops/test_deploy_watch_paths_sa037.py`) fails when the Dockerfile copies something that is not on it. **Then
+change the setting in Railway too:** nothing else tells that a push of code did not go live.
+
+**Set it only after the deploy that carries SA-037.** Railway's pages do not say whether a push of several commits is judged
+by all of them or by the last. Ours often end with a commit of records only. So watch the first push that holds
+code and ends with documents: when it does not deploy, take the list out at once and redeploy by hand.
+
+**Rollback:** empty the list. Every push deploys again.
+
+### Health check: Railway asks `/ready` before it sends visitors
 
 Railway can ask `GET /ready` before it sends visitors to a new deploy. **It goes on asking afterwards** and
 restarts an app that fails repeatedly, so a slow answer during the 16:30 review could cut that day's
-trades. It stays off until a watch has shown that `/ready` answers 200 and fast through a whole review.
-Then this goes into `railway.json`, which Railway applies at the next push:
-
-```json
-{"$schema": "https://railway.com/railway.schema.json",
- "deploy": {"healthcheckPath": "/ready", "healthcheckTimeout": 300, "drainingSeconds": 30}}
-```
+trades. It stays off until a watch (`SA-029-W2`) has shown that `/ready` answers 200 and fast through a whole review.
+Then: **Healthcheck Path** `/ready`, **Healthcheck Timeout** 300 seconds, draining time 30 seconds.
 
 `/ready` answers 503 only for a worker that stops or cannot use `data/`; a lost scheduler never makes it
 503. The draining time lets open requests
 end; it does not save a running job, which a stop cuts at once. **Never raise the replicas above 1:** each container would run every job.
 
-**Rollback:** take the lines out and push.
+**Rollback:** empty the path.
+
+### When to push
+
+A deploy stops the app for some minutes; one took about 27. The catch-up makes a job late, not safe: **a job that runs when the
+stop comes is cut, and is not repeated.** So push when no job is running or about to start:
+
+| When (IST) | Push? |
+|---|---|
+| 00:10 to 06:20 | **yes**, but not on the 1st of the month, and on a Monday not 03:00 to 04:00 |
+| 06:20 to 09:30 | no: watchdog 06:30, IPO 08:00, pre-open check 08:45, brief 08:50 |
+| 16:00 to 22:30 | no: the 16:30 review, which trades, IPO 17:45 and 19:00, prices 19:00, the guest book 20:00 |
+| 22:30 to 00:10 | no: backup 23:30, audit 23:45. They work on the day they run, so they are not caught up after midnight |
+| Saturday 09:30 to 17:00, Sunday 17:30 to 21:00 | no: the discovery run; the weekly review and the watch report |
+
+`python scripts/ci/push_window.py` says whether it is open now. What a missed job does: [M1](M1-platform.md), section 5.
 
 ## Where it lives
 
 | What | Where |
 |---|---|
 | The report and its colours | `core/ops/status.py` |
+| What happens to a job that was missed | `services/scheduler/python/catch_up.py`; settings `scheduler.catch_up` |
 | Who runs the jobs, and the record it is read from | `core/ops/background_owner.py`, `data/ops/background_owner.json` |
 | The route, its 10-second copy and its limit of 30 calls a minute | `services/api/routes/ops_api.py` |
 | Who may read it | `services/api/auth.py`, `require_status_reader` |

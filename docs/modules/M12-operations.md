@@ -348,8 +348,8 @@ Size **[M]**: 30 Nov 0.11 MB gzipped (part of a day), 1 Dec 0.23, 2 Dec 0.40. **
 `Pandas4Warning`, are 71% on their own (B-94). Python warnings go to the archive and not to
 `app_logs` (`console_archive.py:393`).
 
-**What is lost at a redeploy** **[C]**: the live view's 1,000 records, and any job whose time falls
-while the app is down or restarting (section 5). The console beyond Railway's 30 days is no longer
+**What is lost at a redeploy** **[C]**: the live view's 1,000 records, a job that runs
+when the stop comes, and a job due meanwhile that is not caught up (section 5). The console beyond Railway's 30 days is no longer
 lost (LOG-1). **Not in `app_logs` by design:** the store's own warnings, so a failed write of a job
 run, a balance reading or the cost rollup shows in the console and its archive only
 (`log_store.py:779-780`). **Never written** to a store we keep: `print()`, uvicorn's
@@ -394,9 +394,9 @@ the console archive keeps it whole.
 | Crash, zero, partial, streak and credits alerts | as they happen | | sent-log; message |
 | Error backlog refresh | the 06:30 check, or an owner's read | | issues |
 
-"If missed" holds only while the app stays up: the job list lives in memory (`scheduler.py:174`,
-no job store), so a restart or redeploy across a job's time skips that day's run, with no
-`job_runs` row **[C][I]**.
+"If missed" holds across a restart or a redeploy too for `ops_watchdog` and `data_backup_nightly`, on the same day:
+`catch_up.py` runs them late, once, or you are told ([M1](M1-platform.md), section 5). The other jobs of this table
+are then skipped until their next time, with a WARNING and no `job_runs` row **[C]**.
 
 `scheduler.py:479-483`, `:511-515`, `:626-674`. The jobs run in one of the two web workers only
 (the lock, `server.py::_acquire_singleton_lock`); when that one dies the other takes them over within
@@ -436,10 +436,10 @@ the credits alert does (`ops_alerts.py::_last_reading`).
 
 | Failure | What tells you | What does not |
 |---|---|---|
-| The scheduler does not start, or its worker dies | one critical alert; `/ops/status`, RED while nobody runs the jobs, then AMBER for 24 h; the outside witness for a job that was missed | `/health` stays `ok`; a run that was cut or missed is not repeated (SA-037) |
+| The scheduler does not start, or its worker dies | one critical alert; `/ops/status`, RED while nobody runs the jobs, then AMBER for 24 h; the outside witness for a job that was missed | `/health` stays `ok`; a run that was cut is not repeated |
 | A job raises | `job_runs` `failed`; a critical alert | |
 | A job catches its error | `job_runs` `failed`; the backlog, for 2 days | no alert of its own (SA-034) |
-| A job does not run at all (a redeploy across its time, say) | the witness, for its ten jobs and once its key is set; else nothing until an output ages (backup: two nights) | the other jobs (SA-034) |
+| A job does not run at all (a redeploy across its time, say) | it runs late, once, while it may ([M1](M1-platform.md), section 5); if not, one critical notice; the witness, for its ten jobs and once its key is set | the jobs that are not caught up: a WARNING, then nothing until an output ages (SA-034) |
 | The watchdog itself fails | an ERROR line; no heartbeat on Sunday; the witness's `ops_watchdog` check, once its key is set | |
 | Healthchecks.io cannot be reached | a warning per dropped ping (`[witness]`) | its checks go DOWN, a false alarm about the jobs; when Healthchecks.io itself is down, no witness message that day |
 | A notice cannot be delivered | a console warning | watchdog notices are not retried (B-195); "delivered" means queued (B-173) |

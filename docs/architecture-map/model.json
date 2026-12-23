@@ -463,11 +463,12 @@
   },
   {
    "imports": [
+    "core/config/settings/__init__.py",
     "core/delivery/alerts.py",
     "core/utils/atomic_io.py",
     "services/data/stores/log_store.py"
    ],
-   "lines": 386,
+   "lines": 423,
    "owner": "M12.3",
    "path": "core/delivery/ops_alerts.py"
   },
@@ -668,7 +669,7 @@
     "services/data/stores/record_archive.py",
     "src/backend/shared/schemas/discovery.py"
    ],
-   "lines": 187,
+   "lines": 195,
    "owner": "M6.2",
    "path": "core/discovery/screen.py"
   },
@@ -1551,7 +1552,7 @@
    "imports": [
     "core/utils/atomic_io.py"
    ],
-   "lines": 471,
+   "lines": 578,
    "owner": "M1.1",
    "path": "core/ops/background_owner.py"
   },
@@ -2245,7 +2246,7 @@
     "services/data/stores/record_archive.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 793,
+   "lines": 798,
    "owner": "M5",
    "path": "core/portfolio/store.py"
   },
@@ -3058,7 +3059,7 @@
     "services/scheduler/python/review_runs.py",
     "services/scheduler/python/scheduler.py"
    ],
-   "lines": 677,
+   "lines": 693,
    "owner": "M1.1",
    "path": "services/api/server.py"
   },
@@ -3536,7 +3537,7 @@
     "services/data/stores/console_archive.py",
     "services/data/stores/source_health.py"
    ],
-   "lines": 906,
+   "lines": 918,
    "owner": "M12.5",
    "path": "services/data/stores/log_store.py"
   },
@@ -3609,6 +3610,20 @@
    "imports": [
     "core/config/settings/__init__.py",
     "core/delivery/ops_alerts.py",
+    "core/discovery/screen.py",
+    "core/ops/background_owner.py",
+    "core/portfolio/store.py",
+    "services/data/stores/log_store.py",
+    "services/scheduler/python/job_runs.py"
+   ],
+   "lines": 155,
+   "owner": "M1.2",
+   "path": "services/scheduler/python/catch_up.py"
+  },
+  {
+   "imports": [
+    "core/config/settings/__init__.py",
+    "core/delivery/ops_alerts.py",
     "core/events/feed.py",
     "core/intelligence/rl/nse_calendar.py",
     "core/intelligence/rl/workflows/daily_review.py",
@@ -3635,7 +3650,7 @@
     "core/ops/witness.py",
     "services/data/stores/job_outcomes.py"
    ],
-   "lines": 230,
+   "lines": 233,
    "owner": "M1.2",
    "path": "services/scheduler/python/job_runs.py"
   },
@@ -3680,6 +3695,7 @@
     "core/intelligence/rl/workflows/preopen_check.py",
     "core/intelligence/rl/workflows/review_outcomes.py",
     "core/ipo/deep_dive.py",
+    "core/ops/background_owner.py",
     "core/ops/provider_budget.py",
     "core/ops/status.py",
     "core/ops/watchdog/report.py",
@@ -3701,6 +3717,7 @@
     "services/data/stores/atlas_store.py",
     "services/data/stores/log_store.py",
     "services/data/stores/score_store.py",
+    "services/scheduler/python/catch_up.py",
     "services/scheduler/python/guest_book.py",
     "services/scheduler/python/job_runs.py",
     "services/scheduler/python/review_runs.py",
@@ -3708,7 +3725,7 @@
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/pipeline/no_analysis.py"
    ],
-   "lines": 2198,
+   "lines": 2218,
    "owner": "M1.2",
    "path": "services/scheduler/python/scheduler.py"
   },
@@ -4063,7 +4080,7 @@
    "imports": [
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 1305,
+   "lines": 1311,
    "owner": "M1.3",
    "path": "src/backend/shared/config/settings/base.py"
   },
@@ -5537,11 +5554,11 @@
                "then": true
               }
              ],
-             "text": "thread \"RL self-heal\" (starts after 10 s)"
+             "text": "thread \"RL self-heal\" (starts after 10 s; waits while a review or a forecast runs)"
             },
             {
              "children": [],
-             "text": "start the scheduler (M1.2)",
+             "text": "start the scheduler (M1.2), which first catches up what was missed",
              "then": true
             },
             {
@@ -5580,7 +5597,7 @@
              "children": [],
              "ends": true,
              "kind": "decision",
-             "text": "got it, so the owner died ─► reads the holidays again, then does what the primary\ndoes; the product's owner is told, with the job that was cut; a run that was cut,\nor due in between, is not repeated; from the second death in one deployment on,\nthe self-heal is left out"
+             "text": "got it, so the owner died ─► reads the holidays again, then does what the primary\ndoes; the product's owner is told, with the job that was cut, which is not repeated;\nfrom the second death in one deployment on, the self-heal is left out"
             },
             {
              "children": [],
@@ -5633,6 +5650,8 @@
     {
      "code": [
       "services/scheduler/python/scheduler.py::AutomobileScheduler",
+      "services/scheduler/python/catch_up.py::plan",
+      "services/scheduler/python/catch_up.py::prepare",
       "services/scheduler/python/job_runs.py::run_recorded",
       "services/scheduler/python/review_runs.py::record_manual_reviews",
       "services/data/stores/job_outcomes.py::record_job_run",
@@ -5641,6 +5660,8 @@
      ],
      "config": [
       "scheduler.enabled",
+      "scheduler.catch_up.enabled",
+      "scheduler.catch_up.also",
       "scheduler.feedback_cron",
       "rl.scheduler_max_workers"
      ],
@@ -5648,6 +5669,7 @@
       "services/scheduler/__init__.py",
       "services/scheduler/python/__init__.py",
       "services/scheduler/python/scheduler.py",
+      "services/scheduler/python/catch_up.py",
       "services/scheduler/python/job_runs.py",
       "services/scheduler/python/review_runs.py",
       "services/scheduler/run_schedule.py",
@@ -5720,6 +5742,54 @@
         {
          "children": [
           {
+           "children": [],
+           "text": "the gap = from the last time a scheduler was seen running (the owner's record) to now"
+          },
+          {
+           "children": [],
+           "ends": true,
+           "kind": "decision",
+           "text": "no such record, or one that cannot be read whole ─► nothing is caught up"
+          },
+          {
+           "children": [
+            {
+             "children": [],
+             "ends": true,
+             "kind": "decision",
+             "text": "it started ─► never again: it may have traded or sent (cut by a stop ─► told)"
+            },
+            {
+             "children": [],
+             "ends": true,
+             "kind": "decision",
+             "text": "not one of the 10 critical jobs, guest_book_daily or discovery_weekly ─► a log line"
+            },
+            {
+             "children": [],
+             "ends": true,
+             "kind": "decision",
+             "text": "too late (past its grace), another day, or run by hand since ─► not run, told"
+            },
+            {
+             "children": [],
+             "kind": "end",
+             "text": "else it runs now, once, as a late run of its due time",
+             "then": true
+            }
+           ],
+           "text": "each job's last due time in the gap"
+          },
+          {
+           "children": [],
+           "text": "every start: noted in the record first; a due time that has started, or a start while\nthe app stops ─► refused"
+          }
+         ],
+         "text": "What fell due while no scheduler ran (a deploy, a takeover, a stop), looked at once at start"
+        },
+        {
+         "children": [
+          {
            "children": [
             {
              "children": [],
@@ -5758,7 +5828,7 @@
            "text": "a job crashes ─► error listener ─► one critical alert to the owner"
           }
          ],
-         "text": "Each run's outcome (one contract, 27 job ids)"
+         "text": "Each run's outcome (one contract, 28 job ids)"
         },
         {
          "children": [],
@@ -5879,6 +5949,7 @@
       "services/data/stores/job_outcomes.py",
       "services/scheduler/__init__.py",
       "services/scheduler/python/__init__.py",
+      "services/scheduler/python/catch_up.py",
       "services/scheduler/python/job_runs.py",
       "services/scheduler/python/review_runs.py",
       "services/scheduler/python/scheduler.py",
@@ -11088,6 +11159,7 @@
       "core/delivery/ops_alerts.py::alert_job_crashed",
       "core/delivery/ops_alerts.py::alert_llm_credits",
       "core/delivery/ops_alerts.py::alert_background_lost",
+      "core/delivery/ops_alerts.py::alert_jobs_not_run",
       "core/ops/provider_budget.py::run_budget_read",
       "core/ops/provider_budget.py::run_serper_read",
       "core/ops/provider_budget.py::budget_status",
@@ -11133,6 +11205,10 @@
       {
        "children": [],
        "text": "the worker that ran the jobs died, or its scheduler stopped (M1.1) ─► one critical\nalert naming the job that was cut; deaths 1, 2 and 3 of a day are told apart"
+      },
+      {
+       "children": [],
+       "text": "a critical job fell due while the app was away and is not caught up, or a stop cut it\n(M1.2) ─► one critical alert, one a day for each job"
       },
       {
        "children": [
@@ -12300,8 +12376,8 @@
   ]
  },
  "stamp": {
-  "commit": "82d04d7c944bcb4fe681784f13f21c96293af48f",
-  "uncommitted_code": false
+  "commit": "28e38181de4d82428627cb2163156defcb24f9b2",
+  "uncommitted_code": true
  },
  "stores": [
   {
@@ -12886,7 +12962,7 @@
    "code": [
     "core/ops/background_owner.py::read_record"
    ],
-   "holds": "which web worker runs the background work, its last sign of life, the jobs running now and the last 20 losses",
+   "holds": "which web worker runs the background work, its last sign of life, the jobs running now, the last 20 losses, each job's last start and until when the scheduler was seen running",
    "id": "S.background",
    "name": "Background owner's record",
    "path": "data/ops/background_owner.json",
@@ -13744,6 +13820,21 @@
    "default_source": "config.yaml",
    "env": null,
    "key": "rl.weight_penalty_hit_rate"
+  },
+  {
+   "default": [
+    "guest_book_daily",
+    "discovery_weekly"
+   ],
+   "default_source": "config.yaml",
+   "env": null,
+   "key": "scheduler.catch_up.also"
+  },
+  {
+   "default": true,
+   "default_source": "config.yaml",
+   "env": "SCHEDULER_CATCH_UP_ENABLED",
+   "key": "scheduler.catch_up.enabled"
   },
   {
    "default": false,

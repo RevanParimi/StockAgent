@@ -27,16 +27,23 @@ Rules, each with a test:
 - **Nothing is taken over while the app stops.** A stop reaches both workers at
   once, but a worker with an open connection goes on after the owner is gone.
   The stop signals are therefore noted here before uvicorn's own handler runs.
-- **A job is never run again.** The new scheduler counts from now. What was due
-  while nobody owned the lock, and a run that was cut, are told, not repeated
-  (catching up is SA-037's).
+- **One due time starts once** (SA-037). Each job says so here before it does
+  anything (`job_started`), and is refused when that due time has started
+  before, in this process or in an earlier owner's. So a run that was cut is
+  never repeated: it may have traded.
+- **Nothing starts once the app was asked to stop.** It would be cut within a
+  second and could never run again; refused, it is a missed run, which the next
+  owner starts or tells (services/scheduler/python/catch_up.py).
+- **A gap that is not known for sure is no gap** (`gap`): no record, one that
+  cannot be read whole, or our own not written. Then nothing is caught up.
 - **After a second death in one deployment the self-heal is left out**, so a
   stock whose analysis kills the process cannot kill the workers in turn.
 
 The record (`RECORD_PATH`) says who owns the work, when it last gave a sign of
-life, what runs now and what was lost. It is how the other worker, `GET /ready`
-and `GET /ops/status` know; it decides nothing. A heartbeat alone takes nothing
-over: only the lock does.
+life, what runs now, what was lost, when each job last started (`started`) and
+until when the scheduler was seen well (`well_until`). It is how the other
+worker, `GET /ready` and `GET /ops/status` know, and what the catch-up decides
+from. A heartbeat alone takes nothing over: only the lock does.
 
 One container only. The port is this machine's, so a second container would run
 every job a second time. That is detected (`second_owner_at`), not prevented.
@@ -50,6 +57,7 @@ import signal
 import socket
 import threading
 import time
+from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable
@@ -66,6 +74,8 @@ STALE_SECONDS = 120.0                   # a record older than this shows no livi
 RETRY_SECONDS = (5.0, 30.0, 60.0, 300.0)    # waits between tries to restart the scheduler
 SETTLED_SECONDS = 300.0                 # a scheduler that ran this long is well again
 KEEP_LOSSES = 20
+# What was due this shortly before a good look may not have started yet.
+START_MARGIN = timedelta(seconds=60)
 
 # What a scheduler can be, as the server tells it.
 RUNNING, STOPPED, OFF = "running", "stopped", "off"
@@ -149,17 +159,41 @@ def recent_losses(record: dict | None, now: datetime, within: timedelta) -> list
 # The jobs tell what runs (services/scheduler/python/job_runs.py)
 # ---------------------------------------------------------------------------
 
-def job_started(job_id: str, started_at: str) -> None:
-    """Note a job's start in the record, at once. Nothing happens in a process
-    that does not own the background work. Never raises."""
-    if _here is not None:
-        _here._job(job_id, started_at)
+def job_started(job_id: str, started_at: str, scheduled_for: str | None = None) -> bool:
+    """May this run start? True notes its start in the record, at once; False
+    when the due time it belongs to (`scheduled_for`; None: a run no due time
+    explains) has started before, or the app is stopping. Always True in a
+    process that does not own the background work. Never raises."""
+    return _here is None or _here._may_start(job_id, started_at, scheduled_for)
 
 
 def job_ended(job_id: str) -> None:
     """Note its end, however it ended. Never raises."""
     if _here is not None:
-        _here._job(job_id, None)
+        _here._ended(job_id)
+
+
+def job_running(*job_ids: str) -> bool:
+    """Does one of these jobs run now, in this process?"""
+    return _here is not None and _here._runs(job_ids)
+
+
+# ---------------------------------------------------------------------------
+# What was missed (services/scheduler/python/catch_up.py)
+# ---------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class Gap:
+    """The time in which no scheduler is known to have run, up to now."""
+    since: datetime
+    started: dict[str, datetime]        # job id: the start of its last run, whoever ran it
+    cut: dict[str, datetime]            # job id: the start of a run that a stop cut
+
+
+def gap() -> Gap | None:
+    """The gap behind this process's scheduler, or None when it is not known
+    for sure: then nothing may be caught up."""
+    return None if _here is None else _here._gap()
 
 
 # ---------------------------------------------------------------------------
@@ -202,6 +236,10 @@ class BackgroundOwner:
         self._stopped_at: str | None = None
         self._second_owner_at: str | None = None
         self._jobs: dict[str, str] = {}
+        self._started: dict[str, str] = {}      # each job's last start, from owner to owner
+        self._well_until = _utc_now()
+        self._gap_known = False
+        self._cut: dict[str, str] = {}
         self._losses: list[dict] = []
         self._write_failed = False
 
@@ -315,6 +353,7 @@ class BackgroundOwner:
         self._losses = [x for x in kept if isinstance(x, dict)] if isinstance(kept, list) else []
         if loss:
             self._lost(loss)
+        self._inherit(left, told=loss is not None)
         self._since = _utc_now().isoformat()
         self.is_owner, _here = True, self
         self._write()
@@ -332,6 +371,26 @@ class BackgroundOwner:
         self._write()
         if loss:
             self._say({**self._notice(loss), "count": deaths})
+
+    def _inherit(self, left: dict, *, told: bool) -> None:
+        """Take over when each job last started and until when the scheduler was
+        well: the gap this owner has behind it. When either cannot be read, the
+        gap is unknown, and nothing before this moment may look missed later:
+        the starts that would say otherwise are gone."""
+        started, until = left.get("started"), time_of(left.get("well_until"))
+        whole = until is not None and isinstance(started, dict) \
+            and all(time_of(at) for at in started.values())
+        if whole:
+            self._well_until = until
+            self._started = {str(job): str(at) for job, at in started.items()}
+            if not told and isinstance(left.get("jobs"), dict):     # a death's message names them
+                self._cut = {str(job): str(at) for job, at in left["jobs"].items() if time_of(at)}
+        else:
+            self._well_until = _utc_now()
+            logger.log(logging.WARNING if left else logging.INFO,
+                       "[background] no record says until when the jobs ran; what was due before "
+                       "now is neither caught up nor told")
+        self._gap_known = whole
 
     def _ours(self, record: dict) -> bool:
         """Was it written in this deployment? Off Railway: on this machine."""
@@ -361,10 +420,11 @@ class BackgroundOwner:
         return FAILED if state == STOPPED else state
 
     def _look_after_scheduler(self) -> None:
-        now, before = self._clock(), self._scheduler
+        now, before, seen = self._clock(), self._scheduler, _utc_now()
         self._scheduler = self._word()
         if self._scheduler != FAILED:
             self._down = False
+            self._seen_well(seen)
             if self._well_since is None:
                 self._well_since = now
             elif self._tries and now - self._well_since >= SETTLED_SECONDS:
@@ -398,6 +458,22 @@ class BackgroundOwner:
             self._down_told = True
             self._say({**self._notice(loss), "back": False, "told_down": False})
 
+    def _seen_well(self, seen: datetime) -> None:
+        """At `seen` the scheduler ran, or was switched off: nothing that was
+        due before is missed. It never goes back: into a time the switch was
+        off, or into one whose starts are not known."""
+        until = seen if self._scheduler == OFF else seen - START_MARGIN
+        with self._record_lock:
+            self._well_until = max(self._well_until, until)
+            self._gap_known, self._cut = True, {}
+
+    def _gap(self) -> Gap | None:
+        with self._record_lock:
+            if not self._gap_known or self._write_failed:
+                return None
+            return Gap(self._well_until, {job: time_of(at) for job, at in self._started.items()},
+                       {job: time_of(at) for job, at in self._cut.items()})
+
     # -- the record ----------------------------------------------------------------
 
     def _lost(self, loss: dict) -> None:
@@ -423,16 +499,37 @@ class BackgroundOwner:
         except Exception as exc:
             logger.warning("[background] the loss was not told (non-fatal): %s", exc)
 
-    def _job(self, job_id: str, started_at: str | None) -> None:
+    def _may_start(self, job_id: str, started_at: str, scheduled_for: str | None) -> bool:
+        """Checked and noted under one lock: of two that ask for one due time,
+        one starts."""
+        due, refused = time_of(scheduled_for), ""
         with self._record_lock:
-            if started_at is None:
-                self._jobs.pop(job_id, None)
+            last = time_of(self._started.get(job_id))
+            if due is not None and last is not None and last >= due:
+                refused = f"its run of {scheduled_for} started before, at {last.isoformat()}"
+            elif self.stopping:
+                refused = "the app is stopping"
             else:
-                self._jobs[job_id] = started_at
+                self._jobs[job_id] = self._started[job_id] = started_at
+        if refused:
+            logger.warning("[background] %s is not started: %s", job_id, refused)
+            return False
+        self._write(a_start=True)
+        return True
+
+    def _ended(self, job_id: str) -> None:
+        with self._record_lock:
+            self._jobs.pop(job_id, None)
         self._write()
 
-    def _write(self) -> None:
-        """Write the record. A failed write is said once and stops nothing."""
+    def _runs(self, job_ids: tuple[str, ...]) -> bool:
+        with self._record_lock:
+            return any(job in self._jobs for job in job_ids)
+
+    def _write(self, *, a_start: bool = False) -> None:
+        """Write the record. A failed write is said once and stops nothing. When
+        it would have noted a job's start, the old record goes too: it would tell
+        the next owner that the job is still due."""
         with self._record_lock:
             self._next_beat = self._clock() + self._beat_seconds
             try:
@@ -443,12 +540,22 @@ class BackgroundOwner:
                     "schema": 1, "pid": os.getpid(), "host": self._host, "deploy": self._deploy,
                     "since": self._since, "beat_at": beat, "scheduler": self._scheduler,
                     "jobs": dict(self._jobs), "losses": self._losses,
+                    "started": dict(self._started), "well_until": self._well_until.isoformat(),
                     "second_owner_at": self._second_owner_at, "stopped_at": self._stopped_at})
                 self._beat_at, self._write_failed = beat, False     # only now is the record ours
             except Exception as exc:
                 if not self._write_failed:
                     logger.error("[background] the owner's record was not written: %s", exc)
                 self._write_failed = True
+                if a_start:
+                    self._drop_record()
+
+    @staticmethod
+    def _drop_record() -> None:
+        try:
+            RECORD_PATH.unlink(missing_ok=True)
+        except OSError as exc:
+            logger.error("[background] nor could the old record be removed: %s", exc)
 
     def _another_wrote(self) -> bool:
         """Did someone else write the record after we did? On this machine the
@@ -465,7 +572,7 @@ class BackgroundOwner:
         return True
 
 
-__all__ = ["BEAT_SECONDS", "BackgroundOwner", "CHECK_SECONDS", "FAILED", "OFF", "OWNER_DIED",
+__all__ = ["BEAT_SECONDS", "BackgroundOwner", "CHECK_SECONDS", "FAILED", "Gap", "OFF", "OWNER_DIED",
            "RECORD_PATH", "RUNNING", "SCHEDULER_STOPPED", "STALE", "STALE_SECONDS", "STARTING",
-           "STOPPED", "bind_lock", "booting", "job_ended", "job_started", "read_record",
-           "recent_losses", "state_of", "time_of"]
+           "STOPPED", "bind_lock", "booting", "gap", "job_ended", "job_running", "job_started",
+           "read_record", "recent_losses", "state_of", "time_of"]

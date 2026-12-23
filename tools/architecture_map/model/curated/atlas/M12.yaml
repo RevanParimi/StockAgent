@@ -247,7 +247,8 @@ asked:
     at: M12
     q: What if the app is being redeployed at a job's time?
     passages:
-      - {text: "That day's run is missed: the list of jobs is held in memory, and a restart does not run what was due while it was down.", source: "services/scheduler/python/scheduler.py::_build_scheduler · KT section 9"}
+      - {text: "A critical job runs once when the app is back, if it never started and is not too late. If it is, the owner gets one critical notice. A job that was running when the app stopped is never repeated.", source: "services/scheduler/python/catch_up.py::plan · core/delivery/ops_alerts.py::alert_jobs_not_run · KT section 9"}
+      - {text: "The other jobs wait for their next time, with a warning in the log.", source: "services/scheduler/python/catch_up.py::tell"}
   - id: m12-trade
     at: M12
     q: Can operations stop a trade?

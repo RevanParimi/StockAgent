@@ -722,9 +722,10 @@ no-op and delivery sends inline.
   `role_bench.py` (one model per role, on our own data) and `tier_replay.py`
   (each tier's own calls on stored data, today's model against a new one).
 - **Deploy** — `Dockerfile`, `docker-compose.yml`, Railway. Every push
-  redeploys.
+  redeploys. A critical job that falls due meanwhile runs once when the app is
+  back, or the owner is told (`services/scheduler/python/catch_up.py`).
 
-**Planned:** durable outcomes for every job, deploy-safe scheduling,
+**Planned:** durable outcomes for every job,
 source-health records, silent-degradation checks, credit alerts, a status
 fetcher and an outside witness (KT section 11).
 

@@ -301,8 +301,17 @@ def _background_lost(tmp_path, monkeypatch):
         "at": "2026-10-13T05:12:00+00:00"})
 
 
+def _jobs_not_run(tmp_path, monkeypatch):
+    """SA-037: a critical job that fell due in a deploy and is too late to run."""
+    from core.delivery import ops_alerts
+    monkeypatch.setattr(ops_alerts, "_dispatch", lambda send, name="": send())
+    ops_alerts.alert_jobs_not_run(
+        [{"job": "morning_brief", "due": "2026-10-13T02:30:00+00:00", "why": "it is too late"}], {})
+
+
 OPERATOR_CALLERS = {
     "background work lost": _background_lost,
+    "scheduled job not run": _jobs_not_run,
     "production watch report": _production_watch_report,
     "provider balance low": _provider_budget_low,
     "search credits low": _serper_balance_low,

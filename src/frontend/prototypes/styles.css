@@ -600,3 +600,41 @@ button { font-family: inherit; cursor: pointer; }
   .pf-cmp-seg button { min-width: 44px; padding: 0 10px; }
   .pf-kvs { padding: 6px 16px 14px; }
 }
+
+/* ── PR-020: the record on one page ─────────────────────────────────────────────── */
+.rec-page { max-width: 900px; margin: 0 auto; padding: var(--main-py) var(--main-px) 96px; }
+.rec-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; margin-bottom: 14px; }
+.rec-btn { min-height: 40px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border-strong);
+  background: var(--bg-surface); color: var(--ink-1); font-size: 13px; font-weight: 700; cursor: pointer; }
+.rec-head { margin-bottom: 16px; }
+.rec-head h1 { font-size: 28px; font-weight: 800; letter-spacing: -.02em; margin: 6px 0; }
+.rec-head p { font-size: 13px; color: var(--ink-2); line-height: 1.55; margin: 0 0 4px; }
+.rec-section { padding: 16px 20px; margin-bottom: 16px; min-width: 0; }
+.rec-section h2 { font-size: 16px; font-weight: 800; margin: 0 0 6px; }
+.rec-section h3 { font-size: 13px; font-weight: 700; margin: 14px 0 6px; }
+.rec-note { font-size: 12.5px; color: var(--ink-2); line-height: 1.55; margin: 0 0 8px; }
+.rec-line { font-size: 13.5px; line-height: 1.6; margin: 0 0 8px; }
+.rec-scroll { overflow-x: auto; }
+.rec-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.rec-table th, .rec-table td { padding: 7px 8px; border-bottom: 1px solid var(--border); text-align: right; vertical-align: top; }
+.rec-table thead th { font-size: 11px; color: var(--ink-2); font-weight: 700; }
+.rec-table th:first-child { text-align: left; padding-left: 0; }
+.rec-table tbody th { font-weight: 700; }
+.rec-table tbody th small { display: block; font-weight: 500; font-size: 11px; color: var(--ink-2); }
+.rec-parts { margin: 0 0 8px; padding-left: 18px; font-size: 13.5px; line-height: 1.6; }
+.rec-positions { list-style: none; margin: 0; padding: 0; }
+.rec-positions li { padding: 8px 0; border-bottom: 1px solid var(--border); }
+.rec-pos-top { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; align-items: baseline; }
+.rec-positions p { margin: 3px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+@media (max-width: 767px) { .rec-section { padding: 14px 14px; } }
+@media print {
+  :root, [data-theme="dark"] { --bg-base: #fff; --bg-surface: #fff; --bg-elevated: #fff; --bg-tinted: #fff;
+    --ink-1: #000; --ink-2: #222; --ink-3: #555; --border: #bbb; --border-strong: #999; }
+  body { background: #fff; }
+  header:not(.rec-head), .mobile-bottom-nav, .mobile-menu, .sa-orb-button, .chat-overlay, .rec-actions { display: none !important; }
+  .rec-page { max-width: none; padding: 0; }
+  .rec-section { box-shadow: none; }
+  .rec-table tr, .rec-positions li, .rec-parts li { break-inside: avoid; }
+  .rec-section h2 { break-after: avoid; }
+  .rec-scroll { overflow: visible; }
+}

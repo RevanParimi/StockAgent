@@ -22,10 +22,10 @@ from __future__ import annotations
 
 import logging
 from calendar import monthrange
-from datetime import date
+from datetime import date, timedelta
 from typing import Callable, Iterable
 
-from core.audit.ideas import conviction_line, idea_block, idea_line
+from core.audit.ideas import MIN_N, TOO_FEW, conviction_line, idea_block, idea_line
 from core.portfolio import costs, explain, loss_limit, parking, plain_words, results
 
 logger = logging.getLogger(__name__)
@@ -51,12 +51,20 @@ def _months(first: date, last: date) -> list[tuple[date, date]]:
 
 
 def _money(points: list[dict], flows, close_on, *, start: date | None, end: date) -> dict:
-    """results.vs_nifty over [start, end]. With no valuation before `start` the
-    money starts at the first deposit, and the figure says so."""
+    """results.vs_nifty over [start, end], with `n`, the valuations after the one
+    it starts from. With no valuation before `start` the money starts at the
+    first deposit, and the figure says so."""
     out = results.vs_nifty(points, close_on, end=end, start=start, flows=flows)
     if start is not None and out.get("reason") == "younger":
+        start = None
         out = results.vs_nifty(points, close_on, end=end, flows=flows)
-    return out
+    if out["available"]:
+        after = results._day(out["from"])
+    else:
+        after = start - timedelta(days=1) if start else None
+    n = sum(1 for p in results._value_points(points)
+            if (after is None or p["_day"] > after) and p["_day"] <= end)
+    return {**out, "n": n}
 
 
 def _worst(points: list[dict], txns: list, stock_close_on) -> dict:
@@ -154,7 +162,7 @@ def build_record(*, txns: Iterable, points: Iterable[dict], audit_rows: Iterable
     start = record_from or first_deposit or (valued[0]["_day"] if valued else today)
     last_valuation = valued[-1]["_day"] if valued else None
 
-    money: dict = {"since_first_deposit": results.vs_nifty(points, close_on, end=today, flows=flows),
+    money: dict = {"since_first_deposit": _money(points, flows, close_on, start=None, end=today),
                    "period": _money(points, flows, close_on, start=start, end=today),
                    "months": []}
     if last_valuation is not None and last_valuation >= start:
@@ -193,6 +201,9 @@ def build_record(*, txns: Iterable, points: Iterable[dict], audit_rows: Iterable
 
     return results._rounded({
         "paper": True,
+        # Below this many valuations or closed trades the screen says so.
+        "min_n": MIN_N,
+        "too_few": TOO_FEW,
         "from": start.isoformat(),
         "to": today.isoformat(),
         "valued_to": last_valuation.isoformat() if last_valuation else None,

@@ -1,9 +1,9 @@
-# Current handoff - 2026-12-23 (PR-044 and MODEL-1 accepted, push pending; heavy work first until 24 Dec 06:30; SA-029 in progress)
+# Current handoff - 2026-12-23 (PR-044 and MODEL-1 accepted, push pending; heavy work first until 24 Dec 06:30; SA-029 needs review)
 
 ## Now
 
-- **SA-029 in progress** (decision path; [receipt](evidence/SA-029-implementation.md), [resume](evidence/SA-029-resume.md)): the takeover is
-  built, documented and parked on `story/SA-029` (`6343e2f9`); **suite, self-review are owed**. If the worker that
+- **SA-029: fresh review next** (decision path; [receipt](evidence/SA-029-implementation.md), [resume](evidence/SA-029-resume.md)): the takeover is
+  built and tested on `story/SA-029` (`3b010ad7`), not on main. If the worker that
   runs the jobs dies, the other will take over in seconds and you are told. Railway's healthcheck stays off.
 - **HARNESS-29 done** ([receipt](evidence/HARNESS-29.md)): several autopilots at once: not yet.
 - **MODEL-1 accepted** (23 Dec; [review](evidence/MODEL-1-review.md)), merged as `0dbd8644`, **push pending**: the chat, pre-open check, brief,

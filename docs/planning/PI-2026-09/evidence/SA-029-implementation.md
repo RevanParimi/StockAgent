@@ -1,6 +1,6 @@
 # SA-029 — implementation receipt
 
-Card: [SA-029](../stories/SA-029.md). Status: **in progress; parts A to G are written and parked; the suite, `proof` and the self-review are not done**.
+Card: [SA-029](../stories/SA-029.md). Status: **review required** (`story/SA-029`, `3b010ad7`); see "Phase 6".
 Phase 1: autopilot `1223-1617-p4`, 23 Dec 2026, Opus 5.6, handed over at its context budget. Base `933e71e3`.
 
 ## Lane
@@ -279,3 +279,44 @@ tests were left to the suite.
    after the first deploy that carries it and again after the next one. Pass: PID 1 is uvicorn; `/ready` says 200 `ready`, `running`; the record's beat is
    under 2 minutes old and `losses` is empty; the next deploy's old container logs `[shutdown] Clean shutdown complete` and leaves `stopped_at`. A second
    watch, before Railway's health check may go on: `/ready` every 10 s from 16:25 to 17:15 IST on a trading day, every answer 200 and under 2 s.
+
+## Phase 6: self-review, suite, proof (autopilot `1223-1708-p9`, 23 Dec 2026, Opus 5.6). Ready for the fresh review
+
+`story/SA-029`, `3b010ad7`, with main `dc081e12` merged in. Six sessions built it; this one read the whole diff (code, tests, documents,
+curated map; the generated pages only through their guards).
+
+**Found and fixed** (each test seen red first)
+
+1. **A false "second container".** The record counted as ours before it was written, so when the disk refused the first write at a
+   takeover, the next write found the dead owner's record and reported a second container (RED for 24 h). `background_owner.py::_write`;
+   `test_a_first_write_that_failed_makes_no_second_container`.
+2. **"Runs again" could be swallowed.** Alerts go out once a day and kind; on a day with an earlier short outage, the end of a long one was not
+   told, though its first message promises it. It has a kind of its own now (`scheduler_back_as_told`).
+3. **Tests.** `test_a_killed_owner_...` failed once in this phase. Its log was not kept, so the cause is an inference: it took 30
+   answers in a row as "both workers", and measured, 11 of 180 such samples saw only one. Both process tests now ask until both have answered:
+   18 of 18 runs passed, six at a time. Still red with the lock not tried again, and with the stop signal not noted. Also a time limit of 0.15 s
+   loosened, and one test no longer undoes the suite's own protections.
+
+**The two questions of "Phase 5"**
+
+- *Does a takeover's self-heal meet a review the dead worker cut?* It cannot run beside it: the lock is free only once that process is gone.
+  It skips every stock in the month's checkpoint; for the others it reviews missing days before today, the day the 16:30 run reviews included, so
+  it can finish what was cut. A stock cut between its writes can be learned from twice (B-138). That was so before: uvicorn's replacement ran the same
+  self-heal. (Read in the code, not run.) **B-138's trigger, "SA-029 is built", is met at acceptance:** the reviewer notes it there.
+- *Do the documents say more than the code does?* No such place found. One row of `M12-operations.md` changed with fix 2.
+
+**Known, left as it is:** if a takeover's own scheduler does not start, the message still says "Jobs run again from now on"; the scheduler's own
+message follows (when it is back, or at the second failed try, about 5 s after the first).
+
+**Checks on `3b010ad7`**
+
+- Full suite, `scripts/ci/guarded_suite.py`: PASS, exit 0 (17:16 to 17:58 IST). Main step 11,278 passed, 5 skipped, 1 expected failure, 949 s; browser step 62 passed, 1,604 s; peak anon 2,011 MB.
+- `autopilot.sh proof main..HEAD`: "proven SA-029: fails without the change, passes with it (323 passed)"; 0 not proven.
+- Broad-except, deletions, KT documents, resume and handoff guards: OK. The map was generated again.
+
+**Manifest:** 40 files, `git diff --name-status dc081e12 3b010ad7`; tree `d01a49f07c50`.
+**Digest:** `git diff dc081e12 3b010ad7 | sha256sum` =
+`d880bc406b94f55e02deec4a31f1c9ad9a5a4ac1ee9bc7756ab62c00179f0801`.
+
+**For the reviewer:** at acceptance, KT section 12's row, the watch `SA-029-W1` ("Phase 5", "Still to do", point 4), the second watch before
+Railway's health check, and B-138.

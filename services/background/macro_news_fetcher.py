@@ -40,6 +40,7 @@ from zoneinfo import ZoneInfo
 
 import requests
 
+from services.clients import request_attempts
 from services.data.fetchers.serper_errors import log_serper_failure
 from services.data.stores.source_health import record_source_result
 
@@ -246,8 +247,8 @@ class MacroNewsFetcher:
                 logger.debug("[MacroFetcher] No Serper key configured — skipping")
                 return []
 
-            resp = requests.post(
-                _SERPER_NEWS_URL,
+            resp = request_attempts.sent(
+                "search", requests.post, _SERPER_NEWS_URL,
                 headers={"X-API-KEY": key, "Content-Type": "application/json"},
                 json={"q": query, "num": 5, "gl": "in", "hl": "en"},
                 timeout=_TIMEOUT,
@@ -287,8 +288,8 @@ class MacroNewsFetcher:
                 logger.debug("[MacroFetcher] NEWSAPI_KEY not set — skipping top-headlines")
                 return []
 
-            resp = requests.get(
-                _NEWSAPI_URL,
+            resp = request_attempts.sent(
+                "search", requests.get, _NEWSAPI_URL,
                 params={
                     "country":  "in",
                     "category": "business",

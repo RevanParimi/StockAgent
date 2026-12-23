@@ -76,6 +76,7 @@ from urllib.parse import urljoin, urlsplit
 import requests
 
 from backend.shared.config import settings
+from services.clients import request_attempts
 
 try:  # POSIX only; elsewhere the in-process lock is the only guard
     import fcntl
@@ -358,9 +359,11 @@ def search_web(query: str, *, engine: dict, n: int, api_key: str, model: str,
                            "http_status": None, "results": []}
     t0 = time.monotonic()
     try:
-        resp = post(f"{settings.OPENROUTER_BASE_URL}/chat/completions", json=body,
-                    headers={"Authorization": f"Bearer {api_key}"},
-                    timeout=SEARCH_TIMEOUT_SECONDS if timeout is None else timeout)
+        resp = request_attempts.sent(
+            "search", post, f"{settings.OPENROUTER_BASE_URL}/chat/completions",
+            served_by=out["engine"], json=body,
+            headers={"Authorization": f"Bearer {api_key}"},
+            timeout=SEARCH_TIMEOUT_SECONDS if timeout is None else timeout)
         out["seconds"] = round(time.monotonic() - t0, 2)
         out["http_status"] = resp.status_code
         try:

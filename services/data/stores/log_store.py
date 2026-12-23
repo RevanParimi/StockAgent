@@ -14,7 +14,8 @@ WARNING and above only.
 
 Tables
 ------
-request_attempts : one row per model request sent, retries included (SA-025)
+request_attempts : one row per model, search or market-data request sent,
+                   retries included (SA-025)
 llm_calls : one row per LLM call (caller, model, tokens, latency, success)
             → permanent cost/reliability analytics across model swaps. A
             failed call also stores error_class (auth / credits / rate_limit /
@@ -94,6 +95,27 @@ current_user_id: ContextVar[str | None] = ContextVar("current_user_id", default=
 # request handling) — NULL is the honest answer there, not a guess.
 current_run_id: ContextVar[str | None] = ContextVar("current_run_id", default=None)
 current_ticker: ContextVar[str | None] = ContextVar("current_ticker", default=None)
+# SA-025: why the requests made now are a repeat or a stand-in ("app_retry:…",
+# "model_fallback:…", "fallback:…"); None for a first request.
+request_cause: ContextVar[str | None] = ContextVar("request_cause", default=None)
+
+
+def retry_of(last_error: BaseException | None) -> str | None:
+    """The cause of a request made again after `last_error`; None for a first."""
+    return None if last_error is None else f"app_retry:{type(last_error).__name__}"
+
+
+@contextmanager
+def because(cause: str | None):
+    """Stamp `cause` on every request sent inside. None changes nothing."""
+    if cause is None:
+        yield
+        return
+    token = request_cause.set(cause)
+    try:
+        yield
+    finally:
+        request_cause.reset(token)
 
 
 @contextmanager
@@ -289,8 +311,10 @@ CREATE TABLE IF NOT EXISTS error_signatures (
 );
 
 -- SA-025 — one row per request that actually left the process, retries
--- included (services/clients/llm_attempts.py). NULL = the provider did not say:
--- no token count or price is assumed. No user id, header, prompt or answer.
+-- included: model (services/clients/llm_attempts.py), search and market data
+-- (services/clients/request_attempts.py). NULL = the provider did not say: no
+-- token count, credit or price is assumed. No user id, header, prompt, search
+-- text or answer.
 CREATE TABLE IF NOT EXISTS request_attempts (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
     ts            TEXT NOT NULL,
@@ -307,7 +331,8 @@ CREATE TABLE IF NOT EXISTS request_attempts (
     streamed      INTEGER NOT NULL DEFAULT 0,
     input_tokens  INTEGER,
     output_tokens INTEGER,
-    cost_usd      REAL
+    cost_usd      REAL,
+    credits       REAL
 );
 CREATE INDEX IF NOT EXISTS idx_request_attempts_ts ON request_attempts (ts);
 CREATE INDEX IF NOT EXISTS idx_request_attempts_run ON request_attempts (run_id);
@@ -357,6 +382,7 @@ def _migrate(conn: sqlite3.Connection) -> str | None:
         _add_column(conn, "llm_calls", "user_id", "TEXT")   # Atlas C8
         _add_column(conn, "llm_calls", "error_class", "TEXT")      # SA-035 B
         _add_column(conn, "llm_calls", "status_code", "INTEGER")   # SA-035 B
+        _add_column(conn, "request_attempts", "credits", "REAL")   # SA-025 B
         _add_column(conn, "app_logs", "run_id", "TEXT")     # E1
         _add_column(conn, "app_logs", "ticker", "TEXT")     # E1
         for column, decl in _DATA_HEALTH_V2_COLUMNS:        # SA-002
@@ -494,22 +520,24 @@ def log_request_attempt(
     input_tokens: int | None = None,
     output_tokens: int | None = None,
     cost_usd: float | None = None,
+    credits: float | None = None,
 ) -> None:
     """SA-025: one request that left the process, stamped with the run in
-    flight. Never raises."""
+    flight and, when `retry_cause` is not given, the cause in force
+    (`because`). Never raises."""
     try:
         conn = _get_conn()
         if conn is None:
             return
         row = (_now(), kind, provider, model, served_by, current_run_id.get(), attempt,
-               retry_cause, outcome, status_code, latency_ms, 1 if streamed else 0,
-               input_tokens, output_tokens, cost_usd)
+               retry_cause or request_cause.get(), outcome, status_code, latency_ms,
+               1 if streamed else 0, input_tokens, output_tokens, cost_usd, credits)
         with _lock:
             conn.execute(
                 "INSERT INTO request_attempts (ts, kind, provider, model, served_by, "
                 "run_id, attempt, retry_cause, outcome, status_code, latency_ms, "
-                "streamed, input_tokens, output_tokens, cost_usd) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "streamed, input_tokens, output_tokens, cost_usd, credits) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 row,
             )
             conn.commit()

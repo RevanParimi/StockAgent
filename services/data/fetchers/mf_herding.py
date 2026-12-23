@@ -41,6 +41,7 @@ from datetime import date
 
 import requests
 
+from services.clients import request_attempts
 logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
@@ -94,7 +95,8 @@ def _fetch_nav_history(scheme_code: int, days: int = 40) -> list[dict]:
     """Fetch NAV history for one scheme code. Returns sorted list [{date, nav}]."""
     from datetime import timedelta
     try:
-        resp = requests.get(f"{_MFAPI_BASE}/{scheme_code}", timeout=_TIMEOUT)
+        resp = request_attempts.sent("market", requests.get, f"{_MFAPI_BASE}/{scheme_code}",
+                                     timeout=_TIMEOUT)
         resp.raise_for_status()
         raw   = resp.json().get("data", [])
         cutoff = date.today() - timedelta(days=days)
@@ -259,7 +261,7 @@ def list_sector_etfs(query: str) -> list[dict]:
     Use when scheme codes change or for adding a new sector.
     """
     try:
-        resp = requests.get(_MFAPI_BASE, timeout=_TIMEOUT)
+        resp = request_attempts.sent("market", requests.get, _MFAPI_BASE, timeout=_TIMEOUT)
         resp.raise_for_status()
         q   = query.lower()
         return [

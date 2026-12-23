@@ -248,6 +248,7 @@ class ThesisReviewer:
     # ------------------------------------------------------------------
 
     def _call_llm(self, user_prompt: str) -> str:
+        from services.data.stores.log_store import because, retry_of
         delay = settings.RETRY_DELAY_SECONDS
         last_err: Exception | None = None
 
@@ -257,17 +258,18 @@ class ThesisReviewer:
                 from services.clients.llm_failures import INVALID_OUTPUT, note_invalid_output
                 t0 = time.time()
                 try:
-                    resp = self._client.chat.completions.create(
-                        model=settings.LLM_MODEL_REASONING,
-                        temperature=0.1,        # low temp — we want deterministic validity assessment
-                        max_tokens=300,
-                        messages=[
-                            {"role": "system", "content": _SYSTEM_PROMPT},
-                            {"role": "user",   "content": user_prompt},
-                        ],
-                        response_format={"type": "json_object"},
-                        extra_body=JSON_MODE_EXTRA_BODY,
-                    )
+                    with because(retry_of(last_err)):
+                        resp = self._client.chat.completions.create(
+                            model=settings.LLM_MODEL_REASONING,
+                            temperature=0.1,        # low temp — we want deterministic validity assessment
+                            max_tokens=300,
+                            messages=[
+                                {"role": "system", "content": _SYSTEM_PROMPT},
+                                {"role": "user",   "content": user_prompt},
+                            ],
+                            response_format={"type": "json_object"},
+                            extra_body=JSON_MODE_EXTRA_BODY,
+                        )
                 except Exception:
                     record_llm_call("thesis_reviewer", settings.LLM_MODEL_REASONING, 0, 0,
                                     int((time.time() - t0) * 1000), False)

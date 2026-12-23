@@ -534,23 +534,25 @@ class UnifiedAnalyst:
     # ------------------------------------------------------------------
 
     def _call_llm(self, system_prompt: str, user_prompt: str) -> str:
+        from services.data.stores.log_store import because, retry_of
         retries = 3  # initial attempt + 2 retries
         delay = 1.0
         last_error: Exception | None = None
 
         for attempt in range(1, retries + 1):
             try:
-                response = self._client.chat.completions.create(
-                    model=settings.LLM_MODEL_REASONING,
-                    temperature=0.2,
-                    max_tokens=settings.UNIFIED_ANALYST_MAX_TOKENS,
-                    messages=[
-                        {"role": "system", "content": system_prompt},
-                        {"role": "user", "content": user_prompt},
-                    ],
-                    response_format={"type": "json_object"},
-                    extra_body=JSON_MODE_EXTRA_BODY,
-                )
+                with because(retry_of(last_error)):
+                    response = self._client.chat.completions.create(
+                        model=settings.LLM_MODEL_REASONING,
+                        temperature=0.2,
+                        max_tokens=settings.UNIFIED_ANALYST_MAX_TOKENS,
+                        messages=[
+                            {"role": "system", "content": system_prompt},
+                            {"role": "user", "content": user_prompt},
+                        ],
+                        response_format={"type": "json_object"},
+                        extra_body=JSON_MODE_EXTRA_BODY,
+                    )
                 content = response.choices[0].message.content or "{}"
                 if response.usage:
                     self._last_prompt_tokens = response.usage.prompt_tokens

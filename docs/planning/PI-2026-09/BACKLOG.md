@@ -489,5 +489,8 @@ paused or removed, they wait with it:
   **Trigger:** a second brief or weekly review of one day in the outbox, such a notice on a holiday, or the next change of `catch_up.py`.
 - **B-342** (23 Dec 2026, SA-025's Opus check; read in the code, not measured): **telemetry is written on the event loop.** `log_request_attempt`,
   like `log_llm_call` and `data_health` before it, commits to `telemetry.db` inline. While another process holds that file's write lock, each write can
-  wait up to `busy_timeout` (5 s) and the web worker answers nothing meanwhile; SA-025 adds one such write per model request. Proposed: measure it under
+  wait up to `busy_timeout` (5 s) and the web worker answers nothing meanwhile; SA-025 adds one such write per model, search and market-data request. Proposed: measure it under
   a held lock; move telemetry writes off the loop only if seen.
+- **B-343** (23 Dec 2026, SA-025 step B; reproduced with a stub): **`yf.download` rows carry no run id and no retry cause.** yfinance 1.3.0
+  downloads on threads of its own, which do not copy the caller's context (with `threads=False` they do). Yahoo charges nothing, so no run's cost
+  is affected; only its count of market requests. Promote if a run's market requests must add up exactly.

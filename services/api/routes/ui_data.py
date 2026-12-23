@@ -2797,6 +2797,7 @@ async def _chat_tool_search_news(query: str) -> str:
     """
     from services.data.fetchers.news import search_serper_news, _normalize_date
     from services.clients.tavily_fetcher import search_tavily
+    from services.data.stores.log_store import because
 
     market_ctx = _nse_market_context()
     today      = datetime.now(timezone.utc).date()
@@ -2826,7 +2827,8 @@ async def _chat_tool_search_news(query: str) -> str:
 
         # Global entity but thin India-biased results → add an un-geo'd pass and re-fuse.
         if len(raw) < 3 and has_global:
-            more = await asyncio.to_thread(search_serper_news, query, 5, geo=None)
+            with because("fallback:serper_thin_results"):   # SA-025
+                more = await asyncio.to_thread(search_serper_news, query, 5, geo=None)
             if isinstance(more, list) and more:
                 raw = _rrf_fuse(result_lists + [more])
     except Exception as exc:
@@ -2867,9 +2869,10 @@ async def _chat_tool_search_news(query: str) -> str:
     # ── Fallback: Tavily with date anchor ─────────────────────────────────────
     try:
         anchored = f"{query} after:{today.isoformat()}"
-        results  = await asyncio.to_thread(search_tavily, anchored, 3, "advanced")
-        if not results:
-            results = await asyncio.to_thread(search_tavily, query, 4, "advanced")
+        with because("fallback:serper_no_results"):
+            results = await asyncio.to_thread(search_tavily, anchored, 3, "advanced")
+            if not results:
+                results = await asyncio.to_thread(search_tavily, query, 4, "advanced")
     except Exception as exc:
         warn_swallowed(logger, "_chat_tool_search_news tavily", type(exc))
         results = []
@@ -3498,13 +3501,18 @@ async def _chat_completion(client, *, models: tuple[str, ...] | list[str] | None
     message) instead of sleeping through more backoff.
     """
     from services.clients.llm_client import JSON_MODE_EXTRA_BODY, record_llm_call
+    from services.data.stores.log_store import because
     kwargs.setdefault("extra_body", JSON_MODE_EXTRA_BODY)
     last_exc: Exception | None = None
     for model in (models or (_CHAT_MODEL, _CHAT_FALLBACK_MODEL)):
         for attempt in range(_CHAT_RETRIES_PER_MODEL):
             t0 = time.monotonic()
+            cause = None            # SA-025: why this request is being made
+            if last_exc is not None:
+                cause = f"{'app_retry' if attempt else 'model_fallback'}:{type(last_exc).__name__}"
             try:
-                resp = await client.chat.completions.create(model=model, **kwargs)
+                with because(cause):
+                    resp = await client.chat.completions.create(model=model, **kwargs)
             except Exception as exc:  # noqa: BLE001 — inspect then re-raise non-transient
                 record_llm_call(caller, model, 0, 0, int((time.monotonic() - t0) * 1000), False)
                 last_exc = exc

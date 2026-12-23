@@ -102,13 +102,17 @@ _CURRENT = ["<startup>"]
 _ATTEMPTS: list[tuple[str, str, str]] = []       # (test, target, application frame)
 _VIOLATIONS: list[tuple[str, str, str, str]] = []  # (test, operation, path, application frame)
 _APP_DIRS = tuple(os.path.normcase(str(REPO / d)) + os.sep for d in ("core", "services", "src"))
+# SA-025's counters sit between a caller and its transport: not the culprit
+_PASS_THROUGH = tuple(os.path.normcase(str(REPO / "services" / "clients" / f))
+                      for f in ("request_attempts.py", "llm_attempts.py"))
 
 
 def _app_frame() -> str:
     thread = threading.current_thread()
     where = "" if thread is threading.main_thread() else f" (thread {thread.name})"
     for frame in reversed(traceback.extract_stack()[:-3]):
-        if os.path.normcase(frame.filename).startswith(_APP_DIRS):
+        path = os.path.normcase(frame.filename)
+        if path.startswith(_APP_DIRS) and path not in _PASS_THROUGH:
             rel = os.path.relpath(frame.filename, REPO).replace(os.sep, "/")
             return f"{rel}:{frame.lineno} in {frame.name}{where}"
     return f"no application frame{where or ' (the test itself)'}"

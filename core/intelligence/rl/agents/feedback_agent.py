@@ -267,27 +267,29 @@ class FeedbackAgent:
     # ------------------------------------------------------------------
 
     def _call_llm(self, system_prompt: str, user_prompt: str) -> str:
+        from services.data.stores.log_store import because, retry_of
         delay = settings.RETRY_DELAY_SECONDS
         last_error: Exception | None = None
 
         for attempt in range(1, settings.MAX_RETRIES + 1):
             _t0 = time.monotonic()
             try:
-                response = self._client.chat.completions.create(
-                    model=settings.LLM_MODEL_REASONING,
-                    temperature=_FEEDBACK_TEMPERATURE,
-                    # 4000, not the old 1500: the feedback JSON itself is only
-                    # ~600-1,500 tokens, but headroom is cheap and truncated
-                    # JSON poisons the ledger (2026-07 incident). Reasoning is
-                    # disabled below so output size is deterministic.
-                    max_tokens=4000,
-                    messages=[
-                        {"role": "system", "content": system_prompt},
-                        {"role": "user",   "content": user_prompt},
-                    ],
-                    response_format={"type": "json_object"},
-                    extra_body=JSON_MODE_EXTRA_BODY,
-                )
+                with because(retry_of(last_error)):
+                    response = self._client.chat.completions.create(
+                        model=settings.LLM_MODEL_REASONING,
+                        temperature=_FEEDBACK_TEMPERATURE,
+                        # 4000, not the old 1500: the feedback JSON itself is only
+                        # ~600-1,500 tokens, but headroom is cheap and truncated
+                        # JSON poisons the ledger (2026-07 incident). Reasoning is
+                        # disabled below so output size is deterministic.
+                        max_tokens=4000,
+                        messages=[
+                            {"role": "system", "content": system_prompt},
+                            {"role": "user",   "content": user_prompt},
+                        ],
+                        response_format={"type": "json_object"},
+                        extra_body=JSON_MODE_EXTRA_BODY,
+                    )
                 _latency = int((time.monotonic() - _t0) * 1000)
                 record_llm_call(
                     caller="FeedbackAgent",

@@ -30,8 +30,10 @@ import requests
 
 from backend.shared.data.fetchers.symbol_resolver import resolve_company_name
 from core.config import settings
+from services.clients import request_attempts
 from services.data.fetchers.serper_errors import log_serper_failure
 from services.data.stores.api_usage import record_call
+from services.data.stores.log_store import because
 from services.data.stores.source_health import record_source_result
 
 logger = logging.getLogger(__name__)
@@ -145,8 +147,8 @@ def search_serper(
         params["tbs"] = tbs
 
     try:
-        resp = requests.post(
-            _SERPER_URL,
+        resp = request_attempts.sent(
+            "search", requests.post, _SERPER_URL,
             headers={
                 "X-API-KEY": key,
                 "Content-Type": "application/json",
@@ -225,8 +227,8 @@ def search_serper_news_status(
         params["tbs"] = tbs
 
     try:
-        resp = requests.post(
-            "https://google.serper.dev/news",
+        resp = request_attempts.sent(
+            "search", requests.post, "https://google.serper.dev/news",
             headers={"X-API-KEY": key, "Content-Type": "application/json"},
             json=params,
             timeout=_TIMEOUT,
@@ -268,8 +270,8 @@ def search_newsapi(query: str, n: int = settings.NEWS_ARTICLES_PER_QUERY) -> lis
 
     from_date = (date.today() - timedelta(days=30)).isoformat()
     try:
-        resp = requests.get(
-            _NEWSAPI_URL,
+        resp = request_attempts.sent(
+            "search", requests.get, _NEWSAPI_URL,
             params={
                 "q": query,
                 "apiKey": settings.NEWSAPI_KEY,
@@ -371,7 +373,8 @@ def fetch_news_result(
                                 api_key=api_key, tbs=recency)
         if not results:
             source = "newsapi"
-            results = search_newsapi(query, n=settings.NEWS_ARTICLES_PER_QUERY)
+            with because("fallback:serper_no_results"):   # SA-025
+                results = search_newsapi(query, n=settings.NEWS_ARTICLES_PER_QUERY)
         if searches is not None:
             searches.append({"query": query, "source": source if results else None,
                              "results": [dict(r) for r in results]})
@@ -546,7 +549,8 @@ def get_news_context(ticker: str, max_articles: int = 5, window_days: int = 3) -
 
         if not lines and getattr(_s, "NEWS_CONTEXT_FALLBACK_SEARCH", True):
             # /news came back empty or entirely stale — one web-search retry.
-            fb = search_serper(query, n=max_articles, api_key=key, tbs=recency)
+            with because("fallback:serper_no_results"):   # SA-025
+                fb = search_serper(query, n=max_articles, api_key=key, tbs=recency)
             fb_lines, fb_dropped = _recent_article_lines(fb, max_articles, window_days)
             lines, dropped = fb_lines, dropped + fb_dropped
             if fb_lines:

@@ -509,6 +509,10 @@ async def lifespan(app: FastAPI):
     from services.api.auth import assert_sign_in_posture
     assert_sign_in_posture()
 
+    # SA-025: market-data requests are counted at their libraries' transport
+    from services.clients import request_attempts
+    request_attempts.count_market_requests()
+
     # 0. Volume / data directory verification
     _log_volume_check()
     _log_api_usage_check()      # F4: monthly counter must survive redeploys

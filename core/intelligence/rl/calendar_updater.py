@@ -23,6 +23,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from services.data.stores.source_health import observed_download
+from services.clients import request_attempts
 
 logger = logging.getLogger(__name__)
 
@@ -66,7 +67,7 @@ def _fetch_from_nse_api(year: int) -> list[date] | None:
             "Accept-Language": "en-US,en;q=0.9",
             "Referer":         "https://www.nseindia.com/",
         }
-        resp = requests.get(url, headers=headers, timeout=15)
+        resp = request_attempts.sent("market", requests.get, url, headers=headers, timeout=15)
         resp.raise_for_status()
         data = resp.json()
 

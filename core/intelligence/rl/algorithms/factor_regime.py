@@ -73,7 +73,9 @@ def _today_key() -> str:
 
 def _get(url: str):
     import requests
-    return requests.get(url, timeout=_TIMEOUT)
+
+    from services.clients import request_attempts
+    return request_attempts.sent("market", requests.get, url, timeout=_TIMEOUT)
 
 
 def _discover_latest_vintage() -> str:

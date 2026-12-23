@@ -32,6 +32,7 @@ from core.intelligence.rl.agents.dossier_curator import (
 from core.intelligence.rl.provenance import extract_context_evidence
 from services.clients.tavily_fetcher import fetch_tavily_context
 from services.data.fetchers.news import fetch_news_context
+from services.data.stores.log_store import because
 
 logger = logging.getLogger(__name__)
 
@@ -114,7 +115,8 @@ def _search_question(ticker: str, company_name: str, question: str,
     if needs_fallback and tavily_budget and tavily_budget[0] > 0:
         tavily_budget[0] -= 1
         try:
-            tav = fetch_tavily_context([query], max_queries=1, max_results_per_query=1)
+            with because("fallback:serper_no_results"):   # SA-025
+                tav = fetch_tavily_context([query], max_queries=1, max_results_per_query=1)
             if tav and "No Tavily" not in tav:
                 news = f"{news}\n\n{tav}" if news.strip() else tav
         except Exception as exc:

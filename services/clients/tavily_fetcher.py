@@ -31,6 +31,7 @@ from typing import Optional
 import requests
 
 from core.config import settings
+from services.clients import request_attempts
 from services.data.stores.api_usage import record_call
 from services.data.stores.source_health import record_source_result
 
@@ -88,8 +89,8 @@ def search_tavily(
         return []
 
     try:
-        resp = requests.post(
-            _TAVILY_URL,
+        resp = request_attempts.sent(
+            "search", requests.post, _TAVILY_URL,
             json={
                 "api_key": settings.TAVILY_API_KEY,
                 "query": query,

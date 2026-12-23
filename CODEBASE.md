@@ -36,6 +36,8 @@ StockAgent-main/
 │   │   ├── llm_failures.py        # SA-035 B: a failed call's class (auth/credits/rate_limit/
 │   │   │                          #  network/invalid_output/other), one [llm] line, the class
 │   │   │                          #  kept for its llm_calls row; feeds the streak, alerts credits
+│   │   ├── request_attempts.py    # SA-025 B: the same rows for search and market-data requests
+│   │   │                          #  (requests calls, the curl_cffi session class, the nse package)
 │   │   └── tavily_fetcher.py      # Tavily full-page extraction client
 │   ├── data/                      # Data persistence
 │   │   ├── backup.py              # Nightly volume backup: zip + manifest + restore drill + 7-copy rotation that keeps the last drill-passing archive; a bad file is left out and named (never emailed)

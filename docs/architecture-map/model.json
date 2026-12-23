@@ -828,10 +828,11 @@
     "core/config/settings/__init__.py",
     "services/data/context/fetch_result.py",
     "services/data/fetchers/news.py",
+    "services/data/stores/log_store.py",
     "services/data/stores/source_health.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py"
    ],
-   "lines": 823,
+   "lines": 825,
    "owner": "M2.1",
    "path": "core/intelligence/algorithms/indicators/fetcher.py"
   },
@@ -953,9 +954,10 @@
     "core/intelligence/rl/provenance.py",
     "core/intelligence/rl/stores/ledger_propagator.py",
     "core/schemas/feedback.py",
-    "services/clients/llm_client.py"
+    "services/clients/llm_client.py",
+    "services/data/stores/log_store.py"
    ],
-   "lines": 643,
+   "lines": 645,
    "owner": "M4.2",
    "path": "core/intelligence/rl/agents/feedback_agent.py"
   },
@@ -969,11 +971,12 @@
     "services/clients/llm_client.py",
     "services/clients/tavily_fetcher.py",
     "services/data/fetchers/news.py",
+    "services/data/stores/log_store.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py",
     "src/backend/shared/schemas/dossier.py",
     "src/backend/shared/schemas/feedback.py"
    ],
-   "lines": 321,
+   "lines": 323,
    "owner": "M4.4",
    "path": "core/intelligence/rl/agents/question_researcher.py"
   },
@@ -984,9 +987,10 @@
     "core/intelligence/rl/algorithms/price_interpolator.py",
     "core/schemas/feedback.py",
     "services/clients/llm_client.py",
-    "services/clients/llm_failures.py"
+    "services/clients/llm_failures.py",
+    "services/data/stores/log_store.py"
    ],
-   "lines": 336,
+   "lines": 338,
    "owner": "M4.2",
    "path": "core/intelligence/rl/agents/thesis_reviewer.py"
   },
@@ -1009,8 +1013,10 @@
    "path": "core/intelligence/rl/algorithms/__init__.py"
   },
   {
-   "imports": [],
-   "lines": 288,
+   "imports": [
+    "services/clients/request_attempts.py"
+   ],
+   "lines": 290,
    "owner": "M4.3",
    "path": "core/intelligence/rl/algorithms/factor_regime.py"
   },
@@ -1027,9 +1033,10 @@
   {
    "imports": [
     "core/config/settings/__init__.py",
-    "services/clients/llm_client.py"
+    "services/clients/llm_client.py",
+    "services/data/stores/log_store.py"
    ],
-   "lines": 629,
+   "lines": 631,
    "owner": "M4.1",
    "path": "core/intelligence/rl/algorithms/price_interpolator.py"
   },
@@ -1037,9 +1044,10 @@
    "imports": [
     "core/intelligence/rl/nse_calendar.py",
     "core/utils/atomic_io.py",
+    "services/clients/request_attempts.py",
     "services/data/stores/source_health.py"
    ],
-   "lines": 270,
+   "lines": 271,
    "owner": "M1.2",
    "path": "core/intelligence/rl/calendar_updater.py"
   },
@@ -3000,6 +3008,7 @@
     "services/data/fetchers/news.py",
     "services/data/stores/atlas_store.py",
     "services/data/stores/chat_session_store.py",
+    "services/data/stores/log_store.py",
     "services/data/stores/record_archive.py",
     "services/data/stores/score_store.py",
     "services/data/stores/user_store.py",
@@ -3014,7 +3023,7 @@
     "src/backend/shared/schemas/dossier.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 4232,
+   "lines": 4240,
    "owner": "M10.4",
    "path": "services/api/routes/ui_data.py"
   },
@@ -3049,6 +3058,7 @@
     "services/api/routes/stream.py",
     "services/api/routes/ui_data.py",
     "services/api/swallow_log.py",
+    "services/clients/request_attempts.py",
     "services/data/context/lenses.py",
     "services/data/stores/api_usage.py",
     "services/data/stores/chat_session_store.py",
@@ -3059,7 +3069,7 @@
     "services/scheduler/python/review_runs.py",
     "services/scheduler/python/scheduler.py"
    ],
-   "lines": 693,
+   "lines": 697,
    "owner": "M1.1",
    "path": "services/api/server.py"
   },
@@ -3088,12 +3098,13 @@
    "imports": [
     "services/background/macro_news_cache.py",
     "services/clients/llm_client.py",
+    "services/clients/request_attempts.py",
     "services/data/fetchers/news.py",
     "services/data/fetchers/serper_errors.py",
     "services/data/stores/source_health.py",
     "src/backend/shared/config/settings/__init__.py"
    ],
-   "lines": 467,
+   "lines": 468,
    "owner": "M2.4",
    "path": "services/background/macro_news_fetcher.py"
   },
@@ -3135,13 +3146,23 @@
   },
   {
    "imports": [
+    "services/clients/llm_attempts.py",
+    "services/data/stores/log_store.py"
+   ],
+   "lines": 180,
+   "owner": "M1.5",
+   "path": "services/clients/request_attempts.py"
+  },
+  {
+   "imports": [
     "core/config/settings/__init__.py",
+    "services/clients/request_attempts.py",
     "services/data/context/fetch_result.py",
     "services/data/stores/api_usage.py",
     "services/data/stores/source_health.py",
     "src/backend/shared/config/settings/__init__.py"
    ],
-   "lines": 229,
+   "lines": 230,
    "owner": "M2.4",
    "path": "services/clients/tavily_fetcher.py"
   },
@@ -3334,8 +3355,10 @@
    "path": "services/data/fetchers/macro.py"
   },
   {
-   "imports": [],
-   "lines": 272,
+   "imports": [
+    "services/clients/request_attempts.py"
+   ],
+   "lines": 274,
    "owner": "M2.4",
    "path": "services/data/fetchers/mf_herding.py"
   },
@@ -3343,14 +3366,16 @@
    "imports": [
     "core/config/settings/__init__.py",
     "services/api/log_buffer.py",
+    "services/clients/request_attempts.py",
     "services/data/context/fetch_result.py",
     "services/data/fetchers/serper_errors.py",
     "services/data/stores/api_usage.py",
+    "services/data/stores/log_store.py",
     "services/data/stores/source_health.py",
     "src/backend/shared/config/settings/__init__.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py"
    ],
-   "lines": 568,
+   "lines": 572,
    "owner": "M2.4",
    "path": "services/data/fetchers/news.py"
   },
@@ -3394,9 +3419,10 @@
   },
   {
    "imports": [
+    "services/clients/request_attempts.py",
     "src/backend/shared/config/settings/__init__.py"
    ],
-   "lines": 618,
+   "lines": 621,
    "owner": "M11.4",
    "path": "services/data/fetchers/search_shadow.py"
   },
@@ -3547,7 +3573,7 @@
     "services/data/stores/console_archive.py",
     "services/data/stores/source_health.py"
    ],
-   "lines": 981,
+   "lines": 1009,
    "owner": "M12.5",
    "path": "services/data/stores/log_store.py"
   },
@@ -4228,7 +4254,7 @@
     "src/backend/shared/prompts/orchestrator.py",
     "src/backend/shared/schemas/pipeline.py"
    ],
-   "lines": 861,
+   "lines": 862,
    "owner": "M3.1",
    "path": "src/backend/shared/pipeline/base_orchestrator.py"
   },
@@ -4269,6 +4295,7 @@
    "imports": [
     "services/clients/llm_client.py",
     "services/data/context/bundle_builder.py",
+    "services/data/stores/log_store.py",
     "services/data/stores/run_logger.py",
     "src/backend/sectors/banking_bfsi/schemas/sub_scores.py",
     "src/backend/sectors/it_sector/schemas/sub_scores.py",
@@ -4276,7 +4303,7 @@
     "src/backend/shared/config/settings/__init__.py",
     "src/backend/shared/schemas/pipeline.py"
    ],
-   "lines": 717,
+   "lines": 719,
    "owner": "M3.2",
    "path": "src/backend/shared/pipeline/unified_analyst.py"
   },
@@ -6214,6 +6241,7 @@
       "services/clients/__init__.py",
       "services/clients/llm_client.py",
       "services/clients/llm_attempts.py",
+      "services/clients/request_attempts.py",
       "services/clients/llm_failures.py",
       "src/backend/shared/clients/__init__.py",
       "src/backend/shared/clients/llm_client.py",
@@ -6291,6 +6319,7 @@
       "services/clients/llm_attempts.py",
       "services/clients/llm_client.py",
       "services/clients/llm_failures.py",
+      "services/clients/request_attempts.py",
       "src/backend/shared/clients/__init__.py",
       "src/backend/shared/clients/llm_client.py"
      ],
@@ -12388,7 +12417,7 @@
   ]
  },
  "stamp": {
-  "commit": "f9a345811a6607662e6725bf19be61683c6d26dd",
+  "commit": "0f59a08bff96f16808fc5e7a942e8e6e1b0229b2",
   "uncommitted_code": true
  },
  "stores": [

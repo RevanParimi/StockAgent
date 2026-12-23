@@ -411,7 +411,9 @@ def _serper_fallback(queries: list[str], max_queries: int):
     """One Serper fallback, as (prompt text, whether any article came back)."""
     from services.data.context.fetch_result import STATUS_OK
     from services.data.fetchers.news import fetch_news_result
-    res = fetch_news_result(queries, max_queries=max_queries)
+    from services.data.stores.log_store import because
+    with because("fallback:yahoo_no_data"):          # SA-025: a paid stand-in
+        res = fetch_news_result(queries, max_queries=max_queries)
     return res.text, res.status == STATUS_OK
 
 

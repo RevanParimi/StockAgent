@@ -297,7 +297,8 @@ Two factories build every SDK client, a sync and an async one
 (`services/clients/llm_client.py::get_llm_client`, `get_async_llm_client`) **[C]**. Each of their
 calls is observed: a failure gets a class (credits, auth, rate limit, network, unreadable answer,
 other), a line `[llm] <CLASS> ...`, and the class and status in `llm_calls` (`llm_failures.py`). Every request that leaves, the SDK's
-own retries included, is also one row in `request_attempts` (`llm_attempts.py`, SA-025).
+own retries included, is also one row in `request_attempts` (`llm_attempts.py`, SA-025), as is every
+search and market-data request (`request_attempts.py`).
 The caller still gets the same answer or error **[C]**.
 
 **One path is not observed:** the search shadow posts straight to OpenRouter's model endpoint

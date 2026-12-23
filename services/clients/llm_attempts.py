@@ -88,7 +88,7 @@ def _start(request) -> dict | None:
             model = None
         return {
             "provider": request.url.host or "unknown",
-            "model": _name(model),
+            "model": name_of(model),
             "attempt": attempt,
             "retry_cause": (_previous.get() or "unknown") if attempt else None,
             "started": time.monotonic(),
@@ -109,13 +109,13 @@ def _finish(sent: dict | None, *, response=None, exc: BaseException | None = Non
             outcome = _exception_outcome(exc)
         else:
             seen["status_code"] = response.status_code
-            body = None if streamed else _json_body(response)
+            body = None if streamed else json_body(response)
             if response.status_code >= 400:
                 outcome = f"http_{response.status_code}"
             else:
                 outcome = "ok" if streamed else _body_outcome(body, response)
             if body is not None:
-                seen.update(_reported(body))
+                seen.update(reported(body))
         _previous.set(None if outcome == "ok" else outcome)
         log_store.log_request_attempt(
             kind="model", outcome=outcome, latency_ms=latency_ms,
@@ -135,7 +135,7 @@ def _exception_outcome(exc: BaseException) -> str:
     return "error"
 
 
-def _json_body(response) -> dict | None:
+def json_body(response) -> dict | None:
     try:
         body = response.json()
     except (ValueError, httpx.ResponseNotRead):
@@ -147,13 +147,13 @@ def _body_outcome(body: dict | None, response) -> str:
     """A 200 the caller cannot use is not `ok`."""
     if body is None:
         return "unreadable"
-    if _holds_error(body):
+    if holds_error(body):
         return "body_error"
     chat = response.request.url.path.endswith("/chat/completions")
     return "no_choices" if chat and not body.get("choices") else "ok"
 
 
-def _holds_error(body: dict) -> bool:
+def holds_error(body: dict) -> bool:
     """OpenRouter's failure after generation began: a 200 with `error` in the
     body, or in a choice (see llm_failures)."""
     if body.get("error"):
@@ -164,12 +164,12 @@ def _holds_error(body: dict) -> bool:
         for c in choices)
 
 
-def _reported(body: dict) -> dict:
+def reported(body: dict) -> dict:
     """What the provider says about this request; absent means unknown."""
     usage = body.get("usage") if isinstance(body.get("usage"), dict) else {}
     cost = usage.get("cost")
     return {
-        "served_by": _name(body.get("provider")),
+        "served_by": name_of(body.get("provider")),
         "input_tokens": _count(usage.get("prompt_tokens")),
         "output_tokens": _count(usage.get("completion_tokens")),
         "cost_usd": float(cost) if _is_number(cost) and cost >= 0 else None,
@@ -184,5 +184,5 @@ def _count(value) -> int | None:
     return value if _is_number(value) and isinstance(value, int) and value >= 0 else None
 
 
-def _name(value) -> str | None:
+def name_of(value) -> str | None:
     return sanitize(value, _NAME_MAX) or None if isinstance(value, str) else None

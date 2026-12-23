@@ -386,7 +386,7 @@ evidence.
 | SQLite log, user and Atlas stores | Telemetry, sessions and relational indexes/outbox. Secondary tables may lag primary records. `chat_sessions.db`'s `chat_turns_archive` and `atlas.db`'s `outbox_archive` and `ticker_verdicts_archive` keep the rows retention removes (section 10). |
 | `telemetry.db`: `app_logs`; `error_issues`, `error_backlog_cursor`, `error_issues_archive` | Every WARNING+ log record, with its run id and ticker when logged inside an analysis run, kept with no cap; and the operations backlog built from it (section 10). The backlog keeps message templates, never raw text, and prunes itself, copying each pruned or re-triaged row into `error_issues_archive` first; it never changes `app_logs`. |
 | `telemetry.db`: `job_runs` | One row per scheduled job run, and per session a daily review run by hand reviewed (no `scheduled_for`, a `manual:` note), kept with no cap: when it was due, started and finished, its status, its expected and produced counts, its error class, and Railway's deploy id and commit (section 9). |
-| `telemetry.db`: `request_attempts` | One row per model request that left the process, the SDK's own retries included (SA-025, section 10), kept with no cap: the time, the host called, the model, the upstream that served it, the run id, the retry number and what caused it, the outcome, HTTP status, latency, whether streamed, and the tokens and cost the provider reported (NULL when it did not say). No user id, header, prompt or answer. |
+| `telemetry.db`: `request_attempts` | One row per model, search or market-data request that left the process, retries included (SA-025, section 10), kept with no cap: the time, the kind, the host called, the model, the upstream or engine that served it, the run id, the retry number and why it was made again, the outcome, HTTP status, latency, whether streamed, and the tokens, cost and credits the provider reported (NULL when it did not say). No user id, header, prompt, search text or answer. |
 | `telemetry.db`: `budget_readings` | One row per provider balance read (SA-035, section 10), kept with no cap: the provider (`openrouter`, `serper`), the time, `ok` or `dark`, what is left (USD for OpenRouter, credits for Serper) and, for OpenRouter, the limit, the UTC day's, week's, month's and all-time usage and the reset period; and a dark read's error class. A dark read, or an OpenRouter key with no limit, has no remaining (NULL), never 0. No key is stored. |
 | `data/ops/background_owner.json` | The background owner's record (section 3, Runtime): which worker runs the scheduled jobs, since when, its last sign of life, the jobs running now, the last 20 losses, each job's last start, until when the scheduler was seen running, and when it was asked to stop. Written by the owner alone; read by the next owner, the standby, `GET /ready` and `GET /ops/status`. |
 | `data/scheduler_job_outcomes.json`; `data/watchdog_state.json` | Each scheduled job's last run (the `job_runs` fields and the job's own detail, including the daily review's per-ticker outcomes; a failed run without its own detail keeps the earlier one, with `detail_from`), and milestone state. Not proof of financial performance. |
@@ -5548,12 +5548,41 @@ telemetry write never fails a call.
 - **Cost is the provider's own figure** (`usage.cost`), never a price list. A
   request with an HTTP error or no answer, a streamed answer and a provider that says nothing leave
   tokens and cost NULL: unknown, not zero.
-- **A run's model cost** is the sum over its `run_id`, beside the count of its
-  rows with no cost. An application retry or a model fallback is a new first
-  attempt with its own row.
-- **Not yet counted:** search and market-data requests, and the search
-  shadow's one direct model call (`search_shadow.py`, plain `requests`).
-- **Not yet recorded:** the cause of an application retry or a model fallback.
+- **A run's model cost** is the sum over its `run_id` of the rows with `kind`
+  `model`, beside the count of those with no cost. An application retry or a model fallback is a new first
+  attempt with its own row and its cause.
+
+#### Search and market-data requests (SA-025 step B)
+
+The same table holds them (`services/clients/request_attempts.py`), each
+counted where it leaves:
+
+| Requests | Where counted |
+|---|---|
+| Serper, Tavily, NewsAPI, mfapi, the NSE holiday list, FRED | around each `requests.get` / `requests.post` |
+| The search shadow's search through OpenRouter | the same, as `kind` `search` with the engine in `served_by` |
+| Everything yfinance and nsepython send (cookie, crumb, warm-up and their own second tries included) | `request` of the `curl_cffi` session class, hooked at app startup: yfinance makes a new session for every download and `Ticker` |
+| Every client of the `nse` package, the cookie request included | its `_req` and `_download`, hooked at app startup |
+
+- **A search's own figures** are kept: tokens and `cost_usd` where the answer
+  gives them, and `credits` as Serper states them. NULL is unknown.
+- **Why a request was made again** is in `retry_cause`: the SDK's own retry
+  (its previous outcome), `app_retry:<error>` (the chat and the agents' own
+  loops), `model_fallback:<error>` (the chat moving to its next model), and for
+  a stand-in: `fallback:serper_no_results` (Serper gave nothing usable,
+  whatever the reason, so NewsAPI, Tavily or Serper's web search is asked
+  instead), `fallback:serper_thin_results` (the chat's second, worldwide news
+  search),
+  `fallback:yahoo_no_data` (the paid search when Yahoo gives no price history,
+  ratios or peer P/E) and `fallback:ticker_unresolved` (the search and the
+  second model request when the first answer names no verified ticker).
+- **Limits:** yfinance's bulk download runs on threads of its own, so its rows
+  carry no run id and no cause. The hooks on `curl_cffi` and `nse` are
+  installed by the app, so a script run outside it does not count them. An NSE
+  file download's status is not seen, and an NSE request's latency includes the
+  package's own pacing. Reading a search result's page,
+  and requests that are neither model, search nor market data (email, witness,
+  balance reads), are not counted.
 
 #### Search failures (SA-035 step C)
 

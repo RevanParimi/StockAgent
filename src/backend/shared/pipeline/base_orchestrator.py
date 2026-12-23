@@ -39,7 +39,7 @@ from backend.shared.clients.llm_client import get_llm_client
 from services.clients.llm_client import JSON_MODE_EXTRA_BODY
 from backend.shared.data.fetchers.symbol_resolver import learn_company_name, resolve_company_name
 from backend.shared.data.stores.run_logger import log_llm_call, log_run_summary
-from services.data.stores.log_store import run_context, set_run_ticker
+from services.data.stores.log_store import because, run_context, set_run_ticker
 from backend.shared.data.stores.analysis_logger import log_analysis
 from backend.shared.data.stores.api_usage import log_run_api_usage, snapshot_usage
 from backend.shared.pipeline.no_analysis import (
@@ -608,18 +608,19 @@ class BaseSectorOrchestrator(ABC):
 
             if needs_fallback:
                 logger.info("[%s] Serper fallback for '%s'", self.SECTOR_NAME, user_input)
-                from services.data.fetchers.news import search_serper
-                results = search_serper(
-                    f"{user_input} NSE BSE India stock ticker symbol listed company", n=3
-                )
-                if results:
-                    snippets = "\n".join(f"- {r['title']}: {r['snippet']}" for r in results)
-                    enriched = (
-                        P.TICKER_RESOLUTION_PROMPT.format(user_input=user_input)
-                        + f"\n\nWeb search results:\n{snippets}\n\n"
-                        "Extract the exact NSE ticker from the results. Do NOT guess."
+                with because("fallback:ticker_unresolved"):    # SA-025
+                    from services.data.fetchers.news import search_serper
+                    results = search_serper(
+                        f"{user_input} NSE BSE India stock ticker symbol listed company", n=3
                     )
-                    data = _llm_call(enriched)
+                    if results:
+                        snippets = "\n".join(f"- {r['title']}: {r['snippet']}" for r in results)
+                        enriched = (
+                            P.TICKER_RESOLUTION_PROMPT.format(user_input=user_input)
+                            + f"\n\nWeb search results:\n{snippets}\n\n"
+                            "Extract the exact NSE ticker from the results. Do NOT guess."
+                        )
+                        data = _llm_call(enriched)
 
             return StockQuery(
                 ticker=data.get("ticker") or user_input.upper(),

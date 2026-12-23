@@ -10,7 +10,7 @@
   },
   "active_task": "PR-020",
   "next_task": "PR-020",
-  "next_phase": "MODEL-1's replay runs in production until about 14:00 IST; look at 14:30, or when analysis_data/model1/done is there (evidence/MODEL-1-resume.md; Opus). Fast passed, bulk failed; the switch is parked on story/MODEL-1. Meanwhile PR-020 (UI-1 first if no browser runs on the box), then SA-029, SA-037, SA-025; HARNESS-26, then 25, while a story is held. PAPER-3's planting only fills hours no heavy story needs the lock. From 24 Dec 06:30: PAPER-3 first (drop its comes_after), HARNESS-31 and HARNESS-29 to todo.",
+  "next_phase": "MODEL-1: look at 14:30 IST, or when analysis_data/model1/done is there (evidence/MODEL-1-resume.md; Opus; switch parked on story/MODEL-1). PR-020 in progress, parked on story/PR-020, Opus check owed (evidence/PR-020-resume.md; screen next). UI-1 first only if no browser runs on the box; then SA-029, SA-037, SA-025; HARNESS-26, then 25, while a story is held. PAPER-3's planting only fills hours no heavy story needs the lock. From 24 Dec 06:30: PAPER-3 first (drop its comes_after), HARNESS-31 and HARNESS-29 to todo.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "PR-044-W1", "story": "PR-044", "due_ist": "after the first Saturday discovery run that follows the deploy carrying 4d387976: Sat 26 Dec 2026 from 18:00 if it deploys on 24 Dec; deadline Mon 4 Jan 2027", "status": "pending", "check": "Read-only (evidence/PR-044-review.md, 'Production verification'): that day's rows of dives.jsonl, dive_reads.jsonl and search_shadow.jsonl, the second_search rows of llm_calls and the run's log. Pass: both halves there; one read row for each dive not in the control half; every item read has a strong date within 30 days; exa:failed on at most 1 in 5 of the reading half; no dive lost to UnicodeEncodeError (B-334); one Exa call a reading dive. Record counts, seconds, cost.", "trigger": "The first continue after Sat 26 Dec 2026 18:00 IST.", "record_in": "docs/planning/PI-2026-09/evidence/PR-044-review.md and STATE/HANDOFF"},
@@ -2614,7 +2614,7 @@
       "points": 3,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "in_progress",
       "origin": "owner decision 2026-11-15 (session stockagent-main-c5 [7eec65]): every gap on the edge roadmap becomes a card (docs/planning/PI-2026-09/EDGE-ROADMAP.md)",
       "depends_on": [
         "PR-013",
@@ -7199,6 +7199,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-23", "event": "PR-020 (autopilot 1223-1311-p12, Sonnet 5.6): started and handed over at the context budget. The record's server half (core/portfolio/record_page.py, GET /portfolio/record) is parked on story/PR-020 (aeb14eac), untested, Opus check owed; screen, tests and documents next (evidence/PR-020-resume.md)."},
     {"date": "2026-12-23", "event": "PR-044 (autopilot 1223-1002-p2, Opus 5.6): still in progress; its 53 tests written first and parked on story/PR-044 (6ea83050), seven additions to the build sheet, no product code; handed over at the context budget."},
     {"date": "2026-12-23", "event": "PR-044 (autopilot 1223-0955-p1, Opus 5.6): in progress; design settled in its receipt (build sheet, figures from production's 975 Exa answers, the pass rule fixed before any data), no product code written; handed over at the context budget."},
     {"date": "2026-12-23", "event": "PR-028 DONE: accepted by its fresh review (autopilot 1223-0708-p8, Opus 5.6), merged as 19cc9944, push pending (00:10 window). 1,500 random books agree with the reviewer's own model; production recounted: deepest fall 4.77%. Three untested rules got tests; for the owner before switching on: a stopped book's idle cash still goes into the index fund. The full suite was not run by the review (lock held); the runner's push gate runs it. Next: PAPER-2's step when its reviews are scored, else PR-020."},

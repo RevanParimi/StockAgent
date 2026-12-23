@@ -1,9 +1,9 @@
-# Current handoff - 2026-12-23 (PR-044, MODEL-1, SA-029 and SA-037 accepted, push pending; heavy work first until 24 Dec 06:30)
+# Current handoff - 2026-12-24 (PR-044, MODEL-1, SA-029 and SA-037 accepted, push pending; heavy work first until 24 Dec 06:30)
 
 ## Now
 
-- **SA-025 in progress** ([receipt](evidence/SA-025-implementation.md), [resume](evidence/SA-025-resume.md)): step A on main, **push pending**.
-  Step B is **uncommitted on main**: checked, one high fault to fix first, no suite result yet.
+- **SA-025 in progress** ([receipt](evidence/SA-025-implementation.md), [resume](evidence/SA-025-resume.md)): steps A and B on main (24 Dec), **push pending**: every
+  model, search and market-data request is now one row. Left: step C, one run's cost made readable.
 - **SA-037 accepted** (23 Dec; [review](evidence/SA-037-review.md)), merged as `37b004ed`, **push pending**: a critical job missed while
   the app was away runs once if not too late, else you are told; one that was cut is never repeated. Watch `SA-037-W1`.
 - **SA-029 accepted** (23 Dec; [review](evidence/SA-029-review.md)), merged as `82d04d7c`, **push pending**: if the worker that runs the jobs

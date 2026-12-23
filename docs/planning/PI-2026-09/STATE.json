@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "pi": "PI-2026-09",
-  "updated_at": "2026-12-23",
+  "updated_at": "2026-12-24",
   "baseline_commit": "9a805878ed19c0cda7833d5b897ac05ee407436d",
   "audit": {
     "status": "complete",
@@ -10,7 +10,7 @@
   },
   "active_task": "SA-025",
   "next_task": "SA-025",
-  "next_phase": "SA-025 step B is UNCOMMITTED on main: fix the Opus check findings first (high: hook the curl_cffi Session class), then check, suite, commit, proof (evidence/SA-025-resume.md). Step A on main, push pending 00:10. Then HARNESS-26, 25 if held; UI-1 when no browser runs. SA-037 watch SA-037-W1 after the push. Before Sat 26 Dec: PR-044's line in config/decision_changes.yaml (B-338). From 24 Dec 06:30: PAPER-3 first (drop its comes_after), HARNESS-31 to todo.",
+  "next_phase": "SA-025 step C: one run's requests and cost readable, a TEAM_TESTING_GUIDE case, then accept with a watch (evidence/SA-025-resume.md). Steps A, B on main, push pending. Then HARNESS-26, 25 if held; UI-1 when no browser runs. SA-037 watch SA-037-W1 after the push. Before Sat 26 Dec: PR-044's line in config/decision_changes.yaml (B-338). From 24 Dec 06:30: PAPER-3 first (drop its comes_after), HARNESS-31 to todo.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "PR-044-W1", "story": "PR-044", "due_ist": "after the first Saturday discovery run that follows the deploy carrying 4d387976: Sat 26 Dec 2026 from 18:00 if it deploys on 24 Dec; deadline Mon 4 Jan 2027", "status": "pending", "check": "Read-only (evidence/PR-044-review.md, 'Production verification'): that day's rows of dives.jsonl, dive_reads.jsonl and search_shadow.jsonl, the second_search rows of llm_calls and the run's log. Pass: both halves there; one read row for each dive not in the control half; every item read has a strong date within 30 days; exa:failed on at most 1 in 5 of the reading half; no dive lost to UnicodeEncodeError (B-334); one Exa call a reading dive. Record counts, seconds, cost.", "trigger": "The first continue after Sat 26 Dec 2026 18:00 IST.", "record_in": "docs/planning/PI-2026-09/evidence/PR-044-review.md and STATE/HANDOFF"},
@@ -7971,6 +7971,7 @@
     {"date": "2026-12-23", "event": "SA-037 still in_progress (autopilot 1223-1854-p15, Opus 5.6): the watch-path list with its test, the documents, the map and both pages, on story/SA-037 as 6b6361c9; related tests and guards pass; undo proof: `main..HEAD` 0 not proven (without the change the tests stop at an import error; with it 180 pass). Whole product diff self-reviewed, no defect, four known limits in the receipt. Owed: the full suite, the finishing self-review, then review_required. SA-029-W1 and W2 name Railway's service settings, not railway.json. Handed over at the context budget."},
     {"date": "2026-12-23", "event": "SA-037 in_progress -> review_required (autopilot 1223-1906-p16, Opus 5.6): self-review of the whole diff; one fault fixed, tests seen red first (an unreadable discovery screen counted as no run by hand), and a race in the process test that failed once in the suite; full suite (11,361 and 62 passed) and proof pass on c83d039e; a fifth known limit in the receipt. Fresh review next."},
     {"date": "2026-12-23", "event": "SA-037 still review_required (autopilot 1223-2001-p17, Opus 5.6): fresh review begun, digest verified, product code and tests read; one low fault reproduced (a brief sent by hand is planned again when the user list cannot be read), three observations; no verdict. Owed: a random-order check, broken copies, the tests and guards. Handed over at the context budget."},
-    {"date": "2026-12-23", "event": "SA-025 todo -> in_progress (autopilot 1223-2031-p19, Sonnet 5.6, light): step A, every model request counted at the HTTP client (request_attempts), the SDK's hidden retries included; Opus check, its two findings fixed, re-checked. A race in SA-037's process test fixed beside it. Search and market requests are step B."}
+    {"date": "2026-12-23", "event": "SA-025 todo -> in_progress (autopilot 1223-2031-p19, Sonnet 5.6, light): step A, every model request counted at the HTTP client (request_attempts), the SDK's hidden retries included; Opus check, its two findings fixed, re-checked. A race in SA-037's process test fixed beside it. Search and market requests are step B."},
+    {"date": "2026-12-24", "event": "SA-025 still in_progress (autopilot 1223-2236-p21, Sonnet 5.6, light): step B committed (c9cceddf): every search and market-data request counted where it leaves, causes on retries and paid stand-ins; the Opus check's findings fixed and re-checked; full suite 11,425 + 62 passed on the commit; proof 0 not proven. Left: step C. Push pending."}
   ]
 }

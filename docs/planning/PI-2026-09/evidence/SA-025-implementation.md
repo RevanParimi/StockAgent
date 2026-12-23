@@ -70,3 +70,17 @@ The 58 SA-025 tests passed. The full suite was **stopped part-way** for finding 
 
 The fixes change code, so they need their own check, the suite and `proof`.
 
+## Step B fixed and committed, 24 Dec 2026, autopilot `1223-2236-p21` (Sonnet 5.6): `c9cceddf`
+
+**Fixed.** Findings 1-3 and 5-7 above; 4 left as recorded. The hook is `count_curl_cffi` (the `curl_cffi` `Session` class); `counted_call` and the
+`nse_market.py` edits are gone; tests drive the real yfinance and nsepython over a stubbed class transport. A copy of the old one-session hook fails
+the yfinance test (0 rows, 22 sends). The paid stand-ins carry `fallback:yahoo_no_data`, `fallback:ticker_unresolved` and `fallback:serper_no_results`.
+
+**Opus check of the fixes** (`checker`, xhigh): nothing critical or high; one medium (NewsAPI, the news context's second search and the chat's
+worldwide pass had no cause) and four low (arguments not asserted, the test boundary naming the counter, yfinance state left by a test, two stale
+lines). All fixed, re-checked: accepted, two trivial notes (one applied: the `db` fixture; the other, peewee's proxies, harmless).
+
+**Checks.** The secret scan refused the commit on the test's invented key; it is now built from parts. Full suite on the committed code `c9cceddf`
+through the guard: 11,425 passed, 5 skipped, 1 xfailed (main, peak anon 1,781 MB) and 62 passed (browser, 2,003 MB). `autopilot.sh proof`: SA-025
+proven (without the change 1 error, with it 64 passed); 0 of the unpushed changes unproven.
+

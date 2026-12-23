@@ -93,6 +93,13 @@ def test_after_a_fall_of_over_twice_the_limit_both_conditions_hold():
         (30.0, True), (14.0, True), (10.0, True), (9.9, False)]
 
 
+def test_a_fall_that_deepens_after_the_stop_is_halved_from_its_deepest():
+    """₹10 L to ₹9 L stops it at 10%; it goes on to ₹8.4 L, 16% down. Half of
+    that is back at ₹9.2 L, not at the ₹9.5 L that half of the first 10% asks."""
+    assert _series(10.0, 9.0, 8.4, 9.1, 9.2) == [
+        (10.0, True), (16.0, True), (9.0, True), (8.0, False)]
+
+
 def test_a_second_stop_counts_its_own_fall():
     """12% down, half back at 6%; then 10% down again: it opens at 5%, not at
     6%, so a book that hovers at the limit does not switch each day."""
@@ -105,6 +112,12 @@ def test_a_new_high_ends_it_and_moves_the_peak():
                     P("2026-02-05", 11.5), P("2026-02-06", 11.0))
     assert [d.since for d in days] == [None, None, date(2026, 2, 4), None, None]
     assert days[-1].peak_day == date(2026, 2, 5)
+
+
+def test_after_a_new_high_the_old_fall_is_forgotten():
+    """₹11.0 L to ₹9.9 L stops it; ₹11.5 L is a new high. ₹10.8 L is then 6.1%
+    down: more than half of the old 10%, and no reason to stop."""
+    assert _series(11.0, 9.9, 11.5, 10.8) == [(10.0, True), (0.0, False), (6.09, False)]
 
 
 @pytest.mark.parametrize("limit, stopped", [(5.0, True), (8.0, True), (8.1, False)])
@@ -149,6 +162,15 @@ def test_money_that_cannot_be_valued_keeps_the_peak_and_is_named():
     assert [round(d.fall * 100, 4) for d in days] == [0.0, 5.0, 5.0, 9.75]
     assert days[-1].peak_day == date(2026, 1, 30)
     assert [u["day"] for u in unread] == ["2026-02-02"] and "KKK" in unread[0]["why"]
+
+
+def test_more_money_recorded_than_the_book_holds_is_no_move_and_is_named():
+    """₹6 L is recorded as arriving and the book is ₹5 L: what it did cannot be
+    told. No move, and named; the ₹0.5 L lost next is 10%."""
+    days, unread = _walk(P("2026-02-02", 10.0), P("2026-02-03", 5.0, 16.0),
+                         P("2026-02-04", 4.5, 16.0))
+    assert [round(d.fall * 100, 4) for d in days] == [0.0, 0.0, 10.0]
+    assert [u["day"] for u in unread] == ["2026-02-03"]
 
 
 def test_a_point_that_is_not_a_number_is_left_out_with_its_money():

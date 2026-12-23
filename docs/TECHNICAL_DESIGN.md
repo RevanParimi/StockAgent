@@ -3150,7 +3150,27 @@ day it was sold, the rest until the day of that close. Sold stocks stay in. A pi
 with no close, no Nifty close or no recorded ending is named with its reason and
 left out of both sides of every total. Months and the verdict are money-weighted.
 The verdict reads only picks bought at least 30 sessions ago and says "too early to
-judge" until 30 of them can be valued. PR-020 reads the same `build`.
+judge" until 30 of them can be valued.
+
+**The record on one page (PR-020).** A "Record" view opened from the Portfolio
+screen, asked for only then from `GET /portfolio/record` (the signed-in user's own
+account, read only) and built by `core/portfolio/record_page.py`. It works nothing
+out a second way: the money against the Nifty is `results.vs_nifty` on
+`results.capital_flows`, the closed trades `results.results_by_reason`, the worst
+fall `loss_limit.walk`, costs and tax `core/portfolio/costs.py`, the prices that
+could be had `executable.scorecard_block`, the ideas' record and the confidence
+check `core/audit/ideas`, and holdings and share invested are what each week's
+stored scorecard row recorded. For the same ledger and last day a figure equals the
+scorecard's. The period starts on 16 Nov 2026 for the default account and at the
+first deposit for any other; the whole-life figures stand beside it. The ideas'
+record is shown for the default account only, the one whose dives are graded. Every
+money figure shows `n`, its number of daily valuations, and below 30 (valuations or
+closed trades) reads "too few to judge". A figure that cannot be worked out says why.
+The browser prints the view as it is (no PDF library).
+
+- **Example.** A book worth ₹9,000 on 13 Nov and ₹10,890 on 11 Dec, with no money
+  moved, and a Nifty up 10% over the same days: the line "Since 16 Nov 2026" reads
+  +21.0% against +10.0%, a gap of +11.0 points, n 4, "too few to judge".
 
 - **Example (two deposits).** ₹10,00,000 arrives on 5 Jan with the Nifty at 100
   and buys 10,000 units. ₹2,00,000 arrives on 19 Jan at 125 and buys 1,600. On 6

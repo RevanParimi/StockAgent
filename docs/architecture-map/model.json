@@ -2141,6 +2141,21 @@
   },
   {
    "imports": [
+    "core/audit/ideas.py",
+    "core/portfolio/costs.py",
+    "core/portfolio/executable.py",
+    "core/portfolio/explain.py",
+    "core/portfolio/loss_limit.py",
+    "core/portfolio/parking.py",
+    "core/portfolio/plain_words.py",
+    "core/portfolio/results.py"
+   ],
+   "lines": 221,
+   "owner": "M5.7",
+   "path": "core/portfolio/record_page.py"
+  },
+  {
+   "imports": [
     "core/audit/idea_lanes.py",
     "core/audit/ideas.py",
     "core/discovery/shelf.py"
@@ -2847,6 +2862,7 @@
   {
    "imports": [
     "core/audit/benchmark.py",
+    "core/audit/store.py",
     "core/config/settings/__init__.py",
     "core/discovery/shelf.py",
     "core/intelligence/rl/nse_calendar.py",
@@ -2865,6 +2881,7 @@
     "core/portfolio/pipeline.py",
     "core/portfolio/pricing.py",
     "core/portfolio/promotion.py",
+    "core/portfolio/record_page.py",
     "core/portfolio/results.py",
     "core/portfolio/store.py",
     "core/utils/atomic_io.py",
@@ -2872,7 +2889,7 @@
     "src/backend/sectors/registry.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 952,
+   "lines": 1017,
    "owner": "M10.1",
    "path": "services/api/routes/portfolio_api.py"
   },
@@ -8879,6 +8896,7 @@
       "core/portfolio/period_view.py::build",
       "core/portfolio/compare_view.py::build",
       "core/portfolio/buys_view.py::build",
+      "core/portfolio/record_page.py::build_record",
       "core/portfolio/digest.py::build_digest"
      ],
      "config": [],
@@ -8887,6 +8905,7 @@
       "core/portfolio/period_view.py",
       "core/portfolio/compare_view.py",
       "core/portfolio/buys_view.py",
+      "core/portfolio/record_page.py",
       "core/portfolio/executable.py",
       "core/portfolio/digest.py",
       "core/portfolio/digest_text.py"
@@ -8932,6 +8951,15 @@
        "children": [
         {
          "children": [],
+         "text": "figures up to today, each with its date and n; \"too few to judge\" below 30"
+        }
+       ],
+       "text": "The record on one page (PR-020, read only; GET /portfolio/record): the scorecard's own"
+      },
+      {
+       "children": [
+        {
+         "children": [],
          "text": "closed round trips; exit reasons"
         },
         {
@@ -8970,6 +8998,7 @@
       "core/portfolio/digest_text.py",
       "core/portfolio/executable.py",
       "core/portfolio/period_view.py",
+      "core/portfolio/record_page.py",
       "core/portfolio/results.py"
      ],
      "summary": "is it making money?"
@@ -11756,6 +11785,14 @@
   },
   {
    "file": "services/api/routes/portfolio_api.py",
+   "handler": "get_record",
+   "method": "GET",
+   "module": "M5.7",
+   "mounted": true,
+   "path": "/portfolio/record"
+  },
+  {
+   "file": "services/api/routes/portfolio_api.py",
    "handler": "run_advisor",
    "method": "POST",
    "module": "M5.1",
@@ -12137,7 +12174,7 @@
   ]
  },
  "stamp": {
-  "commit": "9e8e00a74a31d4cc60124c148d0d5865eee2484d",
+  "commit": "e4a99ed6b008bcc74447622702fbd7b36b8653f0",
   "uncommitted_code": false
  },
  "stores": [

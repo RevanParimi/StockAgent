@@ -341,7 +341,8 @@ function PortfolioPage({ onNav, openChat }) {
       <TopNav active="portfolio" onNav={onNav} search={search} setSearch={setSearch}/>
 
       <main style={{ maxWidth:1280, margin:'0 auto', padding:'var(--main-py) var(--main-px) 96px' }}>
-        {isLive && (
+        {/* record-view.jsx is its own file: no button where it did not load. */}
+        {isLive && window.RecordPage && (
           <div style={{ display:'flex', justifyContent:'flex-end', marginBottom:10 }}>
             <button type="button" className="rec-btn rec-open" onClick={() => setRecordOpen(true)}>The record, on one page</button>
           </div>

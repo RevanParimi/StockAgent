@@ -109,7 +109,8 @@ Then this goes into `railway.json`, which Railway applies at the next push:
 ```
 
 `/ready` answers 503 only for a worker that stops or cannot use `data/`; a lost scheduler never makes it
-503. **Never raise the replicas above 1:** each container would run every job.
+503. The draining time lets open requests
+end; it does not save a running job, which a stop cuts at once. **Never raise the replicas above 1:** each container would run every job.
 
 **Rollback:** take the lines out and push.
 

@@ -1,10 +1,9 @@
-# Current handoff - 2026-12-23 (PR-044 and MODEL-1 accepted, push pending; heavy work first until 24 Dec 06:30; SA-029 needs review)
+# Current handoff - 2026-12-23 (PR-044, MODEL-1 and SA-029 accepted, push pending; heavy work first until 24 Dec 06:30; SA-037 next)
 
 ## Now
 
-- **SA-029: fresh review next** (decision path; [receipt](evidence/SA-029-implementation.md), [resume](evidence/SA-029-resume.md)): the takeover is
-  built and tested on `story/SA-029` (`3b010ad7`), not on main. If the worker that
-  runs the jobs dies, the other will take over in seconds and you are told. Railway's healthcheck stays off.
+- **SA-029 accepted** (23 Dec; [review](evidence/SA-029-review.md)), merged as `82d04d7c`, **push pending**: if the worker that runs the jobs
+  dies, the other takes over in about 5 seconds and you are told. Watches `SA-029-W1` (after the deploy), `SA-029-W2`.
 - **HARNESS-29 done** ([receipt](evidence/HARNESS-29.md)): several autopilots at once: not yet.
 - **MODEL-1 accepted** (23 Dec; [review](evidence/MODEL-1-review.md)), merged as `0dbd8644`, **push pending**: the chat, pre-open check, brief,
   purchase sentence and filings move to 1214; the analyst, verdict and bulk stay. Watch `MODEL-1-W1` (30 Dec). Not live by
@@ -24,7 +23,7 @@
 - **FIX-070 and FIX-071 are live** (accepted 22 and 23 Dec; [070](evidence/FIX-070-review.md), [071](evidence/FIX-071-review.md)):
   on **Sat 26 Dec 12:30** the deals are fresh or you are told. Watches `FIX-070-W1`, `FIX-071-W1`, read together.
 - **Your order of 23 Dec, 12:20, is in STATE** (until 24 Dec 06:30): PR-044 is done; **UI-1** (only when no suite and none of
-  b's screens uses a browser), SA-029, SA-037, SA-025; PR-032's bench when its hours allow.
+  b's screens uses a browser), SA-037, SA-025; PR-032's bench when its hours allow.
   While these are held: HARNESS-26, then 25 (9, 10, 11 are a second session's until 06:30; 24 waits for 9). Small cards only when
   none can go on. A suite runs as soon as it is due; two finished stories may share one where safe. PAPER-3's planting fills only hours no heavy story needs the lock: in the
   background, `plant.py run --max 1`.

@@ -922,6 +922,26 @@ watches:
     deadline: 2027-05-03
     action: "STATE pending_production_checks, row PR-044-R1, has the check and the pass rule."
 
+  - id: SA-029-W1
+    story: SA-029
+    title: "The jobs have one living owner, /ready says so, and a deploy stops the old app cleanly"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-23
+    due: 2026-12-24
+    deadline: 2026-12-31
+    action: "STATE pending_production_checks, row SA-029-W1, has the check and the pass rule."
+
+  - id: SA-029-W2
+    story: SA-029
+    title: "/ready answers 200 and fast through a whole 16:30 review, before Railway's health check may be switched on"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-23
+    due: 2026-12-28
+    deadline: 2027-01-08
+    action: "STATE pending_production_checks, row SA-029-W2, has the check and the pass rule."
+
   - id: MODEL-1-W1
     story: MODEL-1
     title: "Chat, pre-open check, brief, purchase sentence and filings on V4.1 Flash 1214: failures, and what the filings were read as"

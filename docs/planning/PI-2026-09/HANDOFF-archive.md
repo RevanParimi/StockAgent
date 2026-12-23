@@ -7,6 +7,12 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved from "Now", 23 Dec 2026 (autopilot 1223-1801-p10, SA-029 accepted)
+
+- **SA-029: fresh review next** (decision path; [receipt](evidence/SA-029-implementation.md), resume (removed at acceptance)): the takeover is
+  built and tested on `story/SA-029` (`3b010ad7`), not on main. If the worker that
+  runs the jobs dies, the other will take over in seconds and you are told. Railway's healthcheck stays off.
+
 ## Moved from "Now", 23 Dec 2026 (autopilot 1223-1617-p4)
 
 - **CTX-1 done** ([receipt](evidence/CTX-1.md)): keep the 200K hand-over; what a fresh session re-reads is not measured (B-331).

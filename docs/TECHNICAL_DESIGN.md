@@ -6075,7 +6075,7 @@ section 10) are part of the current design.
 | [SA-026](planning/PI-2026-09/stories/SA-026.md) | Consolidate sector definitions into sector lenses | On hold | 2 Repository; 4 Research | SA-003, SA-009, SA-010 |
 | [SA-027](planning/PI-2026-09/stories/SA-027.md) | Retire redundant fallback only when measured replacements work | On hold | 4 Research; 11 Planned redesign | SA-025, SA-026, SA-047 |
 | [SA-028 (stretch)](planning/PI-2026-09/stories/SA-028.md) | Repair packaging and compile the browser client | Open | 3 Runtime; 10 Interface | SA-001, SA-005 |
-| [SA-029](planning/PI-2026-09/stories/SA-029.md) | Verify readiness and recover background ownership | Open | 3 Runtime; 9 Jobs | SA-004, SA-007 |
+| [SA-029](planning/PI-2026-09/stories/SA-029.md) | Verify readiness and recover background ownership | Done | 3 Runtime; 9 Jobs | SA-004, SA-007 |
 | [SA-030 (stretch)](planning/PI-2026-09/stories/SA-030.md) | Reconcile or retire stale Atlas projections | Open | 3 Storage | SA-009, SA-013 |
 | [SA-031](planning/PI-2026-09/stories/SA-031.md) | Verify final architecture and operator-documentation consistency | Open | All: final consistency check | SA-024, SA-027, SA-029 |
 | [SA-032 (stretch)](planning/PI-2026-09/stories/SA-032.md) | Define and enforce the public-read and demo-data policy | Open | 10 Interface | SA-001, SA-024 |

@@ -230,8 +230,8 @@ is neither run nor recorded **[C]**. SA-037 is the card; the loss was seen on 22
 **One record per run** (`job_runs.py::run_recorded`): the job returns `ok`, `partial`,
 `failed` or `skipped_by_gate` with counts; a raise is recorded `failed` and raised again. The row
 is written **after** the job returns, so a run whose process is killed leaves **no row** **[C]**.
-On a normal stop Python waits for running pool jobs before the process ends, until it is killed;
-how long Railway waits was not read **[I]**.
+A normal stop does not wait for a running job: uvicorn ends its process by the stop signal once its
+connections are closed (the real app on the code server, 23 Dec: the job was cut after 0.4 s) **[C]**.
 From 29 Nov to 1 Dec 01:00 there were 31 rows, all `ok` except one `partial` review **[M]**: 30
 Nov's 16:30 run reviewed 26 of 41; the other 15 had `no_forecast_row`, because their forecasts
 begin on 30 Nov and the session reviewed was 27 Nov.
@@ -337,7 +337,7 @@ calls succeeded and 2 failed, both unreadable answers **[M]**.
 | A job raises | `failed` row with the error's class | a critical alert to the owner (`job_crashed_<id>`, once a day) | |
 | A job returns `partial` or `failed` | the wrapper writes the row and sends nothing | four jobs send their own: the 16:30 review (zero or partial output), `discovery_weekly` (zero dives; paper reviews: zero, or partial when at least 3 and over a tenth of those due were missed) and `event_ingest_weekly` (zero), `audit_nightly` (partial); the watchdog (M12) judges some stores | the wrapper has no alert for the other jobs |
 | A job's time passes during a restart | not run, **no row** | nothing in M1 (SA-037, SA-042) | |
-| A job's process is killed while it runs | work stops, **no row**, and the run is not repeated. On a normal stop Python first waits for it, until killed **[I]** | the notice of the takeover names the job (next rows); a job cut by a deploy is a WARNING at the next start | |
+| A job's process is killed while it runs | work stops, **no row**, and the run is not repeated. A normal stop cuts it too, within a second **[C]** | the notice of the takeover names the job (next rows); a job cut by a deploy is a WARNING at the next start | |
 | `telemetry.db` cannot be written | the row is dropped; the last-run view still updates | nothing: the store's own warnings are kept out of `app_logs` | only the console says so |
 | A late start inside a running process, past its grace | skipped; the library logs "was missed by" (WARNING, so it reaches `app_logs`) | via the operations backlog | 0 such rows since 1 Oct **[M]** |
 | The scheduler fails to start | the owner worker builds a new one at once, then after 5, 30, 60 and 300 s **[C]** | a critical notice when it is back, or at the second failed try; `/ops/status` is RED meanwhile | `/health` stays `ok` |

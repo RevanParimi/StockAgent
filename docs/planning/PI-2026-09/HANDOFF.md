@@ -2,9 +2,10 @@
 
 ## Now
 
-- **SA-029 in progress** (decision path; [build sheet](evidence/SA-029-implementation.md), [resume](evidence/SA-029-resume.md)): design
-  done, no code. If the worker that runs the jobs dies, the other will take over within seconds and you are told. Railway's
-  healthcheck stays off: it would go on checking and could restart the app during the 16:30 review.
+- **SA-029 in progress** (decision path; [receipt](evidence/SA-029-implementation.md), [resume](evidence/SA-029-resume.md)): the takeover is
+  written, tested by killing a worker and parked on `story/SA-029` (`da051706`), **not wired in, suite not run**. If the worker that
+  runs the jobs dies, the other will take over in seconds and you are told. Railway's healthcheck stays off.
+- **HARNESS-29 done** ([receipt](evidence/HARNESS-29.md)): several autopilots at once: not yet.
 - **MODEL-1 accepted** (23 Dec; [review](evidence/MODEL-1-review.md)), merged as `0dbd8644`, **push pending**: the chat, pre-open check, brief,
   purchase sentence and filings move to 1214; the analyst, verdict and bulk stay. Watch `MODEL-1-W1` (30 Dec). Not live by
   24 Dec 09:15: correct its date in `config/decision_changes.yaml`.
@@ -27,7 +28,7 @@
   While these are held: HARNESS-26, then 25 (9, 10, 11 are a second session's until 06:30; 24 waits for 9). Small cards only when
   none can go on. A suite runs as soon as it is due; two finished stories may share one where safe. PAPER-3's planting fills only hours no heavy story needs the lock: in the
   background, `plant.py run --max 1`.
-  **At 06:30 on the 24th:** delete PAPER-3's `comes_after`; set HARNESS-31 (a suite in a clean copy) and, if unfinished, HARNESS-29 to `todo`.
+  **At 06:30 on the 24th:** delete PAPER-3's `comes_after`; set HARNESS-31 (a suite in a clean copy) to `todo`.
 - **HARNESS-27 stopped at its first gate, nothing built** ([receipt](evidence/HARNESS-27.md)): one filing note would save
   1.3% of phase cost by the rule written first, about 3.5 to 5% counting the receipt too (borderline, lower lately).
   Say "reopen HARNESS-27" for a new rule on fresh phases; silence keeps the stop.

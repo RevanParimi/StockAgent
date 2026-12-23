@@ -3,7 +3,10 @@
 Priority: **P1** · Scope: **planned** · Estimate: **5 points** (provisional) · Lane: **light** (research; scratch copies, no production)
 Depends on PAPER-2. Status lives in [STATE.json](../STATE.json). Origin: owner's chat, 21 Dec 2026 (the paper first). Checkpoint C7.
 
-**Waits for the owner:** amendment 2 on OSF before the first main-run review. Set to `todo` when it shows, or on the owner's inbox word.
+**Amendment 2 is on OSF** (submitted and approved 23 Dec 2026 12:03 IST, update `6b2b6ab5d3094a74328184ef`; a manual session checked by script that
+the filed text is `paper/prereg/AMENDMENT-2-PASTE.txt`, once, after the unchanged earlier text). Planting can start. **The main reviews wait for
+amendment 3**, the key's hash. Until 24 Dec 06:30 IST planting only fills hours in which no heavy story needs the suite lock, one item at a time
+in the background (`plant.py run --max 1`); the owner's estimate is about 92 hours of box time in all.
 
 **From the pilot** (PAPER-2, 23 Dec 2026): [receipt](../evidence/PAPER-2.md) phase 9 lists five things to settle first; the
 measured estimate (tokens, box hours) is amendment 2 section 6 (`paper/prereg/AMENDMENT-2-draft.md`).

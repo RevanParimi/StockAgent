@@ -10,7 +10,7 @@
   },
   "active_task": "PR-044",
   "next_task": "PR-044",
-  "next_phase": "PR-044 (decision path, Opus): code on story/PR-044; merge main, then self-review with its tests, proof, full suite, then review_required (evidence/PR-044-resume.md first). Then MODEL-1, then STATE order. PAPER-3 waits for the owner to post amendment 2. HARNESS-29 is not the autopilot's until 24 Dec 06:30 IST; then, if unfinished, set it to todo (devops-product/research29/STEPS.md).",
+  "next_phase": "PR-044 (decision path, Opus): fresh review from REVIEW.md of story/PR-044 (f0e99100), by a session that built none of it; if accepted, merge and add watches PR-044-W1 and PR-044-R1. Then the owner's order of 23 Dec 12:20 (HANDOFF 'Now'): UI-1 if no browser is in use, else MODEL-1; PR-020, SA-029, SA-037, SA-025; HARNESS-26, then 25, while a story is held (9, 10, 11 are a second session's). PAPER-3's planting only fills hours no heavy story needs the lock. From 24 Dec 06:30: PAPER-3 first (drop its comes_after), HARNESS-31 and HARNESS-29 to todo.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "HARNESS-30-W1", "story": "HARNESS-30", "due_ist": "Wed 30 Dec 2026, once 20 or more phases that ran a suite or a checker have started after 24 Dec 00:00 IST; deadline Wed 13 Jan 2027", "status": "pending", "check": "Read-only, on this box: the autopilot's phase transcripts and autopilot.log. Over 20 or more such phases count the hours a phase only waited for its suite or its checker (before: 0.16 h for a test run and 0.10 h for a checker, stories/HARNESS-30.md) and the pushes that held only documents. Pass: the two waits together average under 0.26 h a phase; no push of documents alone went before 04:45 IST unless one of them was 20 h old; no phase sat watching a background bench, pilot or review run. Fail: a BACKLOG entry with the counts, or a FIX card if a rule did not hold."},
@@ -2489,11 +2489,21 @@
       "points": 5,
       "priority": "P1",
       "scope": "planned",
-      "status": "blocked",
+      "status": "todo",
       "origin": "Owner's chat, 21 Dec 2026: the paper first, one order for both accounts (manual session).",
       "depends_on": [
         "PAPER-2"
       ],
+      "comes_after": [
+        "PR-044",
+        "UI-1",
+        "MODEL-1",
+        "PR-020",
+        "SA-029",
+        "SA-037",
+        "SA-025"
+      ],
+      "sequencing_note": "Free since 23 Dec 2026 12:03 IST (amendment 2 is on OSF, the owner's inbox word): planting first; the main reviews wait for amendment 3, the key's hash. Until 24 Dec 06:30 IST its planting only fills hours in which no heavy story needs the suite lock: in the background, one item at a time (plant.py run --max 1). At 06:30 delete comes_after: the paper goes first again.",
       "lane": "light",
       "review_lane": "light: research in scratch copies (no code on main, no production); accepted in its own session after a fresh read",
       "implementation_receipt": null,
@@ -2503,7 +2513,7 @@
         "status": "not_applicable",
         "evidence": "Research and documents only; nothing deploys."
       },
-      "blocked_reason": "PAPER-2 is done. Waits for the owner to post amendment 2 (paper/prereg/AMENDMENT-2-PASTE.txt) on OSF before the first main-run review. Set todo when it shows or on the owner's inbox word."
+      "blocked_reason": null
     },
     {
       "id": "FIX-068",
@@ -2533,7 +2543,7 @@
       "points": 5,
       "priority": "P2",
       "scope": "planned",
-      "status": "in_progress",
+      "status": "review_required",
       "origin": "19 Nov 2026 about 11:35 IST, a manual session on the code-server: with PR-043, at the owner's word",
       "depends_on": [
         "PR-043",
@@ -2547,6 +2557,29 @@
       "production_verification": {
         "status": "not_started",
         "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "UI-1",
+      "title": "Screenshots of every main screen at phone and PC size, with design, Lighthouse and axe-core checks",
+      "story": "docs/planning/PI-2026-09/stories/UI-1.md",
+      "sprint": "routed",
+      "points": 5,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner, 9 Dec 2026 (code-server CLAUDE.md section 9); the owner's inbox, 11 Dec 2026: file it in STATE and queue it after the planned work.",
+      "depends_on": [],
+      "sequencing_note": "Owner, 23 Dec 2026 12:20 IST: after PR-044, when the browser is free; else MODEL-1 first. It opens no browser beside a suite or beside account b's screens (harness-ui/run/run.sh status).",
+      "lane": "light",
+      "review_lane": "light: autopilot tooling (no buy, sell, size, grade, ledger or access change)",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "Box tooling; nothing deploys."
       },
       "blocked_reason": null
     },
@@ -2571,6 +2604,241 @@
         "evidence": null
       },
       "blocked_reason": null
+    },
+    {
+      "id": "PR-020",
+      "title": "One page that shows the record",
+      "story": "docs/planning/PI-2026-09/stories/PR-020.md",
+      "sprint": "edge_roadmap",
+      "points": 3,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "owner decision 2026-11-15 (session stockagent-main-c5 [7eec65]): every gap on the edge roadmap becomes a card (docs/planning/PI-2026-09/EDGE-ROADMAP.md)",
+      "depends_on": [
+        "PR-013",
+        "PR-016"
+      ],
+      "review_lane": "light: accepted in its own conversation on the full suite and the guards (AGENTS.md step 4)",
+      "commit": "4f7538e4",
+      "sequencing_note": "Edge roadmap, stage 2. The page the owner shows to someone else.",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "SA-029",
+      "title": "Verify readiness and recover background ownership",
+      "story": "docs/planning/PI-2026-09/stories/SA-029.md",
+      "sprint": 6,
+      "points": 3,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "depends_on": [
+        "SA-004",
+        "SA-007"
+      ],
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "SA-037",
+      "title": "Keep deploys from dropping scheduled jobs",
+      "story": "docs/planning/PI-2026-09/stories/SA-037.md",
+      "sprint": 2,
+      "points": 3,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "depends_on": [
+        "SA-036"
+      ],
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "SA-025",
+      "title": "Count actual provider calls and fallback cost",
+      "story": "docs/planning/PI-2026-09/stories/SA-025.md",
+      "sprint": 6,
+      "points": 3,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "depends_on": [
+        "SA-011"
+      ],
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "PR-032",
+      "title": "Industry lenses, first slice: the general path searches for, and is told, what moves each industry",
+      "story": "docs/planning/PI-2026-09/stories/PR-032.md",
+      "sprint": "edge_roadmap",
+      "points": 5,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "owner decision 2026-11-15, evening (session stockagent-main-a5 [16fe2a]): firm keep-or-remove decisions after a read-only production probe (docs/planning/PI-2026-09/evidence/CLEAN-003-production-counts-2026-11-15.md)",
+      "depends_on": [
+        "PR-017"
+      ],
+      "review_lane": "decision path: fresh-session review (AGENTS.md step 4)",
+      "sequencing_note": "Edge roadmap, stage 3, after PR-018, with PR-017 done so the change can be graded before and after. It builds the first slice of the adopted lenses design (section 4.1; SA-026 stays paused) in SA-026's file shape. It comes before the decision on the four sector prompts (CLEAN-006).",
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/PR-032-implementation.md",
+      "review_receipt": "docs/planning/PI-2026-09/evidence/PR-032-review.md",
+      "reviewed_revision": "f705a86",
+      "production_verification": {
+        "status": "pending_observation",
+        "evidence": "Accepted (code) 28 Nov 2026 by its fresh review of f705a86 (autopilot 1128-0031-p5), merged into main as 2db3347. Deployed with 2b5cc4c (pushed 28 Nov 06:08 IST, 4ea51815 SUCCESS, /health 200); lenses.enabled false, so no query changed. PR-032-C1 passed 28 Nov 12:30 IST: 49 of 53 general-path dives of 8 weeks (92%) have a lens, none to write (evidence/PR-032-implementation.md). Remaining: PR-032-B1, the bench (B-62 done 28 Nov; it needs the deploy), at the owner's word."
+      },
+      "blocked_reason": "Freed 22 Dec 2026 (PR-043-W2 read): run the bench PR-032-B1 at the owner's word of 28 Nov, not 16:25-17:15 IST on a weekday or 12:00-15:00 IST on a Saturday. Lenses go on only at the owner's word after it. The code is accepted and merged.",
+      "commits": {
+        "code": "f705a86 on story/PR-032 (base eb5da62)",
+        "merge": "2db3347 on main, by its fresh review (28 Nov)",
+        "records": "7f911ef (implementation) and the review's records commit on main"
+      },
+      "owner_decisions": "Taken as recommended (CLAUDE.md section 2), each in the receipt: 25 lens files drafted in the implementing conversation from draft_lens.py's brief (no model key on the box); the industry block above the bundle's length cap; a broken lens set is an ERROR line and today's wording, the server still starts; no label keeps today's wording but the macro search drops the graph's name; lens recorded only when looked up; the bench measures conviction as the composite, B = C without the block, an A2 noise arm; the coverage line reads the dive's own label. Switching lenses.enabled on is the owner's word after PR-032-B1.",
+      "routed_findings": "Fresh review: L1 low (the bench skips the orchestrator's NSE prefetch, so C - B is read on thinner bundles than production's; it errs toward holding the block back) -> BACKLOG B-62, before PR-032-B1 (closed 28 Nov, evidence/B-62.md); N1 nit (the lens README says no field may say 'generic'; the parser checks three fields, the suite all four queries of every committed label), no follow-up"
+    },
+    {
+      "id": "HARNESS-26",
+      "title": "One event-stream contract for the runner (design only)",
+      "story": "docs/planning/PI-2026-09/stories/HARNESS-26.md",
+      "sprint": "routed",
+      "points": 2,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 19 Dec 2026 (ideas from the Opensky review), filed by the evening triage (autopilot 1220-1830-p1).",
+      "depends_on": [],
+      "lane": "light",
+      "review_lane": "light: a harness feature in the separate autopilot repository (no app code, no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check of the code",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "Box tooling; nothing deploys."
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "HARNESS-25",
+      "title": "Answer routine requests with a script before any model is called",
+      "story": "docs/planning/PI-2026-09/stories/HARNESS-25.md",
+      "sprint": "routed",
+      "points": 3,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 19 Dec 2026 (ideas from the Opensky review), filed by the evening triage (autopilot 1220-1830-p1).",
+      "depends_on": [],
+      "lane": "light",
+      "review_lane": "light: a harness feature in the separate autopilot repository (no app code, no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check of the code",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "Box tooling; nothing deploys."
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "HARNESS-9",
+      "title": "After 3 failed tries at the same problem, stop and ask the owner",
+      "story": "docs/planning/PI-2026-09/stories/HARNESS-9.md",
+      "sprint": "routed",
+      "points": 3,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "blocked",
+      "origin": "The owner's inbox, 14 Dec 2026 (4 of 5). Filed from the owner's inbox on 14 Dec 2026; queued after the planned work (autopilot 1214-1607-p5).",
+      "depends_on": [],
+      "lane": "light",
+      "review_lane": "light: a harness feature in the separate autopilot repository (no app code, no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "Box tooling; nothing deploys."
+      },
+      "blocked_reason": "Not the autopilot's until 24 Dec 2026 06:30 IST (the owner, 23 Dec 12:30, 'Ya harness 9, 10, 11 seems good for my ratio i guess'): a second session on account a builds HARNESS-9, 10 and 11 (devops-product/harness-chain/STEPS.md, agent-harness branch chain/harness). When it ends, its own line comes to the inbox for the merge."
+    },
+    {
+      "id": "HARNESS-10",
+      "title": "`harness.toml` per product, read by autopilot.sh in place of fixed values",
+      "story": "docs/planning/PI-2026-09/stories/HARNESS-10.md",
+      "sprint": "routed",
+      "points": 3,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "blocked",
+      "origin": "The owner's inbox, 14 Dec 2026 (harness package, 1 of 5; brief devops-product/docs/HARNESS-PACKAGE-BRIEF.md). Filed from the owner's inbox on 14 Dec 2026 (autopilot 1214-1819-p9).",
+      "depends_on": [
+        "HARNESS-9"
+      ],
+      "lane": "light",
+      "review_lane": "light: a harness change in the separate autopilot repository (no app code, no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "Box tooling; nothing deploys."
+      },
+      "blocked_reason": "Not the autopilot's until 24 Dec 2026 06:30 IST (the owner, 23 Dec 12:30, 'Ya harness 9, 10, 11 seems good for my ratio i guess'): a second session on account a builds HARNESS-9, 10 and 11 (devops-product/harness-chain/STEPS.md, agent-harness branch chain/harness). When it ends, its own line comes to the inbox for the merge."
+    },
+    {
+      "id": "HARNESS-11",
+      "title": "`decide.py`: facts in, one action out, tested on real past cases",
+      "story": "docs/planning/PI-2026-09/stories/HARNESS-11.md",
+      "sprint": "routed",
+      "points": 5,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "blocked",
+      "origin": "The owner's inbox, 14 Dec 2026 (harness package, 2 of 5; brief devops-product/docs/HARNESS-PACKAGE-BRIEF.md). Filed from the owner's inbox on 14 Dec 2026 (autopilot 1214-1819-p9).",
+      "depends_on": [
+        "HARNESS-10"
+      ],
+      "lane": "light",
+      "review_lane": "light: a harness change in the separate autopilot repository (no app code, no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "Box tooling; nothing deploys."
+      },
+      "blocked_reason": "Not the autopilot's until 24 Dec 2026 06:30 IST (the owner, 23 Dec 12:30, 'Ya harness 9, 10, 11 seems good for my ratio i guess'): a second session on account a builds HARNESS-9, 10 and 11 (devops-product/harness-chain/STEPS.md, agent-harness branch chain/harness). When it ends, its own line comes to the inbox for the merge."
     },
     {
       "id": "CTX-1",
@@ -2617,28 +2885,6 @@
       "blocked_reason": null
     },
     {
-      "id": "HARNESS-9",
-      "title": "After 3 failed tries at the same problem, stop and ask the owner",
-      "story": "docs/planning/PI-2026-09/stories/HARNESS-9.md",
-      "sprint": "routed",
-      "points": 3,
-      "priority": "P2",
-      "scope": "planned",
-      "status": "todo",
-      "origin": "The owner's inbox, 14 Dec 2026 (4 of 5). Filed from the owner's inbox on 14 Dec 2026; queued after the planned work (autopilot 1214-1607-p5).",
-      "depends_on": [],
-      "lane": "light",
-      "review_lane": "light: a harness feature in the separate autopilot repository (no app code, no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check",
-      "implementation_receipt": null,
-      "review_receipt": null,
-      "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_applicable",
-        "evidence": "Box tooling; nothing deploys."
-      },
-      "blocked_reason": null
-    },
-    {
       "id": "HARNESS-24",
       "title": "After each test run, push or deploy, check it really happened and say so",
       "story": "docs/planning/PI-2026-09/stories/HARNESS-24.md",
@@ -2648,7 +2894,9 @@
       "scope": "planned",
       "status": "todo",
       "origin": "The owner's inbox, 19 Dec 2026 (ideas from the Opensky review), filed by the evening triage (autopilot 1220-1830-p1).",
-      "depends_on": [],
+      "depends_on": [
+        "HARNESS-9"
+      ],
       "lane": "light",
       "review_lane": "light: a harness feature in the separate autopilot repository (no app code, no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check of the code",
       "implementation_receipt": null,
@@ -2661,18 +2909,18 @@
       "blocked_reason": null
     },
     {
-      "id": "HARNESS-25",
-      "title": "Answer routine requests with a script before any model is called",
-      "story": "docs/planning/PI-2026-09/stories/HARNESS-25.md",
+      "id": "HARNESS-31",
+      "title": "A story's full suite runs in a clean copy, so the next phase can work meanwhile",
+      "story": "docs/planning/PI-2026-09/stories/HARNESS-31.md",
       "sprint": "routed",
       "points": 3,
       "priority": "P2",
       "scope": "planned",
-      "status": "todo",
-      "origin": "The owner's inbox, 19 Dec 2026 (ideas from the Opensky review), filed by the evening triage (autopilot 1220-1830-p1).",
+      "status": "blocked",
+      "origin": "The owner's inbox, 23 Dec 2026 12:20 IST, part 4 of the order. Filed by autopilot 1223-1141-p7.",
       "depends_on": [],
       "lane": "light",
-      "review_lane": "light: a harness feature in the separate autopilot repository (no app code, no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check of the code",
+      "review_lane": "light: autopilot tooling (no buy, sell, size, grade, ledger or access change)",
       "implementation_receipt": null,
       "review_receipt": null,
       "reviewed_revision": null,
@@ -2680,33 +2928,7 @@
         "status": "not_applicable",
         "evidence": "Box tooling; nothing deploys."
       },
-      "blocked_reason": null
-    },
-    {
-      "id": "PR-020",
-      "title": "One page that shows the record",
-      "story": "docs/planning/PI-2026-09/stories/PR-020.md",
-      "sprint": "edge_roadmap",
-      "points": 3,
-      "priority": "P1",
-      "scope": "planned",
-      "status": "todo",
-      "origin": "owner decision 2026-11-15 (session stockagent-main-c5 [7eec65]): every gap on the edge roadmap becomes a card (docs/planning/PI-2026-09/EDGE-ROADMAP.md)",
-      "depends_on": [
-        "PR-013",
-        "PR-016"
-      ],
-      "review_lane": "light: accepted in its own conversation on the full suite and the guards (AGENTS.md step 4)",
-      "commit": "4f7538e4",
-      "sequencing_note": "Edge roadmap, stage 2. The page the owner shows to someone else.",
-      "implementation_receipt": null,
-      "review_receipt": null,
-      "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_started",
-        "evidence": null
-      },
-      "blocked_reason": null
+      "blocked_reason": "Not before 24 Dec 2026 06:30 IST (the owner, 23 Dec 12:20). Set to todo then; an ordinary harness task."
     },
     {
       "id": "HARNESS-27",
@@ -3449,37 +3671,6 @@
         "evidence": null
       },
       "blocked_reason": null
-    },
-    {
-      "id": "PR-032",
-      "title": "Industry lenses, first slice: the general path searches for, and is told, what moves each industry",
-      "story": "docs/planning/PI-2026-09/stories/PR-032.md",
-      "sprint": "edge_roadmap",
-      "points": 5,
-      "priority": "P2",
-      "scope": "planned",
-      "status": "todo",
-      "origin": "owner decision 2026-11-15, evening (session stockagent-main-a5 [16fe2a]): firm keep-or-remove decisions after a read-only production probe (docs/planning/PI-2026-09/evidence/CLEAN-003-production-counts-2026-11-15.md)",
-      "depends_on": [
-        "PR-017"
-      ],
-      "review_lane": "decision path: fresh-session review (AGENTS.md step 4)",
-      "sequencing_note": "Edge roadmap, stage 3, after PR-018, with PR-017 done so the change can be graded before and after. It builds the first slice of the adopted lenses design (section 4.1; SA-026 stays paused) in SA-026's file shape. It comes before the decision on the four sector prompts (CLEAN-006).",
-      "implementation_receipt": "docs/planning/PI-2026-09/evidence/PR-032-implementation.md",
-      "review_receipt": "docs/planning/PI-2026-09/evidence/PR-032-review.md",
-      "reviewed_revision": "f705a86",
-      "production_verification": {
-        "status": "pending_observation",
-        "evidence": "Accepted (code) 28 Nov 2026 by its fresh review of f705a86 (autopilot 1128-0031-p5), merged into main as 2db3347. Deployed with 2b5cc4c (pushed 28 Nov 06:08 IST, 4ea51815 SUCCESS, /health 200); lenses.enabled false, so no query changed. PR-032-C1 passed 28 Nov 12:30 IST: 49 of 53 general-path dives of 8 weeks (92%) have a lens, none to write (evidence/PR-032-implementation.md). Remaining: PR-032-B1, the bench (B-62 done 28 Nov; it needs the deploy), at the owner's word."
-      },
-      "blocked_reason": "Freed 22 Dec 2026 (PR-043-W2 read): run the bench PR-032-B1 at the owner's word of 28 Nov, not 16:25-17:15 IST on a weekday or 12:00-15:00 IST on a Saturday. Lenses go on only at the owner's word after it. The code is accepted and merged.",
-      "commits": {
-        "code": "f705a86 on story/PR-032 (base eb5da62)",
-        "merge": "2db3347 on main, by its fresh review (28 Nov)",
-        "records": "7f911ef (implementation) and the review's records commit on main"
-      },
-      "owner_decisions": "Taken as recommended (CLAUDE.md section 2), each in the receipt: 25 lens files drafted in the implementing conversation from draft_lens.py's brief (no model key on the box); the industry block above the bundle's length cap; a broken lens set is an ERROR line and today's wording, the server still starts; no label keeps today's wording but the macro search drops the graph's name; lens recorded only when looked up; the bench measures conviction as the composite, B = C without the block, an A2 noise arm; the coverage line reads the dive's own label. Switching lenses.enabled on is the owner's word after PR-032-B1.",
-      "routed_findings": "Fresh review: L1 low (the bench skips the orchestrator's NSE prefetch, so C - B is read on thinner bundles than production's; it errs toward holding the block back) -> BACKLOG B-62, before PR-032-B1 (closed 28 Nov, evidence/B-62.md); N1 nit (the lens README says no field may say 'generic'; the parser checks three fields, the suite all four queries of every committed label), no follow-up"
     },
     {
       "id": "LOG-1",
@@ -5824,70 +6015,6 @@
       "blocked_reason": null
     },
     {
-      "id": "SA-037",
-      "title": "Keep deploys from dropping scheduled jobs",
-      "story": "docs/planning/PI-2026-09/stories/SA-037.md",
-      "sprint": 2,
-      "points": 3,
-      "priority": "P2",
-      "scope": "planned",
-      "status": "todo",
-      "depends_on": [
-        "SA-036"
-      ],
-      "implementation_receipt": null,
-      "review_receipt": null,
-      "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_started",
-        "evidence": null
-      },
-      "blocked_reason": null
-    },
-    {
-      "id": "SA-029",
-      "title": "Verify readiness and recover background ownership",
-      "story": "docs/planning/PI-2026-09/stories/SA-029.md",
-      "sprint": 6,
-      "points": 3,
-      "priority": "P1",
-      "scope": "planned",
-      "status": "todo",
-      "depends_on": [
-        "SA-004",
-        "SA-007"
-      ],
-      "implementation_receipt": null,
-      "review_receipt": null,
-      "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_started",
-        "evidence": null
-      },
-      "blocked_reason": null
-    },
-    {
-      "id": "SA-025",
-      "title": "Count actual provider calls and fallback cost",
-      "story": "docs/planning/PI-2026-09/stories/SA-025.md",
-      "sprint": 6,
-      "points": 3,
-      "priority": "P2",
-      "scope": "planned",
-      "status": "todo",
-      "depends_on": [
-        "SA-011"
-      ],
-      "implementation_receipt": null,
-      "review_receipt": null,
-      "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_started",
-        "evidence": null
-      },
-      "blocked_reason": null
-    },
-    {
       "id": "SA-012",
       "title": "Specify and test the learning target before changing it",
       "story": "docs/planning/PI-2026-09/stories/SA-012.md",
@@ -6906,28 +7033,6 @@
       "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
     {
-      "id": "UI-1",
-      "title": "Screenshots of every main screen at phone and PC size, with design, Lighthouse and axe-core checks",
-      "story": "docs/planning/PI-2026-09/stories/UI-1.md",
-      "sprint": "routed",
-      "points": 5,
-      "priority": "P2",
-      "scope": "planned",
-      "status": "todo",
-      "origin": "The owner, 9 Dec 2026 (code-server CLAUDE.md section 9); the owner's inbox, 11 Dec 2026: file it in STATE and queue it after the planned work.",
-      "depends_on": [],
-      "lane": "light",
-      "review_lane": "light: autopilot tooling (no buy, sell, size, grade, ledger or access change)",
-      "implementation_receipt": null,
-      "review_receipt": null,
-      "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_applicable",
-        "evidence": "Box tooling; nothing deploys."
-      },
-      "blocked_reason": null
-    },
-    {
       "id": "HARNESS-5",
       "title": "Only the runner pushes StockAgent's main: a phase's push is refused",
       "story": "docs/planning/PI-2026-09/stories/HARNESS-5.md",
@@ -6986,76 +7091,6 @@
       ],
       "lane": "light",
       "review_lane": "light: a harness feature in the separate autopilot repository (no app code, no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check",
-      "implementation_receipt": null,
-      "review_receipt": null,
-      "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_applicable",
-        "evidence": "Box tooling; nothing deploys."
-      },
-      "blocked_reason": null
-    },
-    {
-      "id": "HARNESS-26",
-      "title": "One event-stream contract for the runner (design only)",
-      "story": "docs/planning/PI-2026-09/stories/HARNESS-26.md",
-      "sprint": "routed",
-      "points": 2,
-      "priority": "P2",
-      "scope": "planned",
-      "status": "todo",
-      "origin": "The owner's inbox, 19 Dec 2026 (ideas from the Opensky review), filed by the evening triage (autopilot 1220-1830-p1).",
-      "depends_on": [],
-      "lane": "light",
-      "review_lane": "light: a harness feature in the separate autopilot repository (no app code, no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check of the code",
-      "implementation_receipt": null,
-      "review_receipt": null,
-      "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_applicable",
-        "evidence": "Box tooling; nothing deploys."
-      },
-      "blocked_reason": null
-    },
-    {
-      "id": "HARNESS-10",
-      "title": "`harness.toml` per product, read by autopilot.sh in place of fixed values",
-      "story": "docs/planning/PI-2026-09/stories/HARNESS-10.md",
-      "sprint": "routed",
-      "points": 3,
-      "priority": "P2",
-      "scope": "planned",
-      "status": "todo",
-      "origin": "The owner's inbox, 14 Dec 2026 (harness package, 1 of 5; brief devops-product/docs/HARNESS-PACKAGE-BRIEF.md). Filed from the owner's inbox on 14 Dec 2026 (autopilot 1214-1819-p9).",
-      "depends_on": [
-        "HARNESS-9"
-      ],
-      "lane": "light",
-      "review_lane": "light: a harness change in the separate autopilot repository (no app code, no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check",
-      "implementation_receipt": null,
-      "review_receipt": null,
-      "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_applicable",
-        "evidence": "Box tooling; nothing deploys."
-      },
-      "blocked_reason": null
-    },
-    {
-      "id": "HARNESS-11",
-      "title": "`decide.py`: facts in, one action out, tested on real past cases",
-      "story": "docs/planning/PI-2026-09/stories/HARNESS-11.md",
-      "sprint": "routed",
-      "points": 5,
-      "priority": "P2",
-      "scope": "planned",
-      "status": "todo",
-      "origin": "The owner's inbox, 14 Dec 2026 (harness package, 2 of 5; brief devops-product/docs/HARNESS-PACKAGE-BRIEF.md). Filed from the owner's inbox on 14 Dec 2026 (autopilot 1214-1819-p9).",
-      "depends_on": [
-        "HARNESS-10"
-      ],
-      "lane": "light",
-      "review_lane": "light: a harness change in the separate autopilot repository (no app code, no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check",
       "implementation_receipt": null,
       "review_receipt": null,
       "reviewed_revision": null,
@@ -7905,6 +7940,8 @@
     {"date": "2026-12-23", "event": "HARNESS-6 todo -> done (autopilot 1223-0840-p13, Sonnet 5.6, light; Opus check, three passes): the push gate holds an unproven feature as it holds an unproven fix (harness repo f3293bf); a flaky PR-028 test fixed (1fd7515e); next PR-044, account a."},
     {"date": "2026-12-23", "event": "PR-044 stays in_progress (autopilot 1223-1008-p3, Opus 5.6): build steps 1 to 8 parked as b1a3222e on story/PR-044, its 65 tests and 1,080 of the touched areas pass; documents, map, proof and the full suite owed, then a fresh review."},
     {"date": "2026-12-23", "event": "PR-044 stays in_progress (autopilot 1223-1020-p4, Opus 5.6): documents, tester's case and the map done, d67c4b6e on story/PR-044; self-review with its tests, proof and the full suite owed. The paper's pilot is scored (40 of 40, 10:26), so PAPER-2 is next."},
-    {"date": "2026-12-23", "event": "HARNESS-30 and FIX-006 done (autopilot 1223-1040-p6, Sonnet 5.6, light): one full suite on story/HARNESS-30 with FIX-006 merged, both merged to main; watch HARNESS-30-W1 (30 Dec). Next PR-044."}
+    {"date": "2026-12-23", "event": "HARNESS-30 and FIX-006 done (autopilot 1223-1040-p6, Sonnet 5.6, light): one full suite on story/HARNESS-30 with FIX-006 merged, both merged to main; watch HARNESS-30-W1 (30 Dec). Next PR-044."},
+    {"date": "2026-12-23", "event": "PR-044 review_required (autopilot 1223-1141-p7, Opus 5.6): self-review of the whole diff found no defect, proof 0 not proven, full suite passed on f0e99100 (story/PR-044). Next: its fresh review."},
+    {"date": "2026-12-23", "event": "The owner's order of 23 Dec 12:20 IST (inbox) written into STATE (autopilot 1223-1141-p7): heavy stories first until 24 Dec 06:30: PR-044, UI-1, MODEL-1, PR-020, SA-029, SA-037, SA-025, then PR-032's bench; HARNESS-26, then 25, while one is held. HARNESS-9, 10, 11 blocked: a second session builds them (owner, 12:30); HARNESS-24 waits for HARNESS-9. PAPER-3 blocked -> todo (amendment 2 is on OSF), comes_after those stories until then. HARNESS-31 filed, blocked until 06:30."}
   ]
 }

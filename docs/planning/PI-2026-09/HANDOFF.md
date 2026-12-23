@@ -12,11 +12,11 @@
 - **Push pending (00:10):** PR-028, accepted (a loss limit for the whole book, **off**; watches `PR-028-W1` 27 Dec,
   `PR-028-R1` 8 weeks; before you switch it on: a stopped book's idle cash still goes into the index fund), and a
   one-line fix to a test of it that failed about 1 run in 10.
-- **PR-044 in progress** (23 Dec, `1223-1002-p2`; [receipt](evidence/PR-044.md), [resume](evidence/PR-044-resume.md)): designed, its
-  **tests written first** and parked on `story/PR-044`; **no product code yet**. Each deep dive reads up to 6 of Exa's excerpts, dated
-  in the last 30 days; half do not, as a control (MODEL-1 will change the model too). Next: build the code there.
-- **PAPER-2 in progress** ([receipt](evidence/PAPER-2.md), [resume](evidence/PAPER-2-resume.md)): 29 of 40 pilot reviews at
-  07:50, running by themselves; the judging and report follow by themselves (`~/work/q/s.report`). Then a phase fills
+- **PR-044 in progress** (23 Dec, `1223-1008-p3`; [receipt](evidence/PR-044.md), [resume](evidence/PR-044-resume.md)): **code built**,
+  its tests pass; parked on `story/PR-044` (`b1a3222e`). Half the deep dives read up to 6 of Exa's excerpts, dated in the last
+  30 days; half do not, as a control. **Owed:** documents and map, proof, full suite, then a fresh review.
+- **PAPER-2 in progress** ([receipt](evidence/PAPER-2.md), [resume](evidence/PAPER-2-resume.md)): the 40 pilot reviews
+  ended at 10:07; the judging and report follow by themselves (`~/work/q/s.report`). Then a phase fills
   amendment 2 and asks you to post it. Run's registered end **11 Jan**. [PAPER-4](evidence/PAPER-4.md)'s draft waits for your read.
 - **FIX-070 and FIX-071 are live** (accepted 22 and 23 Dec; [070](evidence/FIX-070-review.md), [071](evidence/FIX-071-review.md)):
   on **Sat 26 Dec 12:30** the deals are fresh or you are told. Watches `FIX-070-W1`, `FIX-071-W1`, read together.

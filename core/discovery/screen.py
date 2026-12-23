@@ -185,3 +185,11 @@ def load_latest_screen() -> ScreenResult | None:
     except Exception as exc:
         logger.error("[discovery.screen] latest screen unreadable: %s", exc)
         return None
+
+
+def screened_on(day: date) -> bool:
+    """Was the newest stored screen made on this day? Raises when it cannot be
+    read, so "no answer" is never read as "no run" (SA-037)."""
+    files = sorted(_screens_dir().glob("*_screen.json"))
+    return bool(files) and \
+        json.loads(files[-1].read_text(encoding="utf-8")).get("run_date") == day.isoformat()

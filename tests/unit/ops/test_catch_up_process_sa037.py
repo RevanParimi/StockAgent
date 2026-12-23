@@ -112,7 +112,9 @@ def test_a_review_that_the_kill_cut_is_never_run_again(tmp_path):
     with _reviewing(tmp_path) as app:
         owner, standby = _owner_and_standby(app)
         begun = len(_of(app, "start"))
-        _until(lambda: len(_of(app, "start")) > begun, EVERY + 5, "the next review begins")
+        # Its "due" line is the scheduler's own and may come after the job's "start".
+        _until(lambda: begun < len(_of(app, "start")) == len(_of(app, "due")), EVERY + 5,
+               "the next review begins")
         os.kill(owner, signal.SIGKILL)
         cut = _of(app, "due")[-1]
         assert cut.pid == owner and len(_of(app, "end")) == len(_of(app, "start")) - 1, "it was cut"

@@ -85,8 +85,7 @@ def _by_hand(job_id: str, due: datetime) -> str:
             return "one of that day is stored already, made by hand"
     if job_id == "discovery_weekly":
         from core.discovery import screen
-        latest = screen.load_latest_screen()
-        if latest is not None and latest.run_date == day.isoformat():
+        if screen.screened_on(day):
             return "a discovery run by hand of that day is stored"
     return ""
 

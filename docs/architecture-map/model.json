@@ -669,7 +669,7 @@
     "services/data/stores/record_archive.py",
     "src/backend/shared/schemas/discovery.py"
    ],
-   "lines": 187,
+   "lines": 195,
    "owner": "M6.2",
    "path": "core/discovery/screen.py"
   },
@@ -3616,7 +3616,7 @@
     "services/data/stores/log_store.py",
     "services/scheduler/python/job_runs.py"
    ],
-   "lines": 156,
+   "lines": 155,
    "owner": "M1.2",
    "path": "services/scheduler/python/catch_up.py"
   },
@@ -12376,8 +12376,8 @@
   ]
  },
  "stamp": {
-  "commit": "dc03d631dc35f765111b9275b023c9efb54e3c82",
-  "uncommitted_code": false
+  "commit": "28e38181de4d82428627cb2163156defcb24f9b2",
+  "uncommitted_code": true
  },
  "stores": [
   {

@@ -214,13 +214,32 @@ def test_a_brief_that_is_stored_but_unreadable_still_stands_for_it():
     assert not found.run
 
 
-@pytest.mark.parametrize("run_date, run", [("2026-12-23", False), ("2026-12-19", True)])
-def test_a_discovery_run_by_hand_that_day_stands_for_it(monkeypatch, run_date, run):
+@pytest.fixture
+def screens(tmp_path, monkeypatch):
+    """The folder of stored screens, with last week's in it."""
+    monkeypatch.setattr(settings, "DISCOVERY_DATA_DIR", str(tmp_path / "discovery"))
+    folder = screen_mod._screens_dir()
+
+    def store(screen_date: str, text: str) -> None:
+        (folder / f"{screen_date}_screen.json").write_text(text, encoding="utf-8")
+    store("2026-12-18", '{"screen_date": "2026-12-18", "run_date": "2026-12-19"}')
+    return store
+
+
+def test_a_discovery_run_by_hand_that_day_stands_for_it(screens):
     """The screen is dated by its session, the day before; its run_date counts."""
-    monkeypatch.setattr(screen_mod, "load_latest_screen",
-                        lambda: SimpleNamespace(screen_date="2026-12-22", run_date=run_date))
+    at_five = [job(SHELF, 17)], gap(ist(16, 55)), ist(17, 5)
+    assert catch_up.plan(*at_five)[0].run is True, "last week's says nothing"
+    screens("2026-12-22", '{"screen_date": "2026-12-22", "run_date": "2026-12-23"}')
+    assert catch_up.plan(*at_five)[0].run is False
+
+
+@pytest.mark.parametrize("text", ["{", "[]", '"2026-12-19"'])
+def test_a_discovery_screen_that_cannot_be_read_is_no_proof_of_no_run(screens, text):
+    screens("2026-12-22", text)
     (found,) = catch_up.plan([job(SHELF, 17)], gap(ist(16, 55)), ist(17, 5))
-    assert found.run is run
+    assert (found.run, found.told) == (False, True)
+    assert "could not be checked" in found.why
 
 
 def test_when_a_run_by_hand_cannot_be_ruled_out_the_job_is_not_run(monkeypatch):

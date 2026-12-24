@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "HARNESS-28",
-  "next_task": "HARNESS-28",
-  "next_phase": "HARNESS-28 (light). PR-032's bench is read: both parts pass; the switch-on waits for the owner's word, and with it the next phase follows evidence/PR-032-resume.md. Account b's lane: HARNESS-36, CLEAN-008, -26, -8. PAPER-3: look 25 Dec 07:30. Watches: SA-025-W1 from 24 Dec 17:00, SA-037-W1 after 25 Dec; SA-025 step C waits for the push. HARNESS-25's hook stays off until the owner's trial. Detail: HANDOFF.md Now.",
+  "active_task": "CLEAN-003",
+  "next_task": "CLEAN-003",
+  "next_phase": "CLEAN-003 (the inventory is light; a removal that touches a buy, sell or size input is the decision path): read evidence/CLEAN-003.md. PAPER-3 holds the suite lock until about 23:00 (HANDOFF: the pause file); look 25 Dec 07:30. PR-032's switch-on waits for the owner's word, then evidence/PR-032-resume.md. Account b's lane: HARNESS-36, CLEAN-008, -26, -8. Watches: SA-025-W1, SA-037-W1 after 25 Dec; SA-025 step C waits for the push. HARNESS-25's hook stays off until the owner's trial. Detail: HANDOFF.md Now.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -3082,22 +3082,17 @@
       "points": 2,
       "priority": "P2",
       "scope": "planned",
-      "status": "todo",
+      "status": "done",
       "origin": "The owner's inbox, 22 Dec 2026 (fix 2 of 3), after the paper and before EFF-50. Filed by autopilot 1222-1947-p5.",
       "depends_on": [],
-      "comes_after": [
-        "PAPER-3"
-      ],
       "lane": "light",
       "review_lane": "light: harness tooling in scratch copies and agent-harness (no app code); accepted in its own session after an Opus check of the code",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/HARNESS-28.md",
       "review_receipt": null,
       "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_applicable",
-        "evidence": "Box tooling; nothing deploys."
-      },
-      "blocked_reason": null
+      "production_verification": {"status": "not_applicable", "evidence": "Box tooling; nothing deploys. Stopped at gate 1: nothing built."},
+      "blocked_reason": null,
+      "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
     {
       "id": "EFF-50",
@@ -8130,6 +8125,7 @@
     {"date": "2026-12-24", "event": "PR-032 (autopilot 1224-1757-p14, Opus 5.6): the lens bench PR-032-B1 started once in production, 17:58 IST, 20 stocks from 20 industries; a detached collector copies the rows; the outcome is not read yet."},
     {"date": "2026-12-24", "event": "HARNESS-25 (autopilot 1224-1802-p15, Sonnet 5.6): done, light. A hook answers 'autopilot status' and 'push window' with no model; checked twice by Opus; switched off until the owner has seen an answer in the Claude app."},
     {"date": "2026-12-24", "event": "HARNESS-33 done (autopilot 1224-1942-p16, Sonnet 5.6, light): the suite passed on 93ff40c4 (11,471 + 62), merged as 841a6fa3. Triage of 24 Dec: 5 causes; B-340 promoted to FIX-072, B-133 seen again, 1 noise."},
-    {"date": "2026-12-24", "event": "PR-032 (autopilot 1224-1945-p17, Opus 5.6): PR-032-B1 read, passed: B and C ready (on-industry share 8.3% to 45.7% of 300 results, no call with fewer results, mean |C - B| 0.019, n 20). In progress -> blocked on the owner's word to switch the lenses on; B-61 closed, B-352 filed."}
+    {"date": "2026-12-24", "event": "PR-032 (autopilot 1224-1945-p17, Opus 5.6): PR-032-B1 read, passed: B and C ready (on-industry share 8.3% to 45.7% of 300 results, no call with fewer results, mean |C - B| 0.019, n 20). In progress -> blocked on the owner's word to switch the lenses on; B-61 closed, B-352 filed."},
+    {"date": "2026-12-24", "event": "HARNESS-28 (autopilot 1224-1949-p18, Sonnet 5.6, light): stopped at gate 1, nothing built. By the rule written first `look NAME` could remove 0.1% of phase cost and 1.5% of check cost against a 5% bar; an Opus check puts checks at 2.5 to 5% by hand and agrees."}
   ]
 }

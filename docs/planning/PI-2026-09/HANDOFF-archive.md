@@ -7,6 +7,9 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+- **HARNESS-27 stopped at its first gate, nothing built** ([receipt](evidence/HARNESS-27.md)): one filing note would save
+  1.3% of phase cost by the rule written first, about 3.5 to 5% counting the receipt too (borderline, lower lately).
+  Say "reopen HARNESS-27" for a new rule on fresh phases; silence keeps the stop.
 ## 24 Dec, moved by HARNESS-33 (HARNESS-33 accepted; HARNESS-35 and -24 earlier the same day)
 
 - **HARNESS-33 in progress** (resume file, since deleted): its suite on `93ff40c4` **passed** (24 Dec 19:07);

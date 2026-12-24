@@ -1,7 +1,11 @@
-# Current handoff - 2026-12-24 (PR-032's bench read, passed: your word switches the lenses on; next HARNESS-28)
+# Current handoff - 2026-12-24 (PR-032's bench read, passed: your word switches the lenses on; HARNESS-28 stopped at its gate; next CLEAN-003)
 
 ## Now
 
+- **HARNESS-28 stopped at its first gate, nothing built** (24 Dec, light; [receipt](evidence/HARNESS-28.md)): one `look NAME`
+  command would have saved 0.1% of phase cost and 1.5% of check cost by the rule written first (by hand, checks 2.5 to 5%;
+  the bar was 5%). The same for [HARNESS-27](evidence/HARNESS-27.md). Say "reopen HARNESS-28" or "-27" for a new rule on
+  fresh sessions; silence keeps the stop. **Next:** CLEAN-003.
 - **PAPER-3 in progress** (24 Dec; [receipt](evidence/PAPER-3.md), [resume](evidence/PAPER-3-resume.md)): the main run's
   planting runs alone in tmux `-L replay` `plant` (06:20-23:00 IST, account a). Look **25 Dec 07:30**.
   It holds the suite lock. **Before a suite or a browser:** `touch paper/experiment/planting.pause`,
@@ -14,7 +18,7 @@
 - **Account b's lane** (your order, 24 Dec 10:10) has HARNESS-36, CLEAN-008, HARNESS-26 and -8:
   leave them; with no line from it by 26 Dec 23:59, the undone go back to todo.
 - **HARNESS-25 done, switched off** (24 Dec, light; [receipt](evidence/HARNESS-25.md)): a script answers `autopilot status`
-  and `push window` with no model. Do not run `answer.py on` before your trial (Waits for you). **Next:** HARNESS-28.
+  and `push window` with no model. Do not run `answer.py on` before your trial (Waits for you).
 - **Triage, 24 Dec 18:30** (5 causes, all handled): two "no prediction envelope" errors are B-340 again, now
   [FIX-072](stories/FIX-072.md); two cut thesis answers are B-133 (date added); one "all triaged" note is noise.
 - **PR-032's bench is read, passed** (24 Dec; [receipt](evidence/PR-032-implementation.md), "PR-032-B1: the result"): the lens searches and the
@@ -33,15 +37,12 @@
   on **Sat 26 Dec 12:30** the deals are fresh or you are told. Watches `FIX-070-W1`, `FIX-071-W1`, read together.
 - **Box alert, 24 Dec 04:01 IST:** `TASK_LIMIT` at 704 tasks, no single runaway command to end (second sessions were
   running); report `autopilot/taskguard/incidents/20261224-040104-TASK_LIMIT.txt`. HARNESS-35 part A.
-- **HARNESS-27 stopped at its first gate, nothing built** ([receipt](evidence/HARNESS-27.md)): one filing note would save
-  1.3% of phase cost by the rule written first, about 3.5 to 5% counting the receipt too (borderline, lower lately).
-  Say "reopen HARNESS-27" for a new rule on fresh phases; silence keeps the stop.
 - **Your review ideas** (buys and sells, 22 Dec) are BACKLOG B-318 to B-325: no story until you pick one (after the paper).
 - **B-285 still open:** your book's first open after a deploy took 11.3 s on 18 Dec, with the fix live.
 - **EFF-50 planned again (part 10;** [resume](evidence/EFF-50-resume.md)**):** 39 runs left, about $343 (estimate), stop $1,029. The driver
   stopped at account a's limit (18 Dec 20:17 IST); tmux `bench-starter` (`-L replay`) starts it again after 23:10 and tonight's
   push (or once the runner is gone), `next --max 6`. No suite, no push beside it; the next phase reads `bench-runs/results.jsonl`.
-- **EFF-50 waits for PAPER-3** (owner, 21 Dec); no longer pinned to account a; a task's arms run on one account.
+- **EFF-50 waits for PAPER-3** (owner, 21 Dec); no longer pinned to account a; a task's arms run on one account. Arm A is unchanged by HARNESS-27 and -28.
 - **Next, in a push window (its code is live): SA-041's rollout** ([runbook](../../modules/M12-status-runbook.md),
   "Switch it on"): a random `OPS_READ_TOKEN` in Railway (a variable change redeploys) and on this box, never in a record;
   then the check `ops_status_green` at Healthchecks.io before the next 06:30. The Railway connector can set it while the

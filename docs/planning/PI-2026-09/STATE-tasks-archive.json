@@ -3263,6 +3263,15 @@
       "fields": {
         "sequencing_note": "After HARNESS-32. The phase brief shows the same list, so a phase does not take work another session holds."
       }
+    },
+    {
+      "id": "HARNESS-28",
+      "moved": "2026-12-24",
+      "fields": {
+        "comes_after": [
+          "PAPER-3"
+        ]
+      }
     }
   ]
 }

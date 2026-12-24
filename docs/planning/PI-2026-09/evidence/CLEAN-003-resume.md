@@ -1,6 +1,6 @@
 # CLEAN-003 resume (24 Dec 2026, evening)
 
-**Parked, waits for the owner's "resume CLEAN-003"** (STATE `blocked_reason`).
+**Resumed:** the owner said "resume CLEAN-003" on 24 Dec about 22:25 IST (inbox). STATE `in_progress`; take it before HARNESS-7.
 **Done:** steps 1, 2, A; step B's light half built on `story/CLEAN-003` (`3a6a0513`, base `a28d46b2`): code, tests, documents, map,
 BACKLOG B-189 and B-299.
 **Failing test:** `tests/unit/intelligence/rl/test_learning_diagnostics_clean003.py::test_switching_off_changes_no_decision`.

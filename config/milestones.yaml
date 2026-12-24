@@ -1131,3 +1131,13 @@ watches:
     due: 2026-12-30
     deadline: 2027-01-13
     action: "STATE pending_production_checks, row HARNESS-30-W1, has the check and the pass rule."
+
+  - id: PR-032-W1
+    story: PR-032
+    title: "Industry lenses in production: the lens is recorded, and the two buy inputs the bench did not measure"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-24
+    due: 2026-12-27
+    deadline: 2027-01-03
+    action: "STATE pending_production_checks, row PR-032-W1, has the check and the pass rule."

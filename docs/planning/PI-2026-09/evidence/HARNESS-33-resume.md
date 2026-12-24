@@ -1,13 +1,15 @@
-# HARNESS-33 resume (handover, 24 Dec, 1224-1545-p10)
+# HARNESS-33 resume (handover, 24 Dec, 1224-1642-p11)
 
-**Done:** built, Opus-checked, findings fixed. Harness half committed and pushed (`f93f8ae`), live. StockAgent half on
-`story/HARNESS-33` (`4f068d40`, `39ef3d22`). Nothing uncommitted. The Opus check is not owed again.
+**Done:** built, Opus-checked, findings fixed. Harness half pushed (`f93f8ae`), live. StockAgent half on
+`story/HARNESS-33` (`4f068d40`, `39ef3d22`), proven (`proof main..story/HARNESS-33`, 0 not proven).
+Nothing uncommitted. The Opus check is not owed again.
+**Running:** the full suite on `39ef3d22` in the clean copy, started 24 Dec 16:43 IST.
 
-**Next, in order:**
-1. `autopilot.sh suite status`; pause PAPER-3's planting (`touch paper/experiment/planting.pause`), wait for the lock.
-2. On `story/HARNESS-33`: `autopilot.sh proof main..story/HARNESS-33`; back to main.
-3. `autopilot.sh suite start 39ef3d22`, remove the pause file, set `waits_for_run`, hand over.
-4. On a pass (`suite result 39ef3d22`): merge to main (merge main into the branch first if main's code moved), row
-   `done`, delete this file, run `archive_done_tasks.py`.
+**Next:**
+1. Remove `waits_for_run` from the row. `autopilot.sh suite result 39ef3d22` (3: still running).
+2. On a pass only: `git diff --name-only 39ef3d22...main -- ':(exclude,glob)docs/**' ':(exclude,glob)*.md'`
+   (empty at 16:43). Lists a file: merge main into the branch and run the suite again.
+3. Merge `story/HARNESS-33` into main, row `done`, receipt's suite line and its "Not finished" line, HANDOFF,
+   delete this file, `scripts/docs/archive_done_tasks.py`.
 
 Receipt: `HARNESS-33.md`. No fresh review (light lane).

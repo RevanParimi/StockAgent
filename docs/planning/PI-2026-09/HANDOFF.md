@@ -14,7 +14,7 @@
 - **HARNESS-35 done** (24 Dec, light; [receipt](evidence/HARNESS-35.md)): a task warning with nothing refused holds
   nothing; `autopilot.sh seen` lifts a hold at once (the runner's part from its next start); a finished story holds no push.
 - **HARNESS-33 in progress** ([resume](evidence/HARNESS-33-resume.md)): `status` already lists every session; the phase
-  brief's part waits on `story/HARNESS-33` for proof and suite. **Next:** finish it, then 24, PR-032, HARNESS-25. **Account b's lane** (your order, 24 Dec 10:10) has HARNESS-36,
+  brief's part is proven and its suite runs in a clean copy (since 16:43); merge on a pass. **Next:** 24, PR-032, HARNESS-25. **Account b's lane** (your order, 24 Dec 10:10) has HARNESS-36,
   CLEAN-008, HARNESS-26 and -8: leave them; with no line from it by 26 Dec 23:59, the undone go back to todo.
 - **SA-025 done** (24 Dec, light; [receipt](evidence/SA-025-implementation.md)): every model, search and market-data request is one row, and
   `scripts/ops/run_cost.py` reads one run's requests and cost. Steps A, B are live; C waits for the push. Watch `SA-025-W1` (24 Dec 17:00 on).
@@ -24,7 +24,7 @@
   dies, the other takes over in about 5 seconds and you are told. Watches `SA-029-W1` (after the deploy), `SA-029-W2`.
 - **MODEL-1 accepted** (23 Dec; [review](evidence/MODEL-1-review.md)), merged as `0dbd8644`: the chat, pre-open check, brief,
   purchase sentence and filings move to 1214; the analyst, verdict and bulk stay. Watch `MODEL-1-W1` (30 Dec).
-- **Pushed 24 Dec 06:08** up to `00999d5`; later commits wait.
+- **Pushed 24 Dec 06:08** up to `00999d5` (CI green); later commits wait.
 - **PR-028 accepted** (a loss limit for the whole book, **off**; watches `PR-028-W1` 27 Dec, `PR-028-R1` 8 weeks; before you
   switch it on: a stopped book's idle cash still goes into the index fund).
 - **PR-044 accepted** (23 Dec, `1223-1233-p8`; [review](evidence/PR-044-review.md)), merged as `4d387976`: from Sat 26 Dec half

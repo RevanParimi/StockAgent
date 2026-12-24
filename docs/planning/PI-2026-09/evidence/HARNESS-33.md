@@ -28,6 +28,9 @@ misses the second shell form too: BACKLOG B-350.
 
 ## Tests
 
+`autopilot.sh proof main..story/HARNESS-33` (24 Dec, `1224-1642-p11`): `proven  HARNESS-33: fails without the change (1 failed,
+17 passed), passes with it (31 passed)`; 0 not proven. Full suite on `39ef3d22` started 16:43 IST in the clean copy.
+
 `test_phase_brief_token1.py` 31 passed (before the last commit's two-line change to the cut note; rerun by the suite).
 Harness: `test_harness33.py` 29 passed; with `test_story_suite.py` and `test_token1.py` 78 of 81 passed, the three
 failures were test expectations, fixed and rerun (32 passed). Seen live: six sessions listed, 0.2 s.

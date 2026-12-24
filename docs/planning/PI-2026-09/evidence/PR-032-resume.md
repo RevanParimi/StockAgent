@@ -1,22 +1,21 @@
-# PR-032 resume (24 Dec, 1224-1757-p14)
+# PR-032 resume (24 Dec, 1224-1945-p17)
 
-**Done:** code accepted and live, setting off; coverage read passed (28 Nov). The bench `PR-032-B1` was started once, in
-production, on 24 Dec 17:58 IST: 20 stocks, 20 industries, analyst mimo-v2.6-pro. **Never start it a second time: it spends.**
+**Done:** code accepted and live, setting off; coverage passed (28 Nov); the bench read (24 Dec): B and C ready (receipt,
+"PR-032-B1: the result"). **Never run the bench again: it spends.**
 
-**Running:** the bench in the container (about 35 min), and here `autopilot/runs/pr032-bench.sh` (detached, log beside it),
-which copies the rows to `analysis_data/pr032/bench-2026-12-24/` and writes `autopilot/runs/pr032-bench.done`, saying how it ended.
+**Waits for the owner:** "switch the lenses on". Until then nothing to do here.
 
-**Next:**
-1. Remove `waits_for_run` from the row. Read the `.done` file. "lost" or "gave up": look for `/tmp/pr032_bench.json` over
-   `railway ssh` first; a second run is a new spend, so record why before it.
-2. Work the figures out again from `pr032_bench.json` with `summarise` and `render` of `scripts/lenses/bench.py`, and by hand
-   for the share and |C - B|. Errored stocks: name them, with n. Read some A and B titles.
-3. Receipt, section "PR-032-B1": every figure with its n, the rule's outcome as the script's docstring fixes it, and the limits
-   already written there.
-4. Outcome:
-   - **No benefit:** the setting stays off, the card closes `done`.
-   - **B, or B and C, ready:** the setting still stays off. Switching on is the owner's word (CLAUDE.md section 9): ask
-     "switch the lenses on?" in one line with the figures, and go on with other work. If C is held back, B alone needs a way to
-     drop the block, which the one setting does not have: say so.
-5. The watch leaves STATE and `config/milestones.yaml` together, its row to the history archive. HANDOFF; when `done`,
-   delete this file and run `scripts/docs/archive_done_tasks.py`.
+**At that word** (light: one setting the owner authorized; branch `story/PR-032`):
+1. Test first: `tests/unit/test_lenses_pr032.py` `test_the_setting_ships_off` now expects `True`; see it fail.
+2. `config.yaml` `lenses.enabled: true` and its comment.
+3. `tests/conftest.py`: an autouse fixture that keeps lenses off in the suite, beside `_no_second_search` (PR-044). Without it other
+   suites' general-path bundles change wording. `test_lens_scripts_pr032.py` (about lines 277 and 303) reads the setting as off: check it.
+4. Documents that say "off": `docs/TECHNICAL_DESIGN.md` (settings table, "Industry lenses"), `docs/modules/M2-data.md` (1.2, settings table),
+   `docs/TEAM_TESTING_GUIDE.md` 02-R, `tools/architecture_map/model/curated/atlas/M2.yaml` (`bundle-lenses`) and `modules/M02-data.yaml`;
+   then `generate.py` and both page builds.
+5. Proof, full suite, merge. The runner pushes.
+6. New watch `PR-032-W1`: after the next Saturday discovery run, the general-path dives' `section_provenance` holds `lens` with a file's id, no
+   query says "generic", and the log has "Discovery lenses: ...". Note the switch date in PR-044's receipt.
+7. Then `done`: delete this file, run `scripts/docs/archive_done_tasks.py`.
+
+**If the owner says no:** the setting stays off and the card closes `done`.

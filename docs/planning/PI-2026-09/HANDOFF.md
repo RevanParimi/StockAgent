@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-24 (HARNESS-33 accepted; next PR-032's ended bench, then HARNESS-28)
+# Current handoff - 2026-12-24 (PR-032's bench read, passed: your word switches the lenses on; next HARNESS-28)
 
 ## Now
 
@@ -17,9 +17,8 @@
   and `push window` with no model. Do not run `answer.py on` before your trial (Waits for you). **Next:** HARNESS-28.
 - **Triage, 24 Dec 18:30** (5 causes, all handled): two "no prediction envelope" errors are B-340 again, now
   [FIX-072](stories/FIX-072.md); two cut thesis answers are B-133 (date added); one "all triaged" note is noise.
-- **PR-032 in progress** ([resume](evidence/PR-032-resume.md)): its bench ran in production 24 Dec, once (it spends:
-  **never start it again**); it has ended (`autopilot/runs/pr032-bench.done`): the next phase reads it. Lenses stay off
-  until your word.
+- **PR-032's bench is read, passed** (24 Dec; [receipt](evidence/PR-032-implementation.md), "PR-032-B1: the result"): the lens searches and the
+  industry note are both ready. Off until your word (Waits for you); then its [resume](evidence/PR-032-resume.md). Never run the bench again.
 - **SA-025 done** (24 Dec, light; [receipt](evidence/SA-025-implementation.md)): every model, search and market-data request is one row, and
   `scripts/ops/run_cost.py` reads one run's requests and cost. Steps A, B are live; C waits for the push. Watch `SA-025-W1` (24 Dec 17:00 on).
 - **Pushed 24 Dec 06:08** up to `00999d5` (CI green); later commits wait.
@@ -54,6 +53,9 @@
 
 ## Waits for you
 
+- **Industry lenses (PR-032): say "switch the lenses on"** (recommended). Example: for Shreeji Shipping today's company search found ITC Hotels
+  and no Shreeji; with the lens, five of five are about Shreeji. Over 20 stocks, results about the stock's own industry rose from 8% to 46%.
+  Not shown: that the picks earn more. Said by Fri 25 Dec evening, it can be live before Saturday's discovery run; later is fine. Silence keeps them off.
 - **Script answers (HARNESS-25), a minute in the Claude app:** say "switch on the script answers", then type `push window`.
   An answer appears: done. Nothing: say "switch them off". Silence keeps them off.
 - **PR-025** (two runs must agree before a buy) can start: MODEL-1 is done. Say "start PR-025"; silence leaves it paused.
@@ -71,8 +73,7 @@
 - **Optional (FIX-052 step 4):** "restore the paper hint files" (7 restored, 6 removed in
   production); silence leaves them until January's forecast.
 - **Deferred by you, 28 Nov:** PR-048's five choices; removing the `/analytics` feed (SA-032).
-- **Also optional:** lenses after the bench, at your word (B-61); removing the weekly
-  off-site-copy watchdog line; anything to keep on LOG-2's
+- **Also optional:** removing the weekly off-site-copy watchdog line; anything to keep on LOG-2's
   [disposable list](../../modules/DELETIONS.md) (B-99).
 
 ## Watched, and from when

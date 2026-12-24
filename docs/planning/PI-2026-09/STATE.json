@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "PR-032",
-  "next_task": "PR-032",
-  "next_phase": "PR-032 first: read its ended bench (resume file; never start it again); decision path, Opus. Then HARNESS-28. Account b's lane: HARNESS-36, CLEAN-008, -26, -8. PAPER-3: look 25 Dec 07:30. Watches: SA-025-W1 from 24 Dec 17:00, SA-037-W1 after 25 Dec; SA-025 step C waits for the push. HARNESS-25's hook stays off until the owner's trial. Detail: HANDOFF.md Now.",
+  "active_task": "HARNESS-28",
+  "next_task": "HARNESS-28",
+  "next_phase": "HARNESS-28 (light). PR-032's bench is read: both parts pass; the switch-on waits for the owner's word, and with it the next phase follows evidence/PR-032-resume.md. Account b's lane: HARNESS-36, CLEAN-008, -26, -8. PAPER-3: look 25 Dec 07:30. Watches: SA-025-W1 from 24 Dec 17:00, SA-037-W1 after 25 Dec; SA-025 step C waits for the push. HARNESS-25's hook stays off until the owner's trial. Detail: HANDOFF.md Now.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -143,16 +143,6 @@
       "check": "The owner's scorecard has the 'Conviction check' line with every group's n and number of stocks; the audit report's ideas.conviction block shows the same figures. If the line says the rule passed, record it here and name PR-029 (size by conviction) ready to promote: the owner promotes. If it gives the 300-dive flat or negative statement, ask the owner: PR-024, PR-025 or PR-012. BACKLOG B-54 and B-55 are the owner's before the first look.",
       "trigger": "The first continue after each such Sunday, at the owner's word in the same conversation (a production read), or the owner reads the line on the app or in the weekly email.",
       "record_in": "docs/planning/PI-2026-09/evidence/PR-018-implementation.md (a rollout section) and STATE/HANDOFF"
-    },
-    {
-      "id": "PR-032-B1",
-      "story": "PR-032",
-      "due_ist": "after the deploy that carries PR-032 (2db3347, deployed) and B-62 (28 Nov, the next push), and after PR-032-C1; not 16:25-17:15 IST on a weekday or 12:00-15:00 IST on a Saturday; best after PR-043-W2 (BACKLOG B-61)",
-      "status": "pending",
-      "started": "24 Dec 2026 17:58 IST (autopilot 1224-1757-p14), once; do not start it again. The rows are copied to analysis_data/pr032/bench-2026-12-24/; evidence/PR-032-resume.md has the next step.",
-      "check": "The bench, at the owner's word ('run the PR-032 bench'): BACKLOG B-62 is done (28 Nov, evidence/B-62.md: the bench runs the NSE prefetch once per stock; each row's nse and the render's line say what NSE gave). First the plan, which calls nothing: railway ssh \"cd /app && python -B scripts/lenses/bench.py\"; then bench.py --yes (it spends: about 120 Serper searches, up to 40 Tavily pages and 80 calls of the analysis's model for 20 stocks). Copy /tmp/pr032_bench.json to analysis_data/pr032/. Record the summary with n for every figure and the rule's outcome as bench.py's docstring fixes it: B ready on a 20-point on-industry rise with no search's mean usable results below A's; C goes with it unless mean |composite C - B| > 0.05. 'No benefit' closes the card with the setting off. Switching lenses.enabled on stays the owner's word.",
-      "trigger": "The owner's word in the conversation that runs it.",
-      "record_in": "docs/planning/PI-2026-09/evidence/PR-032-implementation.md and STATE/HANDOFF"
     },
     {
       "id": "FIX-034-W1",
@@ -2860,8 +2850,7 @@
       "points": 5,
       "priority": "P2",
       "scope": "planned",
-      "status": "in_progress",
-      "waits_for_run": {"done_file": "/home/coder/project/autopilot/runs/pr032-bench.done", "look_at": "2026-12-24 19:30"},
+      "status": "blocked",
       "origin": "owner decision 2026-11-15, evening (session stockagent-main-a5 [16fe2a]): firm keep-or-remove decisions after a read-only production probe (docs/planning/PI-2026-09/evidence/CLEAN-003-production-counts-2026-11-15.md)",
       "depends_on": [
         "PR-017"
@@ -2873,9 +2862,9 @@
       "reviewed_revision": "f705a86",
       "production_verification": {
         "status": "pending_observation",
-        "evidence": "Accepted (code) 28 Nov 2026 by its fresh review of f705a86 (autopilot 1128-0031-p5), merged into main as 2db3347. Deployed with 2b5cc4c (pushed 28 Nov 06:08 IST, 4ea51815 SUCCESS, /health 200); lenses.enabled false, so no query changed. PR-032-C1 passed 28 Nov 12:30 IST: 49 of 53 general-path dives of 8 weeks (92%) have a lens, none to write (evidence/PR-032-implementation.md). Remaining: PR-032-B1, the bench (B-62 done 28 Nov; it needs the deploy), at the owner's word."
+        "evidence": "Accepted (code) 28 Nov 2026 by its fresh review of f705a86 (autopilot 1128-0031-p5), merged into main as 2db3347. Deployed with 2b5cc4c (pushed 28 Nov 06:08 IST, 4ea51815 SUCCESS, /health 200); lenses.enabled false, so no query changed. PR-032-C1 passed 28 Nov 12:30 IST: 49 of 53 general-path dives of 8 weeks (92%) have a lens, none to write (evidence/PR-032-implementation.md). PR-032-B1, the bench, read 24 Dec: the rule says B and C ready (receipt, 'PR-032-B1'). Remaining: the switch-on at the owner's word, then a look at the first dives' recorded lens."
       },
-      "blocked_reason": null,
+      "blocked_reason": "The owner's word: 'switch the lenses on' (CLAUDE.md section 9). The bench of 24 Dec passed its rule for both parts: results about the stock's own industry 8% -> 46% (300 each), none fewer, the industry note alone moved conviction 0.019 (limit 0.05), 20 stocks. Another ready card may proceed meanwhile.",
       "commits": {
         "code": "f705a86 on story/PR-032 (base eb5da62)",
         "merge": "2db3347 on main, by its fresh review (28 Nov)",
@@ -8140,6 +8129,7 @@
     {"date": "2026-12-24", "event": "HARNESS-33 (autopilot 1224-1754-p13, Sonnet 5.6): the suite on 39ef3d22 failed on a stale model.json alone; regenerated as 93ff40c4; proof and suite queued behind the paper's survivor check, which holds the lock."},
     {"date": "2026-12-24", "event": "PR-032 (autopilot 1224-1757-p14, Opus 5.6): the lens bench PR-032-B1 started once in production, 17:58 IST, 20 stocks from 20 industries; a detached collector copies the rows; the outcome is not read yet."},
     {"date": "2026-12-24", "event": "HARNESS-25 (autopilot 1224-1802-p15, Sonnet 5.6): done, light. A hook answers 'autopilot status' and 'push window' with no model; checked twice by Opus; switched off until the owner has seen an answer in the Claude app."},
-    {"date": "2026-12-24", "event": "HARNESS-33 done (autopilot 1224-1942-p16, Sonnet 5.6, light): the suite passed on 93ff40c4 (11,471 + 62), merged as 841a6fa3. Triage of 24 Dec: 5 causes; B-340 promoted to FIX-072, B-133 seen again, 1 noise."}
+    {"date": "2026-12-24", "event": "HARNESS-33 done (autopilot 1224-1942-p16, Sonnet 5.6, light): the suite passed on 93ff40c4 (11,471 + 62), merged as 841a6fa3. Triage of 24 Dec: 5 causes; B-340 promoted to FIX-072, B-133 seen again, 1 noise."},
+    {"date": "2026-12-24", "event": "PR-032 (autopilot 1224-1945-p17, Opus 5.6): PR-032-B1 read, passed: B and C ready (on-industry share 8.3% to 45.7% of 300 results, no call with fewer results, mean |C - B| 0.019, n 20). In progress -> blocked on the owner's word to switch the lenses on; B-61 closed, B-352 filed."}
   ]
 }

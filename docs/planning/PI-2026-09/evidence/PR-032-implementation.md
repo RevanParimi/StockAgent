@@ -89,7 +89,7 @@ not count as it.
 | No extra network call per bundle; a test counts profile lookups | `TestOneLookup`: one peer choice per bundle on every path, on and off; the real choice with a counting Yahoo stub: the same lookups on and off | met |
 | The block is not essential; an analysis without it is actionable | `TestBlockIsNotASection`: no status, the health row's counts and verdict the same on and off, `has_real_data` ignores it, the cap cuts the sections, not the block | met |
 | Lenses until 80% of the last 8 weeks' general-path dives are covered | `PR-032-C1`, read in production 28 Nov (section below) | met: 49 of 53 (92%) |
-| The bench summary, with n for every figure, and the rule's outcome | `scripts/lenses/bench.py`, dry-run on stubs (`TestDryRun`); its rule fixed in its docstring before any data | **waits for the owner's run (`PR-032-B1`)** |
+| The bench summary, with n for every figure, and the rule's outcome | `scripts/lenses/bench.py`, dry-run on stubs (`TestDryRun`); its rule fixed in its docstring before any data | met: read 24 Dec, "PR-032-B1: the result" below |
 | Living documents | listed above | met (PDF not rebuilt, by rule) |
 
 **Which industries first.** The card asks for lenses until 80% of the last 8 weeks' general-path
@@ -298,4 +298,56 @@ owner's word after the bench.
      part of any rise is built in: it shows the searches return what they ask for, not that the evidence is better.
   2. 20 stocks are under 30: enough for the rule fixed in advance, not for a wider claim.
   3. From 26 Dec half the deep dives also read Exa's excerpts (PR-044). No arm here has them.
-- **Result:** not read yet. The rows are copied to `analysis_data/pr032/bench-2026-12-24/` (ignored) when the run ends.
+- **Result:** the section below. The rows are in `analysis_data/pr032/bench-2026-12-24/` (ignored).
+
+## PR-032-B1: the result (read Thu 24 Dec 2026, 19:45 IST on)
+
+Read by autopilot `1224-1945-p17` (Opus 5.6 at xhigh), a session that neither built the story nor started the bench. The run ended
+at 18:36 IST with exit 0: 20 of 20 stocks, 0 errors, every one on a lens file (none on the default). `summarise` over the raw rows gives the saved
+summary exactly, and a separate count of the share and the composites agrees. **[M]** measured, **[I]** inference.
+
+**The rule's outcome: B and C ready** (the lens searches and the industry note).
+
+| Rule | Needed | Found | n |
+|---|---|---|---|
+| On-industry share, B against A | +20 points | 8.3% (25) to 45.7% (137): **+37.3 points** | 300 results an arm, 20 stocks |
+| Mean usable results, B not below A | each of 4 calls | 5 and 5 in the three searches, 1 and 1 for the page: **equal** | 20 stocks |
+| The note alone, mean abs(C - B) | at most 0.05 | **0.019** (largest 0.049) | 20 stocks |
+
+**Context the rule does not read [M], n 20 each:**
+
+- Conviction moved by 0.029 on average with the searches (B - A) and 0.024 with both (C - A). Two runs on the same evidence
+  differ by 0.009 (A2 - A). So the lenses do change the score, by about three times the run-to-run noise.
+- Direction: the searches alone raise it a little (+0.012 on average, 15 up, 5 down), the note lowers it (-0.012, 5 up, 15 down);
+  together -0.001. The lenses do not make the analyst more bullish as a whole.
+- Verdict changed for 3 of 20 with both (CEIGALL and ETERNAL to BUY, ABDL to NEUTRAL). Two runs on the same evidence changed 2 of 20,
+  CEIGALL and ETERNAL again: both sit at the edge of the band. Only ABDL's change is beyond that.
+- The macro score moves most (0.110 against 0.014 between two equal runs): its search is the one whose subject changes.
+- Results found by both the sector and the macro search: 0 in A, 3 in B.
+
+**Read by eye and counted, because the rule could miss it [M]:**
+
+- *Does the lens's company search lose the company?* It looked so for LAURUSLABS (titles naming it: 5 of 5, then 1 of 5; Alembic Pharma
+  came instead). Over all 20: 76 of 100 titles name the company in A and 77 in B. Four stocks have fewer, eight more. SHREEJISPG goes from
+  0 of 5 (ITC Hotels, Aegis Logistics) to 5 of 5. No loss overall.
+- *Do loose lens words carry the rise?* Some are weak ("against", "average", "added", "product"). On titles alone (snippets were not kept): 12 of 300
+  in A and 64 in B; without the weak words 12 and 62. The rise does not come from them. On titles alone it is 17 points, but the rule counts title or snippet.
+- *Misses in B:* FINEORG's sector search brought US trade pages, and METROPOLIS (a laboratory chain) is asked about hospital beds,
+  because one lens covers both. A narrower lens for laboratories is a later choice, not a fault of the rule.
+
+**What this does not show:** that the evidence is better or that picks earn more. Part of the rise is built in, since the searches ask for some of the words
+counted (limit 1 above), and 20 stocks are under 30. Only the grades after a switch-on can say more; each analysis records its lens.
+
+**The page extract, reported and not changed:** 19 of 20 pages are longer than the 600 characters used (median 1,456, 5 over 2,000).
+Lens words: 30 in the first 600, 48 in the first 2,000; pages with none: 5, then 1. Filed as BACKLOG B-352.
+
+**Decisions (this phase):**
+
+1. **The setting stays off, and the story is `blocked` on the owner's word,** not `done`: CLAUDE.md section 9 keeps this switch
+   for the owner "after the bench", and that line leaves the file by itself once the story is `done`.
+2. **Recommendation: switch both on.** The rule fixed in advance passed on every part, and `lenses.enabled: false` undoes it.
+3. **B-61 closed:** `PR-043-W2` was read on 22 Dec with the lenses off. The same question for PR-044: its Exa search reuses the company
+   search's query, so a switch-on changes both halves of its trial at the same time and the comparison stays fair [I]. Its rows before and after the
+   switch would hold two wordings; a switch live before Sat 26 Dec 12:30 avoids even that.
+
+No code changed in this phase, and nothing was run in production.

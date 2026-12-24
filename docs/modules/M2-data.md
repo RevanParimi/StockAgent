@@ -322,5 +322,4 @@ Each other question is a [BACKLOG](../planning/PI-2026-09/BACKLOG.md) entry:
 | **B-118** | Should the news feed, which cannot be fetched again, be in the nightly backup? |
 
 Already listed: B-18 (abstains' upstream causes; its one-row part is now in FIX-038), B-19
-(what Yahoo still feeds), B-61 (lenses wait for the bench), B-88 (Serper's credits), B-96
-(price files), B-111 (the search shadow's calls).
+(what Yahoo still feeds), B-88 (Serper's credits), B-96 (price files), B-111 (the search shadow's calls).

@@ -10,7 +10,7 @@
   },
   "active_task": "HARNESS-35",
   "next_task": "HARNESS-35",
-  "next_phase": "HARNESS-34 done (push in any job-free window; live from the autopilot's next start, 00:10-06:20 until then). Next HARNESS-35, then 33, 24, PR-032, HARNESS-25. HARNESS-36, CLEAN-008, -26, -8 are account b's lane. PAPER-3 planting runs alone (look 25 Dec 07:30 or planting.done): pause it before a suite, remove the pause after. SA-037-W1 is due; SA-025 step C waits for the push. HANDOFF 'Now'.",
+  "next_phase": "HARNESS-35 in progress: built, Opus check 1 fixed, all uncommitted in StockAgent (main) and agent-harness. Next: its resume file (all tests, a new Opus check, StockAgent suite with planting paused, commit, done). Then HARNESS-33, 24, PR-032, HARNESS-25. HARNESS-36, CLEAN-008, -26, -8 are account b's lane. PAPER-3 planting: look 25 Dec 07:30. SA-037-W1 is due; SA-025 step C waits for the push.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -2662,7 +2662,7 @@
       "points": 3,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "in_progress",
       "origin": "The owner's inbox, 24 Dec 2026 04:55 IST: \"Ya go ahead and check if there are any contradicting or strict rules\".",
       "depends_on": [
         "HARNESS-32"
@@ -2670,7 +2670,7 @@
       "sequencing_note": "After HARNESS-32 (same files: autopilot.sh, protocol.md). Card: /home/coder/project/devops-product/docs/RULES-CHECK.md parts A (P1), B and C (P2). D waits for figures and the owner; E stays. CLAUDE.md's part is done. HARNESS-32's check: config.py refuses an empty hold_story (evidence/HARNESS-32.md).",
       "lane": "light",
       "review_lane": "light: autopilot tooling (no buy, sell, size, grade, ledger or access change)",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/HARNESS-35.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
@@ -8121,6 +8121,7 @@
     {"date": "2026-12-24", "event": "Inbox (autopilot 1224-0608-p1, Sonnet 5.6): HARNESS-33 (session list), 34 (push windows), 35 (rules), 36 (parallel-phase research) filed; HARNESS-31 and 24 unblocked as merges after HARNESS-32."},
     {"date": "2026-12-24", "event": "UI-1 done (autopilot 1224-0608-p1, Sonnet 5.6): the suite passed (11,433 + 62), proof proven, merged; light lane, Opus-checked. PAPER-3's comes_after is deleted (owner, 23 Dec)."},
     {"date": "2026-12-24", "event": "HARNESS-9, 10, 11 and 32 done (autopilot 1224-0800-p3, Sonnet 5.6, light): chain/harness merged into the live autopilot folder (dd8a629), harness.toml on StockAgent main (f0b22d50), the three-tries hook on; 1,176 harness tests OK; Opus check accepted."},
-    {"date": "2026-12-24", "event": "HARNESS-31 done (autopilot 1224-0840-p4, Sonnet 5.6, light): chain/harness-31 merged into the live autopilot folder (4c60a97); 1,232 harness tests OK; on 9d52300 the clean copy and the checkout gave the same counts (11,434 + 62); Opus check accepted. Inbox 24 Dec 10:10 taken: HARNESS-36, CLEAN-008, HARNESS-26 and HARNESS-8 blocked (account b's lane)."}
+    {"date": "2026-12-24", "event": "HARNESS-31 done (autopilot 1224-0840-p4, Sonnet 5.6, light): chain/harness-31 merged into the live autopilot folder (4c60a97); 1,232 harness tests OK; on 9d52300 the clean copy and the checkout gave the same counts (11,434 + 62); Opus check accepted. Inbox 24 Dec 10:10 taken: HARNESS-36, CLEAN-008, HARNESS-26 and HARNESS-8 blocked (account b's lane)."},
+    {"date": "2026-12-24", "event": "HARNESS-35 built (autopilot 1224-1310-p8, Sonnet 5.6); Opus check found one blocking and one real risk, fixed; handed over at the context budget before the full suites and the commit."}
   ]
 }

@@ -7,6 +7,11 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved from the current section on 24 Dec 2026 (HARNESS-32)
+
+- **PR-020 done** ([receipt](evidence/PR-020-implementation.md)): Portfolio has "The record, on one page".
+  Watch `PR-020-W1`.
+
 ## 23 Dec, moved from "Now" when done (autopilot 1223-2031-p19)
 
 - **Triage 23 Dec** (10 causes, no P0): 2 thesis answers cut off = B-133; no insider signal in the 18 Dec screen = FIX-070 (live, read

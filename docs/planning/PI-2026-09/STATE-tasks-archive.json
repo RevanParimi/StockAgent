@@ -3221,6 +3221,13 @@
       "fields": {
         "sequencing_note": "Owner, 23 Dec 2026 12:20 IST: after PR-044, when the browser is free; else MODEL-1 first. It opens no browser beside a suite or beside account b's screens (harness-ui/run/run.sh status)."
       }
+    },
+    {
+      "id": "HARNESS-32",
+      "moved": "2026-12-24",
+      "fields": {
+        "sequencing_note": "One harness phase between other work, no StockAgent suite. Read devops-product/harness-chain/MERGE.md and notes/, merge as MERGE.md says, run the harness tests, record the stories (receipts from harness-chain/out/), remove the worktree harness-chain/app. When merging, note minutes to settle, extra suites and faults found only when combined (HARNESS-36 stage 0)."
+      }
     }
   ]
 }

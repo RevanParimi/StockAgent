@@ -7,7 +7,9 @@
   It holds the suite lock. **Before a suite or a browser:** `touch paper/experiment/planting.pause`,
   wait for the lock, and remove the file after.
 - **UI-1 done** ([receipt](evidence/UI-1-implementation.md)): `npm run ui:screens`, run by every UI story. Push pending.
-- **Next:** HARNESS-32 (merge chain/harness), then 31. **CLEAN-008** filed (your clean-up review), after HARNESS-35.
+- **Next:** HARNESS-31 (merge chain/harness-31), then 34, 35, 33. **CLEAN-008** (your clean-up review) after HARNESS-35.
+- **HARNESS-9, 10, 11 are live** (24 Dec, HARNESS-32; [receipt](evidence/HARNESS-32.md)): after 3 tries at one error a phase
+  is told to ask you; `harness.toml` holds the runner's settings. The next phase checks its `runs/<id>.tries.json`.
 - **SA-025 done** (24 Dec, light; [receipt](evidence/SA-025-implementation.md)): every model, search and market-data request is one row, and
   `scripts/ops/run_cost.py` reads one run's requests and cost. Steps A, B are live; C waits for the push. Watch `SA-025-W1` (24 Dec 17:00 on).
 - **SA-037 accepted** (23 Dec; [review](evidence/SA-037-review.md)), merged as `37b004ed`: a critical job missed while
@@ -21,16 +23,12 @@
   switch it on: a stopped book's idle cash still goes into the index fund).
 - **PR-044 accepted** (23 Dec, `1223-1233-p8`; [review](evidence/PR-044-review.md)), merged as `4d387976`: from Sat 26 Dec half
   the deep dives also read Exa's excerpts, half do not. Watches `PR-044-W1` (26 Dec), `PR-044-R1` (1 Mar: does it help?).
-- **PR-020 done** ([receipt](evidence/PR-020-implementation.md)): Portfolio has "The record, on one page".
-  Watch `PR-020-W1`.
 - **PAPER-2 done** (23 Dec, [receipt](evidence/PAPER-2.md)); **amendment 2 is on OSF** (yours, approved 23 Dec 12:03 IST), so
   PAPER-3's main reviews wait for amendment 3 (the key's hash); ends **11 Jan**.
   [PAPER-4](evidence/PAPER-4.md)'s draft waits for your read.
 - **FIX-070 and FIX-071 are live** (accepted 22 and 23 Dec; [070](evidence/FIX-070-review.md), [071](evidence/FIX-071-review.md)):
   on **Sat 26 Dec 12:30** the deals are fresh or you are told. Watches `FIX-070-W1`, `FIX-071-W1`, read together.
-- **Your inbox of 24 Dec is filed:** HARNESS-32, then merging 31 (and, later in the order, 24), then 34 (push windows),
-  35 (rules; the box alert first), 33 (session list); 36 (parallel-phase research) after 25. Your 23 Dec 12:20 order
-  ended at 06:30 on the 24th.
+- **Your inbox of 24 Dec is filed:** 36 (parallel-phase research) comes after 25; 24 is later in the order.
 - **Box alert, 24 Dec 04:01 IST:** `TASK_LIMIT` at 704 tasks, no single runaway command to end (second sessions were
   running); report `autopilot/taskguard/incidents/20261224-040104-TASK_LIMIT.txt`. HARNESS-35 part A.
 - **HARNESS-27 stopped at its first gate, nothing built** ([receipt](evidence/HARNESS-27.md)): one filing note would save

@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-24 (HARNESS-33's suite passed and PR-032's bench ended: take them up)
+# Current handoff - 2026-12-24 (HARNESS-33 accepted; next PR-032's ended bench, then HARNESS-28)
 
 ## Now
 
@@ -11,15 +11,12 @@
 - **HARNESS-34 done** (24 Dec, light; [receipt](evidence/HARNESS-34.md)): main is pushed when no job runs or is due in
   40 minutes (`scripts/ci/push_window.py`). The runner uses it **from its next start**; until then 00:10-06:20. Watch
   `HARNESS-34-W1`.
-- **HARNESS-35 done** (24 Dec, light; [receipt](evidence/HARNESS-35.md)): a task warning with nothing refused holds
-  nothing; `autopilot.sh seen` lifts a hold at once (the runner's part from its next start); a finished story holds no push.
-- **HARNESS-24 done** (24 Dec, light; [receipt](evidence/HARNESS-24.md)): from the next phase a hook says whether a test
-  run, push or deploy really happened (`EFFECT CHECK:` lines).
-- **HARNESS-33 in progress** ([resume](evidence/HARNESS-33-resume.md)): its suite on `93ff40c4` **passed** (24 Dec 19:07);
-  the next phase merges it. **Account b's lane** (your order, 24 Dec 10:10) has HARNESS-36, CLEAN-008, HARNESS-26 and -8:
+- **Account b's lane** (your order, 24 Dec 10:10) has HARNESS-36, CLEAN-008, HARNESS-26 and -8:
   leave them; with no line from it by 26 Dec 23:59, the undone go back to todo.
 - **HARNESS-25 done, switched off** (24 Dec, light; [receipt](evidence/HARNESS-25.md)): a script answers `autopilot status`
   and `push window` with no model. Do not run `answer.py on` before your trial (Waits for you). **Next:** HARNESS-28.
+- **Triage, 24 Dec 18:30** (5 causes, all handled): two "no prediction envelope" errors are B-340 again, now
+  [FIX-072](stories/FIX-072.md); two cut thesis answers are B-133 (date added); one "all triaged" note is noise.
 - **PR-032 in progress** ([resume](evidence/PR-032-resume.md)): its bench ran in production 24 Dec, once (it spends:
   **never start it again**); it has ended (`autopilot/runs/pr032-bench.done`): the next phase reads it. Lenses stay off
   until your word.

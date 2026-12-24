@@ -7,6 +7,16 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## 24 Dec, moved by HARNESS-33 (HARNESS-33 accepted; HARNESS-35 and -24 earlier the same day)
+
+- **HARNESS-33 in progress** (resume file, since deleted): its suite on `93ff40c4` **passed** (24 Dec 19:07);
+  the next phase merges it.
+  Accepted 24 Dec (`1224-1942-p16`), merged as `841a6fa3`.
+- **HARNESS-35 done** (24 Dec, light; [receipt](evidence/HARNESS-35.md)): a task warning with nothing refused holds
+  nothing; `autopilot.sh seen` lifts a hold at once (the runner's part from its next start); a finished story holds no push.
+- **HARNESS-24 done** (24 Dec, light; [receipt](evidence/HARNESS-24.md)): from the next phase a hook says whether a test
+  run, push or deploy really happened (`EFFECT CHECK:` lines).
+
 ## 24 Dec, moved by HARNESS-25 (accepted 23 Dec; their watches stay in STATE)
 
 - **SA-037 accepted** (23 Dec; [review](evidence/SA-037-review.md)), merged as `37b004ed`: a critical job missed while

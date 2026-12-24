@@ -1,7 +1,8 @@
 # HARNESS-33: every Claude session at work on the box, in one list (24 Dec 2026)
 
 Light lane (autopilot tooling: no buy, sell, size, grade, ledger or access change). Autopilot session `1224-1545-p10`
-(Sonnet 5.6), then `1224-1642-p11` and `1224-1754-p13`. **Not finished:** the full suite has not passed yet; not merged.
+(Sonnet 5.6), then `1224-1642-p11` and `1224-1754-p13`. **Accepted without a fresh-session review** (24 Dec, `1224-1942-p16`): merged as `841a6fa3`.
+Base `728115e0`, branch head `93ff40c4`, digest of `git diff 728115e0 93ff40c4` `cb582a641be44fbabef6f30ada1ed385db8f1c6c01ad4128133f992cd71ae642`.
 
 ## What changed
 
@@ -36,3 +37,8 @@ Harness: `test_harness33.py` 29 passed; with `test_story_suite.py` and `test_tok
 failures were test expectations, fixed and rerun (32 passed). Seen live: six sessions listed, 0.2 s.
 
 That run failed (24 Dec 17:23): 1 failed, 11,470 passed; the failure was the map's guard, `model.json` stale for `scripts/docs/phase_brief.py`; the browser step passed (62). `1224-1754-p13` regenerated `model.json` and `TREES.md` (`93ff40c4`, generated files only; the map's `check.py` passes). The paper's survivor check held the suite lock, so `autopilot/runs/harness33-suite.sh` (detached, not committed) pauses the planting, waits for the lock, runs `proof main..93ff40c4` and `suite start`, and writes `runs/harness33-suite.done`.
+
+Suite on `93ff40c4` (clean copy, 24 Dec 18:28 to 19:07 IST): **passed**, 11,471 passed, 5 skipped, 1 xfailed; browser step 62.
+`proof main..93ff40c4`: `proven  HARNESS-33: fails without the change (1 failed, 17 passed), passes with it (31 passed)`;
+0 fix(es) and 1 other change(s), 0 not proven. No code on `main` had moved since that commit. After the merge the phase
+brief listed the other sessions (one idle session of another track, two silent).

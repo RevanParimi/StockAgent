@@ -1,11 +1,13 @@
-# Current handoff - 2026-12-24 (UI-1 done; the paper goes first again)
+# Current handoff - 2026-12-24 (the paper's main-run planting runs in the background)
 
 ## Now
 
-- **UI-1 done** (24 Dec, light; [receipt](evidence/UI-1-implementation.md)): `npm run ui:screens` draws every main screen at
-  two sizes with design, speed and accessibility checks; every UI story runs it. Push pending.
-- **Next: PAPER-3** (first again since 06:30), then HARNESS-32. **Before Sat 26 Dec:** PR-044's line in
-  `config/decision_changes.yaml` (B-338), in by the 25 Dec window.
+- **PAPER-3 in progress** (24 Dec; [receipt](evidence/PAPER-3.md), [resume](evidence/PAPER-3-resume.md)): the main run's
+  planting runs alone in tmux `-L replay` `plant` (06:20-23:00 IST, account a). Look **25 Dec 07:30**.
+  It holds the suite lock. **Before a suite or a browser:** `touch paper/experiment/planting.pause`,
+  wait for the lock, and remove the file after.
+- **UI-1 done** ([receipt](evidence/UI-1-implementation.md)): `npm run ui:screens`, run by every UI story. Push pending.
+- **Next:** HARNESS-32 (merge chain/harness), then 31. **CLEAN-008** filed (your clean-up review), after HARNESS-35.
 - **SA-025 done** (24 Dec, light; [receipt](evidence/SA-025-implementation.md)): every model, search and market-data request is one row, and
   `scripts/ops/run_cost.py` reads one run's requests and cost. Steps A, B are live; C waits for the push. Watch `SA-025-W1` (24 Dec 17:00 on).
 - **SA-037 accepted** (23 Dec; [review](evidence/SA-037-review.md)), merged as `37b004ed`: a critical job missed while
@@ -22,7 +24,7 @@
 - **PR-020 done** ([receipt](evidence/PR-020-implementation.md)): Portfolio has "The record, on one page".
   Watch `PR-020-W1`.
 - **PAPER-2 done** (23 Dec, [receipt](evidence/PAPER-2.md)); **amendment 2 is on OSF** (yours, approved 23 Dec 12:03 IST), so
-  **PAPER-3 is free**: planting first; its main reviews wait for amendment 3 (the key's hash); ends **11 Jan**.
+  PAPER-3's main reviews wait for amendment 3 (the key's hash); ends **11 Jan**.
   [PAPER-4](evidence/PAPER-4.md)'s draft waits for your read.
 - **FIX-070 and FIX-071 are live** (accepted 22 and 23 Dec; [070](evidence/FIX-070-review.md), [071](evidence/FIX-071-review.md)):
   on **Sat 26 Dec 12:30** the deals are fresh or you are told. Watches `FIX-070-W1`, `FIX-071-W1`, read together.

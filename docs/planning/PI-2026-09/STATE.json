@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "PAPER-3",
-  "next_task": "PAPER-3",
-  "next_phase": "UI-1 is done (24 Dec 07:05 IST), push pending (window 25 Dec 00:10). Next: PAPER-3, first again (planting; main reviews wait for amendment 3). Then HARNESS-32 (merge chain/harness), then 31. Before Sat 26 Dec: PR-044's line in config/decision_changes.yaml (B-338), committed before the 25 Dec window ends. SA-037-W1 is due; SA-025 step C waits for the push.",
+  "active_task": "HARNESS-32",
+  "next_task": "HARNESS-32",
+  "next_phase": "PAPER-3 (24 Dec): main-run planting runs alone (tmux -L replay 'plant'), look 25 Dec 07:30 or planting.done; pause file before a suite (HANDOFF Now). Next: HARNESS-32 (merge chain/harness), then 31. PR-044's change-list line is committed; UI-1 and it await the 25 Dec window. SA-037-W1 is due; SA-025 step C waits for the push.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -2513,7 +2513,8 @@
       "points": 5,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "in_progress",
+      "waits_for_run": {"done_file": "/home/coder/project/paper/experiment/planting.done", "look_at": "2026-12-25 07:30"},
       "origin": "Owner's chat, 21 Dec 2026: the paper first, one order for both accounts (manual session).",
       "depends_on": [
         "PAPER-2"
@@ -2521,7 +2522,7 @@
       "sequencing_note": "Free since 23 Dec 2026 12:03 IST (amendment 2 is on OSF, the owner's inbox word): planting first; the main reviews wait for amendment 3, the key's hash. The paper goes first again since 24 Dec 06:30 IST (owner, 23 Dec).",
       "lane": "light",
       "review_lane": "light: research in scratch copies (no code on main, no production); accepted in its own session after a fresh read",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/PAPER-3.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
@@ -2642,7 +2643,7 @@
       "depends_on": [
         "HARNESS-32"
       ],
-      "sequencing_note": "Right after HARNESS-32, beside HARNESS-35. Card: /home/coder/project/devops-product/docs/RULES-CHECK.md part F (windows, figures, what to build; both repositories). Until it is live the old window holds; when live, remove the 'Until the task that builds this' sentence from CLAUDE.md section 3.",
+      "sequencing_note": "Right after HARNESS-32, beside HARNESS-35. Card: /home/coder/project/devops-product/docs/RULES-CHECK.md part F (windows, figures, what to build; both repositories). Until it is live the old window holds; when live, remove the 'Until the task that builds this' sentence from CLAUDE.md section 3. PAPER-3's planting holds the suite lock 06:20-23:00: a daytime window must pause it (planting.pause).",
       "lane": "light",
       "review_lane": "light: operations and tooling (no buy, sell, size, grade, ledger or access change)",
       "implementation_receipt": null,
@@ -2675,6 +2676,31 @@
       "production_verification": {
         "status": "not_applicable",
         "evidence": "Box tooling or documents; nothing deploys."
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "CLEAN-008",
+      "title": "Whole-repository clean-up review of outdated files, then a monthly check",
+      "sprint": "routed",
+      "points": 5,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 24 Dec 2026 06:18 IST: \"Whole repository code review is required to clean up unnecessary files\" and \"a monthly scheduler to trace them\".",
+      "depends_on": [],
+      "comes_after": [
+        "HARNESS-35"
+      ],
+      "sequencing_note": "After HARNESS-32 and the rules task (HARNESS-35), never before the paper. Card: /home/coder/project/devops-product/docs/CLEANUP-REVIEW.md. Three steps, a phase or more each: the full review (reads only), the clean-up after a fresh review of the list, the monthly check in evening.py (a script, no model). Logs and data are never deleted.",
+      "lane": "light",
+      "review_lane": "light: files and documents only; a fresh review of the list before anything is removed (no buy, sell, size, grade, ledger or access change)",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "Review and tooling; a removal that reaches a deploy is recorded then."
       },
       "blocked_reason": null
     },
@@ -7313,6 +7339,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-24", "event": "PAPER-3 (autopilot 1224-0703-p2, Sonnet 5.6): the planting driver got its main run (--main, keep; a plant in the guard is run by the unplanted guard) and runs in the background; next look 25 Dec 07:30. PR-044's change-list line added (B-338). Inbox line filed as CLEAN-008."},
     {"date": "2026-12-24", "event": "UI-1 (autopilot 1224-0316-p23, Sonnet 5.6): built and handed over at the context budget, not committed. scripts/ui/screens.mjs drew 36 of 36 screens, its 9 tests passed, the deployed app opened (sw v24). Owed: docs, Opus check, suite, commit, proof. HARNESS-32 filed from the inbox."},
     {"date": "2026-12-23", "event": "SA-037 (autopilot 1223-2007-p18, Opus 5.6): fresh review finished, accepted at c83d039e, merged as 37b004ed; no critical, high or medium finding, B-341 new; watch SA-037-W1. Push pending 00:10."},
     {"date": "2026-12-23", "event": "PR-020 (autopilot 1223-1311-p12, Sonnet 5.6): started and handed over at the context budget. The record's server half (core/portfolio/record_page.py, GET /portfolio/record) is parked on story/PR-020 (aeb14eac), untested, Opus check owed; screen, tests and documents next (evidence/PR-020-resume.md)."},

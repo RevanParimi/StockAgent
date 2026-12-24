@@ -10,8 +10,9 @@
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
 - **HARNESS-7 done** (25 Dec, light; [receipt](evidence/HARNESS-7.md)): the token report no longer reads HARNESS-UI-1 and
   PORT-UI-1 as UI-1.
-- **HARNESS-12 in progress** (25 Dec, light; [resume](evidence/HARNESS-12-resume.md)): `decide.py` and a new `shadow.py`
-  are uncommitted in the autopilot folder; `autopilot.sh` does not record yet, so nothing changed live. Opus check owed.
+- **HARNESS-12 in progress** (25 Dec, light; [resume](evidence/HARNESS-12-resume.md)): the runner's record is built,
+  uncommitted in the autopilot folder; it starts with the runner's next start. Fixes from the Opus check, suite and
+  a new check still to do.
 - **PAPER-3 in progress** (24 Dec; [receipt](evidence/PAPER-3.md), [resume](evidence/PAPER-3-resume.md)): the main run's
   planting runs alone in tmux `-L replay` `plant` (06:20-23:00 IST, account a). Look **25 Dec 07:30**.
   It holds the suite lock. **Before a suite or a browser:** `touch paper/experiment/planting.pause`,

@@ -10,7 +10,7 @@
   },
   "active_task": "HARNESS-12",
   "next_task": "HARNESS-12",
-  "next_phase": "HARNESS-12 in progress (light): autopilot.sh records, uncommitted in the autopilot folder; next: the Opus check's findings 2-6 (resume file), then suite beside a new Opus check (owed), commit, receipt. faf433b live; watch PR-032-W1 from 27 Dec. PAPER-3: look 25 Dec 07:30. Account b's lane: HARNESS-36, CLEAN-008, -26, -8. Watches: SA-025-W1, SA-037-W1. HARNESS-25's hook stays off until the owner's trial. Detail: HANDOFF.md Now.",
+  "next_phase": "HARNESS-12 in progress (light): all found fixes in, tested (74 pass), uncommitted in the autopilot folder; next: whole harness suite beside a new Opus check (owed), commit, receipt, waits_for_run (resume file). faf433b live; watch PR-032-W1 from 27 Dec. PAPER-3: look 25 Dec 07:30. Account b's lane: HARNESS-36, CLEAN-008, -26, -8. Watches: SA-025-W1, SA-037-W1. HARNESS-25's hook stays off until the owner's trial. Detail: HANDOFF.md Now.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -8138,6 +8138,7 @@
     {"date": "2026-12-24", "event": "PR-032 done (autopilot 1224-2225-p1, Sonnet 5.6, light): at the owner's word 'switch the lenses on', lenses.enabled true (ab9263a9, 22de4783); Opus check: no code fault, documents fixed, one combined test added; suite passed. Watch PR-032-W1. The same inbox resumed CLEAN-003 step B, taken next."},
     {"date": "2026-12-25", "event": "HARNESS-7 done (autopilot 1225-0116-p3, Sonnet 5.6, light): the token report reads a story id whole (agent-harness 339ae56); test failed first; harness suite 1,420 passed; Opus check: accept. faf433b pushed 02:03 by the runner, deployed, CI green."},
     {"date": "2026-12-25", "event": "HARNESS-12 todo -> in_progress (autopilot 1225-0238-p4, Sonnet 5.6, light): decide.py brought up to HARNESS-31/34, shadow.py and its tests written, uncommitted; autopilot.sh not yet recording; handed over at the context budget, Opus check owed (evidence/HARNESS-12-resume.md)."},
-    {"date": "2026-12-25", "event": "HARNESS-12 (autopilot 1225-0250-p5, Sonnet 5.6, light): autopilot.sh records and shadow_report built, uncommitted; decide 33, harness12 13, harness34 19 passed; Opus check: no change to what the runner does; fix 1 done, findings 2-6 and the whole suite open; handed over at the context budget."}
+    {"date": "2026-12-25", "event": "HARNESS-12 (autopilot 1225-0250-p5, Sonnet 5.6, light): autopilot.sh records and shadow_report built, uncommitted; decide 33, harness12 13, harness34 19 passed; Opus check: no change to what the runner does; fix 1 done, findings 2-6 and the whole suite open; handed over at the context budget."},
+    {"date": "2026-12-25", "event": "HARNESS-12 (autopilot 1225-0308-p6, Sonnet 5.6, light): the first check's findings and three of a second Opus check's fixed, each with a test; decide 33, harness12 22, harness34 19 passed; uncommitted; whole suite and a new check owed; handed over at the context budget."}
   ]
 }

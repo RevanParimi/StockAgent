@@ -4,7 +4,8 @@ owner, 3 Dec 2026).
     .stockai/bin/python scripts/docs/phase_brief.py [--story ID]
 
 In order: the box check (on the code-server, beside the repository), git with the push window
-(scripts/ci/push_window.py, HARNESS-1), STATE.json's top fields,
+(scripts/ci/push_window.py, HARNESS-1), the other Claude sessions at work on the box (the autopilot's
+sessions.py, HARNESS-33), STATE.json's top fields,
 the stories in flight and ready (AGENTS.md step 2), one story's row (the hint `next_task`, or the
 story in flight, or --story), the watches due or overdue today, and HANDOFF.md's "Now". STATE.json
 is never printed whole. Anything cut for size is marked, with where to read it.
@@ -50,6 +51,7 @@ UNREADABLE = 11                # box_events.py's own code for a check that canno
 IN_FLIGHT = ("in_progress", "changes_requested", "review_required")
 # Each part's own ceiling, so one long field cannot push the others out. "Now" gets what is left.
 BOX_BYTES, GIT_BYTES, STATE_BYTES, QUEUE_BYTES, STORY_BYTES, WATCH_BYTES = 500, 450, 750, 650, 1400, 1100
+SESSIONS_BYTES = 900
 FIELD_BYTES = {"title": 160, "blocked_reason": 420, "sequencing_note": 260, "review_lane": 150,
                "origin": 240}
 ROW_FIELDS = ("title", "blocked_reason", "sequencing_note", "review_lane", "origin", "story",
@@ -293,6 +295,19 @@ def box_part(autopilot: Path, in_autopilot: bool = False) -> tuple[int, str]:
                             "… more: autopilot.sh check")
 
 
+def sessions_part(autopilot: Path) -> str | None:
+    """The other Claude sessions at work on the box, so this phase takes none of their work
+    (HARNESS-33); None where the autopilot's folder has no such list."""
+    script = autopilot.parent / "sessions.py"
+    if not script.exists():
+        return None
+    code, out = run([sys.executable, "-I", str(script), "--brief",
+                     "--workspace", str(autopilot.parent.parent)], 20)
+    if code != 0:
+        return clip(f"== other Claude sessions: UNREADABLE (exit {code}), see autopilot.sh status: {out}", 300)
+    return clip_lines(out, SESSIONS_BYTES, "… more: autopilot.sh status")
+
+
 def git_part(root: Path, handoff: str | None, now: datetime) -> str:
     git = ["git", "-C", str(root)]
     code, status = run([*git, "status", "--short", "--branch"])
@@ -333,6 +348,9 @@ def build(root: Path, autopilot: Path, now: datetime, story_id: str | None = Non
         handoff, unreadable, handoff_error = None, True, str(exc)
     parts = [f"PHASE BRIEF · {now.astimezone(IST):%a %d %b %Y %H:%M} IST", box,
              git_part(root, handoff, now)]
+    others = sessions_part(autopilot)
+    if others:
+        parts.append(others)
     try:
         state = json.loads(_read(root / PI / "STATE.json"))
         parts += [state_part(state), queue_part(state, now)]

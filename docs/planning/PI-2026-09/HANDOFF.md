@@ -1,13 +1,15 @@
-# Current handoff - 2026-12-25 (CLEAN-003 step B's light half merged; next HARNESS-7)
+# Current handoff - 2026-12-25 (HARNESS-7 done; next HARNESS-12)
 
 ## Now
 
 - **PR-032 done: industry lenses on in the code** (24 Dec 23:19, light; [receipt](evidence/PR-032-implementation.md), "Switched on"),
-  at your word. Live with the next push (from 25 Dec 00:10), before Saturday's run. The bench did not measure the model's own
+  at your word. Live since 25 Dec 02:20, before Saturday's run. The bench did not measure the model's own
   conviction, which sets the 0.55 buy floor: `PR-032-W1` (27 Dec on) reads it. Back: `lenses.enabled: false`.
 - **CLEAN-003 step B's light half done** (25 Dec 01:15; [receipt](evidence/CLEAN-003-B-implementation.md)): the daily weight
   proposal and the monthly forecast scorecard are off (`rl.learning_diagnostics_enabled: false`); the 1st's mail is the money
-  audit alone. Live with the next push. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan). **Next: HARNESS-7.**
+  audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
+- **HARNESS-7 done** (25 Dec, light; [receipt](evidence/HARNESS-7.md)): the token report no longer reads HARNESS-UI-1 and
+  PORT-UI-1 as UI-1. **Next: HARNESS-12.**
 - **PAPER-3 in progress** (24 Dec; [receipt](evidence/PAPER-3.md), [resume](evidence/PAPER-3-resume.md)): the main run's
   planting runs alone in tmux `-L replay` `plant` (06:20-23:00 IST, account a). Look **25 Dec 07:30**.
   It holds the suite lock. **Before a suite or a browser:** `touch paper/experiment/planting.pause`,
@@ -24,8 +26,8 @@
 - **Triage, 24 Dec 18:30** (5 causes, all handled): two "no prediction envelope" errors are B-340 again, now
   [FIX-072](stories/FIX-072.md); two cut thesis answers are B-133 (date added); one "all triaged" note is noise.
 - **SA-025 done** (24 Dec, light; [receipt](evidence/SA-025-implementation.md)): every model, search and market-data request is one row, and
-  `scripts/ops/run_cost.py` reads one run's requests and cost. Steps A, B are live; C waits for the push. Watch `SA-025-W1` (24 Dec 17:00 on).
-- **Pushed 24 Dec 06:08** up to `00999d5` (CI green); later commits wait.
+  `scripts/ops/run_cost.py` reads one run's requests and cost. Steps A, B, C are live. Watch `SA-025-W1` (24 Dec 17:00 on).
+- **Pushed 25 Dec 02:03** up to `faf433b` (37 commits; deployed, CI green).
 - **PR-028 accepted** (a loss limit for the whole book, **off**; watches `PR-028-W1` 27 Dec, `PR-028-R1` 8 weeks; before you
   switch it on: a stopped book's idle cash still goes into the index fund).
 - **PR-044 accepted** (23 Dec, `1223-1233-p8`; [review](evidence/PR-044-review.md)), merged as `4d387976`: from Sat 26 Dec half

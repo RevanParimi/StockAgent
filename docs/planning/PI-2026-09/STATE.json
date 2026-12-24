@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "HARNESS-7",
-  "next_task": "HARNESS-7",
-  "next_phase": "HARNESS-7 (light). CLEAN-003 step B merged 25 Dec (story blocked on PR-048; watch CLEAN-003-W1). PR-032's lenses are on in the code; the runner pushes (window from 25 Dec 00:10); watch PR-032-W1 from 27 Dec. PAPER-3: look 25 Dec 07:30. Account b's lane: HARNESS-36, CLEAN-008, -26, -8. Watches: SA-025-W1, SA-037-W1; SA-025 step C waits for the push. HARNESS-25's hook stays off until the owner's trial. Detail: HANDOFF.md Now.",
+  "active_task": "HARNESS-12",
+  "next_task": "HARNESS-12",
+  "next_phase": "HARNESS-12 (light). HARNESS-7 done 25 Dec. faf433b deployed 25 Dec (PR-032 lenses and CLEAN-003 step B live); watch PR-032-W1 from 27 Dec. PAPER-3: look 25 Dec 07:30. Account b's lane: HARNESS-36, CLEAN-008, -26, -8. Watches: SA-025-W1, SA-037-W1. HARNESS-25's hook stays off until the owner's trial. Detail: HANDOFF.md Now.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -7182,12 +7182,12 @@
       "points": 1,
       "priority": "P2",
       "scope": "planned",
-      "status": "todo",
+      "status": "done",
       "origin": "The owner's inbox, 14 Dec 2026 (5 of 5; do this before HARNESS-8). Filed from the owner's inbox on 14 Dec 2026; queued after the planned work (autopilot 1214-1607-p5).",
       "depends_on": [],
       "lane": "light",
       "review_lane": "light: a harness report in the separate autopilot repository (no app code, no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/HARNESS-7.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
@@ -8135,6 +8135,7 @@
     {"date": "2026-12-24", "event": "PR-032 (autopilot 1224-1945-p17, Opus 5.6): PR-032-B1 read, passed: B and C ready (on-industry share 8.3% to 45.7% of 300 results, no call with fewer results, mean |C - B| 0.019, n 20). In progress -> blocked on the owner's word to switch the lenses on; B-61 closed, B-352 filed."},
     {"date": "2026-12-24", "event": "HARNESS-28 (autopilot 1224-1949-p18, Sonnet 5.6, light): stopped at gate 1, nothing built. By the rule written first `look NAME` could remove 0.1% of phase cost and 1.5% of check cost against a 5% bar; an Opus check puts checks at 2.5 to 5% by hand and agrees."},
     {"date": "2026-12-24", "event": "CLEAN-003 (autopilot 1224-2016-p20, Sonnet 5.6, light): step B's light half built on story/CLEAN-003 (3a6a0513), not accepted: one new test failed three times, stopped by the three-tries rule; no suite, no Opus check. Blocked on the owner's \"resume CLEAN-003\"."},
-    {"date": "2026-12-24", "event": "PR-032 done (autopilot 1224-2225-p1, Sonnet 5.6, light): at the owner's word 'switch the lenses on', lenses.enabled true (ab9263a9, 22de4783); Opus check: no code fault, documents fixed, one combined test added; suite passed. Watch PR-032-W1. The same inbox resumed CLEAN-003 step B, taken next."}
+    {"date": "2026-12-24", "event": "PR-032 done (autopilot 1224-2225-p1, Sonnet 5.6, light): at the owner's word 'switch the lenses on', lenses.enabled true (ab9263a9, 22de4783); Opus check: no code fault, documents fixed, one combined test added; suite passed. Watch PR-032-W1. The same inbox resumed CLEAN-003 step B, taken next."},
+    {"date": "2026-12-25", "event": "HARNESS-7 done (autopilot 1225-0116-p3, Sonnet 5.6, light): the token report reads a story id whole (agent-harness 339ae56); test failed first; harness suite 1,420 passed; Opus check: accept. faf433b pushed 02:03 by the runner, deployed, CI green."}
   ]
 }

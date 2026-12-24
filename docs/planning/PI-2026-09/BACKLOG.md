@@ -532,3 +532,8 @@ the lenses are switched on and their first dives read, or the owner's word.
 `rl.learning_diagnostics_enabled` off, `monthly_scorecard_written` is satisfied and the job is not on the missed-job alert's list;
 its run row and `GET /ops/status` (AMBER, 7 days) still show it. Remedy if wanted: the check reads the job's run record.
 **Trigger:** a 1st passes with no `scorecard_monthly` run or a `failed` one, or the monthly mail is accepted again (B-156).
+
+**B-354 (25 Dec 2026, HARNESS-7's check): the token report reads no id with a digit in a middle part.** `token_report.py`'s
+`STORY` (agent-harness) takes letters only between the first part and the number, so a name like `HARNESS-UI2-1` would be
+read by no report (before, it was read cut short). No such id exists. Remedy: allow digits there. **Trigger:** a story is
+filed with such an id.

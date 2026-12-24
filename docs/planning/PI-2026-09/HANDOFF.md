@@ -25,12 +25,11 @@
   [PAPER-4](evidence/PAPER-4.md)'s draft waits for your read.
 - **FIX-070 and FIX-071 are live** (accepted 22 and 23 Dec; [070](evidence/FIX-070-review.md), [071](evidence/FIX-071-review.md)):
   on **Sat 26 Dec 12:30** the deals are fresh or you are told. Watches `FIX-070-W1`, `FIX-071-W1`, read together.
-- **Your order of 23 Dec, 12:20, is in STATE** (until 24 Dec 06:30): PR-044 is done; **UI-1** (only when no suite and none of
-  b's screens uses a browser), SA-025 (SA-037 is done); PR-032's bench when its hours allow.
-  While these are held: HARNESS-26, then 25 (9, 10, 11 are a second session's until 06:30; 24 waits for 9). Small cards only when
-  none can go on. A suite runs as soon as it is due; two finished stories may share one where safe. PAPER-3's planting fills only hours no heavy story needs the lock: in the
-  background, `plant.py run --max 1`.
-  **At 06:30 on the 24th:** delete PAPER-3's `comes_after`; set HARNESS-31 (a suite in a clean copy) to `todo`.
+- **Your inbox of 24 Dec is filed:** HARNESS-32, then merging 31 (and, later in the order, 24), then 34 (push windows),
+  35 (rules; the box alert first), 33 (session list); 36 (parallel-phase research) after 25. Your 23 Dec 12:20 order
+  ended at 06:30 on the 24th.
+- **Box alert, 24 Dec 04:01 IST:** `TASK_LIMIT` at 704 tasks, no single runaway command to end (second sessions were
+  running); report `autopilot/taskguard/incidents/20261224-040104-TASK_LIMIT.txt`. HARNESS-35 part A.
 - **HARNESS-27 stopped at its first gate, nothing built** ([receipt](evidence/HARNESS-27.md)): one filing note would save
   1.3% of phase cost by the rule written first, about 3.5 to 5% counting the receipt too (borderline, lower lately).
   Say "reopen HARNESS-27" for a new rule on fresh phases; silence keeps the stop.

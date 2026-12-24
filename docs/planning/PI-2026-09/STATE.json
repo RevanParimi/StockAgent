@@ -2612,10 +2612,133 @@
       "status": "todo",
       "origin": "Owner's inbox, 23 Dec 2026: the second session on account a ended; 9, 10, 11 are built and checked on agent-harness branch chain/harness, none unfinished.",
       "depends_on": [],
-      "sequencing_note": "One harness phase between other work, no StockAgent suite. Read devops-product/harness-chain/MERGE.md and notes/, merge as MERGE.md says, run the harness tests, record the stories (receipts from harness-chain/out/), remove the worktree harness-chain/app.",
+      "sequencing_note": "One harness phase between other work, no StockAgent suite. Read devops-product/harness-chain/MERGE.md and notes/, merge as MERGE.md says, run the harness tests, record the stories (receipts from harness-chain/out/), remove the worktree harness-chain/app. When merging, note minutes to settle, extra suites and faults found only when combined (HARNESS-36 stage 0).",
       "lane": "light",
       "review_lane": "light: autopilot tooling (no buy, sell, size, grade, ledger or access change)",
       "blocked_reason": null
+    },
+    {
+      "id": "HARNESS-31",
+      "title": "A story's full suite runs in a clean copy, so the next phase can work meanwhile",
+      "story": "docs/planning/PI-2026-09/stories/HARNESS-31.md",
+      "sprint": "routed",
+      "points": 3,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 23 Dec 2026 12:20 IST, part 4 of the order. Filed by autopilot 1223-1141-p7.",
+      "depends_on": [
+        "HARNESS-32"
+      ],
+      "lane": "light",
+      "review_lane": "light: autopilot tooling (no buy, sell, size, grade, ledger or access change)",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "Box tooling; nothing deploys."
+      },
+      "blocked_reason": null,
+      "sequencing_note": "Built and checked by the second session (owner, 24 Dec 04:15: \"Ya go ahead\"): merge only, take it early (every suite gains). Code: agent-harness branch chain/harness-31, on chain/harness. Read devops-product/harness-31/MERGE.md, notes/ and out/; finish what is open; merge as MERGE.md says; show once the clean copy gives the same counts as the checkout; record; remove the worktree harness-31/app. When merging, note minutes to settle, extra suites and faults found only when combined (HARNESS-36 stage 0)."
+    },
+    {
+      "id": "HARNESS-34",
+      "title": "Push in any job-free window: one copy of the rule for the autopilot and StockAgent",
+      "sprint": "routed",
+      "points": 3,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 24 Dec 2026 05:05 IST: \"Yes\" to replacing the night-only push rule with job-free windows.",
+      "depends_on": [
+        "HARNESS-32"
+      ],
+      "sequencing_note": "Right after HARNESS-32, beside HARNESS-35. Card: /home/coder/project/devops-product/docs/RULES-CHECK.md part F (windows, figures, what to build; both repositories). Until it is live the old window holds; when live, remove the 'Until the task that builds this' sentence from CLAUDE.md section 3.",
+      "lane": "light",
+      "review_lane": "light: operations and tooling (no buy, sell, size, grade, ledger or access change)",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "Box tooling or documents; nothing deploys."
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "HARNESS-35",
+      "title": "Trim the box's rules: the box alert first, then the contradicting and needless ones",
+      "sprint": "routed",
+      "points": 3,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 24 Dec 2026 04:55 IST: \"Ya go ahead and check if there are any contradicting or strict rules\".",
+      "depends_on": [
+        "HARNESS-32"
+      ],
+      "sequencing_note": "After HARNESS-32 (same files: autopilot.sh, protocol.md). Card: /home/coder/project/devops-product/docs/RULES-CHECK.md parts A (P1), B and C (P2). D waits for figures and the owner; E stays. CLAUDE.md's part is done.",
+      "lane": "light",
+      "review_lane": "light: autopilot tooling (no buy, sell, size, grade, ledger or access change)",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "Box tooling or documents; nothing deploys."
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "HARNESS-33",
+      "title": "The status lists every Claude session at work on the box, however it was started",
+      "story": "docs/planning/PI-2026-09/stories/HARNESS-33.md",
+      "sprint": "routed",
+      "points": 3,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 24 Dec 2026 06:05 IST (the card holds the owner's words).",
+      "depends_on": [
+        "HARNESS-32"
+      ],
+      "sequencing_note": "After HARNESS-32. The phase brief shows the same list, so a phase does not take work another session holds.",
+      "lane": "light",
+      "review_lane": "light: autopilot tooling (no buy, sell, size, grade, ledger or access change)",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "Box tooling or documents; nothing deploys."
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "HARNESS-24",
+      "title": "After each test run, push or deploy, check it really happened and say so",
+      "story": "docs/planning/PI-2026-09/stories/HARNESS-24.md",
+      "sprint": "routed",
+      "points": 3,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 19 Dec 2026 (ideas from the Opensky review), filed by the evening triage (autopilot 1220-1830-p1).",
+      "depends_on": [
+        "HARNESS-32"
+      ],
+      "lane": "light",
+      "review_lane": "light: a harness feature in the separate autopilot repository (no app code, no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check of the code",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "Box tooling; nothing deploys."
+      },
+      "blocked_reason": null,
+      "sequencing_note": "Built and checked by a third session (owner, 24 Dec 04:20): merge only. Code: agent-harness branch chain/harness-24, on chain/harness. Read devops-product/harness-24/MERGE.md, notes/ and out/; finish what is open; merge as MERGE.md says; run the harness tests; record; remove the worktree harness-24/app. When merging, note minutes to settle, extra suites and faults found only when combined (HARNESS-36 stage 0)."
     },
     {
       "id": "MODEL-1",
@@ -2803,6 +2926,29 @@
       "blocked_reason": null
     },
     {
+      "id": "HARNESS-36",
+      "title": "Research: phases in parallel without losing accuracy or efficiency (stage 0, then the plan for stage 1)",
+      "story": "docs/planning/PI-2026-09/stories/HARNESS-36.md",
+      "sprint": "routed",
+      "points": 5,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 24 Dec 2026 04:45 IST (the card holds the owner's words).",
+      "depends_on": [],
+      "sequencing_note": "The next step after HARNESS-29. The plan goes to the owner; the test and any building start at the owner's word. PAPER-3 keeps its place.",
+      "lane": "decision path",
+      "review_lane": "decision path: deep research, no code; fresh-session review",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "Box tooling or documents; nothing deploys."
+      },
+      "blocked_reason": null
+    },
+    {
       "id": "HARNESS-9",
       "title": "After 3 failed tries at the same problem, stop and ask the owner",
       "story": "docs/planning/PI-2026-09/stories/HARNESS-9.md",
@@ -2915,52 +3061,6 @@
         "evidence": "Box tooling; nothing deploys."
       },
       "blocked_reason": null
-    },
-    {
-      "id": "HARNESS-24",
-      "title": "After each test run, push or deploy, check it really happened and say so",
-      "story": "docs/planning/PI-2026-09/stories/HARNESS-24.md",
-      "sprint": "routed",
-      "points": 3,
-      "priority": "P2",
-      "scope": "planned",
-      "status": "todo",
-      "origin": "The owner's inbox, 19 Dec 2026 (ideas from the Opensky review), filed by the evening triage (autopilot 1220-1830-p1).",
-      "depends_on": [
-        "HARNESS-9"
-      ],
-      "lane": "light",
-      "review_lane": "light: a harness feature in the separate autopilot repository (no app code, no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check of the code",
-      "implementation_receipt": null,
-      "review_receipt": null,
-      "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_applicable",
-        "evidence": "Box tooling; nothing deploys."
-      },
-      "blocked_reason": null
-    },
-    {
-      "id": "HARNESS-31",
-      "title": "A story's full suite runs in a clean copy, so the next phase can work meanwhile",
-      "story": "docs/planning/PI-2026-09/stories/HARNESS-31.md",
-      "sprint": "routed",
-      "points": 3,
-      "priority": "P2",
-      "scope": "planned",
-      "status": "blocked",
-      "origin": "The owner's inbox, 23 Dec 2026 12:20 IST, part 4 of the order. Filed by autopilot 1223-1141-p7.",
-      "depends_on": [],
-      "lane": "light",
-      "review_lane": "light: autopilot tooling (no buy, sell, size, grade, ledger or access change)",
-      "implementation_receipt": null,
-      "review_receipt": null,
-      "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_applicable",
-        "evidence": "Box tooling; nothing deploys."
-      },
-      "blocked_reason": "Not before 24 Dec 2026 06:30 IST (the owner, 23 Dec 12:20). Set to todo then; an ordinary harness task."
     },
     {
       "id": "HARNESS-27",
@@ -7998,6 +8098,7 @@
     {"date": "2026-12-23", "event": "SA-037 still review_required (autopilot 1223-2001-p17, Opus 5.6): fresh review begun, digest verified, product code and tests read; one low fault reproduced (a brief sent by hand is planned again when the user list cannot be read), three observations; no verdict. Owed: a random-order check, broken copies, the tests and guards. Handed over at the context budget."},
     {"date": "2026-12-23", "event": "SA-025 todo -> in_progress (autopilot 1223-2031-p19, Sonnet 5.6, light): step A, every model request counted at the HTTP client (request_attempts), the SDK's hidden retries included; Opus check, its two findings fixed, re-checked. A race in SA-037's process test fixed beside it. Search and market requests are step B."},
     {"date": "2026-12-24", "event": "SA-025 still in_progress (autopilot 1223-2236-p21, Sonnet 5.6, light): step B committed (c9cceddf): every search and market-data request counted where it leaves, causes on retries and paid stand-ins; the Opus check's findings fixed and re-checked; full suite 11,425 + 62 passed on the commit; proof 0 not proven. Left: step C. Push pending."},
-    {"date": "2026-12-24", "event": "SA-025 done (autopilot 1224-0136-p22, Sonnet 5.6, light): step C committed (f6b62101): scripts/ops/run_cost.py reads one run's requests and cost; Opus check's eight findings fixed and re-checked; full suite 11,433 + 62 passed; proof 0 not proven. Watch SA-025-W1. Steps A and B deployed 24 Dec 01:36 IST (CI green, /health 200)."}
+    {"date": "2026-12-24", "event": "SA-025 done (autopilot 1224-0136-p22, Sonnet 5.6, light): step C committed (f6b62101): scripts/ops/run_cost.py reads one run's requests and cost; Opus check's eight findings fixed and re-checked; full suite 11,433 + 62 passed; proof 0 not proven. Watch SA-025-W1. Steps A and B deployed 24 Dec 01:36 IST (CI green, /health 200)."},
+    {"date": "2026-12-24", "event": "Inbox (autopilot 1224-0608-p1, Sonnet 5.6): HARNESS-33 (session list), 34 (push windows), 35 (rules), 36 (parallel-phase research) filed; HARNESS-31 and 24 unblocked as merges after HARNESS-32."}
   ]
 }

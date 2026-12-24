@@ -10,9 +10,17 @@
   },
   "active_task": "CLEAN-003",
   "next_task": "CLEAN-003",
-  "next_phase": "CLEAN-003 step B, first half, light: read evidence/CLEAN-003-resume.md and build from its build sheet; no code is written yet. PAPER-3 may hold the suite lock until about 23:00 (HANDOFF: the pause file); look 25 Dec 07:30. PR-032's switch-on waits for the owner's word, then evidence/PR-032-resume.md. Account b's lane: HARNESS-36, CLEAN-008, -26, -8. Watches: SA-025-W1, SA-037-W1 after 25 Dec; SA-025 step C waits for the push. HARNESS-25's hook stays off until the owner's trial. Detail: HANDOFF.md Now.",
+  "next_phase": "CLEAN-003 step B (light), resumed at the owner's word: evidence/CLEAN-003-resume.md, before HARNESS-7. PR-032's lenses are on in the code; the runner pushes (window from 25 Dec 00:10); watch PR-032-W1 from 27 Dec. PAPER-3: look 25 Dec 07:30. Account b's lane: HARNESS-36, CLEAN-008, -26, -8. Watches: SA-025-W1, SA-037-W1; SA-025 step C waits for the push. HARNESS-25's hook stays off until the owner's trial. Detail: HANDOFF.md Now.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
+    {
+      "id": "PR-032-W1",
+      "story": "PR-032",
+      "due_ist": "after the Saturday discovery run of 26 Dec 2026, on the deploy that carries 22de4783: from Sun 27 Dec 2026; deadline Sun 3 Jan 2027",
+      "status": "pending",
+      "check": "Production read-only. (1) The day the deploy that carries 22de4783 landed: write it in evidence/PR-044.md and the receipt. (2) After the 26 Dec discovery run: the general-path dives' section_provenance holds lens with a lens file's id (or default/none), no general-path query says 'generic', and the log has a 'Discovery lenses:' line. (3) The two buy inputs the bench did not measure: from the verdict-shadow log, llm_verdict and llm_final_score against the composite, for general-path stocks before and after the switch date (count, mean difference, share of BUY). (4) December's Tavily page count against its 500. Pass: (2) holds, no 'lens files NOT loaded' ERROR, Tavily under 400. Fail: a general-path dive with no lens record or a lens error is a FIX story; (3) is reported to the owner in numbers, whatever they are.",
+      "record_in": "docs/planning/PI-2026-09/evidence/PR-032-implementation.md (a 'Production' section) and STATE"
+    },
     {
       "id": "SA-025-W1",
       "story": "SA-025",
@@ -2850,28 +2858,18 @@
       "points": 5,
       "priority": "P2",
       "scope": "planned",
-      "status": "blocked",
+      "status": "done",
       "origin": "owner decision 2026-11-15, evening (session stockagent-main-a5 [16fe2a]): firm keep-or-remove decisions after a read-only production probe (docs/planning/PI-2026-09/evidence/CLEAN-003-production-counts-2026-11-15.md)",
-      "depends_on": [
-        "PR-017"
-      ],
+      "depends_on": ["PR-017"],
       "review_lane": "decision path: fresh-session review (AGENTS.md step 4)",
-      "sequencing_note": "Edge roadmap, stage 3, after PR-018, with PR-017 done so the change can be graded before and after. It builds the first slice of the adopted lenses design (section 4.1; SA-026 stays paused) in SA-026's file shape. It comes before the decision on the four sector prompts (CLEAN-006).",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/PR-032-implementation.md",
       "review_receipt": "docs/planning/PI-2026-09/evidence/PR-032-review.md",
       "reviewed_revision": "f705a86",
-      "production_verification": {
-        "status": "pending_observation",
-        "evidence": "Accepted (code) 28 Nov 2026 by its fresh review of f705a86 (autopilot 1128-0031-p5), merged into main as 2db3347. Deployed with 2b5cc4c (pushed 28 Nov 06:08 IST, 4ea51815 SUCCESS, /health 200); lenses.enabled false, so no query changed. PR-032-C1 passed 28 Nov 12:30 IST: 49 of 53 general-path dives of 8 weeks (92%) have a lens, none to write (evidence/PR-032-implementation.md). PR-032-B1, the bench, read 24 Dec: the rule says B and C ready (receipt, 'PR-032-B1'). Remaining: the switch-on at the owner's word, then a look at the first dives' recorded lens."
-      },
-      "blocked_reason": "The owner's word: 'switch the lenses on' (CLAUDE.md section 9). The bench of 24 Dec passed its rule for both parts: results about the stock's own industry 8% -> 46% (300 each), none fewer, the industry note alone moved conviction 0.019 (limit 0.05), 20 stocks. Another ready card may proceed meanwhile.",
-      "commits": {
-        "code": "f705a86 on story/PR-032 (base eb5da62)",
-        "merge": "2db3347 on main, by its fresh review (28 Nov)",
-        "records": "7f911ef (implementation) and the review's records commit on main"
-      },
-      "owner_decisions": "Taken as recommended (CLAUDE.md section 2), each in the receipt: 25 lens files drafted in the implementing conversation from draft_lens.py's brief (no model key on the box); the industry block above the bundle's length cap; a broken lens set is an ERROR line and today's wording, the server still starts; no label keeps today's wording but the macro search drops the graph's name; lens recorded only when looked up; the bench measures conviction as the composite, B = C without the block, an A2 noise arm; the coverage line reads the dive's own label. Switching lenses.enabled on is the owner's word after PR-032-B1.",
-      "routed_findings": "Fresh review: L1 low (the bench skips the orchestrator's NSE prefetch, so C - B is read on thinner bundles than production's; it errs toward holding the block back) -> BACKLOG B-62, before PR-032-B1 (closed 28 Nov, evidence/B-62.md); N1 nit (the lens README says no field may say 'generic'; the parser checks three fields, the suite all four queries of every committed label), no follow-up"
+      "production_verification": {"status": "pending_observation", "evidence": "Accepted (code) 28 Nov 2026 by its fresh review of f705a86 (autopilot 1128-0031-p5), merged into main as 2db3347. Deployed with 2b5cc4c (pushed 28 Nov 06:08 IST, 4ea51815 SUCCESS, /health 200); lenses.enabled false, so no query changed. PR-032-C1 passed 28 Nov 12:30 IST: 49 of 53 general-path dives of 8 weeks (92%) have a lens, none to write (evidence/PR-032-implementation.md). PR-032-B1, the bench, read 24 Dec: the rule says B and C ready (receipt, 'PR-032-B1'). Switched on in the code 24 Dec (ab9263a9, 22de4783; light, suite passed) at the owner's word 'switch the lenses on'. Remaining: PR-032-W1."},
+      "commits": {"code": "f705a86 on story/PR-032 (base eb5da62)", "merge": "2db3347 on main, by its fresh review (28 Nov)", "records": "7f911ef (implementation) and the review's records commit on main"},
+      "owner_decisions": "Taken as recommended (CLAUDE.md section 2), each in the receipt: 25 lens files drafted in the implementing conversation from draft_lens.py's brief (no model key on the box); the industry block above the bundle's length cap; a broken lens set is an ERROR line and today's wording, the server still starts; no label keeps today's wording but the macro search drops the graph's name; lens recorded only when looked up; the bench measures conviction as the composite, B = C without the block, an A2 noise arm; the coverage line reads the dive's own label. Switching lenses.enabled on was the owner's word after PR-032-B1, given 24 Dec about 22:25 IST.",
+      "routed_findings": "Fresh review: L1 low (the bench skips the orchestrator's NSE prefetch, so C - B is read on thinner bundles than production's; it errs toward holding the block back) -> BACKLOG B-62, before PR-032-B1 (closed 28 Nov, evidence/B-62.md); N1 nit (the lens README says no field may say 'generic'; the parser checks three fields, the suite all four queries of every committed label), no follow-up",
+      "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
     {
       "id": "HARNESS-26",
@@ -5782,15 +5780,14 @@
       "origin": "owner decision 2026-11-15 (session stockagent-main-c5 [7eec65]): every gap on the edge roadmap becomes a card (docs/planning/PI-2026-09/EDGE-ROADMAP.md)",
       "depends_on": [],
       "review_lane": "light for step B's first half (weight proposals, monthly learning reports; evidence/CLEAN-003-B-implementation.md); step C and anything that touches an input a buy, sell or size reads is on the decision path (AGENTS.md step 4)",
-      "sequencing_note": "After PR-008. Steps 1 and 2 done 28 Nov (evidence/CLEAN-003.md, section 7). Step A (rl.learning_mode: observe in config.yaml; decision path, in doubt) built 28 Nov on story/CLEAN-003 (4882728) and accepted by its fresh review the same night, merged as 9d14c0a; no watch for it (production unchanged). Steps B to D: no earlier than 23 Dec 2026; item 3 only after PR-048 is live. Step A's receipt: evidence/CLEAN-003-A-implementation.md. 24 Dec: step B split; four parts go with step C.",
+      "sequencing_note": "After PR-008. Steps 1 and 2 done 28 Nov (evidence/CLEAN-003.md, section 7). Step A (rl.learning_mode: observe in config.yaml; decision path, in doubt) built 28 Nov on story/CLEAN-003 (4882728) and accepted by its fresh review the same night, merged as 9d14c0a; no watch for it (production unchanged). Steps B to D: no earlier than 23 Dec 2026; item 3 only after PR-048 is live. Step A's receipt: evidence/CLEAN-003-A-implementation.md. 24 Dec: step B split; four parts go with step C. 24 Dec about 22:25 IST the owner said \"resume CLEAN-003\" (inbox): take step B before HARNESS-7.",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/CLEAN-003-B-implementation.md",
       "review_receipt": "docs/planning/PI-2026-09/evidence/CLEAN-003-A-review.md",
       "reviewed_revision": "4882728 (step A; merged as 9d14c0a)",
       "production_verification": {
         "status": "not_started",
         "evidence": null
-      },
-      "blocked_reason": "Not blocked for step B's first half: build it from the build sheet. After it: step C waits for PR-048 (the owner's choices; recommended after PR-014-R2, 11 Jan), D for C, E for 4 weeks after each switch-off."
+      }
     },
     {
       "id": "PR-048",
@@ -8127,6 +8124,8 @@
     {"date": "2026-12-24", "event": "HARNESS-25 (autopilot 1224-1802-p15, Sonnet 5.6): done, light. A hook answers 'autopilot status' and 'push window' with no model; checked twice by Opus; switched off until the owner has seen an answer in the Claude app."},
     {"date": "2026-12-24", "event": "HARNESS-33 done (autopilot 1224-1942-p16, Sonnet 5.6, light): the suite passed on 93ff40c4 (11,471 + 62), merged as 841a6fa3. Triage of 24 Dec: 5 causes; B-340 promoted to FIX-072, B-133 seen again, 1 noise."},
     {"date": "2026-12-24", "event": "PR-032 (autopilot 1224-1945-p17, Opus 5.6): PR-032-B1 read, passed: B and C ready (on-industry share 8.3% to 45.7% of 300 results, no call with fewer results, mean |C - B| 0.019, n 20). In progress -> blocked on the owner's word to switch the lenses on; B-61 closed, B-352 filed."},
-    {"date": "2026-12-24", "event": "HARNESS-28 (autopilot 1224-1949-p18, Sonnet 5.6, light): stopped at gate 1, nothing built. By the rule written first `look NAME` could remove 0.1% of phase cost and 1.5% of check cost against a 5% bar; an Opus check puts checks at 2.5 to 5% by hand and agrees."}
+    {"date": "2026-12-24", "event": "HARNESS-28 (autopilot 1224-1949-p18, Sonnet 5.6, light): stopped at gate 1, nothing built. By the rule written first `look NAME` could remove 0.1% of phase cost and 1.5% of check cost against a 5% bar; an Opus check puts checks at 2.5 to 5% by hand and agrees."},
+    {"date": "2026-12-24", "event": "CLEAN-003 (autopilot 1224-2016-p20, Sonnet 5.6, light): step B's light half built on story/CLEAN-003 (3a6a0513), not accepted: one new test failed three times, stopped by the three-tries rule; no suite, no Opus check. Blocked on the owner's \"resume CLEAN-003\"."},
+    {"date": "2026-12-24", "event": "PR-032 done (autopilot 1224-2225-p1, Sonnet 5.6, light): at the owner's word 'switch the lenses on', lenses.enabled true (ab9263a9, 22de4783); Opus check: no code fault, documents fixed, one combined test added; suite passed. Watch PR-032-W1. The same inbox resumed CLEAN-003 step B, taken next."}
   ]
 }

@@ -270,6 +270,7 @@ that could be on the general path lacks a lens. Bounds, not the card's figure: c
 with a lens as general path, 63 of 67 (94%); counting the 27 unlabelled as well, 63 of 94 (67%).
 The second bound is a limit of this read, not a lens to write: a stock with no label gets
 today's wording whether lenses are on or off, and only a label closes that gap.
+(Corrected 24 Dec: its macro search does change with lenses on; the other three stay.)
 
 **What this does not show:** that a lens search finds better evidence or that conviction improves
 (the bench, `PR-032-B1`, then PR-017's grades), nor how many general-path bundles will carry a
@@ -351,3 +352,31 @@ Lens words: 30 in the first 600, 48 in the first 2,000; pages with none: 5, then
    switch would hold two wordings; a switch live before Sat 26 Dec 12:30 avoids even that.
 
 No code changed in this phase, and nothing was run in production.
+
+## Switched on (Thu 24 Dec 2026)
+
+Built by autopilot `1224-2225-p1` (Sonnet 5.6), light: one setting the owner authorized. The owner's words, in a manual chat at about
+22:25 IST (autopilot inbox): "switch the lenses on". Accepted without a fresh-session review.
+
+- **Base** `7f612865`; code `ab9263a9` and `22de4783` (the check's findings); diff digest
+  `git diff 7f612865..22de4783 | sha256sum` = `4cf23bb1342974ad51ab23361fac9a961a972ab3762cea2bca7258d23b15baf0`.
+- **Proof:** `proven  PR-032: fails without the change (1 failed, 73 passed), passes with it (294 passed)`.
+- **Suite** (guarded, on `22de4783`): PASS, both steps, 23:19 IST (browser step 62 passed). The map check and `check_kt_docs.py` pass.
+
+- `config.yaml` `lenses.enabled: true`; the suite keeps lenses off unless a test switches them on (`tests/conftest.py`).
+- Tests: `test_the_setting_ships_on` failed with the setting off and passes on; one new test reads lenses and PR-044's excerpts in
+  one prompt, the pair Saturday 26 Dec runs for the first time.
+- **The switch date** is the day the deploy lands (the push after 25 Dec 00:10 IST). Days before and after are read apart.
+
+**Opus check (xhigh), findings:** no code fault. Fixed: a section of TECHNICAL_DESIGN and the design spec still said off; a comment
+in the script test; the dates say "in the code". Not fixed, recorded here:
+
+- **The bench did not measure two buy inputs.** Its conviction and verdict are the composite and its band (`bench.py` leaves out the
+  aggregator's model call). In production that call's `final_score` is the shelf's conviction (the 0.55 floor, the buying order, the
+  SWITCH gap) and a buy also needs its verdict BUY. So "0.019", "3 of 20 verdicts" and "not more bullish" say nothing about them.
+  `PR-032-W1` reads them.
+- **Held stocks see one jump until the 1 January forecast:** the frozen forecast scores were made with lenses off, and the macro
+  score moved by 0.10 or more on 13 of 20 bench stocks (0 of 20 between two equal runs). The feedback agent may change the remaining
+  forecasts' confidence, which SWITCH reads. The size is inferred, not measured.
+- The default lens and the no-label path were not benched (all 20 had a lens file; 4 of 53 general-path dives did not).
+- The Tavily page cache is keyed by query text and month, so a general-path stock is fetched once more this month. Serper is unchanged.

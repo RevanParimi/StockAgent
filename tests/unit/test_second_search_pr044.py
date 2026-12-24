@@ -382,6 +382,25 @@ class TestPrompt:
         assert len(before.split("\n\n## DOSSIER")[0]) == settings.UNIFIED_BUNDLE_MAX_CHARS
         assert read_.to_prompt_text().replace(f"\n{read_.company_excerpts}", "", 1) == before
 
+    def test_with_a_lens_the_block_still_follows_the_company_section(self, exa, monkeypatch):
+        """PR-032 is on: a general-path dive reads the industry block and the
+        excerpts in one prompt."""
+        from services.data.context import lenses
+        from services.data.context.peers import PeerChoice
+        monkeypatch.setattr(lenses, "lenses_enabled", lambda: True)
+        monkeypatch.setattr("services.data.context.peers.choose_peers",
+                            lambda t, **k: PeerChoice(t, (), "Steel", "fixture: no peers"))
+        stubs = {n: (lambda *a, _n=n, **k: fr.FetchResult(_n, fr.STATUS_OK, "fixture"))
+                 for n in _STUBBED}
+        with patch.multiple(bb, **stubs):
+            out = bb.build_sector_bundle(QUERY, "generic", second_search_on=ON)
+        text = out.to_prompt_text()
+        assert text.startswith("## INDUSTRY")
+        assert (f"## COMPANY_NEWS\n{out.sections['company_news']}\n{out.company_excerpts}"
+                "\n\n## SECTOR_POLICY_NEWS\n") in text
+        prov = out.section_provenance["company_news"]
+        assert prov["lens"] == "steel" and prov["second_search"]["status"] == "ok"
+
     def test_the_sections_status_stays_serpers(self, exa):
         def failed(*a, **k):
             a[3]["query"] = "Coforge news"

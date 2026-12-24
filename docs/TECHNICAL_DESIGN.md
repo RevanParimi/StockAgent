@@ -343,7 +343,7 @@ resolved at import, so editing a file does not imply live reconfiguration.
 | `rl.learning_mode: observe` | Learning switch, env `RL_LEARNING_MODE`. `adapt` lets learned weights and lesson emphasis move decisions; `observe` contains them (section 5). A missing or unrecognised value is `observe` too. Production's variable says `observe` as well; `adapt` is the owner's decision. |
 | `decision_gate.mode: record` | Essential-data gate switch, env `DECISION_GATE_MODE`. `record` computes and records the gate everywhere and changes nothing; `enforce` withholds verdicts, forecasts, learning and new-risk buys that rest on unverified data or an unresolved identity (sections 4–6). Any other value fails closed to `enforce`. |
 | `peers.count: 5`, `peers.minimum: 3` | Valuation peers: at most 5 same-industry peers, none with fewer than 3 (section 4). `peers.cache_days: 30` and `peers.max_lookups: 25` bound the Yahoo lookups behind them. |
-| `lenses.enabled: false` | Industry lenses: on the general path, word the four web searches from the stock's industry lens (`config/lenses`) and tell the analyst the industry (section 4). Off: today's queries everywhere. Switching it on is the owner's word after the bench. |
+| `lenses.enabled: true` | Industry lenses: on the general path, word the four web searches from the stock's industry lens (`config/lenses`) and tell the analyst the industry (section 4). Off: every query as section 4 first describes it. |
 | `provider_budget.enabled: true` | The 06:25 balance read of the OpenRouter key and of the Serper account (section 10). `provider_budget.openrouter.warn_below_usd: 2.0` and `warn_below_days: 5`, and `provider_budget.serper.warn_below_credits: 1000` and `warn_below_days: 7`, set when the owner is warned; `timeout_seconds: 10`, for each. `provider_budget.serper.enabled: false` leaves Serper out; `provider_budget.enabled: false` is the rollback of both: the job is not registered. |
 | `search_shadow.enabled: true` | The search shadow (section 4): after each analysis, its company search also goes to each engine in `search_shadow.engines` (Exa) through OpenRouter, and the results are recorded, never read. `search_shadow.weekly_budget: 200` calls a week per engine. `false` is the rollback. |
 | `discovery.second_search.enabled: true` | The deep dive's second search (section 4): half the dives also read Exa's excerpts, dated in the last `max_age_days` (30), and the other half (`control_share: 0.5`) read none, as the control. At most `max_items: 6` of `item_max_chars: 1000`, `max_chars: 5000` in all; `weekly_budget: 100` calls and `deadline_seconds: 40` a dive. `false` is the rollback: every dive reads the prompt it read before. `control_share: 0` lets every dive read. |
@@ -895,7 +895,7 @@ renewables) the four web searches can be worded from the stock's industry
 instead of the same words for every stock
 (`services/data/context/lenses.py`, files in `config/lenses`, format in its
 README). It runs only when
-`lenses.enabled` is on; the setting ships **off**, and with it off every
+`lenses.enabled` is on; the setting ships **on**, and with it off every
 query on every path is the one described above. The four sector paths never
 read a lens.
 
@@ -939,8 +939,7 @@ read a lens.
   the lens searches (B) and the searches with the block (C) on 20 stocks the
   same day, with its rule written in the script. Each stock's bundles carry
   the NSE filings and corporate actions an analysis fetches first, once per
-  stock, so every arm reads what production reads. Switching the setting on is
-  the owner's word after that read.
+  stock, so every arm reads what production reads.
 
 **Example:** a cement maker (Yahoo: "Building Materials") searched "India
 stock market November 2026 sector news policy demand" and "India generic
@@ -5975,7 +5974,7 @@ adopted on 2026-09-26, replaces the per-sector graphs in four parts:
 
 Peers already follow the stock's industry (section 4). The design's first
 slice exists: industry lenses word the general path's searches and tell its
-analyst the industry, off until the owner switches them on (section 4,
+analyst the industry, on since the owner's word of 24 Dec 2026 (section 4,
 "Industry lenses"). SA-026, SA-045 and
 SA-046 run in shadow. SA-047
 switches only when the engine is right on at least 50% of disagreements with

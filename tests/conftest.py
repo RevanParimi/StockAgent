@@ -314,6 +314,15 @@ def _no_second_search(monkeypatch):
     monkeypatch.setattr(_settings, "DISCOVERY_SECOND_SEARCH_ENABLED", False)
 
 
+@pytest.fixture(autouse=True)
+def _no_industry_lenses(monkeypatch):
+    """PR-032: a lens rewords the general path's searches and adds a block to
+    the prompt. The suite runs with lenses off, unless a test switches them on
+    itself, as test_lenses_pr032.py does; the shipped value is pinned there."""
+    from services.data.context import lenses as _lenses
+    monkeypatch.setattr(_lenses, "lenses_enabled", lambda: False)
+
+
 @pytest.fixture
 def api_worker_app(monkeypatch):
     """services.api.server's app, whose lifespan starts as an API-only worker.

@@ -1,10 +1,12 @@
-# Current handoff - 2026-12-24 (CLEAN-003 step B designed, next: build it; PR-032 passed: your word switches the lenses on)
+# Current handoff - 2026-12-24 (PR-032's lenses switched on; CLEAN-003 step B resumed, next)
 
 ## Now
 
-- **CLEAN-003 step B designed, no code yet** (24 Dec, light; [build sheet](evidence/CLEAN-003-B-implementation.md),
-  [resume](evidence/CLEAN-003-resume.md)): switch off the learner's daily weight proposal and its two monthly reports. Four other
-  parts turned out to feed what ADD and the deep dive read, so they wait for step C. **Next:** build it.
+- **PR-032 done: industry lenses on in the code** (24 Dec 23:19, light; [receipt](evidence/PR-032-implementation.md), "Switched on"),
+  at your word. Live with the next push (from 25 Dec 00:10), before Saturday's run. The bench did not measure the model's own
+  conviction, which sets the 0.55 buy floor: `PR-032-W1` (27 Dec on) reads it. Back: `lenses.enabled: false`.
+- **CLEAN-003 step B next** (you said "resume CLEAN-003", 24 Dec): [resume](evidence/CLEAN-003-resume.md), branch `story/CLEAN-003`
+  (`3a6a0513`); one test fails; suite and Opus check owed. Before HARNESS-7.
 - **PAPER-3 in progress** (24 Dec; [receipt](evidence/PAPER-3.md), [resume](evidence/PAPER-3-resume.md)): the main run's
   planting runs alone in tmux `-L replay` `plant` (06:20-23:00 IST, account a). Look **25 Dec 07:30**.
   It holds the suite lock. **Before a suite or a browser:** `touch paper/experiment/planting.pause`,
@@ -20,8 +22,6 @@
   and `push window` with no model. Do not run `answer.py on` before your trial (Waits for you).
 - **Triage, 24 Dec 18:30** (5 causes, all handled): two "no prediction envelope" errors are B-340 again, now
   [FIX-072](stories/FIX-072.md); two cut thesis answers are B-133 (date added); one "all triaged" note is noise.
-- **PR-032's bench is read, passed** (24 Dec; [receipt](evidence/PR-032-implementation.md), "PR-032-B1: the result"): the lens searches and the
-  industry note are both ready. Off until your word (Waits for you); then its [resume](evidence/PR-032-resume.md). Never run the bench again.
 - **SA-025 done** (24 Dec, light; [receipt](evidence/SA-025-implementation.md)): every model, search and market-data request is one row, and
   `scripts/ops/run_cost.py` reads one run's requests and cost. Steps A, B are live; C waits for the push. Watch `SA-025-W1` (24 Dec 17:00 on).
 - **Pushed 24 Dec 06:08** up to `00999d5` (CI green); later commits wait.
@@ -53,9 +53,6 @@
 
 ## Waits for you
 
-- **Industry lenses (PR-032): say "switch the lenses on"** (recommended). Example: for Shreeji Shipping today's company search found ITC Hotels
-  and no Shreeji; with the lens, five of five are about Shreeji. Over 20 stocks, results about the stock's own industry rose from 8% to 46%.
-  Not shown: that the picks earn more. Said by Fri 25 Dec evening, it can be live before Saturday's discovery run; later is fine. Silence keeps them off.
 - **Script answers (HARNESS-25), a minute in the Claude app:** say "switch on the script answers", then type `push window`.
   An answer appears: done. Nothing: say "switch them off". Silence keeps them off.
 - **PR-025** (two runs must agree before a buy) can start: MODEL-1 is done. Say "start PR-025"; silence leaves it paused.

@@ -56,3 +56,24 @@ One switch for both: `rl.learning_diagnostics_enabled: false` in `config.yaml` (
 
 - Nothing was run or changed: every line above is from reading the code on `7a569312`. Production was not read.
 - That the four parts moved a past ADD. They can; how often was not measured.
+
+## 3. Built, then parked unfinished (24 Dec 2026, autopilot `1224-2016-p20`, Sonnet 5.6)
+
+Build sheet items 1 to 7 are on branch `story/CLEAN-003`, commit `3a6a0513` (base `a28d46b2`). **Not accepted:** no full suite, no
+proof, no Opus check. `main` holds none of it.
+
+**Targeted run (10 files):** 267 passed, 1 failed; after the fixes below, the new file alone gives 8 passed, 1 failed. Broad-except
+guard OK; map and both pages rebuilt. `check_kt_docs.py` showed no errors before the last map edit.
+
+**The three tries at `test_switching_off_changes_no_decision`** (the autopilot's three-tries rule, HARNESS-9, then stopped):
+
+1. `KeyError: 'fb_output'`: the test named an argument the revision function does not have. Fixed (`revised_context`).
+2. The two summaries differed: each `data_gate` row carries the time it was made (`ts`). Fixed (the test drops `ts`).
+3. Failed again on the next run. **The cause was not read.** It may be a third test mistake or a real difference between a review with
+   the switch on and off, so the claim "switching off changes no decision" is **not yet tested**.
+
+Code inspection (not a test): in `observe` the adapter works on a copy, writes only the observation file, and `decision_weights`
+returns the sector default whatever is stored.
+
+**Seen on the way:** the watchdog no longer watches that the monthly job ran while the switch is off (its check was the scorecard
+file); the job's own run record still shows it. `bundle_builder.py:398`'s docstring names a factor table the code does not read.

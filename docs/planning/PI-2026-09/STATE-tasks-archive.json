@@ -3272,6 +3272,13 @@
           "PAPER-3"
         ]
       }
+    },
+    {
+      "id": "PR-032",
+      "moved": "2026-12-24",
+      "fields": {
+        "sequencing_note": "Edge roadmap, stage 3, after PR-018, with PR-017 done so the change can be graded before and after. It builds the first slice of the adopted lenses design (section 4.1; SA-026 stays paused) in SA-026's file shape. It comes before the decision on the four sector prompts (CLEAN-006)."
+      }
     }
   ]
 }

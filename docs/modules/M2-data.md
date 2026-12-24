@@ -125,7 +125,8 @@ no split, bonus or demerger; discovery reads them through the price view (FIX-03
   any one-row frame does it. It is in FIX-038 **[M, C]**.
 - **The 2 empty fundamentals** were `TVSMOTORS`, asked of Yahoo as `TVSMOTORS.NS` although the
   registry says `TVSMOTOR.NS` (B-114) **[M, C]**.
-- **Industry lenses** are off (`lenses.enabled: false`) **[C]**.
+- **Industry lenses** are on (`lenses.enabled: true`, switched in the code 24 Dec 2026); the counts above were
+  read with them off **[C]**.
 
 ### 1.3 Identity
 
@@ -253,7 +254,7 @@ On 29 Nov to 1 Dec 04:00 each of M2's three jobs' recorded runs was `ok` (5 runs
 | `observability.data_health_essential_sections` | fundamentals, technicals, peers_valuation | what the gate needs |
 | `observability.data_health_price_max_age_days` / `…fundamentals…` | 7 / 200 | when a section is `stale` |
 | `peers.count` / `minimum` / `cache_days` / `max_lookups` | 5 / 3 / 30 / 25 | the peer choice |
-| `lenses.enabled` | false | industry wording on the general path |
+| `lenses.enabled` | true | industry wording on the general path |
 | `macro_news.enabled` / `retain_days` | true / 90 | the macro feed |
 | `search_shadow.enabled` / `weekly_budget` | true / 200 | the search shadow (recorded, never read) |
 | `discovery.second_search.enabled` / `control_share` | true / 0.5 | half the deep dives read Exa's dated excerpts beside Serper's (PR-044) |

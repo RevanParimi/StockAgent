@@ -32,6 +32,8 @@ from services.data.context import lenses as L
 from services.data.context.fetch_result import STATUS_OK, FetchResult
 from services.data.context.peers import PeerChoice
 
+_SHIPPED_READER = L.lenses_enabled    # taken at import, before any fixture replaces it
+
 REPO = Path(__file__).resolve().parents[2]
 LENS_DIR = REPO / "config" / "lenses"
 DAY = date(2026, 11, 27)
@@ -314,9 +316,15 @@ class TestStartup:
         os.utime(tmp_path / "cement.yaml", (later, later))
         assert L.checked_lenses()[0] is not None
 
-    def test_the_setting_ships_off(self):
+    def test_the_setting_ships_on(self, wire, monkeypatch):
         config = yaml.safe_load((REPO / "config.yaml").read_text(encoding="utf-8"))
-        assert config["lenses"]["enabled"] is False
+        assert config["lenses"]["enabled"] is True
+        # conftest keeps lenses off in the suite: read the setting as the app does.
+        monkeypatch.setattr(L, "lenses_enabled", _SHIPPED_READER)
+        bundle, queries = _build(wire, "generic", "Building Materials")
+        assert all(bundle.section_provenance[n]["lens"] == "cement" for n in bb.LENS_SECTIONS)
+        assert bundle.industry_block.startswith("Industry: ")
+        assert not any(re.search(r"\bgeneric\b", q, re.IGNORECASE) for q in queries)
 
 
 # ---------------------------------------------------------------------------

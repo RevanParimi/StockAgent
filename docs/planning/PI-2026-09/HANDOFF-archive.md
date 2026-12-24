@@ -7,6 +7,11 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+- **CLEAN-003 step B built, parked** (24 Dec, light; [receipt](evidence/CLEAN-003-B-implementation.md) section 3,
+  [resume](evidence/CLEAN-003-resume.md)): on branch `story/CLEAN-003` (`3a6a0513`), not accepted. One new test failed three times,
+  so it waits for your **"resume CLEAN-003"**. No suite or Opus check yet (both owed). **Next:** HARNESS-7.
+- **PR-032's bench is read, passed** (24 Dec; [receipt](evidence/PR-032-implementation.md), "PR-032-B1: the result"): the lens searches and the
+  industry note are both ready. Off until your word (Waits for you); then its resume (deleted at acceptance). Never run the bench again.
 - **HARNESS-28 stopped at its first gate, nothing built** (24 Dec, light; [receipt](evidence/HARNESS-28.md)): one `look NAME`
   command would have saved 0.1% of phase cost and 1.5% of check cost by the rule written first (by hand, checks 2.5 to 5%;
   the bar was 5%). The same for [HARNESS-27](evidence/HARNESS-27.md). Say "reopen HARNESS-28" or "-27" for a new rule on

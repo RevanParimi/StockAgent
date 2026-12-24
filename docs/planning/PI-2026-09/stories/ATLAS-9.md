@@ -12,7 +12,7 @@ until then it waits and other cards proceed.
 1. Remove the 3D viewer (`tools/architecture_map/viewer/`, `docs/architecture-map/index.html`,
    its browser tests and npm dependencies such as three.js) and make `atlas.html` the map's
    entry page. Keep the generator, model.json, TREES.md and `check.py`.
-2. Update AGENTS.md's map rule, HANDOFF's "Working from another device", DESIGN.md (drop the 3D
+2. Update AGENTS.md's map rule, NEW-DEVICE.md ("Working from another device"), DESIGN.md (drop the 3D
    rules), the map's README and CI's browser steps.
 
 ## Acceptance

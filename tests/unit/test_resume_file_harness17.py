@@ -153,3 +153,15 @@ def test_the_built_brief_carries_the_line_for_the_selected_story_and_stays_under
     _, text = brief.build(root, root / "no-autopilot.sh", datetime.now(brief.IST))
     assert "resume file: docs/planning/PI-2026-09/evidence/X-1-resume.md" in text
     assert len(text.encode("utf-8")) <= brief.LIMIT_BYTES
+
+
+def test_agents_md_holds_the_whole_resume_rule():
+    """HARNESS-35 left one copy of it: here. The autopilot's protocol only points to it."""
+    text = " ".join((ROOT / "AGENTS.md").read_text(encoding="utf-8").split())
+    for words in ("reads it first", "opens the files it names", "against the file's own commit",
+                  "A fresh review never uses it as its source", "at most 2 KB",
+                  "in the commit that records the story's status", "replacing the file and never adding to it",
+                  "the exact next step", "the same commit deletes the file", "check_resume.py",
+                  "read the uncommitted diff before adding to it", "self-reviews the whole story diff",
+                  "leaves the builder's file alone", "only when it ends with changes requested"):
+        assert words in text, words

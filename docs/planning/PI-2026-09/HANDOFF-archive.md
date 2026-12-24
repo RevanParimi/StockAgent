@@ -7,6 +7,24 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## 24 Dec, moved by HARNESS-35 (the handoff trimmed: nothing here waits for the owner)
+
+- **Your word, 10 Dec ~17:10 IST:** 7 Dec review **left as is** (B-256; not rerun); FIX-037's
+  `close_source` refusal **not built** (recommended no); Serper's pack **expires 10 Jun 2027**, your
+  date (B-88); the OpenRouter limit **not now** (B-197, parked); the 2027 NSE holidays **checked on
+  30 or 31 Dec** (`B-103-W1`); the IPO verdict gate **extended to 31 Mar 2027**, verdicts dark,
+  B-168 fixed first (FIX-063, done).
+- **Email works again (B-156 closed):** all 9 emails of 9 and 10 Dec were accepted. Nothing to do.
+- **Claude sign-ins:** a ends 4 Jan 2027, b 7 Jan (read 10 Dec; b was renewed). Nothing to do now:
+  you are warned from 28 Dec.
+
+## 28 Nov, afternoon (autopilot): PR-038's re-read, an early fail
+
+- **Autopilot `1128-1529-p1`**, read-only. At 10 sessions, buying above the
+  band (to 10%) trailed buying inside it: −8.1% against −6.1% vs the Nifty (24 and 26 dives);
+  −4.6% against −2.8% without KMEW's unread split (FIX-034). By rule 8 the band stays, nothing
+  is built; the 30-session test decides from Tue 22 Dec ([receipt](evidence/PR-038.md), phase 3).
+
 ## 24 Dec, moved by autopilot 1224-0840-p4 (HARNESS-31)
 
 - **UI-1 done** ([receipt](evidence/UI-1-implementation.md)): `npm run ui:screens`, run by every UI story. Push pending.

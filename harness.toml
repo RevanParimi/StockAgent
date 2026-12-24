@@ -25,4 +25,4 @@ timeout_s = 5700                                   # the backstop behind the gua
 [push]
 check = [".stockai/bin/python", "scripts/ci/push_window.py"]   # HARNESS-34: no job running or due in 40 minutes
 docs_alone_from = "04:00"                          # HARNESS-30: documents alone only 04:00-08:00, or once a day old
-hold_story = "OPS-002"                             # owner, 26 Nov 2026
+hold_story = ""                                    # none: OPS-002 (owner, 26 Nov 2026) is done. Clear a later one in the commit that closes its story

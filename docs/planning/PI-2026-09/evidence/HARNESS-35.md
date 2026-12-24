@@ -39,9 +39,32 @@ One blocking, one medium, six low. Fixed since, **not yet read by a checker**:
 
 Left: `decide.py` does not model `seen` landing between two looks of one turn (it is not wired in).
 
-## Tests so far
+## Opus check 2 (opus, xhigh; autopilot `1224-1357-p9`, Sonnet 5.6, which finished the story)
 
-- `test_box_events`, `test_decide`, `test_harness10`: red first, then green (242 with three neighbours).
-- After the fixes: nine harness files 195 run, only the new refusal's helper assertion failed, then fixed; that file and
-  `test_pretool_bash` 101 OK. StockAgent's two files 21 passed. The record guards and the KT docs check: OK.
-- **Not run:** the whole harness suite, the StockAgent suite, `proof`.
+On the whole diff of both repositories: nothing blocking; one medium, five low. All fixed:
+- PR-018's question (keep the conviction rule, count one dive per stock, or cap the looks) still waits for the owner and had
+  been archived with the finished items: it is back under "Waits for you".
+- `box_events.py --runner-down seen` passed the hook: `seen` is now refused anywhere after that script (test red first).
+- README: a held usage-limit retry does not go on (only a held reminder does); two stale lines.
+- `harness.toml` says to clear a later `hold_story` in the commit that closes its story; AGENTS.md step 1 sends a phase back
+  to "Now" where the brief cut it; two stale sentences in `NEW-DEVICE.md`.
+The same checker then read only those fixes: all six closed, nothing new.
+
+Also a change in behaviour beyond the card: a hold because the events log could not be read now lifts by itself once the
+log reads clean.
+
+## Tests
+
+- agent-harness, whole suite on the diff before check 2's fixes: 1,255 passed, 6 skipped. After them, the two hook files: 101 passed.
+- StockAgent, full suite through the guard, 24 Dec 14:58-15:42 IST, in the checkout with the planting paused: 11,469 passed,
+  5 skipped, 1 xfailed; browser 62.
+- A first suite run was stopped by the session to take in check 2's findings.
+- A fresh reader of the old and new rule texts (card, part C): both Opus checks.
+
+Accepted without a fresh-session review (light lane). Both sessions: `1224-1310-p8` built it, `1224-1357-p9` self-reviewed
+the whole diff and ran the checks. agent-harness commit `c84e721` (pushed). StockAgent base `1b238c78`, diff digest
+(sha256, first 16) `3a8e7c003ee6a1c3` of the rule, setting, script and test files.
+- The new hold-story test run with the old `hold_story = "OPS-002"` put back (a detached worktree): 1 failed.
+- `autopilot.sh proof`: HARNESS-35 is exempt. It does not count `harness.toml` as a product file, so the one file left is
+  `scripts/setup_dev.sh`, where only a comment changed (the `Proof-exempt` line in the commit's body).
+- Guards: handoff size, resume, watches, deletions, broad except, KT documents: OK.

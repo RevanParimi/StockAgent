@@ -6,7 +6,7 @@
 #   bash scripts/setup_dev.sh --check   # say what is missing; install nothing
 #   bash scripts/setup_dev.sh           # install what is missing, then check again
 #
-# AGENTS.md runs the check at the start of every "continue". This script installs only what
+# AGENTS.md runs the check on a fresh clone, another device or a cloud session. This script installs only what
 # the repository declares (requirements.txt, requirements-test.txt,
 # scripts/docs/requirements.txt, package-lock.json) into ignored folders: the laptop's
 # .stockai or a new .venv, and node_modules. It never reads or writes .env, never touches

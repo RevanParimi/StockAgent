@@ -3242,6 +3242,13 @@
       "fields": {
         "sequencing_note": "Right after HARNESS-32, beside HARNESS-35. Card: /home/coder/project/devops-product/docs/RULES-CHECK.md part F (windows, figures, what to build; both repositories). Until it is live the old window holds; when live, remove the 'Until the task that builds this' sentence from CLAUDE.md section 3. PAPER-3's planting holds the suite lock 06:20-23:00: a daytime window must pause it (planting.pause). HARNESS-32's check: config.py refuses unknown and missing settings; read both formats for a while (evidence/HARNESS-32.md)."
       }
+    },
+    {
+      "id": "HARNESS-35",
+      "moved": "2026-12-24",
+      "fields": {
+        "sequencing_note": "After HARNESS-32 (same files: autopilot.sh, protocol.md). Card: /home/coder/project/devops-product/docs/RULES-CHECK.md parts A (P1), B and C (P2). D waits for figures and the owner; E stays. CLAUDE.md's part is done. HARNESS-32's check: config.py refuses an empty hold_story (evidence/HARNESS-32.md)."
+      }
     }
   ]
 }

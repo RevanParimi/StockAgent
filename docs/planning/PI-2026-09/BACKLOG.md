@@ -470,6 +470,7 @@ paused or removed, they wait with it:
   the file's own rule. Add with it to the note above `events.model` in `config.yaml` that the model misses 1 of the 2 true high negative filings.
   **Trigger:** the next change of either file, or the next decision-path story accepted.
   (Met 23 Dec 2026: SA-029 is accepted. It changes no decision and needs no line; PR-044's is due before Sat 26 Dec.)
+  (24 Dec: PR-044's line is in, dated 26 Dec. The other five fixes' judgment and the `config.yaml` note are still open.)
 - **B-339** (23 Dec 2026, SA-029's review; read in the code): two small gaps when a worker that has waited for days takes the jobs over. (1) `symbol_resolver.py`
   reads `data/yf_symbol_cache.json` and `data/company_names.json` once per process, so the new owner uses its older copy, and its first write drops what the
   dead owner had learned; stocks outside the registry are then looked up again. Fix: read the file again when it has changed. (2) In

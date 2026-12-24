@@ -57,6 +57,14 @@ def test_the_shipped_list_is_well_formed():
     assert [r["date"] for r in rows] == sorted(r["date"] for r in rows)
 
 
+def test_the_second_search_split_is_marked_from_its_first_saturday():
+    """PR-044 changes what half the deep dives read. It could first act in the
+    discovery run of Saturday 26 Dec 2026, so that is the day the curve marks."""
+    marked = {r["id"]: r for r in PV.load_changes()}
+    assert marked["PR-044"]["date"] == "2026-12-26"
+    assert "half" in marked["PR-044"]["label"].lower()
+
+
 # -- The size mix and the yardstick ------------------------------------------------
 
 def test_the_mix_is_each_size_s_share_of_what_was_paid():

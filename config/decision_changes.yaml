@@ -47,3 +47,6 @@ changes:
   - id: MODEL-1
     date: 2026-12-24
     label: A newer AI model reads company filings and the news before the market opens
+  - id: PR-044
+    date: 2026-12-26
+    label: Half of the new stock ideas are also studied with a second web search, to test if it helps

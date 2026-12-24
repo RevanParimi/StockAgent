@@ -60,3 +60,9 @@ Read only, after the first Saturday run on the deploy: that day's rows of `dives
 `llm_calls`, and the run's log. **Pass:** both halves are there; one read row for each dive not in the control half; every item read has a strong date
 within 30 days; `exa:failed` on at most 1 in 5 of the reading half; no dive lost to `UnicodeEncodeError`; one Exa call a reading dive.
 Record the counts, the seconds and the cost. **`PR-044-R1`** reads the rule's answer in the audit report.
+
+## Follow-up, 24 Dec (autopilot `1224-0703-p2`): the change-list line (B-338)
+
+`config/decision_changes.yaml` now marks PR-044 on 26 Dec, the first discovery run it can act in. Test
+`test_the_second_search_split_is_marked_from_its_first_saturday`, seen failing first. A data row: no screen code changed, so
+`ui:screens` was not run. Sonnet 5.6, light; the Opus check is named in the PAPER-3 receipt.

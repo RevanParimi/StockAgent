@@ -83,7 +83,7 @@ DAILY (Mon-Fri 16:30 IST: rl_daily_review, previous trading session)
     2    session close; stale-close check
     3    error and direction
     4    optional analysis re-run (gated), feedback agent  [LLM]
-    5    weight adapter: adapt writes, observe proposes   sections 7, 9
+    5    weight adapter: adapt writes, observe holds      sections 7, 9
     5.5  regime multipliers (ephemeral)
     6    lessons merge + shared-ledger propagation         section 11
     6.5  conviction streak                                 section 12
@@ -102,7 +102,7 @@ WEEKLY
   Mon 03:30 ledger_cleanup_weekly stale-lesson cleanup + dossier distillation
 
 MONTHLY
-  1st 02:00 scorecard_monthly     scorecard + learning evidence report   section 25
+  1st 02:00 scorecard_monthly     money-side audit, mailed               section 25
 ```
 
 Three switches decide what this flow may change:
@@ -282,8 +282,9 @@ the drift bounds are measured from it. A missing or unreadable weight file is
 recreated from the sector's graph at version 0, by the forecast and by the
 review, in either learning mode.
 
-`<TICKER>_weight_observations.json` holds one record per review date, the
-newest 260 (about a year):
+With `rl.learning_diagnostics_enabled` on (it ships off), an
+`observe` review writes `<TICKER>_weight_observations.json`: one record per
+review date, the newest 260 (about a year):
 
 ```json
 {"review_date": "2026-10-09", "mode": "observe", "mode_reason": "rl.learning_mode=observe",
@@ -494,8 +495,10 @@ highest predicted close for a bullish verdict, the lowest for a bearish one).
 
 **Step 5 — weights.** The adapter (section 9) sees the cycle's log with
 today's provisional entry. In `adapt` mode it writes a new weight version.
-In `observe` mode it runs on a copy and records the proposal (section 7).
-The paper lane and the absurd-error guard skip it.
+In `observe` mode it does not run: with `rl.learning_diagnostics_enabled`
+on (it ships off) it runs on a copy and records the proposal (section 7).
+The paper lane and the absurd-error guard skip it. The factor table is
+loaded only when the adapter runs.
 
 **Step 5.5 — regime multipliers.** The decision weights are multiplied by
 the sticky regime's multipliers and renormalised (section 13). These
@@ -598,7 +601,7 @@ unrecognised value fails closed to `observe` with one warning per process.
 | | `adapt` | `observe` |
 |---|---|---|
 | Weights decisions aggregate with | The ticker's stored weights | The sector's default table, whatever is stored |
-| Daily review's weight step | Writes a new weight version | Runs the adapter on a copy; records the proposal |
+| Daily review's weight step | Writes a new weight version | Keeps the stored version. With `rl.learning_diagnostics_enabled` on, runs the adapter on a copy and records the proposal |
 | Tagged-lesson emphasis and lesson micro-adjustment | Move agent scores | No-ops |
 | `claims_fired` on the feedback entry | Matching tagged lessons | Empty |
 | Lessons, dossier, streak, revision, re-forecast | Run | Run |
@@ -609,9 +612,9 @@ and public analysis that reads learned weights.
 
 **Example.** A ticker stores `technical = 0.0` at v41, and its sector default
 is 0.12. In `observe` mode its forecast aggregates with 0.12. After the
-review the file still says 0.0 at v41, and the observation record shows the
-v42 the adapter would have written. Switching back to `adapt` resumes v41
-unchanged.
+review the file still says 0.0 at v41; with the diagnostics on, the
+observation record shows the v42 the adapter would have written. Switching
+back to `adapt` resumes v41 unchanged.
 
 **Where the mode shows:** the review's start and completion log lines and
 its summary; each envelope's `learning_mode`; `/ui/rl/weights/{ticker}`,
@@ -1038,6 +1041,7 @@ read at import, so a change needs a restart. The KT
 | `rl.event_ingest_enabled`, `…_lookback_days`, `…_max_events_per_scan`, `…_text_max_chars` | true, 8, 3, 6000 | Section 26 |
 | `rl.research_loop_enabled`, `rl.research_max_questions_per_run`, `rl.research_max_attempts` | true, 2, 3 | Research loop |
 | `rl.scorecard_enabled` | true | Section 25 |
+| `rl.learning_diagnostics_enabled` (`RL_LEARNING_DIAGNOSTICS_ENABLED`) | false | Sections 7, 25 |
 | `rl.reforecast_enabled`, `rl.reforecast_max_per_month`, `rl.reforecast_thesis_mult_threshold` | true, 2, 0.5 | Section 27.2 |
 | `rl.regime_sticky_enabled`; `regime.calm_days` (`RL_REGIME_CALM_DAYS`) | true; 3 | Section 27.1 |
 | `rl.preopen_check_enabled`, `rl.preopen_shock_severity` | true, 0.7 | Section 27.3 |
@@ -1357,6 +1361,14 @@ defect: it is not a comparison of market-direction calls.
 **Naive baselines** ([baselines.py](../core/intelligence/rl/eval/baselines.py)):
 persistence (repeat the previous session's direction) and always-up, on the
 same label.
+
+**The switch.** `rl.learning_diagnostics_enabled` ships `false`: neither
+the scorecard nor the learning evidence below is built, the watchdog awaits no
+scorecard file, and `scorecard_monthly` mails the money-side audit of the
+previous month alone (`failed` when the report cannot be built, `partial` when
+the mail is not accepted). `rl.scorecard_enabled` still removes the whole job.
+With the switch on, the job does what follows and the audit rides the evidence
+mail.
 
 **Monthly scorecard** ([scorecard.py](../core/intelligence/rl/eval/scorecard.py)),
 `scorecard_monthly` on the calendar first at 02:00 for the previous month,

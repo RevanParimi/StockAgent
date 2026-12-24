@@ -59,6 +59,8 @@ def mode(monkeypatch):
     from core.config import settings
     from core.intelligence.rl import learning_mode as lm
     lm._warned.clear()
+    # CLEAN-003 switched the observe-mode proposal off; these tests are about it.
+    monkeypatch.setattr(settings, "RL_LEARNING_DIAGNOSTICS_ENABLED", True)
 
     def _set(value):
         monkeypatch.setattr(settings, "RL_LEARNING_MODE", value)

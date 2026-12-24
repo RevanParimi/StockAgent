@@ -212,7 +212,8 @@ def build_report(user_id: str | None = None, *, store=None, min_n: int | None = 
 
 
 def render_section(report: dict) -> str:
-    """Plain-text block for the monthly Learning Evidence email."""
+    """Plain-text block for the monthly email: under the Learning Evidence
+    report, or alone while the learning diagnostics are off (CLEAN-003)."""
     lines = [
         "",
         "=" * 62,

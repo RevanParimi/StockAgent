@@ -146,7 +146,7 @@ operational control.
 
 | Area | State in production | Evidence |
 |---|---|---|
-| Learning mode | `observe` since 2026-09-26, set by the Railway variable `RL_LEARNING_MODE`; the repository's `config.yaml` says `observe` as well. Weight versions stay unchanged across reviews, and every review records its proposal. Every envelope since the 2026-10-01 monthly forecast was issued in `observe`. | Verified 2026-10-01 ([activation record](planning/PI-2026-09/evidence/SA-039-activation-2026-09-26.md)) |
+| Learning mode | `observe` since 2026-09-26, set by the Railway variable `RL_LEARNING_MODE`; the repository's `config.yaml` says `observe` as well. Weight versions stay unchanged across reviews. Every envelope since the 2026-10-01 monthly forecast was issued in `observe`. | Verified 2026-10-01 ([activation record](planning/PI-2026-09/evidence/SA-039-activation-2026-09-26.md)) |
 | Idle cash | Idle-cash deployment is on for the primary portfolio since the 15 Nov 2026 deploy, as the repository configures it (`portfolio.overrides.primary.deploy_idle_cash: true`; the global switch off). It acts in the pipeline after each weekday 16:30 review, first on Monday 16 Nov. Before it: 2 holdings, 15.6% invested, equity ₹9,82,408 at the 12 Nov point against ₹10,00,000 put in. The first run, Monday's review of the 13 Nov session (regime RISK_ON, target 80%), bought one stock, COFORGE for ₹64,896 at that session's close: 3 holdings, 22.3% invested, cash ₹7,63,937, equity ₹9,82,897. It stopped because only 1 idea qualified: 2 were offered, and the other was already held. The repository now configures the ₹1 crore book (section 6): 25 holdings to size a position by, 20 aimed for, 30 at most, 5 new positions a day, 60 managed tickers and 90 event-feed stocks; production runs them since the deploy of 19 Nov (05:25 IST), and the ₹90 L deposit was recorded on 19 Nov at 06:34 IST: ₹1,00,00,000 put in, cash ₹95,04,483, 7 holdings. | Deploy 15 Nov; read-only probes 15 Nov 21:10 and 17 Nov 06:38 IST ([PR-014 receipt](planning/PI-2026-09/evidence/PR-014-rollout.md)); deploy and deposit 19 Nov ([PR-036 receipt](planning/PI-2026-09/evidence/PR-036.md)) |
 | Exit rule | `evidence` from the deploy of 23 November 2026 at 04:07 IST, as the repository configures it (PR-015); the first review it decides is that day's 16:30 run: the evidence rule decides which holdings are sold because their case broke, and the price-path rule's verdict is still recorded beside it in `exit_shadow.jsonl`. Before it, `shadow` from PR-009's deploy on 30 Oct 2026: the price-path rule acted and both verdicts were recorded. The stops, the shock exit and the crisis exit are the same under both. | Deploy 23 Nov ([PR-015 rollout receipt](planning/PI-2026-09/evidence/PR-015-rollout.md)) |
 | Decision gate | `enforce` in production from the first deploy after 19 Nov 2026 12:41 IST (Railway variable `DECISION_GATE_MODE`, PR-042): an analysis whose prices, financials or peers did not arrive reads INSUFFICIENT DATA, so it makes no BUY and no shelf idea; exits and trims are never blocked. `record` stays the repository default. The 2026-10-01 decision had kept `record`, because 25 of 78 analyses (32%) would have abstained, most for reasons since fixed; on 19 Nov it was 4 of 653. | [Enforce decision](planning/PI-2026-09/evidence/SA-003-enforce-decision-2026-10-01.md), [PR-042](planning/PI-2026-09/evidence/PR-042.md) |
@@ -209,7 +209,7 @@ Prices, filings, news, macro data and caches
                     |                                       forecast envelope
                     |                                              |
    learned weights + lessons <-------- daily review <------ observed close
-   (observe mode: proposals only)            |
+   (observe mode: weights held)              |
                                   post-review portfolio hook
                                              |
                      advisor -> advice ledger -> virtual executor
@@ -350,7 +350,8 @@ resolved at import, so editing a file does not imply live reconfiguration.
 | `discovery.max_unnamed_redives: 2` | A shelf idea still without a sector key after this many re-dives in a row is dropped with the reason (section 8); 0 = no limit. |
 | [`config/instruments.yaml`](../config/instruments.yaml) | The instrument registry: effective-dated records of which provider symbol each listed ticker is priced from, on which price basis, and whether its identity is resolved (section 4). Evidence is needed to resolve an identity, never to quarantine one. It lists TATAMOTORS and HEXAWARE as unresolved, GATI and INOXLEISUR as delisted, and two plain aliases and five NSE renames as resolved. Quarantine acts through `decision_gate.mode`. |
 | `advisor.exit_rule: evidence` | Which exit rule sells (section 6). `legacy`: the price-path rule acts and nothing is compared. `shadow`: it still acts, and both rules' verdicts are recorded. `evidence`: the evidence rule acts, and the price-path verdict is still recorded beside it. Any other value reads as `shadow`. The owner chose `evidence` on 14 November 2026 without waiting for the weekly scorecard's gate (PR-015); `shadow` is the rollback. |
-| `rl.scorecard_enabled: true` | The monthly scorecard. Its control line reads the stored control logs of the months before the daily second model call was removed; later months show n 0. Not proof of valid prospective comparison. |
+| `rl.scorecard_enabled: true` | The monthly job `scorecard_monthly`: it mails the money-side audit. |
+| `rl.learning_diagnostics_enabled: false` | Off: no observe-mode weight proposal, no monthly scorecard and no learning evidence. On: all three. The scorecard's control line reads the stored control logs of the months before the daily second model call was removed; later months show n 0. Not proof of valid prospective comparison. |
 | `ipo.enabled: true`; `ipo.gmp_enabled: false` | IPO refresh and grey-market-price fetching have separate gates. |
 | `delivery.enabled: true`; `delivery.email_enabled: false`; `delivery.push_enabled: true` | Job scheduling, transport enablement and credentials are separate conditions. |
 | `watchdog.enabled: true`; `watchdog.prep_enabled: true` | Monitoring can perform configured prep as well as report results. `watchdog.volume_free_warn_mb: 500`, env `VOLUME_FREE_WARN_MB`: the watchdog warns the owner while the data volume has less free space than this (section 10). |
@@ -1435,8 +1436,8 @@ decision's evidence (SA-013).
    hard-bind enabled, current code can grade the old outcome against the fresh
    report's verdict.
 6. Feedback classifies misses and attributes them to dimensions. In `adapt`
-   mode weights change; in `observe` mode the change is recorded as a
-   proposal. Lessons and other learning state are updated.
+   mode weights change; in `observe` mode they are held. Lessons and other
+   learning state are updated.
 7. Conditional thesis review, reforecasting, dossier curation and shared
    knowledge updates can run under their feature gates. The feedback entry
    records when it was written, and each change to a forecast row's
@@ -1553,8 +1554,9 @@ on every eligible review, as described above. `observe` contains learning:
   forecast revision aggregate with the sector's configured default table (the
   table a ticker with no learning state gets), whatever the file stores.
 - The review never writes adapted weights; a missing weight file is still
-  created from the defaults at version 0, as in `adapt`. The adapter runs on a
-  copy, and its would-be weights, deltas and reason go to
+  created from the defaults at version 0, as in `adapt`. The adapter does not
+  run; with `rl.learning_diagnostics_enabled` on it runs on a copy, and its
+  would-be weights, deltas and reason go to
   `<TICKER>_weight_observations.json`, one record per review date.
 - Tagged-lesson emphasis and the older category micro-adjustment stop moving
   agent scores. Lessons are still recorded, and `claims_fired` stays empty
@@ -4470,7 +4472,7 @@ All times are **Asia/Kolkata (IST)** defaults.
 | `discovery_weekly` | Saturday 12:30 | Insider trades/screen/deep dives/shelf/paper; discovery gate. |
 | `weekly_review` | Sunday 18:00 | Results scorecard, portfolio summary, index watch; delivery gate. |
 | `watch_report` | Sunday 20:00 | One owner-only report on every open production watch, also written to `data/ops/watch_report.json` (section 10); watchdog gate. |
-| `scorecard_monthly` | Calendar first 02:00 | Previous-month scorecard/evidence; scorecard gate. |
+| `scorecard_monthly` | Calendar first 02:00 | Previous month's money-side audit, mailed; with `rl.learning_diagnostics_enabled`, the scorecard and learning evidence too; scorecard gate. |
 | `rl_monthly_forecast` | Calendar first 09:00 | Forecast envelopes. |
 | `rl_calendar_update` | December 31 23:00 | Holiday calendar refresh. |
 
@@ -4898,8 +4900,9 @@ acts on it:
 - **History.** Nightly retention deletes accepted rows after 30 days. Dead
   letters stay for 180 days; after 30 days only their payload is cleared.
 
-The monthly Learning Evidence email is sent directly, not through the outbox,
-so it gets no retry and no dead letter; a failure is logged with its reason.
+The monthly email (the audit; with the learning diagnostics on, the Learning
+Evidence report with it) is sent directly, not through the outbox, so it gets
+no retry and no dead letter; a failure is logged with its reason.
 The watchdog's Sunday heartbeat is an owner notice like any other (Inbox, push,
 email); a run whose heartbeat no channel could take is recorded `partial`.
 

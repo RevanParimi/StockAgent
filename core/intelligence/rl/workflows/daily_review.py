@@ -12,6 +12,7 @@ Full 8-step flow per ticker:
   3. Compute error metrics (price_error_pct, direction_correct)
   4. FeedbackAgent → miss_type + miss analysis + new raw lessons
   5. WeightAdapter → adjust agent weights (miss_type-aware), save weight_memory
+     (in observe mode only with rl.learning_diagnostics_enabled)
   6. LearningLedger → merge/deduplicate lessons with scope and last_seen
   7. Revise remaining forecasts with new weights + horizon_confidence_adjustment
   8. Append complete entry (with timing + revised_context) to daily_feedback_log
@@ -1374,21 +1375,28 @@ def run_daily_review(
     # ------------------------------------------------------------------ #
     # Step 5: WeightAdapter — adjust weights (miss_type-aware), save
     #
+    # CLEAN-003: in observe mode the adapter's proposal is a diagnostic only,
+    # switched off by rl.learning_diagnostics_enabled. In adapt mode it always
+    # runs: its weights are then the decision's.
+    #
     # Pre-load IIMA factor regime for regime-aware penalty scaling.
     # Non-fatal: missing regime falls back to standard 1.0× scaling.
     # ------------------------------------------------------------------ #
+    adapter_runs = not (paper or absurd_error) and (
+        mode != OBSERVE or settings.RL_LEARNING_DIAGNOSTICS_ENABLED)
     _factor_regime_data: dict | None = None
-    try:
-        from core.intelligence.rl.algorithms.factor_regime import get_factor_regime
-        _factor_regime_data = get_factor_regime()
-        if _factor_regime_data:
-            logger.debug(
-                "[daily_review] Factor regime loaded: %s %s (WML avg=%.3f%%)",
-                _factor_regime_data.get("strength"), _factor_regime_data.get("regime"),
-                _factor_regime_data.get("avg_wml_pct", 0),
-            )
-    except Exception as exc:
-        logger.debug("[daily_review] %s: Factor regime unavailable (non-fatal): %s", ticker, exc)
+    if adapter_runs:
+        try:
+            from core.intelligence.rl.algorithms.factor_regime import get_factor_regime
+            _factor_regime_data = get_factor_regime()
+            if _factor_regime_data:
+                logger.debug(
+                    "[daily_review] Factor regime loaded: %s %s (WML avg=%.3f%%)",
+                    _factor_regime_data.get("strength"), _factor_regime_data.get("regime"),
+                    _factor_regime_data.get("avg_wml_pct", 0),
+                )
+        except Exception as exc:
+            logger.debug("[daily_review] %s: Factor regime unavailable (non-fatal): %s", ticker, exc)
 
     # SA-009: a missing (or unreadable) weight file is rebuilt from the
     # dimensions of the graph this sector runs, as generate_forecast does.
@@ -1457,11 +1465,12 @@ def run_daily_review(
         seasonal_threshold_deltas=seasonal_ctx.accuracy_threshold_delta or None,
         factor_regime=_factor_regime_data,
     )
-    if paper or absurd_error:
+    if not adapter_runs:
         # PAPER-LANE ISOLATION: no weight training on paper ideas — junk
         # discovery names must never move learned weights (spec §6.3).
         # absurd_error: the row describes a broken input, not model behaviour —
         # training on it is what let the TATAMOTORS split corrupt nine sessions.
+        # CLEAN-003: observe mode with the diagnostics off computes no proposal.
         updated_wm = wm
         new_weight_version = f"v{wm.weight_version}"
     elif mode == OBSERVE:

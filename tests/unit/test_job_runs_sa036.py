@@ -726,6 +726,7 @@ def _scorecard(monkeypatch, build=None, evidence=None, sent=True):
     import core.delivery.channels as ch
     import core.intelligence.rl.eval.learning_evidence as le
     import core.intelligence.rl.eval.scorecard as sc
+    monkeypatch.setattr(sch.settings, "RL_LEARNING_DIAGNOSTICS_ENABLED", True)
     monkeypatch.setattr(sc, "build_scorecard", build or (lambda month, tickers=None: "SC"))
     monkeypatch.setattr(sc, "save_scorecard", lambda s: Path("data/eval/x.json"))
     monkeypatch.setattr(le, "build_learning_evidence",

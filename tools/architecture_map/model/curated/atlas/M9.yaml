@@ -221,7 +221,7 @@ asked:
     at: M9
     q: Does every message go through the outbox?
     passages:
-      - {text: "No. The monthly learning-evidence email is sent straight to the mail transport: no queue row, no retry, no dead letter; a refused one marks that night's job partial and logs a warning. The watchdog's Sunday heartbeat goes the ordinary way, as a notice to the owner.", source: "core/ops/watchdog/runner.py::_send_heartbeat · services/scheduler/python/scheduler.py::_scorecard_monthly_job · core/delivery/channels.py::send_email"}
+      - {text: "No. The monthly audit email is sent straight to the mail transport: no queue row, no retry, no dead letter; a refused one marks that night's job partial and logs a warning. The watchdog's Sunday heartbeat goes the ordinary way, as a notice to the owner.", source: "core/ops/watchdog/runner.py::_send_heartbeat · services/scheduler/python/scheduler.py::_monthly_audit_mail · core/delivery/channels.py::send_email"}
   - id: m9-reads
     at: M9
     q: What does the module read to write its two products?

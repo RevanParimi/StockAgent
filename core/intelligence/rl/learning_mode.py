@@ -6,9 +6,10 @@ adapt   The behaviour before SA-039. Decisions aggregate with each ticker's
         nudge agent scores.
 observe Decisions aggregate with the sector's configured default weights
         (get_sector_weights — what a ticker with no learning state gets). The
-        review never writes adapted weights: the adapter still runs, on a copy,
-        and its proposal is recorded as a diagnostic. Lessons are still recorded
-        but no longer move agent scores.
+        review never writes adapted weights. With
+        rl.learning_diagnostics_enabled on, the adapter also runs, on a copy,
+        and its proposal is recorded as a diagnostic (CLEAN-003: off). Lessons
+        are still recorded but no longer move agent scores.
 
 The mode is read at call time from settings.RL_LEARNING_MODE (config
 rl.learning_mode, env RL_LEARNING_MODE). config.yaml says observe; a missing

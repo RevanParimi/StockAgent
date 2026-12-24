@@ -830,6 +830,13 @@ RL_RESEARCH_CONTEXT_MAX_CHARS: int = cfg("rl.research_context_max_chars", env="R
 # Monthly scorecard scheduler job (CronTrigger day 1, 02:00 IST).
 SCORECARD_ENABLED: bool = cfg("rl.scorecard_enabled", env="SCORECARD_ENABLED", fallback=True)
 
+# CLEAN-003: the learner's parts that change no decision. Off: the daily review
+# computes no weight proposal in observe mode (adapt mode always runs the
+# adapter), and the monthly job builds no scorecard and no learning evidence
+# and mails the money-side audit alone.
+RL_LEARNING_DIAGNOSTICS_ENABLED: bool = cfg(
+    "rl.learning_diagnostics_enabled", env="RL_LEARNING_DIAGNOSTICS_ENABLED", fallback=False)
+
 # Persisted scorecard time series (PERMANENT — improvement history; volume).
 SCORECARD_DIR: str = os.getenv("SCORECARD_DIR", "data/eval/scorecards")
 

@@ -121,7 +121,7 @@ submodules:
       - core/intelligence/rl/algorithms/factor_regime.py
     code: ["core/intelligence/rl/agents/weight_adapter.py::WeightAdapter",
            "core/intelligence/rl/learning_mode.py::learning_mode"]
-    config: [rl.learning_mode, rl.weight_boost_hit_rate, rl.weight_penalty_hit_rate,
+    config: [rl.learning_mode, rl.learning_diagnostics_enabled, rl.weight_boost_hit_rate, rl.weight_penalty_hit_rate,
              rl.bias_trigger, rl.weight_max_step, rl.weight_max_drift]
     logic: |
       WeightAdapter (one weight per dimension)
@@ -139,9 +139,9 @@ submodules:
         > renormalise so the weights sum to 1.0
       ? learning_mode: what happens to that result
         adapt ─► save a new weight version; lessons nudge dimension scores
-        observe ─► the adapter runs on a copy; its proposal goes to
-        | <TICKER>_weight_observations.json; decisions use the sector defaults;
-        | lessons are recorded but move nothing
+        observe ─► the adapter does not run (on a copy, its proposal recorded,
+        | only with rl.learning_diagnostics_enabled); decisions use the sector
+        | defaults; lessons are recorded but move nothing
         an unknown value ─► fails closed to observe
   - id: M4.4
     name: Lessons and company knowledge

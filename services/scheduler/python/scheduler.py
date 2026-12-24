@@ -349,7 +349,7 @@ class AutomobileScheduler:
                     day=1, hour=2, minute=0, timezone="Asia/Kolkata",
                 ),
                 id="scorecard_monthly",
-                name="Monthly RL scorecard (baseline duel)",
+                name="Monthly audit and learning report",
                 misfire_grace_time=3600,
                 coalesce=True,
                 replace_existing=True,
@@ -1824,7 +1824,11 @@ class AutomobileScheduler:
         Non-fatal: any failure is logged and the scheduler continues.
         SA-036: failed when the scorecard was not saved; partial when the
         Learning Evidence report was not built or its email not accepted.
+        CLEAN-003: with rl.learning_diagnostics_enabled off, neither is built
+        and the money-side audit is mailed alone.
         """
+        if not settings.RL_LEARNING_DIAGNOSTICS_ENABLED:
+            return self._monthly_audit_mail()
         from core.intelligence.rl.eval.scorecard import (
             build_scorecard,
             save_scorecard,
@@ -1903,6 +1907,38 @@ class AutomobileScheduler:
             status, produced={"scorecards": 1, "evidence_emails": int(bool(sent))},
             error_type=type(evidence_error).__name__ if evidence_error else None,
             note=note, month=month, evidence_verdict=verdict,
+        )
+
+    def _monthly_audit_mail(self) -> dict:
+        """
+        The monthly money-side audit alone (CLEAN-003), for the previous month.
+        failed when the report cannot be built; partial when the mail is not
+        accepted.
+        """
+        from core.delivery.channels import send_email
+        from core.intelligence.rl.eval.scorecard import _previous_month
+
+        today = date.today()
+        month = _previous_month(f"{today.year}-{today.month:02d}")
+        _job_banner(f"Monthly Audit — {month}")
+        try:
+            report = build_audit_report()
+            sent = send_email(
+                subject=f"[StockAgent] Monthly audit {month}: {report['verdict']}",
+                body=render_audit_section(report),
+            )
+        except Exception as exc:
+            logger.warning("[Scheduler] Monthly audit failed for %s: %s", month, exc, exc_info=True)
+            _job_banner(f"Monthly Audit — {month}", done=True)
+            return failed(exc, month=month)
+        if not sent:
+            # SA-006: a direct send has no outbox row, retry or dead letter.
+            logger.warning("[Scheduler] Monthly audit email for %s was NOT accepted by the "
+                           "email transport (see the [delivery] line for the reason)", month)
+        _job_banner(f"Monthly Audit — {month}", done=True)
+        return outcome(
+            OK if sent else PARTIAL, produced={"audit_emails": int(bool(sent))},
+            note=None if sent else "the audit email was not accepted", month=month,
         )
 
     def _event_ingest_job(self) -> dict:

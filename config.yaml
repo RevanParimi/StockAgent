@@ -583,6 +583,9 @@ rl:
   research_context_max_chars: 6000
   # -- Monthly scorecard (Phase 1) -----------------------------------------
   scorecard_enabled: true
+  # CLEAN-003: the daily weight proposal (observe mode) and the monthly
+  # scorecard and learning evidence. Off: the monthly job mails the audit alone.
+  learning_diagnostics_enabled: false
   # -- Living Envelope (Phase 2.5) ------------------------------------------
   reforecast_enabled: true
   reforecast_max_per_month: 2

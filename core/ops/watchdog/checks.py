@@ -268,7 +268,12 @@ def _scorecard_dir() -> Path:
 @check("monthly_scorecard_written")
 def monthly_scorecard_written() -> CheckResult:
     """The scorecard file is named for the COMPLETED month, so on any day in
-    September the file to look for is 2026-08_scorecard.json."""
+    September the file to look for is 2026-08_scorecard.json. CLEAN-003: with
+    the learning diagnostics off no scorecard is written, so none is awaited."""
+    from core.config import settings
+    if not settings.RL_LEARNING_DIAGNOSTICS_ENABLED:
+        return CheckResult("satisfied", "The monthly scorecard is switched off "
+                           "(rl.learning_diagnostics_enabled).")
     today = _today()
     prev = (today.replace(day=1) - timedelta(days=1)).strftime("%Y-%m")
     path = _scorecard_dir() / f"{prev}_scorecard.json"

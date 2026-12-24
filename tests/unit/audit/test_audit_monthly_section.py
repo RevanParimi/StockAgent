@@ -7,7 +7,16 @@ in the scheduler and are patched there.
 """
 from unittest.mock import patch
 
+import pytest
+
 import services.scheduler.python.scheduler as sched
+
+
+@pytest.fixture(autouse=True)
+def _diagnostics_on(monkeypatch):
+    """CLEAN-003: the section rides the Learning Evidence mail only with the
+    diagnostics on; off, it is mailed alone (test_learning_diagnostics_clean003)."""
+    monkeypatch.setattr(sched.settings, "RL_LEARNING_DIAGNOSTICS_ENABLED", True)
 
 
 def test_audit_section_is_appended_to_the_learning_evidence_email():

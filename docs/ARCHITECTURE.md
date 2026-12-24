@@ -36,7 +36,7 @@ flowchart TD
     G --> R[Research report: category bound when enabled]
     R --> E[Forecast envelope stamped with run, gate and instrument]
     E --> F[Daily review against observed close]
-    F -->|weights or proposals| W
+    F -->|weights in adapt mode| W
     F --> P[Post-review portfolio pipeline]
     P --> V[Deterministic position advisor]
     V --> L[Issued advice ledger]
@@ -97,7 +97,7 @@ apply approved by the plan's digest.
 **Learning mode.** `rl.learning_mode` decides whether learned state may move
 decisions. In `adapt` the review updates live weights and lesson emphasis. In
 `observe`, decisions use each sector's default weights, no weight file is
-written, the would-be update is recorded as a proposal, and lessons stop
+written (a proposal is recorded only with the learning diagnostics on), and lessons stop
 moving scores
 ([KT section 5](TECHNICAL_DESIGN.md#5-learning-forecast-review-and-memory)).
 `config.yaml` says `observe`.
@@ -198,7 +198,7 @@ decision gate in `record`. No off-site backup target is configured yet. The
 dated table, with each control's evidence, is
 [KT section 1](TECHNICAL_DESIGN.md#1-reading-the-evidence).
 
-The nightly auditor, the monthly replay and the weekly results scorecard are
+The nightly auditor, the monthly replay (off) and the weekly results scorecard are
 different measurements, and none alone demonstrates the benefit of adaptation.
 The scorecard reads the auditor's grades and the account's own ledgers, and
 NSE's daily opens for the book at prices that could be had; it reports and

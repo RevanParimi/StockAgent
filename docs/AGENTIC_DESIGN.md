@@ -29,7 +29,7 @@ Research (on demand, monthly forecast, daily-review re-runs, discovery deep dive
 
 Learning (daily review and monthly forecast)                                           RL_DESIGN
 ├── FeedbackAgent             [LLM reasoning] miss type, blame, lessons
-├── WeightAdapter             [STATIC] weights or observe-mode proposals
+├── WeightAdapter             [STATIC] weights; observe-mode proposals only with diagnostics on
 ├── ThesisReviewer            [LLM reasoning] conditional, after significant misses
 ├── PriceInterpolator         [LLM bulk] forecast profile; static fallback
 ├── PromptEnhancer            [STATIC templates; LLM bulk fallback]
@@ -164,7 +164,7 @@ reason. A failing producer degrades its own section and never raises.
 |---|---|---|
 | `company_news` | One news search (Serper) | Query terms per sector: results and guidance; NPA, NIM and deposits for banks; deal wins and attrition for IT; PPAs and commissioning for renewables |
 | `sector_policy_news` | One news search | A sector query for demand, policy and competition |
-| `macro_context` | yfinance INR/USD and crude, the factor regime, plus one news search | A missing core indicator makes the section unavailable, and then no news is fetched |
+| `macro_context` | yfinance INR/USD and crude, plus one news search | A missing core indicator makes the section unavailable, and then no news is fetched |
 | `policy_deep_dive` | One Tavily page, cached by month | Policy circulars for automobile and renewables; RBI impact for banks; earnings-call commentary for IT |
 | `fundamentals` | yfinance quarterly statements, plus NSE dates as context | Bank-format statements (below) |
 | `technicals` | yfinance price history and indicators | Correlation and beta against the sector's benchmark (below) |
@@ -429,7 +429,7 @@ above.
 | Tavily | Bundle policy page, event ingestion, research-loop fallback, IPO research | Monthly cache by query |
 | NewsAPI | Macro feed headlines | Optional key |
 | AMFI (via mfapi.in) | Sector-ETF momentum in `flows_sentiment` | Weekly cache |
-| IIMA factor data | Factor regime in `macro_context` and the adapter's penalty scale | Ends March 2023: a static prior |
+| IIMA factor data | The adapter's penalty scale, loaded only when the adapter runs | Ends March 2023: a static prior |
 | OpenRouter | Every LLM call | Section 2 |
 
 ## 16. Limits and planned work

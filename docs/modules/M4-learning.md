@@ -34,7 +34,7 @@ agent score **[C]**. Four things the learning loop writes **still reach money**:
 M4 Learning: forecast each month, grade each day, remember
 ├── 4.1 Monthly forecast .......... 30 trading-day rows of predicted closes
 ├── 4.2 Daily review .............. grade one stock on one session, then revise
-├── 4.3 Weights, learning mode .... observe: proposals only
+├── 4.3 Weights, learning mode .... observe: weights held (proposals off)
 ├── 4.4 Lessons and dossier ....... what was learned; what is known about the company
 └── 4.5 Regime, living envelope ... how rough is the market; re-forecasts
 ```
@@ -254,7 +254,7 @@ Paths are under `/app/data`, **on the volume**, unless said. The live tree
 | `<T>_<month>_daily_feedback_log.json` | one graded day | 110, 15.0 | advisor, weight adapter, forecast history, scorecard, screens |
 | `<T>_<month>_control_log.json` | the removed control lane's calls. **No writer since CLEAN-004** | 106, 0.7 | the monthly scorecard (`scorecard.py:222`) |
 | `<T>_agent_weight_memory.json` | stored weights and their history | 51, 1.3 | review, screens |
-| `<T>_weight_observations.json` | `observe`: a day's proposal | 32, 1.2 | screens, learning evidence |
+| `<T>_weight_observations.json` | `observe` with `rl.learning_diagnostics_enabled` (off): a day's proposal | 32, 1.2 | screens, learning evidence |
 | `<T>_learning_ledger.json` | lessons and miss counts | 36, 4.7 | miss analysis, forecast |
 | `<T>_learning_ledger.json.bak` | a hand-run cleanup's copy (newest June) | 5, under 0.1 | nothing |
 | `<T>_archived_lessons.json` | the lesson cold store | **none yet** | resurrection |
@@ -274,7 +274,7 @@ Paths are under `/app/data`, **on the volume**, unless said. The live tree
 | `prediction_quarantine/` (293 files, 8.7 MB) **[M]** | stores moved out in October | rollback only |
 | `self_heal_checkpoint_<month>.json` | stocks this month's self-heal finished | self-heal |
 | `telemetry.db` | `llm_calls`, `app_logs` warnings, `job_runs` | status page, watches |
-| `core/data/cache/iima_ff/` (**not on the volume**, `factor_regime.py:55`) | factor data, downloaded again after a redeploy | weight adapter |
+| `core/data/cache/iima_ff/` (**not on the volume**, `factor_regime.py:55`) | factor data, downloaded again after a redeploy | weight adapter, when it runs |
 
 **A paper run keeps its hints and thesis lines under the paper root** **[C]**: a paper forecast saves its
 blindspot hints, built from the paper ledger, in the paper store, where the paper review reads

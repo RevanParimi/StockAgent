@@ -165,7 +165,8 @@ and confidence calibration so improvement is a number, not a feeling.
 
 **The system also keeps score against controls.** Naive baselines (persistence, always-up)
 are computed beside every daily call. A monthly scorecard (`python -m
-services.scheduler.run_schedule scorecard`, auto-generated on the 1st) persists the time
+services.scheduler.run_schedule scorecard`; on the 1st by itself only with
+`rl.learning_diagnostics_enabled`, which ships off) persists the time
 series: StockAgent vs baselines, month-over-month deltas, accuracy on days learned claims
 fired vs other days, and dossier health. Until November 2026 a *control lane* (the same LLM
 given the same information but none of the agents, learned weights or dossier) also made a
@@ -173,8 +174,8 @@ daily call; from August to October it was right more often than StockAgent's for
 was removed, and its stored months stay on the scorecard.
 
 **Including against itself with learning switched off.** A monthly Learning Evidence
-Report (`python -m core.intelligence.rl.eval.learning_evidence`, auto-emailed with the
-scorecard) replays every logged day under the learned weights vs the frozen starting
+Report (`python -m core.intelligence.rl.eval.learning_evidence`, emailed with the
+monthly job when the same switch is on) replays every logged day under the learned weights vs the frozen starting
 weights vs naive-uniform weights and issues a blunt verdict — INERT, BENEFICIAL,
 HARMFUL, or UNPROVEN — with significance tests, per-lesson lift, and calibration
 decomposition. If the adaptive layer ever stops earning its keep, the report says so.

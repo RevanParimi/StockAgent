@@ -236,7 +236,7 @@ asked:
     at: M12
     q: Which failures raise no alert of their own?
     passages:
-      - {text: "A job that catches its own error and records itself as failed raises no crash alert. Only a few jobs, among them the nightly grading, the backup and the monthly scorecard, have a check that notices they did not run.", source: "services/scheduler/python/scheduler.py::_on_job_error · services/scheduler/python/job_runs.py::RecordedJob · core/ops/watchdog/checks.py::audit_graded_when_due · core/ops/watchdog/checks.py::backup_recoverable · core/ops/watchdog/checks.py::monthly_scorecard_written"}
+      - {text: "A job that catches its own error and records itself as failed raises no crash alert. Only a few jobs, among them the nightly grading and the backup, have a check that notices they did not run.", source: "services/scheduler/python/scheduler.py::_on_job_error · services/scheduler/python/job_runs.py::RecordedJob · core/ops/watchdog/checks.py::audit_graded_when_due · core/ops/watchdog/checks.py::backup_recoverable"}
     note: "Card SA-034 covers part of it."
   - id: m12-times
     at: M12

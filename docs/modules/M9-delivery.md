@@ -132,7 +132,7 @@ B gets no alert, no digest and no market notice. Market notices go to push-subsc
 | The brief's own `narration`, `overnight_filter`, `your_stocks` | what the model said and why a fallback was used; what the news filter dropped and why; which stocks and what the feed read | yes (in the brief file) | `briefs/<date>.json` (only 6 briefs, since 30 Nov, carry `narration`) |
 
 **Lost, or never written:**
-- **A direct send leaves no row.** The monthly Learning Evidence email (`scheduler.py:1766`) and `core/intelligence/rl/eval/learning_evidence.py:726` call `send_email` themselves: no outbox row, no retry, no dead letter; the only trace is the console warning (`scheduler.py:1771-1773`).
+- **A direct send leaves no row.** The monthly audit email (with the Learning Evidence report when the learning diagnostics are on; `scheduler.py`) and `core/intelligence/rl/eval/learning_evidence.py:726` call `send_email` themselves: no outbox row, no retry, no dead letter; the only trace is the console warning (`scheduler.py`).
 - **No receipt, bounce or display is ever recorded.** `accepted` is the transport's word (`channels.py:120-137`, `outbox.py:302-306`).
 - **A dead letter's reason does not say where the connection failed** (connect, STARTTLS or login): "transient: SMTPServerDisconnected" is all it keeps (`channels.py:366`), so the cause above had to be found by a test from production.
 - **Accepted outbox rows older than about 1 Nov.** They were deleted at 30 days with no copy until LOG-2 step B went live on 30 Nov, so every accepted count here starts at 1 Nov (the oldest delivered row left is 1 Nov 18:15 UTC) **[M]**.
@@ -172,7 +172,7 @@ Every row below is in [DELETIONS.md](DELETIONS.md) except where noted.
 | Saturday 12:30 | a shelf add sends a market notice (`core/discovery/__init__.py:300-314`) | 99 in the log |
 | 06:30 and others | operator notices from the watchdog, the nightly audit, the budget read, the portfolio, the Atlas ETL (`emit_owner_alerts` callers) | the biggest group in the log |
 | any model call | a streak of 10 failures, or the first credits refusal of a day (`ops_alerts.py:83-263`) | one streak alert (22 Oct); no credits alert yet |
-| 1st of the month 02:00 | the Learning Evidence email, sent directly (`scheduler.py:1766`) | outside the outbox |
+| 1st of the month 02:00 | the monthly audit email, sent directly (`scheduler.py`) | outside the outbox |
 | `POST /delivery/run-brief`, `/run-weekly` | an owner or machine-key rebuild and resend (`delivery_api.py:60-93`) | a changed body is a second message the same day (the dedupe key holds a hash of the text, `outbox.py:131-132`) |
 
 ## 6. Settings

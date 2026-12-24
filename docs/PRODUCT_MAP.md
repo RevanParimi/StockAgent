@@ -323,7 +323,7 @@ to bottom; it is the product.**
 | 2 | The session's close, cross-checked with NSE, and the stale-close check |
 | 3 | Error and direction (measured against the predicted close) |
 | 4 | Optional re-run (gated), context assembly, **FeedbackAgent** |
-| 5 | **WeightAdapter**: a new version in `adapt`, a recorded proposal in `observe` |
+| 5 | **WeightAdapter**: a new version in `adapt`; skipped in `observe` unless `rl.learning_diagnostics_enabled` records a proposal |
 | 5.5 | Regime multipliers on the decision weights |
 | 6 | Lessons merge and shared-ledger propagation |
 | 6.5 | Conviction streak and reversion prior |
@@ -522,8 +522,8 @@ exercised.
 | Eval harness, metrics, runner | `core/intelligence/rl/eval/harness.py`, `metrics.py`, `run_eval.py` | Read-only replay of recorded history |
 | Synthetic | `core/intelligence/rl/eval/synthetic.py` | Fabricated logs so metrics run without history |
 | Baselines | `core/intelligence/rl/eval/baselines.py` | Persistence and always-up |
-| Scorecard | `core/intelligence/rl/eval/scorecard.py` | Monthly lanes: agent, control, baselines |
-| Learning evidence | `core/intelligence/rl/eval/learning_evidence.py` | Self-ablation: adapted versus base versus uniform weights |
+| Scorecard | `core/intelligence/rl/eval/scorecard.py` | Monthly lanes: agent, control, baselines. Built only with `rl.learning_diagnostics_enabled` (off) |
+| Learning evidence | `core/intelligence/rl/eval/learning_evidence.py` | Self-ablation: adapted versus base versus uniform weights. Built with the scorecard |
 | Schemas | `src/backend/shared/schemas/scorecard.py` | Control-lane records (stored logs only; the lane was removed) |
 
 All of it grades the same label the daily review records, which measures

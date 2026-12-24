@@ -3,6 +3,8 @@ audit grading, user mirroring."""
 import json
 from datetime import date
 
+import pytest
+
 from core.ops.watchdog import checks as C
 
 
@@ -59,6 +61,12 @@ class TestSerperRollover:
 
 
 class TestScorecardWritten:
+    @pytest.fixture(autouse=True)
+    def _diagnostics_on(self, monkeypatch):
+        """CLEAN-003: with the diagnostics off the check awaits nothing."""
+        from core.config import settings
+        monkeypatch.setattr(settings, "RL_LEARNING_DIAGNOSTICS_ENABLED", True)
+
     def test_satisfied_when_previous_month_file_exists(self, monkeypatch, tmp_path):
         monkeypatch.setattr(C, "_scorecard_dir", lambda: tmp_path)
         monkeypatch.setattr(C, "_today", lambda: date(2026, 9, 3))

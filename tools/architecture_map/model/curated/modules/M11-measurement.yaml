@@ -41,7 +41,7 @@ submodules:
         > breach rules ─► owner alerts
   - id: M11.2
     name: Monthly scorecard
-    summary: forecast accuracy against simple baselines
+    summary: the money audit, mailed; forecast accuracy against baselines (off)
     files:
       - core/intelligence/rl/eval/*.py
       - src/backend/shared/schemas/scorecard.py
@@ -49,13 +49,14 @@ submodules:
       - scripts/screen_cut.py
       - scripts/attribution.py
     code: ["core/intelligence/rl/eval/scorecard.py::build_scorecard"]
-    config: [rl.scorecard_enabled]
+    config: [rl.scorecard_enabled, rl.learning_diagnostics_enabled]
     logic: |
-      1st of the month 02:00 ─► the previous month, from the feedback logs
-        scorecard: direction accuracy, Brier score, coverage vs simple baselines
-        | (persistence, always-up): the "baseline duel"
-        > learning-evidence report (did the learned weights beat the base weights?) with
-        | the auditor's money section, emailed to the owner
+      1st of the month 02:00 ─► the auditor's money section for the previous month,
+      | emailed to the owner. With rl.learning_diagnostics_enabled (off), also
+      | built from the feedback logs, in the same email:
+      | scorecard: direction accuracy, Brier score, coverage vs simple baselines
+      | (persistence, always-up): the "baseline duel"
+      | learning-evidence report (did the learned weights beat the base weights?)
       Three reports run by hand (read only): missed risers (hindsight), whether
       | the screen's cut chooses, graded forward from each stored screen, and the
       | attribution by stage (universe, screen, deep dive, conviction, book)

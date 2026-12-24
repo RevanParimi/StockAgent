@@ -96,7 +96,7 @@ chapters:
         a: Not necessarily. It says the close was above the forecast.
         source: "core/intelligence/rl/agents/feedback_agent.py::classify_direction"
       - q: Does the scorecard cover the month's last session?
-        a: No. It is built at 2 am on the 1st; the last session is reviewed later, so it is left out (backlog B-189).
+        a: No. When it is built (the learning diagnostics are off today) it runs at 2 am on the 1st; the last session is reviewed later, so it is left out.
         source: "scorecard_monthly · core/intelligence/rl/eval/scorecard.py::build_scorecard · KT section 9"
       - q: What are the two simple rules it must beat?
         a: Yesterday's direction repeated, and always up.
@@ -175,7 +175,7 @@ asked:
     at: M11
     q: When does measurement run?
     passages:
-      - {text: "The auditor every night at 23:45, the monthly scorecard at 2 am on the 1st, the weekly results with Sunday's review, and the shadows alongside each analysis, review and discovery run.", source: "audit_nightly · scorecard_monthly · weekly_review · KT section 9"}
+      - {text: "The auditor every night at 23:45, the monthly audit mail at 2 am on the 1st (with the forecast scorecard only when the learning diagnostics are on), the weekly results with Sunday's review, and the shadows alongside each analysis, review and discovery run.", source: "audit_nightly · scorecard_monthly · weekly_review · KT section 9"}
   - id: m11-who
     at: M11
     q: Where does the owner see it?
@@ -245,7 +245,7 @@ asked:
     at: M11.2
     q: How does it reach the owner?
     passages:
-      - {text: "By an email sent directly, with the auditor's money section added. If the mail is not accepted there is no retry; the job is marked partial.", source: "services/scheduler/python/scheduler.py::_scorecard_monthly_job · core/audit/report.py::render_section"}
+      - {text: "By an email sent directly: the auditor's money section, alone while the learning diagnostics are off. If the mail is not accepted there is no retry; the job is marked partial.", source: "services/scheduler/python/scheduler.py::_monthly_audit_mail · core/audit/report.py::render_section"}
   - id: m112-kept
     at: M11.2
     q: Are old scorecards safe?

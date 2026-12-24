@@ -54,7 +54,7 @@ through a known path that PR-048 removes):
 | Entry | In one line |
 |---|---|
 | **B-188** | The audit report's headline, per-trigger table and breach alert mix switch pairs into the advisor's record; its p-value treats overlapping daily rows as separate (**I would promote this one**) |
-| **B-189** | The monthly scorecard and learning evidence miss the month's last session, and a 1st-of-month session reaches no scorecard |
+| **B-189** | The monthly scorecard and learning evidence miss the month's last session, and a 1st-of-month session reaches no scorecard (closed while both are off) |
 | **B-190** | The forecast-direction label (F02) and the price band, measured; the label still gates ADD buys (PR-048); the owner removed the cards that fix it |
 | **B-191** | The switch rule's non-overlapping sample counts calendar days against a horizon in sessions, so windows still overlap |
 | **B-192** | Two breach rules and two miss reasons named in config and the report can never fire |
@@ -70,7 +70,7 @@ M11 Measurement: grades what was said; changes nothing bought, sold or sized
 │   ├── grades ................ advice, alert, shelf, switch, IPO; then dive, bare, screen; then size
 │   ├── report ................ build_report: monthly email section, GET /audit/summary
 │   └── breaches .............. four rules to the owner (two can fire)
-├── 11.2 Monthly scorecard .... 1st, 02:00: forecast scorecard + learning evidence, mailed
+├── 11.2 Monthly audit ........ 1st, 02:00: the audit, mailed (scorecard + learning evidence: off)
 │   └── by hand ............... scripts/missed_risers.py, screen_cut.py, attribution.py
 ├── 11.3 Weekly results ....... built by M5.7, sent by M9.2; reads 11.1's grades
 └── 11.4 Shadows .............. a second answer recorded beside the live one; only the verdict shadow
@@ -276,7 +276,7 @@ what the trims drop is archived.
 | What | When (IST) | Switch |
 |---|---|---|
 | `audit_nightly`: grade, size, report, breaches | daily 23:45 (`scheduler.py:544`, `:1547`) | `audit.enabled` |
-| `scorecard_monthly`: scorecard, evidence, email | the 1st, 02:00 (`:312`, `:1705`) | `rl.scorecard_enabled` |
+| `scorecard_monthly`: the audit email; scorecard and evidence only with `rl.learning_diagnostics_enabled` | the 1st, 02:00 | `rl.scorecard_enabled` |
 | Weekly results; conviction check, shadow shelves and what the refusals cost on the first Sunday | Sunday 18:00 (M9) | the weekly review's |
 | Shadows | with each analysis, review and Saturday discovery run | section 6 |
 | `POST /audit/backfill` (owner, one at a time); `python -m core.audit.cli` | by hand | none |
@@ -302,6 +302,7 @@ names is set in production except `RL_LEARNING_MODE=observe` **[M]**.
 | `idea_max_symbol_reads` | 200 | NSE corporate-action reads a night |
 | `size_yard_enabled`, `size_yard_dir` | true | the size grade |
 | `rl.scorecard_enabled` | true | the monthly job |
+| `rl.learning_diagnostics_enabled` | false | the scorecard, the learning evidence, observe-mode weight proposals |
 | `search_shadow.enabled`, `engines`, `weekly_budget` | true; exa (Parallel left on 23 Dec, after PR-043-W2); 200 | the search shadow |
 | `discovery.bare_judge_enabled`, `bare_judge_max_per_week`, `shadow_shelves` | true, 20, true | the two discovery shadows |
 
@@ -317,7 +318,7 @@ names is set in production except `RL_LEARNING_MODE=observe` **[M]**.
 | Bench lag over 10 points, or more than 20% of reviews without news | **no alert**: the report never sets `portfolio_excess_pct` and the job passes no blind rate (`thresholds.py:47-69`, `scheduler.py:1596`) | no one |
 | A miss that was a shock, or a rule below chance | filed as `knowledge` or `technical`: `shocked_refs` and `below_chance_reasons` are never passed (`report.py:183`) | no one |
 | The switch sample | `stride_subsample` compares calendar days with a horizon in sessions (`metrics.py:212`); its docstring says it discards too much. Production at 10: 852 rows, 178 kept; a 10-weekday stride keeps 146; 80 of 84 consecutive kept pairs are closer than 10 weekdays **[M]**. Reproduced: every kept window overlaps the next **[L]** | no one |
-| The scorecard job fails, or the file is missing | job `failed`; watchdog `monthly_scorecard_written` | watchdog |
+| The monthly job fails; with the diagnostics on, the scorecard file is missing | job `failed`; watchdog `monthly_scorecard_written` (satisfied while they are off) | watchdog |
 | The evidence email is not accepted | job `partial`; no retry (SA-006) | the log and the job row |
 | A search engine, a page or the shadow thread fails | a row with the reason, or a log line; the analysis is untouched | nothing needed |
 
@@ -336,7 +337,7 @@ report's "rows used learned weights" counts every row **[C][M]**.
 | 3 | The console archive's `audit graded` line | each lane present; idea lanes' `pending` 0; `no_exit_price` not growing faster than the calls |
 | 4 | `advice_outcomes.jsonl`: duplicate (`ref`, `horizon_td`) keys | 0 |
 | 5 | Hit rate and mean excess **by lane** at 60 | read these, not the report's headline, until B-188 |
-| 6 | `data/eval/scorecards/`: last month's file after the 1st; its `n` against the month's log entries | present; short by the last session and any 1st (B-189) |
+| 6 | With `rl.learning_diagnostics_enabled` on, `data/eval/scorecards/`: last month's file after the 1st; its `n` against the month's log entries | present; short by the last session and any 1st. Off: no new file |
 | 7 | `alerts_sent.jsonl`, kinds starting `audit_` | a new kind means a new breach; the standing one repeats |
 | 8 | `search_shadow.jsonl` size and the budget file | about 9 MB a week at full budget; counts at most 200 |
 | 9 | `df -h /app/data` | well above 1 GB free (B-20) |

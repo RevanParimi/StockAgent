@@ -10,8 +10,16 @@ verified.
 """
 from datetime import date
 
+import pytest
+
 import core.intelligence.rl.eval.scorecard as scorecard_mod
 import services.scheduler.python.scheduler as sched
+
+
+@pytest.fixture(autouse=True)
+def _diagnostics_on(monkeypatch):
+    """CLEAN-003 switched the scorecard off; these tests are about building it."""
+    monkeypatch.setattr(sched.settings, "RL_LEARNING_DIAGNOSTICS_ENABLED", True)
 
 
 def _scheduler():

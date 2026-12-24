@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "HARNESS-12",
-  "next_task": "HARNESS-12",
-  "next_phase": "HARNESS-12 in progress (light): all found fixes in, tested (74 pass), uncommitted in the autopilot folder; next: whole harness suite beside a new Opus check (owed), commit, receipt, waits_for_run (resume file). faf433b live; watch PR-032-W1 from 27 Dec. PAPER-3: look 25 Dec 07:30. Account b's lane: HARNESS-36, CLEAN-008, -26, -8. Watches: SA-025-W1, SA-037-W1. HARNESS-25's hook stays off until the owner's trial. Detail: HANDOFF.md Now.",
+  "active_task": "FIX-072",
+  "next_task": "FIX-072",
+  "next_phase": "FIX-072 (light) is the next ready story. HARNESS-12 pushed (agent-harness 92520d1), waits for five nights of records from the runner's next start. PAPER-3: look 25 Dec 07:30. faf433b live; watch PR-032-W1 from 27 Dec. Account b's lane: HARNESS-36, CLEAN-008, -26, -8. Watches: SA-025-W1, SA-037-W1. HARNESS-25's hook stays off until the owner's trial. Detail: HANDOFF.md Now.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -7229,13 +7229,17 @@
       "priority": "P2",
       "scope": "planned",
       "status": "in_progress",
+      "waits_for_run": {
+        "done_file": "/home/coder/project/autopilot/shadow/done",
+        "look_at": "2027-01-01 07:30"
+      },
       "origin": "The owner's inbox, 14 Dec 2026 (harness package, 3 of 5; brief devops-product/docs/HARNESS-PACKAGE-BRIEF.md). Filed from the owner's inbox on 14 Dec 2026 (autopilot 1214-1819-p9).",
       "depends_on": [
         "HARNESS-11"
       ],
       "lane": "light",
       "review_lane": "light: a harness change in the separate autopilot repository (no app code, no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/HARNESS-12.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {

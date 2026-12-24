@@ -3228,6 +3228,13 @@
       "fields": {
         "sequencing_note": "One harness phase between other work, no StockAgent suite. Read devops-product/harness-chain/MERGE.md and notes/, merge as MERGE.md says, run the harness tests, record the stories (receipts from harness-chain/out/), remove the worktree harness-chain/app. When merging, note minutes to settle, extra suites and faults found only when combined (HARNESS-36 stage 0)."
       }
+    },
+    {
+      "id": "HARNESS-31",
+      "moved": "2026-12-24",
+      "fields": {
+        "sequencing_note": "Built and checked by the second session (owner, 24 Dec 04:15: \"Ya go ahead\"): merge only, take it early (every suite gains). Code: agent-harness branch chain/harness-31, on chain/harness. Read devops-product/harness-31/MERGE.md, notes/ and out/; finish what is open; merge as MERGE.md says; show once the clean copy gives the same counts as the checkout; record; remove the worktree harness-31/app. When merging, note minutes to settle, extra suites and faults found only when combined (HARNESS-36 stage 0)."
+      }
     }
   ]
 }

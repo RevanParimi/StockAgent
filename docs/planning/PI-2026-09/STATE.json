@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "HARNESS-31",
-  "next_task": "HARNESS-31",
-  "next_phase": "PAPER-3 (24 Dec): main-run planting runs alone (tmux -L replay 'plant'), look 25 Dec 07:30 or planting.done; pause file before a suite (HANDOFF Now). Next: HARNESS-31 (merge chain/harness-31), then 34, 35, 33. HARNESS-32 done: in this next phase check autopilot/runs/<id>.tries.json appeared. UI-1, PR-044's line and HARNESS-10 await the 25 Dec push window. SA-037-W1 is due; SA-025 step C waits for the push.",
+  "active_task": "HARNESS-34",
+  "next_task": "HARNESS-34",
+  "next_phase": "HARNESS-31 done 24 Dec. PAPER-3 planting runs alone: look 25 Dec 07:30 or planting.done; pause it before a suite. Next: HARNESS-34, 35, 33, 24, PR-032, HARNESS-25. HARNESS-36, CLEAN-008, -26, -8 are account b's lane (blocked). Until the autopilot restarts: no suite start 23:20-06:20, suite status before a test. UI-1 and HARNESS-10 await the push. SA-037-W1 is due; SA-025 step C waits for the push. See HANDOFF Now.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -2616,22 +2616,17 @@
       "points": 3,
       "priority": "P2",
       "scope": "planned",
-      "status": "todo",
+      "status": "done",
       "origin": "The owner's inbox, 23 Dec 2026 12:20 IST, part 4 of the order. Filed by autopilot 1223-1141-p7.",
-      "depends_on": [
-        "HARNESS-32"
-      ],
+      "depends_on": ["HARNESS-32"],
       "lane": "light",
       "review_lane": "light: autopilot tooling (no buy, sell, size, grade, ledger or access change)",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/HARNESS-31.md",
       "review_receipt": null,
       "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_applicable",
-        "evidence": "Box tooling; nothing deploys."
-      },
+      "production_verification": {"status": "not_applicable", "evidence": "Box tooling; nothing deploys."},
       "blocked_reason": null,
-      "sequencing_note": "Built and checked by the second session (owner, 24 Dec 04:15: \"Ya go ahead\"): merge only, take it early (every suite gains). Code: agent-harness branch chain/harness-31, on chain/harness. Read devops-product/harness-31/MERGE.md, notes/ and out/; finish what is open; merge as MERGE.md says; show once the clean copy gives the same counts as the checkout; record; remove the worktree harness-31/app. When merging, note minutes to settle, extra suites and faults found only when combined (HARNESS-36 stage 0)."
+      "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
     {
       "id": "HARNESS-34",
@@ -2688,7 +2683,7 @@
       "points": 5,
       "priority": "P2",
       "scope": "planned",
-      "status": "todo",
+      "status": "blocked",
       "origin": "The owner's inbox, 24 Dec 2026 06:18 IST: \"Whole repository code review is required to clean up unnecessary files\" and \"a monthly scheduler to trace them\".",
       "depends_on": [],
       "comes_after": [
@@ -2704,7 +2699,7 @@
         "status": "not_applicable",
         "evidence": "Review and tooling; a removal that reaches a deploy is recorded then."
       },
-      "blocked_reason": null
+      "blocked_reason": "Owner, 24 Dec 2026 about 10:10 IST (inbox): a second lane on account b does it, not the autopilot (devops-product/b-24dec/STEPS.md). The lane leaves its own inbox line when it ends; if none by 26 Dec 23:59 IST, set what is not done back to todo and go on from STEPS.md."
     },
     {
       "id": "HARNESS-33",
@@ -2905,7 +2900,7 @@
       "points": 2,
       "priority": "P2",
       "scope": "planned",
-      "status": "todo",
+      "status": "blocked",
       "origin": "The owner's inbox, 19 Dec 2026 (ideas from the Opensky review), filed by the evening triage (autopilot 1220-1830-p1).",
       "depends_on": [],
       "lane": "light",
@@ -2917,7 +2912,7 @@
         "status": "not_applicable",
         "evidence": "Box tooling; nothing deploys."
       },
-      "blocked_reason": null
+      "blocked_reason": "Owner, 24 Dec 2026 about 10:10 IST (inbox): a second lane on account b does it, not the autopilot (devops-product/b-24dec/STEPS.md). The lane leaves its own inbox line when it ends; if none by 26 Dec 23:59 IST, set what is not done back to todo and go on from STEPS.md."
     },
     {
       "id": "HARNESS-25",
@@ -2949,7 +2944,7 @@
       "points": 5,
       "priority": "P2",
       "scope": "planned",
-      "status": "todo",
+      "status": "blocked",
       "origin": "The owner's inbox, 24 Dec 2026 04:45 IST (the card holds the owner's words).",
       "depends_on": [],
       "sequencing_note": "The next step after HARNESS-29. The plan goes to the owner; the test and any building start at the owner's word. PAPER-3 keeps its place.",
@@ -2962,7 +2957,7 @@
         "status": "not_applicable",
         "evidence": "Box tooling or documents; nothing deploys."
       },
-      "blocked_reason": null
+      "blocked_reason": "Owner, 24 Dec 2026 about 10:10 IST (inbox): a second lane on account b does it, not the autopilot (devops-product/b-24dec/STEPS.md). The lane leaves its own inbox line when it ends; if none by 26 Dec 23:59 IST, set what is not done back to todo and go on from STEPS.md."
     },
     {
       "id": "HARNESS-9",
@@ -7227,7 +7222,7 @@
       "points": 5,
       "priority": "P2",
       "scope": "planned",
-      "status": "todo",
+      "status": "blocked",
       "origin": "The owner's inbox, 14 Dec 2026 (3 of 5; after HARNESS-7). Filed from the owner's inbox on 14 Dec 2026; queued after the planned work (autopilot 1214-1607-p5).",
       "depends_on": [
         "HARNESS-7"
@@ -7241,7 +7236,7 @@
         "status": "not_applicable",
         "evidence": "Box tooling; nothing deploys."
       },
-      "blocked_reason": null
+      "blocked_reason": "Owner, 24 Dec 2026 about 10:10 IST (inbox): a second lane on account b does it, not the autopilot (devops-product/b-24dec/STEPS.md). The lane leaves its own inbox line when it ends; if none by 26 Dec 23:59 IST, set what is not done back to todo and go on from STEPS.md."
     },
     {
       "id": "HARNESS-12",
@@ -8118,6 +8113,7 @@
     {"date": "2026-12-24", "event": "SA-025 done (autopilot 1224-0136-p22, Sonnet 5.6, light): step C committed (f6b62101): scripts/ops/run_cost.py reads one run's requests and cost; Opus check's eight findings fixed and re-checked; full suite 11,433 + 62 passed; proof 0 not proven. Watch SA-025-W1. Steps A and B deployed 24 Dec 01:36 IST (CI green, /health 200)."},
     {"date": "2026-12-24", "event": "Inbox (autopilot 1224-0608-p1, Sonnet 5.6): HARNESS-33 (session list), 34 (push windows), 35 (rules), 36 (parallel-phase research) filed; HARNESS-31 and 24 unblocked as merges after HARNESS-32."},
     {"date": "2026-12-24", "event": "UI-1 done (autopilot 1224-0608-p1, Sonnet 5.6): the suite passed (11,433 + 62), proof proven, merged; light lane, Opus-checked. PAPER-3's comes_after is deleted (owner, 23 Dec)."},
-    {"date": "2026-12-24", "event": "HARNESS-9, 10, 11 and 32 done (autopilot 1224-0800-p3, Sonnet 5.6, light): chain/harness merged into the live autopilot folder (dd8a629), harness.toml on StockAgent main (f0b22d50), the three-tries hook on; 1,176 harness tests OK; Opus check accepted."}
+    {"date": "2026-12-24", "event": "HARNESS-9, 10, 11 and 32 done (autopilot 1224-0800-p3, Sonnet 5.6, light): chain/harness merged into the live autopilot folder (dd8a629), harness.toml on StockAgent main (f0b22d50), the three-tries hook on; 1,176 harness tests OK; Opus check accepted."},
+    {"date": "2026-12-24", "event": "HARNESS-31 done (autopilot 1224-0840-p4, Sonnet 5.6, light): chain/harness-31 merged into the live autopilot folder (4c60a97); 1,232 harness tests OK; on 9d52300 the clean copy and the checkout gave the same counts (11,434 + 62); Opus check accepted. Inbox 24 Dec 10:10 taken: HARNESS-36, CLEAN-008, HARNESS-26 and HARNESS-8 blocked (account b's lane)."}
   ]
 }

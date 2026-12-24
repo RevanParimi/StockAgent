@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-24 (the paper's main-run planting runs in the background)
+# Current handoff - 2026-12-24 (HARNESS-31 merged; the paper's planting runs in the background)
 
 ## Now
 
@@ -6,10 +6,10 @@
   planting runs alone in tmux `-L replay` `plant` (06:20-23:00 IST, account a). Look **25 Dec 07:30**.
   It holds the suite lock. **Before a suite or a browser:** `touch paper/experiment/planting.pause`,
   wait for the lock, and remove the file after.
-- **UI-1 done** ([receipt](evidence/UI-1-implementation.md)): `npm run ui:screens`, run by every UI story. Push pending.
-- **Next:** HARNESS-31 (merge chain/harness-31), then 34, 35, 33. **CLEAN-008** (your clean-up review) after HARNESS-35.
-- **HARNESS-9, 10, 11 are live** (24 Dec, HARNESS-32; [receipt](evidence/HARNESS-32.md)): after 3 tries at one error a phase
-  is told to ask you; `harness.toml` holds the runner's settings. The next phase checks its `runs/<id>.tries.json`.
+- **HARNESS-31 is in** (24 Dec; [receipt](evidence/HARNESS-31.md)): `autopilot.sh suite start|result` tests a commit in a
+  clean copy. **Until the autopilot is restarted** no `suite start` from 23:20 to 06:20, and `suite status` before a test.
+- **Next:** HARNESS-34, 35, 33, 24, PR-032, HARNESS-25. **Account b's lane** (your order, 24 Dec 10:10) has HARNESS-36,
+  CLEAN-008, HARNESS-26 and -8: leave them; with no line from it by 26 Dec 23:59, the undone go back to todo.
 - **SA-025 done** (24 Dec, light; [receipt](evidence/SA-025-implementation.md)): every model, search and market-data request is one row, and
   `scripts/ops/run_cost.py` reads one run's requests and cost. Steps A, B are live; C waits for the push. Watch `SA-025-W1` (24 Dec 17:00 on).
 - **SA-037 accepted** (23 Dec; [review](evidence/SA-037-review.md)), merged as `37b004ed`: a critical job missed while
@@ -28,7 +28,6 @@
   [PAPER-4](evidence/PAPER-4.md)'s draft waits for your read.
 - **FIX-070 and FIX-071 are live** (accepted 22 and 23 Dec; [070](evidence/FIX-070-review.md), [071](evidence/FIX-071-review.md)):
   on **Sat 26 Dec 12:30** the deals are fresh or you are told. Watches `FIX-070-W1`, `FIX-071-W1`, read together.
-- **Your inbox of 24 Dec is filed:** 36 (parallel-phase research) comes after 25; 24 is later in the order.
 - **Box alert, 24 Dec 04:01 IST:** `TASK_LIMIT` at 704 tasks, no single runaway command to end (second sessions were
   running); report `autopilot/taskguard/incidents/20261224-040104-TASK_LIMIT.txt`. HARNESS-35 part A.
 - **HARNESS-27 stopped at its first gate, nothing built** ([receipt](evidence/HARNESS-27.md)): one filing note would save

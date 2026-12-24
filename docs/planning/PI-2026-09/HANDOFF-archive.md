@@ -7,6 +7,13 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## 24 Dec, moved by autopilot 1224-0840-p4 (HARNESS-31)
+
+- **UI-1 done** ([receipt](evidence/UI-1-implementation.md)): `npm run ui:screens`, run by every UI story. Push pending.
+- **HARNESS-9, 10, 11 are live** (24 Dec, HARNESS-32; [receipt](evidence/HARNESS-32.md)): after 3 tries at one error a phase
+  is told to ask you; `harness.toml` holds the runner's settings. The next phase checks its `runs/<id>.tries.json`.
+- **Your inbox of 24 Dec is filed:** 36 (parallel-phase research) comes after 25; 24 is later in the order.
+
 ## Moved from the current section on 24 Dec 2026 (HARNESS-32)
 
 - **PR-020 done** ([receipt](evidence/PR-020-implementation.md)): Portfolio has "The record, on one page".

@@ -9,6 +9,9 @@ row, a secret or a log line from the harness.
 
 **When:** after the planned work; after HARNESS-7.
 
+**Widened (owner, 24 Dec 2026):** an estimator of tokens and hours for a requirement; the design is `devops-product/docs/ESTIMATOR.md`
+(outside this repository). Account b's second lane builds it (STATE `blocked_reason`); no spending limit is built (owner, 22 Dec).
+
 ## Why
 
 `logs/harness.db` already prices calls, subagents included; nothing estimates before a start or stops a story.

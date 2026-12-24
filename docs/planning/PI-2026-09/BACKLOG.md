@@ -503,3 +503,7 @@ paused or removed, they wait with it:
   needs: move those checks into `scripts/ui/screens.mjs`, then delete the old script and PRODUCT_MAP's line.
 - **B-346** (24 Dec 2026, UI-1's screen images; read in the code): **the chat's header says "9 agents online · live" whatever is running** (`sphere.jsx`, a fixed
   string), the demo and a failed server included. No figure a buy or sell reads. **Trigger:** the next change of the chat panel, or the owner's word.
+- **B-347** (24 Dec 2026, HARNESS-31's Opus check, confirmed by a call of `three_tries.errors`): **the three-tries hook counts a
+  story suite's verdict on each read.** A red `autopilot.sh suite result` counts as a try every time it is read, and a passing
+  one clears no earlier test error (`covers()` knows only `guarded_suite`). So three reads of one red verdict stop a phase.
+  Harness repository. **Trigger:** the first such stop, or the next change of `three_tries.py`.

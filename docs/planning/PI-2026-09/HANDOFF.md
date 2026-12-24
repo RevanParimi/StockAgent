@@ -13,7 +13,8 @@
   `HARNESS-34-W1`.
 - **HARNESS-35 done** (24 Dec, light; [receipt](evidence/HARNESS-35.md)): a task warning with nothing refused holds
   nothing; `autopilot.sh seen` lifts a hold at once (the runner's part from its next start); a finished story holds no push.
-- **Next:** HARNESS-33, 24, PR-032, HARNESS-25. **Account b's lane** (your order, 24 Dec 10:10) has HARNESS-36,
+- **HARNESS-33 in progress** ([resume](evidence/HARNESS-33-resume.md)): `status` already lists every session; the phase
+  brief's part waits on `story/HARNESS-33` for proof and suite. **Next:** finish it, then 24, PR-032, HARNESS-25. **Account b's lane** (your order, 24 Dec 10:10) has HARNESS-36,
   CLEAN-008, HARNESS-26 and -8: leave them; with no line from it by 26 Dec 23:59, the undone go back to todo.
 - **SA-025 done** (24 Dec, light; [receipt](evidence/SA-025-implementation.md)): every model, search and market-data request is one row, and
   `scripts/ops/run_cost.py` reads one run's requests and cost. Steps A, B are live; C waits for the push. Watch `SA-025-W1` (24 Dec 17:00 on).

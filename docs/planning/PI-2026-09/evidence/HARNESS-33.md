@@ -1,0 +1,33 @@
+# HARNESS-33: every Claude session at work on the box, in one list (24 Dec 2026)
+
+Light lane (autopilot tooling: no buy, sell, size, grade, ledger or access change). Autopilot session `1224-1545-p10`
+(Sonnet 5.6). **Not finished:** the proof and the full suite are still to run (handover at the context budget).
+
+## What changed
+
+- **agent-harness** `f93f8ae` (pushed; live in `status` and the status page): new `sessions.py` reads `/proc`, Claude
+  Code's `<config>/sessions/<pid>.json` and the end of each transcript; `autopilot.sh status` prints it (10 s limit, a
+  failure is said). Sessions grouped by model connection; working, waiting for a test run, idle or stuck; task, starter,
+  last write; one line when a run is on and no model works. Titles and tasks only. Tests `tests/test_harness33.py`,
+  two in `tests/test_story_suite.py`.
+- **StockAgent**, branch `story/HARNESS-33` (`4f068d40`, `39ef3d22`): the phase brief shows the other sessions with the
+  files and folders they touched (900 bytes); AGENTS.md step 1 names the part.
+
+## Check
+
+Opus 5.6 at xhigh, subagent `checker`, on the uncommitted diff (no packet: a suite held the box). It ran no code. All
+seven defects fixed, each with a test: a checker beside a suite read as "waiting"; `commit -qm` not seen; an unrelated
+session given as why the runner stands; a left branch still shown; the brief's cut note pointing nowhere useful; the
+second shell form not recognised; `status` untested. Also fixed: a 10 s limit, one unreadable session no longer hides
+the rest, quiet headless runs, a test's copy of the runner counted as the runner, both `run.sh` named alike, follow-up
+ids cut. **Not re-checked** after the fixes.
+
+Left as is: an app chat with no title shows Claude Code's derived name; "works in" counts folders only read; file paths
+and branch names in the brief are not redacted (the brief stays in a phase's context). `rescue.py`'s own shell test
+misses the second shell form too: BACKLOG B-350.
+
+## Tests
+
+`test_phase_brief_token1.py` 31 passed (before the last commit's two-line change to the cut note; rerun by the suite).
+Harness: `test_harness33.py` 29 passed; with `test_story_suite.py` and `test_token1.py` 78 of 81 passed, the three
+failures were test expectations, fixed and rerun (32 passed). Seen live: six sessions listed, 0.2 s.

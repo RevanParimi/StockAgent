@@ -515,3 +515,8 @@ paused or removed, they wait with it:
   window is closed** (2,085 files, 37 MB), and a `start` during the copy and check is told "already running" for those seconds.
   Harness repository. Fix: ask an existing copy of the same commit first, remake it only when open. **Trigger:** the next change
   of `maybe_push`, or a refused `start`.
+
+**B-350 (24 Dec 2026, HARNESS-33's check): the runner's shell test misses Claude Code's second shell form.** `rescue.is_wrapper` asks for
+`/shell-snapshots/` in the command line; Claude Code 2.1.358 also starts `bash -c eval "$__CLAUDE_CC_COMMAND_TEXT"`, so
+`rescue.py --busy` and `--waits` can miss a phase's long command and alert the owner for nothing. Fix: take
+`sessions.py`'s `is_shell`, with a test. **Trigger:** the next change of `rescue.py`, or a false idle alert.

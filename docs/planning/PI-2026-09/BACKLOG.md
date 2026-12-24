@@ -520,3 +520,9 @@ paused or removed, they wait with it:
 `/shell-snapshots/` in the command line; Claude Code 2.1.358 also starts `bash -c eval "$__CLAUDE_CC_COMMAND_TEXT"`, so
 `rescue.py --busy` and `--waits` can miss a phase's long command and alert the owner for nothing. Fix: take
 `sessions.py`'s `is_shell`, with a test. **Trigger:** the next change of `rescue.py`, or a false idle alert.
+
+**B-351 (24 Dec 2026, HARNESS-25's check): `autopilot.sh` asks whichever tmux server the caller is in.** A session on another
+server (the harness-UI and account b lanes) has `TMUX` set, so its `autopilot.sh status` says `NOT RUNNING`, and with an
+unseen `OOM_KILL` or `ANOMALY` its box check can mark the live phase `INTERRUPTED`. `answer.py` drops `TMUX` itself. Fix:
+`unset TMUX TMUX_PANE` at the top of `autopilot.sh`, replaced by `mv`, with a test. **Trigger:** the next change of
+`autopilot.sh`, or a false `NOT RUNNING`.

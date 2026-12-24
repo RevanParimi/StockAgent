@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "HARNESS-25",
-  "next_task": "HARNESS-25",
-  "next_phase": "HARNESS-25. First, if its done file is there: PR-032 (read the bench started 24 Dec 17:58, never start it again: its resume file) or HARNESS-33 (suite on 93ff40c4, queued by autopilot/runs/harness33-suite.sh, planting paused: no suite or browser until runs/harness33-suite.done is there; its resume file). Account b's lane: HARNESS-36, CLEAN-008, -26, -8. PAPER-3: look 25 Dec 07:30. Watches: SA-025-W1 from 24 Dec 17:00, SA-037-W1 after 25 Dec; SA-025 step C waits for the push. Detail: HANDOFF.md Now.",
+  "active_task": "HARNESS-28",
+  "next_task": "HARNESS-28",
+  "next_phase": "First the two finished runs: HARNESS-33 (suite on 93ff40c4 passed: merge; resume file) and PR-032 (its bench ended: read it, never start it again; resume file). Then HARNESS-28. Account b's lane: HARNESS-36, CLEAN-008, -26, -8. PAPER-3: look 25 Dec 07:30. Watches: SA-025-W1 from 24 Dec 17:00, SA-037-W1 after 25 Dec; SA-025 step C waits for the push. HARNESS-25's hook stays off until the owner's trial. Detail: HANDOFF.md Now.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -2919,12 +2919,12 @@
       "points": 3,
       "priority": "P2",
       "scope": "planned",
-      "status": "todo",
+      "status": "done",
       "origin": "The owner's inbox, 19 Dec 2026 (ideas from the Opensky review), filed by the evening triage (autopilot 1220-1830-p1).",
       "depends_on": [],
       "lane": "light",
       "review_lane": "light: a harness feature in the separate autopilot repository (no app code, no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check of the code",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/HARNESS-25.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
@@ -8121,6 +8121,7 @@
     {"date": "2026-12-24", "event": "HARNESS-33 built and Opus-checked (autopilot 1224-1545-p10, Sonnet 5.6, light); harness half pushed f93f8ae; StockAgent half on story/HARNESS-33 waits for proof and suite."},
     {"date": "2026-12-24", "event": "HARNESS-33 (autopilot 1224-1642-p11, Sonnet 5.6): proof passed (1 change proven); full suite on 39ef3d22 started 16:43 IST in the clean copy; merge on a pass."},
     {"date": "2026-12-24", "event": "HARNESS-33 (autopilot 1224-1754-p13, Sonnet 5.6): the suite on 39ef3d22 failed on a stale model.json alone; regenerated as 93ff40c4; proof and suite queued behind the paper's survivor check, which holds the lock."},
-    {"date": "2026-12-24", "event": "PR-032 (autopilot 1224-1757-p14, Opus 5.6): the lens bench PR-032-B1 started once in production, 17:58 IST, 20 stocks from 20 industries; a detached collector copies the rows; the outcome is not read yet."}
+    {"date": "2026-12-24", "event": "PR-032 (autopilot 1224-1757-p14, Opus 5.6): the lens bench PR-032-B1 started once in production, 17:58 IST, 20 stocks from 20 industries; a detached collector copies the rows; the outcome is not read yet."},
+    {"date": "2026-12-24", "event": "HARNESS-25 (autopilot 1224-1802-p15, Sonnet 5.6): done, light. A hook answers 'autopilot status' and 'push window' with no model; checked twice by Opus; switched off until the owner has seen an answer in the Claude app."}
   ]
 }

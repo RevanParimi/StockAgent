@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-24 (PR-032's bench runs; the paper's planting is paused for a suite)
+# Current handoff - 2026-12-24 (HARNESS-33's suite passed and PR-032's bench ended: take them up)
 
 ## Now
 
@@ -15,20 +15,16 @@
   nothing; `autopilot.sh seen` lifts a hold at once (the runner's part from its next start); a finished story holds no push.
 - **HARNESS-24 done** (24 Dec, light; [receipt](evidence/HARNESS-24.md)): from the next phase a hook says whether a test
   run, push or deploy really happened (`EFFECT CHECK:` lines).
-- **HARNESS-33 in progress** ([resume](evidence/HARNESS-33-resume.md)): its suite on `93ff40c4` is queued behind the
-  paper's survivor check by `autopilot/runs/harness33-suite.sh`, with the planting paused: **no suite or browser until
-  `autopilot/runs/harness33-suite.done` is there**; merge on a pass. **Next:** HARNESS-25. **Account b's lane** (your order, 24 Dec 10:10) has HARNESS-36,
-  CLEAN-008, HARNESS-26 and -8: leave them; with no line from it by 26 Dec 23:59, the undone go back to todo.
-- **PR-032 in progress** ([resume](evidence/PR-032-resume.md)): its bench runs in production since 24 Dec 17:58, once (it spends:
-  **never start it again**); read it when `autopilot/runs/pr032-bench.done` is there. The lenses stay off until your word.
+- **HARNESS-33 in progress** ([resume](evidence/HARNESS-33-resume.md)): its suite on `93ff40c4` **passed** (24 Dec 19:07);
+  the next phase merges it. **Account b's lane** (your order, 24 Dec 10:10) has HARNESS-36, CLEAN-008, HARNESS-26 and -8:
+  leave them; with no line from it by 26 Dec 23:59, the undone go back to todo.
+- **HARNESS-25 done, switched off** (24 Dec, light; [receipt](evidence/HARNESS-25.md)): a script answers `autopilot status`
+  and `push window` with no model. Do not run `answer.py on` before your trial (Waits for you). **Next:** HARNESS-28.
+- **PR-032 in progress** ([resume](evidence/PR-032-resume.md)): its bench ran in production 24 Dec, once (it spends:
+  **never start it again**); it has ended (`autopilot/runs/pr032-bench.done`): the next phase reads it. Lenses stay off
+  until your word.
 - **SA-025 done** (24 Dec, light; [receipt](evidence/SA-025-implementation.md)): every model, search and market-data request is one row, and
   `scripts/ops/run_cost.py` reads one run's requests and cost. Steps A, B are live; C waits for the push. Watch `SA-025-W1` (24 Dec 17:00 on).
-- **SA-037 accepted** (23 Dec; [review](evidence/SA-037-review.md)), merged as `37b004ed`: a critical job missed while
-  the app was away runs once if not too late, else you are told; one that was cut is never repeated. Watch `SA-037-W1`.
-- **SA-029 accepted** (23 Dec; [review](evidence/SA-029-review.md)), merged as `82d04d7c`: if the worker that runs the jobs
-  dies, the other takes over in about 5 seconds and you are told. Watches `SA-029-W1` (after the deploy), `SA-029-W2`.
-- **MODEL-1 accepted** (23 Dec; [review](evidence/MODEL-1-review.md)), merged as `0dbd8644`: the chat, pre-open check, brief,
-  purchase sentence and filings move to 1214; the analyst, verdict and bulk stay. Watch `MODEL-1-W1` (30 Dec).
 - **Pushed 24 Dec 06:08** up to `00999d5` (CI green); later commits wait.
 - **PR-028 accepted** (a loss limit for the whole book, **off**; watches `PR-028-W1` 27 Dec, `PR-028-R1` 8 weeks; before you
   switch it on: a stopped book's idle cash still goes into the index fund).
@@ -61,6 +57,8 @@
 
 ## Waits for you
 
+- **Script answers (HARNESS-25), a minute in the Claude app:** say "switch on the script answers", then type `push window`.
+  An answer appears: done. Nothing: say "switch them off". Silence keeps them off.
 - **PR-025** (two runs must agree before a buy) can start: MODEL-1 is done. Say "start PR-025"; silence leaves it paused.
 - **[TOKEN-1](evidence/TOKEN-1.md)** (done): open the status page once on your phone,
   `<code-server address>/proxy/8766/` (guide 12-W, `TOKEN-1-E1`).

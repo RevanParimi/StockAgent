@@ -274,7 +274,7 @@ def stubbed_world(monkeypatch):
 
 class TestDryRun:
     def test_one_stock_through_the_four_arms(self, stubbed_world, monkeypatch):
-        monkeypatch.setattr(L, "lenses_enabled", lambda: False)   # production's setting
+        monkeypatch.setattr(L, "lenses_enabled", lambda: False)   # the bench switches per arm
         row = B.bench_stock("ACME", orchestrator=_Orchestrator(), analyst_cls=_Analyst,
                             lens_set=LENSES)
         assert row["lens"] == "steel" and row["industry"] == "Steel"

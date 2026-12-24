@@ -125,7 +125,7 @@ no split, bonus or demerger; discovery reads them through the price view (FIX-03
   any one-row frame does it. It is in FIX-038 **[M, C]**.
 - **The 2 empty fundamentals** were `TVSMOTORS`, asked of Yahoo as `TVSMOTORS.NS` although the
   registry says `TVSMOTOR.NS` (B-114) **[M, C]**.
-- **Industry lenses** are on since 24 Dec 2026 (`lenses.enabled: true`); the counts above were
+- **Industry lenses** are on (`lenses.enabled: true`, switched in the code 24 Dec 2026); the counts above were
   read with them off **[C]**.
 
 ### 1.3 Identity

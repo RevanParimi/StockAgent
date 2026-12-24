@@ -618,7 +618,7 @@ lenses:
   # word the four web searches from the stock's industry lens
   # (config/lenses/<id>.yaml, picked by its Yahoo industry label) and tell the
   # analyst the industry above the bundle. Off: every query is today's. The
-  # four sector paths never read a lens. On since 24 Dec 2026 at the owner's
+  # four sector paths never read a lens. Switched on 24 Dec 2026 at the owner's
   # word, after the review and the bench (scripts/lenses/bench.py).
   enabled: true
 

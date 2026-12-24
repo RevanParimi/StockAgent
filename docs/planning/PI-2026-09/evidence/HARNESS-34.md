@@ -51,4 +51,9 @@ gone. Its fourth (a fresh copy every 5 minutes while closed) is B-349. The last 
 
 ## Tests and proof
 
-TESTS_AND_PROOF
+- Full suite through the guard, 24 Dec 12:23-13:02 IST, on the committed app code: 11,467 passed, 5 skipped, 1 xfailed; browser 62.
+- Runner: all 1,244 tests once (one protocol sentence restored after), then, after the last fixes, the seven files that cover
+  pushing: 209 passed. `test_harness34` against the runner without the change: 16 failed, 3 passed.
+- `autopilot.sh proof`: `proven  HARNESS-34: fails without the change (1 failed), passes with it (89 passed)`.
+- Guards: handoff size, resume, watches, deletions, broad except, KT docs: OK. Not pushed by the phase (the runner's job).
+- To go live: restart the autopilot (`stop autopilot`, `start autopilot`); `flags/push_held` removed by hand after the commit.

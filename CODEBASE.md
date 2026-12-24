@@ -319,6 +319,7 @@ StockAgent-main/
 │                                  #  scripts/ config.yaml config/ prototypes → anything outside
 │                                  #  its COPY set is dead in prod by construction
 ├── docker-compose.yml
+├── harness.toml                   # The autopilot's settings for this product: paths, tracker, suite, push window
 ├── pyproject.toml
 ├── .github/workflows/ci.yml       # CI: tests, guards and browser suite on Linux 3.11
 ├── requirements-test.txt          # Pinned test-only tools

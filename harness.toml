@@ -1,0 +1,30 @@
+# StockAgent's settings for the harness (HARNESS-10). The autopilot does not start without this file on main:
+# the runner reads it as committed on main; prepush-suite.sh reads it from the commit it tests.
+# Every setting is required and no other is accepted. Each value is the one the runner had fixed in its code.
+
+[product]
+name = "stockagent"
+timezone = "Asia/Kolkata"
+
+[paths]
+workspace = "/home/coder/project"                  # claude --add-dir
+state = "/home/coder/project/autopilot"            # runs/, flags/, the runner's log; the harness's own folder for now
+owner_log = "/home/coder/project/SESSION_LOG.md"
+push_copy = "~/autopilot-push/StockAgent"          # HARNESS-16: the runner's clean copy of main
+push_links = [".stockai"]                          # node_modules beside each package.json is linked anyway
+python = ".stockai/bin/python"
+
+[tracker]
+file = "docs/planning/PI-2026-09/STATE.json"       # changes with the PI
+
+[suite]
+command = [".stockai/bin/python", "scripts/ci/guarded_suite.py"]   # the memory guard; never bare pytest
+log = "analysis_data/test-guard/guard.log"         # passed as --log <checkout>/<log>
+timeout_s = 5700                                   # the backstop behind the guard's own 5,400 s
+
+[push]
+window = "00:10-06:20"                             # the old window, until HARNESS-34 builds CLAUDE.md section 3's
+never_day_of_month = [1]
+blackout = ["Mon 03:00-04:00"]                     # the 03:30 ledger cleanup
+docs_alone_from = "04:45"                          # HARNESS-30
+hold_story = "OPS-002"                             # owner, 26 Nov 2026

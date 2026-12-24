@@ -14,7 +14,8 @@ It prints one line, open and until when, or closed, why, and when it next opens,
 open, 1 when closed, 2 for an --at it cannot read. The clock is read as UTC and turned into IST
 here, so a box whose `date` prints UTC under an IST label cannot mislead it. Standard library only
 and no file beside it, so it also runs from its text alone (`python3 -I -c`). The autopilot's
-runner keeps its own coded window (autopilot.sh `in_window`); a change to the rule goes into both.
+runner reads its copy of the rule from `[push]` in `harness.toml` (HARNESS-10); a change to the
+rule goes into both.
 """
 from __future__ import annotations
 

@@ -8,8 +8,8 @@
   wait for the lock, and remove the file after.
 - **HARNESS-31 is in** (24 Dec; [receipt](evidence/HARNESS-31.md)): `autopilot.sh suite start|result` tests a commit in a
   clean copy. **Until the autopilot is restarted** no `suite start` from 23:20 to 06:20, and `suite status` before a test.
-- **HARNESS-34 in progress**, uncommitted on main ([resume](evidence/HARNESS-34-resume.md)). The old window
-  00:10-06:20 still holds, whatever the brief's window line now says.
+- **HARNESS-34 built and tested, uncommitted** ([resume](evidence/HARNESS-34-resume.md)): suite, Opus check and
+  proof owed. The old window 00:10-06:20 still holds, whatever the brief says.
 - **Next:** HARNESS-34, 35, 33, 24, PR-032, HARNESS-25. **Account b's lane** (your order, 24 Dec 10:10) has HARNESS-36,
   CLEAN-008, HARNESS-26 and -8: leave them; with no line from it by 26 Dec 23:59, the undone go back to todo.
 - **SA-025 done** (24 Dec, light; [receipt](evidence/SA-025-implementation.md)): every model, search and market-data request is one row, and

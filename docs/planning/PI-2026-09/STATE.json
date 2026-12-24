@@ -10,7 +10,7 @@
   },
   "active_task": "HARNESS-34",
   "next_task": "HARNESS-34",
-  "next_phase": "HARNESS-34 in progress: half built, uncommitted on main (push_window.py, its new test). Read evidence/HARNESS-34-resume.md. Opus check, suite, proof owed; the old window 00:10-06:20 holds. PAPER-3 planting runs alone: look 25 Dec 07:30 or planting.done; pause it before a suite. Then HARNESS-35, 33, 24, PR-032, HARNESS-25. HARNESS-36, CLEAN-008, -26, -8 are account b's lane. SA-037-W1 is due; SA-025 step C waits for the push.",
+  "next_phase": "HARNESS-34 in progress: built and tested, uncommitted on main and in agent-harness. Read evidence/HARNESS-34-resume.md. Owed: map, full suite, Opus check, proof, commits; the old window 00:10-06:20 holds until the runner restarts. PAPER-3 planting runs alone (look 25 Dec 07:30 or planting.done): pause it before a suite. Then HARNESS-35, 33, 24, PR-032, HARNESS-25. HARNESS-36, CLEAN-008, -26, -8 are account b's lane. SA-037-W1 is due; SA-025 step C waits for the push.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {

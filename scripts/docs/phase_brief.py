@@ -305,7 +305,7 @@ def sessions_part(autopilot: Path) -> str | None:
                      "--workspace", str(autopilot.parent.parent)], 20)
     if code != 0:
         return clip(f"== other Claude sessions: UNREADABLE (exit {code}), see autopilot.sh status: {out}", 300)
-    return clip_lines(out, SESSIONS_BYTES, "… more: autopilot.sh status")
+    return clip_lines(out, SESSIONS_BYTES, "… more: python3 -I ../autopilot/sessions.py --brief")
 
 
 def git_part(root: Path, handoff: str | None, now: datetime) -> str:

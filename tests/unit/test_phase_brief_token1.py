@@ -303,7 +303,7 @@ def test_the_brief_shows_the_other_sessions_where_the_autopilot_lists_them(tmp_p
     text = brief.build(root, autopilot, now)[1]
     assert f"== other Claude sessions from {tmp_path}" in text
     assert "working · Lane 2 · task SA-031" in text
-    assert "… more: autopilot.sh status" in text and "another one 199" not in text
+    assert "… more: python3 -I ../autopilot/sessions.py --brief" in text and "another one 199" not in text
     assert len(text.encode("utf-8")) < 6 * 1024
 
 

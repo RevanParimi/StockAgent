@@ -6638,7 +6638,7 @@
          "text": "scripts/lenses/coverage_report.py and bench.py ─► the owner's production reads"
         }
        ],
-       "text": "Industry lenses (general path only; lenses.enabled, default off)"
+       "text": "Industry lenses (general path only; lenses.enabled, default on)"
       }
      ],
      "name": "Sector data bundle",
@@ -12435,8 +12435,8 @@
   ]
  },
  "stamp": {
-  "commit": "39ef3d22f0f34c2ab360d9220c083b5a48504752",
-  "uncommitted_code": false
+  "commit": "7f6128659d892351dff4456805bf4ce48d09b284",
+  "uncommitted_code": true
  },
  "stores": [
   {
@@ -13512,7 +13512,7 @@
    "key": "ipo.gmp_enabled"
   },
   {
-   "default": false,
+   "default": true,
    "default_source": "config.yaml",
    "env": null,
    "key": "lenses.enabled"

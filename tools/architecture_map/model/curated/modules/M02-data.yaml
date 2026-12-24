@@ -82,7 +82,7 @@ submodules:
           failed:<ErrorType> ............. the fetcher raised; text = "unavailable"
           unverified ..................... plain text came back with no proof
         > capped per section and in total ─► to_prompt_text() for the analyst
-      Industry lenses (general path only; lenses.enabled, default off)
+      Industry lenses (general path only; lenses.enabled, default on)
         ? the graph is "generic" and the setting is on
           ! no ─► every query is today's; the four sector paths never read a lens
           yes ─► the stock's Yahoo industry, from the one peer choice the bundle makes

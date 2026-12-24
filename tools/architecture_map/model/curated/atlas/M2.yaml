@@ -207,7 +207,7 @@ asked:
     q: What are industry lenses, and are they on?
     passages:
       - {text: "Files that word the searches for one industry and tell the analyst its key measures. Only the general path reads them, and only when the setting is on.", source: "lenses.py::LensSet · lenses.enabled"}
-      - {text: "The repository's default is off.", source: "lenses.enabled"}
+      - {text: "The repository's default is on.", source: "lenses.enabled"}
   - id: bundle-dossier-cut
     at: M2.2
     q: Does the analyst see everything the learning loop knows about a company?

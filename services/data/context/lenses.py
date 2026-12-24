@@ -28,7 +28,7 @@ peers step's profile, so no extra lookup):
 - no label -> `kind` "none": today's general-path wording.
 
 **The general path only.** The bundle builder asks for a lens when the graph
-is "generic" and `lenses.enabled` is true (default false). The four sector
+is "generic" and `lenses.enabled` is true (config.yaml: true). The four sector
 paths never read one. What a choice changes (`None` = today's wording):
 
 | Search          | lens                      | default                    | none          |
@@ -314,7 +314,7 @@ _memo_lock = threading.Lock()
 
 
 def lenses_enabled() -> bool:
-    """`lenses.enabled` in config.yaml (default false: today's wording)."""
+    """`lenses.enabled` in config.yaml (absent or unreadable: off, today's wording)."""
     try:
         from backend.shared.config.settings.loader import cfg
         return bool(cfg("lenses.enabled", fallback=False))

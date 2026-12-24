@@ -51,12 +51,14 @@ submodules:
     code: ["core/intelligence/rl/eval/scorecard.py::build_scorecard"]
     config: [rl.scorecard_enabled, rl.learning_diagnostics_enabled]
     logic: |
-      1st of the month 02:00 ─► the auditor's money section for the record to date,
-      | emailed to the owner. With rl.learning_diagnostics_enabled (off), also
-      | built from the feedback logs, in the same email:
-      | scorecard: direction accuracy, Brier score, coverage vs simple baselines
-      | (persistence, always-up): the "baseline duel"
-      | learning-evidence report (did the learned weights beat the base weights?)
+      1st of the month 02:00 ─► the auditor's money section for the record to date
+        ? rl.learning_diagnostics_enabled
+          off (as shipped) ─► nothing more is built
+          on ─► the previous month's scorecard too, from the feedback logs:
+          | direction accuracy, Brier score, coverage vs simple baselines
+          | (persistence, always-up): the "baseline duel"; and the learning-evidence
+          | report (did the learned weights beat the base weights?)
+        > one email to the owner
       Three reports run by hand (read only): missed risers (hindsight), whether
       | the screen's cut chooses, graded forward from each stored screen, and the
       | attribution by stage (universe, screen, deep dive, conviction, book)

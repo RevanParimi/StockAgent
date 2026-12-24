@@ -10906,8 +10906,28 @@
      "id": "M11.2",
      "logic": [
       {
-       "children": [],
-       "text": "1st of the month 02:00 ─► the auditor's money section for the record to date,\nemailed to the owner. With rl.learning_diagnostics_enabled (off), also\nbuilt from the feedback logs, in the same email:\nscorecard: direction accuracy, Brier score, coverage vs simple baselines\n(persistence, always-up): the \"baseline duel\"\nlearning-evidence report (did the learned weights beat the base weights?)"
+       "children": [
+        {
+         "children": [
+          {
+           "children": [],
+           "text": "off (as shipped) ─► nothing more is built"
+          },
+          {
+           "children": [],
+           "text": "on ─► the previous month's scorecard too, from the feedback logs:\ndirection accuracy, Brier score, coverage vs simple baselines\n(persistence, always-up): the \"baseline duel\"; and the learning-evidence\nreport (did the learned weights beat the base weights?)"
+          }
+         ],
+         "kind": "decision",
+         "text": "rl.learning_diagnostics_enabled"
+        },
+        {
+         "children": [],
+         "text": "one email to the owner",
+         "then": true
+        }
+       ],
+       "text": "1st of the month 02:00 ─► the auditor's money section for the record to date"
       },
       {
        "children": [],
@@ -12427,8 +12447,8 @@
   ]
  },
  "stamp": {
-  "commit": "36c944088287c064b354d40b2c0937e354bd1ffc",
-  "uncommitted_code": true
+  "commit": "c74c935dfe793bb27408ed482eb73a0a89684db5",
+  "uncommitted_code": false
  },
  "stores": [
   {

@@ -3249,6 +3249,13 @@
       "fields": {
         "sequencing_note": "After HARNESS-32 (same files: autopilot.sh, protocol.md). Card: /home/coder/project/devops-product/docs/RULES-CHECK.md parts A (P1), B and C (P2). D waits for figures and the owner; E stays. CLAUDE.md's part is done. HARNESS-32's check: config.py refuses an empty hold_story (evidence/HARNESS-32.md)."
       }
+    },
+    {
+      "id": "HARNESS-24",
+      "moved": "2026-12-24",
+      "fields": {
+        "sequencing_note": "Built and checked by a third session (owner, 24 Dec 04:20): merge only. Code: agent-harness branch chain/harness-24, on chain/harness. Read devops-product/harness-24/MERGE.md, notes/ and out/; finish what is open; merge as MERGE.md says; run the harness tests; record; remove the worktree harness-24/app. When merging, note minutes to settle, extra suites and faults found only when combined (HARNESS-36 stage 0). HARNESS-32's check: its PreToolUse entry would reach the paper's review sessions through bench_run.make_settings; filter it there or hold the switch-on while the main run goes (evidence/HARNESS-32.md)."
+      }
     }
   ]
 }

@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "HARNESS-24",
-  "next_task": "HARNESS-24",
-  "next_phase": "HARNESS-33: suite on 39ef3d22 runs in the clean copy: no test or proof until it ends; on `suite result 39ef3d22` exit 0, its resume file's merge steps. Then HARNESS-24 (merge only), PR-032, HARNESS-25. Account b's lane: HARNESS-36, CLEAN-008, -26, -8. PAPER-3: look 25 Dec 07:30. Watches: SA-025-W1 from 24 Dec 17:00, SA-037-W1 after 25 Dec; SA-025 step C waits for the push. Detail: HANDOFF.md Now.",
+  "active_task": "HARNESS-33",
+  "next_task": "HARNESS-33",
+  "next_phase": "HARNESS-33: its suite on 39ef3d22 failed on a stale model.json: regenerate on story/HARNESS-33 and run again (its resume file). Then PR-032, HARNESS-25. Account b's lane: HARNESS-36, CLEAN-008, -26, -8. PAPER-3: look 25 Dec 07:30. Watches: SA-025-W1 from 24 Dec 17:00, SA-037-W1 after 25 Dec; SA-025 step C waits for the push. Detail: HANDOFF.md Now.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -2734,22 +2734,17 @@
       "points": 3,
       "priority": "P2",
       "scope": "planned",
-      "status": "todo",
+      "status": "done",
       "origin": "The owner's inbox, 19 Dec 2026 (ideas from the Opensky review), filed by the evening triage (autopilot 1220-1830-p1).",
-      "depends_on": [
-        "HARNESS-32"
-      ],
+      "depends_on": ["HARNESS-32"],
       "lane": "light",
       "review_lane": "light: a harness feature in the separate autopilot repository (no app code, no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check of the code",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/HARNESS-24.md",
       "review_receipt": null,
       "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_applicable",
-        "evidence": "Box tooling; nothing deploys."
-      },
+      "production_verification": {"status": "not_applicable", "evidence": "Box tooling; nothing deploys."},
       "blocked_reason": null,
-      "sequencing_note": "Built and checked by a third session (owner, 24 Dec 04:20): merge only. Code: agent-harness branch chain/harness-24, on chain/harness. Read devops-product/harness-24/MERGE.md, notes/ and out/; finish what is open; merge as MERGE.md says; run the harness tests; record; remove the worktree harness-24/app. When merging, note minutes to settle, extra suites and faults found only when combined (HARNESS-36 stage 0). HARNESS-32's check: its PreToolUse entry would reach the paper's review sessions through bench_run.make_settings; filter it there or hold the switch-on while the main run goes (evidence/HARNESS-32.md)."
+      "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
     {
       "id": "MODEL-1",

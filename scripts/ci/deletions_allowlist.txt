@@ -51,6 +51,7 @@ services/data/stores/user_store.py | delete_user | sql-delete:users | 1 | privac
 # -- temporary and half-written files ------------------------------------------
 core/intelligence/rl/stores/ledger_propagator.py | _save_cold_store | unlink | 1 | temp | the half-written .tmp file after a failed write
 core/intelligence/rl/stores/prediction_store.py | PredictionStore._write_json | unlink | 1 | temp | the half-written .tmp file after a failed write
+core/ops/background_owner.py | manual_run | unlink | 1 | temp | the mark of a hand-started run, removed when the run ends
 core/intelligence/rl/stores/store_migration.py | _remove_empty_dir | rmdir | 1 | temp | an empty folder a read created; rmdir refuses a folder holding any file
 core/portfolio/store.py | PortfolioStore._write_json | unlink | 1 | temp | the half-written .tmp file after a failed write
 core/utils/atomic_io.py | atomic_write_text | unlink | 1 | temp | the half-written temporary file after a failed write

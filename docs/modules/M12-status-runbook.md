@@ -83,7 +83,7 @@ Until `OPS_READ_TOKEN` is set, only the owner's own session can read the route.
 1. Make a token: `python -c "import secrets; print(secrets.token_urlsafe(32))"`. Never reuse
    `SCHEDULER_KEY`, which can start jobs; the app refuses that, and any token under 16 characters.
 2. Railway → project **carefree-renewal** → **production** → **StockAgent** → **Variables** → add
-   `OPS_READ_TOKEN`. **Railway redeploys**, so do it in the push window (00:10 to 06:20 IST).
+   `OPS_READ_TOKEN`. **Railway redeploys**, so do it in a push window ([when to push](#when-to-push)).
 3. Put the same value, with `OPS_BASE_URL`, in the environment of whoever asks. Never in the
    repository, a chat or a log.
 4. At Healthchecks.io, add the check `ops_status_green` ([the witness's runbook](M12-witness-runbook.md),
@@ -146,19 +146,26 @@ end; it does not save a running job, which a stop cuts at once. **Never raise th
 
 ### When to push
 
-A deploy stops the app for some minutes; one took about 27. The catch-up makes a job late, not safe: **a job that runs when the
-stop comes is cut, and is not repeated.** So push when no job is running or about to start:
+A push redeploys the app, and the new version takes over 11 to 15 minutes later. The catch-up makes a job late, not
+safe: **a job that runs when the stop comes is cut, and is not repeated.** So push only when no job runs and none is
+due in the next 40 minutes.
 
-| When (IST) | Push? |
+`python scripts/ci/push_window.py` says whether that holds now, and `--live` also asks the running app for a job
+that runs, a job due in 40 minutes by its own timetable, or a run started by hand (a review or backfill, a forecast,
+the advisor, discovery, the brief, the weekly review, the audit backfill, a new stock's forecast, the start-up
+self-heal; an analysis a user asks for is not marked). The autopilot asks both before it pushes, and pushes once in a window. The script
+works the windows out from the app's job timetable, so a moved job moves them. As the timetable stands (IST):
+
+| Day | Push |
 |---|---|
-| 00:10 to 06:20 | **yes**, but not on the 1st of the month, and on a Monday not 03:00 to 04:00 |
-| 06:20 to 09:30 | no: watchdog 06:30, IPO 08:00, pre-open check 08:45, brief 08:50 |
-| 09:30 to 16:00 on a weekday | only at the owner's word: no critical job is due, but the market is open |
-| 16:00 to 22:30 | no: the 16:30 review, which trades, IPO 17:45 and 19:00, prices 19:00, the guest book 20:00 |
-| 22:30 to 00:10 | no: backup 23:30, audit 23:45. They work on the day they run, so they are not caught up after midnight |
-| Saturday 09:30 to 17:00, Sunday 17:30 to 21:00 | no: the discovery run; the weekly review and the watch report |
+| Monday to Friday | 00:10-05:45, 09:05-11:20, 12:05-14:20, 20:10-22:20 |
+| Saturday | 00:10-05:45, 08:05-09:20, 14:10-17:05, 20:10-22:20 |
+| Sunday | 00:10-05:45, 08:05-17:05, 20:10-22:20 |
+| Monday, besides | not 02:50-03:40 (the ledger cleanup) |
+| The 1st of the month | only from 12:05 (the scorecard and the monthly forecast) |
 
-`python scripts/ci/push_window.py` says whether it is open now. What a missed job does: [M1](M1-platform.md), section 5.
+On a weekday the time before the 16:30 review is held closed, so that a bad deploy can be put right before it trades.
+What a missed job does: [M1](M1-platform.md), section 5.
 
 ## Where it lives
 
@@ -167,6 +174,7 @@ stop comes is cut, and is not repeated.** So push when no job is running or abou
 | The report and its colours | `core/ops/status.py` |
 | What happens to a job that was missed | `services/scheduler/python/catch_up.py`; settings `scheduler.catch_up` |
 | Who runs the jobs, and the record it is read from | `core/ops/background_owner.py`, `data/ops/background_owner.json` |
+| The mark a run started by hand keeps while it goes, read before a push | `core/ops/background_owner.py`, `data/ops/manual_runs/` |
 | The route, its 10-second copy and its limit of 30 calls a minute | `services/api/routes/ops_api.py` |
 | Who may read it | `services/api/auth.py`, `require_status_reader` |
 | The command | `scripts/ops/fetch_status.py` |

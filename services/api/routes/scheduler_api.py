@@ -33,6 +33,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
 
 from services.api.auth import require_owner
 
+from core.ops.background_owner import manual_run
 from core.portfolio.pipeline import run_post_review_pipeline
 from core.portfolio.promotion import due_for_review
 
@@ -238,48 +239,50 @@ def _review_outcomes(results: object) -> dict:
 
 # Async wrappers for BackgroundTasks
 async def _forecast_task(tickers: list[dict]) -> None:
-    results = await asyncio.to_thread(_run_forecasts, tickers)
+    with manual_run("forecast"):
+        results = await asyncio.to_thread(_run_forecasts, tickers)
     ok = sum(1 for r in results if r["status"] == "ok")
     logger.info("[scheduler_api] Forecast task complete: %d/%d ok", ok, len(results))
 
 
 async def _review_task(tickers: list[dict], dates: list[date], skip_existing: bool = False,
                        trigger: str = "manual run") -> None:
-    from core.intelligence.rl.workflows import review_outcomes as ro
-    started_at = datetime.now(timezone.utc).isoformat()
-    results = await asyncio.to_thread(_run_reviews, tickers, dates, skip_existing)
-    completed = sum(1 for r in results if r.get("status") == "completed")
-    logger.info(
-        "[scheduler_api] Review task complete: %d completed across %d ticker-date pairs",
-        completed, len(results),
-    )
-    # Compass Phase A: advisor + digest run EVENT-TRIGGERED on review completion
-    # (never clock-scheduled — at 40 tickers the review runs ~80 min). Non-fatal:
-    # a pipeline failure must never mark the reviews themselves as failed.
-    pipeline, pipeline_error, shortfall = "failed", "", ""
-    try:
-        summary = await asyncio.to_thread(run_post_review_pipeline, dates[-1])
-        logger.info("[scheduler_api] Post-review portfolio pipeline: %s", summary)
-        pipeline = ro.pipeline_status(summary)
-        shortfall = ro.pipeline_shortfall(summary)
-        if pipeline == "malformed":
-            pipeline_error = f"malformed result: {str(summary)[:200]}"
-    except Exception as exc:
-        pipeline_error = str(exc)[:300]
-        logger.error(
-            "[scheduler_api] Post-review portfolio pipeline failed (non-fatal): %s",
-            exc, exc_info=True,
+    with manual_run("review"):             # the reviews and the pipeline after them
+        from core.intelligence.rl.workflows import review_outcomes as ro
+        started_at = datetime.now(timezone.utc).isoformat()
+        results = await asyncio.to_thread(_run_reviews, tickers, dates, skip_existing)
+        completed = sum(1 for r in results if r.get("status") == "completed")
+        logger.info(
+            "[scheduler_api] Review task complete: %d completed across %d ticker-date pairs",
+            completed, len(results),
         )
-    # SA-036 step D: the manual run is recorded as rl_daily_review runs, one
-    # per date it reviewed, merged into the day's record (review_runs).
-    try:
-        from services.scheduler.python.review_runs import record_manual_reviews
-        await asyncio.to_thread(
-            record_manual_reviews, trigger, started_at, _review_outcomes(results),
-            pipeline_date=dates[-1].isoformat(), pipeline=pipeline,
-            pipeline_error=pipeline_error, pipeline_shortfall=shortfall)
-    except Exception as exc:
-        logger.warning("[scheduler_api] manual review run not recorded (non-fatal): %s", exc)
+        # Compass Phase A: advisor + digest run EVENT-TRIGGERED on review completion
+        # (never clock-scheduled — at 40 tickers the review runs ~80 min). Non-fatal:
+        # a pipeline failure must never mark the reviews themselves as failed.
+        pipeline, pipeline_error, shortfall = "failed", "", ""
+        try:
+            summary = await asyncio.to_thread(run_post_review_pipeline, dates[-1])
+            logger.info("[scheduler_api] Post-review portfolio pipeline: %s", summary)
+            pipeline = ro.pipeline_status(summary)
+            shortfall = ro.pipeline_shortfall(summary)
+            if pipeline == "malformed":
+                pipeline_error = f"malformed result: {str(summary)[:200]}"
+        except Exception as exc:
+            pipeline_error = str(exc)[:300]
+            logger.error(
+                "[scheduler_api] Post-review portfolio pipeline failed (non-fatal): %s",
+                exc, exc_info=True,
+            )
+        # SA-036 step D: the manual run is recorded as rl_daily_review runs, one
+        # per date it reviewed, merged into the day's record (review_runs).
+        try:
+            from services.scheduler.python.review_runs import record_manual_reviews
+            await asyncio.to_thread(
+                record_manual_reviews, trigger, started_at, _review_outcomes(results),
+                pipeline_date=dates[-1].isoformat(), pipeline=pipeline,
+                pipeline_error=pipeline_error, pipeline_shortfall=shortfall)
+        except Exception as exc:
+            logger.warning("[scheduler_api] manual review run not recorded (non-fatal): %s", exc)
 
 
 # ---------------------------------------------------------------------------

@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "HARNESS-34",
-  "next_task": "HARNESS-34",
-  "next_phase": "HARNESS-34 in progress: built and tested, uncommitted on main and in agent-harness. Read evidence/HARNESS-34-resume.md. Owed: map, full suite, Opus check, proof, commits; the old window 00:10-06:20 holds until the runner restarts. PAPER-3 planting runs alone (look 25 Dec 07:30 or planting.done): pause it before a suite. Then HARNESS-35, 33, 24, PR-032, HARNESS-25. HARNESS-36, CLEAN-008, -26, -8 are account b's lane. SA-037-W1 is due; SA-025 step C waits for the push.",
+  "active_task": "HARNESS-35",
+  "next_task": "HARNESS-35",
+  "next_phase": "HARNESS-34 done (push in any job-free window; live from the autopilot's next start, 00:10-06:20 until then). Next HARNESS-35, then 33, 24, PR-032, HARNESS-25. HARNESS-36, CLEAN-008, -26, -8 are account b's lane. PAPER-3 planting runs alone (look 25 Dec 07:30 or planting.done): pause it before a suite, remove the pause after. SA-037-W1 is due; SA-025 step C waits for the push. HANDOFF 'Now'.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -359,6 +359,14 @@
       "check": "Rollout first (evidence/SA-041-implementation.md, 'Rollout'): a random token of 32 or more characters as OPS_READ_TOKEN in Railway (a variable change redeploys, so in a push window) and in this box's environment, never in the repository or a record; the check ops_status_green made at Healthchecks.io through its API (cron 30 6 * * *, Asia/Kolkata, grace 1 h) before the first ping. Then read-only: (a) scripts/ops/fetch_status.py with OPS_BASE_URL and the token prints a report whose deploy id and commit are Railway's latest deploy, and exits 0, 1 or 2 by its verdict; each AMBER or RED line is true against GET /scheduler/status or the logs; (b) a wrong token exits 3 with 'HTTP 401'; (c) the next 06:30 watchdog logs '[Scheduler] ops status: <verdict>', and ops_status_green has a ping that morning unless the verdict was RED. Pass: (a) to (c), and no line of the report holds a user id, an email, a prompt or a log message. Fail: a FIX card; rollback is unsetting OPS_READ_TOKEN, or ops.status_enabled: false.",
       "trigger": "The first continue after the deploy that carries SA-041; setting the variable and making the check are covered by the owner's beta grant of 9 Dec (CLAUDE.md section 9), the reads by the standing word of 28 Nov.",
       "record_in": "docs/planning/PI-2026-09/evidence/SA-041-review.md (a 'Production' section) and STATE/HANDOFF"
+    },
+    {
+      "id": "HARNESS-34-W1",
+      "story": "HARNESS-34",
+      "due_ist": "after the autopilot's restart and its first push by the check: from Fri 25 Dec 2026; deadline Thu 31 Dec 2026",
+      "status": "pending",
+      "check": "Read /home/coder/project/autopilot's log for the runner's first 'pushed N commit(s)' line after its restart, then production read-only: job_runs (or /health and the ops record) from that push to 30 minutes after. Pass: the push fell in a window push_window.py --at calls open, no job was cut or missed at the switch-over, and the probe gave no 'job timetable cannot be read'. Fail: a cut or missed job, or a window that opened and no push went for 24 h with commits waiting: a FIX story.",
+      "record_in": "docs/planning/PI-2026-09/evidence/HARNESS-34.md (a 'Production' section) and STATE"
     },
     {
       "id": "SA-034-W1",
@@ -2635,22 +2643,17 @@
       "points": 3,
       "priority": "P1",
       "scope": "planned",
-      "status": "in_progress",
+      "status": "done",
       "origin": "The owner's inbox, 24 Dec 2026 05:05 IST: \"Yes\" to replacing the night-only push rule with job-free windows.",
-      "depends_on": [
-        "HARNESS-32"
-      ],
-      "sequencing_note": "Right after HARNESS-32, beside HARNESS-35. Card: /home/coder/project/devops-product/docs/RULES-CHECK.md part F (windows, figures, what to build; both repositories). Until it is live the old window holds; when live, remove the 'Until the task that builds this' sentence from CLAUDE.md section 3. PAPER-3's planting holds the suite lock 06:20-23:00: a daytime window must pause it (planting.pause). HARNESS-32's check: config.py refuses unknown and missing settings; read both formats for a while (evidence/HARNESS-32.md).",
+      "depends_on": ["HARNESS-32"],
       "lane": "light",
       "review_lane": "light: operations and tooling (no buy, sell, size, grade, ledger or access change)",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/HARNESS-34.md",
       "review_receipt": null,
       "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_applicable",
-        "evidence": "Box tooling or documents; nothing deploys."
-      },
-      "blocked_reason": null
+      "production_verification": {"status": "pending", "evidence": "watch HARNESS-34-W1"},
+      "blocked_reason": null,
+      "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
     {
       "id": "HARNESS-35",
@@ -7336,6 +7339,10 @@
     }
   ],
   "history": [
+    {
+      "date": "2026-12-24",
+      "event": "HARNESS-34 done (autopilot 1224-1051-p5, 1224-1058-p6 and 1224-1140-p7, Sonnet 5.6, light): one push rule in scripts/ci/push_window.py, asked by the runner of the running app; Opus check, 8 findings fixed; live at the autopilot's next start. Watch HARNESS-34-W1."
+    },
     {"date": "2026-12-24", "event": "PAPER-3 (autopilot 1224-0703-p2, Sonnet 5.6): the planting driver got its main run (--main, keep; a plant in the guard is run by the unplanted guard) and runs in the background; next look 25 Dec 07:30. PR-044's change-list line added (B-338). Inbox line filed as CLEAN-008."},
     {"date": "2026-12-24", "event": "UI-1 (autopilot 1224-0316-p23, Sonnet 5.6): built and handed over at the context budget, not committed. scripts/ui/screens.mjs drew 36 of 36 screens, its 9 tests passed, the deployed app opened (sw v24). Owed: docs, Opus check, suite, commit, proof. HARNESS-32 filed from the inbox."},
     {"date": "2026-12-23", "event": "SA-037 (autopilot 1223-2007-p18, Opus 5.6): fresh review finished, accepted at c83d039e, merged as 37b004ed; no critical, high or medium finding, B-341 new; watch SA-037-W1. Push pending 00:10."},

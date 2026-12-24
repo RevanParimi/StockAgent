@@ -256,8 +256,8 @@ StockAgent-main/
 │   ├── ci/guarded_suite.py        # Runs the tests in two steps under a memory and time guard
 │   │                              #  (Linux): stops over 2,400 MB anon, ends what tests leave;
 │   │                              #  one guarded run at a time on the box (a second exits 6)
-│   ├── ci/push_window.py          # Is it a job-free window to push main? (00:10-06:20 IST, not
-│   │                              #  the 1st, not Monday 03:00-04:00); the autopilot asks it too
+│   ├── ci/push_window.py          # May main be pushed now? No job running or due in 40 minutes, from
+│   │                              #  the job timetable; --live asks the app; the autopilot asks it
 │   ├── ci/guard_forced_memory.py  # The guard's proof: grows to 3.5 GB; skips without the guard
 │   ├── ci/check_github_ci.py      # What GitHub's CI says about a pushed commit (no token)
 │   ├── ci/check_handoff_size.py   # CI guard: HANDOFF.md's current section stays within 8 KB

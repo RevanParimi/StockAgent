@@ -3235,6 +3235,13 @@
       "fields": {
         "sequencing_note": "Built and checked by the second session (owner, 24 Dec 04:15: \"Ya go ahead\"): merge only, take it early (every suite gains). Code: agent-harness branch chain/harness-31, on chain/harness. Read devops-product/harness-31/MERGE.md, notes/ and out/; finish what is open; merge as MERGE.md says; show once the clean copy gives the same counts as the checkout; record; remove the worktree harness-31/app. When merging, note minutes to settle, extra suites and faults found only when combined (HARNESS-36 stage 0)."
       }
+    },
+    {
+      "id": "HARNESS-34",
+      "moved": "2026-12-24",
+      "fields": {
+        "sequencing_note": "Right after HARNESS-32, beside HARNESS-35. Card: /home/coder/project/devops-product/docs/RULES-CHECK.md part F (windows, figures, what to build; both repositories). Until it is live the old window holds; when live, remove the 'Until the task that builds this' sentence from CLAUDE.md section 3. PAPER-3's planting holds the suite lock 06:20-23:00: a daytime window must pause it (planting.pause). HARNESS-32's check: config.py refuses unknown and missing settings; read both formats for a while (evidence/HARNESS-32.md)."
+      }
     }
   ]
 }

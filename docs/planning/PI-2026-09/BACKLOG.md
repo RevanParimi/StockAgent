@@ -507,3 +507,11 @@ paused or removed, they wait with it:
   story suite's verdict on each read.** A red `autopilot.sh suite result` counts as a try every time it is read, and a passing
   one clears no earlier test error (`covers()` knows only `guarded_suite`). So three reads of one red verdict stop a phase.
   Harness repository. **Trigger:** the first such stop, or the next change of `three_tries.py`.
+- **B-348** (24 Dec 2026, HARNESS-34's Opus check): **the push check does not see every run that a deploy would cut.** A user's
+  analysis (`/analyse`, the streamed one), a manual case and a script run over `railway ssh` leave no mark; and
+  `decide.py`, which says it copies the runner, does not know the check, one push a window or return code 6. No job of the
+  app is affected. **Trigger:** a cut analysis, the first tester besides the owner, or the next change of `decide.py`.
+- **B-349** (24 Dec 2026, HARNESS-34's second Opus check): **a waiting runner makes a fresh clean copy every 5 minutes while the
+  window is closed** (2,085 files, 37 MB), and a `start` during the copy and check is told "already running" for those seconds.
+  Harness repository. Fix: ask an existing copy of the same commit first, remake it only when open. **Trigger:** the next change
+  of `maybe_push`, or a refused `start`.

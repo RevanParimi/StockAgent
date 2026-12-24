@@ -16,6 +16,7 @@ from datetime import date
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 
 from services.api.auth import get_current_user, require_owner
+from core.ops.background_owner import manual_run
 from core.discovery import run_discovery_cycle
 from core.discovery.screen import load_latest_screen
 from core.discovery.shelf import ShelfStore
@@ -42,7 +43,7 @@ async def trigger_run(
     background: BackgroundTasks,
     _owner: dict = Depends(require_owner),
 ) -> dict:
-    background.add_task(run_discovery_cycle)
+    background.add_task(manual_run("discovery")(run_discovery_cycle))
     return {"status": "accepted", "detail": "Discovery cycle started in background."}
 
 

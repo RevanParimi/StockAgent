@@ -136,6 +136,7 @@ def _wait_for_the_review() -> None:
         time.sleep(30)
 
 
+@background_owner.manual_run("self-heal")
 def _self_heal_rl() -> None:
     """
     Check RL state for each ticker and fill in whatever is missing:

@@ -22,6 +22,7 @@ from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException
 
+from core.ops.background_owner import manual_run
 from core.audit.outcomes import grade_due
 from core.audit.report import build_report
 from services.api.auth import get_current_user_or_machine, require_owner
@@ -47,7 +48,8 @@ async def audit_backfill(user: dict = Depends(require_owner)) -> dict:
         raise HTTPException(status_code=409, detail="a backfill is already running")
     _BACKFILL_RUNNING.set()
     try:
-        result = await asyncio.to_thread(grade_due, date.today(), user["user_id"])
+        with manual_run("audit backfill"):
+            result = await asyncio.to_thread(grade_due, date.today(), user["user_id"])
     except Exception as exc:
         logger.warning("[audit_api] backfill failed: %s", exc, exc_info=True)
         raise HTTPException(status_code=500, detail=f"backfill failed: {exc}")

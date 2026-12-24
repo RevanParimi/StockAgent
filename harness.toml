@@ -23,8 +23,6 @@ log = "analysis_data/test-guard/guard.log"         # passed as --log <checkout>/
 timeout_s = 5700                                   # the backstop behind the guard's own 5,400 s
 
 [push]
-window = "00:10-06:20"                             # the old window, until HARNESS-34 builds CLAUDE.md section 3's
-never_day_of_month = [1]
-blackout = ["Mon 03:00-04:00"]                     # the 03:30 ledger cleanup
-docs_alone_from = "04:45"                          # HARNESS-30
+check = [".stockai/bin/python", "scripts/ci/push_window.py"]   # HARNESS-34: no job running or due in 40 minutes
+docs_alone_from = "04:00"                          # HARNESS-30: documents alone only 04:00-08:00, or once a day old
 hold_story = "OPS-002"                             # owner, 26 Nov 2026

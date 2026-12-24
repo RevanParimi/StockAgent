@@ -37,6 +37,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from backend.shared.pipeline.no_analysis import AnalysisUnavailable
+from core.ops.background_owner import manual_run
 from services.api.auth import (
     check_scheduler_key,
     get_current_user,
@@ -3964,7 +3965,8 @@ async def _generate_envelope_for_new_ticker(sym: str, sector: str) -> None:
             "[tickers/managed] ENVELOPE START: %s (sector=%s) — running full 9-agent pipeline (~2 min)",
             sym, sector,
         )
-        env = await _asyncio.to_thread(generate_forecast, sym, sector=sector)
+        with manual_run("envelope"):
+            env = await _asyncio.to_thread(generate_forecast, sym, sector=sector)
         if env:
             logger.info(
                 "[tickers/managed] ENVELOPE DONE: %s  cycle=%s  horizon=%dd  base=%.2f  weights=v%d",

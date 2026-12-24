@@ -39,6 +39,10 @@ Rules, each with a test:
 - **After a second death in one deployment the self-heal is left out**, so a
   stock whose analysis kills the process cannot kill the workers in turn.
 
+Runs that no due time starts (by hand, the self-heal) are not in the record;
+each keeps a small file of its own while it goes (`manual_run`), which the push
+check reads.
+
 The record (`RECORD_PATH`) says who owns the work, when it last gave a sign of
 life, what runs now, what was lost, when each job last started (`started`) and
 until when the scheduler was seen well (`well_until`). It is how the other
@@ -57,6 +61,8 @@ import signal
 import socket
 import threading
 import time
+import uuid
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -176,6 +182,39 @@ def job_ended(job_id: str) -> None:
 def job_running(*job_ids: str) -> bool:
     """Does one of these jobs run now, in this process?"""
     return _here is not None and _here._runs(job_ids)
+
+
+def _born() -> int | None:
+    """When this process started (Linux, in clock ticks since boot): it tells the process that wrote a
+    mark from a later one given the same number. None where it cannot be read."""
+    try:
+        with open("/proc/self/stat", encoding="utf-8") as f:
+            return int(f.read().rsplit(")", 1)[1].split()[19])
+    except (OSError, ValueError, IndexError):
+        return None
+
+
+@contextmanager
+def manual_run(kind: str):
+    """Mark a run that no due time started (a run started by hand, the start-up
+    self-heal) while it goes, so that a push waits for it (HARNESS-34; the check
+    is scripts/ci/push_window.py --live). Also works as a decorator of a plain
+    function. A mark left by a killed process is ignored by its reader. Never
+    raises of its own."""
+    mark = RECORD_PATH.parent / "manual_runs" / f"{os.getpid()}-{uuid.uuid4().hex[:8]}.json"
+    try:
+        atomic_write_json(mark, {"kind": kind, "started_at": _utc_now().isoformat(),
+                                 "host": socket.gethostname(), "pid": os.getpid(),
+                                 "born": _born()})
+    except Exception as exc:
+        logger.warning("[background] the %s run could not be marked: %s", kind, type(exc).__name__)
+    try:
+        yield
+    finally:
+        try:
+            mark.unlink(missing_ok=True)
+        except OSError as exc:
+            logger.warning("[background] the %s run's mark stayed behind: %s", kind, type(exc).__name__)
 
 
 # ---------------------------------------------------------------------------

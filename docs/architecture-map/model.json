@@ -1560,7 +1560,7 @@
    "imports": [
     "core/utils/atomic_io.py"
    ],
-   "lines": 578,
+   "lines": 617,
    "owner": "M1.1",
    "path": "core/ops/background_owner.py"
   },
@@ -2418,8 +2418,10 @@
    "path": "scripts/ci/guarded_suite.py"
   },
   {
-   "imports": [],
-   "lines": 96,
+   "imports": [
+    "services/scheduler/python/scheduler.py"
+   ],
+   "lines": 377,
    "owner": "shared",
    "path": "scripts/ci/push_window.py"
   },
@@ -2847,9 +2849,10 @@
    "imports": [
     "core/audit/outcomes.py",
     "core/audit/report.py",
+    "core/ops/background_owner.py",
     "services/api/auth.py"
    ],
-   "lines": 57,
+   "lines": 59,
    "owner": "M10.1",
    "path": "services/api/routes/audit_api.py"
   },
@@ -2872,10 +2875,11 @@
     "core/delivery/channels.py",
     "core/delivery/outbox.py",
     "core/delivery/weekly.py",
+    "core/ops/background_owner.py",
     "core/portfolio/store.py",
     "services/api/auth.py"
    ],
-   "lines": 152,
+   "lines": 153,
    "owner": "M10.1",
    "path": "services/api/routes/delivery_api.py"
   },
@@ -2884,9 +2888,10 @@
     "core/discovery/__init__.py",
     "core/discovery/screen.py",
     "core/discovery/shelf.py",
+    "core/ops/background_owner.py",
     "services/api/auth.py"
    ],
-   "lines": 71,
+   "lines": 72,
    "owner": "M10.1",
    "path": "services/api/routes/discovery_api.py"
   },
@@ -2927,6 +2932,7 @@
     "core/discovery/shelf.py",
     "core/intelligence/rl/nse_calendar.py",
     "core/intelligence/rl/workflows/daily_review.py",
+    "core/ops/background_owner.py",
     "core/portfolio/autopilot.py",
     "core/portfolio/books.py",
     "core/portfolio/buys_view.py",
@@ -2949,7 +2955,7 @@
     "src/backend/sectors/registry.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 1039,
+   "lines": 1041,
    "owner": "M10.1",
    "path": "services/api/routes/portfolio_api.py"
   },
@@ -2971,6 +2977,7 @@
     "core/intelligence/rl/workflows/daily_review.py",
     "core/intelligence/rl/workflows/generate_forecast.py",
     "core/intelligence/rl/workflows/review_outcomes.py",
+    "core/ops/background_owner.py",
     "core/ops/provider_budget.py",
     "core/portfolio/pipeline.py",
     "core/portfolio/promotion.py",
@@ -2981,7 +2988,7 @@
     "services/scheduler/python/job_runs.py",
     "services/scheduler/python/review_runs.py"
    ],
-   "lines": 554,
+   "lines": 557,
    "owner": "M10.1",
    "path": "services/api/routes/scheduler_api.py"
   },
@@ -3003,6 +3010,7 @@
     "core/intelligence/rl/nse_calendar.py",
     "core/intelligence/rl/stores/prediction_store.py",
     "core/intelligence/rl/workflows/generate_forecast.py",
+    "core/ops/background_owner.py",
     "core/portfolio/books.py",
     "core/portfolio/promotion.py",
     "core/portfolio/store.py",
@@ -3031,7 +3039,7 @@
     "src/backend/shared/schemas/dossier.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 4240,
+   "lines": 4242,
    "owner": "M10.4",
    "path": "services/api/routes/ui_data.py"
   },
@@ -3077,7 +3085,7 @@
     "services/scheduler/python/review_runs.py",
     "services/scheduler/python/scheduler.py"
    ],
-   "lines": 697,
+   "lines": 698,
    "owner": "M1.1",
    "path": "services/api/server.py"
   },
@@ -12427,7 +12435,7 @@
   ]
  },
  "stamp": {
-  "commit": "80aae42d323f094a3d9770cd263d4034f20175cf",
+  "commit": "e9a7ca5292e99a591ac53fa5bf1deae4682734b6",
   "uncommitted_code": true
  },
  "stores": [

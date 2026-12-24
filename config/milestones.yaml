@@ -962,6 +962,16 @@ watches:
     deadline: 2026-12-31
     action: "STATE pending_production_checks, row SA-037-W1, has the check and the pass rule."
 
+  - id: HARNESS-34-W1
+    story: HARNESS-34
+    title: "The runner's first push by the job-free check: in a window, and no job cut at the switch-over"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-24
+    due: 2026-12-25
+    deadline: 2026-12-31
+    action: "STATE pending_production_checks, row HARNESS-34-W1, has the check and the pass rule."
+
   - id: MODEL-1-W1
     story: MODEL-1
     title: "Chat, pre-open check, brief, purchase sentence and filings on V4.1 Flash 1214: failures, and what the filings were read as"

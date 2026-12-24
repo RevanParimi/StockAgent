@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-24 (HARNESS-31 merged; the paper's planting runs in the background)
+# Current handoff - 2026-12-24 (HARNESS-34 done; the paper's planting runs in the background)
 
 ## Now
 
@@ -8,9 +8,10 @@
   wait for the lock, and remove the file after.
 - **HARNESS-31 is in** (24 Dec; [receipt](evidence/HARNESS-31.md)): `autopilot.sh suite start|result` tests a commit in a
   clean copy. **Until the autopilot is restarted** no `suite start` from 23:20 to 06:20, and `suite status` before a test.
-- **HARNESS-34 built and tested, uncommitted** ([resume](evidence/HARNESS-34-resume.md)): suite, Opus check and
-  proof owed. The old window 00:10-06:20 still holds, whatever the brief says.
-- **Next:** HARNESS-34, 35, 33, 24, PR-032, HARNESS-25. **Account b's lane** (your order, 24 Dec 10:10) has HARNESS-36,
+- **HARNESS-34 done** (24 Dec, light; [receipt](evidence/HARNESS-34.md)): main is pushed when no job runs or is due in
+  40 minutes (`scripts/ci/push_window.py`). The runner uses it **from its next start**; until then 00:10-06:20. Watch
+  `HARNESS-34-W1`.
+- **Next:** HARNESS-35, 33, 24, PR-032, HARNESS-25. **Account b's lane** (your order, 24 Dec 10:10) has HARNESS-36,
   CLEAN-008, HARNESS-26 and -8: leave them; with no line from it by 26 Dec 23:59, the undone go back to todo.
 - **SA-025 done** (24 Dec, light; [receipt](evidence/SA-025-implementation.md)): every model, search and market-data request is one row, and
   `scripts/ops/run_cost.py` reads one run's requests and cost. Steps A, B are live; C waits for the push. Watch `SA-025-W1` (24 Dec 17:00 on).
@@ -138,11 +139,10 @@ session). Pull `main` first. Git carries the code, the docs, STATE, this file, e
   description and examples.
 - **The assistant's notes on the laptop** (its memory folder, which no clone carries). What they hold that the
   repository's rules do not:
-  - **Every push to `main` redeploys, docs-only too.** The deploy of 7 Nov took about 27 minutes. **Pushes go in the
-    overnight window, 00:10–06:20 IST** (not on the 1st of the month; on Mondays not 03:00–04:00), once the full suite
-    passes on that exact commit; outside it only at the owner's word (owner, 30 Nov 2026 17:45, which ended that
-    morning's "push after every phase"). A push near a job in KT section 9 can disturb it (SA-037 is open), so read the
-    IST clock first. Push with
+  - **Every push to `main` redeploys, docs-only too** (the new version takes over 11 to 15 minutes later). **Push only
+    when no job of the app runs and none is due in the next 40 minutes** (owner, 24 Dec 2026): `python
+    scripts/ci/push_window.py` says, `--live` also asks the app; the windows are in [M12](../../modules/M12-status-runbook.md#when-to-push).
+    One push a window, once the full suite passes on that exact commit; outside it only at the owner's word. Push with
     `git -c credential.username=RevanParimi push origin main`.
   - **KT, ARCHITECTURE and CODEBASE describe the current design:** no story notes, no commit, review or deploy history.
     Production facts go only in KT section 1.

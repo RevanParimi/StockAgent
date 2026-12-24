@@ -19,6 +19,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
 from services.api.auth import get_current_user, require_owner
 from core.config import settings
 from core.delivery.alerts import load_recent_alerts
+from core.ops.background_owner import manual_run
 from core.delivery.brief import run_morning_brief
 from core.delivery.channels import PushStore, is_push_service_endpoint
 from core.delivery.weekly import run_weekly_review
@@ -70,7 +71,7 @@ async def run_brief_now(
             raise HTTPException(status_code=422, detail="invalid 'on' date; expected YYYY-MM-DD")
     else:
         target = None
-    background_tasks.add_task(run_morning_brief, target)
+    background_tasks.add_task(manual_run("brief")(run_morning_brief), target)
     return {"status": "accepted", "monitor": "/delivery/brief/latest"}
 
 
@@ -87,7 +88,7 @@ async def run_weekly_now(
             raise HTTPException(status_code=422, detail="invalid 'on' date; expected YYYY-MM-DD")
     else:
         target = None
-    background_tasks.add_task(run_weekly_review, target)
+    background_tasks.add_task(manual_run("weekly review")(run_weekly_review), target)
     return {"status": "accepted", "monitor": "/delivery/weekly/latest"}
 
 

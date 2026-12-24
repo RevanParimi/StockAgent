@@ -41,6 +41,7 @@ from fastapi import (APIRouter, BackgroundTasks, Depends, HTTPException,
                      Query, Request)
 from pydantic import BaseModel, Field
 
+from core.ops.background_owner import manual_run
 from core.config import settings
 from services.api.auth import get_current_user, require_owner
 from backend.sectors.registry import SectorRegistry
@@ -979,7 +980,8 @@ async def run_advisor(
         )
 
     async def _task() -> None:
-        result = await asyncio.to_thread(run_post_review_pipeline, target)
+        with manual_run("advisor"):
+            result = await asyncio.to_thread(run_post_review_pipeline, target)
         logger.info("[portfolio_api] manual advisor run: %s", result)
 
     background_tasks.add_task(_task)

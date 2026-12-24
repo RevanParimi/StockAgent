@@ -280,3 +280,22 @@ stocks would show a bundle that missed its label.
 **Next for this card:** BACKLOG B-62 (the bench's NSE prefetch), then `PR-032-B1` at the owner's
 word of 28 Nov, best after `PR-043-W2` (Fri 4 Dec; B-61). `lenses.enabled` stays off until the
 owner's word after the bench.
+
+## PR-032-B1: the bench (started Thu 24 Dec 2026)
+
+- **Who and when:** autopilot `1224-1757-p14` (Opus 5.6 at xhigh), at the owner's word of 28 Nov ("run the PR-032 bench",
+  CLAUDE.md section 9). `PR-043-W2` was read on 22 Dec; the day's review had ended at 17:17 IST; this phase changed no setting.
+  Deployed commit `00999d5`.
+- **The plan, which calls nothing:** 20 stocks from 20 industries (the card asks for 8), each with a lens; about 120 Serper
+  searches, 40 Tavily pages at most, 80 calls of the analyst's model (mimo-v2.6-pro, production's own); the run stops at 3x.
+- **Checked before spending:** the bench's composite still follows the aggregator's rule after FIX-043 (a dimension marked "no
+  data" is errored, and both leave errored ones out).
+- **Started once, 17:58 IST,** detached in the container. The first stock (LAURUSLABS, 102 s) was looked at only to see that the
+  capture works: three queries caught in both arms, all four composites on 8 dimensions, NSE answered. Its on-industry count was
+  1 of 15 results in A and 9 of 15 in B; nothing else was read before this was written.
+- **Limits, written before the outcome was known:**
+  1. The on-industry words come from the lens's own KPIs and news words, and the lens's searches use some of the same words. So
+     part of any rise is built in: it shows the searches return what they ask for, not that the evidence is better.
+  2. 20 stocks are under 30: enough for the rule fixed in advance, not for a wider claim.
+  3. From 26 Dec half the deep dives also read Exa's excerpts (PR-044). No arm here has them.
+- **Result:** not read yet. The rows are copied to `analysis_data/pr032/bench-2026-12-24/` (ignored) when the run ends.

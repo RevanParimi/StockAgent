@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "PR-032",
-  "next_task": "PR-032",
-  "next_phase": "PR-032 (run its bench), then HARNESS-25. HARNESS-33: its suite on 93ff40c4 is queued by a detached starter (autopilot/runs/harness33-suite.sh), which holds the planting paused: start no suite or browser until runs/harness33-suite.done is there; then its resume file. Account b's lane: HARNESS-36, CLEAN-008, -26, -8. PAPER-3: look 25 Dec 07:30. Watches: SA-025-W1 from 24 Dec 17:00, SA-037-W1 after 25 Dec; SA-025 step C waits for the push. Detail: HANDOFF.md Now.",
+  "active_task": "HARNESS-25",
+  "next_task": "HARNESS-25",
+  "next_phase": "HARNESS-25. First, if its done file is there: PR-032 (read the bench started 24 Dec 17:58, never start it again: its resume file) or HARNESS-33 (suite on 93ff40c4, queued by autopilot/runs/harness33-suite.sh, planting paused: no suite or browser until runs/harness33-suite.done is there; its resume file). Account b's lane: HARNESS-36, CLEAN-008, -26, -8. PAPER-3: look 25 Dec 07:30. Watches: SA-025-W1 from 24 Dec 17:00, SA-037-W1 after 25 Dec; SA-025 step C waits for the push. Detail: HANDOFF.md Now.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -149,6 +149,7 @@
       "story": "PR-032",
       "due_ist": "after the deploy that carries PR-032 (2db3347, deployed) and B-62 (28 Nov, the next push), and after PR-032-C1; not 16:25-17:15 IST on a weekday or 12:00-15:00 IST on a Saturday; best after PR-043-W2 (BACKLOG B-61)",
       "status": "pending",
+      "started": "24 Dec 2026 17:58 IST (autopilot 1224-1757-p14), once; do not start it again. The rows are copied to analysis_data/pr032/bench-2026-12-24/; evidence/PR-032-resume.md has the next step.",
       "check": "The bench, at the owner's word ('run the PR-032 bench'): BACKLOG B-62 is done (28 Nov, evidence/B-62.md: the bench runs the NSE prefetch once per stock; each row's nse and the render's line say what NSE gave). First the plan, which calls nothing: railway ssh \"cd /app && python -B scripts/lenses/bench.py\"; then bench.py --yes (it spends: about 120 Serper searches, up to 40 Tavily pages and 80 calls of the analysis's model for 20 stocks). Copy /tmp/pr032_bench.json to analysis_data/pr032/. Record the summary with n for every figure and the rule's outcome as bench.py's docstring fixes it: B ready on a 20-point on-industry rise with no search's mean usable results below A's; C goes with it unless mean |composite C - B| > 0.05. 'No benefit' closes the card with the setting off. Switching lenses.enabled on stays the owner's word.",
       "trigger": "The owner's word in the conversation that runs it.",
       "record_in": "docs/planning/PI-2026-09/evidence/PR-032-implementation.md and STATE/HANDOFF"
@@ -2864,7 +2865,8 @@
       "points": 5,
       "priority": "P2",
       "scope": "planned",
-      "status": "todo",
+      "status": "in_progress",
+      "waits_for_run": {"done_file": "/home/coder/project/autopilot/runs/pr032-bench.done", "look_at": "2026-12-24 19:30"},
       "origin": "owner decision 2026-11-15, evening (session stockagent-main-a5 [16fe2a]): firm keep-or-remove decisions after a read-only production probe (docs/planning/PI-2026-09/evidence/CLEAN-003-production-counts-2026-11-15.md)",
       "depends_on": [
         "PR-017"
@@ -2878,7 +2880,7 @@
         "status": "pending_observation",
         "evidence": "Accepted (code) 28 Nov 2026 by its fresh review of f705a86 (autopilot 1128-0031-p5), merged into main as 2db3347. Deployed with 2b5cc4c (pushed 28 Nov 06:08 IST, 4ea51815 SUCCESS, /health 200); lenses.enabled false, so no query changed. PR-032-C1 passed 28 Nov 12:30 IST: 49 of 53 general-path dives of 8 weeks (92%) have a lens, none to write (evidence/PR-032-implementation.md). Remaining: PR-032-B1, the bench (B-62 done 28 Nov; it needs the deploy), at the owner's word."
       },
-      "blocked_reason": "Freed 22 Dec 2026 (PR-043-W2 read): run the bench PR-032-B1 at the owner's word of 28 Nov, not 16:25-17:15 IST on a weekday or 12:00-15:00 IST on a Saturday. Lenses go on only at the owner's word after it. The code is accepted and merged.",
+      "blocked_reason": null,
       "commits": {
         "code": "f705a86 on story/PR-032 (base eb5da62)",
         "merge": "2db3347 on main, by its fresh review (28 Nov)",
@@ -8118,6 +8120,7 @@
     {"date": "2026-12-24", "event": "HARNESS-35 done (autopilot 1224-1310-p8 and 1224-1357-p9, Sonnet 5.6, light): the box's rules trimmed (card parts A, B, C); two Opus checks, all findings fixed; runner part live at the autopilot's next start."},
     {"date": "2026-12-24", "event": "HARNESS-33 built and Opus-checked (autopilot 1224-1545-p10, Sonnet 5.6, light); harness half pushed f93f8ae; StockAgent half on story/HARNESS-33 waits for proof and suite."},
     {"date": "2026-12-24", "event": "HARNESS-33 (autopilot 1224-1642-p11, Sonnet 5.6): proof passed (1 change proven); full suite on 39ef3d22 started 16:43 IST in the clean copy; merge on a pass."},
-    {"date": "2026-12-24", "event": "HARNESS-33 (autopilot 1224-1754-p13, Sonnet 5.6): the suite on 39ef3d22 failed on a stale model.json alone; regenerated as 93ff40c4; proof and suite queued behind the paper's survivor check, which holds the lock."}
+    {"date": "2026-12-24", "event": "HARNESS-33 (autopilot 1224-1754-p13, Sonnet 5.6): the suite on 39ef3d22 failed on a stale model.json alone; regenerated as 93ff40c4; proof and suite queued behind the paper's survivor check, which holds the lock."},
+    {"date": "2026-12-24", "event": "PR-032 (autopilot 1224-1757-p14, Opus 5.6): the lens bench PR-032-B1 started once in production, 17:58 IST, 20 stocks from 20 industries; a detached collector copies the rows; the outcome is not read yet."}
   ]
 }

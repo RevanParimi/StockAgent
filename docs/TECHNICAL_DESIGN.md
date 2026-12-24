@@ -4471,7 +4471,7 @@ All times are **Asia/Kolkata (IST)** defaults.
 | `discovery_weekly` | Saturday 12:30 | Insider trades/screen/deep dives/shelf/paper; discovery gate. |
 | `weekly_review` | Sunday 18:00 | Results scorecard, portfolio summary, index watch; delivery gate. |
 | `watch_report` | Sunday 20:00 | One owner-only report on every open production watch, also written to `data/ops/watch_report.json` (section 10); watchdog gate. |
-| `scorecard_monthly` | Calendar first 02:00 | Previous month's money-side audit, mailed; with `rl.learning_diagnostics_enabled`, the scorecard and learning evidence too; scorecard gate. |
+| `scorecard_monthly` | Calendar first 02:00 | The money-side audit of the record to date, mailed; with `rl.learning_diagnostics_enabled`, the scorecard and learning evidence too; scorecard gate. |
 | `rl_monthly_forecast` | Calendar first 09:00 | Forecast envelopes. |
 | `rl_calendar_update` | December 31 23:00 | Holiday calendar refresh. |
 

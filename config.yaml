@@ -487,7 +487,8 @@ rl:
   #           scores (the behaviour before SA-039).
   # observe = decisions aggregate with the sector's configured default
   #           weights; the review never writes adapted weights (the adapter's
-  #           proposal goes to {TICKER}_weight_observations.json instead); and
+  #           proposal goes to {TICKER}_weight_observations.json only with
+  #           learning_diagnostics_enabled, off as shipped); and
   #           lessons are still recorded but no longer move agent scores.
   # Any other value fails closed to observe and logs a warning.
   # observe is this file's value (CLEAN-003), as it is production's (the

@@ -3777,7 +3777,7 @@
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/pipeline/no_analysis.py"
    ],
-   "lines": 2254,
+   "lines": 2253,
    "owner": "M1.2",
    "path": "services/scheduler/python/scheduler.py"
   },
@@ -5413,7 +5413,7 @@
     "hour": "2",
     "minute": "0"
    },
-   "does": "previous month’s money audit, mailed",
+   "does": "money audit of the record to date, mailed",
    "flows": [
     "M9>ext.owner"
    ],
@@ -10907,7 +10907,7 @@
      "logic": [
       {
        "children": [],
-       "text": "1st of the month 02:00 ─► the auditor's money section for the previous month,\nemailed to the owner. With rl.learning_diagnostics_enabled (off), also\nbuilt from the feedback logs, in the same email:\nscorecard: direction accuracy, Brier score, coverage vs simple baselines\n(persistence, always-up): the \"baseline duel\"\nlearning-evidence report (did the learned weights beat the base weights?)"
+       "text": "1st of the month 02:00 ─► the auditor's money section for the record to date,\nemailed to the owner. With rl.learning_diagnostics_enabled (off), also\nbuilt from the feedback logs, in the same email:\nscorecard: direction accuracy, Brier score, coverage vs simple baselines\n(persistence, always-up): the \"baseline duel\"\nlearning-evidence report (did the learned weights beat the base weights?)"
       },
       {
        "children": [],
@@ -12427,7 +12427,7 @@
   ]
  },
  "stamp": {
-  "commit": "3a6a0513acc54cc4419771fc2cd9e7fa6a459364",
+  "commit": "36c944088287c064b354d40b2c0937e354bd1ffc",
   "uncommitted_code": true
  },
  "stores": [

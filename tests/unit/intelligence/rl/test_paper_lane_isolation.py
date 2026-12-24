@@ -82,7 +82,7 @@ def _patch_common(dr, monkeypatch, actual_close: float = 98.0):
     monkeypatch.setattr(ThesisReviewer, "should_review", lambda self, *a, **k: False)
 
 
-def test_paper_review_full_isolation(tmp_path, monkeypatch):
+def test_paper_review_full_isolation(tmp_path, monkeypatch, adapt_mode):
     import core.intelligence.rl.workflows.daily_review as dr
 
     real_root = tmp_path / "real"
@@ -131,7 +131,7 @@ def test_paper_review_full_isolation(tmp_path, monkeypatch):
     assert not list(paper_root.rglob("*weight_memory*"))
 
 
-def test_paper_false_still_trains(tmp_path, monkeypatch):
+def test_paper_false_still_trains(tmp_path, monkeypatch, adapt_mode):
     """Guard the guard: a NON-paper review still calls the WeightAdapter."""
     import core.intelligence.rl.workflows.daily_review as dr
 
@@ -143,9 +143,14 @@ def test_paper_false_still_trains(tmp_path, monkeypatch):
     store = PredictionStore(TICKER, sector=SECTOR, base_dir=str(real_root))
     store.save_envelope(_make_envelope())
 
+    adapter_calls, real_update = [], dr.WeightAdapter.update
+    monkeypatch.setattr(dr.WeightAdapter, "update",
+                        lambda self, **kw: adapter_calls.append(kw) or real_update(self, **kw))
+
     summary = dr.run_daily_review(TICKER, REVIEW_DATE, sector=SECTOR)
     assert summary["status"] == "completed"
     assert summary["paper"] is False
+    assert len(adapter_calls) == 1
     assert list(real_root.rglob("*weight_memory*"))     # weights were saved
 
 

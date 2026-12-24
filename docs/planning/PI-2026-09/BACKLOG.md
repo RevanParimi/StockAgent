@@ -527,3 +527,7 @@ one page. Of the bench's 20 pages, 19 were longer (median 1,456 characters). In 
 industry's lens, in the first 2,000 only 1; the words counted go from 30 to 48. That is a count of words, not proof of better
 evidence. The cap is `data_fetch.tavily_max_content_chars`; changing it changes what a conviction reads (decision path). **Trigger:**
 the lenses are switched on and their first dives read, or the owner's word.
+
+**B-353 (24 Dec 2026, CLEAN-003 step B's check): nobody is told when the monthly audit job fails or does not run.** With
+`rl.learning_diagnostics_enabled` off, `monthly_scorecard_written` is satisfied and the job is not on the missed-job alert's list;
+its run row and `GET /ops/status` (AMBER, 7 days) still show it. Remedy if wanted: the check reads the job's run record.

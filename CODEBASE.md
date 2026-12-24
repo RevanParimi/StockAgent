@@ -918,7 +918,8 @@ the plane and flag-off is the instant-rollback lever.
 
 | Name | Default | Description |
 |------|---------|-------------|
-| `SCORECARD_ENABLED` | `true` | Monthly scorecard scheduler job (1st, 02:00 IST) |
+| `SCORECARD_ENABLED` | `true` | Monthly scheduler job (1st, 02:00 IST): the money-side audit mail |
+| `RL_LEARNING_DIAGNOSTICS_ENABLED` | `false` | Also build the scorecard, the learning evidence and, in `observe`, the daily weight proposal (`rl.learning_diagnostics_enabled`) |
 | `SCORECARD_DIR` | `data/eval/scorecards` | Persisted monthly scorecard time series |
 | `LEARNING_EVIDENCE_DIR` | `data/eval/learning_evidence` | Monthly Learning Evidence Report (self-ablation: adapted vs frozen vs uniform weights) |
 

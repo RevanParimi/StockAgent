@@ -10,6 +10,7 @@ are the decision's.
 """
 from __future__ import annotations
 
+import json
 from datetime import date
 from pathlib import Path
 
@@ -93,6 +94,17 @@ def test_observe_with_the_switch_off_computes_no_proposal(
     assert no_network == []
 
 
+def _stored(root: Path) -> dict:
+    """Every store file a review leaves, less the proposal file and the times in them."""
+    def untimed(value):
+        if isinstance(value, dict):
+            return {k: untimed(v) for k, v in value.items() if k != "ts" and not k.endswith("_at")}
+        return [untimed(v) for v in value] if isinstance(value, list) else value
+
+    return {p.relative_to(root).as_posix(): untimed(json.loads(p.read_text(encoding="utf-8")))
+            for p in sorted(root.rglob("*.json")) if "weight_observations" not in p.name}
+
+
 def test_switching_off_changes_no_decision(tmp_path, monkeypatch, mode, spies, no_network):
     mode("observe")
     _switch(monkeypatch, True)
@@ -110,6 +122,9 @@ def test_switching_off_changes_no_decision(tmp_path, monkeypatch, mode, spies, n
                                 for row in summary["data_gate"]]
     assert off == on
     assert off_rescoring == on_rescoring
+    stored = _stored(tmp_path / "on")
+    assert any("feedback_log" in name for name in stored)
+    assert _stored(tmp_path / "off") == stored
     assert len(on_revisions) == len(off_revisions) == 1
     said = ("new_weights", "revised_context", "reversion_prior", "thesis_review")
     assert [[r[k] for k in said] for r in off_revisions] == \
@@ -170,15 +185,12 @@ def _monthly(monkeypatch, *, sent=True, audit_error: Exception | None = None):
     return out, built, mails
 
 
-def _last_month() -> str:
-    today = date.today()
-    return scorecard_mod._previous_month(f"{today.year}-{today.month:02d}")
-
-
 def test_monthly_job_with_the_switch_off_mails_the_audit_alone(monkeypatch):
     out, built, mails = _monthly(monkeypatch)
     assert built == []
-    assert mails == [(f"[StockAgent] Monthly audit {_last_month()}: UNPROVEN", "AUDIT SECTION")]
+    # The report grades every call ever made: the date is the day it is sent, not a month it covers.
+    assert mails == [(f"[StockAgent] Monthly audit, record to date {date.today().isoformat()}: UNPROVEN",
+                      "AUDIT SECTION")]
     assert out["status"] == "ok"
     assert out["produced"] == {"audit_emails": 1}
 

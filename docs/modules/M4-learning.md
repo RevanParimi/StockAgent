@@ -254,7 +254,7 @@ Paths are under `/app/data`, **on the volume**, unless said. The live tree
 | `<T>_<month>_daily_feedback_log.json` | one graded day | 110, 15.0 | advisor, weight adapter, forecast history, scorecard, screens |
 | `<T>_<month>_control_log.json` | the removed control lane's calls. **No writer since CLEAN-004** | 106, 0.7 | the monthly scorecard (`scorecard.py:222`) |
 | `<T>_agent_weight_memory.json` | stored weights and their history | 51, 1.3 | review, screens |
-| `<T>_weight_observations.json` | `observe` with `rl.learning_diagnostics_enabled` (off): a day's proposal | 32, 1.2 | screens, learning evidence |
+| `<T>_weight_observations.json` | `observe` with `rl.learning_diagnostics_enabled` (off): a day's proposal | 32, 1.2 | the RL Monitor's route; no screen shows it |
 | `<T>_learning_ledger.json` | lessons and miss counts | 36, 4.7 | miss analysis, forecast |
 | `<T>_learning_ledger.json.bak` | a hand-run cleanup's copy (newest June) | 5, under 0.1 | nothing |
 | `<T>_archived_lessons.json` | the lesson cold store | **none yet** | resurrection |

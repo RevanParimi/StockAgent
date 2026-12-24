@@ -54,7 +54,7 @@ def test_absurd_price_error_is_reclassified_as_data_stale(tmp_path, monkeypatch)
     assert summary["miss_type"] == "data_stale"
 
 
-def test_absurd_price_error_skips_the_weight_update(tmp_path, monkeypatch):
+def test_absurd_price_error_skips_the_weight_update(tmp_path, monkeypatch, adapt_mode):
     """A garbage row must never reach the learned weights or agent_accuracy."""
     import core.intelligence.rl.workflows.daily_review as dr
     from core.intelligence.rl.agents.weight_adapter import WeightAdapter

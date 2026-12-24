@@ -51,7 +51,7 @@ submodules:
     code: ["core/intelligence/rl/eval/scorecard.py::build_scorecard"]
     config: [rl.scorecard_enabled, rl.learning_diagnostics_enabled]
     logic: |
-      1st of the month 02:00 ─► the auditor's money section for the previous month,
+      1st of the month 02:00 ─► the auditor's money section for the record to date,
       | emailed to the owner. With rl.learning_diagnostics_enabled (off), also
       | built from the feedback logs, in the same email:
       | scorecard: direction accuracy, Brier score, coverage vs simple baselines

@@ -1365,7 +1365,7 @@ same label.
 **The switch.** `rl.learning_diagnostics_enabled` ships `false`: neither
 the scorecard nor the learning evidence below is built, the watchdog awaits no
 scorecard file, and `scorecard_monthly` mails the money-side audit of the
-previous month alone (`failed` when the report cannot be built, `partial` when
+record to date alone (`failed` when the report cannot be built, `partial` when
 the mail is not accepted). `rl.scorecard_enabled` still removes the whole job.
 With the switch on, the job does what follows and the audit rides the evidence
 mail.

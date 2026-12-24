@@ -25,7 +25,7 @@ direction label the scorecard rests on (1.4). Six things hold the rest together.
    against the Nifty reads −6.80 points; advice alone −4.01 **[M]**. And the rows overlap day after
    day: kept one per stock per 60 weekdays, the advice record is 8 right of 20, which no test can
    tell from a coin **[M]**. The breach alert quotes the blended figure. **B-188.**
-3. **The monthly scorecard never sees the whole month.** It is built at 02:00 on the 1st; the last
+3. **The monthly scorecard never sees the whole month** (not built while the learning diagnostics are off). It is built at 02:00 on the 1st; the last
    session is reviewed at 16:30 on the next weekday, after that, and when the 1st is itself a session
    its review is filed in the previous month's log. From August to November **165 of 1,551 reviews are in no scorecard**
    (82 of 477 in November) **[M][C]**. **B-189.**
@@ -318,8 +318,8 @@ names is set in production except `RL_LEARNING_MODE=observe` **[M]**.
 | Bench lag over 10 points, or more than 20% of reviews without news | **no alert**: the report never sets `portfolio_excess_pct` and the job passes no blind rate (`thresholds.py:47-69`, `scheduler.py:1596`) | no one |
 | A miss that was a shock, or a rule below chance | filed as `knowledge` or `technical`: `shocked_refs` and `below_chance_reasons` are never passed (`report.py:183`) | no one |
 | The switch sample | `stride_subsample` compares calendar days with a horizon in sessions (`metrics.py:212`); its docstring says it discards too much. Production at 10: 852 rows, 178 kept; a 10-weekday stride keeps 146; 80 of 84 consecutive kept pairs are closer than 10 weekdays **[M]**. Reproduced: every kept window overlaps the next **[L]** | no one |
-| The monthly job fails; with the diagnostics on, the scorecard file is missing | job `failed`; watchdog `monthly_scorecard_written` (satisfied while they are off) | watchdog |
-| The evidence email is not accepted | job `partial`; no retry (SA-006) | the log and the job row |
+| The monthly job fails or does not run | job `failed` or no row; watchdog `monthly_scorecard_written` catches it only with the diagnostics on (off: no message, B-353) | the job row and `GET /ops/status` |
+| The monthly email is not accepted | job `partial`; no retry (SA-006) | the log and the job row |
 | A search engine, a page or the shadow thread fails | a row with the reason, or a log line; the analysis is untouched | nothing needed |
 
 `learned_weights_used` is true on all 2,956 verdict-shadow rows, because the orchestrator passes the

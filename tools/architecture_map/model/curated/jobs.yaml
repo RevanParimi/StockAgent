@@ -130,7 +130,7 @@ weekly_review:
   flows: ["M5>M9", "M9>ext.user"]
 scorecard_monthly:
   module: M11.2
-  does: "previous month’s money audit, mailed"
+  does: "money audit of the record to date, mailed"
   lights: [M11.2, M11.1, M9.4, ext.owner, S.predictions, S.audit]
   flows: ["M9>ext.owner"]
 rl_monthly_forecast:

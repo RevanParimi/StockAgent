@@ -531,3 +531,4 @@ the lenses are switched on and their first dives read, or the owner's word.
 **B-353 (24 Dec 2026, CLEAN-003 step B's check): nobody is told when the monthly audit job fails or does not run.** With
 `rl.learning_diagnostics_enabled` off, `monthly_scorecard_written` is satisfied and the job is not on the missed-job alert's list;
 its run row and `GET /ops/status` (AMBER, 7 days) still show it. Remedy if wanted: the check reads the job's run record.
+**Trigger:** a 1st passes with no `scorecard_monthly` run or a `failed` one, or the monthly mail is accepted again (B-156).

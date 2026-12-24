@@ -1,18 +1,26 @@
 {
   "schema_version": 1,
   "pi": "PI-2026-09",
-  "updated_at": "2026-12-24",
+  "updated_at": "2026-12-25",
   "baseline_commit": "9a805878ed19c0cda7833d5b897ac05ee407436d",
   "audit": {
     "status": "complete",
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "CLEAN-003",
-  "next_task": "CLEAN-003",
-  "next_phase": "CLEAN-003 step B (light), resumed at the owner's word: evidence/CLEAN-003-resume.md, before HARNESS-7. PR-032's lenses are on in the code; the runner pushes (window from 25 Dec 00:10); watch PR-032-W1 from 27 Dec. PAPER-3: look 25 Dec 07:30. Account b's lane: HARNESS-36, CLEAN-008, -26, -8. Watches: SA-025-W1, SA-037-W1; SA-025 step C waits for the push. HARNESS-25's hook stays off until the owner's trial. Detail: HANDOFF.md Now.",
+  "active_task": "HARNESS-7",
+  "next_task": "HARNESS-7",
+  "next_phase": "HARNESS-7 (light). CLEAN-003 step B merged 25 Dec (story blocked on PR-048; watch CLEAN-003-W1). PR-032's lenses are on in the code; the runner pushes (window from 25 Dec 00:10); watch PR-032-W1 from 27 Dec. PAPER-3: look 25 Dec 07:30. Account b's lane: HARNESS-36, CLEAN-008, -26, -8. Watches: SA-025-W1, SA-037-W1; SA-025 step C waits for the push. HARNESS-25's hook stays off until the owner's trial. Detail: HANDOFF.md Now.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
+    {
+      "id": "CLEAN-003-W1",
+      "story": "CLEAN-003",
+      "due_ist": "after the first daily review on the deployed code and the 1 January monthly job: from Fri 1 Jan 2027; deadline Fri 8 Jan 2027",
+      "status": "pending",
+      "check": "In the container (railway ssh from StockAgent, piped script, logging off), counts only: (1) no row in any <TICKER>_weight_observations.json is dated after the deploy that carries CLEAN-003 step B; (2) job_runs holds a scorecard_monthly row for 1 Jan 2027 reading ok or partial (partial: the mail is not accepted, B-156), produced audit_emails; (3) no monthly_scorecard_written alarm was raised. Pass: all three. Fail: a fix card.",
+      "evidence": "docs/planning/PI-2026-09/evidence/CLEAN-003-B-implementation.md (a 'Production' section) and STATE"
+    },
     {
       "id": "PR-032-W1",
       "story": "PR-032",
@@ -5776,16 +5784,17 @@
       "points": 3,
       "priority": "P2",
       "scope": "planned",
-      "status": "in_progress",
+      "status": "blocked",
       "origin": "owner decision 2026-11-15 (session stockagent-main-c5 [7eec65]): every gap on the edge roadmap becomes a card (docs/planning/PI-2026-09/EDGE-ROADMAP.md)",
       "depends_on": [],
       "review_lane": "light for step B's first half (weight proposals, monthly learning reports; evidence/CLEAN-003-B-implementation.md); step C and anything that touches an input a buy, sell or size reads is on the decision path (AGENTS.md step 4)",
       "sequencing_note": "After PR-008. Steps 1 and 2 done 28 Nov (evidence/CLEAN-003.md, section 7). Step A (rl.learning_mode: observe in config.yaml; decision path, in doubt) built 28 Nov on story/CLEAN-003 (4882728) and accepted by its fresh review the same night, merged as 9d14c0a; no watch for it (production unchanged). Steps B to D: no earlier than 23 Dec 2026; item 3 only after PR-048 is live. Step A's receipt: evidence/CLEAN-003-A-implementation.md. 24 Dec: step B split; four parts go with step C. 24 Dec about 22:25 IST the owner said \"resume CLEAN-003\" (inbox): take step B before HARNESS-7.",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/CLEAN-003-B-implementation.md",
       "review_receipt": "docs/planning/PI-2026-09/evidence/CLEAN-003-A-review.md",
-      "reviewed_revision": "4882728 (step A; merged as 9d14c0a)",
+      "reviewed_revision": "4882728 (step A; merged as 9d14c0a); fe0c2385 (step B's light half: Opus check, no fresh-session review)",
+      "blocked_reason": "Step B's light half is done and merged (25 Dec 2026). Step C, with step B's four parts that reach the prompt, waits for PR-048, which waits for the owner's five choices; D waits for C, E until four weeks after step B deploys.",
       "production_verification": {
-        "status": "not_started",
+        "status": "pending",
         "evidence": null
       }
     },

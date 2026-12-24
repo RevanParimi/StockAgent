@@ -8,7 +8,7 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 this file, directly below the line that ends this note.
 
 - **CLEAN-003 step B built, parked** (24 Dec, light; [receipt](evidence/CLEAN-003-B-implementation.md) section 3,
-  [resume](evidence/CLEAN-003-resume.md)): on branch `story/CLEAN-003` (`3a6a0513`), not accepted. One new test failed three times,
+  resume (evidence/CLEAN-003-resume.md, since deleted)): on branch `story/CLEAN-003` (`3a6a0513`), not accepted. One new test failed three times,
   so it waits for your **"resume CLEAN-003"**. No suite or Opus check yet (both owed). **Next:** HARNESS-7.
 - **PR-032's bench is read, passed** (24 Dec; [receipt](evidence/PR-032-implementation.md), "PR-032-B1: the result"): the lens searches and the
   industry note are both ready. Off until your word (Waits for you); then its resume (deleted at acceptance). Never run the bench again.

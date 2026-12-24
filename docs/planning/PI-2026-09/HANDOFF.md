@@ -1,12 +1,13 @@
-# Current handoff - 2026-12-24 (PR-032's lenses switched on; CLEAN-003 step B resumed, next)
+# Current handoff - 2026-12-25 (CLEAN-003 step B's light half merged; next HARNESS-7)
 
 ## Now
 
 - **PR-032 done: industry lenses on in the code** (24 Dec 23:19, light; [receipt](evidence/PR-032-implementation.md), "Switched on"),
   at your word. Live with the next push (from 25 Dec 00:10), before Saturday's run. The bench did not measure the model's own
   conviction, which sets the 0.55 buy floor: `PR-032-W1` (27 Dec on) reads it. Back: `lenses.enabled: false`.
-- **CLEAN-003 step B next** (you said "resume CLEAN-003", 24 Dec): [resume](evidence/CLEAN-003-resume.md), branch `story/CLEAN-003`
-  (`3a6a0513`); one test fails; suite and Opus check owed. Before HARNESS-7.
+- **CLEAN-003 step B's light half done** (25 Dec 01:15; [receipt](evidence/CLEAN-003-B-implementation.md)): the daily weight
+  proposal and the monthly forecast scorecard are off (`rl.learning_diagnostics_enabled: false`); the 1st's mail is the money
+  audit alone. Live with the next push. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan). **Next: HARNESS-7.**
 - **PAPER-3 in progress** (24 Dec; [receipt](evidence/PAPER-3.md), [resume](evidence/PAPER-3-resume.md)): the main run's
   planting runs alone in tmux `-L replay` `plant` (06:20-23:00 IST, account a). Look **25 Dec 07:30**.
   It holds the suite lock. **Before a suite or a browser:** `touch paper/experiment/planting.pause`,

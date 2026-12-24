@@ -1,7 +1,7 @@
 # CLEAN-003 step B: the learner's parts that stand alone (receipt)
 
-Card: [CLEAN-003](../stories/CLEAN-003.md). Plan: [receipt, section 7](CLEAN-003.md). **Status: read and designed, no code written**
-(24 Dec 2026, autopilot `1224-2011-p19`, Opus 5.6, base `7a569312`; handed over at its context budget).
+Card: [CLEAN-003](../stories/CLEAN-003.md). Plan: [receipt, section 7](CLEAN-003.md). **Status: built and merged to `main`, 25 Dec 2026** (light lane, accepted without a fresh-session review, with an Opus check; section 4). Designed in autopilot
+`1224-2011-p19` (Opus 5.6, base `7a569312`), built in `1224-2016-p20` (Sonnet 5.6), finished in `1224-2324-p2` (Sonnet 5.6).
 
 ## 1. Finding: half of step B reaches a buy
 
@@ -77,3 +77,30 @@ returns the sector default whatever is stored.
 
 **Seen on the way:** the watchdog no longer watches that the monthly job ran while the switch is off (its check was the scorecard
 file); the job's own run record still shows it. `bundle_builder.py:398`'s docstring names a factor table the code does not read.
+
+## 4. Finished and accepted (25 Dec 2026, autopilot `1224-2324-p2`, Sonnet 5.6)
+
+**The failure of section 3 was the test's.** The shared helper wraps `_revise_remaining_forecasts` again on a second review, so the
+switch-off run also appended to the first run's list. The test now copies the first list before the second run. Each run's one
+revision is the same, and the stored files of the two runs are the same too (every JSON file but the proposal and the time fields).
+
+**Opus check** (`checker`, Opus, xhigh; three turns: the diff, the fixes, the chart). Found nothing that reaches a buy, sell, size,
+confidence, lesson or dossier input. Its findings, all fixed in `c74c935d`:
+
+1. The mail alone named the previous month, but the money audit grades every call to date. Now "Monthly audit, record to date <send
+   date>: <verdict>" (the test failed first).
+2. Three guard tests ran on the shipped settings, where the adapter no longer runs, so they could not fail. They now run in `adapt`;
+   with each guard removed in turn, the `absurd_error` and the paper test each failed.
+3. Documents: `config.yaml`, the testing guide (04-F, 09-Q), M11, M4, CODEBASE, RL_DESIGN, TECHNICAL_DESIGN and the curated map.
+   The missing failure message for the monthly job is B-353.
+
+**Found by the full suite:** the redrawn measurement chart (M11.2) had neither an order nor a decision (the map logic test, in the
+browser step). Redrawn with its decision, `fe0c2385`. **Left for a later touch of that chart:** its last line can read as if the
+scorecard is mailed; it is only saved to a file.
+
+**Tests:** full guarded suite on `fe0c2385`: 11,481 passed, 5 skipped, 1 xfailed; browser step 62 passed. Proof: `proven CLEAN-003:
+fails without the change (1 error), passes with it (206 passed)`; the new test file against `main`'s product code: 8 of 9 fail (the
+ninth is the `adapt` case, which holds on both).
+
+**Not shown:** nothing was run in production. The no-change claim is tested with the dossier and re-forecasts switched off; for those
+it rests on reading the code. Watch `CLEAN-003-W1`.

@@ -1141,3 +1141,13 @@ watches:
     due: 2026-12-27
     deadline: 2027-01-03
     action: "STATE pending_production_checks, row PR-032-W1, has the check and the pass rule."
+
+  - id: CLEAN-003-W1
+    story: CLEAN-003
+    title: "The learner's switched-off parts in production: no new weight proposal, and the 1 January job mails the audit alone"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-25
+    due: 2027-01-01
+    deadline: 2027-01-08
+    action: "STATE pending_production_checks, row CLEAN-003-W1, has the check and the pass rule."

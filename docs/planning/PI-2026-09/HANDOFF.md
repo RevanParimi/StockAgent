@@ -1,10 +1,10 @@
-# Current handoff - 2026-12-24 (CLEAN-003 step B designed, next: build it; PR-032 passed: your word switches the lenses on)
+# Current handoff - 2026-12-24 (CLEAN-003 step B parked on its branch; PR-032 passed: your word switches the lenses on)
 
 ## Now
 
-- **CLEAN-003 step B designed, no code yet** (24 Dec, light; [build sheet](evidence/CLEAN-003-B-implementation.md),
-  [resume](evidence/CLEAN-003-resume.md)): switch off the learner's daily weight proposal and its two monthly reports. Four other
-  parts turned out to feed what ADD and the deep dive read, so they wait for step C. **Next:** build it.
+- **CLEAN-003 step B built, parked** (24 Dec, light; [receipt](evidence/CLEAN-003-B-implementation.md) section 3,
+  [resume](evidence/CLEAN-003-resume.md)): on branch `story/CLEAN-003` (`3a6a0513`), not accepted. One new test failed three times,
+  so it waits for your **"resume CLEAN-003"**. No suite or Opus check yet (both owed). **Next:** HARNESS-7.
 - **PAPER-3 in progress** (24 Dec; [receipt](evidence/PAPER-3.md), [resume](evidence/PAPER-3-resume.md)): the main run's
   planting runs alone in tmux `-L replay` `plant` (06:20-23:00 IST, account a). Look **25 Dec 07:30**.
   It holds the suite lock. **Before a suite or a browser:** `touch paper/experiment/planting.pause`,
@@ -53,6 +53,8 @@
 
 ## Waits for you
 
+- **CLEAN-003: say "resume CLEAN-003"** (recommended). The switch that stops the learner's unused weight proposals and reports is built
+  but parked: one of its tests failed three times. Silence keeps it parked; production is unchanged.
 - **Industry lenses (PR-032): say "switch the lenses on"** (recommended). Example: for Shreeji Shipping today's company search found ITC Hotels
   and no Shreeji; with the lens, five of five are about Shreeji. Over 20 stocks, results about the stock's own industry rose from 8% to 46%.
   Not shown: that the picks earn more. Said by Fri 25 Dec evening, it can be live before Saturday's discovery run; later is fine. Silence keeps them off.

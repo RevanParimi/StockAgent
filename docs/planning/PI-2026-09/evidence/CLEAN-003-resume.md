@@ -1,16 +1,11 @@
-# CLEAN-003 resume (24 Dec 2026)
+# CLEAN-003 resume (24 Dec 2026, evening)
 
-**Done:** steps 1, 2 and A (28 Nov). Step B read and designed on 24 Dec; **no code written**, nothing uncommitted.
-**Next step:** build step B's light half from [the build sheet](CLEAN-003-B-implementation.md), section 2, items 1 to 8, on main, light lane.
-
-**Decisions:**
-- Step B splits. Weight proposals with the 2023 factor table, and the monthly learning reports: now, light. Shared lessons, prompt
-  enhancer, month-end validation, ledger cleanup: with step C, since they feed the prompt behind ADD and the dossier. Do not touch them.
-- One switch, `rl.learning_diagnostics_enabled: false`. It never stops the adapter in `adapt` mode.
-- The job `scorecard_monthly` stays registered: it mails the auditor's report.
-
-**Files:** `core/intelligence/rl/workflows/daily_review.py` 1375-1390 and 1463-1493; `services/scheduler/python/scheduler.py` 343-359 and
-1818-1905; `core/ops/watchdog/checks.py` 263-278; `config.yaml` 584; `src/backend/shared/config/settings/base.py` 820-831; tests and
-documents in the build sheet.
-**Tests:** PAPER-3 may hold the suite lock until 23:00: `touch paper/experiment/planting.pause`, wait for the lock, remove it after.
-**Failing tests:** none.
+**Parked, waits for the owner's "resume CLEAN-003"** (STATE `blocked_reason`).
+**Done:** steps 1, 2, A; step B's light half built on `story/CLEAN-003` (`3a6a0513`, base `a28d46b2`): code, tests, documents, map,
+BACKLOG B-189 and B-299.
+**Failing test:** `tests/unit/intelligence/rl/test_learning_diagnostics_clean003.py::test_switching_off_changes_no_decision`.
+Three tries, receipt section 3; the third failure's cause is unread. Do not assume it is the test: a review with the switch on and
+off must decide the same.
+**Next:** switch to the branch (merge `main` into it first), read that failure, fix it, then `autopilot.sh proof main..HEAD`, the
+packet, the guarded suite with an Opus check beside it (Sonnet built it), merge to `main`, records (card step B, story `blocked` on PR-048).
+**Tests:** if PAPER-3 holds the suite lock: `touch paper/experiment/planting.pause`, wait, remove it after.

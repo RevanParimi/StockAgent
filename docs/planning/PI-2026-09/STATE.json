@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "CLEAN-003",
-  "next_task": "CLEAN-003",
-  "next_phase": "CLEAN-003 step B, first half, light: read evidence/CLEAN-003-resume.md and build from its build sheet; no code is written yet. PAPER-3 may hold the suite lock until about 23:00 (HANDOFF: the pause file); look 25 Dec 07:30. PR-032's switch-on waits for the owner's word, then evidence/PR-032-resume.md. Account b's lane: HARNESS-36, CLEAN-008, -26, -8. Watches: SA-025-W1, SA-037-W1 after 25 Dec; SA-025 step C waits for the push. HARNESS-25's hook stays off until the owner's trial. Detail: HANDOFF.md Now.",
+  "active_task": "HARNESS-7",
+  "next_task": "HARNESS-7",
+  "next_phase": "HARNESS-7, light. CLEAN-003 step B is parked on story/CLEAN-003 (3a6a0513): one new test fails, three tries used, waits for the owner's \"resume CLEAN-003\". PR-032's switch-on waits for the owner's word, then evidence/PR-032-resume.md. PAPER-3: look 25 Dec 07:30. Account b's lane: HARNESS-36, CLEAN-008, -26, -8. Watches: SA-025-W1, SA-037-W1 after 25 Dec; SA-025 step C waits for the push. HARNESS-25's hook stays off until the owner's trial. Detail: HANDOFF.md Now.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -5778,7 +5778,7 @@
       "points": 3,
       "priority": "P2",
       "scope": "planned",
-      "status": "in_progress",
+      "status": "blocked",
       "origin": "owner decision 2026-11-15 (session stockagent-main-c5 [7eec65]): every gap on the edge roadmap becomes a card (docs/planning/PI-2026-09/EDGE-ROADMAP.md)",
       "depends_on": [],
       "review_lane": "light for step B's first half (weight proposals, monthly learning reports; evidence/CLEAN-003-B-implementation.md); step C and anything that touches an input a buy, sell or size reads is on the decision path (AGENTS.md step 4)",
@@ -5790,7 +5790,7 @@
         "status": "not_started",
         "evidence": null
       },
-      "blocked_reason": "Not blocked for step B's first half: build it from the build sheet. After it: step C waits for PR-048 (the owner's choices; recommended after PR-014-R2, 11 Jan), D for C, E for 4 weeks after each switch-off."
+      "blocked_reason": "Needs you: say \"resume CLEAN-003\" (recommended). Step B's light half is built on story/CLEAN-003 (3a6a0513), not accepted: the new test test_switching_off_changes_no_decision failed 3 times (try 1: wrong argument name; 2: a time stamp; 3: cause unread), so the three-tries rule stopped it. Resume: read the failure, fix, proof, suite, Opus check, merge. Silence keeps it parked; production is unchanged. Also: step C waits for PR-048, D for C, E for 4 weeks after each switch-off."
     },
     {
       "id": "PR-048",
@@ -8127,6 +8127,7 @@
     {"date": "2026-12-24", "event": "HARNESS-25 (autopilot 1224-1802-p15, Sonnet 5.6): done, light. A hook answers 'autopilot status' and 'push window' with no model; checked twice by Opus; switched off until the owner has seen an answer in the Claude app."},
     {"date": "2026-12-24", "event": "HARNESS-33 done (autopilot 1224-1942-p16, Sonnet 5.6, light): the suite passed on 93ff40c4 (11,471 + 62), merged as 841a6fa3. Triage of 24 Dec: 5 causes; B-340 promoted to FIX-072, B-133 seen again, 1 noise."},
     {"date": "2026-12-24", "event": "PR-032 (autopilot 1224-1945-p17, Opus 5.6): PR-032-B1 read, passed: B and C ready (on-industry share 8.3% to 45.7% of 300 results, no call with fewer results, mean |C - B| 0.019, n 20). In progress -> blocked on the owner's word to switch the lenses on; B-61 closed, B-352 filed."},
-    {"date": "2026-12-24", "event": "HARNESS-28 (autopilot 1224-1949-p18, Sonnet 5.6, light): stopped at gate 1, nothing built. By the rule written first `look NAME` could remove 0.1% of phase cost and 1.5% of check cost against a 5% bar; an Opus check puts checks at 2.5 to 5% by hand and agrees."}
+    {"date": "2026-12-24", "event": "HARNESS-28 (autopilot 1224-1949-p18, Sonnet 5.6, light): stopped at gate 1, nothing built. By the rule written first `look NAME` could remove 0.1% of phase cost and 1.5% of check cost against a 5% bar; an Opus check puts checks at 2.5 to 5% by hand and agrees."},
+    {"date": "2026-12-24", "event": "CLEAN-003 (autopilot 1224-2016-p20, Sonnet 5.6, light): step B's light half built on story/CLEAN-003 (3a6a0513), not accepted: one new test failed three times, stopped by the three-tries rule; no suite, no Opus check. Blocked on the owner's \"resume CLEAN-003\"."}
   ]
 }

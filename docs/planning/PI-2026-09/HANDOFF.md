@@ -1,11 +1,10 @@
-# Current handoff - 2026-12-24 (PR-032's bench read, passed: your word switches the lenses on; HARNESS-28 stopped at its gate; next CLEAN-003)
+# Current handoff - 2026-12-24 (CLEAN-003 step B designed, next: build it; PR-032 passed: your word switches the lenses on)
 
 ## Now
 
-- **HARNESS-28 stopped at its first gate, nothing built** (24 Dec, light; [receipt](evidence/HARNESS-28.md)): one `look NAME`
-  command would have saved 0.1% of phase cost and 1.5% of check cost by the rule written first (by hand, checks 2.5 to 5%;
-  the bar was 5%). The same for [HARNESS-27](evidence/HARNESS-27.md). Say "reopen HARNESS-28" or "-27" for a new rule on
-  fresh sessions; silence keeps the stop. **Next:** CLEAN-003.
+- **CLEAN-003 step B designed, no code yet** (24 Dec, light; [build sheet](evidence/CLEAN-003-B-implementation.md),
+  [resume](evidence/CLEAN-003-resume.md)): switch off the learner's daily weight proposal and its two monthly reports. Four other
+  parts turned out to feed what ADD and the deep dive read, so they wait for step C. **Next:** build it.
 - **PAPER-3 in progress** (24 Dec; [receipt](evidence/PAPER-3.md), [resume](evidence/PAPER-3-resume.md)): the main run's
   planting runs alone in tmux `-L replay` `plant` (06:20-23:00 IST, account a). Look **25 Dec 07:30**.
   It holds the suite lock. **Before a suite or a browser:** `touch paper/experiment/planting.pause`,
@@ -49,8 +48,8 @@
   CLI is logged out. Then the watch `SA-041-W1` (due 17 Dec).
 - **Yours to say:** SERP-1's rerun with names (812 searches, [receipt](evidence/SERP-1.md)); SERP-2.
 - **Live:** YARD-1 (B-150), FLOOR-1 (B-145 to B-147); SHADOW-1 and FLOOR-2 in shadow (B-149, B-151); switching
-  either on needs your word. **[CLEAN-003](evidence/CLEAN-003.md):** [PR-048](stories/PR-048.md) waits for your
-  choices; steps B to E not before 23 Dec.
+  either on needs your word. **[CLEAN-003](evidence/CLEAN-003.md):** its step C waits for [PR-048](stories/PR-048.md),
+  and that for your choices.
 
 ## Waits for you
 

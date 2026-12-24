@@ -7,6 +7,10 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+- **HARNESS-28 stopped at its first gate, nothing built** (24 Dec, light; [receipt](evidence/HARNESS-28.md)): one `look NAME`
+  command would have saved 0.1% of phase cost and 1.5% of check cost by the rule written first (by hand, checks 2.5 to 5%;
+  the bar was 5%). The same for [HARNESS-27](evidence/HARNESS-27.md). Say "reopen HARNESS-28" or "-27" for a new rule on
+  fresh sessions; silence keeps the stop. **Next:** CLEAN-003.
 - **HARNESS-27 stopped at its first gate, nothing built** ([receipt](evidence/HARNESS-27.md)): one filing note would save
   1.3% of phase cost by the rule written first, about 3.5 to 5% counting the receipt too (borderline, lower lately).
   Say "reopen HARNESS-27" for a new rule on fresh phases; silence keeps the stop.

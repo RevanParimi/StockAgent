@@ -10,7 +10,7 @@
   },
   "active_task": "CLEAN-003",
   "next_task": "CLEAN-003",
-  "next_phase": "CLEAN-003 (the inventory is light; a removal that touches a buy, sell or size input is the decision path): read evidence/CLEAN-003.md. PAPER-3 holds the suite lock until about 23:00 (HANDOFF: the pause file); look 25 Dec 07:30. PR-032's switch-on waits for the owner's word, then evidence/PR-032-resume.md. Account b's lane: HARNESS-36, CLEAN-008, -26, -8. Watches: SA-025-W1, SA-037-W1 after 25 Dec; SA-025 step C waits for the push. HARNESS-25's hook stays off until the owner's trial. Detail: HANDOFF.md Now.",
+  "next_phase": "CLEAN-003 step B, first half, light: read evidence/CLEAN-003-resume.md and build from its build sheet; no code is written yet. PAPER-3 may hold the suite lock until about 23:00 (HANDOFF: the pause file); look 25 Dec 07:30. PR-032's switch-on waits for the owner's word, then evidence/PR-032-resume.md. Account b's lane: HARNESS-36, CLEAN-008, -26, -8. Watches: SA-025-W1, SA-037-W1 after 25 Dec; SA-025 step C waits for the push. HARNESS-25's hook stays off until the owner's trial. Detail: HANDOFF.md Now.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -5778,19 +5778,19 @@
       "points": 3,
       "priority": "P2",
       "scope": "planned",
-      "status": "todo",
+      "status": "in_progress",
       "origin": "owner decision 2026-11-15 (session stockagent-main-c5 [7eec65]): every gap on the edge roadmap becomes a card (docs/planning/PI-2026-09/EDGE-ROADMAP.md)",
       "depends_on": [],
-      "review_lane": "light for the inventory; a removal that touches an input a buy, sell or size reads is on the decision path (AGENTS.md step 4)",
-      "sequencing_note": "After PR-008. Steps 1 and 2 done 28 Nov (evidence/CLEAN-003.md, section 7). Step A (rl.learning_mode: observe in config.yaml; decision path, in doubt) built 28 Nov on story/CLEAN-003 (4882728) and accepted by its fresh review the same night, merged as 9d14c0a; no watch for it (production unchanged). Steps B to D: no earlier than 23 Dec 2026; item 3 only after PR-048 is live.",
-      "implementation_receipt": "docs/planning/PI-2026-09/evidence/CLEAN-003-A-implementation.md",
+      "review_lane": "light for step B's first half (weight proposals, monthly learning reports; evidence/CLEAN-003-B-implementation.md); step C and anything that touches an input a buy, sell or size reads is on the decision path (AGENTS.md step 4)",
+      "sequencing_note": "After PR-008. Steps 1 and 2 done 28 Nov (evidence/CLEAN-003.md, section 7). Step A (rl.learning_mode: observe in config.yaml; decision path, in doubt) built 28 Nov on story/CLEAN-003 (4882728) and accepted by its fresh review the same night, merged as 9d14c0a; no watch for it (production unchanged). Steps B to D: no earlier than 23 Dec 2026; item 3 only after PR-048 is live. Step A's receipt: evidence/CLEAN-003-A-implementation.md. 24 Dec: step B split; four parts go with step C.",
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/CLEAN-003-B-implementation.md",
       "review_receipt": "docs/planning/PI-2026-09/evidence/CLEAN-003-A-review.md",
       "reviewed_revision": "4882728 (step A; merged as 9d14c0a)",
       "production_verification": {
         "status": "not_started",
         "evidence": null
       },
-      "blocked_reason": "Step A done 28 Nov. Steps B to D start no earlier than 23 Dec 2026 (a month of the evidence rule); step C (item 3) also needs PR-048 live, recommended after PR-014-R2 (11 Jan). Another ready card may proceed meanwhile."
+      "blocked_reason": "Not blocked for step B's first half: build it from the build sheet. After it: step C waits for PR-048 (the owner's choices; recommended after PR-014-R2, 11 Jan), D for C, E for 4 weeks after each switch-off."
     },
     {
       "id": "PR-048",
@@ -7334,6 +7334,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-24", "event": "CLEAN-003 step B READ and designed, not written (autopilot 1224-2011-p19, Opus 5.6): it splits. Weight proposals, the 2023 factor table and the monthly learning reports go off now, light; shared lessons, prompt enhancer, month-end validation and ledger cleanup feed ADD and the dossier through FeedbackAgent and go with step C. Handed over at the context budget."},
     {
       "date": "2026-12-24",
       "event": "HARNESS-34 done (autopilot 1224-1051-p5, 1224-1058-p6 and 1224-1140-p7, Sonnet 5.6, light): one push rule in scripts/ci/push_window.py, asked by the runner of the running app; Opus check, 8 findings fixed; live at the autopilot's next start. Watch HARNESS-34-W1."

@@ -1,0 +1,58 @@
+# CLEAN-003 step B: the learner's parts that stand alone (receipt)
+
+Card: [CLEAN-003](../stories/CLEAN-003.md). Plan: [receipt, section 7](CLEAN-003.md). **Status: read and designed, no code written**
+(24 Dec 2026, autopilot `1224-2011-p19`, Opus 5.6, base `7a569312`; handed over at its context budget).
+
+## 1. Finding: half of step B reaches a buy
+
+Section 7 gave step B the light lane "unless a part is found to move a buy". Four of its parts are. All four only change what
+`FeedbackAgent` is told, and its answer moves the forecast's confidence (`daily_review.py`, `_revise_remaining_forecasts`), which ADD
+reads, and the dossier, which the deep dive reads (`bundle_builder.py:554`, from section 3 of the plan's receipt).
+
+| Part of step B | How it reaches the decision (code inspection) | When |
+|---|---|---|
+| Shared-lesson propagation (`daily_review.py:1532-1553`) | the sector and market lessons in the prompt (`build_tiered_lessons_summary`, about `:1076`) | **step C** |
+| Prompt enhancer (`generate_forecast.py:577-596`) | its "recurring blindspots" join `market_context` (`daily_review.py:1080-1095`), which the miss analysis, the thesis review and the dossier curator all read | **step C** |
+| Month-end validation (`daily_review.py:1840-1855`) | marks lessons invalid or surer; the seasonal text and the prompt read them | **step C** |
+| Ledger cleanup's lesson half (`scheduler.py:1517-1600`) | archives and downgrades lessons the prompt reads. Its dossier distillation stays | **step C** |
+| Weight proposals and the 2023 factor table (`daily_review.py:1375-1390`, `:1469-1486`) | none: in `observe` they only write `<T>_weight_observations.json`; only the RL Monitor's route returns it, and no screen shows it | **now, light** |
+| Monthly forecast scorecard and learning evidence (`scheduler.py:1818-1905`) | none: read by the next month's own deltas and one watchdog check | **now, light** |
+| Lesson emphasis | already does nothing in `observe`, production's mode since 26 Sep | deleted with step E |
+
+**Decision (delegated):** the four wait for step C, where they leave together with their one reader. Switching them off now would need its
+own decision-path build and review, and would change what ADD and the dossier read inside the 8 weeks `PR-014-R2` measures (11 Jan),
+to save about 76 small calls a month (0.03 M of 16.9 M tokens, section 1 of the plan's receipt).
+
+## 2. Build sheet (light lane)
+
+One switch for both: `rl.learning_diagnostics_enabled: false` in `config.yaml` (beside `scorecard_enabled`, `:584`), and
+`RL_LEARNING_DIAGNOSTICS_ENABLED` in `settings/base.py` (`:831`, same env name, fallback `False`). Rollback: set it `true`.
+
+1. **`daily_review.py`, step 5.** `adapter_runs = not (paper or absurd_error) and (mode != OBSERVE or
+   settings.RL_LEARNING_DIAGNOSTICS_ENABLED)`. Load the factor table only when `adapter_runs` (today it is downloaded on every review,
+   the paper lane's too). `if not adapter_runs:` keeps `wm` and its version, as the paper branch does today; the `observe` and `adapt`
+   branches stay as they are. **In `adapt` the adapter always runs:** its weights are then the decision's, not a diagnostic.
+2. **`scheduler.py`, `_scorecard_monthly_job`.** The job **stays registered**: it also mails the money-side auditor's report, which the card
+   keeps. Switch off: build no scorecard and no learning evidence; mail the audit section alone ("Monthly audit <month>: <verdict>"),
+   direct, as today. `failed` when the audit report cannot be built, `partial` when the mail is not accepted (it has not left since
+   26 Nov, B-156), else `ok`. Job name: "Monthly audit and learning report". `rl.scorecard_enabled` still removes the whole job.
+3. **`core/ops/watchdog/checks.py:268`, `monthly_scorecard_written`.** Switch off: `satisfied`, saying it is switched off. Without this the
+   watchdog raises a false alarm from 1 January. The `milestones.yaml` entry stays (deleting one needs the owner's word).
+4. **Tests that need the switch on set it themselves:** `test_learning_mode_sa039.py` (its `mode` fixture), `test_scheduler_scorecard_job.py`,
+   `test_audit_monthly_section.py`, `test_job_runs_sa036.py` (`_scorecard`, `:725`), `test_watchdog_checks_more.py`
+   (`TestScorecardWritten`), and look at `test_watchdog_engine.py:156`.
+5. **New tests, seen failing first:** a review with the switch off calls neither the adapter nor `get_factor_regime`, writes no observation,
+   leaves the weight file byte for byte the same, and gives the same decision weights and forecast revision as with it on; `adapt` with the
+   switch off still writes its weights; the job with it off builds no scorecard or evidence and mails the audit section, with its three
+   statuses; the check reads `satisfied`; `config.yaml` says `false`.
+6. **Documents:** RL_DESIGN (daily flow line 5, the monthly line, 3.5, the settings table, 25), TECHNICAL_DESIGN (`:353`, "Learning mode"
+   about `:1558`, the job table `:4473`, `:4901`), AGENTIC_DESIGN (`:32`, `:432`), PRODUCT_MAP (`:326`, `:526`), M4 (`:257`, `:277`), M9 (`:135`,
+   `:175`), M11 (11.2, sections 5 and 6), README (`:175`). Then `python tools/architecture_map/model/generate.py` and both page builds.
+7. **BACKLOG:** close B-299 (the daily factor-table timeout: nothing asks for it any more) and B-189 (the reports it is about are off).
+8. **At the end:** the story becomes `blocked`: step C waits for PR-048, D for C, E four weeks after this deploys. Watch: after the first
+   review on the new code, no new observation row, and the 1 January job row reads `ok` or `partial`, with no watchdog alarm.
+
+## Not shown
+
+- Nothing was run or changed: every line above is from reading the code on `7a569312`. Production was not read.
+- That the four parts moved a past ADD. They can; how often was not measured.

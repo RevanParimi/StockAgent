@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "HARNESS-33",
-  "next_task": "HARNESS-33",
-  "next_phase": "HARNESS-33: its suite on 39ef3d22 failed on a stale model.json: regenerate on story/HARNESS-33 and run again (its resume file). Then PR-032, HARNESS-25. Account b's lane: HARNESS-36, CLEAN-008, -26, -8. PAPER-3: look 25 Dec 07:30. Watches: SA-025-W1 from 24 Dec 17:00, SA-037-W1 after 25 Dec; SA-025 step C waits for the push. Detail: HANDOFF.md Now.",
+  "active_task": "PR-032",
+  "next_task": "PR-032",
+  "next_phase": "PR-032 (run its bench), then HARNESS-25. HARNESS-33: its suite on 93ff40c4 is queued by a detached starter (autopilot/runs/harness33-suite.sh), which holds the planting paused: start no suite or browser until runs/harness33-suite.done is there; then its resume file. Account b's lane: HARNESS-36, CLEAN-008, -26, -8. PAPER-3: look 25 Dec 07:30. Watches: SA-025-W1 from 24 Dec 17:00, SA-037-W1 after 25 Dec; SA-025 step C waits for the push. Detail: HANDOFF.md Now.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -2708,7 +2708,7 @@
       "priority": "P1",
       "scope": "planned",
       "status": "in_progress",
-      "waits_for_run": {"done_file": "/home/coder/project/autopilot/runs/suite/39ef3d22f0f34c2ab360d9220c083b5a48504752.done", "look_at": "2026-12-24 18:28"},
+      "waits_for_run": {"done_file": "/home/coder/project/autopilot/runs/harness33-suite.done", "look_at": "2026-12-24 22:30"},
       "origin": "The owner's inbox, 24 Dec 2026 06:05 IST (the card holds the owner's words).",
       "depends_on": [
         "HARNESS-32"
@@ -8117,6 +8117,7 @@
     {"date": "2026-12-24", "event": "HARNESS-35 built (autopilot 1224-1310-p8, Sonnet 5.6); Opus check found one blocking and one real risk, fixed; handed over at the context budget before the full suites and the commit."},
     {"date": "2026-12-24", "event": "HARNESS-35 done (autopilot 1224-1310-p8 and 1224-1357-p9, Sonnet 5.6, light): the box's rules trimmed (card parts A, B, C); two Opus checks, all findings fixed; runner part live at the autopilot's next start."},
     {"date": "2026-12-24", "event": "HARNESS-33 built and Opus-checked (autopilot 1224-1545-p10, Sonnet 5.6, light); harness half pushed f93f8ae; StockAgent half on story/HARNESS-33 waits for proof and suite."},
-    {"date": "2026-12-24", "event": "HARNESS-33 (autopilot 1224-1642-p11, Sonnet 5.6): proof passed (1 change proven); full suite on 39ef3d22 started 16:43 IST in the clean copy; merge on a pass."}
+    {"date": "2026-12-24", "event": "HARNESS-33 (autopilot 1224-1642-p11, Sonnet 5.6): proof passed (1 change proven); full suite on 39ef3d22 started 16:43 IST in the clean copy; merge on a pass."},
+    {"date": "2026-12-24", "event": "HARNESS-33 (autopilot 1224-1754-p13, Sonnet 5.6): the suite on 39ef3d22 failed on a stale model.json alone; regenerated as 93ff40c4; proof and suite queued behind the paper's survivor check, which holds the lock."}
   ]
 }

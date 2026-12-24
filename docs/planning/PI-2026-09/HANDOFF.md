@@ -15,8 +15,9 @@
   nothing; `autopilot.sh seen` lifts a hold at once (the runner's part from its next start); a finished story holds no push.
 - **HARNESS-24 done** (24 Dec, light; [receipt](evidence/HARNESS-24.md)): from the next phase a hook says whether a test
   run, push or deploy really happened (`EFFECT CHECK:` lines).
-- **HARNESS-33 in progress** ([resume](evidence/HARNESS-33-resume.md)): `status` already lists every session; its suite
-  failed on a stale `model.json`: regenerate, run again, merge on a pass. **Next:** 33, PR-032, HARNESS-25. **Account b's lane** (your order, 24 Dec 10:10) has HARNESS-36,
+- **HARNESS-33 in progress** ([resume](evidence/HARNESS-33-resume.md)): its suite on `93ff40c4` is queued behind the
+  paper's survivor check by `autopilot/runs/harness33-suite.sh`, with the planting paused: **no suite or browser until
+  `autopilot/runs/harness33-suite.done` is there**; merge on a pass. **Next:** PR-032, HARNESS-25. **Account b's lane** (your order, 24 Dec 10:10) has HARNESS-36,
   CLEAN-008, HARNESS-26 and -8: leave them; with no line from it by 26 Dec 23:59, the undone go back to todo.
 - **SA-025 done** (24 Dec, light; [receipt](evidence/SA-025-implementation.md)): every model, search and market-data request is one row, and
   `scripts/ops/run_cost.py` reads one run's requests and cost. Steps A, B are live; C waits for the push. Watch `SA-025-W1` (24 Dec 17:00 on).

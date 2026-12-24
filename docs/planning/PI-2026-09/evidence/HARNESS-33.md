@@ -1,7 +1,7 @@
 # HARNESS-33: every Claude session at work on the box, in one list (24 Dec 2026)
 
 Light lane (autopilot tooling: no buy, sell, size, grade, ledger or access change). Autopilot session `1224-1545-p10`
-(Sonnet 5.6). **Not finished:** the proof and the full suite are still to run (handover at the context budget).
+(Sonnet 5.6), then `1224-1642-p11` and `1224-1754-p13`. **Not finished:** the full suite has not passed yet; not merged.
 
 ## What changed
 
@@ -34,3 +34,5 @@ misses the second shell form too: BACKLOG B-350.
 `test_phase_brief_token1.py` 31 passed (before the last commit's two-line change to the cut note; rerun by the suite).
 Harness: `test_harness33.py` 29 passed; with `test_story_suite.py` and `test_token1.py` 78 of 81 passed, the three
 failures were test expectations, fixed and rerun (32 passed). Seen live: six sessions listed, 0.2 s.
+
+That run failed (24 Dec 17:23): 1 failed, 11,470 passed; the failure was the map's guard, `model.json` stale for `scripts/docs/phase_brief.py`; the browser step passed (62). `1224-1754-p13` regenerated `model.json` and `TREES.md` (`93ff40c4`, generated files only; the map's `check.py` passes). The paper's survivor check held the suite lock, so `autopilot/runs/harness33-suite.sh` (detached, not committed) pauses the planting, waits for the lock, runs `proof main..93ff40c4` and `suite start`, and writes `runs/harness33-suite.done`.

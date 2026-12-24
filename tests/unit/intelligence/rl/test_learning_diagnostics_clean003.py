@@ -98,6 +98,8 @@ def test_switching_off_changes_no_decision(tmp_path, monkeypatch, mode, spies, n
     _switch(monkeypatch, True)
     _, on, on_rescoring, on_revisions = sa039._review(tmp_path / "on", monkeypatch)
     assert spies == {"adapter": 1, "factor": 1}
+    # The second review wraps the first one's spy, so it appends to the first list too.
+    on_revisions = list(on_revisions)
 
     _switch(monkeypatch, False)
     _, off, off_rescoring, off_revisions = sa039._review(tmp_path / "off", monkeypatch)
@@ -108,6 +110,7 @@ def test_switching_off_changes_no_decision(tmp_path, monkeypatch, mode, spies, n
                                 for row in summary["data_gate"]]
     assert off == on
     assert off_rescoring == on_rescoring
+    assert len(on_revisions) == len(off_revisions) == 1
     said = ("new_weights", "revised_context", "reversion_prior", "thesis_review")
     assert [[r[k] for k in said] for r in off_revisions] == \
         [[r[k] for k in said] for r in on_revisions]

@@ -288,6 +288,34 @@ def test_the_box_checks_exit_code_is_the_briefs(tmp_path):
     assert "== box check (exit 10, HELD" in done.stdout and "box: BOOT unseen" in done.stdout
 
 
+def test_the_brief_shows_the_other_sessions_where_the_autopilot_lists_them(tmp_path):
+    """HARNESS-33: the list is sessions.py beside autopilot.sh; a phase must see it, however long."""
+    root = _repo(tmp_path, _state())
+    autopilot = tmp_path / "autopilot" / "autopilot.sh"
+    autopilot.parent.mkdir()
+    now = datetime(2026, 12, 3, 10, 0, tzinfo=brief.IST)
+    assert "other Claude sessions" not in brief.build(root, autopilot, now)[1]
+    (autopilot.parent / "sessions.py").write_text(
+        "import sys\n"
+        "print('== other Claude sessions from ' + sys.argv[sys.argv.index('--workspace') + 1])\n"
+        "print('working · Lane 2 · task SA-031')\n"
+        "for n in range(200): print('idle · another one', n)\n", encoding="utf-8")
+    text = brief.build(root, autopilot, now)[1]
+    assert f"== other Claude sessions from {tmp_path}" in text
+    assert "working · Lane 2 · task SA-031" in text
+    assert "… more: python3 -I ../autopilot/sessions.py --brief" in text and "another one 199" not in text
+    assert len(text.encode("utf-8")) < 6 * 1024
+
+
+def test_a_list_of_sessions_that_fails_is_said(tmp_path):
+    root = _repo(tmp_path, _state())
+    autopilot = tmp_path / "autopilot" / "autopilot.sh"
+    autopilot.parent.mkdir()
+    (autopilot.parent / "sessions.py").write_text("raise SystemExit(3)\n", encoding="utf-8")
+    text = brief.build(root, autopilot, datetime(2026, 12, 3, 10, 0, tzinfo=brief.IST))[1]
+    assert "other Claude sessions: UNREADABLE (exit 3)" in text
+
+
 def test_an_autopilot_phase_that_cannot_find_the_box_check_is_held(tmp_path):
     root = _repo(tmp_path, _state())
     now = datetime.now(timezone.utc)

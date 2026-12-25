@@ -45,6 +45,7 @@ _NOTE_TEXT = {
     "DATA_GATE": "an add or switch was withheld because the price or the forecast behind it is not verified",
     "REGIME_UNAVAILABLE": "an add was withheld because the market regime of the review day is not known: an input it is read from did not answer",
     "ENVELOPE_AFTER_CLOSE": "an add was withheld because only a forecast made after the review session's close would allow it",
+    "FORECAST_BASIS": "the forecast's price path was left out because the company's shares changed after it was made in a way no ratio converts",
     "ADD_NEEDS_BUY": "an add was withheld because the latest analysis does not rate the stock a buy",
     "IDENTITY": "every action is held because the price is not verified as this holding's own: the listing's identity is unresolved, or it changed (a demerger or relisting) since purchase, and the holding needs reconciling",
 }

@@ -41,6 +41,7 @@ from core.intelligence.rl.agents.feedback_agent import (
     is_direction_correct,
 )
 from core.intelligence.rl.agents.weight_adapter import WeightAdapter
+from core.intelligence.rl.algorithms import forecast_basis
 from core.intelligence.rl.learning_mode import (
     OBSERVE,
     decision_weights,
@@ -850,6 +851,25 @@ def run_daily_review(
             return _gated_summary(ticker, sector, date_str, mode, paper, row)
         gate_rows.append(row)
 
+    # FIX-078: the row is graded in the session's own shares. After a 1:1 bonus
+    # a forecast of 980 is 490 a share: read as issued, the day was a 49% miss.
+    # Only the copy read here is converted; the stored forecast is not.
+    listed = forecast_basis.listed_actions(ticker, review_date)
+    priced, basis_gaps = forecast_basis.rows_on(envelope, review_date, listed)
+    basis_gap = (basis_gaps.get(date_str, "") if listed is not None
+                 else f"NSE's corporate actions up to {date_str} could not be read, so a bonus "
+                      "or split since the forecast cannot be ruled out")
+    if basis_gap:
+        row = _review_gate(
+            ticker, date_str, consumer=consumer, stage="price_basis", status="price_basis",
+            reasons=[basis_gap], run_id=today_forecast.source_run_id,
+        )
+        if row["enforced"]:
+            return _gated_summary(ticker, sector, date_str, mode, paper, row)
+        gate_rows.append(row)
+    else:
+        today_forecast = priced.get_forecast(date_str)
+
     # ------------------------------------------------------------------ #
     # Step 2: Fetch actual close + volume context
     # ------------------------------------------------------------------ #
@@ -896,7 +916,8 @@ def run_daily_review(
     # the fresh daily verdict when the hard-bind flag is on and a re-run exists.
     graded_verdict = today_forecast.predicted_verdict
 
-    timing = _compute_timing_accuracy(envelope, today_forecast, actual_direction)
+    timing = _compute_timing_accuracy(envelope if basis_gap else priced,
+                                      today_forecast, actual_direction)
 
     logger.info(
         "[daily_review] %s | predicted=%.2f actual=%.2f error=%+.2f%% "

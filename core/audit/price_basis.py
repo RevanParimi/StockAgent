@@ -20,15 +20,13 @@ from __future__ import annotations
 import logging
 import tempfile
 from dataclasses import replace
-from datetime import date, timedelta
+from datetime import date
 from pathlib import Path
 from typing import Callable, NamedTuple
 
 from core.intelligence.rl.nse_calendar import is_trading_day, next_trading_day, trading_days_ago
 
 logger = logging.getLogger(__name__)
-
-_ALWAYS_ROWS_DAYS = 60      # the market lists rows in any two months: none is no answer
 
 Lookup = Callable[[str], object]        # symbol -> corp_actions.ActionRecord | None
 
@@ -73,7 +71,7 @@ def read_close(price_fn: Callable, symbol: str, on: date) -> Close:
 
 def _behind(listed, needed: date) -> str:
     """Why the list does not answer for the sessions up to `needed` ("" when it does)."""
-    from services.data.fetchers.corporate_events import _parse_nse_date
+    from services.data.fetchers.corporate_action_list import _lists_rows_to
     if listed is None:
         return "none is stored"
     if not listed.covers_from:
@@ -81,9 +79,7 @@ def _behind(listed, needed: date) -> str:
     read_to = min(listed.fetched_on, listed.covers_to)
     if read_to < needed.isoformat():
         return f"it was read for days up to {read_to or '?'}"
-    since = (needed - timedelta(days=_ALWAYS_ROWS_DAYS)).isoformat()
-    if not any(since <= (_parse_nse_date(str(row.get("exDate") or "")) or "")
-               <= needed.isoformat() for row in listed.rows):
+    if not _lists_rows_to(needed, listed.rows):
         return f"it has no row in the two months to {needed}"
     return ""
 

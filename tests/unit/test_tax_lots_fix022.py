@@ -433,6 +433,8 @@ def reconciled(tmp_path, monkeypatch, client):  # noqa: F811
     path.write_text(textwrap.dedent(REGISTRY), encoding="utf-8")
     monkeypatch.setenv("INSTRUMENT_REGISTRY_PATH", str(path))
     monkeypatch.setattr(papi, "close_on", lambda symbol, day: 500.0)
+    monkeypatch.setattr(papi, "session_close",
+                        lambda sym, d: (papi.SessionClose(500.0, d, "agree"), d))
     s = _account(tmp_path, cash=1_000_000.0)
 
     def run(symbol, qty, price, bought):

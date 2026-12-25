@@ -212,8 +212,10 @@ def _no_corporate_action_list(monkeypatch, tmp_path):
     from NSE. The suite reads its own empty folder and never asks NSE, unless a
     test answers `_make_nse_client` or passes a list itself. FIX-075: the
     holding sync asks it twice for a stock NSE did not answer for, with no wait
-    between here."""
+    between here. FIX-079: a screen's list is kept by the process, so each test
+    starts with none."""
     from services.data.fetchers import corporate_action_list as _cal
+    _cal.forget_actions()
 
     def _no_network():
         raise RuntimeError("no NSE client in the test suite")

@@ -16,6 +16,9 @@ load_action_list(path)    -> the cached list (ActionList) | None
 actions_between(a, b)     -> the list for the ex-dates a..b, asked now, else the
                              cached one when it answers for b: the holding sync's
                              second source (FIX-075). Never raises.
+known_actions(a, b)       -> the same for a screen or a hand sale between two
+                             syncs: the list on hand when it answers, else NSE
+                             asked once (FIX-079). Never raises.
 
 The cache is {DISCOVERY_DATA_DIR}/corporate_actions.json:
 {"fetched_at": UTC ISO time, "fetched_on": IST date, "from": first ex-date
@@ -36,6 +39,7 @@ import json
 import logging
 import pathlib
 import tempfile
+import threading
 import time
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
@@ -52,6 +56,13 @@ _KEPT_FIELDS = ("symbol", "series", "subject", "exDate")
 _READS = 2                      # how often the whole market is asked for
 _WAIT_BETWEEN_READS = 2.0       # seconds
 _ALWAYS_ROWS_DAYS = 60          # the market lists rows in any two months: none is no answer
+# FIX-079: a screen's or a hand sale's list, kept by this process.
+_ASK_WAIT_S = 10.0              # how long a request waits for the one that is asking NSE
+_ASK_AGAIN_S = 60.0             # how long a failed ask stands before NSE is asked again
+_ask_lock = threading.Lock()
+_kept: ActionList | None = None
+_ask_failed: tuple[float, str] | None = None     # (when, why)
+_now = time.monotonic           # a seam: tests move the clock
 
 
 @dataclass(frozen=True)
@@ -199,6 +210,20 @@ def _read_market(first: date, last: date) -> list[dict]:
     return [dict(r) for r in dict.fromkeys(tuple(r.items()) for r in rows)]
 
 
+def _falls_short(listed: ActionList, first: date, on: date) -> str:
+    """Why `listed` does not answer for the ex-dates from `first` to `on`; ""
+    when it does: it starts by `first`, reaches `on`, was read on `on` or
+    later and names a stock in the two months to `on`."""
+    if not listed.covers_from or listed.covers_from > first.isoformat():
+        return f"starts {listed.covers_from or '?'}"
+    read_to = min(listed.fetched_on, listed.covers_to)
+    if read_to < on.isoformat():
+        return f"was read for days up to {read_to or '?'}"
+    if not _lists_rows_to(on, listed.rows):
+        return f"has no row in the two months to {on}"
+    return ""
+
+
 def actions_between(first: date, on: date) -> tuple[ActionList | None, str]:
     """(NSE's list for every equity with an ex-date from `first` to `on`, ""),
     or (None, why) when no list answers for those days. FIX-075: it answers
@@ -229,13 +254,68 @@ def actions_between(first: date, on: date) -> tuple[ActionList | None, str]:
     cached = load_action_list()
     if cached is None:
         return None, f"{why}, and none is stored"
-    if not cached.covers_from or cached.covers_from > first.isoformat():
-        return None, f"{why}, and the stored one starts {cached.covers_from or '?'}"
-    read_to = min(cached.fetched_on, cached.covers_to)
-    if read_to < on.isoformat():
-        return None, f"{why}, and the stored one was read for days up to {read_to or '?'}"
-    if not _lists_rows_to(on, cached.rows):
-        return None, f"{why}, and the stored one has no row in the two months to {on}"
+    short = _falls_short(cached, first, on)
+    if short:
+        return None, f"{why}, and the stored one {short}"
     logger.warning("[corporate_action_list] the list stored on %s answers for %s",
                    cached.fetched_on, on)
     return cached, ""
+
+
+def forget_actions() -> None:
+    """Drop what `known_actions` keeps (tests: one must not answer for another)."""
+    global _kept, _ask_failed
+    _kept = _ask_failed = None
+
+
+def _on_hand(first: date, on: date) -> ActionList | None:
+    """The list this process keeps, else the stored one, when it answers."""
+    global _kept
+    kept = _kept
+    if kept is not None and not _falls_short(kept, first, on):
+        return kept
+    stored = load_action_list()
+    if stored is None or _falls_short(stored, first, on):
+        return None
+    _kept = stored
+    return stored
+
+
+def known_actions(first: date, on: date) -> tuple[ActionList | None, str]:
+    """(a list that answers for every equity's ex-dates from `first` to `on`,
+    ""), or (None, why). FIX-079: for a screen or a hand sale, which come many
+    a minute, where `actions_between` serves the one evening sync.
+
+    The list on hand comes first; the 19:00 job stores the day's, so NSE is
+    asked only from an ex-date's open to that evening, once however many
+    requests wait, and not for `_ASK_AGAIN_S` after a failure. The stored list
+    is never written here."""
+    global _kept, _ask_failed
+    listed = _on_hand(first, on)
+    if listed is not None:
+        return listed, ""
+    if not _ask_lock.acquire(timeout=_ASK_WAIT_S):
+        return None, "the whole market's list is still being read"
+    try:
+        listed = _on_hand(first, on)           # the request before this one asked
+        if listed is not None:
+            return listed, ""
+        if _ask_failed is not None and _now() - _ask_failed[0] < _ASK_AGAIN_S:
+            return None, _ask_failed[1]
+        try:
+            asked_from = min(first, _two_months_to(on))
+            if _kept is not None:              # never less than was known: one list serves all
+                asked_from = min(asked_from, date.fromisoformat(_kept.covers_from))
+            rows = _read_market(asked_from, on)
+        except Exception as exc:
+            why = f"the whole market's list could not be read ({type(exc).__name__})"
+            logger.warning("[corporate_action_list] %s for a screen or a hand sale: %s", why, exc)
+            _ask_failed = (_now(), why)
+            return None, why
+        _kept = ActionList(rows=tuple(rows), covers_from=asked_from.isoformat(),
+                           covers_to=on.isoformat(),
+                           fetched_on=datetime.now(IST).date().isoformat())
+        _ask_failed = None
+        return _kept, ""
+    finally:
+        _ask_lock.release()

@@ -18,17 +18,23 @@ sync and the grading read every row alike, and asks NSE under its own code.
 FIX-075: a read that failed is not "no actions". NSE's list for the whole
 market answers in its place; a position no list answers for is named in the
 result's `unread`, and the pipeline leaves it alone for the day.
+
+FIX-079: the sync books an action a session after its ex-date's close is on
+the screen. Until then `counted_at` gives a copy of the book with each
+position's shares as its close counts them; only a sale (`book_actions`, under
+the user's lock) or the sync writes it.
 """
 from __future__ import annotations
 
 import logging
 import re
 from dataclasses import dataclass, replace
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 
-from backend.shared.schemas.portfolio import AppliedCorpAction, Holding
+from backend.shared.schemas.portfolio import (AppliedCorpAction, Holding, Portfolio,
+                                              TransactionRecord)
 from core.portfolio.store import PortfolioStore
-from services.data.fetchers.corporate_action_list import actions_between
+from services.data.fetchers.corporate_action_list import actions_between, known_actions
 from services.data.fetchers.corporate_events import read_corp_actions
 
 logger = logging.getLogger(__name__)
@@ -293,12 +299,15 @@ def action_record(rows: list[dict], symbol: str) -> ActionRecord:
 
 
 def apply_actions_to_holding(
-    holding: Holding, actions: list[AppliedCorpAction | None], today: date
+    holding: Holding, actions: list[AppliedCorpAction | None], today: date, *,
+    quiet: bool = False,
 ) -> tuple[int, list[tuple[AppliedCorpAction, float]]]:
     """Apply every unapplied action with buy_date < ex_date <= today.
     Mutates the holding in place. Returns (number applied, dividend events)
     where each dividend event is (action, cash credit) — the caller books the
-    credit to cash and the transactions ledger (AUD-045)."""
+    credit to cash and the transactions ledger (AUD-045). `quiet`: nothing is
+    booked, a copy is worked out for a screen (FIX-079), so nothing is logged."""
+    say = logger.debug if quiet else logger.info
     applied_keys = {a.key for a in holding.applied_actions}
     # FIX-017: one bonus and one split per ex-date, whichever row states it. A row NSE rewords
     # ("Bonus 1:10 (Revised)") has a new key and is the same bonus.
@@ -314,9 +323,9 @@ def apply_actions_to_holding(
         if ex <= date.fromisoformat(holding.buy_date) or ex > today:
             continue
         if action.kind in ("bonus", "split") and (action.ex_date, action.kind) in applied_steps:
-            logger.info("[corp_actions] %s: the %s ex %s is already applied under another row; "
-                        "not applied twice (%s)", holding.symbol, action.kind, action.ex_date,
-                        action.desc[:60])
+            say("[corp_actions] %s: the %s ex %s is already applied under another row; "
+                "not applied twice (%s)", holding.symbol, action.kind, action.ex_date,
+                action.desc[:60])
             continue
         if action.kind in ("bonus", "split") and action.ratio > 0:
             applied_steps.add((action.ex_date, action.kind))
@@ -329,7 +338,7 @@ def apply_actions_to_holding(
         holding.applied_actions.append(action)
         applied_keys.add(action.key)
         count += 1
-        logger.info(
+        say(
             "[corp_actions] %s: applied %s (%s) ex=%s ratio=%.3f dps=%.2f",
             holding.symbol, action.kind, action.desc[:60], action.ex_date,
             action.ratio, action.dividend_per_share,
@@ -380,16 +389,114 @@ def sync_reading(holding: Holding, rows: list[dict], record: ActionRecord,
     return steps + dividends, gaps
 
 
+def book_actions(portfolio: Portfolio, holding: Holding, actions: list[AppliedCorpAction],
+                 today: date, *, quiet: bool = False) -> tuple[int, list[TransactionRecord]]:
+    """Apply `actions` to `holding` of `portfolio` and credit its dividends to
+    the cash (AUD-045; none when no cash is kept). Returns (number applied, the
+    DIV rows): the caller holds the user's lock, appends the rows its ledger
+    does not have yet and saves. The sync and a hand sale (FIX-079) both book
+    through here."""
+    from core.portfolio.autopilot import make_txn_id   # lazy: avoids import cycle
+
+    count, div_events = apply_actions_to_holding(holding, actions, today, quiet=quiet)
+    rows: list[TransactionRecord] = []
+    for action, credit in div_events:
+        if portfolio.cash_deployable is None or credit <= 0:
+            continue
+        cash_before = portfolio.cash_deployable
+        portfolio.cash_deployable = round(cash_before + credit, 2)
+        rows.append(TransactionRecord(
+            txn_id=make_txn_id(portfolio.user_id, action.ex_date,
+                               holding.symbol, "DIV", action.key),
+            date=action.ex_date,
+            ts=datetime.now(timezone.utc).isoformat(),
+            user_id=portfolio.user_id, symbol=holding.symbol,
+            side="DIV", qty=0.0, price=action.dividend_per_share,
+            value=round(credit, 2), cash_before=round(cash_before, 2),
+            cash_after=portfolio.cash_deployable,
+            holding_qty_after=holding.adj_qty, realized_pnl=0.0,
+            source="autopilot", note=f"dividend: {action.desc[:40]}"))
+    return count, rows
+
+
+def _bought_on(holding: Holding) -> date | None:
+    """None for a buy date that is no date: a file import takes any text. The
+    sync names such a holding every day; no action can be placed against it."""
+    try:
+        return date.fromisoformat(holding.buy_date)
+    except ValueError:
+        return None
+
+
+def _rows_by_code(rows) -> dict[str, list[dict]]:
+    by_code: dict[str, list[dict]] = {}
+    for row in rows:
+        by_code.setdefault(str(row.get("symbol") or "").strip().upper(), []).append(row)
+    return by_code
+
+
+def known_rows(held: list[Holding], on: date) -> tuple[dict[str, list[dict]] | None, str]:
+    """FIX-079: ({NSE code: its rows}, "") from a list that answers for `held`
+    from their buys to `on`, or (None, why)."""
+    bought = [d for d in map(_bought_on, held) if d is not None]
+    if not bought:
+        return {}, ""
+    listed, why = known_actions(min(bought), on)
+    return (_rows_by_code(listed.rows), "") if listed is not None else (None, why)
+
+
+def pending_actions(holding: Holding, by_code: dict[str, list[dict]],
+                    on: date) -> list[AppliedCorpAction]:
+    """FIX-079: what the sync of day `on` would apply to `holding`, read as it
+    reads the rows. Those from before the buy are left out first, so that a
+    screen does not repeat the parser's warnings about them at every open."""
+    from backend.shared.data.fetchers.symbol_resolver import nse_symbol
+    bought = _bought_on(holding)
+    if bought is None:
+        return []
+    rows = [r for r in by_code.get(nse_symbol(holding.symbol, on), [])
+            if bought.isoformat() < (_row_ex_date(r) or "") <= on.isoformat()]
+    if not rows:
+        return []
+    return sync_reading(holding, rows, action_record(rows, holding.symbol), on)[0]
+
+
+def counted_at(portfolio: Portfolio,
+               days: dict[str, date]) -> tuple[Portfolio, list[TransactionRecord]]:
+    """FIX-079: shares and price belong together. A copy of `portfolio` in
+    which each position of `days` ({symbol: the day of the close it is valued
+    at}) has the shares, the average and the dividends of that day, though the
+    sync has not booked them yet, and the DIV rows it will write. A close from
+    before an ex-date keeps the old count. When no list answers, the book as it
+    is stored. Writes nothing; never raises."""
+    from core.portfolio.parking import positions
+    try:
+        held = [h for h in positions(portfolio) if h.symbol in days]
+        if not held:
+            return portfolio, []
+        by_code, why = known_rows(held, max(days[h.symbol] for h in held))
+        if by_code is None:
+            logger.warning("[corp_actions] shares are shown as stored: %s", why)
+            return portfolio, []
+        book, rows = portfolio.model_copy(deep=True), []
+        for holding in positions(book):
+            on = days.get(holding.symbol)
+            if on is not None:
+                rows += book_actions(book, holding, pending_actions(holding, by_code, on), on,
+                                     quiet=True)[1]
+        return book, rows
+    except Exception as exc:
+        logger.warning("[corp_actions] shares are shown as stored: %s", exc)
+        return portfolio, []
+
+
 def _market_rows(first: date, on: date) -> tuple[dict[str, list[dict]] | None, str, str]:
     """({NSE code: its rows}, the first ex-date covered, "") from NSE's list
     for the whole market, or (None, "", why) when no list answers."""
     listed, why = actions_between(first, on)
     if listed is None:
         return None, "", why
-    by_code: dict[str, list[dict]] = {}
-    for row in listed.rows:
-        by_code.setdefault(str(row.get("symbol") or "").strip().upper(), []).append(row)
-    return by_code, listed.covers_from, ""
+    return _rows_by_code(listed.rows), listed.covers_from, ""
 
 
 def positions_unread(portfolio, synced, failure: str = "") -> dict[str, str]:
@@ -433,8 +540,6 @@ def sync_corp_actions(store: PortfolioStore, today: date, fetch=read_corp_action
     `sync_reading`, each also logged as a data-health warning; `unread` maps
     a symbol to why its stored quantity and cost may not be the close's: no
     list answered, or what was read could not be saved."""
-    from datetime import datetime, timezone
-
     from backend.shared.data.fetchers.symbol_resolver import nse_symbol
     from core.portfolio.parking import positions   # FLOOR-1: the parked units too
 
@@ -490,9 +595,6 @@ def sync_corp_actions(store: PortfolioStore, today: date, fetch=read_corp_action
         return out
 
     # Phase 2 — locked apply + credit + save on fresh state.
-    from core.portfolio.autopilot import make_txn_id   # lazy: avoids import cycle
-    from backend.shared.schemas.portfolio import TransactionRecord
-
     with store.locked():
         portfolio = store.load()
         total, touched, div_txns = 0, [], []
@@ -500,26 +602,11 @@ def sync_corp_actions(store: PortfolioStore, today: date, fetch=read_corp_action
             actions = actions_by_symbol.get(holding.symbol)
             if not actions:
                 continue
-            n, div_events = apply_actions_to_holding(holding, actions, today)
+            n, rows = book_actions(portfolio, holding, actions, today)
+            div_txns += rows
             if n:
                 total += n
                 touched.append(holding.symbol)
-            for action, credit in div_events:
-                if portfolio.cash_deployable is None or credit <= 0:
-                    continue
-                cash_before = portfolio.cash_deployable
-                portfolio.cash_deployable = round(cash_before + credit, 2)
-                div_txns.append(TransactionRecord(
-                    txn_id=make_txn_id(portfolio.user_id, action.ex_date,
-                                       holding.symbol, "DIV", action.key),
-                    date=action.ex_date,
-                    ts=datetime.now(timezone.utc).isoformat(),
-                    user_id=portfolio.user_id, symbol=holding.symbol,
-                    side="DIV", qty=0.0, price=action.dividend_per_share,
-                    value=round(credit, 2), cash_before=round(cash_before, 2),
-                    cash_after=portfolio.cash_deployable,
-                    holding_qty_after=holding.adj_qty, realized_pnl=0.0,
-                    source="autopilot", note=f"dividend: {action.desc[:40]}"))
         if total:
             existing = {t.txn_id for t in store.load_transactions(limit=2000)}
             for t in div_txns:

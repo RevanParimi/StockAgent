@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "PAPER-3",
-  "next_task": "PAPER-3",
-  "next_phase": "PAPER-3 first: its planting stopped 25 Dec 13:20 IST at 12 of 60 (2 unclear checks in a row): resume file, step 2. Then FIX-077 to 090 in file order, by day. From 25 Dec 20:30 IST, proof, guards and suite of FIX-073, 074, 075, 076 in that order (resume files), then a fresh review of each. Then PR-025, 024, 021, 026, 023, 022, SA-028. After a code push: SA-037-W1 step 3. Reads: SA-041-W1 (c) from 26 Dec 07:30; FIX-014-W1 after the 26 Dec 12:30 run and FIX-067-W1, by 27 Dec. EFF-50 waits for PAPER-3. While the planting runs, suites run 20:30-06:20.",
+  "active_task": "FIX-077",
+  "next_task": "FIX-077",
+  "next_phase": "PAPER-3 planting runs (restarted 25 Dec 14:53, 12 of 60): look 26 Dec 07:30. FIX-077 to 090 in file order, by day. From 25 Dec 20:30 IST, proof, guards and suite of FIX-073, 074, 075, 076 in that order (resume files), then a fresh review of each. Then PR-025, 024, 021, 026, 023, 022, SA-028. After a code push: SA-037-W1 step 3. Reads: SA-041-W1 (c) from 26 Dec 07:30; FIX-014-W1 after the 26 Dec 12:30 run and FIX-067-W1, by 27 Dec. EFF-50 waits for PAPER-3. While the planting runs, suites run 20:30-06:20.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -8364,6 +8364,10 @@
     {
       "date": "2026-12-25",
       "event": "Autopilot 1225-1402-p8 (Opus 5.6): FIX-076's first tests written on story/FIX-076 (e94ed7f1) and seen failing with production's wrong figures; the design checked against the code and settled in the receipt. No product code; handed over at the context budget."
+    },
+    {
+      "date": "2026-12-25",
+      "event": "Autopilot 1225-1432-p11 (Sonnet 5.6, Opus check): PAPER-3's planting had stopped on other work's memory beside its checks; driver fixed (paper/, outside git), three checks voided and run again (disclosed in the amendment 3 draft), restarted 14:53 IST at 12 of 60."
     }
   ]
 }

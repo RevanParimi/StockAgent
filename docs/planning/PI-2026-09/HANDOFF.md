@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-25 (PAPER-3's planting stopped; FIX-073 to 076 wait for tonight)
+# Current handoff - 2026-12-25 (PAPER-3's planting runs again; FIX-073 to 076 wait for tonight)
 
 ## Now
 
@@ -27,8 +27,8 @@
   order, after the money fixes. Each only records or measures (`scope_note`); a switch-on keeps its rule.
 - **HARNESS-12 built and pushed** (25 Dec, light; [receipt](evidence/HARNESS-12.md)): the runner records what it does
   and `decide.py` answers beside it (agent-harness `92520d1`). Waits for five nights, from the runner's next start.
-- **PAPER-3 in progress** (24 Dec; [receipt](evidence/PAPER-3.md), [resume](evidence/PAPER-3-resume.md)): the main run's
-  planting **stopped 25 Dec 13:20** at 12 of 60 (2 unclear checks in a row): restart it first (resume file, step 2).
+- **PAPER-3 in progress** ([receipt](evidence/PAPER-3.md), [resume](evidence/PAPER-3-resume.md)): planting restarted 25 Dec
+  14:53, at 12 of 60; three checks stopped by other work's memory are run again (amendment 3 draft says so).
   Running, it holds the suite lock. **Before a suite or a browser:** `touch paper/experiment/planting.pause`,
   wait for the lock, and remove the file after. Until it ends, a story's suite runs 20:30-06:20 where it can wait (your order).
 - **HARNESS-31 is in** (24 Dec; [receipt](evidence/HARNESS-31.md)): `autopilot.sh suite start|result` tests a commit in a

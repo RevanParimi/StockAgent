@@ -155,10 +155,11 @@ class AdviceRecord(BaseModel):
     # in `unrealised_pnl_pct` may be false; "" otherwise.
     actions_unread: str = ""
     # FIX-037: where `close` came from (pricing.session_close's source):
-    # "agree" (Yahoo, within 1% of NSE's close), "nse" (NSE's, Yahoo missing or
-    # further apart), "yfinance" (Yahoo alone: NSE gave no close, so nothing
-    # checked it). "" = written before FIX-037. A record only: nothing reads it
-    # into a decision.
+    # "agree" (NSE's, Yahoo within 1% of it; Yahoo's own figure before FIX-080),
+    # "nse" (NSE's, Yahoo missing or further apart, or read from NSE's daily
+    # file), "yfinance" (Yahoo alone: NSE gave no close, so nothing checked it).
+    # "" = written before FIX-037. A record only: nothing reads it into a
+    # decision.
     close_source: str = ""
     # FIX-041: the market-cap bucket `stop_pct` is clamped to ("large", "mid"
     # or "small") and why, e.g. "free-float ₹200,000 crore: large (8-12%)" or

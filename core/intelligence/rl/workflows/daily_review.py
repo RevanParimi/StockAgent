@@ -217,8 +217,17 @@ def _fetch_session_close(ticker: str, target_date: date) -> SessionClose:
     no re-fetch of yfinance — guarding against symbol-cache poisoning / stale
     yfinance data on the RL scoring path.
 
-    SA-003: the selection is unchanged; the result also names the session of
-    the bar the chosen close came from, so a carried-forward close is visible.
+    SA-003: the result also names the session of the bar the chosen close came
+    from, so a carried-forward close is visible.
+
+    FIX-080: the close is in the shares and rupees of its own session, as the
+    book is until its next sync. The review reads session D a day late, and
+    Yahoo has by then restated D for a bonus, split or rights issue ex that
+    day (and, adjusted, for a dividend). So NSE's own close of D comes first,
+    from its history or its daily file; Yahoo's stands only when NSE lists no
+    such change after it, and never with a dividend taken off.
+    Example: D closed at 1,050 and a 1:1 bonus goes ex the next day. Yahoo says
+    525: the close is NSE's 1,050, or none, and the stop sells nothing.
 
     SA-008: every attempt prices the instrument the ticker resolves to on
     `target_date` (the instrument registry's symbol for that day), including
@@ -262,7 +271,7 @@ def _fetch_session_close(ticker: str, target_date: date) -> SessionClose:
     # Attempt 1: yf.download() — handles crumb refresh automatically
     try:
         df = observed_download(yf.download, yf_sym, start=start, end=end,
-                               progress=False, auto_adjust=True)
+                               progress=False, auto_adjust=False)
         yf_close, yf_date = _extract(df)
         if yf_close is None:
             logger.debug("[daily_review] yf.download() returned empty for %s on %s", yf_sym, target_date)
@@ -275,7 +284,7 @@ def _fetch_session_close(ticker: str, target_date: date) -> SessionClose:
         bse_sym = f"{symbol_root(yf_sym)}.BO"
         try:
             df = observed_download(yf.download, bse_sym, start=start, end=end,
-                                   progress=False, auto_adjust=True)
+                                   progress=False, auto_adjust=False)
             yf_close, yf_date = _extract(df)
             if yf_close is not None:
                 logger.debug("[daily_review] Used .BO fallback price for %s", ticker)
@@ -286,7 +295,7 @@ def _fetch_session_close(ticker: str, target_date: date) -> SessionClose:
     # SA-008: asked for the resolved symbol itself, which it never self-heals.
     if yf_close is None:
         try:
-            df = get_price_history(yf_sym, years=1)
+            df = get_price_history(yf_sym, years=1, auto_adjust=False)
             yf_close, yf_date = _extract(df)
         except Exception as exc:
             logger.warning("[daily_review] get_price_history() failed for %s on %s: %s", ticker, target_date, exc)
@@ -294,38 +303,43 @@ def _fetch_session_close(ticker: str, target_date: date) -> SessionClose:
     # NSE official-close cross-check (poisoning/outage guard) — single extra
     # NSE call on top of the yfinance close already fetched above.
     close, source = cross_check_close(ticker, yf_close, target_date=target_date)
-    if close is None:
-        bar_date = None
-    elif source == "nse":
-        # The same cached NSE fetch the cross-check just made.
-        bar_date = nse_session_close(ticker, target_date)[1]
-    else:
-        bar_date = yf_date
-    # FIX-065: a close not dated the session (or none) gives way to NSE's
-    # official close of the session when one is in hand; otherwise it stands,
-    # and the caller's freshness gate decides.
-    if bar_date != target_date:
-        official = _official_session_close(ticker, target_date, source)
-        if official is not None:
-            return official
+    official = _official_session_close(ticker, target_date, source, yf_date)
+    if official is not None:
+        return official
     if close is None:
         logger.warning("[daily_review] Could not fetch actual close for %s on %s (source=%s)", ticker, target_date, source)
         return SessionClose(None, None, source)
+    # A close from before the session: the caller's freshness gate decides.
+    # NSE's newest row comes from the same cached fetch.
+    nse_close, nse_date = (nse_session_close(ticker, target_date)
+                           if source in ("agree", "nse") else (None, None))
+    if source == "nse":
+        bar_date = nse_date
+    elif nse_close is not None and nse_date == yf_date:
+        close, bar_date = nse_close, nse_date
+    else:
+        # Yahoo's alone: NSE's row, if any, is of another day and checks nothing.
+        if _restated_since(ticker, yf_date):
+            return SessionClose(None, None, "none")
+        bar_date, source = yf_date, "yfinance"
     if source != "agree":
         logger.info("[daily_review] Actual close for %s on %s sourced from %s: %.2f", ticker, target_date, source, close)
     return SessionClose(close, bar_date, source)
 
 
-def _official_session_close(ticker: str, target_date: date, source: str) -> SessionClose | None:
-    """FIX-065: NSE's official close of the session, when the close found is
-    not dated it (Yahoo a session behind, NSE unreadable, or no close at all).
+def _official_session_close(ticker: str, target_date: date, source: str,
+                            yf_date: date | None) -> SessionClose | None:
+    """NSE's official close of the session, or None when none is in hand.
+    FIX-065: it takes the place of a close not dated the session (Yahoo a
+    session behind, or no close at all). FIX-080: and of Yahoo's of the
+    session, which may have been restated since; NSE's never is.
 
     First NSE's own row, when NSE answered (source `agree` or `nse`): the same
     cached fetch, no new ask. Then the session's bhavcopy, once it is on disk
-    (synced 19:00 IST; the Saturday run syncs again first). Labelled `nse`:
-    either is NSE's official close (on 12 Dec they were the same figure for 14
-    of 14 ideas). None when neither holds the session: the caller's freshness
-    gate then stops the grading, never on another day's close.
+    (synced 19:00 IST; the Saturday run syncs again first). Either is NSE's
+    official close (on 12 Dec they were the same figure for 14 of 14 ideas).
+    Labelled `agree` when Yahoo's close of the session is within the tolerance
+    of NSE's row, else `nse`. None when neither holds the session.
 
     Example: Sat 12 Dec, Yahoo's last bar is Thursday's 1,000.00 and NSE
     answered 1,004.00 for Friday, inside the 1 % tolerance, so the cross-check
@@ -336,15 +350,40 @@ def _official_session_close(ticker: str, target_date: date, source: str) -> Sess
     if source in ("agree", "nse"):
         nse_close, nse_date = nse_session_close(ticker, target_date)
         if nse_close is not None and nse_date == target_date:
-            logger.info("[daily_review] %s: close for %s from NSE's row (%.2f): the close "
-                        "found was not dated the session", ticker, target_date, nse_close)
+            if source == "agree" and yf_date == target_date:
+                return SessionClose(nse_close, target_date, "agree")
+            logger.info("[daily_review] %s: close for %s from NSE's row (%.2f)",
+                        ticker, target_date, nse_close)
             return SessionClose(nse_close, target_date, "nse")
     bhav_close = bhavcopy_session_close(ticker, target_date)
     if bhav_close is not None:
-        logger.info("[daily_review] %s: close for %s from the session's bhavcopy (%.2f): the "
-                    "close found was not dated the session", ticker, target_date, bhav_close)
+        logger.info("[daily_review] %s: close for %s from the session's bhavcopy (%.2f): NSE's "
+                    "history has no row of it", ticker, target_date, bhav_close)
         return SessionClose(bhav_close, target_date, "nse")
     return None
+
+
+def _restated_since(ticker: str, bar: date | None) -> bool:
+    """FIX-080: may Yahoo have restated its close of day `bar`? Yes when NSE
+    lists a change of share basis ex after it, by today. Whether Yahoo has done
+    so yet cannot be read from Yahoo: SBCL's bonus of 24 Dec 2026 was in its
+    prices the next day and not in its events. When no list can be read the
+    close stands, as the owner decided for a close from Yahoo alone (FIX-037),
+    and the log says so."""
+    from core.intelligence.rl import nse_calendar
+    from core.portfolio.corp_actions import basis_changed
+
+    today = nse_calendar.now_ist().date()
+    if bar is None or bar >= today:
+        return False
+    changed, unread = basis_changed(ticker, bar, today)
+    if changed:
+        logger.warning("[daily_review] %s: no close for %s: only Yahoo has one, and it may be "
+                       "restated for the %s", ticker, bar, changed)
+    elif unread:
+        logger.warning("[daily_review] %s: the close of %s is Yahoo's alone, and whether it was "
+                       "restated since is not known: %s", ticker, bar, unread)
+    return bool(changed)
 
 
 _GATED_REVIEW_SKIPS = ("grading, FeedbackAgent, weight update or proposal, lessons, "

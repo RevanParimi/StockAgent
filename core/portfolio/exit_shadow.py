@@ -111,8 +111,8 @@ SHARE_COUNT_KINDS = ("bonus", "split")   # the corporate actions that change the
 # Applied by the operator's identity reconciliation: a new price basis with no ratio (SA-008).
 BASIS_KINDS = ("demerger", "relisting")
 BENCHMARKS = ("cash", "nifty")     # where a decision's sale put the money
-# A close in its own bar's raw basis: NSE's, or Yahoo's within 1% of it
-# (services/data/fetchers/close_verifier.py; NSE's wins a larger gap).
+# A close in its own bar's raw basis: NSE's, whether Yahoo's is within 1% of it
+# ("agree") or not (daily_review._fetch_session_close, FIX-080).
 RAW_CLOSE_SOURCES = ("nse", "agree")
 
 # -- The switch gate (fixed 24 Oct 2026, before any shadow row existed) --------

@@ -23,13 +23,16 @@ FIX-079: the sync books an action a session after its ex-date's close is on
 the screen. Until then `counted_at` gives a copy of the book with each
 position's shares as its close counts them; only a sale (`book_actions`, under
 the user's lock) or the sync writes it.
+
+FIX-080: `basis_changed` says whether a close read later than its own day may
+have been restated since, for a close only Yahoo has.
 """
 from __future__ import annotations
 
 import logging
 import re
 from dataclasses import dataclass, replace
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 from backend.shared.schemas.portfolio import (AppliedCorpAction, Holding, Portfolio,
                                               TransactionRecord)
@@ -443,6 +446,26 @@ def known_rows(held: list[Holding], on: date) -> tuple[dict[str, list[dict]] | N
         return {}, ""
     listed, why = known_actions(min(bought), on)
     return (_rows_by_code(listed.rows), "") if listed is not None else (None, why)
+
+
+def basis_changed(symbol: str, after: date, on: date) -> tuple[str, str]:
+    """FIX-080: (what NSE lists for `symbol` with an ex-date after `after` and
+    by `on` that changes what one share is, "") or ("", why no list answers).
+    ("", "") when it lists none. A bonus, a split, a rights issue, a demerger
+    or a row that cannot be read counts; a dividend or a meeting does not."""
+    from backend.shared.data.fetchers.symbol_resolver import nse_symbol
+    if after >= on:
+        return "", ""
+    listed, why = known_actions(after + timedelta(days=1), on)
+    if listed is None:
+        return "", why
+    rows = [r for r in _rows_by_code(listed.rows).get(nse_symbol(symbol, on), [])
+            if after.isoformat() < (_row_ex_date(r) or "") <= on.isoformat()]
+    record = action_record(rows, symbol)
+    changes = sorted([(a.ex_date, a.kind) for a in record.actions]
+                     + [(ex, "split or bonus that could not be read") for ex in record.unparsed]
+                     + list(record.basis_changes))
+    return ", ".join(f"{kind} ex {ex}" for ex, kind in changes), ""
 
 
 def pending_actions(holding: Holding, by_code: dict[str, list[dict]],

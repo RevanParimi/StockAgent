@@ -812,7 +812,7 @@
     "services/data/stores/source_health.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py"
    ],
-   "lines": 825,
+   "lines": 828,
    "owner": "M2.1",
    "path": "core/intelligence/algorithms/indicators/fetcher.py"
   },
@@ -1238,6 +1238,7 @@
     "core/intelligence/rl/workflows/month_end_validation.py",
     "core/intelligence/rl/workflows/sector_router.py",
     "core/intelligence/seasonal/calendar.py",
+    "core/portfolio/corp_actions.py",
     "core/schemas/feedback.py",
     "services/background/macro_news_cache.py",
     "services/data/fetchers/close_verifier.py",
@@ -1253,7 +1254,7 @@
     "src/backend/shared/schemas/dossier.py",
     "src/backend/shared/schemas/feedback.py"
    ],
-   "lines": 2012,
+   "lines": 2051,
    "owner": "M4.2",
    "path": "core/intelligence/rl/workflows/daily_review.py"
   },
@@ -1881,7 +1882,7 @@
     "src/backend/shared/data/fetchers/symbol_resolver.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 625,
+   "lines": 648,
    "owner": "M5.6",
    "path": "core/portfolio/corp_actions.py"
   },
@@ -3259,7 +3260,7 @@
     "services/data/stores/eod_store.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py"
    ],
-   "lines": 324,
+   "lines": 325,
    "owner": "M2.1",
    "path": "services/data/fetchers/close_verifier.py"
   },
@@ -4332,7 +4333,7 @@
   },
   {
    "imports": [],
-   "lines": 303,
+   "lines": 304,
    "owner": "M5",
    "path": "src/backend/shared/schemas/portfolio.py"
   },
@@ -12395,8 +12396,8 @@
   ]
  },
  "stamp": {
-  "commit": "cd01ea613672f1165bc3102b7086a46cd0aee2bf",
-  "uncommitted_code": false
+  "commit": "460cf3ce9d4ea9afca4d510871984a517345a595",
+  "uncommitted_code": true
  },
  "stores": [
   {

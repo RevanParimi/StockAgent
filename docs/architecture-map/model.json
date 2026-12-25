@@ -8871,16 +8871,11 @@
          "children": [
           {
            "children": [],
-           "text": "bonus or split ─► adj_avg_price and adj_qty; the raw quantity and price never\nchange"
+           "text": "bonus or split ─► adj_avg_price and adj_qty, for the shares bought before the\nex-date (Holding.lots); the raw quantity and price never change"
           },
           {
            "children": [],
-           "text": "dividend ─► cash credit, recorded on the holding"
-          },
-          {
-           "children": [],
-           "kind": "decision",
-           "text": "which shares? ─► only those bought before the ex-date (Holding.lots), also in\na holding bought on several days"
+           "text": "dividend ─► cash credit on those shares, recorded on the holding"
           },
           {
            "children": [],
@@ -12349,7 +12344,7 @@
   ]
  },
  "stamp": {
-  "commit": "42bea46427da46098ff64ebd951962f586a81ee2",
+  "commit": "84c9e383173985359f7697f724f2abcbc49fd14f",
   "uncommitted_code": false
  },
  "stores": [

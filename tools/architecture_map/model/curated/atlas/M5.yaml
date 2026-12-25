@@ -197,12 +197,10 @@ chapters:
         - {step: Without, text: "If the sync had not run, the same close reads −49% against ₹1,000, and the stop would fire an EXIT on a loss that never happened."}
       after:
         - "A dividend written in rupees a share credits cash: Dividend of Rs 4 on 100 shares credits ₹400. One written as a percent of face value is skipped today, so Dividend 40% credits nothing, and the warning names neither stock nor date (backlog B-154)."
+        - "Only the shares bought before the ex-date take part. Ten bought before a 1:1 bonus and ten on its ex-date are thirty after it, not forty, because the holding remembers how many were bought on each other day."
     check:
       - q: A bonus is applied. What happens to the raw quantity and price?
         a: Nothing. Only the adjusted quantity and cost change, and the raw ones stay as the record of what was paid.
-        source: "corp_actions.py::apply_actions_to_holding"
-      - q: Ten shares were bought before a 1:1 bonus and ten on its ex-date. How many are held after it?
-        a: Thirty. Only the shares bought before the ex-date are doubled, because the holding remembers how many were bought on each other day.
         source: "corp_actions.py::apply_actions_to_holding"
       - q: The daily reconcile finds a cash gap. Does it repair it?
         a: No. It logs the drift, alerts the owner, and leaves the books as they are.

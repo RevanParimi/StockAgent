@@ -1,22 +1,21 @@
-# FIX-079 resume (autopilot 1225-1611-p15, 25 Dec 2026)
+# FIX-079 resume (autopilot 1225-1630-p16, 25 Dec 2026)
 
-**Done:** the code and 45 tests, committed on `story/FIX-079` as `cd01ea61` (on top of FIX-075's `c22b7ec6`; not pushed). Nothing
-uncommitted. What was built, where it differs from the sheet, test results: [FIX-079.md](FIX-079.md), "Built".
+**Done:** built, self-reviewed, documented; map and both pages rebuilt. Two commits on `story/FIX-079`, not pushed: `cd01ea61` (code),
+`460cf3ce` (documents, six more tests; no product code). On top of FIX-075's `c22b7ec6`. Nothing uncommitted.
+What was built, what the self-review found and three points for the reviewer: [FIX-079.md](FIX-079.md).
 
 **Decided:** shares are counted on the day of the close in use. The screen gets a copy; the sale books under the lock. No list from
 NSE: the screen shows the stored count, the sale is refused (503).
 
-**Files (on the branch):** `corporate_action_list.py` (`_falls_short`, `known_actions` to the end); `core/portfolio/corp_actions.py`
-(`book_actions` to `counted_at`, `sync_corp_actions` phase 2); `portfolio_api.py` (`_marks`, `_counted`, `_marked_holdings`,
-`delete_holding`, `get_performance`, `get_buys`); `core/delivery/weekly.py`; `portfolio.jsx` (`remove`);
-`tests/unit/test_ex_date_count_fix079.py`.
+**Files (on the branch):** `corporate_action_list.py` (`known_actions`); `core/portfolio/corp_actions.py` (`book_actions` to
+`counted_at`); `portfolio_api.py` (`_marks`, `_counted`, `_marked_holdings`, `delete_holding`, `get_performance`, `get_buys`);
+`core/delivery/weekly.py`; `portfolio.jsx` (`remove`); `tests/unit/test_ex_date_count_fix079.py`; `no_invented_figures.test.mjs`.
 
-**Failing tests:** none known.
+**Failing tests:** none known. The map's browser suite has not been run on `460cf3ce`.
 
-**Next, in order (pause the planting before tests or page builds, HANDOFF):**
-1. `git switch story/FIX-079`; self-review `git diff c22b7ec6`; plant faults; a test of the alert's text.
-2. Guides (case 07-AK), M5, TECHNICAL_DESIGN, CODEBASE; map (`generate.py`, both page builds). Commit; back to `main`.
-3. After FIX-078's checks: proof (against `c22b7ec6` until FIX-075 is on `main`), guards, full suite; then a fresh review.
+**Next, after FIX-078's checks (pause the planting first, HANDOFF):**
+1. When FIX-075 is on `main`, merge `main` in; run `generate.py` and both page builds again. Until then compare with `c22b7ec6`.
+2. Proof, guards, full suite. 3. A fresh review (decision path).
 
 **With FIX-077 in:** `_bought_on` in `corp_actions.py` must use `holding.first_bought`; add a test with an older lot.
 

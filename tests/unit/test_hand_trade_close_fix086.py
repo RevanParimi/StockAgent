@@ -16,7 +16,7 @@ Rs 800.
 from __future__ import annotations
 
 import sys
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import date, datetime, time, timedelta
 
 import pandas as pd
 import pytest
@@ -112,8 +112,8 @@ def market(tmp_path, monkeypatch):
 
     class _Day(date):
         @classmethod
-        def today(cls):                      # production's machine keeps UTC
-            return m.now.astimezone(timezone.utc).date()
+        def today(cls):                      # production's machine keeps IST
+            return m.now.date()
     monkeypatch.setattr(papi, "date", _Day)
     monkeypatch.setattr(close_verifier, "date", _Day)     # its answers are kept for the day
     monkeypatch.setattr(pricing.time, "sleep", lambda s: None)

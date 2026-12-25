@@ -78,3 +78,7 @@ broad-except) were re-run on them: OK.
 `autopilot.sh proof HEAD~1..HEAD` (commit `fix B-285 and PORT-UI-3`, subject starting "fix" so the proof reads it): "proven 8f51e8668:
 fails without the fix (1 error in 4.85 s), passes with it (430 passed)". The B-285 tests were also seen failing one by one on the old
 code before the fix (7 tests), and the lock test lost closes in 4 of 4 runs without the file lock (second Opus check's scratch race).
+
+## Production read, 25 Dec 2026 (B-307; read-only, CLAUDE.md section 9)
+
+`PORT-UI-3-W1`, about 10:00 to 10:30 IST, autopilot 1225-0952-p15. Not read: the live screen needs a sign-in no session holds. The next batch replays it in a phone-size browser over a copy of the primary book's files. Extended to 31 Dec.

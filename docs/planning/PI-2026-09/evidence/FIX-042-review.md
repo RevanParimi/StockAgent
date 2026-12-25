@@ -160,3 +160,7 @@ receipt's proposal) are in STATE `pending_production_checks`. Production verific
 ## Verdict
 
 **Accepted** for `1024edf` (merged as `f52475c`). FIX-042 is done; not deployed.
+
+## Production read, 25 Dec 2026 (B-307; read-only, CLAUDE.md section 9)
+
+`FIX-042-W1` **passed**, about 10:00 to 10:30 IST, autopilot 1225-0952-p15. Since 9 Dec: 661 reports (115 automobile). No non-automobile report names an automobile-only dimension. 669 successful aggregator calls, output median 1,111 tokens, largest 1,583 (cap 2,048). Aggregator parse errors: 0, so no report was read as 0.5 for an unusable answer (B-123: 2 in 1,070 before).

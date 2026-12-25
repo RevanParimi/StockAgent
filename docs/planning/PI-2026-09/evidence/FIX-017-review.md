@@ -167,3 +167,7 @@ its buy, would be adjusted on that first review.
 
 **ACCEPTED** for `b425f8c`, merged as `9c582e0`. FIX-017 is `done`; its production verification
 is separate. Follow-ups: BACKLOG B-23 and B-24, and N1 in B-22.
+
+## Production read, 25 Dec 2026 (B-307; read-only, CLAUDE.md section 9)
+
+`FIX-017-W1` **passed**, about 10:00 to 10:30 IST, autopilot 1225-0952-p15. 196 `[corp_actions]` warnings stored since 20 Nov: no 'data health', 'sync failed' or 'save failed' line. Console since 30 Nov: one action applied (a dividend). No holding of either book has a bonus or split applied, so no basis-change day to check.

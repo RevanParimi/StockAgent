@@ -43,3 +43,7 @@ could not be valued; no sideways scroll at either size. No separate design reade
 ## Production watch
 
 `PORT-UI-4-W1` (STATE `pending_production_checks`): opened on a phone-size browser after the deploy that carries it, by 24 Dec.
+
+## Production read, 25 Dec 2026 (B-307; read-only, CLAUDE.md section 9)
+
+`PORT-UI-4-W1`, about 10:00 to 10:30 IST, autopilot 1225-0952-p15. Not read, for `PORT-UI-3-W1`'s reason; the same replay reads it. Extended to 31 Dec.

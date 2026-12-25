@@ -1,9 +1,11 @@
-# Current handoff - 2026-12-25 (account b's lane recorded)
+# Current handoff - 2026-12-25 (overdue watches read)
 
 ## Now
 
-- **8 watches read and passed** (25 Dec, B-307; each receipt's 'Production'): FIX-020, -037, -053, -057, -058,
-  SA-033, -034, -040. 67 open; the rest past their deadline wait for another B-307 batch.
+- **19 watches read and passed on 25 Dec** (B-307; each receipt's 'Production'). The last batch: FIX-017, -022,
+  -034, -042, -046, -063, FLOOR-1, PR-008, PR-043, SHADOW-1, YARD-1. 56 open. Extended: `PR-018-W1` (monthly),
+  `FIX-064-W1` (no closed IPO to read), `PORT-UI-3-W1`, `-4-W1` (to 31 Dec; they need a phone-size replay).
+  Seen: a SWITCH's buy row gives the sale's words as its reason (B-357).
 - **FIX-072 done** (25 Dec, light; [receipt](evidence/FIX-072.md)): a guest book's review of a stock with no forecast yet
   logs INFO, so once deployed (push pending) it no longer reaches the evening triage. Watch `FIX-072-W1` (28 Dec on).
 - **PR-032 done: industry lenses on in the code** (24 Dec 23:19, light; [receipt](evidence/PR-032-implementation.md), "Switched on"),

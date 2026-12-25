@@ -155,3 +155,7 @@ it; no NIFTYBEES among the holdings and no advice row for it; every value point 
 **Accepted** at `05d8ebb` (merged `c4e00ac`). FLOOR-1 is `done`; production verification
 `pending_deployment`. Follow-ups: FIX-046 (F1, light, first in the queue), B-145 to B-147.
 Next: FIX-046, then FLOOR-2.
+
+## Production read, 25 Dec 2026 (B-307; read-only, CLAUDE.md section 9)
+
+`FLOOR-1-W1` **passed**, about 10:00 to 10:30 IST, autopilot 1225-0952-p15. 1 Dec: one buy of index units left Rs 10,241 cash. Later buys the cash could not pay have their unit sale just before. No NIFTYBEES holding and no advice row for it. Ledger units equal the parked units (6,379), holdings equal the ledger, the cash chain has no break since 1 Dec, no 'parking failed' or reconcile warning. Value points carry `parked`, except 16 to 21 Dec when nothing was parked (sold whole on 16 Dec, RISK_OFF).

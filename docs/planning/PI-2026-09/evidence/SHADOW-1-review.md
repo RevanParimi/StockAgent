@@ -194,3 +194,7 @@ receipt before any of it). Wed 2 Dec about 05:57 IST:
 commit after it (`7b21a0a`). SHADOW-1 is `done`; production verification `pending_deployment` (the runner's
 next push in a job-free window, the full suite first). Follow-ups: B-151; `SHADOW-1-W1`,
 `SHADOW-1-R1`.
+
+## Production read, 25 Dec 2026 (B-307; read-only, CLAUDE.md section 9)
+
+`SHADOW-1-W1` **passed**, about 10:00 to 10:30 IST, autopilot 1225-0952-p15. Three rows (5, 12, 19 Dec), one a run; n equals that run's `added` events (5, 6, 1); every pick is in that run's screen; every veto pick with a dive row is at or over 0.55 and none abstained; size-balanced micro picks 1, 2, 0 against a cap of 1, 2, 0; the 6 Dec scorecard carries 'Shadow shelves'; no two run rows of `dives.jsonl` share a screen date (B-151).

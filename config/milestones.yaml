@@ -512,25 +512,7 @@ watches:
     deadline: 2027-01-05
     action: "STATE pending_production_checks, row PR-038-R1, has the command and the pass rule."
 
-  - id: FIX-017-W1
-    story: FIX-017
-    title: "The corporate-action sync after a review"
-    check: manual_confirmation
-    needs: read
-    since: 2026-11-20
-    due: 2026-11-20
-    deadline: 2026-12-18
-    action: "Extended 6 Dec 2026 from 4 Dec to 18 Dec (past its deadline in the Sunday report; the read is queued after the 14 Dec review). STATE pending_production_checks, row FIX-017-W1, has the command and the pass rule."
 
-  - id: PR-043-W1
-    story: PR-043
-    title: "The first Saturday's shadow search rows"
-    check: manual_confirmation
-    needs: read
-    since: 2026-11-20
-    due: 2026-11-21
-    deadline: 2026-12-18
-    action: "Extended 6 Dec 2026 from 5 Dec to 18 Dec (past its deadline in the Sunday report; the read is queued after the 14 Dec review). STATE pending_production_checks, row PR-043-W1, has the command and the pass rule."
 
   - id: PR-007-E1
     story: PR-007
@@ -548,49 +530,11 @@ watches:
     check: manual_confirmation
     needs: read
     since: 2026-11-28
-    due: 2026-12-06
-    deadline: 2026-12-20
-    action: "STATE pending_production_checks, row PR-018-W1, has the command and the pass rule."
+    due: 2027-01-04
+    deadline: 2027-01-18
+    action: "Extended 25 Dec 2026 to 2027-01-18 (B-307). STATE pending_production_checks, row PR-018-W1, has the reason, the check and the pass rule."
 
-  - id: FIX-034-W1
-    story: FIX-034
-    title: "The first Saturday run reads each share's own prices"
-    check: manual_confirmation
-    needs: read
-    since: 2026-11-28
-    due: 2026-12-05
-    deadline: 2026-12-19
-    action: "STATE pending_production_checks, row FIX-034-W1, has the command and the pass rule."
 
-  - id: PR-008-W1
-    story: PR-008
-    title: "\"Your stocks\" in the first five briefs"
-    check: manual_confirmation
-    needs: read
-    since: 2026-11-28
-    due: 2026-12-04
-    deadline: 2026-12-18
-    action: "STATE pending_production_checks, row PR-008-W1, has the command and the pass rule."
-
-  - id: FLOOR-1-W1
-    story: FLOOR-1
-    title: "Idle cash is parked in the index, every buy sells units first, and the books agree"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-08
-    due: 2026-12-08
-    deadline: 2026-12-22
-    action: "STATE pending_production_checks, row FLOOR-1-W1, has the command and the pass rule."
-
-  - id: FIX-046-W1
-    story: FIX-046
-    title: "The morning brief never names the index fund as the day's exit"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-08
-    due: 2026-12-08
-    deadline: 2026-12-22
-    action: "STATE pending_production_checks, row FIX-046-W1, has the command and the pass rule."
 
   - id: FLOOR-2-S1
     story: FLOOR-2
@@ -602,25 +546,6 @@ watches:
     deadline: 2027-01-22
     action: "STATE pending_production_checks, row FLOOR-2-S1, has the command and the pass rule."
 
-  - id: YARD-1-W1
-    story: YARD-1
-    title: "Each idea and holding carries its figure against companies its size, from NSE's own closes"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-07
-    due: 2026-12-07
-    deadline: 2026-12-18
-    action: "STATE pending_production_checks, row YARD-1-W1, has the command and the pass rule."
-
-  - id: SHADOW-1-W1
-    story: SHADOW-1
-    title: "Each discovery run records its two shadow shelves by the rule, and the month's first scorecard reads them"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-07
-    due: 2026-12-07
-    deadline: 2026-12-18
-    action: "STATE pending_production_checks, row SHADOW-1-W1, has the command and the pass rule."
 
   - id: SHADOW-1-R1
     story: SHADOW-1
@@ -632,15 +557,6 @@ watches:
     deadline: 2027-04-30
     action: "STATE pending_production_checks, row SHADOW-1-R1, has the command and the pass rule."
 
-  - id: FIX-042-W1
-    story: FIX-042
-    title: "No non-automobile report names an automobile-only dimension, no aggregator answer at the 2,048 cap, no more unusable reports"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-16
-    due: 2026-12-16
-    deadline: 2026-12-18
-    action: "STATE pending_production_checks, row FIX-042-W1, has the command and the pass rule."
 
   - id: TOKEN-1-E1
     story: TOKEN-1
@@ -708,9 +624,9 @@ watches:
     check: manual_confirmation
     needs: read
     since: 2026-12-11
-    due: 2026-12-11
-    deadline: 2026-12-18
-    action: "STATE pending_production_checks, row FIX-064-W1, has the check and the pass rule."
+    due: 2026-12-31
+    deadline: 2027-01-08
+    action: "Extended 25 Dec 2026 to 2027-01-08 (B-307). STATE pending_production_checks, row FIX-064-W1, has the reason, the check and the pass rule."
 
   - id: FIX-014-W1
     story: FIX-014
@@ -732,15 +648,6 @@ watches:
     deadline: 2026-12-31
     action: "STATE pending_production_checks, row SA-041-W1, has the rollout, the reads and the pass rule."
 
-  - id: FIX-022-W1
-    story: FIX-022
-    title: "No buy charge stays open on a stock that is no longer held; the tax estimate prices each lot"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-12
-    due: 2026-12-13
-    deadline: 2026-12-21
-    action: "STATE pending_production_checks, row FIX-022-W1, has the check and the pass rule."
 
   - id: PR-019-W1
     story: PR-019
@@ -992,15 +899,6 @@ watches:
     deadline: 2026-12-29
     action: "STATE pending_production_checks, row FIX-069-W1, has the commands and the pass rule."
 
-  - id: FIX-063-W1
-    story: FIX-063
-    title: "Every closed IPO has its post-close verdict on a final book; the missed rows are rebuilt"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-11
-    due: 2026-12-12
-    deadline: 2026-12-19
-    action: "STATE pending_production_checks, row FIX-063-W1, has the commands and the pass rule."
 
   - id: FIX-055-W1
     story: FIX-055
@@ -1038,9 +936,9 @@ watches:
     check: manual_confirmation
     needs: read
     since: 2026-12-17
-    due: 2026-12-17
-    deadline: 2026-12-24
-    action: "STATE pending_production_checks, row PORT-UI-4-W1, has the check and the pass rule."
+    due: 2026-12-25
+    deadline: 2026-12-31
+    action: "Extended 25 Dec 2026 to 2026-12-31 (B-307). STATE pending_production_checks, row PORT-UI-4-W1, has the reason, the check and the pass rule."
 
   - id: PORT-UI-3-W1
     story: PORT-UI-3
@@ -1048,9 +946,9 @@ watches:
     check: manual_confirmation
     needs: read
     since: 2026-12-17
-    due: 2026-12-17
-    deadline: 2026-12-24
-    action: "STATE pending_production_checks, row PORT-UI-3-W1, has the check and the pass rule."
+    due: 2026-12-25
+    deadline: 2026-12-31
+    action: "Extended 25 Dec 2026 to 2026-12-31 (B-307). STATE pending_production_checks, row PORT-UI-3-W1, has the reason, the check and the pass rule."
 
   - id: HARNESS-30-W1
     story: HARNESS-30

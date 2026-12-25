@@ -153,3 +153,7 @@ production unverified, `YARD-1-W1` reads it); the first night's volume on produc
 
 **Accepted** for `8abdd4e` (merged as `de77014`). YARD-1 → `done`; production verification
 `pending_deployment`. F1 and F2 → BACKLOG B-150; N1 fixed. Next ready story: SHADOW-1.
+
+## Production read, 25 Dec 2026 (B-307; read-only, CLAUDE.md section 9)
+
+`YARD-1-W1` **passed**, about 10:00 to 10:30 IST, autopilot 1225-0952-p15. 'size-matched:' logged every night 2 to 24 Dec. Every company row of the five lanes graded 7 to 22 Dec has its size row (the only ones without are funds); no key twice. Three random rows: both index closes equal NSE's published `ind_close_all` files and the figure re-derives. The weekly scorecards of 6, 13 and 20 Dec carry 'Against their size'.

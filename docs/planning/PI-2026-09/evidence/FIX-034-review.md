@@ -239,3 +239,7 @@ push.
 
 **ACCEPTED** for `6c076fb`; status `done`. Merged into `main` as `53f3b77`. Production
 verification is `pending_deployment` (`FIX-034-W1`).
+
+## Production read, 25 Dec 2026 (B-307; read-only, CLAUDE.md section 9)
+
+`FIX-034-W1` **passed**, about 10:00 to 10:30 IST, autopilot 1225-0952-p15. The 5 Dec run: `corporate_actions` fresh with 4,867 rows, 41 price marks, no `corporate_actions:` check. MBAPL and KRISHANA rank 0.99 on momentum and 0.95/0.97 on the 52-week high. M&MFIN's close that day is its share's (275.2). 38 of the 41 `price_basis:` names are on NSE's action list; the other 3 are marked for having none. KMEW was not in that shortlist, so its ranks are not stored; it did reach the pledge check.

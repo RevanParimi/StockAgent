@@ -113,3 +113,7 @@ check" line with every group's n and stocks; the audit report's block shows the 
 says the rule passed, record it in STATE and name **PR-029** ready to promote (the owner promotes).
 If it gives the 300-dive flat or negative statement, ask the owner: PR-024, PR-025 or PR-012.
 Reading production takes the owner's word in the same conversation; the owner also sees the line.
+
+## Production read, 25 Dec 2026 (B-307; read-only, CLAUDE.md section 9)
+
+`PR-018-W1`, about 10:00 to 10:30 IST, autopilot 1225-0952-p15. December's first Sunday (6 Dec): the scorecard carries 'Conviction check' and the audit's `scorecard.conviction_check` holds the same groups, each n 0 and 0 stocks ('none graded yet'; 20 dives graded with no recorded verdict). No rule result, so nothing to ask. The watch stays for the later months.

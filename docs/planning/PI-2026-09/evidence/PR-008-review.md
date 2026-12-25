@@ -175,3 +175,7 @@ after its brief that no brief showed (L1); a held stock in the run's `identity_s
 **Accepted** for `b4367a1`, merged as `1dcf716`. PR-008 is `done`; its production check
 `PR-008-W1` is pending the deploy (the autopilot's push in the Sun 29 Nov 00:10 window, after its
 suite). Follow-ups: BACKLOG B-73, B-74, B-75, B-76. Next ready card: PR-034.
+
+## Production read, 25 Dec 2026 (B-307; read-only, CLAUDE.md section 9)
+
+`PR-008-W1` **passed**, about 10:00 to 10:30 IST, autopilot 1225-0952-p15. The five briefs of 30 Nov to 4 Dec, both books: no event twice in a brief, no story on two mornings, the owner's lines are all holdings and the member's all shared shelf ideas, narration from the model with no rejection. Seen beside it, not a fail: of 76 medium or high events of held stocks stored in those five days, 44 were never a line in the owner's briefs to 10 Dec; a brief shows 8 and counted 36 more ('more') over the five. Which of the 44 are the cap and which are B-73 was not separated.

@@ -26,7 +26,7 @@
   [084](evidence/FIX-084-resume.md) (`855295ad`, on 075),
   [085](evidence/FIX-085-resume.md) (`df94d89a`; B-372).
   **Owed, in that order from 25 Dec 20:30:** proof, guards, full suite, then a fresh review of each.
-- **Next: FIX-086**, not started.
+- **Next: FIX-086**, its tests written, no code yet ([resume](evidence/FIX-086-resume.md)): an untracked test file waits in the tree.
 - **Triage of 25 Dec, 17 causes, no new fix:** 4 new guest stocks without a forecast (FIX-072, before its deploy); 3 cut thesis
   answers and their alert (B-133); 2 of one unreadable miss analysis (B-312); 7 noise: Yahoo gave MCX no price once, and does now.
 - **Seven stories promoted** (25 Dec, the owner: "check if they can be used now"): PR-025, 024, 021, 026, 023, 022, SA-028, in that

@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-25 (FIX-073 waits for tonight's suite; next FIX-074)
+# Current handoff - 2026-12-25 (FIX-073 and 074 wait for tonight's suites; next FIX-075)
 
 ## Now
 
@@ -19,6 +19,8 @@
 - **Money fixes filed** (25 Dec): B-314's 21 findings all hold by reading the code; FIX-073 to 090, first in the queue.
 - **FIX-073 in progress** ([receipt](evidence/FIX-073.md), [resume](evidence/FIX-073-resume.md)): built and self-reviewed on
   `story/FIX-073` (`3d4f6266`). Proof, guards and full suite owed **from 25 Dec 20:30**, then a fresh review. Filed: B-361.
+- **FIX-074 in progress** ([receipt](evidence/FIX-074.md), [resume](evidence/FIX-074-resume.md)): built on `story/FIX-074`
+  (`79b360ba`). Proof and full suite owed, **after FIX-073's**, then a fresh review. 4 of the last 6 switches would have been sales to cash.
 - **Seven stories promoted** (25 Dec, the owner: "check if they can be used now"): PR-025, 024, 021, 026, 023, 022, SA-028, in that
   order, after the money fixes below. Each only records or measures (`scope_note`); a switch-on keeps its rule.
 - **HARNESS-12 built and pushed** (25 Dec, light; [receipt](evidence/HARNESS-12.md)): the runner records what it does

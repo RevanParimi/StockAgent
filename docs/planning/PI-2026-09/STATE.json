@@ -6678,7 +6678,7 @@
       "points": 2,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "in_progress",
       "origin": "B-314 finding 16; the owner's inbox, 25 Dec 2026 (autopilot 1225-1152-p1).",
       "depends_on": [],
       "review_lane": "decision path: what is sold and bought; fresh-session review",

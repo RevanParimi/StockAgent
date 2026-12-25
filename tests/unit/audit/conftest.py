@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from core.config import settings
+from services.data.fetchers import corporate_action_list
 
 
 def write_action_list(rows=(), *, covers_from="2024-10-04", read_on="2028-12-31",
@@ -20,7 +20,7 @@ def write_action_list(rows=(), *, covers_from="2024-10-04", read_on="2028-12-31"
     if others:
         listed += [("OTHERCO", date(year, month, 1), "Annual General Meeting")
                    for year in range(2025, 2029) for month in range(1, 13)]
-    path = Path(settings.DISCOVERY_DATA_DIR) / "corporate_actions.json"
+    path = corporate_action_list._cache_path()       # the suite's own empty folder
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({
         "fetched_at": f"{read_on}T13:30:00+00:00", "fetched_on": read_on,
@@ -31,7 +31,7 @@ def write_action_list(rows=(), *, covers_from="2024-10-04", read_on="2028-12-31"
 
 
 @pytest.fixture(autouse=True)
-def action_list():
+def action_list(_no_corporate_action_list):
     """A clean list on disk; a test calls it with its own rows to replace it."""
     write_action_list()
     return write_action_list

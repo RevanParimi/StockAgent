@@ -10,7 +10,7 @@
   },
   "active_task": "FIX-076",
   "next_task": "FIX-076",
-  "next_phase": "FIX-076 (failing tests on its branch; build from its resume file), then to 090 in file order, by day. FIX-073 from 25 Dec 20:30 IST, then FIX-074, then FIX-075 (resume files: proof, guards, suite, then a fresh review). Then PR-025, 024, 021, 026, 023, 022, SA-028 (scope_note). After a code push: SA-037-W1 step 3. PAPER-3: look 26 Dec 07:30 IST. Reads: SA-041-W1 (c) from 26 Dec 07:30; FIX-014-W1 after the 26 Dec 12:30 run and FIX-067-W1, by 27 Dec. EFF-50 waits for PAPER-3. Until the planting ends, suites run 20:30-06:20 where they can wait.",
+  "next_phase": "FIX-076 (fix on its branch; its other tests, documents, map: resume file), then to 090 in file order, by day. FIX-073 from 25 Dec 20:30 IST, then FIX-074, then FIX-075 (resume files: proof, guards, suite, then a fresh review). Then PR-025, 024, 021, 026, 023, 022, SA-028 (scope_note). After a code push: SA-037-W1 step 3. PAPER-3: look 26 Dec 07:30 IST. Reads: SA-041-W1 (c) from 26 Dec 07:30; FIX-014-W1 after the 26 Dec 12:30 run and FIX-067-W1, by 27 Dec. EFF-50 waits for PAPER-3. Until the planting ends, suites run 20:30-06:20 where they can wait.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -7515,6 +7515,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-25", "event": "FIX-076 BUILT, not finished (autopilot 1225-1409-p9, Opus 5.6): the fix is on story/FIX-076 (88d69aa6), its first 4 tests and the 261 beside them pass. Owed: the build sheet's other tests, a production count of refusals, documents, the map, self-review, proof, full suite. Handed over at the context budget."},
     {"date": "2026-12-25", "event": "Same phase: SA-041 rolled out (status read 10:55 IST, AMBER, deploy 56154855 @ faf433b; wrong token refused); FIX-065-W1 passed."},
     {"date": "2026-12-25", "event": "B-307 and SA-041's rollout (autopilot 1225-1030-p16, Sonnet 5.6): PORT-UI-3-W1 and -4-W1 passed by a phone-size replay; B-358 and B-359 filed; OPS_READ_TOKEN set in Railway and on the box, check ops_status_green made."},
     {"date": "2026-12-25", "event": "HARNESS-8 (autopilot 1225-0901-p13, Sonnet 5.6): the runner's call to the estimator built, not committed; handed over at the context budget before the Opus check."},

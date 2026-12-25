@@ -56,12 +56,6 @@
 
 ## Waits for you
 
-- **Sign in to the app once, by 29 Dec** (sign out, then in). It is the last part of `FIX-069-W1`: no sign-in has
-  reached production since the fix went live.
-- **Delete the old scratch copies (CLEAN-008, Q9)?** 35 copies, 534 MB, now in `archive/2026-12-25-clean-008/`;
-  deleting cannot be undone. Say "delete the old copies"; silence keeps them.
-- **Script answers (HARNESS-25), a minute in the Claude app:** say "switch on the script answers", then type `push window`.
-  An answer appears: done. Nothing: say "switch them off". Silence keeps them off.
 - **PR-025** (two runs must agree before a buy) can start: MODEL-1 is done. Say "start PR-025"; silence leaves it paused.
 - **Two builders at once (HARNESS-36):** the plan is in `devops-product/docs/PARALLEL-STAGE1-OWNER.md`; nothing to
   say until the paper's main run is over.

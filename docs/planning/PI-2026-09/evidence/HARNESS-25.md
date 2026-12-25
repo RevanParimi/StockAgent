@@ -40,3 +40,7 @@ window`. An answer appears: done. Nothing appears: say "switch them off".
 - Not this story: `autopilot.sh status` itself still reads another tmux server's runner as missing (B-351).
 
 Commit (agent-harness `main`, base `decbbf3`): `5daabcd`, pushed. Files: `answer.py`, `tests/test_harness25.py`, `README.md`.
+
+**Tried and switched off (owner, 24 Dec 2026):** both answers appeared in the Claude app, framed as "Claude Code stopped a message" and cut
+after some 550 characters. A shorter status was built (`a250dac`), then the owner chose Claude's own table: "Lets remove this, put it our
+way". Off in both accounts; do not switch it on again unless the owner asks.

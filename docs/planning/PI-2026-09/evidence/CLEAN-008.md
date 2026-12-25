@@ -95,4 +95,5 @@ product suite; `autopilot.sh proof` does not cover this repository. Accepted wit
 
 ## Left for the owner
 
-Q9: delete the 35 old copies (534 MB) in the archive folder.
+Q9, answered 25 Dec 2026 ("Ya go ahead"): the 35 old copies in the archive folder are deleted for good (532 MB on disk; checked first:
+no database, log or `.env` file, no link, no worktree). `MOVED.txt` says so. Nothing is left.

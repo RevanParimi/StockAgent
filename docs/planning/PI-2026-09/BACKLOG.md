@@ -625,3 +625,11 @@ the row holds (`noOfShareSale`, `noOfShareAcq`). **Trigger:** the next change to
 the purchase, not the words: the advice is a SWITCH, and the autopilot sells and keeps the cash. An account without the autopilot reads
 "sell X and move the money into Y" on a MACRO_CRISIS day, while its ADD is held for the same reason. Both of production's books run the
 autopilot, so nobody sees it today. **Trigger:** the first account that holds stocks with the autopilot off.
+
+**B-372 · low · portfolio · 25 Dec 2026 (FIX-085, by reading the code): a stock added by hand can be held under another key than its reviews
+use.** Add holding and the import file a stock under the sector typed, or the registry's for a blank; its daily review runs under the
+managed list's key, which `promote_symbol` leaves as it is for a stock already managed. A stock managed as `defence` that the registry does
+not know, added with the sector left blank, is held as `generic`: its forecasts are in another folder, so only the price rules can sell it,
+and the sector cap does not count it with defence. A bought idea already asks the managed list first (`candidates.holding_sector`).
+Production: 0 of the 34 managed holdings differ, and nothing was ever added by hand. **Fix:** ask the managed list first in both routes.
+**Trigger:** the first `manual add` or `csv import` row in a ledger, or members adding holdings.

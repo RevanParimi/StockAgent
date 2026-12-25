@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "FIX-085",
-  "next_task": "FIX-085",
-  "next_phase": "PAPER-3 planting runs (restarted 25 Dec 14:53, 12 of 60): look 26 Dec 07:30. FIX-085, then to 090 in file order, by day. From 25 Dec 20:30 IST, proof, guards and suite of FIX-073 to 084 in that order (resume files), then a fresh review of each. Then PR-025, 024, 021, 026, 023, 022, SA-028. After a code push: SA-037-W1 step 3. Reads: SA-041-W1 (c) from 26 Dec 07:30; FIX-014-W1 after the 26 Dec 12:30 run and FIX-067-W1, by 27 Dec. EFF-50 waits for PAPER-3. While the planting runs, suites run 20:30-06:20.",
+  "active_task": "FIX-086",
+  "next_task": "FIX-086",
+  "next_phase": "PAPER-3 planting runs (restarted 25 Dec 14:53, 12 of 60): look 26 Dec 07:30. FIX-086, then to 090 in file order, by day. From 25 Dec 20:30 IST, proof, guards and suite of FIX-073 to 085 in that order (resume files), then a fresh review of each. Then PR-025, 024, 021, 026, 023, 022, SA-028. After a code push: SA-037-W1 step 3. Reads: SA-041-W1 (c) from 26 Dec 07:30; FIX-014-W1 after the 26 Dec 12:30 run and FIX-067-W1, by 27 Dec. EFF-50 waits for PAPER-3. While the planting runs, suites run 20:30-06:20.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -6929,11 +6929,11 @@
       "points": 1,
       "priority": "P2",
       "scope": "planned",
-      "status": "todo",
+      "status": "in_progress",
       "origin": "B-314 finding 10; the owner's inbox, 25 Dec 2026 (autopilot 1225-1152-p1).",
       "depends_on": [],
       "review_lane": "decision path: position size; fresh-session review",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-085.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
@@ -7527,6 +7527,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-25", "event": "FIX-085 BUILT and self-reviewed (autopilot 1225-1912-p23, Opus 5.6) on story/FIX-085 (df94d89a, from main): an imported row's sector is filed as Add holding files it (lowercase, a blank from the registry, a text that cannot be a key refused), so the sector cap counts it and its forecasts are read. Production: 44 holdings, none imported, every sector in lowercase, nothing to repair. Page builds, proof, guards and full suite owed in the queue's turn, then a fresh review. B-372 filed."},
     {"date": "2026-12-25", "event": "FIX-084 BUILT and self-reviewed (autopilot 1225-1849-p22, Opus 5.6) on story/FIX-084 (855295ad, on FIX-075): a SWITCH's buy, an idle-cash buy and the exit record set the close against an idea's band and level divided by every bonus or split since its dive, from NSE's whole-market list; when that cannot be told, no new position on it that day. A top-up's words use today's rupees. Page builds, proof, guards and full suite owed in the queue's turn, then a fresh review."},
     {"date": "2026-12-25", "event": "FIX-084 DESIGNED, nothing built (autopilot 1225-1842-p21, Opus 5.6; stopped at the context budget): the entry band is converted at the check by the case's own rule, from NSE's whole-market list of FIX-075. Production: 0 of 61 opening buys and 0 of 29 top-ups fell after a bonus or split; 2 of 111 shelf ideas had one within 30 days of the dive. Evening triage of 25 Dec worked: 17 causes, no new fix (FIX-072, B-133, B-312, noise)."},
     {"date": "2026-12-25", "event": "FIX-081 BUILT and self-reviewed (autopilot 1225-1749-p18, Opus 5.6) on story/FIX-081 (4ac33ecf, from main): a promoter's Regulation 29 row with the mode 'Inter-se transfer' is neutral on both sides. Measured on NSE's list of a year: 526 of 5,288 rows carry that text, 63 of them promoter sales of 2% or more. Production has two, neither sold anything. Page builds, proof, guards and full suite owed in the queue's turn, then a fresh review. B-369, B-370 filed."},

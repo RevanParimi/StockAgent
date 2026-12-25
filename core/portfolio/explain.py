@@ -178,6 +178,7 @@ class Context:
     rec: object | None = None              # its AdviceRecord
     signals: object | None = None          # its AdvisorSignals
     evidence: dict | None = None           # ExitEvidence.model_dump()
+    actions: object | None = None          # its corp_actions.ActionRecord of the day
 
 
 def _per_share_dividends(holding) -> float:
@@ -392,6 +393,24 @@ _SALE_CASE_PREFIX = {
 }
 
 
+def _case_prices_at_add(txn, ctx: Context, case) -> tuple[float | None, float | None]:
+    """FIX-084: (the case's invalidation price, its target) in the rupees of
+    the top-up's day, each None when the case has none, or when the run's
+    holding or the day's basis is not known: a price of the buy day is never
+    said beside a price of today. After a 1:1 bonus, ₹850 and ₹1,200 are ₹425
+    and ₹600."""
+    if case is None or ctx.holding is None:
+        return None, None
+    from core.portfolio.cases import price_after_buy
+    day = date.fromisoformat(str(txn.date)[:10])
+
+    def today(price: float | None) -> float | None:
+        if not price:
+            return None
+        return price_after_buy(price, case, ctx.holding, day, ctx.actions)[0] or None
+    return today(case.invalidation.price), today(case.expectation.target)
+
+
 def _stop_after_add(txn, ctx: Context) -> float | None:
     """The stop price on the average cost the top-up leaves, when the run's
     holding and advice are known."""
@@ -454,15 +473,18 @@ def trade_template(txn, *, ctx: Context, facts: CompanyFacts, case, siblings: li
 
     value = words.money(txn.value)
     wait = int(settings.ADVISOR_MIN_HOLD_SESSIONS)
-    stop = level = None
+    stop = level = target = None
     if case is not None:
         stop = case.invalidation.stop_price
         level = case.invalidation.price
+        target = case.expectation.target
+    if txn.verdict == "ADD":              # bought on an earlier day than its case
+        level, target = _case_prices_at_add(txn, ctx, case)
     nxt = words.REVIEW_NEXT
-    if case is not None and case.expectation.target:
+    if target:
         horizon = (f" within about {case.expectation.horizon_months} months"
                    if case.expectation.horizon_months else "")
-        nxt += (f" The research expects about {words.price(case.expectation.target)}{horizon}: "
+        nxt += (f" The research expects about {words.price(target)}{horizon}: "
                 "a view, not a promise.")
     if txn.verdict == "ADD":
         add_facts: dict = {}

@@ -368,6 +368,7 @@ asked:
     passages:
       - {text: "Size: position at most 10% and sector at most 30% of equity after the trade, and the ₹10,000 cash floor. NSE surveillance: listed as active, no ASM or GSM stage, and a report from the last 7 days.", source: "sizing.py::size_buy · sizing.py::surveillance_issue"}
       - {text: "Also a price at or below the top of the idea's entry band (below it is allowed) and above its invalidation level, and, when the data gate enforces, as production does (KT section 1), a resolved identity and a close dated for the day, no sale since its idea was decided, a BUY from the analysis by the composite's band and by its own model, and an analysis of this symbol, not another company's.", source: "sizing.py::entry_check · autopilot.py::_execute_buys"}
+      - {text: "The band and the level are first put into the rupees of the day's close. An idea dived at ₹1,000 has the band ₹970 to ₹1,020; after a 1:1 bonus it is ₹485 to ₹510. If NSE's list cannot be read, or names a change with no ratio, nothing is bought.", source: "entry_basis.py::EntryBands · cases.py::level_at_buy"}
   - id: m53-add
     at: M5.3
     q: Does an ADD need a BUY verdict from the research?

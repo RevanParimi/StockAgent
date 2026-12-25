@@ -14,7 +14,9 @@ conviction desc, ties symbol asc). Sells free cash before buys consume it.
 SA-050: every buy is sized by core/portfolio/sizing.py (position and sector
 caps of total equity, after the trade, and the cash floor), and a buy that
 opens a position (a SWITCH buy leg, a deployment buy) must also sit inside
-its shelf idea's entry band. What a cap leaves unspent stays in cash; the
+its shelf idea's entry band, put into the rupees of the session's close when a
+bonus or split went ex since the dive (FIX-084, core/portfolio/entry_basis.py).
+What a cap leaves unspent stays in cash; the
 BUY's note says how much and why. A skipped SWITCH buy leg says why on its
 SELL's note.
 
@@ -78,6 +80,7 @@ from backend.shared.schemas.portfolio import (
 )
 from backend.shared.pipeline import decision_gate as dg
 from core.portfolio import books, costs, deployment, loss_limit, parking, sizing
+from core.portfolio.entry_basis import EntryBands
 from core.portfolio.store import PortfolioStore
 from core.portfolio.identity_reconcile import symbol_identity_issue
 from core.portfolio.pricing import session_close
@@ -354,12 +357,14 @@ def _execute_buys(portfolio: Portfolio, advice: list[AdviceRecord],
                   top_ups_skipped: list[dict] | None = None,
                   sales: Sales | None = None,
                   index: _Index | None = None,
+                  bands: EntryBands | None = None,
                   ) -> list[TransactionRecord]:
     from core.discovery.shelf import (
         Sales, analysis_of_other, close_before_dive, plain_symbol, verdict_wait)
     txns: list[TransactionRecord] = []
     floor_cash = settings.AUTOPILOT_MIN_CASH_FLOOR
     surveillance = surveillance or _once(lambda: surveillance_report(review_date))
+    bands = bands or EntryBands(review_date, (shelf_index or {}).values())
     sales = sales or Sales()
 
     for proceeds, rec, sell in switch_proceeds:
@@ -422,8 +427,9 @@ def _execute_buys(portfolio: Portfolio, advice: list[AdviceRecord],
             _note_skipped_buy(sell, cand, proceeds, watched)
             continue
         closes[cand] = price                   # AUD-003: one price basis per run
-        # SA-050: a new position is bought only inside its idea's entry band.
-        allowed, band_note = sizing.entry_check(price, (shelf_index or {}).get(cand))
+        # SA-050: a new position is bought only inside its idea's entry band,
+        # FIX-084: in the rupees of this close.
+        allowed, band_note = sizing.entry_check(price, bands(idea))
         if not allowed:
             logger.info("[autopilot] SWITCH buy %s skipped: %s", cand, band_note)
             _note_skipped_buy(sell, cand, proceeds, band_note)
@@ -534,14 +540,17 @@ def _execute_buys(portfolio: Portfolio, advice: list[AdviceRecord],
 
 def _deploy_check(idea, symbol: str, portfolio: Portfolio, sales: Sales,
                   quotes: dict, review_date: date,
-                  surveillance: Callable[[], Report]) -> tuple[str, str, dict]:
+                  surveillance: Callable[[], Report],
+                  bands: EntryBands) -> tuple[str, str, dict]:
     """(outcome, why, the buy's inputs) for one candidate before sizing; the
     outcome is "" when it may be bought. Mirrors a SWITCH buy leg's checks,
     plus the deep dive's own data gate. FIX-029: the re-buy rule and the
     verdict are the candidate list's (`shelf.resale_wait`,
     `shelf.verdict_wait`), read again here with this run's own exits, and so
     is FIX-033's: never an idea whose analysis is of another symbol
-    (`shelf.analysis_of_other`, outcome "other_company")."""
+    (`shelf.analysis_of_other`, outcome "other_company"). FIX-084: an idea
+    whose price line cannot be put into this close's rupees is data nobody
+    could check: outcome "gate", in either gate mode."""
     from core.discovery.shelf import analysis_of_other, close_before_dive, verdict_wait
     if _find(portfolio, symbol) is not None:
         return "held", "already held", {}
@@ -582,7 +591,10 @@ def _deploy_check(idea, symbol: str, portfolio: Portfolio, sales: Sales,
     watched = sizing.surveillance_issue(symbol, surveillance())
     if watched:
         return "surveillance", watched, {}
-    allowed, band_note = sizing.entry_check(price, idea)
+    band = bands(idea)
+    allowed, band_note = sizing.entry_check(price, band)
+    if band.gap:
+        return "gate", band_note, {}
     if not allowed:
         return ("invalidated" if "invalidation" in band_note else "band"), band_note, {}
     return "", "", {"price": float(price), "band_note": band_note, "withheld": withheld}
@@ -592,12 +604,14 @@ def _deploy_idle_cash(portfolio: Portfolio, closes: dict[str, float],
                       existing_ids: set[str], review_date: date, store: PortfolioStore,
                       ideas: list, quotes: dict, surveillance: Callable[[], Report],
                       sales: Sales, index: _Index | None = None, loss: dict | None = None,
+                      bands: EntryBands | None = None,
                       ) -> tuple[list[TransactionRecord], dict]:
     """SA-049: open new positions with idle cash, best conviction first, up
     to the regime's target (core/portfolio/deployment.py). `loss` is the
     day's loss-limit row (PR-028): with the limit on and reached, nothing
     opens. Returns the BUYs and the run's record."""
     from core.discovery.shelf import plain_symbol
+    bands = bands or EntryBands(review_date, ideas)
     b = deployment.breadth(portfolio.user_id)
     floor_cash = settings.AUTOPILOT_MIN_CASH_FLOOR
     max_new = max(0, int(settings.AUTOPILOT_DEPLOY_MAX_NEW_PER_DAY))
@@ -633,7 +647,7 @@ def _deploy_idle_cash(portfolio: Portfolio, closes: dict[str, float],
         row = {"symbol": symbol, "conviction": round(float(idea.conviction or 0.0), 2),
                "source": getattr(idea, "source", "discovery")}
         outcome, why, ctx = _deploy_check(idea, symbol, portfolio, sales, quotes,
-                                          review_date, surveillance)
+                                          review_date, surveillance, bands)
         if not outcome:
             price = ctx["price"]
             sector = idea.sector or _sector_of(symbol, None)
@@ -765,6 +779,7 @@ def execute_advice(store: PortfolioStore, portfolio: Portfolio,
                    report: dict | None = None,
                    cases: dict | None = None,
                    actions_unread: dict[str, str] | None = None,
+                   bands: EntryBands | None = None,
                    ) -> list[TransactionRecord]:
     """Execute one review-day's verdicts. Appends transactions FIRST, then
     saves the portfolio — a crash between the two cannot double-execute
@@ -804,7 +819,10 @@ def execute_advice(store: PortfolioStore, portfolio: Portfolio,
     written never undoes a trade.
     FIX-075: `actions_unread` (corp_actions.positions_unread) names the
     positions whose corporate actions nobody could read. The advice already
-    holds the stocks; the index's units are neither sold nor bought."""
+    holds the stocks; the index's units are neither sold nor bought.
+    FIX-084: `bands` gives each idea's price line in the rupees of the review
+    session's close, from NSE's list read before the lock (default: read here
+    when a buy first needs it)."""
     if not settings.AUTOPILOT_ENABLED:
         return []
     day = review_date.isoformat()
@@ -829,6 +847,7 @@ def execute_advice(store: PortfolioStore, portfolio: Portfolio,
         ledger = store.load_transactions(limit=2000)
         existing_ids = {t.txn_id for t in ledger}
         surveillance = surveillance or _once(lambda: surveillance_report(review_date))
+        bands = bands or EntryBands(review_date, (shelf_index or {}).values())
         # FLOOR-1: the index's close first, so total equity values the parked
         # units at it before any buy is sized.
         index = _Index(review_date, actions_unread)
@@ -852,7 +871,8 @@ def execute_advice(store: PortfolioStore, portfolio: Portfolio,
         top_ups_skipped: list[dict] = []
         buy_txns = _execute_buys(portfolio, advice, closes, existing_ids,
                                  switch_proceeds, review_date, store, sector_lookup,
-                                 shelf_index, surveillance, top_ups_skipped, sales, index)
+                                 shelf_index, surveillance, top_ups_skipped, sales, index,
+                                 bands)
         if report is not None and top_ups_skipped:
             report["top_ups_skipped"] = top_ups_skipped
         txns = sell_txns + buy_txns
@@ -865,7 +885,7 @@ def execute_advice(store: PortfolioStore, portfolio: Portfolio,
                 deploy_txns, record = _deploy_idle_cash(
                     trial, trial_closes, set(existing_ids), review_date, store,
                     list((shelf_index or {}).values()), candidate_quotes or {}, surveillance,
-                    sales, index, loss)
+                    sales, index, loss, bands)
             except Exception as exc:
                 logger.error("[autopilot] idle-cash deployment failed for %s, nothing "
                              "bought: %s", portfolio.user_id, exc)

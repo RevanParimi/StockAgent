@@ -269,6 +269,17 @@ def _surveillance_all_clear(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _no_action_since_a_dive(monkeypatch):
+    """FIX-084: every buy that opens a position asks NSE's list for the whole
+    market whether a bonus or a split went ex since the idea's dive, and buys
+    nothing without an answer. The suite's buys see a list that names no stock
+    unless a test puts the real reader back, as test_entry_basis_fix084.py
+    does."""
+    from core.portfolio import entry_basis as _basis
+    monkeypatch.setattr(_basis, "listed_actions", lambda first, on: ({}, first.isoformat(), ""))
+
+
+@pytest.fixture(autouse=True)
 def _no_index_parking(monkeypatch):
     """FLOOR-1: the shipped config parks the primary portfolio's idle cash in
     a NIFTY 50 ETF, whose close is a network read. The suite runs with

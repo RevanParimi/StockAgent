@@ -1922,8 +1922,8 @@ day, and grading reads it from there, never from the configuration:
   would refuse. The row is written before the autopilot runs, so the
   destination's close is checked then as the executor checks it before
   sizing: a close for the session; under `enforce`, the session's own bar and
-  a resolved identity; a price inside the idea's entry band. It is graded on
-  the stock's own return.
+  a resolved identity; a price inside the idea's entry band in the rupees of
+  that close (section 6). It is graded on the stock's own return.
 - `nifty` for a SWITCH whose buy leg lands: the proceeds bought another stock.
   It is graded on the excess over the Nifty, with the auditor's benchmark
   series read from the close's own session, so a carried-forward close is
@@ -2563,6 +2563,10 @@ grade reads the plain words.
   a word: "three", "doubled"), gives a stop as a percentage, runs past one
   sentence, speaks of our action, or is not the asked JSON; the template stands,
   quoting the recorded sentence.
+- **A top-up's words use today's rupees.** The case's sell price and its target
+  are in the rupees of the first buy, so a bonus or split the holding applied
+  since divides them (`cases.price_after_buy`): after a 1:1 bonus, ₹850 and
+  ₹1,200 are said as ₹425 and ₹600. When that cannot be told, neither is said.
 - **The review's card is code only.** Its lead is the rule that stopped the
   buying, then the count of ideas held back by each reason (with how far above
   the planned price), then what would change it for that rule. A goal is told
@@ -2639,6 +2643,28 @@ band: at or below `entry_high` and above `invalidation_level`. Below
 the band, at or below invalidation, or with no shelf idea or band, it is
 skipped with that reason. An ADD tops up a stock already held and is not
 judged against an old shelf band.
+
+**The band is read in the rupees of the close it is set against**
+(`core/portfolio/entry_basis.py`). An idea may be bought for
+30 days after its deep dive, and a bonus or split that goes ex in that time
+lowers the close and not the three stored prices. So a SWITCH's buy, an
+idle-cash buy and the exit record's test of a SWITCH divide them by every ratio
+that went ex after the dive and by the review session. The rule is the one the
+investment case uses for the same idea (`cases.level_at_buy`), and the stored
+idea stays as the dive wrote it. The ratios come from NSE's list for the whole market
+(section 8), read once a run before any lock. Example: dived at ₹1,000, band
+₹970 to ₹1,020; the price runs to ₹1,100 and a 1:10 bonus makes it ₹1,000. The
+band is ₹881.82 to ₹927.27, and the buy is refused: "7.8% above entry band
+(₹881.82–₹927.27, ₹970–₹1,020 at the dive, adjusted for the bonus ex 2026-07-08
+(÷1.1)); needs a fresh deep dive". After a 1:1 bonus a close of ₹500 is inside
+₹485 to ₹510 and is bought, though it is far below the stored invalidation level
+of ₹850.
+
+When the basis cannot be told, no position opens on that idea that day: no list
+from NSE (asked twice, then the stored one), a demerger or rights issue, a row
+nobody can read, or an action ex on the dive day itself. The reason reads "its
+planned price range cannot be set against this close: …", and idle cash counts
+the idea as withheld by the data gate, in either gate mode.
 
 Two notes mark weights over the caps: `POSITION_LARGE` (one holding over 10%)
 and `SECTOR_CONCENTRATION_HIGH` (one sector's holdings together over 30%).
@@ -2854,7 +2880,8 @@ session the same way. Each must:
   withheld; in `record` mode it is bought and the note says what enforce
   would have withheld (a carried-forward bar from after the decision);
 - be cleared by NSE's surveillance report (above);
-- sit inside its entry band and above its invalidation level;
+- sit inside its entry band and above its invalidation level, both in the
+  rupees of that close (above);
 - leave room for at least one share under the caps and the cash floor.
 
 **Every buy and every idle rupee says why.** A deployment BUY's verdict is

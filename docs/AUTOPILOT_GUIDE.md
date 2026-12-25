@@ -42,6 +42,8 @@ Three rules hold throughout:
      -   shelf ideas and their session closes (candidate prices, once per run)
      -   NSE's surveillance report, read once a run before any lock, when a
          SWITCH, a top-up or a deployment may buy
+     -   NSE's list of bonuses and splits for the whole market, read once a run before
+         any lock, when a SWITCH or a deployment may buy (section 6)
      2   refresh_events_calendar  results dates for held symbols (stale cache on failure)
      3   for each holding:
            session_close            the session's close and the bar it came from
@@ -404,7 +406,12 @@ used for it.
 - its price must be at or below the idea's `entry_high` and above its
   `invalidation_level`. Below `entry_low` it is allowed (cheaper than
   planned) and the BUY's note says so. A destination with no active shelf
-  idea, or no band, is not bought.
+  idea, or no band, is not bought. A bonus or split that went ex after the
+  idea's deep dive divides all three prices first (`entry_basis.EntryBands`):
+  a dive at ₹1,000 gives ₹970 to ₹1,020, which a 1:1 bonus makes ₹485 to ₹510.
+  When NSE's list cannot be read, or names a change with no ratio, nothing is
+  bought and the note says "its planned price range cannot be set against this
+  close".
 
 For the first two, `enforce` mode skips the buy, and `record` mode buys and
 logs that the gate would have skipped it. The surveillance report and the band
@@ -454,7 +461,8 @@ The budget is ₹5,000, which at ₹1,180 a share buys 4 shares.
 How cash moves:
 
 - **A SWITCH** puts one sale's proceeds into a buy candidate (section 3: a
-  fresh shelf idea or the user's own watchlist BUY), inside its entry band.
+  fresh shelf idea or the user's own watchlist BUY), inside its entry band in
+  today's rupees.
 - **ADD tops up a stock already held.** NSE's surveillance report must clear it,
   as for a new position (above); no report, no top-up. A refused top-up keeps the
   shares, writes no BUY, so its cooldown does not start, and the digest and the
@@ -1084,6 +1092,7 @@ run is hermetic (KT section 13). A quick loop:
 | `test_autopilot_executor_sells.py`, `…_adds.py`, `…_switch.py` | Verdict rules, gating byte-identity, run marker, dedupe, stale-date refusal, sizing, SWITCH legs, value points |
 | `test_deployment_follows_money_fix025.py` | The target and a position's size follow the money, the soft minimum never forces a buy (a brute-force grid and a ₹50,000 to ₹5 crore property test), a top-up checks NSE's report, a sold stock's re-dive and the one round trip a week, the day a sale counts from, a stock sold with no idea left coming back through the screen, the ₹10 L book |
 | `test_sizing_rule_sa050.py` | The shared sizing and entry rule: hand-worked caps, floor and band cases, the 11 Oct weights, a random-portfolio property test and a switch through the pipeline |
+| `test_entry_basis_fix084.py` | The entry band after a bonus or split, by a SWITCH and by idle cash: the run-up refused, the halved price bought, two actions, the dive's and the session's own day, a rights issue, a row nobody can read, no list; random actions against exact fractions; the same trades as before when NSE lists nothing; the list asked for once a run and before the lock; the case's level converted once; a top-up's words in today's rupees |
 | `test_deploy_idle_cash_sa049.py` | Idle-cash deployment: the 27 Sep shape over two days, a crisis, no regime, target reached, every non-buy reason, SA-003 in both modes, re-runs, the switch off, the holdings settings (₹2 L deposit to 12 holdings, 14 and 16 ideas, 6 ideas, RISK_OFF, config and per-portfolio overrides), churn, surveillance, the sector key, a random-day property test, whole shares in paisa, the switch alert's matching, a holding added during the run, the DEPOSIT route, the exit benchmark, a failing deployment step that keeps the day's sells, and the pipeline end to end |
 | `test_one_crore_book_pr036.py` | The ₹1 crore book on the shipped settings: five a day to 25 and a 26th by hand, RISK_OFF stopping at 16, the 20 aimed for reported, and a property test over random books and eight sessions (at most 30 holdings and 5 new a day, both caps, the floor, one position past the target, nothing sold) |
 | `test_regime_inputs_fix023.py` | The regime deployment trusts: inputs read as of the review session, a missing input with no value, a day whose label the live inputs do not establish opening nothing (the reason names the inputs), the hysteresis on dark days, a detector exception; and no position opened at a close from before its idea's latest dive, in either gate mode |

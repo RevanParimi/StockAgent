@@ -98,6 +98,7 @@ from core.intelligence.rl.nse_calendar import (IST, session_close_at, trading_da
                                                trading_days_after, trading_days_ago)
 from core.portfolio.advisor import CASE_EVENT_SOURCES, ExitEvidence, case_broken_reasons
 from core.portfolio.cases import challenged_pillars
+from core.portfolio.entry_basis import EntryBands
 from core.portfolio.results import sessions_held, week_of
 from core.portfolio.sizing import entry_check
 
@@ -492,7 +493,8 @@ def decision_benchmark(legacy_verdict: str, evidence_verdict: str, *,
 
 
 def switch_buy_lands(quote, session: date, idea, *, identity_issue: str = "",
-                     enforcing: bool = False, surveillance_issue: str = "") -> bool:
+                     enforcing: bool = False, surveillance_issue: str = "",
+                     bands: EntryBands | None = None) -> bool:
     """Whether a SWITCH's buy leg passes the checks the executor makes before
     sizing it (core/portfolio/autopilot.py `_execute_buys`), at the
     destination's close `quote` (a pricing.SessionClose for `session`; None
@@ -501,8 +503,10 @@ def switch_buy_lands(quote, session: date, idea, *, identity_issue: str = "",
     data gate's enforce, the session's own bar and a resolved identity
     (`identity_issue` empty); NSE's surveillance report clearing the stock
     (`surveillance_issue` empty, sizing.surveillance_issue); and a price
-    inside its shelf idea's entry band (sizing.entry_check). Pure. False
-    means the proceeds stay in cash.
+    inside its shelf idea's entry band (sizing.entry_check) in the rupees of
+    that close, by the run's `bands` (FIX-084, entry_basis.EntryBands: the
+    executor's own; without it NSE's list is read here). False means the
+    proceeds stay in cash.
 
     Not checked here: the executor's own re-fetch of the close, a buy of under
     one share after sizing, a buy already in the ledger."""
@@ -515,7 +519,8 @@ def switch_buy_lands(quote, session: date, idea, *, identity_issue: str = "",
         return False
     if surveillance_issue:
         return False
-    return entry_check(float(close), idea)[0]
+    bands = bands or EntryBands(session)
+    return entry_check(float(close), bands(idea))[0]
 
 
 def shadow_row(*, on: date, user_id: str, mode: str, close: float, legacy, evidence_rec,

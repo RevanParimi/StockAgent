@@ -813,7 +813,7 @@ until a valid file is restored.
 |---|---|---|
 | `qty`, `avg_buy_price` | Money actually put in | Buys only |
 | `adj_qty`, `adj_avg_price` | The live position after splits, bonuses and trades | Corporate actions, buys and sells; all P/L and stop math uses these |
-| `dividends_received` | Dividends credited and not yet realised | Dividend sync adds; a sale realises its pro-rata share |
+| `dividends_received` | Dividends credited and not yet realised | Dividend sync adds, once for each dividend NSE lists, also when it rewords the row; a sale realises its pro-rata share |
 
 `Holding.sell(qty, price)` returns realised P/L including the pro-rata
 dividend share and removes that share, so unrealised P/L never counts it

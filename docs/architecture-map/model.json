@@ -1881,7 +1881,7 @@
     "src/backend/shared/data/fetchers/symbol_resolver.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 625,
+   "lines": 645,
    "owner": "M5.6",
    "path": "core/portfolio/corp_actions.py"
   },
@@ -12395,7 +12395,7 @@
   ]
  },
  "stamp": {
-  "commit": "cd01ea613672f1165bc3102b7086a46cd0aee2bf",
+  "commit": "00e8cc03483169ad87a6d8d64889864e0c57a667",
   "uncommitted_code": false
  },
  "stores": [

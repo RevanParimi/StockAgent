@@ -2347,7 +2347,7 @@ the exit rule's grading does (One price basis, above). For each row ex after
 the buy and by the review day it applies to the holding's adjusted quantity
 and average price only the bonus and split ratios read in full, once per
 ex-date and kind whichever row states it, and credits each dividend in rupees
-per share. The raw quantity and buy price never change.
+per share, once for each row NSE lists. The raw quantity and buy price never change.
 
 - **Example:** 100 shares bought at ₹1,000. "Bonus 1:1/Face Value Split
   (Sub-Division) - From Rs 10/- Per Share To Rs 2/- Per Share" makes them
@@ -2363,6 +2363,15 @@ per share. The raw quantity and buy price never change.
   way and never reversed; correcting the ledger is an operator's step. A row
   naming a bonus and a split, applied before as its bonus alone, keeps that
   bonus and gets its split once.
+- **A dividend NSE rewords (FIX-087)** is credited once. NSE's lists for our stocks hold
+  101 dividends marked as revised ("Interim Dividend - Rs 2.50 Per Share (Purpose
+  Revised)"), each the only dividend of its day. So a dividend is known by its ex-date and
+  amount, not its words, and a holding is credited one for each row of that amount.
+  **Example:** 1,000 shares get ₹5,000 for "Dividend - Rs 5 Per Share". The row then reads
+  "Interim Dividend - Rs 5 Per Share": still one row, so nothing more. With "Special
+  Dividend - Rs 5 Per Share" listed beside it there are two rows, and another ₹5,000 is
+  due. The rule also holds after a change of ticker, when NSE lists the old rows under the
+  new one. A row whose amount changes counts as a further dividend.
 - **NSE did not answer for a stock (FIX-075).** That is not "no actions". NSE's
   list for the whole market then answers in its place (it held the same rows as
   the single answers for all 38 held stocks on 25 Dec 2026): asked now, twice at

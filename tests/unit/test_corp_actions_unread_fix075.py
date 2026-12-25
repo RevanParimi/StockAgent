@@ -259,6 +259,22 @@ def test_a_code_nse_lists_under_another_name_is_looked_up_under_it(monkeypatch, 
     assert out["records"]["CANARABANK"].covers_from <= "2026-09-23"
 
 
+def test_a_dividend_credited_from_the_market_list_is_not_credited_again(monkeypatch, tmp_path):
+    """The next day NSE answers for the stock itself, with the row's other fields too."""
+    from core.portfolio.store import PortfolioStore
+    store = PortfolioStore(user_id="u1", base_dir=str(tmp_path))
+    store.save(Portfolio(user_id="u1", cash_deployable=10_000.0, holdings=[_held()]))
+    paid = {"symbol": "EEE", "series": "EQ", "subject": " Interim Dividend - Rs 5 Per Share",
+            "exDate": "12-Oct-2026"}
+    nse = _answers(monkeypatch, market=[OTHER, paid])
+    assert ca.sync_corp_actions(store, D)["applied"] == 1
+    assert store.load().cash_deployable == 10_500.0
+    nse.stock = [dict(paid, comp="Eee Limited", faceVal="10", recDate="12-Oct-2026")]
+    assert ca.sync_corp_actions(store, MONDAY)["applied"] == 0
+    assert store.load().cash_deployable == 10_500.0
+    assert [t.side for t in store.load_transactions()] == ["DIV"]
+
+
 # -- While it is unread -----------------------------------------------------------------------
 
 EVENTS = [_event("AAA")]

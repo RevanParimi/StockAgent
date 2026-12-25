@@ -558,3 +558,10 @@ Dec. **Trigger:** that folder or another list's folder is moved or archived (tak
 `config.json` in the same step), or a phase line says "none was kept" for a story that was waiting.
 
 **B-360 · low · market data · 25 Dec 2026 (`SA-025-W1`): Yahoo answers 401 to some requests.** On 24 Dec, 134 of about 2,560 counted Yahoo requests (query2 131, query1 3; 11:00-14:36 UTC, 90 inside analysis runs). Likely the crumb expiring and yfinance asking again (inferred; no cause is recorded for market requests). No value was checked as lost. **Trigger:** a run whose fundamentals or price come back empty beside such a 401, or the share rising.
+
+**B-361 · low · advisor · 25 Dec 2026 (FIX-073): "confidence fell" is true for nearly every holding late in a month.** The daily
+review lowers the rows still ahead most days (the reversion prior alone takes up to 15% a day), so on 24 Dec 22 of 24 held stocks
+read at least 0.05 below their issue, and 21 of 25 had a prior of 0.20 or more. Above +25% a TRIM is then close to certain, about
+once a month, and says little about the stock. Example: 100 shares held at +30% from January to March could go 100, 75, 57, 43. No
+holding has reached +25% yet. PR-048's choice 2 (drop TRIM) would end it. **Trigger:** the first TRIM in production, or a holding
+at +20%.

@@ -10,7 +10,7 @@
   },
   "active_task": "FIX-073",
   "next_task": "FIX-073",
-  "next_phase": "B-314's money fixes, FIX-073 to 090 in file order (cards say the choices), then PR-025, 024, 021, 026, 023, 022, SA-028 as their scope_note says. Once a code push is out: SA-037-W1 step 3 (no deployment of it = empty the watch paths, redeploy). PAPER-3: look 26 Dec 07:30 IST. Reads: SA-041-W1 (c) from 26 Dec 07:30; FIX-014-W1 after the 26 Dec 12:30 run and FIX-067-W1, by 27 Dec. EFF-50 waits for PAPER-3. A suite: pause the planting, then release it.",
+  "next_phase": "FIX-073: resume file, steps 1 to 5 (code is on story/FIX-073; proof, suite and self-review owed; then a fresh review). Then FIX-074 to 090 in file order, then PR-025, 024, 021, 026, 023, 022, SA-028 as their scope_note says. After a code push: SA-037-W1 step 3 (not deployed = empty the watch paths, redeploy). PAPER-3: look 26 Dec 07:30 IST. Reads: SA-041-W1 (c) from 26 Dec 07:30; FIX-014-W1 after the 26 Dec 12:30 run and FIX-067-W1, by 27 Dec. EFF-50 waits for PAPER-3. A suite: pause the planting, then release it.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -6657,7 +6657,7 @@
       "origin": "B-314 findings 14 and 15; the owner's inbox, 25 Dec 2026 (autopilot 1225-1152-p1).",
       "depends_on": [],
       "review_lane": "decision path: what is sold; fresh-session review",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-073.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
@@ -8318,6 +8318,10 @@
       "date": "2026-12-25",
       "event": "Seven stories promoted at the owner's word (manual chat): PR-025, 024, 021, 026, 023, 022, SA-028, each only to record or measure. Still paused, reason holds: PR-029 to 031, CLEAN-006, SA-026, 027, 045 to 047, TOKEN-4."
     },
-    {"date": "2026-12-25", "event": "Inbox (autopilot 1225-1152-p1, Sonnet 5.6, records only): B-314's 21 findings checked by reading the code, none dropped; filed as FIX-073 to 090 ahead of PR-025 (wrong sells and grades, wrong buys, hand trades and dividend, screens)."}
+    {"date": "2026-12-25", "event": "Inbox (autopilot 1225-1152-p1, Sonnet 5.6, records only): B-314's 21 findings checked by reading the code, none dropped; filed as FIX-073 to 090 ahead of PR-025 (wrong sells and grades, wrong buys, hand trades and dividend, screens)."},
+    {
+      "date": "2026-12-25",
+      "event": "Autopilot 1225-1200-p2 (Opus 5.6): FIX-073 built on story/FIX-073 (8c3945c6), handed over at the context budget; proof, full suite and self-review owed. Production has never made a TRIM sale. Filed B-361."
+    }
   ]
 }

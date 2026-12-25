@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-25 (overdue watches read)
+# Current handoff - 2026-12-25 (FIX-073 built on its branch, checks owed)
 
 ## Now
 
@@ -18,8 +18,9 @@
 - **CLEAN-003 step B's light half done** (25 Dec 01:15; [receipt](evidence/CLEAN-003-B-implementation.md)): the daily weight
   proposal and the monthly forecast scorecard are off (`rl.learning_diagnostics_enabled: false`); the 1st's mail is the money
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
-- **Money fixes filed** (25 Dec): B-314's 21 findings all hold by reading the code; FIX-073 to 090, first in the
-  queue. FIX-073 (a TRIM repeats each session on a false "confidence fell") goes first.
+- **Money fixes filed** (25 Dec): B-314's 21 findings all hold by reading the code; FIX-073 to 090, first in the queue.
+- **FIX-073 in progress** ([receipt](evidence/FIX-073.md), [resume](evidence/FIX-073-resume.md)): code and tests on `story/FIX-073`
+  (`8c3945c6`); proof, full suite and self-review owed, then a fresh review. No TRIM has ever sold in production. Filed: B-361.
 - **Seven stories promoted** (25 Dec, the owner: "check if they can be used now"): PR-025, 024, 021, 026, 023, 022, SA-028, in that
   order, after the money fixes below. Each only records or measures (`scope_note`); a switch-on keeps its rule.
 - **HARNESS-12 built and pushed** (25 Dec, light; [receipt](evidence/HARNESS-12.md)): the runner records what it does

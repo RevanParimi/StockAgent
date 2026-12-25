@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-25 (FIX-073 accepted; FIX-074 to 090 wait for checks)
+# Current handoff - 2026-12-25 (FIX-073 accepted; FIX-074's suite runs; 075 to 090 wait for checks)
 
 ## Now
 
@@ -14,7 +14,7 @@
 - **FIX-073 accepted** (25 Dec, [review](evidence/FIX-073-review.md)), merged as `c29acd64`: a TRIM sells once for one reason. Goes out with
   the next push. Watch `FIX-073-W1`. Its suite peaked at 2,387 MB of the guard's 2,400: a stop there is not the story's fault.
 - **B-314's other money fixes, FIX-074 to 090, go first. All are built**, each on `story/<ID>`; resume files:
-  [074](evidence/FIX-074-resume.md) (`79b360ba`),
+  [074](evidence/FIX-074-resume.md) (`e946b387`; **full suite running since 25 Dec 22:37**),
   [075](evidence/FIX-075-resume.md) (`c22b7ec6`; B-362),
   [076](evidence/FIX-076-resume.md) (`d9504042`; B-363; live by 20 Jan),
   [077](evidence/FIX-077-resume.md) (`68795c5d`; B-364),
@@ -27,11 +27,11 @@
   [084](evidence/FIX-084-resume.md) (`855295ad`, on 075),
   [085](evidence/FIX-085-resume.md) (`df94d89a`; B-372),
   [086](evidence/FIX-086-resume.md) (`188c8d63`, on 079; B-373),
-  [087](evidence/FIX-087-resume.md) (`96504f4b`, on 079; B-374; **its tests never ran**),
-  [088](evidence/FIX-088-resume.md) (`b755d5af`, light; **tests never ran**),
-  [089](evidence/FIX-089-resume.md) (`1c95d6ef`, light; B-375; **tests never ran**), [090](evidence/FIX-090-resume.md) (`6b433e89`; **same**).
-  **Owed, in that order:** 074 to 090: merge main in (it holds FIX-073's code), proof, guards and suite; then a fresh review of each but 088, 089.
-- **Next:** the tests of 087, 089, 090; FIX-074's checks; beside a suite, build PR-025.
+  [087](evidence/FIX-087-resume.md) (`96504f4b`, on 079; B-374),
+  [088](evidence/FIX-088-resume.md) (`b755d5af`, light),
+  [089](evidence/FIX-089-resume.md) (`1c95d6ef`, light; B-375), [090](evidence/FIX-090-resume.md) (`6b433e89`).
+  **Owed, in that order:** 075 to 090: merge main in, proof, guards and suite; then a fresh review of each, 074 too, but 088, 089.
+- **Next:** FIX-074's result and its fresh review; until its suite ends, build PR-025 without tests.
 - **Triage of 25 Dec, 17 causes, no new fix:** 4 new guest stocks without a forecast (FIX-072, before its deploy); 3 cut thesis
   answers and their alert (B-133); 2 of one unreadable miss analysis (B-312); 7 noise: Yahoo gave MCX no price once, and does now.
 - **Seven stories promoted** (25 Dec, the owner: "check if they can be used now"): PR-025, 024, 021, 026, 023, 022, SA-028, in that

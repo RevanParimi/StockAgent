@@ -53,7 +53,7 @@ LOOK_AHEAD = timedelta(days=8)                     # the longest closed stretch 
 BUSY_MINUTES = {
     "rl_daily_review": 110,          # measured 99
     "rl_monthly_forecast": 185,      # measured 60; the 1st stays closed to 12:05
-    "discovery_weekly": 100,         # measured 91
+    "discovery_weekly": 140,         # measured 91 to 113; PR-025's repeats add about 20 (back to 120 after)
     "ipo_deep_dive": 70,             # measured 3, but several issues can close on one day
     "audit_nightly": 25,
     "company_events_am": 15,         # measured 9

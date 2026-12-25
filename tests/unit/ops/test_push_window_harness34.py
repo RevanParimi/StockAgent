@@ -49,9 +49,10 @@ def _open_stretches(day: str) -> list[str]:
     return out
 
 
-# CLAUDE.md section 3, word for word (owner, 24 Dec 2026), on one date of each kind.
+# CLAUDE.md section 3 (owner, 24 Dec 2026), on one date of each kind; Saturday's afternoon
+# opens later since PR-025 lengthened discovery_weekly.
 WEEKDAY = ["00:10-05:45", "09:05-11:20", "12:05-14:20", "20:10-22:20"]
-SATURDAY = ["00:10-05:45", "08:05-09:20", "14:10-17:05", "20:10-22:20"]
+SATURDAY = ["00:10-05:45", "08:05-09:20", "14:50-17:05", "20:10-22:20"]
 SUNDAY = ["00:10-05:45", "08:05-17:05", "20:10-22:20"]
 
 
@@ -62,7 +63,7 @@ SUNDAY = ["00:10-05:45", "08:05-17:05", "20:10-22:20"]
     ("2026-12-13", SUNDAY),
     ("2026-12-14", ["00:10-02:50", "03:40-05:45", "09:05-11:20", "12:05-14:20", "20:10-22:20"]),  # Monday
     ("2027-01-01", ["12:05-14:20", "20:10-22:20"]),                             # the 1st, a Friday
-    ("2027-05-01", ["14:10-17:05", "20:10-22:20"]),                             # the 1st, a Saturday
+    ("2027-05-01", ["14:50-17:05", "20:10-22:20"]),                             # the 1st, a Saturday
 ])
 def test_the_windows_are_the_ones_the_owner_approved(day, windows):
     assert _open_stretches(day) == windows
@@ -112,9 +113,9 @@ def moved(monkeypatch):
 
 
 def test_a_moved_job_moves_its_window(moved):
-    moved({"ipo_refresh_pm": CronTrigger(hour=16, minute=10, timezone="Asia/Kolkata")})
-    assert "14:10-15:30" in _open_stretches("2026-12-12")      # 40 min before 16:10
-    assert "14:10-17:05" not in _open_stretches("2026-12-12")
+    moved({"ipo_refresh_pm": CronTrigger(hour=16, minute=30, timezone="Asia/Kolkata")})
+    assert "14:50-15:50" in _open_stretches("2026-12-12")      # 40 min before 16:30
+    assert "14:50-17:05" not in _open_stretches("2026-12-12")
 
 
 def test_a_job_the_timetable_gains_closes_time_around_it(moved):

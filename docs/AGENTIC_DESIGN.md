@@ -295,6 +295,16 @@ transcripts reach the model only as news snippets, if at all.
    `data/rl/verdict_shadow.jsonl`. `final_score` stays the model's own and
    sets the forecast's base confidence.
 
+**The second run (PR-025 step 1).** A model can answer the same question
+differently. For 14 days from the first repeat, the weekly discovery run asks
+some of its dives' analyses again on the identical data bundle (one analyst
+call and one aggregator call; at most `discovery.second_run_max_per_week`, 20,
+in any 7 days) and records both answers
+([second_run.py](../core/discovery/second_run.py)). The second answer changes
+nothing: it writes no score history, analysis log, gate record or
+verdict-shadow row, and nothing buys, sells, shelves or grades by it.
+**Example:** 0.72 BUY, then 0.54 NEUTRAL on the same evidence, is one flip.
+
 | Verdict | Composite band (`score_thresholds`) |
 |---|---|
 | STRONG BUY | 0.75 – 1.00 |

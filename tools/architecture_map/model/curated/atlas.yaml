@@ -188,7 +188,7 @@ money:
     M10.1: {lines: 16, why: "lists the routes; who may call them is M10.2's rule"}
     M10.3: {lines: 10, why: "draws the screens; the server decides what each account gets (M10.2)"}
     M11.3: {lines: 2, why: "sends the results M5.7 builds; reads decisions, changes none"}
-    M11.4: {lines: 10, why: "records what other rules would have done; the one record a buy reads (an old idea's model verdict) is the buy door's rule (M6.4)"}
+    M11.4: {lines: 11, why: "records what other rules would have done; the one record a buy reads (an old idea's model verdict) is the buy door's rule (M6.4)"}
     M12.1: {lines: 15, why: "watches the system and tells the owner"}
     M12.2: {lines: 4, why: "keeps the error backlog"}
     M12.3: {lines: 18, why: "warns about providers, failures, a lost job worker, jobs not run and jobs gone silent"}

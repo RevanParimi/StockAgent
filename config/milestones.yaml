@@ -856,3 +856,13 @@ watches:
     due: 2027-02-01
     deadline: 2027-03-31
     action: "STATE pending_production_checks, row FIX-073-W1, has the check and the pass rule."
+
+  - id: FIX-074-W1
+    story: FIX-074
+    title: "Each comparison row keeps the holding's own score, and a SWITCH taken is 0.15 or more above it"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-26
+    due: 2027-01-15
+    deadline: 2027-03-31
+    action: "STATE pending_production_checks, row FIX-074-W1, has the check and the pass rule."

@@ -1794,7 +1794,11 @@ included, is the same code under both
      from the first close after it was published; a date without a time counts
      as published at that day's close. Results filed at 18:10 on Monday count
      from Tuesday's close to the next Monday's; filed at 14:10, from Monday's
-     to Friday's;
+     to Friday's. An event published at or after the close of the buy day is
+     kept while the rule waits (below), and then counts for 5 closes from the
+     first at which it may act: the auditor resigns on session 2 after the buy,
+     and the review of session 10 sells. 5 closes rather than one, so that a
+     missed review of session 10 does not lose it;
   2. the latest analysis in the score history with an actionable or degraded
      gate says SELL or STRONG SELL, run before the close, on a later IST day
      than the buy and at most 22 sessions before the review day. The daily

@@ -5,11 +5,12 @@ The legacy exit rule sells on `thesis_break`. A daily price-path miss sends
 the thesis reviewer one short LLM call with no new data; a "not intact" answer
 with a falling remaining path sells. The evidence rule sells on `case_broken`
 instead (core/portfolio/advisor.py): a high-materiality negative NSE filing or
-rule-typed disclosure in the last 5 sessions, the latest actionable research
-verdict a SELL (run after the buy, at most 22 sessions old), or the close at
-the invalidation level, and only after `advisor.min_hold_sessions`. A news
-article is a watch item, never a sale. The stops and every other rule are the
-same code under both.
+rule-typed disclosure in the last 5 sessions (one published after the buy is
+kept until the rule may act), the latest actionable research verdict a SELL
+(run after the buy, at most 22 sessions old), or the close at the invalidation
+level, and only after `advisor.min_hold_sessions`. A news article is a watch
+item, never a sale. The stops and every other rule are the same code under
+both.
 
 `advisor.exit_rule` picks the mode:
 
@@ -76,9 +77,12 @@ run at or after it (the daily review's own evening run counts from the next
 close), on or before the buy day (the buyer could have seen it), or more than
 22 sessions before it, nor a deep dive dated that day. Example: results filed
 at 18:10 on Monday are case evidence from Tuesday's close; filed at 14:10,
-from Monday's. The invalidation level is set in the rupees of its deep dive; it
-is compared in the review day's price basis, after every bonus and split
-since the dive, or not at all (`level_in_basis`).
+from Monday's. An event published after the buy is not lost to the wait
+(FIX-082): the auditor resigns on session 2, and the review of session 10,
+the first at which `case_broken` may act, still reads it. The invalidation
+level is set in the rupees of its deep dive; it is compared in the review
+day's price basis, after every bonus and split since the dive, or not at all
+(`level_in_basis`).
 """
 from __future__ import annotations
 
@@ -93,6 +97,7 @@ from backend.shared.data.fetchers.symbol_resolver import identity_break
 from backend.shared.pipeline import decision_gate as dg
 from backend.shared.schemas.portfolio import ExitShadowRow
 from core.audit.rules import excess, is_correct, pct_change
+from core.config import settings
 from core.discovery.shelf import close_before_dive
 from core.intelligence.rl.nse_calendar import (IST, session_close_at, trading_dates,
                                                trading_days_after, trading_days_ago)
@@ -104,7 +109,8 @@ from core.portfolio.sizing import entry_check
 logger = logging.getLogger(__name__)
 
 MODES = ("legacy", "shadow", "evidence")
-CASE_EVENT_SESSIONS = 5            # a negative event counts for this many sessions
+CASE_EVENT_SESSIONS = 5            # a negative event counts for this many sessions; longer after
+                                   # a buy, while case_broken waits (`recent_negative_events`)
 RESEARCH_VERDICT_SESSIONS = 22     # a research verdict counts until it is this many sessions old
 SELLS = ("EXIT", "SWITCH")         # the verdicts that sell the whole position
 SHARE_COUNT_KINDS = ("bonus", "split")   # the corporate actions that change the price basis
@@ -178,7 +184,8 @@ def published_time(event) -> datetime | None:
 
 
 def recent_negative_events(events: Iterable, symbol: str, on: date,
-                           sessions: int = CASE_EVENT_SESSIONS) -> list:
+                           sessions: int = CASE_EVENT_SESSIONS,
+                           bought: date | None = None) -> list:
     """High-materiality negative events about `symbol` that count for the
     decision at `on`'s 15:30 close: published before that close, and at or
     after the close `sessions` sessions earlier, so each counts for
@@ -186,8 +193,20 @@ def recent_negative_events(events: Iterable, symbol: str, on: date,
     with no publication time, one published at or after the close, or
     another symbol's never counts. Oldest first. Example: results filed at
     18:10 on Monday first count at Tuesday's close; filed at 14:10, at
-    Monday's."""
+    Monday's.
+
+    FIX-082: `case_broken` waits `advisor.min_hold_sessions` after the buy, so
+    an event published at or after the close of the day the holding was `bought`
+    also counts through that wait, and then for `sessions` closes from the first
+    at which the rule may act. Example: bought on Monday 5 October, the auditor
+    resigns on the 7th (session 2). It counts from that close to session 14,
+    and the review of session 10 sells; with 5 closes alone it was gone after
+    session 6. `sessions` closes and not one, so that a missed review of
+    session 10 does not lose it. Without `bought`, `sessions` closes only."""
     since = session_close_at(trading_days_ago(on, sessions))
+    if bought is not None and on <= trading_days_after(
+            bought, settings.ADVISOR_MIN_HOLD_SESSIONS + sessions - 1):
+        since = min(since, session_close_at(bought))
     closed = session_close_at(on)
     out = []
     for e in events:
@@ -364,7 +383,7 @@ def exit_evidence(holding, on: date, *, events: Iterable = (), records: Iterable
     except (TypeError, ValueError):
         bought, held = None, None
     gaps = list(gaps)
-    negative = recent_negative_events(events, symbol, on)
+    negative = recent_negative_events(events, symbol, on, bought=bought)
     selling = [e for e in negative if e.source in CASE_EVENT_SOURCES]
     watch = [e for e in negative if e.source not in CASE_EVENT_SOURCES]
     # An unreadable buy date: no verdict can be shown to postdate the buy.

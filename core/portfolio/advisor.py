@@ -120,7 +120,9 @@ class ExitEvidence(BaseModel):
     only what was published for this symbol on or before the review day."""
     sessions_held: int | None = None       # exchange sessions after the buy, up to the review day
     # High-materiality negative company events published in the last
-    # CASE_EVENT_SESSIONS sessions from a source in CASE_EVENT_SOURCES:
+    # CASE_EVENT_SESSIONS sessions, or since the buy while the holding is new
+    # (FIX-082, exit_shadow.recent_negative_events), from a source in
+    # CASE_EVENT_SOURCES:
     # {"id", "published_at", "category", "what", "source"}.
     negative_events: list[dict] = Field(default_factory=list)
     # The same, from any other source (a news article): watched, never a sale.
@@ -779,7 +781,8 @@ def case_broken_reasons(evidence: ExitEvidence | None, close: float) -> list[str
 
     Any one is enough:
       1. a high-materiality negative company event published in the last
-         CASE_EVENT_SESSIONS sessions (already filtered into the evidence)
+         CASE_EVENT_SESSIONS sessions, or since the buy and held back by the
+         minimum holding period (already filtered into the evidence)
          from a source in CASE_EVENT_SOURCES. An event from any other source
          never counts here, whichever list it arrives in: a news article is a
          watch item. Any such event counts, whether or not it contradicts a

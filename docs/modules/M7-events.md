@@ -34,8 +34,8 @@ borrows its parsers. Four things hold the rest together.
    holding only from NSE (`CASE_EVENT_SOURCES`, `advisor.py:726-728`): an announcement, a board
    meeting or a disclosure. News never can. The evidence exit rule, live in production
    (`advisor.exit_rule: evidence`, `config.yaml:646`; switched on 14 Nov, PR-015, and recorded in the rows from 20 Nov **[M]**), sells on any **high-materiality negative** NSE
-   event of the last 5 sessions once the stock has been held 10 sessions (`exit_shadow.py:107`,
-   `:180-205`; `advisor.py:730-784`). For an announcement, "negative" and "high" are the model's
+   event of the last 5 sessions once the stock has been held 10 sessions, and on one of its first days, which
+   is kept until then (`exit_shadow.py:112`, `:186-218`; `advisor.py:730-784`). For an announcement, "negative" and "high" are the model's
    words; each stored event names its model (`classifier`). 17 announcements and 1 SAST filing read high and negative in
    six weeks; 9 events reached the exit shadow, in 24 rows for 7 stocks. The 8 rows that say SWITCH were all
    made in `shadow` mode, where the old rule acts; the 9 rows made in `evidence` mode say HOLD (8) or ADD (1).
@@ -132,8 +132,9 @@ two scheduled jobs (grep over `core/`, `services/`, `scripts/`) **[C]**.
   the fetch is counted (`nse_rows_ahead`) and not stored (`sources.py:115-118`). 0 in 54 runs **[M]**.
 - **Decision-clock rule (FIX-031).** The 16:30 job on day T reviews session D, the trading day
   before, at D's 15:30 close (`scheduler.py:999`). An event counts for D only if published before
-  D's close, and keeps counting for 5 closes (`exit_shadow.py:180-205`). A date-only article counts as
-  made at its day's close (`:163-177`). Reproduced **[L]**: an event published 18:45 on Mon 9 Nov
+  D's close, and keeps counting for 5 closes (`exit_shadow.py:186-218`); one published after the buy also counts
+  while `case_broken` waits, then for 5 closes from session 10. A date-only article counts as
+  made at its day's close (`:169-183`). Reproduced **[L]**: an event published 18:45 on Mon 9 Nov
   counts for the review of Wed 11 Nov (Tue 10 Nov was a holiday) and not Mon 9 Nov; one at 15:29 counts
   for both. So on the scheduled path every NSE filing published before D's close is already stored when T's
   16:30 job reads it, by the 08:15 run of T (its 7-day filing window reaches back far enough). News depends
@@ -176,7 +177,7 @@ holds market facts; `store.py:1-22`).
 
 | Path | One row is | Written by | Read by | Size now **[M]** |
 |---|---|---|---|---|
-| `data/events/<SYMBOL>.jsonl` | one `CompanyEvent`, appended once per source item (`schemas/events.py:54-77`) | the feed (`store.py:86-106`), under `data/events/.lock` | the exit rule (`exit_shadow.py:410-455`), the case bundle and pillar review (`cases.py:398-410`, `:415-440`, `:899-950`; `pipeline.py:495-520`), the brief (`brief.py:840-930`), `GET /events/{symbol}`, `scripts/explain_trades.py:44-50` | 77 files, 1,326 lines, 0.86 MB |
+| `data/events/<SYMBOL>.jsonl` | one `CompanyEvent`, appended once per source item (`schemas/events.py:54-77`) | the feed (`store.py:86-106`), under `data/events/.lock` | the exit rule (`exit_shadow.py:429-474`), the case bundle and pillar review (`cases.py:398-410`, `:415-440`, `:899-950`; `pipeline.py:495-520`), the brief (`brief.py:840-930`), `GET /events/{symbol}`, `scripts/explain_trades.py:44-50` | 77 files, 1,326 lines, 0.86 MB |
 | `data/events/state.json` | `{queries: {day, used}, seen: {symbol: {item id: day}}}`: today's search count and the items the model called "not about this company" | the feed, at the end of a run (`store.py:136-148`) | the next run | 0.004 MB; 30 searches used today, 89 items on the list for 33 stocks |
 | `data/events/runs.jsonl` | one run's record, 45 keys (`feed.py:212-230`), appended at the end of a run | the feed (`store.py:178-182`) | the brief's "has the feed run since the last brief" (`brief.py:733-758`) | 54 lines, 0.087 MB |
 | `data/events/ownership/<SYMBOL>.json` | `{quarter end: {fii, dii, mf, read}}`, the newest 8 quarters | the feed (`store.py:164-176`) | the feed (a quarter's XBRL is fetched once) | 71 files, 0.011 MB; 2 or 3 quarters each, 3 of 145 unread |
@@ -300,9 +301,9 @@ environment names, and the variable list by name **[M]**), so production runs th
 | `events.ownership_move_points` | 1.0 | 1.0 | a promoter, FII, DII or fund share must move this much for an ownership event |
 | `events.max_documents_per_symbol` | 10 | 10 | insider XBRL documents read a stock a run |
 | `events.model` | `deepseek/deepseek-v4.1-flash-1214` | "": the bulk tier (`llm.model_bulk`), also the rollback | the classifier's model (PR-012, MODEL-1). **A change changes what the exit rule reads: make it only with `scripts/role_bench.py` on the labelled set** |
-| `advisor.exit_rule` / `advisor.min_hold_sessions` | `evidence` / 10 | `shadow` (read in `exit_shadow.py:144`) / 10 | whether the events can sell (M5) |
+| `advisor.exit_rule` / `advisor.min_hold_sessions` | `evidence` / 10 | `shadow` (read in `exit_shadow.py:150`) / 10 | whether the events can sell (M5) |
 | `delivery.brief_max_company_items` / `brief_company_min_materiality` | 8 / medium | same | how many event lines the brief shows, and the lowest materiality |
-| code constants | | | `CASE_EVENT_SESSIONS = 5` (`exit_shadow.py:107`); a case's event window 60 days and 10 events (`cases.py:91-92`); an event is also dropped when its sentence cites a figure its item lacks (`classify.py:73-84`) |
+| code constants | | | `CASE_EVENT_SESSIONS = 5` (`exit_shadow.py:112`); a case's event window 60 days and 10 events (`cases.py:91-92`); an event is also dropped when its sentence cites a figure its item lacks (`classify.py:73-84`) |
 
 ## 7. How it fails
 
@@ -319,7 +320,7 @@ environment names, and the variable list by name **[M]**), so production runs th
 | The model calls a real filing "not about this company" | it is remembered 30 days and never typed again (`feed.py:412-413`) | nothing | 105 in 54 runs; whether any was wrong is unread |
 | **The label is wrong in the direction that sells** | a routine filing read as high and negative sells a holding once held 10 sessions; the exit rule counts only the label, not who checked it | none; the exit shadow records the verdict | 17 NSE announcements and 1 SAST filing high and negative **[M]**. 9 events were named by 24 shadow rows of 7 stocks, 8 rows SWITCH (all dated 2 to 18 Nov, from two `management` filings of 2 Nov and two `regulatory` ones of 11 Nov); 5 of the 9 events are `management` (a manager appointed or leaving). Whether those labels were right is unread here. **The bench (PR-012, 9 Dec, 153 labelled items, 2 of them truly high and negative):** the model chosen then (1017) read 3 items high and negative that the labels do not, none of them routine, and missed 1 of the 2 (filings of one event; it read the other); the bulk tier read 5 wrongly and missed none. **Again on 15 Dec, with 1214, the model now set (MODEL-1):** 1214 and 1017 both read none wrongly and missed 1 of the 2; the bulk tier read 1 wrongly and missed 1 |
 | A stock's identity does not resolve | skipped and named in `identity_skipped` (`feed.py:273-276`); no events | the run record only | **TATAMOTORS, in 54 of 54 runs [M]**. It is not among the 30 held stocks. Its other code: `NSE_SYMBOL_OVERRIDES` (`nse_announcements.py:62`) is checked against the NSE code, which resolves to `TMPV` and is not on it **[L]**. Were it ever held, the advisor holds any holding with an identity issue (`advisor.py:820`), so its lack of events would sell nothing |
-| **The feed stops, or degrades for days** | the store goes stale; `exit_evidence` reads the stored events and names a gap only when `EventStore.load` raises, never a missing run, a missing file or an unreadable line (`exit_shadow.py:438-455`); the brief says "has not run since the last brief" (`brief.py:733-758`) | **no alarm**: `run_event_feed` never raises, so the scheduler's crash alert (`scheduler.py:696-706`) fires only if the job body itself fails outside it (`test_job_runs_sa036.py:796-802`); `_company_events_job` calls neither `alert_job_zero_output` nor `alert_job_partial_output` (other jobs do); `AFTER_RUN_HOOKS` is empty; no watchdog check reads the feed (`checks.py`, 16 checks). A degradation that logs nothing (a host-check refusal, an empty list, a missed run) reaches no one. A WARNING reaches the owner only through the error backlog's daily notice; the brief shows one line on a `partial` run (`brief.py:986-987`) **[C]** | the 12 days of 16 to 27 Nov: unnoticed; found through M6's insider signal |
+| **The feed stops, or degrades for days** | the store goes stale; `exit_evidence` reads the stored events and names a gap only when `EventStore.load` raises, never a missing run, a missing file or an unreadable line (`exit_shadow.py:457-474`); the brief says "has not run since the last brief" (`brief.py:733-758`) | **no alarm**: `run_event_feed` never raises, so the scheduler's crash alert (`scheduler.py:696-706`) fires only if the job body itself fails outside it (`test_job_runs_sa036.py:796-802`); `_company_events_job` calls neither `alert_job_zero_output` nor `alert_job_partial_output` (other jobs do); `AFTER_RUN_HOOKS` is empty; no watchdog check reads the feed (`checks.py`, 16 checks). A degradation that logs nothing (a host-check refusal, an empty list, a missed run) reaches no one. A WARNING reaches the owner only through the error backlog's daily notice; the brief shows one line on a `partial` run (`brief.py:986-987`) **[C]** | the 12 days of 16 to 27 Nov: unnoticed; found through M6's insider signal |
 | The scheduler is down at 08:15 or 18:30 | `misfire_grace_time` 1,800 s, `coalesce`; past that the run is missed and no row says so | nothing | not seen: 54 runs on 28 days |
 | A restart during a run | `runs.jsonl` and `state.json` for that run are not written; stored events stay; that run's searches are not counted (`state.json` is written after the loop), but the next run's budget is `min(60 - counted, 30)` and only two jobs run a day, so the day stays within 60 (`:283-288`) | nothing | not seen [I] |
 | The shelf or a portfolio is unreadable | its stocks are left out of the run (`feed.py:104-114`) | WARNING | not seen |

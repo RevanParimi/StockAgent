@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "FIX-082",
-  "next_task": "FIX-082",
-  "next_phase": "PAPER-3 planting runs (restarted 25 Dec 14:53, 12 of 60): look 26 Dec 07:30. FIX-082, then to 090 in file order, by day. From 25 Dec 20:30 IST, proof, guards and suite of FIX-073 to 081 in that order (resume files), then a fresh review of each. Then PR-025, 024, 021, 026, 023, 022, SA-028. After a code push: SA-037-W1 step 3. Reads: SA-041-W1 (c) from 26 Dec 07:30; FIX-014-W1 after the 26 Dec 12:30 run and FIX-067-W1, by 27 Dec. EFF-50 waits for PAPER-3. While the planting runs, suites run 20:30-06:20.",
+  "active_task": "FIX-083",
+  "next_task": "FIX-083",
+  "next_phase": "PAPER-3 planting runs (restarted 25 Dec 14:53, 12 of 60): look 26 Dec 07:30. FIX-083, then to 090 in file order, by day. From 25 Dec 20:30 IST, proof, guards and suite of FIX-073 to 082 in that order (resume files), then a fresh review of each. Then PR-025, 024, 021, 026, 023, 022, SA-028. After a code push: SA-037-W1 step 3. Reads: SA-041-W1 (c) from 26 Dec 07:30; FIX-014-W1 after the 26 Dec 12:30 run and FIX-067-W1, by 27 Dec. EFF-50 waits for PAPER-3. While the planting runs, suites run 20:30-06:20.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -6866,11 +6866,11 @@
       "points": 2,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "in_progress",
       "origin": "B-314 finding 17; the owner's inbox, 25 Dec 2026 (autopilot 1225-1152-p1).",
       "depends_on": [],
       "review_lane": "decision path: what is sold; fresh-session review",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-082.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
@@ -7528,6 +7528,7 @@
   ],
   "history": [
     {"date": "2026-12-25", "event": "FIX-081 BUILT and self-reviewed (autopilot 1225-1749-p18, Opus 5.6) on story/FIX-081 (4ac33ecf, from main): a promoter's Regulation 29 row with the mode 'Inter-se transfer' is neutral on both sides. Measured on NSE's list of a year: 526 of 5,288 rows carry that text, 63 of them promoter sales of 2% or more. Production has two, neither sold anything. Page builds, proof, guards and full suite owed in the queue's turn, then a fresh review. B-369, B-370 filed."},
+    {"date": "2026-12-25", "event": "FIX-082 BUILT and self-reviewed (autopilot 1225-1800-p19, Opus 5.6) on story/FIX-082 (8dea7525, from main): a high negative NSE filing published after the buy counts through the 10-session wait and for 5 closes from session 10. Production: 3 of the 5 such filings in a holding's first 10 sessions were gone by session 10; the deploy itself sells nothing. Page builds, proof, guards and full suite owed in the queue's turn, then a fresh review."},
     {"date": "2026-12-25", "event": "FIX-080 BUILT and self-reviewed (autopilot 1225-1722-p17, Opus 5.6) on story/FIX-080 (74c917b3, on FIX-079): a session's close is NSE's own whenever it is in hand; Yahoo's alone stands only when NSE lists no bonus, split or rights issue after it. Measured: Yahoo restated 14 of 14 bonus or split stocks and named 2 of them wrongly or not at all. Proof, guards and full suite owed after FIX-079's, then a fresh review. B-368 filed."},
     {"date": "2026-12-25", "event": "FIX-079 BUILT and self-reviewed (autopilot 1225-1630-p16, Opus 5.6) on story/FIX-079 (460cf3ce): 32 planted faults, 4 missed at first, tests added for each; documents, map and pages done; no product code changed. Proof, guards and full suite owed after FIX-078's, then a fresh review."},
     {"date": "2026-12-25", "event": "FIX-079 CODED, not finished (autopilot 1225-1611-p15, Opus 5.6) on story/FIX-079 (cd01ea61): the screen and a hand sale count the shares as the close in use does. 45 new tests pass, 32 of them failed on the old code. Owed: self-review, documents, map, proof, guards, full suite, fresh review. Handed over at the context budget."},

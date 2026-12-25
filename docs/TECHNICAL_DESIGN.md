@@ -1657,7 +1657,14 @@ forecast says; only SA-008's identity hold comes before it. The ledger row and
 the screen give the reason in fixed words, never the narrating model's:
 "EXIT — bought on DEEPAKNTR's analysis, not DEEPA's". A BUY written before
 FIX-033 names no analysis and is not judged.
-TRIM considers profit with declining confidence/reversion. ADD requires
+TRIM considers profit with declining confidence/reversion, and sells once for
+one reason: its triggers are states that can last for weeks, so the sale sets
+the holding's `trimmed_on`, and a later TRIM is HOLD with the note
+`ALREADY_TRIMMED` until a review finds the rule has no reason to fire
+(`trim_rule` "clear" on the advice record; a review that could not judge the
+rule leaves it empty and changes nothing). Example: 100 shares at +30% on a
+long verdict streak: 25 are sold once, not 25, 18, 14 and 10 on four days.
+ADD requires
 bullish, sufficiently healthy conditions and position headroom: the holding
 below `advisor.max_position_pct` (10%) of total equity (see "Sizing every
 buy" below). ADD also needs the holding's latest analysis to be a BUY: the
@@ -1733,6 +1740,11 @@ the decision reads:
   Example: a row issued at 0.70 and revised to 0.64 by Monday 16:30's review,
   then to 0.299 by Tuesday 16:30's: Monday's close reads 0.70 and Tuesday's
   0.64. A row revised before the field existed reads as stored.
+  `confidence_trend` is the average, over the rows still ahead, of that figure
+  less the same row's as issued (`advisor.issued_confidence`): -0.06 at
+  Tuesday's close here, a fall that can TRIM. It never compares a later day with
+  an earlier one: a forecast is issued less sure of later days (about 0.69 on
+  day 1, 0.48 on day 30 for a 0.70 score), which is not a fall.
 - **The evidence rule's** events, research verdicts and deep dives, by the
   same clock (below), and **a watchlist analysis**: the newest run before the
   close.

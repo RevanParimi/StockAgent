@@ -204,12 +204,14 @@ def test_step_7b_revisions_are_read_as_they_stood_at_the_close(tmp_path, monkeyp
       Mon 16:30, the review of Fri 5 Jun revises Mon..Fri: 0.7 x 0.70 + 0.15 = 0.64.
       Tue 16:30, the review of Mon (thesis x 0.5) revises Tue..Fri:
         (0.7 x 0.64 + 0.15) x 0.5 = 0.598 x 0.5 = 0.299.
-    Read at each close:
+    Read at each close, the trend against the 0.70 issued (FIX-073):
       Monday's: both after it -> every row 0.70: confidence 0.70, trend 0.0
-      Tuesday's: Monday's revision before, Tuesday's after -> 0.64, trend 0.0
-      Wednesday's: both before -> 0.299, trend 0.0
+      Tuesday's: Monday's revision before, Tuesday's after -> 0.64, trend -0.06
+      Wednesday's: both before -> 0.299, trend -0.401
+    The holding is 25% up (bought at 800), so a fall of 0.05 or more TRIMs:
+    Monday nothing fell; from Tuesday it did.
     As stored, Monday's close would read 0.64 then 0.299 x 4: mean 0.3672,
-    trend -0.341, and with the holding 25% up (bought at 800) that TRIMs."""
+    trend -0.3328: a TRIM on revisions made after Monday's close."""
     ps = _ps(tmp_path, monkeypatch)
     ps.save_envelope(_envelope(1000.0, conf=0.70, scores={"a": 0.5}))
     _revise(ps, monkeypatch, _at(MON, 16, 30), date(2026, 6, 5), None)
@@ -219,13 +221,14 @@ def test_step_7b_revisions_are_read_as_they_stood_at_the_close(tmp_path, monkeyp
     assert rows[0].confidence_revisions == [ConfidenceRevision(at=_at(MON, 16, 30), before=0.7)]
     assert rows[1].confidence_revisions == [ConfidenceRevision(at=_at(MON, 16, 30), before=0.7),
                                             ConfidenceRevision(at=_at(TUE, 16, 30), before=0.64)]
-    for review, conf in ((MON, 0.70), (TUE, 0.64), (WED, 0.299)):
+    for review, conf, trend, verdict in ((MON, 0.70, 0.0, "HOLD"), (TUE, 0.64, -0.06, "TRIM"),
+                                         (WED, 0.299, -0.401, "TRIM")):
         h, sig = _signals(review, avg=800.0)
-        assert (sig.confidence, sig.confidence_trend) == (conf, 0.0), review
-        assert decide(sig, h, "balanced").verdict == "HOLD", review
+        assert (sig.confidence, sig.confidence_trend) == (conf, trend), review
+        assert decide(sig, h, "balanced").verdict == verdict, review
     # The stored figures, read without the clock, would have trimmed on Monday.
     h, sig = _signals(MON, avg=800.0)
-    stale = sig.model_copy(update={"confidence": 0.3672, "confidence_trend": -0.341})
+    stale = sig.model_copy(update={"confidence": 0.3672, "confidence_trend": -0.3328})
     assert decide(stale, h, "balanced").verdict == "TRIM"
 
 

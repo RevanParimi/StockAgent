@@ -82,7 +82,7 @@ chapters:
           - ["Same day, regime RISK_OFF", "the same, but the regime blocks an ADD", "HOLD", "none"]
           - ["Close ₹881 (−11.9%)", "nothing else", "HOLD", "none: the stop is 12.0%"]
           - ["Close ₹870 (−13%)", "nothing else", "EXIT", "stop_breach"]
-          - ["Close ₹1,270 (+27%)", "the path's confidence fell by 0.06", "TRIM", "trim_profit_confidence_decline"]
+          - ["Close ₹1,270 (+27%)", "the daily reviews cut the path's confidence by 0.06 since it was issued", "TRIM", "trim_profit_confidence_decline"]
           - ["Close ₹1,130, after a peak of ₹1,300", "up 30% at the peak, then 13.1% below it, more than the stop", "EXIT", "trailing_stop_breach"]
       after:
         - "A stop does not wait for a holding period. The evidence rule's case_broken waits 10 sessions after a buy, but a stop or a trailing stop is read from the first day. Only an unresolved identity holds even a stop (the third question)."
@@ -346,6 +346,11 @@ asked:
     q: Why was an ADD not made?
     passages:
       - {text: "An ADD needs all of: the remaining forecast path UP, a regime that is not MACRO_CRISIS or RISK_OFF, a position under 10% of equity, at least 60% of the last 7 directions right, a latest analysis that is a BUY by its band and by its own model (else the note ADD_NEEDS_BUY), a known regime for the day and, when the data gate enforces as production does (KT section 1), a verified close and forecast. A missing regime adds the note REGIME_UNAVAILABLE and a failed data gate adds DATA_GATE.", source: "advisor.py::decide · advisor.add_min_direction_accuracy · advisor.max_position_pct · KT section 1"}
+  - id: m52-trim
+    at: M5.2
+    q: Does a TRIM repeat while its reason lasts?
+    passages:
+      - {text: "No. The first TRIM sells a quarter and marks the holding with its day. While the reason stays, later reviews say HOLD with the note ALREADY_TRIMMED. A review that finds no reason to trim clears the mark, and the next TRIM sells again.", source: "advisor.py::decide · autopilot.py::_rearm_trims"}
   - id: m52-ltcg
     at: M5.2
     q: Does the advisor wait for a long-term gain?

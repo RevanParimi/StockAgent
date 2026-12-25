@@ -98,6 +98,7 @@ A recommended trade can end as no trade. The reason is written in one of four pl
 | Refusal | Where it is recorded |
 |---|---|
 | A SWITCH's buy leg is refused (price outside the idea's band, NSE surveillance, no fresh close, resale wait, analysis of another symbol, cap) | the SELL's `note` in `transactions.jsonl` ("buy leg skipped: …; ₹… stays in cash", `autopilot.py:219-231`), and a `switch_buy_skipped` alert |
+| A TRIM's reason lasts after its sale | the advice row: HOLD, the note `ALREADY_TRIMMED`, `trimmed_on` with the sale's day; no ledger row, no alert |
 | An ADD is refused (cooldown) | an INFO line `[autopilot] ADD <sym> skipped: cooldown` (`autopilot.py:479-480`): 16 lines on 12 days in November **[M]**; no ledger row |
 | No ADD is advised (HOLD): the latest analysis is not a BUY by band and model (FIX-055) | the advice row's note `ADD_NEEDS_BUY` and its `top_up_wait`; no ledger row |
 | An ADD is refused by NSE's surveillance report | the digest's holding row, `top_up_skipped` (`digest.py:66`, `:88`); no ledger row, so the cooldown does not start |
@@ -258,7 +259,7 @@ environment variable (`cfg(..., env=)`: `ADVISOR_ENABLED`, `AUTOPILOT_ENABLED`, 
 | `advisor.exit_rule` | `shadow` | **`evidence`** | which exit rule sells; an unknown word reads as `shadow` (`exit_shadow.py:140-149`) |
 | `advisor.min_hold_sessions` | 10 | 10 | `case_broken` waits this long after a buy; stops never wait |
 | `advisor.stop_atr_mult`, `stop_buckets` | 3.0; large 8 to 12, mid 12 to 18, small 15 to 22 | the same | the stop; **12.0% on every row until tonight** (section 1.3) |
-| `advisor.trim_profit_pct` | 25 | 25 | a TRIM needs this much profit, then a confidence fall of 0.05 or a reversion prior of 0.20 (`advisor.py:862-871`) |
+| `advisor.trim_profit_pct` | 25 | 25 | a TRIM needs this much profit, then a confidence fall of 0.05 against the same rows as issued, or a reversion prior of 0.20 (`advisor.py::decide`); it sells once until that reason has been away at a review (`Holding.trimmed_on`, FIX-073) |
 | `advisor.add_min_direction_accuracy` | 0.60 | 0.60 | an ADD needs 60% right directions in the last 7 reviews |
 | `advisor.max_position_pct`, `max_sector_pct` | 10, 30 | 10, 30 | the caps on total equity after a buy |
 | `advisor.switch_conviction_gap` | 0.15 | 0.15 | how much stronger a shelf idea must be to replace an EXIT |

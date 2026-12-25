@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-26 (FIX-075 in its suite; FIX-076 next)
+# Current handoff - 2026-12-26 (FIX-075 waits for its fresh review; then FIX-076)
 
 ## Now
 
@@ -14,8 +14,8 @@
 - **FIX-073 and FIX-074 accepted** ([073](evidence/FIX-073-review.md), [074](evidence/FIX-074-review.md); merged as `c29acd64`, `400e3a7a`): a
   TRIM sells once for one reason; a SWITCH compares two analysis scores. Both go out with the next push. Watches `FIX-073-W1`, `FIX-074-W1`.
 - **B-314's other money fixes, FIX-075 to 090, go first. All are built**, each on `story/<ID>`; resume files:
-  [075](evidence/FIX-075-resume.md) (`7b3b2e73`, proven, **suite runs**; B-362),
-  [076](evidence/FIX-076-resume.md) (`d9504042`, **next**; B-363; live by 20 Jan),
+  [075](evidence/FIX-075-resume.md) (`7b3b2e73`, suite passed, **fresh review next**; B-362),
+  [076](evidence/FIX-076-resume.md) (`6b5f0359`, 075 merged in, then **its checks**; B-363; live by 20 Jan),
   [077](evidence/FIX-077-resume.md) (`68795c5d`; B-364),
   [078](evidence/FIX-078-resume.md) (`7f3e8850`; B-366),
   [079](evidence/FIX-079-resume.md) (`460cf3ce`, on 075),
@@ -29,7 +29,7 @@
   [087](evidence/FIX-087-resume.md) (`96504f4b`, on 079; B-374),
   [088](evidence/FIX-088-resume.md) (`b755d5af`, light),
   [089](evidence/FIX-089-resume.md) (`1c95d6ef`, light; B-375), [090](evidence/FIX-090-resume.md) (`6b433e89`).
-  **Owed, in that order:** 076 to 090: merge main in, proof, guards, suite; a fresh review of each but 088, 089.
+  **Owed, in that order:** 076: pages, proof, guards, suite; 077 to 090: merge main in, then the same; a fresh review of each but 088, 089.
   No page build beside a suite: one stopped the 02:25 push test (B-379).
 - **PR-025 step 1 is in** (light; `8ae47ad9`; [receipt](evidence/PR-025-implementation.md)): for 14 days discovery asks up to 20
   analyses twice and records both; nothing acts on it. Must be live before Sat 2 Jan. Watch `PR-025-W1` (3 Jan).

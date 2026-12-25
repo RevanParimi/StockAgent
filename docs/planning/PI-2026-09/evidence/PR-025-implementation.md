@@ -46,3 +46,14 @@ times out (the runner also asks the live app before a push).
 
 `core/discovery/{second_run,__init__,deep_dive}.py`, `base_orchestrator.py`, `signal_aggregator.py`, `config.yaml`,
 `scripts/ci/push_window.py`, two test files, CODEBASE, TECHNICAL_DESIGN, AGENTIC_DESIGN, M6, M12 runbook, testing guide 06-AB, map.
+
+## After FIX-074 (26 Dec, autopilot 1226-0111-p37, Sonnet 5.6)
+
+- Merged `main` twice: `3ac75a99` (FIX-074; conflicts only in the generated map, made again, both pages rebuilt) and
+  `b9b39b48` (FIX-069's test). Proof (`main..story/PR-025`): 1 proven. Guards: broad-except, deletions, handoff size,
+  lock, resume, watches, KT docs, map: all pass.
+- **Second Opus check** (`checker`, xhigh, reading only, no packet: the runner was testing a push): the seven fixes hold,
+  the FIX-074 merge does not interact, nothing decides by the second answer; five low findings, none blocking. 1 (four
+  failures could leave under 30 pairs): first look of `PR-025-W1` on 3 Jan. 2 to 5: B-378; the card got its cost line.
+- Full suite on `b9b39b48` in the clean copy, started 26 Dec 01:16. (The pass on `f995fdd1`, 26 Dec 01:02, was before
+  the merge: 11,531 and 62.)

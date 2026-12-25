@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "PR-025",
-  "next_task": "PR-025",
-  "next_phase": "PR-025: its suite passed on f995fdd1, but main moved (FIX-074 is in, 400e3a7a): merge main into story/PR-025, map, proof, Opus check of its fixes, suite on that commit, merge (resume file). Beside that suite 024, 021, 026, 023, 022, SA-028. Then FIX-075 to 090 in order: merge main, map, proof, guards, suite, review (088, 089 light). PAPER-3: look 26 Dec 07:30. After the push: SA-037-W1 step 3. Reads: SA-041-W1 (c) 26 Dec 07:30; FIX-014-W1 after the 26 Dec 12:30 run, FIX-067-W1, by 27 Dec.",
+  "active_task": "FIX-075",
+  "next_task": "FIX-075",
+  "next_phase": "PR-025: suite on b9b39b4 in the clean copy; when done, `suite result`, merge, watch (resume file). FIX-075 to 090 in order: merge main, map, proof, guards, suite, review (088, 089 light); no proof while a suite runs. Then 024, 021, 026, 023, 022, SA-028. PAPER-3: look 26 Dec 07:30. After the push: SA-037-W1 step 3. Reads: SA-041-W1 (c) 26 Dec 07:30; FIX-014-W1 after the 26 Dec 12:30 run, FIX-067-W1, by 27 Dec.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-074-W1", "story": "FIX-074", "due_ist": "after the deploy carrying 400e3a7a; first look Fri 15 Jan 2027, deadline Wed 31 Mar 2027", "status": "pending", "check": "Read-only, counts only: switch_evaluations.jsonl and the advice rows of each book since the deploy. Pass: rows of holdings with a forecast hold origin_score, or read holding_score_unknown with none; every row 'taken' whose origin read SWITCH has candidate_conviction - origin_score of 0.15 or more, at least one such SWITCH seen. No SWITCH by the deadline: pass on origin_score alone and close. Many holding_score_unknown (over 10% of holding-days): name why. Fail: a FIX card.", "trigger": "The first continue after 15 Jan 2027, or earlier at the first SWITCH.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-074-review.md (Production verification) and STATE/HANDOFF"},
@@ -7051,6 +7051,7 @@
       "scope": "planned",
       "scope_note": "Promoted, step 1 only (measure, two weeks; no conviction changes): its condition was met (PR-014-R1 read, MODEL-1 done). Aim: live before the discovery run of Sat 2 Jan 2027. 25 Dec 2026, about 12:00 IST, the owner in a manual chat: 'If i was the one told to pause, check if they can be used now as we are out of tasks for account a', 'do not ask me to review ... you need to review'. Before: Paused until its start condition is met and the owner promotes it (edge roadmap, stage 4). Starts when: PR-017 is done. Start condition met (PR-014-R1 read, 22 Dec 2026); stays paused until MODEL-1 is done (it would measure a model about to be replaced); offer it to the owner then (owner, 22 Dec). MODEL-1 done 23 Dec 2026, the analyst stays on mimo: offered in HANDOFF, \"Waits for you\".",
       "status": "in_progress",
+      "waits_for_run": {"done_file": "/home/coder/project/autopilot/runs/suite/b9b39b48c5fc4b5f11a9956b2ab7cfa9554d282b.done", "look_at": "2026-12-26 03:02"},
       "origin": "owner decision 2026-11-15 (session stockagent-main-c5 [7eec65]): every gap on the edge roadmap becomes a card (docs/planning/PI-2026-09/EDGE-ROADMAP.md)",
       "depends_on": [
         "PR-017"
@@ -7521,6 +7522,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-26", "event": "Autopilot 1226-0111-p37 (Sonnet 5.6): PR-025 took main (FIX-074), proof and guards pass on b9b39b4, second Opus check: 5 low findings, may merge (B-378); its suite started. The push gate had held every push on FIX-069 (the records commit 5a420742, no test): a test added on main, proof of origin/main..HEAD 0 not proven (B-377)."},
     {"date": "2026-12-25", "event": "Autopilot 1225-2239-p34 (Sonnet 5.6): PR-025 step 1 built, its tests NOT RUN and the Opus check owed (FIX-074's suite held the box); handed over at the context budget, the code uncommitted for story/PR-025. A repeat of an analysis is two reasoning calls, not one, so 20 analyses a week; discovery counts 120 min in the push window."},
     {"date": "2026-12-25", "event": "FIX-074 PROVEN on main's code, suite started (autopilot 1225-2215-p33, Opus 5.6): main with FIX-073 merged into story/FIX-074 (e946b387), map and pages made again, proof, eight guards and 624 tests pass; full suite in the clean copy since 22:37. The tests of FIX-087, 088, 089 and 090, never run until now: the new ones fail on the old code (19, 9, 2 and 43) and pass with the fix, and so do the files around them (178, 395, 1,157 and 507). The waits of FIX-075 to 078 moved to 26 Dec 02:00, 04:00, 06:00, 08:00."},
     {"date": "2026-12-25", "event": "FIX-087 BUILT, its tests NOT RUN yet (autopilot 1225-2109-p27, Opus 5.6; FIX-073's suite held the box) on story/FIX-087 (96504f4b, from story/FIX-079): a holding gets as many dividends of one ex-date and amount as NSE lists rows for, whatever their words or ticker. NSE's lists hold 101 revised dividend rows, 82 of which the old key would credit twice. Production: 4 credited dividends, none twice. B-374 filed. Tests, page builds, proof, guards, suite and fresh review owed."},

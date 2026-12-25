@@ -652,3 +652,16 @@ run was under way): 100 shares count as ₹50,000 in, the next day's 200 as a �
 bonus and added to a holding bought after it: FIX-090 spreads the new shares over the whole holding, so 100 of 200 read 150, not 200.
 Production: no holding was ever added by hand. **Fix:** let the sync say which purchase a late bonus reached (FIX-077's `lots`).
 **Trigger:** the first `manual add` or `csv import` row in a ledger.
+
+**B-377 · low · tooling (agent-harness `autopilot/proof.py`) · 26 Dec 2026 (the push of 26 Dec 01:12): a records commit that
+names a fix holds every push.** "records: FIX-069 closed" removed a closed watch from `config/milestones.yaml`; the gate reads
+any subject with `FIX-n` near its start as a fix, and for a fix the dated registers count as product files. All 69 waiting
+commits, three money fixes among them, waited. **Fix:** a commit whose only product files are the dated registers is records,
+not a fix (with its test in `tests/test_proof.py`). **Trigger:** the next such hold.
+
+**B-378 · low · discovery (PR-025, its second Opus check, 26 Dec 2026): the repeat measurement's small gaps.** (1) No test
+asserts that `repeat_analysis` calls none of `log_analysis`, `log_run_summary`, `record_analysis_failure`. (2) An answer
+counts as unread by its thesis alone (`signal_aggregator.py`). (3) `run_cost.py` lists a repeat's first request as sent
+again, and a retry loses the `measure:second_run` label. (4) TECHNICAL_DESIGN and M6 list the row's fields without
+`data_gate`. **Fix:** as listed. **Trigger:** failed rows with `ValueError` in `second_runs.jsonl`, or the story's step 2.
+

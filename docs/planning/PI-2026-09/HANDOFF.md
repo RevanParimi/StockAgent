@@ -30,8 +30,9 @@
   [088](evidence/FIX-088-resume.md) (`b755d5af`, light),
   [089](evidence/FIX-089-resume.md) (`1c95d6ef`, light; B-375), [090](evidence/FIX-090-resume.md) (`6b433e89`).
   **Owed, in that order:** 075 to 090: merge main in, proof, guards and suite; then a fresh review of each but 088, 089.
-- **PR-025 step 1** on `story/PR-025` (`f995fdd1`; [resume](evidence/PR-025-resume.md)): suite passed 26 Dec 01:02, but `main` moved. **Next:**
-  merge `main` in, proof, the Opus check of its fixes, suite, merge. Live before 2 Jan.
+- **PR-025 step 1** on `story/PR-025` (`b9b39b48`; [resume](evidence/PR-025-resume.md)): `main` in, proof, guards, Opus
+  check pass; suite running from 26 Dec 01:16. **Next:** `suite result`, merge. Live before 2 Jan.
+- **The push of 26 Dec 01:12 was held** (`FIX-069` unproven, a records commit): test added, all prove now (B-377).
 - **Triage of 25 Dec, 17 causes, no new fix:** 4 new guest stocks without a forecast (FIX-072, before its deploy); 3 cut thesis
   answers and their alert (B-133); 2 of one unreadable miss analysis (B-312); 7 noise: Yahoo gave MCX no price once, and does now.
 - **Promoted 25 Dec** (yours): PR-025, 024, 021, 026, 023, 022, SA-028, after the money fixes; each only records or

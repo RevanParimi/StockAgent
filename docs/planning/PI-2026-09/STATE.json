@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "FIX-090",
-  "next_task": "FIX-090",
-  "next_phase": "FIX-073's suite runs since 25 Dec 21:06: when its done_file is there, take it up first (resume file), then a fresh review. Then, no suite running: FIX-087's tests (resume step 1), FIX-089's (its resume), FIX-074's checks from 22:00, then 075 to 088 in order, suites until 06:20. While a suite runs, build FIX-090 from its sheet. Then PR-025, 024, 021, 026, 023, 022, SA-028. PAPER-3: look 26 Dec 07:30. After a code push: SA-037-W1 step 3. Reads: SA-041-W1 (c) 26 Dec 07:30; FIX-014-W1 after the 26 Dec 12:30 run, FIX-067-W1, by 27 Dec.",
+  "active_task": "FIX-087",
+  "next_task": "FIX-087",
+  "next_phase": "FIX-073's suite runs since 25 Dec 21:06: when its done_file is there, take it up first (resume file), then a fresh review. Then, no suite running, the tests that never ran: FIX-087 (resume step 1), 089, 090 (their resumes); then FIX-074's checks, 075 to 088 in order, suites until 06:20. While a suite runs, build PR-025 without tests, then 024, 021, 026, 023, 022, SA-028. PAPER-3: look 26 Dec 07:30. After a code push: SA-037-W1 step 3. Reads: SA-041-W1 (c) 26 Dec 07:30; FIX-014-W1 after the 26 Dec 12:30 run, FIX-067-W1, by 27 Dec.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -8406,6 +8406,10 @@
     {
       "date": "2026-12-25",
       "event": "Autopilot 1225-2143-p30 (Opus 5.6): FIX-090 designed, nothing built or run: a build sheet in its receipt, handed over at the context budget. Lane changed from light to decision path: the loss limit reads capital_flows. Production has no holding added by hand, so no stored point needs a repair. B-376."
+    },
+    {
+      "date": "2026-12-25",
+      "event": "Autopilot 1225-2151-p31 (Opus 5.6): FIX-090 built on story/FIX-090 (6b433e89), its tests NOT RUN: FIX-073's suite held the box. The day's change leaves out money that arrived; an old purchase counts at the shares a bonus made it."
     }
   ]
 }

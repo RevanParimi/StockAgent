@@ -148,6 +148,15 @@ def test_an_older_lot_is_paid_its_dividend_on_the_shares_it_had_that_day(store):
     assert _held(store).dividends_received == pytest.approx(80.0)
 
 
+def test_a_dividend_of_the_bonuss_own_day_is_paid_as_before_this_fix(store):
+    """Both ex on 1 Aug: the bonus is applied first and the 8 rupees go to all 20 shares, as the sync
+    did before FIX-077. Which count NSE's row means is not settled (BACKLOG B-365)."""
+    store.add_holding(_lot("2026-06-01", 10, 1000.0))
+    _sync(store, DIVIDEND, BONUS)
+    _is(_held(store), shares=20, cost=10_000.0)
+    assert _held(store).dividends_received == pytest.approx(160.0)
+
+
 # == The autopilot's own merges ==================================================================
 
 def test_a_top_up_on_an_ex_date_nobody_had_read_is_not_doubled_the_next_day(store):

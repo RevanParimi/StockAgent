@@ -1,22 +1,22 @@
-# FIX-075 resume (autopilot 1225-1258-p5, 25 Dec 2026)
+# FIX-075 resume (autopilot 1225-1306-p6, 25 Dec 2026)
 
-**Done:** the code read, production read, the design. **No code, no branch, nothing uncommitted.** Failing tests: none written.
-**Build sheet, evidence, test list:** [FIX-075.md](FIX-075.md); it stands for the reading below, open only what you edit.
+**Done:** built on `story/FIX-075` at `c22b7ec6` (one commit on `main`, not pushed); nothing uncommitted. Code, 42 new test cases,
+documents, map and both pages. The code diff was read whole by the building session. [Receipt](FIX-075.md): the rule, the choices,
+what differs from the build sheet, the limits.
 
-**Decided:** a failed read of one stock is answered by NSE's whole-market list (same rows, measured), asked live, then by last evening's
-cached copy (which must look 14 days ahead). Neither: HOLD, note `ACTIONS_UNREAD`, every verdict, either gate mode.
+**Decided:** NSE's whole-market list stands in for a failed read, live twice, then as stored on or after the review session; a list with
+no row in its last two months is a failed one. No list: HOLD, note `ACTIONS_UNREAD`, every verdict, either gate mode; no index trade.
 
-**Files (lines on main at `87528a04`):** `services/data/fetchers/corporate_action_list.py` 78-160; `core/portfolio/corp_actions.py`
-376-467 (`sync_corp_actions`); `core/portfolio/pipeline.py` 232-250 (sync), 395-440 (signals, evidence, decide), 752-770 (result);
-`core/portfolio/advisor.py` 51-114, 832-882 (`identity_hold` is the pattern); `core/portfolio/exit_shadow.py` 345-390, 410-463;
-`core/portfolio/autopilot.py` 134-154 (`_Index`); `core/intelligence/rl/workflows/review_outcomes.py` 124-159;
-`core/portfolio/plain_words.py` 402-490; `narrator.py` 38-50; `src/backend/shared/schemas/portfolio.py` 105-170.
+**Files:** `services/data/fetchers/corporate_action_list.py` (end), `core/portfolio/corp_actions.py` (`positions_unread`,
+`sync_corp_actions`), `pipeline.py`, `advisor.py` (`_left_alone`), `autopilot.py` (`_Index`), `exit_shadow.py`, `narrator.py`,
+`plain_words.py`, `review_outcomes.py`, `schemas/portfolio.py`.
 
-**Next, in order:**
-1. `git switch -c story/FIX-075` from main. FIX-073 and 074 change `advisor.py`, `plain_words.py` and `schemas/portfolio.py` too:
-   whichever merges later merges main in.
-2. Write the first test of the receipt's list, see it fail, then build 1 to 6 of the sheet.
-3. Guides, M5, TECHNICAL_DESIGN, map (`generate.py`, both page builds); guide case 07-AH (073 has 07-AF, 074 has 07-AG).
-4. Proof, guards and suite after FIX-074's, from 20:30 IST; then a fresh review.
+**Next, in order (after FIX-073's and FIX-074's, from 25 Dec 20:30 IST):**
+1. FIX-073 and FIX-074 change `advisor.py`, `pipeline.py`, `exit_shadow.py`, `plain_words.py`, `schemas/portfolio.py` and the map too.
+   If either is on `main` by then, merge `main` into this branch first, rerun `generate.py` and both page builds, commit.
+2. `autopilot.sh proof main..story/FIX-075`, then the guards.
+3. `git switch main`, `autopilot.sh suite start <commit>`; put its `waits_for_run` in STATE.
+4. On a pass: status `review_required`, a fresh session reviews from `REVIEW.md`.
 
-**On acceptance:** a watch `FIX-075-W1`: the cached list ends 14 days ahead, and no holding is held on `ACTIONS_UNREAD` when a source answered.
+**On acceptance:** a watch `FIX-075-W1`: no holding reads `ACTIONS_UNREAD` on a day a list answered; the first day one does, the job
+reads `partial` and nothing of it was sold.

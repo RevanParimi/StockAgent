@@ -60,3 +60,39 @@ copy left behind. Accepted without a fresh-session review (light lane). Code com
 - **Step 3:** the monthly check in `evening.py` (a script, no model). It compares with `cleanup-known.json`, written
   before step 2, so it must take the removed and moved paths as gone. Logs and data are never deleted.
 - **The owner's yes (Q9):** delete the 35 old copies in the archive folder (534 MB). Moving freed no space.
+
+## Step 3, the monthly check (25 Dec 2026, autopilot `1225-0841-p12`, Sonnet, light)
+
+`autopilot/tidy.py` (no model), agent-harness `d46f20a` (base `fe1089f`), pushed. By hand: `autopilot.sh tidy`
+(`--look` writes nothing). `evening.py` calls it from the month's first Sunday, 18:30 IST; **the first scheduled run
+is 3 Jan 2027** (December is the review's month). It moves and deletes nothing.
+
+It names only what is new since `cleanup-known.json`: unnamed top-level files and folders, files nothing refers to,
+documents whose code is all gone, merged branches, finished work copies, folders grown by 200 MB, unreadable folders.
+Each once; a find writes a list in `autopilot/tidy/` and one inbox line.
+
+**Changes to `cleanup-known.json`** (not in git): `kept_at_step3` (10 old designs cited by date, and `cards/TOKEN-6.md`);
+four sizes lowered to what step 2 left (`size_mb_at_review` keeps the old); `grows_freely`: `autopilot/logs` counts
+in no size (629 MB on 24 Dec, 1,168 MB on 25 Dec; logs are never deleted, and the disk has 2 TB free).
+
+**Real run** (25 Dec 08:59): one find, account b's finished HARNESS-8 copy `devops-product/b-24dec/app`; kept while
+b's lanes are open (inbox line taken in this phase). `--look`: 116 MB peak, 12 s. The scheduler was restarted at
+08:59 so that it has the new code.
+
+**Opus check** (`checker`, xhigh, before the commit; it read only, as the planting's suite was running, so no packet):
+first pass: no way to move or delete, nothing private; to fix: a failing run repeating every 30 minutes, a crash on
+an unreadable tracked folder, common folder names never named, a vanishing folder called unreadable, the log folder
+named every month, a too wide exemption, and low ones. Second pass: one regression (a partial size could lower a
+baseline) and five low ones. All fixed; third pass: nothing broken. **Left, on purpose:** a new work copy with no
+commits yet is called finished once; a new folder at the project root counts as named only when written
+`project/<name>`.
+
+**Tests:** `tests/test_tidy.py` 33 pass (the card's four cases among them; the tests of the check's findings failed
+before their fixes; the two scheduler tests fail without the `evening.py` hook), `tests/test_evening.py` 29 pass.
+The harness's whole suite (28 min) was not run beside the planting's suite. No StockAgent code changed, so no
+product suite; `autopilot.sh proof` does not cover this repository. Accepted without a fresh-session review
+(light lane).
+
+## Left for the owner
+
+Q9: delete the 35 old copies (534 MB) in the archive folder.

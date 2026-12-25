@@ -3286,6 +3286,16 @@
       "fields": {
         "sequencing_note": "The next step after HARNESS-29. The plan goes to the owner; the test and any building start at the owner's word. PAPER-3 keeps its place."
       }
+    },
+    {
+      "id": "CLEAN-008",
+      "moved": "2026-12-25",
+      "fields": {
+        "comes_after": [
+          "HARNESS-35"
+        ],
+        "sequencing_note": "Steps 1 to 3 done 24-25 Dec (evidence/CLEAN-008.md): the list, the clean-up, and the monthly check (autopilot.sh tidy; first scheduled run 3 Jan). Left to the owner: deleting the old copies (Q9). Logs and data are never deleted."
+      }
     }
   ]
 }

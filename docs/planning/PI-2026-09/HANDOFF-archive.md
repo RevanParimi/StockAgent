@@ -7,6 +7,13 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 25 Dec 2026 with CLEAN-008's acceptance (the resume link is now plain text: the file is deleted on acceptance)
+
+- **CLEAN-008 step 2 done** (25 Dec, light; [receipt](evidence/CLEAN-008.md)): 33 dead files out of git, old
+  untracked files moved to `archive/2026-12-25-clean-008/`, merged branches deleted. Next: step 3, the monthly check
+  (resume `evidence/CLEAN-008-resume.md`), then [HARNESS-8](evidence/HARNESS-8.md)'s runner call (merged, not proven).
+  [HARNESS-36](evidence/HARNESS-36.md) stage 1 is yours to start, after the paper.
+
 - **HARNESS-7 done** (25 Dec, light; [receipt](evidence/HARNESS-7.md)): the token report no longer reads HARNESS-UI-1 and
   PORT-UI-1 as UI-1.
 - **Triage, 24 Dec 18:30** (5 causes, all handled): two "no prediction envelope" errors are B-340 again, now

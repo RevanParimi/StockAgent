@@ -23,10 +23,9 @@
 - **HARNESS-34 done** (24 Dec, light; [receipt](evidence/HARNESS-34.md)): main is pushed when no job runs or is due in
   40 minutes (`scripts/ci/push_window.py`). The runner uses it **from its next start**; until then 00:10-06:20. Watch
   `HARNESS-34-W1`.
-- **CLEAN-008 step 2 done** (25 Dec, light; [receipt](evidence/CLEAN-008.md)): 33 dead files out of git, old
-  untracked files moved to `archive/2026-12-25-clean-008/`, merged branches deleted. Next: step 3, the monthly check
-  ([resume](evidence/CLEAN-008-resume.md)), then [HARNESS-8](evidence/HARNESS-8.md)'s runner call (merged, not proven).
-  [HARNESS-36](evidence/HARNESS-36.md) stage 1 is yours to start, after the paper.
+- **CLEAN-008 done** (25 Dec, light; [receipt](evidence/CLEAN-008.md)): `autopilot.sh tidy` names what is new since the
+  review, on the month's first Sunday (first 3 Jan). Next: [HARNESS-8](evidence/HARNESS-8.md)'s runner call (merged, not
+  proven). [HARNESS-36](evidence/HARNESS-36.md) stage 1 is yours to start, after the paper.
 - **HARNESS-25 done, switched off** (24 Dec, light; [receipt](evidence/HARNESS-25.md)): a script answers `autopilot status`
   and `push window` with no model. Do not run `answer.py on` before your trial (Waits for you).
 - **Pushed 25 Dec 02:03** up to `faf433b` (37 commits; deployed, CI green).

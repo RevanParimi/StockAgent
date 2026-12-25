@@ -2398,6 +2398,15 @@ per share. The raw quantity and buy price never change.
   sells at the close. **Example:** 100 shares at ₹1,000, a 1:1 bonus ex on Friday, a
   close of ₹520. On Friday evening the screen shows 200 shares at ₹500, 4% up, and
   removing them credits ₹1,04,000 less charges; on the old count, ₹52,000.
+- **At which price (FIX-086).** A sale by hand, and an add or a CSV row without a price,
+  book the close of the newest session that has closed (an add: of its buy date), or
+  nothing. In trading hours there is none, so a sale is refused from 09:00 to 15:30. After
+  that NSE still answers with the day before's close until it lists the day, and more than
+  1% from Yahoo's it wins (section 5's cross-check). An older close is therefore taken only
+  when the session's daily file (19:00 IST) is on disk and holds no trade of the stock.
+  **Example:** ₹1,000 on Thursday, ₹900 on Friday. A removal on Friday at 11:00 or 16:00
+  booked ₹1,000; now it is refused, and from about 19:00 it books ₹900. A typed price is
+  taken at any hour. With no price from either source a sale is still at cost.
 - **Which list a screen or a sale reads** (`corporate_action_list.known_actions`): the
   one this process has, else the stored one, if it answers for those days; else NSE is
   asked once for the whole market, whoever else is waiting, and a failed ask stands

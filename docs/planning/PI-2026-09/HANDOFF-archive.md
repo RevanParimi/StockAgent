@@ -7,6 +7,11 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 25 Dec 2026, to make room (FIX-072 was accepted earlier that day)
+
+- **FIX-072 done** (25 Dec, light; [receipt](evidence/FIX-072.md)): a guest book's review of a stock with no forecast yet
+  logs INFO, so once deployed (push pending) it no longer reaches the evening triage. Watch `FIX-072-W1` (28 Dec on).
+
 ## Moved 25 Dec 2026, to make room (HARNESS-8 was accepted earlier that day)
 
 - **HARNESS-8 done** (25 Dec, light; [receipt](evidence/HARNESS-8.md)): the runner shows each story's estimate before

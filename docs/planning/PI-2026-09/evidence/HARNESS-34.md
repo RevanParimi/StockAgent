@@ -57,3 +57,7 @@ gone. Its fourth (a fresh copy every 5 minutes while closed) is B-349. The last 
 - `autopilot.sh proof`: `proven  HARNESS-34: fails without the change (1 failed), passes with it (89 passed)`.
 - Guards: handoff size, resume, watches, deletions, broad except, KT docs: OK. Not pushed by the phase (the runner's job).
 - To go live: restart the autopilot (`stop autopilot`, `start autopilot`); `flags/push_held` removed by hand after the commit.
+
+## Production read, 25 Dec 11:00 IST (autopilot 1225-1058-p17; read-only, CLAUDE.md section 9)
+
+`HARNESS-34-W1` **passed**. The runner's push of 25 Dec 02:03 IST (faf433b) fell in a window `push_window.py --at` calls open; the new version took over about 02:18; no job was due from the push to 06:25, and the jobs after it ran `ok` or were skipped by their gate on faf433b; no 'job timetable cannot be read' line in the log.

@@ -73,3 +73,7 @@ B-138's trigger is met: a takeover's self-heal can review yesterday's session as
   and logged "Clean shutdown complete". If only the last part fails, Railway leaves no time to stop: SA-037 sets a draining time.
 - **`SA-029-W2`**, before Railway's health check may be switched on: `/ready` every 10 s from 16:25 to 17:15 IST on a trading day. **Pass:** every answer is 200
   and under 2 s.
+
+## Production read, 25 Dec 11:00 IST (autopilot 1225-1058-p17; read-only, CLAUDE.md section 9)
+
+`SA-029-W1` **passed**. PID 1 is uvicorn; `/ready` 200 `ready`, `running` in 0.17 s; the owner record's beat was 2 s old, `losses` empty. The two containers replaced on 25 Dec (02:18:58 and 10:40:36 IST) each logged 'Clean shutdown complete', so no draining time is needed.

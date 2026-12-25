@@ -89,3 +89,7 @@ After the deploy that carries `37b004ed`, in this order; deadline 31 Dec.
    explained. The first start after the deploy catches nothing up: the record before it has no such fields.
 2. Only then: set the watch paths of the [status runbook](../../../modules/M12-status-runbook.md) in Railway's service settings.
 3. The first push that holds code and ends with records **did** deploy its last commit; if not, empty the list at once and redeploy. Then one push of documents alone makes no deployment.
+
+## Production read, 25 Dec 11:00 IST (autopilot 1225-1058-p17)
+
+`SA-037-W1`: step 1 passed (no job's due time ran twice since 24 Dec; the owner record holds started and well_until; no [catch_up] line). Step 2 done about 11:00 IST: the runbook's 11 watch paths are set on the service (empty before; no deploy came of it). Left, step 3: after the next code push, `railway deployment list` must show a deployment of its last commit, else set watchPatterns to [] and redeploy; then one documents-only push must make none. Before: `checkSuites` true, no watch paths; the change was made with the Railway connector's update-service, `staged` false.

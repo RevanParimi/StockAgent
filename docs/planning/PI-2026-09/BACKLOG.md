@@ -554,3 +554,5 @@ emptied), and exits 0; the phase line then says only "none was kept before its s
 `logs/estimates.log`, which holds the last phase's output only. One list is in account b's lane folder, which ends on 26
 Dec. **Trigger:** that folder or another list's folder is moved or archived (take it out of the estimator's
 `config.json` in the same step), or a phase line says "none was kept" for a story that was waiting.
+
+**B-360 · low · market data · 25 Dec 2026 (`SA-025-W1`): Yahoo answers 401 to some requests.** On 24 Dec, 134 of about 2,560 counted Yahoo requests (query2 131, query1 3; 11:00-14:36 UTC, 90 inside analysis runs). Likely the crumb expiring and yfinance asking again (inferred; no cause is recorded for market requests). No value was checked as lost. **Trigger:** a run whose fundamentals or price come back empty beside such a 401, or the share rising.

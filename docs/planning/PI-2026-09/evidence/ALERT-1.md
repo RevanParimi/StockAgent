@@ -55,3 +55,7 @@ that file and the two new ones passed (53). **Not run yet:** the full suite, the
 - **Full suite** on the product diff (guarded): 10,673 passed, 5 skipped, 1 xfailed; browser step 62 passed; peak anon
   1,451 MB. Commit `759bdb47`; `autopilot.sh proof`: fails without the fix (1 failed, 1 passed), passes with it (65 passed).
 - **Push:** pending, by the runner in a window. **Watch:** `ALERT-1-W1` (production, 20 Dec).
+
+## Production read, 25 Dec 11:00 IST (autopilot 1225-1058-p17; read-only, CLAUDE.md section 9)
+
+`ALERT-1-W1` **passed**. The evening triages of 21 to 24 Dec hold no hit-rate or conviction-spread breach alert. Their three error-backlog notices (21, 22, 23 Dec) named issues those triages listed as new, not ones already handled.

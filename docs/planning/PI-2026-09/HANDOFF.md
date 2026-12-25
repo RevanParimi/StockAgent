@@ -2,9 +2,10 @@
 
 ## Now
 
-- **Watches, 25 Dec:** 22 passed (B-307), none past deadline, 53 open. The Portfolio screen passed by a phone-size replay over a
-  copy of the book. Filed: B-357, B-358 (its table is wider than a phone if the same-size row is unavailable), B-359 ("today"
-  is the previous session). Due: `PR-018-W1` (monthly), `FIX-064-W1` (waits for a closed IPO).
+- **Watch paths are on since 25 Dec 11:00** (`SA-037-W1` step 2; [read](evidence/SA-037-review.md)): after the next push
+  that holds code, `railway deployment list` must show its last commit deployed; if not, empty the paths and redeploy.
+- **Watches, 25 Dec:** 29 passed today, 46 open. Due: `FIX-014-W1` (after the 26 Dec 12:30 run), `FIX-067-W1` (a, c),
+  both by 27 Dec; `PR-038-R1`, `TOKEN-2-W1`, `HARNESS-22-W1` unread. Filed: B-357 to B-360.
 - **SA-041 rolled out** (25 Dec 10:40; [receipt](evidence/SA-041-implementation.md), "Rollout"): `. ~/.ops_env; python
   scripts/ops/fetch_status.py` reads production's status (AMBER at 10:55). Left of `SA-041-W1`: the 06:30 ping on 26 Dec.
 - **FIX-072 done** (25 Dec, light; [receipt](evidence/FIX-072.md)): a guest book's review of a stock with no forecast yet
@@ -56,6 +57,8 @@
 
 ## Waits for you
 
+- **Sign in to the app once, by 29 Dec** (sign out, then in). It is the last part of `FIX-069-W1`: no sign-in has
+  reached production since the fix went live.
 - **Delete the old scratch copies (CLEAN-008, Q9)?** 35 copies, 534 MB, now in `archive/2026-12-25-clean-008/`;
   deleting cannot be undone. Say "delete the old copies"; silence keeps them.
 - **Script answers (HARNESS-25), a minute in the Claude app:** say "switch on the script answers", then type `push window`.

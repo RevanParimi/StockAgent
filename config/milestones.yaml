@@ -659,15 +659,6 @@ watches:
     deadline: 2027-01-10
     action: "STATE pending_production_checks, row PR-019-W1, has the commands and the pass rule."
 
-  - id: HARNESS-16-W1
-    story: HARNESS-16
-    title: "One real night is pushed from the runner's clean copy; unfinished files stay as they were"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-16
-    due: 2026-12-17
-    deadline: 2026-12-30
-    action: "STATE pending_production_checks, row HARNESS-16-W1, has the command and the pass rule."
 
   - id: HARNESS-17-W1
     story: HARNESS-17
@@ -709,15 +700,6 @@ watches:
     deadline: 2026-12-27
     action: "STATE pending_production_checks, row FIX-067-W1, has the commands and the pass rule."
 
-  - id: FIX-068-W1
-    story: FIX-068
-    title: "The new warnings for errors once swallowed in silence are read, and none floods the log"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-22
-    due: 2026-12-24
-    deadline: 2026-12-29
-    action: "STATE pending_production_checks, row FIX-068-W1, has the check and the pass rule."
 
   - id: PR-044-W1
     story: PR-044
@@ -739,15 +721,6 @@ watches:
     deadline: 2027-05-03
     action: "STATE pending_production_checks, row PR-044-R1, has the check and the pass rule."
 
-  - id: SA-029-W1
-    story: SA-029
-    title: "The jobs have one living owner, /ready says so, and a deploy stops the old app cleanly"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-23
-    due: 2026-12-24
-    deadline: 2026-12-31
-    action: "STATE pending_production_checks, row SA-029-W1, has the check and the pass rule."
 
   - id: SA-029-W2
     story: SA-029
@@ -759,15 +732,6 @@ watches:
     deadline: 2027-01-08
     action: "STATE pending_production_checks, row SA-029-W2, has the check and the pass rule."
 
-  - id: SA-025-W1
-    story: SA-025
-    title: "Model, search and market requests are counted on production, and a run's cost can be read"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-24
-    due: 2026-12-24
-    deadline: 2026-12-31
-    action: "STATE pending_production_checks, row SA-025-W1, has the check and the pass rule."
 
   - id: SA-037-W1
     story: SA-037
@@ -789,15 +753,6 @@ watches:
     deadline: 2027-01-08
     action: "STATE pending_production_checks, row FIX-072-W1, has the check and the pass rule."
 
-  - id: HARNESS-34-W1
-    story: HARNESS-34
-    title: "The runner's first push by the job-free check: in a window, and no job cut at the switch-over"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-24
-    due: 2026-12-25
-    deadline: 2026-12-31
-    action: "STATE pending_production_checks, row HARNESS-34-W1, has the check and the pass rule."
 
   - id: MODEL-1-W1
     story: MODEL-1
@@ -890,15 +845,6 @@ watches:
     action: "STATE pending_production_checks, row FIX-069-W1, has the commands and the pass rule."
 
 
-  - id: FIX-055-W1
-    story: FIX-055
-    title: "Every top-up since the deploy had a BUY by band and by model; the held ones say why"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-23
-    due: 2026-12-23
-    deadline: 2026-12-31
-    action: "STATE pending_production_checks, row FIX-055-W1, has the command and the pass rule."
 
   - id: PR-010-W1
     story: PR-010
@@ -910,15 +856,6 @@ watches:
     deadline: 2027-02-01
     action: "Guide 11-R on a phone and a desktop, as the test member."
 
-  - id: ALERT-1-W1
-    story: ALERT-1
-    title: "Two evening triages show no repeat of the standing-breach alert or of handled error issues"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-20
-    due: 2026-12-20
-    deadline: 2026-12-27
-    action: "STATE pending_production_checks, row ALERT-1-W1, has the check and the pass rule."
 
   - id: HARNESS-30-W1
     story: HARNESS-30

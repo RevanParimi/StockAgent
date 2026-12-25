@@ -68,3 +68,7 @@ The code is commits `8b1d7f7` and `166fe2b` on the local branch `story/HARNESS-1
   files are named as left behind, and GitHub's CI installs its own.
 - An unproven fix (exit 7) is still logged as "suite failed", as before this story.
 - The evening scheduler still starts nothing while the checkout has uncommitted files: the owner's rule, not touched.
+
+## Production read, 25 Dec 11:00 IST (autopilot 1225-1058-p17; read-only, CLAUDE.md section 9)
+
+`HARNESS-16-W1` **passed**. 25 Dec: 'full suite on faf433b before pushing 37 commit(s), in the clean copy' (01:16) then 'pushed 37 commit(s) to main (faf433b); stayed behind: nothing' (02:03); origin/main held it. Nothing stayed behind that night, so the left-behind case is seen only in the tests.

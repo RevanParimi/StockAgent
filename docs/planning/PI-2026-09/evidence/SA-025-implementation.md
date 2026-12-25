@@ -112,3 +112,7 @@ command on a real run are watch `SA-025-W1`.
 
 **Accepted** without a fresh-session review (light lane) on the full suite, the guards and the Opus check. Code complete; production
 verification pending.
+
+## Production read, 25 Dec 11:00 IST (autopilot 1225-1058-p17; read-only, CLAUDE.md section 9)
+
+`SA-025-W1` **passed**. (1) request_attempts holds model, search and market rows; all 45 analysis runs of 24 Dec have rows under their run id; no 'NOT counted' or 'request not counted' line. (2) `run_cost.py` lists runs and printed run 74c3acc0 (PVRINOX): 2 model requests $0.005239, 3 Serper credits, 19 market requests. (3) Real stand-ins seen with their cause: 6 `fallback:serper_no_results`. Seen beside it: 134 Yahoo requests answered 401 on 24 Dec (B-360).

@@ -104,8 +104,8 @@ reading that file on 1 January 2027. A changed setting applies from the next dep
 
 ### Watch paths: a push of documents alone does not deploy
 
-Today every push to `main` redeploys the app, also one that changes only documents. With this list under **Watch
-Paths**, a push that touches none of these deploys nothing:
+With this list under **Watch Paths**, a push that touches none of these deploys nothing. **Set on the service on
+25 Dec 2026**, and on trial until `SA-037-W1` has seen a code push deploy and a documents-only push deploy nothing:
 
 ```watch-paths
 /Dockerfile

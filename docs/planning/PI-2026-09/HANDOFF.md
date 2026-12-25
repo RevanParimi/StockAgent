@@ -15,11 +15,12 @@
   proposal and the monthly forecast scorecard are off (`rl.learning_diagnostics_enabled: false`); the 1st's mail is the money
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
 - **Money fixes filed** (25 Dec): B-314's 21 findings all hold by reading the code; FIX-073 to 090, first in the queue.
-- **FIX-073 to 077 in progress**, each built and self-reviewed on its own `story/<ID>`; resume files: [073](evidence/FIX-073-resume.md) (`3d4f6266`; B-361),
+- **FIX-073 to 078 in progress**, each built and self-reviewed on its own `story/<ID>`; resume files: [073](evidence/FIX-073-resume.md) (`3d4f6266`; B-361),
   [074](evidence/FIX-074-resume.md) (`79b360ba`),
   [075](evidence/FIX-075-resume.md) (`c22b7ec6`; B-362),
   [076](evidence/FIX-076-resume.md) (`d9504042`; B-363; live by 20 Jan),
-  [077](evidence/FIX-077-resume.md) (`68795c5d`; B-364).
+  [077](evidence/FIX-077-resume.md) (`68795c5d`; B-364),
+  [078](evidence/FIX-078-resume.md) (`7f3e8850`; B-366).
   **Owed, in that order from 25 Dec 20:30:** proof, guards, full suite, then a fresh review of each.
 - **Seven stories promoted** (25 Dec, the owner: "check if they can be used now"): PR-025, 024, 021, 026, 023, 022, SA-028, in that
   order, after the money fixes. Each only records or measures (`scope_note`); a switch-on keeps its rule.
@@ -27,7 +28,7 @@
   and `decide.py` answers beside it (agent-harness `92520d1`). Waits for five nights, from the runner's next start.
 - **PAPER-3 in progress** ([receipt](evidence/PAPER-3.md), [resume](evidence/PAPER-3-resume.md)): planting restarted 25 Dec
   14:53, at 12 of 60; three checks stopped by other work's memory are run again (amendment 3 draft says so).
-  Running, it holds the suite lock. **Before a suite or a browser:** `touch paper/experiment/planting.pause`,
+  Running, it holds the suite lock. **Before a suite, a browser or a page build** (one check was lost to them, 25 Dec 15:53): `touch paper/experiment/planting.pause`,
   wait for the lock, and remove the file after. Until it ends, a story's suite runs 20:30-06:20 where it can wait (your order).
 - **HARNESS-31 is in** (24 Dec; [receipt](evidence/HARNESS-31.md)): `autopilot.sh suite start|result` tests a commit in a
   clean copy. **Until the autopilot is restarted** no `suite start` from 23:20 to 06:20, and `suite status` before a test.

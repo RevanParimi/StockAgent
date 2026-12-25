@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-25 (FIX-072 done)
+# Current handoff - 2026-12-25 (account b's lane recorded)
 
 ## Now
 
@@ -12,8 +12,6 @@
 - **CLEAN-003 step B's light half done** (25 Dec 01:15; [receipt](evidence/CLEAN-003-B-implementation.md)): the daily weight
   proposal and the monthly forecast scorecard are off (`rl.learning_diagnostics_enabled: false`); the 1st's mail is the money
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
-- **HARNESS-7 done** (25 Dec, light; [receipt](evidence/HARNESS-7.md)): the token report no longer reads HARNESS-UI-1 and
-  PORT-UI-1 as UI-1.
 - **HARNESS-12 built and pushed** (25 Dec, light; [receipt](evidence/HARNESS-12.md)): the runner records what it does
   and `decide.py` answers beside it (agent-harness `92520d1`). Waits for five nights, from the runner's next start.
 - **PAPER-3 in progress** (24 Dec; [receipt](evidence/PAPER-3.md), [resume](evidence/PAPER-3-resume.md)): the main run's
@@ -25,14 +23,12 @@
 - **HARNESS-34 done** (24 Dec, light; [receipt](evidence/HARNESS-34.md)): main is pushed when no job runs or is due in
   40 minutes (`scripts/ci/push_window.py`). The runner uses it **from its next start**; until then 00:10-06:20. Watch
   `HARNESS-34-W1`.
-- **Account b's lane** (your order, 24 Dec 10:10) has HARNESS-36, CLEAN-008, HARNESS-26 and -8:
-  leave them; with no line from it by 26 Dec 23:59, the undone go back to todo.
+- **Account b's lane has ended; its four tasks are recorded** (25 Dec): [HARNESS-36](evidence/HARNESS-36.md) done (stage 1
+  is yours to start, after the paper); [HARNESS-26](evidence/HARNESS-26.md) done; [HARNESS-8](evidence/HARNESS-8.md): the
+  estimator is merged, not proven, and the runner does not call it yet; [CLEAN-008](evidence/CLEAN-008.md): the list is
+  accepted, **next: step 2**, then HARNESS-8's runner call.
 - **HARNESS-25 done, switched off** (24 Dec, light; [receipt](evidence/HARNESS-25.md)): a script answers `autopilot status`
   and `push window` with no model. Do not run `answer.py on` before your trial (Waits for you).
-- **Triage, 24 Dec 18:30** (5 causes, all handled): two "no prediction envelope" errors are B-340 again, now
-  [FIX-072](stories/FIX-072.md); two cut thesis answers are B-133 (date added); one "all triaged" note is noise.
-- **SA-025 done** (24 Dec, light; [receipt](evidence/SA-025-implementation.md)): every model, search and market-data request is one row, and
-  `scripts/ops/run_cost.py` reads one run's requests and cost. Steps A, B, C are live. Watch `SA-025-W1` (24 Dec 17:00 on).
 - **Pushed 25 Dec 02:03** up to `faf433b` (37 commits; deployed, CI green).
 - **PR-028 accepted** (a loss limit for the whole book, **off**; watches `PR-028-W1` 27 Dec, `PR-028-R1` 8 weeks; before you
   switch it on: a stopped book's idle cash still goes into the index fund).
@@ -65,6 +61,8 @@
 - **Script answers (HARNESS-25), a minute in the Claude app:** say "switch on the script answers", then type `push window`.
   An answer appears: done. Nothing: say "switch them off". Silence keeps them off.
 - **PR-025** (two runs must agree before a buy) can start: MODEL-1 is done. Say "start PR-025"; silence leaves it paused.
+- **Two builders at once (HARNESS-36):** the plan is in `devops-product/docs/PARALLEL-STAGE1-OWNER.md`; nothing to
+  say until the paper's main run is over.
 - **[TOKEN-1](evidence/TOKEN-1.md)** (done): open the status page once on your phone,
   `<code-server address>/proxy/8766/` (guide 12-W, `TOKEN-1-E1`).
 - **Optional, silence keeps today:** **"raise standing faults"** (B-194: a fault still happening is

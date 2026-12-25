@@ -3279,6 +3279,13 @@
       "fields": {
         "sequencing_note": "Edge roadmap, stage 3, after PR-018, with PR-017 done so the change can be graded before and after. It builds the first slice of the adopted lenses design (section 4.1; SA-026 stays paused) in SA-026's file shape. It comes before the decision on the four sector prompts (CLEAN-006)."
       }
+    },
+    {
+      "id": "HARNESS-36",
+      "moved": "2026-12-25",
+      "fields": {
+        "sequencing_note": "The next step after HARNESS-29. The plan goes to the owner; the test and any building start at the owner's word. PAPER-3 keeps its place."
+      }
     }
   ]
 }

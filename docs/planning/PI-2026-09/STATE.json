@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "PAPER-3",
-  "next_task": "PAPER-3",
-  "next_phase": "PAPER-3: look 26 Dec 07:30 IST (resume file). No story is ready. A free phase: the next B-307 batch (15 watches past deadline, 16 due), then SA-041's rollout in a push window (HANDOFF Now; OPS_READ_TOKEN not set on 25 Dec). HARNESS-12 waits for five nights of records. Push pending; the planting takes the suite lock by day. Account b's lane: HARNESS-36, CLEAN-008, -26, -8. HARNESS-25's hook stays off until the owner's trial. Detail: HANDOFF.md Now.",
+  "active_task": "CLEAN-008",
+  "next_task": "CLEAN-008",
+  "next_phase": "CLEAN-008 step 2: the clean-up from devops-product/docs/CLEANUP-LIST.md (evidence/CLEAN-008.md), then HARNESS-8's runner call. PAPER-3: look 26 Dec 07:30 IST (resume file). Free time after: the next B-307 batch (15 watches past deadline), then SA-041's rollout in a push window (HANDOFF Now; OPS_READ_TOKEN not set on 25 Dec). HARNESS-12 waits for five nights of records. The planting takes the suite lock by day. HARNESS-25's hook stays off until the owner's trial.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -2648,23 +2648,23 @@
       "points": 5,
       "priority": "P2",
       "scope": "planned",
-      "status": "blocked",
+      "status": "todo",
       "origin": "The owner's inbox, 24 Dec 2026 06:18 IST: \"Whole repository code review is required to clean up unnecessary files\" and \"a monthly scheduler to trace them\".",
       "depends_on": [],
       "comes_after": [
         "HARNESS-35"
       ],
-      "sequencing_note": "After HARNESS-32 and the rules task (HARNESS-35), never before the paper. Card: /home/coder/project/devops-product/docs/CLEANUP-REVIEW.md. Three steps, a phase or more each: the full review (reads only), the clean-up after a fresh review of the list, the monthly check in evening.py (a script, no model). Logs and data are never deleted.",
+      "sequencing_note": "After HARNESS-32 and HARNESS-35, never before the paper. Card: /home/coder/project/devops-product/docs/CLEANUP-REVIEW.md. Step 1 done and its list accepted (24 Dec): devops-product/docs/CLEANUP-LIST.md, the review at its top. Next step 2, the clean-up from that list (R11's ignore rule is in, agent-harness 9b54816; the four copies still to move; look again at R6, R7), then step 3, the monthly check in evening.py. Logs and data are never deleted.",
       "lane": "light",
       "review_lane": "light: files and documents only; a fresh review of the list before anything is removed (no buy, sell, size, grade, ledger or access change)",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/CLEAN-008.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
         "status": "not_applicable",
         "evidence": "Review and tooling; a removal that reaches a deploy is recorded then."
       },
-      "blocked_reason": "Owner, 24 Dec 2026 about 10:10 IST (inbox): a second lane on account b does it, not the autopilot (devops-product/b-24dec/STEPS.md). The lane leaves its own inbox line when it ends; if none by 26 Dec 23:59 IST, set what is not done back to todo and go on from STEPS.md."
+      "blocked_reason": null
     },
     {
       "id": "HARNESS-33",
@@ -2847,19 +2847,19 @@
       "points": 2,
       "priority": "P2",
       "scope": "planned",
-      "status": "blocked",
+      "status": "done",
       "origin": "The owner's inbox, 19 Dec 2026 (ideas from the Opensky review), filed by the evening triage (autopilot 1220-1830-p1).",
       "depends_on": [],
       "lane": "light",
       "review_lane": "light: a harness feature in the separate autopilot repository (no app code, no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check of the code",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/HARNESS-26.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
         "status": "not_applicable",
         "evidence": "Box tooling; nothing deploys."
       },
-      "blocked_reason": "Owner, 24 Dec 2026 about 10:10 IST (inbox): a second lane on account b does it, not the autopilot (devops-product/b-24dec/STEPS.md). The lane leaves its own inbox line when it ends; if none by 26 Dec 23:59 IST, set what is not done back to todo and go on from STEPS.md."
+      "blocked_reason": null
     },
     {
       "id": "HARNESS-25",
@@ -2891,20 +2891,18 @@
       "points": 5,
       "priority": "P2",
       "scope": "planned",
-      "status": "blocked",
+      "status": "done",
       "origin": "The owner's inbox, 24 Dec 2026 04:45 IST (the card holds the owner's words).",
       "depends_on": [],
-      "sequencing_note": "The next step after HARNESS-29. The plan goes to the owner; the test and any building start at the owner's word. PAPER-3 keeps its place.",
       "lane": "decision path",
       "review_lane": "decision path: deep research, no code; fresh-session review",
-      "implementation_receipt": null,
-      "review_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/HARNESS-36.md",
+      "review_receipt": "docs/planning/PI-2026-09/evidence/HARNESS-36.md",
       "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_applicable",
-        "evidence": "Box tooling or documents; nothing deploys."
-      },
-      "blocked_reason": "Owner, 24 Dec 2026 about 10:10 IST (inbox): a second lane on account b does it, not the autopilot (devops-product/b-24dec/STEPS.md). The lane leaves its own inbox line when it ends; if none by 26 Dec 23:59 IST, set what is not done back to todo and go on from STEPS.md."
+      "production_verification": {"status": "not_applicable", "evidence": "Box tooling or documents; nothing deploys."},
+      "blocked_reason": null,
+      "owner_go_needed": "Stage 1 (two builders, twelve stories) starts only at the owner's word, once twelve ready stories are in one repository (five on 24 Dec) and PAPER-3's main run is over; put the review's K1 to K6 into the plan first.",
+      "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
     {
       "id": "HARNESS-9",
@@ -7152,21 +7150,22 @@
       "points": 5,
       "priority": "P2",
       "scope": "planned",
-      "status": "blocked",
+      "status": "todo",
       "origin": "The owner's inbox, 14 Dec 2026 (3 of 5; after HARNESS-7). Filed from the owner's inbox on 14 Dec 2026; queued after the planned work (autopilot 1214-1607-p5).",
       "depends_on": [
         "HARNESS-7"
       ],
       "lane": "light",
       "review_lane": "light: a harness feature in the separate autopilot repository (no app code, no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/HARNESS-8.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
         "status": "not_applicable",
         "evidence": "Box tooling; nothing deploys."
       },
-      "blocked_reason": "Owner, 24 Dec 2026 about 10:10 IST (inbox): a second lane on account b does it, not the autopilot (devops-product/b-24dec/STEPS.md). The lane leaves its own inbox line when it ends; if none by 26 Dec 23:59 IST, set what is not done back to todo and go on from STEPS.md."
+      "blocked_reason": null,
+      "sequencing_note": "Estimator merged 25 Dec (agent-harness 5b95c4e; accepted by its fresh review, not proven). Left: the runner calls est_record.py before a phase and shows the estimate (devops-product/b-24dec/MERGE.md, EST8); code, tests, Opus check. No spending limit (owner, 22 Dec)."
     },
     {
       "id": "HARNESS-12",
@@ -8094,6 +8093,7 @@
     {"date": "2026-12-25", "event": "HARNESS-12 (autopilot 1225-0308-p6, Sonnet 5.6, light): the first check's findings and three of a second Opus check's fixed, each with a test; decide 33, harness12 22, harness34 19 passed; uncommitted; whole suite and a new check owed; handed over at the context budget."},
     {"date": "2026-12-25", "event": "FIX-072 done (autopilot 1225-0518-p8, Sonnet 5.6, light): a guest review with no forecast logs INFO, not ERROR; a managed stock still logs ERROR. Watch FIX-072-W1."},
     {"date": "2026-12-25", "event": "B-307 batch (autopilot 1225-0611-p9, Sonnet 5.6, light, records only): FIX-020-W1, FIX-037-W1, FIX-053-W1, FIX-057-W1, FIX-058-W1, SA-033-W1, SA-034-W1 and SA-040-W1 passed; TOKEN-1-E1 to 15 Jan and TOKEN-2-W1 to 8 Jan; 67 watches open, 15 past deadline."},
-    {"date": "2026-12-25", "event": "PAPER-3 looked at 07:30 (autopilot 1225-0611-p9): planting alive, main run 7 of 60 survivors in 15 attempts; next look 26 Dec 07:30."}
+    {"date": "2026-12-25", "event": "PAPER-3 looked at 07:30 (autopilot 1225-0611-p9): planting alive, main run 7 of 60 survivors in 15 attempts; next look 26 Dec 07:30."},
+    {"date": "2026-12-25", "event": "Inbox order (autopilot 1225-0732-p10, Sonnet 5.6, light): account b's second lane ended. HARNESS-36 and HARNESS-26 done; HARNESS-8's estimator merged (agent-harness 5b95c4e), todo for the runner's call; CLEAN-008 step 1 accepted, todo for steps 2 and 3."}
   ]
 }

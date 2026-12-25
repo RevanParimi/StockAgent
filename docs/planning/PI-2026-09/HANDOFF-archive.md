@@ -7,6 +7,12 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+- **HARNESS-7 done** (25 Dec, light; [receipt](evidence/HARNESS-7.md)): the token report no longer reads HARNESS-UI-1 and
+  PORT-UI-1 as UI-1.
+- **Triage, 24 Dec 18:30** (5 causes, all handled): two "no prediction envelope" errors are B-340 again, now
+  [FIX-072](stories/FIX-072.md); two cut thesis answers are B-133 (date added); one "all triaged" note is noise.
+- **SA-025 done** (24 Dec, light; [receipt](evidence/SA-025-implementation.md)): every model, search and market-data request is one row, and
+  `scripts/ops/run_cost.py` reads one run's requests and cost. Steps A, B, C are live. Watch `SA-025-W1` (24 Dec 17:00 on).
 - **CLEAN-003 step B built, parked** (24 Dec, light; [receipt](evidence/CLEAN-003-B-implementation.md) section 3,
   resume (evidence/CLEAN-003-resume.md, since deleted)): on branch `story/CLEAN-003` (`3a6a0513`), not accepted. One new test failed three times,
   so it waits for your **"resume CLEAN-003"**. No suite or Opus check yet (both owed). **Next:** HARNESS-7.

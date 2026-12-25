@@ -7,6 +7,11 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 25 Dec 2026, to make room (PR-044 was accepted on 23 Dec)
+
+- **PR-044 accepted** (23 Dec, `1223-1233-p8`; [review](evidence/PR-044-review.md)), merged as `4d387976`: from Sat 26 Dec half
+  the deep dives also read Exa's excerpts, half do not. Watches `PR-044-W1` (26 Dec), `PR-044-R1` (1 Mar: does it help?).
+
 ## Moved 25 Dec 2026, to make room (FIX-072 was accepted earlier that day)
 
 - **PR-038 closed, "no benefit"** (25 Dec; [receipt](evidence/PR-038.md), phase 4): the 2% entry band stays. In the paper

@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-25 (PAPER-3's planting runs again; FIX-073 to 082 wait for tonight)
+# Current handoff - 2026-12-25 (PAPER-3's planting runs again; FIX-073 to 083 wait for tonight)
 
 ## Now
 
@@ -15,7 +15,7 @@
   proposal and the monthly forecast scorecard are off (`rl.learning_diagnostics_enabled: false`); the 1st's mail is the money
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
 - **Money fixes filed** (25 Dec): B-314's 21 findings all hold by reading the code; FIX-073 to 090, first in the queue.
-- **FIX-073 to 082 in progress**, each built on its own `story/<ID>`; resume files: [073](evidence/FIX-073-resume.md) (`3d4f6266`; B-361),
+- **FIX-073 to 083 in progress**, each built on its own `story/<ID>`; resume files: [073](evidence/FIX-073-resume.md) (`3d4f6266`; B-361),
   [074](evidence/FIX-074-resume.md) (`79b360ba`),
   [075](evidence/FIX-075-resume.md) (`c22b7ec6`; B-362),
   [076](evidence/FIX-076-resume.md) (`d9504042`; B-363; live by 20 Jan),
@@ -24,9 +24,10 @@
   [079](evidence/FIX-079-resume.md) (`460cf3ce`, on 075),
   [080](evidence/FIX-080-resume.md) (`74c917b3`, on 079; B-368),
   [081](evidence/FIX-081-resume.md) (`4ac33ecf`; B-369, B-370),
-  [082](evidence/FIX-082-resume.md) (`8dea7525`).
+  [082](evidence/FIX-082-resume.md) (`8dea7525`),
+  [083](evidence/FIX-083-resume.md) (`affa20f6`; B-371).
   **Owed, in that order from 25 Dec 20:30:** proof, guards, full suite, then a fresh review of each.
-- **Next: FIX-083**, not started.
+- **Next: FIX-084**, not started.
 - **Seven stories promoted** (25 Dec, the owner: "check if they can be used now"): PR-025, 024, 021, 026, 023, 022, SA-028, in that
   order, after the money fixes. Each only records or measures (`scope_note`); a switch-on keeps its rule.
 - **HARNESS-12 built and pushed** (25 Dec, light; [receipt](evidence/HARNESS-12.md)): the runner records what it does
@@ -45,8 +46,6 @@
 - **Pushed 25 Dec 02:03** up to `faf433b` (37 commits; deployed, CI green).
 - **PR-028 accepted** (a loss limit for the whole book, **off**; watches `PR-028-W1` 27 Dec, `PR-028-R1` 8 weeks; before you
   switch it on: a stopped book's idle cash still goes into the index fund).
-- **PR-044 accepted** (23 Dec, `1223-1233-p8`; [review](evidence/PR-044-review.md)), merged as `4d387976`: from Sat 26 Dec half
-  the deep dives also read Exa's excerpts, half do not. Watches `PR-044-W1` (26 Dec), `PR-044-R1` (1 Mar: does it help?).
 - **PAPER-2 done** (23 Dec, [receipt](evidence/PAPER-2.md)); **amendment 2 is on OSF** (yours, approved 23 Dec 12:03 IST), so
   PAPER-3's main reviews wait for amendment 3 (the key's hash); ends **11 Jan**.
   [PAPER-4](evidence/PAPER-4.md)'s draft waits for your read.

@@ -620,3 +620,8 @@ as a purchase.** `sast_events` takes any `acqSaleType` that does not start with 
 as "Both", mostly one row for each side: 36 promoter rows of the year hold only a sale that is not a transfer, 12 of them 2% or more. Each
 reads "acquired shares", positive and without its size, so a real promoter sale is missed. The fix is to read the side from the figures
 the row holds (`noOfShareSale`, `noOfShareAcq`). **Trigger:** the next change to `sast_events`, or a held stock with such a row.
+
+**B-371 · low · advisor · 25 Dec 2026 (FIX-083, by design): on a crisis day the advice still names a stock to move into.** FIX-083 stops
+the purchase, not the words: the advice is a SWITCH, and the autopilot sells and keeps the cash. An account without the autopilot reads
+"sell X and move the money into Y" on a MACRO_CRISIS day, while its ADD is held for the same reason. Both of production's books run the
+autopilot, so nobody sees it today. **Trigger:** the first account that holds stocks with the autopilot off.

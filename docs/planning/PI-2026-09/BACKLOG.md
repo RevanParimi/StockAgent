@@ -633,3 +633,10 @@ not know, added with the sector left blank, is held as `generic`: its forecasts 
 and the sector cap does not count it with defence. A bought idea already asks the managed list first (`candidates.holding_sector`).
 Production: 0 of the 34 managed holdings differ, and nothing was ever added by hand. **Fix:** ask the managed list first in both routes.
 **Trigger:** the first `manual add` or `csv import` row in a ledger, or members adding holdings.
+
+**B-373 · low · portfolio · 25 Dec 2026 (FIX-086, by reading the code): a hand sale with no price at all is booked at the average cost.** When
+Yahoo and NSE both fail, or anything else in the price path does, `delete_holding` logs a warning and sells at cost. A stock bought at ₹800
+and worth ₹900 is sold at ₹800, for good, and the screen does not say so; FIX-086 refuses the same sale when only an older price is found.
+The autopilot never does this: with no close it leaves the holding alone. Production: one hand sale in all, at a real close.
+**Fix:** refuse it too, with an own way out for a stock that will never have a price again (delisted). **Trigger:** the first
+`sell price failed` line from `portfolio_api` in the logs, or members removing holdings.

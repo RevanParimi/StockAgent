@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-25 (PAPER-3's planting runs again; FIX-073 to 085 wait for tonight)
+# Current handoff - 2026-12-25 (PAPER-3's planting runs again; FIX-073 to 086 wait for tonight)
 
 ## Now
 
@@ -12,7 +12,7 @@
   proposal and the monthly forecast scorecard are off (`rl.learning_diagnostics_enabled: false`); the 1st's mail is the money
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
 - **Money fixes filed** (25 Dec): B-314's 21 findings all hold by reading the code; FIX-073 to 090, first in the queue.
-- **FIX-073 to 085 in progress**, each built on its own `story/<ID>`; resume files: [073](evidence/FIX-073-resume.md) (`3d4f6266`; B-361),
+- **FIX-073 to 086 in progress**, each built on its own `story/<ID>`; resume files: [073](evidence/FIX-073-resume.md) (`3d4f6266`; B-361),
   [074](evidence/FIX-074-resume.md) (`79b360ba`),
   [075](evidence/FIX-075-resume.md) (`c22b7ec6`; B-362),
   [076](evidence/FIX-076-resume.md) (`d9504042`; B-363; live by 20 Jan),
@@ -24,9 +24,10 @@
   [082](evidence/FIX-082-resume.md) (`8dea7525`),
   [083](evidence/FIX-083-resume.md) (`affa20f6`; B-371),
   [084](evidence/FIX-084-resume.md) (`855295ad`, on 075),
-  [085](evidence/FIX-085-resume.md) (`df94d89a`; B-372).
+  [085](evidence/FIX-085-resume.md) (`df94d89a`; B-372),
+  [086](evidence/FIX-086-resume.md) (`188c8d63`, on 079; B-373).
   **Owed, in that order from 25 Dec 20:30:** proof, guards, full suite, then a fresh review of each.
-- **Next: FIX-086**, its tests written, no code yet ([resume](evidence/FIX-086-resume.md)): an untracked test file waits in the tree.
+- **Next:** FIX-073's checks from 20:30; by day FIX-087 to 090.
 - **Triage of 25 Dec, 17 causes, no new fix:** 4 new guest stocks without a forecast (FIX-072, before its deploy); 3 cut thesis
   answers and their alert (B-133); 2 of one unreadable miss analysis (B-312); 7 noise: Yahoo gave MCX no price once, and does now.
 - **Seven stories promoted** (25 Dec, the owner: "check if they can be used now"): PR-025, 024, 021, 026, 023, 022, SA-028, in that

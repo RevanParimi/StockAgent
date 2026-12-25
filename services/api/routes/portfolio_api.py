@@ -101,9 +101,7 @@ def _demote(user_id: str, symbol: str) -> bool:
 
 def _resolve_sector(symbol: str, sector: str | None) -> str:
     """Explicit sector wins; otherwise the registry maps the symbol."""
-    if sector and sector.strip():
-        return sector.strip().lower()
-    return SectorRegistry.resolve(symbol).strip().lower()
+    return SectorRegistry.key_for(symbol, sector)
 
 
 class HoldingIn(BaseModel):

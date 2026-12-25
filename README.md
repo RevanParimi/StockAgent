@@ -396,7 +396,7 @@ Total P&L        +19.7%           Escalations: none
 | POST | `/portfolio/holdings` | Add a virtual buy — omit `price` and it's priced at the real NSE close on your buy date |
 | DELETE | `/portfolio/holdings/{symbol}` | Remove a position (auto-demotes from the managed universe if not watchlisted) |
 | POST | `/portfolio/watchlist` · DELETE `/portfolio/watchlist/{symbol}` | Watch a symbol (weekly review cadence) |
-| POST | `/portfolio/import-csv` | Bulk import — `symbol,sector,qty,avg_buy_price,buy_date` (price blank → real close) |
+| POST | `/portfolio/import-csv` | Bulk import — `symbol,sector,qty,avg_buy_price,buy_date` (sector blank → the registry's; price blank → real close) |
 | GET | `/portfolio/advice?limit=50` | The advice-ledger tail |
 | GET | `/portfolio/digest/latest` | Latest EOD digest |
 | POST | `/portfolio/run-advisor` | Manual pipeline trigger (202, runs in background) |

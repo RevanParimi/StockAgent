@@ -31,6 +31,7 @@ from filelock import FileLock
 
 from core.config import settings
 from core.utils.atomic_io import replace_with_retry
+from backend.sectors.registry import SectorRegistry
 from backend.shared.schemas.portfolio import (
     AdviceRecord,
     Holding,
@@ -692,6 +693,8 @@ class PortfolioStore:
 # CSV import (spec §4.2): symbol,sector,qty,avg_buy_price,buy_date
 # avg_buy_price may be blank -> price_lookup(symbol, buy_date) fills it
 # (real NSE close on the entry date — virtual-first pricing).
+# sector is filed as POST /holdings files it (FIX-085): "Pharma" is "pharma", a
+# blank is the registry's key, and a text that cannot be a key is that row's error.
 # ---------------------------------------------------------------------------
 
 def import_csv(
@@ -702,6 +705,7 @@ def import_csv(
 ) -> dict:
     from core.portfolio.autopilot import make_txn_id
     from core.portfolio.costs import cost_rates, trade_costs
+    from core.portfolio.promotion import is_valid_sector
 
     # First of all: a missing rate refuses the whole file, with nothing written
     # (FIX-022; SA-048 charges no trade nothing for want of a rate).
@@ -716,7 +720,10 @@ def import_csv(
     for i, row in enumerate(reader, start=2):   # row 1 = header
         try:
             symbol = (row["symbol"] or "").strip().upper()
-            sector = (row["sector"] or "").strip()
+            sector = SectorRegistry.key_for(symbol, row["sector"])
+            if not is_valid_sector(sector):
+                raise ValueError(f"'{row['sector'].strip()}' is not a sector key: use a word like "
+                                 "'pharma' or 'banking_bfsi' (letters, digits, underscore)")
             qty = float(row["qty"])
             buy_date = (row["buy_date"] or "").strip()
             raw_price = (row.get("avg_buy_price") or "").strip()

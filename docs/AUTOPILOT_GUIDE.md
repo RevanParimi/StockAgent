@@ -180,6 +180,12 @@ note `ENVELOPE_AFTER_CLOSE`, and a sale it alone would fire waits. Example: Mond
 thesis is broken. The runs that review Monday and Tuesday do not sell on it; the run that reviews
 Wednesday does, at Wednesday's close.
 
+The path is read in the review day's own shares: a forecast ending at ₹980 ends at ₹490 after a 1:1
+bonus, so against a close of ₹500 it is DOWN. When a change since the forecast has no ratio (a
+demerger, a rights issue, a split NSE words in a way we cannot read) the envelope is FLAT until a
+new forecast: no ADD and no sale rests on it, the stop still sells, and the note `FORECAST_BASIS`
+says so.
+
 **Buy candidates.** At each review the autopilot may buy only from this
 portfolio's candidates
 (`core/discovery/candidates.py`):

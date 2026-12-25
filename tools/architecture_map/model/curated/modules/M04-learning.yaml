@@ -55,6 +55,7 @@ submodules:
     files:
       - core/intelligence/rl/workflows/daily_review.py
       - core/intelligence/rl/workflows/review_outcomes.py
+      - core/intelligence/rl/algorithms/forecast_basis.py
       - core/intelligence/rl/workflows/month_end_validation.py
       - core/intelligence/rl/agents/feedback_agent.py
       - core/intelligence/rl/agents/thesis_reviewer.py
@@ -76,6 +77,8 @@ submodules:
           > ?! no row for D ─► skipped (no_forecast_row)
           > ? row issued on non-actionable data ─► gate (enforce: stop = data_gated)
           > ? identity or price basis changed ─► gate
+          > ? a bonus or split since the forecast ─► the row in D's shares (980 is 490 after 1:1)
+            ?! no ratio (demerger, rights), or NSE's list unread ─► gate
         > Step 2   actual close for D (M2.1)
           ?! none ─► skipped (no_actual_data)
           > ? close not dated D ─► gate (a stale price would fake a flat day)

@@ -1455,6 +1455,9 @@ The review checks these inputs, in order, before it writes anything:
   an unstamped row, the registry is asked whether a demerger or relisting lies
   between the envelope's issue date and the session; a rename does not break
   the basis;
+- **price basis:** the row's prices can be put into the session's own shares
+  ([The forecast in the session's shares](#the-forecast-in-the-sessions-shares)
+  below);
 - the actual close is from the bar dated the review session. The close
   fetchers fall back to the newest earlier bar when the session has none (a
   suspended symbol, a provider lag), and the result names the bar it came
@@ -1480,6 +1483,39 @@ its own (section 9).
 the parent demerges on 15 June. From then on the ticker's close is the
 continuing company's alone, so a review on 20 June would grade a "fall" that
 is really the spin-off. The review stops at `identity`.
+
+#### The forecast in the session's shares
+
+A forecast's prices are in rupees a share of the day it was drawn. A bonus or a
+split changes the number of shares, not the company, so each row is divided by
+the ratio of every one that went ex after the close its run was drawn from and
+on or before the session ([`forecast_basis.rows_on`](../core/intelligence/rl/algorithms/forecast_basis.py)).
+The conversion happens on reading; the stored forecast keeps the rupees it was
+issued in, so a decision for a session before the ex-date reads what it read
+then. The daily review converts the row it grades and the rows it looks for the
+path's peak in; the advisor converts the path it compares with the close
+(section 6).
+
+- **The close a run was drawn from.** The month's forecast: the session before
+  the day it was made. A re-forecast by the review of an earlier session: that
+  session. One made on its own day (the 08:45 check): the session before. Each
+  row belongs to the last run that drew it, so a path drawn after the bonus is
+  not converted again.
+- **No ratio settles it:** a demerger, a rights issue or another change
+  `basis_changes` names, a split or bonus that cannot be read, two ratios for
+  one day, or an ex-date after that close and up to the day of the run (NSE's
+  close is then in the old shares, Yahoo's perhaps in the new). The row then has
+  no price: the review stops at `price_basis`, on every session until a new
+  forecast.
+- **The list** is NSE's for the whole market, which the 19:00 job stores; it
+  covers the session the next day's 16:30 review grades. One read before the
+  session, or with no row in the two months to it, is not believed, and NSE is
+  asked for the stock. When neither answers, a bonus cannot be ruled out and the
+  review stops at `price_basis` too.
+
+**Example (price basis):** a SELL forecast of 1 June stays at ₹980. A 1:1 bonus
+goes ex on 4 June and 8 June closes at ₹480. The row is ₹490 a share: an error
+of −2.0%, DOWN, right. As issued it was −51%.
 
 **Example (stale close):** a symbol is suspended on the review day, and both
 providers return the previous day's close of 99.0. Graded, that is a flat day,
@@ -1712,6 +1748,16 @@ sessions after the news; the alternative, booking at the later close the run
 read, would put two sessions' closes in one run and was not chosen. A
 re-forecast made before the close still counts: an envelope re-forecast last
 week ADDs as today.
+
+**The path in the session's shares.** The direction compares the path's last
+row with the close, both in the review day's shares ([section 5](#the-forecast-in-the-sessions-shares)),
+with the ratios of the list the day's corporate-action sync read and of the
+holding's applied actions. A forecast issued at ₹1,000 that ends at ₹980, a 1:1
+bonus and a close of ₹500: the path ends at ₹490, DOWN. As stored it read +96%,
+UP, so neither the crisis nor the shock exit could fire; a flat path topped up. When no
+ratio settles it the direction is FLAT: nothing is bought or sold on the path,
+the stops and the evidence rule act as always, and the note `FORECAST_BASIS`
+and the record's `forecast_basis_gap` say why, until a new forecast.
 
 **Every other input at the session's close.** The same clock holds for all
 the decision reads:

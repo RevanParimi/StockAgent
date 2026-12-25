@@ -10,7 +10,7 @@
   },
   "active_task": "HARNESS-8",
   "next_task": "HARNESS-8",
-  "next_phase": "HARNESS-8's runner call (merged, not proven; devops-product/b-24dec/MERGE.md, EST8). PAPER-3: look 26 Dec 07:30 IST (resume file). Free time after: the next B-307 batch (15 watches past deadline), then SA-041's rollout in a push window (HANDOFF Now; OPS_READ_TOKEN not set on 25 Dec). HARNESS-12 waits for five nights of records. The planting takes the suite lock by day. HARNESS-25's hook stays off until the owner's trial.",
+  "next_phase": "HARNESS-8: built, tests green in 3 files, not committed (autopilot folder). Owed: the Opus check, the harness's whole suite, commit, receipt (evidence/HARNESS-8-resume.md). PAPER-3: look 26 Dec 07:30 IST (resume file). Then the next B-307 batch (15 watches past deadline), SA-041's rollout in a push window (OPS_READ_TOKEN not set on 25 Dec). HARNESS-12 waits for five nights. The planting takes the suite lock by day. HARNESS-25's hook stays off until the owner's trial.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -7144,7 +7144,7 @@
       "points": 5,
       "priority": "P2",
       "scope": "planned",
-      "status": "todo",
+      "status": "in_progress",
       "origin": "The owner's inbox, 14 Dec 2026 (3 of 5; after HARNESS-7). Filed from the owner's inbox on 14 Dec 2026; queued after the planned work (autopilot 1214-1607-p5).",
       "depends_on": [
         "HARNESS-7"
@@ -7159,7 +7159,7 @@
         "evidence": "Box tooling; nothing deploys."
       },
       "blocked_reason": null,
-      "sequencing_note": "Estimator merged 25 Dec (agent-harness 5b95c4e; accepted by its fresh review, not proven). Left: the runner calls est_record.py before a phase and shows the estimate (devops-product/b-24dec/MERGE.md, EST8); code, tests, Opus check. No spending limit (owner, 22 Dec)."
+      "sequencing_note": "Estimator merged 25 Dec. Runner call built (autopilot 1225-0901-p13, Sonnet), not committed, in the autopilot folder: the Opus check and the harness's whole suite are owed (evidence/HARNESS-8-resume.md). No spending limit (owner, 22 Dec)."
     },
     {
       "id": "HARNESS-12",
@@ -7285,6 +7285,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-25", "event": "HARNESS-8 (autopilot 1225-0901-p13, Sonnet 5.6): the runner's call to the estimator built, not committed; handed over at the context budget before the Opus check."},
     {"date": "2026-12-24", "event": "CLEAN-003 step B READ and designed, not written (autopilot 1224-2011-p19, Opus 5.6): it splits. Weight proposals, the 2023 factor table and the monthly learning reports go off now, light; shared lessons, prompt enhancer, month-end validation and ledger cleanup feed ADD and the dossier through FeedbackAgent and go with step C. Handed over at the context budget."},
     {
       "date": "2026-12-24",

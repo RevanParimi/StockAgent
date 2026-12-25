@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-25 (PAPER-3's planting runs again; FIX-073 to 086 wait for tonight)
+# Current handoff - 2026-12-25 (FIX-073's suite runs; FIX-074 to 086 wait for checks)
 
 ## Now
 
@@ -12,7 +12,7 @@
   proposal and the monthly forecast scorecard are off (`rl.learning_diagnostics_enabled: false`); the 1st's mail is the money
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
 - **Money fixes filed** (25 Dec): B-314's 21 findings all hold by reading the code; FIX-073 to 090, first in the queue.
-- **FIX-073 to 086 in progress**, each built on its own `story/<ID>`; resume files: [073](evidence/FIX-073-resume.md) (`3d4f6266`; B-361),
+- **FIX-073 to 086 in progress**, each built on its own `story/<ID>`; resume files: [073](evidence/FIX-073-resume.md) (`3d4f6266`; B-361; **proven, suite runs since 25 Dec 21:06**),
   [074](evidence/FIX-074-resume.md) (`79b360ba`),
   [075](evidence/FIX-075-resume.md) (`c22b7ec6`; B-362),
   [076](evidence/FIX-076-resume.md) (`d9504042`; B-363; live by 20 Jan),
@@ -26,8 +26,8 @@
   [084](evidence/FIX-084-resume.md) (`855295ad`, on 075),
   [085](evidence/FIX-085-resume.md) (`df94d89a`; B-372),
   [086](evidence/FIX-086-resume.md) (`188c8d63`, on 079; B-373).
-  **Owed, in that order from 25 Dec 20:30:** proof, guards, full suite, then a fresh review of each.
-- **Next:** FIX-073's checks from 20:30; by day FIX-087 to 090.
+  **Owed, in that order:** 073 its suite's result, 074 to 086 proof, guards and suite; then a fresh review of each.
+- **Next:** FIX-087's build (no test while a suite runs); FIX-073 when its suite has ended, FIX-074's checks from 22:00.
 - **Triage of 25 Dec, 17 causes, no new fix:** 4 new guest stocks without a forecast (FIX-072, before its deploy); 3 cut thesis
   answers and their alert (B-133); 2 of one unreadable miss analysis (B-312); 7 noise: Yahoo gave MCX no price once, and does now.
 - **Seven stories promoted** (25 Dec, the owner: "check if they can be used now"): PR-025, 024, 021, 026, 023, 022, SA-028, in that
@@ -39,9 +39,9 @@
   Running, it holds the suite lock. **Before a suite, a browser or a page build** (one check was lost to them, 25 Dec 15:53): `touch paper/experiment/planting.pause`,
   wait for the lock, and remove the file after. Until it ends, a story's suite runs 20:30-06:20 where it can wait (your order).
 - **HARNESS-31 is in** (24 Dec; [receipt](evidence/HARNESS-31.md)): `autopilot.sh suite start|result` tests a commit in a
-  clean copy. **Until the autopilot is restarted** no `suite start` from 23:20 to 06:20, and `suite status` before a test.
+  clean copy. The runner has this code since 24 Dec 22:25, so a suite may start at night too; `suite status` before a test.
 - **HARNESS-34 done** (24 Dec, light; [receipt](evidence/HARNESS-34.md)): main is pushed when no job runs or is due in
-  40 minutes (`scripts/ci/push_window.py`). The runner uses it **from its next start**; until then 00:10-06:20. Watch
+  40 minutes (`scripts/ci/push_window.py`). The runner uses it since 24 Dec 22:25. Watch
   `HARNESS-34-W1`.
 - **HARNESS-25 done, switched off** (24 Dec, light; [receipt](evidence/HARNESS-25.md)): a script answers `autopilot status`
   and `push window` with no model. Do not run `answer.py on` before your trial (Waits for you).

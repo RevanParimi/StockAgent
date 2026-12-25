@@ -42,6 +42,7 @@ with the tests and the accepted limits: `devops-product/harness-31/out/HARNESS-3
 The running runner started before the merge. No `suite start` from 23:20 to 06:20 IST; run `autopilot.sh suite status`
 before any test. A restart (`autopilot.sh stop`, then `start`) switches on the push beside a phase. Not yet seen: a
 phase's suite outliving its phase window, and a push beside a phase.
+**Over since 24 Dec 22:25 IST** (read 25 Dec): a start took over the waiting runner, which loads the script afresh (`exec`); again 25 Dec 11:52.
 
 ## HARNESS-36 stage 0 figures
 - **Minutes to settle this merge:** about 45 (08:41 to about 09:25 IST): 27 the harness set, 11 the packet, 5 the check.

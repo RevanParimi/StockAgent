@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "FIX-073",
-  "next_task": "FIX-073",
-  "next_phase": "PAPER-3 planting runs (restarted 25 Dec 14:53, 12 of 60): look 26 Dec 07:30. From 25 Dec 20:30 IST, proof, guards and suite of FIX-073 to 086 in that order (resume files), then a fresh review of each. By day, build FIX-087 to 090 in file order. Then PR-025, 024, 021, 026, 023, 022, SA-028. After a code push: SA-037-W1 step 3. Reads: SA-041-W1 (c) from 26 Dec 07:30; FIX-014-W1 after the 26 Dec 12:30 run and FIX-067-W1, by 27 Dec. EFF-50 waits for PAPER-3. While the planting runs, suites run 20:30-06:20.",
+  "active_task": "FIX-087",
+  "next_task": "FIX-087",
+  "next_phase": "FIX-073's suite runs since 25 Dec 21:06: when its done_file is there, take it up first (resume file), then a fresh review. FIX-074's proof, guards and suite from 22:00; then 075 to 086 in that order, suites until 06:20. While a suite runs, build FIX-087 to 090 without tests. Then PR-025, 024, 021, 026, 023, 022, SA-028. PAPER-3 (planting): look 26 Dec 07:30; EFF-50 waits for it. After a code push: SA-037-W1 step 3. Reads: SA-041-W1 (c) from 26 Dec 07:30; FIX-014-W1 after the 26 Dec 12:30 run and FIX-067-W1, by 27 Dec.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -6656,7 +6656,7 @@
       "status": "in_progress",
       "waits_for_run": {
         "done_file": "/home/coder/project/autopilot/runs/suite/3d4f626688b4cbfebdaaea268e0ed00d3d105fc6.done",
-        "look_at": "2026-12-25 20:30"
+        "look_at": "2026-12-25 22:51"
       },
       "origin": "B-314 findings 14 and 15; the owner's inbox, 25 Dec 2026 (autopilot 1225-1152-p1).",
       "depends_on": [],
@@ -6681,7 +6681,7 @@
       "status": "in_progress",
       "waits_for_run": {
         "done_file": "/home/coder/project/autopilot/runs/suite/79b360bafb734835b9344e190af402e1bfb27ce5.done",
-        "look_at": "2026-12-25 22:30"
+        "look_at": "2026-12-25 22:00"
       },
       "origin": "B-314 finding 16; the owner's inbox, 25 Dec 2026 (autopilot 1225-1152-p1).",
       "depends_on": [],
@@ -7527,6 +7527,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-25", "event": "FIX-073 PROVEN, suite started (autopilot 1225-2009-p26, Opus 5.6): proof (fails without the fix, 103 pass with it) and seven guards pass on 3d4f6266; the resume guard fails on the branch only, whose records are older than the resume file (its test passes there); the whole diff read again, no fault. Full suite in the clean copy since 21:06. The runner has HARNESS-31's code since 24 Dec 22:25, so suites may start at night."},
     {"date": "2026-12-25", "event": "FIX-086 BUILT and self-reviewed (autopilot 1225-1950-p25, Opus 5.6) on story/FIX-086 (188c8d63, from story/FIX-079): a hand sale, an add or a CSV row without a price books the close of the newest closed session, or is refused with the hour to try again; an older close only when that session's daily file is on disk. 39 tests, 18 planted faults caught, the hand-trade test files at four clocks. Production: one hand sale in all, rightly priced. Proof, guards, suite and fresh review owed; B-373."},
     {"date": "2026-12-25", "event": "FIX-086 DESIGNED, tests written and seen failing, no code yet (autopilot 1225-1941-p24, Opus 5.6; stopped at the context budget): a hand sale or an add without a price books the newest closed session's own close or is refused. Wider than the card: the old price is booked after 15:30 too, until NSE lists the day, and by the CSV import."},
     {"date": "2026-12-25", "event": "FIX-085 BUILT and self-reviewed (autopilot 1225-1912-p23, Opus 5.6) on story/FIX-085 (df94d89a, from main): an imported row's sector is filed as Add holding files it (lowercase, a blank from the registry, a text that cannot be a key refused), so the sector cap counts it and its forecasts are read. Production: 44 holdings, none imported, every sector in lowercase, nothing to repair. Page builds, proof, guards and full suite owed in the queue's turn, then a fresh review. B-372 filed."},

@@ -30,6 +30,18 @@ class AppliedCorpAction(BaseModel):
     applied_on: str                # ISO date the sync applied it
 
 
+def _iso_day(day: str) -> str:
+    """`day` as YYYY-MM-DD, so that two days compare as text. ValueError when unreadable."""
+    return date.fromisoformat(str(day).strip()[:10]).isoformat()
+
+
+class Lot(BaseModel):
+    """FIX-077: shares of a holding that were bought on another day than its
+    `buy_date`: what is left of them, counted as the holding counts now."""
+    buy_date: str                  # ISO date
+    adj_qty: float
+
+
 class Holding(BaseModel):
     symbol: str
     sector: str
@@ -45,6 +57,75 @@ class Holding(BaseModel):
     max_loss_pct: float | None = None
     dividends_received: float = 0.0     # total ₹ credited (adj_qty × dps at each ex-date)
     applied_actions: list[AppliedCorpAction] = Field(default_factory=list)
+    # FIX-077: the purchases merged in on other days. `adj_qty` counts them too; the
+    # rest of it was bought on `buy_date`.
+    lots: list[Lot] = Field(default_factory=list)
+
+    @property
+    def first_bought(self) -> str:
+        """The earliest day any purchase in this holding was made."""
+        return min([_iso_day(self.buy_date), *(lot.buy_date for lot in self.lots)])
+
+    def shares_before(self, ex_date: str) -> float:
+        """How many of the shares were bought before `ex_date`, so take part in an
+        action that goes ex that day."""
+        if _iso_day(self.buy_date) >= ex_date:
+            return sum(lot.adj_qty for lot in self.lots if lot.buy_date < ex_date)
+        return self.adj_qty - sum(lot.adj_qty for lot in self.lots if lot.buy_date >= ex_date)
+
+    def multiply(self, ratio: float, ex_date: str) -> None:
+        """A bonus or a split: `ratio` shares for each one bought before `ex_date`.
+        The total cost does not change. Example: 10 bought at 1,000 before a 1:1
+        bonus and 10 at 520 on its ex-date are 30 shares at 506.67."""
+        held, old = self.adj_qty, self.shares_before(ex_date)
+        self.adj_qty = held - old + old * ratio
+        self.adj_avg_price /= self.adj_qty / held if held > 0 else ratio
+        for lot in self.lots:
+            if lot.buy_date < ex_date:
+                lot.adj_qty *= ratio
+
+    def add_lot(self, bought: "Holding") -> None:
+        """FIX-077: merge another purchase of the stock, at the weighted average cost,
+        raw and adjusted. `bought` is as bought on its own day: each bonus and split
+        this holding has applied that went ex after that day is applied to it first
+        (it is changed in place). One found later reaches it by its day, kept in
+        `lots`. ValueError when a day cannot be read."""
+        day, first = _iso_day(bought.buy_date), _iso_day(self.buy_date)
+        for a in self.applied_actions:
+            if a.kind in ("bonus", "split") and a.ratio > 0:
+                bought.multiply(a.ratio, a.ex_date)
+        total, raw = self.adj_qty + bought.adj_qty, self.qty + bought.qty
+        if total <= 0:
+            raise ValueError(f"adjusted quantity must be positive after merge: {self.symbol}")
+        self.adj_avg_price = (self.adj_avg_price * self.adj_qty
+                              + bought.adj_avg_price * bought.adj_qty) / total
+        # The raw fields track the money put in (entry history).
+        self.avg_buy_price = (self.avg_buy_price * self.qty
+                              + bought.avg_buy_price * bought.qty) / raw
+        self.adj_qty, self.qty = total, raw
+        if day == first:
+            return
+        same = next((lot for lot in self.lots if lot.buy_date == day), None)
+        if same is not None:
+            same.adj_qty += bought.adj_qty
+        else:
+            self.lots.append(Lot(buy_date=day, adj_qty=bought.adj_qty))
+
+    def _take_from_lots(self, qty: float) -> None:
+        """`qty` shares are sold: the oldest purchase first, as the tax estimate
+        counts a sale (core/portfolio/costs.py). Call it before `adj_qty` changes."""
+        if not self.lots:
+            return
+        rest = max(0.0, self.adj_qty - sum(lot.adj_qty for lot in self.lots))
+        first = Lot(buy_date=_iso_day(self.buy_date), adj_qty=rest)
+        left = []
+        for lot in sorted([first, *self.lots], key=lambda x: x.buy_date):
+            gone = min(lot.adj_qty, qty)
+            qty -= gone
+            kept = round(lot.adj_qty - gone, 6)
+            if lot is not first and kept > 0:
+                left.append(Lot(buy_date=lot.buy_date, adj_qty=kept))
+        self.lots = left
 
     def unrealised_pnl_pct(self, close: float) -> float:
         """P&L % vs adjusted cost, dividend-inclusive so HOLD/TRIM scoring
@@ -72,6 +153,7 @@ class Holding(BaseModel):
         realized = (price - self.adj_avg_price) * sell_qty \
             + self.dividends_received * fraction
         self.dividends_received = round(self.dividends_received * (1 - fraction), 2)
+        self._take_from_lots(sell_qty)
         self.adj_qty = round(self.adj_qty - sell_qty, 6)
         return round(realized, 2)
 

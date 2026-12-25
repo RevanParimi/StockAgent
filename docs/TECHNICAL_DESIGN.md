@@ -2365,6 +2365,23 @@ per share. The raw quantity and buy price never change.
 - **Limit:** while a row is unread, the price moves and the holding does not,
   so the price-path stop can fire on a fall the row caused (a split in wording
   never seen before). The warning names it; nothing holds the stop for it.
+- **A holding bought on several days (FIX-077).** A bonus, a split or a dividend
+  reaches only the shares bought before its ex-date. A manual add, a CSV row, a
+  top-up and the index's units all merge through `Holding.add_lot`: the merged
+  lot first gets each bonus and split the holding has already applied that went
+  ex after the lot's own day, and `lots` keeps how many shares were bought on
+  each day other than `buy_date`, for an action read later. A sale takes the
+  oldest shares first, as the tax estimate does. The average cost stays one
+  figure for the holding.
+  **Example:** 10 shares held since 1 Sep at ₹600; 10 bought on 1 Jun at ₹1,000
+  are added; a 1:1 bonus went ex on 1 Aug. The holding is 10 + 20 = 30 shares
+  that cost ₹16,000, so ₹600 reads +12.5%, not −25%. 10 more bought on 1 Aug,
+  before the sync has read the bonus, stay 10.
+- **The ledger row of such a lot** counts the shares it became at the price that
+  makes (20 at ₹520 for 10 at ₹1,040), with the same rupees, because
+  `holding_qty_after` and every reader of it count the holding's shares now; the
+  note keeps what was typed. **Not covered:** a dividend the holding was paid
+  before an older lot was added is not paid on that lot (BACKLOG B-364).
 
 **Identity hold.** A holding is held outright, EXIT and TRIM included, with
 the note `IDENTITY`, in two cases:

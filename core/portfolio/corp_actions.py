@@ -14,10 +14,14 @@ a sold stock, with the rows no ratio converts (`basis_changes`).
 
 FIX-017: the sync applies only the ratios that record reads in full, so the
 sync and the grading read every row alike, and asks NSE under its own code.
+
+FIX-077: an action reaches only the shares bought before its ex-date, also
+when the holding was bought on several days (`Holding.lots`).
 """
 from __future__ import annotations
 
 import logging
+import math
 import re
 from dataclasses import dataclass
 from datetime import date, datetime
@@ -288,7 +292,9 @@ def action_record(rows: list[dict], symbol: str) -> ActionRecord:
 def apply_actions_to_holding(
     holding: Holding, actions: list[AppliedCorpAction | None], today: date
 ) -> tuple[int, list[tuple[AppliedCorpAction, float]]]:
-    """Apply every unapplied action with buy_date < ex_date <= today.
+    """Apply every unapplied action with buy_date < ex_date <= today, or with an
+    ex-date after the day an older lot merged into the holding was bought, to
+    the shares bought before it (FIX-077).
     Mutates the holding in place. Returns (number applied, dividend events)
     where each dividend event is (action, cash credit) — the caller books the
     credit to cash and the transactions ledger (AUD-045)."""
@@ -304,7 +310,8 @@ def apply_actions_to_holding(
         if action.key in applied_keys:
             continue
         ex = date.fromisoformat(action.ex_date)
-        if ex <= date.fromisoformat(holding.buy_date) or ex > today:
+        shares = holding.shares_before(action.ex_date)
+        if ex > today or (ex <= date.fromisoformat(holding.buy_date) and shares <= 0):
             continue
         if action.kind in ("bonus", "split") and (action.ex_date, action.kind) in applied_steps:
             logger.info("[corp_actions] %s: the %s ex %s is already applied under another row; "
@@ -313,10 +320,14 @@ def apply_actions_to_holding(
             continue
         if action.kind in ("bonus", "split") and action.ratio > 0:
             applied_steps.add((action.ex_date, action.kind))
-            holding.adj_avg_price = holding.adj_avg_price / action.ratio
-            holding.adj_qty = holding.adj_qty * action.ratio
+            holding.multiply(action.ratio, action.ex_date)
         elif action.kind == "dividend":
-            credit = holding.adj_qty * action.dividend_per_share
+            # Paid on the shares as they were counted that day: before a bonus
+            # that went ex later and is already applied.
+            since = math.prod(a.ratio for a in holding.applied_actions
+                              if a.kind in ("bonus", "split") and a.ratio > 0
+                              and a.ex_date > action.ex_date)
+            credit = shares / since * action.dividend_per_share
             holding.dividends_received += credit
             div_events.append((action, round(credit, 2)))
         holding.applied_actions.append(action)
@@ -343,7 +354,7 @@ def sync_reading(holding: Holding, rows: list[dict], record: ActionRecord,
     split with no face values), and a day with two ratios of one kind.
     Named, never reversed: a bonus or split the holding applied under an
     earlier reading that NSE's list, reaching back to it, no longer gives."""
-    buy, last = str(holding.buy_date)[:10], today.isoformat()
+    buy, last = holding.first_bought, today.isoformat()
     by_step: dict[tuple[str, str], list[AppliedCorpAction]] = {}
     for a in record.actions:
         by_step.setdefault((a.ex_date, a.kind), []).append(a)

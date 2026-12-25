@@ -201,6 +201,9 @@ chapters:
       - q: A bonus is applied. What happens to the raw quantity and price?
         a: Nothing. Only the adjusted quantity and cost change, and the raw ones stay as the record of what was paid.
         source: "corp_actions.py::apply_actions_to_holding"
+      - q: Ten shares were bought before a 1:1 bonus and ten on its ex-date. How many are held after it?
+        a: Thirty. Only the shares bought before the ex-date are doubled, because the holding remembers how many were bought on each other day.
+        source: "corp_actions.py::apply_actions_to_holding"
       - q: The daily reconcile finds a cash gap. Does it repair it?
         a: No. It logs the drift, alerts the owner, and leaves the books as they are.
         source: "reconcile.py::reconcile"

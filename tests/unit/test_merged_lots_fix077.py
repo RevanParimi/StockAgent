@@ -362,8 +362,10 @@ def test_property_any_order_of_buys_sales_and_reads_gives_each_share_its_own_his
     start, differ = date(2026, 1, 1), 0
     for seed in range(300):
         rng = random.Random(seed)
-        def day():
+
+        def day(rng=rng):
             return (start + timedelta(days=rng.randint(0, 60))).isoformat()
+
         exes = rng.sample(range(61), rng.randint(1, 3))
         steps = [("read", AppliedCorpAction(
             key=f"k{i}", ex_date=(start + timedelta(days=ex)).isoformat(),
@@ -383,12 +385,15 @@ def test_property_any_order_of_buys_sales_and_reads_gives_each_share_its_own_his
             if what == "buy":
                 ap._buy_into_holding(book, "ACME", "automobile", x[1], x[2], x[0])
                 oracle.buy(*x)
+                # Tomorrow's sync, before any rule reads the holding: an action that went ex
+                # before anything held was bought is the older lot's from then on.
+                ca.apply_actions_to_holding(held, list(seen), TODAY)
             elif what == "sell":
                 sold = round(held.adj_qty * x, 4)
                 held.sell(sold, 100.0)
                 oracle.sell(sold)
             else:
-                seen.append(x)                  # NSE's list holds every earlier action too
+                seen.append(x)                  # NSE's list holds the earlier ones too
                 ca.apply_actions_to_holding(held, list(seen), TODAY)
                 oracle.learn(x)
             shares, cost = oracle.total()

@@ -7,6 +7,12 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 25 Dec 2026, evening, to make room (PR-032 was accepted on 24 Dec)
+
+- **PR-032 done: industry lenses on in the code** (24 Dec 23:19, light; [receipt](evidence/PR-032-implementation.md), "Switched on"),
+  at your word. Live since 25 Dec 02:20, before Saturday's run. The bench did not measure the model's own
+  conviction, which sets the 0.55 buy floor: `PR-032-W1` (27 Dec on) reads it. Back: `lenses.enabled: false`.
+
 ## Moved 25 Dec 2026, to make room (PR-044 was accepted on 23 Dec)
 
 - **PR-044 accepted** (23 Dec, `1223-1233-p8`; [review](evidence/PR-044-review.md)), merged as `4d387976`: from Sat 26 Dec half

@@ -8,9 +8,6 @@
   both by 27 Dec. Filed: B-357 to B-360.
 - **SA-041 rolled out** (25 Dec 10:40; [receipt](evidence/SA-041-implementation.md), "Rollout"): `. ~/.ops_env; python
   scripts/ops/fetch_status.py` reads production's status (AMBER at 10:55). Left of `SA-041-W1`: the 06:30 ping on 26 Dec.
-- **PR-032 done: industry lenses on in the code** (24 Dec 23:19, light; [receipt](evidence/PR-032-implementation.md), "Switched on"),
-  at your word. Live since 25 Dec 02:20, before Saturday's run. The bench did not measure the model's own
-  conviction, which sets the 0.55 buy floor: `PR-032-W1` (27 Dec on) reads it. Back: `lenses.enabled: false`.
 - **CLEAN-003 step B's light half done** (25 Dec 01:15; [receipt](evidence/CLEAN-003-B-implementation.md)): the daily weight
   proposal and the monthly forecast scorecard are off (`rl.learning_diagnostics_enabled: false`); the 1st's mail is the money
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
@@ -27,7 +24,10 @@
   [082](evidence/FIX-082-resume.md) (`8dea7525`),
   [083](evidence/FIX-083-resume.md) (`affa20f6`; B-371).
   **Owed, in that order from 25 Dec 20:30:** proof, guards, full suite, then a fresh review of each.
-- **Next: FIX-084**, not started.
+- **Next: FIX-084**, designed, nothing built (25 Dec 18:48): the [build sheet](evidence/FIX-084.md), [resume](evidence/FIX-084-resume.md).
+  Built on `story/FIX-075`. No buy so far was wrong for it.
+- **Triage of 25 Dec, 17 causes, no new fix:** 4 new guest stocks without a forecast (FIX-072, before its deploy); 3 cut thesis
+  answers and their alert (B-133); 2 of one unreadable miss analysis (B-312); 7 noise: Yahoo gave MCX no price once, and does now.
 - **Seven stories promoted** (25 Dec, the owner: "check if they can be used now"): PR-025, 024, 021, 026, 023, 022, SA-028, in that
   order, after the money fixes. Each only records or measures (`scope_note`); a switch-on keeps its rule.
 - **HARNESS-12 built and pushed** (25 Dec, light; [receipt](evidence/HARNESS-12.md)): the runner records what it does

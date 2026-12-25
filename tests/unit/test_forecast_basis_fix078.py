@@ -147,6 +147,11 @@ def test_the_bonus_is_read_from_nses_list_or_from_the_holding_and_once(signals, 
     assert sig.envelope_direction == "UP"
 
 
+def test_nses_ratio_is_used_when_the_holding_applied_another(signals):
+    _, sig = signals(envelope(980.0), d(8), 500.0, nse((d(4), BONUS)), [applied(d(4), "bonus", 1.5)])
+    assert sig.envelope_direction == "DOWN" and sig.forecast_basis_gap == ""
+
+
 def test_the_crisis_and_the_shock_exits_fire_again(signals):
     """Both need a falling path. In a crisis the holding above is sold; so it is on a shock
     re-forecast of Friday 5 June, 16:45, drawn before a bonus ex Monday 8 June."""
@@ -274,6 +279,23 @@ def test_a_bonus_between_the_close_drawn_from_and_the_run_is_not_guessed(signals
     env = reforecast(envelope(980.0), d(5), at(d(8), 16, 45), 1000.0, 980.0)
     _, sig = signals(env, d(9), 500.0, nse((d(8), BONUS)))
     assert sig.envelope_direction == "FLAT" and "2026-06-08" in sig.forecast_basis_gap
+
+
+def test_a_pre_open_path_drawn_on_the_ex_date_is_not_guessed(signals):
+    """Tuesday 9 June, 08:45, the ex-date: drawn from Monday's close, read that morning."""
+    env = reforecast(envelope(1100.0), d(9), at(d(9), 8, 45), 1000.0, 980.0, "preopen_shock")
+    _, sig = signals(env, d(10), 500.0, nse((d(9), BONUS)))
+    assert sig.envelope_direction == "FLAT" and "2026-06-09" in sig.forecast_basis_gap
+
+
+def test_a_path_drawn_after_a_bonus_is_not_read_for_a_session_before_it():
+    """Drawn from Monday 8 June's close, the ex-date, so in the new shares; Friday 5 June had the
+    old ones. The rows the first run drew are Friday's as they stand."""
+    env = reforecast(envelope(980.0), d(8), at(d(9), 16, 45), 500.0, 490.0)
+    read, gaps = forecast_basis.rows_on(env, d(5), nse((d(8), BONUS)))
+    assert min(gaps) == "2026-06-10" and "2026-06-08" in gaps["2026-06-10"]
+    assert read.get_forecast("2026-06-05").predicted_close == env.get_forecast(
+        "2026-06-05").predicted_close
 
 
 def test_a_path_drawn_again_with_no_time_on_record_is_read_with_care(signals):
@@ -530,6 +552,7 @@ def test_the_stored_list_answers_without_a_request(market_list):
 
 @pytest.mark.parametrize("listed, fetched_on, to", [
     ([(SYMBOL, d(4), BONUS), OTHER], "2026-06-05", None),               # read before the session
+    ([(SYMBOL, d(4), BONUS), OTHER], "2026-06-05", "2026-06-12"),       # the same, asked ahead
     ([(SYMBOL, d(4), BONUS), OTHER], "2026-06-09", "2026-06-05"),       # asked for fewer days
     ([], "2026-06-08", None),                                           # an empty answer, stored
     (None, "", None),                                                   # none stored

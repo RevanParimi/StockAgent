@@ -1489,7 +1489,7 @@ is really the spin-off. The review stops at `identity`.
 A forecast's prices are in rupees a share of the day it was drawn. A bonus or a
 split changes the number of shares, not the company, so each row is divided by
 the ratio of every one that went ex after the close its run was drawn from and
-on or before the session ([`forecast_basis.rows_on`](../core/intelligence/rl/algorithms/forecast_basis.py)).
+on or before the session (`core/intelligence/rl/algorithms/forecast_basis.py::rows_on`).
 The conversion happens on reading; the stored forecast keeps the rupees it was
 issued in, so a decision for a session before the ex-date reads what it read
 then. The daily review converts the row it grades and the rows it looks for the

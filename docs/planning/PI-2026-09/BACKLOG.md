@@ -640,3 +640,8 @@ and worth ₹900 is sold at ₹800, for good, and the screen does not say so; FI
 The autopilot never does this: with no close it leaves the holding alone. Production: one hand sale in all, at a real close.
 **Fix:** refuse it too, with an own way out for a stock that will never have a price again (delisted). **Trigger:** the first
 `sell price failed` line from `portfolio_api` in the logs, or members removing holdings.
+
+**B-374 · low · portfolio · 25 Dec 2026 (FIX-087, by reading the code): a dividend whose amount NSE corrects is credited twice.** The sync
+tells dividends apart by ex-date and amount. If a row of Rs 5 is credited and then reads Rs 6, the holding gets both, ₹11 a share for ₹6;
+the right step is the difference, up or down. Not observed: 4,332 stock-days in two or more saved reads have the same words and amounts.
+**Trigger:** a holding with a credited dividend whose amount NSE no longer lists for that ex-date.

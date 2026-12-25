@@ -62,7 +62,8 @@ def _holding(symbol="AAA", price=500.0, sessions=20, qty=10.0):
 
 def _signals(symbol="AAA", close=500.0, pnl=0.0, **over) -> AdvisorSignals:
     base = dict(symbol=symbol, sector="automobile", close=close, atr_stop_pct=12.0,
-                unrealised_pnl_pct=pnl, holding_age_days=30, forecast_gate="actionable")
+                unrealised_pnl_pct=pnl, holding_age_days=30, forecast_gate="actionable",
+                analysis_score=0.3)                          # `_record`'s final_score
     base.update(over)
     return AdvisorSignals(**base)
 
@@ -381,8 +382,9 @@ def _pipeline_world(monkeypatch, tmp_path, mode):
     events = EventStore(tmp_path / "events")
     events.append_new("DDD", [_event("DDD", direction="positive")])
     monkeypatch.setattr(xs.EvidenceReader, "_event_store", lambda self: events)
-    monkeypatch.setattr(xs.EvidenceReader, "_score_records", lambda self, s: [
-        _record("BBB", "SELL"), _record("AAA", "BUY")])
+    # One score history for the sell rule and for a switch's own score (FIX-074).
+    monkeypatch.setattr("services.data.stores.score_store.ScoreStore.get_records",
+                        lambda self, s, limit=90: [_record("BBB", "SELL"), _record("AAA", "BUY")])
     monkeypatch.setattr("core.discovery.shelf.ShelfStore.load",
                         lambda self: Shelf(ideas=[_idea("AAA", 455.0)]))
     monkeypatch.setattr("core.discovery.candidates.buy_candidates",

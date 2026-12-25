@@ -340,7 +340,7 @@ asked:
     at: M5.2
     q: When does an EXIT become a SWITCH?
     passages:
-      - {text: "When a shelf idea is stronger than the holding by at least the conviction gap, is one of the 5 strongest ideas on the account's buy list, is not already held, sits in a sector that weighs less in the book than the holding's own sector and, when the data gate enforces, as production does (KT section 1), passes it. Otherwise it stays a plain EXIT.", source: "advisor.py::evaluate_switch_candidates · advisor.switch_conviction_gap · KT section 1"}
+      - {text: "When an idea's analysis score is above the holding's own latest usable one by at least the conviction gap (0.15), and the idea is one of the 5 strongest ideas on the account's buy list, is not already held, sits in a sector that weighs less in the book than the holding's own sector and, when the data gate enforces, as production does (KT section 1), passes it. Otherwise it stays a plain EXIT.", source: "advisor.py::evaluate_switch_candidates · exit_shadow.py::holding_score · advisor.switch_conviction_gap · KT section 1"}
   - id: m52-add
     at: M5.2
     q: Why was an ADD not made?

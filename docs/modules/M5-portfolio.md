@@ -102,6 +102,7 @@ A recommended trade can end as no trade. The reason is written in one of four pl
 | An ADD is refused (cooldown) | an INFO line `[autopilot] ADD <sym> skipped: cooldown` (`autopilot.py::_execute_buys`): 16 lines on 12 days in November **[M]**; no ledger row |
 | No ADD is advised (HOLD): the latest analysis is not a BUY by band and model (FIX-055) | the advice row's note `ADD_NEEDS_BUY` and its `top_up_wait`; no ledger row |
 | An ADD is refused by NSE's surveillance report | the digest's holding row, `top_up_skipped` (`digest.py:66`, `:88`); no ledger row, so the cooldown does not start |
+| A sold holding's money moved into no idea (a plain EXIT) | each idea's `reason` in `switch_evaluations.jsonl`: `conviction_gap_too_small` against the holding's own analysis score (`origin_score`), `holding_score_unknown` with no usable analysis of it, a sector not underweight, already held, the data gate |
 | Idle cash was not deployed, or an idea not bought | the digest's `deployment.reasons` (`deployment.py:236`) |
 | A holding has no daily review (the managed list's cap) | the digest row's `not_reviewed` (`autopilot.py::_follow_holdings`) |
 

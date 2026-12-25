@@ -234,6 +234,38 @@ def latest_actionable_verdict(records: Iterable[dict], symbol: str, on: date, bo
     return best
 
 
+def holding_score(symbol: str, on: date,
+                  score_records: Callable[[str], list[dict]] | None = None,
+                  ) -> tuple[float | None, str]:
+    """FIX-074: (the held stock `symbol`'s own analysis score at the review of
+    `on`, "") or (None, why there is none): what a SWITCH sets an idea's
+    conviction against. Both are an analysis's `final_score`.
+
+    It is read from `latest_actionable_verdict`, as the sell rule reads its
+    verdict: the newest analysis with a usable gate, before the session's 15:30
+    close and at most RESEARCH_VERDICT_SESSIONS old. One from before the buy
+    counts too: it sells nothing here. Never raises: a history that cannot be
+    read costs a SWITCH its buy, never the holding its sale. `score_records` is
+    the score history's `get_records`, or a guest book's readers'."""
+    symbol = symbol.strip().upper()
+    try:
+        if score_records is None:
+            from services.data.stores.score_store import ScoreStore
+            score_records = ScoreStore().get_records
+        record = latest_actionable_verdict(score_records(symbol), symbol, on, date.min)
+        if record is None:
+            return None, (f"no usable analysis in the {RESEARCH_VERDICT_SESSIONS} sessions "
+                          f"before the close of {on}")
+        score = float(record.get("final_score"))
+        if not math.isfinite(score):
+            return None, "the latest usable analysis has no score"
+        return score, ""
+    except Exception as exc:
+        logger.warning("[exit_shadow] %s: analysis score unread, no switch destination "
+                       "(non-fatal): %s", symbol, exc)
+        return None, "the analysis score could not be read"
+
+
 def invalidation_for(ideas: Iterable, symbol: str, on: date) -> tuple[float, str, date | None]:
     """(level, source, dive day) from `symbol`'s shelf idea whose latest deep
     dive is the newest decided before `on`'s 15:30 close

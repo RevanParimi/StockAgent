@@ -1785,7 +1785,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 1057,
+   "lines": 1082,
    "owner": "M5.2",
    "path": "core/portfolio/advisor.py"
   },
@@ -1949,7 +1949,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 1271,
+   "lines": 1303,
    "owner": "M5.5",
    "path": "core/portfolio/exit_shadow.py"
   },
@@ -2088,7 +2088,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 768,
+   "lines": 775,
    "owner": "M5.1",
    "path": "core/portfolio/pipeline.py"
   },
@@ -4326,7 +4326,7 @@
   },
   {
    "imports": [],
-   "lines": 312,
+   "lines": 317,
    "owner": "M5",
    "path": "src/backend/shared/schemas/portfolio.py"
   },
@@ -8392,7 +8392,11 @@
        "children": [
         {
          "children": [],
-         "text": "EXIT + a stronger shelf idea in an underweight sector (conviction gap ≥ 0.15,\ngate passes) ─► SWITCH (sell this one, buy that one)"
+         "text": "EXIT + an idea in an underweight sector whose analysis score is ≥ 0.15 above the\nholding's own (gate passes) ─► SWITCH (sell this one, buy that one)"
+        },
+        {
+         "children": [],
+         "text": "no usable analysis of the holding ─► no SWITCH; the sale goes to cash"
         },
         {
          "children": [],
@@ -12348,7 +12352,7 @@
   ]
  },
  "stamp": {
-  "commit": "5a23f509451a2ca9a6c8c1fcfd10e025c125965d",
+  "commit": "79b360bafb734835b9344e190af402e1bfb27ce5",
   "uncommitted_code": true
  },
  "stores": [

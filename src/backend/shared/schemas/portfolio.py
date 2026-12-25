@@ -267,6 +267,11 @@ class SwitchEvaluation(BaseModel):
     origin_close: float
     origin_sector: str = ""
     origin_confidence: float = 0.5
+    # FIX-074: what the candidate's conviction was compared with
+    # (advisor.switch_base): the held stock's own analysis score, or 0.5 when it
+    # had no forecast. None = no usable score (no candidate could be taken), or
+    # written before FIX-074, when it was compared with origin_confidence.
+    origin_score: float | None = None
     origin_verdict: str = ""       # the advisor's verdict for the origin that day
     candidate: str                 # the shelf idea considered
     candidate_close: float

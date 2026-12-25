@@ -98,6 +98,11 @@ class AdvisorSignals(BaseModel):
     sector_weight_pct: float = 0.0
     earnings_in_days: int | None = None    # trading-day distance to next results event
     confidence: float = 0.5                # mean remaining envelope confidence
+    # FIX-074: the holding's own analysis score, the figure an idea's conviction
+    # is, from its latest usable analysis before the close
+    # (exit_shadow.holding_score). None = none read. `confidence` is not it: a
+    # forecast is issued less sure of later days and the daily reviews cut it.
+    analysis_score: float | None = None
     peak_close_since_entry: float | None = None   # max close since buy_date (trailing stop)
     # SA-003: is `close` the review session's own bar? (the pipeline sets these
     # from pricing.session_close; a carried-forward close is not fresh)
@@ -718,6 +723,17 @@ def explain_triggers(triggers) -> str:
     return joined[0].upper() + joined[1:] + "."
 
 
+def switch_base(signals: AdvisorSignals) -> float | None:
+    """FIX-074: the figure an idea's conviction must beat by
+    ADVISOR_SWITCH_CONVICTION_GAP: the holding's own analysis score, or None
+    when it has a forecast but no usable analysis was read (then no idea can be
+    called stronger). With no forecast read it is still `signals.confidence`,
+    its 0.5 default: PR-048's choice 4, the owner's, changes that."""
+    if signals.forecast_gate == NO_FORECAST:
+        return signals.confidence
+    return signals.analysis_score
+
+
 def evaluate_switch_candidates(signals: AdvisorSignals, shelf_ideas,
                                sector_weights: dict,
                                held_symbols: set[str] | None = None,
@@ -727,9 +743,14 @@ def evaluate_switch_candidates(signals: AdvisorSignals, shelf_ideas,
     record of how each candidate was judged.
 
     SWITCH (spec §5.2): EXIT already fired AND an active shelf idea beats the
-    holding's mean remaining envelope confidence by >= ADVISOR_SWITCH_CONVICTION_GAP,
+    holding's own analysis score by >= ADVISOR_SWITCH_CONVICTION_GAP,
     in a sector strictly UNDERWEIGHT vs the exiting holding's sector. With no
     sector-weight context every idea fails the underweight check (conservative).
+
+    FIX-074: both sides of the gap are analysis scores (`switch_base`). Against
+    the forecast's confidence an idea of the same score won: both 0.72, a new
+    forecast reads about 0.55. A holding whose score is not known has no
+    destination (reason "holding_score_unknown"): its sale goes to cash.
 
     A symbol already in the portfolio is never a destination: buying more of
     what you hold is a top-up, not a rotation, and the underweight-sector test
@@ -750,6 +771,7 @@ def evaluate_switch_candidates(signals: AdvisorSignals, shelf_ideas,
     qualified but for the data gate".
     """
     own_weight = sector_weights.get(signals.sector, 0.0)
+    own_score = switch_base(signals)
     excluded = set(held_symbols or ()) | {signals.symbol}
     active = sorted((i for i in (shelf_ideas or [])
                      if getattr(i, "status", "active") == "active"),
@@ -763,7 +785,10 @@ def evaluate_switch_candidates(signals: AdvisorSignals, shelf_ideas,
             reason = "already_held"
         elif sector_weights.get(idea.sector, 0.0) >= own_weight:
             reason = "sector_not_underweight"
-        elif idea.conviction - signals.confidence < settings.ADVISOR_SWITCH_CONVICTION_GAP:
+        elif own_score is None:
+            reason = "holding_score_unknown"
+        # rounded: 0.70 - 0.55 is 0.1499999999999999, and a gap of 0.15 is enough
+        elif round(idea.conviction - own_score, 6) < settings.ADVISOR_SWITCH_CONVICTION_GAP:
             reason = "conviction_gap_too_small"
         elif idea.symbol in (blocked or {}):
             reason = "data_gate"

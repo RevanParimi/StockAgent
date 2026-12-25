@@ -400,7 +400,7 @@ def regime_unavailable_plain(sentence: str) -> str:
 
 
 # The order notes are told in, when a holding has several.
-NOTE_ORDER = ("IDENTITY", "WAIT_FOR_LTCG", "REGIME_UNAVAILABLE", "DATA_GATE",
+NOTE_ORDER = ("IDENTITY", "ALREADY_TRIMMED", "WAIT_FOR_LTCG", "REGIME_UNAVAILABLE", "DATA_GATE",
               "ADD_NEEDS_BUY", "ENVELOPE_AFTER_CLOSE", "EARNINGS_GAP_PROTECTION", "POSITION_LARGE",
               "SECTOR_CONCENTRATION_HIGH")
 
@@ -409,7 +409,7 @@ def note_sentence(code: str, facts: dict) -> str:
     """One annotation on a holding as one plain sentence, "" for one we do not
     tell. `facts`: manual (a portfolio with no cash on record, SA-050 R4: it
     is told its weight among its holdings, and nothing about buying),
-    position_cap, sector_cap, regime_unavailable."""
+    position_cap, sector_cap, regime_unavailable, trimmed_on."""
     manual = bool(facts.get("manual"))
     pos, sec = facts.get("position_cap"), facts.get("sector_cap")
     cap = f"{pos:g}%" if pos else "our limit"
@@ -423,6 +423,10 @@ def note_sentence(code: str, facts: dict) -> str:
             return f"Its sector is over {sector_cap} of your holdings."
         return (f"Its sector is over {sector_cap} of your whole portfolio, so no more of "
                 "that sector will be bought.")
+    if code == "ALREADY_TRIMMED":         # FIX-073
+        on = f" on {day(facts['trimmed_on'])}" if facts.get("trimmed_on") else ""
+        return (f"We already sold part of it{on}, and that reason has not gone away since, "
+                "so no more is sold for it.")
     if code == "WAIT_FOR_LTCG":
         return ("We would normally take some profit now, but waiting a little longer means "
                 "the gain is taxed at the lower long-term rate.")
@@ -522,6 +526,8 @@ def holding_parts(symbol: str, verdict: str, *, triggers=(), notes=(),
         elif "WAIT_FOR_LTCG" in (notes or []):
             # A profit-taking rule did fire; the tax note below says why it waits.
             body = "a reason to take some profit has appeared"
+        elif "ALREADY_TRIMMED" in (notes or []):
+            body = "the reason we took some profit is still there"
         else:
             body = "none of our selling rules has been met"
             if stop and facts.get("close") and facts["close"] > stop:

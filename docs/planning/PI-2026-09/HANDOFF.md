@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-25 (FIX-073 waits for tonight's suite; next FIX-074)
+# Current handoff - 2026-12-25 (FIX-073 accepted; FIX-074 to 090 wait for checks)
 
 ## Now
 
@@ -6,39 +6,47 @@
   that holds code, `railway deployment list` must show its last commit deployed; if not, empty the paths and redeploy.
 - **Watches, 25 Dec:** 32 passed today, 43 open. Due: `FIX-014-W1` (after the 26 Dec 12:30 run), `FIX-067-W1` (a, c),
   both by 27 Dec. Filed: B-357 to B-360.
-- **PR-038 closed, "no benefit"** (25 Dec; [receipt](evidence/PR-038.md), phase 4): the 2% entry band stays. In the paper
-  lane the BUY dives trail the NIFTY 50 by 14 points over 30 sessions even inside the band (26 buys).
 - **SA-041 rolled out** (25 Dec 10:40; [receipt](evidence/SA-041-implementation.md), "Rollout"): `. ~/.ops_env; python
   scripts/ops/fetch_status.py` reads production's status (AMBER at 10:55). Left of `SA-041-W1`: the 06:30 ping on 26 Dec.
-- **PR-032 done: industry lenses on in the code** (24 Dec 23:19, light; [receipt](evidence/PR-032-implementation.md), "Switched on"),
-  at your word. Live since 25 Dec 02:20, before Saturday's run. The bench did not measure the model's own
-  conviction, which sets the 0.55 buy floor: `PR-032-W1` (27 Dec on) reads it. Back: `lenses.enabled: false`.
 - **CLEAN-003 step B's light half done** (25 Dec 01:15; [receipt](evidence/CLEAN-003-B-implementation.md)): the daily weight
   proposal and the monthly forecast scorecard are off (`rl.learning_diagnostics_enabled: false`); the 1st's mail is the money
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
-- **Money fixes filed** (25 Dec): B-314's 21 findings all hold by reading the code; FIX-073 to 090, first in the queue.
-- **FIX-073 in progress** ([receipt](evidence/FIX-073.md), [resume](evidence/FIX-073-resume.md)): built and self-reviewed on
-  `story/FIX-073` (`3d4f6266`). Proof, guards and full suite owed **from 25 Dec 20:30**, then a fresh review. Filed: B-361.
+- **FIX-073 accepted** (25 Dec, [review](evidence/FIX-073-review.md)), merged as `c29acd64`: a TRIM sells once for one reason. Goes out with
+  the next push. Watch `FIX-073-W1`. Its suite peaked at 2,387 MB of the guard's 2,400: a stop there is not the story's fault.
+- **B-314's other money fixes, FIX-074 to 090, go first. All are built**, each on `story/<ID>`; resume files:
+  [074](evidence/FIX-074-resume.md) (`79b360ba`),
+  [075](evidence/FIX-075-resume.md) (`c22b7ec6`; B-362),
+  [076](evidence/FIX-076-resume.md) (`d9504042`; B-363; live by 20 Jan),
+  [077](evidence/FIX-077-resume.md) (`68795c5d`; B-364),
+  [078](evidence/FIX-078-resume.md) (`7f3e8850`; B-366),
+  [079](evidence/FIX-079-resume.md) (`460cf3ce`, on 075),
+  [080](evidence/FIX-080-resume.md) (`74c917b3`, on 079; B-368),
+  [081](evidence/FIX-081-resume.md) (`4ac33ecf`; B-369, B-370),
+  [082](evidence/FIX-082-resume.md) (`8dea7525`),
+  [083](evidence/FIX-083-resume.md) (`affa20f6`; B-371),
+  [084](evidence/FIX-084-resume.md) (`855295ad`, on 075),
+  [085](evidence/FIX-085-resume.md) (`df94d89a`; B-372),
+  [086](evidence/FIX-086-resume.md) (`188c8d63`, on 079; B-373),
+  [087](evidence/FIX-087-resume.md) (`96504f4b`, on 079; B-374; **its tests never ran**),
+  [088](evidence/FIX-088-resume.md) (`b755d5af`, light; **tests never ran**),
+  [089](evidence/FIX-089-resume.md) (`1c95d6ef`, light; B-375; **tests never ran**), [090](evidence/FIX-090-resume.md) (`6b433e89`; **same**).
+  **Owed, in that order:** 074 to 090: merge main in (it holds FIX-073's code), proof, guards and suite; then a fresh review of each but 088, 089.
+- **Next:** the tests of 087, 089, 090; FIX-074's checks; beside a suite, build PR-025.
+- **Triage of 25 Dec, 17 causes, no new fix:** 4 new guest stocks without a forecast (FIX-072, before its deploy); 3 cut thesis
+  answers and their alert (B-133); 2 of one unreadable miss analysis (B-312); 7 noise: Yahoo gave MCX no price once, and does now.
 - **Seven stories promoted** (25 Dec, the owner: "check if they can be used now"): PR-025, 024, 021, 026, 023, 022, SA-028, in that
-  order, after the money fixes below. Each only records or measures (`scope_note`); a switch-on keeps its rule.
+  order, after the money fixes. Each only records or measures (`scope_note`); a switch-on keeps its rule.
 - **HARNESS-12 built and pushed** (25 Dec, light; [receipt](evidence/HARNESS-12.md)): the runner records what it does
   and `decide.py` answers beside it (agent-harness `92520d1`). Waits for five nights, from the runner's next start.
-- **PAPER-3 in progress** (24 Dec; [receipt](evidence/PAPER-3.md), [resume](evidence/PAPER-3-resume.md)): the main run's
-  planting runs alone in tmux `-L replay` `plant` (06:20-23:00 IST, account a). 7 of 60 survivors on 25 Dec; look **26 Dec 07:30**.
-  It holds the suite lock. **Before a suite or a browser:** `touch paper/experiment/planting.pause`,
+- **PAPER-3 in progress** ([receipt](evidence/PAPER-3.md), [resume](evidence/PAPER-3-resume.md)): planting restarted 25 Dec
+  14:53, at 12 of 60; three checks stopped by other work's memory are run again (amendment 3 draft says so).
+  Running, it holds the suite lock. **Before a suite, a browser or a page build** (one check was lost to them, 25 Dec 15:53): `touch paper/experiment/planting.pause`,
   wait for the lock, and remove the file after. Until it ends, a story's suite runs 20:30-06:20 where it can wait (your order).
-- **HARNESS-31 is in** (24 Dec; [receipt](evidence/HARNESS-31.md)): `autopilot.sh suite start|result` tests a commit in a
-  clean copy. **Until the autopilot is restarted** no `suite start` from 23:20 to 06:20, and `suite status` before a test.
-- **HARNESS-34 done** (24 Dec, light; [receipt](evidence/HARNESS-34.md)): main is pushed when no job runs or is due in
-  40 minutes (`scripts/ci/push_window.py`). The runner uses it **from its next start**; until then 00:10-06:20. Watch
-  `HARNESS-34-W1`.
 - **HARNESS-25 done, switched off** (24 Dec, light; [receipt](evidence/HARNESS-25.md)): a script answers `autopilot status`
   and `push window` with no model. Do not run `answer.py on` before your trial (Waits for you).
 - **Pushed 25 Dec 02:03** up to `faf433b` (37 commits; deployed, CI green).
 - **PR-028 accepted** (a loss limit for the whole book, **off**; watches `PR-028-W1` 27 Dec, `PR-028-R1` 8 weeks; before you
   switch it on: a stopped book's idle cash still goes into the index fund).
-- **PR-044 accepted** (23 Dec, `1223-1233-p8`; [review](evidence/PR-044-review.md)), merged as `4d387976`: from Sat 26 Dec half
-  the deep dives also read Exa's excerpts, half do not. Watches `PR-044-W1` (26 Dec), `PR-044-R1` (1 Mar: does it help?).
 - **PAPER-2 done** (23 Dec, [receipt](evidence/PAPER-2.md)); **amendment 2 is on OSF** (yours, approved 23 Dec 12:03 IST), so
   PAPER-3's main reviews wait for amendment 3 (the key's hash); ends **11 Jan**.
   [PAPER-4](evidence/PAPER-4.md)'s draft waits for your read.
@@ -47,7 +55,7 @@
 - **Box alert, 24 Dec 04:01 IST:** `TASK_LIMIT` at 704 tasks, no single runaway command to end (second sessions were
   running); report `autopilot/taskguard/incidents/20261224-040104-TASK_LIMIT.txt`. HARNESS-35 part A.
 - **Your review ideas** (buys and sells, 22 Dec) are BACKLOG B-318 to B-325: no story until you pick one (after the paper).
-- **B-285 still open:** your book's first open after a deploy took 11.3 s on 18 Dec, with the fix live.
+- **B-285 open:** your book's first open after a deploy took 11.3 s (18 Dec).
 - **EFF-50 planned again (part 10;** [resume](evidence/EFF-50-resume.md)**):** 39 runs left, about $343 (estimate), stop $1,029. The driver
   stopped at account a's limit (18 Dec 20:17 IST); tmux `bench-starter` (`-L replay`) starts it again after 23:10 and tonight's
   push (or once the runner is gone), `next --max 6`. No suite, no push beside it; the next phase reads `bench-runs/results.jsonl`.

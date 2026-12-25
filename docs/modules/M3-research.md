@@ -39,9 +39,10 @@ written by different things, and each decides something else.
 
 **How `final_score` reaches a holding** **[C]**: each forecast day's confidence is the score times a decay, less a
 band penalty (`price_interpolator.py:299`), so the score sets how far confidence falls over the days
-that remain. For a holding up 25% or more, a fall of 0.05 or more fires TRIM (`advisor.py`, the
-TRIM block), and top-ups are taken in order of confidence (`autopilot.py:404`). How often this has
-decided a trim was not measured.
+that remain. That slope is not itself a reason to sell: for a holding up 25% or more, TRIM fires when
+the daily reviews have cut the days still ahead by 0.05 or more on average since they were issued
+(`advisor.py::decide`). Top-ups are taken in order of confidence (`autopilot.py::_execute_buys`). No
+TRIM has sold in production (read 25 Dec 2026).
 
 **30 days at a glance [M]:** 770 analyses: generic 267, banking 166, automobile 130, IT 114,
 renewable 93. Each made one analyst call and one aggregator call, both on

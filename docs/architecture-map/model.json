@@ -1785,7 +1785,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 1038,
+   "lines": 1082,
    "owner": "M5.2",
    "path": "core/portfolio/advisor.py"
   },
@@ -1810,7 +1810,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 982,
+   "lines": 1006,
    "owner": "M5.3",
    "path": "core/portfolio/autopilot.py"
   },
@@ -1965,7 +1965,7 @@
     "services/clients/llm_client.py",
     "services/data/stores/score_store.py"
    ],
-   "lines": 851,
+   "lines": 852,
    "owner": "M5.8",
    "path": "core/portfolio/explain.py"
   },
@@ -1989,7 +1989,7 @@
     "src/backend/shared/data/instruments.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 298,
+   "lines": 299,
    "owner": "M5.6",
    "path": "core/portfolio/identity_reconcile.py"
   },
@@ -2020,7 +2020,7 @@
     "services/clients/llm_client.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 154,
+   "lines": 155,
    "owner": "M5.2",
    "path": "core/portfolio/narrator.py"
   },
@@ -2099,7 +2099,7 @@
     "core/portfolio/cases.py",
     "core/portfolio/sizing.py"
    ],
-   "lines": 630,
+   "lines": 636,
    "owner": "M5.8",
    "path": "core/portfolio/plain_words.py"
   },
@@ -4326,7 +4326,7 @@
   },
   {
    "imports": [],
-   "lines": 304,
+   "lines": 317,
    "owner": "M5",
    "path": "src/backend/shared/schemas/portfolio.py"
   },
@@ -8323,7 +8323,7 @@
          "children": [
           {
            "children": [],
-           "text": "confidence has fallen by ≥ 0.05, or"
+           "text": "the rows ahead were cut by ≥ 0.05 on average since issued, or"
           },
           {
            "children": [],
@@ -8400,6 +8400,10 @@
         },
         {
          "children": [],
+         "text": "TRIM already sold for a reason that has not gone away since ─► HOLD\n(ALREADY_TRIMMED)"
+        },
+        {
+         "children": [],
          "text": "TRIM in months 10–12 with the thesis intact ─► HOLD (WAIT_FOR_LTCG)"
         },
         {
@@ -8452,7 +8456,7 @@
          "children": [
           {
            "children": [],
-           "text": "1 SELLS: EXIT (all), SWITCH sell leg (all), TRIM (25%), in symbol order"
+           "text": "1 SELLS: EXIT (all), SWITCH sell leg (all), TRIM (25%), in symbol order;\none TRIM until a review finds no reason to trim (Holding.trimmed_on)"
           },
           {
            "children": [],
@@ -12348,7 +12352,7 @@
   ]
  },
  "stamp": {
-  "commit": "deca9b43e229ce89d8a2e863b4a22998b66e269b",
+  "commit": "79b360bafb734835b9344e190af402e1bfb27ce5",
   "uncommitted_code": true
  },
  "stores": [

@@ -78,7 +78,7 @@ submodules:
           trailing_stop_breach ...... was up ≥ 10%, then fell ≥ stop% from its peak
           ! yes ─► verdict EXIT
         > ? else TRIM if P/L ≥ +25% and
-          confidence has fallen by ≥ 0.05, or
+          the rows ahead were cut by ≥ 0.05 on average since issued, or
           reversion prior ≥ 0.20
           ! yes ─► verdict TRIM
         > ? else ADD if all of
@@ -95,6 +95,8 @@ submodules:
         EXIT + an idea in an underweight sector whose analysis score is ≥ 0.15 above the
         | holding's own (gate passes) ─► SWITCH (sell this one, buy that one)
         no usable analysis of the holding ─► no SWITCH; the sale goes to cash
+        TRIM already sold for a reason that has not gone away since ─► HOLD
+        | (ALREADY_TRIMMED)
         TRIM in months 10–12 with the thesis intact ─► HOLD (WAIT_FOR_LTCG)
         This tax softening never applies to an EXIT.
         notes: EARNINGS_GAP_PROTECTION, POSITION_LARGE (>10%),
@@ -113,7 +115,8 @@ submodules:
     logic: |
       execute_advice(advice, closes, session D)      every trade is booked at D's close
         fixed order
-          1 SELLS: EXIT (all), SWITCH sell leg (all), TRIM (25%), in symbol order
+          1 SELLS: EXIT (all), SWITCH sell leg (all), TRIM (25%), in symbol order;
+          | one TRIM until a review finds no reason to trim (Holding.trimmed_on)
           > 2 BUYS: SWITCH buy legs, then ADDs (25% of the holding's value) by confidence;
           | ADD cooldown: 5 sessions between two buys of one stock
           > 3 idle-cash deployment, if it is on for this portfolio (M5.4)

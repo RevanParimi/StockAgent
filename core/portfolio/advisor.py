@@ -27,6 +27,13 @@ FIX-033: a holding bought on an analysis of another symbol
 is EXITed at the next review under either rule, whatever the stop or the
 forecast says (trigger bought_on_other_analysis). On 17 Nov the autopilot
 bought DEEPA on Deepak Nitrite's analysis.
+
+FIX-073: a TRIM's triggers are states, not events (a verdict streak keeps the
+reversion prior up for weeks), so a position is trimmed once: while
+`Holding.trimmed_on` is set a TRIM becomes HOLD with the note ALREADY_TRIMMED,
+until a review finds the rule has no reason to fire (`AdviceRecord.trim_rule`
+"clear"; the autopilot then unsets it). "Confidence fell" compares the forecast
+rows still ahead with the same rows as issued (`issued_confidence`).
 """
 from __future__ import annotations
 
@@ -80,7 +87,9 @@ class AdvisorSignals(BaseModel):
     # is kept here only so an ADD it alone would allow is named, never taken.
     envelope_after_close: str = ""
     envelope_late_direction: str = ""
-    confidence_trend: float = 0.0          # last remaining conf − first remaining conf
+    # FIX-073: mean confidence of the remaining rows at the close, less the same
+    # rows' as issued: -0.06 = the daily reviews cut them by 0.06 on average.
+    confidence_trend: float = 0.0
     reversion_prior: float = 0.0
     direction_accuracy_7d: float | None = None
     # SA-050: shares of total equity (holdings at market plus cash), the
@@ -117,6 +126,9 @@ class AdvisorSignals(BaseModel):
     # "" when it does. An ADD needs "". The default holds: signals nobody
     # read an analysis for top nothing up.
     top_up_wait: str = "no analysis was read for this holding"
+    # FIX-073: the earlier review day whose TRIM already sold part of this
+    # holding for a reason that has not gone away since; "" otherwise.
+    trimmed_on: str = ""
 
 
 class ExitEvidence(BaseModel):
@@ -429,6 +441,15 @@ def confidence_at(row, closed: datetime) -> float:
     return value
 
 
+def issued_confidence(row) -> float:
+    """FIX-073: forecast `row`'s confidence as its forecast issued it: before
+    the first recorded daily-review revision, else as stored. Every forecast is
+    issued less sure of later days than of earlier ones, so a fall is read
+    row by row against this, never from one day to a later one."""
+    revisions = getattr(row, "confidence_revisions", None) or []
+    return revisions[0].before if revisions else row.confidence
+
+
 def _drift_direction(env, review_date: date, close: float) -> str:
     """UP | DOWN | FLAT drift of `env`'s remaining rows from `close`; "" when
     none. Called inside build_signals' envelope read, whose handler covers it."""
@@ -477,6 +498,10 @@ def build_signals(
         stop_bucket_basis=basis,
         unrealised_pnl_pct=holding.unrealised_pnl_pct(close),
         holding_age_days=holding.age_days(review_date),
+        # A re-run of the TRIM's own day, or of an earlier one, says what that
+        # day said.
+        trimmed_on=(holding.trimmed_on
+                    if holding.trimmed_on < review_date.isoformat() else ""),
     )
     sig.peak_close_since_entry = peak_close_since(
         ohlcv_df, trail_window_start(holding, corp_record, review_date))
@@ -512,7 +537,9 @@ def build_signals(
                     "UP" if drift_pct > band else "DOWN" if drift_pct < -band else "FLAT"
                 )
                 confs = [confidence_at(f, closed) for f in remaining]
-                sig.confidence_trend = round(confs[-1] - confs[0], 4)
+                sig.confidence_trend = round(
+                    sum(c - issued_confidence(f) for c, f in zip(confs, remaining))
+                    / len(confs), 4)
                 sig.confidence = round(sum(confs) / len(confs), 4)
                 sig.forecast_gate = forecast_rows_gate([f.data_gate for f in remaining])
                 sig.forecast_run_ids = sorted({f.source_run_id for f in remaining
@@ -886,7 +913,11 @@ def decide(
     the corp-action invariant again: a demerged parent's price is the
     continuing entity's alone, so the unreconciled cost basis shows a loss
     that never happened, and a stop fired on it would sell on a false signal.
-    An operator reconciles the holding (core/portfolio/identity_reconcile.py)."""
+    An operator reconciles the holding (core/portfolio/identity_reconcile.py).
+
+    FIX-073: with `signals.trimmed_on` a TRIM is held (note ALREADY_TRIMMED),
+    and no ADD fires in its place. `trim_rule` on the record says what the rule
+    found, so the executor can tell "no reason to trim" from "not judged"."""
     if exit_rule not in EXIT_RULES:
         raise ValueError(f"unknown exit rule {exit_rule!r}; expected one of {EXIT_RULES}")
     if identity_hold:
@@ -933,13 +964,19 @@ def decide(
 
     # -- TRIM ---------------------------------------------------------------
     trim_fired = False
-    if not exit_fired and signals.unrealised_pnl_pct >= settings.ADVISOR_TRIM_PROFIT_PCT:
+    trim_rule = ""
+    in_profit = signals.unrealised_pnl_pct >= settings.ADVISOR_TRIM_PROFIT_PCT
+    if not exit_fired and in_profit:
         if signals.confidence_trend <= -settings.ADVISOR_CONFIDENCE_DECLINE_THRESHOLD:
             triggers.append("trim_profit_confidence_decline")
             trim_fired = True
         elif signals.reversion_prior >= settings.ADVISOR_REVERSION_PRIOR_ELEVATED:
             triggers.append("trim_profit_reversion_elevated")
             trim_fired = True
+    if trim_fired:
+        trim_rule = "fired"
+    elif not exit_fired and (not in_profit or signals.forecast_gate != NO_FORECAST):
+        trim_rule = "clear"      # FIX-073: a profit with no forecast read is not judged
 
     # -- ADD ----------------------------------------------------------------
     add_fired = False
@@ -991,6 +1028,11 @@ def decide(
         elif any(r["reason"] == "data_gate" for r in switch_rows):
             data_gated = True              # SA-003: plain EXIT, no buy leg
 
+    # -- FIX-073: one TRIM until its reason has been away at a review --------
+    if verdict == "TRIM" and signals.trimmed_on:
+        verdict = "HOLD"
+        notes.append("ALREADY_TRIMMED")
+
     # -- LTCG softening: TRIM only, NEVER EXIT (spec §5.2) ------------------
     if verdict == "TRIM" and signals.thesis_intact is not False:
         months = signals.holding_age_days / 30.44
@@ -1035,4 +1077,6 @@ def decide(
         envelope_after_close=signals.envelope_after_close if "ENVELOPE_AFTER_CLOSE" in notes else "",
         bought_on_other=(signals.bought_on_other
                          if "bought_on_other_analysis" in triggers else ""),
+        trim_rule=trim_rule,
+        trimmed_on=signals.trimmed_on if "ALREADY_TRIMMED" in notes else "",
     )

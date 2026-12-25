@@ -7,8 +7,30 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 25 Dec 2026, night, to make room (HARNESS-34 was accepted on 24 Dec)
+
+- **HARNESS-34 done** (24 Dec, light; [receipt](evidence/HARNESS-34.md)): main is pushed when no job runs or is due in
+  40 minutes (`scripts/ci/push_window.py`). The runner uses it since 24 Dec 22:25. Watch
+  `HARNESS-34-W1`.
+
+- **HARNESS-31 is in** (24 Dec; [receipt](evidence/HARNESS-31.md)): `autopilot.sh suite start|result` tests a commit in a
+  clean copy. The runner has this code since 24 Dec 22:25, so a suite may start at night too; `suite status` before a test.
+
+## Moved 25 Dec 2026, evening, to make room (PR-032 was accepted on 24 Dec)
+
+- **PR-032 done: industry lenses on in the code** (24 Dec 23:19, light; [receipt](evidence/PR-032-implementation.md), "Switched on"),
+  at your word. Live since 25 Dec 02:20, before Saturday's run. The bench did not measure the model's own
+  conviction, which sets the 0.55 buy floor: `PR-032-W1` (27 Dec on) reads it. Back: `lenses.enabled: false`.
+
+## Moved 25 Dec 2026, to make room (PR-044 was accepted on 23 Dec)
+
+- **PR-044 accepted** (23 Dec, `1223-1233-p8`; [review](evidence/PR-044-review.md)), merged as `4d387976`: from Sat 26 Dec half
+  the deep dives also read Exa's excerpts, half do not. Watches `PR-044-W1` (26 Dec), `PR-044-R1` (1 Mar: does it help?).
+
 ## Moved 25 Dec 2026, to make room (FIX-072 was accepted earlier that day)
 
+- **PR-038 closed, "no benefit"** (25 Dec; [receipt](evidence/PR-038.md), phase 4): the 2% entry band stays. In the paper
+  lane the BUY dives trail the NIFTY 50 by 14 points over 30 sessions even inside the band (26 buys).
 - **FIX-072 done** (25 Dec, light; [receipt](evidence/FIX-072.md)): a guest book's review of a stock with no forecast yet
   logs INFO, so once deployed (push pending) it no longer reaches the evening triage. Watch `FIX-072-W1` (28 Dec on).
 

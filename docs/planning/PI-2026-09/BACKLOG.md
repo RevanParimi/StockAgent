@@ -607,3 +607,16 @@ the sync has booked the new count: a 1:1 bonus then shows the position at twice 
 review is not reached (the stale-close gate stops it). FIX-079 left it to FIX-080; not built there, since the price would have to be
 divided by the ratios booked after its day in the Portfolio screen, "Every buy", the first performance figure, the Sunday review and the
 hand sale (`portfolio_api.py`, `weekly.py`). **Trigger:** a held stock with no trade on or after the ex-date of its bonus or split.
+
+**B-369 · medium · events · 25 Dec 2026 (FIX-081, measured on NSE's list): some transfers between promoters are filed as "Others" and
+still read as a promoter's sale.** In the year to 25 Dec 2026, 177 promoter sales of 2% or more carry the mode "Others"; for 44 of them
+a promoter's purchase of the same number of shares on the same days is on the list (a family trust or a gift, say). Each is a high negative
+event, which sells a holding of 10 sessions or more. The mode cannot tell them from a real exit, so the match has to be the other
+promoter's filing. It was there at the next 16:30 review for 36 of the 44; an event is stored once, so a later one would not correct it.
+Rows and script: `analysis_data/fix081/` (`lag.py`). **Trigger:** the first held stock with such a sale, or the next change to `sast_events`.
+
+**B-370 · medium · events · 25 Dec 2026 (FIX-081, by reading the code and NSE's list): a promoter's sale in a filing marked "Both" is read
+as a purchase.** `sast_events` takes any `acqSaleType` that does not start with "Sale" as a purchase. NSE lists a filing with both sides
+as "Both", mostly one row for each side: 36 promoter rows of the year hold only a sale that is not a transfer, 12 of them 2% or more. Each
+reads "acquired shares", positive and without its size, so a real promoter sale is missed. The fix is to read the side from the figures
+the row holds (`noOfShareSale`, `noOfShareAcq`). **Trigger:** the next change to `sast_events`, or a held stock with such a row.

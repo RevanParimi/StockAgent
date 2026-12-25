@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "HARNESS-8",
-  "next_task": "HARNESS-8",
-  "next_phase": "HARNESS-8: built, tests green in 3 files, not committed (autopilot folder). Owed: the Opus check, the harness's whole suite, commit, receipt (evidence/HARNESS-8-resume.md). PAPER-3: look 26 Dec 07:30 IST (resume file). Then the next B-307 batch (15 watches past deadline), SA-041's rollout in a push window (OPS_READ_TOKEN not set on 25 Dec). HARNESS-12 waits for five nights. The planting takes the suite lock by day. HARNESS-25's hook stays off until the owner's trial.",
+  "active_task": null,
+  "next_task": null,
+  "next_phase": "No story is ready (25 Dec): PAPER-3 and HARNESS-12 wait on runs. Next: the B-307 batch, reading the watches past deadline (15 on 25 Dec; light). Then SA-041's rollout in a push window (OPS_READ_TOKEN not set on 25 Dec). PAPER-3: look 26 Dec 07:30 IST (resume file). EFF-50 waits for PAPER-3. The planting takes the suite lock by day. HARNESS-8's estimate shows from the runner's next start. HARNESS-25's hook stays off until the owner's trial.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -7144,22 +7144,17 @@
       "points": 5,
       "priority": "P2",
       "scope": "planned",
-      "status": "in_progress",
+      "status": "done",
       "origin": "The owner's inbox, 14 Dec 2026 (3 of 5; after HARNESS-7). Filed from the owner's inbox on 14 Dec 2026; queued after the planned work (autopilot 1214-1607-p5).",
-      "depends_on": [
-        "HARNESS-7"
-      ],
+      "depends_on": ["HARNESS-7"],
       "lane": "light",
       "review_lane": "light: a harness feature in the separate autopilot repository (no app code, no buy, sell, size, grade, ledger or access change); accepted in its own session after an Opus check",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/HARNESS-8.md",
       "review_receipt": null,
       "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_applicable",
-        "evidence": "Box tooling; nothing deploys."
-      },
+      "production_verification": {"status": "not_applicable", "evidence": "Box tooling; nothing deploys."},
       "blocked_reason": null,
-      "sequencing_note": "Estimator merged 25 Dec. Runner call built (autopilot 1225-0901-p13, Sonnet), not committed, in the autopilot folder: the Opus check and the harness's whole suite are owed (evidence/HARNESS-8-resume.md). No spending limit (owner, 22 Dec)."
+      "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
     {
       "id": "HARNESS-12",
@@ -8090,6 +8085,7 @@
     {"date": "2026-12-25", "event": "B-307 batch (autopilot 1225-0611-p9, Sonnet 5.6, light, records only): FIX-020-W1, FIX-037-W1, FIX-053-W1, FIX-057-W1, FIX-058-W1, SA-033-W1, SA-034-W1 and SA-040-W1 passed; TOKEN-1-E1 to 15 Jan and TOKEN-2-W1 to 8 Jan; 67 watches open, 15 past deadline."},
     {"date": "2026-12-25", "event": "PAPER-3 looked at 07:30 (autopilot 1225-0611-p9): planting alive, main run 7 of 60 survivors in 15 attempts; next look 26 Dec 07:30."},
     {"date": "2026-12-25", "event": "Inbox order (autopilot 1225-0732-p10, Sonnet 5.6, light): account b's second lane ended. HARNESS-36 and HARNESS-26 done; HARNESS-8's estimator merged (agent-harness 5b95c4e), todo for the runner's call; CLEAN-008 step 1 accepted, todo for steps 2 and 3."},
-    {"date": "2026-12-25", "event": "CLEAN-008 done (autopilot 1225-0841-p12, Sonnet 5.6, light): step 3, the monthly check for new unused files (agent-harness d46f20a, autopilot.sh tidy; first scheduled run 3 Jan). Opus check, three passes, all findings fixed or recorded."}
+    {"date": "2026-12-25", "event": "CLEAN-008 done (autopilot 1225-0841-p12, Sonnet 5.6, light): step 3, the monthly check for new unused files (agent-harness d46f20a, autopilot.sh tidy; first scheduled run 3 Jan). Opus check, three passes, all findings fixed or recorded."},
+    {"date": "2026-12-25", "event": "HARNESS-8 done (autopilot 1225-0913-p14, Sonnet 5.6, light): the runner shows each story's estimate before its phase (agent-harness 2e11319, pushed). Opus check: six findings, four fixed, one left, one B-357; the harness's suite 1,792 OK."}
   ]
 }

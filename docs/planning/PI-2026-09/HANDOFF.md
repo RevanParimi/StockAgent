@@ -23,9 +23,9 @@
 - **HARNESS-34 done** (24 Dec, light; [receipt](evidence/HARNESS-34.md)): main is pushed when no job runs or is due in
   40 minutes (`scripts/ci/push_window.py`). The runner uses it **from its next start**; until then 00:10-06:20. Watch
   `HARNESS-34-W1`.
-- **HARNESS-8 in progress** (25 Dec, light; [resume](evidence/HARNESS-8-resume.md)): the runner shows an estimate before
-  each phase. Built in `autopilot/`, **not committed**; **the Opus check and the harness's suite are owed**.
-  [HARNESS-36](evidence/HARNESS-36.md) stage 1 is yours to start, after the paper.
+- **HARNESS-8 done** (25 Dec, light; [receipt](evidence/HARNESS-8.md)): the runner shows each story's estimate before
+  its phase, **from its next start**. No spending limit. [HARNESS-36](evidence/HARNESS-36.md) stage 1 is yours to start,
+  after the paper.
 - **HARNESS-25 done, switched off** (24 Dec, light; [receipt](evidence/HARNESS-25.md)): a script answers `autopilot status`
   and `push window` with no model. Do not run `answer.py on` before your trial (Waits for you).
 - **Pushed 25 Dec 02:03** up to `faf433b` (37 commits; deployed, CI green).

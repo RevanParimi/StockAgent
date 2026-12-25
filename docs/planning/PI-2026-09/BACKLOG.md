@@ -544,3 +544,10 @@ review budget ends before the forecast step reaches the stock (`guest_book.py::_
 answers no dimension (one WARNING). Since FIX-072 the review's line is INFO too, so only the run's record (`partial`,
 the stock and the reason) says it, and the evening triage reads no record. **Trigger:** `guest_book_daily` records
 forecasts "not started", or "withheld: no analysis" for one stock two evenings running.
+
+**B-357 (25 Dec 2026, HARNESS-8's check): the estimates can stop for every StockAgent story with nothing in the runner's
+log.** `est_record.py` leaves out every state-file task when one lane list its config names is missing (moved or
+emptied), and exits 0; the phase line then says only "none was kept before its start", and the reason is in
+`logs/estimates.log`, which holds the last phase's output only. One list is in account b's lane folder, which ends on 26
+Dec. **Trigger:** that folder or another list's folder is moved or archived (take it out of the estimator's
+`config.json` in the same step), or a phase line says "none was kept" for a story that was waiting.

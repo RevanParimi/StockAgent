@@ -3296,6 +3296,13 @@
         ],
         "sequencing_note": "Steps 1 to 3 done 24-25 Dec (evidence/CLEAN-008.md): the list, the clean-up, and the monthly check (autopilot.sh tidy; first scheduled run 3 Jan). Left to the owner: deleting the old copies (Q9). Logs and data are never deleted."
       }
+    },
+    {
+      "id": "HARNESS-8",
+      "moved": "2026-12-25",
+      "fields": {
+        "sequencing_note": "Done 25 Dec (agent-harness 2e11319): the runner shows the estimate from its next start. No spending limit (owner, 22 Dec)."
+      }
     }
   ]
 }

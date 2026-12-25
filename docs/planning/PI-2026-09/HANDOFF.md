@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-26 (FIX-074 waits for its review; PR-025's suite runs; 075 to 090 wait for checks)
+# Current handoff - 2026-12-26 (FIX-074 accepted; PR-025 to finish; FIX-075 to 090 wait for checks)
 
 ## Now
 
@@ -11,10 +11,9 @@
 - **CLEAN-003 step B's light half done** (25 Dec 01:15; [receipt](evidence/CLEAN-003-B-implementation.md)): the daily weight
   proposal and the monthly forecast scorecard are off (`rl.learning_diagnostics_enabled: false`); the 1st's mail is the money
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
-- **FIX-073 accepted** (25 Dec, [review](evidence/FIX-073-review.md)), merged as `c29acd64`: a TRIM sells once for one reason. Goes out with
-  the next push. Watch `FIX-073-W1`. Its suite peaked at 2,387 MB of the guard's 2,400: a stop there is not the story's fault.
-- **B-314's other money fixes, FIX-074 to 090, go first. All are built**, each on `story/<ID>`; resume files:
-  [074](evidence/FIX-074-resume.md) (`e946b387`; **suite passed, review it next**),
+- **FIX-073 and FIX-074 accepted** ([073](evidence/FIX-073-review.md), [074](evidence/FIX-074-review.md); merged as `c29acd64`, `400e3a7a`): a
+  TRIM sells once for one reason; a SWITCH compares two analysis scores. Both go out with the next push. Watches `FIX-073-W1`, `FIX-074-W1`.
+- **B-314's other money fixes, FIX-075 to 090, go first. All are built**, each on `story/<ID>`; resume files:
   [075](evidence/FIX-075-resume.md) (`c22b7ec6`; B-362),
   [076](evidence/FIX-076-resume.md) (`d9504042`; B-363; live by 20 Jan),
   [077](evidence/FIX-077-resume.md) (`68795c5d`; B-364),
@@ -30,9 +29,9 @@
   [087](evidence/FIX-087-resume.md) (`96504f4b`, on 079; B-374),
   [088](evidence/FIX-088-resume.md) (`b755d5af`, light),
   [089](evidence/FIX-089-resume.md) (`1c95d6ef`, light; B-375), [090](evidence/FIX-090-resume.md) (`6b433e89`).
-  **Owed, in that order:** 075 to 090: merge main in, proof, guards and suite; then a fresh review of each, 074 too, but 088, 089.
-- **PR-025 step 1** on `story/PR-025` (`f995fdd1`; [resume](evidence/PR-025-resume.md)): full suite since 26 Dec 00:08;
-  the Opus check of its fixes is owed; then merge. **Next:** FIX-074's fresh review.
+  **Owed, in that order:** 075 to 090: merge main in, proof, guards and suite; then a fresh review of each but 088, 089.
+- **PR-025 step 1** on `story/PR-025` (`f995fdd1`; [resume](evidence/PR-025-resume.md)): suite passed 26 Dec 01:02, but `main` moved. **Next:**
+  merge `main` in, proof, the Opus check of its fixes, suite, merge. Live before 2 Jan.
 - **Triage of 25 Dec, 17 causes, no new fix:** 4 new guest stocks without a forecast (FIX-072, before its deploy); 3 cut thesis
   answers and their alert (B-133); 2 of one unreadable miss analysis (B-312); 7 noise: Yahoo gave MCX no price once, and does now.
 - **Promoted 25 Dec** (yours): PR-025, 024, 021, 026, 023, 022, SA-028, after the money fixes; each only records or

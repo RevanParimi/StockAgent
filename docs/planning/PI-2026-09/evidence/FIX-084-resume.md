@@ -1,24 +1,21 @@
-# FIX-084 resume (autopilot 1225-1842-p21, 25 Dec 2026)
+# FIX-084 resume (autopilot 1225-1849-p22, 25 Dec 2026)
 
-**Done:** the code read, production measured, the design written: [FIX-084.md](FIX-084.md), "Build sheet" and "Tests to write".
-**No code, no branch, nothing uncommitted.**
+**Done:** built, self-reviewed, documented; map regenerated. On `story/FIX-084`, not pushed: `855295ad`, on `story/FIX-075`
+(`c22b7ec6`). Nothing uncommitted. What was measured and built, and the points for the reviewer: [FIX-084.md](FIX-084.md).
 
-**Decided:**
-- Built on `story/FIX-075` (`c22b7ec6`), which has NSE's list for the whole market (`corp_actions._market_rows`).
-- The three prices are converted at the check, by `cases.level_at_buy`; the idea is never changed (the case writer converts it again).
-- An unknown price basis, or no list from NSE, means no new position that day (outcome `gate`).
-- The card's "10.0% above" reads 7.8% in the rule's own measure (from the top of the band); the refusal is the same.
+**Files (on the branch):** `core/portfolio/entry_basis.py` (new), `sizing.py` (`entry_check`), `autopilot.py`, `exit_shadow.py`
+(`switch_buy_lands`), `pipeline.py`, `cases.py` (`price_after_buy`), `explain.py` (`_case_prices_at_add`), `plain_words.py`;
+`tests/unit/test_entry_basis_fix084.py`, `tests/conftest.py` (`_no_action_since_a_dive`); `docs/TECHNICAL_DESIGN.md`, `CODEBASE.md`,
+`docs/AUTOPILOT_GUIDE.md`, M5, `docs/TEAM_TESTING_GUIDE.md` (case 07-AO); the map's curated M05, `atlas/M5.yaml`, `stores.yaml`.
 
-**Files to open (on the branch):** `core/portfolio/sizing.py` (`entry_check`); `autopilot.py` (`_execute_buys`, `_deploy_check`,
-`execute_advice`); `exit_shadow.py` (`level_in_basis`, `switch_buy_lands`); `cases.py` (`level_at_buy`, `level_after_buy`);
-`explain.py` (`trade_template`, from "value = words.money"); `pipeline.py` (`surveillance`, `switch_lands`, step 3.5);
-`plain_words.py` (`_SKIP_PLAIN`); `corp_actions.py` (`_market_rows`, `action_record`); `tests/conftest.py` (`_surveillance_all_clear`).
+**Failing tests:** one map page test, until the pages are built. The full suite has not run.
 
-**Failing tests:** none written.
+**Next, in the queue's turn, after FIX-083 (pause the planting first, HANDOFF):**
+1. Merge `main` in. Tried against the other branches; keep both sides of each conflict: FIX-083 (`switch_buy_lands`'s arguments and its
+   call in `pipeline.py`, two fixtures in `tests/conftest.py`), FIX-079 and 080 (the docstring of `corporate_action_list.py`), FIX-073 and
+   078 (`NOTE_ORDER`, from FIX-075), documents, the map's generated files. Run `generate.py`, then build both pages (`npm ci && npm run
+   build` in `viewer` and in `atlas`); commit.
+2. Proof, guards, full suite. 3. A fresh review (decision path).
 
-**Next:**
-1. `git switch -c story/FIX-084 story/FIX-075`; the first two tests, seen failing; then the build sheet's steps 1 to 7.
-2. The documents, `generate.py`, self-review, commit on the branch; back to `main` for the records.
-3. In the queue's turn, after FIX-083: `main` merged in, pages, proof, guards, full suite; then a fresh review.
-
-**Watch for:** FIX-083 also changes `switch_buy_lands`, `_execute_buys` and `switch_lands` (a crisis check): keep both when they meet.
+**On acceptance:** a watch `FIX-084-W1`: every review's log has no `[entry_basis] no list of corporate actions`, and the first idea
+with a bonus or split since its dive is judged by a converted band. None in 61 buys so far, so its second half needs a long deadline.

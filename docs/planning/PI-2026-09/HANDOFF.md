@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-25 (PAPER-3's planting runs again; FIX-073 to 083 wait for tonight)
+# Current handoff - 2026-12-25 (PAPER-3's planting runs again; FIX-073 to 084 wait for tonight)
 
 ## Now
 
@@ -12,7 +12,7 @@
   proposal and the monthly forecast scorecard are off (`rl.learning_diagnostics_enabled: false`); the 1st's mail is the money
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
 - **Money fixes filed** (25 Dec): B-314's 21 findings all hold by reading the code; FIX-073 to 090, first in the queue.
-- **FIX-073 to 083 in progress**, each built on its own `story/<ID>`; resume files: [073](evidence/FIX-073-resume.md) (`3d4f6266`; B-361),
+- **FIX-073 to 084 in progress**, each built on its own `story/<ID>`; resume files: [073](evidence/FIX-073-resume.md) (`3d4f6266`; B-361),
   [074](evidence/FIX-074-resume.md) (`79b360ba`),
   [075](evidence/FIX-075-resume.md) (`c22b7ec6`; B-362),
   [076](evidence/FIX-076-resume.md) (`d9504042`; B-363; live by 20 Jan),
@@ -22,10 +22,10 @@
   [080](evidence/FIX-080-resume.md) (`74c917b3`, on 079; B-368),
   [081](evidence/FIX-081-resume.md) (`4ac33ecf`; B-369, B-370),
   [082](evidence/FIX-082-resume.md) (`8dea7525`),
-  [083](evidence/FIX-083-resume.md) (`affa20f6`; B-371).
+  [083](evidence/FIX-083-resume.md) (`affa20f6`; B-371),
+  [084](evidence/FIX-084-resume.md) (`855295ad`, on 075).
   **Owed, in that order from 25 Dec 20:30:** proof, guards, full suite, then a fresh review of each.
-- **Next: FIX-084**, designed, nothing built (25 Dec 18:48): the [build sheet](evidence/FIX-084.md), [resume](evidence/FIX-084-resume.md).
-  Built on `story/FIX-075`. No buy so far was wrong for it.
+- **Next: FIX-085**, not started.
 - **Triage of 25 Dec, 17 causes, no new fix:** 4 new guest stocks without a forecast (FIX-072, before its deploy); 3 cut thesis
   answers and their alert (B-133); 2 of one unreadable miss analysis (B-312); 7 noise: Yahoo gave MCX no price once, and does now.
 - **Seven stories promoted** (25 Dec, the owner: "check if they can be used now"): PR-025, 024, 021, 026, 023, 022, SA-028, in that

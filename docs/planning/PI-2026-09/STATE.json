@@ -8,7 +8,7 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": null,
+  "active_task": "FIX-073",
   "next_task": "FIX-073",
   "next_phase": "B-314's money fixes, FIX-073 to 090 in file order (cards say the choices), then PR-025, 024, 021, 026, 023, 022, SA-028 as their scope_note says. Once a code push is out: SA-037-W1 step 3 (no deployment of it = empty the watch paths, redeploy). PAPER-3: look 26 Dec 07:30 IST. Reads: SA-041-W1 (c) from 26 Dec 07:30; FIX-014-W1 after the 26 Dec 12:30 run and FIX-067-W1, by 27 Dec. EFF-50 waits for PAPER-3. A suite: pause the planting, then release it.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
@@ -6653,7 +6653,7 @@
       "points": 3,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "in_progress",
       "origin": "B-314 findings 14 and 15; the owner's inbox, 25 Dec 2026 (autopilot 1225-1152-p1).",
       "depends_on": [],
       "review_lane": "decision path: what is sold; fresh-session review",

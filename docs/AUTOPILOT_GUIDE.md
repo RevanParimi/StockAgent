@@ -127,7 +127,7 @@ a missing artifact leaves a conservative default.
 
 | Signal | Source and rule |
 |---|---|
-| Close | `session_close`: the session's own close and the date of its bar; a carried-forward close is marked not fresh |
+| Close | `session_close`: the session's own close and the date of its bar, in that session's shares: NSE's, else Yahoo's when no bonus, split or rights issue went ex since; a carried-forward close is marked not fresh |
 | Stop | 3 × ATR(20) as % of price, from Yahoo's complete sessions, clamped to the market-cap bucket: large 8–12%, mid 12–18%, small 15–22%. The bucket is the holding's free-float market cap, read from Yahoo once a run: large from ₹65,000 crore, mid from ₹20,000 crore, small below (FIX-041). A cap that cannot be read is mid, with a WARNING naming why; a conservative profile tightens one bucket. Each advice row names its bucket and why (`stop_bucket`, `stop_bucket_basis`) and the narrative says "(large-cap bucket)". The investment case's purchase window uses the same bucket. An ATR that cannot be read (a short history) gives the bucket's floor and a WARNING |
 | Unrealised P/L | Against `adj_avg_price`, dividends included |
 | Envelope direction | The last remaining forecast close against today's close: UP above +1%, DOWN below −1%, else FLAT |

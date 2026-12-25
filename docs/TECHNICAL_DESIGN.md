@@ -1458,13 +1458,13 @@ The review checks these inputs, in order, before it writes anything:
 - the actual close is from the bar dated the review session. The close
   fetchers fall back to the newest earlier bar when the session has none (a
   suspended symbol, a provider lag), and the result names the bar it came
-  from. When that bar is older than the session, or there is no close at all,
-  NSE's official close of the session stands in, labelled `nse`: NSE's own
-  row of the session when the cross-check already holds it (no new ask), else
-  the session's bhavcopy file (written 19:00 IST; the Saturday run syncs it
-  again first), only the instrument's equity row with shares traded. With
-  neither, the older close stays and fails this check. A download that holds
-  a single bar, as on a listing day, is read like any other;
+  from. NSE's official close of the session is taken whenever it is in hand:
+  NSE's own row of the session when the cross-check already holds it (no new
+  ask), else the session's bhavcopy file (written 19:00 IST; the Saturday run
+  syncs it again first), only the instrument's equity row with shares traded.
+  With neither, Yahoo's close is used on the terms below, and one from an
+  older bar fails this check. A download that holds a single bar, as on a
+  listing day, is read like any other;
 - the fresh re-run, when one happens, is actionable.
 
 In `enforce` mode the first failure ends the review as `data_gated`: no
@@ -1497,15 +1497,42 @@ EQ row at ₹1,004.00 with shares traded, so the paper review grades Friday on
 ₹1,004.00. A stock missing from Friday's file, or there with no trade, keeps
 Thursday's close and is gated.
 
+**A close is in the shares and rupees of its own session.** The review reads
+session D a day late, while the book counts D's shares until its next sync.
+Yahoo rewrites its past closes for every bonus, split and rights issue, and in
+its adjusted prices for dividends; NSE's history and bhavcopy are never
+rewritten. So in `_fetch_session_close`, for the review and the portfolio alike:
+
+1. NSE's close of D is used also when Yahoo's is within the 1% tolerance
+   (label `agree`: Yahoo confirms it).
+2. Yahoo's close alone (`yfinance`) is read without dividends taken off. It
+   stands when NSE's list of corporate actions names no change of share basis
+   ex after the close's day and by today (`corp_actions.basis_changed`; asked
+   once for the whole market, section 8). With one, there is no close: the
+   stock is not graded and not traded in that run.
+3. When that list cannot be read either, Yahoo's close stands, with a WARNING:
+   a trade on Yahoo's close alone is not refused for that reason.
+
+Yahoo's own list of splits is not used to undo a restatement. On 25 Dec 2026
+SBCL's 2:1 bonus of the day before was in Yahoo's prices (₹388.47 for NSE's
+₹1,165.40) and not in its events; BOSCHLTD's bonus and split of 23 Dec had
+divided the price by 20 while the events said 5.
+
+**Example (restated close):** a stock closes at ₹1,050 on Friday and a 1:1
+bonus goes ex on Monday. At Monday's review Yahoo says ₹525 for Friday. For a
+holding bought at ₹1,000 that reads as −47.5%, and the stop would sell. NSE's
+₹1,050 is used instead; with NSE's history and Friday's file both missing,
+the holding is skipped that day.
+
 **NSE's answer is kept for the day; a failure is not.** The review and the
 portfolio run share one process and its day-cache of NSE closes. An ask that
 brings no close is asked again by the next caller, at most twice a day for
 each ticker and date, so an error during the review leaves the portfolio run
 its own try. Example: Yahoo answers ₹131 for a ₹13,000 stock and NSE's call
 during the review times out; the portfolio run gets ₹13,000, and no stop fires
-on a −99% that never happened. With NSE down all day, Yahoo's close is used as
-before, and the advice row's `close_source` says `yfinance`: nothing checked
-it (otherwise `agree` or `nse`).
+on a −99% that never happened. With NSE down all day and no bhavcopy of the
+session, Yahoo's close is used, and the advice row's `close_source` says
+`yfinance`: nothing checked it (otherwise `agree` or `nse`).
 
 ### Grading defect: an example everyone can follow
 

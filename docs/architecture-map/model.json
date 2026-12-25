@@ -6316,7 +6316,7 @@
          "children": [
           {
            "children": [],
-           "text": "both, within tolerance ─► yfinance value (\"agree\")"
+           "text": "both, within tolerance ─► yfinance value (\"agree\"); for session D, NSE's own"
           },
           {
            "children": [],
@@ -6341,6 +6341,32 @@
         }
        ],
        "text": "\"What did stock X close at?\""
+      },
+      {
+       "children": [
+        {
+         "children": [],
+         "text": "Yahoo rewrites its past closes after a bonus, split or rights issue; NSE does not"
+        },
+        {
+         "children": [],
+         "kind": "decision",
+         "text": "NSE's close of D is in hand (its history, else D's daily file) ─► that one",
+         "then": true
+        },
+        {
+         "children": [],
+         "kind": "decision",
+         "text": "else NSE lists such a change ex after D, by today ─► no close, nothing trades",
+         "then": true
+        },
+        {
+         "children": [],
+         "text": "else ─► Yahoo's, with no dividend taken off",
+         "then": true
+        }
+       ],
+       "text": "Session D's close stays in D's own shares (the review and the portfolio)"
       },
       {
        "children": [
@@ -12396,8 +12422,8 @@
   ]
  },
  "stamp": {
-  "commit": "460cf3ce9d4ea9afca4d510871984a517345a595",
-  "uncommitted_code": true
+  "commit": "74fa518d1bc40fd1f90e1cb580f5e25ed4530cf9",
+  "uncommitted_code": false
  },
  "stores": [
   {

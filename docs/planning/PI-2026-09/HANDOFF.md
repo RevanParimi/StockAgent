@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-25 (FIX-073 and 074 wait for tonight's suites; next FIX-075)
+# Current handoff - 2026-12-25 (FIX-073 and 074 wait for tonight's suites; build FIX-075)
 
 ## Now
 
@@ -20,9 +20,11 @@
 - **FIX-073 in progress** ([receipt](evidence/FIX-073.md), [resume](evidence/FIX-073-resume.md)): built and self-reviewed on
   `story/FIX-073` (`3d4f6266`). Proof, guards and full suite owed **from 25 Dec 20:30**, then a fresh review. Filed: B-361.
 - **FIX-074 in progress** ([receipt](evidence/FIX-074.md), [resume](evidence/FIX-074-resume.md)): built on `story/FIX-074`
-  (`79b360ba`). Proof and full suite owed, **after FIX-073's**, then a fresh review. 4 of the last 6 switches would have been sales to cash.
+  (`79b360ba`). Proof and full suite owed, **after FIX-073's**, then a fresh review.
+- **FIX-075 designed, not built** ([build sheet](evidence/FIX-075.md), [resume](evidence/FIX-075-resume.md)): **build it next**.
+  No branch, nothing uncommitted. Filed: B-362.
 - **Seven stories promoted** (25 Dec, the owner: "check if they can be used now"): PR-025, 024, 021, 026, 023, 022, SA-028, in that
-  order, after the money fixes below. Each only records or measures (`scope_note`); a switch-on keeps its rule.
+  order, after the money fixes. Each only records or measures (`scope_note`); a switch-on keeps its rule.
 - **HARNESS-12 built and pushed** (25 Dec, light; [receipt](evidence/HARNESS-12.md)): the runner records what it does
   and `decide.py` answers beside it (agent-harness `92520d1`). Waits for five nights, from the runner's next start.
 - **PAPER-3 in progress** (24 Dec; [receipt](evidence/PAPER-3.md), [resume](evidence/PAPER-3-resume.md)): the main run's
@@ -49,7 +51,7 @@
 - **Box alert, 24 Dec 04:01 IST:** `TASK_LIMIT` at 704 tasks, no single runaway command to end (second sessions were
   running); report `autopilot/taskguard/incidents/20261224-040104-TASK_LIMIT.txt`. HARNESS-35 part A.
 - **Your review ideas** (buys and sells, 22 Dec) are BACKLOG B-318 to B-325: no story until you pick one (after the paper).
-- **B-285 still open:** your book's first open after a deploy took 11.3 s on 18 Dec, with the fix live.
+- **B-285 open:** your book's first open after a deploy took 11.3 s (18 Dec).
 - **EFF-50 planned again (part 10;** [resume](evidence/EFF-50-resume.md)**):** 39 runs left, about $343 (estimate), stop $1,029. The driver
   stopped at account a's limit (18 Dec 20:17 IST); tmux `bench-starter` (`-L replay`) starts it again after 23:10 and tonight's
   push (or once the runner is gone), `next --max 6`. No suite, no push beside it; the next phase reads `bench-runs/results.jsonl`.

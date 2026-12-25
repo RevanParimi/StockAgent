@@ -10,7 +10,7 @@
   },
   "active_task": "FIX-075",
   "next_task": "FIX-075",
-  "next_phase": "FIX-075 to 090 in file order, each built on its branch by day. FIX-073 from 25 Dec 20:30 IST, then FIX-074 (resume files: proof, guards, suite, then a fresh review). Then PR-025, 024, 021, 026, 023, 022, SA-028 (scope_note). After a code push: SA-037-W1 step 3. PAPER-3: look 26 Dec 07:30 IST. Reads: SA-041-W1 (c) from 26 Dec 07:30; FIX-014-W1 after the 26 Dec 12:30 run and FIX-067-W1, by 27 Dec. EFF-50 waits for PAPER-3. Until the planting ends, suites run 20:30-06:20 where they can wait.",
+  "next_phase": "FIX-075 (designed; build from its resume file), then to 090 in file order, by day. FIX-073 from 25 Dec 20:30 IST, then FIX-074 (resume files: proof, guards, suite, then a fresh review). Then PR-025, 024, 021, 026, 023, 022, SA-028 (scope_note). After a code push: SA-037-W1 step 3. PAPER-3: look 26 Dec 07:30 IST. Reads: SA-041-W1 (c) from 26 Dec 07:30; FIX-014-W1 after the 26 Dec 12:30 run and FIX-067-W1, by 27 Dec. EFF-50 waits for PAPER-3. Until the planting ends, suites run 20:30-06:20 where they can wait.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -6703,11 +6703,11 @@
       "points": 2,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "in_progress",
       "origin": "B-314 finding 3; the owner's inbox, 25 Dec 2026 (autopilot 1225-1152-p1).",
       "depends_on": [],
       "review_lane": "decision path: what is sold; fresh-session review",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-075.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
@@ -8338,6 +8338,10 @@
     {
       "date": "2026-12-25",
       "event": "Autopilot 1225-1242-p4 (Opus 5.6): FIX-074 built on story/FIX-074 (79b360ba), handed over at the context budget; proof and full suite owed from tonight, after FIX-073's. Production: 4 of the last 6 switches had a gap under 0.15 between the two scores."
+    },
+    {
+      "date": "2026-12-25",
+      "event": "Autopilot 1225-1258-p5 (Opus 5.6): FIX-075 designed, nothing built, handed over at the context budget. Production: NSE's whole-market list holds the same rows as its per-stock answers (38 held symbols, 41 rows, no difference)."
     }
   ]
 }

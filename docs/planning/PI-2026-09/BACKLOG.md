@@ -565,3 +565,9 @@ read at least 0.05 below their issue, and 21 of 25 had a prior of 0.20 or more. 
 once a month, and says little about the stock. Example: 100 shares held at +30% from January to March could go 100, 75, 57, 43. No
 holding has reached +25% yet. PR-048's choice 2 (drop TRIM) would end it. **Trigger:** the first TRIM in production, or a holding
 at +20%.
+
+**B-362 · low · corporate actions · 25 Dec 2026 (FIX-075, by reading the code): a split or bonus NSE lists in words we cannot read
+still lets the stop fire.** `corp_actions.sync_reading` names such a row and leaves the quantity alone; nothing downstream reads that
+line, so 100 shares at ₹1,000 meet a close of ₹500 and the stop sells for ₹50,000. FIX-075 holds only when the list was not read. Not
+added there because such a row stays on NSE's list for good, so the holding would have no stop until corrected by hand. The rows known
+to be unreadable are from 2009 to 2025, none on a holding. **Trigger:** the log line "could not be read" for a held stock.

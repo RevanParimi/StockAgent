@@ -763,7 +763,7 @@ advisor:
   mid_cap_floor_cr: 20000
   trim_profit_pct: 25.0
   reversion_prior_elevated: 0.20 # conviction-streak reversion prior considered "elevated"
-  confidence_decline_threshold: 0.05  # remaining-envelope confidence drop that counts as declining
+  confidence_decline_threshold: 0.05  # average drop of the remaining forecast rows below their issue that counts as declining
   envelope_flat_band_pct: 1.0    # remaining-forecast drift within ±this% = FLAT
   add_min_direction_accuracy: 0.60    # last-7-entries hit rate needed for ADD
   # Caps on total equity (holdings at market + cash), after the trade, for

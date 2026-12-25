@@ -155,7 +155,7 @@ The cascade is **EXIT → TRIM → ADD → HOLD**; the first that fires wins.
 | Verdict | Fires when |
 |---|---|
 | EXIT | Any of: unrealised loss at or beyond the stop; the acting exit rule's reason test (below); the latest re-forecast a market or company shock (`external_shock` or `preopen_shock`, never `thesis_break`) made before one of the first two closes after it, and envelope DOWN (`shock_reforecast`); `MACRO_CRISIS` and envelope DOWN; or a trailing stop: the peak was at least 10% above cost and the close has since fallen from it by at least the stop |
-| TRIM | Profit of at least 25%, and confidence falling by 0.05 or more, or a reversion prior of 0.20 or more |
+| TRIM | Profit of at least 25%, and either confidence down by 0.05 or more (the forecast rows still ahead, on average, against the same rows as the forecast issued them) or a reversion prior of 0.20 or more. Once a TRIM has sold, a further one is HOLD with the note `ALREADY_TRIMMED` until its reason has been away at a review (below) |
 | ADD | Envelope UP, regime not `MACRO_CRISIS` or `RISK_OFF`, position weight below 10% of total equity, and at least 60% of the last 7 reviews correct; the latest analysis made before the session's close a BUY or STRONG BUY by its band and by its own model (else the ADD is held with the note `ADD_NEEDS_BUY`, and the record's `top_up_wait` says why; no age limit); and the review day's regime established from live inputs: on a day it was not (India VIX did not answer, say), the ADD is held in either gate mode with the note `REGIME_UNAVAILABLE`; the record's `regime_unavailable` says "market regime unavailable for 2026-10-30: India VIX did not answer". The crisis EXIT still reads the kept label |
 | HOLD | Nothing above |
 | SWITCH | An EXIT becomes SWITCH when a buy candidate qualifies (below) |
@@ -262,6 +262,25 @@ destination. Every candidate is recorded in `switch_evaluations.jsonl` with
 `sector_not_underweight`, `conviction_gap_too_small`, `data_gate`,
 `not_best`), so the rule's precision can be measured on what it declined as
 well as what it took.
+
+**One TRIM for one reason.** Both TRIM reasons can last for weeks: a verdict
+streak keeps the reversion prior up, and cut confidence stays cut. So a
+position is trimmed once. The sale sets the holding's `trimmed_on`, and while
+it is set a TRIM becomes HOLD with the note `ALREADY_TRIMMED` (the record's
+`trimmed_on` names the day), no ADD fires in its place, and the autopilot
+sells nothing more on it. A review that finds no reason to trim (the profit
+under 25%, or neither reason there) clears it, and the next TRIM sells again.
+Every advice record says what the rule found in `trim_rule`: `fired`, `clear`,
+or empty when it was not judged (a whole sale due, an identity hold, or a 25%
+profit with no forecast read), which clears nothing. Example: 100 shares at
++30% on a long streak: 25 sold on Monday, none while the streak lasts. It
+ends; when a new one brings the prior back to 0.20, 18 of the 75 are sold.
+
+**Confidence falling** is read row by row. A forecast is issued less sure of
+later days than of earlier ones (about 0.69 on day 1 and 0.48 on day 30 for a
+0.70 score), and that slope is not a fall. Only what the daily reviews cut
+since the issue counts. Example: rows issued at 0.70, 0.60 and 0.50 now read
+0.60, 0.55 and 0.50: down 0.05 on average, so the rule fires at a 25% profit.
 
 **Holding-age softening.** A TRIM on a holding aged 10 to 12 months, whose
 thesis is not known to be broken, becomes HOLD with the note `WAIT_FOR_LTCG`.
@@ -373,7 +392,7 @@ used for it.
 |---|---|
 | HOLD | Nothing. The run marker is still stamped (section 8). |
 | EXIT | Sell the whole `adj_qty`. The holding is removed and the symbol joins the watchlist (`source="autopilot"`, reason `autopilot_exit`). |
-| TRIM | Sell `max(1, floor(adj_qty × 25%))`; when less than one share would remain, sell everything (`trim_to_zero`). |
+| TRIM | Sell `max(1, floor(adj_qty × 25%))`; when less than one share would remain, sell everything (`trim_to_zero`). Skipped (logged) while the holding's `trimmed_on` is set: one sale until the reason has been away at a review (section 3.2). |
 | ADD | Buy into an existing holding only, asking for 25% of the position's value, sized by the shared rule below. Skipped within 5 trading days of the last autopilot buy of that symbol, or when the rule allows under one share (logged). |
 | SWITCH | Sell the whole position (EXIT rules), then buy the destination, asking for the sale proceeds net of the sale's charges, sized by the shared rule below, and only inside its shelf idea's entry band. |
 | (no verdict) | With idle-cash deployment on for the portfolio, after everything above: open new positions from the day's buy candidates up to the regime's target (section 7). Verdict `DEPLOY` on the BUY row. |
@@ -1079,6 +1098,7 @@ run is hermetic (KT section 13). A quick loop:
 | `test_model_verdict_pr047.py` | Buy what the analysis itself would buy: every door (the shelf's add, a re-dive, the list, deployment, a SWITCH leg, the watchlist) against a hand-written table of band and model verdicts, a property test that the rule only refuses, the card's TVSMOTOR case through the real aggregator, deep dive, dive record and shelf, and ideas shelved before PR-047 read from the verdict-shadow log (their own row only, failing closed) in the daily review and the weekly check |
 | `test_sold_stock_leaves_review_fix028.py` | The managed list follows the holdings, through the real executor and a real managed file: a full exit and a last-share TRIM release, while a partial TRIM, another portfolio's holding, a user's own watchlist and an original entry do not; a stock sold earlier leaves on the next run; a re-buy re-enables the old sector; a sale's room before the same run's buy; a capped buy named in the digest, its text and the brief on every run until it gets an entry; an unreadable portfolio, no managed file, the lock and a failed save |
 | `test_autopilot_wave1.py`, `test_portfolio_locking.py`, `test_portfolio_reconcile.py` | Locking with a fresh reload, future-date refusal, reconciliation |
+| `test_trim_once_fix073.py` | One TRIM until its reason has been away at a review, through the real forecast store, advisor and executor: a two-week streak sells once, an unjudged day clears nothing, random fortnights against a separate loop; a forecast as issued reads no fall, one the daily review cut does; two pipeline days give one alert |
 | `test_portfolio_advisor.py`, `test_portfolio_advisor_switch.py`, `test_portfolio_store_switch_evals.py` | The cascade, SWITCH and candidate evaluation rows |
 | `test_decision_gate_portfolio_sa003.py`, `test_identity_portfolio_sa008.py`, `test_identity_chain_sa008.py` | The data and identity checks, and reconciliation |
 | `test_portfolio_corp_actions.py`, `test_portfolio_pricing.py`, `test_portfolio_promotion.py` | Corporate actions, closes, promotion |

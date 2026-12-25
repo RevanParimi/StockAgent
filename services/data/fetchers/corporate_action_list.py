@@ -13,6 +13,9 @@ refresh_action_list(end)  -> ask NSE for every equity row with an ex-date from
                              days a request, and cache it; on any failure the
                              cache stands. Never raises.
 load_action_list(path)    -> the cached list (ActionList) | None
+actions_between(a, b)     -> the list for the ex-dates a..b, asked now, else the
+                             cached one when it answers for b: the holding sync's
+                             second source (FIX-075). Never raises.
 
 The cache is {DISCOVERY_DATA_DIR}/corporate_actions.json:
 {"fetched_at": UTC ISO time, "fetched_on": IST date, "from": first ex-date
@@ -45,6 +48,10 @@ IST = timezone(timedelta(hours=5, minutes=30))
 _MAX_SPAN_DAYS = 365            # one request covers at most this many days
 _SLEEP_BETWEEN_CALLS = 0.5      # same safe margin as nse_announcements.py
 _KEPT_FIELDS = ("symbol", "series", "subject", "exDate")
+# FIX-075: the holding sync's second source.
+_READS = 2                      # how often the whole market is asked for
+_WAIT_BETWEEN_READS = 2.0       # seconds
+_ALWAYS_ROWS_DAYS = 60          # the market lists rows in any two months: none is no answer
 
 
 @dataclass(frozen=True)
@@ -157,3 +164,78 @@ def load_action_list(path: pathlib.Path | None = None) -> ActionList | None:
     except (OSError, ValueError, KeyError, TypeError) as exc:
         logger.warning("[corporate_action_list] cache unreadable %s: %s", path, exc)
         return None
+
+
+def _two_months_to(day: date) -> date:
+    return day - timedelta(days=_ALWAYS_ROWS_DAYS)
+
+
+def _lists_rows_to(day: date, rows) -> bool:
+    """Whether `rows` name a stock with an ex-date in the two months to `day`."""
+    from services.data.fetchers.corporate_events import _parse_nse_date
+    since, until = _two_months_to(day).isoformat(), day.isoformat()
+    return any(str(r.get("symbol") or "").strip()
+               and since <= (_parse_nse_date(str(r.get("exDate") or "")) or "") <= until
+               for r in rows)
+
+
+def _read_market(first: date, last: date) -> list[dict]:
+    """NSE's rows for every equity with an ex-date from `first` to `last`,
+    each once. Raises when a request fails or its answer lists nothing for
+    its last two months, which every request covers."""
+    nse = _make_nse_client()
+    rows: list[dict] = []
+    try:
+        for i, (a, b) in enumerate(_spans(first, last)):
+            if i:
+                time.sleep(_SLEEP_BETWEEN_CALLS)
+            found = _read_span(nse, min(a, _two_months_to(b)), b)
+            if not _lists_rows_to(b, found):
+                raise ValueError(f"no row in the two months to {b}")
+            rows.extend(found)
+    finally:
+        from services.data.fetchers.nse_client import close_nse
+        close_nse(nse)
+    return [dict(r) for r in dict.fromkeys(tuple(r.items()) for r in rows)]
+
+
+def actions_between(first: date, on: date) -> tuple[ActionList | None, str]:
+    """(NSE's list for every equity with an ex-date from `first` to `on`, ""),
+    or (None, why) when no list answers for those days. FIX-075: it answers
+    for a held stock whose own list NSE did not give, so a missing row must
+    mean that no action went ex: one with no row in the two months to `on`
+    is a failed read (an empty answer is cached like any other).
+
+    Asked now, twice at most. Else the cached list, when it starts by
+    `first`, reaches `on` and was read on `on` or later: the 16:30 review
+    judges the session before, whose list the 19:00 job read that evening.
+    The cache is never written here."""
+    asked_from = min(first, _two_months_to(on))
+    failed = ""
+    for attempt in range(_READS):
+        if attempt:
+            time.sleep(_WAIT_BETWEEN_READS)
+        try:
+            rows = _read_market(asked_from, on)
+        except Exception as exc:
+            failed = type(exc).__name__
+            logger.warning("[corporate_action_list] the whole market's list could not be read "
+                           "(%d of %d): %s", attempt + 1, _READS, exc)
+            continue
+        return ActionList(rows=tuple(rows), covers_from=asked_from.isoformat(),
+                          covers_to=on.isoformat(),
+                          fetched_on=datetime.now(IST).date().isoformat()), ""
+    why = f"the whole market's list could not be read ({failed})"
+    cached = load_action_list()
+    if cached is None:
+        return None, f"{why}, and none is stored"
+    if not cached.covers_from or cached.covers_from > first.isoformat():
+        return None, f"{why}, and the stored one starts {cached.covers_from or '?'}"
+    read_to = min(cached.fetched_on, cached.covers_to)
+    if read_to < on.isoformat():
+        return None, f"{why}, and the stored one was read for days up to {read_to or '?'}"
+    if not _lists_rows_to(on, cached.rows):
+        return None, f"{why}, and the stored one has no row in the two months to {on}"
+    logger.warning("[corporate_action_list] the list stored on %s answers for %s",
+                   cached.fetched_on, on)
+    return cached, ""

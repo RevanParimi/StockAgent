@@ -46,6 +46,7 @@ submodules:
           ? the request fails ─► the cached list stands; never a partial list
         > read by discovery (screen, deep dive, buy list, IPO tracker), the weekly review
         | and the executable-price check
+        > the list also by the holding sync, when NSE does not answer for a stock (M5.6)
         NSE's file restates no split, bonus or demerger: discovery reads it through
         | the price view (M6.2)
   - id: M2.2

@@ -375,7 +375,7 @@ evidence.
 | `data/portfolio/<user>/` | PortfolioStore: holdings/cash, advice and transaction JSONL, value history, dated digests, briefs and weekly reviews, `weekly_scorecard.jsonl` (one results row per ISO week, written once; section 7), `executable_prices.jsonl` (each autopilot trade's two real opens, one row per transaction, written once; section 7) and `exit_shadow.jsonl` (both exit rules' verdicts, one row per holding per review day, written once; section 6) and `cases/<SYMBOL>.jsonl` (each holding's investment case, every version appended, never edited; section 6). The nightly auditor's `advice_outcomes.jsonl` and `size_grades.jsonl` (each graded idea and holding against the index of companies its size, written once; section 7) sit beside them. `explanations.jsonl` holds each trade's and review's plain words (section 6), beside the audit text. |
 | `data/portfolio/<user>/guest_book.json` | The marker of a guest book (section 6): its existence alone makes the account's portfolio one. Written once by `scripts/ops/open_guest_book.py`; inside, for people, the time it was opened, its capital and the baseline (session, Nifty 50 and Sensex closes). |
 | `data/guest/` (`portfolio.guest_data_dir`) | What the product learns about stocks only a guest book holds (section 6), each laid out as the main book's: `predictions/` (its own sector and market ledgers too), `scores.db`, `events/`, and `verdict_shadow.jsonl` (each analysis's own verdict beside its band; nothing reads the guest's). The guest books' evening job writes it and only their pipeline reads it. What its trims drop goes to `data/guest/archive/predictions/` and, for cold lessons, `data/archive/guest/predictions/`. |
-| `data/discovery/` | The weekly funnel (section 8): `shelf.json`, `shelf_events.jsonl`, the dive memo `dives.json` (each stock's latest dive for 30 days), `screens/<date>_screen.json`, and two append-only records the auditor's idea lanes grade (section 7): `dives.jsonl` (every dive as issued, one run row per run) and `bare_judgements.jsonl` (the bare model's answers), and `shadow_shelves.jsonl` (the two shadow shelves recorded beside each run's additions, one row a run day, append-only; section 8). `dive_reads.jsonl` keeps what each dive that was to read the second search's excerpts read (section 4): the company section word for word, each excerpt's link, date and date source, and the search's status, cost and seconds; append-only. `corporate_actions.json` is NSE's corporate-action list for every mainboard equity since the store's first session, refreshed by the weekday 19:00 bhavcopy job and the Saturday run, which the price view converts splits and bonuses with (FIX-034; a cache: a failed read keeps it). |
+| `data/discovery/` | The weekly funnel (section 8): `shelf.json`, `shelf_events.jsonl`, the dive memo `dives.json` (each stock's latest dive for 30 days), `screens/<date>_screen.json`, and two append-only records the auditor's idea lanes grade (section 7): `dives.jsonl` (every dive as issued, one run row per run) and `bare_judgements.jsonl` (the bare model's answers), and `second_runs.jsonl` (PR-025: some analyses asked twice on the same evidence, both answers; nothing decides by it), and `shadow_shelves.jsonl` (the two shadow shelves recorded beside each run's additions, one row a run day, append-only; section 8). `dive_reads.jsonl` keeps what each dive that was to read the second search's excerpts read (section 4): the company section word for word, each excerpt's link, date and date source, and the search's status, cost and seconds; append-only. `corporate_actions.json` is NSE's corporate-action list for every mainboard equity since the store's first session, refreshed by the weekday 19:00 bhavcopy job and the Saturday run, which the price view converts splits and bonuses with (FIX-034; a cache: a failed read keeps it). |
 | `data/ipo/` | Historical issue facts and captured demand snapshots; reports derive from these records. |
 | `data/market_cache/ipo.json` and EOD parquet | Cached IPO information and exchange price history; date, source and stale state matter. |
 | `data/market_cache/size_yard/` | The auditor's size yardstick (section 7): `members.json`, NSE's NIFTY 100, MIDCAP 150 and SMALLCAP 250 lists with the day read (read again after a week; a short answer keeps the lists before), and `closes.json`, the four size indices' closes by session (past closes never change, so it only grows). A cache: the size rows keep their own bucket and closes. |
@@ -1653,11 +1653,19 @@ position whose `analysed_symbol` (written on every BUY from an idea) names
 another symbol (`analysed_elsewhere` in
 [`advisor.py`](../core/portfolio/advisor.py), read from the ledger; a sale to
 zero clears it). It sells under either exit rule, whatever the stop or the
-forecast says; only SA-008's identity hold comes before it. The ledger row and
+forecast says; only SA-008's identity hold and a corporate-action list nobody
+could read (`ACTIONS_UNREAD`, below) come before it. The ledger row and
 the screen give the reason in fixed words, never the narrating model's:
 "EXIT — bought on DEEPAKNTR's analysis, not DEEPA's". A BUY written before
 FIX-033 names no analysis and is not judged.
-TRIM considers profit with declining confidence/reversion. ADD requires
+TRIM considers profit with declining confidence/reversion, and sells once for
+one reason: its triggers are states that can last for weeks, so the sale sets
+the holding's `trimmed_on`, and a later TRIM is HOLD with the note
+`ALREADY_TRIMMED` until a review finds the rule has no reason to fire
+(`trim_rule` "clear" on the advice record; a review that could not judge the
+rule leaves it empty and changes nothing). Example: 100 shares at +30% on a
+long verdict streak: 25 are sold once, not 25, 18, 14 and 10 on four days.
+ADD requires
 bullish, sufficiently healthy conditions and position headroom: the holding
 below `advisor.max_position_pct` (10%) of total equity (see "Sizing every
 buy" below). ADD also needs the holding's latest analysis to be a BUY: the
@@ -1688,6 +1696,20 @@ sale is never blocked by a missing input. EXIT may
 become SWITCH when an eligible replacement exists. A holding-age rule can
 soften certain TRIM actions to HOLD; it does not override EXIT. These are
 product rules, not individualized tax or investment advice.
+
+**What a SWITCH compares (FIX-074).** An idea replaces a sold holding only when
+its analysis score is at least `advisor.switch_conviction_gap` (0.15) above the
+holding's own analysis score: the `final_score` of the latest usable analysis
+before the session's close, at most 22 sessions old
+(`exit_shadow.holding_score`, over both histories for a guest book). The forecast's
+confidence is not that score: each forecast is issued less sure of later days,
+and the daily reviews cut it, so an idea of the same score passed. Example: both
+score 0.72 and a new forecast reads about 0.55; the gap is 0, not 0.17, and the
+sale is a plain EXIT to cash. With a forecast but no usable analysis there is no
+destination (`holding_score_unknown`); an unread history costs the buy, never the
+sale. With no forecast stored the 0.5 default is still compared (PR-048's fourth
+choice). Each comparison keeps the figure used, `origin_score`, in
+`switch_evaluations.jsonl`.
 
 **The envelope at the session's close.** A decision booked at a session's
 close reads the envelope as it stood at that close. Each re-forecast records
@@ -1733,6 +1755,11 @@ the decision reads:
   Example: a row issued at 0.70 and revised to 0.64 by Monday 16:30's review,
   then to 0.299 by Tuesday 16:30's: Monday's close reads 0.70 and Tuesday's
   0.64. A row revised before the field existed reads as stored.
+  `confidence_trend` is the average, over the rows still ahead, of that figure
+  less the same row's as issued (`advisor.issued_confidence`): -0.06 at
+  Tuesday's close here, a fall that can TRIM. It never compares a later day with
+  an earlier one: a forecast is issued less sure of later days (about 0.69 on
+  day 1, 0.48 on day 30 for a 0.70 score), which is not a fall.
 - **The evidence rule's** events, research verdicts and deep dives, by the
   same clock (below), and **a watchlist analysis**: the newest run before the
   close.
@@ -1986,8 +2013,8 @@ two kinds, and the switch gate (below) treats them differently.
 - NSE's list could not be read (no client, a failed request, an answer of no
   known shape), or it holds rows but none with an ex-date. Grading reads the
   list with `read_corp_actions`, which raises on a failed read and returns
-  `[]` only for an empty answer; the holding sync's `fetch_corp_actions` still
-  returns `[]` for both;
+  `[]` only for an empty answer, as the holding sync does (FIX-075); the
+  investment case's `fetch_corp_actions` at a buy still returns `[]` for both;
 - the horizon close is missing, undated or older than the decision's close,
   or the row names no benchmark;
 - the horizon close is Yahoo's alone (NSE's did not answer) and a bonus, split
@@ -2362,6 +2389,27 @@ per share. The raw quantity and buy price never change.
   way and never reversed; correcting the ledger is an operator's step. A row
   naming a bonus and a split, applied before as its bonus alone, keeps that
   bonus and gets its split once.
+- **NSE did not answer for a stock (FIX-075).** That is not "no actions". NSE's
+  list for the whole market then answers in its place (it held the same rows as
+  the single answers for all 38 held stocks on 25 Dec 2026): asked now, twice at
+  most, for every ex-date since the earliest such buy; else the stored list of
+  the 19:00 job (section 8), if it starts by that buy, was read on or after the
+  review session and reaches it
+  (`corporate_action_list.actions_between`). A list with no row for the last two
+  months is a failed one. A list that answers settles it: its bonus is applied,
+  and a stock it has no row for has fallen for real and can be sold.
+- **No list answers:** the position is left alone for the day. The verdict is
+  HOLD with the note `ACTIONS_UNREAD`, in either gate mode, whatever rule would
+  fire: the number of shares is as unknown as the loss. The index's units are not
+  traded either. The record's `actions_unread` says why, the run lists it under
+  the same name and reads `partial`, and the next review asks again. The same
+  holds for a position whose actions were read but not saved, one added while
+  they were read, and every position when the sync itself breaks.
+  **Example:** 100 shares at ₹1,000, a 1:1 bonus goes ex, the close is ₹520 and
+  NSE is silent. The holding reads −48% and is worth ₹1,04,000. The stop would
+  have sold 100 shares for ₹52,000; now it waits.
+- **What that costs:** with every list out of reach, a real fall waits a session,
+  and as long as that lasts no stop works. Nothing caps the wait.
 - **Limit:** while a row is unread, the price moves and the holding does not,
   so the price-path stop can fire on a fall the row caused (a split in wording
   never seen before). The warning names it; nothing holds the stop for it.
@@ -3847,6 +3895,24 @@ or more. The weekly run, in order:
    one included; answers go to `bare_judgements.jsonl`, and the run's summary
    says how many were asked (`bare_judge`). Both are graded in section 7,
    "Every deep dive graded".
+   **The second run** (`core/discovery/second_run.py`, PR-025 step 1) comes
+   last, after the paper reviews: some dives' analyses are asked again on the
+   identical data bundle, one analyst and one aggregator call each, and both
+   answers go to `second_runs.jsonl` (reference `second:<dive date>|<symbol>`:
+   conviction, verdict, the model's own verdict, and whether the shelf would
+   take it). A dive the decision gate abstained on is not repeated; the rest
+   are drawn by their reference, not their rank. The second answer passes the
+   same decision gate as a run's, and an unreadable or empty one is a failure,
+   not a NEUTRAL. At most
+   `discovery.second_run_max_per_week` (20) in any 7 days, a failed one
+   included, no new one after `second_run_max_minutes` (20), and none from
+   `second_run_days` (14) after the first. Nothing reads the second answer: it
+   writes no score history, analysis log, gate record or verdict-shadow row,
+   and a failed repeat leaves the first answer standing and is counted. The
+   finding (`summarise`, written before any answer): under 30 pairs, too few to
+   judge; a second-run rule is not needed when the verdict differs for under 5%
+   of pairs and the conviction by under 0.05 on average, and the shelf's answer
+   also differs for under 5% of pairs.
    A managed stock takes no dive unless the autopilot sold it. A stock the
    autopilot sold leaves the managed list once no portfolio holds it and no
    user's own watchlist lists it (section 6); one that stays managed, an
@@ -4008,7 +4074,8 @@ and the two reports below read one view of it instead:
   session to today, a year a request, into `data/discovery/corporate_actions.json`
   by the weekday 19:00 bhavcopy job and the Saturday run. A failed read keeps the
   cache. No list, one that starts after the first session read, or one read before
-  the read's last session is named once as `corporate_actions: ...`.
+  the read's last session is named once as `corporate_actions: ...`. The holding
+  sync also reads it, when NSE does not answer for a held stock (section 6).
 
 The stored files are never changed. On 27 Nov 2026 the view moved 5 of the 60
 candidates (MBAPL from rank 1,065 to 5, KRISHANA 1,088 to 10, ANANDRATHI,
@@ -4669,7 +4736,9 @@ alert says "completed 19/20 — missing: skipped no_envelope: WELCORP".
   `empty` is `skipped_by_gate` (the managed list stopped it).
 - The pipeline catches each holding's failure and still returns `completed`.
   It now counts them: `holdings` (due for advice), `not_advised` (each holding
-  with no close for the session, or whose advisor call raised, with why) and
+  with no close for the session, or whose advisor call raised, with why),
+  `actions_unread` (each position left alone because its corporate actions could
+  not be read, section 6) and
   `steps_failed` (users whose autopilot or value point raised). Any of these
   makes `pipeline_status` `partial`, and the run `partial`, with
   `pipeline_shortfall` naming them. **Example:** a user has 5 holdings and

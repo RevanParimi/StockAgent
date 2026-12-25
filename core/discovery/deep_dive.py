@@ -41,6 +41,7 @@ result says whether it did (`second_search`) and on which model (`model`).
 """
 from __future__ import annotations
 
+import functools
 import logging
 from datetime import date
 
@@ -49,6 +50,7 @@ import pandas as pd
 from core.config import settings
 from backend.shared.pipeline import decision_gate as dg
 from backend.shared.pipeline.no_analysis import AnalysisUnavailable, UnlistedSymbol
+from backend.shared.pipeline.signal_aggregator import answer_unread
 from backend.shared.schemas.discovery import DeepDiveResult, DiscoveryCandidate
 from core.discovery.price_view import read_view
 from core.discovery.sector_naming import (
@@ -113,10 +115,21 @@ def _search_mark(arm: str, bundle) -> str:
     return name if answered else f"{name}:failed"
 
 
+def _replay_of(orchestrator, report):
+    """PR-025: a call that asks the run's analysis again, or None when the run
+    left nothing to ask it on or its own aggregation could not be read."""
+    if answer_unread(report):
+        return None
+    read = getattr(orchestrator, "replay_inputs", None)
+    inputs = read() if read else None
+    return None if inputs is None else functools.partial(orchestrator.repeat_analysis, inputs)
+
+
 def run_deep_dives(
     candidates: list[DiscoveryCandidate], on: date, max_n: int | None = None,
     listing: dict | None = None, redive_room: int | None = None,
     tally: dict | None = None, evidence: dict | None = None,
+    replays: dict | None = None,
 ) -> list[DeepDiveResult]:
     """Make at most max_n (default DISCOVERY_DEEP_DIVE_COUNT) analyst calls
     over the ranked candidates. Every call counts, a failed one included, so
@@ -152,7 +165,12 @@ def run_deep_dives(
     dive's analysis named the key (`named_on`, FIX-030).
 
     `evidence`, when given, receives each returned dive's data bundle by
-    symbol (PR-017: the bare judge reads the same evidence)."""
+    symbol (PR-017: the bare judge reads the same evidence).
+
+    `replays`, when given, receives by symbol a call that asks the same
+    analysis again on that bundle (PR-025, second_run.py), for each returned
+    dive the decision gate did not abstain on: an abstained one is not shelved,
+    whatever the model says."""
     limit = max_n or settings.DISCOVERY_DEEP_DIVE_COUNT
     try:
         tickers = [t for t in load_managed_tickers() if isinstance(t, dict)]
@@ -287,6 +305,10 @@ def run_deep_dives(
             results.append(result)
             if evidence is not None:
                 evidence[cand.symbol] = getattr(orchestrator, "_last_bundle", None)
+            if replays is not None and dg.is_actionable(gate_status):
+                replay = _replay_of(orchestrator, report)
+                if replay is not None:
+                    replays[cand.symbol] = replay
             logger.info("[deep_dive] %s sector=%s (%s) conviction=%.2f verdict=%s model=%s",
                         cand.symbol, sector, reading.source, report.final_score, report.verdict,
                         result.model_verdict or "?")

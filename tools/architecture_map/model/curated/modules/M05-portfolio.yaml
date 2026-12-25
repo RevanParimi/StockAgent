@@ -21,7 +21,7 @@ submodules:
         ?! advisor off, or D not a trading day ─► stop
         > for each active user
           1  corporate-action sync FIRST (bonus and split adjust cost and quantity; a
-          | dividend credits cash)
+          | dividend credits cash); a position whose list nobody could read is left alone
           > ?! no holdings and no idle-cash deployment ─► next user
           > 2  buy candidates = fresh shelf ideas + own watchlist BUYs − resale wait (M6.4)
           > 3  closes for D (holdings and candidates); sector weights on total equity
@@ -46,8 +46,9 @@ submodules:
           | digest push
         Every step is non-fatal: one holding or one user failing never stops the rest.
         > return completed, with what it left undone (SA-036 step D): holdings due,
-        | each holding not advised (no close, or the advisor raised), users whose
-        | autopilot or value point raised ─► the 16:30 review reads partial (M1.2)
+        | each holding not advised (no close, or the advisor raised), each position left
+        | alone (corporate actions unread), users whose autopilot or value point raised
+        | ─► the 16:30 review reads partial (M1.2)
   - id: M5.2
     name: Advisor
     summary: the decision for one holding
@@ -63,6 +64,8 @@ submodules:
     logic: |
       decide(signals, holding)      a pure function, no model
         ?! identity changed or unresolved ─► HOLD (note IDENTITY); even exits wait
+        > ?! nobody could say whether a bonus or split went ex since the buy ─► HOLD (note
+        | ACTIONS_UNREAD); even exits wait, until the next review
         > ? EXIT if any trigger fires
           bought_on_other_analysis .. bought on another company's analysis (sold under
           | either rule)
@@ -78,7 +81,7 @@ submodules:
           trailing_stop_breach ...... was up ≥ 10%, then fell ≥ stop% from its peak
           ! yes ─► verdict EXIT
         > ? else TRIM if P/L ≥ +25% and
-          confidence has fallen by ≥ 0.05, or
+          the rows ahead were cut by ≥ 0.05 on average since issued, or
           reversion prior ≥ 0.20
           ! yes ─► verdict TRIM
         > ? else ADD if all of
@@ -92,8 +95,11 @@ submodules:
           ! yes ─► verdict ADD
         > ! else HOLD
       After the verdict, before it is recorded
-        EXIT + a stronger shelf idea in an underweight sector (conviction gap ≥ 0.15,
-        | gate passes) ─► SWITCH (sell this one, buy that one)
+        EXIT + an idea in an underweight sector whose analysis score is ≥ 0.15 above the
+        | holding's own (gate passes) ─► SWITCH (sell this one, buy that one)
+        no usable analysis of the holding ─► no SWITCH; the sale goes to cash
+        TRIM already sold for a reason that has not gone away since ─► HOLD
+        | (ALREADY_TRIMMED)
         TRIM in months 10–12 with the thesis intact ─► HOLD (WAIT_FOR_LTCG)
         This tax softening never applies to an EXIT.
         notes: EARNINGS_GAP_PROTECTION, POSITION_LARGE (>10%),
@@ -112,7 +118,8 @@ submodules:
     logic: |
       execute_advice(advice, closes, session D)      every trade is booked at D's close
         fixed order
-          1 SELLS: EXIT (all), SWITCH sell leg (all), TRIM (25%), in symbol order
+          1 SELLS: EXIT (all), SWITCH sell leg (all), TRIM (25%), in symbol order;
+          | one TRIM until a review finds no reason to trim (Holding.trimmed_on)
           > 2 BUYS: SWITCH buy legs, then ADDs (25% of the holding's value) by confidence;
           | ADD cooldown: 5 sessions between two buys of one stock
           > 3 idle-cash deployment, if it is on for this portfolio (M5.4)
@@ -269,6 +276,9 @@ submodules:
           dividend ─► cash credit, recorded on the holding
           unreadable ─► never applied (the gap is recorded)
         why: without it, a 1:1 bonus reads as a −50% crash and fires a false EXIT
+        ?! NSE does not answer for a stock ─► its list for the whole market, asked now,
+        | then the one stored on or after the review session
+          neither answers ─► nothing is done with that position today
       reconcile (daily): cash chain continuity, final cash, per-stock quantity vs ledger
         drift ─► error log + alert; never auto-repaired (a human decides)
       identity reconcile (operator CLI): plan (read-only) ─► apply --approve <digest>

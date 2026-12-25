@@ -6,8 +6,6 @@
   that holds code, `railway deployment list` must show its last commit deployed; if not, empty the paths and redeploy.
 - **Watches, 25 Dec:** 32 passed today, 43 open. Due: `FIX-014-W1` (after the 26 Dec 12:30 run), `FIX-067-W1` (a, c),
   both by 27 Dec. Filed: B-357 to B-360.
-- **PR-038 closed, "no benefit"** (25 Dec; [receipt](evidence/PR-038.md), phase 4): the 2% entry band stays. In the paper
-  lane the BUY dives trail the NIFTY 50 by 14 points over 30 sessions even inside the band (26 buys).
 - **SA-041 rolled out** (25 Dec 10:40; [receipt](evidence/SA-041-implementation.md), "Rollout"): `. ~/.ops_env; python
   scripts/ops/fetch_status.py` reads production's status (AMBER at 10:55). Left of `SA-041-W1`: the 06:30 ping on 26 Dec.
 - **PR-032 done: industry lenses on in the code** (24 Dec 23:19, light; [receipt](evidence/PR-032-implementation.md), "Switched on"),
@@ -23,6 +21,8 @@
   (`79b360ba`). Proof and full suite owed, **after FIX-073's**, then a fresh review.
 - **FIX-075 in progress** ([receipt](evidence/FIX-075.md), [resume](evidence/FIX-075-resume.md)): built on `story/FIX-075`
   (`c22b7ec6`). The same owed, **after FIX-074's**. B-362.
+- **FIX-076 designed, not built** ([build sheet](evidence/FIX-076.md), [resume](evidence/FIX-076-resume.md)): **build it
+  next**. Live by 20 Jan. B-363.
 - **Seven stories promoted** (25 Dec, the owner: "check if they can be used now"): PR-025, 024, 021, 026, 023, 022, SA-028, in that
   order, after the money fixes. Each only records or measures (`scope_note`); a switch-on keeps its rule.
 - **HARNESS-12 built and pushed** (25 Dec, light; [receipt](evidence/HARNESS-12.md)): the runner records what it does

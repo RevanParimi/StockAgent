@@ -571,3 +571,9 @@ still lets the stop fire.** `corp_actions.sync_reading` names such a row and lea
 line, so 100 shares at ₹1,000 meet a close of ₹500 and the stop sells for ₹50,000. FIX-075 holds only when the list was not read. Not
 added there because such a row stays on NSE's list for good, so the holding would have no stop until corrected by hand. The rows known
 to be unreadable are from 2009 to 2025, none on a holding. **Trigger:** the log line "could not be read" for a held stock.
+
+**B-363 · low · IPO grades · 25 Dec 2026 (FIX-076, by reading the code): an IPO's later returns do not allow for a bonus or split.**
+`grade_ipo_lane` and the IPO history it is compared with (`core/ipo/outcomes.py`) divide a raw close by the issue price, up to 252
+sessions after listing. Issued at ₹100, a 1:1 bonus, ₹70 at 126 sessions: it reads -30%, not +40%. Only the listing day is scored, and
+no bonus can fall before it, so no verdict changes. FIX-076 leaves both alone: changed in one place only, they would measure different
+things. **Trigger:** a listed IPO with a bonus or split inside its 252 sessions, or a use of the returns after the listing day.

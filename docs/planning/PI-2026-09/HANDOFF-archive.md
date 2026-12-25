@@ -9,6 +9,8 @@ this file, directly below the line that ends this note.
 
 ## Moved 25 Dec 2026, to make room (FIX-072 was accepted earlier that day)
 
+- **PR-038 closed, "no benefit"** (25 Dec; [receipt](evidence/PR-038.md), phase 4): the 2% entry band stays. In the paper
+  lane the BUY dives trail the NIFTY 50 by 14 points over 30 sessions even inside the band (26 buys).
 - **FIX-072 done** (25 Dec, light; [receipt](evidence/FIX-072.md)): a guest book's review of a stock with no forecast yet
   logs INFO, so once deployed (push pending) it no longer reaches the evening triage. Watch `FIX-072-W1` (28 Dec on).
 

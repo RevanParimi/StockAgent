@@ -1,21 +1,23 @@
-# FIX-079 resume (autopilot 1225-1605-p14, 25 Dec 2026)
+# FIX-079 resume (autopilot 1225-1611-p15, 25 Dec 2026)
 
-**Done:** the code read, the design. **No code, no test; nothing uncommitted.** `story/FIX-079` is made from `story/FIX-075`
-(`c22b7ec6`) and has no commit of its own. **Build sheet, decisions, test list:** [FIX-079.md](FIX-079.md).
+**Done:** the code and 45 tests, committed on `story/FIX-079` as `cd01ea61` (on top of FIX-075's `c22b7ec6`; not pushed). Nothing
+uncommitted. What was built, where it differs from the sheet, test results: [FIX-079.md](FIX-079.md), "Built".
 
-**Decided:** an action counts when its ex-date is on or before the day of the close in use. The screen applies it to a copy; the sale
-books it under the lock. No list from NSE: the screen shows the stored count, the sale is refused (503).
+**Decided:** shares are counted on the day of the close in use. The screen gets a copy; the sale books under the lock. No list from
+NSE: the screen shows the stored count, the sale is refused (503).
 
-**Files (lines on `story/FIX-075`):** `services/data/fetchers/corporate_action_list.py` 150-240; `core/portfolio/corp_actions.py`
-295-392, 412-538; `services/api/routes/portfolio_api.py` (same as `main`) 286-330, 457-525, 704-750, 824-855, 924-932;
-`core/delivery/weekly.py` 41-57, 219-250; `src/frontend/prototypes/portfolio.jsx` 1057-1072; `tests/conftest.py` (`_no_corporate_action_list`).
+**Files (on the branch):** `corporate_action_list.py` (`_falls_short`, `known_actions` to the end); `core/portfolio/corp_actions.py`
+(`book_actions` to `counted_at`, `sync_corp_actions` phase 2); `portfolio_api.py` (`_marks`, `_counted`, `_marked_holdings`,
+`delete_holding`, `get_performance`, `get_buys`); `core/delivery/weekly.py`; `portfolio.jsx` (`remove`);
+`tests/unit/test_ex_date_count_fix079.py`.
 
-**Next, in order:**
-1. `git switch story/FIX-079`. If FIX-075 changed since `c22b7ec6` or is on `main`, bring that in first.
-2. Write the receipt's first two tests, see them fail, then build 1 to 5 of the sheet.
-3. Guides (case 07-AK), M5, TECHNICAL_DESIGN, map (`generate.py`, both page builds; pause the planting first, HANDOFF).
-4. Proof (against FIX-075's commit until that is on `main`), guards and suite after FIX-078's; then a fresh review.
+**Failing tests:** none known.
 
-**With FIX-077 in:** ask the list from `holding.first_bought`, not `buy_date`; add a test with an older lot.
+**Next, in order (pause the planting before tests or page builds, HANDOFF):**
+1. `git switch story/FIX-079`; self-review `git diff c22b7ec6`; plant faults; a test of the alert's text.
+2. Guides (case 07-AK), M5, TECHNICAL_DESIGN, CODEBASE; map (`generate.py`, both page builds). Commit; back to `main`.
+3. After FIX-078's checks: proof (against `c22b7ec6` until FIX-075 is on `main`), guards, full suite; then a fresh review.
+
+**With FIX-077 in:** `_bought_on` in `corp_actions.py` must use `holding.first_bought`; add a test with an older lot.
 
 **On acceptance:** a watch `FIX-079-W1`: on the first ex-date of a held bonus or split, the screen after 15:30 shows the new count.

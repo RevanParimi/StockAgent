@@ -645,3 +645,8 @@ The autopilot never does this: with no close it leaves the holding alone. Produc
 tells dividends apart by ex-date and amount. If a row of Rs 5 is credited and then reads Rs 6, the holding gets both, ₹11 a share for ₹6;
 the right step is the difference, up or down. Not observed: 4,332 stock-days in two or more saved reads have the same words and amounts.
 **Trigger:** a holding with a credited dividend whose amount NSE no longer lists for that ex-date.
+
+**B-375 · low · report · 25 Dec 2026 (FIX-089, the checker by reading): a late-written trade can fall between two weekly rows.** A trade's
+`ts` is set when it is built (`autopilot.py`), before the ledger write under the lock, and the scorecard reads without the lock. A missed
+Sunday row rebuilt while Monday's 16:30 run is writing (`POST /delivery/run-weekly`) could leave one trade in neither week's figures; a
+write during the read itself could count one twice. Report only. **Trigger:** a week's closed trades that disagree with the ledger.

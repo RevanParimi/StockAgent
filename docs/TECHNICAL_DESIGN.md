@@ -3560,12 +3560,14 @@ week whose sessions are not over is never stored.
 A day's review runs on the next trading day, so the week's last session
 reaches the ledger after the Sunday row is stored. The next week's row counts
 it: the trades dated in the week before and recorded after that row's
-`computed_at` (in "This week", "Why we sold" and the holding period), and "this
-week" of "You vs the Nifty" runs from that row's `valuation_date`. Each closed
-trade is so counted as a week's once. Example: a stop sells at Friday's close,
-booked on Monday at 16:30: it is not in Friday's week's row, and is in the next
-one's. A trade the row had already seen, a hand sale on that Friday, is not
-counted again. With no row for the week before, nothing is carried over.
+`computed_at` (in "This week" and the holding period, its red flag included),
+and the week's "You vs the Nifty" starts from that row's `valuation_date` when
+that date is in the week before. The lines say both: "This week includes 1 sold
+on 6 Mar, booked after last week's report", and "since 5 Mar" in place of "this
+week". Example: a stop sells at Friday's close, booked on Monday at 16:30: it
+is not in Friday's week's row, and is in the next one's. A trade the row had
+already seen, a hand sale on that Friday, is not counted again. With no row for
+the week before, nothing is carried over.
 
 | Line | Definition |
 |---|---|

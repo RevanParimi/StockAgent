@@ -63,6 +63,10 @@ def _build(store, sunday):
                               today=sunday)
 
 
+def _line(row, label):
+    return next(l["text"] for l in row["lines"] if l.get("label") == label)
+
+
 def _monday_books_friday(store):
     store.append_transaction(_stop("sell-AAA", "2026-03-06", "AAA"))
     store.append_value_point(_point("2026-03-06", 960.0))
@@ -86,6 +90,14 @@ def test_the_next_row_counts_what_fridays_run_booked_on_monday(tmp_path):
     money = second["vs_nifty"]["week"]
     assert money["from"] == "2026-03-05" and money["portfolio_pct"] == -4.0
     assert money["nifty_pct"] == 0.0
+    # The report is headed 9-13 March, so it says what is older than that.
+    assert _line(second, "Closed trades").startswith("This week: 1 trade")
+    assert ("This week includes 1 sold on 6 Mar, booked after last week's report."
+            in _line(second, "Closed trades"))
+    assert "since 5 Mar -4.0% against +0.0%" in _line(second, "You vs the Nifty")
+    # The first row carried nothing, so it says nothing of the kind.
+    assert "booked after" not in _line(first, "Closed trades")
+    assert "this week " in _line(first, "You vs the Nifty")
     # The stored row is as it was.
     assert store.load_scorecard(first["week"]) == first
 

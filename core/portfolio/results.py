@@ -1174,6 +1174,15 @@ def build_row(*, week: Week, txns: Iterable, points: Iterable[dict],
                           trades, week.window_start(REASON_WEEKS), end),
                       "since_start": results_by_reason(trades, None, end)},
     }
+    # What this row counts from before its week, for the lines to say.
+    late = [t.closed for t in week_trades if t.closed < week.monday]
+    booked_late = {}
+    if late:
+        booked_late.update(trades=len(late), days=sorted({d.isoformat() for d in late}))
+    if any(money_from <= p["_day"] < week.monday for p in valued):
+        booked_late["value_since"] = seen_value.isoformat()
+    if booked_late:
+        row["booked_late"] = booked_late
     if executable is not None:
         row["executable"] = executable
     if conviction_scorecards is not None and end.day <= 7:      # the month's first Sunday
@@ -1431,9 +1440,14 @@ def scorecard_lines(row: dict) -> list[dict]:
         if f["status"] == UNKNOWN:
             lines.append({"kind": "unchecked", "text": f["sentence"]})
     ct = row["closed_trades"]
-    lines.append({"kind": "line", "label": "Closed trades",
-                  "text": _trades_line("This week", ct["week"]) + " "
-                  + _trades_line("Since the start", ct["since_start"])})
+    late = row.get("booked_late") or {}
+    text = (_trades_line("This week", ct["week"]) + " "
+            + _trades_line("Since the start", ct["since_start"]))
+    if late.get("trades"):
+        text += (f" This week includes {late['trades']} sold on "
+                 f"{', '.join(_short_day(d) for d in late['days'])}, booked after last "
+                 "week's report.")
+    lines.append({"kind": "line", "label": "Closed trades", "text": text})
     if row.get("by_reason"):
         lines.append({"kind": "line", "label": "By exit reason",
                       "text": _by_reason_line(row["by_reason"])})
@@ -1478,8 +1492,10 @@ def scorecard_lines(row: dict) -> list[dict]:
             lines.append({"kind": "line", "label": "Decision pace",
                           "text": _pace_line(row["gate_pace"])})
     money = row["vs_nifty"]
+    span = (f"since {_short_day(late['value_since'])}" if late.get("value_since")
+            else "this week")
     text = ("Same deposits on the same days, cash included: "
-            + "; ".join([_money_part("this week", money["week"]),
+            + "; ".join([_money_part(span, money["week"]),
                          _money_part("since the start", money["since_start"])]) + ".")
     if money.get("stale"):
         text += (" No valuation was recorded this week" +
@@ -1752,8 +1768,8 @@ def weekly_scorecard(user_id: str, on: date, *, store=None, audit_store=None,
     from core.portfolio.deployment import breadth as breadth_of
     from core.portfolio.exit_shadow import previous_week_look
     corp_actions = corp_actions or corp_actions_fn()
-    # FIX-089: taken before the ledger is read, so a trade recorded after it
-    # is one this row did not see, and the next week's row counts it.
+    # FIX-089: taken before the ledger is read, so nothing recorded from here on
+    # is left out of both rows: the next week's row counts it (B-375).
     read_at = datetime.now(timezone.utc).isoformat()
     txns = store.load_transactions(limit=1_000_000)
     try:

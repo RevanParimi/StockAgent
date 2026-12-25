@@ -18,6 +18,8 @@
 - **CLEAN-003 step B's light half done** (25 Dec 01:15; [receipt](evidence/CLEAN-003-B-implementation.md)): the daily weight
   proposal and the monthly forecast scorecard are off (`rl.learning_diagnostics_enabled: false`); the 1st's mail is the money
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
+- **Seven stories promoted** (25 Dec, the owner: "check if they can be used now"): PR-025, 024, 021, 026, 023, 022, SA-028, in that
+  order, after the inbox's money-logic fixes (B-314). Each only records or measures (`scope_note`); a switch-on keeps its rule.
 - **HARNESS-12 built and pushed** (25 Dec, light; [receipt](evidence/HARNESS-12.md)): the runner records what it does
   and `decide.py` answers beside it (agent-harness `92520d1`). Waits for five nights, from the runner's next start.
 - **PAPER-3 in progress** (24 Dec; [receipt](evidence/PAPER-3.md), [resume](evidence/PAPER-3-resume.md)): the main run's
@@ -56,7 +58,6 @@
 
 ## Waits for you
 
-- **PR-025** (two runs must agree before a buy) can start: MODEL-1 is done. Say "start PR-025"; silence leaves it paused.
 - **Two builders at once (HARNESS-36):** the plan is in `devops-product/docs/PARALLEL-STAGE1-OWNER.md`; nothing to
   say until the paper's main run is over.
 - **[TOKEN-1](evidence/TOKEN-1.md)** (done): open the status page once on your phone,

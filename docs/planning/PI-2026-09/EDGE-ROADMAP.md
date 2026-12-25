@@ -118,17 +118,20 @@ ALONGSIDE: remove what the goal does not need .... CLEAN-004, CLEAN-005, CLEAN-0
 | [CLEAN-005](stories/CLEAN-005.md) | Remove the backup analysis and the old per-analyst layer | — | planned | CLEAN-004 done |
 | [CLEAN-003](stories/CLEAN-003.md) | Remove the learning writes and the 30-day price forecast; settle the operator extras | — | planned | after PR-008 |
 | [CLEAN-006](stories/CLEAN-006.md) | Merge the four sector prompts into the one path, their knowledge kept as lenses | — | paused | the rule in the card says merge at `PR-014-R2`, PR-032 done |
-| [PR-021](stories/PR-021.md) | Reported financials, kept with the date each became public | 3 | paused | 100 ideas graded at 30 sessions, and `PR-014-R1` read |
-| [PR-022](stories/PR-022.md) | Read the full results documents | 3 | paused | as PR-021 |
-| [PR-023](stories/PR-023.md) | Accounting red-flag checks | 3 | paused | PR-021 done |
-| [PR-024](stories/PR-024.md) | An independent challenge to every BUY | 4 | paused | PR-017 done and 100 ideas graded |
-| [PR-025](stories/PR-025.md) | Two runs must agree | 4 | paused | PR-017 done |
-| [PR-026](stories/PR-026.md) | Replay the fixed rules on past years | 4 | paused | PR-019 names a rule worth changing, or `PR-014-R2` read |
+| [PR-021](stories/PR-021.md) | Reported financials, kept with the date each became public | 3 | planned (25 Dec) | 100 ideas graded at 30 sessions, and `PR-014-R1` read |
+| [PR-022](stories/PR-022.md) | Read the full results documents | 3 | planned (25 Dec) | as PR-021 |
+| [PR-023](stories/PR-023.md) | Accounting red-flag checks | 3 | planned (25 Dec) | PR-021 done |
+| [PR-024](stories/PR-024.md) | An independent challenge to every BUY | 4 | planned (25 Dec) | PR-017 done and 100 ideas graded |
+| [PR-025](stories/PR-025.md) | Two runs must agree | 4 | planned (25 Dec) | PR-017 done |
+| [PR-026](stories/PR-026.md) | Replay the fixed rules on past years | 4 | planned (25 Dec) | PR-019 names a rule worth changing, or `PR-014-R2` read |
 | [PR-027](stories/PR-027.md) | Holdings that fall together | 5 | planned (22 Dec) | 10 or more holdings for 4 weeks |
 | [PR-028](stories/PR-028.md) | A loss limit for the whole book | 5 | planned (22 Dec) | as PR-027 |
 | [PR-029](stories/PR-029.md) | Size by conviction, once proven | 5 | paused | PR-018's rule passes |
 | [PR-030](stories/PR-030.md) | Which signal earns the money | 6 | paused | 300 ideas graded at 30 sessions |
 | [PR-031](stories/PR-031.md) | A small real-money mirror on the owner's own account | 7 | paused | `PR-014-R2` read, the book ahead of the Nifty at real prices, the compliance checklist reviewed |
+
+**25 Dec 2026:** PR-021 to PR-026 are planned, at the owner's word, each only as far as it records or measures; STATE's
+`scope_note` has the limit. PR-029 to PR-031 and CLEAN-006 still wait for their conditions.
 
 **How a paused card starts.** It is never picked up by "continue". At each results review
 (`PR-014-R1` at 4 weeks, `PR-014-R2` at 8 weeks, then monthly) the conversation lists which start

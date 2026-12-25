@@ -10,7 +10,7 @@
   },
   "active_task": null,
   "next_task": null,
-  "next_phase": "No story is ready (25 Dec): PAPER-3 and HARNESS-12 wait on runs. FIRST, once a code push has gone out: SA-037-W1 step 3 (watch paths are on; no deployment of that push = empty them and redeploy). PAPER-3: look 26 Dec 07:30 IST. Light reads: SA-041-W1 (c) from 26 Dec 07:30; FIX-014-W1 after the 26 Dec 12:30 run and FIX-067-W1 (deadline 27 Dec). EFF-50 waits for PAPER-3. Planting holds the suite lock by day.",
+  "next_phase": "First the inbox: money-logic FIX cards (B-314), then the seven stories promoted 25 Dec (PR-025, 024, 021, 026, 023, 022, SA-028), each only as far as its scope_note says. Once a code push is out: SA-037-W1 step 3 (watch paths on; no deployment of that push = empty them and redeploy). PAPER-3: look 26 Dec 07:30 IST. Reads: SA-041-W1 (c) from 26 Dec 07:30; FIX-014-W1 after the 26 Dec 12:30 run and FIX-067-W1, both by 27 Dec. EFF-50 waits for PAPER-3. A suite: pause the planting, then release it.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -6432,28 +6432,6 @@
       "blocked_reason": "Depends on SA-024 (removed 14 Nov 2026) and SA-027 (paused 14 Nov 2026). Re-cut its dependencies to the cards still planned when the queue reaches it."
     },
     {
-      "id": "SA-028",
-      "title": "Repair packaging and compile the browser client",
-      "story": "docs/planning/PI-2026-09/stories/SA-028.md",
-      "sprint": "stretch",
-      "points": 5,
-      "priority": "P2",
-      "scope": "stretch",
-      "status": "todo",
-      "depends_on": [
-        "SA-001",
-        "SA-005"
-      ],
-      "implementation_receipt": null,
-      "review_receipt": null,
-      "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_started",
-        "evidence": null
-      },
-      "blocked_reason": null
-    },
-    {
       "id": "SA-030",
       "title": "Reconcile or retire stale Atlas projections",
       "story": "docs/planning/PI-2026-09/stories/SA-030.md",
@@ -6668,17 +6646,117 @@
       "blocked_reason": null
     },
     {
+      "id": "PR-025",
+      "title": "Two runs must agree",
+      "story": "docs/planning/PI-2026-09/stories/PR-025.md",
+      "sprint": "edge_roadmap",
+      "points": 2,
+      "priority": "P2",
+      "scope": "planned",
+      "scope_note": "Promoted, step 1 only (measure, two weeks; no conviction changes): its condition was met (PR-014-R1 read, MODEL-1 done). Aim: live before the discovery run of Sat 2 Jan 2027. 25 Dec 2026, about 12:00 IST, the owner in a manual chat: 'If i was the one told to pause, check if they can be used now as we are out of tasks for account a', 'do not ask me to review ... you need to review'. Before: Paused until its start condition is met and the owner promotes it (edge roadmap, stage 4). Starts when: PR-017 is done. Start condition met (PR-014-R1 read, 22 Dec 2026); stays paused until MODEL-1 is done (it would measure a model about to be replaced); offer it to the owner then (owner, 22 Dec). MODEL-1 done 23 Dec 2026, the analyst stays on mimo: offered in HANDOFF, \"Waits for you\".",
+      "status": "todo",
+      "origin": "owner decision 2026-11-15 (session stockagent-main-c5 [7eec65]): every gap on the edge roadmap becomes a card (docs/planning/PI-2026-09/EDGE-ROADMAP.md)",
+      "depends_on": [
+        "PR-017"
+      ],
+      "review_lane": "its two-week measurement is light; a rule that changes a conviction is on the decision path (AGENTS.md step 4)",
+      "sequencing_note": "Edge roadmap, stage 4.",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "PR-024",
+      "title": "An independent challenge to every BUY",
+      "story": "docs/planning/PI-2026-09/stories/PR-024.md",
+      "sprint": "edge_roadmap",
+      "points": 3,
+      "priority": "P2",
+      "scope": "planned",
+      "scope_note": "Promoted, shadow only (build steps 1 to 3; no conviction, shelf or buy changes). The 100 graded ideas are needed to JUDGE it, not to record it: starting now gathers the sample sooner. The switch waits for its own rule. 25 Dec 2026, about 12:00 IST, the owner in a manual chat: 'If i was the one told to pause, check if they can be used now as we are out of tasks for account a', 'do not ask me to review ... you need to review'. Before: Paused until its start condition is met and the owner promotes it (edge roadmap, stage 4). Starts when: PR-017 is done and 100 ideas are graded at 30 sessions.",
+      "status": "todo",
+      "origin": "owner decision 2026-11-15 (session stockagent-main-c5 [7eec65]): every gap on the edge roadmap becomes a card (docs/planning/PI-2026-09/EDGE-ROADMAP.md)",
+      "depends_on": [
+        "PR-017"
+      ],
+      "review_lane": "decision path: fresh-session review (AGENTS.md step 4)",
+      "sequencing_note": "Edge roadmap, stage 4.",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
       "id": "PR-021",
       "title": "Reported financials, kept with the date each became public",
       "story": "docs/planning/PI-2026-09/stories/PR-021.md",
       "sprint": "edge_roadmap",
       "points": 5,
       "priority": "P2",
-      "scope": "paused",
-      "scope_note": "Paused until its start condition is met and the owner promotes it (edge roadmap, stage 3). Starts when: 100 ideas graded at 30 sessions (PR-017) and PR-014-R1 read.",
+      "scope": "planned",
+      "scope_note": "Promoted, store, dated reader and shadow block only; the analysis does not read the block. The 100 graded ideas and any switch-on stay the condition for that step. 25 Dec 2026, about 12:00 IST, the owner in a manual chat: 'If i was the one told to pause, check if they can be used now as we are out of tasks for account a', 'do not ask me to review ... you need to review'. Before: Paused until its start condition is met and the owner promotes it (edge roadmap, stage 3). Starts when: 100 ideas graded at 30 sessions (PR-017) and PR-014-R1 read.",
       "status": "todo",
       "origin": "owner decision 2026-11-15 (session stockagent-main-c5 [7eec65]): every gap on the edge roadmap becomes a card (docs/planning/PI-2026-09/EDGE-ROADMAP.md)",
       "depends_on": [],
+      "review_lane": "decision path: fresh-session review (AGENTS.md step 4)",
+      "sequencing_note": "Edge roadmap, stage 3.",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "PR-026",
+      "title": "Replay the fixed rules on past years",
+      "story": "docs/planning/PI-2026-09/stories/PR-026.md",
+      "sprint": "edge_roadmap",
+      "points": 6,
+      "priority": "P2",
+      "scope": "planned",
+      "scope_note": "Promoted ahead of PR-014-R2 (11 Jan 2027): a read-only replay that changes no rule, so that it is ready when R2 asks which rule to change. Changing a rule from its answers waits for R2. 25 Dec 2026, about 12:00 IST, the owner in a manual chat: 'If i was the one told to pause, check if they can be used now as we are out of tasks for account a', 'do not ask me to review ... you need to review'. Before: Paused until its start condition is met and the owner promotes it (edge roadmap, stage 4). Starts when: PR-019 names a rule worth changing, or PR-014-R2 has been read.",
+      "status": "todo",
+      "origin": "owner decision 2026-11-15 (session stockagent-main-c5 [7eec65]): every gap on the edge roadmap becomes a card (docs/planning/PI-2026-09/EDGE-ROADMAP.md)",
+      "depends_on": [
+        "PR-016"
+      ],
+      "review_lane": "decision path: fresh-session review (AGENTS.md step 4)",
+      "sequencing_note": "Edge roadmap, stage 4.",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "PR-023",
+      "title": "Accounting red-flag checks",
+      "story": "docs/planning/PI-2026-09/stories/PR-023.md",
+      "sprint": "edge_roadmap",
+      "points": 3,
+      "priority": "P2",
+      "scope": "planned",
+      "scope_note": "Promoted, report only, after PR-021. No flag lowers a conviction or stops a buy. 25 Dec 2026, about 12:00 IST, the owner in a manual chat: 'If i was the one told to pause, check if they can be used now as we are out of tasks for account a', 'do not ask me to review ... you need to review'. Before: Paused until its start condition is met and the owner promotes it (edge roadmap, stage 3). Starts when: PR-021 is done.",
+      "status": "todo",
+      "origin": "owner decision 2026-11-15 (session stockagent-main-c5 [7eec65]): every gap on the edge roadmap becomes a card (docs/planning/PI-2026-09/EDGE-ROADMAP.md)",
+      "depends_on": [
+        "PR-021"
+      ],
       "review_lane": "decision path: fresh-session review (AGENTS.md step 4)",
       "sequencing_note": "Edge roadmap, stage 3.",
       "implementation_receipt": null,
@@ -6697,8 +6775,8 @@
       "sprint": "edge_roadmap",
       "points": 5,
       "priority": "P2",
-      "scope": "paused",
-      "scope_note": "Paused until its start condition is met and the owner promotes it (edge roadmap, stage 3). Starts when: 100 ideas graded at 30 sessions (PR-017) and PR-014-R1 read.",
+      "scope": "planned",
+      "scope_note": "Promoted, facts recorded in shadow only, with its weekly document budget; no analysis reads them. Reading them keeps the card's condition. 25 Dec 2026, about 12:00 IST, the owner in a manual chat: 'If i was the one told to pause, check if they can be used now as we are out of tasks for account a', 'do not ask me to review ... you need to review'. Before: Paused until its start condition is met and the owner promotes it (edge roadmap, stage 3). Starts when: 100 ideas graded at 30 sessions (PR-017) and PR-014-R1 read.",
       "status": "todo",
       "origin": "owner decision 2026-11-15 (session stockagent-main-c5 [7eec65]): every gap on the edge roadmap becomes a card (docs/planning/PI-2026-09/EDGE-ROADMAP.md)",
       "depends_on": [],
@@ -6714,21 +6792,18 @@
       "blocked_reason": null
     },
     {
-      "id": "PR-023",
-      "title": "Accounting red-flag checks",
-      "story": "docs/planning/PI-2026-09/stories/PR-023.md",
-      "sprint": "edge_roadmap",
-      "points": 3,
+      "id": "SA-028",
+      "title": "Repair packaging and compile the browser client",
+      "story": "docs/planning/PI-2026-09/stories/SA-028.md",
+      "sprint": "stretch",
+      "points": 5,
       "priority": "P2",
-      "scope": "paused",
-      "scope_note": "Paused until its start condition is met and the owner promotes it (edge roadmap, stage 3). Starts when: PR-021 is done.",
+      "scope": "planned",
       "status": "todo",
-      "origin": "owner decision 2026-11-15 (session stockagent-main-c5 [7eec65]): every gap on the edge roadmap becomes a card (docs/planning/PI-2026-09/EDGE-ROADMAP.md)",
       "depends_on": [
-        "PR-021"
+        "SA-001",
+        "SA-005"
       ],
-      "review_lane": "decision path: fresh-session review (AGENTS.md step 4)",
-      "sequencing_note": "Edge roadmap, stage 3.",
       "implementation_receipt": null,
       "review_receipt": null,
       "reviewed_revision": null,
@@ -6736,82 +6811,8 @@
         "status": "not_started",
         "evidence": null
       },
-      "blocked_reason": null
-    },
-    {
-      "id": "PR-024",
-      "title": "An independent challenge to every BUY",
-      "story": "docs/planning/PI-2026-09/stories/PR-024.md",
-      "sprint": "edge_roadmap",
-      "points": 3,
-      "priority": "P2",
-      "scope": "paused",
-      "scope_note": "Paused until its start condition is met and the owner promotes it (edge roadmap, stage 4). Starts when: PR-017 is done and 100 ideas are graded at 30 sessions.",
-      "status": "todo",
-      "origin": "owner decision 2026-11-15 (session stockagent-main-c5 [7eec65]): every gap on the edge roadmap becomes a card (docs/planning/PI-2026-09/EDGE-ROADMAP.md)",
-      "depends_on": [
-        "PR-017"
-      ],
-      "review_lane": "decision path: fresh-session review (AGENTS.md step 4)",
-      "sequencing_note": "Edge roadmap, stage 4.",
-      "implementation_receipt": null,
-      "review_receipt": null,
-      "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_started",
-        "evidence": null
-      },
-      "blocked_reason": null
-    },
-    {
-      "id": "PR-025",
-      "title": "Two runs must agree",
-      "story": "docs/planning/PI-2026-09/stories/PR-025.md",
-      "sprint": "edge_roadmap",
-      "points": 2,
-      "priority": "P2",
-      "scope": "paused",
-      "scope_note": "Paused until its start condition is met and the owner promotes it (edge roadmap, stage 4). Starts when: PR-017 is done. Start condition met (PR-014-R1 read, 22 Dec 2026); stays paused until MODEL-1 is done (it would measure a model about to be replaced); offer it to the owner then (owner, 22 Dec). MODEL-1 done 23 Dec 2026, the analyst stays on mimo: offered in HANDOFF, \"Waits for you\".",
-      "status": "todo",
-      "origin": "owner decision 2026-11-15 (session stockagent-main-c5 [7eec65]): every gap on the edge roadmap becomes a card (docs/planning/PI-2026-09/EDGE-ROADMAP.md)",
-      "depends_on": [
-        "PR-017"
-      ],
-      "review_lane": "its two-week measurement is light; a rule that changes a conviction is on the decision path (AGENTS.md step 4)",
-      "sequencing_note": "Edge roadmap, stage 4.",
-      "implementation_receipt": null,
-      "review_receipt": null,
-      "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_started",
-        "evidence": null
-      },
-      "blocked_reason": null
-    },
-    {
-      "id": "PR-026",
-      "title": "Replay the fixed rules on past years",
-      "story": "docs/planning/PI-2026-09/stories/PR-026.md",
-      "sprint": "edge_roadmap",
-      "points": 6,
-      "priority": "P2",
-      "scope": "paused",
-      "scope_note": "Paused until its start condition is met and the owner promotes it (edge roadmap, stage 4). Starts when: PR-019 names a rule worth changing, or PR-014-R2 has been read.",
-      "status": "todo",
-      "origin": "owner decision 2026-11-15 (session stockagent-main-c5 [7eec65]): every gap on the edge roadmap becomes a card (docs/planning/PI-2026-09/EDGE-ROADMAP.md)",
-      "depends_on": [
-        "PR-016"
-      ],
-      "review_lane": "decision path: fresh-session review (AGENTS.md step 4)",
-      "sequencing_note": "Edge roadmap, stage 4.",
-      "implementation_receipt": null,
-      "review_receipt": null,
-      "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_started",
-        "evidence": null
-      },
-      "blocked_reason": null
+      "blocked_reason": null,
+      "scope_note": "Promoted from stretch, last in the queue: its dependencies are done and it changes no buy or sell. Split it if it does not fit one review. 25 Dec 2026, about 12:00 IST, the owner in a manual chat: 'If i was the one told to pause, check if they can be used now as we are out of tasks for account a', 'do not ask me to review ... you need to review'. Before: stretch."
     },
     {
       "id": "PR-029",
@@ -7934,6 +7935,10 @@
     {"date": "2026-12-25", "event": "CLEAN-008 done (autopilot 1225-0841-p12, Sonnet 5.6, light): step 3, the monthly check for new unused files (agent-harness d46f20a, autopilot.sh tidy; first scheduled run 3 Jan). Opus check, three passes, all findings fixed or recorded."},
     {"date": "2026-12-25", "event": "HARNESS-8 done (autopilot 1225-0913-p14, Sonnet 5.6, light): the runner shows each story's estimate before its phase (agent-harness 2e11319, pushed). Opus check: six findings, four fixed, one left, one B-357; the harness's suite 1,792 OK."},
     {"date": "2026-12-25", "event": "Autopilot 1225-1058-p17 (no story ready): 7 production watches read and passed (FIX-068, SA-025, SA-029-W1, FIX-055, HARNESS-16, HARNESS-34, ALERT-1); SA-037-W1 steps 1 and 2 done, Railway watch paths set; B-360 filed."},
-    {"date": "2026-12-25", "event": "Autopilot 1225-1107-p18 (no story ready; Sonnet 5.6, records only): 3 watches read. PR-038-R1: the 30-session test found no benefit, so the entry band stays and PR-038 is done. HARNESS-22-W1 and TOKEN-2-W1 passed."}
+    {"date": "2026-12-25", "event": "Autopilot 1225-1107-p18 (no story ready; Sonnet 5.6, records only): 3 watches read. PR-038-R1: the 30-session test found no benefit, so the entry band stays and PR-038 is done. HARNESS-22-W1 and TOKEN-2-W1 passed."},
+    {
+      "date": "2026-12-25",
+      "event": "Seven stories promoted at the owner's word (manual chat): PR-025, 024, 021, 026, 023, 022, SA-028, each only to record or measure. Still paused, reason holds: PR-029 to 031, CLEAN-006, SA-026, 027, 045 to 047, TOKEN-4."
+    }
   ]
 }

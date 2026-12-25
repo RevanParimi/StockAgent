@@ -31,11 +31,12 @@
   [088](evidence/FIX-088-resume.md) (`b755d5af`, light),
   [089](evidence/FIX-089-resume.md) (`1c95d6ef`, light; B-375), [090](evidence/FIX-090-resume.md) (`6b433e89`).
   **Owed, in that order:** 075 to 090: merge main in, proof, guards and suite; then a fresh review of each, 074 too, but 088, 089.
-- **Next:** FIX-074's result and its fresh review; until its suite ends, build PR-025 without tests.
+- **PR-025 step 1 built, not run or checked** (25 Dec; [resume](evidence/PR-025-resume.md)): uncommitted in the checkout,
+  for `story/PR-025`; keep them. **Next:** FIX-074's result and fresh review, then finish PR-025.
 - **Triage of 25 Dec, 17 causes, no new fix:** 4 new guest stocks without a forecast (FIX-072, before its deploy); 3 cut thesis
   answers and their alert (B-133); 2 of one unreadable miss analysis (B-312); 7 noise: Yahoo gave MCX no price once, and does now.
-- **Seven stories promoted** (25 Dec, the owner: "check if they can be used now"): PR-025, 024, 021, 026, 023, 022, SA-028, in that
-  order, after the money fixes. Each only records or measures (`scope_note`); a switch-on keeps its rule.
+- **Promoted 25 Dec** (yours): PR-025, 024, 021, 026, 023, 022, SA-028, after the money fixes; each only records or
+  measures.
 - **HARNESS-12 built and pushed** (25 Dec, light; [receipt](evidence/HARNESS-12.md)): the runner records what it does
   and `decide.py` answers beside it (agent-harness `92520d1`). Waits for five nights, from the runner's next start.
 - **PAPER-3 in progress** ([receipt](evidence/PAPER-3.md), [resume](evidence/PAPER-3-resume.md)): planting restarted 25 Dec

@@ -307,6 +307,24 @@ def test_the_other_holdings_trade_and_the_next_answer_frees_the_one_held(monkeyp
     assert _outcome(store)[2:] == ("EXIT", ["SELL"])
 
 
+def test_a_day_nobody_judged_does_not_let_a_trim_sell_again(monkeypatch, tmp_path):
+    """FIX-073: a position is trimmed once, until a review finds no reason to trim. A day on
+    which no rule was asked is not that review; the next one, 1% up, is."""
+    import core.portfolio.autopilot as ap
+    trimmed = _held().model_copy(update={"trimmed_on": "2026-10-20"})
+    store = _world(monkeypatch, tmp_path, holdings=[trimmed], closes={"EEE": 1010.0})
+    nse = _answers(monkeypatch)
+    _run()
+    advice = store.load_advice()[-1]
+    assert (advice.notes, advice.trim_rule) == (["ACTIONS_UNREAD"], "")
+    assert store.load().holdings[0].trimmed_on == "2026-10-20"
+    nse.stock = []
+    monkeypatch.setattr(ap, "_today_ist", lambda: MONDAY)
+    _run(MONDAY)
+    assert store.load_advice()[-1].trim_rule == "clear"
+    assert store.load().holdings[0].trimmed_on == ""
+
+
 def test_a_sync_that_breaks_leaves_every_holding_alone(monkeypatch, tmp_path):
     import core.portfolio.pipeline as pipeline
     store = _world(monkeypatch, tmp_path, holdings=[_held(), _held("FFF", 300.0)],

@@ -117,3 +117,6 @@ def test_a_sale_the_last_row_saw_is_not_counted_again(tmp_path):
     assert second["holding_period"]["closed"] == 1
     assert second["exit_reasons"]["week"]["sales"] == 1
     assert second["closed_trades"]["since_start"]["count"] == 2
+    # No value was recorded in week 11: the line says so, and dates its figure.
+    nifty = _line(second, "You vs the Nifty")
+    assert "since 5 Mar -4.0%" in nifty and "the last was on 6 Mar" in nifty

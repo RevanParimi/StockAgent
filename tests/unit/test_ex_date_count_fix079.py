@@ -19,7 +19,7 @@ from __future__ import annotations
 import json
 import threading
 import time
-from datetime import date
+from datetime import date, datetime
 
 import pandas as pd
 import pytest
@@ -34,6 +34,7 @@ from core.portfolio import corp_actions as ca
 from core.portfolio.pricing import PriceUnavailableError
 from core.portfolio.store import PortfolioStore
 from services.data.fetchers import corporate_action_list as cal
+from services.data.stores.eod_store import COLUMNS, EodStore
 from tests.unit.test_corp_actions_unread_fix075 import DOWN, OTHER, _answers, _stored
 from tests.unit.test_corp_sync_fix017 import REGISTRY
 
@@ -87,6 +88,12 @@ class World:
                                   cash_deployable=cash, capital_in=110_000.0, **kw))
         return self.store
 
+    def no_trade_on_friday(self):
+        """FIX-086: NSE's list of Friday is in, without EEE: Thursday's close is its last."""
+        EodStore().save_day(FRIDAY, pd.DataFrame(
+            [{**{c: 0.0 for c in COLUMNS}, "symbol": "OTHER", "series": "EQ",
+              "date": FRIDAY.isoformat(), "close": 50.0, "volume": 5_000.0}]))
+
     def sync(self, day=FRIDAY):
         return ca.sync_corp_actions(self.store, day)
 
@@ -117,7 +124,9 @@ def world(tmp_path, monkeypatch):
     monkeypatch.setattr(papi, "demote_symbol", lambda *a, **k: False)
     monkeypatch.setattr(papi, "session_close", lambda sym, on: w.quote(sym, on))
     monkeypatch.setattr(papi, "close_on", lambda sym, on: w.quote(sym, on)[0].close)
-    monkeypatch.setattr(nse_calendar, "market_session", lambda now=None: {"last_close_day": FRIDAY})
+    monkeypatch.setattr(papi.settings, "DISCOVERY_BHAVCOPY_DIR", str(tmp_path / "eod"))
+    monkeypatch.setattr(nse_calendar, "now_ist", lambda: datetime(
+        2026, 10, 23, 19, 30, tzinfo=nse_calendar.IST))
     return w
 
 
@@ -183,6 +192,7 @@ def test_a_close_from_before_the_ex_date_keeps_the_old_count(world):
     """No Friday bar yet: Thursday's Rs 1,040 is a price of the old shares."""
     world.book()
     world.closes["EEE"] = (1040.0, THURSDAY)
+    world.no_trade_on_friday()
     assert world.shown() == (100.0, 1000.0, 1040.0, 4.0)
     assert world.sell().json()["transaction"]["value"] == 104_000.0
     assert world.rows() == [("SELL", "EEE", 100.0, 104_000.0)]
@@ -206,6 +216,7 @@ def test_one_list_reaches_from_the_oldest_buy_to_the_newest_close(world):
 def test_an_undated_close_is_taken_as_the_session_asked_for(world):
     world.book()
     world.closes["EEE"] = (520.0, None)
+    world.no_trade_on_friday()
     assert world.shown()[0] == 200.0
     assert world.sell().json()["transaction"]["qty"] == 200.0
 

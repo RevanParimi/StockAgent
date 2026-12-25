@@ -44,7 +44,7 @@ from backend.shared.data.stores.analysis_logger import log_analysis
 from backend.shared.data.stores.api_usage import log_run_api_usage, snapshot_usage
 from backend.shared.pipeline.no_analysis import (
     AnalysisUnavailable, UnlistedSymbol, scored_nothing, why_nothing)
-from backend.shared.pipeline.signal_aggregator import AGGREGATION_FAILED, SignalAggregator
+from backend.shared.pipeline.signal_aggregator import SignalAggregator, answer_unread
 
 logger = logging.getLogger(__name__)
 
@@ -311,18 +311,23 @@ class BaseSectorOrchestrator(ABC):
     def replay_inputs(self) -> dict | None:
         """PR-025: what the run just finished read, so the same analysis can be
         asked again: the stock, the data bundle itself (not fetched again), the
-        sector question and the aggregator's weights. None when the run built no
-        bundle."""
-        if self._last_bundle is None or self._last_query is None:
+        sector question, the aggregator's weights and what the decision gate
+        read. None when the run built no bundle or described none."""
+        gate = self._last_gate_inputs
+        if self._last_bundle is None or self._last_query is None or gate is None:
             return None
         weights = self._aggregator_weights
         return {"query": self._last_query, "bundle": self._last_bundle,
                 "question": self._sector_question,
-                "weights": dict(weights) if weights else None}
+                "weights": dict(weights) if weights else None,
+                "gate": dict(gate)}
 
     def repeat_analysis(self, inputs: dict) -> FinalReport:
         """PR-025: the same analysis asked a second time, on `replay_inputs`:
-        one analyst call and one aggregator call, as a run makes.
+        one analyst call and one aggregator call, as a run makes, then the
+        decision gate on what this answer scored (an enforced abstention reads
+        INSUFFICIENT DATA, as it would in a run). Identity is not asked again:
+        the stock and its price history are the first run's, which passed.
 
         Its answer is measured, never used: no score history, analysis log, run
         summary, data health, gate record, failure count or verdict-shadow row
@@ -353,8 +358,12 @@ class BaseSectorOrchestrator(ABC):
                 sector=self.SECTOR_NAME,
                 record_shadow=False,
             )
-        if str(report.investment_thesis).startswith(AGGREGATION_FAILED):
+        if answer_unread(report):
             raise ValueError("the second aggregation answer could not be read")
+        from backend.shared.pipeline import decision_gate as dg
+        missing = [name for name, out in outputs.items() if out.error]
+        dg.apply_gate(report, dg.assess_analysis(
+            run_id=run_id, **{**inputs["gate"], "dimensions_missing": missing}))
         return report
 
     def _no_analysis(

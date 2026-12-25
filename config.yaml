@@ -852,7 +852,7 @@ discovery:
   second_run_enabled: true       # false is the rollback: no analysis is repeated
   second_run_days: 14            # two weekly runs
   second_run_max_per_week: 20    # analyses repeated in any 7 days, a failed one included
-  second_run_max_minutes: 20     # no new repeat starts after this; the push window allows for it
+  second_run_max_minutes: 20     # no new repeat starts after this (one under way ends); the push window allows for it
   new_dive_floor: 15             # calls re-dives leave for the screen's new companies (a third, provisional); 0 = off
   shelf_size: 45                 # max active shelf ideas: 30 holdings plus 15 waiting
   max_ideas_per_sector: 6        # active ideas per sector key; 0 = no cap (6 x 3.2% within the 30% sector cap)

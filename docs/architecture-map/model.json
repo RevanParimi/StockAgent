@@ -506,7 +506,7 @@
     "services/data/fetchers/surveillance.py",
     "src/backend/shared/schemas/discovery.py"
    ],
-   "lines": 378,
+   "lines": 380,
    "owner": "M6.1",
    "path": "core/discovery/__init__.py"
   },
@@ -659,7 +659,7 @@
     "core/discovery/shelf.py",
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 198,
+   "lines": 207,
    "owner": "M11.4",
    "path": "core/discovery/second_run.py"
   },
@@ -4206,7 +4206,7 @@
     "src/backend/shared/prompts/orchestrator.py",
     "src/backend/shared/schemas/pipeline.py"
    ],
-   "lines": 915,
+   "lines": 924,
    "owner": "M3.1",
    "path": "src/backend/shared/pipeline/base_orchestrator.py"
   },
@@ -4239,7 +4239,7 @@
     "src/backend/shared/prompts/signal_aggregator.py",
     "src/backend/shared/schemas/pipeline.py"
    ],
-   "lines": 372,
+   "lines": 379,
    "owner": "M3.3",
    "path": "src/backend/shared/pipeline/signal_aggregator.py"
   },
@@ -12368,7 +12368,7 @@
   ]
  },
  "stamp": {
-  "commit": "448c52171078d4664819322aabb5b172efa2c977",
+  "commit": "915e80f4a604a16d2c2cb2b7a3aa0e4a35e832b9",
   "uncommitted_code": true
  },
  "stores": [

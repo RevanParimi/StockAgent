@@ -140,28 +140,53 @@ def test_switched_off_asks_nothing(tmp_path, monkeypatch):
     assert out["disabled"] is True and SR.load(str(tmp_path)) == []
 
 
-@pytest.mark.parametrize("pairs, flips, diff, finding", [
-    (29, 29, 0.20, "too few to judge"),
-    (40, 1, 0.04, "not needed"),     # 2.5% flips, 0.04 apart
-    (40, 2, 0.04, "needed"),         # 5% is not under 5%
-    (40, 0, 0.05, "needed"),         # 0.05 is not under 0.05
+@pytest.mark.parametrize("pairs, shelf, verdicts, diff, finding", [
+    (29, 29, 0, 0.20, "too few to judge"),
+    (40, 1, 0, 0.04, "not needed"),     # 2.5% of shelf answers, 0.04 apart
+    (40, 2, 0, 0.04, "needed"),         # 5% is not under 5%
+    (40, 0, 0, 0.05, "needed"),         # 0.05 is not under 0.05
+    (40, 0, 1, 0.03, "not needed"),     # the card's line: 2.5% of verdicts
+    (40, 1, 6, 0.03, "needed"),         # 15% of verdicts flip, the shelf's answer for one
 ])
-def test_the_finding_follows_the_line_written_in_advance(pairs, flips, diff, finding):
+def test_the_finding_follows_the_line_written_in_advance(pairs, shelf, verdicts, diff, finding):
     rows = [{"ref": f"r{i}", "dive_date": "2027-01-02",
              "first": {"conviction": 0.5, "verdict": "BUY", "model_verdict": "BUY",
                        "shelved": True},
-             "second": {"conviction": 0.5 + diff, "verdict": "BUY", "model_verdict": "BUY",
-                        "shelved": i >= flips}} for i in range(pairs)]
-    assert SR.summarise(rows)["finding"] == finding
+             "second": {"conviction": 0.5 + diff, "model_verdict": "BUY",
+                        "verdict": "NEUTRAL" if i < verdicts else "BUY",
+                        "shelved": i >= shelf}} for i in range(pairs)]
+    found = SR.summarise(rows)
+    assert found["finding"] == finding
+    assert (found["first_shelved"], found["first_shelved_flips"]) == (pairs, shelf)
+
+
+def test_flips_are_also_counted_among_the_ideas_the_first_run_shelved():
+    """Four pairs: two shelved at first, one of them refused the second time; one
+    refused at first and taken the second time."""
+    def answer(shelved):
+        return {"conviction": 0.6, "verdict": "BUY", "model_verdict": "BUY", "shelved": shelved}
+    rows = [{"ref": str(i), "dive_date": "2027-01-02", "first": answer(a), "second": answer(b)}
+            for i, (a, b) in enumerate([(True, True), (True, False), (False, True),
+                                        (False, False)])]
+    found = SR.summarise(rows)
+    assert (found["shelf_flips"], found["first_shelved"], found["first_shelved_flips"]) == (2, 2, 1)
 
 
 # ---------------------------------------------------------------------------
 # The real orchestrator: one bundle, fetched once; nothing a verdict feeds
 # ---------------------------------------------------------------------------
 
-def _analyst_answer(score):
+def _analyst_answer(score, scored=None):
     return json.dumps({dim: {"score": score, "confidence": 0.8, "summary": "s",
-                             "sub_scores": {}} for dim in DIMENSIONS["it_sector"]})
+                             "sub_scores": {}} for dim in DIMENSIONS["it_sector"][:scored]})
+
+
+def _live_bundle():
+    """A bundle the data gate lets act: the three essential sections arrived."""
+    return SectorDataBundle(
+        sections={"company_news": "Infosys won deals."}, has_real_data=True, api_calls_made={},
+        section_status={name: "ok" for name in ("fundamentals", "technicals", "peers_valuation",
+                                                "company_news")})
 
 
 def _aggregator_answer(score, verdict="BUY"):
@@ -179,7 +204,12 @@ def test_both_runs_read_the_same_bundle_and_the_second_writes_no_verdict(monkeyp
     bundle = SectorDataBundle(sections={"company_news": "Infosys won deals."},
                               has_real_data=True, api_calls_made={})
     prompts: list[tuple[str, str]] = []
+    weighed: list[tuple[str, str]] = []
     scores = iter([0.72, 0.54])
+
+    def aggregator(self, system, user):
+        weighed.append((system, user))
+        return _aggregator_answer(next(scores))
 
     def analyst(self, system, user):
         prompts.append((system, user))
@@ -191,8 +221,7 @@ def test_both_runs_read_the_same_bundle_and_the_second_writes_no_verdict(monkeyp
          patch("services.data.context.bundle_builder.build_sector_bundle",
                return_value=bundle) as built, \
          patch.object(UnifiedAnalyst, "_call_llm", analyst), \
-         patch.object(SignalAggregator, "_call_llm",
-                      lambda self, s, u: _aggregator_answer(next(scores))):
+         patch.object(SignalAggregator, "_call_llm", aggregator):
         first = orchestrator.analyse("INFY", sector_question="Which sector?")
         rows_after_first = shadow.read_text(encoding="utf-8").splitlines()
         with patch.object(orchestrator, "_record_score_history") as history, \
@@ -203,13 +232,54 @@ def test_both_runs_read_the_same_bundle_and_the_second_writes_no_verdict(monkeyp
     assert built.call_count == 1
     assert len(prompts) == 2 and prompts[0] == prompts[1]
     assert (first.final_score, second.final_score) == (0.72, 0.54)
+    assert first.verdict == second.verdict
+    # Same scores, weights and composite reach the second aggregation.
+    assert len(weighed) == 2 and weighed[0] == weighed[1]
     assert len(rows_after_first) == 1
     assert shadow.read_text(encoding="utf-8").splitlines() == rows_after_first
     for written in (history, health, gate):
         written.assert_not_called()
 
 
-def test_an_unreadable_second_aggregation_is_a_failure_not_a_neutral():
+def test_a_second_answer_with_too_few_dimensions_is_held_back_by_the_gate(monkeypatch, tmp_path):
+    """IT has 8 dimensions; 3 scored is under half, so a run would read
+    INSUFFICIENT DATA and the shelf would not take it, whatever the score."""
+    from backend.sectors.it_sector.pipeline.orchestrator import ITAgentOrchestrator
+    from backend.shared.pipeline import decision_gate as dg
+    import services.data.stores.analysis_logger as analysis_logger_mod
+    monkeypatch.setattr(analysis_logger_mod, "_fetch_price", lambda ticker: {})
+    monkeypatch.setattr(verdict_shadow, "_SHADOW_LOG", tmp_path / "verdict_shadow.jsonl")
+    monkeypatch.setattr(settings, "DECISION_GATE_MODE", "enforce")
+    assert len(DIMENSIONS["it_sector"]) == 8
+
+    orchestrator = ITAgentOrchestrator()
+    answered = iter([None, 3])
+    with patch.object(orchestrator, "_resolve_ticker",
+                      return_value=StockQuery(ticker="INFY", company_name="Infosys")), \
+         patch.object(orchestrator, "_prefetch_nse_data"), \
+         patch("services.data.context.bundle_builder.build_sector_bundle",
+               return_value=_live_bundle()), \
+         patch.object(UnifiedAnalyst, "_call_llm",
+                      lambda self, s, u: _analyst_answer(0.65, next(answered))), \
+         patch.object(SignalAggregator, "_call_llm",
+                      lambda self, s, u: _aggregator_answer(0.70)):
+        first = orchestrator.analyse("INFY")
+        assert dg.is_actionable(first.decision_gate.status)
+        with patch.object(dg, "record_gate_decision") as recorded:
+            second = orchestrator.repeat_analysis(orchestrator.replay_inputs())
+
+    assert (second.verdict, second.decision_gate.status) == ("INSUFFICIENT DATA", "abstain")
+    recorded.assert_not_called()
+    out = SR.measure([_dive("INFY", conviction=0.70)], {"INFY": lambda: second},
+                     on=SAT, base_dir=str(tmp_path))
+    row, = SR.load(str(tmp_path))
+    assert (row["first"]["shelved"], row["second"]["shelved"]) == (True, False)
+    assert row["second"]["data_gate"] == "abstain"
+    assert out["measured"]["shelf_flips"] == 1
+
+
+@pytest.mark.parametrize("answer", ["not json", "{}"])
+def test_an_unreadable_second_aggregation_is_a_failure_not_a_neutral(answer):
     from backend.sectors.it_sector.pipeline.orchestrator import ITAgentOrchestrator
     orchestrator = ITAgentOrchestrator()
     inputs = {"query": StockQuery(ticker="INFY", company_name="Infosys"),
@@ -217,7 +287,7 @@ def test_an_unreadable_second_aggregation_is_a_failure_not_a_neutral():
                                          api_calls_made={}),
               "question": None, "weights": None}
     with patch.object(UnifiedAnalyst, "_call_llm", lambda self, s, u: _analyst_answer(0.65)), \
-         patch.object(SignalAggregator, "_call_llm", lambda self, s, u: "not json"):
+         patch.object(SignalAggregator, "_call_llm", lambda self, s, u: answer):
         with pytest.raises(ValueError):
             orchestrator.repeat_analysis(inputs)
 
@@ -251,6 +321,7 @@ class _Orchestrator:
     (_Orchestrator(), ["NEWCO"]),
     (_Orchestrator(status="abstain"), []),
     (_Orchestrator(thesis="Aggregation failed: bad JSON"), []),
+    (_Orchestrator(thesis=""), []),      # an empty answer parses as 0.50 NEUTRAL
 ])
 def test_a_dive_hands_over_its_replay(monkeypatch, tmp_path, orchestrator, asked_again):
     import pandas as pd
@@ -274,7 +345,9 @@ def test_a_dive_hands_over_its_replay(monkeypatch, tmp_path, orchestrator, asked
     assert [replays[s]() for s in replays] == asked_again
 
 
-def test_the_cycle_asks_again_only_after_the_shelf_is_done(monkeypatch):
+@pytest.mark.parametrize("breaks", [False, True])
+def test_the_cycle_asks_again_only_after_the_shelf_is_done(monkeypatch, breaks):
+    """And a measurement that raises costs nothing of the run."""
     import core.discovery as disc
 
     order: list[str] = []
@@ -308,9 +381,13 @@ def test_the_cycle_asks_again_only_after_the_shelf_is_done(monkeypatch):
     def measure(dives, replays, *, on):
         order.append("second")
         handed.append(dict(replays))
+        if breaks:
+            raise RuntimeError("boom")
         return {"asked": 1}
     monkeypatch.setattr(disc, "measure_second_runs", measure)
 
     result = disc.run_discovery_cycle(on=SAT)
     assert order == ["shelf", "paper", "second"]
-    assert handed == [{"ABC": 1}] and result["second_run"] == {"asked": 1}
+    assert handed == [{"ABC": 1}]
+    assert result["second_run"] == ({"error": "boom"} if breaks else {"asked": 1})
+    assert not [e for e in result["errors"] if "boom" in e]

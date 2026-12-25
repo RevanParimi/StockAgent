@@ -332,7 +332,9 @@ def run_discovery_cycle(on: date | None = None) -> dict:
         paper = {"reviewed": [], "failed": [], "skipped": []}
 
     # PR-025: some analyses asked again, after everything the run does with the
-    # first answers, so a failure or a cut run costs only the measurement.
+    # first answers, so an error here costs only the measurement. A restart
+    # during it would still lose this run's result line and job record, as one
+    # during the paper reviews would; push_window keeps the time closed.
     try:
         second = measure_second_runs(dives, replays, on=on)
     except Exception as exc:

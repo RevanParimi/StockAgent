@@ -50,7 +50,7 @@ import pandas as pd
 from core.config import settings
 from backend.shared.pipeline import decision_gate as dg
 from backend.shared.pipeline.no_analysis import AnalysisUnavailable, UnlistedSymbol
-from backend.shared.pipeline.signal_aggregator import AGGREGATION_FAILED
+from backend.shared.pipeline.signal_aggregator import answer_unread
 from backend.shared.schemas.discovery import DeepDiveResult, DiscoveryCandidate
 from core.discovery.price_view import read_view
 from core.discovery.sector_naming import (
@@ -118,7 +118,7 @@ def _search_mark(arm: str, bundle) -> str:
 def _replay_of(orchestrator, report):
     """PR-025: a call that asks the run's analysis again, or None when the run
     left nothing to ask it on or its own aggregation could not be read."""
-    if str(report.investment_thesis).startswith(AGGREGATION_FAILED):
+    if answer_unread(report):
         return None
     read = getattr(orchestrator, "replay_inputs", None)
     inputs = read() if read else None
@@ -169,8 +169,8 @@ def run_deep_dives(
 
     `replays`, when given, receives by symbol a call that asks the same
     analysis again on that bundle (PR-025, second_run.py), for each returned
-    dive the decision gate did not abstain on: an abstained one is shelved
-    whatever the model says twice."""
+    dive the decision gate did not abstain on: an abstained one is not shelved,
+    whatever the model says."""
     limit = max_n or settings.DISCOVERY_DEEP_DIVE_COUNT
     try:
         tickers = [t for t in load_managed_tickers() if isinstance(t, dict)]

@@ -15,11 +15,16 @@ grade: this measures how much of a BUY is luck.
 - **The record**: `{DISCOVERY_DATA_DIR}/second_runs.jsonl`, append-only, one row
   per repeat: reference `second:<dive date>|<symbol>`, the model, and for the
   `first` and `second` answer the conviction, the verdict, the model's own
-  verdict and `shelved` (would the shelf have taken it, judged on the day).
-  A failed repeat has `second` null and its error's class.
-- **The finding** (`summarise`), the card's line written before any answer: under
-  30 pairs, "too few to judge"; "not needed" when the shelf's answer differs for
-  under 5% of pairs and the conviction by under 0.05 on average; else "needed".
+  verdict, the data gate and `shelved` (would the shelf have taken it, judged on
+  the day; the second answer passes the same gate as a run's). A failed repeat,
+  an unreadable or empty answer included, has `second` null and its error's
+  class.
+- **The finding** (`summarise`), written before any answer: under 30 pairs, "too
+  few to judge"; "not needed" when the verdict differs for under 5% of pairs and
+  the conviction by under 0.05 on average (the card's line) AND the shelf's
+  answer differs for under 5% of pairs (added: the conviction floor and the
+  model's own verdict can flip it while the verdict holds); else "needed". The
+  flips among ideas the first run shelved are reported beside them.
 
 Example: ABC dived at 0.72 BUY is asked again and answers 0.54 NEUTRAL. The
 shelf takes the first and refuses the second: one flip, a difference of 0.18.
@@ -92,13 +97,13 @@ def _day(row: dict) -> date | None:
         return None
 
 
-def _answer(conviction, verdict, model_verdict) -> dict:
+def _answer(conviction, verdict, model_verdict, gate) -> dict:
     """One run's answer as recorded. `shelved` is the shelf's own test: the
     conviction floor and both verdicts a BUY (`shelf.verdict_wait`)."""
     conviction = float(conviction)
     idea = SimpleNamespace(verdict=str(verdict), model_verdict=str(model_verdict or ""))
     return {"conviction": round(conviction, 4), "verdict": idea.verdict,
-            "model_verdict": idea.model_verdict,
+            "model_verdict": idea.model_verdict, "data_gate": str(gate or ""),
             "shelved": conviction >= settings.DISCOVERY_MIN_CONVICTION and not verdict_wait(idea)}
 
 
@@ -113,6 +118,8 @@ def summarise(rows: Iterable[dict]) -> dict:
            "shelf_flips": sum(a["shelved"] != b["shelved"] for a, b in pairs),
            "verdict_flips": sum(plain_verdict(a["verdict"]) != plain_verdict(b["verdict"])
                                 for a, b in pairs),
+           "first_shelved": sum(a["shelved"] for a, _ in pairs),
+           "first_shelved_flips": sum(a["shelved"] and not b["shelved"] for a, b in pairs),
            "model_verdict_flips": sum(
                plain_verdict(a["model_verdict"]) != plain_verdict(b["model_verdict"])
                for a, b in pairs),
@@ -123,7 +130,8 @@ def summarise(rows: Iterable[dict]) -> dict:
         out["max_conviction_diff"] = round(max(diffs), 4)
     if n < ENOUGH_PAIRS:
         out["finding"] = "too few to judge"
-    elif (out["shelf_flips"] / n < FLIP_SHARE_LINE
+    elif (out["verdict_flips"] / n < FLIP_SHARE_LINE
+          and out["shelf_flips"] / n < FLIP_SHARE_LINE
           and sum(diffs) / n < CONVICTION_DIFF_LINE):
         out["finding"] = "not needed"
     else:
@@ -177,13 +185,14 @@ def measure(dives: Iterable, replays: dict[str, Callable[[], object]], *, on: da
         try:
             report = replays[d.symbol]()
             second = _answer(report.final_score, report.verdict,
-                             getattr(report, "model_verdict", ""))
+                             getattr(report, "model_verdict", ""),
+                             getattr(getattr(report, "decision_gate", None), "status", ""))
         except Exception as exc:
             logger.warning("[second_run] %s not asked twice (non-fatal): %s", d.symbol, exc)
             error = type(exc).__name__
         summary["compared" if second else "failed"] += 1
         row = {"ref": ref, "symbol": d.symbol, "dive_date": d.dive_date, "model": d.model,
-               "first": _answer(d.conviction, d.verdict, d.model_verdict),
+               "first": _answer(d.conviction, d.verdict, d.model_verdict, d.data_gate),
                "second": second, "error": error,
                "at": datetime.now(timezone.utc).isoformat()}
         seen.add(ref)

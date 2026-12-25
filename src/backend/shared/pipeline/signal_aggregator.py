@@ -38,6 +38,13 @@ CONFLICT_THRESHOLD = 0.30
 AGGREGATION_FAILED = "Aggregation failed:"
 
 
+def answer_unread(report) -> bool:
+    """True when the report holds no answer of the model's: its reply could not
+    be parsed, or it was empty ("{}" parses as a 0.50 NEUTRAL with no thesis)."""
+    thesis = str(report.investment_thesis or "").strip()
+    return not thesis or thesis.startswith(AGGREGATION_FAILED)
+
+
 def extract_valuation_fields(agent_outputs: dict[str, AgentOutput]) -> dict:
     """
     Pull the valuation/price-target extras from agent_outputs["valuation_catalyst"].

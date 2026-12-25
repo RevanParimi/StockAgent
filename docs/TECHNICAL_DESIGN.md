@@ -3832,15 +3832,18 @@ or more. The weekly run, in order:
    answers go to `second_runs.jsonl` (reference `second:<dive date>|<symbol>`:
    conviction, verdict, the model's own verdict, and whether the shelf would
    take it). A dive the decision gate abstained on is not repeated; the rest
-   are drawn by their reference, not their rank. At most
+   are drawn by their reference, not their rank. The second answer passes the
+   same decision gate as a run's, and an unreadable or empty one is a failure,
+   not a NEUTRAL. At most
    `discovery.second_run_max_per_week` (20) in any 7 days, a failed one
    included, no new one after `second_run_max_minutes` (20), and none from
    `second_run_days` (14) after the first. Nothing reads the second answer: it
    writes no score history, analysis log, gate record or verdict-shadow row,
    and a failed repeat leaves the first answer standing and is counted. The
-   finding (`summarise`, the line written before any answer): under 30 pairs,
-   too few to judge; a second-run rule is not needed when the shelf's answer
-   differs for under 5% of pairs and the conviction by under 0.05 on average.
+   finding (`summarise`, written before any answer): under 30 pairs, too few to
+   judge; a second-run rule is not needed when the verdict differs for under 5%
+   of pairs and the conviction by under 0.05 on average, and the shelf's answer
+   also differs for under 5% of pairs.
    A managed stock takes no dive unless the autopilot sold it. A stock the
    autopilot sold leaves the managed list once no portfolio holds it and no
    user's own watchlist lists it (section 6); one that stays managed, an

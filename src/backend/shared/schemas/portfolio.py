@@ -45,6 +45,10 @@ class Holding(BaseModel):
     max_loss_pct: float | None = None
     dividends_received: float = 0.0     # total ₹ credited (adj_qty × dps at each ex-date)
     applied_actions: list[AppliedCorpAction] = Field(default_factory=list)
+    # FIX-073: the review day the autopilot last sold part of this position on
+    # a TRIM, kept until a review finds the TRIM rule has no reason to fire;
+    # while it is set no further TRIM sells. "" = the next TRIM may.
+    trimmed_on: str = ""
 
     def unrealised_pnl_pct(self, close: float) -> float:
         """P&L % vs adjusted cost, dividend-inclusive so HOLD/TRIM scoring
@@ -166,6 +170,15 @@ class AdviceRecord(BaseModel):
     # before FIX-041, when every stop was mid. A record only.
     stop_bucket: str = ""
     stop_bucket_basis: str = ""
+    # FIX-073: what the TRIM rule found at this review: "fired" (its reason is
+    # there, whether or not anything is sold), "clear" (it is not: a later TRIM
+    # may sell again) or "" (not judged: a whole sale was due, the price is not
+    # this holding's, or a 25% profit with no forecast read; or written before
+    # FIX-073).
+    trim_rule: Literal["", "fired", "clear"] = ""
+    # FIX-073: the day of the TRIM this review's own waits behind (note
+    # ALREADY_TRIMMED); "" otherwise.
+    trimmed_on: str = ""
     # DEPRECATED — never written by anything. See the class docstring.
     outcome_10td: float | None = None
     outcome_30td: float | None = None
@@ -258,6 +271,11 @@ class SwitchEvaluation(BaseModel):
     origin_close: float
     origin_sector: str = ""
     origin_confidence: float = 0.5
+    # FIX-074: what the candidate's conviction was compared with
+    # (advisor.switch_base): the held stock's own analysis score, or 0.5 when it
+    # had no forecast. None = no usable score (no candidate could be taken), or
+    # written before FIX-074, when it was compared with origin_confidence.
+    origin_score: float | None = None
     origin_verdict: str = ""       # the advisor's verdict for the origin that day
     candidate: str                 # the shelf idea considered
     candidate_close: float

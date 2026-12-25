@@ -1785,7 +1785,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 1032,
+   "lines": 1101,
    "owner": "M5.2",
    "path": "core/portfolio/advisor.py"
   },
@@ -1810,7 +1810,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 992,
+   "lines": 1016,
    "owner": "M5.3",
    "path": "core/portfolio/autopilot.py"
   },
@@ -1950,7 +1950,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 1281,
+   "lines": 1313,
    "owner": "M5.5",
    "path": "core/portfolio/exit_shadow.py"
   },
@@ -1966,7 +1966,7 @@
     "services/clients/llm_client.py",
     "services/data/stores/score_store.py"
    ],
-   "lines": 851,
+   "lines": 852,
    "owner": "M5.8",
    "path": "core/portfolio/explain.py"
   },
@@ -1990,7 +1990,7 @@
     "src/backend/shared/data/instruments.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 298,
+   "lines": 299,
    "owner": "M5.6",
    "path": "core/portfolio/identity_reconcile.py"
   },
@@ -2021,7 +2021,7 @@
     "services/clients/llm_client.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 160,
+   "lines": 161,
    "owner": "M5.2",
    "path": "core/portfolio/narrator.py"
   },
@@ -2089,7 +2089,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 780,
+   "lines": 787,
    "owner": "M5.1",
    "path": "core/portfolio/pipeline.py"
   },
@@ -2100,7 +2100,7 @@
     "core/portfolio/cases.py",
     "core/portfolio/sizing.py"
    ],
-   "lines": 638,
+   "lines": 644,
    "owner": "M5.8",
    "path": "core/portfolio/plain_words.py"
   },
@@ -4328,7 +4328,7 @@
   },
   {
    "imports": [],
-   "lines": 303,
+   "lines": 321,
    "owner": "M5",
    "path": "src/backend/shared/schemas/portfolio.py"
   },
@@ -8337,7 +8337,7 @@
          "children": [
           {
            "children": [],
-           "text": "confidence has fallen by ≥ 0.05, or"
+           "text": "the rows ahead were cut by ≥ 0.05 on average since issued, or"
           },
           {
            "children": [],
@@ -8406,7 +8406,15 @@
        "children": [
         {
          "children": [],
-         "text": "EXIT + a stronger shelf idea in an underweight sector (conviction gap ≥ 0.15,\ngate passes) ─► SWITCH (sell this one, buy that one)"
+         "text": "EXIT + an idea in an underweight sector whose analysis score is ≥ 0.15 above the\nholding's own (gate passes) ─► SWITCH (sell this one, buy that one)"
+        },
+        {
+         "children": [],
+         "text": "no usable analysis of the holding ─► no SWITCH; the sale goes to cash"
+        },
+        {
+         "children": [],
+         "text": "TRIM already sold for a reason that has not gone away since ─► HOLD\n(ALREADY_TRIMMED)"
         },
         {
          "children": [],
@@ -8462,7 +8470,7 @@
          "children": [
           {
            "children": [],
-           "text": "1 SELLS: EXIT (all), SWITCH sell leg (all), TRIM (25%), in symbol order"
+           "text": "1 SELLS: EXIT (all), SWITCH sell leg (all), TRIM (25%), in symbol order;\none TRIM until a review finds no reason to trim (Holding.trimmed_on)"
           },
           {
            "children": [],
@@ -12369,7 +12377,7 @@
   ]
  },
  "stamp": {
-  "commit": "c1430d9509e8a3209e8e4d608c17780a987a7dab",
+  "commit": "c22b7ec65c276f0bdbc3bdbbf290cb18f1186b11",
   "uncommitted_code": true
  },
  "stores": [

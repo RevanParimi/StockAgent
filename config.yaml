@@ -763,7 +763,7 @@ advisor:
   mid_cap_floor_cr: 20000
   trim_profit_pct: 25.0
   reversion_prior_elevated: 0.20 # conviction-streak reversion prior considered "elevated"
-  confidence_decline_threshold: 0.05  # remaining-envelope confidence drop that counts as declining
+  confidence_decline_threshold: 0.05  # average drop of the remaining forecast rows below their issue that counts as declining
   envelope_flat_band_pct: 1.0    # remaining-forecast drift within ±this% = FLAT
   add_min_direction_accuracy: 0.60    # last-7-entries hit rate needed for ADD
   # Caps on total equity (holdings at market + cash), after the trade, for
@@ -773,7 +773,7 @@ advisor:
   max_sector_pct: 30.0
   ltcg_wait_min_months: 10       # TRIM in month 10-12 with intact thesis -> WAIT_FOR_LTCG note
   earnings_gap_days: 3           # profitable + earnings within N trading days -> protection flag
-  switch_conviction_gap: 0.15    # SWITCH: shelf idea must beat holding envelope confidence by this (spec §5.2)
+  switch_conviction_gap: 0.15    # SWITCH: an idea's analysis score must beat the holding's own analysis score by this (FIX-074)
   # Which exit rule sells a holding whose reason may have broken (KT section 6,
   # core/portfolio/exit_shadow.py). legacy: the price-path thesis_break decides.
   # shadow: legacy decides, and both verdicts are recorded per holding per review

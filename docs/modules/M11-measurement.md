@@ -175,11 +175,11 @@ persistence figure also compares one stock's last row with the next stock's firs
 (`scorecard.py:238-255`, `baselines.py:28-44`) **[C]**.
 
 **The label is not only measurement** **[C]**. An ADD needs `direction_accuracy_7d`, the share of the
-month log's last 7 entries the label calls right, at 0.60 or more (`advisor.py:483-485`, `:878`,
+month log's last 7 entries the label calls right, at 0.60 or more (`advisor.py::build_signals`, `::decide`,
 `config.yaml:626`), and a wrong one with a `direction_flip` or `model_bias` miss starts a thesis
 review (`thesis_reviewer.py:63`, `:169`). In November the agent read .47 on the label against .34 on
 the market **[M]**. PR-048 removes the ADD read; its choices wait for the owner. Because only the
-current month's log is read (`advisor.py:475`), the first days of a month rest on one or two entries,
+current month's log is read (`advisor.py::build_signals`), the first days of a month rest on one or two entries,
 and after a 1st that was a session on none (section 1.3) **[I]**.
 
 Learning evidence verdicts **[M]**: Jul UNPROVEN, Aug UNPROVEN, Sep BENEFICIAL, Oct HARMFUL, Nov

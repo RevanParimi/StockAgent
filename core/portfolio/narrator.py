@@ -31,7 +31,7 @@ _TRIGGER_TEXT = {
     "shock_reforecast": "a shock re-forecast moved against the position",
     "crisis_regime_bearish": "the regime is MACRO_CRISIS with a bearish envelope",
     "trailing_stop_breach": "the position gave back its volatility budget from the peak, so profit is being booked",
-    "trim_profit_confidence_decline": "profit is extended while envelope confidence is declining",
+    "trim_profit_confidence_decline": "profit is extended while the daily reviews have cut the forecast's confidence since it was issued",
     "trim_profit_reversion_elevated": "profit is extended while the reversion prior is elevated",
     "add_bullish_healthy": "the envelope is bullish, the regime supportive and recent accuracy healthy",
     "switch_candidate_available": "a stronger discovery-shelf idea in an underweight sector is available as a replacement",
@@ -39,6 +39,7 @@ _TRIGGER_TEXT = {
 
 _NOTE_TEXT = {
     "WAIT_FOR_LTCG": "the position crosses the 12-month LTCG boundary soon, so the trim signal is noted rather than acted on",
+    "ALREADY_TRIMMED": "part of the position was already sold on this signal, which has not gone away since, so nothing more is sold on it",
     "EARNINGS_GAP_PROTECTION": "results are due within days — a profit-protection review is flagged",
     "POSITION_LARGE": "this holding is above the position cap of the whole portfolio, so the autopilot will not add to it",
     "SECTOR_CONCENTRATION_HIGH": "this sector's holdings together are above the sector cap of the whole portfolio, so the autopilot will not buy more in it",

@@ -83,16 +83,19 @@ submodules:
       - src/backend/shared/pipeline/verdict_shadow.py
       - services/data/fetchers/search_shadow.py
       - core/discovery/bare_judge.py
+      - core/discovery/second_run.py
       - core/discovery/shadow_shelves.py
     code: ["src/backend/shared/pipeline/verdict_shadow.py::log_verdict_shadow",
            "services/data/fetchers/search_shadow.py::submit_shadow",
            "core/discovery/bare_judge.py::judge",
+           "core/discovery/second_run.py::measure",
            "core/discovery/shadow_shelves.py::record_run",
            "core/discovery/shadow_shelves.py::read"]
     config: [discovery.bare_judge_enabled, discovery.bare_judge_max_per_week,
-             discovery.shadow_shelves, search_shadow.enabled]
+             discovery.shadow_shelves, discovery.second_run_enabled, search_shadow.enabled]
     logic: |
       Shadows
+        second run ............ some dive analyses asked again on the same evidence (14 days)
         verdict shadow ........ the model's verdict vs the composite band (every analysis)
         | (the buy doors read it for ideas shelved before the model's verdict was kept)
         exit shadow ........... both exit rules' verdicts (every holding, every review day)

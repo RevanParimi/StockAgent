@@ -100,6 +100,8 @@ Sat 12:30 IST   discovery_weekly starts (scheduler.py:408-421)
 ├── alert to every account: "added to the research shelf, tracking only, not a buy"       :306
 ├── paper reviews: every active idea; a review re-runs the analysis unless its forecast was
 │   close enough (B-14); 26 to 52 minutes [M]                                           :320
+├── second runs (PR-025, for 14 days): up to 20 of the run's analyses asked again on the same
+│   evidence, no new one after 20 minutes; recorded, never used
 └── "[discovery] weekly cycle complete: {...}" (one INFO line, 359) and the job's record
 Sat 13:18 to 14:11 IST   done, on the five Saturdays 31 Oct to 28 Nov [M]
 ```
@@ -160,6 +162,7 @@ is `data/discovery` (`base.py:968`, `config.yaml:681`).
 | `dives.jsonl` | one row per dive that returned a result (reference `dive:<date>\|<symbol>`) and one run row per run; append-only (a call that failed or returned another company's report has no row, though it counts against the budget); 182 dive rows (152 seeded from the old files, 30 recorded at the dive) and 6 run rows | 70 KB | `DiveRecord.append_run` (`dive_record.py:151-185`) | the auditor's idea lanes (`idea_lanes.py`, `report.py:104`), the shadow shelves |
 | `dive_reads.jsonl` | what one dive of the half that reads the second search's excerpts read (PR-044, added 23 Dec; not in the 2 Dec read): the company section word for word, each excerpt's link, date and date source, what was left out and why, status, cost, seconds; append-only | none yet | `DiveRecord.append_reads` | nothing in the product: a person checking a call |
 | `bare_judgements.jsonl` | one bare-model answer (BUY or SKIP, conviction, one line): 20 rows, all 28 Nov (5 BUY, 15 SKIP) | 8 KB | `bare_judge.judge` (`bare_judge.py:171-229`) | the auditor's `bare` lane |
+| `second_runs.jsonl` | one analysis asked twice (PR-025, added 25 Dec; not in the 2 Dec read): the first and second conviction, verdict, model verdict and whether the shelf would take each; a failed repeat has `second` null and its error's class; append-only | none yet | `second_run.measure` | the run itself (cap, the 14 days, the finding); nothing that decides |
 | `shadow_shelves.jsonl` | one row a run day: the live shelf's additions and the two shadow shelves. **Absent in production** (SHADOW-1 not deployed) | none | `shadow_shelves.record_run` (`shadow_shelves.py:250-322`) | the monthly scorecard (`results.py:1133`) |
 | `screens/<screen date>_screen.json` | one screen: universe size, shortlist size, up to 60 candidates (close, composite, signal ranks), every rejection with its gates, `dark_signals`, `degraded_checks`. 21 files, 10 Jul to 27 Nov, never pruned | 0.31 MB | `screen._persist` (`screen.py:155-168`); a second run on the same session keeps what the first held in `data/archive/discovery/screens/` | the auditor's screen lane, the watchdog (`checks.py:773`), `GET /discovery/screen/latest`, the dive record, `scripts/screen_cut.py` |
 
@@ -276,6 +279,7 @@ no `DISCOVERY_*` variable set (none is), neither `discovery_weekly` nor the 19:0
 | `deep_dive_count`, `new_dive_floor` | 10, 0 | 45, 15 | analyst calls a week; the floor kept for new companies |
 | `ipo_enabled`, `ipo_max_deep_dives` | **false**, 2 | true, 2 | whether IPO candidates take dive slots; how many |
 | `bare_judge_enabled`, `bare_judge_max_per_week` | true, 20 | true, 20 | the second judge and its cap in any 7 days |
+| `second_run_enabled`, `second_run_days`, `second_run_max_per_week`, `second_run_max_minutes` | true, 14, 20, 20 | not deployed yet | PR-025 step 1: analyses asked twice; off is the rollback |
 | `shelf_size`, `max_ideas_per_sector` | 10, 0 | 45, 6 | active ideas; per sector key (0 = no cap) |
 | `redive_after_days`, `stale_days` | **0**, 60 | 30, 60 | re-dive age; 0 turns re-dives, the memo and the freshness rule off; rotate-out age |
 | `max_unnamed_redives` | 2 | 2 | drop an idea still without a sector key after this many re-dives |
@@ -303,6 +307,7 @@ no `DISCOVERY_*` variable set (none is), neither `discovery_weekly` nor the 19:0
 | A dive abstains (the gate, enforced) | returned and remembered (memo, dive record); never shelved (`gated`: 1 on 28 Nov) | the gate log row | |
 | A dive is BUY by band but not by the model | not shelved (`not_buy_model`: 7 on 28 Nov); a re-dive of an idea drops it | the run's shelf summary | |
 | Bare judge fails | a row with decision `""` and "call failed"; counts toward the 20 | a WARNING per call | grading ignores it |
+| A second run fails (PR-025) | a row with `second` null and the error's class; counts toward the 20; the first answer and the shelf stand | a WARNING per repeat; a failed model call also logs ERROR, so it reaches the evening triage | `errors`, so the job status |
 | A restart or crash before the dives end | **the week's dives are lost**: the dive record, memo and shelf are written after the dive loop **[C]**. `job_runs` is written at the end, so the run leaves no row; the analyses stay in `run_summaries` and the score history | none | the next Saturday repeats the work; Railway restart events (OPS) are the only sign |
 | The scheduler's record of the job (FIX-047) | every run that added an idea or reviewed a paper idea: `int()` of a list raises, the row says `failed` (`TypeError`) **[L]** | a critical "crashed" alert, **false**: every stage ran | the cause: nothing says which line |
 | The dive memo cannot be written (`__init__.py:254-257`) | the week's dives are on the shelf and in the dive record, the memo lacks them; the next run dives the same stocks again | one WARNING `dive memo not written` | `errors`, so the job reads `ok` |

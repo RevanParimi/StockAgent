@@ -7,6 +7,12 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 26 Dec 2026 (PR-025 step 1 accepted)
+
+- **PR-025 step 1** on `story/PR-025` (`b9b39b48`; [resume](evidence/PR-025-resume.md)): `main` in, proof, guards, Opus
+  check pass; suite running from 26 Dec 01:16. **Next:** `suite result`, merge. Live before 2 Jan.
+- **The push of 26 Dec 01:12 was held** (`FIX-069` unproven, a records commit): test added, all prove now (B-377).
+
 ## Moved 26 Dec 2026 (FIX-074 accepted; FIX-073's entry made shorter)
 
 - **FIX-073 accepted** (25 Dec, [review](evidence/FIX-073-review.md)), merged as `c29acd64`: a TRIM sells once for one reason. Goes out with

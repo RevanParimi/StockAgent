@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "FIX-089",
-  "next_task": "FIX-089",
-  "next_phase": "FIX-073's suite runs since 25 Dec 21:06: when its done_file is there, take it up first (resume file), then a fresh review. Then, no suite running: FIX-087's tests (resume step 1), FIX-074's checks from 22:00, then 075 to 088 in order, suites until 06:20. While a suite runs, build FIX-089, 090 without tests. Then PR-025, 024, 021, 026, 023, 022, SA-028. PAPER-3: look 26 Dec 07:30. After a code push: SA-037-W1 step 3. Reads: SA-041-W1 (c) 26 Dec 07:30; FIX-014-W1 after the 26 Dec 12:30 run, FIX-067-W1, by 27 Dec.",
+  "active_task": "FIX-090",
+  "next_task": "FIX-090",
+  "next_phase": "FIX-073's suite runs since 25 Dec 21:06: when its done_file is there, take it up first (resume file), then a fresh review. Then, no suite running: FIX-087's tests (resume step 1), FIX-089's (its resume), FIX-074's checks from 22:00, then 075 to 088 in order, suites until 06:20. While a suite runs, build FIX-090 without tests. Then PR-025, 024, 021, 026, 023, 022, SA-028. PAPER-3: look 26 Dec 07:30. After a code push: SA-037-W1 step 3. Reads: SA-041-W1 (c) 26 Dec 07:30; FIX-014-W1 after the 26 Dec 12:30 run, FIX-067-W1, by 27 Dec.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -7013,11 +7013,11 @@
       "points": 2,
       "priority": "P2",
       "scope": "planned",
-      "status": "todo",
+      "status": "in_progress",
       "origin": "B-314 finding 20; the owner's inbox, 25 Dec 2026 (autopilot 1225-1152-p1).",
       "depends_on": [],
       "review_lane": "light: a report; no trade reads it",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-089.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
@@ -8398,6 +8398,10 @@
     {
       "date": "2026-12-25",
       "event": "Autopilot 1225-2117-p28 (Sonnet 5.6, Opus check): FIX-088 built on story/FIX-088 (b755d5af), its tests NOT RUN: FIX-073's suite held the box. With cash accounting the brief and digest now show total equity and its return; without it, 'open holdings'."
+    },
+    {
+      "date": "2026-12-25",
+      "event": "Autopilot 1225-2129-p29 (Sonnet 5.6, Opus check): FIX-089 built on story/FIX-089 (1c95d6ef), its tests NOT RUN: FIX-073's suite held the box. The next week's scorecard now counts the sales and value point booked on Monday for the week before's Friday, and says so. B-375."
     }
   ]
 }

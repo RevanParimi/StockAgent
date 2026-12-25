@@ -379,8 +379,8 @@ The advice ledger is the seed of the next learning loop: outcome slots get fille
 ```
 EOD DIGEST — 2026-07-03 · user: primary
 ──────────────────────────────────────────────────────────
-Portfolio value  ₹1,43,660        Cost basis  ₹1,20,000
-Total P&L        +19.7%           Escalations: none
+Open holdings    ₹1,43,660        Cost basis  ₹1,20,000
+On their cost    +19.7%           Escalations: none
 ──────────────────────────────────────────────────────────
  MARUTI    ⬜ HOLD   ₹14,366   +19.7%
            "Thesis intact; envelope tracking within band and

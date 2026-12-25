@@ -3294,7 +3294,10 @@ chart receives the last 400 points. "Total return" counts a holding added with
 an earlier buy date from its cost, so it includes that stock's gain before it
 arrived; the Nifty comparison does not (below).
 With no history, a failed price lookup may fall back to adjusted purchase cost.
-The digest sums priced holdings only, and its `portfolio_value` excludes cash.
+With cash accounting on, the digest's and brief's total is total equity and its
+return on the money put in (a stock with no close at cost, as in the value
+point). Without it the total is the priced holdings and their gain on cost, and
+the words say "open holdings".
 These scope differences need interpretation; a displayed total is not proof
 all prices are fresh or all history is included. Costs are charged and tax is
 estimated, but the bid-ask spread, slippage and market impact are not

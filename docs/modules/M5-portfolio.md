@@ -97,7 +97,7 @@ A recommended trade can end as no trade. The reason is written in one of four pl
 
 | Refusal | Where it is recorded |
 |---|---|
-| A SWITCH's buy leg is refused (price outside the idea's band, NSE surveillance, no fresh close, resale wait, analysis of another symbol, cap) | the SELL's `note` in `transactions.jsonl` ("buy leg skipped: …; ₹… stays in cash", `autopilot.py:219-231`), and a `switch_buy_skipped` alert |
+| A SWITCH's buy leg is refused (a crisis or no market regime for the day, price outside the idea's band, NSE surveillance, no fresh close, resale wait, analysis of another symbol, cap) | the SELL's `note` in `transactions.jsonl` ("buy leg skipped: …; ₹… stays in cash", `autopilot.py:219-231`), and a `switch_buy_skipped` alert |
 | An ADD is refused (cooldown) | an INFO line `[autopilot] ADD <sym> skipped: cooldown` (`autopilot.py:479-480`): 16 lines on 12 days in November **[M]**; no ledger row |
 | No ADD is advised (HOLD): the latest analysis is not a BUY by band and model (FIX-055) | the advice row's note `ADD_NEEDS_BUY` and its `top_up_wait`; no ledger row |
 | An ADD is refused by NSE's surveillance report | the digest's holding row, `top_up_skipped` (`digest.py:66`, `:88`); no ledger row, so the cooldown does not start |

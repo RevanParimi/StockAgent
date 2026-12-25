@@ -379,7 +379,8 @@ def run_post_review_pipeline(review_date: date, guests: bool = False) -> dict:
                 buy_legs[destination] = exit_shadow.switch_buy_lands(
                     quote, session, shelf_index.get(destination), identity_issue=issue,
                     enforcing=dg.enforcing(),
-                    surveillance_issue=sizing.surveillance_issue(destination, surveillance()))
+                    surveillance_issue=sizing.surveillance_issue(destination, surveillance()),
+                    regime_issue=deployment.switch_closed(review_date))
             return buy_legs[destination]
         for holding in portfolio.holdings:
             if holding.symbol not in quotes:
@@ -704,11 +705,12 @@ def run_post_review_pipeline(review_date: date, guests: bool = False) -> dict:
                 )
                 for t in txns
             )
-            # SWITCH sold but the buy leg didn't land (unpriceable candidate,
-            # above its entry band, a cap, or dedupe) — the user gets a SELL
-            # alert and otherwise silence, which reads as a position vanishing
-            # into cash with no explanation (spec §4). SA-050: the SELL's note
-            # carries the executor's reason; the alert repeats it. A buy leg is
+            # SWITCH sold but the buy leg didn't land (a crisis or no market
+            # regime, unpriceable candidate, above its entry band, a cap, or
+            # dedupe) — the user gets a SELL alert and otherwise silence, which
+            # reads as a position vanishing into cash with no explanation
+            # (spec §4). SA-050: the SELL's note carries the executor's reason;
+            # the alert repeats it. A buy leg is
             # matched to its own SELL by the advice they share, so a second
             # switch into the same stock, or an idle-cash buy of it, never
             # stands in for a skipped leg (SA-050 review R2).

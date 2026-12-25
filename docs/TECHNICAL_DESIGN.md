@@ -1685,7 +1685,8 @@ way round, Tuesday's NORMAL never lets it add on a Wednesday recorded RISK_OFF.
 No label recorded for that day holds the ADD the same way as a dark day, and
 the older label stays. The crisis exit still reads the kept label, since a
 sale is never blocked by a missing input. EXIT may
-become SWITCH when an eligible replacement exists. A holding-age rule can
+become SWITCH when an eligible replacement exists, whatever the regime; on a
+crisis day the executor then sells and does not buy (section 6). A holding-age rule can
 soften certain TRIM actions to HOLD; it does not override EXIT. These are
 product rules, not individualized tax or investment advice.
 
@@ -1920,7 +1921,7 @@ day, and grading reads it from there, never from the configuration:
   in cash (Cash deployment, below), or a SWITCH whose buy leg the executor
   would refuse. The row is written before the autopilot runs, so the
   destination's close is checked then as the executor checks it before
-  sizing: a close for the session; under `enforce`, the session's own bar and
+  sizing: a market regime that lets a SWITCH buy; a close for the session; under `enforce`, the session's own bar and
   a resolved identity; a price inside the idea's entry band. It is graded on
   the stock's own return.
 - `nifty` for a SWITCH whose buy leg lands: the proceeds bought another stock.
@@ -2441,7 +2442,8 @@ twice stops it charging twice. Corporate actions affect adjusted quantities
 and cost. No broker-order execution path was found.
 The executor re-checks a SWITCH buy leg before spending: in `enforce` mode
 its close must be from the session's bar and its identity resolved, and in
-every mode NSE's surveillance report must clear the stock and its price must
+every mode the review day's market regime must be recorded and not
+MACRO_CRISIS, NSE's surveillance report must clear the stock and its price must
 sit inside the shelf idea's entry band (below). If any check fails, the sell
 executes and the buy is skipped. The SELL's note records why ("buy leg
 skipped: …; ₹2,27,000 stays in cash"), and the `switch_buy_skipped` alert
@@ -2669,6 +2671,14 @@ total equity in stocks (`autopilot.deploy_target_invested_pct`; the owner, 1
 Nov 2026): 80% in NORMAL, RISK_ON, MOMENTUM_EXTENDED and OVERSOLD (calm); 50%
 in RISK_OFF; no new positions in MACRO_CRISIS. A day with no label recorded
 for it opens nothing.
+
+**A SWITCH reads the same label, deployment on or off** (`switch_closed` in
+`deployment.py`). In MACRO_CRISIS, and on a day with no label, the holding is
+sold and the money stays in cash. Example: a crisis turns ACMESOLAR's forecast
+down, and the review sells ₹2,27,000 of it with a stronger idea at hand. The
+SELL's note says "buy leg skipped: NEWPHARMA: market regime MACRO_CRISIS: no new
+positions; ₹2,27,000 stays in cash". In RISK_OFF the SWITCH still buys: one
+stock takes another's place, so no more is invested than before.
 
 **A label counts only when live inputs establish it.** The detector
 ([`detector.py`](../core/intelligence/regime/detector.py)) reads the India

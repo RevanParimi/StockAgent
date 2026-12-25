@@ -374,11 +374,10 @@ def test_the_same_review_date_twice_buys_nothing_twice(tmp_path, monkeypatch):
 
 def test_switch_off_is_the_old_executor(tmp_path, monkeypatch):
     """With the switch off, the deployment step never runs (it would raise),
-    the regime is never read, no record is made, and the same day's trades
-    are those of a run with no candidates at all: the EXIT and the SWITCH."""
+    no record is made, and the same day's trades are those of a run with no
+    candidates at all: the EXIT and the SWITCH. (The regime is NORMAL: since
+    FIX-083 the SWITCH's buy reads it, deployment on or off.)"""
     monkeypatch.setattr(settings, "AUTOPILOT_DEPLOY_IDLE_CASH", False)
-    monkeypatch.setattr(deployment, "recorded_regime",
-                        lambda on: (_ for _ in ()).throw(AssertionError("regime read")))
     monkeypatch.setattr(ap, "_deploy_idle_cash",
                         lambda *a, **k: (_ for _ in ()).throw(AssertionError("deployed")))
     advice = [

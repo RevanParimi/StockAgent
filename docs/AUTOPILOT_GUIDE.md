@@ -380,6 +380,9 @@ used for it.
 
 **The SWITCH buy leg re-checks its own inputs** before spending:
 
+- the review day's market regime must be recorded, and not MACRO_CRISIS
+  (`deployment.switch_closed`). In RISK_OFF it buys: one stock takes another's
+  place;
 - the destination's close must come from the session's own bar;
 - the destination's identity must be resolved;
 - NSE's daily Surveillance Indicator report (the newest on or before the
@@ -391,9 +394,9 @@ used for it.
   planned) and the BUY's note says so. A destination with no active shelf
   idea, or no band, is not bought.
 
-For the first two, `enforce` mode skips the buy, and `record` mode buys and
-logs that the gate would have skipped it. The surveillance report and the band
-apply in every mode. An unpriceable destination, or a size under one share,
+For the close and the identity, `enforce` mode skips the buy, and `record` mode
+buys and logs that the gate would have skipped it. The regime, the surveillance
+report and the band apply in every mode. An unpriceable destination, or a size under one share,
 also skips the buy. Whenever the sell executes and the buy does not, the
 SELL's note records why, for example `exit_full; buy leg skipped: WELCORP:
 33.6% above entry band (₹1,817–₹1,911); needs a fresh deep dive; ₹1,00,000
@@ -439,7 +442,8 @@ The budget is ₹5,000, which at ₹1,180 a share buys 4 shares.
 How cash moves:
 
 - **A SWITCH** puts one sale's proceeds into a buy candidate (section 3: a
-  fresh shelf idea or the user's own watchlist BUY), inside its entry band.
+  fresh shelf idea or the user's own watchlist BUY), inside its entry band. In
+  a crisis, or with no market regime for the day, it sells and keeps the cash.
 - **ADD tops up a stock already held.** NSE's surveillance report must clear it,
   as for a new position (above); no report, no top-up. A refused top-up keeps the
   shares, writes no BUY, so its cooldown does not start, and the digest and the
@@ -1075,6 +1079,7 @@ run is hermetic (KT section 13). A quick loop:
 | `test_autopilot_pipeline.py`, `test_portfolio_pipeline.py`, `test_scheduler_portfolio_hook.py` | The pipeline steps, digest trades and the `switch_buy_skipped` alert |
 | `test_autopilot_isolation.py` | Executor writes stay inside `data/portfolio/<user>/` |
 | `test_executable_prices_pr016.py` | Prices that could be had: never a bar on or before the booked close (a random-ledger property test), the run's own open, a split on the next session, a booked close that may already be adjusted, no price and waiting, once per transaction, the ledger's bytes, the book and its line worked by hand, charged costs at the real price, and the predeclared rule at 29, 30 and exactly 0.5 |
+| `test_switch_in_a_crisis_fix083.py` | A SWITCH on a crisis day, a day with no regime, only an older day's, one the inputs left open or an unreadable file: sold, nothing bought, the reason on the SELL, in the alert and in plain words; every other regime buys as before; a random-book property test against the same book on a NORMAL day; the exit record grades that sale against cash |
 | `test_every_door_fix029.py` | Every door reads the same facts: the day's regime over every label with or without an entry of its own, the newest analysis before the close from the real score store, one sale rule against an oracle over three weeks (the Saturday after an autopilot sale for the watchlist), a SWITCH that takes its next-best idea through the real pipeline, no buy of an idea not rated BUY |
 | `test_model_verdict_pr047.py` | Buy what the analysis itself would buy: every door (the shelf's add, a re-dive, the list, deployment, a SWITCH leg, the watchlist) against a hand-written table of band and model verdicts, a property test that the rule only refuses, the card's TVSMOTOR case through the real aggregator, deep dive, dive record and shelf, and ideas shelved before PR-047 read from the verdict-shadow log (their own row only, failing closed) in the daily review and the weekly check |
 | `test_sold_stock_leaves_review_fix028.py` | The managed list follows the holdings, through the real executor and a real managed file: a full exit and a last-share TRIM release, while a partial TRIM, another portfolio's holding, a user's own watchlist and an original entry do not; a stock sold earlier leaves on the next run; a re-buy re-enables the old sector; a sale's room before the same run's buy; a capped buy named in the digest, its text and the brief on every run until it gets an entry; an unreadable portfolio, no managed file, the lock and a failed save |

@@ -46,6 +46,10 @@ FIX-033: the same buys refuse an idea whose analysis is of another symbol
 analysis was of (`analysed_symbol`), which the advisor's
 bought_on_other_analysis exit reads.
 
+FIX-083: a SWITCH leg also reads the day's market regime, as ADD and
+deployment do: in MACRO_CRISIS, or with no regime recorded for the day, the
+holding is sold and nothing is bought (`deployment.switch_closed`).
+
 FLOOR-1: with `portfolio.park_idle_cash_in_index` on, cash above the floor is
 held in a NIFTY 50 ETF (core/portfolio/parking.py). Every buy above sells
 just enough units first, at the same close (`_plan`, `_funded`), and after the
@@ -355,10 +359,16 @@ def _execute_buys(portfolio: Portfolio, advice: list[AdviceRecord],
     floor_cash = settings.AUTOPILOT_MIN_CASH_FLOOR
     surveillance = surveillance or _once(lambda: surveillance_report(review_date))
     sales = sales or Sales()
+    # FIX-083: a crisis, or a day with no market regime, opens no position.
+    closed = deployment.switch_closed(review_date) if switch_proceeds else ""
 
     for proceeds, rec, sell in switch_proceeds:
         cand = rec.switch_candidate.strip().upper()
         if not cand:
+            continue
+        if closed:
+            logger.info("[autopilot] SWITCH buy %s skipped: %s", cand, closed)
+            _note_skipped_buy(sell, cand, proceeds, closed)
             continue
         # FIX-029: the list's rule again, against the ledger: not a stock
         # sold since its idea was decided, nor an idea not rated a BUY;

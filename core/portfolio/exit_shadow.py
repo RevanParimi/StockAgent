@@ -482,11 +482,13 @@ def decision_benchmark(legacy_verdict: str, evidence_verdict: str, *,
 
 
 def switch_buy_lands(quote, session: date, idea, *, identity_issue: str = "",
-                     enforcing: bool = False, surveillance_issue: str = "") -> bool:
+                     enforcing: bool = False, surveillance_issue: str = "",
+                     regime_issue: str = "") -> bool:
     """Whether a SWITCH's buy leg passes the checks the executor makes before
     sizing it (core/portfolio/autopilot.py `_execute_buys`), at the
     destination's close `quote` (a pricing.SessionClose for `session`; None
-    when it has none): a close; a close struck after the idea's latest deep
+    when it has none): a market regime that lets it buy (`regime_issue` empty,
+    deployment.switch_closed); a close; a close struck after the idea's latest deep
     dive or analysis (shelf.close_before_dive, either gate mode); under the
     data gate's enforce, the session's own bar and a resolved identity
     (`identity_issue` empty); NSE's surveillance report clearing the stock
@@ -496,6 +498,8 @@ def switch_buy_lands(quote, session: date, idea, *, identity_issue: str = "",
 
     Not checked here: the executor's own re-fetch of the close, a buy of under
     one share after sizing, a buy already in the ledger."""
+    if regime_issue:
+        return False
     close = getattr(quote, "close", None)
     if close is None or close <= 0:
         return False

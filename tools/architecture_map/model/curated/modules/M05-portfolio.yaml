@@ -121,6 +121,7 @@ submodules:
           | cash floor
           NSE surveillance: listed active, no ASM or GSM stage
         > ? a new position (SWITCH buy leg, idle-cash buy) must also pass
+          market regime recorded for D, and not MACRO_CRISIS
           price inside its idea's entry band
           identity resolved; close dated D (enforce)
           resale wait: not sold by this book since its idea was decided

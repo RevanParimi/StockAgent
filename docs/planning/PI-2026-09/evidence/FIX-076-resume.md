@@ -1,24 +1,21 @@
-# FIX-076 resume (autopilot 1225-1409-p9, 25 Dec 2026)
+# FIX-076 resume (autopilot 1225-1417-p10, 25 Dec 2026)
 
-**Done:** the fix is built on `story/FIX-076` (`88d69aa6`, not pushed): `core/audit/price_basis.py` (new), the four lanes in
-`core/audit/outcomes.py`, `WRONG_GRADES` in `core/audit/store.py`, the comments in `schemas/audit.py`. The first 4 tests pass, and
-the 261 of `tests/unit/audit`, `test_size_yard_yard1.py` and `test_idea_lanes_pr017.py`. Nothing uncommitted.
+**Done:** built on `story/FIX-076` at `d9504042` (4 commits, not pushed); nothing uncommitted. Code, 83 new test cases, documents, map and
+both pages. The whole diff was read by the session that finished it. [Receipt](FIX-076.md): "Session 4" (tests, the production count, what
+was not run), "Session 3" (where the code differs from the design), "Settled in session 2".
 
-**Read:** `git diff main...story/FIX-076` (the whole story), then the [receipt](FIX-076.md): "Session 3", and in "Build sheet" the
-parts "Tests" and "Documents and map". No other code is needed for steps 1 to 3.
+**Decided:** NSE's stored whole-market list, read again into a temporary file when it is behind; no price read before the basis is known;
+a lasting refusal is `no_basis`, outside the job's shortfall; three wrong grades left out by `load_all`; the IPO lane stays raw (B-363).
 
-**Next, in order:**
-1. `git switch story/FIX-076`. The build sheet's other tests, in `tests/unit/audit/test_price_basis_fix076.py` (list what is still
-   missing in the receipt's "Session 3"). Figures by hand first.
-2. The production count of refusals (receipt, "To check once built"), read only, with the new reader; also name the one graded stock
-   absent from the last price file: NSE's list says nothing about a stock it does not trade.
-3. Documents, then the map: `generate.py` and both pages (a new module: the map's logic test counts files).
-4. Self-review of the whole story diff (three sessions wrote it); commit on the branch.
-5. Proof, guards and full suite after FIX-075's, from 20:30 IST while the paper's planting runs. Then `review_required`.
+**Files:** `core/audit/price_basis.py` (new), `outcomes.py`, `store.py` (`WRONG_GRADES`, `load_all`), `schemas/audit.py`;
+`tests/unit/audit/test_price_basis_fix076.py`, `conftest.py`.
 
-**Decided:** the receipt's "Decisions" and "Settled in session 2". Both stocks of a switch pair are checked before a price is read.
+**Next, in order (after FIX-073's, 074's and 075's, from 25 Dec 20:30 IST):**
+1. If any of them is on `main` by then, merge `main` into this branch first (the map and `TECHNICAL_DESIGN.md` overlap), rerun
+   `generate.py` and both page builds, commit. With FIX-075 in, use its `_lists_rows_to` in `price_basis._behind`.
+2. `autopilot.sh proof main..story/FIX-076`, then the guards.
+3. `git switch main`, `autopilot.sh suite start <commit>`; put its `waits_for_run` in STATE (a new commit has a new file name).
+4. On a pass: status `review_required`, a fresh session reviews from `REVIEW.md`.
 
-**Overlap:** FIX-075 adds `_lists_rows_to` to `corporate_action_list.py` and changes the map. If it is on `main`, merge `main` first and
-use it in `price_basis._behind`.
-
-**Deadline:** live before 20 Jan 2027, when KMEW's 60-session grade falls due and would be wrong again.
+**On acceptance:** a watch `FIX-076-W1` (receipt, "After the deploy"). **Deadline:** live before 20 Jan 2027, when KMEW's 60-session
+grade falls due.

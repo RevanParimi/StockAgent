@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "FIX-076",
-  "next_task": "FIX-076",
-  "next_phase": "FIX-076 (fix on its branch; its other tests, documents, map: resume file), then to 090 in file order, by day. FIX-073 from 25 Dec 20:30 IST, then FIX-074, then FIX-075 (resume files: proof, guards, suite, then a fresh review). Then PR-025, 024, 021, 026, 023, 022, SA-028 (scope_note). After a code push: SA-037-W1 step 3. PAPER-3: look 26 Dec 07:30 IST. Reads: SA-041-W1 (c) from 26 Dec 07:30; FIX-014-W1 after the 26 Dec 12:30 run and FIX-067-W1, by 27 Dec. EFF-50 waits for PAPER-3. Until the planting ends, suites run 20:30-06:20 where they can wait.",
+  "active_task": "PAPER-3",
+  "next_task": "PAPER-3",
+  "next_phase": "PAPER-3 first: its planting stopped 25 Dec 13:20 IST at 12 of 60 (2 unclear checks in a row): resume file, step 2. Then FIX-077 to 090 in file order, by day. From 25 Dec 20:30 IST, proof, guards and suite of FIX-073, 074, 075, 076 in that order (resume files), then a fresh review of each. Then PR-025, 024, 021, 026, 023, 022, SA-028. After a code push: SA-037-W1 step 3. Reads: SA-041-W1 (c) from 26 Dec 07:30; FIX-014-W1 after the 26 Dec 12:30 run and FIX-067-W1, by 27 Dec. EFF-50 waits for PAPER-3. While the planting runs, suites run 20:30-06:20.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -6729,6 +6729,10 @@
       "priority": "P1",
       "scope": "planned",
       "status": "in_progress",
+      "waits_for_run": {
+        "done_file": "/home/coder/project/autopilot/runs/suite/d950404235cf2ac0ed1bddd9b9faa874dbafd3ef.done",
+        "look_at": "2026-12-26 02:00"
+      },
       "origin": "B-314 finding 19; the owner's inbox, 25 Dec 2026 (autopilot 1225-1152-p1).",
       "depends_on": [],
       "review_lane": "decision path: how a call is graded; fresh-session review",
@@ -7515,6 +7519,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-25", "event": "FIX-076 BUILT and self-reviewed (autopilot 1225-1417-p10, Opus 5.6) on story/FIX-076 (d9504042): every test of the build sheet, documents, map. Production, read only: of 5,740 grades the new reader converts the 3 known wrong ones and refuses none. Proof, guards and full suite owed after FIX-075's, then a fresh review. Found: PAPER-3's planting stopped 13:20 IST at 12 of 60."},
     {"date": "2026-12-25", "event": "FIX-076 BUILT, not finished (autopilot 1225-1409-p9, Opus 5.6): the fix is on story/FIX-076 (88d69aa6), its first 4 tests and the 261 beside them pass. Owed: the build sheet's other tests, a production count of refusals, documents, the map, self-review, proof, full suite. Handed over at the context budget."},
     {"date": "2026-12-25", "event": "Same phase: SA-041 rolled out (status read 10:55 IST, AMBER, deploy 56154855 @ faf433b; wrong token refused); FIX-065-W1 passed."},
     {"date": "2026-12-25", "event": "B-307 and SA-041's rollout (autopilot 1225-1030-p16, Sonnet 5.6): PORT-UI-3-W1 and -4-W1 passed by a phone-size replay; B-358 and B-359 filed; OPS_READ_TOKEN set in Railway and on the box, check ops_status_green made."},

@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-25 (FIX-073 to 075 wait for tonight's suites; finish FIX-076)
+# Current handoff - 2026-12-25 (PAPER-3's planting stopped; FIX-073 to 076 wait for tonight)
 
 ## Now
 
@@ -21,15 +21,15 @@
   (`79b360ba`). Proof and full suite owed, **after FIX-073's**, then a fresh review.
 - **FIX-075 in progress** ([receipt](evidence/FIX-075.md), [resume](evidence/FIX-075-resume.md)): built on `story/FIX-075`
   (`c22b7ec6`). The same owed, **after FIX-074's**. B-362.
-- **FIX-076: the fix is on `story/FIX-076`** (`88d69aa6`; [receipt](evidence/FIX-076.md),
-  [resume](evidence/FIX-076-resume.md)): **its other tests, documents and map next**. Live by 20 Jan. B-363.
+- **FIX-076 in progress** ([receipt](evidence/FIX-076.md), [resume](evidence/FIX-076-resume.md)): built on `story/FIX-076`
+  (`d9504042`). The same owed, **after FIX-075's**. Live by 20 Jan. B-363.
 - **Seven stories promoted** (25 Dec, the owner: "check if they can be used now"): PR-025, 024, 021, 026, 023, 022, SA-028, in that
   order, after the money fixes. Each only records or measures (`scope_note`); a switch-on keeps its rule.
 - **HARNESS-12 built and pushed** (25 Dec, light; [receipt](evidence/HARNESS-12.md)): the runner records what it does
   and `decide.py` answers beside it (agent-harness `92520d1`). Waits for five nights, from the runner's next start.
 - **PAPER-3 in progress** (24 Dec; [receipt](evidence/PAPER-3.md), [resume](evidence/PAPER-3-resume.md)): the main run's
-  planting runs alone in tmux `-L replay` `plant` (06:20-23:00 IST, account a). 7 of 60 survivors on 25 Dec; look **26 Dec 07:30**.
-  It holds the suite lock. **Before a suite or a browser:** `touch paper/experiment/planting.pause`,
+  planting **stopped 25 Dec 13:20** at 12 of 60 (2 unclear checks in a row): restart it first (resume file, step 2).
+  Running, it holds the suite lock. **Before a suite or a browser:** `touch paper/experiment/planting.pause`,
   wait for the lock, and remove the file after. Until it ends, a story's suite runs 20:30-06:20 where it can wait (your order).
 - **HARNESS-31 is in** (24 Dec; [receipt](evidence/HARNESS-31.md)): `autopilot.sh suite start|result` tests a commit in a
   clean copy. **Until the autopilot is restarted** no `suite start` from 23:20 to 06:20, and `suite status` before a test.

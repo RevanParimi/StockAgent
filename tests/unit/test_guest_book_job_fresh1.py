@@ -500,7 +500,7 @@ def test_no_events_to_read_is_no_shortfall(world, job, result):  # noqa: F811
 # ---------------------------------------------------------------------------
 
 def test_an_evening_writes_the_guests_stores_and_its_own_record_only(
-        world, db, monkeypatch, review, forecast):  # noqa: F811
+        world, db, monkeypatch, review, forecast, caplog):  # noqa: F811
     """The guest holds PAPERCO, with a forecast for the day, and NEWCO, with
     none. The evening reviews the first and forecasts the second, both on disk
     before the trades. Outside data/guest/ the only changes are the job's own
@@ -534,7 +534,11 @@ def test_an_evening_writes_the_guests_stores_and_its_own_record_only(
         return {k: v for k, v in files.items() if not any(x in k for x in logs)} | {"view": view}
     before = outside()
     run = AutomobileScheduler()._scheduler.get_job(JOB).func
+    caplog.set_level(logging.INFO, logger=review.__name__)
     run()
+    # FIX-072: NEWCO's missing forecast is expected, and alerts nobody.
+    said = [r for r in caplog.records if "No prediction envelope" in r.getMessage()]
+    assert [(r.levelno, r.args[0]) for r in said] == [(logging.INFO, "NEWCO")]
     out = jo.load_job_outcomes()[JOB]
     cycle = f"{lane.DAY:%Y-%m}"
     assert out["status"] == "ok", out["note"]

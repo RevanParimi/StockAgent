@@ -1,7 +1,9 @@
-# Current handoff - 2026-12-25 (HARNESS-12 in progress)
+# Current handoff - 2026-12-25 (FIX-072 done)
 
 ## Now
 
+- **FIX-072 done** (25 Dec, light; [receipt](evidence/FIX-072.md)): a guest book's review of a stock with no forecast yet
+  logs INFO, so once deployed (push pending) it no longer reaches the evening triage. Watch `FIX-072-W1` (28 Dec on).
 - **PR-032 done: industry lenses on in the code** (24 Dec 23:19, light; [receipt](evidence/PR-032-implementation.md), "Switched on"),
   at your word. Live since 25 Dec 02:20, before Saturday's run. The bench did not measure the model's own
   conviction, which sets the 0.55 buy floor: `PR-032-W1` (27 Dec on) reads it. Back: `lenses.enabled: false`.

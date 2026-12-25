@@ -537,3 +537,9 @@ its run row and `GET /ops/status` (AMBER, 7 days) still show it. Remedy if wante
 `STORY` (agent-harness) takes letters only between the first part and the number, so a name like `HARNESS-UI2-1` would be
 read by no report (before, it was read cut short). No such id exists. Remedy: allow digits there. **Trigger:** a story is
 filed with such an id.
+
+**B-355 (25 Dec 2026, FIX-072's check): two ways a guest stock stays without a forecast write no ERROR line.** The evening's
+review budget ends before the forecast step reaches the stock (`guest_book.py::_forecast`, "not started"), or the model
+answers no dimension (one WARNING). Since FIX-072 the review's line is INFO too, so only the run's record (`partial`,
+the stock and the reason) says it, and the evening triage reads no record. **Trigger:** `guest_book_daily` records
+forecasts "not started", or "withheld: no analysis" for one stock two evenings running.

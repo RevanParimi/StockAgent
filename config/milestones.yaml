@@ -952,6 +952,16 @@ watches:
     deadline: 2026-12-31
     action: "STATE pending_production_checks, row SA-037-W1, has the check and the pass rule."
 
+  - id: FIX-072-W1
+    story: FIX-072
+    title: "A new guest stock's first review writes no error line"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-25
+    due: 2026-12-28
+    deadline: 2027-01-08
+    action: "STATE pending_production_checks, row FIX-072-W1, has the check and the pass rule."
+
   - id: HARNESS-34-W1
     story: HARNESS-34
     title: "The runner's first push by the job-free check: in a window, and no job cut at the switch-over"

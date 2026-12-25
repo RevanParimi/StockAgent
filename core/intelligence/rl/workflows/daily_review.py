@@ -797,7 +797,10 @@ def run_daily_review(
     cycle_id, envelope, today_forecast = _resolve_cycle_and_forecast(store, review_date)
 
     if envelope is None:
-        logger.error(
+        # FIX-072: not an error for a guest stock. The guest book makes the
+        # missing forecast after the reviews, and names one it could not make
+        # in its run's record.
+        (logger.info if guest else logger.error)(
             "[daily_review] No prediction envelope for %s cycle %s. "
             "Run generate_forecast.py first.",
             ticker, cycle_id,

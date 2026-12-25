@@ -8,11 +8,19 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "FIX-072",
-  "next_task": "FIX-072",
-  "next_phase": "FIX-072 (light) is the next ready story. HARNESS-12 pushed (agent-harness 92520d1), waits for five nights of records from the runner's next start. PAPER-3: look 25 Dec 07:30. faf433b live; watch PR-032-W1 from 27 Dec. Account b's lane: HARNESS-36, CLEAN-008, -26, -8. Watches: SA-025-W1, SA-037-W1. HARNESS-25's hook stays off until the owner's trial. Detail: HANDOFF.md Now.",
+  "active_task": "PAPER-3",
+  "next_task": "PAPER-3",
+  "next_phase": "PAPER-3: look 25 Dec 07:30 IST (resume file). No other story is ready. FIX-072 done, watch FIX-072-W1 (28 Dec on). HARNESS-12 waits for five nights of records. faf433b live; watch PR-032-W1 from 27 Dec. Account b's lane: HARNESS-36, CLEAN-008, -26, -8. Watches: SA-025-W1, SA-037-W1. HARNESS-25's hook stays off until the owner's trial. Detail: HANDOFF.md Now.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
+    {
+      "id": "FIX-072-W1",
+      "story": "FIX-072",
+      "due_ist": "after the deploy that carries FIX-072 and a 20:00 guest run: from Mon 28 Dec 2026; deadline Fri 8 Jan 2027",
+      "status": "pending",
+      "check": "Read only: autopilot.sh triage's causes since the deploy, and the deployments' logs of the 20:00 IST guest_book_daily runs for '[daily_review] No prediction envelope'. Pass: a guest stock with no forecast wrote the line at INFO and no run of the job wrote it at ERROR. No such stock by the deadline and no ERROR line: close on the tests. Fail: the line at ERROR from the guest job: a FIX story.",
+      "record_in": "docs/planning/PI-2026-09/evidence/FIX-072.md (the 'Production' section) and STATE"
+    },
     {
       "id": "CLEAN-003-W1",
       "story": "CLEAN-003",
@@ -7328,17 +7336,17 @@
       "points": 1,
       "priority": "P2",
       "scope": "planned",
-      "status": "todo",
+      "status": "done",
       "origin": "B-340, its trigger seen again (23 Dec 20:00 IST); evening triage 24 Dec 2026.",
       "depends_on": [],
       "lane": "light",
       "review_lane": "light: a log level (no buy, sell, size, grade, ledger or access change)",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-072.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
-        "status": "not_started",
-        "evidence": null
+        "status": "pending",
+        "evidence": "watch FIX-072-W1"
       },
       "blocked_reason": null
     }
@@ -8143,6 +8151,7 @@
     {"date": "2026-12-25", "event": "HARNESS-7 done (autopilot 1225-0116-p3, Sonnet 5.6, light): the token report reads a story id whole (agent-harness 339ae56); test failed first; harness suite 1,420 passed; Opus check: accept. faf433b pushed 02:03 by the runner, deployed, CI green."},
     {"date": "2026-12-25", "event": "HARNESS-12 todo -> in_progress (autopilot 1225-0238-p4, Sonnet 5.6, light): decide.py brought up to HARNESS-31/34, shadow.py and its tests written, uncommitted; autopilot.sh not yet recording; handed over at the context budget, Opus check owed (evidence/HARNESS-12-resume.md)."},
     {"date": "2026-12-25", "event": "HARNESS-12 (autopilot 1225-0250-p5, Sonnet 5.6, light): autopilot.sh records and shadow_report built, uncommitted; decide 33, harness12 13, harness34 19 passed; Opus check: no change to what the runner does; fix 1 done, findings 2-6 and the whole suite open; handed over at the context budget."},
-    {"date": "2026-12-25", "event": "HARNESS-12 (autopilot 1225-0308-p6, Sonnet 5.6, light): the first check's findings and three of a second Opus check's fixed, each with a test; decide 33, harness12 22, harness34 19 passed; uncommitted; whole suite and a new check owed; handed over at the context budget."}
+    {"date": "2026-12-25", "event": "HARNESS-12 (autopilot 1225-0308-p6, Sonnet 5.6, light): the first check's findings and three of a second Opus check's fixed, each with a test; decide 33, harness12 22, harness34 19 passed; uncommitted; whole suite and a new check owed; handed over at the context budget."},
+    {"date": "2026-12-25", "event": "FIX-072 done (autopilot 1225-0518-p8, Sonnet 5.6, light): a guest review with no forecast logs INFO, not ERROR; a managed stock still logs ERROR. Watch FIX-072-W1."}
   ]
 }

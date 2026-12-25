@@ -1273,7 +1273,7 @@
     "src/backend/shared/schemas/dossier.py",
     "src/backend/shared/schemas/feedback.py"
    ],
-   "lines": 2009,
+   "lines": 2012,
    "owner": "M4.2",
    "path": "core/intelligence/rl/workflows/daily_review.py"
   },
@@ -12447,8 +12447,8 @@
   ]
  },
  "stamp": {
-  "commit": "c74c935dfe793bb27408ed482eb73a0a89684db5",
-  "uncommitted_code": false
+  "commit": "156fc29b0f1a0ff81015c7f9bf438578d0d6af22",
+  "uncommitted_code": true
  },
  "stores": [
   {

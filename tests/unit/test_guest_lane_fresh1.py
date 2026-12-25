@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace
@@ -175,6 +176,19 @@ def test_a_guest_review_needs_the_guests_own_forecast(review):
     before = _files(MAIN)
     out = review.run_daily_review(TICKER, DAY, sector=SECTOR, guest=True)
     assert out["status"] == "no_envelope" and _files(MAIN) == before
+
+
+@pytest.mark.parametrize("lane, level", [({"guest": True}, logging.INFO), ({}, logging.ERROR),
+                                         ({"paper": True}, logging.ERROR)])
+def test_only_a_guests_missing_forecast_is_no_error(review, caplog, lane, level):
+    """FIX-072: a guest book forecasts a new stock after its first review, so
+    there is none to read yet; the main book and the paper lane should have
+    had one."""
+    caplog.set_level(logging.INFO, logger=review.__name__)
+    out = review.run_daily_review(TICKER, DAY, sector=SECTOR, **lane)
+    assert out["status"] == "no_envelope"
+    said = [r for r in caplog.records if "No prediction envelope" in r.getMessage()]
+    assert [r.levelno for r in said] == [level]
 
 
 def test_a_review_is_a_guests_or_the_paper_lanes_never_both(review):

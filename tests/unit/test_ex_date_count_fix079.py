@@ -159,6 +159,24 @@ def test_the_sync_books_the_bonus_once_after_the_screen_showed_it(world):
     assert world.shown() == (200.0, 500.0, 520.0, 4.0)
 
 
+def test_the_count_is_worked_out_on_a_copy_and_says_nothing_was_applied(world, caplog):
+    """An open screen is not a booking: the book in hand keeps its shares, and the log, which the
+    owner reads for what was booked, gets no "applied" line."""
+    world.listed([BONUS, DIVIDEND, _row("Dividend 150%", ex="25-Aug-2026"), OTHER])
+    world.book()
+    stored = world.store.load()
+    before = stored.model_dump_json()
+    with caplog.at_level("INFO"):
+        counted, due = ca.counted_at(stored, {"EEE": FRIDAY})
+    assert counted.holdings[0].adj_qty == 200.0
+    assert [(t.side, t.symbol) for t in due] == [("DIV", "EEE")]
+    assert stored.model_dump_json() == before
+    assert "applied" not in caplog.text and "percent" not in caplog.text
+    with caplog.at_level("INFO"):
+        world.sync()
+    assert "applied bonus" in caplog.text
+
+
 # -- Shares and price belong together ------------------------------------------------------
 
 def test_a_close_from_before_the_ex_date_keeps_the_old_count(world):
@@ -176,6 +194,13 @@ def test_each_holding_is_counted_at_its_own_close(world):
     world.closes = {"EEE": (520.0, FRIDAY), "FFF": (1040.0, THURSDAY)}
     assert world.shown("EEE") == (200.0, 500.0, 520.0, 4.0)
     assert world.shown("FFF") == (100.0, 1000.0, 1040.0, 4.0)
+
+
+def test_one_list_reaches_from_the_oldest_buy_to_the_newest_close(world):
+    world.book(_held(bought="2026-01-05"), _held("FFF"))
+    world.closes = {"EEE": (1040.0, THURSDAY), "FFF": (1000.0, FRIDAY)}
+    world.shown()
+    assert world.nse.market_reads == [(date(2026, 1, 5), FRIDAY)]
 
 
 def test_an_undated_close_is_taken_as_the_session_asked_for(world):
@@ -247,6 +272,15 @@ def test_a_dividend_is_in_the_gain_and_credited_once_by_the_sale(world, synced_f
         CASH + 2_000.0 + 99_000.0 - txn["costs"]["total"], abs=0.001)
 
 
+def test_a_dividend_is_in_the_gain_of_a_book_that_keeps_no_cash(world):
+    world.listed([DIVIDEND, OTHER])
+    world.book(cash=None)
+    world.closes["EEE"] = (990.0, FRIDAY)
+    assert world.shown() == (100.0, 1000.0, 990.0, 1.0)
+    counted, due = ca.counted_at(world.store.load(), {"EEE": FRIDAY})
+    assert (counted.cash_deployable, due) == (None, [])
+
+
 def test_a_sync_between_the_sales_read_and_its_lock_books_nothing_twice(world):
     """The evening sync applies the bonus and the dividend while the sale waits for its price."""
     world.listed([DIVIDEND, BONUS, OTHER])
@@ -288,6 +322,15 @@ def test_with_no_list_the_screen_answers_and_the_sale_is_refused(world):
     assert "EEE was not removed" in refused.json()["detail"]
     assert "Try again in a few minutes" in refused.json()["detail"]
     assert world.files() == before
+
+
+def test_a_fault_in_the_count_shows_the_stored_shares(world):
+    world.book()
+
+    def broken(first, on):
+        raise RuntimeError("a fault in the reader")
+    world.mp.setattr(ca, "known_actions", broken)
+    assert world.shown() == (100.0, 1000.0, 520.0, -48.0)
 
 
 def test_with_no_list_and_no_price_the_sale_is_at_cost(world):
@@ -382,6 +425,14 @@ def test_a_later_day_or_an_older_holding_asks_again(world):
     cal.known_actions(date(2026, 9, 25), FRIDAY)
     assert [a[1] for a in world.nse.market_reads] == [THURSDAY, FRIDAY, FRIDAY]
     assert world.nse.market_reads[-1][0] == date(2026, 1, 5)
+
+
+def test_a_newer_holding_does_not_narrow_the_list_an_older_one_needs(world):
+    old, new = date(2026, 1, 5), date(2026, 9, 25)
+    cal.known_actions(old, THURSDAY)
+    cal.known_actions(new, FRIDAY)
+    cal.known_actions(old, FRIDAY)
+    assert [a[:2] for a in world.nse.market_reads] == [(old, THURSDAY), (old, FRIDAY)]
 
 
 def test_a_failed_ask_is_not_repeated_for_a_minute(world):

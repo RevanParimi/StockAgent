@@ -470,7 +470,9 @@
     "core/delivery/channels.py",
     "core/discovery/price_view.py",
     "core/discovery/shelf.py",
+    "core/intelligence/rl/workflows/daily_review.py",
     "core/portfolio/advisor.py",
+    "core/portfolio/corp_actions.py",
     "core/portfolio/explain.py",
     "core/portfolio/results.py",
     "core/portfolio/sizing.py",
@@ -478,7 +480,7 @@
     "services/clients/llm_client.py",
     "services/data/stores/eod_store.py"
    ],
-   "lines": 394,
+   "lines": 402,
    "owner": "M9.2",
    "path": "core/delivery/weekly.py"
   },
@@ -1879,7 +1881,7 @@
     "src/backend/shared/data/fetchers/symbol_resolver.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 538,
+   "lines": 625,
    "owner": "M5.6",
    "path": "core/portfolio/corp_actions.py"
   },
@@ -2903,6 +2905,7 @@
     "core/portfolio/buys_view.py",
     "core/portfolio/cases.py",
     "core/portfolio/compare_view.py",
+    "core/portfolio/corp_actions.py",
     "core/portfolio/costs.py",
     "core/portfolio/digest_text.py",
     "core/portfolio/explain.py",
@@ -2914,13 +2917,14 @@
     "core/portfolio/promotion.py",
     "core/portfolio/record_page.py",
     "core/portfolio/results.py",
+    "core/portfolio/sizing.py",
     "core/portfolio/store.py",
     "core/utils/atomic_io.py",
     "services/api/auth.py",
     "src/backend/sectors/registry.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 1041,
+   "lines": 1084,
    "owner": "M10.1",
    "path": "services/api/routes/portfolio_api.py"
   },
@@ -3266,7 +3270,7 @@
     "services/data/fetchers/nse_client.py",
     "services/data/stores/eod_store.py"
    ],
-   "lines": 241,
+   "lines": 321,
    "owner": "M2.1",
    "path": "services/data/fetchers/corporate_action_list.py"
   },
@@ -6388,7 +6392,7 @@
         },
         {
          "children": [],
-         "text": "the list also by the holding sync, when NSE does not answer for a stock (M5.6)",
+         "text": "the list also by the holding sync, when NSE does not answer for a stock, and by\nthe screens and a hand sale between two syncs (M5.6)",
          "then": true
         },
         {
@@ -8913,6 +8917,28 @@
          "ends": true,
          "kind": "decision",
          "text": "NSE does not answer for a stock ─► its list for the whole market, asked now,\nthen the one stored on or after the review session"
+        },
+        {
+         "children": [
+          {
+           "children": [],
+           "text": "a screen or the Sunday review ─► on a copy; nothing is written"
+          },
+          {
+           "children": [
+            {
+             "children": [],
+             "ends": true,
+             "kind": "decision",
+             "text": "no list can be read ─► refused, nothing written"
+            }
+           ],
+           "text": "a hand sale ─► books the action first, then sells"
+          }
+         ],
+         "ends": true,
+         "kind": "decision",
+         "text": "an action went ex and the sync has not run yet ─► the screens, the Sunday review\nand a hand sale count the shares as the close they use counts them"
         }
        ],
        "text": "corporate actions (daily, before any advice)"
@@ -12369,8 +12395,8 @@
   ]
  },
  "stamp": {
-  "commit": "c1430d9509e8a3209e8e4d608c17780a987a7dab",
-  "uncommitted_code": true
+  "commit": "cd01ea613672f1165bc3102b7086a46cd0aee2bf",
+  "uncommitted_code": false
  },
  "stores": [
   {

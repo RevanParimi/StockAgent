@@ -275,6 +275,11 @@ submodules:
         ?! NSE does not answer for a stock ─► its list for the whole market, asked now,
         | then the one stored on or after the review session
           neither answers ─► nothing is done with that position today
+        ?! an action went ex and the sync has not run yet ─► the screens, the Sunday review
+        | and a hand sale count the shares as the close they use counts them
+          a screen or the Sunday review ─► on a copy; nothing is written
+          a hand sale ─► books the action first, then sells
+            ?! no list can be read ─► refused, nothing written
       reconcile (daily): cash chain continuity, final cash, per-stock quantity vs ledger
         drift ─► error log + alert; never auto-repaired (a human decides)
       identity reconcile (operator CLI): plan (read-only) ─► apply --approve <digest>

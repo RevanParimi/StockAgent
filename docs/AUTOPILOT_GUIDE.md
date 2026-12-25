@@ -343,6 +343,13 @@ waits too.
 whole market's list answers, the holding is 200 shares at ₹500, 4% up. If nothing
 answers, it stays as it is; the old rule sold it at "−48%".
 
+**Before the review has booked it.** The review of the ex-date runs the next session, but
+the ex-date's close is on the screen from 15:30. Until the review, the screens and the
+Sunday review count the shares as the close they use counts them, and save nothing. A
+hand sale books the bonus, split or dividend first, then sells. In the example the
+screen shows 200 shares at ₹500 that evening, and removing them credits ₹1,04,000 less
+charges.
+
 ## 5. Identity reconciliation
 
 Reconciliation is an operator's step
@@ -940,9 +947,9 @@ has holdings or transactions.
 
 | Method and path | Effect |
 |---|---|
-| `GET /portfolio` | Holdings and watchlist with live marks |
+| `GET /portfolio` | Holdings and watchlist with live marks; each holding's shares and average as its close counts them, a bonus or split of the ex-date included before the review books it (section 4) |
 | `POST /portfolio/holdings` | Manual BUY at the buy date's close. It is fresh capital: `capital_in` rises by its cost and its buy charges, cash does not change, and a `manual` row is written with the charges. An identical same-day resubmit is deduped. The symbol is promoted as held. |
-| `DELETE /portfolio/holdings/{symbol}` | Manual SELL at today's close (cost if no close), cash credited net of the sale's charges, `manual` row written with its `cost_basis`, `pnl_pct` and charges, so the weekly scorecard counts its result. Unless the symbol is on the watchlist, its portfolio-origin managed entry is disabled |
+| `DELETE /portfolio/holdings/{symbol}` | Manual SELL at today's close (cost if no close). A bonus, split or dividend due by the day of that close is booked first; when NSE's list cannot be read the sale is refused (503) and nothing is written. Cash credited net of the sale's charges, `manual` row written with its `cost_basis`, `pnl_pct` and charges, so the weekly scorecard counts its result. Unless the symbol is on the watchlist, its portfolio-origin managed entry is disabled |
 | `POST`, `DELETE /portfolio/watchlist…` | Watchlist changes; an added symbol is promoted as watchlist, a removed one demoted when no portfolio holds it and no user's own watchlist lists it (section 12) |
 | `POST /portfolio/import-csv` | Bulk import of holdings. A rate missing from `portfolio.costs` refuses the whole file, with nothing written. Rows are priced and charged first, then added in one locked section; with cash accounting on, each is fresh capital like a manual add: `capital_in` rises by its cost and its buy charges, and a `manual` BUY row is written with the charges and no cash moved |
 | `GET /portfolio/transactions?limit=N` | The ledger, newest first. A trade written before costs were charged shows them estimated (`estimated: true`); a `DIV` shows none |

@@ -153,7 +153,9 @@ account on 2 Dec **[M]**; growth is an estimate from rows a day times bytes a ro
 - `telemetry.db`: `llm_calls`, `job_runs` (M1).
 - NSE's corporate actions are **read live, per held stock, every run** (`corporate_events.read_corp_actions`).
   The list for the whole market, live and then the cache the 19:00 job writes, is read only for a stock NSE
-  did not answer for (`corporate_action_list.actions_between`). Each run also rewrites `data/market_cache/corporate_events.json`
+  did not answer for (`corporate_action_list.actions_between`). Between two runs a screen, a hand sale and the
+  Sunday review read the stored list, or ask NSE once for the whole market (`corporate_action_list.known_actions`),
+  so that a bonus counts from its ex-date's close (`corp_actions.counted_at`). Each run also rewrites `data/market_cache/corporate_events.json`
   (`services/data/fetchers/corporate_events.py:25`; `pipeline.py:317`), a cache of what was read.
 
 **A guest book (added 15 Dec 2026; no account is one until the opening script is run) [C].** Its folder is like any other, with one file more, `guest_book.json`: its existence makes the book a guest (`core/portfolio/books.py`), and inside are the day it was opened, its capital and the two index closes it is measured from. What the product learns about a stock only a guest holds lies in `data/guest/` (`predictions/`, `scores.db`, `events/`, `verdict_shadow.jsonl`), not in the folders above: [technical design, "A guest book"](../TECHNICAL_DESIGN.md#a-guest-book).
@@ -292,6 +294,7 @@ environment variable (`cfg(..., env=)`: `ADVISOR_ENABLED`, `AUTOPILOT_ENABLED`, 
 | The advisor raises for one holding | the same (`pipeline.py:446`) | the same | 0 |
 | The corporate-action sync fails | every position is left alone for the day: HOLD, note `ACTIONS_UNREAD` (KT section 6) | `[portfolio_pipeline] corp-action sync failed`; the review job reads `partial` | 0 |
 | NSE's corporate-action read fails for one stock | NSE's list for the whole market answers in its place, live and then as stored; with neither, that stock is left alone for the day (HOLD, note `ACTIONS_UNREAD`) | `[corp_actions] NSE's list for <SYM> could not be read`; when left alone, `<SYM> is left alone today`, and the review job reads `partial` | 0 `actions() failed` lines in the saved logs |
+| A screen or a hand sale needs NSE's list between two runs and none answers (FIX-079) | the screen and the Sunday review show the stored share count; a hand sale is refused (503) and writes nothing | `[corp_actions] shares are shown as stored`; `[portfolio_api] hand sale of <SYM> refused` | not looked for yet |
 | A per-user step outside any `try` raises (section 1, "Read this first") | the run ends for that user and every later one; no digest, no value point, no delivery for them that day | `[Scheduler] Post-review portfolio pipeline FAILED (non-fatal)`; the error text goes into the review job's outcome (`scheduler.py:1196`, `:1209`) | 0 |
 | The digest, the delivery, the reconcile or the case upkeep fails for a user | WARNING, the rest goes on; the review job still reads on its cohort alone | the WARNING in `app_logs` | 0 |
 | NSE's surveillance report cannot be read | no new position opens that day; sells go on (`autopilot.py:112-124`) | WARNING | 0 |

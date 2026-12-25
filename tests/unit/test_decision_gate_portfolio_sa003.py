@@ -126,7 +126,8 @@ def _idea(symbol, conviction=0.9, sector="realty", data_gate="actionable"):
 
 
 def test_a_blocked_switch_destination_falls_back_to_the_next_or_plain_exit():
-    exiting = _add_signals(unrealised_pnl_pct=-12.0, sector="automobile", confidence=0.3)
+    exiting = _add_signals(unrealised_pnl_pct=-12.0, sector="automobile", confidence=0.3,
+                           analysis_score=0.3)      # FIX-074: the score a switch compares
     weights = {"automobile": 60.0, "realty": 5.0, "pharma": 5.0}
     ideas = [_idea("LODHA", 0.95), _idea("SUNPHARMA", 0.9, sector="pharma")]
 

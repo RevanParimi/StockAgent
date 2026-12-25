@@ -151,7 +151,7 @@ def _idea(symbol, conviction):
 def test_an_unresolved_switch_destination_is_refused(gate_mode):
     from core.portfolio.pipeline import gated_decide
     h = _holding("OLDCO", price=100.0)
-    exiting = _signals(h, 88.0, confidence=0.3)
+    exiting = _signals(h, 88.0, confidence=0.3, analysis_score=0.3)
     ideas = [_idea("LIMBO", 0.95), _idea("GOODCO", 0.9)]
     weights = {"automobile": 60.0, "realty": 5.0}
     candidate_identity = {i.symbol: why for i in ideas

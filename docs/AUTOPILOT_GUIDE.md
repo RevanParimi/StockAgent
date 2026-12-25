@@ -255,13 +255,25 @@ candidate under its managed `automobile`, so with MARUTI and M&M already at
 **SWITCH.** The top 5 buy candidates by conviction are judged. One
 qualifies when it is not already held, its sector's share of total equity is
 strictly below the exiting holding's sector's share, and its conviction beats the
-holding's mean envelope confidence by at least 0.15. The data gate is checked
-last (section 4). The qualified idea with the highest conviction is the
+holding's own analysis score by at least 0.15. Both are the score of an analysis:
+the idea's from its deep dive or its latest analysis, the holding's from its latest
+usable analysis before the session's close, at most 22 sessions old
+(`exit_shadow.holding_score`). The forecast's confidence is not used: it is lower
+by design for later days, and the daily reviews cut it. With no such analysis no
+idea can be called stronger, so the sale goes to cash (idle-cash deployment may
+spend it later by its own rules). A holding with no stored
+forecast is still compared at the 0.5 default. The data gate is checked last
+(section 4). The qualified idea with the highest conviction is the
 destination. Every candidate is recorded in `switch_evaluations.jsonl` with
 `taken` or the reason it was declined (`already_held`,
-`sector_not_underweight`, `conviction_gap_too_small`, `data_gate`,
-`not_best`), so the rule's precision can be measured on what it declined as
+`sector_not_underweight`, `holding_score_unknown`, `conviction_gap_too_small`,
+`data_gate`, `not_best`) and the holding's score it was compared with
+(`origin_score`; rows from before FIX-074 have none and used `origin_confidence`), so the rule's precision can be measured on what it declined as
 well as what it took.
+
+**Example (SWITCH):** a holding scored 0.72 falls to its stop. Its forecast's
+confidence for the days ahead reads 0.55. An idea scored 0.72 is not stronger, and
+one of 0.86 is 0.14 above: a plain EXIT. One of 0.87 is 0.15 above: a SWITCH.
 
 **Holding-age softening.** A TRIM on a holding aged 10 to 12 months, whose
 thesis is not known to be broken, becomes HOLD with the note `WAIT_FOR_LTCG`.

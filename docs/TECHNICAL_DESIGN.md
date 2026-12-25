@@ -1689,6 +1689,20 @@ become SWITCH when an eligible replacement exists. A holding-age rule can
 soften certain TRIM actions to HOLD; it does not override EXIT. These are
 product rules, not individualized tax or investment advice.
 
+**What a SWITCH compares (FIX-074).** An idea replaces a sold holding only when
+its analysis score is at least `advisor.switch_conviction_gap` (0.15) above the
+holding's own analysis score: the `final_score` of the latest usable analysis
+before the session's close, at most 22 sessions old
+(`exit_shadow.holding_score`, over both histories for a guest book). The forecast's
+confidence is not that score: each forecast is issued less sure of later days,
+and the daily reviews cut it, so an idea of the same score passed. Example: both
+score 0.72 and a new forecast reads about 0.55; the gap is 0, not 0.17, and the
+sale is a plain EXIT to cash. With a forecast but no usable analysis there is no
+destination (`holding_score_unknown`); an unread history costs the buy, never the
+sale. With no forecast stored the 0.5 default is still compared (PR-048's fourth
+choice). Each comparison keeps the figure used, `origin_score`, in
+`switch_evaluations.jsonl`.
+
 **The envelope at the session's close.** A decision booked at a session's
 close reads the envelope as it stood at that close. Each re-forecast records
 the time it ran (`ReforecastEvent.at`, IST; an event stored without one counts

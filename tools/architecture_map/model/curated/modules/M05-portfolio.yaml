@@ -92,8 +92,9 @@ submodules:
           ! yes ─► verdict ADD
         > ! else HOLD
       After the verdict, before it is recorded
-        EXIT + a stronger shelf idea in an underweight sector (conviction gap ≥ 0.15,
-        | gate passes) ─► SWITCH (sell this one, buy that one)
+        EXIT + an idea in an underweight sector whose analysis score is ≥ 0.15 above the
+        | holding's own (gate passes) ─► SWITCH (sell this one, buy that one)
+        no usable analysis of the holding ─► no SWITCH; the sale goes to cash
         TRIM in months 10–12 with the thesis intact ─► HOLD (WAIT_FOR_LTCG)
         This tax softening never applies to an EXIT.
         notes: EARNINGS_GAP_PROTECTION, POSITION_LARGE (>10%),

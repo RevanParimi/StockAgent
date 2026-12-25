@@ -10,10 +10,11 @@ a lasting refusal is `no_basis`, outside the job's shortfall; three wrong grades
 **Files:** `core/audit/price_basis.py` (new), `outcomes.py`, `store.py` (`WRONG_GRADES`, `load_all`), `schemas/audit.py`;
 `tests/unit/audit/test_price_basis_fix076.py`, `conftest.py`.
 
-**Next, in order (after FIX-073's, 074's and 075's, from 25 Dec 20:30 IST):**
-1. If any of them is on `main` by then, merge `main` into this branch first (the map and `TECHNICAL_DESIGN.md` overlap), rerun
-   `generate.py` and both page builds, commit. With FIX-075 in, use its `_lists_rows_to` in `price_basis._behind`.
-2. `autopilot.sh proof main..story/FIX-076`, then the guards.
+**Next, in order:**
+1. Merge `7b3b2e73` (`story/FIX-075`: main's code of 26 Dec and FIX-075) into this branch, not `main`: only the generated map files
+   conflict, and once FIX-075 is accepted unchanged no second suite is owed. Use its `_lists_rows_to` in `price_basis._behind`. Rerun
+   `generate.py`; build both pages only when no suite or push test runs (B-379). Commit.
+2. `autopilot.sh proof 7b3b2e73..story/FIX-076`, then the guards.
 3. `git switch main`, `autopilot.sh suite start <commit>`; put its `waits_for_run` in STATE (a new commit has a new file name).
 4. On a pass: status `review_required`, a fresh session reviews from `REVIEW.md`.
 

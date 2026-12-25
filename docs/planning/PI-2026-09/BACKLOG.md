@@ -665,3 +665,8 @@ counts as unread by its thesis alone (`signal_aggregator.py`). (3) `run_cost.py`
 again, and a retry loses the `measure:second_run` label. (4) TECHNICAL_DESIGN and M6 list the row's fields without
 `data_gate`. **Fix:** as listed. **Trigger:** failed rows with `ValueError` in `second_runs.jsonl`, or the story's step 2.
 
+**B-379 · low · tooling (`scripts/ci/guarded_suite.py`, the map's page builds) · 26 Dec 2026 (the push test of 26 Dec 02:25): a page build
+beside a suite stops the suite.** The guard's 2,400 MB limit counts the whole box, and nothing tells a page build that a suite runs. The
+box went from 633 to 2,423 MB in the minutes both pages were built, one after the other; the suite's own processes held 377 MB at the
+stop. The push of 77 commits was held with no test red. **Fix:** `scripts/build.mjs` of both pages waits for the suite's lock, or refuses and names the run that holds it (with its test).
+**Trigger:** the next suite stopped by something beside it. Until then: no page build while a suite or push test runs.

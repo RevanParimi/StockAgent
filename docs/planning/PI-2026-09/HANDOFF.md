@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-25 (FIX-073 accepted; FIX-074's suite runs; 075 to 090 wait for checks)
+# Current handoff - 2026-12-26 (FIX-074 waits for its review; PR-025's suite runs; 075 to 090 wait for checks)
 
 ## Now
 
@@ -14,7 +14,7 @@
 - **FIX-073 accepted** (25 Dec, [review](evidence/FIX-073-review.md)), merged as `c29acd64`: a TRIM sells once for one reason. Goes out with
   the next push. Watch `FIX-073-W1`. Its suite peaked at 2,387 MB of the guard's 2,400: a stop there is not the story's fault.
 - **B-314's other money fixes, FIX-074 to 090, go first. All are built**, each on `story/<ID>`; resume files:
-  [074](evidence/FIX-074-resume.md) (`e946b387`; **full suite running since 25 Dec 22:37**),
+  [074](evidence/FIX-074-resume.md) (`e946b387`; **suite passed, review it next**),
   [075](evidence/FIX-075-resume.md) (`c22b7ec6`; B-362),
   [076](evidence/FIX-076-resume.md) (`d9504042`; B-363; live by 20 Jan),
   [077](evidence/FIX-077-resume.md) (`68795c5d`; B-364),
@@ -31,8 +31,8 @@
   [088](evidence/FIX-088-resume.md) (`b755d5af`, light),
   [089](evidence/FIX-089-resume.md) (`1c95d6ef`, light; B-375), [090](evidence/FIX-090-resume.md) (`6b433e89`).
   **Owed, in that order:** 075 to 090: merge main in, proof, guards and suite; then a fresh review of each, 074 too, but 088, 089.
-- **PR-025 step 1 built, not run or checked** (25 Dec; [resume](evidence/PR-025-resume.md)): uncommitted in the checkout,
-  for `story/PR-025`; keep them. **Next:** FIX-074's result and fresh review, then finish PR-025.
+- **PR-025 step 1** on `story/PR-025` (`f995fdd1`; [resume](evidence/PR-025-resume.md)): full suite since 26 Dec 00:08;
+  the Opus check of its fixes is owed; then merge. **Next:** FIX-074's fresh review.
 - **Triage of 25 Dec, 17 causes, no new fix:** 4 new guest stocks without a forecast (FIX-072, before its deploy); 3 cut thesis
   answers and their alert (B-133); 2 of one unreadable miss analysis (B-312); 7 noise: Yahoo gave MCX no price once, and does now.
 - **Promoted 25 Dec** (yours): PR-025, 024, 021, 026, 023, 022, SA-028, after the money fixes; each only records or

@@ -27,9 +27,9 @@
   [086](evidence/FIX-086-resume.md) (`188c8d63`, on 079; B-373),
   [087](evidence/FIX-087-resume.md) (`96504f4b`, on 079; B-374; **its tests never ran**),
   [088](evidence/FIX-088-resume.md) (`b755d5af`, light; **tests never ran**),
-  [089](evidence/FIX-089-resume.md) (`1c95d6ef`, light; B-375; **tests never ran**).
+  [089](evidence/FIX-089-resume.md) (`1c95d6ef`, light; B-375; **tests never ran**). [090](evidence/FIX-090-resume.md): a build sheet, no code.
   **Owed, in that order:** 073 its suite's result, 074 to 089 proof, guards and suite; then a fresh review of each but 088, 089.
-- **Next:** FIX-073 when its suite has ended; FIX-087's and 089's tests; FIX-074's checks from 22:00; beside a suite, FIX-090.
+- **Next:** FIX-073 when its suite has ended; FIX-087's and 089's tests; FIX-074's checks from 22:00; beside a suite, build FIX-090.
 - **Triage of 25 Dec, 17 causes, no new fix:** 4 new guest stocks without a forecast (FIX-072, before its deploy); 3 cut thesis
   answers and their alert (B-133); 2 of one unreadable miss analysis (B-312); 7 noise: Yahoo gave MCX no price once, and does now.
 - **Seven stories promoted** (25 Dec, the owner: "check if they can be used now"): PR-025, 024, 021, 026, 023, 022, SA-028, in that

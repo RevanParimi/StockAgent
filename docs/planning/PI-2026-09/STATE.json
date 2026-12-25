@@ -10,7 +10,7 @@
   },
   "active_task": "FIX-090",
   "next_task": "FIX-090",
-  "next_phase": "FIX-073's suite runs since 25 Dec 21:06: when its done_file is there, take it up first (resume file), then a fresh review. Then, no suite running: FIX-087's tests (resume step 1), FIX-089's (its resume), FIX-074's checks from 22:00, then 075 to 088 in order, suites until 06:20. While a suite runs, build FIX-090 without tests. Then PR-025, 024, 021, 026, 023, 022, SA-028. PAPER-3: look 26 Dec 07:30. After a code push: SA-037-W1 step 3. Reads: SA-041-W1 (c) 26 Dec 07:30; FIX-014-W1 after the 26 Dec 12:30 run, FIX-067-W1, by 27 Dec.",
+  "next_phase": "FIX-073's suite runs since 25 Dec 21:06: when its done_file is there, take it up first (resume file), then a fresh review. Then, no suite running: FIX-087's tests (resume step 1), FIX-089's (its resume), FIX-074's checks from 22:00, then 075 to 088 in order, suites until 06:20. While a suite runs, build FIX-090 from its sheet. Then PR-025, 024, 021, 026, 023, 022, SA-028. PAPER-3: look 26 Dec 07:30. After a code push: SA-037-W1 step 3. Reads: SA-041-W1 (c) 26 Dec 07:30; FIX-014-W1 after the 26 Dec 12:30 run, FIX-067-W1, by 27 Dec.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -7034,11 +7034,11 @@
       "points": 2,
       "priority": "P2",
       "scope": "planned",
-      "status": "todo",
+      "status": "in_progress",
       "origin": "B-314 findings 8 and 9; the owner's inbox, 25 Dec 2026 (autopilot 1225-1152-p1).",
       "depends_on": [],
-      "review_lane": "light: shown figures; no trade reads them",
-      "implementation_receipt": null,
+      "review_lane": "decision path: the loss limit (off today) reads capital_flows and stops new positions; fresh-session review",
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-090.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
@@ -8402,6 +8402,10 @@
     {
       "date": "2026-12-25",
       "event": "Autopilot 1225-2129-p29 (Sonnet 5.6, Opus check): FIX-089 built on story/FIX-089 (1c95d6ef), its tests NOT RUN: FIX-073's suite held the box. The next week's scorecard now counts the sales and value point booked on Monday for the week before's Friday, and says so. B-375."
+    },
+    {
+      "date": "2026-12-25",
+      "event": "Autopilot 1225-2143-p30 (Opus 5.6): FIX-090 designed, nothing built or run: a build sheet in its receipt, handed over at the context budget. Lane changed from light to decision path: the loss limit reads capital_flows. Production has no holding added by hand, so no stored point needs a repair. B-376."
     }
   ]
 }

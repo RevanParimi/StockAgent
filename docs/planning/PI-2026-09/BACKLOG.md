@@ -645,3 +645,10 @@ The autopilot never does this: with no close it leaves the holding alone. Produc
 tells dividends apart by ex-date and amount. If a row of Rs 5 is credited and then reads Rs 6, the holding gets both, ₹11 a share for ₹6;
 the right step is the difference, up or down. Not observed: 4,332 stock-days in two or more saved reads have the same words and amounts.
 **Trigger:** a holding with a credited dividend whose amount NSE no longer lists for that ex-date.
+
+**B-376 · low · portfolio · 25 Dec 2026 (FIX-090, by reading the code): two rare old purchases are still counted at too few shares.**
+(1) A bonus the sync reads only after the purchase's first valuation (NSE's list failed that day, or the stock was added while the 16:30
+run was under way): 100 shares count as ₹50,000 in, the next day's 200 as a ₹50,000 gain. (2) Once FIX-077 is in, shares bought before a
+bonus and added to a holding bought after it: FIX-090 spreads the new shares over the whole holding, so 100 of 200 read 150, not 200.
+Production: no holding was ever added by hand. **Fix:** let the sync say which purchase a late bonus reached (FIX-077's `lots`).
+**Trigger:** the first `manual add` or `csv import` row in a ledger.

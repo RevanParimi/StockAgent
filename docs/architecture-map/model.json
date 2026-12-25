@@ -1810,7 +1810,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 982,
+   "lines": 976,
    "owner": "M5.3",
    "path": "core/portfolio/autopilot.py"
   },
@@ -1878,7 +1878,7 @@
     "src/backend/shared/data/fetchers/symbol_resolver.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 467,
+   "lines": 478,
    "owner": "M5.6",
    "path": "core/portfolio/corp_actions.py"
   },
@@ -1989,7 +1989,7 @@
     "src/backend/shared/data/instruments.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 298,
+   "lines": 300,
    "owner": "M5.6",
    "path": "core/portfolio/identity_reconcile.py"
   },
@@ -2035,7 +2035,7 @@
     "core/portfolio/sizing.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 488,
+   "lines": 483,
    "owner": "M5.4",
    "path": "core/portfolio/parking.py"
   },
@@ -2224,7 +2224,7 @@
     "services/data/stores/record_archive.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 798,
+   "lines": 799,
    "owner": "M5",
    "path": "core/portfolio/store.py"
   },
@@ -2919,7 +2919,7 @@
     "src/backend/sectors/registry.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 1041,
+   "lines": 1043,
    "owner": "M10.1",
    "path": "services/api/routes/portfolio_api.py"
   },
@@ -4326,7 +4326,7 @@
   },
   {
    "imports": [],
-   "lines": 299,
+   "lines": 381,
    "owner": "M5",
    "path": "src/backend/shared/schemas/portfolio.py"
   },
@@ -8879,6 +8879,11 @@
           },
           {
            "children": [],
+           "kind": "decision",
+           "text": "which shares? ─► only those bought before the ex-date (Holding.lots), also in\na holding bought on several days"
+          },
+          {
+           "children": [],
            "text": "unreadable ─► never applied (the gap is recorded)"
           }
          ],
@@ -12344,8 +12349,8 @@
   ]
  },
  "stamp": {
-  "commit": "456ddb3c56b2637d8145f02fbcd22359feef1f62",
-  "uncommitted_code": true
+  "commit": "42bea46427da46098ff64ebd951962f586a81ee2",
+  "uncommitted_code": false
  },
  "stores": [
   {

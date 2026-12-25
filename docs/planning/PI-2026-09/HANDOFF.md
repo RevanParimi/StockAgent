@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-25 (PAPER-3's planting runs again; FIX-073 to 076 wait for tonight)
+# Current handoff - 2026-12-25 (PAPER-3's planting runs again; FIX-073 to 077 wait for tonight)
 
 ## Now
 
@@ -15,14 +15,12 @@
   proposal and the monthly forecast scorecard are off (`rl.learning_diagnostics_enabled: false`); the 1st's mail is the money
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
 - **Money fixes filed** (25 Dec): B-314's 21 findings all hold by reading the code; FIX-073 to 090, first in the queue.
-- **FIX-073 in progress** ([receipt](evidence/FIX-073.md), [resume](evidence/FIX-073-resume.md)): built and self-reviewed on
-  `story/FIX-073` (`3d4f6266`). Proof, guards and full suite owed **from 25 Dec 20:30**, then a fresh review. Filed: B-361.
-- **FIX-074 in progress** ([receipt](evidence/FIX-074.md), [resume](evidence/FIX-074-resume.md)): built on `story/FIX-074`
-  (`79b360ba`). Proof and full suite owed, **after FIX-073's**, then a fresh review.
-- **FIX-075 in progress** ([receipt](evidence/FIX-075.md), [resume](evidence/FIX-075-resume.md)): built on `story/FIX-075`
-  (`c22b7ec6`). The same owed, **after FIX-074's**. B-362.
-- **FIX-076 in progress** ([receipt](evidence/FIX-076.md), [resume](evidence/FIX-076-resume.md)): built on `story/FIX-076`
-  (`d9504042`). The same owed, **after FIX-075's**. Live by 20 Jan. B-363.
+- **FIX-073 to 077 in progress**, each built and self-reviewed on its own `story/<ID>`; resume files: [073](evidence/FIX-073-resume.md) (`3d4f6266`; B-361),
+  [074](evidence/FIX-074-resume.md) (`79b360ba`),
+  [075](evidence/FIX-075-resume.md) (`c22b7ec6`; B-362),
+  [076](evidence/FIX-076-resume.md) (`d9504042`; B-363; live by 20 Jan),
+  [077](evidence/FIX-077-resume.md) (`68795c5d`; B-364).
+  **Owed, in that order from 25 Dec 20:30:** proof, guards, full suite, then a fresh review of each.
 - **Seven stories promoted** (25 Dec, the owner: "check if they can be used now"): PR-025, 024, 021, 026, 023, 022, SA-028, in that
   order, after the money fixes. Each only records or measures (`scope_note`); a switch-on keeps its rule.
 - **HARNESS-12 built and pushed** (25 Dec, light; [receipt](evidence/HARNESS-12.md)): the runner records what it does

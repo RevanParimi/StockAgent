@@ -577,3 +577,16 @@ to be unreadable are from 2009 to 2025, none on a holding. **Trigger:** the log 
 sessions after listing. Issued at ₹100, a 1:1 bonus, ₹70 at 126 sessions: it reads -30%, not +40%. Only the listing day is scored, and
 no bonus can fall before it, so no verdict changes. FIX-076 leaves both alone: changed in one place only, they would measure different
 things. **Trigger:** a listed IPO with a bonus or split inside its 252 sessions, or a use of the returns after the listing day.
+
+**B-364 · low · holdings · 25 Dec 2026 (FIX-077, by reading the code): three things a purchase added late, with an older day, still
+misses.** (1) A dividend the holding was paid before the lot was added: 10 shares dated before an ₹8 dividend get no ₹80. (2) A
+demerger or relisting already reconciled: the lot keeps its old cost, and nothing flags it. (3) A bonus found after the merge has no
+ledger row, so the tax estimate and the Buys screen spread the new shares over every purchase (`costs._Position.fit`,
+`buys_view._fit`): the total is right, the split between short and long term may not be. Only a manual add or a CSV row can carry an
+older day, and production has none (0 on 25 Dec, both books). **Trigger:** the first such row in production, or the app opened to
+customers who import their holdings.
+
+**B-365 · low · dividends · 25 Dec 2026 (FIX-077, by reading the code): a dividend that goes ex on the same day as a bonus or split is
+paid on the new share count.** The sync applies the bonus first: 10 shares, a 1:1 bonus and ₹8 a share on one day credit ₹160. If NSE's
+row means the old shares, ₹80 is right. FIX-077 keeps this and pins it in a test. **Trigger:** a held stock with both on one ex-date;
+then read the company's notice for which shares are paid.

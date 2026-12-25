@@ -23,11 +23,15 @@ FIX-079: the sync books an action a session after its ex-date's close is on
 the screen. Until then `counted_at` gives a copy of the book with each
 position's shares as its close counts them; only a sale (`book_actions`, under
 the user's lock) or the sync writes it.
+
+FIX-087: a dividend whose row NSE rewords is credited once: a holding gets as
+many dividends of one amount and ex-date as NSE lists rows for.
 """
 from __future__ import annotations
 
 import logging
 import re
+from collections import Counter
 from dataclasses import dataclass, replace
 from datetime import date, datetime, timezone
 
@@ -314,6 +318,14 @@ def apply_actions_to_holding(
     applied_steps = {(a.ex_date, a.kind) for a in holding.applied_actions
                      if a.kind in ("bonus", "split")}
     valid = sorted((a for a in actions if a is not None), key=lambda a: a.ex_date)
+    # FIX-087: NSE rewords a dividend's row too ("... (Purpose Revised)"), and lists a renamed
+    # stock's old rows under its new ticker. So a dividend is known by its ex-date and amount,
+    # and credited as often as NSE has rows of that amount for that day: a final and a special of
+    # Rs 5 are two rows and two dividends, one row under new words is the one already credited.
+    listed = Counter((a.ex_date, a.dividend_per_share)
+                     for a in {a.key: a for a in valid}.values() if a.kind == "dividend")
+    credited = Counter((a.ex_date, a.dividend_per_share)
+                       for a in holding.applied_actions if a.kind == "dividend")
     count = 0
     div_events: list[tuple[AppliedCorpAction, float]] = []
     for action in valid:
@@ -327,6 +339,14 @@ def apply_actions_to_holding(
                 "not applied twice (%s)", holding.symbol, action.kind, action.ex_date,
                 action.desc[:60])
             continue
+        if action.kind == "dividend":
+            paid = (action.ex_date, action.dividend_per_share)
+            if credited[paid] >= listed[paid]:
+                say("[corp_actions] %s: the dividend of Rs %g ex %s is already credited under "
+                    "another row; not credited twice (%s)", holding.symbol,
+                    action.dividend_per_share, action.ex_date, action.desc[:60])
+                continue
+            credited[paid] += 1
         if action.kind in ("bonus", "split") and action.ratio > 0:
             applied_steps.add((action.ex_date, action.kind))
             holding.adj_avg_price = holding.adj_avg_price / action.ratio

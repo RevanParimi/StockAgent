@@ -23,10 +23,10 @@
 - **HARNESS-34 done** (24 Dec, light; [receipt](evidence/HARNESS-34.md)): main is pushed when no job runs or is due in
   40 minutes (`scripts/ci/push_window.py`). The runner uses it **from its next start**; until then 00:10-06:20. Watch
   `HARNESS-34-W1`.
-- **Account b's lane has ended; its four tasks are recorded** (25 Dec): [HARNESS-36](evidence/HARNESS-36.md) done (stage 1
-  is yours to start, after the paper); [HARNESS-26](evidence/HARNESS-26.md) done; [HARNESS-8](evidence/HARNESS-8.md): the
-  estimator is merged, not proven, and the runner does not call it yet; [CLEAN-008](evidence/CLEAN-008.md): the list is
-  accepted, **next: step 2**, then HARNESS-8's runner call.
+- **CLEAN-008 step 2 done** (25 Dec, light; [receipt](evidence/CLEAN-008.md)): 33 dead files out of git, old
+  untracked files moved to `archive/2026-12-25-clean-008/`, merged branches deleted. Next: step 3, the monthly check
+  ([resume](evidence/CLEAN-008-resume.md)), then [HARNESS-8](evidence/HARNESS-8.md)'s runner call (merged, not proven).
+  [HARNESS-36](evidence/HARNESS-36.md) stage 1 is yours to start, after the paper.
 - **HARNESS-25 done, switched off** (24 Dec, light; [receipt](evidence/HARNESS-25.md)): a script answers `autopilot status`
   and `push window` with no model. Do not run `answer.py on` before your trial (Waits for you).
 - **Pushed 25 Dec 02:03** up to `faf433b` (37 commits; deployed, CI green).
@@ -58,6 +58,8 @@
 
 ## Waits for you
 
+- **Delete the old scratch copies (CLEAN-008, Q9)?** 35 copies, 534 MB, now in `archive/2026-12-25-clean-008/`;
+  deleting cannot be undone. Say "delete the old copies"; silence keeps them.
 - **Script answers (HARNESS-25), a minute in the Claude app:** say "switch on the script answers", then type `push window`.
   An answer appears: done. Nothing: say "switch them off". Silence keeps them off.
 - **PR-025** (two runs must agree before a buy) can start: MODEL-1 is done. Say "start PR-025"; silence leaves it paused.

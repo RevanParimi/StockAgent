@@ -10,7 +10,7 @@
   },
   "active_task": "CLEAN-008",
   "next_task": "CLEAN-008",
-  "next_phase": "CLEAN-008 step 2: the clean-up from devops-product/docs/CLEANUP-LIST.md (evidence/CLEAN-008.md), then HARNESS-8's runner call. PAPER-3: look 26 Dec 07:30 IST (resume file). Free time after: the next B-307 batch (15 watches past deadline), then SA-041's rollout in a push window (HANDOFF Now; OPS_READ_TOKEN not set on 25 Dec). HARNESS-12 waits for five nights of records. The planting takes the suite lock by day. HARNESS-25's hook stays off until the owner's trial.",
+  "next_phase": "CLEAN-008 step 3: the monthly check in evening.py (resume file), then HARNESS-8's runner call. PAPER-3: look 26 Dec 07:30 IST (resume file). Free time after: the next B-307 batch (15 watches past deadline), then SA-041's rollout in a push window (HANDOFF Now; OPS_READ_TOKEN not set on 25 Dec). HARNESS-12 waits for five nights of records. The planting takes the suite lock by day. HARNESS-25's hook stays off until the owner's trial.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -2648,13 +2648,13 @@
       "points": 5,
       "priority": "P2",
       "scope": "planned",
-      "status": "todo",
+      "status": "in_progress",
       "origin": "The owner's inbox, 24 Dec 2026 06:18 IST: \"Whole repository code review is required to clean up unnecessary files\" and \"a monthly scheduler to trace them\".",
       "depends_on": [],
       "comes_after": [
         "HARNESS-35"
       ],
-      "sequencing_note": "After HARNESS-32 and HARNESS-35, never before the paper. Card: /home/coder/project/devops-product/docs/CLEANUP-REVIEW.md. Step 1 done and its list accepted (24 Dec): devops-product/docs/CLEANUP-LIST.md, the review at its top. Next step 2, the clean-up from that list (R11's ignore rule is in, agent-harness 9b54816; the four copies still to move; look again at R6, R7), then step 3, the monthly check in evening.py. Logs and data are never deleted.",
+      "sequencing_note": "After HARNESS-32 and HARNESS-35, never before the paper. Card: /home/coder/project/devops-product/docs/CLEANUP-REVIEW.md. Step 1 done and its list accepted (24 Dec): devops-product/docs/CLEANUP-LIST.md, the review at its top. Step 2, the clean-up, done 25 Dec (evidence/CLEAN-008.md). Left: step 3, the monthly check in evening.py, and the owner's yes to delete the old copies (Q9). Logs and data are never deleted.",
       "lane": "light",
       "review_lane": "light: files and documents only; a fresh review of the list before anything is removed (no buy, sell, size, grade, ledger or access change)",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/CLEAN-008.md",

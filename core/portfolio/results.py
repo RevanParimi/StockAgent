@@ -16,8 +16,9 @@ red line? Every figure comes from a ledger the system already keeps:
   portfolio leaves idle therefore counts against it, as it would for a
   person who kept it in an index fund. A holding that arrives without cash
   (Add holding, a CSV import) raises capital_in by its cost, so it is valued
-  instead at its close on the date of the first valuation that holds it: its
-  gain before it arrived is not the portfolio's. The portfolio screen draws
+  instead at its close on the date of the first valuation that holds it, times
+  the shares it is by then (a bonus since its buy date counts): its gain
+  before it arrived is not the portfolio's. The portfolio screen draws
   the same comparison as a line (`portfolio_vs_nifty`).
 - **Idea quality** from the auditor's shelf-lane grades: how discovery's
   ideas did against the Nifty 10 and 30 sessions after they were shelved,
@@ -554,13 +555,57 @@ def _arrival_point(a: Arrival, pts: list[dict]) -> tuple[int | None, bool]:
     return None, False
 
 
+def arrived_shares(txns: Iterable, held: dict[str, float],
+                   points: Iterable[dict]) -> dict[str, float]:
+    """FIX-090: {txn_id: shares} of each arrival whose share count a bonus or a
+    split changed between its ledger row and the valuation being taken, the
+    first to hold it. 100 shares bought in June, a 1:1 bonus in August, added
+    in October: 200. The valuation stores it (`arrived`), so it outlives the
+    holding.
+
+    Read from the ledger alone: only the sync changes a share count without a
+    BUY or SELL row, so wherever the next row of the stock, or `held` (symbol
+    -> shares now), does not start from the count the last row left, the ratio
+    is the bonus's. `txns` are in the ledger's own order; `points` are the
+    valuations before this one."""
+    rows, seen = [], set()
+    for t in txns:
+        if t.side in ("BUY", "SELL") and t.txn_id not in seen:
+            seen.add(t.txn_id)
+            rows.append(t)
+    taken = _value_points(points)
+    out: dict[str, float] = {}
+    for a in in_kind_arrivals(rows):
+        if _arrival_point(a, taken)[0] is not None:
+            continue                       # an earlier valuation holds it
+        own = [t for t in rows if t.symbol == a.symbol]
+        at = next(i for i, t in enumerate(own) if t.txn_id == a.txn_id)
+        count, factor = float(own[at].holding_qty_after), 1.0
+        for t in own[at + 1:]:
+            after = float(t.holding_qty_after)
+            start = after + float(t.qty) if t.side == "SELL" else after - float(t.qty)
+            if min(count, start) <= _FLAT_QTY:
+                count = 0.0                # sold out: a later purchase is another position
+                break
+            factor *= start / count
+            count = after
+        now = float(held.get(a.symbol, 0.0))
+        if min(count, now) > _FLAT_QTY:
+            factor *= now / count
+        if abs(factor - 1.0) > 1e-6:
+            out[a.txn_id] = round(a.qty * factor, 6)
+    return out
+
+
 def capital_flows(points: Iterable[dict], txns: Iterable = (),
                   stock_close_on: Callable[[str, date], float] | None = None) -> list[Flow]:
     """Each change in capital_in between value points, dated at the point
     that first shows it (the first point's capital_in is the opening
     deposit), with every holding that arrived in it valued at the stock's
     close on that point's date instead of its cost: a backdated add of shares
-    bought at ₹50 and worth ₹150 brings ₹150 of money in, not ₹50.
+    bought at ₹50 and worth ₹150 brings ₹150 of money in, not ₹50. Its shares
+    are the ledger row's, or the point's `arrived` where a bonus or a split
+    had changed them by then (`arrived_shares`).
 
     A flow is unknown (amount None) when an arrival in it has no close that
     day, or when it cannot be told which point first held the arrival.
@@ -605,7 +650,8 @@ def capital_flows(points: Iterable[dict], txns: Iterable = (),
             unknown.setdefault(i, f"no close for {a.symbol} on "
                                   f"{_short_day(on.isoformat())}, the day it was added")
             continue
-        adjust[i] += a.qty * close - a.cost
+        shares = float((pts[i].get("arrived") or {}).get(a.txn_id, a.qty))
+        adjust[i] += shares * close - a.cost
     out: list[Flow] = []
     previous = 0.0
     for i, p in enumerate(pts):
@@ -621,6 +667,20 @@ def capital_flows(points: Iterable[dict], txns: Iterable = (),
         if abs(amount) > 0.005:
             out.append(Flow(p["_day"], amount))
     return out
+
+
+def money_in(points: Iterable[dict], txns: Iterable, closes: dict[str, float]) -> float | None:
+    """What arrived between the last two of `points`, as `capital_flows` values
+    it; `closes` are the closes of the last one's day. None when it cannot be
+    told: an arrival with no close, or a point that says no `capital_in`."""
+    pts = _value_points(points)
+    if len(pts) < 2 or not all(isinstance(p.get("capital_in"), (int, float))
+                               for p in pts[-2:]):
+        return None
+    day = pts[-1]["_day"]
+    flows = capital_flows(pts, txns, lambda symbol, on: (
+        closes.get(symbol, 0.0) if on == day else 0.0))
+    return next((f.amount for f in flows if f.day == day), 0.0)
 
 
 def nifty_equivalent(deposits: Iterable[tuple],

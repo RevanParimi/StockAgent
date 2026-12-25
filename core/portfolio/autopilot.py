@@ -932,14 +932,22 @@ def execute_advice(store: PortfolioStore, portfolio: Portfolio,
 def record_value_point(store: PortfolioStore, portfolio: Portfolio,
                        closes: dict[str, float], review_date: date) -> dict | None:
     """Append today's equity snapshot (spec §3.3). Skips when cash accounting
-    is off or the point already exists (idempotent re-runs)."""
+    is off or the point already exists (idempotent re-runs).
+
+    FIX-090: `day_change_pct` leaves out the money that arrived since the last
+    point (a deposit, a withdrawal, a holding added without cash), counted at
+    the end of the step as `loss_limit.walk` counts it: ₹5 L paid into ₹10 L
+    with no price moved is 0%, not +50%. It is None when that money cannot be
+    valued. `arrived` holds the shares an arrival is by now where a bonus or a
+    split since its buy date changed them."""
+    from core.portfolio import results
     if portfolio.cash_deployable is None:
         return None
     if review_date > _today_ist():
         logger.warning("[autopilot] refusing future value point %s", review_date)
         return None
     day = review_date.isoformat()
-    hist = store.load_value_history(limit=1)
+    hist = store.load_value_history(limit=loss_limit.EVERY)
     # Skip both the exact-duplicate (idempotent re-run) and out-of-order
     # (stale review_date replayed after a newer point already recorded)
     # cases — either would append a point older than or equal to the tail.
@@ -953,12 +961,8 @@ def record_value_point(store: PortfolioStore, portfolio: Portfolio,
     parked = round(sizing.parked_value(portfolio, closes), 2)
     mv = round(sizing.holdings_value(portfolio, closes) + parked, 2)
     total = round(mv + portfolio.cash_deployable, 2)
-    day_change_pct = None
     change_span_days = None   # AUD-089: gap behind day_change_pct, calendar days
     if hist and hist[-1].get("total_equity"):
-        prev = hist[-1]["total_equity"]
-        if prev > 0:
-            day_change_pct = round((total / prev - 1) * 100, 4)
         prev_date = hist[-1].get("date")
         if prev_date:
             try:
@@ -969,7 +973,7 @@ def record_value_point(store: PortfolioStore, portfolio: Portfolio,
     # whether a holding added that day is in it (results.capital_flows).
     point = {"date": day, "market_value": mv,
              "cash": round(portfolio.cash_deployable, 2), "total_equity": total,
-             "capital_in": portfolio.capital_in, "day_change_pct": day_change_pct,
+             "capital_in": portfolio.capital_in, "day_change_pct": None,
              "change_span_days": change_span_days, "recorded_at": _now_iso()}
     if parking.units(portfolio) > 0:
         point["parked"] = parked
@@ -978,5 +982,14 @@ def record_value_point(store: PortfolioStore, portfolio: Portfolio,
     at_cost = sorted(h.symbol for h in parking.positions(portfolio) if h.symbol not in closes)
     if at_cost:
         point["at_cost"] = at_cost
+    txns = store.load_transactions(limit=loss_limit.EVERY)
+    arrived = results.arrived_shares(txns, {h.symbol: h.adj_qty for h in portfolio.holdings}, hist)
+    if arrived:
+        point["arrived"] = arrived
+    prev = (hist[-1].get("total_equity") or 0) if hist else 0
+    if prev > 0:
+        came = results.money_in([*hist, point], txns, closes)
+        if came is not None and total - came > 0:
+            point["day_change_pct"] = round(((total - came) / prev - 1) * 100, 4)
     store.append_value_point(point)
     return point

@@ -250,7 +250,7 @@ def for_run(store, portfolio, closes: dict[str, float], review_date: date, b, *,
     portfolio's deployment.Breadth; `close_on` is `arrival_closes`'. Changes
     neither `portfolio` nor `closes`. None when there is no money in the book,
     or when the reading failed and no limit is on."""
-    from core.portfolio import parking
+    from core.portfolio import parking, results
     day = review_date.isoformat()
 
     def read(limit_pct: float, on: bool) -> dict | None:
@@ -261,10 +261,13 @@ def for_run(store, portfolio, closes: dict[str, float], review_date: date, b, *,
                          if h.symbol not in closes)
         points = [p for p in store.load_value_history(limit=EVERY)
                   if str(p.get("date"))[:10] < day]
+        txns = store.load_transactions(limit=EVERY)
+        arrived = results.arrived_shares(       # FIX-090: as the day's own point will say it
+            txns, {h.symbol: h.adj_qty for h in portfolio.holdings}, points)
         points.append({"date": day, "total_equity": equity, "capital_in": portfolio.capital_in,
-                       "recorded_at": taken_at, "at_cost": at_cost})
+                       "recorded_at": taken_at, "at_cost": at_cost, "arrived": arrived})
         days, unread = walk(
-            points, store.load_transactions(limit=EVERY),
+            points, txns,
             lambda symbol, on_day: (closes[symbol] if on_day == review_date
                                     else close_on(symbol, on_day)), limit_pct)
         if not days:

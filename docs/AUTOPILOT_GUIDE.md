@@ -893,6 +893,13 @@ point where `capital_in` changed, so each deposit keeps its date:
 ```
 
 `change_span_days` is the gap behind `day_change_pct`: 3 after a weekend.
+`day_change_pct` leaves out the money that arrived since the last point (a
+deposit, a withdrawal, a holding added without cash): ₹5,00,000 paid into
+₹10,00,000 with no price moved is 0. It is null on the first point, after a
+point worth nothing, and when what arrived cannot be valued. `arrived` is there
+only when a bonus or a split since its buy date changed a holding added since
+the last point: its ledger row's `txn_id` and the shares it is now, for example
+`"arrived": {"9f2c41d07be35a18": 200.0}` for 100 typed.
 Just before the point the pipeline fetches a close for any holding still
 without one (a holding added while the run was under way). A point that still
 values a holding at its cost lists it in `at_cost`, for example

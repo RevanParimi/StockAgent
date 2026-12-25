@@ -129,7 +129,7 @@ account on 2 Dec **[M]**; growth is an estimate from rows a day times bytes a ro
 | `advice_ledger.jsonl` | the advisor's record for one holding on one review day | API (`GET /advice`), weekly review, the auditor | 564 rows, 0.43 MB, 26 to 28 a day | 5 MB |
 | `switch_evaluations.jsonl` | one (holding, shelf idea) pair the rule weighed, taken or not | the auditor's switch lane only | 1,635 rows, 0.62 MB, 66 dates, **140 rows on the latest date** | 14 MB |
 | `exit_shadow.jsonl` | both exit rules' verdicts for a holding on a day | scorecard, results | 167 rows, 21 dates | 5 MB |
-| `value_history.jsonl` | one equity point a review day (value, cash, `capital_in`, optional `parked`, `at_cost`) | performance page, Nifty comparison | 95 points | trimmed at 400 |
+| `value_history.jsonl` | one equity point a review day (value, cash, `capital_in`, optional `parked`, `at_cost`, `arrived`) | performance page, Nifty comparison | 95 points | trimmed at 400 |
 | `executable_prices.jsonl` | a trade's booked close against the next real open (PR-016) | scorecard | 59 rows to 25 Nov; **written only by the Sunday review** | small |
 | `holdings_together.jsonl` (+ `.lock`) | how the holdings move together, one row a review day; recorded only (PR-027) | weekly scorecard | new with PR-027 | about one row a day |
 | `explanations.jsonl` | the plain words of one trade (`txn:<id>`) or one review (`review:<date>`) | screens, alerts | 70 rows | small |

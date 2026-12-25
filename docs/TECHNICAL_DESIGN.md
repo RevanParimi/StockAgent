@@ -3596,6 +3596,19 @@ too, and the portfolio has to earn them back.
   the pipeline writes it under the user's lock, as every add is written. A
   point recorded after the add's ledger time holds it. An add made after the
   16:30 review therefore arrives in the next valuation, at that day's close.
+- **Shares a bonus changed.** A holding added with an old buy date is counted
+  at the shares it is by its first valuation, not those typed: the daily sync
+  applies every bonus and split since the buy date first. The value point
+  stores that count (`arrived`), read from the ledger: where the next row of
+  the stock, or the holding itself, does not start from the count the last row
+  left, the sync changed it. Example: 100 shares bought in June, a 1:1 bonus in
+  August, added in October at a close of ₹500 are ₹1,00,000 of money in, not
+  ₹50,000. A point stored without `arrived` is read at the shares typed.
+- **The day's change** (`day_change_pct`, "% today" on the Portfolio screen)
+  leaves out what arrived since the last point, valued the same way and counted
+  at the end of the day, as the loss limit counts it: ₹5,00,000 paid into
+  ₹10,00,000 with no price moved is 0%. When it cannot be valued there is no
+  figure.
 - **When it cannot be valued**, the flow is unknown: no close for the stock
   that day, or a point written before points recorded their time and dated
   the add's own day. A period that holds an unknown flow, or follows one with

@@ -846,3 +846,13 @@ watches:
     due: 2027-01-01
     deadline: 2027-01-08
     action: "STATE pending_production_checks, row CLEAN-003-W1, has the check and the pass rule."
+
+  - id: FIX-073-W1
+    story: FIX-073
+    title: "The first TRIM in production is one sale, and later rows read HOLD with ALREADY_TRIMMED"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-25
+    due: 2027-02-01
+    deadline: 2027-03-31
+    action: "STATE pending_production_checks, row FIX-073-W1, has the check and the pass rule."

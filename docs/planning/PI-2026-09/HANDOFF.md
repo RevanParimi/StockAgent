@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-25 (FIX-073's suite runs; FIX-074 to 090 wait for checks)
+# Current handoff - 2026-12-25 (FIX-073 accepted; FIX-074 to 090 wait for checks)
 
 ## Now
 
@@ -11,7 +11,9 @@
 - **CLEAN-003 step B's light half done** (25 Dec 01:15; [receipt](evidence/CLEAN-003-B-implementation.md)): the daily weight
   proposal and the monthly forecast scorecard are off (`rl.learning_diagnostics_enabled: false`); the 1st's mail is the money
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
-- **B-314's money fixes, FIX-073 to 090, go first. All are built**, each on `story/<ID>`; resume files: [073](evidence/FIX-073-resume.md) (`3d4f6266`; B-361; **proven, suite runs since 25 Dec 21:06**),
+- **FIX-073 accepted** (25 Dec, [review](evidence/FIX-073-review.md)), merged as `c29acd64`: a TRIM sells once for one reason. Goes out with
+  the next push. Watch `FIX-073-W1`. Its suite peaked at 2,387 MB of the guard's 2,400: a stop there is not the story's fault.
+- **B-314's other money fixes, FIX-074 to 090, go first. All are built**, each on `story/<ID>`; resume files:
   [074](evidence/FIX-074-resume.md) (`79b360ba`),
   [075](evidence/FIX-075-resume.md) (`c22b7ec6`; B-362),
   [076](evidence/FIX-076-resume.md) (`d9504042`; B-363; live by 20 Jan),
@@ -28,8 +30,8 @@
   [087](evidence/FIX-087-resume.md) (`96504f4b`, on 079; B-374; **its tests never ran**),
   [088](evidence/FIX-088-resume.md) (`b755d5af`, light; **tests never ran**),
   [089](evidence/FIX-089-resume.md) (`1c95d6ef`, light; B-375; **tests never ran**), [090](evidence/FIX-090-resume.md) (`6b433e89`; **same**).
-  **Owed, in that order:** 073 its suite's result, 074 to 090 proof, guards and suite; then a fresh review of each but 088, 089.
-- **Next:** FIX-073 when its suite has ended; the tests of 087, 089, 090; FIX-074's checks; beside a suite, build PR-025.
+  **Owed, in that order:** 074 to 090: merge main in (it holds FIX-073's code), proof, guards and suite; then a fresh review of each but 088, 089.
+- **Next:** the tests of 087, 089, 090; FIX-074's checks; beside a suite, build PR-025.
 - **Triage of 25 Dec, 17 causes, no new fix:** 4 new guest stocks without a forecast (FIX-072, before its deploy); 3 cut thesis
   answers and their alert (B-133); 2 of one unreadable miss analysis (B-312); 7 noise: Yahoo gave MCX no price once, and does now.
 - **Seven stories promoted** (25 Dec, the owner: "check if they can be used now"): PR-025, 024, 021, 026, 023, 022, SA-028, in that
@@ -40,9 +42,6 @@
   14:53, at 12 of 60; three checks stopped by other work's memory are run again (amendment 3 draft says so).
   Running, it holds the suite lock. **Before a suite, a browser or a page build** (one check was lost to them, 25 Dec 15:53): `touch paper/experiment/planting.pause`,
   wait for the lock, and remove the file after. Until it ends, a story's suite runs 20:30-06:20 where it can wait (your order).
-- **HARNESS-34 done** (24 Dec, light; [receipt](evidence/HARNESS-34.md)): main is pushed when no job runs or is due in
-  40 minutes (`scripts/ci/push_window.py`). The runner uses it since 24 Dec 22:25. Watch
-  `HARNESS-34-W1`.
 - **HARNESS-25 done, switched off** (24 Dec, light; [receipt](evidence/HARNESS-25.md)): a script answers `autopilot status`
   and `push window` with no model. Do not run `answer.py on` before your trial (Waits for you).
 - **Pushed 25 Dec 02:03** up to `faf433b` (37 commits; deployed, CI green).

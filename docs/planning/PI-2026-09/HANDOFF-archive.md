@@ -7,6 +7,12 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 25 Dec 2026, night, to make room (HARNESS-34 was accepted on 24 Dec)
+
+- **HARNESS-34 done** (24 Dec, light; [receipt](evidence/HARNESS-34.md)): main is pushed when no job runs or is due in
+  40 minutes (`scripts/ci/push_window.py`). The runner uses it since 24 Dec 22:25. Watch
+  `HARNESS-34-W1`.
+
 - **HARNESS-31 is in** (24 Dec; [receipt](evidence/HARNESS-31.md)): `autopilot.sh suite start|result` tests a commit in a
   clean copy. The runner has this code since 24 Dec 22:25, so a suite may start at night too; `suite status` before a test.
 

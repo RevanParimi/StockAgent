@@ -10,9 +10,10 @@
   },
   "active_task": "FIX-087",
   "next_task": "FIX-087",
-  "next_phase": "FIX-073's suite runs since 25 Dec 21:06: when its done_file is there, take it up first (resume file), then a fresh review. Then, no suite running, the tests that never ran: FIX-087 (resume step 1), 089, 090 (their resumes); then FIX-074's checks, 075 to 088 in order, suites until 06:20. While a suite runs, build PR-025 without tests, then 024, 021, 026, 023, 022, SA-028. PAPER-3: look 26 Dec 07:30. After a code push: SA-037-W1 step 3. Reads: SA-041-W1 (c) 26 Dec 07:30; FIX-014-W1 after the 26 Dec 12:30 run, FIX-067-W1, by 27 Dec.",
+  "next_phase": "FIX-073 accepted, merged as c29acd64; goes out with the next push. Next, no suite running: the tests that never ran, FIX-087 (resume step 1), 089, 090; then FIX-074: merge main in, map, proof, guards, suite; 075 to 088 in order. While a suite runs, build PR-025 without tests, then 024, 021, 026, 023, 022, SA-028. PAPER-3: look 26 Dec 07:30. After the push: SA-037-W1 step 3. Reads: SA-041-W1 (c) 26 Dec 07:30; FIX-014-W1 after the 26 Dec 12:30 run, FIX-067-W1, by 27 Dec.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
+    {"id": "FIX-073-W1", "story": "FIX-073", "due_ist": "after the first TRIM in production that follows the deploy carrying c29acd64; first look Mon 1 Feb 2027, deadline Wed 31 Mar 2027", "status": "pending", "check": "Read-only, counts only: the advice rows and transactions of each book since the deploy. Pass: rows carry trim_rule; the first TRIM is one sale (25%), later rows of that holding with the reason still there read HOLD with ALREADY_TRIMMED and trimmed_on, and no second TRIM sale comes before a row reading clear. No TRIM by the deadline: pass on trim_rule alone and close. Fail: a FIX card.", "trigger": "The first continue after 1 Feb 2027, or earlier at the first TRIM.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-073-review.md (Production verification) and STATE/HANDOFF"},
     {
       "id": "FIX-072-W1",
       "story": "FIX-072",
@@ -6653,20 +6654,16 @@
       "points": 3,
       "priority": "P1",
       "scope": "planned",
-      "status": "in_progress",
-      "waits_for_run": {
-        "done_file": "/home/coder/project/autopilot/runs/suite/3d4f626688b4cbfebdaaea268e0ed00d3d105fc6.done",
-        "look_at": "2026-12-25 22:51"
-      },
+      "status": "done",
       "origin": "B-314 findings 14 and 15; the owner's inbox, 25 Dec 2026 (autopilot 1225-1152-p1).",
       "depends_on": [],
       "review_lane": "decision path: what is sold; fresh-session review",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-073.md",
-      "review_receipt": null,
-      "reviewed_revision": null,
+      "review_receipt": "docs/planning/PI-2026-09/evidence/FIX-073-review.md",
+      "reviewed_revision": "3d4f6266 (story/FIX-073), merged as c29acd64",
       "production_verification": {
-        "status": "not_started",
-        "evidence": null
+        "status": "pending_deployment",
+        "evidence": "Watch FIX-073-W1, after the push and deploy that carry c29acd64."
       },
       "blocked_reason": null
     },
@@ -8410,6 +8407,10 @@
     {
       "date": "2026-12-25",
       "event": "Autopilot 1225-2151-p31 (Opus 5.6): FIX-090 built on story/FIX-090 (6b433e89), its tests NOT RUN: FIX-073's suite held the box. The day's change leaves out money that arrived; an old purchase counts at the shares a bonus made it."
+    },
+    {
+      "date": "2026-12-25",
+      "event": "Autopilot 1225-2200-p32 (Opus 5.6): FIX-073 accepted by its fresh review at 3d4f6266, merged as c29acd64. Suite passed (11,505 and 62); a three-month check against an independent count agrees; no critical, high or medium finding. Watch FIX-073-W1."
     }
   ]
 }

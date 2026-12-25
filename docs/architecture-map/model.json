@@ -345,12 +345,6 @@
   },
   {
    "imports": [],
-   "lines": 57,
-   "owner": "M3.1",
-   "path": "core/config/prompts/shared/orchestrator.py"
-  },
-  {
-   "imports": [],
    "lines": 53,
    "owner": "M4.5",
    "path": "core/config/prompts/shared/preopen_check.py"
@@ -363,27 +357,11 @@
   },
   {
    "imports": [
-    "src/backend/shared/prompts/signal_aggregator.py"
-   ],
-   "lines": 3,
-   "owner": "M3.3",
-   "path": "core/config/prompts/shared/signal_aggregator.py"
-  },
-  {
-   "imports": [
     "src/backend/shared/config/settings/base.py"
    ],
    "lines": 5,
    "owner": "M1.3",
    "path": "core/config/settings/__init__.py"
-  },
-  {
-   "imports": [
-    "src/backend/shared/config/settings/base.py"
-   ],
-   "lines": 4,
-   "owner": "M1.3",
-   "path": "core/config/settings/base.py"
   },
   {
    "imports": [],
@@ -1773,14 +1751,6 @@
    "path": "core/pipeline/orchestrator.py"
   },
   {
-   "imports": [
-    "src/backend/shared/pipeline/signal_aggregator.py"
-   ],
-   "lines": 4,
-   "owner": "M3.3",
-   "path": "core/pipeline/signal_aggregator.py"
-  },
-  {
    "imports": [],
    "lines": 0,
    "owner": "M5",
@@ -2468,7 +2438,7 @@
   },
   {
    "imports": [],
-   "lines": 157,
+   "lines": 166,
    "owner": "shared",
    "path": "scripts/docs/run_kt_checks.py"
   },
@@ -2503,12 +2473,6 @@
    "lines": 219,
    "owner": "M3.2",
    "path": "scripts/fix043_replay.py"
-  },
-  {
-   "imports": [],
-   "lines": 164,
-   "owner": "M4.4",
-   "path": "scripts/fix045_replay.py"
   },
   {
    "imports": [],
@@ -4107,14 +4071,6 @@
    "path": "src/backend/shared/clients/llm_client.py"
   },
   {
-   "imports": [
-    "services/clients/tavily_fetcher.py"
-   ],
-   "lines": 2,
-   "owner": "M2.4",
-   "path": "src/backend/shared/clients/tavily_fetcher.py"
-  },
-  {
    "imports": [],
    "lines": 0,
    "owner": "M1.3",
@@ -4153,30 +4109,6 @@
    "lines": 0,
    "owner": "M2.4",
    "path": "src/backend/shared/data/fetchers/__init__.py"
-  },
-  {
-   "imports": [
-    "services/data/fetchers/fundamentals.py"
-   ],
-   "lines": 2,
-   "owner": "M2.4",
-   "path": "src/backend/shared/data/fetchers/fundamentals.py"
-  },
-  {
-   "imports": [
-    "services/data/fetchers/macro.py"
-   ],
-   "lines": 2,
-   "owner": "M2.4",
-   "path": "src/backend/shared/data/fetchers/macro.py"
-  },
-  {
-   "imports": [
-    "services/data/fetchers/news.py"
-   ],
-   "lines": 2,
-   "owner": "M2.4",
-   "path": "src/backend/shared/data/fetchers/news.py"
   },
   {
    "imports": [
@@ -4224,14 +4156,6 @@
    "lines": 3,
    "owner": "M3.1",
    "path": "src/backend/shared/data/stores/run_logger.py"
-  },
-  {
-   "imports": [
-    "services/data/stores/score_store.py"
-   ],
-   "lines": 3,
-   "owner": "M3.1",
-   "path": "src/backend/shared/data/stores/score_store.py"
   },
   {
    "imports": [],
@@ -4337,12 +4261,6 @@
    "lines": 0,
    "owner": "M1.3",
    "path": "src/backend/shared/prompts/__init__.py"
-  },
-  {
-   "imports": [],
-   "lines": 227,
-   "owner": "M4.2",
-   "path": "src/backend/shared/prompts/feedback_agent.py"
   },
   {
    "imports": [],
@@ -6103,7 +6021,6 @@
       "core/config/prompts/__init__.py",
       "core/config/prompts/shared/__init__.py",
       "core/config/settings/__init__.py",
-      "core/config/settings/base.py",
       "src/backend/shared/config/__init__.py",
       "src/backend/shared/config/settings/__init__.py",
       "src/backend/shared/config/settings/base.py",
@@ -6846,11 +6763,7 @@
       "services/data/stores/api_usage.py",
       "services/clients/tavily_fetcher.py",
       "services/background/*.py",
-      "src/backend/shared/clients/tavily_fetcher.py",
       "src/backend/shared/data/fetchers/__init__.py",
-      "src/backend/shared/data/fetchers/fundamentals.py",
-      "src/backend/shared/data/fetchers/macro.py",
-      "src/backend/shared/data/fetchers/news.py",
       "src/backend/shared/data/stores/api_usage.py"
      ],
      "id": "M2.4",
@@ -6918,11 +6831,7 @@
       "services/data/fetchers/serper_errors.py",
       "services/data/fetchers/surveillance.py",
       "services/data/stores/api_usage.py",
-      "src/backend/shared/clients/tavily_fetcher.py",
       "src/backend/shared/data/fetchers/__init__.py",
-      "src/backend/shared/data/fetchers/fundamentals.py",
-      "src/backend/shared/data/fetchers/macro.py",
-      "src/backend/shared/data/fetchers/news.py",
       "src/backend/shared/data/stores/api_usage.py"
      ],
      "summary": "news, filings, macro, surveillance and fundamentals"
@@ -6958,14 +6867,12 @@
       "core/pipeline/__init__.py",
       "core/pipeline/orchestrator.py",
       "core/schemas/pipeline.py",
-      "core/config/prompts/shared/orchestrator.py",
       "services/data/stores/analysis_failures.py",
       "services/data/stores/analysis_logger.py",
       "services/data/stores/run_logger.py",
       "services/data/stores/score_store.py",
       "src/backend/shared/data/stores/analysis_logger.py",
       "src/backend/shared/data/stores/run_logger.py",
-      "src/backend/shared/data/stores/score_store.py",
       "scripts/backfill_score_history.py"
      ],
      "id": "M3.1",
@@ -7072,7 +6979,6 @@
      ],
      "name": "Orchestrator",
      "python_files": [
-      "core/config/prompts/shared/orchestrator.py",
       "core/pipeline/__init__.py",
       "core/pipeline/orchestrator.py",
       "core/schemas/pipeline.py",
@@ -7093,7 +6999,6 @@
       "src/backend/sectors/renewable_energy/pipeline/orchestrator.py",
       "src/backend/shared/data/stores/analysis_logger.py",
       "src/backend/shared/data/stores/run_logger.py",
-      "src/backend/shared/data/stores/score_store.py",
       "src/backend/shared/pipeline/__init__.py",
       "src/backend/shared/pipeline/base_orchestrator.py",
       "src/backend/shared/pipeline/no_analysis.py",
@@ -7225,8 +7130,6 @@
      "files": [
       "src/backend/shared/pipeline/signal_aggregator.py",
       "src/backend/shared/prompts/signal_aggregator.py",
-      "core/pipeline/signal_aggregator.py",
-      "core/config/prompts/shared/signal_aggregator.py",
       "scripts/fix042_replay.py"
      ],
      "id": "M3.3",
@@ -7304,8 +7207,6 @@
      ],
      "name": "Aggregator",
      "python_files": [
-      "core/config/prompts/shared/signal_aggregator.py",
-      "core/pipeline/signal_aggregator.py",
       "scripts/fix042_replay.py",
       "src/backend/shared/pipeline/signal_aggregator.py",
       "src/backend/shared/prompts/signal_aggregator.py"
@@ -7639,8 +7540,7 @@
       "core/intelligence/rl/conviction/*.py",
       "core/intelligence/rl/stores/offmarket_fetcher.py",
       "core/intelligence/seasonal/validator.py",
-      "core/config/prompts/shared/feedback_agent.py",
-      "src/backend/shared/prompts/feedback_agent.py"
+      "core/config/prompts/shared/feedback_agent.py"
      ],
      "id": "M4.2",
      "logic": [
@@ -7844,8 +7744,7 @@
       "core/intelligence/rl/workflows/daily_review.py",
       "core/intelligence/rl/workflows/month_end_validation.py",
       "core/intelligence/rl/workflows/review_outcomes.py",
-      "core/intelligence/seasonal/validator.py",
-      "src/backend/shared/prompts/feedback_agent.py"
+      "core/intelligence/seasonal/validator.py"
      ],
      "summary": "grade one stock on one session"
     },
@@ -7964,8 +7863,7 @@
       "core/config/prompts/shared/event_ingestor.py",
       "core/config/prompts/shared/question_researcher.py",
       "src/backend/shared/schemas/dossier.py",
-      "scripts/clean_ledger_errors.py",
-      "scripts/fix045_replay.py"
+      "scripts/clean_ledger_errors.py"
      ],
      "id": "M4.4",
      "logic": [
@@ -8033,7 +7931,6 @@
       "core/intelligence/rl/algorithms/lesson_emphasis.py",
       "core/intelligence/rl/stores/ledger_propagator.py",
       "scripts/clean_ledger_errors.py",
-      "scripts/fix045_replay.py",
       "src/backend/shared/schemas/dossier.py"
      ],
      "summary": "ledgers, dossier, event ingestion, research"
@@ -12447,7 +12344,7 @@
   ]
  },
  "stamp": {
-  "commit": "156fc29b0f1a0ff81015c7f9bf438578d0d6af22",
+  "commit": "456ddb3c56b2637d8145f02fbcd22359feef1f62",
   "uncommitted_code": true
  },
  "stores": [

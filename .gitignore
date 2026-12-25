@@ -62,6 +62,8 @@ node_modules/
 
 # Claude Code internal worktrees
 .claude/worktrees/
+# A personal file of Claude Code on one computer (CLEAN-008)
+.claude/settings.local.json
 
 MagicMock/
 analysis_data/

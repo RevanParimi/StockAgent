@@ -18,14 +18,12 @@ submodules:
       - core/pipeline/__init__.py
       - core/pipeline/orchestrator.py
       - core/schemas/pipeline.py
-      - core/config/prompts/shared/orchestrator.py
       - services/data/stores/analysis_failures.py
       - services/data/stores/analysis_logger.py
       - services/data/stores/run_logger.py
       - services/data/stores/score_store.py
       - src/backend/shared/data/stores/analysis_logger.py
       - src/backend/shared/data/stores/run_logger.py
-      - src/backend/shared/data/stores/score_store.py
       - scripts/backfill_score_history.py
     code: ["src/backend/shared/pipeline/base_orchestrator.py::BaseSectorOrchestrator.analyse",
            "src/backend/shared/pipeline/base_orchestrator.py::BaseSectorOrchestrator._resolve_ticker",
@@ -93,8 +91,6 @@ submodules:
     files:
       - src/backend/shared/pipeline/signal_aggregator.py
       - src/backend/shared/prompts/signal_aggregator.py
-      - core/pipeline/signal_aggregator.py
-      - core/config/prompts/shared/signal_aggregator.py
       - scripts/fix042_replay.py
     code: ["src/backend/shared/pipeline/signal_aggregator.py::SignalAggregator.run",
            "src/backend/shared/pipeline/signal_aggregator.py::CONFLICT_THRESHOLD",

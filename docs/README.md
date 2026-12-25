@@ -74,7 +74,8 @@ that repeat in every module.
 
 ## Frozen history (do **not** update)
 
-- `superpowers/plans/` — implementation plans as approved, one per feature/wave.
+- `superpowers/plans/` — implementation plans as approved, one per feature/wave. 19 finished ones (May to
+  August 2026) were removed on 25 Dec 2026 (CLEAN-008); git history keeps them.
 - `superpowers/specs/` — design specs as approved.
 
 These are provenance: they record what was *intended* at the time, and the

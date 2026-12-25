@@ -51,7 +51,7 @@ class TestNoGroqImports:
         )
 
     def test_no_groq_in_settings(self):
-        settings_path = Path(__file__).parent.parent.parent / "core" / "config" / "settings" / "base.py"
+        settings_path = Path(__file__).parents[2] / "src" / "backend" / "shared" / "config" / "settings" / "base.py"
         source = settings_path.read_text(encoding="utf-8")
         assert "GROQ_API_KEY" not in source, "settings.py still references GROQ_API_KEY"
         assert "groq.com" not in source, "settings.py still references Groq base URL"
@@ -130,7 +130,7 @@ class TestSignalAggregatorUsesOpenAI:
     @patch("services.clients.llm_client.ObservedOpenAI")
     def test_signal_aggregator_instantiates_openai(self, mock_openai_cls):
         mock_openai_cls.return_value = MagicMock()
-        from core.pipeline.signal_aggregator import SignalAggregator
+        from backend.shared.pipeline.signal_aggregator import SignalAggregator
         SignalAggregator()
         mock_openai_cls.assert_called_once()
 
@@ -138,7 +138,7 @@ class TestSignalAggregatorUsesOpenAI:
     def test_signal_aggregator_uses_openrouter_url(self, mock_openai_cls):
         from core.config import settings
         mock_openai_cls.return_value = MagicMock()
-        from core.pipeline.signal_aggregator import SignalAggregator
+        from backend.shared.pipeline.signal_aggregator import SignalAggregator
         SignalAggregator()
         _, kwargs = mock_openai_cls.call_args
         assert kwargs.get("base_url") == settings.OPENROUTER_BASE_URL

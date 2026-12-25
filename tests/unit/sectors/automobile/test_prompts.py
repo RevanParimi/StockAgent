@@ -15,8 +15,8 @@ What is tested:
 import pytest
 
 from backend.sectors.automobile.prompts import unified
-from core.config.prompts.shared import signal_aggregator
-from core.config.prompts.shared import orchestrator
+from backend.shared.prompts import signal_aggregator
+from backend.shared.prompts import orchestrator
 
 
 class TestPromptFormatting:

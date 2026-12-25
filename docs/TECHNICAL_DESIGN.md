@@ -251,8 +251,8 @@ general human-approval queue between these components.
 | [tests](../tests/) | Unit, integration and contract checks behind a hermetic boundary; their presence alone is not acceptance. |
 
 Some paths are compatibility re-exports. For example,
-`core/config/settings/base.py` forwards to
-`src/backend/shared/config/settings/base.py`. Follow the import before editing;
+`core/config/settings/__init__.py` forwards to
+`src/backend/shared/config/settings/`. Follow the import before editing;
 two import paths need not mean two implementations.
 
 ## 3. Runtime, configuration and storage

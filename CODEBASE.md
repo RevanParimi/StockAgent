@@ -232,8 +232,7 @@ StockAgent-main/
 │   │                              #  per-channel rows when ATLAS_ENABLED; singleton-owner drainer
 │   │                              #  claims each atomically (queued→sending CAS) → send + backoff
 │   ├── pipeline/                  # Live shim for the automobile path via sector_router
-│   │   ├── orchestrator.py
-│   │   └── signal_aggregator.py
+│   │   └── orchestrator.py
 │   └── schemas/
 │       ├── feedback.py            # Canonical feedback/RL schemas
 │       └── pipeline.py

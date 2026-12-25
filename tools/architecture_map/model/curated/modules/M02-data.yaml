@@ -153,11 +153,7 @@ submodules:
       - services/data/stores/api_usage.py
       - services/clients/tavily_fetcher.py
       - services/background/*.py
-      - src/backend/shared/clients/tavily_fetcher.py
       - src/backend/shared/data/fetchers/__init__.py
-      - src/backend/shared/data/fetchers/fundamentals.py
-      - src/backend/shared/data/fetchers/macro.py
-      - src/backend/shared/data/fetchers/news.py
       - src/backend/shared/data/stores/api_usage.py
     code: ["services/data/fetchers/news.py::fetch_news_context",
            "services/data/fetchers/surveillance.py::parse_surveillance",

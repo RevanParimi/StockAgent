@@ -2,10 +2,11 @@
 
 ## Now
 
-- **19 watches read and passed on 25 Dec** (B-307; each receipt's 'Production'). The last batch: FIX-017, -022,
-  -034, -042, -046, -063, FLOOR-1, PR-008, PR-043, SHADOW-1, YARD-1. 56 open. Extended: `PR-018-W1` (monthly),
-  `FIX-064-W1` (no closed IPO to read), `PORT-UI-3-W1`, `-4-W1` (to 31 Dec; they need a phone-size replay).
-  Seen: a SWITCH's buy row gives the sale's words as its reason (B-357).
+- **Watches, 25 Dec:** 22 passed (B-307), none past deadline, 53 open. The Portfolio screen passed by a phone-size replay over a
+  copy of the book. Filed: B-357, B-358 (its table is wider than a phone if the same-size row is unavailable), B-359 ("today"
+  is the previous session). Due: `PR-018-W1` (monthly), `FIX-064-W1` (waits for a closed IPO).
+- **SA-041 rolled out** (25 Dec 10:40; [receipt](evidence/SA-041-implementation.md), "Rollout"): `. ~/.ops_env; python
+  scripts/ops/fetch_status.py` reads production's status (AMBER at 10:55). Left of `SA-041-W1`: the 06:30 ping on 26 Dec.
 - **FIX-072 done** (25 Dec, light; [receipt](evidence/FIX-072.md)): a guest book's review of a stock with no forecast yet
   logs INFO, so once deployed (push pending) it no longer reaches the evening triage. Watch `FIX-072-W1` (28 Dec on).
 - **PR-032 done: industry lenses on in the code** (24 Dec 23:19, light; [receipt](evidence/PR-032-implementation.md), "Switched on"),
@@ -48,10 +49,6 @@
   stopped at account a's limit (18 Dec 20:17 IST); tmux `bench-starter` (`-L replay`) starts it again after 23:10 and tonight's
   push (or once the runner is gone), `next --max 6`. No suite, no push beside it; the next phase reads `bench-runs/results.jsonl`.
 - **EFF-50 waits for PAPER-3** (owner, 21 Dec); no longer pinned to account a; a task's arms run on one account. Arm A is unchanged by HARNESS-27 and -28.
-- **Next, in a push window (its code is live): SA-041's rollout** ([runbook](../../modules/M12-status-runbook.md),
-  "Switch it on"): a random `OPS_READ_TOKEN` in Railway (a variable change redeploys) and on this box, never in a record;
-  then the check `ops_status_green` at Healthchecks.io before the next 06:30. The Railway connector can set it while the
-  CLI is logged out. Then the watch `SA-041-W1` (due 17 Dec).
 - **Yours to say:** SERP-1's rerun with names (812 searches, [receipt](evidence/SERP-1.md)); SERP-2.
 - **Live:** YARD-1 (B-150), FLOOR-1 (B-145 to B-147); SHADOW-1 and FLOOR-2 in shadow (B-149, B-151); switching
   either on needs your word. **[CLEAN-003](evidence/CLEAN-003.md):** its step C waits for [PR-048](stories/PR-048.md),

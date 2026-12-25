@@ -47,3 +47,9 @@ could not be valued; no sideways scroll at either size. No separate design reade
 ## Production read, 25 Dec 2026 (B-307; read-only, CLAUDE.md section 9)
 
 `PORT-UI-4-W1`, about 10:00 to 10:30 IST, autopilot 1225-0952-p15. Not read, for `PORT-UI-3-W1`'s reason; the same replay reads it. Extended to 31 Dec.
+
+## Production read, 25 Dec 2026, replay (B-307; read-only, CLAUDE.md section 9)
+
+`PORT-UI-4-W1`, about 10:30 IST, autopilot 1225-1030-p16. The app ran on this box at HEAD `a233a5b` (no Portfolio code differs from the deployed `faf433b`), with no background work, over a read-only copy of the primary book's folder and the two size-list files from production, in Chromium at 390 px; market closes were fetched live. The live page itself was not opened (it needs a sign-in no session holds). The copy was deleted after.
+
+Pass. The row opens with no error; "Too early to judge", 16 of 30 buys old enough; 70 buys over six months, each month and buy with its result, the Nifty 50 and the points (76 of each); sold stocks show their sale date; 0 unpriced; no sideways scroll with a month open; no story id.

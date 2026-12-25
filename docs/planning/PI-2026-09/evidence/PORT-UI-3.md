@@ -82,3 +82,11 @@ code before the fix (7 tests), and the lock test lost closes in 4 of 4 runs with
 ## Production read, 25 Dec 2026 (B-307; read-only, CLAUDE.md section 9)
 
 `PORT-UI-3-W1`, about 10:00 to 10:30 IST, autopilot 1225-0952-p15. Not read: the live screen needs a sign-in no session holds. The next batch replays it in a phone-size browser over a copy of the primary book's files. Extended to 31 Dec.
+
+## Production read, 25 Dec 2026, replay (B-307; read-only, CLAUDE.md section 9)
+
+`PORT-UI-3-W1`, about 10:30 IST, autopilot 1225-1030-p16. The app ran on this box at HEAD `a233a5b` (no Portfolio code differs from the deployed `faf433b`), with no background work, over a read-only copy of the primary book's folder and the two size-list files from production, in Chromium at 390 px; market closes were fetched live. The live page itself was not opened (it needs a sign-in no session holds). The copy was deleted after.
+
+Pass. First on the screen: "2.9 points behind the Nifty 50 since the start", with the value and the prices' date (23 Dec); the chart draws from 0% with an axis; the matrix has you, Nifty 50, Sensex and same size by 1W, 1M, 3M, start, each with its points; each line's last point equals its cell; no story id; no sideways scroll (390 of 390). The same-size row is a number for 1W, 1M and start; 3M says the Nifty Microcap 250 close for 16 Sep is not stored.
+
+Found, not failing the watch on today's data: B-358 (the table is 429 px wide when the whole same-size row is unavailable) and B-359 ("today" on the previous session's change).

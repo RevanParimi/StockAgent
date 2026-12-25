@@ -98,3 +98,7 @@ No critical, high or medium finding.
 Not deployed. Watch **FIX-065-W1** (STATE and `config/milestones.yaml`): the first Saturday run after
 the deploy. The Railway CLI on the code-server is logged out (14 Dec); the read can use the Railway
 connector's logs and the job-runs view, or wait for the owner's login.
+
+## Production read, 25 Dec 2026 (B-307; read-only, CLAUDE.md section 9)
+
+`FIX-065-W1`, about 10:58 IST, autopilot 1225-1030-p16, production's `job_runs` and `app_logs`. Pass. The `discovery_weekly` run of 19 Dec 12:30 IST (commit `d950456`): `expected.paper_reviewed` 42, `produced.paper_reviewed` 42; no `data gate` or `paper_lane` warning that day. The run itself ended `partial`: NSE's corporate-action list and insider list did not parse, as on 12 Dec (B-310); not part of this watch.

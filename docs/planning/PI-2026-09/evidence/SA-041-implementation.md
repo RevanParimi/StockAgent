@@ -477,3 +477,12 @@ story was built across nine sessions (phases 1 to 7 as listed above, and this on
 A later session that built none of it (Opus at xhigh): [REVIEW.md](../REVIEW.md) and the card's hard review, on the
 branch as it is. Phase 7's three points for its judgement stand, and the `resolved` case above is the fourth. Merge
 with a merge commit (it keeps `f3b5105e`, the declared revision, an ancestor). The rollout is phase 6's.
+
+## Rollout, 25 Dec 2026 (autopilot 1225-1030-p16, Sonnet 5.6; the owner's beta grant)
+
+- 10:39 IST, push window open (to 11:20), no push running: a new 43-character token set as `OPS_READ_TOKEN` in Railway through standard input (never printed) and written, with `OPS_BASE_URL`, to `~/.ops_env` (mode 600) on this box: `. ~/.ops_env` before `scripts/ops/fetch_status.py`.
+- The check `ops_status_green` made at Healthchecks.io by its API: cron `30 6 * * *`, Asia/Kolkata, grace 1 h, both channels.
+- The redeploy `56154855` started 10:40 IST; same commit `faf433b` as before.
+- **`SA-041-W1` (a), 10:55 IST:** the command printed a report for deploy `56154855` at `faf433b` and left with 1 (AMBER). Its three AMBER lines are true: `discovery_weekly` of 19 Dec is `partial` in `job_runs`; `discovery_signals_lit` and `new_kinds_of_warning` are open in `data/watchdog_state.json`. No user id, email, prompt or log message in the report. `/health` 200.
+- **(b):** a wrong token: `HTTP 401`, exit 3.
+- **Left, (c):** on 26 Dec the 06:30 watchdog's `[Scheduler] ops status:` line, and a ping on `ops_status_green` unless the verdict was RED.

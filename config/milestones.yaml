@@ -644,9 +644,9 @@ watches:
     check: manual_confirmation
     needs: read
     since: 2026-12-16
-    due: 2026-12-17
+    due: 2026-12-26
     deadline: 2026-12-31
-    action: "STATE pending_production_checks, row SA-041-W1, has the rollout, the reads and the pass rule."
+    action: "Rolled out 25 Dec; only the 06:30 ping is left to read. STATE pending_production_checks, row SA-041-W1, has the rollout, the reads and the pass rule."
 
 
   - id: PR-019-W1
@@ -698,16 +698,6 @@ watches:
     due: 2027-02-01
     deadline: 2027-03-26
     action: "STATE pending_production_checks, row FRESH-1-W1, has the rule and the dates."
-
-  - id: FIX-065-W1
-    story: FIX-065
-    title: "The Saturday paper review grades every idea due on the session's own close"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-15
-    due: 2026-12-19
-    deadline: 2026-12-26
-    action: "STATE pending_production_checks, row FIX-065-W1, has the commands and the pass rule."
 
   - id: FIX-067-W1
     story: FIX-067
@@ -929,26 +919,6 @@ watches:
     due: 2026-12-20
     deadline: 2026-12-27
     action: "STATE pending_production_checks, row ALERT-1-W1, has the check and the pass rule."
-
-  - id: PORT-UI-4-W1
-    story: PORT-UI-4
-    title: "The newer-picks row opens on a phone-size browser, each buy beside the Nifty 50"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-17
-    due: 2026-12-25
-    deadline: 2026-12-31
-    action: "Extended 25 Dec 2026 to 2026-12-31 (B-307). STATE pending_production_checks, row PORT-UI-4-W1, has the reason, the check and the pass rule."
-
-  - id: PORT-UI-3-W1
-    story: PORT-UI-3
-    title: "The Portfolio screen opens on the Nifty sentence, the chart and the matrix, on a phone-size browser"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-17
-    due: 2026-12-25
-    deadline: 2026-12-31
-    action: "Extended 25 Dec 2026 to 2026-12-31 (B-307). STATE pending_production_checks, row PORT-UI-3-W1, has the reason, the check and the pass rule."
 
   - id: HARNESS-30-W1
     story: HARNESS-30

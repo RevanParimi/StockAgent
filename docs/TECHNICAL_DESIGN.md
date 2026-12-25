@@ -3321,6 +3321,39 @@ The switch-pair lane separately asks whether destination beat origin over the
 same dates; a tie does not establish benefit. An EXIT can score correctly while
 the actual virtual trade realizes a loss: these measure different things.
 
+**Both closes in one price basis (FIX-076).** A bonus or a split cuts the raw
+close by its ratio and leaves the holder's value alone. So the advice, alert,
+shelf and switch lanes multiply the horizon's close by the ratio of every one
+that went ex between the call and the horizon
+([price_basis.py](../core/audit/price_basis.py)), with the exit grading's
+fail-closed rules (section 6, "Two exit rules"). The row's `exit_close` is the
+converted close and its `basis` names each ratio (and its stock, where the row
+prices two). Example: HOLD at ₹1,000, a 1:1 bonus, ₹530 at 30 sessions:
+530 × 2 = ₹1,060, +6% and right, not −47%.
+
+- **What changed** comes from NSE's list for the whole market, as the 19:00 job
+  stored it (section 8), so a stock it does not name had no change. When that
+  list does not reach the night's last session, the audit asks NSE once, into a
+  file of its own; when that fails too, the night's grades wait.
+- **No grade, and no price read** (`no_basis` in the lane's counts, outside the
+  job's shortfall): a demerger, a rights issue or another change no ratio
+  converts; a bonus or split row that cannot be read; a new price basis only the
+  instrument registry records; a change ex on the call's day or on the next
+  session, because a close stored with a call names neither its session nor its
+  source. An alert, and the destination of a SWITCH, store no close: theirs is
+  read at grading and dated, so such a day is graded.
+- **Waits for a later night** (`skipped_unpriceable`): the list is unread; the
+  close is Yahoo's alone and a change went ex after it (Yahoo has already
+  adjusted it, NSE's raw close has not); the only close is from before the call.
+- A SWITCH whose destination has no basis keeps its own grade, with
+  `switch_excess_pct` empty. A switch pair needs both stocks.
+- `WRONG_GRADES` ([store.py](../core/audit/store.py)) names three shelf grades
+  written across a bonus or split before the lanes converted. The file keeps
+  them; `load_all`, which every report reads, leaves them out.
+
+The IPO lane is not converted: it reads raw closes, like the IPO history it is
+compared with (BACKLOG B-363).
+
 The IPO lane ([grade_ipo_lane](../core/audit/outcomes.py)) grades the P3 IPO
 verdicts under `is_ipo_correct`, a separate rule from the advice vocabulary.
 Its entry price is the **issue price**, not a market close, and its horizons
@@ -3335,11 +3368,11 @@ met, and a displayed hit-rate would be that surface.
 On a listing day a download holds one bar, and the close fetcher reads it
 like any other. So the listing-day row, the one per issue that can carry a
 mark, gets its close. A row that gets no close is not written, so the next
-nightly run retries it. **Known limit (planned for SA-012):** the audit prices
-every row through `close_on`, which returns the close without its bar's date.
-When a provider lags, a close carried forward from an earlier bar is stored as
-the session's. No bar precedes a listing, so the listing-day row is not
-exposed.
+nightly run retries it. **Known limit (planned for SA-012):** the audit gets
+each close with its bar's date and uses the date only for the price basis
+above. When a provider lags, a close carried forward from an earlier bar since
+the call is stored as the session's. No bar precedes a listing, so the
+listing-day row is not exposed.
 
 **Example:** stock +5%, benchmark +8% means excess **−3 percentage points**.
 HOLD is incorrect under that relative-return rule despite a positive stock

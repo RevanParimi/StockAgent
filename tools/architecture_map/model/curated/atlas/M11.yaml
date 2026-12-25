@@ -213,6 +213,12 @@ asked:
     passages:
       - {text: "A matured advice call is counted as unpriceable and tried again the next night. A research idea with no usable exit price is counted and gets no grade.", source: "core/audit/outcomes.py::grade_advice_lane · core/audit/idea_lanes.py::grade_calls"}
     note: "Stocks for which the exchange lists no corporate action get no idea grade at all; that is card FIX-049."
+  - id: m111-basis
+    at: M11.1
+    q: A company gives a bonus or splits its shares before the check. Does the grade read a fall?
+    passages:
+      - {text: "No. The later close is multiplied by the ratio first: 1,000 rupees, then 530 after one free share for each held, is a gain of 6 percent. Where no ratio does it, as after a demerger, there is no grade.", source: "core/audit/price_basis.py::exit_in_basis · core/audit/idea_lanes.py::grade_calls · KT section 7"}
+    note: "IPO grades still compare raw prices (backlog B-363)."
   - id: m111-breach
     at: M11.1
     q: What makes the auditor alert the owner?

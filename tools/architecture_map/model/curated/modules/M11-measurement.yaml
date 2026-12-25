@@ -11,7 +11,8 @@ submodules:
     files:
       - core/audit/*.py
       - src/backend/shared/schemas/audit.py
-    code: ["core/audit/outcomes.py::grade_due", "core/audit/idea_lanes.py::grade_idea_lanes",
+    code: ["core/audit/outcomes.py::grade_due", "core/audit/price_basis.py::exit_in_basis",
+           "core/audit/idea_lanes.py::grade_idea_lanes",
            "core/audit/size_yard.py::grade_size",
            "core/audit/report.py::build_report", "core/audit/thresholds.py::evaluate_breaches"]
     config: [audit.enabled, audit.horizons_td, audit.idea_horizons_td, audit.min_n,
@@ -29,6 +30,8 @@ submodules:
           bare ...... the plain model's answer to the same evidence
         > "correct" = EXCESS return vs NIFTY 50 over the horizon, never raw return
         | (in a rising market raw return makes every HOLD look right)
+        > a bonus or split between the two closes ─► converted by its ratio (not ipo);
+        | no ratio to read (a demerger) ─► no grade
           the idea lanes (dive, screen, bare) enter at the next session's open; they
           | record results, not "correct"
         > not matured yet ─► waits; no price ─► counted as unpriceable

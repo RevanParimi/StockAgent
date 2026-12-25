@@ -309,6 +309,37 @@ def test_yahoos_close_alone_waits_when_a_change_went_ex_after_it(tmp_path, actio
     assert (row.switch_excess_pct if lane == "candidate" else row.return_pct) == 2.0
 
 
+@pytest.mark.parametrize("bar, source", [(MON, "yfinance"), (None, "nse")])
+@pytest.mark.parametrize("lane", ["alert", "destination"])
+def test_a_first_close_read_now_in_no_known_basis_waits(tmp_path, action_list, lane, bar, source):
+    """A 1:1 bonus ex 7 Oct; 1,000 on 5 Oct, NSE's 510 at 10 sessions (+2%). Yahoo gives the 5th
+    as 500, already halved: against 510 x 2 it would read +104%. An undated close may be either."""
+    action_list([("AAA", "2026-10-07", "Bonus 1:1")])
+
+    def price(symbol, on):
+        if symbol != "AAA":
+            return 1000.0
+        return price_basis.Close(500.0, bar, source) if on == MON else 510.0
+    if lane == "alert":
+        assert grade("alert", tmp_path, AT_10, price) == TRY_AGAIN
+        assert rows_of(tmp_path) == {}
+        return
+    advise(tmp_path, "SWITCH", symbol="OLD", switch_candidate="AAA")
+    grade_advice_lane(AT_10, "primary", bench=FlatNifty(), base_dir=str(tmp_path), price_fn=price)
+    assert rows_of(tmp_path)[10].switch_excess_pct is None
+
+
+def test_a_first_close_carried_forward_is_converted_from_its_own_day(tmp_path, action_list):
+    """No trade on the call's day: 1,000 is Thursday 1 Oct's. A 1:1 bonus ex on the 5th lies
+    after it, so 510 at 10 sessions is 1,020: +2%, not -49%."""
+    action_list([("AAA", "2026-10-05", "Bonus 1:1")])
+
+    def price(symbol, on):
+        return price_basis.Close(1000.0, date(2026, 10, 1), "nse") if on == MON else 510.0
+    assert grade("alert", tmp_path, AT_10, price)["graded"] == 1
+    assert rows_of(tmp_path)[10].return_pct == 2.0
+
+
 def test_a_row_with_no_readable_ex_date_is_tried_again(tmp_path, action_list):
     path = action_list()
     listed = json.loads(path.read_text(encoding="utf-8"))

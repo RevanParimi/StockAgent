@@ -418,7 +418,7 @@ Each is a BACKLOG entry (or an existing card), so it is not lost.
    the same day (FIX-031 changed it) **[M]**.
 5. **B-166 One bad answer loses a quarter for good.** A shareholding quarter whose XBRL did not parse is
    stored as `read: false` and never fetched again (`feed.py:502-525`, reproduced **[L]**); an ownership
-   event can be high and negative (`disclosures.py:663-664`). 3 of 145 quarters are unread **[M]**. Fix: leave
+   event can be high and negative (`disclosures.py:684-685`). 3 of 145 quarters are unread **[M]**. Fix: leave
    an unparsed quarter out of the cache so the next run asks again, with a count so it cannot loop on a
    bad document.
 6. **Not entries (known and held):** TATAMOTORS's identity (KT section 1, M2): it is not held; were it held,

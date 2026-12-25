@@ -339,6 +339,8 @@ paused or removed, they wait with it:
 - **B-189** (24 Dec 2026): the reports it is about, the monthly scorecard and learning evidence, are switched off ([CLEAN-003 step B](evidence/CLEAN-003-B-implementation.md)). Switching `rl.learning_diagnostics_enabled` on brings the finding back.
 - **B-299** (24 Dec 2026): nothing asks for the factor table any more. Only the weight adapter reads it, and in `observe` mode it no longer runs ([CLEAN-003 step B](evidence/CLEAN-003-B-implementation.md)). Adapt mode, or the diagnostics switched on, would bring the finding back.
 - **B-61** (24 Dec 2026): its trigger can no longer happen. `PR-043-W2` was read on 22 Dec with the lenses off. What it would mean for PR-044's trial is in [PR-032's receipt](evidence/PR-032-implementation.md), "PR-032-B1".
+- **B-314** (25 Dec 2026): all 21 findings hold by reading the code (none run). Filed as
+  [FIX-073](stories/FIX-073.md) to [FIX-090](stories/FIX-090.md). The report's "Not yet covered" parts stay unread.
 - **B-340** (24 Dec 2026): its trigger was seen (the line came again on 23 Dec, 20:00 IST). Promoted to [FIX-072](stories/FIX-072.md).
 - **B-14** (22 Dec 2026): `PR-037-W2` explains every `score_history` row of the two Saturdays, so nothing is unaccounted for and the entry closes ([receipt](evidence/PR-037-implementation.md)).
 - **B-204** (22 Dec 2026): its trigger was seen (the deal refresh failed on 12 and 19 Dec, both screens ranked on deals ending 5 Dec). Promoted to [FIX-071](stories/FIX-071.md).

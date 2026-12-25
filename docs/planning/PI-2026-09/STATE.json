@@ -9,8 +9,8 @@
     "production_modified": false
   },
   "active_task": null,
-  "next_task": null,
-  "next_phase": "First the inbox: money-logic FIX cards (B-314), then the seven stories promoted 25 Dec (PR-025, 024, 021, 026, 023, 022, SA-028), each only as far as its scope_note says. Once a code push is out: SA-037-W1 step 3 (watch paths on; no deployment of that push = empty them and redeploy). PAPER-3: look 26 Dec 07:30 IST. Reads: SA-041-W1 (c) from 26 Dec 07:30; FIX-014-W1 after the 26 Dec 12:30 run and FIX-067-W1, both by 27 Dec. EFF-50 waits for PAPER-3. A suite: pause the planting, then release it.",
+  "next_task": "FIX-073",
+  "next_phase": "B-314's money fixes, FIX-073 to 090 in file order (cards say the choices), then PR-025, 024, 021, 026, 023, 022, SA-028 as their scope_note says. Once a code push is out: SA-037-W1 step 3 (no deployment of it = empty the watch paths, redeploy). PAPER-3: look 26 Dec 07:30 IST. Reads: SA-041-W1 (c) from 26 Dec 07:30; FIX-014-W1 after the 26 Dec 12:30 run and FIX-067-W1, by 27 Dec. EFF-50 waits for PAPER-3. A suite: pause the planting, then release it.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -6646,6 +6646,384 @@
       "blocked_reason": null
     },
     {
+      "id": "FIX-073",
+      "title": "A TRIM happens once, and a new forecast is not falling confidence",
+      "story": "docs/planning/PI-2026-09/stories/FIX-073.md",
+      "sprint": "routed",
+      "points": 3,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "B-314 findings 14 and 15; the owner's inbox, 25 Dec 2026 (autopilot 1225-1152-p1).",
+      "depends_on": [],
+      "review_lane": "decision path: what is sold; fresh-session review",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "FIX-074",
+      "title": "A SWITCH compares like with like",
+      "story": "docs/planning/PI-2026-09/stories/FIX-074.md",
+      "sprint": "routed",
+      "points": 2,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "B-314 finding 16; the owner's inbox, 25 Dec 2026 (autopilot 1225-1152-p1).",
+      "depends_on": [],
+      "review_lane": "decision path: what is sold and bought; fresh-session review",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "FIX-075",
+      "title": "A failed corporate-action read does not sell a holding",
+      "story": "docs/planning/PI-2026-09/stories/FIX-075.md",
+      "sprint": "routed",
+      "points": 2,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "B-314 finding 3; the owner's inbox, 25 Dec 2026 (autopilot 1225-1152-p1).",
+      "depends_on": [],
+      "review_lane": "decision path: what is sold; fresh-session review",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "FIX-076",
+      "title": "Grades allow for a bonus or split",
+      "story": "docs/planning/PI-2026-09/stories/FIX-076.md",
+      "sprint": "routed",
+      "points": 3,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "B-314 finding 19; the owner's inbox, 25 Dec 2026 (autopilot 1225-1152-p1).",
+      "depends_on": [],
+      "review_lane": "decision path: how a call is graded; fresh-session review",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "FIX-077",
+      "title": "A merged lot keeps its own bonus history",
+      "story": "docs/planning/PI-2026-09/stories/FIX-077.md",
+      "sprint": "routed",
+      "points": 3,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "B-314 finding 5; the owner's inbox, 25 Dec 2026 (autopilot 1225-1152-p1).",
+      "depends_on": [],
+      "review_lane": "decision path: the ledger's share counts; fresh-session review",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "FIX-078",
+      "title": "A forecast is read in today's share basis",
+      "story": "docs/planning/PI-2026-09/stories/FIX-078.md",
+      "sprint": "routed",
+      "points": 3,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "B-314 finding 11; the owner's inbox, 25 Dec 2026 (autopilot 1225-1152-p1).",
+      "depends_on": [],
+      "review_lane": "decision path: what is sold and topped up; fresh-session review",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "FIX-079",
+      "title": "On an ex-date the screen and a hand sale use the new share count",
+      "story": "docs/planning/PI-2026-09/stories/FIX-079.md",
+      "sprint": "routed",
+      "points": 2,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "B-314 finding 6; the owner's inbox, 25 Dec 2026 (autopilot 1225-1152-p1).",
+      "depends_on": [],
+      "review_lane": "decision path: money credited by a hand sale; fresh-session review",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "FIX-080",
+      "title": "A trade's close is on the session's own share basis",
+      "story": "docs/planning/PI-2026-09/stories/FIX-080.md",
+      "sprint": "routed",
+      "points": 2,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "B-314 finding 4; the owner's inbox, 25 Dec 2026 (autopilot 1225-1152-p1).",
+      "depends_on": [],
+      "review_lane": "decision path: the price a trade books; fresh-session review",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "FIX-081",
+      "title": "A transfer between promoters is not a promoter sale",
+      "story": "docs/planning/PI-2026-09/stories/FIX-081.md",
+      "sprint": "routed",
+      "points": 1,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "B-314 finding 18; the owner's inbox, 25 Dec 2026 (autopilot 1225-1152-p1).",
+      "depends_on": [],
+      "review_lane": "decision path: what is sold; fresh-session review",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "FIX-082",
+      "title": "Bad news in the first days after a buy is not lost",
+      "story": "docs/planning/PI-2026-09/stories/FIX-082.md",
+      "sprint": "routed",
+      "points": 2,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "B-314 finding 17; the owner's inbox, 25 Dec 2026 (autopilot 1225-1152-p1).",
+      "depends_on": [],
+      "review_lane": "decision path: what is sold; fresh-session review",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "FIX-083",
+      "title": "A SWITCH buys nothing on a crisis day or a day with no market regime",
+      "story": "docs/planning/PI-2026-09/stories/FIX-083.md",
+      "sprint": "routed",
+      "points": 1,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "B-314 finding 1; the owner's inbox, 25 Dec 2026 (autopilot 1225-1152-p1).",
+      "depends_on": [],
+      "review_lane": "decision path: what is bought; fresh-session review",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "FIX-084",
+      "title": "A price line stored before a bonus or split is converted before use",
+      "story": "docs/planning/PI-2026-09/stories/FIX-084.md",
+      "sprint": "routed",
+      "points": 2,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "B-314 findings 2 and 22; the owner's inbox, 25 Dec 2026 (autopilot 1225-1152-p1).",
+      "depends_on": [],
+      "review_lane": "decision path: what is bought; fresh-session review",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "FIX-085",
+      "title": "An imported row's sector is the sector",
+      "story": "docs/planning/PI-2026-09/stories/FIX-085.md",
+      "sprint": "routed",
+      "points": 1,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "B-314 finding 10; the owner's inbox, 25 Dec 2026 (autopilot 1225-1152-p1).",
+      "depends_on": [],
+      "review_lane": "decision path: position size; fresh-session review",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "FIX-086",
+      "title": "A hand sale in market hours does not book yesterday's close",
+      "story": "docs/planning/PI-2026-09/stories/FIX-086.md",
+      "sprint": "routed",
+      "points": 1,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "B-314 finding 7; the owner's inbox, 25 Dec 2026 (autopilot 1225-1152-p1).",
+      "depends_on": [],
+      "review_lane": "decision path: the price a hand trade books; fresh-session review",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "FIX-087",
+      "title": "A reworded dividend is credited once",
+      "story": "docs/planning/PI-2026-09/stories/FIX-087.md",
+      "sprint": "routed",
+      "points": 1,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "B-314 finding 13; the owner's inbox, 25 Dec 2026 (autopilot 1225-1152-p1).",
+      "depends_on": [],
+      "review_lane": "decision path: the ledger's money; fresh-session review",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "FIX-088",
+      "title": "The brief and digest say what their gain covers",
+      "story": "docs/planning/PI-2026-09/stories/FIX-088.md",
+      "sprint": "routed",
+      "points": 2,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "B-314 finding 21; the owner's inbox, 25 Dec 2026 (autopilot 1225-1152-p1).",
+      "depends_on": [],
+      "review_lane": "light: words and totals on the brief and digest; no trade reads them",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "FIX-089",
+      "title": "The weekly scorecard counts the week's last session",
+      "story": "docs/planning/PI-2026-09/stories/FIX-089.md",
+      "sprint": "routed",
+      "points": 2,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "B-314 finding 20; the owner's inbox, 25 Dec 2026 (autopilot 1225-1152-p1).",
+      "depends_on": [],
+      "review_lane": "light: a report; no trade reads it",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "FIX-090",
+      "title": "Money put in is not counted as a gain",
+      "story": "docs/planning/PI-2026-09/stories/FIX-090.md",
+      "sprint": "routed",
+      "points": 2,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "B-314 findings 8 and 9; the owner's inbox, 25 Dec 2026 (autopilot 1225-1152-p1).",
+      "depends_on": [],
+      "review_lane": "light: shown figures; no trade reads them",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
       "id": "PR-025",
       "title": "Two runs must agree",
       "story": "docs/planning/PI-2026-09/stories/PR-025.md",
@@ -7939,6 +8317,7 @@
     {
       "date": "2026-12-25",
       "event": "Seven stories promoted at the owner's word (manual chat): PR-025, 024, 021, 026, 023, 022, SA-028, each only to record or measure. Still paused, reason holds: PR-029 to 031, CLEAN-006, SA-026, 027, 045 to 047, TOKEN-4."
-    }
+    },
+    {"date": "2026-12-25", "event": "Inbox (autopilot 1225-1152-p1, Sonnet 5.6, records only): B-314's 21 findings checked by reading the code, none dropped; filed as FIX-073 to 090 ahead of PR-025 (wrong sells and grades, wrong buys, hand trades and dividend, screens)."}
   ]
 }

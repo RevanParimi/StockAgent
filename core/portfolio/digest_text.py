@@ -8,9 +8,11 @@ def render_digest_text(digest: dict) -> str:
     pv = digest.get("portfolio_value")
     pnl = digest.get("total_pnl_pct")
     if pv is not None:
-        row = f"Portfolio value: ₹{pv:,.0f}"
+        # FIX-088: a digest without `basis` counted the open holdings only.
+        whole = digest.get("basis") == "equity"
+        row = f"{'Portfolio value' if whole else 'Open holdings'}: ₹{pv:,.0f}"
         if pnl is not None:
-            row += f" ({pnl:+.1f}% total P&L)"
+            row += f" ({pnl:+.1f}% {'total P&L' if whole else 'on their cost'})"
         lines.append(row)
     if (digest.get("loss_limit") or {}).get("text"):     # PR-028
         lines.append(digest["loss_limit"]["text"])

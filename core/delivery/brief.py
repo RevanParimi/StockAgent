@@ -469,6 +469,13 @@ def _earnings_watch(symbol: str, on: date) -> str:
         return ""
 
 
+def _whole_book(portfolio: dict) -> bool:
+    """FIX-088: whether the total is the whole book against the money put in
+    (digest.py `basis`); one stored before had no `basis` and counted the open
+    holdings only."""
+    return portfolio.get("basis") == "equity"
+
+
 def _portfolio_extras(digest: dict) -> dict:
     """Best/worst holding, count, all-below-cost, and the day's last realized exit,
     computed from the digest. Every key is optional — an empty/partial digest yields
@@ -1233,9 +1240,14 @@ def _narration_facts(brief: dict) -> str:
     companies = "\n".join(f"- {i.get('symbol', '')}: {i.get('what', '')}" for i in items) or "none"
     overnight = "\n".join(f"{n}. {i['headline']}"
                           for n, i in enumerate(brief.get("overnight") or [], 1)) or "none"
+    total = "empty"
+    if p:
+        what, since = (("value", "since inception") if _whole_book(p)
+                       else ("open holdings", "on their cost"))
+        total = (f"{what} ₹{p.get('portfolio_value', 0):,.0f} "
+                 f"({p.get('total_pnl_pct', 0.0):+.1f}% {since})")
     return "\n".join([
-        "Portfolio: " + (f"value ₹{p.get('portfolio_value', 0):,.0f} "
-                         f"({p.get('total_pnl_pct', 0.0):+.1f}% since inception)" if p else "empty"),
+        "Portfolio: " + total,
         "Holdings flagged in yesterday's review: "
         + (", ".join(f["symbol"] for f in brief.get("advisor_flags") or []) or "none"),
         f"Market mood: {mood}",
@@ -1344,8 +1356,10 @@ def _fallback_headline(brief: dict) -> str:
     p = brief.get("portfolio") or {}
     parts = []
     if p:
-        parts.append(f"Portfolio ₹{p.get('portfolio_value', 0):,.0f} "
-                     f"({p.get('total_pnl_pct', 0.0):+.1f}% overall).")
+        what, over = (("Portfolio", "overall") if _whole_book(p)
+                      else ("Open holdings", "on their cost"))
+        parts.append(f"{what} ₹{p.get('portfolio_value', 0):,.0f} "
+                     f"({p.get('total_pnl_pct', 0.0):+.1f}% {over}).")
     esc = [f["symbol"] for f in brief.get("advisor_flags", [])]
     if esc:
         parts.append(f"Flags to review: {', '.join(esc)}.")
@@ -1384,7 +1398,7 @@ def build_morning_brief(
     held: list[str] = []
     if digest:
         portfolio = {k: digest.get(k) for k in
-                     ("date", "portfolio_value", "total_pnl_pct", "escalations")}
+                     ("date", "portfolio_value", "total_pnl_pct", "basis", "escalations")}
         portfolio["portfolio_value"] = digest.get("portfolio_value", 0.0)
         portfolio.update(_portfolio_extras(digest))
         held = [r["symbol"] for r in digest.get("holdings", [])]
@@ -1514,8 +1528,10 @@ def render_brief_text(brief: dict) -> str:
         flags = brief.get("advisor_flags", []) or []
         note = ("Nothing needs your attention today." if not flags
                 else f"{len(flags)} holding(s) flagged — see below.")
+        held, since = (("", "since inception") if _whole_book(p)
+                       else (" in open holdings", "on their cost"))
         L += ["YOUR PORTFOLIO",
-              f"  ₹{p.get('portfolio_value', 0):,.0f} — {direction} {abs(pnl):.1f}% since inception.",
+              f"  ₹{p.get('portfolio_value', 0):,.0f}{held} — {direction} {abs(pnl):.1f}% {since}.",
               f"  {note}", ""]
 
     # PR-008: the user's companies first, then the market (SECTION_ORDER).
@@ -1743,7 +1759,7 @@ def _render_brief_html_inner(brief: dict, H: dict) -> str:
             f'<div class="sa-ink" style="font:700 34px {_FONT};color:{H["ink"]};letter-spacing:-.02em">₹{_inr(p.get("portfolio_value", 0))}</div>'
             f'<div style="margin:12px 0 0"><span class="{chip_cls}" style="display:inline-block;font:600 12.5px {_FONT};'
             f'color:{chip_ink};background:{chip_bg};padding:4px 10px;border-radius:999px">'
-            f'{arrow} {abs(pnl):.1f}% since inception</span></div>'
+            f'{arrow} {abs(pnl):.1f}% {"since inception" if _whole_book(p) else "on open holdings"}</span></div>'
             + (f'<p class="sa-muted" style="margin:14px 0 0;font:400 13.5px/1.55 {_FONT};color:{H["muted"]}">{meta}</p>' if meta else "")
             + exit_line
             + '</td></tr></table>')

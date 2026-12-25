@@ -574,13 +574,14 @@ def run_post_review_pipeline(review_date: date, guests: bool = False) -> dict:
         except Exception as exc:
             logger.warning("[portfolio_pipeline] arrival closes failed for %s (non-fatal): %s",
                            user_id, exc)
-        point = None
+        point = book = None
         try:
             from core.portfolio import autopilot
             # Under the user's lock, as every add is: the point then holds a
             # manual add whole or not at all, and its recorded_at says which.
             with store.locked():
-                point = autopilot.record_value_point(store, store.load(), closes, review_date)
+                book = store.load()                  # FIX-088: the digest's total too
+                point = autopilot.record_value_point(store, book, closes, review_date)
         except Exception as exc:
             logger.warning("[portfolio_pipeline] value point failed for %s (non-fatal): %s",
                            user_id, exc)
@@ -635,7 +636,7 @@ def run_post_review_pipeline(review_date: date, guests: bool = False) -> dict:
                                       not_offered_why),
                                   parking=run_report.get("parking"), loss_limit=loss,
                                   top_ups_skipped=run_report.get("top_ups_skipped"),
-                                  not_reviewed=run_report.get("not_reviewed"))
+                                  not_reviewed=run_report.get("not_reviewed"), book=book)
             if not txns and not run_report:      # FIX-025 L2: a same-day re-run
                 keep_day_record(digest, store.load_digest(review_date.isoformat()))
             if settings.ADVISOR_PLAIN_REASONS:

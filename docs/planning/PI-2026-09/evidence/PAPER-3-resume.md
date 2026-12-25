@@ -2,7 +2,9 @@
 
 **Done:** `paper/experiment/plant.py` has the main run (`run --main`, `keep`); the planting runs in the background.
 **Running:** `tmux -L replay` session `plant`, log `paper/experiment/runs/plant-main.log`; account a.
-**Next step (look 25 Dec 07:30, or when `paper/experiment/planting.done` is there):**
+**Looked 25 Dec 07:30:** alive; main run 15 attempts, 7 of 60 survivors (swallowed-error 3, boundary-unit 0, the other
+four 1 each).
+**Next step (look 26 Dec 07:30, or when `paper/experiment/planting.done` is there):**
 
 1. In `paper/experiment/`: `plant.py status` (the StockAgent venv), `cat planting.done`, the log's tail, `tmux -L replay ls`.
 2. Session gone or done file written: read why and fix. After "failed in a row" or "unclear", first write the ledger's

@@ -17,7 +17,7 @@
 - **HARNESS-12 built and pushed** (25 Dec, light; [receipt](evidence/HARNESS-12.md)): the runner records what it does
   and `decide.py` answers beside it (agent-harness `92520d1`). Waits for five nights, from the runner's next start.
 - **PAPER-3 in progress** (24 Dec; [receipt](evidence/PAPER-3.md), [resume](evidence/PAPER-3-resume.md)): the main run's
-  planting runs alone in tmux `-L replay` `plant` (06:20-23:00 IST, account a). Look **25 Dec 07:30**.
+  planting runs alone in tmux `-L replay` `plant` (06:20-23:00 IST, account a). 7 of 60 survivors on 25 Dec; look **26 Dec 07:30**.
   It holds the suite lock. **Before a suite or a browser:** `touch paper/experiment/planting.pause`,
   wait for the lock, and remove the file after.
 - **HARNESS-31 is in** (24 Dec; [receipt](evidence/HARNESS-31.md)): `autopilot.sh suite start|result` tests a commit in a

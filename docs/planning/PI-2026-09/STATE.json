@@ -10,7 +10,7 @@
   },
   "active_task": "PAPER-3",
   "next_task": "PAPER-3",
-  "next_phase": "PAPER-3: look 25 Dec 07:30 IST (resume file). No other story is ready. FIX-072 done, watch FIX-072-W1 (28 Dec on). HARNESS-12 waits for five nights of records. faf433b live; watch PR-032-W1 from 27 Dec. Account b's lane: HARNESS-36, CLEAN-008, -26, -8. Watches: SA-025-W1, SA-037-W1. HARNESS-25's hook stays off until the owner's trial. Detail: HANDOFF.md Now.",
+  "next_phase": "PAPER-3: look 26 Dec 07:30 IST (resume file). No story is ready. A free phase: the next B-307 batch (15 watches past deadline, 16 due), then SA-041's rollout in a push window (HANDOFF Now; OPS_READ_TOKEN not set on 25 Dec). HARNESS-12 waits for five nights of records. Push pending; the planting takes the suite lock by day. Account b's lane: HARNESS-36, CLEAN-008, -26, -8. HARNESS-25's hook stays off until the owner's trial. Detail: HANDOFF.md Now.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {
@@ -2489,7 +2489,7 @@
       "priority": "P1",
       "scope": "planned",
       "status": "in_progress",
-      "waits_for_run": {"done_file": "/home/coder/project/paper/experiment/planting.done", "look_at": "2026-12-25 07:30"},
+      "waits_for_run": {"done_file": "/home/coder/project/paper/experiment/planting.done", "look_at": "2026-12-26 07:30"},
       "origin": "Owner's chat, 21 Dec 2026: the paper first, one order for both accounts (manual session).",
       "depends_on": [
         "PAPER-2"
@@ -8093,6 +8093,7 @@
     {"date": "2026-12-25", "event": "HARNESS-12 (autopilot 1225-0250-p5, Sonnet 5.6, light): autopilot.sh records and shadow_report built, uncommitted; decide 33, harness12 13, harness34 19 passed; Opus check: no change to what the runner does; fix 1 done, findings 2-6 and the whole suite open; handed over at the context budget."},
     {"date": "2026-12-25", "event": "HARNESS-12 (autopilot 1225-0308-p6, Sonnet 5.6, light): the first check's findings and three of a second Opus check's fixed, each with a test; decide 33, harness12 22, harness34 19 passed; uncommitted; whole suite and a new check owed; handed over at the context budget."},
     {"date": "2026-12-25", "event": "FIX-072 done (autopilot 1225-0518-p8, Sonnet 5.6, light): a guest review with no forecast logs INFO, not ERROR; a managed stock still logs ERROR. Watch FIX-072-W1."},
-    {"date": "2026-12-25", "event": "B-307 batch (autopilot 1225-0611-p9, Sonnet 5.6, light, records only): FIX-020-W1, FIX-037-W1, FIX-053-W1, FIX-057-W1, FIX-058-W1, SA-033-W1, SA-034-W1 and SA-040-W1 passed; TOKEN-1-E1 to 15 Jan and TOKEN-2-W1 to 8 Jan; 67 watches open, 15 past deadline."}
+    {"date": "2026-12-25", "event": "B-307 batch (autopilot 1225-0611-p9, Sonnet 5.6, light, records only): FIX-020-W1, FIX-037-W1, FIX-053-W1, FIX-057-W1, FIX-058-W1, SA-033-W1, SA-034-W1 and SA-040-W1 passed; TOKEN-1-E1 to 15 Jan and TOKEN-2-W1 to 8 Jan; 67 watches open, 15 past deadline."},
+    {"date": "2026-12-25", "event": "PAPER-3 looked at 07:30 (autopilot 1225-0611-p9): planting alive, main run 7 of 60 survivors in 15 attempts; next look 26 Dec 07:30."}
   ]
 }

@@ -22,6 +22,7 @@
   [077](evidence/FIX-077-resume.md) (`68795c5d`; B-364),
   [078](evidence/FIX-078-resume.md) (`7f3e8850`; B-366).
   **Owed, in that order from 25 Dec 20:30:** proof, guards, full suite, then a fresh review of each.
+- **FIX-079 designed, not built** ([resume](evidence/FIX-079-resume.md)): next. `story/FIX-079` stands on `story/FIX-075`.
 - **Seven stories promoted** (25 Dec, the owner: "check if they can be used now"): PR-025, 024, 021, 026, 023, 022, SA-028, in that
   order, after the money fixes. Each only records or measures (`scope_note`); a switch-on keeps its rule.
 - **HARNESS-12 built and pushed** (25 Dec, light; [receipt](evidence/HARNESS-12.md)): the runner records what it does

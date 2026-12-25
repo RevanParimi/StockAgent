@@ -49,3 +49,12 @@ median $3.03, mean $3.13, median 5.46M tokens, median first context 35.9K. HARNE
 - **`HARNESS-22-W1`** (deadline 31 Dec): the first live checks, read for misses and cost.
 
 ## Observed
+
+**25 Dec 2026, `HARNESS-22-W1` passed** (autopilot `1225-1107-p18`, Sonnet 5.6; read-only on the build box).
+Since the first start after the commit (19 Dec 10:57 IST), Sonnet sessions ran **67 Opus checks: 65 by
+`checker`**, 2 by the `general-purpose` fallback (both on 19 Dec). Cost at API prices (`logs/harness.db`):
+`checker` median **$1.92**, mean $2.35, median 1.74M tokens, first context 15.7K; first checks alone (48, no
+re-checks) median $2.10, mean $2.57. Before: median $3.03, so 37% lower (31% for first checks). The count
+includes account b's lane sessions, and the model moved from 5.5 to 5.6 (same prices). **Misses:** none found:
+no BACKLOG entry from B-308 on, failed watch or history event since 19 Dec names a fault a later review,
+watch or production failure added to a change a `checker` had passed. A fault not yet seen would not show.

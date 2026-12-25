@@ -502,16 +502,6 @@ watches:
     deadline: 2027-01-25
     action: "STATE pending_production_checks, row PR-014-R2, has the command and the pass rule."
 
-  - id: PR-038-R1
-    story: PR-038
-    title: "The entry band's 30-session test"
-    check: manual_confirmation
-    needs: read
-    since: 2026-11-18
-    due: 2026-12-22
-    deadline: 2027-01-05
-    action: "STATE pending_production_checks, row PR-038-R1, has the command and the pass rule."
-
 
 
   - id: PR-007-E1
@@ -567,16 +557,6 @@ watches:
     due: 2026-12-04
     deadline: 2027-01-15
     action: "Guide 12-W. STATE pending_production_checks, row TOKEN-1-E1, has the address and the pass rule."
-
-  - id: TOKEN-2-W1
-    story: TOKEN-2
-    title: "A phase under the context budget re-reads 25-35% fewer tokens, with first-try acceptance not down"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-05
-    due: 2026-12-07
-    deadline: 2027-01-08
-    action: "STATE pending_production_checks, row TOKEN-2-W1, has the command and the pass rule."
 
   - id: FIX-044-W1
     story: FIX-044
@@ -669,16 +649,6 @@ watches:
     due: 2027-01-05
     deadline: 2027-01-19
     action: "STATE pending_production_checks, row HARNESS-17-W1, has the command and the pass rule."
-
-  - id: HARNESS-22-W1
-    story: HARNESS-22
-    title: "The checker agent's live checks miss nothing and cost less than the old check"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-19
-    due: 2026-12-21
-    deadline: 2026-12-31
-    action: "STATE pending_production_checks, row HARNESS-22-W1, has the command and the pass rule."
 
   - id: FRESH-1-W1
     story: FRESH-1

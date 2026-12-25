@@ -6033,8 +6033,9 @@ learning to `observe`. SA-023 puts learned lessons on measurable probation.
   (section 8): a shelf of 45, 6 a sector, 45 deep dives a week with 15 kept
   for new companies, and the 0.55 floor where it was. **Planned:** its
   deploy, then one discovery run at the owner's word so the shelf fills that
-  week. PR-038 tests whether an idea that has risen past its
-  band should still be bought. PR-039's report (section 8) says where the
+  week. PR-038 tested whether an idea that has risen past its
+  band should still be bought and found no benefit (25 Dec): the band's
+  top stays at 2%. PR-039's report (section 8) says where the
   funnel lost the stocks that rose, and where it kept the book out of those
   that fell. Whether the screen's cut chooses is graded forward by
   `scripts/screen_cut.py` (section 8). **Planned:** its first run on
@@ -6243,7 +6244,7 @@ section 10) are part of the current design.
 | [PR-035](planning/PI-2026-09/stories/PR-035.md) | Read why the buy list offered 2 of 20 ideas, and what 25 to 30 holdings need | Done | 6 Portfolio; 8 Discovery | None |
 | [PR-036](planning/PI-2026-09/stories/PR-036.md) | ₹1 crore of paper capital, 25 positions aimed for, 30 at most | Done | 1 Production state; 6 Portfolio | PR-035 |
 | [PR-037](planning/PI-2026-09/stories/PR-037.md) | Enough analysed ideas to hold 25 to 30 stocks | Open | 8 Discovery | PR-035, PR-036 |
-| [PR-038](planning/PI-2026-09/stories/PR-038.md) | A stock is not refused for having risen since its analysis | Open | 6 Portfolio | PR-035 |
+| [PR-038](planning/PI-2026-09/stories/PR-038.md) | A stock is not refused for having risen since its analysis | Done | 6 Portfolio | PR-035 |
 | [PR-039](planning/PI-2026-09/stories/PR-039.md) | Where the funnel lost the stocks that rose | Done | 7 Marksheets; 8 Discovery | None |
 | [PR-040](planning/PI-2026-09/stories/PR-040.md) | Members see three screens and load no operator code | Done | 10 Interface | PR-001 |
 | [PR-041](planning/PI-2026-09/stories/PR-041.md) | Grade the screen's cut forward before it is widened | Done | 8 Discovery | None |

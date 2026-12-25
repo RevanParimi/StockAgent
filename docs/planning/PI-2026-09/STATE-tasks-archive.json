@@ -3303,6 +3303,13 @@
       "fields": {
         "sequencing_note": "Done 25 Dec (agent-harness 2e11319): the runner shows the estimate from its next start. No spending limit (owner, 22 Dec)."
       }
+    },
+    {
+      "id": "PR-038",
+      "moved": "2026-12-25",
+      "fields": {
+        "sequencing_note": "After PR-015. Promotes BACKLOG B-3 at the owner's word of 17 Nov ('companies have raised and we sitting here'). Measure first on the paper lane, with the rule predeclared; 'no benefit' closes it. Profit-path step: invest. PR-035's read (18 Nov): the entry band was not the door that kept the most money in cash (Rs 1,96,260, against Rs 7,86,379 for 'dived after the session's close'), so the order stands."
+      }
     }
   ]
 }

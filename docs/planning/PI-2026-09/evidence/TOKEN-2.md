@@ -105,3 +105,15 @@ gave one message.
 - `autopilot/tests/test_token2.py` `6716778c8150ebd8`
 - `autopilot/tests/test_box_events.py` `edfbe7585d1bef4f`
 - Backups from before the change: `autopilot/backups/*.bak-20261205`.
+
+## Measured
+
+**25 Dec 2026, `TOKEN-2-W1` passed** (autopilot `1225-1107-p18`; read-only). `token_report.py --since
+"2026-12-05 11:58"`: 314 phases, median re-read per phase **12.9M** counted as the card counted (12.8M read
+earlier on 25 Dec) against the pass line of 30M; once per model call 5.7M (against 19.4M for the 3 Dec phases
+and 7.7M before the budget, both from the card). 200 handovers asked; the runner's log sums 1,986M re-read
+over 324 phases, about 20M per story finished since (99, light ones included). **First-try acceptance:** 27
+fresh reviews of stories since 5 Dec 11:58 ended accepted at their first verdict, none with changes requested
+(three had a session cut off before its verdict); from 14 Nov to then one had (PR-005, 19 Nov). Later
+changes count in these figures (model, effort, resume files, packets), so they do not say what the budget
+alone saved.

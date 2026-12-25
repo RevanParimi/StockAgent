@@ -7,6 +7,12 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 25 Dec 2026, to make room (HARNESS-8 was accepted earlier that day)
+
+- **HARNESS-8 done** (25 Dec, light; [receipt](evidence/HARNESS-8.md)): the runner shows each story's estimate before
+  its phase, **from its next start**. No spending limit. [HARNESS-36](evidence/HARNESS-36.md) stage 1 is yours to start,
+  after the paper.
+
 ## Moved 25 Dec 2026, to make room (CLEAN-008 was accepted earlier that day)
 
 - **CLEAN-008 done** (25 Dec, light; [receipt](evidence/CLEAN-008.md)): `autopilot.sh tidy` names what is new since the

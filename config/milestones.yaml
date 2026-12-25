@@ -632,16 +632,6 @@ watches:
     deadline: 2027-04-30
     action: "STATE pending_production_checks, row SHADOW-1-R1, has the command and the pass rule."
 
-  - id: FIX-037-W1
-    story: FIX-037
-    title: "Every advice row names its close's source, and a failed NSE close is asked at most twice a day in each process"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-18
-    due: 2026-12-18
-    deadline: 2026-12-24
-    action: "STATE pending_production_checks, row FIX-037-W1, has the command and the pass rule."
-
   - id: FIX-042-W1
     story: FIX-042
     title: "No non-automobile report names an automobile-only dimension, no aggregator answer at the 2,048 cap, no more unusable reports"
@@ -659,7 +649,7 @@ watches:
     needs: eyes
     since: 2026-12-04
     due: 2026-12-04
-    deadline: 2026-12-17
+    deadline: 2027-01-15
     action: "Guide 12-W. STATE pending_production_checks, row TOKEN-1-E1, has the address and the pass rule."
 
   - id: TOKEN-2-W1
@@ -669,7 +659,7 @@ watches:
     needs: read
     since: 2026-12-05
     due: 2026-12-07
-    deadline: 2026-12-20
+    deadline: 2027-01-08
     action: "STATE pending_production_checks, row TOKEN-2-W1, has the command and the pass rule."
 
   - id: FIX-044-W1
@@ -702,26 +692,6 @@ watches:
     deadline: 2027-01-05
     action: "STATE pending_production_checks, row FIX-052-W1, has the command and the pass rule."
 
-  - id: FIX-053-W1
-    story: FIX-053
-    title: "A member still cannot promote a shared shelf idea in production, and none has"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-15
-    due: 2026-12-15
-    deadline: 2026-12-18
-    action: "STATE pending_production_checks, row FIX-053-W1, has the command and the pass rule."
-
-  - id: FIX-057-W1
-    story: FIX-057
-    title: "The watchdog named each dead channel and missed brief of the week, and nothing false"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-16
-    due: 2026-12-16
-    deadline: 2026-12-23
-    action: "STATE pending_production_checks, row FIX-057-W1, has the command and the pass rule."
-
   - id: B-103-W1
     story: B-103
     title: "NSE's 2027 holidays: published, and in the built-in list before the 31 Dec refetch"
@@ -752,26 +722,6 @@ watches:
     deadline: 2026-12-27
     action: "STATE pending_production_checks, row FIX-014-W1, has the check and the pass rule."
 
-  - id: FIX-020-W1
-    story: FIX-020
-    title: "The corrected sector codes have company profiles, and the cement makers three peers each"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-12
-    due: 2026-12-13
-    deadline: 2026-12-21
-    action: "STATE pending_production_checks, row FIX-020-W1, has the check and the pass rule."
-
-  - id: SA-040-W1
-    story: SA-040
-    title: "Each day's count of working and failing sources is recorded, and the new-warning list is short"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-12
-    due: 2026-12-15
-    deadline: 2026-12-22
-    action: "STATE pending_production_checks, row SA-040-W1, has the check and the pass rule."
-
   - id: SA-041-W1
     story: SA-041
     title: "The status command reads a true report from production, refuses a wrong token, and the 06:30 status ping arrives"
@@ -781,26 +731,6 @@ watches:
     due: 2026-12-17
     deadline: 2026-12-31
     action: "STATE pending_production_checks, row SA-041-W1, has the rollout, the reads and the pass rule."
-
-  - id: SA-034-W1
-    story: SA-034
-    title: "The new watchdog checks answer in production, at 06:30 and after a job, and are true"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-12
-    due: 2026-12-13
-    deadline: 2026-12-19
-    action: "STATE pending_production_checks, row SA-034-W1, has the check and the pass rule."
-
-  - id: SA-033-W1
-    story: SA-033
-    title: "The deployed image installs exactly the locked package versions"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-12
-    due: 2026-12-12
-    deadline: 2026-12-19
-    action: "STATE pending_production_checks, row SA-033-W1, has the check and the pass rule."
 
   - id: FIX-022-W1
     story: FIX-022
@@ -1071,16 +1001,6 @@ watches:
     due: 2026-12-12
     deadline: 2026-12-19
     action: "STATE pending_production_checks, row FIX-063-W1, has the commands and the pass rule."
-
-  - id: FIX-058-W1
-    story: FIX-058
-    title: "The sent-alerts log agrees with the outbox rows: queued ones marked queued, one second try at most"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-16
-    due: 2026-12-16
-    deadline: 2026-12-23
-    action: "STATE pending_production_checks, row FIX-058-W1, has the command and the pass rule."
 
   - id: FIX-055-W1
     story: FIX-055

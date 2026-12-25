@@ -2,6 +2,8 @@
 
 ## Now
 
+- **8 watches read and passed** (25 Dec, B-307; each receipt's 'Production'): FIX-020, -037, -053, -057, -058,
+  SA-033, -034, -040. 67 open; the rest past their deadline wait for another B-307 batch.
 - **FIX-072 done** (25 Dec, light; [receipt](evidence/FIX-072.md)): a guest book's review of a stock with no forecast yet
   logs INFO, so once deployed (push pending) it no longer reaches the evening triage. Watch `FIX-072-W1` (28 Dec on).
 - **PR-032 done: industry lenses on in the code** (24 Dec 23:19, light; [receipt](evidence/PR-032-implementation.md), "Switched on"),

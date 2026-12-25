@@ -87,3 +87,9 @@ deadlock or recursion with 9 threads on a temporary database. Seven low findings
 
 `SA-040-W1`, from Tue 15 Dec (STATE `pending_production_checks`): a trading day has source rows,
 and the list of new signatures is short and clean. Rollback: `ops.source_health_enabled: false`.
+
+## Production: SA-040-W1 passed (2026-12-25 06:17 IST)
+
+Read by autopilot 1225-0611-p9 (read-only, CLAUDE.md section 9), at the owner's standing word.
+
+Source rows for 22 to 24 Dec: yfinance and openrouter ok in the hundreds, no source all-fail. New warning signatures: 20 on the deploy day, 1 to 7 a day after; no email address, URL path, token or id in any of the 271 stored.

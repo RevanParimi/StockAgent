@@ -166,3 +166,9 @@ verification `pending_deployment` (the runner's next push in a job-free window, 
 first). The owner's optional choice stays open: refusing a trade priced on Yahoo alone is a rule
 only the owner can ask for (recommended no; silence keeps today's trading). Follow-up:
 `FIX-037-W1`.
+
+## Production: FIX-037-W1 passed (2026-12-25 06:17 IST)
+
+Read by autopilot 1225-0611-p9 (read-only, CLAUDE.md section 9), at the owner's standing word.
+
+Default ledger, 14 review days from 4 Dec, 386 advice rows: close_source agree 385, nse 1, none empty. 29 "NSE gave no close" lines: highest ask 2, at most 2 a ticker a day.

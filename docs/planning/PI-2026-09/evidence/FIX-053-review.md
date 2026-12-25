@@ -124,3 +124,9 @@ suite on that commit).
 revision contains `576409a`; (b) an anonymous `GET /discovery/shelf` answers 401 (sign-in still
 required); (c) `shelf_events.jsonl` holds no `promoted` event whose caller is a member since the
 deploy. Pass: (a), (b) and (c). Fail: a FIX card.
+
+## Production: FIX-053-W1 passed (2026-12-25 06:17 IST)
+
+Read by autopilot 1225-0611-p9 (read-only, CLAUDE.md section 9), at the owner's standing word.
+
+Deployed faf433b contains 576409a; anonymous GET /discovery/shelf answers 401; shelf_events.jsonl has no promoted event since 8 Dec.

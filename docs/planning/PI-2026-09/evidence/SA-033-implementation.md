@@ -71,3 +71,9 @@ installs `requirements.txt` alone again. To upgrade a package, follow the lock's
 After the deploy that carries SA-033, read-only: (a) its build log shows the pinned digest and
 `pip install --no-cache-dir -r requirements.txt -c requirements.lock`; (b) the container's `pip freeze --all`, without `pip`,
 `setuptools` and `wheel`, equals the lock's lines without the Windows one. Fail: a FIX card.
+
+## Production: SA-033-W1 passed (2026-12-25 06:17 IST)
+
+Read by autopilot 1225-0611-p9 (read-only, CLAUDE.md section 9), at the owner's standing word.
+
+Build log of the live deploy: FROM python:3.11-slim at the digest the Dockerfile names, pip install -r requirements.txt -c requirements.lock; pip freeze (70 packages) equals the lock file.

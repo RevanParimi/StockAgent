@@ -191,3 +191,9 @@ log writes wait a few seconds for it.
   `services/scheduler/python/job_runs.py`, `tests/conftest.py`,
   `tests/unit/ops/test_watchdog_after_job_sa034.py` (new), `tests/unit/test_job_runs_sa036.py`,
   `tests/unit/test_witness_sa042.py`, `docs/TECHNICAL_DESIGN.md`, the architecture map and the records.
+
+## Production: SA-034-W1 passed (2026-12-25 06:17 IST)
+
+Read by autopilot 1225-0611-p9 (read-only, CLAUDE.md section 9), at the owner's standing word.
+
+The nine named watches are present and satisfied; new_kinds_of_warning is pending on thesis_reviewer, which did log warnings. 24 Dec 17:45 console line "after ipo_refresh_pm: 4 checked"; no "checks after" or "no channel took" line. The one after-job alert followed by a next-morning alert (21 to 22 Dec) was followed because a new part (core.delivery.outbox) appeared, and it restated the current list; nothing was told again for itself.

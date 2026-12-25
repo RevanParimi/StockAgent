@@ -4,6 +4,9 @@ Older handoff entries, moved word for word from [HANDOFF.md](HANDOFF.md): nothin
 rewritten or dropped, so what they say was true on their date and may not be now. Read this file
 only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 
+- **HARNESS-31 is in** (24 Dec; [receipt](evidence/HARNESS-31.md)): `autopilot.sh suite start|result` tests a commit in a
+  clean copy. The runner has this code since 24 Dec 22:25, so a suite may start at night too; `suite status` before a test.
+
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 

@@ -2188,7 +2188,7 @@
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py"
    ],
-   "lines": 1767,
+   "lines": 1805,
    "owner": "M5.7",
    "path": "core/portfolio/results.py"
   },
@@ -12344,7 +12344,7 @@
   ]
  },
  "stamp": {
-  "commit": "456ddb3c56b2637d8145f02fbcd22359feef1f62",
+  "commit": "9713392c5972c3a39ea2d0712a89e8c0dae563fb",
   "uncommitted_code": true
  },
  "stores": [

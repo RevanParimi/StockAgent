@@ -3557,6 +3557,16 @@ the caller's own rows. A run on a weekday covers the week before, so a
 mid-week run never stores half a week. A stored week is never rewritten, and a
 week whose sessions are not over is never stored.
 
+A day's review runs on the next trading day, so the week's last session
+reaches the ledger after the Sunday row is stored. The next week's row counts
+it: the trades dated in the week before and recorded after that row's
+`computed_at` (in "This week", "Why we sold" and the holding period), and "this
+week" of "You vs the Nifty" runs from that row's `valuation_date`. Each closed
+trade is so counted as a week's once. Example: a stop sells at Friday's close,
+booked on Monday at 16:30: it is not in Friday's week's row, and is in the next
+one's. A trade the row had already seen, a hand sale on that Friday, is not
+counted again. With no row for the week before, nothing is carried over.
+
 | Line | Definition |
 |---|---|
 | Closed trades | Round trips from `transactions.jsonl`. A position counts once, when its last share is sold, with every sale of it (TRIMs included): realized P/L over the cost of the shares sold. Count, win rate, average win, average loss and expectancy (the mean result per trade), this week and since the start, before costs. A sale with no recorded cost is counted as unknown, never guessed. |

@@ -600,3 +600,10 @@ issue of 13 Oct 2026. **Trigger:** the first managed stock stopped at stage `pri
 or split.** The chat's forecast tool (`ui_data.py::_chat_tool_rl_prediction`), the eval harness's price-band count
 (`rl/eval/harness.py::_match_records`) and the option max-pain figure in the review's prompt (`daily_review.py`). None decides a trade.
 `forecast_basis.rows_on` is the one conversion to use. **Trigger:** a managed stock with a bonus or split inside its forecast.
+
+**B-368 · low · holdings · 25 Dec 2026 (FIX-080, by reading the code): a close from before a bonus or split the book already counts
+is set against the new shares.** A held stock that has not traded since its ex-date is priced at its last close, in the old shares, while
+the sync has booked the new count: a 1:1 bonus then shows the position at twice its worth, and a hand sale credits that. The evening
+review is not reached (the stale-close gate stops it). FIX-079 left it to FIX-080; not built there, since the price would have to be
+divided by the ratios booked after its day in the Portfolio screen, "Every buy", the first performance figure, the Sunday review and the
+hand sale (`portfolio_api.py`, `weekly.py`). **Trigger:** a held stock with no trade on or after the ex-date of its bonus or split.

@@ -44,7 +44,7 @@ from backend.shared.data.stores.analysis_logger import log_analysis
 from backend.shared.data.stores.api_usage import log_run_api_usage, snapshot_usage
 from backend.shared.pipeline.no_analysis import (
     AnalysisUnavailable, UnlistedSymbol, scored_nothing, why_nothing)
-from backend.shared.pipeline.signal_aggregator import SignalAggregator
+from backend.shared.pipeline.signal_aggregator import AGGREGATION_FAILED, SignalAggregator
 
 logger = logging.getLogger(__name__)
 
@@ -106,6 +106,9 @@ class BaseSectorOrchestrator(ABC):
         # PR-017: the run's data bundle, read by the deep dive's bare judge.
         # Reset per run.
         self._last_bundle = None
+        # PR-025: the stock that bundle describes, for `replay_inputs`; set
+        # with the bundle and read only beside it.
+        self._last_query: StockQuery | None = None
 
     # ------------------------------------------------------------------
     # Public API
@@ -304,6 +307,55 @@ class BaseSectorOrchestrator(ABC):
                 report.verdict, report.final_score,
             )
             return report
+
+    def replay_inputs(self) -> dict | None:
+        """PR-025: what the run just finished read, so the same analysis can be
+        asked again: the stock, the data bundle itself (not fetched again), the
+        sector question and the aggregator's weights. None when the run built no
+        bundle."""
+        if self._last_bundle is None or self._last_query is None:
+            return None
+        weights = self._aggregator_weights
+        return {"query": self._last_query, "bundle": self._last_bundle,
+                "question": self._sector_question,
+                "weights": dict(weights) if weights else None}
+
+    def repeat_analysis(self, inputs: dict) -> FinalReport:
+        """PR-025: the same analysis asked a second time, on `replay_inputs`:
+        one analyst call and one aggregator call, as a run makes.
+
+        Its answer is measured, never used: no score history, analysis log, run
+        summary, data health, gate record, failure count or verdict-shadow row
+        is written (the shelf reads that last file back to decide what may be
+        bought). The two calls are logged like any call, so their cost is seen.
+
+        Raises AnalysisUnavailable when the analyst scores nothing, ValueError
+        when the aggregator's answer cannot be read."""
+        query = inputs["query"]
+        run_id = str(uuid.uuid4())[:8]
+        with run_context(run_id, query.ticker), because("measure:second_run"):
+            from backend.shared.pipeline.unified_analyst import UnifiedAnalyst
+            analyst = UnifiedAnalyst()
+            question = inputs.get("question")
+            asked = {"sector_question": question} if question else {}
+            outputs = analyst.run(query, inputs["bundle"], self.SECTOR_NAME,
+                                  run_id=run_id, **asked)
+            if scored_nothing(outputs):
+                raise AnalysisUnavailable(
+                    query.ticker, self.SECTOR_NAME,
+                    why_nothing(outputs, analyst._last_failure), run_id=run_id)
+            report = self._aggregator.run(
+                ticker=query.ticker,
+                company_name=query.company_name,
+                agent_outputs=outputs,
+                learned_weights=inputs.get("weights"),
+                run_id=run_id,
+                sector=self.SECTOR_NAME,
+                record_shadow=False,
+            )
+        if str(report.investment_thesis).startswith(AGGREGATION_FAILED):
+            raise ValueError("the second aggregation answer could not be read")
+        return report
 
     def _no_analysis(
         self,
@@ -682,6 +734,7 @@ class BaseSectorOrchestrator(ABC):
         # PR-017: the evidence this run read, for the deep dive's bare judge
         # (core/discovery/bare_judge.py); reset at the start of every run.
         self._last_bundle = bundle
+        self._last_query = query
         logger.info(
             "[%s] unified bundle: api_calls=%s real_data=%s",
             self.SECTOR_NAME, bundle.api_calls_made, bundle.has_real_data,

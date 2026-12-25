@@ -375,7 +375,7 @@ evidence.
 | `data/portfolio/<user>/` | PortfolioStore: holdings/cash, advice and transaction JSONL, value history, dated digests, briefs and weekly reviews, `weekly_scorecard.jsonl` (one results row per ISO week, written once; section 7), `executable_prices.jsonl` (each autopilot trade's two real opens, one row per transaction, written once; section 7) and `exit_shadow.jsonl` (both exit rules' verdicts, one row per holding per review day, written once; section 6) and `cases/<SYMBOL>.jsonl` (each holding's investment case, every version appended, never edited; section 6). The nightly auditor's `advice_outcomes.jsonl` and `size_grades.jsonl` (each graded idea and holding against the index of companies its size, written once; section 7) sit beside them. `explanations.jsonl` holds each trade's and review's plain words (section 6), beside the audit text. |
 | `data/portfolio/<user>/guest_book.json` | The marker of a guest book (section 6): its existence alone makes the account's portfolio one. Written once by `scripts/ops/open_guest_book.py`; inside, for people, the time it was opened, its capital and the baseline (session, Nifty 50 and Sensex closes). |
 | `data/guest/` (`portfolio.guest_data_dir`) | What the product learns about stocks only a guest book holds (section 6), each laid out as the main book's: `predictions/` (its own sector and market ledgers too), `scores.db`, `events/`, and `verdict_shadow.jsonl` (each analysis's own verdict beside its band; nothing reads the guest's). The guest books' evening job writes it and only their pipeline reads it. What its trims drop goes to `data/guest/archive/predictions/` and, for cold lessons, `data/archive/guest/predictions/`. |
-| `data/discovery/` | The weekly funnel (section 8): `shelf.json`, `shelf_events.jsonl`, the dive memo `dives.json` (each stock's latest dive for 30 days), `screens/<date>_screen.json`, and two append-only records the auditor's idea lanes grade (section 7): `dives.jsonl` (every dive as issued, one run row per run) and `bare_judgements.jsonl` (the bare model's answers), and `shadow_shelves.jsonl` (the two shadow shelves recorded beside each run's additions, one row a run day, append-only; section 8). `dive_reads.jsonl` keeps what each dive that was to read the second search's excerpts read (section 4): the company section word for word, each excerpt's link, date and date source, and the search's status, cost and seconds; append-only. `corporate_actions.json` is NSE's corporate-action list for every mainboard equity since the store's first session, refreshed by the weekday 19:00 bhavcopy job and the Saturday run, which the price view converts splits and bonuses with (FIX-034; a cache: a failed read keeps it). |
+| `data/discovery/` | The weekly funnel (section 8): `shelf.json`, `shelf_events.jsonl`, the dive memo `dives.json` (each stock's latest dive for 30 days), `screens/<date>_screen.json`, and two append-only records the auditor's idea lanes grade (section 7): `dives.jsonl` (every dive as issued, one run row per run) and `bare_judgements.jsonl` (the bare model's answers), and `second_runs.jsonl` (PR-025: some analyses asked twice on the same evidence, both answers; nothing decides by it), and `shadow_shelves.jsonl` (the two shadow shelves recorded beside each run's additions, one row a run day, append-only; section 8). `dive_reads.jsonl` keeps what each dive that was to read the second search's excerpts read (section 4): the company section word for word, each excerpt's link, date and date source, and the search's status, cost and seconds; append-only. `corporate_actions.json` is NSE's corporate-action list for every mainboard equity since the store's first session, refreshed by the weekday 19:00 bhavcopy job and the Saturday run, which the price view converts splits and bonuses with (FIX-034; a cache: a failed read keeps it). |
 | `data/ipo/` | Historical issue facts and captured demand snapshots; reports derive from these records. |
 | `data/market_cache/ipo.json` and EOD parquet | Cached IPO information and exchange price history; date, source and stale state matter. |
 | `data/market_cache/size_yard/` | The auditor's size yardstick (section 7): `members.json`, NSE's NIFTY 100, MIDCAP 150 and SMALLCAP 250 lists with the day read (read again after a week; a short answer keeps the lists before), and `closes.json`, the four size indices' closes by session (past closes never change, so it only grows). A cache: the size rows keep their own bucket and closes. |
@@ -3826,6 +3826,21 @@ or more. The weekly run, in order:
    one included; answers go to `bare_judgements.jsonl`, and the run's summary
    says how many were asked (`bare_judge`). Both are graded in section 7,
    "Every deep dive graded".
+   **The second run** (`core/discovery/second_run.py`, PR-025 step 1) comes
+   last, after the paper reviews: some dives' analyses are asked again on the
+   identical data bundle, one analyst and one aggregator call each, and both
+   answers go to `second_runs.jsonl` (reference `second:<dive date>|<symbol>`:
+   conviction, verdict, the model's own verdict, and whether the shelf would
+   take it). A dive the decision gate abstained on is not repeated; the rest
+   are drawn by their reference, not their rank. At most
+   `discovery.second_run_max_per_week` (20) in any 7 days, a failed one
+   included, no new one after `second_run_max_minutes` (20), and none from
+   `second_run_days` (14) after the first. Nothing reads the second answer: it
+   writes no score history, analysis log, gate record or verdict-shadow row,
+   and a failed repeat leaves the first answer standing and is counted. The
+   finding (`summarise`, the line written before any answer): under 30 pairs,
+   too few to judge; a second-run rule is not needed when the shelf's answer
+   differs for under 5% of pairs and the conviction by under 0.05 on average.
    A managed stock takes no dive unless the autopilot sold it. A stock the
    autopilot sold leaves the managed list once no portfolio holds it and no
    user's own watchlist lists it (section 6); one that stays managed, an

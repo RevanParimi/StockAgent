@@ -159,7 +159,7 @@ works the windows out from the app's job timetable, so a moved job moves them. A
 | Day | Push |
 |---|---|
 | Monday to Friday | 00:10-05:45, 09:05-11:20, 12:05-14:20, 20:10-22:20 |
-| Saturday | 00:10-05:45, 08:05-09:20, 14:10-17:05, 20:10-22:20 |
+| Saturday | 00:10-05:45, 08:05-09:20, 14:30-17:05, 20:10-22:20 |
 | Sunday | 00:10-05:45, 08:05-17:05, 20:10-22:20 |
 | Monday, besides | not 02:50-03:40 (the ledger cleanup) |
 | The 1st of the month | only from 12:05 (the scorecard and the monthly forecast) |

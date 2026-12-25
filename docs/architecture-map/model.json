@@ -494,6 +494,7 @@
     "core/discovery/ipo_tracker.py",
     "core/discovery/paper_lane.py",
     "core/discovery/screen.py",
+    "core/discovery/second_run.py",
     "core/discovery/sector_naming.py",
     "core/discovery/shadow_shelves.py",
     "core/discovery/shelf.py",
@@ -505,7 +506,7 @@
     "services/data/fetchers/surveillance.py",
     "src/backend/shared/schemas/discovery.py"
    ],
-   "lines": 362,
+   "lines": 378,
    "owner": "M6.1",
    "path": "core/discovery/__init__.py"
   },
@@ -558,9 +559,10 @@
     "services/data/stores/eod_store.py",
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/pipeline/no_analysis.py",
+    "src/backend/shared/pipeline/signal_aggregator.py",
     "src/backend/shared/schemas/discovery.py"
    ],
-   "lines": 316,
+   "lines": 338,
    "owner": "M6.3",
    "path": "core/discovery/deep_dive.py"
   },
@@ -650,6 +652,16 @@
    "lines": 195,
    "owner": "M6.2",
    "path": "core/discovery/screen.py"
+  },
+  {
+   "imports": [
+    "core/config/settings/__init__.py",
+    "core/discovery/shelf.py",
+    "src/backend/shared/config/settings/loader.py"
+   ],
+   "lines": 198,
+   "owner": "M11.4",
+   "path": "core/discovery/second_run.py"
   },
   {
    "imports": [
@@ -4194,7 +4206,7 @@
     "src/backend/shared/prompts/orchestrator.py",
     "src/backend/shared/schemas/pipeline.py"
    ],
-   "lines": 862,
+   "lines": 915,
    "owner": "M3.1",
    "path": "src/backend/shared/pipeline/base_orchestrator.py"
   },
@@ -4227,7 +4239,7 @@
     "src/backend/shared/prompts/signal_aggregator.py",
     "src/backend/shared/schemas/pipeline.py"
    ],
-   "lines": 364,
+   "lines": 372,
    "owner": "M3.3",
    "path": "src/backend/shared/pipeline/signal_aggregator.py"
   },
@@ -6075,7 +6087,7 @@
         },
         {
          "children": [],
-         "text": "discovery/                        screens/, shelf.json, dives.json, dives.jsonl,\ndive_reads.jsonl, shelf_events.jsonl, bare_judgements.jsonl"
+         "text": "discovery/                        screens/, shelf.json, dives.json, dives.jsonl,\ndive_reads.jsonl, shelf_events.jsonl, bare_judgements.jsonl, second_runs.jsonl"
         },
         {
          "children": [],
@@ -10883,6 +10895,7 @@
       "src/backend/shared/pipeline/verdict_shadow.py::log_verdict_shadow",
       "services/data/fetchers/search_shadow.py::submit_shadow",
       "core/discovery/bare_judge.py::judge",
+      "core/discovery/second_run.py::measure",
       "core/discovery/shadow_shelves.py::record_run",
       "core/discovery/shadow_shelves.py::read"
      ],
@@ -10890,18 +10903,24 @@
       "discovery.bare_judge_enabled",
       "discovery.bare_judge_max_per_week",
       "discovery.shadow_shelves",
+      "discovery.second_run_enabled",
       "search_shadow.enabled"
      ],
      "files": [
       "src/backend/shared/pipeline/verdict_shadow.py",
       "services/data/fetchers/search_shadow.py",
       "core/discovery/bare_judge.py",
+      "core/discovery/second_run.py",
       "core/discovery/shadow_shelves.py"
      ],
      "id": "M11.4",
      "logic": [
       {
        "children": [
+        {
+         "children": [],
+         "text": "second run ............ some dive analyses asked again on the same evidence (14 days)"
+        },
         {
          "children": [],
          "text": "verdict shadow ........ the model's verdict vs the composite band (every analysis)\n(the buy doors read it for ideas shelved before the model's verdict was kept)"
@@ -10947,6 +10966,7 @@
      "name": "Shadows",
      "python_files": [
       "core/discovery/bare_judge.py",
+      "core/discovery/second_run.py",
       "core/discovery/shadow_shelves.py",
       "services/data/fetchers/search_shadow.py",
       "src/backend/shared/pipeline/verdict_shadow.py"
@@ -12348,7 +12368,7 @@
   ]
  },
  "stamp": {
-  "commit": "5a23f509451a2ca9a6c8c1fcfd10e025c125965d",
+  "commit": "448c52171078d4664819322aabb5b172efa2c977",
   "uncommitted_code": true
  },
  "stores": [
@@ -12628,6 +12648,18 @@
    "path": "data/discovery/bare_judgements.jsonl",
    "readers": [
     "M11.1"
+   ],
+   "writers": [
+    "M11.4"
+   ]
+  },
+  {
+   "holds": "some analyses asked twice on one bundle, both answers",
+   "id": "S.secondruns",
+   "name": "Second runs",
+   "path": "data/discovery/second_runs.jsonl",
+   "readers": [
+    "M11.4"
    ],
    "writers": [
     "M11.4"
@@ -13320,6 +13352,12 @@
    "default_source": "config.yaml",
    "env": null,
    "key": "discovery.redive_after_days"
+  },
+  {
+   "default": true,
+   "default_source": "config.yaml",
+   "env": null,
+   "key": "discovery.second_run_enabled"
   },
   {
    "default": 0.5,

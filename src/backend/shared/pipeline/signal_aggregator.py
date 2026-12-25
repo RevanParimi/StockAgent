@@ -34,6 +34,9 @@ logger = logging.getLogger(__name__)
 # Minimum score difference between two agents to flag a conflict
 CONFLICT_THRESHOLD = 0.30
 
+# How the thesis of a report begins when the model's answer could not be read.
+AGGREGATION_FAILED = "Aggregation failed:"
+
 
 def extract_valuation_fields(agent_outputs: dict[str, AgentOutput]) -> dict:
     """
@@ -105,6 +108,7 @@ class SignalAggregator:
         learned_weights: dict[str, float] | None = None,
         run_id: str = "",
         sector: str = "",
+        record_shadow: bool = True,
     ) -> FinalReport:
         """
         Parameters
@@ -113,6 +117,9 @@ class SignalAggregator:
             If provided (from WeightMemory), overrides settings.AGENT_WEIGHTS for
             this run only.  Used by generate_forecast.py and daily_review.py to
             inject ticker-specific earned weights without mutating global config.
+        record_shadow : bool
+            False writes no verdict-shadow row (PR-025's second run, whose
+            answer must never be read back as the analysis's verdict).
         """
         logger.info("[SignalAggregator] Aggregating %d agent signals for %s", len(agent_outputs), ticker)
 
@@ -228,14 +235,15 @@ class SignalAggregator:
             log_verdict_shadow,
             verdict_from_composite,
         )
-        log_verdict_shadow(
-            ticker=ticker,
-            composite=composite,
-            llm_verdict=raw_llm_verdict,
-            llm_final_score=report.final_score,
-            learned_weights_used=bool(learned_weights),
-            sector=sector,
-        )
+        if record_shadow:
+            log_verdict_shadow(
+                ticker=ticker,
+                composite=composite,
+                llm_verdict=raw_llm_verdict,
+                llm_final_score=report.final_score,
+                learned_weights_used=bool(learned_weights),
+                sector=sector,
+            )
         # PR-047: the model's own verdict is kept beside the bound one, bound
         # or not, so a buy door can require both (`shelf.verdict_wait`).
         report.model_verdict = str(raw_llm_verdict or "")
@@ -358,7 +366,7 @@ class SignalAggregator:
                 final_score=0.5,
                 verdict="NEUTRAL",
                 weighted_agent_scores=weighted_scores,
-                investment_thesis=f"Aggregation failed: {exc}",
+                investment_thesis=f"{AGGREGATION_FAILED} {exc}",
                 report_date=str(date.today()),
                 agent_outputs={k: v.model_dump() for k, v in agent_outputs.items()},
             )

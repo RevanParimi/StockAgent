@@ -49,6 +49,7 @@ services/data/stores/user_store.py | delete_user | sql-delete:chat_usage | 1 | p
 services/data/stores/user_store.py | delete_user | sql-delete:users | 1 | privacy | account deletion: the deleted account's user row
 
 # -- temporary and half-written files ------------------------------------------
+scripts/docs/run_kt_checks.py | main | rmtree | 1 | temp | the copy of the tracked sources this run made to test in; its log and results are written outside it
 core/intelligence/rl/stores/ledger_propagator.py | _save_cold_store | unlink | 1 | temp | the half-written .tmp file after a failed write
 core/intelligence/rl/stores/prediction_store.py | PredictionStore._write_json | unlink | 1 | temp | the half-written .tmp file after a failed write
 core/ops/background_owner.py | manual_run | unlink | 1 | temp | the mark of a hand-started run, removed when the run ends

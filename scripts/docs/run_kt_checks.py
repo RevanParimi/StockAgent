@@ -118,6 +118,15 @@ def main() -> int:
     work = ROOT / "analysis_data/kt_20260915"
     work.mkdir(parents=True, exist_ok=True)
     checkout = Path(tempfile.mkdtemp(prefix="test_checkout_", dir=work))
+    try:
+        return run_in(checkout, work)
+    finally:
+        # CLEAN-008: the copy is for this run only; the log and results stay in work.
+        shutil.rmtree(checkout, ignore_errors=True)
+
+
+def run_in(checkout: Path, work: Path) -> int:
+    """Copy the tracked sources into checkout and run the tests there."""
     names = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode().split("\0")
     for name in names:
         if not name or name.startswith((".env", "data/", "outputs/", "logs/", "docs/")):

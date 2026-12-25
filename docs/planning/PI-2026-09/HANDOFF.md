@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-26 (FIX-074 accepted; PR-025 to finish; FIX-075 to 090 wait for checks)
+# Current handoff - 2026-12-26 (PR-025 step 1 in; FIX-075 to 090 wait for checks)
 
 ## Now
 
@@ -14,7 +14,7 @@
 - **FIX-073 and FIX-074 accepted** ([073](evidence/FIX-073-review.md), [074](evidence/FIX-074-review.md); merged as `c29acd64`, `400e3a7a`): a
   TRIM sells once for one reason; a SWITCH compares two analysis scores. Both go out with the next push. Watches `FIX-073-W1`, `FIX-074-W1`.
 - **B-314's other money fixes, FIX-075 to 090, go first. All are built**, each on `story/<ID>`; resume files:
-  [075](evidence/FIX-075-resume.md) (`c22b7ec6`; B-362),
+  [075](evidence/FIX-075-resume.md) (`6d3bafce`, half merged, **next**; B-362),
   [076](evidence/FIX-076-resume.md) (`d9504042`; B-363; live by 20 Jan),
   [077](evidence/FIX-077-resume.md) (`68795c5d`; B-364),
   [078](evidence/FIX-078-resume.md) (`7f3e8850`; B-366),
@@ -30,9 +30,8 @@
   [088](evidence/FIX-088-resume.md) (`b755d5af`, light),
   [089](evidence/FIX-089-resume.md) (`1c95d6ef`, light; B-375), [090](evidence/FIX-090-resume.md) (`6b433e89`).
   **Owed, in that order:** 075 to 090: merge main in, proof, guards and suite; then a fresh review of each but 088, 089.
-- **PR-025 step 1** on `story/PR-025` (`b9b39b48`; [resume](evidence/PR-025-resume.md)): `main` in, proof, guards, Opus
-  check pass; suite running from 26 Dec 01:16. **Next:** `suite result`, merge. Live before 2 Jan.
-- **The push of 26 Dec 01:12 was held** (`FIX-069` unproven, a records commit): test added, all prove now (B-377).
+- **PR-025 step 1 is in** (light; `8ae47ad9`; [receipt](evidence/PR-025-implementation.md)): for 14 days discovery asks up to 20
+  analyses twice and records both; nothing acts on it. Must be live before Sat 2 Jan. Watch `PR-025-W1` (3 Jan).
 - **Triage of 25 Dec, 17 causes, no new fix:** 4 new guest stocks without a forecast (FIX-072, before its deploy); 3 cut thesis
   answers and their alert (B-133); 2 of one unreadable miss analysis (B-312); 7 noise: Yahoo gave MCX no price once, and does now.
 - **Promoted 25 Dec** (yours): PR-025, 024, 021, 026, 023, 022, SA-028, after the money fixes; each only records or

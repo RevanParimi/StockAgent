@@ -1,7 +1,8 @@
 # PR-025 step 1 — do two runs agree? (implementation)
 
 Autopilot 1225-2239-p34 (code and tests) and 1225-2246-p35 (documents, map, checks, fixes), both Sonnet 5.6. Lane: **light**
-(a report; no conviction, shelf or buy changes). `story/PR-025`: `915e80f4`, then `f995fdd1`. Base: `main`. **Not yet accepted.**
+(a report; no conviction, shelf or buy changes). `story/PR-025`: `915e80f4`, `f995fdd1`, `b9b39b48`. **Step 1 accepted without a fresh-session
+review, 26 Dec 2026** (light lane), merged as `8ae47ad9`. Not deployed yet.
 
 ## What it does
 
@@ -57,3 +58,10 @@ times out (the runner also asks the live app before a push).
   failures could leave under 30 pairs): first look of `PR-025-W1` on 3 Jan. 2 to 5: B-378; the card got its cost line.
 - Full suite on `b9b39b48` in the clean copy, started 26 Dec 01:16. (The pass on `f995fdd1`, 26 Dec 01:02, was before
   the merge: 11,531 and 62.)
+
+## Accepted (26 Dec, autopilot 1226-0121-p38, Opus 5.6)
+
+- Full suite on `b9b39b48` in the clean copy: **passed, 11,558 and 62**. No code had moved on `main` since that commit, so the
+  result counts for the merge `8ae47ad9`.
+- **Not done:** nothing is deployed yet; the first repeats come with the discovery run of Sat 2 Jan. Watch `PR-025-W1`.
+- Steps 2 to 4 wait for its finding, and are built only if it says "needed".

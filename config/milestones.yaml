@@ -866,3 +866,13 @@ watches:
     due: 2027-01-15
     deadline: 2027-03-31
     action: "STATE pending_production_checks, row FIX-074-W1, has the check and the pass rule."
+
+  - id: PR-025-W1
+    story: PR-025
+    title: "Two runs of one analysis: how often the verdict flips, over the two weeks' discovery runs"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-26
+    due: 2027-01-03
+    deadline: 2027-01-31
+    action: "STATE pending_production_checks, row PR-025-W1, has the check and the pass rule."

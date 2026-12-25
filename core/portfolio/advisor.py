@@ -107,6 +107,10 @@ class AdvisorSignals(BaseModel):
     # open position names another symbol's analysis (`analysed_elsewhere`);
     # "" otherwise. Fires the bought_on_other_analysis EXIT.
     bought_on_other: str = ""
+    # FIX-075: why it is not known whether a bonus or a split went ex since the
+    # buy (`corp_actions.positions_unread`), so neither the loss nor the number
+    # of shares can be trusted; "" when it is known. Holds every verdict.
+    actions_unread: str = ""
     # FIX-055: why the newest analysis before the close does not rate this
     # holding a BUY by its band and by its own model (candidates.top_up_wait);
     # "" when it does. An ADD needs "". The default holds: signals nobody
@@ -829,6 +833,21 @@ def case_broken_fires(evidence: ExitEvidence | None, close: float) -> bool:
             and bool(case_broken_reasons(evidence, close)))
 
 
+def _left_alone(signals: AdvisorSignals, note: str) -> AdviceRecord:
+    """A HOLD that no rule was asked about: the close cannot be set against
+    this holding's cost."""
+    return AdviceRecord(
+        date=date.today().isoformat(), user_id="", symbol=signals.symbol,
+        verdict="HOLD", close=signals.close,
+        unrealised_pnl_pct=round(signals.unrealised_pnl_pct, 2),
+        stop_pct=signals.atr_stop_pct, triggers=[], notes=[note],
+        confidence=signals.confidence, switch_candidate="",
+        rationale_hash=hashlib.sha256(note.encode()).hexdigest()[:16],
+        stop_bucket=signals.stop_bucket, stop_bucket_basis=signals.stop_bucket_basis,
+        actions_unread=signals.actions_unread,
+    )
+
+
 def decide(
     signals: AdvisorSignals,
     holding: Holding,
@@ -861,19 +880,19 @@ def decide(
     the corp-action invariant again: a demerged parent's price is the
     continuing entity's alone, so the unreconciled cost basis shows a loss
     that never happened, and a stop fired on it would sell on a false signal.
-    An operator reconciles the holding (core/portfolio/identity_reconcile.py)."""
+    An operator reconciles the holding (core/portfolio/identity_reconcile.py).
+
+    FIX-075: `signals.actions_unread` holds every verdict the same way, in
+    either gate mode, with the note ACTIONS_UNREAD: a bonus nobody read makes
+    the price look like a crash, and the stored quantity is the old one, so any
+    sale could credit half the shares and any top-up be multiplied later. The
+    next review asks again."""
     if exit_rule not in EXIT_RULES:
         raise ValueError(f"unknown exit rule {exit_rule!r}; expected one of {EXIT_RULES}")
     if identity_hold:
-        return AdviceRecord(
-            date=date.today().isoformat(), user_id="", symbol=signals.symbol,
-            verdict="HOLD", close=signals.close,
-            unrealised_pnl_pct=round(signals.unrealised_pnl_pct, 2),
-            stop_pct=signals.atr_stop_pct, triggers=[], notes=["IDENTITY"],
-            confidence=signals.confidence, switch_candidate="",
-            rationale_hash=hashlib.sha256(b"IDENTITY").hexdigest()[:16],
-            stop_bucket=signals.stop_bucket, stop_bucket_basis=signals.stop_bucket_basis,
-        )
+        return _left_alone(signals, "IDENTITY")
+    if signals.actions_unread:
+        return _left_alone(signals, "ACTIONS_UNREAD")
     triggers: list[str] = []
     notes: list[str] = []
     data_gated = False

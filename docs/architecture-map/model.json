@@ -1309,7 +1309,7 @@
   },
   {
    "imports": [],
-   "lines": 300,
+   "lines": 307,
    "owner": "M4.2",
    "path": "core/intelligence/rl/workflows/review_outcomes.py"
   },
@@ -1785,7 +1785,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 1013,
+   "lines": 1032,
    "owner": "M5.2",
    "path": "core/portfolio/advisor.py"
   },
@@ -1810,7 +1810,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 982,
+   "lines": 992,
    "owner": "M5.3",
    "path": "core/portfolio/autopilot.py"
   },
@@ -1874,11 +1874,12 @@
     "core/portfolio/autopilot.py",
     "core/portfolio/parking.py",
     "core/portfolio/store.py",
+    "services/data/fetchers/corporate_action_list.py",
     "services/data/fetchers/corporate_events.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 467,
+   "lines": 538,
    "owner": "M5.6",
    "path": "core/portfolio/corp_actions.py"
   },
@@ -1949,7 +1950,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 1271,
+   "lines": 1281,
    "owner": "M5.5",
    "path": "core/portfolio/exit_shadow.py"
   },
@@ -2020,7 +2021,7 @@
     "services/clients/llm_client.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 154,
+   "lines": 160,
    "owner": "M5.2",
    "path": "core/portfolio/narrator.py"
   },
@@ -2088,7 +2089,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 768,
+   "lines": 780,
    "owner": "M5.1",
    "path": "core/portfolio/pipeline.py"
   },
@@ -2099,7 +2100,7 @@
     "core/portfolio/cases.py",
     "core/portfolio/sizing.py"
    ],
-   "lines": 630,
+   "lines": 638,
    "owner": "M5.8",
    "path": "core/portfolio/plain_words.py"
   },
@@ -3261,10 +3262,11 @@
   {
    "imports": [
     "core/config/settings/__init__.py",
+    "services/data/fetchers/corporate_events.py",
     "services/data/fetchers/nse_client.py",
     "services/data/stores/eod_store.py"
    ],
-   "lines": 159,
+   "lines": 241,
    "owner": "M2.1",
    "path": "services/data/fetchers/corporate_action_list.py"
   },
@@ -4326,7 +4328,7 @@
   },
   {
    "imports": [],
-   "lines": 299,
+   "lines": 303,
    "owner": "M5",
    "path": "src/backend/shared/schemas/portfolio.py"
   },
@@ -6386,6 +6388,11 @@
         },
         {
          "children": [],
+         "text": "the list also by the holding sync, when NSE does not answer for a stock (M5.6)",
+         "then": true
+        },
+        {
+         "children": [],
          "text": "NSE's file restates no split, bonus or demerger: discovery reads it through\nthe price view (M6.2)"
         }
        ],
@@ -8133,7 +8140,7 @@
          "children": [
           {
            "children": [],
-           "text": "1  corporate-action sync FIRST (bonus and split adjust cost and quantity; a\ndividend credits cash)"
+           "text": "1  corporate-action sync FIRST (bonus and split adjust cost and quantity; a\ndividend credits cash); a position whose list nobody could read is left alone"
           },
           {
            "children": [],
@@ -8237,7 +8244,7 @@
         },
         {
          "children": [],
-         "text": "return completed, with what it left undone (SA-036 step D): holdings due,\neach holding not advised (no close, or the advisor raised), users whose\nautopilot or value point raised ─► the 16:30 review reads partial (M1.2)",
+         "text": "return completed, with what it left undone (SA-036 step D): holdings due,\neach holding not advised (no close, or the advisor raised), each position left\nalone (corporate actions unread), users whose autopilot or value point raised\n─► the 16:30 review reads partial (M1.2)",
          "then": true
         }
        ],
@@ -8278,6 +8285,13 @@
          "ends": true,
          "kind": "decision",
          "text": "identity changed or unresolved ─► HOLD (note IDENTITY); even exits wait"
+        },
+        {
+         "children": [],
+         "ends": true,
+         "kind": "decision",
+         "text": "nobody could say whether a bonus or split went ex since the buy ─► HOLD (note\nACTIONS_UNREAD); even exits wait, until the next review",
+         "then": true
         },
         {
          "children": [
@@ -8888,6 +8902,17 @@
         {
          "children": [],
          "text": "why: without it, a 1:1 bonus reads as a −50% crash and fires a false EXIT"
+        },
+        {
+         "children": [
+          {
+           "children": [],
+           "text": "neither answers ─► nothing is done with that position today"
+          }
+         ],
+         "ends": true,
+         "kind": "decision",
+         "text": "NSE does not answer for a stock ─► its list for the whole market, asked now,\nthen the one stored on or after the review session"
         }
        ],
        "text": "corporate actions (daily, before any advice)"
@@ -12344,7 +12369,7 @@
   ]
  },
  "stamp": {
-  "commit": "456ddb3c56b2637d8145f02fbcd22359feef1f62",
+  "commit": "c1430d9509e8a3209e8e4d608c17780a987a7dab",
   "uncommitted_code": true
  },
  "stores": [
@@ -12709,6 +12734,7 @@
    "name": "NSE's corporate-action list",
    "path": "data/discovery/corporate_actions.json",
    "readers": [
+    "M5.6",
     "M6.2",
     "M6.3",
     "M6.4",

@@ -16,12 +16,13 @@ chapters:
         - {step: Advise, text: "Each holding with a close for D gets one verdict from a pure function: EXIT, TRIM, ADD or HOLD, with a SWITCH when an exit has a stronger idea to go to. A model only words it afterwards."}
         - {step: Trade, text: "The autopilot books the verdicts at D's close: sales first, then buys, then idle-cash deployment, then index parking. Each trade pays its charges from cash."}
         - {step: Keep the books, text: "The value point, the check of the ledger against the account file, the digest, the plain words and the alerts follow. A failure in most of them leaves a warning and nothing else."}
-        - {step: Record, text: "The run returns completed and lists what it left undone; the review job reads partial if a holding was not advised."}
+        - {step: Record, text: "The run returns completed and lists what it left undone; the review job reads partial if a holding was not advised or was left alone."}
       table:
         head: [A recommended trade did not happen, Where the reason is written]
         rows:
           - ["A SWITCH's buy leg is refused", "The note on the SELL row in the ledger, and a switch_buy_skipped alert"]
           - ["The latest analysis is not a BUY, so no ADD is advised", "The advice row: HOLD with the note ADD_NEEDS_BUY and the reason"]
+          - ["Nobody could say whether a bonus or a split went ex since the buy, so nothing is advised", "The advice row: HOLD with the note ACTIONS_UNREAD and the reason"]
           - ["An ADD is refused by the cooldown", "An INFO line in the console; no ledger row"]
           - ["An ADD is refused by NSE's surveillance report", "The holding's row in the day's digest; no ledger row, so the cooldown does not start"]
           - ["Idle cash was not deployed, or an idea was not bought", "The digest's deployment record, with a reason for each"]
@@ -60,7 +61,7 @@ chapters:
         a: Corporate actions. Without it a 1:1 bonus halves the price and reads as a 50% loss, and the stop would fire a false EXIT.
         source: "corp_actions.py::sync_corp_actions · core/portfolio/pipeline.py::run_post_review_pipeline"
       - q: The digest fails for one account. Does the review job read partial?
-        a: No. Only holdings not advised and accounts whose autopilot or value point raised reach the review's record. A failed digest, delivery, reconcile or case upkeep leaves a warning and nothing else.
+        a: No. Only holdings not advised, positions whose corporate actions could not be read and accounts whose autopilot or value point raised reach the review's record. A failed digest, delivery, reconcile or case upkeep leaves a warning and nothing else.
         source: "review_outcomes.py::pipeline_shortfall · core/portfolio/pipeline.py::run_post_review_pipeline"
       - q: Does the advisor setting off stop the autopilot too?
         a: Yes. With the advisor off the pipeline returns disabled, with no advice and no trade.
@@ -448,7 +449,7 @@ asked:
     at: M5.6
     q: Where do corporate actions come from?
     passages:
-      - {text: "NSE, read live for each held stock on every run, not from the 19:00 cache. If the read fails for one stock the stock reads as having no actions that day, and a split or dividend goes unseen.", source: "corp_actions.py::sync_corp_actions"}
+      - {text: "NSE, read live for each held stock on every run. If NSE does not answer for a stock, its list for the whole market does, asked now and then as the 19:00 job stored it. If none answers, the position is left alone for the day, whatever rule would fire, because a bonus nobody read looks like a crash.", source: "corp_actions.py::sync_corp_actions · corporate_action_list.py::actions_between · advisor.py::decide"}
   - id: m56-percent
     at: M5.6
     q: Why is a percent dividend skipped?

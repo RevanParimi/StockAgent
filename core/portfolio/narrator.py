@@ -47,6 +47,7 @@ _NOTE_TEXT = {
     "ENVELOPE_AFTER_CLOSE": "an add was withheld because only a forecast made after the review session's close would allow it",
     "ADD_NEEDS_BUY": "an add was withheld because the latest analysis does not rate the stock a buy",
     "IDENTITY": "every action is held because the price is not verified as this holding's own: the listing's identity is unresolved, or it changed (a demerger or relisting) since purchase, and the holding needs reconciling",
+    "ACTIONS_UNREAD": "no rule was asked today: whether a bonus or a split went ex since the purchase could not be confirmed, so the price may be in other shares than the holding; the next review asks again",
 }
 
 _PROMPT = """You are the narration layer of a personal stock-research tool.
@@ -63,6 +64,8 @@ Respond with JSON: {{"narrative": "<2-3 sentences>"}}"""
 
 
 def fallback_narrative(rec: AdviceRecord) -> str:
+    if "ACTIONS_UNREAD" in rec.notes:
+        return f"{rec.verdict} — {_NOTE_TEXT['ACTIONS_UNREAD']}."
     other = getattr(rec, "bought_on_other", "")
     reasons = [other if t == "bought_on_other_analysis" and other
                else _TRIGGER_TEXT.get(t, t) for t in rec.triggers]
@@ -89,7 +92,10 @@ def narrate(rec: AdviceRecord, signals: AdvisorSignals) -> str:
     """The advice's narrative. FIX-033: a sale of a holding bought on another
     symbol's analysis is told in the fixed words ("EXIT — bought on
     DEEPAKNTR's analysis, not DEEPA's"), never phrased by the model, so the
-    ledger row and the screen name both symbols."""
+    ledger row and the screen name both symbols. FIX-075: a holding left alone
+    is told in fixed words too, without its loss, which may be false."""
+    if "ACTIONS_UNREAD" in rec.notes:
+        return fallback_narrative(rec)
     if not settings.ADVISOR_NARRATE or getattr(rec, "bought_on_other", ""):
         return fallback_narrative(rec) + _user_suffix(rec)
     from core.portfolio import narrative_cache

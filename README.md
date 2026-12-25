@@ -321,6 +321,7 @@ Two tax/event refinements ride on top:
 | `WAIT_FOR_LTCG` | A TRIM on a position aged 10–12 months with an intact thesis is softened to HOLD — selling a few weeks early would pay 20% STCG instead of 12.5% LTCG. **This never softens an EXIT** — capital protection outranks tax optimisation, always. |
 | `EARNINGS_GAP_PROTECTION` | Profitable position with results due within 3 trading days — flags the profit-protection question before the gap risk, fed by a live NSE corporate-events calendar. |
 | `ADD_NEEDS_BUY` | The forecast would add to a holding, but its latest analysis is not a BUY by both its band and its model (or none could be read), so nothing is bought. |
+| `ACTIONS_UNREAD` | NSE could not say whether a bonus or a split went ex since the purchase, so the loss may be false: nothing is done with the holding until the next review. |
 | `POSITION_LARGE` | One holding is over the 10% position cap of total equity, so the autopilot will not add to it. |
 | `SECTOR_CONCENTRATION_HIGH` | One sector's holdings together are over the 30% sector cap of total equity, so the autopilot will not buy more in it. |
 

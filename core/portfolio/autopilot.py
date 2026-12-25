@@ -63,6 +63,7 @@ from __future__ import annotations
 import hashlib
 import logging
 import math
+from dataclasses import replace
 from datetime import date, datetime, timedelta, timezone
 from typing import TYPE_CHECKING, Callable
 
@@ -137,20 +138,25 @@ def _once(read: Callable[[], Report]) -> Callable[[], Report]:
 
 class _Index:
     """FLOOR-1: one run's index sleeve: its close, read once when first needed,
-    and only for a portfolio that parks or still holds units."""
+    and only for a portfolio that parks or still holds units. FIX-075: units
+    whose corporate actions were not read (`actions_unread`) are not traded."""
 
-    def __init__(self, review_date: date) -> None:
+    def __init__(self, review_date: date, actions_unread: dict[str, str] | None = None) -> None:
         self.review_date = review_date
+        self.actions_unread = actions_unread or {}
         self._held: list[parking.Quote] = []
 
     def quote(self, portfolio: Portfolio) -> parking.Quote | None:
         if not parking.involved(portfolio):
             return None
         if not self._held:
-            self._held.append(parking.read_quote(
+            quote = parking.read_quote(
                 parking.symbol_of(portfolio), self.review_date,
                 fetch=lambda s, d: session_close(s, d), enforcing=dg.enforcing(),
-                identity=lambda s, d: symbol_identity_issue(s, d)))
+                identity=lambda s, d: symbol_identity_issue(s, d))
+            why = self.actions_unread.get(quote.symbol.strip().upper(), "")
+            self._held.append(replace(quote, blocked=why) if why and not quote.blocked
+                              else quote)
         return self._held[0]
 
 
@@ -758,6 +764,7 @@ def execute_advice(store: PortfolioStore, portfolio: Portfolio,
                    surveillance: Callable[[], Report] | None = None,
                    report: dict | None = None,
                    cases: dict | None = None,
+                   actions_unread: dict[str, str] | None = None,
                    ) -> list[TransactionRecord]:
     """Execute one review-day's verdicts. Appends transactions FIRST, then
     saves the portfolio — a crash between the two cannot double-execute
@@ -794,7 +801,10 @@ def execute_advice(store: PortfolioStore, portfolio: Portfolio,
     `write_for_trades`), from the inputs known at the review session's close;
     `cases` passes its keyword arguments (default: the shelf index's ideas).
     `report` receives what was written under "cases". A case that is not
-    written never undoes a trade."""
+    written never undoes a trade.
+    FIX-075: `actions_unread` (corp_actions.positions_unread) names the
+    positions whose corporate actions nobody could read. The advice already
+    holds the stocks; the index's units are neither sold nor bought."""
     if not settings.AUTOPILOT_ENABLED:
         return []
     day = review_date.isoformat()
@@ -821,7 +831,7 @@ def execute_advice(store: PortfolioStore, portfolio: Portfolio,
         surveillance = surveillance or _once(lambda: surveillance_report(review_date))
         # FLOOR-1: the index's close first, so total equity values the parked
         # units at it before any buy is sized.
-        index = _Index(review_date)
+        index = _Index(review_date, actions_unread)
         quote = index.quote(portfolio)
         if quote is not None and quote.price:
             closes[quote.symbol] = quote.price

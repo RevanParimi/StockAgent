@@ -1653,7 +1653,8 @@ position whose `analysed_symbol` (written on every BUY from an idea) names
 another symbol (`analysed_elsewhere` in
 [`advisor.py`](../core/portfolio/advisor.py), read from the ledger; a sale to
 zero clears it). It sells under either exit rule, whatever the stop or the
-forecast says; only SA-008's identity hold comes before it. The ledger row and
+forecast says; only SA-008's identity hold and a corporate-action list nobody
+could read (`ACTIONS_UNREAD`, below) come before it. The ledger row and
 the screen give the reason in fixed words, never the narrating model's:
 "EXIT — bought on DEEPAKNTR's analysis, not DEEPA's". A BUY written before
 FIX-033 names no analysis and is not judged.
@@ -1986,8 +1987,8 @@ two kinds, and the switch gate (below) treats them differently.
 - NSE's list could not be read (no client, a failed request, an answer of no
   known shape), or it holds rows but none with an ex-date. Grading reads the
   list with `read_corp_actions`, which raises on a failed read and returns
-  `[]` only for an empty answer; the holding sync's `fetch_corp_actions` still
-  returns `[]` for both;
+  `[]` only for an empty answer, as the holding sync does (FIX-075); the
+  investment case's `fetch_corp_actions` at a buy still returns `[]` for both;
 - the horizon close is missing, undated or older than the decision's close,
   or the row names no benchmark;
 - the horizon close is Yahoo's alone (NSE's did not answer) and a bonus, split
@@ -2362,6 +2363,27 @@ per share. The raw quantity and buy price never change.
   way and never reversed; correcting the ledger is an operator's step. A row
   naming a bonus and a split, applied before as its bonus alone, keeps that
   bonus and gets its split once.
+- **NSE did not answer for a stock (FIX-075).** That is not "no actions". NSE's
+  list for the whole market then answers in its place (it held the same rows as
+  the single answers for all 38 held stocks on 25 Dec 2026): asked now, twice at
+  most, for every ex-date since the earliest such buy; else the stored list of
+  the 19:00 job (section 8), if it starts by that buy, was read on or after the
+  review session and reaches it
+  (`corporate_action_list.actions_between`). A list with no row for the last two
+  months is a failed one. A list that answers settles it: its bonus is applied,
+  and a stock it has no row for has fallen for real and can be sold.
+- **No list answers:** the position is left alone for the day. The verdict is
+  HOLD with the note `ACTIONS_UNREAD`, in either gate mode, whatever rule would
+  fire: the number of shares is as unknown as the loss. The index's units are not
+  traded either. The record's `actions_unread` says why, the run lists it under
+  the same name and reads `partial`, and the next review asks again. The same
+  holds for a position whose actions were read but not saved, one added while
+  they were read, and every position when the sync itself breaks.
+  **Example:** 100 shares at ₹1,000, a 1:1 bonus goes ex, the close is ₹520 and
+  NSE is silent. The holding reads −48% and is worth ₹1,04,000. The stop would
+  have sold 100 shares for ₹52,000; now it waits.
+- **What that costs:** with every list out of reach, a real fall waits a session,
+  and as long as that lasts no stop works. Nothing caps the wait.
 - **Limit:** while a row is unread, the price moves and the holding does not,
   so the price-path stop can fire on a fall the row caused (a split in wording
   never seen before). The warning names it; nothing holds the stop for it.
@@ -3975,7 +3997,8 @@ and the two reports below read one view of it instead:
   session to today, a year a request, into `data/discovery/corporate_actions.json`
   by the weekday 19:00 bhavcopy job and the Saturday run. A failed read keeps the
   cache. No list, one that starts after the first session read, or one read before
-  the read's last session is named once as `corporate_actions: ...`.
+  the read's last session is named once as `corporate_actions: ...`. The holding
+  sync also reads it, when NSE does not answer for a held stock (section 6).
 
 The stored files are never changed. On 27 Nov 2026 the view moved 5 of the 60
 candidates (MBAPL from rank 1,065 to 5, KRISHANA 1,088 to 10, ANANDRATHI,
@@ -4636,7 +4659,9 @@ alert says "completed 19/20 — missing: skipped no_envelope: WELCORP".
   `empty` is `skipped_by_gate` (the managed list stopped it).
 - The pipeline catches each holding's failure and still returns `completed`.
   It now counts them: `holdings` (due for advice), `not_advised` (each holding
-  with no close for the session, or whose advisor call raised, with why) and
+  with no close for the session, or whose advisor call raised, with why),
+  `actions_unread` (each position left alone because its corporate actions could
+  not be read, section 6) and
   `steps_failed` (users whose autopilot or value point raised). Any of these
   makes `pipeline_status` `partial`, and the run `partial`, with
   `pipeline_shortfall` naming them. **Example:** a user has 5 holdings and

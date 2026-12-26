@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "FIX-075",
-  "next_task": "FIX-075",
-  "next_phase": "FIX-075: make the fresh review's changes (evidence/FIX-075-resume.md: the market's list answers only for a stock it names), then map, pages, tests, proof, guards, suite, a NEW fresh review. Then FIX-076 (takes 075's new commit in; its checks by its resume file), 077 to 090 in order (088, 089 light), 024, 021, 026, 023, 022, SA-028. No test, proof or PAGE BUILD while a suite or push test runs (B-379). Reads due by 27 Dec: FIX-014-W1 (after the 26 Dec 12:30 run), FIX-067-W1; SA-041-W1 (c); 26 Dec 18:00: FIX-070-W1, FIX-071-W1. PAPER-3: 27 Dec 07:30.",
+  "active_task": "FIX-076",
+  "next_task": "FIX-076",
+  "next_phase": "FIX-076 by its resume file: take FIX-075's 9ad2a98c in, decide what no row means for a grade, then its checks (pause the planting: HANDOFF). FROM 20:30 IST FIRST: FIX-075's full suite (autopilot.sh suite start 9ad2a98c), then its NEW fresh review, before anything on 076. Then 077 to 090 in order (088, 089 light), 024, 021, 026, 023, 022, SA-028. No test, proof or page build beside a suite or push test. Reads due by 27 Dec: FIX-014-W1 (the 26 Dec 12:30 run), FIX-067-W1; SA-041-W1 (c); 26 Dec 18:00: FIX-070-W1, FIX-071-W1. PAPER-3: 27 Dec 07:30.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "PR-025-W1", "story": "PR-025", "due_ist": "after the discovery run of Sat 2 Jan 2027; first look Sun 3 Jan 2027, read Mon 11 Jan 2027, deadline Sun 31 Jan 2027", "status": "pending", "check": "Read-only, counts only: data/discovery/second_runs.jsonl through second_run.summarise(second_run.load()), and each discovery run's length. First look: under 15 compared after the first run, set second_run_days to 21 before 16 Jan. Pass: 30 or more pairs, the finding (needed or not needed) and its dates recorded, and no discovery run over 140 minutes. Then put discovery_weekly in scripts/ci/push_window.py back to 120, with the runbook's and CLAUDE.md's Saturday window. Fail: no rows, or a second answer that reached the shelf or a buy: a FIX card.", "trigger": "The first continue after 3 Jan 2027, and again from 11 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/PR-025-implementation.md (a 'Production' section) and STATE/HANDOFF"},
@@ -6698,7 +6698,7 @@
       "points": 2,
       "priority": "P1",
       "scope": "planned",
-      "status": "changes_requested",
+      "status": "in_progress",
       "origin": "B-314 finding 3; the owner's inbox, 25 Dec 2026 (autopilot 1225-1152-p1).",
       "depends_on": [],
       "review_lane": "decision path: what is sold; fresh-session review",
@@ -7508,6 +7508,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-26", "event": "Autopilot 1226-1258-p2 (Opus 5.6): FIX-075's review changes made (9ad2a98c): NSE's whole-market list answers only for a stock it names, so index units, funds and SME stocks wait. Tests first; 25 of 26 planted faults caught by its file; proof and the eight guards pass. Its full suite is owed from 20:30 (the planting has the box by day), then a new fresh review. Resume notes of FIX-076, 079 and 084 say what to decide."},
     {"date": "2026-12-26", "event": "Autopilot 1226-1237-p1 (Opus 5.6): FIX-075's fresh review of 7b3b2e73: changes requested. NSE's whole-market list holds no fund and no SME stock, so index units with an unread split are still sold at the old quantity (reproduced); two test gaps; B-380 filed. PAPER-3 looked at: 22 of 60 survivors. The push of 1a59b52a is live, CI green."},
     {"date": "2026-12-26", "event": "Autopilot 1226-0237-p40 (Opus 5.6): FIX-075's full suite passed on 7b3b2e73 (11,602 and 62 browser tests, ended 03:31): review_required. FIX-076 took 7b3b2e73 in (3f65d499) and uses FIX-075's list check (6b5f0359); map made again, whole diff self-reviewed, no finding. Its two pages, tests, proof, guards and suite are owed: the box was held until 03:31, then the context budget ended the phase."},
     {"date": "2026-12-26", "event": "Autopilot 1226-0225-p39 (Opus 5.6): FIX-075 has main with PR-025 (7b3b2e73), map and pages made again; its tests (3,471 in 90 files), proof and the eight guards pass; its full suite started 02:35. The runner's push suite on 3774837 was stopped by the memory guard at 02:28, no test red: this phase's page builds ran beside it (B-379). The run marks of FIX-076, 077, 078 named suites never started: removed."},

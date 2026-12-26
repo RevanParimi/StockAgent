@@ -19,4 +19,7 @@ NSE: the screen shows the stored count, the sale is refused (503).
 
 **With FIX-077 in:** `_bought_on` in `corp_actions.py` must use `holding.first_bought`; add a test with an older lot.
 
+**FIX-075 changed (`9ad2a98c`):** its list answers only for a stock it names (no fund, no SME stock). Decide what "no row" means in
+`known_rows` and `pending_actions`: the index units are never named.
+
 **On acceptance:** a watch `FIX-079-W1`: on the first ex-date of a held bonus or split, the screen after 15:30 shows the new count.

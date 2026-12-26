@@ -15,7 +15,8 @@
    call in `pipeline.py`, two fixtures in `tests/conftest.py`), FIX-079 and 080 (the docstring of `corporate_action_list.py`), FIX-073 and
    078 (`NOTE_ORDER`, from FIX-075), documents, the map's generated files. Run `generate.py`, then build both pages (`npm ci && npm run
    build` in `viewer` and in `atlas`); commit.
-2. Proof, guards, full suite. 3. A fresh review (decision path).
+2. FIX-075 (`9ad2a98c`): NSE's list names no fund and no SME stock; decide what "no row" means in `entry_basis.py::_convert`.
+3. Proof, guards, full suite. 4. A fresh review (decision path).
 
 **On acceptance:** a watch `FIX-084-W1`: every review's log has no `[entry_basis] no list of corporate actions`, and the first idea
 with a bonus or split since its dive is judged by a converted band. None in 61 buys so far, so its second half needs a long deadline.

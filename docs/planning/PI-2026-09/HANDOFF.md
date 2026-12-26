@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-26 (FIX-075: the review asks for changes; then FIX-076)
+# Current handoff - 2026-12-26 (FIX-076; from 20:30 FIX-075's suite, then its new review)
 
 ## Now
 
@@ -14,8 +14,8 @@
 - **FIX-073 and FIX-074 accepted** ([073](evidence/FIX-073-review.md), [074](evidence/FIX-074-review.md); merged as `c29acd64`, `400e3a7a`): a
   TRIM sells once for one reason; a SWITCH compares two analysis scores. Watches `FIX-073-W1`, `FIX-074-W1`.
 - **B-314's other money fixes, FIX-075 to 090, go first. All are built**, each on `story/<ID>`; resume files:
-  [075](evidence/FIX-075-resume.md) (`7b3b2e73`; **[review](evidence/FIX-075-review.md): changes requested, next**; B-362, B-380),
-  [076](evidence/FIX-076-resume.md) (`6b5f0359`; takes 075's new commit in, then **its checks**; B-363; live by 20 Jan),
+  [075](evidence/FIX-075-resume.md) (`9ad2a98c`; [review](evidence/FIX-075-review.md)'s changes made; **suite from 20:30, then a new review**; B-362, B-380),
+  [076](evidence/FIX-076-resume.md) (`6b5f0359`; **next: takes 075's `9ad2a98c` in**, then its checks; B-363; live by 20 Jan),
   [077](evidence/FIX-077-resume.md) (`68795c5d`; B-364),
   [078](evidence/FIX-078-resume.md) (`7f3e8850`; B-366),
   [079](evidence/FIX-079-resume.md) (`460cf3ce`, on 075),
@@ -39,8 +39,8 @@
   measures.
 - **HARNESS-12 built and pushed** (25 Dec, light; [receipt](evidence/HARNESS-12.md)): the runner records what it does
   and `decide.py` answers beside it (agent-harness `92520d1`). Waits for five nights, from the runner's next start.
-- **PAPER-3 in progress** ([receipt](evidence/PAPER-3.md), [resume](evidence/PAPER-3-resume.md)): planting, 22 of 60
-  on 26 Dec 12:55; next look 27 Dec 07:30.
+- **PAPER-3 in progress** ([receipt](evidence/PAPER-3.md), [resume](evidence/PAPER-3-resume.md)): planting, 23 of 60
+  on 26 Dec 13:11; next look 27 Dec 07:30.
   Running, it holds the suite lock. **Before a suite, a browser or a page build** (one check was lost to them, 25 Dec 15:53): `touch paper/experiment/planting.pause`,
   wait for the lock, and remove the file after. Until it ends, a story's suite runs 20:30-06:20 where it can wait (your order).
 - **HARNESS-25 done, switched off** (24 Dec, light; [receipt](evidence/HARNESS-25.md)): a script answers `autopilot status`

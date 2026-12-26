@@ -1,22 +1,19 @@
-# FIX-075 resume (autopilot 1226-1237-p1, fresh review, 26 Dec 2026)
+# FIX-075 resume (autopilot 1226-1258-p2, 26 Dec 2026)
 
-**State:** `story/FIX-075` at `7b3b2e73`, not merged, not pushed, nothing uncommitted. The fresh review asks for changes:
-[FIX-075-review.md](FIX-075-review.md), "What to change". Status `changes_requested`. All else in it held.
+**State:** the [fresh review](FIX-075-review.md)'s changes are made: `story/FIX-075` at `9ad2a98c`, not merged, not pushed, nothing
+uncommitted. Tests, proof and the eight guards pass on it ([receipt](FIX-075.md), "Session 5"). **Owed: the full suite, then a new fresh
+review.**
 
-**Why:** NSE's whole-market list holds no fund and no SME stock, and the code reads "no row" as "no action". So the index units
-(NIFTYBEES) and a held fund can be sold at the old quantity after a split when their own list fails.
+**Decided:** NSE's whole-market list answers only for a stock it names, by any row in a year at least (`corp_actions.py::_rows_of`,
+`corporate_action_list.py::actions_between`); a fund, the index units and an SME stock wait. Not read: NSE's `mf` and `sme` lists.
 
 **Next, in order:**
-1. `git switch story/FIX-075`. Copy the two cases of `analysis_data/fix075/test_review_fix075.py` (git-ignored, on this box; the review
-   describes them) into `tests/unit/test_corp_actions_unread_fix075.py` and see both fail.
-2. `core/portfolio/corp_actions.py`, `sync_corp_actions` (the loop over `failed`) and `_market_rows`;
-   `services/data/fetchers/corporate_action_list.py`, `actions_between`: a stock with no row at all in a list of a year or more is unread.
-   Ask from the earlier of the first such buy and a year before the session; the stored list by the same rule.
-3. The review's two test gaps (`min` of the buys; `EvidenceReader(actions_unread=...)`), then its sentences in the guides and the map.
-4. No suite or push test running: map, both pages, tests, `autopilot.sh proof main..story/FIX-075`, the eight guards; then the suite in the
-   clean copy, status `review_required`, a **new** fresh review.
-5. `story/FIX-076`, 079, 080, 084, 086 and 087 are built on this story: each takes the new commit in. FIX-076 reads the same stored list
-   for its grades: ask there too what "no row" means.
+1. From 20:30 IST (the paper's planting has the box by day), checkout on `main`: `autopilot.sh suite start 9ad2a98c`; put the
+   `waits_for_run` it prints in this story's STATE row. If main's code moved since `1a59b52a`, merge main in first, make the map and both
+   pages again, and run proof and guards on that commit.
+2. On a pass (`autopilot.sh suite result 9ad2a98c`): status `review_required`. A **new** fresh session reviews from `REVIEW.md`.
+3. `story/FIX-076`, 079, 080, 084, 086 and 087 are built on this story and take `9ad2a98c` in. Each that reads the list itself must decide
+   what "no row" means there: 076 (`core/audit/price_basis.py`), 079 (`known_rows`, `pending_actions`), 084 (`entry_basis.py`, `_convert`).
 
-**Failing tests:** the two reviewer's cases. **On acceptance:** a watch `FIX-075-W1`: no holding reads `ACTIONS_UNREAD` on a day a list
-answered for it; the first day one does, the job reads `partial` and nothing of it was sold.
+**Failing tests:** none. **On acceptance:** a watch `FIX-075-W1`: no holding reads `ACTIONS_UNREAD` on a day a list answered for it; the
+first day one does, the job reads `partial` and nothing of it was sold.

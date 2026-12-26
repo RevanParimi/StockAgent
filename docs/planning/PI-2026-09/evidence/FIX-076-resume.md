@@ -8,12 +8,13 @@
 a lasting refusal is `no_basis`, outside the job's shortfall; three wrong grades left out by `load_all`; the IPO lane stays raw (B-363).
 
 **Next, in order:**
-1. No suite and no push test running (`autopilot.sh suite status`, `pushing`): `git switch story/FIX-076`, then in the background
-   `bash analysis_data/fix076/after.sh` (git-ignored, on this box): pages, tests, the pages' commit, proof `7b3b2e73..story/FIX-076`, the
-   eight guards; it stops at the first red step. Without the file: the same steps by hand, FIX-075's receipt "Session 4" names them.
-2. `git switch main`, `autopilot.sh suite start <commit>`; put its `waits_for_run` in STATE.
+0. FIX-075 changed after its review: merge `9ad2a98c` in. NSE's list names no fund and no SME stock: decide what "no row" means for a grade in
+   `core/audit/price_basis.py` (a test first). `touch paper/experiment/planting.pause` before tests and pages; remove it after.
+1. No suite and no push test running (`autopilot.sh suite status`, `pushing`): on `story/FIX-076`, in the background
+   `bash analysis_data/fix076/after.sh` (git-ignored, on this box; set its proof base to `9ad2a98c`): map, pages, tests, their commit, proof,
+   the eight guards; it stops at the first red step. Without the file: the same steps by hand, FIX-075's receipt "Session 4" names them.
+2. From 20:30, after FIX-075's: `git switch main`, `autopilot.sh suite start <commit>`; put its `waits_for_run` in STATE.
 3. On a pass: status `review_required`, a fresh session reviews from `REVIEW.md`.
-4. If FIX-075's review changes its code, merge its new commit in first.
 
 **On acceptance:** a watch `FIX-076-W1` (receipt, "After the deploy"). **Deadline:** live before 20 Jan 2027, when KMEW's 60-session
 grade falls due.

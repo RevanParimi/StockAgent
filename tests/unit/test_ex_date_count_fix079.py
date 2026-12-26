@@ -350,6 +350,17 @@ def test_a_stock_that_may_not_be_a_main_board_company_is_asked_for(world, stock)
     assert world.sell(stock).json()["transaction"]["qty"] == 200.0
 
 
+def test_a_stock_the_list_names_needs_no_question_of_its_own(world):
+    """FFF is in no listing, but the whole market's list has its bonus: that is the answer, also
+    when NSE does not answer for FFF alone."""
+    world.listed([_row("Bonus 1:1", symbol="FFF"), OTHER], own={"FFF": DOWN})
+    world.closes["FFF"] = (520.0, FRIDAY)
+    world.book(_held("FFF"))
+    assert world.shown("FFF") == (200.0, 500.0, 520.0, 4.0)
+    assert world.sell("FFF").json()["transaction"]["qty"] == 200.0
+    assert world.asked_for("FFF") == 0
+
+
 def test_a_funds_own_list_is_asked_once_a_day(world):
     world.listed([BONUS, OTHER], own=FUND)
     _fund(world)

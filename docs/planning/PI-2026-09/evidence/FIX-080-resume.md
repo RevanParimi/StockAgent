@@ -22,3 +22,6 @@ stands only when NSE lists no change of share basis after it; with one there is 
 
 **On acceptance:** a watch `FIX-080-W1`: on the first evening after an ex-date of a stock we review, its close is NSE's and its
 `close_source` is not `yfinance`; and count the closes refused.
+
+**FIX-079 changed (`8dde0da8`, 26 Dec):** `known_rows` returns (rows, {symbol: why unread}), and NSE's whole-market list never holds a fund or an SME
+stock (`known_rows_of` asks for one). Decide what "not named" means in `basis_changed`.

@@ -17,3 +17,6 @@ callers); `tests/unit/test_hand_trade_close_fix086.py`, four older test files wi
 2. Proof, guards, full suite. 3. A fresh review (decision path).
 
 **On acceptance:** no watch: production has one hand sale in all. After the deploy, case 07-AQ in a test account.
+
+**FIX-079 changed (`8dde0da8`, 26 Dec):** `known_rows` returns (rows, {symbol: why unread}), and NSE's whole-market list never holds a fund or an SME
+stock (`known_rows_of` asks for one).

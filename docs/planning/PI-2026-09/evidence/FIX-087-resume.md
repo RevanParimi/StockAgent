@@ -17,3 +17,6 @@ faults caught. Results: the receipt.
 2. Proof, guards, full suite. 3. A fresh review (decision path).
 
 **On acceptance:** no watch: a rewording may not come for years. Close on the tests and the deploy.
+
+**FIX-079 changed (`8dde0da8`, 26 Dec):** `known_rows` returns (rows, {symbol: why unread}), and NSE's whole-market list never holds a fund or an SME
+stock (`known_rows_of` asks for one).

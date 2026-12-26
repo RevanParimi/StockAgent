@@ -751,11 +751,12 @@
    "imports": [
     "core/config/prompts/shared/company_events.py",
     "core/config/settings/__init__.py",
+    "core/events/sale_kinds.py",
     "core/events/sources.py",
     "services/clients/llm_client.py",
     "src/backend/shared/schemas/events.py"
    ],
-   "lines": 203,
+   "lines": 205,
    "owner": "M7.1",
    "path": "core/events/classify.py"
   },
@@ -792,6 +793,12 @@
    "lines": 603,
    "owner": "M7.1",
    "path": "core/events/feed.py"
+  },
+  {
+   "imports": [],
+   "lines": 321,
+   "owner": "M7.1",
+   "path": "core/events/sale_kinds.py"
   },
   {
    "imports": [
@@ -1831,7 +1838,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 1124,
+   "lines": 1127,
    "owner": "M5.2",
    "path": "core/portfolio/advisor.py"
   },
@@ -1902,7 +1909,7 @@
     "src/backend/shared/schemas/cases.py",
     "src/backend/shared/schemas/events.py"
    ],
-   "lines": 1139,
+   "lines": 1140,
    "owner": "M5.5",
    "path": "core/portfolio/cases.py"
   },
@@ -1987,19 +1994,21 @@
     "core/config/settings/__init__.py",
     "core/discovery/candidates.py",
     "core/discovery/shelf.py",
+    "core/events/sale_kinds.py",
     "core/events/store.py",
     "core/intelligence/rl/nse_calendar.py",
     "core/portfolio/advisor.py",
     "core/portfolio/cases.py",
     "core/portfolio/results.py",
     "core/portfolio/sizing.py",
+    "services/data/fetchers/surveillance.py",
     "services/data/stores/score_store.py",
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py",
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 1332,
+   "lines": 1405,
    "owner": "M5.5",
    "path": "core/portfolio/exit_shadow.py"
   },
@@ -3484,7 +3493,7 @@
     "services/data/fetchers/nse_client.py",
     "src/backend/shared/data/instruments.py"
    ],
-   "lines": 229,
+   "lines": 245,
    "owner": "M2.4",
    "path": "services/data/fetchers/surveillance.py"
   },
@@ -4359,7 +4368,7 @@
   },
   {
    "imports": [],
-   "lines": 77,
+   "lines": 82,
    "owner": "M7.1",
    "path": "src/backend/shared/schemas/events.py"
   },
@@ -8390,7 +8399,7 @@
           },
           {
            "children": [],
-           "text": "case_broken (evidence rule, after 10 sessions) .. a material negative filing\n(one filed during the wait is kept for it), a fresh actionable SELL\nanalysis, or the close at the invalidation price"
+           "text": "case_broken (evidence rule, after 10 sessions) .. a material negative disclosure, or\nsuch an NSE filing whose own words name a thing to sell on (sale_kinds, M7)\n(one filed during the wait is kept for it), a fresh actionable SELL\nanalysis, or the close at the invalidation price"
           },
           {
            "children": [],
@@ -9932,6 +9941,11 @@
         },
         {
          "children": [],
+         "text": "what may sell (sale_kinds, read by the exit rule): a high negative announcement only\nwhen NSE's own words name the auditor or chief executive leaving, a rating cut, 2% of\nthe company sold, a default or insolvency",
+         "then": true
+        },
+        {
+         "children": [],
          "text": "stored in data/events/<SYMBOL>.jsonl (no user data in it)",
          "then": true
         },
@@ -9955,6 +9969,7 @@
       "core/events/classify.py",
       "core/events/disclosures.py",
       "core/events/feed.py",
+      "core/events/sale_kinds.py",
       "core/events/sources.py",
       "core/events/store.py",
       "src/backend/shared/schemas/events.py"
@@ -12499,7 +12514,7 @@
   ]
  },
  "stamp": {
-  "commit": "ec92a435a6f576623e7c01b635e877ab3de8aa40",
+  "commit": "d0211c01b1a79bc80a1aa3978ae2799c0016249d",
   "uncommitted_code": false
  },
  "stores": [

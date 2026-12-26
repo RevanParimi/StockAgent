@@ -65,12 +65,14 @@ def test_the_giving_side_is_neutral_and_says_why():
         "filed with NSE on 12 Nov 2026. Shares moved inside one group of holders, so this is "
         "not read as promoter buying or selling.")
     assert event.facts["mode"] == "Inter-se transfer"
+    assert event.materiality == "high"      # its size still decides whether it is shown
 
 
 def test_the_taking_side_is_neutral_too():
     event = _event(TAKEN)
     assert event.direction == "neutral"
     assert " acquired 3.22% of the company (22,45,000 shares) by inter-se transfer on " in event.what
+    assert event.materiality == "high"
 
 
 def test_an_outsiders_transfer_is_not_called_a_promoters():

@@ -7,6 +7,13 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 26 Dec 2026 (FIX-076 accepted)
+
+- **FIX-075 accepted** ([review](evidence/FIX-075-review.md); merged as `6592f2c6`, push pending): a failed corporate-action read
+  sells nothing. Watch `FIX-075-W1`; `FIX-073-W1` and `FIX-074-W1` are open too.
+- **FIX-076** (`9a01bfb1`, checks pass; **now: merge main, suite, and its review read beside it**; B-363; live by 20 Jan),
+  (Its resume file FIX-076-resume.md went with its acceptance; [review](evidence/FIX-076-review.md).)
+
 ## Moved 26 Dec 2026 (FIX-075 accepted)
 
 - **FIX-073 and FIX-074 accepted** ([073](evidence/FIX-073-review.md), [074](evidence/FIX-074-review.md); merged as `c29acd64`, `400e3a7a`): a

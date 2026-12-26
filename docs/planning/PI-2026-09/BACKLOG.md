@@ -696,3 +696,10 @@ the stock out for 30 days, so its next look is five Saturdays later, at about 28
 the stock is first judged some 11 weeks in, near the end of the 90-day window. The gate held and nothing was bought; the
 cost is at most 2 of the week's 45 dives. **Fix:** take a listing from 30 sessions, the number the technicals use, with its test.
 **Trigger:** a story edits the IPO lane, or the next such dive.
+
+**B-383 · low · grades · 26 Dec 2026 (FIX-076's fresh review, seen in a test): an advice call on a stale price can be graded across a bonus as a fall.**
+`price_basis.stored_edges` takes a stored close to be from the session before the call at the earliest. When both price sources lag, it is older, and the lane
+cannot tell: the row names its session (`data_gate.price_bar_date`) only when the data gate changed the advice or a sale rested on it, and `grade_advice_lane` does not read it. A call of Mon 5 Oct on Tue 29 Sep's ₹1,000, a 1:1
+bonus ex Thu 1 Oct, ₹530 at 10 sessions: graded −47%, not +6%. It was so before FIX-076. It has not happened: none of the 717 closes in the
+exit rule's record (29 Oct to 24 Dec) is older than its own day. **Fix:** write the close's session on every advice row and switch pair, and start from it, as the exit rule's
+grades do (`exit_shadow.grade_disagreements`), with its test. **Trigger:** `FIX-076-W1` finds a close two sessions old or more, or a story edits what an advice row stores.

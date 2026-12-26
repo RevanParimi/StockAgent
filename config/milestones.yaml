@@ -805,6 +805,16 @@ watches:
     deadline: 2027-03-31
     action: "STATE pending_production_checks, row FIX-073-W1, has the check and the pass rule."
 
+  - id: FIX-076-W1
+    story: FIX-076
+    title: "KMEW's and TECHM's 60-session grades allow for the split and the bonus, and no grade is written across one without its ratio"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-26
+    due: 2027-01-21
+    deadline: 2027-02-28
+    action: "STATE pending_production_checks, row FIX-076-W1, has the check and the pass rule."
+
   - id: FIX-075-W1
     story: FIX-075
     title: "A holding whose corporate actions nobody could read is left alone for the day, and acted on again once NSE answers"

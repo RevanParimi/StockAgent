@@ -307,6 +307,8 @@ analysis builds no envelope in `enforce` mode.
 
 - `core/intelligence/rl/algorithms/price_interpolator.py`: the forecast
   profile (bulk model, static fallback) and the Monte Carlo paths;
+- `core/intelligence/rl/algorithms/forecast_basis.py`: reads a stored forecast in
+  the shares of a later session, after a bonus or split;
 - `core/intelligence/rl/workflows/sector_router.py`: the weight tables, with
   routing delegated to the registry.
 

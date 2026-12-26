@@ -44,6 +44,7 @@ from datetime import date, datetime, timedelta
 from pydantic import BaseModel, Field
 
 from core.config import settings
+from core.intelligence.rl.algorithms.forecast_basis import rows_on
 from backend.shared.pipeline import decision_gate as dg
 from backend.shared.schemas.portfolio import AdviceRecord, Holding, Portfolio
 from core.portfolio import sizing
@@ -81,6 +82,10 @@ class AdvisorSignals(BaseModel):
     # `reason`, which is a sentence for people.
     reforecast_reason: str = ""
     envelope_direction: str = "FLAT"       # UP | DOWN | FLAT remaining-forecast drift
+    # FIX-078: why the path's prices cannot be put into the review day's shares
+    # (a demerger since, a split that cannot be read); "" = they are. The
+    # direction is then FLAT: nothing is bought or sold on the path.
+    forecast_basis_gap: str = ""
     # FIX-027: set when a re-forecast was made after the review session's close.
     # `envelope_direction` then reads the envelope as it stood at that close (the
     # archive made before the first such re-forecast), and the later path's drift
@@ -454,15 +459,24 @@ def issued_confidence(row) -> float:
     return revisions[0].before if revisions else row.confidence
 
 
-def _drift_direction(env, review_date: date, close: float) -> str:
-    """UP | DOWN | FLAT drift of `env`'s remaining rows from `close`; "" when
-    none. Called inside build_signals' envelope read, whose handler covers it."""
+def _drift_direction(env, review_date: date, close: float, record=None,
+                     applied=()) -> tuple[str, str]:
+    """(UP | DOWN | FLAT, ""): the drift of `env`'s last remaining row from
+    `close`; ("", "") when no row remains. FIX-078: the row is first put into
+    the shares of the review day, with the bonuses and splits NSE lists
+    (`record`) and the holding applied (`applied`): a path ending at ₹980 is
+    ₹490 after a 1:1 bonus. ("", why) when no ratio does it. Called inside
+    build_signals' envelope read, whose handler covers it."""
     remaining = [f for f in env.daily_forecasts if f.date >= review_date.isoformat()]
     if not remaining or not close:
-        return ""
-    drift_pct = (remaining[-1].predicted_close - close) / close * 100
+        return "", ""
+    last = remaining[-1].date
+    priced, gaps = rows_on(env, review_date, record, applied)
+    if last in gaps:
+        return "", gaps[last]
+    drift_pct = (priced.get_forecast(last).predicted_close - close) / close * 100
     band = settings.ADVISOR_ENVELOPE_FLAT_BAND_PCT
-    return "UP" if drift_pct > band else "DOWN" if drift_pct < -band else "FLAT"
+    return ("UP" if drift_pct > band else "DOWN" if drift_pct < -band else "FLAT"), ""
 
 def build_signals(
     holding: Holding,
@@ -484,7 +498,8 @@ def build_signals(
     `marks` are the review's closes for every holding; the weights are shares
     of total equity at those marks (a holding without one at its cost).
     `corp_record` is NSE's list for the holding from the day's sync (FIX-038:
-    the trailing stop's peak is read from after any change of price basis).
+    the trailing stop's peak is read from after any change of price basis;
+    FIX-078: the forecast's path is read in the review day's shares).
     `float_mcap_cr` is the holding's free-float market cap in ₹ crore, read
     once a review (FIX-041); None is the mid bucket, `mcap_gap` saying why."""
     bucket, basis = stop_bucket_basis(holding.symbol, float_mcap_cr, mcap_gap,
@@ -531,15 +546,17 @@ def build_signals(
             if late is not None:
                 sig.envelope_after_close = late.why
                 sig.envelope_late_direction = _drift_direction(
-                    late.current, review_date, close)
+                    late.current, review_date, close, corp_record,
+                    holding.applied_actions)[0]
         if env and env.daily_forecasts:
             remaining = [f for f in env.daily_forecasts if f.date >= review_date.isoformat()]
             if remaining:
-                drift_pct = (remaining[-1].predicted_close - close) / close * 100
-                band = settings.ADVISOR_ENVELOPE_FLAT_BAND_PCT
-                sig.envelope_direction = (
-                    "UP" if drift_pct > band else "DOWN" if drift_pct < -band else "FLAT"
-                )
+                direction, sig.forecast_basis_gap = _drift_direction(
+                    env, review_date, close, corp_record, holding.applied_actions)
+                sig.envelope_direction = direction or "FLAT"
+                if sig.forecast_basis_gap:
+                    logger.warning("[advisor] %s: the forecast's direction is not read: %s",
+                                   holding.symbol, sig.forecast_basis_gap)
                 confs = [confidence_at(f, closed) for f in remaining]
                 sig.confidence_trend = round(
                     sum(c - issued_confidence(f) for c, f in zip(confs, remaining))
@@ -1074,6 +1091,8 @@ def decide(
         notes.append("SECTOR_CONCENTRATION_HIGH")
     if data_gated:
         notes.append("DATA_GATE")
+    if signals.forecast_basis_gap:
+        notes.append("FORECAST_BASIS")         # FIX-078: the path had no say today
 
     rationale = "|".join(sorted(triggers) + sorted(notes)) or "default_hold"
     return AdviceRecord(
@@ -1096,6 +1115,7 @@ def decide(
         envelope_after_close=signals.envelope_after_close if "ENVELOPE_AFTER_CLOSE" in notes else "",
         bought_on_other=(signals.bought_on_other
                          if "bought_on_other_analysis" in triggers else ""),
+        forecast_basis_gap=signals.forecast_basis_gap,
         trim_rule=trim_rule,
         trimmed_on=signals.trimmed_on if "ALREADY_TRIMMED" in notes else "",
     )

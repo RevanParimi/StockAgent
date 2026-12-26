@@ -103,7 +103,8 @@ submodules:
         TRIM in months 10–12 with the thesis intact ─► HOLD (WAIT_FOR_LTCG)
         This tax softening never applies to an EXIT.
         notes: EARNINGS_GAP_PROTECTION, POSITION_LARGE (>10%),
-        | SECTOR_CONCENTRATION_HIGH (>30%), ENVELOPE_AFTER_CLOSE
+        | SECTOR_CONCENTRATION_HIGH (>30%), ENVELOPE_AFTER_CLOSE, FORECAST_BASIS (shares
+        | changed since the forecast with no ratio: its path counts as FLAT)
       Precedence: EXIT > TRIM > ADD > HOLD
   - id: M5.3
     name: Autopilot

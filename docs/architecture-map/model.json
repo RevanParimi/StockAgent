@@ -1027,6 +1027,20 @@
   },
   {
    "imports": [
+    "core/audit/price_basis.py",
+    "core/intelligence/rl/nse_calendar.py",
+    "core/portfolio/corp_actions.py",
+    "services/data/fetchers/bhavcopy.py",
+    "services/data/fetchers/corporate_action_list.py",
+    "services/data/fetchers/corporate_events.py",
+    "src/backend/shared/data/fetchers/symbol_resolver.py"
+   ],
+   "lines": 168,
+   "owner": "M4.2",
+   "path": "core/intelligence/rl/algorithms/forecast_basis.py"
+  },
+  {
+   "imports": [
     "core/config/settings/__init__.py",
     "core/intelligence/rl/learning_mode.py",
     "core/intelligence/rl/nse_calendar.py"
@@ -1251,6 +1265,7 @@
     "core/intelligence/rl/agents/thesis_reviewer.py",
     "core/intelligence/rl/agents/weight_adapter.py",
     "core/intelligence/rl/algorithms/factor_regime.py",
+    "core/intelligence/rl/algorithms/forecast_basis.py",
     "core/intelligence/rl/algorithms/lesson_emphasis.py",
     "core/intelligence/rl/algorithms/price_interpolator.py",
     "core/intelligence/rl/conviction/tracker.py",
@@ -1278,7 +1293,7 @@
     "src/backend/shared/schemas/dossier.py",
     "src/backend/shared/schemas/feedback.py"
    ],
-   "lines": 2012,
+   "lines": 2033,
    "owner": "M4.2",
    "path": "core/intelligence/rl/workflows/daily_review.py"
   },
@@ -1805,6 +1820,7 @@
     "core/discovery/candidates.py",
     "core/discovery/shelf.py",
     "core/intelligence/regime/state.py",
+    "core/intelligence/rl/algorithms/forecast_basis.py",
     "core/intelligence/rl/nse_calendar.py",
     "core/portfolio/sizing.py",
     "services/data/fetchers/corporate_events.py",
@@ -1812,7 +1828,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 1101,
+   "lines": 1121,
    "owner": "M5.2",
    "path": "core/portfolio/advisor.py"
   },
@@ -2048,7 +2064,7 @@
     "services/clients/llm_client.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 161,
+   "lines": 162,
    "owner": "M5.2",
    "path": "core/portfolio/narrator.py"
   },
@@ -2127,7 +2143,7 @@
     "core/portfolio/cases.py",
     "core/portfolio/sizing.py"
    ],
-   "lines": 644,
+   "lines": 648,
    "owner": "M5.8",
    "path": "core/portfolio/plain_words.py"
   },
@@ -4355,7 +4371,7 @@
   },
   {
    "imports": [],
-   "lines": 405,
+   "lines": 408,
    "owner": "M5",
    "path": "src/backend/shared/schemas/portfolio.py"
   },
@@ -7568,6 +7584,7 @@
      "files": [
       "core/intelligence/rl/workflows/daily_review.py",
       "core/intelligence/rl/workflows/review_outcomes.py",
+      "core/intelligence/rl/algorithms/forecast_basis.py",
       "core/intelligence/rl/workflows/month_end_validation.py",
       "core/intelligence/rl/agents/feedback_agent.py",
       "core/intelligence/rl/agents/thesis_reviewer.py",
@@ -7610,6 +7627,12 @@
            "kind": "decision",
            "text": "identity or price basis changed ─► gate",
            "then": true
+          },
+          {
+           "children": [],
+           "kind": "decision",
+           "text": "shares changed with no ratio (demerger, rights), or NSE's list unread ─► gate",
+           "then": true
           }
          ],
          "text": "Step 1   find D's forecast row (this month's envelope, else last month's)",
@@ -7635,7 +7658,7 @@
         },
         {
          "children": [],
-         "text": "Step 3   error % = (actual − predicted) ÷ predicted; direction right?; timing",
+         "text": "Step 3   error % = (actual − predicted) ÷ predicted, in D's shares (980 is 490\nafter a 1:1 bonus); direction right?; timing",
          "then": true
         },
         {
@@ -7772,6 +7795,7 @@
       "core/config/prompts/shared/feedback_agent.py",
       "core/intelligence/rl/agents/feedback_agent.py",
       "core/intelligence/rl/agents/thesis_reviewer.py",
+      "core/intelligence/rl/algorithms/forecast_basis.py",
       "core/intelligence/rl/conviction/__init__.py",
       "core/intelligence/rl/conviction/tracker.py",
       "core/intelligence/rl/stores/offmarket_fetcher.py",
@@ -8453,7 +8477,7 @@
         },
         {
          "children": [],
-         "text": "notes: EARNINGS_GAP_PROTECTION, POSITION_LARGE (>10%),\nSECTOR_CONCENTRATION_HIGH (>30%), ENVELOPE_AFTER_CLOSE"
+         "text": "notes: EARNINGS_GAP_PROTECTION, POSITION_LARGE (>10%),\nSECTOR_CONCENTRATION_HIGH (>30%), ENVELOPE_AFTER_CLOSE, FORECAST_BASIS (shares\nchanged since the forecast with no ratio: its path counts as FLAT)"
         }
        ],
        "text": "After the verdict, before it is recorded"
@@ -12419,7 +12443,7 @@
   ]
  },
  "stamp": {
-  "commit": "9426e881e46b57a95ca4834806bdf6a4e9cbd76c",
+  "commit": "63774e5b07e241b0e7c6faf8d090946c498009ab",
   "uncommitted_code": false
  },
  "stores": [

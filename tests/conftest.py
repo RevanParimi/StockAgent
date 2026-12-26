@@ -224,6 +224,16 @@ def _no_corporate_action_list(monkeypatch, tmp_path):
 
 
 @pytest.fixture(autouse=True)
+def _no_corporate_actions_in_a_review(monkeypatch):
+    """FIX-078: the daily review asks what NSE lists for the stock and grades
+    nothing when it cannot be read. In the suite NSE lists nothing, unless a
+    test answers `listed_actions` itself or calls the real one."""
+    from core.intelligence.rl.algorithms import forecast_basis as _basis
+    from core.portfolio.corp_actions import ActionRecord
+    monkeypatch.setattr(_basis, "listed_actions", lambda ticker, on: ActionRecord())
+
+
+@pytest.fixture(autouse=True)
 def _no_market_cap_read(monkeypatch):
     """FIX-041: the portfolio run and the investment case read each holding's
     free-float market cap from Yahoo, a network read, for the stop's bucket.

@@ -402,7 +402,8 @@ def regime_unavailable_plain(sentence: str) -> str:
 # The order notes are told in, when a holding has several.
 NOTE_ORDER = ("IDENTITY", "ACTIONS_UNREAD", "ALREADY_TRIMMED", "WAIT_FOR_LTCG",
               "REGIME_UNAVAILABLE", "DATA_GATE", "ADD_NEEDS_BUY", "ENVELOPE_AFTER_CLOSE",
-              "EARNINGS_GAP_PROTECTION", "POSITION_LARGE", "SECTOR_CONCENTRATION_HIGH")
+              "FORECAST_BASIS", "EARNINGS_GAP_PROTECTION", "POSITION_LARGE",
+              "SECTOR_CONCENTRATION_HIGH")
 
 
 def note_sentence(code: str, facts: dict) -> str:
@@ -443,6 +444,9 @@ def note_sentence(code: str, facts: dict) -> str:
     if code == "ENVELOPE_AFTER_CLOSE":
         return ("No more was bought: only a price forecast made after the review day's "
                 "close would have supported it.")
+    if code == "FORECAST_BASIS":
+        return ("Our price forecast was not used: the company's shares changed after it was "
+                "made, in a way that cannot be converted, so it waits for the next forecast.")
     if code == "DATA_GATE":
         return ("No buying or switching was allowed because the price or forecast behind "
                 "it could not be checked.")

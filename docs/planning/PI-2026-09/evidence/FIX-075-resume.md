@@ -1,22 +1,19 @@
-# FIX-075 resume (autopilot 1226-0121-p38, 26 Dec 2026)
+# FIX-075 resume (autopilot 1226-1258-p2, 26 Dec 2026)
 
-**State:** `story/FIX-075` at `6d3bafce`, nothing uncommitted. [Receipt](FIX-075.md): the rule, the choices, the limits.
-- `d1c276b4`: `main` with FIX-073 and FIX-074 merged in. By hand: `advisor.decide`'s docstring, `plain_words.NOTE_ORDER`
-  (`ACTIONS_UNREAD` before `ALREADY_TRIMMED`), CODEBASE, the testing guide. The code files' story changes are otherwise unchanged.
-- `3a50e81f`, `6d3bafce`: two new tests in `test_corp_actions_unread_fix075.py` (an unread day does not re-arm a TRIM; a dividend
-  from the market's list is credited once). **Neither has been run**, nor has any test on the merged code: a suite was running.
-- The code diff was read again whole by this session: no finding.
+**State:** the [fresh review](FIX-075-review.md)'s changes are made: `story/FIX-075` at `9ad2a98c`, not merged, not pushed, nothing
+uncommitted. Tests, proof and the eight guards pass on it ([receipt](FIX-075.md), "Session 5"). **Owed: the full suite, then a new fresh
+review.**
 
-**The two map pages on the branch are `main`'s, not rebuilt.**
+**Decided:** NSE's whole-market list answers only for a stock it names, by any row in a year at least (`corp_actions.py::_rows_of`,
+`corporate_action_list.py::actions_between`); a fund, the index units and an SME stock wait. Not read: NSE's `mf` and `sme` lists.
 
 **Next, in order:**
-1. Merge `main` in (it has PR-025, `8ae47ad9`): expect conflicts in the map, CODEBASE and the testing guide only. Run `generate.py`, then
-   `npm ci && npm run build` in `tools/architecture_map/viewer` and `atlas`; commit.
-2. Run the story's tests and those of the files it changes (`test_exit_fix018`, `_fix016`, `test_trim_once_fix073`,
-   `test_switch_like_with_like_fix074`, the corporate-action and pipeline tests), the map's guard and logic tests.
-3. `autopilot.sh proof main..story/FIX-075`, then the guards.
-4. `git switch main`, `autopilot.sh suite start <commit>`; give the STATE row its `waits_for_run` as printed.
-5. On a pass: status `review_required`, a fresh session reviews from `REVIEW.md`.
+1. From 20:30 IST (the paper's planting has the box by day), checkout on `main`: `autopilot.sh suite start 9ad2a98c`; put the
+   `waits_for_run` it prints in this story's STATE row. If main's code moved since `1a59b52a`, merge main in first, make the map and both
+   pages again, and run proof and guards on that commit.
+2. On a pass (`autopilot.sh suite result 9ad2a98c`): status `review_required`. A **new** fresh session reviews from `REVIEW.md`.
+3. `story/FIX-076`, 079, 080, 084, 086 and 087 are built on this story and take `9ad2a98c` in. Each that reads the list itself must decide
+   what "no row" means there: 076 (`core/audit/price_basis.py`), 079 (`known_rows`, `pending_actions`), 084 (`entry_basis.py`, `_convert`).
 
-**On acceptance:** a watch `FIX-075-W1`: no holding reads `ACTIONS_UNREAD` on a day a list answered; the first day one does, the job
-reads `partial` and nothing of it was sold.
+**Failing tests:** none. **On acceptance:** a watch `FIX-075-W1`: no holding reads `ACTIONS_UNREAD` on a day a list answered for it; the
+first day one does, the job reads `partial` and nothing of it was sold.

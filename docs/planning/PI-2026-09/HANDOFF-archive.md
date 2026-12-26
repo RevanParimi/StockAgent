@@ -7,6 +7,20 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 26 Dec 2026 (FIX-070 and FIX-071, their watches passed; autopilot 1226-1749-p13)
+
+- **FIX-070 and FIX-071 are live** (accepted 22 and 23 Dec; [070](evidence/FIX-070-review.md), [071](evidence/FIX-071-review.md)):
+  on **Sat 26 Dec 12:30** the deals are fresh or you are told. Watches `FIX-070-W1`, `FIX-071-W1`, read together.
+
+## Moved 26 Dec 2026 (the triage of 25 Dec, done; autopilot 1226-1514-p8)
+
+- **Triage of 25 Dec, 17 causes, no new fix:** 4 new guest stocks without a forecast (FIX-072, before its deploy); 3 cut thesis
+  answers and their alert (B-133); 2 of one unreadable miss analysis (B-312); 7 noise: Yahoo gave MCX no price once, and does now.
+
+## Moved 26 Dec 2026 (B-377 is fixed; autopilot 1226-1836-p16)
+
+- **B-377 is fixed** (agent-harness `46b4c7c`): `autopilot.sh proof origin/main..HEAD` says 0 not proven, so tonight's push can go.
+
 ## Moved 26 Dec 2026 (PR-025 step 1 accepted)
 
 - **PR-025 step 1** on `story/PR-025` (`b9b39b48`; [resume](evidence/PR-025-resume.md)): `main` in, proof, guards, Opus

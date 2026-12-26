@@ -63,7 +63,7 @@ Each entry: what, where it was found, and the trigger that promotes it.
 | B-64 | **The price store lacks a special session.** NSE traded on Sunday 8 Nov 2026 (Diwali) and published its delivery file; the store holds none, since the sync asks only for the calendar's trading days. So 9 Nov's previous close is the 8 Nov close (all 3,291 stocks that traded on 6, 8 and 9 Nov), and for 35% it differs from the 6 Nov close by more than 2%. A return chained across it loses that move (stocks inside the floors averaged +1.3%), and PR-039's and PR-041's "restated closes" are mostly this. The signals read closes, so they miss only the day's volume and delivery. No buy, sell, size or grade reads a chained return | [PR-041](stories/PR-041.md)'s production check, 28 Nov 2026 ([receipt](evidence/PR-041.md); measured from NSE's public files and production's session list) | A grade, a level or a report turns on a return across 8 Nov, or NSE announces another special session |
 | B-65 | **The price fetch does not check the date inside NSE's file.** For a market holiday NSE's archive answers with the previous session's delivery file (12 of 181 weekdays from 20 Mar to 27 Nov), and `bhavcopy.fetch_day` stamps the date it asked for over it. The sync asks only for days the repo's calendar calls trading days, and production's store holds none of the 12 (its sessions are the 169 real ones, 28 Nov), so nothing is wrong today. A holiday the calendar misses, such as one declared at short notice, would store the previous session again under the new date: a session with no move in every signal and return | [PR-041](stories/PR-041.md)'s production check, 28 Nov 2026 (reproduced from NSE's public files; code reading) | A stored day's rows equal the day before it, NSE declares a holiday at short notice, or a story edits `bhavcopy.fetch_day` (FIX-034 may take it) |
 | B-66 | **The build box's browser tests are not drawn in CI's font.** `fc-match sans-serif` here gives WenQuanYi Zen Hei; GitHub's Ubuntu runners are expected to use DejaVu Sans, which is wider (CI's "CI font" annotation says). A check that words fit their boxes can pass the guarded suite before a push and fail CI after it, as the flat map's did from MAP-005 on. [TEST_DOCUMENTATION](../../../tests/TEST_DOCUMENTATION.md) says how to run one browser file in the runner's font. Fix: the guarded browser step draws in DejaVu too, or the box gets the font (the startup script is the owner's). No buy, sell, size or grade reads it | FIX-035, 28 Nov (local reproduction) | CI fails on a test that passed here because of its font, again |
-| B-67 | **A one-row price history crashes the technicals and valuation sections.** `get_seasonal_pattern` takes `df["Close"].squeeze()`, a number when the frame has one row, and `.resample` raises; both builders call it whatever the row count. JPL (14 Nov) and SMT (21 Nov), both Saturday dives, abstained on `essential technicals=failed:AttributeError` and the same for `peers_valuation`. The gate would have abstained anyway (`compute_technicals` refuses under 30 rows, so technicals read `empty`: reproduced), so no buy was lost. Cost: that dive's slot, by code reading its fallback searches too, and a reason that reads as a code fault. No rupee at risk. Fix: skip the seasonality below 30 rows, with a one-row test | [PR-033](stories/PR-033.md)'s production read, 28 Nov 2026 (SA-044 failed; [receipt](evidence/PR-033.md); crash reproduced here) | A third dive hits it, or a story edits either builder (FIX-034 may take it) |
+| B-67 | (Closed: FIX-038 fixed the crash, B-18. A third such dive, 26 Dec 2026, abstained without it; what is left is B-382.) **A one-row price history crashes the technicals and valuation sections.** `get_seasonal_pattern` takes `df["Close"].squeeze()`, a number when the frame has one row, and `.resample` raises; both builders call it whatever the row count. JPL (14 Nov) and SMT (21 Nov), both Saturday dives, abstained on `essential technicals=failed:AttributeError` and the same for `peers_valuation`. The gate would have abstained anyway (`compute_technicals` refuses under 30 rows, so technicals read `empty`: reproduced), so no buy was lost. Cost: that dive's slot, by code reading its fallback searches too, and a reason that reads as a code fault. No rupee at risk. Fix: skip the seasonality below 30 rows, with a one-row test | [PR-033](stories/PR-033.md)'s production read, 28 Nov 2026 (SA-044 failed; [receipt](evidence/PR-033.md); crash reproduced here) | A third dive hits it, or a story edits either builder (FIX-034 may take it) |
 | B-68 | **An analyst reply that scores nothing keeps no cause and is not retried.** TMPV's analysis of 4 Nov 17:16 IST had all 10 sections live; the analyst's call succeeded (1,105 tokens out), yet all 9 dimensions came back errored, with no fallback, run-failed or truncated line. The run wrote NEUTRAL 0.50, `hollow` (the only run with no dimension scored, 23 Oct to 27 Nov). Since the gate enforces, a hollow run abstains (code), so it can't buy or sell: the cost is that day's analysis of that stock. Money: none seen. Fix: log why each dimension errored, and retry once | [PR-033](stories/PR-033.md)'s production read, 28 Nov 2026 (FIX-013 failed; [receipt](evidence/PR-033.md)) | A second hollow run, or one on a holding on a day an exit needed its analysis |
 | B-70 | **The price view holds several copies of the window while it reads it.** `read_view` (FIX-034) copies the stored window, filters it, keeps one equity row a day and sorts it, and the screen then holds the view and its current rows: on a made-up window of 1.98 million rows (550 sessions of 3,600 stocks, 214 MB) it took 0.6 s and raised the process's peak by about 750 MB, against about 310 MB for two plain copies. Production's store holds fewer sessions today (PR-041 compared its 169 from 20 Mar; its earlier ones were not counted). No buy, sell, size or grade reads memory | FIX-034, 28 Nov 2026 (a local measurement, not production) | The weekly run or the weekday review is killed or warned for memory on Railway, or the store passes 400 sessions |
 | B-71 | **After the price view cuts a stock's history, the liquidity floor reads only the sessions since the cut.** The screen passes the view's current rows to the guards (`screen.py:117`), and the floor's 60-session median of turnover (`guards.py:135`) then reads only the rows after a demerger, a large rights issue or a merge, though turnover in rupees is not changed by a basis change. On 27 Nov (NSE's public files), EVONILE, cut 12 sessions earlier, read Rs 3.19 crore on those sessions and Rs 5.91 crore on 60, against the Rs 5 crore floor: it fails where the stored rows pass, for up to 48 more sessions. 1 of the 53 cut stocks; a high-turnover ex-day could also lift a short median over the floor. Money: not measured (whether EVONILE would have ranked into the cut). Fix: the floor reads the stock's own rows of every basis | FIX-034's fresh review, 28 Nov 2026 ([review](evidence/FIX-034-review.md), L1) | A weekly screen's shortlist holds a cut stock whose floor verdict on 60 stored sessions differs, or the owner asks |
@@ -608,14 +608,14 @@ review is not reached (the stale-close gate stops it). FIX-079 left it to FIX-08
 divided by the ratios booked after its day in the Portfolio screen, "Every buy", the first performance figure, the Sunday review and the
 hand sale (`portfolio_api.py`, `weekly.py`). **Trigger:** a held stock with no trade on or after the ex-date of its bonus or split.
 
-**B-369 · medium · events · 25 Dec 2026 (FIX-081, measured on NSE's list): some transfers between promoters are filed as "Others" and
+**B-369 · promoted to [FIX-091](stories/FIX-091.md) on 26 Dec 2026 · medium · events · 25 Dec 2026 (FIX-081, measured on NSE's list): some transfers between promoters are filed as "Others" and
 still read as a promoter's sale.** In the year to 25 Dec 2026, 177 promoter sales of 2% or more carry the mode "Others"; for 44 of them
 a promoter's purchase of the same number of shares on the same days is on the list (a family trust or a gift, say). Each is a high negative
 event, which sells a holding of 10 sessions or more. The mode cannot tell them from a real exit, so the match has to be the other
 promoter's filing. It was there at the next 16:30 review for 36 of the 44; an event is stored once, so a later one would not correct it.
 Rows and script: `analysis_data/fix081/` (`lag.py`). **Trigger:** the first held stock with such a sale, or the next change to `sast_events`.
 
-**B-370 · medium · events · 25 Dec 2026 (FIX-081, by reading the code and NSE's list): a promoter's sale in a filing marked "Both" is read
+**B-370 · promoted to [FIX-091](stories/FIX-091.md) on 26 Dec 2026 · medium · events · 25 Dec 2026 (FIX-081, by reading the code and NSE's list): a promoter's sale in a filing marked "Both" is read
 as a purchase.** `sast_events` takes any `acqSaleType` that does not start with "Sale" as a purchase. NSE lists a filing with both sides
 as "Both", mostly one row for each side: 36 promoter rows of the year hold only a sale that is not a transfer, 12 of them 2% or more. Each
 reads "acquired shares", positive and without its size, so a real promoter sale is missed. The fix is to read the side from the figures
@@ -640,6 +640,8 @@ and worth ₹900 is sold at ₹800, for good, and the screen does not say so; FI
 The autopilot never does this: with no close it leaves the holding alone. Production: one hand sale in all, at a real close.
 **Fix:** refuse it too, with an own way out for a stock that will never have a price again (delisted). **Trigger:** the first
 `sell price failed` line from `portfolio_api` in the logs, or members removing holdings.
+From FIX-080 on the price reader also gives no close on purpose, when only Yahoo has one and NSE lists a bonus or split after it; a hand
+sale before 09:00 on that ex-date, or after 15:30 while Yahoo has no price of the day, is then booked at cost too (26 Dec 2026, by reading the code). The fix must refuse that case first.
 
 **B-374 · low · portfolio · 25 Dec 2026 (FIX-087, by reading the code): a dividend whose amount NSE corrects is credited twice.** The sync
 tells dividends apart by ex-date and amount. If a row of Rs 5 is credited and then reads Rs 6, the holding gets both, ₹11 a share for ₹6;
@@ -653,11 +655,12 @@ bonus and added to a holding bought after it: FIX-090 spreads the new shares ove
 Production: no holding was ever added by hand. **Fix:** let the sync say which purchase a late bonus reached (FIX-077's `lots`).
 **Trigger:** the first `manual add` or `csv import` row in a ledger.
 
-**B-377 · low · tooling (agent-harness `autopilot/proof.py`) · 26 Dec 2026 (the push of 26 Dec 01:12): a records commit that
+**B-377 · done 26 Dec 2026 (agent-harness `46b4c7c`: only for a subject that starts with "Records" or "docs") · low · tooling (agent-harness `autopilot/proof.py`) · 26 Dec 2026 (the push of 26 Dec 01:12): a records commit that
 names a fix holds every push.** "records: FIX-069 closed" removed a closed watch from `config/milestones.yaml`; the gate reads
 any subject with `FIX-n` near its start as a fix, and for a fix the dated registers count as product files. All 69 waiting
 commits, three money fixes among them, waited. **Fix:** a commit whose only product files are the dated registers is records,
-not a fix (with its test in `tests/test_proof.py`). **Trigger:** the next such hold.
+not a fix (with its test in `tests/test_proof.py`). **Trigger:** the next such hold. **Met 26 Dec 2026, 15:26:** `5242396d` (FIX-076,
+closes FIX-014-W1) and `6ce1c4fb` (FIX-077, closes FIX-067-W1) are read as fixes without a test; do it before the night's push.
 
 **B-378 · low · discovery (PR-025, its second Opus check, 26 Dec 2026): the repeat measurement's small gaps.** (1) No test
 asserts that `repeat_analysis` calls none of `log_analysis`, `log_run_summary`, `record_analysis_failure`. (2) An answer
@@ -665,3 +668,31 @@ counts as unread by its thesis alone (`signal_aggregator.py`). (3) `run_cost.py`
 again, and a retry loses the `measure:second_run` label. (4) TECHNICAL_DESIGN and M6 list the row's fields without
 `data_gate`. **Fix:** as listed. **Trigger:** failed rows with `ValueError` in `second_runs.jsonl`, or the story's step 2.
 
+**B-379 · low · tooling (`scripts/ci/guarded_suite.py`, the map's page builds) · 26 Dec 2026 (the push test of 26 Dec 02:25): a page build
+beside a suite stops the suite.** The guard's 2,400 MB limit counts the whole box, and nothing tells a page build that a suite runs. The
+box went from 633 to 2,423 MB in the minutes both pages were built, one after the other; the suite's own processes held 377 MB at the
+stop. The push of 77 commits was held with no test red. **Fix:** `scripts/build.mjs` of both pages waits for the suite's lock, or refuses and names the run that holds it (with its test).
+**Trigger:** the next suite stopped by something beside it. Until then: no page build while a suite or push test runs.
+
+**B-380 · low · corporate actions · 26 Dec 2026 (FIX-075's fresh review, measured at NSE): a bonus of a small-company (SME) stock is never
+read.** `corporate_events.read_corp_actions` asks NSE's default list; for an SME stock it answers `[]` though the stock had a bonus (ANLON,
+SHETHJI, December). So 100 shares at ₹1,000 meet a close of ₹500 after a 1:1 bonus, and the stop sells for ₹50,000, on any day, not only when a
+read fails. Live today; the screens buy no SME stock (`discovery.include_sme: false`), so only one added by hand is hit. SME bonuses are
+common: 8 bonus or split rows since 1 Oct. The daily review reads the same call for such a stock (FIX-078), so a forecast of one is graded in the old shares. So do the screens and a hand sale between two syncs (FIX-079): such a sale is made on the old count. A close of one that only Yahoo has stands, with a WARNING (FIX-080). No new position opens on one, since the empty list cannot rule a bonus out (FIX-084). **Fix:** ask NSE's `sme` list too when the first answers with no row (with its test).
+**Trigger:** an SME stock in any ledger, or `include_sme` switched on.
+
+**B-381 · low · corporate actions · 26 Dec 2026 (FIX-080, measured at NSE): the distribution of a REIT or InvIT is credited at a wrong amount.** NSE
+writes "Distribution - Rs 7.07 Per Unit Consisting Of Re 0.14 Per Unit As Interest/ Re 0.86 Per Unit As Dividend/ Rs 6.07 Per Unit As Repayment Of Spv Level
+Debt" (EMBASSY, 30 Oct). `corp_actions._DIV_RE` takes the first number after the word "dividend", so 100 units are credited ₹607 for ₹707; PGINVIT's of
+17 Nov ₹0.68 a unit for ₹3. The same words ("distribution", "per unit") are of no known kind to `action_record`, so a forecast across such a day stops and a close
+only Yahoo has is refused: safe. The screens buy no REIT or InvIT; only one added by hand is hit. **Fix:** read "Distribution - Rs X" as X a unit, with its test.
+**Trigger:** a REIT or InvIT in any ledger.
+
+**B-382 · low · discovery · 26 Dec 2026 (triage of that day): an IPO is deep-dived before it can pass the data gate, and then left out for a month.**
+`build_ipo_candidates` takes a new listing from 5 sessions of prices (`_MIN_SESSIONS`, `ipo_tracker.py:40`); the technicals need 30
+(`compute_technicals`), so the gate always abstains on one with 5 to 29. ATOMBERG, dived on Sat 26 Dec, came in by this lane (it is not on the week's screen) and
+ended INSUFFICIENT DATA. JPL and SMT in November, with one row of prices each, look the same (B-67; their lane was not checked). `recently_dived` then leaves
+the stock out for 30 days, so its next look is five Saturdays later, at about 28 to 30 sessions: with a holiday or two that dive is wasted as well, and
+the stock is first judged some 11 weeks in, near the end of the 90-day window. The gate held and nothing was bought; the
+cost is at most 2 of the week's 45 dives. **Fix:** take a listing from 30 sessions, the number the technicals use, with its test.
+**Trigger:** a story edits the IPO lane, or the next such dive.

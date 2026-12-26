@@ -67,8 +67,10 @@ class Holding(BaseModel):
 
     @property
     def first_bought(self) -> str:
-        """The earliest day any purchase in this holding was made."""
-        return min([_iso_day(self.buy_date), *(lot.buy_date for lot in self.lots)])
+        """The earliest day any purchase in this holding was made. ValueError when
+        `buy_date` is not a plain ISO day: the sync then names the holding."""
+        return min([date.fromisoformat(self.buy_date).isoformat(),
+                    *(lot.buy_date for lot in self.lots)])
 
     def shares_before(self, ex_date: str) -> float:
         """How many of the shares were bought before `ex_date`, so take part in an

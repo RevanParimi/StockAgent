@@ -487,7 +487,7 @@ def sync_corp_actions(store: PortfolioStore, today: date, fetch=read_corp_action
     failed: list[tuple[Holding, date, str, str]] = []    # holding, buy day, NSE's code, why
     for holding in positions(snapshot):
         try:
-            bought = date.fromisoformat(holding.buy_date)
+            bought = date.fromisoformat(holding.first_bought)    # FIX-077: any lot's
             code = nse_symbol(holding.symbol, today)
         except Exception as exc:
             unread[holding.symbol] = f"its buy date or its NSE code cannot be read ({exc})"

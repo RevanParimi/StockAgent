@@ -2392,9 +2392,10 @@ per share. The raw quantity and buy price never change.
 - **NSE did not answer for a stock (FIX-075).** That is not "no actions". NSE's
   list for the whole market then answers in its place (it held the same rows as
   the single answers for every held stock on 25 Dec 2026): asked now, twice at
-  most, for every ex-date since the earliest such buy and for a year at least;
-  else the stored list of the 19:00 job (section 8), if it starts by that buy,
-  was read on or after the review session and reaches it
+  most, for every ex-date since the earliest such buy (the oldest lot of a holding
+  bought on several days counts, FIX-077) and for a year at least; else the stored
+  list of the 19:00 job (section 8), if it starts by that buy, was read on or
+  after the review session and reaches it
   (`corporate_action_list.actions_between`). A list with no row for the last two
   months is a failed one.
 - **It answers only for a stock it names**, by a row of any kind (a dividend, a

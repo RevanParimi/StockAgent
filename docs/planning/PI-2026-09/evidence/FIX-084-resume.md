@@ -1,21 +1,20 @@
-# FIX-084 resume (autopilot 1225-1849-p22, 25 Dec 2026)
+# FIX-084 resume (autopilot 1226-1819-p15, 26 Dec 2026)
 
-**Done:** built, self-reviewed, documented; map regenerated. On `story/FIX-084`, not pushed: `855295ad`, on `story/FIX-075`
-(`c22b7ec6`). Nothing uncommitted. What was measured and built, and the points for the reviewer: [FIX-084.md](FIX-084.md).
+**State:** built, self-reviewed, its checks passed; `72adcee1` on `story/FIX-084`, which holds `story/FIX-083` (`40bc1892`) and so FIX-075
+to 083 and 092. Not pushed, nothing uncommitted. The [receipt](FIX-084.md) says what was measured, built, decided and run.
 
-**Files (on the branch):** `core/portfolio/entry_basis.py` (new), `sizing.py` (`entry_check`), `autopilot.py`, `exit_shadow.py`
-(`switch_buy_lands`), `pipeline.py`, `cases.py` (`price_after_buy`), `explain.py` (`_case_prices_at_add`), `plain_words.py`;
-`tests/unit/test_entry_basis_fix084.py`, `tests/conftest.py` (`_no_action_since_a_dive`); `docs/TECHNICAL_DESIGN.md`, `CODEBASE.md`,
-`docs/AUTOPILOT_GUIDE.md`, M5, `docs/TEAM_TESTING_GUIDE.md` (case 07-AO); the map's curated M05, `atlas/M5.yaml`, `stores.yaml`.
+**Next, in order:**
+1. After FIX-083's suite, on `main`: `autopilot.sh suite start 72adcee1`; the `waits_for_run` goes in the STATE row. If a review changed
+   an earlier fix first, merge the new `story/FIX-083`, pause the planting (HANDOFF) and run `analysis_data/checks/check_story.sh 084
+   <the new 083 commit> tests/unit/test_entry_basis_fix084.py` on the branch again.
+2. On a pass: `review_required`; a **fresh** session reviews `git diff 40bc1892..story/FIX-084` from `REVIEW.md`. 1225-1842-p21,
+   1225-1849-p22, 1226-1810-p14 and 1226-1819-p15 built it and do not review it.
 
-**Failing tests:** one map page test, until the pages are built. The full suite has not run.
+**Files:** `core/portfolio/entry_basis.py` (new), `sizing.py` (`entry_check`), `autopilot.py`, `exit_shadow.py` (`switch_buy_lands`), `pipeline.py`,
+`cases.py` (`price_after_buy`), `explain.py` (`_case_prices_at_add`), `plain_words.py`; `tests/unit/test_entry_basis_fix084.py`,
+`tests/conftest.py` (`_no_action_since_a_dive`).
 
-**Next, in the queue's turn, after FIX-083 (pause the planting first, HANDOFF):**
-1. Merge `main` in. Tried against the other branches; keep both sides of each conflict: FIX-083 (`switch_buy_lands`'s arguments and its
-   call in `pipeline.py`, two fixtures in `tests/conftest.py`), FIX-079 and 080 (the docstring of `corporate_action_list.py`), FIX-073 and
-   078 (`NOTE_ORDER`, from FIX-075), documents, the map's generated files. Run `generate.py`, then build both pages (`npm ci && npm run
-   build` in `viewer` and in `atlas`); commit.
-2. Proof, guards, full suite. 3. A fresh review (decision path).
+**On acceptance:** a watch `FIX-084-W1`: no review's log has `[entry_basis] no list of corporate actions`, and the first idea with a bonus or
+split since its dive is judged by a converted band. None in 61 buys so far: a long deadline.
 
-**On acceptance:** a watch `FIX-084-W1`: every review's log has no `[entry_basis] no list of corporate actions`, and the first idea
-with a bonus or split since its dive is judged by a converted band. None in 61 buys so far, so its second half needs a long deadline.
+**Failing tests:** none known.

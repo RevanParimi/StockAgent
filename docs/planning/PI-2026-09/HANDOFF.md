@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-27 (FIX-079's suite; FIX-093's build)
+# Current handoff - 2026-12-27 (FIX-079's suite; FIX-093 half built)
 
 ## Now
 
@@ -25,8 +25,8 @@
   [088](evidence/FIX-088-resume.md) (`3d0a7db2`, on 087; light; checks pass; **suite after 087's**),
   [089](evidence/FIX-089-resume.md) (`1c95d6ef`, light; B-375), [090](evidence/FIX-090-resume.md) (`6b433e89`).
   [092](evidence/FIX-092-resume.md) (`fe517257`, on 082, live with it; **the same** after 082's). **Next checks:** 089, 090: take the one before in, then the same; a fresh review of each but 088, 089.
-  **To build now, while 079's suite holds the box:** [FIX-093](stories/FIX-093.md) (NSE's pledge table is empty, so the weekly screen lets pledged stocks
-  through; wanted by Sat 2 Jan 12:30). Later: [FIX-094](stories/FIX-094.md), [FIX-091](stories/FIX-091.md).
+  **In work:** [FIX-093](evidence/FIX-093-resume.md) (`e319ae20`: code only, no test; NSE's pledge table is empty, so pledged stocks pass the weekly
+  screen; live by Sat 2 Jan 12:30). Later: [FIX-094](stories/FIX-094.md), [FIX-091](stories/FIX-091.md).
   No page build beside a suite: one stopped the 02:25 push test (B-379). `pytest` here exits 1 with all
   passed: a local file ([076](evidence/FIX-076.md), "Session 6").
 - **PR-025 step 1 is in** (light; `8ae47ad9`; [receipt](evidence/PR-025-implementation.md)): for 14 days discovery asks up to 20

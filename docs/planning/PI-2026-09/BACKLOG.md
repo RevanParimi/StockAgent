@@ -675,5 +675,12 @@ stop. The push of 77 commits was held with no test red. **Fix:** `scripts/build.
 read.** `corporate_events.read_corp_actions` asks NSE's default list; for an SME stock it answers `[]` though the stock had a bonus (ANLON,
 SHETHJI, December). So 100 shares at ₹1,000 meet a close of ₹500 after a 1:1 bonus, and the stop sells for ₹50,000, on any day, not only when a
 read fails. Live today; the screens buy no SME stock (`discovery.include_sme: false`), so only one added by hand is hit. SME bonuses are
-common: 8 bonus or split rows since 1 Oct. The daily review reads the same call for such a stock (FIX-078), so a forecast of one is graded in the old shares. So do the screens and a hand sale between two syncs (FIX-079): such a sale is made on the old count. **Fix:** ask NSE's `sme` list too when the first answers with no row (with its test).
+common: 8 bonus or split rows since 1 Oct. The daily review reads the same call for such a stock (FIX-078), so a forecast of one is graded in the old shares. So do the screens and a hand sale between two syncs (FIX-079): such a sale is made on the old count. A close of one that only Yahoo has stands, with a WARNING (FIX-080). **Fix:** ask NSE's `sme` list too when the first answers with no row (with its test).
 **Trigger:** an SME stock in any ledger, or `include_sme` switched on.
+
+**B-381 · low · corporate actions · 26 Dec 2026 (FIX-080, measured at NSE): the distribution of a REIT or InvIT is credited at a wrong amount.** NSE
+writes "Distribution - Rs 7.07 Per Unit Consisting Of Re 0.14 Per Unit As Interest/ Re 0.86 Per Unit As Dividend/ Rs 6.07 Per Unit As Repayment Of Spv Level
+Debt" (EMBASSY, 30 Oct). `corp_actions._DIV_RE` takes the first number after the word "dividend", so 100 units are credited ₹607 for ₹707; PGINVIT's of
+17 Nov ₹0.68 a unit for ₹3. The same words ("distribution", "per unit") are of no known kind to `action_record`, so a forecast across such a day stops and a close
+only Yahoo has is refused: safe. The screens buy no REIT or InvIT; only one added by hand is hit. **Fix:** read "Distribution - Rs X" as X a unit, with its test.
+**Trigger:** a REIT or InvIT in any ledger.

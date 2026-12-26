@@ -1,11 +1,11 @@
-# Current handoff - 2026-12-26 (FIX-080; from 20:30 FIX-075's suite, then its new review)
+# Current handoff - 2026-12-26 (FIX-081; from 20:30 FIX-075's suite, then its new review)
 
 ## Now
 
 - **Live: `1a59b52a`** (26 Dec 04:31, CI green), FIX-073, FIX-074 and PR-025 in it. `SA-037-W1`: that push deployed its last
   commit, so the watch paths work; left: a push of documents alone must deploy nothing.
 - **Watches, 25 Dec:** 32 passed today, 43 open. `FIX-014-W1`, `FIX-067-W1` passed 26 Dec.
-  Filed: B-357 to B-360.
+  Filed: B-357 on.
 - **SA-041 rolled out** (25 Dec 10:40; [receipt](evidence/SA-041-implementation.md), "Rollout"): `. ~/.ops_env; python
   scripts/ops/fetch_status.py` reads production's status (AMBER at 10:55). Left of `SA-041-W1`: the 06:30 ping on 26 Dec.
 - **CLEAN-003 step B's light half done** (25 Dec 01:15; [receipt](evidence/CLEAN-003-B-implementation.md)): the daily weight
@@ -19,7 +19,7 @@
   [077](evidence/FIX-077-resume.md) (`cefa18f5`, on 076; **the same after 076**; B-364),
   [078](evidence/FIX-078-resume.md) (`72c783b7`, on 077; **the same**; B-366),
   [079](evidence/FIX-079-resume.md) (`8dde0da8`, on 078; **the same**),
-  [080](evidence/FIX-080-resume.md) (`74c917b3`, on 079; B-368),
+  [080](evidence/FIX-080-resume.md) (`fbaf6656`, on 079; **the same**; B-368),
   [081](evidence/FIX-081-resume.md) (`4ac33ecf`; B-369, B-370),
   [082](evidence/FIX-082-resume.md) (`8dea7525`),
   [083](evidence/FIX-083-resume.md) (`affa20f6`; B-371),
@@ -29,7 +29,7 @@
   [087](evidence/FIX-087-resume.md) (`96504f4b`, on 079; B-374),
   [088](evidence/FIX-088-resume.md) (`b755d5af`, light),
   [089](evidence/FIX-089-resume.md) (`1c95d6ef`, light; B-375), [090](evidence/FIX-090-resume.md) (`6b433e89`).
-  **Owed, in that order:** 080 (**next**) to 090: take the one before in, then the same; a fresh review of each but 088, 089.
+  **Owed, in that order:** 081 (**next**) to 090: take the one before in, then the same; a fresh review of each but 088, 089.
   No page build beside a suite: one stopped the 02:25 push test (B-379). `pytest` here exits 1 with all
   passed: a local file ([076](evidence/FIX-076.md), "Session 6").
 - **PR-025 step 1 is in** (light; `8ae47ad9`; [receipt](evidence/PR-025-implementation.md)): for 14 days discovery asks up to 20

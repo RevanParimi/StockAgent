@@ -1546,12 +1546,16 @@ rewritten. So in `_fetch_session_close`, for the review and the portfolio alike:
 1. NSE's close of D is used also when Yahoo's is within the 1% tolerance
    (label `agree`: Yahoo confirms it).
 2. Yahoo's close alone (`yfinance`) is read without dividends taken off. It
-   stands when NSE's list of corporate actions names no change of share basis
-   ex after the close's day and by today (`corp_actions.basis_changed`; asked
-   once for the whole market, section 8). With one, there is no close: the
-   stock is not graded and not traded in that run.
-3. When that list cannot be read either, Yahoo's close stands, with a WARNING:
-   a trade on Yahoo's close alone is not refused for that reason.
+   stands when NSE lists no change of share basis ex after the close's day and
+   by today (`corp_actions.basis_changed`). NSE's list for the whole market,
+   asked once, answers for a main-board company, also one it does not name; a
+   fund or a small company (SME) is asked for by itself (section 8). With such
+   a change there is no close: the stock is not graded and not traded in that
+   run.
+3. When no list answers, Yahoo's close stands, with a WARNING: a trade on
+   Yahoo's close alone is not refused for that reason. An empty answer for a
+   stock asked for by itself is none: NSE gives one for a small company that
+   had a bonus too.
 
 Yahoo's own list of splits is not used to undo a restatement. On 25 Dec 2026
 SBCL's 2:1 bonus of the day before was in Yahoo's prices (₹388.47 for NSE's

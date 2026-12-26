@@ -368,7 +368,7 @@ def _restated_since(ticker: str, bar: date | None) -> bool:
     """FIX-080: may Yahoo have restated its close of day `bar`? Yes when NSE
     lists a change of share basis ex after it, by today. Whether Yahoo has done
     so yet cannot be read from Yahoo: SBCL's bonus of 24 Dec 2026 was in its
-    prices the next day and not in its events. When no list can be read the
+    prices the next day and not in its events. When no list answers the
     close stands, as the owner decided for a close from Yahoo alone (FIX-037),
     and the log says so."""
     from core.intelligence.rl import nse_calendar

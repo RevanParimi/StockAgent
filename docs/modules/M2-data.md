@@ -49,9 +49,10 @@ Session D only (the review and the portfolio, FIX-065 and FIX-080), whatever Yah
   NSE answered with its row of D ──► that row ("agree" if Yahoo's D is within 1%, else "nse")
   else D's bhavcopy is on disk ────► its close, "nse" (close_verifier.bhavcopy_session_close)
   else Yahoo's, dividends not taken off, "yfinance". Did NSE list a bonus, split, rights issue
-       or demerger ex after that close, by today? (corp_actions.basis_changed)
+       or demerger ex after that close, by today? (corp_actions.basis_changed; a fund or an SME
+       stock is asked for by itself)
          yes ──────────────────────► no close: Yahoo may have rewritten it; nothing trades
-         no, or no list to be read ► it stands; from an older day, the stale-close gate stops it
+         no, or no list answers ───► it stands; from an older day, the stale-close gate stops it
 ```
 
 - **Trap 1: "agree" can return an older close** (B-112). When Yahoo's newest bar is a session

@@ -37,7 +37,7 @@ import logging
 import math
 import re
 from dataclasses import dataclass, replace
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timezone
 
 from backend.shared.schemas.portfolio import (AppliedCorpAction, Holding, Portfolio,
                                               TransactionRecord)
@@ -460,17 +460,21 @@ def known_rows(held: list[Holding], on: date) -> tuple[dict[str, list[dict]], di
     A company on NSE's main board with no row in the whole market's list had no
     action (FIX-076's rule). A fund or a small company (SME) is never in that
     list, so NSE is asked for the stock itself: its own list has a fund's splits."""
+    return _rows_since({h.symbol: day for h in held if (day := _bought_on(h)) is not None}, on)
+
+
+def _rows_since(since: dict[str, date], on: date) -> tuple[dict[str, list[dict]], dict[str, str]]:
+    """`known_rows` for any stocks: {symbol: the day after which its actions count}."""
     from backend.shared.data.fetchers.symbol_resolver import nse_symbol
     from core.audit.price_basis import _always_listed
     from services.data.fetchers.bhavcopy import load_listing
-    bought = {h.symbol: day for h in held if (day := _bought_on(h)) is not None}
-    if not bought:
+    if not since:
         return {}, {}
-    listed, why = known_actions(min(bought.values()), on)
+    listed, why = known_actions(min(since.values()), on)
     if listed is None:
-        return {}, dict.fromkeys(bought, why)
+        return {}, dict.fromkeys(since, why)
     by_code = _rows_by_code(listed.rows)
-    unnamed = {s: code for s in bought if (code := nse_symbol(s, on)) not in by_code}
+    unnamed = {s: code for s in since if (code := nse_symbol(s, on)) not in by_code}
     listing = (load_listing() or {}) if unnamed else {}
     unread: dict[str, str] = {}
     for symbol, code in unnamed.items():
@@ -488,15 +492,23 @@ def basis_changed(symbol: str, after: date, on: date) -> tuple[str, str]:
     """FIX-080: (what NSE lists for `symbol` with an ex-date after `after` and
     by `on` that changes what one share is, "") or ("", why no list answers).
     ("", "") when it lists none. A bonus, a split, a rights issue, a demerger
-    or a row that cannot be read counts; a dividend or a meeting does not."""
+    or a row that cannot be read counts; a dividend or a meeting does not.
+
+    Which list answers for a stock is `known_rows`' rule. An empty list of the
+    stock's own is no answer: NSE gives one for a small company (SME) that had
+    a bonus too (B-380)."""
     from backend.shared.data.fetchers.symbol_resolver import nse_symbol
     if after >= on:
         return "", ""
-    listed, why = known_actions(after + timedelta(days=1), on)
-    if listed is None:
-        return "", why
-    rows = [r for r in _rows_by_code(listed.rows).get(nse_symbol(symbol, on), [])
-            if after.isoformat() < (_row_ex_date(r) or "") <= on.isoformat()]
+    by_code, unread = _rows_since({symbol: after}, on)
+    if symbol in unread:
+        return "", unread[symbol]
+    code = nse_symbol(symbol, on)
+    listed = by_code.get(code)
+    if listed is not None and not listed:
+        return "", (f"NSE's own list for {code} is empty, as it is for a small company that had "
+                    "a bonus")
+    rows = [r for r in listed or [] if after.isoformat() < (_row_ex_date(r) or "") <= on.isoformat()]
     record = action_record(rows, symbol)
     changes = sorted([(a.ex_date, a.kind) for a in record.actions]
                      + [(ex, "split or bonus that could not be read") for ex in record.unparsed]

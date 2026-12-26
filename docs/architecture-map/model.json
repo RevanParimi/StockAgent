@@ -1863,7 +1863,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 1010,
+   "lines": 1020,
    "owner": "M5.3",
    "path": "core/portfolio/autopilot.py"
   },
@@ -1956,7 +1956,7 @@
     "core/portfolio/loss_limit.py",
     "core/portfolio/sizing.py"
    ],
-   "lines": 303,
+   "lines": 320,
    "owner": "M5.4",
    "path": "core/portfolio/deployment.py"
   },
@@ -2008,7 +2008,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 1405,
+   "lines": 1409,
    "owner": "M5.5",
    "path": "core/portfolio/exit_shadow.py"
   },
@@ -2147,7 +2147,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 787,
+   "lines": 789,
    "owner": "M5.1",
    "path": "core/portfolio/pipeline.py"
   },
@@ -2158,7 +2158,7 @@
     "core/portfolio/cases.py",
     "core/portfolio/sizing.py"
    ],
-   "lines": 648,
+   "lines": 651,
    "owner": "M5.8",
    "path": "core/portfolio/plain_words.py"
   },
@@ -8139,6 +8139,10 @@
         },
         {
          "children": [],
+         "text": "a SWITCH: crisis, or no label for the day ─► sells, buys nothing"
+        },
+        {
+         "children": [],
          "text": "deployment target: calm 80%, RISK_OFF 50%, MACRO_CRISIS 0% invested"
         },
         {
@@ -8595,6 +8599,10 @@
         },
         {
          "children": [
+          {
+           "children": [],
+           "text": "market regime recorded for D, and not MACRO_CRISIS"
+          },
           {
            "children": [],
            "text": "price inside its idea's entry band"
@@ -12514,7 +12522,7 @@
   ]
  },
  "stamp": {
-  "commit": "5a26e2470965257c75ba3be3be886443a94f08df",
+  "commit": "ca4c10a011afa7ce8e22ab3e6dae8bf96720b1af",
   "uncommitted_code": false
  },
  "stores": [

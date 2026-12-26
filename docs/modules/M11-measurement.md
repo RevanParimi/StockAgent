@@ -175,11 +175,11 @@ persistence figure also compares one stock's last row with the next stock's firs
 (`scorecard.py:238-255`, `baselines.py:28-44`) **[C]**.
 
 **The label is not only measurement** **[C]**. An ADD needs `direction_accuracy_7d`, the share of the
-month log's last 7 entries the label calls right, at 0.60 or more (`advisor.py:483-485`, `:878`,
+month log's last 7 entries the label calls right, at 0.60 or more (`advisor.py::build_signals`, `::decide`,
 `config.yaml:626`), and a wrong one with a `direction_flip` or `model_bias` miss starts a thesis
 review (`thesis_reviewer.py:63`, `:169`). In November the agent read .47 on the label against .34 on
 the market **[M]**. PR-048 removes the ADD read; its choices wait for the owner. Because only the
-current month's log is read (`advisor.py:475`), the first days of a month rest on one or two entries,
+current month's log is read (`advisor.py::build_signals`), the first days of a month rest on one or two entries,
 and after a 1st that was a session on none (section 1.3) **[I]**.
 
 Learning evidence verdicts **[M]**: Jul UNPROVEN, Aug UNPROVEN, Sep BENEFICIAL, Oct HARMFUL, Nov
@@ -310,7 +310,8 @@ names is set in production except `RL_LEARNING_MODE=observe` **[M]**.
 
 | Failure | What happens | Who is told |
 |---|---|---|
-| A price cannot be read for a matured call (advice, alert, shelf, switch, IPO) | `skipped_unpriceable`, retried nightly | partial-output ops alert; job `partial` |
+| A price cannot be read for a matured call (advice, alert, shelf, switch, IPO) | `skipped_unpriceable`, retried nightly. The same when NSE's list does not reach the night, when NSE's listing cannot be read and the list does not name the stock, or when Yahoo's close stands alone and a bonus or split went ex after it (FIX-076; not IPO) | partial-output ops alert; job `partial` |
+| An advice, alert, shelf or switch call and its horizon have no common price basis (a demerger or rights issue between; a row of NSE's that cannot be read; a bonus or split ex on the call's day or the next session, where the call stored its close; or a fund, a small-company (SME) stock or one in no listing, which NSE's list never names; FIX-076) | `no_basis` in the lane's counts; no row, no price read, asked again every night | only the nightly log line's counts per lane |
 | An idea horizon has no basis (a demerger; NSE lists nothing or starts late and the stock's closes do not settle the stretch: a move over 21%, a session with no close, a late list of 20 rows; FIX-049) | `no_exit_price`, never written, counted again every night (B-30). 2 Dec, before FIX-049: dive 37, screen 318, against 124 and 1,442 graded **[M]** | only the audit report's coverage per idea lane (`report.py::_ideas`: `coverage` for dives, `lane_coverage` for screen and bare): the monthly email (not sent since 26 Nov, B-156) and `GET /audit/summary` (no screen reads it). The weekly line has none (`results.py:1117`) |
 | The Nifty has no close for a grade's day | the latest close of the 7 days before stands in, silently (`benchmark.py::_pick`; B-19) | no one |
 | The size list or an index close cannot be read | the size grade waits; Nifty grades unaffected | log |

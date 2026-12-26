@@ -201,6 +201,7 @@
    "imports": [
     "core/audit/benchmark.py",
     "core/audit/idea_lanes.py",
+    "core/audit/price_basis.py",
     "core/audit/rules.py",
     "core/audit/size_yard.py",
     "core/audit/store.py",
@@ -214,9 +215,23 @@
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/schemas/audit.py"
    ],
-   "lines": 681,
+   "lines": 753,
    "owner": "M11.1",
    "path": "core/audit/outcomes.py"
+  },
+  {
+   "imports": [
+    "core/discovery/universe.py",
+    "core/intelligence/rl/nse_calendar.py",
+    "core/portfolio/corp_actions.py",
+    "core/portfolio/exit_shadow.py",
+    "services/data/fetchers/bhavcopy.py",
+    "services/data/fetchers/corporate_action_list.py",
+    "src/backend/shared/data/fetchers/symbol_resolver.py"
+   ],
+   "lines": 222,
+   "owner": "M11.1",
+   "path": "core/audit/price_basis.py"
   },
   {
    "imports": [
@@ -266,7 +281,7 @@
     "core/config/settings/__init__.py",
     "src/backend/shared/schemas/audit.py"
    ],
-   "lines": 143,
+   "lines": 157,
    "owner": "M11.1",
    "path": "core/audit/store.py"
   },
@@ -494,6 +509,7 @@
     "core/discovery/ipo_tracker.py",
     "core/discovery/paper_lane.py",
     "core/discovery/screen.py",
+    "core/discovery/second_run.py",
     "core/discovery/sector_naming.py",
     "core/discovery/shadow_shelves.py",
     "core/discovery/shelf.py",
@@ -505,7 +521,7 @@
     "services/data/fetchers/surveillance.py",
     "src/backend/shared/schemas/discovery.py"
    ],
-   "lines": 362,
+   "lines": 380,
    "owner": "M6.1",
    "path": "core/discovery/__init__.py"
   },
@@ -558,9 +574,10 @@
     "services/data/stores/eod_store.py",
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/pipeline/no_analysis.py",
+    "src/backend/shared/pipeline/signal_aggregator.py",
     "src/backend/shared/schemas/discovery.py"
    ],
-   "lines": 316,
+   "lines": 338,
    "owner": "M6.3",
    "path": "core/discovery/deep_dive.py"
   },
@@ -650,6 +667,16 @@
    "lines": 195,
    "owner": "M6.2",
    "path": "core/discovery/screen.py"
+  },
+  {
+   "imports": [
+    "core/config/settings/__init__.py",
+    "core/discovery/shelf.py",
+    "src/backend/shared/config/settings/loader.py"
+   ],
+   "lines": 207,
+   "owner": "M11.4",
+   "path": "core/discovery/second_run.py"
   },
   {
    "imports": [
@@ -1309,7 +1336,7 @@
   },
   {
    "imports": [],
-   "lines": 300,
+   "lines": 307,
    "owner": "M4.2",
    "path": "core/intelligence/rl/workflows/review_outcomes.py"
   },
@@ -1785,7 +1812,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 1013,
+   "lines": 1101,
    "owner": "M5.2",
    "path": "core/portfolio/advisor.py"
   },
@@ -1810,7 +1837,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 976,
+   "lines": 1016,
    "owner": "M5.3",
    "path": "core/portfolio/autopilot.py"
   },
@@ -1874,11 +1901,12 @@
     "core/portfolio/autopilot.py",
     "core/portfolio/parking.py",
     "core/portfolio/store.py",
+    "services/data/fetchers/corporate_action_list.py",
     "services/data/fetchers/corporate_events.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 478,
+   "lines": 554,
    "owner": "M5.6",
    "path": "core/portfolio/corp_actions.py"
   },
@@ -1949,7 +1977,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 1271,
+   "lines": 1313,
    "owner": "M5.5",
    "path": "core/portfolio/exit_shadow.py"
   },
@@ -1965,7 +1993,7 @@
     "services/clients/llm_client.py",
     "services/data/stores/score_store.py"
    ],
-   "lines": 851,
+   "lines": 852,
    "owner": "M5.8",
    "path": "core/portfolio/explain.py"
   },
@@ -1989,7 +2017,7 @@
     "src/backend/shared/data/instruments.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 300,
+   "lines": 299,
    "owner": "M5.6",
    "path": "core/portfolio/identity_reconcile.py"
   },
@@ -2020,7 +2048,7 @@
     "services/clients/llm_client.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 154,
+   "lines": 161,
    "owner": "M5.2",
    "path": "core/portfolio/narrator.py"
   },
@@ -2035,7 +2063,7 @@
     "core/portfolio/sizing.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 483,
+   "lines": 488,
    "owner": "M5.4",
    "path": "core/portfolio/parking.py"
   },
@@ -2088,7 +2116,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 768,
+   "lines": 787,
    "owner": "M5.1",
    "path": "core/portfolio/pipeline.py"
   },
@@ -2099,7 +2127,7 @@
     "core/portfolio/cases.py",
     "core/portfolio/sizing.py"
    ],
-   "lines": 630,
+   "lines": 644,
    "owner": "M5.8",
    "path": "core/portfolio/plain_words.py"
   },
@@ -2224,7 +2252,7 @@
     "services/data/stores/record_archive.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 799,
+   "lines": 798,
    "owner": "M5",
    "path": "core/portfolio/store.py"
   },
@@ -2919,7 +2947,7 @@
     "src/backend/sectors/registry.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 1043,
+   "lines": 1041,
    "owner": "M10.1",
    "path": "services/api/routes/portfolio_api.py"
   },
@@ -3261,10 +3289,11 @@
   {
    "imports": [
     "core/config/settings/__init__.py",
+    "services/data/fetchers/corporate_events.py",
     "services/data/fetchers/nse_client.py",
     "services/data/stores/eod_store.py"
    ],
-   "lines": 159,
+   "lines": 247,
    "owner": "M2.1",
    "path": "services/data/fetchers/corporate_action_list.py"
   },
@@ -4194,7 +4223,7 @@
     "src/backend/shared/prompts/orchestrator.py",
     "src/backend/shared/schemas/pipeline.py"
    ],
-   "lines": 862,
+   "lines": 924,
    "owner": "M3.1",
    "path": "src/backend/shared/pipeline/base_orchestrator.py"
   },
@@ -4227,7 +4256,7 @@
     "src/backend/shared/prompts/signal_aggregator.py",
     "src/backend/shared/schemas/pipeline.py"
    ],
-   "lines": 364,
+   "lines": 379,
    "owner": "M3.3",
    "path": "src/backend/shared/pipeline/signal_aggregator.py"
   },
@@ -4282,7 +4311,7 @@
   },
   {
    "imports": [],
-   "lines": 97,
+   "lines": 103,
    "owner": "M11.1",
    "path": "src/backend/shared/schemas/audit.py"
   },
@@ -4326,7 +4355,7 @@
   },
   {
    "imports": [],
-   "lines": 381,
+   "lines": 321,
    "owner": "M5",
    "path": "src/backend/shared/schemas/portfolio.py"
   },
@@ -6075,7 +6104,7 @@
         },
         {
          "children": [],
-         "text": "discovery/                        screens/, shelf.json, dives.json, dives.jsonl,\ndive_reads.jsonl, shelf_events.jsonl, bare_judgements.jsonl"
+         "text": "discovery/                        screens/, shelf.json, dives.json, dives.jsonl,\ndive_reads.jsonl, shelf_events.jsonl, bare_judgements.jsonl, second_runs.jsonl"
         },
         {
          "children": [],
@@ -6382,6 +6411,11 @@
         {
          "children": [],
          "text": "read by discovery (screen, deep dive, buy list, IPO tracker), the weekly review\nand the executable-price check",
+         "then": true
+        },
+        {
+         "children": [],
+         "text": "the list also by the holding sync, when NSE does not answer for a stock (M5.6)",
          "then": true
         },
         {
@@ -8133,7 +8167,7 @@
          "children": [
           {
            "children": [],
-           "text": "1  corporate-action sync FIRST (bonus and split adjust cost and quantity; a\ndividend credits cash)"
+           "text": "1  corporate-action sync FIRST (bonus and split adjust cost and quantity; a\ndividend credits cash); a position whose list nobody could read is left alone"
           },
           {
            "children": [],
@@ -8237,7 +8271,7 @@
         },
         {
          "children": [],
-         "text": "return completed, with what it left undone (SA-036 step D): holdings due,\neach holding not advised (no close, or the advisor raised), users whose\nautopilot or value point raised ─► the 16:30 review reads partial (M1.2)",
+         "text": "return completed, with what it left undone (SA-036 step D): holdings due,\neach holding not advised (no close, or the advisor raised), each position left\nalone (corporate actions unread), users whose autopilot or value point raised\n─► the 16:30 review reads partial (M1.2)",
          "then": true
         }
        ],
@@ -8278,6 +8312,13 @@
          "ends": true,
          "kind": "decision",
          "text": "identity changed or unresolved ─► HOLD (note IDENTITY); even exits wait"
+        },
+        {
+         "children": [],
+         "ends": true,
+         "kind": "decision",
+         "text": "nobody could say whether a bonus or split went ex since the buy ─► HOLD (note\nACTIONS_UNREAD); even exits wait, until the next review",
+         "then": true
         },
         {
          "children": [
@@ -8323,7 +8364,7 @@
          "children": [
           {
            "children": [],
-           "text": "confidence has fallen by ≥ 0.05, or"
+           "text": "the rows ahead were cut by ≥ 0.05 on average since issued, or"
           },
           {
            "children": [],
@@ -8392,7 +8433,15 @@
        "children": [
         {
          "children": [],
-         "text": "EXIT + a stronger shelf idea in an underweight sector (conviction gap ≥ 0.15,\ngate passes) ─► SWITCH (sell this one, buy that one)"
+         "text": "EXIT + an idea in an underweight sector whose analysis score is ≥ 0.15 above the\nholding's own (gate passes) ─► SWITCH (sell this one, buy that one)"
+        },
+        {
+         "children": [],
+         "text": "no usable analysis of the holding ─► no SWITCH; the sale goes to cash"
+        },
+        {
+         "children": [],
+         "text": "TRIM already sold for a reason that has not gone away since ─► HOLD\n(ALREADY_TRIMMED)"
         },
         {
          "children": [],
@@ -8448,7 +8497,7 @@
          "children": [
           {
            "children": [],
-           "text": "1 SELLS: EXIT (all), SWITCH sell leg (all), TRIM (25%), in symbol order"
+           "text": "1 SELLS: EXIT (all), SWITCH sell leg (all), TRIM (25%), in symbol order;\none TRIM until a review finds no reason to trim (Holding.trimmed_on)"
           },
           {
            "children": [],
@@ -8871,11 +8920,11 @@
          "children": [
           {
            "children": [],
-           "text": "bonus or split ─► adj_avg_price and adj_qty, for the shares bought before the\nex-date (Holding.lots); the raw quantity and price never change"
+           "text": "bonus or split ─► adj_avg_price and adj_qty; the raw quantity and price never\nchange"
           },
           {
            "children": [],
-           "text": "dividend ─► cash credit on those shares, recorded on the holding"
+           "text": "dividend ─► cash credit, recorded on the holding"
           },
           {
            "children": [],
@@ -8888,6 +8937,17 @@
         {
          "children": [],
          "text": "why: without it, a 1:1 bonus reads as a −50% crash and fires a false EXIT"
+        },
+        {
+         "children": [
+          {
+           "children": [],
+           "text": "neither answers ─► nothing is done with that position today"
+          }
+         ],
+         "ends": true,
+         "kind": "decision",
+         "text": "NSE does not answer for a stock ─► its list for the whole market, asked now,\nthen the one stored on or after the review session; it answers only for a stock\nit names, and it holds no fund (the index units) and no small-company stock"
         }
        ],
        "text": "corporate actions (daily, before any advice)"
@@ -10673,6 +10733,7 @@
     {
      "code": [
       "core/audit/outcomes.py::grade_due",
+      "core/audit/price_basis.py::exit_in_basis",
       "core/audit/idea_lanes.py::grade_idea_lanes",
       "core/audit/size_yard.py::grade_size",
       "core/audit/report.py::build_report",
@@ -10732,13 +10793,18 @@
          "text": "lanes"
         },
         {
+         "children": [],
+         "text": "\"correct\" = EXCESS return vs NIFTY 50 over the horizon, never raw return\n(in a rising market raw return makes every HOLD look right)",
+         "then": true
+        },
+        {
          "children": [
           {
            "children": [],
            "text": "the idea lanes (dive, screen, bare) enter at the next session's open; they\nrecord results, not \"correct\""
           }
          ],
-         "text": "\"correct\" = EXCESS return vs NIFTY 50 over the horizon, never raw return\n(in a rising market raw return makes every HOLD look right)",
+         "text": "a bonus or split between the two closes ─► converted by its ratio (not ipo);\nno ratio to read (a demerger), or a fund ─► no grade",
          "then": true
         },
         {
@@ -10776,6 +10842,7 @@
       "core/audit/ideas.py",
       "core/audit/metrics.py",
       "core/audit/outcomes.py",
+      "core/audit/price_basis.py",
       "core/audit/report.py",
       "core/audit/rules.py",
       "core/audit/size_yard.py",
@@ -10879,6 +10946,7 @@
       "src/backend/shared/pipeline/verdict_shadow.py::log_verdict_shadow",
       "services/data/fetchers/search_shadow.py::submit_shadow",
       "core/discovery/bare_judge.py::judge",
+      "core/discovery/second_run.py::measure",
       "core/discovery/shadow_shelves.py::record_run",
       "core/discovery/shadow_shelves.py::read"
      ],
@@ -10886,18 +10954,24 @@
       "discovery.bare_judge_enabled",
       "discovery.bare_judge_max_per_week",
       "discovery.shadow_shelves",
+      "discovery.second_run_enabled",
       "search_shadow.enabled"
      ],
      "files": [
       "src/backend/shared/pipeline/verdict_shadow.py",
       "services/data/fetchers/search_shadow.py",
       "core/discovery/bare_judge.py",
+      "core/discovery/second_run.py",
       "core/discovery/shadow_shelves.py"
      ],
      "id": "M11.4",
      "logic": [
       {
        "children": [
+        {
+         "children": [],
+         "text": "second run ............ some dive analyses asked again on the same evidence (14 days)"
+        },
         {
          "children": [],
          "text": "verdict shadow ........ the model's verdict vs the composite band (every analysis)\n(the buy doors read it for ideas shelved before the model's verdict was kept)"
@@ -10943,6 +11017,7 @@
      "name": "Shadows",
      "python_files": [
       "core/discovery/bare_judge.py",
+      "core/discovery/second_run.py",
       "core/discovery/shadow_shelves.py",
       "services/data/fetchers/search_shadow.py",
       "src/backend/shared/pipeline/verdict_shadow.py"
@@ -12344,7 +12419,7 @@
   ]
  },
  "stamp": {
-  "commit": "84c9e383173985359f7697f724f2abcbc49fd14f",
+  "commit": "3a508296c3a1f060e0c72d2579fb833baa6a72d1",
   "uncommitted_code": false
  },
  "stores": [
@@ -12630,6 +12705,18 @@
    ]
   },
   {
+   "holds": "some analyses asked twice on one bundle, both answers",
+   "id": "S.secondruns",
+   "name": "Second runs",
+   "path": "data/discovery/second_runs.jsonl",
+   "readers": [
+    "M11.4"
+   ],
+   "writers": [
+    "M11.4"
+   ]
+  },
+  {
    "code": [
     "core/discovery/shadow_shelves.py::load"
    ],
@@ -12709,6 +12796,7 @@
    "name": "NSE's corporate-action list",
    "path": "data/discovery/corporate_actions.json",
    "readers": [
+    "M5.6",
     "M6.2",
     "M6.3",
     "M6.4",
@@ -13316,6 +13404,12 @@
    "default_source": "config.yaml",
    "env": null,
    "key": "discovery.redive_after_days"
+  },
+  {
+   "default": true,
+   "default_source": "config.yaml",
+   "env": null,
+   "key": "discovery.second_run_enabled"
   },
   {
    "default": 0.5,

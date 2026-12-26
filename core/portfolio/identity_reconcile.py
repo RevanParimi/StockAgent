@@ -179,6 +179,7 @@ def _successor_holding(old: Holding, item: dict, succ: dict, today: str) -> Hold
         target_pct=old.target_pct, max_loss_pct=old.max_loss_pct,
         dividends_received=succ["dividends_received"],
         applied_actions=[*old.applied_actions, action],
+        trimmed_on=old.trimmed_on,               # FIX-073: the same position
         lots=[Lot(buy_date=lot.buy_date, adj_qty=lot.adj_qty * succ["ratio"])
               for lot in old.lots],                          # FIX-077
     )

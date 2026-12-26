@@ -10,8 +10,10 @@ The rule is the exit rule's own, `exit_shadow.horizon_in_basis`; this module onl
 the list, the days a stored close may belong to, and the closes.
 
 The list is NSE's for the whole market (data/discovery/corporate_actions.json, read at 19:00 on
-weekdays), not one request per stock: one local read, complete from its first day, so a stock it
-does not name had no change.
+weekdays), not one request per stock: one local read, complete from its first day for every company
+on NSE's main board. Such a company with no row had no change. A fund or a small company (SME) never
+has one, whatever happened to it: NSE keeps those in lists of their own, so there is no grade. Which
+of them a stock is, NSE's listing says (data/discovery/listing.json).
 
 Imports of the portfolio and the fetchers stay inside the functions, as in outcomes.py.
 """
@@ -29,6 +31,7 @@ from core.intelligence.rl.nse_calendar import is_trading_day, next_trading_day, 
 logger = logging.getLogger(__name__)
 
 Lookup = Callable[[str], object]        # symbol -> corp_actions.ActionRecord | None
+_MAIN_BOARD = ("EQ", "BE", "BZ")        # NSE's series; SM, ST and SZ are the small-company board
 
 
 class Close(NamedTuple):
@@ -111,17 +114,38 @@ def _market_list(needed: date):
     return None
 
 
+def _nse_listing() -> dict[str, dict]:
+    """NSE's stored listing: {ticker: {"series", "isin"}}; {} when it cannot be read."""
+    from services.data.fetchers.bhavcopy import load_listing
+    listing = load_listing()
+    if not listing:
+        logger.warning("[audit] NSE's listing cannot be read, so tonight's grades wait for every "
+                       "stock its corporate-action list does not name")
+    return listing or {}
+
+
+def _always_listed(code: str, listing: dict[str, dict]) -> bool:
+    """Whether the whole-market list holds every change of `code`: a company on the main board."""
+    from core.discovery.universe import COMPANY, instrument_kind
+    return (instrument_kind(code, listing) == COMPANY
+            and str(listing[code].get("series") or "").upper() in _MAIN_BOARD)
+
+
 def market_actions(on: date) -> Lookup:
     """symbol -> what NSE lists for it (ActionRecord) up to the last session by `on`; None for
     every stock when no list reaches it. The list is read at the first symbol asked for, so a
-    night with nothing to grade reads nothing."""
+    night with nothing to grade reads nothing; the listing at the first one with no row.
+
+    A stock with no row had no change if the list would hold one (`_always_listed`). Else its
+    record is empty, and `horizon_in_basis` gives no grade; with no listing to say, it is None."""
     by_symbol: dict[str, list[dict]] | None = None
+    listing: dict[str, dict] | None = None
     covers_from = ""
     read = False
     records: dict[str, object] = {}
 
     def lookup(symbol: str):
-        nonlocal by_symbol, covers_from, read
+        nonlocal by_symbol, covers_from, read, listing
         from backend.shared.data.fetchers.symbol_resolver import nse_symbol
         from core.portfolio.corp_actions import _row_ex_date, action_record
         if not read:
@@ -137,11 +161,16 @@ def market_actions(on: date) -> Lookup:
         code = nse_symbol(symbol, on).upper()
         if code not in records:
             rows = by_symbol.get(code, [])
+            if not rows and listing is None:
+                listing = _nse_listing()
+            if not rows and not listing:
+                return None
             # A row with no ex-date that can be read may be the change itself: with rows and no
             # start, `horizon_in_basis` gives no grade and asks again another night.
-            dated = all(_row_ex_date(row) for row in rows)
+            complete = (all(_row_ex_date(row) for row in rows) if rows
+                        else _always_listed(code, listing))
             records[code] = replace(action_record(rows, code),
-                                    covers_from=covers_from if dated else "")
+                                    covers_from=covers_from if complete else "")
         return records[code]
 
     return lookup

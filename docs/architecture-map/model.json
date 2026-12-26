@@ -221,13 +221,15 @@
   },
   {
    "imports": [
+    "core/discovery/universe.py",
     "core/intelligence/rl/nse_calendar.py",
     "core/portfolio/corp_actions.py",
     "core/portfolio/exit_shadow.py",
+    "services/data/fetchers/bhavcopy.py",
     "services/data/fetchers/corporate_action_list.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py"
    ],
-   "lines": 193,
+   "lines": 222,
    "owner": "M11.1",
    "path": "core/audit/price_basis.py"
   },
@@ -10802,7 +10804,7 @@
            "text": "the idea lanes (dive, screen, bare) enter at the next session's open; they\nrecord results, not \"correct\""
           }
          ],
-         "text": "a bonus or split between the two closes ─► converted by its ratio (not ipo);\nno ratio to read (a demerger) ─► no grade",
+         "text": "a bonus or split between the two closes ─► converted by its ratio (not ipo);\nno ratio to read (a demerger), or a fund ─► no grade",
          "then": true
         },
         {
@@ -12417,7 +12419,7 @@
   ]
  },
  "stamp": {
-  "commit": "6b5f03591e575253c614cacaf26b50690f2a89ed",
+  "commit": "c56d0a5777a00d1157e048dac3d509b3924c7494",
   "uncommitted_code": true
  },
  "stores": [

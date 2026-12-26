@@ -3389,16 +3389,25 @@ prices two). Example: HOLD at ₹1,000, a 1:1 bonus, ₹530 at 30 sessions:
 530 × 2 = ₹1,060, +6% and right, not −47%.
 
 - **What changed** comes from NSE's list for the whole market, as the 19:00 job
-  stored it (section 8), so a stock it does not name had no change. When that
-  list does not reach the night's last session, the audit asks NSE once, into a
-  file of its own; when that fails too, the night's grades wait.
+  stored it (section 8). When that list does not reach the night's last session,
+  the audit asks NSE once, into a file of its own; when that fails too, the
+  night's grades wait.
+- **A stock the list does not name** had no change if NSE's listing (section 8)
+  has it as a company on the main board: the list holds every change of those,
+  and a company that pays no dividend can be missing for years (17 of the 112
+  stocks graded by 26 Dec 2026, among them PAYTM and SUZLON). A fund, a
+  small-company (SME) stock, a trust or a stock in no listing gets no grade: NSE
+  keeps funds and small companies in lists of their own. With no listing to
+  read, such a stock waits. **Example:** a fund at ₹1,000, a 10:1 split, ₹102:
+  no grade, where the raw closes read −89.8%.
 - **No grade, and no price read** (`no_basis` in the lane's counts, outside the
   job's shortfall): a demerger, a rights issue or another change no ratio
   converts; a bonus or split row that cannot be read; a new price basis only the
   instrument registry records; a change ex on the call's day or on the next
   session, because a close stored with a call names neither its session nor its
   source. An alert, and the destination of a SWITCH, store no close: theirs is
-  read at grading and dated, so such a day is graded.
+  read at grading and dated, so such a day is graded. Also a stock the list
+  never holds (above).
 - **Waits for a later night** (`skipped_unpriceable`): the list is unread; the
   close is Yahoo's alone and a change went ex after it (Yahoo has already
   adjusted it, NSE's raw close has not); the only close is from before the call.

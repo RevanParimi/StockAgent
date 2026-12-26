@@ -217,7 +217,7 @@ asked:
     at: M11.1
     q: A company gives a bonus or splits its shares before the check. Does the grade read a fall?
     passages:
-      - {text: "No. The later close is multiplied by the ratio first: 1,000 rupees, then 530 after one free share for each held, is a gain of 6 percent. Where no ratio does it, as after a demerger, there is no grade.", source: "core/audit/price_basis.py::exit_in_basis · core/audit/idea_lanes.py::grade_calls · KT section 7"}
+      - {text: "No. The later close is multiplied by the ratio first: 1,000 rupees, then 530 after one free share for each held, is a gain of 6 percent. Where no ratio does it, as after a demerger, there is no grade, and none for a fund, whose splits are not in the list we read.", source: "core/audit/price_basis.py::exit_in_basis · core/audit/idea_lanes.py::grade_calls · KT section 7"}
     note: "IPO grades still compare raw prices (backlog B-363)."
   - id: m111-breach
     at: M11.1

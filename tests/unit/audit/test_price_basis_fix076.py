@@ -23,7 +23,7 @@ from core.audit.outcomes import (
 from core.audit.store import WRONG_GRADES, AuditOutcomeStore
 from core.portfolio import pricing
 from core.portfolio.store import PortfolioStore
-from services.data.fetchers import corporate_action_list
+from services.data.fetchers import bhavcopy, corporate_action_list
 
 MON = date(2026, 10, 5)            # the sessions around it: Thu 1 Oct and Tue 6 Oct
 AT_10 = date(2026, 10, 19)
@@ -436,6 +436,78 @@ def test_a_night_with_nothing_due_does_not_read_the_list(tmp_path, monkeypatch):
     monkeypatch.setattr(corporate_action_list, "load_action_list",
                         lambda path=None: pytest.fail("the list was read"))
     assert grade("advice", tmp_path, date(2026, 10, 16), recorder()[0])["graded"] == 0
+
+
+# -- A stock NSE's list does not name ------------------------------------------------
+
+NEVER_IN_THE_LIST = {            # NSE keeps funds and small companies in lists of their own
+    "fund": {"series": "EQ", "isin": "INF204KB14I2"},
+    "small company": {"series": "SM", "isin": "INE0LR101013"},
+    "small company, trade for trade": {"series": "ST", "isin": "INE1FL101016"},
+    "REIT": {"series": "RR", "isin": "INE041025011"},
+    "in no listing": None,
+}
+
+
+@pytest.mark.parametrize("kind", NEVER_IN_THE_LIST)
+@pytest.mark.parametrize("lane", STORED + ["alert"])
+def test_a_stock_the_list_never_holds_gives_no_grade(tmp_path, listing, lane, kind):
+    """A fund's units, Rs 1,000 before a 10:1 split and Rs 102 after it: +2% to the holder. The
+    list for every equity has no row of it, split or not, so -89.8% must not be written."""
+    listing(AAA=NEVER_IN_THE_LIST[kind])
+    price, asked = recorder(102.0)
+    out = grade(lane, tmp_path, AT_10, price)
+    assert out == {"graded": 0, "skipped_unpriceable": 0, "already_present": 0, "no_basis": 1}
+    assert rows_of(tmp_path) == {} and asked == []
+
+
+@pytest.mark.parametrize("series", ["EQ", "BE", "BZ"])
+@pytest.mark.parametrize("lane", STORED + ["alert"])
+def test_a_main_board_company_with_no_row_had_no_change(tmp_path, listing, lane, series):
+    """A company that pays no dividend is in no row for years (17 of the 112 stocks graded by
+    26 Dec 2026): the list holds every change of a main-board company, so its fall is a fall."""
+    listing(AAA={"series": series, "isin": "INE982J01020"})
+    assert grade(lane, tmp_path, AT_10,
+                 lambda symbol, on: 800.0 if on == AT_10 and symbol == "AAA" else 1000.0
+                 )["graded"] == 1
+    row = rows_of(tmp_path)[10]
+    assert (row.switch_excess_pct if lane == "candidate" else row.return_pct) == -20.0
+    assert row.basis == ""
+
+
+def test_a_fund_is_known_by_the_code_its_ticker_has_now(tmp_path, monkeypatch, listing):
+    registry = tmp_path / "instruments.yaml"
+    registry.write_text(REGISTRY.format(basis="AAA", via="rename"), encoding="utf-8")
+    monkeypatch.setenv("INSTRUMENT_REGISTRY_PATH", str(registry))
+    listing(AAAX=NEVER_IN_THE_LIST["fund"])
+    assert grade("advice", tmp_path, AT_10, recorder()[0])["no_basis"] == 1
+
+
+def test_with_no_listing_a_stock_the_list_does_not_name_waits(tmp_path, listing, action_list,
+                                                              caplog):
+    """Nobody can say whether AAA is a fund: its grades wait, with one warning for the night. A
+    stock the list names needs no listing."""
+    listing().unlink()
+    price, asked = recorder()
+    with caplog.at_level(logging.WARNING, logger=price_basis.logger.name):
+        out = grade("advice", tmp_path, AT_30, price)
+    assert out == {**TRY_AGAIN, "skipped_unpriceable": 2} and asked == []
+    said = [r for r in caplog.records if r.name == price_basis.logger.name]
+    assert len(said) == 1 and "listing" in said[0].getMessage()
+    action_list([("AAA", "2025-08-01", "Dividend - Rs 5 Per Share")])
+    assert grade("advice", tmp_path, AT_30, price)["graded"] == 2
+
+
+def test_the_listing_is_read_once_a_night_and_only_when_it_is_needed(tmp_path, action_list,
+                                                                     monkeypatch):
+    reads, load = [], bhavcopy.load_listing
+    monkeypatch.setattr(bhavcopy, "load_listing", lambda: reads.append(1) or load())
+    lookup = price_basis.market_actions(AT_10)
+    assert [lookup(s).covers_from for s in ("AAA", "NEW", "AAA")] == ["2024-10-04"] * 3
+    assert len(reads) == 1
+    action_list([("AAA", "2025-08-01", "Dividend - Rs 5 Per Share")])
+    price_basis.market_actions(AT_10)("AAA")
+    assert len(reads) == 1
 
 
 # -- The run and the file ----------------------------------------------------------

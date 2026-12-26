@@ -1837,7 +1837,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 1016,
+   "lines": 1010,
    "owner": "M5.3",
    "path": "core/portfolio/autopilot.py"
   },
@@ -1906,7 +1906,7 @@
     "src/backend/shared/data/fetchers/symbol_resolver.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 554,
+   "lines": 565,
    "owner": "M5.6",
    "path": "core/portfolio/corp_actions.py"
   },
@@ -2017,7 +2017,7 @@
     "src/backend/shared/data/instruments.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 299,
+   "lines": 301,
    "owner": "M5.6",
    "path": "core/portfolio/identity_reconcile.py"
   },
@@ -2063,7 +2063,7 @@
     "core/portfolio/sizing.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 488,
+   "lines": 483,
    "owner": "M5.4",
    "path": "core/portfolio/parking.py"
   },
@@ -2252,7 +2252,7 @@
     "services/data/stores/record_archive.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 798,
+   "lines": 799,
    "owner": "M5",
    "path": "core/portfolio/store.py"
   },
@@ -2947,7 +2947,7 @@
     "src/backend/sectors/registry.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 1041,
+   "lines": 1043,
    "owner": "M10.1",
    "path": "services/api/routes/portfolio_api.py"
   },
@@ -4355,7 +4355,7 @@
   },
   {
    "imports": [],
-   "lines": 321,
+   "lines": 405,
    "owner": "M5",
    "path": "src/backend/shared/schemas/portfolio.py"
   },
@@ -8920,11 +8920,11 @@
          "children": [
           {
            "children": [],
-           "text": "bonus or split ─► adj_avg_price and adj_qty; the raw quantity and price never\nchange"
+           "text": "bonus or split ─► adj_avg_price and adj_qty, for the shares bought before the\nex-date (Holding.lots); the raw quantity and price never change"
           },
           {
            "children": [],
-           "text": "dividend ─► cash credit, recorded on the holding"
+           "text": "dividend ─► cash credit on those shares, recorded on the holding"
           },
           {
            "children": [],
@@ -12419,7 +12419,7 @@
   ]
  },
  "stamp": {
-  "commit": "3a508296c3a1f060e0c72d2579fb833baa6a72d1",
+  "commit": "9426e881e46b57a95ca4834806bdf6a4e9cbd76c",
   "uncommitted_code": false
  },
  "stores": [

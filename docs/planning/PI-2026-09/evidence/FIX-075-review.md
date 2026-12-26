@@ -1,4 +1,57 @@
-# FIX-075: fresh-session review
+# FIX-075: fresh-session review (the second)
+
+**Verdict: accepted** at `68640118`, merged as `6592f2c6`. No finding. Reviewed by autopilot `1226-2146-p20` (Opus 5.6 at xhigh, Sat 26 Dec
+2026, 21:47 to 22:45 IST), a **fresh session** that built none of it. Lane: decision path (what is sold). The first review is below.
+
+## Input verified
+
+- `story/FIX-075` at `9ad2a98c`, then `main` merged in here (`68640118`: records, and five passed watches gone from `milestones.yaml`). The map
+  generator changed only its "code inspected" stamp, which was put back, so the pages were not built again. `git diff main...story/FIX-075 |
+  sha256sum` = `f79a74dd…` before and after, as the receipt says: 30 files, +1079 −116.
+- **Full suite** on `68640118` in its clean copy, 21:49 to 22:34: 11,610 passed, 5 skipped, 1 expected failure; 62 browser tests passed. The merge
+  into `main` has the same tree.
+
+## Contract checked
+
+A close is set against a holding's cost only when it is known whether a bonus or split went ex since the buy. Read in full: the code diff, the
+sync, both NSE readers, `decide`, `gated_decide`, the pipeline to its value point, the executor, the index sleeve, `level_in_basis`,
+`exit_evidence`, `retry_invalidation`, NSE's client call, the story's tests and the changed ones. Read as a diff: the guides, the design, M5, the
+curated map. Not read: the generated pages.
+
+- **The first review's three findings are closed.** The whole market's list answers only for a stock it names (`_rows_of`), asked for a year or
+  from the first buy, whichever is earlier; the stored list follows the same rule. Its two test gaps now have tests that fail without the code.
+- **No other way to a sale.** A TRIM rests on profit, never on a weight, so an unread stock's false value cannot trim another. A weight stops or
+  allows a top-up only. Stock trades follow the held advice; the index's units are blocked in the one quote every unit trade reads.
+- **An unreadable buy date** holds that position every day, not one. It was so before: `age_days` raises on it and it is not advised.
+
+## Examples worked out here (`analysis_data/fix075/test_rr2_fix075.py`, git-ignored; all 8 pass)
+
+- The card's example with the advisor's **real** signals (the story's tests use stand-ins): silent, HOLD; a bonus, 200 shares at ₹500 and HOLD; no
+  action, sold.
+- **One book over two days,** NSE silent for every single stock on the first. A stock the market's list does not name (₹900, close ₹91) waits; one
+  it gives a bonus gets it; one it names by a meeting alone is sold at a real loss; 100 index units at ₹25 wait. The next day NSE answers: both
+  10:1 splits are applied, nothing is sold falsely, and the units sell as 1,000, not 100.
+- Two books hold one stock and NSE answers only the second: the first waits, the second sells. The same day run again with an answer: the bonus is
+  applied once, nothing is sold. A bonus ex on the review day is applied; one ex the day after is not.
+
+## Findings
+
+None. Known and not this story's: B-362 (a split in words we cannot read), B-380 (an SME stock's own empty answer).
+
+## Tests run here
+
+- The story's file: 52 pass. **29 faults planted** one at a time, 8 of them on the code of session 5: 28 caught. The other is SA-008's `IDENTITY`
+  note, which SA-008's own test names (session 5 ran it).
+- `autopilot.sh proof main..story/FIX-075`: "proven FIX-075: fails without the fix (1 error), passes with it (223 passed)", 0 not proven. The eight
+  guards pass on `68640118`.
+- **Not run:** `ui:screens` (the changed words show only on an unread day, which the demo data has not). **Not exercised:** production, and how
+  often NSE's reads fail at 16:30, which nobody knows yet.
+
+## Production verification
+
+Watch `FIX-075-W1`, after the deploy that carries `6592f2c6`.
+
+# The first review (26 Dec 2026, `7b3b2e73`)
 
 **Verdict: changes requested** (one finding of medium severity against the story's own rule; two small test gaps). Reviewed by autopilot
 `1226-1237-p1` (Opus 5.6 at xhigh, Sat 26 Dec 2026, from 12:37 IST), a **fresh session** that built none of it. Lane: decision path (what

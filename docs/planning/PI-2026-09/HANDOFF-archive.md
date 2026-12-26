@@ -7,6 +7,13 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 26 Dec 2026 (FIX-075 accepted)
+
+- **FIX-073 and FIX-074 accepted** ([073](evidence/FIX-073-review.md), [074](evidence/FIX-074-review.md); merged as `c29acd64`, `400e3a7a`): a
+  TRIM sells once for one reason; a SWITCH compares two analysis scores. Watches `FIX-073-W1`, `FIX-074-W1`.
+- **FIX-075** (`9ad2a98c`; [review](evidence/FIX-075-review.md)'s changes made; suite now, then a new review; B-362, B-380; its resume file
+  FIX-075-resume.md went with its acceptance).
+
 ## Moved 26 Dec 2026 (FIX-070 and FIX-071, their watches passed; autopilot 1226-1749-p13)
 
 - **FIX-070 and FIX-071 are live** (accepted 22 and 23 Dec; [070](evidence/FIX-070-review.md), [071](evidence/FIX-071-review.md)):

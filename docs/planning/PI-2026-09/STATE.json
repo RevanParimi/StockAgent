@@ -8,11 +8,12 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "FIX-075",
-  "next_task": "FIX-075",
-  "next_phase": "NOW: FIX-075's full suite (autopilot.sh suite start 9ad2a98c), then its NEW fresh review; the same for FIX-076 (9a01bfb1), 077 (cefa18f5), 078 (72c783b7), 079 (8dde0da8), 080 (fbaf6656), 081 (b57e236c), 082 (7eeb8688), 092 (fe517257), 083 (40bc1892), 084 (72adcee1), 085 (40676850), 086 (077fa3bc), 087 (580d7737); 088 (3d0a7db2) suite only. Meanwhile: 089, 090 by resume file (take the one before in, check_story.sh), then 093 (by 2 Jan 12:30), 091, 024, 021, 026, 023, 022, SA-028. PAPER-3: 27 Dec 07:30.",
+  "active_task": "FIX-076",
+  "next_task": "FIX-076",
+  "next_phase": "NOW: FIX-076: merge main into story/FIX-076, autopilot.sh suite start on that commit, its fresh review read beside the suite; the same in turn for 077, 078, 079, 080, 081, 082, 092, 083, 084, 085, 086, 087; 088 suite only (commits: HANDOFF). Meanwhile: 089, 090 by resume file (take the one before in, check_story.sh), then 093 (by 2 Jan 12:30), 091, 024, 021, 026, 023, 022, SA-028. FIX-075 is on main: the runner pushes it (window 00:10). PAPER-3: 27 Dec 07:30.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
+    {"id": "FIX-075-W1", "story": "FIX-075", "due_ist": "after the deploy carrying 6592f2c6; first look Fri 15 Jan 2027, deadline Wed 31 Mar 2027", "status": "pending", "check": "Read-only, counts only: the advice rows and transactions of each book since the deploy, and the review job's records. Pass: every row with the note ACTIONS_UNREAD is HOLD, gives its reason in actions_unread and has no sale of that stock that day, the day's review reads partial, and the stock's next row on a day NSE answered carries no such note; no row has it on a day a list answered for the stock. No such row by the deadline: close on the tests. Over 5% of holding-days unread: name why (B-310). Fail: a FIX card.", "trigger": "The first continue after 15 Jan 2027, or earlier at the first ACTIONS_UNREAD.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-075-review.md (Production verification) and STATE/HANDOFF"},
     {"id": "PR-025-W1", "story": "PR-025", "due_ist": "after the discovery run of Sat 2 Jan 2027; first look Sun 3 Jan 2027, read Mon 11 Jan 2027, deadline Sun 31 Jan 2027", "status": "pending", "check": "Read-only, counts only: data/discovery/second_runs.jsonl through second_run.summarise(second_run.load()), and each discovery run's length. First look: under 15 compared after the first run, set second_run_days to 21 before 16 Jan. Pass: 30 or more pairs, the finding (needed or not needed) and its dates recorded, and no discovery run over 140 minutes. Then put discovery_weekly in scripts/ci/push_window.py back to 120, with the runbook's and CLAUDE.md's Saturday window. Fail: no rows, or a second answer that reached the shelf or a buy: a FIX card.", "trigger": "The first continue after 3 Jan 2027, and again from 11 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/PR-025-implementation.md (a 'Production' section) and STATE/HANDOFF"},
     {"id": "FIX-074-W1", "story": "FIX-074", "due_ist": "after the deploy carrying 400e3a7a; first look Fri 15 Jan 2027, deadline Wed 31 Mar 2027", "status": "pending", "check": "Read-only, counts only: switch_evaluations.jsonl and the advice rows of each book since the deploy. Pass: rows of holdings with a forecast hold origin_score, or read holding_score_unknown with none; every row 'taken' whose origin read SWITCH has candidate_conviction - origin_score of 0.15 or more, at least one such SWITCH seen. No SWITCH by the deadline: pass on origin_score alone and close. Many holding_score_unknown (over 10% of holding-days): name why. Fail: a FIX card.", "trigger": "The first continue after 15 Jan 2027, or earlier at the first SWITCH.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-074-review.md (Production verification) and STATE/HANDOFF"},
     {"id": "FIX-073-W1", "story": "FIX-073", "due_ist": "after the first TRIM in production that follows the deploy carrying c29acd64; first look Mon 1 Feb 2027, deadline Wed 31 Mar 2027", "status": "pending", "check": "Read-only, counts only: the advice rows and transactions of each book since the deploy. Pass: rows carry trim_rule; the first TRIM is one sale (25%), later rows of that holding with the reason still there read HOLD with ALREADY_TRIMMED and trimmed_on, and no second TRIM sale comes before a row reading clear. No TRIM by the deadline: pass on trim_rule alone and close. Fail: a FIX card.", "trigger": "The first continue after 1 Feb 2027, or earlier at the first TRIM.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-073-review.md (Production verification) and STATE/HANDOFF"},
@@ -6681,16 +6682,16 @@
       "points": 2,
       "priority": "P1",
       "scope": "planned",
-      "status": "in_progress",
+      "status": "done",
       "origin": "B-314 finding 3; the owner's inbox, 25 Dec 2026 (autopilot 1225-1152-p1).",
       "depends_on": [],
       "review_lane": "decision path: what is sold; fresh-session review",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-075.md",
       "review_receipt": "docs/planning/PI-2026-09/evidence/FIX-075-review.md",
-      "reviewed_revision": "7b3b2e73",
+      "reviewed_revision": "68640118 (story/FIX-075), merged as 6592f2c6",
       "production_verification": {
-        "status": "not_started",
-        "evidence": null
+        "status": "pending_deployment",
+        "evidence": "Watch FIX-075-W1, after the push and deploy that carry 6592f2c6."
       },
       "blocked_reason": null
     },
@@ -8471,6 +8472,7 @@
     },
     {"date": "2026-12-26", "event": "Autopilot 1226-0009-p36 (Opus 5.6): FIX-074 accepted by its fresh review at e946b387, merged as 400e3a7a. 60 random books agree with an independent count, 15 of 16 planted faults caught by its tests, no finding. Watch FIX-074-W1. PR-025's suite passed on f995fdd1 (11,531 and 62); main has moved since."},
     {"date": "2026-12-26", "event": "Autopilot 1226-0121-p38 (Opus 5.6): PR-025 step 1 accepted (light) on b9b39b48 (11,558 and 62), merged as 8ae47ad9; watch PR-025-W1. FIX-075: main with FIX-073 and 074 merged into its branch by hand, two tests added, not run yet (6d3bafce); proof, guards and suite owed."},
-    {"date": "2026-12-26", "event": "Autopilot 1226-2000-p19 (Sonnet 5.6, Opus check): FIX-088's checks passed (3d0a7db2) with FIX-075 to 087 and 092 taken in; a planted fault no test caught and an old test's stand-in corrected; screens drawn; suite and acceptance owed after FIX-087's."}
+    {"date": "2026-12-26", "event": "Autopilot 1226-2000-p19 (Sonnet 5.6, Opus check): FIX-088's checks passed (3d0a7db2) with FIX-075 to 087 and 092 taken in; a planted fault no test caught and an old test's stand-in corrected; screens drawn; suite and acceptance owed after FIX-087's."},
+    {"date": "2026-12-26", "event": "Autopilot 1226-2146-p20 (Opus 5.6): FIX-075 accepted by its second fresh review at 68640118 (11,610 and 62), merged as 6592f2c6. The first review's three findings are closed; 8 examples of the reviewer's own pass, 28 of 29 planted faults caught, no finding. Watch FIX-075-W1."}
   ]
 }

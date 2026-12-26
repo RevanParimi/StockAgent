@@ -407,6 +407,21 @@ def test_the_list_is_asked_for_once_and_again_only_for_an_earlier_dive(monkeypat
     assert asked == ["2026-06-29", "2026-06-20"]
 
 
+def test_the_first_buy_asks_for_the_whole_runs_ideas(monkeypatch):
+    """With no `read` before it (a caller that passes no bands), the first idea judged was dived
+    last: NSE is asked once, from the earliest dive of the run, not again at the next buy."""
+    asked = []
+
+    def listed(first, on):
+        asked.append(first.isoformat())
+        return {"NEWX": [_row("Bonus 1:1")]}, first.isoformat(), ""
+    monkeypatch.setattr(eb, "listed_actions", listed)
+    late, early = _newx(dived="2026-07-06"), _newx("OLDX")
+    bands = eb.EntryBands(D, [late, early])
+    assert (bands(late).entry_high, bands(early).entry_high) == (510.0, 1020.0)
+    assert asked == ["2026-06-29"]
+
+
 def test_an_earlier_list_that_fails_leaves_the_one_read(monkeypatch):
     """A second portfolio's idea was dived earlier and NSE no longer answers: that idea is not
     bought, the first portfolio's still are, and NSE is not asked a third time."""

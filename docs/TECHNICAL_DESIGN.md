@@ -2391,13 +2391,22 @@ per share. The raw quantity and buy price never change.
   bonus and gets its split once.
 - **NSE did not answer for a stock (FIX-075).** That is not "no actions". NSE's
   list for the whole market then answers in its place (it held the same rows as
-  the single answers for all 38 held stocks on 25 Dec 2026): asked now, twice at
-  most, for every ex-date since the earliest such buy; else the stored list of
-  the 19:00 job (section 8), if it starts by that buy, was read on or after the
-  review session and reaches it
+  the single answers for every held stock on 25 Dec 2026): asked now, twice at
+  most, for every ex-date since the earliest such buy and for a year at least;
+  else the stored list of the 19:00 job (section 8), if it starts by that buy,
+  was read on or after the review session and reaches it
   (`corporate_action_list.actions_between`). A list with no row for the last two
-  months is a failed one. A list that answers settles it: its bonus is applied,
-  and a stock it has no row for has fallen for real and can be sold.
+  months is a failed one.
+- **It answers only for a stock it names**, by a row of any kind (a dividend, a
+  meeting), since NSE keeps funds and small-company (SME) stocks in lists of
+  their own: on 26 Dec 2026 none of five funds with a split since 2019 was in it.
+  For a stock it names, its bonus is applied, and with no bonus or split since the
+  buy the fall is real and can be sold. A stock it does not name waits, like one no
+  list answered for. That is why a year is asked for: it named 35 of the 37 held
+  stocks on 26 Dec, and the other two wait too on a day their own list fails.
+  **Example:** 100 index units (NIFTYBEES) at ₹250, a 10:1 split, the close is
+  ₹25, and the units' own list fails. Read as "no action", 100 units would be sold
+  for ₹2,500; they are 1,000 units worth ₹25,000.
 - **No list answers:** the position is left alone for the day. The verdict is
   HOLD with the note `ACTIONS_UNREAD`, in either gate mode, whatever rule would
   fire: the number of shares is as unknown as the loss. The index's units are not

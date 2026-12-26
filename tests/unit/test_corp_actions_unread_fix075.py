@@ -7,7 +7,8 @@ The rule, checked apart from the code that applies it: a close can be judged
 against a holding's cost only when it is known whether a bonus or a split went
 ex since the buy. NSE is asked for the stock; if that fails, NSE's list for the
 whole market answers in its place, read now or, failing that, as it was stored
-on or after the review session. A list that answers settles it either way: a
+on or after the review session. That list holds no fund and no small-company
+(SME) stock, so it answers only for a stock it names, whatever the row: then a
 bonus is applied, and a fall with no share action behind it still sells. With
 no answer from any of them the holding is left alone for the day, whatever rule
 fires, and the run says so.
@@ -20,10 +21,11 @@ far past the 12% stop.
 from __future__ import annotations
 
 import json
-from datetime import date
+from datetime import date, datetime
 
 import pytest
 
+from backend.shared.schemas.discovery import Shelf
 from backend.shared.schemas.portfolio import Holding, Portfolio
 from core.config import settings
 from core.intelligence.rl.workflows.review_outcomes import (pipeline_shortfall,
@@ -43,6 +45,9 @@ DOWN = ConnectionError("NSE did not answer")
 BONUS = {"symbol": "EEE", "series": "EQ", "subject": "Bonus 1:1", "exDate": "21-Oct-2026"}
 OTHER = {"symbol": "ZZZ", "series": "EQ", "subject": "Dividend - Rs 2 Per Share",
          "exDate": "12-Oct-2026"}
+# A row of the holding's own stock that changes neither its shares nor any cash: the list knows it.
+MEETING = {"symbol": "EEE", "series": "EQ", "subject": "Annual General Meeting",
+           "exDate": "12-Aug-2026"}
 THURSDAY, MONDAY = date(2026, 10, 22), date(2026, 10, 26)
 
 
@@ -78,8 +83,21 @@ class _Turns(list):
     """Answers given one after another."""
 
 
-def _answers(monkeypatch, **kw) -> _Nse:
-    nse = _Nse(**kw)
+class _Dated(_Nse):
+    """The whole market's rows with an ex-date inside the days asked for, as NSE gives them."""
+
+    def actions(self, segment="equities", symbol=None, from_date=None, to_date=None):
+        rows = super().actions(segment, symbol, from_date, to_date)
+        return rows if symbol is not None else [
+            r for r in rows if from_date.date() <= _day(r["exDate"]) <= to_date.date()]
+
+
+def _day(said: str) -> date:
+    return datetime.strptime(said, "%d-%b-%Y").date()
+
+
+def _answers(monkeypatch, kind=_Nse, **kw) -> _Nse:
+    nse = kind(**kw)
     monkeypatch.setattr(ce, "_make_nse_client", lambda: nse)
     monkeypatch.setattr(cal, "_make_nse_client", lambda: nse)
     return nse
@@ -155,7 +173,7 @@ def test_a_failed_read_sells_nothing_and_names_the_gap(monkeypatch, tmp_path, mo
 @pytest.mark.parametrize("source", ["asked now", "stored last evening"])
 @pytest.mark.parametrize("rows, outcome", [
     ([OTHER, BONUS], ((200.0, 500.0), 10_000.0, "HOLD", [])),
-    ([OTHER], (None, None, "EXIT", ["SELL"])),
+    ([OTHER, MEETING], (None, None, "EXIT", ["SELL"])),
 ], ids=["a 1:1 bonus", "no share action, a real fall"])
 def test_the_whole_market_list_settles_it_either_way(monkeypatch, tmp_path, source, rows, outcome):
     store = _world(monkeypatch, tmp_path)
@@ -180,15 +198,44 @@ def test_the_whole_market_list_settles_it_either_way(monkeypatch, tmp_path, sour
     (dict(to="2026-11-06", read="2026-10-22"), "reaches the session but was read before it"),
     (dict(first="2026-09-24"), "starts after the buy"),
     (dict(rows=[]), "an empty answer, stored like any other"),
-    (dict(rows=[dict(OTHER, exDate="12-Jun-2026")]), "its last year came back empty"),
+    (dict(rows=[dict(OTHER, exDate="12-Jun-2026"), dict(MEETING, exDate="12-Jun-2026")]),
+     "its last year came back empty"),
 ], ids=lambda v: v if isinstance(v, str) else "")
 def test_a_stored_list_that_cannot_answer_for_the_session_is_not_used(monkeypatch, tmp_path,
                                                                       stored, why):
     store = _world(monkeypatch, tmp_path)
     _answers(monkeypatch)
-    _stored(**{"rows": [OTHER], **stored})
+    _stored(**{"rows": [OTHER, MEETING], **stored})
     _run()
     assert _outcome(store) == ((100.0, 1000.0), 10_000.0, "HOLD", []), why
+
+
+@pytest.mark.parametrize("source", ["asked now", "stored last evening"])
+def test_a_list_that_does_not_name_the_stock_says_nothing_about_it(monkeypatch, tmp_path, source):
+    """NSE keeps funds and small-company (SME) stocks out of the list for every equity. EEE
+    stands for one: its own list fails, the market's answers, and has no row of it at all."""
+    store = _world(monkeypatch, tmp_path)
+    _answers(monkeypatch, market=[OTHER] if source == "asked now" else DOWN)
+    if source == "stored last evening":
+        _stored([OTHER])
+    result = _run()
+    assert _outcome(store) == ((100.0, 1000.0), 10_000.0, "HOLD", [])
+    assert [r["symbol"] for r in result["actions_unread"]] == ["EEE"]
+    assert "does not name it" in result["actions_unread"][0]["why"]
+    assert pipeline_status(result) == "partial"
+
+
+@pytest.mark.parametrize("ex, sold", [("25-Oct-2025", True), ("22-Oct-2025", False)])
+def test_the_list_is_asked_for_a_year_so_that_it_names_a_stock_bought_last_month(
+        monkeypatch, tmp_path, ex, sold):
+    """The one row that names EEE is its yearly dividend, from long before the buy: the list
+    knows the stock and holds nothing since, so the fall is real. Past a year it is not asked."""
+    store = _world(monkeypatch, tmp_path)
+    nse = _answers(monkeypatch, kind=_Dated, market=[OTHER, dict(
+        MEETING, subject="Final Dividend - Rs 5 Per Share", exDate=ex)])
+    _run()
+    assert _outcome(store)[2:] == (("EXIT", ["SELL"]) if sold else ("HOLD", []))
+    assert len(nse.market_reads) == 1                         # a year is one request
 
 
 def test_a_list_that_starts_on_the_buy_day_is_enough(monkeypatch, tmp_path):
@@ -209,7 +256,8 @@ def test_the_market_list_is_asked_a_second_time_and_never_a_third(monkeypatch, t
 
 
 @pytest.mark.parametrize("answer", [[], {"data": []}, "<html>", None, [{"foo": 1}],
-                                    [dict(OTHER, exDate="12-Jun-2026")]],
+                                    [dict(OTHER, exDate="12-Jun-2026"),
+                                     dict(MEETING, exDate="12-Jun-2026")]],
                          ids=["empty", "empty data", "a page", "nothing", "rows of no stock",
                               "old rows"])
 def test_a_market_answer_that_lists_no_stock_is_a_failed_read(monkeypatch, tmp_path, answer):
@@ -221,14 +269,20 @@ def test_a_market_answer_that_lists_no_stock_is_a_failed_read(monkeypatch, tmp_p
 
 
 def test_one_market_read_serves_every_failed_stock(monkeypatch, tmp_path):
-    """Three stocks fail. A list asked from the newest buy would miss EEE's bonus."""
+    """Three stocks fail. EEE was bought in August 2025 and its bonus went ex that September: a
+    list asked from the newest buy, or for the last year only, would miss it."""
+    old = _held().model_copy(update={"buy_date": "2025-08-01"})
     young = Holding(symbol="YYY", sector="fmcg", qty=10, avg_buy_price=100.0, adj_avg_price=100.0,
                     adj_qty=10, buy_date="2026-10-22")
-    store = _world(monkeypatch, tmp_path, holdings=[young, _held(), _held("FFF", 300.0)],
+    store = _world(monkeypatch, tmp_path, holdings=[young, old, _held("FFF", 300.0)],
                    closes={"EEE": 520.0, "FFF": 310.0, "YYY": 101.0})
-    nse = _answers(monkeypatch, market=[OTHER, BONUS])
+    nse = _answers(monkeypatch, kind=_Dated, market=[
+        OTHER, dict(OTHER, exDate="15-Jul-2026"), dict(BONUS, exDate="10-Sep-2025"),
+        *(dict(MEETING, symbol=s) for s in ("EEE", "FFF", "YYY"))])
     result = _run()
-    assert len(nse.market_reads) == 1 and result["actions_unread"] == []
+    assert min(first for first, _last in nse.market_reads) == date(2025, 8, 1)
+    assert len(nse.market_reads) == 2                          # two spans of one read
+    assert result["actions_unread"] == []
     assert {h.symbol: h.adj_qty for h in store.load().holdings} == {
         "EEE": 200.0, "FFF": 100.0, "YYY": 10.0}
 
@@ -430,6 +484,31 @@ def _close(sym, d):
     return SessionClose(250.0, d, "agree"), d
 
 
+@pytest.mark.parametrize("source", ["asked now", "stored last evening"])
+def test_split_units_are_not_sold_on_a_list_that_holds_no_funds(monkeypatch, tmp_path, source):
+    """The units are a fund. 100 bought at Rs 250, a 10:1 split, close Rs 25: they are 1,000
+    units worth Rs 25,000. The fund's own list fails and the market's, which holds no fund,
+    answers. Before, 100 units were sold for Rs 2,500 and the run named nothing."""
+    import core.portfolio.autopilot as ap
+    from core.portfolio.pricing import SessionClose
+    monkeypatch.setattr(settings, "PORTFOLIO_PARK_IDLE_CASH_IN_INDEX", False)
+    monkeypatch.setattr(ap, "session_close", lambda s, d: (SessionClose(25.0, d, "agree"), d))
+    monkeypatch.setattr(ap, "symbol_identity_issue", lambda s, d: "")
+    etf = parking.PARK_SYMBOL
+    units = Holding(symbol=etf, sector="index", qty=100, avg_buy_price=250.0, adj_avg_price=250.0,
+                    adj_qty=100, buy_date="2026-10-01")
+    store = _world(monkeypatch, tmp_path, closes={"EEE": 1000.0, etf: 25.0}, parked=units)
+    _answers(monkeypatch, stock={"EEE": [], etf: DOWN},
+             market=[OTHER, MEETING] if source == "asked now" else DOWN)
+    if source == "stored last evening":
+        _stored([OTHER, MEETING])
+    result = _run()
+    assert [t.side for t in store.load_transactions() if parking.is_parking(t)] == []
+    assert [r["symbol"] for r in result["actions_unread"]] == [etf]
+    assert store.load().parked.adj_qty == 100.0
+    assert pipeline_status(result) == "partial"
+
+
 # -- What it says --------------------------------------------------------------------------------
 
 def test_the_exit_record_uses_no_price_level_on_an_unread_list():
@@ -442,6 +521,22 @@ def test_the_exit_record_uses_no_price_level_on_an_unread_list():
     evidence = xs.exit_evidence(holding, D, ideas=ideas, actions=record, actions_unread="no answer")
     assert (evidence.invalidation_level, evidence.invalidation_level_at_dive) == (0.0, 455.0)
     assert any("no answer" in gap for gap in evidence.gaps)
+
+
+@pytest.mark.parametrize("answered", [False, True])
+def test_the_exit_record_of_an_unread_day_holds_no_price_level(monkeypatch, tmp_path, answered):
+    """Through the pipeline: the idea, dived after the buy, puts the level at Rs 455. On a day
+    nobody read the actions, the close may be in new shares and the level in old ones."""
+    store = _world(monkeypatch, tmp_path, closes={"EEE": 990.0})
+    monkeypatch.setattr("core.discovery.shelf.ShelfStore.load", lambda self: Shelf(
+        ideas=[_idea("EEE", 455.0, dived="2026-10-05")]))
+    _answers(monkeypatch, stock=[] if answered else DOWN)
+    _run()
+    row = next(r for r in store.load_exit_shadow() if r["symbol"] == "EEE")
+    evidence = row["evidence"]
+    assert evidence["invalidation_level_at_dive"] == 455.0
+    assert evidence["invalidation_level"] == (455.0 if answered else 0.0)
+    assert any("could not be read" in gap for gap in evidence["gaps"]) is not answered
 
 
 def test_the_screen_says_why_nothing_was_done(monkeypatch, tmp_path):
@@ -483,12 +578,12 @@ class _Market(_Nse):
              "exDate": d.strftime("%d-%b-%Y"), "comp": "not kept"} for d in days if a <= d <= b]
 
 
-def test_the_market_is_asked_in_requests_of_two_months_to_a_year(monkeypatch):
+def test_the_market_is_asked_for_a_year_or_more_in_requests_of_two_months_to_a_year(monkeypatch):
     nse = _Market()
     monkeypatch.setattr(cal, "_make_nse_client", lambda: nse)
     listed, why = cal.actions_between(THURSDAY, D)            # bought yesterday
-    assert why == "" and (listed.covers_from, listed.covers_to) == ("2026-08-24", "2026-10-23")
-    assert nse.asked == [(date(2026, 8, 24), D)]
+    assert why == "" and (listed.covers_from, listed.covers_to) == ("2025-10-24", "2026-10-23")
+    assert nse.asked == [(date(2025, 10, 24), D)]
     nse.asked.clear()
     listed, _ = cal.actions_between(date(2024, 10, 20), D)    # two years and four days ago
     assert nse.asked[0][0] == date(2024, 10, 20) and nse.asked[-1][1] == D

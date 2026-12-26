@@ -299,9 +299,12 @@ def test_a_lot_with_no_readable_day_is_refused(store):
     _is(_held(store), shares=10, cost=10_000.0)
 
 
-def test_a_row_the_sync_cannot_read_is_named_for_an_older_lot(store):
-    store.add_holding(_lot("2026-09-01", 10, 600.0))
-    store.add_holding(_lot("2026-06-01", 10, 1000.0))
+@pytest.mark.parametrize("first, second", [("2026-09-01", "2026-06-01"),
+                                           ("2026-06-01", "2026-09-01")])
+def test_a_row_the_sync_cannot_read_is_named_for_the_oldest_shares(store, first, second):
+    """Whether they are the holding's own or a lot merged in later."""
+    store.add_holding(_lot(first, 10, 600.0))
+    store.add_holding(_lot(second, 10, 1000.0))
     gaps = _sync(store, {"subject": "Bonus Preference Shares 21:1", "exDate": "01-Aug-2026"})["gaps"]
     assert "2026-08-01" in gaps["ACME"][0]
     _is(_held(store), shares=20, cost=16_000.0)

@@ -1,23 +1,19 @@
-# FIX-083 resume (autopilot 1225-1811-p20, 25 Dec 2026)
+# FIX-083 resume (autopilot 1226-1749-p13, 26 Dec 2026)
 
-**Done:** built, self-reviewed, documented; map regenerated. On `story/FIX-083`, not pushed: `affa20f6`. From `main` at `f3a31136`; it
-needs no other story. Nothing uncommitted. What was measured and built, and the points for the reviewer: [FIX-083.md](FIX-083.md).
+**State:** built, its checks passed at `40bc1892` on `story/FIX-083` (from `story/FIX-092`, `fe517257`), not pushed, nothing uncommitted. The
+[receipt](FIX-083.md) says what was measured, built, decided and checked.
 
-**Decided:** the executor refuses the buy (the advice stays a SWITCH); MACRO_CRISIS and no recorded regime only.
+**Next, in order:**
+1. After FIX-092's suite, on `main`: `autopilot.sh suite start 40bc1892`; its `waits_for_run` goes in the STATE row. If a review changed FIX-075 to 082 or 092
+   first, merge the new `story/FIX-092` and run `analysis_data/checks/check_story.sh 083 <its commit> tests/unit/test_switch_in_a_crisis_fix083.py` again (pause
+   the planting, HANDOFF).
+2. On a pass: status `review_required`; a **fresh** session reviews `git diff fe517257..story/FIX-083` from `REVIEW.md`; the receipt's "For the reviewer" has
+   three questions. 1225-1811-p20 and 1226-1749-p13 built it and do not review it.
 
-**Files (on the branch):** `core/portfolio/deployment.py` (`switch_closed`), `autopilot.py` (`_execute_buys`), `exit_shadow.py`
-(`switch_buy_lands`), `pipeline.py`, `plain_words.py`; `tests/unit/test_switch_in_a_crisis_fix083.py`, `tests/conftest.py`
-(`_a_calm_day_for_a_switch`), one test of `test_deploy_idle_cash_sa049.py`; `docs/TECHNICAL_DESIGN.md`, `CODEBASE.md`,
-`docs/AUTOPILOT_GUIDE.md`, M4 and M5 in `docs/modules/`, `docs/TEAM_TESTING_GUIDE.md` (case 07-AN); the map's curated M04, M05,
-`atlas/M4.yaml`, `atlas/M5.yaml`.
-
-**Failing tests:** the map's page checks will fail until step 1 is done: the Atlas embeds the technical design. The full suite has not run.
-
-**Next, in the queue's turn, after FIX-082 (pause the planting first, HANDOFF):**
-1. Merge `main` in. Tried against the other branches: no conflict in code, only in documents and the map's generated files (07-AF to
-   07-AM of the testing guide come before 07-AN). Run `generate.py`, then build both pages (`npm ci && npm run build` in `viewer` and in
-   `atlas`); commit.
-2. Proof, guards, full suite. 3. A fresh review (decision path).
+**Files:** `core/portfolio/deployment.py` (`switch_closed`), `autopilot.py` (`_execute_buys`), `exit_shadow.py` (`switch_buy_lands`), `pipeline.py`,
+`plain_words.py`; `tests/unit/test_switch_in_a_crisis_fix083.py`, `tests/conftest.py` (`_a_calm_day_for_a_switch`).
 
 **On acceptance:** a watch `FIX-083-W1`: the first SWITCH on a day recorded MACRO_CRISIS or without a regime has a SELL, no BUY, and the
 reason on its note. No such day in 160 so far, so its deadline has to be long.
+
+**Failing tests:** none known.

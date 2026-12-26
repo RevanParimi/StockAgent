@@ -13,7 +13,7 @@
 - **FIX-075 to 080 accepted** (reviews in `evidence/`; 075 to 077 live 27 Dec as `c7cda08`, CI green; 078 `6be0284f`, 079 `787b8fd8`, 080 `9148173a` merged, push pending): a failed
   corporate-action read sells nothing; a grade, a forecast, a merged holding, a hand sale and a trade's close allow for a bonus or split. Watches `FIX-073-W1` to `FIX-080-W1`.
 - **B-314's other money fixes, FIX-081 to 090, go first. All are built**, each on `story/<ID>`; resume files:
-  [081](evidence/FIX-081-resume.md) (`b57e236c`, on 080; **next: main in, fresh review, tests, suite**),
+  [081](evidence/FIX-081-resume.md) (`b57e236c`, on 080; [review](evidence/FIX-081-review.md) begun: all read, nothing run, no verdict; **next: finish it once 093 is in**; then its suite),
   [082](evidence/FIX-082-resume.md) (`7eeb8688`, on 081; **the same**),
   [083](evidence/FIX-083-resume.md) (`40bc1892`, on 092; **the same** after 092's; B-371),
   [084](evidence/FIX-084-resume.md) (`72adcee1`, on 083; **the same** after 083's),

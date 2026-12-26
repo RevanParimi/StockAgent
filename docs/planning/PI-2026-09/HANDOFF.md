@@ -10,10 +10,9 @@
 - **CLEAN-003 step B's light half done** (25 Dec 01:15; [receipt](evidence/CLEAN-003-B-implementation.md)): the daily weight
   proposal and the monthly forecast scorecard are off (`rl.learning_diagnostics_enabled: false`); the 1st's mail is the money
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
-- **FIX-075 to 079 accepted** (reviews in `evidence/`; 075 to 077 live 27 Dec as `c7cda08`, CI green; 078 `6be0284f` and 079 `787b8fd8` merged, push pending): a failed
-  corporate-action read sells nothing; a grade, a forecast, a merged holding and a hand sale allow for a bonus or split. Watches `FIX-073-W1` to `FIX-079-W1`.
-- **B-314's other money fixes, FIX-080 to 090, go first. All are built**, each on `story/<ID>`; resume files:
-  [080](evidence/FIX-080-resume.md) (`deed1bcd`; [reviewed](evidence/FIX-080-review.md): **accepted if its suite passes**, running since 03:31; then merge, by the resume file),
+- **FIX-075 to 080 accepted** (reviews in `evidence/`; 075 to 077 live 27 Dec as `c7cda08`, CI green; 078 `6be0284f`, 079 `787b8fd8`, 080 `9148173a` merged, push pending): a failed
+  corporate-action read sells nothing; a grade, a forecast, a merged holding, a hand sale and a trade's close allow for a bonus or split. Watches `FIX-073-W1` to `FIX-080-W1`.
+- **B-314's other money fixes, FIX-081 to 090, go first. All are built**, each on `story/<ID>`; resume files:
   [081](evidence/FIX-081-resume.md) (`b57e236c`, on 080; **next: main in, fresh review, tests, suite**),
   [082](evidence/FIX-082-resume.md) (`7eeb8688`, on 081; **the same**),
   [083](evidence/FIX-083-resume.md) (`40bc1892`, on 092; **the same** after 092's; B-371),

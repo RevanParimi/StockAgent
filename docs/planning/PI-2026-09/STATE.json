@@ -13,6 +13,7 @@
   "next_phase": "NOW: finish FIX-093's fresh review (not by p27 to p29): p32 read it all, found nothing that blocks, ran nothing; leads in FIX-093-review.md. Its suite passed on 393156f6; live by Sat 2 Jan 12:30. Write its checks while FIX-080's suite runs (deed1bcd, to about 04:15), then run them. FIX-080 is accepted if that passes: merge by its resume file. Whichever merges second: main in, new suite. Then main in and a fresh review of 081, 082, 092, 083 to 087 in turn; 088 suite only. Then 089, 090, 094, 091, 024, 021, 026, 023, 022, SA-028. PAPER-3: 27 Dec 07:30.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
+    {"id": "FIX-080-W1", "story": "FIX-080", "due_ist": "after the deploy carrying 9148173a; first look Fri 15 Jan 2027, deadline Wed 31 Mar 2027", "status": "pending", "check": "Read-only: for each reviewed or held stock with a bonus, split or rights issue ex after the deploy, the review of the session before used NSE's close, or none; no advice row of such a day says close_source yfinance. Count the log's 'only Yahoo has one' and 'is Yahoo's alone' lines: more than a few on a day when NSE answers is a fault. No such ex-date by the deadline: close on the tests and the log. Fail: a FIX card.", "trigger": "The first continue after 15 Jan 2027, or earlier on the first ex-date of a bonus, split or rights issue of a reviewed or held stock.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-080-review.md (Production verification) and STATE/HANDOFF"},
     {"id": "FIX-079-W1", "story": "FIX-079", "due_ist": "after the deploy carrying 787b8fd8; first look Fri 15 Jan 2027, deadline Wed 31 Mar 2027", "status": "pending", "check": "Read-only: at the first ex-date of a bonus or split of a held stock after the deploy, the Portfolio screen from 15:30 shows the new count and portfolio.json the old one until the next review, which then books the same count; and the log has no 'shares are shown as stored' line on more than one day in twenty. No bonus or split of a held stock by the deadline: close on the tests and the log. Fail: a FIX card.", "trigger": "The first continue after 15 Jan 2027, or earlier on the first ex-date of a bonus or split of a held stock.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-079-review.md (Production verification) and STATE/HANDOFF"},
     {"id": "FIX-078-W1", "story": "FIX-078", "due_ist": "after the deploy carrying 6be0284f; first look Fri 15 Jan 2027, deadline Wed 31 Mar 2027", "status": "pending", "check": "Read-only, counts only: the decision gate's rows at stage price_basis, the advice rows with FORECAST_BASIS, and the feedback entries of stocks with a bonus or split since their forecast. Pass: every such entry's predicted close is the stored one divided by the ratio; each gated day names a change in NSE's list or an NSE that did not answer; under 5% of review-days are gated for an unread list. No bonus or split by the deadline: close on the tests. Fail: a FIX card.", "trigger": "The first continue after 15 Jan 2027, or earlier at the first bonus or split of a stock with a forecast.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-078-review.md (Production verification) and STATE/HANDOFF"},
     {"id": "FIX-077-W1", "story": "FIX-077", "due_ist": "after the deploy carrying 39d82a4d; first look Fri 15 Jan 2027, deadline Wed 31 Mar 2027", "status": "pending", "check": "Read-only, counts only: each book's holdings and index units, its transactions since the deploy, and NSE's stored list. Pass: every purchase since the deploy into a position already held, on another day than its buy date, is in lots under its own day (less what was sold since), no lots add up to more than adj_qty, and each bonus, split or dividend ex since the deploy on a position bought on several days gave the shares or rupees worked by hand from the ledger's purchases. No such action by the deadline: close on the lots and the tests. Also count a bonus or split applied after its ex-date (B-384) and any manual or CSV row with an older day (B-364). Fail: a FIX card.", "trigger": "The first continue after 15 Jan 2027, or earlier at the first bonus or split of such a position.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-077-review.md (Production verification) and STATE/HANDOFF"},
@@ -6791,17 +6792,16 @@
       "points": 2,
       "priority": "P1",
       "scope": "planned",
-      "status": "in_progress",
-      "waits_for_run": {"done_file": "/home/coder/project/autopilot/runs/suite/deed1bcd5e2687cfe411fa5eaca8649e05989bdf.done", "look_at": "2026-12-27 05:16"},
+      "status": "done",
       "origin": "B-314 finding 4; the owner's inbox, 25 Dec 2026 (autopilot 1225-1152-p1).",
       "depends_on": [],
       "review_lane": "decision path: the price a trade books; fresh-session review",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-080.md",
       "review_receipt": "docs/planning/PI-2026-09/evidence/FIX-080-review.md",
-      "reviewed_revision": null,
+      "reviewed_revision": "deed1bcd (story/FIX-080), merged as 9148173a",
       "production_verification": {
-        "status": "not_started",
-        "evidence": null
+        "status": "pending_deployment",
+        "evidence": "Watch FIX-080-W1, after the push and deploy that carry 9148173a."
       },
       "blocked_reason": null
     },
@@ -7581,6 +7581,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-27", "event": "Autopilot 1227-0337-p33 (Opus 5.6): FIX-080 accepted: the full suite passed on deed1bcd (11,928 and 62 passed), merged as 9148173a. Watch FIX-080-W1."},
     {"date": "2026-12-27", "event": "Autopilot 1227-0333-p32 (Opus 5.6): FIX-093's fresh review reached the context budget before its verdict: the whole change read, nothing that blocks, no check run (FIX-080's suite held the box). Six leads in FIX-093-review.md."},
     {"date": "2026-12-27", "event": "Autopilot 1227-0254-p31 (Opus 5.6): FIX-080's fresh review ended: accepted at deed1bcd if the full suite passes on it (started 03:31). One low finding, B-385. FIX-093's full suite passed on 393156f6 (11,927 and 62 passed, 5 skipped, 1 expected failure); its fresh review is next."},
     {"date": "2026-12-27", "event": "Autopilot 1227-0250-p30 (Opus 5.6): FIX-080's fresh review read the code and its tests, found no fault that blocks it, ran nothing (FIX-093's suite held the box) and stopped at the context budget with no verdict. Five leads: evidence/FIX-080-review.md."},

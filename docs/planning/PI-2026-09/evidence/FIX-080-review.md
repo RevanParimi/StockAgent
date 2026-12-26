@@ -1,11 +1,11 @@
 # FIX-080: fresh-session review
 
-**Verdict: accepted at `deed1bcd`, on one condition: the full suite passes on that commit** (started in its clean copy on 27 Dec 2026, 03:31 IST).
-Until then the story stays `in_progress` and `main` does not hold it. No finding blocks it; one low finding is B-385. Reviewed by autopilot `1227-0254-p31`
+**Verdict: accepted at `deed1bcd`.** The one condition was met: the full suite passed on that commit in its clean copy (11,928 and 62 passed; autopilot `1227-0337-p33` read
+the result and merged it into `main` as `9148173a`). No finding blocks it; one low finding is B-385. Reviewed by autopilot `1227-0254-p31`
 (Opus 5.6 at xhigh), a **fresh session** that built none of it. An earlier fresh review (`1227-0250-p30`) was cut off before its verdict; its five leads are
 answered below, and the diff was read again from the start. Lane: decision path (the price a trade books).
 
-**To close it:** `autopilot.sh suite result deed1bcd`. On exit 0: merge `story/FIX-080` into `main`, take the watch below into STATE and `milestones.yaml`, set the
+**Closed 27 Dec 2026** as the next lines ask: `autopilot.sh suite result deed1bcd`. On exit 0: merge `story/FIX-080` into `main`, take the watch below into STATE and `milestones.yaml`, set the
 story done. On anything else: read why; a change to the story is a new commit, a new suite and a look at that change by a session that did not make it.
 
 ## Input verified

@@ -805,6 +805,16 @@ watches:
     deadline: 2027-03-31
     action: "STATE pending_production_checks, row FIX-073-W1, has the check and the pass rule."
 
+  - id: FIX-080-W1
+    story: FIX-080
+    title: "A trade's close is on the session's own share basis: NSE's close, or none, on the day before an ex-date"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-27
+    due: 2027-01-15
+    deadline: 2027-03-31
+    action: "STATE pending_production_checks, row FIX-080-W1, has the check and the pass rule."
+
   - id: FIX-079-W1
     story: FIX-079
     title: "On an ex-date the Portfolio screen and a hand sale use the new share count, and the next review books the same"

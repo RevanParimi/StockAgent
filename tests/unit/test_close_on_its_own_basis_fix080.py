@@ -13,7 +13,12 @@ The rule, checked apart from the code that applies it:
      hand. NSE restates nothing.
   2. Else Yahoo's, never with a dividend taken off, and only when NSE lists no change of share
      basis after it. With one there is no close, and nothing is graded or traded on it.
-  3. When NSE's list cannot be read either, Yahoo's close stands, as the owner decided (FIX-037).
+  3. When NSE's list cannot be read either, Yahoo's close stands, as the owner decided (FIX-037),
+     and the log says that nothing vouches for it.
+
+NSE's list for the whole market never holds a fund or a small-company (SME) stock, so its silence
+about one is no answer: NSE is asked for that stock by itself. An empty answer there is none
+either: NSE gives one for a small company that had a bonus too (measured 26 Dec 2026, B-380).
 
 Yahoo's own list of splits cannot stand in for NSE's. Read on 25 Dec 2026: SBCL's 2:1 bonus of the
 day before was in Yahoo's prices (388.47 for NSE's 1,165.40) and not in its events; BOSCHLTD's bonus
@@ -23,6 +28,7 @@ The session is Friday 23 Oct 2026, read on Monday 26 Oct at 16:30. EEE closed at
 """
 from __future__ import annotations
 
+import json
 import logging
 import sys
 from datetime import date, datetime, timedelta
@@ -37,11 +43,12 @@ import services.api.routes.portfolio_api as papi
 from core.config import settings
 from core.intelligence.rl import nse_calendar
 from core.portfolio import corp_actions as ca
-from services.data.fetchers import close_verifier
+from services.data.fetchers import bhavcopy, close_verifier
 from services.data.fetchers import corporate_action_list as cal
 from tests.unit.test_corp_actions_unread_fix075 import DOWN, OTHER, _answers, _stored
 from tests.unit.test_corp_actions_unread_fix075 import _world as _review_world
 from tests.unit.test_corp_sync_fix017 import REGISTRY
+from tests.unit.test_ex_date_count_fix079 import LISTING, SPLIT_10
 from tests.unit.test_ex_date_count_fix079 import world as screen  # noqa: F401 (fixture)
 from tests.unit.shared.test_decision_gate_sa003 import gate_mode  # noqa: F401 (fixture)
 from tests.unit.test_paper_review_close_fix065 import _bhavcopy, _nse_module
@@ -89,8 +96,8 @@ class Yahoo:
 @pytest.fixture
 def market(monkeypatch, tmp_path):
     """Monday 16:30, the 1:1 bonus ex that morning: Yahoo has restated Friday, NSE's history does
-    not answer, no daily file is on disk and NSE's list names the bonus. Each test changes what
-    it needs."""
+    not answer, no daily file is on disk and NSE's list names the bonus. NSE's stored listing says
+    EEE is a main-board company. Each test changes what it needs."""
     close_verifier._NSE_CLOSE_CACHE.clear()
     monkeypatch.setattr(settings, "CLOSE_VERIFY_ENABLED", True, raising=False)
     monkeypatch.setattr(settings, "CLOSE_VERIFY_TOLERANCE_PCT", 1.0, raising=False)
@@ -98,6 +105,9 @@ def market(monkeypatch, tmp_path):
     monkeypatch.setattr(nse_calendar, "now_ist", lambda: datetime(
         2026, 10, 26, 16, 30, tzinfo=nse_calendar.IST))
     monkeypatch.setattr(pricing, "_RETRY_SLEEP_S", 0.0)
+    listing = tmp_path / "nse_listing.json"
+    listing.write_text(json.dumps({"as_of": "2026-10-23", "securities": LISTING}))
+    monkeypatch.setattr(bhavcopy, "_listing_path", lambda: listing)
     w = SimpleNamespace(nse=TimeoutError("NSE read timed out"), asked=[], mp=monkeypatch)
     monkeypatch.setitem(sys.modules, "nse", _nse_module(w))
     monkeypatch.setattr(dr, "get_price_history", lambda *a, **k: pd.DataFrame())
@@ -107,9 +117,10 @@ def market(monkeypatch, tmp_path):
         monkeypatch.setattr("yfinance.download", w.yahoo)
         return w.yahoo
 
-    def lists(*rows, answer=None):
+    def lists(*rows, answer=None, own=None):
+        """`own`: NSE's answers for one stock by itself, {symbol: rows, or the exception}."""
         cal.forget_actions()
-        w.list = _answers(monkeypatch, market=answer or [*rows, OTHER])
+        w.list = _answers(monkeypatch, market=answer or [*rows, OTHER], stock=own or {})
         return w.list
     w.set_yahoo, w.lists = yahoo, lists
     yahoo(divided={MONDAY: 2.0})
@@ -219,6 +230,73 @@ def test_when_no_list_answers_yahoos_close_stands_and_it_is_said(market, answer,
         assert _close() == dr.SessionClose(1_050.0, FRIDAY, "yfinance")
     assert [r for r in caplog.records if "EEE" in r.getMessage() and "list" in r.getMessage()]
 
+
+# -- A stock the whole market's list never holds ---------------------------------------------------
+
+def _warned(caplog):
+    return [r.getMessage() for r in caplog.records
+            if r.name == dr.logger.name and r.levelno >= logging.WARNING]
+
+
+@pytest.mark.parametrize("symbol, subject, by", [
+    ("GOLDBEES", SPLIT_10, 10.0),          # a fund: NSE keeps its splits in a list of its own
+    ("ANLON", "Bonus 1:1", 2.0),           # a small company, should NSE answer for it
+    ("NEWCO", "Bonus 1:1", 2.0),           # in no listing yet
+])
+def test_a_stock_the_markets_list_never_holds_is_asked_for_by_itself(market, symbol, subject, by):
+    """100 units at Rs 1,000 and a close of Rs 1,050: after a 10-for-1 split Yahoo says 105, which
+    the stop reads as 89.5% down."""
+    market.set_yahoo(divided={MONDAY: by})
+    market.lists(own={symbol: [_row(subject, symbol=symbol)]})
+    assert _close(symbol) == REFUSED
+
+
+def test_a_fund_with_no_change_since_keeps_yahoos_close(market, caplog):
+    """Its split went ex on Friday, so it is in Friday's close already."""
+    market.set_yahoo()
+    market.lists(own={"GOLDBEES": [_row(SPLIT_10, ex=FRIDAY, symbol="GOLDBEES")]})
+    with caplog.at_level(logging.WARNING, logger=dr.logger.name):
+        assert _close("GOLDBEES") == dr.SessionClose(1_050.0, FRIDAY, "yfinance")
+    assert not [m for m in _warned(caplog) if "restated" in m]
+
+
+@pytest.mark.parametrize("own", [DOWN, []], ids=["down", "an empty answer"])
+def test_a_stock_nobody_answers_for_keeps_yahoos_close_and_it_is_said(market, own, caplog):
+    """FIX-037 again. NSE's own answer for ANLON was empty after its bonus of December (B-380)."""
+    market.set_yahoo()
+    market.lists(own={"ANLON": own})
+    with caplog.at_level(logging.WARNING, logger=dr.logger.name):
+        assert _close("ANLON") == dr.SessionClose(1_050.0, FRIDAY, "yfinance")
+    [said] = [m for m in _warned(caplog) if "restated" in m]
+    assert "ANLON" in said and "not known" in said
+
+
+def test_a_main_board_company_the_list_does_not_name_had_no_change(market, caplog):
+    """The list holds every action of one, so its silence is an answer: no second question."""
+    market.set_yahoo()
+    market.lists(own={"PAYTM": DOWN})
+    with caplog.at_level(logging.WARNING, logger=dr.logger.name):
+        assert _close("PAYTM") == dr.SessionClose(1_050.0, FRIDAY, "yfinance")
+    assert "PAYTM" not in market.list.asked
+    assert not [m for m in _warned(caplog) if "restated" in m]
+
+
+def test_a_stock_the_list_names_is_not_asked_for_by_itself(market):
+    market.lists(_row("Bonus 1:1", symbol="NEWCO"), own={"NEWCO": DOWN})
+    assert _close("NEWCO") == REFUSED
+    assert "NEWCO" not in market.list.asked
+
+
+def test_the_review_and_the_portfolio_ask_for_a_fund_once(market):
+    market.set_yahoo(divided={MONDAY: 10.0})
+    market.lists(own={"GOLDBEES": [_row(SPLIT_10, symbol="GOLDBEES")]})
+    assert _close("GOLDBEES") == REFUSED
+    with pytest.raises(pricing.PriceUnavailableError):
+        pricing.session_close("GOLDBEES", FRIDAY)
+    assert market.list.asked.count("GOLDBEES") == 1 and len(market.list.market_reads) == 1
+
+
+# -- When the list is read -------------------------------------------------------------------------
 
 def test_the_stored_list_of_the_evening_before_does_not_answer_for_today(market):
     """Friday's 19:00 list cannot say what goes ex on Monday, so NSE is asked."""

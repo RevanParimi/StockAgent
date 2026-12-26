@@ -4,7 +4,7 @@
 
 - **Live: `1a59b52a`** (26 Dec 04:31, CI green), FIX-073, FIX-074 and PR-025 in it. `SA-037-W1`: that push deployed its last
   commit, so the watch paths work; left: a push of documents alone must deploy nothing.
-- **Watches, 25 Dec:** 32 passed today, 43 open. `FIX-014-W1` passed 26 Dec. Due by 27 Dec: `FIX-067-W1` (a, c).
+- **Watches, 25 Dec:** 32 passed today, 43 open. `FIX-014-W1`, `FIX-067-W1` passed 26 Dec.
   Filed: B-357 to B-360.
 - **SA-041 rolled out** (25 Dec 10:40; [receipt](evidence/SA-041-implementation.md), "Rollout"): `. ~/.ops_env; python
   scripts/ops/fetch_status.py` reads production's status (AMBER at 10:55). Left of `SA-041-W1`: the 06:30 ping on 26 Dec.
@@ -16,7 +16,7 @@
 - **B-314's other money fixes, FIX-075 to 090, go first. All are built**, each on `story/<ID>`; resume files:
   [075](evidence/FIX-075-resume.md) (`9ad2a98c`; [review](evidence/FIX-075-review.md)'s changes made; **suite from 20:30, then a new review**; B-362, B-380),
   [076](evidence/FIX-076-resume.md) (`9a01bfb1`, on 075's `9ad2a98c`; checks pass; **suite after 075's, then its review**; B-363; live by 20 Jan),
-  [077](evidence/FIX-077-resume.md) (`68795c5d`; B-364),
+  [077](evidence/FIX-077-resume.md) (`cefa18f5`, on 076; checks pass; **suite after 076's, then its review**; B-364),
   [078](evidence/FIX-078-resume.md) (`7f3e8850`; B-366),
   [079](evidence/FIX-079-resume.md) (`460cf3ce`, on 075),
   [080](evidence/FIX-080-resume.md) (`74c917b3`, on 079; B-368),
@@ -29,7 +29,7 @@
   [087](evidence/FIX-087-resume.md) (`96504f4b`, on 079; B-374),
   [088](evidence/FIX-088-resume.md) (`b755d5af`, light),
   [089](evidence/FIX-089-resume.md) (`1c95d6ef`, light; B-375), [090](evidence/FIX-090-resume.md) (`6b433e89`).
-  **Owed, in that order:** 077 (**next**) to 090: merge main in, then the same; a fresh review of each but 088, 089.
+  **Owed, in that order:** 078 (**next**) to 090: take the one before in, then the same; a fresh review of each but 088, 089.
   No page build beside a suite: one stopped the 02:25 push test (B-379). `pytest` here exits 1 with all
   passed: a local file ([076](evidence/FIX-076.md), "Session 6").
 - **PR-025 step 1 is in** (light; `8ae47ad9`; [receipt](evidence/PR-025-implementation.md)): for 14 days discovery asks up to 20
@@ -42,7 +42,7 @@
   and `decide.py` answers beside it (agent-harness `92520d1`). Waits for five nights, from the runner's next start.
 - **PAPER-3 in progress** ([receipt](evidence/PAPER-3.md), [resume](evidence/PAPER-3-resume.md)): planting, 23 of 60
   on 26 Dec 13:11; next look 27 Dec 07:30.
-  Running, it holds the suite lock. **Before a suite, a browser or a page build** (one check was lost to them, 25 Dec 15:53): `touch paper/experiment/planting.pause`,
+  Running, it holds the suite lock. **Before a suite, a browser or a page build**: `touch paper/experiment/planting.pause`,
   wait for the lock, and remove the file after. Until it ends, a story's suite runs 20:30-06:20 where it can wait (your order).
 - **HARNESS-25 done, switched off** (24 Dec, light; [receipt](evidence/HARNESS-25.md)): a script answers `autopilot status`
   and `push window` with no model. Do not run `answer.py on` before your trial (Waits for you).

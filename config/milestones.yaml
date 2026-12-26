@@ -650,17 +650,6 @@ watches:
     deadline: 2027-03-26
     action: "STATE pending_production_checks, row FRESH-1-W1, has the rule and the dates."
 
-  - id: FIX-067-W1
-    story: FIX-067
-    title: "Push subscribes only to the push services, and the chat shows the stored reversion prior"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-19
-    due: 2026-12-20
-    deadline: 2026-12-27
-    action: "STATE pending_production_checks, row FIX-067-W1, has the commands and the pass rule."
-
-
   - id: PR-044-W1
     story: PR-044
     title: "The first Saturday run with the second search: both halves of the dives, what was read, failures, seconds"

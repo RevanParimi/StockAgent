@@ -164,14 +164,15 @@ asked:
     at: M2.1
     q: Why does the app ask two price sources for a close?
     passages:
-      - {text: "The close is compared with the exchange's own. If they agree within the tolerance, Yahoo's value is used. If not, the exchange's wins.", source: "close_verifier.py::_compare · rl.close_verify_tolerance_pct"}
+      - {text: "The close is compared with the exchange's own. If they agree within the tolerance, a forecast's base close is Yahoo's value. If not, the exchange's wins.", source: "close_verifier.py::_compare · rl.close_verify_tolerance_pct"}
+      - {text: "For one session's close, which grades and trades use, the exchange's own is taken whenever it is in hand. Yahoo rewrites its past closes after a bonus or a split, and the exchange does not.", source: "daily_review.py::_official_session_close"}
       - {text: "The check can be switched off, and then only Yahoo is asked.", source: "rl.close_verify_enabled · close_verifier.py::get_verified_close"}
   - id: price-nse-fail
     at: M2.1
     q: The exchange's close fails once. Is it asked again later that day?
     passages:
-      - {text: "No. The exchange's answer is remembered for the day, a failed one too, so later calls that day use Yahoo alone.", source: "close_verifier.py::_fetch_nse_session"}
-    note: Story FIX-037 is the fix.
+      - {text: "Yes. An answer is remembered for the day, a failure is not. The next caller asks again, twice at most for each stock and date in a day.", source: "close_verifier.py::_fetch_nse_session"}
+      - {text: "Without it, the close comes from the exchange's daily file, if it is there. Then Yahoo's is used, unless a bonus, split or rights issue went ex since: Yahoo may have rewritten it, so that stock has no close and is not traded.", source: "daily_review.py::_fetch_session_close · corp_actions.py::basis_changed"}
   - id: price-bhavcopy
     at: M2.1
     q: What are the daily price files for every stock, and who reads them?

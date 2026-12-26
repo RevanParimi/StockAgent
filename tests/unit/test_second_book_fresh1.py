@@ -243,6 +243,12 @@ def client(world, monkeypatch):
     import services.api.routes.portfolio_api as papi
     from services.api.auth import get_current_user
     monkeypatch.setattr(papi, "close_on", lambda sym, d: 100.0)
+    monkeypatch.setattr(papi, "session_close",
+                        lambda sym, d: (SessionClose(100.0, d, "agree"), d))
+    monkeypatch.setattr(papi.corp_actions, "known_rows", lambda held, on: ({}, {}))   # FIX-079
+    from core.intelligence.rl import nse_calendar      # FIX-086: a hand sale waits for the close
+    monkeypatch.setattr(nse_calendar, "now_ist", lambda: datetime(
+        2026, 10, 23, 19, 30, tzinfo=nse_calendar.IST))
     app = FastAPI()
     app.include_router(papi.router)
     c = TestClient(app)
@@ -458,24 +464,29 @@ def _forecast(root: Path, sector: str, target: float, confidence: float, sym: st
             for n, day, close in ((9, MON.isoformat(), 100.0), (23, "2026-07-31", target))]))
 
 
-def _analysis(path: Path, verdict: str, run_at: str, sym: str = "OWN") -> None:
+def _analysis(path: Path, verdict: str, run_at: str, sym: str = "OWN",
+              score: float = 0.7) -> None:
     """One score-history row; `run_at` is naive UTC, as the store keeps it."""
     from core.schemas.pipeline import FinalReport
     from services.data.stores.score_store import ScoreStore
     row = ScoreStore(str(path)).save(FinalReport(
-        ticker=sym, company_name=sym, final_score=0.7, verdict=verdict, model_verdict=verdict,
+        ticker=sym, company_name=sym, final_score=score, verdict=verdict, model_verdict=verdict,
         weighted_agent_scores={}, decision_gate={"status": "actionable"}))
     with closing(sqlite3.connect(path)) as db:
         db.execute("UPDATE score_history SET run_at = ? WHERE id = ?", (run_at, row))
         db.commit()
 
 
-def _filing(root: Path, n: int, what: str = "Profit fell 40%.", sym: str = "OWN") -> None:
-    """A bad NSE filing of Friday 10 July, the close before MON's."""
+def _filing(root: Path, n: int, what: str = "Somebody left.", sym: str = "OWN") -> None:
+    """A bad NSE filing of Friday 10 July, the close before MON's, whose own
+    words may sell (FIX-092): 1 the auditor left, 2 the managing director."""
     from backend.shared.schemas.events import CompanyEvent
     from core.events.store import EventStore
     EventStore(root).append_new(sym, [CompanyEvent(
         id=f"nse-{n}", symbol=sym, what=what, category="results", direction="negative",
+        title="Resignation", text="Resignation of " + {
+            1: "the Statutory Auditors of the Company",
+            2: "Mr. A B as Managing Director of the company"}[n],
         materiality="high", source="nse_announcement",
         published_at=f"2026-07-10T1{n}:00:00+05:30", fetched_at="2026-07-10T18:30:00+05:30")])
 
@@ -508,6 +519,7 @@ def evening(world, monkeypatch):
         given.setdefault(holding.symbol, {}).update(
             forecast=(signals.envelope_direction, signals.confidence),
             top_up_wait=signals.top_up_wait, research=evidence.research_verdict,
+            score=signals.analysis_score,
             events=[e["id"] for e in evidence.negative_events], gaps=evidence.gaps)
         return decide(signals, holding, *a, evidence=evidence, **kw)
 
@@ -584,15 +596,16 @@ def test_the_newest_analysis_of_either_history_speaks_for_a_guest(world, evening
     is too late for either. The main book and a member read main's BUY."""
     _three_books(world, _h("OWN"))
     _write_managed(_entry("OTHER"))
-    _analysis(MAIN_SCORES, "BUY", main_at)
-    _analysis(GUEST_SCORES, "SELL", guest_at)
-    _analysis(GUEST_SCORES, "STRONG BUY", "2026-07-13T12:00:00")
+    _analysis(MAIN_SCORES, "BUY", main_at, score=0.71)
+    _analysis(GUEST_SCORES, "SELL", guest_at, score=0.32)
+    _analysis(GUEST_SCORES, "STRONG BUY", "2026-07-13T12:00:00", score=0.88)
     own = evening(GUEST)["OWN"]
     assert own["research"] == newest
     assert own["top_up_wait"] == ("" if newest == "BUY" else "latest analysis is SELL")
+    assert own["score"] == (0.71 if newest == "BUY" else 0.32)       # FIX-074: a switch's own side
     for name in (MAIN, MEMBER):
         read = evening(name)["OWN"]
-        assert (read["research"], read["top_up_wait"]) == ("BUY", "")
+        assert (read["research"], read["top_up_wait"], read["score"]) == ("BUY", "", 0.71)
 
 
 def test_both_event_stores_count_for_a_guest_each_event_once(world, evening):
@@ -656,5 +669,6 @@ def test_an_unreadable_guest_history_holds_the_top_up_and_says_so(world, evening
     own = evening(GUEST)["OWN"]
     assert own["top_up_wait"] == "latest analysis could not be read"
     assert own["research"] == "" and any("research verdicts unread" in g for g in own["gaps"])
+    assert own["score"] is None
     read = evening(MAIN)["OWN"]
     assert (read["research"], read["top_up_wait"], read["gaps"]) == ("BUY", "", [])

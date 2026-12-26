@@ -210,14 +210,29 @@ def _no_corporate_action_list(monkeypatch, tmp_path):
     """FIX-034: the price view reads NSE's corporate-action list from
     data/discovery, and the weekly cycle and the daily bhavcopy job refresh it
     from NSE. The suite reads its own empty folder and never asks NSE, unless a
-    test answers `_make_nse_client` or passes a list itself."""
+    test answers `_make_nse_client` or passes a list itself. FIX-075: the
+    holding sync asks it twice for a stock NSE did not answer for, with no wait
+    between here. FIX-079: a screen's list is kept by the process, so each test
+    starts with none."""
     from services.data.fetchers import corporate_action_list as _cal
+    _cal.forget_actions()
 
     def _no_network():
         raise RuntimeError("no NSE client in the test suite")
 
     monkeypatch.setattr(_cal, "_cache_path", lambda: tmp_path / "corporate_actions.json")
     monkeypatch.setattr(_cal, "_make_nse_client", _no_network)
+    monkeypatch.setattr(_cal, "_WAIT_BETWEEN_READS", 0.0)
+
+
+@pytest.fixture(autouse=True)
+def _no_corporate_actions_in_a_review(monkeypatch):
+    """FIX-078: the daily review asks what NSE lists for the stock and grades
+    nothing when it cannot be read. In the suite NSE lists nothing, unless a
+    test answers `listed_actions` itself or calls the real one."""
+    from core.intelligence.rl.algorithms import forecast_basis as _basis
+    from core.portfolio.corp_actions import ActionRecord
+    monkeypatch.setattr(_basis, "listed_actions", lambda ticker, on: ActionRecord())
 
 
 @pytest.fixture(autouse=True)
@@ -263,6 +278,43 @@ def _surveillance_all_clear(monkeypatch):
     from core.portfolio import autopilot as _autopilot
     monkeypatch.setattr(_autopilot, "surveillance_report",
                         lambda session: (SurveillanceAllClear(), "2000-01-01"))
+
+
+@pytest.fixture(autouse=True)
+def _no_action_since_a_dive(monkeypatch):
+    """FIX-084: every buy that opens a position asks NSE's list for the whole
+    market whether a bonus or a split went ex since the idea's dive, and NSE's
+    own list for a stock that one does not name; without an answer it buys
+    nothing. The suite's buys see a list that names no stock, each of them one
+    it would name, unless a test puts the real readers back, as
+    test_entry_basis_fix084.py does."""
+    from core.portfolio import entry_basis as _basis
+    monkeypatch.setattr(_basis, "listed_actions", lambda first, on: ({}, first.isoformat(), ""))
+    monkeypatch.setattr(_basis, "rows_of_unnamed", lambda code, on: ([], ""))
+
+
+@pytest.fixture(autouse=True)
+def _a_calm_day_for_a_switch(monkeypatch):
+    """FIX-083: a SWITCH's buy reads the day's market regime, and with none
+    recorded it buys nothing. A test that says nothing of the regime sees a day
+    a SWITCH may buy on, and never this box's own regime file. The product's
+    rule runs once the test answers `deployment.recorded_regime` or writes a
+    regime file in a predictions folder of its own. FIX-083's tests put the
+    rule back for every case, the missing file included
+    (test_switch_in_a_crisis_fix083.py)."""
+    from core.config import settings as _settings
+    from core.intelligence.regime import state as _state
+    from core.portfolio import deployment as _deployment
+    rule, unanswered = _deployment.switch_closed, _deployment.recorded_regime
+    box_folder = _settings.PREDICTION_DATA_DIR
+
+    def closed(on):
+        own_file = (_settings.PREDICTION_DATA_DIR != box_folder
+                    and _state._state_path().exists())
+        if _deployment.recorded_regime is unanswered and not own_file:
+            return ""
+        return rule(on)
+    monkeypatch.setattr(_deployment, "switch_closed", closed)
 
 
 @pytest.fixture(autouse=True)

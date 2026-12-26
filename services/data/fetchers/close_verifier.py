@@ -307,7 +307,8 @@ def cross_check_close(
     Used by daily_review, which has its own multi-attempt yfinance fetch
     (yf.download + BSE fallback + C++ fetcher) for a specific target_date —
     this avoids a second yfinance fetch while still applying the NSE
-    cross-check / poisoning detector.
+    cross-check / poisoning detector. FIX-080: on "agree" daily_review takes
+    NSE's own figure when its row is of the session.
 
     Returns (close, source) where source in {"agree", "nse", "yfinance", "none"}.
     NEVER raises.

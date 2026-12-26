@@ -271,17 +271,12 @@ def _buy(portfolio, quote: Quote, qty: float, *, day: str, ref: str, note: str,
     cash_before = portfolio.cash_deployable
     portfolio.cash_deployable = round(portfolio.cash_deployable - qty * price - charges.total, 2)
     p = portfolio.parked
+    lot = Holding(symbol=quote.symbol, sector=PARK_SECTOR, qty=qty, avg_buy_price=price,
+                  adj_avg_price=price, adj_qty=qty, buy_date=day)
     if p is None:
-        portfolio.parked = p = Holding(symbol=quote.symbol, sector=PARK_SECTOR, qty=qty,
-                                       avg_buy_price=price, adj_avg_price=price, adj_qty=qty,
-                                       buy_date=day)
+        portfolio.parked = p = lot
     else:
-        total = p.adj_qty + qty
-        p.adj_avg_price = (p.adj_avg_price * p.adj_qty + price * qty) / total
-        p.adj_qty = total
-        raw = p.qty + qty
-        p.avg_buy_price = (p.avg_buy_price * p.qty + price * qty) / raw
-        p.qty = raw
+        p.add_lot(lot)
     return _row(portfolio, day=day, side="BUY", qty=qty, price=price, cash_before=cash_before,
                 held_after=p.adj_qty, realized=0.0, charges=charges, ref=ref,
                 note="; ".join(n for n in (note, quote.note) if n), why=why)

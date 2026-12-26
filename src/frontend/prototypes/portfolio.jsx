@@ -1060,7 +1060,11 @@ function HoldingsTable({ holdings, digest, cases, isLive, onAdd, onRemoved, open
     setBusy(sym);
     try {
       const res = await fetch(`/portfolio/holdings/${encodeURIComponent(sym)}`, { method:'DELETE' });
-      if (!res.ok) alert(`Could not remove ${sym}: HTTP ${res.status}`);
+      if (!res.ok) {
+        // FIX-079: a sale the server refuses says why (NSE's list unread: try again soon).
+        const why = (await res.json().catch(() => null))?.detail;
+        alert(typeof why === 'string' ? why : `Could not remove ${sym}: HTTP ${res.status}`);
+      }
       await onRemoved();
     } catch (e) {
       alert(`Could not remove ${sym}: ${e.message}`);

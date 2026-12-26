@@ -1,11 +1,11 @@
 # FIX-093: fresh-session review
 
-**Verdict: accepted at `6e33c7f4`, on one condition: the full suite passes on that commit** (started in its clean copy on 27 Dec 2026, 04:22 IST).
-Until then the story stays `in_progress` and `main` does not hold it. No finding blocks it: the medium one, missing tests, was closed in this review by tests alone; the low ones are B-386. Reviewed by autopilot `1227-0337-p33`
+**Verdict: accepted at `6e33c7f4`.** The one condition was met: the full suite passed on that commit in its clean copy (11,981 and 62 passed; autopilot `1227-0429-p35` read
+the result and merged it into `main` as `abe3650f`). No finding blocks it: the medium one, missing tests, was closed in this review by tests alone; the low ones are B-386. Reviewed by autopilot `1227-0337-p33`
 (Opus 5.6), a **fresh session** that built none of it. An earlier fresh review (`1227-0333-p32`) was cut off before its verdict, having run nothing; its six leads are
 answered below, and the product code, tests and documents were read again. Lane: decision path (which stocks may be bought).
 
-**To close it:** `autopilot.sh suite result 6e33c7f4`. On exit 0: merge `story/FIX-093` into `main`, take the watch below into STATE and `milestones.yaml`, set the
+**Closed 27 Dec 2026** as the next lines ask: `autopilot.sh suite result 6e33c7f4`. On exit 0: merge `story/FIX-093` into `main`, take the watch below into STATE and `milestones.yaml`, set the
 story done. On anything else: read why; a change to the story is a new commit, a new suite and a look at that change by a session that did not make it.
 
 ## Input verified
@@ -59,7 +59,7 @@ cases 85 passed and one failed by a mistake in its own fake (no dives given back
 On `6e33c7f4`, 04:22: the story's file 53 passed; the eight guards pass; proof: "1 fix(es) … 0 not proven"; the 21 faults again, as above. A first form of that commit held a syntax error and was
 replaced before anything used it.
 
-**Not exercised:** the full suite (running); live answers of NSE (the builder measured 50 stocks on 27 Dec).
+**Not exercised in this review:** the full suite (it passed later, above); live answers of NSE (the builder measured 50 stocks on 27 Dec).
 
 ## Production verification (once live)
 

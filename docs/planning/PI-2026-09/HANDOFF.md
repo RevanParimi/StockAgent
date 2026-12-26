@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-27 (FIX-093's suite runs; next FIX-081's review)
+# Current handoff - 2026-12-27 (FIX-093 merged; FIX-081 in review)
 
 ## Now
 
@@ -10,8 +10,9 @@
 - **CLEAN-003 step B's light half done** (25 Dec 01:15; [receipt](evidence/CLEAN-003-B-implementation.md)): the daily weight
   proposal and the monthly forecast scorecard are off (`rl.learning_diagnostics_enabled: false`); the 1st's mail is the money
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
-- **FIX-075 to 080 accepted** (reviews in `evidence/`; 075 to 077 live 27 Dec as `c7cda08`, CI green; 078 `6be0284f`, 079 `787b8fd8`, 080 `9148173a` merged, push pending): a failed
-  corporate-action read sells nothing; a grade, a forecast, a merged holding, a hand sale and a trade's close allow for a bonus or split. Watches `FIX-073-W1` to `FIX-080-W1`.
+- **FIX-075 to 080 and 093 accepted** (reviews in `evidence/`; 075 to 077 live 27 Dec as `c7cda08`, CI green; 078 `6be0284f`, 079 `787b8fd8`, 080 `9148173a`, 093 `abe3650f` merged, push pending): a failed
+  corporate-action read sells nothing; a grade, a forecast, a merged holding, a hand sale and a trade's close allow for a bonus or split; an empty pledge
+  table at NSE lets no pledged stock through (**live by Sat 2 Jan 12:30**). Watches `FIX-073-W1` to `FIX-080-W1`, `FIX-093-W1`.
 - **B-314's other money fixes, FIX-081 to 090, go first. All are built**, each on `story/<ID>`; resume files:
   [081](evidence/FIX-081-resume.md) (`b57e236c`, on 080; [review](evidence/FIX-081-review.md) begun: all read, nothing run, no verdict; **next: finish it once 093 is in**; then its suite),
   [082](evidence/FIX-082-resume.md) (`7eeb8688`, on 081; **the same**),
@@ -23,8 +24,7 @@
   [088](evidence/FIX-088-resume.md) (`3d0a7db2`, on 087; light; checks pass; **suite after 087's**),
   [089](evidence/FIX-089-resume.md) (`1c95d6ef`, light; B-375), [090](evidence/FIX-090-resume.md) (`6b433e89`).
   [092](evidence/FIX-092-resume.md) (`fe517257`, on 082, live with it; **the same** after 082's). **Next checks:** 089, 090: take the one before in, then the same; a fresh review of each but 088, 089.
-  **[FIX-093](evidence/FIX-093-resume.md)** (`6e33c7f4`; an empty pledge table at NSE lets no pledged stock through; [reviewed](evidence/FIX-093-review.md)): **accepted if
-  its suite passes**, running since 04:22; then merge, by the resume file; live by Sat 2 Jan 12:30. Later: [FIX-094](stories/FIX-094.md), [FIX-091](stories/FIX-091.md).
+  Later: [FIX-094](stories/FIX-094.md), [FIX-091](stories/FIX-091.md).
   No page build beside a suite: one stopped the 02:25 push test (B-379). `pytest` here exits 1 with all
   passed: a local file ([076](evidence/FIX-076.md), "Session 6").
 - **PR-025 step 1 is in** (light; `8ae47ad9`; [receipt](evidence/PR-025-implementation.md)): for 14 days discovery asks up to 20

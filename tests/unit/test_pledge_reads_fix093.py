@@ -385,11 +385,13 @@ STOOD_IN = ("pledge_table: NSE's pledge table gave no row for any of the 120 sto
 
 
 def job(monkeypatch, checks: list[str]) -> dict:
-    """The Saturday job over the real cycle, whose screen ended with `checks`."""
+    """The Saturday job over the real cycle, whose screen ended with `checks`
+    and whose every other stage went well."""
     monkeypatch.setattr(settings, "DISCOVERY_IPO_ENABLED", False)
     ranked = ScreenResult(screen_date="2026-12-24", universe_size=2183, shortlist_size=120,
                           degraded_checks=checks)
-    for name, value in {"sync_recent": {}, "refresh_bulk_block": {}, "load_listing": None,
+    for name, value in {"sync_recent": {}, "refresh_bulk_block": {},
+                        "load_listing": {"MCX": {"series": "EQ", "isin": "INE000000000"}},
                         "refresh_action_list": {"fresh": True}, "run_deep_dives": [],
                         "refresh_insider_trades": {"complete": True},
                         "refresh_listing": {"as_of": "2026-12-24", "fresh": True,
@@ -416,7 +418,7 @@ def test_the_job_says_when_no_stock_could_be_checked(nse, monkeypatch):
 
 def test_a_table_that_answered_or_a_rule_switched_off_adds_nothing(nse, monkeypatch):
     healthy = job(monkeypatch, [])
-    assert "promoter pledges" not in (healthy["note"] or "")
+    assert (healthy["status"], healthy["note"]) == ("ok", None)    # so `partial` above is the table's
     one_unknown = job(monkeypatch, ["promoter_pledge:MCX"])
     assert (one_unknown["status"], one_unknown["note"]) == (healthy["status"], healthy["note"])
     monkeypatch.setattr(settings, "DISCOVERY_PLEDGE_GUARD", False)

@@ -608,17 +608,6 @@ watches:
     deadline: 2027-01-08
     action: "Extended 25 Dec 2026 to 2027-01-08 (B-307). STATE pending_production_checks, row FIX-064-W1, has the reason, the check and the pass rule."
 
-  - id: SA-041-W1
-    story: SA-041
-    title: "The status command reads a true report from production, refuses a wrong token, and the 06:30 status ping arrives"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-16
-    due: 2026-12-26
-    deadline: 2026-12-31
-    action: "Rolled out 25 Dec; only the 06:30 ping is left to read. STATE pending_production_checks, row SA-041-W1, has the rollout, the reads and the pass rule."
-
-
   - id: PR-019-W1
     story: PR-019
     title: "The scorecard of the month's first Sunday carries what the refusals cost"

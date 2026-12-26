@@ -1,13 +1,14 @@
-# Current handoff - 2026-12-26 (FIX-081; from 20:30 FIX-075's suite, then its new review)
+# Current handoff - 2026-12-26 (FIX-082; from 20:30 FIX-075's suite, then its new review)
 
 ## Now
 
 - **Live: `1a59b52a`** (26 Dec 04:31, CI green), FIX-073, FIX-074 and PR-025 in it. `SA-037-W1`: that push deployed its last
   commit, so the watch paths work; left: a push of documents alone must deploy nothing.
-- **Watches, 25 Dec:** 32 passed today, 43 open. `FIX-014-W1`, `FIX-067-W1` passed 26 Dec.
+- **The next push is held until B-377 is fixed (do it first, before 20:30):** the gate reads `5242396d` and `6ce1c4fb`,
+  records that closed a watch, as fixes without a test. `autopilot.sh proof origin/main..HEAD` must say 0 not proven.
+- **Watches, 25 Dec:** 32 passed today, 42 open. `FIX-014-W1`, `FIX-067-W1`, `SA-041-W1` passed 26 Dec.
   Filed: B-357 on.
-- **SA-041 rolled out** (25 Dec 10:40; [receipt](evidence/SA-041-implementation.md), "Rollout"): `. ~/.ops_env; python
-  scripts/ops/fetch_status.py` reads production's status (AMBER at 10:55). Left of `SA-041-W1`: the 06:30 ping on 26 Dec.
+- **SA-041 is live:** `. ~/.ops_env; python scripts/ops/fetch_status.py` reads production's status.
 - **CLEAN-003 step B's light half done** (25 Dec 01:15; [receipt](evidence/CLEAN-003-B-implementation.md)): the daily weight
   proposal and the monthly forecast scorecard are off (`rl.learning_diagnostics_enabled: false`); the 1st's mail is the money
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
@@ -20,7 +21,7 @@
   [078](evidence/FIX-078-resume.md) (`72c783b7`, on 077; **the same**; B-366),
   [079](evidence/FIX-079-resume.md) (`8dde0da8`, on 078; **the same**),
   [080](evidence/FIX-080-resume.md) (`fbaf6656`, on 079; **the same**; B-368),
-  [081](evidence/FIX-081-resume.md) (`4ac33ecf`; B-369, B-370),
+  [081](evidence/FIX-081-resume.md) (`b57e236c`, on 080; **the same**),
   [082](evidence/FIX-082-resume.md) (`8dea7525`),
   [083](evidence/FIX-083-resume.md) (`affa20f6`; B-371),
   [084](evidence/FIX-084-resume.md) (`855295ad`, on 075),
@@ -29,13 +30,12 @@
   [087](evidence/FIX-087-resume.md) (`96504f4b`, on 079; B-374),
   [088](evidence/FIX-088-resume.md) (`b755d5af`, light),
   [089](evidence/FIX-089-resume.md) (`1c95d6ef`, light; B-375), [090](evidence/FIX-090-resume.md) (`6b433e89`).
-  **Owed, in that order:** 081 (**next**) to 090: take the one before in, then the same; a fresh review of each but 088, 089.
+  **Owed, in that order:** 082 (**next**) to 090: take the one before in, then the same; a fresh review of each but 088, 089.
+  Then, to build: [FIX-091](stories/FIX-091.md), [FIX-092](stories/FIX-092.md) (a small promoter sale sells; likelier with FIX-082).
   No page build beside a suite: one stopped the 02:25 push test (B-379). `pytest` here exits 1 with all
   passed: a local file ([076](evidence/FIX-076.md), "Session 6").
 - **PR-025 step 1 is in** (light; `8ae47ad9`; [receipt](evidence/PR-025-implementation.md)): for 14 days discovery asks up to 20
   analyses twice and records both; nothing acts on it. Must be live before Sat 2 Jan. Watch `PR-025-W1` (3 Jan).
-- **Triage of 25 Dec, 17 causes, no new fix:** 4 new guest stocks without a forecast (FIX-072, before its deploy); 3 cut thesis
-  answers and their alert (B-133); 2 of one unreadable miss analysis (B-312); 7 noise: Yahoo gave MCX no price once, and does now.
 - **Promoted 25 Dec** (yours): PR-025, 024, 021, 026, 023, 022, SA-028, after the money fixes; each only records or
   measures.
 - **HARNESS-12 built and pushed** (25 Dec, light; [receipt](evidence/HARNESS-12.md)): the runner records what it does

@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "FIX-081",
-  "next_task": "FIX-081",
-  "next_phase": "FROM 20:30 IST FIRST: FIX-075's full suite (autopilot.sh suite start 9ad2a98c), then its NEW fresh review; then the same for FIX-076 (9a01bfb1), 077 (cefa18f5), 078 (72c783b7), 079 (8dde0da8), 080 (fbaf6656, holds all). Before 20:30: FIX-081 by its resume file: take story/FIX-080 in, then as analysis_data/fix080/after.sh does. Then 082 to 090 in order (088, 089 light), 024, 021, 026, 023, 022, SA-028. SA-041-W1 (c); from 26 Dec 18:00: FIX-070-W1, FIX-071-W1. PAPER-3: 27 Dec 07:30.",
+  "active_task": "FIX-082",
+  "next_task": "FIX-082",
+  "next_phase": "FIRST, before 20:30: fix B-377 in agent-harness autopilot/proof.py (test first, harness suite), or tonight's push is held. FROM 20:30 IST: FIX-075's full suite (autopilot.sh suite start 9ad2a98c), then its NEW fresh review; the same for FIX-076 (9a01bfb1), 077 (cefa18f5), 078 (72c783b7), 079 (8dde0da8), 080 (fbaf6656), 081 (b57e236c, holds all). Else FIX-082 by its resume file: take story/FIX-081 in, then as analysis_data/fix081/after.sh does; 083 to 092 in order, 024, 021, 026, 023, 022, SA-028. From 18:00: FIX-070-W1, FIX-071-W1. PAPER-3: 27 Dec 07:30.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "PR-025-W1", "story": "PR-025", "due_ist": "after the discovery run of Sat 2 Jan 2027; first look Sun 3 Jan 2027, read Mon 11 Jan 2027, deadline Sun 31 Jan 2027", "status": "pending", "check": "Read-only, counts only: data/discovery/second_runs.jsonl through second_run.summarise(second_run.load()), and each discovery run's length. First look: under 15 compared after the first run, set second_run_days to 21 before 16 Jan. Pass: 30 or more pairs, the finding (needed or not needed) and its dates recorded, and no discovery run over 140 minutes. Then put discovery_weekly in scripts/ci/push_window.py back to 120, with the runbook's and CLAUDE.md's Saturday window. Fail: no rows, or a second answer that reached the shelf or a buy: a FIX card.", "trigger": "The first continue after 3 Jan 2027, and again from 11 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/PR-025-implementation.md (a 'Production' section) and STATE/HANDOFF"},
@@ -214,16 +214,6 @@
       "check": "Needs eyes, the owner: guide 11-R on a phone and a desktop as the test member (open the app twice). Pass: the navigation is exactly Today, Portfolio, Ideas and Ask; Ideas lists ideas with a price we would pay and a close at or below which we do not buy, and no button that buys or drops; each holding with a case shows Why, What would change our mind and What happens next; the lines saying what Buy, Hold, Add, Trim, Exit and Switch mean are there; no screen shows verdict, conviction, agent take, shelf or regime. Read-only alternative for the deploy itself: GET /sw.js names VERSION v15 and GET /ideas.jsx is not the HTML page. A miss becomes a BACKLOG entry, or a card if it misleads a decision.",
       "trigger": "The owner's next look at the app after the deploy; the first continue after the deploy reads /sw.js and /ideas.jsx read-only and records them.",
       "record_in": "docs/planning/PI-2026-09/evidence/PR-010-implementation.md (a 'Production' section) and STATE/HANDOFF"
-    },
-    {
-      "id": "SA-041-W1",
-      "story": "SA-041",
-      "due_ist": "after SA-041's fresh review accepts it and a deploy carries it (a 00:10 window, Wed 16 Dec 2026 at the earliest), with OPS_READ_TOKEN set in Railway and on this box; due Thu 17 Dec 2026; deadline Thu 31 Dec 2026 (not deployed by then: extend with a dated reason)",
-      "status": "pending",
-      "progress_note": "25 Dec 2026 (autopilot 1225-1030-p16): rolled out 10:40 IST; (a) and (b) passed at 10:55. Left: (c), from Sat 26 Dec 07:30 IST (the 06:30 watchdog line and the check's ping). On this box: . ~/.ops_env",
-      "check": "Rollout first (evidence/SA-041-implementation.md, 'Rollout'): a random token of 32 or more characters as OPS_READ_TOKEN in Railway (a variable change redeploys, so in a push window) and in this box's environment, never in the repository or a record; the check ops_status_green made at Healthchecks.io through its API (cron 30 6 * * *, Asia/Kolkata, grace 1 h) before the first ping. Then read-only: (a) scripts/ops/fetch_status.py with OPS_BASE_URL and the token prints a report whose deploy id and commit are Railway's latest deploy, and exits 0, 1 or 2 by its verdict; each AMBER or RED line is true against GET /scheduler/status or the logs; (b) a wrong token exits 3 with 'HTTP 401'; (c) the next 06:30 watchdog logs '[Scheduler] ops status: <verdict>', and ops_status_green has a ping that morning unless the verdict was RED. Pass: (a) to (c), and no line of the report holds a user id, an email, a prompt or a log message. Fail: a FIX card; rollback is unsetting OPS_READ_TOKEN, or ops.status_enabled: false.",
-      "trigger": "The first continue after the deploy that carries SA-041; setting the variable and making the check are covered by the owner's beta grant of 9 Dec (CLAUDE.md section 9), the reads by the standing word of 28 Nov.",
-      "record_in": "docs/planning/PI-2026-09/evidence/SA-041-review.md (a 'Production' section) and STATE/HANDOFF"
     }
   ],
   "status_definitions": {
@@ -5916,7 +5906,7 @@
       "routed_findings": [
         "B-277"
       ],
-      "production_verification": {"status": "pending", "evidence": "SA-041-W1: rolled out 25 Dec, the report and the wrong-token refusal passed; the 06:30 ping of 26 Dec is left."},
+      "production_verification": {"status": "verified", "evidence": "SA-041-W1 passed 26 Dec 2026: the report, the wrong token refused, the 06:30 line and its ping (evidence/SA-041-review.md, Production)."},
       "blocked_reason": null
     },
     {
@@ -7025,6 +7015,48 @@
       "blocked_reason": null
     },
     {
+      "id": "FIX-091",
+      "title": "A promoter's filing is read by what its row holds",
+      "story": "docs/planning/PI-2026-09/stories/FIX-091.md",
+      "sprint": "routed",
+      "points": 2,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "B-369 and B-370 (FIX-081, 25 Dec 2026), medium on the decision path (autopilot 1226-1514-p8).",
+      "depends_on": [],
+      "review_lane": "decision path: what is sold; fresh-session review",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "FIX-092",
+      "title": "An announced promoter sale is judged by its size",
+      "story": "docs/planning/PI-2026-09/stories/FIX-092.md",
+      "sprint": "routed",
+      "points": 2,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "Read in production while finishing FIX-081 (autopilot 1226-1514-p8, 26 Dec 2026).",
+      "depends_on": [],
+      "review_lane": "decision path: what is sold; fresh-session review",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
       "id": "PR-025",
       "title": "Two runs must agree",
       "story": "docs/planning/PI-2026-09/stories/PR-025.md",
@@ -7506,6 +7538,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-26", "event": "Autopilot 1226-1514-p8 (Opus 5.6): FIX-081 took FIX-080 (with FIX-075 to 079 and main) in, now b57e236c; no product line changed. A share transfer inside a promoter group is neutral, not a promoter sale. Tests, proof and guards pass; suite and fresh review owed. SA-041-W1 read and passed. Cards filed: FIX-091 (B-369, B-370), FIX-092 (an announced small sale reads as high negative)."},
     {"date": "2026-12-26", "event": "Autopilot 1226-1501-p7 (Opus 5.6): FIX-080 took FIX-079 (with FIX-075 to 078 and main) in, now fbaf6656. A close only Yahoo has is kept only when NSE lists no bonus or split after it; a fund or small-company stock, which NSE's whole-market list never holds, is now asked for by itself first. Tests, proof and guards pass; suite and fresh review owed. Filed: B-381."},
     {"date": "2026-12-26", "event": "Autopilot 1226-1425-p6 (Opus 5.6): FIX-079 took FIX-078 (with FIX-075 to 077 and main) in, now 8dde0da8. A fund or small-company stock, which NSE's whole-market list never holds, is asked for by itself on the screen and at a hand sale; it read as \"no split\". An older purchase counts from its own day. Tests, proof and guards pass; suite and fresh review owed."},
     {"date": "2026-12-26", "event": "Autopilot 1226-1355-p5 (Opus 5.6): FIX-078 took FIX-077 (with FIX-075, FIX-076 and main) in, now 72c783b7. A fund or small-company stock, which NSE's whole-market list never holds, is now asked for by itself before its forecast is graded; it read as \"no bonus or split\". Tests, proof and guards pass; suite and fresh review owed."},

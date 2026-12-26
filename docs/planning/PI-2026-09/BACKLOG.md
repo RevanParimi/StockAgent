@@ -608,14 +608,14 @@ review is not reached (the stale-close gate stops it). FIX-079 left it to FIX-08
 divided by the ratios booked after its day in the Portfolio screen, "Every buy", the first performance figure, the Sunday review and the
 hand sale (`portfolio_api.py`, `weekly.py`). **Trigger:** a held stock with no trade on or after the ex-date of its bonus or split.
 
-**B-369 · medium · events · 25 Dec 2026 (FIX-081, measured on NSE's list): some transfers between promoters are filed as "Others" and
+**B-369 · promoted to [FIX-091](stories/FIX-091.md) on 26 Dec 2026 · medium · events · 25 Dec 2026 (FIX-081, measured on NSE's list): some transfers between promoters are filed as "Others" and
 still read as a promoter's sale.** In the year to 25 Dec 2026, 177 promoter sales of 2% or more carry the mode "Others"; for 44 of them
 a promoter's purchase of the same number of shares on the same days is on the list (a family trust or a gift, say). Each is a high negative
 event, which sells a holding of 10 sessions or more. The mode cannot tell them from a real exit, so the match has to be the other
 promoter's filing. It was there at the next 16:30 review for 36 of the 44; an event is stored once, so a later one would not correct it.
 Rows and script: `analysis_data/fix081/` (`lag.py`). **Trigger:** the first held stock with such a sale, or the next change to `sast_events`.
 
-**B-370 · medium · events · 25 Dec 2026 (FIX-081, by reading the code and NSE's list): a promoter's sale in a filing marked "Both" is read
+**B-370 · promoted to [FIX-091](stories/FIX-091.md) on 26 Dec 2026 · medium · events · 25 Dec 2026 (FIX-081, by reading the code and NSE's list): a promoter's sale in a filing marked "Both" is read
 as a purchase.** `sast_events` takes any `acqSaleType` that does not start with "Sale" as a purchase. NSE lists a filing with both sides
 as "Both", mostly one row for each side: 36 promoter rows of the year hold only a sale that is not a transfer, 12 of them 2% or more. Each
 reads "acquired shares", positive and without its size, so a real promoter sale is missed. The fix is to read the side from the figures
@@ -657,7 +657,8 @@ Production: no holding was ever added by hand. **Fix:** let the sync say which p
 names a fix holds every push.** "records: FIX-069 closed" removed a closed watch from `config/milestones.yaml`; the gate reads
 any subject with `FIX-n` near its start as a fix, and for a fix the dated registers count as product files. All 69 waiting
 commits, three money fixes among them, waited. **Fix:** a commit whose only product files are the dated registers is records,
-not a fix (with its test in `tests/test_proof.py`). **Trigger:** the next such hold.
+not a fix (with its test in `tests/test_proof.py`). **Trigger:** the next such hold. **Met 26 Dec 2026, 15:26:** `5242396d` (FIX-076,
+closes FIX-014-W1) and `6ce1c4fb` (FIX-077, closes FIX-067-W1) are read as fixes without a test; do it before the night's push.
 
 **B-378 · low · discovery (PR-025, its second Opus check, 26 Dec 2026): the repeat measurement's small gaps.** (1) No test
 asserts that `repeat_analysis` calls none of `log_analysis`, `log_run_summary`, `record_analysis_failure`. (2) An answer

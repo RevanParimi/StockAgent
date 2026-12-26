@@ -186,6 +186,22 @@ def test_a_document_that_does_not_say_is_unknown_never_zero(text):
     assert dz.pledged_from_shareholding_xbrl(text, "ACME") is None
 
 
+def test_one_promoters_own_figure_is_not_the_groups():
+    """A figure for one named promoter: the category of the whole group, and
+    his name as a typed member. He pledged all of his; the group 42.78%."""
+    text = _doc("shp_indusindbk_20260930.xml")
+    group = re.search(r'<xbrli:context id="ShareholdingOfPromoter\w+">.*?</xbrli:context>', text, re.S)[0]
+    one = re.sub(r'id="\w+"', 'id="OnePromoter"', group, count=1).replace(
+        "</xbrli:scenario>", '<xbrldi:typedMember dimension="in-bse-shp:DetailsAxis"><in-bse-shp:Domain>'
+                             "Holder1</in-bse-shp:Domain></xbrldi:typedMember></xbrli:scenario>")
+    said = ('<in-bse-shp:EncumberedShareUnderPledgedAsPercentageOfTotalNumberOfShares contextRef='
+            '"OnePromoter" decimals="INF" unitRef="pure">1</in-bse-shp:EncumberedShareUnder'
+            "PledgedAsPercentageOfTotalNumberOfShares>\n")
+    text = text.replace(group, group + one).replace("</xbrli:xbrl>", said + "</xbrli:xbrl>")
+    assert "Holder1" in text and text.count('"OnePromoter"') == 2
+    assert dz.pledged_from_shareholding_xbrl(text, "INDUSINDBK") == (42.78, "2026-09-30")
+
+
 # ---------------------------------------------------------------------------
 # The card's cases
 # ---------------------------------------------------------------------------
@@ -273,6 +289,33 @@ def test_a_read_more_than_200_days_old_is_not_used_and_not_kept(nse):
     assert list(json.loads(kept_file().read_text("utf-8"))) == ["DAY200"]
 
 
+def test_a_stock_off_the_shortlist_for_a_week_keeps_its_read(nse):
+    nse.table = {"PLEDGED": [table_row("40.00")]}
+    screen(["PLEDGED"], date(2026, 12, 11))
+    nse.table = {"OTHER": [table_row("0.00")]}
+    screen(["OTHER"], SAT_18)
+    nse.table = {}
+    assert screen(["PLEDGED", "OTHER"], SAT_26)[:2] == (["OTHER"], {"PLEDGED": HIGH})
+
+
+def test_a_revised_filing_of_the_same_quarter_replaces_the_first(nse):
+    nse.file("ACME", None)
+    assert screen(["ACME"], SAT_18)[0] == ["ACME"]
+    url = f"{ARCHIVE}/SHP_ACME_revised.xml"
+    nse.docs[url] = filing("ACME", "0.6")
+    nse.filings["ACME"].append(dict(nse.filings["ACME"][0], xbrl=url,
+                                    broadcastDate="20-DEC-2026 10:00:00"))
+    assert screen(["ACME"], SAT_26)[1] == {"ACME": HIGH}
+
+
+def test_a_document_of_an_older_day_than_the_list_says_is_not_used(nse):
+    """NSE lists it for 30 Sep 2026; the document itself is of 31 Mar, 268 days old."""
+    nse.docs[nse.file("ACME", "0.6")] = filing("ACME", "0.6", on="2026-03-31")
+    nse.file("OK", None)
+    passed, rejected, checks = screen(["ACME", "OK"], SAT_26)
+    assert (passed, rejected) == (["ACME", "OK"], {}) and "promoter_pledge:ACME" in checks
+
+
 def test_an_old_filing_is_not_fetched(nse):
     """MCX: its latest listed filing is from 2018."""
     nse.file("MCX", "0.9", on=date(2018, 3, 31))
@@ -320,6 +363,35 @@ def test_an_nse_that_is_down_is_asked_for_five_filings_and_no_more(nse):
     assert nse.lists_asked() == ["S1", "S2", "S3", "S4", "S5"]
     assert checks[0].endswith("0 judged on their latest shareholding filing, 2 on an earlier read, "
                               "6 not checked")
+
+
+def test_an_archive_that_is_down_is_asked_for_five_documents_and_no_more(nse):
+    """The list of filings answers; the documents do not open."""
+    symbols = [f"S{i}" for i in range(1, 9)]
+    nse.down = {nse.file(s, "0.6").rsplit("/", 1)[-1] for s in symbols}
+    assert screen(symbols, SAT_26) == (symbols, {}, ["promoter_pledge"])
+    assert len(nse.documents()) == 5
+
+
+def test_every_nse_client_is_closed_also_after_a_reader_that_breaks(nse, monkeypatch):
+    made, closed = [], []
+    monkeypatch.setattr(nse_client, "make_nse", lambda *a, **k: made.append(nse) or nse)
+    monkeypatch.setattr(nse_client, "close_nse", closed.append)
+
+    def broken(text, symbol):
+        raise ValueError("unexpected shape")
+    monkeypatch.setattr(pledges, "pledged_from_shareholding_xbrl", broken)
+    nse.file("ACME", "0.6")
+    screen(["ACME"], SAT_26)
+    assert len(made) == len(closed) == 2                       # the table's and the filings'
+
+
+def test_with_no_prices_the_guard_asks_nse_nothing(nse):
+    """No session: no day to count a read's age from."""
+    keep(ACME={"pct": 60.0, "quarter": "2026-09-30"})
+    got = guards.apply_guards(["ACME"], pd.DataFrame())
+    assert got == ([], {"ACME": ["no_eod_history"]}, ["promoter_pledge"])
+    assert nse.asked == []
 
 
 def test_failures_with_an_answer_between_them_do_not_stop_the_reading(nse):
@@ -478,6 +550,27 @@ def test_an_empty_table_is_told_that_day_then_only_after_four_weeks(
     screens("2027-02-05")
     mornings("2027-02-07", "2027-02-08")
     assert [e.kind.rsplit("_", 1)[1] for e in about(hooked, ENTRY)][3:] == ["resolved"]
+
+
+def test_another_fault_is_told_the_next_morning_when_the_job_did_not_tell_it(
+        hooked, screens, monkeypatch, tmp_path):  # noqa: F811
+    """A restart right after the job: only the morning runs look."""
+    registry_of(monkeypatch, tmp_path, ENTRY)
+    screens("2026-12-24", ["promoter_pledge"])
+    mornings("2026-12-28", "2027-01-01")
+    screens("2027-01-01", [STOOD_IN])
+    mornings("2027-01-03", "2027-01-07")
+    assert len(about(hooked, ENTRY)) == 2
+    assert "117 judged" in about(hooked, ENTRY)[1].status
+
+
+def test_an_answer_in_between_ends_an_empty_spell(screens):
+    for day, checks in (("2026-12-11", [STOOD_IN]), ("2026-12-18", []), ("2026-12-24", [STOOD_IN])):
+        screens(day, checks)
+    alone = C.run_check(ENTRY)
+    assert alone.state == "pending" and "in every screen since" not in alone.detail
+    screens("2027-01-01", [STOOD_IN])
+    assert "empty in every screen since 2026-12-24" in C.run_check(ENTRY).detail
 
 
 def test_each_screen_that_checked_no_stock_is_told(

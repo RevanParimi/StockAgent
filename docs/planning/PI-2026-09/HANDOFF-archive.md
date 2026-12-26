@@ -17,6 +17,10 @@ this file, directly below the line that ends this note.
 - **Triage of 25 Dec, 17 causes, no new fix:** 4 new guest stocks without a forecast (FIX-072, before its deploy); 3 cut thesis
   answers and their alert (B-133); 2 of one unreadable miss analysis (B-312); 7 noise: Yahoo gave MCX no price once, and does now.
 
+## Moved 26 Dec 2026 (B-377 is fixed; autopilot 1226-1836-p16)
+
+- **B-377 is fixed** (agent-harness `46b4c7c`): `autopilot.sh proof origin/main..HEAD` says 0 not proven, so tonight's push can go.
+
 ## Moved 26 Dec 2026 (PR-025 step 1 accepted)
 
 - **PR-025 step 1** on `story/PR-025` (`b9b39b48`; [resume](evidence/PR-025-resume.md)): `main` in, proof, guards, Opus

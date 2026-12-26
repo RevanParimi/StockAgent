@@ -1,10 +1,10 @@
-# Current handoff - 2026-12-26 (FIX-085; from 20:30 FIX-075's suite, then its new review)
+# Current handoff - 2026-12-26 (FIX-086; from 20:30 FIX-075's suite, then its new review)
 
 ## Now
 
 - **Live: `1a59b52a`** (26 Dec 04:31, CI green), FIX-073, FIX-074 and PR-025 in it. `SA-037-W1`: that push deployed its last
   commit, so the watch paths work; left: a push of documents alone must deploy nothing.
-- **B-377 is fixed** (agent-harness `46b4c7c`): `autopilot.sh proof origin/main..HEAD` says 0 not proven, so tonight's push can go.
+- **Triage of 26 Dec, 8 causes, no new fix:** 4 before FIX-072's deploy; B-133 and B-312 again; 3 are one IPO dived too early (B-382).
 - **Watches, 25 Dec:** 32 passed today, 40 open. `FIX-014-W1`, `067-W1`, `070-W1`, `071-W1`, `SA-041-W1` passed 26 Dec.
   Filed: B-357 on.
 - **SA-041 is live:** `. ~/.ops_env; python scripts/ops/fetch_status.py` reads production's status.
@@ -24,12 +24,12 @@
   [082](evidence/FIX-082-resume.md) (`7eeb8688`, on 081; **the same**),
   [083](evidence/FIX-083-resume.md) (`40bc1892`, on 092; **the same** after 092's; B-371),
   [084](evidence/FIX-084-resume.md) (`72adcee1`, on 083; **the same** after 083's),
-  [085](evidence/FIX-085-resume.md) (`df94d89a`; B-372),
+  [085](evidence/FIX-085-resume.md) (`40676850`, on 084; **the same** after 084's; B-372),
   [086](evidence/FIX-086-resume.md) (`188c8d63`, on 079; B-373),
   [087](evidence/FIX-087-resume.md) (`96504f4b`, on 079; B-374),
   [088](evidence/FIX-088-resume.md) (`b755d5af`, light),
   [089](evidence/FIX-089-resume.md) (`1c95d6ef`, light; B-375), [090](evidence/FIX-090-resume.md) (`6b433e89`).
-  [092](evidence/FIX-092-resume.md) (`fe517257`, on 082, live with it; **the same** after 082's). **Next:** 085 to 090: take the one before in, then the same; a fresh review of each but 088, 089.
+  [092](evidence/FIX-092-resume.md) (`fe517257`, on 082, live with it; **the same** after 082's). **Next:** 086 to 090: take the one before in, then the same; a fresh review of each but 088, 089.
   Then, to build: [FIX-093](stories/FIX-093.md) (NSE's pledge table is empty, so the weekly screen lets pledged stocks
   through; wanted by Sat 2 Jan 12:30), [FIX-091](stories/FIX-091.md).
   No page build beside a suite: one stopped the 02:25 push test (B-379). `pytest` here exits 1 with all

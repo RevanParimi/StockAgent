@@ -1,8 +1,8 @@
 # StockAgent — Technical Design and Knowledge Transfer
 
-**Edition:** 2026-12-15 · **Audience:** engineers and teammates learning the product
+**Edition:** 2026-12-26 · **Audience:** engineers and teammates learning the product
 
-**Code inspected:** `1661c036ac96a7c2ee75ac52eb872296476aef3a`
+**Code inspected:** `3a508296c3a1f060e0c72d2579fb833baa6a72d1`
 
 The revision moved on 15 Dec 2026 for FRESH-1: section 6's guest book, section
 9's row of its job and section 3's two data-table rows were checked against it.

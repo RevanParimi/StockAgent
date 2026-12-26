@@ -851,7 +851,7 @@
     "services/data/stores/source_health.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py"
    ],
-   "lines": 825,
+   "lines": 828,
    "owner": "M2.1",
    "path": "core/intelligence/algorithms/indicators/fetcher.py"
   },
@@ -1292,6 +1292,7 @@
     "core/intelligence/rl/workflows/month_end_validation.py",
     "core/intelligence/rl/workflows/sector_router.py",
     "core/intelligence/seasonal/calendar.py",
+    "core/portfolio/corp_actions.py",
     "core/schemas/feedback.py",
     "services/background/macro_news_cache.py",
     "services/data/fetchers/close_verifier.py",
@@ -1307,7 +1308,7 @@
     "src/backend/shared/schemas/dossier.py",
     "src/backend/shared/schemas/feedback.py"
    ],
-   "lines": 2033,
+   "lines": 2072,
    "owner": "M4.2",
    "path": "core/intelligence/rl/workflows/daily_review.py"
   },
@@ -1939,7 +1940,7 @@
     "src/backend/shared/data/fetchers/symbol_resolver.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 676,
+   "lines": 711,
    "owner": "M5.6",
    "path": "core/portfolio/corp_actions.py"
   },
@@ -3317,7 +3318,7 @@
     "services/data/stores/eod_store.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py"
    ],
-   "lines": 324,
+   "lines": 325,
    "owner": "M2.1",
    "path": "services/data/fetchers/close_verifier.py"
   },
@@ -4391,7 +4392,7 @@
   },
   {
    "imports": [],
-   "lines": 408,
+   "lines": 409,
    "owner": "M5",
    "path": "src/backend/shared/schemas/portfolio.py"
   },
@@ -6374,7 +6375,7 @@
          "children": [
           {
            "children": [],
-           "text": "both, within tolerance ─► yfinance value (\"agree\")"
+           "text": "both, within tolerance ─► yfinance value (\"agree\"); for session D, NSE's own"
           },
           {
            "children": [],
@@ -6399,6 +6400,32 @@
         }
        ],
        "text": "\"What did stock X close at?\""
+      },
+      {
+       "children": [
+        {
+         "children": [],
+         "text": "Yahoo rewrites its past closes after a bonus, split or rights issue; NSE does not"
+        },
+        {
+         "children": [],
+         "kind": "decision",
+         "text": "NSE's close of D is in hand (its history, else D's daily file) ─► that one",
+         "then": true
+        },
+        {
+         "children": [],
+         "kind": "decision",
+         "text": "else NSE lists such a change ex after D, by today ─► no close, nothing trades",
+         "then": true
+        },
+        {
+         "children": [],
+         "text": "else ─► Yahoo's, with no dividend taken off",
+         "then": true
+        }
+       ],
+       "text": "Session D's close stays in D's own shares (the review and the portfolio)"
       },
       {
        "children": [
@@ -12487,8 +12514,8 @@
   ]
  },
  "stamp": {
-  "commit": "4453392409d48964036855d8cc56be597b7a27cd",
-  "uncommitted_code": false
+  "commit": "393156f630f4cfb7a508d2bd2daadb2fa28c63ad",
+  "uncommitted_code": true
  },
  "stores": [
   {

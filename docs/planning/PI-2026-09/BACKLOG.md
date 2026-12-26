@@ -713,3 +713,9 @@ left after the reading, 15 in truth; so before FIX-077 too. With 10 more bought 
 without a bonus that has gone ex, then a part sale; a silent NSE stops every sale (FIX-075). None of the 46 positions of 25 Dec has had a bonus or split since its purchase. **Fix:** keep the
 day of a part sale made since the last reading that settled, and let a late bonus reach the shares held on its ex-date, less those sold since, with its test. **Trigger:** `FIX-077-W1`
 or the sync's log shows a bonus or split applied after its ex-date to a holding sold in part since.
+
+**B-385 · low · prices · 27 Dec 2026 (FIX-080's fresh review, seen in a test): Yahoo's restated close can still stand when a list we have, or could have, names the bonus.**
+FIX-080 refuses Yahoo's close when NSE's list names a bonus or split after it, but only a list read today counts. A stock closes at ₹1,040 on Thursday, a 1:1 bonus goes ex on Friday, and Friday evening's stored
+list names it: on Monday, with NSE's list down, Thursday's close reads ₹520. The same when another request's ask failed in the last minute, or is still running after 10 seconds. It also needs NSE's history and
+the day's file to be missing, so a normal review, a day after its session, is not touched by the stored list. The log says "is Yahoo's alone". **Fix:** let a change named by any list on hand refuse the close;
+only "no change" needs a list of today. **Trigger:** `FIX-080-W1` or the log shows that line for a stock with a bonus, split or rights issue since the close; or FIX-094 is built (the same reader).

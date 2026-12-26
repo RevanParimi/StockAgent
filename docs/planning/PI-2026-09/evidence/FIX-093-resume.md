@@ -1,20 +1,17 @@
-# FIX-093 resume (autopilot 1227-0209-p28, 27 Dec 2026)
+# FIX-093 resume (autopilot 1227-0216-p29, 27 Dec 2026)
 
-**Done:** code, tests and documents, on `story/FIX-093`, `5026675e` (main `aacc6030` in it), not pushed, nothing uncommitted.
-**No test was run:** FIX-079's suite held the box. Why and what was measured: [FIX-093.md](FIX-093.md).
+**Done:** built, tested, self-reviewed. `story/FIX-093` is at `393156f6` (main `faa89c42` in it), local, not pushed, nothing uncommitted. Proof, the eight
+guards, 2,016 related tests and 24 planted faults: [FIX-093.md](FIX-093.md), "Checks". **Its full suite runs in the clean copy since 02:48 IST.**
 
-**This session:** `pledges.py::_from_filings` leaves out one filing that breaks the reader and reads the others;
-`tests/unit/test_pledge_reads_fix093.py` (new) with the fixture `shp_indusindbk_20260930.xml`;
-`test_disclosures_pr011.py::guard_env` patched; TECHNICAL_DESIGN, M6-discovery, DELETIONS, the testing guide's 06-AC,
-BACKLOG B-160 (story branch), `milestones.yaml`, the Atlas `M6.yaml` and `M06-discovery.yaml`.
+**Next, in order:**
+1. Remove `waits_for_run` from this story's STATE row, then `autopilot.sh suite result 393156f6` (3: still running).
+2. Exit 0: the fresh review, by a session that built none of it (sessions p27, p28 and p29 did), from the diff and the code, not from this file.
+   Anything else: read the output it names; a change is a new commit, proof and suite.
+3. If main's code moved since (`git diff --name-only 393156f6...main -- ':(exclude,glob)docs/**' ':(exclude,glob)*.md'` lists a file), merge main in, make the
+   map and both pages again, and run a new suite before the story is called done.
+4. Accepted: merge, a watch for the screen of Sat 2 Jan (STATE and `config/milestones.yaml`), this file deleted.
 
-**Next, on the branch, when no suite runs (merge `main` in first):**
-1. Run the new file; a failure may be the test's own mistake (never run). Least sure: the three job tests' baseline and the 28-day notice.
-2. Run also: `test_disclosures_pr011.py`, `test_surveillance_sector_fix011.py`, `test_discovery_universe_guards.py`,
-   `test_discovery_screen.py`, `test_insider_signal_fix070.py`, `test_scheduler_discovery_job.py`, `test_price_view_fix034.py`,
-   `test_missed_risers.py`, `test_screen_cut_pr041.py`, `tests/unit/ops/`.
-3. `tools/architecture_map/model/generate.py`, then both pages (`npm ci && npm run build` in `viewer` and `atlas`); commit.
-4. Self-review of the whole diff (`git diff main...story/FIX-093`), proof `main..story/FIX-093`, the CI guards.
-5. Suite in the clean copy; receipt; status `review_required`; then a fresh review. **Live by Sat 2 Jan 12:30.**
+**Live by Sat 2 Jan 12:30 IST** (the weekly screen).
 
-**Decided:** see the receipt. **Failing tests:** unknown, none run.
+**Decided:** see the receipt. **Failing tests:** none known.
+**Scripts (build box only):** `analysis_data/fix093/`: `go.sh` (new, tests, map, both, guards), `mut.py`, `mut2.py`, `live.py`.

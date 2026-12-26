@@ -1,17 +1,15 @@
-# FIX-081 resume (autopilot 1226-1514-p8, 26 Dec 2026)
+# FIX-081 resume (autopilot 1227-0429-p35, 27 Dec 2026)
 
-**State:** built. `story/FIX-081` at `b57e236c`, not pushed, nothing uncommitted; FIX-080's `fbaf6656` (with FIX-075 to 079 and main) is in it. Map, both pages, tests,
-proof and the eight guards pass on it ([receipt](FIX-081.md), "Session 2"). **Owed: the full suite, then the fresh review.**
-
-**Decided:** a promoter's "Inter-se transfer" is neutral on both sides; the size still sets the materiality. "Others" and "Both" are read as before: FIX-091. A promoter's
-sale that arrives as an NSE announcement is FIX-092.
-
-**Files:** `core/events/disclosures.py` (`_is_inter_se`, `sast_events`); `tests/unit/test_promoter_transfer_fix081.py`.
+**State:** built, and reviewed by a fresh session: accepted at `8895247e` if the full suite passes on it ([review](FIX-081-review.md)). `story/FIX-081` is at
+`8895247e` (main with FIX-080 and FIX-093 in it, and six test cases of the review), local, not pushed, nothing uncommitted. The suite runs in its clean copy since 05:11 IST.
 
 **Next, in order:**
-1. From 20:30 IST, after the suites of FIX-075 to 080 and with all six accepted or unchanged, checkout on `main`: `autopilot.sh suite start b57e236c`; put the `waits_for_run`
-   it prints in this story's STATE row. If a review changes one of them, or main's code moved, merge that in first, then `BASE=<FIX-080's new commit> bash
-   analysis_data/fix081/after.sh` again (on this box; pause the planting first, HANDOFF).
-2. On a pass: status `review_required`; a **fresh** session reviews from `REVIEW.md` the diff `git diff fbaf6656..story/FIX-081`.
+1. `autopilot.sh suite result 8895247e` (3: still running).
+2. Exit 0: `git merge --no-ff story/FIX-081` into `main`. If main's code moved since (`git diff --name-only 8895247e...main -- ':(exclude,glob)docs/**'
+   ':(exclude,glob)*.md'` lists a file), merge main into the branch, make the map and both pages again, and run a new suite instead.
+3. Records: `.stockai/bin/python analysis_data/fix081/rev/acc081.py <merge hash> "<counts> passed"` writes them all (story done, `waits_for_run` out, the watch `FIX-081-W1`,
+   HANDOFF, the receipts, this file deleted); then `archive_done_tasks.py`, STATE's `next_phase`, the records guards, commit.
+4. Anything but a pass: read the output it names. A change is a new commit, a new suite and a look by a session that did not make it.
 
-**Failing tests:** none. **On acceptance:** a watch `FIX-081-W1`: the first stored `nse_sast` event with `facts.mode` "Inter-se transfer" is neutral.
+**For the stories built on it** (FIX-082, then 092, 083 to 087): merge `main` in only after step 2; `analysis_data/fix081/rev/go.sh` is a working pattern for a review's checks (about 3 minutes).
+**Left out:** two low points, on FIX-091's card. **Failing tests:** none known.

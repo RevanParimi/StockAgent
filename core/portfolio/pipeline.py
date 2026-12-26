@@ -65,7 +65,7 @@ def capture_switch_evaluations(rec, signals, shelf_ideas, sector_weights,
     if not _switch_eval_enabled():
         return []
     from backend.shared.schemas.portfolio import SwitchEvaluation
-    from core.portfolio.advisor import evaluate_switch_candidates
+    from core.portfolio.advisor import evaluate_switch_candidates, switch_base
     _best, rows = evaluate_switch_candidates(
         signals, shelf_ideas, sector_weights, held_symbols,
         _switch_eval_max_candidates(), blocked=blocked)
@@ -78,6 +78,7 @@ def capture_switch_evaluations(rec, signals, shelf_ideas, sector_weights,
             date=on.isoformat(), user_id=user_id,
             origin=signals.symbol, origin_close=signals.close,
             origin_sector=signals.sector, origin_confidence=signals.confidence,
+            origin_score=switch_base(signals),
             origin_verdict=rec.verdict, candidate=r["candidate"],
             candidate_close=float(close),
             candidate_sector=r["candidate_sector"],
@@ -393,7 +394,7 @@ def run_post_review_pipeline(review_date: date, guests: bool = False) -> dict:
                     quote, session, shelf_index.get(destination), identity_issue=issue,
                     enforcing=dg.enforcing(),
                     surveillance_issue=sizing.surveillance_issue(destination, surveillance()),
-                    bands=bands)
+                    regime_issue=deployment.switch_closed(review_date), bands=bands)
             return buy_legs[destination]
         for holding in portfolio.holdings:
             if holding.symbol not in quotes:
@@ -437,6 +438,12 @@ def run_post_review_pipeline(review_date: date, guests: bool = False) -> dict:
                 except Exception as exc:
                     logger.warning("[portfolio_pipeline] top-up check failed for %s, no "
                                    "top-up (non-fatal): %s", holding.symbol, exc)
+                # FIX-074: the holding's own score, which a SWITCH compares.
+                signals.analysis_score, no_score = exit_shadow.holding_score(
+                    holding.symbol, review_date, reads.records if reads else None)
+                if no_score:
+                    logger.info("[portfolio_pipeline] %s: no score of its own for a "
+                                "switch: %s", holding.symbol, no_score)
                 evidence = None
                 if evidence_reader is not None:
                     try:
@@ -725,11 +732,12 @@ def run_post_review_pipeline(review_date: date, guests: bool = False) -> dict:
                 )
                 for t in txns
             )
-            # SWITCH sold but the buy leg didn't land (unpriceable candidate,
-            # above its entry band, a cap, or dedupe) — the user gets a SELL
-            # alert and otherwise silence, which reads as a position vanishing
-            # into cash with no explanation (spec §4). SA-050: the SELL's note
-            # carries the executor's reason; the alert repeats it. A buy leg is
+            # SWITCH sold but the buy leg didn't land (a crisis or no market
+            # regime, unpriceable candidate, above its entry band, a cap, or
+            # dedupe) — the user gets a SELL alert and otherwise silence, which
+            # reads as a position vanishing into cash with no explanation
+            # (spec §4). SA-050: the SELL's note carries the executor's reason;
+            # the alert repeats it. A buy leg is
             # matched to its own SELL by the advice they share, so a second
             # switch into the same stock, or an idle-cash buy of it, never
             # stands in for a skipped leg (SA-050 review R2).

@@ -40,6 +40,7 @@ from core.config import settings
 from core.config.prompts.shared.company_events import (
     COMPANY_EVENTS_SYSTEM_PROMPT, COMPANY_EVENTS_USER_TEMPLATE,
 )
+from core.events.sale_kinds import MODEL_TYPED_SOURCES
 from core.events.sources import SourceItem
 
 logger = logging.getLogger(__name__)
@@ -197,6 +198,7 @@ def classify_items(symbol: str, company: str, items: list[SourceItem], *,
             id=item.source_id, symbol=symbol, what=what, category=category,
             direction=direction, materiality=materiality, source=item.source,
             source_url=item.url, announcement_id=item.announcement_id, title=item.title,
+            text=item.text[:_ITEM_TEXT_CHARS] if item.source in MODEL_TYPED_SOURCES else "",
             publisher=item.publisher, published_at=item.published_at,
             published_raw=item.published_raw, fetched_at=fetched_at,
             classifier=settings.EVENTS_MODEL))

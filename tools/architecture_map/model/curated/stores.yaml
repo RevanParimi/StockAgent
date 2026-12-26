@@ -110,6 +110,12 @@
   holds: the plain model's BUY or SKIP on new dives
   writers: [M11.4]
   readers: [M11.1]
+- id: S.secondruns
+  name: Second runs
+  path: data/discovery/second_runs.jsonl
+  holds: some analyses asked twice on one bundle, both answers
+  writers: [M11.4]
+  readers: [M11.4]
 - id: S.shadowshelves
   name: Shadow shelves
   path: data/discovery/shadow_shelves.jsonl

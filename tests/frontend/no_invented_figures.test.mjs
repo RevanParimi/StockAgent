@@ -1759,6 +1759,43 @@ test('Remove asks first: a no sends nothing, a yes sends one DELETE for that hol
   } finally { await context.close(); }
 });
 
+test('a refused Remove shows the reason the server gives, and the status when it gives none (FIX-079)', async () => {
+  const WHY = 'WELCORP was not removed: NSE\u2019s list could not be read. Try again in a few minutes.';
+  const answers = [
+    json({ detail: WHY }, 503),
+    { status: 502, contentType: 'text/html', body: '<html>Bad gateway</html>' },
+    json({ detail: [{ msg: 'not a sentence for a member' }] }, 422),
+    json({ removed: 'WELCORP' }),
+  ];
+  const { context, page, errors } = await openApp(browser, { user: OWNER, keepFolded: true, api: liveApi({
+    '/ui/learnings': json({ items: [VERDICT_BUY], since: '2026-10-01' }),
+    '/portfolio': json({ holdings: [HELD], watchlist: [] }),
+    '/portfolio/holdings/WELCORP': () => answers.shift(),
+    '/portfolio/digest/latest': json({ ...DIGEST, deployment: DEPLOYMENT }),
+    '/portfolio/performance': json(PERF),
+    '/portfolio/transactions': json({ transactions: [SOLD] }),
+  }) });
+  try {
+    await settled(page);
+    await goTo(page, 'portfolio');
+    const row = page.locator('.pf-hold', { hasText: 'WELCORP' });
+    await row.locator('.pf-hold-row').click();
+    await page.evaluate(() => { window.confirm = () => true; window.said = []; window.alert = (t) => { window.said.push(t); }; });
+    const remove = row.getByRole('button', { name: 'Remove' });
+    const said = [WHY, 'Could not remove WELCORP: HTTP 502', 'Could not remove WELCORP: HTTP 422'];
+    for (let i = 1; i <= said.length; i++) {
+      await remove.click();                       // waits until the button is enabled again
+      await page.waitForFunction((n) => window.said.length === n, i);
+      assert.deepEqual(await page.evaluate(() => window.said), said.slice(0, i));
+    }
+    await remove.click();
+    await page.waitForTimeout(500);
+    assert.equal(answers.length, 0);
+    assert.deepEqual(await page.evaluate(() => window.said), said, 'a removal that worked says nothing');
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
 test('the portfolio screen has no internal word, with every fold open', async () => {
   const { context, page, errors } = await openTrades({
     txns: [{ ...SOLD, plain: PLAIN_SALE }, DEPLOYED, { ...DEPLOYED, txn_id: 'b9', note: 'deploy_idle_cash: discovery idea, conviction 0.90' }],

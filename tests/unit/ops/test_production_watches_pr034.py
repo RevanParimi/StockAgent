@@ -455,6 +455,14 @@ def test_missing_data_is_unknown_never_a_pass(box, check):
     assert result.state == "unknown", result.detail
 
 
+def test_the_committed_watch_list_agrees_with_state():
+    """A closed watch leaves the registry with its STATE row (FIX-069-W1 did, on 25 Dec 2026), and a
+    new one enters both: the Sunday report names watches from the registry alone."""
+    state = json.loads(check_watches.STATE.read_text(encoding="utf-8"))
+    found = check_watches.problems(state, load_watches(check_watches.REGISTRY), set(W.WATCH_CHECKS))
+    assert found == []
+
+
 def test_a_broken_file_is_unknown(box):
     (box / "alerts_sent.jsonl").write_text("not json\n", encoding="utf-8")
     assert W.run_watch(_watch(check="index_notice_own_accounts")).state == "unknown"

@@ -459,7 +459,8 @@ test('the advisor chart checks identity, then unread share actions, then exit, t
 
 test('the daily review chart gates in the order the code returns', () => {
   inOrder(along('M4.2', 'no envelope'),
-    ['no envelope', 'no row for D', 'non-actionable', 'identity or price basis'], 'M4.2 step 1');
+    ['no envelope', 'no row for D', 'non-actionable', 'identity or price basis',
+      'shares changed with no ratio'], 'M4.2 step 1');
   inOrder(along('M4.2', 'Step 0').slice(0, 4),
     ['Step 0', 'Step 1', 'Step 2', 'Step 3'], 'M4.2 steps');
 });

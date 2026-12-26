@@ -45,10 +45,14 @@ Each compares Yahoo with NSE (close_verifier._compare):
   further apart ──► NSE's value + a warning
   one missing ────► the other
 
-Session D only (the review and the portfolio, FIX-065), when the close found is not dated D:
-  NSE answered with its row of D ──► that row, "nse" (the cached answer, no new ask)
+Session D only (the review and the portfolio, FIX-065 and FIX-080), whatever Yahoo said:
+  NSE answered with its row of D ──► that row ("agree" if Yahoo's D is within 1%, else "nse")
   else D's bhavcopy is on disk ────► its close, "nse" (close_verifier.bhavcopy_session_close)
-  else ────────────────────────────► the older close stands, and the stale-close gate stops it
+  else Yahoo's, dividends not taken off, "yfinance". Did NSE list a bonus, split, rights issue
+       or demerger ex after that close, by today? (corp_actions.basis_changed; a fund or an SME
+       stock is asked for by itself)
+         yes ──────────────────────► no close: Yahoo may have rewritten it; nothing trades
+         no, or no list answers ───► it stands; from an older day, the stale-close gate stops it
 ```
 
 - **Trap 1: "agree" can return an older close** (B-112). When Yahoo's newest bar is a session
@@ -72,8 +76,12 @@ Session D only (the review and the portfolio, FIX-065), when the close found is 
   daily files, using only sessions up to the day of the warning: in 33, Yahoo's value was an
   earlier session's close (31 of them the one before NSE's); in 50 it was no close up to that
   session; in 1, NSE's value matched none **[M]**. NSE's value wins in all of them **[C]**.
-- **NSE's side is remembered for the day, failures too** (FIX-037) **[C]**. A failed NSE fetch
-  is a DEBUG line only (B-116).
+- **NSE's answer is remembered for the day, a failure is not** (FIX-037) **[C]**: it is asked
+  again, twice at most a day for each stock and date, and each failed ask is a WARNING.
+- **Yahoo rewrites its past closes; NSE does not** (FIX-080) **[M]**. Read on 25 Dec 2026, the close
+  before the ex-date of a bonus or split in 14 stocks: all 14 restated, two of them wrong or missing in
+  Yahoo's own list of splits (SBCL the day after its bonus, BOSCHLTD). 5 of 6 rights issues were
+  restated by 0.2 to 19% and none listed; 3 of 3 demergers were not restated.
 
 **The shape of Yahoo's history (FIX-038).** yfinance returns **two-level columns** (field,
 ticker) even for one ticker. Since FIX-038 `get_price_history` returns one level (Close, High,
@@ -268,7 +276,7 @@ On 29 Nov to 1 Dec 04:00 each of M2's three jobs' recorded runs was `ok` (5 runs
 | **Yahoo's column shape** | the readers in 1.1 return nothing | nothing | FIX-038 |
 | Yahoo has no prices | 3 tries, one symbol self-heal, then empty; technicals unusable, the gate abstains | the gate's rows | |
 | Yahoo a session behind | trap 1 | the gate's `stale_price` row | no alert |
-| NSE's close fetch fails | Yahoo alone, for the rest of that day | nothing stored | FIX-037, B-116 |
+| NSE's close fetch fails | asked once more by the next caller; then the day's bhavcopy, then Yahoo alone, unless a bonus, split or rights issue went ex since | a WARNING; the advice row's `close_source` | FIX-037, FIX-080 |
 | NSE's deal list is cut at 70 | saved as whole, `degraded: false` (FIX-039, not deployed: read from the CSV download; a kind not shown whole keeps its whole days and the screen names it) | nothing | FIX-039 |
 | NSE's deal report cannot be read (12 and 19 Dec **[M]**) | asked once more after 5 minutes (FIX-071), then the last deals are kept; the screen reads only those of the four weeks to the run day, and none once they are more than a week old | the job is `partial` and names it; a dark signal is told once (`discovery_signals_lit`) | before FIX-071: nothing in the job, and the old deals ranked as current |
 | A price day or the action list fails | retried by the next sync; the old list stands | the job is `partial` | no message to the owner |

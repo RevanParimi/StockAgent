@@ -60,8 +60,9 @@ category a pillar watches, marks that pillar `challenged`, citing the event.
 A results event re-checks every pillar: negative, it challenges all of them;
 otherwise each records the day it was checked. Each event is read once. A
 challenged pillar is recorded beside the exit evidence, never a sale by
-itself: only an NSE filing or a rule-typed disclosure makes `case_broken`
-(advisor.CASE_EVENT_SOURCES), as before; a news article never does.
+itself: only a rule-typed disclosure, or an NSE filing whose own words name a
+thing to sell on (core/events/sale_kinds.py), makes `case_broken`; a news
+article never does.
 """
 from __future__ import annotations
 

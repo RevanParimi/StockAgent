@@ -56,8 +56,13 @@ a reason to buy: the record says when it is not met and why ("8 holdings, below
 the 10 aimed for: only 8 qualifying ideas"; "9 holdings, below the 10 aimed for:
 target reached").
 
-Pure apart from `recorded_regime` and `regime_gap`, which read the regime
-state file.
+**A SWITCH reads the same label (FIX-083).** Its buy opens a position too, so
+in MACRO_CRISIS, or on a day with no label, the holding is sold and the money
+stays in cash (`switch_closed`). In RISK_OFF a SWITCH still buys: one stock
+takes another's place, so no more is invested than before.
+
+Pure apart from `recorded_regime`, `regime_gap` and `switch_closed`, which read
+the regime state file.
 """
 from __future__ import annotations
 
@@ -164,6 +169,18 @@ def regime_gap(on: date) -> str:
     for 2026-10-30"."""
     from core.intelligence.regime.state import unrecorded_reason
     return unrecorded_reason(on.isoformat())
+
+
+def switch_closed(on: date) -> str:
+    """FIX-083: why a SWITCH buys nothing at the review of `on`, "" when it may
+    buy: the day's recorded regime is MACRO_CRISIS, or there is none (the days
+    ADD and deployment stand still too). The sale is never stopped."""
+    regime = recorded_regime(on)
+    if not regime:
+        return f"{regime_gap(on)}; no new positions"
+    if regime == "MACRO_CRISIS":
+        return f"market regime {regime}: no new positions"
+    return ""
 
 
 @dataclass(frozen=True)

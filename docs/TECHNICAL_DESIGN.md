@@ -1,8 +1,8 @@
 # StockAgent — Technical Design and Knowledge Transfer
 
-**Edition:** 2026-12-15 · **Audience:** engineers and teammates learning the product
+**Edition:** 2026-12-26 · **Audience:** engineers and teammates learning the product
 
-**Code inspected:** `1661c036ac96a7c2ee75ac52eb872296476aef3a`
+**Code inspected:** `4dc3b7aacdc6dbae1c56e3106b06be283eacb4a8`
 
 The revision moved on 15 Dec 2026 for FRESH-1: section 6's guest book, section
 9's row of its job and section 3's two data-table rows were checked against it.
@@ -375,7 +375,7 @@ evidence.
 | `data/portfolio/<user>/` | PortfolioStore: holdings/cash, advice and transaction JSONL, value history, dated digests, briefs and weekly reviews, `weekly_scorecard.jsonl` (one results row per ISO week, written once; section 7), `executable_prices.jsonl` (each autopilot trade's two real opens, one row per transaction, written once; section 7) and `exit_shadow.jsonl` (both exit rules' verdicts, one row per holding per review day, written once; section 6) and `cases/<SYMBOL>.jsonl` (each holding's investment case, every version appended, never edited; section 6). The nightly auditor's `advice_outcomes.jsonl` and `size_grades.jsonl` (each graded idea and holding against the index of companies its size, written once; section 7) sit beside them. `explanations.jsonl` holds each trade's and review's plain words (section 6), beside the audit text. |
 | `data/portfolio/<user>/guest_book.json` | The marker of a guest book (section 6): its existence alone makes the account's portfolio one. Written once by `scripts/ops/open_guest_book.py`; inside, for people, the time it was opened, its capital and the baseline (session, Nifty 50 and Sensex closes). |
 | `data/guest/` (`portfolio.guest_data_dir`) | What the product learns about stocks only a guest book holds (section 6), each laid out as the main book's: `predictions/` (its own sector and market ledgers too), `scores.db`, `events/`, and `verdict_shadow.jsonl` (each analysis's own verdict beside its band; nothing reads the guest's). The guest books' evening job writes it and only their pipeline reads it. What its trims drop goes to `data/guest/archive/predictions/` and, for cold lessons, `data/archive/guest/predictions/`. |
-| `data/discovery/` | The weekly funnel (section 8): `shelf.json`, `shelf_events.jsonl`, the dive memo `dives.json` (each stock's latest dive for 30 days), `screens/<date>_screen.json`, and two append-only records the auditor's idea lanes grade (section 7): `dives.jsonl` (every dive as issued, one run row per run) and `bare_judgements.jsonl` (the bare model's answers), and `shadow_shelves.jsonl` (the two shadow shelves recorded beside each run's additions, one row a run day, append-only; section 8). `dive_reads.jsonl` keeps what each dive that was to read the second search's excerpts read (section 4): the company section word for word, each excerpt's link, date and date source, and the search's status, cost and seconds; append-only. `corporate_actions.json` is NSE's corporate-action list for every mainboard equity since the store's first session, refreshed by the weekday 19:00 bhavcopy job and the Saturday run, which the price view converts splits and bonuses with (FIX-034; a cache: a failed read keeps it). |
+| `data/discovery/` | The weekly funnel (section 8): `shelf.json`, `shelf_events.jsonl`, the dive memo `dives.json` (each stock's latest dive for 30 days), `screens/<date>_screen.json`, and two append-only records the auditor's idea lanes grade (section 7): `dives.jsonl` (every dive as issued, one run row per run) and `bare_judgements.jsonl` (the bare model's answers), and `second_runs.jsonl` (PR-025: some analyses asked twice on the same evidence, both answers; nothing decides by it), and `shadow_shelves.jsonl` (the two shadow shelves recorded beside each run's additions, one row a run day, append-only; section 8). `dive_reads.jsonl` keeps what each dive that was to read the second search's excerpts read (section 4): the company section word for word, each excerpt's link, date and date source, and the search's status, cost and seconds; append-only. `corporate_actions.json` is NSE's corporate-action list for every mainboard equity since the store's first session, refreshed by the weekday 19:00 bhavcopy job and the Saturday run, which the price view converts splits and bonuses with (FIX-034; a cache: a failed read keeps it). |
 | `data/ipo/` | Historical issue facts and captured demand snapshots; reports derive from these records. |
 | `data/market_cache/ipo.json` and EOD parquet | Cached IPO information and exchange price history; date, source and stale state matter. |
 | `data/market_cache/size_yard/` | The auditor's size yardstick (section 7): `members.json`, NSE's NIFTY 100, MIDCAP 150 and SMALLCAP 250 lists with the day read (read again after a week; a short answer keeps the lists before), and `closes.json`, the four size indices' closes by session (past closes never change, so it only grows). A cache: the size rows keep their own bucket and closes. |
@@ -1133,7 +1133,7 @@ trades, substantial acquisitions, promoter pledges and shareholding changes.
 Each event is typed, dated and cites the item it came from. Two jobs run it on
 trading days, at 08:15 and 18:30 IST
 (section 9). The evidence exit rule reads its high-materiality negative
-events (section 6): it sells on them with `advisor.exit_rule: evidence`, the
+events (section 6): it sells on those that may sell with `advisor.exit_rule: evidence`, the
 repository's setting, and with `shadow` only records what it would do. The
 investment case reads it to challenge a holding's pillars (section 6). The
 plain words of a sale by the case rule name the event that broke it (section
@@ -1176,9 +1176,12 @@ A run:
 
 The record (`src/backend/shared/schemas/events.py`) is `{id, symbol, what,
 category, direction, materiality, source, source_url, announcement_id,
-title, publisher, published_at, published_raw, occurred_from, occurred_to,
+title, text, publisher, published_at, published_raw, occurred_from, occurred_to,
 facts, fetched_at, classifier}`. `occurred_*` and `facts` are filled for a
-disclosure only, and its `classifier` is `rules`.
+disclosure only, and its `classifier` is `rules`. `text` is what NSE printed
+beside its subject (`title`), at most 600 characters, for an announcement or a
+board meeting only: the exit rule reads those words, not the model's sentence
+(section 6).
 **Planned:** the text reader emits the same record (SA-046).
 
 **Dates.** `published_at` comes from the source and never from the fetch:
@@ -1270,7 +1273,9 @@ A direction is claimed only where the data supports one:
   filing named one not on the list. So the revision is stored as its own
   event, and the event of the filing it corrects is left as it was.
 - A substantial acquisition or sale is positive or negative only for a
-  promoter. A fund crossing 5% is neutral: the filing does not say why.
+  promoter. A fund crossing 5% is neutral: the filing does not say why. A
+  promoter's inter-se transfer (NSE's `acquisitionMode`) is neutral on both
+  sides: the shares stay inside the group.
 - A pledge created or invoked is negative, a release positive and at most
   medium.
 - An ownership move is positive when every moved category rose, negative
@@ -1455,16 +1460,19 @@ The review checks these inputs, in order, before it writes anything:
   an unstamped row, the registry is asked whether a demerger or relisting lies
   between the envelope's issue date and the session; a rename does not break
   the basis;
+- **price basis:** the row's prices can be put into the session's own shares
+  ([The forecast in the session's shares](#the-forecast-in-the-sessions-shares)
+  below);
 - the actual close is from the bar dated the review session. The close
   fetchers fall back to the newest earlier bar when the session has none (a
   suspended symbol, a provider lag), and the result names the bar it came
-  from. When that bar is older than the session, or there is no close at all,
-  NSE's official close of the session stands in, labelled `nse`: NSE's own
-  row of the session when the cross-check already holds it (no new ask), else
-  the session's bhavcopy file (written 19:00 IST; the Saturday run syncs it
-  again first), only the instrument's equity row with shares traded. With
-  neither, the older close stays and fails this check. A download that holds
-  a single bar, as on a listing day, is read like any other;
+  from. NSE's official close of the session is taken whenever it is in hand:
+  NSE's own row of the session when the cross-check already holds it (no new
+  ask), else the session's bhavcopy file (written 19:00 IST; the Saturday run
+  syncs it again first), only the instrument's equity row with shares traded.
+  With neither, Yahoo's close is used on the terms below, and one from an
+  older bar fails this check. A download that holds a single bar, as on a
+  listing day, is read like any other;
 - the fresh re-run, when one happens, is actionable.
 
 In `enforce` mode the first failure ends the review as `data_gated`: no
@@ -1480,6 +1488,43 @@ its own (section 9).
 the parent demerges on 15 June. From then on the ticker's close is the
 continuing company's alone, so a review on 20 June would grade a "fall" that
 is really the spin-off. The review stops at `identity`.
+
+#### The forecast in the session's shares
+
+A forecast's prices are in rupees a share of the day it was drawn. A bonus or a
+split changes the number of shares, not the company, so each row is divided by
+the ratio of every one that went ex after the close its run was drawn from and
+on or before the session (`core/intelligence/rl/algorithms/forecast_basis.py::rows_on`).
+The conversion happens on reading; the stored forecast keeps the rupees it was
+issued in, so a decision for a session before the ex-date reads what it read
+then. The daily review converts the row it grades and the rows it looks for the
+path's peak in; the advisor converts the path it compares with the close
+(section 6).
+
+- **The close a run was drawn from.** The month's forecast: the session before
+  the day it was made. A re-forecast by the review of an earlier session: that
+  session. One made on its own day (the 08:45 check): the session before. Each
+  row belongs to the last run that drew it, so a path drawn after the bonus is
+  not converted again.
+- **No ratio settles it:** a demerger, a rights issue or another change
+  `basis_changes` names, a split or bonus that cannot be read, two ratios for
+  one day, or an ex-date after that close and up to the day of the run (NSE's
+  close is then in the old shares, Yahoo's perhaps in the new). The row then has
+  no price: the review stops at `price_basis`, on every session until a new
+  forecast.
+- **The list** is NSE's for the whole market, which the 19:00 job stores; it
+  covers the session the next day's 16:30 review grades. One read before the
+  session, or that names no stock in the two months to it, is not believed, and
+  NSE is asked for the stock by itself. When neither answers, a bonus cannot be
+  ruled out and the review stops at `price_basis` too.
+- **A stock with no row in it:** a company on NSE's main board had no change (the
+  rule of the measurement's grades, section 7). A fund or a small company (SME)
+  is never in that list, whatever happened to it, so NSE is asked for the stock
+  by itself; its own list holds a fund's splits.
+
+**Example (price basis):** a SELL forecast of 1 June stays at ₹980. A 1:1 bonus
+goes ex on 4 June and 8 June closes at ₹480. The row is ₹490 a share: an error
+of −2.0%, DOWN, right. As issued it was −51%.
 
 **Example (stale close):** a symbol is suspended on the review day, and both
 providers return the previous day's close of 99.0. Graded, that is a flat day,
@@ -1497,15 +1542,46 @@ EQ row at ₹1,004.00 with shares traded, so the paper review grades Friday on
 ₹1,004.00. A stock missing from Friday's file, or there with no trade, keeps
 Thursday's close and is gated.
 
+**A close is in the shares and rupees of its own session.** The review reads
+session D a day late, while the book counts D's shares until its next sync.
+Yahoo rewrites its past closes for every bonus, split and rights issue, and in
+its adjusted prices for dividends; NSE's history and bhavcopy are never
+rewritten. So in `_fetch_session_close`, for the review and the portfolio alike:
+
+1. NSE's close of D is used also when Yahoo's is within the 1% tolerance
+   (label `agree`: Yahoo confirms it).
+2. Yahoo's close alone (`yfinance`) is read without dividends taken off. It
+   stands when NSE lists no change of share basis ex after the close's day and
+   by today (`corp_actions.basis_changed`). NSE's list for the whole market,
+   asked once, answers for a main-board company, also one it does not name; a
+   fund or a small company (SME) is asked for by itself (section 8). With such
+   a change there is no close: the stock is not graded and not traded in that
+   run.
+3. When no list answers, Yahoo's close stands, with a WARNING: a trade on
+   Yahoo's close alone is not refused for that reason. An empty answer for a
+   stock asked for by itself is none: NSE gives one for a small company that
+   had a bonus too.
+
+Yahoo's own list of splits is not used to undo a restatement. On 25 Dec 2026
+SBCL's 2:1 bonus of the day before was in Yahoo's prices (₹388.47 for NSE's
+₹1,165.40) and not in its events; BOSCHLTD's bonus and split of 23 Dec had
+divided the price by 20 while the events said 5.
+
+**Example (restated close):** a stock closes at ₹1,050 on Friday and a 1:1
+bonus goes ex on Monday. At Monday's review Yahoo says ₹525 for Friday. For a
+holding bought at ₹1,000 that reads as −47.5%, and the stop would sell. NSE's
+₹1,050 is used instead; with NSE's history and Friday's file both missing,
+the holding is skipped that day.
+
 **NSE's answer is kept for the day; a failure is not.** The review and the
 portfolio run share one process and its day-cache of NSE closes. An ask that
 brings no close is asked again by the next caller, at most twice a day for
 each ticker and date, so an error during the review leaves the portfolio run
 its own try. Example: Yahoo answers ₹131 for a ₹13,000 stock and NSE's call
 during the review times out; the portfolio run gets ₹13,000, and no stop fires
-on a −99% that never happened. With NSE down all day, Yahoo's close is used as
-before, and the advice row's `close_source` says `yfinance`: nothing checked
-it (otherwise `agree` or `nse`).
+on a −99% that never happened. With NSE down all day and no bhavcopy of the
+session, Yahoo's close is used, and the advice row's `close_source` says
+`yfinance`: nothing checked it (otherwise `agree` or `nse`).
 
 ### Grading defect: an example everyone can follow
 
@@ -1658,7 +1734,14 @@ could read (`ACTIONS_UNREAD`, below) come before it. The ledger row and
 the screen give the reason in fixed words, never the narrating model's:
 "EXIT — bought on DEEPAKNTR's analysis, not DEEPA's". A BUY written before
 FIX-033 names no analysis and is not judged.
-TRIM considers profit with declining confidence/reversion. ADD requires
+TRIM considers profit with declining confidence/reversion, and sells once for
+one reason: its triggers are states that can last for weeks, so the sale sets
+the holding's `trimmed_on`, and a later TRIM is HOLD with the note
+`ALREADY_TRIMMED` until a review finds the rule has no reason to fire
+(`trim_rule` "clear" on the advice record; a review that could not judge the
+rule leaves it empty and changes nothing). Example: 100 shares at +30% on a
+long verdict streak: 25 are sold once, not 25, 18, 14 and 10 on four days.
+ADD requires
 bullish, sufficiently healthy conditions and position headroom: the holding
 below `advisor.max_position_pct` (10%) of total equity (see "Sizing every
 buy" below). ADD also needs the holding's latest analysis to be a BUY: the
@@ -1686,9 +1769,24 @@ way round, Tuesday's NORMAL never lets it add on a Wednesday recorded RISK_OFF.
 No label recorded for that day holds the ADD the same way as a dark day, and
 the older label stays. The crisis exit still reads the kept label, since a
 sale is never blocked by a missing input. EXIT may
-become SWITCH when an eligible replacement exists. A holding-age rule can
+become SWITCH when an eligible replacement exists, whatever the regime; on a
+crisis day the executor then sells and does not buy (section 6). A holding-age rule can
 soften certain TRIM actions to HOLD; it does not override EXIT. These are
 product rules, not individualized tax or investment advice.
+
+**What a SWITCH compares (FIX-074).** An idea replaces a sold holding only when
+its analysis score is at least `advisor.switch_conviction_gap` (0.15) above the
+holding's own analysis score: the `final_score` of the latest usable analysis
+before the session's close, at most 22 sessions old
+(`exit_shadow.holding_score`, over both histories for a guest book). The forecast's
+confidence is not that score: each forecast is issued less sure of later days,
+and the daily reviews cut it, so an idea of the same score passed. Example: both
+score 0.72 and a new forecast reads about 0.55; the gap is 0, not 0.17, and the
+sale is a plain EXIT to cash. With a forecast but no usable analysis there is no
+destination (`holding_score_unknown`); an unread history costs the buy, never the
+sale. With no forecast stored the 0.5 default is still compared (PR-048's fourth
+choice). Each comparison keeps the figure used, `origin_score`, in
+`switch_evaluations.jsonl`.
 
 **The envelope at the session's close.** A decision booked at a session's
 close reads the envelope as it stood at that close. Each re-forecast records
@@ -1714,6 +1812,16 @@ read, would put two sessions' closes in one run and was not chosen. A
 re-forecast made before the close still counts: an envelope re-forecast last
 week ADDs as today.
 
+**The path in the session's shares.** The direction compares the path's last
+row with the close, both in the review day's shares ([section 5](#the-forecast-in-the-sessions-shares)),
+with the ratios of the list the day's corporate-action sync read and of the
+holding's applied actions. A forecast issued at ₹1,000 that ends at ₹980, a 1:1
+bonus and a close of ₹500: the path ends at ₹490, DOWN. As stored it read +96%,
+UP, so neither the crisis nor the shock exit could fire; a flat path topped up. When no
+ratio settles it the direction is FLAT: nothing is bought or sold on the path,
+the stops and the evidence rule act as always, and the note `FORECAST_BASIS`
+and the record's `forecast_basis_gap` say why, until a new forecast.
+
 **Every other input at the session's close.** The same clock holds for all
 the decision reads:
 
@@ -1734,6 +1842,11 @@ the decision reads:
   Example: a row issued at 0.70 and revised to 0.64 by Monday 16:30's review,
   then to 0.299 by Tuesday 16:30's: Monday's close reads 0.70 and Tuesday's
   0.64. A row revised before the field existed reads as stored.
+  `confidence_trend` is the average, over the rows still ahead, of that figure
+  less the same row's as issued (`advisor.issued_confidence`): -0.06 at
+  Tuesday's close here, a fall that can TRIM. It never compares a later day with
+  an earlier one: a forecast is issued less sure of later days (about 0.69 on
+  day 1, 0.48 on day 30 for a 0.70 score), which is not a fall.
 - **The evidence rule's** events, research verdicts and deep dives, by the
   same clock (below), and **a watchlist analysis**: the newest run before the
   close.
@@ -1789,13 +1902,18 @@ included, is the same code under both
 - **The evidence rule (`case_broken`)** needs one of three things, as known at
   the review session's 15:30 close:
   1. a high-materiality negative company event about the stock (section 4),
-     from an NSE filing (an announcement or a board-meeting intimation) or from
-     a disclosure typed by fixed rules (an insider trade, a pledge, a
-     substantial acquisition, an ownership change). It counts for 5 closes,
+     from a disclosure typed by fixed rules (an insider trade, a pledge, a
+     substantial acquisition, an ownership change), or from an NSE filing (an
+     announcement or a board-meeting intimation) whose own words name a thing
+     to sell on (the table below). It counts for 5 closes,
      from the first close after it was published; a date without a time counts
      as published at that day's close. Results filed at 18:10 on Monday count
      from Tuesday's close to the next Monday's; filed at 14:10, from Monday's
-     to Friday's;
+     to Friday's. An event published at or after the close of the buy day is
+     kept while the rule waits (below), and then counts for 5 closes from the
+     first at which it may act: the auditor resigns on session 2 after the buy,
+     and the review of session 10 sells. 5 closes rather than one, so that a
+     missed review of session 10 does not lose it;
   2. the latest analysis in the score history with an actionable or degraded
      gate says SELL or STRONG SELL, run before the close, on a later IST day
      than the buy and at most 22 sessions before the review day. The daily
@@ -1815,16 +1933,46 @@ included, is the same code under both
   run on or before the buy day never count. A news article never sells on its
   own: it is a secondary report, and one mislabelled headline would sell a
   holding. A high-negative news event is recorded in the row as a watch item
-  instead, and the stops still protect the position. An NSE filing's direction
-  and materiality are the same model's reading (`events.model`, section 4); only the
-  disclosures are typed by fixed rules. A filing may sell because it is the
-  company's own primary disclosure, so a routine filing the model labels high
-  negative still sells, whether or not it contradicts a pillar of the
-  holding's investment case: a challenged pillar is recorded, and narrowing
-  the rule to the filings that contradict one waits for what the weekly
-  scorecard's "By exit reason" line shows for "case broken" (section 7). A
-  news event can mark a pillar challenged, never sell.
-  `scripts/role_bench.py` measures that reading on labelled items: a model
+  instead, and the stops still protect the position.
+
+  An NSE filing's direction and materiality are the same model's reading
+  (`events.model`, section 4), of a headline and a sentence that mostly give no
+  size. So that label is needed and is not enough: the filing's own words must
+  also name one of these ([sale_kinds.py](../core/events/sale_kinds.py)).
+
+  | The filing says | Not |
+  |---|---|
+  | the statutory auditor resigned or was removed | an internal, secretarial, cost or tax auditor |
+  | the managing director or chief executive resigned or was removed | a deputy, joint or division's one; one filed as senior management only; a retirement or a term that ended; a resignation taken back |
+  | the credit rating was cut | an outlook, a withdrawal, a revision with no direction |
+  | 2% of the company or more was sold, as for a Regulation 29 filing | a smaller sale; a stake the company sold in another; a transfer between promoters |
+  | the company missed a loan payment (NSE's own subject for it) | |
+  | its insolvency has begun: NSE's subject, and words such as "committee of creditors" | the subject alone, or a creditor's petition |
+
+  The same news about a subsidiary or another company does not sell, nor does a
+  question about a news item. Every other filing (an order, a penalty, bad
+  results) is a watch item, as a news article is: the next analysis reads it,
+  and its SELL sells. A sale's size is the percentage the filing gives, else
+  its number of shares over the company's share count from Yahoo, asked only
+  then. A size that cannot be known (no figure, no count, or a bonus or split
+  from 30 days before the filing on, which may not be in Yahoo's count) sells
+  nothing, and the row's `gaps` say so. One thing filed twice is one reason:
+  the later filing is a watch item. The words are NSE's (`text`); an event
+  stored before the feed kept them has only the model's sentence, which is
+  then read.
+
+  **Example.** 30 Nov 2026, MOTILALOFS: the model read "collectively sold an
+  aggregate of 12,29,600 Equity Shares of the Company", a gift to charity, as
+  high and negative. That is 0.20% of 60,35,39,748 shares: a watch item.
+  THYROCARE, 13 Aug: its promoter sold 1,57,69,696 shares, 9.9%: it may sell. Of the
+  23 high negative filings stored by 26 Dec 2026, 2 may sell and 21 are watched.
+
+  Whether a filing contradicts a pillar of the holding's investment case does
+  not matter here: a challenged pillar is recorded, and narrowing the rule to
+  the filings that contradict one waits for what the weekly scorecard's "By
+  exit reason" line shows for "case broken" (section 7). A news event can mark
+  a pillar challenged, never sell.
+  `scripts/role_bench.py` measures the model's reading on labelled items: a model
   that reads a routine filing as high and negative, or has more false readings
   of that kind than the model in use, cannot be chosen.
 
@@ -1921,7 +2069,7 @@ day, and grading reads it from there, never from the configuration:
   in cash (Cash deployment, below), or a SWITCH whose buy leg the executor
   would refuse. The row is written before the autopilot runs, so the
   destination's close is checked then as the executor checks it before
-  sizing: a close for the session; under `enforce`, the session's own bar and
+  sizing: a market regime that lets a SWITCH buy; a close for the session; under `enforce`, the session's own bar and
   a resolved identity; a price inside the idea's entry band in the rupees of
   that close (section 6). It is graded on the stock's own return.
 - `nifty` for a SWITCH whose buy leg lands: the proceeds bought another stock.
@@ -2365,13 +2513,23 @@ per share. The raw quantity and buy price never change.
   bonus and gets its split once.
 - **NSE did not answer for a stock (FIX-075).** That is not "no actions". NSE's
   list for the whole market then answers in its place (it held the same rows as
-  the single answers for all 38 held stocks on 25 Dec 2026): asked now, twice at
-  most, for every ex-date since the earliest such buy; else the stored list of
-  the 19:00 job (section 8), if it starts by that buy, was read on or after the
-  review session and reaches it
+  the single answers for every held stock on 25 Dec 2026): asked now, twice at
+  most, for every ex-date since the earliest such buy (the oldest lot of a holding
+  bought on several days counts, FIX-077) and for a year at least; else the stored
+  list of the 19:00 job (section 8), if it starts by that buy, was read on or
+  after the review session and reaches it
   (`corporate_action_list.actions_between`). A list with no row for the last two
-  months is a failed one. A list that answers settles it: its bonus is applied,
-  and a stock it has no row for has fallen for real and can be sold.
+  months is a failed one.
+- **It answers only for a stock it names**, by a row of any kind (a dividend, a
+  meeting), since NSE keeps funds and small-company (SME) stocks in lists of
+  their own: on 26 Dec 2026 none of five funds with a split since 2019 was in it.
+  For a stock it names, its bonus is applied, and with no bonus or split since the
+  buy the fall is real and can be sold. A stock it does not name waits, like one no
+  list answered for. That is why a year is asked for: it named 35 of the 37 held
+  stocks on 26 Dec, and the other two wait too on a day their own list fails.
+  **Example:** 100 index units (NIFTYBEES) at ₹250, a 10:1 split, the close is
+  ₹25, and the units' own list fails. Read as "no action", 100 units would be sold
+  for ₹2,500; they are 1,000 units worth ₹25,000.
 - **No list answers:** the position is left alone for the day. The verdict is
   HOLD with the note `ACTIONS_UNREAD`, in either gate mode, whatever rule would
   fire: the number of shares is as unknown as the loss. The index's units are not
@@ -2384,9 +2542,55 @@ per share. The raw quantity and buy price never change.
   have sold 100 shares for ₹52,000; now it waits.
 - **What that costs:** with every list out of reach, a real fall waits a session,
   and as long as that lasts no stop works. Nothing caps the wait.
+- **Before the sync has run (FIX-079).** An action is booked by the 16:30 review of
+  the next session, but its price is on the screen from 15:30 on the ex-date. In
+  between, shares and price are kept together where the price is used: an action
+  counts when its ex-date is on or before the day of the close in use, so a close
+  carried forward from before it keeps the old count
+  (`corp_actions.counted_at`, on a copy of the book; the rows are read as the sync
+  reads them, dividends included). The Portfolio screen, "Every buy", the record
+  page, the first figures of a book with no valuation yet and the Sunday review
+  use it, and write nothing.
+- **A sale by hand** moves money, so it books first: under the user's lock it applies
+  what is due as the sync would (`corp_actions.book_actions`, which both use), then
+  sells at the close. **Example:** 100 shares at ₹1,000, a 1:1 bonus ex on Friday, a
+  close of ₹520. On Friday evening the screen shows 200 shares at ₹500, 4% up, and
+  removing them credits ₹1,04,000 less charges; on the old count, ₹52,000.
+- **Which list a screen or a sale reads** (`corporate_action_list.known_actions`): the
+  one this process has, else the stored one, if it answers for those days; else NSE is
+  asked once for the whole market, whoever else is waiting, and a failed ask stands
+  for 60 seconds. The 19:00 job stores the day's list, so NSE is asked in the ex-date's
+  trading hours and from 15:30 to 19:00. A screen waits 4 seconds for it, then shows
+  the stored count; the read goes on for the next open. That list never holds a fund or
+  an SME stock, so when it does not name one, NSE is asked for that stock's own list,
+  once a day (`known_rows_of`); a main-board company it does not name had no action
+  (NSE's stored listing says which it is). **Example:** 100 units of a gold fund at
+  ₹1,000 split 10 for 1 and close at ₹102: 1,000 units, 2% up, not 89.8% down. A
+  position no list answers for keeps its stored count and the others are still counted.
+  **With no list a hand sale is refused** (503, nothing written, "try again in a few minutes"): half the money could
+  be lost for good, and waiting loses nothing. It is not refused when no price was
+  found, since the sale is then at cost, the same rupees on either count, nor for a
+  holding whose buy date is no date, which no list can settle.
 - **Limit:** while a row is unread, the price moves and the holding does not,
   so the price-path stop can fire on a fall the row caused (a split in wording
   never seen before). The warning names it; nothing holds the stop for it.
+- **A holding bought on several days (FIX-077).** A bonus, a split or a dividend
+  reaches only the shares bought before its ex-date. A manual add, a CSV row, a
+  top-up and the index's units all merge through `Holding.add_lot`: the merged
+  lot first gets each bonus and split the holding has already applied that went
+  ex after the lot's own day, and `lots` keeps how many shares were bought on
+  each day other than `buy_date`, for an action read later. A sale takes the
+  oldest shares first, as the tax estimate does. The average cost stays one
+  figure for the holding.
+  **Example:** 10 shares held since 1 Sep at ₹600; 10 bought on 1 Jun at ₹1,000
+  are added; a 1:1 bonus went ex on 1 Aug. The holding is 10 + 20 = 30 shares
+  that cost ₹16,000, so ₹600 reads +12.5%, not −25%. 10 more bought on 1 Aug,
+  before the sync has read the bonus, stay 10.
+- **The ledger row of such a lot** counts the shares it became at the price that
+  makes (20 at ₹520 for 10 at ₹1,040), with the same rupees, because
+  `holding_qty_after` and every reader of it count the holding's shares now; the
+  note keeps what was typed. **Not covered:** a dividend the holding was paid
+  before an older lot was added is not paid on that lot (BACKLOG B-364).
 
 **Identity hold.** A holding is held outright, EXIT and TRIM included, with
 the note `IDENTITY`, in two cases:
@@ -2463,7 +2667,8 @@ twice stops it charging twice. Corporate actions affect adjusted quantities
 and cost. No broker-order execution path was found.
 The executor re-checks a SWITCH buy leg before spending: in `enforce` mode
 its close must be from the session's bar and its identity resolved, and in
-every mode NSE's surveillance report must clear the stock and its price must
+every mode the review day's market regime must be recorded and not
+MACRO_CRISIS, NSE's surveillance report must clear the stock and its price must
 sit inside the shelf idea's entry band (below). If any check fails, the sell
 executes and the buy is skipped. The SELL's note records why ("buy leg
 skipped: …; ₹2,27,000 stays in cash"), and the `switch_buy_skipped` alert
@@ -2669,7 +2874,9 @@ the idea as withheld by the data gate, in either gate mode.
 Two notes mark weights over the caps: `POSITION_LARGE` (one holding over 10%)
 and `SECTOR_CONCENTRATION_HIGH` (one sector's holdings together over 30%).
 The weekly review lists each sector's share and the cash share, and flags a
-sector over the cap.
+sector over the cap. It counts the shares as each last close counts them, so a
+bonus that went ex on Friday, booked on Monday, does not halve the holding
+(Corporate-action sync, above).
 
 **Example (the production shape of 11 Oct):** FEDERALBNK 406 at ₹330
 (₹1,33,980), WELCORP 21 at ₹2,640.40 (₹55,448) and ₹8,09,297 cash make
@@ -2717,6 +2924,14 @@ total equity in stocks (`autopilot.deploy_target_invested_pct`; the owner, 1
 Nov 2026): 80% in NORMAL, RISK_ON, MOMENTUM_EXTENDED and OVERSOLD (calm); 50%
 in RISK_OFF; no new positions in MACRO_CRISIS. A day with no label recorded
 for it opens nothing.
+
+**A SWITCH reads the same label, deployment on or off** (`switch_closed` in
+`deployment.py`). In MACRO_CRISIS, and on a day with no label, the holding is
+sold and the money stays in cash. Example: a crisis turns ACMESOLAR's forecast
+down, and the review sells ₹2,27,000 of it with a stronger idea at hand. The
+SELL's note says "buy leg skipped: NEWPHARMA: market regime MACRO_CRISIS: no new
+positions; ₹2,27,000 stays in cash". In RISK_OFF the SWITCH still buys: one
+stock takes another's place, so no more is invested than before.
 
 **A label counts only when live inputs establish it.** The detector
 ([`detector.py`](../core/intelligence/regime/detector.py)) reads the India
@@ -3370,6 +3585,48 @@ The switch-pair lane separately asks whether destination beat origin over the
 same dates; a tie does not establish benefit. An EXIT can score correctly while
 the actual virtual trade realizes a loss: these measure different things.
 
+**Both closes in one price basis (FIX-076).** A bonus or a split cuts the raw
+close by its ratio and leaves the holder's value alone. So the advice, alert,
+shelf and switch lanes multiply the horizon's close by the ratio of every one
+that went ex between the call and the horizon
+([price_basis.py](../core/audit/price_basis.py)), with the exit grading's
+fail-closed rules (section 6, "Two exit rules"). The row's `exit_close` is the
+converted close and its `basis` names each ratio (and its stock, where the row
+prices two). Example: HOLD at ₹1,000, a 1:1 bonus, ₹530 at 30 sessions:
+530 × 2 = ₹1,060, +6% and right, not −47%.
+
+- **What changed** comes from NSE's list for the whole market, as the 19:00 job
+  stored it (section 8). When that list does not reach the night's last session,
+  the audit asks NSE once, into a file of its own; when that fails too, the
+  night's grades wait.
+- **A stock the list does not name** had no change if NSE's listing (section 8)
+  has it as a company on the main board: the list holds every change of those,
+  and a company that pays no dividend can be missing for years (17 of the 112
+  stocks graded by 26 Dec 2026, among them PAYTM and SUZLON). A fund, a
+  small-company (SME) stock, a trust or a stock in no listing gets no grade: NSE
+  keeps funds and small companies in lists of their own. With no listing to
+  read, such a stock waits. **Example:** a fund at ₹1,000, a 10:1 split, ₹102:
+  no grade, where the raw closes read −89.8%.
+- **No grade, and no price read** (`no_basis` in the lane's counts, outside the
+  job's shortfall): a demerger, a rights issue or another change no ratio
+  converts; a bonus or split row that cannot be read; a new price basis only the
+  instrument registry records; a change ex on the call's day or on the next
+  session, because a close stored with a call names neither its session nor its
+  source. An alert, and the destination of a SWITCH, store no close: theirs is
+  read at grading and dated, so such a day is graded. Also a stock the list
+  never holds (above).
+- **Waits for a later night** (`skipped_unpriceable`): the list is unread; the
+  close is Yahoo's alone and a change went ex after it (Yahoo has already
+  adjusted it, NSE's raw close has not); the only close is from before the call.
+- A SWITCH whose destination has no basis keeps its own grade, with
+  `switch_excess_pct` empty. A switch pair needs both stocks.
+- `WRONG_GRADES` ([store.py](../core/audit/store.py)) names three shelf grades
+  written across a bonus or split before the lanes converted. The file keeps
+  them; `load_all`, which every report reads, leaves them out.
+
+The IPO lane is not converted: it reads raw closes, like the IPO history it is
+compared with (BACKLOG B-363).
+
 The IPO lane ([grade_ipo_lane](../core/audit/outcomes.py)) grades the P3 IPO
 verdicts under `is_ipo_correct`, a separate rule from the advice vocabulary.
 Its entry price is the **issue price**, not a market close, and its horizons
@@ -3384,11 +3641,11 @@ met, and a displayed hit-rate would be that surface.
 On a listing day a download holds one bar, and the close fetcher reads it
 like any other. So the listing-day row, the one per issue that can carry a
 mark, gets its close. A row that gets no close is not written, so the next
-nightly run retries it. **Known limit (planned for SA-012):** the audit prices
-every row through `close_on`, which returns the close without its bar's date.
-When a provider lags, a close carried forward from an earlier bar is stored as
-the session's. No bar precedes a listing, so the listing-day row is not
-exposed.
+nightly run retries it. **Known limit (planned for SA-012):** the audit gets
+each close with its bar's date and uses the date only for the price basis
+above. When a provider lags, a close carried forward from an earlier bar since
+the call is stored as the session's. No bar precedes a listing, so the
+listing-day row is not exposed.
 
 **Example:** stock +5%, benchmark +8% means excess **−3 percentage points**.
 HOLD is incorrect under that relative-return rule despite a positive stock
@@ -3863,6 +4120,24 @@ or more. The weekly run, in order:
    one included; answers go to `bare_judgements.jsonl`, and the run's summary
    says how many were asked (`bare_judge`). Both are graded in section 7,
    "Every deep dive graded".
+   **The second run** (`core/discovery/second_run.py`, PR-025 step 1) comes
+   last, after the paper reviews: some dives' analyses are asked again on the
+   identical data bundle, one analyst and one aggregator call each, and both
+   answers go to `second_runs.jsonl` (reference `second:<dive date>|<symbol>`:
+   conviction, verdict, the model's own verdict, and whether the shelf would
+   take it). A dive the decision gate abstained on is not repeated; the rest
+   are drawn by their reference, not their rank. The second answer passes the
+   same decision gate as a run's, and an unreadable or empty one is a failure,
+   not a NEUTRAL. At most
+   `discovery.second_run_max_per_week` (20) in any 7 days, a failed one
+   included, no new one after `second_run_max_minutes` (20), and none from
+   `second_run_days` (14) after the first. Nothing reads the second answer: it
+   writes no score history, analysis log, gate record or verdict-shadow row,
+   and a failed repeat leaves the first answer standing and is counted. The
+   finding (`summarise`, written before any answer): under 30 pairs, too few to
+   judge; a second-run rule is not needed when the verdict differs for under 5%
+   of pairs and the conviction by under 0.05 on average, and the shelf's answer
+   also differs for under 5% of pairs.
    A managed stock takes no dive unless the autopilot sold it. A stock the
    autopilot sold leaves the managed list once no portfolio holds it and no
    user's own watchlist lists it (section 6); one that stays managed, an
@@ -4025,7 +4300,8 @@ and the two reports below read one view of it instead:
   by the weekday 19:00 bhavcopy job and the Saturday run. A failed read keeps the
   cache. No list, one that starts after the first session read, or one read before
   the read's last session is named once as `corporate_actions: ...`. The holding
-  sync also reads it, when NSE does not answer for a held stock (section 6).
+  sync also reads it, when NSE does not answer for a held stock, and the screens and
+  a hand sale do between two syncs (section 6).
 
 The stored files are never changed. On 27 Nov 2026 the view moved 5 of the 60
 candidates (MBAPL from rank 1,065 to 5, KRISHANA 1,088 to 10, ANANDRATHI,

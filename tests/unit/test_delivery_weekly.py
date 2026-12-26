@@ -7,6 +7,7 @@ import pytest
 import core.delivery.brief as brief_mod
 import core.delivery.weekly as wk
 from backend.shared.schemas.portfolio import AdviceRecord, Holding
+from core.intelligence.rl.workflows.daily_review import SessionClose
 from core.portfolio.store import PortfolioStore
 
 
@@ -42,7 +43,9 @@ def _store(tmp_path):
 
 
 def _closes():
-    return {"WINCO": 130.0, "LAGCO": 80.0}
+    day = date(2026, 7, 3)
+    return {"WINCO": SessionClose(130.0, day, "bhavcopy"),
+            "LAGCO": SessionClose(80.0, day, "bhavcopy")}
 
 
 def test_build_weekly_sections(tmp_path, monkeypatch):

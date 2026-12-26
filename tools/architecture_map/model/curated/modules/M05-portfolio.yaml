@@ -72,8 +72,10 @@ submodules:
           stop_breach ............... unrealised P/L ≤ −stop%;
           | stop = 3 × ATR(20), clamped: large cap 8–12%, mid 12–18%, small 15–22%
           | (unknown size counts as mid; a conservative profile tightens one step)
-          case_broken (evidence rule, after 10 sessions) .. a material negative filing,
-          | a fresh actionable SELL analysis, or the close at the invalidation price
+          case_broken (evidence rule, after 10 sessions) .. a material negative disclosure, or
+          | such an NSE filing whose own words name a thing to sell on (sale_kinds, M7)
+          | (one filed during the wait is kept for it), a fresh actionable SELL
+          | analysis, or the close at the invalidation price
           or thesis_break (legacy rule) .. the thesis reviewer says "not intact" and
           | the forecast path is falling
           shock_reforecast .......... a recent shock re-forecast + falling path
@@ -81,7 +83,7 @@ submodules:
           trailing_stop_breach ...... was up ≥ 10%, then fell ≥ stop% from its peak
           ! yes ─► verdict EXIT
         > ? else TRIM if P/L ≥ +25% and
-          confidence has fallen by ≥ 0.05, or
+          the rows ahead were cut by ≥ 0.05 on average since issued, or
           reversion prior ≥ 0.20
           ! yes ─► verdict TRIM
         > ? else ADD if all of
@@ -95,12 +97,16 @@ submodules:
           ! yes ─► verdict ADD
         > ! else HOLD
       After the verdict, before it is recorded
-        EXIT + a stronger shelf idea in an underweight sector (conviction gap ≥ 0.15,
-        | gate passes) ─► SWITCH (sell this one, buy that one)
+        EXIT + an idea in an underweight sector whose analysis score is ≥ 0.15 above the
+        | holding's own (gate passes) ─► SWITCH (sell this one, buy that one)
+        no usable analysis of the holding ─► no SWITCH; the sale goes to cash
+        TRIM already sold for a reason that has not gone away since ─► HOLD
+        | (ALREADY_TRIMMED)
         TRIM in months 10–12 with the thesis intact ─► HOLD (WAIT_FOR_LTCG)
         This tax softening never applies to an EXIT.
         notes: EARNINGS_GAP_PROTECTION, POSITION_LARGE (>10%),
-        | SECTOR_CONCENTRATION_HIGH (>30%), ENVELOPE_AFTER_CLOSE
+        | SECTOR_CONCENTRATION_HIGH (>30%), ENVELOPE_AFTER_CLOSE, FORECAST_BASIS (shares
+        | changed since the forecast with no ratio: its path counts as FLAT)
       Precedence: EXIT > TRIM > ADD > HOLD
   - id: M5.3
     name: Autopilot
@@ -115,7 +121,8 @@ submodules:
     logic: |
       execute_advice(advice, closes, session D)      every trade is booked at D's close
         fixed order
-          1 SELLS: EXIT (all), SWITCH sell leg (all), TRIM (25%), in symbol order
+          1 SELLS: EXIT (all), SWITCH sell leg (all), TRIM (25%), in symbol order;
+          | one TRIM until a review finds no reason to trim (Holding.trimmed_on)
           > 2 BUYS: SWITCH buy legs, then ADDs (25% of the holding's value) by confidence;
           | ADD cooldown: 5 sessions between two buys of one stock
           > 3 idle-cash deployment, if it is on for this portfolio (M5.4)
@@ -124,6 +131,7 @@ submodules:
           | cash floor
           NSE surveillance: listed active, no ASM or GSM stage
         > ? a new position (SWITCH buy leg, idle-cash buy) must also pass
+          market regime recorded for D, and not MACRO_CRISIS
           price inside its idea's entry band, both in today's rupees
           | (a bonus or split since the dive divides the band; not known ─► no buy)
           identity resolved; close dated D (enforce)
@@ -270,14 +278,20 @@ submodules:
     logic: |
       corporate actions (daily, before any advice)
         ? the kind of action
-          bonus or split ─► adj_avg_price and adj_qty; the raw quantity and price never
-          | change
-          dividend ─► cash credit, recorded on the holding
+          bonus or split ─► adj_avg_price and adj_qty, for the shares bought before the
+          | ex-date (Holding.lots); the raw quantity and price never change
+          dividend ─► cash credit on those shares, recorded on the holding
           unreadable ─► never applied (the gap is recorded)
         why: without it, a 1:1 bonus reads as a −50% crash and fires a false EXIT
         ?! NSE does not answer for a stock ─► its list for the whole market, asked now,
-        | then the one stored on or after the review session
+        | then the one stored on or after the review session; it answers only for a stock
+        | it names, and it holds no fund (the index units) and no small-company stock
           neither answers ─► nothing is done with that position today
+        ?! an action went ex and the sync has not run yet ─► the screens, the Sunday review
+        | and a hand sale count the shares as the close they use counts them
+          a screen or the Sunday review ─► on a copy; nothing is written
+          a hand sale ─► books the action first, then sells
+            ?! no list can be read ─► refused, nothing written
       reconcile (daily): cash chain continuity, final cash, per-stock quantity vs ledger
         drift ─► error log + alert; never auto-repaired (a human decides)
       identity reconcile (operator CLI): plan (read-only) ─► apply --approve <digest>

@@ -1,15 +1,17 @@
-# FIX-079 resume (autopilot 1226-1425-p6, 26 Dec 2026)
+# FIX-079 resume (autopilot 1227-0113-p26, 27 Dec 2026)
 
-**State:** built. `story/FIX-079` at `8dde0da8`, not pushed, nothing uncommitted; FIX-078's `72c783b7` (with FIX-075 to 077 and main) is in it. Map, both pages, tests,
-proof and the eight guards pass on it ([receipt](FIX-079.md), "Session 4"). **Owed: the full suite, then the fresh review.**
-
-**Decided:** shares are counted on the day of the close in use, from the first purchase on. The screen gets a copy; the sale books under the lock. A stock the whole
-market's list neither names nor would hold (a fund, an SME stock) is asked for by itself. No answer for a position: shown as stored, its hand sale refused (503). Left: B-380.
+**State:** built, and reviewed by a fresh session: accepted at `e94f78a2` if the full suite passes on it ([review](FIX-079-review.md)). `story/FIX-079` is at `e94f78a2`
+(FIX-078 and main in it), local, not pushed, nothing uncommitted. The suite runs in its clean copy since 01:57 IST.
 
 **Next, in order:**
-1. From 20:30 IST, after the suites of FIX-075 to 078 and with all four accepted or unchanged, checkout on `main`: `autopilot.sh suite start 8dde0da8`; put the `waits_for_run`
-   it prints in this story's STATE row. If a review changes one of them, or main's code moved, merge that in first, then `bash analysis_data/fix079/after.sh` again (on
-   this box; set its proof base to FIX-078's new commit).
-2. On a pass: status `review_required`; a **fresh** session reviews from `REVIEW.md` the diff `git diff 72c783b7..story/FIX-079`.
+1. `autopilot.sh suite result e94f78a2` (3: still running). Remove `waits_for_run` from this story's STATE row first.
+2. Exit 0: `git merge --no-ff story/FIX-079` into `main`. If main's code moved since (`git diff --name-only e94f78a2...main -- ':(exclude,glob)docs/**' ':(exclude,glob)*.md'`
+   lists a file), merge main into the branch and run a new suite instead.
+3. Records: story `done` with the revision; the watch `FIX-079-W1` (the review's last section) into STATE and `config/milestones.yaml`; the testing guide's row 07-AK stays as it is;
+   `archive_done_tasks.py`; this file deleted. `analysis_data/fix079/rev/rec078.py` did the same for FIX-078.
+4. Anything but a pass: read the output it names. A change is a new commit, a new suite and a look by a session that did not make it.
+5. Then main into `story/FIX-080`, and its fresh review.
 
-**Failing tests:** none. **On acceptance:** a watch `FIX-079-W1`: on the first ex-date of a held bonus or split, the screen after 15:30 shows the new count.
+**Decided:** the sale is refused when no list answers; the screen shows a copy. Left out: FIX-094 (a very old purchase date), B-364, B-365, B-380.
+
+**Failing tests:** none known.

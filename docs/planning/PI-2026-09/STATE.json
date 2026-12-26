@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "FIX-079",
-  "next_task": "FIX-079",
-  "next_phase": "FIX-078 is on main. FIX-079's fresh review was cut off with no verdict: read `git diff 0adb5c06...story/FIX-079` again (leads: evidence/FIX-079-review.md), main into 079, own tests, proof, guards, suite. The same in turn for 080, 081, 082, 092, 083 to 087; 088 suite only (HANDOFF). Then 089, 090, 093 (by 2 Jan 12:30), 091, 024, 021, 026, 023, 022, SA-028. c7cda08: CI, deploy unread. PAPER-3: 27 Dec 07:30.",
+  "active_task": "FIX-093",
+  "next_task": "FIX-093",
+  "next_phase": "FIX-079's suite runs on e94f78a2; nothing can be tested until it ends. NOW: build FIX-093 meanwhile (live by Sat 2 Jan 12:30; from main, on story/FIX-093): read and write first, test after. When `suite result e94f78a2` exits 0: merge FIX-079 and record it (its resume file). Then main into 080 and its fresh review, own tests, proof, guards, suite; the same in turn for 081, 082, 092, 083 to 087; 088 suite only (HANDOFF). Then 089, 090, 094, 091, 024, 021, 026, 023, 022, SA-028. PAPER-3: 27 Dec 07:30.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-078-W1", "story": "FIX-078", "due_ist": "after the deploy carrying 6be0284f; first look Fri 15 Jan 2027, deadline Wed 31 Mar 2027", "status": "pending", "check": "Read-only, counts only: the decision gate's rows at stage price_basis, the advice rows with FORECAST_BASIS, and the feedback entries of stocks with a bonus or split since their forecast. Pass: every such entry's predicted close is the stored one divided by the ratio; each gated day names a change in NSE's list or an NSE that did not answer; under 5% of review-days are gated for an unread list. No bonus or split by the deadline: close on the tests. Fail: a FIX card.", "trigger": "The first continue after 15 Jan 2027, or earlier at the first bonus or split of a stock with a forecast.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-078-review.md (Production verification) and STATE/HANDOFF"},
@@ -6770,11 +6770,12 @@
       "priority": "P1",
       "scope": "planned",
       "status": "in_progress",
+      "waits_for_run": {"done_file": "/home/coder/project/autopilot/runs/suite/e94f78a2e7e57d995e2416feac799076ea9ebb30.done", "look_at": "2026-12-27 03:42"},
       "origin": "B-314 finding 6; the owner's inbox, 25 Dec 2026 (autopilot 1225-1152-p1).",
       "depends_on": [],
       "review_lane": "decision path: money credited by a hand sale; fresh-session review",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-079.md",
-      "review_receipt": null,
+      "review_receipt": "docs/planning/PI-2026-09/evidence/FIX-079-review.md",
       "reviewed_revision": null,
       "production_verification": {
         "status": "not_started",
@@ -7025,6 +7026,27 @@
       "origin": "Read in production with FIX-070-W1 (autopilot 1226-1749-p13, 26 Dec 2026), medium on the decision path.",
       "depends_on": [],
       "review_lane": "decision path: which stocks may be bought; fresh-session review",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "FIX-094",
+      "title": "A very old or mistyped purchase date can be sold by hand, and hides no bonus",
+      "story": "docs/planning/PI-2026-09/stories/FIX-094.md",
+      "sprint": "routed",
+      "points": 1,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "FIX-079's fresh review, finding 1 (autopilot 1227-0113-p26, 27 Dec 2026), medium on the decision path.",
+      "depends_on": ["FIX-079"],
+      "review_lane": "decision path: money credited by a hand sale; fresh-session review",
       "implementation_receipt": null,
       "review_receipt": null,
       "reviewed_revision": null,
@@ -7558,6 +7580,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-27", "event": "Autopilot 1227-0113-p26 (Opus 5.6): FIX-079's fresh review ended: accepted at e94f78a2 if the full suite passes on it (started 01:57). One medium finding: a purchase from before about 1994 or a mistyped year blocks its hand sale (FIX-094)."},
     {"date": "2026-12-27", "event": "Autopilot 1227-0113-p26 (Opus 5.6): FIX-078 accepted: the full suite passed on 0adb5c06 (11,819 and 62), merged as 6be0284f. Watch FIX-078-W1. c7cda08 (FIX-075 to 077): CI green, live since 27 Dec."},
     {"date": "2026-12-27", "event": "Autopilot 1227-0021-p24 (Opus 5.6): FIX-078's fresh review ended: accepted at 0adb5c06 if the full suite passes on it (started 01:05). 37 of 37 planted faults caught; proven; one low finding added to B-366."},
     {"date": "2026-12-27", "event": "Autopilot 1227-0107-p25 (Opus 5.6): FIX-079's fresh review read the code and its tests, found no fault that blocks it, ran nothing (FIX-078's suite held the box) and stopped at the context budget with no verdict. Six leads: evidence/FIX-079-review.md."},

@@ -13,12 +13,14 @@ from datetime import date, timedelta
 import pytest
 
 from backend.shared.schemas.portfolio import AppliedCorpAction, Holding, Portfolio
+from core.config import settings
 from core.portfolio import autopilot as ap
 from core.portfolio import corp_actions as ca
 from core.portfolio import costs, parking
 from core.portfolio import identity_reconcile as ir
 from core.portfolio.reconcile import reconcile
 from core.portfolio.store import PortfolioStore, import_csv
+from tests.unit.test_corp_actions_unread_fix075 import _answers, _Dated, _stored
 from tests.unit.test_portfolio_api import client  # noqa: F401 - a fixture
 
 TODAY = date(2026, 9, 10)
@@ -304,6 +306,55 @@ def test_a_row_the_sync_cannot_read_is_named_for_an_older_lot(store):
     assert "2026-08-01" in gaps["ACME"][0]
     _is(_held(store), shares=20, cost=16_000.0)
 
+
+# == NSE does not answer for the stock (FIX-075) ==================================================
+
+LAST_YEAR = dict(BONUS, symbol="ACME", exDate="01-Aug-2025")
+# The whole market's list has a row in any two months, and names ACME by its yearly meeting.
+MARKET = [{"symbol": "ZZZ", "subject": "Dividend - Rs 2 Per Share", "exDate": "15-May-2026"},
+          {"symbol": "ACME", "subject": "Annual General Meeting", "exDate": "12-Aug-2026"}]
+
+
+def _merged_with_a_lot_of_last_year(store) -> None:
+    """10 bought on 1 Sep 2026 at 600, then 10 of 1 Jun 2025 at 1,000: before last year's bonus."""
+    store.add_holding(_lot("2026-09-01", 10, 600.0))
+    store.add_holding(_lot("2025-06-01", 10, 1000.0))
+
+
+def test_the_whole_markets_list_is_asked_from_the_oldest_lots_day(store, monkeypatch):
+    """The bonus went ex 13 months ago: more than the year that is always asked for, and before the
+    holding's own buy date, but after the older lot's. 10 + 20 = 30 shares, as when NSE answers."""
+    _merged_with_a_lot_of_last_year(store)
+    _answers(monkeypatch, kind=_Dated, market=[*MARKET, LAST_YEAR])
+    out = ca.sync_corp_actions(store, TODAY)
+    assert (out["applied"], out["unread"]) == (1, {})
+    _is(_held(store), shares=30, cost=16_000.0)
+
+
+@pytest.mark.parametrize("starts, unread", [("2025-06-02", True), ("2025-06-01", False)])
+def test_a_stored_list_answers_only_if_it_starts_by_the_oldest_lots_day(
+        store, monkeypatch, tmp_path, starts, unread):
+    """No list can be read now. The stored one names ACME and shows no bonus, but one that starts
+    after the older lot was bought cannot say that none went ex: the holding waits."""
+    monkeypatch.setattr(settings, "DISCOVERY_DATA_DIR", str(tmp_path))
+    _merged_with_a_lot_of_last_year(store)
+    _answers(monkeypatch)
+    _stored(MARKET, first=starts, to=TODAY.isoformat(), read=TODAY.isoformat())
+    assert list(ca.sync_corp_actions(store, TODAY)["unread"]) == (["ACME"] if unread else [])
+    _is(_held(store), shares=20, cost=16_000.0)
+
+
+def test_a_buy_date_that_is_no_plain_day_holds_that_holding_alone(store):
+    """A buy date with a time beside it, as a CSV row can bring one, is not read as a day anywhere
+    in the review. The sync names that holding and goes on: the other one gets its bonus."""
+    store.add_holding(_lot("2026-06-01T09:15:00", 10, 1000.0, symbol="ODD"))
+    store.add_holding(_lot("2026-06-01", 10, 1000.0))
+    out = _sync(store, BONUS)
+    assert list(out["unread"]) == ["ODD"] and "buy date" in out["unread"]["ODD"]
+    assert {h.symbol: h.adj_qty for h in store.load().holdings} == {"ODD": 10, "ACME": 20}
+
+
+# == Older files and successors ==================================================================
 
 def test_a_holding_saved_before_lots_were_kept_reads_as_bought_on_one_day():
     old = _lot("2026-06-01", 10, 1000.0).model_dump()

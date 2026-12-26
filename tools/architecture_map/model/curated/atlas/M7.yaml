@@ -19,7 +19,7 @@ chapters:
         - "Nothing in the store holds a user. The same record serves every account."
     check:
       - q: Can an event sell a holding?
-        a: Yes, but only a high-materiality negative NSE event of the last 5 sessions, once the stock has been held 10 sessions, with the evidence rule on. For an announcement the label is not enough: NSE's own words must name a thing to sell on, such as the auditor or the chief executive leaving, a rating cut or 2% of the company sold. One published in the days after the buy is kept until then. News never sells.
+        a: Yes, but only a high-materiality negative NSE event of the last 5 sessions, once the stock has been held 10 sessions, with the evidence rule on. For an announcement the label is not enough; NSE's own words must also name a thing to sell on, such as the auditor or the chief executive leaving, a rating cut or 2% of the company sold. One published in the days after the buy is kept until then. News never sells.
         source: "core/portfolio/advisor.py::case_broken_reasons · core/events/sale_kinds.py::sale_kind · advisor.exit_rule"
       - q: Does the feed run on a weekend or an NSE holiday?
         a: No. On a day that is not an NSE trading day the job is skipped. Monday's run reaches Friday's filings by the 7-day window, but news only looks back a day.

@@ -39,7 +39,8 @@ from datetime import date, datetime, timezone
 from backend.shared.schemas.portfolio import (AppliedCorpAction, Holding, Portfolio,
                                               TransactionRecord)
 from core.portfolio.store import PortfolioStore
-from services.data.fetchers.corporate_action_list import actions_between, known_actions
+from services.data.fetchers.corporate_action_list import (actions_between, known_actions,
+                                                           known_rows_of)
 from services.data.fetchers.corporate_events import read_corp_actions
 
 logger = logging.getLogger(__name__)
@@ -432,10 +433,12 @@ def book_actions(portfolio: Portfolio, holding: Holding, actions: list[AppliedCo
 
 
 def _bought_on(holding: Holding) -> date | None:
-    """None for a buy date that is no date: a file import takes any text. The
-    sync names such a holding every day; no action can be placed against it."""
+    """The day the first of its shares were bought, whichever purchase brought
+    them (FIX-077). None for a buy date that is no date: a file import takes any
+    text. The sync names such a holding every day; no action can be placed
+    against it."""
     try:
-        return date.fromisoformat(holding.buy_date)
+        return date.fromisoformat(holding.first_bought)
     except ValueError:
         return None
 
@@ -447,14 +450,35 @@ def _rows_by_code(rows) -> dict[str, list[dict]]:
     return by_code
 
 
-def known_rows(held: list[Holding], on: date) -> tuple[dict[str, list[dict]] | None, str]:
-    """FIX-079: ({NSE code: its rows}, "") from a list that answers for `held`
-    from their buys to `on`, or (None, why)."""
-    bought = [d for d in map(_bought_on, held) if d is not None]
+def known_rows(held: list[Holding], on: date) -> tuple[dict[str, list[dict]], dict[str, str]]:
+    """FIX-079: ({NSE code: its rows} from their buys to `on`, {symbol: why} of
+    each of `held` that no list answers for).
+
+    A company on NSE's main board with no row in the whole market's list had no
+    action (FIX-076's rule). A fund or a small company (SME) is never in that
+    list, so NSE is asked for the stock itself: its own list has a fund's splits."""
+    from backend.shared.data.fetchers.symbol_resolver import nse_symbol
+    from core.audit.price_basis import _always_listed
+    from services.data.fetchers.bhavcopy import load_listing
+    bought = {h.symbol: day for h in held if (day := _bought_on(h)) is not None}
     if not bought:
-        return {}, ""
-    listed, why = known_actions(min(bought), on)
-    return (_rows_by_code(listed.rows), "") if listed is not None else (None, why)
+        return {}, {}
+    listed, why = known_actions(min(bought.values()), on)
+    if listed is None:
+        return {}, dict.fromkeys(bought, why)
+    by_code = _rows_by_code(listed.rows)
+    unnamed = {s: code for s in bought if (code := nse_symbol(s, on)) not in by_code}
+    listing = (load_listing() or {}) if unnamed else {}
+    unread: dict[str, str] = {}
+    for symbol, code in unnamed.items():
+        if _always_listed(code, listing):
+            continue
+        rows, why = known_rows_of(code, on)
+        if rows is None:
+            unread[symbol] = why
+        else:
+            by_code[code] = rows
+    return by_code, unread
 
 
 def pending_actions(holding: Holding, by_code: dict[str, list[dict]],
@@ -479,17 +503,17 @@ def counted_at(portfolio: Portfolio,
     which each position of `days` ({symbol: the day of the close it is valued
     at}) has the shares, the average and the dividends of that day, though the
     sync has not booked them yet, and the DIV rows it will write. A close from
-    before an ex-date keeps the old count. When no list answers, the book as it
-    is stored. Writes nothing; never raises."""
+    before an ex-date keeps the old count. A position no list answers for is as
+    it is stored. Writes nothing; never raises."""
     from core.portfolio.parking import positions
     try:
         held = [h for h in positions(portfolio) if h.symbol in days]
         if not held:
             return portfolio, []
-        by_code, why = known_rows(held, max(days[h.symbol] for h in held))
-        if by_code is None:
-            logger.warning("[corp_actions] shares are shown as stored: %s", why)
-            return portfolio, []
+        by_code, unread = known_rows(held, max(days[h.symbol] for h in held))
+        if unread:
+            logger.warning("[corp_actions] shares are shown as stored for %s: %s",
+                           ", ".join(sorted(unread)), "; ".join(sorted(set(unread.values()))))
         book, rows = portfolio.model_copy(deep=True), []
         for holding in positions(book):
             on = days.get(holding.symbol)

@@ -2489,8 +2489,13 @@ per share. The raw quantity and buy price never change.
   asked once for the whole market, whoever else is waiting, and a failed ask stands
   for 60 seconds. The 19:00 job stores the day's list, so NSE is asked in the ex-date's
   trading hours and from 15:30 to 19:00. A screen waits 4 seconds for it, then shows
-  the stored count; the read goes on for the next open. **With no list a hand sale is
-  refused** (503, nothing written, "try again in a few minutes"): half the money could
+  the stored count; the read goes on for the next open. That list never holds a fund or
+  an SME stock, so when it does not name one, NSE is asked for that stock's own list,
+  once a day (`known_rows_of`); a main-board company it does not name had no action
+  (NSE's stored listing says which it is). **Example:** 100 units of a gold fund at
+  ₹1,000 split 10 for 1 and close at ₹102: 1,000 units, 2% up, not 89.8% down. A
+  position no list answers for keeps its stored count and the others are still counted.
+  **With no list a hand sale is refused** (503, nothing written, "try again in a few minutes"): half the money could
   be lost for good, and waiting loses nothing. It is not refused when no price was
   found, since the sale is then at cost, the same rupees on either count, nor for a
   holding whose buy date is no date, which no list can settle.

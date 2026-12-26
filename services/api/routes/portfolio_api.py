@@ -498,7 +498,7 @@ async def delete_holding(
     if p.cash_deployable is not None:
         # Price BEFORE the lock (network call) — the critical section below
         # stays milliseconds wide (AUD-001/007).
-        quote, by_code = None, None
+        quote, by_code = None, {}
         try:
             quote, asked = await asyncio.to_thread(session_close, h.symbol, date.today())
         except Exception as exc:
@@ -509,9 +509,10 @@ async def delete_holding(
             # nobody can say whether there is one, half the money could be lost for
             # good, and waiting loses nothing. (At cost, both counts are worth the same.)
             priced_on = quote.bar_date or asked
-            by_code, why = await asyncio.to_thread(corp_actions.known_rows, [h], priced_on)
-            if by_code is None:
-                logger.warning("[portfolio_api] hand sale of %s refused: %s", h.symbol, why)
+            by_code, unread = await asyncio.to_thread(corp_actions.known_rows, [h], priced_on)
+            if h.symbol in unread:
+                logger.warning("[portfolio_api] hand sale of %s refused: %s", h.symbol,
+                               unread[h.symbol])
                 raise HTTPException(status_code=503, detail=(
                     f"{h.symbol} was not removed: NSE's list of bonuses, splits and dividends "
                     "could not be read, so the number of shares to sell is not known. Try again "

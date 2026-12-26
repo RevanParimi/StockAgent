@@ -1831,7 +1831,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 1121,
+   "lines": 1124,
    "owner": "M5.2",
    "path": "core/portfolio/advisor.py"
   },
@@ -1984,6 +1984,7 @@
   {
    "imports": [
     "core/audit/rules.py",
+    "core/config/settings/__init__.py",
     "core/discovery/candidates.py",
     "core/discovery/shelf.py",
     "core/events/store.py",
@@ -1998,7 +1999,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 1313,
+   "lines": 1332,
    "owner": "M5.5",
    "path": "core/portfolio/exit_shadow.py"
   },
@@ -8389,7 +8390,7 @@
           },
           {
            "children": [],
-           "text": "case_broken (evidence rule, after 10 sessions) .. a material negative filing,\na fresh actionable SELL analysis, or the close at the invalidation price"
+           "text": "case_broken (evidence rule, after 10 sessions) .. a material negative filing\n(one filed during the wait is kept for it), a fresh actionable SELL\nanalysis, or the close at the invalidation price"
           },
           {
            "children": [],
@@ -12498,7 +12499,7 @@
   ]
  },
  "stamp": {
-  "commit": "67f7e09cbc926ab4da6c9f6561d76d9651aabae1",
+  "commit": "ec92a435a6f576623e7c01b635e877ab3de8aa40",
   "uncommitted_code": false
  },
  "stores": [

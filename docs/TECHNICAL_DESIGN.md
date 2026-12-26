@@ -4225,24 +4225,47 @@ host and nothing else of its address. The run logs one warning with both, the
 weekly cycle's `insider_trades` line carries them, and the reason the signal
 is left out names the counts, e.g. "341 of 567 filings unread (341 refused)".
 
-**Promoter pledge.** For each of the 120 shortlisted stocks, NSE's pledge data
-gives the promoter shares pledged as a % of the promoter holding, at the
-latest quarter filed. More than `discovery.max_promoter_pledge_pct` (25%)
-rejects the stock (`promoter_pledge_high`): when the price falls, a lender
-can sell pledged shares. A stock NSE has no row for, or more than one (the
-rows name the company, not the symbol), or whose call failed, is kept and
-recorded as `promoter_pledge:<SYMBOL>`. So is a stock whose row is for a
-quarter that ended more than 200 days before the screen's latest session.
-A quarter's pattern is due within 21 days of its end, so the latest due
-quarter is at most about 112 days old, and 200 days allows one late quarter.
-On 23 Oct a row for 30 Jun (115 days) is used and one for 31 Mar (206 days)
-is not. With `discovery.pledge_guard` off or no NSE client, the screen
-records the one check `promoter_pledge`. On 22 Oct NSE's list had 1,558
-companies and 181 above 25%; A2Z Infra's promoters had pledged 99.68% of
-their shares, Maruti's 0%. On 23 Oct, 93 of the 1,558 rows were for a
-quarter before 30 Sep 2026, and 79 were more than 200 days old (10 from
-before 2015). 35 of those 79 showed more than 25% pledged; such a stock is
-kept as unknown, not rejected.
+**Promoter pledge.** A stock whose promoters have pledged more than
+`discovery.max_promoter_pledge_pct` (25%) of their shares is rejected
+(`promoter_pledge_high`): when the price falls, a lender can sell pledged
+shares. For each of the 120 shortlisted stocks three places answer, in this
+order ([pledges.py](../core/discovery/pledges.py)):
+
+1. **NSE's pledge table**: the promoter shares pledged as a % of the promoter
+   holding, at the latest quarter filed. More than one row is not used, since
+   the rows name the company, not the symbol.
+2. **The company's latest shareholding filing** at NSE, for a stock the table
+   does not answer. The filing gives the same figure for the promoters as a
+   whole; one that says no promoter share is pledged is 0%. Shares under a
+   non-disposal undertaking or another encumbrance are not counted. A filing
+   already read is not fetched again, and after five stocks in a row that NSE
+   does not answer for, no more are asked.
+3. **The last read kept** in `data/discovery/pledges.json`.
+
+A read counts while its quarter (or the filing's own day) ended at most 200
+days before the screen's latest session, and of two reads the later quarter
+counts, whichever place it came from. A quarter's pattern is due within 21 days
+of its end, so the latest due quarter is at most about 112 days old, and 200
+days allows one late quarter. On 23 Oct a read for 30 Jun (115 days) is used
+and one for 31 Mar (206 days) is not. A stock no place answers for is kept and
+recorded as `promoter_pledge:<SYMBOL>`.
+
+Example: IndusInd Bank's filing for 30 Sep 2026 says 50,267,535 of its
+promoters' 117,516,010 shares are pledged, 42.78%: rejected. A2Z Infra's
+promoters had pledged 99.68%; Maruti's filing says none is.
+
+**An empty pledge table is a failed read.** On 24 and 26 Dec 2026 NSE answered
+every call with status 200 and no row, so a guard that asked only the table
+rejected nobody and nothing said so. A table with no row for any shortlisted
+stock is now recorded once, with what stood in for it: "pledge_table: NSE's
+pledge table gave no row for any of the 120 stocks: 117 judged on their latest
+shareholding filing, 0 on an earlier read, 3 not checked". When no stock could
+be judged, there was no price window, or `discovery.pledge_guard` is off, the
+screen records the one check `promoter_pledge`. With the guard on, either makes
+the weekly job `partial`, with the sentence in its note, and the watchdog's
+`discovery_pledge_table` invariant tells the owner as soon as the job ends: a
+table that stays empty once and again after 28 days, a screen that could check
+no stock every time.
 
 **Surveillance and suspension.** NSE's daily Surveillance Indicator report
 ([surveillance.py](../services/data/fetchers/surveillance.py);
@@ -4267,7 +4290,7 @@ A2Z Infra was under long-term ASM stage I, so it is rejected; Maruti was
 under no measure.
 
 **One check per dark source.** A per-symbol source (the report's listing,
-Yahoo's float, NSE's pledge rows) that answers for none of the stocks reaching
+Yahoo's float, the pledge reads) that answers for none of the stocks reaching
 the per-symbol gates is recorded once, as `surveillance`, `float_mcap` or
 `promoter_pledge`, not once per stock. The weekly run's summary lists such
 run-wide checks as `dark_checks`, and the scheduler's Discovery log line
@@ -4577,7 +4600,10 @@ its size. It changes nothing.
   that had no filing. A net purchase of ₹14,990 ranked 0.96 of 1, and no
   filing ranks 0.49.
 - A pledge row names the company, not its symbol, so the guard relies on
-  NSE's symbol filter.
+  NSE's symbol filter. A filing names its symbol, and one of another company
+  is not used.
+- A company with no shareholding filing under 200 days old and no pledge row
+  is not checked: MCX, which has no promoters, last filed one in 2018.
 
 ### IPO layers
 
@@ -5133,8 +5159,8 @@ told once and just ages out).
 own so the job never waits (`watchdog.degradation.after_job`): after each IPO
 refresh, the bid ladders, the captures, the sources and new kinds of warning;
 after the daily review, the IPO deep dive and the price sync, the sources; after
-the weekly discovery, whether the screen ranked on every signal. So a
-17:45 refresh that reads no ladder is told at about 17:46, while the issue's
+the weekly discovery, whether the screen ranked on every signal and whether
+NSE's pledge table answered. So a 17:45 refresh that reads no ladder is told at about 17:46, while the issue's
 bids are still open. That run tells only a new fault, or a new job, source or
 issue of one already told, and writes it into the same record, so 06:30 does not
 repeat it; a notice no channel took is not recorded, so a later run tells it.

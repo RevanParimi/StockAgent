@@ -360,7 +360,8 @@ invariants:
       screens a week apart, so its gate has passed every symbol since:
       surveillance is NSE's daily Surveillance Indicator report
       (nsearchives.nseindia.com/content/cm/REG1_IND<ddmmyy>.csv), float_mcap
-      is Yahoo Finance's floatShares, promoter_pledge is NSE's pledge data.
+      is Yahoo Finance's floatShares, promoter_pledge is NSE's pledge table and
+      shareholding filings.
       The screen file (data/discovery/screens/<date>_screen.json) lists the
       dark checks, and the scheduler's "Discovery" log line repeats them as
       dark_checks. Fetch the source by hand from the server; a changed file

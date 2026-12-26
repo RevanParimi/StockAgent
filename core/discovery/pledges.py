@@ -131,16 +131,24 @@ def _from_filing(nse, symbol: str, oldest: str, kept: dict | None) -> tuple[dict
 
 def _from_filings(symbols: list[str], oldest: str, kept: dict[str, dict]) -> dict[str, dict]:
     """The filings' reads for `symbols`. Stops after _MAX_FAILED_IN_A_ROW
-    stocks in a row that NSE did not answer. Never raises: an error keeps what
-    was read before it, and the week's screen goes on."""
+    stocks in a row that NSE did not answer. Never raises: a company whose
+    filing breaks the reader is left out and the others are still read."""
     out: dict[str, dict] = {}
     if not symbols:
         return out
-    nse, failed = None, 0
     try:
         nse = _make_nse()
+    except Exception as exc:
+        logger.warning("[discovery.pledges] no NSE client, no filing asked for: %s", exc)
+        return out
+    failed = 0
+    try:
         for symbol in symbols:
-            read, answered = _from_filing(nse, symbol, oldest, kept.get(symbol))
+            try:
+                read, answered = _from_filing(nse, symbol, oldest, kept.get(symbol))
+            except Exception as exc:
+                logger.warning("[discovery.pledges] %s: its filing cannot be read: %s", symbol, exc)
+                read, answered = None, True
             if read:
                 out[symbol] = read
             failed = 0 if answered else failed + 1
@@ -148,9 +156,6 @@ def _from_filings(symbols: list[str], oldest: str, kept: dict[str, dict]) -> dic
                 logger.warning("[discovery.pledges] NSE did not answer for %d stocks in a row: "
                                "no more filings asked for", failed)
                 break
-    except Exception as exc:
-        logger.warning("[discovery.pledges] reading the filings stopped after %d of %d: %s",
-                       len(out), len(symbols), exc)
     finally:
         _close_nse(nse)
     return out

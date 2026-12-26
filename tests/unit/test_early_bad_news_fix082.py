@@ -59,14 +59,15 @@ def _event(session: int, at: str = "14:10", **over) -> CompanyEvent:
     return CompanyEvent(**{**fields, **over})
 
 
-def _review(session: int, *events, holding: Holding | None = None):
+def _review(session: int, *events, holding: Holding | None = None, unread: str = ""):
     """(the evidence, the verdict) of the review of that session: a flat stock
-    under the evidence rule, so only the event can sell it."""
+    under the evidence rule, so only the event can sell it. `unread`: why that
+    day's bonuses and splits could not be read (FIX-075)."""
     holding = holding or _holding()
     evidence = xs.exit_evidence(holding, SESSION[session], events=events)
     signals = AdvisorSignals(symbol="AAA", sector="automobile", close=500.0, atr_stop_pct=12.0,
                              unrealised_pnl_pct=0.0, holding_age_days=14,
-                             forecast_gate="actionable")
+                             forecast_gate="actionable", actions_unread=unread)
     return evidence, decide(signals, holding, "balanced", exit_rule="evidence",
                             evidence=evidence)
 
@@ -119,6 +120,14 @@ def test_which_reviews_count_and_which_sell(session, at, counts):
 def test_a_missed_review_of_session_10_does_not_lose_the_news():
     """The first review that may act is then a later one, up to 5 closes on."""
     assert [_review(n, _event(1))[1].verdict for n in (11, 14, 15)] == ["EXIT", "EXIT", "HOLD"]
+
+
+def test_a_day_on_which_the_stock_is_left_alone_only_delays_the_sale():
+    """FIX-075 trades nothing while NSE's list of bonuses and splits is unread.
+    On session 10 that is a review that could not act: session 11 sells."""
+    evidence, advice = _review(10, _event(2), unread="NSE did not answer")
+    assert len(evidence.negative_events) == 1 and advice.verdict == "HOLD"
+    assert _review(11, _event(2))[1].verdict == "EXIT"
 
 
 # -- What must not change -----------------------------------------------------------------

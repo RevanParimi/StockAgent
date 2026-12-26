@@ -1,11 +1,10 @@
-# Current handoff - 2026-12-26 (FIX-082; from 20:30 FIX-075's suite, then its new review)
+# Current handoff - 2026-12-26 (FIX-092; from 20:30 FIX-075's suite, then its new review)
 
 ## Now
 
 - **Live: `1a59b52a`** (26 Dec 04:31, CI green), FIX-073, FIX-074 and PR-025 in it. `SA-037-W1`: that push deployed its last
   commit, so the watch paths work; left: a push of documents alone must deploy nothing.
-- **The next push is held until B-377 is fixed (do it first, before 20:30):** the gate reads `5242396d` and `6ce1c4fb`,
-  records that closed a watch, as fixes without a test. `autopilot.sh proof origin/main..HEAD` must say 0 not proven.
+- **B-377 is fixed** (agent-harness `46b4c7c`): `autopilot.sh proof origin/main..HEAD` says 0 not proven, so tonight's push can go.
 - **Watches, 25 Dec:** 32 passed today, 42 open. `FIX-014-W1`, `FIX-067-W1`, `SA-041-W1` passed 26 Dec.
   Filed: B-357 on.
 - **SA-041 is live:** `. ~/.ops_env; python scripts/ops/fetch_status.py` reads production's status.
@@ -22,7 +21,7 @@
   [079](evidence/FIX-079-resume.md) (`8dde0da8`, on 078; **the same**),
   [080](evidence/FIX-080-resume.md) (`fbaf6656`, on 079; **the same**; B-368),
   [081](evidence/FIX-081-resume.md) (`b57e236c`, on 080; **the same**),
-  [082](evidence/FIX-082-resume.md) (`8dea7525`),
+  [082](evidence/FIX-082-resume.md) (`7eeb8688`, on 081; **the same**),
   [083](evidence/FIX-083-resume.md) (`affa20f6`; B-371),
   [084](evidence/FIX-084-resume.md) (`855295ad`, on 075),
   [085](evidence/FIX-085-resume.md) (`df94d89a`; B-372),
@@ -30,8 +29,8 @@
   [087](evidence/FIX-087-resume.md) (`96504f4b`, on 079; B-374),
   [088](evidence/FIX-088-resume.md) (`b755d5af`, light),
   [089](evidence/FIX-089-resume.md) (`1c95d6ef`, light; B-375), [090](evidence/FIX-090-resume.md) (`6b433e89`).
-  **Owed, in that order:** 082 (**next**) to 090: take the one before in, then the same; a fresh review of each but 088, 089.
-  Then, to build: [FIX-091](stories/FIX-091.md), [FIX-092](stories/FIX-092.md) (a small promoter sale sells; likelier with FIX-082).
+  **Next: build [FIX-092](stories/FIX-092.md) on 082** (a filing's "high" label alone sells; both go live together). **Then** 083 to 090: take the one before in, then the same; a fresh review of each but 088, 089.
+  Then, to build: [FIX-091](stories/FIX-091.md).
   No page build beside a suite: one stopped the 02:25 push test (B-379). `pytest` here exits 1 with all
   passed: a local file ([076](evidence/FIX-076.md), "Session 6").
 - **PR-025 step 1 is in** (light; `8ae47ad9`; [receipt](evidence/PR-025-implementation.md)): for 14 days discovery asks up to 20

@@ -653,7 +653,7 @@ bonus and added to a holding bought after it: FIX-090 spreads the new shares ove
 Production: no holding was ever added by hand. **Fix:** let the sync say which purchase a late bonus reached (FIX-077's `lots`).
 **Trigger:** the first `manual add` or `csv import` row in a ledger.
 
-**B-377 · low · tooling (agent-harness `autopilot/proof.py`) · 26 Dec 2026 (the push of 26 Dec 01:12): a records commit that
+**B-377 · done 26 Dec 2026 (agent-harness `46b4c7c`: only for a subject that starts with "Records" or "docs") · low · tooling (agent-harness `autopilot/proof.py`) · 26 Dec 2026 (the push of 26 Dec 01:12): a records commit that
 names a fix holds every push.** "records: FIX-069 closed" removed a closed watch from `config/milestones.yaml`; the gate reads
 any subject with `FIX-n` near its start as a fix, and for a fix the dated registers count as product files. All 69 waiting
 commits, three money fixes among them, waited. **Fix:** a commit whose only product files are the dated registers is records,

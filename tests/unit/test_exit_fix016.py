@@ -1726,7 +1726,6 @@ def test_rr2_m1_a_registry_alias_reads_nses_list_under_nses_code(monkeypatch, al
     the sale wrong with 0. Grading asks NSE for the code the close is read under, once, and
     grades it; with the defect it asked for the alias, got nothing, and had no result for
     good."""
-    from core.portfolio import corp_actions
     from services.data.fetchers import corporate_events
     monkeypatch.setenv("INSTRUMENT_REGISTRY_PATH",
                        str(Path(__file__).resolve().parents[2] / "config" / "instruments.yaml"))
@@ -1738,7 +1737,7 @@ def test_rr2_m1_a_registry_alias_reads_nses_list_under_nses_code(monkeypatch, al
     market.actions[code] = [(ex, 5.0, _nse_row("split", ex))]
     quotes, actions = market.install(monkeypatch)
     reads = []
-    real_fetch = corp_actions.fetch_corp_actions
+    real_fetch = corporate_events.fetch_corp_actions
     real_read = corporate_events.read_corp_actions
     monkeypatch.setattr(corporate_events, "read_corp_actions",
                         lambda s: reads.append(s) or real_read(s))

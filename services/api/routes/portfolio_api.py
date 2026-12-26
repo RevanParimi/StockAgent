@@ -46,14 +46,14 @@ from core.config import settings
 from services.api.auth import get_current_user, require_owner
 from backend.sectors.registry import SectorRegistry
 from backend.shared.schemas.portfolio import Holding, TransactionRecord, WatchlistItem
-from core.portfolio import (books, buys_view, compare_view, costs, explain, parking, period_view,
-                            record_page, results)
+from core.portfolio import (books, buys_view, compare_view, corp_actions, costs, explain, parking,
+                            period_view, record_page, results, sizing)
 from core.portfolio.autopilot import make_txn_id
 from core.portfolio.identity_reconcile import applied_moves
 from core.portfolio.pipeline import run_post_review_pipeline
 from core.portfolio.pricing import PriceUnavailableError, close_on, session_close
 from core.portfolio.promotion import demote_symbol, is_valid_sector, promote_symbol
-from core.portfolio.store import PortfolioStore, import_csv
+from core.portfolio.store import PortfolioStore, bought_as, import_csv
 from core.intelligence.rl.workflows.daily_review import SessionClose
 from core.utils.atomic_io import atomic_write_text
 
@@ -283,26 +283,55 @@ def _marked_close(symbol: str, session: date):
     return quote
 
 
-async def _marked_holdings(held: list, session: date) -> list[dict]:
-    """Each holding as a dict with its last close at `session` (the close's own
-    date beside it) and its P&L % on the shares held; a holding with no price
-    has None for all three."""
-    gate = asyncio.Semaphore(_MARK_MAX_PARALLEL)
+# FIX-079: how long a screen waits for NSE's list of bonuses, splits and dividends. The read
+# goes on without it, so the next open has the answer.
+_ACTIONS_WAIT_S = 4.0
 
-    async def _mark(h):
-        last_close, last_close_date, pnl = None, None, None
+
+async def _marks(symbols: list[str], session: date) -> dict[str, SessionClose]:
+    """{symbol: its close at `session`}; a symbol with no price is left out."""
+    gate = asyncio.Semaphore(_MARK_MAX_PARALLEL)
+    quotes: dict[str, SessionClose] = {}
+
+    async def _mark(symbol: str) -> None:
         try:
             async with gate:
-                quote = await asyncio.to_thread(_marked_close, h.symbol, session)
-            last_close = quote.close
-            last_close_date = quote.bar_date.isoformat() if quote.bar_date else None
-            pnl = round(h.unrealised_pnl_pct(last_close), 2)
+                quotes[symbol] = await asyncio.to_thread(_marked_close, symbol, session)
         except Exception as exc:
-            logger.warning("[portfolio_api] mark failed for %s: %s", h.symbol, exc)
-        return {**h.model_dump(), "last_close": last_close,
-                "last_close_date": last_close_date, "pnl_pct": pnl}
+            logger.warning("[portfolio_api] mark failed for %s: %s", symbol, exc)
 
-    return list(await asyncio.gather(*(_mark(h) for h in held)))
+    await asyncio.gather(*(_mark(s) for s in symbols))
+    return quotes
+
+
+async def _counted(p, quotes: dict[str, SessionClose], session: date) -> tuple:
+    """FIX-079: (a copy of the book with each position's shares as its close
+    counts them, the dividend rows not booked yet). The book as it is stored
+    when no list answers in time. Writes nothing."""
+    days = {symbol: quote.bar_date or session for symbol, quote in quotes.items()}
+    try:
+        return await asyncio.wait_for(
+            asyncio.to_thread(corp_actions.counted_at, p, days), _ACTIONS_WAIT_S)
+    except asyncio.TimeoutError:
+        logger.warning("[portfolio_api] NSE's corporate actions took over %.0f s; shares are "
+                       "shown as stored", _ACTIONS_WAIT_S)
+        return p, []
+
+
+async def _marked_holdings(p, session: date) -> list[dict]:
+    """Each holding as a dict with its last close at `session` (the close's own
+    date beside it), its shares and average as that close counts them (FIX-079)
+    and its P&L % on them; a holding with no price has None for all three."""
+    quotes = await _marks([h.symbol for h in p.holdings], session)
+    counted, _due = await _counted(p, quotes, session)
+    rows = []
+    for h in counted.holdings:
+        quote = quotes.get(h.symbol)
+        rows.append({
+            **h.model_dump(), "last_close": quote.close if quote else None,
+            "last_close_date": quote.bar_date.isoformat() if quote and quote.bar_date else None,
+            "pnl_pct": round(h.unrealised_pnl_pct(quote.close), 2) if quote else None})
+    return rows
 
 
 @router.get("", summary="Portfolio with mark-to-market P&L")
@@ -316,7 +345,7 @@ async def get_portfolio(
     # final and a fetch for it missed, slept and fetched again (the 30 s load). The
     # bar's date is still shown beside the price (SA-051).
     session = market_session()["last_close_day"]
-    holdings = await _marked_holdings(p.holdings, session)
+    holdings = await _marked_holdings(p, session)
     return {
         "user_id": p.user_id,
         "risk_profile": p.risk_profile,
@@ -399,12 +428,14 @@ async def add_holding(
             txn = TransactionRecord(
                 txn_id=tid,
                 date=body.buy_date, ts=datetime.now(timezone.utc).isoformat(),
-                user_id=p.user_id, symbol=symbol, side="BUY", qty=body.qty,
-                price=price, value=value, cash_before=p.cash_deployable,
+                # FIX-077: in the holding's own shares, as holding_qty_after is.
+                user_id=p.user_id, symbol=symbol, side="BUY", qty=holding.adj_qty,
+                price=holding.adj_avg_price, value=value, cash_before=p.cash_deployable,
                 cash_after=p.cash_deployable,
                 holding_qty_after=next((h.adj_qty for h in p.holdings
                                         if h.symbol == symbol), body.qty),
-                source="manual", note="manual add (fresh capital)", costs=charges)
+                source="manual", note="manual add (fresh capital)" + bought_as(holding),
+                costs=charges)
             store.append_transaction(txn)
             store.save(p)
     promotion = _promote(store.user_id, symbol, sector, origin="held")
@@ -467,12 +498,25 @@ async def delete_holding(
     if p.cash_deployable is not None:
         # Price BEFORE the lock (network call) — the critical section below
         # stays milliseconds wide (AUD-001/007).
+        quote, by_code = None, {}
         try:
-            price = await asyncio.to_thread(close_on, h.symbol, date.today())
+            quote, asked = await asyncio.to_thread(session_close, h.symbol, date.today())
         except Exception as exc:
             logger.warning("[portfolio_api] sell price failed for %s, "
                            "falling back to adj_avg_price: %s", h.symbol, exc)
-            price = h.adj_avg_price
+        if quote is not None:
+            # FIX-079: a close from an ex-date on is a price of the new shares. When
+            # nobody can say whether there is one, half the money could be lost for
+            # good, and waiting loses nothing. (At cost, both counts are worth the same.)
+            priced_on = quote.bar_date or asked
+            by_code, unread = await asyncio.to_thread(corp_actions.known_rows, [h], priced_on)
+            if h.symbol in unread:
+                logger.warning("[portfolio_api] hand sale of %s refused: %s", h.symbol,
+                               unread[h.symbol])
+                raise HTTPException(status_code=503, detail=(
+                    f"{h.symbol} was not removed: NSE's list of bonuses, splits and dividends "
+                    "could not be read, so the number of shares to sell is not known. Try again "
+                    "in a few minutes."))
         # ONE atomic critical section: sell + cash credit + txn + single save
         # (AUD-007: the old 3-write sequence could crash after the holding was
         # removed but before the cash credit — money vanished, ledger silent).
@@ -482,6 +526,13 @@ async def delete_holding(
             if h is None:   # deleted concurrently between check and lock
                 raise HTTPException(status_code=404,
                                     detail=f"No holding {symbol.upper()}")
+            due: list[TransactionRecord] = []
+            if quote is not None:          # as the evening sync would, before the sale
+                _n, due = corp_actions.book_actions(
+                    p, h, corp_actions.pending_actions(h, by_code, priced_on), priced_on)
+            # The cost is read here, beside the shares: a sync since the read above
+            # changes both.
+            price = quote.close if quote is not None else h.adj_avg_price
             qty = h.adj_qty
             cash_before = p.cash_deployable
             # Stamped like an autopilot sale, so the weekly scorecard can
@@ -503,8 +554,10 @@ async def delete_holding(
                 cost_basis=cost_basis, costs=charges,
                 pnl_pct=(round(realized / (cost_basis * qty) * 100, 2)
                          if cost_basis > 0 and qty > 0 else None))
-            if txn.txn_id not in {t.txn_id for t in store.load_transactions(limit=2000)}:
-                store.append_transaction(txn)
+            recorded = {t.txn_id for t in store.load_transactions(limit=2000)}
+            for row in (*due, txn):
+                if row.txn_id not in recorded:
+                    store.append_transaction(row)
             store.save(p)
     else:
         if not store.remove_holding(symbol):
@@ -724,24 +777,21 @@ async def get_performance(
         market_value, day_change_pct = None, None
         as_of = None
         if p.holdings:   # no history yet — live mark like GET /portfolio
-            mv = 0.0
-            for h in p.holdings:
+            quotes: dict[str, SessionClose] = {}
+            for h in parking.positions(p):
                 try:
-                    mv += h.adj_qty * await asyncio.to_thread(close_on, h.symbol, date.today())
+                    quote, asked = await asyncio.to_thread(session_close, h.symbol, date.today())
+                    quotes[h.symbol] = quote._replace(bar_date=quote.bar_date or asked)
                 except Exception as exc:
                     logger.warning("[portfolio_api] mark failed for %s, "
                                    "falling back to adj_avg_price: %s", h.symbol, exc)
-                    mv += h.adj_qty * h.adj_avg_price
+            # FIX-079: the shares as these closes count them, a dividend due in the cash.
+            p, _due = await _counted(p, quotes, date.today())
+            cash = p.cash_deployable
+            marks = {symbol: quote.close for symbol, quote in quotes.items()}
             if p.parked is not None:
-                try:
-                    parked = p.parked.adj_qty * await asyncio.to_thread(
-                        close_on, p.parked.symbol, date.today())
-                except Exception as exc:
-                    logger.warning("[portfolio_api] mark failed for %s, "
-                                   "falling back to adj_avg_price: %s", p.parked.symbol, exc)
-                    parked = p.parked.adj_qty * p.parked.adj_avg_price
-                mv += parked
-            market_value = round(mv, 2)
+                parked = sizing.marked_value(p.parked, marks)
+            market_value = round(sizing.holdings_value(p, marks) + parked, 2)
             as_of = date.today().isoformat()
         elif p.cash_deployable is not None:
             # Cash accounting on, empty portfolio (transient state right
@@ -836,17 +886,13 @@ async def get_buys(
     marks: dict = {}
     close_on_day: Callable[[date], float] = lambda d: 0.0
     if picks:
-        gate = asyncio.Semaphore(_MARK_MAX_PARALLEL)
-
-        async def _mark(symbol: str):
-            try:
-                async with gate:
-                    quote = await asyncio.to_thread(_marked_close, symbol, session)
-                marks[symbol] = (quote.close, quote.bar_date)
-            except Exception as exc:
-                logger.warning("[portfolio_api] mark failed for %s (buys): %s", symbol, exc)
-
-        await asyncio.gather(*(_mark(s) for s in held))
+        quotes = await _marks(list(held), session)
+        marks = {symbol: (quote.close, quote.bar_date) for symbol, quote in quotes.items()}
+        # FIX-079: the shares as these closes count them, with the dividends due.
+        counted, due = await _counted(p, quotes, session)
+        held = {h.symbol: float(h.adj_qty) for h in counted.holdings}
+        recorded = {t.txn_id for t in txns}
+        txns = txns + [t for t in due if t.txn_id not in recorded]
         close_on_day = await asyncio.to_thread(_buys_nifty, min(picks), session)
     moves = applied_moves(store)
     return await asyncio.to_thread(
@@ -928,7 +974,7 @@ async def get_record(
     from core.intelligence.rl.nse_calendar import market_session
     store = _store(user["user_id"])
     p = store.load()
-    marked = await _marked_holdings(p.holdings, market_session()["last_close_day"])
+    marked = await _marked_holdings(p, market_session()["last_close_day"])
     return await asyncio.to_thread(_record_of, store, p, marked)
 
 

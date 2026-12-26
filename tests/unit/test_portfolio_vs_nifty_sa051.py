@@ -506,6 +506,8 @@ def test_no_comparison_or_record_without_cash_accounting(client, tmp_path, monke
     s.add_holding(Holding(symbol="TCS", sector="it", qty=1, avg_buy_price=100.0,
                           adj_avg_price=100.0, adj_qty=1, buy_date="2026-01-05"))
     monkeypatch.setattr(papi, "close_on", lambda sym, d: 120.0)
+    monkeypatch.setattr(papi, "session_close",
+                        lambda sym, d: (papi.SessionClose(120.0, d, "agree"), d))
     d = client.get("/portfolio/performance").json()
     assert d["market_value"] == 120.0
     assert d["closed_trades"] is None

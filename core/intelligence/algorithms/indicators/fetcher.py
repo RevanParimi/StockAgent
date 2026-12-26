@@ -43,7 +43,7 @@ def _nse_ticker(ticker: str) -> str:
 # ---------------------------------------------------------------------------
 
 def get_price_history(ticker: str, years: int = settings.PRICE_HISTORY_YEARS, *,
-                      through: date | None = None) -> pd.DataFrame:
+                      through: date | None = None, auto_adjust: bool = True) -> pd.DataFrame:
     """
     Fetch daily OHLCV data for `years` years.
 
@@ -58,11 +58,14 @@ def get_price_history(ticker: str, years: int = settings.PRICE_HISTORY_YEARS, *,
     The last session is the day before today, as Yahoo's `end` is exclusive;
     `through` names another last day (the daily review's session).
 
+    Closes are adjusted for dividends unless `auto_adjust` is False (FIX-080:
+    a session's own close); for bonuses and splits always.
+
     SA-008: `df.attrs["symbol"]` names the provider symbol the frame was
     downloaded for (the resolved one, or a self-healed one), so a consumer can
     check the prices belong to the instrument it meant.
     """
-    df, symbol = _price_history(ticker, years, through)
+    df, symbol = _price_history(ticker, years, through, auto_adjust)
     df.attrs["symbol"] = symbol
     return df
 
@@ -97,8 +100,8 @@ def one_ticker_columns(df: pd.DataFrame, symbol: str) -> pd.DataFrame:
     return out
 
 
-def _price_history(ticker: str, years: int,
-                   through: date | None = None) -> tuple[pd.DataFrame, str]:
+def _price_history(ticker: str, years: int, through: date | None = None,
+                   auto_adjust: bool = True) -> tuple[pd.DataFrame, str]:
     end = date.today() if through is None else through + timedelta(days=1)
     start = end - timedelta(days=years * 365)
 
@@ -110,7 +113,7 @@ def _price_history(ticker: str, years: int,
             try:
                 df = observed_download(
                     yf.download, sym, start=start.isoformat(), end=end.isoformat(),
-                    progress=False, auto_adjust=True,
+                    progress=False, auto_adjust=auto_adjust,
                 )
                 if not df.empty:
                     df = one_ticker_columns(df, sym)

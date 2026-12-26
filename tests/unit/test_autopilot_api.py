@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 
 import services.api.routes.portfolio_api as papi
 from backend.shared.schemas.portfolio import Holding, TransactionRecord
+from core.intelligence.rl.workflows.daily_review import SessionClose
 from core.portfolio.store import PortfolioStore
 
 
@@ -120,7 +121,9 @@ def test_manual_add_records_txn_and_capital(client, tmp_path):
 
 def test_manual_delete_sells_and_credits_cash(client, tmp_path, monkeypatch):
     _seed_store(tmp_path)
-    monkeypatch.setattr(papi, "close_on", lambda sym, d: 130.0)
+    monkeypatch.setattr(papi, "session_close",
+                        lambda sym, d: (SessionClose(130.0, d, "agree"), d))
+    monkeypatch.setattr(papi.corp_actions, "known_rows", lambda held, on: ({}, {}))   # FIX-079
     r = client.delete("/portfolio/holdings/MARUTI")
     assert r.status_code == 200
     t = r.json()["transaction"]
@@ -177,7 +180,9 @@ def test_manual_delete_is_idempotent_and_atomic(client, tmp_path, monkeypatch):
     """AUD-007: delete = ONE critical section; repeating it must 404 and must
     not double-record the SELL in the ledger."""
     _seed_store(tmp_path)
-    monkeypatch.setattr(papi, "close_on", lambda sym, d: 120.0)
+    monkeypatch.setattr(papi, "session_close",
+                        lambda sym, d: (SessionClose(120.0, d, "agree"), d))
+    monkeypatch.setattr(papi.corp_actions, "known_rows", lambda held, on: ({}, {}))   # FIX-079
     r1 = client.delete("/portfolio/holdings/MARUTI")
     assert r1.status_code == 200
     r2 = client.delete("/portfolio/holdings/MARUTI")

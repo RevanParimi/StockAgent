@@ -124,7 +124,9 @@ def not_started(ticker: str) -> ReviewOutcome:
 def pipeline_shortfall(result: object, limit: int = 300) -> str:
     """What a completed pipeline run left undone, one line, or '' (SA-036
     step D): the holdings it did not advise (no close for the session, or the
-    advisor raised), and the users whose autopilot or value point raised.
+    advisor raised), the positions it left alone because their corporate
+    actions could not be read (FIX-075), and the users whose autopilot or value
+    point raised.
     The pipeline catches each of these and still says `completed`. A result
     without these counts (an older shape), or with counts it cannot read,
     has none: its own status stands."""
@@ -145,6 +147,11 @@ def pipeline_shortfall(result: object, limit: int = 300) -> str:
         parts.append(f"{len(missed)}{of} holding(s) not advised ("
                      + "; ".join(f"{why}: {', '.join(syms)}"
                                  for why, syms in sorted(groups.items())) + ")")
+    unread = result.get("actions_unread")
+    if isinstance(unread, list) and unread:
+        parts.append(f"{len(unread)} position(s) left alone, corporate actions unread ("
+                     + ", ".join(sorted(str(r.get("symbol") or "?") if isinstance(r, dict)
+                                        else str(r) for r in unread)) + ")")
     steps = result.get("steps_failed")
     if isinstance(steps, dict):
         for step, n in sorted(steps.items(), key=lambda kv: str(kv[0])):

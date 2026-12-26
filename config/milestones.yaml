@@ -805,6 +805,16 @@ watches:
     deadline: 2027-03-31
     action: "STATE pending_production_checks, row FIX-073-W1, has the check and the pass rule."
 
+  - id: FIX-079-W1
+    story: FIX-079
+    title: "On an ex-date the Portfolio screen and a hand sale use the new share count, and the next review books the same"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-27
+    due: 2027-01-15
+    deadline: 2027-03-31
+    action: "STATE pending_production_checks, row FIX-079-W1, has the check and the pass rule."
+
   - id: FIX-078-W1
     story: FIX-078
     title: "A forecast from before a bonus or split is read, graded and acted on in today's share count"

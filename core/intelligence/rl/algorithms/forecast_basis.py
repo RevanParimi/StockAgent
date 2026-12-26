@@ -16,7 +16,7 @@ all, only the reason: the rule of `exit_shadow.horizon_in_basis`, FIX-016.
 from __future__ import annotations
 
 import logging
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 
 from core.intelligence.rl.nse_calendar import (
     IST, next_trading_day, session_close_at, trading_days_ago)
@@ -25,7 +25,6 @@ logger = logging.getLogger(__name__)
 
 _RATIO_KINDS = ("bonus", "split")
 _NO_RATIO_KINDS = ("demerger", "relisting")     # applied by the operator's reconciliation
-_ALWAYS_ROWS_DAYS = 60      # the market lists rows in any two months: none is no answer
 
 
 def _changes(record, applied) -> list[tuple[str, str, float | None]]:
@@ -134,28 +133,33 @@ def rows_on(env, on: date, record=None, applied=()):
 
 
 def _reaches(listed, on: date) -> bool:
-    """Does the stored list answer for the two months up to `on`? The 19:00 job stores an empty
-    answer like any other, so a list with no row in them is not one."""
-    from core.portfolio.corp_actions import _row_ex_date
-    since = (on - timedelta(days=_ALWAYS_ROWS_DAYS)).isoformat()
-    last = on.isoformat()
-    return (bool(listed.covers_from) and listed.covers_from <= since
-            and min(listed.fetched_on, listed.covers_to) >= last
-            and any(since <= (_row_ex_date(row) or "") <= last for row in listed.rows))
+    """Does the stored list answer for the two months up to `on`, longer than any forecast runs? The
+    19:00 job stores an empty answer like any other, so one that names no stock in them does not."""
+    from services.data.fetchers.corporate_action_list import _lists_rows_to, _two_months_to
+    return (bool(listed.covers_from) and listed.covers_from <= _two_months_to(on).isoformat()
+            and min(listed.fetched_on, listed.covers_to) >= on.isoformat()
+            and _lists_rows_to(on, listed.rows))
 
 
 def listed_actions(ticker: str, on: date):
     """What NSE lists for `ticker` up to session `on` (corp_actions.ActionRecord), or None when it
     could not be read. The list of the whole market the 19:00 job stores, one local read, when it
     was read on `on` or later (the 16:30 review grades the session before); else NSE is asked for
-    this stock. Either is asked for the code NSE lists it under (TVSMOTORS: TVSMOTOR)."""
+    this stock. Either is asked for the code NSE lists it under (TVSMOTORS: TVSMOTOR).
+
+    A stock with no row in the stored list had no change only if that list would hold one: a company
+    on NSE's main board (FIX-076's rule). A fund or a small company (SME) is never in it, so NSE is
+    asked for the stock itself: its own list has a fund's splits."""
     from backend.shared.data.fetchers.symbol_resolver import nse_symbol
+    from core.audit.price_basis import _always_listed
     from core.portfolio.corp_actions import action_record
-    from services.data.fetchers import corporate_action_list, corporate_events
-    code = nse_symbol(ticker, on)
+    from services.data.fetchers import bhavcopy, corporate_action_list, corporate_events
+    code = nse_symbol(ticker, on).strip().upper()
     listed = corporate_action_list.load_action_list()
     if listed is not None and _reaches(listed, on):
-        return action_record([row for row in listed.rows if row.get("symbol") == code], ticker)
+        rows = [r for r in listed.rows if str(r.get("symbol") or "").strip().upper() == code]
+        if rows or _always_listed(code, bhavcopy.load_listing()):
+            return action_record(rows, ticker)
     try:
         return action_record(corporate_events.read_corp_actions(code), ticker)
     except Exception as exc:

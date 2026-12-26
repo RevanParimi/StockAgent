@@ -1509,9 +1509,13 @@ path's peak in; the advisor converts the path it compares with the close
   forecast.
 - **The list** is NSE's for the whole market, which the 19:00 job stores; it
   covers the session the next day's 16:30 review grades. One read before the
-  session, or with no row in the two months to it, is not believed, and NSE is
-  asked for the stock. When neither answers, a bonus cannot be ruled out and the
-  review stops at `price_basis` too.
+  session, or that names no stock in the two months to it, is not believed, and
+  NSE is asked for the stock by itself. When neither answers, a bonus cannot be
+  ruled out and the review stops at `price_basis` too.
+- **A stock with no row in it:** a company on NSE's main board had no change (the
+  rule of the measurement's grades, section 7). A fund or a small company (SME)
+  is never in that list, whatever happened to it, so NSE is asked for the stock
+  by itself; its own list holds a fund's splits.
 
 **Example (price basis):** a SELL forecast of 1 June stays at ₹980. A 1:1 bonus
 goes ex on 4 June and 8 June closes at ₹480. The row is ₹490 a share: an error

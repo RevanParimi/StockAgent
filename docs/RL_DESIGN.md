@@ -571,7 +571,7 @@ row's source run id:
 |---|---|---|
 | `forecast_row` | The row's `data_gate` is actionable or degraded. | A row issued before stamps existed (`data_gate` empty): provenance unknown. |
 | `identity` | The ticker's identity on the session is resolved, and the row's price basis is the session's. | A row stamped on one basis, graded after a demerger started another. |
-| `price_basis` | A bonus or split since the forecast has a ratio that puts the row in the session's shares ([KT](TECHNICAL_DESIGN.md#the-forecast-in-the-sessions-shares)), and NSE's list could be read. | A rights issue went ex between the forecast and the session. |
+| `price_basis` | A bonus or split since the forecast has a ratio that puts the row in the session's shares ([KT](TECHNICAL_DESIGN.md#the-forecast-in-the-sessions-shares)), and NSE's list for the stock could be read. | A rights issue went ex between the forecast and the session. |
 | `actual_close` | The close comes from the bar dated the session. | A suspended symbol: both providers return the previous day's close. |
 | `rerun` | The fresh re-run, when one happens, is actionable. | The re-run's technicals came back empty. |
 

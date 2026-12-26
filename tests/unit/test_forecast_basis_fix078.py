@@ -514,13 +514,22 @@ def test_record_mode_grades_as_before_and_says_so(review, monkeypatch):
 
 # -- where the review reads NSE's list ------------------------------------------------------------
 
+# What NSE's stored listing says each stock is. The whole market's list names only the first two.
+LISTING = {"INFY": {"series": "EQ", "isin": "INE009A01021"},
+           "SUZLON": {"series": "BE", "isin": "INE040H01021"},
+           "LIQUID1": {"series": "EQ", "isin": "INF0GCD01750"},
+           "ANLON": {"series": "SM", "isin": "INE01WM01018"}}
+
+
 @pytest.fixture
 def market_list(tmp_path, monkeypatch):
-    """`market_list(rows, fetched_on, to)`: the list the 19:00 job stores. NSE's own answer for one
-    stock is `asked`, a list of rows or an exception."""
-    from services.data.fetchers import corporate_action_list, corporate_events
-    path = tmp_path / "market.json"
+    """`market_list(rows, fetched_on, to)`: the list the 19:00 job stores, beside NSE's LISTING.
+    NSE's own answer for one stock is `asked`, a list of rows or an exception."""
+    from services.data.fetchers import bhavcopy, corporate_action_list, corporate_events
+    path, listing = tmp_path / "market.json", tmp_path / "listing.json"
     monkeypatch.setattr(corporate_action_list, "_cache_path", lambda: path)
+    monkeypatch.setattr(bhavcopy, "_listing_path", lambda: listing)
+    listing.write_text(json.dumps({"as_of": "2026-06-05", "securities": LISTING}))
     calls: list[str] = []
     answer: dict = {"rows": RuntimeError("NSE did not answer")}
 
@@ -531,8 +540,8 @@ def market_list(tmp_path, monkeypatch):
         return answer["rows"]
     monkeypatch.setattr(corporate_events, "read_corp_actions", _read)
 
-    def _store(listed, fetched_on: str, to: str | None = None):
-        path.write_text(json.dumps({"fetched_on": fetched_on, "from": "2024-10-04",
+    def _store(listed, fetched_on: str, to: str | None = None, start: str = "2024-10-04"):
+        path.write_text(json.dumps({"fetched_on": fetched_on, "from": start,
                                     "to": to or fetched_on, "rows": [
             {"symbol": s, "series": "EQ", "subject": what, "exDate": x.strftime("%d-%b-%Y")}
             for s, x, what in listed]}))
@@ -546,8 +555,45 @@ def test_the_stored_list_answers_without_a_request(market_list):
     store, calls, _ = market_list
     store([(SYMBOL, d(4), BONUS), OTHER], "2026-06-08")
     assert [(a.ex_date, a.ratio) for a in REAL_LISTED(SYMBOL, d(8)).actions] == [("2026-06-04", 2.0)]
-    assert REAL_LISTED("INFY", d(8)).actions == ()          # not in the list: nothing happened
     assert calls == []
+
+
+@pytest.mark.parametrize("company", ["INFY", "SUZLON"])
+def test_a_company_the_list_does_not_name_had_no_change(market_list, company):
+    """The list holds every change of a main-board company; one that pays no dividend is never in
+    it. NSE is not asked: 17 of production's 124 stocks with a forecast are such."""
+    store, calls, _ = market_list
+    store([(SYMBOL, d(4), BONUS), OTHER], "2026-06-08")
+    record = REAL_LISTED(company, d(8))
+    assert record is not None and record.actions == () and record.basis_changes == ()
+    assert calls == []
+
+
+@pytest.mark.parametrize("stock", ["LIQUID1", "ANLON", "NEWCO"])
+def test_a_stock_the_list_never_holds_is_asked_for_by_itself(market_list, stock):
+    """NSE keeps funds and small companies in lists of their own, and a stock that is in no listing
+    yet may be either: not named is not "no change". Its own list has the split."""
+    store, calls, answer = market_list
+    store([(SYMBOL, d(4), BONUS), OTHER], "2026-06-08")
+    assert REAL_LISTED(stock, d(8)) is None                 # its own list did not answer
+    answer["rows"] = [{"symbol": stock, "exDate": "04-Jun-2026", "subject": SPLIT_10_TO_1}]
+    assert [(a.ex_date, a.ratio) for a in REAL_LISTED(stock, d(8)).actions] == [("2026-06-04", 10.0)]
+    assert calls == [stock, stock]
+
+
+def test_with_no_listing_a_stock_the_list_does_not_name_is_asked_for(market_list, tmp_path):
+    store, calls, answer = market_list
+    store([(SYMBOL, d(4), BONUS), OTHER], "2026-06-08")
+    (tmp_path / "listing.json").unlink()
+    answer["rows"] = []
+    assert REAL_LISTED("INFY", d(8)).actions == () and calls == ["INFY"]
+    assert len(REAL_LISTED(SYMBOL, d(8)).actions) == 1 and calls == ["INFY"]      # named: no need
+
+
+def test_a_list_with_rows_of_no_stock_is_not_believed(market_list):
+    store, calls, _ = market_list
+    store([("", d(5), "Interim Dividend - Rs 10 Per Share")], "2026-06-08")
+    assert REAL_LISTED("INFY", d(8)) is None and calls == ["INFY"]
 
 
 @pytest.mark.parametrize("listed, fetched_on, to", [
@@ -565,6 +611,15 @@ def test_a_list_that_does_not_reach_the_session_is_not_believed(market_list, lis
     answer["rows"] = [{"symbol": SYMBOL, "exDate": "08-Jun-2026", "subject": BONUS}]
     assert [a.ex_date for a in REAL_LISTED(SYMBOL, d(8)).actions] == ["2026-06-08"]
     assert calls == [SYMBOL, SYMBOL]
+
+
+def test_a_list_that_starts_inside_the_forecasts_months_is_not_believed(market_list):
+    """A forecast is six weeks old at most; the list must start two months back or earlier."""
+    store, calls, _ = market_list
+    store([(SYMBOL, d(4), BONUS), OTHER], "2026-06-08", start="2026-04-10")
+    assert REAL_LISTED(SYMBOL, d(8)) is None and calls == [SYMBOL]
+    store([(SYMBOL, d(4), BONUS), OTHER], "2026-06-08", start="2026-04-09")
+    assert len(REAL_LISTED(SYMBOL, d(8)).actions) == 1 and calls == [SYMBOL]
 
 
 def test_nse_is_asked_under_its_own_code(market_list, monkeypatch, tmp_path):
@@ -587,3 +642,17 @@ def test_the_review_reads_the_stored_list(review, market_list):
     store([(SYMBOL, d(4), BONUS), OTHER], "2026-06-08")
     _, entry, _, _, _ = review(envelope(1000.0), d(8), 525.0, REAL_LISTED)
     assert entry.predicted_close == 500.0 and entry.price_error_pct == 5.0
+
+
+def test_a_funds_split_is_graded_in_todays_units(review, market_list, monkeypatch):
+    """The whole way for a fund: a path at 1,000 a unit, a 10-for-1 split, a close of 102. The whole
+    market's list does not name it. Read as "no change" the day was a fall of 89.8%; it is +2%."""
+    from services.data.fetchers import bhavcopy
+    listing = bhavcopy._listing_path()
+    listing.write_text(json.dumps({"securities": {SYMBOL: LISTING["LIQUID1"]}}))
+    store, calls, answer = market_list
+    store([OTHER], "2026-06-08")
+    answer["rows"] = [{"symbol": SYMBOL, "exDate": "04-Jun-2026", "subject": SPLIT_10_TO_1}]
+    _, entry, _, _, _ = review(envelope(1000.0), d(8), 102.0, REAL_LISTED)
+    assert entry.predicted_close == 100.0 and entry.price_error_pct == 2.0
+    assert calls == [SYMBOL]

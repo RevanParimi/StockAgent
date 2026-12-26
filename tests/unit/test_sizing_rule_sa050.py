@@ -604,10 +604,12 @@ def test_weekly_allocation_is_a_share_of_total_equity(tmp_path, monkeypatch):
     nothing is flagged (before SA-050: banking 70.7% of the holdings'
     value, flagged)."""
     import core.delivery.weekly as wk
+    from core.intelligence.rl.workflows.daily_review import SessionClose
     portfolio, marks = _oct11()
     store = _store(tmp_path, portfolio.holdings, cash=809_297.0)
     monkeypatch.setattr(wk, "_narrate_weekly", lambda r: "h")
-    monkeypatch.setattr(wk, "_latest_closes", lambda symbols, on: dict(marks))
+    monkeypatch.setattr(wk, "_latest_closes", lambda symbols, on: {
+        s: SessionClose(close, D, "bhavcopy") for s, close in marks.items()})
     monkeypatch.setattr(wk, "_active_shelf_ideas", lambda: [])
     monkeypatch.setattr(wk, "_safe_scorecard", lambda *a, **k: None)
     review = wk.build_weekly_review("u", D, store=store)

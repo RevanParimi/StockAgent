@@ -56,7 +56,7 @@ def _fetch(yf_frame, nse: tuple[float | None, date | None]):
 
 def test_the_sessions_own_bar():
     q = _fetch(_frame({THU: 99.0, FRI: 100.0}), (100.2, FRI))
-    assert q == dr.SessionClose(100.0, FRI, "agree")
+    assert q == dr.SessionClose(100.2, FRI, "agree")       # NSE's own figure since FIX-080
     assert q.fresh_for(FRI)
 
 

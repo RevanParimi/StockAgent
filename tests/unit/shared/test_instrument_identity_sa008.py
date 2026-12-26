@@ -343,7 +343,7 @@ def test_a_close_before_the_rename_is_asked_of_the_new_code(registry, resolver, 
     monkeypatch.setattr("yfinance.download",
                         lambda sym, *a, **k: asked.append(sym) or pd.DataFrame())
     monkeypatch.setattr(dr, "get_price_history",
-                        lambda sym, years=1: asked.append(f"history:{sym}") or pd.DataFrame())
+                        lambda sym, years=1, **k: asked.append(f"history:{sym}") or pd.DataFrame())
     monkeypatch.setattr(close_verifier, "_fetch_nse_session", lambda t, d=None: (None, None))
     dr._fetch_session_close("OLDCO", date(2026, 2, 27))
     assert asked == ["NEWCO.NS", "NEWCO.BO", "history:NEWCO.NS"]
@@ -477,7 +477,7 @@ def test_the_close_fallbacks_ask_for_the_resolved_instrument(registry, resolver,
     monkeypatch.setattr("yfinance.download",
                         lambda sym, *a, **k: asked.append(sym) or pd.DataFrame())
     monkeypatch.setattr(dr, "get_price_history",
-                        lambda sym, years=1: asked.append(f"history:{sym}") or pd.DataFrame())
+                        lambda sym, years=1, **k: asked.append(f"history:{sym}") or pd.DataFrame())
     monkeypatch.setattr(close_verifier, "_fetch_nse_session", lambda t, d=None: (None, None))
     dr._fetch_session_close("TATAMOTORS", date(2026, 9, 28))
     assert asked == ["TMPV.NS", "TMPV.BO", "history:TMPV.NS"]

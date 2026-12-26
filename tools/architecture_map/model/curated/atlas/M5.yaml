@@ -16,12 +16,13 @@ chapters:
         - {step: Advise, text: "Each holding with a close for D gets one verdict from a pure function: EXIT, TRIM, ADD or HOLD, with a SWITCH when an exit has a stronger idea to go to. A model only words it afterwards."}
         - {step: Trade, text: "The autopilot books the verdicts at D's close: sales first, then buys, then idle-cash deployment, then index parking. Each trade pays its charges from cash."}
         - {step: Keep the books, text: "The value point, the check of the ledger against the account file, the digest, the plain words and the alerts follow. A failure in most of them leaves a warning and nothing else."}
-        - {step: Record, text: "The run returns completed and lists what it left undone; the review job reads partial if a holding was not advised."}
+        - {step: Record, text: "The run returns completed and lists what it left undone; the review job reads partial if a holding was not advised or was left alone."}
       table:
         head: [A recommended trade did not happen, Where the reason is written]
         rows:
           - ["A SWITCH's buy leg is refused", "The note on the SELL row in the ledger, and a switch_buy_skipped alert"]
           - ["The latest analysis is not a BUY, so no ADD is advised", "The advice row: HOLD with the note ADD_NEEDS_BUY and the reason"]
+          - ["Nobody could say whether a bonus or a split went ex since the buy, so nothing is advised", "The advice row: HOLD with the note ACTIONS_UNREAD and the reason"]
           - ["An ADD is refused by the cooldown", "An INFO line in the console; no ledger row"]
           - ["An ADD is refused by NSE's surveillance report", "The holding's row in the day's digest; no ledger row, so the cooldown does not start"]
           - ["Idle cash was not deployed, or an idea was not bought", "The digest's deployment record, with a reason for each"]
@@ -60,7 +61,7 @@ chapters:
         a: Corporate actions. Without it a 1:1 bonus halves the price and reads as a 50% loss, and the stop would fire a false EXIT.
         source: "corp_actions.py::sync_corp_actions · core/portfolio/pipeline.py::run_post_review_pipeline"
       - q: The digest fails for one account. Does the review job read partial?
-        a: No. Only holdings not advised and accounts whose autopilot or value point raised reach the review's record. A failed digest, delivery, reconcile or case upkeep leaves a warning and nothing else.
+        a: No. Only holdings not advised, positions whose corporate actions could not be read and accounts whose autopilot or value point raised reach the review's record. A failed digest, delivery, reconcile or case upkeep leaves a warning and nothing else.
         source: "review_outcomes.py::pipeline_shortfall · core/portfolio/pipeline.py::run_post_review_pipeline"
       - q: Does the advisor setting off stop the autopilot too?
         a: Yes. With the advisor off the pipeline returns disabled, with no advice and no trade.
@@ -82,7 +83,7 @@ chapters:
           - ["Same day, regime RISK_OFF", "the same, but the regime blocks an ADD", "HOLD", "none"]
           - ["Close ₹881 (−11.9%)", "nothing else", "HOLD", "none: the stop is 12.0%"]
           - ["Close ₹870 (−13%)", "nothing else", "EXIT", "stop_breach"]
-          - ["Close ₹1,270 (+27%)", "the path's confidence fell by 0.06", "TRIM", "trim_profit_confidence_decline"]
+          - ["Close ₹1,270 (+27%)", "the daily reviews cut the path's confidence by 0.06 since it was issued", "TRIM", "trim_profit_confidence_decline"]
           - ["Close ₹1,130, after a peak of ₹1,300", "up 30% at the peak, then 13.1% below it, more than the stop", "EXIT", "trailing_stop_breach"]
       after:
         - "A stop does not wait for a holding period. The evidence rule's case_broken waits 10 sessions after a buy, but a stop or a trailing stop is read from the first day. Only an unresolved identity holds even a stop (the third question)."
@@ -160,22 +161,24 @@ chapters:
       title: When a made-up case breaks
       note: A made-up holding with the evidence rule on, as in production (KT section 1). The results come from running the real case_broken_fires and case_broken_reasons.
       steps:
-        - {step: Event, text: "On 1 December a regulator names the company in a show-cause notice. The model's reading of the NSE announcement is high materiality, negative."}
-        - {step: Wait, text: "Held 4 sessions: case_broken does not fire, because a new buy gets 10 sessions. The reason is still listed for the shadow record."}
-        - {step: Fire, text: "Held 12 sessions: it fires, and the verdict is an EXIT."}
+        - {step: Event, text: "On 1 December the company's statutory auditor resigns. The model's reading of the NSE announcement is high materiality, negative, and NSE's own words name the auditor."}
+        - {step: Wait, text: "Held 4 sessions: case_broken does not fire, because a new buy gets 10 sessions. The reason is listed for the shadow record and kept until the rule may act."}
+        - {step: Fire, text: "Held 10 sessions: the same filing makes it fire, and the verdict is an EXIT."}
         - {step: News, text: "The same words from a news article never sell, however high its materiality: only an announcement, a board meeting or an NSE disclosure counts."}
+        - {step: Other filings, text: "A show-cause notice with the same label is only watched: the filing's own words must name a thing to sell on, such as the auditor or the chief executive leaving, a rating cut or 2% of the company sold."}
         - {step: Price, text: "An invalidation level of ₹940 is a third way to break. A close of ₹945 does nothing; a close of ₹940 does."}
       table:
         head: [Situation, Held, "Case broken?"]
         rows:
-          - ["NSE announcement, high and negative", "4 sessions", "no, too early"]
-          - ["The same", "12 sessions", "yes"]
+          - ["NSE announcement, high and negative: the auditor resigned", "4 sessions", "no, too early"]
+          - ["The same", "10 sessions", "yes"]
+          - ["NSE announcement, high and negative: a show-cause notice", "12 sessions", "no, only watched"]
           - ["A news article, high and negative", "12 sessions", "no, news only watches"]
           - ["Close ₹945, level ₹940", "12 sessions", "no"]
           - ["Close ₹940, level ₹940", "12 sessions", "yes"]
     check:
       - q: A news article calls an event high and negative. Can it sell a holding?
-        a: No. Only an announcement, a board meeting or an NSE disclosure counts. News is kept as a watch item.
+        a: No. Only an NSE disclosure, or an announcement or board meeting whose own words name a thing to sell on, counts. News is kept as a watch item.
         source: "advisor.py::case_broken_reasons · advisor.py::case_broken_fires"
       - q: A holding is down past its stop on day 3. Does it wait for the 10 sessions?
         a: No. The minimum holding period applies to case_broken only; a stop does not wait for it (only an unresolved identity holds one, see M5.2).
@@ -197,6 +200,7 @@ chapters:
         - {step: Without, text: "If the sync had not run, the same close reads −49% against ₹1,000, and the stop would fire an EXIT on a loss that never happened."}
       after:
         - "A dividend written in rupees a share credits cash: Dividend of Rs 4 on 100 shares credits ₹400. One written as a percent of face value is skipped today, so Dividend 40% credits nothing, and the warning names neither stock nor date (backlog B-154)."
+        - "Only the shares bought before the ex-date take part. Ten bought before a 1:1 bonus and ten on its ex-date are thirty after it, not forty, because the holding remembers how many were bought on each other day."
     check:
       - q: A bonus is applied. What happens to the raw quantity and price?
         a: Nothing. Only the adjusted quantity and cost change, and the raw ones stay as the record of what was paid.
@@ -340,12 +344,17 @@ asked:
     at: M5.2
     q: When does an EXIT become a SWITCH?
     passages:
-      - {text: "When a shelf idea is stronger than the holding by at least the conviction gap, is one of the 5 strongest ideas on the account's buy list, is not already held, sits in a sector that weighs less in the book than the holding's own sector and, when the data gate enforces, as production does (KT section 1), passes it. Otherwise it stays a plain EXIT.", source: "advisor.py::evaluate_switch_candidates · advisor.switch_conviction_gap · KT section 1"}
+      - {text: "When an idea's analysis score is above the holding's own latest usable one by at least the conviction gap (0.15), and the idea is one of the 5 strongest ideas on the account's buy list, is not already held, sits in a sector that weighs less in the book than the holding's own sector and, when the data gate enforces, as production does (KT section 1), passes it. Otherwise it stays a plain EXIT.", source: "advisor.py::evaluate_switch_candidates · exit_shadow.py::holding_score · advisor.switch_conviction_gap · KT section 1"}
   - id: m52-add
     at: M5.2
     q: Why was an ADD not made?
     passages:
       - {text: "An ADD needs all of: the remaining forecast path UP, a regime that is not MACRO_CRISIS or RISK_OFF, a position under 10% of equity, at least 60% of the last 7 directions right, a latest analysis that is a BUY by its band and by its own model (else the note ADD_NEEDS_BUY), a known regime for the day and, when the data gate enforces as production does (KT section 1), a verified close and forecast. A missing regime adds the note REGIME_UNAVAILABLE and a failed data gate adds DATA_GATE.", source: "advisor.py::decide · advisor.add_min_direction_accuracy · advisor.max_position_pct · KT section 1"}
+  - id: m52-trim
+    at: M5.2
+    q: Does a TRIM repeat while its reason lasts?
+    passages:
+      - {text: "No. The first TRIM sells a quarter and marks the holding with its day. While the reason stays, later reviews say HOLD with the note ALREADY_TRIMMED. A review that finds no reason to trim clears the mark, and the next TRIM sells again.", source: "advisor.py::decide · autopilot.py::_rearm_trims"}
   - id: m52-ltcg
     at: M5.2
     q: Does the advisor wait for a long-term gain?
@@ -439,7 +448,7 @@ asked:
     at: M5.5
     q: Can an event sell a holding by challenging a pillar?
     passages:
-      - {text: "No. Each day new company events challenge the case's pillars, and that is a record. Of the events, only a high-materiality negative NSE event inside the last 5 sessions can break the case; a SELL research verdict or a close at the invalidation price can too.", source: "core/portfolio/cases.py::review_pillars · advisor.py::case_broken_reasons"}
+      - {text: "No. Each day new company events challenge the case's pillars, and that is a record. Of the events, only a high-materiality negative NSE event (an announcement only when its own words name a thing to sell on) inside the last 5 sessions, or one since the buy that the 10-session wait held back, can break the case; a SELL research verdict or a close at the invalidation price can too.", source: "core/portfolio/cases.py::review_pillars · advisor.py::case_broken_reasons"}
   - id: m55-shadow
     at: M5.5
     q: What is the exit shadow?
@@ -449,7 +458,13 @@ asked:
     at: M5.6
     q: Where do corporate actions come from?
     passages:
-      - {text: "NSE, read live for each held stock on every run, not from the 19:00 cache. If the read fails for one stock the stock reads as having no actions that day, and a split or dividend goes unseen.", source: "corp_actions.py::sync_corp_actions"}
+      - {text: "NSE, read live for each held stock on every run. If NSE does not answer for a stock, its list for the whole market does, asked now and then as the 19:00 job stored it, but only for a stock it names: it holds no fund and no small-company stock. If none answers, the position is left alone for the day, whatever rule would fire, because a bonus nobody read looks like a crash.", source: "corp_actions.py::sync_corp_actions · corporate_action_list.py::actions_between · advisor.py::decide"}
+  - id: m56-exdate
+    at: M5.6
+    q: What does the screen show on the ex-date, before the sync has run?
+    passages:
+      - {text: "The new shares. An action counts when its ex-date is on or before the day of the close in use, so the screens and the Sunday review work the count out on a copy of the book and write nothing. The list for the whole market never holds a fund or a small company, so NSE is asked for such a stock by itself. If no list answers, they show the stored count.", source: "corp_actions.py::counted_at · corp_actions.py::known_rows · corporate_action_list.py::known_actions"}
+      - {text: "A sale by hand books the action first, under the account's lock and by the sync's own code, then sells. If no list answers it is refused, because half the money could be lost for good and waiting loses nothing.", source: "portfolio_api.py::delete_holding · corp_actions.py::book_actions"}
   - id: m56-percent
     at: M5.6
     q: Why is a percent dividend skipped?

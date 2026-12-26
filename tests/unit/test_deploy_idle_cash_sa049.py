@@ -1134,6 +1134,8 @@ def _client(tmp_path, monkeypatch):
     _app_store(tmp_path, monkeypatch)
     monkeypatch.setattr(papi, "promote_symbol", lambda *a, **k: {"status": "test"})
     monkeypatch.setattr(papi, "close_on", lambda sym, d: 100.0)
+    monkeypatch.setattr(papi, "session_close",
+                        lambda sym, d: (papi.SessionClose(100.0, d, "agree"), d))
     monkeypatch.setattr(papi, "_benchmark", _Nifty)
     monkeypatch.setattr(papi, "_sensex", _Nifty)
     monkeypatch.setattr(papi, "_stock_closes", lambda: (lambda symbol, d: 100.0))

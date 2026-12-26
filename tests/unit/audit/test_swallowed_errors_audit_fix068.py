@@ -179,7 +179,7 @@ def test_advice_lane_malformed_row_warns_once_and_is_counted_skipped(tmp_path, c
     with caplog.at_level(logging.WARNING):
         out = grade_advice_lane(date(2026, 7, 15), "primary", store=st, bench=_Bench(),
                                 price_fn=lambda s, d: 1.0, base_dir=str(tmp_path))
-    assert out == {"graded": 0, "skipped_unpriceable": 2, "already_present": 0}
+    assert out == {"graded": 0, "skipped_unpriceable": 2, "already_present": 0, "no_basis": 0}
     msgs = _warns(caplog, outcomes.logger.name)
     assert len(msgs) == 1 and "2 advice ledger rows" in msgs[0] and SECRET not in msgs[0]
 
@@ -271,7 +271,7 @@ def test_shelf_file_unreadable_warns_and_grades_nothing(tmp_path, caplog):
         out = grade_shelf_lane(date(2026, 7, 15), "primary", store=st, bench=_Bench(),
                                price_fn=lambda s, d: 1.0, base_dir=str(tmp_path),
                                shelf_path=str(shelf))
-    assert out == {"graded": 0, "skipped_unpriceable": 0, "already_present": 0}
+    assert out == {"graded": 0, "skipped_unpriceable": 0, "already_present": 0, "no_basis": 0}
     msgs = _warns(caplog, outcomes.logger.name)
     assert len(msgs) == 1 and "JSONDecodeError" in msgs[0] and SECRET not in msgs[0]
 

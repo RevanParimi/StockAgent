@@ -452,14 +452,15 @@ const inOrder = (texts, expected, what) => {
   expected.forEach((part, i) => assert.ok(texts[i].includes(part), `${what}: ${texts[i]}`));
 };
 
-test('the advisor chart checks identity, then exit, trim and add, and holds otherwise', () => {
+test('the advisor chart checks identity, then unread share actions, then exit, trim and add, and holds otherwise', () => {
   inOrder(along('M5.2', 'identity changed'),
-    ['identity changed', 'EXIT if any', 'else TRIM', 'else ADD', 'else HOLD'], 'M5.2');
+    ['identity changed', 'nobody could say whether a bonus', 'EXIT if any', 'else TRIM', 'else ADD', 'else HOLD'], 'M5.2');
 });
 
 test('the daily review chart gates in the order the code returns', () => {
   inOrder(along('M4.2', 'no envelope'),
-    ['no envelope', 'no row for D', 'non-actionable', 'identity or price basis'], 'M4.2 step 1');
+    ['no envelope', 'no row for D', 'non-actionable', 'identity or price basis',
+      'shares changed with no ratio'], 'M4.2 step 1');
   inOrder(along('M4.2', 'Step 0').slice(0, 4),
     ['Step 0', 'Step 1', 'Step 2', 'Step 3'], 'M4.2 steps');
 });

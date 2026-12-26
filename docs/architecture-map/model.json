@@ -201,6 +201,7 @@
    "imports": [
     "core/audit/benchmark.py",
     "core/audit/idea_lanes.py",
+    "core/audit/price_basis.py",
     "core/audit/rules.py",
     "core/audit/size_yard.py",
     "core/audit/store.py",
@@ -214,9 +215,23 @@
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/schemas/audit.py"
    ],
-   "lines": 681,
+   "lines": 753,
    "owner": "M11.1",
    "path": "core/audit/outcomes.py"
+  },
+  {
+   "imports": [
+    "core/discovery/universe.py",
+    "core/intelligence/rl/nse_calendar.py",
+    "core/portfolio/corp_actions.py",
+    "core/portfolio/exit_shadow.py",
+    "services/data/fetchers/bhavcopy.py",
+    "services/data/fetchers/corporate_action_list.py",
+    "src/backend/shared/data/fetchers/symbol_resolver.py"
+   ],
+   "lines": 222,
+   "owner": "M11.1",
+   "path": "core/audit/price_basis.py"
   },
   {
    "imports": [
@@ -266,7 +281,7 @@
     "core/config/settings/__init__.py",
     "src/backend/shared/schemas/audit.py"
    ],
-   "lines": 143,
+   "lines": 157,
    "owner": "M11.1",
    "path": "core/audit/store.py"
   },
@@ -4296,7 +4311,7 @@
   },
   {
    "imports": [],
-   "lines": 97,
+   "lines": 103,
    "owner": "M11.1",
    "path": "src/backend/shared/schemas/audit.py"
   },
@@ -10718,6 +10733,7 @@
     {
      "code": [
       "core/audit/outcomes.py::grade_due",
+      "core/audit/price_basis.py::exit_in_basis",
       "core/audit/idea_lanes.py::grade_idea_lanes",
       "core/audit/size_yard.py::grade_size",
       "core/audit/report.py::build_report",
@@ -10777,13 +10793,18 @@
          "text": "lanes"
         },
         {
+         "children": [],
+         "text": "\"correct\" = EXCESS return vs NIFTY 50 over the horizon, never raw return\n(in a rising market raw return makes every HOLD look right)",
+         "then": true
+        },
+        {
          "children": [
           {
            "children": [],
            "text": "the idea lanes (dive, screen, bare) enter at the next session's open; they\nrecord results, not \"correct\""
           }
          ],
-         "text": "\"correct\" = EXCESS return vs NIFTY 50 over the horizon, never raw return\n(in a rising market raw return makes every HOLD look right)",
+         "text": "a bonus or split between the two closes ─► converted by its ratio (not ipo);\nno ratio to read (a demerger), or a fund ─► no grade",
          "then": true
         },
         {
@@ -10821,6 +10842,7 @@
       "core/audit/ideas.py",
       "core/audit/metrics.py",
       "core/audit/outcomes.py",
+      "core/audit/price_basis.py",
       "core/audit/report.py",
       "core/audit/rules.py",
       "core/audit/size_yard.py",
@@ -12397,8 +12419,8 @@
   ]
  },
  "stamp": {
-  "commit": "7b3b2e731cdabb272e49d45c589febcc23f25012",
-  "uncommitted_code": true
+  "commit": "3a508296c3a1f060e0c72d2579fb833baa6a72d1",
+  "uncommitted_code": false
  },
  "stores": [
   {

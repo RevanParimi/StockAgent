@@ -10,6 +10,10 @@ append-only file beside it (`size_grades.jsonl`, written by
 core/audit/size_yard.py), never in the outcome line. `load_all` joins it onto
 the rows (`size_index`, `size_pct`, `size_excess_pct`); `load_raw` reads the
 outcome lines alone.
+
+FIX-076: `load_all` also leaves out the grades known to be wrong
+(`WRONG_GRADES`). The file is never rewritten, and they stay in
+`existing_keys`, so they are not graded again.
 """
 from __future__ import annotations
 
@@ -25,6 +29,15 @@ from core.config import settings
 logger = logging.getLogger(__name__)
 
 _USER_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+
+# FIX-076: the grades written before a bonus or a split was allowed for (production, 25 Dec 2026):
+# KMEW's 5-for-1 split ex 6 Nov read as -79% and -77%, TECHM's 1:1 bonus ex 30 Nov as -46%. The
+# same (ref, horizon) with a `basis` was graded since, in one price basis, and is read.
+WRONG_GRADES: frozenset[tuple[str, int]] = frozenset({
+    ("shelf:2026-10-24|KMEW", 10),
+    ("shelf:2026-10-24|KMEW", 30),
+    ("shelf:2026-10-31|TECHM", 30),
+})
 
 
 class AuditOutcomeStore:
@@ -55,9 +68,10 @@ class AuditOutcomeStore:
             fh.write(row.model_dump_json(exclude=unset) + "\n")
 
     def load_all(self) -> list[AuditOutcome]:
-        """Every row, with its size-matched figure joined where one is
-        recorded (YARD-1). A size file that cannot be read joins nothing."""
-        rows = self.load_raw()
+        """Every row but the wrong ones (WRONG_GRADES), with its size-matched
+        figure joined where one is recorded (YARD-1). A size file that cannot
+        be read joins nothing."""
+        rows = [r for r in self.load_raw() if r.basis or r.key() not in WRONG_GRADES]
         try:
             sized = SizeGradeStore(self._dir).load()
         except Exception as exc:          # the grades never fail on the side file

@@ -7,6 +7,14 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 27 Dec 2026 (FIX-077 accepted)
+
+- **FIX-075 and FIX-076 accepted** ([075](evidence/FIX-075-review.md), [076](evidence/FIX-076-review.md); merged as `6592f2c6`, `5e9646a8`, push
+  pending): a failed corporate-action read sells nothing; a grade allows for a bonus or split (live by 20 Jan; B-363, B-383). Watches
+  `FIX-073-W1` to `FIX-076-W1`.
+- **FIX-077** (`cefa18f5`, on 076; **now: merge main, suite, and its review read beside it**; B-364),
+  (Its resume file FIX-077-resume.md went with its acceptance; [review](evidence/FIX-077-review.md).)
+
 ## Moved 26 Dec 2026 (FIX-076 accepted)
 
 - **FIX-075 accepted** ([review](evidence/FIX-075-review.md); merged as `6592f2c6`, push pending): a failed corporate-action read

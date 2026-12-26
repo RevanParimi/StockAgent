@@ -578,11 +578,12 @@ sessions after listing. Issued at ₹100, a 1:1 bonus, ₹70 at 126 sessions: it
 no bonus can fall before it, so no verdict changes. FIX-076 leaves both alone: changed in one place only, they would measure different
 things. **Trigger:** a listed IPO with a bonus or split inside its 252 sessions, or a use of the returns after the listing day.
 
-**B-364 · low · holdings · 25 Dec 2026 (FIX-077, by reading the code): three things a purchase added late, with an older day, still
+**B-364 · low · holdings · 25 Dec 2026 (FIX-077, by reading the code): four things a purchase added late, with an older day, still
 misses.** (1) A dividend the holding was paid before the lot was added: 10 shares dated before an ₹8 dividend get no ₹80. (2) A
 demerger or relisting already reconciled: the lot keeps its old cost, and nothing flags it. (3) A bonus found after the merge has no
 ledger row, so the tax estimate and the Buys screen spread the new shares over every purchase (`costs._Position.fit`,
-`buys_view._fit`): the total is right, the split between short and long term may not be. Only a manual add or a CSV row can carry an
+`buys_view._fit`): the total is right, the split between short and long term may not be. (4) So in the comparison with the Nifty: that purchase
+counts as the shares typed, 10 where 20 arrived, so half its worth reads as a gain (`results.in_kind_arrivals`; FIX-077's review, on `main` before it too). Only a manual add or a CSV row can carry an
 older day, and production has none (0 on 25 Dec, both books). **Trigger:** the first such row in production, or the app opened to
 customers who import their holdings.
 
@@ -703,3 +704,10 @@ cannot tell: the row names its session (`data_gate.price_bar_date`) only when th
 bonus ex Thu 1 Oct, ₹530 at 10 sessions: graded −47%, not +6%. It was so before FIX-076. It has not happened: none of the 717 closes in the
 exit rule's record (29 Oct to 24 Dec) is older than its own day. **Fix:** write the close's session on every advice row and switch pair, and start from it, as the exit rule's
 grades do (`exit_shadow.grade_disagreements`), with its test. **Trigger:** `FIX-076-W1` finds a close two sessions old or more, or a story edits what an advice row stores.
+
+**B-384 · low · holdings · 27 Dec 2026 (FIX-077's fresh review, seen in a test): shares sold between a bonus's ex-date and a late reading of it are counted as old shares.**
+A sale takes the oldest shares and keeps no day, so a bonus read afterwards multiplies too few of what is left. 10 shares, a 1:1 bonus nobody has read, 5 sold at the new price: 10 are
+left after the reading, 15 in truth; so before FIX-077 too. With 10 more bought after the ex-date and 10 sold: 10 left at ₹750, 20 in truth, and at ₹500 the stop could sell them; before FIX-077 it read 20 at ₹375. It needs NSE to answer
+without a bonus that has gone ex, then a part sale; a silent NSE stops every sale (FIX-075). None of the 46 positions of 25 Dec has had a bonus or split since its purchase. **Fix:** keep the
+day of a part sale made since the last reading that settled, and let a late bonus reach the shares held on its ex-date, less those sold since, with its test. **Trigger:** `FIX-077-W1`
+or the sync's log shows a bonus or split applied after its ex-date to a holding sold in part since.

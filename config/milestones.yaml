@@ -608,16 +608,6 @@ watches:
     deadline: 2027-01-08
     action: "Extended 25 Dec 2026 to 2027-01-08 (B-307). STATE pending_production_checks, row FIX-064-W1, has the reason, the check and the pass rule."
 
-  - id: FIX-014-W1
-    story: FIX-014
-    title: "Above 75%, the promoter group's net counts only when it is positive, in a live Saturday screen"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-12
-    due: 2026-12-13
-    deadline: 2026-12-27
-    action: "STATE pending_production_checks, row FIX-014-W1, has the check and the pass rule."
-
   - id: SA-041-W1
     story: SA-041
     title: "The status command reads a true report from production, refuses a wrong token, and the 06:30 status ping arrives"

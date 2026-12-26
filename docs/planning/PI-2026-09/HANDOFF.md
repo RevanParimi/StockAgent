@@ -4,8 +4,8 @@
 
 - **Live: `1a59b52a`** (26 Dec 04:31, CI green), FIX-073, FIX-074 and PR-025 in it. `SA-037-W1`: that push deployed its last
   commit, so the watch paths work; left: a push of documents alone must deploy nothing.
-- **Watches, 25 Dec:** 32 passed today, 43 open. Due: `FIX-014-W1` (after the 26 Dec 12:30 run), `FIX-067-W1` (a, c),
-  both by 27 Dec. Filed: B-357 to B-360.
+- **Watches, 25 Dec:** 32 passed today, 43 open. `FIX-014-W1` passed 26 Dec. Due by 27 Dec: `FIX-067-W1` (a, c).
+  Filed: B-357 to B-360.
 - **SA-041 rolled out** (25 Dec 10:40; [receipt](evidence/SA-041-implementation.md), "Rollout"): `. ~/.ops_env; python
   scripts/ops/fetch_status.py` reads production's status (AMBER at 10:55). Left of `SA-041-W1`: the 06:30 ping on 26 Dec.
 - **CLEAN-003 step B's light half done** (25 Dec 01:15; [receipt](evidence/CLEAN-003-B-implementation.md)): the daily weight
@@ -15,7 +15,7 @@
   TRIM sells once for one reason; a SWITCH compares two analysis scores. Watches `FIX-073-W1`, `FIX-074-W1`.
 - **B-314's other money fixes, FIX-075 to 090, go first. All are built**, each on `story/<ID>`; resume files:
   [075](evidence/FIX-075-resume.md) (`9ad2a98c`; [review](evidence/FIX-075-review.md)'s changes made; **suite from 20:30, then a new review**; B-362, B-380),
-  [076](evidence/FIX-076-resume.md) (`6b5f0359`; **next: takes 075's `9ad2a98c` in**, then its checks; B-363; live by 20 Jan),
+  [076](evidence/FIX-076-resume.md) (`9a01bfb1`, on 075's `9ad2a98c`; checks pass; **suite after 075's, then its review**; B-363; live by 20 Jan),
   [077](evidence/FIX-077-resume.md) (`68795c5d`; B-364),
   [078](evidence/FIX-078-resume.md) (`7f3e8850`; B-366),
   [079](evidence/FIX-079-resume.md) (`460cf3ce`, on 075),
@@ -29,8 +29,9 @@
   [087](evidence/FIX-087-resume.md) (`96504f4b`, on 079; B-374),
   [088](evidence/FIX-088-resume.md) (`b755d5af`, light),
   [089](evidence/FIX-089-resume.md) (`1c95d6ef`, light; B-375), [090](evidence/FIX-090-resume.md) (`6b433e89`).
-  **Owed, in that order:** 076: pages, proof, guards, suite; 077 to 090: merge main in, then the same; a fresh review of each but 088, 089.
-  No page build beside a suite: one stopped the 02:25 push test (B-379).
+  **Owed, in that order:** 077 (**next**) to 090: merge main in, then the same; a fresh review of each but 088, 089.
+  No page build beside a suite: one stopped the 02:25 push test (B-379). `pytest` here exits 1 with all
+  passed: a local file ([076](evidence/FIX-076.md), "Session 6").
 - **PR-025 step 1 is in** (light; `8ae47ad9`; [receipt](evidence/PR-025-implementation.md)): for 14 days discovery asks up to 20
   analyses twice and records both; nothing acts on it. Must be live before Sat 2 Jan. Watch `PR-025-W1` (3 Jan).
 - **Triage of 25 Dec, 17 causes, no new fix:** 4 new guest stocks without a forecast (FIX-072, before its deploy); 3 cut thesis

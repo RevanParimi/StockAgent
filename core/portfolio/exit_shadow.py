@@ -234,6 +234,38 @@ def latest_actionable_verdict(records: Iterable[dict], symbol: str, on: date, bo
     return best
 
 
+def holding_score(symbol: str, on: date,
+                  score_records: Callable[[str], list[dict]] | None = None,
+                  ) -> tuple[float | None, str]:
+    """FIX-074: (the held stock `symbol`'s own analysis score at the review of
+    `on`, "") or (None, why there is none): what a SWITCH sets an idea's
+    conviction against. Both are an analysis's `final_score`.
+
+    It is read from `latest_actionable_verdict`, as the sell rule reads its
+    verdict: the newest analysis with a usable gate, before the session's 15:30
+    close and at most RESEARCH_VERDICT_SESSIONS old. One from before the buy
+    counts too: it sells nothing here. Never raises: a history that cannot be
+    read costs a SWITCH its buy, never the holding its sale. `score_records` is
+    the score history's `get_records`, or a guest book's readers'."""
+    symbol = symbol.strip().upper()
+    try:
+        if score_records is None:
+            from services.data.stores.score_store import ScoreStore
+            score_records = ScoreStore().get_records
+        record = latest_actionable_verdict(score_records(symbol), symbol, on, date.min)
+        if record is None:
+            return None, (f"no usable analysis in the {RESEARCH_VERDICT_SESSIONS} sessions "
+                          f"before the close of {on}")
+        score = float(record.get("final_score"))
+        if not math.isfinite(score):
+            return None, "the latest usable analysis has no score"
+        return score, ""
+    except Exception as exc:
+        logger.warning("[exit_shadow] %s: analysis score unread, no switch destination "
+                       "(non-fatal): %s", symbol, exc)
+        return None, "the analysis score could not be read"
+
+
 def invalidation_for(ideas: Iterable, symbol: str, on: date) -> tuple[float, str, date | None]:
     """(level, source, dive day) from `symbol`'s shelf idea whose latest deep
     dive is the newest decided before `on`'s 15:30 close
@@ -345,7 +377,7 @@ def level_in_basis(level: float, dived: date, holding, on: date,
 
 def exit_evidence(holding, on: date, *, events: Iterable = (), records: Iterable[dict] = (),
                   ideas: Iterable = (), actions=None, gaps: Iterable[str] = (),
-                  case=None) -> ExitEvidence:
+                  case=None, actions_unread: str = "") -> ExitEvidence:
     """The evidence for one holding on review day `on`. Pure: the caller
     reads the stores (`EvidenceReader`) and names any it could not read.
     `actions` is the symbol's corp_actions.ActionRecord from this review
@@ -356,7 +388,10 @@ def exit_evidence(holding, on: date, *, events: Iterable = (), records: Iterable
     in the buy day's rupees and inside its window at purchase, adjusted only
     by the holding's own bonuses and splits since (`cases.level_after_buy`);
     the shelf idea's level is then not read, so a level the case refused is
-    never used. Its challenged pillars are recorded, never a sale."""
+    never used. Its challenged pillars are recorded, never a sale.
+
+    FIX-075: `actions_unread` (why this review day's sync could not settle the
+    stock's corporate actions) leaves either level unused, with that gap."""
     symbol = holding.symbol.strip().upper()
     try:
         bought = date.fromisoformat(holding.buy_date[:10])
@@ -389,6 +424,9 @@ def exit_evidence(holding, on: date, *, events: Iterable = (), records: Iterable
                 gaps.append(f"invalidation level {at_dive:.2f} not used: {gap}")
             elif note:
                 source = f"{source}; {note}"
+    if actions_unread and level > 0:
+        level = 0.0
+        gaps.append(f"invalidation level not used: {actions_unread}")
     def brief(e) -> dict:
         return {"id": e.id, "published_at": e.published_at, "category": e.category,
                 "what": e.what, "source": e.source}
@@ -411,17 +449,20 @@ class EvidenceReader:
     """Reads one run's evidence sources: the event store and the score
     history per holding, the shelf once, and the corp-action sync's records
     (`corp_actions`: symbol -> ActionRecord, what this review day's sync
-    fetched). A source that fails is named in the evidence's gaps, never read
-    as "no evidence" silently."""
+    fetched) with `actions_unread` (symbol -> why it settled nothing, FIX-075).
+    A source that fails is named in the evidence's gaps, never read as "no
+    evidence" silently."""
 
     def __init__(self, ideas: Iterable = (), event_store=None,
                  score_records: Callable[[str], list[dict]] | None = None,
-                 corp_actions: dict | None = None, cases=None) -> None:
+                 corp_actions: dict | None = None, cases=None,
+                 actions_unread: dict[str, str] | None = None) -> None:
         self._ideas = list(ideas)
         self._events = event_store
         self._records = score_records
         self._corp_actions = {str(k).strip().upper(): v for k, v in (corp_actions or {}).items()}
         self._cases = cases                # PR-005: a cases.CaseStore of the portfolio's user
+        self._actions_unread = actions_unread or {}
 
     def _event_store(self):
         if self._events is None:
@@ -457,7 +498,8 @@ class EvidenceReader:
                 gaps.append(f"investment case unread: {exc}")
         return exit_evidence(holding, on, events=events, records=records,
                              ideas=self._ideas, actions=self._corp_actions.get(symbol),
-                             gaps=gaps, case=case)
+                             gaps=gaps, case=case,
+                             actions_unread=self._actions_unread.get(symbol, ""))
 
 
 def decision_benchmark(legacy_verdict: str, evidence_verdict: str, *,

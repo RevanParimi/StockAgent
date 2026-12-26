@@ -238,6 +238,11 @@ def test_a_dive_is_sized_over_the_same_two_sessions_as_its_nifty_leg(tmp_path, s
         assert s["bucket"] == "large" and s["members_as_of"] == FAR.isoformat()
 
 
+def _no_change(symbol):
+    """NSE's list for a stock with no bonus, split or other change."""
+    return ActionRecord(covers_from="2020-01-01", rows=1)
+
+
 def test_shelf_and_advice_rows_start_at_their_days_close_as_the_nifty_leg_does(
         tmp_path, store, monkeypatch):
     """The real NIFTY 50 reader, with its download replaced by a recorder: a
@@ -264,9 +269,11 @@ def test_shelf_and_advice_rows_start_at_their_days_close_as_the_nifty_leg_does(
          "rationale_hash": "h"}) + "\n")
     prices = {"MMM": 54.0, "BBB": 55.0}
     grade_shelf_lane(FAR, uid, store=store, bench=B.BenchmarkSeries(),
-                     price_fn=lambda s, d: prices[s], shelf_path=str(shelf))
+                     price_fn=lambda s, d: prices[s], shelf_path=str(shelf),
+                     corp_actions=_no_change)
     grade_advice_lane(FAR, uid, store=store, bench=B.BenchmarkSeries(),
-                      price_fn=lambda s, d: prices[s], base_dir=base)
+                      price_fn=lambda s, d: prices[s], base_dir=base,
+                      corp_actions=_no_change)
     micro = flat(FRI, 220, 4000.0, 4200.0)
     micro[MON] = 4100.0
     mid = flat(MON, 220, 3000.0, 4000.0)
@@ -513,7 +520,7 @@ def _isolated(tmp_path) -> dict:
     return {"base_dir": str(tmp_path / "pf"), "sent_log": str(tmp_path / "none.jsonl"),
             "verdicts_dir": str(tmp_path / "ipo"), "discovery_dir": str(disc),
             "panel": Panel({}, []),
-            "corp_actions": lambda s: ActionRecord(covers_from="2020-01-01", rows=1)}
+            "corp_actions": _no_change}
 
 
 def test_grade_due_sizes_after_the_lanes(tmp_path, store):

@@ -16,8 +16,8 @@ agent score **[C]**. Four things the learning loop writes **still reach money**:
 
 | What it writes | Who acts on it **[C]** | Step |
 |---|---|---|
-| The **30-day forecast** and its daily revisions | ADD needs a rising path; the shock and crisis exits need a falling one; TRIM reads its confidence and the conviction streak (`advisor.py:455-470`, `:843-888`) | sell |
-| The **daily grades** | ADD needs enough right directions in the last 7 (`advisor.py:483`) | invest |
+| The **30-day forecast** and its daily revisions | ADD needs a rising path; the shock and crisis exits need a falling one; TRIM reads its confidence and the conviction streak (`advisor.py::build_signals`, `advisor.py::decide`) | sell |
+| The **daily grades** | ADD needs enough right directions in the last 7 (`advisor.py::build_signals`) | invest |
 | The **market regime** label | idle-cash deployment's target (80%, 50% or 0% invested), the crisis exit, the ADD gate (`deployment.py:142`) | invest, sell |
 | The **company dossier** | a digest of it is the last section of the analyst's input, after the 18,000 cut (`bundle_builder.py::_fetch_dossier`), so it reaches the verdict a buy needs, and a SELL verdict, which the sell rule reads | invest, sell |
 

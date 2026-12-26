@@ -210,7 +210,9 @@ def _no_corporate_action_list(monkeypatch, tmp_path):
     """FIX-034: the price view reads NSE's corporate-action list from
     data/discovery, and the weekly cycle and the daily bhavcopy job refresh it
     from NSE. The suite reads its own empty folder and never asks NSE, unless a
-    test answers `_make_nse_client` or passes a list itself."""
+    test answers `_make_nse_client` or passes a list itself. FIX-075: the
+    holding sync asks it twice for a stock NSE did not answer for, with no wait
+    between here."""
     from services.data.fetchers import corporate_action_list as _cal
 
     def _no_network():
@@ -218,6 +220,7 @@ def _no_corporate_action_list(monkeypatch, tmp_path):
 
     monkeypatch.setattr(_cal, "_cache_path", lambda: tmp_path / "corporate_actions.json")
     monkeypatch.setattr(_cal, "_make_nse_client", _no_network)
+    monkeypatch.setattr(_cal, "_WAIT_BETWEEN_READS", 0.0)
 
 
 @pytest.fixture(autouse=True)

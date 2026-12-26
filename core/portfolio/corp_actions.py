@@ -14,17 +14,27 @@ a sold stock, with the rows no ratio converts (`basis_changes`).
 
 FIX-017: the sync applies only the ratios that record reads in full, so the
 sync and the grading read every row alike, and asks NSE under its own code.
+
+FIX-075: a read that failed is not "no actions". NSE's list for the whole
+market answers in its place, for a stock it names; a position no list answers
+for is named in the result's `unread`, and the pipeline leaves it alone for the
+day.
+
+FIX-077: an action reaches only the shares bought before its ex-date, also
+when the holding was bought on several days (`Holding.lots`).
 """
 from __future__ import annotations
 
 import logging
+import math
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime
 
 from backend.shared.schemas.portfolio import AppliedCorpAction, Holding
 from core.portfolio.store import PortfolioStore
-from services.data.fetchers.corporate_events import fetch_corp_actions
+from services.data.fetchers.corporate_action_list import actions_between
+from services.data.fetchers.corporate_events import read_corp_actions
 
 logger = logging.getLogger(__name__)
 
@@ -241,7 +251,9 @@ class ActionRecord:
     `covers_from`: the earliest ex-date of any row it
     returned, whatever the kind, so every bonus or split with a later ex-date
     is in `actions` or `unparsed`; "" when it returned no dated row (NSE's
-    answer, or a failed fetch: `fetch_corp_actions` returns [] for both).
+    answer, or a failed fetch: `fetch_corp_actions` returns [] for both). For
+    a record read from the whole market's list (FIX-075), the first ex-date
+    that list was asked for.
     `rows` (FIX-018): how many rows it returned, dated or not, so 0 with an
     answer read by `read_corp_actions` means NSE lists nothing for the symbol.
     `unparsed`: ex-dates of rows naming a bonus or a face-value change that
@@ -288,7 +300,9 @@ def action_record(rows: list[dict], symbol: str) -> ActionRecord:
 def apply_actions_to_holding(
     holding: Holding, actions: list[AppliedCorpAction | None], today: date
 ) -> tuple[int, list[tuple[AppliedCorpAction, float]]]:
-    """Apply every unapplied action with buy_date < ex_date <= today.
+    """Apply every unapplied action with buy_date < ex_date <= today, or with an
+    ex-date after the day an older lot merged into the holding was bought, to
+    the shares bought before it (FIX-077).
     Mutates the holding in place. Returns (number applied, dividend events)
     where each dividend event is (action, cash credit) — the caller books the
     credit to cash and the transactions ledger (AUD-045)."""
@@ -304,7 +318,8 @@ def apply_actions_to_holding(
         if action.key in applied_keys:
             continue
         ex = date.fromisoformat(action.ex_date)
-        if ex <= date.fromisoformat(holding.buy_date) or ex > today:
+        shares = holding.shares_before(action.ex_date)
+        if ex > today or (ex <= date.fromisoformat(holding.buy_date) and shares <= 0):
             continue
         if action.kind in ("bonus", "split") and (action.ex_date, action.kind) in applied_steps:
             logger.info("[corp_actions] %s: the %s ex %s is already applied under another row; "
@@ -313,10 +328,14 @@ def apply_actions_to_holding(
             continue
         if action.kind in ("bonus", "split") and action.ratio > 0:
             applied_steps.add((action.ex_date, action.kind))
-            holding.adj_avg_price = holding.adj_avg_price / action.ratio
-            holding.adj_qty = holding.adj_qty * action.ratio
+            holding.multiply(action.ratio, action.ex_date)
         elif action.kind == "dividend":
-            credit = holding.adj_qty * action.dividend_per_share
+            # Paid on the shares as they were counted that day: before a bonus
+            # that went ex later and is already applied.
+            since = math.prod(a.ratio for a in holding.applied_actions
+                              if a.kind in ("bonus", "split") and a.ratio > 0
+                              and a.ex_date > action.ex_date)
+            credit = shares / since * action.dividend_per_share
             holding.dividends_received += credit
             div_events.append((action, round(credit, 2)))
         holding.applied_actions.append(action)
@@ -343,7 +362,7 @@ def sync_reading(holding: Holding, rows: list[dict], record: ActionRecord,
     split with no face values), and a day with two ratios of one kind.
     Named, never reversed: a bonus or split the holding applied under an
     earlier reading that NSE's list, reaching back to it, no longer gives."""
-    buy, last = str(holding.buy_date)[:10], today.isoformat()
+    buy, last = holding.first_bought, today.isoformat()
     by_step: dict[tuple[str, str], list[AppliedCorpAction]] = {}
     for a in record.actions:
         by_step.setdefault((a.ex_date, a.kind), []).append(a)
@@ -373,7 +392,49 @@ def sync_reading(holding: Holding, rows: list[dict], record: ActionRecord,
     return steps + dividends, gaps
 
 
-def sync_corp_actions(store: PortfolioStore, today: date, fetch=fetch_corp_actions) -> dict:
+def _market_rows(first: date, on: date) -> tuple[dict[str, list[dict]] | None, str, str]:
+    """({NSE code: its rows}, the first ex-date covered, "") from NSE's list
+    for the whole market, or (None, "", why) when no list answers. A code that
+    is not in it is unread, not "no action": the list holds no fund and no
+    small-company (SME) stock (`_rows_of`)."""
+    listed, why = actions_between(first, on)
+    if listed is None:
+        return None, "", why
+    by_code: dict[str, list[dict]] = {}
+    for row in listed.rows:
+        by_code.setdefault(str(row.get("symbol") or "").strip().upper(), []).append(row)
+    return by_code, listed.covers_from, ""
+
+
+def _rows_of(code: str, market: dict[str, list[dict]], covers_from: str) -> list[dict]:
+    """The rows of NSE's `code` in the whole market's list. Raises when it has
+    none, of any kind: NIFTYBEES's splits are in NSE's list of funds, so its
+    absence here says nothing about its shares."""
+    rows = market.get(code)
+    if not rows:
+        raise LookupError(f"the whole market's list, read from {covers_from}, does not name it "
+                          "(it holds no fund and no small-company stock)")
+    return rows
+
+
+def positions_unread(portfolio, synced, failure: str = "") -> dict[str, str]:
+    """FIX-075: {SYMBOL: why} for each position of `portfolio` whose
+    corporate actions the day's sync did not settle, so its close cannot be
+    set against its cost: the ones the sync names, one added while it ran,
+    and every one when the sync itself broke (`failure`)."""
+    from core.portfolio.parking import positions
+    held = [h.symbol.strip().upper() for h in positions(portfolio)]
+    if failure:
+        return {symbol: failure for symbol in held}
+    if not isinstance(synced, dict) or "unread" not in synced:
+        return {}
+    named = {str(s).strip().upper(): why for s, why in synced["unread"].items()}
+    read = {str(s).strip().upper() for s in synced.get("records") or {}}
+    return {symbol: named.get(symbol) or "it was added while the corporate actions were read"
+            for symbol in held if symbol in named or symbol not in read}
+
+
+def sync_corp_actions(store: PortfolioStore, today: date, fetch=read_corp_actions) -> dict:
     """Daily sync for every holding of one user. Non-fatal per symbol —
     pipeline errors are telemetry, never training signal.
 
@@ -387,9 +448,18 @@ def sync_corp_actions(store: PortfolioStore, today: date, fetch=fetch_corp_actio
     CANBK), and only `sync_reading`'s actions are applied, so the sync and the
     exit rule's grading read every row alike.
 
-    The result's `records` maps each symbol whose fetch did not raise to its
+    FIX-075: `fetch` raises when NSE did not answer. Those symbols are then
+    looked up in NSE's list for the whole market, read once for all of them
+    (`corporate_action_list.actions_between`); its rows are applied the same
+    way. It answers only for a stock it names, by a row of any kind: one it
+    does not name may be a fund or a small-company stock, which NSE lists
+    elsewhere, and is unread.
+
+    The result's `records` maps each symbol whose rows were read to its
     ActionRecord (PR-009); `gaps` maps a symbol to the named lines of
-    `sync_reading`, each also logged as a data-health warning."""
+    `sync_reading`, each also logged as a data-health warning; `unread` maps
+    a symbol to why its stored quantity and cost may not be the close's: no
+    list answered for it, or what was read could not be saved."""
     from datetime import datetime, timezone
 
     from backend.shared.data.fetchers.symbol_resolver import nse_symbol
@@ -400,24 +470,51 @@ def sync_corp_actions(store: PortfolioStore, today: date, fetch=fetch_corp_actio
     actions_by_symbol: dict[str, list] = {}
     records: dict[str, ActionRecord] = {}
     gaps: dict[str, list[str]] = {}
-    for holding in positions(snapshot):
-        try:
-            rows = fetch(nse_symbol(holding.symbol, today))
-            record = action_record(rows, holding.symbol)
-            actions, lines = sync_reading(holding, rows, record, today)
-        except Exception as exc:
-            logger.warning(
-                "[corp_actions] sync failed for %s (non-fatal): %s", holding.symbol, exc
-            )
-            continue
+    unread: dict[str, str] = {}
+
+    def read(holding: Holding, rows: list[dict], covers_from: str = "") -> None:
+        record = action_record(rows, holding.symbol)
+        if covers_from:
+            record = replace(record, covers_from=covers_from)
+        actions, lines = sync_reading(holding, rows, record, today)
         records[holding.symbol] = record
         actions_by_symbol[holding.symbol] = actions
         for line in lines:
             logger.warning("[corp_actions] data health: %s: %s", holding.symbol, line)
         if lines:
             gaps[holding.symbol] = lines
+
+    failed: list[tuple[Holding, date, str, str]] = []    # holding, buy day, NSE's code, why
+    for holding in positions(snapshot):
+        try:
+            bought = date.fromisoformat(holding.first_bought)    # FIX-077: any lot's
+            code = nse_symbol(holding.symbol, today)
+        except Exception as exc:
+            unread[holding.symbol] = f"its buy date or its NSE code cannot be read ({exc})"
+            logger.warning("[corp_actions] %s is left alone today: %s", holding.symbol,
+                           unread[holding.symbol])
+            continue
+        try:
+            read(holding, fetch(code))
+        except Exception as exc:
+            logger.warning("[corp_actions] NSE's list for %s could not be read, the whole "
+                           "market's is asked: %s", holding.symbol, exc)
+            failed.append((holding, bought, code, type(exc).__name__))
+    if failed:
+        market, covers_from, why_not = _market_rows(min(b for _h, b, _c, _w in failed), today)
+        for holding, _bought, code, why in failed:
+            said = f"NSE's list of its corporate actions could not be read ({why})"
+            try:
+                if market is None:
+                    raise LookupError(why_not)
+                read(holding, _rows_of(code, market, covers_from), covers_from)
+            except Exception as exc:
+                unread[holding.symbol] = f"{said}; {exc}"
+                logger.warning("[corp_actions] %s is left alone today: %s", holding.symbol,
+                               unread[holding.symbol])
+    out = {"applied": 0, "symbols": [], "records": records, "gaps": gaps, "unread": unread}
     if not any(actions_by_symbol.values()):
-        return {"applied": 0, "symbols": [], "records": records, "gaps": gaps}
+        return out
 
     # Phase 2 — locked apply + credit + save on fresh state.
     from core.portfolio.autopilot import make_txn_id   # lazy: avoids import cycle
@@ -462,6 +559,7 @@ def sync_corp_actions(store: PortfolioStore, today: date, fetch=fetch_corp_actio
                     "[corp_actions] portfolio save failed after %d applied actions (non-fatal): %s",
                     total, exc,
                 )
-                return {"applied": 0, "symbols": [], "save_failed": True, "records": records,
-                        "gaps": gaps}
-        return {"applied": total, "symbols": touched, "records": records, "gaps": gaps}
+                for symbol in touched:
+                    unread[symbol] = "its corporate actions were read but could not be saved"
+                return {**out, "save_failed": True}
+        return {**out, "applied": total, "symbols": touched}

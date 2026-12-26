@@ -23,6 +23,10 @@ before the memo and the shelf change, with one run row naming the screen it
 read; then the bare judge asks a plain model about the new ones
 (bare_judge.py, `bare_judge` in the summary). The auditor grades both.
 
+PR-025: last, after the paper reviews, some analyses are asked a second time on
+the same evidence (second_run.py, `second_run` in the summary) to see whether
+two runs agree. The second answer is recorded and never used.
+
 SHADOW-1: once the shelf has taken the run's dives, two shadow shelves are
 recorded beside its additions (shadow_shelves.py, `shadow_shelves` in the
 summary): the cut's top ranks with the dive as a veto, and the same with micro
@@ -36,6 +40,7 @@ from datetime import date
 # Re-exported collaborators — tests and callers patch these names HERE.
 from backend.shared.schemas.discovery import DiscoveryCandidate
 from core.discovery.bare_judge import judge as judge_bare
+from core.discovery.second_run import measure as measure_second_runs
 from core.discovery.deep_dive import run_deep_dives
 from core.discovery.dive_record import DiveRecord
 from core.discovery.guards import GUARD_SOURCES
@@ -222,10 +227,11 @@ def run_discovery_cycle(on: date | None = None) -> dict:
     # PR-037: re-dives past the room wait behind the screen's ranks.
     calls: dict = {}
     evidence: dict = {}
+    replays: dict = {}
     try:
         dives = run_deep_dives(redive_cands + new_cands, on=on,
                                redive_room=split["redive_room"], tally=calls,
-                               evidence=evidence)
+                               evidence=evidence, replays=replays)
     except Exception as exc:
         logger.warning("[discovery] deep dives failed (non-fatal): %s", exc)
         errors.append(f"deep_dives failed: {exc}")
@@ -325,6 +331,17 @@ def run_discovery_cycle(on: date | None = None) -> dict:
         errors.append(f"paper failed: {exc}")
         paper = {"reviewed": [], "failed": [], "skipped": []}
 
+    # PR-025: some analyses asked again, after everything the run does with the
+    # first answers, so an error here costs only the measurement. A restart
+    # during it would still lose this run's result line and job record, as one
+    # during the paper reviews would; push_window keeps the time closed.
+    try:
+        second = measure_second_runs(dives, replays, on=on)
+    except Exception as exc:
+        logger.warning("[discovery] second runs failed (non-fatal): %s", exc)
+        second = {"error": str(exc)}
+    replays.clear()
+
     result = {
         "date": on.isoformat(),
         "sync": sync,
@@ -349,6 +366,7 @@ def run_discovery_cycle(on: date | None = None) -> dict:
         "budget": split,
         "deep_dives": len(dives),
         "bare_judge": bare,
+        "second_run": second,
         "sectors": sectors,
         "lenses": lenses,
         "redived": redived,

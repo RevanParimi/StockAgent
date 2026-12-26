@@ -53,7 +53,7 @@ from core.portfolio.identity_reconcile import applied_moves
 from core.portfolio.pipeline import run_post_review_pipeline
 from core.portfolio.pricing import PriceUnavailableError, close_on, session_close
 from core.portfolio.promotion import demote_symbol, is_valid_sector, promote_symbol
-from core.portfolio.store import PortfolioStore, import_csv
+from core.portfolio.store import PortfolioStore, bought_as, import_csv
 from core.intelligence.rl.workflows.daily_review import SessionClose
 from core.utils.atomic_io import atomic_write_text
 
@@ -428,12 +428,14 @@ async def add_holding(
             txn = TransactionRecord(
                 txn_id=tid,
                 date=body.buy_date, ts=datetime.now(timezone.utc).isoformat(),
-                user_id=p.user_id, symbol=symbol, side="BUY", qty=body.qty,
-                price=price, value=value, cash_before=p.cash_deployable,
+                # FIX-077: in the holding's own shares, as holding_qty_after is.
+                user_id=p.user_id, symbol=symbol, side="BUY", qty=holding.adj_qty,
+                price=holding.adj_avg_price, value=value, cash_before=p.cash_deployable,
                 cash_after=p.cash_deployable,
                 holding_qty_after=next((h.adj_qty for h in p.holdings
                                         if h.symbol == symbol), body.qty),
-                source="manual", note="manual add (fresh capital)", costs=charges)
+                source="manual", note="manual add (fresh capital)" + bought_as(holding),
+                costs=charges)
             store.append_transaction(txn)
             store.save(p)
     promotion = _promote(store.user_id, symbol, sector, origin="held")
@@ -496,7 +498,7 @@ async def delete_holding(
     if p.cash_deployable is not None:
         # Price BEFORE the lock (network call) — the critical section below
         # stays milliseconds wide (AUD-001/007).
-        quote, by_code = None, None
+        quote, by_code = None, {}
         try:
             quote, asked = await asyncio.to_thread(session_close, h.symbol, date.today())
         except Exception as exc:
@@ -507,9 +509,10 @@ async def delete_holding(
             # nobody can say whether there is one, half the money could be lost for
             # good, and waiting loses nothing. (At cost, both counts are worth the same.)
             priced_on = quote.bar_date or asked
-            by_code, why = await asyncio.to_thread(corp_actions.known_rows, [h], priced_on)
-            if by_code is None:
-                logger.warning("[portfolio_api] hand sale of %s refused: %s", h.symbol, why)
+            by_code, unread = await asyncio.to_thread(corp_actions.known_rows, [h], priced_on)
+            if h.symbol in unread:
+                logger.warning("[portfolio_api] hand sale of %s refused: %s", h.symbol,
+                               unread[h.symbol])
                 raise HTTPException(status_code=503, detail=(
                     f"{h.symbol} was not removed: NSE's list of bonuses, splits and dividends "
                     "could not be read, so the number of shares to sell is not known. Try again "

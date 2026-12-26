@@ -17,8 +17,9 @@ Lane = Literal["advice", "alert", "shelf", "switch", "ipo", "dive", "screen", "b
 # carry the fields below marked "idea lanes"; core/audit/report.py keeps them
 # out of every advice block, so they cannot move the advice verdict.
 IDEA_LANES: tuple[str, ...] = ("dive", "screen", "bare")
-# Written only on idea-lane rows; left out of every other row's line, so the
-# advice, alert, shelf, switch and ipo rows keep the shape they had.
+# Written only where set, so a row without them keeps the shape it had. All are
+# idea-lane fields but `basis`, which the advice, alert, shelf and switch lanes
+# write too where a ratio was applied (FIX-076).
 IDEA_FIELDS: tuple[str, ...] = ("graph", "reference_close", "entry_on", "basis", "composite")
 # YARD-1: the row's figure against its size-matched index. Written by
 # core/audit/size_yard.py to its own file (size_grades.jsonl) and joined on
@@ -55,6 +56,9 @@ class AuditOutcome(BaseModel):
     # session after the call's day (`entry_on`), the first price anyone could
     # act at; the call's own close is kept beside it (`reference_close`), and
     # `exit_close` is the horizon close in the entry open's price basis.
+    # FIX-076: on advice, alert, shelf and switch rows it is the horizon close
+    # in the price basis of `entry_close`, `basis` naming the ratios; a row
+    # written before that, and every ipo row, holds the raw close.
     entry_close: float
     exit_close: float
     return_pct: float              # (exit/entry - 1) * 100
@@ -79,7 +83,9 @@ class AuditOutcome(BaseModel):
     candidate: str = ""            # the destination symbol
     miss_class: str = ""           # attribution bucket; "" when not a miss
 
-    # Idea lanes only (PR-017), all written by core/audit/idea_lanes.py.
+    # Idea lanes (PR-017), written by core/audit/idea_lanes.py; `basis` also by
+    # core/audit/outcomes.py (FIX-076), where a row that prices two stocks names
+    # the stock of each ratio.
     graph: str = ""                          # dive and bare rows: "native" | "generic" | "" unknown
     reference_close: float | None = None     # the close the call read (the dive's, the screen's)
     entry_on: str = ""                       # ISO session whose open is entry_close

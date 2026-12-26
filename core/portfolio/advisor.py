@@ -27,6 +27,13 @@ FIX-033: a holding bought on an analysis of another symbol
 is EXITed at the next review under either rule, whatever the stop or the
 forecast says (trigger bought_on_other_analysis). On 17 Nov the autopilot
 bought DEEPA on Deepak Nitrite's analysis.
+
+FIX-073: a TRIM's triggers are states, not events (a verdict streak keeps the
+reversion prior up for weeks), so a position is trimmed once: while
+`Holding.trimmed_on` is set a TRIM becomes HOLD with the note ALREADY_TRIMMED,
+until a review finds the rule has no reason to fire (`AdviceRecord.trim_rule`
+"clear"; the autopilot then unsets it). "Confidence fell" compares the forecast
+rows still ahead with the same rows as issued (`issued_confidence`).
 """
 from __future__ import annotations
 
@@ -37,6 +44,7 @@ from datetime import date, datetime, timedelta
 from pydantic import BaseModel, Field
 
 from core.config import settings
+from core.intelligence.rl.algorithms.forecast_basis import rows_on
 from backend.shared.pipeline import decision_gate as dg
 from backend.shared.schemas.portfolio import AdviceRecord, Holding, Portfolio
 from core.portfolio import sizing
@@ -74,13 +82,19 @@ class AdvisorSignals(BaseModel):
     # `reason`, which is a sentence for people.
     reforecast_reason: str = ""
     envelope_direction: str = "FLAT"       # UP | DOWN | FLAT remaining-forecast drift
+    # FIX-078: why the path's prices cannot be put into the review day's shares
+    # (a demerger since, a split that cannot be read); "" = they are. The
+    # direction is then FLAT: nothing is bought or sold on the path.
+    forecast_basis_gap: str = ""
     # FIX-027: set when a re-forecast was made after the review session's close.
     # `envelope_direction` then reads the envelope as it stood at that close (the
     # archive made before the first such re-forecast), and the later path's drift
     # is kept here only so an ADD it alone would allow is named, never taken.
     envelope_after_close: str = ""
     envelope_late_direction: str = ""
-    confidence_trend: float = 0.0          # last remaining conf − first remaining conf
+    # FIX-073: mean confidence of the remaining rows at the close, less the same
+    # rows' as issued: -0.06 = the daily reviews cut them by 0.06 on average.
+    confidence_trend: float = 0.0
     reversion_prior: float = 0.0
     direction_accuracy_7d: float | None = None
     # SA-050: shares of total equity (holdings at market plus cash), the
@@ -89,6 +103,11 @@ class AdvisorSignals(BaseModel):
     sector_weight_pct: float = 0.0
     earnings_in_days: int | None = None    # trading-day distance to next results event
     confidence: float = 0.5                # mean remaining envelope confidence
+    # FIX-074: the holding's own analysis score, the figure an idea's conviction
+    # is, from its latest usable analysis before the close
+    # (exit_shadow.holding_score). None = none read. `confidence` is not it: a
+    # forecast is issued less sure of later days and the daily reviews cut it.
+    analysis_score: float | None = None
     peak_close_since_entry: float | None = None   # max close since buy_date (trailing stop)
     # SA-003: is `close` the review session's own bar? (the pipeline sets these
     # from pricing.session_close; a carried-forward close is not fresh)
@@ -116,6 +135,9 @@ class AdvisorSignals(BaseModel):
     # "" when it does. An ADD needs "". The default holds: signals nobody
     # read an analysis for top nothing up.
     top_up_wait: str = "no analysis was read for this holding"
+    # FIX-073: the earlier review day whose TRIM already sold part of this
+    # holding for a reason that has not gone away since; "" otherwise.
+    trimmed_on: str = ""
 
 
 class ExitEvidence(BaseModel):
@@ -428,15 +450,33 @@ def confidence_at(row, closed: datetime) -> float:
     return value
 
 
-def _drift_direction(env, review_date: date, close: float) -> str:
-    """UP | DOWN | FLAT drift of `env`'s remaining rows from `close`; "" when
-    none. Called inside build_signals' envelope read, whose handler covers it."""
+def issued_confidence(row) -> float:
+    """FIX-073: forecast `row`'s confidence as its forecast issued it: before
+    the first recorded daily-review revision, else as stored. Every forecast is
+    issued less sure of later days than of earlier ones, so a fall is read
+    row by row against this, never from one day to a later one."""
+    revisions = getattr(row, "confidence_revisions", None) or []
+    return revisions[0].before if revisions else row.confidence
+
+
+def _drift_direction(env, review_date: date, close: float, record=None,
+                     applied=()) -> tuple[str, str]:
+    """(UP | DOWN | FLAT, ""): the drift of `env`'s last remaining row from
+    `close`; ("", "") when no row remains. FIX-078: the row is first put into
+    the shares of the review day, with the bonuses and splits NSE lists
+    (`record`) and the holding applied (`applied`): a path ending at ₹980 is
+    ₹490 after a 1:1 bonus. ("", why) when no ratio does it. Called inside
+    build_signals' envelope read, whose handler covers it."""
     remaining = [f for f in env.daily_forecasts if f.date >= review_date.isoformat()]
     if not remaining or not close:
-        return ""
-    drift_pct = (remaining[-1].predicted_close - close) / close * 100
+        return "", ""
+    last = remaining[-1].date
+    priced, gaps = rows_on(env, review_date, record, applied)
+    if last in gaps:
+        return "", gaps[last]
+    drift_pct = (priced.get_forecast(last).predicted_close - close) / close * 100
     band = settings.ADVISOR_ENVELOPE_FLAT_BAND_PCT
-    return "UP" if drift_pct > band else "DOWN" if drift_pct < -band else "FLAT"
+    return ("UP" if drift_pct > band else "DOWN" if drift_pct < -band else "FLAT"), ""
 
 def build_signals(
     holding: Holding,
@@ -458,7 +498,8 @@ def build_signals(
     `marks` are the review's closes for every holding; the weights are shares
     of total equity at those marks (a holding without one at its cost).
     `corp_record` is NSE's list for the holding from the day's sync (FIX-038:
-    the trailing stop's peak is read from after any change of price basis).
+    the trailing stop's peak is read from after any change of price basis;
+    FIX-078: the forecast's path is read in the review day's shares).
     `float_mcap_cr` is the holding's free-float market cap in ₹ crore, read
     once a review (FIX-041); None is the mid bucket, `mcap_gap` saying why."""
     bucket, basis = stop_bucket_basis(holding.symbol, float_mcap_cr, mcap_gap,
@@ -476,6 +517,10 @@ def build_signals(
         stop_bucket_basis=basis,
         unrealised_pnl_pct=holding.unrealised_pnl_pct(close),
         holding_age_days=holding.age_days(review_date),
+        # A re-run of the TRIM's own day, or of an earlier one, says what that
+        # day said.
+        trimmed_on=(holding.trimmed_on
+                    if holding.trimmed_on < review_date.isoformat() else ""),
     )
     sig.peak_close_since_entry = peak_close_since(
         ohlcv_df, trail_window_start(holding, corp_record, review_date))
@@ -501,17 +546,21 @@ def build_signals(
             if late is not None:
                 sig.envelope_after_close = late.why
                 sig.envelope_late_direction = _drift_direction(
-                    late.current, review_date, close)
+                    late.current, review_date, close, corp_record,
+                    holding.applied_actions)[0]
         if env and env.daily_forecasts:
             remaining = [f for f in env.daily_forecasts if f.date >= review_date.isoformat()]
             if remaining:
-                drift_pct = (remaining[-1].predicted_close - close) / close * 100
-                band = settings.ADVISOR_ENVELOPE_FLAT_BAND_PCT
-                sig.envelope_direction = (
-                    "UP" if drift_pct > band else "DOWN" if drift_pct < -band else "FLAT"
-                )
+                direction, sig.forecast_basis_gap = _drift_direction(
+                    env, review_date, close, corp_record, holding.applied_actions)
+                sig.envelope_direction = direction or "FLAT"
+                if sig.forecast_basis_gap:
+                    logger.warning("[advisor] %s: the forecast's direction is not read: %s",
+                                   holding.symbol, sig.forecast_basis_gap)
                 confs = [confidence_at(f, closed) for f in remaining]
-                sig.confidence_trend = round(confs[-1] - confs[0], 4)
+                sig.confidence_trend = round(
+                    sum(c - issued_confidence(f) for c, f in zip(confs, remaining))
+                    / len(confs), 4)
                 sig.confidence = round(sum(confs) / len(confs), 4)
                 sig.forecast_gate = forecast_rows_gate([f.data_gate for f in remaining])
                 sig.forecast_run_ids = sorted({f.source_run_id for f in remaining
@@ -695,6 +744,17 @@ def explain_triggers(triggers) -> str:
     return joined[0].upper() + joined[1:] + "."
 
 
+def switch_base(signals: AdvisorSignals) -> float | None:
+    """FIX-074: the figure an idea's conviction must beat by
+    ADVISOR_SWITCH_CONVICTION_GAP: the holding's own analysis score, or None
+    when it has a forecast but no usable analysis was read (then no idea can be
+    called stronger). With no forecast read it is still `signals.confidence`,
+    its 0.5 default: PR-048's choice 4, the owner's, changes that."""
+    if signals.forecast_gate == NO_FORECAST:
+        return signals.confidence
+    return signals.analysis_score
+
+
 def evaluate_switch_candidates(signals: AdvisorSignals, shelf_ideas,
                                sector_weights: dict,
                                held_symbols: set[str] | None = None,
@@ -704,9 +764,14 @@ def evaluate_switch_candidates(signals: AdvisorSignals, shelf_ideas,
     record of how each candidate was judged.
 
     SWITCH (spec §5.2): EXIT already fired AND an active shelf idea beats the
-    holding's mean remaining envelope confidence by >= ADVISOR_SWITCH_CONVICTION_GAP,
+    holding's own analysis score by >= ADVISOR_SWITCH_CONVICTION_GAP,
     in a sector strictly UNDERWEIGHT vs the exiting holding's sector. With no
     sector-weight context every idea fails the underweight check (conservative).
+
+    FIX-074: both sides of the gap are analysis scores (`switch_base`). Against
+    the forecast's confidence an idea of the same score won: both 0.72, a new
+    forecast reads about 0.55. A holding whose score is not known has no
+    destination (reason "holding_score_unknown"): its sale goes to cash.
 
     A symbol already in the portfolio is never a destination: buying more of
     what you hold is a top-up, not a rotation, and the underweight-sector test
@@ -727,6 +792,7 @@ def evaluate_switch_candidates(signals: AdvisorSignals, shelf_ideas,
     qualified but for the data gate".
     """
     own_weight = sector_weights.get(signals.sector, 0.0)
+    own_score = switch_base(signals)
     excluded = set(held_symbols or ()) | {signals.symbol}
     active = sorted((i for i in (shelf_ideas or [])
                      if getattr(i, "status", "active") == "active"),
@@ -740,7 +806,10 @@ def evaluate_switch_candidates(signals: AdvisorSignals, shelf_ideas,
             reason = "already_held"
         elif sector_weights.get(idea.sector, 0.0) >= own_weight:
             reason = "sector_not_underweight"
-        elif idea.conviction - signals.confidence < settings.ADVISOR_SWITCH_CONVICTION_GAP:
+        elif own_score is None:
+            reason = "holding_score_unknown"
+        # rounded: 0.70 - 0.55 is 0.1499999999999999, and a gap of 0.15 is enough
+        elif round(idea.conviction - own_score, 6) < settings.ADVISOR_SWITCH_CONVICTION_GAP:
             reason = "conviction_gap_too_small"
         elif idea.symbol in (blocked or {}):
             reason = "data_gate"
@@ -882,11 +951,15 @@ def decide(
     that never happened, and a stop fired on it would sell on a false signal.
     An operator reconciles the holding (core/portfolio/identity_reconcile.py).
 
-    FIX-075: `signals.actions_unread` holds every verdict the same way, in
-    either gate mode, with the note ACTIONS_UNREAD: a bonus nobody read makes
-    the price look like a crash, and the stored quantity is the old one, so any
-    sale could credit half the shares and any top-up be multiplied later. The
-    next review asks again."""
+    FIX-073: with `signals.trimmed_on` a TRIM is held (note ALREADY_TRIMMED),
+    and no ADD fires in its place. `trim_rule` on the record says what the rule
+    found, so the executor can tell "no reason to trim" from "not judged".
+
+    FIX-075: `signals.actions_unread` holds every verdict as `identity_hold`
+    does, in either gate mode, with the note ACTIONS_UNREAD: a bonus nobody
+    read makes the price look like a crash, and the stored quantity is the old
+    one, so any sale could credit half the shares and any top-up be multiplied
+    later. The next review asks again."""
     if exit_rule not in EXIT_RULES:
         raise ValueError(f"unknown exit rule {exit_rule!r}; expected one of {EXIT_RULES}")
     if identity_hold:
@@ -927,13 +1000,19 @@ def decide(
 
     # -- TRIM ---------------------------------------------------------------
     trim_fired = False
-    if not exit_fired and signals.unrealised_pnl_pct >= settings.ADVISOR_TRIM_PROFIT_PCT:
+    trim_rule = ""
+    in_profit = signals.unrealised_pnl_pct >= settings.ADVISOR_TRIM_PROFIT_PCT
+    if not exit_fired and in_profit:
         if signals.confidence_trend <= -settings.ADVISOR_CONFIDENCE_DECLINE_THRESHOLD:
             triggers.append("trim_profit_confidence_decline")
             trim_fired = True
         elif signals.reversion_prior >= settings.ADVISOR_REVERSION_PRIOR_ELEVATED:
             triggers.append("trim_profit_reversion_elevated")
             trim_fired = True
+    if trim_fired:
+        trim_rule = "fired"
+    elif not exit_fired and (not in_profit or signals.forecast_gate != NO_FORECAST):
+        trim_rule = "clear"      # FIX-073: a profit with no forecast read is not judged
 
     # -- ADD ----------------------------------------------------------------
     add_fired = False
@@ -985,6 +1064,11 @@ def decide(
         elif any(r["reason"] == "data_gate" for r in switch_rows):
             data_gated = True              # SA-003: plain EXIT, no buy leg
 
+    # -- FIX-073: one TRIM until its reason has been away at a review --------
+    if verdict == "TRIM" and signals.trimmed_on:
+        verdict = "HOLD"
+        notes.append("ALREADY_TRIMMED")
+
     # -- LTCG softening: TRIM only, NEVER EXIT (spec §5.2) ------------------
     if verdict == "TRIM" and signals.thesis_intact is not False:
         months = signals.holding_age_days / 30.44
@@ -1007,6 +1091,8 @@ def decide(
         notes.append("SECTOR_CONCENTRATION_HIGH")
     if data_gated:
         notes.append("DATA_GATE")
+    if signals.forecast_basis_gap:
+        notes.append("FORECAST_BASIS")         # FIX-078: the path had no say today
 
     rationale = "|".join(sorted(triggers) + sorted(notes)) or "default_hold"
     return AdviceRecord(
@@ -1029,4 +1115,7 @@ def decide(
         envelope_after_close=signals.envelope_after_close if "ENVELOPE_AFTER_CLOSE" in notes else "",
         bought_on_other=(signals.bought_on_other
                          if "bought_on_other_analysis" in triggers else ""),
+        forecast_basis_gap=signals.forecast_basis_gap,
+        trim_rule=trim_rule,
+        trimmed_on=signals.trimmed_on if "ALREADY_TRIMMED" in notes else "",
     )

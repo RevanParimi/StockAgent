@@ -756,7 +756,7 @@ def test_a_manual_sale_records_its_cost_so_its_result_counts(tmp_path, monkeypat
     from core.intelligence.rl.workflows.daily_review import SessionClose
     monkeypatch.setattr(papi, "session_close",
                         lambda sym, d: (SessionClose(90.0, d, "agree"), d))
-    monkeypatch.setattr(papi.corp_actions, "known_rows", lambda held, on: ({}, ""))   # FIX-079
+    monkeypatch.setattr(papi.corp_actions, "known_rows", lambda held, on: ({}, {}))   # FIX-079
     store = PortfolioStore(user_id="primary", base_dir=str(tmp_path))
     p = store.load()
     p.holdings = [Holding(symbol="MINE", sector="it", qty=10, avg_buy_price=100.0,

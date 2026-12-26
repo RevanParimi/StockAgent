@@ -8,7 +8,8 @@ of the ex-date or later is a price of the new shares, so it is multiplied by the
 close from before it is a price of the old shares and keeps the old count. The evening sync books
 the action a session later, so until then the count is worked out where the close is used. Looking
 writes nothing. A sale, which moves money, books the action first, or is refused when nobody can
-say whether there is one.
+say whether there is one. NSE's list for the whole market never holds a fund or a small-company
+(SME) stock, so its silence about one says nothing: NSE is asked for that stock by itself.
 
 The holding is 100 shares bought at Rs 1,000 on 25 Sep 2026. A 1:1 bonus goes ex on Friday 23 Oct
 2026, whose close is Rs 520: 200 shares at an average of Rs 500, worth Rs 1,04,000, 4% up. The
@@ -33,6 +34,7 @@ from core.intelligence.rl.workflows.daily_review import SessionClose
 from core.portfolio import corp_actions as ca
 from core.portfolio.pricing import PriceUnavailableError
 from core.portfolio.store import PortfolioStore
+from services.data.fetchers import bhavcopy
 from services.data.fetchers import corporate_action_list as cal
 from tests.unit.test_corp_actions_unread_fix075 import DOWN, OTHER, _answers, _stored
 from tests.unit.test_corp_sync_fix017 import REGISTRY
@@ -49,6 +51,13 @@ def _row(subject, ex="23-Oct-2026", symbol="EEE"):
 
 BONUS = _row("Bonus 1:1")
 DIVIDEND = _row("Dividend - Rs 20 Per Share")
+SPLIT_10 = "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 1/- Per Share"
+# What NSE's stored listing says each stock is. The whole market's list holds the first two alone.
+LISTING = {"EEE": {"series": "EQ", "isin": "INE000E01011"},
+           "PAYTM": {"series": "EQ", "isin": "INE982J01020"},
+           "GOLDBEES": {"series": "EQ", "isin": "INF204KB17I5"},
+           "NIFTYBEES": {"series": "EQ", "isin": "INF204KB14I2"},
+           "ANLON": {"series": "SM", "isin": "INE01WM01018"}}
 
 
 def _held(symbol="EEE", *, qty=100.0, price=1000.0, bought=BOUGHT, sector="automobile"):
@@ -74,13 +83,18 @@ class World:
         close, day = self.closes[symbol]
         return SessionClose(close, day, "agree"), FRIDAY
 
-    def listed(self, market, **kw):
-        """NSE lists `market` for every equity, and each stock's own rows out of it."""
+    def listed(self, market, own=None):
+        """NSE lists `market` for every equity, and each stock's own rows out of it. `own`: the
+        answers for stocks that list never holds, {symbol: rows, or the exception raised}."""
         cal.forget_actions()
-        own = {} if isinstance(market, Exception) else {
+        stock = {} if isinstance(market, Exception) else {
             r["symbol"]: [x for x in market if x["symbol"] == r["symbol"]] for r in market}
-        self.nse = _answers(self.mp, market=market, stock=kw.get("stock", own))
+        self.nse = _answers(self.mp, market=market, stock={**stock, **(own or {})})
         return self.nse
+
+    def asked_for(self, symbol):
+        """How often NSE was asked for this stock by itself."""
+        return self.nse.asked.count(symbol)
 
     def book(self, *held, cash=CASH, **kw):
         self.store.save(Portfolio(user_id="primary", holdings=list(held) or [_held()],
@@ -118,6 +132,9 @@ def world(tmp_path, monkeypatch):
     monkeypatch.setattr(papi, "session_close", lambda sym, on: w.quote(sym, on))
     monkeypatch.setattr(papi, "close_on", lambda sym, on: w.quote(sym, on)[0].close)
     monkeypatch.setattr(nse_calendar, "market_session", lambda now=None: {"last_close_day": FRIDAY})
+    listing = tmp_path / "listing.json"
+    listing.write_text(json.dumps({"as_of": "2026-10-23", "securities": LISTING}))
+    monkeypatch.setattr(bhavcopy, "_listing_path", lambda: listing)
     return w
 
 
@@ -249,6 +266,147 @@ def test_a_stock_is_looked_up_under_nses_code(world, monkeypatch):
     world.closes = {"CANARABANK": (520.0, FRIDAY)}
     assert world.shown("CANARABANK") == (200.0, 500.0, 520.0, 4.0)
     assert world.sell("CANARABANK").json()["transaction"]["qty"] == 200.0
+
+
+def test_an_older_purchase_gets_the_bonus_the_newest_one_missed(world):
+    """FIX-077: 100 bought on 5 Jan at 1,000 were added to 100 bought on the ex-date at 520. The
+    bonus is for the older ones: 200 + 100 = 300 shares that cost 1,52,000. At 520 they are worth
+    1,56,000, 2.63% up; on the 200 shares of the book, 1,04,000."""
+    world.book(_held(bought="2026-10-23", price=520.0))
+    world.store.add_holding(_held(bought="2026-01-05"))
+    before = world.files()
+    shares, average, _close, pnl = world.shown()
+    assert (shares, round(average, 4), pnl) == (300.0, 506.6667, 2.63)
+    assert world.files() == before
+    assert world.nse.market_reads == [(date(2026, 1, 5), FRIDAY)]
+    txn = world.sell().json()["transaction"]
+    assert (txn["qty"], txn["value"], txn["realized_pnl"]) == (300.0, 156_000.0, 4_000.0)
+
+
+# -- A stock the whole market's list never holds --------------------------------------------
+
+FUND = {"GOLDBEES": [_row(SPLIT_10, symbol="GOLDBEES")]}
+
+
+def _fund(world, **kw):
+    """100 units bought at Rs 1,000; a 10-for-1 split goes ex on Friday, whose close is Rs 102:
+    1,000 units at Rs 100, 2% up. Read as "no split", 89.8% down and a sale of Rs 10,200."""
+    world.closes["GOLDBEES"] = (102.0, FRIDAY)
+    return world.book(_held("GOLDBEES", sector="index"), _held(), **kw)
+
+
+def test_a_funds_split_is_read_from_its_own_list(world):
+    world.listed([BONUS, OTHER], own=FUND)
+    _fund(world)
+    before = world.files()
+    assert world.shown("GOLDBEES") == (1000.0, 100.0, 102.0, 2.0)
+    assert world.shown() == (200.0, 500.0, 520.0, 4.0)
+    assert world.files() == before
+    txn = world.sell("GOLDBEES").json()["transaction"]
+    assert (txn["qty"], txn["value"], txn["realized_pnl"]) == (1000.0, 102_000.0, 2_000.0)
+
+
+def test_a_fund_whose_own_list_fails_is_not_sold_and_its_neighbour_is_still_counted(world):
+    world.listed([BONUS, OTHER], own={"GOLDBEES": DOWN})
+    _fund(world)
+    before = world.files()
+    assert world.shown("GOLDBEES") == (100.0, 1000.0, 102.0, -89.8)
+    assert world.shown() == (200.0, 500.0, 520.0, 4.0)
+    refused = world.sell("GOLDBEES")
+    assert refused.status_code == 503 and "GOLDBEES was not removed" in refused.json()["detail"]
+    assert world.files() == before
+    assert world.sell().json()["transaction"]["qty"] == 200.0
+
+
+def test_the_shares_shown_as_stored_are_named_in_one_line(world, caplog):
+    world.listed([BONUS, OTHER], own={"GOLDBEES": DOWN, "ANLON": DOWN})
+    world.closes["ANLON"] = (102.0, FRIDAY)
+    _fund(world)
+    world.store.add_holding(_held("ANLON"))
+    caplog.clear()
+    world.shown()
+    [line] = [r.getMessage() for r in caplog.records if "shown as stored" in r.getMessage()]
+    assert "ANLON, GOLDBEES" in line and "EEE" not in line
+
+
+def test_a_main_board_company_the_list_does_not_name_had_no_action(world):
+    """The list holds every action of one, so its silence is an answer: no second question."""
+    world.closes["PAYTM"] = (990.0, FRIDAY)
+    world.book(_held("PAYTM"))
+    assert world.shown("PAYTM") == (100.0, 1000.0, 990.0, -1.0)
+    assert world.sell("PAYTM").json()["transaction"]["qty"] == 100.0
+    assert world.asked_for("PAYTM") == 0
+
+
+@pytest.mark.parametrize("stock", ["ANLON", "NEWCO", "PAYTM"])
+def test_a_stock_that_may_not_be_a_main_board_company_is_asked_for(world, stock):
+    """A small company, one in no listing yet, and any stock when there is no listing."""
+    if stock == "PAYTM":
+        bhavcopy._listing_path().unlink()
+    world.listed([OTHER], own={stock: [_row("Bonus 1:1", symbol=stock)]})
+    world.closes[stock] = (520.0, FRIDAY)
+    world.book(_held(stock))
+    assert world.shown(stock) == (200.0, 500.0, 520.0, 4.0)
+    assert world.sell(stock).json()["transaction"]["qty"] == 200.0
+
+
+def test_a_stock_the_list_names_needs_no_question_of_its_own(world):
+    """FFF is in no listing, but the whole market's list has its bonus: that is the answer, also
+    when NSE does not answer for FFF alone."""
+    world.listed([_row("Bonus 1:1", symbol="FFF"), OTHER], own={"FFF": DOWN})
+    world.closes["FFF"] = (520.0, FRIDAY)
+    world.book(_held("FFF"))
+    assert world.shown("FFF") == (200.0, 500.0, 520.0, 4.0)
+    assert world.sell("FFF").json()["transaction"]["qty"] == 200.0
+    assert world.asked_for("FFF") == 0
+
+
+def test_a_funds_own_list_is_asked_once_a_day(world):
+    world.listed([BONUS, OTHER], own=FUND)
+    _fund(world)
+    for _ in range(3):
+        assert world.shown("GOLDBEES")[0] == 1000.0
+    assert world.sell("GOLDBEES").status_code == 200
+    assert (world.asked_for("GOLDBEES"), len(world.nse.market_reads)) == (1, 1)
+
+
+def test_a_funds_list_read_before_the_day_of_the_close_is_read_again(world, monkeypatch):
+    """Read on Thursday it cannot answer for Friday: NSE may have added a row since."""
+    class Thursday(cal.datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls(2026, 10, 22, 18, 0, tzinfo=tz)
+    world.listed([OTHER], own={"GOLDBEES": []})
+    with monkeypatch.context() as clock:
+        clock.setattr(cal, "datetime", Thursday)
+        assert cal.known_rows_of("GOLDBEES", THURSDAY) == ([], "")
+        assert cal.known_rows_of("GOLDBEES", THURSDAY) == ([], "")
+    assert world.asked_for("GOLDBEES") == 1
+    world.nse.stock["GOLDBEES"] = FUND["GOLDBEES"]
+    assert cal.known_rows_of("GOLDBEES", FRIDAY) == (FUND["GOLDBEES"], "")
+
+
+def test_a_failed_ask_for_a_fund_stands_a_minute_and_holds_nothing_else_back(world):
+    world.listed([BONUS, OTHER], own={"GOLDBEES": DOWN, "ANLON": [_row("Bonus 1:1", symbol="ANLON")]})
+    clock = {"now": 1000.0}
+    world.mp.setattr(cal, "_now", lambda: clock["now"])
+    _fund(world)
+    for _ in range(3):
+        assert world.shown("GOLDBEES")[0] == 100.0
+    assert world.asked_for("GOLDBEES") == 1
+    assert cal.known_rows_of("ANLON", FRIDAY)[0]                 # another stock is still asked for
+    world.nse.stock["GOLDBEES"] = FUND["GOLDBEES"]
+    clock["now"] += 59.0
+    assert world.shown("GOLDBEES")[0] == 100.0
+    clock["now"] += 2.0
+    assert world.shown("GOLDBEES")[0] == 1000.0
+
+
+def test_a_failed_market_list_is_not_taken_for_a_failed_fund(world):
+    """Each has its own minute: the market's list may answer though a fund's did not."""
+    world.listed(DOWN, own=FUND)
+    assert cal.known_actions(date(2026, 9, 25), FRIDAY)[0] is None
+    assert cal.known_rows_of("GOLDBEES", FRIDAY) == (FUND["GOLDBEES"], "")
 
 
 # -- Dividends -----------------------------------------------------------------------------
@@ -520,8 +678,7 @@ def test_the_record_page_shows_the_new_shares(world, flat_index):
 def test_a_book_with_no_valuation_yet_is_worth_the_new_shares(world):
     parked = Holding(symbol="NIFTYBEES", sector="index", qty=10, avg_buy_price=250.0,
                      adj_avg_price=250.0, adj_qty=10, buy_date=BOUGHT)
-    world.listed([BONUS, _row("Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 1/- "
-                              "Per Share", symbol="NIFTYBEES"), OTHER])
+    world.listed([BONUS, OTHER], own={"NIFTYBEES": [_row(SPLIT_10, symbol="NIFTYBEES")]})
     world.closes["NIFTYBEES"] = (26.0, FRIDAY)
     world.book(parked=parked)
     shown = world.client.get("/portfolio/performance").json()
@@ -580,6 +737,17 @@ def test_the_sunday_review_keeps_the_old_shares_beside_an_older_close(world, sun
     _eod(FRIDAY, {"FFF": 1000.0})
     review = sunday()
     assert {r["symbol"]: r["pnl_pct"] for r in review["laggards"]} == {"EEE": 4.0, "FFF": 0.0}
+
+
+def test_the_sunday_review_values_the_index_units_after_their_split(world, sunday):
+    """10 units bought at Rs 1,000 split 10 for 1: 100 units at Rs 102, Rs 10,200, beside EEE's
+    Rs 1,04,000 and cash of Rs 10,000. On the old count the units are Rs 1,020."""
+    world.listed([BONUS, OTHER], own={"NIFTYBEES": [_row(SPLIT_10, symbol="NIFTYBEES")]})
+    world.book(parked=_held("NIFTYBEES", qty=10.0, sector="index"))
+    _eod(FRIDAY, {"EEE": 520.0, "NIFTYBEES": 102.0})
+    review = sunday()
+    assert {a["sector"]: a["weight_pct"] for a in review["allocation"]}["automobile"] == round(
+        104_000 / 124_200 * 100, 1)
 
 
 def test_the_sunday_review_is_built_when_no_list_answers(world, sunday):

@@ -52,6 +52,10 @@ just enough units first, at the same close (`_plan`, `_funded`), and after the
 day's trades `parking.rebalance` parks what is left, or, in RISK_OFF and
 MACRO_CRISIS, keeps the share above the regime's target in cash.
 
+FIX-073: a TRIM sells once. Its sale sets the holding's `trimmed_on`; a later
+TRIM of the position sells nothing until a review finds the rule has no reason
+to fire (`_rearm_trims`).
+
 FIX-028: once the trades are saved, the managed list follows the holdings
 (`_follow_holdings`): a stock no portfolio holds any more leaves the daily
 review (unless a user's own watchlist lists it), then each holding without
@@ -235,6 +239,18 @@ def switch_skip_reason(sell_note: str) -> str:
     return sell_note.split(_SKIP_MARK, 1)[1] if _SKIP_MARK in sell_note else ""
 
 
+def _rearm_trims(portfolio: Portfolio, advice: list[AdviceRecord]) -> None:
+    """FIX-073: a review at which the TRIM rule had no reason to fire
+    (`trim_rule` "clear") lets the position's next TRIM sell again. One that
+    did not judge the rule changes nothing. Example: trimmed on Monday at +30%
+    on a long verdict streak; the streak lasts to Friday, so nothing more is
+    sold; it ends the next Monday, and a new one in August trims again."""
+    clear = {a.symbol for a in advice if a.trim_rule == "clear"}
+    for h in portfolio.holdings:
+        if h.trimmed_on and h.symbol in clear:
+            h.trimmed_on = ""
+
+
 def _execute_sells(portfolio: Portfolio, advice: list[AdviceRecord],
                    closes: dict[str, float], existing_ids: set[str],
                    ) -> tuple[list[TransactionRecord], list[SwitchLeg]]:
@@ -245,6 +261,11 @@ def _execute_sells(portfolio: Portfolio, advice: list[AdviceRecord],
     for rec in sells:
         h = _find(portfolio, rec.symbol)
         if h is None or h.adj_qty <= 0:
+            continue
+        if rec.verdict == "TRIM" and h.trimmed_on:
+            # FIX-073: the advisor says HOLD here; this is the rule itself.
+            logger.info("[autopilot] TRIM %s skipped: trimmed on %s and its reason has "
+                        "not gone away since", rec.symbol, h.trimmed_on)
             continue
         price = closes.get(rec.symbol) or rec.close
         if price is None or price <= 0:
@@ -272,6 +293,8 @@ def _execute_sells(portfolio: Portfolio, advice: list[AdviceRecord],
         charges = costs.trade_costs("SELL", round(qty * price, 2))
         cash_before = portfolio.cash_deployable
         realized = h.sell(qty, price)
+        if rec.verdict == "TRIM":
+            h.trimmed_on = rec.date
         # SA-048: the sale's charges leave cash with it, on its own ledger row.
         portfolio.cash_deployable = round(
             portfolio.cash_deployable + qty * price - charges.total, 2)
@@ -314,18 +337,12 @@ def _buy_into_holding(portfolio: Portfolio, symbol: str, sector: str,
     """Merge a buy into an existing holding (weighted adj averages) or create
     a new one. Returns the holding's post-trade adj_qty."""
     h = _find(portfolio, symbol)
+    lot = Holding(symbol=symbol, sector=sector, qty=qty, avg_buy_price=price,
+                  adj_avg_price=price, adj_qty=qty, buy_date=buy_date)
     if h is None:
-        portfolio.holdings.append(Holding(
-            symbol=symbol, sector=sector, qty=qty, avg_buy_price=price,
-            adj_avg_price=price, adj_qty=qty, buy_date=buy_date))
+        portfolio.holdings.append(lot)
         return qty
-    total = h.adj_qty + qty
-    h.adj_avg_price = (h.adj_avg_price * h.adj_qty + price * qty) / total
-    h.adj_qty = total
-    # raw fields track money actually put in (entry history)
-    raw_total = h.qty + qty
-    h.avg_buy_price = (h.avg_buy_price * h.qty + price * qty) / raw_total
-    h.qty = raw_total
+    h.add_lot(lot)
     return h.adj_qty
 
 
@@ -843,6 +860,7 @@ def execute_advice(store: PortfolioStore, portfolio: Portfolio,
         if report is not None and loss is not None:
             report["loss_limit"] = loss
 
+        _rearm_trims(portfolio, advice)
         sell_txns, switch_proceeds = _execute_sells(portfolio, advice, closes,
                                                     existing_ids)
         existing_ids |= {t.txn_id for t in sell_txns}

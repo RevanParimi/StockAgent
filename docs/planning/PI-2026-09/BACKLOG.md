@@ -719,3 +719,10 @@ FIX-080 refuses Yahoo's close when NSE's list names a bonus or split after it, b
 list names it: on Monday, with NSE's list down, Thursday's close reads ₹520. The same when another request's ask failed in the last minute, or is still running after 10 seconds. It also needs NSE's history and
 the day's file to be missing, so a normal review, a day after its session, is not touched by the stored list. The log says "is Yahoo's alone". **Fix:** let a change named by any list on hand refuse the close;
 only "no change" needs a list of today. **Trigger:** `FIX-080-W1` or the log shows that line for a stock with a bonus, split or rights issue since the close; or FIX-094 is built (the same reader).
+
+**B-386 · low · discovery · 27 Dec 2026 (FIX-093's fresh review, seen in tests): three gaps in how a stock's pledge read is chosen.**
+(1) A read has no latest day: a table row or filing dated 30 Sep 2027 by mistake, saying 0%, is kept and hides the 60% NSE gives for 31 Dec 2026, until a later quarter than the mistaken one arrives; before
+FIX-093 such a row counted in its own week only. No such row or filing is known; none was looked for. (2) Only the newest filing is read: when its document is missing or gives no
+figure and no read is kept, the stock is unknown, though the quarter before, inside the 200 days, says 60%. (3) The reason a document was refused is not logged: if NSE moves its archive to a new host again
+(FIX-036), the log says only "NSE did not answer for 5 stocks in a row". **Fix:** drop a read dated after the screen's session; try the next filing inside the 200 days; log the reason of the first failure,
+each with its test. **Trigger:** `pledges.json` holds a day later than its screen's, the watch `FIX-093-W1` shows more than 10 stocks not checked, that log line appears, or the next edit of `pledges.py`.

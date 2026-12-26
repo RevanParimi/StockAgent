@@ -7,6 +7,34 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 26 Dec 2026 (FIX-076 accepted)
+
+- **FIX-075 accepted** ([review](evidence/FIX-075-review.md); merged as `6592f2c6`, push pending): a failed corporate-action read
+  sells nothing. Watch `FIX-075-W1`; `FIX-073-W1` and `FIX-074-W1` are open too.
+- **FIX-076** (`9a01bfb1`, checks pass; **now: merge main, suite, and its review read beside it**; B-363; live by 20 Jan),
+  (Its resume file FIX-076-resume.md went with its acceptance; [review](evidence/FIX-076-review.md).)
+
+## Moved 26 Dec 2026 (FIX-075 accepted)
+
+- **FIX-073 and FIX-074 accepted** ([073](evidence/FIX-073-review.md), [074](evidence/FIX-074-review.md); merged as `c29acd64`, `400e3a7a`): a
+  TRIM sells once for one reason; a SWITCH compares two analysis scores. Watches `FIX-073-W1`, `FIX-074-W1`.
+- **FIX-075** (`9ad2a98c`; [review](evidence/FIX-075-review.md)'s changes made; suite now, then a new review; B-362, B-380; its resume file
+  FIX-075-resume.md went with its acceptance).
+
+## Moved 26 Dec 2026 (FIX-070 and FIX-071, their watches passed; autopilot 1226-1749-p13)
+
+- **FIX-070 and FIX-071 are live** (accepted 22 and 23 Dec; [070](evidence/FIX-070-review.md), [071](evidence/FIX-071-review.md)):
+  on **Sat 26 Dec 12:30** the deals are fresh or you are told. Watches `FIX-070-W1`, `FIX-071-W1`, read together.
+
+## Moved 26 Dec 2026 (the triage of 25 Dec, done; autopilot 1226-1514-p8)
+
+- **Triage of 25 Dec, 17 causes, no new fix:** 4 new guest stocks without a forecast (FIX-072, before its deploy); 3 cut thesis
+  answers and their alert (B-133); 2 of one unreadable miss analysis (B-312); 7 noise: Yahoo gave MCX no price once, and does now.
+
+## Moved 26 Dec 2026 (B-377 is fixed; autopilot 1226-1836-p16)
+
+- **B-377 is fixed** (agent-harness `46b4c7c`): `autopilot.sh proof origin/main..HEAD` says 0 not proven, so tonight's push can go.
+
 ## Moved 26 Dec 2026 (PR-025 step 1 accepted)
 
 - **PR-025 step 1** on `story/PR-025` (`b9b39b48`; [resume](evidence/PR-025-resume.md)): `main` in, proof, guards, Opus

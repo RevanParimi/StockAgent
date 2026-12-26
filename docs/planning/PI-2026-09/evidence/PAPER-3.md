@@ -65,3 +65,11 @@ Accepted under the light lane, without a fresh-session review. StockAgent code: 
 
 **Restarted** 25 Dec 14:53 IST (`tmux -L replay`, session `plant`); the first recheck's suite was running at 14:55.
 **Also for scoring:** `score.py report` counts planting over pilot and main together; split it by segment for the paper.
+
+## Look of 26 Dec, 12:55 IST (autopilot `1226-1237-p1`): still planting
+
+- **22 of 60 survivors** (12 at the restart, so 10 in 22 hours): swallowed-error 5, stale-price 4, gate-not-binding 4, boundary-unit 4,
+  wrong-instrument 3, look-ahead 2. Look-ahead is the slow one: of its 8 attempts 3 were caught, 2 had no site, 1 was unclear.
+- **The three rechecks:** 54b4b74d boundary-unit survived, 74bb70f2 look-ahead caught, 6bd2575f gate-not-binding survived.
+- **`box-stop` rows: 2**, both 25 Dec (15:53 on 74bb70f2, 17:37 on 6bd2575f); each plant was then checked to an outcome.
+- Paused 12:42 to 12:56 for FIX-075's review; the pause file is removed. At about 10 a day the end is near 30 Dec, later if look-ahead stays slow.

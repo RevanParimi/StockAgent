@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "FIX-093",
-  "next_task": "FIX-093",
-  "next_phase": "FIRST: `suite result e94f78a2`; exit 0: merge FIX-079 and record it (its resume file). THEN finish FIX-093 on story/FIX-093 (its resume file): code, tests and documents written (5026675e), no test run yet; live by Sat 2 Jan 12:30. After it: main into 080 and its fresh review, own tests, proof, guards, suite; the same in turn for 081, 082, 092, 083 to 087; 088 suite only (HANDOFF). Then 089, 090, 094, 091, 024, 021, 026, 023, 022, SA-028. PAPER-3: 27 Dec 07:30.",
+  "active_task": "FIX-080",
+  "next_task": "FIX-080",
+  "next_phase": "FIX-080: main into story/FIX-080, its fresh review, own tests, proof, guards, suite in the clean copy; the same in turn for 081, 082, 092, 083 to 087; 088 suite only (HANDOFF). When FIX-093's suite ends (393156f6, from 02:48; look 04:33): `suite result`, then its fresh review by a session that did not build it; live by Sat 2 Jan 12:30. While a suite runs: reading only. Then 089, 090, 094, 091, 024, 021, 026, 023, 022, SA-028. PAPER-3: 27 Dec 07:30.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-079-W1", "story": "FIX-079", "due_ist": "after the deploy carrying 787b8fd8; first look Fri 15 Jan 2027, deadline Wed 31 Mar 2027", "status": "pending", "check": "Read-only: at the first ex-date of a bonus or split of a held stock after the deploy, the Portfolio screen from 15:30 shows the new count and portfolio.json the old one until the next review, which then books the same count; and the log has no 'shares are shown as stored' line on more than one day in twenty. No bonus or split of a held stock by the deadline: close on the tests and the log. Fail: a FIX card.", "trigger": "The first continue after 15 Jan 2027, or earlier on the first ex-date of a bonus or split of a held stock.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-079-review.md (Production verification) and STATE/HANDOFF"},
@@ -7022,7 +7022,8 @@
       "points": 2,
       "priority": "P2",
       "scope": "planned",
-      "status": "in_progress",
+      "status": "review_required",
+      "waits_for_run": {"done_file": "/home/coder/project/autopilot/runs/suite/393156f630f4cfb7a508d2bd2daadb2fa28c63ad.done", "look_at": "2026-12-27 04:33"},
       "origin": "Read in production with FIX-070-W1 (autopilot 1226-1749-p13, 26 Dec 2026), medium on the decision path.",
       "depends_on": [],
       "review_lane": "decision path: which stocks may be bought; fresh-session review",
@@ -7580,6 +7581,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-27", "event": "Autopilot 1227-0216-p29 (Opus 5.6): FIX-093 built: its tests ran for the first time (three mistakes in the tests corrected, the product code unchanged), 24 planted faults caught, proof and guards pass; full suite running on 393156f6 since 02:48. Then its fresh review."},
     {"date": "2026-12-27", "event": "Autopilot 1227-0216-p29 (Opus 5.6): FIX-079 accepted: the full suite passed on e94f78a2 (11,883 and 62 passed, 5 skipped, 1 expected failure), merged as 787b8fd8. Watch FIX-079-W1."},
     {"date": "2026-12-27", "event": "Autopilot 1227-0209-p28 (Opus 5.6): FIX-093's tests and documents written on story/FIX-093 (5026675e), none run: FIX-079's suite held the box, then the context budget ended the phase. One bad filing no longer stops the reading of the others."},
     {"date": "2026-12-27", "event": "Autopilot 1227-0159-p27 (Opus 5.6): FIX-093's code written on story/FIX-093 (e319ae20), untested: FIX-079's suite held the box, then the context budget ended the phase. NSE's pledge table is still empty; the shareholding filings give the same figure (50 stocks compared) and are the second source."},

@@ -16,8 +16,8 @@
 - **B-314's other money fixes, FIX-075 to 090, go first. All are built**, each on `story/<ID>`; resume files:
   [075](evidence/FIX-075-resume.md) (`9ad2a98c`; [review](evidence/FIX-075-review.md)'s changes made; **suite from 20:30, then a new review**; B-362, B-380),
   [076](evidence/FIX-076-resume.md) (`9a01bfb1`, on 075's `9ad2a98c`; checks pass; **suite after 075's, then its review**; B-363; live by 20 Jan),
-  [077](evidence/FIX-077-resume.md) (`cefa18f5`, on 076; checks pass; **suite after 076's, then its review**; B-364),
-  [078](evidence/FIX-078-resume.md) (`7f3e8850`; B-366),
+  [077](evidence/FIX-077-resume.md) (`cefa18f5`, on 076; **the same after 076**; B-364),
+  [078](evidence/FIX-078-resume.md) (`72c783b7`, on 077; **the same after 077**; B-366),
   [079](evidence/FIX-079-resume.md) (`460cf3ce`, on 075),
   [080](evidence/FIX-080-resume.md) (`74c917b3`, on 079; B-368),
   [081](evidence/FIX-081-resume.md) (`4ac33ecf`; B-369, B-370),
@@ -29,7 +29,7 @@
   [087](evidence/FIX-087-resume.md) (`96504f4b`, on 079; B-374),
   [088](evidence/FIX-088-resume.md) (`b755d5af`, light),
   [089](evidence/FIX-089-resume.md) (`1c95d6ef`, light; B-375), [090](evidence/FIX-090-resume.md) (`6b433e89`).
-  **Owed, in that order:** 078 (**next**) to 090: take the one before in, then the same; a fresh review of each but 088, 089.
+  **Owed, in that order:** 079 (**next**) to 090: take the one before in, then the same; a fresh review of each but 088, 089.
   No page build beside a suite: one stopped the 02:25 push test (B-379). `pytest` here exits 1 with all
   passed: a local file ([076](evidence/FIX-076.md), "Session 6").
 - **PR-025 step 1 is in** (light; `8ae47ad9`; [receipt](evidence/PR-025-implementation.md)): for 14 days discovery asks up to 20

@@ -675,5 +675,5 @@ stop. The push of 77 commits was held with no test red. **Fix:** `scripts/build.
 read.** `corporate_events.read_corp_actions` asks NSE's default list; for an SME stock it answers `[]` though the stock had a bonus (ANLON,
 SHETHJI, December). So 100 shares at ₹1,000 meet a close of ₹500 after a 1:1 bonus, and the stop sells for ₹50,000, on any day, not only when a
 read fails. Live today; the screens buy no SME stock (`discovery.include_sme: false`), so only one added by hand is hit. SME bonuses are
-common: 8 bonus or split rows since 1 Oct. **Fix:** ask NSE's `sme` list too when the first answers with no row (with its test).
+common: 8 bonus or split rows since 1 Oct. The daily review reads the same call for such a stock (FIX-078), so a forecast of one is graded in the old shares. **Fix:** ask NSE's `sme` list too when the first answers with no row (with its test).
 **Trigger:** an SME stock in any ledger, or `include_sme` switched on.

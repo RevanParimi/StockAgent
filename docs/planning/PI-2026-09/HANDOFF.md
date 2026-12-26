@@ -14,8 +14,8 @@
   `5e9646a8`, `39d82a4d`, push pending): a failed corporate-action read sells nothing; a grade allows for a bonus or split (live by
   20 Jan; B-363, B-383); a bonus reaches only the shares bought before it (B-364, B-384). Watches `FIX-073-W1` to `FIX-077-W1`.
 - **B-314's other money fixes, FIX-078 to 090, go first. All are built**, each on `story/<ID>`; resume files:
-  [078](evidence/FIX-078-resume.md) (`72c783b7`, on 077; **now: merge main, suite, and its review read beside it**; B-366),
-  [079](evidence/FIX-079-resume.md) (`8dde0da8`, on 078; **the same**),
+  [078](evidence/FIX-078-resume.md) (`0adb5c06`, main in it, not pushed; **now: suite and fresh review from the start**, [leads](evidence/FIX-078-review.md); B-366),
+  [079](evidence/FIX-079-resume.md) (`8dde0da8`, on 078; **merge main, then the same**),
   [080](evidence/FIX-080-resume.md) (`fbaf6656`, on 079; **the same**; B-368),
   [081](evidence/FIX-081-resume.md) (`b57e236c`, on 080; **the same**),
   [082](evidence/FIX-082-resume.md) (`7eeb8688`, on 081; **the same**),

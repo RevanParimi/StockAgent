@@ -210,14 +210,29 @@ def _no_corporate_action_list(monkeypatch, tmp_path):
     """FIX-034: the price view reads NSE's corporate-action list from
     data/discovery, and the weekly cycle and the daily bhavcopy job refresh it
     from NSE. The suite reads its own empty folder and never asks NSE, unless a
-    test answers `_make_nse_client` or passes a list itself."""
+    test answers `_make_nse_client` or passes a list itself. FIX-075: the
+    holding sync asks it twice for a stock NSE did not answer for, with no wait
+    between here. FIX-079: a screen's list is kept by the process, so each test
+    starts with none."""
     from services.data.fetchers import corporate_action_list as _cal
+    _cal.forget_actions()
 
     def _no_network():
         raise RuntimeError("no NSE client in the test suite")
 
     monkeypatch.setattr(_cal, "_cache_path", lambda: tmp_path / "corporate_actions.json")
     monkeypatch.setattr(_cal, "_make_nse_client", _no_network)
+    monkeypatch.setattr(_cal, "_WAIT_BETWEEN_READS", 0.0)
+
+
+@pytest.fixture(autouse=True)
+def _no_corporate_actions_in_a_review(monkeypatch):
+    """FIX-078: the daily review asks what NSE lists for the stock and grades
+    nothing when it cannot be read. In the suite NSE lists nothing, unless a
+    test answers `listed_actions` itself or calls the real one."""
+    from core.intelligence.rl.algorithms import forecast_basis as _basis
+    from core.portfolio.corp_actions import ActionRecord
+    monkeypatch.setattr(_basis, "listed_actions", lambda ticker, on: ActionRecord())
 
 
 @pytest.fixture(autouse=True)

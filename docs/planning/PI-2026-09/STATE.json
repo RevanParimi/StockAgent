@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "FIX-084",
-  "next_task": "FIX-084",
-  "next_phase": "FROM 20:30 IST: FIX-075's full suite (autopilot.sh suite start 9ad2a98c), then its NEW fresh review; the same for FIX-076 (9a01bfb1), 077 (cefa18f5), 078 (72c783b7), 079 (8dde0da8), 080 (fbaf6656), 081 (b57e236c), 082 (7eeb8688), 092 (fe517257), 083 (40bc1892). Before 20:30: 084's checks (171674bc, holds all; the command is in its resume file), then 085 to 090 by theirs (take the one before in, then check_story.sh), then 093 (wanted by Sat 2 Jan 12:30), 091, 024, 021, 026, 023, 022, SA-028. PAPER-3: 27 Dec 07:30.",
+  "active_task": "FIX-085",
+  "next_task": "FIX-085",
+  "next_phase": "FROM 20:30 IST: FIX-075's full suite (autopilot.sh suite start 9ad2a98c), then its NEW fresh review; the same for FIX-076 (9a01bfb1), 077 (cefa18f5), 078 (72c783b7), 079 (8dde0da8), 080 (fbaf6656), 081 (b57e236c), 082 (7eeb8688), 092 (fe517257), 083 (40bc1892), 084 (72adcee1, holds all). Before 20:30: 085 to 090 by their resume files (take the one before in, then analysis_data/checks/check_story.sh), then 093 (wanted by Sat 2 Jan 12:30), 091, 024, 021, 026, 023, 022, SA-028. PAPER-3: 27 Dec 07:30.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "PR-025-W1", "story": "PR-025", "due_ist": "after the discovery run of Sat 2 Jan 2027; first look Sun 3 Jan 2027, read Mon 11 Jan 2027, deadline Sun 31 Jan 2027", "status": "pending", "check": "Read-only, counts only: data/discovery/second_runs.jsonl through second_run.summarise(second_run.load()), and each discovery run's length. First look: under 15 compared after the first run, set second_run_days to 21 before 16 Jan. Pass: 30 or more pairs, the finding (needed or not needed) and its dates recorded, and no discovery run over 140 minutes. Then put discovery_weekly in scripts/ci/push_window.py back to 120, with the runbook's and CLAUDE.md's Saturday window. Fail: no rows, or a second answer that reached the shelf or a buy: a FIX card.", "trigger": "The first continue after 3 Jan 2027, and again from 11 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/PR-025-implementation.md (a 'Production' section) and STATE/HANDOFF"},
@@ -7554,6 +7554,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-26", "event": "Autopilot 1226-1819-p15 (Opus 5.6): FIX-084's checks passed (72adcee1) with FIX-075 to 083 and 092 taken in. The first run found a planted fault no test caught and an Atlas line that stopped the page's build; both corrected (2c9eb408). Suite and review owed, after FIX-083's."},
     {"date": "2026-12-26", "event": "Autopilot 1226-1810-p14 (Opus 5.6): FIX-084 has FIX-083 and all before it merged in (2c929774); a small company NSE's market list never names is asked for by itself, and nothing is bought on an empty answer (171674bc, test first). Its checks, suite and review are owed."},
     {"date": "2026-12-26", "event": "Autopilot 1226-1749-p13 (Opus 5.6): FIX-083's checks passed (40bc1892) with FIX-075 to 082 and 092 taken in; suite and review owed, after FIX-092's. FIX-070-W1 and FIX-071-W1 passed on production. FIX-093 filed: NSE's pledge table is empty for every company, and the weekly screen lets pledged stocks through."},
     {"date": "2026-12-26", "event": "Autopilot 1226-1704-p12 (Opus 5.6): FIX-092's checks passed (fe517257). Read over 52,341 NSE filings of May to July, which it was not written against: 3 misreads (a CEO's office, a subsidiary's head, a promise not to sell), each a test first and corrected, with transfers between promoters and what a seller still holds. Suite and review owed, after FIX-082's."},

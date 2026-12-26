@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-26 (FIX-084; from 20:30 FIX-075's suite, then its new review)
+# Current handoff - 2026-12-26 (FIX-085; from 20:30 FIX-075's suite, then its new review)
 
 ## Now
 
@@ -23,13 +23,13 @@
   [081](evidence/FIX-081-resume.md) (`b57e236c`, on 080; **the same**),
   [082](evidence/FIX-082-resume.md) (`7eeb8688`, on 081; **the same**),
   [083](evidence/FIX-083-resume.md) (`40bc1892`, on 092; **the same** after 092's; B-371),
-  [084](evidence/FIX-084-resume.md) (`171674bc`, on 083; **its checks first**, then the same),
+  [084](evidence/FIX-084-resume.md) (`72adcee1`, on 083; **the same** after 083's),
   [085](evidence/FIX-085-resume.md) (`df94d89a`; B-372),
   [086](evidence/FIX-086-resume.md) (`188c8d63`, on 079; B-373),
   [087](evidence/FIX-087-resume.md) (`96504f4b`, on 079; B-374),
   [088](evidence/FIX-088-resume.md) (`b755d5af`, light),
   [089](evidence/FIX-089-resume.md) (`1c95d6ef`, light; B-375), [090](evidence/FIX-090-resume.md) (`6b433e89`).
-  [092](evidence/FIX-092-resume.md) (`fe517257`, on 082, live with it; **the same** after 082's). **Next:** 084's checks; 085 to 090: take the one before in, then the same; a fresh review of each but 088, 089.
+  [092](evidence/FIX-092-resume.md) (`fe517257`, on 082, live with it; **the same** after 082's). **Next:** 085 to 090: take the one before in, then the same; a fresh review of each but 088, 089.
   Then, to build: [FIX-093](stories/FIX-093.md) (NSE's pledge table is empty, so the weekly screen lets pledged stocks
   through; wanted by Sat 2 Jan 12:30), [FIX-091](stories/FIX-091.md).
   No page build beside a suite: one stopped the 02:25 push test (B-379). `pytest` here exits 1 with all

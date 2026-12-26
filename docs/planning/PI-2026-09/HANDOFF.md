@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-26 (FIX-088; from 20:30 FIX-075's suite, then its new review)
+# Current handoff - 2026-12-26 (FIX-075's suite, then its new review)
 
 ## Now
 
@@ -6,7 +6,6 @@
   commit, so the watch paths work; left: a push of documents alone must deploy nothing.
 - **Triage of 26 Dec, 8 causes, no new fix:** 4 before FIX-072's deploy; B-133 and B-312 again; 3 are one IPO dived too early (B-382).
 - **Watches, 25 Dec:** 32 passed today, 40 open. `FIX-014-W1`, `067-W1`, `070-W1`, `071-W1`, `SA-041-W1` passed 26 Dec.
-  Filed: B-357 on.
 - **SA-041 is live:** `. ~/.ops_env; python scripts/ops/fetch_status.py` reads production's status.
 - **CLEAN-003 step B's light half done** (25 Dec 01:15; [receipt](evidence/CLEAN-003-B-implementation.md)): the daily weight
   proposal and the monthly forecast scorecard are off (`rl.learning_diagnostics_enabled: false`); the 1st's mail is the money
@@ -14,7 +13,7 @@
 - **FIX-073 and FIX-074 accepted** ([073](evidence/FIX-073-review.md), [074](evidence/FIX-074-review.md); merged as `c29acd64`, `400e3a7a`): a
   TRIM sells once for one reason; a SWITCH compares two analysis scores. Watches `FIX-073-W1`, `FIX-074-W1`.
 - **B-314's other money fixes, FIX-075 to 090, go first. All are built**, each on `story/<ID>`; resume files:
-  [075](evidence/FIX-075-resume.md) (`9ad2a98c`; [review](evidence/FIX-075-review.md)'s changes made; **suite from 20:30, then a new review**; B-362, B-380),
+  [075](evidence/FIX-075-resume.md) (`9ad2a98c`; [review](evidence/FIX-075-review.md)'s changes made; **suite now, then a new review**; B-362, B-380),
   [076](evidence/FIX-076-resume.md) (`9a01bfb1`, on 075's `9ad2a98c`; checks pass; **suite after 075's, then its review**; B-363; live by 20 Jan),
   [077](evidence/FIX-077-resume.md) (`cefa18f5`, on 076; **the same after 076**; B-364),
   [078](evidence/FIX-078-resume.md) (`72c783b7`, on 077; **the same**; B-366),
@@ -27,9 +26,9 @@
   [085](evidence/FIX-085-resume.md) (`40676850`, on 084; **the same** after 084's; B-372),
   [086](evidence/FIX-086-resume.md) (`077fa3bc`, on 085; **the same** after 085's; B-373),
   [087](evidence/FIX-087-resume.md) (`580d7737`, on 086; **the same** after 086's; B-374),
-  [088](evidence/FIX-088-resume.md) (`b755d5af`, light),
+  [088](evidence/FIX-088-resume.md) (`3d0a7db2`, on 087; light; checks pass; **suite after 087's**),
   [089](evidence/FIX-089-resume.md) (`1c95d6ef`, light; B-375), [090](evidence/FIX-090-resume.md) (`6b433e89`).
-  [092](evidence/FIX-092-resume.md) (`fe517257`, on 082, live with it; **the same** after 082's). **Next:** 088 to 090: take the one before in, then the same; a fresh review of each but 088, 089.
+  [092](evidence/FIX-092-resume.md) (`fe517257`, on 082, live with it; **the same** after 082's). **Next checks:** 089, 090: take the one before in, then the same; a fresh review of each but 088, 089.
   Then, to build: [FIX-093](stories/FIX-093.md) (NSE's pledge table is empty, so the weekly screen lets pledged stocks
   through; wanted by Sat 2 Jan 12:30), [FIX-091](stories/FIX-091.md).
   No page build beside a suite: one stopped the 02:25 push test (B-379). `pytest` here exits 1 with all

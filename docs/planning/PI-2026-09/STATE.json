@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "FIX-088",
-  "next_task": "FIX-088",
-  "next_phase": "FROM 20:30 IST: FIX-075's full suite (autopilot.sh suite start 9ad2a98c), then its NEW fresh review; the same for FIX-076 (9a01bfb1), 077 (cefa18f5), 078 (72c783b7), 079 (8dde0da8), 080 (fbaf6656), 081 (b57e236c), 082 (7eeb8688), 092 (fe517257), 083 (40bc1892), 084 (72adcee1), 085 (40676850), 086 (077fa3bc), 087 (580d7737, holds all). Before 20:30: 088 to 090 by resume file (take the one before in, then analysis_data/checks/check_story.sh), then 093 (by 2 Jan 12:30), 091, 024, 021, 026, 023, 022, SA-028. PAPER-3: 27 Dec 07:30.",
+  "active_task": "FIX-075",
+  "next_task": "FIX-075",
+  "next_phase": "NOW: FIX-075's full suite (autopilot.sh suite start 9ad2a98c), then its NEW fresh review; the same for FIX-076 (9a01bfb1), 077 (cefa18f5), 078 (72c783b7), 079 (8dde0da8), 080 (fbaf6656), 081 (b57e236c), 082 (7eeb8688), 092 (fe517257), 083 (40bc1892), 084 (72adcee1), 085 (40676850), 086 (077fa3bc), 087 (580d7737); 088 (3d0a7db2) suite only. Meanwhile: 089, 090 by resume file (take the one before in, check_story.sh), then 093 (by 2 Jan 12:30), 091, 024, 021, 026, 023, 022, SA-028. PAPER-3: 27 Dec 07:30.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "PR-025-W1", "story": "PR-025", "due_ist": "after the discovery run of Sat 2 Jan 2027; first look Sun 3 Jan 2027, read Mon 11 Jan 2027, deadline Sun 31 Jan 2027", "status": "pending", "check": "Read-only, counts only: data/discovery/second_runs.jsonl through second_run.summarise(second_run.load()), and each discovery run's length. First look: under 15 compared after the first run, set second_run_days to 21 before 16 Jan. Pass: 30 or more pairs, the finding (needed or not needed) and its dates recorded, and no discovery run over 140 minutes. Then put discovery_weekly in scripts/ci/push_window.py back to 120, with the runbook's and CLAUDE.md's Saturday window. Fail: no rows, or a second answer that reached the shelf or a buy: a FIX card.", "trigger": "The first continue after 3 Jan 2027, and again from 11 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/PR-025-implementation.md (a 'Production' section) and STATE/HANDOFF"},
@@ -8470,6 +8470,7 @@
       "event": "Autopilot 1225-2246-p35 (Sonnet 5.6): FIX-074's suite passed on e946b387; review_required. PR-025 step 1 built and committed on story/PR-025 (f995fdd1): the Opus check of the first form found 4 medium findings, all fixed; the check of the fixes is owed; its suite runs."
     },
     {"date": "2026-12-26", "event": "Autopilot 1226-0009-p36 (Opus 5.6): FIX-074 accepted by its fresh review at e946b387, merged as 400e3a7a. 60 random books agree with an independent count, 15 of 16 planted faults caught by its tests, no finding. Watch FIX-074-W1. PR-025's suite passed on f995fdd1 (11,531 and 62); main has moved since."},
-    {"date": "2026-12-26", "event": "Autopilot 1226-0121-p38 (Opus 5.6): PR-025 step 1 accepted (light) on b9b39b48 (11,558 and 62), merged as 8ae47ad9; watch PR-025-W1. FIX-075: main with FIX-073 and 074 merged into its branch by hand, two tests added, not run yet (6d3bafce); proof, guards and suite owed."}
+    {"date": "2026-12-26", "event": "Autopilot 1226-0121-p38 (Opus 5.6): PR-025 step 1 accepted (light) on b9b39b48 (11,558 and 62), merged as 8ae47ad9; watch PR-025-W1. FIX-075: main with FIX-073 and 074 merged into its branch by hand, two tests added, not run yet (6d3bafce); proof, guards and suite owed."},
+    {"date": "2026-12-26", "event": "Autopilot 1226-2000-p19 (Sonnet 5.6, Opus check): FIX-088's checks passed (3d0a7db2) with FIX-075 to 087 and 092 taken in; a planted fault no test caught and an old test's stand-in corrected; screens drawn; suite and acceptance owed after FIX-087's."}
   ]
 }

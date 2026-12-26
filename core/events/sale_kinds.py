@@ -36,7 +36,8 @@ NSE's words are used, not the model's sentence about them: on 30 Nov NSE's
 text named no promoter, and the model's did. An event stored before the feed
 kept NSE's text has only the model's sentence, which is then read. The
 patterns were written against NSE's whole list of 1 Aug to 25 Dec 2026, 76,706
-filings. Pure: the caller reads the share count (`needs_share_count`).
+filings, and corrected once on the three months before it, 52,341 more. Pure:
+the caller reads the share count (`needs_share_count`).
 """
 from __future__ import annotations
 
@@ -72,8 +73,9 @@ _LESSER = re.compile(
     r"\b(?:internal|secretarial|cost|tax|concurrent|branch|gst)(?: (?:and|&) \w+)? auditors?\b"
     r"|\b(?:deputy|dy\.?|joint|jt\.?|co|additional|assistant|associate|former|erstwhile|business"
     rf"|divisional|regional|zonal)[ -]{_CHIEF_WORDS}\b"
-    # Whoever the letter went to, or the post somebody moves up to.
-    rf"|\bto (?:the |our )?{_CHIEF_WORDS}\b"
+    # Whoever the letter went to, or the post somebody moves up to or works for.
+    rf"|\bto (?:the |our )?(?:chairman (?:and|&|cum) )?{_CHIEF_WORDS}\b"
+    rf"|\b{_CHIEF_WORDS}['’]s office\b"
     # A rank, not the head: "Managing Director - Institutional Equities".
     rf"|\b{_CHIEF_WORDS}\s*[-–]\s*(?!disclosure|intimation|key |kmp|{_CHIEF_WORDS})[a-z]"
     # "Chief Executive Officer Paints Division", "CEO - India Business".
@@ -82,12 +84,17 @@ _LESSER = re.compile(
     r"(?:business(?! hours)|division|vertical|unit|segment|region)\b", _I)
 _SENIOR_ONLY = re.compile(r"\bsenior management\b", _I)
 _KEY = re.compile(r"\bkey managerial\b|\bkmp\b", _I)
+_THIS_COMPANY = re.compile(r"\b(?:of|in|from) (?:the|our) company\b", _I)
 # A role named after the resignation: then a post named before it is not the one given up.
 _OTHER_ROLE = re.compile(r"\b(?:director|directorship|secretary|officer|president|head|cfo|coo|cto"
                          r"|chro|partner|manager|member|auditors?)\b", _I)
 
 # -- A sale, a rating, a default -------------------------------------------------------------
-_SOLD = re.compile(r"\b(?:sold|sales?|sell(?:s|ing)?|dispos(?:ed|al)|divest\w*|offload\w*)\b", _I)
+# "Release of Non Disposal Undertaking" is a promise not to sell that ended.
+_SOLD = re.compile(r"\b(?:sold|sales?|sell(?:s|ing)?|(?<!non[ -])dispos(?:ed|al|ing)|divest\w*"
+                   r"|offload\w*)\b", _I)
+# From one promoter to another: the promoters keep the shares (FIX-081).
+_INTER_SE = re.compile(r"\binter[ -]?se\b", _I)
 _COUNT = re.compile(r"(\d[\d,]{2,})\s*(?:\([^)]{0,60}\)\s*)?(?:fully |paid[- ]?up |equity |ordinary )*"
                     r"shares?\b", _I)
 # A percentage of the company, never of the seller's own holding, nor a level before or after.
@@ -95,7 +102,8 @@ _PERCENT = re.compile(
     r"(?<![\d.])(\d{1,3}(?:\.\d+)?)\s*(?:%|per ?cent\b)(?:\s*\)|\s*(?:of )?(?:the )?"
     r"(?:(?:total|issued|paid[- ]?up|equity|share|voting) )*"
     r"(?:stake|shareholding|capital|shares?|equity|company)\b)", _I)
-_A_LEVEL = re.compile(r"(?:\bfrom|\bhold\w*|\bheld|(?<!up )\bto)\s*$", _I)
+_A_LEVEL = re.compile(r"(?:\bfrom|\bhold\w*(?: only)?|\bheld|(?<!up )\bto|\bat|\bis|\bnow"
+                      r"|\bremains)\s*$", _I)
 _OWN_SHARES = re.compile(
     r"\b(?:shares?|stake|shareholding|capital)\s*(?:\([^)]{0,60}\)\s*)?"
     r"(?:of face value\b[^.;]{0,40}\beach,? (?:fully paid[- ]?up )?)?"
@@ -192,17 +200,26 @@ def _post(words: str, filer: str) -> str:
     return ""
 
 
+def _heads_another(person: str, filer: str) -> bool:
+    """Whether `person` ("Mr. X, Managing Director of Y Limited, a subsidiary")
+    is named by a post of another company and by none of this one."""
+    words = _LESSER.sub(" ", person)
+    return bool(_CHIEF.search(words) or _AUDITOR.search(words)) and not _post(person, filer)
+
+
 def _who_left(text: str, filer: str) -> str:
     for clause in _clauses(text):
         if _TERM_ENDED.search(clause) or _TAKEN_BACK.search(clause):
             continue
         for m in _LEFT.finditer(clause):
             before, after = clause[:m.start()], clause[m.end():]
+            # "Mr. X, Managing Director, has resigned": from the last person named on.
+            people = list(re.finditer(rf"\b{_HONORIFIC}", before, _I))
+            person = before[people[-1].start():] if people else before
             who = _post(after, filer)
+            if who and _heads_another(person, filer) and not _THIS_COMPANY.search(after):
+                continue                    # "... has resigned as Managing Director in Ascent"
             if not who and not _OTHER_ROLE.search(after):
-                # "Mr. X, Managing Director, has resigned": from the last person named on.
-                people = list(re.finditer(rf"\b{_HONORIFIC}", before, _I))
-                person = before[people[-1].start():] if people else before
                 who = _post(person if _OTHER_ROLE.search(person) or _CHIEF.search(person)
                             else before, filer)
             if who == "chief" and _SENIOR_ONLY.search(clause) and not _KEY.search(clause):
@@ -224,7 +241,7 @@ def _names_no_other(clause: str, filer: str) -> bool:
 def _shares_sold(subject: str, text: str, filer: str) -> SaleKind | None:
     for clause in _clauses(text):
         sold = _SOLD.search(clause)
-        if sold is None or _OTHERS_SHARES.search(clause):
+        if sold is None or _OTHERS_SHARES.search(clause) or _INTER_SE.search(clause):
             continue
         # The company's own shares: said so, offered under NSE's own subject, or a
         # promoter's with no other company named ("100% stake in XYZ Limited").

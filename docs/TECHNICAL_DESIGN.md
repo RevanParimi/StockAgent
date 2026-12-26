@@ -1944,7 +1944,7 @@ included, is the same code under both
   | the statutory auditor resigned or was removed | an internal, secretarial, cost or tax auditor |
   | the managing director or chief executive resigned or was removed | a deputy, joint or division's one; one filed as senior management only; a retirement or a term that ended; a resignation taken back |
   | the credit rating was cut | an outlook, a withdrawal, a revision with no direction |
-  | 2% of the company or more was sold, as for a Regulation 29 filing | a smaller sale; a stake the company sold in another |
+  | 2% of the company or more was sold, as for a Regulation 29 filing | a smaller sale; a stake the company sold in another; a transfer between promoters |
   | the company missed a loan payment (NSE's own subject for it) | |
   | its insolvency has begun: NSE's subject, and words such as "committee of creditors" | the subject alone, or a creditor's petition |
 

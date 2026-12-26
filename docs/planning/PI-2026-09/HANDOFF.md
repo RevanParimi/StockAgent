@@ -15,7 +15,7 @@
   20 Jan; B-363, B-383); a bonus reaches only the shares bought before it (B-364, B-384). Watches `FIX-073-W1` to `FIX-077-W1`.
 - **B-314's other money fixes, FIX-078 to 090, go first. All are built**, each on `story/<ID>`; resume files:
   [078](evidence/FIX-078-resume.md) (`0adb5c06`; [reviewed](evidence/FIX-078-review.md): **accepted if its suite passes**, running since 01:05; then merge, by the resume file; B-366),
-  [079](evidence/FIX-079-resume.md) (`8dde0da8`, on 078; **now: read it for its fresh review**; with 078 merged, take main in, own tests, suite),
+  [079](evidence/FIX-079-resume.md) (`8dde0da8`, on 078; **now: fresh review, no verdict yet, [leads](evidence/FIX-079-review.md)**; 078 merged, main in, tests, suite),
   [080](evidence/FIX-080-resume.md) (`fbaf6656`, on 079; **the same**; B-368),
   [081](evidence/FIX-081-resume.md) (`b57e236c`, on 080; **the same**),
   [082](evidence/FIX-082-resume.md) (`7eeb8688`, on 081; **the same**),

@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-27 (FIX-078's suite and review)
+# Current handoff - 2026-12-27 (FIX-078's suite; FIX-079's review)
 
 ## Now
 
@@ -11,11 +11,11 @@
   proposal and the monthly forecast scorecard are off (`rl.learning_diagnostics_enabled: false`); the 1st's mail is the money
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
 - **FIX-075, 076 and 077 accepted** ([075](evidence/FIX-075-review.md), [076](evidence/FIX-076-review.md), [077](evidence/FIX-077-review.md); `6592f2c6`,
-  `5e9646a8`, `39d82a4d`, push pending): a failed corporate-action read sells nothing; a grade allows for a bonus or split (live by
+  `5e9646a8`, `39d82a4d`; pushed 27 Dec 01:00 as `c7cda08`, CI and deploy to be read): a failed corporate-action read sells nothing; a grade allows for a bonus or split (live by
   20 Jan; B-363, B-383); a bonus reaches only the shares bought before it (B-364, B-384). Watches `FIX-073-W1` to `FIX-077-W1`.
 - **B-314's other money fixes, FIX-078 to 090, go first. All are built**, each on `story/<ID>`; resume files:
-  [078](evidence/FIX-078-resume.md) (`0adb5c06`, main in it, not pushed; **now: suite and fresh review from the start**, [leads](evidence/FIX-078-review.md); B-366),
-  [079](evidence/FIX-079-resume.md) (`8dde0da8`, on 078; **merge main, then the same**),
+  [078](evidence/FIX-078-resume.md) (`0adb5c06`; [reviewed](evidence/FIX-078-review.md): **accepted if its suite passes**, running since 01:05; then merge, by the resume file; B-366),
+  [079](evidence/FIX-079-resume.md) (`8dde0da8`, on 078; **now: read it for its fresh review**; with 078 merged, take main in, own tests, suite),
   [080](evidence/FIX-080-resume.md) (`fbaf6656`, on 079; **the same**; B-368),
   [081](evidence/FIX-081-resume.md) (`b57e236c`, on 080; **the same**),
   [082](evidence/FIX-082-resume.md) (`7eeb8688`, on 081; **the same**),

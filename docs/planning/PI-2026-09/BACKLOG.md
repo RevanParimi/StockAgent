@@ -595,7 +595,9 @@ then read the company's notice for which shares are paid.
 **B-366 · low · forecasts · 25 Dec 2026 (FIX-078, by design): a stock whose shares change with no ratio is not reviewed until its next
 forecast.** A demerger or a rights issue stops its daily review at `price_basis` and leaves its path out of the advice, up to about six
 weeks; the stops still sell. A new forecast at once would end that, for one more analysis. In production one stock, OLAELEC's rights
-issue of 13 Oct 2026. **Trigger:** the first managed stock stopped at stage `price_basis`.
+issue of 13 Oct 2026. The fresh review (27 Dec) adds: a REIT's or InvIT's quarterly payout ("Distribution - Rs 5.25 Per Unit …") counts as such a change too, so a
+forecast of one would stop four times a year; no stock with a forecast is one, and the screens buy only companies. **Trigger:** the first managed stock stopped at
+stage `price_basis`, or a forecast of a REIT or InvIT.
 
 **B-367 · low · forecasts · 25 Dec 2026 (FIX-078, by reading the code): three readers still show a forecast's stored rupees after a bonus
 or split.** The chat's forecast tool (`ui_data.py::_chat_tool_rl_prediction`), the eval harness's price-band count

@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "FIX-078",
-  "next_task": "FIX-078",
-  "next_phase": "NOW: FIX-078's fresh review from the start (cut off before its verdict; leads: evidence/FIX-078-review.md), on 0adb5c06 (main is in it): read the diff, autopilot.sh suite start 0adb5c06, own tests, proof, guards. Then merge main, suite and review in turn for 079, 080, 081, 082, 092, 083, 084, 085, 086, 087; 088 suite only (commits: HANDOFF). Then 089, 090 by resume file (check_story.sh), 093 (by 2 Jan 12:30), 091, 024, 021, 026, 023, 022, SA-028. FIX-075 to 077: the runner tested their push from 00:16. PAPER-3: 27 Dec 07:30.",
+  "active_task": "FIX-079",
+  "next_task": "FIX-079",
+  "next_phase": "NOW: FIX-079's fresh review: read `git diff 0adb5c06...story/FIX-079` while FIX-078's suite runs (no test, proof or packet meanwhile). When `suite result 0adb5c06` exits 0: merge FIX-078 and record it (its resume file), then main into 079, own tests, proof, guards, suite. The same in turn for 080, 081, 082, 092, 083 to 087; 088 suite only (commits: HANDOFF). Then 089, 090, 093 (by 2 Jan 12:30), 091, 024, 021, 026, 023, 022, SA-028. Read c7cda08's CI and deploy. PAPER-3: 27 Dec 07:30.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-077-W1", "story": "FIX-077", "due_ist": "after the deploy carrying 39d82a4d; first look Fri 15 Jan 2027, deadline Wed 31 Mar 2027", "status": "pending", "check": "Read-only, counts only: each book's holdings and index units, its transactions since the deploy, and NSE's stored list. Pass: every purchase since the deploy into a position already held, on another day than its buy date, is in lots under its own day (less what was sold since), no lots add up to more than adj_qty, and each bonus, split or dividend ex since the deploy on a position bought on several days gave the shares or rupees worked by hand from the ledger's purchases. No such action by the deadline: close on the lots and the tests. Also count a bonus or split applied after its ex-date (B-384) and any manual or CSV row with an older day (B-364). Fail: a FIX card.", "trigger": "The first continue after 15 Jan 2027, or earlier at the first bonus or split of such a position.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-077-review.md (Production verification) and STATE/HANDOFF"},
@@ -6748,11 +6748,12 @@
       "priority": "P1",
       "scope": "planned",
       "status": "in_progress",
+      "waits_for_run": {"done_file": "/home/coder/project/autopilot/runs/suite/0adb5c0687f3860dac71aac2ede03f9baa787e5f.done", "look_at": "2026-12-27 02:50"},
       "origin": "B-314 finding 11; the owner's inbox, 25 Dec 2026 (autopilot 1225-1152-p1).",
       "depends_on": [],
       "review_lane": "decision path: what is sold and topped up; fresh-session review",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-078.md",
-      "review_receipt": null,
+      "review_receipt": "docs/planning/PI-2026-09/evidence/FIX-078-review.md",
       "reviewed_revision": null,
       "production_verification": {
         "status": "not_started",
@@ -7557,6 +7558,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-27", "event": "Autopilot 1227-0021-p24 (Opus 5.6): FIX-078's fresh review ended: accepted at 0adb5c06 if the full suite passes on it (started 01:05). 37 of 37 planted faults caught; proven; one low finding added to B-366."},
     {"date": "2026-12-26", "event": "Autopilot 1226-1937-p18 (Opus 5.6): FIX-087's checks passed (580d7737) with FIX-075 to 086 and 092 taken in; suite and review owed, after FIX-086's."},
     {"date": "2026-12-26", "event": "Autopilot 1226-1850-p17 (Opus 5.6): FIX-086's checks passed (077fa3bc) with FIX-075 to 085 and 092 taken in; suite and review owed, after FIX-085's."},
     {"date": "2026-12-26", "event": "Autopilot 1226-1836-p16 (Opus 5.6): FIX-085's checks passed (40676850) with FIX-075 to 084 and 092 taken in; suite and review owed, after FIX-084's. Triage of 26 Dec: 8 causes, no new fix (FIX-072, B-133, B-312); B-382 filed (an IPO is dived too early), B-67 closed."},

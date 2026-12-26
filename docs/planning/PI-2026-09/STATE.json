@@ -10,7 +10,7 @@
   },
   "active_task": "FIX-093",
   "next_task": "FIX-093",
-  "next_phase": "FIX-079's suite runs on e94f78a2; nothing can be tested until it ends. NOW: build FIX-093 meanwhile (live by Sat 2 Jan 12:30; from main, on story/FIX-093): read and write first, test after. When `suite result e94f78a2` exits 0: merge FIX-079 and record it (its resume file). Then main into 080 and its fresh review, own tests, proof, guards, suite; the same in turn for 081, 082, 092, 083 to 087; 088 suite only (HANDOFF). Then 089, 090, 094, 091, 024, 021, 026, 023, 022, SA-028. PAPER-3: 27 Dec 07:30.",
+  "next_phase": "FIRST: `suite result e94f78a2`; exit 0: merge FIX-079 and record it (its resume file). THEN finish FIX-093 on story/FIX-093 (its resume file): code written (e319ae20), no test yet; live by Sat 2 Jan 12:30. After it: main into 080 and its fresh review, own tests, proof, guards, suite; the same in turn for 081, 082, 092, 083 to 087; 088 suite only (HANDOFF). Then 089, 090, 094, 091, 024, 021, 026, 023, 022, SA-028. PAPER-3: 27 Dec 07:30.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-078-W1", "story": "FIX-078", "due_ist": "after the deploy carrying 6be0284f; first look Fri 15 Jan 2027, deadline Wed 31 Mar 2027", "status": "pending", "check": "Read-only, counts only: the decision gate's rows at stage price_basis, the advice rows with FORECAST_BASIS, and the feedback entries of stocks with a bonus or split since their forecast. Pass: every such entry's predicted close is the stored one divided by the ratio; each gated day names a change in NSE's list or an NSE that did not answer; under 5% of review-days are gated for an unread list. No bonus or split by the deadline: close on the tests. Fail: a FIX card.", "trigger": "The first continue after 15 Jan 2027, or earlier at the first bonus or split of a stock with a forecast.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-078-review.md (Production verification) and STATE/HANDOFF"},
@@ -7022,11 +7022,11 @@
       "points": 2,
       "priority": "P2",
       "scope": "planned",
-      "status": "todo",
+      "status": "in_progress",
       "origin": "Read in production with FIX-070-W1 (autopilot 1226-1749-p13, 26 Dec 2026), medium on the decision path.",
       "depends_on": [],
       "review_lane": "decision path: which stocks may be bought; fresh-session review",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-093.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
@@ -7580,6 +7580,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-27", "event": "Autopilot 1227-0159-p27 (Opus 5.6): FIX-093's code written on story/FIX-093 (e319ae20), untested: FIX-079's suite held the box, then the context budget ended the phase. NSE's pledge table is still empty; the shareholding filings give the same figure (50 stocks compared) and are the second source."},
     {"date": "2026-12-27", "event": "Autopilot 1227-0113-p26 (Opus 5.6): FIX-079's fresh review ended: accepted at e94f78a2 if the full suite passes on it (started 01:57). One medium finding: a purchase from before about 1994 or a mistyped year blocks its hand sale (FIX-094)."},
     {"date": "2026-12-27", "event": "Autopilot 1227-0113-p26 (Opus 5.6): FIX-078 accepted: the full suite passed on 0adb5c06 (11,819 and 62), merged as 6be0284f. Watch FIX-078-W1. c7cda08 (FIX-075 to 077): CI green, live since 27 Dec."},
     {"date": "2026-12-27", "event": "Autopilot 1227-0021-p24 (Opus 5.6): FIX-078's fresh review ended: accepted at 0adb5c06 if the full suite passes on it (started 01:05). 37 of 37 planted faults caught; proven; one low finding added to B-366."},

@@ -90,6 +90,17 @@ def test_a_digest_stored_before_this_counted_open_holdings_only(tmp_path, monkey
     assert "Open holdings: ₹420,000 (+5.0% on their cost)" in render_digest_text(old)
 
 
+def test_a_brief_stored_before_this_is_not_read_as_the_whole_book():
+    """Its `portfolio` has no `basis` key at all, and the chat renders it as it
+    was stored."""
+    stored = {"date": "2026-07-09", "headline": "A quiet day.",
+              "portfolio": {"portfolio_value": 420000.0, "total_pnl_pct": 5.0}}
+    text = br.render_brief_text(stored)
+    assert "in open holdings" in text and "since inception" not in text
+    html = br.render_brief_html(stored)
+    assert "on open holdings" in html and "since inception" not in html
+
+
 def test_the_digest_text_says_which_total_it_is():
     assert ("Portfolio value: ₹900,000 (-10.0% total P&L)"
             in render_digest_text(build_digest("u1", DAY, [], _book(), CLOSES)))

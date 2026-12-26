@@ -1,7 +1,7 @@
 # FIX-079: fresh-session review
 
-**Verdict: accepted at `e94f78a2`, on one condition: the full suite passes on that commit** (started in its clean copy at the end of this phase, 01:57 IST).
-Until then the story stays `in_progress` and `main` does not hold it. One medium finding, a card of its own ([FIX-094](../stories/FIX-094.md)). Reviewed by autopilot
+**Verdict: accepted at `e94f78a2`.** The one condition was met: the full suite passed on that commit in its clean copy (11,883 and 62 passed, 5 skipped, 1 expected failure; autopilot `1227-0216-p29` read the
+result and merged it into `main` as `787b8fd8`). One medium finding, a card of its own ([FIX-094](../stories/FIX-094.md)). Reviewed by autopilot
 `1227-0113-p26` (Opus 5.6 at xhigh, 27 Dec 2026, from 01:13 IST), a **fresh session** that built none of it. An earlier fresh review (`1227-0107-p25`) was cut
 off before its verdict; its six leads are answered below, and the diff was read again from the start. Lane: decision path (money credited by a hand sale).
 

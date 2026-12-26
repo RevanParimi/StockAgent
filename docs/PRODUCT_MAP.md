@@ -418,7 +418,7 @@ reader filters by date ([RL_DESIGN](RL_DESIGN.md) section 23.1).
 | Identity reconcile | `core/portfolio/identity_reconcile.py` | Operator plan/apply for demergers and renames |
 | Narrator, narrative cache | `core/portfolio/narrator.py`, `narrative_cache.py` | Bulk-tier phrasing of a decided verdict, cached per day |
 | Pricing | `core/portfolio/pricing.py` | The daily review's verified close, with the bar's date |
-| Corporate actions | `core/portfolio/corp_actions.py` | Splits, bonuses, dividends (with `DIV` ledger rows) before any rule |
+| Corporate actions | `core/portfolio/corp_actions.py` | Splits, bonuses, dividends (with `DIV` ledger rows) before any rule; until the sync books one, the screens, a hand sale and the Sunday review count the shares as the close they use does |
 | Promotion | `core/portfolio/promotion.py` | Held and watchlisted symbols join the managed list (cap 40) |
 | Pipeline | `core/portfolio/pipeline.py` | Post-review orchestration; corporate actions first |
 | Digest | `core/portfolio/digest.py`, `digest_text.py` | The EOD digest, event-triggered after the reviews |

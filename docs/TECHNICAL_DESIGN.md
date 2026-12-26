@@ -2470,6 +2470,35 @@ per share. The raw quantity and buy price never change.
   have sold 100 shares for ₹52,000; now it waits.
 - **What that costs:** with every list out of reach, a real fall waits a session,
   and as long as that lasts no stop works. Nothing caps the wait.
+- **Before the sync has run (FIX-079).** An action is booked by the 16:30 review of
+  the next session, but its price is on the screen from 15:30 on the ex-date. In
+  between, shares and price are kept together where the price is used: an action
+  counts when its ex-date is on or before the day of the close in use, so a close
+  carried forward from before it keeps the old count
+  (`corp_actions.counted_at`, on a copy of the book; the rows are read as the sync
+  reads them, dividends included). The Portfolio screen, "Every buy", the record
+  page, the first figures of a book with no valuation yet and the Sunday review
+  use it, and write nothing.
+- **A sale by hand** moves money, so it books first: under the user's lock it applies
+  what is due as the sync would (`corp_actions.book_actions`, which both use), then
+  sells at the close. **Example:** 100 shares at ₹1,000, a 1:1 bonus ex on Friday, a
+  close of ₹520. On Friday evening the screen shows 200 shares at ₹500, 4% up, and
+  removing them credits ₹1,04,000 less charges; on the old count, ₹52,000.
+- **Which list a screen or a sale reads** (`corporate_action_list.known_actions`): the
+  one this process has, else the stored one, if it answers for those days; else NSE is
+  asked once for the whole market, whoever else is waiting, and a failed ask stands
+  for 60 seconds. The 19:00 job stores the day's list, so NSE is asked in the ex-date's
+  trading hours and from 15:30 to 19:00. A screen waits 4 seconds for it, then shows
+  the stored count; the read goes on for the next open. That list never holds a fund or
+  an SME stock, so when it does not name one, NSE is asked for that stock's own list,
+  once a day (`known_rows_of`); a main-board company it does not name had no action
+  (NSE's stored listing says which it is). **Example:** 100 units of a gold fund at
+  ₹1,000 split 10 for 1 and close at ₹102: 1,000 units, 2% up, not 89.8% down. A
+  position no list answers for keeps its stored count and the others are still counted.
+  **With no list a hand sale is refused** (503, nothing written, "try again in a few minutes"): half the money could
+  be lost for good, and waiting loses nothing. It is not refused when no price was
+  found, since the sale is then at cost, the same rupees on either count, nor for a
+  holding whose buy date is no date, which no list can settle.
 - **Limit:** while a row is unread, the price moves and the holding does not,
   so the price-path stop can fire on a fall the row caused (a split in wording
   never seen before). The warning names it; nothing holds the stop for it.
@@ -2746,7 +2775,9 @@ judged against an old shelf band.
 Two notes mark weights over the caps: `POSITION_LARGE` (one holding over 10%)
 and `SECTOR_CONCENTRATION_HIGH` (one sector's holdings together over 30%).
 The weekly review lists each sector's share and the cash share, and flags a
-sector over the cap.
+sector over the cap. It counts the shares as each last close counts them, so a
+bonus that went ex on Friday, booked on Monday, does not halve the holding
+(Corporate-action sync, above).
 
 **Example (the production shape of 11 Oct):** FEDERALBNK 406 at ₹330
 (₹1,33,980), WELCORP 21 at ₹2,640.40 (₹55,448) and ₹8,09,297 cash make
@@ -4161,7 +4192,8 @@ and the two reports below read one view of it instead:
   by the weekday 19:00 bhavcopy job and the Saturday run. A failed read keeps the
   cache. No list, one that starts after the first session read, or one read before
   the read's last session is named once as `corporate_actions: ...`. The holding
-  sync also reads it, when NSE does not answer for a held stock (section 6).
+  sync also reads it, when NSE does not answer for a held stock, and the screens and
+  a hand sale do between two syncs (section 6).
 
 The stored files are never changed. On 27 Nov 2026 the view moved 5 of the 60
 candidates (MBAPL from rank 1,065 to 5, KRISHANA 1,088 to 10, ANANDRATHI,

@@ -16,6 +16,12 @@ load_action_list(path)    -> the cached list (ActionList) | None
 actions_between(a, b)     -> the list for the ex-dates a..b, asked now, else the
                              cached one when it answers for b: the holding sync's
                              second source (FIX-075). Never raises.
+known_actions(a, b)       -> the same for a screen or a hand sale between two
+                             syncs: the list on hand when it answers, else NSE
+                             asked once (FIX-079). Never raises.
+known_rows_of(code, on)   -> the same for one stock, from its own list: for a
+                             fund or a small company (SME), which the list for
+                             every equity never holds (FIX-079). Never raises.
 
 The cache is {DISCOVERY_DATA_DIR}/corporate_actions.json:
 {"fetched_at": UTC ISO time, "fetched_on": IST date, "from": first ex-date
@@ -36,13 +42,16 @@ import json
 import logging
 import pathlib
 import tempfile
+import threading
 import time
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
+from typing import Callable, TypeVar
 
 from core.config import settings
 
 logger = logging.getLogger(__name__)
+_T = TypeVar("_T")
 
 IST = timezone(timedelta(hours=5, minutes=30))
 _MAX_SPAN_DAYS = 365            # one request covers at most this many days
@@ -53,6 +62,14 @@ _READS = 2                      # how often the whole market is asked for
 _WAIT_BETWEEN_READS = 2.0       # seconds
 _ALWAYS_ROWS_DAYS = 60          # the market lists rows in any two months: none is no answer
 _NAMING_DAYS = _MAX_SPAN_DAYS   # a year, one request: long enough to name most stocks it knows
+# FIX-079: what a screen or a hand sale asked, kept by this process.
+_ASK_WAIT_S = 10.0              # how long a request waits for the one that is asking NSE
+_ASK_AGAIN_S = 60.0             # how long a failed ask stands before NSE is asked again
+_ask_lock = threading.Lock()
+_kept: ActionList | None = None
+_kept_own: dict[str, tuple[str, list[dict]]] = {}     # NSE's code -> (the day read, its rows)
+_ask_failed: dict[str, tuple[float, str]] = {}        # what was asked -> (when, why it failed)
+_now = time.monotonic           # a seam: tests move the clock
 
 
 @dataclass(frozen=True)
@@ -200,6 +217,20 @@ def _read_market(first: date, last: date) -> list[dict]:
     return [dict(r) for r in dict.fromkeys(tuple(r.items()) for r in rows)]
 
 
+def _falls_short(listed: ActionList, first: date, on: date) -> str:
+    """Why `listed` does not answer for the ex-dates from `first` to `on`; ""
+    when it does: it starts by `first`, reaches `on`, was read on `on` or
+    later and names a stock in the two months to `on`."""
+    if not listed.covers_from or listed.covers_from > first.isoformat():
+        return f"starts {listed.covers_from or '?'}"
+    read_to = min(listed.fetched_on, listed.covers_to)
+    if read_to < on.isoformat():
+        return f"was read for days up to {read_to or '?'}"
+    if not _lists_rows_to(on, listed.rows):
+        return f"has no row in the two months to {on}"
+    return ""
+
+
 def actions_between(first: date, on: date) -> tuple[ActionList | None, str]:
     """(NSE's list for every equity with an ex-date from `first` to `on`, ""),
     or (None, why) when no list answers for those days. FIX-075: it answers
@@ -235,13 +266,105 @@ def actions_between(first: date, on: date) -> tuple[ActionList | None, str]:
     cached = load_action_list()
     if cached is None:
         return None, f"{why}, and none is stored"
-    if not cached.covers_from or cached.covers_from > first.isoformat():
-        return None, f"{why}, and the stored one starts {cached.covers_from or '?'}"
-    read_to = min(cached.fetched_on, cached.covers_to)
-    if read_to < on.isoformat():
-        return None, f"{why}, and the stored one was read for days up to {read_to or '?'}"
-    if not _lists_rows_to(on, cached.rows):
-        return None, f"{why}, and the stored one has no row in the two months to {on}"
+    short = _falls_short(cached, first, on)
+    if short:
+        return None, f"{why}, and the stored one {short}"
     logger.warning("[corporate_action_list] the list stored on %s answers for %s",
                    cached.fetched_on, on)
     return cached, ""
+
+
+def forget_actions() -> None:
+    """Drop what this process keeps (tests: one must not answer for another)."""
+    global _kept
+    _kept = None
+    _kept_own.clear()
+    _ask_failed.clear()
+
+
+def _ask_once(what: str, on_hand: Callable[[], _T | None],
+              ask: Callable[[], _T]) -> tuple[_T | None, str]:
+    """(what is on hand, else NSE's answer, ""), or (None, why). NSE is asked
+    once however many requests wait, and not again for `_ASK_AGAIN_S` after a
+    failure of the same question."""
+    found = on_hand()
+    if found is not None:
+        return found, ""
+    if not _ask_lock.acquire(timeout=_ASK_WAIT_S):
+        return None, f"{what} is still being read"
+    try:
+        found = on_hand()                      # the request before this one asked
+        if found is not None:
+            return found, ""
+        failed = _ask_failed.get(what)
+        if failed is not None and _now() - failed[0] < _ASK_AGAIN_S:
+            return None, failed[1]
+        try:
+            found = ask()
+        except Exception as exc:
+            why = f"{what} could not be read ({type(exc).__name__})"
+            logger.warning("[corporate_action_list] %s for a screen or a hand sale: %s", why, exc)
+            _ask_failed[what] = (_now(), why)
+            return None, why
+        _ask_failed.pop(what, None)
+        return found, ""
+    finally:
+        _ask_lock.release()
+
+
+def _on_hand(first: date, on: date) -> ActionList | None:
+    """The list this process keeps, else the stored one, when it answers."""
+    global _kept
+    kept = _kept
+    if kept is not None and not _falls_short(kept, first, on):
+        return kept
+    stored = load_action_list()
+    if stored is None or _falls_short(stored, first, on):
+        return None
+    _kept = stored
+    return stored
+
+
+def known_actions(first: date, on: date) -> tuple[ActionList | None, str]:
+    """(a list that answers for every equity's ex-dates from `first` to `on`,
+    ""), or (None, why). FIX-079: for a screen or a hand sale, which come many
+    a minute, where `actions_between` serves the one evening sync.
+
+    The list on hand comes first; the 19:00 job stores the day's, so NSE is
+    asked only from an ex-date's open to that evening, once however many
+    requests wait, and not for `_ASK_AGAIN_S` after a failure. The stored list
+    is never written here.
+
+    A stock with no row in it had no action only if the list would hold one: it
+    never holds a fund or a small company (SME), whose own list `known_rows_of`
+    reads."""
+    def ask() -> ActionList:
+        global _kept
+        asked_from = min(first, _two_months_to(on))
+        if _kept is not None:                  # never less than was known: one list serves all
+            asked_from = min(asked_from, date.fromisoformat(_kept.covers_from))
+        rows = _read_market(asked_from, on)
+        _kept = ActionList(rows=tuple(rows), covers_from=asked_from.isoformat(),
+                           covers_to=on.isoformat(),
+                           fetched_on=datetime.now(IST).date().isoformat())
+        return _kept
+
+    return _ask_once("the whole market's list", lambda: _on_hand(first, on), ask)
+
+
+def known_rows_of(code: str, on: date) -> tuple[list[dict] | None, str]:
+    """(every row NSE lists for the stock `code` by itself, ""), or (None, why).
+    One read on `on` or later answers for the ex-dates up to `on`, as with the
+    whole market's list."""
+    def on_hand() -> list[dict] | None:
+        read_on, rows = _kept_own.get(code, ("", []))
+        return rows if read_on >= on.isoformat() else None
+
+    def ask() -> list[dict]:
+        from services.data.fetchers.corporate_events import read_corp_actions
+        read_on = datetime.now(IST).date().isoformat()
+        rows = [r for r in read_corp_actions(code) if isinstance(r, dict)]
+        _kept_own[code] = (read_on, rows)
+        return rows
+
+    return _ask_once(f"NSE's own list for {code}", on_hand, ask)

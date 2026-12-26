@@ -485,7 +485,9 @@
     "core/delivery/channels.py",
     "core/discovery/price_view.py",
     "core/discovery/shelf.py",
+    "core/intelligence/rl/workflows/daily_review.py",
     "core/portfolio/advisor.py",
+    "core/portfolio/corp_actions.py",
     "core/portfolio/explain.py",
     "core/portfolio/results.py",
     "core/portfolio/sizing.py",
@@ -493,7 +495,7 @@
     "services/clients/llm_client.py",
     "services/data/stores/eod_store.py"
    ],
-   "lines": 394,
+   "lines": 402,
    "owner": "M9.2",
    "path": "core/delivery/weekly.py"
   },
@@ -1914,15 +1916,17 @@
   },
   {
    "imports": [
+    "core/audit/price_basis.py",
     "core/portfolio/autopilot.py",
     "core/portfolio/parking.py",
     "core/portfolio/store.py",
+    "services/data/fetchers/bhavcopy.py",
     "services/data/fetchers/corporate_action_list.py",
     "services/data/fetchers/corporate_events.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 565,
+   "lines": 676,
    "owner": "M5.6",
    "path": "core/portfolio/corp_actions.py"
   },
@@ -2946,6 +2950,7 @@
     "core/portfolio/buys_view.py",
     "core/portfolio/cases.py",
     "core/portfolio/compare_view.py",
+    "core/portfolio/corp_actions.py",
     "core/portfolio/costs.py",
     "core/portfolio/digest_text.py",
     "core/portfolio/explain.py",
@@ -2957,13 +2962,14 @@
     "core/portfolio/promotion.py",
     "core/portfolio/record_page.py",
     "core/portfolio/results.py",
+    "core/portfolio/sizing.py",
     "core/portfolio/store.py",
     "core/utils/atomic_io.py",
     "services/api/auth.py",
     "src/backend/sectors/registry.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 1043,
+   "lines": 1087,
    "owner": "M10.1",
    "path": "services/api/routes/portfolio_api.py"
   },
@@ -3309,7 +3315,7 @@
     "services/data/fetchers/nse_client.py",
     "services/data/stores/eod_store.py"
    ],
-   "lines": 247,
+   "lines": 370,
    "owner": "M2.1",
    "path": "services/data/fetchers/corporate_action_list.py"
   },
@@ -6431,7 +6437,7 @@
         },
         {
          "children": [],
-         "text": "the list also by the holding sync, when NSE does not answer for a stock (M5.6)",
+         "text": "the list also by the holding sync, when NSE does not answer for a stock, and by\nthe screens and a hand sale between two syncs (M5.6)",
          "then": true
         },
         {
@@ -8972,6 +8978,28 @@
          "ends": true,
          "kind": "decision",
          "text": "NSE does not answer for a stock ─► its list for the whole market, asked now,\nthen the one stored on or after the review session; it answers only for a stock\nit names, and it holds no fund (the index units) and no small-company stock"
+        },
+        {
+         "children": [
+          {
+           "children": [],
+           "text": "a screen or the Sunday review ─► on a copy; nothing is written"
+          },
+          {
+           "children": [
+            {
+             "children": [],
+             "ends": true,
+             "kind": "decision",
+             "text": "no list can be read ─► refused, nothing written"
+            }
+           ],
+           "text": "a hand sale ─► books the action first, then sells"
+          }
+         ],
+         "ends": true,
+         "kind": "decision",
+         "text": "an action went ex and the sync has not run yet ─► the screens, the Sunday review\nand a hand sale count the shares as the close they use counts them"
         }
        ],
        "text": "corporate actions (daily, before any advice)"
@@ -12443,7 +12471,7 @@
   ]
  },
  "stamp": {
-  "commit": "63774e5b07e241b0e7c6faf8d090946c498009ab",
+  "commit": "42115d260b29bb7286029a5074d9eeab67b34314",
   "uncommitted_code": false
  },
  "stores": [

@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-27 (FIX-079 accepted; FIX-093's suite runs)
+# Current handoff - 2026-12-27 (FIX-080's suite runs; FIX-093's review)
 
 ## Now
 
@@ -13,7 +13,7 @@
 - **FIX-075 to 079 accepted** (reviews in `evidence/`; 075 to 077 live 27 Dec as `c7cda08`, CI green; 078 `6be0284f` and 079 `787b8fd8` merged, push pending): a failed
   corporate-action read sells nothing; a grade, a forecast, a merged holding and a hand sale allow for a bonus or split. Watches `FIX-073-W1` to `FIX-079-W1`.
 - **B-314's other money fixes, FIX-080 to 090, go first. All are built**, each on `story/<ID>`; resume files:
-  [080](evidence/FIX-080-resume.md) (`fbaf6656`, on 079; **now: fresh review, no verdict yet, [leads](evidence/FIX-080-review.md)**; then main in, tests, suite; B-368),
+  [080](evidence/FIX-080-resume.md) (`deed1bcd`; [reviewed](evidence/FIX-080-review.md): **accepted if its suite passes**, running since 03:31; then merge, by the resume file),
   [081](evidence/FIX-081-resume.md) (`b57e236c`, on 080; **next: main in, fresh review, tests, suite**),
   [082](evidence/FIX-082-resume.md) (`7eeb8688`, on 081; **the same**),
   [083](evidence/FIX-083-resume.md) (`40bc1892`, on 092; **the same** after 092's; B-371),
@@ -24,7 +24,7 @@
   [088](evidence/FIX-088-resume.md) (`3d0a7db2`, on 087; light; checks pass; **suite after 087's**),
   [089](evidence/FIX-089-resume.md) (`1c95d6ef`, light; B-375), [090](evidence/FIX-090-resume.md) (`6b433e89`).
   [092](evidence/FIX-092-resume.md) (`fe517257`, on 082, live with it; **the same** after 082's). **Next checks:** 089, 090: take the one before in, then the same; a fresh review of each but 088, 089.
-  **[FIX-093](evidence/FIX-093-resume.md) built** (`393156f6`; an empty pledge table at NSE lets no pledged stock through): **full suite running since 02:48, then its
+  **[FIX-093](evidence/FIX-093-resume.md) built** (`393156f6`; an empty pledge table at NSE lets no pledged stock through): **its suite passed; now its
   fresh review**; live by Sat 2 Jan 12:30. Later: [FIX-094](stories/FIX-094.md), [FIX-091](stories/FIX-091.md).
   No page build beside a suite: one stopped the 02:25 push test (B-379). `pytest` here exits 1 with all
   passed: a local file ([076](evidence/FIX-076.md), "Session 6").

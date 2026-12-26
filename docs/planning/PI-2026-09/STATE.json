@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "FIX-080",
-  "next_task": "FIX-080",
-  "next_phase": "FIX-080's fresh review was cut off with no verdict: read `git diff 8dde0da8..story/FIX-080` again (leads: evidence/FIX-080-review.md), main in, own tests, proof, guards, suite. The same in turn for 081, 082, 092, 083 to 087; 088 suite only (HANDOFF). When FIX-093's suite ends (393156f6, from 02:48; 24% at 02:53): `suite result`, then its fresh review by a session that did not build it; live by Sat 2 Jan 12:30. While a suite runs: reading only. Then 089, 090, 094, 091, 024, 021, 026, 023, 022, SA-028. PAPER-3: 27 Dec 07:30.",
+  "active_task": "FIX-093",
+  "next_task": "FIX-093",
+  "next_phase": "NOW: FIX-093's fresh review by a session that did not build it (not p27 to p29); its suite passed on 393156f6; live by Sat 2 Jan 12:30. FIX-080 is accepted if its suite passes (deed1bcd, from 03:31): then merge it by its resume file. Whichever merges second takes main in and runs a new suite. While a suite runs: reading only. Then main in and a fresh review of 081, 082, 092, 083 to 087 in turn; 088 suite only (HANDOFF). Then 089, 090, 094, 091, 024, 021, 026, 023, 022, SA-028. PAPER-3: 27 Dec 07:30.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-079-W1", "story": "FIX-079", "due_ist": "after the deploy carrying 787b8fd8; first look Fri 15 Jan 2027, deadline Wed 31 Mar 2027", "status": "pending", "check": "Read-only: at the first ex-date of a bonus or split of a held stock after the deploy, the Portfolio screen from 15:30 shows the new count and portfolio.json the old one until the next review, which then books the same count; and the log has no 'shares are shown as stored' line on more than one day in twenty. No bonus or split of a held stock by the deadline: close on the tests and the log. Fail: a FIX card.", "trigger": "The first continue after 15 Jan 2027, or earlier on the first ex-date of a bonus or split of a held stock.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-079-review.md (Production verification) and STATE/HANDOFF"},
@@ -6792,11 +6792,12 @@
       "priority": "P1",
       "scope": "planned",
       "status": "in_progress",
+      "waits_for_run": {"done_file": "/home/coder/project/autopilot/runs/suite/deed1bcd5e2687cfe411fa5eaca8649e05989bdf.done", "look_at": "2026-12-27 05:16"},
       "origin": "B-314 finding 4; the owner's inbox, 25 Dec 2026 (autopilot 1225-1152-p1).",
       "depends_on": [],
       "review_lane": "decision path: the price a trade books; fresh-session review",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-080.md",
-      "review_receipt": null,
+      "review_receipt": "docs/planning/PI-2026-09/evidence/FIX-080-review.md",
       "reviewed_revision": null,
       "production_verification": {
         "status": "not_started",
@@ -7023,7 +7024,6 @@
       "priority": "P2",
       "scope": "planned",
       "status": "review_required",
-      "waits_for_run": {"done_file": "/home/coder/project/autopilot/runs/suite/393156f630f4cfb7a508d2bd2daadb2fa28c63ad.done", "look_at": "2026-12-27 04:33"},
       "origin": "Read in production with FIX-070-W1 (autopilot 1226-1749-p13, 26 Dec 2026), medium on the decision path.",
       "depends_on": [],
       "review_lane": "decision path: which stocks may be bought; fresh-session review",
@@ -7581,6 +7581,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-27", "event": "Autopilot 1227-0254-p31 (Opus 5.6): FIX-080's fresh review ended: accepted at deed1bcd if the full suite passes on it (started 03:31). One low finding, B-385. FIX-093's full suite passed on 393156f6 (11,927 and 62 passed, 5 skipped, 1 expected failure); its fresh review is next."},
     {"date": "2026-12-27", "event": "Autopilot 1227-0250-p30 (Opus 5.6): FIX-080's fresh review read the code and its tests, found no fault that blocks it, ran nothing (FIX-093's suite held the box) and stopped at the context budget with no verdict. Five leads: evidence/FIX-080-review.md."},
     {"date": "2026-12-27", "event": "Autopilot 1227-0216-p29 (Opus 5.6): FIX-093 built: its tests ran for the first time (three mistakes in the tests corrected, the product code unchanged), 24 planted faults caught, proof and guards pass; full suite running on 393156f6 since 02:48. Then its fresh review."},
     {"date": "2026-12-27", "event": "Autopilot 1227-0216-p29 (Opus 5.6): FIX-079 accepted: the full suite passed on e94f78a2 (11,883 and 62 passed, 5 skipped, 1 expected failure), merged as 787b8fd8. Watch FIX-079-W1."},

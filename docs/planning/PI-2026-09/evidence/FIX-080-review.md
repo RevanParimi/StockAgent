@@ -1,39 +1,63 @@
-# FIX-080: fresh-session review (not finished, no verdict)
+# FIX-080: fresh-session review
 
-**Status, 27 Dec 2026 02:54 IST:** autopilot `1227-0250-p30` (Opus 5.6 at xhigh), a session that built none of it, read the change and stopped at its
-context budget. **Nothing was run on it:** FIX-093's full suite held the box. The next reviewer reads the whole diff again and uses these notes only as leads.
+**Verdict: accepted at `deed1bcd`, on one condition: the full suite passes on that commit** (started in its clean copy on 27 Dec 2026, 03:31 IST).
+Until then the story stays `in_progress` and `main` does not hold it. No finding blocks it; one low finding is B-385. Reviewed by autopilot `1227-0254-p31`
+(Opus 5.6 at xhigh), a **fresh session** that built none of it. An earlier fresh review (`1227-0250-p30`) was cut off before its verdict; its five leads are
+answered below, and the diff was read again from the start. Lane: decision path (the price a trade books).
 
-## Input
+**To close it:** `autopilot.sh suite result deed1bcd`. On exit 0: merge `story/FIX-080` into `main`, take the watch below into STATE and `milestones.yaml`, set the
+story done. On anything else: read why; a change to the story is a new commit, a new suite and a look at that change by a session that did not make it.
 
-- `git diff 8dde0da8..story/FIX-080 | sha256sum` starts `460387a7d91bf6d2`, as in the receipt: 24 files, +709 −99, the branch at `fbaf6656`.
-- `main`'s product code and tests are byte for byte those of `8dde0da8`. A trial merge of `main` conflicts only in four generated files (`TREES.md`, `atlas.html`, `index.html`,
-  `model.json`): take either side, then make them again (the pages only when no suite runs, B-379).
-- Read in full: the product code's diff; `_fetch_session_close` and its two helpers; `close_verifier.py`; `corp_actions.py` up to the sync; `corporate_action_list.py`; `pricing.py`; the
-  story's test file; the documents' and the curated map's diff. Read in part: the callers (the review, the pipeline, the re-forecast, the exit rule's and the idea lanes' grading, the
-  Portfolio screen's marks, the manual add and the file import). Not read: `outcomes.py`'s lanes beyond a search, the generated pages, `model.json`.
+## Input verified
 
-## By reading: no fault that blocks it
+- `git diff 8dde0da8..story/FIX-080 | sha256sum` = `460387a7…`, as in the receipt: 24 files, +709 −99, the branch at `fbaf6656`.
+- `main` with FIX-079 was then merged in as `deed1bcd`, the reviewed commit. Only four generated map files conflicted; the map and both pages were made again. The code and
+  tests are byte for byte the same before and after. The diff from `main` is again 24 files, +709 −99; its sha256 starts `6cd406e9c27d596f`.
+- Read in full: the product code's diff, `_fetch_session_close` and its helpers, `close_verifier.py`, `basis_changed` and the list readers under it, `pricing.py`, the price
+  history reader, the story's tests, the documents, guide case 07-AL and the map's text. Read in part: the pipeline, the autopilot's buys, the hand add, the file import, the
+  screens' marks, the grading's price readers. The generated pages and `model.json` were not read; their generator and guards were run.
 
-- The card's case holds: Yahoo 525, NSE's history down, the day's file 1,050 gives 1,050; without the file and with the bonus on NSE's list there is no close, and the pipeline leaves the holding out.
-- NSE is asked no more often than before: the row is read again only when NSE has answered, from the same kept answer.
-- `known_rows` gives what it gave before `_rows_since` was taken out of it.
-- A refused close is never a lasting gap in a grade: the idea lanes count it `pending`, the exit rule's grade `TEMPORARY`; the lanes of `outcomes.py`, by search only, `skipped_unpriceable`.
-- The label `yfinance`, now also given to Yahoo's close beside an older NSE row, is read only by the exit rule's grading (`exit_shadow.py`, `results.py`). No trade reads it.
-- The reviews run one at a time (`rl.scheduler_max_workers: 1`), so none of them waits on another's read of the list.
+## What was checked, and how
 
-## Leads, to be tried
+Own cases, figures by hand (`analysis_data/fix080/rev/test_rr_fix080.py`, git-ignored, not committed):
 
-1. **A list on hand that names the change is not heard when it is a day old.** `basis_changed` asks for a list that reaches today. If NSE is down, the stored list of last evening "does not
-   answer", even when it names a bonus ex between the close's day and yesterday, and Yahoo's close stands. It needs NSE's history and list both down, and no daily file of that day (550 sessions
-   are kept): a holding added with an older buy date, or a review made up later. By reading, not run. Judge: a BACKLOG line, or part of [FIX-094](../stories/FIX-094.md).
-2. **One old date silences the list for all.** `known_actions` keeps a failed ask for 60 s under one name, whatever dates were asked. So a question about a day before 1995 (FIX-094) also leaves
-   the next stock's Yahoo close unchecked for a minute. Goes with FIX-094, if it can be shown.
-3. **The file import** (`/portfolio/import-csv`) prices a blank price through the same reader. Check that a refused close gives one row's error and that the other rows are imported.
-4. **The day's value point:** a holding with no close is marked at cost and named (`pipeline.py`, by its comment). Run the card's case (b) and look at the point.
-5. **The receipt's "two misses"** of its first 24 planted faults are said to change nothing. Plant them again and see.
+- **The card's 1:10 bonus, from the buy to the sync.** ₹66,666.67 to put to work, Monday's close ₹1,000, the bonus ex Tuesday, Yahoo at ₹909.09. With NSE's history or the day's file:
+  66 shares at ₹1,000, and 72.6 at ₹909.09 after the sync, still ₹66,000. With neither: no buy, and the cash is untouched. With no bonus listed, Yahoo's ₹1,000 buys the 66.
+- **A dividend of ₹8 ex the next day, only Yahoo answering:** booked at ₹1,000, not ₹992, and ₹528 credited once.
+- **1,500 random days** (bonuses, splits, rights, demergers, dividends and meetings; Yahoo restating or lagging; NSE's history, the file and the list there or not), against a separate
+  statement of the rule. Every result was as stated, and whenever a list answered, a close that was given was the one struck on its own day. 108 were refused.
+- **Consumers of the label:** `yfinance` in place of `agree`, for Yahoo's close beside an older NSE row, is read only by the grading of the exit rule, the lanes' shared price basis and the
+  results' stored closes; each keeps only NSE's. No trade reads it.
+- **21 faults planted one at a time in copies: 19 caught.** The other 2 are the two guards for a close of today (`bar >= today`, `after >= on`): each alone covers the other, so neither can be
+  seen from outside. The two misses of the receipt's first 24 are described there the same way.
 
-## Still owed
+## The earlier review's leads
 
-`main` into the branch; own examples with figures by hand (the card's 1:10 bonus: 55 shares at ₹909 must not become 60.5); planted faults; the story's and the five changed older test files with
-FIX-065's, 075's, 078's and 079's; the map and both pages; `autopilot.sh proof main..story/FIX-080`; the eight guards; the full suite in its clean copy; verdict; the watch `FIX-080-W1`.
-`analysis_data/fix079/rev/go.sh` and `mut2.py` (git-ignored) did all of this for FIX-079 in one run and can be adapted.
+| # | Lead | Answer |
+|---|---|---|
+| 1 | A day-old list that names the change is not heard | Seen in a test: Thursday's close, a bonus ex Friday in Friday evening's list, everything of NSE's down on Monday: Yahoo's 520 for 1,040 stands. **B-385**, low. |
+| 2 | One failed ask silences the list for a minute | Seen in a test, with the same result. In B-385; the old purchase date that can cause it is FIX-094. |
+| 3 | The file import | One row refused with its reason, the other two imported. |
+| 4 | The day's value point | The holding with no close is marked at cost and named in `at_cost`: ₹1,10,000 in all, not ₹62,500. |
+| 5 | The receipt's two misses | See the planted faults above. |
+
+## Findings
+
+| Severity | Finding | Disposition |
+|---|---|---|
+| Low | Yahoo's restated close still stands when NSE's history, the day's file and today's list are all missing, though a list one day old names the change (`corporate_action_list._falls_short`), or because another request's ask has just failed or is still running | [BACKLOG](../BACKLOG.md) B-385 |
+
+Noted, no action: if reading a row of NSE's list broke with an error, the error would leave `_fetch_session_close`; the portfolio then skips that stock, which is the safe side. No such row is known.
+
+## Commands and results
+
+`bash analysis_data/fix080/rev/go.sh` on `deed1bcd`, 03:28 to 03:30 IST: own and the story's tests 56 passed; the changed older files with FIX-017's, 037's, 075's, 077's, 078's and 079's, the exit
+rule's, the cash deployment's and the audit's 763 passed (exit 1 for the known local holiday file, no test failed); the eight guards pass; proof: "1 fix(es) … 0 not proven" (128 passed with the fix).
+
+**Not exercised:** the full suite (running); live answers of Yahoo and NSE (the builder measured them on 25 and 26 Dec); how often production's `close_source` is `yfinance`.
+
+## Production verification (once live)
+
+Watch `FIX-080-W1`, read-only, first look Fri 15 Jan 2027, deadline Wed 31 Mar 2027: for each reviewed or held stock with a bonus, split or rights issue ex after the deploy, the review of the
+session before used NSE's close, or none; no advice row of such a day says `close_source` `yfinance`. Count the log's "only Yahoo has one" and "is Yahoo's alone" lines: more than a few on a day
+when NSE answers is a fault. No such ex-date by the deadline: close on the tests and the log. Fail: a FIX card.

@@ -1,19 +1,17 @@
-# FIX-081 resume (autopilot 1225-1749-p18, 25 Dec 2026)
+# FIX-081 resume (autopilot 1226-1514-p8, 26 Dec 2026)
 
-**Done:** built, self-reviewed, documented; map regenerated. On `story/FIX-081`, not pushed: `a148c174` (code, tests, documents),
-`4ac33ecf` (map). From `main` at `d50fcf9c`; it needs no other story. Nothing uncommitted.
-What was measured and built, and the points for the reviewer: [FIX-081.md](FIX-081.md).
+**State:** built. `story/FIX-081` at `b57e236c`, not pushed, nothing uncommitted; FIX-080's `fbaf6656` (with FIX-075 to 079 and main) is in it. Map, both pages, tests,
+proof and the eight guards pass on it ([receipt](FIX-081.md), "Session 2"). **Owed: the full suite, then the fresh review.**
 
-**Decided:** a promoter's "Inter-se transfer" is neutral on both sides; the size still sets the materiality; "Others" is read as before
-(B-369); a filing with both sides is B-370.
+**Decided:** a promoter's "Inter-se transfer" is neutral on both sides; the size still sets the materiality. "Others" and "Both" are read as before: FIX-091. A promoter's
+sale that arrives as an NSE announcement is FIX-092.
 
-**Files (on the branch):** `core/events/disclosures.py` (`_is_inter_se`, `sast_events`); `tests/unit/test_promoter_transfer_fix081.py`;
-`docs/TECHNICAL_DESIGN.md`, `CODEBASE.md`, `docs/modules/M7-events.md`, `docs/TEAM_TESTING_GUIDE.md` (case 02-V).
+**Files:** `core/events/disclosures.py` (`_is_inter_se`, `sast_events`); `tests/unit/test_promoter_transfer_fix081.py`.
 
-**Failing tests:** the map's page checks will fail until step 1 is done: the Atlas embeds the technical design. The full suite has not run.
+**Next, in order:**
+1. From 20:30 IST, after the suites of FIX-075 to 080 and with all six accepted or unchanged, checkout on `main`: `autopilot.sh suite start b57e236c`; put the `waits_for_run`
+   it prints in this story's STATE row. If a review changes one of them, or main's code moved, merge that in first, then `BASE=<FIX-080's new commit> bash
+   analysis_data/fix081/after.sh` again (on this box; pause the planting first, HANDOFF).
+2. On a pass: status `review_required`; a **fresh** session reviews from `REVIEW.md` the diff `git diff fbaf6656..story/FIX-081`.
 
-**Next, in the queue's turn (pause the planting first, HANDOFF):**
-1. Merge `main` in; run `generate.py`, then build both pages (`npm ci && npm run build` in `viewer` and in `atlas`); commit.
-2. Proof, guards, full suite. 3. A fresh review (decision path).
-
-**On acceptance:** a watch `FIX-081-W1`: the first stored `nse_sast` event with `facts.mode` "Inter-se transfer" is neutral.
+**Failing tests:** none. **On acceptance:** a watch `FIX-081-W1`: the first stored `nse_sast` event with `facts.mode` "Inter-se transfer" is neutral.

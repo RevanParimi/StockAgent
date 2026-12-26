@@ -608,27 +608,6 @@ watches:
     deadline: 2027-01-08
     action: "Extended 25 Dec 2026 to 2027-01-08 (B-307). STATE pending_production_checks, row FIX-064-W1, has the reason, the check and the pass rule."
 
-  - id: FIX-014-W1
-    story: FIX-014
-    title: "Above 75%, the promoter group's net counts only when it is positive, in a live Saturday screen"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-12
-    due: 2026-12-13
-    deadline: 2026-12-27
-    action: "STATE pending_production_checks, row FIX-014-W1, has the check and the pass rule."
-
-  - id: SA-041-W1
-    story: SA-041
-    title: "The status command reads a true report from production, refuses a wrong token, and the 06:30 status ping arrives"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-16
-    due: 2026-12-26
-    deadline: 2026-12-31
-    action: "Rolled out 25 Dec; only the 06:30 ping is left to read. STATE pending_production_checks, row SA-041-W1, has the rollout, the reads and the pass rule."
-
-
   - id: PR-019-W1
     story: PR-019
     title: "The scorecard of the month's first Sunday carries what the refusals cost"
@@ -659,17 +638,6 @@ watches:
     due: 2027-02-01
     deadline: 2027-03-26
     action: "STATE pending_production_checks, row FRESH-1-W1, has the rule and the dates."
-
-  - id: FIX-067-W1
-    story: FIX-067
-    title: "Push subscribes only to the push services, and the chat shows the stored reversion prior"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-19
-    due: 2026-12-20
-    deadline: 2026-12-27
-    action: "STATE pending_production_checks, row FIX-067-W1, has the commands and the pass rule."
-
 
   - id: PR-044-W1
     story: PR-044
@@ -784,26 +752,6 @@ watches:
     deadline: 2027-03-08
     action: "STATE pending_production_checks, row PR-027-R1, has the check and the pass rule."
 
-  - id: FIX-071-W1
-    story: FIX-071
-    title: "The first Saturday screen after the deploy ranks on fresh bulk and block deals, or the job and one notice name them"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-23
-    due: 2026-12-26
-    deadline: 2027-01-04
-    action: "STATE pending_production_checks, row FIX-071-W1, has the check and the pass rule."
-
-  - id: FIX-070-W1
-    story: FIX-070
-    title: "The first Saturday screen after the deploy ranks insider_buying, or the job and one notice name it"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-23
-    due: 2026-12-26
-    deadline: 2027-01-04
-    action: "STATE pending_production_checks, row FIX-070-W1, has the check and the pass rule."
-
 
 
   - id: PR-010-W1
@@ -856,6 +804,36 @@ watches:
     due: 2027-02-01
     deadline: 2027-03-31
     action: "STATE pending_production_checks, row FIX-073-W1, has the check and the pass rule."
+
+  - id: FIX-077-W1
+    story: FIX-077
+    title: "A holding bought on several days keeps its shares by buy day, and a bonus, split or dividend reaches only the ones bought before it"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-27
+    due: 2027-01-15
+    deadline: 2027-03-31
+    action: "STATE pending_production_checks, row FIX-077-W1, has the check and the pass rule."
+
+  - id: FIX-076-W1
+    story: FIX-076
+    title: "KMEW's and TECHM's 60-session grades allow for the split and the bonus, and no grade is written across one without its ratio"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-26
+    due: 2027-01-21
+    deadline: 2027-02-28
+    action: "STATE pending_production_checks, row FIX-076-W1, has the check and the pass rule."
+
+  - id: FIX-075-W1
+    story: FIX-075
+    title: "A holding whose corporate actions nobody could read is left alone for the day, and acted on again once NSE answers"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-26
+    due: 2027-01-15
+    deadline: 2027-03-31
+    action: "STATE pending_production_checks, row FIX-075-W1, has the check and the pass rule."
 
   - id: FIX-074-W1
     story: FIX-074

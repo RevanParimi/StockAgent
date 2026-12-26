@@ -29,7 +29,7 @@
   [087](evidence/FIX-087-resume.md) (`96504f4b`, on 079; B-374),
   [088](evidence/FIX-088-resume.md) (`b755d5af`, light),
   [089](evidence/FIX-089-resume.md) (`1c95d6ef`, light; B-375), [090](evidence/FIX-090-resume.md) (`6b433e89`).
-  **Next: build [FIX-092](stories/FIX-092.md) on 082** (a filing's "high" label alone sells; both go live together). **Then** 083 to 090: take the one before in, then the same; a fresh review of each but 088, 089.
+  **Next: build FIX-092 on 082** (designed: [resume](evidence/FIX-092-resume.md); goes live with it). **Then** 083 to 090: take the one before in, then the same; a fresh review of each but 088, 089.
   Then, to build: [FIX-091](stories/FIX-091.md).
   No page build beside a suite: one stopped the 02:25 push test (B-379). `pytest` here exits 1 with all
   passed: a local file ([076](evidence/FIX-076.md), "Session 6").

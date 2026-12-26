@@ -10,7 +10,7 @@
   },
   "active_task": "FIX-092",
   "next_task": "FIX-092",
-  "next_phase": "FROM 20:30 IST: FIX-075's full suite (autopilot.sh suite start 9ad2a98c), then its NEW fresh review; the same for FIX-076 (9a01bfb1), 077 (cefa18f5), 078 (72c783b7), 079 (8dde0da8), 080 (fbaf6656), 081 (b57e236c), 082 (7eeb8688, holds all). Before 20:30: build FIX-092 on story/FIX-082 (its card), so both go live together; then 083 to 090 by their resume files (take the one before in, then as analysis_data/fix082/after.sh does), 091, 024, 021, 026, 023, 022, SA-028. From 18:00: FIX-070-W1, FIX-071-W1. PAPER-3: 27 Dec 07:30.",
+  "next_phase": "FROM 20:30 IST: FIX-075's full suite (autopilot.sh suite start 9ad2a98c), then its NEW fresh review; the same for FIX-076 (9a01bfb1), 077 (cefa18f5), 078 (72c783b7), 079 (8dde0da8), 080 (fbaf6656), 081 (b57e236c), 082 (7eeb8688, holds all). Before 20:30: build FIX-092 from its resume file (story/FIX-092 from story/FIX-082; design in its receipt); then 083 to 090 by their resume files (take the one before in, then as analysis_data/fix082/after.sh does), 091, 024, 021, 026, 023, 022, SA-028. From 18:00: FIX-070-W1, FIX-071-W1. PAPER-3: 27 Dec 07:30.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "PR-025-W1", "story": "PR-025", "due_ist": "after the discovery run of Sat 2 Jan 2027; first look Sun 3 Jan 2027, read Mon 11 Jan 2027, deadline Sun 31 Jan 2027", "status": "pending", "check": "Read-only, counts only: data/discovery/second_runs.jsonl through second_run.summarise(second_run.load()), and each discovery run's length. First look: under 15 compared after the first run, set second_run_days to 21 before 16 Jan. Pass: 30 or more pairs, the finding (needed or not needed) and its dates recorded, and no discovery run over 140 minutes. Then put discovery_weekly in scripts/ci/push_window.py back to 120, with the runbook's and CLAUDE.md's Saturday window. Fail: no rows, or a second answer that reached the shelf or a buy: a FIX card.", "trigger": "The first continue after 3 Jan 2027, and again from 11 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/PR-025-implementation.md (a 'Production' section) and STATE/HANDOFF"},
@@ -7043,11 +7043,11 @@
       "points": 3,
       "priority": "P1",
       "scope": "planned",
-      "status": "todo",
+      "status": "in_progress",
       "origin": "Read in production while finishing FIX-081 (autopilot 1226-1514-p8, 26 Dec 2026); widened after FIX-082's read of all 23 such filings (autopilot 1226-1528-p9). Before FIX-083: it goes live with FIX-082.",
       "depends_on": [],
       "review_lane": "decision path: what is sold; fresh-session review",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-092.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
@@ -7538,6 +7538,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-26", "event": "Autopilot 1226-1614-p10 (Opus 5.6): FIX-092 measured and designed, no code yet (context budget). Two real sales rested on an announcement alone (EMCURE 7 Dec, MOTILALOFS 16 Dec). 76,706 NSE filings read: their text rarely says who, how much or whether a rating was cut. The rule: 2 of the 23 filings still sell. Build sheet in the receipt."},
     {"date": "2026-12-26", "event": "Autopilot 1226-1528-p9 (Opus 5.6): B-377 fixed in agent-harness (46b4c7c): a records commit that only closes a watch no longer holds the push. FIX-082 took FIX-081 (with FIX-075 to 080 and main) in, now 7eeb8688; no product line changed, one test added. Tests, proof and guards pass; suite and fresh review owed. All 23 high negative NSE filings read: most state no size, so FIX-092 is widened and goes next."},
     {"date": "2026-12-26", "event": "Autopilot 1226-1514-p8 (Opus 5.6): FIX-081 took FIX-080 (with FIX-075 to 079 and main) in, now b57e236c; no product line changed. A share transfer inside a promoter group is neutral, not a promoter sale. Tests, proof and guards pass; suite and fresh review owed. SA-041-W1 read and passed. Cards filed: FIX-091 (B-369, B-370), FIX-092 (an announced small sale reads as high negative)."},
     {"date": "2026-12-26", "event": "Autopilot 1226-1501-p7 (Opus 5.6): FIX-080 took FIX-079 (with FIX-075 to 078 and main) in, now fbaf6656. A close only Yahoo has is kept only when NSE lists no bonus or split after it; a fund or small-company stock, which NSE's whole-market list never holds, is now asked for by itself first. Tests, proof and guards pass; suite and fresh review owed. Filed: B-381."},

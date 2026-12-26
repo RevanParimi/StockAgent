@@ -7,6 +7,27 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 26 Dec 2026 (PR-025 step 1 accepted)
+
+- **PR-025 step 1** on `story/PR-025` (`b9b39b48`; [resume](evidence/PR-025-resume.md)): `main` in, proof, guards, Opus
+  check pass; suite running from 26 Dec 01:16. **Next:** `suite result`, merge. Live before 2 Jan.
+- **The push of 26 Dec 01:12 was held** (`FIX-069` unproven, a records commit): test added, all prove now (B-377).
+
+## Moved 26 Dec 2026 (FIX-074 accepted; FIX-073's entry made shorter)
+
+- **FIX-073 accepted** (25 Dec, [review](evidence/FIX-073-review.md)), merged as `c29acd64`: a TRIM sells once for one reason. Goes out with
+  the next push. Watch `FIX-073-W1`. Its suite peaked at 2,387 MB of the guard's 2,400: a stop there is not the story's fault.
+- **FIX-074** (`e946b387`; suite passed, review it next; its resume file FIX-074-resume.md went with its acceptance).
+
+## Moved 25 Dec 2026, night, to make room (HARNESS-34 was accepted on 24 Dec)
+
+- **HARNESS-34 done** (24 Dec, light; [receipt](evidence/HARNESS-34.md)): main is pushed when no job runs or is due in
+  40 minutes (`scripts/ci/push_window.py`). The runner uses it since 24 Dec 22:25. Watch
+  `HARNESS-34-W1`.
+
+- **HARNESS-31 is in** (24 Dec; [receipt](evidence/HARNESS-31.md)): `autopilot.sh suite start|result` tests a commit in a
+  clean copy. The runner has this code since 24 Dec 22:25, so a suite may start at night too; `suite status` before a test.
+
 ## Moved 25 Dec 2026, evening, to make room (PR-032 was accepted on 24 Dec)
 
 - **PR-032 done: industry lenses on in the code** (24 Dec 23:19, light; [receipt](evidence/PR-032-implementation.md), "Switched on"),

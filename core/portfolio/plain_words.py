@@ -280,7 +280,12 @@ def switch_in_why(origin: str, *, cheaper_than_planned: bool = False) -> str:
 # the money around it.
 _SKIP_PLAIN = (
     (r"^identity:", "we could not confirm that its price was its own"),
+    # FIX-083, before "no close": why a day has no regime may name a close.
+    (r"^market regime MACRO_CRISIS", "the market's condition called for holding cash"),
+    (r"^(?:no )?market regime ", "we could not read the market's condition for the day"),
     (r"surveillance report", "the exchange's watch list did not clear it"),
+    (r"planned price range cannot", "we could not check whether a share split or bonus had "
+     "changed its price"),
     (r"above entry band", "its price was above the range we planned to pay"),
     (r"entry band", "it had no planned price range on record, so it needs fresh research"),
     (r"invalidation", "its price had fallen to where its research would no longer hold"),
@@ -400,8 +405,9 @@ def regime_unavailable_plain(sentence: str) -> str:
 
 
 # The order notes are told in, when a holding has several.
-NOTE_ORDER = ("IDENTITY", "WAIT_FOR_LTCG", "REGIME_UNAVAILABLE", "DATA_GATE",
-              "ADD_NEEDS_BUY", "ENVELOPE_AFTER_CLOSE", "EARNINGS_GAP_PROTECTION", "POSITION_LARGE",
+NOTE_ORDER = ("IDENTITY", "ACTIONS_UNREAD", "ALREADY_TRIMMED", "WAIT_FOR_LTCG",
+              "REGIME_UNAVAILABLE", "DATA_GATE", "ADD_NEEDS_BUY", "ENVELOPE_AFTER_CLOSE",
+              "FORECAST_BASIS", "EARNINGS_GAP_PROTECTION", "POSITION_LARGE",
               "SECTOR_CONCENTRATION_HIGH")
 
 
@@ -409,7 +415,7 @@ def note_sentence(code: str, facts: dict) -> str:
     """One annotation on a holding as one plain sentence, "" for one we do not
     tell. `facts`: manual (a portfolio with no cash on record, SA-050 R4: it
     is told its weight among its holdings, and nothing about buying),
-    position_cap, sector_cap, regime_unavailable."""
+    position_cap, sector_cap, regime_unavailable, trimmed_on."""
     manual = bool(facts.get("manual"))
     pos, sec = facts.get("position_cap"), facts.get("sector_cap")
     cap = f"{pos:g}%" if pos else "our limit"
@@ -423,6 +429,10 @@ def note_sentence(code: str, facts: dict) -> str:
             return f"Its sector is over {sector_cap} of your holdings."
         return (f"Its sector is over {sector_cap} of your whole portfolio, so no more of "
                 "that sector will be bought.")
+    if code == "ALREADY_TRIMMED":         # FIX-073
+        on = f" on {day(facts['trimmed_on'])}" if facts.get("trimmed_on") else ""
+        return (f"We already sold part of it{on}, and that reason has not gone away since, "
+                "so no more is sold for it.")
     if code == "WAIT_FOR_LTCG":
         return ("We would normally take some profit now, but waiting a little longer means "
                 "the gain is taxed at the lower long-term rate.")
@@ -439,12 +449,19 @@ def note_sentence(code: str, facts: dict) -> str:
     if code == "ENVELOPE_AFTER_CLOSE":
         return ("No more was bought: only a price forecast made after the review day's "
                 "close would have supported it.")
+    if code == "FORECAST_BASIS":
+        return ("Our price forecast was not used: the company's shares changed after it was "
+                "made, in a way that cannot be converted, so it waits for the next forecast.")
     if code == "DATA_GATE":
         return ("No buying or switching was allowed because the price or forecast behind "
                 "it could not be checked.")
     if code == "IDENTITY":
         return ("Nothing will be done with it for now, because its market price cannot be "
                 "confirmed as this holding's own: its listing changed or is unclear.")
+    if code == "ACTIONS_UNREAD":
+        return ("We could not confirm whether the company gave bonus shares or split its "
+                "shares since the purchase. Until we can, a fall in the price may be no "
+                "loss, so nothing is done with it.")
     return ""
 
 
@@ -489,6 +506,10 @@ def holding_parts(symbol: str, verdict: str, *, triggers=(), notes=(),
         return parts(f"We kept {symbol} unchanged.", note_sentence("IDENTITY", facts),
                      "The review acts again once the price is confirmed as this holding's.",
                      "It needs to be sorted out by hand first.")
+    if "ACTIONS_UNREAD" in (notes or []):
+        return parts(f"We kept {symbol} unchanged.", note_sentence("ACTIONS_UNREAD", facts),
+                     "Our selling rules act on it again once that is confirmed.",
+                     "The next review asks the exchange again.")
     nxt = TRADE_NEXT if facts.get("autopilot") else YOUR_CALL_NEXT
     if verdict in ("EXIT", "SWITCH"):
         did = (f"The review says to sell {symbol} and move the money into {switch_to}."
@@ -522,6 +543,8 @@ def holding_parts(symbol: str, verdict: str, *, triggers=(), notes=(),
         elif "WAIT_FOR_LTCG" in (notes or []):
             # A profit-taking rule did fire; the tax note below says why it waits.
             body = "a reason to take some profit has appeared"
+        elif "ALREADY_TRIMMED" in (notes or []):
+            body = "the reason we took some profit is still there"
         else:
             body = "none of our selling rules has been met"
             if stop and facts.get("close") and facts["close"] > stop:

@@ -625,3 +625,43 @@ the row holds (`noOfShareSale`, `noOfShareAcq`). **Trigger:** the next change to
 the purchase, not the words: the advice is a SWITCH, and the autopilot sells and keeps the cash. An account without the autopilot reads
 "sell X and move the money into Y" on a MACRO_CRISIS day, while its ADD is held for the same reason. Both of production's books run the
 autopilot, so nobody sees it today. **Trigger:** the first account that holds stocks with the autopilot off.
+
+**B-372 · low · portfolio · 25 Dec 2026 (FIX-085, by reading the code): a stock added by hand can be held under another key than its reviews
+use.** Add holding and the import file a stock under the sector typed, or the registry's for a blank; its daily review runs under the
+managed list's key, which `promote_symbol` leaves as it is for a stock already managed. A stock managed as `defence` that the registry does
+not know, added with the sector left blank, is held as `generic`: its forecasts are in another folder, so only the price rules can sell it,
+and the sector cap does not count it with defence. A bought idea already asks the managed list first (`candidates.holding_sector`).
+Production: 0 of the 34 managed holdings differ, and nothing was ever added by hand. **Fix:** ask the managed list first in both routes.
+**Trigger:** the first `manual add` or `csv import` row in a ledger, or members adding holdings.
+
+**B-373 · low · portfolio · 25 Dec 2026 (FIX-086, by reading the code): a hand sale with no price at all is booked at the average cost.** When
+Yahoo and NSE both fail, or anything else in the price path does, `delete_holding` logs a warning and sells at cost. A stock bought at ₹800
+and worth ₹900 is sold at ₹800, for good, and the screen does not say so; FIX-086 refuses the same sale when only an older price is found.
+The autopilot never does this: with no close it leaves the holding alone. Production: one hand sale in all, at a real close.
+**Fix:** refuse it too, with an own way out for a stock that will never have a price again (delisted). **Trigger:** the first
+`sell price failed` line from `portfolio_api` in the logs, or members removing holdings.
+
+**B-374 · low · portfolio · 25 Dec 2026 (FIX-087, by reading the code): a dividend whose amount NSE corrects is credited twice.** The sync
+tells dividends apart by ex-date and amount. If a row of Rs 5 is credited and then reads Rs 6, the holding gets both, ₹11 a share for ₹6;
+the right step is the difference, up or down. Not observed: 4,332 stock-days in two or more saved reads have the same words and amounts.
+**Trigger:** a holding with a credited dividend whose amount NSE no longer lists for that ex-date.
+
+**B-376 · low · portfolio · 25 Dec 2026 (FIX-090, by reading the code): two rare old purchases are still counted at too few shares.**
+(1) A bonus the sync reads only after the purchase's first valuation (NSE's list failed that day, or the stock was added while the 16:30
+run was under way): 100 shares count as ₹50,000 in, the next day's 200 as a ₹50,000 gain. (2) Once FIX-077 is in, shares bought before a
+bonus and added to a holding bought after it: FIX-090 spreads the new shares over the whole holding, so 100 of 200 read 150, not 200.
+Production: no holding was ever added by hand. **Fix:** let the sync say which purchase a late bonus reached (FIX-077's `lots`).
+**Trigger:** the first `manual add` or `csv import` row in a ledger.
+
+**B-377 · low · tooling (agent-harness `autopilot/proof.py`) · 26 Dec 2026 (the push of 26 Dec 01:12): a records commit that
+names a fix holds every push.** "records: FIX-069 closed" removed a closed watch from `config/milestones.yaml`; the gate reads
+any subject with `FIX-n` near its start as a fix, and for a fix the dated registers count as product files. All 69 waiting
+commits, three money fixes among them, waited. **Fix:** a commit whose only product files are the dated registers is records,
+not a fix (with its test in `tests/test_proof.py`). **Trigger:** the next such hold.
+
+**B-378 · low · discovery (PR-025, its second Opus check, 26 Dec 2026): the repeat measurement's small gaps.** (1) No test
+asserts that `repeat_analysis` calls none of `log_analysis`, `log_run_summary`, `record_analysis_failure`. (2) An answer
+counts as unread by its thesis alone (`signal_aggregator.py`). (3) `run_cost.py` lists a repeat's first request as sent
+again, and a retry loses the `measure:second_run` label. (4) TECHNICAL_DESIGN and M6 list the row's fields without
+`data_gate`. **Fix:** as listed. **Trigger:** failed rows with `ValueError` in `second_runs.jsonl`, or the story's step 2.
+

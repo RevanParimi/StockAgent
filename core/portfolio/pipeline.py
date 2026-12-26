@@ -19,8 +19,9 @@ from services.data.verdict_store import VerdictStore  # plane boundary (Atlas C2
 from backend.shared.pipeline import decision_gate as dg
 from core.portfolio.advisor import analysed_elsewhere, build_signals, data_gate_blocks, decide
 from core.portfolio import exit_shadow, explain
-from core.portfolio.corp_actions import sync_corp_actions
+from core.portfolio.corp_actions import positions_unread, sync_corp_actions
 from core.portfolio.digest import build_digest, keep_day_record
+from core.portfolio.entry_basis import EntryBands
 from core.portfolio.identity_reconcile import holding_identity_issue, symbol_identity_issue
 from core.portfolio.narrator import narrate
 from core.portfolio import books, deployment, guest_reads, loss_limit, parking, sizing
@@ -64,7 +65,7 @@ def capture_switch_evaluations(rec, signals, shelf_ideas, sector_weights,
     if not _switch_eval_enabled():
         return []
     from backend.shared.schemas.portfolio import SwitchEvaluation
-    from core.portfolio.advisor import evaluate_switch_candidates
+    from core.portfolio.advisor import evaluate_switch_candidates, switch_base
     _best, rows = evaluate_switch_candidates(
         signals, shelf_ideas, sector_weights, held_symbols,
         _switch_eval_max_candidates(), blocked=blocked)
@@ -77,6 +78,7 @@ def capture_switch_evaluations(rec, signals, shelf_ideas, sector_weights,
             date=on.isoformat(), user_id=user_id,
             origin=signals.symbol, origin_close=signals.close,
             origin_sector=signals.sector, origin_confidence=signals.confidence,
+            origin_score=switch_base(signals),
             origin_verdict=rec.verdict, candidate=r["candidate"],
             candidate_close=float(close),
             candidate_sector=r["candidate_sector"],
@@ -204,6 +206,7 @@ def run_post_review_pipeline(review_date: date, guests: bool = False) -> dict:
     holdings_due = 0                   # holdings the run was due to advise
     not_advised: list[dict] = []       # one {"symbol", "why"} per holding not advised
     steps_failed = {"autopilot": 0, "value_point": 0}   # users whose step raised
+    actions_unread: list[dict] = []    # FIX-075: one {"symbol", "why"} per position left alone
     # PR-009: which exit rule acts, and whether both are recorded.
     exit_mode = exit_shadow.exit_rule_mode()
     exit_rule = exit_shadow.acting_rule(exit_mode)
@@ -216,6 +219,11 @@ def run_post_review_pipeline(review_date: date, guests: bool = False) -> dict:
             from core.portfolio import autopilot
             report_held.append(autopilot.surveillance_report(review_date))
         return report_held[0]
+
+    # FIX-084: each buy candidate's price line in the review session's rupees,
+    # from NSE's list for the whole market, read at most once a run and before
+    # any user's lock (again only for a portfolio whose idea was dived earlier).
+    bands = EntryBands(review_date)
 
     # FIX-041: each held symbol's free-float market cap, read once a run (a
     # symbol two users hold is read once), sets its stop's bucket in the
@@ -234,17 +242,22 @@ def run_post_review_pipeline(review_date: date, guests: bool = False) -> dict:
         store = PortfolioStore(user_id=user_id)
         # Step 1 — corp-action sync BEFORE any advisor rule (invariant).
         # PR-009: what NSE listed per symbol, for the invalidation level's basis.
+        # FIX-075: a position whose list nobody could read is left alone today.
         corp_records: dict = {}
+        synced, sync_failure = None, ""
         try:
             synced = sync_corp_actions(store, review_date)
             if isinstance(synced, dict) and isinstance(synced.get("records"), dict):
                 corp_records = synced["records"]
         except Exception as exc:
-            logger.warning("[portfolio_pipeline] corp-action sync failed for %s: %s",
-                           user_id, exc)
+            sync_failure = f"the corporate-action sync failed ({type(exc).__name__})"
+            logger.warning("[portfolio_pipeline] corp-action sync failed for %s, no position "
+                           "is traded: %s", user_id, exc)
         # FIX-038: the trailing stop's peak starts after any change of basis NSE lists.
         corp_by_symbol = {str(k).strip().upper(): v for k, v in corp_records.items()}
         portfolio = store.load()
+        unread = positions_unread(portfolio, synced, sync_failure)
+        actions_unread += [{"symbol": s, "why": why} for s, why in unread.items()]
         # SA-049: a portfolio that deploys idle cash runs with no holdings too,
         # and (FLOOR-1) so does one that parks it in the index or holds units.
         deploying = deployment.active(portfolio)
@@ -352,7 +365,7 @@ def run_post_review_pipeline(review_date: date, guests: bool = False) -> dict:
                       if settings.ADVISOR_CASE_WRITE else None)
         evidence_reader = (exit_shadow.EvidenceReader(
             all_ideas, corp_actions=corp_records, cases=case_store, event_store=reads,
-            score_records=reads.records if reads else None)
+            score_records=reads.records if reads else None, actions_unread=unread)
             if exit_mode != "legacy" else None)
         shadow_rows: list = []
         # PR-007: what the run knew of each holding before it traded, for the
@@ -376,10 +389,12 @@ def run_post_review_pipeline(review_date: date, guests: bool = False) -> dict:
                     logger.warning("[portfolio_pipeline] %s: switch destination %s unread, "
                                    "its buy counted as refused: %s", user_id, destination, exc)
                     quote, session, issue = None, review_date, ""
+                bands.read(shelf_ideas)
                 buy_legs[destination] = exit_shadow.switch_buy_lands(
                     quote, session, shelf_index.get(destination), identity_issue=issue,
                     enforcing=dg.enforcing(),
-                    surveillance_issue=sizing.surveillance_issue(destination, surveillance()))
+                    surveillance_issue=sizing.surveillance_issue(destination, surveillance()),
+                    regime_issue=deployment.switch_closed(review_date), bands=bands)
             return buy_legs[destination]
         for holding in portfolio.holdings:
             if holding.symbol not in quotes:
@@ -410,6 +425,8 @@ def run_post_review_pipeline(review_date: date, guests: bool = False) -> dict:
                 # SA-008: is this close the holding's own price basis?
                 signals.identity_issue = holding_identity_issue(holding, review_date)
                 signals.bought_on_other = misfiled.get(holding.symbol, "")
+                # FIX-075: does the stored quantity and cost belong to this close?
+                signals.actions_unread = unread.get(holding.symbol.strip().upper(), "")
                 # FIX-055: a top-up needs the latest analysis's BUY. If the
                 # check cannot even load, the signals' default holds the
                 # top-up and the holding's sale rules still run.
@@ -421,6 +438,12 @@ def run_post_review_pipeline(review_date: date, guests: bool = False) -> dict:
                 except Exception as exc:
                     logger.warning("[portfolio_pipeline] top-up check failed for %s, no "
                                    "top-up (non-fatal): %s", holding.symbol, exc)
+                # FIX-074: the holding's own score, which a SWITCH compares.
+                signals.analysis_score, no_score = exit_shadow.holding_score(
+                    holding.symbol, review_date, reads.records if reads else None)
+                if no_score:
+                    logger.info("[portfolio_pipeline] %s: no score of its own for a "
+                                "switch: %s", holding.symbol, no_score)
                 evidence = None
                 if evidence_reader is not None:
                     try:
@@ -473,7 +496,8 @@ def run_post_review_pipeline(review_date: date, guests: bool = False) -> dict:
                 try:                      # PR-007: last, so it can cost only words
                     contexts[holding.symbol] = explain.Context(
                         holding=holding.model_copy(deep=True), rec=rec, signals=signals,
-                        evidence=evidence.model_dump() if evidence is not None else None)
+                        evidence=evidence.model_dump() if evidence is not None else None,
+                        actions=corp_by_symbol.get(holding.symbol.strip().upper()))
                 except Exception as exc:
                     logger.warning("[portfolio_pipeline] no context for %s's plain words "
                                    "(non-fatal): %s", holding.symbol, exc)
@@ -511,6 +535,8 @@ def run_post_review_pipeline(review_date: date, guests: bool = False) -> dict:
             if deploying or parking.involved(portfolio) or any(
                     a.verdict in ("SWITCH", "ADD") for a in advice):
                 surveillance()                    # SA-049: read before the lock
+            if deploying or any(a.verdict == "SWITCH" for a in advice):
+                bands.read(shelf_ideas)           # FIX-084: so is this
             txns = autopilot.execute_advice(
                 store, portfolio, advice, closes, review_date,
                 sector_lookup=shelf_sectors,
@@ -518,7 +544,9 @@ def run_post_review_pipeline(review_date: date, guests: bool = False) -> dict:
                 candidate_quotes=candidate_quotes,
                 surveillance=surveillance,
                 report=run_report,
-                cases={"ideas": [*all_ideas, *shelf_index.values()]})
+                cases={"ideas": [*all_ideas, *shelf_index.values()]},
+                actions_unread=unread,
+                bands=bands)
             if txns:
                 portfolio = store.load()          # digest sees post-trade state
                 logger.info("[portfolio_pipeline] autopilot executed %d trade(s) for %s",
@@ -704,11 +732,12 @@ def run_post_review_pipeline(review_date: date, guests: bool = False) -> dict:
                 )
                 for t in txns
             )
-            # SWITCH sold but the buy leg didn't land (unpriceable candidate,
-            # above its entry band, a cap, or dedupe) — the user gets a SELL
-            # alert and otherwise silence, which reads as a position vanishing
-            # into cash with no explanation (spec §4). SA-050: the SELL's note
-            # carries the executor's reason; the alert repeats it. A buy leg is
+            # SWITCH sold but the buy leg didn't land (a crisis or no market
+            # regime, unpriceable candidate, above its entry band, a cap, or
+            # dedupe) — the user gets a SELL alert and otherwise silence, which
+            # reads as a position vanishing into cash with no explanation
+            # (spec §4). SA-050: the SELL's note carries the executor's reason;
+            # the alert repeats it. A buy leg is
             # matched to its own SELL by the advice they share, so a second
             # switch into the same stock, or an idle-cash buy of it, never
             # stands in for a skipped leg (SA-050 review R2).
@@ -751,10 +780,12 @@ def run_post_review_pipeline(review_date: date, guests: bool = False) -> dict:
             logger.warning("[portfolio_pipeline] delivery failed (non-fatal): %s", exc)
 
     logger.log(
-        logging.WARNING if (not_advised or any(steps_failed.values())) else logging.INFO,
+        logging.WARNING if (not_advised or actions_unread or any(steps_failed.values()))
+        else logging.INFO,
         "[portfolio_pipeline] complete — users=%d advice=%d of %d holdings, not advised %d, "
+        "corporate actions unread for %d, "
         "autopilot failed for %d user(s), value point for %d; escalations=%s",
-        len(users), total_advice, holdings_due, len(not_advised),
+        len(users), total_advice, holdings_due, len(not_advised), len(actions_unread),
         steps_failed["autopilot"], steps_failed["value_point"], escalations,
     )
     return {
@@ -764,5 +795,6 @@ def run_post_review_pipeline(review_date: date, guests: bool = False) -> dict:
         "escalations": escalations,
         "holdings": holdings_due,
         "not_advised": not_advised,
+        "actions_unread": actions_unread,
         "steps_failed": steps_failed,
     }

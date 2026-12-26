@@ -90,8 +90,9 @@ def test_the_same_row_listed_twice_is_one_dividend(world):
     [[FINAL], [SPECIAL, FINAL + REVISED]],
     [[FINAL, SPECIAL], [FINAL + REVISED, SPECIAL + REVISED]],
     [[FINAL, SPECIAL], [FINAL + REVISED]],
+    [[FINAL], [FINAL + REVISED], [FINAL + REVISED, SPECIAL]],
 ], ids=["together", "one after the other", "the first reworded meanwhile", "both reworded",
-        "one left"])
+        "one left", "the first reworded before"])
 def test_a_final_and_a_special_of_the_same_amount_are_two(world, lists):
     assert _credited(world, lists) == (10.0, 2)
 

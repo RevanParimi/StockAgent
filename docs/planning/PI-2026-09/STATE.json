@@ -10,9 +10,10 @@
   },
   "active_task": "FIX-079",
   "next_task": "FIX-079",
-  "next_phase": "NOW: when `suite result 0adb5c06` exits 0 (due about 01:50; in the background, wait for it): merge FIX-078 and record it (its resume file). FIX-079's fresh review was cut off with no verdict: read `git diff 0adb5c06...story/FIX-079` again (leads: evidence/FIX-079-review.md), main into 079, own tests, proof, guards, suite. The same in turn for 080, 081, 082, 092, 083 to 087; 088 suite only (HANDOFF). Then 089, 090, 093 (by 2 Jan 12:30), 091, 024, 021, 026, 023, 022, SA-028. c7cda08: CI, deploy unread. PAPER-3: 27 Dec 07:30.",
+  "next_phase": "FIX-078 is on main. FIX-079's fresh review was cut off with no verdict: read `git diff 0adb5c06...story/FIX-079` again (leads: evidence/FIX-079-review.md), main into 079, own tests, proof, guards, suite. The same in turn for 080, 081, 082, 092, 083 to 087; 088 suite only (HANDOFF). Then 089, 090, 093 (by 2 Jan 12:30), 091, 024, 021, 026, 023, 022, SA-028. c7cda08: CI, deploy unread. PAPER-3: 27 Dec 07:30.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
+    {"id": "FIX-078-W1", "story": "FIX-078", "due_ist": "after the deploy carrying 6be0284f; first look Fri 15 Jan 2027, deadline Wed 31 Mar 2027", "status": "pending", "check": "Read-only, counts only: the decision gate's rows at stage price_basis, the advice rows with FORECAST_BASIS, and the feedback entries of stocks with a bonus or split since their forecast. Pass: every such entry's predicted close is the stored one divided by the ratio; each gated day names a change in NSE's list or an NSE that did not answer; under 5% of review-days are gated for an unread list. No bonus or split by the deadline: close on the tests. Fail: a FIX card.", "trigger": "The first continue after 15 Jan 2027, or earlier at the first bonus or split of a stock with a forecast.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-078-review.md (Production verification) and STATE/HANDOFF"},
     {"id": "FIX-077-W1", "story": "FIX-077", "due_ist": "after the deploy carrying 39d82a4d; first look Fri 15 Jan 2027, deadline Wed 31 Mar 2027", "status": "pending", "check": "Read-only, counts only: each book's holdings and index units, its transactions since the deploy, and NSE's stored list. Pass: every purchase since the deploy into a position already held, on another day than its buy date, is in lots under its own day (less what was sold since), no lots add up to more than adj_qty, and each bonus, split or dividend ex since the deploy on a position bought on several days gave the shares or rupees worked by hand from the ledger's purchases. No such action by the deadline: close on the lots and the tests. Also count a bonus or split applied after its ex-date (B-384) and any manual or CSV row with an older day (B-364). Fail: a FIX card.", "trigger": "The first continue after 15 Jan 2027, or earlier at the first bonus or split of such a position.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-077-review.md (Production verification) and STATE/HANDOFF"},
     {"id": "FIX-076-W1", "story": "FIX-076", "due_ist": "after the deploy carrying 5e9646a8; first look Thu 21 Jan 2027, again Fri 29 Jan 2027, deadline Sun 28 Feb 2027", "status": "pending", "check": "Read-only, counts only: the advice, alert, shelf and switch grades of each book since 25 Dec 2026 against NSE's stored list (probe_rows.py's count: any bonus, split or demerger ex between a grade's two days). Pass: KMEW's 60-session grade (20 Jan) names x5 in basis and TECHM's (28 Jan) x2; every other row across a bonus or split names its ratio, none lies across a demerger; the log's no_basis counts are explained. A wrong grade written between 25 Dec and the deploy joins WRONG_GRADES by a FIX card. Also: count exit_shadow rows whose price_bar_date is two sessions or more before their date (B-383; 0 of 717 on 26 Dec). Fail: a FIX card.", "trigger": "The first continue after 21 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-076-review.md (Production verification) and STATE/HANDOFF"},
     {"id": "FIX-075-W1", "story": "FIX-075", "due_ist": "after the deploy carrying 6592f2c6; first look Fri 15 Jan 2027, deadline Wed 31 Mar 2027", "status": "pending", "check": "Read-only, counts only: the advice rows and transactions of each book since the deploy, and the review job's records. Pass: every row with the note ACTIONS_UNREAD is HOLD, gives its reason in actions_unread and has no sale of that stock that day, the day's review reads partial, and the stock's next row on a day NSE answered carries no such note; no row has it on a day a list answered for the stock. No such row by the deadline: close on the tests. Over 5% of holding-days unread: name why (B-310). Fail: a FIX card.", "trigger": "The first continue after 15 Jan 2027, or earlier at the first ACTIONS_UNREAD.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-075-review.md (Production verification) and STATE/HANDOFF"},
@@ -6747,17 +6748,16 @@
       "points": 3,
       "priority": "P1",
       "scope": "planned",
-      "status": "in_progress",
-      "waits_for_run": {"done_file": "/home/coder/project/autopilot/runs/suite/0adb5c0687f3860dac71aac2ede03f9baa787e5f.done", "look_at": "2026-12-27 02:50"},
+      "status": "done",
       "origin": "B-314 finding 11; the owner's inbox, 25 Dec 2026 (autopilot 1225-1152-p1).",
       "depends_on": [],
       "review_lane": "decision path: what is sold and topped up; fresh-session review",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-078.md",
       "review_receipt": "docs/planning/PI-2026-09/evidence/FIX-078-review.md",
-      "reviewed_revision": null,
+      "reviewed_revision": "0adb5c06 (story/FIX-078), merged as 6be0284f",
       "production_verification": {
-        "status": "not_started",
-        "evidence": null
+        "status": "pending_deployment",
+        "evidence": "Watch FIX-078-W1, after the push and deploy that carry 6be0284f."
       },
       "blocked_reason": null
     },
@@ -7558,6 +7558,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-27", "event": "Autopilot 1227-0113-p26 (Opus 5.6): FIX-078 accepted: the full suite passed on 0adb5c06 (11,819 and 62), merged as 6be0284f. Watch FIX-078-W1. c7cda08 (FIX-075 to 077): CI green, live since 27 Dec."},
     {"date": "2026-12-27", "event": "Autopilot 1227-0021-p24 (Opus 5.6): FIX-078's fresh review ended: accepted at 0adb5c06 if the full suite passes on it (started 01:05). 37 of 37 planted faults caught; proven; one low finding added to B-366."},
     {"date": "2026-12-27", "event": "Autopilot 1227-0107-p25 (Opus 5.6): FIX-079's fresh review read the code and its tests, found no fault that blocks it, ran nothing (FIX-078's suite held the box) and stopped at the context budget with no verdict. Six leads: evidence/FIX-079-review.md."},
     {"date": "2026-12-26", "event": "Autopilot 1226-1937-p18 (Opus 5.6): FIX-087's checks passed (580d7737) with FIX-075 to 086 and 092 taken in; suite and review owed, after FIX-086's."},

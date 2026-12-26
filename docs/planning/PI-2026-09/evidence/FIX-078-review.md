@@ -1,7 +1,7 @@
 # FIX-078: fresh-session review
 
-**Verdict: accepted at `0adb5c06`, on one condition: the full suite passes on that commit** (started in its clean copy at the end of this phase; 01:05 IST).
-Until then the story stays `in_progress` and `main` does not hold it. One low finding, added to B-366. Reviewed by autopilot `1227-0021-p24` (Opus 5.6
+**Verdict: accepted at `0adb5c06`.** The one condition was met: the full suite passed on that commit in its clean copy (11,819 and 62; autopilot `1227-0113-p26` read the result
+and merged it into `main` as `6be0284f`). One low finding, added to B-366. Reviewed by autopilot `1227-0021-p24` (Opus 5.6
 at xhigh, 27 Dec 2026, from 00:21 IST), a **fresh session** that built none of it. An earlier fresh review (`1227-0016-p23`) was cut off before its
 verdict; its five leads are answered below, and the diff was read again from the start. Lane: decision path (what is sold and topped up).
 

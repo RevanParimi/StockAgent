@@ -208,7 +208,7 @@ def test_a_news_article_is_a_watch_item_in_the_row_and_never_a_reason():
     # The same article filed with NSE sells; with both, only the filing is a reason.
     both = xs.exit_evidence(holding, D, events=[news, filed])
     assert case_broken_reasons(both, 500.0) == [
-        "negative results event of 2026-10-22: Quarterly profit fell 40% on a large write-off."]
+        "negative results event of 2026-10-22: The statutory auditor resigned over a large write-off."]
     assert [e["id"] for e in both.watch_events] == [news.id]
 
 

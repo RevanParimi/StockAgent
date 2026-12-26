@@ -12,12 +12,13 @@ or an LLM: both stores live under tmp_path and the price and benchmark legs
 are stubs.
 """
 import json
-from datetime import date
+from datetime import date, timedelta
 
 import pytest
 
 from backend.shared.schemas.audit import AuditOutcome
 from core.audit.outcomes import grade_due, grade_ipo_lane
+from core.audit.price_basis import Close
 from core.audit.rules import is_ipo_correct
 from core.audit.store import AuditOutcomeStore
 from core.config import settings
@@ -119,6 +120,18 @@ def test_entry_close_is_the_issue_price_and_return_falls_out_of_it(tmp_path):
         assert r.return_pct == pytest.approx(
             (r.exit_close / ISSUE_PRICE - 1.0) * 100.0, abs=1e-4)
         assert r.excess_pct == pytest.approx(r.return_pct - r.bench_pct, abs=1e-4)
+
+
+def test_the_lane_reads_the_raw_close_as_the_ipo_history_does(tmp_path, action_list):
+    """FIX-076 converts the other lanes' closes, not these: a 1:1 bonus ten days after the listing
+    leaves this lane's curve on the raw close, like the history it is read against (B-363). Its
+    price reader now gives a close with its session, and the lane takes the number."""
+    action_list([("VARMORA", (LISTING + timedelta(days=10)).isoformat(), "Bonus 1:1")])
+    _seed_verdict(tmp_path)
+    _run(tmp_path, price_fn=lambda symbol, on: Close(110.0, on, "nse"))
+    rows = _rows(tmp_path)
+    assert {r.horizon_td for r in rows} == set(HORIZONS_TD)
+    assert {(r.exit_close, r.return_pct, r.basis) for r in rows} == {(110.0, 10.0, "")}
 
 
 def test_a_zero_or_absent_issue_price_is_never_graded_as_one(tmp_path):

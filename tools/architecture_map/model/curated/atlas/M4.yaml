@@ -72,7 +72,7 @@ chapters:
       steps:
         - {step: Find the row, text: "The review finds the forecast row for the session, in this month's forecast or last month's."}
         - {step: Actual close, text: "The close must be dated to that session. A stale price would fake a flat day, so the gate stops it when it enforces, as in production."}
-        - {step: Grade, text: "The error is measured against the predicted close, not against the day before. Direction is judged the same way."}
+        - {step: Grade, text: "The error is measured against the predicted close, not against the day before. Direction is judged the same way. After a bonus or split the forecast is first put into the new shares: ₹980 becomes ₹490 after a 1:1 bonus."}
         - {step: Why, text: "If the direction is right and the error under 0.5%, the review reuses the forecast's scores instead of re-running the analysis. Either way, a model is then asked why the day went as it did."}
         - {step: Learn and write, text: "It adds lessons, may revise the remaining rows or re-forecast, appends the day's entry and updates the dossier."}
       table:
@@ -341,7 +341,7 @@ asked:
     at: M4.5
     q: Who reads the sticky regime label?
     passages:
-      - {text: "The day's weight multipliers; the trigger that redraws a forecast when the label turns into a crisis; the advisor, which blocks ADD in risk off or crisis and sells on a crisis with a falling path; the deployment target; and the brief's wording.", source: "daily_review.py::run_daily_review · advisor.py::decide · deployment.py::target · delivery/brief.py::_read_regime · KT section 6"}
+      - {text: "The day's weight multipliers; the trigger that redraws a forecast when the label turns into a crisis; the advisor, which blocks ADD in risk off or crisis and sells on a crisis with a falling path; a SWITCH, which in a crisis sells and buys nothing; the deployment target; and the brief's wording.", source: "daily_review.py::run_daily_review · advisor.py::decide · deployment.py::switch_closed · deployment.py::target · delivery/brief.py::_read_regime · KT section 6"}
   - id: regime-older
     at: M4.5
     q: Can reviewing an old day change today's regime?

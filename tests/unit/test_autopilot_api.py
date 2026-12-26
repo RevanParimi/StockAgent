@@ -128,7 +128,7 @@ def test_manual_delete_sells_and_credits_cash(client, tmp_path, monkeypatch):
     _seed_store(tmp_path)
     monkeypatch.setattr(papi, "session_close",
                         lambda sym, d: (SessionClose(130.0, d, "agree"), d))
-    monkeypatch.setattr(papi.corp_actions, "known_rows", lambda held, on: ({}, ""))   # FIX-079
+    monkeypatch.setattr(papi.corp_actions, "known_rows", lambda held, on: ({}, {}))   # FIX-079
     monkeypatch.setattr(nse_calendar, "now_ist", lambda: FRIDAY_EVENING)
     r = client.delete("/portfolio/holdings/MARUTI")
     assert r.status_code == 200
@@ -188,7 +188,7 @@ def test_manual_delete_is_idempotent_and_atomic(client, tmp_path, monkeypatch):
     _seed_store(tmp_path)
     monkeypatch.setattr(papi, "session_close",
                         lambda sym, d: (SessionClose(120.0, d, "agree"), d))
-    monkeypatch.setattr(papi.corp_actions, "known_rows", lambda held, on: ({}, ""))   # FIX-079
+    monkeypatch.setattr(papi.corp_actions, "known_rows", lambda held, on: ({}, {}))   # FIX-079
     monkeypatch.setattr(nse_calendar, "now_ist", lambda: FRIDAY_EVENING)
     r1 = client.delete("/portfolio/holdings/MARUTI")
     assert r1.status_code == 200

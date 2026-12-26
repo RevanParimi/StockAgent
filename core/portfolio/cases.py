@@ -60,8 +60,9 @@ category a pillar watches, marks that pillar `challenged`, citing the event.
 A results event re-checks every pillar: negative, it challenges all of them;
 otherwise each records the day it was checked. Each event is read once. A
 challenged pillar is recorded beside the exit evidence, never a sale by
-itself: only an NSE filing or a rule-typed disclosure makes `case_broken`
-(advisor.CASE_EVENT_SOURCES), as before; a news article never does.
+itself: only a rule-typed disclosure, or an NSE filing whose own words name a
+thing to sell on (core/events/sale_kinds.py), makes `case_broken`; a news
+article never does.
 """
 from __future__ import annotations
 
@@ -781,14 +782,23 @@ def level_after_buy(case: InvestmentCase, holding, on: date, record=None
     """The case's invalidation price in the price basis of `on`'s close: its
     buy-day price divided by every bonus or split the holding's own record
     applied after the buy, never converted again from the dive. (0.0, "",
-    gap) when the case has no price, or when after the buy NSE lists a
-    basis change no ratio converts or a split or bonus it could not read,
-    the holding's record holds a demerger or relisting, or the registry puts
-    the buy day and `on` on two bases."""
-    from core.portfolio.exit_shadow import BASIS_KINDS, SHARE_COUNT_KINDS, registry_break
+    gap) when the case has no price, or when `price_after_buy` cannot tell."""
     price = case.invalidation.price
     if not price:
         return 0.0, "", f"the investment case has no invalidation price: {case.invalidation.gap}"
+    return price_after_buy(price, case, holding, on, record)
+
+
+def price_after_buy(price: float, case: InvestmentCase, holding, on: date, record=None
+                    ) -> tuple[float, str, str]:
+    """A `price` the case wrote in its buy day's rupees (its invalidation
+    price, its target), in the price basis of `on`'s close: (price, note, "")
+    or (0.0, "", gap) when after the buy NSE lists a basis change no ratio
+    converts or a split or bonus it could not read, the holding's record holds
+    a demerger or relisting, or the registry puts the buy day and `on` on two
+    bases. Example: a target of ₹1,200 is ₹600 after a 1:1 bonus the holding
+    applied."""
+    from core.portfolio.exit_shadow import BASIS_KINDS, SHARE_COUNT_KINDS, registry_break
     buy, last = case.opened_on, on.isoformat()
     unread = sorted(d for d in (record.unparsed if record is not None else ()) if buy < d <= last)
     if unread:

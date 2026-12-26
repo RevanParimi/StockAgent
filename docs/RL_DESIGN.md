@@ -429,21 +429,25 @@ was kept rather than established.
 month's envelope, else from the previous month's. No envelope returns
 `no_envelope`; no row (a holiday) returns `no_forecast_row`.
 
-**Input checks.** The row's provenance and the ticker's identity are checked
-next (section 6).
+**Input checks.** The row's provenance, the ticker's identity and the row's
+price basis are checked next (section 6). The row's prices are read in the
+session's shares: ₹980 is ₹490 after a 1:1 bonus. The stored envelope is not
+changed.
 
 **Step 2 — the close.** `_fetch_session_close` asks yfinance for the
 resolved instrument's symbol over a 7-day window, then its BSE listing, then
-the one-year price history, and cross-checks the result with NSE's official
-close (more than 1% apart, NSE wins). NSE's answer is kept for the day; an
+the one-year price history, none with dividends taken off, and cross-checks
+the result with NSE's official close. NSE's answer is kept for the day; an
 ask that brings no close is not, and is asked again by the next caller, at
 most twice a day for each ticker and date. The result names the date of the bar
-it came from. When that bar is not the session's (Yahoo a session behind, NSE
-unreadable, or no close at all), NSE's official close of the session is taken
-instead, from NSE's own answer for that session when it gave one, else from
-the session's bhavcopy once it is on disk (19:00 IST; the Saturday run syncs
-it first), labelled `nse`. No close returns `no_actual_data`; a close from an earlier bar
-fails the stale-close check (section 6). The ratio of the session's volume
+it came from. NSE's official close of the session is used whenever it is in
+hand: NSE's own answer for that session, else the session's bhavcopy once it is
+on disk (19:00 IST; the Saturday run syncs it first). Only without either does
+Yahoo's stand, and not when NSE lists a bonus, split or rights issue ex after
+it: Yahoo rewrites its past closes, so it may be in other shares than the
+session's (section 6, "Review input checks" in TECHNICAL_DESIGN). No close
+returns `no_actual_data`; a close from an earlier bar fails the stale-close
+check (section 6). The ratio of the session's volume
 to its 20-day average is computed for context, from the session's own
 complete bar (the history is asked through the review day); without one
 there is no ratio. The same history gives the thesis review's ATR.
@@ -560,7 +564,7 @@ list of what enforcement would have stopped.
 
 ## 6. Review input checks
 
-The review checks four inputs, in this order, before it writes anything that
+The review checks five inputs, in this order, before it writes anything that
 depends on them. Each failure is one row in `data/logs/decision_gate.jsonl`
 (consumer `daily_review`, or `paper_review`), with its stage, reason and the
 row's source run id:
@@ -569,6 +573,7 @@ row's source run id:
 |---|---|---|
 | `forecast_row` | The row's `data_gate` is actionable or degraded. | A row issued before stamps existed (`data_gate` empty): provenance unknown. |
 | `identity` | The ticker's identity on the session is resolved, and the row's price basis is the session's. | A row stamped on one basis, graded after a demerger started another. |
+| `price_basis` | A bonus or split since the forecast has a ratio that puts the row in the session's shares ([KT](TECHNICAL_DESIGN.md#the-forecast-in-the-sessions-shares)), and NSE's list for the stock could be read. | A rights issue went ex between the forecast and the session. |
 | `actual_close` | The close comes from the bar dated the session. | A suspended symbol: both providers return the previous day's close. |
 | `rerun` | The fresh re-run, when one happens, is actionable. | The re-run's technicals came back empty. |
 
@@ -1136,6 +1141,7 @@ bulk `deepseek/deepseek-v4-flash`. Production's values are not recorded here.
 | Conviction streak | `core/intelligence/rl/conviction/tracker.py` | Static | Section 12 |
 | Seasonal calendar and validator | `core/intelligence/seasonal/` | Static | Section 14 |
 | Monte Carlo paths, confidence decay | `rl/algorithms/price_interpolator.py` | Static | Section 4 |
+| `rows_on`, `listed_actions` | `rl/algorithms/forecast_basis.py` | Static | Section 6 |
 | `tag_events`, `apply_lesson_emphasis` | `schemas/feedback.py`, `rl/algorithms/lesson_emphasis.py` | Static | Section 23.3 |
 | `to_digest`, `open_guidance` | `src/backend/shared/schemas/dossier.py` | Static | Section 23.1 |
 | `FeedbackAgent.run` | `rl/agents/feedback_agent.py` | LLM, reasoning tier, temperature 0.3 | Degraded output on failure |

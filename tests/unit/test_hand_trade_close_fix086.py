@@ -107,7 +107,7 @@ def market(tmp_path, monkeypatch):
     monkeypatch.setattr(papi.settings, "CLOSE_VERIFY_TOLERANCE_PCT", 1.0, raising=False)
     monkeypatch.setattr(papi, "promote_symbol", lambda *a, **k: {"status": "test"})
     monkeypatch.setattr(papi, "demote_symbol", lambda *a, **k: False)
-    monkeypatch.setattr(papi.corp_actions, "known_rows", lambda held, on: ({}, ""))
+    monkeypatch.setattr(papi.corp_actions, "known_rows", lambda held, on: ({}, {}))
     monkeypatch.setattr(nse_calendar, "now_ist", lambda: m.now)
 
     class _Day(date):

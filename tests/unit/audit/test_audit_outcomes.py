@@ -102,7 +102,8 @@ def test_missing_ledger_returns_zeros(tmp_path):
         date(2026, 7, 15), "primary", store=store, bench=_FakeBench(),
         price_fn=lambda sym, d: 110.0, base_dir=str(tmp_path),
     )
-    assert result == {"graded": 0, "skipped_unpriceable": 0, "already_present": 0}
+    assert result == {"graded": 0, "skipped_unpriceable": 0, "already_present": 0,
+                      "no_basis": 0}
 
 
 def test_switch_records_the_candidate_excess(tmp_path):

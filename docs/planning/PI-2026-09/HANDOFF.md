@@ -1,9 +1,9 @@
-# Current handoff - 2026-12-26 (FIX-075 waits for its fresh review; then FIX-076)
+# Current handoff - 2026-12-26 (FIX-075: the review asks for changes; then FIX-076)
 
 ## Now
 
-- **Watch paths are on since 25 Dec 11:00** (`SA-037-W1` step 2; [read](evidence/SA-037-review.md)): after the next push
-  that holds code, `railway deployment list` must show its last commit deployed; if not, empty the paths and redeploy.
+- **Live: `1a59b52a`** (26 Dec 04:31, CI green), FIX-073, FIX-074 and PR-025 in it. `SA-037-W1`: that push deployed its last
+  commit, so the watch paths work; left: a push of documents alone must deploy nothing.
 - **Watches, 25 Dec:** 32 passed today, 43 open. Due: `FIX-014-W1` (after the 26 Dec 12:30 run), `FIX-067-W1` (a, c),
   both by 27 Dec. Filed: B-357 to B-360.
 - **SA-041 rolled out** (25 Dec 10:40; [receipt](evidence/SA-041-implementation.md), "Rollout"): `. ~/.ops_env; python
@@ -12,10 +12,10 @@
   proposal and the monthly forecast scorecard are off (`rl.learning_diagnostics_enabled: false`); the 1st's mail is the money
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
 - **FIX-073 and FIX-074 accepted** ([073](evidence/FIX-073-review.md), [074](evidence/FIX-074-review.md); merged as `c29acd64`, `400e3a7a`): a
-  TRIM sells once for one reason; a SWITCH compares two analysis scores. Both go out with the next push. Watches `FIX-073-W1`, `FIX-074-W1`.
+  TRIM sells once for one reason; a SWITCH compares two analysis scores. Watches `FIX-073-W1`, `FIX-074-W1`.
 - **B-314's other money fixes, FIX-075 to 090, go first. All are built**, each on `story/<ID>`; resume files:
-  [075](evidence/FIX-075-resume.md) (`7b3b2e73`, suite passed, **fresh review next**; B-362),
-  [076](evidence/FIX-076-resume.md) (`6b5f0359`, 075 merged in, then **its checks**; B-363; live by 20 Jan),
+  [075](evidence/FIX-075-resume.md) (`7b3b2e73`; **[review](evidence/FIX-075-review.md): changes requested, next**; B-362, B-380),
+  [076](evidence/FIX-076-resume.md) (`6b5f0359`; takes 075's new commit in, then **its checks**; B-363; live by 20 Jan),
   [077](evidence/FIX-077-resume.md) (`68795c5d`; B-364),
   [078](evidence/FIX-078-resume.md) (`7f3e8850`; B-366),
   [079](evidence/FIX-079-resume.md) (`460cf3ce`, on 075),
@@ -39,13 +39,12 @@
   measures.
 - **HARNESS-12 built and pushed** (25 Dec, light; [receipt](evidence/HARNESS-12.md)): the runner records what it does
   and `decide.py` answers beside it (agent-harness `92520d1`). Waits for five nights, from the runner's next start.
-- **PAPER-3 in progress** ([receipt](evidence/PAPER-3.md), [resume](evidence/PAPER-3-resume.md)): planting restarted 25 Dec
-  14:53, at 12 of 60; three checks stopped by other work's memory are run again (amendment 3 draft says so).
+- **PAPER-3 in progress** ([receipt](evidence/PAPER-3.md), [resume](evidence/PAPER-3-resume.md)): planting, 22 of 60
+  on 26 Dec 12:55; next look 27 Dec 07:30.
   Running, it holds the suite lock. **Before a suite, a browser or a page build** (one check was lost to them, 25 Dec 15:53): `touch paper/experiment/planting.pause`,
   wait for the lock, and remove the file after. Until it ends, a story's suite runs 20:30-06:20 where it can wait (your order).
 - **HARNESS-25 done, switched off** (24 Dec, light; [receipt](evidence/HARNESS-25.md)): a script answers `autopilot status`
   and `push window` with no model. Do not run `answer.py on` before your trial (Waits for you).
-- **Pushed 25 Dec 02:03** up to `faf433b` (37 commits; deployed, CI green).
 - **PR-028 accepted** (a loss limit for the whole book, **off**; watches `PR-028-W1` 27 Dec, `PR-028-R1` 8 weeks; before you
   switch it on: a stopped book's idle cash still goes into the index fund).
 - **PAPER-2 done** (23 Dec, [receipt](evidence/PAPER-2.md)); **amendment 2 is on OSF** (yours, approved 23 Dec 12:03 IST), so
@@ -53,8 +52,8 @@
   [PAPER-4](evidence/PAPER-4.md)'s draft waits for your read.
 - **FIX-070 and FIX-071 are live** (accepted 22 and 23 Dec; [070](evidence/FIX-070-review.md), [071](evidence/FIX-071-review.md)):
   on **Sat 26 Dec 12:30** the deals are fresh or you are told. Watches `FIX-070-W1`, `FIX-071-W1`, read together.
-- **Box alert, 24 Dec 04:01 IST:** `TASK_LIMIT` at 704 tasks, no single runaway command to end (second sessions were
-  running); report `autopilot/taskguard/incidents/20261224-040104-TASK_LIMIT.txt`. HARNESS-35 part A.
+- **Box events:** 26 Dec 06:11 `TASK_KILL` at 717 tasks: the harness UI track's touch test left its pages open (587 browser tasks
+  ended); that track repaired it, and it was marked as seen at 12:34. 24 Dec 04:01 `TASK_LIMIT` at 704: HARNESS-35 part A.
 - **Your review ideas** (buys and sells, 22 Dec) are BACKLOG B-318 to B-325: no story until you pick one (after the paper).
 - **B-285 open:** your book's first open after a deploy took 11.3 s (18 Dec).
 - **EFF-50 planned again (part 10;** [resume](evidence/EFF-50-resume.md)**):** 39 runs left, about $343 (estimate), stop $1,029. The driver

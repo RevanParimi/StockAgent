@@ -670,3 +670,10 @@ beside a suite stops the suite.** The guard's 2,400 MB limit counts the whole bo
 box went from 633 to 2,423 MB in the minutes both pages were built, one after the other; the suite's own processes held 377 MB at the
 stop. The push of 77 commits was held with no test red. **Fix:** `scripts/build.mjs` of both pages waits for the suite's lock, or refuses and names the run that holds it (with its test).
 **Trigger:** the next suite stopped by something beside it. Until then: no page build while a suite or push test runs.
+
+**B-380 · low · corporate actions · 26 Dec 2026 (FIX-075's fresh review, measured at NSE): a bonus of a small-company (SME) stock is never
+read.** `corporate_events.read_corp_actions` asks NSE's default list; for an SME stock it answers `[]` though the stock had a bonus (ANLON,
+SHETHJI, December). So 100 shares at ₹1,000 meet a close of ₹500 after a 1:1 bonus, and the stop sells for ₹50,000, on any day, not only when a
+read fails. Live today; the screens buy no SME stock (`discovery.include_sme: false`), so only one added by hand is hit. SME bonuses are
+common: 8 bonus or split rows since 1 Oct. **Fix:** ask NSE's `sme` list too when the first answers with no row (with its test).
+**Trigger:** an SME stock in any ledger, or `include_sme` switched on.

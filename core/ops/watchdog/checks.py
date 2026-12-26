@@ -950,6 +950,54 @@ def discovery_signals_lit() -> CheckResult:
 
 
 # ---------------------------------------------------------------------------
+# FIX-093 — NSE's pledge table answers the discovery screen
+# ---------------------------------------------------------------------------
+
+# The filings stand in for an empty table, so one that stays empty is told
+# once and then only once in four screens.
+_PLEDGE_REPEAT_DAYS = 28
+
+
+@check("discovery_pledge_table")
+def discovery_pledge_table() -> CheckResult:
+    """Pending while NSE's pledge table gave no row for the whole shortlist of
+    the newest screen. It runs right after the weekly discovery job, like
+    `discovery_signals_lit`. A table that stays empty is told on its first
+    Saturday and repeated after 28 days; a screen in which no stock at all
+    could be checked is told each time. Not judged while
+    `discovery.pledge_guard` is off. Example: the table was empty on 24 Dec
+    2026 and nothing was used instead: told. Empty again on 1 Jan, with the
+    filings read instead: told, since it is another fault. On 8 Jan the same:
+    not told again."""
+    from core.config import settings
+    from core.discovery.pledges import NOBODY_JUDGED, table_fault
+
+    screens = _screen_records()
+    if not screens or not settings.DISCOVERY_PLEDGE_GUARD:
+        return CheckResult("satisfied", "No screen has asked for pledged shares yet." if not screens
+                           else "The pledge rule is switched off (discovery.pledge_guard).")
+    newest = screens[-1]
+    day = str(newest["screen_date"])
+    fault = table_fault(newest.get("degraded_checks"))
+    if not fault:
+        return CheckResult("satisfied", f"NSE's pledge table answered in the screen of {day}.",
+                           {"latest_screen": day})
+    since = day
+    for rec in reversed(screens):
+        if not table_fault(rec.get("degraded_checks")):
+            break
+        since = str(rec["screen_date"])
+    nobody = NOBODY_JUDGED in (newest.get("degraded_checks") or [])
+    return CheckResult(
+        "pending",
+        f"In the screen of {day}, {fault}."
+        + (f" The table has been empty in every screen since {since}." if since != day else ""),
+        {"latest_screen": day, "dark_since": since},
+        repeat_days=_PLEDGE_REPEAT_DAYS, speak_when_new=True,
+        subjects=(f"no stock checked {day}" if nobody else f"table empty since {since}",))
+
+
+# ---------------------------------------------------------------------------
 # FIX-026 — every shelf idea and holding has a named sector key
 # ---------------------------------------------------------------------------
 

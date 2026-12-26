@@ -360,7 +360,8 @@ invariants:
       screens a week apart, so its gate has passed every symbol since:
       surveillance is NSE's daily Surveillance Indicator report
       (nsearchives.nseindia.com/content/cm/REG1_IND<ddmmyy>.csv), float_mcap
-      is Yahoo Finance's floatShares, promoter_pledge is NSE's pledge data.
+      is Yahoo Finance's floatShares, promoter_pledge is NSE's pledge table and
+      shareholding filings.
       The screen file (data/discovery/screens/<date>_screen.json) lists the
       dark checks, and the scheduler's "Discovery" log line repeats them as
       dark_checks. Fetch the source by hand from the server; a changed file
@@ -381,6 +382,21 @@ invariants:
       bulk_block is dark); the rest need only the price files. Dark in two
       screens in a row: open a fix. The job's own record is
       last_runs.discovery_weekly in GET /scheduler/status.
+    docs: docs/TECHNICAL_DESIGN.md
+
+  - id: discovery_pledge_table
+    kind: invariant
+    title: "NSE's pledge table answers the weekly screen"
+    check: discovery_pledge_table
+    action: >
+      NSE's table of pledged promoter shares gave no row for any stock of the
+      newest weekly screen. When the status says how many stocks were judged on
+      their shareholding filing or an earlier read, the rule (more than 25%
+      pledged is out) still worked for those, and there is nothing to do on
+      your side. When it says no stock could be checked, that week's new ideas
+      may include heavily pledged companies: NSE was not reachable, and the
+      next Saturday run (12:30) asks again. Empty for two months: NSE has
+      probably retired the table, so open a fix that reads only the filings.
     docs: docs/TECHNICAL_DESIGN.md
 
   - id: sector_keys_named

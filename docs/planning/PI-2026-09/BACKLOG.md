@@ -640,6 +640,8 @@ and worth ₹900 is sold at ₹800, for good, and the screen does not say so; FI
 The autopilot never does this: with no close it leaves the holding alone. Production: one hand sale in all, at a real close.
 **Fix:** refuse it too, with an own way out for a stock that will never have a price again (delisted). **Trigger:** the first
 `sell price failed` line from `portfolio_api` in the logs, or members removing holdings.
+From FIX-080 on the price reader also gives no close on purpose, when only Yahoo has one and NSE lists a bonus or split after it; a hand
+sale before 09:00 on that ex-date, or after 15:30 while Yahoo has no price of the day, is then booked at cost too (26 Dec 2026, by reading the code). The fix must refuse that case first.
 
 **B-374 · low · portfolio · 25 Dec 2026 (FIX-087, by reading the code): a dividend whose amount NSE corrects is credited twice.** The sync
 tells dividends apart by ex-date and amount. If a row of Rs 5 is credited and then reads Rs 6, the holding gets both, ₹11 a share for ₹6;

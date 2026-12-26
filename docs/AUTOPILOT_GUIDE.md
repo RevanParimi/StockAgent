@@ -1130,7 +1130,7 @@ run is hermetic (KT section 13). A quick loop:
 | `test_trim_once_fix073.py` | One TRIM until its reason has been away at a review, through the real forecast store, advisor and executor: a two-week streak sells once, an unjudged day clears nothing, random fortnights against a separate loop; a forecast as issued reads no fall, one the daily review cut does; two pipeline days give one alert |
 | `test_portfolio_advisor.py`, `test_portfolio_advisor_switch.py`, `test_portfolio_store_switch_evals.py` | The cascade, SWITCH and candidate evaluation rows |
 | `test_decision_gate_portfolio_sa003.py`, `test_identity_portfolio_sa008.py`, `test_identity_chain_sa008.py` | The data and identity checks, and reconciliation |
-| `test_portfolio_corp_actions.py`, `test_portfolio_pricing.py`, `test_portfolio_promotion.py` | Corporate actions, closes, promotion |
+| `test_portfolio_corp_actions.py`, `test_merged_lots_fix077.py`, `test_portfolio_pricing.py`, `test_portfolio_promotion.py` | Corporate actions, also for a holding bought on several days, closes, promotion |
 | `test_seed_autopilot.py`, `test_autopilot_api.py`, `test_portfolio_api.py` | Seeding and the routes' accounting |
 
 Never weaken the byte-identity or isolation tests to make a change pass: they

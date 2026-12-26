@@ -45,7 +45,7 @@ from datetime import date, datetime, timezone
 
 from backend.shared.data import instruments
 from backend.shared.data.fetchers.symbol_resolver import identity_break, resolve_identity
-from backend.shared.schemas.portfolio import AppliedCorpAction, Holding
+from backend.shared.schemas.portfolio import AppliedCorpAction, Holding, Lot
 from core.portfolio.costs import IdentityMove, written_at
 from core.portfolio.store import PortfolioStore, list_user_ids
 
@@ -180,6 +180,8 @@ def _successor_holding(old: Holding, item: dict, succ: dict, today: str) -> Hold
         dividends_received=succ["dividends_received"],
         applied_actions=[*old.applied_actions, action],
         trimmed_on=old.trimmed_on,               # FIX-073: the same position
+        lots=[Lot(buy_date=lot.buy_date, adj_qty=lot.adj_qty * succ["ratio"])
+              for lot in old.lots],                          # FIX-077
     )
 
 

@@ -337,18 +337,12 @@ def _buy_into_holding(portfolio: Portfolio, symbol: str, sector: str,
     """Merge a buy into an existing holding (weighted adj averages) or create
     a new one. Returns the holding's post-trade adj_qty."""
     h = _find(portfolio, symbol)
+    lot = Holding(symbol=symbol, sector=sector, qty=qty, avg_buy_price=price,
+                  adj_avg_price=price, adj_qty=qty, buy_date=buy_date)
     if h is None:
-        portfolio.holdings.append(Holding(
-            symbol=symbol, sector=sector, qty=qty, avg_buy_price=price,
-            adj_avg_price=price, adj_qty=qty, buy_date=buy_date))
+        portfolio.holdings.append(lot)
         return qty
-    total = h.adj_qty + qty
-    h.adj_avg_price = (h.adj_avg_price * h.adj_qty + price * qty) / total
-    h.adj_qty = total
-    # raw fields track money actually put in (entry history)
-    raw_total = h.qty + qty
-    h.avg_buy_price = (h.avg_buy_price * h.qty + price * qty) / raw_total
-    h.qty = raw_total
+    h.add_lot(lot)
     return h.adj_qty
 
 

@@ -624,6 +624,43 @@ def parse_shareholding_xbrl(text) -> dict | None:
     return out
 
 
+def pledged_from_shareholding_xbrl(text, symbol: str) -> tuple[float, str] | None:
+    """(promoter shares pledged as % of the promoter holding, the day the
+    filing describes) from `symbol`'s shareholding XBRL. A filing that says no
+    promoter share is pledged leaves the figure out: 0. None when the document
+    is not one, is another company's, or does not say. Example: IndusInd Bank,
+    30 Sep 2026: 0.4278 in the document, 42.78 here. Shares under a
+    non-disposal undertaking or another encumbrance are not counted: the
+    guard's rule is about pledged ones."""
+    root = _safe_xml(text)
+    if root is None:
+        return None
+    promoters = set()
+    for ctx in root.iter(f"{_XBRLI}context"):
+        members = [(m.text or "").strip().rsplit(":", 1)[-1]
+                   for m in ctx.iter(f"{_XBRLDI}explicitMember")]
+        if (members == ["ShareholdingOfPromoterAndPromoterGroupMember"]
+                and not list(ctx.iter(f"{_XBRLDI}typedMember"))):
+            promoters.add(ctx.get("id"))
+    share, any_pledged, company, on = None, None, "", None
+    for el in root:
+        name = _local(el.tag)
+        if name == "EncumberedShareUnderPledgedAsPercentageOfTotalNumberOfShares":
+            if el.get("contextRef") in promoters:
+                share = num(el.text)
+        elif name == "WhetherAnySharesHeldByPromotersAreEncumberedUnderPledged":
+            any_pledged = (el.text or "").strip().lower()
+        elif name == "Symbol":
+            company = company or (el.text or "").strip().upper()
+        elif name == "DateOfReport":
+            on = on or day(el.text)
+    if share is None and any_pledged == "false":
+        share = 0.0
+    if share is None or not 0.0 <= share <= 1.0 or on is None or company != symbol.upper():
+        return None
+    return round(share * 100.0, 4), on
+
+
 def quarters_from_list(rows: list, code: str) -> list[dict]:
     """Quarters from corporate-share-holdings-master rows for `code`, latest
     first, one per quarter end (a revision replaces the original): quarter_end,

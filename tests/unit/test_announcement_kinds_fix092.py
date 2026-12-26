@@ -8,8 +8,8 @@ one of five things: the statutory auditor or the chief executive left, the
 rating was cut, 2% of the company or more was sold, or the company defaulted
 or is in insolvency. Every other announcement is watched, as a news article is.
 
-Every sentence in FILINGS is NSE's own, from its list of 1 August to 25
-December 2026; the 23 stored filings are in the story's receipt. The dates
+Every sentence in FILINGS is NSE's own, from its list of 1 May to 25 December
+2026; the 23 stored filings are in the story's receipt. The dates
 are moved into one holding: bought at the close of Monday 5 October 2026,
 reviewed on session 10, Monday 19 October (test_early_bad_news_fix082.py
 counts the sessions by hand).
@@ -155,6 +155,26 @@ def test_a_stated_percentage_is_used_without_asking_for_the_share_count(text, so
     assert (advice.verdict == "EXIT") is sold and asked == []
 
 
+@pytest.mark.parametrize("left", [
+    ", after which the promoter holding is 45.2% of the paid-up capital",
+    " and now holds only 45.2% stake in it", ", and the holding stands at 45.2% of the capital",
+    ", leaving a holding of what is now 45.2% of the capital",
+    ", and what remains 45.2% of the capital"])
+def test_what_the_seller_still_holds_is_not_the_size_of_the_sale(left):
+    """1,00,000 of 5 crore shares is 0.2%, whatever the promoter keeps."""
+    text = f"The promoter has sold 1,00,000 equity shares of the Company{left}."
+    evidence, advice, asked = _review(_filing("Updates", text), shares=50_000_000)
+    assert advice.verdict == "HOLD" and asked == ["AAA"] and evidence.gaps == []
+
+
+def test_a_promise_not_to_sell_that_ended_is_no_sale():
+    """27 Jul 2026, RTNPOWER: "disposal" stands in it, and nothing was sold."""
+    evidence, advice, asked = _review(_filing(
+        "General Updates", "RattanIndia Power Limited has informed the Exchange about release of "
+        "Non Disposal Undertaking (NDU) on the shares of the Company."))
+    assert advice.verdict == "HOLD" and asked == [] and evidence.gaps == []
+
+
 @pytest.mark.parametrize("ex, known", [
     ("16-Oct-2026", False),      # after the filing: its count is in the old shares
     ("07-Oct-2026", False),      # just before it: Yahoo's count may still be the old one
@@ -250,6 +270,16 @@ FILINGS = {
         "to Regulation 30, that Mr. Pradeep Kumar Dwivedi, Group Chief Executive Officer (CEO) of "
         "Eros Media World PLC, (Isle of Man Company No: 007466V) has tendered his resignation from "
         "the said position'", "watched"),
+    "a manager in the chief executive's office": (
+        "Resignation", "Sambhv Steel Tubes Limited has informed the Exchange regarding Resignation "
+        "of Mr Mayank Agrawal as AVP - CEO's Office & Investor Relations of the company w.e.f. May "
+        "31, 2026.", "watched"),
+    "a subsidiary's managing director, whose company is named first": (
+        "Resignation", "Amber Enterprises India Limited has informed you that Mr. Manjunath "
+        "Punyamurthy, Managing Director of Ascent Circuits Private Limited, a subsidiary of IL JIN "
+        "Electronics (India) Private Limited and a step-down subsidiary of the Company, has "
+        "resigned from his position as Managing Director in Ascent, with effect from the close of "
+        "business hours on 18th June 2026.", "watched"),
     "a term that ended beside a subsidiary's resignation": (
         "Outcome of Board Meeting", "Kesoram Industries Limited has informed the Exchange regarding "
         "Outcome of Board Meeting held on August 06, 2026. 2. Completion of term of Mr. P "
@@ -285,6 +315,14 @@ FILINGS = {
         "Action(s) taken or orders passed", "We wish to inform the Exchanges that the Securities "
         "and Exchange Board of India haspassed an Adjudication Order dated November 25, 2026",
         "watched"),
+    # 13% moved from one promoter to another: none of it was sold (FIX-081).
+    "shares passed between promoters": (
+        "Updates", "Brand Concepts Limited has informed the Exchange regarding 'Disclosure under "
+        "Regulation 7(2) of the Insider Trading Regulations by Mr. Pradeep Maheshwari (Seller) "
+        "Promoter of the Company for disposing of 16,24,220 (Sixteen Lacs, Twenty Four Thousand & "
+        "Two hundred & Twenty Only) equity shares constituting 13.01% of the shareholding of the "
+        "company pursuant to inter se transfer of shares through off-market transactions'.",
+        "watched"),
     "a question about a news item": (
         "News Verification", "The Exchange has sought clarification from Whirlpool of India Limited "
         "with respect to recent news item captioned Whirlpool of India promoter set to sell entire "
@@ -318,7 +356,7 @@ FILINGS = {
 }
 
 
-# Sentences NSE's list did not have in those five months, for branches the rule needs.
+# Sentences NSE's list did not have in those eight months, for branches the rule needs.
 MADE_UP = {
     "removed by the board": ("Change in Management", "X Limited has informed the Exchange about removal "
                              "of Mr. A B as Managing Director of the company", "sells"),
@@ -327,6 +365,20 @@ MADE_UP = {
         "signed by the Managing Director", "watched"),
     "named before the resignation": (
         "Updates", "Mr. A B, Managing Director and CEO of the Company, has resigned.", "sells"),
+    "head of a subsidiary and of the company": (
+        "Updates", "Mr. A B, Managing Director of Y Limited, a subsidiary, has resigned as Managing "
+        "Director of the Company.", "sells"),
+    "an assistant to the managing director": (
+        "Resignation", "Resignation of Mr. C D as Executive Assistant to the Chairman and Managing "
+        "Director", "watched"),
+    "the managing director's resignation": (
+        "Updates", "X Limited has informed the Exchange about the Managing Director's resignation",
+        "sells"),
+    "a promoter disposing of a part": (
+        "Updates", "Mr. A B, Promoter, is disposing of 3% of the equity of the Company", "sells"),
+    "a sale from one promoter to another": (
+        "Updates", "A promoter has sold 3% stake in the Company by an inter-se transfer among the "
+        "promoters", "watched"),
     "another person beside the managing director": (
         "Updates", "The Managing Director of the Company informed the Board that Mr. C D, Company "
         "Secretary, has resigned.", "watched"),

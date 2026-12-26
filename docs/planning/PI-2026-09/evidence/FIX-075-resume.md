@@ -1,22 +1,22 @@
-# FIX-075 resume (autopilot 1225-1258-p5, 25 Dec 2026)
+# FIX-075 resume (autopilot 1226-0121-p38, 26 Dec 2026)
 
-**Done:** the code read, production read, the design. **No code, no branch, nothing uncommitted.** Failing tests: none written.
-**Build sheet, evidence, test list:** [FIX-075.md](FIX-075.md); it stands for the reading below, open only what you edit.
+**State:** `story/FIX-075` at `6d3bafce`, nothing uncommitted. [Receipt](FIX-075.md): the rule, the choices, the limits.
+- `d1c276b4`: `main` with FIX-073 and FIX-074 merged in. By hand: `advisor.decide`'s docstring, `plain_words.NOTE_ORDER`
+  (`ACTIONS_UNREAD` before `ALREADY_TRIMMED`), CODEBASE, the testing guide. The code files' story changes are otherwise unchanged.
+- `3a50e81f`, `6d3bafce`: two new tests in `test_corp_actions_unread_fix075.py` (an unread day does not re-arm a TRIM; a dividend
+  from the market's list is credited once). **Neither has been run**, nor has any test on the merged code: a suite was running.
+- The code diff was read again whole by this session: no finding.
 
-**Decided:** a failed read of one stock is answered by NSE's whole-market list (same rows, measured), asked live, then by last evening's
-cached copy (which must look 14 days ahead). Neither: HOLD, note `ACTIONS_UNREAD`, every verdict, either gate mode.
-
-**Files (lines on main at `87528a04`):** `services/data/fetchers/corporate_action_list.py` 78-160; `core/portfolio/corp_actions.py`
-376-467 (`sync_corp_actions`); `core/portfolio/pipeline.py` 232-250 (sync), 395-440 (signals, evidence, decide), 752-770 (result);
-`core/portfolio/advisor.py` 51-114, 832-882 (`identity_hold` is the pattern); `core/portfolio/exit_shadow.py` 345-390, 410-463;
-`core/portfolio/autopilot.py` 134-154 (`_Index`); `core/intelligence/rl/workflows/review_outcomes.py` 124-159;
-`core/portfolio/plain_words.py` 402-490; `narrator.py` 38-50; `src/backend/shared/schemas/portfolio.py` 105-170.
+**The two map pages on the branch are `main`'s, not rebuilt.**
 
 **Next, in order:**
-1. `git switch -c story/FIX-075` from main. FIX-073 and 074 change `advisor.py`, `plain_words.py` and `schemas/portfolio.py` too:
-   whichever merges later merges main in.
-2. Write the first test of the receipt's list, see it fail, then build 1 to 6 of the sheet.
-3. Guides, M5, TECHNICAL_DESIGN, map (`generate.py`, both page builds); guide case 07-AH (073 has 07-AF, 074 has 07-AG).
-4. Proof, guards and suite after FIX-074's, from 20:30 IST; then a fresh review.
+1. Merge `main` in (it has PR-025, `8ae47ad9`): expect conflicts in the map, CODEBASE and the testing guide only. Run `generate.py`, then
+   `npm ci && npm run build` in `tools/architecture_map/viewer` and `atlas`; commit.
+2. Run the story's tests and those of the files it changes (`test_exit_fix018`, `_fix016`, `test_trim_once_fix073`,
+   `test_switch_like_with_like_fix074`, the corporate-action and pipeline tests), the map's guard and logic tests.
+3. `autopilot.sh proof main..story/FIX-075`, then the guards.
+4. `git switch main`, `autopilot.sh suite start <commit>`; give the STATE row its `waits_for_run` as printed.
+5. On a pass: status `review_required`, a fresh session reviews from `REVIEW.md`.
 
-**On acceptance:** a watch `FIX-075-W1`: the cached list ends 14 days ahead, and no holding is held on `ACTIONS_UNREAD` when a source answered.
+**On acceptance:** a watch `FIX-075-W1`: no holding reads `ACTIONS_UNREAD` on a day a list answered; the first day one does, the job
+reads `partial` and nothing of it was sold.

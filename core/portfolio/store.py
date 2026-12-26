@@ -210,6 +210,9 @@ class PortfolioStore:
         self._write_json(self._portfolio_path(), p.model_dump())
 
     def add_holding(self, h: Holding) -> Portfolio:
+        """Add a position, or merge it into the one held. FIX-077: `h` is as bought on
+        its own day; merged into a holding that has applied a bonus or split since, it is
+        changed to the shares it became (`bought_as` says so on its ledger row)."""
         h.symbol = h.symbol.strip().upper()
         if h.qty <= 0 or h.avg_buy_price <= 0:
             raise ValueError(f"qty and avg_buy_price must be positive: {h.symbol}")
@@ -217,19 +220,7 @@ class PortfolioStore:
             p = self.load()
             existing = next((x for x in p.holdings if x.symbol == h.symbol), None)
             if existing:
-                # Merge lots: weighted average on BOTH raw and adjusted figures.
-                total_qty = existing.qty + h.qty
-                existing.avg_buy_price = (
-                    existing.avg_buy_price * existing.qty + h.avg_buy_price * h.qty
-                ) / total_qty
-                adj_total = existing.adj_qty + h.adj_qty
-                if adj_total <= 0:
-                    raise ValueError(f"adjusted quantity must be positive after merge: {h.symbol}")
-                existing.adj_avg_price = (
-                    existing.adj_avg_price * existing.adj_qty + h.adj_avg_price * h.adj_qty
-                ) / adj_total
-                existing.qty = total_qty
-                existing.adj_qty = adj_total
+                existing.add_lot(h)    # FIX-077: with the bonus and split it missed
             else:
                 p.holdings.append(h)
             self.save(p)
@@ -688,6 +679,14 @@ class PortfolioStore:
             return row, True
 
 
+def bought_as(h: Holding) -> str:
+    """FIX-077: for the ledger row of a purchase `add_holding` multiplied, what was
+    typed: "; 10 at ₹1040 on the buy day, before a bonus or split". "" otherwise."""
+    if h.adj_qty == h.qty:
+        return ""
+    return f"; {h.qty:g} at ₹{h.avg_buy_price:g} on the buy day, before a bonus or split"
+
+
 # ---------------------------------------------------------------------------
 # CSV import (spec §4.2): symbol,sector,qty,avg_buy_price,buy_date
 # avg_buy_price may be blank -> price_lookup(symbol, buy_date) fills it
@@ -760,11 +759,13 @@ def import_csv(
                     txn_id=make_txn_id(store.user_id, h.buy_date, h.symbol, "BUY",
                                        f"csv-import|{ts}|{i}|{h.qty:g}|{h.avg_buy_price:g}"),
                     date=h.buy_date, ts=ts, user_id=store.user_id, symbol=h.symbol,
-                    side="BUY", qty=h.qty, price=h.avg_buy_price, value=value,
+                    # FIX-077: in the holding's own shares, as holding_qty_after is.
+                    side="BUY", qty=h.adj_qty, price=h.adj_avg_price, value=value,
                     cash_before=p.cash_deployable, cash_after=p.cash_deployable,
                     holding_qty_after=next((x.adj_qty for x in p.holdings
                                             if x.symbol == h.symbol), h.qty),
-                    source="manual", note="csv import (fresh capital)", costs=charges))
+                    source="manual", note="csv import (fresh capital)" + bought_as(h),
+                    costs=charges))
         if cash_on and imported and fresh_capital > 0:
             p = store.load()
             p.capital_in = round(p.capital_in + fresh_capital, 2)

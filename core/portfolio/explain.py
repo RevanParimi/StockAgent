@@ -206,6 +206,7 @@ def holding_facts(ctx: Context, row: dict, portfolio, exit_rule: str) -> dict:
         facts["close"] = rec.close
         facts["regime_unavailable"] = rec.regime_unavailable
         facts["bought_on_other"] = rec.bought_on_other
+        facts["trimmed_on"] = rec.trimmed_on
         if holding is not None and holding.adj_avg_price > 0:
             facts["stop_price"] = words.stop_price(holding.adj_avg_price, rec.stop_pct,
                                                    _per_share_dividends(holding))

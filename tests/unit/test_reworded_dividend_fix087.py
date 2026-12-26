@@ -112,6 +112,14 @@ def test_two_amounts_are_two_dividends(world, lists, paid):
     assert (round(per_share, 6), rows) == (paid, 2)
 
 
+def test_a_reworded_row_that_was_passed_over_is_not_counted_as_a_credit(world):
+    """The new words come on a day when another dividend is booked, so the holding is saved then.
+    The special of Rs 5 listed the day after is still due: 5, 2 and 5."""
+    other = "Special Dividend - Rs 2 Per Share"
+    assert _credited(world, [[FINAL], [FINAL + REVISED, other],
+                             [FINAL + REVISED, other, SPECIAL]]) == (12.0, 3)
+
+
 def test_the_same_words_on_two_ex_dates_are_two_dividends(world):
     """A company that pays Rs 5 each quarter; the first is reworded before the second goes ex."""
     world.book(_held(qty=SHARES))

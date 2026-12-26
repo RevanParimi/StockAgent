@@ -72,7 +72,8 @@ submodules:
           stop_breach ............... unrealised P/L ≤ −stop%;
           | stop = 3 × ATR(20), clamped: large cap 8–12%, mid 12–18%, small 15–22%
           | (unknown size counts as mid; a conservative profile tightens one step)
-          case_broken (evidence rule, after 10 sessions) .. a material negative filing
+          case_broken (evidence rule, after 10 sessions) .. a material negative disclosure, or
+          | such an NSE filing whose own words name a thing to sell on (sale_kinds, M7)
           | (one filed during the wait is kept for it), a fresh actionable SELL
           | analysis, or the close at the invalidation price
           or thesis_break (legacy rule) .. the thesis reviewer says "not intact" and

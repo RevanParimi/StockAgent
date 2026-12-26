@@ -148,10 +148,11 @@ class ExitEvidence(BaseModel):
     # High-materiality negative company events published in the last
     # CASE_EVENT_SESSIONS sessions, or since the buy while the holding is new
     # (FIX-082, exit_shadow.recent_negative_events), from a source in
-    # CASE_EVENT_SOURCES:
+    # CASE_EVENT_SOURCES; an announcement only when its own words name a thing
+    # to sell on, and once for each (FIX-092, exit_shadow.what_sells):
     # {"id", "published_at", "category", "what", "source"}.
     negative_events: list[dict] = Field(default_factory=list)
-    # The same, from any other source (a news article): watched, never a sale.
+    # Every other one (news, any other announcement): watched, never a sale.
     watch_events: list[dict] = Field(default_factory=list)
     # The latest actionable analysis run on a later IST day than the buy and
     # within RESEARCH_VERDICT_SESSIONS sessions up to the review day.
@@ -840,11 +841,12 @@ SELL_RESEARCH_VERDICTS = ("SELL", "STRONG SELL")
 # The event sources that can break the case on their own: an NSE filing, or a
 # disclosure typed by fixed rules (core/events/disclosures.py). A news article
 # never can: it is a secondary report of what may have happened. An NSE
-# filing's direction and materiality are the event classifier's reading
-# too (`events.model`, core/events/classify.py), as a news article's are; a filing may sell
-# because the item itself is the company's primary disclosure. PR-012's
-# label-accuracy bench measures that reading (no routine filing may read as
-# high negative).
+# announcement's direction and materiality are the event classifier's reading
+# too (`events.model`, core/events/classify.py), as a news article's are. So
+# the label alone never sells (FIX-092): the filing's own words must name a
+# thing to sell on, such as the auditor or the chief executive leaving
+# (core/events/sale_kinds.py; `exit_shadow.what_sells` puts every other one
+# with the watched). PR-012's bench measures the label.
 CASE_EVENT_SOURCES = ("nse_announcement", "nse_board_meeting",
                       "nse_insider", "nse_sast", "nse_pledge", "nse_shareholding")
 
@@ -855,7 +857,8 @@ def case_broken_reasons(evidence: ExitEvidence | None, close: float) -> list[str
     Any one is enough:
       1. a high-materiality negative company event published in the last
          CASE_EVENT_SESSIONS sessions, or since the buy and held back by the
-         minimum holding period (already filtered into the evidence)
+         minimum holding period (already filtered into the evidence, an
+         announcement by its own words too: exit_shadow.what_sells)
          from a source in CASE_EVENT_SOURCES. An event from any other source
          never counts here, whichever list it arrives in: a news article is a
          watch item. Any such event counts, whether or not it contradicts a

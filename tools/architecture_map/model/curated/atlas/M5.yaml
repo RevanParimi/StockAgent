@@ -161,22 +161,24 @@ chapters:
       title: When a made-up case breaks
       note: A made-up holding with the evidence rule on, as in production (KT section 1). The results come from running the real case_broken_fires and case_broken_reasons.
       steps:
-        - {step: Event, text: "On 1 December a regulator names the company in a show-cause notice. The model's reading of the NSE announcement is high materiality, negative."}
+        - {step: Event, text: "On 1 December the company's statutory auditor resigns. The model's reading of the NSE announcement is high materiality, negative, and NSE's own words name the auditor."}
         - {step: Wait, text: "Held 4 sessions: case_broken does not fire, because a new buy gets 10 sessions. The reason is listed for the shadow record and kept until the rule may act."}
         - {step: Fire, text: "Held 10 sessions: the same filing makes it fire, and the verdict is an EXIT."}
         - {step: News, text: "The same words from a news article never sell, however high its materiality: only an announcement, a board meeting or an NSE disclosure counts."}
+        - {step: Other filings, text: "A show-cause notice with the same label is only watched: the filing's own words must name a thing to sell on, such as the auditor or the chief executive leaving, a rating cut or 2% of the company sold."}
         - {step: Price, text: "An invalidation level of ₹940 is a third way to break. A close of ₹945 does nothing; a close of ₹940 does."}
       table:
         head: [Situation, Held, "Case broken?"]
         rows:
-          - ["NSE announcement, high and negative", "4 sessions", "no, too early"]
+          - ["NSE announcement, high and negative: the auditor resigned", "4 sessions", "no, too early"]
           - ["The same", "10 sessions", "yes"]
+          - ["NSE announcement, high and negative: a show-cause notice", "12 sessions", "no, only watched"]
           - ["A news article, high and negative", "12 sessions", "no, news only watches"]
           - ["Close ₹945, level ₹940", "12 sessions", "no"]
           - ["Close ₹940, level ₹940", "12 sessions", "yes"]
     check:
       - q: A news article calls an event high and negative. Can it sell a holding?
-        a: No. Only an announcement, a board meeting or an NSE disclosure counts. News is kept as a watch item.
+        a: No. Only an NSE disclosure, or an announcement or board meeting whose own words name a thing to sell on, counts. News is kept as a watch item.
         source: "advisor.py::case_broken_reasons · advisor.py::case_broken_fires"
       - q: A holding is down past its stop on day 3. Does it wait for the 10 sessions?
         a: No. The minimum holding period applies to case_broken only; a stop does not wait for it (only an unresolved identity holds one, see M5.2).
@@ -445,7 +447,7 @@ asked:
     at: M5.5
     q: Can an event sell a holding by challenging a pillar?
     passages:
-      - {text: "No. Each day new company events challenge the case's pillars, and that is a record. Of the events, only a high-materiality negative NSE event inside the last 5 sessions, or one since the buy that the 10-session wait held back, can break the case; a SELL research verdict or a close at the invalidation price can too.", source: "core/portfolio/cases.py::review_pillars · advisor.py::case_broken_reasons"}
+      - {text: "No. Each day new company events challenge the case's pillars, and that is a record. Of the events, only a high-materiality negative NSE event (an announcement only when its own words name a thing to sell on) inside the last 5 sessions, or one since the buy that the 10-session wait held back, can break the case; a SELL research verdict or a close at the invalidation price can too.", source: "core/portfolio/cases.py::review_pillars · advisor.py::case_broken_reasons"}
   - id: m55-shadow
     at: M5.5
     q: What is the exit shadow?

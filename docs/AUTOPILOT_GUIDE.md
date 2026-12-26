@@ -163,9 +163,11 @@ The cascade is **EXIT → TRIM → ADD → HOLD**; the first that fires wins.
 
 **The reason test** depends on `advisor.exit_rule`. With `evidence`, the repository's setting, it
 is `case_broken`: from 10 sessions after the buy (`advisor.min_hold_sessions`), one of a
-high-materiality negative NSE filing or rule-typed disclosure about the stock in the last 5
-sessions (one published in the days after the buy is kept until the rule may act; a news article
-is a watch item, never a sale), an actionable SELL research verdict run
+high-materiality negative rule-typed disclosure about the stock, or such an NSE filing whose own
+words name a thing to sell on (the auditor or chief executive left, a rating cut, 2% of the company
+sold, a default, insolvency), in the last 5 sessions (one published in the days after the buy is
+kept until the rule may act; a news article or any other filing is a watch item, never a sale), an
+actionable SELL research verdict run
 after the buy and at most 22 sessions old, or the close at the idea's invalidation price. With
 `shadow` (the rollback) or `legacy` it is `thesis_break`: the thesis review said "not intact" and
 the envelope is DOWN. Under `evidence` and `shadow` the other rule's verdict is recorded, never

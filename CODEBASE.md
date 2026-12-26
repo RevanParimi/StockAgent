@@ -208,6 +208,7 @@ StockAgent-main/
 │   │   ├── sources.py             # NSE rows / Serper results → cited items (id, source date,
 │   │   │                          #  company mention check)
 │   │   ├── classify.py            # One events.model call per batch + grounding (cited item, figures)
+│   │   ├── sale_kinds.py          # Which NSE announcements may sell a holding, by NSE's own words
 │   │   ├── disclosures.py         # NSE insider/SAST/pledge/shareholding rows → events, by rules
 │   │   └── store.py               # EventStore: data/events/<SYMBOL>.jsonl, state.json, runs.jsonl,
 │   │                              #  ownership/<SYMBOL>.json (shareholding XBRL figures)

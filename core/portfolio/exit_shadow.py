@@ -4,13 +4,14 @@ PR-009: the evidence exit rule's inputs, its shadow record and its switch gate.
 The legacy exit rule sells on `thesis_break`. A daily price-path miss sends
 the thesis reviewer one short LLM call with no new data; a "not intact" answer
 with a falling remaining path sells. The evidence rule sells on `case_broken`
-instead (core/portfolio/advisor.py): a high-materiality negative NSE filing or
-rule-typed disclosure in the last 5 sessions (one published after the buy is
-kept until the rule may act), the latest actionable research verdict a SELL
-(run after the buy, at most 22 sessions old), or the close at the invalidation
-level, and only after `advisor.min_hold_sessions`. A news article is a watch
-item, never a sale. The stops and every other rule are the same code under
-both.
+instead (core/portfolio/advisor.py): a high-materiality negative rule-typed
+disclosure, or such an NSE filing whose own words name a thing to sell on
+(core/events/sale_kinds.py), in the last 5 sessions (one published after the
+buy is kept until the rule may act), the latest actionable research verdict a
+SELL (run after the buy, at most 22 sessions old), or the close at the
+invalidation level, and only after `advisor.min_hold_sessions`. A news article
+and any other filing are watch items, never a sale. The stops and every other
+rule are the same code under both.
 
 `advisor.exit_rule` picks the mode:
 
@@ -99,6 +100,7 @@ from backend.shared.schemas.portfolio import ExitShadowRow
 from core.audit.rules import excess, is_correct, pct_change
 from core.config import settings
 from core.discovery.shelf import close_before_dive
+from core.events import sale_kinds
 from core.intelligence.rl.nse_calendar import (IST, session_close_at, trading_dates,
                                                trading_days_after, trading_days_ago)
 from core.portfolio.advisor import CASE_EVENT_SOURCES, ExitEvidence, case_broken_reasons
@@ -116,6 +118,8 @@ SELLS = ("EXIT", "SWITCH")         # the verdicts that sell the whole position
 SHARE_COUNT_KINDS = ("bonus", "split")   # the corporate actions that change the price basis
 # Applied by the operator's identity reconciliation: a new price basis with no ratio (SA-008).
 BASIS_KINDS = ("demerger", "relisting")
+# A bonus or split this many days before a filing may not be in Yahoo's share count yet.
+SHARE_COUNT_LAG_DAYS = 30
 BENCHMARKS = ("cash", "nifty")     # where a decision's sale put the money
 # A close in its own bar's raw basis: NSE's, whether Yahoo's is within 1% of it
 # ("agree") or not (daily_review._fetch_session_close, FIX-080).
@@ -216,6 +220,13 @@ def recent_negative_events(events: Iterable, symbol: str, on: date,
         if e.direction == "negative" and e.materiality == "high":
             out.append(e)
     return sorted(out, key=lambda e: e.published_at or "")
+
+
+def _buy_day(holding) -> date | None:
+    try:
+        return date.fromisoformat(holding.buy_date[:10])
+    except (TypeError, ValueError):
+        return None
 
 
 def latest_actionable_verdict(records: Iterable[dict], symbol: str, on: date, bought: date,
@@ -394,9 +405,47 @@ def level_in_basis(level: float, dived: date, holding, on: date,
     return level / factor, note, ""
 
 
+def what_sells(negative: Iterable, outstanding: float | None = None,
+               unknown: str = "") -> tuple[list, list, list[str]]:
+    """The high negative events `negative`, oldest first, as (those that break
+    the case, those only watched, the gaps). A disclosure typed by rule breaks
+    it. An announcement does when its own words name a thing to sell on
+    (`sale_kinds.may_sell`, FIX-092), once for each such thing: one resignation
+    filed twice is one reason, and its later filing is watched. News never
+    does. `outstanding`: the company's share count, for the size of a share
+    sale; None with why it is `unknown`. Example: 30 Nov 2026, a promoter's
+    gift of 0.20% of the company, is watched."""
+    selling, watched, gaps, named = [], [], [], set()
+    for e in negative:
+        if e.source not in CASE_EVENT_SOURCES:
+            watched.append(e)
+            continue
+        if e.source not in sale_kinds.MODEL_TYPED_SOURCES:
+            selling.append(e)
+            continue
+        kind, gap = sale_kinds.may_sell(e, outstanding, unknown)
+        if gap:
+            gaps.append(gap)
+        (selling if kind and kind not in named else watched).append(e)
+        named.add(kind)
+    return selling, watched, gaps
+
+
+def share_count_changed(holding, record, since: date, on: date) -> str:
+    """The ex-date of a bonus or split of the stock from `since` to `on`, or
+    "": a count of shares in a filing and Yahoo's count may then be on either
+    side of it. Example: 3% sold, then a 1:1 bonus: over the doubled count the
+    sale would read as 1.5%."""
+    listed = list(record.actions) if record is not None else []
+    days = [a.ex_date for a in [*listed, *holding.applied_actions] if a.kind in SHARE_COUNT_KINDS]
+    days += record.unparsed if record is not None else ()
+    return max((d for d in days if since.isoformat() <= d <= on.isoformat()), default="")
+
+
 def exit_evidence(holding, on: date, *, events: Iterable = (), records: Iterable[dict] = (),
                   ideas: Iterable = (), actions=None, gaps: Iterable[str] = (),
-                  case=None, actions_unread: str = "") -> ExitEvidence:
+                  case=None, actions_unread: str = "", outstanding: float | None = None,
+                  outstanding_unknown: str = "") -> ExitEvidence:
     """The evidence for one holding on review day `on`. Pure: the caller
     reads the stores (`EvidenceReader`) and names any it could not read.
     `actions` is the symbol's corp_actions.ActionRecord from this review
@@ -410,17 +459,18 @@ def exit_evidence(holding, on: date, *, events: Iterable = (), records: Iterable
     never used. Its challenged pillars are recorded, never a sale.
 
     FIX-075: `actions_unread` (why this review day's sync could not settle the
-    stock's corporate actions) leaves either level unused, with that gap."""
+    stock's corporate actions) leaves either level unused, with that gap.
+
+    FIX-092: `outstanding` is the company's share count, None with why it is
+    `outstanding_unknown`: the size of a share sale an announcement gives as a
+    count (`what_sells`)."""
     symbol = holding.symbol.strip().upper()
-    try:
-        bought = date.fromisoformat(holding.buy_date[:10])
-        held = sessions_held(bought, on)
-    except (TypeError, ValueError):
-        bought, held = None, None
-    gaps = list(gaps)
-    negative = recent_negative_events(events, symbol, on, bought=bought)
-    selling = [e for e in negative if e.source in CASE_EVENT_SOURCES]
-    watch = [e for e in negative if e.source not in CASE_EVENT_SOURCES]
+    bought = _buy_day(holding)
+    held = sessions_held(bought, on) if bought else None
+    selling, watch, unsized = what_sells(
+        recent_negative_events(events, symbol, on, bought=bought), outstanding,
+        outstanding_unknown)
+    gaps = [*gaps, *unsized]
     # An unreadable buy date: no verdict can be shown to postdate the buy.
     verdict = latest_actionable_verdict(records, symbol, on, bought) if bought else None
     if case is not None:
@@ -469,6 +519,8 @@ class EvidenceReader:
     history per holding, the shelf once, and the corp-action sync's records
     (`corp_actions`: symbol -> ActionRecord, what this review day's sync
     fetched) with `actions_unread` (symbol -> why it settled nothing, FIX-075).
+    Yahoo is asked for a company's share count only when an announcement that
+    counts gives a sale as a number of shares (FIX-092).
     A source that fails is named in the evidence's gaps, never read as "no
     evidence" silently."""
 
@@ -495,6 +547,21 @@ class EvidenceReader:
             self._records = ScoreStore().get_records
         return self._records(symbol)
 
+    def _share_count(self, holding, on: date, events: list) -> tuple[float | None, str]:
+        """(the company's shares outstanding, "") when a filing's size needs
+        it, else (None, why it is not known)."""
+        symbol = holding.symbol.strip().upper()
+        sales = [e for e in recent_negative_events(events, symbol, on, bought=_buy_day(holding))
+                 if sale_kinds.needs_share_count(e)]
+        if not sales:
+            return None, ""
+        since = published_time(sales[0]).date() - timedelta(days=SHARE_COUNT_LAG_DAYS)
+        changed = share_count_changed(holding, self._corp_actions.get(symbol), since, on)
+        if changed:
+            return None, f"a bonus or split went ex on {changed}, so the share count may be old"
+        from services.data.fetchers.surveillance import shares_outstanding_read
+        return shares_outstanding_read(symbol)
+
     def read(self, holding, on: date) -> ExitEvidence:
         symbol = holding.symbol.strip().upper()
         gaps: list[str] = []
@@ -508,6 +575,11 @@ class EvidenceReader:
             records = self._score_records(symbol)
         except Exception as exc:
             gaps.append(f"research verdicts unread: {exc}")
+        outstanding, unknown = None, ""
+        try:
+            outstanding, unknown = self._share_count(holding, on, events)
+        except Exception as exc:
+            unknown = f"the share count could not be read: {exc}"
         case = None
         if self._cases is not None:
             try:
@@ -518,7 +590,8 @@ class EvidenceReader:
         return exit_evidence(holding, on, events=events, records=records,
                              ideas=self._ideas, actions=self._corp_actions.get(symbol),
                              gaps=gaps, case=case,
-                             actions_unread=self._actions_unread.get(symbol, ""))
+                             actions_unread=self._actions_unread.get(symbol, ""),
+                             outstanding=outstanding, outstanding_unknown=unknown)
 
 
 def decision_benchmark(legacy_verdict: str, evidence_verdict: str, *,

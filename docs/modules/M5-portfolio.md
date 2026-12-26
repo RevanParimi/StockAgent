@@ -101,6 +101,7 @@ A recommended trade can end as no trade. The reason is written in one of four pl
 | A TRIM's reason lasts after its sale | the advice row: HOLD, the note `ALREADY_TRIMMED`, `trimmed_on` with the sale's day; no ledger row, no alert |
 | An ADD is refused (cooldown) | an INFO line `[autopilot] ADD <sym> skipped: cooldown` (`autopilot.py::_execute_buys`): 16 lines on 12 days in November **[M]**; no ledger row |
 | No ADD is advised (HOLD): the latest analysis is not a BUY by band and model (FIX-055) | the advice row's note `ADD_NEEDS_BUY` and its `top_up_wait`; no ledger row |
+| No verdict but HOLD: nobody could say whether a bonus or a split went ex since the buy (FIX-075) | the advice row's note `ACTIONS_UNREAD` and its `actions_unread`; the run's `actions_unread`, so the review job reads `partial` |
 | An ADD is refused by NSE's surveillance report | the digest's holding row, `top_up_skipped` (`digest.py:66`, `:88`); no ledger row, so the cooldown does not start |
 | A sold holding's money moved into no idea (a plain EXIT) | each idea's `reason` in `switch_evaluations.jsonl`: `conviction_gap_too_small` against the holding's own analysis score (`origin_score`), `holding_score_unknown` with no usable analysis of it, a sector not underweight, already held, the data gate |
 | Idle cash was not deployed, or an idea not bought | the digest's `deployment.reasons` (`deployment.py:236`) |
@@ -152,8 +153,10 @@ account on 2 Dec **[M]**; growth is an estimate from rows a day times bytes a ro
   account (`narrative_cache.py:25`).
 - `atlas.db` `user_instruments`: the index of what each account holds or watches (M2).
 - `telemetry.db`: `llm_calls`, `job_runs` (M1).
-- NSE's corporate actions are **read live, per held stock, every run** (`corporate_events.py:58-84`),
-  not from the cache the 19:00 job writes. Each run also rewrites `data/market_cache/corporate_events.json`
+- NSE's corporate actions are **read live, per held stock, every run** (`corporate_events.read_corp_actions`).
+  The list for the whole market, live and then the cache the 19:00 job writes, is read only for a stock NSE
+  did not answer for (`corporate_action_list.actions_between`), and answers only for a stock it names: it holds
+  no fund (so not the index units) and no SME stock. Each run also rewrites `data/market_cache/corporate_events.json`
   (`services/data/fetchers/corporate_events.py:25`; `pipeline.py:317`), a cache of what was read.
 
 **A guest book (added 15 Dec 2026; no account is one until the opening script is run) [C].** Its folder is like any other, with one file more, `guest_book.json`: its existence makes the book a guest (`core/portfolio/books.py`), and inside are the day it was opened, its capital and the two index closes it is measured from. What the product learns about a stock only a guest holds lies in `data/guest/` (`predictions/`, `scores.db`, `events/`, `verdict_shadow.jsonl`), not in the folders above: [technical design, "A guest book"](../TECHNICAL_DESIGN.md#a-guest-book).
@@ -290,8 +293,8 @@ environment variable (`cfg(..., env=)`: `ADVISOR_ENABLED`, `AUTOPILOT_ENABLED`, 
 |---|---|---|---|
 | A holding has no close for D | it is not advised and cannot be sold that day (`pipeline.py:283-290`) | `[portfolio_pipeline] … not advised N`; the review job reads `partial` | 0 in 21 runs |
 | The advisor raises for one holding | the same (`pipeline.py:446`) | the same | 0 |
-| The corporate-action sync fails | WARNING; advice goes on on the unadjusted basis, and a bonus unseen reads as a crash (KT section 6) | `[corp_actions] sync failed` | 0 |
-| NSE's corporate-action read fails for one stock | **no raise**: `fetch_corp_actions` returns an empty list, the stock reads as having no actions, and a dividend or split goes unseen that day (`corp_actions.py:236-246`, `:404-407`) | only `[corporate_events] actions() failed for <SYM>` from a services logger (`corporate_events.py:76-82`), not in `core.portfolio.*` | 0 `actions() failed` lines in the saved logs |
+| The corporate-action sync fails | every position is left alone for the day: HOLD, note `ACTIONS_UNREAD` (KT section 6) | `[portfolio_pipeline] corp-action sync failed`; the review job reads `partial` | 0 |
+| NSE's corporate-action read fails for one stock | NSE's list for the whole market answers in its place, live and then as stored, if it names the stock; with neither, and for a fund or an SME stock, which it never names, that stock is left alone for the day (HOLD, note `ACTIONS_UNREAD`) | `[corp_actions] NSE's list for <SYM> could not be read`; when left alone, `<SYM> is left alone today`, and the review job reads `partial` | 0 `actions() failed` lines in the saved logs |
 | A per-user step outside any `try` raises (section 1, "Read this first") | the run ends for that user and every later one; no digest, no value point, no delivery for them that day | `[Scheduler] Post-review portfolio pipeline FAILED (non-fatal)`; the error text goes into the review job's outcome (`scheduler.py:1196`, `:1209`) | 0 |
 | The digest, the delivery, the reconcile or the case upkeep fails for a user | WARNING, the rest goes on; the review job still reads on its cohort alone | the WARNING in `app_logs` | 0 |
 | NSE's surveillance report cannot be read | no new position opens that day; sells go on (`autopilot.py::surveillance_report`) | WARNING | 0 |

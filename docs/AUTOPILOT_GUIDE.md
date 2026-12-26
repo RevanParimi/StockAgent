@@ -37,7 +37,8 @@ Three rules hold throughout:
  run_post_review_pipeline(review_date)                  core/portfolio/pipeline.py
    skipped when advisor.enabled is false or review_date is not a trading day
    for each active user with holdings (or deploying idle cash, section 7):
-     1   sync_corp_actions        splits, bonuses, dividends BEFORE any rule
+     1   sync_corp_actions        splits, bonuses, dividends BEFORE any rule; a position
+                                  whose list nobody could read is left alone (section 4)
      -   shelf ideas and their session closes (candidate prices, once per run)
      -   NSE's surveillance report, read once a run before any lock, when a
          SWITCH, a top-up or a deployment may buy
@@ -303,7 +304,7 @@ within 3 trading days. `POSITION_LARGE` marks a holding over
 `advisor.max_position_pct` (10%) of total equity, and
 `SECTOR_CONCENTRATION_HIGH` a sector whose holdings together are over
 `advisor.max_sector_pct` (30%). At a cap is allowed, so exactly 10% carries no
-note. `DATA_GATE` and `IDENTITY` are section 4.
+note. `DATA_GATE`, `IDENTITY` and `ACTIONS_UNREAD` are section 4.
 
 **Example (stop):** a large-cap holding with a 2.5% ATR gets 3 × 2.5 = 7.5%,
 below the large-cap floor, so its stop is 8%. Bought at ₹1,000, it exits when
@@ -358,6 +359,22 @@ of the cost) and PARENTB (40%), and the ticker now trades as PARENTA at ₹600.
 Unreconciled, 600 against 1,000 reads −40%, a stop breach, and the advisor
 says EXIT: a sale on a loss that never happened. Enforced, it says HOLD with
 `IDENTITY`. In `record` it keeps EXIT, and `data_gate` names the identity.
+
+**Corporate actions unread.** A holding is left alone, in either gate mode, with
+the note `ACTIONS_UNREAD`, when nobody could say whether a bonus or a split went
+ex since its buy. NSE is asked for the stock; if it does not answer, its list for
+the whole market is, twice at most; then the list the 19:00 job stored on or
+after the review session. The list for the whole market holds no fund and no
+small-company stock, so it answers only for a stock it names in some row of the
+last year or since the buy. An answer settles it: a bonus is applied, and a fall
+with no share action behind it still sells. The index's units follow the same
+rule: being a fund, they wait whenever their own list fails. The advice's
+`actions_unread` says why, the review job reads `partial`, and the next review
+asks again. The cost: with no list answering for it, a real fall waits too.
+
+**Example:** 100 shares at ₹1,000, a 1:1 bonus goes ex, the close is ₹520. If the
+whole market's list has the bonus, the holding is 200 shares at ₹500, 4% up. If nothing
+answers, it stays as it is; the old rule sold it at "−48%".
 
 ## 5. Identity reconciliation
 
@@ -1125,7 +1142,7 @@ encode the two constraints most likely to fail silently.
 |---|---|
 | Did today's run trade? | `GET /portfolio/digest/latest` → `trades`, or `GET /portfolio/transactions?limit=20` |
 | Is the equity curve moving? | `GET /portfolio/performance` → `history` |
-| Why was an ADD or SWITCH not taken? | The advice ledger's `data_gate` and notes (`DATA_GATE`, `IDENTITY`; `ADD_NEEDS_BUY`, with the reason in `top_up_wait`) |
+| Why was an ADD or SWITCH not taken? | The advice ledger's `data_gate` and notes (`DATA_GATE`, `IDENTITY`; `ACTIONS_UNREAD`, with the reason in `actions_unread`; `ADD_NEEDS_BUY`, with the reason in `top_up_wait`) |
 | Was a holding held for identity? | Run `identity_reconcile plan` (read-only) |
 | Divergence warning or reconcile alert | Section 8: repair `portfolio.json` from the ledger, by hand |
 | Turn the autopilot off for one user | Set `"autopilot": false` in that user's `portfolio.json` |

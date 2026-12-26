@@ -154,6 +154,10 @@ class AdviceRecord(BaseModel):
     # was bought on another symbol's analysis (trigger
     # bought_on_other_analysis); "" otherwise.
     bought_on_other: str = ""
+    # FIX-075: why the holding was left alone (note ACTIONS_UNREAD): no list of
+    # NSE's said whether a bonus or a split went ex since the buy, so the loss
+    # in `unrealised_pnl_pct` may be false; "" otherwise.
+    actions_unread: str = ""
     # FIX-037: where `close` came from (pricing.session_close's source):
     # "agree" (Yahoo, within 1% of NSE's close), "nse" (NSE's, Yahoo missing or
     # further apart), "yfinance" (Yahoo alone: NSE gave no close, so nothing

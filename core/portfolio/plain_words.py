@@ -400,9 +400,9 @@ def regime_unavailable_plain(sentence: str) -> str:
 
 
 # The order notes are told in, when a holding has several.
-NOTE_ORDER = ("IDENTITY", "ALREADY_TRIMMED", "WAIT_FOR_LTCG", "REGIME_UNAVAILABLE", "DATA_GATE",
-              "ADD_NEEDS_BUY", "ENVELOPE_AFTER_CLOSE", "EARNINGS_GAP_PROTECTION", "POSITION_LARGE",
-              "SECTOR_CONCENTRATION_HIGH")
+NOTE_ORDER = ("IDENTITY", "ACTIONS_UNREAD", "ALREADY_TRIMMED", "WAIT_FOR_LTCG",
+              "REGIME_UNAVAILABLE", "DATA_GATE", "ADD_NEEDS_BUY", "ENVELOPE_AFTER_CLOSE",
+              "EARNINGS_GAP_PROTECTION", "POSITION_LARGE", "SECTOR_CONCENTRATION_HIGH")
 
 
 def note_sentence(code: str, facts: dict) -> str:
@@ -449,6 +449,10 @@ def note_sentence(code: str, facts: dict) -> str:
     if code == "IDENTITY":
         return ("Nothing will be done with it for now, because its market price cannot be "
                 "confirmed as this holding's own: its listing changed or is unclear.")
+    if code == "ACTIONS_UNREAD":
+        return ("We could not confirm whether the company gave bonus shares or split its "
+                "shares since the purchase. Until we can, a fall in the price may be no "
+                "loss, so nothing is done with it.")
     return ""
 
 
@@ -493,6 +497,10 @@ def holding_parts(symbol: str, verdict: str, *, triggers=(), notes=(),
         return parts(f"We kept {symbol} unchanged.", note_sentence("IDENTITY", facts),
                      "The review acts again once the price is confirmed as this holding's.",
                      "It needs to be sorted out by hand first.")
+    if "ACTIONS_UNREAD" in (notes or []):
+        return parts(f"We kept {symbol} unchanged.", note_sentence("ACTIONS_UNREAD", facts),
+                     "Our selling rules act on it again once that is confirmed.",
+                     "The next review asks the exchange again.")
     nxt = TRADE_NEXT if facts.get("autopilot") else YOUR_CALL_NEXT
     if verdict in ("EXIT", "SWITCH"):
         did = (f"The review says to sell {symbol} and move the money into {switch_to}."

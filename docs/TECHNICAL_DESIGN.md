@@ -2857,7 +2857,9 @@ idle-cash buy and the exit record's test of a SWITCH divide them by every ratio
 that went ex after the dive and by the review session. The rule is the one the
 investment case uses for the same idea (`cases.level_at_buy`), and the stored
 idea stays as the dive wrote it. The ratios come from NSE's list for the whole market
-(section 8), read once a run before any lock. Example: dived at ₹1,000, band
+(section 8), read once a run before any lock. That list names no small company
+(SME), which only the user's own watchlist can offer, so NSE is asked for such a
+stock by itself (`entry_basis.rows_of_unnamed`). Example: dived at ₹1,000, band
 ₹970 to ₹1,020; the price runs to ₹1,100 and a 1:10 bonus makes it ₹1,000. The
 band is ₹881.82 to ₹927.27, and the buy is refused: "7.8% above entry band
 (₹881.82–₹927.27, ₹970–₹1,020 at the dive, adjusted for the bonus ex 2026-07-08
@@ -2867,7 +2869,10 @@ of ₹850.
 
 When the basis cannot be told, no position opens on that idea that day: no list
 from NSE (asked twice, then the stored one), a demerger or rights issue, a row
-nobody can read, or an action ex on the dive day itself. The reason reads "its
+nobody can read, an action ex on the dive day itself, or a small company for
+which NSE's own list is empty, since NSE leaves it empty for one that had a bonus
+too (BACKLOG B-380). A main-board company the whole market's list does not name had
+no change. The reason reads "its
 planned price range cannot be set against this close: …", and idle cash counts
 the idea as withheld by the data gate, in either gate mode.
 

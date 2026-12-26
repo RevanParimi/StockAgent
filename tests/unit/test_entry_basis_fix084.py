@@ -17,9 +17,13 @@ sessions later; the action goes ex on Wed 8 Jul, three before it.
   1:10 bonus: / 1.1 = Rs 881.82 to Rs 927.27, level Rs 772.73; a close of
   Rs 1,000 is 1,000 / 927.2727 - 1 = 7.8% above the band.
   1:1 bonus: / 2 = Rs 485 to Rs 510, level Rs 425; a close of Rs 500 is inside.
+
+NSE's list for the whole market never names a small company (SME; measured on
+26 Dec 2026), so its silence says "no change" only of a main-board company.
 """
 from __future__ import annotations
 
+import json
 import random
 from datetime import date, timedelta
 from fractions import Fraction
@@ -39,32 +43,43 @@ from core.portfolio import explain, sizing
 from core.portfolio import plain_words as words
 from core.portfolio.corp_actions import action_record
 from core.portfolio.pricing import SessionClose
+from services.data.fetchers import bhavcopy, corporate_events
 from services.data.fetchers import corporate_action_list as cal
 from tests.unit.test_corp_actions_unread_fix075 import DOWN, _Nse, _Turns
 from tests.unit.test_deploy_idle_cash_sa049 import (D, _h, _idea, _outcomes, _pinned,  # noqa: F401
                                                     _pipeline_world, _prices, _run, _store)
 from tests.unit.test_plain_reasons_pr007 import buy, case, explained, holding, parts_text, rec
 
-REAL_LISTED_ACTIONS = eb.listed_actions      # before conftest's stub is applied
+REAL = {name: getattr(eb, name) for name in ("listed_actions", "rows_of_unnamed")
+        if hasattr(eb, name)}                # before conftest's stubs are applied
 DIVED = "2026-06-29"
 OTHER = {"symbol": "ZZZ", "series": "EQ", "subject": "Dividend - Rs 2 Per Share",
          "exDate": "01-Jul-2026"}
+# What NSE's stored listing says each stock is: SMALL trades on the small-company board.
+LISTING = {code: {"series": "EQ", "isin": "INE000A01010"}
+           for code in ("NEWX", "NEWXY", "RUNX", "OLDX", "CANBK", *(f"I{i}" for i in range(8)))}
+LISTING["SMALL"] = {"series": "SM", "isin": "INE01WM01018"}
 
 
 @pytest.fixture(autouse=True)
-def _the_real_reader(monkeypatch):
-    monkeypatch.setattr(eb, "listed_actions", REAL_LISTED_ACTIONS)
+def _the_real_reader(monkeypatch, tmp_path):
+    for name, real in REAL.items():
+        monkeypatch.setattr(eb, name, real)
+    listing = tmp_path / "nse_listing.json"
+    listing.write_text(json.dumps({"as_of": "2026-07-13", "securities": LISTING}))
+    monkeypatch.setattr(bhavcopy, "_listing_path", lambda: listing)
 
 
 def _row(subject, ex="08-Jul-2026", symbol="NEWX"):
     return {"symbol": symbol, "series": "EQ", "subject": subject, "exDate": ex}
 
 
-def _nse_lists(monkeypatch, *rows, market=None):
+def _nse_lists(monkeypatch, *rows, market=None, own=DOWN):
     """NSE's list for the whole market answers with `rows` (and another stock's dividend, as it
-    always lists something), or with `market` as it is."""
-    nse = _Nse(market=[OTHER, *rows] if market is None else market)
+    always lists something), or with `market` as it is; NSE asked for one stock, with `own`."""
+    nse = _Nse(stock=own, market=[OTHER, *rows] if market is None else market)
     monkeypatch.setattr(cal, "_make_nse_client", lambda: nse)
+    monkeypatch.setattr(corporate_events, "_make_nse_client", lambda: nse)
     return nse
 
 
@@ -299,6 +314,76 @@ def test_a_code_that_cannot_be_resolved_costs_the_buy_and_never_the_sale(tmp_pat
     bought, why, store = _by_switch(tmp_path, monkeypatch, 1000.0)
     assert bought == [] and "its price basis could not be worked out (ValueError)" in why
     assert [t.side for t in store.load_transactions()] == ["SELL"]
+
+
+# ---------------------------------------------------------------------------
+# A stock the whole market's list does not name
+# ---------------------------------------------------------------------------
+
+BEFORE = _row("Annual General Meeting", "01-Jun-2026", "SMALL")
+# (NSE's own list for SMALL, a close, is it bought there, words of the refusal)
+OWN = {
+    "empty, as for a small company that had a bonus": (
+        [], 1000.0, False, "NSE's own list for SMALL is empty, as it is for a small company that "
+                           "had a bonus"),
+    "not read": (DOWN, 1000.0, False, "NSE's own list for SMALL could not be read "
+                                      "(ConnectionError)"),
+    "a 1:1 bonus": ([BEFORE, _row("Bonus 1:1", symbol="SMALL")], 500.0, True, ""),
+    "a 1:1 bonus, the price run up": (
+        [BEFORE, _row("Bonus 1:1", symbol="SMALL")], 1000.0, False, "96.1% above entry band"),
+    "rows, and no change": ([BEFORE], 1000.0, True, ""),
+    "rows from after the dive alone": (
+        [_row("Bonus 1:1", symbol="SMALL")], 500.0, False, "NSE's list read today starts "
+                                                          "2026-07-08"),
+}
+
+
+@PATHS
+@pytest.mark.parametrize("own", OWN)
+def test_a_small_company_is_asked_for_by_itself(own, path, tmp_path, monkeypatch):
+    """The whole market's list answers and holds no small company, so its silence is no answer:
+    a 1:1 bonus of SMALL would leave a run-up to Rs 1,000 inside the band of Rs 970 to 1,020."""
+    rows, close, bought, said = OWN[own]
+    nse = _nse_lists(monkeypatch, own={"SMALL": rows})
+    buys, why, _store_ = path(tmp_path, monkeypatch, close, idea=_newx("SMALL"))
+    assert [t.symbol for t in buys] == (["SMALL"] if bought else []), why
+    assert said in why
+    assert nse.asked.count("SMALL") == 1 and len(nse.market_reads) == 1
+    assert xs.switch_buy_lands(SessionClose(close, D, "agree"), D, _newx("SMALL")) is bought
+
+
+@pytest.mark.parametrize("symbol, listing, asked", [
+    ("NEWX", LISTING, []),                         # on the main board: the market's list has all
+    ("NEWX", {}, ["NEWX"]),                        # no listing on this box: nobody knows
+    ("FRESH", LISTING, ["FRESH"])], ids=["main board", "no listing", "not in the listing"])
+def test_only_a_main_board_companys_silence_is_an_answer(symbol, listing, asked, monkeypatch):
+    nse = _nse_lists(monkeypatch, own={})
+    monkeypatch.setattr(bhavcopy, "load_listing", lambda: listing or None)
+    band = eb.EntryBands(D)(_newx(symbol))
+    assert bool(band.gap) is bool(asked) and sizing.entry_check(1000.0, band)[0] is not bool(asked)
+    assert [a for a in nse.asked if isinstance(a, str)] == asked
+
+
+def test_a_stock_the_markets_list_names_needs_no_listing(monkeypatch):
+    nse = _nse_lists(monkeypatch, _row("Bonus 1:1", symbol="FRESH"))
+    assert eb.EntryBands(D)(_newx("FRESH")).entry_high == 510.0
+    assert [a for a in nse.asked if isinstance(a, str)] == []
+
+
+def test_a_small_companys_own_list_is_read_with_the_markets_and_once(monkeypatch):
+    """Before the lock, for every idea of the run, the earlier-dived one's list first: an answer
+    or a failure stands for the whole run."""
+    nse = _nse_lists(monkeypatch, own={"SMALL": [], "TINY": DOWN})
+    now = [0.0]
+    monkeypatch.setattr(cal, "_now", lambda: now[0])
+    bands = eb.EntryBands(D)
+    bands.read([_newx(), _newx("SMALL", dived="2026-07-06"), _newx("TINY")])
+    bands.read([_newx("SMALL", dived="2026-07-06"), _newx("LATER", dived="2026-07-06")])
+    said = ["SMALL", "TINY", "LATER"]
+    assert [a for a in nse.asked if isinstance(a, str)] == said
+    now[0] = 10_000.0                                # long after a failure may be asked again
+    assert [bool(bands(_newx(s)).gap) for s in ["NEWX", *said]] == [False, True, True, True]
+    assert [a for a in nse.asked if isinstance(a, str)] == said and len(nse.market_reads) == 1
 
 
 # ---------------------------------------------------------------------------

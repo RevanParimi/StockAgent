@@ -157,7 +157,7 @@ account on 2 Dec **[M]**; growth is an estimate from rows a day times bytes a ro
   The list for the whole market, live and then the cache the 19:00 job writes, is read for a stock NSE
   did not answer for (`corporate_action_list.actions_between`), and answers only for a stock it names: it holds
   no fund (so not the index units) and no SME stock. Once a run it is read for the ideas a SWITCH or idle cash may buy
-  (`entry_basis.EntryBands`). Between two runs a screen, a hand sale and the Sunday review
+  (`entry_basis.EntryBands`; an SME idea is asked for by itself). Between two runs a screen, a hand sale and the Sunday review
   read the stored list, or ask NSE once for the whole market (`corporate_action_list.known_actions`), so that a
   bonus counts from its ex-date's close (`corp_actions.counted_at`); a fund or an SME stock is asked for by
   itself (`known_rows_of`). Each run also rewrites `data/market_cache/corporate_events.json`
@@ -304,7 +304,7 @@ environment variable (`cfg(..., env=)`: `ADVISOR_ENABLED`, `AUTOPILOT_ENABLED`, 
 | A per-user step outside any `try` raises (section 1, "Read this first") | the run ends for that user and every later one; no digest, no value point, no delivery for them that day | `[Scheduler] Post-review portfolio pipeline FAILED (non-fatal)`; the error text goes into the review job's outcome (`scheduler.py:1196`, `:1209`) | 0 |
 | The digest, the delivery, the reconcile or the case upkeep fails for a user | WARNING, the rest goes on; the review job still reads on its cohort alone | the WARNING in `app_logs` | 0 |
 | NSE's surveillance report cannot be read | no new position opens that day; sells go on (`autopilot.py::surveillance_report`) | WARNING | 0 |
-| NSE's list for the whole market cannot be read, live or stored | no new position opens that day, since a bonus or split after an idea's dive cannot be ruled out (`entry_basis.py`); sells and top-ups go on | `[entry_basis] no list of corporate actions` | 0 |
+| NSE's list for the whole market cannot be read, live or stored, or the idea is an SME stock and NSE's own list for it is empty | no new position opens that day, since a bonus or split after an idea's dive cannot be ruled out (`entry_basis.py`); sells and top-ups go on | `[entry_basis] no list of corporate actions` | 0 |
 | A crash after the ledger append, before the save | the ledger is ahead; a re-run books nothing twice | `reconcile` drift alert to the owner | 0 |
 | Idle-cash deployment or index parking raises | the day's sells and switches stand; nothing bought or parked; ERROR and an `error` in the digest (`autopilot.py::execute_advice`) | ERROR line | 0 |
 | A case cannot be written | the trade stands; ERROR (`autopilot.py::execute_advice`) | ERROR line | 0 |

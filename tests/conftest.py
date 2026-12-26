@@ -283,12 +283,14 @@ def _surveillance_all_clear(monkeypatch):
 @pytest.fixture(autouse=True)
 def _no_action_since_a_dive(monkeypatch):
     """FIX-084: every buy that opens a position asks NSE's list for the whole
-    market whether a bonus or a split went ex since the idea's dive, and buys
-    nothing without an answer. The suite's buys see a list that names no stock
-    unless a test puts the real reader back, as test_entry_basis_fix084.py
-    does."""
+    market whether a bonus or a split went ex since the idea's dive, and NSE's
+    own list for a stock that one does not name; without an answer it buys
+    nothing. The suite's buys see a list that names no stock, each of them one
+    it would name, unless a test puts the real readers back, as
+    test_entry_basis_fix084.py does."""
     from core.portfolio import entry_basis as _basis
     monkeypatch.setattr(_basis, "listed_actions", lambda first, on: ({}, first.isoformat(), ""))
+    monkeypatch.setattr(_basis, "rows_of_unnamed", lambda code, on: ([], ""))
 
 
 @pytest.fixture(autouse=True)

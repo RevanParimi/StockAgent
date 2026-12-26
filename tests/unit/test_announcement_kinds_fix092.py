@@ -382,6 +382,17 @@ MADE_UP = {
     "another person beside the managing director": (
         "Updates", "The Managing Director of the Company informed the Board that Mr. C D, Company "
         "Secretary, has resigned.", "watched"),
+    "the managing director tells of another's resignation": (
+        "Updates", "The Managing Director of the Company informed the Board about the resignation of "
+        "the Company Secretary", "watched"),
+    "a news item about the managing director": (
+        "News Verification", "The Exchange has sought clarification from X Limited with respect to "
+        "recent news item captioned Managing Director of the company has resigned", "watched"),
+    "stepping down when the term ends": (
+        "Updates", "Mr. A B, Managing Director of the Company, will step down on completion of his "
+        "term", "watched"),
+    "a joint venture sold to the promoters": (
+        "Sale or disposal", "Sale of 30% stake in a joint venture to the Promoter Group", "watched"),
     "the next sentence names the managing director": (
         "Resignation", "Resignation of Ms. C D, Company Secretary. The Managing Director has been "
         "authorised to sign.", "watched"),

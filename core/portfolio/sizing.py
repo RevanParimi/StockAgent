@@ -212,6 +212,10 @@ def under_one_share_note(size: BuySize, price: float, what: str) -> str:
 # Entry rule
 # ---------------------------------------------------------------------------
 
+def _band(lo: float, hi: float) -> str:
+    return f"{_price(lo)}–{_price(hi)}" if lo > 0 else f"up to {_price(hi)}"
+
+
 def entry_check(price: float, idea) -> tuple[bool, str]:
     """
     May a buy that opens a position take place at `price`, given its shelf
@@ -220,20 +224,33 @@ def entry_check(price: float, idea) -> tuple[bool, str]:
     Allowed at or below `entry_high` and above `invalidation_level`. Below
     `entry_low` it is cheaper than planned, and the note says so. No idea, or
     an idea with no band, is refused: the case was never priced.
+
+    FIX-084: every buy passes the idea's band in the rupees of the session's
+    close (entry_basis.EntryBand); one that a bonus or split changed is named
+    with the prices of the dive, and one that could not be converted (`gap`)
+    is refused.
     """
     if idea is None:
         return False, "not an active shelf idea with an entry band; needs a fresh deep dive"
+    gap = getattr(idea, "gap", "")
+    if gap:
+        return False, f"its planned price range cannot be set against this close: {gap}"
     lo = float(getattr(idea, "entry_low", 0.0) or 0.0)
     hi = float(getattr(idea, "entry_high", 0.0) or 0.0)
     inval = float(getattr(idea, "invalidation_level", 0.0) or 0.0)
     if hi <= 0:
         return False, "no entry band on record; needs a fresh deep dive"
-    band = f"{_price(lo)}–{_price(hi)}" if lo > 0 else f"up to {_price(hi)}"
+    band, level = _band(lo, hi), _price(inval)
+    at_dive = getattr(idea, "at_dive", None)
+    if at_dive:
+        said = f"at the dive, {idea.adjusted}"
+        band = f"{band}, {_band(*at_dive[:2])} {said}"
+        level = f"{level} ({_price(at_dive[2])} {said})"
     if price > hi:
         return False, (f"{(price / hi - 1) * 100:.1f}% above entry band ({band}); "
                        "needs a fresh deep dive")
     if inval > 0 and price <= inval:
-        return False, (f"at or below its invalidation level {_price(inval)}; "
+        return False, (f"at or below its invalidation level {level}; "
                        "the idea's case no longer holds")
     if lo > 0 and price < lo:
         return True, (f"{(1 - price / lo) * 100:.1f}% below entry band ({band}): "

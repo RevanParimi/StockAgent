@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import random
 import threading
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 import pytest
 
@@ -756,7 +756,10 @@ def test_a_manual_sale_records_its_cost_so_its_result_counts(tmp_path, monkeypat
     from core.intelligence.rl.workflows.daily_review import SessionClose
     monkeypatch.setattr(papi, "session_close",
                         lambda sym, d: (SessionClose(90.0, d, "agree"), d))
-    monkeypatch.setattr(papi.corp_actions, "known_rows", lambda held, on: ({}, ""))   # FIX-079
+    monkeypatch.setattr(papi.corp_actions, "known_rows", lambda held, on: ({}, {}))   # FIX-079
+    from core.intelligence.rl import nse_calendar      # FIX-086: a hand sale waits for the close
+    monkeypatch.setattr(nse_calendar, "now_ist", lambda: datetime(
+        2026, 10, 23, 19, 30, tzinfo=nse_calendar.IST))
     store = PortfolioStore(user_id="primary", base_dir=str(tmp_path))
     p = store.load()
     p.holdings = [Holding(symbol="MINE", sector="it", qty=10, avg_buy_price=100.0,

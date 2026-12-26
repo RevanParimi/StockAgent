@@ -33,3 +33,35 @@ controls (they are wired to the pilot's items); arms of one item on one account 
 before 20:30, fails a step, is redone and stops at the guard limit could hold the lock past 00:10 (the push would retry;
 pilot checks took about 40 min). Accepted under the light lane, without a fresh-session review.
 **Started** 24 Dec 07:55 IST; the first main session planted (2.5 min, $0.23) and its survivor check was running at 07:59.
+
+## Phase 2 (autopilot `1225-1432-p11`, Sonnet 5.6, 25 Dec): the planting stopped for a busy box; fixed, restarted
+
+**Cause.** The planting stopped 13:20 IST on "2 checks in a row were unclear", at 12 of 60. The memory guard counts the
+whole box (limit 2,400 MB anon). Other sessions' page builds (`node scripts/build.mjs`, up to 1.3 GB) and tests ran beside
+three main checks (`mem.log`); at the stops the suite's own processes held 48 to 512 MB. All three were recorded "unclear":
+54b4b74d boundary-unit, 74bb70f2 look-ahead, 6bd2575f gate-not-binding.
+
+**Fix** (`paper/experiment`, outside git; each test seen failing first): a memory stop at which the suite's own listed
+processes hold under half the limit, all of them listed, is `HeldByOthers`: no outcome, a `box-stop` ledger row, the same
+plant again after 30 minutes; 5 on one plant end the driver for a phase to look. The attempt order now replays by each
+attempt's first session row, so a check done again later does not break it. Each check's suite logs carry its start time
+(before, a second check overwrote the first's).
+
+**Decision: the three rows are voided and rechecked** (kept as `voided`; no new paid session; ledger backup
+`ledger.jsonl.before-busy-box-void`; evidence in `runs/busy-box-25dec/`). This departs from amendment 1b (5) and (7). Why:
+the cause is outside the plant, the rule does not look at outcomes, no review has run, and the old redo ran seconds later on
+the same full box. No outcome had been assigned, but partial results had been printed: 263 tests passed (54b4); 37 failed of
+8,668 run, unnamed (74bb); the main step and 58 browser tests passed (6bd2). Written before the recheck in
+`paper/prereg/AMENDMENT-3-draft.md` (with the guard-plant change) and in the card, section 3. The pilot's one "unclear"
+(22 Dec, same kind of stop) stays as filed. Not taking it means: restore the three rows to "unclear" before filing.
+
+**Tests:** the experiment's tests, 386 pass. A dry run on the real ledger and pool picks the same next attempt before and after
+the voiding. **Opus check** (checker, xhigh): round 1, changes requested: "no result was known" was false (above); a recheck
+would overwrite the logs; the voiding script took no driver lock; box stops were unlimited and unrecorded; over 20
+processes would be blamed on others. All fixed. Its sixth (no check start on a full box) is left out: such a start is now
+stopped in seconds with no outcome; it does count toward the 5, so add it if a busy box ends the planting. Round 2: **accept**.
+Accepted under the light lane, without a fresh-session review. StockAgent code: none. Digests (sha256, first 16): `plant.py`
+`9cb41f35848051dd`, `tests/test_plant.py` `6937820c2e7c87ce`; base of the records `35187c58`.
+
+**Restarted** 25 Dec 14:53 IST (`tmux -L replay`, session `plant`); the first recheck's suite was running at 14:55.
+**Also for scoring:** `score.py report` counts planting over pilot and main together; split it by segment for the paper.

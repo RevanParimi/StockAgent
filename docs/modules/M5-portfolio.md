@@ -28,10 +28,10 @@ the rest together.
    open (`executable.py`, written each Sunday).
 2. **The ledger is the authority; `portfolio.json` is derived from it** (`autopilot.py` docstring).
    For the autopilot's trades and for dividends, a trade is appended to `transactions.jsonl` first and
-   the portfolio saved second (`autopilot.py:889-892`); a manual add, the CSV import and the seeding
+   the portfolio saved second (`autopilot.py::execute_advice`); a manual add, the CSV import and the seeding
    script save `portfolio.json` first (`portfolio_api.py:192`, `:210-211`; `store.py:688-717`;
    `seed_autopilot.py:92-94`). A crash between the two leaves the ledger ahead; the `txn_id`
-   (`autopilot.py:94`) stops a re-run trading twice, and `reconcile` finds the gap and never
+   (`autopilot.py::make_txn_id`) stops a re-run trading twice, and `reconcile` finds the gap and never
    repairs it (`reconcile.py:1-17`). **[M]** `[reconcile] clean` on all 21 weekday runs of 2 to 30
    Nov and on 1 Dec. A replay of all 88 ledger rows against `portfolio.json` on 2 Dec: 0 gaps in the
    cash chain, ₹0.00 cash difference, 0 quantity mismatches.
@@ -97,13 +97,15 @@ A recommended trade can end as no trade. The reason is written in one of four pl
 
 | Refusal | Where it is recorded |
 |---|---|
-| A SWITCH's buy leg is refused (price outside the idea's band, NSE surveillance, no fresh close, resale wait, analysis of another symbol, cap) | the SELL's `note` in `transactions.jsonl` ("buy leg skipped: …; ₹… stays in cash", `autopilot.py:219-231`), and a `switch_buy_skipped` alert |
-| An ADD is refused (cooldown) | an INFO line `[autopilot] ADD <sym> skipped: cooldown` (`autopilot.py:479-480`): 16 lines on 12 days in November **[M]**; no ledger row |
+| A SWITCH's buy leg is refused (a crisis or no market regime for the day, price outside the idea's band in the rupees of that close (`entry_basis.py`), NSE surveillance, no fresh close, resale wait, analysis of another symbol, cap) | the SELL's `note` in `transactions.jsonl` ("buy leg skipped: …; ₹… stays in cash", `autopilot.py::_note_skipped_buy`), and a `switch_buy_skipped` alert |
+| A TRIM's reason lasts after its sale | the advice row: HOLD, the note `ALREADY_TRIMMED`, `trimmed_on` with the sale's day; no ledger row, no alert |
+| An ADD is refused (cooldown) | an INFO line `[autopilot] ADD <sym> skipped: cooldown` (`autopilot.py::_execute_buys`): 16 lines on 12 days in November **[M]**; no ledger row |
 | No ADD is advised (HOLD): the latest analysis is not a BUY by band and model (FIX-055) | the advice row's note `ADD_NEEDS_BUY` and its `top_up_wait`; no ledger row |
 | No verdict but HOLD: nobody could say whether a bonus or a split went ex since the buy (FIX-075) | the advice row's note `ACTIONS_UNREAD` and its `actions_unread`; the run's `actions_unread`, so the review job reads `partial` |
 | An ADD is refused by NSE's surveillance report | the digest's holding row, `top_up_skipped` (`digest.py:66`, `:88`); no ledger row, so the cooldown does not start |
+| A sold holding's money moved into no idea (a plain EXIT) | each idea's `reason` in `switch_evaluations.jsonl`: `conviction_gap_too_small` against the holding's own analysis score (`origin_score`), `holding_score_unknown` with no usable analysis of it, a sector not underweight, already held, the data gate |
 | Idle cash was not deployed, or an idea not bought | the digest's `deployment.reasons` (`deployment.py:236`) |
-| A holding has no daily review (the managed list's cap) | the digest row's `not_reviewed` (`autopilot.py:703`) |
+| A holding has no daily review (the managed list's cap) | the digest row's `not_reviewed` (`autopilot.py::_follow_holdings`) |
 
 ### 1.3 What the advisor did in production, before tonight's run
 
@@ -125,7 +127,7 @@ account on 2 Dec **[M]**; growth is an estimate from rows a day times bytes a ro
 
 | File | One row is | Read by | Now | Growth a year |
 |---|---|---|---|---|
-| `portfolio.json` | the account: holdings (raw and adjusted quantity and price, buy date, `applied_actions`, dividends), watchlist, `cash_deployable`, `capital_in`, `autopilot`, `last_autopilot_run`, `risk_profile`, and `parked` (FLOOR-1) | everything in M5, the API, chat, promotion (`promotion.py:220`) | 15 KB, 30 holdings, 21 watched | flat |
+| `portfolio.json` | the account: holdings (raw and adjusted quantity and price, buy date, `applied_actions`, dividends, and `lots`: the shares bought on another day than the buy date, FIX-077), watchlist, `cash_deployable`, `capital_in`, `autopilot`, `last_autopilot_run`, `risk_profile`, and `parked` (FLOOR-1) | everything in M5, the API, chat, promotion (`promotion.py:220`) | 15 KB, 30 holdings, 21 watched | flat |
 | `transactions.jsonl` | one booked trade, `side` BUY, SELL, DIV or DEPOSIT (an index parking trade is a BUY or SELL row with verdict PARK or UNPARK, FLOOR-1); cash before and after, costs, the advice it came from | pipeline, results, reconcile, API | 88 rows, 82 KB (BUY 63, SELL 22, DIV 2, DEPOSIT 1; source autopilot 70, seed 16, manual 2) | about 1 MB at 1,000 rows |
 | `advice_ledger.jsonl` | the advisor's record for one holding on one review day | API (`GET /advice`), weekly review, the auditor | 564 rows, 0.43 MB, 26 to 28 a day | 5 MB |
 | `switch_evaluations.jsonl` | one (holding, shelf idea) pair the rule weighed, taken or not | the auditor's switch lane only | 1,635 rows, 0.62 MB, 66 dates, **140 rows on the latest date** | 14 MB |
@@ -152,10 +154,13 @@ account on 2 Dec **[M]**; growth is an estimate from rows a day times bytes a ro
 - `atlas.db` `user_instruments`: the index of what each account holds or watches (M2).
 - `telemetry.db`: `llm_calls`, `job_runs` (M1).
 - NSE's corporate actions are **read live, per held stock, every run** (`corporate_events.read_corp_actions`).
-  The list for the whole market, live and then the cache the 19:00 job writes, is read only for a stock NSE
-  did not answer for (`corporate_action_list.actions_between`). Between two runs a screen, a hand sale and the
-  Sunday review read the stored list, or ask NSE once for the whole market (`corporate_action_list.known_actions`),
-  so that a bonus counts from its ex-date's close (`corp_actions.counted_at`). Each run also rewrites `data/market_cache/corporate_events.json`
+  The list for the whole market, live and then the cache the 19:00 job writes, is read for a stock NSE
+  did not answer for (`corporate_action_list.actions_between`), and answers only for a stock it names: it holds
+  no fund (so not the index units) and no SME stock. Once a run it is read for the ideas a SWITCH or idle cash may buy
+  (`entry_basis.EntryBands`; an SME idea is asked for by itself). Between two runs a screen, a hand sale and the Sunday review
+  read the stored list, or ask NSE once for the whole market (`corporate_action_list.known_actions`), so that a
+  bonus counts from its ex-date's close (`corp_actions.counted_at`); a fund or an SME stock is asked for by
+  itself (`known_rows_of`). Each run also rewrites `data/market_cache/corporate_events.json`
   (`services/data/fetchers/corporate_events.py:25`; `pipeline.py:317`), a cache of what was read.
 
 **A guest book (added 15 Dec 2026; no account is one until the opening script is run) [C].** Its folder is like any other, with one file more, `guest_book.json`: its existence makes the book a guest (`core/portfolio/books.py`), and inside are the day it was opened, its capital and the two index closes it is measured from. What the product learns about a stock only a guest holds lies in `data/guest/` (`predictions/`, `scores.db`, `events/`, `verdict_shadow.jsonl`), not in the folders above: [technical design, "A guest book"](../TECHNICAL_DESIGN.md#a-guest-book).
@@ -192,8 +197,8 @@ console archive it is the only one too: 10 lines on 30 Nov, 2 on 1 Dec, 1 so far
 
 - **DEBUG lines are never stored** (M2 deep dive, section 7). M5's: the shelf could not be read
   (`pipeline.py:254`), a candidate had no close (`:311`), a stock has no registry sector
-  (`autopilot.py:335`), a day has no Nifty close for a deposit (`results.py:737`, `:749`), and a
-  grade that could not be read for a temporary reason (`exit_shadow.py:768`; the row itself says
+  (`autopilot.py::_sector_of`), a day has no Nifty close for a deposit (`results.py:737`, `:749`), and a
+  grade that could not be read for a temporary reason (`exit_shadow.py:829`; the row itself says
   `ungraded`).
 - **The percent-dividend warning names neither the stock nor the ex-date** (`corp_actions.py:218-221`),
   so it cannot be tied to a holding (B-154).
@@ -258,11 +263,11 @@ environment variable (`cfg(..., env=)`: `ADVISOR_ENABLED`, `AUTOPILOT_ENABLED`, 
 | Setting | Code default | Production | What it changes |
 |---|---|---|---|
 | `advisor.enabled` | true | true | off: the pipeline returns `disabled`, no advice, no trade (`pipeline.py:187`) |
-| `autopilot.enabled` | true | true | off: advice is written, nothing is executed (`autopilot.py:792`) |
-| `advisor.exit_rule` | `shadow` | **`evidence`** | which exit rule sells; an unknown word reads as `shadow` (`exit_shadow.py:140-149`) |
-| `advisor.min_hold_sessions` | 10 | 10 | `case_broken` waits this long after a buy; stops never wait |
+| `autopilot.enabled` | true | true | off: advice is written, nothing is executed (`autopilot.py::execute_advice`) |
+| `advisor.exit_rule` | `shadow` | **`evidence`** | which exit rule sells; an unknown word reads as `shadow` (`exit_shadow.py:146-155`) |
+| `advisor.min_hold_sessions` | 10 | 10 | `case_broken` waits this long after a buy, and bad news filed meanwhile is kept for it; stops never wait. Which NSE announcements may sell: `sale_kinds.py` (M7) |
 | `advisor.stop_atr_mult`, `stop_buckets` | 3.0; large 8 to 12, mid 12 to 18, small 15 to 22 | the same | the stop; **12.0% on every row until tonight** (section 1.3) |
-| `advisor.trim_profit_pct` | 25 | 25 | a TRIM needs this much profit, then a confidence fall of 0.05 or a reversion prior of 0.20 (`advisor.py:862-871`) |
+| `advisor.trim_profit_pct` | 25 | 25 | a TRIM needs this much profit, then a confidence fall of 0.05 against the same rows as issued, or a reversion prior of 0.20 (`advisor.py::decide`); it sells once until that reason has been away at a review (`Holding.trimmed_on`, FIX-073) |
 | `advisor.add_min_direction_accuracy` | 0.60 | 0.60 | an ADD needs 60% right directions in the last 7 reviews |
 | `advisor.max_position_pct`, `max_sector_pct` | 10, 30 | 10, 30 | the caps on total equity after a buy |
 | `advisor.switch_conviction_gap` | 0.15 | 0.15 | how much stronger a shelf idea must be to replace an EXIT |
@@ -279,7 +284,7 @@ environment variable (`cfg(..., env=)`: `ADVISOR_ENABLED`, `AUTOPILOT_ENABLED`, 
 | `portfolio.park_min_trade_inr` | 25,000 | 25,000 | a smaller index trade waits |
 | `portfolio.active_share_shadow` | true | true | FLOOR-2 rows, for an account that parks cash; off stops the rows |
 | `autopilot.loss_limit_pct` | 0 | 0 | PR-028: the fall from the book's highest value at which no new position opens; 0 records what 10 would have done |
-| `portfolio.max_managed_tickers` | 40 | **60** | the cap on enabled entries; a holding the cap keeps out gets no daily review or forecast (`TECHNICAL_DESIGN.md:2283-2287`). The pipeline still advises every holding with a close (`pipeline.py:360-423`), and the stop, the trailing stop and `case_broken` read the price (`advisor.py:837-857`), so a held stock can still be sold; its ADDs stay blocked without a forecast (M4 deep dive) |
+| `portfolio.max_managed_tickers` | 40 | **60** | the cap on enabled entries; a holding the cap keeps out gets no daily review or forecast (`TECHNICAL_DESIGN.md:2283-2287`). The pipeline still advises every holding with a close (`pipeline.py:360-423`), and the stop, the trailing stop and `case_broken` read the price (`advisor.py::decide`), so a held stock can still be sold; its ADDs stay blocked without a forecast (M4 deep dive) |
 | `portfolio.guest_data_dir` | `data/guest` | the same | where the stocks only a guest book holds are read and reviewed |
 | `portfolio.guest_review_budget_minutes` | 120 | 120 | minutes into the 20:00 job after which no review or forecast of a guest's stock starts; its trades still run |
 | `portfolio.costs`, `portfolio.tax` | `{}` | dated `as_of: 2026-10-31` | the charges taken from cash with each trade; the tax estimate shown, never taken |
@@ -293,19 +298,22 @@ environment variable (`cfg(..., env=)`: `ADVISOR_ENABLED`, `AUTOPILOT_ENABLED`, 
 | A holding has no close for D | it is not advised and cannot be sold that day (`pipeline.py:283-290`) | `[portfolio_pipeline] … not advised N`; the review job reads `partial` | 0 in 21 runs |
 | The advisor raises for one holding | the same (`pipeline.py:446`) | the same | 0 |
 | The corporate-action sync fails | every position is left alone for the day: HOLD, note `ACTIONS_UNREAD` (KT section 6) | `[portfolio_pipeline] corp-action sync failed`; the review job reads `partial` | 0 |
-| NSE's corporate-action read fails for one stock | NSE's list for the whole market answers in its place, live and then as stored; with neither, that stock is left alone for the day (HOLD, note `ACTIONS_UNREAD`) | `[corp_actions] NSE's list for <SYM> could not be read`; when left alone, `<SYM> is left alone today`, and the review job reads `partial` | 0 `actions() failed` lines in the saved logs |
+| NSE's corporate-action read fails for one stock | NSE's list for the whole market answers in its place, live and then as stored, if it names the stock; with neither, and for a fund or an SME stock, which it never names, that stock is left alone for the day (HOLD, note `ACTIONS_UNREAD`) | `[corp_actions] NSE's list for <SYM> could not be read`; when left alone, `<SYM> is left alone today`, and the review job reads `partial` | 0 `actions() failed` lines in the saved logs |
 | A screen or a hand sale needs NSE's list between two runs and none answers (FIX-079) | the screen and the Sunday review show the stored share count; a hand sale is refused (503) and writes nothing | `[corp_actions] shares are shown as stored`; `[portfolio_api] hand sale of <SYM> refused` | not looked for yet |
+| A stock's shares change after its forecast in a way no ratio converts (a demerger, a rights issue) | the path's direction is FLAT until a new forecast: no ADD, no crisis or shock exit; the stops still sell. The daily review does not grade the stock either (stage `price_basis`) | note `FORECAST_BASIS`; `[advisor] … the forecast's direction is not read` | none yet; read back over all 175 stored forecasts of managed stocks, one stock: OLAELEC's rights issue, ex 13 Oct 2026 |
+| A hand sale, or an add or CSV row without a price, comes before NSE has the close it books (FIX-086) | it is refused (409, 422, a row error) and writes nothing; the answer names the day and the hour | the screen's message | not looked for yet |
 | A per-user step outside any `try` raises (section 1, "Read this first") | the run ends for that user and every later one; no digest, no value point, no delivery for them that day | `[Scheduler] Post-review portfolio pipeline FAILED (non-fatal)`; the error text goes into the review job's outcome (`scheduler.py:1196`, `:1209`) | 0 |
 | The digest, the delivery, the reconcile or the case upkeep fails for a user | WARNING, the rest goes on; the review job still reads on its cohort alone | the WARNING in `app_logs` | 0 |
-| NSE's surveillance report cannot be read | no new position opens that day; sells go on (`autopilot.py:112-124`) | WARNING | 0 |
+| NSE's surveillance report cannot be read | no new position opens that day; sells go on (`autopilot.py::surveillance_report`) | WARNING | 0 |
+| NSE's list for the whole market cannot be read, live or stored, or the idea is an SME stock and NSE's own list for it is empty | no new position opens that day, since a bonus or split after an idea's dive cannot be ruled out (`entry_basis.py`); sells and top-ups go on | `[entry_basis] no list of corporate actions` | 0 |
 | A crash after the ledger append, before the save | the ledger is ahead; a re-run books nothing twice | `reconcile` drift alert to the owner | 0 |
-| Idle-cash deployment or index parking raises | the day's sells and switches stand; nothing bought or parked; ERROR and an `error` in the digest (`autopilot.py:846`, `:873`) | ERROR line | 0 |
-| A case cannot be written | the trade stands; ERROR (`autopilot.py:908`) | ERROR line | 0 |
+| Idle-cash deployment or index parking raises | the day's sells and switches stand; nothing bought or parked; ERROR and an `error` in the digest (`autopilot.py::execute_advice`) | ERROR line | 0 |
+| A case cannot be written | the trade stands; ERROR (`autopilot.py::execute_advice`) | ERROR line | 0 |
 | `portfolio.json` is corrupt | renamed aside (`store.py:157-176`), changes return HTTP 409 (`store.py:200-207`, `server.py:501-505`), a critical owner alert | the alert; `portfolio.json.corrupt-*` | 0 |
 | Cash or quantity drift | detected, never repaired; a critical owner alert (`reconcile.py:101-105`) | the alert; `[reconcile] DRIFT` | 0 of 22 |
 | A model call fails | the narration falls back to template text; a case to the deterministic case; plain words to the template (narration: `narrator.py:134-144`; the case and the plain words have their own fallbacks) | `llm_calls.success = 0` | 0 of 241 |
 | A JSONL line is half-written | the loader skips it with a WARNING (`store.py:430-466`, and the other loaders) | `[PortfolioStore] skipping bad …` | 0 |
-| An identity is unresolved | every verdict for the holding, EXIT included, is HOLD with note IDENTITY (`advisor.py:819`) | the advice row's notes | not read |
+| An identity is unresolved | every verdict for the holding, EXIT included, is HOLD with note IDENTITY (`advisor.py::decide`) | the advice row's notes | not read |
 | **The run is repeated for a session** | the advice and switch rows are written again (B-152) | rows twice | **5 dates** |
 | **Email delivery** | every email is dead since 26 Nov (B-156) | `outbox.status = dead`; each dead letter logs a WARNING (`outbox.py:283`); **no push or other notice reaches the owner** | **31 rows** |
 
@@ -379,7 +387,7 @@ Each is a BACKLOG entry.
    rows are in the files twice, on 11 Sep, 1 Oct, 19 Oct, 9 Nov and 23 Nov; every repeat carries the
    same `rationale_hash` (20 of 20). **[L]** `trading_days_ago` gives each of those five sessions to
    two weekday runs, because the next weekday was an NSE holiday (14 Sep, 2 Oct, 20 Oct, 10 Nov, 24
-   Nov). The second run books no trade (the monotonic marker, `autopilot.py:810`) and no second value
+   Nov). The second run books no trade (the monotonic marker, `autopilot.py::execute_advice`) and no second value
    point or exit-shadow row (`record_value_point`'s date test; the `*_once` writers), and it rewrites the
    day's digest file with the first run's record kept (`keep_day_record`), but
    `store.append_advice` (`pipeline.py:423`) and `append_switch_evaluations` (`:449`) have no such guard,
@@ -420,8 +428,8 @@ Each is a BACKLOG entry.
    short by `quantity × faceVal × percent ÷ 100`); make the warning name the stock and the ex-date first.
 4. **B-155: reads of the newest 2,000 ledger rows.** `analysed_elsewhere` (`pipeline.py:259`) finds
    a holding bought on another company's analysis from those rows. Others read the same window: the
-   resale wait (`pipeline.py:269`), the ADD cooldown (`autopilot.py:300`), the `txn_id` dedupe
-   (`autopilot.py:812`; `corp_actions.py:454`; `portfolio_api.py:186`, `:308`) and the plain-words step
+   resale wait (`pipeline.py:269`), the ADD cooldown (`autopilot.py::_last_add_date`), the `txn_id` dedupe
+   (`autopilot.py::execute_advice`; `corp_actions.py:454`; `portfolio_api.py:186`, `:308`) and the plain-words step
    (`pipeline.py:593`); these need only recent rows. `reconcile`, the results and the API's trade list
    read all of them. With 88 rows in five months
    it is far off. **Promote when:** the ledger passes 1,500 rows; then read every row for the

@@ -368,9 +368,9 @@ Cash/day-change/range-chart/activity are now live-wired via `/portfolio/performa
 | `search` (string) | TopNav search input (display only) |
 | `addOpen` (bool) | AddHoldingModal visibility |
 
-**Add holding:** `AddHoldingModal` debounce-searches `GET /ui/search?q=` for ticker autocomplete, then `POST /portfolio/holdings` with `{symbol, qty, buy_date, price?}` — no `sector` sent; the backend resolves it via `SectorRegistry`. `price` omitted → backend prices at the real NSE close for `buy_date`. Success calls `onAdded()` → `live.reload()`.
+**Add holding:** `AddHoldingModal` debounce-searches `GET /ui/search?q=` for ticker autocomplete, then `POST /portfolio/holdings` with `{symbol, qty, buy_date, price?}` — no `sector` sent; the backend resolves it via `SectorRegistry`. `price` omitted → backend prices at the real NSE close for `buy_date`, or answers 422 while that close is not out yet; the modal shows the reason (`detail`). Success calls `onAdded()` → `live.reload()`.
 
-**Row delete:** the Remove button in each opened holding (`HoldingRow`) calls `DELETE /portfolio/holdings/{symbol}` then `onRemoved()` → `live.reload()`.
+**Row delete:** the Remove button in each opened holding (`HoldingRow`) calls `DELETE /portfolio/holdings/{symbol}` then `onRemoved()` → `live.reload()`. A refusal (409: the close it would book is not out yet; 503: NSE's list of bonuses unread) shows the server's reason in an alert and the holding stays.
 
 ---
 
@@ -596,7 +596,7 @@ FastAPI server at `http://localhost:8001`. Frontend served at `/app` via `Static
 | `GET` | `/portfolio` | portfolio_api.py | `{user_id, risk_profile, holdings[], watchlist[]}` — holdings marked to market (`last_close`, `last_close_date` = the date of the bar the price came from, `pnl_pct`) | `window.PORTFOLIO.holdings` (PortfolioPage live mode) |
 | `GET` | `/portfolio/digest/latest` | portfolio_api.py | Latest EOD digest `{holdings[{symbol,verdict,reason,...}], escalations[]}`; 404 until first advisor run | `window.PORTFOLIO.alerts` (AlertsCard) + Agent-take column |
 | `POST` | `/portfolio/holdings` | portfolio_api.py | `{holding, promotion}` — body `{symbol, qty, buy_date, price?}`; sector resolved server-side | AddHoldingModal submit |
-| `DELETE` | `/portfolio/holdings/{symbol}` | portfolio_api.py | `{removed, demoted}` | HoldingsTable row delete |
+| `DELETE` | `/portfolio/holdings/{symbol}` | portfolio_api.py | `{removed, demoted}`; 409 or 503 with the reason in `detail` when the sale is refused | HoldingsTable row delete |
 | `GET` | `/portfolio/performance` | portfolio_api.py | `{cash, market_value, total_equity, capital_in, in_stocks_pct, cash_pct, realized_pnl, realized{gross, costs, net_of_costs, estimated_costs}, costs{charged, estimated, on_open_positions, rates_as_of}, tax_estimate{years[{year, short_term, long_term, short_term_taxable, long_term_taxable, long_term_exemption_used, tax, cess, total, sales, ...}], total, rates_as_of, basis}, unrealized_pnl, day_change_pct, total_return_pct, as_of, autopilot, history[{date, market_value, cash, total_equity, capital_in, day_change_pct, recorded_at, nifty_value}], benchmark, vs_nifty, ranges, range_points, closed_trades}` — reads every value point and transaction; `history` is the last 400 points; sourced from `value_history.jsonl`, falls back to a live mark when history is empty; `vs_nifty`, `ranges` and `closed_trades` need cash accounting (core/portfolio/results.py) | Hero stats, the Nifty comparison, the range chart and figure, the closed-trade card (`live.perf`) |
 | `GET` | `/portfolio/transactions?limit=` | portfolio_api.py | `{transactions: [{txn_id, date, symbol, side, qty, price, realized_pnl, costs{..., total, rates_as_of, estimated}, source, verdict, note, ...}]}` — newest first; a trade from before costs were charged has its costs estimated (`estimated: true`), a DIV has `costs: null` | `LiveActivityCard` (`live.txns`) |
 | `GET` | `/ui/search?q=` | ui_data.py | `{results: [{sym, name, type, snippet?}], query}` — ticker + thesis text search, max 8 | AddHoldingModal autocomplete |

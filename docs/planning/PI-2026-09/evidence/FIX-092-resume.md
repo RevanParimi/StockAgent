@@ -1,16 +1,18 @@
-# FIX-092 resume (autopilot 1226-1614-p10, 26 Dec 2026)
+# FIX-092 resume (autopilot 1226-1624-p11, 26 Dec 2026)
 
-**State:** measured and designed, **no product code and no test yet**; no branch yet, nothing uncommitted. The numbers, the 23 filings and the build sheet are in the
-[receipt](FIX-092.md): read its "Build sheet" and build that. The measuring is not to be done again.
+**State:** built on `story/FIX-092` at `cd7cc2b5` (from `story/FIX-082`, `7eeb8688`), not pushed, nothing uncommitted. Its own tests and the nearest files pass; the
+[receipt](FIX-092.md), "Session 2", says what was built, what changed from the build sheet, and why.
 
 **Next, in order:**
-1. `git checkout -b story/FIX-092 story/FIX-082` (`7eeb8688`), so both go live together.
-2. Tests first, `tests/unit/test_announcement_kinds_fix092.py`, through the real review (`xs.exit_evidence` + `decide`, as `test_early_bad_news_fix082.py` does), with NSE's real
-   sentences from `analysis_data/fix092/ann.jsonl`: 30 Nov (0.20%) does not sell a holding of 10 sessions; THYROCARE's 9.9%, a statutory auditor and a managing director do; an unknown share
-   count sells nothing and names the gap; a subsidiary's auditor, a deputy managing director, an unnamed resignation and a rating "revision" do not. See them fail.
-3. Build, then the documents: TECHNICAL_DESIGN sections 4 and 9 (line 1898 on), M5, M7 (the "label is wrong" row), the Atlas's M5 and M7, KT if it states the rule, the testing guide.
-4. The checks as `analysis_data/fix082/after.sh` (copy it; `BASE=7eeb8688`; a new module goes in the map; pause the planting first, HANDOFF).
-5. Then the full suite and a fresh review, after FIX-082's.
+1. On the branch, pause the planting (HANDOFF), then `bash analysis_data/fix092/after.sh` in the background: 33 planted faults, the map and both pages, about 200 test files in four
+   parts, the commit of the map, the eight guards, `proof 7eeb8688..`. It waits for the box itself, and stops at the first red step (output: `analysis_data/fix092/out`).
+   Remove `planting.pause` after. A fault reported MISSED needs a test, or a reason in the receipt.
+2. Read the whole diff once more: `git diff 7eeb8688..story/FIX-092` (a story built across sessions is self-reviewed whole).
+3. After FIX-082's suite, checkout on `main`: `autopilot.sh suite start <the branch's last commit>`; put the `waits_for_run` it prints in the STATE row.
+4. On a pass: status `review_required`; a **fresh** session reviews the same diff from `REVIEW.md`. It goes live with FIX-082.
 
-**Files:** `core/portfolio/exit_shadow.py:397-465` (the split) and `EvidenceReader` below it; `core/portfolio/advisor.py:835-900`; `core/events/classify.py` (`classify_items`);
-`src/backend/shared/schemas/events.py`; `services/data/fetchers/surveillance.py:207`.
+**Files:** `core/events/sale_kinds.py` (new: the words); `core/portfolio/exit_shadow.py` (`what_sells`, `share_count_changed`, `EvidenceReader._share_count`);
+`services/data/fetchers/surveillance.py` (`shares_outstanding_read`); `core/events/classify.py` and `src/backend/shared/schemas/events.py` (`text`);
+`tests/unit/test_announcement_kinds_fix092.py`. A quick rescan of NSE's filings: in `analysis_data/fix092`, `python3 scan2.py ../../core/events chief` (2 seconds).
+
+**Failing tests:** the map's, until step 1 has built it.

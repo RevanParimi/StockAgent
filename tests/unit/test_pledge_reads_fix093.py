@@ -46,7 +46,7 @@ from tests.unit.ops.test_watchdog_after_job_sa034 import (  # noqa: F401 — fix
     about, box, hooked, ist, registry_of,
 )
 
-FIX = Path("tests/fixtures/company_events")
+FIX = Path(__file__).resolve().parents[1] / "fixtures" / "company_events"
 ENTRY = "discovery_pledge_table"
 ARCHIVE = "https://nsearchives.nseindia.com/corporate/xbrl"
 SAT_18, SAT_26 = date(2026, 12, 18), date(2026, 12, 24)      # the screens' sessions
@@ -511,5 +511,5 @@ def test_the_shipped_registry_and_config_wire_it():
     entry = {e.id: e for e in load_registry("config/milestones.yaml")}[ENTRY]
     assert (entry.kind, entry.check, entry.deadline, entry.window) == (
         "invariant", ENTRY, None, None)
-    from core.ops.watchdog import after_job
-    assert ENTRY in after_job.checks_for("discovery_weekly")
+    from backend.shared.config.settings.loader import cfg
+    assert ENTRY in cfg("watchdog.degradation.after_job")["discovery_weekly"]

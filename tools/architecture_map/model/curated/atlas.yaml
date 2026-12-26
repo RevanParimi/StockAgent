@@ -94,6 +94,7 @@ money:
     - {group: size, part: M5.4, line: "Costs:"}
     - {group: books, part: M2.1, line: "the two closes"}
     - {group: books, part: M2.1, line: "The portfolio's session close"}
+    - {group: books, part: M2.1, line: "Session D's close stays in D's own shares"}
     - {group: books, part: M2.3, line: "Is TICKER on date D"}
     - {group: books, part: M2.3, line: "What UNRESOLVED stops"}
     - {group: books, part: M2.3, line: "Prices that came from a different symbol"}

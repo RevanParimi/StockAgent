@@ -138,7 +138,7 @@ its own data, and the typed result says how (KT section 4).*
 |---|---|---|
 | NSE client, key registry | `services/data/fetchers/nse_client.py`, `nse_key_registry.py` | NSE sessions; field renames across report vintages |
 | Bhavcopy | `services/data/fetchers/bhavcopy.py` | Official EOD, delivery % |
-| Close verifier | `services/data/fetchers/close_verifier.py` | yfinance close cross-checked with NSE's |
+| Close verifier | `services/data/fetchers/close_verifier.py` | yfinance close cross-checked with NSE's; for a session's close NSE's own is used when it is in hand (`daily_review.py`) |
 | Announcements | `services/data/fetchers/nse_announcements.py` | Filings, board meetings, corporate actions; one prefetch per analysis, and the company-event feed's dated filings |
 | Corporate events | `services/data/fetchers/corporate_events.py` | Results dates and actions for holdings |
 | Company-event feed | `core/events/feed.py` | Twice each trading day, what happened to every held, watched and shelf stock: NSE filings and company news, typed and dated by source, in `data/events/` (KT section 4) |

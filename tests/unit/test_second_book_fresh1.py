@@ -245,7 +245,7 @@ def client(world, monkeypatch):
     monkeypatch.setattr(papi, "close_on", lambda sym, d: 100.0)
     monkeypatch.setattr(papi, "session_close",
                         lambda sym, d: (SessionClose(100.0, d, "agree"), d))
-    monkeypatch.setattr(papi.corp_actions, "known_rows", lambda held, on: ({}, ""))   # FIX-079
+    monkeypatch.setattr(papi.corp_actions, "known_rows", lambda held, on: ({}, {}))   # FIX-079
     app = FastAPI()
     app.include_router(papi.router)
     c = TestClient(app)

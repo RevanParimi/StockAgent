@@ -454,7 +454,7 @@ asked:
     at: M5.6
     q: Where do corporate actions come from?
     passages:
-      - {text: "NSE, read live for each held stock on every run. If NSE does not answer for a stock, its list for the whole market does, asked now and then as the 19:00 job stored it. If none answers, the position is left alone for the day, whatever rule would fire, because a bonus nobody read looks like a crash.", source: "corp_actions.py::sync_corp_actions · corporate_action_list.py::actions_between · advisor.py::decide"}
+      - {text: "NSE, read live for each held stock on every run. If NSE does not answer for a stock, its list for the whole market does, asked now and then as the 19:00 job stored it, but only for a stock it names: it holds no fund and no small-company stock. If none answers, the position is left alone for the day, whatever rule would fire, because a bonus nobody read looks like a crash.", source: "corp_actions.py::sync_corp_actions · corporate_action_list.py::actions_between · advisor.py::decide"}
   - id: m56-percent
     at: M5.6
     q: Why is a percent dividend skipped?

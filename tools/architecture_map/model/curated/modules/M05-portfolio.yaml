@@ -277,7 +277,8 @@ submodules:
           unreadable ─► never applied (the gap is recorded)
         why: without it, a 1:1 bonus reads as a −50% crash and fires a false EXIT
         ?! NSE does not answer for a stock ─► its list for the whole market, asked now,
-        | then the one stored on or after the review session
+        | then the one stored on or after the review session; it answers only for a stock
+        | it names, and it holds no fund (the index units) and no small-company stock
           neither answers ─► nothing is done with that position today
       reconcile (daily): cash chain continuity, final cash, per-stock quantity vs ledger
         drift ─► error log + alert; never auto-repaired (a human decides)

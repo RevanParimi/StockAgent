@@ -16,8 +16,9 @@ FIX-017: the sync applies only the ratios that record reads in full, so the
 sync and the grading read every row alike, and asks NSE under its own code.
 
 FIX-075: a read that failed is not "no actions". NSE's list for the whole
-market answers in its place; a position no list answers for is named in the
-result's `unread`, and the pipeline leaves it alone for the day.
+market answers in its place, for a stock it names; a position no list answers
+for is named in the result's `unread`, and the pipeline leaves it alone for the
+day.
 """
 from __future__ import annotations
 
@@ -382,7 +383,9 @@ def sync_reading(holding: Holding, rows: list[dict], record: ActionRecord,
 
 def _market_rows(first: date, on: date) -> tuple[dict[str, list[dict]] | None, str, str]:
     """({NSE code: its rows}, the first ex-date covered, "") from NSE's list
-    for the whole market, or (None, "", why) when no list answers."""
+    for the whole market, or (None, "", why) when no list answers. A code that
+    is not in it is unread, not "no action": the list holds no fund and no
+    small-company (SME) stock (`_rows_of`)."""
     listed, why = actions_between(first, on)
     if listed is None:
         return None, "", why
@@ -390,6 +393,17 @@ def _market_rows(first: date, on: date) -> tuple[dict[str, list[dict]] | None, s
     for row in listed.rows:
         by_code.setdefault(str(row.get("symbol") or "").strip().upper(), []).append(row)
     return by_code, listed.covers_from, ""
+
+
+def _rows_of(code: str, market: dict[str, list[dict]], covers_from: str) -> list[dict]:
+    """The rows of NSE's `code` in the whole market's list. Raises when it has
+    none, of any kind: NIFTYBEES's splits are in NSE's list of funds, so its
+    absence here says nothing about its shares."""
+    rows = market.get(code)
+    if not rows:
+        raise LookupError(f"the whole market's list, read from {covers_from}, does not name it "
+                          "(it holds no fund and no small-company stock)")
+    return rows
 
 
 def positions_unread(portfolio, synced, failure: str = "") -> dict[str, str]:
@@ -426,13 +440,15 @@ def sync_corp_actions(store: PortfolioStore, today: date, fetch=read_corp_action
     FIX-075: `fetch` raises when NSE did not answer. Those symbols are then
     looked up in NSE's list for the whole market, read once for all of them
     (`corporate_action_list.actions_between`); its rows are applied the same
-    way, and a stock it has no row for had no action.
+    way. It answers only for a stock it names, by a row of any kind: one it
+    does not name may be a fund or a small-company stock, which NSE lists
+    elsewhere, and is unread.
 
     The result's `records` maps each symbol whose rows were read to its
     ActionRecord (PR-009); `gaps` maps a symbol to the named lines of
     `sync_reading`, each also logged as a data-health warning; `unread` maps
     a symbol to why its stored quantity and cost may not be the close's: no
-    list answered, or what was read could not be saved."""
+    list answered for it, or what was read could not be saved."""
     from datetime import datetime, timezone
 
     from backend.shared.data.fetchers.symbol_resolver import nse_symbol
@@ -480,7 +496,7 @@ def sync_corp_actions(store: PortfolioStore, today: date, fetch=read_corp_action
             try:
                 if market is None:
                     raise LookupError(why_not)
-                read(holding, market.get(code, []), covers_from)
+                read(holding, _rows_of(code, market, covers_from), covers_from)
             except Exception as exc:
                 unread[holding.symbol] = f"{said}; {exc}"
                 logger.warning("[corp_actions] %s is left alone today: %s", holding.symbol,

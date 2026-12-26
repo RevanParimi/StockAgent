@@ -52,6 +52,7 @@ _KEPT_FIELDS = ("symbol", "series", "subject", "exDate")
 _READS = 2                      # how often the whole market is asked for
 _WAIT_BETWEEN_READS = 2.0       # seconds
 _ALWAYS_ROWS_DAYS = 60          # the market lists rows in any two months: none is no answer
+_NAMING_DAYS = _MAX_SPAN_DAYS   # a year, one request: long enough to name most stocks it knows
 
 
 @dataclass(frozen=True)
@@ -206,11 +207,16 @@ def actions_between(first: date, on: date) -> tuple[ActionList | None, str]:
     mean that no action went ex: one with no row in the two months to `on`
     is a failed read (an empty answer is cached like any other).
 
+    It answers only for a stock it names. A stock with no row at all may be
+    one this list never holds: NSE keeps funds and small-company (SME) stocks
+    in lists of their own. So it is asked for a year at least: most stocks
+    have some row in a year (a dividend, a meeting), whatever their buy date.
+
     Asked now, twice at most. Else the cached list, when it starts by
     `first`, reaches `on` and was read on `on` or later: the 16:30 review
     judges the session before, whose list the 19:00 job read that evening.
     The cache is never written here."""
-    asked_from = min(first, _two_months_to(on))
+    asked_from = min(first, on - timedelta(days=_NAMING_DAYS - 1))
     failed = ""
     for attempt in range(_READS):
         if attempt:

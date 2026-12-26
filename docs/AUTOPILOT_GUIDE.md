@@ -364,14 +364,16 @@ says EXIT: a sale on a loss that never happened. Enforced, it says HOLD with
 the note `ACTIONS_UNREAD`, when nobody could say whether a bonus or a split went
 ex since its buy. NSE is asked for the stock; if it does not answer, its list for
 the whole market is, twice at most; then the list the 19:00 job stored on or
-after the review session. Any of them settles it: a bonus is applied, and a fall
+after the review session. The list for the whole market holds no fund and no
+small-company stock, so it answers only for a stock it names in some row of the
+last year or since the buy. An answer settles it: a bonus is applied, and a fall
 with no share action behind it still sells. The index's units follow the same
-rule. The advice's `actions_unread` says why, the review job reads `partial`, and
-the next review asks again. The cost: with every list out of reach, a real fall
-waits too.
+rule: being a fund, they wait whenever their own list fails. The advice's
+`actions_unread` says why, the review job reads `partial`, and the next review
+asks again. The cost: with no list answering for it, a real fall waits too.
 
 **Example:** 100 shares at ₹1,000, a 1:1 bonus goes ex, the close is ₹520. If the
-whole market's list answers, the holding is 200 shares at ₹500, 4% up. If nothing
+whole market's list has the bonus, the holding is 200 shares at ₹500, 4% up. If nothing
 answers, it stays as it is; the old rule sold it at "−48%".
 
 ## 5. Identity reconciliation

@@ -1904,7 +1904,7 @@
     "src/backend/shared/data/fetchers/symbol_resolver.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 538,
+   "lines": 554,
    "owner": "M5.6",
    "path": "core/portfolio/corp_actions.py"
   },
@@ -3291,7 +3291,7 @@
     "services/data/fetchers/nse_client.py",
     "services/data/stores/eod_store.py"
    ],
-   "lines": 241,
+   "lines": 247,
    "owner": "M2.1",
    "path": "services/data/fetchers/corporate_action_list.py"
   },
@@ -8945,7 +8945,7 @@
          ],
          "ends": true,
          "kind": "decision",
-         "text": "NSE does not answer for a stock ─► its list for the whole market, asked now,\nthen the one stored on or after the review session"
+         "text": "NSE does not answer for a stock ─► its list for the whole market, asked now,\nthen the one stored on or after the review session; it answers only for a stock\nit names, and it holds no fund (the index units) and no small-company stock"
         }
        ],
        "text": "corporate actions (daily, before any advice)"
@@ -12417,7 +12417,7 @@
   ]
  },
  "stamp": {
-  "commit": "3f65d4995a22e489b3dfaca4504c5d71aaf3de10",
+  "commit": "6b5f03591e575253c614cacaf26b50690f2a89ed",
   "uncommitted_code": true
  },
  "stores": [

@@ -182,8 +182,13 @@ def test_the_filers_own_name_whole_or_in_part_is_still_the_filer(by, named):
 @pytest.mark.parametrize("title, text", [
     ("Credit Rating", "JSW Energy Limited has informed the Exchange regarding 'Downgrade of Credit "
      "Rating JSW Energy Limited'"),
+    ("Credit Rating", "The Andhra Cements Limited has informed the Exchange regarding 'Downgrade of Credit "
+     "Rating Andhra Cements Limited'"),
     ("Updates", "Pricol Limited has informed the Exchange regarding Sale by a Promoter of 5% Stake in "
      "Equity Shares of Pricol Limited"),
+    # The buyer's name behind "of the Company" is not whose shares they are.
+    ("Updates", "Pricol Limited has informed the Exchange regarding Sale of 5% stake by a promoter of the "
+     "Company to Hazel Infra Limited"),
     ("Updates", "Garware Hi-Tech Films Limited has informed the Exchange regarding Sale by a Promoter of "
      "5% Stake in Equity Shares of Garware Hitech Films Limited")])
 def test_other_words_before_the_filers_name_do_not_make_it_another(title, text):
@@ -204,13 +209,15 @@ def test_the_companys_subsidiary_is_not_the_company(companys, what):
     "M/s C D & Co. as Statutory Auditors of the Company and its subsidiaries",
     "the Company's Statutory Auditors",
     "Mr. A B as Managing Director of the Company '.",
-    "Managing Director of the Company S. Ramesh"])                             # an initial
+    "Managing Director of the Company S. Ramesh",                              # an initial
+    "Managing Director of the Company S Ramesh"])
 def test_the_companys_own_auditor_still_sells(who):
     assert _outcome(*_told(who)) == "sells"
 
 
 @pytest.mark.parametrize("text", [
     "Mr. A B has resigned as Managing Director of a joint venture of the Company",
+    "Mr. A B has resigned as Managing Director of an associate company of the Company",
     "Mr. A B, Managing Director of Y Limited, has resigned as Managing Director, says a letter of the "
     "Company's parent"])
 def test_a_post_elsewhere_in_the_group_is_not_the_companys(text):
@@ -219,7 +226,8 @@ def test_a_post_elsewhere_in_the_group_is_not_the_companys(text):
 
 @pytest.mark.parametrize("whose, sells", [
     ("the Company's wholly owned subsidiary", False), ("the Company s material subsidiary", False),
-    ("the Company's bank facilities", True), ("the Company", True)])
+    ("the Company's bank facilities", True), ("the Company", True),
+    ("the Company's bank facilities and of Y Limited, a subsidiary", True)])
 def test_a_rating_cut_is_the_companys_or_its_subsidiarys(whose, sells):
     found = _outcome("Credit Rating", f"ICRA has downgraded the rating of {whose}")
     assert found == ("sells" if sells else "watched")
@@ -286,6 +294,11 @@ def test_a_sentence_that_starts_right_after_a_full_stop_is_another_sentence():
     assert _outcome(*_told("M/s.Patwa and Messrs.Shah as Statutory Auditors of the Company")) == "sells"
 
 
+def test_what_the_debtors_subsidiary_does_does_not_hide_the_debtors_insolvency():
+    text = "The CoC met; Y Limited, a subsidiary of the Corporate Debtor, is sold with it"
+    assert _outcome("Corporate Insolvency Resolution Process", text) == "sells"
+
+
 @pytest.mark.parametrize("text", [
     "X Limited has informed the Exchange about admission of its material subsidiary, Y Limited",
     "The Corporate Debtor is a subsidiary of the Company", "The CoC met; Y, a subsidiary of X, is in it"])
@@ -341,6 +354,9 @@ def test_a_date_or_a_laws_year_is_not_the_number_of_shares(when):
     ("On December 10, 2026, 1,00,000 shares of the Company were sold by a promoter", 100_000),
     ("On December 10, 2026,1,00,000 shares of the Company were sold by a promoter", 100_000),
     ("A promoter sold in the open market 2026 shares of the Company", 2026),
+    # Of two counts the one behind "sold", however long the date before them.
+    ("On December 10, 2026 a promoter with 90,00,000 equity shares sold 1,00,000 equity shares of the Company",
+     100_000),
     ("On December 10, a promoter sold 500 shares of the Company", 500),
     ("Under the Companies Act, 2013, a promoter sold 5,00,000, fully paid-up equity shares of the Company",
      500_000)])

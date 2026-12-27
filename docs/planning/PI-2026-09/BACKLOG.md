@@ -653,6 +653,7 @@ sale before 09:00 on that ex-date, or after 15:30 while Yahoo has no price of th
 tells dividends apart by ex-date and amount. If a row of Rs 5 is credited and then reads Rs 6, the holding gets both, ₹11 a share for ₹6;
 the right step is the difference, up or down. Not observed: 4,332 stock-days in two or more saved reads have the same words and amounts.
 **Trigger:** a holding with a credited dividend whose amount NSE no longer lists for that ex-date.
+The same if NSE moves the ex-date of a dividend already credited (27 Dec 2026, FIX-087's fresh review, by reading): five of its old rows say "(Date Revised)", not which date.
 
 **B-376 · low · portfolio · 25 Dec 2026 (FIX-090, by reading the code): two rare old purchases are still counted at too few shares.**
 (1) A bonus the sync reads only after the purchase's first valuation (NSE's list failed that day, or the stock was added while the 16:30
@@ -760,3 +761,8 @@ After 15:30 a hand sale takes an older close only when NSE's daily file of the d
 NSE's history is asked for EQ. Example: a REIT closed at ₹1,000 on Thursday and ₹900 on Friday, and Yahoo is a day late: at 19:10 on Friday it is sold at ₹1,000, though the file holds its row at ₹900. It was so before FIX-086 too. No trust is known to be
 held, and a dive picks from series EQ alone (`universe.py`), so it takes one added by hand. **Fix:** the file vouches only when it has no traded row of the stock in any series (`portfolio_api._daily_file_in`), or the reader reads RR and IV, with its
 test. **Trigger:** the first holding whose series is RR or IV.
+
+**B-392 · low · portfolio · 27 Dec 2026 (FIX-087's fresh review, measured in a test): two long-worded dividends of one day can make one credit.**
+A row's key holds the first 40 characters of its words (`corp_actions.parse_action`). "Annual General Meeting / Final Dividend - Rs 5 Per Share" and the same at Rs 6 have one key, so 1,000 shares get ₹6,000 of ₹11,000 (₹5,000 before FIX-087), and
+the log says the ₹5 was credited already. No such day is in NSE's saved lists. **Fix:** the amount goes into the key of a new dividend, with a test that old keys are still known.
+**Trigger:** a held stock with two dividend rows on one ex-date whose first 40 characters are the same.

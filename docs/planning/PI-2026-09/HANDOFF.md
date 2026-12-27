@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-27 (FIX-082 and FIX-092 merged; now FIX-083's fresh review)
+# Current handoff - 2026-12-27 (FIX-082 and FIX-092 merged; FIX-083 accepted, its suite from 20:30; next FIX-084's review)
 
 ## Now
 
@@ -15,14 +15,14 @@
   table at NSE lets no pledged stock through (**live by Sat 2 Jan 12:30**); a transfer between promoters sells nothing; an announcement sells only when NSE's own words
   name a reason, and bad news of a holding's first days is kept (B-387, B-388). Watches `FIX-073-W1` to `FIX-082-W1`, `FIX-092-W1`, `FIX-093-W1`.
 - **B-314's other money fixes, FIX-083 to 090, go first. All are built**, each on `story/<ID>`; resume files:
-  [083](evidence/FIX-083-resume.md) (`40bc1892`, on 092; [review](evidence/FIX-083-review.md): read, **no verdict**; its checks after 092's merge; B-371, B-389),
-  [084](evidence/FIX-084-resume.md) (`72adcee1`, on 083; **the same** after 083's),
+  [083](evidence/FIX-083-resume.md) (`40bc1892`, on 092; now `bca263f0`; [review](evidence/FIX-083-review.md): **accepted if a suite passes**, from 20:30; B-371, B-389),
+  [084](evidence/FIX-084-resume.md) (`72adcee1`, on 083; **next: its fresh review**, with `bca263f0` taken in),
   [085](evidence/FIX-085-resume.md) (`40676850`, on 084; **the same** after 084's; B-372),
   [086](evidence/FIX-086-resume.md) (`077fa3bc`, on 085; **the same** after 085's; B-373),
   [087](evidence/FIX-087-resume.md) (`580d7737`, on 086; **the same** after 086's; B-374),
   [088](evidence/FIX-088-resume.md) (`3d0a7db2`, on 087; light; checks pass; **suite after 087's**),
   [089](evidence/FIX-089-resume.md) (`1c95d6ef`, light; B-375), [090](evidence/FIX-090-resume.md) (`6b433e89`).
-  **Next checks:** 083, 089, 090: take the one before in, then the same; a fresh review of each but 088, 089.
+  **From 20:30, one suite** on the newest accepted commit of the chain, then one merge ([steps](evidence/FIX-083-resume.md)). 089, 090: take main in, checks; a fresh review of each but 088, 089.
   Later: [FIX-094](stories/FIX-094.md), [FIX-091](stories/FIX-091.md), [FIX-095](stories/FIX-095.md).
   No page build beside a suite: one stopped the 02:25 push test (B-379). `pytest` here exits 1 with all
   passed: a local file ([076](evidence/FIX-076.md), "Session 6").
@@ -32,8 +32,8 @@
   measures.
 - **HARNESS-12 built and pushed** (25 Dec, light; [receipt](evidence/HARNESS-12.md)): the runner records what it does
   and `decide.py` answers beside it (agent-harness `92520d1`). Waits for five nights, from the runner's next start.
-- **PAPER-3 in progress** ([receipt](evidence/PAPER-3.md), [resume](evidence/PAPER-3-resume.md)): planting, 23 of 60
-  on 26 Dec 13:11; next look 27 Dec 07:30.
+- **PAPER-3 in progress** ([receipt](evidence/PAPER-3.md), [resume](evidence/PAPER-3-resume.md)): planting, 26 of 60
+  on 27 Dec 07:29, 4 in 18 hours, so by day no story suite; next look 28 Dec 07:30.
   Running, it holds the suite lock. **Before a suite, a browser or a page build**: `touch paper/experiment/planting.pause`,
   wait for the lock, and remove the file after. Until it ends, a story's suite runs 20:30-06:20 where it can wait (your order).
 - **HARNESS-25 done, switched off** (24 Dec, light; [receipt](evidence/HARNESS-25.md)): a script answers `autopilot status`

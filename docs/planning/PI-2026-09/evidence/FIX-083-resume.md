@@ -1,19 +1,16 @@
-# FIX-083 resume (autopilot 1226-1749-p13, 26 Dec 2026)
+# FIX-083 resume (autopilot 1227-0724-p1, 27 Dec 2026)
 
-**State:** built, its checks passed at `40bc1892` on `story/FIX-083` (from `story/FIX-092`, `fe517257`), not pushed, nothing uncommitted. The
-[receipt](FIX-083.md) says what was measured, built, decided and checked.
+**State:** built, and reviewed by a fresh session: accepted at `bca263f0` if a full suite passes on a commit that holds it ([review](FIX-083-review.md)). `story/FIX-083`, with `main` as of `25d155f3`
+in it (FIX-082 and FIX-092 too). Local, not pushed, nothing uncommitted. **No suite was started:** the paper's planting has the box from 06:20 to 20:30.
 
 **Next, in order:**
-1. After FIX-092's suite, on `main`: `autopilot.sh suite start 40bc1892`; its `waits_for_run` goes in the STATE row. If a review changed FIX-075 to 082 or 092
-   first, merge the new `story/FIX-092` and run `analysis_data/checks/check_story.sh 083 <its commit> tests/unit/test_switch_in_a_crisis_fix083.py` again (pause
-   the planting, HANDOFF).
-2. On a pass: status `review_required`; a **fresh** session reviews `git diff fe517257..story/FIX-083` from `REVIEW.md`; the receipt's "For the reviewer" has
-   three questions. 1225-1811-p20 and 1226-1749-p13 built it and do not review it.
+1. From 20:30 IST: `autopilot.sh suite start <commit>`: the newest accepted commit of the chain (FIX-084's, if its review accepted it by then; it holds this one), else `bca263f0`. Put the printed
+   `waits_for_run` in the row of the story whose commit it is.
+2. A pass: `git merge --no-ff` that story's branch into `main`. If main's code moved since (`git diff --name-only <commit>...main -- ':(exclude,glob)docs/**' ':(exclude,glob)*.md'` lists a file),
+   merge main into the branch, make the map and both pages again, and run a new suite instead.
+3. Records: `.stockai/bin/python analysis_data/fix083/rev/acc083.py <merge hash> "<commit>, <counts> passed"` (done, watch `FIX-083-W1`, the receipts, this file deleted). HANDOFF and STATE's
+   `next_phase` by hand; then `archive_done_tasks.py`, the records guards, commit.
+4. Anything but a pass: read the output it names. A change is a new commit, a new suite and a look by a session that did not make it.
 
-**Files:** `core/portfolio/deployment.py` (`switch_closed`), `autopilot.py` (`_execute_buys`), `exit_shadow.py` (`switch_buy_lands`), `pipeline.py`,
-`plain_words.py`; `tests/unit/test_switch_in_a_crisis_fix083.py`, `tests/conftest.py` (`_a_calm_day_for_a_switch`).
-
-**On acceptance:** a watch `FIX-083-W1`: the first SWITCH on a day recorded MACRO_CRISIS or without a regime has a SELL, no BUY, and the
-reason on its note. No such day in 160 so far, so its deadline has to be long.
-
+**For FIX-084's review:** take in `story/FIX-083` (`bca263f0`), not only `main`; `analysis_data/fix083/rev/go083.sh` is a working pattern (7 minutes; pause the planting and remove the pause after).
 **Failing tests:** none known.

@@ -27,7 +27,11 @@ class AppliedCorpAction(BaseModel):
     desc: str
     ratio: float = 1.0             # qty multiplier (2.0 for 1:1 bonus, 5.0 for 10→2 split)
     dividend_per_share: float = 0.0
-    applied_on: str                # ISO date the sync applied it
+    applied_on: str                # ISO date the sync read it
+    # FIX-090: when it was applied to the holding (ISO time, UTC), to be set against a
+    # ledger row's `ts`: a purchase recorded later was merged with it already. "" = before
+    # this was kept.
+    applied_at: str = ""
 
 
 def _iso_day(day: str) -> str:

@@ -371,7 +371,8 @@ def apply_actions_to_holding(
             credit = shares / since * action.dividend_per_share
             holding.dividends_received += credit
             div_events.append((action, round(credit, 2)))
-        holding.applied_actions.append(action)
+        holding.applied_actions.append(action.model_copy(
+            update={"applied_at": datetime.now(timezone.utc).isoformat()}))
         applied_keys.add(action.key)
         count += 1
         say(

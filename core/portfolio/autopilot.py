@@ -1041,7 +1041,7 @@ def record_value_point(store: PortfolioStore, portfolio: Portfolio,
     if at_cost:
         point["at_cost"] = at_cost
     txns = store.load_transactions(limit=loss_limit.EVERY)
-    arrived = results.arrived_shares(txns, {h.symbol: h.adj_qty for h in portfolio.holdings}, hist)
+    arrived = results.arrived_shares(txns, portfolio.holdings, hist)
     if arrived:
         point["arrived"] = arrived
     prev = (hist[-1].get("total_equity") or 0) if hist else 0

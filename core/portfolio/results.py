@@ -69,6 +69,7 @@ The I/O wrapper is `weekly_scorecard` at the bottom.
 from __future__ import annotations
 
 import logging
+import math
 import statistics
 from collections import Counter, defaultdict
 from dataclasses import dataclass
@@ -560,7 +561,7 @@ def _arrival_point(a: Arrival, pts: list[dict]) -> tuple[int | None, bool]:
     return None, False
 
 
-def arrived_shares(txns: Iterable, held: dict[str, float],
+def arrived_shares(txns: Iterable, holdings: Iterable,
                    points: Iterable[dict]) -> dict[str, float]:
     """FIX-090: {txn_id: shares} of each arrival whose share count a bonus or a
     split changed between its ledger row and the valuation being taken, the
@@ -568,17 +569,21 @@ def arrived_shares(txns: Iterable, held: dict[str, float],
     in October: 200. The valuation stores it (`arrived`), so it outlives the
     holding.
 
-    Read from the ledger alone: only the sync changes a share count without a
-    BUY or SELL row, so wherever the next row of the stock, or `held` (symbol
-    -> shares now), does not start from the count the last row left, the ratio
-    is the bonus's. `txns` are in the ledger's own order; `points` are the
-    valuations before this one."""
+    A stock still held says so itself: what the sync applied after the purchase
+    was recorded (`applied_at`) reached it if it went ex after its buy date, as
+    in `Holding.multiply` (FIX-077). Added to 100 shares bought in September,
+    the 100 of June are still 200, of 300. A stock sold out since has only its
+    ledger rows: the sync alone changes a count without a BUY or SELL row, so
+    where a row does not start from the count the last one left, the ratio is
+    the bonus's, taken as the whole holding's (B-376). `txns` are in the
+    ledger's own order; `points` are the valuations before this one."""
     rows, seen = [], set()
     for t in txns:
         if t.side in ("BUY", "SELL") and t.txn_id not in seen:
             seen.add(t.txn_id)
             rows.append(t)
     taken = _value_points(points)
+    held = {h.symbol: h for h in holdings}
     out: dict[str, float] = {}
     for a in in_kind_arrivals(rows):
         if _arrival_point(a, taken)[0] is not None:
@@ -594,9 +599,12 @@ def arrived_shares(txns: Iterable, held: dict[str, float],
                 break
             factor *= start / count
             count = after
-        now = float(held.get(a.symbol, 0.0))
-        if min(count, now) > _FLAT_QTY:
-            factor *= now / count
+        if count > _FLAT_QTY and a.symbol in held:
+            bought = (_day(own[at].date) or date.max).isoformat()
+            factor = math.prod(
+                x.ratio for x in held[a.symbol].applied_actions
+                if x.kind in ("bonus", "split") and x.ratio > 0 and x.ex_date > bought
+                and a.at is not None and (_instant(x.applied_at) or a.at) > a.at)
         if abs(factor - 1.0) > 1e-6:
             out[a.txn_id] = round(a.qty * factor, 6)
     return out

@@ -262,8 +262,8 @@ def for_run(store, portfolio, closes: dict[str, float], review_date: date, b, *,
         points = [p for p in store.load_value_history(limit=EVERY)
                   if str(p.get("date"))[:10] < day]
         txns = store.load_transactions(limit=EVERY)
-        arrived = results.arrived_shares(       # FIX-090: as the day's own point will say it
-            txns, {h.symbol: h.adj_qty for h in portfolio.holdings}, points)
+        # FIX-090: as the day's own point will say it.
+        arrived = results.arrived_shares(txns, portfolio.holdings, points)
         points.append({"date": day, "total_equity": equity, "capital_in": portfolio.capital_in,
                        "recorded_at": taken_at, "at_cost": at_cost, "arrived": arrived})
         days, unread = walk(

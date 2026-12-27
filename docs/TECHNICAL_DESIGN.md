@@ -3944,11 +3944,15 @@ too, and the portfolio has to earn them back.
 - **Shares a bonus changed.** A holding added with an old buy date is counted
   at the shares it is by its first valuation, not those typed: the daily sync
   applies every bonus and split since the buy date first. The value point
-  stores that count (`arrived`), read from the ledger: where the next row of
-  the stock, or the holding itself, does not start from the count the last row
-  left, the sync changed it. Example: 100 shares bought in June, a 1:1 bonus in
-  August, added in October at a close of ₹500 are ₹1,00,000 of money in, not
-  ₹50,000. A point stored without `arrived` is read at the shares typed.
+  stores that count (`arrived`). It is read from the holding: each action keeps
+  when it was applied (`applied_at`), and one applied after the add was recorded
+  counts if it went ex after the buy date. Example: 100 shares bought in June, a
+  1:1 bonus in August, added in October at a close of ₹500 are ₹1,00,000 of money
+  in, not ₹50,000, also when they join 100 bought in September (300 held). When
+  the stock was sold out before that valuation only the ledger is left: the sale
+  does not start from the count the last row left, and that ratio is taken, for a
+  merged holding as one figure for all of it (BACKLOG B-376). A point stored
+  without `arrived` is read at the ledger row's shares.
 - **The day's change** (`day_change_pct`, "% today" on the Portfolio screen)
   leaves out what arrived since the last point, valued the same way and counted
   at the end of the day, as the loss limit counts it: ₹5,00,000 paid into

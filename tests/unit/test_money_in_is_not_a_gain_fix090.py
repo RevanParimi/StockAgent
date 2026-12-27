@@ -23,7 +23,7 @@ import pytest
 import services.api.routes.portfolio_api as papi
 from backend.shared.schemas.portfolio import AdviceRecord, Holding
 from core.config import settings
-from core.portfolio import autopilot, deployment
+from core.portfolio import autopilot, corp_actions, deployment
 from core.portfolio import loss_limit as L
 from core.portfolio import results as R
 from core.portfolio.corp_actions import sync_corp_actions
@@ -48,6 +48,7 @@ class Book:
         self.clock = Clock(monkeypatch)
         self.seen: dict = {}                      # (symbol, day) -> the close it was valued at
         monkeypatch.setattr("core.portfolio.store.datetime", papi.datetime)
+        monkeypatch.setattr(corp_actions, "datetime", papi.datetime)
         monkeypatch.setattr(papi, "_deposit_day", lambda: self.clock.now.date())
         monkeypatch.setattr(R, "stock_close_fn", lambda: lambda symbol, on: self.seen[(symbol, on)])
         client.app.dependency_overrides[papi.require_owner] = lambda: {"user_id": "primary",
@@ -78,7 +79,9 @@ class Book:
         assert r.status_code == 200 and r.json()["transaction"], r.text
 
     def sync(self, on, rows: dict):
-        """The review's corporate-action sync; `rows`: symbol -> [(subject, ex-date)]."""
+        """The review's corporate-action sync, a minute after what came before it;
+        `rows`: symbol -> [(subject, ex-date)]."""
+        self.clock.now += timedelta(minutes=1)
         sync_corp_actions(self.store, date.fromisoformat(on), fetch=lambda symbol: [
             {"subject": subject, "exDate": ex} for subject, ex in rows.get(symbol, [])])
 
@@ -284,6 +287,61 @@ def test_a_second_purchase_of_the_stock_is_not_changed_by_the_firsts_bonus(book)
     assert book.flows() == {MON: 10 * LAKH, WED: 1.25 * LAKH} and p["day_change_pct"] == 0.0
 
 
+@pytest.mark.parametrize("trimmed", [False, True], ids=["kept", "trimmed the same day"])
+def test_an_old_purchase_of_a_stock_bought_after_its_bonus(book, monkeypatch, trimmed):
+    """100 ACME bought in January, after the 1:1 of August. The 100 bought in June and
+    added now are 200 by it, the January ones stay 100 (FIX-077): ₹1,00,000 arrived.
+    Spread over the whole holding, the 100 new shares made it 150 and ₹75,000."""
+    monkeypatch.setattr(settings, "AUTOPILOT_TRIM_PCT", 50.0)
+    hold(book, "ACME", 100, 500.0)
+    book.value(MON, {"ACME": 500.0})
+    book.add(TUE, "ACME", 100, 900.0)
+    book.sync(TUE, {"ACME": [("Bonus 1:1", AUGUST)]})
+    [h] = book.store.load().holdings
+    assert h.adj_qty == 300.0
+    if trimmed:
+        book.trade(TUE, "TRIM", "ACME", {"ACME": 500.0})
+        assert book.store.load().holdings[0].adj_qty == 150.0
+    p = book.value(TUE, {"ACME": 500.0})
+    assert list(p["arrived"].values()) == [200.0]
+    assert book.flows() == {MON: 10 * LAKH, TUE: LAKH} and p["day_change_pct"] == 0.0
+
+
+def test_a_purchase_from_the_ex_date_on_takes_no_part_in_the_bonus(book):
+    """100 ACME at ₹1,000 go 1:1 on Tuesday, 200 at ₹500. The 50 bought that day and added
+    on Wednesday morning, before the run has read the bonus, stay 50: ₹25,000 arrived. As
+    a share of the holding's 250 they were 83, and the book looked ₹16,667 down."""
+    hold(book, "ACME", 100, 1000.0)
+    book.value(MON, {"ACME": 1000.0}, at=(TUE, "16:50"))
+    book.add(WED, "ACME", 50, 500.0, bought=TUE)
+    book.sync(TUE, {"ACME": [("Bonus 1:1", "03-Feb-2026")]})
+    assert book.store.load().holdings[0].adj_qty == 250.0
+    p = book.value(TUE, {"ACME": 500.0}, at=(WED, "16:50"))
+    assert book.flows() == {MON: 10 * LAKH, TUE: 25_000.0} and p["day_change_pct"] == 0.0
+    assert "arrived" not in p
+
+
+def test_a_purchase_merged_after_the_bonus_was_read_is_not_multiplied_twice(book):
+    """The holding has the bonus of August applied already, so FIX-077 merges the 100 bought
+    in July as 200 and its ledger row says 200. Then a split 1:2 is read before the
+    valuation: 400 at ₹250."""
+    book.add(MON, "ACME", 100, 900.0)
+    book.sync(MON, {"ACME": [("Bonus 1:1", AUGUST)]})
+    book.value(MON, {"ACME": 500.0})
+    book.add(TUE, "ACME", 100, 900.0, bought="2025-07-01")
+    row = book.store.load_transactions()[-1]
+    assert (row.qty, row.holding_qty_after) == (200.0, 400.0)
+    p = book.value(TUE, {"ACME": 500.0})
+    assert "arrived" not in p and p["day_change_pct"] == 0.0
+    assert book.flows() == {MON: 11 * LAKH, TUE: LAKH}
+    book.add(WED, "ACME", 100, 900.0, bought="2025-07-02")
+    split = "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 5/- Per Share"
+    book.sync(WED, {"ACME": [("Bonus 1:1", AUGUST), (split, "04-Feb-2026")]})
+    p = book.value(WED, {"ACME": 250.0})
+    assert list(p["arrived"].values()) == [400.0] and p["day_change_pct"] == 0.0
+    assert book.flows()[WED] == LAKH
+
+
 def test_a_bonus_after_the_first_valuation_is_neither_money_in_nor_a_gain(book):
     """100 shares at ₹1,000 arrive on Tuesday; 1:1 goes ex on Thursday, 200 at ₹500."""
     book.value(MON)
@@ -313,10 +371,16 @@ def test_a_stock_sold_out_and_bought_again_is_another_position():
             _tx(TUE, "ACME", "SELL", 200, 500.0, 0, cash_before=1e6, cash_after=1.1e6),
             _tx(TUE, "ACME", "BUY", 30, 500.0, 30, cash_before=1.1e6, cash_after=1.085e6)]
     before = [point(MON, 10 * LAKH, 10 * LAKH)]
-    assert R.arrived_shares(rows, {"ACME": 60.0}, before) == {"old": 200.0}
-    assert R.arrived_shares(rows + rows[:1], {"ACME": 60.0}, before) == {"old": 200.0}
+    now = Holding(symbol="ACME", sector="pharma", qty=30, avg_buy_price=500.0,
+                  adj_avg_price=500.0, adj_qty=30, buy_date=TUE)
+    [bonus] = corp_actions.action_record(
+        [{"subject": "Bonus 1:1", "exDate": "04-Feb-2026"}], "ACME").actions
+    corp_actions.apply_actions_to_holding(now, [bonus], date(2026, 2, 4))
+    assert now.adj_qty == 60.0
+    assert R.arrived_shares(rows, [now], before) == {"old": 200.0}
+    assert R.arrived_shares(rows + rows[:1], [now], before) == {"old": 200.0}
     # Once a valuation holds the arrival, no later one says it again.
-    assert R.arrived_shares(rows, {"ACME": 60.0}, before + [point(TUE, 1.0, 1.0)]) == {}
+    assert R.arrived_shares(rows, [now], before + [point(TUE, 1.0, 1.0)]) == {}
 
 
 # -- The limit on the book's fall ------------------------------------------------------
@@ -344,9 +408,9 @@ def test_an_old_purchase_does_not_hide_the_books_fall_from_the_limit(book, monke
 @pytest.mark.parametrize("seed", range(12))
 def test_random_histories_show_only_what_prices_did(book, seed, moving):
     """Ten sessions of deposits, withdrawals, old purchases (with a bonus since,
-    without one, and some added after the valuation), bonuses while held, trims
-    and exits. The day's change must be what yesterday's cash and holdings did at
-    today's prices, worked here from the values at each valuation: 0 whenever
+    without one, of a stock held already, and some added after the valuation),
+    bonuses while held, trims and exits. The day's change must be what yesterday's
+    cash and holdings did at today's prices, worked here from the values at each valuation: 0 whenever
     prices are level. The book's fall, which the limit reads, must be that of the
     same chain, and with prices level the money in is all the book is worth."""
     rng = random.Random(9000 + seed)
@@ -355,14 +419,25 @@ def test_random_histories_show_only_what_prices_did(book, seed, moving):
     worth: dict[str, float] = {}         # symbol -> its value at the last valuation
     cash = equity = None
     index = peak = 1.0
-    day, late = date(2026, 2, 2), False
+    day = date(2026, 2, 2)
+    merged: set[str] = set()             # held already, and bought again since the last valuation
+    typed: set[tuple] = set()            # the route takes the same purchase twice for a retry
 
     def add(on, at):
-        symbol = f"S{len(price):02d}"
-        price[symbol] = float(rng.choice([256, 512, 1024]))
-        actions[symbol] = [("Bonus 1:1", AUGUST)] if rng.random() < 0.6 else []
-        book.add(on, symbol, rng.randint(10, 200), rng.choice([100.0, 700.0]), at=at,
-                 by=rng.choice(["route", "csv"]))
+        if price and rng.random() < 0.4:
+            symbol = rng.choice(sorted(price))
+            if any(h.symbol == symbol for h in book.store.load().holdings):
+                merged.add(symbol)
+        else:
+            symbol = f"S{len(price):02d}"
+            price[symbol] = float(rng.choice([256, 512, 1024]))
+            actions[symbol] = [("Bonus 1:1", AUGUST)] if rng.random() < 0.6 else []
+        qty, cost = rng.randint(10, 200), rng.choice([100.0, 700.0])
+        bought = rng.choice([JUNE, "2026-01-05", on])
+        while (symbol, qty, cost, bought) in typed:
+            qty += 1
+        typed.add((symbol, qty, cost, bought))
+        book.add(on, symbol, qty, cost, at=at, bought=bought, by=rng.choice(["route", "csv"]))
 
     for _ in range(10):
         on = day.isoformat()
@@ -383,8 +458,10 @@ def test_random_histories_show_only_what_prices_did(book, seed, moving):
         book.sync(on, actions)
         marks = {s: price[s] for s in held}
         if held and rng.random() < 0.4:
-            book.trade(on, rng.choice(["TRIM", "EXIT"]), rng.choice(held), marks)
+            s = rng.choice(held)           # B-376: a merged one sold out whole is the known gap
+            book.trade(on, rng.choice(["TRIM", "TRIM" if s in merged else "EXIT"]), s, marks)
         p = book.value(on, marks)
+        merged.clear()
         if equity is None:
             assert p["day_change_pct"] is None
         else:

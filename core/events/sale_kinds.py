@@ -49,6 +49,11 @@ MODEL_TYPED_SOURCES = ("nse_announcement", "nse_board_meeting")
 SALE_MIN_PCT = 2.0                 # of the company, as a Regulation 29 filing's "high"
 
 _I = re.IGNORECASE
+# "the Company's", which NSE's list also prints as "the Company''s" and "the Company s": what
+# follows is a thing of the company's. Not so where a quotation closes after "the Company", nor
+# before an initial ("the Company S. Ramesh").
+_POSSESSIVE = r"(?:\s*['’`]{1,2}\s?s|\s+(?-i:s))\b(?!\.)"
+_THE_COMPANY = r"(?:the|our) company\b"
 # What a newspaper said, and the exchange's question about it: not what the company did.
 _NEWS = re.compile(r"\bnews (?:item|report|article|verification)|\bmedia report|\brumou?r", _I)
 
@@ -69,6 +74,8 @@ _TAKEN_BACK = re.compile(
 _TERM_ENDED = re.compile(r"\b(?:retire\w*|superannuat\w*|rotation)\b"
                          r"|\b(?:completion|expiry|end) of (?:\w+ ){0,3}(?:term|tenure)\b", _I)
 # Posts that are not the ones that sell, taken out before the ones that are looked for.
+_REGION = (r"(?:rest of (?:the )?world|row|india|asia(?:[ -]pacific)?|apac|emea|europe|africa|middle east"
+           r"|(?:north |south |latin )?americas?|usa|uk|international|overseas)")
 _LESSER = re.compile(
     r"\b(?:internal|secretarial|cost|tax|concurrent|branch|gst)(?: (?:and|&) \w+)? auditors?\b"
     r"|\b(?:deputy|dy\.?|joint|jt\.?|co|additional|assistant|associate|former|erstwhile|business"
@@ -81,22 +88,35 @@ _LESSER = re.compile(
     # "Chief Executive Officer Paints Division", "CEO - India Business".
     rf"|\b{_CHIEF_WORDS}\s*[-–,(]?\s*(?:(?:of|for) )?(?:the )?"
     r"(?:(?!company\b|with\b|w\.|effective\b|close\b)[\w&-]+ ){0,3}"
-    r"(?:business(?! hours)|division|vertical|unit|segment|region)\b", _I)
-_SENIOR_ONLY = re.compile(r"\bsenior management\b", _I)
+    r"(?:business(?! hours)|division|vertical|unit|segment|region)\b"
+    # "Chief Executive Officer Rest of the World & ...", not "CEO of India Shelter Limited".
+    rf"|\b{_CHIEF_WORDS}\s*[-–,(]?\s*(?:(?:of|for) )?(?:the )?{_REGION}"
+    r"(?=\s*(?:[^\w\s]|$|(?:of|and|w|with|effective|has|had)\b))", _I)
+_SENIOR_ONLY = re.compile(r"\bsenior manage(?:ment|rial)\b|\bsmp\b", _I)
 _KEY = re.compile(r"\bkey managerial\b|\bkmp\b", _I)
-_THIS_COMPANY = re.compile(r"\b(?:of|in|from) (?:the|our) company\b", _I)
+_THIS_COMPANY = re.compile(rf"\b(?:of|in|from) {_THE_COMPANY}(?!{_POSSESSIVE})", _I)
+# "Statutory Auditors of the Company's ...": of something of the company's.
+_THE_COMPANYS = re.compile(rf"\W*(?:of|in|for) {_THE_COMPANY}{_POSSESSIVE}", _I)
 # A role named after the resignation: then a post named before it is not the one given up.
 _OTHER_ROLE = re.compile(r"\b(?:director|directorship|secretary|officer|president|head|cfo|coo|cto"
                          r"|chro|partner|manager|member|auditors?)\b", _I)
 
 # -- A sale, a rating, a default -------------------------------------------------------------
-# "Release of Non Disposal Undertaking" is a promise not to sell that ended.
-_SOLD = re.compile(r"\b(?:sold|sales?|sell(?:s|ing)?|(?<!non[ -])dispos(?:ed|al|ing)|divest\w*"
-                   r"|offload\w*)\b", _I)
+# "Release of Non Disposal Undertaking" is a promise not to sell that ended, and "Euro Pratik
+# Sales Limited" is a name.
+_SOLD = re.compile(
+    r"\b(?:sold|sale|sales(?!(?:\s+(?!(?:by|of|in|to|from|for|through|at|on)\b)(?:&|\(?\w[\w.)'-]*)){0,4}?"
+    r"\s+(?:limited|ltd)\b)|sell(?:s|ing)?|(?<!non[ -])dispos(?:ed|al|ing)|divest\w*|offload\w*)\b", _I)
 # From one promoter to another: the promoters keep the shares (FIX-081).
 _INTER_SE = re.compile(r"\binter[ -]?se\b", _I)
 _COUNT = re.compile(r"(\d[\d,]{2,})\s*(?:\([^)]{0,60}\)\s*)?(?:fully |paid[- ]?up |equity |ordinary )*"
                     r"shares?\b", _I)
+# A year that is said as one, which is no count: "On December 10, 2026 shares were sold".
+_MONTH = (r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?"
+          r"|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)")
+_YEAR = re.compile(rf"\b(?:{_MONTH}\b\.?[ ,'-]*(?:\d{{1,2}}(?:st|nd|rd|th)?[ ,-]+)?"
+                   r"|\d{1,2}[./-]\d{1,2}[./-]|(?:in|during|since|year|fy)\s*|(?=\d{4}\s*[-–/]\s*\d{4}))"
+                   r"(?:19|20)\d\d(?:\s*[-–/]\s*(?:19|20)\d\d)?\b", _I)
 # A percentage of the company, never of the seller's own holding, nor a level before or after.
 _PERCENT = re.compile(
     r"(?<![\d.])(\d{1,3}(?:\.\d+)?)\s*(?:%|per ?cent\b)(?:\s*\)|\s*(?:of )?(?:the )?"
@@ -107,16 +127,18 @@ _A_LEVEL = re.compile(r"(?:\bfrom|\bhold\w*(?: only)?|\bheld|(?<!up )\bto|\bat|\
 _OWN_SHARES = re.compile(
     r"\b(?:shares?|stake|shareholding|capital)\s*(?:\([^)]{0,60}\)\s*)?"
     r"(?:of face value\b[^.;]{0,40}\beach,? (?:fully paid[- ]?up )?)?"
-    r"(?:of|in) (?:the|our) company\b(?!\s*'|\s+in\b)", _I)
+    rf"(?:of|in) {_THE_COMPANY}(?!{_POSSESSIVE}|\s+in\b)", _I)
 _PROMOTER = re.compile(r"\bpromoters?\b", _I)
-_OTHERS_SHARES = re.compile(r"\bsubsidiar|\bjoint venture|\bassociate compan"
-                            r"|\bheld by the company\b", _I)
+_RELATED = r"\bsubsidiar|\bjoint venture|\bassociate compan"
+_OTHERS_SHARES = re.compile(rf"{_RELATED}|\bheld by the company\b", _I)
 _CUT = re.compile(r"\b(?:downgrad(?:e|ed|es|ing)|lowered|revised downwards?)\b", _I)
 _NOT_A_CUT = re.compile(
     r"\besg\b|\boutlook (?:\w+ ){0,3}(?:downgraded|lowered|revised downwards?)\b"
     r"|\b(?:downgrad\w+|lowered) (?:the |its )?(?:rating )?outlook\b", _I)
 _BEGUN = re.compile(r"\bcommittee of creditors\b|\bcoc\b|\bresolution professional\b|\badmi(?:tt|ss)"
                     r"|\bcommence|\bliquidat|\bmoratorium\b|\bcorporate debtor\b", _I)
+# The company in insolvency is the debtor, and a subsidiary of the debtor is not in it.
+_DEBTORS_SUBSIDIARY = re.compile(r"\bsubsidiar\w*\s+of\s+(?:the\s+)?(?:cd|corporate debtor)\b", _I)
 
 OFFER_FOR_SALE = "offer for sale"                               # NSE's own subjects
 DEFAULT = "defaults on payment of interest/principal"
@@ -139,9 +161,9 @@ def _plain(words) -> str:
 
 _NUMBERED = re.compile(r"(?<=[.\s:])\d{1,2}\.\s*(?=[A-Z])")          # "...2026.3. Resignation of"
 _APPOINTED = re.compile(r"\b(?:re-?)?appoint\w*|\bre-?designat\w*", _I)
-_STOP = re.compile(r"([^\s.]+)\.\s+(?=[A-Z])")
-_ABBREVIATIONS = {"mrs", "smt", "shri", "prof", "col", "capt", "adv", "gen", "ltd", "pvt", "nos",
-                  "inc"}
+_STOP = re.compile(r"([^\s.]+)\.(?:\s+(?=[A-Z])|(?=[A-Z][a-z]))")        # also "... 2026.This is"
+_ABBREVIATIONS = {"mrs", "smt", "shri", "messrs", "prof", "col", "capt", "adv", "gen", "ltd", "pvt",
+                  "nos", "inc"}
 
 
 def _ends_a_sentence(word: str) -> bool:
@@ -162,52 +184,70 @@ def _clauses(text: str) -> list[str]:
     return [text[a:b] for a, b in zip(edges, edges[1:])]
 
 
-def _company(name: str) -> str:
-    return re.sub(r"[^a-z0-9]|\b(?:limited|ltd|the)\b", "", name.lower())
+def _company(name: str) -> list[str]:
+    """The words of a company's name that tell it from another's."""
+    return [w for w in re.findall(r"[a-z0-9]+", name.lower())
+            if w not in ("limited", "ltd", "the", "and")]
 
 
-def _filer(text: str) -> str:
+def _filer(text: str) -> list[str]:
     """The company NSE's set phrase names: "X Limited has informed the Exchange"."""
     m = re.match(r"(.{3,90}?) (?:has|have|had) (?:informed|submitted|filed|intimated)\b", text)
-    return _company(m.group(1)) if m else ""
+    return _company(m.group(1)) if m else []
 
 
-def _same(name: str, filer: str) -> bool:
-    other = _company(name)
-    return other in filer or filer in other
+# Where a name may begin among words in capitals: "Credit Rating - JSW Energy Limited".
+_NAME_STARTS = re.compile(r"\b(?:of|in|by|for|from|to|the|ratings?|shares?|auditors?|directors?"
+                          r"|officer)\b[^\w]*", _I)
 
 
-_NAMED = re.compile(r"\b(?i:of|in) (?:M/s\.? )?([A-Z][\w&.()' -]{1,80}?"
+def _same(name: str, filer: list[str]) -> bool:
+    """Whether `name` is the filer: its name whole or in part ("Garware
+    Hitech Limited" for Garware Hi-Tech Films), or whole after other words. A
+    longer name is another company: Pricol Autotech is not Pricol."""
+    part, whole = "".join(_company(name)), "".join(filer)
+    if any("".join(filer[i:j]) == part for i in range(len(filer))
+           for j in range(i + 1, len(filer) + 1)):
+        return True
+    return any("".join(_company(name[m.end():])) == whole for m in _NAME_STARTS.finditer(name))
+
+
+_NAMED = re.compile(r"\b(?i:of|in) (?i:the )?(?:M/s\.? )?(?!(?i:company)\b)([A-Z][\w&.()' -]{1,80}?"
                     r"\b(?:Limited|LIMITED|Ltd|LTD|PLC|Plc|LLP|LLC|Inc|GmbH))\b")
+# "of the Company" ends the words that say whose a post or a rating is, unless it goes on
+# "'s wholly owned subsidiary".
+_OF_THE_COMPANY = re.compile(rf"\b(?:of|in) {_THE_COMPANY}(?!{_POSSESSIVE} (?:[\w-]+[ ,]+){{0,4}}?"
+                             r"(?:subsidiar|associate|joint venture))", _I)
 
 
-def _of_this_company(after: str, filer: str) -> bool:
+def _of_this_company(after: str, filer: list[str]) -> bool:
     """Whether the post or rating whose words end where `after` starts is the
     filing company's own, not a subsidiary's or another company's."""
-    owner = re.split(r"\b(?:of|in) (?:the|our) company\b", after[:140], maxsplit=1, flags=_I)[0]
-    if re.search(r"\bsubsidiar", owner, _I):
+    owner = _OF_THE_COMPANY.split(after[:140], maxsplit=1)[0]
+    if re.search(_RELATED, owner, _I):
         return False
     named = _NAMED.search(owner)
     return named is None or not filer or _same(named.group(1), filer)
 
 
-def _post(words: str, filer: str) -> str:
+def _post(words: str, filer: list[str]) -> str:
     """`auditor` or `chief` when `words` name that post of this company."""
     words = _LESSER.sub(" ", words)
     for kind, pattern in (("auditor", _AUDITOR), ("chief", _CHIEF)):
-        if any(_of_this_company(words[m.end():], filer) for m in pattern.finditer(words)):
+        if any(_of_this_company(words[m.end():], filer) and not _THE_COMPANYS.match(words, m.end())
+               for m in pattern.finditer(words)):
             return kind
     return ""
 
 
-def _heads_another(person: str, filer: str) -> bool:
+def _heads_another(person: str, filer: list[str]) -> bool:
     """Whether `person` ("Mr. X, Managing Director of Y Limited, a subsidiary")
     is named by a post of another company and by none of this one."""
     words = _LESSER.sub(" ", person)
     return bool(_CHIEF.search(words) or _AUDITOR.search(words)) and not _post(person, filer)
 
 
-def _who_left(text: str, filer: str) -> str:
+def _who_left(text: str, filer: list[str]) -> str:
     for clause in _clauses(text):
         if _TERM_ENDED.search(clause) or _TAKEN_BACK.search(clause):
             continue
@@ -229,7 +269,7 @@ def _who_left(text: str, filer: str) -> str:
     return ""
 
 
-def _names_no_other(clause: str, filer: str) -> bool:
+def _names_no_other(clause: str, filer: list[str]) -> bool:
     """Whether the shares of `clause` are of no company but the filer: "shares
     of X Limited (the Company)" is the filer too."""
     named = _NAMED.search(clause)
@@ -238,7 +278,7 @@ def _names_no_other(clause: str, filer: str) -> bool:
     return bool(filer) and _same(named.group(1), filer)
 
 
-def _shares_sold(subject: str, text: str, filer: str) -> SaleKind | None:
+def _shares_sold(subject: str, text: str, filer: list[str]) -> SaleKind | None:
     for clause in _clauses(text):
         sold = _SOLD.search(clause)
         if sold is None or _OTHERS_SHARES.search(clause) or _INTER_SE.search(clause):
@@ -250,7 +290,7 @@ def _shares_sold(subject: str, text: str, filer: str) -> SaleKind | None:
             continue
         percents = [m for m in _PERCENT.finditer(clause)
                     if not _A_LEVEL.search(clause[:m.start()])]
-        counts = list(_COUNT.finditer(clause))
+        counts = list(_COUNT.finditer(_YEAR.sub(lambda m: "#" * len(m.group()), clause)))
 
         def first(found):               # the figure after "sold", else the one before it
             return next((m for m in found if m.start() >= sold.start()), found[0])
@@ -280,7 +320,7 @@ def sale_kind(title: str, text: str) -> SaleKind:
     sale = _shares_sold(subject, text, filer)
     if sale is not None:
         return sale
-    if re.search(r"\bsubsidiar", both, _I):
+    if re.search(r"\bsubsidiar", _DEBTORS_SUBSIDIARY.sub(" ", both), _I):
         return SaleKind()
     if subject == DEFAULT:
         return SaleKind("default")

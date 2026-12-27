@@ -99,7 +99,23 @@ def test_the_text_is_matched_however_it_is_spelled(mode):
     assert _event(dict(GIVEN, acquisitionMode=mode)).direction == "neutral"
 
 
-@pytest.mark.parametrize("mode", ["Open Market", "Others", "Preferential Allotment", "", None])
+@pytest.mark.parametrize("change", [
+    {"acqSaleType": "Both"},                                        # how 100 of the year's 499 were filed
+    {"acqSaleType": "Both", "noOfShareAcq": "2245000", "totAcqShare": "3.22"},
+    {"totSaleShare": "1.20", "noOfShareSale": "836672"},            # medium: it would challenge a case
+    {"totSaleShare": "0.40", "noOfShareSale": "278891"},
+    {"regType": "Reg29(1)"},
+])
+def test_every_transfer_of_a_promoter_is_neutral(change):
+    event = _event(dict(GIVEN, **change))
+    assert event.direction == "neutral"
+    assert " by inter-se transfer on " in event.what
+    assert event.what.endswith("not read as promoter buying or selling.")
+
+
+# "Internal transfer" is not a text of NSE's: a mode the code does not know is read as before.
+@pytest.mark.parametrize("mode", ["Open Market", "Others", "Preferential Allotment", "Internal transfer",
+                                  "", None])
 def test_any_other_mode_is_read_as_before(mode):
     sale, purchase = _event(dict(GIVEN, acquisitionMode=mode)), _event(dict(TAKEN, acquisitionMode=mode))
     assert (sale.direction, sale.materiality) == ("negative", "high")

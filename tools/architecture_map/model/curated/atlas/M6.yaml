@@ -81,7 +81,7 @@ chapters:
         - {step: Composite, text: "The weights are scaled to sum to one over the signals that have data, so the composite is 0.777."}
         - {step: Dark signal, text: "If the insider signal had no data, it is left out, the other five share its weight, and the composite is 0.798. The result names the signal as dark."}
         - {step: Shortlist, text: "The top 120 by composite are kept and go to the guards."}
-        - {step: Guards, text: "A surveillance stage or a suspension rejects the stock. So does a pledge above 25% of the promoters' shares, a market value of free float under the floor, or more than three upper-circuit days in a row. If a guard's source is down, the stock is kept and the check is marked degraded."}
+        - {step: Guards, text: "A surveillance stage or a suspension rejects the stock. So does a pledge above 25% of the promoters' shares, a market value of free float under the floor, or more than three upper-circuit days in a row. If a guard's source is down, the stock is kept and the check is marked degraded; for the pledge the company's own shareholding filing or the last read is used first."}
         - {step: Candidates, text: "The best 60 that pass are written to the screen file."}
       after:
         - "A bonus or split whose ex-date is on or before the last session adjusts the earlier prices, so a stock is not ranked on a fake crash. One whose ex-date is later changes nothing."
@@ -251,7 +251,7 @@ asked:
     at: M6.2
     q: Does the screen use a model?
     passages:
-      - {text: "No model. The signals are pandas over stored end-of-day prices and the cached deal and insider files; the guards read NSE's surveillance report, the float value and the pledge rows. The same data gives the same list.", source: "core/discovery/screen.py::run_screen"}
+      - {text: "No model. The signals are pandas over stored end-of-day prices and the cached deal and insider files; the guards read NSE's surveillance report, the float value and the pledged shares. The same data gives the same list.", source: "core/discovery/screen.py::run_screen"}
   - id: m62-universe
     at: M6.2
     q: Which stocks are in the screen?
@@ -262,12 +262,12 @@ asked:
     q: What happens when a signal or a guard goes dark?
     passages:
       - {text: "A signal with no data is left out and named, the job reads partial, and the watchdog tells the owner as soon as it ends. A guard whose source is down passes every stock and records a degraded check: the job can still read ok, and the watchdog warns after two weekly screens. When the bulk and block deals cannot be read, the last ones are kept and the job reads partial. The screen counts those of the four weeks to the run day, and leaves the signal out once they are more than a week old.", source: "core/discovery/screen.py::run_screen · services/data/fetchers/bulk_block.py::usable_bulk_block · core/discovery/guards.py::apply_guards · core/ops/watchdog/checks.py::discovery_signals_lit"}
-    note: "Backlog B-160: a pledge row missing for a third of the shortlist still tells nobody."
   - id: m62-pledge
     at: M6.2
     q: What does the pledge guard do?
     passages:
-      - {text: "It rejects a stock whose promoters have pledged more than 25% of their shares. A stock with no readable pledge row is kept as unknown.", source: "core/discovery/guards.py::apply_guards · discovery.max_promoter_pledge_pct"}
+      - {text: "It rejects a stock whose promoters have pledged more than 25% of their shares. The share comes from NSE's pledge table, else from the company's latest shareholding filing, else from the last read kept, none more than 200 days old. A stock with no read is kept as unknown.", source: "core/discovery/guards.py::apply_guards · core/discovery/pledges.py::judge · discovery.max_promoter_pledge_pct"}
+      - {text: "When the table has no row for any stock, the job reads partial and the watchdog tells the owner as soon as it ends, with how many stocks were judged on what.", source: "core/discovery/pledges.py::table_fault · core/ops/watchdog/checks.py::discovery_pledge_table"}
   - id: m62-basis
     at: M6.2
     q: How does the screen handle splits and bonuses?

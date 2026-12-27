@@ -16,6 +16,7 @@ from datetime import date
 import pytest
 
 import core.portfolio.autopilot as ap
+from backend.shared.schemas.portfolio import Holding
 from core.config import settings
 from core.intelligence.regime import state
 from core.portfolio import deployment, sizing
@@ -125,6 +126,52 @@ def test_a_holding_sold_by_the_crisis_itself_waits_in_cash(tmp_path, monkeypatch
     assert "crisis_regime_bearish" in advice.triggers
     advice.date, advice.user_id = DAY, "u"
     assert _sides(_run(store, [advice], closes, ideas)) == [("SELL", "ACMESOLAR", 1000.0)]
+
+
+def _two_switches(tmp_path, monkeypatch):
+    """The same book with OILX, 100 × ₹400 = ₹40,000, sold for a bank."""
+    _prices(monkeypatch, {"NEWPHARMA": 530.0, "NEWBANK": 400.0, "NIFTYBEES": 250.0})
+    store = _store(tmp_path, [_h("ACMESOLAR", 1000, 260.0, "power"),
+                              _h("OILX", 100, 500.0, "energy"),
+                              _h("ITCO", 500, 1000.0, "it_sector")], cash=10_000.0)
+    ideas = [_idea("NEWPHARMA", 500.0, 540.0, 470.0),
+             _idea("NEWBANK", 380.0, 420.0, 350.0, sector="banking")]
+    return store, {"ACMESOLAR": 227.0, "OILX": 400.0, "ITCO": 1000.0}, ideas
+
+
+def test_each_of_two_switches_says_why_on_its_own_sale(tmp_path, monkeypatch):
+    """Each SELL names its own idea and its own money (fresh review, 27 Dec 2026)."""
+    _crisis()
+    store, closes, ideas = _two_switches(tmp_path, monkeypatch)
+    txns = _run(store, [_switch("ACMESOLAR", "NEWPHARMA", 227.0),
+                        _switch("OILX", "NEWBANK", 400.0)], closes, ideas)
+    why = "market regime MACRO_CRISIS: no new positions"
+    assert [t.note for t in txns] == [
+        f"exit_full; buy leg skipped: NEWPHARMA: {why}; ₹2,27,000 stays in cash",
+        f"exit_full; buy leg skipped: NEWBANK: {why}; ₹40,000 stays in cash"]
+    assert store.load().cash_deployable == 277_000.0       # 10,000 + 2,27,000 + 40,000
+
+
+@pytest.mark.parametrize("record, units_left, cash", [
+    (_no_file, 400.0, 237_000.0), (_crisis, 0.0, 337_000.0)])
+def test_units_parked_in_the_index_pay_for_no_switch(tmp_path, monkeypatch, record, units_left,
+                                                     cash):
+    """400 units at ₹250. With no regime they are kept as they are; a crisis sells them all,
+    once, by parking's own rule, and nothing is bought with the money."""
+    record()
+    monkeypatch.setattr(settings, "PORTFOLIO_PARK_IDLE_CASH_IN_INDEX", True)
+    monkeypatch.setattr(settings, "PORTFOLIO_OVERRIDES", {})
+    store, closes, ideas = _two_switches(tmp_path, monkeypatch)
+    book = store.load()
+    book.parked = Holding(symbol="NIFTYBEES", sector="index", qty=400.0, avg_buy_price=250.0,
+                          adj_avg_price=250.0, adj_qty=400.0, buy_date="2026-07-01")
+    store.save(book)
+    txns = _run(store, [_switch("ACMESOLAR", "NEWPHARMA", 227.0)], closes, ideas)
+    assert _sides(txns) == [("SELL", "ACMESOLAR", 1000.0)] + (
+        [] if units_left else [("SELL", "NIFTYBEES", 400.0)])
+    after = store.load()
+    assert ((after.parked.adj_qty if after.parked else 0.0),
+            after.cash_deployable) == (units_left, cash)
 
 
 def test_property_no_book_gains_a_stock_on_a_closed_day(tmp_path, monkeypatch):

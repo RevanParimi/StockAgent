@@ -739,3 +739,9 @@ forecast reads the company's newest 10 filings: of 1,449 orders filed in 2026's 
 "Fraud/Default/Arrest" (34 in the year), "Initiation of Forensic Audit" (11) and "Frauds/Default by employees" (10) say nothing more in the text; banks file them for small customers' frauds, so the
 subject alone should not sell. The stops protect the position meanwhile. **Fix:** a high negative filing on a held stock asks for an analysis within a day or two, with the filing in its input. **Trigger:** a
 holding falls 10% or more within 22 sessions of a watched high negative filing that no analysis had read, or the weekly scorecard shows losses after `watch_event_ids`.
+
+**B-389 · low · exits · 27 Dec 2026 (FIX-083's fresh review, read in the code): on a crisis day a sale is graded against the Nifty though its money waits in cash.**
+Where the two exit rules disagree, the row says what the sale is graded against. A book that puts idle cash into new ideas is always given the Nifty (`exit_shadow.py::decision_benchmark`, `deploys_cash`), and both of
+production's books do. On a day recorded MACRO_CRISIS, or with no market regime, nothing is bought and the money stays in cash. Example: a stock is sold in a crisis, then falls 3% while the Nifty falls 5%: the sale saved
+3%, and the record calls it wrong by 2. No such day in 160 reviews, and the grade moves no trade. **Fix:** on such a day the row says cash, whatever the book's setting, with its test.
+**Trigger:** the first row of `exit_shadow.jsonl` with `disagree` true on a day recorded MACRO_CRISIS or without a regime.

@@ -15,7 +15,7 @@
   table at NSE lets no pledged stock through (**live by Sat 2 Jan 12:30**); a transfer between promoters sells nothing. Watches `FIX-073-W1` to `FIX-081-W1`, `FIX-093-W1`.
 - **B-314's other money fixes, FIX-082 to 090, go first. All are built**, each on `story/<ID>`; resume files:
   [082](evidence/FIX-082-resume.md) (`c07d12a1`; [review](evidence/FIX-082-review.md): **accepted**; no suite of its own; merged only as part of 092; B-387),
-  [083](evidence/FIX-083-resume.md) (`40bc1892`, on 092; **a fresh review** after 092's, then its suite; B-371),
+  [083](evidence/FIX-083-resume.md) (`40bc1892`, on 092; [review](evidence/FIX-083-review.md): read, **no verdict**; its checks after 092's merge; B-371, B-389),
   [084](evidence/FIX-084-resume.md) (`72adcee1`, on 083; **the same** after 083's),
   [085](evidence/FIX-085-resume.md) (`40676850`, on 084; **the same** after 084's; B-372),
   [086](evidence/FIX-086-resume.md) (`077fa3bc`, on 085; **the same** after 085's; B-373),

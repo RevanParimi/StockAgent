@@ -732,3 +732,10 @@ The 16:30 review buys at the previous session's close, and nothing that buys ope
 next afternoon. FIX-082 then keeps the filing, so the holding is sold for it at session 10; before, it was kept. Seen once: MOTILALOFS, bought at the close of 26 Nov, with a SEBI order that evening. FIX-092 makes
 it rare, since only a filing whose own words name a thing to sell on may sell. **Fix:** the evening's buys skip a stock with a stored event that would sell it, published since its deep dive, and say so in
 the row, with its test. **Trigger:** a `case_broken` sale whose filing was published before the review that bought the stock had run.
+
+**B-388 · low · exits · 27 Dec 2026 (FIX-092's fresh review, measured on NSE's list): a watched filing can wait weeks for the analysis that is to read it.**
+FIX-092 leaves an order, bad results, a fraud or a forensic audit to "the next analysis". A held stock's idea is never dived again (B-162), so that is the forecast of the 1st, or an earlier re-forecast. The
+forecast reads the company's newest 10 filings: of 1,449 orders filed in 2026's lists, the median waits 13 days for the next 1st, and 168 (12%) have 10 newer filings by then, so it never sees them. NSE's subjects
+"Fraud/Default/Arrest" (34 in the year), "Initiation of Forensic Audit" (11) and "Frauds/Default by employees" (10) say nothing more in the text; banks file them for small customers' frauds, so the
+subject alone should not sell. The stops protect the position meanwhile. **Fix:** a high negative filing on a held stock asks for an analysis within a day or two, with the filing in its input. **Trigger:** a
+holding falls 10% or more within 22 sessions of a watched high negative filing that no analysis had read, or the weekly scorecard shows losses after `watch_event_ids`.

@@ -1,19 +1,15 @@
-# FIX-092 resume (autopilot 1226-1704-p12, 26 Dec 2026)
+# FIX-092 resume (autopilot 1227-0606-p39, 27 Dec 2026)
 
-**State:** built, its checks passed at `fe517257` on `story/FIX-092` (from `story/FIX-082`, `7eeb8688`), not pushed, nothing uncommitted. The
-[receipt](FIX-092.md), "Session 2" and "Session 3", says what was built, corrected and checked.
+**State:** built, and reviewed by a fresh session: accepted at `6307dda3` if the full suite passes on it ([review](FIX-092-review.md)). `story/FIX-092` is at `6307dda3`: `story/FIX-082` (`c07d12a1`,
+accepted) and `main` are in it, and ten test cases of the review. Local, not pushed, nothing uncommitted. The suite runs in its clean copy since 06:16 IST and covers both stories.
 
 **Next, in order:**
-1. A **fresh** session reviews from `REVIEW.md`. It first merges `story/FIX-082` (`c07d12a1`, accepted, `main` in it) into this branch, makes the map and both pages again, and
-   reviews `git diff c07d12a1..story/FIX-092`. `analysis_data/fix082/rev/go.sh` is a working pattern for the merge and the checks (2 minutes).
-2. Then the full suite on the final commit: it covers FIX-082 too, which has none of its own. On a pass, merge the two as one ([FIX-082](FIX-082-resume.md), steps 2 and 3).
-   1226-1614-p10, 1226-1624-p11 and 1226-1704-p12 built it and do not review it.
+1. `autopilot.sh suite result 6307dda3` (3: still running).
+2. Exit 0: `git merge --no-ff story/FIX-092` into `main`; it brings FIX-082 in (`git merge-base --is-ancestor c07d12a1 main`). If main's code moved since (`git diff --name-only 6307dda3...main --
+   ':(exclude,glob)docs/**' ':(exclude,glob)*.md'` lists a file), merge main into the branch, make the map and both pages again, and run a new suite instead.
+3. Records: `.stockai/bin/python analysis_data/fix092/rev/acc092.py <merge hash> "<counts> passed"`, then `.stockai/bin/python analysis_data/fix082/rev/acc082.py <merge hash>` (both stories done, the watches
+   `FIX-092-W1` and `FIX-082-W1`, the receipts, both resume files deleted). HANDOFF and STATE's `next_phase` by hand; then `archive_done_tasks.py`, the records guards, commit.
+4. Anything but a pass: read the output it names. A change is a new commit, a new suite and a look by a session that did not make it.
 
-**Files:** `core/events/sale_kinds.py` (new: the words); `core/portfolio/exit_shadow.py` (`what_sells`, `share_count_changed`, `EvidenceReader._share_count`);
-`services/data/fetchers/surveillance.py` (`shares_outstanding_read`); `core/events/classify.py` and `src/backend/shared/schemas/events.py` (`text`);
-`tests/unit/test_announcement_kinds_fix092.py`. NSE's filings, eight months: `ann.jsonl`, `hold.jsonl` in `analysis_data/fix092`.
-
-**On acceptance:** a watch `FIX-092-W1`: the first announcement stored high and negative after the deploy keeps NSE's `text`, and its id is under the right list in
-`exit_shadow.jsonl`.
-
-**Failing tests:** none known.
+**For the stories built on it** (FIX-083 to 087): merge `main` in only after step 2; `analysis_data/fix092/rev/go092.sh` is a working pattern for a review's merge and checks (3 minutes).
+**Left out:** six misread wordings, card FIX-095; B-388. **Failing tests:** none known.

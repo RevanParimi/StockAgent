@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-27 (FIX-081 merged; FIX-082 accepted, waits for FIX-092; next FIX-092's review)
+# Current handoff - 2026-12-27 (FIX-081 merged; FIX-082 and FIX-092 accepted, their suite runs; next FIX-083's review)
 
 ## Now
 
@@ -22,8 +22,8 @@
   [087](evidence/FIX-087-resume.md) (`580d7737`, on 086; **the same** after 086's; B-374),
   [088](evidence/FIX-088-resume.md) (`3d0a7db2`, on 087; light; checks pass; **suite after 087's**),
   [089](evidence/FIX-089-resume.md) (`1c95d6ef`, light; B-375), [090](evidence/FIX-090-resume.md) (`6b433e89`).
-  [092](evidence/FIX-092-resume.md) (`fe517257`, on 082): **next: finish its fresh review** ([notes](evidence/FIX-092-review.md): all read, nothing blocks yet, `go092.sh` ready), then the full suite for both, then one merge. **Next checks:** 089, 090: take the one before in, then the same; a fresh review of each but 088, 089.
-  Later: [FIX-094](stories/FIX-094.md), [FIX-091](stories/FIX-091.md).
+  [092](evidence/FIX-092-resume.md) (`6307dda3`, holds 082; [review](evidence/FIX-092-review.md)): **accepted if its suite passes**, running since 06:16; then one merge for both, by its resume file. **Next checks:** 083, 089, 090: take the one before in, then the same; a fresh review of each but 088, 089.
+  Later: [FIX-094](stories/FIX-094.md), [FIX-091](stories/FIX-091.md), [FIX-095](stories/FIX-095.md).
   No page build beside a suite: one stopped the 02:25 push test (B-379). `pytest` here exits 1 with all
   passed: a local file ([076](evidence/FIX-076.md), "Session 6").
 - **PR-025 step 1 is in** (light; `8ae47ad9`; [receipt](evidence/PR-025-implementation.md)): for 14 days discovery asks up to 20

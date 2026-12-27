@@ -1949,7 +1949,7 @@
     "src/backend/shared/data/fetchers/symbol_resolver.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 766,
+   "lines": 767,
    "owner": "M5.6",
    "path": "core/portfolio/corp_actions.py"
   },
@@ -3361,7 +3361,7 @@
     "services/data/fetchers/nse_client.py",
     "services/data/stores/eod_store.py"
    ],
-   "lines": 386,
+   "lines": 440,
    "owner": "M2.1",
    "path": "services/data/fetchers/corporate_action_list.py"
   },
@@ -12563,7 +12563,7 @@
   ]
  },
  "stamp": {
-  "commit": "500e9e0397486c56e51d3094fecd7e87b7d2e973",
+  "commit": "eabfea75417075fe4fb87181ace0428c95a516bc",
   "uncommitted_code": false
  },
  "stores": [

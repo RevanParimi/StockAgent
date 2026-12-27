@@ -424,7 +424,7 @@
     "services/data/fetchers/macro.py",
     "src/backend/sectors/registry.py"
    ],
-   "lines": 1966,
+   "lines": 1982,
    "owner": "M9.1",
    "path": "core/delivery/brief.py"
   },
@@ -1977,15 +1977,16 @@
   {
    "imports": [
     "core/portfolio/advisor.py",
+    "core/portfolio/sizing.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 114,
+   "lines": 133,
    "owner": "M5.7",
    "path": "core/portfolio/digest.py"
   },
   {
    "imports": [],
-   "lines": 47,
+   "lines": 49,
    "owner": "M5.7",
    "path": "core/portfolio/digest_text.py"
   },
@@ -2177,7 +2178,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 800,
+   "lines": 801,
    "owner": "M5.1",
    "path": "core/portfolio/pipeline.py"
   },
@@ -3097,7 +3098,7 @@
     "src/backend/shared/schemas/dossier.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 4242,
+   "lines": 4245,
    "owner": "M10.4",
    "path": "services/api/routes/ui_data.py"
   },
@@ -12561,7 +12562,7 @@
   ]
  },
  "stamp": {
-  "commit": "ad6849c08bfa358d6101e32a547129fab9919e56",
+  "commit": "c6abfa69adb722602ccbc55c65a1b6496c453ab8",
   "uncommitted_code": false
  },
  "stores": [

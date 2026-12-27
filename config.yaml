@@ -229,7 +229,7 @@ watchdog:
       rl_daily_review: [outside_sources_working]
       ipo_deep_dive: [outside_sources_working]
       bhavcopy_daily_sync: [outside_sources_working]
-      discovery_weekly: [discovery_signals_lit]
+      discovery_weekly: [discovery_signals_lit, discovery_pledge_table]
 
 # SA-042: the outside witness for missed jobs (core/ops/witness.py). Each job
 # named under `checks` pings Healthchecks.io (owner decision D1) at its start
@@ -828,7 +828,8 @@ discovery:
   liquidity_floor_cr: 5.0        # median daily traded value ≥ ₹5 cr
   float_mcap_floor_cr: 500.0     # free-float mcap ≥ ₹500 cr (thin float = operator bait)
   min_price: 20.0                # no penny stocks
-  max_promoter_pledge_pct: 25.0  # promoter shares pledged, % of the promoter holding (NSE pledge data)
+  max_promoter_pledge_pct: 25.0  # promoter shares pledged, % of the promoter holding (NSE's pledge
+                                 # table, else the latest shareholding filing, else the last read)
   pledge_guard: true             # base.py fallback false; rollback = false (the check is then degraded)
   circuit_streak_max: 3          # > N trailing upper-circuit days = operator pattern
   # Enough analysed ideas to hold 25 to 30 stocks (PR-037, 18 Nov 2026): a

@@ -1,20 +1,16 @@
-# FIX-084 resume (autopilot 1226-1819-p15, 26 Dec 2026)
+# FIX-084 resume (autopilot 1227-0745-p3, 27 Dec 2026)
 
-**State:** built, self-reviewed, its checks passed; `72adcee1` on `story/FIX-084`, which holds `story/FIX-083` (`40bc1892`) and so FIX-075
-to 083 and 092. Not pushed, nothing uncommitted. The [receipt](FIX-084.md) says what was measured, built, decided and run.
+**State:** built, and reviewed by a fresh session: accepted at `d47f3c5b` if a full suite passes on a commit that holds it ([review](FIX-084-review.md)). `story/FIX-084` holds `story/FIX-083` (`bca263f0`), `main` as of
+`25d155f3`, FIX-082 and FIX-092. Local, not pushed, nothing uncommitted. **No suite was started:** the paper's planting has the box from 06:20 to 20:30.
 
 **Next, in order:**
-1. After FIX-083's suite, on `main`: `autopilot.sh suite start 72adcee1`; the `waits_for_run` goes in the STATE row. If a review changed
-   an earlier fix first, merge the new `story/FIX-083`, pause the planting (HANDOFF) and run `analysis_data/checks/check_story.sh 084
-   <the new 083 commit> tests/unit/test_entry_basis_fix084.py` on the branch again.
-2. On a pass: `review_required`; a **fresh** session reviews `git diff 40bc1892..story/FIX-084` from `REVIEW.md`. 1225-1842-p21,
-   1225-1849-p22, 1226-1810-p14 and 1226-1819-p15 built it and do not review it.
+1. From 20:30 IST: `autopilot.sh suite start <commit>`: the newest accepted commit of the chain (FIX-085's, if its review accepted it by then; it holds this one), else `d47f3c5b`. Put the printed `waits_for_run` in the
+   row of the story whose commit it is, and take it out of FIX-083's and this one.
+2. A pass: `git merge --no-ff` that story's branch into `main`. If main's code moved since (`git diff --name-only <commit>...main -- ':(exclude,glob)docs/**' ':(exclude,glob)*.md'` lists a file), merge main into the
+   branch, make the map and both pages again, and run a new suite instead.
+3. Records, for each accepted story the commit holds: `.stockai/bin/python analysis_data/fix083/rev/acc083.py <merge hash> "<commit>, <counts> passed"`, then the same with `analysis_data/fix084/rev/acc084.py` (done,
+   watch, receipts, this file deleted). HANDOFF and STATE's `next_phase` by hand; `archive_done_tasks.py`, the records guards, commit.
+4. Anything but a pass: read the output it names. A change is a new commit, a new suite and a look by a session that did not make it.
 
-**Files:** `core/portfolio/entry_basis.py` (new), `sizing.py` (`entry_check`), `autopilot.py`, `exit_shadow.py` (`switch_buy_lands`), `pipeline.py`,
-`cases.py` (`price_after_buy`), `explain.py` (`_case_prices_at_add`), `plain_words.py`; `tests/unit/test_entry_basis_fix084.py`,
-`tests/conftest.py` (`_no_action_since_a_dive`).
-
-**On acceptance:** a watch `FIX-084-W1`: no review's log has `[entry_basis] no list of corporate actions`, and the first idea with a bonus or
-split since its dive is judged by a converted band. None in 61 buys so far: a long deadline.
-
+**For FIX-085's review:** take in `story/FIX-084` (`d47f3c5b`); `analysis_data/fix084/rev/go084.sh` is a working pattern (10 minutes once the box is free; pause the planting and remove the pause after).
 **Failing tests:** none known.

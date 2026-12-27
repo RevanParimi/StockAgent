@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-27 (FIX-083 to FIX-085 accepted, one suite from 20:30; next: finish FIX-086's review)
+# Current handoff - 2026-12-27 (FIX-083 to FIX-086 accepted, one suite from 20:30; next FIX-087's review)
 
 ## Now
 
@@ -18,11 +18,11 @@
   [083](evidence/FIX-083-resume.md) (`40bc1892`, on 092; now `bca263f0`; [review](evidence/FIX-083-review.md): **accepted if a suite passes**, from 20:30; B-371, B-389),
   [084](evidence/FIX-084-resume.md) (`72adcee1`, on 083; now `d47f3c5b`; [review](evidence/FIX-084-review.md): **accepted if a suite passes**, the same one; B-390),
   [085](evidence/FIX-085-resume.md) (`40676850`, on 084; now `bb134a73`; [review](evidence/FIX-085-review.md): **accepted if a suite passes**, the same one; B-372),
-  [086](evidence/FIX-086-resume.md) (`077fa3bc`, on 085; **next: finish its review**, read, nothing run: [notes](evidence/FIX-086-review.md), `run.sh`; B-373),
-  [087](evidence/FIX-087-resume.md) (`580d7737`, on 086; **the same** after 086's; B-374),
+  [086](evidence/FIX-086-resume.md) (`077fa3bc`, on 085; now `5981af56`; [review](evidence/FIX-086-review.md): **accepted if a suite passes**, the same one; B-373, B-391),
+  [087](evidence/FIX-087-resume.md) (`580d7737`, on 086; **next: its fresh review**, with `5981af56` taken in; B-374),
   [088](evidence/FIX-088-resume.md) (`3d0a7db2`, on 087; light; checks pass; **suite after 087's**),
   [089](evidence/FIX-089-resume.md) (`1c95d6ef`, light; B-375), [090](evidence/FIX-090-resume.md) (`6b433e89`).
-  **From 20:30, one suite** on the newest accepted commit of the chain, then one merge ([steps](evidence/FIX-085-resume.md)). 089, 090: take main in, checks; a fresh review of each but 088, 089.
+  **From 20:30, one suite** on the newest accepted commit of the chain, then one merge ([steps](evidence/FIX-086-resume.md)). 089, 090: take main in, checks; a fresh review of each but 088, 089.
   Later: [FIX-094](stories/FIX-094.md), [FIX-091](stories/FIX-091.md), [FIX-095](stories/FIX-095.md).
   No page build beside a suite: one stopped the 02:25 push test (B-379). `pytest` here exits 1 with all
   passed: a local file ([076](evidence/FIX-076.md), "Session 6").

@@ -754,3 +754,9 @@ The dive reads the panel as of its last session (`deep_dive.py`, `read_view` wit
 ex on Friday. The band is ₹970 to ₹1,020 in Thursday's rupees, its day is Saturday, and nothing after Saturday converts it: ₹1,000, 10% above the dive's value, is bought. The case's level has the same fault. It needs NSE's
 file of the last session missing and a bonus or split on that very day. **Fix:** the dive passes the run day as `as_of`, or keeps the day of the close it read, with its test.
 **Trigger:** a Saturday run whose screen date is before the last trading day, or a dive whose band is not around the close of its last session.
+
+**B-391 · low · portfolio · 27 Dec 2026 (FIX-086's fresh review, measured in a test): a REIT or InvIT held by hand can be sold at an older close.**
+After 15:30 a hand sale takes an older close only when NSE's daily file of the day is on disk, since the stock then did not trade. The file reader reads equity series only (EQ, BE, BZ, SM, ST); a REIT trades as RR and an InvIT as IV, and
+NSE's history is asked for EQ. Example: a REIT closed at ₹1,000 on Thursday and ₹900 on Friday, and Yahoo is a day late: at 19:10 on Friday it is sold at ₹1,000, though the file holds its row at ₹900. It was so before FIX-086 too. No trust is known to be
+held, and a dive picks from series EQ alone (`universe.py`), so it takes one added by hand. **Fix:** the file vouches only when it has no traded row of the stock in any series (`portfolio_api._daily_file_in`), or the reader reads RR and IV, with its
+test. **Trigger:** the first holding whose series is RR or IV.

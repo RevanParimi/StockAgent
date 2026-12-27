@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-27 (FIX-083 to 089 ready, one suite from 20:30 on `fe9d75c9`; next: FIX-090's fresh review)
+# Current handoff - 2026-12-27 (FIX-083 to 089 ready, one suite from 20:30 on `fe9d75c9`; next: finish FIX-090's fresh review)
 
 ## Now
 
@@ -21,7 +21,7 @@
   [086](evidence/FIX-086-resume.md) (`5981af56`, on 085; [review](evidence/FIX-086-review.md): **accepted if a suite passes**; B-373, B-391),
   [087](evidence/FIX-087-resume.md) (now `89086266`; [review](evidence/FIX-087-review.md): **accepted if a suite passes**; B-374, B-392),
   [088](evidence/FIX-088-resume.md) (`4b745668`; light; 087 taken in, **checks passed**),
-  [089](evidence/FIX-089-resume.md) (`fe9d75c9`, light; 083 to 088 in it, **checks passed**; B-375), [090](evidence/FIX-090-resume.md) (`853d4d63`, 089 in it, **checks passed; fresh review next**; B-376, B-393).
+  [089](evidence/FIX-089-resume.md) (`fe9d75c9`, light; 083 to 088 in it, **checks passed**; B-375), [090](evidence/FIX-090-resume.md) (`853d4d63`, 089 in it, **checks passed; [review](evidence/FIX-090-review.md) begun, no verdict**).
   **From 20:30, one suite** on `fe9d75c9`, one merge ([steps](evidence/FIX-087-resume.md)); on `853d4d63` instead if 090's review accepts first.
   Later: [FIX-094](stories/FIX-094.md), [FIX-091](stories/FIX-091.md), [FIX-095](stories/FIX-095.md).
   No page build beside a suite: one stopped the 02:25 push test (B-379). `pytest` here exits 1 with all

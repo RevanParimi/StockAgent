@@ -2524,7 +2524,8 @@ per share, once for each row NSE lists. The raw quantity and buy price never cha
   list for the whole market then answers in its place (it held the same rows as
   the single answers for every held stock on 25 Dec 2026): asked now, twice at
   most, for every ex-date since the earliest such buy (the oldest lot of a holding
-  bought on several days counts, FIX-077) and for a year at least; else the stored
+  bought on several days counts, FIX-077; never before 1 Jan 1995, where NSE's list
+  begins, FIX-094) and for a year at least; else the stored
   list of the 19:00 job (section 8), if it starts by that buy, was read on or
   after the review session and reaches it
   (`corporate_action_list.actions_between`). A list with no row for the last two
@@ -2586,6 +2587,16 @@ per share, once for each row NSE lists. The raw quantity and buy price never cha
   (NSE's stored listing says which it is). **Example:** 100 units of a gold fund at
   ₹1,000 split 10 for 1 and close at ₹102: 1,000 units, 2% up, not 89.8% down. A
   position no list answers for keeps its stored count and the others are still counted.
+- **A purchase from before NSE's list (FIX-094).** The list begins in January 1995, and
+  a year without a row is a failed read. So no question goes further back than 1 Jan 1995:
+  a holding bought in 1992, or in the year 205 by a slip of the keys, is counted from
+  there and does not stop the others from being counted. Such a read takes about 41
+  seconds, once a day; the screen that starts it shows the stored count.
+- **When the market's list does not answer a hand sale (FIX-094)**, NSE is asked for that
+  one stock (`corp_actions.rows_to_sell`), as the evening sync does first. Its question has
+  a turn of its own, so a long read of the market holds it up 10 seconds at most. An empty
+  list of the stock's own is no answer: NSE gives one for a small company that had a bonus.
+  A screen does not ask this, since it would be one question for each holding.
   **With no list a hand sale is refused** (503, nothing written, "try again in a few minutes"): half the money could
   be lost for good, and waiting loses nothing. It is not refused when no price was
   found, since the sale is then at cost, the same rupees on either count, nor for a

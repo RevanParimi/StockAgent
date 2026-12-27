@@ -26,7 +26,8 @@ when the holding was bought on several days (`Holding.lots`).
 FIX-079: the sync books an action a session after its ex-date's close is on
 the screen. Until then `counted_at` gives a copy of the book with each
 position's shares as its close counts them; only a sale (`book_actions`, under
-the user's lock) or the sync writes it.
+the user's lock) or the sync writes it. FIX-094: when NSE's list for the whole
+market does not answer, a sale asks for its one stock (`rows_to_sell`).
 
 FIX-080: `basis_changed` says whether a close read later than its own day may
 have been restated since, for a close only Yahoo has.
@@ -484,8 +485,42 @@ def known_rows(held: list[Holding], on: date) -> tuple[dict[str, list[dict]], di
     return _rows_since({h.symbol: day for h in held if (day := _bought_on(h)) is not None}, on)
 
 
+def _empty_own_list(code: str) -> str:
+    """Why an empty list of the stock's own is no answer."""
+    return (f"NSE's own list for {code} is empty, as it is for a small company that had "
+            "a bonus")
+
+
+def rows_to_sell(holding: Holding, on: date) -> tuple[dict[str, list[dict]], str]:
+    """FIX-094: ({NSE code: its rows}, "") for a sale of `holding` by hand at a
+    close of `on`, or ({}, why) when no list answers.
+
+    `known_rows`, and when it was the whole market's list that did not answer,
+    NSE's own list for this stock, which the evening sync asks for first. An
+    empty one is no answer: NSE gives one for a small company (SME) that had a
+    bonus (B-380), and the sale would lose half the money for good. A screen does
+    not come here: it would ask NSE once for every holding.
+
+    Example: 100 shares, a 1:1 bonus went ex today, the market's list is out of
+    reach and the stock's own holds the bonus: 200 shares are sold."""
+    from backend.shared.data.fetchers.symbol_resolver import nse_symbol
+    by_code, unread = known_rows([holding], on)
+    why = unread.get(holding.symbol, "")
+    if not why:
+        return by_code, ""
+    if by_code:                  # the market's list answered: it was the stock's own that did not
+        return {}, why
+    code = nse_symbol(holding.symbol, on)
+    rows, own_why = known_rows_of(code, on)
+    if rows:
+        return {code: rows}, ""
+    return {}, f"{why}; {own_why or _empty_own_list(code)}"
+
+
 def _rows_since(since: dict[str, date], on: date) -> tuple[dict[str, list[dict]], dict[str, str]]:
-    """`known_rows` for any stocks: {symbol: the day after which its actions count}."""
+    """`known_rows` for any stocks: {symbol: the day after which its actions
+    count}. No rows at all beside an unread stock: the whole market's list did
+    not answer (one that answers has some)."""
     from backend.shared.data.fetchers.symbol_resolver import nse_symbol
     from core.audit.price_basis import _always_listed
     from services.data.fetchers.bhavcopy import load_listing
@@ -527,8 +562,7 @@ def basis_changed(symbol: str, after: date, on: date) -> tuple[str, str]:
     code = nse_symbol(symbol, on)
     listed = by_code.get(code)
     if listed is not None and not listed:
-        return "", (f"NSE's own list for {code} is empty, as it is for a small company that had "
-                    "a bonus")
+        return "", _empty_own_list(code)
     rows = [r for r in listed or [] if after.isoformat() < (_row_ex_date(r) or "") <= on.isoformat()]
     record = action_record(rows, symbol)
     changes = sorted([(a.ex_date, a.kind) for a in record.actions]

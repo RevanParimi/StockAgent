@@ -146,6 +146,15 @@ def test_the_stocks_own_list_answers_a_hand_sale(world, market):
         CASH + 2_000.0 + 104_000.0 - txn["costs"]["total"], abs=0.001)
 
 
+def test_an_own_list_without_an_action_since_the_buy_is_an_answer(world):
+    """Its rows are from before the buy, so nothing is due and the fall is real: 100 shares at 520."""
+    world.listed(DOWN, own={"EEE": [_row("Bonus 1:1", ex="12-Aug-2024"),
+                                    _row("Dividend - Rs 5 Per Share", ex="25-Sep-2026")]})
+    world.book()
+    assert world.sell().status_code == 200
+    assert world.rows() == [("SELL", "EEE", 100.0, 52_000.0)]
+
+
 def test_the_sale_is_what_the_sync_would_have_booked(world):
     """The same silence from the market, the same answer from the stock's own list."""
     own = {"EEE": [_row("Bonus 1:2"), DIVIDEND]}

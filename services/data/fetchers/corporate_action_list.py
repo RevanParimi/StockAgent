@@ -22,7 +22,13 @@ known_actions(a, b)       -> the same for a screen or a hand sale between two
                              asked once (FIX-079). Never raises.
 known_rows_of(code, on)   -> the same for one stock, from its own list: for a
                              fund or a small company (SME), which the list for
-                             every equity never holds (FIX-079). Never raises.
+                             every equity never holds (FIX-079), and for a hand
+                             sale when that list does not answer (FIX-094).
+                             Never raises.
+
+FIX-094: NSE's list begins in January 1995, so no question here is about an
+earlier day: a year without a row counts as a failed read, and one holding
+bought in 1992, or in the year 205 by a slip of the keys, failed every read.
 
 The cache is {DISCOVERY_DATA_DIR}/corporate_actions.json:
 {"fetched_at": UTC ISO time, "fetched_on": IST date, "from": first ex-date
@@ -63,10 +69,13 @@ _READS = 2                      # how often the whole market is asked for
 _WAIT_BETWEEN_READS = 2.0       # seconds
 _ALWAYS_ROWS_DAYS = 60          # the market lists rows in any two months: none is no answer
 _NAMING_DAYS = _MAX_SPAN_DAYS   # a year, one request: long enough to name most stocks it knows
+# FIX-094: NSE lists no row before this day, and some in any two months since (27 Dec 2026).
+_LISTED_SINCE = date(1995, 1, 1)
 # FIX-079: what a screen or a hand sale asked, kept by this process.
 _ASK_WAIT_S = 10.0              # how long a request waits for the one that is asking NSE
 _ASK_AGAIN_S = 60.0             # how long a failed ask stands before NSE is asked again
-_ask_lock = threading.Lock()
+_ask_lock = threading.Lock()    # one question about the whole market at a time
+_own_lock = threading.Lock()    # and one about a stock by itself: the market's can take 41 s
 _kept: ActionList | None = None
 _kept_own: dict[str, tuple[str, list[dict]]] = {}     # NSE's code -> (the day read, its rows)
 _ask_failed: dict[str, tuple[float, str]] = {}        # what was asked -> (when, why it failed)
@@ -190,12 +199,14 @@ def _two_months_to(day: date) -> date:
 
 
 def _lists_rows_to(day: date, rows) -> bool:
-    """Whether `rows` name a stock with an ex-date in the two months to `day`."""
+    """Whether `rows` name a stock with an ex-date in the two months to `day`.
+    Read from the end, where the newest request's rows are: since 1995 there
+    are 44,000, and a screen asks this at every open."""
     from services.data.fetchers.corporate_events import _parse_nse_date
     since, until = _two_months_to(day).isoformat(), day.isoformat()
     return any(str(r.get("symbol") or "").strip()
                and since <= (_parse_nse_date(str(r.get("exDate") or "")) or "") <= until
-               for r in rows)
+               for r in reversed(rows))
 
 
 def _read_market(first: date, last: date) -> list[dict]:
@@ -247,7 +258,9 @@ def actions_between(first: date, on: date) -> tuple[ActionList | None, str]:
     Asked now, twice at most. Else the cached list, when it starts by
     `first`, reaches `on` and was read on `on` or later: the 16:30 review
     judges the session before, whose list the 19:00 job read that evening.
-    The cache is never written here."""
+    The cache is never written here. A `first` from before NSE's list began
+    is its first day (FIX-094)."""
+    first = max(first, _LISTED_SINCE)
     asked_from = min(first, on - timedelta(days=_NAMING_DAYS - 1))
     failed = ""
     for attempt in range(_READS):
@@ -283,15 +296,15 @@ def forget_actions() -> None:
     _ask_failed.clear()
 
 
-def _ask_once(what: str, on_hand: Callable[[], _T | None],
-              ask: Callable[[], _T]) -> tuple[_T | None, str]:
+def _ask_once(what: str, on_hand: Callable[[], _T | None], ask: Callable[[], _T],
+              lock: threading.Lock) -> tuple[_T | None, str]:
     """(what is on hand, else NSE's answer, ""), or (None, why). NSE is asked
-    once however many requests wait, and not again for `_ASK_AGAIN_S` after a
-    failure of the same question."""
+    once however many requests wait for `lock`, and not again for
+    `_ASK_AGAIN_S` after a failure of the same question."""
     found = on_hand()
     if found is not None:
         return found, ""
-    if not _ask_lock.acquire(timeout=_ASK_WAIT_S):
+    if not lock.acquire(timeout=_ASK_WAIT_S):
         return None, f"{what} is still being read"
     try:
         found = on_hand()                      # the request before this one asked
@@ -310,7 +323,7 @@ def _ask_once(what: str, on_hand: Callable[[], _T | None],
         _ask_failed.pop(what, None)
         return found, ""
     finally:
-        _ask_lock.release()
+        lock.release()
 
 
 def _on_hand(first: date, on: date) -> ActionList | None:
@@ -338,7 +351,9 @@ def known_actions(first: date, on: date) -> tuple[ActionList | None, str]:
 
     A stock with no row in it had no action only if the list would hold one: it
     never holds a fund or a small company (SME), whose own list `known_rows_of`
-    reads."""
+    reads. A `first` from before NSE's list began is its first day (FIX-094)."""
+    first = max(first, _LISTED_SINCE)
+
     def ask() -> ActionList:
         global _kept
         asked_from = min(first, _two_months_to(on))
@@ -350,13 +365,13 @@ def known_actions(first: date, on: date) -> tuple[ActionList | None, str]:
                            fetched_on=datetime.now(IST).date().isoformat())
         return _kept
 
-    return _ask_once("the whole market's list", lambda: _on_hand(first, on), ask)
+    return _ask_once("the whole market's list", lambda: _on_hand(first, on), ask, _ask_lock)
 
 
 def known_rows_of(code: str, on: date) -> tuple[list[dict] | None, str]:
     """(every row NSE lists for the stock `code` by itself, ""), or (None, why).
     One read on `on` or later answers for the ex-dates up to `on`, as with the
-    whole market's list."""
+    whole market's list. It waits only for another stock's, never for that one."""
     def on_hand() -> list[dict] | None:
         read_on, rows = _kept_own.get(code, ("", []))
         return rows if read_on >= on.isoformat() else None
@@ -368,4 +383,4 @@ def known_rows_of(code: str, on: date) -> tuple[list[dict] | None, str]:
         _kept_own[code] = (read_on, rows)
         return rows
 
-    return _ask_once(f"NSE's own list for {code}", on_hand, ask)
+    return _ask_once(f"NSE's own list for {code}", on_hand, ask, _own_lock)

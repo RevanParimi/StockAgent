@@ -1,17 +1,18 @@
-# FIX-094 resume (fresh review, autopilot 1227-1556-p17, 27 Dec 2026): changes requested
+# FIX-094 resume (autopilot 1227-1603-p18, 27 Dec 2026): the review's finding is fixed, the checks are left
 
-**State:** `story/FIX-094` at `9b6e12fd` (holds `c4ccceed`, so FIX-083 to 090). Local, nothing uncommitted. Not accepted: [review](FIX-094-review.md), finding 1.
+**State:** `story/FIX-094` at `bf3c3310` (holds `c4ccceed`, so FIX-083 to 090). Local, nothing uncommitted. In progress.
 
-**The fault:** NSE's own list for a stock, asked without dates, stops at its 20 newest rows (TCS: from 25 May 2022). `corp_actions.rows_to_sell` takes any row as a full answer, so a holding bought before those rows is sold without its older bonuses.
+**Done:** the review's finding 1. `a0118e07`: 24 more cases with an NSE that cuts a stock's own list at 20 rows. `d59ca0ad`: the fix, TECHNICAL_DESIGN, M5, guide 07-AK, the Atlas passage. `bf3c3310`: a count in a comment. Results: receipt, "After the first review".
+
+**The change** (`corporate_action_list.py`, end: `_starts`, `_read_whole`, `known_rows_of(code, on, since)`; callers `corp_actions.rows_to_sell` and `_rows_since`): a list under 20 rows is whole; a cut one answers if it begins by the purchase; else NSE is asked with dates, and must name the newest rows too, or the sale is refused.
+Dates first was not possible: NSE then has no row of a fund (GOLDBEES's split).
 
 **Next, in order:**
-1. `cp analysis_data/fix094/rev/test_rr_fix094.py tests/unit/`, run it on `9b6e12fd` (it was never run): F1's three cases should fail. Take it out after.
-2. Put the failing cases in `tests/unit/test_old_purchase_date_fix094.py`, with an NSE that cuts an undated own list at 20 rows; commit them first.
-3. Fix `rows_to_sell` and `known_rows_of` (`corporate_action_list.py`): ask for the stock from 1 Jan 1995 to today (`corporate_events.read_corp_actions` takes no dates yet). Measure a fund first (GOLDBEES, NIFTYBEES). An answer that does not reach the first purchase refuses the sale.
-   Leave the evening sync's reading alone (B-395).
-4. Correct TECHNICAL_DESIGN ("When the market's list does not answer a hand sale"), M5, the Atlas passage `m56-exdate`.
-5. `bash analysis_data/checks/check_story.sh 094 c4ccceed tests/unit/test_old_purchase_date_fix094.py`, the planting paused (`paper/experiment/planting.pause`, removed after). Then another fresh review.
+1. `touch paper/experiment/planting.pause` (in the project folder), on the story branch:
+   `LANES=3 bash analysis_data/checks/check_story.sh 094 c4ccceed tests/unit/test_old_purchase_date_fix094.py`, about 30 minutes, not while a suite or a push test runs; it commits the map and pages itself (`msg_c.txt` is ready). Remove the pause file after.
+   `mut.py` has 35 faults, 17 of them new and never run: one missed means a missing case. The 3D browser test may hit 900 s on a loaded box: `fix094/finish.sh` shows how it was run alone.
+2. Self-review `git diff c4ccceed..story/FIX-094`; the receipt's numbers; status `review_required`; then a fresh review by another session.
 
 **Tonight's suite is not this story's:** from 20:30 it runs on `c4ccceed` ([steps](FIX-087-resume.md)).
 
-**Failing tests:** none known on the branch; F1 not run.
+**Failing tests:** none known.

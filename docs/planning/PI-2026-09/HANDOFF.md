@@ -21,8 +21,8 @@
   [086](evidence/FIX-086-resume.md) (`077fa3bc`, on 085; now `5981af56`; [review](evidence/FIX-086-review.md): **accepted if a suite passes**; B-373, B-391),
   [087](evidence/FIX-087-resume.md) (now `89086266`; [review](evidence/FIX-087-review.md): **accepted if a suite passes**; B-374, B-392),
   [088](evidence/FIX-088-resume.md) (`4b745668`; light; 087 taken in, **checks passed**),
-  [089](evidence/FIX-089-resume.md) (`fe9d75c9`, light; 083 to 088 in it, **checks passed**; B-375), [090](evidence/FIX-090-resume.md) (`6b433e89`).
-  **From 20:30, one suite** on `fe9d75c9`, one merge ([steps](evidence/FIX-087-resume.md)). 090: take 089 in, checks, fresh review.
+  [089](evidence/FIX-089-resume.md) (`fe9d75c9`, light; 083 to 088 in it, **checks passed**; B-375), [090](evidence/FIX-090-resume.md) (`f3eb17d6`, 089 in it).
+  **From 20:30, one suite** on `fe9d75c9`, one merge ([steps](evidence/FIX-087-resume.md)). 090: checks, fresh review.
   Later: [FIX-094](stories/FIX-094.md), [FIX-091](stories/FIX-091.md), [FIX-095](stories/FIX-095.md).
   No page build beside a suite: one stopped the 02:25 push test (B-379). `pytest` here exits 1 with all
   passed: a local file ([076](evidence/FIX-076.md), "Session 6").

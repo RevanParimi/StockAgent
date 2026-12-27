@@ -657,9 +657,9 @@ The same if NSE moves the ex-date of a dividend already credited (27 Dec 2026, F
 
 **B-376 · low · portfolio · 25 Dec 2026 (FIX-090, by reading the code): two rare old purchases are still counted at too few shares.**
 (1) A bonus the sync reads only after the purchase's first valuation (NSE's list failed that day, or the stock was added while the 16:30
-run was under way): 100 shares count as ₹50,000 in, the next day's 200 as a ₹50,000 gain. (2) Once FIX-077 is in, shares bought before a
-bonus and added to a holding bought after it: FIX-090 spreads the new shares over the whole holding, so 100 of 200 read 150, not 200.
-Production: no holding was ever added by hand. **Fix:** let the sync say which purchase a late bonus reached (FIX-077's `lots`).
+run was under way): 100 shares count as ₹50,000 in, the next day's 200 as a ₹50,000 gain. (2) A purchase merged into a stock already held that is sold out whole
+before its first valuation: only the ledger is left, and the bonus is spread over the whole holding, so 100 of June among 200 read 150, not 200.
+(While the stock is still held FIX-090 reads it right, `f3eb17d6`, 27 Dec.) Production: no holding was ever added by hand. **Fix:** let the sync say which purchase a late bonus reached (FIX-090's `applied_at`).
 **Trigger:** the first `manual add` or `csv import` row in a ledger.
 
 **B-377 · done 26 Dec 2026 (agent-harness `46b4c7c`: only for a subject that starts with "Records" or "docs") · low · tooling (agent-harness `autopilot/proof.py`) · 26 Dec 2026 (the push of 26 Dec 01:12): a records commit that

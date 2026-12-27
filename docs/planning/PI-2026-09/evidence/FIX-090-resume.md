@@ -1,23 +1,21 @@
-# FIX-090 resume (autopilot 1225-2151-p31, 25 Dec 2026)
+# FIX-090 resume (autopilot 1227-1244-p11, 27 Dec 2026; built by 1225-2151-p31)
 
-**Done:** built from the sheet, tests and four documents written. Decision path. On `story/FIX-090` (from `main` `87853d69`), tip
-`6b433e89`, not pushed, nothing uncommitted. Detail: [FIX-090.md](FIX-090.md).
+**State:** built on `story/FIX-090`, tip `f3eb17d6`, not pushed, nothing uncommitted. Decision path. `story/FIX-089` (`fe9d75c9`: FIX-083 to 089
+and `main`) is in (`c75e689c`). `f3eb17d6` adds what FIX-077 made necessary: a purchase merged into a held stock arrives at its own shares.
+The story's file: 49 pass; on the code before, 11 fail. Detail: [FIX-090.md](FIX-090.md), "Session 4".
 
-**Tests run 25 Dec 22:25** (autopilot 1225-2215-p33): 43 of 45 fail on the old code, all pass with the fix; the list in step 3 passes.
-Results: the receipt. Map model and pages not regenerated.
+**Not run yet:** planted faults, map and pages, the other test files, node tests, guards, proof, full suite.
 
-**Next, when no suite runs, on the branch:**
-1. Merge `main` and `story/FIX-089` (`fe9d75c9`, FIX-083 to 089 in it) in. `tests/unit/test_money_in_is_not_a_gain_fix090.py` again.
-   If its fresh review accepts it before the suite starts, run the one suite on its commit instead ([steps](FIX-087-resume.md)).
-2. `python tools/architecture_map/model/generate.py`; `npm ci && npm run build` in `tools/architecture_map/atlas` and `viewer` (the
-   design text changed); commit.
-3. Again, under `tests/unit/`: `test_portfolio_vs_nifty_sa051.py`, `test_loss_limit_pr028.py`, `test_equity_curve_labels.py`,
-   `test_autopilot_executor_switch.py`, `test_autopilot_api.py`, `test_autopilot_wave1.py`, `test_trading_costs_sa048.py`,
-   `test_period_view_portui2.py`, `test_deploy_idle_cash_sa049.py`, `test_park_idle_cash_floor1.py`, `test_autopilot_pipeline.py`.
-4. `autopilot.sh proof main..HEAD` (the old code must fail the new tests), guards, full suite.
-5. Self-review the whole diff, then `review_required`: a fresh session reviews it.
-6. FIX-089 also changes `results.py`, FIX-077 the ledger rows of a merged purchase: when they are in main, merge main in, and check
-   B-376's second case against FIX-077's `lots`.
+**Next, in order:**
+1. `git checkout story/FIX-090`. Hold the planting: `echo x > /home/coder/project/paper/experiment/planting.pause`, and take the file out at the end.
+2. In the background: `bash analysis_data/checks/check_story.sh 090 fe9d75c9 tests/unit/test_money_in_is_not_a_gain_fix090.py` (about 20 minutes
+   once the box is free). Its inputs are ready in `analysis_data/fix090/`: `mut.py` (19 faults, never run: one no test catches needs a test,
+   or a reason why it changes nothing), `files.txt` (106 files), `msg_c.txt` (names session 1227-1244-p11: put your own).
+3. Self-review `git diff fe9d75c9..story/FIX-090` whole, then set the story `review_required`, with the commit.
+4. A fresh session reviews it. If it accepts before 20:30, the night's one suite runs on its commit instead of `fe9d75c9`
+   ([steps](FIX-087-resume.md)).
 
-**Code:** `core/portfolio/results.py` (`arrived_shares`, `capital_flows`, `money_in`), `autopilot.py` (`record_value_point`),
-`loss_limit.py` (`for_run`).
+**Code:** `core/portfolio/results.py` (`arrived_shares`, `capital_flows`, `money_in`), `autopilot.py` (`record_value_point`), `loss_limit.py`
+(`for_run`), `corp_actions.py` (`apply_actions_to_holding`: `applied_at`), `src/backend/shared/schemas/portfolio.py` (`AppliedCorpAction`).
+
+**Failing tests:** none known.

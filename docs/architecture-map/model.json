@@ -2308,12 +2308,14 @@
     "core/delivery/alerts.py",
     "core/portfolio/autopilot.py",
     "core/portfolio/costs.py",
+    "core/portfolio/promotion.py",
     "core/utils/atomic_io.py",
     "services/data/stores/atlas_store.py",
     "services/data/stores/record_archive.py",
+    "src/backend/sectors/registry.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 799,
+   "lines": 806,
    "owner": "M5",
    "path": "core/portfolio/store.py"
   },
@@ -3010,7 +3012,7 @@
     "src/backend/sectors/registry.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 1087,
+   "lines": 1085,
    "owner": "M10.1",
    "path": "services/api/routes/portfolio_api.py"
   },
@@ -4082,7 +4084,7 @@
     "src/backend/sectors/renewable_energy/pipeline/orchestrator.py",
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 403,
+   "lines": 411,
    "owner": "M3.5",
    "path": "src/backend/sectors/registry.py"
   },
@@ -12558,7 +12560,7 @@
   ]
  },
  "stamp": {
-  "commit": "1c78d3c6d8f5070ff4ee41d0ff5fb82aa740076c",
+  "commit": "c9fb80b4ecc484481ab81c7f14daf7e852d51f72",
   "uncommitted_code": false
  },
  "stores": [

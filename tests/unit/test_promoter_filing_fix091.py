@@ -415,3 +415,59 @@ def test_events_of_other_kinds_pass_through_as_they_are():
     assert [e.id for e in out] == [e.id for e in events] and out[0] == pledge[0]
     assert dz.beside_other_promoters([]) == []
     assert [e.direction for e in events] == ["negative", "negative", "positive"]     # the input is not changed
+
+
+# -- The fresh review's cases (27 Dec 2026): faults the cases above did not notice ----------------
+
+def _beside(*rows):
+    """{application number: (direction, materiality)} of the rows, each read beside the others."""
+    return {e.announcement_id: (e.direction, e.materiality) for e in dz.beside_other_promoters(_typed(*rows))}
+
+
+def test_exactly_two_percent_left_still_sells(tmp_path):
+    """4.1% sold and 2.1% bought: 2.00%, though the division gives a hair less."""
+    rows = [_row("A Kumar", sold=4.1, n=1), _row("Trust", bought=2.1, n=2)]
+    assert _review(tmp_path, *rows)[1] == "EXIT"
+
+
+def test_what_two_sellers_leave_is_the_size_of_each():
+    """3% and 3% sold, 5% bought: 1% left the family. Neither sale is high, and the trust bought nothing new."""
+    assert _beside(_row("A Kumar", sold=3, n=1), _row("B Kumar", sold=3, n=2), _row("Trust", bought=5, n=3)) == {
+        "1001": ("negative", "medium"), "1002": ("negative", "medium"), "1003": ("neutral", "high")}
+
+
+def test_crossing_five_percent_stays_medium_when_little_is_left():
+    assert _beside(_row("A Kumar", sold=6, n=1, reg="Reg29(1)"), _row("Trust", bought=5.9, n=2))["1001"] == (
+        "negative", "medium")
+
+
+@pytest.mark.parametrize("missing", ["totSaleShare", "noOfShareSale"])
+def test_a_sale_filed_without_one_of_its_figures_is_read_as_filed(missing):
+    """No percentage: small, as before. No number of shares: nothing to add up, so nothing answers it."""
+    rows = [dict(_row("A Kumar", sold=4, n=1), **{missing: None}), _row("Trust", bought=1, n=2)]
+    assert _beside(*rows)["1001"] == ("negative", "low" if missing == "totSaleShare" else "high")
+
+
+@pytest.mark.parametrize("published, verdict", [("2026-11-12T17:08:00", 0), (None, 1), ("not a time", 1)])
+def test_a_purchase_counts_in_a_review_only_when_its_time_is_known(published, verdict):
+    """A time without a zone is India's. Without a time nobody can say it was known at the close."""
+    sale, bought = _typed(FATHER, TRUST)
+    events = [sale, bought.model_copy(update={"published_at": published})]
+    assert len(xs.recent_negative_events(events, "AAA", REVIEW)) == verdict
+
+
+@pytest.mark.parametrize("change, direction, size", [
+    ({"noOfShareAcq": "4000100"}, "positive", "low"),                               # 100 shares more bought, both 4.00%
+    ({"noOfShareAcq": None, "noOfShareSale": None, "totAcqShare": "1"}, "negative", "high"),    # percentages alone: 3% sold
+])
+def test_a_two_sided_row_is_read_by_its_shares_and_without_them_by_its_percentages(change, direction, size):
+    (event,) = _typed(dict(_row("Ramesh Kumar", sold=4, bought=4, side="Both"), **change))
+    assert (event.direction, event.materiality) == (direction, size)
+
+
+def test_a_transfer_named_so_keeps_its_own_words_and_the_market_sale_beside_it_sells():
+    """A gives B 4%, both filed "Inter-se transfer"; C sells 4% in the market that day."""
+    events = _typed(_row("A Kumar", sold=4, n=1, mode="Inter-se transfer"), _row("B Kumar", bought=4, n=2, mode="Inter-se transfer"),
+                    _row("C Kumar", sold=4, n=3, mode="Open Market"))
+    assert dz.beside_other_promoters(events) == events
+    assert [e.announcement_id for e in xs.recent_negative_events(events, "AAA", REVIEW)] == ["1003"]

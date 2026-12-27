@@ -15,7 +15,8 @@ refresh_action_list(end)  -> ask NSE for every equity row with an ex-date from
 load_action_list(path)    -> the cached list (ActionList) | None
 actions_between(a, b)     -> the list for the ex-dates a..b, asked now, else the
                              cached one when it answers for b: the holding sync's
-                             second source (FIX-075). Never raises.
+                             second source (FIX-075), and what a new position's
+                             price range is checked with (FIX-084). Never raises.
 known_actions(a, b)       -> the same for a screen or a hand sale between two
                              syncs: the list on hand when it answers, else NSE
                              asked once (FIX-079). Never raises.

@@ -341,7 +341,7 @@ asked:
     at: M4.5
     q: Who reads the sticky regime label?
     passages:
-      - {text: "The day's weight multipliers; the trigger that redraws a forecast when the label turns into a crisis; the advisor, which blocks ADD in risk off or crisis and sells on a crisis with a falling path; the deployment target; and the brief's wording.", source: "daily_review.py::run_daily_review · advisor.py::decide · deployment.py::target · delivery/brief.py::_read_regime · KT section 6"}
+      - {text: "The day's weight multipliers; the trigger that redraws a forecast when the label turns into a crisis; the advisor, which blocks ADD in risk off or crisis and sells on a crisis with a falling path; a SWITCH, which in a crisis sells and buys nothing; the deployment target; and the brief's wording.", source: "daily_review.py::run_daily_review · advisor.py::decide · deployment.py::switch_closed · deployment.py::target · delivery/brief.py::_read_regime · KT section 6"}
   - id: regime-older
     at: M4.5
     q: Can reviewing an old day change today's regime?

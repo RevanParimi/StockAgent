@@ -101,9 +101,7 @@ def _demote(user_id: str, symbol: str) -> bool:
 
 def _resolve_sector(symbol: str, sector: str | None) -> str:
     """Explicit sector wins; otherwise the registry maps the symbol."""
-    if sector and sector.strip():
-        return sector.strip().lower()
-    return SectorRegistry.resolve(symbol).strip().lower()
+    return SectorRegistry.key_for(symbol, sector)
 
 
 class HoldingIn(BaseModel):
@@ -283,6 +281,67 @@ def _marked_close(symbol: str, session: date):
     return quote
 
 
+class CloseNotOutError(PriceUnavailableError):
+    """FIX-086: the close a hand trade books is still to come; the text says when."""
+
+
+def _daily_file_in(session: date) -> bool:
+    """Whether NSE's list of everything traded that session (the 19:00 IST sync) is on disk
+    and can be read. Never raises; a missing folder is not created."""
+    folder = Path(settings.DISCOVERY_BHAVCOPY_DIR)
+    if not folder.is_dir():
+        return False
+    from services.data.stores.eod_store import EodStore
+    day = EodStore(str(folder)).load_day(session)
+    return day is not None and not day.empty
+
+
+def _newest_close(symbol: str, session: date) -> tuple[SessionClose, date]:
+    """FIX-086: `session_close` of `session`, the newest one that has closed, or
+    CloseNotOutError. NSE lists a day's close hours after 15:30 and until then answers with
+    the day before's, which wins over Yahoo's when they are more than 1% apart. Such an older
+    close (or an undated one) is the stock's last price only when the day's own file is in:
+    the fetcher reads it first, so the stock did not trade that day.
+
+    Example: closed at 1,000 on Thursday and 900 on Friday. Friday 16:00: refused, where
+    1,000 was booked. 19:10, the file is in: 900."""
+    listed = _daily_file_in(session)     # before the ask: a file that lands during it corrected nothing
+    quote, asked = session_close(symbol, session)
+    if quote.bar_date != session and not listed:
+        raise CloseNotOutError(f"NSE's closing price of {session} is not in yet. It usually "
+                               "comes by 19:00 IST on the day; try again later.")
+    return quote, asked
+
+
+def _sale_close(symbol: str) -> tuple[SessionClose, date]:
+    """FIX-086: the close a sale by hand books now: the newest session's. None is asked for
+    between 09:00 and 15:30 on a trading day, when that is the day before's."""
+    from core.intelligence.rl.nse_calendar import market_session
+    market = market_session()
+    if market["state"] in ("PRE_OPEN", "OPEN"):
+        raise CloseNotOutError("a sale books the day's closing price, which is struck at "
+                               "15:30 IST. Try again after that.")
+    return _newest_close(symbol, market["last_close_day"])
+
+
+def _entry_close(symbol: str, on: date) -> float:
+    """FIX-086: the close an add without a price books: that of the buy date's session, a
+    weekend or a holiday walking back as in `close_on`, once it has closed."""
+    from core.intelligence.rl.nse_calendar import market_session, now_ist, session_close_at
+    now = now_ist()
+    session = market_session(session_close_at(on))["last_close_day"]
+    try:
+        if session_close_at(session) > now:
+            raise CloseNotOutError(f"the closing price of {session} is struck at 15:30 IST "
+                                   "that day. Try again after that.")
+        if session == market_session(now)["last_close_day"]:
+            return _newest_close(symbol, session)[0].close
+    except CloseNotOutError as exc:
+        raise CloseNotOutError(f"{symbol} was not added: {exc} Or type the buy "
+                               "price.") from exc
+    return close_on(symbol, on)          # its day's file may be gone: they are kept for a time
+
+
 # FIX-079: how long a screen waits for NSE's list of bonuses, splits and dividends. The read
 # goes on without it, so the next open has the answer.
 _ACTIONS_WAIT_S = 4.0
@@ -384,7 +443,7 @@ async def add_holding(
         price = body.price
     else:
         try:
-            price = await asyncio.to_thread(close_on, symbol, buy_date)
+            price = await asyncio.to_thread(_entry_close, symbol, buy_date)
         except PriceUnavailableError as exc:
             raise HTTPException(status_code=422, detail=str(exc))
     holding = Holding(
@@ -500,7 +559,9 @@ async def delete_holding(
         # stays milliseconds wide (AUD-001/007).
         quote, by_code = None, {}
         try:
-            quote, asked = await asyncio.to_thread(session_close, h.symbol, date.today())
+            quote, asked = await asyncio.to_thread(_sale_close, h.symbol)
+        except CloseNotOutError as exc:     # waiting costs nothing; another day's price is for good
+            raise HTTPException(status_code=409, detail=f"{h.symbol} was not removed: {exc}")
         except Exception as exc:
             logger.warning("[portfolio_api] sell price failed for %s, "
                            "falling back to adj_avg_price: %s", h.symbol, exc)
@@ -614,7 +675,7 @@ async def import_csv_endpoint(
     text = (await request.body()).decode("utf-8", errors="replace")
     result = await asyncio.to_thread(
         import_csv, text, user_id=user["user_id"],
-        price_lookup=lambda sym, d: close_on(sym, date.fromisoformat(d)),
+        price_lookup=lambda sym, d: _entry_close(sym, date.fromisoformat(d)),
     )
     # Promote successfully imported symbols (held origin).
     p = _store(user["user_id"]).load()

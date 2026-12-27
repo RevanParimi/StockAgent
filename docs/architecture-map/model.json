@@ -424,7 +424,7 @@
     "services/data/fetchers/macro.py",
     "src/backend/sectors/registry.py"
    ],
-   "lines": 1966,
+   "lines": 1982,
    "owner": "M9.1",
    "path": "core/delivery/brief.py"
   },
@@ -1864,6 +1864,7 @@
     "core/portfolio/cases.py",
     "core/portfolio/costs.py",
     "core/portfolio/deployment.py",
+    "core/portfolio/entry_basis.py",
     "core/portfolio/identity_reconcile.py",
     "core/portfolio/loss_limit.py",
     "core/portfolio/parking.py",
@@ -1876,7 +1877,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 1010,
+   "lines": 1040,
    "owner": "M5.3",
    "path": "core/portfolio/autopilot.py"
   },
@@ -1922,7 +1923,7 @@
     "src/backend/shared/schemas/cases.py",
     "src/backend/shared/schemas/events.py"
    ],
-   "lines": 1140,
+   "lines": 1149,
    "owner": "M5.5",
    "path": "core/portfolio/cases.py"
   },
@@ -1947,7 +1948,7 @@
     "src/backend/shared/data/fetchers/symbol_resolver.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 711,
+   "lines": 731,
    "owner": "M5.6",
    "path": "core/portfolio/corp_actions.py"
   },
@@ -1969,24 +1970,39 @@
     "core/portfolio/loss_limit.py",
     "core/portfolio/sizing.py"
    ],
-   "lines": 303,
+   "lines": 320,
    "owner": "M5.4",
    "path": "core/portfolio/deployment.py"
   },
   {
    "imports": [
     "core/portfolio/advisor.py",
+    "core/portfolio/sizing.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 114,
+   "lines": 133,
    "owner": "M5.7",
    "path": "core/portfolio/digest.py"
   },
   {
    "imports": [],
-   "lines": 47,
+   "lines": 49,
    "owner": "M5.7",
    "path": "core/portfolio/digest_text.py"
+  },
+  {
+   "imports": [
+    "core/audit/price_basis.py",
+    "core/discovery/shelf.py",
+    "core/portfolio/cases.py",
+    "core/portfolio/corp_actions.py",
+    "services/data/fetchers/bhavcopy.py",
+    "services/data/fetchers/corporate_action_list.py",
+    "src/backend/shared/data/fetchers/symbol_resolver.py"
+   ],
+   "lines": 167,
+   "owner": "M5.4",
+   "path": "core/portfolio/entry_basis.py"
   },
   {
    "imports": [
@@ -2012,6 +2028,7 @@
     "core/intelligence/rl/nse_calendar.py",
     "core/portfolio/advisor.py",
     "core/portfolio/cases.py",
+    "core/portfolio/entry_basis.py",
     "core/portfolio/results.py",
     "core/portfolio/sizing.py",
     "services/data/fetchers/surveillance.py",
@@ -2021,7 +2038,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 1405,
+   "lines": 1414,
    "owner": "M5.5",
    "path": "core/portfolio/exit_shadow.py"
   },
@@ -2037,7 +2054,7 @@
     "services/clients/llm_client.py",
     "services/data/stores/score_store.py"
    ],
-   "lines": 852,
+   "lines": 874,
    "owner": "M5.8",
    "path": "core/portfolio/explain.py"
   },
@@ -2140,6 +2157,7 @@
     "core/portfolio/corp_actions.py",
     "core/portfolio/deployment.py",
     "core/portfolio/digest.py",
+    "core/portfolio/entry_basis.py",
     "core/portfolio/exit_shadow.py",
     "core/portfolio/explain.py",
     "core/portfolio/guest_reads.py",
@@ -2160,7 +2178,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 787,
+   "lines": 801,
    "owner": "M5.1",
    "path": "core/portfolio/pipeline.py"
   },
@@ -2171,7 +2189,7 @@
     "core/portfolio/cases.py",
     "core/portfolio/sizing.py"
    ],
-   "lines": 648,
+   "lines": 653,
    "owner": "M5.8",
    "path": "core/portfolio/plain_words.py"
   },
@@ -2281,7 +2299,7 @@
    "imports": [
     "core/config/settings/__init__.py"
    ],
-   "lines": 269,
+   "lines": 286,
    "owner": "M5.4",
    "path": "core/portfolio/sizing.py"
   },
@@ -2291,12 +2309,14 @@
     "core/delivery/alerts.py",
     "core/portfolio/autopilot.py",
     "core/portfolio/costs.py",
+    "core/portfolio/promotion.py",
     "core/utils/atomic_io.py",
     "services/data/stores/atlas_store.py",
     "services/data/stores/record_archive.py",
+    "src/backend/sectors/registry.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 799,
+   "lines": 806,
    "owner": "M5",
    "path": "core/portfolio/store.py"
   },
@@ -2990,10 +3010,11 @@
     "core/portfolio/store.py",
     "core/utils/atomic_io.py",
     "services/api/auth.py",
+    "services/data/stores/eod_store.py",
     "src/backend/sectors/registry.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 1087,
+   "lines": 1148,
    "owner": "M10.1",
    "path": "services/api/routes/portfolio_api.py"
   },
@@ -3077,7 +3098,7 @@
     "src/backend/shared/schemas/dossier.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 4242,
+   "lines": 4245,
    "owner": "M10.4",
    "path": "services/api/routes/ui_data.py"
   },
@@ -3339,7 +3360,7 @@
     "services/data/fetchers/nse_client.py",
     "services/data/stores/eod_store.py"
    ],
-   "lines": 370,
+   "lines": 371,
    "owner": "M2.1",
    "path": "services/data/fetchers/corporate_action_list.py"
   },
@@ -4065,7 +4086,7 @@
     "src/backend/sectors/renewable_energy/pipeline/orchestrator.py",
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 403,
+   "lines": 411,
    "owner": "M3.5",
    "path": "src/backend/sectors/registry.py"
   },
@@ -8153,6 +8174,10 @@
         },
         {
          "children": [],
+         "text": "a SWITCH: crisis, or no label for the day ─► sells, buys nothing"
+        },
+        {
+         "children": [],
          "text": "deployment target: calm 80%, RISK_OFF 50%, MACRO_CRISIS 0% invested"
         },
         {
@@ -8611,7 +8636,11 @@
          "children": [
           {
            "children": [],
-           "text": "price inside its idea's entry band"
+           "text": "market regime recorded for D, and not MACRO_CRISIS"
+          },
+          {
+           "children": [],
+           "text": "price inside its idea's entry band, both in today's rupees\n(a bonus or split since the dive divides the band; not known ─► no buy)"
           },
           {
            "children": [],
@@ -8685,6 +8714,7 @@
     {
      "code": [
       "core/portfolio/sizing.py::surveillance_issue",
+      "core/portfolio/entry_basis.py::EntryBands",
       "core/portfolio/deployment.py::run_record",
       "core/portfolio/parking.py::rebalance",
       "core/portfolio/parking.py::fund",
@@ -8710,6 +8740,7 @@
      ],
      "files": [
       "core/portfolio/sizing.py",
+      "core/portfolio/entry_basis.py",
       "core/portfolio/deployment.py",
       "core/portfolio/parking.py",
       "core/portfolio/active_share.py",
@@ -8878,6 +8909,7 @@
       "core/portfolio/active_share.py",
       "core/portfolio/costs.py",
       "core/portfolio/deployment.py",
+      "core/portfolio/entry_basis.py",
       "core/portfolio/loss_limit.py",
       "core/portfolio/parking.py",
       "core/portfolio/sizing.py",
@@ -12530,7 +12562,7 @@
   ]
  },
  "stamp": {
-  "commit": "1c95d6ef0465506999ee75e20b2c0b5b0233ec18",
+  "commit": "a0d9a71480e141bf9e45f07247f90007d8fff133",
   "uncommitted_code": true
  },
  "stores": [
@@ -12907,6 +12939,7 @@
    "name": "NSE's corporate-action list",
    "path": "data/discovery/corporate_actions.json",
    "readers": [
+    "M5.4",
     "M5.6",
     "M6.2",
     "M6.3",

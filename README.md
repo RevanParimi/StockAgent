@@ -381,8 +381,8 @@ The advice ledger is the seed of the next learning loop: outcome slots get fille
 ```
 EOD DIGEST — 2026-07-03 · user: primary
 ──────────────────────────────────────────────────────────
-Portfolio value  ₹1,43,660        Cost basis  ₹1,20,000
-Total P&L        +19.7%           Escalations: none
+Open holdings    ₹1,43,660        Cost basis  ₹1,20,000
+On their cost    +19.7%           Escalations: none
 ──────────────────────────────────────────────────────────
  MARUTI    ⬜ HOLD   ₹14,366   +19.7%
            "Thesis intact; envelope tracking within band and
@@ -395,10 +395,10 @@ Total P&L        +19.7%           Escalations: none
 | Method | Endpoint | What it does |
 |---|---|---|
 | GET | `/portfolio` | Holdings + watchlist, marked to market at the latest close |
-| POST | `/portfolio/holdings` | Add a virtual buy — omit `price` and it's priced at the real NSE close on your buy date |
-| DELETE | `/portfolio/holdings/{symbol}` | Remove a position (auto-demotes from the managed universe if not watchlisted) |
+| POST | `/portfolio/holdings` | Add a virtual buy — omit `price` and it's priced at the real NSE close on your buy date, once that close is out |
+| DELETE | `/portfolio/holdings/{symbol}` | Remove a position: sold at the newest session's close, so not while the market is open (auto-demotes from the managed universe if not watchlisted) |
 | POST | `/portfolio/watchlist` · DELETE `/portfolio/watchlist/{symbol}` | Watch a symbol (weekly review cadence) |
-| POST | `/portfolio/import-csv` | Bulk import — `symbol,sector,qty,avg_buy_price,buy_date` (price blank → real close) |
+| POST | `/portfolio/import-csv` | Bulk import — `symbol,sector,qty,avg_buy_price,buy_date` (sector blank → the registry's; price blank → real close) |
 | GET | `/portfolio/advice?limit=50` | The advice-ledger tail |
 | GET | `/portfolio/digest/latest` | Latest EOD digest |
 | POST | `/portfolio/run-advisor` | Manual pipeline trigger (202, runs in background) |

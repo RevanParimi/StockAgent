@@ -97,7 +97,7 @@ A recommended trade can end as no trade. The reason is written in one of four pl
 
 | Refusal | Where it is recorded |
 |---|---|
-| A SWITCH's buy leg is refused (price outside the idea's band, NSE surveillance, no fresh close, resale wait, analysis of another symbol, cap) | the SELL's `note` in `transactions.jsonl` ("buy leg skipped: …; ₹… stays in cash", `autopilot.py::_note_skipped_buy`), and a `switch_buy_skipped` alert |
+| A SWITCH's buy leg is refused (a crisis or no market regime for the day, price outside the idea's band in the rupees of that close (`entry_basis.py`), NSE surveillance, no fresh close, resale wait, analysis of another symbol, cap) | the SELL's `note` in `transactions.jsonl` ("buy leg skipped: …; ₹… stays in cash", `autopilot.py::_note_skipped_buy`), and a `switch_buy_skipped` alert |
 | A TRIM's reason lasts after its sale | the advice row: HOLD, the note `ALREADY_TRIMMED`, `trimmed_on` with the sale's day; no ledger row, no alert |
 | An ADD is refused (cooldown) | an INFO line `[autopilot] ADD <sym> skipped: cooldown` (`autopilot.py::_execute_buys`): 16 lines on 12 days in November **[M]**; no ledger row |
 | No ADD is advised (HOLD): the latest analysis is not a BUY by band and model (FIX-055) | the advice row's note `ADD_NEEDS_BUY` and its `top_up_wait`; no ledger row |
@@ -154,9 +154,10 @@ account on 2 Dec **[M]**; growth is an estimate from rows a day times bytes a ro
 - `atlas.db` `user_instruments`: the index of what each account holds or watches (M2).
 - `telemetry.db`: `llm_calls`, `job_runs` (M1).
 - NSE's corporate actions are **read live, per held stock, every run** (`corporate_events.read_corp_actions`).
-  The list for the whole market, live and then the cache the 19:00 job writes, is read only for a stock NSE
+  The list for the whole market, live and then the cache the 19:00 job writes, is read for a stock NSE
   did not answer for (`corporate_action_list.actions_between`), and answers only for a stock it names: it holds
-  no fund (so not the index units) and no SME stock. Between two runs a screen, a hand sale and the Sunday review
+  no fund (so not the index units) and no SME stock. Once a run it is read for the ideas a SWITCH or idle cash may buy
+  (`entry_basis.EntryBands`; an SME idea is asked for by itself). Between two runs a screen, a hand sale and the Sunday review
   read the stored list, or ask NSE once for the whole market (`corporate_action_list.known_actions`), so that a
   bonus counts from its ex-date's close (`corp_actions.counted_at`); a fund or an SME stock is asked for by
   itself (`known_rows_of`). Each run also rewrites `data/market_cache/corporate_events.json`
@@ -300,9 +301,11 @@ environment variable (`cfg(..., env=)`: `ADVISOR_ENABLED`, `AUTOPILOT_ENABLED`, 
 | NSE's corporate-action read fails for one stock | NSE's list for the whole market answers in its place, live and then as stored, if it names the stock; with neither, and for a fund or an SME stock, which it never names, that stock is left alone for the day (HOLD, note `ACTIONS_UNREAD`) | `[corp_actions] NSE's list for <SYM> could not be read`; when left alone, `<SYM> is left alone today`, and the review job reads `partial` | 0 `actions() failed` lines in the saved logs |
 | A screen or a hand sale needs NSE's list between two runs and none answers (FIX-079) | the screen and the Sunday review show the stored share count; a hand sale is refused (503) and writes nothing | `[corp_actions] shares are shown as stored`; `[portfolio_api] hand sale of <SYM> refused` | not looked for yet |
 | A stock's shares change after its forecast in a way no ratio converts (a demerger, a rights issue) | the path's direction is FLAT until a new forecast: no ADD, no crisis or shock exit; the stops still sell. The daily review does not grade the stock either (stage `price_basis`) | note `FORECAST_BASIS`; `[advisor] … the forecast's direction is not read` | none yet; read back over all 175 stored forecasts of managed stocks, one stock: OLAELEC's rights issue, ex 13 Oct 2026 |
+| A hand sale, or an add or CSV row without a price, comes before NSE has the close it books (FIX-086) | it is refused (409, 422, a row error) and writes nothing; the answer names the day and the hour | the screen's message | not looked for yet |
 | A per-user step outside any `try` raises (section 1, "Read this first") | the run ends for that user and every later one; no digest, no value point, no delivery for them that day | `[Scheduler] Post-review portfolio pipeline FAILED (non-fatal)`; the error text goes into the review job's outcome (`scheduler.py:1196`, `:1209`) | 0 |
 | The digest, the delivery, the reconcile or the case upkeep fails for a user | WARNING, the rest goes on; the review job still reads on its cohort alone | the WARNING in `app_logs` | 0 |
 | NSE's surveillance report cannot be read | no new position opens that day; sells go on (`autopilot.py::surveillance_report`) | WARNING | 0 |
+| NSE's list for the whole market cannot be read, live or stored, or the idea is an SME stock and NSE's own list for it is empty | no new position opens that day, since a bonus or split after an idea's dive cannot be ruled out (`entry_basis.py`); sells and top-ups go on | `[entry_basis] no list of corporate actions` | 0 |
 | A crash after the ledger append, before the save | the ledger is ahead; a re-run books nothing twice | `reconcile` drift alert to the owner | 0 |
 | Idle-cash deployment or index parking raises | the day's sells and switches stand; nothing bought or parked; ERROR and an `error` in the digest (`autopilot.py::execute_advice`) | ERROR line | 0 |
 | A case cannot be written | the trade stands; ERROR (`autopilot.py::execute_advice`) | ERROR line | 0 |

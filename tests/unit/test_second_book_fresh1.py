@@ -246,6 +246,9 @@ def client(world, monkeypatch):
     monkeypatch.setattr(papi, "session_close",
                         lambda sym, d: (SessionClose(100.0, d, "agree"), d))
     monkeypatch.setattr(papi.corp_actions, "known_rows", lambda held, on: ({}, {}))   # FIX-079
+    from core.intelligence.rl import nse_calendar      # FIX-086: a hand sale waits for the close
+    monkeypatch.setattr(nse_calendar, "now_ist", lambda: datetime(
+        2026, 10, 23, 19, 30, tzinfo=nse_calendar.IST))
     app = FastAPI()
     app.include_router(papi.router)
     c = TestClient(app)

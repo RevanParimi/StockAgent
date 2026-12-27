@@ -2,7 +2,7 @@
 
 **Edition:** 2026-12-27 · **Audience:** engineers and teammates learning the product
 
-**Code inspected:** `b95da15ae130943c963ad5ffbfc002cd12d2be98`
+**Code inspected:** `bb6cb08462247b777c8bfe3399d0776672a294c6`
 
 The revision moved on 15 Dec 2026 for FRESH-1: section 6's guest book, section
 9's row of its job and section 3's two data-table rows were checked against it.
@@ -1769,7 +1769,8 @@ way round, Tuesday's NORMAL never lets it add on a Wednesday recorded RISK_OFF.
 No label recorded for that day holds the ADD the same way as a dark day, and
 the older label stays. The crisis exit still reads the kept label, since a
 sale is never blocked by a missing input. EXIT may
-become SWITCH when an eligible replacement exists. A holding-age rule can
+become SWITCH when an eligible replacement exists, whatever the regime; on a
+crisis day the executor then sells and does not buy (section 6). A holding-age rule can
 soften certain TRIM actions to HOLD; it does not override EXIT. These are
 product rules, not individualized tax or investment advice.
 
@@ -2068,9 +2069,9 @@ day, and grading reads it from there, never from the configuration:
   in cash (Cash deployment, below), or a SWITCH whose buy leg the executor
   would refuse. The row is written before the autopilot runs, so the
   destination's close is checked then as the executor checks it before
-  sizing: a close for the session; under `enforce`, the session's own bar and
-  a resolved identity; a price inside the idea's entry band. It is graded on
-  the stock's own return.
+  sizing: a market regime that lets a SWITCH buy; a close for the session; under `enforce`, the session's own bar and
+  a resolved identity; a price inside the idea's entry band in the rupees of
+  that close (section 6). It is graded on the stock's own return.
 - `nifty` for a SWITCH whose buy leg lands: the proceeds bought another stock.
   It is graded on the excess over the Nifty, with the auditor's benchmark
   series read from the close's own session, so a carried-forward close is
@@ -2494,7 +2495,7 @@ the exit rule's grading does (One price basis, above). For each row ex after
 the buy and by the review day it applies to the holding's adjusted quantity
 and average price only the bonus and split ratios read in full, once per
 ex-date and kind whichever row states it, and credits each dividend in rupees
-per share. The raw quantity and buy price never change.
+per share, once for each row NSE lists. The raw quantity and buy price never change.
 
 - **Example:** 100 shares bought at ₹1,000. "Bonus 1:1/Face Value Split
   (Sub-Division) - From Rs 10/- Per Share To Rs 2/- Per Share" makes them
@@ -2510,6 +2511,15 @@ per share. The raw quantity and buy price never change.
   way and never reversed; correcting the ledger is an operator's step. A row
   naming a bonus and a split, applied before as its bonus alone, keeps that
   bonus and gets its split once.
+- **A dividend NSE rewords (FIX-087)** is credited once. NSE's lists for our stocks hold
+  101 dividends marked as revised ("Interim Dividend - Rs 2.50 Per Share (Purpose
+  Revised)"), each the only dividend of its day. So a dividend is known by its ex-date and
+  amount, not its words, and a holding is credited one for each row of that amount.
+  **Example:** 1,000 shares get ₹5,000 for "Dividend - Rs 5 Per Share". The row then reads
+  "Interim Dividend - Rs 5 Per Share": still one row, so nothing more. With "Special
+  Dividend - Rs 5 Per Share" listed beside it there are two rows, and another ₹5,000 is
+  due. The rule also holds after a change of ticker, when NSE lists the old rows under the
+  new one. A row whose amount changes counts as a further dividend.
 - **NSE did not answer for a stock (FIX-075).** That is not "no actions". NSE's
   list for the whole market then answers in its place (it held the same rows as
   the single answers for every held stock on 25 Dec 2026): asked now, twice at
@@ -2555,6 +2565,16 @@ per share. The raw quantity and buy price never change.
   sells at the close. **Example:** 100 shares at ₹1,000, a 1:1 bonus ex on Friday, a
   close of ₹520. On Friday evening the screen shows 200 shares at ₹500, 4% up, and
   removing them credits ₹1,04,000 less charges; on the old count, ₹52,000.
+- **At which price (FIX-086).** A sale by hand, and an add or a CSV row without a price,
+  book the close of the newest session that has closed (an add: of its buy date), or
+  nothing. In trading hours there is none, so a sale is refused from 09:00 to 15:30. After
+  that NSE still answers with the day before's close until it lists the day, and more than
+  1% from Yahoo's it wins (section 5's cross-check). An older close is therefore taken only
+  when the session's daily file (19:00 IST) is on disk and holds no trade of the stock in an
+  equity series (a REIT or InvIT trades in another: BACKLOG B-391).
+  **Example:** ₹1,000 on Thursday, ₹900 on Friday. A removal on Friday at 11:00 or 16:00
+  booked ₹1,000; now it is refused, and from about 19:00 it books ₹900. A typed price is
+  taken at any hour. With no price from either source a sale is still at cost.
 - **Which list a screen or a sale reads** (`corporate_action_list.known_actions`): the
   one this process has, else the stored one, if it answers for those days; else NSE is
   asked once for the whole market, whoever else is waiting, and a failed ask stands
@@ -2666,7 +2686,8 @@ twice stops it charging twice. Corporate actions affect adjusted quantities
 and cost. No broker-order execution path was found.
 The executor re-checks a SWITCH buy leg before spending: in `enforce` mode
 its close must be from the session's bar and its identity resolved, and in
-every mode NSE's surveillance report must clear the stock and its price must
+every mode the review day's market regime must be recorded and not
+MACRO_CRISIS, NSE's surveillance report must clear the stock and its price must
 sit inside the shelf idea's entry band (below). If any check fails, the sell
 executes and the buy is skipped. The SELL's note records why ("buy leg
 skipped: …; ₹2,27,000 stays in cash"), and the `switch_buy_skipped` alert
@@ -2766,6 +2787,10 @@ grade reads the plain words.
   a word: "three", "doubled"), gives a stop as a percentage, runs past one
   sentence, speaks of our action, or is not the asked JSON; the template stands,
   quoting the recorded sentence.
+- **A top-up's words use today's rupees.** The case's sell price and its target
+  are in the rupees of the first buy, so a bonus or split the holding applied
+  since divides them (`cases.price_after_buy`): after a 1:1 bonus, ₹850 and
+  ₹1,200 are said as ₹425 and ₹600. When that cannot be told, neither is said.
 - **The review's card is code only.** Its lead is the rule that stopped the
   buying, then the count of ideas held back by each reason (with how far above
   the planned price), then what would change it for that rule. A goal is told
@@ -2843,6 +2868,33 @@ the band, at or below invalidation, or with no shelf idea or band, it is
 skipped with that reason. An ADD tops up a stock already held and is not
 judged against an old shelf band.
 
+**The band is read in the rupees of the close it is set against**
+(`core/portfolio/entry_basis.py`). An idea may be bought for
+30 days after its deep dive, and a bonus or split that goes ex in that time
+lowers the close and not the three stored prices. So a SWITCH's buy, an
+idle-cash buy and the exit record's test of a SWITCH divide them by every ratio
+that went ex after the dive and by the review session. The rule is the one the
+investment case uses for the same idea (`cases.level_at_buy`), and the stored
+idea stays as the dive wrote it. The ratios come from NSE's list for the whole market
+(section 8), read once a run before any lock. That list names no small company
+(SME), which only the user's own watchlist can offer, so NSE is asked for such a
+stock by itself (`entry_basis.rows_of_unnamed`). Example: dived at ₹1,000, band
+₹970 to ₹1,020; the price runs to ₹1,100 and a 1:10 bonus makes it ₹1,000. The
+band is ₹881.82 to ₹927.27, and the buy is refused: "7.8% above entry band
+(₹881.82–₹927.27, ₹970–₹1,020 at the dive, adjusted for the bonus ex 2026-07-08
+(÷1.1)); needs a fresh deep dive". After a 1:1 bonus a close of ₹500 is inside
+₹485 to ₹510 and is bought, though it is far below the stored invalidation level
+of ₹850.
+
+When the basis cannot be told, no position opens on that idea that day: no list
+from NSE (asked twice, then the stored one), a demerger or rights issue, a row
+nobody can read, an action ex on the dive day itself, or a small company for
+which NSE's own list is empty, since NSE leaves it empty for one that had a bonus
+too (BACKLOG B-380). A main-board company the whole market's list does not name had
+no change. The reason reads "its
+planned price range cannot be set against this close: …", and idle cash counts
+the idea as withheld by the data gate, in either gate mode.
+
 Two notes mark weights over the caps: `POSITION_LARGE` (one holding over 10%)
 and `SECTOR_CONCENTRATION_HIGH` (one sector's holdings together over 30%).
 The weekly review lists each sector's share and the cash share, and flags a
@@ -2896,6 +2948,14 @@ total equity in stocks (`autopilot.deploy_target_invested_pct`; the owner, 1
 Nov 2026): 80% in NORMAL, RISK_ON, MOMENTUM_EXTENDED and OVERSOLD (calm); 50%
 in RISK_OFF; no new positions in MACRO_CRISIS. A day with no label recorded
 for it opens nothing.
+
+**A SWITCH reads the same label, deployment on or off** (`switch_closed` in
+`deployment.py`). In MACRO_CRISIS, and on a day with no label, the holding is
+sold and the money stays in cash. Example: a crisis turns ACMESOLAR's forecast
+down, and the review sells ₹2,27,000 of it with a stronger idea at hand. The
+SELL's note says "buy leg skipped: NEWPHARMA: market regime MACRO_CRISIS: no new
+positions; ₹2,27,000 stays in cash". In RISK_OFF the SWITCH still buys: one
+stock takes another's place, so no more is invested than before.
 
 **A label counts only when live inputs establish it.** The detector
 ([`detector.py`](../core/intelligence/regime/detector.py)) reads the India
@@ -3059,7 +3119,8 @@ session the same way. Each must:
   withheld; in `record` mode it is bought and the note says what enforce
   would have withheld (a carried-forward bar from after the decision);
 - be cleared by NSE's surveillance report (above);
-- sit inside its entry band and above its invalidation level;
+- sit inside its entry band and above its invalidation level, both in the
+  rupees of that close (above);
 - leave room for at least one share under the caps and the cash floor.
 
 **Every buy and every idle rupee says why.** A deployment BUY's verdict is
@@ -3521,7 +3582,10 @@ chart receives the last 400 points. "Total return" counts a holding added with
 an earlier buy date from its cost, so it includes that stock's gain before it
 arrived; the Nifty comparison does not (below).
 With no history, a failed price lookup may fall back to adjusted purchase cost.
-The digest sums priced holdings only, and its `portfolio_value` excludes cash.
+With cash accounting on, the digest's and brief's total is total equity and its
+return on the money put in (a stock with no close at cost, as in the value
+point). Without it the total is the priced holdings and their gain on cost, and
+the words say "open holdings".
 These scope differences need interpretation; a displayed total is not proof
 all prices are fresh or all history is included. Costs are charged and tax is
 estimated, but the bid-ask spread, slippage and market impact are not

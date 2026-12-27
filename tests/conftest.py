@@ -281,6 +281,43 @@ def _surveillance_all_clear(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _no_action_since_a_dive(monkeypatch):
+    """FIX-084: every buy that opens a position asks NSE's list for the whole
+    market whether a bonus or a split went ex since the idea's dive, and NSE's
+    own list for a stock that one does not name; without an answer it buys
+    nothing. The suite's buys see a list that names no stock, each of them one
+    it would name, unless a test puts the real readers back, as
+    test_entry_basis_fix084.py does."""
+    from core.portfolio import entry_basis as _basis
+    monkeypatch.setattr(_basis, "listed_actions", lambda first, on: ({}, first.isoformat(), ""))
+    monkeypatch.setattr(_basis, "rows_of_unnamed", lambda code, on: ([], ""))
+
+
+@pytest.fixture(autouse=True)
+def _a_calm_day_for_a_switch(monkeypatch):
+    """FIX-083: a SWITCH's buy reads the day's market regime, and with none
+    recorded it buys nothing. A test that says nothing of the regime sees a day
+    a SWITCH may buy on, and never this box's own regime file. The product's
+    rule runs once the test answers `deployment.recorded_regime` or writes a
+    regime file in a predictions folder of its own. FIX-083's tests put the
+    rule back for every case, the missing file included
+    (test_switch_in_a_crisis_fix083.py)."""
+    from core.config import settings as _settings
+    from core.intelligence.regime import state as _state
+    from core.portfolio import deployment as _deployment
+    rule, unanswered = _deployment.switch_closed, _deployment.recorded_regime
+    box_folder = _settings.PREDICTION_DATA_DIR
+
+    def closed(on):
+        own_file = (_settings.PREDICTION_DATA_DIR != box_folder
+                    and _state._state_path().exists())
+        if _deployment.recorded_regime is unanswered and not own_file:
+            return ""
+        return rule(on)
+    monkeypatch.setattr(_deployment, "switch_closed", closed)
+
+
+@pytest.fixture(autouse=True)
 def _no_index_parking(monkeypatch):
     """FLOOR-1: the shipped config parks the primary portfolio's idle cash in
     a NIFTY 50 ETF, whose close is a network read. The suite runs with

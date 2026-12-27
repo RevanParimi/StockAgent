@@ -475,7 +475,7 @@ def test_enrich_discovery_adds_joins_shelf(monkeypatch):
 def _full_brief():
     return {
         "date": "2026-07-27", "headline": "A cautious day.",
-        "portfolio": {"portfolio_value": 620904.0, "total_pnl_pct": -5.9},
+        "portfolio": {"portfolio_value": 620904.0, "total_pnl_pct": -5.9, "basis": "equity"},
         "advisor_flags": [{"symbol": "OLDCO", "verdict": "EXIT", "reason": "stop breached"}],
         "regime": {"label": "RISK_OFF"},
         "overnight": [{"headline": "RBI eased foreign-investor rules.", "severity": "HIGH"}],

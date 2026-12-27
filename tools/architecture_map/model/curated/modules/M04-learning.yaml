@@ -211,6 +211,7 @@ submodules:
       Who reads the sticky label
         today's weight multipliers (M4.2 Step 5)
         advisor: crisis + falling path ─► EXIT; crisis or risk-off ─► no ADD
+        a SWITCH: crisis, or no label for the day ─► sells, buys nothing
         deployment target: calm 80%, RISK_OFF 50%, MACRO_CRISIS 0% invested
         the brief's wording ("Steady", "Cautious", "Crisis")
       Pre-open check 08:45 (1 search + 1 fast model call in total)

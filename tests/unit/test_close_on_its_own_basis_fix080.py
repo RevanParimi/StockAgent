@@ -409,6 +409,8 @@ def test_with_no_close_of_its_own_basis_the_holding_is_left_alone(market, monkey
 
 def _add(screen):
     screen.mp.setattr(papi, "close_on", pricing.close_on)
+    screen.mp.setattr(nse_calendar, "now_ist", lambda: datetime(      # `screen`'s clock is Friday's
+        2026, 10, 26, 16, 30, tzinfo=nse_calendar.IST))
     return screen.client.post("/portfolio/holdings", json={
         "symbol": "EEE", "sector": "automobile", "qty": 100, "buy_date": FRIDAY.isoformat()})
 

@@ -39,7 +39,7 @@ import core.portfolio.pipeline as pipeline
 import tests.unit.test_deploy_idle_cash_sa049 as story
 import tests.unit.test_idea_supply_pr004 as pr004
 from backend.shared.schemas.discovery import Shelf
-from backend.shared.schemas.portfolio import AdviceRecord, TransactionRecord
+from backend.shared.schemas.portfolio import AdviceRecord, Portfolio, TransactionRecord
 from core.config import settings
 from core.discovery.candidates import buy_candidates
 from core.portfolio import autopilot as ap
@@ -651,7 +651,7 @@ def test_d3_through_the_pipeline_nse_is_read_before_the_lock_and_the_digest_says
 
 def test_d3_a_digest_with_no_skipped_top_up_has_no_such_field():
     """A row stays as it was, so nothing reading older digests changes."""
-    p = SimpleNamespace(holdings=[story._h("AAA", 10, 100.0, "fmcg")])
+    p = Portfolio(user_id="u", holdings=[story._h("AAA", 10, 100.0, "fmcg")])
     rec = _add("AAA", close=100.0).model_copy(update={"narrative": "why"})
     digest = build_digest("u", D, [rec], p, {"AAA": 100.0})
     assert "top_up_skipped" not in digest["holdings"][0]

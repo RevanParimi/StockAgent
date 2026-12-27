@@ -25,11 +25,13 @@ import services.api.routes.portfolio_api as papi
 from backend.shared.schemas.feedback import DailyForecast, PredictionEnvelope
 from core.config import settings
 from core.ops.watchdog import checks as wd
+from core.portfolio import autopilot as ap
 from core.portfolio import sizing
 from core.portfolio.advisor import build_signals
 from core.portfolio.store import PortfolioStore, import_csv
 from core.intelligence.rl.stores.prediction_store import PredictionStore
 from services.data.verdict_store import VerdictStore
+from tests.unit.test_deploy_idle_cash_sa049 import D, _idea, _pinned, _pipeline_world  # noqa: F401
 
 HEADER = "symbol,sector,qty,avg_buy_price,buy_date\n"
 MON = date(2026, 6, 8)
@@ -111,6 +113,22 @@ def test_the_review_reads_an_imported_holdings_forecast(tmp_path, monkeypatch, t
     assert sig.envelope_direction == "DOWN"
 
 
+@pytest.mark.parametrize("typed, shares", [("Pharma", 500.0), ("", 500.0), ("chemicals", 666.0)])
+def test_the_review_after_an_import_buys_what_the_sector_cap_leaves(tmp_path, monkeypatch, typed, shares):
+    """From the file to the ledger, by the real pipeline. ₹7,50,000 of cash, the same import, and one idea in
+    pharma at ₹100: a purchase is a twelfth of the 80% target, ₹66,666 (666 shares), and the sector cap leaves
+    ₹50,000 (500). Filed under another sector, the import leaves the purchase whole."""
+    import core.portfolio.pipeline as pipeline
+    monkeypatch.setattr(ap, "_today_ist", lambda: D)
+    _pipeline_world(tmp_path, monkeypatch, [], 750_000.0, [_idea("NEWX", 100.0, 0.9, "pharma")],
+                    {"SUNPHARMA": 250.0, "NEWX": 100.0})
+    root = str(tmp_path / "pf")
+    import_csv(HEADER + f"SUNPHARMA,{typed},1000,250,2026-06-01\n", user_id="u", base_dir=root)
+    assert pipeline.run_post_review_pipeline(D)["status"] == "completed"
+    assert [(t.symbol, t.qty, t.price) for t in PortfolioStore("u", root).load_transactions()
+            if t.source != "manual"] == [("NEWX", shares, 100.0)]
+
+
 def test_a_blank_for_a_stock_the_registry_does_not_know_is_generic_and_named(tmp_path, monkeypatch):
     """As Add holding files it; the watchdog's weekly line then asks for its key."""
     _import(tmp_path, "ZZZQ,,10,100,2026-06-01")
@@ -163,6 +181,24 @@ def _by_import(client, symbol: str, typed: str) -> str | None:
     [h] = client.get("/portfolio").json()["holdings"]
     assert client.delete(f"/portfolio/holdings/{symbol}").status_code == 200
     return h["sector"]
+
+
+def test_a_sector_not_sent_at_all_is_the_registrys_by_every_door(client, tmp_path, monkeypatch):
+    """Add holding and the watchlist without the field or with null; a file whose last cell, the
+    sector, is missing from the row. The watchlist also lowercases and refuses as the others do."""
+    monkeypatch.setattr(papi, "session_close", lambda sym, d: (_ for _ in ()).throw(RuntimeError("no price needed")))
+    for n, sent in enumerate(({}, {"sector": None}, {"sector": " Pharma "})):
+        r = client.post("/portfolio/holdings", json={"symbol": "CIPLA", "qty": n + 1, "price": 250.0,
+                                                     "buy_date": "2026-06-01", **sent})
+        assert r.status_code == 200 and r.json()["holding"]["sector"] == "pharma"
+        r = client.post("/portfolio/watchlist", json={"symbol": "SUNPHARMA", **sent})
+        assert r.status_code == 200 and r.json()["watchlist_item"]["sector"] == "pharma"
+    assert client.post("/portfolio/watchlist", json={"symbol": "DLF", "sector": "Real Estate"}).status_code == 422
+    out = client.post("/portfolio/import-csv", content="symbol,qty,avg_buy_price,buy_date,sector\r\n"
+                                                       "SBIN,10,800,2026-06-01\r\n").json()
+    assert out == {"imported": 1, "errors": []}
+    assert {h["symbol"]: h["sector"] for h in client.get("/portfolio").json()["holdings"]} == {
+        "CIPLA": "pharma", "SBIN": "banking_bfsi"}
 
 
 def test_add_holding_and_the_import_agree(client, monkeypatch):

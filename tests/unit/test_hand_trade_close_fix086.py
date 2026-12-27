@@ -332,6 +332,42 @@ def test_an_older_buy_date_is_priced_as_before(market):
     assert market.add(date(2026, 7, 2)).json()["holding"]["avg_buy_price"] == 640.0
 
 
+# -- From the fresh review: what the cases above did not catch -------------------------------
+
+@pytest.mark.parametrize("day, clock", [(SAT, "11:00"), (SUN, "11:00"), (MON, "08:30")])
+@pytest.mark.parametrize("bought", [FRI, SAT])
+def test_an_add_after_friday_waits_while_fridays_close_is_missing(market, day, clock, bought):
+    """Neither NSE's row nor its daily file of Friday came: Thursday's Rs 1,000 is not Friday's
+    close on Saturday, on Sunday or before Monday's open either."""
+    _friday(market, clock).book()
+    _refused(market.at(day, clock).add(bought), 422, "FFF was not added", "2026-10-23", "19:00 IST")
+
+
+NOV_9, HOLIDAY, NOV_11 = date(2026, 11, 9), date(2026, 11, 10), date(2026, 11, 11)
+
+
+@pytest.mark.parametrize("day, clock, price", [
+    (NOV_9, "16:00", None), (HOLIDAY, "11:00", 900.0), (NOV_11, "11:00", 900.0)])
+def test_a_buy_date_on_a_holiday_in_the_week_is_the_session_before(market, day, clock, price):
+    """Tuesday 10 Nov 2026 is a holiday: its close is Monday's Rs 900, once NSE has Monday."""
+    market.at(day, clock).book()
+    market.yahoo = {date(2026, 11, 6): 1000.0, NOV_9: 900.0}
+    market.nse = {date(2026, 11, 6): 1000.0, **({NOV_9: 900.0} if day > NOV_9 else {})}
+    added = market.add(HOLIDAY)
+    if price is None:
+        _refused(added, 422, "2026-11-09", "19:00 IST")
+    else:
+        assert added.json()["holding"]["avg_buy_price"] == price
+
+
+def test_a_row_with_a_buy_date_to_come_is_refused(market):
+    """A row dated Monday, imported on Saturday: Friday's Rs 900 is not Monday's close."""
+    _friday(market, "11:00").book()
+    market.nse[FRI] = 900.0
+    result = market.at(SAT, "11:00").import_row(MON)
+    assert result["imported"] == 0 and "2026-10-26" in result["errors"][0]["error"]
+
+
 # -- Every quarter of an hour of five days --------------------------------------------------
 
 def test_no_hand_trade_books_another_days_close_at_any_hour(market):

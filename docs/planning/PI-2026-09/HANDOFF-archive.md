@@ -7,6 +7,41 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 27 Dec 2026 (FIX-082 and FIX-092 accepted)
+
+- **FIX-082** (`c07d12a1`; [review](evidence/FIX-082-review.md): **accepted**; no suite of its own; merged only as part of 092; B-387),
+- **FIX-092** (`6307dda3`, holds 082; [review](evidence/FIX-092-review.md)): **accepted if its suite passes**, running since 06:16; then one merge for both, by its resume file.
+  (The suite passed; merged as `1ab943da`. Their resume files, FIX-082-resume.md and FIX-092-resume.md, went with the acceptance.)
+
+## Moved 27 Dec 2026 (FIX-078 accepted)
+
+- **FIX-075, 076 and 077 accepted** ([075](evidence/FIX-075-review.md), [076](evidence/FIX-076-review.md), [077](evidence/FIX-077-review.md); `6592f2c6`,
+  `5e9646a8`, `39d82a4d`; live 27 Dec as `c7cda08`, CI green): a failed corporate-action read sells nothing; a grade allows for a bonus or split (live by
+  20 Jan; B-363, B-383); a bonus reaches only the shares bought before it (B-364, B-384). Watches `FIX-073-W1` to `FIX-077-W1`.
+- **FIX-078 accepted** ([review](evidence/FIX-078-review.md); `6be0284f`, push pending; watch `FIX-078-W1`; B-366, B-367).
+
+## Moved 27 Dec 2026 (FIX-077 accepted)
+
+- **FIX-075 and FIX-076 accepted** ([075](evidence/FIX-075-review.md), [076](evidence/FIX-076-review.md); merged as `6592f2c6`, `5e9646a8`, push
+  pending): a failed corporate-action read sells nothing; a grade allows for a bonus or split (live by 20 Jan; B-363, B-383). Watches
+  `FIX-073-W1` to `FIX-076-W1`.
+- **FIX-077** (`cefa18f5`, on 076; **now: merge main, suite, and its review read beside it**; B-364),
+  (Its resume file FIX-077-resume.md went with its acceptance; [review](evidence/FIX-077-review.md).)
+
+## Moved 26 Dec 2026 (FIX-076 accepted)
+
+- **FIX-075 accepted** ([review](evidence/FIX-075-review.md); merged as `6592f2c6`, push pending): a failed corporate-action read
+  sells nothing. Watch `FIX-075-W1`; `FIX-073-W1` and `FIX-074-W1` are open too.
+- **FIX-076** (`9a01bfb1`, checks pass; **now: merge main, suite, and its review read beside it**; B-363; live by 20 Jan),
+  (Its resume file FIX-076-resume.md went with its acceptance; [review](evidence/FIX-076-review.md).)
+
+## Moved 26 Dec 2026 (FIX-075 accepted)
+
+- **FIX-073 and FIX-074 accepted** ([073](evidence/FIX-073-review.md), [074](evidence/FIX-074-review.md); merged as `c29acd64`, `400e3a7a`): a
+  TRIM sells once for one reason; a SWITCH compares two analysis scores. Watches `FIX-073-W1`, `FIX-074-W1`.
+- **FIX-075** (`9ad2a98c`; [review](evidence/FIX-075-review.md)'s changes made; suite now, then a new review; B-362, B-380; its resume file
+  FIX-075-resume.md went with its acceptance).
+
 ## Moved 26 Dec 2026 (FIX-070 and FIX-071, their watches passed; autopilot 1226-1749-p13)
 
 - **FIX-070 and FIX-071 are live** (accepted 22 and 23 Dec; [070](evidence/FIX-070-review.md), [071](evidence/FIX-071-review.md)):

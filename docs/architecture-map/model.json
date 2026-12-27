@@ -3009,10 +3009,11 @@
     "core/portfolio/store.py",
     "core/utils/atomic_io.py",
     "services/api/auth.py",
+    "services/data/stores/eod_store.py",
     "src/backend/sectors/registry.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 1085,
+   "lines": 1148,
    "owner": "M10.1",
    "path": "services/api/routes/portfolio_api.py"
   },
@@ -12560,7 +12561,7 @@
   ]
  },
  "stamp": {
-  "commit": "c9fb80b4ecc484481ab81c7f14daf7e852d51f72",
+  "commit": "244296f6c4292671be8942e1e773718bd7d8abf1",
   "uncommitted_code": false
  },
  "stores": [

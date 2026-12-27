@@ -10,7 +10,7 @@
   },
   "active_task": "FIX-082",
   "next_task": "FIX-082",
-  "next_phase": "NOW: 1. FIX-081 is accepted if its suite passes (8895247e, from 05:11): merge and record by its resume file. 2. A fresh review of FIX-082 (not by its builders p19, p9): read while that suite runs, no test; once 081 is in: main in, its checks (pattern: analysis_data/fix081/rev/go.sh), its suite. Then the same for 092, 083 to 087 in turn; 088 suite only. Then 089, 090, 094, 091, 024, 021, 026, 023, 022, SA-028. FIX-093 (merged) must be live by Sat 2 Jan 12:30. PAPER-3: 27 Dec 07:30.",
+  "next_phase": "NOW: 1. FIX-081 is accepted if its suite passes (8895247e, from 05:11): merge and record by its resume file. 2. Finish FIX-082's fresh review (not by its builders p19, p9): p36 read it all, found nothing that blocks, ran nothing; leads and a ready go.sh (takes main in) in FIX-082-review.md. Merge 082 only together with 092. Then a fresh review of 092, 083 to 087 in turn; 088 suite only. Then 089, 090, 094, 091, 024, 021, 026, 023, 022, SA-028. FIX-093 (merged) must be live by Sat 2 Jan 12:30. PAPER-3: 27 Dec 07:30.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-093-W1", "story": "FIX-093", "due_ist": "after the deploy carrying abe3650f and the screen of Sat 2 Jan 2027 12:30; deadline Sat 23 Jan 2027", "status": "pending", "check": "Read-only: the newest file in data/discovery/screens/ has either no pledge_table check, or one with its counts, and at most 10 stocks promoter_pledge:<SYMBOL>; pledges.json exists, with no day later than the screen's and none more than 200 days before it; every shortlisted stock whose read there is above 25% is in rejected with promoter_pledge_high and none is a candidate. With an empty table last_runs.discovery_weekly is partial, its note says so, and one notice went out that day. Fail: a FIX card.", "trigger": "The first continue after Sat 2 Jan 2027 14:00 IST.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-093-review.md (Production verification) and STATE/HANDOFF"},
@@ -6841,7 +6841,7 @@
       "depends_on": [],
       "review_lane": "decision path: what is sold; fresh-session review",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-082.md",
-      "review_receipt": null,
+      "review_receipt": "docs/planning/PI-2026-09/evidence/FIX-082-review.md",
       "reviewed_revision": null,
       "production_verification": {
         "status": "not_started",
@@ -7583,6 +7583,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-27", "event": "Autopilot 1227-0513-p36 (Opus 5.6): FIX-082's fresh review reached the context budget before its verdict: the whole change read, nothing that blocks, no check run (FIX-081's suite held the box). Four leads and its checks, written and not run: FIX-082-review.md."},
     {"date": "2026-12-27", "event": "Autopilot 1227-0429-p35 (Opus 5.6): FIX-081 reviewed by a fresh session: accepted at 8895247e (main with FIX-093 in it) if its full suite passes (running since 05:11). One medium finding, five faults no test caught, closed with six test cases; two low points went to FIX-091's card."},
     {"date": "2026-12-27", "event": "Autopilot 1227-0429-p35 (Opus 5.6): FIX-093 accepted: the full suite passed on 6e33c7f4 (11,981 and 62 passed), merged as abe3650f. Watch FIX-093-W1."},
     {"date": "2026-12-27", "event": "Autopilot 1227-0424-p34 (Opus 5.6): FIX-081's fresh review reached the context budget before its verdict: the whole change read, nothing that blocks, no check run (FIX-093's suite held the box). Four leads and its checks, written and not run: FIX-081-review.md."},

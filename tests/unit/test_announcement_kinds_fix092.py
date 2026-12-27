@@ -190,6 +190,60 @@ def test_a_bonus_about_the_filing_leaves_the_size_unknown(ex, known):
     assert [("bonus or split" in g) for g in evidence.gaps] == ([] if known else [True])
 
 
+def test_a_bonus_near_the_first_of_two_sales_leaves_both_sizes_unknown():
+    """The bonus of 10 September is 27 days before the first sale and 35 before the second."""
+    from core.portfolio.corp_actions import action_record
+    listed = action_record([{"subject": "Bonus 1:1", "exDate": "10-Sep-2026"}], "AAA")
+    evidence, advice, _ = _review(_filing(*THYROCARE, n=1, day="2026-10-07"), _filing(*THYROCARE, n=2),
+                                  shares=THYROCARE_SHARES, actions=listed)
+    assert advice.verdict == "HOLD" and ["2026-09-10" in g for g in evidence.gaps] == [True, True]
+
+
+def test_a_bonus_only_the_holding_knows_leaves_the_size_unknown():
+    """Booked by an earlier review; NSE's list was not read on this one."""
+    from backend.shared.schemas.portfolio import AppliedCorpAction
+    booked = AppliedCorpAction(key="AAA|2026-10-16|Bonus 1:1", ex_date="2026-10-16", kind="bonus",
+                               desc="Bonus 1:1", ratio=2.0, applied_on="2026-10-16")
+    evidence, advice, asked = _review(_filing(*THYROCARE), shares=THYROCARE_SHARES,
+                                      holding=_holding(applied_actions=[booked]))
+    assert advice.verdict == "HOLD" and asked == [] and "bonus or split" in evidence.gaps[0]
+
+
+def test_a_split_nse_words_unreadably_leaves_the_size_unknown():
+    from core.portfolio.corp_actions import action_record
+    listed = action_record([{"subject": "Agm/Div-Rs.2/Fv Rs10tors5", "exDate": "16-Oct-2026"}], "AAA")
+    assert listed.unparsed == ("2026-10-16",) and listed.actions == ()
+    evidence, advice, asked = _review(_filing(*THYROCARE), shares=THYROCARE_SHARES, actions=listed)
+    assert advice.verdict == "HOLD" and asked == [] and "bonus or split" in evidence.gaps[0]
+
+
+def test_a_sale_filed_in_the_holdings_first_days_is_sized_on_session_10():
+    """Filed on session 2 and kept for session 10 (FIX-082): its size is asked for then."""
+    evidence, advice, asked = _review(_filing(*THYROCARE, day="2026-10-07"), shares=THYROCARE_SHARES)
+    assert advice.verdict == "EXIT" and asked == ["AAA"] and evidence.gaps == []
+
+
+def test_the_percentage_a_filing_states_goes_before_its_count():
+    """17 Mar 2026, SWANDEF gives both. Over a share count of 100 crore the count would be 0.26%."""
+    text = ("Swan Defence and Heavy Industries Limited has informed the Exchange about  Notice of Offer "
+            "for Sale  dated 17th March, 2026 as received from Hazel Infra Limited, Promoters of the "
+            "Company relating to the Offer for Sale through Stock Exchange Mechanism upto 26,38,747 "
+            "equity shares of Swan Defence and Heavy Industries Limited (the Company) representing upto "
+            "5.01% of the total paid up share capital of the Company")
+    _, advice, asked = _review(_filing("General Updates", text), shares=1_000_000_000)
+    assert advice.verdict == "EXIT" and asked == []
+
+
+def test_a_sale_that_names_the_company_itself_is_of_its_own_shares():
+    """19 Jun 2026, TICL: the sentence says the company's name, not "the Company"."""
+    text = ("Twamev Construction and Infrastructure Limited has informed the Exchange regarding "
+            "'Intimation of Proposed Sale of 30,00,000 Equity Shares of Twamev Construction and "
+            "Infrastructure Limited by one of Promoter through Open Market for Achieving Minimum Public "
+            "Shareholding (MPS)'.")
+    _, advice, asked = _review(_filing("Updates", text), shares=100_000_000)
+    assert advice.verdict == "EXIT" and asked == ["AAA"]                # 3%
+
+
 def test_yahoos_share_count_is_read_and_a_missing_one_says_why(monkeypatch):
     for info, want in (
             ({"sharesOutstanding": 603539748}, (603539748.0, "")),
@@ -341,6 +395,10 @@ FILINGS = {
     "a default on a loan": (
         "Defaults on Payment of Interest/Principal", "Submitted defaults on payment of interest and "
         "repayment of loans to banks for the quarter ended 30th September 2026.", "sells"),
+    "no default, under another subject": (
+        "Updates", "Vardhman Polytex Limited has informed the Exchange regarding 'status regarding "
+        "default in payment of interest for the quarter ended 30 June 2026 with no default'.",
+        "watched"),
     "creditors in charge": (
         "Corporate Insolvency Resolution Process", "Premier Limited has informed the Exchange about "
         "Intimation of the Twenty-Fifth Meeting of Committee of Creditors ( CoC ) of Premier "
@@ -360,6 +418,8 @@ FILINGS = {
 MADE_UP = {
     "removed by the board": ("Change in Management", "X Limited has informed the Exchange about removal "
                              "of Mr. A B as Managing Director of the company", "sells"),
+    "only NSE's subject says it": (
+        "Resignation of Statutory Auditor", "Please find the letter enclosed", "sells"),
     "a contract ended by the managing director": (
         "Updates", "X Limited has informed the Exchange about termination of the supply agreement "
         "signed by the Managing Director", "watched"),
@@ -497,6 +557,18 @@ def test_one_resignation_filed_twice_is_one_reason():
 def test_two_different_things_are_two_reasons():
     evidence, _, _ = _review(_filing(*CHIEF, n=1), _filing(*AUDITOR, n=2))
     assert len(case_broken_reasons(evidence, 500.0)) == 2 and evidence.watch_events == []
+
+
+def test_a_watched_resignation_does_not_hide_the_managing_directors():
+    hr = "Resignation of Mr. C D as Chief Human Resources Officer of the company w.e.f. October 31, 2026."
+    evidence, advice, _ = _review(_filing("Resignation", hr, n=1, day="2026-10-14"), _filing(*CHIEF, n=2))
+    assert advice.verdict == "EXIT"
+    assert [e["id"] for e in evidence.negative_events] == ["nse:2"]
+
+
+def test_every_watched_filing_is_on_record():
+    evidence, _, _ = _review(_filing(*UNNAMED, n=1, day="2026-10-14"), _filing(*UNNAMED, n=2))
+    assert [e["id"] for e in evidence.watch_events] == ["nse:1", "nse:2"]
 
 
 def test_a_small_sale_does_not_hide_a_large_one():

@@ -386,9 +386,10 @@ def _starts(rows: list[dict]) -> str:
 
 
 def _read_whole(code: str, newest: list[dict], on: date) -> list[dict]:
-    """Every row NSE lists for the stock `code` up to `on`, each once, asked with
-    dates. Raises when a row of `newest`, NSE's answer without dates, is not
-    among them: with dates it has none of a fund's."""
+    """Every row NSE lists for the stock `code` up to `on`, asked with dates (one
+    listed twice stays twice: a reader counts an action once). Raises when a
+    row of `newest`, NSE's answer without dates, is not among them: with dates
+    it has none of a fund's."""
     from services.data.fetchers.corporate_events import _parse_nse_date
     from services.data.fetchers.nse_client import close_nse
     nse = _make_nse_client()
@@ -403,7 +404,7 @@ def _read_whole(code: str, newest: list[dict], on: date) -> list[dict]:
     lacks = len(said(newest) - said(rows))
     if lacks:
         raise ValueError(f"{lacks} of its newest rows are not in the list since {_LISTED_SINCE}")
-    return [dict(r) for r in dict.fromkeys(tuple(r.items()) for r in rows)]
+    return rows
 
 
 def known_rows_of(code: str, on: date,

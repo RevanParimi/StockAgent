@@ -4,9 +4,9 @@
 [receipt](FIX-092.md), "Session 2" and "Session 3", says what was built, corrected and checked.
 
 **Next, in order:**
-1. After FIX-082's suite, on `main`: `autopilot.sh suite start fe517257`; its `waits_for_run` goes in the STATE row. If a review changed FIX-075 to 082 first,
-   merge the new `story/FIX-082` and run `analysis_data/fix092/after.sh` again (`BASE=<its commit>`; pause the planting, HANDOFF).
-2. On a pass: status `review_required`; a **fresh** session reviews `git diff 7eeb8688..story/FIX-092` from `REVIEW.md`. It goes live with FIX-082.
+1. A **fresh** session reviews from `REVIEW.md`. It first merges `story/FIX-082` (`c07d12a1`, accepted, `main` in it) into this branch, makes the map and both pages again, and
+   reviews `git diff c07d12a1..story/FIX-092`. `analysis_data/fix082/rev/go.sh` is a working pattern for the merge and the checks (2 minutes).
+2. Then the full suite on the final commit: it covers FIX-082 too, which has none of its own. On a pass, merge the two as one ([FIX-082](FIX-082-resume.md), steps 2 and 3).
    1226-1614-p10, 1226-1624-p11 and 1226-1704-p12 built it and do not review it.
 
 **Files:** `core/events/sale_kinds.py` (new: the words); `core/portfolio/exit_shadow.py` (`what_sells`, `share_count_changed`, `EvidenceReader._share_count`);

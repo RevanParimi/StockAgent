@@ -726,3 +726,9 @@ FIX-093 such a row counted in its own week only. No such row or filing is known;
 figure and no read is kept, the stock is unknown, though the quarter before, inside the 200 days, says 60%. (3) The reason a document was refused is not logged: if NSE moves its archive to a new host again
 (FIX-036), the log says only "NSE did not answer for 5 stocks in a row". **Fix:** drop a read dated after the screen's session; try the next filing inside the 200 days; log the reason of the first failure,
 each with its test. **Trigger:** `pledges.json` holds a day later than its screen's, the watch `FIX-093-W1` shows more than 10 stocks not checked, that log line appears, or the next edit of `pledges.py`.
+
+**B-387 · low · buys · 27 Dec 2026 (FIX-082's fresh review, read in the code): a stock can be bought when bad news about it is already stored.**
+The 16:30 review buys at the previous session's close, and nothing that buys opens the store of company events: an auditor's resignation filed that evening is stored by 18:30 or 08:15, and the stock is still bought the
+next afternoon. FIX-082 then keeps the filing, so the holding is sold for it at session 10; before, it was kept. Seen once: MOTILALOFS, bought at the close of 26 Nov, with a SEBI order that evening. FIX-092 makes
+it rare, since only a filing whose own words name a thing to sell on may sell. **Fix:** the evening's buys skip a stock with a stored event that would sell it, published since its deep dive, and say so in
+the row, with its test. **Trigger:** a `case_broken` sale whose filing was published before the review that bought the stock had run.

@@ -10,7 +10,7 @@
   },
   "active_task": "FIX-095",
   "next_task": "FIX-095",
-  "next_phase": "NOW: FIX-095 (decision path; build), on story/FIX-091. From 20:30 IST first: one full suite on a18deb17 (story/FIX-091), for FIX-083 to 091 and 094, all accepted if it passes; then one merge and their records (FIX-087-resume.md). Then 096 (light), 024, 021, 026, 023, 022, SA-028. While a suite runs: no test, proof or second suite. PAPER-3: look 28 Dec 07:30.",
+  "next_phase": "NOW: FIX-095 (decision path; story/FIX-095, e2065ad8): code and tests done; left: documents, map and pages, planted faults, checks, proof, receipt (evidence/FIX-095-resume.md). From 20:30 IST first: one full suite on a18deb17 (story/FIX-091), for FIX-083 to 091 and 094, all accepted if it passes; then one merge and their records (FIX-087-resume.md). Then 096 (light), 024, 021, 026, 023, 022, SA-028. While a suite runs: no test, proof or second suite. PAPER-3: look 28 Dec 07:30.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-082-W1", "story": "FIX-082", "due_ist": "after the deploy carrying 1ab943da; first look Sun 31 Jan 2027, deadline Wed 31 Mar 2027", "status": "pending", "check": "Read-only: for the first holding of the main book with a high negative NSE filing published in its sessions 1 to 5 after the deploy, the filing's id is in event_ids or watch_event_ids of every exit_shadow.jsonl row from then to session 10; if it is in event_ids on session 10, that review, or the next one that could act, sells with case_broken. None by the deadline: close on the tests. Fail: a FIX card.", "trigger": "The first continue after 31 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-082-review.md (Production verification) and STATE/HANDOFF"},
@@ -7078,7 +7078,7 @@
       "points": 2,
       "priority": "P2",
       "scope": "planned",
-      "status": "todo",
+      "status": "in_progress",
       "origin": "FIX-092's fresh review, finding 1 (autopilot 1227-0606-p39, 27 Dec 2026), medium on the decision path.",
       "depends_on": [
         "FIX-092"
@@ -7639,6 +7639,10 @@
     }
   ],
   "history": [
+    {
+      "date": "2026-12-27",
+      "event": "FIX-095 is being built (autopilot 1227-1922-p24, Opus 5.6): the six misread cases are fixed and tested (e2065ad8 on story/FIX-095); of 181,786 filings, 6 read differently, all right. Documents, map, planted faults, checks and proof are left: evidence/FIX-095-resume.md."
+    },
     {"date": "2026-12-27", "event": "FIX-091 accepted by its fresh review (autopilot 1227-1842-p23) at a18deb17, if a full suite passes: the year's 270 promoter sales worked out again from NSE's own columns give the same answers, and the promoters' insider filings agree. Sixteen filings of six companies still sell: B-397, with a measured fix. Tonight's one suite runs on a18deb17, for FIX-083 to 090 and 094 too."},
     {"date": "2026-12-27", "event": "Triage of 27 Dec (autopilot 1227-1842-p23): 3 causes; the search allowance at 81% promotes B-271 to card FIX-096; the other two are the watchdog's own notes."},
     {"date": "2026-12-27", "event": "FIX-091's checks passed (autopilot 1227-1814-p22): 4cabd1be on story/FIX-091, review required. The first run missed 3 of 40 planted faults, gaps in the tests and not in the code; three cases added, all 40 caught. The full suite is left."},

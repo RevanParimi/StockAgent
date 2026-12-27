@@ -595,11 +595,11 @@
   {
    "imports": [
     "core/config/settings/__init__.py",
-    "core/events/disclosures.py",
+    "core/discovery/pledges.py",
     "services/data/fetchers/nse_disclosures.py",
     "services/data/fetchers/surveillance.py"
    ],
-   "lines": 176,
+   "lines": 174,
    "owner": "M6.2",
    "path": "core/discovery/guards.py"
   },
@@ -642,6 +642,18 @@
    "lines": 125,
    "owner": "M6.5",
    "path": "core/discovery/paper_lane.py"
+  },
+  {
+   "imports": [
+    "core/config/settings/__init__.py",
+    "core/events/disclosures.py",
+    "core/utils/atomic_io.py",
+    "services/data/fetchers/nse_client.py",
+    "services/data/fetchers/nse_disclosures.py"
+   ],
+   "lines": 217,
+   "owner": "M6.2",
+   "path": "core/discovery/pledges.py"
   },
   {
    "imports": [
@@ -765,7 +777,7 @@
     "core/events/sources.py",
     "src/backend/shared/schemas/events.py"
    ],
-   "lines": 712,
+   "lines": 749,
    "owner": "M7.1",
    "path": "core/events/disclosures.py"
   },
@@ -1673,6 +1685,7 @@
     "core/config/settings/__init__.py",
     "core/delivery/outbox.py",
     "core/discovery/guards.py",
+    "core/discovery/pledges.py",
     "core/discovery/sector_naming.py",
     "core/discovery/shelf.py",
     "core/discovery/signals.py",
@@ -1689,7 +1702,7 @@
     "services/data/stores/log_store.py",
     "services/data/stores/user_store.py"
    ],
-   "lines": 1172,
+   "lines": 1220,
    "owner": "M12.1",
    "path": "core/ops/watchdog/checks.py"
   },
@@ -1935,7 +1948,7 @@
     "src/backend/shared/data/fetchers/symbol_resolver.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 731,
+   "lines": 711,
    "owner": "M5.6",
    "path": "core/portfolio/corp_actions.py"
   },
@@ -3776,6 +3789,7 @@
     "core/delivery/ops_alerts.py",
     "core/delivery/weekly.py",
     "core/discovery/__init__.py",
+    "core/discovery/pledges.py",
     "core/discovery/sector_naming.py",
     "core/discovery/signals.py",
     "core/events/feed.py",
@@ -3823,7 +3837,7 @@
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/pipeline/no_analysis.py"
    ],
-   "lines": 2253,
+   "lines": 2257,
    "owner": "M1.2",
    "path": "services/scheduler/python/scheduler.py"
   },
@@ -9479,6 +9493,7 @@
       "core/discovery/price_view.py",
       "core/discovery/signals.py",
       "core/discovery/guards.py",
+      "core/discovery/pledges.py",
       "core/discovery/universe.py",
       "core/discovery/insider.py"
      ],
@@ -9591,7 +9606,7 @@
            "children": [],
            "ends": true,
            "kind": "decision",
-           "text": "promoter pledge > 25% ─► reject"
+           "text": "promoter pledge > 25% ─► reject\nNSE's pledge table, else the latest shareholding filing, else the last read\nkept (all at most 200 days old); table empty ─► job partial, owner told"
           },
           {
            "children": [],
@@ -9616,6 +9631,7 @@
      "python_files": [
       "core/discovery/guards.py",
       "core/discovery/insider.py",
+      "core/discovery/pledges.py",
       "core/discovery/price_view.py",
       "core/discovery/screen.py",
       "core/discovery/signals.py",
@@ -12545,7 +12561,7 @@
   ]
  },
  "stamp": {
-  "commit": "ddcc3cb873ef48ce59e3b15205bf1ab593a4d38c",
+  "commit": "244296f6c4292671be8942e1e773718bd7d8abf1",
   "uncommitted_code": false
  },
  "stores": [

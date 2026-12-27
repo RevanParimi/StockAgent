@@ -33,8 +33,9 @@ from types import SimpleNamespace
 import pandas as pd
 import pytest
 
-from backend.shared.schemas.portfolio import AdviceRecord, AppliedCorpAction
+from backend.shared.schemas.portfolio import AdviceRecord, AppliedCorpAction, WatchlistItem
 from core.config import settings
+from core.discovery import candidates as cands_mod
 from core.portfolio import autopilot as ap
 from core.portfolio import cases as C
 from core.portfolio import entry_basis as eb
@@ -49,6 +50,7 @@ from tests.unit.test_corp_actions_unread_fix075 import DOWN, _Nse, _Turns
 from tests.unit.test_deploy_idle_cash_sa049 import (D, _h, _idea, _outcomes, _pinned,  # noqa: F401
                                                     _pipeline_world, _prices, _run, _store)
 from tests.unit.test_plain_reasons_pr007 import buy, case, explained, holding, parts_text, rec
+from tests.unit.test_price_view_fix034 import COLUMNS, _list
 
 REAL = {name: getattr(eb, name) for name in ("listed_actions", "rows_of_unnamed")
         if hasattr(eb, name)}                # before conftest's stubs are applied
@@ -524,6 +526,103 @@ def test_a_switchs_buy_in_the_pipeline_is_judged_by_the_same_band(tmp_path, monk
     assert seen["asked"] == len(nse.asked) == 1
     assert [answer for _bands, answer in lands] == [False]
     assert lands[0][0] is seen["bands"]
+
+
+def test_a_switch_with_no_exit_record_still_reads_before_the_lock(tmp_path, monkeypatch):
+    """Idle cash off, and the exit record broke before it asked whether the switch lands: the run
+    reads NSE's list itself, before the portfolio's lock."""
+    import core.portfolio.pipeline as pipeline
+    from core.portfolio.store import PortfolioStore
+    monkeypatch.setattr(ap, "_today_ist", lambda: D)
+    monkeypatch.setattr(settings, "AUTOPILOT_DEPLOY_IDLE_CASH", False)
+    _pipeline_world(tmp_path, monkeypatch, [_h("AAA", 500, 100.0, "it_sector")], 950_000.0,
+                    [_newx()], {"AAA": 100.0, "NEWX": 500.0})
+    nse = _nse_lists(monkeypatch, _row("Bonus 1:1"))
+    monkeypatch.setattr(pipeline, "gated_decide", lambda *a, **k: (_switch_into(), []))
+
+    def broken(**k):
+        raise RuntimeError("no row today")
+    monkeypatch.setattr(xs, "shadow_row", broken)
+    asked_by_then, real = [], ap.execute_advice
+    monkeypatch.setattr(ap, "execute_advice", lambda *a, **k: (
+        asked_by_then.append(len(nse.asked)), real(*a, **k))[1])
+    pipeline.run_post_review_pipeline(D)
+    bought = [(t.symbol, t.price) for t in
+              PortfolioStore("u", str(tmp_path / "pf")).load_transactions() if t.side == "BUY"]
+    assert bought == [("NEWX", 500.0)] and asked_by_then == [1] and len(nse.asked) == 1
+
+
+def test_the_exit_record_asks_for_every_idea_of_the_run(tmp_path, monkeypatch):
+    """The exit record asks first, about the switch's own destination, dived on 6 Jul. The other
+    idea was dived on 29 Jun: NSE is asked once, from 29 Jun, and not again for idle cash."""
+    import core.portfolio.pipeline as pipeline
+    monkeypatch.setattr(ap, "_today_ist", lambda: D)
+    _pipeline_world(tmp_path, monkeypatch, [_h("AAA", 500, 100.0, "it_sector")], 950_000.0,
+                    [_newx(dived="2026-07-06"), _newx("OLDX")],
+                    {"AAA": 100.0, "NEWX": 1000.0, "OLDX": 1000.0})
+    asked, real_row = [], xs.shadow_row
+
+    def listed(first, on):
+        asked.append(first.isoformat())
+        return {}, first.isoformat(), ""
+    monkeypatch.setattr(eb, "listed_actions", listed)
+    monkeypatch.setattr(pipeline, "gated_decide", lambda *a, **k: (_switch_into(), []))
+    lands = []
+    monkeypatch.setattr(xs, "shadow_row", lambda **k: (
+        lands.append(k["switch_lands"]("NEWX")), real_row(**k))[1])
+    pipeline.run_post_review_pipeline(D)
+    assert lands == [True] and asked == [DIVED]
+
+
+# ---------------------------------------------------------------------------
+# A watchlist BUY: its band is made at every review, from the closes its analysis could read
+# (the cases of the fresh review, 27 Dec 2026)
+# ---------------------------------------------------------------------------
+
+def _watchlist(monkeypatch, ex, run_at, before, after):
+    for name, value in {"DISCOVERY_STALE_DAYS": 60, "DISCOVERY_REDIVE_AFTER_DAYS": 30,
+                        "DISCOVERY_MIN_CONVICTION": 0.55}.items():
+        monkeypatch.setattr(settings, name, value)
+    days = [d.date().isoformat() for d in pd.bdate_range(end=D.isoformat(), periods=40)]
+    raw = [before if d < ex else after for d in days]
+    rows = [{"symbol": "NEWX", "series": "EQ", "date": d, "prev_close": raw[i - 1] if i else c, "open": c,
+             "high": c * 1.01, "low": c * 0.99, "close": c, "volume": 1000.0, "traded_value_cr": 10.0,
+             "delivery_qty": 400.0, "delivery_pct": 40.0} for i, (d, c) in enumerate(zip(days, raw))]
+    record = {"ticker": "NEWX", "run_at": run_at, "final_score": 0.80, "verdict": "BUY",
+              "investment_thesis": "x", "report_json": json.dumps({"model_verdict": "BUY", "decision_gate": {
+                  "status": "actionable", "run_id": "r", "reasons": []}})}
+    item = WatchlistItem(symbol="NEWX", sector="pharma", added="2026-06-01", source="user")
+    idea, why = cands_mod.watchlist_idea(
+        item, D, lambda s, at: record, pd.DataFrame(rows, columns=COLUMNS), {"NEWX": LISTING["NEWX"]},
+        {"NEWX": "pharma"}, actions=_list(("NEWX", "Bonus 1:1", ex), fetched_on=D.isoformat()))
+    assert why == ""
+    return idea
+
+
+@pytest.mark.parametrize("ex, run_at, stored, bands", [
+    # analysed after the ex day: the price view halves the old closes, the band is not halved again
+    ("2026-07-08", "2026-07-10T18:00:00", (485.0, 510.0), (485.0, 510.0)),
+    # analysed before it: stored in the old rupees though the panel now ends in the new ones
+    ("2026-07-08", "2026-06-29T18:00:00", (970.0, 1020.0), (485.0, 510.0)),
+    # analysed on the morning of the day before it, from the close before that
+    ("2026-07-08", "2026-07-07T04:30:00", (970.0, 1020.0), (485.0, 510.0)),
+], ids=["analysed after", "analysed before", "analysed the day before"])
+def test_a_watchlist_buys_band_is_halved_once_wherever_its_analysis_lies(ex, run_at, stored, bands, monkeypatch):
+    idea = _watchlist(monkeypatch, ex, run_at, 1000.0, 500.0)
+    assert (idea.entry_low, idea.entry_high) == stored
+    _nse_lists(monkeypatch, _row("Bonus 1:1"))
+    band = eb.EntryBands(D)(idea)
+    assert (band.entry_low, band.entry_high, band.gap) == (*bands, "")
+
+
+def test_a_watchlist_analysis_on_the_ex_morning_is_not_guessed(monkeypatch):
+    """Analysed at 10:00 on the ex day, from the last close in the old rupees: unknown, refused."""
+    idea = _watchlist(monkeypatch, "2026-07-08", "2026-07-08T04:30:00", 1000.0, 500.0)      # stored in UTC: 10:00 IST
+    assert idea.entry_high == 1020.0
+    _nse_lists(monkeypatch, _row("Bonus 1:1"))
+    for close in (500.0, 1000.0):
+        ok, why = sizing.entry_check(close, eb.EntryBands(D)(idea))
+        assert not ok and "went ex on the dive day, 2026-07-08" in why
 
 
 # ---------------------------------------------------------------------------

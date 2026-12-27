@@ -24,17 +24,17 @@ float mcap, the pledge rows) that answered for no symbol reaching the
 per-symbol gates is recorded once, as `surveillance`, `float_mcap` or
 `promoter_pledge`, instead of `<source>:<SYMBOL>` for each.
 
-Promoter pledge: NSE's pledge data (services/data/fetchers/nse_disclosures.py)
-gives each company's promoter shares pledged as a % of the promoter holding,
-for the latest quarter filed. More than DISCOVERY_MAX_PLEDGE_PCT (25) rejects
-the symbol (`promoter_pledge_high`): a lender can sell pledged shares when the
-price falls. A symbol NSE has no pledge row for, more than one row for (the
-rows carry a company name, not a symbol, so which is which cannot be told),
-whose row is for a quarter that ended more than 200 days before the screen's
-latest session, or whose call failed, is kept and recorded as
-`promoter_pledge:<SYMBOL>`. A quarter's pattern is due within 21 days of its
-end, so the latest due quarter is at most about 112 days old; 200 days allows
-one late quarter more. With no NSE client, or the guard off
+Promoter pledge: more than DISCOVERY_MAX_PLEDGE_PCT (25) of the promoter
+holding pledged rejects the symbol (`promoter_pledge_high`): a lender can sell
+pledged shares when the price falls. The share comes from NSE's pledge table,
+else from the company's latest shareholding filing, else from the last read
+kept (core/discovery/pledges.py, FIX-093). A symbol none of them answers for,
+or only for a quarter that ended more than 200 days before the screen's latest
+session, is kept and recorded as `promoter_pledge:<SYMBOL>`. A quarter's
+pattern is due within 21 days of its end, so the latest due quarter is at most
+about 112 days old; 200 days allows one late quarter more. A table with no row
+for the whole shortlist is a failed read, recorded once as `pledge_table: ...`.
+When then no symbol could be judged at all, or with the guard off
 (`discovery.pledge_guard`), the one check `promoter_pledge` is recorded.
 Example: A2Z Infra's promoters had pledged 99.68% of their shares at 30 Sep
 2026, so it is rejected; Maruti's 0.00% passes. On 23 Oct 2026 a row for 31
@@ -43,12 +43,12 @@ Mar 2026 (206 days) is unknown, one for 30 Jun 2026 (115 days) is used.
 from __future__ import annotations
 
 import logging
-from datetime import date, timedelta
+from datetime import timedelta
 
 import pandas as pd
 
 from core.config import settings
-from core.events.disclosures import pledged_share_of_promoter
+from core.discovery.pledges import NOBODY_JUDGED, judge
 from services.data.fetchers.nse_disclosures import pledge_snapshots
 from services.data.fetchers.surveillance import float_mcap_cr, surveillance_list
 
@@ -100,14 +100,15 @@ def apply_guards(
     passed: list[str] = []
     rejected: dict[str, list[str]] = {}
     degraded: list[str] = []
-    pledges = pledge_snapshots(list(shortlist)) if settings.DISCOVERY_PLEDGE_GUARD else {}
-    if not pledges:
-        degraded.append("promoter_pledge")
-
     by_symbol = {s: g for s, g in window.groupby("symbol")} if not window.empty else {}
     session = pd.to_datetime(window["date"]).max().date() if not window.empty else None
-    oldest_quarter = ((session - timedelta(days=_PLEDGE_MAX_AGE_DAYS)).isoformat()
-                      if session else date.max.isoformat())
+    pledged, pledge_check = {}, NOBODY_JUDGED
+    if settings.DISCOVERY_PLEDGE_GUARD and session:
+        pledged, pledge_check = judge(
+            pledge_snapshots(list(shortlist)), list(shortlist),
+            (session - timedelta(days=_PLEDGE_MAX_AGE_DAYS)).isoformat())
+    if pledge_check:
+        degraded.append(pledge_check)
     surveillance = None
     if session and shortlist:
         surveillance, as_of = surveillance_list(session)
@@ -155,14 +156,11 @@ def apply_guards(
         elif fmcap < settings.DISCOVERY_FLOAT_MCAP_FLOOR_CR:
             gates.append("low_float_mcap")
 
-        if pledges:
-            rows = pledges.get(sym) or []
-            # NSE answers one row for a listed company and none for anything
-            # else; more than one cannot be told apart (rows carry no symbol).
-            pledged = pledged_share_of_promoter(rows) if len(rows) == 1 else None
-            if pledged is None or (pledged[1] or "") < oldest_quarter:
+        if pledge_check != NOBODY_JUDGED:
+            share = pledged.get(sym)
+            if share is None:
                 degraded.append(f"promoter_pledge:{sym}")
-            elif pledged[0] > settings.DISCOVERY_MAX_PLEDGE_PCT:
+            elif share > settings.DISCOVERY_MAX_PLEDGE_PCT:
                 gates.append("promoter_pledge_high")
 
         if gates:

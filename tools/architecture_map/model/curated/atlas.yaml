@@ -73,6 +73,7 @@ money:
     - {group: sell, part: M5.5, line: "Exit rule mode"}
     - {group: sell, part: M7.1, line: "typing"}
     - {group: sell, part: M7.1, line: "the date is when"}
+    - {group: sell, part: M7.1, line: "what may sell"}
     - {group: sell, part: M4.5, line: "RegimeDetector"}
     - {group: sell, part: M4.5, line: "Global stress"}
     - {group: sell, part: M4.5, line: "Sticky label"}

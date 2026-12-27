@@ -906,7 +906,8 @@ events:
   enabled: true                  # base.py fallback false; rollback = false (EVENTS_ENABLED)
   data_dir: "data/events"
   # The model that types filings and news; "" = llm.model_bulk (the rollback). A "high"
-  # plus "negative" reading of an NSE filing can sell a holding, so change it only with
+  # plus "negative" reading of an NSE filing can sell a holding when the filing's own words
+  # name a thing to sell on too (core/events/sale_kinds.py), so change it only with
   # scripts/role_bench.py on the labelled set. Bench of 15 Dec 2026 (MODEL-1), 153 labelled
   # items: agrees on 134, as 1017 does (the bulk tier on 108), and reads none of them as
   # "high negative" wrongly (1017 none, bulk 1).

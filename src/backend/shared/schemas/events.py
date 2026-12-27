@@ -23,6 +23,10 @@ Dates, never confused:
   `published_at`.
 
 `published_raw` keeps the source's own date string, so either can be checked.
+`text` is the text NSE printed beside its subject (`title`), as the model was
+shown it: the exit rule decides by those words whether an announcement may
+sell (core/events/sale_kinds.py). "" for news, for a disclosure and for an
+event stored before the feed kept it (FIX-092).
 A disclosure's `facts` keep its figures (values in rupees, shares, percentage
 points), so a reader can recompute what `what` says.
 """
@@ -63,6 +67,7 @@ class CompanyEvent(BaseModel):
     source_url: str | None = None
     announcement_id: str | None = None  # NSE's seq_id for an announcement
     title: str = ""                     # the item's title or NSE subject
+    text: str = ""                      # NSE's own text of an announcement; see the docstring
     publisher: str = ""                 # the news outlet; "" for NSE
     published_at: str | None = None     # ISO 8601, IST; see the module docstring
     published_raw: str = ""

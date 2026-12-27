@@ -474,12 +474,16 @@ def _analysis(path: Path, verdict: str, run_at: str, sym: str = "OWN",
         db.commit()
 
 
-def _filing(root: Path, n: int, what: str = "Profit fell 40%.", sym: str = "OWN") -> None:
-    """A bad NSE filing of Friday 10 July, the close before MON's."""
+def _filing(root: Path, n: int, what: str = "Somebody left.", sym: str = "OWN") -> None:
+    """A bad NSE filing of Friday 10 July, the close before MON's, whose own
+    words may sell (FIX-092): 1 the auditor left, 2 the managing director."""
     from backend.shared.schemas.events import CompanyEvent
     from core.events.store import EventStore
     EventStore(root).append_new(sym, [CompanyEvent(
         id=f"nse-{n}", symbol=sym, what=what, category="results", direction="negative",
+        title="Resignation", text="Resignation of " + {
+            1: "the Statutory Auditors of the Company",
+            2: "Mr. A B as Managing Director of the company"}[n],
         materiality="high", source="nse_announcement",
         published_at=f"2026-07-10T1{n}:00:00+05:30", fetched_at="2026-07-10T18:30:00+05:30")])
 

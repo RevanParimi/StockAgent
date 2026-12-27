@@ -287,7 +287,7 @@ def test_the_real_review_stamps_its_entry_and_its_revisions(tmp_path, monkeypatc
 def _event(published: str | None, n: int = 1, direction="negative", materiality="high",
            symbol=TICKER) -> CompanyEvent:
     return CompanyEvent(id=f"e{n}-{published}", symbol=symbol,
-                        what="Results: net loss against a profit a year ago",
+                        what="The managing director resigned after a net loss",
                         category="results", direction=direction, materiality=materiality,
                         source="nse_announcement", published_at=published,
                         fetched_at="2026-06-16T10:00:00+05:30")

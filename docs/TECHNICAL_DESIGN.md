@@ -2,7 +2,7 @@
 
 **Edition:** 2026-12-27 · **Audience:** engineers and teammates learning the product
 
-**Code inspected:** `49ec0f4d967381fc07568c3ade3cbefdd562c1b5`
+**Code inspected:** `b95da15ae130943c963ad5ffbfc002cd12d2be98`
 
 The revision moved on 15 Dec 2026 for FRESH-1: section 6's guest book, section
 9's row of its job and section 3's two data-table rows were checked against it.
@@ -1133,7 +1133,7 @@ trades, substantial acquisitions, promoter pledges and shareholding changes.
 Each event is typed, dated and cites the item it came from. Two jobs run it on
 trading days, at 08:15 and 18:30 IST
 (section 9). The evidence exit rule reads its high-materiality negative
-events (section 6): it sells on them with `advisor.exit_rule: evidence`, the
+events (section 6): it sells on those that may sell with `advisor.exit_rule: evidence`, the
 repository's setting, and with `shadow` only records what it would do. The
 investment case reads it to challenge a holding's pillars (section 6). The
 plain words of a sale by the case rule name the event that broke it (section
@@ -1176,9 +1176,12 @@ A run:
 
 The record (`src/backend/shared/schemas/events.py`) is `{id, symbol, what,
 category, direction, materiality, source, source_url, announcement_id,
-title, publisher, published_at, published_raw, occurred_from, occurred_to,
+title, text, publisher, published_at, published_raw, occurred_from, occurred_to,
 facts, fetched_at, classifier}`. `occurred_*` and `facts` are filled for a
-disclosure only, and its `classifier` is `rules`.
+disclosure only, and its `classifier` is `rules`. `text` is what NSE printed
+beside its subject (`title`), at most 600 characters, for an announcement or a
+board meeting only: the exit rule reads those words, not the model's sentence
+(section 6).
 **Planned:** the text reader emits the same record (SA-046).
 
 **Dates.** `published_at` comes from the source and never from the fetch:
@@ -1898,13 +1901,18 @@ included, is the same code under both
 - **The evidence rule (`case_broken`)** needs one of three things, as known at
   the review session's 15:30 close:
   1. a high-materiality negative company event about the stock (section 4),
-     from an NSE filing (an announcement or a board-meeting intimation) or from
-     a disclosure typed by fixed rules (an insider trade, a pledge, a
-     substantial acquisition, an ownership change). It counts for 5 closes,
+     from a disclosure typed by fixed rules (an insider trade, a pledge, a
+     substantial acquisition, an ownership change), or from an NSE filing (an
+     announcement or a board-meeting intimation) whose own words name a thing
+     to sell on (the table below). It counts for 5 closes,
      from the first close after it was published; a date without a time counts
      as published at that day's close. Results filed at 18:10 on Monday count
      from Tuesday's close to the next Monday's; filed at 14:10, from Monday's
-     to Friday's;
+     to Friday's. An event published at or after the close of the buy day is
+     kept while the rule waits (below), and then counts for 5 closes from the
+     first at which it may act: the auditor resigns on session 2 after the buy,
+     and the review of session 10 sells. 5 closes rather than one, so that a
+     missed review of session 10 does not lose it;
   2. the latest analysis in the score history with an actionable or degraded
      gate says SELL or STRONG SELL, run before the close, on a later IST day
      than the buy and at most 22 sessions before the review day. The daily
@@ -1924,16 +1932,46 @@ included, is the same code under both
   run on or before the buy day never count. A news article never sells on its
   own: it is a secondary report, and one mislabelled headline would sell a
   holding. A high-negative news event is recorded in the row as a watch item
-  instead, and the stops still protect the position. An NSE filing's direction
-  and materiality are the same model's reading (`events.model`, section 4); only the
-  disclosures are typed by fixed rules. A filing may sell because it is the
-  company's own primary disclosure, so a routine filing the model labels high
-  negative still sells, whether or not it contradicts a pillar of the
-  holding's investment case: a challenged pillar is recorded, and narrowing
-  the rule to the filings that contradict one waits for what the weekly
-  scorecard's "By exit reason" line shows for "case broken" (section 7). A
-  news event can mark a pillar challenged, never sell.
-  `scripts/role_bench.py` measures that reading on labelled items: a model
+  instead, and the stops still protect the position.
+
+  An NSE filing's direction and materiality are the same model's reading
+  (`events.model`, section 4), of a headline and a sentence that mostly give no
+  size. So that label is needed and is not enough: the filing's own words must
+  also name one of these ([sale_kinds.py](../core/events/sale_kinds.py)).
+
+  | The filing says | Not |
+  |---|---|
+  | the statutory auditor resigned or was removed | an internal, secretarial, cost or tax auditor |
+  | the managing director or chief executive resigned or was removed | a deputy, joint or division's one; one filed as senior management only; a retirement or a term that ended; a resignation taken back |
+  | the credit rating was cut | an outlook, a withdrawal, a revision with no direction |
+  | 2% of the company or more was sold, as for a Regulation 29 filing | a smaller sale; a stake the company sold in another; a transfer between promoters |
+  | the company missed a loan payment (NSE's own subject for it) | |
+  | its insolvency has begun: NSE's subject, and words such as "committee of creditors" | the subject alone, or a creditor's petition |
+
+  The same news about a subsidiary or another company does not sell, nor does a
+  question about a news item. Every other filing (an order, a penalty, bad
+  results) is a watch item, as a news article is: the next analysis reads it,
+  and its SELL sells. A sale's size is the percentage the filing gives, else
+  its number of shares over the company's share count from Yahoo, asked only
+  then. A size that cannot be known (no figure, no count, or a bonus or split
+  from 30 days before the filing on, which may not be in Yahoo's count) sells
+  nothing, and the row's `gaps` say so. One thing filed twice is one reason:
+  the later filing is a watch item. The words are NSE's (`text`); an event
+  stored before the feed kept them has only the model's sentence, which is
+  then read.
+
+  **Example.** 30 Nov 2026, MOTILALOFS: the model read "collectively sold an
+  aggregate of 12,29,600 Equity Shares of the Company", a gift to charity, as
+  high and negative. That is 0.20% of 60,35,39,748 shares: a watch item.
+  THYROCARE, 13 Aug: its promoter sold 1,57,69,696 shares, 9.9%: it may sell. Of the
+  23 high negative filings stored by 26 Dec 2026, 2 may sell and 21 are watched.
+
+  Whether a filing contradicts a pillar of the holding's investment case does
+  not matter here: a challenged pillar is recorded, and narrowing the rule to
+  the filings that contradict one waits for what the weekly scorecard's "By
+  exit reason" line shows for "case broken" (section 7). A news event can mark
+  a pillar challenged, never sell.
+  `scripts/role_bench.py` measures the model's reading on labelled items: a model
   that reads a routine filing as high and negative, or has more false readings
   of that kind than the model in use, cannot be chosen.
 

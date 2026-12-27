@@ -197,7 +197,7 @@ console archive it is the only one too: 10 lines on 30 Nov, 2 on 1 Dec, 1 so far
 - **DEBUG lines are never stored** (M2 deep dive, section 7). M5's: the shelf could not be read
   (`pipeline.py:254`), a candidate had no close (`:311`), a stock has no registry sector
   (`autopilot.py::_sector_of`), a day has no Nifty close for a deposit (`results.py:737`, `:749`), and a
-  grade that could not be read for a temporary reason (`exit_shadow.py:768`; the row itself says
+  grade that could not be read for a temporary reason (`exit_shadow.py:829`; the row itself says
   `ungraded`).
 - **The percent-dividend warning names neither the stock nor the ex-date** (`corp_actions.py:218-221`),
   so it cannot be tied to a holding (B-154).
@@ -263,8 +263,8 @@ environment variable (`cfg(..., env=)`: `ADVISOR_ENABLED`, `AUTOPILOT_ENABLED`, 
 |---|---|---|---|
 | `advisor.enabled` | true | true | off: the pipeline returns `disabled`, no advice, no trade (`pipeline.py:187`) |
 | `autopilot.enabled` | true | true | off: advice is written, nothing is executed (`autopilot.py::execute_advice`) |
-| `advisor.exit_rule` | `shadow` | **`evidence`** | which exit rule sells; an unknown word reads as `shadow` (`exit_shadow.py:140-149`) |
-| `advisor.min_hold_sessions` | 10 | 10 | `case_broken` waits this long after a buy; stops never wait |
+| `advisor.exit_rule` | `shadow` | **`evidence`** | which exit rule sells; an unknown word reads as `shadow` (`exit_shadow.py:146-155`) |
+| `advisor.min_hold_sessions` | 10 | 10 | `case_broken` waits this long after a buy, and bad news filed meanwhile is kept for it; stops never wait. Which NSE announcements may sell: `sale_kinds.py` (M7) |
 | `advisor.stop_atr_mult`, `stop_buckets` | 3.0; large 8 to 12, mid 12 to 18, small 15 to 22 | the same | the stop; **12.0% on every row until tonight** (section 1.3) |
 | `advisor.trim_profit_pct` | 25 | 25 | a TRIM needs this much profit, then a confidence fall of 0.05 against the same rows as issued, or a reversion prior of 0.20 (`advisor.py::decide`); it sells once until that reason has been away at a review (`Holding.trimmed_on`, FIX-073) |
 | `advisor.add_min_direction_accuracy` | 0.60 | 0.60 | an ADD needs 60% right directions in the last 7 reviews |

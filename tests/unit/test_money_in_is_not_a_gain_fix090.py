@@ -188,20 +188,46 @@ def test_money_that_cannot_be_valued_leaves_no_change_to_show(book):
     assert book.value(THU, {"ACME": 165.0})["day_change_pct"] == pytest.approx(1.3043)
 
 
+def test_a_purchase_arrives_once_also_when_a_later_day_has_no_close(book):
+    """1,000 ACME at ₹150 arrive on Tuesday. No close on Wednesday, so the book is stored at
+    their cost of ₹50 (₹10.5 L), and Thursday is measured against that, as the loss limit
+    measures it: 11.5 / 10.5. They did not arrive again, which would leave no figure."""
+    book.value(MON)
+    book.add(TUE, "ACME", 1000, 50.0)
+    book.value(TUE, {"ACME": 150.0})
+    assert book.value(WED)["at_cost"] == ["ACME"]
+    p = book.value(THU, {"ACME": 150.0})
+    assert p["day_change_pct"] == pytest.approx(9.5238)
+    days, unread = L.walk(book.store.load_value_history(), book.store.load_transactions(),
+                          R.stock_close_fn(), 10.0)
+    assert unread == [] and days[-1].fall == pytest.approx(0.0, abs=1e-9)
+    assert days[-2].fall == pytest.approx(1 / 11.5)
+
+
 def test_a_point_that_does_not_say_what_was_paid_in_gives_no_change(book):
-    book.store.append_value_point({"date": MON, "total_equity": 10 * LAKH})
+    """₹10 L paid in, the book at ₹10.5 L. Read as nothing paid in before, Tuesday's
+    ₹10 L would be new money and the day a fall of 95%."""
+    p = book.store.load()
+    p.cash_deployable += 0.5 * LAKH
+    book.store.save(p)
+    book.store.append_value_point({"date": MON, "total_equity": 10.5 * LAKH})
     assert book.value(TUE)["day_change_pct"] is None
     assert book.value(WED)["day_change_pct"] == 0.0
 
 
-def test_a_book_emptied_and_filled_again(book):
+@pytest.mark.parametrize("made", [0.0, 1000.0], ids=["prices level", "a gain the same day"])
+def test_a_book_emptied_and_filled_again(book, made):
     """All of it out is no loss; the ₹4 L that comes in next has nothing to be measured
-    against, and the day after has."""
+    against, whatever it made that day, and the day after has."""
     book.value(MON)
     book.withdraw(10 * LAKH)
     assert book.value(TUE)["day_change_pct"] == 0.0
     book.deposit(WED, 4 * LAKH)
-    assert book.value(WED)["day_change_pct"] is None
+    p = book.store.load()
+    p.cash_deployable += made
+    book.store.save(p)
+    p = book.value(WED)
+    assert (p["total_equity"], p["day_change_pct"]) == (4 * LAKH + made, None)
     assert book.value(THU)["day_change_pct"] == 0.0
 
 
@@ -364,8 +390,8 @@ def test_points_stored_before_keep_their_figures():
 
 
 def test_a_stock_sold_out_and_bought_again_is_another_position():
-    """200 of the 100 typed are sold; the 30 bought after that, and their own 1:1
-    (60 held), say nothing of the purchase that arrived."""
+    """200 of the 100 typed are sold; the 30 bought after that, and their own 3:1
+    (120 held), say nothing of the purchase that arrived."""
     rows = [_tx(JUNE, "ACME", "BUY", 100, 900.0, 100, source="manual", txn_id="old",
                 ts=f"{TUE}T05:30:00+00:00", cash_before=1e6, cash_after=1e6),
             _tx(TUE, "ACME", "SELL", 200, 500.0, 0, cash_before=1e6, cash_after=1.1e6),
@@ -374,11 +400,13 @@ def test_a_stock_sold_out_and_bought_again_is_another_position():
     now = Holding(symbol="ACME", sector="pharma", qty=30, avg_buy_price=500.0,
                   adj_avg_price=500.0, adj_qty=30, buy_date=TUE)
     [bonus] = corp_actions.action_record(
-        [{"subject": "Bonus 1:1", "exDate": "04-Feb-2026"}], "ACME").actions
+        [{"subject": "Bonus 3:1", "exDate": "04-Feb-2026"}], "ACME").actions
     corp_actions.apply_actions_to_holding(now, [bonus], date(2026, 2, 4))
-    assert now.adj_qty == 60.0
+    assert now.adj_qty == 120.0
     assert R.arrived_shares(rows, [now], before) == {"old": 200.0}
+    # A row the ledger holds twice is one row, wherever its repeat stands.
     assert R.arrived_shares(rows + rows[:1], [now], before) == {"old": 200.0}
+    assert R.arrived_shares(rows[:1] + rows, [now], before) == {"old": 200.0}
     # Once a valuation holds the arrival, no later one says it again.
     assert R.arrived_shares(rows, [now], before + [point(TUE, 1.0, 1.0)]) == {}
 

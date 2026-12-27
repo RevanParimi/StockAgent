@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "FIX-085",
-  "next_task": "FIX-085",
-  "next_phase": "NOW: FIX-085's fresh review, not by its builders: take in story/FIX-084 (d47f3c5b, accepted if a suite passes) first; pattern go084.sh. From 20:30 one full suite on the newest accepted commit of the chain, then merge (FIX-084-resume.md); by day the box is the paper's. Then 086, 087 in turn; 088 suite only. While a suite runs: no test, proof or second suite. Then 089, 090, 094, 091, 095, 024, 021, 026, 023, 022, SA-028. FIX-093 (merged) must be live by Sat 2 Jan 12:30. PAPER-3: look 28 Dec 07:30.",
+  "active_task": "FIX-086",
+  "next_task": "FIX-086",
+  "next_phase": "NOW: FIX-086's fresh review, not by its builders: take in story/FIX-085 (bb134a73, accepted if a suite passes) first; pattern fix085/rev/go085.sh. From 20:30 one full suite on the newest accepted commit of the chain, then merge (FIX-085-resume.md); by day the box is the paper's. Then 087; 088 suite only. While a suite runs: no test, proof or second suite. Then 089, 090, 094, 091, 095, 024, 021, 026, 023, 022, SA-028. FIX-093 (merged) must be live by Sat 2 Jan 12:30. PAPER-3: look 28 Dec 07:30.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-082-W1", "story": "FIX-082", "due_ist": "after the deploy carrying 1ab943da; first look Sun 31 Jan 2027, deadline Wed 31 Mar 2027", "status": "pending", "check": "Read-only: for the first holding of the main book with a high negative NSE filing published in its sessions 1 to 5 after the deploy, the filing's id is in event_ids or watch_event_ids of every exit_shadow.jsonl row from then to session 10; if it is in event_ids on session 10, that review, or the next one that could act, sells with case_broken. None by the deadline: close on the tests. Fail: a FIX card.", "trigger": "The first continue after 31 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-082-review.md (Production verification) and STATE/HANDOFF"},
@@ -6910,12 +6910,16 @@
       "priority": "P2",
       "scope": "planned",
       "status": "in_progress",
+      "waits_for_run": {
+        "done_file": "/home/coder/project/autopilot/runs/suite/bb134a73e91930e750eec741c20476fb0721ce5f.done",
+        "look_at": "2026-12-27 20:30"
+      },
       "origin": "B-314 finding 10; the owner's inbox, 25 Dec 2026 (autopilot 1225-1152-p1).",
       "depends_on": [],
       "review_lane": "decision path: position size; fresh-session review",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-085.md",
-      "review_receipt": null,
-      "reviewed_revision": null,
+      "review_receipt": "docs/planning/PI-2026-09/evidence/FIX-085-review.md",
+      "reviewed_revision": "bb134a73 (story/FIX-085)",
       "production_verification": {
         "status": "not_started",
         "evidence": null
@@ -7616,6 +7620,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-27", "event": "FIX-085's fresh review: accepted at bb134a73 if a full suite passes on a commit that holds it; four test cases added, B-372 widened; the suite waits for 20:30 with FIX-083 and FIX-084."},
     {"date": "2026-12-27", "event": "FIX-084's fresh review: accepted at d47f3c5b if a full suite passes on a commit that holds it; six test cases added, one sentence corrected, B-390; the suite waits for 20:30, the paper's planting has the box."},
     {"date": "2026-12-27", "event": "FIX-084: fresh review (autopilot 1227-0739-p2) reached the context budget before its verdict; read, nothing found that blocks; no check run; four leads and a ready script (go084.sh) in FIX-084-review.md."},
     {"date": "2026-12-27", "event": "FIX-083's fresh review: accepted at bca263f0 if a full suite passes on a commit that holds it; three test cases added, one sentence corrected; the suite waits for 20:30, the paper's planting has the box."},

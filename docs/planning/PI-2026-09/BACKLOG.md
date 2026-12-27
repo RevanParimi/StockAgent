@@ -636,6 +636,9 @@ not know, added with the sector left blank, is held as `generic`: its forecasts 
 and the sector cap does not count it with defence. A bought idea already asks the managed list first (`candidates.holding_sector`).
 Production: 0 of the 34 managed holdings differ, and nothing was ever added by hand. **Fix:** ask the managed list first in both routes.
 **Trigger:** the first `manual add` or `csv import` row in a ledger, or members adding holdings.
+Also, measured by FIX-085's fresh review (27 Dec 2026): both routes take a well-formed word that is not one of our 22 keys ("Banking" is held as `banking`, "IT" as `it`, "Auto" as `auto`), so the sector cap does not
+count the holding with `banking_bfsi`; only the watchdog's weekly `sector_keys` line says so. And a second row does not correct the sector of a stock already held. **Fix, in the same change:** refuse a word that is no
+configured key, as the managed list's add does, and name the keys in the error.
 
 **B-373 · low · portfolio · 25 Dec 2026 (FIX-086, by reading the code): a hand sale with no price at all is booked at the average cost.** When
 Yahoo and NSE both fail, or anything else in the price path does, `delete_holding` logs a warning and sells at cost. A stock bought at ₹800

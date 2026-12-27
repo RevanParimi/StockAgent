@@ -2,7 +2,7 @@
 
 **Edition:** 2026-12-27 · **Audience:** engineers and teammates learning the product
 
-**Code inspected:** `b95da15ae130943c963ad5ffbfc002cd12d2be98`
+**Code inspected:** `d3f0053d1c3dae8ba1c7a8b8eb417ef1b59688fd`
 
 The revision moved on 15 Dec 2026 for FRESH-1: section 6's guest book, section
 9's row of its job and section 3's two data-table rows were checked against it.

@@ -406,6 +406,7 @@
     "core/delivery/channels.py",
     "core/discovery/ipo_tracker.py",
     "core/discovery/shelf.py",
+    "core/events/disclosures.py",
     "core/events/store.py",
     "core/intelligence/rl/nse_calendar.py",
     "core/intelligence/rl/stores/prediction_store.py",
@@ -424,7 +425,7 @@
     "services/data/fetchers/macro.py",
     "src/backend/sectors/registry.py"
    ],
-   "lines": 1982,
+   "lines": 1983,
    "owner": "M9.1",
    "path": "core/delivery/brief.py"
   },
@@ -777,7 +778,7 @@
     "core/events/sources.py",
     "src/backend/shared/schemas/events.py"
    ],
-   "lines": 749,
+   "lines": 858,
    "owner": "M7.1",
    "path": "core/events/disclosures.py"
   },
@@ -823,11 +824,12 @@
   {
    "imports": [
     "core/config/settings/__init__.py",
+    "core/events/disclosures.py",
     "core/utils/atomic_io.py",
     "services/data/stores/record_archive.py",
     "src/backend/shared/schemas/events.py"
    ],
-   "lines": 194,
+   "lines": 202,
    "owner": "M7.1",
    "path": "core/events/store.py"
   },
@@ -1908,6 +1910,7 @@
     "core/config/settings/__init__.py",
     "core/discovery/candidates.py",
     "core/discovery/shelf.py",
+    "core/events/disclosures.py",
     "core/events/store.py",
     "core/intelligence/algorithms/indicators/fetcher.py",
     "core/intelligence/rl/nse_calendar.py",
@@ -1924,7 +1927,7 @@
     "src/backend/shared/schemas/cases.py",
     "src/backend/shared/schemas/events.py"
    ],
-   "lines": 1149,
+   "lines": 1150,
    "owner": "M5.5",
    "path": "core/portfolio/cases.py"
   },
@@ -2024,6 +2027,7 @@
     "core/config/settings/__init__.py",
     "core/discovery/candidates.py",
     "core/discovery/shelf.py",
+    "core/events/disclosures.py",
     "core/events/sale_kinds.py",
     "core/events/store.py",
     "core/intelligence/rl/nse_calendar.py",
@@ -2039,7 +2043,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 1414,
+   "lines": 1418,
    "owner": "M5.5",
    "path": "core/portfolio/exit_shadow.py"
   },
@@ -12563,7 +12567,7 @@
   ]
  },
  "stamp": {
-  "commit": "eabfea75417075fe4fb87181ace0428c95a516bc",
+  "commit": "3517b29b3f5272cc2c9910decaf920edda297e21",
   "uncommitted_code": false
  },
  "stores": [

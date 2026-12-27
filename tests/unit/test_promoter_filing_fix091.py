@@ -161,6 +161,7 @@ def test_what_the_family_sold_and_bought_is_added_up(tmp_path, rows):
     _row("Some Fund", bought=4, n=2, promoter="N"),                             # an outsider took them
     _row("Trust", bought=4, n=2, days="09-NOV-2026 to 09-NOV-2026"),            # another day
     _row("Trust", bought=4, n=2, days="01-JUN-2026 to 10-NOV-2026"),            # months of buying
+    _row("Trust", bought=4, n=2, days="10-NOV-2026 to 12-NOV-2026"),            # it ended on another day
     _row("Trust", bought=4, n=2, days=""),                                      # no day given
     _row("Trust", bought=4, n=2, mode="Preferential Allotment"),                # new shares, from the
     _row("Trust", bought=4, n=2, mode="Rights Issue"),                          # company itself
@@ -171,6 +172,21 @@ def test_what_the_family_sold_and_bought_is_added_up(tmp_path, rows):
 ])
 def test_a_sale_nothing_answers_still_sells(tmp_path, other):
     assert _review(tmp_path, FATHER, other)[1] == "EXIT"
+
+
+def test_two_filings_without_days_do_not_answer_each_other(tmp_path):
+    """Nothing says that the two were one transfer."""
+    rows = [_row("Ramesh Kumar", sold=4, n=1, days=""), _row("Kumar Family Trust", bought=4, n=2, days="")]
+    assert _review(tmp_path, *rows)[1] == "EXIT"
+
+
+def test_another_companys_purchase_answers_nothing_in_one_list():
+    """The store has a file for each stock, but the exit rule takes any list of events and a symbol."""
+    events = _typed(FATHER, _row("Kumar Family Trust", bought=4, n=2, symbol="BBB"))
+    assert {e.symbol: e.direction for e in dz.beside_other_promoters(events)} == {
+        "AAA": "negative", "BBB": "positive"}
+    assert [e.symbol for e in xs.recent_negative_events(events, "AAA", REVIEW)] == ["AAA"]
+    assert xs.recent_negative_events(_typed(FATHER, TRUST), "AAA", REVIEW) == []
 
 
 def test_one_purchase_answers_one_sale_not_two(tmp_path):

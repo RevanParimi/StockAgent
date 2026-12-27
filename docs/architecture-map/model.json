@@ -769,7 +769,7 @@
     "services/clients/llm_client.py",
     "src/backend/shared/schemas/events.py"
    ],
-   "lines": 205,
+   "lines": 213,
    "owner": "M7.1",
    "path": "core/events/classify.py"
   },
@@ -809,7 +809,7 @@
   },
   {
    "imports": [],
-   "lines": 321,
+   "lines": 366,
    "owner": "M7.1",
    "path": "core/events/sale_kinds.py"
   },
@@ -12567,7 +12567,7 @@
   ]
  },
  "stamp": {
-  "commit": "3517b29b3f5272cc2c9910decaf920edda297e21",
+  "commit": "8e7b2fde77c019bf9c0b80ee0343005f185da138",
   "uncommitted_code": false
  },
  "stores": [

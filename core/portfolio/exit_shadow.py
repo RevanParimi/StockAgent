@@ -101,6 +101,7 @@ from core.audit.rules import excess, is_correct, pct_change
 from core.config import settings
 from core.discovery.shelf import close_before_dive
 from core.events import sale_kinds
+from core.events.disclosures import beside_other_promoters
 from core.intelligence.rl.nse_calendar import (IST, session_close_at, trading_dates,
                                                trading_days_after, trading_days_ago)
 from core.portfolio.advisor import CASE_EVENT_SOURCES, ExitEvidence, case_broken_reasons
@@ -207,14 +208,17 @@ def recent_negative_events(events: Iterable, symbol: str, on: date,
     resigns on the 7th (session 2). It counts from that close to session 14,
     and the review of session 10 sells; with 5 closes alone it was gone after
     session 6. `sessions` closes and not one, so that a missed review of
-    session 10 does not lose it. Without `bought`, `sessions` closes only."""
+    session 10 does not lose it. Without `bought`, `sessions` closes only.
+
+    FIX-091: a promoter's sale is read beside the promoters' purchases of the
+    same days that were published before the close (`beside_other_promoters`)."""
     since = session_close_at(trading_days_ago(on, sessions))
     if bought is not None and on <= trading_days_after(
             bought, settings.ADVISOR_MIN_HOLD_SESSIONS + sessions - 1):
         since = min(since, session_close_at(bought))
     closed = session_close_at(on)
     out = []
-    for e in events:
+    for e in beside_other_promoters(events, closed):
         at = published_time(e)
         if e.symbol != symbol or at is None or not (since <= at < closed):
             continue

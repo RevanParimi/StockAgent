@@ -84,6 +84,7 @@ from backend.shared.schemas.cases import (
     PillarChallenge, WatchItem,
 )
 from backend.shared.schemas.events import CATEGORIES
+from core.events.disclosures import beside_other_promoters
 from core.intelligence.rl.nse_calendar import IST, session_close_at
 
 logger = logging.getLogger(__name__)
@@ -398,7 +399,7 @@ def build_bundle(symbol: str, as_of: datetime, *, records: Iterable[dict] = (),
                     f"{c.name}: {c.typical_timing}; {c.expected_effect}"))
     since = as_of.date().toordinal() - EVENT_LOOKBACK_DAYS
     kept = []
-    for e in events:
+    for e in beside_other_promoters(events, as_of):
         at = published_time(e)
         if (str(getattr(e, "symbol", "")).upper() != symbol or at is None or at >= as_of
                 or at.date().toordinal() < since or e.materiality not in CHALLENGING):
@@ -924,7 +925,7 @@ def review_pillars(store: CaseStore, holding, events: Iterable, on: date,
     as_of, closed = _parse_time(case.as_of), session_close_at(on)
     read = set(case.events_read)
     new = []
-    for e in events:
+    for e in beside_other_promoters(events, closed):
         at = published_time(e)
         if (str(getattr(e, "symbol", "")).upper() != symbol or at is None or e.id in read
                 or as_of is None or not (as_of <= at < closed)):

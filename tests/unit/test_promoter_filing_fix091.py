@@ -310,6 +310,14 @@ def test_a_named_side_without_figures_is_read_as_before(side, direction, action)
     assert (event.direction, event.materiality, event.facts["action"]) == (direction, "low", action)
 
 
+@pytest.mark.parametrize("side, direction, pct", [("Sale", "negative", 4.0), ("Acquisition", "positive", 1.0)])
+def test_a_row_that_names_its_side_is_that_side_whatever_else_it_holds(side, direction, pct):
+    """No row of the year does: only "Both" rows hold two sides."""
+    (event,) = _typed(_row("Ramesh Kumar", sold=4, bought=1, side=side))
+    assert (event.direction, event.facts["change_pct"]) == (direction, pct)
+    assert "acquired" not in event.facts and " and sold " not in event.what
+
+
 def test_a_transfer_marked_both_says_it_was_a_sale():
     """43 of the year's promoter transfers were filed so; their sentence said "acquired shares"."""
     (event,) = _typed(_row("Ramesh Kumar", sold=4, side="Both", mode="Inter-se transfer"))

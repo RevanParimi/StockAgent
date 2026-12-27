@@ -71,7 +71,7 @@ today it did not; no code changed):
 | **B-163** | A news search reaches the first 30 stocks in held, watched, shelf order, the same ones in both runs unless holdings changed. Since 1 Dec 18:30 that is the 30 holdings; watched and shelf stocks get no news. The 18 shelf-only stocks have 4 news events in all | no (news cannot sell; the brief and the API show less) |
 | **B-164** | A degraded or dead feed raises no alarm (a one-line hint in the brief aside): 18 `partial` runs in a row went unnoticed for 12 days; the exit rule cannot tell "no negative event" from "the feed did not run"; the run record counts events stored, not rows read, so "0 pledge events in 54 runs" cannot be told from a dead endpoint | latent (a silent gap in the evidence rule's input; a gap leans toward not selling) |
 | **B-165** | What is the 18:30 run for? It stored 624 of the 1,326 events, but on the scheduled path nothing reads the store between 18:30 and 08:15 except the API, and the 08:15 run would store the same items (two manual paths do read it, section 5); it costs 30 searches and about 14 model calls a trading day | no (cost and a choice) |
-| **B-166** | An unreadable shareholding quarter is cached as unread and never fetched again, so that quarter's FII, DII and fund figures are lost for good; 3 of 145 quarters today | latent (an ownership event can be high and negative, `disclosures.py:721-722`) |
+| **B-166** | An unreadable shareholding quarter is cached as unread and never fetched again, so that quarter's FII, DII and fund figures are lost for good; 3 of 145 quarters today | latent (an ownership event can be high and negative, `disclosures.py:830-831`) |
 | PR-012 (card) | As read on 2 Dec, the label that can sell had not been benched; the bench ran on 9 Dec and chose the model (section 7) | latent |
 
 Also measured and recorded below: no run has failed or hit the symbol cap; 0 `nse_failed` rows in 54
@@ -181,7 +181,7 @@ holds market facts; `store.py:1-22`).
 
 | Path | One row is | Written by | Read by | Size now **[M]** |
 |---|---|---|---|---|
-| `data/events/<SYMBOL>.jsonl` | one `CompanyEvent`, appended once per source item (`schemas/events.py:54-77`) | the feed (`store.py:86-106`), under `data/events/.lock` | the exit rule (`exit_shadow.py:467-515`), the case bundle and pillar review (`cases.py:398-410`, `:415-440`, `:899-950`; `pipeline.py:495-520`), the brief (`brief.py:840-930`), `GET /events/{symbol}`, `scripts/explain_trades.py:44-50` | 77 files, 1,326 lines, 0.86 MB |
+| `data/events/<SYMBOL>.jsonl` | one `CompanyEvent`, appended once per source item (`schemas/events.py:54-77`) | the feed (`store.py:86-106`), under `data/events/.lock` | each beside the other promoters' filings (`disclosures.py::beside_other_promoters`): the exit rule (`exit_shadow.py:467-515`), the case bundle and pillar review (`cases.py:398-410`, `:415-440`, `:899-950`; `pipeline.py:495-520`), the brief (`brief.py:840-930`), `GET /events/{symbol}`, `scripts/explain_trades.py:44-50` | 77 files, 1,326 lines, 0.86 MB |
 | `data/events/state.json` | `{queries: {day, used}, seen: {symbol: {item id: day}}}`: today's search count and the items the model called "not about this company" | the feed, at the end of a run (`store.py:136-148`) | the next run | 0.004 MB; 30 searches used today, 89 items on the list for 33 stocks |
 | `data/events/runs.jsonl` | one run's record, 45 keys (`feed.py:212-230`), appended at the end of a run | the feed (`store.py:178-182`) | the brief's "has the feed run since the last brief" (`brief.py:733-758`) | 54 lines, 0.087 MB |
 | `data/events/ownership/<SYMBOL>.json` | `{quarter end: {fii, dii, mf, read}}`, the newest 8 quarters | the feed (`store.py:164-176`) | the feed (a quarter's XBRL is fetched once) | 71 files, 0.011 MB; 2 or 3 quarters each, 3 of 145 unread |
@@ -423,7 +423,7 @@ Each is a BACKLOG entry (or an existing card), so it is not lost.
    the same day (FIX-031 changed it) **[M]**.
 5. **B-166 One bad answer loses a quarter for good.** A shareholding quarter whose XBRL did not parse is
    stored as `read: false` and never fetched again (`feed.py:502-525`, reproduced **[L]**); an ownership
-   event can be high and negative (`disclosures.py:721-722`). 3 of 145 quarters are unread **[M]**. Fix: leave
+   event can be high and negative (`disclosures.py:830-831`). 3 of 145 quarters are unread **[M]**. Fix: leave
    an unparsed quarter out of the cache so the next run asks again, with a count so it cannot loop on a
    bad document.
 6. **Not entries (known and held):** TATAMOTORS's identity (KT section 1, M2): it is not held; were it held,

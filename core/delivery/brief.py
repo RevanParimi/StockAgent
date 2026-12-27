@@ -854,6 +854,7 @@ def _your_stocks(store: PortfolioStore, on: date, recent: list[dict],
     Holdings with nothing new are counted ("quiet"). With the feed off,
     its store unreadable or no feed run since the previous brief, the
     section is unavailable and says why. Never raises."""
+    from core.events.disclosures import beside_other_promoters
     from core.events.store import valid_symbol
     since = _overnight_since(on, recent)
     counts = {"events": 0, "undated": 0, "ahead": 0, "stale": 0, "routine": 0,
@@ -899,7 +900,7 @@ def _your_stocks(store: PortfolioStore, on: date, recent: list[dict],
             try:
                 if not valid_symbol(symbol):
                     raise ValueError("not a stock symbol")
-                stored = events.load(symbol)
+                stored = beside_other_promoters(events.load(symbol))
             except Exception as exc:
                 logger.warning("[brief] %s: company events unreadable (non-fatal): %s",
                                symbol[:30], exc)

@@ -56,6 +56,22 @@ Example: a promoter moves 3.22% of the company to another promoter's firm: a
 neutral event. The same shares sold in the market are a high negative one,
 which can sell a holding (core/portfolio/advisor.py).
 
+**A row marked "Both" is read by the figures it holds** (`_sides`, FIX-091):
+NSE marks a filing with two sides so, mostly with one row for each side. A row
+that holds both is read by their difference.
+
+**A promoter's deal is read beside the other promoters'**
+(`beside_other_promoters`, FIX-091). Most transfers inside a family are filed
+as "Others", as a real exit is. What tells them apart is the other side's own
+filing, so a promoter's sale counts for what the company's promoters sold in
+all on the same days, their purchases taken off: nothing left is neutral, and
+the size is that of what is left. A purchase likewise. The other side may be
+filed later, and an event is stored once, so this is worked out each time the
+events are read; the file keeps each event as it was filed. Example: a father
+gives 4% to a family trust. His sale alone is high and negative; with the
+trust's purchase of 4% on the list both are neutral. Of the year's 270
+promoter sales of 2% or more by "Others" or in the market, 102 are answered so.
+
 **Pledge events (Reg 31).** A promoter creating a pledge (or another
 encumbrance) is negative, a lender invoking one negative and high, a release
 positive. Size is the event's share of the company: 2% or more high, 0.5% or
@@ -81,6 +97,7 @@ import re
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Iterable
 
 from backend.shared.schemas.events import CompanyEvent
 from core.events.sources import IST, is_ahead, normalize_url, nse_stamp
@@ -91,6 +108,8 @@ NSE_INSIDER, NSE_SAST, NSE_PLEDGE, NSE_SHAREHOLDING = (
 
 MPS_PROMOTER_CAP = 75.0         # listed companies keep at least 25% public
 _HIGH_INR, _MEDIUM_INR = 1e8, 1e7       # ₹10 crore, ₹1 crore
+# Shares bought from the company itself: no other holder sold them.
+_NEW_SHARES = ("preferential allotment", "rights issue", "public issue")
 _DAY_FORMATS = ("%Y-%m-%d", "%d-%b-%Y", "%d-%m-%Y")
 _STAMP_FORMATS = ("%d-%b-%Y %H:%M:%S", "%d-%b-%Y %H:%M")
 
@@ -444,6 +463,26 @@ def _is_inter_se(mode: str) -> bool:
     return re.sub(r"[\s-]+", "", mode.lower()).startswith("interse")
 
 
+def _sides(row: dict) -> dict[str, tuple[float | None, float | None]]:
+    """{"acquisition" and/or "sale": (% of the company, shares)}: the side
+    the row's label names, when the row holds its figures; else every side
+    whose figures it holds; else the side named. A row marked "Both" or
+    "Others" names none, so without a figure it has no side."""
+    figures = {"acquisition": (num(row.get("totAcqShare")), num(row.get("noOfShareAcq"))),
+               "sale": (num(row.get("totSaleShare")), num(row.get("noOfShareSale")))}
+    held = {side: f for side, f in figures.items() if any(f)}
+    label = _s(row, "acqSaleType").lower()
+    named = {side: f for side, f in figures.items() if label.startswith(side[:3])}
+    return {side: f for side, f in held.items() if side in named} or held or named
+
+
+def _deal_size(change: float | None, regulation: str) -> str:
+    size = abs(change or 0.0)
+    if size >= 2.0:
+        return "high"
+    return "medium" if size >= 1.0 or regulation.replace(" ", "").lower() == "reg29(1)" else "low"
+
+
 def sast_events(rows: list, code: str, symbol: str, now: datetime, fetched_at: str,
                 since) -> tuple[list[CompanyEvent], int, int]:
     """(deal events from Reg 29 rows filed on or after `since`, rows naming
@@ -463,9 +502,7 @@ def sast_events(rows: list, code: str, symbol: str, now: datetime, fetched_at: s
             if is_ahead(published, now):
                 ahead += 1
                 continue
-        sale = _s(row, "acqSaleType").lower().startswith("sale")
-        change = num(row.get("totSaleShare" if sale else "totAcqShare"))
-        count = num(row.get("noOfShareSale" if sale else "noOfShareAcq"))
+        sides = _sides(row)
         after = num(row.get("totAftShare"))
         acquirer = _s(row, "acquirerName") or "An acquirer"
         promoter = _s(row, "promoterType").upper() == "Y"
@@ -475,11 +512,26 @@ def sast_events(rows: list, code: str, symbol: str, now: datetime, fetched_at: s
         when = _s(row, "acquirerDate")
         parts = [p.strip() for p in re.split(r"\bto\b", when, flags=re.I)] if when else []
         first, last = (day(parts[0]) if parts else None), (day(parts[-1]) if parts else None)
-        verb = "sold" if sale else "acquired"
-        what = f"{acquirer}{' (promoter group)' if promoter else ''} {verb}"
-        what += f" {_pct(change)} of the company" if change is not None else " shares"
-        if count is not None:
-            what += f" ({shares(count)} shares)"
+        said, action, change, count = [], None, None, None
+        for side, (pct, number) in sides.items():
+            words = "sold" if side == "sale" else "acquired"
+            if pct is None:
+                words += " shares"
+            else:
+                words += f" {_pct(pct)}" + ("" if said else " of the company")
+            said.append(words + (f" ({shares(number)} shares)" if number is not None else ""))
+            action, change, count = side, pct, number
+        size = change
+        if len(sides) == 2:
+            # What is left of the two: 5% sold and 1% bought is a sale of 4%.
+            (bought_pct, bought), (sold_pct, sold) = (
+                [figure or 0.0 for figure in sides[side]] for side in ("acquisition", "sale"))
+            change, count = round(abs(bought_pct - sold_pct), 4), abs(bought - sold)
+            left = (bought - sold) or (bought_pct - sold_pct)
+            action = "acquisition" if left > 0 else "sale" if left < 0 else None
+            size = change if action else max(bought_pct, sold_pct)
+        what = f"{acquirer}{' (promoter group)' if promoter else ''} "
+        what += " and ".join(said) or "reported a change in its holding"
         if transfer:
             what += " by inter-se transfer"
         what += f" on {_days(first, last)}"
@@ -491,30 +543,87 @@ def sast_events(rows: list, code: str, symbol: str, now: datetime, fetched_at: s
             direction = "neutral"
             what += (" Shares moved inside one group of holders, so this is not read as "
                      "promoter buying or selling.")
-        elif promoter:
-            direction = "negative" if sale else "positive"
+        elif promoter and action:
+            direction = "negative" if action == "sale" else "positive"
         else:
             direction = "neutral"
-        size = abs(change) if change is not None else 0.0
-        if size >= 2.0:
-            materiality = "high"
-        elif size >= 1.0 or regulation.replace(" ", "").lower() == "reg29(1)":
-            materiality = "medium"
-        else:
-            materiality = "low"
+        facts = {"acquirer": acquirer, "promoter": promoter, "action": action, "mode": mode or None,
+                 "change_pct": change, "shares": count, "after_pct": after, "regulation": regulation}
+        if len(sides) == 2:
+            facts.update({"acquired": {"pct": bought_pct, "shares": bought},
+                          "sold": {"pct": sold_pct, "shares": sold}})
         app = _s(row, "application_no")
         events.append(CompanyEvent(
             id=f"nsesast:{app}" if app else f"nsesast:{_digest(code.upper(), raw, acquirer)}",
             symbol=symbol, what=what, category="deal", direction=direction,
-            materiality=materiality, source=NSE_SAST, source_url=normalize_url(_s(row, "attachement")),
+            materiality=_deal_size(size, regulation), source=NSE_SAST,
+            source_url=normalize_url(_s(row, "attachement")),
             announcement_id=app or None, title=f"Substantial acquisition disclosure ({regulation})",
             published_at=published.isoformat() if published else None, published_raw=raw,
-            occurred_from=first, occurred_to=last,
-            facts={"acquirer": acquirer, "promoter": promoter, "action": "sale" if sale else "acquisition",
-                   "mode": mode or None, "change_pct": change, "shares": count, "after_pct": after,
-                   "regulation": regulation},
+            occurred_from=first, occurred_to=last, facts=facts,
             fetched_at=fetched_at, classifier=CLASSIFIER))
     return events, foreign, ahead
+
+
+def _published_before(event: CompanyEvent, moment: datetime) -> bool:
+    try:
+        at = datetime.fromisoformat(event.published_at or "")
+    except ValueError:
+        return False
+    return (at if at.tzinfo else at.replace(tzinfo=IST)) < moment
+
+
+def beside_other_promoters(events: Iterable[CompanyEvent],
+                           before: datetime | None = None) -> list[CompanyEvent]:
+    """`events`, each promoter's deal (Reg 29) read beside what the same
+    company's promoters filed for the same days: a sale counts for what they
+    sold in all, their purchases taken off, and a purchase for what they
+    bought in all. Every other event as it is, in the same order.
+
+    `before`: only filings published before that moment answer one another
+    (a review reads what was known at its close). The days must be the same:
+    a purchase spread over months says nothing of a sale on one of its days.
+    New shares from the company answer no sale. A filing sent twice (the same
+    person, side and number of shares) counts once.
+
+    Examples: A gives 4% to his trust, which files its purchase: both are
+    neutral. A and B sell 4% each and the trust buys 4%: 4% left the family,
+    so both sales stay as filed. A sells 2.39% and B buys 2.36%: a sale of
+    0.03%, negative and low."""
+    events = list(events)
+    filed: dict[tuple, set] = {}            # (company, first day, last day) -> its promoters' deals
+    keys: list[tuple | None] = []
+    for e in events:
+        facts = e.facts if e.source == NSE_SAST else {}
+        key = None
+        if (facts.get("promoter") and facts.get("action") and facts.get("shares")
+                and e.occurred_from and e.occurred_to
+                and str(facts.get("mode") or "").lower() not in _NEW_SHARES
+                and (before is None or _published_before(e, before))):
+            key = (e.symbol, e.occurred_from, e.occurred_to)
+            who = re.sub(r"\W+", "", str(facts.get("acquirer")).lower())
+            filed.setdefault(key, set()).add((who, facts["action"], facts["shares"]))
+        keys.append(key)
+    return [_beside(e, filed[key]) if key else e for e, key in zip(events, keys)]
+
+
+def _beside(event: CompanyEvent, deals: set) -> CompanyEvent:
+    """One promoter's `event` against the promoters' `deals` of its days."""
+    sale, own = event.facts["action"] == "sale", event.facts["shares"]
+    same = sum(n for _, action, n in deals if action == event.facts["action"])
+    other = sum(n for _, action, n in deals if action != event.facts["action"])
+    left = same - other
+    if event.direction == "neutral" or not other or left >= own:
+        return event
+    done, undone, word = ("sold", "bought", "selling") if sale else ("bought", "sold", "buying")
+    what = f"{event.what} Promoters {undone} {shares(other)} shares on the same days, so "
+    if left <= 0:
+        return event.model_copy(update={
+            "direction": "neutral", "what": f"{what}this is not read as promoter {word}."})
+    change = (event.facts.get("change_pct") or 0.0) * left / own
+    return event.model_copy(update={
+        "materiality": _deal_size(round(change, 4), str(event.facts.get("regulation") or "")),
+        "what": f"{what}together they {done} {_pct(change)} of the company."})
 
 
 # ---------------------------------------------------------------------------

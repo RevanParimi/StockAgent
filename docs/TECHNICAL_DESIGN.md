@@ -1275,7 +1275,28 @@ A direction is claimed only where the data supports one:
 - A substantial acquisition or sale is positive or negative only for a
   promoter. A fund crossing 5% is neutral: the filing does not say why. A
   promoter's inter-se transfer (NSE's `acquisitionMode`) is neutral on both
-  sides: the shares stay inside the group.
+  sides: the shares stay inside the group. A row marked "Both" is read by the
+  figures it holds: NSE marks a filing with two sides so, mostly with one row
+  for each side. A row that holds both is read by their difference, and one
+  with no figure and no named side is neutral.
+- A promoter's deal is read beside what the company's other promoters filed for
+  the same days (`beside_other_promoters`). A sale counts for what they sold in
+  all, less what they bought: nothing left is neutral, and otherwise the size is
+  that of what is left. A purchase is read the same way. Most family transfers
+  need this, because they are filed as "Others", as a real exit is. In the year
+  to 25 Dec 2026 promoters filed 270 sales of 2% or more by "Others" or in the
+  market: 102 are neutral, 4 fall below 2% and 164 still count. Shares bought
+  from the company itself (a preferential allotment, a rights or public issue)
+  answer no sale, nor does an outsider's purchase, one of other days, or one
+  whose days were not given. The same person's filing of the same number of
+  shares counts once.
+- The other side may be filed later, and an event is stored once. So the file
+  keeps every event as it was filed, and each reader (the exit rule, the
+  investment case, the brief, `GET /events`) works the pair out when it reads.
+  The exit rule and the case count only filings published before their own
+  close. Of the 106 sales above that no longer sell, the other side was public at the first
+  close for 85. For the other 21 that review sells, as it must on what was
+  known; a holding it kept is safe from the next close on.
 - A pledge created or invoked is negative, a release positive and at most
   medium.
 - An ownership move is positive when every moved category rose, negative

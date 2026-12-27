@@ -16,6 +16,11 @@ read again) are first appended to
 data/archive/events/ownership/<SYMBOL>.dropped.jsonl; when that fails the
 file is not rewritten.
 
+An event is kept as it was filed. A promoter's deal is read beside the other
+promoters' filings of its days, which may come later (FIX-091,
+`disclosures.beside_other_promoters`): `read` does so, and a caller of `load`
+that acts on a direction does so itself, with its own close.
+
 Nothing here records who holds or watches a stock. Writes take one file lock
 (`.lock`); the feed is the only writer and the route only reads. A reader
 skips a line it cannot parse, such as a line still being written.
@@ -32,6 +37,7 @@ from filelock import FileLock
 
 from backend.shared.schemas.events import CompanyEvent
 from core.config import settings
+from core.events.disclosures import beside_other_promoters
 from core.utils.atomic_io import atomic_write_json
 from services.data.stores import record_archive
 
@@ -107,8 +113,10 @@ class EventStore:
 
     def read(self, symbol: str, since: date | None = None, limit: int = 100) -> list[CompanyEvent]:
         """Newest first. With `since`, only events published on or after that
-        IST day; an event without a publication time is never among them."""
-        events = self.load(symbol)
+        IST day; an event without a publication time is never among them. A
+        promoter's deal is read beside the other promoters' (FIX-091), also
+        one published before `since`."""
+        events = beside_other_promoters(self.load(symbol))
         if since is not None:
             day = since.isoformat()
             events = [e for e in events if e.published_day() and e.published_day() >= day]

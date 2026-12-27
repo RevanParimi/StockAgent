@@ -10,7 +10,7 @@
   },
   "active_task": "FIX-084",
   "next_task": "FIX-084",
-  "next_phase": "NOW: FIX-084's fresh review, not by its builders: take in story/FIX-083 (bca263f0, accepted if a suite passes) first; pattern go083.sh. From 20:30 one full suite on the newest accepted commit of the chain, then merge (FIX-083-resume.md); by day the box is the paper's. Then 085 to 087 in turn; 088 suite only. While a suite runs: no test, proof or second suite. Then 089, 090, 094, 091, 095, 024, 021, 026, 023, 022, SA-028. FIX-093 (merged) must be live by Sat 2 Jan 12:30. PAPER-3: look 28 Dec 07:30.",
+  "next_phase": "NOW: finish FIX-084's fresh review: read, no verdict, no check run (FIX-084-review.md; go084.sh takes in story/FIX-083, bca263f0), not by its builders. From 20:30 one full suite on the newest accepted commit of the chain, then merge (FIX-083-resume.md); by day the box is the paper's. Then 085 to 087 in turn; 088 suite only. While a suite runs: no test, proof or second suite. Then 089, 090, 094, 091, 095, 024, 021, 026, 023, 022, SA-028. FIX-093 (merged) must be live by Sat 2 Jan 12:30. PAPER-3: look 28 Dec 07:30.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-082-W1", "story": "FIX-082", "due_ist": "after the deploy carrying 1ab943da; first look Sun 31 Jan 2027, deadline Wed 31 Mar 2027", "status": "pending", "check": "Read-only: for the first holding of the main book with a high negative NSE filing published in its sessions 1 to 5 after the deploy, the filing's id is in event_ids or watch_event_ids of every exit_shadow.jsonl row from then to session 10; if it is in event_ids on session 10, that review, or the next one that could act, sells with case_broken. None by the deadline: close on the tests. Fail: a FIX card.", "trigger": "The first continue after 31 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-082-review.md (Production verification) and STATE/HANDOFF"},
@@ -6889,7 +6889,7 @@
       "depends_on": [],
       "review_lane": "decision path: what is bought; fresh-session review",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-084.md",
-      "review_receipt": null,
+      "review_receipt": "docs/planning/PI-2026-09/evidence/FIX-084-review.md",
       "reviewed_revision": null,
       "production_verification": {
         "status": "not_started",
@@ -7612,6 +7612,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-27", "event": "FIX-084: fresh review (autopilot 1227-0739-p2) reached the context budget before its verdict; read, nothing found that blocks; no check run; four leads and a ready script (go084.sh) in FIX-084-review.md."},
     {"date": "2026-12-27", "event": "FIX-083's fresh review: accepted at bca263f0 if a full suite passes on a commit that holds it; three test cases added, one sentence corrected; the suite waits for 20:30, the paper's planting has the box."},
     {"date": "2026-12-27", "event": "PAPER-3 looked at 07:29 IST: 26 of 60 survivors, 4 since 26 Dec 12:55; daytime suites give way to the planting; next look 28 Dec 07:30."},
     {"date": "2026-12-27", "event": "FIX-082 accepted: merged with FIX-092 as 1ab943da, whose full suite covers both. Watch FIX-082-W1."},

@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-27 (FIX-082 and FIX-092 merged; FIX-083 accepted, its suite from 20:30; next FIX-084's review)
+# Current handoff - 2026-12-27 (FIX-082 and FIX-092 merged; FIX-083 accepted, its suite from 20:30; next: finish FIX-084's review)
 
 ## Now
 
@@ -16,7 +16,7 @@
   name a reason, and bad news of a holding's first days is kept (B-387, B-388). Watches `FIX-073-W1` to `FIX-082-W1`, `FIX-092-W1`, `FIX-093-W1`.
 - **B-314's other money fixes, FIX-083 to 090, go first. All are built**, each on `story/<ID>`; resume files:
   [083](evidence/FIX-083-resume.md) (`40bc1892`, on 092; now `bca263f0`; [review](evidence/FIX-083-review.md): **accepted if a suite passes**, from 20:30; B-371, B-389),
-  [084](evidence/FIX-084-resume.md) (`72adcee1`, on 083; **next: its fresh review**, with `bca263f0` taken in),
+  [084](evidence/FIX-084-resume.md) (`72adcee1`, on 083; **next: finish its fresh review**, read, nothing run: [notes](evidence/FIX-084-review.md), `go084.sh`),
   [085](evidence/FIX-085-resume.md) (`40676850`, on 084; **the same** after 084's; B-372),
   [086](evidence/FIX-086-resume.md) (`077fa3bc`, on 085; **the same** after 085's; B-373),
   [087](evidence/FIX-087-resume.md) (`580d7737`, on 086; **the same** after 086's; B-374),

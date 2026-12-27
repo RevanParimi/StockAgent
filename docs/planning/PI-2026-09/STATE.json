@@ -7101,7 +7101,7 @@
       "points": 2,
       "priority": "P2",
       "scope": "planned",
-      "status": "todo",
+      "status": "in_progress",
       "origin": "B-369 and B-370 (FIX-081, 25 Dec 2026), medium on the decision path (autopilot 1226-1514-p8).",
       "depends_on": [],
       "review_lane": "decision path: what is sold; fresh-session review",

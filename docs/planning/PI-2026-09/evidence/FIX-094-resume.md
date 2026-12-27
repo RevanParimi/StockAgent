@@ -1,18 +1,14 @@
-# FIX-094 resume (autopilot 1227-1603-p18, 27 Dec 2026): the review's finding is fixed, the checks are left
+# FIX-094 resume (autopilot 1227-1641-p19, 27 Dec 2026): built, checked, waits for its second fresh review
 
-**State:** `story/FIX-094` at `bf3c3310` (holds `c4ccceed`, so FIX-083 to 090). Local, nothing uncommitted. In progress.
+**State:** `story/FIX-094` at `fe8ccd00` (holds `c4ccceed`, so FIX-083 to 090). Local, nothing uncommitted. Review required.
 
-**Done:** the review's finding 1. `a0118e07`: 24 more cases with an NSE that cuts a stock's own list at 20 rows. `d59ca0ad`: the fix, TECHNICAL_DESIGN, M5, guide 07-AK, the Atlas passage. `bf3c3310`: a count in a comment. Results: receipt, "After the first review".
+**Done:** the first review's finding, all checks but the full suite, the self-review (receipt, "The checks").
 
-**The change** (`corporate_action_list.py`, end: `_starts`, `_read_whole`, `known_rows_of(code, on, since)`; callers `corp_actions.rows_to_sell` and `_rows_since`): a list under 20 rows is whole; a cut one answers if it begins by the purchase; else NSE is asked with dates, and must name the newest rows too, or the sale is refused.
-Dates first was not possible: NSE then has no row of a fund (GOLDBEES's split).
+**Next:** a fresh review by a session that did not build it: `git diff c4ccceed..fe8ccd00`, REVIEW.md, the receipt's measurements as leads only. Builders: `1227-1436-p15`, `1456-p16`, `1603-p18`, `1641-p19`.
+- **Accepted before 20:30 IST:** run tonight's one suite on `fe8ccd00` instead of `c4ccceed`. It holds that commit, so a pass accepts FIX-083 to 090 as well ([steps](FIX-087-resume.md)); put the new `done_file` in their rows and this one's.
+- **Not by then:** the suite runs on `c4ccceed` as planned, and this story has its own later.
+- No test beside a suite or a push test. The planting pause is lifted; for tests of your own, `touch paper/experiment/planting.pause` first and remove it after.
 
-**Next, in order:**
-1. `touch paper/experiment/planting.pause` (in the project folder), on the story branch:
-   `LANES=3 bash analysis_data/checks/check_story.sh 094 c4ccceed tests/unit/test_old_purchase_date_fix094.py`, about 30 minutes, not while a suite or a push test runs; it commits the map and pages itself (`msg_c.txt` is ready). Remove the pause file after.
-   `mut.py` has 35 faults, 17 of them new and never run: one missed means a missing case. The 3D browser test may hit 900 s on a loaded box: `fix094/finish.sh` shows how it was run alone.
-2. Self-review `git diff c4ccceed..story/FIX-094`; the receipt's numbers; status `review_required`; then a fresh review by another session.
-
-**Tonight's suite is not this story's:** from 20:30 it runs on `c4ccceed` ([steps](FIX-087-resume.md)).
+**On the build box** (git-ignored, `analysis_data/fix094/`): `check3.log`, `mut.py` (34 faults), `rev/test_rr_fix094.py` (the first reviewer's cases), `s3/live.py` (asks NSE, read only).
 
 **Failing tests:** none known.

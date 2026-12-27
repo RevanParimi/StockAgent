@@ -2561,7 +2561,8 @@ per share. The raw quantity and buy price never change.
   nothing. In trading hours there is none, so a sale is refused from 09:00 to 15:30. After
   that NSE still answers with the day before's close until it lists the day, and more than
   1% from Yahoo's it wins (section 5's cross-check). An older close is therefore taken only
-  when the session's daily file (19:00 IST) is on disk and holds no trade of the stock.
+  when the session's daily file (19:00 IST) is on disk and holds no trade of the stock in an
+  equity series (a REIT or InvIT trades in another: BACKLOG B-391).
   **Example:** ₹1,000 on Thursday, ₹900 on Friday. A removal on Friday at 11:00 or 16:00
   booked ₹1,000; now it is refused, and from about 19:00 it books ₹900. A typed price is
   taken at any hour. With no price from either source a sale is still at cost.

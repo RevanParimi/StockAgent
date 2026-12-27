@@ -4,7 +4,7 @@
 `main` as of `25d155f3`. Local, not pushed, nothing uncommitted. **No suite was started:** the paper's planting has the box from 06:20 to 20:30.
 
 **Next, in order (these steps are for FIX-083 to 087 together, and 088 if its checks pass by then):**
-1. From 20:30 IST: `autopilot.sh suite start 4b745668` (FIX-088's commit: it holds `89086266` and its checks passed, 27 Dec 12:16). Put the printed `waits_for_run` in the row of the story whose commit it is, and take it out of
+1. From 20:30 IST: `autopilot.sh suite start fe9d75c9` (FIX-089's commit: it holds `89086266` and FIX-088's `4b745668`, and its checks passed, 27 Dec 12:42). Put the printed `waits_for_run` in the row of the story whose commit it is, and take it out of
    the others.
 2. A pass: `git merge --no-ff` that story's branch into `main`. If main's code moved since (`git diff --name-only <commit>...main -- ':(exclude,glob)docs/**' ':(exclude,glob)*.md'` lists a file), merge main into the branch, make the map
    and both pages again, and run a new suite instead.

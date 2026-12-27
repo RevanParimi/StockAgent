@@ -7,7 +7,8 @@
 Results: the receipt. Map model and pages not regenerated.
 
 **Next, when no suite runs, on the branch:**
-1. Merge `main` in. `tests/unit/test_money_in_is_not_a_gain_fix090.py` again.
+1. Merge `main` and `story/FIX-089` (`fe9d75c9`, FIX-083 to 089 in it) in. `tests/unit/test_money_in_is_not_a_gain_fix090.py` again.
+   If its fresh review accepts it before the suite starts, run the one suite on its commit instead ([steps](FIX-087-resume.md)).
 2. `python tools/architecture_map/model/generate.py`; `npm ci && npm run build` in `tools/architecture_map/atlas` and `viewer` (the
    design text changed); commit.
 3. Again, under `tests/unit/`: `test_portfolio_vs_nifty_sa051.py`, `test_loss_limit_pr028.py`, `test_equity_curve_labels.py`,

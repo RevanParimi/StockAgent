@@ -144,6 +144,13 @@ def test_the_companys_own_chief_executive_still_sells(who):
     assert _outcome(*_told(who, by="India Shelter Limited")) == "sells"
 
 
+def test_a_cessation_gives_no_reason_and_is_watched():
+    """NSE's list has many: a term that ended, a death, a move inside the group."""
+    title, text = "Cessation", ("Shalby Limited has informed the Exchange regarding Cessation of Mr. A B as "
+                                "Managing Director of the company")
+    assert _watched(title, text) == []
+
+
 # -- 2. A company whose name is longer than the filer's -------------------------------------------
 
 @pytest.mark.parametrize("title, text", [
@@ -318,8 +325,12 @@ def test_a_sale_is_still_a_sale_whatever_the_company_is_called(words):
 
 @pytest.mark.parametrize("when", [
     "On December 10, 2026", "On December 10,2026", "On 10th December 2026", "On 10-Dec-2026",
-    "On 10.12.2026", "On 10/12/2026", "In December 2026", "In 2026", "During FY 2025-2026", "In FY2026"])
-def test_a_year_is_not_the_number_of_shares(when):
+    "On 10.12.2026", "On 10/12/2026", "In December 2026", "In 2026", "During FY 2025-2026", "In FY2026",
+    # A law's year, and a number of two digits with a comma behind it.
+    "Under the SEBI (Prohibition of Insider Trading) Regulations, 2015", "Under the Companies Act, 2013,",
+    "Under the Employee Stock Option Plan 2021", "On December 10,", "In FY 2025-26,", "On 10-12-26,",
+    "Under Regulation 31,"])
+def test_a_date_or_a_laws_year_is_not_the_number_of_shares(when):
     (gap,) = _watched("Updates", f"{when} shares of the Company were sold by a promoter")
     assert "size is not known" in gap and "the filing gives no figure" in gap
 
@@ -329,6 +340,9 @@ def test_a_year_is_not_the_number_of_shares(when):
     ("A promoter sold 2026 shares of the Company", 2026),
     ("On December 10, 2026, 1,00,000 shares of the Company were sold by a promoter", 100_000),
     ("On December 10, 2026,1,00,000 shares of the Company were sold by a promoter", 100_000),
-    ("A promoter sold in the open market 2026 shares of the Company", 2026)])
+    ("A promoter sold in the open market 2026 shares of the Company", 2026),
+    ("On December 10, a promoter sold 500 shares of the Company", 500),
+    ("Under the Companies Act, 2013, a promoter sold 5,00,000, fully paid-up equity shares of the Company",
+     500_000)])
 def test_a_count_beside_a_date_is_still_the_count(text, count):
     assert sale_kinds.sale_kind("Updates", text) == sale_kinds.SaleKind("shares_sold", None, count)

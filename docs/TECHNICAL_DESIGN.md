@@ -1179,9 +1179,10 @@ category, direction, materiality, source, source_url, announcement_id,
 title, text, publisher, published_at, published_raw, occurred_from, occurred_to,
 facts, fetched_at, classifier}`. `occurred_*` and `facts` are filled for a
 disclosure only, and its `classifier` is `rules`. `text` is what NSE printed
-beside its subject (`title`), at most 600 characters, for an announcement or a
-board meeting only: the exit rule reads those words, not the model's sentence
-(section 6).
+beside its subject (`title`), for an announcement or a board meeting only: the
+exit rule reads those words, not the model's sentence (section 6). It is kept
+whole, up to 4,000 characters (the longest of 2026 had 3,963), and the model is
+shown the same text; of a news snippet the model is shown 600 characters.
 **Planned:** the text reader emits the same record (SA-046).
 
 **Dates.** `published_at` comes from the source and never from the fetch:
@@ -1964,20 +1965,23 @@ included, is the same code under both
   | The filing says | Not |
   |---|---|
   | the statutory auditor resigned or was removed | an internal, secretarial, cost or tax auditor |
-  | the managing director or chief executive resigned or was removed | a deputy, joint or division's one; one filed as senior management only; a retirement or a term that ended; a resignation taken back |
+  | the managing director or chief executive resigned or was removed | a deputy, joint, division's or region's one ("Chief Executive Officer Rest of the World"); one filed as senior management only; a retirement or a term that ended; a resignation taken back; "Cessation of ... Managing Director", which gives no reason |
   | the credit rating was cut | an outlook, a withdrawal, a revision with no direction |
   | 2% of the company or more was sold, as for a Regulation 29 filing | a smaller sale; a stake the company sold in another; a transfer between promoters |
   | the company missed a loan payment (NSE's own subject for it) | |
   | its insolvency has begun: NSE's subject, and words such as "committee of creditors" | the subject alone, or a creditor's petition |
 
   The same news about a subsidiary or another company does not sell, nor does a
-  question about a news item. Every other filing (an order, a penalty, bad
-  results) is a watch item, as a news article is: the next analysis reads it,
-  and its SELL sells. A sale's size is the percentage the filing gives, else
-  its number of shares over the company's share count from Yahoo, asked only
-  then. A size that cannot be known (no figure, no count, or a bonus or split
-  from 30 days before the filing on, which may not be in Yahoo's count) sells
-  nothing, and the row's `gaps` say so. One thing filed twice is one reason:
+  question about a news item. A company with a longer name is another company:
+  "Promoter Stake Sale in Pricol Autotech Limited", filed by Pricol, is not a sale
+  of Pricol. Every other filing (an order, a penalty, bad results) is a watch
+  item, as a news article is: the next analysis reads it, and its SELL sells. A
+  sale's size is the percentage the filing gives, else its number of shares over
+  the company's share count from Yahoo, asked only then; the year of a date or
+  of a law is no number of shares. A size that cannot be known (no figure, no
+  count, or a bonus or split from 30 days before the filing on, which may not be
+  in Yahoo's count) sells nothing, and the row's `gaps` say so. One thing filed
+  twice is one reason:
   the later filing is a watch item. The words are NSE's (`text`); an event
   stored before the feed kept them has only the model's sentence, which is
   then read.

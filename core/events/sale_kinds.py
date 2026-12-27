@@ -9,23 +9,24 @@ to sell on. `sale_kind` reads the words NSE printed and names one of:
 - `auditor`: the statutory auditor resigned or was removed; not an internal,
   secretarial, cost or tax auditor;
 - `chief`: the managing director or the chief executive resigned or was
-  removed; not a deputy, a joint or a division's one, not a retirement or the
-  end of a term, not a resignation taken back;
+  removed; not a deputy, a joint, a division's or a region's one, not a
+  retirement or the end of a term, not a resignation taken back, nor a
+  "cessation", which gives no reason;
 - `rating_cut`: the company's credit rating was lowered; not its outlook, a
   withdrawal, or a revision with no direction;
 - `shares_sold`: 2% of the company or more was sold, as for a Regulation 29
   filing (core/events/disclosures.py). The filing's own percentage, else its
-  count over the shares outstanding. A size that cannot be known is a gap
-  with its reason, never "small";
+  count over the shares outstanding (a year is no count). A size that cannot
+  be known is a gap with its reason, never "small";
 - `default`: NSE's subject for a missed loan payment;
 - `insolvency`: NSE's subject for insolvency, and words that say it has begun.
   The subject alone proves nothing: a petition gets it too, and Polycab, a
   healthy company, filed under it 7 times.
 
-The same news about a subsidiary or another company is none of these, nor is a
-question about a news item. Everything else, such as an order, a penalty or
-bad results, is watched as a news article is: the next analysis reads it, and
-its SELL sells.
+The same news about a subsidiary or another company, also one whose name only
+contains the filer's, is none of these, nor is a question about a news item.
+Everything else, such as an order, a penalty or bad results, is watched as a
+news article is: the next analysis reads it, and its SELL sells.
 
 **Example.** 30 Nov 2026, MOTILALOFS: "collectively sold an aggregate of
 12,29,600 Equity Shares of the Company" is 0.20% of 60,35,39,748 shares:
@@ -36,8 +37,9 @@ NSE's words are used, not the model's sentence about them: on 30 Nov NSE's
 text named no promoter, and the model's did. An event stored before the feed
 kept NSE's text has only the model's sentence, which is then read. The
 patterns were written against NSE's whole list of 1 Aug to 25 Dec 2026, 76,706
-filings, and corrected once on the three months before it, 52,341 more. Pure:
-the caller reads the share count (`needs_share_count`).
+filings, and corrected twice: on the three months before it, 52,341 more, and
+on all of 2026 to 25 Dec, 181,786 (FIX-095). Pure: the caller reads the share
+count (`needs_share_count`).
 """
 from __future__ import annotations
 
@@ -109,13 +111,16 @@ _SOLD = re.compile(
     r"\s+(?:limited|ltd)\b)|sell(?:s|ing)?|(?<!non[ -])dispos(?:ed|al|ing)|divest\w*|offload\w*)\b", _I)
 # From one promoter to another: the promoters keep the shares (FIX-081).
 _INTER_SE = re.compile(r"\binter[ -]?se\b", _I)
-_COUNT = re.compile(r"(\d[\d,]{2,})\s*(?:\([^)]{0,60}\)\s*)?(?:fully |paid[- ]?up |equity |ordinary )*"
+# Three digits or more: "On December 10, shares were sold" gives no count.
+_COUNT = re.compile(r"(\d[\d,]+\d),?\s*(?:\([^)]{0,60}\)\s*)?(?:fully |paid[- ]?up |equity |ordinary )*"
                     r"shares?\b", _I)
-# A year that is said as one, which is no count: "On December 10, 2026 shares were sold".
+# A year that is said as one, which is no count: "On December 10, 2026 shares were sold", "under
+# the Companies Act, 2013 shares were sold".
 _MONTH = (r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?"
           r"|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)")
 _YEAR = re.compile(rf"\b(?:{_MONTH}\b\.?[ ,'-]*(?:\d{{1,2}}(?:st|nd|rd|th)?[ ,-]+)?"
-                   r"|\d{1,2}[./-]\d{1,2}[./-]|(?:in|during|since|year|fy)\s*|(?=\d{4}\s*[-–/]\s*\d{4}))"
+                   r"|\d{1,2}[./-]\d{1,2}[./-]|(?:in|during|since|year|fy)\s*"
+                   r"|(?:regulations?|rules|act|scheme|plan)[ ,]+|(?=\d{4}\s*[-–/]\s*\d{4}))"
                    r"(?:19|20)\d\d(?:\s*[-–/]\s*(?:19|20)\d\d)?\b", _I)
 # A percentage of the company, never of the seller's own holding, nor a level before or after.
 _PERCENT = re.compile(

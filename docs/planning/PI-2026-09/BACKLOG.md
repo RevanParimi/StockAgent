@@ -766,3 +766,9 @@ test. **Trigger:** the first holding whose series is RR or IV.
 A row's key holds the first 40 characters of its words (`corp_actions.parse_action`). "Annual General Meeting / Final Dividend - Rs 5 Per Share" and the same at Rs 6 have one key, so 1,000 shares get ₹6,000 of ₹11,000 (₹5,000 before FIX-087), and
 the log says the ₹5 was credited already. No such day is in NSE's saved lists. **Fix:** the amount goes into the key of a new dividend, with a test that old keys are still known.
 **Trigger:** a held stock with two dividend rows on one ex-date whose first 40 characters are the same.
+
+**B-393 · low · portfolio · 27 Dec 2026 (FIX-090's self-review, measured in a test): the dividends an old purchase was paid before it was added read as a gain.**
+A holding added with an old buy date gets every dividend since then credited to cash at the next sync, and nothing counts that cash as money that came with it. 1,000 shares bought in June, ₹10 a share in August, added in
+February at ₹150 to a book of ₹10 L with no price moved: ₹10,000 of cash, "+1.00% today", and the book 0.87% ahead of a level Nifty for good. The longer ago the purchase, the more it is. It was so before FIX-090 too, and the loss limit (off)
+reads the same flows. The profit against cost is right: the owner of the shares did get the dividends. Production: no holding was ever added by hand. **Fix:** `results.capital_flows` adds to an arrival the `DIV` rows booked after it with an
+ex-date before the day it was added, for its own shares; with B-376, which has the same trigger. **Trigger:** the first `manual add` or `csv import` row in a ledger.

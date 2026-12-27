@@ -1,40 +1,54 @@
-# FIX-090: fresh-session review (notes; **no verdict yet**)
+# FIX-090: fresh-session review
 
-Lane: decision path. Autopilot `1227-1332-p13` (Opus 5.6 at xhigh, 27 Dec 2026, not a builder) read the change and its callers and stopped at its
-context budget. **Nothing was run.** The next reviewer reads the whole diff and runs the checks itself; what follows is only leads.
+**Verdict: accepted at `c4ccceed` (`story/FIX-090`), on one condition: the full suite passes on a commit that holds it**. No suite was started: by day the box is the paper's. Two fresh sessions, neither a builder (Opus 5.6 at xhigh, 27 Dec 2026):
+autopilot `1227-1332-p13` read the change and its callers and stopped at its context budget with nothing run; `1227-1337-p14` read the whole diff and its callers again, ran the checks and gives the verdict. Lane: decision path (the loss limit,
+off today, stops new positions by these figures).
 
 ## Input
 
-`git diff fe9d75c9..853d4d63`, 14 files (sha256 `d34ae53c3b0002e4`, first 16; `core src tests` alone `c80711a2b3d07474`). Five product files: `results.py`, `autopilot.py`, `loss_limit.py`,
-`corp_actions.py`, `schemas/portfolio.py`. No commit was added to the story by this session.
+`git diff fe9d75c9..853d4d63` (sha256 `d34ae53c3b0002e4`, first 16; `core src tests` alone `c80711a2b3d07474`), 14 files, five of them product files. `story/FIX-089` (`fe9d75c9`, with FIX-083 to 088 and `main`) is in it, and `main` has no newer code.
+Added by the review: four test cases (`8e948c04`), then the map and both pages made again (`c4ccceed`). No product code changed.
 
-## Read, and what it showed (by reading only)
+## Contract, and what was traced
 
-- **Times:** the ledger row's `ts` (Add holding, CSV import) and `applied_at` (daily sync, hand sale) are all taken inside the user's lock, in microseconds. A purchase merged with a bonus already in has the later time, so it is not multiplied again.
-- **Same rule as the sync:** `x.ex_date > bought` is `Holding.multiply`'s rule for a lot (FIX-077).
-- **The run's order:** sync, trades, closes of late arrivals, then the value point from a fresh load under the lock. `for_run` also reads a fresh book and ledger under the lock.
-- **Readers of `capital_flows`** (`/performance`, the period view, the record page, the scorecard, the loss limit) all pass the stored points whole, so `arrived` reaches them. Retention keeps every point where `capital_in` changed.
-- **`day_change_pct`** has one reader, the Portfolio screen, and it shows no badge for null. Value points are built in two places, and both say `arrived`.
-- **A stock renamed between its add and its first valuation:** the names differ, no close is found, so no figure is shown. Not a wrong one.
-- **B-376 (1) is as described:** a stock added while the run is under way is valued before the sync has read its bonus.
+- **The rule:** what arrived since the last valuation (deposits, withdrawals, holdings added without cash at the day's close and at the shares they are by then) is no gain. One arithmetic, `results.capital_flows`, gives it to the day's change, "You vs
+  the Nifty", the period view, the record page, the weekly scorecard and the loss limit.
+- **From the add to the screen,** through the real 16:30 run (sync, executor, valuation): ₹9 L of cash and 1,000 shares at ₹100; 100 shares of June with a 1:1 bonus since are added, ₹1 L at the close of ₹500; the 1,000 close at ₹110. The point
+  and `/portfolio/performance` say +1.00% for the day; the same page and the week's scorecard row say 0.91% since the start against a level Nifty. The same when that run sells the added stock.
+  The record page was read, not run: it takes the same flows from the same stored points.
+- **Whose shares a bonus reaches:** `ex_date > buy date` is `Holding.multiply`'s own rule. The ledger row's time and `applied_at` are both taken under the user's lock, so a purchase merged with a bonus already in has the later time and is not multiplied
+  again. A bonus applied before this deploys has no time and is read as already in: right, for the merge multiplied the new shares by it.
+- **Sold by hand the day it arrives:** the sale books the bonus first, 200 shares; ₹1 L in, nothing made. The run asks no close for a stock no longer held, so that day shows no "% today" (before: a wrong one).
+- **Real charges on:** an added holding costs its own purchase charges that day and nothing more, as SA-048 set it.
+- **A day with no valuation, a second run of one day, a renamed stock:** the next valuation holds the purchase; nothing is written twice; no figure where it cannot be told.
+- **40 random histories of the reviewer's own,** each purchase followed by itself: ratios 1:1, 1:3, 3:2, 1:10 and 10 to 5, up to four actions on a stock, buy days before, on and after ex-dates, merges, trims, days left out. What arrived is right to
+  6 paise and the day's change to 0.0002 points.
 
-No fault was found in the code so far.
+## On the copied production books (a script that only reads)
 
-## Leads not settled
+Both copies (1 and 22 Dec; 95 and 109 valuations, 88 and 137 ledger rows): every stored day's change is the same by the new arithmetic, but the one day a deposit came in, which it now reads as under 5%. No holding in them arrived without cash, and
+none has had a bonus or a split. Stored points are not rewritten.
 
-| Kind | Lead |
-|---|---|
-| Test | No case has a bonus applied **before** `applied_at` existed (`""`), then a purchase merged in. It is the state of every bonus already applied when this deploys. The code reads right (not multiplied again); a fault that treats `""` as "after" would probably pass the story's file |
-| Test | No ratio that leaves a fraction (1:3 on 100 is 133.33). A fault that rounds `arrived` to whole shares would probably pass |
-| Test | `total - came > 0` against `>= 0`: a book that is worth exactly what arrived would read -100% |
-| Low | `record_value_point` read one line of the history; it now reads all of it and the whole ledger. Anything that raises there costs the day's valuation (the pipeline catches it and counts `value_point`). The only input found that would: a history line that is JSON but not an object |
-| Check | With real charges an added holding shows its purchase charges as a small fall that day (SA-048 puts them in `capital_in`). The story's tests set no charges: work one by hand |
+## Findings
 
-## Still to do
+| Severity | Finding | Disposition |
+|---|---|---|
+| Test | Seven of 17 extra planted faults were missed by the story's own file. Five were gaps: a bonus with no time counted as later, whole shares only, two decimals, only one of two actions counted, a book worth exactly what arrived read as -100%. None is in the code | Four cases added; all five are caught now. The sixth changes no answer (only the point that first holds a purchase is read); the seventh is older code, tested in `test_equity_curve_labels.py` |
+| Low | A stock added and sold by hand on one day leaves that day without "% today": the run asks no close for it. The comparison and the limit's later readings have the close | None: no figure is better than a wrong one, and it lasts a day |
+| Low | `record_value_point` now reads the whole history and ledger, so a history line that is JSON but no object would cost the day's valuation (counted as `value_point`). One function writes that file, and writes objects | None |
+| Low | The two old-purchase cases of B-376 and the past dividends of B-393 are as described: a gain that is none, up to the bonus or the dividends | [BACKLOG](../BACKLOG.md) B-376, B-393; both wait for the first hand add or import |
 
-1. Hold the planting (`echo x > /home/coder/project/paper/experiment/planting.pause`, taken out at the end) and wait for the lock.
-2. The reviewer's own cases, in `analysis_data/fix090/rev/` (not made yet; FIX-087's `rev/` is a pattern): one old purchase with a bonus through the real `run_post_review_pipeline` to `/portfolio/performance`, `/portfolio/record` and
-   the scorecard; the hand sale of an arrival the same day; a CSV with two purchases of one stock, before and after its bonus; the leads above; the copied production books replayed (only a deposit's day may differ from the old figure).
-3. The planted faults above, beside the builder's 19 (`analysis_data/fix090/mut.py`). Any the story's file misses gets a case.
-4. The project's checks once: `bash analysis_data/checks/check_story.sh 090 fe9d75c9 tests/unit/test_money_in_is_not_a_gain_fix090.py` in the background, own session in `msg_c.txt`.
-5. The verdict here, then the records.
+## Commands and results, 27 Dec 2026, planting paused throughout
+
+- `rev/run1.sh`, `run3.sh`: the reviewer's own 52 cases pass (two failed at first, by mistakes in the test itself); `rev/run2.sh`: the 17 faults on the story's file as built (10 caught); `rev/replay.py`: the copied books.
+- `check_story.sh 090 fe9d75c9` on `8e948c04`, map and pages committed as `c4ccceed`: the story's file (55) passes; all 24 planted faults caught (the builder's 19 and these five); 106 test files, 4,244 tests, the map's four browser runs among them; 148 page tests; the eight guards; proof ("FIX-090: fails without the fix, passes with it", 0 not proven).
+- **Not run:** the full suite, and no browser look at the Portfolio screen (its code did not change, and it hides an empty figure). Nothing was read in production.
+
+## Acceptance
+
+The card's two points are met: a deposit with no price move says 0%, and the 100 shares of June are ₹1,00,000 of money in. Its care is met: stored points keep their figures (a point without `arrived` is read at the shares typed). The builder saw the first
+cases fail on the old code, and `proof` shows it again.
+
+## Production verification
+
+Pending, once merged and deployed: watch `FIX-090-W1` (`rev/acc090.py` writes the records). No holding was ever added by hand, so the first deposit is what shows it; until then the plain days show that every valuation is still written.

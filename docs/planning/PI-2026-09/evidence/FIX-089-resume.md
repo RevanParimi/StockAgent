@@ -5,8 +5,8 @@
 whole (nothing to change). Not pushed, nothing uncommitted. **No full suite was started:** the paper's planting has the box until 20:30.
 
 **Next, in order:**
-1. From 20:30 IST: `autopilot.sh suite start fe9d75c9` ([steps](FIX-087-resume.md)).
-2. On a pass: merge `story/FIX-089` into main, records for 083 to 088 by those steps; accept this story (light: "accepted without a
+1. From 20:30 IST: `autopilot.sh suite start c4ccceed`, FIX-090's commit, which holds `fe9d75c9` ([steps](FIX-087-resume.md)).
+2. On a pass: merge `story/FIX-090` into main, records for 083 to 088 by those steps; accept this story (light: "accepted without a
    fresh-session review"), a watch for the receipt's production check (`check_watches.py`), delete this file.
 
 **Failing tests:** none.

@@ -32,7 +32,8 @@ earlier day: a year without a row counts as a failed read, and one holding
 bought in 1992, or in the year 205 by a slip of the keys, failed every read.
 And a stock's own list, asked without dates, stops at its 20 newest rows: TCS's
 begins in May 2022 and names no bonus of 2018. Asked with dates it is whole for
-a company (37 of 37, 90 rows for TCS) and has no row of a fund's (27 Dec 2026).
+a company (20 of 20 against the market's list, 90 rows for TCS) and has no row
+of a fund's (27 Dec 2026).
 
 The cache is {DISCOVERY_DATA_DIR}/corporate_actions.json:
 {"fetched_at": UTC ISO time, "fetched_on": IST date, "from": first ex-date

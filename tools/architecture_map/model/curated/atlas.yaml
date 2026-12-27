@@ -62,6 +62,7 @@ money:
     - {group: buy, part: M6.4, line: "buy_candidates("}
     - {group: sell, part: M5.1, line: "run_post_review_pipeline("}
     - {group: sell, part: M5.2, line: "identity changed or unresolved"}
+    - {group: sell, part: M5.2, line: "nobody could say whether"}
     - {group: sell, part: M5.2, line: "EXIT if any trigger fires"}
     - {group: sell, part: M5.2, line: "else TRIM if"}
     - {group: sell, part: M5.2, line: "else ADD if all of"}
@@ -72,6 +73,7 @@ money:
     - {group: sell, part: M5.5, line: "Exit rule mode"}
     - {group: sell, part: M7.1, line: "typing"}
     - {group: sell, part: M7.1, line: "the date is when"}
+    - {group: sell, part: M7.1, line: "what may sell"}
     - {group: sell, part: M4.5, line: "RegimeDetector"}
     - {group: sell, part: M4.5, line: "Global stress"}
     - {group: sell, part: M4.5, line: "Sticky label"}
@@ -93,6 +95,7 @@ money:
     - {group: size, part: M5.4, line: "Costs:"}
     - {group: books, part: M2.1, line: "the two closes"}
     - {group: books, part: M2.1, line: "The portfolio's session close"}
+    - {group: books, part: M2.1, line: "Session D's close stays in D's own shares"}
     - {group: books, part: M2.3, line: "Is TICKER on date D"}
     - {group: books, part: M2.3, line: "What UNRESOLVED stops"}
     - {group: books, part: M2.3, line: "Prices that came from a different symbol"}
@@ -140,7 +143,7 @@ money:
     - {part: M2.1, line: "which symbol?", why: the registry's rules are Identity's (M2.3)}
     - {part: M2.1, line: "yfinance close + NSE official close", why: says where the two closes come from; which one stands is the next line}
     - {part: M2.1, line: "three readers", why: names the readers of the close}
-    - {part: M2.1, line: "Prices for every NSE stock", under: 6, why: how the end-of-day files arrive; the screen that reads them is a rule (M6.2)}
+    - {part: M2.1, line: "Prices for every NSE stock", under: 7, why: how the end-of-day files arrive; the screen that reads them is a rule (M6.2), and so is the holding sync (M5.6)}
     - {part: M2.3, line: "The user typed a name", under: 5, why: reading a typed name; the buy doors check that an analysis is of its symbol (M5.3, M6.4)}
     - {part: M4.2, line: "Step 0   regime", why: the regime's own rules are M4.5's}
     - {part: M4.2, line: "Step 6   lessons", why: files lessons; whether one moves a score is learning_mode's rule (M4.3)}
@@ -188,7 +191,7 @@ money:
     M10.1: {lines: 16, why: "lists the routes; who may call them is M10.2's rule"}
     M10.3: {lines: 10, why: "draws the screens; the server decides what each account gets (M10.2)"}
     M11.3: {lines: 2, why: "sends the results M5.7 builds; reads decisions, changes none"}
-    M11.4: {lines: 10, why: "records what other rules would have done; the one record a buy reads (an old idea's model verdict) is the buy door's rule (M6.4)"}
+    M11.4: {lines: 11, why: "records what other rules would have done; the one record a buy reads (an old idea's model verdict) is the buy door's rule (M6.4)"}
     M12.1: {lines: 15, why: "watches the system and tells the owner"}
     M12.2: {lines: 4, why: "keeps the error backlog"}
     M12.3: {lines: 18, why: "warns about providers, failures, a lost job worker, jobs not run and jobs gone silent"}

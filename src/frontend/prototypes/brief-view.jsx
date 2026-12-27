@@ -128,6 +128,8 @@ function BriefView({ data, onNav }) {
   const lockin = d.lockin_flags || [];
   const regime = d.regime;
   const pnl = (p && typeof p.total_pnl_pct === 'number') ? p.total_pnl_pct : null;
+  // FIX-088: "equity" is the whole book; anything else counted the open holdings only.
+  const wholeBook = !!p && p.basis === 'equity';
 
   return (
     <div>
@@ -148,7 +150,7 @@ function BriefView({ data, onNav }) {
                 <div style={{ font: '800 19px/1 Inter, sans-serif', color: 'var(--ink-1)' }}>
                   {bvINR(p.portfolio_value)}
                 </div>
-                <div style={BV_WHY}>portfolio</div>
+                <div style={BV_WHY}>{wholeBook ? 'portfolio' : 'open holdings'}</div>
               </div>
               {pnl !== null ? (
                 <div>
@@ -156,7 +158,7 @@ function BriefView({ data, onNav }) {
                     color: pnl >= 0 ? '#15803d' : '#b91c1c' }}>
                     {pnl >= 0 ? '▲' : '▼'} {Math.abs(pnl).toFixed(1)}%
                   </div>
-                  <div style={BV_WHY}>since inception</div>
+                  <div style={BV_WHY}>{wholeBook ? 'since inception' : 'on their cost'}</div>
                 </div>
               ) : null}
             </div>

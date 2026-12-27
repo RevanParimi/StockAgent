@@ -31,7 +31,7 @@ stored: it is worked out from the value history each time.
 start again.
 
 **What it never does:** sell, or refuse a sale. A switch's purchase, a top-up and
-cash parked in the index go on, as the first two do on a MACRO_CRISIS day.
+cash parked in the index go on; a MACRO_CRISIS day stops all three.
 """
 from __future__ import annotations
 

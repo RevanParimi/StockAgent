@@ -67,3 +67,9 @@ Read-only: the first Saturday 12:30 run after the deploy (26 Dec, or 2 Jan). Pas
 newest screen's `dark_signals` and nothing is told; or it is dark, the job is `partial`, its note names it and exactly one
 notice names it that day. Also: the first 06:30 run after the deploy told the 18 Dec screen once. Anything else: a FIX card.
 `production_verification`: pending deployment.
+
+## Production
+
+**`FIX-070-W1` passed.** Read 26 Dec 2026 18:00 IST (autopilot 1226-1749-p13), live commit 1a59b52a, the run of 26 Dec 12:30, status ok, no note: the screen of 24 Dec has no dark signal; list_tries 1, 738 filings listed, 569 read, 0 unread, 0 failed; no notice. The dark screen of 18 Dec was told once, by push and email, at the first 06:30 after the deploy (23 Dec).
+
+In the same screen the promoter-pledge check was dark for the first time: NSE's table is empty for every company. Card [FIX-093](../stories/FIX-093.md).

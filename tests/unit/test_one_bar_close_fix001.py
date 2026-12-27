@@ -67,7 +67,7 @@ def test_a_listing_day_bar_is_the_sessions_close():
 
 def test_a_listing_day_bar_is_cross_checked_like_any_other():
     q, _ = _fetch(_yf_frame({FRI: 101.5}), nse=(101.6, FRI))
-    assert q == dr.SessionClose(101.5, FRI, "agree")
+    assert q == dr.SessionClose(101.6, FRI, "agree")       # NSE's own figure since FIX-080
 
 
 def test_a_one_bar_flat_frame_too():

@@ -1,23 +1,15 @@
-# FIX-087 resume (autopilot 1225-2109-p27, 25 Dec 2026)
+# FIX-087 resume (autopilot 1227-1019-p8, 27 Dec 2026)
 
-**Done:** built, self-reviewed by reading, documented; the map's model regenerated. On `story/FIX-087` (from `story/FIX-079`, `460cf3ce`),
-not pushed, tip `96504f4b`. Nothing uncommitted. The rule, evidence, decisions and points for the reviewer: [FIX-087.md](FIX-087.md).
+**State:** built, and reviewed by a fresh session: accepted at `89086266` if a full suite passes on a commit that holds it ([review](FIX-087-review.md)). `story/FIX-087` holds `story/FIX-086` (`5981af56`), so FIX-083 to 085, 082, 092 and
+`main` as of `25d155f3`. Local, not pushed, nothing uncommitted. **No suite was started:** the paper's planting has the box from 06:20 to 20:30.
 
-**NOT done: its tests have never run,** on the old code or the new (FIX-073's suite held the box).
+**Next, in order (these steps are for FIX-083 to 087 together, and 088 if its checks pass by then):**
+1. From 20:30 IST: `autopilot.sh suite start 4b745668` (FIX-088's commit: it holds `89086266` and its checks passed, 27 Dec 12:16). Put the printed `waits_for_run` in the row of the story whose commit it is, and take it out of
+   the others.
+2. A pass: `git merge --no-ff` that story's branch into `main`. If main's code moved since (`git diff --name-only <commit>...main -- ':(exclude,glob)docs/**' ':(exclude,glob)*.md'` lists a file), merge main into the branch, make the map
+   and both pages again, and run a new suite instead.
+3. Records, for each story the commit holds, in this order: `.stockai/bin/python analysis_data/fix083/rev/acc083.py <merge hash> "<commit>, <counts> passed"`, then `fix084/rev/acc084.py`, `fix085/rev/acc085.py`, `fix086/rev/acc086.py`
+   and `fix087/rev/acc087.py` the same way (done, watches, receipts, resume files deleted); FIX-088 as its resume file says. HANDOFF and `next_phase` by hand; `archive_done_tasks.py`, the guards, commit.
+4. Anything but a pass: read the output it names. A change is a new commit, a new suite and a look by a session that did not make it.
 
-**Files (on the branch):** `core/portfolio/corp_actions.py` (`apply_actions_to_holding`: `listed`, `credited`);
-`tests/unit/test_reworded_dividend_fix087.py`; `docs/TECHNICAL_DESIGN.md`, `CODEBASE.md`, `docs/AUTOPILOT_GUIDE.md`,
-`docs/TEAM_TESTING_GUIDE.md` (case 07-AR); the map's `model.json` and `TREES.md`.
-
-**Next:**
-1. As soon as no suite runs, on the branch: put `corp_actions.py` back to `460cf3ce`, run the new test file and see the reworded cases,
-   the new ticker, the hand sale and the log fail; put the fix back and see all pass. Then run the files that use the sync:
-   `test_portfolio_corp_actions.py`, `test_corp_sync_fix017.py`, `test_corp_actions_unread_fix075.py`, `test_ex_date_count_fix079.py`,
-   `test_tax_lots_fix022.py`, `test_identity_portfolio_sa008.py`. Plant a few faults (drop `credited[paid] += 1`, count by kind of
-   dividend, drop the distinct key). Write what was seen into the receipt.
-2. In the queue's turn, after FIX-086: merge `main` in (FIX-079 accepted first). `corp_actions.py` conflicts with FIX-077 and FIX-080 in the
-   header text only: keep all. The testing guide: keep both rows. Run `generate.py`, build both pages (`npm ci && npm run build` in
-   `viewer` and in `atlas`); commit.
-3. Proof, guards, full suite. 4. A fresh review (decision path).
-
-**On acceptance:** no watch: a rewording may not come for years. Close on the tests and the deploy.
+**Failing tests:** none known.

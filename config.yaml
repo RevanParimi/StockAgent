@@ -229,7 +229,7 @@ watchdog:
       rl_daily_review: [outside_sources_working]
       ipo_deep_dive: [outside_sources_working]
       bhavcopy_daily_sync: [outside_sources_working]
-      discovery_weekly: [discovery_signals_lit]
+      discovery_weekly: [discovery_signals_lit, discovery_pledge_table]
 
 # SA-042: the outside witness for missed jobs (core/ops/witness.py). Each job
 # named under `checks` pings Healthchecks.io (owner decision D1) at its start
@@ -763,7 +763,7 @@ advisor:
   mid_cap_floor_cr: 20000
   trim_profit_pct: 25.0
   reversion_prior_elevated: 0.20 # conviction-streak reversion prior considered "elevated"
-  confidence_decline_threshold: 0.05  # remaining-envelope confidence drop that counts as declining
+  confidence_decline_threshold: 0.05  # average drop of the remaining forecast rows below their issue that counts as declining
   envelope_flat_band_pct: 1.0    # remaining-forecast drift within ±this% = FLAT
   add_min_direction_accuracy: 0.60    # last-7-entries hit rate needed for ADD
   # Caps on total equity (holdings at market + cash), after the trade, for
@@ -773,7 +773,7 @@ advisor:
   max_sector_pct: 30.0
   ltcg_wait_min_months: 10       # TRIM in month 10-12 with intact thesis -> WAIT_FOR_LTCG note
   earnings_gap_days: 3           # profitable + earnings within N trading days -> protection flag
-  switch_conviction_gap: 0.15    # SWITCH: shelf idea must beat holding envelope confidence by this (spec §5.2)
+  switch_conviction_gap: 0.15    # SWITCH: an idea's analysis score must beat the holding's own analysis score by this (FIX-074)
   # Which exit rule sells a holding whose reason may have broken (KT section 6,
   # core/portfolio/exit_shadow.py). legacy: the price-path thesis_break decides.
   # shadow: legacy decides, and both verdicts are recorded per holding per review
@@ -828,7 +828,8 @@ discovery:
   liquidity_floor_cr: 5.0        # median daily traded value ≥ ₹5 cr
   float_mcap_floor_cr: 500.0     # free-float mcap ≥ ₹500 cr (thin float = operator bait)
   min_price: 20.0                # no penny stocks
-  max_promoter_pledge_pct: 25.0  # promoter shares pledged, % of the promoter holding (NSE pledge data)
+  max_promoter_pledge_pct: 25.0  # promoter shares pledged, % of the promoter holding (NSE's pledge
+                                 # table, else the latest shareholding filing, else the last read)
   pledge_guard: true             # base.py fallback false; rollback = false (the check is then degraded)
   circuit_streak_max: 3          # > N trailing upper-circuit days = operator pattern
   # Enough analysed ideas to hold 25 to 30 stocks (PR-037, 18 Nov 2026): a
@@ -845,6 +846,14 @@ discovery:
   # (the dive's evidence, none of the method), at most this many in any 7 days.
   bare_judge_enabled: true
   bare_judge_max_per_week: 20
+  # PR-025 step 1: some of the run's analyses are asked a second time on the same
+  # evidence, after the shelf is done; the answers are recorded, never used. It
+  # ends by itself second_run_days after the first repeat. Each repeat is two
+  # reasoning calls (analyst, aggregator), about 45 s together.
+  second_run_enabled: true       # false is the rollback: no analysis is repeated
+  second_run_days: 14            # two weekly runs
+  second_run_max_per_week: 20    # analyses repeated in any 7 days, a failed one included
+  second_run_max_minutes: 20     # no new repeat starts after this (one under way ends); the push window allows for it
   new_dive_floor: 15             # calls re-dives leave for the screen's new companies (a third, provisional); 0 = off
   shelf_size: 45                 # max active shelf ideas: 30 holdings plus 15 waiting
   max_ideas_per_sector: 6        # active ideas per sector key; 0 = no cap (6 x 3.2% within the 30% sector cap)
@@ -897,7 +906,8 @@ events:
   enabled: true                  # base.py fallback false; rollback = false (EVENTS_ENABLED)
   data_dir: "data/events"
   # The model that types filings and news; "" = llm.model_bulk (the rollback). A "high"
-  # plus "negative" reading of an NSE filing can sell a holding, so change it only with
+  # plus "negative" reading of an NSE filing can sell a holding when the filing's own words
+  # name a thing to sell on too (core/events/sale_kinds.py), so change it only with
   # scripts/role_bench.py on the labelled set. Bench of 15 Dec 2026 (MODEL-1), 153 labelled
   # items: agrees on 134, as 1017 does (the bulk tier on 108), and reads none of them as
   # "high negative" wrongly (1017 none, bulk 1).

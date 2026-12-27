@@ -15,7 +15,8 @@ from typing import Callable
 
 from core.config import settings
 from core.delivery.channels import deliver
-from core.portfolio import sizing
+from core.intelligence.rl.workflows.daily_review import SessionClose
+from core.portfolio import corp_actions, sizing
 from core.portfolio.advisor import explain_triggers
 from core.portfolio.results import render_scorecard_text, weekly_scorecard
 from core.portfolio.store import PortfolioStore, active_user_ids
@@ -38,19 +39,21 @@ Results scorecard: {results}
 Respond with JSON: {{"headline": "<2-4 sentences>"}}"""
 
 
-def _latest_closes(symbols: list[str], on: date) -> dict[str, float]:
-    """Last close per symbol from the EOD parquet cache, its equity row's
+def _latest_closes(symbols: list[str], on: date) -> dict[str, SessionClose]:
+    """Last close per symbol, with its day, from the EOD parquet cache, its equity row's
     (FIX-034: a debenture or same-day-settlement row can share the ticker).
     A last close is the file's own, so no ratio converts it. {} on failure."""
     try:
         from core.discovery.price_view import one_row_a_day
         from services.data.stores.eod_store import EodStore
         window, _other = one_row_a_day(EodStore().load_window(end=on, sessions=10))
-        out: dict[str, float] = {}
+        out: dict[str, SessionClose] = {}
         for sym in symbols:
             sw = window[window["symbol"] == sym].sort_values("date")
             if len(sw):
-                out[sym] = float(sw["close"].iloc[-1])
+                last = sw.iloc[-1]
+                out[sym] = SessionClose(float(last["close"]),
+                                        date.fromisoformat(str(last["date"])[:10]), "bhavcopy")
         return out
     except Exception as exc:
         logger.warning("[weekly] closes read failed (non-fatal): %s", exc)
@@ -226,7 +229,12 @@ def build_weekly_review(
     symbols = [h.symbol for h in portfolio.holdings]
     if portfolio.parked is not None:                 # FLOOR-1: the parked units too
         symbols.append(portfolio.parked.symbol)
-    closes = _latest_closes(symbols, on)
+    bars = _latest_closes(symbols, on)
+    closes = {symbol: bar.close for symbol, bar in bars.items()}
+    # FIX-079: a Friday's ex-date is booked on Monday evening; until then the shares
+    # are counted as each close counts them. Nothing is written.
+    portfolio, _due = corp_actions.counted_at(
+        portfolio, {symbol: bar.bar_date for symbol, bar in bars.items()})
 
     # SA-050: allocation by sector as shares of total equity (holdings at
     # market, cost fallback when no close, plus cash), flagged over the same

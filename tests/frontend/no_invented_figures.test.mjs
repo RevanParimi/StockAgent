@@ -884,6 +884,32 @@ test('the brief lists each overnight market figure with its date and names the f
   } finally { await context.close(); }
 });
 
+// FIX-088: the total on both screens says whether it is the whole book or only
+// the open holdings; one stored before the server said counted holdings only.
+test('the brief and the digest say what their gain covers', async () => {
+  for (const [basis, whole] of [['equity', true], ['holdings', false], [undefined, false]]) {
+    const total = { portfolio_value: 420000, total_pnl_pct: 5, basis };
+    const { context, page, errors } = await openApp(browser, { user: MEMBER, api: {
+      '/delivery/brief/latest': json({ ...BRIEF, portfolio: total }),
+      '/portfolio/digest/latest': json({ ...DIGEST, ...total }),
+    } });
+    try {
+      await settled(page);
+      await goTo(page, 'inbox');
+      await page.getByText(BRIEF.headline).waitFor({ timeout: 10000 });
+      let text = await visibleText(page);
+      assert.equal(/since inception/i.test(text), whole, `brief, ${basis}:\n${text}`);
+      assert.equal(/open holdings/i.test(text), !whole, `brief, ${basis}:\n${text}`);
+      await page.getByRole('button', { name: 'Digest', exact: true }).click();
+      await page.getByText(/EOD digest/i).first().waitFor({ timeout: 10000 });
+      text = await visibleText(page);
+      assert.equal(/total P&L/i.test(text), whole, `digest, ${basis}:\n${text}`);
+      assert.equal(/open holdings/i.test(text), !whole, `digest, ${basis}:\n${text}`);
+      assert.deepEqual(errors, []);
+    } finally { await context.close(); }
+  }
+});
+
 test('a brief stored before the market line shows no "Before the open"', async () => {
   const before = { ...BRIEF };
   delete before.before_the_open;
@@ -1755,6 +1781,43 @@ test('Remove asks first: a no sends nothing, a yes sends one DELETE for that hol
     await remove.click();
     await page.waitForTimeout(500);
     assert.deepEqual(deletes, ['DELETE']);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('a refused Remove shows the reason the server gives, and the status when it gives none (FIX-079)', async () => {
+  const WHY = 'WELCORP was not removed: NSE\u2019s list could not be read. Try again in a few minutes.';
+  const answers = [
+    json({ detail: WHY }, 503),
+    { status: 502, contentType: 'text/html', body: '<html>Bad gateway</html>' },
+    json({ detail: [{ msg: 'not a sentence for a member' }] }, 422),
+    json({ removed: 'WELCORP' }),
+  ];
+  const { context, page, errors } = await openApp(browser, { user: OWNER, keepFolded: true, api: liveApi({
+    '/ui/learnings': json({ items: [VERDICT_BUY], since: '2026-10-01' }),
+    '/portfolio': json({ holdings: [HELD], watchlist: [] }),
+    '/portfolio/holdings/WELCORP': () => answers.shift(),
+    '/portfolio/digest/latest': json({ ...DIGEST, deployment: DEPLOYMENT }),
+    '/portfolio/performance': json(PERF),
+    '/portfolio/transactions': json({ transactions: [SOLD] }),
+  }) });
+  try {
+    await settled(page);
+    await goTo(page, 'portfolio');
+    const row = page.locator('.pf-hold', { hasText: 'WELCORP' });
+    await row.locator('.pf-hold-row').click();
+    await page.evaluate(() => { window.confirm = () => true; window.said = []; window.alert = (t) => { window.said.push(t); }; });
+    const remove = row.getByRole('button', { name: 'Remove' });
+    const said = [WHY, 'Could not remove WELCORP: HTTP 502', 'Could not remove WELCORP: HTTP 422'];
+    for (let i = 1; i <= said.length; i++) {
+      await remove.click();                       // waits until the button is enabled again
+      await page.waitForFunction((n) => window.said.length === n, i);
+      assert.deepEqual(await page.evaluate(() => window.said), said.slice(0, i));
+    }
+    await remove.click();
+    await page.waitForTimeout(500);
+    assert.equal(answers.length, 0);
+    assert.deepEqual(await page.evaluate(() => window.said), said, 'a removal that worked says nothing');
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
 });

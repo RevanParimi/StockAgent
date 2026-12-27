@@ -334,6 +334,14 @@ class _SectorRegistry:
         )
         return fallback
 
+    def key_for(self, symbol: str, sector: str | None) -> str:
+        """The key a stock is filed under when a person adds or imports it: the
+        sector given, in lowercase; none given, the registry's for the symbol
+        (FIX-085). "Pharma" -> "pharma"; "" for SBIN -> "banking_bfsi". A text
+        that cannot be a key comes back as it is: the caller refuses it
+        (`promotion.is_valid_sector`)."""
+        return (sector or "").strip().lower() or self.resolve(symbol).strip().lower()
+
     def get_graph_sector(self, sector: str) -> str:
         """
         sector key → the sector whose GRAPH actually runs.

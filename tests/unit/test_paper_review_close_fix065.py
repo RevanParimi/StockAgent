@@ -213,17 +213,18 @@ def test_an_alias_never_takes_a_row_under_its_own_name(world):
 
 
 # ---------------------------------------------------------------------------
-# 6: a fresh close is left as it was
+# 6: a fresh close needs no file
 # ---------------------------------------------------------------------------
 
-def test_a_fresh_close_that_agrees_is_unchanged_and_reads_no_file(world, monkeypatch):
+def test_a_fresh_close_that_agrees_is_nses_and_reads_no_file(world, monkeypatch):
     world.yahoo = {THU: THURSDAY, FRI: 1_004.50}
     world.nse = {THU: THURSDAY, FRI: FRIDAY}
     _bhavcopy(FRI, [(TICKER, "EQ", FRIDAY, 52_000)])
     reads, real = [], pd.read_parquet
     monkeypatch.setattr(pd, "read_parquet", lambda *a, **k: reads.append(a) or real(*a, **k))
 
-    assert dr._fetch_session_close(TICKER, FRI) == dr.SessionClose(1_004.50, FRI, "agree")
+    # NSE's 1,004.00, not Yahoo's 1,004.50, since FIX-080.
+    assert dr._fetch_session_close(TICKER, FRI) == dr.SessionClose(FRIDAY, FRI, "agree")
     assert reads == []
 
 

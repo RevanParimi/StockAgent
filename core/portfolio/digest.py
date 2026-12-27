@@ -8,6 +8,7 @@ from __future__ import annotations
 from datetime import date, datetime, timezone
 
 from backend.shared.schemas.portfolio import AdviceRecord, Portfolio
+from core.portfolio import sizing
 from core.portfolio.advisor import explain_triggers
 
 
@@ -50,6 +51,7 @@ def build_digest(
     not_reviewed: list[dict] | None = None,
     parking: dict | None = None,
     loss_limit: dict | None = None,
+    book: Portfolio | None = None,
 ) -> dict:
     """`deployment` is the autopilot's idle-cash record for the day
     (core/portfolio/deployment.py `run_record`), present only when deployment
@@ -63,7 +65,17 @@ def build_digest(
     `rebalance`), kept as `parked`: "parked in the index", with its plain
     words; the holding rows never include those units. `loss_limit` is how
     far the book is below its highest value and whether the limit stops new
-    positions (PR-028, core/portfolio/loss_limit.py)."""
+    positions (PR-028, core/portfolio/loss_limit.py).
+
+    `portfolio_value` and `total_pnl_pct` cover what `basis` says (FIX-088):
+    "equity" is the whole book (stocks, parked units, cash; a stock with no
+    close at its cost, as in the value point) and its return on the money put
+    in, as the Portfolio screen has it; "holdings", for a book without cash
+    accounting, is the priced open holdings and their gain on cost.
+    `cost_basis` is always the priced holdings' cost. `book` is the book the
+    "equity" total is read from, the one the run's value point was taken from,
+    so money added while the run was under way is in both; `portfolio` if
+    none."""
     value = 0.0
     cost = 0.0
     rows = []
@@ -94,13 +106,20 @@ def build_digest(
             **({"not_reviewed": unreviewed[h.symbol]} if h.symbol in unreviewed else {}),
         })
     escalations = sorted(a.symbol for a in advice if a.verdict in ("TRIM", "EXIT", "SWITCH"))
+    basis, total = "holdings", value
+    pnl_pct = value / cost * 100 - 100 if cost > 0 else 0.0
+    book = book or portfolio
+    if book.cash_deployable is not None and book.capital_in > 0:
+        basis, total = "equity", sizing.total_equity(book, closes)
+        pnl_pct = round((total - book.capital_in) / book.capital_in * 100, 2)
     digest = {
         "date": review_date.isoformat(),
         "user_id": user_id,
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "portfolio_value": round(value, 2),
+        "portfolio_value": round(total, 2),
         "cost_basis": round(cost, 2),
-        "total_pnl_pct": value / cost * 100 - 100 if cost > 0 else 0.0,
+        "total_pnl_pct": pnl_pct,
+        "basis": basis,
         "holdings": rows,
         "escalations": escalations,
         "trades": [t.model_dump() for t in (transactions or [])],

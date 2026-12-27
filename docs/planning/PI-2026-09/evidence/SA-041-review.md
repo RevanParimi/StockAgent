@@ -131,3 +131,7 @@ checks first and read while they run**:
 3. Read the whole diff, then the guards, and the verdict here (REVIEW.md, "Review receipt").
 4. Accepted: merge into `main` with a merge commit (it keeps `f3b5105e`, the declared revision, an ancestor), the full
    suite on that commit, the records; then the rollout (receipt, phase 6) in a push window.
+
+## Production
+
+**`SA-041-W1` passed.** Read 26 Dec 2026 15:20 IST (autopilot 1226-1514-p8): the 06:30 watchdog logged '[Scheduler] ops status: AMBER' at 06:30:02, and ops_status_green has its first ping, 26 Dec 06:30:03 IST; status up. (a) and (b) passed on 25 Dec 10:55 (evidence/SA-041-implementation.md, 'Rollout').

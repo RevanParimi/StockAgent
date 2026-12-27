@@ -1,7 +1,10 @@
 """Weekly results scorecard: one row per ISO week, in plain words.
 
 Is the portfolio making money, were its sales good, and did anything cross a
-red line? Every figure comes from a ledger the system already keeps:
+red line? Every figure comes from a ledger the system already keeps. A week's
+last session is booked by the next Monday's run, after the week's row is
+stored, so "this week" also counts what the row before could not see
+(`build_row`, `previous`). The ledgers:
 
 - **Closed trades** from transactions.jsonl, as round trips. A position counts
   once, on the day its last share is sold, with every sale of it (TRIMs
@@ -167,6 +170,7 @@ class Trade:
     source: str
     verdict: str = ""        # the closing sale's: EXIT / SWITCH / TRIM; "" for your own
     triggers: tuple[str, ...] = ()   # the closing sale's trigger codes, as recorded
+    recorded: str = ""       # when the closing sale was written to the ledger (its ts)
 
     @property
     def pnl_pct(self) -> float | None:
@@ -209,7 +213,7 @@ def closed_trades(txns: Iterable) -> list[Trade]:
             out.append(Trade(symbol=t.symbol, opened=pos["opened"], closed=_day(t.date),
                              realized=pos["realized"], cost=pos["cost"],
                              source=t.source, verdict=t.verdict or "",
-                             triggers=tuple(t.triggers or ())))
+                             triggers=tuple(t.triggers or ()), recorded=t.ts))
             del open_positions[t.symbol]
     return out
 
@@ -252,6 +256,7 @@ class Sale:
     verdict: str             # EXIT / SWITCH / TRIM; "" for your own sales
     triggers: tuple[str, ...]
     source: str
+    recorded: str = ""       # when the row was written to the ledger (its ts)
 
     @property
     def by_advisor(self) -> bool:
@@ -272,7 +277,7 @@ def sales(txns: Iterable) -> list[Sale]:
             seen.add(ref)
         out.append(Sale(on=_day(t.date), symbol=t.symbol, ref=ref,
                         verdict=t.verdict or "", triggers=tuple(t.triggers or ()),
-                        source=t.source))
+                        source=t.source, recorded=t.ts))
     return out
 
 
@@ -1067,7 +1072,8 @@ def build_row(*, week: Week, txns: Iterable, points: Iterable[dict],
               refusal_cost: Callable[[date], dict | None] | None = None,
               together_rows: Iterable[dict] | None = None,
               together_after: str | None = None,
-              loss_limit_pct: float | None = None) -> dict:
+              loss_limit_pct: float | None = None,
+              previous: dict | None = None) -> dict:
     """The scorecard row for `week` from the user's own ledgers. Facts dated
     after the week are ignored, so a late rebuild describes the week as it was.
     `stock_close_on(symbol, day)` values the holdings that arrived without
@@ -1124,7 +1130,14 @@ def build_row(*, week: Week, txns: Iterable, points: Iterable[dict],
     gains `loss_limit`: how far the book is below its peak and, since the start,
     the review days the limit (or the recorded one) covers and the purchases
     made on them (core/portfolio/loss_limit.py). A failure there leaves the
-    block out and is logged."""
+    block out and is logged.
+
+    FIX-089: a day's review runs on the next trading day, so the week's last
+    session is booked after its row is stored, and a stored row is never
+    rewritten. With `previous` (the week before's stored row), this week's
+    figures also count what that row could not see: the trades dated in its
+    week and recorded after its `computed_at`, and the change in value since
+    its `valuation_date`."""
     end = week.sunday
     txns = [t for t in txns if (_day(t.date) or date.max) <= end]
     points = [p for p in points if (_day(p.get("date")) or date.max) <= end]
@@ -1139,7 +1152,18 @@ def build_row(*, week: Week, txns: Iterable, points: Iterable[dict],
     all_sales = sales(picks)
     grades = advice_grades(audit_rows)
 
-    week_trades = [t for t in trades if week.monday <= t.closed <= end]
+    week_before = week.monday - timedelta(days=7)
+    seen_at = _instant(previous.get("computed_at")) if previous else None
+
+    def in_this_row(day: date, recorded: str) -> bool:
+        if day >= week.monday:
+            return True
+        at = _instant(recorded)
+        return (day >= week_before and seen_at is not None and at is not None
+                and at > seen_at)
+
+    week_trades = [t for t in trades if in_this_row(t.closed, t.recorded)]
+    week_sales = [s for s in all_sales if in_this_row(s.on, s.recorded)]
     sold = {
         "since_start": [sold_too_early(all_sales, grades, h, as_of=end)
                         for h in SOLD_EARLY_SHOWN_TD],
@@ -1153,14 +1177,18 @@ def build_row(*, week: Week, txns: Iterable, points: Iterable[dict],
     valued = _value_points(points)
     last_valuation = valued[-1]["_day"] if valued else None
     stale = last_valuation is not None and last_valuation < week.monday
+    seen_value = _day(previous.get("valuation_date")) if previous else None
+    money_from = week.monday
+    if seen_value and week_before <= seen_value < week.monday:
+        money_from = seen_value + timedelta(days=1)
     money = {
-        "week": vs_nifty(points, close_on, end=end, start=week.monday, flows=flows),
+        "week": vs_nifty(points, close_on, end=end, start=money_from, flows=flows),
         "last_4_weeks": vs_nifty(points, close_on, end=end,
                                  start=week.window_start(NIFTY_WINDOW_WEEKS), flows=flows),
         "since_start": vs_nifty(points, close_on, end=end, flows=flows),
         "stale": stale,
     }
-    held = holding_period(trades, week.monday, end)
+    held = holding_period(week_trades, week_before, end)
     thesis_start = week.window_start(THESIS_WINDOW_WEEKS)
     flags = [
         expectancy_flag(trades, week),
@@ -1189,7 +1217,8 @@ def build_row(*, week: Week, txns: Iterable, points: Iterable[dict],
         "closed_trades": {"week": trade_stats(week_trades),
                           "since_start": trade_stats(trades)},
         "sold_too_early": sold,
-        "exit_reasons": {"week": exit_reasons(all_sales, week.monday, end),
+        "exit_reasons": {"week": exit_reasons(
+                             week_sales, min([week.monday, *(s.on for s in week_sales)]), end),
                          "last_4_weeks": exit_reasons(all_sales, thesis_start, end)},
         "vs_nifty": money,
         "breadth": breadth(points, holdings, end, floor),
@@ -1205,6 +1234,15 @@ def build_row(*, week: Week, txns: Iterable, points: Iterable[dict],
                           trades, week.window_start(REASON_WEEKS), end),
                       "since_start": results_by_reason(trades, None, end)},
     }
+    # What this row counts from before its week, for the lines to say.
+    late = [t.closed for t in week_trades if t.closed < week.monday]
+    booked_late = {}
+    if late:
+        booked_late.update(trades=len(late), days=sorted({d.isoformat() for d in late}))
+    if any(money_from <= p["_day"] < week.monday for p in valued):
+        booked_late["value_since"] = seen_value.isoformat()
+    if booked_late:
+        row["booked_late"] = booked_late
     if executable is not None:
         row["executable"] = executable
     if conviction_scorecards is not None and end.day <= 7:      # the month's first Sunday
@@ -1462,9 +1500,14 @@ def scorecard_lines(row: dict) -> list[dict]:
         if f["status"] == UNKNOWN:
             lines.append({"kind": "unchecked", "text": f["sentence"]})
     ct = row["closed_trades"]
-    lines.append({"kind": "line", "label": "Closed trades",
-                  "text": _trades_line("This week", ct["week"]) + " "
-                  + _trades_line("Since the start", ct["since_start"])})
+    late = row.get("booked_late") or {}
+    text = (_trades_line("This week", ct["week"]) + " "
+            + _trades_line("Since the start", ct["since_start"]))
+    if late.get("trades"):
+        text += (f" This week includes {late['trades']} sold on "
+                 f"{', '.join(_short_day(d) for d in late['days'])}, booked after last "
+                 "week's report.")
+    lines.append({"kind": "line", "label": "Closed trades", "text": text})
     if row.get("by_reason"):
         lines.append({"kind": "line", "label": "By exit reason",
                       "text": _by_reason_line(row["by_reason"])})
@@ -1509,8 +1552,10 @@ def scorecard_lines(row: dict) -> list[dict]:
             lines.append({"kind": "line", "label": "Decision pace",
                           "text": _pace_line(row["gate_pace"])})
     money = row["vs_nifty"]
+    span = (f"since {_short_day(late['value_since'])}" if late.get("value_since")
+            else "this week")
     text = ("Same deposits on the same days, cash included: "
-            + "; ".join([_money_part("this week", money["week"]),
+            + "; ".join([_money_part(span, money["week"]),
                          _money_part("since the start", money["since_start"])]) + ".")
     if money.get("stale"):
         text += (" No valuation was recorded this week" +
@@ -1732,12 +1777,17 @@ def _refusal_cost(store, on: date, panel_on, corp_actions, close_on) -> dict | N
         close_on=close_on)
 
 
+def _week_before_row(scorecards: list[dict], week: Week) -> dict | None:
+    """The stored row of the week before `week`, None when there is none."""
+    key = week_of(week.monday - timedelta(days=7)).key
+    return next((r for r in scorecards if r.get("week") == key), None)
+
+
 def _together_after(scorecards: list[dict], week: Week) -> str | None:
     """PR-027: the date of the last holdings-together row the previous week's
     scorecard showed, None when it showed none."""
-    previous = week_of(week.monday - timedelta(days=7)).key
-    return next(((r.get("together") or {}).get("date") for r in scorecards
-                 if r.get("week") == previous), None)
+    row = _week_before_row(scorecards, week) or {}
+    return (row.get("together") or {}).get("date")
 
 
 def weekly_scorecard(user_id: str, on: date, *, store=None, audit_store=None,
@@ -1778,6 +1828,9 @@ def weekly_scorecard(user_id: str, on: date, *, store=None, audit_store=None,
     from core.portfolio.deployment import breadth as breadth_of
     from core.portfolio.exit_shadow import previous_week_look
     corp_actions = corp_actions or corp_actions_fn()
+    # FIX-089: taken before the ledger is read, so nothing recorded from here on
+    # is left out of both rows: the next week's row counts it (B-375).
+    read_at = datetime.now(timezone.utc).isoformat()
     txns = store.load_transactions(limit=1_000_000)
     try:
         executable_rows = executable.refresh(
@@ -1794,6 +1847,8 @@ def weekly_scorecard(user_id: str, on: date, *, store=None, audit_store=None,
         points=store.load_value_history(limit=1_000_000),
         audit_rows=audit_store.load_all(),
         close_on=close_on,
+        computed_at=read_at,
+        previous=_week_before_row(scorecards, week),
         holdings=len(store.load().holdings) if latest else None,
         floor=_floor(),
         stock_close_on=stock_close_on or stock_close_fn(),

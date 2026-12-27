@@ -1,12 +1,13 @@
 {
   "/delivery/brief/latest": {
     "date": "2026-12-05", "headline": "Markets steady; autos lead.", "sections": [],
+    "portfolio": {"portfolio_value": 1043200, "total_pnl_pct": 4.32, "basis": "equity"},
     "advisor_flags": [{"symbol": "DEMOMETAL", "verdict": "SELL", "verdict_plain": "Sell", "reason": "Our research is against owning it since 4 Dec."}],
     "discovery_adds": [{"symbol": "DEMOPARTS", "verdict": "BUY", "conviction": 0.9, "reason": "Order book covers two years of revenue."}],
     "your_stocks": {"since_plain": "4 Dec", "items": [{"head": "DEMOAUTO", "what": "Results beat estimates.", "case": "The reason to own it holds."}], "notes": [], "earnings": []}
   },
   "/portfolio/digest/latest": {
-    "date": "2026-12-04", "escalations": [],
+    "date": "2026-12-04", "escalations": [], "portfolio_value": 418600, "total_pnl_pct": 5.12, "basis": "holdings",
     "holdings": [
       {"symbol": "DEMOAUTO", "verdict": "HOLD", "reason": "Nothing changed our view.", "plain": {"why": "Sales and margins are as we expected.", "wrong_if": "Monthly sales fall two months running.", "next": "We check again after the results."}},
       {"symbol": "DEMOMETAL", "verdict": "SELL", "reason": "Margins are falling.", "plain": {"why": "Input costs rose faster than prices.", "wrong_if": "Margins recover next quarter.", "next": "It is sold at the next session."}}

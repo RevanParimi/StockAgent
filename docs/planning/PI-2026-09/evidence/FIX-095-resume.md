@@ -1,22 +1,12 @@
-# FIX-095 resume (autopilot 1227-1922-p24, 27 Dec 2026)
+# FIX-095 resume (autopilot 1227-1934-p25, 27 Dec 2026)
 
-**State:** code and tests done, `e2065ad8` on `story/FIX-095` (on top of `a18deb17`; local, nothing uncommitted). Not reviewed, no receipt yet.
-
-**Done** (`core/events/sale_kinds.py`, `core/events/classify.py`; tests `tests/unit/test_announcement_words_fix095.py`, 87 cases, 51 seen failing first):
-- All six cases of the card. A filing's text is kept and shown to the model whole (4,000 characters; news stays 600), so both read the same words.
-- AIAENG stays watched (a sentence right after a full stop is its own); PUNJLLOYD's two still sell ("a subsidiary of CD" is the debtor's).
-- 181,786 filings, before (600) against after (4,000): 6 differ, all right. No longer named: BSOFT, PRICOLLTD, EUROPRATIK, BCONCEPTS. Now named: SKYGOLD (auditor), SITINET (a resolution professional runs it).
-- Passed: 194 (this file and FIX-092's), 340 in 4 files around it, broad-except guard.
+**State:** built and checked, `3e9a1009` on `story/FIX-095` (on top of `a18deb17`; local, nothing uncommitted). `review_required`: a fresh session reviews. What it does, the measurements and every check: [the receipt](FIX-095.md).
 
 **Next, in order:**
-1. Documents: TECHNICAL_DESIGN about lines 1182 ("at most 600 characters") and 1962 (section 6: the new readings, and "Cessation of ... Managing Director" is watched), M7-events.md, the docstring of `sale_kinds.py`.
-2. Map (`generate.py`) and both pages; not beside a suite.
-3. Planted faults, one for each new pattern; add the cases they show missing.
-4. The files around it (exit rule, second book, brief, map), the eight guards, `autopilot.sh proof a18deb17..story/FIX-095`.
-5. Receipt `evidence/FIX-095.md`, watch, `review_required`; a fresh session reviews.
+1. **From 20:30 IST, before anything that needs the box:** the one suite on `a18deb17` ([steps](FIX-087-resume.md)). It does not hold FIX-095.
+2. The fresh review (`REVIEW.md`): `git diff a18deb17..story/FIX-095`. Beside a suite, read only; tests, planted faults and proof after it.
+3. If it is accepted: a full suite on a commit that holds it (`git merge main` into the branch first if main's code moved, then the map and both pages again), the merge, the records, watch `FIX-095-W1` (its text is in the receipt).
 
-**Scripts** (`analysis_data/fix095/`, this box): `scan.py PREFIX 600 4000` (17 s), `show.py A.json B.json`; before = `b600.json`, after = `n3_4000.json`.
-
-**For the receipt:** a filing without NSE's set phrase names no filer, so a named company there counts as its own: seen before, none wrong in the year.
+**Scripts** (`analysis_data/fix095/`, this box): `scan.py PREFIX 600 4000` (14 s) and `show.py A.json B.json` (before = `b600.json`, after = `n4_4000.json`); `mut.py 4` (62 faults, about 2 minutes; `ONLY="name;name"` for some); `go.sh NAME` (66 test files and the guards, in its turn under the box's lock).
 
 **Failing tests:** none known.

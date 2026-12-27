@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-27 (FIX-083 to 091 and 094 ready, one suite from 20:30; next: FIX-095)
+# Current handoff - 2026-12-27 (FIX-083 to 091 and 094 ready, one suite from 20:30; next: FIX-095's fresh review)
 
 ## Now
 
@@ -23,7 +23,7 @@
   [090](evidence/FIX-090-resume.md) (`c4ccceed`; [review](evidence/FIX-090-review.md); B-376, B-393), [094](evidence/FIX-094-resume.md) (`fe8ccd00`; [review](evidence/FIX-094-review.md); B-394 to B-396),
   [091](evidence/FIX-091-resume.md) (`a18deb17`; [review](evidence/FIX-091-review.md); B-397).
   **From 20:30, one suite** on `a18deb17`, one merge ([steps](evidence/FIX-087-resume.md)).
-  Next: [FIX-095](evidence/FIX-095-resume.md) (`e2065ad8`: built, checks left), then FIX-096.
+  Next: [FIX-095](evidence/FIX-095.md)'s fresh review (`3e9a1009`: built and checked), then FIX-096.
   No page build beside a suite: one stopped the 02:25 push test (B-379). `pytest` here exits 1 with all
   passed: a local file ([076](evidence/FIX-076.md), "Session 6").
 - **PR-025 step 1 is in** (light; `8ae47ad9`; [receipt](evidence/PR-025-implementation.md)): for 14 days discovery asks up to 20

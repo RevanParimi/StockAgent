@@ -1270,7 +1270,9 @@ A direction is claimed only where the data supports one:
   filing named one not on the list. So the revision is stored as its own
   event, and the event of the filing it corrects is left as it was.
 - A substantial acquisition or sale is positive or negative only for a
-  promoter. A fund crossing 5% is neutral: the filing does not say why.
+  promoter. A fund crossing 5% is neutral: the filing does not say why. A
+  promoter's inter-se transfer (NSE's `acquisitionMode`) is neutral on both
+  sides: the shares stay inside the group.
 - A pledge created or invoked is negative, a release positive and at most
   medium.
 - An ownership move is positive when every moved category rose, negative

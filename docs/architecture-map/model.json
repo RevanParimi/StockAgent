@@ -776,7 +776,7 @@
     "core/events/sources.py",
     "src/backend/shared/schemas/events.py"
    ],
-   "lines": 728,
+   "lines": 749,
    "owner": "M7.1",
    "path": "core/events/disclosures.py"
   },
@@ -12514,7 +12514,7 @@
   ]
  },
  "stamp": {
-  "commit": "393156f630f4cfb7a508d2bd2daadb2fa28c63ad",
+  "commit": "5891e310372dcb8114a0f2279ecdd8bcce76cf68",
   "uncommitted_code": true
  },
  "stores": [

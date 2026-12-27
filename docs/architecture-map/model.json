@@ -1870,6 +1870,7 @@
     "core/portfolio/parking.py",
     "core/portfolio/pricing.py",
     "core/portfolio/promotion.py",
+    "core/portfolio/results.py",
     "core/portfolio/sizing.py",
     "core/portfolio/store.py",
     "services/data/fetchers/surveillance.py",
@@ -1877,7 +1878,7 @@
     "src/backend/shared/pipeline/decision_gate.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 1040,
+   "lines": 1053,
    "owner": "M5.3",
    "path": "core/portfolio/autopilot.py"
   },
@@ -1948,7 +1949,7 @@
     "src/backend/shared/data/fetchers/symbol_resolver.py",
     "src/backend/shared/schemas/portfolio.py"
    ],
-   "lines": 731,
+   "lines": 732,
    "owner": "M5.6",
    "path": "core/portfolio/corp_actions.py"
   },
@@ -2089,7 +2090,7 @@
     "core/portfolio/results.py",
     "core/portfolio/sizing.py"
    ],
-   "lines": 360,
+   "lines": 363,
    "owner": "M5.4",
    "path": "core/portfolio/loss_limit.py"
   },
@@ -2278,7 +2279,7 @@
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/data/fetchers/symbol_resolver.py"
    ],
-   "lines": 1822,
+   "lines": 1890,
    "owner": "M5.7",
    "path": "core/portfolio/results.py"
   },
@@ -4423,7 +4424,7 @@
   },
   {
    "imports": [],
-   "lines": 409,
+   "lines": 413,
    "owner": "M5",
    "path": "src/backend/shared/schemas/portfolio.py"
   },
@@ -12562,7 +12563,7 @@
   ]
  },
  "stamp": {
-  "commit": "e4e49febbc1e287fb24ddafbfbc76e7de82ebcc6",
+  "commit": "23aa80698014b017456987c79a47793f027244a0",
   "uncommitted_code": false
  },
  "stores": [

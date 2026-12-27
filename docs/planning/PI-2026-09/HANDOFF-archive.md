@@ -7,6 +7,12 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 27 Dec 2026 (FIX-082 and FIX-092 accepted)
+
+- **FIX-082** (`c07d12a1`; [review](evidence/FIX-082-review.md): **accepted**; no suite of its own; merged only as part of 092; B-387),
+- **FIX-092** (`6307dda3`, holds 082; [review](evidence/FIX-092-review.md)): **accepted if its suite passes**, running since 06:16; then one merge for both, by its resume file.
+  (The suite passed; merged as `1ab943da`. Their resume files, FIX-082-resume.md and FIX-092-resume.md, went with the acceptance.)
+
 ## Moved 27 Dec 2026 (FIX-078 accepted)
 
 - **FIX-075, 076 and 077 accepted** ([075](evidence/FIX-075-review.md), [076](evidence/FIX-076-review.md), [077](evidence/FIX-077-review.md); `6592f2c6`,

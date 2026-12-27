@@ -831,6 +831,26 @@ watches:
     deadline: 2027-03-31
     action: "STATE pending_production_checks, row FIX-081-W1, has the check and the pass rule."
 
+  - id: FIX-092-W1
+    story: FIX-092
+    title: "A high announcement sells only when NSE's own words name a reason"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-27
+    due: 2027-01-31
+    deadline: 2027-03-31
+    action: "STATE pending_production_checks, row FIX-092-W1, has the check and the pass rule."
+
+  - id: FIX-082-W1
+    story: FIX-082
+    title: "Bad news of a holding's first days is still on record at session 10"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-27
+    due: 2027-01-31
+    deadline: 2027-03-31
+    action: "STATE pending_production_checks, row FIX-082-W1, has the check and the pass rule."
+
   - id: FIX-093-W1
     story: FIX-093
     title: "The weekly screen rejects a stock pledged above 25% while NSE's pledge table is empty"

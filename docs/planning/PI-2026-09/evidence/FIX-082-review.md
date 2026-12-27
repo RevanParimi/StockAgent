@@ -5,7 +5,7 @@
 `1227-0534-p37` (Opus 5.6 at xhigh, 27 Dec 2026), a **fresh session** that built none of it. An earlier fresh review (`1227-0513-p36`) was cut off before its verdict, having run nothing; this one
 read the change again, ran the checks that one had written, and answers its leads below. Lane: decision path (what is sold).
 
-**To close it,** with FIX-092's acceptance: merge `story/FIX-092` into `main` (it brings this story in), then `.stockai/bin/python analysis_data/fix082/rev/acc082.py <merge hash>` writes this
+**Closed:** the condition was met and it was merged with FIX-092 as `1ab943da`, as the next lines ask. With FIX-092's acceptance: merge `story/FIX-092` into `main` (it brings this story in), then `.stockai/bin/python analysis_data/fix082/rev/acc082.py <merge hash>` writes this
 story's records (STATE, the watch, the receipts); HANDOFF by hand. If FIX-092 is refused, this story waits for its next commit: alone it lets loose labels sell (lead 1).
 
 ## Input verified

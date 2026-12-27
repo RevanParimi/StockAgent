@@ -1,11 +1,11 @@
 # FIX-092: fresh-session review
 
-**Verdict: accepted at `6307dda3`, on one condition: the full suite passes on that commit** (started in its clean copy on 27 Dec 2026, 06:16 IST). It covers FIX-082 too, which this commit holds (`c07d12a1`).
-Until then both stories stay open and `main` holds neither. No finding blocks it: the tests that were missing were added in this review, and the misread words, medium, are the card
+**Verdict: accepted at `6307dda3`, and the one condition was met: the full suite passed on that commit (12,135 and 62 passed); merged as `1ab943da`** (started in its clean copy on 27 Dec 2026, 06:16 IST). It covers FIX-082 too, which this commit holds (`c07d12a1`).
+No finding blocks it: the tests that were missing were added in this review, and the misread words, medium, are the card
 [FIX-095](../stories/FIX-095.md). Reviewed by autopilot `1227-0606-p39` (Opus 5.6 at xhigh), a **fresh session** that built none of it. An earlier fresh review (`1227-0557-p38`) was cut off before its
 verdict; this one read the change again, ran the checks that one had written, and tested its leads. Lane: decision path (what is sold).
 
-**To close it:** `autopilot.sh suite result 6307dda3`; the steps are in the resume file, `FIX-092-resume.md`. On anything but a pass: read why; a change to the story is a new commit, a new suite and a
+**Closed** as the next lines ask: `autopilot.sh suite result 6307dda3`; the steps are in the resume file, `FIX-092-resume.md`. On anything but a pass: read why; a change to the story is a new commit, a new suite and a
 look at that change by a session that did not make it.
 
 ## Input verified
@@ -52,7 +52,7 @@ Scripts and output, git-ignored: `analysis_data/fix092/rev/`.
 investment case's, events', brief's, FIX-075's, FIX-077's, FIX-081's and the map's 529 passed; the eight guards pass. On `6307dda3`: the story's file 107 passed, the map check and the broad-except guard
 pass, both sets of planted faults caught; proof of `main..story/FIX-092`: "2 fix(es) … 0 not proven" (FIX-092 fails without the fix, 389 passed with it).
 
-**Not exercised:** the full suite (running); production (the builder's read of the 23 stored filings stands); the PDFs behind the filings, which nothing reads.
+**Not exercised in this review:** the full suite (it passed later, above); production (the builder's read of the 23 stored filings stands); the PDFs behind the filings, which nothing reads.
 
 ## Production verification (once live)
 

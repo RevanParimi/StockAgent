@@ -26,8 +26,8 @@ import pytest
 from core.portfolio import corp_actions as ca
 from core.portfolio.identity_reconcile import _successor_holding
 from tests.unit.test_corp_actions_unread_fix075 import OTHER
-from tests.unit.test_ex_date_count_fix079 import (CASH, DIVIDEND, FRIDAY, _held,  # noqa: F401
-                                                  _row, world)
+from tests.unit.test_ex_date_count_fix079 import (CASH, DIVIDEND, FRIDAY, THURSDAY,  # noqa: F401
+                                                  _held, _row, world)
 
 SHARES = 1000.0
 
@@ -97,6 +97,16 @@ def test_a_final_and_a_special_of_the_same_amount_are_two(world, lists):
     assert _credited(world, lists) == (10.0, 2)
 
 
+@pytest.mark.parametrize("one, two", [(2.25, 2.40), (5, 5.25), (0.884, 0.88)])
+def test_two_amounts_close_together_are_two_dividends(world, one, two):
+    """Not the same dividend, however little lies between: the first is reworded as the second
+    is listed. NSE lists amounts of three decimals (GAIL, Rs 0.885)."""
+    first = f"Interim Dividend - Rs {one} Per Share"
+    second = f"Special Dividend - Rs {two} Per Share"
+    per_share, rows = _credited(world, [[first], [first + REVISED, second]])
+    assert (round(per_share, 6), rows) == (round(one + two, 6), 2)
+
+
 @pytest.mark.parametrize("lists, paid", [
     ([[PLAIN, "Special Dividend - Rs 2 Per Share"]], 7.0),                          # NESTLEIND
     ([[PLAIN], [PLAIN, "Special Dividend - Rs 2 Per Share"]], 7.0),
@@ -129,6 +139,73 @@ def test_the_same_words_on_two_ex_dates_are_two_dividends(world):
     world.sync()
     assert world.store.load().cash_deployable == CASH + 10_000.0
     assert [t.date for t in world.store.load_transactions()] == ["2026-10-05", "2026-10-23"]
+
+
+# -- A bonus, a second purchase, a dividend still to come ----------------------------------
+
+def _paid(world):
+    """The rupees of each DIV row; the cash rose by their sum."""
+    rows = [t.value for t in world.store.load_transactions()]
+    assert world.store.load().cash_deployable == CASH + sum(rows)
+    return rows
+
+
+def test_new_words_after_a_bonus_are_still_the_same_dividend(world):
+    """Rs 5 ex 21 Oct on 1,000 shares, then a 1:1 bonus: the 2,000 shares get nothing more."""
+    bonus, ex = _row("Bonus 1:1", ex="22-Oct-2026"), "21-Oct-2026"
+    world.book(_held(qty=SHARES))
+    for day, rows in ((21, [_row(PLAIN, ex=ex)]), (22, [_row(INTERIM, ex=ex), bonus]),
+                      (23, [_row(PLAIN + REVISED, ex=ex), bonus])):
+        world.listed([*rows, OTHER])
+        world.sync(date(2026, 10, day))
+    assert _paid(world) == [5_000.0]
+    assert world.store.load().holdings[0].adj_qty == 2_000.0
+
+
+def test_shares_bought_after_the_dividend_do_not_open_it_again(world):
+    """400 more bought on 26 Oct: the new words pay nothing, and a special of Rs 5 for the 23rd
+    is paid on the 1,000 shares held that day."""
+    world.book(_held(qty=SHARES))
+    world.listed([_row(PLAIN), OTHER])
+    world.sync()
+    world.store.add_holding(_held(qty=400.0, price=900.0, bought="2026-10-26"))
+    world.listed([_row(INTERIM), OTHER])
+    world.sync(date(2026, 10, 26))
+    assert _paid(world) == [5_000.0]
+    world.listed([_row(INTERIM), _row(SPECIAL), OTHER])
+    world.sync(date(2026, 10, 27))
+    assert _paid(world) == [5_000.0, 5_000.0]
+
+
+def test_a_dividend_from_before_the_buy_is_no_credit_for_an_older_purchase(world):
+    """200 bought on the ex-date, 5 Oct, get no dividend; that sync books a bonus, so the holding
+    is saved. Then 1,000 of 25 Sep are added: theirs is paid once, whatever the words."""
+    bonus, ex = _row("Bonus 1:1"), "05-Oct-2026"
+    world.book(_held(qty=200.0, bought="2026-10-05"))
+    world.listed([_row(PLAIN, ex=ex), bonus, OTHER])
+    world.sync()
+    assert _paid(world) == [] and world.store.load().holdings[0].adj_qty == 400.0
+    world.store.add_holding(_held(qty=SHARES))
+    for day, words in ((26, INTERIM), (27, PLAIN), (28, INTERIM + REVISED)):
+        world.listed([_row(words, ex=ex), bonus, OTHER])
+        world.sync(date(2026, 10, day))
+    assert _paid(world) == [5_000.0]
+
+
+def test_a_dividend_still_to_come_is_no_credit(world):
+    """On 5 Oct one dividend is booked and the next is already listed; NSE rewords that one before
+    its ex-date. It is paid on its day, once."""
+    world.book(_held(qty=SHARES))
+    earlier = _row("Dividend - Rs 2 Per Share", ex="05-Oct-2026")
+    world.listed([earlier, _row(PLAIN), OTHER])
+    world.sync(date(2026, 10, 5))
+    assert _paid(world) == [2_000.0]
+    world.listed([earlier, _row(INTERIM), OTHER])
+    world.sync(THURSDAY)
+    assert _paid(world) == [2_000.0]
+    world.sync()
+    world.sync(date(2026, 10, 26))
+    assert _paid(world) == [2_000.0, 5_000.0]
 
 
 # -- The same holding under a new ticker ---------------------------------------------------

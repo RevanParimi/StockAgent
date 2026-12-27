@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-27 (FIX-093 merged; FIX-081's suite runs; next FIX-082's review)
+# Current handoff - 2026-12-27 (FIX-081 merged; FIX-082 accepted, waits for FIX-092; next FIX-092's review)
 
 ## Now
 
@@ -14,15 +14,15 @@
   corporate-action read sells nothing; a grade, a forecast, a merged holding, a hand sale and a trade's close allow for a bonus or split; an empty pledge
   table at NSE lets no pledged stock through (**live by Sat 2 Jan 12:30**); a transfer between promoters sells nothing. Watches `FIX-073-W1` to `FIX-081-W1`, `FIX-093-W1`.
 - **B-314's other money fixes, FIX-082 to 090, go first. All are built**, each on `story/<ID>`; resume files:
-  [082](evidence/FIX-082-resume.md) (`7eeb8688`, on 081; [review](evidence/FIX-082-review.md) begun: all read, nothing run, no verdict; **next: finish it once 081 is in**; merge it only with 092),
-  [083](evidence/FIX-083-resume.md) (`40bc1892`, on 092; **the same** after 092's; B-371),
+  [082](evidence/FIX-082-resume.md) (`c07d12a1`; [review](evidence/FIX-082-review.md): **accepted**; no suite of its own; merged only as part of 092; B-387),
+  [083](evidence/FIX-083-resume.md) (`40bc1892`, on 092; **a fresh review** after 092's, then its suite; B-371),
   [084](evidence/FIX-084-resume.md) (`72adcee1`, on 083; **the same** after 083's),
   [085](evidence/FIX-085-resume.md) (`40676850`, on 084; **the same** after 084's; B-372),
   [086](evidence/FIX-086-resume.md) (`077fa3bc`, on 085; **the same** after 085's; B-373),
   [087](evidence/FIX-087-resume.md) (`580d7737`, on 086; **the same** after 086's; B-374),
   [088](evidence/FIX-088-resume.md) (`3d0a7db2`, on 087; light; checks pass; **suite after 087's**),
   [089](evidence/FIX-089-resume.md) (`1c95d6ef`, light; B-375), [090](evidence/FIX-090-resume.md) (`6b433e89`).
-  [092](evidence/FIX-092-resume.md) (`fe517257`, on 082, live with it; **the same** after 082's). **Next checks:** 089, 090: take the one before in, then the same; a fresh review of each but 088, 089.
+  [092](evidence/FIX-092-resume.md) (`fe517257`, on 082): **next: its fresh review**, with `c07d12a1` taken in, then the full suite for both, then one merge. **Next checks:** 089, 090: take the one before in, then the same; a fresh review of each but 088, 089.
   Later: [FIX-094](stories/FIX-094.md), [FIX-091](stories/FIX-091.md).
   No page build beside a suite: one stopped the 02:25 push test (B-379). `pytest` here exits 1 with all
   passed: a local file ([076](evidence/FIX-076.md), "Session 6").

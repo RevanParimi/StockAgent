@@ -1,18 +1,13 @@
-# FIX-082 resume (autopilot 1226-1528-p9, 26 Dec 2026)
+# FIX-082 resume (autopilot 1227-0534-p37, 27 Dec 2026)
 
-**State:** built. `story/FIX-082` at `7eeb8688`, not pushed, nothing uncommitted; FIX-081's `b57e236c` (with FIX-075 to 080 and main) is in it. Map, both pages, tests,
-proof and the eight guards pass on it ([receipt](FIX-082.md), "Session 2"). **Owed: the full suite, then the fresh review.**
-
-**Decided:** an event published at or after the buy day's close counts through the 10-session wait, then for 5 closes from session 10 (a review that could not act on
-session 10 does not lose it). It goes live with FIX-092, which decides which announcements may sell at all.
-
-**Files:** `core/portfolio/exit_shadow.py` (`recent_negative_events`, `exit_evidence`); `tests/unit/test_early_bad_news_fix082.py`.
+**State:** built, and reviewed by a fresh session: [accepted](FIX-082-review.md) at `c07d12a1` on `story/FIX-082` (`main` with FIX-080, FIX-081 and FIX-093 in it), local, not pushed, nothing
+uncommitted. `blocked` in STATE for one reason: it goes to `main` only as part of FIX-092. It gets no full suite of its own; the suite on FIX-092's final commit covers both.
 
 **Next, in order:**
-1. From 20:30 IST, after the suites of FIX-075 to 081 and with all seven accepted or unchanged, checkout on `main`: `autopilot.sh suite start 7eeb8688`; put the `waits_for_run`
-   it prints in this story's STATE row. If a review changes one of them, or main's code moved, merge that in first, then `BASE=<FIX-081's new commit> bash
-   analysis_data/fix082/after.sh` again (on this box; pause the planting first, HANDOFF).
-2. On a pass: status `review_required`; a **fresh** session reviews from `REVIEW.md` the diff `git diff b57e236c..story/FIX-082`.
+1. FIX-092's fresh review takes `story/FIX-082` in ([its resume file](FIX-092-resume.md)). Nothing is to be done here before that story is accepted and its suite has passed.
+2. Merge `story/FIX-092` into `main`: it brings this story in. Check: `git merge-base --is-ancestor c07d12a1 main`.
+3. `.stockai/bin/python analysis_data/fix082/rev/acc082.py <merge hash>` writes this story's records (done, the watch `FIX-082-W1`, the receipts, this file deleted). HANDOFF by hand; then
+   `archive_done_tasks.py`, the records guards, commit.
 
-**Failing tests:** none. **On acceptance:** a watch `FIX-082-W1`: the first holding with a high negative NSE filing on sessions 1 to 5 keeps its `event_ids` in
-`exit_shadow.jsonl` up to session 10.
+**If FIX-092 is refused:** this story waits for its next commit; never merge it alone.
+**Failing tests:** none known.

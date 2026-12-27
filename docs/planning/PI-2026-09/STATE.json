@@ -10,7 +10,7 @@
   },
   "active_task": "FIX-094",
   "next_task": "FIX-094",
-  "next_phase": "NOW: fresh review of FIX-094 (decision path) at 9b6e12fd (story/FIX-094, holds c4ccceed): FIX-094.md. From 20:30 IST: one suite for FIX-083 to 090 (accepted if it passes), on 9b6e12fd if FIX-094 is accepted by then, else on c4ccceed; one merge (FIX-087-resume.md). Then 091, 095, 024, 021, 026, 023, 022, SA-028. While a suite runs: no test, proof or second suite. FIX-093 (merged) must be live by Sat 2 Jan 12:30. PAPER-3: look 28 Dec 07:30.",
+  "next_phase": "NOW: build FIX-094's change (decision path) on story/FIX-094 (9b6e12fd): a stock's own list at NSE is cut at 20 rows and the sale takes it for whole: FIX-094-resume.md; then another fresh review. From 20:30 IST: one suite for FIX-083 to 090 (accepted if it passes) on c4ccceed; one merge (FIX-087-resume.md). Then 091, 095, 024, 021, 026, 023, 022, SA-028. While a suite runs: no test, proof or second suite. FIX-093 (merged) must be live by Sat 2 Jan 12:30. PAPER-3: look 28 Dec 07:30.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-082-W1", "story": "FIX-082", "due_ist": "after the deploy carrying 1ab943da; first look Sun 31 Jan 2027, deadline Wed 31 Mar 2027", "status": "pending", "check": "Read-only: for the first holding of the main book with a high negative NSE filing published in its sessions 1 to 5 after the deploy, the filing's id is in event_ids or watch_event_ids of every exit_shadow.jsonl row from then to session 10; if it is in event_ids on session 10, that review, or the next one that could act, sells with case_broken. None by the deadline: close on the tests. Fail: a FIX card.", "trigger": "The first continue after 31 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-082-review.md (Production verification) and STATE/HANDOFF"},
@@ -7056,13 +7056,13 @@
       "points": 1,
       "priority": "P2",
       "scope": "planned",
-      "status": "review_required",
+      "status": "changes_requested",
       "origin": "FIX-079's fresh review, finding 1 (autopilot 1227-0113-p26, 27 Dec 2026), medium on the decision path.",
       "depends_on": ["FIX-079"],
       "review_lane": "decision path: money credited by a hand sale; fresh-session review",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-094.md",
-      "review_receipt": null,
-      "reviewed_revision": null,
+      "review_receipt": "docs/planning/PI-2026-09/evidence/FIX-094-review.md",
+      "reviewed_revision": "9b6e12fd: changes requested",
       "production_verification": {
         "status": "not_started",
         "evidence": null
@@ -7616,6 +7616,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-27", "event": "FIX-094's fresh review (autopilot 1227-1556-p17): changes requested at 9b6e12fd. NSE cuts a stock's own list at 20 rows, so a hand sale can lose an older bonus for good; measured at NSE, its test cases written and not run. B-395."},
     {"date": "2026-12-27", "event": "FIX-094 built by autopilot 1227-1456-p16 (code, documents, checks; tests by 1227-1436-p15): 9b6e12fd on story/FIX-094, review required; the suite waits for 20:30."},
     {"date": "2026-12-27", "event": "FIX-094 begun by autopilot 1227-1436-p15: NSE's list measured from 1995 on, the design decided (build sheet in its receipt), its tests committed on story/FIX-094 (7018c6d0); no product code yet, handed over at the context budget."},
     {"date": "2026-12-27", "event": "FIX-090's fresh review: accepted at c4ccceed if a full suite passes on a commit that holds it; four test cases added, no product code changed; the suite waits for 20:30 with FIX-083 to FIX-089."},

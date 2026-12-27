@@ -1,13 +1,17 @@
-# FIX-094 resume (autopilot 1227-1456-p16, 27 Dec 2026)
+# FIX-094 resume (fresh review, autopilot 1227-1556-p17, 27 Dec 2026): changes requested
 
-**State:** built, every check but the full suite passes, waits for a fresh-session review. `story/FIX-094` at `9b6e12fd` holds `c4ccceed` (FIX-083 to 090). Local, not pushed, nothing uncommitted.
+**State:** `story/FIX-094` at `9b6e12fd` (holds `c4ccceed`, so FIX-083 to 090). Local, nothing uncommitted. Not accepted: [review](FIX-094-review.md), finding 1.
+
+**The fault:** NSE's own list for a stock, asked without dates, stops at its 20 newest rows (TCS: from 25 May 2022). `corp_actions.rows_to_sell` takes any row as a full answer, so a holding bought before those rows is sold without its older bonuses.
 
 **Next, in order:**
-1. A fresh session (not 1227-1436-p15 or 1227-1456-p16) reviews `git diff c4ccceed..9b6e12fd` from the card, the diff and the code, not from this file. Verdict in `evidence/FIX-094-review.md`.
-2. The box by day: `touch /home/coder/project/paper/experiment/planting.pause`, take the suite lock, remove the file after. `bash analysis_data/checks/check_story.sh 094 c4ccceed tests/unit/test_old_purchase_date_fix094.py` runs every check again if code changes. The 3D map's browser test
-   can pass its 900 s limit on a loaded box; `analysis_data/fix094/finish.sh` (it names the commit it expects) runs it alone, then the rest.
-3. From 20:30 IST, one suite: on `9b6e12fd` if it is accepted by then (it holds FIX-083 to 090 too), else on `c4ccceed`. Then the steps of [FIX-087-resume.md](FIX-087-resume.md). On another commit than `c4ccceed`, the rows of FIX-083 to 090 need its `waits_for_run` file.
+1. `cp analysis_data/fix094/rev/test_rr_fix094.py tests/unit/`, run it on `9b6e12fd` (it was never run): F1's three cases should fail. Take it out after.
+2. Put the failing cases in `tests/unit/test_old_purchase_date_fix094.py`, with an NSE that cuts an undated own list at 20 rows; commit them first.
+3. Fix `rows_to_sell` and `known_rows_of` (`corporate_action_list.py`): ask for the stock from 1 Jan 1995 to today (`corporate_events.read_corp_actions` takes no dates yet). Measure a fund first (GOLDBEES, NIFTYBEES). An answer that does not reach the first purchase refuses the sale.
+   Leave the evening sync's reading alone (B-395).
+4. Correct TECHNICAL_DESIGN ("When the market's list does not answer a hand sale"), M5, the Atlas passage `m56-exdate`.
+5. `bash analysis_data/checks/check_story.sh 094 c4ccceed tests/unit/test_old_purchase_date_fix094.py`, the planting paused (`paper/experiment/planting.pause`, removed after). Then another fresh review.
 
-**Files:** `corporate_action_list.py` (`_LISTED_SINCE`, `_lists_rows_to`, `actions_between`, `known_actions`, `known_rows_of`, `_ask_once`), `corp_actions.py` (`rows_to_sell`, `_rows_since`), `portfolio_api.py` (`delete_holding`).
+**Tonight's suite is not this story's:** from 20:30 it runs on `c4ccceed` ([steps](FIX-087-resume.md)).
 
-**Known and left:** B-394. **Failing tests:** none.
+**Failing tests:** none known on the branch; F1 not run.

@@ -1,11 +1,11 @@
 # FIX-081: fresh-session review
 
-**Verdict: accepted at `8895247e`, on one condition: the full suite passes on that commit** (started in its clean copy on 27 Dec 2026, 05:11 IST).
-Until then the story stays `in_progress` and `main` does not hold it. No finding blocks it: the medium one, missing tests, was closed in this review by tests alone; the low one is with
+**Verdict: accepted at `8895247e`.** The one condition was met: the full suite passed on that commit in its clean copy (12,000 and 62 passed), and it was merged into `main` as `89da8198`.
+No finding blocks it: the medium one, missing tests, was closed in this review by tests alone; the low one is with
 FIX-091. Reviewed by autopilot `1227-0429-p35` (Opus 5.6 at xhigh), a **fresh session** that built none of it. An earlier fresh review (`1227-0424-p34`) was cut off before its verdict,
 having run nothing; its four leads are answered below, and the diff and its readers were read again. Lane: decision path (what is sold).
 
-**To close it:** `autopilot.sh suite result 8895247e`. On exit 0: merge `story/FIX-081` into `main`, take the watch below into STATE and `milestones.yaml`, set the
+**Closed 27 Dec 2026** as the next lines ask: `autopilot.sh suite result 8895247e`. On exit 0: merge `story/FIX-081` into `main`, take the watch below into STATE and `milestones.yaml`, set the
 story done. On anything else: read why; a change to the story is a new commit, a new suite and a look at that change by a session that did not make it.
 
 ## Input verified
@@ -55,7 +55,7 @@ alone would act against the company's own statement. The builder's 151 of 169 pa
 `bash analysis_data/fix081/rev/go.sh`, 05:08 to 05:11 IST, on `8895247e`: own cases 6 passed, and on `main`'s code the two that must fail did; the story's, the disclosures', the events', the exit
 rule's, the cases', the brief's, FIX-093's and the map's tests 921 passed; the eight guards pass; proof: "1 fix(es) … 0 not proven" (fails without the fix, 19 passed with it).
 
-**Not exercised:** the full suite (running); a live answer of NSE (the builder read the year on 25 Dec).
+**Not exercised in this review:** the full suite (it passed later, above); a live answer of NSE (the builder read the year on 25 Dec).
 
 ## Production verification (once live)
 

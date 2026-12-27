@@ -821,6 +821,16 @@ watches:
     deadline: 2027-03-31
     action: "STATE pending_production_checks, row FIX-073-W1, has the check and the pass rule."
 
+  - id: FIX-081-W1
+    story: FIX-081
+    title: "A transfer between promoters is stored as neutral and sells nothing"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-27
+    due: 2027-01-31
+    deadline: 2027-03-31
+    action: "STATE pending_production_checks, row FIX-081-W1, has the check and the pass rule."
+
   - id: FIX-093-W1
     story: FIX-093
     title: "The weekly screen rejects a stock pledged above 25% while NSE's pledge table is empty"

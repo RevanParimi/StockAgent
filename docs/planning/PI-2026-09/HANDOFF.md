@@ -10,11 +10,10 @@
 - **CLEAN-003 step B's light half done** (25 Dec 01:15; [receipt](evidence/CLEAN-003-B-implementation.md)): the daily weight
   proposal and the monthly forecast scorecard are off (`rl.learning_diagnostics_enabled: false`); the 1st's mail is the money
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
-- **FIX-075 to 080 and 093 accepted** (reviews in `evidence/`; 075 to 077 live 27 Dec as `c7cda08`, CI green; 078 `6be0284f`, 079 `787b8fd8`, 080 `9148173a`, 093 `abe3650f` merged, push pending): a failed
+- **FIX-075 to 081 and 093 accepted** (reviews in `evidence/`; 075 to 077 live 27 Dec as `c7cda08`, CI green; 078 `6be0284f`, 079 `787b8fd8`, 080 `9148173a`, 093 `abe3650f`, 081 `89da8198` merged, push pending): a failed
   corporate-action read sells nothing; a grade, a forecast, a merged holding, a hand sale and a trade's close allow for a bonus or split; an empty pledge
-  table at NSE lets no pledged stock through (**live by Sat 2 Jan 12:30**). Watches `FIX-073-W1` to `FIX-080-W1`, `FIX-093-W1`.
-- **B-314's other money fixes, FIX-081 to 090, go first. All are built**, each on `story/<ID>`; resume files:
-  [081](evidence/FIX-081-resume.md) (`8895247e`; [reviewed](evidence/FIX-081-review.md): **accepted if its suite passes**, running since 05:11; then merge, by the resume file),
+  table at NSE lets no pledged stock through (**live by Sat 2 Jan 12:30**); a transfer between promoters sells nothing. Watches `FIX-073-W1` to `FIX-081-W1`, `FIX-093-W1`.
+- **B-314's other money fixes, FIX-082 to 090, go first. All are built**, each on `story/<ID>`; resume files:
   [082](evidence/FIX-082-resume.md) (`7eeb8688`, on 081; [review](evidence/FIX-082-review.md) begun: all read, nothing run, no verdict; **next: finish it once 081 is in**; merge it only with 092),
   [083](evidence/FIX-083-resume.md) (`40bc1892`, on 092; **the same** after 092's; B-371),
   [084](evidence/FIX-084-resume.md) (`72adcee1`, on 083; **the same** after 083's),

@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-27 (FIX-083 to 090 ready, one suite from 20:30; next: FIX-094's second fresh review)
+# Current handoff - 2026-12-27 (FIX-083 to 090 and 094 ready, one suite from 20:30; next: FIX-091)
 
 ## Now
 
@@ -22,8 +22,9 @@
   [087](evidence/FIX-087-resume.md) (now `89086266`; [review](evidence/FIX-087-review.md): **accepted if a suite passes**; B-374, B-392),
   [088](evidence/FIX-088-resume.md) (`4b745668`; light; 087 taken in, **checks passed**),
   [089](evidence/FIX-089-resume.md) (`fe9d75c9`, light; 083 to 088 in it, **checks passed**; B-375), [090](evidence/FIX-090-resume.md) (`c4ccceed`, 083 to 089 in it; [review](evidence/FIX-090-review.md): **accepted if a suite passes**; B-376, B-393).
-  **From 20:30, one suite** on `c4ccceed`, one merge ([steps](evidence/FIX-087-resume.md)).
-  Next: [FIX-094](evidence/FIX-094-resume.md) (`fe8ccd00`, on 090: [finding](evidence/FIX-094-review.md) fixed, **checks passed**; second review next; accepted by 20:30, the suite runs on it), [FIX-091](stories/FIX-091.md), [FIX-095](stories/FIX-095.md).
+  [FIX-094](evidence/FIX-094-resume.md) (`fe8ccd00`, on 090; [review](evidence/FIX-094-review.md): **accepted if a suite passes**; B-394 to B-396).
+  **From 20:30, one suite** on `fe8ccd00`, one merge ([steps](evidence/FIX-087-resume.md)).
+  Next: [FIX-091](stories/FIX-091.md), [FIX-095](stories/FIX-095.md).
   No page build beside a suite: one stopped the 02:25 push test (B-379). `pytest` here exits 1 with all
   passed: a local file ([076](evidence/FIX-076.md), "Session 6").
 - **PR-025 step 1 is in** (light; `8ae47ad9`; [receipt](evidence/PR-025-implementation.md)): for 14 days discovery asks up to 20

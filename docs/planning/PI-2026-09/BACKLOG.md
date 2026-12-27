@@ -772,3 +772,8 @@ A holding added with an old buy date gets every dividend since then credited to 
 February at ₹150 to a book of ₹10 L with no price moved: ₹10,000 of cash, "+1.00% today", and the book 0.87% ahead of a level Nifty for good. The longer ago the purchase, the more it is. It was so before FIX-090 too, and the loss limit (off)
 reads the same flows. The profit against cost is right: the owner of the shares did get the dividends. Production: no holding was ever added by hand. **Fix:** `results.capital_flows` adds to an arrival the `DIV` rows booked after it with an
 ex-date before the day it was added, for its own shares; with B-376, which has the same trigger. **Trigger:** the first `manual add` or `csv import` row in a ledger.
+
+**B-394 · low · portfolio · 27 Dec 2026 (FIX-094, by reading the code): a holding typed with a wrong old year gets every bonus and dividend since then.** `POST /portfolio/holdings` takes any date when a price is
+given, 0205-09-25 for 2025 too, and a file import takes any text. The next sync then books on it all that NSE lists since 1995, and FIX-094 lets a sale by hand do the same. 10 shares at ₹3,000 of a company with three 1:1 bonuses since 1995 become 80:
+removing them at ₹3,000 credits ₹2,40,000 for the ₹30,000 put in, and the dividends come on top. Before FIX-079 a removal on the day of the slip gave back ₹30,000. Production: no holding was ever added by hand (25 Dec, both books). **Fix:** refuse a buy date before
+NSE's first trading day (3 Nov 1994), or ask "is this the year you mean?", and one after today, in the form and in the import. **Trigger:** the first `manual add` or `csv import` row in a ledger.

@@ -498,8 +498,9 @@ def rows_to_sell(holding: Holding, on: date) -> tuple[dict[str, list[dict]], str
     `known_rows`, and when it was the whole market's list that did not answer,
     NSE's own list for this stock, which the evening sync asks for first. An
     empty one is no answer: NSE gives one for a small company (SME) that had a
-    bonus (B-380), and the sale would lose half the money for good. A screen does
-    not come here: it would ask NSE once for every holding.
+    bonus (B-380), and the sale would lose half the money for good. Nor is one
+    that begins after the first purchase (`known_rows_of`). A screen does not
+    come here: it would ask NSE once for every holding.
 
     Example: 100 shares, a 1:1 bonus went ex today, the market's list is out of
     reach and the stock's own holds the bonus: 200 shares are sold."""
@@ -511,7 +512,7 @@ def rows_to_sell(holding: Holding, on: date) -> tuple[dict[str, list[dict]], str
     if by_code:                  # the market's list answered: it was the stock's own that did not
         return {}, why
     code = nse_symbol(holding.symbol, on)
-    rows, own_why = known_rows_of(code, on)
+    rows, own_why = known_rows_of(code, on, _bought_on(holding))
     if rows:
         return {code: rows}, ""
     return {}, f"{why}; {own_why or _empty_own_list(code)}"
@@ -536,7 +537,7 @@ def _rows_since(since: dict[str, date], on: date) -> tuple[dict[str, list[dict]]
     for symbol, code in unnamed.items():
         if _always_listed(code, listing):
             continue
-        rows, why = known_rows_of(code, on)
+        rows, why = known_rows_of(code, on, since[symbol])
         if rows is None:
             unread[symbol] = why
         else:

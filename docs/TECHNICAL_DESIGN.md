@@ -2597,6 +2597,14 @@ per share, once for each row NSE lists. The raw quantity and buy price never cha
   a turn of its own, so a long read of the market holds it up 10 seconds at most. An empty
   list of the stock's own is no answer: NSE gives one for a small company that had a bonus.
   A screen does not ask this, since it would be one question for each holding.
+- **NSE cuts a stock's own list at its 20 newest rows (FIX-094)** when it is asked without
+  dates. A list of fewer is whole. One of 20 answers only when its first ex-date is not after
+  the first purchase; else NSE is asked again with dates, from 1995 on, which gives every row of
+  a company but none of a fund (`corporate_action_list.known_rows_of`). When the rows it gave
+  before are not in that answer, no list answers and the sale is refused. **Example:** 100 TCS
+  bought in January 2018. The 20 newest rows begin in May 2022; the list with dates has 90, the
+  1:1 bonus of 31 May 2018 among them: 200 shares are sold, not 100. The evening sync still
+  reads the cut list (BACKLOG B-395).
   **With no list a hand sale is refused** (503, nothing written, "try again in a few minutes"): half the money could
   be lost for good, and waiting loses nothing. It is not refused when no price was
   found, since the sale is then at cost, the same rupees on either count, nor for a

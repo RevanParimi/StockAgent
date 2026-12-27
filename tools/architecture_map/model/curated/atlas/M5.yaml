@@ -465,7 +465,7 @@ asked:
     q: What does the screen show on the ex-date, before the sync has run?
     passages:
       - {text: "The new shares. An action counts when its ex-date is on or before the day of the close in use, so the screens and the Sunday review work the count out on a copy of the book and write nothing. The list for the whole market never holds a fund or a small company, so NSE is asked for such a stock by itself. If no list answers, they show the stored count. NSE's list begins in January 1995, so a holding bought before that is counted from there.", source: "corp_actions.py::counted_at · corp_actions.py::known_rows · corporate_action_list.py::known_actions"}
-      - {text: "A sale by hand books the action first, under the account's lock and by the sync's own code, then sells. When the list for the whole market does not answer, NSE is asked for that one stock. If that fails or is empty the sale is refused, because half the money could be lost for good and waiting loses nothing.", source: "portfolio_api.py::delete_holding · corp_actions.py::rows_to_sell · corp_actions.py::book_actions"}
+      - {text: "A sale by hand books the action first, under the account's lock and by the sync's own code, then sells. When the list for the whole market does not answer, NSE is asked for that one stock: its 20 newest rows, and when they begin after the purchase, all of them since 1995. If that fails or is empty the sale is refused, because half the money could be lost for good and waiting loses nothing.", source: "portfolio_api.py::delete_holding · corp_actions.py::rows_to_sell · corporate_action_list.py::known_rows_of · corp_actions.py::book_actions"}
   - id: m56-percent
     at: M5.6
     q: Why is a percent dividend skipped?

@@ -20,7 +20,8 @@ actions_between(a, b)     -> the list for the ex-dates a..b, asked now, else the
 known_actions(a, b)       -> the same for a screen or a hand sale between two
                              syncs: the list on hand when it answers, else NSE
                              asked once (FIX-079). Never raises.
-known_rows_of(code, on)   -> the same for one stock, from its own list: for a
+known_rows_of(code, on, since)
+                          -> the same for one stock, from its own list: for a
                              fund or a small company (SME), which the list for
                              every equity never holds (FIX-079), and for a hand
                              sale when that list does not answer (FIX-094).
@@ -29,6 +30,9 @@ known_rows_of(code, on)   -> the same for one stock, from its own list: for a
 FIX-094: NSE's list begins in January 1995, so no question here is about an
 earlier day: a year without a row counts as a failed read, and one holding
 bought in 1992, or in the year 205 by a slip of the keys, failed every read.
+And a stock's own list, asked without dates, stops at its 20 newest rows: TCS's
+begins in May 2022 and names no bonus of 2018. Asked with dates it is whole for
+a company (37 of 37, 90 rows for TCS) and has no row of a fund's (27 Dec 2026).
 
 The cache is {DISCOVERY_DATA_DIR}/corporate_actions.json:
 {"fetched_at": UTC ISO time, "fetched_on": IST date, "from": first ex-date
@@ -71,13 +75,15 @@ _ALWAYS_ROWS_DAYS = 60          # the market lists rows in any two months: none 
 _NAMING_DAYS = _MAX_SPAN_DAYS   # a year, one request: long enough to name most stocks it knows
 # FIX-094: NSE lists no row before this day, and some in any two months since (27 Dec 2026).
 _LISTED_SINCE = date(1995, 1, 1)
+_OWN_LIST_CUT = 20              # a stock's own list, asked without dates, is its newest 20 rows
 # FIX-079: what a screen or a hand sale asked, kept by this process.
 _ASK_WAIT_S = 10.0              # how long a request waits for the one that is asking NSE
 _ASK_AGAIN_S = 60.0             # how long a failed ask stands before NSE is asked again
 _ask_lock = threading.Lock()    # one question about the whole market at a time
 _own_lock = threading.Lock()    # and one about a stock by itself: the market's can take 41 s
 _kept: ActionList | None = None
-_kept_own: dict[str, tuple[str, list[dict]]] = {}     # NSE's code -> (the day read, its rows)
+# NSE's code -> (the day read, its rows, the first ex-date of a list NSE cut, "" for a whole one)
+_kept_own: dict[str, tuple[str, list[dict], str]] = {}
 _ask_failed: dict[str, tuple[float, str]] = {}        # what was asked -> (when, why it failed)
 _now = time.monotonic           # a seam: tests move the clock
 
@@ -112,8 +118,9 @@ def _spans(first: date, last: date) -> list[tuple[date, date]]:
     return out
 
 
-def _read_span(nse, first: date, last: date) -> list[dict]:
-    raw = nse.actions("equities",
+def _read_span(nse, first: date, last: date, code: str = "") -> list[dict]:
+    """NSE's rows with an ex-date from `first` to `last`, of the stock `code` alone if given."""
+    raw = nse.actions("equities", **({"symbol": code} if code else {}),
                       from_date=datetime(first.year, first.month, first.day),
                       to_date=datetime(last.year, last.month, last.day))
     items = raw.get("data") if isinstance(raw, dict) else raw
@@ -368,19 +375,64 @@ def known_actions(first: date, on: date) -> tuple[ActionList | None, str]:
     return _ask_once("the whole market's list", lambda: _on_hand(first, on), ask, _ask_lock)
 
 
-def known_rows_of(code: str, on: date) -> tuple[list[dict] | None, str]:
-    """(every row NSE lists for the stock `code` by itself, ""), or (None, why).
+def _starts(rows: list[dict]) -> str:
+    """The first ex-date of a stock's own list that NSE cut, "" for a whole one."""
+    from services.data.fetchers.corporate_events import _parse_nse_date
+    if len(rows) < _OWN_LIST_CUT:
+        return ""
+    return min(filter(None, (_parse_nse_date(str(r.get("exDate") or "")) for r in rows)),
+               default=date.max.isoformat())
+
+
+def _read_whole(code: str, newest: list[dict], on: date) -> list[dict]:
+    """Every row NSE lists for the stock `code` up to `on`, each once, asked with
+    dates. Raises when a row of `newest`, NSE's answer without dates, is not
+    among them: with dates it has none of a fund's."""
+    from services.data.fetchers.corporate_events import _parse_nse_date
+    from services.data.fetchers.nse_client import close_nse
+    nse = _make_nse_client()
+    try:
+        rows = _read_span(nse, _LISTED_SINCE, on, code)
+    finally:
+        close_nse(nse)
+
+    def said(listed: list[dict]) -> set[tuple[str, str]]:
+        return {(day, str(r.get("subject") or "").strip()) for r in listed
+                if (day := _parse_nse_date(str(r.get("exDate") or ""))) and day <= on.isoformat()}
+    lacks = len(said(newest) - said(rows))
+    if lacks:
+        raise ValueError(f"{lacks} of its newest rows are not in the list since {_LISTED_SINCE}")
+    return [dict(r) for r in dict.fromkeys(tuple(r.items()) for r in rows)]
+
+
+def known_rows_of(code: str, on: date,
+                  since: date | None = None) -> tuple[list[dict] | None, str]:
+    """(NSE's rows for the stock `code` by itself, ""), or (None, why). They hold
+    every ex-date after `since` up to `on`. Without `since` the list may be one
+    NSE cut, and its reader judges by its first row (`entry_basis`).
+
     One read on `on` or later answers for the ex-dates up to `on`, as with the
-    whole market's list. It waits only for another stock's, never for that one."""
+    whole market's list. It waits only for another stock's, never for that one.
+
+    Example: 100 TCS bought in January 2018. Its 20 newest rows begin in May
+    2022, so NSE is asked again with dates, and the 1:1 bonus of 31 May 2018 is
+    there."""
+    def reaches(starts: str) -> bool:
+        return not starts or since is None or starts <= since.isoformat()
+
     def on_hand() -> list[dict] | None:
-        read_on, rows = _kept_own.get(code, ("", []))
-        return rows if read_on >= on.isoformat() else None
+        read_on, rows, starts = _kept_own.get(code, ("", [], ""))
+        return rows if read_on >= on.isoformat() and reaches(starts) else None
 
     def ask() -> list[dict]:
         from services.data.fetchers.corporate_events import read_corp_actions
-        read_on = datetime.now(IST).date().isoformat()
+        today = datetime.now(IST).date()
         rows = [r for r in read_corp_actions(code) if isinstance(r, dict)]
-        _kept_own[code] = (read_on, rows)
+        starts = _starts(rows)
+        _kept_own[code] = (today.isoformat(), rows, starts)
+        if not reaches(starts):                # kept all the same: it answers for a later purchase
+            rows = _read_whole(code, rows, today)
+            _kept_own[code] = (today.isoformat(), rows, "")
         return rows
 
     return _ask_once(f"NSE's own list for {code}", on_hand, ask, _own_lock)

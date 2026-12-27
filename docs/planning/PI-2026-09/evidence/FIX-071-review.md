@@ -59,3 +59,7 @@ Read-only: the first Saturday 12:30 run after the deploy (26 Dec, or 2 Jan). Rea
 the run day, with no `refresh_error`; or the refresh failed twice, the job is `partial` with "bulk/block deals failed" in its note, and `bulk_block`
 is dark and told once (the kept deals of 5 Dec are too old for any Saturday from 19 Dec). Anything else: a FIX card.
 `production_verification`: pending deployment.
+
+## Production
+
+**`FIX-071-W1` passed.** Read 26 Dec 2026 18:00 IST (autopilot 1226-1749-p13), live commit 1a59b52a, the run of 26 Dec 12:30, status ok, no note: the deals were read at 12:30:07 at the first try, window 28 Nov to 26 Dec (the run day), no refresh error, and the screen has no bulk_block check.

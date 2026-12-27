@@ -9,6 +9,14 @@ it watches.
 pricing imports daily_review, which imports the feedback agent and weight
 adapter — so a module-level import would load the graded components at import
 time. The default is resolved lazily inside _default_price_fn.
+
+FIX-076: the advice, alert, shelf and switch lanes put the horizon's close in
+the price basis of the call's close (core/audit/price_basis.py): a bonus or a
+split between the two is not a fall. Where that cannot be done, no row is
+written. A gap that a later night may close counts as `skipped_unpriceable`;
+one that no later read changes counts as `no_basis`, which is not a failed run.
+The IPO lane reads raw closes, as the IPO history it is compared with does
+(BACKLOG B-363).
 """
 from __future__ import annotations
 
@@ -20,6 +28,7 @@ from typing import Callable
 
 from backend.shared.config.settings.loader import cfg
 from backend.shared.schemas.audit import AuditOutcome
+from core.audit import price_basis
 from core.audit.rules import excess, is_correct, pct_change
 from core.config import settings
 from core.intelligence.rl.nse_calendar import trading_days_after
@@ -54,10 +63,25 @@ def _unpriceable(exc: Exception) -> bool:
     return mod is not None and isinstance(exc, mod.PriceUnavailableError)
 
 
-def _default_price_fn(symbol: str, on: date) -> float:
-    """Lazy import — see module docstring."""
-    from core.portfolio.pricing import close_on
-    return close_on(symbol, on)
+def _default_price_fn(symbol: str, on: date):
+    """The close with its session and source (pricing.SessionClose). Lazy
+    import — see module docstring."""
+    from core.portfolio.pricing import session_close
+    return session_close(symbol, on)[0]
+
+
+def _summary() -> dict:
+    """The counts of a lane that converts its closes (module docstring)."""
+    return {"graded": 0, "skipped_unpriceable": 0, "already_present": 0, "no_basis": 0}
+
+
+def _gap_count(gap: price_basis.NoBasis) -> str:
+    return "no_basis" if gap.lasting else "skipped_unpriceable"
+
+
+def _named_basis(*legs: tuple[str, str]) -> str:
+    """The `basis` of a row that prices two stocks: each one's ratios, by name."""
+    return "; ".join(f"{symbol} {note}" for symbol, note in legs if note)
 
 
 def _user_dir(user_id: str, base_dir: str | None) -> Path:
@@ -85,21 +109,29 @@ def _load_advice_rows(user_id: str, base_dir: str | None) -> list[dict]:
 def _switch_excess(
     row: dict, issued: date, matured: date, bench_pct: float,
     price_fn: Callable[[str, date], float],
-) -> float | None:
-    """Excess return of a SWITCH's destination over the same window.
+    corp_actions: price_basis.Lookup | None = None,
+) -> tuple[float, str] | None:
+    """(excess return of a SWITCH's destination over the same window, the
+    ratios applied to its horizon close).
 
     A SWITCH says "leave X for Y". Grading only whether X fell would call a
     switch correct even when Y fell further. Returns None when there is no
-    candidate or it cannot be priced — absent, never fatal, because the
-    origin's grade is still valid on its own.
+    candidate, it cannot be priced or its two closes have no common price
+    basis — absent, never fatal, because the origin's grade is still valid on
+    its own.
     """
     candidate = (row.get("switch_candidate") or "").strip()
     if not candidate:
         return None
     try:
-        entry = float(price_fn(candidate, issued))
-        exit_close = float(price_fn(candidate, matured))
-        return excess(pct_change(entry, exit_close), bench_pct)
+        lookup = corp_actions or price_basis.market_actions(matured)
+        entry, bar = price_basis.entry_in_basis(candidate, issued, matured, price_fn, lookup)
+        exit_close, note = price_basis.exit_in_basis(
+            candidate, bar, bar, matured, price_fn, lookup)
+        return excess(pct_change(entry, exit_close), bench_pct), note
+    except price_basis.NoBasis as gap:
+        logger.debug("[audit] switch candidate %s: %s", candidate, gap)
+        return None
     except Exception as exc:   # FIX-068: still None; a missing close is normal and stays quiet
         if not _unpriceable(exc):
             logger.warning("[audit] switch candidate %s could not be graded (%s)",
@@ -115,6 +147,7 @@ def grade_advice_lane(
     bench=None,
     price_fn: Callable[[str, date], float] | None = None,
     base_dir: str | None = None,
+    corp_actions: price_basis.Lookup | None = None,
 ) -> dict:
     """Grade every advice row whose horizon has matured on or before `on`."""
     from core.audit.benchmark import BenchmarkSeries
@@ -123,9 +156,10 @@ def grade_advice_lane(
     store = store or AuditOutcomeStore(user_id=user_id, base_dir=base_dir)
     bench = bench or BenchmarkSeries()
     price_fn = price_fn or _default_price_fn
+    lookup = corp_actions or price_basis.market_actions(on)
 
     seen = store.existing_keys()
-    graded = skipped = already = 0
+    summary = _summary()
     bad, first = 0, None
     horizons = _horizons()   # FIX-068: read once, so a bad config warns once
 
@@ -135,23 +169,29 @@ def grade_advice_lane(
             symbol = row["symbol"]
             entry = float(row["close"])
             ref = f"{row['date']}|{symbol}|{row.get('rationale_hash', '')}"
+            edges = price_basis.stored_edges(issued)
         except Exception as exc:   # FIX-068: counted as skipped, as before; warned once below
             bad, first = bad + 1, first or exc
-            skipped += 1
+            summary["skipped_unpriceable"] += 1
             continue
 
         for horizon in horizons:
             if (ref, horizon) in seen:
-                already += 1
+                summary["already_present"] += 1
                 continue
             matured = trading_days_after(issued, horizon)
             if matured > on:
                 continue
             try:
-                exit_close = float(price_fn(symbol, matured))
+                exit_close, basis = price_basis.exit_in_basis(
+                    symbol, *edges, matured, price_fn, lookup)
                 ret = pct_change(entry, exit_close)
                 bench_pct = bench.pct_change(issued, matured)
                 exc = excess(ret, bench_pct)
+                switched = _switch_excess(row, issued, matured, bench_pct, price_fn, lookup)
+                if switched is not None:
+                    basis = _named_basis((symbol, basis),
+                                         (row["switch_candidate"].strip(), switched[1]))
                 outcome = AuditOutcome(
                     ref=ref, lane="advice", user_id=user_id, symbol=symbol,
                     verdict=row.get("verdict", ""),
@@ -164,21 +204,24 @@ def grade_advice_lane(
                     bench_pct=bench_pct, excess_pct=exc,
                     correct=is_correct(row.get("verdict", ""), exc),
                     graded_at=datetime.now(timezone.utc).isoformat(),
-                    switch_excess_pct=_switch_excess(
-                        row, issued, matured, bench_pct, price_fn),
+                    switch_excess_pct=None if switched is None else switched[0],
+                    basis=basis,
                 )
+            except price_basis.NoBasis as gap:
+                logger.debug("[audit] %s @%dtd: %s", symbol, horizon, gap)
+                summary[_gap_count(gap)] += 1
+                continue
             except Exception as exc_err:
                 logger.debug("[audit] %s @%dtd unpriceable (non-fatal): %s",
                              symbol, horizon, exc_err)
-                skipped += 1
+                summary["skipped_unpriceable"] += 1
                 continue
             store.append(outcome)
             seen.add((ref, horizon))
-            graded += 1
+            summary["graded"] += 1
 
     _warn_unreadable("advice ledger rows", bad, first)
-    return {"graded": graded, "skipped_unpriceable": skipped,
-            "already_present": already}
+    return summary
 
 
 def _load_alert_rows(sent_log: str | None) -> list[dict]:
@@ -203,13 +246,15 @@ def _load_alert_rows(sent_log: str | None) -> list[dict]:
 
 
 def _grade_one(
-    *, ref, lane, user_id, symbol, verdict, triggers, issued, entry, horizon,
-    matured, store, bench, price_fn, conviction=None,
-) -> bool:
-    """Mark one (ref, horizon) and append it. Returns True when a row was
-    written. Never raises."""
+    *, ref, lane, user_id, symbol, verdict, triggers, issued, entry, edges,
+    horizon, matured, store, bench, price_fn, lookup, conviction=None,
+) -> str:
+    """Mark one (ref, horizon) and append it. `edges`: the two sessions the
+    entry close lies between (price_basis.exit_in_basis). Returns the count
+    to raise: "graded" when a row was written. Never raises."""
     try:
-        exit_close = float(price_fn(symbol, matured))
+        exit_close, basis = price_basis.exit_in_basis(
+            symbol, *edges, matured, price_fn, lookup)
         ret = pct_change(entry, exit_close)
         bench_pct = bench.pct_change(issued, matured)
         exc = excess(ret, bench_pct)
@@ -224,19 +269,23 @@ def _grade_one(
             bench_pct=bench_pct, excess_pct=exc,
             correct=is_correct(verdict, exc),
             graded_at=datetime.now(timezone.utc).isoformat(),
-            conviction=conviction,
+            conviction=conviction, basis=basis,
         ))
-        return True
+        return "graded"
+    except price_basis.NoBasis as gap:
+        logger.debug("[audit] %s %s @%dtd: %s", lane, symbol, horizon, gap)
+        return _gap_count(gap)
     except Exception as exc_err:
         logger.debug("[audit] %s %s @%dtd ungradeable (non-fatal): %s",
                      lane, symbol, horizon, exc_err)
-        return False
+        return "skipped_unpriceable"
 
 
 def grade_alert_lane(
     on: date, user_id: str, *, store=None, bench=None,
     price_fn: Callable[[str, date], float] | None = None,
     base_dir: str | None = None, sent_log: str | None = None,
+    corp_actions: price_basis.Lookup | None = None,
 ) -> dict:
     """Grade alerts that carry an advice_ref. Ops alerts, index-watch and
     lock-in notices are NOT predictions and are never graded."""
@@ -246,9 +295,10 @@ def grade_alert_lane(
     store = store or AuditOutcomeStore(user_id=user_id, base_dir=base_dir)
     bench = bench or BenchmarkSeries()
     price_fn = price_fn or _default_price_fn
+    lookup = corp_actions or price_basis.market_actions(on)
 
     seen = store.existing_keys()
-    graded = skipped = already = 0
+    summary = _summary()
     bad, first = 0, None
     horizons = _horizons()   # FIX-068: read once, so a bad config warns once
 
@@ -261,45 +311,49 @@ def grade_alert_lane(
             symbol = row["symbol"]
         except Exception as exc:   # FIX-068: counted as skipped, as before; warned once below
             bad, first = bad + 1, first or exc
-            skipped += 1
+            summary["skipped_unpriceable"] += 1
             continue
         for horizon in horizons:
             akey = (f"alert:{ref}", horizon)
             if akey in seen:
-                already += 1
+                summary["already_present"] += 1
                 continue
             matured = trading_days_after(issued, horizon)
             if matured > on:
                 continue
             try:
-                entry = float(price_fn(symbol, issued))
+                entry, bar = price_basis.entry_in_basis(
+                    symbol, issued, matured, price_fn, lookup)
+            except price_basis.NoBasis as gap:
+                logger.debug("[audit] alert %s @%dtd: %s", symbol, horizon, gap)
+                summary[_gap_count(gap)] += 1
+                continue
             except Exception as exc:   # FIX-068: skipped as before; a missing close stays quiet
                 if not _unpriceable(exc):
                     logger.warning("[audit] alert entry close for %s failed (%s)",
                                    symbol, type(exc).__name__)
-                skipped += 1
+                summary["skipped_unpriceable"] += 1
                 continue
-            ok = _grade_one(
+            result = _grade_one(
                 ref=f"alert:{ref}", lane="alert", user_id=user_id,
                 symbol=symbol, verdict="", triggers=[row.get("kind", "")],
-                issued=issued, entry=entry, horizon=horizon, matured=matured,
-                store=store, bench=bench, price_fn=price_fn,
+                issued=issued, entry=entry, edges=(bar, bar), horizon=horizon,
+                matured=matured, store=store, bench=bench, price_fn=price_fn,
+                lookup=lookup,
             )
-            if ok:
+            summary[result] += 1
+            if result == "graded":
                 seen.add(akey)
-                graded += 1
-            else:
-                skipped += 1
 
     _warn_unreadable("alert log rows", bad, first)
-    return {"graded": graded, "skipped_unpriceable": skipped,
-            "already_present": already}
+    return summary
 
 
 def grade_shelf_lane(
     on: date, user_id: str, *, store=None, bench=None,
     price_fn: Callable[[str, date], float] | None = None,
     base_dir: str | None = None, shelf_path: str | None = None,
+    corp_actions: price_basis.Lookup | None = None,
 ) -> dict:
     """Grade shelf ideas for conviction calibration. `correct` is always None:
     a shelf add is a research candidate, not a call."""
@@ -309,20 +363,21 @@ def grade_shelf_lane(
     store = store or AuditOutcomeStore(user_id=user_id, base_dir=base_dir)
     bench = bench or BenchmarkSeries()
     price_fn = price_fn or _default_price_fn
+    lookup = corp_actions or price_basis.market_actions(on)
 
     path = Path(shelf_path) if shelf_path else \
         Path(settings.DISCOVERY_DATA_DIR) / "shelf.json"
     if not path.exists():
-        return {"graded": 0, "skipped_unpriceable": 0, "already_present": 0}
+        return _summary()
     try:
         ideas = json.loads(path.read_text(encoding="utf-8")).get("ideas", [])
     except Exception as exc:   # FIX-068: nothing graded, as before
         logger.warning("[audit] shelf file unreadable, shelf lane graded nothing (%s)",
                        type(exc).__name__)
-        return {"graded": 0, "skipped_unpriceable": 0, "already_present": 0}
+        return _summary()
 
     seen = store.existing_keys()
-    graded = skipped = already = 0
+    summary = _summary()
     bad, first = 0, None
     horizons = _horizons()   # FIX-068: read once, so a bad config warns once
 
@@ -332,36 +387,35 @@ def grade_shelf_lane(
             symbol = idea["symbol"]
             entry = float(idea["close_at_add"])
             conviction = float(idea.get("conviction", 0.0))
+            edges = price_basis.stored_edges(issued)
         except Exception as exc:   # FIX-068: counted as skipped, as before; warned once below
             bad, first = bad + 1, first or exc
-            skipped += 1
+            summary["skipped_unpriceable"] += 1
             continue
         if entry <= 0:
-            skipped += 1
+            summary["skipped_unpriceable"] += 1
             continue
         ref = f"shelf:{idea['added']}|{symbol}"
         for horizon in horizons:
             if (ref, horizon) in seen:
-                already += 1
+                summary["already_present"] += 1
                 continue
             matured = trading_days_after(issued, horizon)
             if matured > on:
                 continue
-            ok = _grade_one(
+            result = _grade_one(
                 ref=ref, lane="shelf", user_id=user_id, symbol=symbol,
                 verdict="", triggers=[], issued=issued, entry=entry,
-                horizon=horizon, matured=matured, store=store, bench=bench,
-                price_fn=price_fn, conviction=conviction,
+                edges=edges, horizon=horizon, matured=matured, store=store,
+                bench=bench, price_fn=price_fn, lookup=lookup,
+                conviction=conviction,
             )
-            if ok:
+            summary[result] += 1
+            if result == "graded":
                 seen.add((ref, horizon))
-                graded += 1
-            else:
-                skipped += 1
 
     _warn_unreadable("shelf ideas", bad, first)
-    return {"graded": graded, "skipped_unpriceable": skipped,
-            "already_present": already}
+    return summary
 
 
 def _switch_lane_enabled() -> bool:
@@ -372,6 +426,7 @@ def grade_switch_lane(
     on: date, user_id: str, *, store=None, bench=None,
     price_fn: Callable[[str, date], float] | None = None,
     base_dir: str | None = None,
+    corp_actions: price_basis.Lookup | None = None,
 ) -> dict:
     """Grade every matured (origin, candidate) pair the advisor evaluated.
 
@@ -385,13 +440,14 @@ def grade_switch_lane(
     from core.audit.store import AuditOutcomeStore
     from core.portfolio.store import PortfolioStore
 
-    summary = {"graded": 0, "skipped_unpriceable": 0, "already_present": 0}
+    summary = _summary()
     if not _switch_lane_enabled():
         return summary
 
     store = store or AuditOutcomeStore(user_id=user_id, base_dir=base_dir)
     bench = bench or BenchmarkSeries()
     price_fn = price_fn or _default_price_fn
+    lookup = corp_actions or price_basis.market_actions(on)
     max_rows = int(cfg("audit.switch_grade_max_rows_per_run", fallback=2000))
 
     evals = PortfolioStore(user_id=user_id,
@@ -406,6 +462,7 @@ def grade_switch_lane(
             break
         try:
             issued = date.fromisoformat(row.date)
+            edges = price_basis.stored_edges(issued)
         except Exception as exc:   # FIX-068: skipped as before; warned once below
             bad, first = bad + 1, first or exc
             summary["skipped_unpriceable"] += 1
@@ -420,8 +477,12 @@ def grade_switch_lane(
                 continue
             try:
                 bench_pct = bench.pct_change(issued, matured)
-                origin_exit = float(price_fn(row.origin, matured))
-                dest_exit = float(price_fn(row.candidate, matured))
+                for leg in (row.origin, row.candidate):   # both, before a price is read
+                    price_basis.check_basis(leg, *edges, matured, lookup)
+                origin_exit, origin_note = price_basis.exit_in_basis(
+                    row.origin, *edges, matured, price_fn, lookup)
+                dest_exit, dest_note = price_basis.exit_in_basis(
+                    row.candidate, *edges, matured, price_fn, lookup)
                 origin_ret = pct_change(row.origin_close, origin_exit)
                 origin_excess = excess(origin_ret, bench_pct)
                 dest_excess = excess(
@@ -438,7 +499,14 @@ def grade_switch_lane(
                     bench_pct=bench_pct, excess_pct=origin_excess,
                     correct=is_switch_correct(origin_excess, dest_excess),
                     graded_at=datetime.now(timezone.utc).isoformat(),
-                    switch_excess_pct=dest_excess, candidate=row.candidate)
+                    switch_excess_pct=dest_excess, candidate=row.candidate,
+                    basis=_named_basis((row.origin, origin_note),
+                                       (row.candidate, dest_note)))
+            except price_basis.NoBasis as gap:
+                logger.debug("[audit] switch %s->%s @%dtd: %s", row.origin,
+                             row.candidate, horizon, gap)
+                summary[_gap_count(gap)] += 1
+                continue
             except Exception as exc:
                 logger.debug("[audit] switch %s->%s @%dtd ungradeable "
                              "(non-fatal): %s", row.origin, row.candidate,
@@ -592,7 +660,7 @@ def grade_ipo_lane(
             if matured > on:
                 continue
             try:
-                exit_close = float(price_fn(symbol, matured))
+                exit_close = float(price_basis.read_close(price_fn, symbol, matured).close)
                 ret = pct_change(facts.issue_price, exit_close)
                 bench_pct = bench.pct_change(listed, matured)
                 exc = excess(ret, bench_pct)
@@ -632,15 +700,19 @@ def grade_due(on: date, user_id: str | None = None, **kw) -> dict:
     YARD-1: then each idea and holding graded so far gets its figure against
     the index of companies its size (core/audit/size_yard.py), in `size`. It
     is not a lane: its counts are never added to `graded`, and a failure
-    there never touches the grades against the NIFTY 50."""
+    there never touches the grades against the NIFTY 50.
+
+    FIX-076: the lanes that convert their closes share one reading of NSE's
+    whole-market list; the idea lanes read NSE stock by stock, as before."""
     uid = user_id or settings.PORTFOLIO_DEFAULT_USER_ID
+    lookup = kw.get("corp_actions") or price_basis.market_actions(on)
     lanes: dict[str, dict] = {}
     for name, fn in (("advice", grade_advice_lane),
                      ("alert", grade_alert_lane),
                      ("shelf", grade_shelf_lane),
                      ("switch", grade_switch_lane),
                      ("ipo", grade_ipo_lane)):
-        allowed = {k: v for k, v in kw.items()
+        allowed = {k: v for k, v in {**kw, "corp_actions": lookup}.items()
                    if k in _LANE_KWARGS[name] or k in _COMMON_KWARGS}
         try:
             lanes[name] = fn(on, uid, **allowed)
@@ -676,6 +748,6 @@ _COMMON_KWARGS = {"store", "bench", "price_fn", "base_dir"}
 _IDEA_KWARGS = {"discovery_dir", "panel", "corp_actions"}
 _SIZE_KWARGS = {"store", "base_dir", "size_dir", "listing", "fetch_members", "fetch_closes",
                 "pause"}
-_LANE_KWARGS = {"advice": set(), "alert": {"sent_log"},
-                "shelf": {"shelf_path"}, "switch": set(),
+_LANE_KWARGS = {"advice": {"corp_actions"}, "alert": {"sent_log", "corp_actions"},
+                "shelf": {"shelf_path", "corp_actions"}, "switch": {"corp_actions"},
                 "ipo": {"verdicts_dir", "history_store", "cache_path"}}

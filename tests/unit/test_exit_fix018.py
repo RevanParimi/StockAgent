@@ -638,11 +638,12 @@ BONUS = {"subject": "Bonus 1:1", "exDate": "28-Oct-2026"}
     (TimeoutError("read timed out"), None), ({}, None), ({"data": None}, None), (None, None),
     ("<html>", None), ("client", None),
 ])
-def test_grading_tells_a_failed_read_from_an_empty_answer_and_the_sync_does_not(
+def test_grading_and_the_sync_tell_a_failed_read_from_an_empty_answer(
         monkeypatch, answer, rows):
     """`read_corp_actions` returns NSE's rows, [] only for an empty answer, and raises when the
     list could not be read (no client, a failed request, an answer of no known shape).
-    `fetch_corp_actions`, which the holding sync reads, still returns [] for both."""
+    The holding sync reads it too since FIX-075; `fetch_corp_actions`, which the investment
+    case reads at a buy, still returns [] for both."""
     from services.data.fetchers import corporate_events as ce
 
     def client():
@@ -658,10 +659,11 @@ def test_grading_tells_a_failed_read_from_an_empty_answer_and_the_sync_does_not(
         assert ce.read_corp_actions("AAA") == rows == ce.fetch_corp_actions("AAA")
 
 
-def test_the_sync_receives_the_same_for_a_failed_read_and_an_empty_list(monkeypatch, tmp_path):
-    """Through the real sync (core/portfolio/corp_actions.py): a list that cannot be read and an
-    empty one both give the holding nothing to apply, the same record and no named gap (FIX-017
-    asks NSE under its own code, here AAA's)."""
+def test_the_sync_names_a_failed_read_and_records_an_empty_list(monkeypatch, tmp_path):
+    """Through the real sync (core/portfolio/corp_actions.py): an empty list is a record of no
+    rows; a list that cannot be read gives no record and is named (FIX-075; before it, the two
+    were the same). Neither changes the holding (FIX-017 asks NSE under its own code, here
+    AAA's)."""
     from core.portfolio.corp_actions import action_record, sync_corp_actions
     from core.portfolio.store import PortfolioStore
     from services.data.fetchers import corporate_events as ce
@@ -671,8 +673,13 @@ def test_the_sync_receives_the_same_for_a_failed_read_and_an_empty_list(monkeypa
         store = PortfolioStore(user_id="u1", base_dir=str(tmp_path / str(len(got))))
         store.save(Portfolio(user_id="u1", holdings=[_held("2026-09-15")]))
         got.append(sync_corp_actions(store, D))
-    assert got[0] == got[1] == {"applied": 0, "symbols": [],
-                                "records": {"AAA": action_record([], "AAA")}, "gaps": {}}
+        held = store.load().holdings[0]
+        assert (held.adj_qty, held.adj_avg_price) == (_held("2026-09-15").adj_qty,
+                                                      _held("2026-09-15").adj_avg_price)
+    assert got[0] == {"applied": 0, "symbols": [], "records": {"AAA": action_record([], "AAA")},
+                      "gaps": {}, "unread": {}}
+    assert list(got[1].pop("unread")) == ["AAA"]
+    assert got[1] == {"applied": 0, "symbols": [], "records": {}, "gaps": {}}
 
 
 def test_grading_reads_each_list_once_and_names_a_failed_read_as_temporary(monkeypatch):

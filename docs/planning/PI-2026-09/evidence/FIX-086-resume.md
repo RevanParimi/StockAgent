@@ -1,19 +1,16 @@
-# FIX-086 resume (autopilot 1225-1950-p25, 25 Dec 2026)
+# FIX-086 resume (autopilot 1227-0943-p6, 27 Dec 2026)
 
-**Done:** built, self-reviewed, documented; the map's model regenerated. On `story/FIX-086` (from `story/FIX-079`, `460cf3ce`), not pushed,
-tip `188c8d63`. Nothing uncommitted. The rule, decisions, tests and points for the reviewer: [FIX-086.md](FIX-086.md).
+**State:** built, and reviewed by a fresh session: accepted at `5981af56` if a full suite passes on a commit that holds it ([review](FIX-086-review.md)). `story/FIX-086` holds `story/FIX-085` (`bb134a73`), so FIX-083, FIX-084, FIX-082,
+FIX-092 and `main` as of `25d155f3`. Local, not pushed, nothing uncommitted. **No suite was started:** the paper's planting has the box from 06:20 to 20:30.
 
-**Files (on the branch):** `services/api/routes/portfolio_api.py` (`_daily_file_in`, `_newest_close`, `_sale_close`, `_entry_close` and their
-callers); `tests/unit/test_hand_trade_close_fix086.py`, four older test files with the clock pinned; the documents (case 07-AQ).
+**Next, in order (these steps are for FIX-083, 084, 085 and 086 together):**
+1. From 20:30 IST: `autopilot.sh suite start <commit>`: the newest accepted commit of the chain (FIX-087's, if its review accepted it by then), else `5981af56`. Put the printed `waits_for_run` in the row of the story whose
+   commit it is, and take it out of the others.
+2. A pass: `git merge --no-ff` that story's branch into `main`. If main's code moved since (`git diff --name-only <commit>...main -- ':(exclude,glob)docs/**' ':(exclude,glob)*.md'` lists a file), merge main into the
+   branch, make the map and both pages again, and run a new suite instead.
+3. Records, for each story the commit holds, in this order: `.stockai/bin/python analysis_data/fix083/rev/acc083.py <merge hash> "<commit>, <counts> passed"`, then `fix084/rev/acc084.py`, `fix085/rev/acc085.py` and
+   `fix086/rev/acc086.py` the same way (done, watches, receipts, resume files deleted). HANDOFF and `next_phase` by hand; `archive_done_tasks.py`, the guards, commit.
+4. Anything but a pass: read the output it names. A change is a new commit, a new suite and a look by a session that did not make it.
 
-**Failing tests:** none known. Not run: the full suite, the map's page test. The Atlas page is older than the technical design until built.
-
-**Next, in the queue's turn, after FIX-085 (pause the planting first, HANDOFF):**
-1. Merge `main` in (FIX-079 accepted first). `portfolio_api.py` merges by itself with each of FIX-073 to 085. Conflicts: the testing guide,
-   `CODEBASE.md` (073, 074, 078) and `M5-portfolio.md` (078, 084), keep both sides' rows; the map's generated files.
-   **With FIX-080 in,** two of its tests fail until `_add` in `test_close_on_its_own_basis_fix080.py` sets its clock (tried, passes):
-   `screen.mp.setattr(nse_calendar, "now_ist", lambda: datetime(2026, 10, 26, 16, 30, tzinfo=nse_calendar.IST))`.
-   Run `generate.py`, build both pages (`npm ci && npm run build` in `viewer` and in `atlas`); commit.
-2. Proof, guards, full suite. 3. A fresh review (decision path).
-
-**On acceptance:** no watch: production has one hand sale in all. After the deploy, case 07-AQ in a test account.
+**For FIX-087's review:** take in `story/FIX-086` (`5981af56`); pattern `analysis_data/fix086/rev/go086.sh` and `run.sh`. Keep the planting paused from the first check to the last: lifted between two runs, it takes the box.
+**Failing tests:** none known.

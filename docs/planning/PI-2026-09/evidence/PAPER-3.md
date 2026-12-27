@@ -65,3 +65,19 @@ Accepted under the light lane, without a fresh-session review. StockAgent code: 
 
 **Restarted** 25 Dec 14:53 IST (`tmux -L replay`, session `plant`); the first recheck's suite was running at 14:55.
 **Also for scoring:** `score.py report` counts planting over pilot and main together; split it by segment for the paper.
+
+## Look of 26 Dec, 12:55 IST (autopilot `1226-1237-p1`): still planting
+
+- **22 of 60 survivors** (12 at the restart, so 10 in 22 hours): swallowed-error 5, stale-price 4, gate-not-binding 4, boundary-unit 4,
+  wrong-instrument 3, look-ahead 2. Look-ahead is the slow one: of its 8 attempts 3 were caught, 2 had no site, 1 was unclear.
+- **The three rechecks:** 54b4b74d boundary-unit survived, 74bb70f2 look-ahead caught, 6bd2575f gate-not-binding survived.
+- **`box-stop` rows: 2**, both 25 Dec (15:53 on 74bb70f2, 17:37 on 6bd2575f); each plant was then checked to an outcome.
+- Paused 12:42 to 12:56 for FIX-075's review; the pause file is removed. At about 10 a day the end is near 30 Dec, later if look-ahead stays slow.
+
+## Look of 27 Dec, 07:29 IST (autopilot `1227-0724-p1`): still planting, slower
+
+- **26 of 60 survivors**, 4 since the look before (18.5 hours, of which the planting may check from 06:20 to 20:30): swallowed-error 6, gate-not-binding 5, boundary-unit 5, stale-price 4, wrong-instrument 4, look-ahead 2.
+  The other attempts of that time: 1 caught, 5 with no site. One check was running since 06:57.
+- **`box-stop` rows: still 2.** Nothing to repair: no `planting.done`, the session and the driver live.
+- **Under 8 in a day, so the queue's daytime suites give way** (resume file, step 3): FIX-083's suite waits for 20:30. At 4 to 10 a day the 34 left take until 31 Dec to 5 Jan; account a's sign-in ends 4 Jan 2027.
+- Paused 07:26 to 07:38 for FIX-083's review; the pause file is removed.

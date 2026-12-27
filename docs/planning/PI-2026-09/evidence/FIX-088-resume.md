@@ -1,18 +1,13 @@
-# FIX-088 resume (autopilot 1225-2117-p28, 25 Dec 2026)
+# FIX-088 resume (autopilot 1227-1054-p9, 27 Dec 2026; built by 1226-2000-p19)
 
-**Done:** built, documented, checked by Opus by reading; map model regenerated. Light lane. On `story/FIX-088` (from `main`
-`2e11b8d4`), tip `b755d5af`, not pushed, nothing uncommitted. Detail: [FIX-088.md](FIX-088.md).
+**State:** built; `story/FIX-087` (`89086266`) taken in and every check passed on `4b745668` (`story/FIX-088`): the story's tests, planted
+faults, pages, the tests in eight parts (the two browser suites then alone), node logic tests, eight guards, proof. It holds FIX-083 to
+087. Not pushed, nothing uncommitted. **No full suite was started:** the paper's planting has the box until 20:30.
 
-**NOT done: no test has run** (FIX-073's suite held the box).
+**Next, in order:**
+1. From 20:30 IST: `autopilot.sh suite start 4b745668` ([steps](FIX-087-resume.md); put its `waits_for_run` in this row and take
+   it out of the rows of FIX-083 to 087).
+2. On a pass: merge `story/FIX-088` into main, records for 083 to 087 by those steps; accept this story (light: "accepted without a
+   fresh-session review"), a watch for the receipt's production check (`check_watches.py`), delete this file.
 
-**Next, when no suite runs, on the branch:**
-1. Merge `main` in. `npm ci && npm run build` in `tools/architecture_map/atlas` and `viewer` (the design text changed); commit.
-2. `tests/unit/test_brief_gain_fix088.py`, `test_delivery_brief.py`, `test_role_bench_pr012.py`, `test_portfolio_pipeline.py`,
-   `test_portfolio_digest_text.py`, `test_chat_brief_tool.py`, `test_brief_your_stocks_pr008.py`, `test_park_idle_cash_floor1.py`,
-   `test_loss_limit_pr028.py`, `test_autopilot_pipeline.py`, `test_deploy_idle_cash_sa049.py`, `test_review_runs_sa036_d.py`,
-   `test_ui_no_invented_figures_pr001.py` (the node screens).
-3. `autopilot.sh proof main..HEAD`; also put only `pipeline.py` back and see the mid-run deposit test fail.
-4. `npm run ui:screens` before and after. Before: `git checkout main -- src/frontend/prototypes/brief-view.jsx
-   src/frontend/prototypes/digest-view.jsx`, run, restore. Read the Today images; name folder and scores in the receipt.
-5. Guards, full suite. Self-review the whole diff, accept, merge to main, records, `check_watches.py` (a watch for the
-   production check in the receipt), delete this file.
+**Failing tests:** none. The two browser suites time out (900 s) when other test parts run beside them (B-83).

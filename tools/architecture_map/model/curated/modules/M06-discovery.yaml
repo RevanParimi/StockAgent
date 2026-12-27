@@ -49,6 +49,7 @@ submodules:
       - core/discovery/price_view.py
       - core/discovery/signals.py
       - core/discovery/guards.py
+      - core/discovery/pledges.py
       - core/discovery/universe.py
       - core/discovery/insider.py
     code: ["core/discovery/screen.py::run_screen", "core/discovery/guards.py::apply_guards",
@@ -84,6 +85,8 @@ submodules:
           ?! surveillance: any ASM or GSM stage, or suspended ─► reject
           free-float market cap floor
           ?! promoter pledge > 25% ─► reject
+          | NSE's pledge table, else the latest shareholding filing, else the last read
+          | kept (all at most 200 days old); table empty ─► job partial, owner told
           ? a guard's source is down ─► stock kept, check marked degraded
           | (the watchdog warns when it lasts a week)
         > ! top 60 candidates ─► screens/<date>_screen.json

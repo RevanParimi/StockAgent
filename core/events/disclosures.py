@@ -47,7 +47,14 @@ stored as a neutral, low event that says so, not as a new ₹68 crore sale.
 share of the company and what they hold after. A promoter's acquisition is
 positive and its sale negative; anyone else's (a fund crossing 5%, say) is
 neutral, since the filing does not say why. A change of 2 points or more is
-high, 1 point or crossing 5% medium, else low.
+high, 1 point or crossing 5% medium, else low. A promoter's inter-se transfer
+is neutral on both sides, and its sentence says so: the shares stay inside the
+group. NSE's list names it in `acquisitionMode`, always as "Inter-se transfer"
+(526 of the 5,288 rows of the year to 25 Dec 2026; the other modes are Open
+Market, Others, Preferential Allotment, Rights Issue and Public Issue).
+Example: a promoter moves 3.22% of the company to another promoter's firm: a
+neutral event. The same shares sold in the market are a high negative one,
+which can sell a holding (core/portfolio/advisor.py).
 
 **Pledge events (Reg 31).** A promoter creating a pledge (or another
 encumbrance) is negative, a lender invoking one negative and high, a release
@@ -432,6 +439,11 @@ def insider_id(row: dict) -> str:
 # Substantial acquisitions (SAST Reg 29)
 # ---------------------------------------------------------------------------
 
+def _is_inter_se(mode: str) -> bool:
+    """The filing's mode is a transfer inside one group of holders."""
+    return re.sub(r"[\s-]+", "", mode.lower()).startswith("interse")
+
+
 def sast_events(rows: list, code: str, symbol: str, now: datetime, fetched_at: str,
                 since) -> tuple[list[CompanyEvent], int, int]:
     """(deal events from Reg 29 rows filed on or after `since`, rows naming
@@ -457,6 +469,8 @@ def sast_events(rows: list, code: str, symbol: str, now: datetime, fetched_at: s
         after = num(row.get("totAftShare"))
         acquirer = _s(row, "acquirerName") or "An acquirer"
         promoter = _s(row, "promoterType").upper() == "Y"
+        mode = _s(row, "acquisitionMode")
+        transfer = _is_inter_se(mode)
         regulation = _s(row, "regType") or "Reg29"
         when = _s(row, "acquirerDate")
         parts = [p.strip() for p in re.split(r"\bto\b", when, flags=re.I)] if when else []
@@ -466,12 +480,18 @@ def sast_events(rows: list, code: str, symbol: str, now: datetime, fetched_at: s
         what += f" {_pct(change)} of the company" if change is not None else " shares"
         if count is not None:
             what += f" ({shares(count)} shares)"
+        if transfer:
+            what += " by inter-se transfer"
         what += f" on {_days(first, last)}"
         if after is not None:
             what += f" and now holds {_pct(after)}"
         filed = day_text(published.date().isoformat()) if published else "an unknown day"
         what += f". SAST {regulation.replace('Reg', 'Regulation ')} filing, filed with NSE on {filed}."
-        if promoter:
+        if promoter and transfer:
+            direction = "neutral"
+            what += (" Shares moved inside one group of holders, so this is not read as "
+                     "promoter buying or selling.")
+        elif promoter:
             direction = "negative" if sale else "positive"
         else:
             direction = "neutral"
@@ -491,7 +511,8 @@ def sast_events(rows: list, code: str, symbol: str, now: datetime, fetched_at: s
             published_at=published.isoformat() if published else None, published_raw=raw,
             occurred_from=first, occurred_to=last,
             facts={"acquirer": acquirer, "promoter": promoter, "action": "sale" if sale else "acquisition",
-                   "change_pct": change, "shares": count, "after_pct": after, "regulation": regulation},
+                   "mode": mode or None, "change_pct": change, "shares": count, "after_pct": after,
+                   "regulation": regulation},
             fetched_at=fetched_at, classifier=CLASSIFIER))
     return events, foreign, ahead
 
@@ -622,6 +643,43 @@ def parse_shareholding_xbrl(text) -> dict | None:
     if out["quarter_end"] is None or all(out[k] is None for k in OWNERSHIP_KEYS):
         return None
     return out
+
+
+def pledged_from_shareholding_xbrl(text, symbol: str) -> tuple[float, str] | None:
+    """(promoter shares pledged as % of the promoter holding, the day the
+    filing describes) from `symbol`'s shareholding XBRL. A filing that says no
+    promoter share is pledged leaves the figure out: 0. None when the document
+    is not one, is another company's, or does not say. Example: IndusInd Bank,
+    30 Sep 2026: 0.4278 in the document, 42.78 here. Shares under a
+    non-disposal undertaking or another encumbrance are not counted: the
+    guard's rule is about pledged ones."""
+    root = _safe_xml(text)
+    if root is None:
+        return None
+    promoters = set()
+    for ctx in root.iter(f"{_XBRLI}context"):
+        members = [(m.text or "").strip().rsplit(":", 1)[-1]
+                   for m in ctx.iter(f"{_XBRLDI}explicitMember")]
+        if (members == ["ShareholdingOfPromoterAndPromoterGroupMember"]
+                and not list(ctx.iter(f"{_XBRLDI}typedMember"))):
+            promoters.add(ctx.get("id"))
+    share, any_pledged, company, on = None, None, "", None
+    for el in root:
+        name = _local(el.tag)
+        if name == "EncumberedShareUnderPledgedAsPercentageOfTotalNumberOfShares":
+            if el.get("contextRef") in promoters:
+                share = num(el.text)
+        elif name == "WhetherAnySharesHeldByPromotersAreEncumberedUnderPledged":
+            any_pledged = (el.text or "").strip().lower()
+        elif name == "Symbol":
+            company = company or (el.text or "").strip().upper()
+        elif name == "DateOfReport":
+            on = on or day(el.text)
+    if share is None and any_pledged == "false":
+        share = 0.0
+    if share is None or not 0.0 <= share <= 1.0 or on is None or company != symbol.upper():
+        return None
+    return round(share * 100.0, 4), on
 
 
 def quarters_from_list(rows: list, code: str) -> list[dict]:

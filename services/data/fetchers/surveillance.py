@@ -224,6 +224,22 @@ def float_mcap_read(symbol: str) -> tuple[float | None, str]:
     return shares * price / 1e7, ""
 
 
+def shares_outstanding_read(symbol: str) -> tuple[float | None, str]:
+    """(the company's shares outstanding, "") via yfinance, or (None, why the
+    count could not be read). Example: MOTILALOFS on 26 Dec 2026, 603,539,748,
+    so a sale of 12,29,600 shares is 0.20% of it (FIX-092)."""
+    info = _yf_info(symbol)
+    if not info:
+        return None, "Yahoo's company details could not be read"
+    try:
+        shares = float(info.get("sharesOutstanding") or 0.0)
+    except (TypeError, ValueError):
+        return None, "Yahoo's share count is not a number"
+    if not (shares > 0 and math.isfinite(shares)):
+        return None, "Yahoo gave no share count"
+    return shares, ""
+
+
 def float_mcap_cr(symbol: str) -> float | None:
     """Free-float market cap in ₹ crore via yfinance; None when unknown."""
     return float_mcap_read(symbol)[0]

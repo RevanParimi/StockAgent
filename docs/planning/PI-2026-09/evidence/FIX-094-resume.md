@@ -1,16 +1,13 @@
-# FIX-094 resume (autopilot 1227-1436-p15, 27 Dec 2026)
+# FIX-094 resume (autopilot 1227-1456-p16, 27 Dec 2026)
 
-**State:** in progress. `story/FIX-094` (from `c4ccceed`) holds the tests alone, `7018c6d0`; no product code yet. Local, nothing uncommitted.
+**State:** built, every check but the full suite passes, waits for a fresh-session review. `story/FIX-094` at `9b6e12fd` holds `c4ccceed` (FIX-083 to 090). Local, not pushed, nothing uncommitted.
 
 **Next, in order:**
-1. `git switch story/FIX-094`. Take the box (step 2) and **see the new tests fail first: they were never run**. Then write the code of the [receipt's build sheet](FIX-094.md): `corporate_action_list.py` (lines 57-71, 192-200, 235-258, 286-313, 329-371), `corp_actions.py` (477-510), `portfolio_api.py` (573-580).
-2. The box: `echo x > /home/coder/project/paper/experiment/planting.pause`, take the suite lock, remove the file after. `bash analysis_data/fix094/run.sh <new name> <test files>` runs files at once under that lock:
-   the new file, `test_ex_date_count_fix079`, `test_corp_actions_unread_fix075`, `test_close_on_its_own_basis_fix080`, `test_entry_basis_fix084`, `test_hand_trade_close_fix086`, `test_forecast_basis_fix078`,
-   `audit/test_price_basis_fix076`, `test_price_view_fix034`.
-3. The documents the sheet names. Commit as `FIX-094: ...`.
-4. `analysis_data/checks/check_story.sh 094 c4ccceed tests/unit/test_old_purchase_date_fix094.py` (map, both pages, tests, guards, proof). It needs in `analysis_data/fix094/`: `mut.py` (shape: `fix090/mut.py`), `files.txt` (start from `fix090/files.txt`), `msg_c.txt`.
-5. Self-review of the whole diff, receipt, status `review_required`. A fresh session reviews it.
+1. A fresh session (not 1227-1436-p15 or 1227-1456-p16) reviews `git diff c4ccceed..9b6e12fd` from the card, the diff and the code, not from this file. Verdict in `evidence/FIX-094-review.md`.
+2. The box by day: `touch /home/coder/project/paper/experiment/planting.pause`, take the suite lock, remove the file after. `bash analysis_data/checks/check_story.sh 094 c4ccceed tests/unit/test_old_purchase_date_fix094.py` runs every check again if code changes. The 3D map's browser test
+   can pass its 900 s limit on a loaded box; `analysis_data/fix094/finish.sh` (it names the commit it expects) runs it alone, then the rest.
+3. From 20:30 IST, one suite: on `9b6e12fd` if it is accepted by then (it holds FIX-083 to 090 too), else on `c4ccceed`. Then the steps of [FIX-087-resume.md](FIX-087-resume.md). On another commit than `c4ccceed`, the rows of FIX-083 to 090 need its `waits_for_run` file.
 
-**Decided:** floor 1 Jan 1995, measured enough; the sale alone asks the stock's own list, and an empty one is no answer; a lock of its own for it; B-394 is left.
+**Files:** `corporate_action_list.py` (`_LISTED_SINCE`, `_lists_rows_to`, `actions_between`, `known_actions`, `known_rows_of`, `_ask_once`), `corp_actions.py` (`rows_to_sell`, `_rows_since`), `portfolio_api.py` (`delete_holding`).
 
-**Failing tests:** the new file, until the code is in (expected, not seen).
+**Known and left:** B-394. **Failing tests:** none.

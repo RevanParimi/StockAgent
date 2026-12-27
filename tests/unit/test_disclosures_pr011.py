@@ -50,7 +50,7 @@ import core.discovery.screen as scr
 from backend.shared.schemas.events import CLASSIFIER_CATEGORIES, CompanyEvent
 from core.config import settings
 from core.discovery import insider as ins
-from core.discovery import signals
+from core.discovery import pledges, signals
 from core.events import classify as cl
 from core.events import disclosures as dz
 from core.events import feed
@@ -1291,7 +1291,7 @@ def _guard_window(symbols, start=date(2026, 7, 1)) -> pd.DataFrame:
 
 
 @pytest.fixture()
-def guard_env(monkeypatch):
+def guard_env(monkeypatch, tmp_path):
     class _NoneUnderSurveillance(dict):          # NSE's report: every symbol active, clear
         def get(self, symbol, default=None):
             return {"status": "A", "measures": []}
@@ -1300,6 +1300,12 @@ def guard_env(monkeypatch):
     monkeypatch.setattr(guards, "float_mcap_cr", lambda s: 2000.0)
     monkeypatch.setattr(settings, "DISCOVERY_PLEDGE_GUARD", True)
     monkeypatch.setattr(settings, "DISCOVERY_MAX_PLEDGE_PCT", 25.0)
+    # FIX-093: a stock the table does not answer is looked up in its filings;
+    # NSE lists none here, and no earlier read is kept.
+    monkeypatch.setattr(settings, "DISCOVERY_DATA_DIR", str(tmp_path))
+    monkeypatch.setattr(pledges, "_make_nse", lambda: FakeNse({}, {}))
+    monkeypatch.setattr(pledges, "_close_nse", lambda nse: None)
+    monkeypatch.setattr(pledges, "_pause", lambda: None)
     snap = _rec()["pledge_snapshot"]
     env = {"rows": {"MARUTI": snap["MARUTI"], "A2ZINFRA": snap["A2ZINFRA"], "NOROW": [],
                     "FAILED": None,

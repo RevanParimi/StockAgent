@@ -231,11 +231,13 @@ def test_a_book_emptied_and_filled_again(book, made):
     assert book.value(THU)["day_change_pct"] == 0.0
 
 
-def test_more_money_recorded_than_the_book_holds_gives_no_change(book):
-    """₹6 L recorded as arriving and a book of ₹5 L: what it did cannot be told."""
+@pytest.mark.parametrize("arrived", [6 * LAKH, 5 * LAKH], ids=["more", "all of it"])
+def test_as_much_money_recorded_as_the_book_holds_gives_no_change(book, arrived):
+    """₹6 L recorded as arriving and a book of ₹5 L, or ₹5 L and ₹5 L (which would read
+    -100%): what it did cannot be told."""
     book.value(MON)
     p = book.store.load()
-    p.cash_deployable, p.capital_in = 5 * LAKH, 16 * LAKH
+    p.cash_deployable, p.capital_in = 5 * LAKH, 10 * LAKH + arrived
     book.store.save(p)
     assert book.value(TUE)["day_change_pct"] is None
 
@@ -261,13 +263,17 @@ def test_the_cards_old_purchase_arrives_at_the_shares_it_is_now(book, by):
     assert book.flows() == {MON: 10 * LAKH, TUE: LAKH}
 
 
-@pytest.mark.parametrize("subject, shares", [
-    ("Bonus 1:10", 110.0), ("Bonus 3:1", 400.0),
-    ("Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 2/- Per Share", 500.0)])
-def test_any_ratio_of_a_bonus_or_a_split(book, subject, shares):
+SPLIT = "Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 2/- Per Share"
+
+
+@pytest.mark.parametrize("rows, shares", [
+    ([("Bonus 1:10", AUGUST)], 110.0), ([("Bonus 3:1", AUGUST)], 400.0), ([(SPLIT, AUGUST)], 500.0),
+    ([("Bonus 1:3", AUGUST)], 400 / 3), ([("Bonus 1:1", AUGUST), (SPLIT, "20-Nov-2025")], 1000.0)],
+    ids=["1:10", "3:1", "split", "a fraction of a share", "a bonus and a split"])
+def test_any_ratio_of_a_bonus_or_a_split(book, rows, shares):
     book.value(MON)
     book.add(TUE, "ACME", 100, 900.0)
-    book.sync(TUE, {"ACME": [(subject, AUGUST)]})
+    book.sync(TUE, {"ACME": rows})
     p = book.value(TUE, {"ACME": 500.0})
     assert list(p["arrived"].values()) == [pytest.approx(shares)]
     assert book.flows()[TUE] == pytest.approx(shares * 500.0)
@@ -366,6 +372,27 @@ def test_a_purchase_merged_after_the_bonus_was_read_is_not_multiplied_twice(book
     p = book.value(WED, {"ACME": 250.0})
     assert list(p["arrived"].values()) == [400.0] and p["day_change_pct"] == 0.0
     assert book.flows()[WED] == LAKH
+
+
+def test_a_bonus_applied_before_its_time_was_kept_was_merged_with(book):
+    """A holding of July with the 1:1 of August applied and no time kept, as every one in
+    production has it when this deploys. The 100 of June added now are merged in as 200, and
+    their row says 200: ₹1,00,000 arrived. Taken as applied later, it would be ₹2,00,000."""
+    hold(book, "ACME", 200, 500.0)
+    p = book.store.load()
+    [bonus] = corp_actions.action_record(
+        [{"subject": "Bonus 1:1", "exDate": AUGUST}], "ACME").actions
+    p.holdings[0].buy_date = "2025-07-01"
+    p.holdings[0].applied_actions.append(bonus)
+    book.store.save(p)
+    assert bonus.applied_at == ""
+    book.value(MON, {"ACME": 500.0})
+    book.add(TUE, "ACME", 100, 900.0)
+    book.sync(TUE, {"ACME": [("Bonus 1:1", AUGUST)]})
+    assert book.store.load().holdings[0].adj_qty == 400.0
+    p = book.value(TUE, {"ACME": 500.0})
+    assert "arrived" not in p and p["day_change_pct"] == 0.0
+    assert book.flows() == {MON: 10 * LAKH, TUE: LAKH}
 
 
 def test_a_bonus_after_the_first_valuation_is_neither_money_in_nor_a_gain(book):

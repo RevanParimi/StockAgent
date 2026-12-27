@@ -825,9 +825,11 @@ class AutomobileScheduler:
         """Weekly discovery funnel (spec §6): non-fatal by construction —
         run_discovery_cycle() contains every stage failure. SA-036: failed
         when it raised or dived nothing it screened; partial when a stage
-        reported an error or (FIX-070) the screen ranked without a signal,
-        which the note names with its reason."""
+        reported an error, (FIX-070) the screen ranked without a signal, which
+        the note names with its reason, or (FIX-093) NSE's pledge table gave no
+        row for the whole shortlist."""
         from core.discovery import run_discovery_cycle
+        from core.discovery.pledges import table_fault
         from core.discovery.sector_naming import counts_line
         from core.discovery.signals import dark_lines
 
@@ -878,14 +880,16 @@ class AutomobileScheduler:
         dives = int(result.get("deep_dives") or 0)
         errors = [str(e) for e in result.get("errors") or []]
         dark = dark_lines(result.get("dark_signals"), result.get("dark_checks"))
+        pledges = table_fault(result.get("dark_checks"))
         paper = _paper_review_count(result.get("paper"))
         notes = (errors + ([f"screen ranked without {', '.join(dark)}"] if dark else [])
+                 + ([f"promoter pledges: {pledges}"] if pledges else [])
                  + ([paper["line"]] if paper["missed"] else []))
         if paper["short"]:
             _alert_paper_shortfall(paper)
         if candidates and not dives:
             status = FAILED
-        elif errors or dark or paper["short"]:
+        elif errors or dark or pledges or paper["short"]:
             status = PARTIAL
         else:
             status = OK

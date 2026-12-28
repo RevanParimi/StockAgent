@@ -1,0 +1,73 @@
+# PR-024 — an independent challenge to every BUY (receipt; build sheet, not built yet)
+
+Lane: **decision path** (the card: it can lower a conviction; built as shadow only). Autopilot 1228-0829-p29 (Opus 5.6, 28 Dec 2026)
+read the code and wrote this design, then reached its context budget: **no code is written**. The building session checks it
+against the code, builds on `story/PR-024`, adds its tests and results here, and stops at `review_required`.
+
+## The card's first step: is there a second pass today?
+
+No, as of `aeb4904e` [code]. One analyst call writes the scores and the risks (`unified_analyst.py`), the aggregator sums them up, and
+nothing a risk says lowers the score. The bare judge (PR-017) is a plain BUY or SKIP; the second run (PR-025) asks the same question
+again. Neither argues against the buy. PR-023's red flags do not exist yet, so a hard fact is a filing or a reported number.
+
+## Design
+
+**New module `core/discovery/challenge.py`**, shaped like `second_run.py` (cap, time limit, drawn by reference, never raises).
+
+- **Which dives:** those the shelf would take: conviction at or above `settings.DISCOVERY_MIN_CONVICTION`, `shelf.verdict_wait` empty,
+  the decision gate actionable; re-dives included. At most 20 in any 7 days (a failed one included), drawn by the hash of
+  `challenge:<dive date>|<symbol>`; no new one after 10 minutes. A reference already in the file is never asked again.
+- **What it reads:** `bundle.to_prompt_text()` as the dive's analysis read it. Nothing is fetched and nothing is backfilled, so it
+  can hold nothing dated after the dive.
+- **The call:** one JSON-mode call on `settings.LLM_MODEL_REASONING` (as `bare_judge._call`; caller `challenge`), brief "argue this
+  purchase is a mistake, using only this evidence": at most 3 objections, strongest first, each with `objection`, `quote` (copied
+  word for word), `figure` (the one number it rests on, "" for a filing without one) and `severity`.
+- **The rule, in code, constants not settings.** An objection counts only if all three hold; its result is stored by name:
+  1. `no_evidence` unless the quote (12 characters or more, spaces and case evened out) is in the evidence. The section is where the
+     quote is found, never what the model says.
+  2. `not_hard` unless it is a filing (a line under `[NSE ANNOUNCEMENTS`, `[NSE BOARD MEETINGS` or `[NSE CORPORATE ACTIONS`), or its
+     `figure` is a number in the quote and the quote is in COMPANY_NEWS, FUNDAMENTALS, PEERS_VALUATION or the bulk-deal lines of
+     FLOWS_SENTIMENT. Technicals, macro, sector, policy, commodities, FII/DII and the dossier are not the company's reported facts.
+  3. `used` if the first pass already used it: the figure (commas and sign dropped; dates, years, FYnn and Qn are not figures) is in
+     the first pass's text, compared at the decimals written there; for a filing with no figure, half or more of its words of 5+ letters are.
+     The first pass's text is every dimension's summary, positives, risks, peers, bull, bear and changed lines in
+     `report.agent_outputs`, plus the report's thesis, summary, drivers and top risks.
+- **The effect:** one or more counting objections mark the idea `challenged`; its conviction falls by **0.10 once**, whatever the
+  number or the severity (severity is the model's opinion, recorded only). Example: ABC at 0.62 with an unused "receivables up 48%"
+  becomes 0.52, under the shelf's 0.55; the shelf still holds it at 0.62.
+- **The record:** `data/discovery/challenges.jsonl`, append-only: `ref`, `dive_ref`, symbol, `dive_date`, model, `conviction`,
+  `challenged` (null when the call failed or could not be read), `challenged_conviction`, whether the shelf would still take it, the
+  objections with their results, the first pass's text (so the rule can be recomputed), tokens, seconds, error class, `at`.
+- **Where it runs:** in `run_discovery_cycle` after the paper reviews and before the second runs; `challenge` in the summary.
+  `evidence` is cleared after the bare judge, so `run_deep_dives` gets a new optional dict that keeps, per symbol, the evidence
+  text and the first pass's text. The shelf, the memo and `dives.jsonl` never see the challenged conviction.
+- **Settings:** `discovery.challenge_enabled` (true; false is the rollback), `challenge_max_per_week` 20, `challenge_max_minutes` 10.
+
+**The grades (`core/audit/ideas.py`, `challenge_table` and its line in the audit report, as PR-044's).** The return of a dive is the
+same at either conviction, so no new lane: the record joins the `dive` rows by `dive_ref`. Groups: challenged and stood, each with n,
+stocks, mean excess, and both mean convictions; a null answer is in neither and is counted. **The rule, written before any answer,**
+at 30 sessions, read at most twice, over the grades written by each day:
+
+1. the first day both groups hold 30: "worse" when challenged is 2.00 points or more under stood; else recording goes on;
+2. the first day challenged holds 100 (and stood 30): "worse", or "no difference", which closes the card with the step off.
+
+"Worse" changes nothing by itself: acting on it is a separate decision-path change.
+
+## The risk to look at first
+
+Told to argue against a buy, a model may find an unused number for nearly every idea; then there is no group to compare with. This was
+**not measured**: the box has no `.env`, and stored dives do not keep their evidence. So the summary carries the share challenged,
+and the watch `PR-024-W1` (first run after the deploy) passes only if between 10% and 90% of the answers are challenged; otherwise the
+rule goes back to a card. Look once whether MODEL-1's replay tool can try it on stored prompts (not checked).
+
+## What to touch, and tests first
+
+- `scripts/ci/push_window.py`: `discovery_weekly` 140 becomes 150, so Saturday opens at 15:00: its test, the M12 runbook and
+  `/home/coder/project/CLAUDE.md` section 3.
+- Documents: AGENTIC_DESIGN, KT section 8, TECHNICAL_DESIGN sections 7 and 8, M6, M11, CODEBASE, EDGE-ROADMAP section 7, a new testing
+  guide case after the last 06- one. Map: `stores.yaml`, `M11-measurement.yaml`, `M01-platform.yaml`, `atlas/M11.yaml`; then `generate.py` and both pages.
+- `git diff 8ae47ad9^1 8ae47ad9` shows the same set for PR-025. Test stubs of `run_deep_dives` must accept the new argument.
+- Tests, from the card: no quote or a made-up quote has no effect; a quote from technicals has none; a used figure has none; two
+  counting objections lower it once; the same dive twice gives one row and one call; the prompt is the dive's own text; a failed call is
+  in neither group and leaves the run whole; the shelf, memo and dive record are byte-identical with the switch on and off; the rule at
+  29/30 and 99/100 and at 1.99/2.00 points.

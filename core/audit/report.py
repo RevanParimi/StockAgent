@@ -16,8 +16,8 @@ from core.audit.metrics import (
 from backend.shared.schemas.audit import IDEA_LANES
 from core.audit.idea_lanes import bare_calls, idea_horizons, screen_calls
 from core.audit.ideas import (
-    call_coverage, conviction_table, dive_coverage, horizon_text, idea_block,
-    second_search_table, second_search_text, table_text)
+    call_coverage, challenge_table, challenge_text, conviction_table, dive_coverage,
+    horizon_text, idea_block, second_search_table, second_search_text, table_text)
 
 logger = logging.getLogger(__name__)
 
@@ -105,6 +105,11 @@ def _ideas(everything: list) -> dict:
     block = idea_block(rows, idea_horizons())
     block["conviction"] = conviction_table(rows)      # PR-018: the scorecard's groups
     block["second_search"] = second_search_table(rows, idea_horizons())      # PR-044
+    try:                                               # PR-024: the challenge, shadow only
+        from core.discovery.challenge import load as load_challenges
+        block["challenge"] = challenge_table(rows, load_challenges(), idea_horizons())
+    except Exception as exc:
+        logger.warning("[audit] challenges unread (non-fatal): %s", exc)
     try:
         from core.discovery.dive_record import DiveRecord
         block["coverage"] = dive_coverage(DiveRecord().dive_rows(), rows, idea_horizons(),
@@ -271,6 +276,8 @@ def render_section(report: dict) -> str:
             lines.append("  Conviction check. " + table_text(ideas["conviction"]))
         if ideas.get("second_search"):
             lines.append("  " + second_search_text(ideas["second_search"]))
+        if ideas.get("challenge"):
+            lines.append("  " + challenge_text(ideas["challenge"]))
         lines.append("")
     size = report.get("size") or {}
     if size.get("horizons"):

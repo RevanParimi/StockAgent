@@ -27,6 +27,10 @@ PR-025: last, after the paper reviews, some analyses are asked a second time on
 the same evidence (second_run.py, `second_run` in the summary) to see whether
 two runs agree. The second answer is recorded and never used.
 
+PR-024: before that, each dive the shelf would take is argued against by a
+second call on the evidence it read (challenge.py, `challenge` in the summary).
+What its conviction would become is recorded and never used.
+
 SHADOW-1: once the shelf has taken the run's dives, two shadow shelves are
 recorded beside its additions (shadow_shelves.py, `shadow_shelves` in the
 summary): the cut's top ranks with the dive as a veto, and the same with micro
@@ -40,6 +44,7 @@ from datetime import date
 # Re-exported collaborators — tests and callers patch these names HERE.
 from backend.shared.schemas.discovery import DiscoveryCandidate
 from core.discovery.bare_judge import judge as judge_bare
+from core.discovery.challenge import challenge_buys
 from core.discovery.second_run import measure as measure_second_runs
 from core.discovery.deep_dive import run_deep_dives
 from core.discovery.dive_record import DiveRecord
@@ -228,10 +233,11 @@ def run_discovery_cycle(on: date | None = None) -> dict:
     calls: dict = {}
     evidence: dict = {}
     replays: dict = {}
+    briefs: dict = {}
     try:
         dives = run_deep_dives(redive_cands + new_cands, on=on,
                                redive_room=split["redive_room"], tally=calls,
-                               evidence=evidence, replays=replays)
+                               evidence=evidence, replays=replays, briefs=briefs)
     except Exception as exc:
         logger.warning("[discovery] deep dives failed (non-fatal): %s", exc)
         errors.append(f"deep_dives failed: {exc}")
@@ -331,6 +337,15 @@ def run_discovery_cycle(on: date | None = None) -> dict:
         errors.append(f"paper failed: {exc}")
         paper = {"reviewed": [], "failed": [], "skipped": []}
 
+    # PR-024: the challenge of each dive the shelf would take. The dives are
+    # already recorded, shelved and paper-reviewed, so nothing here moves them.
+    try:
+        challenged = challenge_buys(dives, briefs, on=on)
+    except Exception as exc:
+        logger.warning("[discovery] challenge failed (non-fatal): %s", exc)
+        challenged = {"error": str(exc)}
+    briefs.clear()
+
     # PR-025: some analyses asked again, after everything the run does with the
     # first answers, so an error here costs only the measurement. A restart
     # during it would still lose this run's result line and job record, as one
@@ -366,6 +381,7 @@ def run_discovery_cycle(on: date | None = None) -> dict:
         "budget": split,
         "deep_dives": len(dives),
         "bare_judge": bare,
+        "challenge": challenged,
         "second_run": second,
         "sectors": sectors,
         "lenses": lenses,

@@ -205,6 +205,7 @@ It inherits finding 5: a dive with no grade is in neither group.
 | Switch evaluations | every review day | 1,785 | auditor's switch lane (newest 5,000 only, B-153) | M5 |
 | Search shadow (other engines beside Serper) | after each analysis's company search | 578 rows, 20 Nov to 2 Dec | nothing in the product | below |
 | Bare judge (plain model, BUY or SKIP) | the Saturday discovery run | 20 on 28 Nov: 5 BUY, 15 SKIP | auditor's `bare` lane | [M6](M6-discovery.md) |
+| Challenge (a second call argues against each BUY dive; PR-024) | the Saturday discovery run | not deployed yet | the audit report's idea section | [M6](M6-discovery.md) |
 | Shadow shelves (the dive as veto; size-balanced) | each discovery run | no file yet (SHADOW-1 went live 3 Dec) | scorecard, first Sunday | M6 |
 | News availability (did the review see news) | each review (`daily_review.py:1770`) | 1,664; 37 without news | the report's miss reasons | here |
 | Weight observations, `decision_gate.jsonl` | `observe`; the gate | M4's and M3's | [M4](M4-learning.md), [M3](M3-research.md) | there |
@@ -233,6 +234,7 @@ All of these are under `data/` on the volume and survive a redeploy. The nightly
 | `data/rl/news_availability.jsonl` | one review | 1,664 (1,376 distinct stock-days) | review / report | yes |
 | `data/logs/search_shadow.jsonl`, `search_shadow_budget.json` | one analysis's searches; the week's counts | 578, 18.5 MB; 200 and 200 | search shadow | yes |
 | `data/discovery/bare_judgements.jsonl` | one answer | 20 | bare judge / auditor | yes |
+| `data/discovery/challenges.jsonl` | one challenge of a BUY dive | not yet | the challenge / the audit report | yes |
 | `data/discovery/shadow_shelves.jsonl` | one run's two shadow shelves | not yet | discovery / scorecard | yes |
 
 No screen reads `/audit/summary`, and no screen or route reads a scorecard or evidence file **[C]**
@@ -305,6 +307,7 @@ names is set in production except `RL_LEARNING_MODE=observe` **[M]**.
 | `rl.learning_diagnostics_enabled` | false | the scorecard, the learning evidence, observe-mode weight proposals |
 | `search_shadow.enabled`, `engines`, `weekly_budget` | true; exa (Parallel left on 23 Dec, after PR-043-W2); 200 | the search shadow |
 | `discovery.bare_judge_enabled`, `bare_judge_max_per_week`, `shadow_shelves` | true, 20, true | the two discovery shadows |
+| `discovery.challenge_enabled`, `challenge_max_per_week`, `challenge_max_minutes` | true, 20, 10 | the challenge to each BUY dive |
 
 ## 7. How it fails
 

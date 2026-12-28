@@ -8,12 +8,18 @@ from __future__ import annotations
 
 import inspect
 import json
+import re
 from datetime import date
 from decimal import Decimal
+from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
+import yaml
 
+from backend.shared.schemas.audit import AuditOutcome
 from backend.shared.schemas.discovery import DeepDiveResult
+from core.audit import ideas as I
 from core.config import settings
 from core.discovery import challenge as C
 from core.schemas.pipeline import FinalReport
@@ -351,3 +357,265 @@ def test_the_summary_says_how_often_the_rule_fired(tmp_path):
     assert out["to_date"] == {
         "answered": 3, "failed": 1, "challenged": 1, "challenged_pct": 33.3,
         "objections": {"counts": 1, "no_evidence": 1, "not_hard": 0, "used": 0}}
+
+
+# ---------------------------------------------------------------------------
+# The dive leaves the brief; the cycle asks after everything it does with the dives
+# ---------------------------------------------------------------------------
+
+class _Orchestrator:
+    """Leaves what a real run leaves: the report and the bundle it read."""
+
+    def __init__(self, bundle):
+        self._bundle = bundle
+
+    def analyse(self, symbol, **kw):
+        self._last_bundle = self._bundle
+        report = _report()
+        report.ticker, report.model_verdict = symbol, "BUY"
+        report.decision_gate = {"status": "actionable", "run_id": "r"}
+        return report
+
+
+class _BadBundle(SectorDataBundle):
+    def to_prompt_text(self):
+        raise RuntimeError("no text")
+
+
+@pytest.mark.parametrize("bundle, kept", [
+    (_bundle(), ["NEWCO"]), (None, []), (_BadBundle(sections={"company_news": NEWS}), [])])
+def test_a_dive_leaves_its_brief_and_never_fails_over_it(monkeypatch, tmp_path, bundle, kept):
+    import pandas as pd
+
+    from backend.shared.schemas.discovery import DiscoveryCandidate
+    from core.discovery import deep_dive as dd
+    monkeypatch.setattr(settings, "DISCOVERY_DATA_DIR", str(tmp_path / "disc"))
+    monkeypatch.setattr(dd, "load_managed_tickers", lambda: [])
+    monkeypatch.setattr(dd, "EodStore", lambda: SimpleNamespace(
+        load_window=lambda end, sessions: pd.DataFrame()))
+    monkeypatch.setattr(dd, "market_classification", lambda s: {"sector": "", "industry": ""})
+    monkeypatch.setattr(dd, "instrument_kind", lambda s, listing: dd.COMPANY)
+    monkeypatch.setattr(dd, "get_orchestrator", lambda sector: _Orchestrator(bundle))
+    briefs: dict = {}
+    found = dd.run_deep_dives([DiscoveryCandidate(symbol="NEWCO", close=100.0, composite=0.5)],
+                              on=SAT, max_n=1, listing={"NEWCO": {}}, briefs=briefs)
+    assert [d.symbol for d in found] == ["NEWCO"] and list(briefs) == kept
+    if kept:
+        assert briefs["NEWCO"]["evidence"] == bundle.to_prompt_text()
+        assert "Revenue grew 12%" in briefs["NEWCO"]["first_pass"]
+
+
+@pytest.fixture
+def cycle(monkeypatch, tmp_path):
+    """The real cycle, shelf, memo and dive record in a folder of their own; the
+    sources, the screen, the analyst and the other judges are stubs."""
+    import core.discovery as disc
+    dives = [_dive("ABC"), _dive("XYZ", conviction=0.60), _dive("LOW", conviction=0.40)]
+    order: list[str] = []
+
+    def run(name, *, enabled=True, call=None):
+        folder = tmp_path / name
+        monkeypatch.setattr(settings, "DISCOVERY_DATA_DIR", str(folder))
+        monkeypatch.setattr(C, "enabled", lambda: enabled)
+        monkeypatch.setattr(C, "_call", call or _says(RECEIVABLES))
+
+        def dived(cands, on, **kw):
+            kw["briefs"].update({d.symbol: _brief() for d in dives})
+            return [d.model_copy() for d in dives]
+        for what, value in {
+            "sync_recent": lambda days_back=7: {},
+            "refresh_action_list": lambda: {"fresh": True},
+            "refresh_bulk_block": lambda weeks=4: {"degraded": False, "deals": []},
+            "refresh_insider_trades": lambda on=None: {},
+            "refresh_ipo_cache": lambda: {},
+            "refresh_listing": lambda end=None: {"as_of": None, "fresh": False, "securities": 0},
+            "load_listing": lambda: {d.symbol: {"series": "EQ"} for d in dives},
+            "build_ipo_candidates": lambda on: [],
+            "autopilot_sales": lambda: {},
+            "no_longer_held": lambda sold: set(),
+            "run_screen": lambda on=None: SimpleNamespace(
+                candidates=[], dark_signals=[], degraded_checks=[], universe_size=0,
+                screen_date="2027-01-01", model_dump=lambda: {}),
+            "run_deep_dives": dived,
+            "judge_bare": lambda dives, evidence, on, redives: {},
+            "record_shadow_shelves": lambda **kw: {},
+            "run_paper_reviews": lambda on: order.append("paper") or {},
+            "measure_second_runs": lambda dives, replays, on: order.append("second") or {},
+        }.items():
+            monkeypatch.setattr(disc, what, value)
+        monkeypatch.setattr("core.delivery.alerts.emit_alerts_broadcast", lambda *a, **k: None)
+        result = disc.run_discovery_cycle(on=SAT)
+        kept = {p.relative_to(folder).as_posix(): p.read_bytes()
+                for p in folder.rglob("*") if p.is_file()}
+        return result, kept
+    run.order = order
+    return run
+
+
+def _timeless(files: dict) -> dict:
+    """Each file less the clock times the stores stamp; the dates stay."""
+    return {name: re.sub(rb"T\d\d:\d\d:\d\d[^\"]*", b"", body) for name, body in files.items()}
+
+
+def test_the_shelf_the_memo_and_the_dive_record_do_not_know_of_the_challenge(cycle):
+    """ABC and XYZ are challenged and would leave the shelf (0.52 and 0.50 are
+    under 0.55); both stay, at their own convictions."""
+    on, with_it = cycle("on")
+    off, without = cycle("off", enabled=False)
+    assert (on["challenge"]["asked"], on["challenge"]["challenged"]) == (2, 2)
+    assert off["challenge"]["disabled"] is True
+    assert set(with_it) - set(without) == {"challenges.jsonl"}
+    with_it.pop("challenges.jsonl")
+    assert _timeless(with_it) == _timeless(without)
+    assert any(name.startswith("dives") for name in with_it)
+    assert sorted(on["shelf"]["added"]) == ["ABC", "XYZ"] == sorted(off["shelf"]["added"])
+    assert on["errors"] == off["errors"]
+
+
+def test_the_cycle_challenges_after_the_paper_reviews_and_before_the_repeats(cycle):
+    def call(system, user):
+        cycle.order.append("challenge")
+        return _says()(system, user)
+    cycle("run", call=call)
+    assert cycle.order == ["paper", "challenge", "challenge", "second"]
+
+
+def test_a_challenge_that_breaks_costs_only_itself(cycle, monkeypatch):
+    import core.discovery as disc
+
+    def broken(*a, **k):
+        raise RuntimeError("boom")
+    monkeypatch.setattr(disc, "challenge_buys", broken)
+    result, _ = cycle("run")
+    assert result["challenge"] == {"error": "boom"} and cycle.order == ["paper", "second"]
+    assert sorted(result["shelf"]["added"]) == ["ABC", "XYZ"]
+    assert not [e for e in result["errors"] if "boom" in e]
+
+
+# ---------------------------------------------------------------------------
+# The grades: did the challenged ideas do worse?
+# ---------------------------------------------------------------------------
+
+def _graded(name, n, excess, *, challenged, on="2027-02-16", h=30, no_answer=False):
+    """n dives graded at `excess`, each with its challenge."""
+    rows, challenges = [], []
+    for i in range(n):
+        ref = f"dive:2027-01-02|{name}{i}"
+        rows.append(AuditOutcome(
+            ref=ref, lane="dive", user_id="u", symbol=f"{name}{i}", verdict="BUY", triggers=[],
+            issued_on="2027-01-02", horizon_td=h, graded_on=on, entry_close=100.0,
+            exit_close=100.0, return_pct=excess, bench_entry=1000.0, bench_exit=1000.0,
+            bench_pct=0.0, excess_pct=excess, correct=None, graded_at=f"{on}T18:20:00+00:00",
+            conviction=0.62, graph="generic"))
+        challenges.append({
+            "dive_ref": ref, "conviction": 0.62, "challenged": None if no_answer else challenged,
+            "challenged_conviction": None if no_answer else 0.52 if challenged else 0.62})
+    return rows, challenges
+
+
+def _table(*parts, horizons=(30,)):
+    return I.challenge_table([r for rows, _ in parts for r in rows],
+                             [c for _, found in parts for c in found], horizons)
+
+
+def test_the_two_sides_and_what_is_on_neither():
+    """Challenged mean 1.00, stood mean 4.00: 3.00 points under."""
+    old, _ = _graded("O", 5, 50.0, challenged=False)          # dived before the challenge existed
+    table = _table(_graded("C", 2, 1.0, challenged=True), _graded("S", 3, 4.0, challenged=False),
+                   _graded("N", 4, 50.0, challenged=True, no_answer=True), (old, []))
+    at = table["horizons"]["30"]
+    assert (at["challenged"]["n"], at["stood"]["n"], at["no_answer"]) == (2, 3, 4)
+    assert (at["challenged"]["mean_excess_pct"], at["stood"]["mean_excess_pct"]) == (1.0, 4.0)
+    assert at["under_points"] == 3.0 and at["challenged"]["stocks"] == 2
+    assert (at["challenged"]["mean_conviction"],
+            at["challenged"]["mean_challenged_conviction"]) == (0.62, 0.52)
+    assert at["stood"]["mean_challenged_conviction"] == 0.62
+
+
+@pytest.mark.parametrize("challenged, stood, under, answer", [
+    (29, 40, 5.0, I.TOO_FEW), (40, 29, 5.0, I.TOO_FEW),
+    (30, 30, 2.0, "did worse"), (30, 30, 1.99, "recording goes on"),
+    (99, 40, 1.99, "recording goes on"), (100, 40, 1.99, "no difference"),
+    (100, 29, 1.99, I.TOO_FEW), (100, 40, -3.0, "no difference"),
+])
+def test_the_rule_written_before_any_answer(challenged, stood, under, answer):
+    table = _table(_graded("C", challenged, 5.0 - under, challenged=True),
+                   _graded("S", stood, 5.0, challenged=False))
+    assert table["reading"]["answer"] == answer
+    if answer != I.TOO_FEW:
+        assert table["reading"]["under_points"] == under
+
+
+def test_later_grades_move_the_table_and_never_the_answer():
+    """On 16 Feb both sides hold 30, 3.00 points apart: did worse. The 70 of 23
+    Feb bring the challenged to 100 with a mean above the rest."""
+    first = [_graded("C", 30, 1.0, challenged=True), _graded("S", 30, 4.0, challenged=False)]
+    table = _table(_graded("D", 70, 20.0, challenged=True, on="2027-02-23"), *first)
+    assert (table["reading"]["answer"], table["reading"]["on"]) == ("did worse", "2027-02-16")
+    assert table["horizons"]["30"]["under_points"] < 0
+
+
+def test_the_second_look_can_find_what_the_first_did_not():
+    """30 at 4.00 against 4.00, then 70 more at -1.00: (30*4 - 70)/100 = 0.50,
+    which is 3.50 under. Only two looks are ever taken."""
+    table = _table(_graded("C", 30, 4.0, challenged=True), _graded("S", 30, 4.0, challenged=False),
+                   _graded("D", 70, -1.0, challenged=True, on="2027-02-23"),
+                   _graded("E", 50, -90.0, challenged=True, on="2027-03-02"))
+    reading = table["reading"]
+    assert [(k["on"], k["challenged"], k["under_points"]) for k in reading["looks"]] == [
+        ("2027-02-16", 30, 0.0), ("2027-02-23", 100, 3.5)]
+    assert (reading["answer"], reading["on"]) == ("did worse", "2027-02-23")
+
+
+def test_only_thirty_sessions_judge_and_a_dive_counts_once():
+    sixty = [_graded("C", 30, 1.0, challenged=True, h=60),
+             _graded("S", 30, 4.0, challenged=False, h=60)]
+    assert _table(*sixty, horizons=(30, 60))["reading"]["answer"] == I.TOO_FEW
+    half = [_graded("C", 29, 1.0, challenged=True), _graded("S", 30, 4.0, challenged=False)]
+    assert _table(*half, *half)["reading"]["answer"] == I.TOO_FEW
+
+
+def _report_line(tmp_path, monkeypatch, *parts):
+    from core.audit.report import _ideas, render_section
+    monkeypatch.setattr(settings, "DISCOVERY_DATA_DIR", str(tmp_path))
+    (tmp_path / "challenges.jsonl").write_text("".join(
+        json.dumps({**c, "ref": f"challenge:{i}", "dive_date": "2027-01-02"}) + "\n"
+        for i, c in enumerate(c for _, found in parts for c in found)), encoding="utf-8")
+    block = _ideas([r for rows, _ in parts for r in rows])
+    text = render_section({"verdict": "UNPROVEN", "total_rows": 0, "min_n": 30, "hit_rate": {},
+                           "per_trigger": {}, "ideas": block})
+    return next((ln for ln in text.splitlines() if "Challenge to BUY dives" in ln), "")
+
+
+def test_the_audit_report_shows_both_sides_and_the_rule(tmp_path, monkeypatch):
+    line = _report_line(tmp_path, monkeypatch, _graded("C", 30, 1.0, challenged=True),
+                        _graded("S", 30, 4.0, challenged=False),
+                        _graded("N", 2, 9.0, challenged=True, no_answer=True))
+    assert "challenged: +1.00 (n 30, 30 stocks, mean conviction 0.62, lowered to 0.52)" in line
+    assert "stood: +4.00 (n 30, 30 stocks, mean conviction 0.62)" in line
+    assert "2 more had no answer" in line
+    assert "Read on 16 Feb 2027: did worse (+3.00 points under the rest)." in line
+
+
+def test_the_report_says_when_there_is_nothing_to_compare(tmp_path, monkeypatch):
+    assert "too few to judge" in _report_line(
+        tmp_path, monkeypatch, _graded("C", 3, 1.0, challenged=True),
+        _graded("S", 3, 4.0, challenged=False))
+    assert "none graded yet" in _report_line(tmp_path, monkeypatch)
+
+
+def test_an_unreadable_record_costs_the_line_not_the_report(tmp_path, monkeypatch):
+    from core.audit.report import _ideas
+
+    def broken(base_dir=None):
+        raise OSError("disk")
+    monkeypatch.setattr(C, "load", broken)
+    block = _ideas(_graded("C", 1, 1.0, challenged=True)[0])
+    assert "challenge" not in block and block["horizons"]["30"]["buy_dives"]["n"] == 1
+
+
+def test_the_shipped_settings():
+    config = yaml.safe_load((Path(__file__).resolve().parents[2] / "config.yaml").read_text(
+        encoding="utf-8"))["discovery"]
+    assert (config["challenge_enabled"], config["challenge_max_per_week"],
+            config["challenge_max_minutes"]) == (True, 20, 10)

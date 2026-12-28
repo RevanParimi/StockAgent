@@ -110,6 +110,12 @@
   holds: the plain model's BUY or SKIP on new dives
   writers: [M11.4]
   readers: [M11.1]
+- id: S.challenges
+  name: Challenges
+  path: data/discovery/challenges.jsonl
+  holds: a second call's objections to each dive the shelf would take, and both convictions
+  writers: [M11.4]
+  readers: [M11.1, M11.4]
 - id: S.secondruns
   name: Second runs
   path: data/discovery/second_runs.jsonl

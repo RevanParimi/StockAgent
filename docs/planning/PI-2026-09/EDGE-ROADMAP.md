@@ -121,7 +121,7 @@ ALONGSIDE: remove what the goal does not need .... CLEAN-004, CLEAN-005, CLEAN-0
 | [PR-021](stories/PR-021.md) | Reported financials, kept with the date each became public | 3 | planned (25 Dec) | 100 ideas graded at 30 sessions, and `PR-014-R1` read |
 | [PR-022](stories/PR-022.md) | Read the full results documents | 3 | planned (25 Dec) | as PR-021 |
 | [PR-023](stories/PR-023.md) | Accounting red-flag checks | 3 | planned (25 Dec) | PR-021 done |
-| [PR-024](stories/PR-024.md) | An independent challenge to every BUY | 4 | planned (25 Dec) | PR-017 done and 100 ideas graded |
+| [PR-024](stories/PR-024.md) | An independent challenge to every BUY | 4 | planned (25 Dec), shadow only | PR-017 done; the 100 graded ideas are for judging it |
 | [PR-025](stories/PR-025.md) | Two runs must agree | 4 | planned (25 Dec) | PR-017 done |
 | [PR-026](stories/PR-026.md) | Replay the fixed rules on past years | 4 | planned (25 Dec) | PR-019 names a rule worth changing, or `PR-014-R2` read |
 | [PR-027](stories/PR-027.md) | Holdings that fall together | 5 | planned (22 Dec) | 10 or more holdings for 4 weeks |

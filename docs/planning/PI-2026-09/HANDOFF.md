@@ -1,11 +1,11 @@
-# Current handoff - 2026-12-28 (eleven money fixes merged; merge FIX-096, then PR-024's fresh review)
+# Current handoff - 2026-12-28 (eleven money fixes and FIX-096 merged; next PR-024's fresh review)
 
 ## Now
 
 - **Live: `ee7a149e`** (pushed 16:37, up since 16:53, `/health` ok; FIX-093 is in it, in time). `SA-037-W1`: the push of 26 Dec deployed its last
   commit, so the watch paths work; left: a push of documents alone must deploy nothing.
-- **Triage of 27 Dec, 3 causes:** the month's web searches are at 81% of the plan (406 of 500, about 480 by the 31st): B-271 is now
-  [FIX-096](stories/FIX-096.md), light, built on `story/FIX-096`, its suite passed on `5ef9cab3`: merge and close it ([resume](evidence/FIX-096-resume.md)); the other two are the watchdog's own notes. 26 Dec: 8 causes, no new fix (B-133, B-312, B-382).
+- **[FIX-096](evidence/FIX-096.md) accepted and merged** (light; suite on `5ef9cab3`: 12,739 and 62): the app's search counter takes Tavily's
+  limit of 500 searches, not 1,000. Live only after the next push and deploy; watch `FIX-096-W1`. The month was at 406 of 500 on 27 Dec.
 - **Watches:** 32 passed 25 Dec. `FIX-014-W1`, `067-W1`, `070-W1`, `071-W1`, `SA-041-W1` passed 26 Dec. Sunday report of
   27 Dec (recorded 28 Dec): `FIX-028-W1` passed, none failed; `FIX-019-W1` extended to 27 Feb 2027 (no occasion yet). CI
   green on `ee7a149`.
@@ -22,7 +22,8 @@
   switch buys nothing, a bonus or split no longer moves a stored price line, a dividend is credited once, money put in is no gain, and
   NSE's words and promoters' filings are read more exactly. Watches `FIX-083-W1` to `FIX-091-W1`, `FIX-094-W1`, `FIX-095-W1`;
   filed B-371 to B-376 and B-389 to B-398.
-- **Next: FIX-096's merge, then PR-024's fresh review**: built and tested on `story/PR-024` (`470051cf`, FIX-096 merged in), its suite in the clean copy ([resume](evidence/PR-024-resume.md)).
+- **Next: PR-024's fresh review** (decision path): built and tested on `story/PR-024` (`470051cf`, FIX-096 merged in), its suite in the clean
+  copy since 09:26 ([resume](evidence/PR-024-resume.md)). While it runs, PR-021 is next, with no test, proof or packet.
   No page build beside a suite (B-379). `pytest` here exits 1 with all passed: a local file ([076](evidence/FIX-076.md), "Session 6").
 - **PR-025 step 1 is in** (light; `8ae47ad9`; [receipt](evidence/PR-025-implementation.md)): for 14 days discovery asks up to 20
   analyses twice and records both; nothing acts on it. Must be live before Sat 2 Jan. Watch `PR-025-W1` (3 Jan).
@@ -32,7 +33,7 @@
   and `decide.py` answers beside it (agent-harness `92520d1`). Waits for five nights, from the runner's next start.
 - **PAPER-3 in progress** ([receipt](evidence/PAPER-3.md), [resume](evidence/PAPER-3-resume.md)): planting, 35 of 60
   on 28 Dec 07:13, 9 in 24 hours, so a story's suite need not give way by day; next look 29 Dec 07:30. Look-ahead is slowest (3 of 10).
-  Running, it holds the suite lock. A `planting.pause` of 28 Dec 07:59 is still there (ignored from 13:59). **Before a suite, a browser or a page build**: `touch paper/experiment/planting.pause`,
+  Running, it holds the suite lock. The pause left for FIX-096's suite was lifted 28 Dec 09:30. **Before a suite, a browser or a page build**: `touch paper/experiment/planting.pause`,
   wait for the lock, and remove the file after.
 - **HARNESS-25 done, switched off** (24 Dec, light; [receipt](evidence/HARNESS-25.md)): a script answers `autopilot status`
   and `push window` with no model. Do not run `answer.py on` before your trial (Waits for you).

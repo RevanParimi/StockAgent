@@ -241,7 +241,7 @@ The gate's own risk is in section 9: a milestone left standing past its deadline
 | 6 | the two model callers, last 7 days | failed 0 | 17 calls on 29 Nov, 0 failed |
 | 7 | the IPO code's warnings since 30 Nov (`app_logs`) | none | none |
 | 8 | the scheduler's IPO lines in the console archive | `degraded=False`, `ladders=x/x`; the sweep's `no_final_book=0`, and its `skipped` names `not_listed_in_14_days` only for a withdrawn issue | 30 Nov to 2 Dec: all `degraded=False`; `no_close_date` 72 to 73 (every `past` row) |
-| 9 | Tavily's month counter; folder sizes | Tavily under 1,000; the folder growing slowly | 88 of 1,000; 1.54 MB; `data/archive/ipo` empty |
+| 9 | Tavily's month counter; folder sizes | Tavily under 500; the folder growing slowly | 88 of 1,000; 1.54 MB; `data/archive/ipo` empty |
 
 The watchdog's own two IPO checks run in the product at 06:30 (`ops_watchdog`); their verdict is in the watch report, which this deep dive did not read. The reproduction behind B-167 ran the real `ipo_cache_fresh` on the build box against a temporary cache whose NSE read had failed: it passed.
 

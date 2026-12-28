@@ -9,7 +9,7 @@ figure — the model is never asked for a URL it could invent).
 
 Budget shape: this runs once per issue at T-1, not daily, which is what lets
 it be far deeper than the pipeline's 2-call Tavily allowance. Six fetches for
-fifteen issues a month is ~90 of the 1,000/month free tier.
+fifteen issues a month is ~90 of the free tier's 500 searches a month.
 
 Cache: one JSON per (symbol, close_date) under data/ipo/research/. A re-run
 inside one window costs nothing. An EMPTY result is never cached — a Tavily

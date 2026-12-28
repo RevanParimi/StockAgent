@@ -208,7 +208,8 @@ failure.
 
 **The usage counter's limits are not the account's.** "Serper 4,434 of 2,500" compares with a
 default in the code (`api_usage.py::_LIMITS`) **[C, M]**. What is left on the account is M12's
-06:25 read.
+06:25 read. Tavily's limit is the watchdog's own setting (`watchdog.degradation.monthly_budget.tavily`,
+500 searches: 1,000 credits at 2 a search) unless `TAVILY_MONTHLY_LIMIT` is set **[C]**.
 
 ## 4. What it deletes
 

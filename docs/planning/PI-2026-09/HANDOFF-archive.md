@@ -7,6 +7,11 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved 28 Dec 2026 (FIX-096 accepted)
+
+- **Triage of 27 Dec, 3 causes:** the month's web searches are at 81% of the plan (406 of 500, about 480 by the 31st): B-271 is now
+  [FIX-096](stories/FIX-096.md), light, built on `story/FIX-096`, its suite passed on `5ef9cab3`: merge and close it (resume file FIX-096-resume.md, gone with the acceptance); the other two are the watchdog's own notes. 26 Dec: 8 causes, no new fix (B-133, B-312, B-382).
+
 ## Moved 27 Dec 2026 (FIX-082 and FIX-092 accepted)
 
 - **FIX-082** (`c07d12a1`; [review](evidence/FIX-082-review.md): **accepted**; no suite of its own; merged only as part of 092; B-387),

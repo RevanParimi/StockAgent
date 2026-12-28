@@ -5,7 +5,7 @@ faults, pages, the tests in eight parts (the two browser suites then alone), nod
 087. Not pushed, nothing uncommitted. **No full suite was started:** the paper's planting has the box until 20:30.
 
 **Next, in order:**
-1. From 20:30 IST: `autopilot.sh suite start a18deb17`, FIX-091's commit, which holds `4b745668` ([steps](FIX-087-resume.md)).
+1. The suite runs since 28 Dec morning on `bcfb59ce`, FIX-095's commit, which holds `4b745668` ([steps](FIX-087-resume.md)).
 2. On a pass: merge `story/FIX-090` into main, records for 083 to 087 by those steps; accept this story (light: "accepted without a
    fresh-session review"), a watch for the receipt's production check (`check_watches.py`), delete this file.
 

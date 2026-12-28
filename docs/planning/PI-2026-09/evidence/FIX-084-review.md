@@ -1,6 +1,6 @@
 # FIX-084: fresh-session review
 
-**Verdict: accepted at `d47f3c5b` (`story/FIX-084`), on one condition: the full suite passes on a commit that holds it**. No suite was started: by day the box is the paper's. Two fresh sessions, neither a builder:
+**Verdict: accepted at `d47f3c5b` (`story/FIX-084`), and the one condition was met: the full suite passed (bcfb59ce, 12,732 and 62 passed); merged as `50a79a05`**. No suite was started: by day the box is the paper's. Two fresh sessions, neither a builder:
 autopilot `1227-0739-p2` read the change and wrote cases and faults, and stopped at its context budget; `1227-0745-p3` (Opus 5.6 at xhigh, 27 Dec 2026) read the whole diff and its callers again, ran everything and
 gives this verdict. Lane: decision path (what is bought).
 

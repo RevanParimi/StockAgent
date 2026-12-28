@@ -1,6 +1,6 @@
 # FIX-085: fresh-session review
 
-**Verdict: accepted at `bb134a73` (`story/FIX-085`), on one condition: the full suite passes on a commit that holds it**. No suite was started: by day the box is the paper's. One fresh session, not a builder:
+**Verdict: accepted at `bb134a73` (`story/FIX-085`), and the one condition was met: the full suite passed (bcfb59ce, 12,732 and 62 passed); merged as `50a79a05`**. No suite was started: by day the box is the paper's. One fresh session, not a builder:
 autopilot `1227-0809-p4` (Opus 5.6 at xhigh, 27 Dec 2026) read the whole diff, its callers and every other place that files a sector, wrote its own cases and faults, and ran the checks. Lane: decision path (position size).
 
 ## Input

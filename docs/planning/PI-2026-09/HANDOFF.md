@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-28 (one suite runs for eleven fixes; then one merge)
+# Current handoff - 2026-12-28 (eleven money fixes accepted and merged; next FIX-096)
 
 ## Now
 
@@ -15,28 +15,22 @@
   corporate-action read sells nothing; a grade, a forecast, a merged holding, a hand sale and a trade's close allow for a bonus or split; an empty pledge
   table at NSE lets no pledged stock through; a transfer between promoters sells nothing; an announcement sells only when NSE's own words
   name a reason, and bad news of a holding's first days is kept (B-387, B-388). Watches `FIX-073-W1` to `FIX-082-W1`, `FIX-092-W1`, `FIX-093-W1`.
-- **B-314's other money fixes, FIX-083 to 090, then 094, 091 and 095, go first. All eleven are built and accepted if a full suite
-  passes**; each on `story/<ID>`, and each branch holds the ones before it. Resume files, commits, reviews and what was filed:
-  [083](evidence/FIX-083-resume.md) (`bca263f0`; [review](evidence/FIX-083-review.md); B-371, B-389), [084](evidence/FIX-084-resume.md) (`d47f3c5b`; [review](evidence/FIX-084-review.md); B-390),
-  [085](evidence/FIX-085-resume.md) (`bb134a73`; [review](evidence/FIX-085-review.md); B-372), [086](evidence/FIX-086-resume.md) (`5981af56`; [review](evidence/FIX-086-review.md); B-373, B-391),
-  [087](evidence/FIX-087-resume.md) (`89086266`; [review](evidence/FIX-087-review.md); B-374, B-392), [088](evidence/FIX-088-resume.md) (`4b745668`; light), [089](evidence/FIX-089-resume.md) (`fe9d75c9`; light; B-375),
-  [090](evidence/FIX-090-resume.md) (`c4ccceed`; [review](evidence/FIX-090-review.md); B-376, B-393), [094](evidence/FIX-094-resume.md) (`fe8ccd00`; [review](evidence/FIX-094-review.md); B-394 to B-396),
-  [091](evidence/FIX-091-resume.md) (`a18deb17`; [review](evidence/FIX-091-review.md); B-397),
-  [095](evidence/FIX-095-resume.md) (`bcfb59ce`; [review](evidence/FIX-095-review.md); B-398).
-  **One suite runs on `bcfb59ce`** since 28 Dec; then one merge ([steps](evidence/FIX-087-resume.md)). The planting waits
-  for it. Next: FIX-096.
-  No page build beside a suite: one stopped the 02:25 push test (B-379). `pytest` here exits 1 with all
-  passed: a local file ([076](evidence/FIX-076.md), "Session 6").
+- **B-314's other money fixes, FIX-083 to 091, 094 and 095, are accepted and merged** (`50a79a05`; full suite on `bcfb59ce`: 12,732 and 62 passed;
+  reviews in `evidence/`). Live only after the next push and deploy; see them there before calling them fixed. In short: a crisis-day
+  switch buys nothing, a bonus or split no longer moves a stored price line, a dividend is credited once, money put in is no gain, and
+  NSE's words and promoters' filings are read more exactly. Watches `FIX-083-W1` to `FIX-091-W1`, `FIX-094-W1`, `FIX-095-W1`;
+  filed B-371 to B-376 and B-389 to B-398. Next: FIX-096.
+  No page build beside a suite (B-379). `pytest` here exits 1 with all passed: a local file ([076](evidence/FIX-076.md), "Session 6").
 - **PR-025 step 1 is in** (light; `8ae47ad9`; [receipt](evidence/PR-025-implementation.md)): for 14 days discovery asks up to 20
   analyses twice and records both; nothing acts on it. Must be live before Sat 2 Jan. Watch `PR-025-W1` (3 Jan).
 - **Promoted 25 Dec** (yours): PR-025, 024, 021, 026, 023, 022, SA-028, after the money fixes; each only records or
   measures.
 - **HARNESS-12 built and pushed** (25 Dec, light; [receipt](evidence/HARNESS-12.md)): the runner records what it does
   and `decide.py` answers beside it (agent-harness `92520d1`). Waits for five nights, from the runner's next start.
-- **PAPER-3 in progress** ([receipt](evidence/PAPER-3.md), [resume](evidence/PAPER-3-resume.md)): planting, 26 of 60
-  on 27 Dec 07:29, 4 in 18 hours, so by day no story suite; next look 28 Dec 07:30.
+- **PAPER-3 in progress** ([receipt](evidence/PAPER-3.md), [resume](evidence/PAPER-3-resume.md)): planting, 35 of 60
+  on 28 Dec 07:13, 9 in 24 hours, so a story's suite need not give way by day; next look 29 Dec 07:30. Look-ahead is slowest (3 of 10).
   Running, it holds the suite lock. **Before a suite, a browser or a page build**: `touch paper/experiment/planting.pause`,
-  wait for the lock, and remove the file after. Until it ends, a story's suite runs 20:30-06:20 where it can wait (your order).
+  wait for the lock, and remove the file after.
 - **HARNESS-25 done, switched off** (24 Dec, light; [receipt](evidence/HARNESS-25.md)): a script answers `autopilot status`
   and `push window` with no model. Do not run `answer.py on` before your trial (Waits for you).
 - **PR-028 accepted** (a loss limit for the whole book, **off**; watches `PR-028-W1` 27 Dec, `PR-028-R1` 8 weeks; before you

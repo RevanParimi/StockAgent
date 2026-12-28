@@ -1,6 +1,6 @@
 # FIX-086: fresh-session review
 
-**Verdict: accepted at `5981af56` (`story/FIX-086`), on one condition: the full suite passes on a commit that holds it**. No suite was started: by day the box is the paper's. Two fresh sessions, neither a builder (Opus 5.6 at xhigh, 27 Dec 2026):
+**Verdict: accepted at `5981af56` (`story/FIX-086`), and the one condition was met: the full suite passed (bcfb59ce, 12,732 and 62 passed); merged as `50a79a05`**. No suite was started: by day the box is the paper's. Two fresh sessions, neither a builder (Opus 5.6 at xhigh, 27 Dec 2026):
 autopilot `1227-0936-p5` read the diff, wrote its own cases and faults, ran nothing and stopped at its context budget; `1227-0943-p6` read the whole diff and the price readers again, ran the checks and gives the verdict. Lane: decision path (the price a hand trade books).
 
 ## Input

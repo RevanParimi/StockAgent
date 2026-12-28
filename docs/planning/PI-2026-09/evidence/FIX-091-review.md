@@ -1,6 +1,6 @@
 # FIX-091: fresh-session review
 
-**Verdict: accepted at `a18deb17` (`story/FIX-091`), on one condition: the full suite passes on a commit that holds it**. Fresh session, neither builder: autopilot `1227-1842-p23`, Opus 5.6 at xhigh, 27 Dec 2026. Lane: decision path (what is sold).
+**Verdict: accepted at `a18deb17` (`story/FIX-091`), and the one condition was met: the full suite passed (bcfb59ce, 12,732 and 62 passed); merged as `50a79a05`**. Fresh session, neither builder: autopilot `1227-1842-p23`, Opus 5.6 at xhigh, 27 Dec 2026. Lane: decision path (what is sold).
 
 ## Input
 

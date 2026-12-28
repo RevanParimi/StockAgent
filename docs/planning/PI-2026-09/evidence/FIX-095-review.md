@@ -1,6 +1,6 @@
 # FIX-095: fresh-session review
 
-**Verdict: accepted at `bcfb59ce` (`story/FIX-095`), on one condition: the full suite passes on a commit that holds it**. Fresh session, neither builder: autopilot `1227-2009-p26`, Opus 5.6 at xhigh, 27 and 28 Dec 2026 (a usage limit cut the night out of it). Lane: decision path (what is sold).
+**Verdict: accepted at `bcfb59ce` (`story/FIX-095`), and the one condition was met: the full suite passed (bcfb59ce, 12,732 and 62 passed); merged as `50a79a05`**. Fresh session, neither builder: autopilot `1227-2009-p26`, Opus 5.6 at xhigh, 27 and 28 Dec 2026 (a usage limit cut the night out of it). Lane: decision path (what is sold).
 
 ## Input
 

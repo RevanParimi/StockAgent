@@ -1,6 +1,6 @@
 # FIX-087: fresh-session review
 
-**Verdict: accepted at `89086266` (`story/FIX-087`), on one condition: the full suite passes on a commit that holds it**. No suite was started: by day the box is the paper's. Two fresh sessions, neither a builder (Opus 5.6 at xhigh, 27 Dec 2026):
+**Verdict: accepted at `89086266` (`story/FIX-087`), and the one condition was met: the full suite passed (bcfb59ce, 12,732 and 62 passed); merged as `50a79a05`**. No suite was started: by day the box is the paper's. Two fresh sessions, neither a builder (Opus 5.6 at xhigh, 27 Dec 2026):
 autopilot `1227-1010-p7` read the change, measured the rule on NSE's saved lists, took in `story/FIX-086` and stopped at its context budget with no check run; `1227-1019-p8` read the whole diff and its callers again, ran the checks and gives the
 verdict. Lane: decision path (the ledger's money).
 

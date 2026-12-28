@@ -1,6 +1,6 @@
 # FIX-083: fresh-session review
 
-**Verdict: accepted at `bca263f0`, on one condition: the full suite passes on a commit that holds it** (not started: the paper's planting has the box until 20:30 IST; it may be a later commit of
+**Verdict: accepted at `bca263f0`, and the one condition was met: the full suite passed (bcfb59ce, 12,732 and 62 passed); merged as `50a79a05`** (not started: the paper's planting has the box until 20:30 IST; it may be a later commit of
 the chain, such as FIX-084's, so that one suite covers both). Until then the story stays open and `main` does not hold it. No finding blocks it. Reviewed by autopilot `1227-0724-p1` (Opus 5.6 at xhigh,
 27 Dec 2026), a **fresh session** that built none of it. An earlier fresh review (`1227-0617-p40`) read the change and stopped at its context budget with no verdict; this one read it again and ran the
 checks. Lane: decision path (what is bought).

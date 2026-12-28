@@ -1,6 +1,6 @@
 # FIX-094: fresh-session reviews
 
-**Second review: accepted at `fe8ccd00` (`story/FIX-094`), on one condition: the full suite passes on a commit that holds it** (its section is the last one). The first review follows.
+**Second review: accepted at `fe8ccd00` (`story/FIX-094`), and the one condition was met: the full suite passed (bcfb59ce, 12,732 and 62 passed); merged as `50a79a05`** (its section is the last one). The first review follows.
 
 **Verdict: changes requested, at `9b6e12fd` (`story/FIX-094`).** One finding is high: a sale by hand can now sell half the shares, for good, where the code before refused it. Fresh session, not a builder: autopilot `1227-1556-p17`, Opus 5.6 at xhigh, 27 Dec 2026.
 Lane: decision path (money credited by a hand sale).

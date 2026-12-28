@@ -1,6 +1,6 @@
 # FIX-090: fresh-session review
 
-**Verdict: accepted at `c4ccceed` (`story/FIX-090`), on one condition: the full suite passes on a commit that holds it**. No suite was started: by day the box is the paper's. Two fresh sessions, neither a builder (Opus 5.6 at xhigh, 27 Dec 2026):
+**Verdict: accepted at `c4ccceed` (`story/FIX-090`), and the one condition was met: the full suite passed (bcfb59ce, 12,732 and 62 passed); merged as `50a79a05`**. No suite was started: by day the box is the paper's. Two fresh sessions, neither a builder (Opus 5.6 at xhigh, 27 Dec 2026):
 autopilot `1227-1332-p13` read the change and its callers and stopped at its context budget with nothing run; `1227-1337-p14` read the whole diff and its callers again, ran the checks and gives the verdict. Lane: decision path (the loss limit,
 off today, stops new positions by these figures).
 

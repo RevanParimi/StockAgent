@@ -851,6 +851,56 @@ watches:
     deadline: 2027-03-31
     action: "STATE pending_production_checks, row FIX-082-W1, has the check and the pass rule."
 
+  - id: FIX-083-W1
+    story: FIX-083
+    title: "A SWITCH on a crisis day, or a day with no regime, sells and buys nothing"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-28
+    due: 2027-01-31
+    deadline: 2027-06-30
+    action: "STATE pending_production_checks, row FIX-083-W1, has the check and the pass rule."
+
+  - id: FIX-084-W1
+    story: FIX-084
+    title: "An idea with a bonus or split since its dive is judged by its price line in today's rupees"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-28
+    due: 2027-01-31
+    deadline: 2027-06-30
+    action: "STATE pending_production_checks, row FIX-084-W1, has the check and the pass rule."
+
+  - id: FIX-090-W1
+    story: FIX-090
+    title: "The day's change leaves out money put in, and every review day still has its value point"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-28
+    due: 2027-01-05
+    deadline: 2027-02-28
+    action: "STATE pending_production_checks, row FIX-090-W1, has the check and the pass rule."
+
+  - id: FIX-094-W1
+    story: FIX-094
+    title: "A sale by hand has every bonus since the first purchase, or is refused"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-28
+    due: 2027-01-05
+    deadline: 2027-02-28
+    action: "STATE pending_production_checks, row FIX-094-W1, has the check and the pass rule."
+
+  - id: FIX-091-W1
+    story: FIX-091
+    title: "A promoter's sale that other promoters bought on the same days does not sell; a 'Both' row is read by its figures"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-28
+    due: 2027-01-31
+    deadline: 2027-03-31
+    action: "STATE pending_production_checks, row FIX-091-W1, has the check and the pass rule."
+
   - id: FIX-093-W1
     story: FIX-093
     title: "The weekly screen rejects a stock pledged above 25% while NSE's pledge table is empty"
@@ -860,6 +910,36 @@ watches:
     due: 2027-01-02
     deadline: 2027-01-23
     action: "STATE pending_production_checks, row FIX-093-W1, has the check and the pass rule."
+
+  - id: FIX-089-W1
+    story: FIX-089
+    title: "The weekly scorecard counts the week before's Friday"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-28
+    due: 2027-01-10
+    deadline: 2027-01-31
+    action: "STATE pending_production_checks, row FIX-089-W1, has the check and the pass rule."
+
+  - id: FIX-088-W1
+    story: FIX-088
+    title: "The morning brief of a cash-accounting book states its total and return as the Portfolio screen does"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-28
+    due: 2026-12-29
+    deadline: 2027-01-08
+    action: "STATE pending_production_checks, row FIX-088-W1, has the check and the pass rule."
+
+  - id: FIX-095-W1
+    story: FIX-095
+    title: "A long NSE announcement is kept whole, and a region's, a subsidiary's or a longer-named company's news sells nothing"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-28
+    due: 2027-01-31
+    deadline: 2027-03-31
+    action: "STATE pending_production_checks, row FIX-095-W1, has the check and the pass rule."
 
   - id: FIX-080-W1
     story: FIX-080

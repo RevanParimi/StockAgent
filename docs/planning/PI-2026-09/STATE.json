@@ -2365,7 +2365,7 @@
       "priority": "P1",
       "scope": "planned",
       "status": "in_progress",
-      "waits_for_run": {"done_file": "/home/coder/project/paper/experiment/planting.done", "look_at": "2026-12-28 07:30"},
+      "waits_for_run": {"done_file": "/home/coder/project/paper/experiment/planting.done", "look_at": "2026-12-29 07:30"},
       "origin": "Owner's chat, 21 Dec 2026: the paper first, one order for both accounts (manual session).",
       "depends_on": [
         "PAPER-2"

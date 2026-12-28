@@ -2,8 +2,8 @@
 
 **Done:** the planting's busy-box stop is fixed (receipt, "Phase 2"); three checks voided and queued again.
 **Running:** `tmux -L replay` session `plant`, log `paper/experiment/runs/plant-main.log`; account a. Restarted 25 Dec 14:53.
-**Look of 27 Dec 07:29:** 26 of 60 (look-ahead slowest, 2 of 10), 4 in 18 hours, 2 `box-stop` rows: daytime suites now give way.
-**Next step (look 28 Dec 07:30, or when `paper/experiment/planting.done` is there):**
+**Look of 28 Dec 07:13:** 35 of 60 (look-ahead slowest, 3 of 10), 9 in 24 hours, 2 `box-stop` rows: daytime suites need not give way.
+**Next step (look 29 Dec 07:30, or when `paper/experiment/planting.done` is there):**
 
 1. In `paper/experiment/`: `plant.py status` (the StockAgent venv), `cat planting.done`, the log's tail, `tmux -L replay ls`.
 2. Session gone or done file written: read why and fix. After "in a row" or "unclear", first write the ledger's resume row:

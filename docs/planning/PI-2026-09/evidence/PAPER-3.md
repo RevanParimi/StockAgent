@@ -81,3 +81,11 @@ Accepted under the light lane, without a fresh-session review. StockAgent code: 
 - **`box-stop` rows: still 2.** Nothing to repair: no `planting.done`, the session and the driver live.
 - **Under 8 in a day, so the queue's daytime suites give way** (resume file, step 3): FIX-083's suite waits for 20:30. At 4 to 10 a day the 34 left take until 31 Dec to 5 Jan; account a's sign-in ends 4 Jan 2027.
 - Paused 07:26 to 07:38 for FIX-083's review; the pause file is removed.
+
+## Look of 28 Dec, 07:13 IST (autopilot `1228-0711-p27`): still planting
+
+- **35 of 60 survivors**, 9 since the look before (24 hours): gate-not-binding 8, swallowed-error 8, boundary-unit 7, wrong-instrument 5,
+  stale-price 4, look-ahead 3. `box-stop` rows: still 2. No `planting.done`; the session `plant` is live.
+- Paused 06:59 for the story suite on `bcfb59ce`; a script lifts the pause when the suite ends, or after 2 hours.
+- 9 in a day is 8 or more, so daytime suites need not give way. Look-ahead is the risk: 7 more at about 1 a day ends near 4 Jan; the
+  registered cutoff is 11 Jan 23:59 and the reviews take about 2 days after the planting.

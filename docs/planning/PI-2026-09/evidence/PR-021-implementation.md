@@ -1,8 +1,9 @@
-# PR-021 — reported financials, kept with the date each became public (receipt; measured and designed, no code yet)
+# PR-021 — reported financials, kept with the date each became public (receipt; step 1 of 5 written, not tested)
 
 Lane: **decision path** (the card: it feeds the analysis later; now store, dated reader and shadow block only). Autopilot 1228-0929-p34
-(Opus 5.6, 28 Dec 2026) measured the sources and wrote this design, then reached its context budget: **no code is written, no test run**.
-The building session checks it against the code, builds on `story/PR-021` from main, adds tests and results here, stops at `review_required`.
+(Opus 5.6, 28 Dec 2026) measured the sources and wrote this design, then reached its context budget. Autopilot 1228-0936-p35 (Opus 5.6, the same day) checked it on the documents, corrected it (marked
+**p35** below) and wrote step 1, `filings.py` with its tests: commit `44047a6c` on `story/PR-021`. **Its tests have not been run**: PR-024's suite
+held the box. The building session runs them first, adds steps 2 to 5 and the results here, and stops at `review_required`.
 
 ## Measured, 28 Dec 2026: 30 stocks (10 named, 20 drawn at random from NSE's EQ list, seed 21)
 
@@ -44,13 +45,27 @@ Read-only requests from this box. Data and scripts: `analysis_data/pr021/` (outs
 6. Two filings for one period are common (the Q4 file and the annual file, KISSHT twice in June 2026): equal figures add no row.
 7. Facts with a dimension (segments, expense details) are never company totals: skip them.
 
+**p35, found while writing the parser** (it ran as a script over the 84 documents: 83 give rows, SWASTIKAIN's half-year gives none):
+
+8. **A document's own `Symbol` is the name of its day**: NSE lists Zomato's filings under ETERNAL, LTI's under LTM, TATAMOTORS's under TMPV.
+   The design's rule "refuse another symbol" would have dropped those companies' whole past. NSE's list row names the company instead.
+9. **The second column can be last year's quarter** (ADVANIHOTR and OLECTRA, March 2018: FourD is January to March 2017). Its own dates say so.
+10. **Paid-up capital can be typed wrong**: AARON's March 2024 filing has ₹10,47,323.9 crore, 1 lakh times its own balance sheet's. No share
+    count is given when the two differ by over 1%.
+11. **The non-current receivables line is often left out** (12 of 38 balance sheets). In all 12 the other non-current financial assets add up to
+    the sheet's total without it, so it counts as nil only when that sum shows it.
+
+A missing day is taken from NSE's list row (quarter and year), and a period NSE does not list for the document is refused.
+One document listed several times (at most 2 minutes apart in 194 cases) takes the latest time. The date is the machine-readable filing's: the PDF was often out
+earlier (by a month in 2018), so a replay of the past may know a figure late, never early.
+
 ## Design
 
 **`services/data/financials/`**, three modules (map: M2.4), and two list functions in `nse_disclosures.py`.
 
 - **`filings.py`** (pure): document text → rows. A row: basis, `quarter` or `year`, period start and end, `published_at`, source, document,
-  format, `figures`, and `missing` (field → why). Refuses a document whose `Symbol` is not the company asked for. Reuse
-  `core/events/disclosures.py`'s DTD refusal.
+  format, `figures`, and `missing` (field → why). **p35:** a document's own symbol
+  is not checked (trap 8); a DTD is refused by its own check, since the shared reader builds the whole tree in memory.
 - **Figures**, in rupees, only when the filing has the lines; nothing is estimated:
 
 | Figure | Ind-AS and others | Bank | NBFC |
@@ -78,6 +93,21 @@ Read-only requests from this box. Data and scripts: `analysis_data/pr021/` (outs
 - **The block:** up to 8 years and 8 quarters in ₹ crore, each with its filing day; cash from operations over net profit for the last 3 and 5
   years; what is missing, by name. The analysis never reads it.
 - **Settings:** `reported_financials.enabled` (true; false is the rollback), `max_documents_per_run` (40).
+
+- **p35, settled for steps 2 to 4:**
+  - Basis: decided on the rows known at that moment: consolidated when the newest consolidated period is within 200 days of the newest
+    NSE period, else standalone. `shadow.py` applies the same rule to the list first and reads only that basis's documents.
+  - A period's figures are taken field by field, each from the newest known row that gives it: a later filing that leaves a line out does
+    not take it back. A new row is not added when, at its own time, the answer already holds the same figures.
+  - The company's file also keeps the documents read (by file name) with their result, so none is read twice; a failed request is tried again.
+  - The older non-Ind-AS format has no operating profit: it does not tell a lender from the rest.
+  - Cash from operations over net profit is not shown for banks, NBFCs or insurers: it moves with loans and premiums.
+  - **Yahoo's lines against 43 filing columns** (`analysis_data/pr021/yf30.json`), read where the profit agrees, so the basis is the same.
+    6 quarters: sales 0.98 to 1.00 of the filing's, operating income plus depreciation 1.00, other income 1.00 to 1.07. 9 years: sales 0.92 to
+    1.00 but RAMAPHO 0.72, cash 1.00 but SIRCA 1.30. Not to be used: yearly operating income (0.40 to 1.60) and other income, receivables (0.83
+    to 0.87 for TCS, INDGN, POLYCAB), debt (60 times, POLYCAB), share counts (rewritten for later bonuses and splits, up to 10 times).
+    So a Yahoo row has sales, net profit, quarterly operating profit and other income, and yearly cash; the rest is missing by name, and
+    so are a lender's sales (CHOLAFIN 0.53 to 0.55). Ask Yahoo at most weekly, and only when NSE gives under 12 quarters or 5 years.
 
 **Tests:** the invariant (no row published after D, over random D and every fixture company); each trap above on a cut-down real document in
 `tests/fixtures`; a restated figure is a new row and the old one is still read before its date; a field that is missing is named; today's

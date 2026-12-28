@@ -170,6 +170,7 @@ def test_a_cessation_gives_no_reason_and_is_watched():
     _told("Mr. A B as Chief Executive Officer of Shalby Medtech Limited w.e.f. September 04, 2026."),
     _told("Mr. A B as Chief Executive Officer of the Shalby Medtech Limited"),
     _told("M/s C D & Co. as Statutory Auditors of Shalby Private Limited"),
+    _told("Mr. A B as Managing Director of Hazel Shalby Limited"),
     # "REC" stands inside "Precision": letters in the middle of a word are no part of a name.
     _told("Mr. A B as Managing Director of REC Limited", by="Precision Camshafts Limited"),
     ("Credit Rating", "JSW Energy Limited has informed the Exchange regarding 'Downgrade of Credit "
@@ -211,11 +212,15 @@ def test_other_words_before_the_filers_name_do_not_make_it_another(title, text):
     assert _outcome(title, text) == "sells"
 
 
-@pytest.mark.parametrize("word", ["by", "for", "from", "to", "of the Board of Directors -"])
+@pytest.mark.parametrize("word", ["by", "for", "from", "to"])
 def test_the_filers_name_behind_any_of_these_words_is_the_filer(word):
     text = ("Shalby Limited has informed the Exchange regarding downgrade of credit rating of Facilities "
             f"{word} Shalby Limited")
     assert _outcome("Credit Rating", text) == "sells"
+
+
+def test_the_filers_name_behind_its_board_of_directors_is_the_filer():
+    assert _outcome(*_told("Mr. A B as Managing Director in the Board of Directors - Shalby Limited")) == "sells"
 
 
 # -- 3. The company's subsidiary ------------------------------------------------------------------

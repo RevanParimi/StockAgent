@@ -934,6 +934,16 @@ watches:
     deadline: 2027-03-31
     action: "STATE pending_production_checks, row FIX-095-W1, has the check and the pass rule."
 
+  - id: FIX-096-W1
+    story: FIX-096
+    title: "The search counter's log lines show Tavily's limit as 500"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-28
+    due: 2026-12-30
+    deadline: 2027-01-15
+    action: "STATE pending_production_checks, row FIX-096-W1, has the check and the pass rule."
+
   - id: FIX-080-W1
     story: FIX-080
     title: "A trade's close is on the session's own share basis: NSE's close, or none, on the day before an ex-date"

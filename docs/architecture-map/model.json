@@ -3578,9 +3578,10 @@
   {
    "imports": [
     "core/utils/atomic_io.py",
-    "services/data/stores/record_archive.py"
+    "services/data/stores/record_archive.py",
+    "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 259,
+   "lines": 263,
    "owner": "M2.4",
    "path": "services/data/stores/api_usage.py"
   },
@@ -12567,8 +12568,8 @@
   ]
  },
  "stamp": {
-  "commit": "8e7b2fde77c019bf9c0b80ee0343005f185da138",
-  "uncommitted_code": false
+  "commit": "4108b2cde645254757f0338ce4d34dcc9f31a228",
+  "uncommitted_code": true
  },
  "stores": [
   {

@@ -26,7 +26,7 @@ Usage
 
     usage = get_usage()
     # {"month": "2026-04", "serper": {"calls": 12, "limit": 2500, "remaining": 2488},
-    #  "tavily": {"calls": 3, "limit": 1000, "remaining": 997}}
+    #  "tavily": {"calls": 3, "limit": 500, "remaining": 497}}
 """
 
 from __future__ import annotations
@@ -39,6 +39,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
 
+from backend.shared.config.settings.loader import cfg
 from core.utils.atomic_io import atomic_write_json
 
 logger = logging.getLogger(__name__)
@@ -53,10 +54,13 @@ _USAGE_FILE = _LOGS_DIR / "api_usage.json"
 _EVENTS_FILE = _LOGS_DIR / "api_usage_events.jsonl"
 _lock = threading.Lock()
 
-# Monthly limits (override via env vars). 0 = free / unlimited — track volume only.
+# Monthly limits in calls (override via env vars). 0 = free / unlimited — track volume only.
+# Tavily's is the watchdog's own setting (FIX-096), so the two cannot differ: every search
+# is "advanced", 2 of the free plan's 1,000 credits, so 500 searches.
 _LIMITS: dict[str, int] = {
     "serper":    int(os.getenv("SERPER_MONTHLY_LIMIT", "2500")),
-    "tavily":    int(os.getenv("TAVILY_MONTHLY_LIMIT", "1000")),
+    "tavily":    int(cfg("watchdog.degradation.monthly_budget.tavily",
+                         env="TAVILY_MONTHLY_LIMIT", fallback=500) or 0),
     "nse_india": 0,   # free — NSE website scraper, no documented limit
     "rss":       0,   # free — feedparser RSS, no limit
 }

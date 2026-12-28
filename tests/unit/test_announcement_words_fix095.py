@@ -136,6 +136,18 @@ def test_a_regions_chief_executive_is_not_the_companys(title, text):
     assert _watched(title, text) == []
 
 
+@pytest.mark.parametrize("region", [
+    "India w.e.f. December 10, 2026", "International", "North America", "Africa", "Middle East", "UK", "USA",
+    "APAC", "EMEA", "Overseas effective December 10, 2026"])
+def test_each_region_is_known(region):
+    assert _watched(*_told(f"Mr. A B as CEO, {region}")) == []
+
+
+def test_a_regions_chief_who_has_resigned_is_not_the_companys():
+    text = "Shalby Limited has informed the Exchange that Mr. A B, CEO Europe has resigned"
+    assert _watched("Updates", text) == []
+
+
 @pytest.mark.parametrize("who", [
     "Mr. A B as Chief Executive Officer (KMP/SMP) of the company",
     "Mr. A B as Global Chief Executive Officer and Whole-time Director, from the Company",
@@ -167,6 +179,10 @@ def test_a_longer_name_is_another_company(title, text):
     assert _watched(title, text) == []
 
 
+def test_another_company_named_with_m_s_is_another():
+    assert _watched(*_told("Mr. A B as Managing Director of M/s. Hazel Infra Limited")) == []
+
+
 @pytest.mark.parametrize("by, named", [
     ("Garware Hi-Tech Films Limited", "Garware Hi-Tech Films Limited"),
     ("Garware Hi-Tech Films Limited", "Garware Hitech Limited"),                   # in part
@@ -195,6 +211,13 @@ def test_other_words_before_the_filers_name_do_not_make_it_another(title, text):
     assert _outcome(title, text) == "sells"
 
 
+@pytest.mark.parametrize("word", ["by", "for", "from", "to", "of the Board of Directors -"])
+def test_the_filers_name_behind_any_of_these_words_is_the_filer(word):
+    text = ("Shalby Limited has informed the Exchange regarding downgrade of credit rating of Facilities "
+            f"{word} Shalby Limited")
+    assert _outcome("Credit Rating", text) == "sells"
+
+
 # -- 3. The company's subsidiary ------------------------------------------------------------------
 
 @pytest.mark.parametrize("companys", ["the Company's", "the Company’s", "our Company's",
@@ -205,8 +228,15 @@ def test_the_companys_subsidiary_is_not_the_company(companys, what):
     assert _watched(title, text) == []
 
 
+@pytest.mark.parametrize("word", ["of", "in", "for"])
+def test_the_companys_parent_is_not_the_company(word):
+    assert _watched(*_told(f"M/s C D & Co. as Statutory Auditors {word} the Company's parent")) == []
+
+
 @pytest.mark.parametrize("who", [
     "M/s C D & Co. as Statutory Auditors of the Company and its subsidiaries",
+    "Mr. A B as Managing Director in the Company, and of Y Limited",
+    "Mr. A B as Managing Director of the Company's.",
     "the Company's Statutory Auditors",
     "Mr. A B as Managing Director of the Company '.",
     "Managing Director of the Company S. Ramesh",                              # an initial
@@ -226,10 +256,12 @@ def test_a_post_elsewhere_in_the_group_is_not_the_companys(text):
 
 @pytest.mark.parametrize("whose, sells", [
     ("the Company's wholly owned subsidiary", False), ("the Company s material subsidiary", False),
+    ("the Company's associate company, Y Limited", False),
     ("the Company's bank facilities", True), ("the Company", True),
     ("the Company's bank facilities and of Y Limited, a subsidiary", True)])
 def test_a_rating_cut_is_the_companys_or_its_subsidiarys(whose, sells):
-    found = _outcome("Credit Rating", f"ICRA has downgraded the rating of {whose}")
+    text = f"Shalby Limited has informed the Exchange that ICRA has downgraded the rating of {whose}"
+    found = _outcome("Credit Rating", text)
     assert found == ("sells" if sells else "watched")
 
 
@@ -275,6 +307,11 @@ def test_a_long_filing_is_kept_and_read_whole(filing, sells):
     assert evidence.gaps == [] and asked == []
 
 
+def test_a_board_meetings_text_is_kept_whole_too():
+    event, shown = _stored("Board Meeting", "x" * 900, source="nse_board_meeting")
+    assert event.text == "x" * 900 and "x" * 900 in shown
+
+
 def test_a_text_without_end_is_cut_for_the_model_and_the_store_alike():
     event, shown = _stored("Updates", "x" * 9000)
     assert event.text == "x" * 4000 and "x" * 4000 in shown and "x" * 4001 not in shown
@@ -299,6 +336,11 @@ def test_what_the_debtors_subsidiary_does_does_not_hide_the_debtors_insolvency()
     assert _outcome("Corporate Insolvency Resolution Process", text) == "sells"
 
 
+def test_what_the_debtors_subsidiaries_do_does_not_hide_it_either():
+    text = "The CoC met; the subsidiaries of the Corporate Debtor are sold with it"
+    assert _outcome("Corporate Insolvency Resolution Process", text) == "sells"
+
+
 @pytest.mark.parametrize("text", [
     "X Limited has informed the Exchange about admission of its material subsidiary, Y Limited",
     "The Corporate Debtor is a subsidiary of the Company", "The CoC met; Y, a subsidiary of X, is in it"])
@@ -320,6 +362,8 @@ def test_the_longest_text_is_read_in_no_time():
 @pytest.mark.parametrize("title, text", [
     EUROPRATIK,
     ("Updates", "Arihant Sales & Services Private Limited, a promoter of the Company, has a new address "
+     "and its shares of the Company are held there"),
+    ("Updates", "Arihant Sales Ltd, a promoter of the Company, has a new address "
      "and its shares of the Company are held there")])
 def test_sales_in_a_companys_name_is_no_sale(title, text):
     assert _watched(title, text) == []
@@ -334,6 +378,12 @@ def test_a_sale_is_still_a_sale_whatever_the_company_is_called(words):
     assert _outcome("Updates", text) == "sells"
 
 
+@pytest.mark.parametrize("word", ["by", "of", "in", "to", "from", "for", "through", "at", "on"])
+def test_sales_before_a_company_is_a_sale(word):
+    text = f"Promoter Sales {word} Hazel Infra Limited, 5% of the equity shares of the Company"
+    assert _outcome("Updates", text) == "sells"
+
+
 # -- 6. A year is no count of shares -------------------------------------------------------------------
 
 @pytest.mark.parametrize("when", [
@@ -342,6 +392,8 @@ def test_a_sale_is_still_a_sale_whatever_the_company_is_called(words):
     # A law's year, and a number of two digits with a comma behind it.
     "Under the SEBI (Prohibition of Insider Trading) Regulations, 2015", "Under the Companies Act, 2013,",
     "Under the Employee Stock Option Plan 2021", "On December 10,", "In FY 2025-26,", "On 10-12-26,",
+    "Under the SEBI Act, 1992", "On Dec. 10, 2026", "On December 10th, 2026", "Under the Takeover Rules, 2015",
+    "Under the Employee Stock Option Scheme 2021", "Since 2025", "During 2026", "In the year 2026",
     "Under Regulation 31,"])
 def test_a_date_or_a_laws_year_is_not_the_number_of_shares(when):
     (gap,) = _watched("Updates", f"{when} shares of the Company were sold by a promoter")
@@ -350,6 +402,7 @@ def test_a_date_or_a_laws_year_is_not_the_number_of_shares(when):
 
 @pytest.mark.parametrize("text, count", [
     ("On December 10, 2026 a promoter sold 5,00,000 equity shares of the Company", 500_000),
+    ("A promoter sold 5,00,000 (Five Lakh) equity shares of the Company", 500_000),
     ("A promoter sold 2026 shares of the Company", 2026),
     ("On December 10, 2026, 1,00,000 shares of the Company were sold by a promoter", 100_000),
     ("On December 10, 2026,1,00,000 shares of the Company were sold by a promoter", 100_000),

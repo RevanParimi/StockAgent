@@ -1,4 +1,4 @@
-# PR-024 — an independent challenge to every BUY (receipt; written, not yet tested)
+# PR-024 — an independent challenge to every BUY (receipt; built and tested, its full suite and fresh review owed)
 
 Lane: **decision path** (the card: it can lower a conviction; built as shadow only). Autopilot 1228-0829-p29 (Opus 5.6, 28 Dec 2026)
 read the code and wrote this design, then reached its context budget: **no code is written**. The building session checks it
@@ -113,3 +113,36 @@ On `story/PR-024` at `b76a6714`. **Still no test has run**: FIX-096's suite held
 
 **At the merge**, beside the design's list: `PR-025-W1` (STATE) says to put `discovery_weekly` back to 120 minutes and allows no run over
 140; with the challenge these become 130 and 150. `/home/coder/project/CLAUDE.md` section 3, Saturday: 14:50 becomes 15:00.
+
+## Tested and self-reviewed (fourth session, autopilot 1228-0845-p32, Opus 5.6, 28 Dec 2026)
+
+On `story/PR-024` at `470051cf`, which holds main (`126412ce`) and FIX-096's tested branch (`5ef9cab3`), so the map and the suite run on the
+code main will have. This session read the whole story diff; four sessions wrote it (p29 the design, p30, p31, p32).
+
+**Three gaps found by reading, each with a test that failed before the fix** (`cd91c8e7`):
+
+1. The ratios block also held the peers' prices and P/Es, the fair value worked out from them and the "EPS-implied" prices. Each would have
+   counted as a number the company reported. Now only its own ratios, EPS and market cap do.
+2. The shelf refuses a dive whose analysis is of another company (FIX-033); the challenge asked about it. Now it does not.
+3. The first pass's discount reason, recovery catalysts and settled conflicts were not read, so a number used only there counted as unused.
+
+**Tests:** the first run of the story's tests: 129 passed, 12 failed (9 the gaps above, 3 a stub whose gate was a dict). After the fixes:
+141 passed (`test_challenge_pr024.py`, `test_push_window_harness34.py`); 1,950 of the code it touches (the dives, the cycle, the audit report,
+PR-017, PR-025, PR-044); 927 that read the watches, milestones or push windows; the map's guard and 148 logic tests.
+**Proof** (`main..story/PR-024`): PR-024 fails without the change (1 error), passes with it (141); FIX-096 proven; 0 not proven.
+**Guards:** broad except, watches (59), handoff size, resume, documents, map: pass. Map and both pages rebuilt; M11.4's three new lines hold no
+money rule. **Full suite:** in the clean copy on `470051cf`; `autopilot.sh suite result 470051cf27fa045c2eb1fb3aa292a37c34db0f00` says.
+**Opus check:** not owed (built on Opus); the fresh review is.
+
+**Diff:** 21 files, +1,372 -20 without the generated map and planning files, before the watch. Code: `core/discovery/challenge.py` (new), `deep_dive.py`,
+`__init__.py`, `core/audit/ideas.py`, `report.py`, `scripts/ci/push_window.py`, `config.yaml`. Digest (sha256) of `git diff story/FIX-096
+806b8e20 -- ':(exclude)docs/architecture-map' ':(exclude)docs/planning'`: `655f5e07115c18452e22f7434df04e9c7f5e352c31acdd7686788e94b3cc773c`.
+After it, `470051cf` adds only the watch `PR-024-W1` and `PR-025-W1`'s new minutes (150, and back to 130).
+
+**Left as they are, for the reviewer to judge:**
+
+- The same amount in another unit ("Rs 1,204 Cr" and "Rs 12.04 billion") reads as unused, and so counts. It can only raise the share challenged.
+- When Yahoo has no ratios, the ratios block holds web-search text about them instead; its numbers count, as the company news' do.
+- The share challenged is still not measured. `scripts/tier_replay.py` (`bundles`, `chain`) could try it on frozen evidence in a copy; not
+  done, since the run of 2 Jan measures it on real dives and nothing acts on it before then.
+- The card's "KT section 8" is now TECHNICAL_DESIGN sections 7 and 8 with M6 and M11.

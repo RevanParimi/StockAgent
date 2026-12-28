@@ -1,18 +1,17 @@
 # PR-024 resume (decision path, shadow only)
 
-**Done:** all of it is written, on `story/PR-024` at `b76a6714`: the rule and record, the wiring (dive, cycle, settings), the grades in
-the audit report, the push window, the living documents, the map's curated entries. **No test has run yet, of any session.** Nothing uncommitted.
+**Done:** built, tested, self-reviewed, proven, map and pages rebuilt, on `story/PR-024` at `470051cf` (FIX-096's branch is merged into it). Status
+`review_required`. Nothing uncommitted. Details: the receipt's fourth session.
 
-**Next step** (FIX-096 first if its suite has ended: its own phase, [resume](FIX-096-resume.md)):
+**Next step** (after FIX-096 is merged to main, its own phase, [resume](FIX-096-resume.md)):
 
-1. `git checkout story/PR-024`; merge main if its code moved (FIX-096 will). No suite running: run `tests/unit/test_challenge_pr024.py`,
-   `tests/unit/ops/test_push_window_harness34.py`, then the PR-017, PR-025 and PR-044 tests; mend what fails. Unsure: the `_Orchestrator`
-   stub sets `decision_gate` as a dict (the report's type may want its own class); the `cycle` fixture runs the real shelf.
-2. The map: `python tools/architecture_map/model/generate.py`, its `check.py` (M11.4's line count in `curated/atlas.yaml` will ask for
-   more than 11), then `npm ci && npm run build` in `viewer` and `atlas`. Docs check: `scripts/docs/check_kt_docs.py`.
-3. Self-review the whole story diff (three sessions wrote it), proof `main..story/PR-024`, packet, suite in the clean copy.
-4. Status `review_required`, tests and digest in the receipt. A fresh session reviews.
+1. `autopilot.sh suite result 470051cf27fa045c2eb1fb3aa292a37c34db0f00`. Exit 0: a pass. Exit 3: still running. If no run is recorded
+   for it, start it: `autopilot.sh suite start 470051cf27fa045c2eb1fb3aa292a37c34db0f00` (a browser check of the screens track held the
+   box at 09:22 on 28 Dec; a loop of phase p32 starts it when the box is free).
+2. The fresh review, by a session that did not build it (p29 to p32 did): the whole diff `main...story/PR-024`, AGENTS.md step 4. It reads the
+   code itself, not this file. Look hard at `check` in `core/discovery/challenge.py` and `_challenge_reading` in `core/audit/ideas.py`.
+3. On acceptance: main's code moved only by FIX-096, which the branch has; check with `git diff --name-only 470051cf main --
+   ':(exclude,glob)docs/**' ':(exclude,glob)*.md'` against the story's own files. Merge `--no-ff`; put `/home/coder/project/CLAUDE.md` section
+   3's Saturday from 14:50 to 15:00; status `done`, `production_verification` pending on `PR-024-W1` (its rows are on the branch).
 
-**Decisions:** in the receipt ("Built so far", second and third session). Routine filing labels count; the watch's 10% to 90% decides.
-
-**Failing tests:** unknown, none run. **Opus check:** none owed (built on Opus).
+**Decisions:** in the receipt. **Failing tests:** none known. **Opus check:** none owed.

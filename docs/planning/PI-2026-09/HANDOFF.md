@@ -1,11 +1,11 @@
-# Current handoff - 2026-12-28 (eleven money fixes merged; FIX-096's suite, then build PR-024)
+# Current handoff - 2026-12-28 (eleven money fixes merged; merge FIX-096, then PR-024's fresh review)
 
 ## Now
 
 - **Live: `ee7a149e`** (pushed 16:37, up since 16:53, `/health` ok; FIX-093 is in it, in time). `SA-037-W1`: the push of 26 Dec deployed its last
   commit, so the watch paths work; left: a push of documents alone must deploy nothing.
 - **Triage of 27 Dec, 3 causes:** the month's web searches are at 81% of the plan (406 of 500, about 480 by the 31st): B-271 is now
-  [FIX-096](stories/FIX-096.md), light, built on `story/FIX-096`, its suite running ([resume](evidence/FIX-096-resume.md)); the other two are the watchdog's own notes. 26 Dec: 8 causes, no new fix (B-133, B-312, B-382).
+  [FIX-096](stories/FIX-096.md), light, built on `story/FIX-096`, its suite passed on `5ef9cab3`: merge and close it ([resume](evidence/FIX-096-resume.md)); the other two are the watchdog's own notes. 26 Dec: 8 causes, no new fix (B-133, B-312, B-382).
 - **Watches:** 32 passed 25 Dec. `FIX-014-W1`, `067-W1`, `070-W1`, `071-W1`, `SA-041-W1` passed 26 Dec. Sunday report of
   27 Dec (recorded 28 Dec): `FIX-028-W1` passed, none failed; `FIX-019-W1` extended to 27 Feb 2027 (no occasion yet). CI
   green on `ee7a149`.
@@ -22,7 +22,7 @@
   switch buys nothing, a bonus or split no longer moves a stored price line, a dividend is credited once, money put in is no gain, and
   NSE's words and promoters' filings are read more exactly. Watches `FIX-083-W1` to `FIX-091-W1`, `FIX-094-W1`, `FIX-095-W1`;
   filed B-371 to B-376 and B-389 to B-398.
-- **Next: PR-024**, written on `story/PR-024` (`b76a6714`), tests never run ([resume](evidence/PR-024-resume.md)); FIX-096 first when its suite ended.
+- **Next: FIX-096's merge, then PR-024's fresh review**: built and tested on `story/PR-024` (`470051cf`, FIX-096 merged in), its suite in the clean copy ([resume](evidence/PR-024-resume.md)).
   No page build beside a suite (B-379). `pytest` here exits 1 with all passed: a local file ([076](evidence/FIX-076.md), "Session 6").
 - **PR-025 step 1 is in** (light; `8ae47ad9`; [receipt](evidence/PR-025-implementation.md)): for 14 days discovery asks up to 20
   analyses twice and records both; nothing acts on it. Must be live before Sat 2 Jan. Watch `PR-025-W1` (3 Jan).

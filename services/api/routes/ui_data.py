@@ -3082,9 +3082,12 @@ def _chat_tool_portfolio_brief(user_id: str | None) -> str:
             return render_brief_text(brief)[:1800]
         digest = store.load_latest_digest()
         if digest:
+            # FIX-088: without `basis` "equity" the total is the open holdings only.
+            what, since = (("value", "since inception") if digest.get("basis") == "equity"
+                           else ("open holdings", "on their cost"))
             lines = [
-                f"EOD digest {digest['date']} — value ₹{digest.get('portfolio_value', 0):,.0f} "
-                f"({digest.get('total_pnl_pct', 0.0):+.1f}%)"
+                f"EOD digest {digest['date']} — {what} ₹{digest.get('portfolio_value', 0):,.0f} "
+                f"({digest.get('total_pnl_pct', 0.0):+.1f}% {since})"
             ]
             for row in digest.get("holdings", [])[:10]:
                 pnl = row.get("pnl_pct")

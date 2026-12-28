@@ -655,6 +655,11 @@ the right step is the difference, up or down. Not observed: 4,332 stock-days in 
 **Trigger:** a holding with a credited dividend whose amount NSE no longer lists for that ex-date.
 The same if NSE moves the ex-date of a dividend already credited (27 Dec 2026, FIX-087's fresh review, by reading): five of its old rows say "(Date Revised)", not which date.
 
+**B-375 · low · report · 25 Dec 2026 (FIX-089, the checker by reading): a late-written trade can fall between two weekly rows.** A trade's
+`ts` is set when it is built (`autopilot.py`), before the ledger write under the lock, and the scorecard reads without the lock. A missed
+Sunday row rebuilt while Monday's 16:30 run is writing (`POST /delivery/run-weekly`) could leave one trade in neither week's figures; a
+write during the read itself could count one twice. Report only. **Trigger:** a week's closed trades that disagree with the ledger.
+
 **B-376 · low · portfolio · 25 Dec 2026 (FIX-090, by reading the code): two rare old purchases are still counted at too few shares.**
 (1) A bonus the sync reads only after the purchase's first valuation (NSE's list failed that day, or the stock was added while the 16:30
 run was under way): 100 shares count as ₹50,000 in, the next day's 200 as a ₹50,000 gain. (2) A purchase merged into a stock already held that is sold out whole

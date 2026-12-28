@@ -540,7 +540,7 @@ def test_the_feed_keeps_nses_text_with_the_event_and_none_for_news():
                    materiality="high", what="Someone left.") for n in (1, 2)]
     out = classify_items("AAA", "Triple A", items, fetched_at="2026-10-15T18:30:00+05:30",
                          call=lambda system, user: json.dumps({"events": answer}))
-    assert [e.text for e in out.events] == ["x" * 600, ""]
+    assert [e.text for e in out.events] == ["x" * 700, ""]
 
 
 # -- One thing filed twice is one reason (B-317) -----------------------------------------------------

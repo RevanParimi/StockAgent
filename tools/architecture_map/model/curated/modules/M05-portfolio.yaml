@@ -131,7 +131,9 @@ submodules:
           | cash floor
           NSE surveillance: listed active, no ASM or GSM stage
         > ? a new position (SWITCH buy leg, idle-cash buy) must also pass
-          price inside its idea's entry band
+          market regime recorded for D, and not MACRO_CRISIS
+          price inside its idea's entry band, both in today's rupees
+          | (a bonus or split since the dive divides the band; not known ─► no buy)
           identity resolved; close dated D (enforce)
           resale wait: not sold by this book since its idea was decided
           the analysis rates it BUY, by the composite's band AND by its own model
@@ -151,13 +153,15 @@ submodules:
     summary: sizing, deployment, idle cash in the index, the active share (shadow), holdings that move together (recorded), the loss limit (off), costs
     files:
       - core/portfolio/sizing.py
+      - core/portfolio/entry_basis.py
       - core/portfolio/deployment.py
       - core/portfolio/parking.py
       - core/portfolio/active_share.py
       - core/portfolio/together.py
       - core/portfolio/loss_limit.py
       - core/portfolio/costs.py
-    code: ["core/portfolio/sizing.py::surveillance_issue", "core/portfolio/deployment.py::run_record",
+    code: ["core/portfolio/sizing.py::surveillance_issue", "core/portfolio/entry_basis.py::EntryBands",
+           "core/portfolio/deployment.py::run_record",
            "core/portfolio/parking.py::rebalance", "core/portfolio/parking.py::fund",
            "core/portfolio/active_share.py::step", "core/portfolio/active_share.py::write_day",
            "core/portfolio/together.py::write_day", "core/portfolio/loss_limit.py::walk",

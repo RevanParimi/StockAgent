@@ -36,7 +36,7 @@ LABELS = {
     "nse:3": {"direction": "positive", "materiality": "high", "routine": False},
 }
 
-BRIEF_DOC = {"date": "2026-12-04", "portfolio": {"portfolio_value": 102345.0, "total_pnl_pct": 2.34},
+BRIEF_DOC = {"date": "2026-12-04", "portfolio": {"portfolio_value": 102345.0, "total_pnl_pct": 2.34, "basis": "equity"},
              "advisor_flags": [{"symbol": "TCS"}], "regime": {"label": "NORMAL"},
              "your_stocks": {"items": [{"symbol": "INFY", "what": "Infosys won a ₹1,200 crore order."}]},
              "overnight": [{"headline": "RBI holds the repo rate at 5.25%"}],

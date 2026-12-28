@@ -374,8 +374,10 @@ asked:
     at: M5.3
     q: What must a new position pass?
     passages:
+      - {text: "A market regime recorded for the day that is not MACRO_CRISIS. A SWITCH on such a day still sells, and its money stays in cash. In RISK_OFF a SWITCH may buy, since one stock takes another's place.", source: "deployment.py::switch_closed · deployment.py::target"}
       - {text: "Size: position at most 10% and sector at most 30% of equity after the trade, and the ₹10,000 cash floor. NSE surveillance: listed as active, no ASM or GSM stage, and a report from the last 7 days.", source: "sizing.py::size_buy · sizing.py::surveillance_issue"}
       - {text: "Also a price at or below the top of the idea's entry band (below it is allowed) and above its invalidation level, and, when the data gate enforces, as production does (KT section 1), a resolved identity and a close dated for the day, no sale since its idea was decided, a BUY from the analysis by the composite's band and by its own model, and an analysis of this symbol, not another company's.", source: "sizing.py::entry_check · autopilot.py::_execute_buys"}
+      - {text: "The band and the level are first put into the rupees of the day's close. An idea dived at ₹1,000 has the band ₹970 to ₹1,020; after a 1:1 bonus it is ₹485 to ₹510. If NSE's list cannot be read, or names a change with no ratio, nothing is bought. The same for a small company (SME), which that list never names, when NSE's own list for it is empty.", source: "entry_basis.py::EntryBands · core/portfolio/cases.py::level_at_buy"}
   - id: m53-add
     at: M5.3
     q: Does an ADD need a BUY verdict from the research?
@@ -462,8 +464,8 @@ asked:
     at: M5.6
     q: What does the screen show on the ex-date, before the sync has run?
     passages:
-      - {text: "The new shares. An action counts when its ex-date is on or before the day of the close in use, so the screens and the Sunday review work the count out on a copy of the book and write nothing. The list for the whole market never holds a fund or a small company, so NSE is asked for such a stock by itself. If no list answers, they show the stored count.", source: "corp_actions.py::counted_at · corp_actions.py::known_rows · corporate_action_list.py::known_actions"}
-      - {text: "A sale by hand books the action first, under the account's lock and by the sync's own code, then sells. If no list answers it is refused, because half the money could be lost for good and waiting loses nothing.", source: "portfolio_api.py::delete_holding · corp_actions.py::book_actions"}
+      - {text: "The new shares. An action counts when its ex-date is on or before the day of the close in use, so the screens and the Sunday review work the count out on a copy of the book and write nothing. The list for the whole market never holds a fund or a small company, so NSE is asked for such a stock by itself. If no list answers, they show the stored count. NSE's list begins in January 1995, so a holding bought before that is counted from there.", source: "corp_actions.py::counted_at · corp_actions.py::known_rows · corporate_action_list.py::known_actions"}
+      - {text: "A sale by hand books the action first, under the account's lock and by the sync's own code, then sells. When the list for the whole market does not answer, NSE is asked for that one stock: its 20 newest rows, and when they begin after the purchase, all of them since 1995. If that fails or is empty the sale is refused, because half the money could be lost for good and waiting loses nothing.", source: "portfolio_api.py::delete_holding · corp_actions.py::rows_to_sell · corporate_action_list.py::known_rows_of · corp_actions.py::book_actions"}
   - id: m56-percent
     at: M5.6
     q: Why is a percent dividend skipped?

@@ -101,10 +101,12 @@ from core.audit.rules import excess, is_correct, pct_change
 from core.config import settings
 from core.discovery.shelf import close_before_dive
 from core.events import sale_kinds
+from core.events.disclosures import beside_other_promoters
 from core.intelligence.rl.nse_calendar import (IST, session_close_at, trading_dates,
                                                trading_days_after, trading_days_ago)
 from core.portfolio.advisor import CASE_EVENT_SOURCES, ExitEvidence, case_broken_reasons
 from core.portfolio.cases import challenged_pillars
+from core.portfolio.entry_basis import EntryBands
 from core.portfolio.results import sessions_held, week_of
 from core.portfolio.sizing import entry_check
 
@@ -206,14 +208,17 @@ def recent_negative_events(events: Iterable, symbol: str, on: date,
     resigns on the 7th (session 2). It counts from that close to session 14,
     and the review of session 10 sells; with 5 closes alone it was gone after
     session 6. `sessions` closes and not one, so that a missed review of
-    session 10 does not lose it. Without `bought`, `sessions` closes only."""
+    session 10 does not lose it. Without `bought`, `sessions` closes only.
+
+    FIX-091: a promoter's sale is read beside the promoters' purchases of the
+    same days that were published before the close (`beside_other_promoters`)."""
     since = session_close_at(trading_days_ago(on, sessions))
     if bought is not None and on <= trading_days_after(
             bought, settings.ADVISOR_MIN_HOLD_SESSIONS + sessions - 1):
         since = min(since, session_close_at(bought))
     closed = session_close_at(on)
     out = []
-    for e in events:
+    for e in beside_other_promoters(events, closed):
         at = published_time(e)
         if e.symbol != symbol or at is None or not (since <= at < closed):
             continue
@@ -616,20 +621,27 @@ def decision_benchmark(legacy_verdict: str, evidence_verdict: str, *,
 
 
 def switch_buy_lands(quote, session: date, idea, *, identity_issue: str = "",
-                     enforcing: bool = False, surveillance_issue: str = "") -> bool:
+                     enforcing: bool = False, surveillance_issue: str = "",
+                     regime_issue: str = "",
+                     bands: EntryBands | None = None) -> bool:
     """Whether a SWITCH's buy leg passes the checks the executor makes before
     sizing it (core/portfolio/autopilot.py `_execute_buys`), at the
     destination's close `quote` (a pricing.SessionClose for `session`; None
-    when it has none): a close; a close struck after the idea's latest deep
+    when it has none): a market regime that lets it buy (`regime_issue` empty,
+    deployment.switch_closed); a close; a close struck after the idea's latest deep
     dive or analysis (shelf.close_before_dive, either gate mode); under the
     data gate's enforce, the session's own bar and a resolved identity
     (`identity_issue` empty); NSE's surveillance report clearing the stock
     (`surveillance_issue` empty, sizing.surveillance_issue); and a price
-    inside its shelf idea's entry band (sizing.entry_check). Pure. False
-    means the proceeds stay in cash.
+    inside its shelf idea's entry band (sizing.entry_check) in the rupees of
+    that close, by the run's `bands` (FIX-084, entry_basis.EntryBands: the
+    executor's own; without it NSE's list is read here). False means the
+    proceeds stay in cash.
 
     Not checked here: the executor's own re-fetch of the close, a buy of under
     one share after sizing, a buy already in the ledger."""
+    if regime_issue:
+        return False
     close = getattr(quote, "close", None)
     if close is None or close <= 0:
         return False
@@ -639,7 +651,8 @@ def switch_buy_lands(quote, session: date, idea, *, identity_issue: str = "",
         return False
     if surveillance_issue:
         return False
-    return entry_check(float(close), idea)[0]
+    bands = bands or EntryBands(session)
+    return entry_check(float(close), bands(idea))[0]
 
 
 def shadow_row(*, on: date, user_id: str, mode: str, close: float, legacy, evidence_rec,

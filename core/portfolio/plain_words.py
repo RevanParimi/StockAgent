@@ -280,7 +280,12 @@ def switch_in_why(origin: str, *, cheaper_than_planned: bool = False) -> str:
 # the money around it.
 _SKIP_PLAIN = (
     (r"^identity:", "we could not confirm that its price was its own"),
+    # FIX-083, before "no close": why a day has no regime may name a close.
+    (r"^market regime MACRO_CRISIS", "the market's condition called for holding cash"),
+    (r"^(?:no )?market regime ", "we could not read the market's condition for the day"),
     (r"surveillance report", "the exchange's watch list did not clear it"),
+    (r"planned price range cannot", "we could not check whether a share split or bonus had "
+     "changed its price"),
     (r"above entry band", "its price was above the range we planned to pay"),
     (r"entry band", "it had no planned price range on record, so it needs fresh research"),
     (r"invalidation", "its price had fallen to where its research would no longer hold"),

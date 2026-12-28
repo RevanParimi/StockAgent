@@ -48,6 +48,9 @@ logger = logging.getLogger(__name__)
 CALLER = "company_events"
 MAX_WHAT_CHARS = 280
 _ITEM_TEXT_CHARS = 600
+# A filing's own words are read again by the exit rule (sale_kinds.py), so they are kept
+# whole: the longest of 2026 had 3,963 characters, and 748 of 181,786 had more than 600.
+_FILING_TEXT_CHARS = 4000
 _SOURCE_LABELS = {"nse_announcement": "NSE announcement", "nse_board_meeting": "NSE board meeting",
                   "news": "news"}
 _NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
@@ -85,6 +88,11 @@ def ungrounded_figures(what: str, source_text: str) -> list[str]:
     return missing
 
 
+def _text_shown(item: SourceItem) -> str:
+    """The text of `item` the model is shown; the store keeps a filing's."""
+    return item.text[:_FILING_TEXT_CHARS if item.source in MODEL_TYPED_SOURCES else _ITEM_TEXT_CHARS]
+
+
 def _item_lines(items: list[SourceItem]) -> str:
     lines = []
     for n, item in enumerate(items, start=1):
@@ -94,7 +102,7 @@ def _item_lines(items: list[SourceItem]) -> str:
         published = item.published_raw or "date not given"
         lines.append(f"[{n}] {label} | published {published} | {item.title}")
         if item.text:
-            lines.append(f"    {item.text[:_ITEM_TEXT_CHARS]}")
+            lines.append(f"    {_text_shown(item)}")
     return "\n".join(lines)
 
 
@@ -198,7 +206,7 @@ def classify_items(symbol: str, company: str, items: list[SourceItem], *,
             id=item.source_id, symbol=symbol, what=what, category=category,
             direction=direction, materiality=materiality, source=item.source,
             source_url=item.url, announcement_id=item.announcement_id, title=item.title,
-            text=item.text[:_ITEM_TEXT_CHARS] if item.source in MODEL_TYPED_SOURCES else "",
+            text=_text_shown(item) if item.source in MODEL_TYPED_SOURCES else "",
             publisher=item.publisher, published_at=item.published_at,
             published_raw=item.published_raw, fetched_at=fetched_at,
             classifier=settings.EVENTS_MODEL))

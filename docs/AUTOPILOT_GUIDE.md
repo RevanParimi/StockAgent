@@ -42,6 +42,8 @@ Three rules hold throughout:
      -   shelf ideas and their session closes (candidate prices, once per run)
      -   NSE's surveillance report, read once a run before any lock, when a
          SWITCH, a top-up or a deployment may buy
+     -   NSE's list of bonuses and splits for the whole market, read once a run before
+         any lock, when a SWITCH or a deployment may buy (section 6)
      2   refresh_events_calendar  results dates for held symbols (stale cache on failure)
      3   for each holding:
            session_close            the session's close and the bar it came from
@@ -444,6 +446,9 @@ used for it.
 
 **The SWITCH buy leg re-checks its own inputs** before spending:
 
+- the review day's market regime must be recorded, and not MACRO_CRISIS
+  (`deployment.switch_closed`). In RISK_OFF it buys: one stock takes another's
+  place;
 - the destination's close must come from the session's own bar;
 - the destination's identity must be resolved;
 - NSE's daily Surveillance Indicator report (the newest on or before the
@@ -453,11 +458,16 @@ used for it.
 - its price must be at or below the idea's `entry_high` and above its
   `invalidation_level`. Below `entry_low` it is allowed (cheaper than
   planned) and the BUY's note says so. A destination with no active shelf
-  idea, or no band, is not bought.
+  idea, or no band, is not bought. A bonus or split that went ex after the
+  idea's deep dive divides all three prices first (`entry_basis.EntryBands`):
+  a dive at ₹1,000 gives ₹970 to ₹1,020, which a 1:1 bonus makes ₹485 to ₹510.
+  When NSE's list cannot be read, names a change with no ratio, or has nothing
+  for a small company (SME), nothing is bought and the note says "its planned price range cannot be set against this
+  close".
 
-For the first two, `enforce` mode skips the buy, and `record` mode buys and
-logs that the gate would have skipped it. The surveillance report and the band
-apply in every mode. An unpriceable destination, or a size under one share,
+For the close and the identity, `enforce` mode skips the buy, and `record` mode
+buys and logs that the gate would have skipped it. The regime, the surveillance
+report and the band apply in every mode. An unpriceable destination, or a size under one share,
 also skips the buy. Whenever the sell executes and the buy does not, the
 SELL's note records why, for example `exit_full; buy leg skipped: WELCORP:
 33.6% above entry band (₹1,817–₹1,911); needs a fresh deep dive; ₹1,00,000
@@ -503,7 +513,9 @@ The budget is ₹5,000, which at ₹1,180 a share buys 4 shares.
 How cash moves:
 
 - **A SWITCH** puts one sale's proceeds into a buy candidate (section 3: a
-  fresh shelf idea or the user's own watchlist BUY), inside its entry band.
+  fresh shelf idea or the user's own watchlist BUY), inside its entry band in
+  today's rupees. In a crisis, or with no market regime for the day, it sells
+  and keeps the cash.
 - **ADD tops up a stock already held.** NSE's surveillance report must clear it,
   as for a new position (above); no report, no top-up. A refused top-up keeps the
   shares, writes no BUY, so its cooldown does not start, and the digest and the
@@ -855,7 +867,7 @@ until a valid file is restored.
 |---|---|---|
 | `qty`, `avg_buy_price` | Money actually put in | Buys only |
 | `adj_qty`, `adj_avg_price` | The live position after splits, bonuses and trades | Corporate actions, buys and sells; all P/L and stop math uses these |
-| `dividends_received` | Dividends credited and not yet realised | Dividend sync adds; a sale realises its pro-rata share |
+| `dividends_received` | Dividends credited and not yet realised | Dividend sync adds, once for each dividend NSE lists, also when it rewords the row; a sale realises its pro-rata share |
 
 `Holding.sell(qty, price)` returns realised P/L including the pro-rata
 dividend share and removes that share, so unrealised P/L never counts it
@@ -957,6 +969,13 @@ point where `capital_in` changed, so each deposit keeps its date:
 ```
 
 `change_span_days` is the gap behind `day_change_pct`: 3 after a weekend.
+`day_change_pct` leaves out the money that arrived since the last point (a
+deposit, a withdrawal, a holding added without cash): ₹5,00,000 paid into
+₹10,00,000 with no price moved is 0. It is null on the first point, after a
+point worth nothing, and when what arrived cannot be valued. `arrived` is there
+only when a bonus or a split since its buy date changed a holding added since
+the last point: its ledger row's `txn_id` and the shares it is now, for example
+`"arrived": {"9f2c41d07be35a18": 200.0}` for 100 typed.
 Just before the point the pipeline fetches a close for any holding still
 without one (a holding added while the run was under way). A point that still
 values a holding at its cost lists it in `at_cost`, for example
@@ -990,10 +1009,10 @@ has holdings or transactions.
 | Method and path | Effect |
 |---|---|
 | `GET /portfolio` | Holdings and watchlist with live marks; each holding's shares and average as its close counts them, a bonus or split of the ex-date included before the review books it (section 4) |
-| `POST /portfolio/holdings` | Manual BUY at the buy date's close. It is fresh capital: `capital_in` rises by its cost and its buy charges, cash does not change, and a `manual` row is written with the charges. An identical same-day resubmit is deduped. The symbol is promoted as held. |
-| `DELETE /portfolio/holdings/{symbol}` | Manual SELL at today's close (cost if no close). A bonus, split or dividend due by the day of that close is booked first; when NSE's list cannot be read the sale is refused (503) and nothing is written. Cash credited net of the sale's charges, `manual` row written with its `cost_basis`, `pnl_pct` and charges, so the weekly scorecard counts its result. Unless the symbol is on the watchlist, its portfolio-origin managed entry is disabled |
+| `POST /portfolio/holdings` | Manual BUY at the price typed, else at the buy date's close; refused (422) while that close is not out yet, as for a removal below. It is fresh capital: `capital_in` rises by its cost and its buy charges, cash does not change, and a `manual` row is written with the charges. An identical same-day resubmit is deduped. The symbol is promoted as held. |
+| `DELETE /portfolio/holdings/{symbol}` | Manual SELL at the close of the newest session (cost if no price is found at all). Refused (409), with nothing written, from 09:00 to 15:30 IST on a trading day, and after that until NSE has the day's own close, at the latest in the 19:00 file: until then its newest close is the day before's (FIX-086). A bonus, split or dividend due by the day of that close is booked first; when NSE's list cannot be read the sale is refused (503) and nothing is written. Cash credited net of the sale's charges, `manual` row written with its `cost_basis`, `pnl_pct` and charges, so the weekly scorecard counts its result. Unless the symbol is on the watchlist, its portfolio-origin managed entry is disabled |
 | `POST`, `DELETE /portfolio/watchlist…` | Watchlist changes; an added symbol is promoted as watchlist, a removed one demoted when no portfolio holds it and no user's own watchlist lists it (section 12) |
-| `POST /portfolio/import-csv` | Bulk import of holdings. A rate missing from `portfolio.costs` refuses the whole file, with nothing written. Rows are priced and charged first, then added in one locked section; with cash accounting on, each is fresh capital like a manual add: `capital_in` rises by its cost and its buy charges, and a `manual` BUY row is written with the charges and no cash moved |
+| `POST /portfolio/import-csv` | Bulk import of holdings. A row's sector is filed as Add holding files it: in lowercase ("Pharma" is `pharma`), a blank one from the sector registry (`generic` for a stock it does not know, which the watchdog then names), and a text that cannot be a key ("Real Estate") is that row's error. So the sector cap counts the holding and the review's forecasts for it are read. A rate missing from `portfolio.costs` refuses the whole file, with nothing written. Rows are priced and charged first, then added in one locked section; a row without a price whose buy date's close is not out yet is an error; with cash accounting on, each is fresh capital like a manual add: `capital_in` rises by its cost and its buy charges, and a `manual` BUY row is written with the charges and no cash moved |
 | `GET /portfolio/transactions?limit=N` | The ledger, newest first. A trade written before costs were charged shows them estimated (`estimated: true`); a `DIV` shows none |
 | `GET /portfolio/buys` | Every stock the autopilot bought, by month: its result after charges and with dividends beside the same money in the Nifty 50 over the same days, sold stocks included, and a verdict that reads "too early" until 30 buys have each had 30 sessions (PORT-UI-4, read only) |
 | `GET /portfolio/record` | The signed-in account's record up to today: the book against the Nifty 50, worst fall, holdings and share invested, closed trades by exit reason, costs, the tax estimate, executable prices, the ideas' record and open positions (PR-020, read only) |
@@ -1133,12 +1152,14 @@ run is hermetic (KT section 13). A quick loop:
 | `test_autopilot_executor_sells.py`, `…_adds.py`, `…_switch.py` | Verdict rules, gating byte-identity, run marker, dedupe, stale-date refusal, sizing, SWITCH legs, value points |
 | `test_deployment_follows_money_fix025.py` | The target and a position's size follow the money, the soft minimum never forces a buy (a brute-force grid and a ₹50,000 to ₹5 crore property test), a top-up checks NSE's report, a sold stock's re-dive and the one round trip a week, the day a sale counts from, a stock sold with no idea left coming back through the screen, the ₹10 L book |
 | `test_sizing_rule_sa050.py` | The shared sizing and entry rule: hand-worked caps, floor and band cases, the 11 Oct weights, a random-portfolio property test and a switch through the pipeline |
+| `test_entry_basis_fix084.py` | The entry band after a bonus or split, by a SWITCH and by idle cash: the run-up refused, the halved price bought, two actions, the dive's and the session's own day, a rights issue, a row nobody can read, no list; a small company, asked for by itself; random actions against exact fractions; the same trades as before when NSE lists nothing; the list asked for once a run and before the lock; the case's level converted once; a top-up's words in today's rupees |
 | `test_deploy_idle_cash_sa049.py` | Idle-cash deployment: the 27 Sep shape over two days, a crisis, no regime, target reached, every non-buy reason, SA-003 in both modes, re-runs, the switch off, the holdings settings (₹2 L deposit to 12 holdings, 14 and 16 ideas, 6 ideas, RISK_OFF, config and per-portfolio overrides), churn, surveillance, the sector key, a random-day property test, whole shares in paisa, the switch alert's matching, a holding added during the run, the DEPOSIT route, the exit benchmark, a failing deployment step that keeps the day's sells, and the pipeline end to end |
 | `test_one_crore_book_pr036.py` | The ₹1 crore book on the shipped settings: five a day to 25 and a 26th by hand, RISK_OFF stopping at 16, the 20 aimed for reported, and a property test over random books and eight sessions (at most 30 holdings and 5 new a day, both caps, the floor, one position past the target, nothing sold) |
 | `test_regime_inputs_fix023.py` | The regime deployment trusts: inputs read as of the review session, a missing input with no value, a day whose label the live inputs do not establish opening nothing (the reason names the inputs), the hysteresis on dark days, a detector exception; and no position opened at a close from before its idea's latest dive, in either gate mode |
 | `test_autopilot_pipeline.py`, `test_portfolio_pipeline.py`, `test_scheduler_portfolio_hook.py` | The pipeline steps, digest trades and the `switch_buy_skipped` alert |
 | `test_autopilot_isolation.py` | Executor writes stay inside `data/portfolio/<user>/` |
 | `test_executable_prices_pr016.py` | Prices that could be had: never a bar on or before the booked close (a random-ledger property test), the run's own open, a split on the next session, a booked close that may already be adjusted, no price and waiting, once per transaction, the ledger's bytes, the book and its line worked by hand, charged costs at the real price, and the predeclared rule at 29, 30 and exactly 0.5 |
+| `test_switch_in_a_crisis_fix083.py` | A SWITCH on a crisis day, a day with no regime, only an older day's, one the inputs left open or an unreadable file: sold, nothing bought, the reason on the SELL, in the alert and in plain words; every other regime buys as before; a random-book property test against the same book on a NORMAL day; the exit record grades that sale against cash |
 | `test_every_door_fix029.py` | Every door reads the same facts: the day's regime over every label with or without an entry of its own, the newest analysis before the close from the real score store, one sale rule against an oracle over three weeks (the Saturday after an autopilot sale for the watchlist), a SWITCH that takes its next-best idea through the real pipeline, no buy of an idea not rated BUY |
 | `test_model_verdict_pr047.py` | Buy what the analysis itself would buy: every door (the shelf's add, a re-dive, the list, deployment, a SWITCH leg, the watchlist) against a hand-written table of band and model verdicts, a property test that the rule only refuses, the card's TVSMOTOR case through the real aggregator, deep dive, dive record and shelf, and ideas shelved before PR-047 read from the verdict-shadow log (their own row only, failing closed) in the daily review and the weekly check |
 | `test_sold_stock_leaves_review_fix028.py` | The managed list follows the holdings, through the real executor and a real managed file: a full exit and a last-share TRIM release, while a partial TRIM, another portfolio's holding, a user's own watchlist and an original entry do not; a stock sold earlier leaves on the next run; a re-buy re-enables the old sector; a sale's room before the same run's buy; a capped buy named in the digest, its text and the brief on every run until it gets an entry; an unreadable portfolio, no managed file, the lock and a failed save |

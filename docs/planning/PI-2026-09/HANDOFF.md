@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-28 (eleven money fixes and FIX-096 merged; next PR-024's fresh review)
+# Current handoff - 2026-12-28 (eleven money fixes and FIX-096 merged; next PR-024's fresh review, then PR-021's build)
 
 ## Now
 
@@ -23,7 +23,8 @@
   NSE's words and promoters' filings are read more exactly. Watches `FIX-083-W1` to `FIX-091-W1`, `FIX-094-W1`, `FIX-095-W1`;
   filed B-371 to B-376 and B-389 to B-398.
 - **Next: PR-024's fresh review** (decision path): built and tested on `story/PR-024` (`470051cf`, FIX-096 merged in), its suite in the clean
-  copy since 09:26 ([resume](evidence/PR-024-resume.md)). While it runs, PR-021 is next, with no test, proof or packet.
+  copy since 09:26 ([resume](evidence/PR-024-resume.md)). While it runs, [PR-021](evidence/PR-021-implementation.md) (in progress: sources measured, design
+  written, **no code yet**; [resume](evidence/PR-021-resume.md)) is next, with no test, proof or packet.
   No page build beside a suite (B-379). `pytest` here exits 1 with all passed: a local file ([076](evidence/FIX-076.md), "Session 6").
 - **PR-025 step 1 is in** (light; `8ae47ad9`; [receipt](evidence/PR-025-implementation.md)): for 14 days discovery asks up to 20
   analyses twice and records both; nothing acts on it. Must be live before Sat 2 Jan. Watch `PR-025-W1` (3 Jan).

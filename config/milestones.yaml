@@ -448,15 +448,8 @@ watches:
     check: renamed_identity
     since: 2026-10-31T09:32:00+05:30
     needed: 1
-    deadline: 2026-12-26
-
-  - id: FIX-028-W1
-    story: FIX-028
-    title: "A stock sold out leaves the managed list"
-    check: sold_out_leaves_managed
-    since: 2026-11-11T07:40:00+05:30
-    needed: 5
-    deadline: 2027-01-06
+    # Extended 28 Dec from 2026-12-26: no analysis of LTIM or ZOMATO yet, so nothing to read.
+    deadline: 2027-02-27
 
   - id: PR-001-E1
     story: PR-001

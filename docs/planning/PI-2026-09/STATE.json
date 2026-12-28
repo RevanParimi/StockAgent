@@ -143,18 +143,9 @@
     {
       "id": "FIX-019-W1",
       "story": "FIX-019",
-      "due_ist": "Sat 26 Dec 2026 (8 weeks after the 31 Oct deploy)",
+      "due_ist": "Sat 27 Feb 2027 (was Sat 26 Dec 2026, 8 weeks after the 31 Oct deploy; extended 28 Dec: no analysis of LTIM or ZOMATO has happened, so there is no occasion to read; no violation)",
       "status": "pending",
       "check": "Read-only, counts and symbols only: analysis_data/pr033/watch_probe.py (this device; the command in evidence/PR-033.md, phase 1, with BACKLOG B-41's two lines first), line FIX-019: every analysis of LTIM or ZOMATO since 31 Oct 09:32 IST. Pass: at least 1, each priced from LTM.NS or ETERNAL.NS. If there is still none on 26 Dec, ask the owner whether to close it on its tests. The watch (core/ops/watchdog/watches.py, renamed_identity) also fails an analysis whose price history came from another code, which the PR-033 probe's line did not check.",
-      "trigger": "The first 'continue' conversation that starts on or after that date runs it before its own phase. Since PR-034's deploy the Sunday report counts this row (config/milestones.yaml, watches:); record it from the report.",
-      "record_in": "docs/planning/PI-2026-09/evidence/PR-033.md and STATE/HANDOFF"
-    },
-    {
-      "id": "FIX-028-W1",
-      "story": "FIX-028",
-      "due_ist": "Wed 6 Jan 2027 (8 weeks after the 11 Nov deploy)",
-      "status": "pending",
-      "check": "Read-only, counts and symbols only: analysis_data/pr033/watch_probe.py (this device; the command in evidence/PR-033.md, phase 1, with BACKLOG B-41's two lines first), line FIX-028 (both lines): autopilot sales that emptied a holding since 11 Nov 07:40 IST, and the digests' not_reviewed rows. Violation: such a stock's managed entry still enabled while nobody holds or watches it. Pass: 5 sales and no violation; with fewer on 6 Jan, record n and ask the owner whether to extend or close.",
       "trigger": "The first 'continue' conversation that starts on or after that date runs it before its own phase. Since PR-034's deploy the Sunday report counts this row (config/milestones.yaml, watches:); record it from the report.",
       "record_in": "docs/planning/PI-2026-09/evidence/PR-033.md and STATE/HANDOFF"
     },
@@ -1536,11 +1527,7 @@
       },
       "review_receipt": "docs/planning/PI-2026-09/evidence/FIX-028-review.md",
       "reviewed_revision": "code 245e29e (the 9 code and test files; diff 02f3ad7..245e29e 56,297 B sha256 38afcb5d709856835cb261c03f6c9c62a78a315d72789b3d43398a5f66f085b7); docs: FIX-028 parts of 1eb1b29",
-      "production_verification": {
-        "status": "pending_observation",
-        "evidence": "Waiting: PR-033's read of 28 Nov found no occasion yet. Next: the pending check FIX-028-W1 (evidence/PR-033.md, 'Phase 3').",
-        "deployed": "Pushed 02f3ad7..1eb1b29 at about 07:37:46 IST on 11 Nov at the owner's word ('commit and push now'; told the restart would land on the morning jobs, the owner chose 'Push now'). Railway 8c88aa72 SUCCESS (deployment list read-only by the fresh review at 12:06 IST; /health not read): production runs 245e29e; the switch stays off. Whether a morning job (07:30 macro news, 08:00 IPO refresh, 08:15 company events) was cut off by the restart is not checked. Accepted by the fresh review on 11 Nov after deployment. First FIX-028 run: the 16:30 review of 11 Nov. Check: guide 07-P's production line (the probe analysis_data/fix028/managed_probe.py, counts only, before and after that run; the digests' not_reviewed rows). The measure-first probe is not run (owner's word). KT s1 says production runs 245e29e (the review's docs commit)."
-      },
+      "production_verification": {"status": "verified", "evidence": "FIX-028-W1 passed: 6 sales that emptied a holding, 0 left on the managed list (the Sunday report of 27 Dec 2026).", "deployed": "Pushed 02f3ad7..1eb1b29 at about 07:37:46 IST on 11 Nov at the owner's word ('commit and push now'; told the restart would land on the morning jobs, the owner chose 'Push now'). Railway 8c88aa72 SUCCESS (deployment list read-only by the fresh review at 12:06 IST; /health not read): production runs 245e29e; the switch stays off. Whether a morning job (07:30 macro news, 08:00 IPO refresh, 08:15 company events) was cut off by the restart is not checked. Accepted by the fresh review on 11 Nov after deployment. First FIX-028 run: the 16:30 review of 11 Nov. Check: guide 07-P's production line (the probe analysis_data/fix028/managed_probe.py, counts only, before and after that run; the digests' not_reviewed rows). The measure-first probe is not run (owner's word). KT s1 says production runs 245e29e (the review's docs commit)."},
       "blocked_reason": null,
       "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },

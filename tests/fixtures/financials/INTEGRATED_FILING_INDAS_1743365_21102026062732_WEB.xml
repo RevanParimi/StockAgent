@@ -1,0 +1,32 @@
+<xbrli:xbrl xmlns:in-capmkt="http://www.sebi.gov.in/xbrl/2026-01-31/in-capmkt" xmlns:xbrldi="http://xbrl.org/2006/xbrldi" xmlns:xbrli="http://www.xbrl.org/2003/instance">
+<xbrli:context id="OneD"><xbrli:entity><xbrli:identifier scheme="http://www.sebi.gov.in/in-capmkt/ScripCode">544949</xbrli:identifier></xbrli:entity><xbrli:period><xbrli:startDate>2026-04-01</xbrli:startDate><xbrli:endDate>2026-09-30</xbrli:endDate></xbrli:period></xbrli:context>
+<xbrli:context id="OneI"><xbrli:entity><xbrli:identifier scheme="http://www.sebi.gov.in/in-capmkt/ScripCode">544949</xbrli:identifier></xbrli:entity><xbrli:period><xbrli:instant>2026-09-30</xbrli:instant></xbrli:period></xbrli:context>
+<xbrli:context id="OneExpenses1D"><xbrli:entity><xbrli:identifier scheme="http://www.sebi.gov.in/in-capmkt/ScripCode">544949</xbrli:identifier></xbrli:entity><xbrli:period><xbrli:startDate>2026-04-01</xbrli:startDate><xbrli:endDate>2026-09-30</xbrli:endDate></xbrli:period><xbrli:scenario><xbrldi:explicitMember dimension="in-capmkt:DetailsOfOtherExpensesAxis">in-capmkt:OtherExpenses1Member</xbrldi:explicitMember></xbrli:scenario></xbrli:context>
+<xbrli:context id="I_OtherNoncurrentFinancialAssets1"><xbrli:entity><xbrli:identifier scheme="http://www.sebi.gov.in/in-capmkt/ScripCode">544949</xbrli:identifier></xbrli:entity><xbrli:period><xbrli:instant>2026-09-30</xbrli:instant></xbrli:period><xbrli:scenario><xbrldi:typedMember dimension="in-capmkt:OtherNoncurrentFinancialAssetsAxis"><in-capmkt:OtherNoncurrentFinancialAssetsDomain>OtherNoncurrentFinancialAssetsDomain1</in-capmkt:OtherNoncurrentFinancialAssetsDomain></xbrldi:typedMember></xbrli:scenario></xbrli:context>
+<in-capmkt:Symbol contextRef="OneD">SWASTIKAIN</in-capmkt:Symbol>
+<in-capmkt:LevelOfRounding contextRef="OneD">Lakhs</in-capmkt:LevelOfRounding>
+<in-capmkt:ReportingQuarter contextRef="OneD">Half yearly</in-capmkt:ReportingQuarter>
+<in-capmkt:DateOfStartOfReportingPeriod contextRef="OneD">2026-04-01</in-capmkt:DateOfStartOfReportingPeriod>
+<in-capmkt:DateOfEndOfReportingPeriod contextRef="OneD">2026-09-30</in-capmkt:DateOfEndOfReportingPeriod>
+<in-capmkt:NatureOfReportStandaloneConsolidated contextRef="OneD">Standalone</in-capmkt:NatureOfReportStandaloneConsolidated>
+<in-capmkt:RevenueFromOperations contextRef="OneD" decimals="-3" unitRef="INR">2066355000</in-capmkt:RevenueFromOperations>
+<in-capmkt:OtherIncome contextRef="OneD" decimals="-3" unitRef="INR">12034000</in-capmkt:OtherIncome>
+<in-capmkt:Income contextRef="OneD" decimals="-3" unitRef="INR">2078389000</in-capmkt:Income>
+<in-capmkt:FinanceCosts contextRef="OneD" decimals="-5" unitRef="INR">92500000</in-capmkt:FinanceCosts>
+<in-capmkt:DepreciationDepletionAndAmortisationExpense contextRef="OneD" decimals="-3" unitRef="INR">4998000</in-capmkt:DepreciationDepletionAndAmortisationExpense>
+<in-capmkt:Expenses contextRef="OneD" decimals="-4" unitRef="INR">1809930000</in-capmkt:Expenses>
+<in-capmkt:ProfitLossForPeriod contextRef="OneD" decimals="-3" unitRef="INR">199856000</in-capmkt:ProfitLossForPeriod>
+<in-capmkt:PaidUpValueOfEquityShareCapital contextRef="OneD" decimals="-3" unitRef="INR">341202000</in-capmkt:PaidUpValueOfEquityShareCapital>
+<in-capmkt:FaceValueOfEquityShareCapital contextRef="OneD" decimals="INF" unitRef="INRPerShare">10</in-capmkt:FaceValueOfEquityShareCapital>
+<in-capmkt:OtherExpenses contextRef="OneExpenses1D" decimals="-4" unitRef="INR">105970000</in-capmkt:OtherExpenses>
+<in-capmkt:NoncurrentInvestments contextRef="OneI" decimals="-5" unitRef="INR">0</in-capmkt:NoncurrentInvestments>
+<in-capmkt:LoansNoncurrent contextRef="OneI" decimals="-5" unitRef="INR">0</in-capmkt:LoansNoncurrent>
+<in-capmkt:OtherNoncurrentFinancialAssets contextRef="OneI" decimals="-3" unitRef="INR">142909000</in-capmkt:OtherNoncurrentFinancialAssets>
+<in-capmkt:NoncurrentFinancialAssets contextRef="OneI" decimals="-3" unitRef="INR">142909000</in-capmkt:NoncurrentFinancialAssets>
+<in-capmkt:TradeReceivablesCurrent contextRef="OneI" decimals="-3" unitRef="INR">1315417000</in-capmkt:TradeReceivablesCurrent>
+<in-capmkt:EquityShareCapital contextRef="OneI" decimals="-3" unitRef="INR">341202000</in-capmkt:EquityShareCapital>
+<in-capmkt:BorrowingsNoncurrent contextRef="OneI" decimals="-3" unitRef="INR">24166000</in-capmkt:BorrowingsNoncurrent>
+<in-capmkt:BorrowingsCurrent contextRef="OneI" decimals="-3" unitRef="INR">1445204000</in-capmkt:BorrowingsCurrent>
+<in-capmkt:OtherNoncurrentFinancialAssets contextRef="I_OtherNoncurrentFinancialAssets1" decimals="-3" unitRef="INR">142909000</in-capmkt:OtherNoncurrentFinancialAssets>
+<in-capmkt:CashFlowsFromUsedInOperatingActivities contextRef="OneD" decimals="-3" unitRef="INR">-213553000</in-capmkt:CashFlowsFromUsedInOperatingActivities>
+</xbrli:xbrl>

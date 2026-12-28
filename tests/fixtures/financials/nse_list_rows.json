@@ -1,0 +1,284 @@
+{
+ "INTEGRATED_FILING_INDAS_1738868_15102026035523_WEB.xml": [
+  {
+   "symbol": "POLYCAB",
+   "qe_Date": "30-SEP-2026",
+   "consolidated": "Consolidated",
+   "type_Sub": "Original",
+   "broadcast_Date": "15-Oct-2026 15:55:13",
+   "creation_Date": "15-Oct-2026 15:55:23",
+   "revised_Date": null,
+   "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/INTEGRATED_FILING_INDAS_1738868_15102026035523_WEB.xml"
+  }
+ ],
+ "INDAS_105605_1120043_10052024042154.xml": [
+  {
+   "symbol": "POLYCAB",
+   "fromDate": "01-Jan-2024",
+   "toDate": "31-Mar-2024",
+   "consolidated": "Non-Consolidated",
+   "cumulative": "Non-cumulative",
+   "exchdisstime": "10-May-2024 16:22:01",
+   "broadCastDate": "10-May-2024 16:21:54",
+   "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_105605_1120043_10052024042154.xml"
+  },
+  {
+   "symbol": "POLYCAB",
+   "fromDate": "01-Apr-2023",
+   "toDate": "31-Mar-2024",
+   "consolidated": "Non-Consolidated",
+   "cumulative": "Cumulative",
+   "exchdisstime": "10-May-2024 16:22:24",
+   "broadCastDate": "10-May-2024 16:21:57",
+   "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_105605_1120043_10052024042154.xml"
+  }
+ ],
+ "INDAS_82318_608038_11022022053630_WEB.xml": [
+  {
+   "symbol": "HINDALCO",
+   "fromDate": "01-Oct-2021",
+   "toDate": "31-Dec-2021",
+   "consolidated": "Consolidated",
+   "cumulative": "Non-cumulative",
+   "exchdisstime": "11-Feb-2022 17:40:08",
+   "broadCastDate": "11-Feb-2022 17:36:31",
+   "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_82318_608038_11022022053630_WEB.xml"
+  }
+ ],
+ "BANKING_37206_29076_26072018063602_WEB.xml": [
+  {
+   "symbol": "HDFCBANK",
+   "fromDate": "01-Apr-2018",
+   "toDate": "30-Jun-2018",
+   "consolidated": "Non-Consolidated",
+   "cumulative": "Non-cumulative",
+   "exchdisstime": "10-Aug-2018 14:22:03",
+   "broadCastDate": "10-Aug-2018 14:18:12",
+   "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_37206_29076_26072018063602_WEB.xml"
+  }
+ ],
+ "BANKING_76788_546463_26102021090317_WEB.xml": [
+  {
+   "symbol": "KOTAKBANK",
+   "fromDate": "01-Jul-2021",
+   "toDate": "30-Sep-2021",
+   "consolidated": "Non-Consolidated",
+   "cumulative": "Non-cumulative",
+   "exchdisstime": "26-Oct-2021 21:06:06",
+   "broadCastDate": "26-Oct-2021 21:03:17",
+   "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_76788_546463_26102021090317_WEB.xml"
+  }
+ ],
+ "BANKING_105529_1119098_09052024052132.xml": [
+  {
+   "symbol": "SBIN",
+   "fromDate": "01-Jan-2024",
+   "toDate": "31-Mar-2024",
+   "consolidated": "Non-Consolidated",
+   "cumulative": "Non-cumulative",
+   "exchdisstime": "09-May-2024 17:21:39",
+   "broadCastDate": "09-May-2024 17:21:33",
+   "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_105529_1119098_09052024052132.xml"
+  },
+  {
+   "symbol": "SBIN",
+   "fromDate": "01-Apr-2023",
+   "toDate": "31-Mar-2024",
+   "consolidated": "Non-Consolidated",
+   "cumulative": "Cumulative",
+   "exchdisstime": "09-May-2024 17:22:01",
+   "broadCastDate": "09-May-2024 17:21:36",
+   "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/BANKING_105529_1119098_09052024052132.xml"
+  }
+ ],
+ "INTEGRATED_FILING_INDAS_1743365_21102026062732_WEB.xml": [
+  {
+   "symbol": "SWASTIKAIN",
+   "qe_Date": "30-SEP-2026",
+   "consolidated": "Standalone",
+   "type_Sub": "Original",
+   "broadcast_Date": "21-Oct-2026 18:26:58",
+   "creation_Date": "21-Oct-2026 18:27:32",
+   "revised_Date": null,
+   "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/INTEGRATED_FILING_INDAS_1743365_21102026062732_WEB.xml"
+  }
+ ],
+ "NONINDAS_35272_9888_17052018060424_WEB.xml": [
+  {
+   "symbol": "BAJFINANCE",
+   "fromDate": "01-Jan-2018",
+   "toDate": "31-Mar-2018",
+   "consolidated": "Non-Consolidated",
+   "cumulative": "Non-cumulative",
+   "exchdisstime": "21-Jun-2018 18:04:03",
+   "broadCastDate": "21-Jun-2018 18:01:25",
+   "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/NONINDAS_35272_9888_17052018060424_WEB.xml"
+  },
+  {
+   "symbol": "BAJFINANCE",
+   "fromDate": "01-Apr-2017",
+   "toDate": "31-Mar-2018",
+   "consolidated": "Non-Consolidated",
+   "cumulative": "Cumulative",
+   "exchdisstime": "21-Jun-2018 18:04:18",
+   "broadCastDate": "21-Jun-2018 18:01:27",
+   "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/NONINDAS_35272_9888_17052018060424_WEB.xml"
+  }
+ ],
+ "NBFC_INDAS_104720_1108490_25042024091121.xml": [
+  {
+   "symbol": "BAJFINANCE",
+   "fromDate": "01-Jan-2024",
+   "toDate": "31-Mar-2024",
+   "consolidated": "Non-Consolidated",
+   "cumulative": "Non-cumulative",
+   "exchdisstime": "25-Apr-2024 21:14:05",
+   "broadCastDate": "25-Apr-2024 21:11:32",
+   "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_104720_1108490_25042024091121.xml"
+  },
+  {
+   "symbol": "BAJFINANCE",
+   "fromDate": "01-Apr-2023",
+   "toDate": "31-Mar-2024",
+   "consolidated": "Non-Consolidated",
+   "cumulative": "Cumulative",
+   "exchdisstime": "25-Apr-2024 21:14:16",
+   "broadCastDate": "25-Apr-2024 21:11:33",
+   "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/NBFC_INDAS_104720_1108490_25042024091121.xml"
+  }
+ ],
+ "INDAS_106483_1131135_21052024115409.xml": [
+  {
+   "symbol": "AARON",
+   "fromDate": "01-Jan-2024",
+   "toDate": "31-Mar-2024",
+   "consolidated": "Non-Consolidated",
+   "cumulative": "Non-cumulative",
+   "exchdisstime": "21-May-2024 11:54:19",
+   "broadCastDate": "21-May-2024 11:54:10",
+   "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_106483_1131135_21052024115409.xml"
+  },
+  {
+   "symbol": "AARON",
+   "fromDate": "01-Apr-2023",
+   "toDate": "31-Mar-2024",
+   "consolidated": "Non-Consolidated",
+   "cumulative": "Cumulative",
+   "exchdisstime": "21-May-2024 11:54:30",
+   "broadCastDate": "21-May-2024 11:54:11",
+   "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_106483_1131135_21052024115409.xml"
+  }
+ ],
+ "INDAS_35275_9907_17052018064944_WEB.xml": [
+  {
+   "symbol": "ADVANIHOTR",
+   "fromDate": "01-Jan-2018",
+   "toDate": "31-Mar-2018",
+   "consolidated": "Non-Consolidated",
+   "cumulative": "Non-cumulative",
+   "exchdisstime": "19-Jun-2018 18:26:02",
+   "broadCastDate": "19-Jun-2018 18:22:15",
+   "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_35275_9907_17052018064944_WEB.xml"
+  },
+  {
+   "symbol": "ADVANIHOTR",
+   "fromDate": "01-Jan-2017",
+   "toDate": "31-Mar-2017",
+   "consolidated": "Non-Consolidated",
+   "cumulative": "Non-cumulative",
+   "exchdisstime": "19-Jun-2018 18:26:21",
+   "broadCastDate": "19-Jun-2018 18:22:15",
+   "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_35275_9907_17052018064944_WEB.xml"
+  },
+  {
+   "symbol": "ADVANIHOTR",
+   "fromDate": "01-Apr-2016",
+   "toDate": "31-Mar-2017",
+   "consolidated": "Non-Consolidated",
+   "cumulative": "Cumulative",
+   "exchdisstime": "19-Jun-2018 18:26:47",
+   "broadCastDate": "19-Jun-2018 18:22:17",
+   "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_35275_9907_17052018064944_WEB.xml"
+  },
+  {
+   "symbol": "ADVANIHOTR",
+   "fromDate": "01-Apr-2017",
+   "toDate": "31-Mar-2018",
+   "consolidated": "Non-Consolidated",
+   "cumulative": "Cumulative",
+   "exchdisstime": "19-Jun-2018 18:26:34",
+   "broadCastDate": "19-Jun-2018 18:22:16",
+   "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_35275_9907_17052018064944_WEB.xml"
+  }
+ ],
+ "INDAS_106818_1135275_23052024032706.xml": [
+  {
+   "symbol": "ADVANIHOTR",
+   "fromDate": "01-Jan-2024",
+   "toDate": "31-Mar-2024",
+   "consolidated": "Non-Consolidated",
+   "cumulative": "Non-cumulative",
+   "exchdisstime": "23-May-2024 15:27:16",
+   "broadCastDate": "23-May-2024 15:27:06",
+   "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_106818_1135275_23052024032706.xml"
+  },
+  {
+   "symbol": "ADVANIHOTR",
+   "fromDate": "01-Apr-2023",
+   "toDate": "31-Mar-2024",
+   "consolidated": "Non-Consolidated",
+   "cumulative": "Cumulative",
+   "exchdisstime": "23-May-2024 15:27:27",
+   "broadCastDate": "23-May-2024 15:27:07",
+   "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_106818_1135275_23052024032706.xml"
+  }
+ ],
+ "INTEGRATED_FILING_LI_1739355_15102026072525_WEB.xml": [
+  {
+   "symbol": "HDFCLIFE",
+   "qe_Date": "30-SEP-2026",
+   "consolidated": "Standalone",
+   "type_Sub": "Original",
+   "broadcast_Date": "15-Oct-2026 19:25:09",
+   "creation_Date": "15-Oct-2026 19:25:26",
+   "revised_Date": null,
+   "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/INTEGRATED_FILING_LI_1739355_15102026072525_WEB.xml"
+  }
+ ],
+ "INTEGRATED_FILING_GI_1738196_14102026103636_WEB.xml": [
+  {
+   "symbol": "ICICIGI",
+   "qe_Date": "30-SEP-2026",
+   "consolidated": "Standalone",
+   "type_Sub": "Original",
+   "broadcast_Date": "14-Oct-2026 22:36:18",
+   "creation_Date": "14-Oct-2026 22:36:37",
+   "revised_Date": null,
+   "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/INTEGRATED_FILING_GI_1738196_14102026103636_WEB.xml"
+  }
+ ],
+ "INDAS_92160_847517_19052023092145.xml": [
+  {
+   "symbol": "ETERNAL",
+   "fromDate": "01-Jan-2023",
+   "toDate": "31-Mar-2023",
+   "consolidated": "Non-Consolidated",
+   "cumulative": "Non-cumulative",
+   "exchdisstime": "19-May-2023 21:34:02",
+   "broadCastDate": "19-May-2023 21:21:45",
+   "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/INDAS_92160_847517_19052023092145.xml"
+  }
+ ],
+ "revision": [
+  {
+   "symbol": "PPAP",
+   "qe_Date": "31-MAR-2026",
+   "consolidated": "Standalone",
+   "type_Sub": "Revision",
+   "broadcast_Date": null,
+   "creation_Date": "16-Nov-2026 17:22:38",
+   "revised_Date": "16-NOV-2026 17:22:12",
+   "xbrl": "https://nsearchives.nseindia.in/corporate/xbrl/INTEGRATED_FILING_INDAS_1759120_16112026052237_WEB.xml"
+  }
+ ]
+}

@@ -2,10 +2,10 @@
 
 ## Now
 
-- **Live: `ee7a149e`** (pushed 16:37, up since 16:53, `/health` ok; FIX-093 is in it, in time). `SA-037-W1`: the push of 26 Dec deployed its last
-  commit, so the watch paths work; left: a push of documents alone must deploy nothing.
+- **Live: `0eb2908`** (the runner's push, 28 Dec 14:18; deploy SUCCESS, `/health` 200, CI green). It carries FIX-083 to 096: their
+  watches can now be read; none is seen working yet. `SA-037-W1`: left is a push of documents alone, which must deploy nothing.
 - **[FIX-096](evidence/FIX-096.md) accepted and merged** (light; suite on `5ef9cab3`: 12,739 and 62): the app's search counter takes Tavily's
-  limit of 500 searches, not 1,000. Live only after the next push and deploy; watch `FIX-096-W1`. The month was at 406 of 500 on 27 Dec.
+  limit of 500 searches, not 1,000. Watch `FIX-096-W1`. The month was at 406 of 500 on 27 Dec.
 - **Watches:** 32 passed 25 Dec. `FIX-014-W1`, `067-W1`, `070-W1`, `071-W1`, `SA-041-W1` passed 26 Dec. Sunday report of
   27 Dec (recorded 28 Dec): `FIX-028-W1` passed, none failed; `FIX-019-W1` extended to 27 Feb 2027 (no occasion yet). CI
   green on `ee7a149`.
@@ -13,19 +13,16 @@
 - **CLEAN-003 step B's light half done** (25 Dec 01:15; [receipt](evidence/CLEAN-003-B-implementation.md)): the daily weight
   proposal and the monthly forecast scorecard are off (`rl.learning_diagnostics_enabled: false`); the 1st's mail is the money
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
-- **FIX-075 to 082, 092 and 093 accepted** (reviews in `evidence/`; all live; 078 `6be0284f`, 079 `787b8fd8`, 080 `9148173a`, 093 `abe3650f`, 081 `89da8198`, 082 with 092 `1ab943da`): a failed
-  corporate-action read sells nothing; a grade, a forecast, a merged holding, a hand sale and a trade's close allow for a bonus or split; an empty pledge
-  table at NSE lets no pledged stock through; a transfer between promoters sells nothing; an announcement sells only when NSE's own words
-  name a reason, and bad news of a holding's first days is kept (B-387, B-388). Watches `FIX-073-W1` to `FIX-082-W1`, `FIX-092-W1`, `FIX-093-W1`.
-- **B-314's other money fixes, FIX-083 to 091, 094 and 095, are accepted and merged** (`50a79a05`; full suite on `bcfb59ce`: 12,732 and 62 passed;
-  reviews in `evidence/`). Live only after the next push and deploy; see them there before calling them fixed. In short: a crisis-day
-  switch buys nothing, a bonus or split no longer moves a stored price line, a dividend is credited once, money put in is no gain, and
-  NSE's words and promoters' filings are read more exactly. Watches `FIX-083-W1` to `FIX-091-W1`, `FIX-094-W1`, `FIX-095-W1`;
-  filed B-371 to B-376 and B-389 to B-398.
-- **Next: PR-024's fresh review** (decision path): built and tested on `story/PR-024` (`470051cf`, FIX-096 merged in), its suite in the clean
-  copy since 09:26 ([resume](evidence/PR-024-resume.md)). Else [PR-021](evidence/PR-021-implementation.md) (in progress on `story/PR-021`,
-  `44047a6c`: the filing parser, **tests never run**; [resume](evidence/PR-021-resume.md)), with no test, proof or packet beside a suite.
-  No page build beside a suite (B-379). `pytest` here exits 1 with all passed: a local file ([076](evidence/FIX-076.md), "Session 6").
+- **Next: PR-024's fresh review** (decision path): `story/PR-024` (`470051cf`), its suite passed (12,835 and 62)
+  ([resume](evidence/PR-024-resume.md)). Else [PR-021](evidence/PR-021-implementation.md) (`story/PR-021`, `44047a6c`: the filing
+  parser, **tests never run**; [resume](evidence/PR-021-resume.md)). No page build beside a suite (B-379). `pytest` here exits 1
+  with all passed: a local file ([076](evidence/FIX-076.md), "Session 6"). Money fixes 075 to 095 are live: entries in the archive.
+- **Evening triage, 28 Dec** (11 causes, no P0, all marked): thesis reviews cut at 300 tokens, 6 of 20 today (`9827eef0`, `05a84e3d`,
+  `71f16b9d`, `838c8207`, `c0de7a2d`, `e8b210e1`, `f80ca411`, `2da931d9`) ─► [FIX-099](stories/FIX-099.md); pledge table alert
+  (`d1211f56`) ─► FIX-093 (the screen of 26 Dec was written before its deploy; `FIX-093-W1` reads 2 Jan); noise: the Sunday watch
+  report (`f150a79d`) and sign-in a's 7-day notice (`68cfb852`, under Waits for you).
+- **Your inbox, 28 Dec:** [FIX-097](stories/FIX-097.md) (the reasons users read), [FIX-098](stories/FIX-098.md) (three buy facts),
+  [OPS-008](stories/OPS-008.md) (the eyes checks are Claude's; three due 31 Dec), [PAPER-5](stories/PAPER-5.md) (the blind scorer).
 - **PR-025 step 1 is in** (light; `8ae47ad9`; [receipt](evidence/PR-025-implementation.md)): for 14 days discovery asks up to 20
   analyses twice and records both; nothing acts on it. Must be live before Sat 2 Jan. Watch `PR-025-W1` (3 Jan).
 - **Promoted 25 Dec** (yours): PR-025, 024, 021, 026, 023, 022, SA-028, after the money fixes; each only records or
@@ -60,17 +57,15 @@
 
 - **Two builders at once (HARNESS-36):** the plan is in `devops-product/docs/PARALLEL-STAGE1-OWNER.md`; nothing to
   say until the paper's main run is over.
-- **[TOKEN-1](evidence/TOKEN-1.md)** (done): open the status page once on your phone,
-  `<code-server address>/proxy/8766/` (guide 12-W, `TOKEN-1-E1`).
 - **Optional, silence keeps today:** **"raise standing faults"** (B-194: a fault still happening is
   named again each week) and **"fix the audit headline"** (B-188: the advisor's record apart from
   the switch pairs) each become a small card.
 - **PR-018, before its first look** (6 Dec at the earliest; none recorded yet): it counts dives, not stocks, and looks
   never stop. Keep it, count one dive per stock a look, or also cap the looks (B-54, B-55); silence
   keeps it.
-- **On a phone:** guide 11-M (`PR-040-W1`), 11-N, 11-O, 11-R (`PR-010-W1`), 11-H to 11-J (`PR-001-E1`); PR-007's
-  reasons (11-Q, `PR-007-E1`: keep three examples); the map's walk-through (11-P). Your re-run of FIX-032's
-  probe (`FIX-032-W1`). ATLAS-9 waits for "retire the 3D map".
+- **Sign-ins end soon:** a on **4 Jan** (on the code-server: `claude auth login`), b on **7 Jan** (`claude-b auth login`). The
+  autopilot on an account stops when its sign-in ends. Then set the new date in `config/expiries.yaml`.
+- **ATLAS-9** waits for "retire the 3D map". The phone checks that were listed here are Claude's now (OPS-008).
 - **Optional (FIX-052 step 4):** "restore the paper hint files" (7 restored, 6 removed in
   production); silence leaves them until January's forecast.
 - **Deferred by you, 28 Nov:** PR-048's five choices; removing the `/analytics` feed (SA-032).

@@ -7,6 +7,18 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved from the current handoff, 28 Dec 2026 (accepted and live)
+
+- **FIX-075 to 082, 092 and 093 accepted** (reviews in `evidence/`; all live; 078 `6be0284f`, 079 `787b8fd8`, 080 `9148173a`, 093 `abe3650f`, 081 `89da8198`, 082 with 092 `1ab943da`): a failed
+  corporate-action read sells nothing; a grade, a forecast, a merged holding, a hand sale and a trade's close allow for a bonus or split; an empty pledge
+  table at NSE lets no pledged stock through; a transfer between promoters sells nothing; an announcement sells only when NSE's own words
+  name a reason, and bad news of a holding's first days is kept (B-387, B-388). Watches `FIX-073-W1` to `FIX-082-W1`, `FIX-092-W1`, `FIX-093-W1`.
+- **B-314's other money fixes, FIX-083 to 091, 094 and 095, are accepted and merged** (`50a79a05`; full suite on `bcfb59ce`: 12,732 and 62 passed;
+  reviews in `evidence/`). Live only after the next push and deploy; see them there before calling them fixed. In short: a crisis-day
+  switch buys nothing, a bonus or split no longer moves a stored price line, a dividend is credited once, money put in is no gain, and
+  NSE's words and promoters' filings are read more exactly. Watches `FIX-083-W1` to `FIX-091-W1`, `FIX-094-W1`, `FIX-095-W1`;
+  filed B-371 to B-376 and B-389 to B-398.
+
 ## Moved 28 Dec 2026 (FIX-096 accepted)
 
 - **Triage of 27 Dec, 3 causes:** the month's web searches are at 81% of the plan (406 of 500, about 480 by the 31st): B-271 is now

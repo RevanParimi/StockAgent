@@ -10,7 +10,7 @@
   },
   "active_task": "PR-021",
   "next_task": "PR-021",
-  "next_phase": "PR-024 (decision path) review_required on story/PR-024 (470051cf), its suite in the clean copy since 09:26: once it ends, a fresh session reviews it first (evidence/PR-024-resume.md). Else build PR-021 (decision path) on story/PR-021 (44047a6c: the filing parser, its tests never run) from evidence/PR-021-resume.md; no test, proof or packet while a suite runs. FIX-096's push and FIX-083 to 095's are pending. PAPER-3: look 29 Dec 07:30.",
+  "next_phase": "PR-024 (decision path) review_required on story/PR-024 (470051cf), its suite passed: a fresh session reviews it first (evidence/PR-024-resume.md). Else build PR-021 (decision path) on story/PR-021 (44047a6c, tests never run; evidence/PR-021-resume.md). Then STATE order: PAPER-5 (the blind scorer), FIX-097, FIX-098, OPS-008 (eyes checks, three due 31 Dec), FIX-099. No P0 in the 28 Dec triage. PAPER-3: look 29 Dec 07:30.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-089-W1", "story": "FIX-089", "due_ist": "after the deploy carrying 50a79a05; first look Sun 10 Jan 2027, deadline Sun 31 Jan 2027", "status": "pending", "check": "Read-only, after the deploy: the first Sunday scorecard row after a week with a Friday sale or valuation carries booked_late, and its \"You vs the Nifty\" week reads \"since\" the previous Thursday. No Friday sale or valuation in any week by the deadline: close on the tests. Fail: a FIX card.", "trigger": "The first continue after the scorecard of Sun 10 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-089.md (Production verification) and STATE/HANDOFF"},
@@ -2377,6 +2377,28 @@
         "evidence": "Research and documents only; nothing deploys."
       },
       "blocked_reason": null
+    },
+    {
+      "id": "PAPER-5",
+      "title": "Another provider's model scores the blind 20%",
+      "story": "docs/planning/PI-2026-09/stories/PAPER-5.md",
+      "sprint": "routed",
+      "points": 2,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 28 Dec 2026 (autopilot 1228-1830-p1).",
+      "depends_on": [],
+      "review_lane": "light: research scripts under paper/ (no product code, no production)",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "Research only; nothing deploys."
+      },
+      "blocked_reason": null,
+      "lane": "light"
     },
     {
       "id": "FIX-068",
@@ -7144,6 +7166,90 @@
       "blocked_reason": null
     },
     {
+      "id": "FIX-097",
+      "title": "The reasons a user reads say what happened",
+      "story": "docs/planning/PI-2026-09/stories/FIX-097.md",
+      "sprint": "routed",
+      "points": 3,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 28 Dec 2026 (autopilot 1228-1830-p1).",
+      "depends_on": [],
+      "review_lane": "decision path: whether one filing told twice can move a sale; fresh-session review",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "FIX-098",
+      "title": "Three facts in the recent buys, checked against the filings",
+      "story": "docs/planning/PI-2026-09/stories/FIX-098.md",
+      "sprint": "routed",
+      "points": 2,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 28 Dec 2026 (autopilot 1228-1830-p1).",
+      "depends_on": [],
+      "review_lane": "decision path: a wrong figure may have moved a buy; fresh-session review",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "OPS-008",
+      "title": "The needs-eyes checks, done by Claude",
+      "story": "docs/planning/PI-2026-09/stories/OPS-008.md",
+      "sprint": "routed",
+      "points": 2,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 28 Dec 2026 (autopilot 1228-1830-p1).",
+      "depends_on": [],
+      "review_lane": "light: checks and records",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "FIX-099",
+      "title": "A thesis review cut off at 300 tokens reads thesis intact",
+      "story": "docs/planning/PI-2026-09/stories/FIX-099.md",
+      "sprint": "routed",
+      "points": 1,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "B-133, raised by the triage of 28 Dec 2026 (autopilot 1228-1830-p1): 6 of 20 calls cut that day.",
+      "depends_on": [],
+      "review_lane": "decision path: the confidence cut and the thesis_break re-forecast read it; fresh-session review",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
       "id": "PR-025",
       "title": "Two runs must agree",
       "story": "docs/planning/PI-2026-09/stories/PR-025.md",
@@ -8620,6 +8726,7 @@
     {"date": "2026-12-27", "event": "Autopilot 1226-2326-p22 (Opus 5.6): FIX-077 accepted by its fresh review at e2d261bd (11,763 and 62), merged as 39d82a4d. The reviewer's 12 examples pass, 31 of 32 planted faults caught, the last changes no count; one low finding (B-384: a part sale before a late bonus is read). Watch FIX-077-W1."},
     {"date": "2026-12-27", "event": "Autopilot 1227-0016-p23 (Opus 5.6): main merged into story/FIX-078 (0adb5c06); its fresh review read the code, found no fault, ran nothing (the push test held the box) and stopped at the context budget with no verdict. Notes: evidence/FIX-078-review.md."},
     {"date": "2026-12-28", "event": "Autopilot 1228-0927-p33 (Sonnet 5.6): FIX-096 (light) accepted: suite passed on 5ef9cab3 (12,739 and 62), merged to main; watch FIX-096-W1 after the next deploy."},
-    {"date": "2026-12-28", "event": "PR-021 step 1 of 5 (autopilot 1228-0936-p35, Opus): the parser of NSE's results filings on story/PR-021 (44047a6c), 83 of 84 saved filings give rows when run as a script; its tests are written and never run (PR-024's suite held the box); four more traps and the Yahoo lines that may be used are in the receipt; handed over at the context budget."}
+    {"date": "2026-12-28", "event": "PR-021 step 1 of 5 (autopilot 1228-0936-p35, Opus): the parser of NSE's results filings on story/PR-021 (44047a6c), 83 of 84 saved filings give rows when run as a script; its tests are written and never run (PR-024's suite held the box); four more traps and the Yahoo lines that may be used are in the receipt; handed over at the context budget."},
+    {"date": "2026-12-28", "event": "Evening triage (autopilot 1228-1830-p1, Sonnet 5.6): 11 causes, no P0; 8 are cut-off thesis reviews (FIX-099), the pledge alert is FIX-093's (screen written before its deploy), 2 expected notices. Inbox taken: FIX-097, FIX-098, OPS-008, PAPER-5."}
   ]
 }

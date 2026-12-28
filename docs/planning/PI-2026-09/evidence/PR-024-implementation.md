@@ -1,4 +1,4 @@
-# PR-024 — an independent challenge to every BUY (receipt; build sheet, not built yet)
+# PR-024 — an independent challenge to every BUY (receipt; written, not yet tested)
 
 Lane: **decision path** (the card: it can lower a conviction; built as shadow only). Autopilot 1228-0829-p29 (Opus 5.6, 28 Dec 2026)
 read the code and wrote this design, then reached its context budget: **no code is written**. The building session checks it
@@ -71,3 +71,45 @@ rule goes back to a card. Look once whether MODEL-1's replay tool can try it on 
   counting objections lower it once; the same dive twice gives one row and one call; the prompt is the dive's own text; a failed call is
   in neither group and leaves the run whole; the shelf, memo and dive record are byte-identical with the switch on and off; the rule at
   29/30 and 99/100 and at 1.99/2.00 points.
+
+## Built so far (second session, autopilot 1228-0833-p30, Opus 5.6, 28 Dec 2026)
+
+On `story/PR-024` at `8651a642`: `core/discovery/challenge.py` (the rule, the record, the weekly run) and
+`tests/unit/test_challenge_pr024.py`. **No test has run**: FIX-096's suite held the box, so only the syntax is checked. Nothing calls
+the module yet. Names: `brief_of(bundle, report)` at the dive, `challenge_buys(dives, briefs, on=...)` in the cycle, `summarise(load())`.
+
+Where it differs from the design above, and why:
+
+- **The valuation section counts only from "=== Fundamental Ratios ===" to "Seasonality:"**. Above that line it holds the RSI, moving
+  averages, support and price changes, which are technicals; the design would have counted them as reported facts.
+- **Two figures are compared at the fewer decimals of the two**, not only at the first pass's: 48 in the evidence and 48.2 in the first
+  pass are one fact. It can only make an objection count less often.
+- Curly quotes and long dashes are evened out with case and spaces, since models retype them.
+- A filing with neither a figure nor a word of 5 letters (a bare date) is `not_hard`.
+
+**A second reason to fear too many challenges.** The dive's evidence shows a filing by its label only, at most 100 characters, without
+its text (`_SHOW_ATTACHMENT` in `nse_announcements.py` has neither `fundamentals` nor `valuation_catalyst`). So a routine "Trading
+Window" label the analysis never mentions counts as an unused filing. The rule follows the card ("a filing"); before wiring, decide
+whether routine labels are left out, or let the watch's 10% to 90% decide. Claude's leaning: leave the rule and let the watch decide,
+since every objection is stored with its quote and can be judged again.
+
+## Built so far (third session, autopilot 1228-0840-p31, Opus 5.6, 28 Dec 2026)
+
+On `story/PR-024` at `b76a6714`. **Still no test has run**: FIX-096's suite held the box for the whole phase; only syntax is checked.
+
+- **The dive** (`deep_dive.py`, `briefs`, `_keep_brief`): copies the evidence and the first pass's text, in a try of its own.
+- **The cycle** (`core/discovery/__init__.py`): after the paper reviews, before the second runs; `challenge` in the summary. An error there
+  is not in `errors`, so it does not change the job's status, as with the second runs.
+- **The grades** (`core/audit/ideas.py`, `challenge_table`, `challenge_text`; one line in the audit report): the rule as designed. If the
+  side that stood reaches 30 only when the challenged already hold 100, both looks fall on one day and read the same grades.
+- **The push window**: `discovery_weekly` 150, so Saturday opens at 15:00. The test that moves a job now moves it to 16:45: at 16:30 the
+  opening left would be 50 minutes, under the 60 the script asks.
+- **Documents**: AGENTIC_DESIGN, TECHNICAL_DESIGN (sections 7 and 8 and the store list), M6, M11, M12's runbook, CODEBASE, EDGE-ROADMAP,
+  testing case 06-AD, the map's curated entries. **Not done:** the generated map and both pages.
+- **Tests added**: the brief and its failures; shelf, memo and dive record equal with the challenge on and off, less clock times; the
+  order in the cycle; a challenge that breaks; both sides, the rule at 29/30, 99/100 and 1.99/2.00, its two looks; the report's line.
+- **Decided**: a routine filing label counts, as the card says ("a filing"); `PR-024-W1`'s 10% to 90% decides, and each objection is
+  stored with its quote, so the rule can be worked out again.
+
+**At the merge**, beside the design's list: `PR-025-W1` (STATE) says to put `discovery_weekly` back to 120 minutes and allows no run over
+140; with the challenge these become 130 and 150. `/home/coder/project/CLAUDE.md` section 3, Saturday: 14:50 becomes 15:00.

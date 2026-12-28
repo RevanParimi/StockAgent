@@ -9,7 +9,7 @@ Unlike Serper (which returns a 2-line snippet), Tavily returns the
 complete document — critical for policy circulars, regulatory PDFs,
 and government press releases.
 
-Free tier: 1,000 calls/month.
+Free tier: 1,000 credits a month; a search here is "advanced", 2 credits: 500 searches.
 Used by:   Policy & Regulatory agent (2 calls per analysis).
 
 Public API
@@ -130,7 +130,7 @@ def fetch_tavily_context(
     Run up to `max_queries` Tavily searches and return formatted context.
     Results are cached to disk for the current calendar month — same query
     within the same month returns cached result without hitting the API.
-    Default max_queries=2 to stay within 1,000/month free tier.
+    Default max_queries=2 to stay within the free tier's 500 searches a month.
 
     Parameters
     ----------

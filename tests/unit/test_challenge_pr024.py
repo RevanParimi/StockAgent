@@ -22,7 +22,7 @@ from backend.shared.schemas.discovery import DeepDiveResult
 from core.audit import ideas as I
 from core.config import settings
 from core.discovery import challenge as C
-from core.schemas.pipeline import FinalReport
+from core.schemas.pipeline import DecisionGate, FinalReport
 from services.data.context.bundle_builder import SectorDataBundle
 from services.data.fetchers.nse_announcements import format_nse_context
 from services.data.fetchers.nse_market import format_nse_market_context
@@ -36,7 +36,13 @@ NSE = {"announcements": [{"desc": "Auditors resigned citing delayed information"
                           "an_dt": "14-Nov-2026"}], "board_meetings": [], "actions": []}
 VALUATION = ("=== Self-Derived Valuation Data: ABC ===\n"
              "RSI(14): 81.3 (overbought>70) | MACD: 1.2\n\n"
-             "=== Fundamental Ratios ===\nTrailing P/E: 41.7 | EV/EBITDA: 29.6\n\n"
+             "=== Fundamental Ratios ===\nTrailing P/E: 41.7 | EV/EBITDA: 29.6\n"
+             "EPS (TTM): 24.55 | EPS (Fwd): 26.1\n"
+             "EPS-implied price at P/E 20: 491.00 | P/E 25: 613.75 | P/E 30: 736.50\n"
+             "Market Cap: 8123 Cr\n\n"
+             "=== Peer Valuation (yfinance, no analyst input) ===\n"
+             "  XYZ: Price=1502.3 | P/E=22.4 | P/B=3.15\nPeer median P/E: 22.4\n"
+             "Fair value at peer-median P/E (22.4) = 549.92\n\n"
              "Seasonality: Current month avg return: -3.41%")
 MARKET = {"fetched_at": "2027-01-02", "bulk_deal_net_sellers": ["ABC"], "fii_net_cr": -4321.0,
           "bulk_deals_by_ticker": {"ABC": {"net_qty": -650000, "side": "SELL"}}}
@@ -69,12 +75,12 @@ def _brief(report=None, **sections):
 
 
 def _dive(symbol="ABC", conviction=0.62, verdict="BUY", model_verdict="BUY",
-          data_gate="actionable", on=SAT):
+          data_gate="actionable", on=SAT, analysed=""):
     return DeepDiveResult(
         symbol=symbol, sector="generic", graph="generic", conviction=conviction,
         verdict=verdict, model_verdict=model_verdict, thesis="t", entry_low=97.0,
         entry_high=102.0, invalidation_level=80.0, close=100.0, composite=0.5,
-        dive_date=on.isoformat(), data_gate=data_gate, model="m")
+        dive_date=on.isoformat(), data_gate=data_gate, model="m", analysed_symbol=analysed)
 
 
 def _objection(quote, figure="", severity="high"):
@@ -117,6 +123,14 @@ def _run(tmp_path, *objections, dives=None, briefs=None, on=SAT, **kw):
     ("RSI(14): 81.3 (overbought>70)", "81.3", "not_hard", ""),            # in the valuation section
     ("Current month avg return: -3.41%", "3.41", "not_hard", ""),
     ("FII net: -4,321.00 Cr", "4321", "not_hard", ""),
+    # Not reported by the company: a price worked out from its EPS, a peer's figures, and
+    # the fair value worked out from the peers.
+    ("EPS-implied price at P/E 20: 491.00", "491", "not_hard", ""),
+    ("XYZ: Price=1502.3 | P/E=22.4", "1502.3", "not_hard", ""),
+    ("Peer median P/E: 22.4", "22.4", "not_hard", ""),
+    ("Fair value at peer-median P/E (22.4) = 549.92", "549.92", "not_hard", ""),
+    ("EPS (TTM): 24.55 | EPS (Fwd): 26.1", "24.55", "counts", "peers_valuation"),
+    ("Market Cap: 8123 Cr", "8123", "counts", "peers_valuation"),         # below the EPS-implied line
     # A fact with no number of its own, a number not in the quote, a date for a number.
     ("receivables up 48.2% to Rs 1,204 Cr", "", "not_hard", "company_news"),
     ("receivables up 48.2% to Rs 1,204 Cr", "12", "not_hard", "company_news"),
@@ -160,12 +174,16 @@ def test_a_used_figure_is_compared_at_the_decimals_written(written, result):
     assert C.check(RECEIVABLES, _brief(_report(written)))["result"] == result
 
 
-@pytest.mark.parametrize("field", ["thesis", "risk", "positive", "peers", "bear"])
+@pytest.mark.parametrize("field", ["thesis", "risk", "positive", "peers", "bear", "discount",
+                                   "catalysts", "conflicts"])
 def test_everything_the_first_pass_wrote_is_read(field):
     report = _report()
     said = "receivables at 48.2%"
-    if field == "thesis":
-        report.investment_thesis = said
+    on_report = {"thesis": ("investment_thesis", said), "discount": ("discount_reason", said),
+                 "catalysts": ("recovery_catalysts", [said]),
+                 "conflicts": ("conflicts_resolved", [said])}
+    if field in on_report:
+        setattr(report, *on_report[field])
     else:
         name = {"risk": "key_risks", "positive": "key_positives", "peers": "ticker_vs_peers",
                 "bear": "bear_case_if"}[field]
@@ -198,7 +216,8 @@ def test_the_headings_the_rule_reads_are_the_ones_the_sources_write():
     from core.intelligence.algorithms.indicators import fetcher
     from services.data.fetchers import nse_announcements, nse_market
     written = inspect.getsource(fetcher.get_valuation_result)
-    assert C.RATIOS_HEAD in written and C.SEASONS_HEAD in written
+    assert all(h in written for h in (C.RATIOS_HEAD, C.IMPLIED_HEAD, C.PEERS_HEAD,
+                                      C.SEASONS_HEAD))
     assert all(h in inspect.getsource(nse_announcements.format_nse_context)
                for h in C.FILING_HEADS)
     assert C.BULK_HEAD in inspect.getsource(nse_market.format_nse_market_context)
@@ -310,6 +329,8 @@ def test_no_bundle_gives_no_brief_and_no_call(tmp_path):
     (_dive(data_gate="degraded"), 1),
     (_dive(data_gate="abstain"), 0),
     (_dive(data_gate=""), 0),
+    (_dive(analysed="ABC"), 1),
+    (_dive(analysed="XYZ"), 0),             # FIX-033: an analysis of another company
 ])
 def test_only_dives_the_shelf_would_take(tmp_path, dive, asked):
     assert _run(tmp_path, dives=[dive])["asked"] == asked
@@ -373,7 +394,7 @@ class _Orchestrator:
         self._last_bundle = self._bundle
         report = _report()
         report.ticker, report.model_verdict = symbol, "BUY"
-        report.decision_gate = {"status": "actionable", "run_id": "r"}
+        report.decision_gate = DecisionGate(status="actionable", run_id="r")
         return report
 
 

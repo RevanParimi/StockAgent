@@ -8,10 +8,11 @@ whether an objection counts, and what it would cost the idea is recorded. The
 shelf, the dive memo, `dives.jsonl` and every buy keep the first conviction.
 
 - **Which dives**: those the shelf would take (the conviction floor, both
-  verdicts a BUY, the data gate actionable), re-dives included, drawn by the
-  dive's reference, not its rank: at most `discovery.challenge_max_per_week` (20)
-  in any 7 days, a failed one included. No new one starts after
-  `challenge_max_minutes` (10). A dive already in the record is not asked again.
+  verdicts a BUY, the data gate actionable, the analysis of this company), re-dives
+  included, drawn by the dive's reference, not its rank: at most
+  `discovery.challenge_max_per_week` (20) in any 7 days, a failed one included.
+  No new one starts after `challenge_max_minutes` (10). A dive already in the
+  record is not asked again.
 - **The evidence** is the text the dive's own analysis read, kept at the dive
   (`brief_of`). Nothing is fetched or backfilled, so it holds nothing later.
 - **The rule** (`check`, constants, not settings). An objection counts when its
@@ -19,9 +20,10 @@ shelf, the dive memo, `dives.jsonl` and every buy keep the first conviction.
   did not use it. Otherwise it is stored with why not:
   `no_evidence`: the quote is under 12 characters or not in the evidence.
   `not_hard`: it is neither an NSE filing nor a number the company's news, its
-  fundamentals, its valuation ratios or its bulk deals report. Prices, averages
+  fundamentals, its own valuation ratios or its bulk deals report. Prices, averages
   and the other technicals do not count, in the valuation section either; nor do
-  macro, sector, policy, commodities, FII/DII flows and the dossier. Dates, years,
+  the peers' figures, a price or fair value worked out from a ratio, macro,
+  sector, policy, commodities, FII/DII flows and the dossier. Dates, years,
   FYnn and Qn are not numbers.
   `used`: the number is in the first pass's own text, at the fewer decimals of
   the two; for a filing without one, half or more of its words of 5 letters or
@@ -57,7 +59,7 @@ from backend.shared.config.settings.loader import cfg
 from backend.shared.pipeline import decision_gate as dg
 from core.config import settings
 from core.discovery.dive_record import dive_ref
-from core.discovery.shelf import verdict_wait
+from core.discovery.shelf import analysis_of_other, verdict_wait
 
 logger = logging.getLogger(__name__)
 
@@ -74,6 +76,8 @@ SEVERITIES = ("low", "medium", "high")
 FILING_HEADS = ("[NSE BOARD MEETINGS", "[NSE ANNOUNCEMENTS", "[NSE CORPORATE ACTIONS")
 BULK_HEAD = "[NSE BULK DEALS"
 RATIOS_HEAD = "=== Fundamental Ratios ==="
+IMPLIED_HEAD = "EPS-implied price"
+PEERS_HEAD = "=== Peer Valuation"
 SEASONS_HEAD = "Seasonality:"
 
 SYSTEM = (
@@ -178,10 +182,15 @@ def _bulk_deals(text: str) -> str:
 
 
 def _ratios(text: str) -> str:
-    """The valuation section's ratios: what stands above them there is price
-    history and averages, and the season's average return comes after."""
+    """The company's own ratios in the valuation section. Above them stand its
+    price history and averages; after them the peers' figures, the fair value
+    worked out from those and the season's average return. A price worked out
+    from its EPS, among them, is not reported either."""
     _, head, rest = text.partition(RATIOS_HEAD)
-    return rest.split(SEASONS_HEAD, 1)[0] if head else ""
+    if not head:
+        return ""
+    own = rest.split(PEERS_HEAD, 1)[0].split(SEASONS_HEAD, 1)[0]
+    return "\n".join(ln for ln in own.splitlines() if not ln.startswith(IMPLIED_HEAD))
 
 
 def _first_pass(report) -> str:
@@ -193,8 +202,9 @@ def _first_pass(report) -> str:
         parts += [read("summary"), read("ticker_vs_peers"), read("bull_case_if"),
                   read("bear_case_if"), read("what_changed"),
                   *(read("key_positives") or []), *(read("key_risks") or [])]
-    parts += [getattr(report, name, "") for name in ("investment_thesis", "executive_summary")]
-    for name in ("conviction_drivers", "top_risks"):
+    parts += [getattr(report, name, "") for name in ("investment_thesis", "executive_summary",
+                                                     "discount_reason")]
+    for name in ("conviction_drivers", "top_risks", "recovery_catalysts", "conflicts_resolved"):
         parts += getattr(report, name, None) or []
     return "\n".join(str(p) for p in parts if p)
 
@@ -340,7 +350,7 @@ def _call(system: str, user: str) -> tuple[str, str, dict]:
 def shelf_would_take(dive) -> bool:
     """The shelf's own test of a dive, before its size and sector caps."""
     return (dive.conviction >= settings.DISCOVERY_MIN_CONVICTION and not verdict_wait(dive)
-            and dg.is_actionable(dive.data_gate))
+            and not analysis_of_other(dive) and dg.is_actionable(dive.data_gate))
 
 
 def _ask(dive, brief: dict, call: Callable[[str, str], tuple[str, str, dict]]) -> dict:

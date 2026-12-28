@@ -4242,7 +4242,8 @@ or more. The weekly run, in order:
    "Every deep dive graded".
    **The challenge** (`core/discovery/challenge.py`, PR-024, shadow only) comes
    after the paper reviews: each dive the shelf would take (the conviction
-   floor, both verdicts a BUY, the data gate actionable; re-dives included) is
+   floor, both verdicts a BUY, the data gate actionable, the analysis of this
+   company; re-dives included) is
    argued against by one more call to the analysis's model, on the text the
    dive's own analysis read, kept at the dive (`brief_of`), so nothing is
    fetched and nothing later than the dive is in it. At most three objections,
@@ -4250,8 +4251,9 @@ or more. The weekly run, in order:
    the model, says whether one counts (`check`), and stores why not:
    `no_evidence` (the quote is under 12 characters or not in the evidence),
    `not_hard` (neither an NSE filing nor a number from the company's news,
-   fundamentals, valuation ratios or bulk deals; prices, averages, macro,
-   sector and the dossier do not count), or `used` (the first analysis already
+   fundamentals, own valuation ratios or bulk deals; prices, averages, the
+   peers' figures, a fair value worked out from them, macro, sector and the
+   dossier do not count), or `used` (the first analysis already
    wrote that number, compared at the fewer decimals of the two; for a filing
    without a number, half or more of its words of five letters or more). One or
    more that count lower the conviction by 0.10, once, in the record alone:

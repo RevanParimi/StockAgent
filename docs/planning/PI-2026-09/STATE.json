@@ -10,7 +10,7 @@
   },
   "active_task": "PR-024",
   "next_task": "PR-024",
-  "next_phase": "PR-024 (decision path, shadow only): its module and tests are on story/PR-024 (8651a642), never run and not wired in; go on from evidence/PR-024-resume.md. First FIX-096 if its suite has ended (evidence/FIX-096-resume.md): until then, about 09:10 on 28 Dec, run no test, proof or packet. FIX-083 to 095 are merged; their push waits for a window. PAPER-3: look 29 Dec 07:30.",
+  "next_phase": "PR-024 (decision path, shadow only): written and wired in on story/PR-024 (b76a6714), no test run yet, map pages not built; go on from evidence/PR-024-resume.md. First FIX-096 if its suite has ended (evidence/FIX-096-resume.md): until then, about 09:10 on 28 Dec, run no test, proof or packet. FIX-083 to 095 are merged; their push waits for a window. PAPER-3: look 29 Dec 07:30.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-089-W1", "story": "FIX-089", "due_ist": "after the deploy carrying 50a79a05; first look Sun 10 Jan 2027, deadline Sun 31 Jan 2027", "status": "pending", "check": "Read-only, after the deploy: the first Sunday scorecard row after a week with a Friday sale or valuation carries booked_late, and its \"You vs the Nifty\" week reads \"since\" the previous Thursday. No Friday sale or valuation in any week by the deadline: close on the tests. Fail: a FIX card.", "trigger": "The first continue after the scorecard of Sun 10 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-089.md (Production verification) and STATE/HANDOFF"},
@@ -7625,6 +7625,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-28", "event": "PR-024, third session (autopilot 1228-0840-p31, Opus): wired into the dive and the weekly run, graded in the audit report, documents written, on story/PR-024 (b76a6714); no test run (FIX-096's suite held the box); handed over at the context budget."},
     {"date": "2026-12-28", "event": "PR-024, second session (autopilot 1228-0833-p30, Opus): the challenger's module and its tests written on story/PR-024 (8651a642), not run (FIX-096's suite held the box) and not wired in; handed over at the context budget."},
     {"date": "2026-12-28", "event": "PR-024 started (autopilot 1228-0829-p29, Opus): no second pass exists today; the design is written as a build sheet in its receipt, no code yet (the context budget was reached while FIX-096's suite ran)."},
     {"date": "2026-12-28", "event": "FIX-096 built, light (autopilot 1228-0757-p28, Sonnet, Opus check): the Tavily counter takes the watchdog's 500 searches. On story/FIX-096 (5ef9cab3), proof passed, full suite running in the clean copy; accepted only if it passes. The Sunday watch report of 27 Dec recorded first (4108b2cd)."},

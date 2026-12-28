@@ -22,7 +22,7 @@
   switch buys nothing, a bonus or split no longer moves a stored price line, a dividend is credited once, money put in is no gain, and
   NSE's words and promoters' filings are read more exactly. Watches `FIX-083-W1` to `FIX-091-W1`, `FIX-094-W1`, `FIX-095-W1`;
   filed B-371 to B-376 and B-389 to B-398.
-- **Next: PR-024**, half built on `story/PR-024` (`8651a642`), tests never run ([resume](evidence/PR-024-resume.md)); FIX-096 first when its suite ended.
+- **Next: PR-024**, written on `story/PR-024` (`b76a6714`), tests never run ([resume](evidence/PR-024-resume.md)); FIX-096 first when its suite ended.
   No page build beside a suite (B-379). `pytest` here exits 1 with all passed: a local file ([076](evidence/FIX-076.md), "Session 6").
 - **PR-025 step 1 is in** (light; `8ae47ad9`; [receipt](evidence/PR-025-implementation.md)): for 14 days discovery asks up to 20
   analyses twice and records both; nothing acts on it. Must be live before Sat 2 Jan. Watch `PR-025-W1` (3 Jan).

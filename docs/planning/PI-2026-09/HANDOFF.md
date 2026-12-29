@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-28 (eleven money fixes and FIX-096 merged; next PR-024's fresh review, then PR-021's build)
+# Current handoff - 2026-12-29 (FIX-100 and ATLAS-9 on main, push pending; next PR-024's review goes on, then PR-021's build)
 
 ## Now
 
@@ -17,8 +17,8 @@
   the one map page; merged 29 Dec; CI should show three browser steps).
 - **[PAPER-5](evidence/PAPER-5.md) accepted** (29 Dec; light): the second scorer is `tencent/hy4.1-flash`; amendment 3 section 2b
   is filled. You file it when planting ends and the key's hash is in it (PAPER-3). Also [PAPER-6](stories/PAPER-6.md), B-399.
-- **Then PR-024's fresh review** (decision path): `story/PR-024` (`470051cf`), its suite passed (12,835 and 62)
-  ([resume](evidence/PR-024-resume.md)). Else [PR-021](evidence/PR-021-implementation.md) (`story/PR-021`, `44047a6c`: the filing
+- **PR-024's fresh review goes on** (decision path): `story/PR-024` at `ae91d96f` (main merged in 29 Dec); the code is read,
+  **no test run on it, no verdict** ([notes, 4 leads](evidence/PR-024-review.md)). Then [PR-021](evidence/PR-021-implementation.md) (`story/PR-021`, `44047a6c`: the filing
   parser, **tests never run**; [resume](evidence/PR-021-resume.md)). No page build beside a suite (B-379). `pytest` here exits 1
   with all passed: a local file ([076](evidence/FIX-076.md), "Session 6"). Money fixes 075 to 095 are live: entries in the archive.
 - **Evening triage, 28 Dec** (11 causes, no P0, all marked): thesis reviews cut at 300 tokens, 6 of 20 today (`9827eef0`, `05a84e3d`,

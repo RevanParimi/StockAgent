@@ -3310,6 +3310,13 @@
       "fields": {
         "sequencing_note": "After PR-015. Promotes BACKLOG B-3 at the owner's word of 17 Nov ('companies have raised and we sitting here'). Measure first on the paper lane, with the rule predeclared; 'no benefit' closes it. Profit-path step: invest. PR-035's read (18 Nov): the entry band was not the door that kept the most money in cash (Rs 1,96,260, against Rs 7,86,379 for 'dived after the session's close'), so the order stands."
       }
+    },
+    {
+      "id": "ATLAS-9",
+      "moved": "2026-12-29",
+      "fields": {
+        "sequencing_note": "Owner, 29 Nov 2026: design first, and the Atlas ahead of the rest of the planned queue; dated production checks keep their dates."
+      }
     }
   ]
 }

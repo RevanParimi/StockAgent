@@ -288,21 +288,16 @@ StockAgent-main/
 │       ├── model/                 # The architecture map's model (MAP-001): generate.py writes
 │       │                          #  docs/architecture-map/model.json and TREES.md from the code
 │       │                          #  and curated/ (YAML); check.py is the CI guard
-│       ├── atlas/                 # The Atlas's page (ATLAS-2, ATLAS-3): its own npm project
-│       │                          #  (plain DOM, Vite, ELK for flowcharts); npm run build writes
-│       │                          #  docs/architecture-map/atlas.html from model.json,
-│       │                          #  model/curated/atlas.yaml and model/curated/atlas/*.yaml
-│       │                          #  (the written parts, held to the model by src/lib/written.js)
-│       │                          #  and cited sections of docs/TECHNICAL_DESIGN.md; "Ask the
-│       │                          #  Atlas" (ATLAS-7): src/lib/{passages,kt,words,ask,packet}.js;
-│       │                          #  Stories, overlays and glossary (ATLAS-8):
-│       │                          #  src/lib/{story,money,glossary}.js (money rules and words
-│       │                          #  curated in atlas.yaml, held to the model by the build)
-│       └── viewer/                # The map's page (MAP-002): its own npm project (React,
-│                                  #  three.js, ELK): the world, the panel, the day on the
-│                                  #  clock, one stock's trace, the tour, the code galaxy and
-│                                  #  the flat map (no WebGL, phones); npm run build writes
-│                                  #  docs/architecture-map/index.html
+│       └── atlas/                 # The map's page, the Atlas (ATLAS-2): its own npm project
+│                                  #  (plain DOM, Vite, ELK for flowcharts); npm run build writes
+│                                  #  docs/architecture-map/atlas.html from model.json,
+│                                  #  model/curated/atlas.yaml and model/curated/atlas/*.yaml
+│                                  #  (the written parts, held to the model by src/lib/written.js)
+│                                  #  and cited sections of docs/TECHNICAL_DESIGN.md; "Ask the
+│                                  #  Atlas" (ATLAS-7): src/lib/{passages,kt,words,ask,packet}.js;
+│                                  #  Stories, overlays and glossary (ATLAS-8):
+│                                  #  src/lib/{story,money,glossary}.js (money rules and words
+│                                  #  curated in atlas.yaml, held to the model by the build)
 ├── config/
 │   ├── instruments.yaml           # Instrument registry (ticker → symbol, basis, identity status)
 │   ├── lenses/                    # Industry lenses, one YAML per industry group (PR-032)
@@ -314,7 +309,7 @@ StockAgent-main/
 │                                  #  redeploy. Nothing should default here.
 ├── outputs/                       # Report output files
 ├── docs/                          # Design documentation (index: docs/README.md)
-│   └── architecture-map/          # atlas.html, index.html, TREES.md, model.json (generated:
+│   └── architecture-map/          # atlas.html, TREES.md, model.json (generated:
 │                                  #  never edit by hand), the design files, README.md
 ├── Dockerfile                     # THE deploy artifact: core/ services/ src/backend→backend/
 │                                  #  scripts/ config.yaml config/ prototypes → anything outside
@@ -333,12 +328,11 @@ StockAgent-main/
 > `python tools/architecture_map/model/generate.py` and commit what it writes. The guard
 > (`tools/architecture_map/model/check.py`, in CI's guards job and in the tests) fails otherwise,
 > and also when a new job, route or Python file belongs to no module in `curated/`. Read it as
-> trees in [docs/architecture-map/TREES.md](docs/architecture-map/TREES.md), or open the map
-> (3D, or flat on a phone), [docs/architecture-map/index.html](docs/architecture-map/index.html).
-> The page holds a copy of
-> the model: after a change to the curated files, a setting's default or a job, rebuild it and the
-> [Atlas](docs/architecture-map/atlas.html) too, and rebuild the Atlas after a Python file moves or
-> goes, since it links to files ([README](docs/architecture-map/README.md)); a test fails otherwise.
+> trees in [docs/architecture-map/TREES.md](docs/architecture-map/TREES.md), or open the
+> Atlas, [docs/architecture-map/atlas.html](docs/architecture-map/atlas.html). The page holds a copy
+> of the model: rebuild it after a change to the curated files, a setting's default or a job, and
+> after a Python file moves or goes, since it links to files
+> ([README](docs/architecture-map/README.md)); a test fails otherwise.
 
 > **Deleted in audit Wave E (2026-07-17, −34.8K lines)** — if you're looking for these, they're
 > gone on purpose: `core/sectors/` (22 sector skeletons, never live), `core/graphs/`,

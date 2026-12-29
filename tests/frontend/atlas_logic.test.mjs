@@ -437,7 +437,7 @@ test('the committed page was built from the committed source and tiers', () => {
 });
 
 // What the page says that a person wrote, or that a setting or the clock states. File lists,
-// line counts, routes and the commit stamp are left to the next rebuild, as for the 3D map.
+// line counts, routes and the commit stamp are left to the next rebuild.
 const meaning = (m) => ({
   product: m.product, externals: m.externals, flows: m.flows, stores: m.stores, jobs: m.jobs,
   switches: m.switches, production: m.production, traces: m.traces, tours: m.tours,

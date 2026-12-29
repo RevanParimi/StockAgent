@@ -13,7 +13,8 @@
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
 - **FIX-100 done** (29 Dec, light; [receipt](evidence/FIX-100.md)): a tab of Today's brief drew the tab before's answer once
   (fixed), and two takeover tests had a race. CI was red on `32636aa`; green is seen only after the push (`FIX-100-W1`).
-  **Push pending** (next window 29 Dec 20:10).
+  **Push pending** (next window 29 Dec 20:10), with **[ATLAS-9](evidence/ATLAS-9.md)** (yours: the 3D map is gone, the Atlas is
+  the one map page; merged 29 Dec; CI should show three browser steps).
 - **[PAPER-5](evidence/PAPER-5.md) accepted** (29 Dec; light): the second scorer is `tencent/hy4.1-flash`; amendment 3 section 2b
   is filled. You file it when planting ends and the key's hash is in it (PAPER-3). Also [PAPER-6](stories/PAPER-6.md), B-399.
 - **Then PR-024's fresh review** (decision path): `story/PR-024` (`470051cf`), its suite passed (12,835 and 62)
@@ -68,7 +69,7 @@
   keeps it.
 - **Sign-ins end soon:** a on **4 Jan** (on the code-server: `claude auth login`), b on **7 Jan** (`claude-b auth login`). The
   autopilot on an account stops when its sign-in ends. Then set the new date in `config/expiries.yaml`.
-- **ATLAS-9** waits for "retire the 3D map". The phone checks that were listed here are Claude's now (OPS-008).
+- The phone checks that were listed here are Claude's now (OPS-008).
 - **Optional (FIX-052 step 4):** "restore the paper hint files" (7 restored, 6 removed in
   production); silence leaves them until January's forecast.
 - **Deferred by you, 28 Nov:** PR-048's five choices; removing the `/analytics` feed (SA-032).
@@ -94,10 +95,9 @@ first step and a pointer here. **On another device, a fresh clone or a cloud ses
   `src/backend/` or `scripts/`, `config.yaml`, or the map's curated files): run
   `python tools/architecture_map/model/generate.py` and commit what it writes, or CI's guard and
   the suite fail with the reason and the fix. A conflict on `model.json` is resolved the same way
-  (MAP-001; MAP-005 adds the AGENTS.md rule). **And rebuild both pages** after a change to the
-  curated model, a setting's default or a scheduled job: `npm ci && npm run build` in
-  `tools/architecture_map/viewer` and in `tools/architecture_map/atlas` (ATLAS-2); the Atlas
-  also after a Python file moves or goes, since it links to files. Tests fail otherwise.
+  (MAP-001; MAP-005 adds the AGENTS.md rule). **And rebuild the Atlas** after a change to the
+  curated model, a setting's default or a scheduled job, or after a Python file moves or goes (it links to files):
+  `npm ci && npm run build` in `tools/architecture_map/atlas`. Tests fail otherwise.
 - **Every push to `main` redeploys, docs-only too** (owner, 24 Dec 2026: push only when no job of the app runs and none
   is due in the next 40 minutes). The windows are in the M12 runbook, [When to push](../../modules/M12-status-runbook.md#when-to-push);
   `python scripts/ci/push_window.py` says whether one is open (`--live` also asks the app). One push a window, once the full suite passes on that

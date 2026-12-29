@@ -101,13 +101,11 @@ def test_no_step_ends_before_its_longest_test_could_fail_by_itself():
     steps = {s["run"].removeprefix("npm run "): s["timeout-minutes"] for s in job["steps"]
              if s.get("run", "").startswith("npm run test:frontend")}
     folder = REPO / "tests" / "frontend"
-    shared = re.search(r"SLOW = \{ timeout: ([\d_]+)",
-                       (folder / "architecture_map_harness.mjs").read_text(encoding="utf-8"))[1]
     for group in _groups():
         longest = 0
         for name in re.findall(r"tests/frontend/([\w.-]+\.test\.mjs)", _scripts()[group]):
             text = (folder / name).read_text(encoding="utf-8")
-            found = re.findall(r"\btimeout: ([\d_]+)", text) + [shared] * ("SLOW" in text)
+            found = re.findall(r"\btimeout: ([\d_]+)", text)
             longest = max([longest, *(int(value) for value in found)])
         assert steps[group] * 60_000 > longest, group
 

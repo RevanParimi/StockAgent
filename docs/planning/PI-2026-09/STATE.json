@@ -4346,23 +4346,17 @@
       "points": 2,
       "priority": "P2",
       "scope": "planned",
-      "status": "blocked",
+      "status": "done",
       "origin": "The owner's word of 29 Nov 2026 in a manual session: the 3D map 'looks more artificial', 'put planning and design as priority and then code'; on the brainstorm docs/architecture-map/ATLAS-BRAINSTORM.md: 'your recommendation looks good, go ahead and create tasks, approved' (every recommendation of its section 11)",
-      "depends_on": [
-        "ATLAS-7",
-        "ATLAS-8"
-      ],
+      "depends_on": ["ATLAS-7", "ATLAS-8"],
       "lane": "light",
       "review_lane": "light: a developer documentation page (docs/architecture-map, tools/architecture_map); nothing the app runs, ships or reads; no buy, sell, size or grade; Sonnet builds, an Opus subagent checks; accepted in its own conversation on the full suite and the guards (AGENTS.md step 4)",
-      "sequencing_note": "Owner, 29 Nov 2026: design first, and the Atlas ahead of the rest of the planned queue; dated production checks keep their dates.",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/ATLAS-9.md",
       "review_receipt": null,
       "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_applicable",
-        "evidence": "A developer documentation page (docs/architecture-map); nothing the app runs or ships."
-      },
-      "blocked_reason": "Starts at the owner's word after they have seen the finished Atlas ('retire the 3D map'); ATLAS-7 and ATLAS-8 come first. Another ready card may proceed meanwhile."
+      "production_verification": {"status": "not_applicable", "evidence": "A developer documentation page (docs/architecture-map); nothing the app runs or ships."},
+      "blocked_reason": null,
+      "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
     {
       "id": "FIX-037",
@@ -8774,6 +8768,7 @@
     {"date": "2026-12-28", "event": "Autopilot 1228-0927-p33 (Sonnet 5.6): FIX-096 (light) accepted: suite passed on 5ef9cab3 (12,739 and 62), merged to main; watch FIX-096-W1 after the next deploy."},
     {"date": "2026-12-28", "event": "PR-021 step 1 of 5 (autopilot 1228-0936-p35, Opus): the parser of NSE's results filings on story/PR-021 (44047a6c), 83 of 84 saved filings give rows when run as a script; its tests are written and never run (PR-024's suite held the box); four more traps and the Yahoo lines that may be used are in the receipt; handed over at the context budget."},
     {"date": "2026-12-28", "event": "Evening triage (autopilot 1228-1830-p1, Sonnet 5.6): 11 causes, no P0; 8 are cut-off thesis reviews (FIX-099), the pledge alert is FIX-093's (screen written before its deploy), 2 expected notices. Inbox taken: FIX-097, FIX-098, OPS-008, PAPER-5."},
-    {"date": "2026-12-29", "event": "FIX-100 done (autopilot 1229-1340-p4, Sonnet 5.6, Opus check): a tab of Today's brief drew the tab before's answer once (inbox.jsx, fixed); the takeover tests let the supervisor's replacement beat the standby (tests fixed). CI green waits for the push (FIX-100-W1)."}
+    {"date": "2026-12-29", "event": "FIX-100 done (autopilot 1229-1340-p4, Sonnet 5.6, Opus check): a tab of Today's brief drew the tab before's answer once (inbox.jsx, fixed); the takeover tests let the supervisor's replacement beat the standby (tests fixed). CI green waits for the push (FIX-100-W1)."},
+    {"date": "2026-12-29", "event": "ATLAS-9 done (light; built by hand in a chat, merged by autopilot 1229-1621-p5, Opus 5.6): the 3D map is retired at the owner's word, the Atlas is the one map page; map and Atlas made again on main with FIX-100. Suite passed on 1e82e1b5 (12,739 and 59)."}
   ]
 }

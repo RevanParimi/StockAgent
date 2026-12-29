@@ -1,5 +1,5 @@
 # The Atlas's own curated facts (docs/architecture-map/ATLAS-SPEC.md section 3). The model's
-# `plane` and `column` suit the 3D world, not a tree, so each module also needs a tier. The
+# `plane` and `column` place it by layer and flow, not in a tree, so each module also needs a tier. The
 # Atlas's build fails unless the five tiers are here in this order, every module of the model
 # is in exactly one of them and every fruit is a sub-module. The model's generator does not
 # read this file.

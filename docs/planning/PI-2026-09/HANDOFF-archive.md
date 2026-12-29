@@ -1046,7 +1046,7 @@ Title before the cut: Current handoff - 2026-12-03 (FIX-042 built, its replay wa
   and looks never stop. Keep it, count one dive per stock a look, or also cap the looks (B-54,
   B-55); silence keeps it.
 - **On a phone:** guide 11-M (`PR-040-W1`), 11-N, 11-O, 11-H to 11-J (`PR-001-E1`).
-- **Your re-run of FIX-032's probe** (`FIX-032-W1`); [the map](../../architecture-map/index.html)'s
+- **Your re-run of FIX-032's probe** (`FIX-032-W1`); the map's
   walk-through (guide 11-P).
 - **PR-007:** read the reasons (guide 11-Q) and keep three examples; its 64 earlier trades were worded 2 Dec.
 - **Lenses** go on only at your word after the bench (B-61). **Optional:** remove the weekly
@@ -1589,7 +1589,7 @@ capital changes on the deposit day.
   as `6eca615`: a buy needs the band's BUY and the model's own, so TVSMOTOR's kind is refused.
   B-42: a top-up reads neither verdict (`PR-014-R1`). `PR-047-S1` waits for your word.
 - **27 Nov, MAP-001 to MAP-004 done** ([receipt](evidence/MAP-004.md)): open
-  [the 3D map](../../architecture-map/index.html) (offline; clock `5`, "Trace a stock", Tour;
+  the 3D map (offline; clock `5`, "Trace a stock", Tour;
   Developer, then `G`: the code galaxy). Code changes need the map regenerated; model or viewer
   changes also its page rebuilt.
 

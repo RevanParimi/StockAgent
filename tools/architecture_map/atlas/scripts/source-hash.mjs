@@ -12,8 +12,6 @@ const TOP = ['.npmrc', 'index.html', 'package-lock.json', 'package.json', 'vite.
 const FOLDERS = ['scripts', 'src'];
 export const CURATED = '../model/curated/atlas.yaml';
 export const WRITTEN = '../model/curated/atlas';
-// the one file the page takes from the 3D viewer: how a logic tree becomes a flowchart
-const BORROWED = ['../viewer/src/lib/flow.js'];
 
 /** The written parts: every YAML file of curated/atlas that is a chapter file. One named
  *  wrongly is listed too, so that the build refuses it instead of passing it over. */
@@ -26,7 +24,7 @@ export function writtenFiles(atlasDir) {
 }
 
 export function atlasFiles(atlasDir) {
-  const found = [...TOP, CURATED, ...BORROWED,
+  const found = [...TOP, CURATED,
     ...writtenFiles(atlasDir).map((name) => `${WRITTEN}/${name}`)];
   const walk = (relative) => {
     for (const entry of readdirSync(path.join(atlasDir, relative), { withFileTypes: true })) {

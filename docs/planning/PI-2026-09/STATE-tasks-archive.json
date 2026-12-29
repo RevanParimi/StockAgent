@@ -3317,6 +3317,14 @@
       "fields": {
         "sequencing_note": "Owner, 29 Nov 2026: design first, and the Atlas ahead of the rest of the planned queue; dated production checks keep their dates."
       }
+    },
+    {
+      "id": "PR-024",
+      "moved": "2026-12-29",
+      "fields": {
+        "scope_note": "Promoted, shadow only (build steps 1 to 3; no conviction, shelf or buy changes). The 100 graded ideas are needed to JUDGE it, not to record it: starting now gathers the sample sooner. The switch waits for its own rule. 25 Dec 2026, about 12:00 IST, the owner in a manual chat: 'If i was the one told to pause, check if they can be used now as we are out of tasks for account a', 'do not ask me to review ... you need to review'. Before: Paused until its start condition is met and the owner promotes it (edge roadmap, stage 4). Starts when: PR-017 is done and 100 ideas are graded at 30 sessions.",
+        "sequencing_note": "Edge roadmap, stage 4."
+      }
     }
   ]
 }

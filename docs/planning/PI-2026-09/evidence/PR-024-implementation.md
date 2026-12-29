@@ -1,4 +1,4 @@
-# PR-024 — an independent challenge to every BUY (receipt; built and tested, its full suite and fresh review owed)
+# PR-024 — an independent challenge to every BUY (receipt; accepted and merged 29 Dec 2026 as `0165e3e5`: [review](PR-024-review.md))
 
 Lane: **decision path** (the card: it can lower a conviction; built as shadow only). Autopilot 1228-0829-p29 (Opus 5.6, 28 Dec 2026)
 read the code and wrote this design, then reached its context budget: **no code is written**. The building session checks it

@@ -1,9 +1,9 @@
-# Current handoff - 2026-12-29 (FIX-100 and ATLAS-9 on main, push pending; PR-024 reviewed, waits for its suite; next PR-021's build)
+# Current handoff - 2026-12-29 (PR-024 merged, push pending, live before Sat 2 Jan 12:30; next PR-021's build)
 
 ## Now
 
-- **Live: `0eb2908`** (the runner's push, 28 Dec 14:18; deploy SUCCESS, `/health` 200, CI green). It carries FIX-083 to 096: their
-  watches can now be read; none is seen working yet. `SA-037-W1` passed and is closed (29 Dec).
+- **Live: `a614d5b`** (the runner's push, 29 Dec 21:43; deploy SUCCESS, `/health` 200, CI green). FIX-083 to 096 are live since 28 Dec 14:18:
+  their watches can now be read; none is seen working yet. `SA-037-W1` and `FIX-100-W1` passed and are closed (29 Dec).
 - **Watches:** 32 passed 25 Dec. `FIX-014-W1`, `067-W1`, `070-W1`, `071-W1`, `SA-041-W1` passed 26 Dec. Sunday report of
   27 Dec (recorded 28 Dec): `FIX-028-W1` passed, none failed; `FIX-019-W1` extended to 27 Feb 2027 (no occasion yet). CI
   green on `ee7a149`.
@@ -11,22 +11,21 @@
 - **CLEAN-003 step B's light half done** (25 Dec 01:15; [receipt](evidence/CLEAN-003-B-implementation.md)): the daily weight
   proposal and the monthly forecast scorecard are off (`rl.learning_diagnostics_enabled: false`); the 1st's mail is the money
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
-- **FIX-100 done** (29 Dec, light; [receipt](evidence/FIX-100.md)): a tab of Today's brief drew the tab before's answer once
-  (fixed), and two takeover tests had a race. CI was red on `32636aa`; green is seen only after the push (`FIX-100-W1`).
-  **Push pending** (next window 29 Dec 20:10), with **[ATLAS-9](evidence/ATLAS-9.md)** (yours: the 3D map is gone, the Atlas is
-  the one map page; merged 29 Dec; CI should show three browser steps).
 - **[PAPER-5](evidence/PAPER-5.md) accepted** (29 Dec; light): the second scorer is `tencent/hy4.1-flash`; amendment 3 section 2b
   is filled. You file it when planting ends and the key's hash is in it (PAPER-3). Also [PAPER-6](stories/PAPER-6.md), B-399.
-- **PR-024 reviewed** (decision path): accepted at `ae91d96f` if its full suite passes; it runs in the clean copy (look 29 Dec 19:01). Then merge
-  by the [receipt](evidence/PR-024-review.md), "At the merge"; live before Sat 2 Jan 12:30. Then [PR-021](evidence/PR-021-implementation.md) (`story/PR-021`, `44047a6c`: the filing
-  parser, **tests never run**; [resume](evidence/PR-021-resume.md)). No page build beside a suite (B-379). `pytest` here exits 1
+- **PR-024 done** (decision path, shadow only; [review](evidence/PR-024-review.md)): merged as `0165e3e5`. **Push pending** (next window 30 Dec 00:10);
+  live before Sat 2 Jan 12:30. Watch `PR-024-W1` (3 Jan).
+- **Next: [PR-021](evidence/PR-021-implementation.md)** (`story/PR-021`, `44047a6c`: the filing parser, **tests never run**;
+  [resume](evidence/PR-021-resume.md)). No page build beside a suite (B-379). `pytest` here exits 1
   with all passed: a local file ([076](evidence/FIX-076.md), "Session 6"). Money fixes 075 to 095 are live: entries in the archive.
+- **Then PAPER-6 and OPS-008**, moved ahead of FIX-097: `FIX-032-W1`, `PR-001-E1`, `PR-007-E1` end **31 Dec**. Read with it the watches that end
+  3 Jan (`PR-032-W1`) and 4 Jan (`PR-020-W1`, `027`, `028`, `044`).
 - **Evening triage, 29 Dec** (2 causes, no P0, both marked): `2e45d945`, `9a083d05`, thesis reviews cut at 300 tokens
   (2 of 21 calls that day, 6 of 20 the day before) ─► [FIX-099](stories/FIX-099.md). 28 Dec's 11 causes: entry in the archive.
 - **Your inbox, 28 Dec:** [FIX-097](stories/FIX-097.md) (the reasons users read), [FIX-098](stories/FIX-098.md) (three buy facts),
   [OPS-008](stories/OPS-008.md) (the eyes checks are Claude's; three due 31 Dec), [PAPER-5](stories/PAPER-5.md) (the blind scorer).
 - **New tasks, 29 Dec** (yours; [research](evidence/DATA-RESEARCH-2026-12-29.md)): **DATA-4 first** (a lost link cannot be made later; [why](evidence/DATA-MODULES-2026-12-29.md)), then [LEARN-1](evidence/LEARNING-2026-12-29.md), SA-028 step 1
-  (phone 21 s to 1.1 s), FIX-101, DATA-1, CI-1, DATA-2, DATA-3, HARNESS-37, in STATE after FIX-099. DATA-1's part 1 (the bucket) is set up; it works from the next deploy: check the first night's copy.
+  (phone 21 s to 1.1 s), FIX-101, DATA-1, CI-1, DATA-2, DATA-3, HARNESS-37, in STATE after FIX-099. DATA-1's part 1 works: the first copy (61.8 MB) reached the bucket 29 Dec 23:30.
 - **PR-025 step 1 is in** (light; `8ae47ad9`; [receipt](evidence/PR-025-implementation.md)): for 14 days discovery asks up to 20
   analyses twice and records both; nothing acts on it. Must be live before Sat 2 Jan. Watch `PR-025-W1` (3 Jan).
 - **Promoted 25 Dec** (yours): PR-025, 024, 021, 026, 023, 022, SA-028, after the money fixes; each only records or

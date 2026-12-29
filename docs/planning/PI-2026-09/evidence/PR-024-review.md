@@ -60,3 +60,11 @@ None is medium: nothing acts on the record, each row keeps the quotes and the fi
    once PR-025-W1 is read)" becomes 14:40 (12:30 plus 130 minutes; check it with `push_window.py`).
 3. Status `done`, `production_verification` pending on `PR-024-W1` (its rows are on the branch); delete the resume file; archive the entry.
 4. It has to be live before the discovery run of Sat 2 Jan 2027, 12:30, for the watch's first read on 3 Jan; else move the watch's dates.
+
+## Merged (autopilot `1229-2328-p1`, Opus 5.6, 29 Dec 2026, 23:32 IST)
+
+- **The condition is met:** `autopilot.sh suite result ae91d96f…`: passed, 12,835 (5 skipped, 1 xfailed) and 59 browser tests, 17:16 to 17:51 IST.
+- **Main's code had not moved** since `ae91d96f` (step 1's command lists nothing); the digest under "Input" worked out again, the same.
+- Merged `--no-ff` as `0165e3e5`. Its code, settings and tests are those of `ae91d96f`; only planning documents differ.
+- `push_window.py` for Sat 2 Jan: closed at 14:50, open from 15:00; at 130 minutes it opens at 14:40. CLAUDE.md section 3 says so now.
+- **Not live yet:** the runner pushes it in a job-free window, after a full suite on the commit it pushes. Then `PR-024-W1`.

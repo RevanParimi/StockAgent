@@ -7,6 +7,17 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved from "Now", 29 Dec 2026 (autopilot 1229-2328-p1, PR-024 merged; FIX-100 and ATLAS-9 live)
+
+- **FIX-100 done** (29 Dec, light; [receipt](evidence/FIX-100.md)): a tab of Today's brief drew the tab before's answer once
+  (fixed), and two takeover tests had a race. CI was red on `32636aa`; green is seen only after the push (`FIX-100-W1`).
+  **Push pending** (next window 29 Dec 20:10), with **[ATLAS-9](evidence/ATLAS-9.md)** (yours: the 3D map is gone, the Atlas is
+  the one map page; merged 29 Dec; CI should show three browser steps).
+- **PR-024 reviewed** (decision path): accepted at `ae91d96f` if its full suite passes; it runs in the clean copy (look 29 Dec 19:01). Then merge
+  by the [receipt](evidence/PR-024-review.md), "At the merge"; live before Sat 2 Jan 12:30. Then [PR-021](evidence/PR-021-implementation.md) (`story/PR-021`, `44047a6c`: the filing
+  parser, **tests never run**; [resume](evidence/PR-021-resume.md)). No page build beside a suite (B-379). `pytest` here exits 1
+  with all passed: a local file ([076](evidence/FIX-076.md), "Session 6"). Money fixes 075 to 095 are live: entries in the archive.
+
 ## Moved from "Now", 29 Dec 2026 (evening triage): the evening triage of 28 Dec
 
 - **Evening triage, 28 Dec** (11 causes, no P0, all marked): thesis reviews cut at 300 tokens, 6 of 20 today (`9827eef0`, `05a84e3d`,

@@ -14,6 +14,7 @@ Priority: **P1** · Scope: **planned** · Estimate: **3 points** (provisional) �
    file came back identical. The `BACKUP_*` variables are set without a deploy, so they work from the next one. The key is also in
    `~/.stockagent_backup_key` on the box; the owner keeps a third copy in a password manager. Never print it.
    `BACKUP_S3_REGION` must be `auto`: the bucket's own reference gives `iad`, which was not tried.
+   **The first real copy is there** (listed 29 Dec 2026, 23:32 IST): the 23:30 job's encrypted file, 61.8 MB, with its manifest. Part 2's drill can start.
 2. A recorded `fetch` drill from the bucket on a real copy. Only after it passes: 3 local copies in place of 7 (`BACKUP_KEEP`).
    **Which copies stay in the bucket:** the last 7 nights, one a week for 4 weeks, one a month for 12 months: 23 in all, never 365. Each copy
    is whole, so one is enough to restore. Today `prune_remote` keeps the newest 30. The rota needs a small change there, with a test that

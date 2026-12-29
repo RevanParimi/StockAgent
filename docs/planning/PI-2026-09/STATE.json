@@ -10,10 +10,9 @@
   },
   "active_task": "PR-021",
   "next_task": "PR-021",
-  "next_phase": "PR-024 (decision path): fresh review done, accepted at ae91d96f if its full suite passes: `autopilot.sh suite result ae91d96f8f0536ce27aca52a0e97aeac99729b0f` (look 29 Dec 19:01), then the review receipt's \"At the merge\"; live before Sat 2 Jan 12:30. Meanwhile PR-021 (story/PR-021, 44047a6c, tests never run; touch paper/experiment/planting.pause before a test, remove it after). Then PAPER-6, FIX-097, FIX-098, OPS-008 (eyes checks due 31 Dec), FIX-099. Push pending: FIX-100, ATLAS-9. PAPER-3: look 30 Dec 07:30.",
+  "next_phase": "PR-021 (decision path), steps 1 to 5 of evidence/PR-021-resume.md on story/PR-021 (44047a6c, tests never run): merge main in first (PR-024 is in it). Before a test: touch paper/experiment/planting.pause and wait for the suite lock (session stockagent-d6 held it 29 Dec 23:30); remove the file after. Then PAPER-6, OPS-008 (three checks end 31 Dec; read with it the five watches that end 3 and 4 Jan), FIX-097, FIX-098, FIX-099, DATA-4. Push pending: PR-024, live before Sat 2 Jan 12:30. PAPER-3: look 30 Dec 07:30.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
-    {"id": "FIX-100-W1", "story": "FIX-100", "due_ist": "after the push that carries FIX-100; first look Wed 30 Dec 2026, deadline Fri 15 Jan 2027", "status": "pending", "check": "Read-only: python scripts/ci/check_github_ci.py on the pushed commit exits 0, and the app's /inbox.jsx as served holds 'FIX-100'. Pass: both. A failure: CI red on either of the two tests, or the old file served.", "trigger": "The first 'continue' conversation after that push.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-100.md and STATE/HANDOFF"},
     {"id": "FIX-089-W1", "story": "FIX-089", "due_ist": "after the deploy carrying 50a79a05; first look Sun 10 Jan 2027, deadline Sun 31 Jan 2027", "status": "pending", "check": "Read-only, after the deploy: the first Sunday scorecard row after a week with a Friday sale or valuation carries booked_late, and its \"You vs the Nifty\" week reads \"since\" the previous Thursday. No Friday sale or valuation in any week by the deadline: close on the tests. Fail: a FIX card.", "trigger": "The first continue after the scorecard of Sun 10 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-089.md (Production verification) and STATE/HANDOFF"},
     {"id": "FIX-088-W1", "story": "FIX-088", "due_ist": "after the deploy carrying 50a79a05; first look Tue 29 Dec, deadline Fri 8 Jan 2027", "status": "pending", "check": "Read-only, after the deploy: the next morning's stored brief of a cash-accounting book has basis \"equity\", and its total and total return are the Portfolio screen's. A brief built from a digest stored before the deploy reads \"open holdings\": wait one day. Fail: a FIX card.", "trigger": "The first continue after the morning brief of 29 Dec 2026.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-088.md (Production verification) and STATE/HANDOFF"},
     {"id": "PR-024-W1", "story": "PR-024", "due_ist": "after the first Saturday discovery run that follows the deploy carrying PR-024 (Sat 2 Jan 2027 at the earliest); first look Sun 3 Jan 2027, deadline Sun 31 Jan 2027", "status": "pending", "check": "Read-only, counts only: data/discovery/challenges.jsonl through challenge.summarise(challenge.load()), the run's 'challenge' summary, its length, and the shelf's convictions of the challenged dives. Pass: one row for each dive the shelf would take (at most 20), 10% to 90% of the answers challenged, failed calls under a quarter, no run over 150 minutes, and every shelf idea at its first conviction. A share outside 10% to 90%: the rule goes back to a card (the stored quotes and first-pass texts let it be worked out again); look first whether routine filing labels or one section make the difference. Fail: no rows, or a lowered conviction on the shelf or in a buy: a FIX card. After any extension with under 10 answers, judge the share on all rows to date.", "trigger": "The first continue after 3 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/PR-024-implementation.md (a 'Production' section) and STATE/HANDOFF"},
@@ -2417,8 +2416,8 @@
       "review_receipt": null,
       "reviewed_revision": "base 5010e78c, code diff a0a1e05d; full suite passed on it; accepted without a fresh-session review (light)",
       "production_verification": {
-        "status": "pending_deployment",
-        "evidence": "Watch FIX-100-W1: CI green on the push that carries it, and the live inbox.jsx."
+        "status": "verified",
+        "evidence": "FIX-100-W1 passed 29 Dec 2026: CI green on a614d5b4 (run 52561091965), the live deployment, and the /inbox.jsx it serves is that commit's file, with the fix."
       },
       "blocked_reason": null
     },
@@ -7204,6 +7203,27 @@
       "blocked_reason": null
     },
     {
+      "id": "OPS-008",
+      "title": "The needs-eyes checks, done by Claude",
+      "story": "docs/planning/PI-2026-09/stories/OPS-008.md",
+      "sprint": "routed",
+      "points": 2,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 28 Dec 2026 (autopilot 1228-1830-p1).",
+      "depends_on": [],
+      "review_lane": "light: checks and records",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
       "id": "FIX-097",
       "title": "The reasons a user reads say what happened",
       "story": "docs/planning/PI-2026-09/stories/FIX-097.md",
@@ -7236,27 +7256,6 @@
       "origin": "The owner's inbox, 28 Dec 2026 (autopilot 1228-1830-p1).",
       "depends_on": [],
       "review_lane": "decision path: a wrong figure may have moved a buy; fresh-session review",
-      "implementation_receipt": null,
-      "review_receipt": null,
-      "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_started",
-        "evidence": null
-      },
-      "blocked_reason": null
-    },
-    {
-      "id": "OPS-008",
-      "title": "The needs-eyes checks, done by Claude",
-      "story": "docs/planning/PI-2026-09/stories/OPS-008.md",
-      "sprint": "routed",
-      "points": 2,
-      "priority": "P1",
-      "scope": "planned",
-      "status": "todo",
-      "origin": "The owner's inbox, 28 Dec 2026 (autopilot 1228-1830-p1).",
-      "depends_on": [],
-      "review_lane": "light: checks and records",
       "implementation_receipt": null,
       "review_receipt": null,
       "reviewed_revision": null,
@@ -7520,23 +7519,16 @@
       "points": 3,
       "priority": "P2",
       "scope": "planned",
-      "scope_note": "Promoted, shadow only (build steps 1 to 3; no conviction, shelf or buy changes). The 100 graded ideas are needed to JUDGE it, not to record it: starting now gathers the sample sooner. The switch waits for its own rule. 25 Dec 2026, about 12:00 IST, the owner in a manual chat: 'If i was the one told to pause, check if they can be used now as we are out of tasks for account a', 'do not ask me to review ... you need to review'. Before: Paused until its start condition is met and the owner promotes it (edge roadmap, stage 4). Starts when: PR-017 is done and 100 ideas are graded at 30 sessions.",
-      "status": "review_required",
-      "waits_for_run": {"done_file": "/home/coder/project/autopilot/runs/suite/ae91d96f8f0536ce27aca52a0e97aeac99729b0f.done", "look_at": "2026-12-29 19:01"},
+      "status": "done",
       "origin": "owner decision 2026-11-15 (session stockagent-main-c5 [7eec65]): every gap on the edge roadmap becomes a card (docs/planning/PI-2026-09/EDGE-ROADMAP.md)",
-      "depends_on": [
-        "PR-017"
-      ],
+      "depends_on": ["PR-017"],
       "review_lane": "decision path: fresh-session review (AGENTS.md step 4)",
-      "sequencing_note": "Edge roadmap, stage 4.",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/PR-024-implementation.md",
       "review_receipt": "docs/planning/PI-2026-09/evidence/PR-024-review.md",
-      "reviewed_revision": "ae91d96f8f0536ce27aca52a0e97aeac99729b0f",
-      "production_verification": {
-        "status": "not_started",
-        "evidence": null
-      },
-      "blocked_reason": null
+      "reviewed_revision": "ae91d96f8f0536ce27aca52a0e97aeac99729b0f (story/PR-024), merged as 0165e3e5, the code identical",
+      "production_verification": {"status": "pending_deployment", "evidence": "Watch PR-024-W1, after the push and deploy that carry 0165e3e5 (live before Sat 2 Jan 2027, 12:30)."},
+      "blocked_reason": null,
+      "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
     {
       "id": "PR-021",
@@ -7945,6 +7937,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-29", "event": "PR-024 done (autopilot 1229-2328-p1, Opus 5.6): the full suite passed on ae91d96f (12,835 and 59), main's code had not moved, merged as 0165e3e5; shadow only, watch PR-024-W1. FIX-100-W1 passed (CI green on a614d5b4, the live app serves the fixed file). OPS-008 moved ahead of FIX-097: three of its checks end 31 Dec."},
     {"date": "2026-12-29", "event": "PR-024's fresh review finished (autopilot 1229-1627-p6, Opus 5.6): accepted at ae91d96f if the full suite passes there; 141 story, 34 reviewer's and 4,784 neighbouring tests pass, 28 of 29 planted faults caught and the last changes nothing, proof passes; three low findings in B-402. The suite runs in the clean copy; not merged."},
     {"date": "2026-12-29", "event": "PAPER-5 (light) accepted (autopilot 1229-1329-p3, Sonnet, Opus checker): the second scorer is set in score.py and amendment 3 section 2b is filled; the owner files it with the key hash (PAPER-3). CI red on 32636aa: card FIX-100."},
     {"date": "2026-12-29", "event": "PAPER-5 (autopilot 1229-1304-p2, Sonnet, Opus checker twice): `score.py second` and `agreement` built and tested (182 passed); the rule fixed before any call; tencent/hy4.1-flash passed all five and is the second scorer. SA-037-W1 closed as passed. Handed over at the context budget: the constants, amendment 3's text and the last check are left."},

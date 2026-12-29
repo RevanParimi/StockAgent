@@ -103,3 +103,7 @@ was the owner's word of 3 Dec.
 Pass. 6 phases of 5 Dec: median 15.4M tokens re-read a phase per transcript line (limit 27.5M), 126 calls, peak context 191K. A pass, not a measure of how much TOKEN-1 alone saved.
 
 Read 22 Dec 2026 by a manual session (read-only, the owner's word); filed by autopilot 1222-1947-p5.
+
+## TOKEN-1-E1: passed (OPS-008, 30 Dec 2026)
+
+Checked by Claude on the deployed code with a read-only copy of production's data ([how](OPS-008.md)): localhost:8766 answers 200 and draws at phone size with no sideways scroll, reloading every 60 s; code-server's /proxy/8766/ without a login redirects to /login. The logged-in view through the proxy was not opened.

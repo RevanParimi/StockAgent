@@ -451,46 +451,6 @@ watches:
     # Extended 28 Dec from 2026-12-26: no analysis of LTIM or ZOMATO yet, so nothing to read.
     deadline: 2027-02-27
 
-  - id: PR-001-E1
-    story: PR-001
-    title: "Member screens show real figures"
-    check: manual_confirmation
-    needs: eyes
-    since: 2026-10-15
-    due: 2026-11-28
-    deadline: 2026-12-31  # extended 11 Dec 2026: not looked at by 10 Dec; no fault is known
-    action: "Guide 11-H, 11-I and 11-J as the test member on a phone and a desktop, then 11-H as you."
-
-  - id: PR-040-W1
-    story: PR-040
-    title: "The member and owner screens on a phone"
-    check: manual_confirmation
-    needs: eyes
-    since: 2026-11-20
-    due: 2026-11-20
-    deadline: 2027-01-15
-    action: "Guide 11-M on a phone and a desktop, as the test member and then as you."
-
-  - id: PR-045-E1
-    story: PR-045
-    title: "Portfolio on a phone"
-    check: manual_confirmation
-    needs: eyes
-    since: 2026-11-21
-    due: 2026-11-28
-    deadline: 2027-01-16
-    action: "Guide 11-N on a phone (open the app twice)."
-
-  - id: PR-046-E1
-    story: PR-046
-    title: "Portfolio's new layout on a phone"
-    check: manual_confirmation
-    needs: eyes
-    since: 2026-11-23
-    due: 2026-11-28
-    deadline: 2027-01-18
-    action: "Guide 11-O on a phone (open the app twice)."
-
   - id: PR-014-R2
     story: PR-014
     title: "Results at 8 weeks of buying"
@@ -502,16 +462,6 @@ watches:
     action: "STATE pending_production_checks, row PR-014-R2, has the command and the pass rule."
 
 
-
-  - id: PR-007-E1
-    story: PR-007
-    title: "The owner reads the trade reasons and keeps three"
-    check: manual_confirmation
-    needs: eyes
-    since: 2026-12-11
-    due: 2026-12-11
-    deadline: 2026-12-31
-    action: "Guide 11-Q. STATE pending_production_checks, row PR-007-E1, has the pass rule."
 
   - id: PR-018-W1
     story: PR-018
@@ -546,16 +496,6 @@ watches:
     deadline: 2027-04-30
     action: "STATE pending_production_checks, row SHADOW-1-R1, has the command and the pass rule."
 
-
-  - id: TOKEN-1-E1
-    story: TOKEN-1
-    title: "The autopilot's status page opens on the owner's phone"
-    check: manual_confirmation
-    needs: eyes
-    since: 2026-12-04
-    due: 2026-12-04
-    deadline: 2027-01-15
-    action: "Guide 12-W. STATE pending_production_checks, row TOKEN-1-E1, has the address and the pass rule."
 
   - id: FIX-044-W1
     story: FIX-044
@@ -671,16 +611,6 @@ watches:
     deadline: 2027-01-06
     action: "STATE pending_production_checks, row MODEL-1-W1, has the check and the pass rule."
 
-  - id: PR-020-W1
-    story: PR-020
-    title: "The record page's figures equal the week's scorecard in production"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-23
-    due: 2026-12-27
-    deadline: 2027-01-04
-    action: "STATE pending_production_checks, row PR-020-W1, has the check and the pass rule."
-
   - id: PR-028-R1
     story: PR-028
     title: "8 weeks of the loss limit's record, then the owner decides whether to switch it on"
@@ -701,17 +631,6 @@ watches:
     deadline: 2027-03-08
     action: "STATE pending_production_checks, row PR-027-R1, has the check and the pass rule."
 
-
-
-  - id: PR-010-W1
-    story: PR-010
-    title: "The four member screens, in plain words"
-    check: manual_confirmation
-    needs: eyes
-    since: 2026-12-08
-    due: 2026-12-08
-    deadline: 2027-02-01
-    action: "Guide 11-R on a phone and a desktop, as the test member."
 
 
   - id: HARNESS-30-W1

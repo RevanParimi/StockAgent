@@ -70,3 +70,7 @@ Accepted 2026-12-23 without a fresh-session review (light lane).
 
 Not deployed. Watch `PR-020-W1`: the record built by probe on the primary account, compared with the week's
 scorecard, and the screen at phone size on that answer.
+
+## PR-020-W1: passed (OPS-008, 30 Dec 2026)
+
+Checked by Claude on the deployed code with a read-only copy of production's data ([how](OPS-008.md)): the record built on the copy as of 27 Dec equals the W52 scorecard: since the first deposit -1.95% against +0.63%, Rs 98,05,495.67; 29 closed trades (21 with a result, -6.32%); deepest fall 4.99%; the ideas line word for word. The scorecard row holds no cost total to compare. The live app serves record-view.jsx (200) and /portfolio/record (401 signed out); the screen draws at phone size with no error.

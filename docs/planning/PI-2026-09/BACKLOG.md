@@ -839,8 +839,27 @@ January starts at 0: at that rate it ends near 460. **Do:** nothing unless Janua
 
 **B-407 · low · light · 30 Dec 2026 (OPS-008, seen on the live code with production's data): the market line on Today is cut mid-word.** "…EBITDA margin expanding
 from ~12.7% t": `services/api/routes/ui_data.py` takes `investment_thesis[:160]` with no "…" (the market line and "Market pulse", member and owner).
-**Do:** cut at a word and end with "…", as the trade reasons do.
+**Do:** cut at a word and end with "…", as the trade reasons do. **Also the verdict cards** under "Recent changes of view" (the same 160
+characters; `portfolio.jsx` `endsCut` adds "…" mid-word: "de-rating on cy…"), which guide 11-O says never happens.
 
 **B-408 · low · light · 30 Dec 2026 (OPS-008): a member's Today speaks of "agents".** "Affects: Multiple agents" under each market driver (`ui_data.py`, the
 fixed `impact`), "9 agents online · live", "What your agents are flagging"; the member sees no agents anywhere else (PR-010, PR-040).
 **Do:** take the "Affects" line out where it names no sector, and the two lines, for members.
+
+**B-409 · low · decision path · 30 Dec 2026 (PR-021's fresh review): a year-to-date column dated as the quarter is taken as the quarter.** In
+`services/data/financials`, when a filing's second column carries the quarter's own dates, its nine-month figures are answered as the quarter's (sales 100 filed,
+300 answered). Not seen in 402 real filings; nothing reads the store. Its mark: a "Restated" line dated the same day as the filing.
+**Do:** within one document the quarter's own column wins. **Trigger:** `PR-021-W1` shows such a line, or before anything reads the store (PR-023, PR-026, an analysis).
+
+**B-410 · low · decision path · 30 Dec 2026 (PR-021's fresh review): the store's past has gaps a reader must know.** (a) Only the basis a company files today is
+read, so one that began consolidated accounts lately has nothing for the years before, though it filed standalone ones. (b) A demerger shows as a fall in sales
+(VEDL, ₹39,868 crore, then ₹23,369 crore) with nothing beside it to say so. **Trigger:** PR-026 replays past years from the store, or an analysis may read the block.
+
+**B-411 · low · light · 30 Dec 2026 (OPS-008): the market line and Nifty box show the session before last until Yahoo fills the day's bar.** At 01:27
+and 01:50 IST on 30 Dec they said 28 Dec: the 29 Dec daily bar had an empty close, which `ui_data._fetch_index_history` drops, though the same answer's
+`regularMarketPrice` held 25,274.85 at 15:41. Each figure says its own date. **Do:** take that price when the day's bar is empty. **Trigger:** seen
+again on a trading evening or in a morning's brief.
+
+**B-412 · low · light · 30 Dec 2026 (OPS-008, PR-007-E1's read): two stock phrases in the trade reasons read badly.** "A warning sign in the business: The
+reason would be wrong if..." (two lead-ins), and "We bought it at less than we planned to pay to replace MOTILALOFS" (`plain_words.switch_in_why`).
+**Do:** with FIX-097.

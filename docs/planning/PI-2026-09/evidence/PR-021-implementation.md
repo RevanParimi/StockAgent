@@ -1,9 +1,11 @@
-# PR-021 — reported financials, kept with the date each became public (receipt; step 1 of 5 written, not tested)
+# PR-021 — reported financials, kept with the date each became public (receipt; steps 1 to 4 of 5 written and tested, no full suite yet)
 
 Lane: **decision path** (the card: it feeds the analysis later; now store, dated reader and shadow block only). Autopilot 1228-0929-p34
 (Opus 5.6, 28 Dec 2026) measured the sources and wrote this design, then reached its context budget. Autopilot 1228-0936-p35 (Opus 5.6, the same day) checked it on the documents, corrected it (marked
 **p35** below) and wrote step 1, `filings.py` with its tests: commit `44047a6c` on `story/PR-021`. **Its tests have not been run**: PR-024's suite
-held the box. The building session runs them first, adds steps 2 to 5 and the results here, and stops at `review_required`.
+held the box. Autopilot 1229-2334-p2 (Opus 5.6, 29 Dec 2026) wrote steps 2 to 4,
+commit `743137cf`, and reached its budget before a test ran ("Built, 29 Dec" below). Autopilot 1229-2343-p3 (Opus 5.6, 30 Dec 2026) read that
+code, wrote its tests and fixed what they found, commit `44db1853` ("Tested, 30 Dec" below). The next session does step 5 and stops at `review_required`.
 
 ## Measured, 28 Dec 2026: 30 stocks (10 named, 20 drawn at random from NSE's EQ list, seed 21)
 
@@ -118,3 +120,70 @@ both pages rebuilt), watch `PR-021-W1` (two weeks of rows: coverage, agreement w
 
 **Open for the builder:** NSE is asked at most 3 times a second across the whole process, so a first fill (about 33 documents, 11 seconds or
 more) shares that with the next dive's own requests; check that it delays none of them by more than a second or two.
+
+## Built, 29 Dec 2026 (steps 2 to 4, commit `743137cf`, no pytest run yet)
+
+`store.py` (rows, `as_known_on`, `coverage`), `yahoo.py` (Yahoo's rows), `block.py` (the text), `shadow.py` (fill and record). Where they differ from the design above:
+
+- **Every NSE document gives its rows, also when the figures equal an earlier filing's.** "Equal figures add no row" depends on the order of
+  reading: figures 100, 90, 100 filed in turn, the middle one read last, would leave 90 as the latest. Only a Yahoo reading equal to the last one adds nothing.
+- **The Q4 file is read too, not only the annual file:** about 7 more requests once per company, and no rule for a Q4 file corrected later.
+- **A document that fails, or comes back as no filing (NSE's error page), is tried again, after the others;** three in a row end the run. One too
+  large, or of an unknown format, is recorded and not asked again.
+- **Yahoo rows read for the first time in a run are not in that run's own block:** they were not known at the analysis's moment. They show from the next analysis on.
+- Yahoo's sales are taken only where its statement has an operating line and the company's own filings are not a lender's or an insurer's.
+- NSE lists are asked before Yahoo: until both have answered once, Yahoo is not asked.
+
+**Smoke run** (`analysis_data/pr021/smoke.py`: 30 companies, their saved lists, 84 documents and Yahoo statements, no network): every company got figures;
+POLYCAB's Sept 2026 quarter reads as in "Design" (sales ₹9,899 crore, operating profit ₹1,422 crore). It says nothing about coverage: 4 documents a company are saved.
+
+## Tested, 30 Dec 2026 (commit `44db1853`; the full suite has not run)
+
+115 tests pass: 38 on the filings (`test_reported_financials_pr021.py`, written in step 1, run for the first time), 43 on the store, Yahoo's rows and
+the block (`..._store_pr021.py`), 34 on the job and the analysis path (`..._shadow_pr021.py`); 232 with the search shadow's, the guest lane's and the
+sector benchmark's.
+
+- **The invariant** changes the future, not the filter: over the real filings, Yahoo's rows and 12 made-up histories, the answer for a moment is the
+  same with every later row removed, altered, or added, and mentions no later time. A second test holds each figure to a slow reading of the rule.
+- **Seven faults put in by hand, all caught:** no date limit; the basis from the newest row alone; Yahoo beside NSE's own period; a day ending at
+  its start; the block read as of now instead of the analysis's moment; half a list taken for a whole one; no stop after three failures.
+- **Found and fixed:** a document that names an unknown XML encoding raised `LookupError` out of `parse_filing`; it is refused now. The fill would
+  have stopped at that document each time.
+- **The block's "Not given" list** gives each reason once, with its figures; the '-' in the table says which periods. The longest block of the
+  30-company smoke run is 1,018 characters (4 saved documents a company, so a full one is longer).
+- The suite runs with the shadow off (`tests/conftest.py`); the shipped value is pinned from `config.yaml`.
+
+## Self-review of the code, 30 Dec 2026 (fifth session, autopilot 1230-0010-p4, Opus 5.6; commit `cc0b6a6a`)
+
+All five modules and the changes to existing files read against the design. Two gaps found and fixed. **Their tests are written and have not run:**
+the runner's push test held the box.
+
+- **A renamed company was asked for under its old code.** NSE lists nothing under ZOMATO, LTIM, TVSMOTORS or CANARABANK, so those analyses would have had
+  an empty block for good. The job now asks under `nse_symbol(ticker, day)`, as the event feed and the close check do; that code names the
+  company's file and heads the block, and the row holds both (`ticker`, `nse`). TATAMOTORS and HEXAWARE (identity unresolved: the gate abstains) give
+  TMPV's and HEXT's figures under those names; a later story that lets an analysis read the block must decide about an identity break.
+- **One empty answer closed the company's past for good.** The list to 2024 was never asked again once answered, also when the answer was empty: that is
+  normal for 7 of the 30 companies (most listed since) and looks the same when NSE fails to say. In all 30 the quarterly and yearly halves are both
+  there or both empty. It is now asked again every 7 days until it has given both quarters and years: 2 requests a week for such a company.
+
+**NSE's 3 requests a second, settled by reading the library's code** (`mthrottle`): it is a counter, not a queue. Every third call of the process
+sleeps to the next whole second and nothing is locked, so another caller's request waits at most 1 second, with the fill running or not; the fill changes
+only which call pays. It asks at most twice a second (0.5 s after each document). Not measured: whether NSE itself slows down under the first
+Saturday's fill (about 45 companies of about 33 documents, beside the dives). The watch reads it (`seconds`, `failed`, `errors`).
+
+### Build sheet for the documents (nothing of it written yet)
+
+The places are in the resume file; the facts to put there:
+
+- **Job:** after each analysis that scored something (not in the guest lane), one daemon thread (`reported-financials`, queue 200). Order: lists, at most 40
+  documents newest first, Yahoo at most weekly when NSE gives under 12 quarters or 5 years, then the row. Three failures in a row end the reading.
+- **Stores:** `data/financials/<NSE CODE>.json` (rows only added, plus which lists and documents were read) and `data/logs/reported_financials.jsonl` (one row
+  an analysis). Market facts, no user; both in the nightly backup (`EXCLUDE_DIRS` does not name them); nothing in the product reads the log, and only the
+  job reads the store. No retention rule, no delete: nothing for DELETIONS.md but the file's bookkeeping, written over.
+- **Settings:** `reported_financials.enabled` true (env `REPORTED_FINANCIALS_ENABLED`; code fallback false), `data_dir`, `max_documents_per_run` 40.
+- **How it fails:** NSE away: the row says so in `fill.errors`, the next analysis tries again; a WARNING `[financials]`; no alert. A job that raises writes a
+  `failed` row. A redeploy drops queued rows only.
+- **Testing guide:** a new case after 02-W: three rows against NSE's results page (figure, filing day), a company with a revision, a renamed one, the two
+  prompts byte-identical, no row with the switch off.
+- **Map:** M2.4 gets the four modules, `submit_shadow` and `as_known_on`, the setting and one logic line; M3.1's logic a line beside "queue the search
+  shadow"; M11.4's shadow list a line; `stores.yaml` one entry (writer and reader M2.4) and the log.

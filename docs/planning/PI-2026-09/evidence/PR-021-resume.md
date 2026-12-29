@@ -1,20 +1,19 @@
 # PR-021 resume (decision path; store, dated reader and shadow block only)
 
-**Done:** the measurement and design in [the receipt](PR-021-implementation.md) (read its **p35** parts: they replace the older words), and step 1
-on `story/PR-021`, commit `44047a6c`: `services/data/financials/filings.py` (`listings`, `parse_filing`), 15 cut-down real filings with NSE's list
-rows in `tests/fixtures/financials/`, and `tests/unit/test_reported_financials_pr021.py`. **These tests have never been run.** Run as a
-script over 84 saved filings, 83 gave rows. Nothing uncommitted.
+**Done:** on `story/PR-021`, `cc0b6a6a`: code of steps 1 to 4, read whole on 30 Dec. 115 tests passed on `44db1853`; the last commit (renamed companies,
+an empty old list) adds 6 cases that **have not run**. Nothing uncommitted. Facts and choices: [receipt](PR-021-implementation.md), "Self-review" and "Build sheet".
 
-**Next step:** if PR-024's suite has ended, its fresh review goes first. Then, with no suite running, on `story/PR-021`:
+**Next step** (merge main first if its code moved), then `review_required`:
 
-1. Run that test file; fix what fails.
-2. `store.py` (rows, `as_known_on`, `coverage`), the invariant test first: no row published after D, over random D and every fixture.
-3. `results_filings` and `integrated_results` in `services/data/fetchers/nse_disclosures.py` (`_get`, line 62), and a size limit argument on
-   `fetch_document` (line 123): 12 MB here.
-4. `shadow.py`, after `services/data/fetchers/search_shadow.py:480-621`; queue it beside `_shadow_company_search` in
-   `src/backend/shared/pipeline/base_orchestrator.py:762`; settings beside `SEARCH_SHADOW_*` in `settings/base.py:249`. Yahoo rows here.
-5. The records the receipt lists, then map, pages, proof, packet, suite.
+1. **Run** `tests/unit/test_reported_financials{,_store,_shadow}_pr021.py` when no suite or push test runs (the paper's planting may hold the lock:
+   `touch /home/coder/project/paper/experiment/planting.pause`, remove it after). The renamed-company and empty-list cases must fail on `44db1853`'s `shadow.py`.
+2. **Documents** (text: "Build sheet"), beside the search shadow's lines: `CODEBASE.md` (1054, 1081, settings near 803); `docs/TECHNICAL_DESIGN.md` (a part
+   after "### Search shadow", 658; settings 348; records 384); `docs/modules/M2-data.md` (174, 202, 244, 268, section 7), `M11-measurement.md` (206, 235, 308),
+   `M12-operations.md` (341); `docs/TEAM_TESTING_GUIDE.md` (after 119); EDGE-ROADMAP's row (122). Print only these lines: the files are long.
+3. **Map:** `tools/architecture_map/model/curated/`: `modules/M02-data.yaml` (M2.4), `M03-research.yaml` (41), `M11-measurement.yaml` (M11.4), `stores.yaml`,
+   `atlas/M2.yaml` (a `feeds-` passage), `atlas/M11.yaml` (295). Then `generate.py` and the Atlas build (not beside a suite).
+4. **Watch `PR-021-W1`**: `config/milestones.yaml` and a STATE row, as PR-024's (`470051cf`): two weeks of rows; coverage, block size, failures, agreement
+   with today's text.
+5. `proof main..HEAD`, packet, the suite in the clean copy (`autopilot.sh suite start`).
 
-**Data (this box, outside git):** `analysis_data/pr021/m30/` (documents and lists), `renamed/` (three renamed companies), `yf30.json`.
-
-**Failing tests:** unknown, none run. **Opus check:** none owed (Opus wrote it).
+**Opus check:** none owed (Opus wrote it); the fresh review is.

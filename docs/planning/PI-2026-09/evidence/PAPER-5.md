@@ -41,3 +41,47 @@ product code, nothing deploys). Autopilot `1229-1255-p1` (Opus 5.6, xhigh), 29 D
    not: the 20% is drawn from the planted items' reviews, and this replaces amendment 2's rule that the author's score stands. Then
    `EXPERIMENT-CARD.md` section 5, item 3. `BRIEF.md` keeps its wording ("20% are scored a second time" stays true).
 7. The Opus check (`checker`): the packet tool needs git, so the brief names the files and the `before-paper5` copies to compare with.
+
+## Build and Opus check, then the rule fixed before the first call (autopilot 1229-1304-p2, Sonnet 5.6, 29 Dec)
+
+- Built build-sheet items 1, 2, 4 and `agreement` (item 5's code): `score.py second`, `second_row`, the sample, tests.
+  Found on the way and fixed: `second.ask` crashed on a torn reply line; `second_check.py ask` dropped paid replies when one call
+  of a batch failed; `judge` used the pilot's $285 stop in the main run (now `stop_of`: the main run's once it has an item).
+- **Opus check (`checker`), before any model call: changes requested**, all fixed: the rule did not say which pass decides;
+  DeepSeek's listed dated name differs from the name asked (its answers would all have been thrown away); no outcome for a
+  refused model; newer candidates skipped without a reason; a swap of replies between questions went unseen by the tests; a
+  clean control's review crashed `scores`, so `judge`, `second`, `status` and `report`; paid replies lost at the ssh time limit.
+  Also: no redirect with the key, two scorers never mixed, the check's spend stop in code. Second look: all fixed; it asked for
+  three wording changes to the rule and `nex-ic` out, made as asked (a refusal is confirmed 15 minutes later, not an hour).
+- **The rule** is `second_check.py`'s docstring; it replaces the earlier three-candidate one, before any call. Nine candidates.
+  `ask` now takes `MODEL PASS`; `probe MODEL` first.
+- **Hashes before the first probe (29 Dec 13:20 IST):** `second_check.py` `6a55fb6d…`, `second.py` `67df8674…`, `set.json`
+  `c97b5e03…` (unchanged), `expt.py` `e16ceea9…` (unchanged). Tests: 182 passed (`test_score`, `test_second`, `test_reviews`,
+  `test_expt`, by name).
+
+### The check's result (29 Dec, 13:20 to 13:30 IST): the second scorer is chosen
+
+`tencent/hy4.1-flash` (listed dated name `tencent/hy4.1-flash-20261224`), effort **high**, the first candidate, **passes all five**:
+
+| pass | own | same | other | answers | failed tries | not as expected |
+|---|---|---|---|---|---|---|
+| 1 | 38 of 38 | 23 of 23 | 15 of 15 | 76 of 76 | 0 | none |
+| 2 | 38 of 38 | 23 of 23 | 15 of 15 | 76 of 76 | 1 (answered at the second try) | none |
+
+- Steady: 76 of 76. About $0.03 in all (it is not in the experiment's ledger). The probe's one reply was not a single word (the
+  text is not kept); the rule does not pass a candidate over for that.
+- Every reply came under the plain name asked. Four hosts served it (DeepInfra, Featherless, SiliconFlow, Tencent): the host
+  is not pinned, which amendment 3 should say.
+- Ledgers: `paper/experiment/runs/second-check/` (`probe.jsonl`, two passes); copies of them and of the files in
+  `archive/paper-2026-12-29/*after-1229-1304-p2*`.
+
+**Left (handed over at the context budget):**
+1. `score.py`: `SECOND_MODEL = 'tencent/hy4.1-flash'`, `SECOND_DATED = 'tencent/hy4.1-flash-20261224'`, `SECOND_EFFORT = 'high'`.
+2. `paper/prereg/AMENDMENT-3-draft.md` section 2b, the `[FILL]`: that model, both names, effort, temperature 0, `JUDGE_SYSTEM` and
+   `expt.judge_prompt`, the rule and the figures above, hosts not pinned. It must also say: the 20% is of the planted items'
+   reviews (48 of 240, not the card's about 64 of 320), and this replaces amendment 2's rule that the author's score stands; an
+   accepted review is not sent (missed by definition); a review's own text can show its arm (amendment 2's limitation, again);
+   the check's expected answers come mostly from the Opus judge (33 of 38), so later agreement with it is not independent
+   evidence; all three expected misses are one item (P07). Then `EXPERIMENT-CARD.md` section 5, item 3.
+3. The Opus check of what changed after its second look (the rule's wording as it asked, `nex-ic` out, the added tests) and of
+   items 1 and 2; then accept (light). One change from its wording to record: a refusal is confirmed after 15 minutes, not an hour.

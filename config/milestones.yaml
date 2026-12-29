@@ -680,16 +680,6 @@ watches:
     action: "STATE pending_production_checks, row SA-029-W2, has the check and the pass rule."
 
 
-  - id: SA-037-W1
-    story: SA-037
-    title: "No job's due time runs twice after a deploy; then Railway's watch paths: documents alone do not deploy, code does"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-23
-    due: 2026-12-24
-    deadline: 2026-12-31
-    action: "STATE pending_production_checks, row SA-037-W1, has the check and the pass rule."
-
   - id: FIX-072-W1
     story: FIX-072
     title: "A new guest stock's first review writes no error line"

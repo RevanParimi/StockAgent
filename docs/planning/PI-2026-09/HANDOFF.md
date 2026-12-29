@@ -3,8 +3,7 @@
 ## Now
 
 - **Live: `0eb2908`** (the runner's push, 28 Dec 14:18; deploy SUCCESS, `/health` 200, CI green). It carries FIX-083 to 096: their
-  watches can now be read; none is seen working yet. `SA-037-W1`: passed (the documents push of 29 Dec was SKIPPED);
-  close its row as verified by 31 Dec.
+  watches can now be read; none is seen working yet. `SA-037-W1` passed and is closed (29 Dec).
 - **[FIX-096](evidence/FIX-096.md) accepted and merged** (light; suite on `5ef9cab3`: 12,739 and 62): the app's search counter takes Tavily's
   limit of 500 searches, not 1,000. Watch `FIX-096-W1`. The month was at 406 of 500 on 27 Dec.
 - **Watches:** 32 passed 25 Dec. `FIX-014-W1`, `067-W1`, `070-W1`, `071-W1`, `SA-041-W1` passed 26 Dec. Sunday report of
@@ -14,8 +13,9 @@
 - **CLEAN-003 step B's light half done** (25 Dec 01:15; [receipt](evidence/CLEAN-003-B-implementation.md)): the daily weight
   proposal and the monthly forecast scorecard are off (`rl.learning_diagnostics_enabled: false`); the 1st's mail is the money
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
-- **Next: [PAPER-5](evidence/PAPER-5.md)** (light, in progress; your inbox of 29 Dec puts it first): [resume](evidence/PAPER-5-resume.md). Its code is
-  in `paper/`, outside git; no model called yet; Opus check owed. The rest of the inbox: [PAPER-6](stories/PAPER-6.md), B-399.
+- **Next: [PAPER-5](evidence/PAPER-5.md)** (light, in progress): [resume](evidence/PAPER-5-resume.md). The second scorer is chosen
+  (`tencent/hy4.1-flash`, all five marks); left: three constants, amendment 3's text, the Opus check of the last edits. Its
+  code is in `paper/`, outside git. The rest of the inbox: [PAPER-6](stories/PAPER-6.md), B-399.
 - **Then PR-024's fresh review** (decision path): `story/PR-024` (`470051cf`), its suite passed (12,835 and 62)
   ([resume](evidence/PR-024-resume.md)). Else [PR-021](evidence/PR-021-implementation.md) (`story/PR-021`, `44047a6c`: the filing
   parser, **tests never run**; [resume](evidence/PR-021-resume.md)). No page build beside a suite (B-379). `pytest` here exits 1

@@ -270,3 +270,7 @@ the screens tests and the audit.
   peak anon 1,937 MB). Guards exit 0: broad-except, handoff size, watches, deletions. The tree it ran on
   differs from the commit only by this section.
 - Not pushed by the phase.
+
+## PR-010-W1: passed (OPS-008, 30 Dec 2026)
+
+Checked by Claude on the deployed code with a read-only copy of production's data ([how](OPS-008.md)): member: four tabs; ideas with a price to pay and a no-buy line and no buy button; a holding shows Why, What would change our mind, What happens next; the explaining lines are there; none of the five internal words; weekly checks read 'Too few to judge'.

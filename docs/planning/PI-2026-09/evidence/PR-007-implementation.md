@@ -178,3 +178,16 @@ folder. Raw output is under the ignored `analysis_data/queued_runs/`.
 Read 11 Dec 2026 06:13 IST (autopilot 1211-0611-p7b, read-only at the owner's standing word, CLAUDE.md section 9): 95 autopilot trades, 95 rows, each with the ledger's stock, side, date and quantity; 9 reviews since the deploy, 9 rows; no banned word, no missing part. Live purchases: the model wrote 17 of 17 (one more was an index trade, worded by code). The backfill's 14 template purchases all read 'no company facts recorded', none a refused sentence. The 17 company sentences compared with their investment cases: none false. About 13,000 tokens over the nine live reviews, far under the 0.4 M a month estimated. PASSED. The owner's own read (guide 11-Q) goes on as PR-007-E1.
 
 Probes and raw output: `analysis_data/watches_20261211/` on the code-server (ignored).
+
+## Guide 11-Q read, by Claude (OPS-008, 30 Dec 2026): failed
+
+On the deployed code with a read-only copy of production's data. Plain: yes, the first sentence of each "why" names the rule that
+fired. None wrong: no (the review card's "Bought nothing" on the top-up days 24 and 28 Dec; the MOTILALOFS sale's "details"
+text), both in [FIX-097](../stories/FIX-097.md). `advisor.plain_reasons` stays on: off would show the older text, with the false
+sentence. Wording to improve: B-412. Three examples kept:
+
+- KROSS, sold 21 Dec: "We sold because the price fell to or below our safety limit of ₹243.19, the most we let a holding lose."
+- MAHABANK, sold 21 Dec: "... it closed at ₹87.84, at or below ₹90.95, the price at which we had said the reason to own it would no
+  longer hold."
+- AUROPHARMA, topped up 24 Dec: "We bought more because our price forecast for it points up and 86% of its recent daily calls
+  were right." followed by why we own it, from the case.

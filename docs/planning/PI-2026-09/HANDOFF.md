@@ -13,16 +13,18 @@
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
 - **[PAPER-5](evidence/PAPER-5.md) accepted** (29 Dec; light): the second scorer is `tencent/hy4.1-flash`; amendment 3 section 2b
   is filled. You file it when planting ends and the key's hash is in it (PAPER-3). [PAPER-6](evidence/PAPER-6.md) done 30 Dec (Rattle in 2.4).
-- **[PR-021](evidence/PR-021-review.md): fresh review done, accepted at `a04edf09` if the full suite passes there** (`story/PR-021`, main merged in;
-  running since 01:46, look 03:31). Then the receipt's "At the merge"; live before Sat 2 Jan 12:30. ([HARNESS-12](evidence/HARNESS-12.md) done, 0 differences.) `pytest` here exits 1 with all passed: a local file
-  ([076](evidence/FIX-076.md), "Session 6"). Money fixes 075 to 095 are live: entries in the archive.
-- **[OPS-008](stories/OPS-008.md) in progress** ([resume](evidence/OPS-008-resume.md)): six watches closed (`FIX-032-W1`, `PR-027`, `028`, `044`, `SA-042`
-  passed; `PR-032-W1` failed on its Tavily line, B-406). The screens were replayed (B-407, B-408); **`PR-001-E1`, `PR-007-E1` end 31 Dec**,
-  open. `PR-020-W1` ends 4 Jan. Uncommitted: nothing. Then [EXAM-1](stories/EXAM-1.md), [EXAM-2](stories/EXAM-2.md) (your inbox), ahead of FIX-097.
+- **[PR-021](evidence/PR-021-review.md): fresh review done; its full suite PASSED at `a04edf09`** (30 Dec 02:18, `story/PR-021`, main
+  merged in). Next: the receipt's "At the merge"; live before Sat 2 Jan 12:30. ([HARNESS-12](evidence/HARNESS-12.md) done, 0
+  differences.) `pytest` here exits 1 with all passed: a local file ([076](evidence/FIX-076.md), "Session 6"). Money fixes 075 to
+  095 are live: entries in the archive.
+- **[OPS-008](stories/OPS-008.md): every eyes check run** ([receipt](evidence/OPS-008.md)). Passed: `FIX-032-W1`, `PR-010`, `020`,
+  `027`, `028`, `040`, `044`, `SA-042`, `TOKEN-1`. Failed: `PR-001-E1` (B-411), `PR-007-E1` and `PR-045-E1` (FIX-097; the reasons
+  setting stays on), `PR-046-E1` (B-407), `PR-032-W1` (B-406). `done` waits only for a suite on the commit
+  ([resume](evidence/OPS-008-resume.md)). Then [EXAM-1](stories/EXAM-1.md), [EXAM-2](stories/EXAM-2.md) (your inbox), ahead of FIX-097.
 - **Evening triage, 29 Dec** (2 causes, no P0, both marked): `2e45d945`, `9a083d05`, thesis reviews cut at 300 tokens
   (2 of 21 calls that day, 6 of 20 the day before) ─► [FIX-099](stories/FIX-099.md). 28 Dec's 11 causes: entry in the archive.
 - **Your inbox, 28 Dec:** [FIX-097](stories/FIX-097.md) (the reasons users read), [FIX-098](stories/FIX-098.md) (three buy facts),
-  [OPS-008](stories/OPS-008.md) (the eyes checks are Claude's; three due 31 Dec), [PAPER-5](stories/PAPER-5.md) (the blind scorer).
+  [OPS-008](stories/OPS-008.md) (the eyes checks are Claude's), [PAPER-5](stories/PAPER-5.md) (the blind scorer).
 - **New tasks, 29 Dec** (yours; [research](evidence/DATA-RESEARCH-2026-12-29.md)): **DATA-4 first** (a lost link cannot be made later; [why](evidence/DATA-MODULES-2026-12-29.md)), then [LEARN-1](evidence/LEARNING-2026-12-29.md), SA-028 step 1
   (phone 21 s to 1.1 s), FIX-101, DATA-1, CI-1, DATA-2, DATA-3, HARNESS-37, in STATE after FIX-099. DATA-1's part 1 works: the first copy (61.8 MB) reached the bucket 29 Dec 23:30.
 - **PR-025 step 1 is in** (light; `8ae47ad9`; [receipt](evidence/PR-025-implementation.md)): for 14 days discovery asks up to 20

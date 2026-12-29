@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "OPS-008",
-  "next_task": "OPS-008",
-  "next_phase": "OPS-008 (light): PR-001-E1 and PR-007-E1 end 31 Dec; evidence/OPS-008-resume.md (no browser while PR-021's suite runs). PR-021 (decision path): fresh review done, accepted at a04edf09 if its full suite passes: `autopilot.sh suite result a04edf09`, look 30 Dec 03:31, then the review receipt's \"At the merge\"; live before Sat 2 Jan 12:30. Then EXAM-1, EXAM-2, FIX-097 to 099, DATA-4. PAPER-3: look 30 Dec 07:30.",
+  "active_task": "PR-021",
+  "next_task": "PR-021",
+  "next_phase": "PR-021 first (decision path): its suite PASSED at a04edf09 (30 Dec 02:18): remove waits_for_run, then the review receipt's \"At the merge\"; live before Sat 2 Jan 12:30. OPS-008 (light): all checks recorded; mark done once a suite passes on a commit holding them (evidence/OPS-008-resume.md). Then EXAM-1, EXAM-2, FIX-097 to 099, DATA-4. PAPER-3: look 30 Dec 07:30.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-089-W1", "story": "FIX-089", "due_ist": "after the deploy carrying 50a79a05; first look Sun 10 Jan 2027, deadline Sun 31 Jan 2027", "status": "pending", "check": "Read-only, after the deploy: the first Sunday scorecard row after a week with a Friday sale or valuation carries booked_late, and its \"You vs the Nifty\" week reads \"since\" the previous Thursday. No Friday sale or valuation in any week by the deadline: close on the tests. Fail: a FIX card.", "trigger": "The first continue after the scorecard of Sun 10 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-089.md (Production verification) and STATE/HANDOFF"},
@@ -64,24 +64,6 @@
     {"id": "FRESH-1-W1", "story": "FRESH-1", "due_ist": "30 sessions after the funding (about Mon 1 Feb 2027 if funded by Fri 18 Dec 2026), then 60 sessions (about the middle of March); deadline Fri 26 Mar 2027. A later funding moves both by as many sessions (FRESH-1-R1 records the day)", "status": "pending", "check": "Read-only, aggregates only (stories/FRESH-1.md, 'Baseline'): the guest book's value against the same rupees in the Nifty 50 and the Sensex from the baseline day, at 30 and at 60 sessions; no verdict earlier. The rule was fixed before any data: one book of about 25 stocks can drift several points from the index by luck alone, so a small gap proves nothing; the picks' own record (PORT-UI-4) carries more evidence. Record both readings, whichever way they fall.", "trigger": "The first continue from that session (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/FRESH-1.md (the 'Production' section) and STATE/HANDOFF"},
     {"id": "PR-019-W1", "story": "PR-019", "due_ist": "the weekly scorecard of Sun 3 Jan 2027 (the month's first Sunday; 18:00 IST job), read from Mon 4 Jan 2027; deadline Sun 10 Jan 2027", "status": "pending", "check": "Read-only, counts only (evidence/PR-019-implementation.md): the 3 Jan scorecard row (GET the scorecard, or railway ssh once logged in; the Railway connector's logs for 'refusal cost not worked out'). Pass: (a) the row has a `refusal_cost` block and the line 'What the refusals cost' (a portfolio with an idle-cash record); (b) no 'refusal cost not worked out' warning for that week; (c) block.dives.bought + refused equals the distinct deep dives the digests of 15 Dec to 3 Jan name as bought or refused; (d) complete_from is the first digest day after the deploy. Fail: a FIX card or a BACKLOG entry.", "trigger": "The first continue from Mon 4 Jan 2027 (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).", "record_in": "docs/planning/PI-2026-09/evidence/PR-019-implementation.md and STATE/HANDOFF"},
     {
-      "id": "PR-040-W1",
-      "story": "PR-040",
-      "due_ist": "after PR-040's deploy (the runner's Fri 20 Nov 00:10 push, or later); any time the owner looks at the app",
-      "status": "pending",
-      "check": "Needs eyes, the owner: guide 11-M as the member test account on a phone and a desktop, then as the owner. Pass: the member's navigation is exactly Today, Portfolio, Ideas (since PR-010) and Ask with Settings and Sign out under the initials; no Learn, Inbox, Operator, category or suggestion section, vote bars or Tweaks; the analysis shows no agent breakdown or conflicts; #/inbox/weekly opens Today on Weekly; the member's Network list has none of the five operator .jsx files and the owner's has all five; every Operator entry opens; Agents states the learning mode (observe) and that saved weights reach no analysis; <app URL>/UI_SPEC.md shows the app. Read-only alternative for the last two: GET /sw.js names VERSION v11 and GET /UI_SPEC.md returns index.html. A miss becomes a BACKLOG entry, or a card if it misleads a decision.",
-      "trigger": "The owner's next look at the app after the deploy; the first continue after the deploy reads /sw.js and /UI_SPEC.md read-only and records them.",
-      "record_in": "docs/planning/PI-2026-09/evidence/PR-040.md (a rollout section) and STATE/HANDOFF"
-    },
-    {
-      "id": "PR-020-W1",
-      "story": "PR-020",
-      "due_ist": "after the first Sunday scorecard that follows the deploy carrying ed6c88fa: Sun 27 Dec 2026 from 18:00 if it deploys on 24 Dec; deadline Mon 4 Jan 2027",
-      "status": "pending",
-      "check": "Read-only (evidence/PR-020-implementation.md, 'Production'): build the primary account's record by probe (railway ssh, _record_of, nothing written) and read the week's scorecard row. Pass: GET /portfolio/record and record-view.jsx are served, the money since the first deposit, closed trades, costs and the deepest fall equal the scorecard's for that week's end, and the screen at phone size on that answer shows no error. Fail: a figure differs, or the route errors in the log.",
-      "trigger": "The first continue after Sun 27 Dec 2026 18:00 IST.",
-      "record_in": "docs/planning/PI-2026-09/evidence/PR-020-implementation.md and STATE/HANDOFF"
-    },
-    {
       "id": "PR-014-R2",
       "story": "PR-014",
       "due_ist": "from Monday 11 Jan 2027, after its 16:30 review: 8 weeks of runs with the switch on",
@@ -91,16 +73,6 @@
       "trigger": "The first 'continue' conversation that starts after Monday 11 Jan 2027 about 17:10 IST runs it before its own phase.",
       "record_in": "docs/planning/PI-2026-09/evidence/PR-014-rollout.md and STATE/HANDOFF"
     },
-    {
-      "id": "PR-001-E1",
-      "story": "PR-001",
-      "due_ist": "any morning; deadline Thu 31 Dec 2026 (extended 11 Dec 2026: it needs the owner's eyes as the test member and was not looked at by 10 Dec; no fault is known)",
-      "status": "pending",
-      "check": "Needs eyes, the owner: guide 11-H, 11-I and 11-J as the test member on a phone and a desktop, then 11-H as the owner. Pass: the member sees no operator tools and no API-key prompt; Home's greeting, market line and Nifty 50 box match NSE's last close with its date; a missing figure reads unavailable, never Rs 0.00 or a 0.50 score; Recent changes of view (the heading since PR-010) shows only real changes, newest first; only ?demo=1 shows the sample banner. A miss becomes a BACKLOG entry, or a card if it misleads a decision.",
-      "trigger": "The owner's next look at the app as the test member; the first continue after Thu 10 Dec 2026 asks for it if it is still pending.",
-      "record_in": "docs/planning/PI-2026-09/evidence/PR-033.md and STATE/HANDOFF"
-    },
-    {"id": "PR-007-E1", "story": "PR-007", "due_ist": "any time; deadline Thu 31 Dec 2026", "status": "pending", "check": "Needs eyes, the owner: guide 11-Q on the live app. Pass: the reasons read plainly and none is wrong; the owner names three to keep as examples in the receipt. A false statement: set advisor.plain_reasons false in a job-free window and write a card. The figures, the ledger match and the wording rules were checked by PR-007-W1 (passed 11 Dec 2026).", "trigger": "The owner's next look at the trade reasons.", "record_in": "docs/planning/PI-2026-09/evidence/PR-007-implementation.md and STATE/HANDOFF"},
     {
       "id": "PR-018-W1",
       "story": "PR-018",
@@ -130,24 +102,6 @@
       "record_in": "docs/planning/PI-2026-09/evidence/PR-033.md and STATE/HANDOFF"
     },
     {
-      "id": "PR-045-E1",
-      "story": "PR-045",
-      "due_ist": "by Sat 16 Jan 2027 (8 weeks after the 21 Nov deploy); any time from now",
-      "status": "pending",
-      "check": "Needs eyes, the owner: guide 11-N on a phone (open the app twice). A miss becomes a BACKLOG entry, or a card if it misleads a decision.",
-      "trigger": "The owner's next look at Portfolio on a phone; the first continue after 16 Jan 2027 asks for it if it is still pending.",
-      "record_in": "docs/planning/PI-2026-09/evidence/PR-045.md and STATE/HANDOFF"
-    },
-    {
-      "id": "PR-046-E1",
-      "story": "PR-046",
-      "due_ist": "by Mon 18 Jan 2027 (8 weeks after the 23 Nov deploy); any time from now",
-      "status": "pending",
-      "check": "Needs eyes, the owner: guide 11-O on a phone (open the app twice). A miss becomes a BACKLOG entry, or a card if it misleads a decision.",
-      "trigger": "The owner's next look at Portfolio on a phone; the first continue after 18 Jan 2027 asks for it if it is still pending.",
-      "record_in": "docs/planning/PI-2026-09/evidence/PR-046.md and STATE/HANDOFF"
-    },
-    {
       "id": "FLOOR-2-S1",
       "story": "FLOOR-2",
       "due_ist": "after the later of the 20th weekday 16:30 IST review that follows the deploy carrying FLOOR-2 (the merge 0c83f15) and the first review of January 2027, the rule's first monthly read after its start: from 17:15 IST Fri 1 Jan 2027 if the runner pushes in the 2 Dec 00:10 window (the 20th review day is then Wed 30 Dec); deadline Fri 22 Jan 2027",
@@ -165,7 +119,6 @@
       "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).",
       "record_in": "docs/planning/PI-2026-09/evidence/SHADOW-1-review.md and STATE/HANDOFF"
     },
-    {"id": "TOKEN-1-E1", "story": "TOKEN-1", "due_ist": "any time from Fri 4 Dec 2026, when the owner opens it; deadline Thu 17 Dec", "status": "pending", "check": "Needs eyes, the owner (guide 12-W): open <code-server address>/proxy/8766/ on the phone and log in as for code-server. Pass: it shows what autopilot.sh status prints (running or not, account, box, last phases, log) and reloads by itself.", "trigger": "The owner's word that it loads, or does not.", "record_in": "docs/planning/PI-2026-09/evidence/TOKEN-1.md and STATE/HANDOFF", "extended": "25 Dec 2026 (autopilot 1225-0611-p9): needs the owner's phone; no new word; deadline now 2027-01-15."},
     {
       "id": "FIX-044-W1",
       "story": "FIX-044",
@@ -183,15 +136,6 @@
       "check": "Read-only (evidence/FIX-052-review.md, 'Decision and follow-up'), the live tree data/predictions and the paper tree data/rl/paper/predictions: (a) every live <TICKER>_2027-01_prompt_enhancements.json has the same generated_at as the <TICKER>_2027-01 envelope in its folder, and none sits in a folder without one; (b) no live thesis_calls.jsonl row dated a Saturday on or after the deploy day, unless a live review ran that Saturday; (c) the paper tree holds 2027-01 hints files (none is not a fail). Pass: (a) and (b). Fail: a FIX card.",
       "trigger": "The first continue from that date (a read-only check: the owner's standing word of 28 Nov, CLAUDE.md section 9).",
       "record_in": "docs/planning/PI-2026-09/evidence/FIX-052-review.md (a 'Production' section) and STATE/HANDOFF"
-    },
-    {
-      "id": "PR-010-W1",
-      "story": "PR-010",
-      "due_ist": "after PR-010's deploy (the next push of main, from Mon 7 Dec 2026); any time the owner looks at the app; deadline Mon 1 Feb 2027",
-      "status": "pending",
-      "check": "Needs eyes, the owner: guide 11-R on a phone and a desktop as the test member (open the app twice). Pass: the navigation is exactly Today, Portfolio, Ideas and Ask; Ideas lists ideas with a price we would pay and a close at or below which we do not buy, and no button that buys or drops; each holding with a case shows Why, What would change our mind and What happens next; the lines saying what Buy, Hold, Add, Trim, Exit and Switch mean are there; no screen shows verdict, conviction, agent take, shelf or regime. Read-only alternative for the deploy itself: GET /sw.js names VERSION v15 and GET /ideas.jsx is not the HTML page. A miss becomes a BACKLOG entry, or a card if it misleads a decision.",
-      "trigger": "The owner's next look at the app after the deploy; the first continue after the deploy reads /sw.js and /ideas.jsx read-only and records them.",
-      "record_in": "docs/planning/PI-2026-09/evidence/PR-010-implementation.md (a 'Production' section) and STATE/HANDOFF"
     }
   ],
   "status_definitions": {
@@ -760,11 +704,7 @@
       "diff_sha256": "973ee2d5ee000f1e03b1c989e8ca2ab4112894bac34b5439557e9b3d2f2c2904",
       "review_receipt": "docs/planning/PI-2026-09/evidence/PR-001-review.md",
       "reviewed_revision": "uncommitted working tree on 4c85eeca25ea5ad78aec685ebd74d8f710c728db, input 1c7ea9458356d4940cc5ee4c936be7ad457e16e4c6c82e1f33d25c2f42eb06e3",
-      "production_verification": {
-        "status": "pending_observation",
-        "evidence": "Deployed with c31136b (Railway SUCCESS about 21:54 IST 15 Oct 2026; deployment list read 15 Oct); 9db8ba7 is an ancestor of origin/main (checked 19 Nov 2026 by PR-033 step 5). Label corrected from pending_deployment by PR-033 step 5. Watch: needs eyes, the pending check PR-001-E1 (evidence/PR-033.md).",
-        "note": "After an owner-authorized deploy (commit + push only at the owner's word; PR-001 ships with FIX-009): close and reopen the app once (first review L3), then guide 11-I. Guide 11-J's change cards depend on U1 (the score history has no writer since 2026-04-21), so they cannot appear in production until U1 is fixed. With the commit: KT section 12 PR-001 and FIX-009 rows Open -> Done, KT header bump, PDF rebuild, guide 10-H status line."
-      },
+      "production_verification": {"status": "failed", "evidence": "Deployed with c31136b (Railway SUCCESS about 21:54 IST 15 Oct 2026; deployment list read 15 Oct); 9db8ba7 is an ancestor of origin/main (checked 19 Nov 2026 by PR-033 step 5). Label corrected from pending_deployment by PR-033 step 5. Watch: needs eyes, the pending check PR-001-E1 (evidence/PR-033.md). | 30 Dec 2026 (OPS-008): PR-001-E1 FAILED. member on a phone: no operator tools or key prompt, greeting and IST part of day right, unavailable figures say so, 10 changes of view each with two views, newest first, the sample banner only on ?demo=1. One line missed: at 01:27 IST the market line and Nifty box said 28 Dec, not the 29 Dec close (B-411).", "note": "After an owner-authorized deploy (commit + push only at the owner's word; PR-001 ships with FIX-009): close and reopen the app once (first review L3), then guide 11-I. Guide 11-J's change cards depend on U1 (the score history has no writer since 2026-04-21), so they cannot appear in production until U1 is fixed. With the commit: KT section 12 PR-001 and FIX-009 rows Open -> Done, KT header bump, PDF rebuild, guide 10-H status line."},
       "blocked_reason": null,
       "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
@@ -2219,8 +2159,8 @@
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
-        "status": "pending_observation",
-        "evidence": "Deployed with 2b5cc4c (pushed 06:08 IST Sat 28 Nov 2026; Railway 4ea51815 SUCCESS, /health 200; its code 5d83226/fc01cb4 is an ancestor of 2b5cc4c, checked 29 Nov by autopilot 1129-0052-p5; this record was left at pending_deployment until then). Committed to main on the code-server on 27 Nov 2026, evening, outside the push window. Watch: PR-007-W1 (the first 16:30 review after the deploy that trades) and guide case 11-Q. The backfill ran on 2 Dec 2026 at the owner's word of 1 Dec (autopilot 1202-0736-p1, CLAUDE.md section 9): 64 earlier autopilot trades worded (43 purchases, 29 with the model's company sentence; 21 sales, no call); a second dry run finds 0 to draft (receipt, 'Rollout: the backfill ran on production'). PR-007-W1 passed 11 Dec 2026; the owner's read is PR-007-E1."
+        "status": "failed",
+        "evidence": "Deployed with 2b5cc4c (pushed 06:08 IST Sat 28 Nov 2026; Railway 4ea51815 SUCCESS, /health 200; its code 5d83226/fc01cb4 is an ancestor of 2b5cc4c, checked 29 Nov by autopilot 1129-0052-p5; this record was left at pending_deployment until then). Committed to main on the code-server on 27 Nov 2026, evening, outside the push window. Watch: PR-007-W1 (the first 16:30 review after the deploy that trades) and guide case 11-Q. The backfill ran on 2 Dec 2026 at the owner's word of 1 Dec (autopilot 1202-0736-p1, CLAUDE.md section 9): 64 earlier autopilot trades worded (43 purchases, 29 with the model's company sentence; 21 sales, no call); a second dry run finds 0 to draft (receipt, 'Rollout: the backfill ran on production'). PR-007-W1 passed 11 Dec 2026; the owner's read is PR-007-E1. | 30 Dec 2026 (OPS-008): PR-007-E1 FAILED on 'none is wrong' (the review card's 'Bought nothing' on top-up days; one false 'details' text), both card FIX-097. The setting stays on."
       },
       "blocked_reason": null,
       "review_lane": "light (decided 21 Nov 2026 from the owner's request to keep the reasons as they are and draft a plain version for display): the ledger's reason, the advisor and the executor stay as they are; the plain text is drafted beside them for display, so no buy, sell, size or grade reads it",
@@ -2714,7 +2654,7 @@
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/PR-020-implementation.md",
       "review_receipt": null,
       "reviewed_revision": null,
-      "production_verification": {"status": "pending_deployment", "evidence": "Watch PR-020-W1, after the push and deploy that carry ed6c88fa."},
+      "production_verification": {"status": "verified", "evidence": "Watch PR-020-W1, after the push and deploy that carry ed6c88fa. | 30 Dec 2026 (OPS-008): PR-020-W1 PASSED. the record built on the copy as of 27 Dec equals the W52 scorecard: since the first deposit -1.95% against +0.63%, Rs 98,05,495.67; 29 closed trades (21 with a result, -6.32%); deepest fall 4.99%; the ideas line word for word. The scorecard row holds no cost total to compare. The live app serves record-view.jsx (200) and /portfolio/record (401 signed out); the screen draws at phone size with no error."},
       "blocked_reason": null,
       "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
@@ -3495,10 +3435,7 @@
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/PR-040.md",
       "review_receipt": null,
       "reviewed_revision": null,
-      "production_verification": {
-        "status": "pending_observation",
-        "evidence": "Deployed with 03debc1 (the runner's push at about 00:17 IST Fri 20 Nov 2026 after the full suite on that commit; Railway 0ac3c914 SUCCESS; /health 200 at 10:47 IST, read by autopilot 1120-1045-p1). Committed to main on 19 Nov 2026 by autopilot 1119-2247-p6; ships with the runner's push in the Fri 20 Nov 00:10 window. Row PR-040-W1 (the owner's walk-through, guide 11-M)."
-      },
+      "production_verification": {"status": "verified", "evidence": "Deployed with 03debc1 (the runner's push at about 00:17 IST Fri 20 Nov 2026 after the full suite on that commit; Railway 0ac3c914 SUCCESS; /health 200 at 10:47 IST, read by autopilot 1120-1045-p1). Committed to main on 19 Nov 2026 by autopilot 1119-2247-p6; ships with the runner's push in the Fri 20 Nov 00:10 window. Row PR-040-W1 (the owner's walk-through, guide 11-M). | 30 Dec 2026 (OPS-008): PR-040-W1 PASSED. member: exactly Today, Portfolio, Ideas, Ask; no Learn or Inbox; #/inbox/weekly opens Weekly; no operator .jsx requested, the owner's requests all five; Operator pages draw; Agents says observe; /UI_SPEC.md returns the app. The account menu and the member's analysis without agent breakdown: the browser test member_screens (a live analysis needs a model)."},
       "blocked_reason": null,
       "commits": {
         "code_and_records": "the PR-040 commit on main (base 4fd3396; code diff digest in the receipt)"
@@ -4590,7 +4527,7 @@
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/TOKEN-1.md",
       "review_receipt": null,
       "reviewed_revision": null,
-      "production_verification": {"status": "pending_observation", "evidence": "Operations on the code-server and the planning records. TOKEN-1-W1 (tokens a phase after five phases) and TOKEN-1-E1 (the status page on the owner's phone); evidence/TOKEN-1.md."},
+      "production_verification": {"status": "verified", "evidence": "Operations on the code-server and the planning records. TOKEN-1-W1 (tokens a phase after five phases) and TOKEN-1-E1 (the status page on the owner's phone); evidence/TOKEN-1.md. | 30 Dec 2026 (OPS-008): TOKEN-1-E1 PASSED. localhost:8766 answers 200 and draws at phone size with no sideways scroll, reloading every 60 s; code-server's /proxy/8766/ without a login redirects to /login. The logged-in view through the proxy was not opened."},
       "blocked_reason": null,
       "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
@@ -5518,11 +5455,7 @@
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/PR-045.md",
       "review_receipt": null,
       "reviewed_revision": null,
-      "production_verification": {
-        "status": "pending_observation",
-        "evidence": "Needs eyes. Next: the pending check PR-045-E1 (guide 11-N; evidence/PR-033.md, 'Phase 3').",
-        "deployed": "Deployed with 19611f1 (pushed by the implementing session at about 06:05 IST Sat 21 Nov 2026, inside the window, after the full suite on its code; Railway 0f16bb7f SUCCESS; /health 200 at 06:06 IST; the live portfolio.jsx carries the new cards). Watch: the owner's look at guide case 11-N on a phone (open the app twice: the service worker refreshes the screen on the second open)."
-      },
+      "production_verification": {"status": "failed", "evidence": "Needs eyes. Next: the pending check PR-045-E1 (guide 11-N; evidence/PR-033.md, 'Phase 3'). | 30 Dec 2026 (OPS-008): PR-045-E1 FAILED. the card, its reasons, the trade history, one stock's trades, 'more' and 'details' read right on a phone; the member sees only their own trades. Missed: the 28 Dec card says 'Bought nothing' on a day of two top-ups (card FIX-097).", "deployed": "Deployed with 19611f1 (pushed by the implementing session at about 06:05 IST Sat 21 Nov 2026, inside the window, after the full suite on its code; Railway 0f16bb7f SUCCESS; /health 200 at 06:06 IST; the live portfolio.jsx carries the new cards). Watch: the owner's look at guide case 11-N on a phone (open the app twice: the service worker refreshes the screen on the second open)."},
       "blocked_reason": null,
       "commits": {
         "code_and_records": "the PR-045 commit on main (base 3f97de9; code diff digest in the receipt)"
@@ -5546,11 +5479,7 @@
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/PR-046.md",
       "review_receipt": null,
       "reviewed_revision": null,
-      "production_verification": {
-        "status": "pending_observation",
-        "evidence": "Needs eyes. Next: the pending check PR-046-E1 (guide 11-O; evidence/PR-033.md, 'Phase 3').",
-        "deployed": "Deployed by the runner's push at about 00:29 IST Mon 23 Nov 2026 (Railway d611ce83, then 92433fa9 at 01:26 SUCCESS; recorded by autopilot 1123-0126-p2), and runs in aeb38b9 (1b5e318b SUCCESS, /health 200 at 01:50 IST). Committed to main on 21 Nov 2026 after 06:20 IST, outside the window. Watch: guide case 11-O on the owner's phone."
-      },
+      "production_verification": {"status": "failed", "evidence": "Needs eyes. Next: the pending check PR-046-E1 (guide 11-O; evidence/PR-033.md, 'Phase 3'). | 30 Dec 2026 (OPS-008): PR-046-E1 FAILED. 'Ask why' sends the card's question, and the orb's 'Open assistant' sends none. Missed: verdict cards are cut mid-word ('de-rating on cy…', B-407). The answer itself was not seen: the replay has no model.", "deployed": "Deployed by the runner's push at about 00:29 IST Mon 23 Nov 2026 (Railway d611ce83, then 92433fa9 at 01:26 SUCCESS; recorded by autopilot 1123-0126-p2), and runs in aeb38b9 (1b5e318b SUCCESS, /health 200 at 01:50 IST). Committed to main on 21 Nov 2026 after 06:20 IST, outside the window. Watch: guide case 11-O on the owner's phone."},
       "blocked_reason": null,
       "commits": {
         "code_and_records": "the PR-046 commit on main (base 02a342e; code diff digest in the receipt)"
@@ -5752,7 +5681,7 @@
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/PR-010-implementation.md",
       "review_receipt": null,
       "reviewed_revision": null,
-      "production_verification": {"status": "pending_observation", "evidence": "Accepted 7 Dec 2026 without a fresh-session review (light lane); committed to main, not deployed: it goes out with the next push in a job-free window. PR-010-W1 is the owner's walk-through (guide 11-R) after that deploy. Deployed with 5289edd (the runner's push at 05:58 IST Mon 7 Dec 2026; Railway 1221b2c6 SUCCESS; /health 200 at 06:08 IST; GitHub CI red (the Ideas phone test; card FIX-054), run 47722638904), recorded by autopilot 1207-0558-p9. PR-010-W1 (guide 11-R) is open from now."},
+      "production_verification": {"status": "verified", "evidence": "Accepted 7 Dec 2026 without a fresh-session review (light lane); committed to main, not deployed: it goes out with the next push in a job-free window. PR-010-W1 is the owner's walk-through (guide 11-R) after that deploy. Deployed with 5289edd (the runner's push at 05:58 IST Mon 7 Dec 2026; Railway 1221b2c6 SUCCESS; /health 200 at 06:08 IST; GitHub CI red (the Ideas phone test; card FIX-054), run 47722638904), recorded by autopilot 1207-0558-p9. PR-010-W1 (guide 11-R) is open from now. | 30 Dec 2026 (OPS-008): PR-010-W1 PASSED. member: four tabs; ideas with a price to pay and a no-buy line and no buy button; a holding shows Why, What would change our mind, What happens next; the explaining lines are there; none of the five internal words; weekly checks read 'Too few to judge'."},
       "blocked_reason": null,
       "archived_detail": "docs/planning/PI-2026-09/STATE-tasks-archive.json"
     },
@@ -8959,6 +8888,7 @@
     {"date": "2026-12-29", "event": "ATLAS-9 done (light; built by hand in a chat, merged by autopilot 1229-1621-p5, Opus 5.6): the 3D map is retired at the owner's word, the Atlas is the one map page; map and Atlas made again on main with FIX-100. Suite passed on 1e82e1b5 (12,739 and 59)."},
     {"date": "2026-12-29", "event": "PR-024's fresh review (autopilot 1229-1621-p5, Opus 5.6): main merged into story/PR-024 (ae91d96f), the code read, four leads written, no test run and no verdict; stopped at the context budget. Notes: evidence/PR-024-review.md."},
     {"date": "2026-12-30", "event": "OPS-008 phase 1 (autopilot 1230-0101-p9): six watches closed by read-only checks (five passed, PR-032-W1 failed on its Tavily line, B-406); screen replay built and walked, its rows still open; B-407, B-408. evidence/OPS-008.md."},
+    {"date": "2026-12-30", "event": "OPS-008 phase 2 (autopilot 1230-0149-p11): the last checks run on the replay; PR-040-W1, PR-010-W1, PR-020-W1, TOKEN-1-E1 passed; PR-001-E1 (B-411), PR-007-E1 and PR-045-E1 (FIX-097), PR-046-E1 (B-407) failed. PR-021's suite passed at a04edf09. evidence/OPS-008.md."},
     {"date": "2026-12-30", "event": "PR-021's fresh review (autopilot 1230-0139-p10, Opus 5.6): main merged into story/PR-021 (a04edf09), accepted there if the full suite passes; 318 filings of 10 more companies read live, none failed, profit adds up in 61 of 61 years; 10 of 10 planted faults caught; three low findings (B-409, B-410). The suite runs in the clean copy; not merged."}
   ]
 }

@@ -261,3 +261,18 @@ diff `bbf40aee`. STATE: FIX-032 `done`, production `pending_deployment`.
 
 **Next `continue`:** PR-014 step 7 from about 17:10 IST today (its own conversation), then
 PR-033.
+
+## Production: `FIX-032-W1` passed (30 Dec 2026)
+
+Autopilot 1230-0101-p9 (OPS-008). The probe was a file on the owner's laptop, so it was rewritten (`analysis_data/fix032/prod_probe.py`,
+git-ignored; counts only, no product module) and run by Claude, read-only.
+
+| Count | Value |
+| --- | --- |
+| `quarantined_not_restored`, `quarantined_restored`, `portfolio_unreadable` | 0, 0, 0 |
+| P3: enabled `watchlist` entries nobody holds or watches | 0 |
+| Enabled `held` entries nobody holds | 0 |
+| Account folders | 2, both with a `portfolio.json` (one is the guest book) |
+| Watchlist items | 27, all `autopilot` (21 at `FIX-032-P1`) |
+
+No user-added or shelf-promoted item was on any watchlist at `FIX-032-P1` or now, so none was lost without a removal.

@@ -90,3 +90,7 @@ rows keep it, so the 8-week read is unaffected.
   failed" warning.
 - `PR-027-R1`: 8 weeks of rows: flagged buys' results beside unflagged, then the owner decides on a
   rule (decision path).
+
+## Production: `PR-027-W1` passed (30 Dec 2026)
+
+Autopilot 1230-0101-p9, read-only. one holdings_together row for each review day 22, 23, 24 and 28 Dec, checks empty, 25 of 25 holdings measured, nifty_move 0.61 to 0.63; the 27 Dec scorecard shows 'Moving together' and 'Moves with the Nifty'; no 'holdings-together record failed' since 25 Dec.

@@ -66,3 +66,7 @@ Record the counts, the seconds and the cost. **`PR-044-R1`** reads the rule's an
 `config/decision_changes.yaml` now marks PR-044 on 26 Dec, the first discovery run it can act in. Test
 `test_the_second_search_split_is_marked_from_its_first_saturday`, seen failing first. A data row: no screen code changed, so
 `ui:screens` was not run. Sonnet 5.6, light; the Opus check is named in the PAPER-3 receipt.
+
+## Production: `PR-044-W1` passed (30 Dec 2026)
+
+Autopilot 1230-0101-p9, read-only. 25 dives, 13 control and 12 reading; the 12 read rows are exactly the non-control dives (arm rule recounted); 33 items, all strong-dated, 0 to 25 days old; exa:failed 0 of 12; no UnicodeEncodeError; 12 second_search calls, all ok; 101.7 s, USD 0.089.

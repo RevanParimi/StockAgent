@@ -380,3 +380,23 @@ in the script test; the dates say "in the code". Not fixed, recorded here:
   forecasts' confidence, which SWITCH reads. The size is inferred, not measured.
 - The default lens and the no-label path were not benched (all 20 had a lens file; 4 of 53 general-path dives did not).
 - The Tavily page cache is keyed by query text and month, so a general-path stock is fetched once more this month. Serper is unchanged.
+
+## Production: `PR-032-W1` (30 Dec 2026)
+
+Autopilot 1230-0101-p9, read-only. Deploy that carries `22de4783`: 02:03 IST, 25 Dec (`faf433b`).
+
+- **Passed:** the 26 Dec run's 17 general-path dives each have a lens file's id or `default` in `section_provenance`; the run log says
+  `general-path dives 17: lens 17, default 0, no label 0; lenses.enabled on`; none of the kept engine's 70 queries says "generic"; no
+  `lens files NOT loaded`.
+- **Missed:** December's Tavily use is 424 of 500 on 29 Dec (the pass line was under 400). The daily rate did not rise with the lenses
+  (BACKLOG B-406). So the watch is recorded as failed on this line alone.
+- **(3), the two buy inputs the bench did not measure** (general-path rows of `verdict_shadow.jsonl`; different days and stocks, so no
+  controlled comparison):
+
+| | 11 to 24 Dec (before) | 25 to 29 Dec (after) |
+| --- | --- | --- |
+| Rows, stocks | 273, 58 | 101, 49 |
+| Model's score less the composite, mean | -0.0086 | -0.0044 |
+| Same, mean size | 0.0094 | 0.0063 |
+| Model says BUY | 168 (61.5%) | 72 (71.3%) |
+| Composite says BUY | 256 (93.8%) | 94 (93.1%) |

@@ -832,3 +832,15 @@ the same name. Two kinds slip through, as they did before it. **(a) The days tou
 **B-405 · low · records · 30 Dec 2026 (closing HARNESS-12):** STATE.json's `history` still holds 303 of 590 entries older than 14 days (back to 26 Nov), against AGENTS.md "continue" step 5. Every read by a tool is small, so nothing goes wrong today.
 **Fix:** move them word for word to `STATE-history-archive.json`, after checking nothing reads them there.
 **Trigger:** the next documents clean-up, or STATE.json over a size some tool refuses.
+
+**B-406 · low · operations · 30 Dec 2026 (PR-032-W1's read): December's Tavily use passed 400 of its 500 pages.** 424 on 29 Dec (355 on 24 Dec, before the lenses
+went on; 406 after the 26 Dec discovery run). The lenses did not change the rate (about 15 pages a day before, about 14 after), and December will end under 500.
+January starts at 0: at that rate it ends near 460. **Do:** nothing unless January passes 400 before the 27th; then see which callers take the pages.
+
+**B-407 · low · light · 30 Dec 2026 (OPS-008, seen on the live code with production's data): the market line on Today is cut mid-word.** "…EBITDA margin expanding
+from ~12.7% t": `services/api/routes/ui_data.py` takes `investment_thesis[:160]` with no "…" (the market line and "Market pulse", member and owner).
+**Do:** cut at a word and end with "…", as the trade reasons do.
+
+**B-408 · low · light · 30 Dec 2026 (OPS-008): a member's Today speaks of "agents".** "Affects: Multiple agents" under each market driver (`ui_data.py`, the
+fixed `impact`), "9 agents online · live", "What your agents are flagging"; the member sees no agents anywhere else (PR-010, PR-040).
+**Do:** take the "Affects" line out where it names no sector, and the two lines, for members.

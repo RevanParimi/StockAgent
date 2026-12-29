@@ -153,6 +153,16 @@ search_shadow:
   model: ""                      # "" = llm.model_bulk; it only runs the search
   page_timeout_seconds: 12       # each result's page, read for its date
 
+# PR-021: a company's reported figures, each kept with the day it became public
+# (services/data/financials). After each unified analysis returns, a thread
+# reads the company's results filings at NSE that the store lacks (Yahoo for
+# periods NSE does not have) and writes the multi-year block they would have
+# given to data/logs/reported_financials.jsonl. The analysis reads nothing from it.
+reported_financials:
+  enabled: true                  # false is the rollback
+  data_dir: "data/financials"
+  max_documents_per_run: 40      # a company's first fill is about 35 filings
+
 scheduler:
   enabled: false                 # master switch (true in Railway prod via env)
   cron: "30 8 * * 1-5"           # weekdays 8:30am IST

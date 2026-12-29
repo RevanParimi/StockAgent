@@ -67,6 +67,7 @@ FIELDS = ("sales", "operating_profit", "net_profit", "cash_from_operations",
 INDAS, NONINDAS, BANK, NBFC, LIFE, GENERAL = (
     "INDAS", "NONINDAS", "BANKING", "NBFC_INDAS", "LI", "GI")
 _FORMAT = re.compile(r"^(?:INTEGRATED_FILING_)?(NBFC_INDAS|NONINDAS|INDAS|BANKING|LI|GI)_\d")
+UNKNOWN_FORMAT = "not a results format this reads"
 _STAMPS = ("%d-%b-%Y %H:%M:%S", "%d-%b-%Y %H:%M")
 _DTD = re.compile(r"<!\s*(?:DOCTYPE|ENTITY)", re.I)
 
@@ -345,7 +346,7 @@ def parse_filing(text: str | None, listing: Listing) -> Filing:
     ETERNAL), and NSE's list for the company is what names it."""
     match = _FORMAT.match(listing.document)
     if match is None:
-        return Filing(refused="not a results format this reads")
+        return Filing(refused=UNKNOWN_FORMAT)
     if not text or not text.strip():
         return Filing(refused="an empty document")
     if _DTD.search(text):       # no entity is ever expanded, as in core/events/disclosures.py

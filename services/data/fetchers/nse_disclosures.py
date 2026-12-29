@@ -9,6 +9,8 @@ NSE's public disclosure endpoints, as raw rows, for the company-event feed
 | Promoter encumbrance events (SAST Reg 31) | `corporate-pledgedata-sast3132` | event: creation, release or invocation, shares, %, `broadcastdate` |
 | Promoter pledge, latest quarter | `corporate-pledgedata` | company: promoter shares pledged as % of the promoter holding (`percPromoterShares`) |
 | Shareholding pattern | `corporate-share-holdings-master` | quarter: promoter % (`pr_and_prgrp`), `broadcastDate`, `xbrl` (the full pattern) |
+| Results to the Dec 2024 quarter | `corporates-financial-results` | document and period: `fromDate`, `toDate`, `consolidated`, `exchdisstime`, `xbrl` |
+| Results from the Mar 2025 quarter | `integrated-filing-results` | document: `qe_Date`, `consolidated`, `creation_Date`, `xbrl` |
 
 Field names were recorded from NSE's live responses on 23 Oct 2026. NSE's
 older insider endpoint, `corporates-pit`, has had no rows since late April
@@ -101,6 +103,21 @@ def pledge_snapshot(nse, symbol: str) -> tuple[list[dict], str | None]:
     return _get(nse, "corporate-pledgedata", {"index": "equities", "symbol": symbol})
 
 
+def results_filings(nse, symbol: str, period: str) -> tuple[list[dict], str | None]:
+    """Every results filing NSE lists for `symbol` up to the December 2024
+    quarter; `period` is "Quarterly" or "Annual" (services/data/financials)."""
+    return _get(nse, "corporates-financial-results",
+                {"index": "equities", "symbol": symbol, "period": period})
+
+
+def integrated_results(nse, symbol: str) -> tuple[list[dict], str | None]:
+    """The same from the March 2025 quarter on: one page holds 100, and a
+    company files about 8 a year."""
+    return _get(nse, "integrated-filing-results",
+                {"index": "equities", "symbol": symbol, "type": "Integrated Filing- Financials",
+                 "page": 1, "size": 100})
+
+
 def document_error_kind(error) -> str:
     """The kind a `fetch_document` error starts with: refused, too large or
     request failed; "other" for any other text."""
@@ -120,8 +137,9 @@ def _where(url: str) -> str:
     return f"{file[:80]} on {parts.scheme[:10]}://{host[:80]}"
 
 
-def fetch_document(nse, url) -> tuple[str | None, str | None]:
-    """An XBRL document from NSE's archive, as text. Any other host is refused."""
+def fetch_document(nse, url, max_bytes: int = _MAX_DOCUMENT_BYTES) -> tuple[str | None, str | None]:
+    """An XBRL document from NSE's archive, as text. Any other host is refused,
+    and so is a document over `max_bytes`."""
     if not isinstance(url, str):
         return None, f"{REFUSED}: no document address ({type(url).__name__})"
     if not url.startswith(_ARCHIVES):
@@ -129,7 +147,7 @@ def fetch_document(nse, url) -> tuple[str | None, str | None]:
     try:
         resp = nse._req(url)
         body = resp.content
-        if len(body) > _MAX_DOCUMENT_BYTES:
+        if len(body) > max_bytes:
             return None, f"{TOO_LARGE}: {_where(url)}, {len(body)} bytes"[:200]
         return body.decode("utf-8", errors="replace"), None
     except Exception as exc:

@@ -760,6 +760,7 @@ class BaseSectorOrchestrator(ABC):
             self._last_analyst_failure = getattr(analyst, "_last_failure", None)
         self._record_data_health(query, bundle, outputs, run_id)
         self._shadow_company_search(query, bundle, outputs, run_id)
+        self._shadow_reported_financials(query, bundle, outputs, run_id)
         if outputs:
             # AUD-087: one LLM call produced all outputs — stamp totals on one
             # output so sum_run_usage() over the dict counts them exactly once.
@@ -811,6 +812,39 @@ class BaseSectorOrchestrator(ABC):
             )
         except Exception as exc:
             logger.warning("[%s] search shadow not queued (non-fatal): %s",
+                           self.SECTOR_NAME, exc, exc_info=True)
+
+    def _shadow_reported_financials(
+        self,
+        query: StockQuery,
+        bundle,
+        outputs: dict[str, AgentOutput],
+        run_id: str,
+    ) -> None:
+        """
+        PR-021: queue the company's reported financials (its dated store filled
+        from NSE's filings, and the block that would have given) beside the
+        fundamentals text this analysis read. As with the search shadow: after
+        the analyst, for an analysis that scored something, not in the guest
+        lane, and read by nothing.
+
+        Never raises, and never changes the run's outcome.
+        """
+        from services.data.stores import guest_lane
+        if scored_nothing(outputs) or guest_lane.active():
+            return
+        try:
+            from services.data.financials.shadow import submit_shadow
+
+            submit_shadow(
+                run_id=run_id,
+                ticker=query.ticker,
+                sector=self.SECTOR_NAME,
+                fundamentals_text=(getattr(bundle, "sections", None) or {}).get("fundamentals"),
+                fundamentals_status=(getattr(bundle, "section_status", None) or {}).get("fundamentals"),
+            )
+        except Exception as exc:
+            logger.warning("[%s] reported financials not queued (non-fatal): %s",
                            self.SECTOR_NAME, exc, exc_info=True)
 
     def _record_data_health(

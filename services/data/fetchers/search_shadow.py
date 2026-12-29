@@ -570,9 +570,10 @@ class _Worker:
     whose queued jobs the interpreter waits for at exit, a redeploy never
     waits on the shadow: a row still queued then is lost, and nothing else."""
 
-    def __init__(self, maxsize: int = QUEUE_MAX) -> None:
+    def __init__(self, maxsize: int = QUEUE_MAX, name: str = "search-shadow") -> None:
+        self._name = name
         self._queue: queue.Queue = queue.Queue(maxsize=maxsize)
-        threading.Thread(target=self._loop, name="search-shadow", daemon=True).start()
+        threading.Thread(target=self._loop, name=name, daemon=True).start()
 
     def submit(self, fn: Callable[..., None], *args: Any) -> None:
         self._queue.put_nowait((fn, args))   # queue.Full when the queue is full
@@ -583,7 +584,7 @@ class _Worker:
             try:
                 fn(*args)
             except Exception as exc:  # _job already never raises; this keeps the thread alive
-                logger.warning("[search_shadow] job failed: %s", exc)
+                logger.warning("[%s] job failed: %s", self._name, exc)
 
 
 _worker: _Worker | None = None

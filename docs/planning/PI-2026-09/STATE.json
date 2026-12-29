@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "PR-021",
-  "next_task": "PR-021",
-  "next_phase": "PR-021 (decision path, Opus) goes first: its suite on 0088df03 FAILED 30 Dec 03:09, one test (tests/unit/test_ui_no_invented_figures_pr001.py, a browser test, subtest 'PR-001 screens'); evidence/PR-021-resume.md has the steps: fix on story/PR-021 with its test, new suite run; merged before the 09:05 push window if it can be, live before Sat 2 Jan 12:30. The same pass closes OPS-008 (evidence/OPS-008-resume.md). Until then EXAM-1 (light; its proof runs never beside a suite; 135 changes keyed, 8 left, unread; bank faults listed: evidence/EXAM-1-resume.md). Then EXAM-2, FIX-097 to 099, DATA-4. PAPER-3: look 30 Dec 07:30.",
+  "active_task": "EXAM-1",
+  "next_task": "EXAM-1",
+  "next_phase": "EXAM-1 (light; its proof runs never beside a suite; 135 changes keyed, 8 left, unread: evidence/EXAM-1-resume.md) while PR-021's suite runs on 35491096 (since 04:00, look at 05:45). When it ends PR-021 goes first, on Opus (evidence/PR-021-resume.md): merge before the 09:05 push window if it can be, live before Sat 2 Jan 12:30; the same pass closes OPS-008 and FIX-102 (the browser tests' early reads, on the same branch). Then EXAM-2, FIX-097 to 099, DATA-4. PAPER-3: look 30 Dec 07:30.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-089-W1", "story": "FIX-089", "due_ist": "after the deploy carrying 50a79a05; first look Sun 10 Jan 2027, deadline Sun 31 Jan 2027", "status": "pending", "check": "Read-only, after the deploy: the first Sunday scorecard row after a week with a Friday sale or valuation carries booked_late, and its \"You vs the Nifty\" week reads \"since\" the previous Thursday. No Friday sale or valuation in any week by the deadline: close on the tests. Fail: a FIX card.", "trigger": "The first continue after the scorecard of Sun 10 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-089.md (Production verification) and STATE/HANDOFF"},
@@ -2359,7 +2359,7 @@
       "priority": "P1",
       "scope": "planned",
       "status": "in_progress",
-      "waits_for_run": {"done_file": "/home/coder/project/autopilot/runs/suite/0088df03ffcf346e8e49a5a20c3e991a86e0c613.done", "look_at": "2026-12-30 04:18"},
+      "waits_for_run": {"done_file": "/home/coder/project/autopilot/runs/suite/354910960a96720e1c4b353559b86ee9b4bb28c4.done", "look_at": "2026-12-30 05:45"},
       "origin": "The owner's inbox, 28 Dec 2026 (autopilot 1228-1830-p1).",
       "depends_on": [],
       "review_lane": "light: checks and records",
@@ -7318,6 +7318,31 @@
       "blocked_reason": null
     },
     {
+      "id": "FIX-102",
+      "title": "A browser case failed a full suite on code that had just passed",
+      "story": "docs/planning/PI-2026-09/stories/FIX-102.md",
+      "sprint": "routed",
+      "points": 1,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "in_progress",
+      "waits_for_run": {
+        "done_file": "/home/coder/project/autopilot/runs/suite/354910960a96720e1c4b353559b86ee9b4bb28c4.done",
+        "look_at": "2026-12-30 05:45"
+      },
+      "origin": "PR-021's full suite on 0088df03 failed on one browser case, 30 Dec 2026 03:09 IST (autopilot 1230-0311-p19).",
+      "depends_on": [],
+      "review_lane": "light: tests only",
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-102.md",
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
       "id": "DATA-1",
       "title": "A copy off the disk, and the disk tracked per store",
       "story": "docs/planning/PI-2026-09/stories/DATA-1.md",
@@ -7483,7 +7508,7 @@
       "scope": "planned",
       "scope_note": "Promoted, store, dated reader and shadow block only; the analysis does not read the block. The 100 graded ideas and any switch-on stay the condition for that step. 25 Dec 2026, about 12:00 IST, the owner in a manual chat: 'If i was the one told to pause, check if they can be used now as we are out of tasks for account a', 'do not ask me to review ... you need to review'. Before: Paused until its start condition is met and the owner promotes it (edge roadmap, stage 3). Starts when: 100 ideas graded at 30 sessions (PR-017) and PR-014-R1 read.",
       "status": "review_required",
-      "waits_for_run": {"done_file": "/home/coder/project/autopilot/runs/suite/0088df03ffcf346e8e49a5a20c3e991a86e0c613.done", "look_at": "2026-12-30 04:18"},
+      "waits_for_run": {"done_file": "/home/coder/project/autopilot/runs/suite/354910960a96720e1c4b353559b86ee9b4bb28c4.done", "look_at": "2026-12-30 05:45"},
       "origin": "owner decision 2026-11-15 (session stockagent-main-c5 [7eec65]): every gap on the edge roadmap becomes a card (docs/planning/PI-2026-09/EDGE-ROADMAP.md)",
       "depends_on": [],
       "review_lane": "decision path: fresh-session review (AGENTS.md step 4)",
@@ -7877,6 +7902,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-30", "event": "FIX-102 built (autopilot 1230-0311-p19, Opus 5.6): PR-021's suite on 0088df03 had failed on 1 of 71 browser cases; with every answer 1.5 s late 5 cases fail, each read after a fixed pause. The app's two browser files now wait for the answers, and a failed file names its case (35491096 on story/PR-021, tests only). The full suite runs there since 04:00."},
     {"date": "2026-12-30", "event": "PAPER-6 done (autopilot 1230-0058-p8, Sonnet 5.6): section 2.4 of the draft has three sentences on machine-checked proof (Rattle, reference 35), its README and threat model opened first. Words under paper/ only."},
     {"date": "2026-12-30", "event": "HARNESS-12 done (autopilot 1230-0054-p7, Sonnet 5.6, records only): 6 nights, 9,688 turns and 1,047 decisions, 0 differences. Inbox: EXAM-1 and EXAM-2 filed, after PAPER-3; OPS-008 moved up behind PAPER-6 (its checks end 31 Dec)."},
     {"date": "2026-12-30", "event": "PR-021, seventh session (autopilot 1230-0020-p6, Opus 5.6): built, review required (95edfead). Its own 121 tests, 795 neighbouring ones, the guards and the proof pass; the map and the Atlas made again; the renamed-company tests now read the shipped names (they could not pass before). The full suite was started in the clean copy at 00:52; the fresh review comes once it passes."},

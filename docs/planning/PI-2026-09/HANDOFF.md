@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-30 (0727be08 with PR-024 pushed 00:46; PR-021's last suite runs on 0088df03; next EXAM-1)
+# Current handoff - 2026-12-30 (0727be08 with PR-024 pushed 00:46; PR-021's last suite runs on 35491096, with FIX-102; next EXAM-1)
 
 ## Now
 
@@ -13,8 +13,9 @@
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
 - **[PAPER-5](evidence/PAPER-5.md) accepted** (29 Dec; light): the second scorer is `tencent/hy4.1-flash`; amendment 3 section 2b
   is filled. You file it when planting ends and the key's hash is in it (PAPER-3). [PAPER-6](evidence/PAPER-6.md) done 30 Dec (Rattle in 2.4).
-- **[PR-021](evidence/PR-021-review.md): fresh review done; its suite on `0088df03` failed** (03:09: one browser test, `no_invented_figures`; it
-  passed at `a04edf09`, then main moved). Next: [resume](evidence/PR-021-resume.md); live before Sat 2 Jan 12:30. ([HARNESS-12](evidence/HARNESS-12.md) done, 0
+- **[PR-021](evidence/PR-021-review.md): accepted; its suite runs on `35491096`** since 04:00, 30 Dec (look at 05:45). On `0088df03` one browser
+  case failed, read too early: [FIX-102](evidence/FIX-102.md), tests only, on the same branch. Next: [resume](evidence/PR-021-resume.md); live before Sat 2 Jan 12:30.
+  ([HARNESS-12](evidence/HARNESS-12.md) done, 0
   differences.) `pytest` here exits 1 with all passed: a local file ([076](evidence/FIX-076.md), "Session 6"). Money fixes 075 to
   095 are live: entries in the archive.
 - **[OPS-008](stories/OPS-008.md): every eyes check run** ([receipt](evidence/OPS-008.md)). Passed: `FIX-032-W1`, `PR-010`, `020`,

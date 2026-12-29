@@ -71,3 +71,8 @@ None critical, high or medium: nothing reads the block or the store, so none can
 2. Merge `--no-ff`. In `config/milestones.yaml` set `PR-021-W1`'s `since` to the day of the deploy, if it is not 30 Dec.
 3. Status `done`, `production_verification` pending on `PR-021-W1`; delete `PR-021-resume.md`; `archive_done_tasks.py`; HANDOFF's entry to the archive.
 4. Live before the discovery run of Sat 2 Jan 2027, 12:30, for the watch's first look on 17 Jan (two Saturdays); else move its dates.
+
+## After the failed suite (autopilot 1230-0311-p19, 30 Dec 2026)
+
+The suite on `0088df03` failed on one browser case, a read before its answer (inferred: [FIX-102](FIX-102.md)). FIX-102, tests only, is on this branch as
+`35491096`; the story's own diff is unchanged, so the review holds. At the merge read `35491096` for `0088df03`.

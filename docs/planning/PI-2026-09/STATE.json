@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "PAPER-6",
-  "next_task": "PAPER-6",
-  "next_phase": "PAPER-6 (light). PR-021 (story/PR-021, 95edfead) goes first once its suite ends: fresh review on Opus, after `autopilot.sh suite result 95edfead` exits 0. Then OPS-008 (three checks end 31 Dec; with it the watches of 3 and 4 Jan), EXAM-1, EXAM-2, FIX-097 to 099, DATA-4. See PR-024 live and CI green (0727be08). PAPER-3: look 30 Dec 07:30.",
+  "active_task": "OPS-008",
+  "next_task": "OPS-008",
+  "next_phase": "OPS-008 (light; three checks end 31 Dec; with it the watches of 3 and 4 Jan). PR-021 (story/PR-021, 95edfead) goes first once its suite ends: fresh review on Opus, after `autopilot.sh suite result 95edfead` exits 0. Then EXAM-1, EXAM-2, FIX-097 to 099, DATA-4. See PR-024 live and CI green (0727be08): not finished at 30 Dec 00:59. PAPER-3: look 30 Dec 07:30.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-089-W1", "story": "FIX-089", "due_ist": "after the deploy carrying 50a79a05; first look Sun 10 Jan 2027, deadline Sun 31 Jan 2027", "status": "pending", "check": "Read-only, after the deploy: the first Sunday scorecard row after a week with a Friday sale or valuation carries booked_late, and its \"You vs the Nifty\" week reads \"since\" the previous Thursday. No Friday sale or valuation in any week by the deadline: close on the tests. Fail: a FIX card.", "trigger": "The first continue after the scorecard of Sun 10 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-089.md (Production verification) and STATE/HANDOFF"},
@@ -2429,11 +2429,11 @@
       "points": 1,
       "priority": "P2",
       "scope": "planned",
-      "status": "todo",
+      "status": "done",
       "origin": "The owner's inbox, 29 Dec 2026 (autopilot 1229-1255-p1).",
       "depends_on": [],
       "review_lane": "light: words under paper/ (no code, not in the experiment)",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/PAPER-6.md",
       "review_receipt": null,
       "reviewed_revision": null,
       "production_verification": {
@@ -7983,6 +7983,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-30", "event": "PAPER-6 done (autopilot 1230-0058-p8, Sonnet 5.6): section 2.4 of the draft has three sentences on machine-checked proof (Rattle, reference 35), its README and threat model opened first. Words under paper/ only."},
     {"date": "2026-12-30", "event": "HARNESS-12 done (autopilot 1230-0054-p7, Sonnet 5.6, records only): 6 nights, 9,688 turns and 1,047 decisions, 0 differences. Inbox: EXAM-1 and EXAM-2 filed, after PAPER-3; OPS-008 moved up behind PAPER-6 (its checks end 31 Dec)."},
     {"date": "2026-12-30", "event": "PR-021, seventh session (autopilot 1230-0020-p6, Opus 5.6): built, review required (95edfead). Its own 121 tests, 795 neighbouring ones, the guards and the proof pass; the map and the Atlas made again; the renamed-company tests now read the shipped names (they could not pass before). The full suite was started in the clean copy at 00:52; the fresh review comes once it passes."},
     {"date": "2026-12-30", "event": "PR-021, sixth session (autopilot 1230-0015-p5, Opus 5.6): the whole diff read again, no fault found; the documents, the map's curated parts and the watch PR-021-W1 written (e57d548e); no test, map build or suite run (the runner's push test held the box); handed over at the context budget."},

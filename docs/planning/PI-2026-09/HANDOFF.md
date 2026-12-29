@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-30 (0727be08 with PR-024 pushed 00:46; PR-021 waits for its fresh review; HARNESS-12 done; next PAPER-6)
+# Current handoff - 2026-12-30 (0727be08 with PR-024 pushed 00:46; PR-021 waits for its fresh review; PAPER-6 done; next OPS-008)
 
 ## Now
 
@@ -12,13 +12,13 @@
   proposal and the monthly forecast scorecard are off (`rl.learning_diagnostics_enabled: false`); the 1st's mail is the money
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
 - **[PAPER-5](evidence/PAPER-5.md) accepted** (29 Dec; light): the second scorer is `tencent/hy4.1-flash`; amendment 3 section 2b
-  is filled. You file it when planting ends and the key's hash is in it (PAPER-3). Also [PAPER-6](stories/PAPER-6.md), B-399.
-- **PR-024 done** (decision path, shadow only; [review](evidence/PR-024-review.md)): pushed in `0727be08`, 30 Dec 00:46; at 00:53 its deploy waited for CI.
+  is filled. You file it when planting ends and the key's hash is in it (PAPER-3). [PAPER-6](evidence/PAPER-6.md) done 30 Dec (Rattle in 2.4).
+- **PR-024 done** (decision path, shadow only; [review](evidence/PR-024-review.md)): pushed in `0727be08`, 30 Dec 00:46; at 00:59 CI was still running and the deploy waited for it.
   See it live and CI green before Sat 2 Jan 12:30. Watch `PR-024-W1` (3 Jan).
-- **Next: PAPER-6** ([HARNESS-12](evidence/HARNESS-12.md) done 30 Dec, 0 differences). **[PR-021](evidence/PR-021-implementation.md) waits for its fresh review** (`story/PR-021`, `95edfead`): first
+- **Next: OPS-008** ([HARNESS-12](evidence/HARNESS-12.md) done 30 Dec, 0 differences). **[PR-021](evidence/PR-021-implementation.md) waits for its fresh review** (`story/PR-021`, `95edfead`): first
   `autopilot.sh suite result 95edfead` must exit 0 (started 00:52). No page build beside a suite (B-379). `pytest` here exits 1
   with all passed: a local file ([076](evidence/FIX-076.md), "Session 6"). Money fixes 075 to 095 are live: entries in the archive.
-- **Then OPS-008, [EXAM-1](stories/EXAM-1.md), [EXAM-2](stories/EXAM-2.md)** (your inbox), ahead of FIX-097: `FIX-032-W1`, `PR-001-E1`, `PR-007-E1` end **31 Dec**. Read with it the watches that end
+- **With [OPS-008](stories/OPS-008.md); then [EXAM-1](stories/EXAM-1.md), [EXAM-2](stories/EXAM-2.md)** (your inbox), ahead of FIX-097: `FIX-032-W1`, `PR-001-E1`, `PR-007-E1` end **31 Dec**. Read with it the watches that end
   3 Jan (`PR-032-W1`) and 4 Jan (`PR-020-W1`, `027`, `028`, `044`).
 - **Evening triage, 29 Dec** (2 causes, no P0, both marked): `2e45d945`, `9a083d05`, thesis reviews cut at 300 tokens
   (2 of 21 calls that day, 6 of 20 the day before) ─► [FIX-099](stories/FIX-099.md). 28 Dec's 11 causes: entry in the archive.

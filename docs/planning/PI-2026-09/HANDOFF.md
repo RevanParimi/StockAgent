@@ -21,10 +21,8 @@
   by the [receipt](evidence/PR-024-review.md), "At the merge"; live before Sat 2 Jan 12:30. Then [PR-021](evidence/PR-021-implementation.md) (`story/PR-021`, `44047a6c`: the filing
   parser, **tests never run**; [resume](evidence/PR-021-resume.md)). No page build beside a suite (B-379). `pytest` here exits 1
   with all passed: a local file ([076](evidence/FIX-076.md), "Session 6"). Money fixes 075 to 095 are live: entries in the archive.
-- **Evening triage, 28 Dec** (11 causes, no P0, all marked): thesis reviews cut at 300 tokens, 6 of 20 today (`9827eef0`, `05a84e3d`,
-  `71f16b9d`, `838c8207`, `c0de7a2d`, `e8b210e1`, `f80ca411`, `2da931d9`) ─► [FIX-099](stories/FIX-099.md); pledge table alert
-  (`d1211f56`) ─► FIX-093 (the screen of 26 Dec was written before its deploy; `FIX-093-W1` reads 2 Jan); noise: the Sunday watch
-  report (`f150a79d`) and sign-in a's 7-day notice (`68cfb852`, under Waits for you).
+- **Evening triage, 29 Dec** (2 causes, no P0, both marked): `2e45d945`, `9a083d05`, thesis reviews cut at 300 tokens
+  (2 of 21 calls that day, 6 of 20 the day before) ─► [FIX-099](stories/FIX-099.md). 28 Dec's 11 causes: entry in the archive.
 - **Your inbox, 28 Dec:** [FIX-097](stories/FIX-097.md) (the reasons users read), [FIX-098](stories/FIX-098.md) (three buy facts),
   [OPS-008](stories/OPS-008.md) (the eyes checks are Claude's; three due 31 Dec), [PAPER-5](stories/PAPER-5.md) (the blind scorer).
 - **PR-025 step 1 is in** (light; `8ae47ad9`; [receipt](evidence/PR-025-implementation.md)): for 14 days discovery asks up to 20

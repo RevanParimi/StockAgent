@@ -7,6 +7,13 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved from "Now", 29 Dec 2026 (evening triage): the evening triage of 28 Dec
+
+- **Evening triage, 28 Dec** (11 causes, no P0, all marked): thesis reviews cut at 300 tokens, 6 of 20 today (`9827eef0`, `05a84e3d`,
+  `71f16b9d`, `838c8207`, `c0de7a2d`, `e8b210e1`, `f80ca411`, `2da931d9`) ─► [FIX-099](stories/FIX-099.md); pledge table alert
+  (`d1211f56`) ─► FIX-093 (the screen of 26 Dec was written before its deploy; `FIX-093-W1` reads 2 Jan); noise: the Sunday watch
+  report (`f150a79d`) and sign-in a's 7-day notice (`68cfb852`, under Waits for you).
+
 ## Moved from "Now", 29 Dec 2026 (autopilot 1229-1340-p4, FIX-100 accepted)
 
 - **CI is red on `32636aa`** (read 29 Dec; a documents-only push, deploy skipped as it should be; the same code was green on

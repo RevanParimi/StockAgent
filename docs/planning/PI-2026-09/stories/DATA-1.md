@@ -9,9 +9,15 @@ Priority: **P1** · Scope: **planned** · Estimate: **3 points** (provisional) �
 
 ## What to build
 
-1. **Needs the owner's yes:** a private Railway bucket for the encrypted nightly copy. The code is there (`services/data/offsite.py`); its
-   key goes in Railway's variables and is also kept outside Railway, or the copy cannot be opened when it is needed.
-2. A recorded `fetch` drill from the bucket. Only after it passes: 3 local copies in place of 7 (`BACKUP_KEEP`); the bucket keeps 30.
+1. **Done 29 Dec 2026** (the owner's yes that evening): a private Railway bucket, `stockagent-backups`, in the US East region (the volume is
+   in the West). The real code was tried against it with made-up files: encrypt, upload, list, delete the oldest, download, decrypt; a 60 MB
+   file came back identical. The `BACKUP_*` variables are set without a deploy, so they work from the next one. The key is also in
+   `~/.stockagent_backup_key` on the box; the owner keeps a third copy in a password manager. Never print it.
+   `BACKUP_S3_REGION` must be `auto`: the bucket's own reference gives `iad`, which was not tried.
+2. A recorded `fetch` drill from the bucket on a real copy. Only after it passes: 3 local copies in place of 7 (`BACKUP_KEEP`).
+   **Which copies stay in the bucket:** the last 7 nights, one a week for 4 weeks, one a month for 12 months: 23 in all, never 365. Each copy
+   is whole, so one is enough to restore. Today `prune_remote` keeps the newest 30. The rota needs a small change there, with a test that
+   walks through 400 nights. Size after a year at today's growth: about 7 GB, against 13 for 30 nights and 88 for every night (estimates).
 3. A nightly row per store: size, files, rows. The 06:30 check adds the month's growth and the day the disk reaches 500 MB free, and warns
    60 days ahead. This closes B-198's question and gives B-92 its brake: the console archive stops, with one marker line, under 300 MB free.
 
@@ -19,4 +25,4 @@ Priority: **P1** · Scope: **planned** · Estimate: **3 points** (provisional) �
 
 - The drill restores the newest copy from the bucket with every database readable. Until then nothing local is removed.
 - A test volume that fills at a known pace gives the right date; a store that doubles in a day is named.
-- Parts 2 (the 3 copies) waits for part 1. Part 3 does not, and may go first.
+- Part 2's drill waits for the first real copy in the bucket. Part 3 does not, and may go first.

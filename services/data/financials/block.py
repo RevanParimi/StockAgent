@@ -44,15 +44,16 @@ def _table(kind: str, periods: list[dict], fields: list[str]) -> list[str]:
     return lines
 
 
-def _missing(periods: list[dict], fields: list[str]) -> Iterable[str]:
-    for name in fields:
-        reasons: dict[str, list[str]] = {}
-        for period in periods:
-            if name in period["missing"]:
-                reasons.setdefault(period["missing"][name], []).append(period["end"])
-        for reason, ends in reasons.items():
-            which = "every one" if len(ends) == len(periods) else ", ".join(ends)
-            yield f"- {_LABELS[name]}, {which}: {reason}"
+def _missing(tables: dict[str, tuple[list[dict], list[str]]]) -> Iterable[str]:
+    """One line a reason: the figures it holds for and in which table. The '-'
+    in the table says which periods; the store keeps the reason of each."""
+    reasons: dict[str, dict[str, list[str]]] = {}
+    for table, (periods, fields) in tables.items():
+        for name in fields:
+            for reason in dict.fromkeys(p["missing"][name] for p in periods if name in p["missing"]):
+                reasons.setdefault(reason, {}).setdefault(table, []).append(_LABELS[name])
+    for reason, held in reasons.items():
+        yield "- " + "; ".join(f"{table}: {', '.join(names)}" for table, names in held.items()) + f" ({reason})"
 
 
 def _restated(periods: list[dict]) -> Iterable[str]:
@@ -97,9 +98,8 @@ def render(symbol: str, answer: dict) -> str:
               if (ratio := cash_over_profit(answer["years"], n)) is not None]
     if ratios:
         lines.append("Cash from operations over net profit: " + ", ".join(ratios))
-    missing = [*(f"{line} (years)" for line in _missing(years, fields)),
-               *(f"{line} (quarters)" for line in _missing(quarters, of_quarters))]
-    for title, found in (("Not given", missing), ("Restated", list(_restated([*years, *quarters])))):
+    missing = _missing({"years": (years, fields), "quarters": (quarters, of_quarters)})
+    for title, found in (("Not given", list(missing)), ("Restated", list(_restated([*years, *quarters])))):
         if found:
             lines += [f"{title}:", *found]
     return "\n".join(lines)

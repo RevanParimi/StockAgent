@@ -353,7 +353,7 @@ def parse_filing(text: str | None, listing: Listing) -> Filing:
         return Filing(refused="the document declares a DTD or an entity")
     try:
         facts, sheet_day = _read(text)
-    except (ET.ParseError, ValueError) as exc:
+    except (ET.ParseError, ValueError, LookupError) as exc:     # LookupError: an encoding nobody knows
         logger.warning("[financials] %s is not readable XML: %s", listing.document, exc)
         return Filing(refused="not readable XML")
     if not facts[_QUARTER_COLUMN] and not facts[_TO_DATE_COLUMN]:

@@ -375,6 +375,16 @@ def _no_industry_lenses(monkeypatch):
     monkeypatch.setattr(_lenses, "lenses_enabled", lambda: False)
 
 
+@pytest.fixture(autouse=True)
+def _no_reported_financials(monkeypatch):
+    """PR-021: after an analysis a thread reads the company's filings at NSE.
+    The suite runs with it off unless a test switches it on itself, as
+    test_reported_financials_shadow_pr021.py does; the shipped value is pinned
+    there from the config file."""
+    from core.config import settings as _settings
+    monkeypatch.setattr(_settings, "REPORTED_FINANCIALS_ENABLED", False)
+
+
 @pytest.fixture
 def api_worker_app(monkeypatch):
     """services.api.server's app, whose lifespan starts as an API-only worker.

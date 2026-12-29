@@ -223,3 +223,9 @@ def test_what_is_no_filing_is_refused_with_a_reason(text, why):
 def test_an_unknown_format_is_refused():
     listing = replace(listed(POLYCAB_SEP26), document="GOVERNANCE_1_2_WEB.xml")
     assert "format" in read(POLYCAB_SEP26, listing=listing).refused
+
+
+def test_a_document_in_an_encoding_nobody_knows_is_refused_not_raised():
+    text = text_of(POLYCAB_SEP26)
+    declared = '<?xml version="1.0" encoding="no-such-code"?>' + re.sub(r"^\s*<\?xml.*?\?>", "", text)
+    assert "not readable XML" in parse_filing(declared, listed(POLYCAB_SEP26)).refused

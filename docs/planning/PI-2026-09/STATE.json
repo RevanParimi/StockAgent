@@ -7287,6 +7287,139 @@
       "blocked_reason": null
     },
     {
+      "id": "FIX-101",
+      "title": "Portfolio and Today open from stored prices",
+      "story": "docs/planning/PI-2026-09/stories/FIX-101.md",
+      "sprint": "routed",
+      "points": 2,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner, 29 Dec 2026, in a manual chat; evidence/DATA-RESEARCH-2026-12-29.md.",
+      "depends_on": [],
+      "review_lane": "light: what a screen reads; no buy, sell, size or booked price changes",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "DATA-1",
+      "title": "A copy off the disk, and the disk tracked per store",
+      "story": "docs/planning/PI-2026-09/stories/DATA-1.md",
+      "sprint": "routed",
+      "points": 3,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner, 29 Dec 2026, in a manual chat; evidence/DATA-RESEARCH-2026-12-29.md.",
+      "depends_on": [],
+      "review_lane": "light; the restore drill is part of it",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "SA-028",
+      "title": "Repair packaging and compile the browser client",
+      "story": "docs/planning/PI-2026-09/stories/SA-028.md",
+      "sprint": "stretch",
+      "points": 5,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "depends_on": [
+        "SA-001",
+        "SA-005"
+      ],
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null,
+      "scope_note": "29 Dec 2026: step 1 (the browser client) goes first, after FIX-101 and DATA-1; see the card's last note. Promoted from stretch, last in the queue: its dependencies are done and it changes no buy or sell. Split it if it does not fit one review. 25 Dec 2026, about 12:00 IST, the owner in a manual chat: 'If i was the one told to pause, check if they can be used now as we are out of tasks for account a', 'do not ask me to review ... you need to review'. Before: stretch."
+    },
+    {
+      "id": "CI-1",
+      "title": "Tests on GitHub in five minutes, and as the check before a push",
+      "story": "docs/planning/PI-2026-09/stories/CI-1.md",
+      "sprint": "routed",
+      "points": 3,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner, 29 Dec 2026, in a manual chat; evidence/DATA-RESEARCH-2026-12-29.md.",
+      "depends_on": [],
+      "review_lane": "light: CI and scripts; the push gate changes only after the trial",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "DATA-2",
+      "title": "The bridge: every night, logs become daily metrics",
+      "story": "docs/planning/PI-2026-09/stories/DATA-2.md",
+      "sprint": "routed",
+      "points": 5,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner, 29 Dec 2026, in a manual chat; evidence/DATA-RESEARCH-2026-12-29.md.",
+      "depends_on": [
+        "DATA-1"
+      ],
+      "review_lane": "light with a fresh review: later removals rest on it",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "DATA-3",
+      "title": "Keep by class: 90 days close by, years in the archive",
+      "story": "docs/planning/PI-2026-09/stories/DATA-3.md",
+      "sprint": "routed",
+      "points": 5,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner, 29 Dec 2026, in a manual chat; evidence/DATA-RESEARCH-2026-12-29.md.",
+      "depends_on": [
+        "DATA-1",
+        "DATA-2"
+      ],
+      "review_lane": "decision path: it moves records the learning reads; fresh-session review",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
       "id": "PR-025",
       "title": "Two runs must agree",
       "story": "docs/planning/PI-2026-09/stories/PR-025.md",
@@ -7434,29 +7567,6 @@
         "evidence": null
       },
       "blocked_reason": null
-    },
-    {
-      "id": "SA-028",
-      "title": "Repair packaging and compile the browser client",
-      "story": "docs/planning/PI-2026-09/stories/SA-028.md",
-      "sprint": "stretch",
-      "points": 5,
-      "priority": "P2",
-      "scope": "planned",
-      "status": "todo",
-      "depends_on": [
-        "SA-001",
-        "SA-005"
-      ],
-      "implementation_receipt": null,
-      "review_receipt": null,
-      "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_started",
-        "evidence": null
-      },
-      "blocked_reason": null,
-      "scope_note": "Promoted from stretch, last in the queue: its dependencies are done and it changes no buy or sell. Split it if it does not fit one review. 25 Dec 2026, about 12:00 IST, the owner in a manual chat: 'If i was the one told to pause, check if they can be used now as we are out of tasks for account a', 'do not ask me to review ... you need to review'. Before: stretch."
     },
     {
       "id": "PR-029",

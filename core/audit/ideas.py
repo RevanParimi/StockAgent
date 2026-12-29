@@ -65,6 +65,22 @@ It is read once, on the first day the four cells hold 30, over the grades
 written by then; later grades move the table, never the answer. Before that:
 "too few to judge". The dives before the switch are shown and never judged,
 since the analysis model may change between them and the rest.
+
+**The challenge** (PR-024, shadow) asks whether the ideas a second call could
+argue against with an unused hard fact did worse. A dive's return is the same at
+either conviction, so nothing new is graded: the challenge record
+(core/discovery/challenge.py) joins the `dive` rows by the dive's reference. Two
+groups, challenged and stood. A challenge without an answer (the call failed or
+could not be read) is in neither and is counted.
+
+**Its rule**, written on 28 Dec 2026 before any challenge was asked, at 30
+sessions, over the grades written by the day it is read, at most twice. First,
+on the day both groups hold 30: "did worse" when the challenged mean is 2 points
+or more under the stood mean; if not, recording goes on. Then, on the day the
+challenged hold 100 (and the stood 30): "did worse", or "no difference", which
+closes the card with the step switched off. Later grades move the table, never
+the answer. "Did worse" changes nothing by itself: letting the lowered
+conviction act is a separate, reviewed change.
 """
 from __future__ import annotations
 
@@ -105,6 +121,12 @@ SEARCH_CELLS = tuple((side, group) for side in ("read", "control")
                      for group in ("buy_dives", "rejected_dives"))
 SEARCH_MARGIN_POINTS = 2.0
 HELPS, NO_BENEFIT = "helps", "no benefit"
+
+# The challenge's comparison (PR-024; module docstring). Fixed here too.
+CHALLENGE_SIDES = ("challenged", "stood")
+CHALLENGE_MARGIN_POINTS = 2.0
+CHALLENGE_LAST_LOOK = 100
+WORSE, NO_DIFFERENCE, GOES_ON = "did worse", "no difference", "recording goes on"
 
 
 def _floor() -> float:
@@ -650,3 +672,108 @@ def second_search_text(table: dict) -> str:
         return text + rule + f" Now: {TOO_FEW}."
     return (text + rule + f" Read on {_long_day(reading['on'])}: {reading['answer']} "
             f"({reading['over_control_points']:+.2f} points over the control).")
+
+
+# -- Did the challenged ideas do worse? (PR-024) ----------------------------------
+
+def _challenge_sides(rows: Iterable, answers: dict[str, dict]) -> dict[str, list]:
+    """The graded dives of each side; one without an answer is on neither."""
+    sides: dict[str, list] = {side: [] for side in CHALLENGE_SIDES}
+    for r in rows:
+        answer = answers.get(r.ref)
+        if answer is not None and answer.get("challenged") is not None:
+            sides["challenged" if answer["challenged"] else "stood"].append(r)
+    return sides
+
+
+def _challenge_reading(rows: list, answers: dict[str, dict]) -> dict:
+    """The rule's answer over the grades at 30 sessions (module docstring):
+    {answer, on, under_points, looks: [{on, challenged, stood, under_points}]}."""
+    sides = _challenge_sides(sorted(rows, key=_graded_day), answers)
+    out: dict = {"answer": TOO_FEW, "on": None, "under_points": None, "looks": []}
+    for need in (MIN_N, CHALLENGE_LAST_LOOK):
+        if len(sides["challenged"]) < need or len(sides["stood"]) < MIN_N:
+            break
+        # The day the slower of the two sides had what this look needs.
+        on = max(_graded_day(sides["challenged"][need - 1]),
+                 _graded_day(sides["stood"][MIN_N - 1]))
+        then = {side: _group_stats([r for r in found if _graded_day(r) <= on])
+                for side, found in sides.items()}
+        under = _gap(then["stood"], then["challenged"])
+        out["looks"].append({"on": on, "challenged": then["challenged"]["n"],
+                             "stood": then["stood"]["n"], "under_points": under})
+        out.update(on=on, under_points=under)
+        if under >= CHALLENGE_MARGIN_POINTS:
+            out["answer"] = WORSE
+            break
+        out["answer"] = NO_DIFFERENCE if need == CHALLENGE_LAST_LOOK else GOES_ON
+    return out
+
+
+def challenge_table(rows: Iterable, challenges: Iterable[dict],
+                    horizons: Iterable[int]) -> dict:
+    """{"horizons": {h: {challenged, stood: stats with stocks and both mean
+    convictions, no_answer, under_points}}, "reading": the rule's,
+    "margin_points"}. One grade a dive and horizon, one answer a dive: the
+    first written of each."""
+    answers: dict[str, dict] = {}
+    for c in challenges:
+        if c.get("dive_ref"):
+            answers.setdefault(str(c["dive_ref"]), c)
+    first: dict[tuple[str, int], object] = {}
+    for r in rows:
+        if r.lane == "dive" and r.ref in answers:
+            first.setdefault((r.ref, int(r.horizon_td)), r)
+    at = {h: [r for (_, hh), r in first.items() if hh == h]
+          for h in {*horizons, CHECK_HORIZON_TD}}
+
+    def mean(found: list, field: str) -> float | None:
+        values = [float(answers[r.ref][field]) for r in found]
+        return round(sum(values) / len(values), 4) if values else None
+
+    out: dict = {"horizons": {}, "margin_points": CHALLENGE_MARGIN_POINTS,
+                 "reading": _challenge_reading(at[CHECK_HORIZON_TD], answers)}
+    for h in horizons:
+        sides = _challenge_sides(at[h], answers)
+        block: dict = {side: {**_group_stats(found),
+                              "mean_conviction": mean(found, "conviction"),
+                              "mean_challenged_conviction": mean(found, "challenged_conviction")}
+                       for side, found in sides.items()}
+        block["no_answer"] = len(at[h]) - sum(map(len, sides.values()))
+        block["under_points"] = (_gap(block["stood"], block["challenged"])
+                                 if all(sides.values()) else None)
+        out["horizons"][str(h)] = block
+    return out
+
+
+def _challenge_side_text(side: str, s: dict) -> str:
+    if not s["n"]:
+        return f"{side}: none graded yet"
+    lowered = (f", lowered to {s['mean_challenged_conviction']:.2f}"
+               if side == "challenged" else "")
+    return (f"{side}: {s['mean_excess_pct']:+.2f} ({_counted(s)}, mean conviction "
+            f"{s['mean_conviction']:.2f}{lowered})")
+
+
+def challenge_text(table: dict) -> str:
+    """The audit report's line: both sides at 30 sessions with their counts and
+    convictions, and where the rule stands."""
+    at = table["horizons"].get(str(CHECK_HORIZON_TD))
+    if at is None:
+        return f"Challenge to BUY dives: not graded at {CHECK_HORIZON_TD} sessions."
+    if not any(at[side]["n"] for side in CHALLENGE_SIDES):
+        return (f"Challenge to BUY dives: no challenged dive has reached {CHECK_HORIZON_TD} "
+                "sessions, none graded yet (paper research, nothing acts on it).")
+    text = (f"Challenge to BUY dives (paper research, nothing acts on it). At "
+            f"{CHECK_HORIZON_TD} sessions, mean excess over the Nifty in points: "
+            + "; ".join(_challenge_side_text(side, at[side]) for side in CHALLENGE_SIDES) + ".")
+    if at["no_answer"]:
+        text += f" {at['no_answer']} more had no answer from the challenger."
+    text += (f" Rule: the challenged did worse when their mean is {table['margin_points']:g} "
+             f"points or more under the rest, read when both hold {MIN_N} and once more when "
+             f"the challenged hold {CHALLENGE_LAST_LOOK}.")
+    reading = table["reading"]
+    if reading["answer"] == TOO_FEW:
+        return text + f" Now: {TOO_FEW}."
+    return (text + f" Read on {_long_day(reading['on'])}: {reading['answer']} "
+            f"({reading['under_points']:+.2f} points under the rest).")

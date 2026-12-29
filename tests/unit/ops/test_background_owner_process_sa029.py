@@ -108,6 +108,18 @@ def _running(folder: Path, **settings: str):
         app.log.close()
 
 
+def _kill_the_owner(app: App, owner: int, standby: int) -> None:
+    """Kill the owner and see the worker that was left take the work over. The
+    supervisor is held still meanwhile: the replacement it starts tries the lock
+    too, and on a slow machine could get it first. That is good service and a
+    different case; these tests are about the worker that was left."""
+    os.kill(app.process.pid, signal.SIGSTOP)
+    os.kill(owner, signal.SIGKILL)
+    _until(lambda: any(pid == standby for _, pid in app.ticks()), BOUND_SECONDS,
+           "the worker that was left takes the work over")
+    os.kill(app.process.pid, signal.SIGCONT)
+
+
 def _no_due_time_twice(ticks) -> None:
     twice = {due: n for due, n in Counter(due for due, _ in ticks).items() if n > 1}
     assert not twice, f"run more than once: {twice}"
@@ -121,11 +133,7 @@ def test_a_killed_owner_is_followed_by_the_worker_that_is_left(tmp_path):
         standby = next(pid for pid, owns in workers.items() if not owns)
         assert {pid for _, pid in app.ticks()} == {owner}
 
-        os.kill(owner, signal.SIGKILL)
-        killed = time.monotonic()
-        _until(lambda: any(pid != owner for _, pid in app.ticks()), BOUND_SECONDS,
-               "another process runs the background work")
-        assert time.monotonic() - killed < BOUND_SECONDS
+        _kill_the_owner(app, owner, standby)
         _until(lambda: sum(pid == standby for _, pid in app.ticks()) >= 3, 6,
                "the worker that was left goes on running it")
 

@@ -7,8 +7,8 @@ its check stay offline and repeatable. Nothing fetches it at build or test time.
 adopted only by editing this file.
 
 Each map story passes the list for what it adds; its receipt marks every item **passed** or
-**not applicable**, with a reason. MAP-005 passed the whole list over the whole map: the 3D view,
-the flat map and the phone layout.
+**not applicable**, with a reason. The list was written for the 3D map (retired by
+ATLAS-9); the Atlas passes it.
 
 ## Keyboard and focus
 
@@ -26,7 +26,7 @@ the flat map and the phone layout.
 |---|---|
 | P1 | Targets are at least 24 px; a small visual has a larger hit area. |
 | P2 | Anything that looks clickable is clickable; no dead zone inside a control. |
-| P3 | Every drag or 3D gesture (orbit, click a block) has a button or key that does the same. |
+| P3 | Every drag has a button or key that does the same. |
 | P4 | Hover is a bonus: nothing is shown only on hover. |
 | P5 | Zoom is never disabled; `touch-action: manipulation` on controls. |
 | P6 | Buttons and links show hover, active and focus states, each stronger than rest. |
@@ -38,7 +38,7 @@ the flat map and the phone layout.
 | N1 | What is open is in the address (`#m=<id>`, audience), so it can be shared and reloaded; Back and Forward move through it. |
 | N2 | The page title says what is open. |
 | N3 | Real buttons for actions, real links for places (`<a href>`), never a clickable `div`. |
-| N4 | No dead end: an unknown link, an empty section or a missing 3D view still offers a next step. |
+| N4 | No dead end: an unknown link, an empty section still offers a next step. |
 
 ## Motion
 
@@ -67,7 +67,7 @@ the flat map and the phone layout.
 | A1 | Native elements first (`button`, `a`, `dialog`, `input`, `table`), ARIA only where needed. |
 | A2 | Every control has an accessible name; icon-only buttons have `aria-label`; decoration is `aria-hidden`. |
 | A3 | Status changes that matter (a layout being computed, a search result count) are announced politely. |
-| A4 | The 3D view has a text equivalent: the legend, the panel and an outline of each flowchart. |
+| A4 | Every drawing has a text equivalent: the tree has its links, a flowchart its logic tree. |
 | A5 | Colour is never the only cue: shape, words or position say it too. |
 
 ## Dark theme and contrast

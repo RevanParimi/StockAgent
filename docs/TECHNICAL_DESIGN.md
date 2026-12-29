@@ -375,7 +375,7 @@ evidence.
 | `data/portfolio/<user>/` | PortfolioStore: holdings/cash, advice and transaction JSONL, value history, dated digests, briefs and weekly reviews, `weekly_scorecard.jsonl` (one results row per ISO week, written once; section 7), `executable_prices.jsonl` (each autopilot trade's two real opens, one row per transaction, written once; section 7) and `exit_shadow.jsonl` (both exit rules' verdicts, one row per holding per review day, written once; section 6) and `cases/<SYMBOL>.jsonl` (each holding's investment case, every version appended, never edited; section 6). The nightly auditor's `advice_outcomes.jsonl` and `size_grades.jsonl` (each graded idea and holding against the index of companies its size, written once; section 7) sit beside them. `explanations.jsonl` holds each trade's and review's plain words (section 6), beside the audit text. |
 | `data/portfolio/<user>/guest_book.json` | The marker of a guest book (section 6): its existence alone makes the account's portfolio one. Written once by `scripts/ops/open_guest_book.py`; inside, for people, the time it was opened, its capital and the baseline (session, Nifty 50 and Sensex closes). |
 | `data/guest/` (`portfolio.guest_data_dir`) | What the product learns about stocks only a guest book holds (section 6), each laid out as the main book's: `predictions/` (its own sector and market ledgers too), `scores.db`, `events/`, and `verdict_shadow.jsonl` (each analysis's own verdict beside its band; nothing reads the guest's). The guest books' evening job writes it and only their pipeline reads it. What its trims drop goes to `data/guest/archive/predictions/` and, for cold lessons, `data/archive/guest/predictions/`. |
-| `data/discovery/` | The weekly funnel (section 8): `shelf.json`, `shelf_events.jsonl`, the dive memo `dives.json` (each stock's latest dive for 30 days), `screens/<date>_screen.json`, and two append-only records the auditor's idea lanes grade (section 7): `dives.jsonl` (every dive as issued, one run row per run) and `bare_judgements.jsonl` (the bare model's answers), and `second_runs.jsonl` (PR-025: some analyses asked twice on the same evidence, both answers; nothing decides by it), and `shadow_shelves.jsonl` (the two shadow shelves recorded beside each run's additions, one row a run day, append-only; section 8). `dive_reads.jsonl` keeps what each dive that was to read the second search's excerpts read (section 4): the company section word for word, each excerpt's link, date and date source, and the search's status, cost and seconds; append-only. `corporate_actions.json` is NSE's corporate-action list for every mainboard equity since the store's first session, refreshed by the weekday 19:00 bhavcopy job and the Saturday run, which the price view converts splits and bonuses with (FIX-034; a cache: a failed read keeps it). |
+| `data/discovery/` | The weekly funnel (section 8): `shelf.json`, `shelf_events.jsonl`, the dive memo `dives.json` (each stock's latest dive for 30 days), `screens/<date>_screen.json`, and two append-only records the auditor's idea lanes grade (section 7): `dives.jsonl` (every dive as issued, one run row per run) and `bare_judgements.jsonl` (the bare model's answers), and `challenges.jsonl` (PR-024: a second call's objections to each dive the shelf would take, which of them count, and both convictions; the audit report grades it, nothing decides by it), and `second_runs.jsonl` (PR-025: some analyses asked twice on the same evidence, both answers; nothing decides by it), and `shadow_shelves.jsonl` (the two shadow shelves recorded beside each run's additions, one row a run day, append-only; section 8). `dive_reads.jsonl` keeps what each dive that was to read the second search's excerpts read (section 4): the company section word for word, each excerpt's link, date and date source, and the search's status, cost and seconds; append-only. `corporate_actions.json` is NSE's corporate-action list for every mainboard equity since the store's first session, refreshed by the weekday 19:00 bhavcopy job and the Saturday run, which the price view converts splits and bonuses with (FIX-034; a cache: a failed read keeps it). |
 | `data/ipo/` | Historical issue facts and captured demand snapshots; reports derive from these records. |
 | `data/market_cache/ipo.json` and EOD parquet | Cached IPO information and exchange price history; date, source and stale state matter. |
 | `data/market_cache/size_yard/` | The auditor's size yardstick (section 7): `members.json`, NSE's NIFTY 100, MIDCAP 150 and SMALLCAP 250 lists with the day read (read again after a week; a short answer keeps the lists before), and `closes.json`, the four size indices' closes by session (past closes never change, so it only grows). A cache: the size rows keep their own bucket and closes. |
@@ -3866,6 +3866,26 @@ BUY +1.9 and rejected +0.4, a gap of 1.5. The read gap is 2.2 points above the
 control's: the excerpts help. At +2.8 and −0.6 it would be 3.4, 1.9 above: no
 benefit.
 
+**Do challenged ideas do worse?** The weekly run argues against each dive the
+shelf would take (section 8, "The challenge"). A dive's return is the same at
+either conviction, so nothing new is graded: the audit report joins the record
+to the `dive` rows (`core/audit/ideas.py`, `challenge_table`) and shows two
+sides, **challenged** and **stood**, each with n, stocks, mean excess and mean
+conviction. A challenge without an answer is on neither side and is counted.
+
+The rule, predeclared in code on 28 Dec 2026, before any challenge was asked: at
+30 sessions, over the grades written by the day it is read, and read at most
+twice. On the day both sides hold 30, the challenged **did worse** when their
+mean is 2 points or more under the others'; if not, recording goes on. On the
+day the challenged hold 100, the answer is **did worse** or **no difference**,
+and no difference switches the step off. Later grades move the table, never the
+answer. "Did worse" changes nothing by itself: letting the lowered conviction
+act is a separate, reviewed change.
+
+**Example:** on the day the slower side reaches 30, the challenged mean +0.4 and
+those that stood +2.9: 2.5 points under, so they did worse. At +1.4 against +2.9
+it would be 1.5 under, and recording goes on.
+
 **What the record holds, and from when.** `dives.jsonl` records each dive at
 the dive from the first discovery run after it was deployed. That first run
 also seeds it from the dive memo (each stock's latest dive of the last month,
@@ -4220,8 +4240,35 @@ or more. The weekly run, in order:
    one included; answers go to `bare_judgements.jsonl`, and the run's summary
    says how many were asked (`bare_judge`). Both are graded in section 7,
    "Every deep dive graded".
+   **The challenge** (`core/discovery/challenge.py`, PR-024, shadow only) comes
+   after the paper reviews: each dive the shelf would take (the conviction
+   floor, both verdicts a BUY, the data gate actionable, the analysis of this
+   company; re-dives included) is
+   argued against by one more call to the analysis's model, on the text the
+   dive's own analysis read, kept at the dive (`brief_of`), so nothing is
+   fetched and nothing later than the dive is in it. At most three objections,
+   each with a quote from the evidence and the number it rests on. Code, not
+   the model, says whether one counts (`check`), and stores why not:
+   `no_evidence` (the quote is under 12 characters or not in the evidence),
+   `not_hard` (neither an NSE filing nor a number from the company's news,
+   fundamentals, own valuation ratios or bulk deals; prices, averages, the
+   peers' figures, a fair value worked out from them, macro, sector and the
+   dossier do not count), or `used` (the first analysis already
+   wrote that number, compared at the fewer decimals of the two; for a filing
+   without a number, half or more of its words of five letters or more). One or
+   more that count lower the conviction by 0.10, once, in the record alone:
+   `challenges.jsonl`, append-only, one row a call (reference
+   `challenge:<dive date>|<symbol>`), with both convictions, whether the shelf
+   would still take it, the objections with their results and the first
+   analysis's own text. A dive is challenged once. At most
+   `discovery.challenge_max_per_week` (20) in any 7 days, a failed one
+   included, drawn by reference, not rank; no new one after
+   `challenge_max_minutes` (10). The run's summary (`challenge`) says how many
+   were asked and challenged and the share to date: near 0% or 100% there is
+   nothing to compare. The shelf, the memo and `dives.jsonl` never see the
+   lowered conviction. Graded in section 7, "Do challenged ideas do worse?".
    **The second run** (`core/discovery/second_run.py`, PR-025 step 1) comes
-   last, after the paper reviews: some dives' analyses are asked again on the
+   last, after the challenge: some dives' analyses are asked again on the
    identical data bundle, one analyst and one aggregator call each, and both
    answers go to `second_runs.jsonl` (reference `second:<dive date>|<symbol>`:
    conviction, verdict, the model's own verdict, and whether the shelf would
@@ -6811,9 +6858,9 @@ three jobs on Linux with Python 3.11 and no secrets:
   (`scripts/ci/check_handoff_size.py`: the planning handoff's current section
   stays within 8 KB);
 - the browser suites in Chromium (`npm run test:frontend`): chat rendering, the
-  member screens, no invented figures and the architecture map's page. It runs
-  one test file at a time, in four steps (the app's screens, the map's page and
-  logic, its code galaxy, its flat view), so a runner with more processors does
+  member screens, no invented figures, the Atlas and every main screen. It
+  runs one test file at a time, in three steps (the app's screens, the Atlas,
+  every screen with axe-core and Lighthouse), so a runner with more processors does
   not run several browsers at once, and each step runs even when an earlier one
   failed. In GitHub Actions each failed test is also written as an annotation
   (`scripts/ci/gha_test_annotations.mjs`), which can be read without a token on a
@@ -6827,18 +6874,15 @@ annotations, no verdict yet, or unreadable. Only green exits 0. Every push to
 The architecture map's guard fails when `docs/architecture-map/model.json` or
 `TREES.md` differs from a fresh run of its generator, when the map names a
 path, function or setting that does not exist, when a job, route or Python
-file belongs to no module, when a job does not say what it lights up in the
-day player, or when a step of its stock trace or guided tour names something
+file belongs to no module, when a job does not say what it
+reaches, or when a step of its stock trace or guided tour names something
 the map lacks. After a code change,
 `python tools/architecture_map/model/generate.py` rewrites both files. The map's
-3D page, `docs/architecture-map/index.html`, is one self-contained file built
-from the model by `tools/architecture_map/viewer/` (its own npm project,
+page, the Atlas (`docs/architecture-map/atlas.html`), is one self-contained file
+built from the model by `tools/architecture_map/atlas/` (its own npm project,
 `npm run build`); a test fails when the page was not built from the committed
-viewer, or shows other modules, logic, flows, stores, jobs, settings,
-production values, trace or tour than `model.json`. Its code galaxy draws every
-Python file and import from the model as it stood at the page's last build.
-Without WebGL, or on a window 760 px wide or less, the page shows a flat map of
-the same model. A change that adds or moves a job, route, module, store or flow
+source, or shows other modules, logic, flows, stores, jobs, settings, production
+values, trace or tour than `model.json`. A change that adds or moves a job, route, module, store or flow
 updates the map's curated model (AGENTS.md). The map is developer
 documentation: nothing of it ships in the image.
 

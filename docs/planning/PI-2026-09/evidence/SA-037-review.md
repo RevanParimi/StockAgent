@@ -93,3 +93,6 @@ After the deploy that carries `37b004ed`, in this order; deadline 31 Dec.
 ## Production read, 25 Dec 11:00 IST (autopilot 1225-1058-p17)
 
 `SA-037-W1`: step 1 passed (no job's due time ran twice since 24 Dec; the owner record holds started and well_until; no [catch_up] line). Step 2 done about 11:00 IST: the runbook's 11 watch paths are set on the service (empty before; no deploy came of it). Left, step 3: after the next code push, `railway deployment list` must show a deployment of its last commit, else set watchPatterns to [] and redeploy; then one documents-only push must make none. Before: `checkSuites` true, no watch paths; the change was made with the Railway connector's update-service, `staged` false.
+
+**29 Dec 2026, passed.** The push that holds code deployed its last commit (26 Dec, `1a59b52a`), and the documents push of `32636aaf`
+(29 Dec 04:48 IST) ended SKIPPED with `0eb29083` still live. The row and its registry entry are closed (autopilot 1229-1304-p2).

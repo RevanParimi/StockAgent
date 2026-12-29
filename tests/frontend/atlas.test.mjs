@@ -14,8 +14,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
-// the viewer's own tested pure function: which boxes and arrows a logic tree has
-import { buildFlow } from '../../tools/architecture_map/viewer/src/lib/flow.js';
+// the page's own pure function, tested in atlas_flow.test.mjs: which boxes and arrows a logic tree has
+import { buildFlow } from '../../tools/architecture_map/atlas/src/lib/flow.js';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PAGE = pathToFileURL(path.join(REPO, 'docs', 'architecture-map', 'atlas.html')).href;
@@ -1052,7 +1052,7 @@ test('the toggle draws each part’s tree as flowcharts: every line’s words, i
     assert.equal(await page.locator('.ltreebox').isVisible(), false, part.id);
     assert.equal(await page.locator('.treetools').isVisible(), false, part.id);
     assert.equal(await page.locator('.flowscroll svg').count(), part.logic.length, `${part.id}: a chart a tree`);
-    // as many boxes and arrows in each chart as the tree has by the viewer's rules
+    // as many boxes and arrows in each chart as the tree has by buildFlow's rules
     assert.deepEqual(await page.$$eval('.flowscroll svg', (all) => all.map((svg) => [
       svg.querySelectorAll('.fnode').length, svg.querySelectorAll('.fedge path').length])),
     buildFlow(part.logic).map((graph) => [graph.nodes.length, graph.edges.length]), `${part.id}: boxes and arrows`);

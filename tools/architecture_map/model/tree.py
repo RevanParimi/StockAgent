@@ -11,7 +11,7 @@ Blank lines are ignored. Example:
       neither ─► None
 
 A node may start with flow marks, each followed by a space (MAP-002). They say
-how the viewer draws the flowchart; TREES.md shows the text without them.
+how the Atlas draws the flowchart; TREES.md shows the text without them.
 
     > text           "then": it follows the node above it at the same level,
                      instead of being one of the parent's parts
@@ -23,7 +23,7 @@ how the viewer draws the flowchart; TREES.md shows the text without them.
 without a space after it is plain text.
 
 The model keeps it as nested {text, children, and `kind`, `ends`, `then` only
-where marked} (what the viewer draws), and TREES.md draws it back with ├── and
+where marked} (what the Atlas draws), and TREES.md draws it back with ├── and
 └──.
 """
 from __future__ import annotations

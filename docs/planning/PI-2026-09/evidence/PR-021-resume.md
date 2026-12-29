@@ -1,21 +1,20 @@
 # PR-021 resume (decision path; store, dated reader and shadow block only)
 
-**Done:** the card's 30-stock measurement and the full design with a figure table and seven traps, in
-[the receipt](PR-021-implementation.md) ("Measured", "What NSE gives", "Design"). **No code, no branch, no test yet.**
-Nothing uncommitted.
+**Done:** the measurement and design in [the receipt](PR-021-implementation.md) (read its **p35** parts: they replace the older words), and step 1
+on `story/PR-021`, commit `44047a6c`: `services/data/financials/filings.py` (`listings`, `parse_filing`), 15 cut-down real filings with NSE's list
+rows in `tests/fixtures/financials/`, and `tests/unit/test_reported_financials_pr021.py`. **These tests have never been run.** Run as a
+script over 84 saved filings, 83 gave rows. Nothing uncommitted.
 
-**Decisions:** NSE first, Yahoo only for whole periods NSE lacks and known from the day we read it; net profit includes minorities;
-only quarters and years are stored; the fill and the record run on a daemon thread after an analysis, with no new job.
+**Next step:** if PR-024's suite has ended, its fresh review goes first. Then, with no suite running, on `story/PR-021`:
 
-**Next step:** if PR-024's suite has ended, its fresh review goes first. Then branch `story/PR-021` from main and write in this order:
-
-1. `services/data/financials/filings.py` with its tests on real documents: `analysis_data/pr021/m30/` (this box, outside git; cut each
-   to the facts a test needs). `analysis_data/pr021/tags.py '<file glob>' '<tag regex>'` prints a document's facts.
-2. `store.py` (rows, `as_known_on`, `coverage`), the invariant test first.
+1. Run that test file; fix what fails.
+2. `store.py` (rows, `as_known_on`, `coverage`), the invariant test first: no row published after D, over random D and every fixture.
 3. `results_filings` and `integrated_results` in `services/data/fetchers/nse_disclosures.py` (`_get`, line 62), and a size limit argument on
-   `fetch_document` (line 123).
+   `fetch_document` (line 123): 12 MB here.
 4. `shadow.py`, after `services/data/fetchers/search_shadow.py:480-621`; queue it beside `_shadow_company_search` in
-   `src/backend/shared/pipeline/base_orchestrator.py:762`; settings beside `SEARCH_SHADOW_*` in `settings/base.py:249`.
+   `src/backend/shared/pipeline/base_orchestrator.py:762`; settings beside `SEARCH_SHADOW_*` in `settings/base.py:249`. Yahoo rows here.
 5. The records the receipt lists, then map, pages, proof, packet, suite.
 
-**Failing tests:** none written. **Opus check:** none owed (Opus wrote the design).
+**Data (this box, outside git):** `analysis_data/pr021/m30/` (documents and lists), `renamed/` (three renamed companies), `yf30.json`.
+
+**Failing tests:** unknown, none run. **Opus check:** none owed (Opus wrote it).

@@ -7,6 +7,49 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved from "Now", 29 Dec 2026 (autopilot 1229-2328-p1, PR-024 merged; FIX-100 and ATLAS-9 live)
+
+- **FIX-100 done** (29 Dec, light; [receipt](evidence/FIX-100.md)): a tab of Today's brief drew the tab before's answer once
+  (fixed), and two takeover tests had a race. CI was red on `32636aa`; green is seen only after the push (`FIX-100-W1`).
+  **Push pending** (next window 29 Dec 20:10), with **[ATLAS-9](evidence/ATLAS-9.md)** (yours: the 3D map is gone, the Atlas is
+  the one map page; merged 29 Dec; CI should show three browser steps).
+- **PR-024 reviewed** (decision path): accepted at `ae91d96f` if its full suite passes; it runs in the clean copy (look 29 Dec 19:01). Then merge
+  by the [receipt](evidence/PR-024-review.md), "At the merge"; live before Sat 2 Jan 12:30. Then [PR-021](evidence/PR-021-implementation.md) (`story/PR-021`, `44047a6c`: the filing
+  parser, **tests never run**; [resume](evidence/PR-021-resume.md)). No page build beside a suite (B-379). `pytest` here exits 1
+  with all passed: a local file ([076](evidence/FIX-076.md), "Session 6"). Money fixes 075 to 095 are live: entries in the archive.
+
+## Moved from "Now", 29 Dec 2026 (evening triage): the evening triage of 28 Dec
+
+- **Evening triage, 28 Dec** (11 causes, no P0, all marked): thesis reviews cut at 300 tokens, 6 of 20 today (`9827eef0`, `05a84e3d`,
+  `71f16b9d`, `838c8207`, `c0de7a2d`, `e8b210e1`, `f80ca411`, `2da931d9`) ─► [FIX-099](stories/FIX-099.md); pledge table alert
+  (`d1211f56`) ─► FIX-093 (the screen of 26 Dec was written before its deploy; `FIX-093-W1` reads 2 Jan); noise: the Sunday watch
+  report (`f150a79d`) and sign-in a's 7-day notice (`68cfb852`, under Waits for you).
+
+## Moved from "Now", 29 Dec 2026 (autopilot 1229-1340-p4, FIX-100 accepted)
+
+- **CI is red on `32636aa`** (read 29 Dec; a documents-only push, deploy skipped as it should be; the same code was green on
+  `0eb2908`): a browser test of the digest and SA-029's takeover test. **Next: [FIX-100](stories/FIX-100.md)** (light).
+- **[FIX-096](evidence/FIX-096.md) accepted and merged** (light; suite on `5ef9cab3`: 12,739 and 62): the app's search counter takes Tavily's
+  limit of 500 searches, not 1,000. Watch `FIX-096-W1`. The month was at 406 of 500 on 27 Dec.
+
+## Moved from "Now", 29 Dec 2026 (autopilot 1229-1329-p3, PAPER-5 accepted)
+
+- **Next: [PAPER-5](evidence/PAPER-5.md)** (light, in progress): resume (removed at acceptance). The second scorer is chosen
+  (`tencent/hy4.1-flash`, all five marks); left: three constants, amendment 3's text, the Opus check of the last edits. Its
+  code is in `paper/`, outside git. The rest of the inbox: [PAPER-6](stories/PAPER-6.md), B-399.
+
+## Moved from the current handoff, 28 Dec 2026 (accepted and live)
+
+- **FIX-075 to 082, 092 and 093 accepted** (reviews in `evidence/`; all live; 078 `6be0284f`, 079 `787b8fd8`, 080 `9148173a`, 093 `abe3650f`, 081 `89da8198`, 082 with 092 `1ab943da`): a failed
+  corporate-action read sells nothing; a grade, a forecast, a merged holding, a hand sale and a trade's close allow for a bonus or split; an empty pledge
+  table at NSE lets no pledged stock through; a transfer between promoters sells nothing; an announcement sells only when NSE's own words
+  name a reason, and bad news of a holding's first days is kept (B-387, B-388). Watches `FIX-073-W1` to `FIX-082-W1`, `FIX-092-W1`, `FIX-093-W1`.
+- **B-314's other money fixes, FIX-083 to 091, 094 and 095, are accepted and merged** (`50a79a05`; full suite on `bcfb59ce`: 12,732 and 62 passed;
+  reviews in `evidence/`). Live only after the next push and deploy; see them there before calling them fixed. In short: a crisis-day
+  switch buys nothing, a bonus or split no longer moves a stored price line, a dividend is credited once, money put in is no gain, and
+  NSE's words and promoters' filings are read more exactly. Watches `FIX-083-W1` to `FIX-091-W1`, `FIX-094-W1`, `FIX-095-W1`;
+  filed B-371 to B-376 and B-389 to B-398.
+
 ## Moved 28 Dec 2026 (FIX-096 accepted)
 
 - **Triage of 27 Dec, 3 causes:** the month's web searches are at 81% of the plan (406 of 500, about 480 by the 31st): B-271 is now
@@ -1021,7 +1064,7 @@ Title before the cut: Current handoff - 2026-12-03 (FIX-042 built, its replay wa
   and looks never stop. Keep it, count one dive per stock a look, or also cap the looks (B-54,
   B-55); silence keeps it.
 - **On a phone:** guide 11-M (`PR-040-W1`), 11-N, 11-O, 11-H to 11-J (`PR-001-E1`).
-- **Your re-run of FIX-032's probe** (`FIX-032-W1`); [the map](../../architecture-map/index.html)'s
+- **Your re-run of FIX-032's probe** (`FIX-032-W1`); the map's
   walk-through (guide 11-P).
 - **PR-007:** read the reasons (guide 11-Q) and keep three examples; its 64 earlier trades were worded 2 Dec.
 - **Lenses** go on only at your word after the bench (B-61). **Optional:** remove the weekly
@@ -1564,7 +1607,7 @@ capital changes on the deposit day.
   as `6eca615`: a buy needs the band's BUY and the model's own, so TVSMOTOR's kind is refused.
   B-42: a top-up reads neither verdict (`PR-014-R1`). `PR-047-S1` waits for your word.
 - **27 Nov, MAP-001 to MAP-004 done** ([receipt](evidence/MAP-004.md)): open
-  [the 3D map](../../architecture-map/index.html) (offline; clock `5`, "Trace a stock", Tour;
+  the 3D map (offline; clock `5`, "Trace a stock", Tour;
   Developer, then `G`: the code galaxy). Code changes need the map regenerated; model or viewer
   changes also its page rebuilt.
 

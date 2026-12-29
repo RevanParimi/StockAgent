@@ -184,7 +184,7 @@
     "core/config/settings/__init__.py",
     "core/intelligence/rl/nse_calendar.py"
    ],
-   "lines": 652,
+   "lines": 779,
    "owner": "M11.1",
    "path": "core/audit/ideas.py"
   },
@@ -244,11 +244,12 @@
     "core/audit/store.py",
     "core/config/settings/__init__.py",
     "core/discovery/bare_judge.py",
+    "core/discovery/challenge.py",
     "core/discovery/dive_record.py",
     "src/backend/shared/config/settings/loader.py",
     "src/backend/shared/schemas/audit.py"
    ],
-   "lines": 283,
+   "lines": 290,
    "owner": "M11.1",
    "path": "core/audit/report.py"
   },
@@ -505,6 +506,7 @@
     "core/config/settings/__init__.py",
     "core/delivery/alerts.py",
     "core/discovery/bare_judge.py",
+    "core/discovery/challenge.py",
     "core/discovery/deep_dive.py",
     "core/discovery/dive_record.py",
     "core/discovery/guards.py",
@@ -524,7 +526,7 @@
     "services/data/fetchers/surveillance.py",
     "src/backend/shared/schemas/discovery.py"
    ],
-   "lines": 380,
+   "lines": 396,
    "owner": "M6.1",
    "path": "core/discovery/__init__.py"
   },
@@ -564,6 +566,21 @@
   {
    "imports": [
     "core/config/settings/__init__.py",
+    "core/discovery/dive_record.py",
+    "core/discovery/shelf.py",
+    "services/clients/llm_client.py",
+    "services/data/stores/log_store.py",
+    "src/backend/shared/config/settings/loader.py",
+    "src/backend/shared/pipeline/decision_gate.py"
+   ],
+   "lines": 441,
+   "owner": "M11.4",
+   "path": "core/discovery/challenge.py"
+  },
+  {
+   "imports": [
+    "core/config/settings/__init__.py",
+    "core/discovery/challenge.py",
     "core/discovery/price_view.py",
     "core/discovery/sector_naming.py",
     "core/discovery/shelf.py",
@@ -580,7 +597,7 @@
     "src/backend/shared/pipeline/signal_aggregator.py",
     "src/backend/shared/schemas/discovery.py"
    ],
-   "lines": 338,
+   "lines": 357,
    "owner": "M6.3",
    "path": "core/discovery/deep_dive.py"
   },
@@ -6178,7 +6195,7 @@
         },
         {
          "children": [],
-         "text": "discovery/                        screens/, shelf.json, dives.json, dives.jsonl,\ndive_reads.jsonl, shelf_events.jsonl, bare_judgements.jsonl, second_runs.jsonl"
+         "text": "discovery/                        screens/, shelf.json, dives.json, dives.jsonl,\ndive_reads.jsonl, shelf_events.jsonl, bare_judgements.jsonl, second_runs.jsonl,\nchallenges.jsonl"
         },
         {
          "children": [],
@@ -11095,6 +11112,8 @@
       "src/backend/shared/pipeline/verdict_shadow.py::log_verdict_shadow",
       "services/data/fetchers/search_shadow.py::submit_shadow",
       "core/discovery/bare_judge.py::judge",
+      "core/discovery/challenge.py::challenge_buys",
+      "core/discovery/challenge.py::check",
       "core/discovery/second_run.py::measure",
       "core/discovery/shadow_shelves.py::record_run",
       "core/discovery/shadow_shelves.py::read"
@@ -11103,6 +11122,7 @@
       "discovery.bare_judge_enabled",
       "discovery.bare_judge_max_per_week",
       "discovery.shadow_shelves",
+      "discovery.challenge_enabled",
       "discovery.second_run_enabled",
       "search_shadow.enabled"
      ],
@@ -11110,6 +11130,7 @@
       "src/backend/shared/pipeline/verdict_shadow.py",
       "services/data/fetchers/search_shadow.py",
       "core/discovery/bare_judge.py",
+      "core/discovery/challenge.py",
       "core/discovery/second_run.py",
       "core/discovery/shadow_shelves.py"
      ],
@@ -11117,6 +11138,16 @@
      "logic": [
       {
        "children": [
+        {
+         "children": [
+          {
+           "children": [],
+           "kind": "decision",
+           "text": "an objection quotes a hard fact the first analysis did not use ─► challenged,\n0.10 less conviction, in the record only; graded beside those that stood"
+          }
+         ],
+         "text": "challenge ............. a second call argues against each dive the shelf would take"
+        },
         {
          "children": [],
          "text": "second run ............ some dive analyses asked again on the same evidence (14 days)"
@@ -11166,6 +11197,7 @@
      "name": "Shadows",
      "python_files": [
       "core/discovery/bare_judge.py",
+      "core/discovery/challenge.py",
       "core/discovery/second_run.py",
       "core/discovery/shadow_shelves.py",
       "services/data/fetchers/search_shadow.py",
@@ -12568,8 +12600,8 @@
   ]
  },
  "stamp": {
-  "commit": "4108b2cde645254757f0338ce4d34dcc9f31a228",
-  "uncommitted_code": true
+  "commit": "470051cf27fa045c2eb1fb3aa292a37c34db0f00",
+  "uncommitted_code": false
  },
  "stores": [
   {
@@ -12848,6 +12880,19 @@
    "path": "data/discovery/bare_judgements.jsonl",
    "readers": [
     "M11.1"
+   ],
+   "writers": [
+    "M11.4"
+   ]
+  },
+  {
+   "holds": "a second call's objections to each dive the shelf would take, and both convictions",
+   "id": "S.challenges",
+   "name": "Challenges",
+   "path": "data/discovery/challenges.jsonl",
+   "readers": [
+    "M11.1",
+    "M11.4"
    ],
    "writers": [
     "M11.4"
@@ -13488,6 +13533,12 @@
    "default_source": "config.yaml",
    "env": null,
    "key": "discovery.bare_judge_max_per_week"
+  },
+  {
+   "default": true,
+   "default_source": "config.yaml",
+   "env": null,
+   "key": "discovery.challenge_enabled"
   },
   {
    "default": 45,

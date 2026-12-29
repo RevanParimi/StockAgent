@@ -26,3 +26,7 @@ Queue it"), filed by autopilot 1222-0811-p9 (records only; nothing built or run)
   stops at 3x its estimate.
 - Each step's report says passed or failed against its rule. The check's effort stays `xhigh` until step 2 passes.
 - New harness code has its tests (`autopilot.sh proof` for a fix).
+
+## The exam (added 30 Dec 2026)
+
+The StockAgent model exam ([EXAM-1](EXAM-1.md), [EXAM-2](EXAM-2.md)) can be used in place of this bench's own small set.

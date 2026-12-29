@@ -7,6 +7,11 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved from "Now", 30 Dec 2026 (autopilot 1230-0054-p7, HARNESS-12 done)
+
+- **HARNESS-12 built and pushed** (25 Dec, light; [receipt](evidence/HARNESS-12.md)): the runner records what it does
+  and `decide.py` answers beside it (agent-harness `92520d1`). Five nights ended 28 Dec, 0 differences: close it.
+
 ## Moved from "Now", 29 Dec 2026 (autopilot 1229-2328-p1, PR-024 merged; FIX-100 and ATLAS-9 live)
 
 - **FIX-100 done** (29 Dec, light; [receipt](evidence/FIX-100.md)): a tab of Today's brief drew the tab before's answer once

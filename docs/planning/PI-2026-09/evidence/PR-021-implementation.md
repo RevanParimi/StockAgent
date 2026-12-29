@@ -1,11 +1,12 @@
-# PR-021 — reported financials, kept with the date each became public (receipt; steps 1 to 4 of 5 written and tested, no full suite yet)
+# PR-021 — reported financials, kept with the date each became public (receipt; built, review required)
 
 Lane: **decision path** (the card: it feeds the analysis later; now store, dated reader and shadow block only). Autopilot 1228-0929-p34
 (Opus 5.6, 28 Dec 2026) measured the sources and wrote this design, then reached its context budget. Autopilot 1228-0936-p35 (Opus 5.6, the same day) checked it on the documents, corrected it (marked
 **p35** below) and wrote step 1, `filings.py` with its tests: commit `44047a6c` on `story/PR-021`. **Its tests have not been run**: PR-024's suite
 held the box. Autopilot 1229-2334-p2 (Opus 5.6, 29 Dec 2026) wrote steps 2 to 4,
 commit `743137cf`, and reached its budget before a test ran ("Built, 29 Dec" below). Autopilot 1229-2343-p3 (Opus 5.6, 30 Dec 2026) read that
-code, wrote its tests and fixed what they found, commit `44db1853` ("Tested, 30 Dec" below). The next session does step 5 and stops at `review_required`.
+code, wrote its tests and fixed what they found, commit `44db1853` ("Tested, 30 Dec" below). Sessions 1230-0010-p4, 1230-0015-p5 and 1230-0020-p6 (Opus 5.6, 30 Dec)
+reviewed it, wrote the documents and finished it: `95edfead`, status `review_required`.
 
 ## Measured, 28 Dec 2026: 30 stocks (10 named, 20 drawn at random from NSE's EQ list, seed 21)
 
@@ -204,3 +205,27 @@ Atlas page are not made again yet either.
   a row and agreement with today's text are recorded without a pass rule.
 - **For the later story that lets an analysis read the block:** decide first about a company whose identity is unresolved (TATAMOTORS, HEXAWARE), whose
   figures the store keeps under the successor's code.
+
+## Finished, 30 Dec 2026 (seventh session, autopilot 1230-0020-p6, Opus 5.6; commit `95edfead`)
+
+The whole story diff was read again (code, tests, documents, map): no fault in the code. Main's records merged in (`dd3d9729`; no code had moved).
+
+- **The six cases that had never run:** four passed. The two renamed-company cases failed, and the fault was in the tests: the suite reads an empty registry of
+  company names (`tests/conftest.py`), so no name could change. They read the shipped one now. A third test passed only because of that: it said a day before
+  a renaming is asked under the old code. The registry gives today's code for any day, on purpose (NSE moves the whole past to the new code), so the
+  test now asks for ETERNAL, and TECHNICAL_DESIGN's "on the analysis's day" became "today".
+- **Shown to fail without the fixes:** on `44db1853`'s `shadow.py` the six rename and empty-list cases fail and the other 34 of the file pass.
+- **Map:** the generator took the written text as it was. The page's build stopped until the two parts that gained a line (M2.4, M11.4) were read for a money
+  rule: neither has one, so only their counts changed in `curated/atlas.yaml`. Map and Atlas made again.
+
+| Check (on `95edfead`'s files) | Result |
+|---|---|
+| The story's three test files | 121 passed |
+| Neighbours (map, watches, search shadow, second search, guest lane, event feed, backup, hermetic, sector benchmark and others) | 795 passed |
+| Atlas logic test | 65 passed |
+| Guards: map, KT documents, watches, handoff size, resume files, broad excepts, deletions | pass |
+| `autopilot.sh proof main..story/PR-021` | proven: fails without the change (1 error: the module is absent), passes with it (160) |
+| **Full suite** | started 00:52 IST in the clean copy; **result not known here**: `autopilot.sh suite result 95edfead` must exit 0 |
+
+**For the reviewer:** base `0a7ddc1f`, code revision `95edfead`. A packet (card, diff, test and guard results, callers) is on this box, outside git:
+`analysis_data/pr021/packet-95edfead.md`. Main's code moving first means a merge and a new suite.

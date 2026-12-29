@@ -1,20 +1,19 @@
 # PR-021 resume (decision path; store, dated reader and shadow block only)
 
-**Done:** on `story/PR-021`, `e57d548e`: all code (read whole again on 30 Dec, nothing to change), its tests, the documents, the map's written parts
-(`tools/architecture_map/model/curated/`) and the watch `PR-021-W1` (`config/milestones.yaml` and its STATE row, on the branch). Nothing uncommitted.
-Facts and choices: [receipt](PR-021-implementation.md).
+**Built, review required:** `story/PR-021`, `95edfead`. Code, tests, documents, map, Atlas and the watch `PR-021-W1` are in; proof and guards pass.
+Nothing uncommitted. Facts and choices: [receipt](PR-021-implementation.md), last section first.
 
-**Not run on this code:** any test. 115 passed on `44db1853`; `cc0b6a6a` added 6 cases (renamed companies, an empty old list) that have never run.
+**Waiting:** the full suite on `95edfead`, started 30 Dec 00:52 IST in the clean copy.
 
-**Next step**, in this order, when `autopilot.sh pushing` says no push test runs (the paper's planting may hold the lock:
-`touch /home/coder/project/paper/experiment/planting.pause`, remove it after). Merge main first if its code moved.
+**Next step** (a fresh session on Opus, not one that built it):
 
-1. **Tests:** `tests/unit/test_reported_financials{,_store,_shadow}_pr021.py`. The renamed-company and empty-list cases must fail on `44db1853`'s `shadow.py`.
-2. **Map:** `python tools/architecture_map/model/generate.py`, then `npm ci && npm run build` in `tools/architecture_map/atlas` (it also embeds
-   TECHNICAL_DESIGN); the map logic, docs and watch tests. Never beside a suite. The curated text has not been through the generator: expect a complaint
-   about a source name or a line's form. Commit what they write.
-3. **`autopilot.sh proof main..story/PR-021`**, then the packet, on that branch.
-4. **Suite** in the clean copy (`autopilot.sh suite start <commit>`), its `waits_for_run` in STATE.
-5. When it passes: results in the receipt, `review_required`, and the next session is the fresh review (Opus).
+1. Remove `waits_for_run` from the story's STATE row.
+2. `autopilot.sh suite result 95edfead`: exit 0 is a pass. 3: still running. Anything else: read the output it names, fix on the branch with a
+   test, build the map again if code moved, and start a new suite (`status` changes_requested).
+3. On a pass, the fresh review by `REVIEW.md`, from the diff and the code (`git diff 0a7ddc1f 95edfead`), into `evidence/PR-021-review.md`.
+4. Accepted: if main's code moved since, merge it, make the map again and run the suite on that commit; then merge to main, archive the task, delete
+   this file. The watch's `since` in `config/milestones.yaml` is 30 Dec: set it to the day of the deploy.
+
+Rows are recorded from the first deploy on; the first full look is the Saturday discovery run (2 Jan if it is live by then).
 
 **Opus check:** none owed (Opus wrote it); the fresh review is.

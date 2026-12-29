@@ -61,3 +61,7 @@ Recorded in the digest and scorecard, the reason in words, one setting per portf
 Read-only: the main book's digest of the first 16:30 review after the deploy holds `loss_limit` with `on` false, its review day's date and a fall
 near a recount from `value_history.jsonl`; the next Sunday scorecard shows "Below its highest value"; no "the book's fall was not read" in the log.
 `production_verification`: pending deployment.
+
+## Production: `PR-028-W1` passed (30 Dec 2026)
+
+Autopilot 1230-0101-p9, read-only. the digests of 23, 24 and 28 Dec hold loss_limit on false with the review day's date; falls 4.37, 4.99 and 4.86% against a recount from value_history of 4.38, 5.0 and 4.86%; the 27 Dec scorecard shows 'Below its highest value'; no 'fall was not read' since 25 Dec.

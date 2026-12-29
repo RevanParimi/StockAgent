@@ -491,16 +491,6 @@ watches:
     deadline: 2027-01-18
     action: "Guide 11-O on a phone (open the app twice)."
 
-  - id: FIX-032-W1
-    story: FIX-032
-    title: "Your re-run of FIX-032's probe"
-    check: manual_confirmation
-    needs: eyes
-    since: 2026-11-17
-    due: 2026-11-24
-    deadline: 2026-12-31   # extended 9 Dec 2026: the owner's laptop step, still unread
-    action: "Run FIX-032's probe from your laptop; STATE row FIX-032-W1 has the command."
-
   - id: PR-014-R2
     story: PR-014
     title: "Results at 8 weeks of buying"
@@ -577,16 +567,6 @@ watches:
     deadline: 2027-01-08
     action: "STATE pending_production_checks, row FIX-044-W1, has the command and the pass rule."
 
-  - id: SA-042-W1
-    story: SA-042
-    title: "Every run of the ten jobs checks in with Healthchecks.io, and no check pages falsely"
-    check: manual_confirmation
-    needs: eyes
-    since: 2026-12-07
-    due: 2026-12-14
-    deadline: 2027-01-15
-    action: "Guide 12-X, after your setup (docs/modules/M12-witness-runbook.md); STATE pending_production_checks, row SA-042-W1, has the reads and the pass rule."
-
   - id: FIX-052-W1
     story: FIX-052
     title: "The January cycle's first paper stage writes its hints and thesis lines only in the paper tree"
@@ -648,16 +628,6 @@ watches:
     deadline: 2027-03-26
     action: "STATE pending_production_checks, row FRESH-1-W1, has the rule and the dates."
 
-  - id: PR-044-W1
-    story: PR-044
-    title: "The first Saturday run with the second search: both halves of the dives, what was read, failures, seconds"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-23
-    due: 2026-12-26
-    deadline: 2027-01-04
-    action: "STATE pending_production_checks, row PR-044-W1, has the check and the pass rule."
-
   - id: PR-044-R1
     story: PR-044
     title: "Do Exa's excerpts make the dives' calls better: the rule's one reading, then every dive reads or the switch goes off"
@@ -701,16 +671,6 @@ watches:
     deadline: 2027-01-06
     action: "STATE pending_production_checks, row MODEL-1-W1, has the check and the pass rule."
 
-  - id: PR-028-W1
-    story: PR-028
-    title: "Each review day's digest says how far the book is below its highest value, and the Sunday scorecard shows the line"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-23
-    due: 2026-12-27
-    deadline: 2027-01-04
-    action: "STATE pending_production_checks, row PR-028-W1, has the check and the pass rule."
-
   - id: PR-020-W1
     story: PR-020
     title: "The record page's figures equal the week's scorecard in production"
@@ -730,16 +690,6 @@ watches:
     due: 2027-02-22
     deadline: 2027-03-08
     action: "STATE pending_production_checks, row PR-028-R1, has the check and the pass rule."
-
-  - id: PR-027-W1
-    story: PR-027
-    title: "The holdings-together row is written after each review and the Sunday scorecard shows its two lines"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-23
-    due: 2026-12-27
-    deadline: 2027-01-04
-    action: "STATE pending_production_checks, row PR-027-W1, has the check and the pass rule."
 
   - id: PR-027-R1
     story: PR-027
@@ -773,16 +723,6 @@ watches:
     due: 2026-12-30
     deadline: 2027-01-13
     action: "STATE pending_production_checks, row HARNESS-30-W1, has the check and the pass rule."
-
-  - id: PR-032-W1
-    story: PR-032
-    title: "Industry lenses in production: the lens is recorded, and the two buy inputs the bench did not measure"
-    check: manual_confirmation
-    needs: read
-    since: 2026-12-24
-    due: 2026-12-27
-    deadline: 2027-01-03
-    action: "STATE pending_production_checks, row PR-032-W1, has the check and the pass rule."
 
   - id: CLEAN-003-W1
     story: CLEAN-003

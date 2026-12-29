@@ -164,3 +164,9 @@ curated M12 text and `witness.py`'s docstring still say Telegram: they change wi
 that rebuilds the Atlas or touches the witness (the Atlas embeds the design text). The sign-ups,
 the webhook and `HC_PING_KEY` stay the owner's steps; `SA-042-W1` reads after the key is set.
 Recorded by autopilot `1208-0908-p1`.
+
+## Production: `SA-042-W1` passed (30 Dec 2026)
+
+Autopilot 1230-0101-p9 (OPS-008), read-only. 22 to 29 Dec: each of the ten jobs has a start and a success ping in Healthchecks.io for every
+row in `job_runs` (all `ok` or `skipped_by_gate`), no check went down, and `HC_PING_KEY` is set. The only `[witness]` warnings are four 404s
+on 22 to 25 Dec for `ops_status_green`, the status check of SA-041 (not one of the ten), before that check was made.

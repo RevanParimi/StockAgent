@@ -1,20 +1,17 @@
 # PR-021 resume (decision path; store, dated reader and shadow block only)
 
-**Done:** the measurement and design in [the receipt](PR-021-implementation.md) (read its **p35** parts: they replace the older words), and step 1
-on `story/PR-021`, commit `44047a6c`: `services/data/financials/filings.py` (`listings`, `parse_filing`), 15 cut-down real filings with NSE's list
-rows in `tests/fixtures/financials/`, and `tests/unit/test_reported_financials_pr021.py`. **These tests have never been run.** Run as a
-script over 84 saved filings, 83 gave rows. Nothing uncommitted.
+**Done:** on `story/PR-021`, commit `743137cf` (main of 29 Dec is merged in): the code of steps 1 to 4. In `services/data/financials/`: `filings.py`,
+`store.py`, `yahoo.py`, `block.py`, `shadow.py`; two lists and a size limit in `nse_disclosures.py`; a thread name in `search_shadow.py`; settings
+`REPORTED_FINANCIALS_*`; `_shadow_reported_financials` in `base_orchestrator.py`. Choices that differ from the design: [receipt](PR-021-implementation.md), "Built, 29 Dec".
+**No pytest has run on any of it**; only `analysis_data/pr021/smoke.py` (30 companies, no network) and a read of the code. Nothing uncommitted.
 
-**Next step:** if PR-024's suite has ended, its fresh review goes first. Then, with no suite running, on `story/PR-021`:
+**Next step**, on the branch (merge main first if its code moved). Before a test: `touch paper/experiment/planting.pause`, wait for the suite lock, remove the file after.
 
-1. Run that test file; fix what fails.
-2. `store.py` (rows, `as_known_on`, `coverage`), the invariant test first: no row published after D, over random D and every fixture.
-3. `results_filings` and `integrated_results` in `services/data/fetchers/nse_disclosures.py` (`_get`, line 62), and a size limit argument on
-   `fetch_document` (line 123): 12 MB here.
-4. `shadow.py`, after `services/data/fetchers/search_shadow.py:480-621`; queue it beside `_shadow_company_search` in
-   `src/backend/shared/pipeline/base_orchestrator.py:762`; settings beside `SEARCH_SHADOW_*` in `settings/base.py:249`. Yahoo rows here.
-5. The records the receipt lists, then map, pages, proof, packet, suite.
+1. `tests/conftest.py`: an autouse fixture that sets `REPORTED_FINANCIALS_ENABLED` false (else analysis tests start the thread and ask NSE).
+   `tests/unit/shared/test_sector_benchmark_sa010.py:239`: its stub needs `_shadow_reported_financials`.
+2. Run `tests/unit/test_reported_financials_pr021.py`; fix what fails.
+3. Write the tests the receipt lists under "Tests owed" (invariant first); Yahoo fixture: `tests/fixtures/financials/yahoo_statements.json`.
+4. Shorten the block's "Not given" list: it names each period and is over half the text.
+5. The records the receipt's "Records owed" lists, map and pages, proof, packet, self-review of the whole diff, suite; then `review_required`.
 
-**Data (this box, outside git):** `analysis_data/pr021/m30/` (documents and lists), `renamed/` (three renamed companies), `yf30.json`.
-
-**Failing tests:** unknown, none run. **Opus check:** none owed (Opus wrote it).
+**Failing tests:** unknown. **Opus check:** none owed (Opus wrote it); the fresh review is.

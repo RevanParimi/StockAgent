@@ -1,9 +1,10 @@
-# PR-021 — reported financials, kept with the date each became public (receipt; step 1 of 5 written, not tested)
+# PR-021 — reported financials, kept with the date each became public (receipt; steps 1 to 4 of 5 written, not tested)
 
 Lane: **decision path** (the card: it feeds the analysis later; now store, dated reader and shadow block only). Autopilot 1228-0929-p34
 (Opus 5.6, 28 Dec 2026) measured the sources and wrote this design, then reached its context budget. Autopilot 1228-0936-p35 (Opus 5.6, the same day) checked it on the documents, corrected it (marked
 **p35** below) and wrote step 1, `filings.py` with its tests: commit `44047a6c` on `story/PR-021`. **Its tests have not been run**: PR-024's suite
-held the box. The building session runs them first, adds steps 2 to 5 and the results here, and stops at `review_required`.
+held the box. Autopilot 1229-2334-p2 (Opus 5.6, 29 Dec 2026) wrote steps 2 to 4,
+commit `743137cf`, and reached its budget before a test ran ("Built, 29 Dec" below). The next session tests, finishes step 5 and stops at `review_required`.
 
 ## Measured, 28 Dec 2026: 30 stocks (10 named, 20 drawn at random from NSE's EQ list, seed 21)
 
@@ -118,3 +119,26 @@ both pages rebuilt), watch `PR-021-W1` (two weeks of rows: coverage, agreement w
 
 **Open for the builder:** NSE is asked at most 3 times a second across the whole process, so a first fill (about 33 documents, 11 seconds or
 more) shares that with the next dive's own requests; check that it delays none of them by more than a second or two.
+
+## Built, 29 Dec 2026 (steps 2 to 4, commit `743137cf`, no pytest run yet)
+
+`store.py` (rows, `as_known_on`, `coverage`), `yahoo.py` (Yahoo's rows), `block.py` (the text), `shadow.py` (fill and record). Where they differ from the design above:
+
+- **Every NSE document gives its rows, also when the figures equal an earlier filing's.** "Equal figures add no row" depends on the order of
+  reading: figures 100, 90, 100 filed in turn, the middle one read last, would leave 90 as the latest. Only a Yahoo reading equal to the last one adds nothing.
+- **The Q4 file is read too, not only the annual file:** about 7 more requests once per company, and no rule for a Q4 file corrected later.
+- **A document that fails, or comes back as no filing (NSE's error page), is tried again, after the others;** three in a row end the run. One too
+  large, or of an unknown format, is recorded and not asked again.
+- **Yahoo rows read for the first time in a run are not in that run's own block:** they were not known at the analysis's moment. They show from the next analysis on.
+- Yahoo's sales are taken only where its statement has an operating line and the company's own filings are not a lender's or an insurer's.
+- NSE lists are asked before Yahoo: until both have answered once, Yahoo is not asked.
+
+**Smoke run** (`analysis_data/pr021/smoke.py`: 30 companies, their saved lists, 84 documents and Yahoo statements, no network): every company got figures;
+POLYCAB's Sept 2026 quarter reads as in "Design" (sales ₹9,899 crore, operating profit ₹1,422 crore). It says nothing about coverage: 4 documents a company are saved.
+
+**Tests owed:** the invariant (the answer on day D is the same with every later row removed or changed, over random D and all fixtures); a day against a time, and
+zones; a correction is a new row and the old figure is read before it; a later filing without a line does not take it back; any reading order gives one
+answer (100, 90, 100); the basis rule; Yahoo only for periods NSE lacks, only from its first reading, and replaced from the day NSE has it; POLYCAB's Yahoo quarter against its filing;
+coverage counts; an unreadable file is not written over; two writers lose nothing; fill: one basis, each document once, the limit, failures last, the error page,
+too large, half a list, what is asked the same day and the next; the row leaves out what was filed after the analysis; a lender has no cash ratio, nor
+years with a gap; the prompt byte for byte the same on and off; not in the guest lane, not for a failed analysis; the switch; a failure row.

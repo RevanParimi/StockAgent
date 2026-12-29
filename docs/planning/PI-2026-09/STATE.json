@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "pi": "PI-2026-09",
-  "updated_at": "2026-12-29",
+  "updated_at": "2026-12-30",
   "baseline_commit": "9a805878ed19c0cda7833d5b897ac05ee407436d",
   "audit": {
     "status": "complete",
@@ -10,7 +10,7 @@
   },
   "active_task": "PR-021",
   "next_task": "PR-021",
-  "next_phase": "PR-021 (decision path), on story/PR-021 (743137cf: code of steps 1 to 4, no test run yet): steps 1 to 5 of evidence/PR-021-resume.md, tests first. Before a test: touch paper/experiment/planting.pause and wait for the suite lock (session stockagent-d6 held it 29 Dec 23:40); remove the file after. Then PAPER-6, OPS-008 (three checks end 31 Dec; read with it the five watches that end 3 and 4 Jan), FIX-097, FIX-098, FIX-099, DATA-4. Push pending: PR-024, live before Sat 2 Jan 12:30. PAPER-3: look 30 Dec 07:30.",
+  "next_phase": "PR-021 (decision path), on story/PR-021 (44db1853: code and tests of steps 1 to 4, 115 pass, no full suite yet): the five steps of evidence/PR-021-resume.md (documents, map, watch, self-review and proof, suite), then review_required. Then PAPER-6, OPS-008 (three checks end 31 Dec; read with it the five watches that end 3 and 4 Jan), FIX-097, FIX-098, FIX-099, DATA-4. Push pending: PR-024, live before Sat 2 Jan 12:30. PAPER-3: look 30 Dec 07:30.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-089-W1", "story": "FIX-089", "due_ist": "after the deploy carrying 50a79a05; first look Sun 10 Jan 2027, deadline Sun 31 Jan 2027", "status": "pending", "check": "Read-only, after the deploy: the first Sunday scorecard row after a week with a Friday sale or valuation carries booked_late, and its \"You vs the Nifty\" week reads \"since\" the previous Thursday. No Friday sale or valuation in any week by the deadline: close on the tests. Fail: a FIX card.", "trigger": "The first continue after the scorecard of Sun 10 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-089.md (Production verification) and STATE/HANDOFF"},
@@ -7937,6 +7937,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-30", "event": "PR-021, fourth session (autopilot 1229-2343-p3, Opus 5.6): the tests of the store, the shadow job and the prompt written and run, 115 pass; an unknown XML encoding is refused instead of raising; the block's list of missing figures shortened (44db1853); documents, map, watch and the full suite are owed; handed over at the context budget."},
     {"date": "2026-12-29", "event": "PR-021, third session (autopilot 1229-2334-p2, Opus 5.6): main merged into story/PR-021, then the dated store, Yahoo's rows, the block and the shadow job written (743137cf); smoke-run on 30 companies' saved filings, no pytest run (session stockagent-d6 held the suite lock) and no test written for them; handed over at the context budget."},
     {"date": "2026-12-29", "event": "PR-024 done (autopilot 1229-2328-p1, Opus 5.6): the full suite passed on ae91d96f (12,835 and 59), main's code had not moved, merged as 0165e3e5; shadow only, watch PR-024-W1. FIX-100-W1 passed (CI green on a614d5b4, the live app serves the fixed file). OPS-008 moved ahead of FIX-097: three of its checks end 31 Dec."},
     {"date": "2026-12-29", "event": "PR-024's fresh review finished (autopilot 1229-1627-p6, Opus 5.6): accepted at ae91d96f if the full suite passes there; 141 story, 34 reviewer's and 4,784 neighbouring tests pass, 28 of 29 planted faults caught and the last changes nothing, proof passes; three low findings in B-402. The suite runs in the clean copy; not merged."},

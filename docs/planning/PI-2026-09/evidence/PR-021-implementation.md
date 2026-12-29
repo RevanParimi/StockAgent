@@ -1,10 +1,11 @@
-# PR-021 — reported financials, kept with the date each became public (receipt; steps 1 to 4 of 5 written, not tested)
+# PR-021 — reported financials, kept with the date each became public (receipt; steps 1 to 4 of 5 written and tested, no full suite yet)
 
 Lane: **decision path** (the card: it feeds the analysis later; now store, dated reader and shadow block only). Autopilot 1228-0929-p34
 (Opus 5.6, 28 Dec 2026) measured the sources and wrote this design, then reached its context budget. Autopilot 1228-0936-p35 (Opus 5.6, the same day) checked it on the documents, corrected it (marked
 **p35** below) and wrote step 1, `filings.py` with its tests: commit `44047a6c` on `story/PR-021`. **Its tests have not been run**: PR-024's suite
 held the box. Autopilot 1229-2334-p2 (Opus 5.6, 29 Dec 2026) wrote steps 2 to 4,
-commit `743137cf`, and reached its budget before a test ran ("Built, 29 Dec" below). The next session tests, finishes step 5 and stops at `review_required`.
+commit `743137cf`, and reached its budget before a test ran ("Built, 29 Dec" below). Autopilot 1229-2343-p3 (Opus 5.6, 30 Dec 2026) read that
+code, wrote its tests and fixed what they found, commit `44db1853` ("Tested, 30 Dec" below). The next session does step 5 and stops at `review_required`.
 
 ## Measured, 28 Dec 2026: 30 stocks (10 named, 20 drawn at random from NSE's EQ list, seed 21)
 
@@ -136,9 +137,18 @@ more) shares that with the next dive's own requests; check that it delays none o
 **Smoke run** (`analysis_data/pr021/smoke.py`: 30 companies, their saved lists, 84 documents and Yahoo statements, no network): every company got figures;
 POLYCAB's Sept 2026 quarter reads as in "Design" (sales ₹9,899 crore, operating profit ₹1,422 crore). It says nothing about coverage: 4 documents a company are saved.
 
-**Tests owed:** the invariant (the answer on day D is the same with every later row removed or changed, over random D and all fixtures); a day against a time, and
-zones; a correction is a new row and the old figure is read before it; a later filing without a line does not take it back; any reading order gives one
-answer (100, 90, 100); the basis rule; Yahoo only for periods NSE lacks, only from its first reading, and replaced from the day NSE has it; POLYCAB's Yahoo quarter against its filing;
-coverage counts; an unreadable file is not written over; two writers lose nothing; fill: one basis, each document once, the limit, failures last, the error page,
-too large, half a list, what is asked the same day and the next; the row leaves out what was filed after the analysis; a lender has no cash ratio, nor
-years with a gap; the prompt byte for byte the same on and off; not in the guest lane, not for a failed analysis; the switch; a failure row.
+## Tested, 30 Dec 2026 (commit `44db1853`; the full suite has not run)
+
+115 tests pass: 38 on the filings (`test_reported_financials_pr021.py`, written in step 1, run for the first time), 43 on the store, Yahoo's rows and
+the block (`..._store_pr021.py`), 34 on the job and the analysis path (`..._shadow_pr021.py`); 232 with the search shadow's, the guest lane's and the
+sector benchmark's.
+
+- **The invariant** changes the future, not the filter: over the real filings, Yahoo's rows and 12 made-up histories, the answer for a moment is the
+  same with every later row removed, altered, or added, and mentions no later time. A second test holds each figure to a slow reading of the rule.
+- **Seven faults put in by hand, all caught:** no date limit; the basis from the newest row alone; Yahoo beside NSE's own period; a day ending at
+  its start; the block read as of now instead of the analysis's moment; half a list taken for a whole one; no stop after three failures.
+- **Found and fixed:** a document that names an unknown XML encoding raised `LookupError` out of `parse_filing`; it is refused now. The fill would
+  have stopped at that document each time.
+- **The block's "Not given" list** gives each reason once, with its figures; the '-' in the table says which periods. The longest block of the
+  30-company smoke run is 1,018 characters (4 saved documents a company, so a full one is longer).
+- The suite runs with the shadow off (`tests/conftest.py`); the shipped value is pinned from `config.yaml`.

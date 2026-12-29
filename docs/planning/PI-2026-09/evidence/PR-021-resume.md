@@ -5,6 +5,9 @@ Nothing uncommitted. No Opus check owed.
 
 **Waiting:** the full suite on `0088df03`, in the clean copy since 30 Dec 02:33 IST; look at 04:18. OPS-008 waits for the same run.
 
+**Result, 30 Dec 03:09: failed** (12956 passed, then 1 failed: `test_ui_no_invented_figures_pr001.py::test_no_invented_figures_browser_suite`,
+node subtest "PR-001 screens"). Not looked into (the phase that saw it ran on Sonnet).
+
 **Next step** (on Opus):
 
 1. Remove `waits_for_run` from PR-021's and OPS-008's STATE rows.

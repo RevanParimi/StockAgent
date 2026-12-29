@@ -1,19 +1,20 @@
 # PR-021 resume (decision path; store, dated reader and shadow block only)
 
-**Done:** on `story/PR-021`, `cc0b6a6a`: code of steps 1 to 4, read whole on 30 Dec. 115 tests passed on `44db1853`; the last commit (renamed companies,
-an empty old list) adds 6 cases that **have not run**. Nothing uncommitted. Facts and choices: [receipt](PR-021-implementation.md), "Self-review" and "Build sheet".
+**Done:** on `story/PR-021`, `e57d548e`: all code (read whole again on 30 Dec, nothing to change), its tests, the documents, the map's written parts
+(`tools/architecture_map/model/curated/`) and the watch `PR-021-W1` (`config/milestones.yaml` and its STATE row, on the branch). Nothing uncommitted.
+Facts and choices: [receipt](PR-021-implementation.md).
 
-**Next step** (merge main first if its code moved), then `review_required`:
+**Not run on this code:** any test. 115 passed on `44db1853`; `cc0b6a6a` added 6 cases (renamed companies, an empty old list) that have never run.
 
-1. **Run** `tests/unit/test_reported_financials{,_store,_shadow}_pr021.py` when no suite or push test runs (the paper's planting may hold the lock:
-   `touch /home/coder/project/paper/experiment/planting.pause`, remove it after). The renamed-company and empty-list cases must fail on `44db1853`'s `shadow.py`.
-2. **Documents** (text: "Build sheet"), beside the search shadow's lines: `CODEBASE.md` (1054, 1081, settings near 803); `docs/TECHNICAL_DESIGN.md` (a part
-   after "### Search shadow", 658; settings 348; records 384); `docs/modules/M2-data.md` (174, 202, 244, 268, section 7), `M11-measurement.md` (206, 235, 308),
-   `M12-operations.md` (341); `docs/TEAM_TESTING_GUIDE.md` (after 119); EDGE-ROADMAP's row (122). Print only these lines: the files are long.
-3. **Map:** `tools/architecture_map/model/curated/`: `modules/M02-data.yaml` (M2.4), `M03-research.yaml` (41), `M11-measurement.yaml` (M11.4), `stores.yaml`,
-   `atlas/M2.yaml` (a `feeds-` passage), `atlas/M11.yaml` (295). Then `generate.py` and the Atlas build (not beside a suite).
-4. **Watch `PR-021-W1`**: `config/milestones.yaml` and a STATE row, as PR-024's (`470051cf`): two weeks of rows; coverage, block size, failures, agreement
-   with today's text.
-5. `proof main..HEAD`, packet, the suite in the clean copy (`autopilot.sh suite start`).
+**Next step**, in this order, when `autopilot.sh pushing` says no push test runs (the paper's planting may hold the lock:
+`touch /home/coder/project/paper/experiment/planting.pause`, remove it after). Merge main first if its code moved.
+
+1. **Tests:** `tests/unit/test_reported_financials{,_store,_shadow}_pr021.py`. The renamed-company and empty-list cases must fail on `44db1853`'s `shadow.py`.
+2. **Map:** `python tools/architecture_map/model/generate.py`, then `npm ci && npm run build` in `tools/architecture_map/atlas` (it also embeds
+   TECHNICAL_DESIGN); the map logic, docs and watch tests. Never beside a suite. The curated text has not been through the generator: expect a complaint
+   about a source name or a line's form. Commit what they write.
+3. **`autopilot.sh proof main..story/PR-021`**, then the packet, on that branch.
+4. **Suite** in the clean copy (`autopilot.sh suite start <commit>`), its `waits_for_run` in STATE.
+5. When it passes: results in the receipt, `review_required`, and the next session is the fresh review (Opus).
 
 **Opus check:** none owed (Opus wrote it); the fresh review is.

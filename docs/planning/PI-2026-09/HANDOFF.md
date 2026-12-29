@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-30 (PR-024 merged, push pending, live before Sat 2 Jan 12:30; next PR-021's documents and suite)
+# Current handoff - 2026-12-30 (PR-024 merged, push pending, live before Sat 2 Jan 12:30; next PR-021's tests, map build and suite)
 
 ## Now
 
@@ -15,7 +15,7 @@
   is filled. You file it when planting ends and the key's hash is in it (PAPER-3). Also [PAPER-6](stories/PAPER-6.md), B-399.
 - **PR-024 done** (decision path, shadow only; [review](evidence/PR-024-review.md)): merged as `0165e3e5`. **Push pending** (next window 30 Dec 00:10);
   live before Sat 2 Jan 12:30. Watch `PR-024-W1` (3 Jan).
-- **Next: [PR-021](evidence/PR-021-implementation.md)** (`story/PR-021`, `cc0b6a6a`: code read, 2 gaps fixed, 6 new cases not run; owed: those, documents, map, watch, suite;
+- **Next: [PR-021](evidence/PR-021-implementation.md)** (`story/PR-021`, `e57d548e`: code, documents, map text, watch written; owed: tests (6 cases never run), map build, proof, suite;
   [resume](evidence/PR-021-resume.md)). No page build beside a suite (B-379). `pytest` here exits 1
   with all passed: a local file ([076](evidence/FIX-076.md), "Session 6"). Money fixes 075 to 095 are live: entries in the archive.
 - **Then PAPER-6 and OPS-008**, moved ahead of FIX-097: `FIX-032-W1`, `PR-001-E1`, `PR-007-E1` end **31 Dec**. Read with it the watches that end

@@ -187,3 +187,20 @@ The places are in the resume file; the facts to put there:
   prompts byte-identical, no row with the switch off.
 - **Map:** M2.4 gets the four modules, `submit_shadow` and `as_known_on`, the setting and one logic line; M3.1's logic a line beside "queue the search
   shadow"; M11.4's shadow list a line; `stores.yaml` one entry (writer and reader M2.4) and the log.
+
+## Documents, map text and watch, 30 Dec 2026 (sixth session, autopilot 1230-0015-p5, Opus 5.6; commit `e57d548e`)
+
+**No test has run on this commit or on `cc0b6a6a`:** the runner's push test held the box for the whole session. The generated map (`model.json`) and the
+Atlas page are not made again yet either.
+
+- **Self-review of the whole diff**, as the finishing rule asks: the five modules, the changes to existing files and the three test files. No fault found.
+- **Written** from the build sheet above: `TECHNICAL_DESIGN.md` (a part in section 4, two rows in section 3), `CODEBASE.md`, the M2, M11 and M12 pages,
+  `DELETIONS.md` (the file's bookkeeping is written over; its figures never are), testing guide case 02-X, EDGE-ROADMAP's row, and the map's curated parts
+  (M2.4, M3.1, M11.4, the store, one Atlas question).
+- **Where it differs from the build sheet:** the part stands after "The deep dive's second search", not before it, since the search shadow's text calls that
+  "the next part".
+- **Watch `PR-021-W1`:** first look 17 Jan 2027, deadline 14 Feb. Two weeks of rows: one for each analysis, no failed row, no later filing in a block, under
+  5% of documents failed, and at least half the fully read companies with 12 quarters and half with 5 years (measured: 19 and 18 of 30). Block length, seconds
+  a row and agreement with today's text are recorded without a pass rule.
+- **For the later story that lets an analysis read the block:** decide first about a company whose identity is unresolved (TATAMOTORS, HEXAWARE), whose
+  figures the store keeps under the successor's code.

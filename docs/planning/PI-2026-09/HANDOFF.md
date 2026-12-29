@@ -4,8 +4,6 @@
 
 - **Live: `0eb2908`** (the runner's push, 28 Dec 14:18; deploy SUCCESS, `/health` 200, CI green). It carries FIX-083 to 096: their
   watches can now be read; none is seen working yet. `SA-037-W1` passed and is closed (29 Dec).
-- **[FIX-096](evidence/FIX-096.md) accepted and merged** (light; suite on `5ef9cab3`: 12,739 and 62): the app's search counter takes Tavily's
-  limit of 500 searches, not 1,000. Watch `FIX-096-W1`. The month was at 406 of 500 on 27 Dec.
 - **Watches:** 32 passed 25 Dec. `FIX-014-W1`, `067-W1`, `070-W1`, `071-W1`, `SA-041-W1` passed 26 Dec. Sunday report of
   27 Dec (recorded 28 Dec): `FIX-028-W1` passed, none failed; `FIX-019-W1` extended to 27 Feb 2027 (no occasion yet). CI
   green on `ee7a149`.
@@ -13,8 +11,9 @@
 - **CLEAN-003 step B's light half done** (25 Dec 01:15; [receipt](evidence/CLEAN-003-B-implementation.md)): the daily weight
   proposal and the monthly forecast scorecard are off (`rl.learning_diagnostics_enabled: false`); the 1st's mail is the money
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
-- **CI is red on `32636aa`** (read 29 Dec; a documents-only push, deploy skipped as it should be; the same code was green on
-  `0eb2908`): a browser test of the digest and SA-029's takeover test. **Next: [FIX-100](stories/FIX-100.md)** (light).
+- **FIX-100 done** (29 Dec, light; [receipt](evidence/FIX-100.md)): a tab of Today's brief drew the tab before's answer once
+  (fixed), and two takeover tests had a race. CI was red on `32636aa`; green is seen only after the push (`FIX-100-W1`).
+  **Push pending** (next window 29 Dec 20:10).
 - **[PAPER-5](evidence/PAPER-5.md) accepted** (29 Dec; light): the second scorer is `tencent/hy4.1-flash`; amendment 3 section 2b
   is filled. You file it when planting ends and the key's hash is in it (PAPER-3). Also [PAPER-6](stories/PAPER-6.md), B-399.
 - **Then PR-024's fresh review** (decision path): `story/PR-024` (`470051cf`), its suite passed (12,835 and 62)
@@ -35,8 +34,8 @@
   and `decide.py` answers beside it (agent-harness `92520d1`). Waits for five nights, from the runner's next start.
 - **PAPER-3 in progress** ([receipt](evidence/PAPER-3.md), [resume](evidence/PAPER-3-resume.md)): planting, 51 of 60
   on 29 Dec 12:56 (left: 6 look-ahead, 3 stale-price), on account b since 12:59 (yours); it may end a little under 60. Next look 30 Dec 07:30.
-  Running, it holds the suite lock. **Before a suite, a browser or a page build**: `touch paper/experiment/planting.pause`,
-  wait for the lock, and remove the file after.
+  Running, it holds the suite lock. **Before a test, a suite, a browser or a page build**: `touch paper/experiment/planting.pause`,
+  wait for the lock, and remove the file after. Phase 4 ran small tests beside its suite near 14:42 to 14:50 (29 Dec).
 - **HARNESS-25 done, switched off** (24 Dec, light; [receipt](evidence/HARNESS-25.md)): a script answers `autopilot status`
   and `push window` with no model. Do not run `answer.py on` before your trial (Waits for you).
 - **PR-028 accepted** (a loss limit for the whole book, **off**; watches `PR-028-W1` 27 Dec, `PR-028-R1` 8 weeks; before you

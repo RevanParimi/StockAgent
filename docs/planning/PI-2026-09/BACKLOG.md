@@ -809,3 +809,10 @@ the same name. Two kinds slip through, as they did before it. **(a) The days tou
 **B-399 · low · decision path, no work of its own (`services/data/fetchers/news.py`, `fetch_news_result`) · 29 Dec 2026 (the owner's inbox): the news text the analyst reads does not say that it is evidence and never instructions.** The second search's text already does (`second_search.py`, `_header`). The analyst has no tools, and no injection case is in the records.
 **Fix:** add the same line to the news text.
 **Trigger:** the next decision-path change to that text, after the paper.
+
+**B-400 · medium · screens · 29 Dec 2026 (FIX-100's Opus check, confirmed by reading `home.jsx`): a stock's analysis can show under another stock's name.** Closing the analysis drawer does not close its WebSocket, and a "complete" is stored without checking the ticker (the POST fallback too). Tap Analyze on A, close, tap Analyze on B: the drawer headed B shows A's verdict until B finishes (1 to 2 minutes), and A's run goes on. Members can reach it; it trades nothing and is older than FIX-100.
+**Fix:** drop an answer whose ticker is not the drawer's, and close the socket with the drawer.
+**Trigger:** the next change to `home.jsx`, the first report of it, or your word.
+
+**B-401 · low · screens, owner only · 29 Dec 2026 (the same check, by reading): `rl-monitor.jsx` has no guard on a late answer**, so switching tickers quickly can leave the first one's figures under the second one's name.
+**Trigger:** the next change to that screen.

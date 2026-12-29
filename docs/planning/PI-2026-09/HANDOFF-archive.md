@@ -7,6 +7,13 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved from "Now", 29 Dec 2026 (autopilot 1229-1340-p4, FIX-100 accepted)
+
+- **CI is red on `32636aa`** (read 29 Dec; a documents-only push, deploy skipped as it should be; the same code was green on
+  `0eb2908`): a browser test of the digest and SA-029's takeover test. **Next: [FIX-100](stories/FIX-100.md)** (light).
+- **[FIX-096](evidence/FIX-096.md) accepted and merged** (light; suite on `5ef9cab3`: 12,739 and 62): the app's search counter takes Tavily's
+  limit of 500 searches, not 1,000. Watch `FIX-096-W1`. The month was at 406 of 500 on 27 Dec.
+
 ## Moved from "Now", 29 Dec 2026 (autopilot 1229-1329-p3, PAPER-5 accepted)
 
 - **Next: [PAPER-5](evidence/PAPER-5.md)** (light, in progress): resume (removed at acceptance). The second scorer is chosen

@@ -108,12 +108,15 @@ function AlertCard({ a }) {
 function InboxPanel({ onNav, tab, setTab }) {
   const active = INBOX_TABS.some(t => t.key === tab) ? tab : 'brief';
   const activeSpec = INBOX_TABS.find(t => t.key === active) || INBOX_TABS[0];
-  const [state, setState] = useStateInbox({ status: 'loading' });
+  const [answer, setAnswer] = useStateInbox({ status: 'loading' });
+  // FIX-100: an answer is drawn only on the tab it was fetched for. On a tap the
+  // new tab renders once before the effect below clears the old tab's answer.
+  const state = answer.tab === active ? answer : { status: 'loading' };
   const [nonce, setNonce] = useStateInbox(0);          // retry trigger
 
   useEffectInbox(() => {
     let alive = true;
-    setState({ status: 'loading' });
+    setAnswer({ status: 'loading', tab: active });
     fetch(activeSpec.url)
       .then(async (r) => {
         if (r.status === 404) return { status: 'empty' };
@@ -121,7 +124,7 @@ function InboxPanel({ onNav, tab, setTab }) {
         return { status: 'ok', data: await r.json() };
       })
       .catch((e) => ({ status: 'error', message: String((e && e.message) || e) }))
-      .then((s) => { if (alive) setState(s); });
+      .then((s) => { if (alive) setAnswer({ ...s, tab: active }); });
     return () => { alive = false; };
   }, [active, nonce]);
 

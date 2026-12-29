@@ -924,6 +924,16 @@ watches:
     deadline: 2027-03-31
     action: "STATE pending_production_checks, row FIX-095-W1, has the check and the pass rule."
 
+  - id: FIX-100-W1
+    story: FIX-100
+    title: "CI green on the push that carries FIX-100, and the live app serves the fixed inbox"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-29
+    due: 2026-12-30
+    deadline: 2027-01-15
+    action: "STATE pending_production_checks, row FIX-100-W1, has the check and the pass rule."
+
   - id: FIX-096-W1
     story: FIX-096
     title: "The search counter's log lines show Tavily's limit as 500"

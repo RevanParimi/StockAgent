@@ -8,11 +8,12 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "FIX-100",
-  "next_task": "FIX-100",
-  "next_phase": "FIX-100 (light): CI red on 32636aa, two tests (story card). Then PR-024's fresh review (decision path: story/PR-024, 470051cf, suite passed), then PR-021 (story/PR-021, 44047a6c, tests never run). Then STATE order: PAPER-6, FIX-097, FIX-098, OPS-008 (eyes checks due 31 Dec), FIX-099. PAPER-3: look 30 Dec 07:30; its step 4 has amendment 3 to hand the owner (2b filled).",
+  "active_task": "PR-024",
+  "next_task": "PR-024",
+  "next_phase": "PR-024's fresh review (decision path: story/PR-024, 470051cf, suite passed). First: touch paper/experiment/planting.pause before any test, remove it after. Then PR-021 (story/PR-021, 44047a6c, tests never run). Then STATE order: PAPER-6, FIX-097, FIX-098, OPS-008 (eyes checks due 31 Dec), FIX-099. FIX-100 is done; its push is pending (FIX-100-W1). PAPER-3: look 30 Dec 07:30; its step 4 has amendment 3 to hand the owner (2b filled).",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
+    {"id": "FIX-100-W1", "story": "FIX-100", "due_ist": "after the push that carries FIX-100; first look Wed 30 Dec 2026, deadline Fri 15 Jan 2027", "status": "pending", "check": "Read-only: python scripts/ci/check_github_ci.py on the pushed commit exits 0, and the app's /inbox.jsx as served holds 'FIX-100'. Pass: both. A failure: CI red on either of the two tests, or the old file served.", "trigger": "The first 'continue' conversation after that push.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-100.md and STATE/HANDOFF"},
     {"id": "FIX-089-W1", "story": "FIX-089", "due_ist": "after the deploy carrying 50a79a05; first look Sun 10 Jan 2027, deadline Sun 31 Jan 2027", "status": "pending", "check": "Read-only, after the deploy: the first Sunday scorecard row after a week with a Friday sale or valuation carries booked_late, and its \"You vs the Nifty\" week reads \"since\" the previous Thursday. No Friday sale or valuation in any week by the deadline: close on the tests. Fail: a FIX card.", "trigger": "The first continue after the scorecard of Sun 10 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-089.md (Production verification) and STATE/HANDOFF"},
     {"id": "FIX-088-W1", "story": "FIX-088", "due_ist": "after the deploy carrying 50a79a05; first look Tue 29 Dec, deadline Fri 8 Jan 2027", "status": "pending", "check": "Read-only, after the deploy: the next morning's stored brief of a cash-accounting book has basis \"equity\", and its total and total return are the Portfolio screen's. A brief built from a digest stored before the deploy reads \"open holdings\": wait one day. Fail: a FIX card.", "trigger": "The first continue after the morning brief of 29 Dec 2026.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-088.md (Production verification) and STATE/HANDOFF"},
     {"id": "FIX-096-W1", "story": "FIX-096", "due_ist": "after the deploy that carries FIX-096; first look Wed 30 Dec 2026, deadline Fri 15 Jan 2027", "status": "pending", "check": "Read-only: production's log after the deploy, the [api_usage] lines (the counter at boot, or a run's summary). Pass: Tavily's limit reads 500. A failure: any such line with another limit.", "trigger": "The first 'continue' conversation that starts on or after the due date.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-096.md and STATE/HANDOFF"},
@@ -2407,16 +2408,16 @@
       "points": 1,
       "priority": "P2",
       "scope": "planned",
-      "status": "todo",
+      "status": "done",
       "origin": "GitHub CI red on 32636aa, a documents-only push (read 29 Dec 2026, autopilot 1229-1329-p3). AGENTS.md: a red run is the next work.",
       "depends_on": [],
       "review_lane": "light: tests; a fault found in the product takes that code's lane",
-      "implementation_receipt": null,
+      "implementation_receipt": "docs/planning/PI-2026-09/evidence/FIX-100.md",
       "review_receipt": null,
-      "reviewed_revision": null,
+      "reviewed_revision": "base 5010e78c, code diff a0a1e05d; full suite passed on it; accepted without a fresh-session review (light)",
       "production_verification": {
-        "status": "not_started",
-        "evidence": null
+        "status": "pending_deployment",
+        "evidence": "Watch FIX-100-W1: CI green on the push that carries it, and the live inbox.jsx."
       },
       "blocked_reason": null
     },
@@ -8772,6 +8773,7 @@
     {"date": "2026-12-27", "event": "Autopilot 1227-0016-p23 (Opus 5.6): main merged into story/FIX-078 (0adb5c06); its fresh review read the code, found no fault, ran nothing (the push test held the box) and stopped at the context budget with no verdict. Notes: evidence/FIX-078-review.md."},
     {"date": "2026-12-28", "event": "Autopilot 1228-0927-p33 (Sonnet 5.6): FIX-096 (light) accepted: suite passed on 5ef9cab3 (12,739 and 62), merged to main; watch FIX-096-W1 after the next deploy."},
     {"date": "2026-12-28", "event": "PR-021 step 1 of 5 (autopilot 1228-0936-p35, Opus): the parser of NSE's results filings on story/PR-021 (44047a6c), 83 of 84 saved filings give rows when run as a script; its tests are written and never run (PR-024's suite held the box); four more traps and the Yahoo lines that may be used are in the receipt; handed over at the context budget."},
-    {"date": "2026-12-28", "event": "Evening triage (autopilot 1228-1830-p1, Sonnet 5.6): 11 causes, no P0; 8 are cut-off thesis reviews (FIX-099), the pledge alert is FIX-093's (screen written before its deploy), 2 expected notices. Inbox taken: FIX-097, FIX-098, OPS-008, PAPER-5."}
+    {"date": "2026-12-28", "event": "Evening triage (autopilot 1228-1830-p1, Sonnet 5.6): 11 causes, no P0; 8 are cut-off thesis reviews (FIX-099), the pledge alert is FIX-093's (screen written before its deploy), 2 expected notices. Inbox taken: FIX-097, FIX-098, OPS-008, PAPER-5."},
+    {"date": "2026-12-29", "event": "FIX-100 done (autopilot 1229-1340-p4, Sonnet 5.6, Opus check): a tab of Today's brief drew the tab before's answer once (inbox.jsx, fixed); the takeover tests let the supervisor's replacement beat the standby (tests fixed). CI green waits for the push (FIX-100-W1)."}
   ]
 }

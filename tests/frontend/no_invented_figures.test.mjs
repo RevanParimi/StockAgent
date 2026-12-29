@@ -910,6 +910,47 @@ test('the brief and the digest say what their gain covers', async () => {
   }
 });
 
+// FIX-100: each tab draws its own answer. The panel used to draw the newly
+// tapped tab's view with the data of the tab before, once, ahead of "Loading…":
+// an "EOD digest" with the brief's date and "0 holdings". Every node the panel
+// adds is recorded, since that drawing does not last.
+test('a tab just tapped shows only "Loading…" until its own answer arrives', async () => {
+  const holds = {};
+  const held = (answer) => () => new Promise((resolve) => { holds.release = () => resolve(json(answer)); });
+  const { context, page, errors } = await openApp(browser, { user: MEMBER, api: {
+    '/delivery/brief/latest': json(BRIEF),
+    '/portfolio/digest/latest': held(DIGEST),
+    '/delivery/weekly/latest': held({}),
+    '/delivery/alerts': held({ alerts: [] }),
+  } });
+  try {
+    await settled(page);
+    await goTo(page, 'inbox');
+    await page.getByText(BRIEF.headline).waitFor({ timeout: 10000 });
+    await page.evaluate(() => {
+      window.__drawn = [];
+      new MutationObserver((changes) => {
+        for (const change of changes) for (const node of change.addedNodes) window.__drawn.push(node.textContent);
+      }).observe(document.querySelector('.sa-inbox-panel'), { childList: true, subtree: true });
+    });
+    const panel = page.locator('.sa-inbox-panel');   // the market box below says "Loading…" too
+    // "Weekly review" is the view's heading; "Weekly" alone is also the tab's own button
+    for (const [tab, arrived] of [['Digest', /EOD digest/], ['Weekly', /Weekly review/], ['Alerts', /No alerts recorded yet/]]) {
+      await page.evaluate(() => { window.__drawn = []; });
+      holds.release = null;
+      await page.getByRole('button', { name: tab, exact: true }).click();
+      await panel.getByText('Loading…', { exact: true }).waitFor({ timeout: 10000 });
+      assert.deepEqual(await page.evaluate(() => window.__drawn), ['Loading…'], `drawn on the tap of ${tab}`);
+      // the request reaches this process after the screen says "Loading…"
+      for (let i = 0; i < 100 && !holds.release; i++) await page.waitForTimeout(100);
+      assert.ok(holds.release, `${tab} asked for its own answer`);
+      holds.release();
+      await panel.getByText(arrived).waitFor({ timeout: 10000 });
+    }
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
 test('a brief stored before the market line shows no "Before the open"', async () => {
   const before = { ...BRIEF };
   delete before.before_the_open;

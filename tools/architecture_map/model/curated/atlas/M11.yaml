@@ -292,12 +292,18 @@ asked:
     at: M11.4
     q: What other shadows are there?
     passages:
-      - {text: "The model's verdict beside the score band, both exit rules for each holding, every switch considered, another search engine beside the live one, and a plain model asked buy or skip on a new dive's evidence.", source: "src/backend/shared/pipeline/verdict_shadow.py::log_verdict_shadow · services/data/fetchers/search_shadow.py::record_shadow · core/discovery/bare_judge.py::judge · KT section 6"}
+      - {text: "The model's verdict beside the score band, both exit rules for each holding, every switch considered, another search engine beside the live one, a plain model asked buy or skip on a new dive's evidence, and a second call that argues against each buy.", source: "core/discovery/challenge.py::challenge_buys · src/backend/shared/pipeline/verdict_shadow.py::log_verdict_shadow · services/data/fetchers/search_shadow.py::record_shadow · core/discovery/bare_judge.py::judge · KT section 6"}
   - id: m114-bare
     at: M11.4
     q: What is the bare judge for?
     passages:
       - {text: "To see whether the research adds anything over simply asking a model. It is capped per week and graded in its own lane.", source: "core/discovery/bare_judge.py::judge · discovery.bare_judge_max_per_week · core/audit/idea_lanes.py::bare_calls"}
+  - id: m114-challenge
+    at: M11.4
+    q: Does anything argue against a buy?
+    passages:
+      - {text: "Yes, on paper only. A second call reads the same evidence and argues that the purchase is a mistake. Code counts an objection only when it quotes a hard fact the first analysis did not use.", source: "core/discovery/challenge.py::check · discovery.challenge_enabled"}
+      - {text: "What the conviction would become is written down and graded. The shelf and the buys keep the first one.", source: "core/discovery/challenge.py::challenge_buys · core/audit/ideas.py::challenge_table"}
   - id: m114-budget
     at: M11.4
     q: Can the search shadow run up a bill?

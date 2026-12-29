@@ -924,6 +924,16 @@ watches:
     deadline: 2027-03-31
     action: "STATE pending_production_checks, row FIX-095-W1, has the check and the pass rule."
 
+  - id: PR-024-W1
+    story: PR-024
+    title: "The first weekly run that argues against its buys: the share challenged, and the shelf unmoved"
+    check: manual_confirmation
+    needs: read
+    since: 2026-12-28
+    due: 2027-01-03
+    deadline: 2027-01-31
+    action: "STATE pending_production_checks, row PR-024-W1, has the check and the pass rule."
+
   - id: FIX-100-W1
     story: FIX-100
     title: "CI green on the push that carries FIX-100, and the live app serves the fixed inbox"

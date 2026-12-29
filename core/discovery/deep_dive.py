@@ -52,6 +52,7 @@ from backend.shared.pipeline import decision_gate as dg
 from backend.shared.pipeline.no_analysis import AnalysisUnavailable, UnlistedSymbol
 from backend.shared.pipeline.signal_aggregator import answer_unread
 from backend.shared.schemas.discovery import DeepDiveResult, DiscoveryCandidate
+from core.discovery.challenge import brief_of
 from core.discovery.price_view import read_view
 from core.discovery.sector_naming import (
     analysis_named_on, configured_sectors, decide_key, graph_guess, known_key, read_answer,
@@ -125,11 +126,23 @@ def _replay_of(orchestrator, report):
     return None if inputs is None else functools.partial(orchestrator.repeat_analysis, inputs)
 
 
+def _keep_brief(briefs: dict, symbol: str, orchestrator, report) -> None:
+    """PR-024: what the dive's challenge will read. A failure costs the
+    challenge, never the dive, which is already in the results."""
+    try:
+        brief = brief_of(getattr(orchestrator, "_last_bundle", None), report)
+    except Exception as exc:
+        logger.warning("[deep_dive] %s left nothing to challenge (non-fatal): %s", symbol, exc)
+        return
+    if brief is not None:
+        briefs[symbol] = brief
+
+
 def run_deep_dives(
     candidates: list[DiscoveryCandidate], on: date, max_n: int | None = None,
     listing: dict | None = None, redive_room: int | None = None,
     tally: dict | None = None, evidence: dict | None = None,
-    replays: dict | None = None,
+    replays: dict | None = None, briefs: dict | None = None,
 ) -> list[DeepDiveResult]:
     """Make at most max_n (default DISCOVERY_DEEP_DIVE_COUNT) analyst calls
     over the ranked candidates. Every call counts, a failed one included, so
@@ -170,7 +183,11 @@ def run_deep_dives(
     `replays`, when given, receives by symbol a call that asks the same
     analysis again on that bundle (PR-025, second_run.py), for each returned
     dive the decision gate did not abstain on: an abstained one is not shelved,
-    whatever the model says."""
+    whatever the model says.
+
+    `briefs`, when given, receives by symbol the text each returned dive's
+    analysis read and wrote (PR-024, challenge.py), copied here because the
+    bundles are let go before the challenge."""
     limit = max_n or settings.DISCOVERY_DEEP_DIVE_COUNT
     try:
         tickers = [t for t in load_managed_tickers() if isinstance(t, dict)]
@@ -309,6 +326,8 @@ def run_deep_dives(
                 replay = _replay_of(orchestrator, report)
                 if replay is not None:
                     replays[cand.symbol] = replay
+            if briefs is not None:
+                _keep_brief(briefs, cand.symbol, orchestrator, report)
             logger.info("[deep_dive] %s sector=%s (%s) conviction=%.2f verdict=%s model=%s",
                         cand.symbol, sector, reading.source, report.final_score, report.verdict,
                         result.model_verdict or "?")

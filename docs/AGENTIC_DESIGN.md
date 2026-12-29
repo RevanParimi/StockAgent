@@ -295,6 +295,21 @@ transcripts reach the model only as news snippets, if at all.
    `data/rl/verdict_shadow.jsonl`. `final_score` stays the model's own and
    sets the forecast's base confidence.
 
+**The challenge (PR-024, shadow only).** The call above writes the case for a
+stock and its risks together, and no risk it writes lowers the score. So for each
+deep dive the shelf would take, the weekly discovery run makes one more
+reasoning call on the evidence the dive read, with the opposite brief: argue that this
+purchase is a mistake ([challenge.py](../core/discovery/challenge.py)). It
+answers with at most three objections, each with the words of the evidence it
+rests on. Code decides what counts: the quote must be in the evidence, be a hard
+fact (a filing, or a number the company's news, fundamentals, ratios or bulk
+deals report) and be missing from the first analysis. One or more that count
+would lower the conviction by 0.10, once. Both convictions are recorded and
+graded; the shelf, the sizes and the buys keep the first.
+**Example:** a dive at 0.62 never mentions "receivables up 48%" from its own
+news. The challenger quotes it: 0.62 would read 0.52, under the shelf's 0.55.
+The shelf still holds the stock at 0.62.
+
 **The second run (PR-025 step 1).** A model can answer the same question
 differently. For 14 days from the first repeat, the weekly discovery run asks
 some of its dives' analyses again on the identical data bundle (one analyst

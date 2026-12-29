@@ -194,7 +194,7 @@ def _period(column: str, lines: dict[str, str], listing: Listing):
     if start is None or end is None:
         # The list's quarter for the quarter's column, its year for the other.
         kind = QUARTER if column == _QUARTER_COLUMN else YEAR
-        found = {p for p in listing.periods if p[0] and _kind(*p) == kind
+        found = {p for p in listing.periods if p[0] and length(*p) == kind
                  and end in (None, p[1]) and start in (None, p[0])}
         if len(found) != 1:
             return None, "the filing leaves out a day of its period and NSE's list does not settle it"
@@ -204,7 +204,8 @@ def _period(column: str, lines: dict[str, str], listing: Listing):
     return (start, end), None
 
 
-def _kind(start: str, end: str) -> str | None:
+def length(start: str, end: str) -> str | None:
+    """"quarter", "year", or None for any other number of days."""
     days = (date.fromisoformat(end) - date.fromisoformat(start)).days + 1
     if 89 <= days <= 93:
         return QUARTER
@@ -376,7 +377,7 @@ def parse_filing(text: str | None, listing: Listing) -> Filing:
             skipped[column] = why
             continue
         start, end = period
-        kind = _kind(start, end)
+        kind = length(start, end)
         if kind is None:
             skipped[column] = f"{start} to {end} is neither a quarter nor a year"
             continue

@@ -8,8 +8,10 @@ date and record the block they would have given it. Nothing reads it.
 shadow does (services/data/fetchers/search_shadow.py), so it can neither stop
 nor slow an analysis, and it never raises. One run:
 
-1. **Lists.** NSE's list to 2024 is asked until it answers, then never again;
-   the one since 2025 at most once a day.
+1. **Lists**, under the code NSE lists the company by today (ZOMATO's filings
+   are ETERNAL's), which also names its file. The list to 2024 is asked until it
+   has given quarters and years, then never again; while it gives none, once in
+   7 days. The one since 2025 at most once a day.
 2. **Documents** of the basis the company is read on, not read yet, newest
    period first and those that failed before last, at most
    `reported_financials.max_documents_per_run`, half a second apart. Three
@@ -22,7 +24,7 @@ nor slow an analysis, and it never raises. One run:
    analysis did read. A figure Yahoo gave for the first time in this very run was not known at
    that moment, so it is first seen in the next row.
 
-    {"v": 1, "time", "run_id", "ticker", "sector", "status", "reason",
+    {"v": 1, "time", "run_id", "ticker", "nse", "sector", "status", "reason",
      "seconds", "fill": {asked, read, failed, left, yahoo, errors},
      "basis", "quarters", "years", "newest_quarter", "block",
      "today": {"status", "text"}}
@@ -37,7 +39,7 @@ import os
 import threading
 import time
 from collections.abc import Callable
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -53,7 +55,7 @@ from services.data.financials import store as st
 from services.data.financials import yahoo
 from services.data.financials.block import render
 from services.data.financials.filings import (
-    BANK, GENERAL, LIFE, NBFC, UNKNOWN_FORMAT, Listing, listings, parse_filing,
+    BANK, GENERAL, LIFE, NBFC, QUARTER, UNKNOWN_FORMAT, YEAR, Listing, length, listings, parse_filing,
 )
 
 logger = logging.getLogger(__name__)
@@ -65,6 +67,7 @@ MAX_DOCUMENT_BYTES = 12_000_000     # KOTAKBANK's and ADANIPORTS's are 7 to 10 M
 PAUSE_S = 0.5                       # as nse_disclosures.py: a dive's own requests go between
 FAILURES_IN_A_ROW = 3
 YAHOO_EVERY = timedelta(days=7)
+EMPTY_PAST_EVERY = timedelta(days=7)
 QUEUE_MAX = 200
 _LENDERS = {BANK, NBFC, LIFE, GENERAL}
 
@@ -73,10 +76,22 @@ _LENDERS = {BANK, NBFC, LIFE, GENERAL}
 # Filling the store
 # ---------------------------------------------------------------------------
 
+def _past_is_due(company: dict, today: str) -> bool:
+    """Whether to ask for the list to 2024. An answer without quarters or
+    without years may be a company listed since, or NSE failing to say."""
+    asked = company["lists"].get("to_2024")
+    if asked is None:
+        return True
+    # Only this list gives a period's first day.
+    given = {length(*p) for item in company["listed"].values() for p in item["periods"] if p[0]}
+    return (not {QUARTER, YEAR} <= given
+            and date.fromisoformat(today) - date.fromisoformat(asked) >= EMPTY_PAST_EVERY)
+
+
 def _due_lists(company: dict, today: str) -> dict[str, list[Callable]]:
     """{list: its requests} for the lists to ask today; each takes the client."""
     symbol, asked, due = company["symbol"], company["lists"], {}
-    if "to_2024" not in asked:
+    if _past_is_due(company, today):
         due["to_2024"] = [lambda nse: nse_lists.results_filings(nse, symbol, "Quarterly"),
                           lambda nse: nse_lists.results_filings(nse, symbol, "Annual")]
     if asked.get("since_2025") != today:
@@ -218,13 +233,16 @@ def _append_row(row: dict, path: Path | None = None) -> None:
 def record(*, run_id: str, ticker: str, sector: str, now: datetime, today: dict,
            store: st.FinancialStore | None = None, log_path: Path | None = None) -> dict:
     """Fill the company's file, then append the block as known at `now`."""
+    from backend.shared.data.fetchers.symbol_resolver import nse_symbol
+
     store = store or st.FinancialStore()
     began = time.monotonic()
-    filled = fill(ticker, store, limit=int(settings.REPORTED_FINANCIALS_MAX_DOCUMENTS))
-    answer = st.as_known_on(store.load(ticker)["rows"], now)
-    block = render(ticker, answer)
+    code = nse_symbol(ticker, now.date())
+    filled = fill(code, store, limit=int(settings.REPORTED_FINANCIALS_MAX_DOCUMENTS))
+    answer = st.as_known_on(store.load(code)["rows"], now)
+    block = render(code, answer)
     row = {"v": ROW_VERSION, "time": now.isoformat(timespec="seconds"), "run_id": run_id,
-           "ticker": ticker, "sector": sector, "status": "ok" if block else "empty",
+           "ticker": ticker, "nse": code, "sector": sector, "status": "ok" if block else "empty",
            "reason": None if block else "no reported figure was known", "seconds": round(time.monotonic() - began, 1),
            "fill": filled, "basis": answer["basis"], "quarters": len(answer["quarters"]),
            "years": len(answer["years"]),

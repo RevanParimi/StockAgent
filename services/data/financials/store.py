@@ -4,7 +4,7 @@ services/data/financials/store.py
 PR-021: every reported figure this product has read, and what was known of a
 company on a given day.
 
-One file per company, `data/financials/<SYMBOL>.json` (market facts, no user):
+One file per company, `data/financials/<NSE CODE>.json` (market facts, no user):
 
     {"v": 1, "symbol",
      "rows": [...],            rows as services/data/financials/filings.py makes them

@@ -229,6 +229,31 @@ def test_half_a_list_is_no_list(nse, store):
     assert nse.take_asked() == ["Quarterly", "Annual", quarter, year]
 
 
+def test_an_empty_past_is_asked_for_again_each_week(nse, store, monkeypatch):
+    """Seven of 30 companies have nothing in the list to 2024, most of them
+    listed since. An empty answer looks the same when NSE fails to say, so it
+    does not close the company's past for good."""
+    nse.add("2026-09-30", "2026-10-15")
+    fill(store)
+    nse.take_asked()
+    past = [nse.add("2024-12-31", "2025-01-20"), nse.add("2024-03-31", "2024-05-10", kind="year")]
+    fill(store, NOW + timedelta(days=6))
+    assert nse.take_asked() == ["since_2025"]
+    fill(store, NOW + timedelta(days=7))
+    assert nse.take_asked() == [*LISTS, *past]
+    fill(store, NOW + timedelta(days=30))
+    assert nse.take_asked() == ["since_2025"]           # quarters and years are there: closed
+
+
+@pytest.mark.parametrize("kind", ["quarter", "year"])
+def test_a_past_with_one_half_empty_is_asked_for_again_too(nse, store, kind):
+    nse.add("2024-03-31", "2024-05-10", kind=kind)
+    fill(store)
+    nse.take_asked()
+    fill(store, NOW + timedelta(days=7))
+    assert nse.take_asked() == LISTS
+
+
 def test_nse_away_altogether_harms_nothing(store, monkeypatch, caplog):
     monkeypatch.setattr(sh, "nse_session", MagicMock(side_effect=ConnectionError("no route")))
     monkeypatch.setattr(sh.yahoo, "read", MagicMock(side_effect=AssertionError("not asked")))
@@ -327,6 +352,28 @@ def test_the_row_holds_the_block_beside_the_text_that_was_read(nse, store, tmp_p
     assert "2026-09-30 | 2026-10-15 | 990.0 | " in row["block"]
     assert row["today"] == {"status": "ok", "text": "Revenue up 4%"}
     assert row["fill"]["read"] == 1
+
+
+@pytest.mark.parametrize("ticker, code", [("ZOMATO", "ETERNAL"), ("TVSMOTORS", "TVSMOTOR")])
+def test_a_renamed_company_is_asked_for_under_the_code_nse_uses_today(nse, store, tmp_path, monkeypatch, ticker, code):
+    """NSE lists nothing under the old code (config/instruments.yaml has both),
+    and the company has one file whichever name the analysis used."""
+    read = yahoo_answers()
+    monkeypatch.setattr(sh.yahoo, "read", read)
+    nse.symbol = code
+    nse.add("2026-09-30", "2026-10-15", 990 * 10 ** 7)
+    row = record(store, tmp_path, ticker=ticker)
+    assert (row["ticker"], row["nse"], row["status"], row["newest_quarter"]) == (ticker, code, "ok", "2026-09-30")
+    assert row["block"].startswith(f"=== Reported financials: {code} (")
+    assert store.symbols() == [code] and read.call_args.args == (code,)
+    assert record(store, tmp_path, ticker=code)["fill"]["asked"] == 0
+
+
+def test_a_code_is_the_one_of_the_analysiss_day(nse, store, tmp_path):
+    nse.symbol = "ZOMATO"                               # renamed on 9 Apr 2025
+    nse.add("2024-12-31", "2025-01-20", 990 * 10 ** 7)
+    row = record(store, tmp_path, ticker="ZOMATO", now=datetime(2025, 4, 8, 12, 0, tzinfo=IST))
+    assert (row["nse"], row["quarters"]) == ("ZOMATO", 1)
 
 
 def test_what_was_filed_after_the_analysis_is_not_in_its_block(nse, store, tmp_path):

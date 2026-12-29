@@ -3,7 +3,8 @@
 ## Now
 
 - **Live: `0eb2908`** (the runner's push, 28 Dec 14:18; deploy SUCCESS, `/health` 200, CI green). It carries FIX-083 to 096: their
-  watches can now be read; none is seen working yet. `SA-037-W1`: left is a push of documents alone, which must deploy nothing.
+  watches can now be read; none is seen working yet. `SA-037-W1`: passed (the documents push of 29 Dec was SKIPPED);
+  close its row as verified by 31 Dec.
 - **[FIX-096](evidence/FIX-096.md) accepted and merged** (light; suite on `5ef9cab3`: 12,739 and 62): the app's search counter takes Tavily's
   limit of 500 searches, not 1,000. Watch `FIX-096-W1`. The month was at 406 of 500 on 27 Dec.
 - **Watches:** 32 passed 25 Dec. `FIX-014-W1`, `067-W1`, `070-W1`, `071-W1`, `SA-041-W1` passed 26 Dec. Sunday report of
@@ -13,7 +14,9 @@
 - **CLEAN-003 step B's light half done** (25 Dec 01:15; [receipt](evidence/CLEAN-003-B-implementation.md)): the daily weight
   proposal and the monthly forecast scorecard are off (`rl.learning_diagnostics_enabled: false`); the 1st's mail is the money
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
-- **Next: PR-024's fresh review** (decision path): `story/PR-024` (`470051cf`), its suite passed (12,835 and 62)
+- **Next: [PAPER-5](evidence/PAPER-5.md)** (light, in progress; your inbox of 29 Dec puts it first): [resume](evidence/PAPER-5-resume.md). Its code is
+  in `paper/`, outside git; no model called yet; Opus check owed. The rest of the inbox: [PAPER-6](stories/PAPER-6.md), B-399.
+- **Then PR-024's fresh review** (decision path): `story/PR-024` (`470051cf`), its suite passed (12,835 and 62)
   ([resume](evidence/PR-024-resume.md)). Else [PR-021](evidence/PR-021-implementation.md) (`story/PR-021`, `44047a6c`: the filing
   parser, **tests never run**; [resume](evidence/PR-021-resume.md)). No page build beside a suite (B-379). `pytest` here exits 1
   with all passed: a local file ([076](evidence/FIX-076.md), "Session 6"). Money fixes 075 to 095 are live: entries in the archive.
@@ -29,9 +32,9 @@
   measures.
 - **HARNESS-12 built and pushed** (25 Dec, light; [receipt](evidence/HARNESS-12.md)): the runner records what it does
   and `decide.py` answers beside it (agent-harness `92520d1`). Waits for five nights, from the runner's next start.
-- **PAPER-3 in progress** ([receipt](evidence/PAPER-3.md), [resume](evidence/PAPER-3-resume.md)): planting, 35 of 60
-  on 28 Dec 07:13, 9 in 24 hours, so a story's suite need not give way by day; next look 29 Dec 07:30. Look-ahead is slowest (3 of 10).
-  Running, it holds the suite lock. The pause left for FIX-096's suite was lifted 28 Dec 09:30. **Before a suite, a browser or a page build**: `touch paper/experiment/planting.pause`,
+- **PAPER-3 in progress** ([receipt](evidence/PAPER-3.md), [resume](evidence/PAPER-3-resume.md)): planting, 51 of 60
+  on 29 Dec 12:56 (left: 6 look-ahead, 3 stale-price), on account b since 12:59 (yours); it may end a little under 60. Next look 30 Dec 07:30.
+  Running, it holds the suite lock. **Before a suite, a browser or a page build**: `touch paper/experiment/planting.pause`,
   wait for the lock, and remove the file after.
 - **HARNESS-25 done, switched off** (24 Dec, light; [receipt](evidence/HARNESS-25.md)): a script answers `autopilot status`
   and `push window` with no model. Do not run `answer.py on` before your trial (Waits for you).

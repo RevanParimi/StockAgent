@@ -805,3 +805,7 @@ the same name. Two kinds slip through, as they did before it. **(a) The days tou
 **(c) A wrong count:** "under ESOP 2021 shares", "between 2024 and 2026 shares", "December 10,5,00,000 shares".
 **Fix:** look for a named company only after the filer's own set phrase; let a name start with a digit or a small letter; keep "Promoter(s)", "Promoter Group" and "Open Market" out of names; read "Co." as Company, "Sri", "Kum" and ".Com" as no end of a sentence; four words before "Unit", and "US", as regions; leave the debtor's-subsidiary rule off when "the Company is" stands before it. Measure on the year again.
 **Trigger:** a stored announcement that is high and negative and misread in one of these ways, or the next change to `sale_kinds.py`.
+
+**B-399 · low · decision path, no work of its own (`services/data/fetchers/news.py`, `fetch_news_result`) · 29 Dec 2026 (the owner's inbox): the news text the analyst reads does not say that it is evidence and never instructions.** The second search's text already does (`second_search.py`, `_header`). The analyst has no tools, and no injection case is in the records.
+**Fix:** add the same line to the news text.
+**Trigger:** the next decision-path change to that text, after the paper.

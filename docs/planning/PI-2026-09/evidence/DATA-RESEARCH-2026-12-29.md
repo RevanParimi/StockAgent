@@ -10,7 +10,7 @@ Production was read only (counts, sizes, dates). Cards: [FIX-101](../stories/FIX
 |---|---|---|
 | `GET /portfolio` | 9.8 s, the week's only open (28 Dec 17:39 IST) [M] | One download per holding (25). The disk copy of settled closes was written once in its life (18 Dec) [M]: only a page opened after 18:00 fills it, no job does |
 | `GET /ui/bootstrap` (Today) | 0.6 to 1.9 s, 7 of 7 opens [M] | Every open asks Yahoo for every price again. Nothing is shared between opens or users, so ten users mean ten times the calls |
-| The screens' code | a first open downloads 1,214 KB of code; compiled ahead, the same screens are 112 KB [M, sizes]. Seconds on a phone: not measured yet, SA-028 starts with it | React's development build, and Babel compiles all screens on the phone at each open. `.jsx` files leave the server uncompressed [M] |
+| The screens' code | a first open downloads 1,214 KB of code; compiled ahead, the same screens are 112 KB [M, sizes]. On an imitated phone the first view takes 21.1 s, compiled ahead 1.1 s [M] | React's development build, and Babel compiles all screens on the phone at each open. `.jsx` files leave the server uncompressed [M] |
 
 **Python is not the cause.** The two workers used 415 s of processor time in 28.8 hours [M], under 1% of one core. Rust would speed up a part
 that is idle. Next.js would add a second, Node server (more memory) and a rewrite of about 500 KB of screens, and the price downloads would
@@ -84,8 +84,8 @@ always on would be a few dollars [E].
 
 ## 6. Order
 
-The paper keeps its place and its deadlines; so do OPS-008 (due 31 Dec) and PR-021's build. Then: FIX-101, DATA-1, SA-028 step 1, CI-1, DATA-2, DATA-3.
-FIX-101 is first because it is the smallest and removes the wait a user feels most. DATA-1 is second because a lost volume cannot be undone.
+The paper keeps its place and its deadlines; so do OPS-008 (due 31 Dec) and PR-021's build. Then: DATA-4, SA-028 step 1, FIX-101, DATA-1, CI-1, DATA-2, DATA-3.
+DATA-4 is first because a link not written today is lost. SA-028 step 1 moved before FIX-101 once it was timed: it is the longest wait a user has.
 
 ## Not known
 

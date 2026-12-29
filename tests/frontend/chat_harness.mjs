@@ -39,6 +39,44 @@ export const CDN_FILES = [
 export const CONTENT_TYPES = { '.js': 'text/javascript', '.jsx': 'text/babel', '.css': 'text/css',
                         '.html': 'text/html', '.json': 'application/json' };
 
+// FIX-102: a screen is read once its answers are in, not after a fixed pause. The two app
+// files (no_invented_figures, member_screens) paused 0.5 to 0.7 s and then read; on a busy box an
+// answer took longer, and one case of 71 failed a full suite on code that had just passed.
+//
+// To find a case that still reads too early, make every answer late:
+//   ANSWER_DELAY_MS=1500 node --test tests/frontend/no_invented_figures.test.mjs
+const ANSWER_DELAY_MS = Number(process.env.ANSWER_DELAY_MS || 0);
+export async function answerDelay() {
+  if (ANSWER_DELAY_MS) await new Promise((resolve) => setTimeout(resolve, ANSWER_DELAY_MS));
+}
+
+// Counts, in the page, the requests its scripts are still waiting for, body included.
+export async function countRequests(context) {
+  await context.addInitScript(() => {
+    const realFetch = window.fetch.bind(window);
+    window.__asking = 0;
+    window.fetch = async (...request) => {
+      window.__asking += 1;
+      try {
+        const response = await realFetch(...request);
+        await response.clone().arrayBuffer().catch(() => {});
+        return response;
+      } finally { window.__asking -= 1; }
+    };
+  });
+}
+
+// Waits until the page waits for no answer and has drawn a few frames since, so what an answer
+// started (the next request, the new screen) has begun. Bounded and not itself a check: a case
+// that holds an answer back goes on, and an answer that never comes fails what the case reads.
+export async function answered(page, timeout = 8000) {
+  await page.evaluate(() => { window.__quietFrames = 0; });
+  await page.waitForFunction(() => {
+    window.__quietFrames = window.__asking ? 0 : window.__quietFrames + 1;
+    return window.__quietFrames > 3;
+  }, null, { timeout }).catch(() => {});
+}
+
 function harnessHtml() {
   const index = readFileSync(path.join(FRONTEND, 'index.html'), 'utf8');
   const head = index.slice(0, index.indexOf('<body>'));

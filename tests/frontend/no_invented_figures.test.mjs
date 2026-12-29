@@ -36,7 +36,7 @@ import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
-import { launch, stopAnimations, ORIGIN, REPO, FRONTEND, CDN_FILES, CONTENT_TYPES } from './chat_harness.mjs';
+import { launch, stopAnimations, answerDelay, countRequests, answered, ORIGIN, REPO, FRONTEND, CDN_FILES, CONTENT_TYPES } from './chat_harness.mjs';
 
 const API_PREFIXES = ['/ui/', '/auth/', '/portfolio', '/history/', '/delivery/', '/discovery/',
                       '/analyse', '/ws/', '/ops/', '/scheduler', '/analytics', '/prompts', '/health'];
@@ -80,6 +80,7 @@ async function openApp(browser, plan = {}) {
     timezoneId: plan.timezoneId || 'Asia/Kolkata',
   });
   await stopAnimations(context);
+  await countRequests(context);
   if (plan.time) await context.clock.setFixedTime(new Date(plan.time));
   const calls = [];
   const unplanned = [];
@@ -95,6 +96,7 @@ async function openApp(browser, plan = {}) {
       const isStatic = /\.(jsx?|html|css|json|png|svg|ico)$/.test(u.pathname);   // portfolio.jsx is not /portfolio
       if (!isStatic && API_PREFIXES.some(p => u.pathname.startsWith(p))) {
         calls.push(u.pathname + u.search);
+        await answerDelay();
         const answer = api[u.pathname];
         if (answer === undefined) {
           unplanned.push(u.pathname);
@@ -153,6 +155,7 @@ async function settled(page) {
   await page.waitForFunction(() => window.__apiState && window.__apiState !== 'loading' && window.saUser,
                              null, { timeout: 8000 }).catch(() => {});
   await page.waitForTimeout(600);
+  await answered(page);
 }
 
 async function greeting(page) {
@@ -166,6 +169,7 @@ async function visibleText(page) {
 async function goTo(page, screen) {
   await page.evaluate((s) => window.__auditNav(s), screen);
   await page.waitForTimeout(700);
+  await answered(page);
 }
 
 // Every view a member can reach (PR-040: Today, Portfolio, Ask, and Settings
@@ -175,11 +179,13 @@ async function memberViews(page) {
   for (const tab of ['Digest', 'Weekly', 'Alerts', 'Brief']) {     // the brief panel on Today
     await page.getByRole('button', { name: tab, exact: true }).click();
     await page.waitForTimeout(600);
+    await answered(page);
     views[`today/${tab}`] = await visibleText(page);
   }
   for (const tab of ["Today's market", 'This month', 'Watchlist', 'Trending']) {
     await page.getByRole('button', { name: tab }).first().click();
     await page.waitForTimeout(600);
+    await answered(page);
     views[`home/${tab}`] = await visibleText(page);
   }
   await page.getByRole('button', { name: 'Open assistant' }).click();
@@ -395,6 +401,7 @@ test('the watchlist sends only the change and shows the list the server answers 
     await settled(page);
     await page.getByRole('button', { name: 'Watchlist' }).first().click();
     await table('QNOPRICE').waitFor({ timeout: 10000 });
+    await answered(page);     // the tab's own read of the list is in before the list changes
     server = [...server, 'QNEWCO'];
     await table('QNOPRICE').getByTitle('Remove from watchlist').click();
     await table('QNEWCO').waitFor({ timeout: 10000 });
@@ -1067,6 +1074,24 @@ const DIGEST = { date: '2026-02-06', escalations: [],
 const BOUGHT = { txn_id: 'b1', date: '2026-01-19', ts: '2026-01-19T11:10:00+00:00', user_id: 'primary',
                  symbol: 'WELCORP', side: 'BUY', qty: 80, price: 2600.0, value: 208000.0, cash_before: 1217600.0,
                  cash_after: 1009600.0, holding_qty_after: 80, source: 'autopilot', verdict: 'ADD' };
+
+// FIX-102: the pause in goTo() is 0.7 s; these answers take 2 s and the screen is still read whole.
+test('a screen is read once its answers are in, however late they come', async () => {
+  const late = (answer) => async () => { await new Promise((resolve) => setTimeout(resolve, 2000)); return answer; };
+  const { context, page, errors } = await openApp(browser, { user: OWNER, api: liveApi({
+    '/ui/watchlist': late(json({ detail: 'down' }, 503)),
+    '/portfolio': late(json({ holdings: [HELD], watchlist: [] })),
+    '/portfolio/digest/latest': json(DIGEST),
+    '/portfolio/performance': json(PERF),
+    '/portfolio/transactions': json({ transactions: [BOUGHT] }),
+  }) });
+  try {
+    await settled(page);
+    await goTo(page, 'portfolio');
+    assert.match(await visibleText(page), /Your holdings/i);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
 
 async function openPortfolio(perf, txns = [BOUGHT]) {
   const app = await openApp(browser, { user: OWNER, api: {
@@ -1821,6 +1846,7 @@ test('Remove asks first: a no sends nothing, a yes sends one DELETE for that hol
     await page.evaluate(() => { window.confirm = () => true; });
     await remove.click();
     await page.waitForTimeout(500);
+    await answered(page);
     assert.deepEqual(deletes, ['DELETE']);
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
@@ -1857,6 +1883,7 @@ test('a refused Remove shows the reason the server gives, and the status when it
     }
     await remove.click();
     await page.waitForTimeout(500);
+    await answered(page);
     assert.equal(answers.length, 0);
     assert.deepEqual(await page.evaluate(() => window.said), said, 'a removal that worked says nothing');
     assert.deepEqual(errors, []);

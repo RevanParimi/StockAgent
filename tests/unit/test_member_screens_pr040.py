@@ -24,6 +24,8 @@ from pathlib import Path
 
 import pytest
 
+from tests.node_output import failure
+
 REPO = Path(__file__).resolve().parents[2]
 PROTO = REPO / "src" / "frontend" / "prototypes"
 
@@ -106,4 +108,4 @@ def test_member_browser_suite():
     out = proc.stdout + proc.stderr
     if "Executable doesn't exist" in out:
         pytest.skip("Chromium missing: run `npx playwright install chromium`")
-    assert proc.returncode == 0, out[-4000:]
+    assert proc.returncode == 0, failure(out)

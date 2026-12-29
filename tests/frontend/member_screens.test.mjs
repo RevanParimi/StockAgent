@@ -29,7 +29,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
-import { launch, stopAnimations, ORIGIN, REPO, FRONTEND, CDN_FILES, CONTENT_TYPES } from './chat_harness.mjs';
+import { launch, stopAnimations, answerDelay, countRequests, answered, ORIGIN, REPO, FRONTEND, CDN_FILES, CONTENT_TYPES } from './chat_harness.mjs';
 
 const OPERATOR_FILES = ['agents-page.jsx', 'analytics.jsx', 'logs.jsx', 'rl-data.jsx', 'rl-monitor.jsx'];
 const REMOVED_FILES = ['learn.jsx', 'tweaks-panel.jsx', 'prompt-lab.jsx'];
@@ -91,6 +91,7 @@ async function openApp(browser, plan = {}) {
     timezoneId: 'Asia/Kolkata',
   });
   await stopAnimations(context);
+  await countRequests(context);
   const requests = [];
   const calls = [];
   const user = plan.user || MEMBER;
@@ -108,6 +109,7 @@ async function openApp(browser, plan = {}) {
       const isStatic = /\.(jsx?|html|css|json|png|svg|ico)$/.test(u.pathname);
       if (!isStatic && API_PREFIXES.some(p => u.pathname.startsWith(p))) {
         calls.push(route.request().method() + ' ' + u.pathname);
+        await answerDelay();
         const answer = api[u.pathname];
         if (answer === undefined) return route.fulfill(json({ detail: 'not in this test plan' }, 503));
         return route.fulfill(typeof answer === 'function' ? await answer(u, route.request()) : answer);
@@ -152,16 +154,19 @@ async function settled(page) {
   await page.waitForFunction(() => window.__apiState && window.__apiState !== 'loading' && window.saUser,
                              null, { timeout: 8000 }).catch(() => {});
   await page.waitForTimeout(500);
+  await answered(page);
 }
 
 async function operatorLoaded(page) {
   await page.waitForFunction(() => window.saOperatorState === 'ready', null, { timeout: 30000 });
   await page.waitForTimeout(200);
+  await answered(page);
 }
 
 async function goTo(page, screen) {
   await page.evaluate((s) => window.__auditNav(s), screen);
   await page.waitForTimeout(600);
+  await answered(page);
 }
 
 const text = (page) => page.evaluate(() => document.body.innerText);
@@ -407,6 +412,7 @@ test('removed sections stay removed; the agent breakdown and conflicts are the o
     }
     await member.page.getByRole('button', { name: 'This month' }).first().click();
     await member.page.waitForTimeout(300);
+    await answered(member.page);
     assert.ok(!(await text(member.page)).includes('How agents are voting'));
     const drawer = await analyse(member.page);
     assert.match(drawer, /Demand is recovering/);
@@ -420,6 +426,7 @@ test('removed sections stay removed; the agent breakdown and conflicts are the o
     await settled(owner.page);
     await owner.page.getByRole('button', { name: 'This month' }).first().click();
     await owner.page.waitForTimeout(300);
+    await answered(owner.page);
     assert.ok(!(await text(owner.page)).includes('How agents are voting'));
     const drawer = await analyse(owner.page);
     assert.match(drawer, /Agent breakdown/i);
@@ -596,6 +603,7 @@ test('no member screen shows an internal word', async () => {
     for (const tab of ['Brief', 'Digest', 'Weekly', 'Alerts']) {
       await app.page.getByRole('button', { name: tab, exact: true }).click();
       await app.page.waitForTimeout(300);
+      await answered(app.page);
       // open every fold and detail the tab has, as a member would, before reading it
       // element handles, not locator.all(): each click takes its button out of this selector, so the
       // positional locators of all() would skip every second fold
@@ -613,6 +621,7 @@ test('no member screen shows an internal word', async () => {
     for (const tab of ["Today's market", 'This month', 'Watchlist', 'Trending']) {
       await app.page.getByRole('button', { name: tab }).first().click();
       await app.page.waitForTimeout(300);
+      await answered(app.page);
       seen.push(await text(app.page));
       // the watchlist shows research views, Neutral among them: each is explained
       if (tab === 'Watchlist') assert.match(seen[seen.length - 1], /Buy: our research favours owning it\. With autopilot on, a stock on your watchlist rated Buy may be bought.*Neutral: no clear case either way\. Sell: our research is against owning it\./);
@@ -654,6 +663,7 @@ test('every member screen says unavailable when its API fails', async () => {
     for (const tab of ['Brief', 'Digest', 'Weekly', 'Alerts']) {
       await app.page.getByRole('button', { name: tab, exact: true }).click();
       await app.page.waitForTimeout(400);           // the previous tab's message must not count
+      await answered(app.page);
       await app.page.locator('.sa-inbox-panel .sa-unavailable').waitFor({ timeout: 5000 });
       assert.match(await app.page.locator('.sa-inbox-panel').innerText(), /Couldn't load this/, tab);
       assert.equal(await app.page.locator('.sa-inbox-panel [aria-pressed="true"]').innerText(), tab);

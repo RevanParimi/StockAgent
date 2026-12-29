@@ -9,8 +9,8 @@
     "production_modified": false
   },
   "active_task": "OPS-008",
-  "next_task": "PR-021",
-  "next_phase": "PR-021 (story/PR-021, 95edfead): suite passed on it 30 Dec 01:26; fresh review on Opus (remove waits_for_run first). Then OPS-008 again: PR-001-E1 and PR-007-E1 end 31 Dec; evidence/OPS-008-resume.md. Then EXAM-1, EXAM-2, FIX-097 to 099, DATA-4. PAPER-3: look 30 Dec 07:30.",
+  "next_task": "OPS-008",
+  "next_phase": "OPS-008 (light): PR-001-E1 and PR-007-E1 end 31 Dec; evidence/OPS-008-resume.md (no browser while PR-021's suite runs). PR-021 (decision path): fresh review done, accepted at a04edf09 if its full suite passes: `autopilot.sh suite result a04edf09`, look 30 Dec 03:31, then the review receipt's \"At the merge\"; live before Sat 2 Jan 12:30. Then EXAM-1, EXAM-2, FIX-097 to 099, DATA-4. PAPER-3: look 30 Dec 07:30.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-089-W1", "story": "FIX-089", "due_ist": "after the deploy carrying 50a79a05; first look Sun 10 Jan 2027, deadline Sun 31 Jan 2027", "status": "pending", "check": "Read-only, after the deploy: the first Sunday scorecard row after a week with a Friday sale or valuation carries booked_late, and its \"You vs the Nifty\" week reads \"since\" the previous Thursday. No Friday sale or valuation in any week by the deadline: close on the tests. Fail: a FIX card.", "trigger": "The first continue after the scorecard of Sun 10 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-089.md (Production verification) and STATE/HANDOFF"},
@@ -7553,14 +7553,14 @@
       "scope": "planned",
       "scope_note": "Promoted, store, dated reader and shadow block only; the analysis does not read the block. The 100 graded ideas and any switch-on stay the condition for that step. 25 Dec 2026, about 12:00 IST, the owner in a manual chat: 'If i was the one told to pause, check if they can be used now as we are out of tasks for account a', 'do not ask me to review ... you need to review'. Before: Paused until its start condition is met and the owner promotes it (edge roadmap, stage 3). Starts when: 100 ideas graded at 30 sessions (PR-017) and PR-014-R1 read.",
       "status": "review_required",
-      "waits_for_run": {"done_file": "/home/coder/project/autopilot/runs/suite/95edfeaddd3893108bf2fcd44425afc0542c5f14.done", "look_at": "2026-12-30 02:37"},
+      "waits_for_run": {"done_file": "/home/coder/project/autopilot/runs/suite/a04edf097807c93540ec9228ea4ec4a9512e58cc.done", "look_at": "2026-12-30 03:31"},
       "origin": "owner decision 2026-11-15 (session stockagent-main-c5 [7eec65]): every gap on the edge roadmap becomes a card (docs/planning/PI-2026-09/EDGE-ROADMAP.md)",
       "depends_on": [],
       "review_lane": "decision path: fresh-session review (AGENTS.md step 4)",
       "sequencing_note": "Edge roadmap, stage 3.",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/PR-021-implementation.md",
-      "review_receipt": null,
-      "reviewed_revision": null,
+      "review_receipt": "docs/planning/PI-2026-09/evidence/PR-021-review.md",
+      "reviewed_revision": "a04edf097807c93540ec9228ea4ec4a9512e58cc",
       "production_verification": {
         "status": "not_started",
         "evidence": null
@@ -8958,6 +8958,7 @@
     {"date": "2026-12-29", "event": "FIX-100 done (autopilot 1229-1340-p4, Sonnet 5.6, Opus check): a tab of Today's brief drew the tab before's answer once (inbox.jsx, fixed); the takeover tests let the supervisor's replacement beat the standby (tests fixed). CI green waits for the push (FIX-100-W1)."},
     {"date": "2026-12-29", "event": "ATLAS-9 done (light; built by hand in a chat, merged by autopilot 1229-1621-p5, Opus 5.6): the 3D map is retired at the owner's word, the Atlas is the one map page; map and Atlas made again on main with FIX-100. Suite passed on 1e82e1b5 (12,739 and 59)."},
     {"date": "2026-12-29", "event": "PR-024's fresh review (autopilot 1229-1621-p5, Opus 5.6): main merged into story/PR-024 (ae91d96f), the code read, four leads written, no test run and no verdict; stopped at the context budget. Notes: evidence/PR-024-review.md."},
-    {"date": "2026-12-30", "event": "OPS-008 phase 1 (autopilot 1230-0101-p9): six watches closed by read-only checks (five passed, PR-032-W1 failed on its Tavily line, B-406); screen replay built and walked, its rows still open; B-407, B-408. evidence/OPS-008.md."}
+    {"date": "2026-12-30", "event": "OPS-008 phase 1 (autopilot 1230-0101-p9): six watches closed by read-only checks (five passed, PR-032-W1 failed on its Tavily line, B-406); screen replay built and walked, its rows still open; B-407, B-408. evidence/OPS-008.md."},
+    {"date": "2026-12-30", "event": "PR-021's fresh review (autopilot 1230-0139-p10, Opus 5.6): main merged into story/PR-021 (a04edf09), accepted there if the full suite passes; 318 filings of 10 more companies read live, none failed, profit adds up in 61 of 61 years; 10 of 10 planted faults caught; three low findings (B-409, B-410). The suite runs in the clean copy; not merged."}
   ]
 }

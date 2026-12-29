@@ -844,3 +844,12 @@ from ~12.7% t": `services/api/routes/ui_data.py` takes `investment_thesis[:160]`
 **B-408 · low · light · 30 Dec 2026 (OPS-008): a member's Today speaks of "agents".** "Affects: Multiple agents" under each market driver (`ui_data.py`, the
 fixed `impact`), "9 agents online · live", "What your agents are flagging"; the member sees no agents anywhere else (PR-010, PR-040).
 **Do:** take the "Affects" line out where it names no sector, and the two lines, for members.
+
+**B-409 · low · decision path · 30 Dec 2026 (PR-021's fresh review): a year-to-date column dated as the quarter is taken as the quarter.** In
+`services/data/financials`, when a filing's second column carries the quarter's own dates, its nine-month figures are answered as the quarter's (sales 100 filed,
+300 answered). Not seen in 402 real filings; nothing reads the store. Its mark: a "Restated" line dated the same day as the filing.
+**Do:** within one document the quarter's own column wins. **Trigger:** `PR-021-W1` shows such a line, or before anything reads the store (PR-023, PR-026, an analysis).
+
+**B-410 · low · decision path · 30 Dec 2026 (PR-021's fresh review): the store's past has gaps a reader must know.** (a) Only the basis a company files today is
+read, so one that began consolidated accounts lately has nothing for the years before, though it filed standalone ones. (b) A demerger shows as a fall in sales
+(VEDL, ₹39,868 crore, then ₹23,369 crore) with nothing beside it to say so. **Trigger:** PR-026 replays past years from the store, or an analysis may read the block.

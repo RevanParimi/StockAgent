@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-30 (0727be08 with PR-024 pushed 00:46; PR-021 waits for its fresh review; PAPER-6 done; next OPS-008)
+# Current handoff - 2026-12-30 (0727be08 with PR-024 pushed 00:46; PR-021 accepted if its suite passes; next OPS-008)
 
 ## Now
 
@@ -13,8 +13,8 @@
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
 - **[PAPER-5](evidence/PAPER-5.md) accepted** (29 Dec; light): the second scorer is `tencent/hy4.1-flash`; amendment 3 section 2b
   is filled. You file it when planting ends and the key's hash is in it (PAPER-3). [PAPER-6](evidence/PAPER-6.md) done 30 Dec (Rattle in 2.4).
-- **[PR-021](evidence/PR-021-implementation.md) waits for its fresh review, next** (`story/PR-021`, `95edfead`; its suite passed on that commit,
-  30 Dec 01:26). ([HARNESS-12](evidence/HARNESS-12.md) done, 0 differences.) `pytest` here exits 1 with all passed: a local file
+- **[PR-021](evidence/PR-021-review.md): fresh review done, accepted at `a04edf09` if the full suite passes there** (`story/PR-021`, main merged in;
+  running since 01:46, look 03:31). Then the receipt's "At the merge"; live before Sat 2 Jan 12:30. ([HARNESS-12](evidence/HARNESS-12.md) done, 0 differences.) `pytest` here exits 1 with all passed: a local file
   ([076](evidence/FIX-076.md), "Session 6"). Money fixes 075 to 095 are live: entries in the archive.
 - **[OPS-008](stories/OPS-008.md) in progress** ([resume](evidence/OPS-008-resume.md)): six watches closed (`FIX-032-W1`, `PR-027`, `028`, `044`, `SA-042`
   passed; `PR-032-W1` failed on its Tavily line, B-406). The screens were replayed (B-407, B-408); **`PR-001-E1`, `PR-007-E1` end 31 Dec**,

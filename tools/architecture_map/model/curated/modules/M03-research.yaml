@@ -38,7 +38,8 @@ submodules:
         > 3 prefetch NSE data once
         > 4 bundle (M2.2) + unified analyst (M3.2)
           write one data-health row: what arrived, what was missing
-          queue the search shadow on a daemon thread (changes nothing)
+          queue the search shadow and the reported-financials shadow, each on its own
+          | daemon thread (they change nothing)
         > ? 5 no dimension scored?
           ! yes ─► record the failure, raise AnalysisUnavailable;
           | no verdict, no score row; the caller skips this stock today

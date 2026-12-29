@@ -157,6 +157,7 @@ submodules:
       - services/data/fetchers/nse_market.py
       - services/data/fetchers/serper_errors.py
       - services/data/fetchers/surveillance.py
+      - services/data/financials/*.py
       - services/data/stores/api_usage.py
       - services/clients/tavily_fetcher.py
       - services/background/*.py
@@ -165,8 +166,10 @@ submodules:
     code: ["services/data/fetchers/news.py::fetch_news_context",
            "services/data/fetchers/surveillance.py::parse_surveillance",
            "services/data/fetchers/serper_errors.py::log_serper_failure",
-           "services/background/macro_news_fetcher.py::MacroNewsFetcher"]
-    config: [macro_news.enabled, search_shadow.enabled]
+           "services/background/macro_news_fetcher.py::MacroNewsFetcher",
+           "services/data/financials/shadow.py::submit_shadow",
+           "services/data/financials/store.py::as_known_on"]
+    config: [macro_news.enabled, search_shadow.enabled, reported_financials.enabled]
     logic: |
       Outside sources, each behind one reader that never stops a run
         news search ........ Serper (calls counted; the account's credits read daily, M12.3);
@@ -181,5 +184,9 @@ submodules:
         | index constituents
         corporate actions .. bonus, split, dividend; results calendar for held stocks
         fundamentals and peers ... for the analysis bundle
+        reported financials ... a company's filed figures by quarter and year, each with the
+        | day it became public: NSE's filings first, Yahoo for periods NSE lacks; read "as
+        | known on day D", so a later correction never changes an earlier answer. Filled
+        | after each analysis, which does not read it (M11.4)
         F&O snapshot ....... for the forecast (M4.1)
       A source that fails ─► that part reads empty or failed, never invented

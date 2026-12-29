@@ -292,7 +292,7 @@ asked:
     at: M11.4
     q: What other shadows are there?
     passages:
-      - {text: "The model's verdict beside the score band, both exit rules for each holding, every switch considered, another search engine beside the live one, a plain model asked buy or skip on a new dive's evidence, and a second call that argues against each buy.", source: "core/discovery/challenge.py::challenge_buys · src/backend/shared/pipeline/verdict_shadow.py::log_verdict_shadow · services/data/fetchers/search_shadow.py::record_shadow · core/discovery/bare_judge.py::judge · KT section 6"}
+      - {text: "The model's verdict beside the score band, both exit rules for each holding, every switch considered, another search engine beside the live one, a plain model asked buy or skip on a new dive's evidence, a second call that argues against each buy, and years of filed figures beside the fundamentals an analysis read.", source: "services/data/financials/shadow.py::submit_shadow · core/discovery/challenge.py::challenge_buys · src/backend/shared/pipeline/verdict_shadow.py::log_verdict_shadow · services/data/fetchers/search_shadow.py::record_shadow · core/discovery/bare_judge.py::judge · KT section 6"}
   - id: m114-bare
     at: M11.4
     q: What is the bare judge for?

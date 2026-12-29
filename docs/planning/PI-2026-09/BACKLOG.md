@@ -828,3 +828,7 @@ the same name. Two kinds slip through, as they did before it. **(a) The days tou
 **B-404 · low · operations · 29 Dec 2026 (Railway's configuration): the app runs in the US (`us-west2`), far from a user in India.** The request log leaves the journey out, so its share is not known. Railway has a Singapore region; the volume moves with the app, which is down meanwhile.
 **Fix:** measure one page's journey from India, then decide; check first that NSE and Yahoo answer from Singapore as they do now.
 **Trigger:** FIX-101 and SA-028 step 1 are live and a page still takes over 1 second on the phone.
+
+**B-405 · low · records · 30 Dec 2026 (closing HARNESS-12):** STATE.json's `history` still holds 303 of 590 entries older than 14 days (back to 26 Nov), against AGENTS.md "continue" step 5. Every read by a tool is small, so nothing goes wrong today.
+**Fix:** move them word for word to `STATE-history-archive.json`, after checking nothing reads them there.
+**Trigger:** the next documents clean-up, or STATE.json over a size some tool refuses.

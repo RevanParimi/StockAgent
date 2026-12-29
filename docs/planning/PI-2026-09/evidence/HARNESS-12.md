@@ -51,3 +51,18 @@ read the night dates. Known limits, each of which can explain a difference or hi
 - A phase counts for one night, noon to noon, by its first turn: a morning phase counts for the date before. `done`
   comes with the fifth night's first phase.
 - No test counts the processes one turn of `run_phase` starts.
+
+## The five nights (closed 30 Dec 2026, autopilot 1230-0054-p7, Sonnet 5.6)
+
+Read from `autopilot/shadow/report.txt`; `shadow/done` was written 28 Dec; `replay.err` is empty; no file is "not wholly judged".
+
+- **6 nights with phases** (24 to 29 Dec), 130 phase files with 9,688 turns and 7 runner files with 1,047 decisions: **0 differences**.
+  Nothing to explain. The card's "done when" is met.
+- **What those nights did exercise** (counted from the traces): a rescue (100 turns), a reminder, the retry wait and "continue", the
+  waits for outside work and for spent reminders, one alert on a prompt, one restart on the strong model, the phase limit, the push
+  (made, held, put off for a busy box, documents alone, a story's suite, the window) and the end-of-run waiter.
+- **What they did not exercise** (no such turn happened): an interrupt (stuck or box), the "stuck" alert, a lost sign-in, a phase with no
+  status, a phase the runner stopped, a box hold. These rest only on `test_decide.py`'s combinations: **HARNESS-13's fresh review
+  should treat them as unseen in real runs.**
+- No code changed in this phase. `autopilot.sh` and `decide.py` changed twice since `92520d1` (HARNESS-8, CLEAN-008), so later nights ran
+  the newer copies.

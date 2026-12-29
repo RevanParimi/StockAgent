@@ -20,3 +20,7 @@ one report shape, and its own tests. It runs when the owner asks, never on a sch
   runs beyond a pilot; a pilot's cost is estimated and approved by the card's plan before it starts).
 - Every fix has a test that failed first (`autopilot.sh proof`). The harness suite for the touched files passes.
 - Not before EFF-50 is done (owner's order).
+
+## The exam (added 30 Dec 2026)
+
+[EXAM-2](EXAM-2.md) builds the machine that holds a sitting of the StockAgent model exam; it becomes the core of this story.

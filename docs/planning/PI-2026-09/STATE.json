@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "HARNESS-12",
-  "next_task": "HARNESS-12",
-  "next_phase": "HARNESS-12 (light): its five nights ended 28 Dec, 0 differences; close it by its resume file. PR-021 is built (story/PR-021, 95edfead) and waits for its fresh review (Opus): first `autopilot.sh suite result 95edfead` must exit 0 (started 00:52 on 30 Dec), then the review; it goes ahead of all others once that suite ends. Then PAPER-6, OPS-008 (three checks end 31 Dec; with it the five watches of 3 and 4 Jan), FIX-097, FIX-098, FIX-099, DATA-4. 0727be08 (PR-024) was pushed 30 Dec 00:46: see it live and CI green. PAPER-3: look 30 Dec 07:30.",
+  "active_task": "PAPER-6",
+  "next_task": "PAPER-6",
+  "next_phase": "PAPER-6 (light). PR-021 (story/PR-021, 95edfead) goes first once its suite ends: fresh review on Opus, after `autopilot.sh suite result 95edfead` exits 0. Then OPS-008 (three checks end 31 Dec; with it the watches of 3 and 4 Jan), EXAM-1, EXAM-2, FIX-097 to 099, DATA-4. See PR-024 live and CI green (0727be08). PAPER-3: look 30 Dec 07:30.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-089-W1", "story": "FIX-089", "due_ist": "after the deploy carrying 50a79a05; first look Sun 10 Jan 2027, deadline Sun 31 Jan 2027", "status": "pending", "check": "Read-only, after the deploy: the first Sunday scorecard row after a week with a Friday sale or valuation carries booked_late, and its \"You vs the Nifty\" week reads \"since\" the previous Thursday. No Friday sale or valuation in any week by the deadline: close on the tests. Fail: a FIX card.", "trigger": "The first continue after the scorecard of Sun 10 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-089.md (Production verification) and STATE/HANDOFF"},
@@ -2442,6 +2442,76 @@
       },
       "blocked_reason": null,
       "lane": "light"
+    },
+    {
+      "id": "OPS-008",
+      "title": "The needs-eyes checks, done by Claude",
+      "story": "docs/planning/PI-2026-09/stories/OPS-008.md",
+      "sprint": "routed",
+      "points": 2,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 28 Dec 2026 (autopilot 1228-1830-p1).",
+      "depends_on": [],
+      "review_lane": "light: checks and records",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "EXAM-1",
+      "title": "The model exam: finish and freeze the questions",
+      "story": "docs/planning/PI-2026-09/stories/EXAM-1.md",
+      "sprint": "routed",
+      "points": 5,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 29 Dec 2026 (autopilot 1230-0054-p7).",
+      "depends_on": [],
+      "comes_after": [
+        "PAPER-3"
+      ],
+      "lane": "light",
+      "review_lane": "light: a private folder and harness tooling (no app code, no buy, sell, size, grade, ledger or access change)",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "Box tooling; nothing deploys."
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "EXAM-2",
+      "title": "The model exam: the machine that holds a sitting",
+      "story": "docs/planning/PI-2026-09/stories/EXAM-2.md",
+      "sprint": "routed",
+      "points": 5,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner's inbox, 29 Dec 2026 (autopilot 1230-0054-p7).",
+      "depends_on": [
+        "EXAM-1"
+      ],
+      "lane": "light",
+      "review_lane": "light: a private folder and harness tooling (no app code, no buy, sell, size, grade, ledger or access change)",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_applicable",
+        "evidence": "Box tooling; nothing deploys."
+      },
+      "blocked_reason": null
     },
     {
       "id": "FIX-068",
@@ -7203,27 +7273,6 @@
       "blocked_reason": null
     },
     {
-      "id": "OPS-008",
-      "title": "The needs-eyes checks, done by Claude",
-      "story": "docs/planning/PI-2026-09/stories/OPS-008.md",
-      "sprint": "routed",
-      "points": 2,
-      "priority": "P1",
-      "scope": "planned",
-      "status": "todo",
-      "origin": "The owner's inbox, 28 Dec 2026 (autopilot 1228-1830-p1).",
-      "depends_on": [],
-      "review_lane": "light: checks and records",
-      "implementation_receipt": null,
-      "review_receipt": null,
-      "reviewed_revision": null,
-      "production_verification": {
-        "status": "not_started",
-        "evidence": null
-      },
-      "blocked_reason": null
-    },
-    {
       "id": "FIX-097",
       "title": "The reasons a user reads say what happened",
       "story": "docs/planning/PI-2026-09/stories/FIX-097.md",
@@ -7822,11 +7871,7 @@
       "points": 2,
       "priority": "P2",
       "scope": "planned",
-      "status": "in_progress",
-      "waits_for_run": {
-        "done_file": "/home/coder/project/autopilot/shadow/done",
-        "look_at": "2027-01-01 07:30"
-      },
+      "status": "done",
       "origin": "The owner's inbox, 14 Dec 2026 (harness package, 3 of 5; brief devops-product/docs/HARNESS-PACKAGE-BRIEF.md). Filed from the owner's inbox on 14 Dec 2026 (autopilot 1214-1819-p9).",
       "depends_on": [
         "HARNESS-11"
@@ -7938,6 +7983,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-30", "event": "HARNESS-12 done (autopilot 1230-0054-p7, Sonnet 5.6, records only): 6 nights, 9,688 turns and 1,047 decisions, 0 differences. Inbox: EXAM-1 and EXAM-2 filed, after PAPER-3; OPS-008 moved up behind PAPER-6 (its checks end 31 Dec)."},
     {"date": "2026-12-30", "event": "PR-021, seventh session (autopilot 1230-0020-p6, Opus 5.6): built, review required (95edfead). Its own 121 tests, 795 neighbouring ones, the guards and the proof pass; the map and the Atlas made again; the renamed-company tests now read the shipped names (they could not pass before). The full suite was started in the clean copy at 00:52; the fresh review comes once it passes."},
     {"date": "2026-12-30", "event": "PR-021, sixth session (autopilot 1230-0015-p5, Opus 5.6): the whole diff read again, no fault found; the documents, the map's curated parts and the watch PR-021-W1 written (e57d548e); no test, map build or suite run (the runner's push test held the box); handed over at the context budget."},
     {"date": "2026-12-30", "event": "PR-021, fourth session (autopilot 1229-2343-p3, Opus 5.6): the tests of the store, the shadow job and the prompt written and run, 115 pass; an unknown XML encoding is refused instead of raising; the block's list of missing figures shortened (44db1853); documents, map, watch and the full suite are owed; handed over at the context budget."},

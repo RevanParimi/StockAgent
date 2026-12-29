@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "PR-021",
-  "next_task": "PR-021",
-  "next_phase": "PR-021 (decision path), on story/PR-021 (e57d548e: code, tests, documents, map text and watch written; no test run since 44db1853): the five steps of evidence/PR-021-resume.md (tests, map and Atlas build, proof, suite in the clean copy), then review_required. Then PAPER-6, OPS-008 (three checks end 31 Dec; read with it the five watches that end 3 and 4 Jan), FIX-097, FIX-098, FIX-099, DATA-4. PR-024 is in the runner's push of 0727be08: check it is live before Sat 2 Jan 12:30. PAPER-3: look 30 Dec 07:30.",
+  "active_task": "HARNESS-12",
+  "next_task": "HARNESS-12",
+  "next_phase": "HARNESS-12 (light): its five nights ended 28 Dec, 0 differences; close it by its resume file. PR-021 is built (story/PR-021, 95edfead) and waits for its fresh review (Opus): first `autopilot.sh suite result 95edfead` must exit 0 (started 00:52 on 30 Dec), then the review; it goes ahead of all others once that suite ends. Then PAPER-6, OPS-008 (three checks end 31 Dec; with it the five watches of 3 and 4 Jan), FIX-097, FIX-098, FIX-099, DATA-4. 0727be08 (PR-024) was pushed 30 Dec 00:46: see it live and CI green. PAPER-3: look 30 Dec 07:30.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-089-W1", "story": "FIX-089", "due_ist": "after the deploy carrying 50a79a05; first look Sun 10 Jan 2027, deadline Sun 31 Jan 2027", "status": "pending", "check": "Read-only, after the deploy: the first Sunday scorecard row after a week with a Friday sale or valuation carries booked_late, and its \"You vs the Nifty\" week reads \"since\" the previous Thursday. No Friday sale or valuation in any week by the deadline: close on the tests. Fail: a FIX card.", "trigger": "The first continue after the scorecard of Sun 10 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-089.md (Production verification) and STATE/HANDOFF"},
@@ -7539,7 +7539,8 @@
       "priority": "P2",
       "scope": "planned",
       "scope_note": "Promoted, store, dated reader and shadow block only; the analysis does not read the block. The 100 graded ideas and any switch-on stay the condition for that step. 25 Dec 2026, about 12:00 IST, the owner in a manual chat: 'If i was the one told to pause, check if they can be used now as we are out of tasks for account a', 'do not ask me to review ... you need to review'. Before: Paused until its start condition is met and the owner promotes it (edge roadmap, stage 3). Starts when: 100 ideas graded at 30 sessions (PR-017) and PR-014-R1 read.",
-      "status": "in_progress",
+      "status": "review_required",
+      "waits_for_run": {"done_file": "/home/coder/project/autopilot/runs/suite/95edfeaddd3893108bf2fcd44425afc0542c5f14.done", "look_at": "2026-12-30 02:37"},
       "origin": "owner decision 2026-11-15 (session stockagent-main-c5 [7eec65]): every gap on the edge roadmap becomes a card (docs/planning/PI-2026-09/EDGE-ROADMAP.md)",
       "depends_on": [],
       "review_lane": "decision path: fresh-session review (AGENTS.md step 4)",
@@ -7937,6 +7938,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-30", "event": "PR-021, seventh session (autopilot 1230-0020-p6, Opus 5.6): built, review required (95edfead). Its own 121 tests, 795 neighbouring ones, the guards and the proof pass; the map and the Atlas made again; the renamed-company tests now read the shipped names (they could not pass before). The full suite was started in the clean copy at 00:52; the fresh review comes once it passes."},
     {"date": "2026-12-30", "event": "PR-021, sixth session (autopilot 1230-0015-p5, Opus 5.6): the whole diff read again, no fault found; the documents, the map's curated parts and the watch PR-021-W1 written (e57d548e); no test, map build or suite run (the runner's push test held the box); handed over at the context budget."},
     {"date": "2026-12-30", "event": "PR-021, fourth session (autopilot 1229-2343-p3, Opus 5.6): the tests of the store, the shadow job and the prompt written and run, 115 pass; an unknown XML encoding is refused instead of raising; the block's list of missing figures shortened (44db1853); documents, map, watch and the full suite are owed; handed over at the context budget."},
     {"date": "2026-12-30", "event": "PR-021, fifth session (autopilot 1230-0010-p4, Opus 5.6): the code read whole; two gaps fixed with tests that have not run (the push test held the box): renamed companies are asked for under NSE's code of today, an empty old list is asked again weekly (cc0b6a6a); NSE's shared rate limit settled by reading; documents, map, watch and the full suite are owed; handed over at the context budget."},

@@ -85,3 +85,25 @@ product code, nothing deploys). Autopilot `1229-1255-p1` (Opus 5.6, xhigh), 29 D
    evidence; all three expected misses are one item (P07). Then `EXPERIMENT-CARD.md` section 5, item 3.
 3. The Opus check of what changed after its second look (the rule's wording as it asked, `nex-ic` out, the added tests) and of
    items 1 and 2; then accept (light). One change from its wording to record: a refusal is confirmed after 15 minutes, not an hour.
+
+## Finished and accepted (autopilot 1229-1329-p3, Sonnet 5.6, 29 Dec)
+
+Accepted without a fresh-session review (light).
+
+- `score.py`: `SECOND_MODEL`, `SECOND_DATED`, `SECOND_EFFORT` set (test seen to fail first: a run with no model named asks the
+  chosen one). Amendment 3 section 2b and card section 5 filled; PAPER-3's card step 3 names the second scorer.
+- **Opus check (`checker`), two looks: changes requested, all made.** First look, nine findings: the draft promised to publish the
+  review texts and the key (the registration shares no planted code); it claimed zero-retention hosts (two of the four are not);
+  it did not say that a three-candidate rule was replaced before any call; cutoff, fallback, which result counts, tries and host
+  precision were missing; the probe sentence and the judge dependence were wrong or too weak; a draw test would fail from 12 Jan
+  (fixed date now; the file also passes with the clock at 15 Jan); `agreement` did not check which model answered (new test seen
+  to fail first); `OUTLINE` and `draft/09` still said the author checks. Second look: the new fallback needed a test for "no longer
+  served" and a word on earlier answers; its text was taken as given.
+- **A switch of scorer, should the model be passed over,** needs: the three `SECOND_*` constants; the literal model and effort in
+  `test_unasked_the_second_scorer_is_the_one_its_check_chose`; the old `second` rows marked set aside, not deleted. The code
+  refuses mixed scorers until then.
+- Checks: `test_score`, `test_second`, `test_reviews`, `test_expt`: **184 passed**. No product code: no suite, no proof. The
+  ledger, `expt.py`, `second_check.py` and `set.json` are unchanged; no model was called.
+- SHA-256, first 12: `score.py` `b9103cdd22e5`, `second.py` `ad313fe5c7db` (one docstring line since the probe),
+  `tests/test_score.py` `bbcd8f03ae81`, amendment 3's draft `b21f17378f33`. Copies: `archive/paper-2026-12-29/*1229-1329-p3*`.
+- **Left, in PAPER-3:** add the key's hash to amendment 3 when planting ends; the owner files it before any main review.

@@ -17,8 +17,8 @@ measured estimate (tokens, box hours) is amendment 2 section 6 (`paper/prereg/AM
    before any review.
 2. All 320 reviews run by PAPER-1's driver in the background (later phases watch it and restart it after a limit), or stopped at the
    registered end with the arms balanced by item and reported as incomplete.
-3. Scores by the rule script and the blind judge; the owner's 20% spot-check list ready (blind to arm). No hypothesis is read
-   before the scoring is complete.
+3. Scores by the rule script and the blind judge; then the second scorer's blind 20% (`score.py second`, then `agreement`;
+   PAPER-5, amendment 3 section 2b; it replaces the owner's spot-check). No hypothesis is read before the scoring is complete.
 4. Spend against the estimate in the receipt; a run stops at 3x its estimate.
 
 **28 Dec 2026:** the main reviews also wait for [PAPER-5](PAPER-5.md) (another provider scores the blind 20%, amendment 3 section 2b).

@@ -11,3 +11,5 @@ reviews need it.
 - `paper/experiment/score.py` runs it on the seeded 20%, from the same material the judge sees and never the arm, model or account,
   with tests. Its scores change no primary score; agreement is reported overall and by arm, every disagreement listed.
 - The owner files the amendment (their step), before any main review.
+
+**29 Dec 2026:** accepted ([receipt](../evidence/PAPER-5.md)). The filing goes with the key's hash in [PAPER-3](PAPER-3.md).

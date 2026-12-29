@@ -7,6 +7,12 @@ only when a card points here (AGENTS.md, "Continuing the active PI", step 1).
 **Newest first.** When a story is accepted, its dated entry moves from HANDOFF.md to the top of
 this file, directly below the line that ends this note.
 
+## Moved from "Now", 29 Dec 2026 (autopilot 1229-1329-p3, PAPER-5 accepted)
+
+- **Next: [PAPER-5](evidence/PAPER-5.md)** (light, in progress): resume (removed at acceptance). The second scorer is chosen
+  (`tencent/hy4.1-flash`, all five marks); left: three constants, amendment 3's text, the Opus check of the last edits. Its
+  code is in `paper/`, outside git. The rest of the inbox: [PAPER-6](stories/PAPER-6.md), B-399.
+
 ## Moved from the current handoff, 28 Dec 2026 (accepted and live)
 
 - **FIX-075 to 082, 092 and 093 accepted** (reviews in `evidence/`; all live; 078 `6be0284f`, 079 `787b8fd8`, 080 `9148173a`, 093 `abe3650f`, 081 `89da8198`, 082 with 092 `1ab943da`): a failed

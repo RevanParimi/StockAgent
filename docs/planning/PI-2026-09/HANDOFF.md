@@ -13,9 +13,10 @@
 - **CLEAN-003 step B's light half done** (25 Dec 01:15; [receipt](evidence/CLEAN-003-B-implementation.md)): the daily weight
   proposal and the monthly forecast scorecard are off (`rl.learning_diagnostics_enabled: false`); the 1st's mail is the money
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
-- **Next: [PAPER-5](evidence/PAPER-5.md)** (light, in progress): [resume](evidence/PAPER-5-resume.md). The second scorer is chosen
-  (`tencent/hy4.1-flash`, all five marks); left: three constants, amendment 3's text, the Opus check of the last edits. Its
-  code is in `paper/`, outside git. The rest of the inbox: [PAPER-6](stories/PAPER-6.md), B-399.
+- **CI is red on `32636aa`** (read 29 Dec; a documents-only push, deploy skipped as it should be; the same code was green on
+  `0eb2908`): a browser test of the digest and SA-029's takeover test. **Next: [FIX-100](stories/FIX-100.md)** (light).
+- **[PAPER-5](evidence/PAPER-5.md) accepted** (29 Dec; light): the second scorer is `tencent/hy4.1-flash`; amendment 3 section 2b
+  is filled. You file it when planting ends and the key's hash is in it (PAPER-3). Also [PAPER-6](stories/PAPER-6.md), B-399.
 - **Then PR-024's fresh review** (decision path): `story/PR-024` (`470051cf`), its suite passed (12,835 and 62)
   ([resume](evidence/PR-024-resume.md)). Else [PR-021](evidence/PR-021-implementation.md) (`story/PR-021`, `44047a6c`: the filing
   parser, **tests never run**; [resume](evidence/PR-021-resume.md)). No page build beside a suite (B-379). `pytest` here exits 1

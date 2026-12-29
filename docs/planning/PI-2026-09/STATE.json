@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "PAPER-5",
-  "next_task": "PAPER-5",
-  "next_phase": "PAPER-5 (light, in progress): the check chose tencent/hy4.1-flash; follow evidence/PAPER-5-resume.md (constants, amendment 3's [FILL], Opus check owed for the last edits). Then PR-024's fresh review (story/PR-024, 470051cf, suite passed), then PR-021 (story/PR-021, 44047a6c, tests never run). Then STATE order: PAPER-6, FIX-097, FIX-098, OPS-008 (eyes checks due 31 Dec), FIX-099. PAPER-3: look 30 Dec 07:30.",
+  "active_task": "FIX-100",
+  "next_task": "FIX-100",
+  "next_phase": "FIX-100 (light): CI red on 32636aa, two tests (story card). Then PR-024's fresh review (decision path: story/PR-024, 470051cf, suite passed), then PR-021 (story/PR-021, 44047a6c, tests never run). Then STATE order: PAPER-6, FIX-097, FIX-098, OPS-008 (eyes checks due 31 Dec), FIX-099. PAPER-3: look 30 Dec 07:30; its step 4 has amendment 3 to hand the owner (2b filled).",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-089-W1", "story": "FIX-089", "due_ist": "after the deploy carrying 50a79a05; first look Sun 10 Jan 2027, deadline Sun 31 Jan 2027", "status": "pending", "check": "Read-only, after the deploy: the first Sunday scorecard row after a week with a Friday sale or valuation carries booked_late, and its \"You vs the Nifty\" week reads \"since\" the previous Thursday. No Friday sale or valuation in any week by the deadline: close on the tests. Fail: a FIX card.", "trigger": "The first continue after the scorecard of Sun 10 Jan 2027.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-089.md (Production verification) and STATE/HANDOFF"},
@@ -2385,7 +2385,7 @@
       "points": 2,
       "priority": "P1",
       "scope": "planned",
-      "status": "in_progress",
+      "status": "done",
       "origin": "The owner's inbox, 28 Dec 2026 (autopilot 1228-1830-p1).",
       "depends_on": [],
       "review_lane": "light: research scripts under paper/ (no product code, no production)",
@@ -2398,6 +2398,27 @@
       },
       "blocked_reason": null,
       "lane": "light"
+    },
+    {
+      "id": "FIX-100",
+      "title": "CI is red on two tests that passed on the same code",
+      "story": "docs/planning/PI-2026-09/stories/FIX-100.md",
+      "sprint": "routed",
+      "points": 1,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "GitHub CI red on 32636aa, a documents-only push (read 29 Dec 2026, autopilot 1229-1329-p3). AGENTS.md: a red run is the next work.",
+      "depends_on": [],
+      "review_lane": "light: tests; a fault found in the product takes that code's lane",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
     },
     {
       "id": "PAPER-6",
@@ -7753,6 +7774,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-29", "event": "PAPER-5 (light) accepted (autopilot 1229-1329-p3, Sonnet, Opus checker): the second scorer is set in score.py and amendment 3 section 2b is filled; the owner files it with the key hash (PAPER-3). CI red on 32636aa: card FIX-100."},
     {"date": "2026-12-29", "event": "PAPER-5 (autopilot 1229-1304-p2, Sonnet, Opus checker twice): `score.py second` and `agreement` built and tested (182 passed); the rule fixed before any call; tencent/hy4.1-flash passed all five and is the second scorer. SA-037-W1 closed as passed. Handed over at the context budget: the constants, amendment 3's text and the last check are left."},
     {"date": "2026-12-29", "event": "PAPER-5 started (autopilot 1229-1255-p1, Opus): the way to a second provider's model and the check that chooses it are written, the rule and its 76 questions fixed, no model called; handed over at the context budget. Inbox: PAPER-6 and B-399 filed, PAPER-5 goes first. PAPER-3: 51 of 60 planted, on account b since 12:59 (the owner). SA-037-W1's last step passed."},
     {"date": "2026-12-28", "event": "PR-021 started (autopilot 1228-0929-p34, Opus): NSE's and Yahoo's statements measured on 30 stocks (12 or more quarters: NSE 19, Yahoo 0), seven traps found in real filings, the design written in its receipt; no code, no test (PR-024's suite held the box); handed over at the context budget."},

@@ -7287,6 +7287,27 @@
       "blocked_reason": null
     },
     {
+      "id": "DATA-4",
+      "title": "Every decision says which analysis and which code made it",
+      "story": "docs/planning/PI-2026-09/stories/DATA-4.md",
+      "sprint": "routed",
+      "points": 3,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner, 29 Dec 2026, in a manual chat; evidence/DATA-MODULES-2026-12-29.md.",
+      "depends_on": [],
+      "review_lane": "decision path: it writes the advice and trade records, changes no verdict; fresh-session review",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
       "id": "FIX-101",
       "title": "Portfolio and Today open from stored prices",
       "story": "docs/planning/PI-2026-09/stories/FIX-101.md",
@@ -7410,6 +7431,27 @@
         "DATA-2"
       ],
       "review_lane": "decision path: it moves records the learning reads; fresh-session review",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
+      "id": "HARNESS-37",
+      "title": "The data layer for any product: cards written by an agent, tried on three apps",
+      "story": "docs/planning/PI-2026-09/stories/HARNESS-37.md",
+      "sprint": "routed",
+      "points": 3,
+      "priority": "P2",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner, 29 Dec 2026, in a manual chat; devops-product/docs/DATA-LAYER.md.",
+      "depends_on": [],
+      "review_lane": "light: a trial and documents, no product code",
       "implementation_receipt": null,
       "review_receipt": null,
       "reviewed_revision": null,

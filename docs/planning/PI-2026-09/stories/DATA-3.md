@@ -13,7 +13,10 @@ Priority: **P2** · Scope: **planned** · Estimate: **5 points** (provisional) �
 - A closed month goes to Parquet (zstd) in the bucket; rows and hash are compared there; only then it leaves the volume.
 - One reader, `history(store, from, to)`, that joins the volume and the archive, so the learning sees one unbroken history.
 - `analysis_readable.log` (20 MB) says what `analysis_rich.jsonl` says: write it no more, and make it on request.
-- Account data never enters Parquet; deleting an account still erases it everywhere.
+- **Personal rows:** every advice, trade and case names a user. In the archive that is a random number; the list that says who it is stays on the volume and
+  goes with the account. Free text that names a person is left out. Ask counsel whether the 5 years or the erasure wins.
+- The learning's state files go as whole months with their `.dropped` versions, never as numbers alone.
+- One analysis is stored four times. `analysis_rich.jsonl` becomes the archive's full record; nothing in the product reads it today.
 
 ## Done when
 

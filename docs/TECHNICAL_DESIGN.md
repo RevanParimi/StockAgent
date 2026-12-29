@@ -789,7 +789,8 @@ analysis reads it.
    operations over net profit for the last 3 and 5 years (not for a bank, a
    lender or an insurer); what is missing, and what was restated.
 6. **A renamed company** is asked for, and its file named, under the code NSE
-   uses on the analysis's day: ZOMATO's figures are in `ETERNAL.json`.
+   uses today, since NSE moves its whole past there: ZOMATO's figures are in
+   `ETERNAL.json`.
 
 `reported_financials.enabled: false` is the rollback: nothing is queued, asked
 or written.

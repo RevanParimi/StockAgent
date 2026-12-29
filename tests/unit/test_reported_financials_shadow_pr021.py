@@ -354,8 +354,15 @@ def test_the_row_holds_the_block_beside_the_text_that_was_read(nse, store, tmp_p
     assert row["fill"]["read"] == 1
 
 
+@pytest.fixture
+def shipped_names(monkeypatch):
+    """The suite reads an empty registry of company names; these tests need the shipped one."""
+    monkeypatch.setenv("INSTRUMENT_REGISTRY_PATH", str(REPO / "config" / "instruments.yaml"))
+
+
 @pytest.mark.parametrize("ticker, code", [("ZOMATO", "ETERNAL"), ("TVSMOTORS", "TVSMOTOR")])
-def test_a_renamed_company_is_asked_for_under_the_code_nse_uses_today(nse, store, tmp_path, monkeypatch, ticker, code):
+def test_a_renamed_company_is_asked_for_under_the_code_nse_uses_today(
+        shipped_names, nse, store, tmp_path, monkeypatch, ticker, code):
     """NSE lists nothing under the old code (config/instruments.yaml has both),
     and the company has one file whichever name the analysis used."""
     read = yahoo_answers()
@@ -369,11 +376,13 @@ def test_a_renamed_company_is_asked_for_under_the_code_nse_uses_today(nse, store
     assert record(store, tmp_path, ticker=code)["fill"]["asked"] == 0
 
 
-def test_a_code_is_the_one_of_the_analysiss_day(nse, store, tmp_path):
-    nse.symbol = "ZOMATO"                               # renamed on 9 Apr 2025
+def test_a_day_before_the_renaming_is_asked_under_todays_code_too(shipped_names, nse, store, tmp_path):
+    """Renamed on 9 April 2025: NSE moved the whole past to the new code, so
+    the old one finds nothing, also for a day on which it was the right one."""
+    nse.symbol = "ETERNAL"
     nse.add("2024-12-31", "2025-01-20", 990 * 10 ** 7)
     row = record(store, tmp_path, ticker="ZOMATO", now=datetime(2025, 4, 8, 12, 0, tzinfo=IST))
-    assert (row["nse"], row["quarters"]) == ("ZOMATO", 1)
+    assert (row["nse"], row["quarters"]) == ("ETERNAL", 1)
 
 
 def test_what_was_filed_after_the_analysis_is_not_in_its_block(nse, store, tmp_path):

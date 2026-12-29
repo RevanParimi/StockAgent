@@ -7,7 +7,7 @@
 - **Watches:** 32 passed 25 Dec. `FIX-014-W1`, `067-W1`, `070-W1`, `071-W1`, `SA-041-W1` passed 26 Dec. Sunday report of
   27 Dec (recorded 28 Dec): `FIX-028-W1` passed, none failed; `FIX-019-W1` extended to 27 Feb 2027 (no occasion yet). CI
   green on `ee7a149`.
-- **SA-041 is live:** `. ~/.ops_env; python scripts/ops/fetch_status.py` reads production's status.
+- **SA-041 is live:** `. ~/.ops_env; python scripts/ops/fetch_status.py` reads status.
 - **CLEAN-003 step B's light half done** (25 Dec 01:15; [receipt](evidence/CLEAN-003-B-implementation.md)): the daily weight
   proposal and the monthly forecast scorecard are off (`rl.learning_diagnostics_enabled: false`); the 1st's mail is the money
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
@@ -20,7 +20,7 @@
 - **[OPS-008](stories/OPS-008.md): every eyes check run** ([receipt](evidence/OPS-008.md)). Passed: `FIX-032-W1`, `PR-010`, `020`,
   `027`, `028`, `040`, `044`, `SA-042`, `TOKEN-1`. Failed: `PR-001-E1` (B-411), `PR-007-E1` and `PR-045-E1` (FIX-097; the reasons
   setting stays on), `PR-046-E1` (B-407), `PR-032-W1` (B-406). `done` waits only for PR-021's suite, which holds
-  these records ([resume](evidence/OPS-008-resume.md)). Then [EXAM-1](stories/EXAM-1.md), [EXAM-2](stories/EXAM-2.md) (your inbox), ahead of FIX-097.
+  these records ([resume](evidence/OPS-008-resume.md)). [EXAM-1](stories/EXAM-1.md) stage 1 of several done (96 questions written, unread: [resume](evidence/EXAM-1-resume.md)); then [EXAM-2](stories/EXAM-2.md), ahead of FIX-097.
 - **Evening triage, 29 Dec** (2 causes, no P0, both marked): `2e45d945`, `9a083d05`, thesis reviews cut at 300 tokens
   (2 of 21 calls that day, 6 of 20 the day before) ─► [FIX-099](stories/FIX-099.md). 28 Dec's 11 causes: entry in the archive.
 - **Your inbox, 28 Dec:** [FIX-097](stories/FIX-097.md) (the reasons users read), [FIX-098](stories/FIX-098.md) (three buy facts),

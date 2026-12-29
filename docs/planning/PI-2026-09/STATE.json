@@ -7308,6 +7308,29 @@
       "blocked_reason": null
     },
     {
+      "id": "LEARN-1",
+      "title": "Judge the reasons after the result, not only the price",
+      "story": "docs/planning/PI-2026-09/stories/LEARN-1.md",
+      "sprint": "routed",
+      "points": 5,
+      "priority": "P1",
+      "scope": "planned",
+      "status": "todo",
+      "origin": "The owner, 29 Dec 2026, in a manual chat; evidence/LEARNING-2026-12-29.md.",
+      "depends_on": [
+        "DATA-4"
+      ],
+      "review_lane": "light: a record and a report; no buy, sell, size or grade reads it",
+      "implementation_receipt": null,
+      "review_receipt": null,
+      "reviewed_revision": null,
+      "production_verification": {
+        "status": "not_started",
+        "evidence": null
+      },
+      "blocked_reason": null
+    },
+    {
       "id": "SA-028",
       "title": "Repair packaging and compile the browser client",
       "story": "docs/planning/PI-2026-09/stories/SA-028.md",
@@ -7642,8 +7665,8 @@
       "sprint": "edge_roadmap",
       "points": 3,
       "priority": "P2",
-      "scope": "paused",
-      "scope_note": "Paused until its start condition is met and the owner promotes it (edge roadmap, stage 6). Starts when: 300 ideas are graded at 30 sessions.",
+      "scope": "planned",
+      "scope_note": "Promoted 29 Dec 2026 for the screen's signals: 718 screened stocks are graded at 30 sessions (evidence/LEARNING-2026-12-29.md), and it is a report that changes no weight. The part on deep dives still waits for 300 graded dives. Before: Paused until its start condition is met and the owner promotes it (edge roadmap, stage 6). Starts when: 300 ideas are graded at 30 sessions.",
       "status": "todo",
       "origin": "owner decision 2026-11-15 (session stockagent-main-c5 [7eec65]): every gap on the edge roadmap becomes a card (docs/planning/PI-2026-09/EDGE-ROADMAP.md)",
       "depends_on": [

@@ -127,11 +127,11 @@ ALONGSIDE: remove what the goal does not need .... CLEAN-004, CLEAN-005, CLEAN-0
 | [PR-027](stories/PR-027.md) | Holdings that fall together | 5 | planned (22 Dec) | 10 or more holdings for 4 weeks |
 | [PR-028](stories/PR-028.md) | A loss limit for the whole book | 5 | planned (22 Dec) | as PR-027 |
 | [PR-029](stories/PR-029.md) | Size by conviction, once proven | 5 | paused | PR-018's rule passes |
-| [PR-030](stories/PR-030.md) | Which signal earns the money | 6 | paused | 300 ideas graded at 30 sessions |
+| [PR-030](stories/PR-030.md) | Which signal earns the money | 6 | planned (29 Dec), the screen's signals only | dives join at 300 graded at 30 sessions |
 | [PR-031](stories/PR-031.md) | A small real-money mirror on the owner's own account | 7 | paused | `PR-014-R2` read, the book ahead of the Nifty at real prices, the compliance checklist reviewed |
 
 **25 Dec 2026:** PR-021 to PR-026 are planned, at the owner's word, each only as far as it records or measures; STATE's
-`scope_note` has the limit. PR-029 to PR-031 and CLEAN-006 still wait for their conditions.
+`scope_note` has the limit. PR-029, PR-031 and CLEAN-006 still wait for their conditions.
 
 **How a paused card starts.** It is never picked up by "continue". At each results review
 (`PR-014-R1` at 4 weeks, `PR-014-R2` at 8 weeks, then monthly) the conversation lists which start

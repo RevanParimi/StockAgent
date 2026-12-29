@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-30 (0727be08 with PR-024 pushed 00:46; PR-021 accepted if its suite passes; next OPS-008)
+# Current handoff - 2026-12-30 (0727be08 with PR-024 pushed 00:46; PR-021's last suite runs on 0088df03; next EXAM-1)
 
 ## Now
 
@@ -13,14 +13,14 @@
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
 - **[PAPER-5](evidence/PAPER-5.md) accepted** (29 Dec; light): the second scorer is `tencent/hy4.1-flash`; amendment 3 section 2b
   is filled. You file it when planting ends and the key's hash is in it (PAPER-3). [PAPER-6](evidence/PAPER-6.md) done 30 Dec (Rattle in 2.4).
-- **[PR-021](evidence/PR-021-review.md): fresh review done; its full suite PASSED at `a04edf09`** (30 Dec 02:18, `story/PR-021`, main
-  merged in). Next: the receipt's "At the merge"; live before Sat 2 Jan 12:30. ([HARNESS-12](evidence/HARNESS-12.md) done, 0
+- **[PR-021](evidence/PR-021-review.md): fresh review done; its last suite runs on `0088df03`** (since 02:33; it passed at `a04edf09`, then
+  main moved). On a pass: [resume](evidence/PR-021-resume.md); live before Sat 2 Jan 12:30. ([HARNESS-12](evidence/HARNESS-12.md) done, 0
   differences.) `pytest` here exits 1 with all passed: a local file ([076](evidence/FIX-076.md), "Session 6"). Money fixes 075 to
   095 are live: entries in the archive.
 - **[OPS-008](stories/OPS-008.md): every eyes check run** ([receipt](evidence/OPS-008.md)). Passed: `FIX-032-W1`, `PR-010`, `020`,
   `027`, `028`, `040`, `044`, `SA-042`, `TOKEN-1`. Failed: `PR-001-E1` (B-411), `PR-007-E1` and `PR-045-E1` (FIX-097; the reasons
-  setting stays on), `PR-046-E1` (B-407), `PR-032-W1` (B-406). `done` waits only for a suite on the commit
-  ([resume](evidence/OPS-008-resume.md)). Then [EXAM-1](stories/EXAM-1.md), [EXAM-2](stories/EXAM-2.md) (your inbox), ahead of FIX-097.
+  setting stays on), `PR-046-E1` (B-407), `PR-032-W1` (B-406). `done` waits only for PR-021's suite, which holds
+  these records ([resume](evidence/OPS-008-resume.md)). Then [EXAM-1](stories/EXAM-1.md), [EXAM-2](stories/EXAM-2.md) (your inbox), ahead of FIX-097.
 - **Evening triage, 29 Dec** (2 causes, no P0, both marked): `2e45d945`, `9a083d05`, thesis reviews cut at 300 tokens
   (2 of 21 calls that day, 6 of 20 the day before) ─► [FIX-099](stories/FIX-099.md). 28 Dec's 11 causes: entry in the archive.
 - **Your inbox, 28 Dec:** [FIX-097](stories/FIX-097.md) (the reasons users read), [FIX-098](stories/FIX-098.md) (three buy facts),

@@ -1,19 +1,15 @@
-# PR-021 resume (decision path; store, dated reader and shadow block only)
+# PR-021 resume (decision path; accepted by its fresh review, waits for one suite)
 
-**Built, review required:** `story/PR-021`, `95edfead`. Code, tests, documents, map, Atlas and the watch `PR-021-W1` are in; proof and guards pass.
-Nothing uncommitted. Facts and choices: [receipt](PR-021-implementation.md), last section first.
+**Done:** built (`95edfead`), reviewed and accepted ([review](PR-021-review.md)). `main` merged in on `story/PR-021`: `0088df03`; map, guards and proof pass there.
+Nothing uncommitted. No Opus check owed.
 
-**Waiting:** the full suite on `95edfead`, started 30 Dec 00:52 IST in the clean copy.
+**Waiting:** the full suite on `0088df03`, in the clean copy since 30 Dec 02:33 IST; look at 04:18. OPS-008 waits for the same run.
 
-**Next step** (a fresh session on Opus, not one that built it):
+**Next step** (on Opus):
 
-1. Remove `waits_for_run` from the story's STATE row.
-2. `autopilot.sh suite result 95edfead`: exit 0 is a pass. 3: still running. Anything else: read the output it names, fix on the branch with a
-   test, build the map again if code moved, and start a new suite (`status` changes_requested).
-3. On a pass, the fresh review by `REVIEW.md`, from the diff and the code (`git diff 0a7ddc1f 95edfead`), into `evidence/PR-021-review.md`.
-4. Accepted: if main's code moved since, merge it, make the map again and run the suite on that commit; then merge to main, archive the task, delete
-   this file. The watch's `since` in `config/milestones.yaml` is 30 Dec: set it to the day of the deploy.
-
-Rows are recorded from the first deploy on; the first full look is the Saturday discovery run (2 Jan if it is live by then).
-
-**Opus check:** none owed (Opus wrote it); the fresh review is.
+1. Remove `waits_for_run` from PR-021's and OPS-008's STATE rows.
+2. `autopilot.sh suite result 0088df03`. Exit 0: a pass. 3: still running. Anything else is not a pass: read the output it names; a fix goes on the branch
+   with its test and gets a new run.
+3. On a pass, the review receipt's "At the merge", steps 1 to 4. Main may have moved again: its step 1 says how to look. EXAM-1 changes no code here.
+4. In the same records commit close OPS-008 ([its resume](OPS-008-resume.md)): `0088df03` holds its records.
+5. Leave the push to the runner: the next window is Wed 30 Dec, 09:05 to 11:20 IST. After the deploy set the watch's `since` if the day is not 30 Dec.

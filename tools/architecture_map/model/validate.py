@@ -13,8 +13,8 @@ from pathlib import Path
 from tools.architecture_map.model import sources
 
 PRODUCTION_SOURCE = "KT section 1"
-# What a tour stop may show: a view of the whole world, or `focus` to fly to one module
-# or part. The viewer knows the same names (viewer/src/lib/play.js).
+# What a tour stop may name as its view: the whole product from one side, or `focus` for one
+# module or part. TREES.md writes the name beside the stop; nothing else reads it.
 TOUR_PRESETS = ("front", "top", "side", "below", "clock", "focus")
 _WILDCARD = re.compile(r"[*?]")
 
@@ -283,7 +283,7 @@ def check_traces(traces: list[dict], jobs: dict, all_ids: set[str], flow_keys: s
 
 def check_tours(tours: list[dict], job_ids: set[str], module_ids: set[str], all_ids: set[str],
                 problems: list[str]) -> None:
-    """A stop has a view the viewer knows and, if any, a target that view can show."""
+    """A stop has a known view and, if any, a target that view can show."""
     for tour in tours:
         for number, stop in enumerate(tour["steps"], start=1):
             where = f"curated/trace.yaml tour {tour['id']} stop {number}"

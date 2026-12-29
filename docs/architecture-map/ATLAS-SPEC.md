@@ -54,11 +54,10 @@ atlas.html
   A scope of `ask` is `all`, a module or a sub-module; another one is an unknown address, and an
   unknown question id opens the scope's guide and says so. A module has no logic tree: its `how`
   address opens the chapter and says to open a part.
-- A deep link from the 3D map (`#m=M5.2`) opens `#/book/M5.2` once the map is retired (ATLAS-9).
 
 ## 3. The tree layout rule
 
-The model gives each module a `plane` and a `column`, which suit the 3D world but not a tree. The
+The model gives each module a `plane` and a `column`, which place it by layer and flow, not in a tree. The
 Atlas needs one more fact per module, its **tier**, so ATLAS-2 adds the curated file
 `tools/architecture_map/model/curated/atlas.yaml`:
 
@@ -137,8 +136,7 @@ files and schemas): those it lists to developers, so that search can end on them
 - Node marks, from `kind`, `ends` and `then`: **Then** (follows the line above), **If** (a
   decision), **Stops here** (a decision that ends the path), **Outcome**. The word is the cue; the
   colour only repeats it.
-- A toggle draws the same nodes as a flowchart (the 3D viewer's `buildFlow` and ELK layout are
-  reused). A node that names code shows `file::function` on focus as well as on hover.
+- A toggle draws the same nodes as a flowchart (`buildFlow` and ELK's layout). A node that names code shows `file::function` on focus as well as on hover.
 
 **As built (ATLAS-3):**
 
@@ -157,9 +155,8 @@ files and schemas): those it lists to developers, so that search can end on them
   and again closes it. Escape puts a hint away wherever the focus is. A flowchart box that names
   code takes the focus and shows its names under the chart.
 - **Copy as text** where the browser refuses the clipboard: the text, selected, in a box.
-- **The flowchart:** `buildFlow` is imported from the viewer (`viewer/src/lib/flow.js`, part of
-  the page's source fingerprint); ELK (`elkjs`, the viewer's pinned version) lays it out in the
-  Atlas's own `ui/flowchart.js`. Text is measured by the same SVG text and styles that draw it,
+- **The flowchart:** `buildFlow` (`src/lib/flow.js`) says which boxes and arrows there are; ELK
+  (`elkjs`, pinned) lays them out in `ui/flowchart.js`. Text is measured by the same SVG text and styles that draw it,
   with `text-rendering: geometricPrecision`, so a wide font keeps its words inside the boxes at
   every zoom. It is drawn when first asked for, fits the width down to 75% (then scrolls, opening
   on its first box) and has Smaller, Larger, Fit and 100%.
@@ -400,11 +397,11 @@ only hook is the guide's answer function taking the passages as its input.
 
 ## 8. Toolchain
 
-**Reuse the viewer's build:** Vite with `vite-plugin-singlefile`, pinned versions, and install
-scripts off (`.npmrc`), in a sibling package `tools/architecture_map/atlas/` whose
+**The build:** Vite with `vite-plugin-singlefile`, pinned versions, and install
+scripts off (`.npmrc`), in its own package `tools/architecture_map/atlas/` whose
 `npm run build` writes `docs/architecture-map/atlas.html`.
 
-- **Same method as the 3D viewer:** the model and the written content go in as data; the page
+- **Method:** the model and the written content go in as data; the page
   carries a source fingerprint (`source-hash.mjs`), and a test fails when the committed page was
   not built from the committed source or its model part differs from `model.json`.
 - **No framework beyond need:** no three.js, no router, no state library. React is allowed only
@@ -413,7 +410,7 @@ scripts off (`.npmrc`), in a sibling package `tools/architecture_map/atlas/` who
 - **No new browser-test tool:** Playwright, already installed, from disk with the network off.
   Browser tests run through `scripts/ci/guarded_suite.py` and join CI's one-file-at-a-time steps.
 - **The pure logic** (layout order, passage cutting, ranking) lives in modules Node can import
-  without a browser, like the viewer's `lib/`.
+  without a browser.
 - **As built (ATLAS-2):** plain DOM code, no React. The one new build package is `yaml` (pinned),
   so that the build can read the curated tiers; the model's Python generator stays as it was.
   The logic tests read the tiers from the built page, so they need none of the build packages.
@@ -439,7 +436,7 @@ scripts off (`.npmrc`), in a sibling package `tools/architecture_map/atlas/` who
 | ATLAS-6 | The writing for M9 to M12 (18 sub-modules), after MOD-9 to MOD-12 | 5 |
 | ATLAS-7 | Tier 0 and tier 2, the golden set | 6 |
 | ATLAS-8 | The three Stories, the overlays, the glossary | 7 |
-| ATLAS-9 | At the owner's word: removes the 3D viewer and its tests (first moving `viewer/src/lib/flow.js` into the Atlas, which draws its flowcharts with it), points the README, AGENTS.md rule and CI at `atlas.html` | 2 |
+| ATLAS-9 | Done 29 Dec 2026: the 3D map and its tests removed, `flow.js` moved into the Atlas, the README, AGENTS.md's rule and CI point at `atlas.html` | 2 |
 
 ## 11. Found while building the mockup
 

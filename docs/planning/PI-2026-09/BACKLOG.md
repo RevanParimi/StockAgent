@@ -816,3 +816,7 @@ the same name. Two kinds slip through, as they did before it. **(a) The days tou
 
 **B-401 · low · screens, owner only · 29 Dec 2026 (the same check, by reading): `rl-monitor.jsx` has no guard on a late answer**, so switching tickers quickly can leave the first one's figures under the second one's name.
 **Trigger:** the next change to that screen.
+
+**B-402 · low · decision path, shadow only (`core/discovery/challenge.py`, `check` and `figures`) · 29 Dec 2026 (PR-024's fresh review, tried): three small ways the challenge misjudges a hard fact.** (a) A price or a broker's target in the company's news counts ("shares fell 8% this week", "target cut to Rs 380"), though the module says prices do not. (b) NSE's time stamp ("14-Nov-2026 18:31:02") leaves 18, 31 and 02 as numbers: given as the figure, a filing the first analysis did use counts. (c) The scores in `conflicts_resolved` make a reported 0 or 1 always "used". Nothing acts on the record; (a) and (b) push the share challenged up.
+**Fix:** leave out a news number that stands beside a price or target word; take the clock time out with its date; leave the bracketed scores of `conflicts_resolved` out. Work the stored rows out again.
+**Trigger:** `PR-024-W1` reads over 90% challenged, or a counted objection of one of these kinds in the first run's rows.

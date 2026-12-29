@@ -8,9 +8,9 @@
     "report": "docs/audit/2026-09-10-repository-production-review.md",
     "production_modified": false
   },
-  "active_task": "PR-024",
-  "next_task": "PR-024",
-  "next_phase": "PR-024's fresh review goes on (decision path; story/PR-024 at ae91d96f, main merged in; notes, no verdict: evidence/PR-024-review.md). The code is read; no test has run on ae91d96f. First: touch paper/experiment/planting.pause before any test, remove it after. Then PR-021 (story/PR-021, 44047a6c, tests never run). Then STATE order: PAPER-6, FIX-097, FIX-098, OPS-008 (eyes checks due 31 Dec), FIX-099. Push pending: FIX-100 and ATLAS-9. PAPER-3: look 30 Dec 07:30; its step 4 has amendment 3 to hand the owner.",
+  "active_task": "PR-021",
+  "next_task": "PR-021",
+  "next_phase": "PR-024 (decision path): fresh review done, accepted at ae91d96f if its full suite passes: `autopilot.sh suite result ae91d96f8f0536ce27aca52a0e97aeac99729b0f` (look 29 Dec 19:01), then the review receipt's \"At the merge\"; live before Sat 2 Jan 12:30. Meanwhile PR-021 (story/PR-021, 44047a6c, tests never run; touch paper/experiment/planting.pause before a test, remove it after). Then PAPER-6, FIX-097, FIX-098, OPS-008 (eyes checks due 31 Dec), FIX-099. Push pending: FIX-100, ATLAS-9. PAPER-3: look 30 Dec 07:30.",
   "scope": "One phase per conversation. Decision-path cards (what is bought, sold, sized or graded) keep the fresh-session review; other cards are accepted in their own conversation on the full suite and their checks (owner, 14 Nov 2026; AGENTS.md). The queue is the planned-scope todo cards in this file's order; stretch, paused and removed cards need the owner's explicit promotion.",
   "pending_production_checks": [
     {"id": "FIX-100-W1", "story": "FIX-100", "due_ist": "after the push that carries FIX-100; first look Wed 30 Dec 2026, deadline Fri 15 Jan 2027", "status": "pending", "check": "Read-only: python scripts/ci/check_github_ci.py on the pushed commit exits 0, and the app's /inbox.jsx as served holds 'FIX-100'. Pass: both. A failure: CI red on either of the two tests, or the old file served.", "trigger": "The first 'continue' conversation after that push.", "record_in": "docs/planning/PI-2026-09/evidence/FIX-100.md and STATE/HANDOFF"},
@@ -7323,6 +7323,7 @@
       "scope": "planned",
       "scope_note": "Promoted, shadow only (build steps 1 to 3; no conviction, shelf or buy changes). The 100 graded ideas are needed to JUDGE it, not to record it: starting now gathers the sample sooner. The switch waits for its own rule. 25 Dec 2026, about 12:00 IST, the owner in a manual chat: 'If i was the one told to pause, check if they can be used now as we are out of tasks for account a', 'do not ask me to review ... you need to review'. Before: Paused until its start condition is met and the owner promotes it (edge roadmap, stage 4). Starts when: PR-017 is done and 100 ideas are graded at 30 sessions.",
       "status": "review_required",
+      "waits_for_run": {"done_file": "/home/coder/project/autopilot/runs/suite/ae91d96f8f0536ce27aca52a0e97aeac99729b0f.done", "look_at": "2026-12-29 19:01"},
       "origin": "owner decision 2026-11-15 (session stockagent-main-c5 [7eec65]): every gap on the edge roadmap becomes a card (docs/planning/PI-2026-09/EDGE-ROADMAP.md)",
       "depends_on": [
         "PR-017"
@@ -7331,7 +7332,7 @@
       "sequencing_note": "Edge roadmap, stage 4.",
       "implementation_receipt": "docs/planning/PI-2026-09/evidence/PR-024-implementation.md",
       "review_receipt": "docs/planning/PI-2026-09/evidence/PR-024-review.md",
-      "reviewed_revision": null,
+      "reviewed_revision": "ae91d96f8f0536ce27aca52a0e97aeac99729b0f",
       "production_verification": {
         "status": "not_started",
         "evidence": null
@@ -7768,6 +7769,7 @@
     }
   ],
   "history": [
+    {"date": "2026-12-29", "event": "PR-024's fresh review finished (autopilot 1229-1627-p6, Opus 5.6): accepted at ae91d96f if the full suite passes there; 141 story, 34 reviewer's and 4,784 neighbouring tests pass, 28 of 29 planted faults caught and the last changes nothing, proof passes; three low findings in B-402. The suite runs in the clean copy; not merged."},
     {"date": "2026-12-29", "event": "PAPER-5 (light) accepted (autopilot 1229-1329-p3, Sonnet, Opus checker): the second scorer is set in score.py and amendment 3 section 2b is filled; the owner files it with the key hash (PAPER-3). CI red on 32636aa: card FIX-100."},
     {"date": "2026-12-29", "event": "PAPER-5 (autopilot 1229-1304-p2, Sonnet, Opus checker twice): `score.py second` and `agreement` built and tested (182 passed); the rule fixed before any call; tencent/hy4.1-flash passed all five and is the second scorer. SA-037-W1 closed as passed. Handed over at the context budget: the constants, amendment 3's text and the last check are left."},
     {"date": "2026-12-29", "event": "PAPER-5 started (autopilot 1229-1255-p1, Opus): the way to a second provider's model and the check that chooses it are written, the rule and its 76 questions fixed, no model called; handed over at the context budget. Inbox: PAPER-6 and B-399 filed, PAPER-5 goes first. PAPER-3: 51 of 60 planted, on account b since 12:59 (the owner). SA-037-W1's last step passed."},

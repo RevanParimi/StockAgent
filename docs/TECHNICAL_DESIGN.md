@@ -6858,9 +6858,9 @@ three jobs on Linux with Python 3.11 and no secrets:
   (`scripts/ci/check_handoff_size.py`: the planning handoff's current section
   stays within 8 KB);
 - the browser suites in Chromium (`npm run test:frontend`): chat rendering, the
-  member screens, no invented figures and the architecture map's page. It runs
-  one test file at a time, in four steps (the app's screens, the map's page and
-  logic, its code galaxy, its flat view), so a runner with more processors does
+  member screens, no invented figures, the Atlas and every main screen. It
+  runs one test file at a time, in three steps (the app's screens, the Atlas,
+  every screen with axe-core and Lighthouse), so a runner with more processors does
   not run several browsers at once, and each step runs even when an earlier one
   failed. In GitHub Actions each failed test is also written as an annotation
   (`scripts/ci/gha_test_annotations.mjs`), which can be read without a token on a
@@ -6874,18 +6874,15 @@ annotations, no verdict yet, or unreadable. Only green exits 0. Every push to
 The architecture map's guard fails when `docs/architecture-map/model.json` or
 `TREES.md` differs from a fresh run of its generator, when the map names a
 path, function or setting that does not exist, when a job, route or Python
-file belongs to no module, when a job does not say what it lights up in the
-day player, or when a step of its stock trace or guided tour names something
+file belongs to no module, when a job does not say what it
+reaches, or when a step of its stock trace or guided tour names something
 the map lacks. After a code change,
 `python tools/architecture_map/model/generate.py` rewrites both files. The map's
-3D page, `docs/architecture-map/index.html`, is one self-contained file built
-from the model by `tools/architecture_map/viewer/` (its own npm project,
+page, the Atlas (`docs/architecture-map/atlas.html`), is one self-contained file
+built from the model by `tools/architecture_map/atlas/` (its own npm project,
 `npm run build`); a test fails when the page was not built from the committed
-viewer, or shows other modules, logic, flows, stores, jobs, settings,
-production values, trace or tour than `model.json`. Its code galaxy draws every
-Python file and import from the model as it stood at the page's last build.
-Without WebGL, or on a window 760 px wide or less, the page shows a flat map of
-the same model. A change that adds or moves a job, route, module, store or flow
+source, or shows other modules, logic, flows, stores, jobs, settings, production
+values, trace or tour than `model.json`. A change that adds or moves a job, route, module, store or flow
 updates the map's curated model (AGENTS.md). The map is developer
 documentation: nothing of it ships in the image.
 

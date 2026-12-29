@@ -1,9 +1,8 @@
-// A part's logic as flowcharts, one for each tree: the 3D viewer's own `buildFlow` (the
-// boxes and arrows) laid out by ELK, the layout engine it uses. ATLAS-9 moves buildFlow here
-// when it removes the viewer. A box that names code can take the focus, and shows the
+// A part's logic as flowcharts, one for each tree: `buildFlow` says which boxes and arrows
+// there are, and ELK lays them out. A box that names code can take the focus, and shows the
 // `file::function` under the chart on focus as well as on hover.
 import ELK from 'elkjs/lib/elk.bundled.js';
-import { buildFlow } from '../../../viewer/src/lib/flow.js';
+import { buildFlow } from '../lib/flow.js';
 import { namedCode } from '../lib/logic.js';
 import { repoHref } from '../lib/atlas.js';
 import { h, s, text } from './dom.js';

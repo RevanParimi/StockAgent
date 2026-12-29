@@ -1,4 +1,5 @@
-# One stock's life, end to end, and the guided tour: the viewer plays both.
+# One stock's life, end to end, and the guided tour: TREES.md prints both, and
+# the Atlas plays the first as a Story.
 #
 # A trace step: `when`, `text`, the parts, stores, outside parties and jobs it names (`refs`, a
 # job standing for its part), and, as from>to, the flows of flows.yaml that carry something in

@@ -1,11 +1,9 @@
-# Current handoff - 2026-12-28 (eleven money fixes merged; FIX-096's suite, then build PR-024)
+# Current handoff - 2026-12-28 (eleven money fixes and FIX-096 merged; next PR-024's fresh review, then PR-021's build)
 
 ## Now
 
-- **Live: `ee7a149e`** (pushed 16:37, up since 16:53, `/health` ok; FIX-093 is in it, in time). `SA-037-W1`: the push of 26 Dec deployed its last
-  commit, so the watch paths work; left: a push of documents alone must deploy nothing.
-- **Triage of 27 Dec, 3 causes:** the month's web searches are at 81% of the plan (406 of 500, about 480 by the 31st): B-271 is now
-  [FIX-096](stories/FIX-096.md), light, built on `story/FIX-096`, its suite running ([resume](evidence/FIX-096-resume.md)); the other two are the watchdog's own notes. 26 Dec: 8 causes, no new fix (B-133, B-312, B-382).
+- **Live: `0eb2908`** (the runner's push, 28 Dec 14:18; deploy SUCCESS, `/health` 200, CI green). It carries FIX-083 to 096: their
+  watches can now be read; none is seen working yet. `SA-037-W1` passed and is closed (29 Dec).
 - **Watches:** 32 passed 25 Dec. `FIX-014-W1`, `067-W1`, `070-W1`, `071-W1`, `SA-041-W1` passed 26 Dec. Sunday report of
   27 Dec (recorded 28 Dec): `FIX-028-W1` passed, none failed; `FIX-019-W1` extended to 27 Feb 2027 (no occasion yet). CI
   green on `ee7a149`.
@@ -13,27 +11,32 @@
 - **CLEAN-003 step B's light half done** (25 Dec 01:15; [receipt](evidence/CLEAN-003-B-implementation.md)): the daily weight
   proposal and the monthly forecast scorecard are off (`rl.learning_diagnostics_enabled: false`); the 1st's mail is the money
   audit alone. Live. The story is blocked on PR-048. Watch `CLEAN-003-W1` (1 Jan).
-- **FIX-075 to 082, 092 and 093 accepted** (reviews in `evidence/`; all live; 078 `6be0284f`, 079 `787b8fd8`, 080 `9148173a`, 093 `abe3650f`, 081 `89da8198`, 082 with 092 `1ab943da`): a failed
-  corporate-action read sells nothing; a grade, a forecast, a merged holding, a hand sale and a trade's close allow for a bonus or split; an empty pledge
-  table at NSE lets no pledged stock through; a transfer between promoters sells nothing; an announcement sells only when NSE's own words
-  name a reason, and bad news of a holding's first days is kept (B-387, B-388). Watches `FIX-073-W1` to `FIX-082-W1`, `FIX-092-W1`, `FIX-093-W1`.
-- **B-314's other money fixes, FIX-083 to 091, 094 and 095, are accepted and merged** (`50a79a05`; full suite on `bcfb59ce`: 12,732 and 62 passed;
-  reviews in `evidence/`). Live only after the next push and deploy; see them there before calling them fixed. In short: a crisis-day
-  switch buys nothing, a bonus or split no longer moves a stored price line, a dividend is credited once, money put in is no gain, and
-  NSE's words and promoters' filings are read more exactly. Watches `FIX-083-W1` to `FIX-091-W1`, `FIX-094-W1`, `FIX-095-W1`;
-  filed B-371 to B-376 and B-389 to B-398.
-- **Next: PR-024**, written on `story/PR-024` (`b76a6714`), tests never run ([resume](evidence/PR-024-resume.md)); FIX-096 first when its suite ended.
-  No page build beside a suite (B-379). `pytest` here exits 1 with all passed: a local file ([076](evidence/FIX-076.md), "Session 6").
+- **FIX-100 done** (29 Dec, light; [receipt](evidence/FIX-100.md)): a tab of Today's brief drew the tab before's answer once
+  (fixed), and two takeover tests had a race. CI was red on `32636aa`; green is seen only after the push (`FIX-100-W1`).
+  **Push pending** (next window 29 Dec 20:10), with **[ATLAS-9](evidence/ATLAS-9.md)** (yours: the 3D map is gone, the Atlas is
+  the one map page; merged 29 Dec; CI should show three browser steps).
+- **[PAPER-5](evidence/PAPER-5.md) accepted** (29 Dec; light): the second scorer is `tencent/hy4.1-flash`; amendment 3 section 2b
+  is filled. You file it when planting ends and the key's hash is in it (PAPER-3). Also [PAPER-6](stories/PAPER-6.md), B-399.
+- **Then PR-024's fresh review** (decision path): `story/PR-024` (`470051cf`), its suite passed (12,835 and 62)
+  ([resume](evidence/PR-024-resume.md)). Else [PR-021](evidence/PR-021-implementation.md) (`story/PR-021`, `44047a6c`: the filing
+  parser, **tests never run**; [resume](evidence/PR-021-resume.md)). No page build beside a suite (B-379). `pytest` here exits 1
+  with all passed: a local file ([076](evidence/FIX-076.md), "Session 6"). Money fixes 075 to 095 are live: entries in the archive.
+- **Evening triage, 28 Dec** (11 causes, no P0, all marked): thesis reviews cut at 300 tokens, 6 of 20 today (`9827eef0`, `05a84e3d`,
+  `71f16b9d`, `838c8207`, `c0de7a2d`, `e8b210e1`, `f80ca411`, `2da931d9`) ─► [FIX-099](stories/FIX-099.md); pledge table alert
+  (`d1211f56`) ─► FIX-093 (the screen of 26 Dec was written before its deploy; `FIX-093-W1` reads 2 Jan); noise: the Sunday watch
+  report (`f150a79d`) and sign-in a's 7-day notice (`68cfb852`, under Waits for you).
+- **Your inbox, 28 Dec:** [FIX-097](stories/FIX-097.md) (the reasons users read), [FIX-098](stories/FIX-098.md) (three buy facts),
+  [OPS-008](stories/OPS-008.md) (the eyes checks are Claude's; three due 31 Dec), [PAPER-5](stories/PAPER-5.md) (the blind scorer).
 - **PR-025 step 1 is in** (light; `8ae47ad9`; [receipt](evidence/PR-025-implementation.md)): for 14 days discovery asks up to 20
   analyses twice and records both; nothing acts on it. Must be live before Sat 2 Jan. Watch `PR-025-W1` (3 Jan).
 - **Promoted 25 Dec** (yours): PR-025, 024, 021, 026, 023, 022, SA-028, after the money fixes; each only records or
   measures.
 - **HARNESS-12 built and pushed** (25 Dec, light; [receipt](evidence/HARNESS-12.md)): the runner records what it does
   and `decide.py` answers beside it (agent-harness `92520d1`). Waits for five nights, from the runner's next start.
-- **PAPER-3 in progress** ([receipt](evidence/PAPER-3.md), [resume](evidence/PAPER-3-resume.md)): planting, 35 of 60
-  on 28 Dec 07:13, 9 in 24 hours, so a story's suite need not give way by day; next look 29 Dec 07:30. Look-ahead is slowest (3 of 10).
-  Running, it holds the suite lock. A `planting.pause` of 28 Dec 07:59 is still there (ignored from 13:59). **Before a suite, a browser or a page build**: `touch paper/experiment/planting.pause`,
-  wait for the lock, and remove the file after.
+- **PAPER-3 in progress** ([receipt](evidence/PAPER-3.md), [resume](evidence/PAPER-3-resume.md)): planting, 51 of 60
+  on 29 Dec 12:56 (left: 6 look-ahead, 3 stale-price), on account b since 12:59 (yours); it may end a little under 60. Next look 30 Dec 07:30.
+  Running, it holds the suite lock. **Before a test, a suite, a browser or a page build**: `touch paper/experiment/planting.pause`,
+  wait for the lock, and remove the file after. Phase 4 ran small tests beside its suite near 14:42 to 14:50 (29 Dec).
 - **HARNESS-25 done, switched off** (24 Dec, light; [receipt](evidence/HARNESS-25.md)): a script answers `autopilot status`
   and `push window` with no model. Do not run `answer.py on` before your trial (Waits for you).
 - **PR-028 accepted** (a loss limit for the whole book, **off**; watches `PR-028-W1` 27 Dec, `PR-028-R1` 8 weeks; before you
@@ -58,17 +61,15 @@
 
 - **Two builders at once (HARNESS-36):** the plan is in `devops-product/docs/PARALLEL-STAGE1-OWNER.md`; nothing to
   say until the paper's main run is over.
-- **[TOKEN-1](evidence/TOKEN-1.md)** (done): open the status page once on your phone,
-  `<code-server address>/proxy/8766/` (guide 12-W, `TOKEN-1-E1`).
 - **Optional, silence keeps today:** **"raise standing faults"** (B-194: a fault still happening is
   named again each week) and **"fix the audit headline"** (B-188: the advisor's record apart from
   the switch pairs) each become a small card.
 - **PR-018, before its first look** (6 Dec at the earliest; none recorded yet): it counts dives, not stocks, and looks
   never stop. Keep it, count one dive per stock a look, or also cap the looks (B-54, B-55); silence
   keeps it.
-- **On a phone:** guide 11-M (`PR-040-W1`), 11-N, 11-O, 11-R (`PR-010-W1`), 11-H to 11-J (`PR-001-E1`); PR-007's
-  reasons (11-Q, `PR-007-E1`: keep three examples); the map's walk-through (11-P). Your re-run of FIX-032's
-  probe (`FIX-032-W1`). ATLAS-9 waits for "retire the 3D map".
+- **Sign-ins end soon:** a on **4 Jan** (on the code-server: `claude auth login`), b on **7 Jan** (`claude-b auth login`). The
+  autopilot on an account stops when its sign-in ends. Then set the new date in `config/expiries.yaml`.
+- The phone checks that were listed here are Claude's now (OPS-008).
 - **Optional (FIX-052 step 4):** "restore the paper hint files" (7 restored, 6 removed in
   production); silence leaves them until January's forecast.
 - **Deferred by you, 28 Nov:** PR-048's five choices; removing the `/analytics` feed (SA-032).
@@ -94,10 +95,9 @@ first step and a pointer here. **On another device, a fresh clone or a cloud ses
   `src/backend/` or `scripts/`, `config.yaml`, or the map's curated files): run
   `python tools/architecture_map/model/generate.py` and commit what it writes, or CI's guard and
   the suite fail with the reason and the fix. A conflict on `model.json` is resolved the same way
-  (MAP-001; MAP-005 adds the AGENTS.md rule). **And rebuild both pages** after a change to the
-  curated model, a setting's default or a scheduled job: `npm ci && npm run build` in
-  `tools/architecture_map/viewer` and in `tools/architecture_map/atlas` (ATLAS-2); the Atlas
-  also after a Python file moves or goes, since it links to files. Tests fail otherwise.
+  (MAP-001; MAP-005 adds the AGENTS.md rule). **And rebuild the Atlas** after a change to the
+  curated model, a setting's default or a scheduled job, or after a Python file moves or goes (it links to files):
+  `npm ci && npm run build` in `tools/architecture_map/atlas`. Tests fail otherwise.
 - **Every push to `main` redeploys, docs-only too** (owner, 24 Dec 2026: push only when no job of the app runs and none
   is due in the next 40 minutes). The windows are in the M12 runbook, [When to push](../../modules/M12-status-runbook.md#when-to-push);
   `python scripts/ci/push_window.py` says whether one is open (`--live` also asks the app). One push a window, once the full suite passes on that

@@ -24,7 +24,7 @@ from typing import NamedTuple
 import pytest
 
 from tests.unit.ops.test_background_owner_process_sa029 import (
-    REPO, _no_due_time_twice, _running, _until)
+    BOUND_SECONDS, REPO, _kill_the_owner, _no_due_time_twice, _running, _until)
 
 EVERY = 6
 AT_WORK = 2.0               # how long a review works
@@ -90,6 +90,9 @@ def test_a_review_due_while_no_worker_ran_the_work_runs_once_in_the_next_owner(t
         _sleep_until(missed + timedelta(seconds=1))
         assert _of(app, "due") == ran, "no scheduler ran when it fell due"
         os.kill(standby, signal.SIGCONT)
+        # The supervisor stays held until the standby has the work (_kill_the_owner).
+        _until(lambda: any(pid == standby for _, pid in app.ticks()), BOUND_SECONDS,
+               "the worker that was left takes the work over")
         os.kill(app.process.pid, signal.SIGCONT)
 
         _until(lambda: any(line.pid == standby for line in _of(app, "end")), EVERY - 2,
@@ -122,14 +125,17 @@ def test_a_review_that_the_kill_cut_is_never_run_again(tmp_path):
         # Its "due" line is the scheduler's own and may come after the job's "start".
         _until(lambda: begun < len(_of(app, "start")) == len(_of(app, "due")), EVERY + 5,
                "the next review begins")
-        os.kill(owner, signal.SIGKILL)
-        cut = _of(app, "due")[-1]
-        assert cut.pid == owner and len(_of(app, "end")) == len(_of(app, "start")) - 1, "it was cut"
+        _kill_the_owner(app, owner, standby)
+        def owners(word: str) -> list[Line]:     # the standby's own reviews go on beside these
+            return [line for line in _of(app, word) if line.pid == owner]
+
+        cut = owners("due")[-1]
+        assert len(owners("end")) == len(owners("start")) - 1, "it was cut"
 
         _until(lambda: any(line.pid == standby for line in _of(app, "end")), EVERY + 5,
                "the worker that is left runs the next review")
         assert [line.at for line in _of(app, "due") if line.pid == standby] == [
             cut.at + timedelta(seconds=EVERY)]
-        assert len(_of(app, "end")) == len(_of(app, "start")) - 1, "the cut one never ended"
+        assert len(owners("end")) == len(owners("start")) - 1, "the cut one never ended"
         _each_due_time_once(app)
         _no_due_time_twice(app.ticks())

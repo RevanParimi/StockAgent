@@ -152,3 +152,38 @@ sector benchmark's.
 - **The block's "Not given" list** gives each reason once, with its figures; the '-' in the table says which periods. The longest block of the
   30-company smoke run is 1,018 characters (4 saved documents a company, so a full one is longer).
 - The suite runs with the shadow off (`tests/conftest.py`); the shipped value is pinned from `config.yaml`.
+
+## Self-review of the code, 30 Dec 2026 (fifth session, autopilot 1230-0010-p4, Opus 5.6; commit `cc0b6a6a`)
+
+All five modules and the changes to existing files read against the design. Two gaps found and fixed. **Their tests are written and have not run:**
+the runner's push test held the box.
+
+- **A renamed company was asked for under its old code.** NSE lists nothing under ZOMATO, LTIM, TVSMOTORS or CANARABANK, so those analyses would have had
+  an empty block for good. The job now asks under `nse_symbol(ticker, day)`, as the event feed and the close check do; that code names the
+  company's file and heads the block, and the row holds both (`ticker`, `nse`). TATAMOTORS and HEXAWARE (identity unresolved: the gate abstains) give
+  TMPV's and HEXT's figures under those names; a later story that lets an analysis read the block must decide about an identity break.
+- **One empty answer closed the company's past for good.** The list to 2024 was never asked again once answered, also when the answer was empty: that is
+  normal for 7 of the 30 companies (most listed since) and looks the same when NSE fails to say. In all 30 the quarterly and yearly halves are both
+  there or both empty. It is now asked again every 7 days until it has given both quarters and years: 2 requests a week for such a company.
+
+**NSE's 3 requests a second, settled by reading the library's code** (`mthrottle`): it is a counter, not a queue. Every third call of the process
+sleeps to the next whole second and nothing is locked, so another caller's request waits at most 1 second, with the fill running or not; the fill changes
+only which call pays. It asks at most twice a second (0.5 s after each document). Not measured: whether NSE itself slows down under the first
+Saturday's fill (about 45 companies of about 33 documents, beside the dives). The watch reads it (`seconds`, `failed`, `errors`).
+
+### Build sheet for the documents (nothing of it written yet)
+
+The places are in the resume file; the facts to put there:
+
+- **Job:** after each analysis that scored something (not in the guest lane), one daemon thread (`reported-financials`, queue 200). Order: lists, at most 40
+  documents newest first, Yahoo at most weekly when NSE gives under 12 quarters or 5 years, then the row. Three failures in a row end the reading.
+- **Stores:** `data/financials/<NSE CODE>.json` (rows only added, plus which lists and documents were read) and `data/logs/reported_financials.jsonl` (one row
+  an analysis). Market facts, no user; both in the nightly backup (`EXCLUDE_DIRS` does not name them); nothing in the product reads the log, and only the
+  job reads the store. No retention rule, no delete: nothing for DELETIONS.md but the file's bookkeeping, written over.
+- **Settings:** `reported_financials.enabled` true (env `REPORTED_FINANCIALS_ENABLED`; code fallback false), `data_dir`, `max_documents_per_run` 40.
+- **How it fails:** NSE away: the row says so in `fill.errors`, the next analysis tries again; a WARNING `[financials]`; no alert. A job that raises writes a
+  `failed` row. A redeploy drops queued rows only.
+- **Testing guide:** a new case after 02-W: three rows against NSE's results page (figure, filing day), a company with a revision, a renamed one, the two
+  prompts byte-identical, no row with the switch off.
+- **Map:** M2.4 gets the four modules, `submit_shadow` and `as_known_on`, the setting and one logic line; M3.1's logic a line beside "queue the search
+  shadow"; M11.4's shadow list a line; `stores.yaml` one entry (writer and reader M2.4) and the log.

@@ -2,22 +2,21 @@
 
 ## Done
 
-- **Bank: 555 questions, 542 ready** (31 Dec, autopilot 1231-0135-p14; 527 before). Second reading and coding, bug fixing,
-  planning, diagnosis, logic, test writing are complete.
-- 12 cause keys written; FIX-033 moved to start at `2cf3eee4` (both commits, `history.py` `MERGED`) and re-proven. Opus
-  second reading: 19 fixes applied.
-- Opus check of the script changes: 6 findings, fixed (false gap-hunt proofs refused, `HUNT_REFUSED` in `build.py`; two
-  stamps with no reading removed; FIX-033 not asked as clean, B-155).
+- **Bank: 555 questions, all 555 ready** (31 Dec, autopilot 1231-0200-p15; 542 before). 53 exam tests pass (`python3 -m
+  unittest discover -s tests`). Exam commits `1445edc`, `1ca2b7f`, `24df708`.
+- The 2 sent-back review questions read (Opus: both ok). The 11 open gap-hunt faults proven by their own probes
+  (`keys/probes`, `mine/probe_proof.py`, `mine/probe_judge.py`): wrong result on `9bdf39b5`, pass on the fix.
+- LOG-1's racy order test is not asked; PR-003's strict xfail noted for EXAM-2 (`docs/BLUEPRINT.md` section 13).
+- Opus check of this phase's scripts: all 11 probes sound, no wrong mark; 4 gaps in the machinery, all fixed with tests.
+  It ran after the first two commits.
 
 ## Next
 
-1. 2 review questions to read: `mine/packet_own.py DIR RE-5b6dd94 RE-2a511ca`, `mine/READER_OWN.md` (Opus `checker`).
-2. 11 gap-hunt questions lack a real proof (`items/bank.json`, `proof to rerun`): prove each by its own `test` line in
-   `keys/hunt.json` run on `9bdf39b5` (their fixes' tests fail only by missing names, or for another behaviour), or
-   drop it. Read what failed: a swallowed TypeError looks like a wrong result.
-3. More real review faults; diagnosis 63 and test writing 20 of 179: new source or lower target.
-4. Proof runs (12), 100 and 0 on all eight papers, fingerprints. Never beside a suite. A reader doubts LOG-1's two-thread
-   order test and PR-003's strict xfail. `escape_proof.py` still lays a new conftest over old code.
-5. PR-007, PR-011, SA-041, PR-018, PR-044 and others: `facts` close to a specification.
-6. Small, from the check: drop the orphan stamp `RE-340c260` in `keys/read.json`; say B-155 beside the FIX-033 exclusion in
-   `build.py`; refused hunts still say `proof: fault present` in `bank.json`.
+1. **100 or more a paper** (card): diagnosis 63, coding 61, review 71, bug fixing 82, finding gaps 84, planning 87,
+   logic 87, test writing 20. `mine/mutants.py` has run 40 of the 42 changes its filter lets in, so more needs wider
+   filters (`behaviour>=3`, `secs<20`, 8-600 lines; 179 changes proven), a higher logic cap (`per[fn]<4`), or new
+   StockAgent changes since the mine. Say which papers cannot reach 100; a lower target is the owner's.
+2. More real review faults.
+3. PR-007, PR-011, SA-041, PR-018, PR-044 and others: `facts` close to a specification.
+4. Last, after every text change: 100 and 0 on all eight papers, then fingerprints. Never beside a suite.
+5. Small: `escape_proof.py` lays a new conftest over old code.

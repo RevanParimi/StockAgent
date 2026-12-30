@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-31 (04907ed live; EXAM-1 527 of 555 ready; amendment 3 is yours to file)
+# Current handoff - 2026-12-31 (04907ed live; EXAM-1 542 of 555 ready; amendment 3 is yours to file)
 
 ## Now
 
@@ -18,9 +18,9 @@
 - **[PR-021](evidence/PR-021-review.md) and [FIX-102](evidence/FIX-102.md) live since 31 Dec:** each company's reported results are
   kept with the date they became public, beside the analysis; no analysis reads them. `PR-021-W1` keeps its dates.
 - `pytest` here exits 1 with all passed: a local file ([076](evidence/FIX-076.md), "Session 6"). Money fixes 075 to 095 are live: entries in the archive.
-- **Next: [EXAM-1](stories/EXAM-1.md)** (in progress): 527 of 555 questions ready (425 of 534 before). The old-code proofs
-  were corrected and the review and test-writing questions read. Left: 12 keys for new questions, FIX-033, 12 proofs, more
-  review faults, the proof runs ([resume](evidence/EXAM-1-resume.md)). Then [EXAM-2](stories/EXAM-2.md), ahead of FIX-097.
+- **Next: [EXAM-1](stories/EXAM-1.md)** (in progress): 542 of 555 questions ready (527 before). Left: 2 review questions to
+  read, 11 gap-hunt proofs, more review faults, the proof runs ([resume](evidence/EXAM-1-resume.md)). Then
+  [EXAM-2](stories/EXAM-2.md), ahead of FIX-097.
   [OPS-008](evidence/OPS-008.md) done 30 Dec.
 - **Evening triage, 30 Dec** (7 causes, no P0, all marked): 5 are thesis reviews cut at 300 tokens, 4 of 23 calls
   (`41afeaf9`, `22d1e740`, `6bd576a8`, `96267233`, `db465582`) ─► [FIX-099](stories/FIX-099.md); `7c508ae6` sector keys ─► B-13;

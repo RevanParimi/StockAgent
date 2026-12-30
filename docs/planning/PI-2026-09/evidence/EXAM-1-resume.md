@@ -2,26 +2,23 @@
 
 ## Done
 
-- All keys written. Second reading recorded for 14 of 149 texts; every one so far had left out something.
-  Bank: 534 questions, **122 ready**, 400 second reading, 12 proofs to rerun.
-- 30 Dec (1230-2139-p10): FIX-016, SA-011 and SA-049 read, Opus-checked (all three first failed: 5, 10 and 11
-  must-fixes), fixed, recorded as read (`exam` 7bb1c94). No check is owed.
+- All keys written. Second reading recorded for **65 of 149** texts. Bank: 534 questions, **259 ready**, 263 second reading, 12 proofs to rerun.
+- 30 Dec (1230-2155-p11): 51 texts read by a batched Opus `checker` (`exam` 15ce1ff, ee6a381, 2d2e0d0). No check is owed.
+  Seven calls, about 1.40M Opus tokens (15 texts read twice), 27K a text against about 200K for one large check before.
+  Control: SA-011 as it stood before its earlier Opus check, hidden in a batch: it found every point that check fixed that a hidden test
+  asserts, and a few more. One control, on one text: not proof for the largest changes.
 
 ## Next
 
-1. **Decide the cheaper way first.** A large change cost this phase about 60-70K Sonnet tokens to read and about
-   200K Opus tokens to check, and the check found 11 gaps the reading left. At 3 a phase the 135 left take some 45
-   phases. Try one Opus `checker` as the second reader itself (it reads and proposes the wording, Sonnet applies),
-   several small changes in one call; compare tokens per change and gaps found with the numbers above.
-2. More readings: FLOOR-1, FIX-029, PR-002, 004, 006, 007, 009, 011, then the rest.
-3. `mine/verify.py` keeps only 400 `must_pass` tests (FIX-029, 079, PR-007, PORT-UI-3 cut): lift and rerun.
-   Review and test-writing questions need their own reading (patch, `keys/review.json`).
-4. More real review faults; diagnosis 52 and test writing 20 of 179: new source or lower target.
-5. Proof runs (12), 100 and 0 on all eight papers, fingerprints. Never beside a suite.
-
-## How to read a key
-
-`mine/second.py ID` shows key, unsaid names, diff (`CUT=n FROM=n` for more). Read the hidden test file's added lines
-whole. Check asserted lines: exact sentences (also f-strings), patched seams, optional parameters, config, record
-keys, rounding, NaN/blank/failed-read cases, private helpers the tests call. Then `mine/asks.py --read ID`,
-`mine/build.py`, commit.
+1. 78 key texts left (the larger ones). One round: `mine/packet.py DIR ID ...`, about 100-200K characters a folder, 2-3 `checker`s at once
+   (Opus, xhigh) with `mine/READER.md`, then `mine/apply.py`, `mine/asks.py --read`, `mine/build.py`, commit.
+   From packet sizes, about 4-5 phases (estimate). PR-040 and CLEAN-005 are the largest: one folder each.
+   Own tests already at the start: PR-044, LOG-2, SA-035, SA-036, CLEAN-005, PR-005 (READER.md rule 5 covers them).
+2. FIX-033 (not recorded): its starting commit holds most of the fix, so its diagnosis and planning questions are unfair. Move its parent to
+   `2cf3eee4` with both commits' tests, or drop the two.
+3. Smaller points the readers left open: PR-036's `blocking`/`also` miss its two extra limits; PR-012 and FIX-084 lack `blocking` or
+   `cause`; FIX-061, FIX-088, PR-020 also change browser tests (not marked: confirm in `mine/build.py`).
+4. `mine/verify.py` keeps only 400 `must_pass` tests (4 questions cut): lift and rerun. Review and test-writing questions (89) need their own
+   reading (patch, `keys/review.json`).
+5. More real review faults; diagnosis 52 and test writing 20 of 179: new source or lower target.
+6. Proof runs (12), 100 and 0 on all eight papers, fingerprints. Never beside a suite.

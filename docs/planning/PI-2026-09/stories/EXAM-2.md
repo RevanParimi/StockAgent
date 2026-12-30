@@ -12,6 +12,8 @@ tooling and the private `exam` folder; no app code, no buy, sell, size, grade, l
 
 - It does clean copies, the leak search, equal limits (time and tokens), the hidden tests, the judges' own test and the report.
 - A dry run with made-up answers gives the marks we know beforehand. Only then is a first model proposed.
+- The solver's copy holds none of a question's hidden test files. In 22 changes the starting commit already has an earlier version of them (the story
+  wrote its tests first, or in steps): the copy deletes those files. EXAM-1's second reading judges each key as if they were not there (30 Dec).
 
 ## From the owner's inbox, 30 Dec 2026
 

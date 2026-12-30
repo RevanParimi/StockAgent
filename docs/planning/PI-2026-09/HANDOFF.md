@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-31 (04907ed live; EXAM-1 542 of 555 ready; amendment 3 is yours to file)
+# Current handoff - 2026-12-31 (04907ed live; EXAM-1 700 of 700 ready; amendment 3 is yours to file)
 
 ## Now
 
@@ -18,8 +18,8 @@
 - **[PR-021](evidence/PR-021-review.md) and [FIX-102](evidence/FIX-102.md) live since 31 Dec:** each company's reported results are
   kept with the date they became public, beside the analysis; no analysis reads them. `PR-021-W1` keeps its dates.
 - `pytest` here exits 1 with all passed: a local file ([076](evidence/FIX-076.md), "Session 6"). Money fixes 075 to 095 are live: entries in the archive.
-- **Next: [EXAM-1](stories/EXAM-1.md)** (in progress): all 555 questions ready (31 Dec). Left: 100 or more a paper, more real
-  review faults, the 100 and 0 check and fingerprints ([resume](evidence/EXAM-1-resume.md)). Then [EXAM-2](stories/EXAM-2.md),
+- **Next: [EXAM-1](stories/EXAM-1.md)** (in progress): 700 questions, all ready (31 Dec). Left: logic to 100,
+  more real review faults, the 100 and 0 check and fingerprints ([resume](evidence/EXAM-1-resume.md)). Then [EXAM-2](stories/EXAM-2.md),
   ahead of FIX-097.
   [OPS-008](evidence/OPS-008.md) done 30 Dec.
 - **Evening triage, 30 Dec** (7 causes, no P0, all marked): 5 are thesis reviews cut at 300 tokens, 4 of 23 calls
@@ -55,6 +55,8 @@
 
 ## Waits for you
 
+- **Optional, silence keeps them:** five exam papers cannot reach 100 questions from the history (bug fixing 82,
+  coding 61, diagnosis 78, finding gaps 84, test writing 55); they grow as stories are accepted.
 - **Two builders at once (HARNESS-36):** the plan is in `devops-product/docs/PARALLEL-STAGE1-OWNER.md`; nothing to
   say until the paper's main run is over.
 - **Optional, silence keeps today:** **"raise standing faults"** (B-194: a fault still happening is

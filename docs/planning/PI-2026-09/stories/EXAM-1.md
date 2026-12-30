@@ -7,7 +7,7 @@ coding, review, bug fixing, finding gaps ... 10 point story of 2 five star stori
 
 | Task | What it does | Before | It helped if | After |
 |---|---|---|---|---|
-| EXAM-1 (planned) | finishes and freezes the exam's questions | 30 Dec: 94 of 482 ready, 193 answer keys not written, no test-writing question | every question ready; the real solution scores 100 and an empty answer 0 on all eight papers | not built yet |
+| EXAM-1 (planned) | finishes and freezes the exam's questions | 30 Dec: 94 of 482 ready, 193 answer keys not written, no test-writing question | every question ready; the real solution scores 100 and an empty answer 0 on all eight papers | 31 Dec: 700 of 700 ready; review 115, planning 138, five papers cannot reach 100; the 100 and 0 check done for logic alone |
 
 ## Read first
 

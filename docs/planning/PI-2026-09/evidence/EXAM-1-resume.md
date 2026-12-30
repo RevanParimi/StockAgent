@@ -2,22 +2,23 @@
 
 ## Done
 
-- All keys written (FIX-020 last). Bank rebuilt 30 Dec: 534 questions; 98 ready (logic and the hunt), no text check, no
-  key owed, 12 proofs to rerun, 424 wait for a second reader.
-- 30 Dec (autopilot 1230-2017-p5, Sonnet; Opus check, three rounds): `src/` files are in the answers (comment-only files out);
-  PORT-UI-2's id test dropped; review and test-writing questions show the change's purpose alone (`shows`, real, planted
-  and clean alike); a question on another commit than its change's uses `keys/asks/<ID>@<commit8>.md`; real review
-  faults carry their `given` fact; planted faults are written in the original's form (`mine/plant.py`,
-  `items/planted/`), 24 of 37 had carried a visible mark; 32 are left (refusals in `build.py` `NOT_PLANTED`, `NO_PLANT`).
-  FIX-020, 021, 071, 095, 076 texts corrected. Tests: `tests/test_plant.py`.
+- All keys written; planted faults carry no mark (autopilot 1230-2017-p5). 30 Dec (1230-2055-p7, Sonnet; Opus check, two
+  passes): second reading of FIX-008, 011, 018, 041, 055, 079, 083, EXPIRY-1. **All 8 texts left out something their
+  hidden tests require.** Bank: 534 questions, 114 ready, 408 second reading, 12 proofs to rerun.
+- `mine/second.py ID` shows the key, unsaid names and the diff; `mine/asks.py --read ID` records a reading (readies bug
+  fixing, coding, diagnosis, planning, gap hunt of that version); `mine/build.py` applies it. `tests/test_read.py`.
+
+## How to read a key (what the check caught)
+
+Read the asserted lines of every hidden test and conftest, not the helper's lists alone: exact sentences (also built by
+f-strings), patched attributes and seams, optional parameters, config entries, NaN/blank/failed-read cases. State each
+sentence only if the old code does not make it certain. A second reader checks what you add before `--read`.
 
 ## Next
 
-1. Second reading by a session that did not write them, each key against its whole diff and `must_pass` tests (2 of 2
-   checked first had wrong facts): `facts` states every new name where `names_to_state` is large (the last 8: SA-049,
-   SA-011, PR-002, 004, 006, 007, 009, 011; FIX-016, 018, 041, 055, 083, 011, 008, 029, 079, 023, PR-028, FLOOR-1,
-   HARNESS-34, EXPIRY-1). Read the real review texts too. Nine diagnosis changes also touch config or screens (FIX-022,
-   030, 032, 057, 058, 070, 073, 074, 088): decide whether their answers name them.
-2. More real review faults. **Open:** diagnosis 52 and test writing 20, from 179 proven changes; 100 needs a new source
-   or a lower target: decide.
-3. Proof runs (12 to rerun), 100 and 0 on all eight papers, fingerprints. Never beside a suite.
+1. More readings (141 files left), a few a phase: HARNESS-34, PR-028, FLOOR-1, FIX-016, 023, 029, SA-049, SA-011,
+   PR-002, 004, 006, 007, 009, 011. Nine diagnosis changes also touch config or screens: decide if answers name them.
+2. `mine/verify.py` keeps only 400 `must_pass` tests (FIX-029, 079, PR-007, PORT-UI-3 cut; never ready): lift and rerun.
+   Review and test-writing questions need their own reading (patch, `keys/review.json`): no record readies them yet.
+3. More real review faults; diagnosis 52 and test writing 20 of 179 proven changes: new source or lower target.
+4. Proof runs (12), 100 and 0 on all eight papers, fingerprints. Never beside a suite.

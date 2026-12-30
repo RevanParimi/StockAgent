@@ -346,6 +346,7 @@ resolved at import, so editing a file does not imply live reconfiguration.
 | `lenses.enabled: true` | Industry lenses: on the general path, word the four web searches from the stock's industry lens (`config/lenses`) and tell the analyst the industry (section 4). Off: every query as section 4 first describes it. |
 | `provider_budget.enabled: true` | The 06:25 balance read of the OpenRouter key and of the Serper account (section 10). `provider_budget.openrouter.warn_below_usd: 2.0` and `warn_below_days: 5`, and `provider_budget.serper.warn_below_credits: 1000` and `warn_below_days: 7`, set when the owner is warned; `timeout_seconds: 10`, for each. `provider_budget.serper.enabled: false` leaves Serper out; `provider_budget.enabled: false` is the rollback of both: the job is not registered. |
 | `search_shadow.enabled: true` | The search shadow (section 4): after each analysis, its company search also goes to each engine in `search_shadow.engines` (Exa) through OpenRouter, and the results are recorded, never read. `search_shadow.weekly_budget: 200` calls a week per engine. `false` is the rollback. |
+| `reported_financials.enabled: true` | The dated store of reported figures (section 4): after each analysis a thread reads the company's results filings the store lacks, at most `max_documents_per_run: 40`, and records the block they would have given; no analysis reads it. `data_dir: data/financials`. `false` (env `REPORTED_FINANCIALS_ENABLED`) is the rollback. |
 | `discovery.second_search.enabled: true` | The deep dive's second search (section 4): half the dives also read Exa's excerpts, dated in the last `max_age_days` (30), and the other half (`control_share: 0.5`) read none, as the control. At most `max_items: 6` of `item_max_chars: 1000`, `max_chars: 5000` in all; `weekly_budget: 100` calls and `deadline_seconds: 40` a dive. `false` is the rollback: every dive reads the prompt it read before. `control_share: 0` lets every dive read. |
 | `discovery.max_unnamed_redives: 2` | A shelf idea still without a sector key after this many re-dives in a row is dropped with the reason (section 8); 0 = no limit. |
 | [`config/instruments.yaml`](../config/instruments.yaml) | The instrument registry: effective-dated records of which provider symbol each listed ticker is priced from, on which price basis, and whether its identity is resolved (section 4). Evidence is needed to resolve an identity, never to quarantine one. It lists TATAMOTORS and HEXAWARE as unresolved, GATI and INOXLEISUR as delisted, and two plain aliases and five NSE renames as resolved. Quarantine acts through `decision_gate.mode`. |
@@ -382,6 +383,7 @@ evidence.
 | `data/events/` | The company-event feed (section 4): `<SYMBOL>.jsonl`, one event per source item, append-only; `state.json`, the day's news-search count and the items judged not about their company; `runs.jsonl`, one line per run; `ownership/<SYMBOL>.json`, each quarter's FII, DII and mutual-fund share read from its shareholding XBRL. Market facts only, with no user in them. The feed writes; `GET /events/{symbol}` reads. |
 | `data/logs/data_health.jsonl`; `data/logs/decision_gate.jsonl` | One data-health row per analysis run, also written to `telemetry.db`; one gate row per consumer decision. The gate log never holds a user id. |
 | `data/logs/search_shadow.jsonl`; `data/logs/search_shadow_budget.json` | The search shadow (section 4): one row per analysis with Serper's company-search results beside each engine's, each result dated from its page; and this week's call count per engine, the deep dives' own (`exa:dive`) apart. Market facts and excerpts only: no key, no page text, no user. Nothing in the product reads the rows. |
+| `data/financials/<NSE CODE>.json`; `data/logs/reported_financials.jsonl` | Reported financials (section 4): one file a company, its figures by period, source and day of publication, with NSE's list of its filings and which were read; rows are only added. And one row per analysis: the block as known at that moment beside the fundamentals text it read. Market facts only, no user. Only the shadow reads the store, and nothing in the product reads the rows. |
 | `data/logs/console/`; `data/logs/llm_log/` | The console archive (section 10): every log line at INFO and above, one file per IST day, finished days gzipped; and one JSON line for each model call recorded through `record_llm_call` (the research run's ticker lookup, analyst and aggregator calls go to `agent_calls.jsonl` and `llm_calls` instead), written under `outputs/` until LOG-1, so each redeploy erased it. Nothing prunes either. The nightly backup keeps both, except the console file of the day being written. |
 | `scores.db`: `score_history` | One row per completed analysis, written at the orchestrator's exit after the decision gate; the newest 90 per stock, the older ones in `score_history_archive`, which nothing reads. Home's scores, the watchlist, Portfolio's verdict changes and the chat read it; lists name only shared stocks and the viewer's own (section 10). `scripts/backfill_score_history.py` can copy past runs from `telemetry.db`'s `run_summaries`, marked so they can be removed; it copies nothing from a minute before a stock's first live row on, because that run is already recorded. |
 | SQLite log, user and Atlas stores | Telemetry, sessions and relational indexes/outbox. Secondary tables may lag primary records. `chat_sessions.db`'s `chat_turns_archive` and `atlas.db`'s `outbox_archive` and `ticker_verdicts_archive` keep the rows retention removes (section 10). |
@@ -746,6 +748,60 @@ returns ten results: four with a strong date since 26 Nov, one from August, two
 with a month only and three with no date. The prompt shows the four, each with
 its date and link; `left_out` reads `old` 1, `weak date` 2, `no date` 3. XYZ,
 in the control half the same day, is analysed on Serper's five alone.
+
+### Reported financials, each with the day it became public
+
+The fundamentals section reads Yahoo's latest quarters afresh each time, keeps
+none of them, and cannot say when a figure became public. The dated store
+(`services/data/financials/`) keeps a company's reported figures from its own
+filings, and answers "what was known on day D?". It is a shadow: after each
+analysis it records the multi-year block the store would have given, and no
+analysis reads it.
+
+1. **Where the figures come from.** NSE's results filings first: two lists
+   (results to the December 2024 quarter, and those from March 2025 on) name
+   each machine-readable document and when NSE published it. Yahoo fills whole
+   periods NSE does not have, and only the lines that agreed with the
+   companies' own filings. A period never mixes the two.
+2. **What a row holds.** One period (a quarter or a year) of one company as one
+   filing gave it: sales, operating profit, net profit, cash from operations,
+   receivables, debt, other income and share count, in rupees; the filing's
+   name; the period's days; and `published_at`. A figure the filing does not
+   give is named with the reason. Nothing is estimated.
+3. **As known on day D.** `store.as_known_on` is the only reader. It sees rows
+   published on or before D and no other. A corrected filing is a new row
+   beside the old one, so a day before the correction still gives the old
+   figure. A Yahoo row counts from the moment this product first read it,
+   since Yahoo does not say when it published. One answer has one basis:
+   consolidated while the company files it, else standalone.
+4. **When it is filled.** After the analyst returns with outputs (not for a
+   guest), the orchestrator queues the company and goes on. One daemon thread
+   asks NSE for the lists, reads at most
+   `reported_financials.max_documents_per_run` (40) documents it has not read,
+   newest period first, and asks Yahoo at most once in 7 days when NSE gives
+   under 12 quarters or 5 years. The first fill of a company is about 35
+   documents; after that, only new filings. Three failures in a row end the
+   reading, and the company's next analysis goes on from there.
+5. **What is recorded.** One row an analysis in
+   `data/logs/reported_financials.jsonl`: the block as known at the analysis's
+   own moment, beside the fundamentals text that analysis read. The block has
+   up to 8 years and 8 quarters in ₹ crore, each with its filing day; cash from
+   operations over net profit for the last 3 and 5 years (not for a bank, a
+   lender or an insurer); what is missing, and what was restated.
+6. **A renamed company** is asked for, and its file named, under the code NSE
+   uses today, since NSE moves its whole past there: ZOMATO's figures are in
+   `ETERNAL.json`.
+
+`reported_financials.enabled: false` is the rollback: nothing is queued, asked
+or written.
+
+**Example:** POLYCAB files its September 2026 quarter on 15 October. An
+analysis on 14 October gets a block whose newest quarter is June. One on
+16 October has September's too, sales ₹9,899 crore and operating profit
+₹1,422 crore, marked as filed on 15 October. Were the company to correct the
+sales on 20 November, a question about 16 October would still answer ₹9,899
+crore, and one about 21 November the new figure, with the old one under
+"Restated".
 
 ### Bank income statements
 

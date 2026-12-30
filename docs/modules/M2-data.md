@@ -173,6 +173,8 @@ out** the top-level folders `market_cache/`, `tavily_cache/`, `nse/`, `macro_new
 | `data/logs/data_health.jsonl` + `telemetry.db.data_health` | one analysis | 2,173 lines | orchestrator / gate, reports | yes |
 | `data/logs/search_shadow.jsonl` | one analysis's searches | 347 rows, 13.7 MB | search shadow / nothing in the product | yes |
 | `data/logs/search_shadow_budget.json` | this week's calls | 96 per engine from 28 Nov | search shadow | yes |
+| `data/financials/<NSE CODE>.json` | one company: its reported figures by period, source and publication time, NSE's list of its filings, which were read (PR-021) | none yet | the financials shadow / itself | yes |
+| `data/logs/reported_financials.jsonl` | one analysis: the block the store would have given, beside the fundamentals text it read | none yet | the financials shadow / nothing in the product | yes |
 | `data/logs/api_usage.json`, `api_usage_events.jsonl` | month's search calls; one run's | Nov: Serper 4,434, Tavily 254; 2,547 events | every search / usage view | yes |
 | `data/market_cache/symbol_meta.json` | (a leftover: no code names it) | 1,394 entries, last written 31 Oct | nothing **[C]** | no |
 
@@ -199,7 +201,7 @@ deployed: neither is kept; the rate is a reviewed setting and there is no rubber
 `[NseIndiaApi]`, `[NseKeyRegistry]`, `[bhavcopy]`, `[corporate_action_list]`,
 `[surveillance]`, `[corporate_events]`, `[bulk_block]`, `[nse_market]`, `[macro]`,
 `[MacroFetcher]`, `[MacroNewsCache]`, `[peers]`, `[symbol_resolver]`, `[instruments]`,
-`[api_usage]`, `[search_shadow]` **[C]**.
+`[api_usage]`, `[search_shadow]`, `[financials]` **[C]**.
 
 **`app_logs` since 1 Nov [M]:** 96 `RBI settings fallback`, 84 close disagreements, 6 bundle
 sections raised, 2 `No quarterly income data`. No line for a Serper, NewsAPI, Tavily, NSE
@@ -241,7 +243,7 @@ left as it was **[C]**.
 | Mon-Fri 19:00 `bhavcopy_daily_sync` | price files for the last 7 days, prune, then NSE's action list. `partial` if a day or the list failed |
 | Sat 12:30 `discovery_weekly` (M6) | the same sync and action list, bulk/block deals, the listing; surveillance when the guards read it |
 | 16:30 review and portfolio run (M4, M5) | the session close of each stock, `/news` per reviewed stock, board meetings for held stocks |
-| Every analysis (M3) | NSE prefetch, then the bundle: 3 news searches and 1 Tavily page, up to 25 peer lookups; after it, the search shadow. More searches when the repo-rate or rubber lookup is not cached (a miss is never cached, so each one searches again; FIX-040, not deployed: neither searches), and 3 when a stock has under 30 days of prices |
+| Every analysis (M3) | NSE prefetch, then the bundle: 3 news searches and 1 Tavily page, up to 25 peer lookups; after it, the search shadow, and the financials shadow (NSE's results lists at most daily, at most 40 filings, Yahoo's statements at most weekly). More searches when the repo-rate or rubber lookup is not cached (a miss is never cached, so each one searches again; FIX-040, not deployed: neither searches), and 3 when a stock has under 30 days of prices |
 | Every price | identity (registry, learned cache) |
 
 On 29 Nov to 1 Dec 04:00 each of M2's three jobs' recorded runs was `ok` (5 runs) **[M]**.
@@ -266,6 +268,7 @@ On 29 Nov to 1 Dec 04:00 each of M2's three jobs' recorded runs was `ok` (5 runs
 | `lenses.enabled` | true | industry wording on the general path |
 | `macro_news.enabled` / `retain_days` | true / 90 | the macro feed |
 | `search_shadow.enabled` / `weekly_budget` | true / 200 | the search shadow (recorded, never read) |
+| `reported_financials.enabled` / `max_documents_per_run` | true / 40 | the dated store of reported figures and its block (recorded, never read; PR-021) |
 | `discovery.second_search.enabled` / `control_share` | true / 0.5 | half the deep dives read Exa's dated excerpts beside Serper's (PR-044) |
 | `discovery.history_days` | 550 | price files kept (0 deletes all: B-96) |
 | `RBI_REPO_RATE_PCT` (a code constant, no setting) | "5.25", dated 7 Feb 2026 | the repo rate's fallback (FIX-040, deployed 5 Dec: `RBI_REPO_RATE_*` hold RBI's 4 Dec 2026 decision, 6.00%, calibrated tightening, the only rate told (FIX-050, not deployed; before it 7 Oct, 5.50%); `RBI_MPC_DECISION_DATES` is RBI's 2026-27 calendar; update both from RBI's press release) |
@@ -285,6 +288,7 @@ On 29 Nov to 1 Dec 04:00 each of M2's three jobs' recorded runs was `ok` (5 runs
 | NSE market flows fail | an empty answer is kept for the day | nothing stored | B-116 |
 | Serper fails | a `[serper]` line with its class; sections read empty | the 06:25 balance read warns on low credits | the macro jobs still record `ok` (B-115) |
 | The macro reviewer fails | every headline saved as LOW: the brief and the chat's automatic context read HIGH only, the review's fallback HIGH and MEDIUM; only the chat's news tool lists them (corrected 1 Dec, ATLAS-4) | a warning line | the job records `ok` (B-115) |
+| NSE's results lists or filings fail (the financials shadow, PR-021) | the analysis is untouched; the row's `fill.errors` says why; three failures in a row end the reading and the company's next analysis goes on; a filing that failed is asked for last | a `[financials]` WARNING when NSE or Yahoo is away altogether | no alert: the counts are in the rows |
 | Tavily returns nothing | the empty answer is cached for the month; read as `empty` | the health row | B-117; 0 such entries since October **[M]** |
 | The repo-rate parse misses or hits an old article | a constant, or a wrong rate, told as fact (FIX-040, not deployed: from the next MPC decision day until the figure is updated, "unavailable" and the section `stale`) | a warning only on the constant (FIX-040: a warning on every analysis) | FIX-040 |
 | A one-day price history | technicals and peers raise | a warning; the gate abstains | FIX-038 |

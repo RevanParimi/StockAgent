@@ -339,6 +339,7 @@ rewritten; `api_usage.json` restarts each month, the old month kept in
 | `api_usage.json`, `api_usage_events.jsonl` | the month's search counters; one run's calls | events: 1.4 MB, 2,778, 31 Jul | counters: the event feed and a watchdog check; events: people |
 | `decision_gate.jsonl` | one skipped or flagged decision | 0.2 MB, 356, 28 Sep | people (M3) |
 | `search_shadow.jsonl`, `search_shadow_budget.json` | one analysis's shadow searches | 18.5 MB, 578, 20 Nov | people (M11) |
+| `reported_financials.jsonl` | one analysis's block of filed figures (PR-021) | not deployed yet | people (M2) |
 
 **The console archive** (LOG-1; `console_archive.py`): a day is gzipped from 00:15 IST by whichever
 worker logs first; the plain file goes only after the copy reads back the same; a line for a gzipped

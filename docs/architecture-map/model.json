@@ -3496,7 +3496,7 @@
    "imports": [
     "services/data/fetchers/nse_client.py"
    ],
-   "lines": 184,
+   "lines": 202,
    "owner": "M2.4",
    "path": "services/data/fetchers/nse_disclosures.py"
   },
@@ -3520,7 +3520,7 @@
     "services/clients/request_attempts.py",
     "src/backend/shared/config/settings/__init__.py"
    ],
-   "lines": 621,
+   "lines": 622,
    "owner": "M11.4",
    "path": "services/data/fetchers/search_shadow.py"
   },
@@ -3552,6 +3552,69 @@
    "lines": 245,
    "owner": "M2.4",
    "path": "services/data/fetchers/surveillance.py"
+  },
+  {
+   "imports": [],
+   "lines": 1,
+   "owner": "M2.4",
+   "path": "services/data/financials/__init__.py"
+  },
+  {
+   "imports": [
+    "services/data/financials/filings.py",
+    "services/data/financials/yahoo.py"
+   ],
+   "lines": 105,
+   "owner": "M2.4",
+   "path": "services/data/financials/block.py"
+  },
+  {
+   "imports": [
+    "core/events/disclosures.py",
+    "core/events/sources.py"
+   ],
+   "lines": 392,
+   "owner": "M2.4",
+   "path": "services/data/financials/filings.py"
+  },
+  {
+   "imports": [
+    "core/config/settings/__init__.py",
+    "core/events/sources.py",
+    "core/events/store.py",
+    "services/data/fetchers/nse_client.py",
+    "services/data/fetchers/nse_disclosures.py",
+    "services/data/fetchers/search_shadow.py",
+    "services/data/financials/block.py",
+    "services/data/financials/filings.py",
+    "services/data/financials/store.py",
+    "services/data/financials/yahoo.py",
+    "src/backend/shared/data/fetchers/symbol_resolver.py"
+   ],
+   "lines": 294,
+   "owner": "M2.4",
+   "path": "services/data/financials/shadow.py"
+  },
+  {
+   "imports": [
+    "core/config/settings/__init__.py",
+    "core/events/sources.py",
+    "core/events/store.py",
+    "core/utils/atomic_io.py",
+    "services/data/financials/filings.py"
+   ],
+   "lines": 228,
+   "owner": "M2.4",
+   "path": "services/data/financials/store.py"
+  },
+  {
+   "imports": [
+    "services/data/fetchers/fundamentals.py",
+    "services/data/financials/filings.py"
+   ],
+   "lines": 107,
+   "owner": "M2.4",
+   "path": "services/data/financials/yahoo.py"
   },
   {
    "imports": [
@@ -4208,7 +4271,7 @@
    "imports": [
     "src/backend/shared/config/settings/loader.py"
    ],
-   "lines": 1318,
+   "lines": 1327,
    "owner": "M1.3",
    "path": "src/backend/shared/config/settings/base.py"
   },
@@ -4294,6 +4357,7 @@
     "services/data/fetchers/news.py",
     "services/data/fetchers/nse_announcements.py",
     "services/data/fetchers/search_shadow.py",
+    "services/data/financials/shadow.py",
     "services/data/stores/analysis_failures.py",
     "services/data/stores/api_usage.py",
     "services/data/stores/data_health.py",
@@ -4314,7 +4378,7 @@
     "src/backend/shared/prompts/orchestrator.py",
     "src/backend/shared/schemas/pipeline.py"
    ],
-   "lines": 924,
+   "lines": 958,
    "owner": "M3.1",
    "path": "src/backend/shared/pipeline/base_orchestrator.py"
   },
@@ -6890,11 +6954,14 @@
       "services/data/fetchers/news.py::fetch_news_context",
       "services/data/fetchers/surveillance.py::parse_surveillance",
       "services/data/fetchers/serper_errors.py::log_serper_failure",
-      "services/background/macro_news_fetcher.py::MacroNewsFetcher"
+      "services/background/macro_news_fetcher.py::MacroNewsFetcher",
+      "services/data/financials/shadow.py::submit_shadow",
+      "services/data/financials/store.py::as_known_on"
      ],
      "config": [
       "macro_news.enabled",
-      "search_shadow.enabled"
+      "search_shadow.enabled",
+      "reported_financials.enabled"
      ],
      "files": [
       "services/data/fetchers/__init__.py",
@@ -6911,6 +6978,7 @@
       "services/data/fetchers/nse_market.py",
       "services/data/fetchers/serper_errors.py",
       "services/data/fetchers/surveillance.py",
+      "services/data/financials/*.py",
       "services/data/stores/api_usage.py",
       "services/clients/tavily_fetcher.py",
       "services/background/*.py",
@@ -6951,6 +7019,10 @@
         },
         {
          "children": [],
+         "text": "reported financials ... a company's filed figures by quarter and year, each with the\nday it became public: NSE's filings first, Yahoo for periods NSE lacks; read \"as\nknown on day D\", so a later correction never changes an earlier answer. Filled\nafter each analysis, which does not read it (M11.4)"
+        },
+        {
+         "children": [],
          "text": "F&O snapshot ....... for the forecast (M4.1)"
         }
        ],
@@ -6981,6 +7053,12 @@
       "services/data/fetchers/nse_market.py",
       "services/data/fetchers/serper_errors.py",
       "services/data/fetchers/surveillance.py",
+      "services/data/financials/__init__.py",
+      "services/data/financials/block.py",
+      "services/data/financials/filings.py",
+      "services/data/financials/shadow.py",
+      "services/data/financials/store.py",
+      "services/data/financials/yahoo.py",
       "services/data/stores/api_usage.py",
       "src/backend/shared/data/fetchers/__init__.py",
       "src/backend/shared/data/stores/api_usage.py"
@@ -7061,7 +7139,7 @@
           },
           {
            "children": [],
-           "text": "queue the search shadow on a daemon thread (changes nothing)"
+           "text": "queue the search shadow and the reported-financials shadow, each on its own\ndaemon thread (they change nothing)"
           }
          ],
          "text": "4 bundle (M2.2) + unified analyst (M3.2)",
@@ -11170,6 +11248,10 @@
         },
         {
          "children": [],
+         "text": "reported financials ... up to 8 years and 8 quarters of filed figures, each with its\nfiling day, beside the fundamentals text the analysis read (M2.4)"
+        },
+        {
+         "children": [],
          "text": "bare judge ............ a plain model asked BUY or SKIP on each new dive's\nevidence (capped per week)"
         },
         {
@@ -12600,7 +12682,7 @@
   ]
  },
  "stamp": {
-  "commit": "470051cf27fa045c2eb1fb3aa292a37c34db0f00",
+  "commit": "46170b070e8ddb0fbc52e78c8caf16bb983ed3f7",
   "uncommitted_code": false
  },
  "stores": [
@@ -12942,6 +13024,21 @@
    ],
    "writers": [
     "M7.1"
+   ]
+  },
+  {
+   "code": [
+    "services/data/financials/store.py::FinancialStore"
+   ],
+   "holds": "a company's filed figures, each with the day it became public; and the block each analysis would have had",
+   "id": "S.financials",
+   "name": "Reported financials",
+   "path": "data/financials/<NSE CODE>.json; data/logs/reported_financials.jsonl",
+   "readers": [
+    "M2.4"
+   ],
+   "writers": [
+    "M2.4"
    ]
   },
   {
@@ -13969,6 +14066,12 @@
    "default_source": "config.yaml",
    "env": null,
    "key": "regime.vix_volatile_threshold"
+  },
+  {
+   "default": true,
+   "default_source": "config.yaml",
+   "env": "REPORTED_FINANCIALS_ENABLED",
+   "key": "reported_financials.enabled"
   },
   {
    "default": 0.5,

@@ -1,0 +1,227 @@
+{
+ "POLYCAB": {
+  "quarterly_income_stmt": {
+   "2026-09-30": {
+    "Operating Revenue": 98989010000.0,
+    "Operating Income": 13114570000.0,
+    "Depreciation And Amortization In Income Statement": 1110410000.0,
+    "Other Non Operating Income Expenses": 883670000.0,
+    "Net Income Including Noncontrolling Interests": 9899970000.0,
+    "Interest Income": null,
+    "Net Interest Income": -936040000.0
+   },
+   "2026-06-30": {
+    "Operating Revenue": 82097320000.0,
+    "Operating Income": 10333290000.0,
+    "Depreciation And Amortization In Income Statement": 1028700000.0,
+    "Other Non Operating Income Expenses": 1049150000.0,
+    "Net Income Including Noncontrolling Interests": 7966540000.0,
+    "Interest Income": null,
+    "Net Interest Income": -800210000.0
+   },
+   "2026-03-31": {
+    "Operating Revenue": 88644770000.0,
+    "Operating Income": 10635110000.0,
+    "Depreciation And Amortization In Income Statement": 977950000.0,
+    "Other Non Operating Income Expenses": 604180000.0,
+    "Net Income Including Noncontrolling Interests": 7856040000.0,
+    "Interest Income": null,
+    "Net Interest Income": -746410000.0
+   },
+   "2025-12-31": {
+    "Operating Revenue": 74748810000.0,
+    "Operating Income": 8658450000.0,
+    "Depreciation And Amortization In Income Statement": 1055950000.0,
+    "Other Non Operating Income Expenses": 87050000.0,
+    "Net Income Including Noncontrolling Interests": 6301680000.0,
+    "Interest Income": 199280000.0,
+    "Net Interest Income": -488060000.0
+   },
+   "2025-06-30": {
+    "Operating Revenue": 59059760000.0,
+    "Operating Income": 7718980000.0,
+    "Depreciation And Amortization In Income Statement": 857030000.0,
+    "Other Non Operating Income Expenses": 799450000.0,
+    "Net Income Including Noncontrolling Interests": 5996960000.0,
+    "Interest Income": null,
+    "Net Interest Income": -512560000.0
+   }
+  },
+  "income_stmt": {
+   "2026-03-31": {
+    "Operating Revenue": 282695080000.0,
+    "Operating Income": 37157340000.0,
+    "Depreciation And Amortization In Income Statement": 3858690000.0,
+    "Other Non Operating Income Expenses": 300760000.0,
+    "Net Income Including Noncontrolling Interests": 27084270000.0,
+    "Interest Income": 727430000.0,
+    "Net Interest Income": -1702930000.0
+   },
+   "2025-03-31": {
+    "Operating Revenue": 220314190000.0,
+    "Operating Income": 26700440000.0,
+    "Depreciation And Amortization In Income Statement": 2981030000.0,
+    "Other Non Operating Income Expenses": 208090000.0,
+    "Net Income Including Noncontrolling Interests": 20455370000.0,
+    "Interest Income": 328600000.0,
+    "Net Interest Income": -1360680000.0
+   },
+   "2024-03-31": {
+    "Operating Revenue": 177604140000.0,
+    "Operating Income": 22613810000.0,
+    "Depreciation And Amortization In Income Statement": 2450400000.0,
+    "Other Non Operating Income Expenses": 215860000.0,
+    "Net Income Including Noncontrolling Interests": 18029170000.0,
+    "Interest Income": 331200000.0,
+    "Net Interest Income": -752200000.0
+   }
+  },
+  "cashflow": {
+   "2026-03-31": {
+    "Operating Cash Flow": 38106670000.0
+   },
+   "2025-03-31": {
+    "Operating Cash Flow": 18085340000.0
+   },
+   "2024-03-31": {
+    "Operating Cash Flow": 12962400000.0
+   }
+  }
+ },
+ "KOTAKBANK": {
+  "quarterly_income_stmt": {
+   "2026-09-30": {
+    "Operating Revenue": 159225300000.0,
+    "Net Income Including Noncontrolling Interests": 56453800000.0,
+    "Interest Income": 198558700000.0,
+    "Net Interest Income": 111752700000.0
+   },
+   "2026-06-30": {
+    "Operating Revenue": 155029800000.0,
+    "Net Income Including Noncontrolling Interests": 54804600000.0,
+    "Interest Income": 183545700000.0,
+    "Net Interest Income": 106520300000.0
+   },
+   "2026-03-31": {
+    "Operating Revenue": 153860100000.0,
+    "Net Income Including Noncontrolling Interests": 54231500000.0,
+    "Interest Income": 178273600000.0,
+    "Net Interest Income": 104514600000.0
+   },
+   "2025-12-31": {
+    "Operating Revenue": 147316000000.0,
+    "Net Income Including Noncontrolling Interests": 49242900000.0,
+    "Interest Income": 175068000000.0,
+    "Net Interest Income": 101223700000.0
+   },
+   "2025-09-30": {
+    "Operating Revenue": 137366900000.0,
+    "Net Income Including Noncontrolling Interests": null,
+    "Interest Income": null,
+    "Net Interest Income": null
+   },
+   "2025-06-30": {
+    "Operating Revenue": null,
+    "Net Income Including Noncontrolling Interests": 44721800000.0,
+    "Interest Income": 172483100000.0,
+    "Net Interest Income": 97212200000.0
+   },
+   "2025-03-31": {
+    "Operating Revenue": null,
+    "Net Income Including Noncontrolling Interests": null,
+    "Interest Income": null,
+    "Net Interest Income": null
+   }
+  },
+  "income_stmt": {
+   "2026-03-31": {
+    "Operating Revenue": 669193199000.0,
+    "Depreciation And Amortization In Income Statement": 10319164000.0,
+    "Net Income Including Noncontrolling Interests": 192878896000.0,
+    "Interest Income": 697812121000.0,
+    "Net Interest Income": 401612333000.0
+   },
+   "2025-03-31": {
+    "Operating Revenue": 675231250000.0,
+    "Depreciation And Amortization In Income Statement": 9409087000.0,
+    "Net Income Including Noncontrolling Interests": 221259863000.0,
+    "Interest Income": 656688252000.0,
+    "Net Interest Income": 373979125000.0
+   },
+   "2024-03-31": {
+    "Operating Revenue": 618375408000.0,
+    "Depreciation And Amortization In Income Statement": 7917534000.0,
+    "Net Income Including Noncontrolling Interests": 182132116000.0,
+    "Interest Income": 562366323000.0,
+    "Net Interest Income": 336693952000.0
+   }
+  },
+  "cashflow": {
+   "2026-03-31": {
+    "Operating Cash Flow": 417265124000.0
+   },
+   "2025-03-31": {
+    "Operating Cash Flow": 169157330000.0
+   },
+   "2024-03-31": {
+    "Operating Cash Flow": 156849970000.0
+   }
+  }
+ },
+ "ICICIGI": {
+  "quarterly_income_stmt": {
+   "2026-09-30": {
+    "Operating Revenue": 82047400000.0,
+    "Net Income Including Noncontrolling Interests": 9464000000.0
+   },
+   "2026-06-30": {
+    "Operating Revenue": 71241900000.0,
+    "Net Income Including Noncontrolling Interests": 4031700000.0
+   },
+   "2026-03-31": {
+    "Operating Revenue": 67757900000.0,
+    "Net Income Including Noncontrolling Interests": 5465600000.0
+   },
+   "2025-12-31": {
+    "Operating Revenue": 69047400000.0,
+    "Net Income Including Noncontrolling Interests": 6587600000.0
+   },
+   "2025-06-30": {
+    "Operating Revenue": 64240300000.0,
+    "Net Income Including Noncontrolling Interests": 7470800000.0
+   },
+   "2025-03-31": {
+    "Operating Revenue": null,
+    "Net Income Including Noncontrolling Interests": null
+   }
+  },
+  "income_stmt": {
+   "2026-03-31": {
+    "Operating Revenue": 281408200000.0,
+    "Depreciation And Amortization In Income Statement": 1646800000.0,
+    "Net Income Including Noncontrolling Interests": 27719400000.0,
+    "Interest Income": 36979300000.0,
+    "Net Interest Income": -910400000.0
+   },
+   "2025-03-31": {
+    "Operating Revenue": 249005800000.0,
+    "Depreciation And Amortization In Income Statement": 1244000000.0,
+    "Net Income Including Noncontrolling Interests": 25082900000.0,
+    "Interest Income": 34247800000.0,
+    "Net Interest Income": -917500000.0
+   },
+   "2024-03-31": {
+    "Operating Revenue": 217681400000.0,
+    "Depreciation And Amortization In Income Statement": 1338300000.0,
+    "Net Income Including Noncontrolling Interests": 19185900000.0,
+    "Interest Income": 30462000000.0,
+    "Net Interest Income": -941400000.0
+   }
+  },
+  "cashflow": {
+   "2026-03-31": {},
+   "2025-03-31": {},
+   "2024-03-31": {}
+  }
+ }
+}

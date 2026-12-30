@@ -1,0 +1,28 @@
+<xbrli:xbrl xmlns:in-capmkt="http://www.sebi.gov.in/xbrl/2025-01-31/in-capmkt" xmlns:xbrldi="http://xbrl.org/2006/xbrldi" xmlns:xbrli="http://www.xbrl.org/2003/instance">
+<xbrli:context id="OneD"><xbrli:entity><xbrli:identifier scheme="http://www.sebi.gov.in/in-capmkt/ScripCode">540716</xbrli:identifier></xbrli:entity><xbrli:period><xbrli:startDate>2026-07-01</xbrli:startDate><xbrli:endDate>2026-09-30</xbrli:endDate></xbrli:period></xbrli:context>
+<xbrli:context id="OneI"><xbrli:entity><xbrli:identifier scheme="http://www.sebi.gov.in/in-capmkt/ScripCode">540716</xbrli:identifier></xbrli:entity><xbrli:period><xbrli:instant>2026-09-30</xbrli:instant></xbrli:period></xbrli:context>
+<xbrli:context id="FourD"><xbrli:entity><xbrli:identifier scheme="http://www.sebi.gov.in/in-capmkt/ScripCode">540716</xbrli:identifier></xbrli:entity><xbrli:period><xbrli:startDate>2026-04-01</xbrli:startDate><xbrli:endDate>2026-09-30</xbrli:endDate></xbrli:period></xbrli:context>
+<xbrli:context id="OneOtherIncome1D"><xbrli:entity><xbrli:identifier scheme="http://www.sebi.gov.in/in-capmkt/ScripCode">540716</xbrli:identifier></xbrli:entity><xbrli:period><xbrli:startDate>2026-07-01</xbrli:startDate><xbrli:endDate>2026-09-30</xbrli:endDate></xbrli:period><xbrli:scenario><xbrldi:explicitMember dimension="in-capmkt:DetailsOfOtherIncomeAxis">in-capmkt:OtherIncome1Member</xbrldi:explicitMember></xbrli:scenario></xbrli:context>
+<xbrli:context id="FourOtherIncome1D"><xbrli:entity><xbrli:identifier scheme="http://www.sebi.gov.in/in-capmkt/ScripCode">540716</xbrli:identifier></xbrli:entity><xbrli:period><xbrli:startDate>2026-04-01</xbrli:startDate><xbrli:endDate>2026-09-30</xbrli:endDate></xbrli:period><xbrli:scenario><xbrldi:explicitMember dimension="in-capmkt:DetailsOfOtherIncomeAxis">in-capmkt:OtherIncome1Member</xbrldi:explicitMember></xbrli:scenario></xbrli:context>
+<in-capmkt:Symbol contextRef="OneD">ICICIGI</in-capmkt:Symbol>
+<in-capmkt:LevelOfRounding contextRef="OneD">Lakhs</in-capmkt:LevelOfRounding>
+<in-capmkt:ReportingQuarter contextRef="OneD">Second quarter</in-capmkt:ReportingQuarter>
+<in-capmkt:DateOfStartOfReportingPeriod contextRef="OneD">2026-07-01</in-capmkt:DateOfStartOfReportingPeriod>
+<in-capmkt:DateOfEndOfReportingPeriod contextRef="OneD">2026-09-30</in-capmkt:DateOfEndOfReportingPeriod>
+<in-capmkt:NatureOfReportStandaloneConsolidated contextRef="OneD">Standalone</in-capmkt:NatureOfReportStandaloneConsolidated>
+<in-capmkt:GrossPremiumsWritten contextRef="OneD" decimals="-5" unitRef="INR">77020900000</in-capmkt:GrossPremiumsWritten>
+<in-capmkt:OtherIncome contextRef="OneD" decimals="-5" unitRef="INR">310200000</in-capmkt:OtherIncome>
+<in-capmkt:OperatingExpenses contextRef="OneD" decimals="-5" unitRef="INR">69702500000</in-capmkt:OperatingExpenses>
+<in-capmkt:ProfitLossAfterTax contextRef="OneD" decimals="-5" unitRef="INR">9464000000</in-capmkt:ProfitLossAfterTax>
+<in-capmkt:DateOfStartOfReportingPeriod contextRef="FourD">2026-04-01</in-capmkt:DateOfStartOfReportingPeriod>
+<in-capmkt:DateOfEndOfReportingPeriod contextRef="FourD">2026-09-30</in-capmkt:DateOfEndOfReportingPeriod>
+<in-capmkt:NatureOfReportStandaloneConsolidated contextRef="FourD">Standalone</in-capmkt:NatureOfReportStandaloneConsolidated>
+<in-capmkt:GrossPremiumsWritten contextRef="FourD" decimals="-5" unitRef="INR">165623600000</in-capmkt:GrossPremiumsWritten>
+<in-capmkt:OtherIncome contextRef="FourD" decimals="-5" unitRef="INR">368200000</in-capmkt:OtherIncome>
+<in-capmkt:OperatingExpenses contextRef="FourD" decimals="-5" unitRef="INR">135501700000</in-capmkt:OperatingExpenses>
+<in-capmkt:ProfitLossAfterTax contextRef="FourD" decimals="-5" unitRef="INR">13495700000</in-capmkt:ProfitLossAfterTax>
+<in-capmkt:OtherIncome contextRef="OneOtherIncome1D" decimals="-5" unitRef="INR">310200000</in-capmkt:OtherIncome>
+<in-capmkt:OtherIncome contextRef="FourOtherIncome1D" decimals="-5" unitRef="INR">368200000</in-capmkt:OtherIncome>
+<in-capmkt:Borrowings contextRef="OneI" decimals="-5" unitRef="INR">0</in-capmkt:Borrowings>
+<in-capmkt:CashFlowsFromUsedInOperatingActivities contextRef="FourD" decimals="-5" unitRef="INR">-3836600000</in-capmkt:CashFlowsFromUsedInOperatingActivities>
+</xbrli:xbrl>

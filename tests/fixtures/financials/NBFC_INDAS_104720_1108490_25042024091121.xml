@@ -1,0 +1,44 @@
+<xbrli:xbrl xmlns:in-bse-fin="http://www.bseindia.com/xbrl/fin/2020-03-31/in-bse-fin" xmlns:xbrldi="http://xbrl.org/2006/xbrldi" xmlns:xbrli="http://www.xbrl.org/2003/instance">
+<xbrli:context id="OneD"><xbrli:entity><xbrli:identifier scheme="http://www.nseindia.com/NSESymbol">BAJFINANCE</xbrli:identifier></xbrli:entity><xbrli:period><xbrli:startDate>2024-01-01</xbrli:startDate><xbrli:endDate>2024-03-31</xbrli:endDate></xbrli:period></xbrli:context>
+<xbrli:context id="FourD"><xbrli:entity><xbrli:identifier scheme="http://www.nseindia.com/NSESymbol">BAJFINANCE</xbrli:identifier></xbrli:entity><xbrli:period><xbrli:startDate>2024-01-01</xbrli:startDate><xbrli:endDate>2024-03-31</xbrli:endDate></xbrli:period></xbrli:context>
+<xbrli:context id="OneOtherRevenueFromOperations01D"><xbrli:entity><xbrli:identifier scheme="http://www.nseindia.com/NSESymbol">BAJFINANCE</xbrli:identifier></xbrli:entity><xbrli:period><xbrli:startDate>2024-01-01</xbrli:startDate><xbrli:endDate>2024-03-31</xbrli:endDate></xbrli:period><xbrli:scenario><xbrldi:explicitMember dimension="in-bse-fin:DetailsOfOtherRevenueFromOperationsAxis">in-bse-fin:OneOtherRevenueFromOperations01Member</xbrldi:explicitMember></xbrli:scenario></xbrli:context>
+<xbrli:context id="FourOtherRevenueFromOperations01D"><xbrli:entity><xbrli:identifier scheme="http://www.nseindia.com/NSESymbol">BAJFINANCE</xbrli:identifier></xbrli:entity><xbrli:period><xbrli:startDate>2024-01-01</xbrli:startDate><xbrli:endDate>2024-03-31</xbrli:endDate></xbrli:period><xbrli:scenario><xbrldi:explicitMember dimension="in-bse-fin:DetailsOfOtherRevenueFromOperationsAxis">in-bse-fin:FourOtherRevenueFromOperations01Member</xbrldi:explicitMember></xbrli:scenario></xbrli:context>
+<xbrli:context id="OneI"><xbrli:entity><xbrli:identifier scheme="http://www.nseindia.com/NSESymbol">BAJFINANCE</xbrli:identifier></xbrli:entity><xbrli:period><xbrli:instant>2024-03-31</xbrli:instant></xbrli:period></xbrli:context>
+<in-bse-fin:Symbol contextRef="OneD">BAJFINANCE</in-bse-fin:Symbol>
+<in-bse-fin:ReportingQuarter contextRef="OneD">Yearly</in-bse-fin:ReportingQuarter>
+<in-bse-fin:DateOfStartOfReportingPeriod contextRef="OneD">2024-01-01</in-bse-fin:DateOfStartOfReportingPeriod>
+<in-bse-fin:DateOfEndOfReportingPeriod contextRef="OneD">2024-03-31</in-bse-fin:DateOfEndOfReportingPeriod>
+<in-bse-fin:NatureOfReportStandaloneConsolidated contextRef="OneD">Standalone</in-bse-fin:NatureOfReportStandaloneConsolidated>
+<in-bse-fin:InterestEarned contextRef="OneD" unitRef="INR" decimals="-7">112008200000.00</in-bse-fin:InterestEarned>
+<in-bse-fin:RevenueFromOperations contextRef="OneD" unitRef="INR" decimals="-7">127604900000.00</in-bse-fin:RevenueFromOperations>
+<in-bse-fin:OtherIncome contextRef="OneD" unitRef="INR" decimals="-7">39400000.00</in-bse-fin:OtherIncome>
+<in-bse-fin:Income contextRef="OneD" unitRef="INR" decimals="-7">127644300000.00</in-bse-fin:Income>
+<in-bse-fin:FinanceCosts contextRef="OneD" unitRef="INR" decimals="-7">38608000000.00</in-bse-fin:FinanceCosts>
+<in-bse-fin:DepreciationDepletionAndAmortisationExpense contextRef="OneD" unitRef="INR" decimals="-7">1786900000.00</in-bse-fin:DepreciationDepletionAndAmortisationExpense>
+<in-bse-fin:Expenses contextRef="OneD" unitRef="INR" decimals="-7">81979700000.00</in-bse-fin:Expenses>
+<in-bse-fin:ProfitLossForPeriod contextRef="OneD" unitRef="INR" decimals="-7">34019100000.00</in-bse-fin:ProfitLossForPeriod>
+<in-bse-fin:PaidUpValueOfEquityShareCapital contextRef="OneD" unitRef="INR" decimals="-7">1236000000.00</in-bse-fin:PaidUpValueOfEquityShareCapital>
+<in-bse-fin:FaceValueOfEquityShareCapital contextRef="OneD" unitRef="INRPerShare" decimals="INF">2</in-bse-fin:FaceValueOfEquityShareCapital>
+<in-bse-fin:DateOfStartOfReportingPeriod contextRef="FourD">2023-04-01</in-bse-fin:DateOfStartOfReportingPeriod>
+<in-bse-fin:DateOfEndOfReportingPeriod contextRef="FourD">2024-03-31</in-bse-fin:DateOfEndOfReportingPeriod>
+<in-bse-fin:NatureOfReportStandaloneConsolidated contextRef="FourD">Standalone</in-bse-fin:NatureOfReportStandaloneConsolidated>
+<in-bse-fin:InterestEarned contextRef="FourD" unitRef="INR" decimals="-7">407827600000.00</in-bse-fin:InterestEarned>
+<in-bse-fin:RevenueFromOperations contextRef="FourD" unitRef="INR" decimals="-7">469388000000.00</in-bse-fin:RevenueFromOperations>
+<in-bse-fin:OtherIncome contextRef="FourD" unitRef="INR" decimals="-7">71800000.00</in-bse-fin:OtherIncome>
+<in-bse-fin:Income contextRef="FourD" unitRef="INR" decimals="-7">469459800000.00</in-bse-fin:Income>
+<in-bse-fin:FinanceCosts contextRef="FourD" unitRef="INR" decimals="-7">138434400000.00</in-bse-fin:FinanceCosts>
+<in-bse-fin:DepreciationDepletionAndAmortisationExpense contextRef="FourD" unitRef="INR" decimals="-7">6291300000.00</in-bse-fin:DepreciationDepletionAndAmortisationExpense>
+<in-bse-fin:Expenses contextRef="FourD" unitRef="INR" decimals="-7">298929000000.00</in-bse-fin:Expenses>
+<in-bse-fin:ProfitLossForPeriod contextRef="FourD" unitRef="INR" decimals="-7">126441100000.00</in-bse-fin:ProfitLossForPeriod>
+<in-bse-fin:PaidUpValueOfEquityShareCapital contextRef="FourD" unitRef="INR" decimals="-7">1236000000.00</in-bse-fin:PaidUpValueOfEquityShareCapital>
+<in-bse-fin:FaceValueOfEquityShareCapital contextRef="FourD" unitRef="INRPerShare" decimals="INF">2</in-bse-fin:FaceValueOfEquityShareCapital>
+<in-bse-fin:OtherRevenueFromOperations contextRef="OneOtherRevenueFromOperations01D" unitRef="INR" decimals="-7">2739000000.00</in-bse-fin:OtherRevenueFromOperations>
+<in-bse-fin:OtherRevenueFromOperations contextRef="FourOtherRevenueFromOperations01D" unitRef="INR" decimals="-7">9857300000.00</in-bse-fin:OtherRevenueFromOperations>
+<in-bse-fin:TradeReceivables contextRef="OneI" unitRef="INR" decimals="-7">12448900000.00</in-bse-fin:TradeReceivables>
+<in-bse-fin:EquityShareCapital contextRef="OneI" unitRef="INR" decimals="-7">1236000000.00</in-bse-fin:EquityShareCapital>
+<in-bse-fin:DebtSecurities contextRef="OneI" unitRef="INR" decimals="-7">875960900000.00</in-bse-fin:DebtSecurities>
+<in-bse-fin:Borrowings contextRef="OneI" unitRef="INR" decimals="-7">692380000000.00</in-bse-fin:Borrowings>
+<in-bse-fin:Deposits contextRef="OneI" unitRef="INR" decimals="-7">599666600000.00</in-bse-fin:Deposits>
+<in-bse-fin:SubordinatedLiabilities contextRef="OneI" unitRef="INR" decimals="-7">35779000000.00</in-bse-fin:SubordinatedLiabilities>
+<in-bse-fin:CashFlowsFromUsedInOperatingActivities contextRef="FourD" unitRef="INR" decimals="-7">-543376900000.00</in-bse-fin:CashFlowsFromUsedInOperatingActivities>
+</xbrli:xbrl>

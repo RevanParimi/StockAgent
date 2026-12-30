@@ -253,6 +253,15 @@ SEARCH_SHADOW_MAX_RESULTS: int = cfg("search_shadow.max_results", fallback=10)
 SEARCH_SHADOW_MODEL: str = cfg("search_shadow.model", fallback="") or LLM_MODEL_BULK
 SEARCH_SHADOW_PAGE_TIMEOUT_SECONDS: float = cfg("search_shadow.page_timeout_seconds", fallback=12)
 
+# PR-021: reported financials. After each unified analysis returns, NSE's
+# results filings of the company (Yahoo where NSE has none) go to the dated
+# store, and the block they would have given goes to
+# data/logs/reported_financials.jsonl. The analysis reads nothing from it.
+# `enabled: false` is the rollback.
+REPORTED_FINANCIALS_ENABLED: bool = cfg("reported_financials.enabled", env="REPORTED_FINANCIALS_ENABLED", fallback=False)
+REPORTED_FINANCIALS_DATA_DIR: str = cfg("reported_financials.data_dir", fallback="data/financials")
+REPORTED_FINANCIALS_MAX_DOCUMENTS: int = cfg("reported_financials.max_documents_per_run", fallback=40)
+
 # F6: the preopen shock rater scores OVERNIGHT moves — it gets a tighter bound
 # (a week, not a day, so Monday still sees Friday-night and weekend news).
 PREOPEN_NEWS_RECENCY: str = cfg("data_fetch.preopen_news_recency", fallback="qdr:w")

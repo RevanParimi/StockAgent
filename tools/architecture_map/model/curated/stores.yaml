@@ -136,6 +136,13 @@
   writers: [M7.1]
   readers: [M5.1, M5.5, M9.1, M10.1]
   code: ["core/events/store.py::EventStore"]
+- id: S.financials
+  name: Reported financials
+  path: data/financials/<NSE CODE>.json; data/logs/reported_financials.jsonl
+  holds: a company's filed figures, each with the day it became public; and the block each analysis would have had
+  writers: [M2.4]
+  readers: [M2.4]
+  code: ["services/data/financials/store.py::FinancialStore"]
 - id: S.ipo
   name: IPO facts and verdicts
   path: data/ipo/ and data/market_cache/ipo.json

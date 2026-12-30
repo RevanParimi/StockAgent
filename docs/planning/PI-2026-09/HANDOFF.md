@@ -1,4 +1,4 @@
-# Current handoff - 2026-12-30 (0727be08 with PR-024 pushed 00:46; amendment 3 is yours to file; PR-021's last suite runs; next EXAM-1)
+# Current handoff - 2026-12-30 (0727be08 with PR-024 pushed 00:46; amendment 3 is yours to file; PR-021's suite passed, merge next)
 
 ## Now
 
@@ -15,13 +15,14 @@
   items, 316 reviews); then say it is filed ([resume](evidence/PAPER-3-resume.md)). Driver Opus-checked. FIX-097, 099, CI-1,
   SA-028 step 1 are cloud sessions'.
 - **NSE's 2027 holidays** are published; production lacks 8 weekday ones: [FIX-104](stories/FIX-104.md), before 10 Mar.
-- **[PR-021](evidence/PR-021-review.md): accepted; its last suite runs on `975f4b17`** since 20:15, 30 Dec, with [FIX-102](evidence/FIX-102.md).
-  `35491096` passed, but main's code had moved (FIX-103, a closed watch), so main was merged in again. **Until it merges, commit nothing
+- **[PR-021](evidence/PR-021-review.md): accepted; its suite PASSED on `975f4b17`** (30 Dec ~20:45, with [FIX-102](evidence/FIX-102.md)):
+  merging it is the next phase's work, on Opus. **Until it merges, commit nothing
   outside `docs/` to main**, `config/milestones.yaml` too: each costs one more suite. [Resume](evidence/PR-021-resume.md); live before Sat 2 Jan 12:30.
   ([HARNESS-12](evidence/HARNESS-12.md) done, 0
   differences.) `pytest` here exits 1 with all passed: a local file ([076](evidence/FIX-076.md), "Session 6"). Money fixes 075 to
   095 are live: entries in the archive.
-- **[EXAM-1](stories/EXAM-1.md) next:** all 143 keys written, unread; two faults in the bank ([resume](evidence/EXAM-1-resume.md)); then [EXAM-2](stories/EXAM-2.md), ahead of FIX-097. [OPS-008](evidence/OPS-008.md) done 30 Dec.
+- **[EXAM-1](stories/EXAM-1.md), after PR-021:** every key written; planted faults no longer show a mark; the second reading, more real
+  faults and the proofs are left ([resume](evidence/EXAM-1-resume.md)). Then [EXAM-2](stories/EXAM-2.md), ahead of FIX-097. [OPS-008](evidence/OPS-008.md) done 30 Dec.
 - **Evening triage, 30 Dec** (7 causes, no P0, all marked): 5 are thesis reviews cut at 300 tokens, 4 of 23 calls
   (`41afeaf9`, `22d1e740`, `6bd576a8`, `96267233`, `db465582`) ─► [FIX-099](stories/FIX-099.md); `7c508ae6` sector keys ─► B-13;
   noise `7ad3b1a8` (the backup watch closed: copy off-site). B-413 new. **FIX-101 is a cloud session's** (blocked here).
